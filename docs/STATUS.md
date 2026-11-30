@@ -1,5 +1,7 @@
 # Implementierter Stand
 
+Alternative Ansicht: `outputs/top-down-study-2026-12-01/` enthält einen visuellen Draufsichttest des Fabrikanschlusses mit Lok, zwei Wagen, Weiche und Gleisbogen. Er dient der Wahl der Darstellungsweise und ändert den Spielrenderer nicht.
+
 Konstruierter Grafiktest: `outputs/vehicle-set-C-constructed/` enthält das metrisch aufgebaute Set in Perspektive C, einen ebenen O-Wagen-Boden, gemeinsame Radsätze, Puffer-/Kuppelpunkte, drei Ladungsvarianten, G10 mit offener Tür/Kisten sowie eine gemeinsame Gleis-Passprobe. Die T3 ist ausdrücklich als Testmodell mit noch offener Vorbildform gekennzeichnet. Die PNGs, Ankerdaten und Konstruktionsquellen liegen separat; die laufende Spielgrafik wurde nicht umgestellt.
 
 Grafikentscheidung: Perspektive C wurde für detaillierte T3-/A2-Studien gewählt. Die neue A2-Variante besitzt ein Bremserhaus; ein passender leerer offener Holzwandwagen ergänzt das Set. Die PNGs und Prompts liegen separat unter `outputs/vehicle-art-study-2026-11-30/perspective-C-detailed/`; ein Einbau in den Renderer ist nicht Teil dieses Tests.
@@ -27,6 +29,12 @@ Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsigna
 Drei sichtbare Kippschalter in der linken Seitenleiste steuern unabhängig die Fahrstraßen-Markierung, Signalhervorhebung und Gleisnamen. Physische Signale und Verriegelungen bleiben erhalten. Die Schalter verändern weder Kamera noch Fahraufträge. Signalmarkierungen betreffen ausschließlich die zugeordneten Signale des ausgewählten Stellwerks und folgen dem autorisierten Signalbild. Ohne ausgewähltes Stellwerk entsteht keine flächige Signalmarkierung.
 
 Eine T3 mit gespeichertem Ziel übernimmt nach Freigabe von SpW auch eine passende Vorbereitung ab A. Die tatsächliche Reservierung wird dabei als Rangierfahrt mit ausschließlich Gleissperrsignal-Erlaubnissen neu geprüft und atomar gebucht; A bleibt Hp 0. Die umgekehrte Übernahme einer Rangierfahrstraße durch eine Zugfahrt bleibt verboten. Eine Zugfahrt benötigt weiterhin A-Freigabe.
+
+## Dauerhafter Fahrstraßenkatalog
+
+Jedes Stellwerk zeigt alle topologisch möglichen Verbindungen bis zum jeweils nächsten Zielgleis, unabhängig von Weichenlage, Belegung oder Fahrauftrag. Die Schalter bleiben beim Umstellen, Sperren und Auflösen bestehen. Aktuell nicht eingestellte Verbindungen zeigen WEICHEN und die benötigten Plus-/Minuslagen im Tooltip. Nur die erkannte Verbindung lässt sich sperren; der Worker prüft Fahrweg, erwartetes Ziel und Konflikte erneut. Veraltete Klicks werden ohne Stelländerung abgewiesen. Die horizontale Leiste bleibt seitlich scrollbar.
+
+Das Modell trennt Stellwerkszuordnung, möglichen Fahrweg, eingestellte Weichenlage, Verriegelung und tatsächliche Signalfreigabe. Die bestehenden beliebig langen Zuordnungslisten für Signale/Weichen werden beibehalten; eine allgemeine Neuentwicklung der Sicherungstechnik ist dafür nicht nötig. Vollständiger Flankenschutz und Vorsignal-Abhängigkeiten bleiben offen.
 
 ## Korrektur: Ausfahrsignale
 
@@ -81,7 +89,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **114 Kern-/Integrationstests in fünfzehn Dateien und 21 Browserprüfungen erfolgreich.**
+- **116 Kern-/Integrationstests in fünfzehn Dateien erfolgreich; die erweiterte Suite mit 22 Browserprüfungen läuft.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 

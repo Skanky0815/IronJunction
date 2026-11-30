@@ -1122,3 +1122,47 @@ test('shunting T3 automatically adopts an A route after SpW clears while A stays
     timeout: 20000,
   });
 });
+
+test('all route switches remain visible while only the currently aligned route can be locked', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const routes = page.getByRole('region', {
+    name: 'Fahrstraße sperren',
+    exact: true,
+  });
+  for (const label of ['A – Gl1', 'A – Gl2', 'A – Gl3', 'A – Gl4'])
+    await expect(
+      routes.getByRole('button').filter({ hasText: label }),
+    ).toHaveCount(1);
+  const count = await routes.getByRole('button').count();
+  await expect(
+    routes.getByRole('button').filter({ hasText: 'A – Gl2' }),
+  ).toBeDisabled();
+  await page
+    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Hebel W02 umlegen', exact: true })
+    .click();
+  await expect(routes.getByRole('button')).toHaveCount(count);
+  await expect(
+    routes.getByRole('button').filter({ hasText: 'A – Gl1' }),
+  ).toBeDisabled();
+  const aligned = page.getByRole('button', {
+    name: 'Fahrstraße ab A sperren',
+    exact: true,
+  });
+  await expect(aligned).toContainText('A – Gl2');
+  await aligned.click();
+  await expect(page.getByTestId('prepared-route')).toContainText('A – Gl2');
+  await expect(routes.getByRole('button')).toHaveCount(count);
+  await page
+    .getByRole('button', {
+      name: 'Vorbereitete Fahrstraße V-A auflösen',
+      exact: true,
+    })
+    .click();
+  await expect(routes.getByRole('button')).toHaveCount(count);
+});

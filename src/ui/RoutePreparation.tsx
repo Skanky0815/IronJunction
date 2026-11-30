@@ -1,5 +1,5 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
-import { detectedRoutes } from '../simulation/detected-routes';
+import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
 import { reservationConflict } from '../simulation/signalling';
 const shortTrack = (id: string) =>
   /^g[1-4]$/.test(id)
@@ -20,46 +20,80 @@ export function RoutePreparation({
   box: Interlocking;
   command: (c: Command) => void;
 }) {
-  const routes = detectedRoutes(state, box.id);
+  const routes = routeCatalog(state.network, box.id);
+  const detected = detectedRoutes(state, box.id);
   return (
     <section className="route-preparation" aria-label="Fahrstraße sperren">
       <h3>FAHRSTRASSEN</h3>
       <div className="route-switches">
         {routes.map((route) => {
-          const existing = state.preparedRoutes.find(
-            (p) => p.signalId === route.signalId,
+          const current = detected.find(
+            (p) =>
+              p.signalId === route.signalId &&
+              p.edgeId === route.edgeId &&
+              p.path.length === route.path.length &&
+              p.path.every(
+                (leg, i) =>
+                  leg.edgeId === route.path[i].edgeId &&
+                  leg.direction === route.path[i].direction,
+              ),
           );
-          const active = state.reservations.find((r) =>
-            r.signals.some((a) => a.signalId === route.signalId),
+          const existing = state.preparedRoutes.find(
+            (p) => p.signalId === route.signalId && p.edgeId === route.edgeId,
+          );
+          const active = state.reservations.find(
+            (r) =>
+              current && r.signals.some((a) => a.signalId === route.signalId),
           );
           const reason =
             existing || active
               ? null
-              : reservationConflict(state, route.reservation);
+              : current
+                ? reservationConflict(state, current.reservation)
+                : 'Weichenlage nicht eingestellt';
           const label = `${route.signalId} – ${shortTrack(route.edgeId)}`;
           const detail = `Signal ${route.signalId} → ${state.network.edges[route.edgeId].name}`;
           return (
             <div
               className="detected-route"
-              key={route.signalId}
-              data-testid={`detected-route-${route.signalId}`}
+              key={route.id}
+              data-testid={
+                current
+                  ? `detected-route-${route.signalId}`
+                  : `route-option-${route.signalId}-${route.edgeId}`
+              }
             >
               <button
                 className={`route-switch ${existing ? 'is-set' : ''}`}
                 data-testid={existing ? 'prepared-route' : undefined}
-                title={`${detail} · ${existing ? 'Gesperrt; klicken zum Auflösen' : active ? 'Fahrt hat den Fahrweg übernommen' : (reason ?? 'Weichenlage erkannt; klicken zum Sperren')}`}
+                title={`${detail} · ${route.points
+                  .map((p) => {
+                    const sw = state.network.switches.find(
+                      (sw) => sw.id === p.switchId,
+                    )!;
+                    return `${sw.id} ${p.branch === sw.branches[0] ? '+' : '−'}`;
+                  })
+                  .join(
+                    ', ',
+                  )} · ${existing ? 'Gesperrt; klicken zum Auflösen' : active ? 'Fahrt hat den Fahrweg übernommen' : (reason ?? 'Weichenlage erkannt; klicken zum Sperren')}`}
                 disabled={!!active || !!reason}
                 aria-label={
                   existing
                     ? `Vorbereitete Fahrstraße ${existing.id} auflösen`
-                    : `Fahrstraße ab ${route.signalId} sperren`
+                    : current
+                      ? `Fahrstraße ab ${route.signalId} sperren`
+                      : `Fahrstraße ${route.signalId} nach ${shortTrack(route.edgeId)} nicht eingestellt`
                 }
                 aria-pressed={!!existing || !!active}
                 onClick={() =>
                   command(
                     existing
                       ? { type: 'releasePreparedRoute', routeId: existing.id }
-                      : { type: 'lockDetectedRoute', signalId: route.signalId },
+                      : {
+                          type: 'lockDetectedRoute',
+                          signalId: route.signalId,
+                          expectedEdgeId: route.edgeId,
+                        },
                   )
                 }
               >
@@ -70,16 +104,20 @@ export function RoutePreparation({
                     ? 'GESPERRT'
                     : active
                       ? 'IN FAHRT'
-                      : reason
-                        ? 'BELEGT'
-                        : 'FREI'}
+                      : !current
+                        ? 'WEICHEN'
+                        : reason
+                          ? 'BELEGT'
+                          : 'FREI'}
                 </small>
               </button>
             </div>
           );
         })}
       </div>
-      {!routes.length && <p className="subtle">Kein Fahrweg eingestellt.</p>}
+      {!routes.length && (
+        <p className="subtle">Keine Fahrstraße für dieses Stellwerk.</p>
+      )}
     </section>
   );
 }

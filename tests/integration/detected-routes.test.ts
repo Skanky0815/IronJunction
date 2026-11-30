@@ -3,6 +3,7 @@ import { createWorld } from '../../src/simulation/world';
 import {
   detectRoute,
   detectedRoutes,
+  routeCatalog,
 } from '../../src/simulation/detected-routes';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { locate } from '../../src/simulation/track';
@@ -196,4 +197,60 @@ it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an'
     edgeId: 'g2',
     distance: 160,
   });
+});
+
+it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig von Weichen, Aufträgen und Belegung auf', () => {
+  const s = createWorld();
+  const before = routeCatalog(s.network, 'Fw');
+  expect(
+    before
+      .filter((r) => r.signalId === 'A')
+      .map((r) => r.edgeId)
+      .sort(),
+  ).toEqual(['g1', 'g2', 'g3', 'g4']);
+  expect(
+    before
+      .filter((r) => r.signalId === 'SpW')
+      .map((r) => r.edgeId)
+      .sort(),
+  ).toEqual(['g1', 'g2', 'g3', 'g4']);
+  expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
+  for (const row of before) {
+    expect(
+      s.network.signals.find((sig) => sig.id === row.signalId)!.interlockingId,
+    ).toBe('Fw');
+    expect(row.path.at(-1)?.edgeId).toBe(row.edgeId);
+  }
+  yard(s, 'g2');
+  expect(routeCatalog(s.network, 'Fw')).toEqual(before);
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  expect(routeCatalog(s.network, 'Fw')).toEqual(before);
+  expect(s.consists[0].journey).toBeUndefined();
+  expect(s.preparedRoutes).toHaveLength(1);
+  expect(
+    before.find((r) => r.signalId === 'A' && r.edgeId === 'g2')!.points,
+  ).toEqual([
+    { switchId: 'W01', branch: 'ab' },
+    { switchId: 'W02', branch: 'g2' },
+  ]);
+});
+it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg zu sperren', () => {
+  const s = createWorld();
+  yard(s, 'g2');
+  const before = s.network.switches.map((sw) => sw.active);
+  applyCommand(s, {
+    type: 'lockDetectedRoute',
+    signalId: 'A',
+    expectedEdgeId: 'g1',
+  });
+  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.network.switches.map((sw) => sw.active)).toEqual(before);
+  expect(s.events.at(-1)?.message).toContain('Weichenlage geändert');
+  applyCommand(s, {
+    type: 'lockDetectedRoute',
+    signalId: 'A',
+    expectedEdgeId: 'g2',
+  });
+  expect(s.preparedRoutes[0].edgeId).toBe('g2');
+  expect(validateSave(s)).toEqual(s);
 });

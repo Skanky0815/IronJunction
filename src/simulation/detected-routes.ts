@@ -57,3 +57,81 @@ export function detectedRoutes(s: GameState, interlockingId: string) {
       return route ? [route] : [];
     });
 }
+
+export type RouteOption = {
+  id: string;
+  signalId: string;
+  edgeId: string;
+  path: Leg[];
+  points: { switchId: string; branch: string }[];
+};
+
+// Catalogue the first reachable stopping tracks, independent of the current
+// turnout positions. Branch-to-branch movements and reversals remain forbidden.
+export function routeCatalog(
+  network: GameState['network'],
+  interlockingId: string,
+): RouteOption[] {
+  const options: RouteOption[] = [];
+  const stops = new Set([
+    'g1',
+    'g2',
+    'g3',
+    'g4',
+    'lead',
+    'approachEast',
+    'depot',
+    'saw',
+    'mine',
+  ]);
+  for (const signal of network.signals.filter(
+    (sig) => sig.interlockingId === interlockingId,
+  )) {
+    const visit = (path: Leg[]) => {
+      const previous = path[path.length - 1];
+      for (const leg of transitions(network, previous, true)) {
+        if (path.some((p) => p.edgeId === leg.edgeId)) continue;
+        const next = [...path, leg];
+        if (!stops.has(leg.edgeId)) {
+          visit(next);
+          continue;
+        }
+        if (
+          signal.kind === 'semaphore' &&
+          ['depot', 'saw', 'mine'].includes(leg.edgeId)
+        )
+          continue;
+        const points = next.slice(0, -1).flatMap((p, i) => {
+          const edge = network.edges[p.edgeId],
+            nodeId = p.direction === 1 ? edge.to : edge.from;
+          const sw = network.switches.find((sw) => sw.nodeId === nodeId);
+          return sw
+            ? [
+                {
+                  switchId: sw.id,
+                  branch: p.edgeId === sw.stem ? next[i + 1].edgeId : p.edgeId,
+                },
+              ]
+            : [];
+        });
+        options.push({
+          id: `${signal.id}:${next.map((p) => `${p.edgeId}/${p.direction}`).join(',')}`,
+          signalId: signal.id,
+          edgeId: leg.edgeId,
+          path: next,
+          points,
+        });
+      }
+    };
+    visit([
+      { edgeId: signal.position.edgeId, direction: signal.position.direction },
+    ]);
+  }
+  const signals = network.signals.map((sig) => sig.id);
+  return options.sort(
+    (a, b) =>
+      signals.indexOf(a.signalId) - signals.indexOf(b.signalId) ||
+      a.edgeId.localeCompare(b.edgeId, undefined, { numeric: true }) ||
+      a.id.localeCompare(b.id),
+  );
+}

@@ -245,7 +245,7 @@ export type GameState = {
   nextId: number;
 };
 export type Command =
-  | { type: 'lockDetectedRoute'; signalId: string }
+  | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
   | { type: 'driveTo'; consistId: string; edgeId: string; distance: number }
   | { type: 'prepareRoute'; signalId: string; edgeId: string; distance: number }
   | { type: 'releasePreparedRoute'; routeId: string }

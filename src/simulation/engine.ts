@@ -156,6 +156,10 @@ export function applyCommand(
         throw Error(
           'Kein durchgehender Fahrweg eingestellt. Weichenlage prüfen.',
         );
+      if (command.expectedEdgeId && route.edgeId !== command.expectedEdgeId)
+        throw Error(
+          'Weichenlage geändert. Angezeigte Fahrstraße erneut prüfen.',
+        );
       const conflict = reservationConflict(s, route.reservation);
       if (conflict) throw Error(conflict);
       s.preparedRoutes.push(route);
