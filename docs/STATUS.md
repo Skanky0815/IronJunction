@@ -26,7 +26,7 @@ Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsigna
 
 ## Kartenansicht und Rangierfreigabe
 
-Drei sichtbare Kippschalter in der linken Seitenleiste steuern unabhängig die Fahrstraßen-Markierung, Signalhervorhebung und Gleisnamen. Physische Signale und Verriegelungen bleiben erhalten. Die Schalter verändern weder Kamera noch Fahraufträge. Signalmarkierungen betreffen ausschließlich die zugeordneten Signale des ausgewählten Stellwerks und folgen dem autorisierten Signalbild. Ohne ausgewähltes Stellwerk entsteht keine flächige Signalmarkierung.
+Die linke Seitenleiste öffnet das Popup **Ansicht & Stellwerk**. Es enthält Stellwerksmodus und Kippschalter für Fahrstraßen-Hover, Signal-/Weichen-Hover und Gleisnamen. Eine Fahrstraße wird ausschließlich beim Überfahren ihres Schalters markiert. Signal, Weichenlaterne und Seilzug werden ausschließlich beim Hover über einen Hebel des ausgewählten Stellwerks hervorgehoben. Die Anzeigeschalter verändern keine Verriegelung.
 
 Eine T3 mit gespeichertem Ziel übernimmt nach Freigabe von SpW auch eine passende Vorbereitung ab A. Die tatsächliche Reservierung wird dabei als Rangierfahrt mit ausschließlich Gleissperrsignal-Erlaubnissen neu geprüft und atomar gebucht; A bleibt Hp 0. Die umgekehrte Übernahme einer Rangierfahrstraße durch eine Zugfahrt bleibt verboten. Eine Zugfahrt benötigt weiterhin A-Freigabe.
 
@@ -35,6 +35,12 @@ Eine T3 mit gespeichertem Ziel übernimmt nach Freigabe von SpW auch eine passen
 Jedes Stellwerk zeigt alle topologisch möglichen Verbindungen bis zum jeweils nächsten Zielgleis, unabhängig von Weichenlage, Belegung oder Fahrauftrag. Die Schalter bleiben beim Umstellen, Sperren und Auflösen bestehen. Aktuell nicht eingestellte Verbindungen zeigen WEICHEN und die benötigten Plus-/Minuslagen im Tooltip. Nur die erkannte Verbindung lässt sich sperren; der Worker prüft Fahrweg, erwartetes Ziel und Konflikte erneut. Veraltete Klicks werden ohne Stelländerung abgewiesen. Die horizontale Leiste bleibt seitlich scrollbar.
 
 Das Modell trennt Stellwerkszuordnung, möglichen Fahrweg, eingestellte Weichenlage, Verriegelung und tatsächliche Signalfreigabe. Die bestehenden beliebig langen Zuordnungslisten für Signale/Weichen werden beibehalten; eine allgemeine Neuentwicklung der Sicherungstechnik ist dafür nicht nötig. Vollständiger Flankenschutz und Vorsignal-Abhängigkeiten bleiben offen.
+
+## Einheitliche Stellwerke und kompakte Bedienung
+
+Fw, Fo, Ai und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
+
+Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen mit schmalen Tasten. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Ai/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
 
 ## Korrektur: Ausfahrsignale
 
@@ -89,7 +95,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **116 Kern-/Integrationstests in fünfzehn Dateien erfolgreich; die erweiterte Suite mit 22 Browserprüfungen läuft.**
+- **Stellwerkssystem: 119 Kern-/Integrationstests in sechzehn Dateien; abschließende Browserprüfungen laufen.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 

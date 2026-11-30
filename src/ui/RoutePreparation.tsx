@@ -1,4 +1,5 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
+import type { RouteOption } from '../simulation/detected-routes';
 import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
 import { reservationConflict } from '../simulation/signalling';
 const shortTrack = (id: string) =>
@@ -15,7 +16,9 @@ export function RoutePreparation({
   state,
   box,
   command,
+  onHover,
 }: {
+  onHover: (route: RouteOption | null) => void;
   state: GameState;
   box: Interlocking;
   command: (c: Command) => void;
@@ -57,6 +60,10 @@ export function RoutePreparation({
             <div
               className="detected-route"
               key={route.id}
+              onPointerEnter={() => onHover(route)}
+              onPointerLeave={() => onHover(null)}
+              onFocus={() => onHover(route)}
+              onBlur={() => onHover(null)}
               data-testid={
                 current
                   ? `detected-route-${route.signalId}`

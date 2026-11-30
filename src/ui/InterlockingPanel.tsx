@@ -1,3 +1,5 @@
+import { interlockingConfiguration } from '../simulation/interlocking-system';
+import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
 import { locate } from '../simulation/track';
 import { TurnoutDiagram } from './TurnoutDiagram';
@@ -12,6 +14,7 @@ import { SignalLeverBank } from './SignalPanel';
 import { switchLockReason } from '../simulation/signalling';
 type Props = {
   onHover: (selection: Selection) => void;
+  onRouteHover: (route: RouteOption | null) => void;
   state: GameState;
   box: Interlocking;
   command: (command: Command) => void;
@@ -23,10 +26,9 @@ export function InterlockingPanel({
   command,
   select,
   onHover,
+  onRouteHover,
 }: Props) {
-  const switches = box.switchIds.map((id) =>
-    state.network.switches.find((sw) => sw.id === id)!,
-  );
+  const switches = interlockingConfiguration(state.network, box.id)!.switches;
   const locked = switches.filter((sw) => switchLockReason(state, sw.id)).length;
   const localEdges = [
     ...new Set(
@@ -148,7 +150,12 @@ export function InterlockingPanel({
             select={select}
           />
         </section>
-        <RoutePreparation state={state} box={box} command={command} />
+        <RoutePreparation
+          state={state}
+          box={box}
+          command={command}
+          onHover={onRouteHover}
+        />
       </div>
       <div className="interlocking-dock-footer">
         <div className="lever-locks">

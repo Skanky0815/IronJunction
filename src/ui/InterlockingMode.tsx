@@ -1,16 +1,18 @@
 import type { Command, GameState } from '../shared/types';
 export function InterlockingMode({
   state,
+  label = 'Stellwerksbedienung',
   command,
 }: {
   state: GameState;
+  label?: string;
   command: (c: Command) => void;
 }) {
   return (
     <label className="interlocking-mode">
       Stellwerk{' '}
       <select
-        aria-label="Stellwerksbedienung"
+        aria-label={label}
         value={state.interlockingMode}
         disabled={
           state.reservations.length > 0 || state.preparedRoutes.length > 0

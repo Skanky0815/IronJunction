@@ -1,3 +1,4 @@
+import { interlockingConfiguration } from './interlocking-system';
 import type { GameState, Leg } from '../shared/types';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
@@ -29,17 +30,7 @@ export function detectRoute(s: GameState, signalId: string) {
     if (visited.has(key)) return null;
     visited.add(key);
     if (destinations.includes(leg.edgeId)) {
-      const length = s.network.edges[leg.edgeId].geometry.length;
-      const distance =
-        leg.edgeId === 'g1'
-          ? 300
-          : ['g2', 'g3', 'g4'].includes(leg.edgeId)
-            ? leg.direction === 1
-              ? 150
-              : length - 150
-            : leg.direction === 1
-              ? length - 10
-              : 10;
+      const distance = routeEndDistance(s.network, leg);
       try {
         return buildPreparedRoute(s, signalId, leg.edgeId, distance);
       } catch {
@@ -62,6 +53,7 @@ export type RouteOption = {
   id: string;
   signalId: string;
   edgeId: string;
+  distance: number;
   path: Leg[];
   points: { switchId: string; branch: string }[];
 };
@@ -84,9 +76,8 @@ export function routeCatalog(
     'saw',
     'mine',
   ]);
-  for (const signal of network.signals.filter(
-    (sig) => sig.interlockingId === interlockingId,
-  )) {
+  for (const signal of interlockingConfiguration(network, interlockingId)
+    ?.signals ?? []) {
     const visit = (path: Leg[]) => {
       const previous = path[path.length - 1];
       for (const leg of transitions(network, previous, true)) {
@@ -118,6 +109,7 @@ export function routeCatalog(
           id: `${signal.id}:${next.map((p) => `${p.edgeId}/${p.direction}`).join(',')}`,
           signalId: signal.id,
           edgeId: leg.edgeId,
+          distance: routeEndDistance(network, leg),
           path: next,
           points,
         });
@@ -134,4 +126,17 @@ export function routeCatalog(
       a.edgeId.localeCompare(b.edgeId, undefined, { numeric: true }) ||
       a.id.localeCompare(b.id),
   );
+}
+
+export function routeEndDistance(network: GameState['network'], leg: Leg) {
+  const length = network.edges[leg.edgeId].geometry.length;
+  return leg.edgeId === 'g1'
+    ? 300
+    : ['g2', 'g3', 'g4'].includes(leg.edgeId)
+      ? leg.direction === 1
+        ? 150
+        : length - 150
+      : leg.direction === 1
+        ? length - 10
+        : 10;
 }

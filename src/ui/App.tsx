@@ -52,6 +52,7 @@ import { ReleaseRoute } from './RouteOperations';
 import { WeichenLantern } from './WeichenLantern';
 import { SignalPanel } from './SignalPanel';
 import { signalPoint } from '../rendering/signals';
+import type { RouteOption } from '../simulation/detected-routes';
 import { InterlockingPanel } from './InterlockingPanel';
 import { canService } from '../simulation/service';
 import { brakingDistance } from '../simulation/motion';
@@ -69,6 +70,8 @@ export function App() {
     [showRoutes, setShowRoutes] = useState(true),
     [showSignals, setShowSignals] = useState(true),
     [showTrackNames, setShowTrackNames] = useState(true),
+    [optionsOpen, setOptionsOpen] = useState(false),
+    [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
     [hoveredLever, setHoveredLever] = useState<Selection>(null),
     [mode, setMode] = useState<'select' | 'route'>('select'),
     [debug, setDebug] = useState(false),
@@ -127,6 +130,7 @@ export function App() {
     !automatic &&
     consist?.vehicleIds.some((id) => state.vehicles[id].kind === 'locomotive');
   const select = (s: Selection) => {
+    setHoveredRoute(null);
     setHoveredLever(null);
     setSelection(s);
     setMode('select');
@@ -341,52 +345,17 @@ export function App() {
           >
             <Layers size={20} />
           </button>
-          <div
-            className="map-display-controls"
-            role="group"
-            aria-label="Kartenansicht"
+          <button
+            className={`tool options-button ${optionsOpen ? 'active' : ''}`}
+            aria-label="Ansichtsoptionen"
+            aria-expanded={optionsOpen}
+            aria-controls="view-options"
+            title="Ansicht & Stellwerk"
+            onClick={() => setOptionsOpen(!optionsOpen)}
           >
-            <span className="view-toggle-title">ANSICHT</span>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Fahrstraßen hervorheben"
-              aria-checked={showRoutes}
-              onClick={() => setShowRoutes(!showRoutes)}
-            >
-              <span>Fahrstraßen</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Signale hervorheben"
-              aria-checked={showSignals}
-              onClick={() => setShowSignals(!showSignals)}
-            >
-              <span>Signale</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Gleisnamen anzeigen"
-              aria-checked={showTrackNames}
-              onClick={() => setShowTrackNames(!showTrackNames)}
-            >
-              <span>Gleisnamen</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
-          </div>
+            <Settings2 size={20} />
+            <span>Ansicht</span>
+          </button>
           <button
             className="tool"
             title="Karte einpassen"
@@ -414,6 +383,7 @@ export function App() {
             state={state}
             selection={selection}
             hoveredLever={hoveredLever}
+            hoveredRoute={hoveredRoute}
             showRoutes={showRoutes}
             showSignals={showSignals}
             showTrackNames={showTrackNames}
@@ -428,6 +398,87 @@ export function App() {
             consistId={consist?.id}
             controls={controls}
           />
+          {optionsOpen && (
+            <>
+              <button
+                type="button"
+                className="view-options-backdrop"
+                aria-label="Optionen außerhalb schließen"
+                tabIndex={-1}
+                onClick={() => setOptionsOpen(false)}
+              />
+              <div
+                className="view-options"
+                id="view-options"
+                role="dialog"
+                aria-label="Ansicht & Stellwerk"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setOptionsOpen(false);
+                }}
+              >
+                <header>
+                  <h2>Ansicht & Stellwerk</h2>
+                  <button
+                    autoFocus
+                    aria-label="Ansichtsoptionen schließen"
+                    onClick={() => setOptionsOpen(false)}
+                  >
+                    ×
+                  </button>
+                </header>
+                <InterlockingMode
+                  state={state}
+                  command={command}
+                  label="Stellwerksbedienung im Optionenfenster"
+                />
+                <div className="view-options-toggles">
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Fahrstraßen bei Hover hervorheben"
+                    aria-checked={showRoutes}
+                    onClick={() => setShowRoutes(!showRoutes)}
+                  >
+                    <span>Fahrstraße bei Hover</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Signale und Weichen bei Hover hervorheben"
+                    aria-checked={showSignals}
+                    onClick={() => setShowSignals(!showSignals)}
+                  >
+                    <span>Signale / Weichen bei Hover</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Gleisnamen anzeigen"
+                    aria-checked={showTrackNames}
+                    onClick={() => setShowTrackNames(!showTrackNames)}
+                  >
+                    <span>Gleisnamen</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
+                </div>
+                <p>
+                  Hervorhebungen gelten im ausgewählten Stellwerk beim
+                  Überfahren der jeweiligen Hebel und Fahrstraßenschalter.
+                </p>
+              </div>
+            </>
+          )}
           <div className="map-heading">
             <span className="eyebrow">BETRIEBSSTELLE 01</span>
             <h1>Ein Bahnhof. Viele Wege.</h1>
@@ -1203,6 +1254,7 @@ export function App() {
                   state={state}
                   box={interlocking}
                   onHover={setHoveredLever}
+                  onRouteHover={setHoveredRoute}
                   command={command}
                   select={select}
                 />

@@ -1,3 +1,4 @@
+import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair, Flag, LockKeyhole } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../shared/types';
 import {
@@ -216,9 +217,8 @@ export function SignalLeverBank({
   command: (c: Command) => void;
   select: (s: Selection) => void;
 }) {
-  const signals = state.network.signals.filter(
-    (s) => s.interlockingId === interlockingId,
-  );
+  const signals =
+    interlockingConfiguration(state.network, interlockingId)?.signals ?? [];
   return (
     <>
       {!compact && (

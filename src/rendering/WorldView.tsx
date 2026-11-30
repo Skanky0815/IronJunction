@@ -1,5 +1,5 @@
 import { drawWireRuns, wireRuns } from './wires';
-import { signalAspect, allReservations } from '../simulation/signalling';
+import type { RouteOption } from '../simulation/detected-routes';
 import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Command, GameState, Point, Selection } from '../shared/types';
@@ -18,6 +18,7 @@ type Props = {
   state: GameState;
   selection: Selection;
   hoveredLever: Selection;
+  hoveredRoute: RouteOption | null;
   showRoutes: boolean;
   showSignals: boolean;
   showTrackNames: boolean;
@@ -31,6 +32,7 @@ type Props = {
 };
 export function WorldView(props: Props) {
   const [renderError, setRenderError] = useState('');
+  const plateLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
     current = useRef(props);
   current.current = props;
@@ -308,14 +310,6 @@ export function WorldView(props: Props) {
         label('LADEZONE', p.x, p.y + 15, 7, '#6d6747');
       }
       drawTrackwork(network, rails);
-      for (const sw of network.switches) {
-        const p = network.nodes[sw.nodeId].point;
-        label(sw.id, p.x + 4, p.y - 19, 6);
-      }
-      for (const signal of network.signals) {
-        const p = signalPoint(network, signal);
-        label(signal.id, p.x + 3, p.y + 1, 4.5);
-      }
       for (const c of network.crossings)
         label(`${c.id} · WERKSKREUZUNG`, c.point.x - 65, c.point.y - 26, 8);
       for (const node of Object.values(network.nodes).filter(
@@ -345,7 +339,6 @@ export function WorldView(props: Props) {
         terrain.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
         terrain.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
         terrain.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
-        label(`STW ${box.id}`, x - 19, y + 18, 9, '#496343', true);
       }
       let scale = 1,
         tx = 0,
@@ -357,6 +350,13 @@ export function WorldView(props: Props) {
         element.dataset.cameraX = String(tx);
         element.dataset.cameraY = String(ty);
         labels.visible = scale <= 2;
+        for (const plate of plateLayer.current?.children ?? []) {
+          const box = network.interlockings.find(
+            (box) => box.id === (plate as HTMLElement).dataset.interlockingId,
+          )!;
+          (plate as HTMLElement).style.transform =
+            `translate(${box.point.x * scale + tx}px,${(box.point.y + 5) * scale + ty}px) translate(-50%,-50%)`;
+        }
         const meters =
           [1, 2, 5, 10, 20, 50, 100].filter((m) => m * scale <= 120).at(-1) ??
           1;
@@ -518,13 +518,15 @@ export function WorldView(props: Props) {
         lastSelection: Selection = null,
         lastDebug = false,
         lastHovered: Selection = null,
-        lastOverlays = '';
+        lastOverlays = '',
+        lastHoveredRoute: RouteOption | null = null;
       app.ticker.add(() => {
         const {
           state: s,
           selection,
           debug,
           hoveredLever,
+          hoveredRoute,
           showRoutes,
           showSignals,
           showTrackNames,
@@ -537,7 +539,7 @@ export function WorldView(props: Props) {
         drawSignals(
           s,
           signalLayer,
-          showSignals ? selection : null,
+          null,
           signalDrawing,
           app!.ticker.deltaMS / 1000,
         );
@@ -546,7 +548,8 @@ export function WorldView(props: Props) {
           lastSelection === selection &&
           lastDebug === debug &&
           lastHovered === hoveredLever &&
-          lastOverlays === overlays
+          lastOverlays === overlays &&
+          lastHoveredRoute === hoveredRoute
         )
           return;
         last = s;
@@ -554,7 +557,8 @@ export function WorldView(props: Props) {
         lastDebug = debug;
         lastHovered = hoveredLever;
         lastOverlays = overlays;
-        dynamic.removeChildren().forEach((x) => x.destroy());
+        lastHoveredRoute = hoveredRoute;
+        dynamic.removeChildren().forEach((x) => x.destroy({ children: true }));
         const g = new Graphics();
         dynamic.addChild(g);
         const highlight = (
@@ -569,7 +573,7 @@ export function WorldView(props: Props) {
         element.dataset.hoveredLever = hoveredLever
           ? `${hoveredLever.kind}:${hoveredLever.id}`
           : '';
-        if (hoveredLever && (hoveredLever.kind !== 'signal' || showSignals)) {
+        if (hoveredLever && showSignals && selection?.kind === 'interlocking') {
           drawWireRuns(
             g,
             runs.filter(
@@ -625,37 +629,44 @@ export function WorldView(props: Props) {
               width: 0.6,
             });
         }
-        if (showSignals && selection?.kind === 'interlocking')
-          for (const signal of s.network.signals.filter(
-            (sig) => sig.interlockingId === selection.id,
-          )) {
-            const p = signalPoint(s.network, signal);
-            g.circle(p.x, p.y - 3, Math.max(3, 4 / scale)).stroke({
-              color:
-                signalAspect(s, signal.id) === 'halt' ? 0xa15442 : 0x41865d,
-              width: 1 / scale,
-              alpha: 0.75,
-            });
-          }
         if (selection?.kind === 'track')
           highlight(selection.id, 0xe6bc62, 15, 0.45);
-        if (showRoutes)
-          for (const r of allReservations(s))
-            for (const section of r.sections) {
-              const geometry = s.network.edges[section.edgeId].geometry;
-              const first = sample(geometry, section.low);
-              g.moveTo(first.x, first.y);
-              for (let d = section.low + 2; d < section.high; d += 2) {
-                const p = sample(geometry, d);
-                g.lineTo(p.x, p.y);
-              }
-              const last = sample(geometry, section.high);
-              g.lineTo(last.x, last.y).stroke({
-                color: 0xe9c575,
-                width: 3,
-                alpha: 0.8,
-              });
+        element.dataset.hoveredRoute = hoveredRoute?.id ?? '';
+        if (showRoutes && hoveredRoute && selection?.kind === 'interlocking') {
+          const signal = s.network.signals.find(
+            (sig) => sig.id === hoveredRoute.signalId,
+          )!;
+          for (let i = 0; i < hoveredRoute.path.length; i++) {
+            const leg = hoveredRoute.path[i],
+              geometry = s.network.edges[leg.edgeId].geometry;
+            const start =
+              i === 0
+                ? signal.position.distance
+                : leg.direction === 1
+                  ? 0
+                  : geometry.length;
+            const end =
+              i === hoveredRoute.path.length - 1
+                ? hoveredRoute.distance
+                : leg.direction === 1
+                  ? geometry.length
+                  : 0;
+            const low = Math.min(start, end),
+              high = Math.max(start, end),
+              first = sample(geometry, low);
+            g.moveTo(first.x, first.y);
+            for (let d = low + 2; d < high; d += 2) {
+              const p = sample(geometry, d);
+              g.lineTo(p.x, p.y);
             }
+            const last = sample(geometry, high);
+            g.lineTo(last.x, last.y).stroke({
+              color: 0xe9c575,
+              width: 3 / scale,
+              alpha: 0.9,
+            });
+          }
+        }
         if (selection?.kind === 'interlocking') {
           const box = s.network.interlockings.find(
             (b) => b.id === selection.id,
@@ -697,17 +708,6 @@ export function WorldView(props: Props) {
           g.circle(p.x + 1.9, p.y, 0.3).fill(0xf7f0d7);
           if (switchLockReason(s, sw.id))
             g.circle(p.x + 2, p.y + 2, 0.5).fill(0xc29d52);
-          if (
-            (selection?.kind === 'switch' && selection.id === sw.id) ||
-            (selection?.kind === 'interlocking' &&
-              s.network.interlockings
-                .find((b) => b.id === selection.id)
-                ?.switchIds.includes(sw.id))
-          )
-            g.roundRect(p.x - 2, p.y - 2, 4, 4, 0.3).stroke({
-              color: 0xf3ce70,
-              width: 0.25,
-            });
         }
         for (const pose of vehiclePoses(s)) {
           if (pose.offstage) continue;
@@ -872,6 +872,13 @@ export function WorldView(props: Props) {
       data-testid="world-map"
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
+      <div className="building-nameplates" ref={plateLayer} aria-hidden="true">
+        {props.state.network.interlockings.map((box) => (
+          <span key={box.id} data-interlocking-id={box.id}>
+            {box.id}
+          </span>
+        ))}
+      </div>
       {renderError && (
         <p className="render-error" role="alert">
           {renderError}

@@ -1,3 +1,4 @@
+import { stationGroundSignals } from './interlocking-system';
 import type {
   Consist,
   GameState,
@@ -6,21 +7,8 @@ import type {
 } from '../shared/types';
 import { locate, routeTo } from './track';
 import { makeReservation } from './signalling';
-export function approachSignals(s: GameState, signalId: string) {
-  const origin = s.network.signals.find((sig) => sig.id === signalId);
-  if (!origin || origin.kind !== 'semaphore') return [];
-  return s.network.signals.filter((sig) => {
-    const gap =
-      (origin.position.distance - sig.position.distance) *
-      origin.position.direction;
-    return (
-      sig.kind === 'ground' &&
-      sig.position.edgeId === origin.position.edgeId &&
-      sig.position.direction === origin.position.direction &&
-      gap >= 0 &&
-      gap <= 5
-    );
-  });
+export function associatedGroundSignals(s: GameState, signalId: string) {
+  return stationGroundSignals(s.network, signalId);
 }
 export function preparedVehicle(s: GameState, signalId: string): Consist {
   const signal = s.network.signals.find((sig) => sig.id === signalId);
@@ -103,7 +91,7 @@ export function preparedMatches(
   const viaGroundSignal =
     r.mode === 'shunt' &&
     p.reservation.mode === 'train' &&
-    approachSignals(s, p.signalId).some((sig) =>
+    associatedGroundSignals(s, p.signalId).some((sig) =>
       r.signals.some((a) => a.signalId === sig.id),
     );
   if (

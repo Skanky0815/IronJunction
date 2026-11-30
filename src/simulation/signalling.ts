@@ -1,4 +1,4 @@
-import { preparedMatches, approachSignals } from './prepared-routes';
+import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
   GameState,
@@ -277,7 +277,7 @@ export function signalHasRoute(s: GameState, id: string) {
     s.preparedRoutes.some(
       (p) =>
         p.reservation.mode === 'train' &&
-        approachSignals(s, p.signalId).some((sig) => sig.id === id),
+        associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
     )
   );
 }
@@ -308,7 +308,7 @@ export function signalAspect(
       s.preparedRoutes.some(
         (p) =>
           p.reservation.mode === 'train' &&
-          approachSignals(s, p.signalId).some((sig) => sig.id === id),
+          associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
       )
       ? 'proceed'
       : 'halt';

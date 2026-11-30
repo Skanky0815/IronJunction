@@ -1053,9 +1053,12 @@ test('map toggle switches hide overlays without releasing routes or changing the
     el.dataset.cameraX,
     el.dataset.cameraY,
   ]);
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
   for (const [name, attribute] of [
-    ['Fahrstraßen hervorheben', 'data-routes-highlighted'],
-    ['Signale hervorheben', 'data-signals-highlighted'],
+    ['Fahrstraßen bei Hover hervorheben', 'data-routes-highlighted'],
+    ['Signale und Weichen bei Hover hervorheben', 'data-signals-highlighted'],
     ['Gleisnamen anzeigen', 'data-track-names-visible'],
   ]) {
     const toggle = page.getByRole('switch', { name, exact: true });
@@ -1068,6 +1071,9 @@ test('map toggle switches hide overlays without releasing routes or changing the
     await expect(toggle).toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'true');
   }
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .click();
   await expect
     .poll(() =>
       map.evaluate((el) => [
@@ -1165,4 +1171,62 @@ test('all route switches remain visible while only the currently aligned route c
     })
     .click();
   await expect(routes.getByRole('button')).toHaveCount(count);
+});
+
+test('options popup controls interlocking mode and hover-only equipment and route markers', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
+  const popup = page.getByRole('dialog', {
+    name: 'Ansicht & Stellwerk',
+    exact: true,
+  });
+  await expect(popup).toBeVisible();
+  const mode = page.getByLabel('Stellwerksbedienung im Optionenfenster', {
+    exact: true,
+  });
+  await mode.selectOption('automatic');
+  await expect(
+    page.getByLabel('Stellwerksbedienung', { exact: true }),
+  ).toHaveValue('automatic');
+  await mode.selectOption('manual');
+  await popup.press('Escape');
+  await expect(popup).toHaveCount(0);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const route = page.getByRole('button', {
+    name: 'Fahrstraße ab A sperren',
+    exact: true,
+  });
+  await route.hover();
+  await expect(map).toHaveAttribute('data-hovered-route', /^A:/);
+  await page
+    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .hover();
+  await expect(map).toHaveAttribute('data-hovered-route', '');
+  await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
+  await page
+    .getByRole('switch', {
+      name: 'Signale und Weichen bei Hover hervorheben',
+      exact: true,
+    })
+    .click();
+  await expect(map).toHaveAttribute('data-signals-highlighted', 'false');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .click();
+  const buttons = page
+    .getByRole('region', { name: 'Fahrstraße sperren', exact: true })
+    .getByRole('button');
+  const first = await buttons.nth(0).boundingBox(),
+    second = await buttons.nth(1).boundingBox();
+  expect(first!.width).toBeLessThan(75);
+  expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
+  expect(second!.y).toBeGreaterThan(first!.y + 40);
 });

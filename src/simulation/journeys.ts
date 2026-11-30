@@ -2,7 +2,7 @@ import type { Consist, GameState } from '../shared/types';
 import { applyCommand, emit } from './engine';
 import { cargoBusy } from './cargo';
 import { locate, routeTo } from './track';
-import { preparedMatches, approachSignals } from './prepared-routes';
+import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import { cancelReservation, makeReservation } from './signalling';
 import { preparePoints } from './interlocking';
 import { nextClosedSignal } from './signal-stops';
@@ -42,7 +42,8 @@ export function driveJourney(s: GameState, c: Consist) {
       preparedMatches(s, proposed, full, p),
     )) {
       for (const a of p.reservation.signals) authorized.add(a.signalId);
-      for (const sig of approachSignals(s, p.signalId)) authorized.add(sig.id);
+      for (const sig of associatedGroundSignals(s, p.signalId))
+        authorized.add(sig.id);
     }
   }
   const blocked = nextClosedSignal(

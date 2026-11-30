@@ -34,3 +34,6 @@
 - Fahrstraßenvorbereitung ohne Auswahlfelder aus der aktuellen Weichenlage erkennen. `lockDetectedRoute` berechnet den Weg autoritativ neu und verändert keine Weiche. Manuelle Signalfreigabe benötigt eine verriegelte Fahrstraße; deren Startsignal bleibt nach dem Sperren bis zur Bedienung auf Halt.
 
 - Stellwerks-UI als horizontale Leiste unter der Karte: Weichenhebel, Signalhebel und rechts kompakte Fahrstraßenschalter (z. B. N – Gl1). Keine Auswahlformulare zur Fahrstraßenvorbereitung; Details über Beschriftung/Tooltip und örtliche Reiter zugänglich halten.
+
+- Stellwerkszuordnung und Haupt-/Rangiersignal-Verknüpfungen zentral über `interlocking-system.ts` ableiten. Alle vier Stellwerke verwenden denselben Fahrstraßenkatalog und dieselben Sperrprüfungen; keine Distanzheuristik als Freigabegrundlage.
+- Kartenoptionen im Popup „Ansicht & Stellwerk“: Fahrstraßen nur bei Hover über den Schalter, Signale/Weichen nur bei Hover über den Hebel im ausgewählten Stellwerk markieren. Fahrstraßentasten in zwei schmalen Reihen; normal lesbare weiße Gebäudeschilder, keine schwebenden Weichen-/Signalnamen.

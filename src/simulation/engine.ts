@@ -1,4 +1,4 @@
-import { approachSignals } from './prepared-routes';
+import { associatedGroundSignals } from './prepared-routes';
 import { detectRoute } from './detected-routes';
 import { signalHasRoute } from './signalling';
 import { driveJourney, tickJourneys } from './journeys';
@@ -165,7 +165,7 @@ export function applyCommand(
       s.preparedRoutes.push(route);
       s.network.signals.find((sig) => sig.id === command.signalId)!.enabled =
         false;
-      for (const sig of approachSignals(s, command.signalId))
+      for (const sig of associatedGroundSignals(s, command.signalId))
         sig.enabled = false;
       emit(
         s,
