@@ -96,9 +96,19 @@ export function preparedMatches(
   r: RouteReservation,
   p: PreparedRoute,
 ) {
+  const sameMode = r.mode === p.reservation.mode;
+  // A locked main-signal route can secure shunting via its associated ground
+  // signal. The actual reservation is rebuilt in shunt mode, without main
+  // signal authority. The inverse (a train using a shunt route) is forbidden.
+  const viaGroundSignal =
+    r.mode === 'shunt' &&
+    p.reservation.mode === 'train' &&
+    approachSignals(s, p.signalId).some((sig) =>
+      r.signals.some((a) => a.signalId === sig.id),
+    );
   if (
-    r.mode !== p.reservation.mode ||
-    !r.signals.some((a) => a.signalId === p.signalId)
+    !(sameMode && r.signals.some((a) => a.signalId === p.signalId)) &&
+    !viaGroundSignal
   )
     return false;
   const end = locate(s.network, c.path, r.end);

@@ -137,3 +137,63 @@ it('gibt bei gesperrtem A–Gl2 auch den zugehörigen Signalhebel SpW frei und l
   expect(signalHasRoute(s, 'SpW')).toBe(false);
   expect(signalAspect(s, 'SpW')).toBe('halt');
 });
+
+it('übernimmt A–Gl2 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
+  const s = createWorld(),
+    c = s.consists[0];
+  yard(s, 'g2');
+  applyCommand(s, {
+    type: 'driveTo',
+    consistId: c.id,
+    edgeId: 'g2',
+    distance: 160,
+  });
+  until(s, () => c.target === null);
+  expect(c.signalWait?.signalId).toBe('SpW');
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  for (let i = 0; i < 100; i++) tick(s);
+  expect(c.target).toBeNull();
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
+  tick(s);
+  expect(c.target).not.toBeNull();
+  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.reservations[0].mode).toBe('shunt');
+  expect(
+    s.reservations[0].signals.every(
+      (a) =>
+        s.network.signals.find((sig) => sig.id === a.signalId)!.kind ===
+        'ground',
+    ),
+  ).toBe(true);
+  expect(signalAspect(s, 'A')).toBe('halt');
+  expect(validateSave(s)).toEqual(s);
+  until(s, () => !c.journey);
+  expect(locate(s.network, c.path, c.head)).toMatchObject({
+    edgeId: 'g2',
+    distance: 160,
+  });
+});
+it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an', () => {
+  const s = createWorld(),
+    c = s.consists[0];
+  yard(s, 'g2');
+  applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
+  applyCommand(s, {
+    type: 'driveTo',
+    consistId: c.id,
+    edgeId: 'g2',
+    distance: 160,
+  });
+  until(s, () => c.target === null);
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
+  until(s, () => c.signalWait?.signalId === 'A' && c.target === null);
+  expect(s.preparedRoutes).toHaveLength(1);
+  expect(signalAspect(s, 'A')).toBe('halt');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
+  until(s, () => !c.journey);
+  expect(locate(s.network, c.path, c.head)).toMatchObject({
+    edgeId: 'g2',
+    distance: 160,
+  });
+});

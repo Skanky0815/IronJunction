@@ -1037,3 +1037,88 @@ test('interlocking preserves the camera and lever hover identifies the field equ
     )
     .toEqual(camera);
 });
+
+test('map toggle switches hide overlays without releasing routes or changing the camera', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-camera-scale', /.+/);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Fahrstraße ab SpW sperren', exact: true })
+    .click();
+  const camera = await map.evaluate((el) => [
+    el.dataset.cameraScale,
+    el.dataset.cameraX,
+    el.dataset.cameraY,
+  ]);
+  for (const [name, attribute] of [
+    ['Fahrstraßen hervorheben', 'data-routes-highlighted'],
+    ['Signale hervorheben', 'data-signals-highlighted'],
+    ['Gleisnamen anzeigen', 'data-track-names-visible'],
+  ]) {
+    const toggle = page.getByRole('switch', { name, exact: true });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    await expect(map).toHaveAttribute(attribute, 'false');
+    await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(map).toHaveAttribute(attribute, 'true');
+  }
+  await expect
+    .poll(() =>
+      map.evaluate((el) => [
+        el.dataset.cameraScale,
+        el.dataset.cameraX,
+        el.dataset.cameraY,
+      ]),
+    )
+    .toEqual(camera);
+});
+test('shunting T3 automatically adopts an A route after SpW clears while A stays at Hp0', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Hebel W02 umlegen', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await point(page, 540, 337);
+  await expect(page.locator('.order-status')).toContainText(
+    'Wartet vor Signal SpW',
+  );
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Fahrstraße ab A sperren', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Signalhebel SpW umlegen', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Signalhebel A umlegen', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await expect(page.locator('.order-status')).toContainText('Ziel erreicht', {
+    timeout: 20000,
+  });
+});

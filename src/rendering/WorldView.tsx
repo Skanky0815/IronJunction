@@ -1,5 +1,5 @@
 import { drawWireRuns, wireRuns } from './wires';
-import { allReservations } from '../simulation/signalling';
+import { signalAspect, allReservations } from '../simulation/signalling';
 import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Command, GameState, Point, Selection } from '../shared/types';
@@ -18,6 +18,9 @@ type Props = {
   state: GameState;
   selection: Selection;
   hoveredLever: Selection;
+  showRoutes: boolean;
+  showSignals: boolean;
+  showTrackNames: boolean;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
@@ -81,9 +84,18 @@ export function WorldView(props: Props) {
         wires = new Graphics(),
         dynamic = new Container(),
         labels = new Container(),
+        trackLabels = new Container(),
         signalLayer = new Container();
       const signalDrawing: SignalDrawing = new Map();
-      world.addChild(terrain, wires, rails, labels, dynamic, signalLayer);
+      world.addChild(
+        terrain,
+        wires,
+        rails,
+        labels,
+        trackLabels,
+        dynamic,
+        signalLayer,
+      );
       app.stage.addChild(world);
       const network = current.current.state.network;
       const runs = wireRuns(network);
@@ -100,6 +112,7 @@ export function WorldView(props: Props) {
         size = 11,
         color = '#344c3b',
         bold = false,
+        layer = labels,
       ) => {
         const t = new Text({
           text,
@@ -112,7 +125,7 @@ export function WorldView(props: Props) {
           }),
         });
         t.position.set(x, y);
-        labels.addChild(t);
+        layer.addChild(t);
       };
       let seed = current.current.state.seed;
       const random = () => {
@@ -274,11 +287,11 @@ export function WorldView(props: Props) {
       label('VERSORGUNGSSTAND', -240, 512, 7);
       label('NACH WESTHAFEN', 60, 305, 9);
       label('NACH LINDENAU →', 1520, 305, 9);
-      label('01   DURCHFAHRT', 590, 365, 8);
+      label('01   DURCHFAHRT', 590, 365, 8, '#344c3b', false, trackLabels);
       label('BAHNSTEIG · WASSERKRAN', 545, 354, 6);
-      label('02   ÜBERGABE I', 615, 326, 7);
-      label('04   ÜBERGABE III', 615, 286, 7);
-      label('03   ÜBERGABE II', 615, 309, 7);
+      label('02   ÜBERGABE I', 615, 326, 7, '#344c3b', false, trackLabels);
+      label('04   ÜBERGABE III', 615, 286, 7, '#344c3b', false, trackLabels);
+      label('03   ÜBERGABE II', 615, 309, 7, '#344c3b', false, trackLabels);
       for (const id of ['saw', 'mine']) {
         const edge = network.edges[id];
         for (
@@ -504,13 +517,27 @@ export function WorldView(props: Props) {
       let last: GameState | undefined,
         lastSelection: Selection = null,
         lastDebug = false,
-        lastHovered: Selection = null;
+        lastHovered: Selection = null,
+        lastOverlays = '';
       app.ticker.add(() => {
-        const { state: s, selection, debug, hoveredLever } = current.current;
+        const {
+          state: s,
+          selection,
+          debug,
+          hoveredLever,
+          showRoutes,
+          showSignals,
+          showTrackNames,
+        } = current.current;
+        trackLabels.visible = showTrackNames;
+        element.dataset.routesHighlighted = String(showRoutes);
+        element.dataset.signalsHighlighted = String(showSignals);
+        element.dataset.trackNamesVisible = String(trackLabels.visible);
+        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}`;
         drawSignals(
           s,
           signalLayer,
-          selection,
+          showSignals ? selection : null,
           signalDrawing,
           app!.ticker.deltaMS / 1000,
         );
@@ -518,13 +545,15 @@ export function WorldView(props: Props) {
           last === s &&
           lastSelection === selection &&
           lastDebug === debug &&
-          lastHovered === hoveredLever
+          lastHovered === hoveredLever &&
+          lastOverlays === overlays
         )
           return;
         last = s;
         lastSelection = selection;
         lastDebug = debug;
         lastHovered = hoveredLever;
+        lastOverlays = overlays;
         dynamic.removeChildren().forEach((x) => x.destroy());
         const g = new Graphics();
         dynamic.addChild(g);
@@ -540,7 +569,7 @@ export function WorldView(props: Props) {
         element.dataset.hoveredLever = hoveredLever
           ? `${hoveredLever.kind}:${hoveredLever.id}`
           : '';
-        if (hoveredLever) {
+        if (hoveredLever && (hoveredLever.kind !== 'signal' || showSignals)) {
           drawWireRuns(
             g,
             runs.filter(
@@ -596,24 +625,35 @@ export function WorldView(props: Props) {
               width: 0.6,
             });
         }
-        if (selection?.kind === 'track')
-          highlight(selection.id, 0xe6bc62, 15, 0.45);
-        for (const r of allReservations(s))
-          for (const section of r.sections) {
-            const geometry = s.network.edges[section.edgeId].geometry;
-            const first = sample(geometry, section.low);
-            g.moveTo(first.x, first.y);
-            for (let d = section.low + 2; d < section.high; d += 2) {
-              const p = sample(geometry, d);
-              g.lineTo(p.x, p.y);
-            }
-            const last = sample(geometry, section.high);
-            g.lineTo(last.x, last.y).stroke({
-              color: 0xe9c575,
-              width: 3,
-              alpha: 0.8,
+        if (showSignals)
+          for (const signal of s.network.signals) {
+            const p = signalPoint(s.network, signal);
+            g.circle(p.x, p.y - 3, Math.max(3, 4 / scale)).stroke({
+              color:
+                signalAspect(s, signal.id) === 'halt' ? 0xa15442 : 0x41865d,
+              width: 1 / scale,
+              alpha: 0.75,
             });
           }
+        if (selection?.kind === 'track')
+          highlight(selection.id, 0xe6bc62, 15, 0.45);
+        if (showRoutes)
+          for (const r of allReservations(s))
+            for (const section of r.sections) {
+              const geometry = s.network.edges[section.edgeId].geometry;
+              const first = sample(geometry, section.low);
+              g.moveTo(first.x, first.y);
+              for (let d = section.low + 2; d < section.high; d += 2) {
+                const p = sample(geometry, d);
+                g.lineTo(p.x, p.y);
+              }
+              const last = sample(geometry, section.high);
+              g.lineTo(last.x, last.y).stroke({
+                color: 0xe9c575,
+                width: 3,
+                alpha: 0.8,
+              });
+            }
         if (selection?.kind === 'interlocking') {
           const box = s.network.interlockings.find(
             (b) => b.id === selection.id,

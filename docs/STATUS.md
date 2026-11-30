@@ -22,6 +22,12 @@ Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsigna
 
 Öffnen, Wechseln und Schließen der Stellwerkleiste erhalten Zoom und Kartenposition. Einpassen erfolgt ausschließlich über die Kartenwerkzeuge. Schematische Doppeldrahtzüge verbinden die vier Stellwerke mit ihren zugeordneten Weichen und Signalen; Umlenkrollen und Stützen sind sichtbar. Hover oder Tastaturfokus auf einem Hebel hebt den Seilweg und die zugehörige Weichenlaterne beziehungsweise das Signal hervor, auch bei gesperrten Hebeln per Hover. Die Darstellung verändert keine Sicherungsressourcen.
 
+## Kartenansicht und Rangierfreigabe
+
+Drei sichtbare Kippschalter steuern unabhängig die Fahrstraßen-Markierung, Signalhervorhebung und Gleisnamen. Physische Signale und Verriegelungen bleiben erhalten. Die Schalter verändern weder Kamera noch Fahraufträge. Signalmarkierungen folgen dem autorisierten Signalbild.
+
+Eine T3 mit gespeichertem Ziel übernimmt nach Freigabe von SpW auch eine passende Vorbereitung ab A. Die tatsächliche Reservierung wird dabei als Rangierfahrt mit ausschließlich Gleissperrsignal-Erlaubnissen neu geprüft und atomar gebucht; A bleibt Hp 0. Die umgekehrte Übernahme einer Rangierfahrstraße durch eine Zugfahrt bleibt verboten. Eine Zugfahrt benötigt weiterhin A-Freigabe.
+
 ## Korrektur: Ausfahrsignale
 
 P1/Q1 sichern die Ausfahrt des Bahnsteiggleises nach Osten/Westen. Die Gruppensignale P/Q stehen auf den gemeinsamen Harfengleisen cd2/ab vor W04/W01, außerhalb der jeweiligen geometrischen Weichenbereiche. Damit gelten sie ausschließlich für die Übergabegruppe. Signalhalt und Freigabe funktionieren in beiden Richtungen; Hauptgleisfahrten erhalten keine Gruppensignalerlaubnis. Rangierfahrten bleiben von Hauptsignalen unabhängig.
@@ -38,7 +44,7 @@ Spielstand v9 speichert diese Aufträge; v8-Ziele und vorbereitete Fahrzeugfahrt
 
 ## Neu: Fahrstraße ohne Auftrag
 
-Die Box **Fahrstraße sperren** ist in jedem Stellwerk dauerhaft sichtbar. Der Fahrweg wird aus der Weichenlage je Signal ohne Lokauftrag erkannt. Die Beschreibung zeigt **Signal → Gleis**. Vorbereitungen verriegeln echte Gleisabschnitte und Weichen, respektieren Belegung und Gegenfahrten und werden auf der Karte dargestellt. Signalhebel bleiben bedienbar; ohne Auftrag startet kein Fahrzeug. Die gleiche Betriebsart und Gleisfolge zum Zielgleis erlauben einer späteren Fahrt die atomare Übernahme nach erneuter vollständiger Konfliktprüfung. Abgewiesene Fahrten behalten die Vorbereitung. Auflösen ist ausdrücklich möglich.
+Die Box **Fahrstraße sperren** ist in jedem Stellwerk dauerhaft sichtbar. Der Fahrweg wird aus der Weichenlage je Signal ohne Lokauftrag erkannt. Die Beschreibung zeigt **Signal → Gleis**. Vorbereitungen verriegeln echte Gleisabschnitte und Weichen, respektieren Belegung und Gegenfahrten und werden auf der Karte dargestellt. Signalhebel bleiben bedienbar; ohne Auftrag startet kein Fahrzeug. Eine passende Betriebsart und gerichtete Gleisfolge erlauben einer späteren Fahrt die atomare Übernahme nach erneuter vollständiger Konfliktprüfung; Rangierfahrten dürfen eine Vorbereitung ab A über das zugehörige SpW als Rangierreservierung übernehmen. Abgewiesene Fahrten behalten die Vorbereitung. Auflösen ist ausdrücklich möglich.
 
 Spielstand v8 speichert diese Vorbereitungen. V7 wird ohne Positionsänderungen und mit leerer Vorbereitungsliste übernommen. Die auftragsunabhängige Vorbereitung, Speicherung und Übernahme sind auch im Browser geprüft.
 
@@ -75,7 +81,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **112 Kern-/Integrationstests in fünfzehn Dateien und 19 Browserprüfungen erfolgreich.**
+- **114 Kern-/Integrationstests in fünfzehn Dateien erfolgreich; die erweiterte Suite mit 21 Browserprüfungen läuft.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 
