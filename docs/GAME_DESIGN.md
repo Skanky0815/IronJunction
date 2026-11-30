@@ -1,0 +1,41 @@
+# Rail & Freight – Spielentwurf
+
+Der Spieler leitet ein mitteleuropäisches Eisenbahnunternehmen. Die zentrale logistische Einheit ist der einzelne Güterwagen: Seine Identität, Position, Ladung und sein Ziel bestehen unabhängig vom temporären Zugverband fort.
+
+Die langfristige Spielschleife verbindet Leerwagenbereitstellung, Zustellung, Beladung, Abholung, Sortierung im Rangierbahnhof, Streckenverkehr, Entladung und Wiederverwendung. Jeder Schritt benötigt echte Fahrzeuge und nutzbare Infrastruktur. Leerfahrten, Wartung, Energie, Personal und Infrastruktur verursachen Kosten. Fahrzeuge müssen Werkstätten physisch erreichen.
+
+## Erster spielbarer Ausschnitt
+
+Falkenried ist eine vorbereitete, frei geometrische Betriebsstelle ohne Kachelraster. Die preußische T3 kann sechs Wagen von zwei Wagengruppen aufnehmen, ziehen, schieben und in anderen Gleisen abstellen. Weichenstellung, belegte Abschnitte, geordnete Verbände und verfügbare Gleislänge bestimmen gültige Bewegungen. Drei parallele Übergabegleise oberhalb der geraden Durchfahrt werden über beidseitige Gleisharfen erreicht. Sie besitzen ein gemeinsames Gruppenausfahrsignal und örtliche Gleissperrsignale.
+
+Der Spieler stellt Weichen direkt oder über vier örtliche Hebelstellwerke, weist der Verbandsspitze ein Ziel zu, kuppelt im Stillstand und trennt an einer konkreten Stelle. Die Lok beschleunigt abhängig von der Verbandsmasse und bremst vorausschauend. Der Spieler merkt ein Fahrziel vor, legt die Fahrstraße fest und startet die Fahrt anschließend bewusst. Nach dem Halt löst er die Fahrstraße manuell auf. Geräumte Weichen werden hinter dem letzten Wagen freigegeben; nach der letzten Weiche darf die Fahrstraße bereits während der Fahrt aufgelöst werden. Die Kamera und die Bedienung sind von der Simulation unabhängig. Ein Fahrzeugpark und ein kompaktes Handbuch unterstützen den Einstieg. Debug-Belegungen und Betriebsmeldungen machen die Simulation nachvollziehbar.
+
+## Darstellung
+
+Ruhige natürliche Farben, prozedurale Wiesen, Wälder, Felder, Straßen, Wasser und Industriebauten. Fahrzeuge und Weichen sind einzeln sichtbar und auswählbar. Externe Bilder und Webfonts werden nicht benötigt.
+
+## Bewusste Grenzen
+
+Die Industriebauten sind Platzhalter mit Wagenaufträgen, jedoch ohne Warenproduktion und Vergütung. Die Lokstation bietet vereinfachte Versorgung und Reparatur. Form-/Gleissperrsignale sind als vereinfachte historische Erlaubnislogik vorhanden. Kein Bauen, kein Multiplayer und kein Backend. Die tatsächliche Betriebsmechanik hat Vorrang vor Wirtschaft und automatisierter Rangierplanung.
+
+## Historischer Rahmen und Gleisbau
+
+Falkenried orientiert sich an einer preußisch geprägten Betriebsstelle um 1920. Eine T3 rangiert kurze offene und gedeckte Wagen. Mechanische Haupt- und Gleissperrsignale mit örtlichen Signalhebeln ergänzen die Hebelstellwerke. Bahnhof und Fahrzeugnummern sind fiktiv; konkrete Bauarten werden stilisiert und die historischen Betriebsregeln noch nicht vollständig abgebildet.
+
+Die Gleise bestehen aus tangential verbundenen Kreisbogennäherungen und Geraden. Weichenzungen, Herzstücke und Radlenker sind im Detailzoom sichtbar. Die frühere kreuzende Werksverbindung wurde entfernt; die Betriebe besitzen getrennte Stumpfgleise. Der Kreuzungsbereich wird für eine Fahrt exklusiv reserviert und erst nach dem letzten Fahrzeug freigegeben.
+
+## Betriebsart und Lokdienst (0.4)
+
+Rangierfahrten verwenden gerichtete Gleissperrsignale; Hauptsignale bleiben Hp 0. Zugfahrten benötigen Hauptsignalfreigabe und einen vollständig freien Fahrweg. Die Auswahl wird vor Festlegung getroffen. Ein kleiner erreichbarer Lokschuppen bietet Kohle, Wasser und Reparatur mit laufender Betriebszeit; am Bahnsteig des Durchfahrgleises steht ein zusätzlicher Wasserkran. Versorgung ist an Stillstand, aufgelöste Fahrstraße und den tatsächlichen Standort gebunden.
+
+## Wagenaufträge und Stellwerkswahl (0.6)
+
+Wagen erhalten konkrete Lade-/Entladeaufträge. Offene Wagen holen Schotter, gedeckte Wagen entladen Stückgut oder laden Holz im Sägewerk. Physische Zustellung in die Ladezone, Stillstand und aufgelöste Fahrstraße bestimmen den Arbeitsbeginn. Nach den Ladezeiten ändern sich Tonnage, Beschleunigung und Abholreife; die G8.1 übernimmt nur fertige Aufträge. Mehrere passende Wagen können parallel bedient werden. Wirtschaftliche Abrechnung bleibt offen.
+
+Die globale Stellwerkswahl trennt Fahrdienstleitung und Lokführer. Automatisch werden benötigte Weichen beim Festlegen gestellt; die G8.1 erhält automatisch ihre gesicherten Fahrten. Manuell zeigt ihr Lokführer die nächsten Fahrwegwünsche und wartet auf Weichen, Festlegen, Start und Auflösung. Die erste freie Anfahrt endet in beiden Modi fünf Meter vor dem ersten Einfahrsignal.
+
+## Wiederkehrender Verkehr (0.7)
+
+Die G8.1 stellt neue Auftragswagen zu und übernimmt fertig gemeldete Abholzüge. Ein konfigurierbarer Takt beginnt nach abgeschlossenem Umlauf und Wendezeit erneut. Eine T11 mit drei Abteilwagen hält regelmäßig 60 Betriebssekunden am Bahnsteig und fährt in wechselnder Richtung weiter. Außerhalb warten Besuchszüge auf freie Infrastruktur; der Spieler bleibt für Rangierarbeit und Fertigmeldung zuständig. Fahrpläne sind vereinfachte Betriebsintervalle ohne Offline-Nachlauf.
+
+Die T3 fährt bei einem Ziel bis zum nächsten zuständigen Halt zeigenden Signal vor und merkt ihr ursprüngliches Ziel. Manuell kann der Bediener die vorbereitete Fahrstraße anschließend am Signalhebel freigeben. Automatische Weiterfahrt prüft Fahrweg und Belegung erneut.

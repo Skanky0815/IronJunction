@@ -1,0 +1,10 @@
+node_modules
+dist
+playwright-report
+test-results
+pnpm-lock.yaml
+
+src/persistence/fixtures/*.json
+
+work/vehicle-art-final/
+outputs/

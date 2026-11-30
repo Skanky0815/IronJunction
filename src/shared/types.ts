@@ -1,0 +1,282 @@
+export type Point = { x: number; y: number };
+export type TrackNode = { id: string; point: Point };
+export type Cubic = [Point, Point, Point, Point];
+export type CurveSample = { segment: number; t: number; distance: number };
+export type TrackGeometry = {
+  segments: Cubic[];
+  samples: CurveSample[];
+  length: number;
+  minRadius: number | null;
+};
+export type TurnoutLayout = {
+  switchId: string;
+  tongueLength: number;
+  frog: Point;
+  frogDistances: [number, number];
+  side: 1 | -1;
+  clearance: Record<string, number>;
+};
+export type CrossingMember = {
+  edgeId: string;
+  distance: number;
+  low: number;
+  high: number;
+  angle: number;
+};
+export type TrackCrossing = {
+  id: string;
+  name: string;
+  point: Point;
+  members: [CrossingMember, CrossingMember];
+};
+export type TrackEdge = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  geometry: TrackGeometry;
+  speedLimit: number;
+};
+export type TrackPosition = {
+  edgeId: string;
+  distance: number;
+  direction: 1 | -1;
+};
+export type Switch = {
+  id: string;
+  nodeId: string;
+  stem: string;
+  branches: [string, string];
+  active: string;
+};
+export type Interlocking = {
+  id: string;
+  name: string;
+  point: Point;
+  switchIds: string[];
+};
+export type Signal = {
+  id: string;
+  name: string;
+  kind: 'semaphore' | 'ground';
+  position: TrackPosition;
+  interlockingId: string;
+  enabled: boolean;
+  groupEdges?: string[];
+  arms?: 1 | 2;
+};
+export type Network = {
+  nodes: Record<string, TrackNode>;
+  edges: Record<string, TrackEdge>;
+  switches: Switch[];
+  interlockings: Interlocking[];
+  turnouts: TurnoutLayout[];
+  crossings: TrackCrossing[];
+  signals: Signal[];
+};
+export type Leg = { edgeId: string; direction: 1 | -1 };
+export type Vehicle = {
+  id: string;
+  number: string;
+  kind: 'locomotive' | 'wagon' | 'coach';
+  model: string;
+  length: number;
+  weight: number;
+  load: number;
+  capacity: number;
+  cargo: string;
+  condition: number;
+  mileage: number;
+  fuel: number;
+  water: number;
+  power: number;
+  tractiveEffort: number;
+  maxSpeed: number;
+  operatingHours: number;
+  maintenanceInterval: number;
+  purchaseCost: number;
+  operatingCost: number;
+  owner: string;
+  destination: string | null;
+  orderId: string | null;
+  facing: 1 | -1;
+};
+export type MovementMode = 'shunt' | 'train';
+export type ServiceKind = 'coal' | 'water' | 'repair';
+export type StopReason = 'destination' | 'occupied' | 'manual' | 'signal';
+export type ReservationSection = {
+  edgeId: string;
+  legIndex: number;
+  low: number;
+  high: number;
+  releaseAt: number;
+};
+export type SwitchLock = {
+  switchId: string;
+  branch: string;
+  releaseAt: number;
+};
+export type RouteReservation = {
+  released: boolean;
+  mode: MovementMode;
+  phase: 'set' | 'active' | 'held';
+  id: string;
+  consistId: string;
+  start: number;
+  headAtStart: number;
+  end: number;
+  sections: ReservationSection[];
+  switches: SwitchLock[];
+  crossings: { crossingId: string; releaseAt: number }[];
+  signals: { signalId: string; passAt: number; releaseAt: number }[];
+};
+export type Consist = {
+  journey?: { edgeId: string; distance: number };
+  offstage?: 'east' | 'west';
+  signalWait?: { signalId: string; edgeId: string; distance: number };
+  movementMode: MovementMode;
+  service?: { kind: ServiceKind; remaining: number };
+  id: string;
+  vehicleIds: string[];
+  path: Leg[];
+  head: number;
+  target: number | null;
+  speed: number;
+  status: string;
+  acceleration: number;
+  stopReason: StopReason;
+  plan?: { edgeId: string; distance: number };
+};
+export type DomainEvent = {
+  id: number;
+  time: number;
+  message: string;
+  kind: 'info' | 'success' | 'warning';
+};
+export type FreightPhase =
+  | 'scheduled'
+  | 'requested'
+  | 'approaching'
+  | 'atSignal'
+  | 'arriving'
+  | 'clearingWest'
+  | 'returnEast'
+  | 'waiting'
+  | 'collecting'
+  | 'departing'
+  | 'complete';
+export type FreightTraffic = {
+  enabled: boolean;
+  interval: number;
+  nextDue: number;
+  availableAt: number;
+  visit: number;
+  history: {
+    visit: number;
+    incomingIds: string[];
+    outboundIds: string[];
+    departedAt: number;
+  }[];
+  phase: FreightPhase;
+  consistId: string;
+  incomingIds: string[];
+  cooldown: number;
+  waitReason: string;
+  outboundConsistId?: string;
+  outboundIds?: string[];
+  outboundEdge?: string;
+};
+export type CargoOrder = {
+  id: string;
+  vehicleId: string;
+  site: 'saw' | 'mine';
+  operation: 'load' | 'unload';
+  commodity: 'Holz' | 'Schotter' | 'Stückgut';
+  amount: number;
+  duration: number;
+  remaining: number;
+  phase: 'pending' | 'working' | 'ready' | 'collected';
+};
+export type PassengerTraffic = {
+  enabled: boolean;
+  interval: number;
+  nextDue: number;
+  availableAt: number;
+  visit: number;
+  completedVisits: number;
+  stops: number;
+  direction: 'westbound' | 'eastbound';
+  phase:
+    | 'scheduled'
+    | 'approaching'
+    | 'atSignal'
+    | 'arriving'
+    | 'boarding'
+    | 'departing';
+  consistId: string;
+  dwellRemaining: number;
+  cooldown: number;
+  waitReason: string;
+};
+export type PreparedRoute = {
+  id: string;
+  signalId: string;
+  edgeId: string;
+  distance: number;
+  path: Leg[];
+  reservation: RouteReservation;
+};
+export type GameState = {
+  passenger?: PassengerTraffic;
+  interlockingMode: 'automatic' | 'manual';
+  orders: CargoOrder[];
+  freight?: FreightTraffic;
+  version: 10;
+  preparedRoutes: PreparedRoute[];
+  seed: number;
+  time: number;
+  speed: number;
+  paused: boolean;
+  network: Network;
+  vehicles: Record<string, Vehicle>;
+  consists: Consist[];
+  reservations: RouteReservation[];
+  events: DomainEvent[];
+  nextId: number;
+};
+export type Command =
+  | { type: 'lockDetectedRoute'; signalId: string }
+  | { type: 'driveTo'; consistId: string; edgeId: string; distance: number }
+  | { type: 'prepareRoute'; signalId: string; edgeId: string; distance: number }
+  | { type: 'releasePreparedRoute'; routeId: string }
+  | { type: 'speed'; speed: number }
+  | { type: 'pause' }
+  | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
+  | { type: 'cargo'; consistId: string }
+  | { type: 'requestFreight' }
+  | { type: 'freightSchedule'; enabled: boolean; interval: number }
+  | { type: 'passengerSchedule'; enabled: boolean; interval: number }
+  | { type: 'readyFreight'; consistId: string }
+  | { type: 'movementMode'; consistId: string; mode: MovementMode }
+  | { type: 'service'; consistId: string; kind: ServiceKind }
+  | { type: 'move'; consistId: string; edgeId: string; distance: number }
+  | { type: 'stop'; consistId: string }
+  | { type: 'reverse'; consistId: string }
+  | { type: 'couple'; consistId: string }
+  | { type: 'split'; consistId: string; after: number }
+  | { type: 'switch'; switchId: string }
+  | { type: 'signal'; signalId: string; enabled: boolean }
+  | { type: 'releaseRoute'; routeId: string }
+  | { type: 'planMove'; consistId: string; edgeId: string; distance: number }
+  | { type: 'setRoute'; consistId: string }
+  | { type: 'startRoute'; routeId: string };
+export type WorkerRequest =
+  | { type: 'command'; command: Command }
+  | { type: 'load'; state: unknown }
+  | { type: 'snapshot' };
+export type WorkerResponse =
+  { type: 'snapshot'; state: GameState } | { type: 'error'; message: string };
+export type Selection = {
+  kind: 'vehicle' | 'track' | 'switch' | 'interlocking' | 'crossing' | 'signal';
+  id: string;
+} | null;

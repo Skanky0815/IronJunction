@@ -1,0 +1,36 @@
+# Entwicklungsregeln
+
+- TypeScript Strict Mode beibehalten. Simulation darf weder React, PixiJS noch DOM importieren.
+- Änderungen des Spielzustands nur über typisierte Commands im Worker. Darstellung liest Snapshots.
+- Metrische Einheiten: Meter, Sekunden, Kilogramm bzw. ausdrücklich dokumentierte Fahrzeugdaten in Tonnen, kW, kN und km/h. `fuel` bezeichnet bei der T3 Kohle in kg; Kosten sind noch abstrakte Spielwerte. Fahrzeugbewegung verwendet ausschließlich m/s.
+- Fahrzeug-IDs bleiben beim Kuppeln, Teilen und Laden erhalten. Geordnete Verbandspfade sind die Quelle der Fahrzeugpositionen.
+- Bei Gleisgeometrie, Weichen, Bewegung und Rangieroperationen relevante Invarianten testen: keine Überlappungen, keine Positionssprünge, gültige Übergänge und vollständiger Fahrzeugbestand.
+- Gleise besitzen zusammengesetzte Kurven mit adaptiver Längentabelle. Tangenten und projektinterne Radiusgrenzen prüfen. Kreuzungen besitzen gemeinsame Sicherungsressourcen, dürfen aber keine topologischen Abbiegeübergänge erzeugen.
+- Historische Darstellung: Preußen um 1920, T3 und passende Güterwagen. Quellen und bewusste Vereinfachungen in `docs/HISTORICAL_REFERENCE.md` pflegen. Signalbilder aus autorisierter Fahrt ableiten; kein rein dekoratives Fahrtbild.
+- Feste 50-ms-Schritte. Keine Abhängigkeit von Rendering-Framerate oder unkontrollierten Zufallszahlen.
+- Keine externen Grafik- oder Schrift-Assets. Prozedurale Darstellung verwenden.
+- Vor Abschluss: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Änderungen mit `pnpm format` formatieren. Dokumentation und STATUS aktuell halten.
+- Spielstandformat nur mit expliziter Versionierung ändern. Aktuell v10 mit expliziter v1/v2/v3/v4/v5/v6/v7/v8/v9-Migration; unbekannte Netze werden abgewiesen. Aktive v10-Fahrten müssen einschließlich Reservierung und Signalerlaubnissen deterministisch fortsetzbar bleiben. Historische Netzwerk-Fixtures nicht nachträglich verändern.
+- Reservierungen atomar vor der Abfahrt erwerben; Geräumte Ressourcen nach der letzten Fahrzeugkante freigeben. Auflösen vor Abfahrt, nach Stillstand oder nach Räumung aller Weichen/Kreuzungen erlauben; während der verbleibenden Fahrt den Restfahrweg und die Signalerlaubnisse bis zum Halt schützen. Fahrzeugbelegung schützt Weichen/Kreuzungen auch nach Auflösung. Direkte Weichenbedienung und Hebelbank verwenden dieselbe autoritative Sperrprüfung.
+- UI-Fahrten verwenden laufende Fahraufträge (`journey`): Zielwahl genügt, Fahrweg atomar reservieren und bei Freigabe selbstständig fahren. Vor Halt zeigenden Signalen warten, Ziel behalten und nach erneuter Prüfung weiterfahren. Am Ziel/Kuppelhalt den Auftrag beenden und Fahrstraße freigeben. Alte explizite Plan-/Set-/Start-Commands bleiben für historische Stände und Kernprüfungen verfügbar.
+- Normales Anhalten verwendet die Betriebsbremsung mit endlichem Bremsweg. Soforthalte sind ausschließlich Fehler-Sicherungsmaßnahmen und dürfen keine normalen Bewegungen ersetzen.
+- Reversible Detailentscheidungen selbst treffen. Kein Backend, Multiplayer oder vollständiger Gleiseditor innerhalb dieses Vertical Slice.
+
+- Betriebsart ist autoritativ am Verband und in der Reservierung gespeichert. Beim Rangieren keine Hauptsignalerlaubnis erzeugen; Gleissperrsignale bleiben maßgebend. Zugfahrten dürfen nicht auf einen Kuppelhalt verkürzt werden. Betriebsart während einer Festlegung nicht ändern.
+- Lokdienste nur im Stillstand ohne Fahrstraße und am passenden physischen Versorgungsstand. Kohle/Reparatur nur für die einzelne Lok im Schuppen, Wasser zusätzlich am Bahnsteig. Zeitfortschritt ausschließlich im festen Simulationstakt; aktive Dienste speicherbar halten.
+
+- Der automatische G8.1-Streckendienst verwendet dieselben Commands und Reservierungsprüfungen wie Spielerfahrten. Keine Belegungs-/Signalsperre umgehen. Besuchsfahrzeuge nur am äußeren Streckenrand erzeugen und ihre IDs beim Zustellen/Abholen erhalten. Gemeldete Abholzüge vor manuellen Kuppel-/Teilbefehlen schützen; bei fremden Fahrzeugen im Abholgleis warten.
+
+- `weight` ist Leermasse in Tonnen, `load` ist Ladungsmasse in Tonnen (Kapazität ebenfalls t). Auftragsfortschritt und Ladungsmasse müssen übereinstimmen. Ladearbeiten nur bei Stillstand ohne Fahrstraße vollständig in der passenden Ladezone; bewegende/Kuppel-/Teilbefehle müssen sie schützen. Abholreife nur für erledigte Wagenaufträge.
+- Stellwerksmodus ist global und persistent. Automatisches Stellen prüft alle Weichensperren vorab und nimmt Stelländerungen bei fehlgeschlagener Festlegung zurück. Manuell stellt der Spieler Weichen und Signalhebel; G8.1 und T11 fahren bei gültiger Freigabe selbstständig.
+
+- Vorbereitete Fahrstraßen (`set`) erlauben die Bedienung ihrer Signalhebel. Vor Start Haltanforderungen erneut prüfen. Die T3 darf bis fünf Meter vor das nächste zuständige Halt zeigende Signal vorziehen; Ziel speichern und in beiden Stellwerksmodi nach erneuter konfliktfreier Prüfung fortsetzen.
+- G8.1- und T11-Umläufe verwenden Betriebszeit, stabile Fahrzeugidentitäten und physische Streckengrenzen. Externe Fahrzeuge bleiben gespeichert, belegen und rendern jedoch keine Bahnhofsgleise. Neue Streckendienste warten außerhalb auf den aktiven Besuchszug.
+
+- Auftragsunabhängige Vorbereitungen liegen in `preparedRoutes`, sichern reale Abschnitte/Weichen und werden bei Konflikten wie Fahrzeugfahrstraßen behandelt. Eine passende spätere Fahrt übernimmt sie atomar; fehlgeschlagene Buchungen behalten die Vorbereitung. Signalhebel bleiben bis zur aktiven Fahrt bedienbar.
+
+- Bahnsteiggleis-Ausfahrsignale P1/Q1 stehen auf g1 vor W04/W01. Gruppensignale P/Q stehen auf cd2/ab vor der Einmündung der Übergabegruppe ins Hauptgleis. Die Fahrwege des Bahnsteiggleises dürfen keine Gruppensignalerlaubnis erzeugen.
+
+- Fahrstraßenvorbereitung ohne Auswahlfelder aus der aktuellen Weichenlage erkennen. `lockDetectedRoute` berechnet den Weg autoritativ neu und verändert keine Weiche. Manuelle Signalfreigabe benötigt eine verriegelte Fahrstraße; deren Startsignal bleibt nach dem Sperren bis zur Bedienung auf Halt.
+
+- Stellwerks-UI als horizontale Leiste unter der Karte: Weichenhebel, Signalhebel und rechts kompakte Fahrstraßenschalter (z. B. N – Gl1). Keine Auswahlformulare zur Fahrstraßenvorbereitung; Details über Beschriftung/Tooltip und örtliche Reiter zugänglich halten.

@@ -1,0 +1,145 @@
+import type { Command, Consist, GameState } from '../shared/types';
+import { applyCommand, emit } from './engine';
+import { driveJourney } from './journeys';
+import { occupancy } from './track';
+
+export const TRAFFIC_TURNAROUND = 120;
+export const MAX_VISITING_TRAIN_LENGTH = 200;
+type Controller = { waitReason: string };
+export function trafficQuiet(s: GameState, command: Command) {
+  const events = [...s.events],
+    nextId = s.nextId;
+  applyCommand(s, command, true);
+  const warning =
+    s.nextId > nextId && s.events.at(-1)?.kind === 'warning'
+      ? s.events.at(-1)!.message
+      : null;
+  s.events = events;
+  s.nextId = nextId;
+  return warning;
+}
+export function trafficWait(
+  s: GameState,
+  t: Controller,
+  label: string,
+  message: string,
+) {
+  if (t.waitReason !== message) emit(s, `${label} wartet: ${message}`);
+  t.waitReason = message;
+}
+export function entryClear(s: GameState, side: 'east' | 'west') {
+  const id = side === 'east' ? 'approachEast' : 'lead';
+  return (
+    !occupancy(s).some((o) => o.edgeId === id) &&
+    !s.reservations.some((r) =>
+      r.sections.some((section) => section.edgeId === id),
+    ) &&
+    !s.preparedRoutes.some((p) =>
+      p.reservation.sections.some(
+        (section) =>
+          section.edgeId === id &&
+          !(
+            p.path[0].edgeId === id &&
+            p.path[0].direction === -1 &&
+            section.high <= s.network.edges[id].geometry.length - 220
+          ),
+      ),
+    )
+  );
+}
+export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
+  if (
+    !entryClear(s, side) ||
+    s.consists.some(
+      (other) =>
+        other.id !== c.id &&
+        !other.offstage &&
+        [s.freight?.consistId, s.passenger?.consistId].includes(other.id),
+    )
+  )
+    return false;
+  delete c.offstage;
+  delete c.plan;
+  c.path = [
+    { edgeId: side === 'east' ? 'approachEast' : 'lead', direction: -1 },
+  ];
+  c.head = 130;
+  c.target = null;
+  c.speed = 0;
+  c.acceleration = 0;
+  c.stopReason = 'destination';
+  c.movementMode = 'train';
+  for (const id of c.vehicleIds) s.vehicles[id].facing = 1;
+  return true;
+}
+export function archiveTraffic(
+  s: GameState,
+  c: Consist,
+  side: 'east' | 'west',
+) {
+  if (
+    c.target !== null ||
+    c.speed !== 0 ||
+    s.reservations.some((r) => r.consistId === c.id)
+  )
+    return false;
+  const edgeId = side === 'east' ? 'approachEast' : 'lead',
+    limit = s.network.edges[edgeId].geometry.length - 220;
+  const parts = occupancy(s).filter((o) => o.consistId === c.id);
+  if (!parts.length || parts.some((o) => o.edgeId !== edgeId || o.low < limit))
+    return false;
+  c.offstage = side;
+  delete c.plan;
+  return true;
+}
+export function releaseTraffic(s: GameState, c: Consist) {
+  const r = s.reservations.find((r) => r.consistId === c.id);
+  if (c.target !== null) return false;
+  if (!r) return true;
+  return !trafficQuiet(s, { type: 'releaseRoute', routeId: r.id });
+}
+export function approachSignal(
+  s: GameState,
+  c: Consist,
+  t: Controller,
+  label: string,
+  signalId: string,
+) {
+  const signal = s.network.signals.find((signal) => signal.id === signalId)!;
+  const error = trafficQuiet(s, {
+    type: 'move',
+    consistId: c.id,
+    edgeId: signal.position.edgeId,
+    distance: signal.position.distance - signal.position.direction * 5,
+  });
+  if (error) trafficWait(s, t, label, error);
+  return !error;
+}
+export function dispatchTraffic(
+  s: GameState,
+  c: Consist,
+  t: Controller,
+  label: string,
+  edgeId: string,
+  distance: number,
+  mode: 'train' | 'shunt',
+) {
+  if (c.movementMode !== mode)
+    trafficQuiet(s, { type: 'movementMode', consistId: c.id, mode });
+  if (!c.plan || c.plan.edgeId !== edgeId || c.plan.distance !== distance) {
+    const error = trafficQuiet(s, {
+      type: 'planMove',
+      consistId: c.id,
+      edgeId,
+      distance,
+    });
+    if (error) {
+      trafficWait(s, t, label, error);
+      return;
+    }
+  }
+  if (!c.journey) c.journey = { edgeId, distance };
+  driveJourney(s, c);
+  if (c.target === null) trafficWait(s, t, label, c.status);
+  else t.waitReason = '';
+}

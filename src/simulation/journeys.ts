@@ -1,0 +1,120 @@
+import type { Consist, GameState } from '../shared/types';
+import { applyCommand, emit } from './engine';
+import { cargoBusy } from './cargo';
+import { locate, routeTo } from './track';
+import { preparedMatches, approachSignals } from './prepared-routes';
+import { cancelReservation, makeReservation } from './signalling';
+import { preparePoints } from './interlocking';
+import { nextClosedSignal } from './signal-stops';
+function wait(s: GameState, c: Consist, message: string) {
+  if (c.status !== message) {
+    c.status = message;
+    emit(s, message);
+  }
+}
+export function driveJourney(s: GameState, c: Consist) {
+  const goal = c.journey;
+  if (!goal || c.offstage || c.service || cargoBusy(s, c)) return;
+  const current = s.reservations.find((r) => r.consistId === c.id);
+  if (current?.phase === 'set') {
+    if (
+      current.signals.some(
+        (a) => !s.network.signals.find((sig) => sig.id === a.signalId)?.enabled,
+      )
+    )
+      return;
+    applyCommand(s, { type: 'startRoute', routeId: current.id }, true);
+    return;
+  }
+  if (c.target !== null || c.speed > 0) return;
+  if (current) cancelReservation(s, c);
+  const front = locate(s.network, c.path, c.head);
+  const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
+  const authorized = new Set<string>();
+  if (s.interlockingMode === 'manual' && direct) {
+    const proposed = {
+      ...c,
+      path: [...c.path.slice(0, front.index), ...direct.legs],
+      target: c.head + direct.distance,
+    };
+    const full = makeReservation(s, proposed);
+    for (const p of s.preparedRoutes.filter((p) =>
+      preparedMatches(s, proposed, full, p),
+    )) {
+      for (const a of p.reservation.signals) authorized.add(a.signalId);
+      for (const sig of approachSignals(s, p.signalId)) authorized.add(sig.id);
+    }
+  }
+  const blocked = nextClosedSignal(
+    s,
+    c,
+    goal.edgeId,
+    goal.distance,
+    s.interlockingMode === 'automatic' || !direct,
+    s.interlockingMode === 'manual' ? (sig) => !authorized.has(sig.id) : false,
+  );
+  if (blocked && blocked.ahead <= 5.05) {
+    c.signalWait = { signalId: blocked.signalId, ...goal };
+    c.plan = { ...goal };
+    c.stopReason = 'signal';
+    wait(
+      s,
+      c,
+      `Wartet vor Signal ${blocked.signalId}${s.interlockingMode === 'manual' && !direct ? ' · Fahrweg / Weichen prüfen' : ''}`,
+    );
+    return;
+  }
+  if (!direct && s.interlockingMode === 'manual' && !blocked) {
+    wait(
+      s,
+      c,
+      'Wartet auf passenden Fahrweg · Weichen stellen oder Fahrstraße vorbereiten.',
+    );
+    return;
+  }
+  if (direct && direct.distance < 0.05) {
+    delete c.journey;
+    delete c.plan;
+    delete c.signalWait;
+    c.stopReason = 'destination';
+    wait(s, c, 'Ziel erreicht');
+    return;
+  }
+  const destination = blocked ?? goal,
+    points = s.network.switches.map((sw) => sw.active);
+  const previousEvents = [...s.events],
+    previousId = s.nextId;
+  let error: string | null = null;
+  try {
+    if (s.interlockingMode === 'automatic')
+      preparePoints(s, c, destination.edgeId, destination.distance);
+    applyCommand(
+      s,
+      {
+        type: 'move',
+        consistId: c.id,
+        edgeId: destination.edgeId,
+        distance: destination.distance,
+      },
+      true,
+    );
+    if (c.target === null)
+      error = s.events.at(-1)?.message ?? 'Fahrweg nicht frei.';
+  } catch (reason) {
+    error = reason instanceof Error ? reason.message : 'Fahrweg prüfen.';
+  }
+  if (error) {
+    s.network.switches.forEach((sw, i) => (sw.active = points[i]));
+    s.events = previousEvents;
+    s.nextId = previousId;
+    wait(s, c, `Wartet: ${error}`);
+    return;
+  }
+  if (blocked && c.stopReason !== 'occupied') {
+    c.signalWait = { signalId: blocked.signalId, ...goal };
+    c.stopReason = 'signal';
+  }
+}
+export function tickJourneys(s: GameState) {
+  for (const c of s.consists) driveJourney(s, c);
+}
