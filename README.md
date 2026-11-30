@@ -152,3 +152,5 @@ pnpm build
 ```
 
 Die Architektur und bekannte Grenzen stehen in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) und [docs/STATUS.md](docs/STATUS.md). Historische Quellen und vereinfachte Darstellungen sind in [docs/HISTORICAL_REFERENCE.md](docs/HISTORICAL_REFERENCE.md) dokumentiert. Grafikstudien unter `outputs/` und temporäre Arbeitsdateien unter `work/` bleiben lokal; veröffentlicht werden Spielcode, Tests und Dokumentation.
+
+Die Karte behält beim Öffnen, Wechseln und Schließen der Stellwerkleiste ihre Position und ihren Zoom. Seilzüge zeigen die Verbindung zu den Stellteilen. Einen Hebel mit dem Mauszeiger berühren oder per Tastatur fokussieren: Seilweg und zugehöriges Signal beziehungsweise Weichenlaterne werden hervorgehoben. „Karte einpassen“ bleibt ausdrücklich bedienbar.

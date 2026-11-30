@@ -18,6 +18,10 @@ Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenheb
 
 Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsignal SpW zur Freigabe. A – Gl2 sperren macht beide Hebel bedienbar; beide bleiben zunächst auf Halt und können einzeln freigegeben werden. Unbeteiligte Signale bleiben gesperrt. Beim Auflösen entfällt auch die Freigabegrundlage von SpW.
 
+## Kamera und mechanische Verbindungen
+
+Öffnen, Wechseln und Schließen der Stellwerkleiste erhalten Zoom und Kartenposition. Einpassen erfolgt ausschließlich über die Kartenwerkzeuge. Schematische Doppeldrahtzüge verbinden die vier Stellwerke mit ihren zugeordneten Weichen und Signalen; Umlenkrollen und Stützen sind sichtbar. Hover oder Tastaturfokus auf einem Hebel hebt den Seilweg und die zugehörige Weichenlaterne beziehungsweise das Signal hervor, auch bei gesperrten Hebeln per Hover. Die Darstellung verändert keine Sicherungsressourcen.
+
 ## Korrektur: Ausfahrsignale
 
 P1/Q1 sichern die Ausfahrt des Bahnsteiggleises nach Osten/Westen. Die Gruppensignale P/Q stehen auf den gemeinsamen Harfengleisen cd2/ab vor W04/W01, außerhalb der jeweiligen geometrischen Weichenbereiche. Damit gelten sie ausschließlich für die Übergabegruppe. Signalhalt und Freigabe funktionieren in beiden Richtungen; Hauptgleisfahrten erhalten keine Gruppensignalerlaubnis. Rangierfahrten bleiben von Hauptsignalen unabhängig.
@@ -71,7 +75,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **112 Kern-/Integrationstests in fünfzehn Dateien und 18 Browserprüfungen erfolgreich.**
+- **112 Kern-/Integrationstests in fünfzehn Dateien und 18 Browserprüfungen erfolgreich; Kamera-/Hover-Erweiterung wird zusätzlich geprüft.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 

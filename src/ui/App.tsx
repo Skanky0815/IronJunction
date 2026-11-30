@@ -66,6 +66,7 @@ export function App() {
       kind: 'vehicle',
       id: 'lok-01',
     }),
+    [hoveredLever, setHoveredLever] = useState<Selection>(null),
     [mode, setMode] = useState<'select' | 'route'>('select'),
     [debug, setDebug] = useState(false),
     [mapScale, setMapScale] = useState(100),
@@ -123,6 +124,7 @@ export function App() {
     !automatic &&
     consist?.vehicleIds.some((id) => state.vehicles[id].kind === 'locomotive');
   const select = (s: Selection) => {
+    setHoveredLever(null);
     setSelection(s);
     setMode('select');
     setTab('betrieb');
@@ -362,6 +364,7 @@ export function App() {
           <WorldView
             state={state}
             selection={selection}
+            hoveredLever={hoveredLever}
             mode={mode}
             debug={debug}
             onScale={setMapScale}
@@ -1147,6 +1150,7 @@ export function App() {
                 <InterlockingPanel
                   state={state}
                   box={interlocking}
+                  onHover={setHoveredLever}
                   command={command}
                   select={select}
                 />

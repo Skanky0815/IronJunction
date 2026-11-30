@@ -11,12 +11,19 @@ import { ReleaseRoute } from './RouteOperations';
 import { SignalLeverBank } from './SignalPanel';
 import { switchLockReason } from '../simulation/signalling';
 type Props = {
+  onHover: (selection: Selection) => void;
   state: GameState;
   box: Interlocking;
   command: (command: Command) => void;
   select: (selection: Selection) => void;
 };
-export function InterlockingPanel({ state, box, command, select }: Props) {
+export function InterlockingPanel({
+  state,
+  box,
+  command,
+  select,
+  onHover,
+}: Props) {
   const switches = box.switchIds.map((id) =>
     state.network.switches.find((sw) => sw.id === id)!,
   );
@@ -68,6 +75,10 @@ export function InterlockingPanel({ state, box, command, select }: Props) {
               return (
                 <button
                   key={sw.id}
+                  onPointerEnter={() => onHover({ kind: 'switch', id: sw.id })}
+                  onPointerLeave={() => onHover(null)}
+                  onFocus={() => onHover({ kind: 'switch', id: sw.id })}
+                  onBlur={() => onHover(null)}
                   className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
                   disabled={!!reason}
                   title={reason ? `Gesperrt: ${reason}` : `${sw.id} umlegen`}
@@ -130,6 +141,7 @@ export function InterlockingPanel({ state, box, command, select }: Props) {
           <div className="section-title">SIGNALE</div>
           <SignalLeverBank
             compact
+            onHover={onHover}
             state={state}
             interlockingId={box.id}
             command={command}

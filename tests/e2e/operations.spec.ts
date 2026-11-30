@@ -975,3 +975,65 @@ test('locking A to track 2 enables its preceding ground signal SpW', async ({
   await main.click();
   await expect(main).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('interlocking preserves the camera and lever hover identifies the field equipment', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-camera-scale', /.+/);
+  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  const camera = await map.evaluate((el) => [
+    el.dataset.cameraScale,
+    el.dataset.cameraX,
+    el.dataset.cameraY,
+  ]);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect
+    .poll(() =>
+      map.evaluate((el) => [
+        el.dataset.cameraScale,
+        el.dataset.cameraX,
+        el.dataset.cameraY,
+      ]),
+    )
+    .toEqual(camera);
+  await page
+    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .hover();
+  await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
+  await page
+    .getByRole('button', { name: 'Signalhebel SpW umlegen', exact: true })
+    .hover();
+  await expect(map).toHaveAttribute('data-hovered-lever', 'signal:SpW');
+  await page
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-hovered-lever', '');
+  await expect
+    .poll(() =>
+      map.evaluate((el) => [
+        el.dataset.cameraScale,
+        el.dataset.cameraX,
+        el.dataset.cameraY,
+      ]),
+    )
+    .toEqual(camera);
+  await page
+    .getByRole('button', { name: 'Signalhebel F umlegen', exact: true })
+    .hover();
+  await expect(map).toHaveAttribute('data-hovered-lever', 'signal:F');
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-hovered-lever', '');
+  await expect
+    .poll(() =>
+      map.evaluate((el) => [
+        el.dataset.cameraScale,
+        el.dataset.cameraX,
+        el.dataset.cameraY,
+      ]),
+    )
+    .toEqual(camera);
+});

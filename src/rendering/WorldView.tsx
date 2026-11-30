@@ -1,3 +1,4 @@
+import { drawWireRuns, wireRuns } from './wires';
 import { allReservations } from '../simulation/signalling';
 import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
@@ -16,6 +17,7 @@ export type MapControls = {
 type Props = {
   state: GameState;
   selection: Selection;
+  hoveredLever: Selection;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
@@ -76,13 +78,16 @@ export function WorldView(props: Props) {
       const world = new Container(),
         terrain = new Graphics(),
         rails = new Graphics(),
+        wires = new Graphics(),
         dynamic = new Container(),
         labels = new Container(),
         signalLayer = new Container();
       const signalDrawing: SignalDrawing = new Map();
-      world.addChild(terrain, rails, labels, dynamic, signalLayer);
+      world.addChild(terrain, wires, rails, labels, dynamic, signalLayer);
       app.stage.addChild(world);
       const network = current.current.state.network;
+      const runs = wireRuns(network);
+      drawWireRuns(wires, runs);
       const treeObstacles = Object.values(network.edges).flatMap((e) =>
         e.geometry.samples.map((s) =>
           bezier(e.geometry.segments[s.segment], s.t),
@@ -385,7 +390,8 @@ export function WorldView(props: Props) {
         if (width !== element.clientWidth || height !== element.clientHeight) {
           width = element.clientWidth;
           height = element.clientHeight;
-          fit();
+          // Inspector layout changes must not reset a manually positioned camera.
+          camera();
         }
       });
       observer.observe(element);
@@ -497,9 +503,10 @@ export function WorldView(props: Props) {
       app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       let last: GameState | undefined,
         lastSelection: Selection = null,
-        lastDebug = false;
+        lastDebug = false,
+        lastHovered: Selection = null;
       app.ticker.add(() => {
-        const { state: s, selection, debug } = current.current;
+        const { state: s, selection, debug, hoveredLever } = current.current;
         drawSignals(
           s,
           signalLayer,
@@ -507,11 +514,17 @@ export function WorldView(props: Props) {
           signalDrawing,
           app!.ticker.deltaMS / 1000,
         );
-        if (last === s && lastSelection === selection && lastDebug === debug)
+        if (
+          last === s &&
+          lastSelection === selection &&
+          lastDebug === debug &&
+          lastHovered === hoveredLever
+        )
           return;
         last = s;
         lastSelection = selection;
         lastDebug = debug;
+        lastHovered = hoveredLever;
         dynamic.removeChildren().forEach((x) => x.destroy());
         const g = new Graphics();
         dynamic.addChild(g);
@@ -524,6 +537,45 @@ export function WorldView(props: Props) {
           curve(g, s.network.edges[id].geometry, width, color, alpha);
         };
         drawTongues(s, g);
+        element.dataset.hoveredLever = hoveredLever
+          ? `${hoveredLever.kind}:${hoveredLever.id}`
+          : '';
+        if (hoveredLever) {
+          drawWireRuns(
+            g,
+            runs.filter(
+              (r) => r.kind === hoveredLever.kind && r.id === hoveredLever.id,
+            ),
+            true,
+            scale,
+          );
+          const target =
+            hoveredLever.kind === 'signal'
+              ? s.network.signals.find((sig) => sig.id === hoveredLever.id)
+              : null;
+          const turnout =
+            hoveredLever.kind === 'switch'
+              ? s.network.switches.find((sw) => sw.id === hoveredLever.id)
+              : null;
+          const point = target
+            ? signalPoint(s.network, target)
+            : turnout
+              ? s.network.nodes[turnout.nodeId].point
+              : null;
+          if (point) {
+            const y =
+              point.y - (target?.kind === 'semaphore' ? 4 : target ? 3 : 5);
+            const radius = Math.max(6, 13 / scale);
+            g.circle(point.x, y, radius)
+              .fill({ color: 0xffe6a0, alpha: 0.23 })
+              .stroke({ color: 0xffec9e, width: 2 / scale });
+            g.circle(point.x, y, radius + 3 / scale).stroke({
+              color: 0x5c482a,
+              width: 1 / scale,
+              alpha: 0.7,
+            });
+          }
+        }
         for (const c of s.network.crossings) {
           const locked = !!crossingLockReason(s, c.id),
             selected = selection?.kind === 'crossing' && selection.id === c.id;

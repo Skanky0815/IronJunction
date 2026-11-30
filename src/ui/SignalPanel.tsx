@@ -202,12 +202,14 @@ export function SignalPanel({
   );
 }
 export function SignalLeverBank({
+  onHover,
   compact = false,
   state,
   interlockingId,
   command,
   select,
 }: {
+  onHover?: (selection: Selection) => void;
   compact?: boolean;
   state: GameState;
   interlockingId: string;
@@ -226,7 +228,13 @@ export function SignalLeverBank({
       )}
       <div className={`signal-lever-bank ${compact ? 'compact' : ''}`}>
         {signals.map((signal) => (
-          <div key={signal.id}>
+          <div
+            key={signal.id}
+            onPointerEnter={() => onHover?.({ kind: 'signal', id: signal.id })}
+            onPointerLeave={() => onHover?.(null)}
+            onFocus={() => onHover?.({ kind: 'signal', id: signal.id })}
+            onBlur={() => onHover?.(null)}
+          >
             <button
               className={`mechanical-lever signal-lever ${signal.enabled && signalHasRoute(state, signal.id) ? 'reversed' : ''}`}
               disabled={
