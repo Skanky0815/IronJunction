@@ -111,7 +111,7 @@ Im manuellen Stellwerk gilt **Fahrziel wählen → Weichen/Fahrstraße vorbereit
 
 ## Fahrstraße ohne Auftrag vorbereiten (0.8)
 
-In jedem Stellwerk ist **Fahrstraße sperren** immer sichtbar. Die Simulation erkennt den Fahrweg aus den aktuellen Weichenlagen und zeigt die möglichen Verbindungen direkt als **Signal → Gleis** an. Es gibt keine Auswahlfelder für Startsignal, Zielgleis oder Haltepunkt. Den angezeigten Fahrweg sperren und anschließend den zugehörigen Signalhebel freigeben. Dafür wird weder ein Lokauftrag noch ein anwesendes Fahrzeug benötigt.
+In jedem Stellwerk ist **Fahrstraße sperren** immer sichtbar. Die Simulation erkennt den Fahrweg aus den aktuellen Weichenlagen und zeigt die möglichen Verbindungen direkt als **Signal → Gleis** an. Es gibt keine Auswahlfelder für Startsignal, Zielgleis oder Haltepunkt. Den angezeigten Fahrweg sperren und anschließend den zugehörigen Signalhebel freigeben. Bei einer Zugfahrstraße ab A wird auch das unmittelbar davor stehende SpW bedienbar. Beide Signale bleiben zunächst auf Halt und werden einzeln freigegeben. Dafür wird weder ein Lokauftrag noch ein anwesendes Fahrzeug benötigt.
 
 Die Vorbereitung reserviert den echten Fahrweg und verriegelt seine Weichen. Belegungen und widersprüchliche Fahrstraßen verhindern die Festlegung. Signalhebel bleiben bedienbar. Ohne Fahrt bewegt sich kein Fahrzeug. Ein späterer Auftrag in derselben Betriebsart vom gewählten Signal zum gewählten Gleis übernimmt die Vorbereitung atomar; der tatsächliche Haltepunkt darf abweichen und wird erneut vollständig auf Konflikte geprüft. Andere Fahrten bleiben gesperrt. Vorbereitungen können ausdrücklich aufgelöst werden und bleiben beim Speichern erhalten.
 

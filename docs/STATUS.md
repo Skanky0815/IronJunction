@@ -1,5 +1,7 @@
 # Implementierter Stand
 
+Konstruierter Grafiktest: `outputs/vehicle-set-C-constructed/` enthält das metrisch aufgebaute Set in Perspektive C, einen ebenen O-Wagen-Boden, gemeinsame Radsätze, Puffer-/Kuppelpunkte, drei Ladungsvarianten, G10 mit offener Tür/Kisten sowie eine gemeinsame Gleis-Passprobe. Die T3 ist ausdrücklich als Testmodell mit noch offener Vorbildform gekennzeichnet. Die PNGs, Ankerdaten und Konstruktionsquellen liegen separat; die laufende Spielgrafik wurde nicht umgestellt.
+
 Grafikentscheidung: Perspektive C wurde für detaillierte T3-/A2-Studien gewählt. Die neue A2-Variante besitzt ein Bremserhaus; ein passender leerer offener Holzwandwagen ergänzt das Set. Die PNGs und Prompts liegen separat unter `outputs/vehicle-art-study-2026-11-30/perspective-C-detailed/`; ein Einbau in den Renderer ist nicht Teil dieses Tests.
 
 Separater Grafiktest vom 30. November: Unter `outputs/vehicle-art-study-2026-11-30/` liegen drei Fahrzeug-Stilentwürfe und fünf vereinfachte Kamera-Beispiele für einen offenen Wagen. Quellen und Prompts sind beigefügt. Die Bilder dienen der Gestaltungsentscheidung und werden vom Spielrenderer nicht geladen.
@@ -69,9 +71,13 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **112 Kern-/Integrationstests in fünfzehn Dateien erfolgreich; abschließende Browserprüfung läuft.**
+- **112 Kern-/Integrationstests in fünfzehn Dateien und 18 Browserprüfungen erfolgreich.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
+
+## Veröffentlichung
+
+Das öffentliche Repository liegt unter https://github.com/Skanky0815/IronJunction. GitHub Pages veröffentlicht geprüfte Pushes auf `main` unter https://skanky0815.github.io/IronJunction/. Der Workflow prüft Typen, Lint, Formatierung, Simulation und Browserbedienung und baut mit dem Repository-Unterpfad. Grafikstudien und temporäre Arbeitsdateien bleiben lokal.
 
 ## Bewusste Grenzen
 
