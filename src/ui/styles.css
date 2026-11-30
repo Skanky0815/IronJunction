@@ -2406,32 +2406,30 @@ a {
 }
 
 .map-display-controls {
-  position: absolute;
-  right: 21px;
-  top: 72px;
-  width: 148px;
+  width: 45px;
+  flex-shrink: 0;
   display: grid;
-  gap: 5px;
-  padding: 10px;
-  background: #f6f6ebed;
-  border: 1px solid #d9decc;
-  border-radius: 6px;
-  box-shadow: 0 3px 12px #3a4d3010;
+  gap: 3px;
+  padding: 5px 0;
+  border-top: 1px solid #d9decc;
+  border-bottom: 1px solid #d9decc;
 }
 .view-toggle-title {
   color: #78866c;
-  font-size: 7px;
-  letter-spacing: 1.4px;
-  margin-bottom: 3px;
+  font-size: 6px;
+  letter-spacing: 0.6px;
+  text-align: center;
+  margin-bottom: 2px;
 }
 .view-toggle {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
-  min-height: 25px;
+  gap: 3px;
+  min-height: 32px;
   padding: 2px 0;
-  font-size: 10px;
+  font-size: 7px;
   color: #52654b;
 }
 .toggle-track {
@@ -2470,9 +2468,10 @@ a {
 }
 @media (max-width: 800px) {
   .map-display-controls {
-    right: 12px;
-    top: 60px;
-    width: 134px;
-    padding: 7px;
+    width: 38px;
   }
+}
+
+.tool-rail {
+  overflow-y: auto;
 }

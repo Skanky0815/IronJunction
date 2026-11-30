@@ -24,7 +24,7 @@ Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsigna
 
 ## Kartenansicht und Rangierfreigabe
 
-Drei sichtbare Kippschalter steuern unabhängig die Fahrstraßen-Markierung, Signalhervorhebung und Gleisnamen. Physische Signale und Verriegelungen bleiben erhalten. Die Schalter verändern weder Kamera noch Fahraufträge. Signalmarkierungen folgen dem autorisierten Signalbild.
+Drei sichtbare Kippschalter in der linken Seitenleiste steuern unabhängig die Fahrstraßen-Markierung, Signalhervorhebung und Gleisnamen. Physische Signale und Verriegelungen bleiben erhalten. Die Schalter verändern weder Kamera noch Fahraufträge. Signalmarkierungen betreffen ausschließlich die zugeordneten Signale des ausgewählten Stellwerks und folgen dem autorisierten Signalbild. Ohne ausgewähltes Stellwerk entsteht keine flächige Signalmarkierung.
 
 Eine T3 mit gespeichertem Ziel übernimmt nach Freigabe von SpW auch eine passende Vorbereitung ab A. Die tatsächliche Reservierung wird dabei als Rangierfahrt mit ausschließlich Gleissperrsignal-Erlaubnissen neu geprüft und atomar gebucht; A bleibt Hp 0. Die umgekehrte Übernahme einer Rangierfahrstraße durch eine Zugfahrt bleibt verboten. Eine Zugfahrt benötigt weiterhin A-Freigabe.
 
@@ -81,7 +81,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **114 Kern-/Integrationstests in fünfzehn Dateien erfolgreich; die erweiterte Suite mit 21 Browserprüfungen läuft.**
+- **114 Kern-/Integrationstests in fünfzehn Dateien und 21 Browserprüfungen erfolgreich.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 

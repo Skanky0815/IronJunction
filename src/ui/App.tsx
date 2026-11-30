@@ -341,6 +341,52 @@ export function App() {
           >
             <Layers size={20} />
           </button>
+          <div
+            className="map-display-controls"
+            role="group"
+            aria-label="Kartenansicht"
+          >
+            <span className="view-toggle-title">ANSICHT</span>
+            <button
+              type="button"
+              className="view-toggle"
+              role="switch"
+              aria-label="Fahrstraßen hervorheben"
+              aria-checked={showRoutes}
+              onClick={() => setShowRoutes(!showRoutes)}
+            >
+              <span>Fahrstraßen</span>
+              <i className="toggle-track" aria-hidden="true">
+                <i />
+              </i>
+            </button>
+            <button
+              type="button"
+              className="view-toggle"
+              role="switch"
+              aria-label="Signale hervorheben"
+              aria-checked={showSignals}
+              onClick={() => setShowSignals(!showSignals)}
+            >
+              <span>Signale</span>
+              <i className="toggle-track" aria-hidden="true">
+                <i />
+              </i>
+            </button>
+            <button
+              type="button"
+              className="view-toggle"
+              role="switch"
+              aria-label="Gleisnamen anzeigen"
+              aria-checked={showTrackNames}
+              onClick={() => setShowTrackNames(!showTrackNames)}
+            >
+              <span>Gleisnamen</span>
+              <i className="toggle-track" aria-hidden="true">
+                <i />
+              </i>
+            </button>
+          </div>
           <button
             className="tool"
             title="Karte einpassen"
@@ -392,52 +438,6 @@ export function App() {
             {state.paused ? 'Simulation pausiert' : 'Betrieb läuft'}
             <span className="map-badge-line" />
             {moving} {moving === 1 ? 'Fahrt' : 'Fahrten'} aktiv
-          </div>
-          <div
-            className="map-display-controls"
-            role="group"
-            aria-label="Kartenansicht"
-          >
-            <span className="view-toggle-title">KARTENANSICHT</span>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Fahrstraßen hervorheben"
-              aria-checked={showRoutes}
-              onClick={() => setShowRoutes(!showRoutes)}
-            >
-              <span>Fahrstraßen</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Signale hervorheben"
-              aria-checked={showSignals}
-              onClick={() => setShowSignals(!showSignals)}
-            >
-              <span>Signale</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
-            <button
-              type="button"
-              className="view-toggle"
-              role="switch"
-              aria-label="Gleisnamen anzeigen"
-              aria-checked={showTrackNames}
-              onClick={() => setShowTrackNames(!showTrackNames)}
-            >
-              <span>Gleisnamen</span>
-              <i className="toggle-track" aria-hidden="true">
-                <i />
-              </i>
-            </button>
           </div>
           <div className="map-legend">
             <span>

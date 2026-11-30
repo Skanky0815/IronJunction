@@ -625,8 +625,10 @@ export function WorldView(props: Props) {
               width: 0.6,
             });
         }
-        if (showSignals)
-          for (const signal of s.network.signals) {
+        if (showSignals && selection?.kind === 'interlocking')
+          for (const signal of s.network.signals.filter(
+            (sig) => sig.interlockingId === selection.id,
+          )) {
             const p = signalPoint(s.network, signal);
             g.circle(p.x, p.y - 3, Math.max(3, 4 / scale)).stroke({
               color:
