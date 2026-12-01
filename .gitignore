@@ -12,3 +12,4 @@ outputs/
 !.env.example
 *.log
 .claude/worktrees/
+.idea/
