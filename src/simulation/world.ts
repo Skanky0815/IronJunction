@@ -613,9 +613,9 @@ export function passengerFleet(
     fleet[id] = {
       ...base['wagen-04'],
       id,
-      number: `K.P.E.V. C3 ${32100 + i}`,
+      number: `K.P.E.V. ${i === 1 ? 'B3' : i === 3 ? 'D3' : 'C3'} ${32100 + i}`,
       kind: 'coach',
-      model: 'Preußischer Abteilwagen · III. Klasse',
+      model: `Preußischer Abteilwagen · ${i === 1 ? 'II' : i === 3 ? 'IV' : 'III'}. Klasse`,
       length: 12.0,
       weight: 17,
       capacity: 6,

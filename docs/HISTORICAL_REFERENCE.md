@@ -1,12 +1,28 @@
 # Historische Ausrichtung: Preußen um 1920
 
+## Freigegebener Grafikstand, 1. Dezember 2026
+
+Der Nutzer hat 19 konkrete Entwürfe freigegeben: **A03/A13 (T3), B04/B12 (G8.1), C02/C11 (T11), D02/D11 (offen), E03/E12 (G10), F03/F12 (II grün), G04/G12 (III braun), H02/H11 (IV grau), I03/J03/K03 (Stellwerk/Sägewerk/Schotterwerk)**. Sie werden als ausdrückliche, begrenzte Ausnahme zur prozeduralen Grafik verwendet. Die Kennungen und unveränderten Original-PNGs liegen in `outputs/asset-review/`, die Laufzeitkopien in `src/rendering/assets/`. `integration.json` dokumentiert die Zuordnung und Kalibrierung. Die übrigen Kartenbestandteile bleiben prozedural.
+
+Die ausgewählten Kartenbilder sind schrägere Dachansichten; Seitenprofile erscheinen nur im Auswahlfenster. Quellen sind die vom Nutzer gelieferten Modellfotos: Roco T3, Rivarossi HR2807 G8.1, Fleischmann 807003 Drittklass-Abteilwagen sowie Brawa/KM1 G10. Direkte Bildlinks und vollständige Prompts stehen im Abnahmepaket. Zusätzlich belegt die [Museumseisenbahn Minden](https://www.museumseisenbahn-minden.de/dampflokomotiven/) die Achsfolge 1'C n2t der T11 und ihr [Preußenzug](https://www.museumseisenbahn-minden.de/der-preussenzug/) die Klassenfarben. Die unten genannten Museumsquellen bleiben die fachliche Orientierung. Modellfotos und generierte Bilder ersetzen keine vermessenen Originalzeichnungen.
+
+Pufferflächen definieren den Längenmaßstab; Kupplungsmittellinie, Kupplungsspitzen und O-Wagen-Boden wurden an genau den freigegebenen PNGs neu gemessen. Bestehende Fahrzeuglängen (8,591 / 18,29 / 11,19 / 8,5 / 9,6 / 12 m) und Simulationspositionen bleiben maßgebend. Bilder drehen mit der lokalen Gleispose, Kupplungslinien verbinden die benachbarten Fahrzeugenden. Dachflächen erhalten einen passenden Auswahlbereich. Offene Ladung wird innerhalb der gemessenen Bodenöffnung aus dem Snapshot gezeichnet; die Grafik erzeugt keine neuen Warenarten.
+
+Bewusste Vereinfachungen: feste, mitdrehende Bildbeleuchtung und sichtbare Seitenflächen; keine vollständige richtungsabhängige 3D-Neuprojektion oder maßstäbliche Achs-/Gestängeanimation. Die G8.1 mit Tender bleibt das bestehende einzelne Simulationsfahrzeug. II/III/IV erhalten auf Nutzerwunsch dieselbe äußere Wagenbauform, einschließlich Bremserhaus und hellem Oberlichtdach; tatsächliche Klassenunterschiede im Innenraum werden nicht rekonstruiert. Neue Personenzüge bestehen aus je einem Wagen II/III/IV, vorhandene Spielstände behalten ihre bisherigen Klassen. Gebäude sind freie Epochenentwürfe und werden in die bestehenden Kartenflächen eingepasst. Der G10 besitzt in diesem Satz eine geschlossene Tür; offene Tür/Kisten bleiben eine ältere separate Studie.
+
+Als zusätzliche Stilalternative liegt unter `outputs/top-down-study-2026-12-01/` eine generierte Dach-/Planansicht der fiktiven Fabrikbahn. Sie verwendet die bereits genannten Fahrzeugtypen und die ursprüngliche Materialreferenz; Gleislage, Gebäude und Fahrzeugdetails sind keine vermessene Rekonstruktion.
+
+## Konstruiertes Fahrzeugset C
+
+Das neue Paket unter `outputs/vehicle-set-C-constructed/` ersetzt für die technische Passprobe die frei interpretierten Räder, Ladeböden, Puffer und Kupplungen der Bildstudien durch gemeinsame metrische Geometrie. O-Wagen: leer, Kohle, Zuckerrüben und Kies. A2/G10: Tür geschlossen oder mit sichtbaren Kisten geöffnet, jeweils mit Bremserhaus. Die T3 bleibt nach Nutzerrückmeldung ausdrücklich ein noch nicht vorbildgerechtes Testmodell. [Quellen, Konstruktionsmaße und bewusste Vereinfachungen](../outputs/vehicle-set-C-constructed/NOTES.md) sind getrennt dokumentiert. Das Set ist nicht in den Spielrenderer eingebaut.
+
 ## Separater Fahrzeug-Grafiktest
 
 Ein leerer offener Holzwandwagen ergänzt das Detailset in Perspektive C. Bauart- und Maßannahmen der A1-orientierten Studie sind in den Begleitnotizen festgehalten.
 
 Die gewählte Perspektive C wurde anschließend auf neue Detailstudien der T3 und eines A2/G10 mit obenliegendem Bremserhaus übertragen. [Quellen und bewusste Annahmen dieser Varianten](../outputs/vehicle-art-study-2026-11-30/perspective-C-detailed/NOTES.md) sind gesondert dokumentiert; insbesondere die konkrete Kabinengeometrie ist noch nicht vermessen.
 
-Die vom Nutzer angeforderten Gestaltungsstudien unter `outputs/vehicle-art-study-2026-11-30/` umfassen T3, offenen Wagen, A2 und fünf vereinfachte Seitenansichten des offenen Wagens mit flacheren Kamerazielen. [Quellen, Prompts und Grenzen](../outputs/vehicle-art-study-2026-11-30/NOTES.md) sind dort dokumentiert. Die Studien sind noch nicht metrisch kalibrierte Spielsprites und keine exakten historischen Rekonstruktionen. Die Laufzeitgrafik bleibt prozedural.
+Die vom Nutzer angeforderten Gestaltungsstudien unter `outputs/vehicle-art-study-2026-11-30/` umfassen T3, offenen Wagen, A2 und fünf vereinfachte Seitenansichten des offenen Wagens mit flacheren Kamerazielen. [Quellen, Prompts und Grenzen](../outputs/vehicle-art-study-2026-11-30/NOTES.md) sind dort dokumentiert. Die Studien sind noch nicht metrisch kalibrierte Spielsprites und keine exakten historischen Rekonstruktionen. Diese älteren Studien werden nicht geladen; der aktuell freigegebene Grafikstand ist oben beschrieben.
 
 Das Szenario ist historisch angelehnt, kein maßstäblicher Nachbau eines bestimmten Bahnhofs oder vollständiges historisches Betriebsregelwerk. Fahrzeugnummern und Falkenried sind fiktiv. Die Oberfläche bleibt eine moderne Betriebsleitansicht.
 
@@ -63,3 +79,7 @@ Zeitgenössische Quelle: P. Wücke, Organ für die Fortschritte des Eisenbahnwes
 Die gestaffelte östliche Einfahrt nutzt das vorhandene zweiflügelige F vor W04 als innere Einfahrt, während N einflügelig Hp 0 / Hp 1 zeigt. Ai und Fo erteilen getrennte Fahrwegfreigaben. Historische Bahnhofsabstände, Blockabhängigkeiten und Vorsignalisierung von F sind damit noch nicht vollständig rekonstruiert.
 
 SpI verwendet dieselbe stilisierte preußische Gleissperrsignal-Darstellung wie die übrigen Rangiersignale. Es steht vor dem spielinternen Freihaltebereich von W05 und schützt in Richtung Industrie die tatsächlich reservierte Fahrt. Die getrennte Bedienung durch Ai bildet keine vollständige historische Zustimmungs- oder Blockanlage nach.
+
+### Grafikmaßstab und Laternen (0.15)
+
+Die freigegebenen Rasterbilder bleiben unverändert. Stellwerksbilder sind auf 12 m Breite begrenzt, Industriehallen auf 22–42 m; diese Spielmaße sind plausible Näherungen und keine vermessenen Vorbildbauten. Horizontal gespiegelte Westansichten erhalten die Dachlage über dem Fahrwerk; asymmetrische Anbauteile werden dabei bewusst mitgespiegelt. Loklaternen folgen der tatsächlichen Betriebsart: zwei warme Lichtpunkte am fahrtrichtungsseitigen Lokende bei Zugfahrt, beim Rangieren je einer an beiden Lokenden auf der in Fahrtrichtung rechten Seite. Das ist die gewünschte vereinfachte Spielanzeige, kein vollständiger Nachbau historischer Signalvorschriften; auch bei geschobenen Zügen werden keine automatisch erfundenen Spitzenlaternen an Wagen ergänzt.

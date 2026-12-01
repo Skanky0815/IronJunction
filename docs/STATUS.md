@@ -1,5 +1,13 @@
 # Implementierter Stand
 
+Version 0.15: Gebäudebilder auf metrische Größen verkleinert (Stellwerk 12 m, Werkhallen 22–42 m Bildbreite). Bei westlicher Ausrichtung werden Fahrzeugbilder horizontal gespiegelt und entlang der Gleisachse ausgerichtet; Auswahlflächen verwenden dieselbe Transformation. Loklaternen zeigen bei Zugfahrt zwei Lichter am fahrtrichtungsseitigen Lokende, beim Rangieren je ein Licht an beiden Lokenden auf der rechten Seite der Fahrtrichtung. Die Betriebsart stammt aus dem Verband; die Laternen bleiben bei Halt eingeschaltet. Maximaler Kartenzoom von 10 auf 32 erhöht. Für diese Nacharbeiten werden auf ausdrücklichen Wunsch keine lokalen Tests ausgeführt; die Veröffentlichung nutzt die vorhandene GitHub-Prüfung.
+
+Freigegebenes Grafikset eingebaut (1. Dezember): **A03/A13, B04/B12, C02/C11, D02/D11, E03/E12, F03/F12, G04/G12, H02/H11 sowie I03/J03/K03**. Acht Fahrzeugfamilien erhalten Kartenbilder und Seitenporträts, vier Stellwerke und die vorhandenen Werkhallen die ausgewählten Gebäudebilder. Die Abnahmeseite unter `outputs/asset-review/index.html` bleibt mit 55 festen Kennungen und der finalen Auswahl verfügbar. D03 wurde durch D02 ersetzt. `integration.json` hält Bildzuordnung und Messpunkte fest.
+
+Die Kalibrierung verwendet Pufferflächen und die tatsächliche Kupplungsmittellinie; sichtbare Dachflächen sind einschließlich Höhenversatz anklickbar. Kupplungslinien folgen der Gleispose. Der offene Wagen erhält im abgegrenzten Bodenbereich die reale Ladung aus dem Snapshot. Neuer Personenzug: ein grüner Wagen II, ein brauner III und ein grauer IV gleicher äußerer Grundbauform; bereits gespeicherte Wagenklassen bleiben erhalten. Fahrzeug-IDs, Längen, Fahrwege und Spielstandschema wurden nicht geändert. Fehlende Texturen verwenden den prozeduralen Ersatz. Die rein dekorative Flusskurve verläuft jetzt nördlich der Sägewerkshallen; Gleise, Ladezonen und Gebäudestandorte bleiben erhalten.
+
+Prüfstand für den Grafik-Einbau: Formatierung, Typecheck, Lint und Produktionsbau erfolgreich; **136 Kern-/Integrationstests und 27 Browserprüfungen bestanden**. Alle 19 Laufzeit-PNGs sind bytegleich mit den freigegebenen Kennungen.
+
 Alternative Ansicht: `outputs/top-down-study-2026-12-01/` enthält einen visuellen Draufsichttest des Fabrikanschlusses mit Lok, zwei Wagen, Weiche und Gleisbogen. Er dient der Wahl der Darstellungsweise und ändert den Spielrenderer nicht.
 
 Konstruierter Grafiktest: `outputs/vehicle-set-C-constructed/` enthält das metrisch aufgebaute Set in Perspektive C, einen ebenen O-Wagen-Boden, gemeinsame Radsätze, Puffer-/Kuppelpunkte, drei Ladungsvarianten, G10 mit offener Tür/Kisten sowie eine gemeinsame Gleis-Passprobe. Die T3 ist ausdrücklich als Testmodell mit noch offener Vorbildform gekennzeichnet. Die PNGs, Ankerdaten und Konstruktionsquellen liegen separat; die laufende Spielgrafik wurde nicht umgestellt.
@@ -8,7 +16,7 @@ Grafikentscheidung: Perspektive C wurde für detaillierte T3-/A2-Studien gewähl
 
 Separater Grafiktest vom 30. November: Unter `outputs/vehicle-art-study-2026-11-30/` liegen drei Fahrzeug-Stilentwürfe und fünf vereinfachte Kamera-Beispiele für einen offenen Wagen. Quellen und Prompts sind beigefügt. Die Bilder dienen der Gestaltungsentscheidung und werden vom Spielrenderer nicht geladen.
 
-Stand: 1. Dezember 2026 · Version 0.11.0
+Stand: 1. Dezember 2026 · Version 0.15.0
 
 Falkenried besitzt eine gerade Durchfahrt mit Bahnsteig und Wasserkran, drei parallele Übergabegleise mit beidseitiger Gleisharfe, neun Weichen, vier örtliche Hebelstellwerke, zwei getrennte Industrieanschlüsse und eine Lokstation für Wasser, Kohle und Reparatur. T3 und sechs Güterwagen stehen anfangs bereit. Die frühere Werkskreuzung bleibt entfernt.
 

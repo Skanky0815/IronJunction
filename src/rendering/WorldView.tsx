@@ -1,3 +1,4 @@
+import { addSceneryArtwork, loadSceneryArtwork } from './scenery-art';
 import { drawWireRuns, wireRuns } from './wires';
 import type { RouteOption } from '../simulation/detected-routes';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +10,13 @@ import { drawSignals, signalPoint } from './signals';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy, vehiclePoses } from '../simulation/track';
+import { drawVehicleArtwork, loadVehicleArtwork } from './vehicle-art';
+import {
+  containsVehicleArtwork,
+  uprightArtworkTransform,
+  vehicleArtKey,
+  vehicleCouplingLinks,
+} from './vehicle-art-layout';
 export type MapControls = {
   zoom: (factor: number) => void;
   fit: () => void;
@@ -84,6 +92,14 @@ export function WorldView(props: Props) {
         autoDensity: true,
         preference: 'webgl',
       });
+      const [vehicleArtwork, sceneryArtwork] = await Promise.all([
+        loadVehicleArtwork(),
+        loadSceneryArtwork(),
+      ]);
+      element.dataset.sceneryArtCount = String(
+        Object.values(sceneryArtwork).filter(Boolean).length,
+      );
+      element.dataset.vehicleArt = vehicleArtwork ? 'ready' : 'fallback';
       if (disposed) {
         app.destroy(true);
         return;
@@ -91,13 +107,22 @@ export function WorldView(props: Props) {
       element.appendChild(app.canvas);
       const world = new Container(),
         terrain = new Graphics(),
+        scenery = new Container(),
         rails = new Graphics(),
         wires = new Graphics(),
         dynamic = new Container(),
         labels = new Container(),
         signalLayer = new Container();
       const signalDrawing: SignalDrawing = new Map();
-      world.addChild(terrain, wires, rails, labels, dynamic, signalLayer);
+      world.addChild(
+        terrain,
+        scenery,
+        wires,
+        rails,
+        labels,
+        dynamic,
+        signalLayer,
+      );
       app.stage.addChild(world);
       const network = current.current.state.network;
       const runs = wireRuns(network);
@@ -153,13 +178,13 @@ export function WorldView(props: Props) {
         .moveTo(690, -80)
         .bezierCurveTo(700, 80, 900, 60, 870, 150)
         .bezierCurveTo(850, 200, 940, 230, 1060, 210)
-        .bezierCurveTo(1270, 160, 1390, 75, 1600, 130)
+        .bezierCurveTo(1270, 160, 1390, -20, 1600, 20)
         .stroke({ color: 0x899f7b, width: 39 });
       terrain
         .moveTo(690, -80)
         .bezierCurveTo(700, 80, 900, 60, 870, 150)
         .bezierCurveTo(850, 200, 940, 230, 1060, 210)
-        .bezierCurveTo(1270, 160, 1390, 75, 1600, 130)
+        .bezierCurveTo(1270, 160, 1390, -20, 1600, 20)
         .stroke({ color: 0x789f9d, width: 25 });
       const road = (p: number[]) => {
         terrain.poly(p, false).stroke({ color: 0x8e977e, width: 17 });
@@ -265,10 +290,38 @@ export function WorldView(props: Props) {
         .lineTo(-167, 473)
         .stroke({ color: 0x4c635b, width: 2 });
       terrain.circle(-158, 464, 3).fill(0x566a5d);
-      building(1400, 102, 115, 43, 0x8a8271);
-      building(1525, 120, 67, 48, 0x8a8271);
-      building(1520, 480, 124, 39, 0x7a8178);
-      building(1545, 430, 68, 31, 0x7a8178);
+      if (
+        !addSceneryArtwork(
+          scenery,
+          sceneryArtwork,
+          'sawmill',
+          1436.5,
+          115.5,
+          42,
+          16,
+        )
+      )
+        building(1436.5, 115.5, 42, 16, 0x8a8271);
+      if (
+        !addSceneryArtwork(
+          scenery,
+          sceneryArtwork,
+          'sawmill',
+          1546.5,
+          134,
+          24,
+          20,
+        )
+      )
+        building(1546.5, 134, 24, 20, 0x8a8271);
+      if (
+        !addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1562, 491, 40, 17)
+      )
+        building(1562, 491, 40, 17, 0x7a8178);
+      if (
+        !addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1568, 438, 22, 15)
+      )
+        building(1568, 438, 22, 15, 0x7a8178);
       for (let i = 0; i < 8; i++) {
         terrain.roundRect(1375 + i * 19, 164, 14, 24, 2).fill(0x9b8968);
         terrain
@@ -322,6 +375,18 @@ export function WorldView(props: Props) {
       label('→ LINDENAU', 2480, 327, 10, '#496343', true);
       for (const box of network.interlockings) {
         const { x, y } = box.point;
+        if (
+          addSceneryArtwork(
+            scenery,
+            sceneryArtwork,
+            'interlocking',
+            x - 6,
+            y - 9,
+            12,
+            8,
+          )
+        )
+          continue;
         terrain
           .rect(x - 13, y - 8, 30, 22)
           .fill({ color: 0x344735, alpha: 0.18 });
@@ -386,7 +451,7 @@ export function WorldView(props: Props) {
         x = element.clientWidth / 2,
         y = element.clientHeight / 2,
       ) => {
-        const next = Math.max(0.35, Math.min(10, scale * factor));
+        const next = Math.max(0.35, Math.min(32, scale * factor));
         tx = x - ((x - tx) * next) / scale;
         ty = y - ((y - ty) * next) / scale;
         scale = next;
@@ -473,7 +538,11 @@ export function WorldView(props: Props) {
           return;
         }
         const vehicle = vehiclePoses(s).find(
-          (v) => !v.offstage && Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale,
+          (v) =>
+            !v.offstage &&
+            (vehicleArtKey(s.vehicles[v.id])
+              ? containsVehicleArtwork(s.vehicles[v.id], v, p, 3 / scale)
+              : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
         );
         if (vehicle) {
           props.onSelect({ kind: 'vehicle', id: vehicle.id });
@@ -714,10 +783,30 @@ export function WorldView(props: Props) {
           if (switchLockReason(s, sw.id))
             g.circle(p.x + 2, p.y + 2, 0.5).fill(0xc29d52);
         }
-        for (const pose of vehiclePoses(s)) {
+        const poses = vehiclePoses(s);
+        for (const link of vehicleCouplingLinks(s, poses)) {
+          g.moveTo(link.from.x, link.from.y)
+            .lineTo(link.to.x, link.to.y)
+            .stroke({ color: 0x303b35, width: 0.14 });
+          g.moveTo(link.from.x, link.from.y)
+            .lineTo(link.to.x, link.to.y)
+            .stroke({ color: 0xa4a79a, width: 0.045 });
+        }
+        let artworkCount = 0;
+        for (const pose of poses) {
           if (pose.offstage) continue;
           const v = s.vehicles[pose.id],
             selected = selection?.kind === 'vehicle' && selection.id === v.id;
+          const artwork = drawVehicleArtwork(v, selected, vehicleArtwork);
+          if (artwork) {
+            artwork.position.set(pose.x, pose.y);
+            const transform = uprightArtworkTransform(pose.angle);
+            artwork.rotation = transform.rotation;
+            artwork.scale.x = transform.scaleX;
+            dynamic.addChild(artwork);
+            artworkCount++;
+            continue;
+          }
           const car = new Graphics();
           car.position.set(pose.x, pose.y);
           car.rotation = pose.angle;
@@ -853,6 +942,40 @@ export function WorldView(props: Props) {
           }
           dynamic.addChild(car);
         }
+        // Lamps follow the authoritative consist mode and its ordered travel direction.
+        const lamps = new Graphics();
+        for (const pose of poses) {
+          const vehicle = s.vehicles[pose.id];
+          if (pose.offstage || vehicle.kind !== 'locomotive') continue;
+          const consist = s.consists.find((c) => c.id === pose.consistId);
+          if (!consist) continue;
+          const mode = consist.movementMode;
+          const end = vehicle.length / 2 - 0.18;
+          const points =
+            mode === 'train'
+              ? [
+                  { x: end * vehicle.facing, y: -0.8 },
+                  { x: end * vehicle.facing, y: 0.8 },
+                ]
+              : [
+                  { x: -end, y: 0.8 * vehicle.facing },
+                  { x: end, y: 0.8 * vehicle.facing },
+                ];
+          for (const point of points) {
+            const x =
+              pose.x +
+              Math.cos(pose.angle) * point.x -
+              Math.sin(pose.angle) * point.y;
+            const y =
+              pose.y +
+              Math.sin(pose.angle) * point.x +
+              Math.cos(pose.angle) * point.y;
+            lamps.circle(x, y, 0.28).fill({ color: 0xffd484, alpha: 0.22 });
+            lamps.circle(x, y, 0.12).fill(0xffedb5);
+          }
+        }
+        dynamic.addChild(lamps);
+        element.dataset.vehicleSpriteCount = String(artworkCount);
       });
       cleanup = () => {
         observer.disconnect();

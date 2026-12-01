@@ -2801,3 +2801,14 @@ a {
 .interlocking-strip .mechanical-lever > .lever-mini {
   flex-shrink: 0;
 }
+
+.vehicle-preview:has(.vehicle-side-image) {
+  height: 154px;
+  padding: 8px 0 25px;
+}
+.vehicle-side-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

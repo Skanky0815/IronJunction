@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import type { Vehicle } from '../shared/types';
+import { vehicleArtKey } from '../rendering/vehicle-art-layout';
+
+const portraits: Record<string, string> = {
+  g8: new URL('../rendering/assets/g8-side.png', import.meta.url).href,
+  t11: new URL('../rendering/assets/t11-side.png', import.meta.url).href,
+  b3: new URL('../rendering/assets/b3-side.png', import.meta.url).href,
+  d3: new URL('../rendering/assets/d3-side.png', import.meta.url).href,
+  c3: new URL('../rendering/assets/c3-side.png', import.meta.url).href,
+  t3: new URL('../rendering/assets/t3-side.png', import.meta.url).href,
+  open: new URL('../rendering/assets/open-side.png', import.meta.url).href,
+  g10: new URL('../rendering/assets/g10-side.png', import.meta.url).href,
+};
+
+export function VehiclePortrait({ vehicle }: { vehicle: Vehicle }) {
+  const key = vehicleArtKey(vehicle);
+  const src = key ? portraits[key] : undefined;
+  const [failedSource, setFailedSource] = useState('');
+  return (
+    <div className="vehicle-preview">
+      {src && failedSource !== src ? (
+        <img
+          className="vehicle-side-image"
+          src={src}
+          alt={`Seitenansicht: ${vehicle.model}`}
+          onError={() => setFailedSource(src)}
+        />
+      ) : (
+        <div
+          className={`css-train ${vehicle.kind} ${vehicle.id === 'g8-01' ? 'g8' : ''}`}
+          aria-hidden="true"
+        >
+          <span className="train-cab" />
+          <span className="train-hood" />
+          <span className="train-front" />
+          {vehicle.id === 'g8-01' && <span className="train-tender" />}
+          <i />
+          <i />
+        </div>
+      )}
+      <span>
+        {vehicle.model
+          .replace('Preußische ', 'K.P.E.V. · ')
+          .replace('Preußischer ', '')}
+      </span>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { VehiclePortrait } from './VehiclePortrait';
 import { PassengerPanel } from './PassengerPanel';
 import { CargoPanel, CargoDetails } from './CargoPanel';
 import { InterlockingMode } from './InterlockingMode';
@@ -781,30 +782,7 @@ export function App() {
                       </span>
                     </p>
                   </div>
-                  <div className="vehicle-preview">
-                    <div
-                      className={`css-train ${vehicle.kind} ${vehicle.id === 'g8-01' ? 'g8' : ''}`}
-                    >
-                      <span className="train-cab" />
-                      <span className="train-hood" />
-                      <span className="train-front" />
-                      {vehicle.id === 'g8-01' && (
-                        <span className="train-tender" />
-                      )}
-                      <i />
-                      <i />
-                    </div>
-                    <span>
-                      {vehicle.kind === 'locomotive'
-                        ? vehicle.id === 'g8-01'
-                          ? 'K.P.E.V. · G 8.1'
-                          : vehicle.id === 't11-01'
-                            ? 'K.P.E.V. · T 11'
-                            : 'K.P.E.V. · T 3'
-                        : 'EINZELWAGEN'}
-                    </span>
-                    <span className="preview-line" />
-                  </div>
+                  <VehiclePortrait vehicle={vehicle} />
                   <div className="panel-content vehicle-details">
                     <div className="section-title">
                       FAHRZEUGSTATUS
