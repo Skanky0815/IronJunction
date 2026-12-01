@@ -43,4 +43,4 @@
 - Streckenblöcke West/Ost (`lineBlocks`) führen Erlaubnisrichtung und Rückblock. Fahrten auf die Strecke benötigen die passende Erlaubnis (Nachbarbahnhof stimmt derzeit immer zu, wenn die Strecke frei ist); eine ausgefahrene Fahrt hält den Block bis zum Rückblock nach fester Fahrzeit besetzt. Besuchszüge bleiben bis zur Mehrzug-Disposition (#4) nacheinander.
 
 - Keine Kommentare im Code (Produktiv- und Testcode, auch CSS). Ausnahme sind Werkzeug-Direktiven wie `eslint-…`, `@ts-…` oder `prettier-ignore`. Erklärungen gehören in Commit-Nachrichten und `docs/`.
-- Codeumfang im Produktivcode (`src/`): Funktionen höchstens 30 Zeilen (Ziel 20–30), Dateien höchstens 400 Zeilen. Tests sind davon ausgenommen.
+- Codeumfang im Produktivcode (`src/`): Funktionen höchstens 30 Zeilen (Ziel 20–30), Dateien höchstens 400 Zeilen. Tests sind davon ausgenommen. `pnpm lint` (auch in der Pages-Pipeline) prüft Kommentare und Größen (`eslint.config.js`, `scripts/check-css.mjs`); die Größengrenzen sind bis zum Abschluss des Umbaus Warnungen (`SIZE_LIMITS_ENFORCED`).
