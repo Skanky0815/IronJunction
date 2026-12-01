@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import ts from 'typescript-eslint';
 import globals from 'globals';
 
-export const SIZE_LIMITS_ENFORCED = false;
+export const SIZE_LIMITS_ENFORCED = true;
 const sizeSeverity = SIZE_LIMITS_ENFORCED ? 'error' : 'warn';
 const directive = /^\s*(eslint-|@ts-|prettier-ignore|\/\s*<reference)/;
 
@@ -31,7 +31,15 @@ const codeRules = {
 };
 
 export default ts.config(
-  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results'] },
+  {
+    ignores: [
+      'dist',
+      'node_modules',
+      'playwright-report',
+      'test-results',
+      '.claude/worktrees',
+    ],
+  },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

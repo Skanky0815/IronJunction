@@ -8,3 +8,4 @@ src/persistence/fixtures/*.json
 
 work/vehicle-art-final/
 outputs/
+.claude/worktrees/
