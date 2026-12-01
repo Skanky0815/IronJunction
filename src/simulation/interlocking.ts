@@ -40,7 +40,6 @@ export function preparePoints(
   distance: number,
 ) {
   const points = requiredPoints(s, c, edgeId, distance);
-  // Check all locks before touching any point; route failure rolls back below.
   for (const [id, branch] of points) {
     const sw = s.network.switches.find((sw) => sw.id === id)!;
     const reason = sw.active === branch ? null : switchLockReason(s, id);

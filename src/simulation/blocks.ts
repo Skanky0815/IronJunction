@@ -6,32 +6,22 @@ import type {
 } from '../shared/types';
 import { occupancy } from './track';
 
-// Track blocks partition the network into detection sections. Limits are
-// derived from what stands on the track:
-// - main signals (a block ends at the signal),
-// - fouling points (Grenzzeichen) of every turnout: the turnout area up to its
-//   fouling points forms a block of its own, shared by stem and branches.
-// Plain track between two limits is one block, also across simple joints of
-// two edges. Additional signals therefore split blocks without further data.
 export type BlockRange = { edgeId: string; low: number; high: number };
 export type TrackBlock = {
   id: string;
   kind: 'track' | 'switch';
   name: string;
   ranges: BlockRange[];
-  signalIds: string[]; // main signals standing at a limit of the block
+  signalIds: string[];
 };
 export type BlockState = 'free' | 'reserved' | 'occupied';
 const EPS = 1e-6;
 const DEFAULT_SWITCH_AREA = 5;
-const SIGNAL_SNAP = 5; // m, safety margin beyond the fouling point
+const SIGNAL_SNAP = 5;
 
 export function blockLimitSignal(signal: Signal) {
   return signal.kind === 'semaphore';
 }
-// Turnout area on one edge, from the turnout up to its fouling point. A main
-// signal standing just beyond the fouling point (within the safety margin)
-// limits the area instead, so no splinter block remains between both.
 function rawSwitchArea(network: Network, nodeId: string, edgeId: string) {
   const sw = network.switches.find((sw) => sw.nodeId === nodeId);
   if (!sw) return 0;
@@ -48,8 +38,6 @@ function rawSwitchArea(network: Network, nodeId: string, edgeId: string) {
     .sort((a, b) => a - b)[0];
   return snapped ?? area;
 }
-// Turnout areas at both ends of an edge; only if they would overlap on a very
-// short edge are they shortened proportionally.
 function switchArea(network: Network, nodeId: string, edgeId: string) {
   const edge = network.edges[edgeId],
     own = rawSwitchArea(network, nodeId, edgeId),
@@ -78,7 +66,6 @@ function buildBlocks(network: Network): TrackBlock[] {
       }),
     signalIds: [],
   }));
-  // Plain intervals per edge between turnout areas and main signals.
   type Interval = BlockRange & { key: number };
   const intervals: Interval[] = [];
   for (const edge of Object.values(network.edges)) {
@@ -107,7 +94,6 @@ function buildBlocks(network: Network): TrackBlock[] {
           key: intervals.length,
         });
   }
-  // Join intervals meeting at a simple joint (no turnout, no main signal).
   const parent = intervals.map((_, i) => i);
   const find = (i: number): number =>
     parent[i] === i ? i : (parent[i] = find(parent[i]));
@@ -195,7 +181,6 @@ export function blockTouches(
       Math.min(r.high, part.high) - Math.max(r.low, part.low) > EPS,
   );
 }
-// The plain track block containing the given position.
 export function blockAt(network: Network, edgeId: string, distance: number) {
   return trackBlocks(network).find(
     (block) =>
@@ -228,10 +213,6 @@ export function blockStates(s: GameState, blocks: TrackBlock[]) {
 export function blockState(s: GameState, block: TrackBlock): BlockState {
   return blockStates(s, [block]).get(block.id)!;
 }
-// Track clear detection for train routes: every block entered by the route
-// must be free of other vehicles. Blocks the train itself already occupies
-// (e.g. departing from a partly occupied track) are checked along the path
-// only, by the regular section check.
 export function trainRouteObstruction(
   s: GameState,
   r: Pick<RouteReservation, 'consistId' | 'sections'>,
@@ -249,10 +230,9 @@ export function trainRouteObstruction(
 export type BlockReport = {
   block: TrackBlock;
   state: BlockState;
-  occupants: string[]; // consist ids standing in the block
-  routes: RouteReservation[]; // routes (incl. prepared/used) reserving it
+  occupants: string[];
+  routes: RouteReservation[];
 };
-// Authoritative track occupancy display, derived from the current snapshot.
 export function blockReports(s: GameState, blocks = trackBlocks(s.network)) {
   const parts = occupancy(s),
     routes = [...s.reservations, ...s.preparedRoutes.map((p) => p.reservation)];

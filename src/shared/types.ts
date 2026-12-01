@@ -75,13 +75,8 @@ export type Network = {
   turnouts: TurnoutLayout[];
   crossings: TrackCrossing[];
   signals: Signal[];
-  // Directed trackside stop markers (#22); positions are front-of-train stops.
   stopMarkers: StopMarker[];
 };
-// `stop`: stopping point for trains and route destinations; a Halttafel
-// stands at the track only where `board` is set (the platform).
-// `shuntLimit`: Rangierhalttafel (today Ra 10), shunting must not pass it.
-// `bufferStop`: Prellbock with stop disc (today Sh 2) at a dead end.
 export type StopMarker = {
   id: string;
   kind: 'stop' | 'shuntLimit' | 'bufferStop';
@@ -240,13 +235,8 @@ export type PreparedRoute = {
   distance: number;
   path: Leg[];
   reservation: RouteReservation;
-  // Manual interlocking: the route was taken over by this consist and stays
-  // locked after its passage until the player releases it (#21).
   usedBy?: string;
 };
-// Line block towards a neighbouring station (#2). The permission direction is
-// held by one end; after an outbound train has left the boundary the block
-// stays occupied until the neighbour returns it (Rückblock).
 export type LineBlockState = {
   id: 'west' | 'east';
   direction: 'inbound' | 'outbound';

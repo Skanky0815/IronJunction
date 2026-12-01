@@ -8,8 +8,6 @@ export type SignalStation = {
   distantSignalIds: string[];
 };
 
-// Explicit links replace geometric proximity as a source of authority. Other
-// signals remain independent stations; adding controls requires no new logic.
 const jointStations = [
   { mainSignalId: 'A', shuntSignalIds: ['SpW'] },
   { mainSignalId: 'F', shuntSignalIds: ['SpO'] },
@@ -55,7 +53,6 @@ export function signalStations(
       assigned.add(signal.id);
     }
   }
-  // Legacy networks can lack a main signal. Keep their ground signal usable.
   for (const signal of network.signals)
     if (!assigned.has(signal.id))
       stations.push({
@@ -107,8 +104,6 @@ export function interlockingConfiguration(network: Network, id: string) {
   };
 }
 
-// A combined ground signal governs shunting; its main signal governs trains.
-// Independent ground signals (including SpI) still protect both movement modes.
 export function trainMainForGround(network: Network, signal: Signal) {
   return signal.kind === 'ground' && signal.trainControlledBy
     ? network.signals.find(

@@ -18,8 +18,6 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
     for (let i = 1; i < own.length; i++)
       expect(own[i].low).toBeCloseTo(own[i - 1].high, 9);
   }
-  // Every turnout area ends at its fouling point (turnout clearance) or at a
-  // main signal standing at most 5 m beyond it (no splinter blocks).
   for (const sw of s.network.switches) {
     const block = blocks.find((b) => b.id === `block-${sw.id}`)!;
     expect(block.kind).toBe('switch');
@@ -42,27 +40,23 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
       ).toBe(true);
     }
   }
-  // Exit signals P1/Q1 limit the turnout areas of Gl1 directly.
   expect(
     blocks.filter(
       (b) => b.kind === 'track' && b.ranges.some((r) => r.edgeId === 'g1'),
     ),
   ).toHaveLength(1);
-  // No main signal stands inside a block.
   for (const sig of s.network.signals.filter((x) => x.kind === 'semaphore'))
     for (const r of ranges.filter((r) => r.edgeId === sig.position.edgeId))
       expect(
         sig.position.distance <= r.low + 1e-6 ||
           sig.position.distance >= r.high - 1e-6,
       ).toBe(true);
-  // Station tracks are separate blocks between their fouling points.
   const tracks = ['g1', 'g2', 'g3', 'g4'].map((id) =>
     blockAt(s.network, id, s.network.edges[id].geometry.length / 2)!,
   );
   expect(new Set(tracks.map((b) => b.id)).size).toBe(4);
   for (const [i, block] of tracks.entries())
     expect(block.ranges.every((r) => r.edgeId === `g${i + 1}`)).toBe(true);
-  // Line blocks between boundary and home signal.
   expect(entryBlock(s, 'west')!.ranges).toEqual([
     { edgeId: 'lead', low: 100, high: 330 },
   ]);

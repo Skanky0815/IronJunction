@@ -1,10 +1,5 @@
 import type { Consist, GameState, Leg } from '../shared/types';
 
-// Presentation-only smoothing between authoritative snapshots. The worker
-// advances the simulation in fixed 50 ms steps; the renderer runs a render
-// clock in simulation time about one step behind the newest snapshot and
-// interpolates consist heads between the two surrounding snapshots. The
-// simulation state itself is never changed.
 type Entry = { time: number; state: GameState };
 const MAX_ENTRIES = 6;
 
@@ -31,7 +26,6 @@ export class SnapshotInterpolator {
   push(state: GameState) {
     const last = this.entries.at(-1);
     if (last?.state === state) return;
-    // A command publishes a new snapshot at the same simulation time.
     if (last && state.time <= last.time) this.entries.pop();
     if (state.time < (this.entries.at(-1)?.time ?? -Infinity))
       this.entries = [];
@@ -39,8 +33,6 @@ export class SnapshotInterpolator {
     if (this.entries.length > MAX_ENTRIES) this.entries.shift();
   }
 
-  // Advance the render clock by the real frame time and return the state to
-  // draw. Returns the newest snapshot itself when nothing moves.
   frame(frameSeconds: number): GameState | null {
     const latest = this.entries.at(-1);
     if (!latest) return null;
@@ -54,7 +46,6 @@ export class SnapshotInterpolator {
       this.renderTime = target;
     else if (!latest.state.paused) {
       this.renderTime += Math.min(frameSeconds, 0.1) * latest.state.speed;
-      // Gently follow the snapshot stream to absorb arrival jitter.
       this.renderTime += (target - this.renderTime) * 0.08;
     }
     const oldest = this.entries[0].time;
@@ -79,8 +70,6 @@ export class SnapshotInterpolator {
       1,
       Math.max(0, (this.renderTime - a.time) / (b.time - a.time)),
     );
-    // Draw the newest snapshot (selection, signals, routes) with heads
-    // interpolated between the surrounding snapshots.
     const consists = latest.state.consists.map((c) => {
       const before = a.state.consists.find((x) => x.id === c.id),
         after = b.state.consists.find((x) => x.id === c.id);

@@ -28,7 +28,6 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   const s = createWorld();
   park(s);
   applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
-  // Westbound T11 enters from Lindenau (inbound east), leaves to Westhafen.
   until(s, () => s.passenger!.phase === 'arriving');
   expect(lineStatus(s, 'east').direction).toBe('inbound');
   until(s, () => s.passenger!.completedVisits === 1);
@@ -36,9 +35,7 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   expect(west.state).toBe('returning');
   expect(west.direction).toBe('outbound');
   expect(west.returning?.consistId).toBe('personenzug');
-  // Save and load keep line state, direction and train identity.
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
-  // No opposing permission while the line is not returned.
   applyCommand(s, {
     type: 'requestLinePermission',
     lineId: 'west',
@@ -47,10 +44,8 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   expect(s.events.at(-1)?.kind).toBe('warning');
   expect(s.events.at(-1)?.message).toContain('Rückblock von Westhafen');
   expect(lineStatus(s, 'west').direction).toBe('outbound');
-  // No following outbound route either.
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const releaseAt = west.returning!.releaseAt;
-  // The eastbound return of the T11 waits outside for the Rückblock.
   const reasons = new Set<string>();
   while (s.time < releaseAt - 0.5) {
     tick(s);
@@ -72,7 +67,6 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
 it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke', () => {
   const s = createWorld(),
     c = s.consists[0];
-  // A train leaves towards Westhafen: outbound permission for the west line.
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'reverse', consistId: c.id });
   applyCommand(s, {
@@ -87,7 +81,6 @@ it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke
   expect(
     occupancy(s).some((o) => o.consistId === c.id && o.edgeId === 'lead'),
   ).toBe(true);
-  // Inbound permission cannot be taken while the train is on the line.
   applyCommand(s, {
     type: 'requestLinePermission',
     lineId: 'west',
@@ -95,7 +88,6 @@ it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke
   });
   expect(s.events.at(-1)?.message).toContain('besetzt durch T 3');
   expect(lineStatus(s, 'west').direction).toBe('outbound');
-  // Once the line is clear again, the permission can change.
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
   applyCommand(s, { type: 'reverse', consistId: c.id });

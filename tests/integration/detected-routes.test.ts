@@ -103,7 +103,6 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   expect(c.journey?.edgeId).toBe('east');
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P1' });
-  // Fo's exit route ends before SpI: Fo never locks Ai's points W05/W06.
   expect(s.preparedRoutes.find((p) => p.signalId === 'P1')).toMatchObject({
     edgeId: 'de',
   });
@@ -111,7 +110,6 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   applyCommand(s, { type: 'signal', signalId: 'P1', enabled: true });
   until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
   expect(c.journey?.edgeId).toBe('east');
-  // Ai takes over beyond its independent ground signal SpI.
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
   applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
   until(s, () => !c.journey);
@@ -233,8 +231,6 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
   }
   yard(s, 'g2');
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
-  // Gl2 is occupied by wagons: the train route can be locked with a notice,
-  // but its main signal stays at Halt; the shunting route is granted (#16).
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   expect(s.preparedRoutes).toHaveLength(1);
   expect(s.events.at(-1)?.message).toContain('Hinweis');

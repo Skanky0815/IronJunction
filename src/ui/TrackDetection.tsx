@@ -15,16 +15,12 @@ const STATE_TEXT = {
   occupied: 'besetzt',
 } as const;
 
-// Track occupancy display of the selected interlocking: one lamp per block
-// that touches its points or signals. Derived from the snapshot only; it
-// never changes a reservation.
 const LINE_STATE_TEXT = {
   free: 'frei',
   reserved: 'vorgeblockt',
   occupied: 'besetzt',
   returning: 'Rückblock ausstehend',
 } as const;
-// Line block field (#2): permission direction, state, train and Rückblock.
 function LineBlockField({
   state,
   id,

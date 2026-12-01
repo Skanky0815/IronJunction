@@ -81,7 +81,6 @@ export function tickCargo(s: GameState, dt: number): string[] {
   for (const o of s.orders) {
     if (o.phase !== 'working') continue;
     const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId))!;
-    // Work remains bound to its stationary wagon, also after loading a save.
     o.remaining = Math.max(0, o.remaining - dt);
     const v = s.vehicles[o.vehicleId],
       progress = 1 - o.remaining / o.duration;

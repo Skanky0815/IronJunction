@@ -1,7 +1,6 @@
 import type { GameState, Network, RouteReservation } from '../shared/types';
 import type { TrackBlock } from './blocks';
 
-// Readable names for waiting reasons and the track occupancy display.
 function shortNumber(number: string) {
   return number.replace(/^K\.P\.E\.V\.\s*/, '');
 }
@@ -43,8 +42,6 @@ const SHORT_TRACKS: Record<string, string> = {
   saw: 'Säge',
   mine: 'Werk',
 };
-// Short lamp label: the turnout, or the main track of the block plus its
-// limiting signals when several blocks share that track.
 export function blockShortLabel(
   network: Network,
   block: TrackBlock,

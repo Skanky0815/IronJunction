@@ -5,7 +5,6 @@ import { locate } from '../../src/simulation/track';
 import { signalAspect } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { yard } from '../helpers/yard';
-import { oldExitSignals } from '../helpers/legacy';
 import type { GameState } from '../../src/shared/types';
 function until(s: GameState, done: () => boolean) {
   for (let i = 0; i < 20000 && !done(); i++) tick(s);
@@ -106,52 +105,6 @@ it.each(['g2', 'g3', 'g4'] as const)(
     }
   },
 );
-it('migriert v9-Signalhalte am versetzten P mit erhaltenem Ziel und löst dessen alte Vorbereitung auf', () => {
-  const s = createWorld(),
-    c = s.consists[0];
-  oldExitSignals(s);
-  c.movementMode = 'train';
-  c.path = [{ edgeId: 'g1', direction: 1 }];
-  c.head = 700;
-  applyCommand(s, { type: 'signal', signalId: 'P', enabled: false });
-  applyCommand(s, {
-    type: 'driveTo',
-    consistId: c.id,
-    edgeId: 'east',
-    distance: 200,
-  });
-  until(s, () => c.target === null);
-  expect(c.signalWait?.signalId).toBe('P');
-  const head = c.head;
-  const loaded = validateSave({ ...s, version: 9 });
-  expect(loaded.consists[0].head).toBe(head);
-  expect(loaded.consists[0].journey).toEqual({ edgeId: 'east', distance: 200 });
-  expect(loaded.consists[0].signalWait).toBeUndefined();
-  expect(validateSave(loaded)).toEqual(loaded);
-  until(
-    loaded,
-    () =>
-      loaded.consists[0].signalWait?.signalId === 'SpI' &&
-      loaded.consists[0].target === null,
-  );
-  expect(loaded.consists[0].journey).toEqual({ edgeId: 'east', distance: 200 });
-  applyCommand(loaded, { type: 'setRoute', consistId: 'c1' });
-  applyCommand(loaded, { type: 'startRoute', routeId: 'F-c1' });
-  until(loaded, () => !loaded.consists[0].journey);
-  expect(loaded.consists[0].status).toBe('Ziel erreicht');
-  const staged = createWorld();
-  oldExitSignals(staged);
-  applyCommand(staged, {
-    type: 'prepareRoute',
-    signalId: 'P',
-    edgeId: 'east',
-    distance: 200,
-  });
-  expect(staged.preparedRoutes).toHaveLength(1);
-  expect(validateSave({ ...staged, version: 9 }).preparedRoutes).toHaveLength(
-    0,
-  );
-});
 it.each([1, -1] as const)(
   'hält eine Zugfahrt aus der Übergabegruppe vor dem Gruppensignal in Richtung %s',
   (direction) => {

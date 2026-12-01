@@ -69,8 +69,6 @@ export function WorldView(props: Props) {
   const host = useRef<HTMLDivElement>(null),
     current = useRef(props);
   current.current = props;
-  // Snapshots change on every tick; rebuild static geometry only when the
-  // actual layout changes (including a live development update or migrated load).
   const layoutKey = JSON.stringify({
     edges: Object.values(props.state.network.edges).map((e) => [
       e.id,
@@ -197,7 +195,6 @@ export function WorldView(props: Props) {
         return seed / 4294967296;
       };
       terrain.rect(-2000, -2000, 5500, 5000).fill(0xa6b58c);
-      // Fields, access roads, river and woodland use deterministic procedural geometry.
       terrain.poly([15, 55, 390, 35, 410, 195, 32, 220]).fill(0xbbbf8c);
       terrain.poly([50, 630, 400, 630, 455, 865, 0, 865]).fill(0xc0b78a);
       terrain.poly([880, 640, 1380, 670, 1500, 880, 820, 880]).fill(0xb7bd8c);
@@ -253,7 +250,6 @@ export function WorldView(props: Props) {
             treeObstacles.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 18 ** 2)
           )
             continue;
-          // Keep single trees at patch margins and in clearings, not beneath dense canopies.
           if (
             forestPatches.some(
               (patch) =>
@@ -268,7 +264,6 @@ export function WorldView(props: Props) {
           const kind = (['oak', 'linden', 'spruce'] as const)[
             Math.floor(random() * 3)
           ] as TreeKind;
-          // Keep the access road and industrial buildings free of crowns.
           if (
             (x > 1140 && Math.abs(y - 590) < 16) ||
             (x > 1510 && x < 1660 && y > 420 && y < 520)
@@ -304,11 +299,9 @@ export function WorldView(props: Props) {
       }
       woodland.sortChildren();
       element.dataset.treeSpriteCount = String(treeSpriteCount);
-      // Yard apron and buildings.
       terrain
         .roundRect(370, 288, 640, 72, 8)
         .fill({ color: 0xb8b8a0, alpha: 0.55 });
-      // Low island platform beside the through road, with an inset edge.
       terrain.roundRect(520, 339, 180, 7, 1).fill(0xc8bf9f);
       terrain
         .moveTo(522, 345)
@@ -321,7 +314,6 @@ export function WorldView(props: Props) {
           .stroke({ color: 0xb1a78e, width: 0.35 });
       terrain.rect(540, 340, 7, 2).fill(0x776853);
       terrain.rect(665, 340, 7, 2).fill(0x776853);
-      // Water crane at world x=600 (300m from the western main turnout).
       terrain.circle(600, 343, 2).fill(0x62756a);
       terrain
         .moveTo(600, 343)
@@ -344,8 +336,6 @@ export function WorldView(props: Props) {
           .lineTo(x + w / 2, y + h - 3)
           .stroke({ color: 0xc2c4b5, width: 0.7 });
       };
-      // Small single-road brick engine shed: roof beside the service track,
-      // open inspection road keeps the locomotive visible from above.
       terrain.roundRect(-340, 447, 85, 49, 3).fill(0xb7ad8e);
       building(-338, 446, 65, 17, 0x945f43);
       terrain.rect(-338, 482, 65, 7).fill(0x945f43);
@@ -355,12 +345,10 @@ export function WorldView(props: Props) {
         .moveTo(-272, 482)
         .lineTo(-266, 488)
         .stroke({ color: 0x5d4939, width: 2 });
-      // Coal bunker and pile.
       terrain.rect(-253, 486, 30, 18).fill(0x756653);
       terrain.rect(-250, 489, 24, 12).fill(0x393e35);
       for (let i = 0; i < 5; i++)
         terrain.circle(-247 + i * 5, 494, 3).fill(0x494c3e);
-      // Water tank and swivelling water crane alongside the road.
       terrain.circle(-228, 430, 9).fill(0x687b75);
       terrain.circle(-228, 430, 6).fill(0x91a59a);
       terrain
@@ -511,8 +499,6 @@ export function WorldView(props: Props) {
         );
       };
       const fit = () => {
-        // Fit the actual local infrastructure, including extended sidings and
-        // the depot. The distant offstage boundary is not part of this view.
         const points = Object.values(network.nodes)
           .filter((node) => node.id !== 'eastBoundary')
           .map((node) => node.point);
@@ -558,7 +544,6 @@ export function WorldView(props: Props) {
         if (width !== element.clientWidth || height !== element.clientHeight) {
           width = element.clientWidth;
           height = element.clientHeight;
-          // Inspector layout changes must not reset a manually positioned camera.
           camera();
         }
       });
@@ -695,8 +680,6 @@ export function WorldView(props: Props) {
           showBlocks,
           showStopMarkers,
         } = current.current;
-        // Physics runs in the worker in fixed steps; rendering interpolates
-        // between snapshots at display frame rate (presentation only).
         interpolator.push(snapshot);
         const s = interpolator.frame(app!.ticker.deltaMS / 1000) ?? snapshot;
         element.dataset.renderInterpolated = String(s !== snapshot);
@@ -1065,7 +1048,6 @@ export function WorldView(props: Props) {
           dynamic.addChild(car);
         }
         element.dataset.selectionFrameCount = String(selectionFrameCount);
-        // Lamps follow the authoritative consist mode and its ordered travel direction.
         const lamps = new Graphics();
         for (const pose of poses) {
           const vehicle = s.vehicles[pose.id];

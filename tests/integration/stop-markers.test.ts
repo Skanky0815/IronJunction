@@ -44,10 +44,8 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
     expect(m.position.distance).toBeGreaterThan(0);
     expect(m.position.distance).toBeLessThan(edge.geometry.length);
   }
-  // Gl1: one board per direction at the platform stops.
   expect(stopBoard(network, 'g1', 1)!.position.distance).toBe(360);
   expect(stopBoard(network, 'g1', -1)!.position.distance).toBe(260);
-  // Ra 10 stand in front of the line blocks (signals V and N).
   expect(stopBoard(network, 'lead', 1, ['shuntLimit'])!.position.distance).toBe(
     100,
   );
@@ -58,9 +56,7 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
 
 it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen Meterwerten', () => {
   const s = createWorld();
-  // SpW → Gl1 (eastbound) ends at the eastbound stop board.
   expect(detectRoute(s, 'SpW')).toMatchObject({ edgeId: 'g1', distance: 360 });
-  // Q1 → west (westbound) and the shunting route towards the line.
   const sp = routeCatalog(s.network, 'Bw').find(
     (r) => r.signalId === 'SpDw' && r.edgeId === 'lead',
   )!;
@@ -137,21 +133,13 @@ it('hält jede Fahrt vor der Prellbock-Haltscheibe', () => {
   );
 });
 
-it('migriert v20-Stände ohne Gleismarker nach v21 und weist veränderte Marker ab', () => {
+it('weist veränderte Gleismarker und ältere Spielstandversionen ab', () => {
   const s = createWorld();
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
-  const old = structuredClone(s) as unknown as {
-    version: number;
-    network: { stopMarkers?: unknown };
-  };
-  old.version = 20;
-  delete old.network.stopMarkers;
-  const before = structuredClone(old);
-  const loaded = validateSave(old);
-  expect(old).toEqual(before);
-  expect(loaded.version).toBe(22);
-  expect(loaded.network.stopMarkers).toEqual(s.network.stopMarkers);
+  expect(validateSave(s)).toEqual(s);
   const moved = structuredClone(s);
   moved.network.stopMarkers[0].position.distance += 1;
   expect(() => validateSave(moved)).toThrow('Gleisnetzversion');
+  expect(() => validateSave({ ...structuredClone(s), version: 21 })).toThrow(
+    'nicht unterstützt',
+  );
 });

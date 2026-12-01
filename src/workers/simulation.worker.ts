@@ -18,8 +18,6 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     } satisfies WorkerResponse);
   }
 };
-// Integer ticks are independent of requestAnimationFrame. Background tabs slow wall time;
-// there is deliberately no unbounded offline catch-up.
 setInterval(() => {
   for (let i = 0; i < state.speed; i++) tick(state, FIXED_DT);
   publish();

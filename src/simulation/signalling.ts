@@ -23,8 +23,6 @@ export function allReservations(s: GameState) {
     ...(s.preparedRoutes ?? []).map((p) => p.reservation),
   ];
 }
-// Routes that authorize signals: a route already used by a passage in the
-// manual interlocking keeps its locks but grants no further movement.
 function authorizingReservations(s: GameState) {
   return [
     ...s.reservations,
@@ -33,8 +31,6 @@ function authorizingReservations(s: GameState) {
       .map((p) => p.reservation),
   ];
 }
-// Resources held by others. A used route protects against every movement
-// except the consist that has passed it; its locked points stay unchanged.
 function otherReservations(s: GameState, consistId: string) {
   return [
     ...s.reservations.filter((x) => x.consistId !== consistId),
@@ -190,8 +186,6 @@ function intersects(
     Math.min(a.high, b.high) - Math.max(a.low, b.low) > -COUPLER_GAP + 1e-6
   );
 }
-// `resourcesOnly` skips vehicle occupation: a route already used in the
-// manual interlocking may contain the vehicles that passed it.
 export function reservationConflict(
   s: GameState,
   r: RouteReservation,
@@ -256,10 +250,6 @@ export function reservationConflict(
   }
   return null;
 }
-// Granting a route: the persistent resource check plus track clear detection
-// for train routes. Every block a train route enters must be free; shunting
-// routes may enter occupied blocks and end at the coupling position. Only
-// applied when a route is granted, never to already granted routes.
 export function admissionConflict(
   s: GameState,
   r: RouteReservation,
@@ -274,7 +264,6 @@ export function admissionConflict(
     .map((o) => o.consistId);
   return `${block.name} ist belegt durch ${occupantsLabel(s, occupants)}. Zugfahrstraßen benötigen freie Blöcke; zum Heranfahren an Wagen Rangierfahrt wählen.`;
 }
-// Notice shown when a route into an occupied block is locked anyway.
 export function blockedRouteHint(
   s: GameState,
   signalId: string,
@@ -334,9 +323,6 @@ export function acquireReservation(s: GameState, c: Consist, prepared = false) {
   if (conflict) throw Error(conflict);
   for (const message of takeLinePermission(s, reservation, c.path))
     emit(s, message);
-  // Automatic interlocking: the movement takes the prepared route over and
-  // releases it progressively. Manual interlocking: the route stays locked
-  // as used route until the player releases it (#21).
   if (s.interlockingMode === 'manual')
     for (const p of matching) p.usedBy = c.id;
   else
@@ -402,8 +388,6 @@ export function signalAspect(
             a.passAt + 1e-7,
       ),
   );
-  // A locked train route into an occupied block keeps its main signal at
-  // Halt until the block is free; shunting via the ground signal remains.
   if (
     route &&
     signal.kind === 'semaphore' &&

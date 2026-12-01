@@ -18,8 +18,6 @@ function wait(s: GameState, c: Consist, message: string) {
     emit(s, message);
   }
 }
-// Signals authorized for this journey in the manual interlocking: those of
-// prepared routes matching the whole remaining way (and their ground signals).
 function manualAuthority(
   s: GameState,
   c: Consist,
@@ -45,10 +43,6 @@ function manualAuthority(
   }
   return authorized;
 }
-// A journey approaching a stop in front of a signal continues without
-// braking once that signal shows proceed: the running order is extended
-// atomically from the current position, keeping the speed. If the extension
-// is not possible, the existing stop remains unchanged.
 function continueThroughSignal(s: GameState, c: Consist) {
   const goal = c.journey!,
     wait = c.signalWait;
@@ -145,8 +139,6 @@ export function driveJourney(s: GameState, c: Consist) {
   if (current) cancelReservation(s, c);
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
-  // Inspect a possible onward route only to identify prepared approach authority.
-  // The actual move still checks the current points up to the first stop signal.
   const authorized = manualAuthority(s, c, goal, !!direct);
   const blocked = nextClosedSignal(
     s,

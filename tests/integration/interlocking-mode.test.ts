@@ -18,7 +18,6 @@ it('stellt automatisch nur erforderliche Weichen und rollt bei abgewiesener Fest
   expect(s.reservations).toHaveLength(0);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const points = s.network.switches.map((sw) => sw.active);
-  // An occupied target rejects a booking and restores every point.
   const blocker = s.consists[2];
   blocker.path = [{ edgeId: 'west', direction: 1 }];
   blocker.head = 165;

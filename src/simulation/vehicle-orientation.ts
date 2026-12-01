@@ -1,4 +1,3 @@
-/** Stable seeded choice made only when creating a wagon, never while rendering or loading. */
 export function initialWagonFacing(id: string, seed = 294691): 1 | -1 {
   let hash = seed >>> 0;
   for (const character of id) {

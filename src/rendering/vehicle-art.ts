@@ -106,7 +106,6 @@ export function drawVehicleArtwork(
     cargo
       .roundRect(x, y, w, h, Math.min(0.13, h / 4))
       .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : 0x9b9d92);
-    // Stable grain pattern, bounded by the measured inner floor aperture.
     for (let row = 0; row < 7; row++)
       for (let col = 0; col < 28; col++) {
         const hash = ((col * 37 + row * 73) % 97) / 97;

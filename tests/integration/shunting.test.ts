@@ -235,7 +235,9 @@ describe('echter Einzelwagen-Rangierablauf', () => {
   });
   it('weist defekte und überlappende Spielstände zurück', () => {
     const s = createWorld();
-    expect(() => validateSave({ ...s, version: 999 })).toThrow('version');
+    expect(() => validateSave({ ...s, version: 999 })).toThrow(
+      'nicht unterstützt',
+    );
     expect(() => validateSave({ ...s, consists: [] })).toThrow();
     const damaged = structuredClone(s);
     damaged.consists[1].vehicleIds.push('lok-01');

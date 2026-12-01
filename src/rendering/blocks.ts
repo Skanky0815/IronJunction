@@ -9,12 +9,9 @@ const BLOCK_COLORS: Record<BlockState, number> = {
   reserved: 0xe0b24f,
   occupied: 0xc8553d,
 };
-const BAND_OFFSET = 2.2; // m beside the track axis, on both sides
-const BAND_GAP = 0.8; // m kept free at block limits so the limits stay visible
+const BAND_OFFSET = 2.2;
+const BAND_GAP = 0.8;
 
-// Draws the blocks as coloured bands on both sides of the track and a marker
-// across the track at every stop signal. Blocks end at main signals and at
-// the fouling points of turnouts (turnout areas are blocks of their own).
 export function drawBlocks(
   g: Graphics,
   s: GameState,

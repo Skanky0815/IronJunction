@@ -15,7 +15,6 @@ export type VehicleArtLayout = {
   interior?: { x: number; y: number; width: number; height: number };
 };
 
-// Measured in the original PNGs; buffer planes, not alpha bounds, define length.
 export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
   t3: {
     frame: {
@@ -174,7 +173,6 @@ export function artPlacement(
     scale,
     stretchX,
     offsetX,
-    // Match the near wheel contact to the +0.7175 m rail; the approved O wagon stays unchanged.
     visualOffsetY:
       layout.nearWheelContactY === undefined
         ? 0
@@ -200,7 +198,6 @@ export type ArtworkPose = {
   rearExtension?: number;
 };
 
-/** Let neighbouring painted buffers meet within the existing coupling allowance. */
 export function coupledArtworkPoses(state: GameState, enabled = true) {
   const extensions = new Map<
     string,
@@ -232,7 +229,6 @@ export function coupledArtworkPoses(state: GameState, enabled = true) {
   }));
 }
 
-/** Keep the painted roof above the chassis, including when heading west. */
 export function uprightArtworkTransform(angle: number) {
   const mirrored = Math.cos(angle) < 0;
   return {
@@ -241,7 +237,6 @@ export function uprightArtworkTransform(angle: number) {
   };
 }
 
-/** Use the visible roof/body footprint for picking, including its height offset. */
 export function containsVehicleArtwork(
   vehicle: Vehicle,
   pose: ArtworkPose,

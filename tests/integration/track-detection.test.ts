@@ -25,7 +25,6 @@ function run(s: GameState) {
 it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis der letzte Wagen ihn geräumt hat', () => {
   const s = createWorld(),
     c = s.consists[0];
-  // T3 couples the three wagons on Gl2 ...
   yard(s, 'g2');
   applyCommand(s, {
     type: 'move',
@@ -36,7 +35,6 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
   run(s);
   applyCommand(s, { type: 'couple', consistId: c.id });
   applyCommand(s, { type: 'reverse', consistId: c.id });
-  // ... and pulls the train out to the western approach.
   applyCommand(s, {
     type: 'move',
     consistId: c.id,
@@ -49,7 +47,6 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
     const parts = occupancy(s).filter((o) => o.consistId === c.id);
     for (const report of blockReports(s)) {
       const touched = parts.some((o) => blockTouches(report.block, o));
-      // Occupied exactly while any vehicle of the train is inside.
       expect(report.occupants.includes(c.id)).toBe(touched);
       if (touched) {
         expect(report.state).toBe('occupied');
@@ -58,7 +55,6 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
     }
   }
   expect(c.target).toBeNull();
-  // The train crossed several blocks, including the turnout areas.
   expect(seen.has('block-W02')).toBe(true);
   expect(seen.has('block-W01')).toBe(true);
   const g2 = blockReports(s).find((r) =>
@@ -70,19 +66,16 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
 it('nennt Verband und Gegenfahrstraße als Wartegrund, ohne dass die Anzeige etwas auflöst', () => {
   const s = createWorld();
   yard(s, 'g2');
-  // Train route into Gl2: names the parked wagons.
   const train = detectRoute(s, 'A')!;
   expect(admissionConflict(s, train.reservation)).toContain(
     'belegt durch Om 41201 + 2 Fahrzeuge',
   );
-  // Prepared SpW route; A now conflicts with that concrete route.
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   const before = structuredClone(s);
   const reason = admissionConflict(s, detectRoute(s, 'A')!.reservation)!;
   expect(reason).toContain('Fahrstraßenkonflikt mit V-SpW');
   expect(reason).toContain('Signal SpW');
   expect(switchLockReason(s, 'W01')).toContain('V-SpW (Signal SpW');
-  // Reading the display never changes reservations or routes.
   blockReports(s);
   expect(s).toEqual(before);
   expect(validateSave(s)).toEqual(s);

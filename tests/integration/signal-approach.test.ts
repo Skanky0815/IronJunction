@@ -7,7 +7,6 @@ import { validateSave } from '../../src/persistence/save';
 it('bremst nicht vor einem Signal, das während der Annäherung auf Fahrt gestellt wird', () => {
   const s = createWorld(),
     c = s.consists[0];
-  // Manual interlocking: the route is locked, but SpW still shows Halt.
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   applyCommand(s, {
     type: 'driveTo',
@@ -20,12 +19,10 @@ it('bremst nicht vor einem Signal, das während der Annäherung auf Fahrt gestel
   const signalStop = c.target!;
   for (let i = 0; i < 2000 && c.speed < 1; i++) tick(s);
   expect(c.speed).toBeGreaterThan(0);
-  // The signal clears while the locomotive is still approaching.
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
   expect(c.target!).toBeGreaterThan(signalStop);
   expect(c.signalWait).toBeUndefined();
-  // No stop in front of the signal: speed stays positive until passing it.
   for (let i = 0; i < 5000 && c.head < signalStop + 10; i++) {
     tick(s);
     expect(c.speed).toBeGreaterThan(0);

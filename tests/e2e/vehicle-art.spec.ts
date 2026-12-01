@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// Software WebGL on the GitHub runner needs extra time for full-resolution artwork and screenshots.
 test.setTimeout(180000);
 
 test('all seven initial vehicles use artwork through zoom, pan and save reload', async ({

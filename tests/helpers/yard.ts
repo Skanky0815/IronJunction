@@ -1,6 +1,5 @@
 import type { GameState } from '../../src/shared/types';
 import { applyCommand } from '../../src/simulation/engine';
-// Operate the real levers for a complete ladder route; no direct state edits.
 export function yard(s: GameState, edge: 'g1' | 'g2' | 'g3' | 'g4') {
   const positions: Record<string, string> =
     edge === 'g1'

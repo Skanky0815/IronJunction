@@ -1,4 +1,3 @@
-import { oldExitSignals } from '../helpers/legacy';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -107,7 +106,6 @@ it('stellt automatisch unter Sperrprüfung, rollt bei belegtem Ziel alle Weichen
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const points = s.network.switches.map((sw) => sw.active);
-  // Train route through the wagons on Gl2: rejected, points restored.
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',
@@ -143,25 +141,6 @@ it('speichert Vorbereitungen deterministisch und verwirft manipulierte Ressource
   const duplicate = structuredClone(s);
   duplicate.preparedRoutes.push(structuredClone(duplicate.preparedRoutes[0]));
   expect(() => validateSave(duplicate)).toThrow('vorbereitete Fahrstraße');
-});
-it('migriert v7-Spielstände ohne Vorbereitung oder Positionsänderung nach v8', () => {
-  const s = createWorld();
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'g1',
-    distance: 300,
-  });
-  for (let i = 0; i < 100; i++) tick(s);
-  oldExitSignals(s);
-  const old: Record<string, unknown> = { ...structuredClone(s), version: 7 };
-  delete old.preparedRoutes;
-  const before = structuredClone(old),
-    loaded = validateSave(old);
-  expect(old).toEqual(before);
-  expect(loaded.preparedRoutes).toEqual([]);
-  expect(loaded.consists).toEqual(s.consists);
-  expect(loaded.reservations).toEqual(s.reservations);
 });
 
 import { entryClear } from '../../src/simulation/traffic';

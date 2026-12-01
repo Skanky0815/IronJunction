@@ -64,8 +64,6 @@ export function RoutePreparation({
                 : `${sw.id} ${p.branch === sw.branches[0] ? '+' : '−'}`;
             })
             .filter(Boolean);
-          // Hard conflicts prevent locking; an occupied block only yields a
-          // notice (the main signal then stays at Halt until it is free).
           const reason =
             existing || active
               ? null

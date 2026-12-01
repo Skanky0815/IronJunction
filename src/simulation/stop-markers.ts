@@ -6,9 +6,6 @@ import type {
   StopMarker,
 } from '../shared/types';
 
-// Trackside stop markers (#22): Halttafeln, Rangierhalttafeln (Ra 10) and
-// buffer stops with stop disc (Sh 2) are directed track objects. They replace
-// fixed stopping distances and limit movements independently of signals.
 export function stopBoard(
   network: Network,
   edgeId: string,
@@ -22,16 +19,12 @@ export function stopBoard(
       m.position.direction === direction,
   );
 }
-// Markers that limit a movement of this mode: buffer stops always, shunting
-// limits only for shunting movements.
 export function limitsMovement(marker: StopMarker, mode: MovementMode) {
   return (
     marker.kind === 'bufferStop' ||
     (marker.kind === 'shuntLimit' && mode === 'shunt')
   );
 }
-// The first limiting marker strictly ahead of `from` (path coordinate of the
-// front) up to `to`, in path coordinates.
 export function limitAhead(
   s: GameState,
   path: Leg[],
@@ -55,7 +48,6 @@ export function limitAhead(
         (leg.direction === 1
           ? marker.position.distance
           : length - marker.position.distance);
-      // A marker exactly at the front is passed by any forward movement.
       if (at < from - 1e-7 || at >= to - 1e-7) continue;
       if (!found || at < found.at) found = { marker, at };
     }

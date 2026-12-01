@@ -27,7 +27,6 @@ function until(s: GameState, done: () => boolean, max = 30000) {
 function vehicles(s: GameState) {
   return s.consists.flatMap((c) => c.vehicleIds).sort();
 }
-// Coupling position in front of the wagons parked on Gl2 (1 m buffer gap).
 function couplingPosition(s: GameState) {
   const wagons = occupancy(s).filter(
     (o) => o.edgeId === 'g2' && o.consistId === 'c2',
@@ -40,8 +39,6 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   yard(s, 'g2');
   const block = blockAt(s.network, 'g2', 300)!;
   expect(blockState(s, block)).toBe('occupied');
-  // A train route in front of the wagons may be locked with a notice; its
-  // main signal stays at Halt while the block is occupied.
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   expect(s.preparedRoutes).toHaveLength(1);
   expect(s.events.at(-1)?.message).toContain('Gleis 2');
@@ -50,7 +47,6 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   expect(signalAspect(s, 'A')).toBe('halt');
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
-  // A train route through the wagons is rejected.
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',
@@ -58,7 +54,6 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
     distance: 400,
   });
   expect(s.preparedRoutes).toHaveLength(0);
-  // The shunting route beyond the wagons ends at the coupling position.
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'SpW',
@@ -73,7 +68,6 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   const g2 = route.reservation.sections.find((x) => x.edgeId === 'g2')!;
   expect(g2.high).toBeCloseTo(couplingPosition(s), 6);
   expect(validateSave(s)).toEqual(s);
-  // Conflicting routes over the same points stay excluded.
   applyCommand(s, { type: 'releasePreparedRoute', routeId: route.id });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
@@ -119,7 +113,6 @@ it('stellt Wagen auf dem teilweise belegten Gleis ab, sodass mehrere getrennte V
   const s = createWorld(),
     c = s.consists[0],
     ids = vehicles(s);
-  // Pick up wagen-04..06 from Gl3 ...
   yard(s, 'g3');
   applyCommand(s, {
     type: 'move',
@@ -142,7 +135,6 @@ it('stellt Wagen auf dem teilweise belegten Gleis ab, sodass mehrere getrennte V
   until(s, () => c.target === null);
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
-  // ... and push them into Gl2 up to the wagons already standing there.
   applyCommand(s, { type: 'reverse', consistId: c.id });
   yard(s, 'g2');
   applyCommand(s, {
@@ -162,7 +154,6 @@ it('stellt Wagen auf dem teilweise belegten Gleis ab, sodass mehrere getrennte V
       .filter((o) => o.edgeId === 'g2' && o.vehicleId !== 'lok-01')
       .map((o) => o.consistId),
   );
-  // Parked Gl2 wagons and the newly set down group are separate consists.
   expect(inBlock.size).toBe(2);
   expect(blockState(s, block)).toBe('occupied');
   noOverlap(s);

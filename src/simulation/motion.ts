@@ -1,7 +1,7 @@
 import type { Consist, GameState } from '../shared/types';
 import { consistLength } from './track';
-export const SERVICE_BRAKE = 0.65; // m/s², continuous automatic brake on all vehicles
-export const SHUNTING_LIMIT = 5; // m/s
+export const SERVICE_BRAKE = 0.65;
+export const SHUNTING_LIMIT = 5;
 export function brakingDistance(speed: number) {
   return (speed * speed) / (2 * SERVICE_BRAKE);
 }
@@ -28,8 +28,6 @@ export function speedLimit(s: GameState, c: Consist) {
   );
   const rear = c.head - consistLength(s, c);
   let start = 0;
-  // Use the strictest limit from the occupied tail to the stopping point. This
-  // conservative envelope anticipates slower track and only relaxes after clearance.
   for (const leg of c.path) {
     const e = s.network.edges[leg.edgeId];
     if (start + e.geometry.length > rear && start < (c.target ?? c.head))
@@ -58,8 +56,6 @@ export function integrateMotion(
       acceleration: -SERVICE_BRAKE,
     };
   }
-  // With trapezoidal integration, leave enough distance to brake from the NEXT
-  // speed: (v+vNext)dt/2 + vNext²/(2b) <= remaining. Solve the quadratic.
   const bdt = SERVICE_BRAKE * dt;
   const safe = Math.max(
     0,

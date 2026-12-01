@@ -2,7 +2,6 @@ import { Assets, Container, Sprite, Texture } from 'pixi.js';
 
 export const TREE_DIAMETERS = { oak: 9, linden: 7, spruce: 5 } as const;
 export type TreeKind = keyof typeof TREE_DIAMETERS;
-// Ground contact of the trunk in the original oblique PNG, normalized to the canvas.
 const TREE_ANCHORS: Record<TreeKind, { x: number; y: number }> = {
   oak: { x: 0.48, y: 0.91 },
   linden: { x: 0.49, y: 0.96 },
@@ -55,7 +54,6 @@ export function addTreeArtwork(
   return true;
 }
 
-/** Camera-driven culling: static trees do not need per-tick placement or a giant cached map texture. */
 export function updateTreeVisibility(
   layer: Container,
   viewport: { left: number; top: number; right: number; bottom: number },

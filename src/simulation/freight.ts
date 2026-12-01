@@ -31,8 +31,6 @@ export const freightLabels = {
   departing: 'Güterzug fährt nach Lindenau',
   complete: 'Übergabe abgeschlossen',
 };
-// G 8.1 delivers at the westbound stop board of Gl4 and leaves at the line
-// end towards Lindenau (#22).
 function deliveryStop(s: GameState) {
   return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
 }

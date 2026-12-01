@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-// Draw at the available pixel size: only the shaft changes length. Grips,
-// bearings and the lower catch frame retain their proportions at every height.
 export function MechanicalLeverGraphic({
   color,
   reversed,

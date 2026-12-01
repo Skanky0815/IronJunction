@@ -74,7 +74,6 @@ export function createWorld(): GameState {
   ]);
   network.edges.depot.speedLimit = 2;
   add('west', 'Westliche Zufahrt', 'west', 'a');
-  // Main road stays straight; two mirrored ladders fan out above it.
   add('ab', 'Westliche Gleisharfe · Einlauf', 'a', 'bw');
   add('ab2', 'Westliche Gleisharfe · Fortsetzung', 'bw', 'b');
   add('g1', 'Gleis 1 · Durchfahrt', 'a', 'd');
@@ -581,8 +580,6 @@ export function createWorld(): GameState {
   };
 }
 
-// Fixed, persistent visiting fleet. Its entry takes place at the outer boundary;
-// it is never inserted on an occupied station track.
 export function visitingFleet(
   base: Record<string, Vehicle>,
   visit = 1,
@@ -668,10 +665,6 @@ export function passengerFleet(
   return fleet;
 }
 
-// Stop markers replace the former fixed stopping distances (#22). Positions
-// keep the previous values; on Gl1 one stop board per direction at the
-// passenger stops (260/360 m) also ends train routes, and the westbound board
-// of Gl4 stands at the former G 8.1 delivery stop (100 m).
 function buildStopMarkers(network: Network): StopMarker[] {
   const length = (id: string) => network.edges[id].geometry.length;
   const markers: StopMarker[] = [
@@ -708,8 +701,6 @@ function buildStopMarkers(network: Network): StopMarker[] {
         kind: 'stop',
         name: `Haltepunkt Gleis ${n} · Richtung West`,
         board: false,
-        // Gl4 is the delivery track of G 8.1: its board stands deep in the
-        // track so six wagons stay clear of both limit areas.
         position: {
           edgeId: id,
           distance: id === 'g4' ? 100 : length(id) - 150,

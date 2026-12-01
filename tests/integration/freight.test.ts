@@ -1,4 +1,3 @@
-import { oldAuthorities, oldNetworkSignals } from '../helpers/legacy';
 import { syncCargoVehicle } from '../../src/simulation/cargo';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -7,8 +6,6 @@ import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { readyReason } from '../../src/simulation/freight';
 import type { GameState } from '../../src/shared/types';
-import removedWorks from '../../src/persistence/fixtures/works-v4.json';
-import { findCrossings } from '../../src/simulation/trackwork';
 
 function until(s: GameState, done: () => boolean) {
   for (let i = 0; i < 50000 && !done(); i++) {
@@ -45,98 +42,6 @@ function clearWest(s: GameState) {
   applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
 }
 describe('automatische Übergabe mit G 8.1', () => {
-  it('migriert eine aktive v5-Übergabe mit erhaltenen Positionen und neuen Wagenaufträgen', () => {
-    const s = createWorld();
-    clearWest(s);
-    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-    applyCommand(s, { type: 'requestFreight' });
-    until(s, () => s.freight?.phase === 'arriving');
-    for (let i = 0; i < 100; i++) tick(s);
-    const old = structuredClone(s) as unknown as Record<string, unknown>;
-    old.version = 5;
-    oldNetworkSignals(old as unknown as GameState);
-    oldAuthorities(old as unknown as GameState);
-    delete old.orders;
-    delete old.interlockingMode;
-    const stock = old.vehicles as GameState['vehicles'];
-    for (const v of Object.values(stock)) {
-      delete (v as Partial<typeof v>).load;
-      if (v.kind === 'wagon') {
-        v.cargo = 'Leer';
-        v.orderId = null;
-        v.destination = v.id.startsWith('zug-wagen')
-          ? v.model.startsWith('Om')
-            ? 'Schotterwerk'
-            : 'Sägewerk'
-          : null;
-      }
-    }
-    const before = structuredClone(old),
-      loaded = validateSave(old);
-    expect(old).toEqual(before);
-    expect(loaded.version).toBe(22);
-    expect(loaded.interlockingMode).toBe('automatic');
-    expect(loaded.consists).toEqual(s.consists);
-    expect(loaded.orders).toHaveLength(12);
-    expect(loaded.orders.every((o) => o.phase === 'pending')).toBe(true);
-    expect(validateSave(loaded)).toEqual(loaded);
-    const a = validateSave(loaded),
-      b = validateSave(loaded);
-    for (let i = 0; i < 1000; i++) {
-      tick(a);
-      tick(b);
-    }
-    expect(a).toEqual(b);
-  });
-  it('übernimmt aktive v4-Fahrten und lehnt Stände auf der entfernten Werksverbindung ohne Veränderung ab', () => {
-    const s = createWorld();
-    delete s.network.edges.approachEast;
-    delete s.network.nodes.eastBoundary;
-    s.network.signals = s.network.signals.filter((x) => x.id !== 'SpO');
-    s.network.edges.works = structuredClone(
-      removedWorks,
-    ) as unknown as GameState['network']['edges'][string];
-    s.network.crossings = findCrossings(s.network);
-    const points = {
-      Fw: { x: 350, y: 260 },
-      Fo: { x: 1060, y: 275 },
-      Ai: { x: 1320, y: 300 },
-      Bw: { x: 0, y: 425 },
-    };
-    for (const box of s.network.interlockings)
-      box.point = points[box.id as keyof typeof points];
-    applyCommand(s, {
-      type: 'move',
-      consistId: 'c1',
-      edgeId: 'g1',
-      distance: 200,
-    });
-    for (let i = 0; i < 200; i++) tick(s);
-    const old = { ...structuredClone(s), version: 4 };
-    oldNetworkSignals(old as unknown as GameState);
-    for (const box of old.network.interlockings)
-      box.point = points[box.id as keyof typeof points];
-    oldAuthorities(old as unknown as GameState);
-    for (const v of Object.values(old.vehicles)) {
-      v.destination = null;
-      v.orderId = null;
-    }
-    const migrated = validateSave(old);
-    expect(migrated.version).toBe(22);
-    expect(migrated.consists).toEqual(s.consists);
-    expect(migrated.network.edges.works).toBeUndefined();
-    expect(migrated.network.crossings).toEqual([]);
-    expect(validateSave(migrated)).toEqual(migrated);
-    old.consists[0].path = [{ edgeId: 'works', direction: 1 }];
-    old.consists[0].head = 150;
-    old.consists[0].speed = 0;
-    old.consists[0].acceleration = 0;
-    old.consists[0].target = null;
-    old.reservations = [];
-    const before = structuredClone(old);
-    expect(() => validateSave(old)).toThrow('entfernte Werkskreuzung');
-    expect(old).toEqual(before);
-  });
   it('bringt sechs persistente Wagen, setzt um, kuppelt den gemeldeten Zug und fährt gesichert aus', () => {
     const s = createWorld();
     clearWest(s);
@@ -156,8 +61,6 @@ describe('automatische Übergabe mit G 8.1', () => {
         .every((o) => o.edgeId === 'g4'),
     ).toBe(true);
     expect(readyReason(s, delivered)).toContain('Wagenaufträge');
-    // Fixture for the freight driver: handling itself is tested through real
-    // loading commands and physical round trips in logistics.test.ts.
     for (const o of s.orders.filter((o) =>
       delivered.vehicleIds.includes(o.vehicleId),
     )) {

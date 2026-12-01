@@ -48,7 +48,6 @@ export function loadForestArtwork(): Promise<ForestArtwork> {
   return pending;
 }
 
-/** Fixed landscape patches; the simulation seed is read but never advanced. */
 export function addForestArtwork(
   layer: Container,
   artwork: ForestArtwork,

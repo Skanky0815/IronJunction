@@ -1,4 +1,3 @@
-import { oldAuthorities, prunedReservation } from '../helpers/legacy';
 import { yard } from '../helpers/yard';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -7,7 +6,6 @@ import { signalAspect } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { canService, SERVICE_DURATION } from '../../src/simulation/service';
 import { occupancy } from '../../src/simulation/track';
-import networkV3 from '../../src/persistence/fixtures/network-v3.json';
 import type { GameState, ServiceKind } from '../../src/shared/types';
 
 function finish(s: GameState) {
@@ -68,7 +66,6 @@ describe('Rangier- und Zugfahrten', () => {
     });
     expect(s.consists[0].target).toBeNull();
     expect(s.events.at(-1)?.message).toContain('freien Fahrweg');
-    // Wagons stand further down Gl2: the whole block must be clear (#16).
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',
@@ -100,7 +97,6 @@ describe('Rangier- und Zugfahrten', () => {
         c = s.consists[0];
       c.path = [{ edgeId, direction: 1 }];
       c.head = s.network.edges[edgeId].geometry.length - 90;
-      // Both parked groups stay behind the moving locomotive.
       s.consists[1].head = 80;
       s.consists[2].head = 100;
       yard(s, edgeId as 'g2' | 'g3' | 'g4');
@@ -203,49 +199,4 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       expect(() => validateSave(bad)).toThrow('Lokdienst');
     },
   );
-  it('migriert einen aktiven v3-Spielstand ohne Änderung der Bewegungsposition oder des Originals', () => {
-    const current = createWorld();
-    // Historical v3 world: no depot, mode or water fields. Its authorities
-    // released both main and ground signals, now represented by train mode.
-    const old = structuredClone(current) as unknown as Record<string, unknown>;
-    const s = old as unknown as GameState;
-    s.network = structuredClone(networkV3) as unknown as GameState['network'];
-    s.consists[0].movementMode = 'train';
-    applyCommand(s, {
-      type: 'move',
-      consistId: 'c1',
-      edgeId: 'g1',
-      distance: 200,
-    });
-    for (let i = 0; i < 300; i++) tick(s);
-    oldAuthorities(s);
-    for (const c of s.consists) delete (c as Partial<typeof c>).movementMode;
-    for (const v of Object.values(s.vehicles)) {
-      delete (v as Partial<typeof v>).water;
-      v.destination = null;
-      v.orderId = null;
-    }
-    for (const r of s.reservations) delete (r as Partial<typeof r>).mode;
-    old.version = 3;
-    const original = structuredClone(old),
-      head = s.consists[0].head;
-    const loaded = validateSave(old);
-    expect(old).toEqual(original);
-    expect(loaded.version).toBe(22);
-    expect(loaded.consists[0].head).toBe(head);
-    expect(loaded.consists[0].movementMode).toBe('train');
-    expect(loaded.reservations[0]).toEqual(
-      prunedReservation(
-        loaded,
-        loaded.consists[0],
-        loaded.reservations[0].start,
-        loaded.reservations[0].headAtStart,
-      ),
-    );
-    expect(loaded.network.edges.depot).toBeDefined();
-    expect(validateSave(loaded)).toEqual(loaded);
-    const bad = structuredClone(original) as unknown as GameState;
-    bad.reservations[0].signals = [];
-    expect(() => validateSave(bad)).toThrow('Manipulierte');
-  });
 });

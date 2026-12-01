@@ -1439,7 +1439,6 @@ a {
   text-align: center;
   box-shadow: 0 6px 25px #293d3622;
 }
-/* Local mechanical interlocking: the lever bank controls the same secured commands. */
 .interlocking-state {
   display: flex;
   align-items: center;
@@ -1692,7 +1691,6 @@ a {
 .geometry-panel > .subtle {
   margin-top: 24px;
 }
-/* T3 side elevation: short tank engine, boiler, chimney and three coupled axles. */
 .css-train.locomotive {
   width: 125px;
   height: 24px;
@@ -2127,7 +2125,6 @@ a {
   margin-top: 0;
 }
 
-/* The interlocking is a horizontal workbench below the map. */
 .workspace.interlocking-workspace {
   display: grid;
   grid-template-columns: 67px minmax(0, 1fr);
@@ -2375,8 +2372,6 @@ a {
 .interlocking-dock-header .interlocking-routes + button {
   margin-left: 0;
 }
-/* Route status shares the fixed header row so that an active route never
-   takes height from the lever strip (#17). */
 .interlocking-dock-header .release-route,
 .interlocking-dock-header .start-route {
   width: auto;
@@ -2836,7 +2831,6 @@ a {
   object-fit: contain;
 }
 
-/* Track occupancy display in the fixed-height dock header (#1). */
 .interlocking-dock-header .track-detection {
   display: flex;
   align-items: center;

@@ -24,8 +24,6 @@ function noOverlap(s: GameState) {
           Math.min(o[i].high, o[j].high) - Math.max(o[i].low, o[j].low),
         ).toBeLessThanOrEqual(1e-6);
 }
-// Couple the T3 with the wagons on Gleis 2 and pull the train out onto the
-// western line track until it stands just behind the home signal V.
 function composedTrainOnLead(s: GameState, distance: number) {
   yard(s, 'g2');
   applyCommand(s, {
@@ -40,8 +38,6 @@ function composedTrainOnLead(s: GameState, distance: number) {
   expect(train.vehicleIds).toContain('lok-01');
   expect(train.vehicleIds.length).toBeGreaterThan(1);
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  // Shunting ends at the Rangierhalttafel at lead 100 m (#22); beyond it the
-  // composed train runs as a train.
   if (distance > 100)
     applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
   applyCommand(s, { type: 'move', consistId: 'c1', edgeId: 'lead', distance });
@@ -67,7 +63,6 @@ it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal 
   const block = entryBlock(s, 'west')!;
   expect(block.signalIds).toEqual(['V']);
   expect(parts.some((o) => o.edgeId === 'lead')).toBe(true);
-  // The train stands behind the home signal V, outside the line block.
   expect(parts.every((o) => o.edgeId !== 'lead' || o.high <= 100)).toBe(true);
   expect(blockState(s, block)).toBe('free');
   expect(entryClear(s, 'west')).toBe(true);
@@ -80,11 +75,9 @@ it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal 
   expect(s.passenger!.phase).toBe('atSignal');
   expect(c.offstage).toBeUndefined();
   expect(validateSave(s)).toEqual(s);
-  // The composed train still blocks the actual route into the station.
   for (let i = 0; i < 200; i++) tick(s);
   expect(s.passenger!.phase).toBe('atSignal');
   noOverlap(s);
-  // Once the player pulls the train back into the yard, the T11 continues.
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {

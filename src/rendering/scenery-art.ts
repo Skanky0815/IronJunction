@@ -40,7 +40,6 @@ export function loadSceneryArtwork(): Promise<SceneryArtwork> {
   return pending;
 }
 
-/** Fit the complete image into the existing map footprint, without covering tracks. */
 export function addSceneryArtwork(
   layer: Container,
   artwork: SceneryArtwork,

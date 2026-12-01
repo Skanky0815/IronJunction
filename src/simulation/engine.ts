@@ -169,9 +169,6 @@ export function applyCommand(
         throw Error(
           'Weichenlage geändert. Angezeigte Fahrstraße erneut prüfen.',
         );
-      // Occupied blocks do not prevent locking the route (#16 follow-up):
-      // only overlapping vehicles, turnout areas and routes do. The main
-      // signal of a train route then stays at Halt until its blocks are free.
       const conflict =
         reservationConflict(s, route.reservation) ??
         lineConflict(s, route.reservation, route.path);
@@ -633,8 +630,6 @@ export function applyCommand(
       }
       c.stopReason = 'manual';
       c.status = c.speed > 0 ? 'Betriebsbremsung' : 'Angehalten';
-      // Do not release the reserved braking corridor while still rolling.
-      // Excess route resources are withdrawn only after standstill.
       if (c.speed === 0) {
         c.target = null;
         c.acceleration = 0;
@@ -777,7 +772,7 @@ export function applyCommand(
       proposed.target = c.head + Math.min(route.distance, free);
       if (proposed.target - c.head < 1e-7)
         throw Error('Kein freier Fahrweg vor der Verbandsspitze.');
-      acquireReservation(s, proposed, prepared); // Atomic: a rejection leaves path and target unchanged.
+      acquireReservation(s, proposed, prepared);
       Object.assign(c, proposed);
       if (signalStop && c.stopReason === 'signal')
         c.signalWait = { signalId: signalStop.signalId, ...originalGoal };
@@ -853,8 +848,6 @@ export function tick(s: GameState, dt = FIXED_DT) {
       (r) => r.consistId === c.id && r.end >= c.target! - 1e-7,
     );
     if (invalid || !reserved || motion.distance > free + 1e-6) {
-      // Fail-closed invariant guard. Accepted, reserved orders never reach this
-      // branch; normal stops always use the continuous service-brake profile.
       c.target = null;
       c.speed = 0;
       c.acceleration = 0;

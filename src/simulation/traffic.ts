@@ -34,13 +34,7 @@ export function trafficWait(
   if (t.waitReason !== message) emit(s, `${label} wartet: ${message}`);
   t.waitReason = message;
 }
-// Visiting trains leave the station only when they stand completely within
-// the last 220 m of the line track (longest visiting train: 200 m).
 export const TRAFFIC_BOUNDARY_ZONE = 220;
-// The line block between the boundary and the home signal (V/N) must be free.
-// Vehicles or routes behind the home signal, e.g. a train composed by the
-// player pulling out onto the line track, do not prevent the entry; the
-// following movements are protected by the regular reservation checks.
 export function entryBlock(s: GameState, side: 'east' | 'west') {
   const edgeId = side === 'east' ? 'approachEast' : 'lead';
   return blockAt(s.network, edgeId, s.network.edges[edgeId].geometry.length);
@@ -50,7 +44,6 @@ export function entryClear(s: GameState, side: 'east' | 'west') {
   if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
   return blockState(s, block) === 'free' && !lineState(s, side).returning;
 }
-// Waiting reason shown while a visiting train cannot enter from this side.
 export function entryWaitReason(s: GameState, side: 'east' | 'west') {
   return (
     linePermissionConflict(s, side, 'inbound') ??
@@ -81,7 +74,6 @@ export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
   c.acceleration = 0;
   c.stopReason = 'destination';
   c.movementMode = 'train';
-  // Offstage entry may turn the locomotive, but never normalizes wagon orientations.
   for (const id of c.vehicleIds)
     if (s.vehicles[id].kind === 'locomotive') s.vehicles[id].facing = 1;
   return true;
@@ -104,7 +96,6 @@ export function archiveTraffic(
     return false;
   c.offstage = side;
   delete c.plan;
-  // The train is on the line to the neighbour now: Rückblock pending.
   startReturn(s, side, c.id);
   return true;
 }

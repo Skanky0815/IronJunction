@@ -915,7 +915,6 @@ test('prepare an infrastructure route without an order, save it and hand it to a
     .click();
   await point(page, 550, 350);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
-  // Manual interlocking: the taken-over route stays locked as used (#21).
   await expect(page.getByTestId('prepared-route')).toContainText('BEFAHREN');
   await expect(
     page.getByRole('button', { name: 'Fahrt F-c1 starten', exact: true }),
@@ -988,7 +987,6 @@ test('horizontal lever bank places compact detected route switches beside point 
     s = (await signal.boundingBox())!,
     r = (await route.boundingBox())!;
   expect(Math.abs(p.y - s.y)).toBeLessThan(8);
-  // Route switches stand in two rows beside the levers.
   expect(r.y).toBeGreaterThanOrEqual(p.y - 8);
   expect(r.y + r.height).toBeLessThanOrEqual(p.y + p.height + 8);
   expect(p.x).toBeLessThan(s.x);
@@ -1203,7 +1201,6 @@ test('shunting T3 automatically adopts an A route after SpW clears while A stays
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
-  // Track 4: Gl2 holds wagons and a train route there stays blocked (#16).
   await point(page, 608, 300);
   await expect(page.locator('.order-status')).toContainText(
     'Wartet vor Signal SpW',
@@ -1488,7 +1485,6 @@ test('interlocking shows track occupancy lamps with occupants and highlights the
     'data-hovered-block',
     /block-g2/,
   );
-  // Misaligned route switches name the points to throw.
   await expect(
     page
       .getByRole('region', { name: 'Fahrstraße sperren', exact: true })

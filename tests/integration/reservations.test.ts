@@ -1,5 +1,4 @@
 import { yard } from '../helpers/yard';
-import legacyNetwork from '../../src/persistence/fixtures/network-v2.json';
 import { describe, it, expect } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, FIXED_DT, tick } from '../../src/simulation/engine';
@@ -297,64 +296,4 @@ describe('Spielstandformat v4 und Migration', () => {
     unsafe.consists[0].target = unsafe.consists[0].head + 1;
     expect(() => validateSave(unsafe)).toThrow('Bremsweg');
   });
-  it('migriert v1 mit erhaltener Position und angehaltenen alten Fahrten', () => {
-    const s = start();
-    for (let i = 0; i < 500; i++) tick(s);
-    const before = vehiclePoses(s);
-    const legacy: Record<string, unknown> = {
-      ...structuredClone(s),
-      version: 1,
-      network: structuredClone(legacyNetwork),
-      consists: s.consists.map((c) => ({
-        id: c.id,
-        vehicleIds: c.vehicleIds,
-        path: c.path,
-        head: c.head,
-        target: c.target,
-        speed: c.speed,
-        status: c.status,
-      })),
-    };
-    for (const v of Object.values(legacy.vehicles as GameState['vehicles'])) {
-      v.destination = null;
-      v.orderId = null;
-    }
-    delete legacy.reservations;
-    delete (legacy.network as Record<string, unknown>).interlockings;
-    const loaded = validateSave(legacy);
-    expect(loaded.version).toBe(22);
-    expect(loaded.reservations).toEqual([]);
-    expect(
-      loaded.consists.every((c) => c.target === null && c.speed === 0),
-    ).toBe(true);
-    const oldLoco = before.find((p) => p.id === 'lok-01')!,
-      newLoco = vehiclePoses(loaded).find((p) => p.id === 'lok-01')!;
-    expect(newLoco.x).toBeCloseTo(oldLoco.x + 100, 5);
-    expect(loaded.consists[1].head).toBeCloseTo(
-      (235 / legacyNetwork.edges.g2.geometry.length) *
-        s.network.edges.g2.geometry.length,
-      5,
-    );
-    noOverlap(loaded);
-    expect(loaded.network.interlockings).toHaveLength(4);
-  });
 });
-
-import { legacyState } from '../helpers/legacy';
-it.each([1, 2] as const)(
-  'migriert einen echten v%s-Fahrzeugpark zur T3 und hält Originaldaten unverändert',
-  (version) => {
-    const raw = legacyState(version),
-      before = structuredClone(raw),
-      loaded = validateSave(raw);
-    expect(raw).toEqual(before);
-    expect(loaded.version).toBe(22);
-    expect(Object.keys(loaded.vehicles)).toHaveLength(7);
-    expect(loaded.vehicles['lok-01'].model).toBe('Preußische T 3');
-    expect(loaded.vehicles['lok-01'].length).toBe(8.591);
-    expect(
-      loaded.consists.every((c) => c.speed === 0 && c.target === null),
-    ).toBe(true);
-    noOverlap(loaded);
-  },
-);

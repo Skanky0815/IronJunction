@@ -133,8 +133,6 @@ export function circularArc(
   }
   return result;
 }
-// Two equal, opposite circular arcs join parallel tangents. Rotation is supported
-// so the same construction can later serve non-horizontal yards.
 export function parallelOffset(
   start: Point,
   heading: number,

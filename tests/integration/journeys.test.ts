@@ -1,4 +1,3 @@
-import { oldExitSignals } from '../helpers/legacy';
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
@@ -114,7 +113,6 @@ it('behält Haltanforderungen und Gegenfahrtsperren trotz vorbereiteter Fahrstra
   other.head = s.network.edges.g1.geometry.length - 250;
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
-  // Shunting ends at a physical coupling halt; it must never enter a wagon.
   until(s, () => !c.journey);
   expect(c.stopReason).toBe('occupied');
   const o = occupancy(s);
@@ -154,40 +152,6 @@ it('beachtet für Zugfahrten Hauptsignale, ignoriert Hp0 beim Rangieren und bric
   });
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head).distance).toBe(300);
-});
-it('speichert einen Signalwarteauftrag deterministisch und migriert vorgemerkte v8-Ziele', () => {
-  const s = createWorld();
-  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
-  applyCommand(s, {
-    type: 'driveTo',
-    consistId: 'c1',
-    edgeId: 'g1',
-    distance: 300,
-  });
-  until(s, () => s.consists[0].target === null);
-  const loaded = validateSave(s);
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
-  applyCommand(loaded, { type: 'lockDetectedRoute', signalId: 'SpW' });
-  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
-  applyCommand(loaded, { type: 'signal', signalId: 'SpW', enabled: true });
-  for (let i = 0; i < 1000; i++) {
-    tick(s);
-    tick(loaded);
-  }
-  expect(loaded).toEqual(s);
-  const base = createWorld();
-  applyCommand(base, {
-    type: 'planMove',
-    consistId: 'c1',
-    edgeId: 'g1',
-    distance: 300,
-  });
-  oldExitSignals(base);
-  const raw = { ...base, version: 8 };
-  const next = validateSave(raw);
-  expect(next.consists[0].journey).toEqual({ edgeId: 'g1', distance: 300 });
-  tick(next);
-  expect(next.consists[0].target).not.toBeNull();
 });
 it('bricht einen fahrenden Auftrag mit endlicher Betriebsbremsung ab und setzt ihn nachher nicht fort', () => {
   const s = createWorld(),

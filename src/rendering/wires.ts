@@ -4,8 +4,6 @@ import { signalPoint } from './signals';
 
 type WireRun = { kind: 'switch' | 'signal'; id: string; points: Point[] };
 
-// Schematic above-ground double-wire runs. Crossings under rails are hidden
-// by the track layer; these drawings do not add simulation resources.
 export function wireRuns(network: Network): WireRun[] {
   return network.interlockings.flatMap((box) => {
     const targets = [
@@ -22,7 +20,6 @@ export function wireRuns(network: Network): WireRun[] {
           point: signalPoint(network, sig),
         })),
     ];
-    // A compact, centered cable entry fits even the small twelve-metre artwork.
     const spacing = Math.min(0.12, 1.4 / Math.max(1, targets.length - 1));
     return targets.map((target, i) => {
       const towardTracks = box.point.y > 350 ? -1 : 1;

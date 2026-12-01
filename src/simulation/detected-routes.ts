@@ -6,7 +6,6 @@ import type { GameState, Leg, Signal } from '../shared/types';
 import { stopBoard } from './stop-markers';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
-// Follow only the currently connected rail; never plan or move a turnout here.
 export function detectRoute(s: GameState, signalId: string) {
   const signal = s.network.signals.find((sig) => sig.id === signalId);
   if (!signal || signal.kind === 'distant') return null;
@@ -53,8 +52,6 @@ export type RouteOption = {
   points: { switchId: string; branch: string }[];
 };
 
-// Catalogue the first reachable stopping tracks, independent of the current
-// turnout positions. Branch-to-branch movements and reversals remain forbidden.
 export function routeCatalog(
   network: GameState['network'],
   interlockingId: string,
@@ -115,8 +112,6 @@ export function routeCatalog(
   );
 }
 
-// Route destination on a stopping track: the stop board (Halttafel) or the
-// buffer stop of that track in the direction of travel (#22).
 export function routeEndDistance(network: GameState['network'], leg: Leg) {
   const marker = stopBoard(network, leg.edgeId, leg.direction);
   if (marker) return marker.position.distance;
@@ -124,12 +119,6 @@ export function routeEndDistance(network: GameState['network'], leg: Leg) {
   return leg.direction === 1 ? length - 10 : 10;
 }
 
-// A route ends at the limit of its interlocking: 5 m before the first signal
-// of another interlocking that governs the same movement mode. Train routes
-// stop at main signals and at independent ground signals (e.g. SpI, valid for
-// both modes); shunting routes stop at ground signals. Each box authorizes and
-// locks only its own part, so clearing N never clears or locks F's yard route
-// and Fo never reaches into Ai's points.
 function routeDestination(
   network: GameState['network'],
   source: Signal,
@@ -165,7 +154,6 @@ function routeDestination(
   const signalDistance = boundary
     ? boundary.position.distance - leg.direction * 5
     : undefined;
-  // Shunting routes end at a Rangierhalttafel (Ra 10) of the track.
   const limit =
     mode === 'shunt'
       ? stopBoard(network, leg.edgeId, leg.direction, ['shuntLimit'])

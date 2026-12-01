@@ -2,17 +2,11 @@ import type { Graphics } from 'pixi.js';
 import type { GameState } from '../shared/types';
 import { offsetSample, sample } from '../simulation/geometry';
 
-// Procedural trackside stop markers (#22), drawn on the right-hand side of
-// the direction they apply to (like the signals). Sizes in metres.
 export function drawStopMarkers(g: Graphics, s: GameState) {
   for (const marker of s.network.stopMarkers ?? []) {
-    // Halttafeln stand only at the platform; other stopping points have no
-    // trackside sign.
     if (!marker.board) continue;
     const geometry = s.network.edges[marker.position.edgeId].geometry,
       { direction } = marker.position;
-    // Presentation only: a board standing at a signal is drawn 5 m towards
-    // the station so the signal does not hide it; it acts at its position.
     const atSignal = s.network.signals.some(
       (sig) =>
         sig.kind !== 'distant' &&
@@ -32,7 +26,6 @@ export function drawStopMarkers(g: Graphics, s: GameState) {
       nx = -uy,
       ny = ux;
     if (marker.kind === 'bufferStop') {
-      // Buffer stop beam across the track end and the Sh 2 stop disc.
       const end = direction === 1 ? geometry.length : 0,
         e = sample(geometry, end);
       g.moveTo(e.x - nx * 1.9, e.y - ny * 1.9)
@@ -47,12 +40,10 @@ export function drawStopMarkers(g: Graphics, s: GameState) {
         .fill(0xb23a2b);
       continue;
     }
-    // Post from the track side to the board.
     g.moveTo(axis.x + (p.x - axis.x) * 0.55, axis.y + (p.y - axis.y) * 0.55)
       .lineTo(p.x, p.y)
       .stroke({ color: 0x3d433a, width: 0.18 });
     if (marker.kind === 'stop') {
-      // Halttafel: white board with black frame and an "H".
       g.rect(p.x - 0.8, p.y - 0.8, 1.6, 1.6)
         .fill(0xf7f4e6)
         .stroke({ color: 0x1f241f, width: 0.14 });
@@ -64,7 +55,6 @@ export function drawStopMarkers(g: Graphics, s: GameState) {
         .lineTo(p.x + 0.4, p.y)
         .stroke({ color: 0x1f241f, width: 0.16 });
     } else {
-      // Rangierhalttafel: white board with black half-disc.
       g.rect(p.x - 0.8, p.y - 0.8, 1.6, 1.6)
         .fill(0xf7f4e6)
         .stroke({ color: 0x1f241f, width: 0.14 });

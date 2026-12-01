@@ -182,7 +182,6 @@ it('grenzt Weichen mit sichtbaren Grenzzeichen zwischen den abzweigenden Gleisen
     expect(Number.isFinite(m!.x) && Number.isFinite(m!.y)).toBe(true);
   }
 });
-// Long simulation (up to 50 000 fixed steps): own timeout for slower CI runners.
 it(
   'teilt die Streckenressourcen zwischen T11 und G8.1 ohne überlappende Fahrzeuge',
   { timeout: 20000 },
@@ -240,32 +239,6 @@ it('löst nach der letzten geräumten Weiche während der Fahrt auf und schützt
   expect(s.reservations).toHaveLength(0);
   expect(locate(s.network, c.path, c.head).distance).toBe(300);
 });
-it('migriert aktive v6-Reservierungen ohne Positionssprung und setzt deterministisch fort', () => {
-  const s = createWorld();
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'g1',
-    distance: 300,
-  });
-  for (let i = 0; i < 500; i++) tick(s);
-  const old = structuredClone(s);
-  oldNetworkSignals(old);
-  oldAuthorities(old);
-  const raw = { ...old, version: 6 };
-  const before = structuredClone(raw),
-    loaded = validateSave(raw);
-  expect(raw).toEqual(before);
-  expect(loaded.consists).toEqual(s.consists);
-  expect(loaded.version).toBe(22);
-  const copy = validateSave(loaded);
-  for (let i = 0; i < 1000; i++) {
-    tick(loaded);
-    tick(copy);
-  }
-  expect(copy).toEqual(loaded);
-});
-import { oldAuthorities, oldNetworkSignals } from '../helpers/legacy';
 it('wählt bei mehreren Halt zeigenden Signalen das erste in Fahrtrichtung', () => {
   const s = createWorld(),
     c = s.consists[0];
