@@ -117,31 +117,44 @@ export function transitions(
     )
     .map((e) => ({ edgeId: e.id, direction: e.from === node ? 1 : -1 }));
 }
-export function routeTo(
-  network: Network,
+type TrackRoute = { legs: Leg[]; distance: number };
+type RouteCandidate = { leg: Leg; cost: number; legs: Leg[] };
+
+function sameEdgeRoute(
   start: TrackPosition,
   edgeId: string,
   distance: number,
-  planSwitches = false,
-): { legs: Leg[]; distance: number } | null {
+): TrackRoute | null {
+  if (start.edgeId !== edgeId) return null;
+  const delta = (distance - start.distance) * start.direction;
+  return delta >= 0
+    ? { legs: [{ edgeId, direction: start.direction }], distance: delta }
+    : null;
+}
+
+function initialCandidates(
+  network: Network,
+  start: TrackPosition,
+  planSwitches: boolean,
+): RouteCandidate[] {
   const first = network.edges[start.edgeId],
     remaining =
       start.direction === 1
         ? first.geometry.length - start.distance
         : start.distance;
-  if (start.edgeId === edgeId) {
-    const delta = (distance - start.distance) * start.direction;
-    if (delta >= 0)
-      return {
-        legs: [{ edgeId, direction: start.direction }],
-        distance: delta,
-      };
-  }
-  const queue = transitions(network, start, planSwitches).map((leg) => ({
+  return transitions(network, start, planSwitches).map((leg) => ({
     leg,
     cost: remaining,
     legs: [{ edgeId: start.edgeId, direction: start.direction }, leg],
   }));
+}
+
+function searchRoute(
+  network: Network,
+  queue: RouteCandidate[],
+  [edgeId, distance]: [string, number],
+  planSwitches: boolean,
+): TrackRoute | null {
   const visited = new Set<string>();
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost);
@@ -160,4 +173,22 @@ export function routeTo(
       queue.push({ leg, cost: item.cost + length, legs: [...item.legs, leg] });
   }
   return null;
+}
+
+export function routeTo(
+  network: Network,
+  start: TrackPosition,
+  edgeId: string,
+  distance: number,
+  planSwitches = false,
+): TrackRoute | null {
+  return (
+    sameEdgeRoute(start, edgeId, distance) ??
+    searchRoute(
+      network,
+      initialCandidates(network, start, planSwitches),
+      [edgeId, distance],
+      planSwitches,
+    )
+  );
 }

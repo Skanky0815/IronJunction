@@ -68,6 +68,15 @@ function routeDirection(
   }
   return null;
 }
+function lineCondition(
+  returning: boolean,
+  consistIds: string[],
+  routeIds: string[],
+): LineStatus['state'] {
+  if (returning) return 'returning';
+  if (consistIds.length) return 'occupied';
+  return routeIds.length ? 'reserved' : 'free';
+}
 export function lineStatus(s: GameState, id: LineId): LineStatus {
   const block = lineBlock(s, id)!,
     state = lineState(s, id);
@@ -88,13 +97,7 @@ export function lineStatus(s: GameState, id: LineId): LineStatus {
     id,
     block,
     direction: state.direction,
-    state: state.returning
-      ? 'returning'
-      : consistIds.length
-        ? 'occupied'
-        : routeIds.length
-          ? 'reserved'
-          : 'free',
+    state: lineCondition(!!state.returning, consistIds, routeIds),
     consistIds,
     routeIds,
     returning: state.returning,

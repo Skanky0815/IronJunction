@@ -39,16 +39,10 @@ export function preparedVehicle(s: GameState, signalId: string): Consist {
     status: 'Vorbereitete Fahrstraße',
   };
 }
-export function buildPreparedRoute(
-  s: GameState,
-  signalId: string,
-  edgeId: string,
-  distance: number,
-  planSwitches = false,
-  usedBy?: string,
-): PreparedRoute {
-  const c = preparedVehicle(s, signalId),
-    edge = s.network.edges[edgeId];
+type PlannedRoute = NonNullable<ReturnType<typeof routeTo>>;
+
+function validateTarget(s: GameState, edgeId: string, distance: number) {
+  const edge = s.network.edges[edgeId];
   if (
     !edge ||
     !Number.isFinite(distance) ||
@@ -56,6 +50,14 @@ export function buildPreparedRoute(
     distance > edge.geometry.length
   )
     throw Error('Ungültiges Zielgleis oder Haltepunkt.');
+}
+
+function planRoute(
+  s: GameState,
+  c: Consist,
+  [edgeId, distance]: [string, number],
+  planSwitches: boolean,
+): PlannedRoute {
   const route = routeTo(
     s.network,
     locate(s.network, c.path, c.head),
@@ -72,24 +74,46 @@ export function buildPreparedRoute(
     throw Error(
       'Anschlüsse und Lokstation nur als Rangierfahrstraße vorbereiten.',
     );
+  return route;
+}
+
+function stopBeforeObstacle(
+  s: GameState,
+  c: Consist,
+  route: PlannedRoute,
+  [edgeId, distance]: [string, number],
+) {
+  const free = clearance(s, c);
+  if (!(free > 1e-7 && free < route.distance - 1e-7)) return distance;
+  const stop = locate(s.network, c.path, c.head + free),
+    destination = blockAt(s.network, edgeId, distance);
+  if (
+    !destination ||
+    stop.index !== c.path.length - 1 ||
+    blockAt(s.network, stop.edgeId, stop.distance)?.id !== destination.id
+  )
+    return distance;
+  c.target = c.head + free;
+  return stop.distance;
+}
+
+export function buildPreparedRoute(
+  s: GameState,
+  signalId: string,
+  edgeId: string,
+  distance: number,
+  planSwitches = false,
+  usedBy?: string,
+): PreparedRoute {
+  const c = preparedVehicle(s, signalId);
+  validateTarget(s, edgeId, distance);
+  const route = planRoute(s, c, [edgeId, distance], planSwitches);
   c.path = route.legs;
   c.target = c.head + route.distance;
-  let stopDistance = distance;
-  if (c.movementMode === 'shunt' && !usedBy) {
-    const free = clearance(s, c);
-    if (free > 1e-7 && free < route.distance - 1e-7) {
-      const stop = locate(s.network, c.path, c.head + free),
-        destination = blockAt(s.network, edgeId, distance);
-      if (
-        destination &&
-        stop.index === c.path.length - 1 &&
-        blockAt(s.network, stop.edgeId, stop.distance)?.id === destination.id
-      ) {
-        c.target = c.head + free;
-        stopDistance = stop.distance;
-      }
-    }
-  }
+  const stopDistance =
+    c.movementMode === 'shunt' && !usedBy
+      ? stopBeforeObstacle(s, c, route, [edgeId, distance])
+      : distance;
   const reservation = makeReservation(s, c, c.head, c.head);
   reservation.id = c.id;
   reservation.phase = 'set';
@@ -103,14 +127,12 @@ export function buildPreparedRoute(
     ...(usedBy ? { usedBy } : {}),
   };
 }
-export function preparedMatches(
+
+function preparedAuthorizes(
   s: GameState,
-  c: Consist,
   r: RouteReservation,
   p: PreparedRoute,
-  planSwitches = false,
 ) {
-  if (p.usedBy) return false;
   const sameMode = r.mode === p.reservation.mode;
   const viaGroundSignal =
     r.mode === 'shunt' &&
@@ -125,12 +147,21 @@ export function preparedMatches(
     signalControlsMovement(s.network, source, 'train') &&
     !stationForSignal(s.network, source.id)?.mainSignalId &&
     r.signals.some((a) => a.signalId === p.signalId);
-  if (
-    !(sameMode && r.signals.some((a) => a.signalId === p.signalId)) &&
-    !viaGroundSignal &&
-    !independentGround
-  )
-    return false;
+  return (
+    (sameMode && r.signals.some((a) => a.signalId === p.signalId)) ||
+    viaGroundSignal ||
+    independentGround
+  );
+}
+
+export function preparedMatches(
+  s: GameState,
+  c: Consist,
+  r: RouteReservation,
+  p: PreparedRoute,
+  planSwitches = false,
+) {
+  if (p.usedBy || !preparedAuthorizes(s, r, p)) return false;
   const end = locate(s.network, c.path, r.end);
   const signal = s.network.signals.find((sig) => sig.id === p.signalId)!;
   const route = routeTo(

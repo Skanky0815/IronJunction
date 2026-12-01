@@ -2,7 +2,7 @@ import {
   interlockingConfiguration,
   signalControlsMovement,
 } from './interlocking-system';
-import type { GameState, Leg, Signal } from '../shared/types';
+import type { GameState, Leg, MovementMode, Signal } from '../shared/types';
 import { stopBoard } from './stop-markers';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
@@ -52,6 +52,76 @@ export type RouteOption = {
   points: { switchId: string; branch: string }[];
 };
 
+const BUFFERED_SIDINGS = ['depot', 'saw', 'mine'];
+const ROUTE_END_TRACKS = [
+  'g1',
+  'g2',
+  'g3',
+  'g4',
+  'lead',
+  'approachEast',
+  'depot',
+  'saw',
+  'mine',
+];
+
+type Destination = { distance: number; signalId: string | undefined };
+
+function switchPoints(network: GameState['network'], path: Leg[]) {
+  return path.slice(0, -1).flatMap((p, i) => {
+    const edge = network.edges[p.edgeId],
+      nodeId = p.direction === 1 ? edge.to : edge.from;
+    const sw = network.switches.find((sw) => sw.nodeId === nodeId);
+    return sw
+      ? [
+          {
+            switchId: sw.id,
+            branch: p.edgeId === sw.stem ? path[i + 1].edgeId : p.edgeId,
+          },
+        ]
+      : [];
+  });
+}
+
+function routeOption(
+  network: GameState['network'],
+  signal: Signal,
+  path: Leg[],
+  destination: Destination,
+): RouteOption {
+  const leg = path[path.length - 1];
+  return {
+    id: `${signal.id}:${path.map((p) => `${p.edgeId}/${p.direction}`).join(',')}`,
+    signalId: signal.id,
+    edgeId: leg.edgeId,
+    distance: destination.distance,
+    endSignalId: destination.signalId,
+    path,
+    points: switchPoints(network, path),
+  };
+}
+
+function collectOptions(
+  network: GameState['network'],
+  signal: Signal,
+  path: Leg[],
+  options: RouteOption[],
+) {
+  const previous = path[path.length - 1];
+  for (const leg of transitions(network, previous, true)) {
+    if (path.some((p) => p.edgeId === leg.edgeId)) continue;
+    const next = [...path, leg];
+    const destination = routeDestination(network, signal, leg);
+    if (!destination) {
+      collectOptions(network, signal, next, options);
+      continue;
+    }
+    if (signal.kind === 'semaphore' && BUFFERED_SIDINGS.includes(leg.edgeId))
+      continue;
+    options.push(routeOption(network, signal, next, destination));
+  }
+}
+
 export function routeCatalog(
   network: GameState['network'],
   interlockingId: string,
@@ -60,48 +130,11 @@ export function routeCatalog(
   for (const signal of interlockingConfiguration(network, interlockingId)
     ?.signals ?? []) {
     if (signal.kind === 'distant') continue;
-    const visit = (path: Leg[]) => {
-      const previous = path[path.length - 1];
-      for (const leg of transitions(network, previous, true)) {
-        if (path.some((p) => p.edgeId === leg.edgeId)) continue;
-        const next = [...path, leg];
-        const destination = routeDestination(network, signal, leg);
-        if (!destination) {
-          visit(next);
-          continue;
-        }
-        if (
-          signal.kind === 'semaphore' &&
-          ['depot', 'saw', 'mine'].includes(leg.edgeId)
-        )
-          continue;
-        const points = next.slice(0, -1).flatMap((p, i) => {
-          const edge = network.edges[p.edgeId],
-            nodeId = p.direction === 1 ? edge.to : edge.from;
-          const sw = network.switches.find((sw) => sw.nodeId === nodeId);
-          return sw
-            ? [
-                {
-                  switchId: sw.id,
-                  branch: p.edgeId === sw.stem ? next[i + 1].edgeId : p.edgeId,
-                },
-              ]
-            : [];
-        });
-        options.push({
-          id: `${signal.id}:${next.map((p) => `${p.edgeId}/${p.direction}`).join(',')}`,
-          signalId: signal.id,
-          edgeId: leg.edgeId,
-          distance: destination.distance,
-          endSignalId: destination.signalId,
-          path: next,
-          points,
-        });
-      }
+    const start: Leg = {
+      edgeId: signal.position.edgeId,
+      direction: signal.position.direction,
     };
-    visit([
-      { edgeId: signal.position.edgeId, direction: signal.position.direction },
-    ]);
+    collectOptions(network, signal, [start], options);
   }
   const signals = network.signals.map((sig) => sig.id);
   return options.sort(
@@ -119,27 +152,13 @@ export function routeEndDistance(network: GameState['network'], leg: Leg) {
   return leg.direction === 1 ? length - 10 : 10;
 }
 
-function routeDestination(
+function boundarySignal(
   network: GameState['network'],
   source: Signal,
   leg: Leg,
+  mode: MovementMode,
 ) {
-  const stops = [
-    'g1',
-    'g2',
-    'g3',
-    'g4',
-    'lead',
-    'approachEast',
-    'depot',
-    'saw',
-    'mine',
-  ];
-  const trackDistance = stops.includes(leg.edgeId)
-    ? routeEndDistance(network, leg)
-    : undefined;
-  const mode = source.kind === 'semaphore' ? 'train' : 'shunt';
-  const boundary = network.signals
+  return network.signals
     .filter(
       (sig) =>
         sig.id !== source.id &&
@@ -151,24 +170,41 @@ function routeDestination(
     .sort(
       (a, b) => leg.direction * (a.position.distance - b.position.distance),
     )[0];
-  const signalDistance = boundary
-    ? boundary.position.distance - leg.direction * 5
-    : undefined;
+}
+
+function destinationCandidates(
+  network: GameState['network'],
+  source: Signal,
+  leg: Leg,
+): Destination[] {
+  const mode = source.kind === 'semaphore' ? 'train' : 'shunt';
+  const boundary = boundarySignal(network, source, leg, mode);
   const limit =
     mode === 'shunt'
       ? stopBoard(network, leg.edgeId, leg.direction, ['shuntLimit'])
       : undefined;
-  const candidates = [
-    signalDistance === undefined
-      ? null
-      : { distance: signalDistance, signalId: boundary!.id },
+  return [
+    boundary
+      ? {
+          distance: boundary.position.distance - leg.direction * 5,
+          signalId: boundary.id,
+        }
+      : null,
     limit ? { distance: limit.position.distance, signalId: undefined } : null,
-    trackDistance === undefined
-      ? null
-      : { distance: trackDistance, signalId: undefined },
-  ].filter((x): x is { distance: number; signalId: string | undefined } => !!x);
+    ROUTE_END_TRACKS.includes(leg.edgeId)
+      ? { distance: routeEndDistance(network, leg), signalId: undefined }
+      : null,
+  ].filter((x): x is Destination => !!x);
+}
+
+function routeDestination(
+  network: GameState['network'],
+  source: Signal,
+  leg: Leg,
+) {
   return (
-    candidates.sort((a, b) => leg.direction * (a.distance - b.distance))[0] ??
-    null
+    destinationCandidates(network, source, leg).sort(
+      (a, b) => leg.direction * (a.distance - b.distance),
+    )[0] ?? null
   );
 }

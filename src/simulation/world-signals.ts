@@ -1,0 +1,203 @@
+import type { Network, Signal, TrackPosition } from '../shared/types';
+
+type SignalExtras = Pick<
+  Signal,
+  'distantFor' | 'trainControlledBy' | 'groupEdges' | 'arms'
+>;
+
+const HARP_GROUP = () => ['g2', 'g3', 'g4'];
+
+function signal(
+  id: string,
+  name: string,
+  kind: Signal['kind'],
+  position: TrackPosition,
+  interlockingId: string,
+  extras: SignalExtras = {},
+): Signal {
+  const { distantFor, trainControlledBy, groupEdges, arms } = extras;
+  return {
+    id,
+    name,
+    kind,
+    ...(distantFor ? { distantFor } : {}),
+    ...(trainControlledBy ? { trainControlledBy } : {}),
+    position,
+    interlockingId,
+    enabled: true,
+    ...(groupEdges ? { groupEdges } : {}),
+    ...(arms ? { arms } : {}),
+  };
+}
+
+function at(
+  edgeId: string,
+  distance: number,
+  direction: 1 | -1,
+): TrackPosition {
+  return { edgeId, distance, direction };
+}
+
+function clearance(network: Network, switchId: string, edgeId: string) {
+  return network.turnouts.find((t) => t.switchId === switchId)!.clearance[
+    edgeId
+  ];
+}
+
+function beforeTurnoutAtEnd(
+  network: Network,
+  edgeId: string,
+  switchId: string,
+) {
+  const length = network.edges[edgeId].geometry.length;
+  return at(edgeId, length - clearance(network, switchId, edgeId) - 3, 1);
+}
+
+function beyondTurnoutAtStart(
+  network: Network,
+  edgeId: string,
+  switchId: string,
+) {
+  return at(edgeId, clearance(network, switchId, edgeId) + 3, -1);
+}
+
+function stationExitSignals(network: Network): Signal[] {
+  return [
+    signal(
+      'P',
+      'Gruppenausfahrt Übergabe I / II / III · Ost',
+      'semaphore',
+      beforeTurnoutAtEnd(network, 'cd2', 'W04'),
+      'Fo',
+      { groupEdges: HARP_GROUP(), arms: 1 },
+    ),
+    signal(
+      'Q',
+      'Gruppenausfahrt West · Übergabe I / II / III',
+      'semaphore',
+      beyondTurnoutAtStart(network, 'ab', 'W01'),
+      'Fw',
+      { groupEdges: HARP_GROUP(), arms: 1 },
+    ),
+    signal(
+      'P1',
+      'Bahnsteiggleis · Ausfahrt Ost',
+      'semaphore',
+      beforeTurnoutAtEnd(network, 'g1', 'W04'),
+      'Fo',
+      { arms: 1 },
+    ),
+  ];
+}
+
+function entrySignals(network: Network): Signal[] {
+  return [
+    signal(
+      'Q1',
+      'Bahnsteiggleis · Ausfahrt West',
+      'semaphore',
+      beyondTurnoutAtStart(network, 'g1', 'W01'),
+      'Fw',
+      { arms: 1 },
+    ),
+    signal('A', 'Einfahrt West', 'semaphore', at('west', 185, 1), 'Fw'),
+    signal('F', 'Innere Einfahrt vor W04', 'semaphore', at('de', 55, -1), 'Fo'),
+    signal('N', 'Einfahrt Ost', 'semaphore', at('east', 90, -1), 'Ai', {
+      arms: 1,
+    }),
+    signal(
+      'Vn',
+      'Vorsignal der Einfahrt N',
+      'distant',
+      at('east', 340, -1),
+      'Ai',
+      { distantFor: 'N' },
+    ),
+  ];
+}
+
+function harpTrackSignals(network: Network): Signal[] {
+  return (['g2', 'g3', 'g4'] as const).flatMap((edgeId, i) => [
+    signal(
+      `Sp${i + 2}w`,
+      `Gleis ${i + 2} · West`,
+      'ground',
+      at(edgeId, 80, -1),
+      'Fw',
+    ),
+    signal(
+      `Sp${i + 2}o`,
+      `Gleis ${i + 2} · Ost`,
+      'ground',
+      at(edgeId, network.edges[edgeId].geometry.length - 80, 1),
+      'Fo',
+    ),
+  ]);
+}
+
+function sidingSignals(network: Network): Signal[] {
+  return [
+    signal(
+      'SpS',
+      'Sägewerk',
+      'ground',
+      beyondTurnoutAtStart(network, 'saw', 'W05'),
+      'Ai',
+    ),
+    signal(
+      'SpM',
+      'Schotterwerk',
+      'ground',
+      beyondTurnoutAtStart(network, 'mine', 'W06'),
+      'Ai',
+    ),
+  ];
+}
+
+function shuntingSignals(network: Network): Signal[] {
+  return [
+    signal('SpDw', 'Lokstation · Einfahrt', 'ground', at('west', 30, -1), 'Bw'),
+    signal('SpD', 'Lokstation · Ausfahrt', 'ground', at('depot', 80, -1), 'Bw'),
+    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
+    signal(
+      'SpI',
+      'Industrie · Einfahrt',
+      'ground',
+      beforeTurnoutAtEnd(network, 'de', 'W05'),
+      'Ai',
+    ),
+    signal('SpO', 'Ostkopf · Rangieren', 'ground', at('de', 60, -1), 'Fo', {
+      trainControlledBy: 'F',
+    }),
+  ];
+}
+
+function westernLineSignals(): Signal[] {
+  return [
+    signal('B', 'Ausfahrt West', 'semaphore', at('west', 55, -1), 'Bw', {
+      arms: 1,
+    }),
+    signal('V', 'Einfahrt Westhafen', 'semaphore', at('lead', 100, -1), 'Bw', {
+      arms: 1,
+    }),
+    signal(
+      'Vv',
+      'Vorsignal der Einfahrt V',
+      'distant',
+      at('lead', 300, -1),
+      'Bw',
+      { distantFor: 'V' },
+    ),
+  ];
+}
+
+export function buildSignals(network: Network): Signal[] {
+  return [
+    ...stationExitSignals(network),
+    ...entrySignals(network),
+    ...harpTrackSignals(network),
+    ...sidingSignals(network),
+    ...shuntingSignals(network),
+    ...westernLineSignals(),
+  ];
+}

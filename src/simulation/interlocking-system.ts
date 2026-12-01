@@ -13,35 +13,42 @@ const jointStations = [
   { mainSignalId: 'F', shuntSignalIds: ['SpO'] },
 ];
 
-export function signalStations(
-  network: Network,
-  interlockingId?: string,
-): SignalStation[] {
+function jointShuntSignals(network: Network, signal: Signal) {
+  const joint = jointStations.find((site) => site.mainSignalId === signal.id);
+  return (
+    joint?.shuntSignalIds.filter((id) =>
+      network.signals.some(
+        (sig) => sig.id === id && sig.interlockingId === signal.interlockingId,
+      ),
+    ) ?? (signal.kind === 'ground' ? [signal.id] : [])
+  );
+}
+
+function primaryStations(network: Network, assigned: Set<string>) {
   const stations: SignalStation[] = [];
-  const assigned = new Set<string>();
   for (const signal of network.signals) {
     if (assigned.has(signal.id) || signal.kind === 'distant') continue;
     if (jointStations.some((site) => site.shuntSignalIds.includes(signal.id)))
       continue;
-    const joint = jointStations.find((site) => site.mainSignalId === signal.id);
-    const shuntSignalIds =
-      joint?.shuntSignalIds.filter((id) =>
-        network.signals.some(
-          (sig) =>
-            sig.id === id && sig.interlockingId === signal.interlockingId,
-        ),
-      ) ?? (signal.kind === 'ground' ? [signal.id] : []);
-    const site = {
+    const shuntSignalIds = jointShuntSignals(network, signal);
+    stations.push({
       id: signal.id,
       interlockingId: signal.interlockingId,
       mainSignalId: signal.kind === 'semaphore' ? signal.id : undefined,
       shuntSignalIds,
       distantSignalIds: [],
-    };
-    stations.push(site);
+    });
     assigned.add(signal.id);
     for (const id of shuntSignalIds) assigned.add(id);
   }
+  return stations;
+}
+
+function attachDistantSignals(
+  network: Network,
+  stations: SignalStation[],
+  assigned: Set<string>,
+) {
   for (const signal of network.signals.filter(
     (sig) => sig.kind === 'distant',
   )) {
@@ -53,6 +60,15 @@ export function signalStations(
       assigned.add(signal.id);
     }
   }
+}
+
+export function signalStations(
+  network: Network,
+  interlockingId?: string,
+): SignalStation[] {
+  const assigned = new Set<string>();
+  const stations = primaryStations(network, assigned);
+  attachDistantSignals(network, stations, assigned);
   for (const signal of network.signals)
     if (!assigned.has(signal.id))
       stations.push({

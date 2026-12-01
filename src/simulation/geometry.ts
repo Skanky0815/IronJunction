@@ -41,48 +41,68 @@ export function curvature(p: Cubic, t: number) {
   };
   return Math.abs(d.x * dd.y - d.y * dd.x) / Math.pow(Math.hypot(d.x, d.y), 3);
 }
+type Flattening = {
+  samples: TrackGeometry['samples'];
+  length: number;
+  maxCurvature: number;
+};
+function validateSegment(segments: Cubic[], p: Cubic, segment: number) {
+  if (
+    p.some((v) => !Number.isFinite(v.x) || !Number.isFinite(v.y)) ||
+    distance(p[0], p[3]) < 1e-8
+  )
+    throw Error('Ungültiges Kurvensegment.');
+  if (segment && distance(segments[segment - 1][3], p[0]) > 1e-7)
+    throw Error('Unterbrochene Gleisgeometrie.');
+}
+function measureSpan(p: Cubic, a: number, b: number) {
+  const first = bezier(p, a),
+    last = bezier(p, b),
+    q1 = bezier(p, a + (b - a) / 4),
+    mid = bezier(p, (a + b) / 2),
+    q3 = bezier(p, a + (3 * (b - a)) / 4);
+  const chord = distance(first, last),
+    polygon =
+      distance(first, q1) +
+      distance(q1, mid) +
+      distance(mid, q3) +
+      distance(q3, last);
+  return { chord, polygon };
+}
+function flatten(
+  state: Flattening,
+  p: Cubic,
+  segment: number,
+  [a, b]: [number, number],
+  depth: number,
+) {
+  const { chord, polygon } = measureSpan(p, a, b);
+  if (depth < 20 && (chord > 2 || polygon - chord > 0.00002)) {
+    flatten(state, p, segment, [a, (a + b) / 2], depth + 1);
+    flatten(state, p, segment, [(a + b) / 2, b], depth + 1);
+    return;
+  }
+  state.length += chord;
+  state.samples.push({ segment, t: b, distance: state.length });
+  for (const t of [a, (a + b) / 2, b])
+    state.maxCurvature = Math.max(state.maxCurvature, curvature(p, t));
+}
 export function composite(segments: Cubic[]): TrackGeometry {
   if (!segments.length) throw Error('Leere Gleisgeometrie.');
-  const samples: TrackGeometry['samples'] = [{ segment: 0, t: 0, distance: 0 }];
-  let length = 0,
-    maxCurvature = 0;
+  const state: Flattening = {
+    samples: [{ segment: 0, t: 0, distance: 0 }],
+    length: 0,
+    maxCurvature: 0,
+  };
   segments.forEach((p, segment) => {
-    if (
-      p.some((v) => !Number.isFinite(v.x) || !Number.isFinite(v.y)) ||
-      distance(p[0], p[3]) < 1e-8
-    )
-      throw Error('Ungültiges Kurvensegment.');
-    if (segment && distance(segments[segment - 1][3], p[0]) > 1e-7)
-      throw Error('Unterbrochene Gleisgeometrie.');
-    const flatten = (a: number, b: number, depth: number) => {
-      const first = bezier(p, a),
-        last = bezier(p, b),
-        q1 = bezier(p, a + (b - a) / 4),
-        mid = bezier(p, (a + b) / 2),
-        q3 = bezier(p, a + (3 * (b - a)) / 4);
-      const chord = distance(first, last),
-        polygon =
-          distance(first, q1) +
-          distance(q1, mid) +
-          distance(mid, q3) +
-          distance(q3, last);
-      if (depth < 20 && (chord > 2 || polygon - chord > 0.00002)) {
-        flatten(a, (a + b) / 2, depth + 1);
-        flatten((a + b) / 2, b, depth + 1);
-        return;
-      }
-      length += chord;
-      samples.push({ segment, t: b, distance: length });
-      for (const t of [a, (a + b) / 2, b])
-        maxCurvature = Math.max(maxCurvature, curvature(p, t));
-    };
-    flatten(0, 1, 0);
+    validateSegment(segments, p, segment);
+    flatten(state, p, segment, [0, 1], 0);
   });
   return {
     segments,
-    samples,
-    length,
-    minRadius: maxCurvature > 1e-10 ? 1 / maxCurvature : null,
+    samples: state.samples,
+    length: state.length,
+    minRadius: state.maxCurvature > 1e-10 ? 1 / state.maxCurvature : null,
   };
 }
 export function geometry(points: Cubic) {
@@ -94,6 +114,29 @@ export function line(a: Point, b: Point): Cubic {
     { x: a.x + (b.x - a.x) / 3, y: a.y + (b.y - a.y) / 3 },
     { x: a.x + (2 * (b.x - a.x)) / 3, y: a.y + (2 * (b.y - a.y)) / 3 },
     b,
+  ];
+}
+function pointOnCircle(center: Point, radius: number, angle: number): Point {
+  return {
+    x: center.x + radius * Math.cos(angle),
+    y: center.y + radius * Math.sin(angle),
+  };
+}
+function arcPiece(
+  center: Point,
+  radius: number,
+  a: number,
+  delta: number,
+): Cubic {
+  const b = a + delta,
+    k = (4 / 3) * Math.tan(delta / 4);
+  const p = pointOnCircle(center, radius, a),
+    q = pointOnCircle(center, radius, b);
+  return [
+    p,
+    { x: p.x - k * radius * Math.sin(a), y: p.y + k * radius * Math.cos(a) },
+    { x: q.x + k * radius * Math.sin(b), y: q.y - k * radius * Math.cos(b) },
+    q,
   ];
 }
 export function circularArc(
@@ -109,29 +152,54 @@ export function circularArc(
     Math.abs(sweep) < 1e-9
   )
     throw Error('Ungültiger Kreisbogen.');
-  const result: Cubic[] = [];
   const count = Math.ceil(Math.abs(sweep) / (Math.PI / 4)),
     delta = sweep / count;
-  for (let i = 0; i < count; i++) {
-    const a = start + i * delta,
-      b = a + delta,
-      k = (4 / 3) * Math.tan(delta / 4);
-    const p = {
-        x: center.x + radius * Math.cos(a),
-        y: center.y + radius * Math.sin(a),
-      },
-      q = {
-        x: center.x + radius * Math.cos(b),
-        y: center.y + radius * Math.sin(b),
-      };
-    result.push([
-      p,
-      { x: p.x - k * radius * Math.sin(a), y: p.y + k * radius * Math.cos(a) },
-      { x: q.x + k * radius * Math.sin(b), y: q.y - k * radius * Math.cos(b) },
-      q,
-    ]);
-  }
-  return result;
+  return Array.from({ length: count }, (_, i) =>
+    arcPiece(center, radius, start + i * delta, delta),
+  );
+}
+type OffsetCurve = { sign: number; radius: number; theta: number };
+function firstOffsetArc(
+  start: Point,
+  heading: number,
+  { sign, radius, theta }: OffsetCurve,
+) {
+  const center = {
+    x: start.x - Math.sin(heading) * sign * radius,
+    y: start.y + Math.cos(heading) * sign * radius,
+  };
+  const first = circularArc(
+    center,
+    radius,
+    heading - (sign * Math.PI) / 2,
+    sign * theta,
+  );
+  first[0][0] = { ...start };
+  return first;
+}
+function secondOffsetArc(
+  joint: Point,
+  tangent: number,
+  { sign, radius, theta }: OffsetCurve,
+) {
+  const secondCenter = {
+    x: joint.x + Math.sin(tangent) * sign * radius,
+    y: joint.y - Math.cos(tangent) * sign * radius,
+  };
+  const second = circularArc(
+    secondCenter,
+    radius,
+    tangent + (sign * Math.PI) / 2,
+    -sign * theta,
+  );
+  second[0][0] = joint;
+  return second;
+}
+function offsetEnd(start: Point, heading: number, run: number, offset: number) {
+  return {
+    x: start.x + run * Math.cos(heading) - offset * Math.sin(heading),
+    y: start.y + run * Math.sin(heading) + offset * Math.cos(heading),
+  };
 }
 export function parallelOffset(
   start: Point,
@@ -147,37 +215,19 @@ export function parallelOffset(
       }),
     ];
   if (run <= 0) throw Error('Bogenlänge muss positiv sein.');
-  const sign = Math.sign(offset),
-    radius = (run * run + offset * offset) / (4 * Math.abs(offset)),
-    theta = 2 * Math.atan(Math.abs(offset) / run);
-  const center = {
-    x: start.x - Math.sin(heading) * sign * radius,
-    y: start.y + Math.cos(heading) * sign * radius,
+  const curve: OffsetCurve = {
+    sign: Math.sign(offset),
+    radius: (run * run + offset * offset) / (4 * Math.abs(offset)),
+    theta: 2 * Math.atan(Math.abs(offset) / run),
   };
-  const first = circularArc(
-    center,
-    radius,
-    heading - (sign * Math.PI) / 2,
-    sign * theta,
+  const first = firstOffsetArc(start, heading, curve);
+  const joint = first.at(-1)![3];
+  const second = secondOffsetArc(
+    joint,
+    heading + curve.sign * curve.theta,
+    curve,
   );
-  first[0][0] = { ...start };
-  const joint = first.at(-1)![3],
-    tangent = heading + sign * theta;
-  const secondCenter = {
-    x: joint.x + Math.sin(tangent) * sign * radius,
-    y: joint.y - Math.cos(tangent) * sign * radius,
-  };
-  const second = circularArc(
-    secondCenter,
-    radius,
-    tangent + (sign * Math.PI) / 2,
-    -sign * theta,
-  );
-  second[0][0] = joint;
-  second.at(-1)![3] = {
-    x: start.x + run * Math.cos(heading) - offset * Math.sin(heading),
-    y: start.y + run * Math.sin(heading) + offset * Math.cos(heading),
-  };
+  second.at(-1)![3] = offsetEnd(start, heading, run, offset);
   return [...first, ...second];
 }
 export function sample(
@@ -210,10 +260,7 @@ export function offsetSample(g: TrackGeometry, d: number, offset: number) {
     y: p.y + Math.cos(p.angle) * offset,
   };
 }
-export function nearest(
-  g: TrackGeometry,
-  p: Point,
-): { distance: number; separation: number } {
+function coarseNearest(g: TrackGeometry, p: Point) {
   let best = Infinity,
     at = 0;
   for (let i = 1; i < g.samples.length; i++) {
@@ -236,14 +283,21 @@ export function nearest(
       at = a.distance + t * (b.distance - a.distance);
     }
   }
-  let low = Math.max(0, at - 2),
-    high = Math.min(g.length, at + 2);
+  return at;
+}
+export function nearest(
+  g: TrackGeometry,
+  p: Point,
+): { distance: number; separation: number } {
+  const coarse = coarseNearest(g, p);
+  let low = Math.max(0, coarse - 2),
+    high = Math.min(g.length, coarse + 2);
   for (let i = 0; i < 24; i++) {
     const a = low + (high - low) / 3,
       b = high - (high - low) / 3;
     if (distance(p, sample(g, a)) < distance(p, sample(g, b))) high = b;
     else low = a;
   }
-  at = (low + high) / 2;
+  const at = (low + high) / 2;
   return { distance: at, separation: distance(p, sample(g, at)) };
 }

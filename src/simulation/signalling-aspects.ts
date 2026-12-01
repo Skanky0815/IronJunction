@@ -1,0 +1,118 @@
+import { trainMainForGround } from './interlocking-system';
+import { associatedGroundSignals } from './prepared-routes';
+import type { GameState, RouteReservation, Signal } from '../shared/types';
+import { trainRouteObstruction } from './blocks';
+
+export type SignalAspect = 'halt' | 'proceed' | 'diverging';
+
+function authorizingReservations(s: GameState) {
+  return [
+    ...s.reservations,
+    ...(s.preparedRoutes ?? [])
+      .filter((p) => !p.usedBy)
+      .map((p) => p.reservation),
+  ];
+}
+
+function authorizesRunning(r: RouteReservation) {
+  return r.phase === 'set' || r.phase === 'active';
+}
+
+function preparedTrainRouteReleasesGround(s: GameState, id: string) {
+  return s.preparedRoutes.some(
+    (p) =>
+      !p.usedBy &&
+      p.reservation.mode === 'train' &&
+      associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
+  );
+}
+
+export function signalHasRoute(s: GameState, id: string) {
+  return (
+    authorizingReservations(s).some(
+      (r) => authorizesRunning(r) && r.signals.some((a) => a.signalId === id),
+    ) || preparedTrainRouteReleasesGround(s, id)
+  );
+}
+
+export function signalLocked(s: GameState, id: string) {
+  return s.reservations.some(
+    (r) => r.phase !== 'set' && r.signals.some((a) => a.signalId === id),
+  );
+}
+
+function distantAspect(s: GameState, signal: Signal): SignalAspect {
+  const main = s.network.signals.find(
+    (sig) => sig.id === signal.distantFor && sig.kind === 'semaphore',
+  );
+  return main && signalAspect(s, main.id) !== 'halt' ? 'proceed' : 'halt';
+}
+
+function routeBeforeSignal(s: GameState, id: string) {
+  return authorizingReservations(s).find(
+    (r) =>
+      authorizesRunning(r) &&
+      r.signals.some(
+        (a) =>
+          a.signalId === id &&
+          (s.consists.find((c) => c.id === r.consistId)?.head ??
+            r.headAtStart) <=
+            a.passAt + 1e-7,
+      ),
+  );
+}
+
+function heldForOccupiedBlock(
+  s: GameState,
+  signal: Signal,
+  route: RouteReservation,
+) {
+  return (
+    signal.kind === 'semaphore' &&
+    route.mode === 'train' &&
+    s.preparedRoutes.some((p) => p.reservation === route) &&
+    !!trainRouteObstruction(s, route)
+  );
+}
+
+function routeAspect(
+  s: GameState,
+  signal: Signal,
+  route: RouteReservation,
+): SignalAspect {
+  if (signal.kind === 'ground' || signal.groupEdges || signal.arms === 1)
+    return 'proceed';
+  const box = s.network.interlockings.find(
+    (b) => b.id === signal.interlockingId,
+  )!;
+  return route.switches.some(
+    (l) =>
+      box.switchIds.includes(l.switchId) &&
+      s.network.switches.find((sw) => sw.id === l.switchId)!.branches[1] ===
+        l.branch,
+  )
+    ? 'diverging'
+    : 'proceed';
+}
+
+function ownAspect(s: GameState, signal: Signal): SignalAspect {
+  if (!signal.enabled) return 'halt';
+  const route = routeBeforeSignal(s, signal.id);
+  if (route && heldForOccupiedBlock(s, signal, route)) return 'halt';
+  if (!route)
+    return signal.kind === 'ground' &&
+      preparedTrainRouteReleasesGround(s, signal.id)
+      ? 'proceed'
+      : 'halt';
+  return routeAspect(s, signal, route);
+}
+
+export function signalAspect(s: GameState, id: string): SignalAspect {
+  const signal = s.network.signals.find((x) => x.id === id);
+  if (!signal) return 'halt';
+  if (signal.kind === 'distant') return distantAspect(s, signal);
+  const combinedMain = trainMainForGround(s.network, signal);
+  if (combinedMain && signalAspect(s, combinedMain.id) !== 'halt')
+    return 'proceed';
+  return ownAspect(s, signal);
+}

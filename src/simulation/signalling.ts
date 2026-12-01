@@ -1,60 +1,44 @@
-import {
-  signalControlsMovement,
-  trainMainForGround,
-} from './interlocking-system';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
   GameState,
   Leg,
+  PreparedRoute,
   RouteReservation,
-  Switch,
-  TrackCrossing,
 } from '../shared/types';
 import { COUPLER_GAP, consistLength, occupancy } from './track';
 import { blockTouches, trainRouteObstruction } from './blocks';
 import { lineConflict, takeLinePermission } from './line-blocks';
 import { emit } from './engine';
 import { occupantsLabel, routeLabel } from './labels';
-export const SWITCH_CLEARANCE = 5;
-export function allReservations(s: GameState) {
-  return [
-    ...s.reservations,
-    ...(s.preparedRoutes ?? []).map((p) => p.reservation),
-  ];
-}
-function authorizingReservations(s: GameState) {
-  return [
-    ...s.reservations,
-    ...(s.preparedRoutes ?? [])
-      .filter((p) => !p.usedBy)
-      .map((p) => p.reservation),
-  ];
-}
-function otherReservations(s: GameState, consistId: string) {
-  return [
-    ...s.reservations.filter((x) => x.consistId !== consistId),
-    ...(s.preparedRoutes ?? [])
-      .filter(
-        (p) => p.usedBy !== consistId && p.reservation.consistId !== consistId,
-      )
-      .map((p) => p.reservation),
-  ];
-}
-export function switchOccupants(s: GameState, sw: Switch, except?: string) {
-  const adjacent = [sw.stem, ...sw.branches];
-  const layout = s.network.turnouts.find((t) => t.switchId === sw.id);
-  return occupancy(s).filter(
-    (o) =>
-      o.consistId !== except &&
-      adjacent.includes(o.edgeId) &&
-      (s.network.edges[o.edgeId].from === sw.nodeId
-        ? o.low < (layout?.clearance[o.edgeId] ?? SWITCH_CLEARANCE)
-        : o.high >
-          s.network.edges[o.edgeId].geometry.length -
-            (layout?.clearance[o.edgeId] ?? SWITCH_CLEARANCE)),
+import { makeReservation } from './signalling-reservation';
+import {
+  allReservations,
+  crossingOccupants,
+  reservationConflict,
+  switchOccupants,
+} from './signalling-conflicts';
+
+export { SWITCH_CLEARANCE, makeReservation } from './signalling-reservation';
+export {
+  allReservations,
+  crossingOccupants,
+  reservationConflict,
+  switchOccupants,
+} from './signalling-conflicts';
+export {
+  signalAspect,
+  signalHasRoute,
+  signalLocked,
+} from './signalling-aspects';
+
+function occupantsOf(s: GameState, occupants: { consistId: string }[]) {
+  return occupantsLabel(
+    s,
+    occupants.map((o) => o.consistId),
   );
 }
+
 export function switchLockReason(
   s: GameState,
   switchId: string,
@@ -67,12 +51,10 @@ export function switchLockReason(
   if (route) return `Fahrstraße ${routeLabel(s, route)}`;
   const fouling = switchOccupants(s, sw);
   if (fouling.length)
-    return `Weichenbereich durch Fahrzeuge belegt: ${occupantsLabel(
-      s,
-      fouling.map((o) => o.consistId),
-    )}`;
+    return `Weichenbereich durch Fahrzeuge belegt: ${occupantsOf(s, fouling)}`;
   return null;
 }
+
 export function clearance(s: GameState, c: Consist) {
   let result = Infinity,
     start = 0;
@@ -89,167 +71,7 @@ export function clearance(s: GameState, c: Consist) {
   }
   return result;
 }
-export function makeReservation(
-  s: GameState,
-  c: Consist,
-  start = c.head - consistLength(s, c),
-  headAtStart = c.head,
-): RouteReservation {
-  const end = c.target ?? c.head;
-  const r: RouteReservation = {
-    released: false,
-    mode: c.movementMode,
-    id: `F-${c.id}`,
-    phase: c.target === null ? 'held' : 'active',
-    consistId: c.id,
-    start,
-    headAtStart,
-    end,
-    sections: [],
-    switches: [],
-    crossings: [],
-    signals: [],
-  };
-  let coordinate = 0;
-  for (let i = 0; i < c.path.length; i++) {
-    const leg = c.path[i],
-      e = s.network.edges[leg.edgeId],
-      length = e.geometry.length;
-    const low = Math.max(0, start - coordinate),
-      high = Math.min(length, end - coordinate);
-    if (high > low + 1e-9)
-      r.sections.push({
-        edgeId: leg.edgeId,
-        legIndex: i,
-        low: leg.direction === 1 ? low : length - high,
-        high: leg.direction === 1 ? high : length - low,
-        releaseAt: coordinate + high,
-      });
-    for (const [nodeId, at] of [
-      [leg.direction === 1 ? e.from : e.to, coordinate],
-      [leg.direction === 1 ? e.to : e.from, coordinate + length],
-    ] as const) {
-      const sw = s.network.switches.find((x) => x.nodeId === nodeId);
-      if (!sw) continue;
-      const extent =
-        s.network.turnouts.find((t) => t.switchId === sw.id)?.clearance[
-          leg.edgeId
-        ] ?? SWITCH_CLEARANCE;
-      const outgoing = at === coordinate;
-      const entry = outgoing ? at : at - extent,
-        exit = outgoing ? at + extent : at;
-      if (exit < start - 1e-7 || entry > end + 1e-7) continue;
-      const existing = r.switches.find((l) => l.switchId === sw.id);
-      if (existing) existing.releaseAt = Math.max(existing.releaseAt, exit);
-      else
-        r.switches.push({
-          switchId: sw.id,
-          branch: sw.active,
-          releaseAt: exit,
-        });
-    }
-    for (const crossing of s.network.crossings) {
-      const m = crossing.members.find((m) => m.edgeId === leg.edgeId);
-      if (!m) continue;
-      const entry =
-          coordinate + (leg.direction === 1 ? m.low : length - m.high),
-        exit = coordinate + (leg.direction === 1 ? m.high : length - m.low);
-      if (exit < start - 1e-7 || entry > end + 1e-7) continue;
-      const existing = r.crossings.find((l) => l.crossingId === crossing.id);
-      if (existing) existing.releaseAt = Math.max(existing.releaseAt, exit);
-      else r.crossings.push({ crossingId: crossing.id, releaseAt: exit });
-    }
-    for (const signal of s.network.signals) {
-      if (!signalControlsMovement(s.network, signal, c.movementMode)) continue;
-      if (
-        signal.position.edgeId !== leg.edgeId ||
-        signal.position.direction !== leg.direction
-      )
-        continue;
-      const at =
-        coordinate +
-        (leg.direction === 1
-          ? signal.position.distance
-          : length - signal.position.distance);
-      if (at < headAtStart - 1e-7 || at > end + 1e-7) continue;
-      r.signals.push({ signalId: signal.id, passAt: at, releaseAt: at + 1 });
-    }
-    coordinate += length;
-  }
-  return r;
-}
-function intersects(
-  a: { low: number; high: number },
-  b: { low: number; high: number },
-) {
-  return (
-    Math.min(a.high, b.high) - Math.max(a.low, b.low) > -COUPLER_GAP + 1e-6
-  );
-}
-export function reservationConflict(
-  s: GameState,
-  r: RouteReservation,
-  resourcesOnly = false,
-): string | null {
-  const occupied = resourcesOnly
-    ? []
-    : occupancy(s).filter((o) => o.consistId !== r.consistId);
-  for (const section of r.sections) {
-    const blocking = occupied.filter(
-      (o) => o.edgeId === section.edgeId && intersects(section, o),
-    );
-    if (blocking.length)
-      return `Gleis ${s.network.edges[section.edgeId].name} ist belegt durch ${occupantsLabel(
-        s,
-        blocking.map((o) => o.consistId),
-      )}.`;
-    for (const other of otherReservations(s, r.consistId))
-      if (
-        other.sections.some(
-          (o) => o.edgeId === section.edgeId && intersects(section, o),
-        )
-      )
-        return `Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
-  }
-  for (const lock of r.switches) {
-    const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
-    const fouling = resourcesOnly ? [] : switchOccupants(s, sw, r.consistId);
-    if (fouling.length)
-      return `${sw.id}: Weichenbereich belegt durch ${occupantsLabel(
-        s,
-        fouling.map((o) => o.consistId),
-      )}.`;
-    const other = otherReservations(s, r.consistId).find((x) =>
-      x.switches.some((l) => l.switchId === lock.switchId),
-    );
-    if (other)
-      return `${sw.id}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
-  }
-  for (const authorization of r.signals) {
-    const signal = s.network.signals.find(
-      (x) => x.id === authorization.signalId,
-    );
-    if (r.phase !== 'set' && !signal?.enabled)
-      return `Signal ${authorization.signalId}: Halt angefordert. Zuerst im Stellwerk freigeben.`;
-  }
-  for (const lock of r.crossings) {
-    const crossing = s.network.crossings.find((c) => c.id === lock.crossingId)!;
-    const fouling = resourcesOnly
-      ? []
-      : crossingOccupants(s, crossing, r.consistId);
-    if (fouling.length)
-      return `${crossing.id}: Kreuzungsbereich belegt durch ${occupantsLabel(
-        s,
-        fouling.map((o) => o.consistId),
-      )}.`;
-    const other = otherReservations(s, r.consistId).find((x) =>
-      x.crossings.some((l) => l.crossingId === lock.crossingId),
-    );
-    if (other)
-      return `${crossing.id}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
-  }
-  return null;
-}
+
 export function admissionConflict(
   s: GameState,
   r: RouteReservation,
@@ -264,6 +86,7 @@ export function admissionConflict(
     .map((o) => o.consistId);
   return `${block.name} ist belegt durch ${occupantsLabel(s, occupants)}. Zugfahrstraßen benötigen freie Blöcke; zum Heranfahren an Wagen Rangierfahrt wählen.`;
 }
+
 export function blockedRouteHint(
   s: GameState,
   signalId: string,
@@ -273,21 +96,7 @@ export function blockedRouteHint(
   const ground = associatedGroundSignals(s, signalId).map((sig) => sig.id);
   return `${occupied}. Hauptsignal bleibt bis zur Räumung auf Halt${ground.length ? `; Rangierfahrt über ${ground.join('/')} bis an das Hindernis möglich` : ''}.`;
 }
-export function crossingOccupants(
-  s: GameState,
-  crossing: TrackCrossing,
-  except?: string,
-) {
-  return occupancy(s).filter(
-    (o) =>
-      o.consistId !== except &&
-      crossing.members.some(
-        (m) =>
-          m.edgeId === o.edgeId &&
-          Math.min(m.high, o.high) > Math.max(m.low, o.low) + 1e-7,
-      ),
-  );
-}
+
 export function crossingLockReason(s: GameState, id: string) {
   const crossing = s.network.crossings.find((c) => c.id === id);
   if (!crossing) return 'Unbekannte Kreuzung';
@@ -298,127 +107,53 @@ export function crossingLockReason(s: GameState, id: string) {
   return r
     ? `Fahrstraße ${routeLabel(s, r)}`
     : fouling.length
-      ? `Kreuzungsbereich durch Fahrzeuge belegt: ${occupantsLabel(
-          s,
-          fouling.map((o) => o.consistId),
-        )}`
+      ? `Kreuzungsbereich durch Fahrzeuge belegt: ${occupantsOf(s, fouling)}`
       : null;
 }
-export function acquireReservation(s: GameState, c: Consist, prepared = false) {
-  const reservation = makeReservation(s, c);
-  if (prepared) reservation.phase = 'set';
-  const matching = (s.preparedRoutes ?? []).filter((p) =>
-    preparedMatches(s, c, reservation, p),
-  );
-  const conflict = admissionConflict(
-    {
-      ...s,
-      preparedRoutes: (s.preparedRoutes ?? []).filter(
-        (p) => !matching.includes(p),
-      ),
-    },
-    reservation,
-    c.path,
-  );
-  if (conflict) throw Error(conflict);
-  for (const message of takeLinePermission(s, reservation, c.path))
-    emit(s, message);
+
+function takeOverPreparedRoutes(
+  s: GameState,
+  c: Consist,
+  matching: PreparedRoute[],
+) {
   if (s.interlockingMode === 'manual')
     for (const p of matching) p.usedBy = c.id;
   else
     s.preparedRoutes = (s.preparedRoutes ?? []).filter(
       (p) => !matching.includes(p),
     );
+}
+
+export function acquireReservation(s: GameState, c: Consist, prepared = false) {
+  const reservation = makeReservation(s, c);
+  if (prepared) reservation.phase = 'set';
+  const matching = (s.preparedRoutes ?? []).filter((p) =>
+    preparedMatches(s, c, reservation, p),
+  );
+  const remaining = (s.preparedRoutes ?? []).filter(
+    (p) => !matching.includes(p),
+  );
+  const conflict = admissionConflict(
+    { ...s, preparedRoutes: remaining },
+    reservation,
+    c.path,
+  );
+  if (conflict) throw Error(conflict);
+  for (const message of takeLinePermission(s, reservation, c.path))
+    emit(s, message);
+  takeOverPreparedRoutes(s, c, matching);
   s.reservations = [
     ...s.reservations.filter((r) => r.consistId !== c.id),
     reservation,
   ];
 }
+
 export function holdReservation(s: GameState, c: Consist) {
   for (const r of s.reservations) if (r.consistId === c.id) r.phase = 'held';
 }
+
 export function cancelReservation(s: GameState, c: Consist) {
   s.reservations = s.reservations.filter((r) => r.consistId !== c.id);
-}
-
-export function signalHasRoute(s: GameState, id: string) {
-  return (
-    authorizingReservations(s).some(
-      (r) =>
-        (r.phase === 'set' || r.phase === 'active') &&
-        r.signals.some((a) => a.signalId === id),
-    ) ||
-    s.preparedRoutes.some(
-      (p) =>
-        !p.usedBy &&
-        p.reservation.mode === 'train' &&
-        associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
-    )
-  );
-}
-export function signalLocked(s: GameState, id: string) {
-  return s.reservations.some(
-    (r) => r.phase !== 'set' && r.signals.some((a) => a.signalId === id),
-  );
-}
-export function signalAspect(
-  s: GameState,
-  id: string,
-): 'halt' | 'proceed' | 'diverging' {
-  const signal = s.network.signals.find((x) => x.id === id);
-  if (!signal) return 'halt';
-  if (signal.kind === 'distant') {
-    const main = s.network.signals.find(
-      (sig) => sig.id === signal.distantFor && sig.kind === 'semaphore',
-    );
-    return main && signalAspect(s, main.id) !== 'halt' ? 'proceed' : 'halt';
-  }
-  const combinedMain = trainMainForGround(s.network, signal);
-  if (combinedMain && signalAspect(s, combinedMain.id) !== 'halt')
-    return 'proceed';
-  if (!signal.enabled) return 'halt';
-  const route = authorizingReservations(s).find(
-    (r) =>
-      (r.phase === 'active' || r.phase === 'set') &&
-      r.signals.some(
-        (a) =>
-          a.signalId === id &&
-          (s.consists.find((c) => c.id === r.consistId)?.head ??
-            r.headAtStart) <=
-            a.passAt + 1e-7,
-      ),
-  );
-  if (
-    route &&
-    signal.kind === 'semaphore' &&
-    route.mode === 'train' &&
-    s.preparedRoutes.some((p) => p.reservation === route) &&
-    trainRouteObstruction(s, route)
-  )
-    return 'halt';
-  if (!route)
-    return signal.kind === 'ground' &&
-      s.preparedRoutes.some(
-        (p) =>
-          !p.usedBy &&
-          p.reservation.mode === 'train' &&
-          associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
-      )
-      ? 'proceed'
-      : 'halt';
-  if (signal.kind === 'ground' || signal.groupEdges || signal.arms === 1)
-    return 'proceed';
-  const box = s.network.interlockings.find(
-    (b) => b.id === signal.interlockingId,
-  )!;
-  return route.switches.some(
-    (l) =>
-      box.switchIds.includes(l.switchId) &&
-      s.network.switches.find((sw) => sw.id === l.switchId)!.branches[1] ===
-        l.branch,
-  )
-    ? 'diverging'
-    : 'proceed';
 }
 
 export function pruneReservation(
@@ -446,6 +181,7 @@ export function pruneReservation(
     return high > low + 1e-9 ? [{ ...section, low, high }] : [];
   });
 }
+
 export function canReleaseMoving(r: RouteReservation) {
   return (
     r.phase === 'active' &&

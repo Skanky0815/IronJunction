@@ -1,0 +1,138 @@
+import type { Network, StopMarker, TrackPosition } from '../shared/types';
+
+const G8_DELIVERY_STOP = 100;
+
+function marker(
+  id: string,
+  kind: StopMarker['kind'],
+  name: string,
+  board: boolean,
+  position: TrackPosition,
+): StopMarker {
+  return { id, kind, name, board, position };
+}
+
+function edgeLength(network: Network, edgeId: string) {
+  return network.edges[edgeId].geometry.length;
+}
+
+function platformBoards(): StopMarker[] {
+  return [
+    marker(
+      'H-Gl1-O',
+      'stop',
+      'Halttafel Bahnsteig Gleis 1 · Richtung Ost',
+      true,
+      {
+        edgeId: 'g1',
+        distance: 360,
+        direction: 1,
+      },
+    ),
+    marker(
+      'H-Gl1-W',
+      'stop',
+      'Halttafel Bahnsteig Gleis 1 · Richtung West',
+      true,
+      {
+        edgeId: 'g1',
+        distance: 260,
+        direction: -1,
+      },
+    ),
+  ];
+}
+
+function westboundHarpStop(network: Network, edgeId: string) {
+  return edgeId === 'g4' ? G8_DELIVERY_STOP : edgeLength(network, edgeId) - 150;
+}
+
+function harpTrackStops(
+  network: Network,
+  edgeId: string,
+  n: number,
+): StopMarker[] {
+  return [
+    marker(
+      `H-Gl${n}-O`,
+      'stop',
+      `Haltepunkt Gleis ${n} · Richtung Ost`,
+      false,
+      {
+        edgeId,
+        distance: 150,
+        direction: 1,
+      },
+    ),
+    marker(
+      `H-Gl${n}-W`,
+      'stop',
+      `Haltepunkt Gleis ${n} · Richtung West`,
+      false,
+      {
+        edgeId,
+        distance: westboundHarpStop(network, edgeId),
+        direction: -1,
+      },
+    ),
+  ];
+}
+
+function harpStops(network: Network): StopMarker[] {
+  return [
+    ...harpTrackStops(network, 'g2', 2),
+    ...harpTrackStops(network, 'g3', 3),
+    ...harpTrackStops(network, 'g4', 4),
+  ];
+}
+
+function lineLimits(network: Network): StopMarker[] {
+  return [
+    marker('H-Strecke-W', 'stop', 'Streckengrenze Westhafen', false, {
+      edgeId: 'lead',
+      distance: edgeLength(network, 'lead') - 10,
+      direction: 1,
+    }),
+    marker('H-Strecke-O', 'stop', 'Streckengrenze Lindenau', false, {
+      edgeId: 'approachEast',
+      distance: edgeLength(network, 'approachEast') - 10,
+      direction: 1,
+    }),
+    marker('Ra-W', 'shuntLimit', 'Rangierhalttafel West', true, {
+      edgeId: 'lead',
+      distance: 100,
+      direction: 1,
+    }),
+    marker('Ra-O', 'shuntLimit', 'Rangierhalttafel Ost', true, {
+      edgeId: 'east',
+      distance: 90,
+      direction: 1,
+    }),
+  ];
+}
+
+function bufferStop(network: Network, id: string, name: string): StopMarker {
+  const edge = network.edges[id],
+    deadEnd = Object.values(network.edges).some(
+      (e) => e.id !== id && (e.from === edge.to || e.to === edge.to),
+    )
+      ? edge.from
+      : edge.to;
+  const toEnd = deadEnd === edge.to;
+  return marker(`Sh-${id}`, 'bufferStop', name, true, {
+    edgeId: id,
+    distance: toEnd ? edgeLength(network, id) - 10 : 10,
+    direction: toEnd ? 1 : -1,
+  });
+}
+
+export function buildStopMarkers(network: Network): StopMarker[] {
+  return [
+    ...platformBoards(),
+    ...harpStops(network),
+    ...lineLimits(network),
+    bufferStop(network, 'depot', 'Prellbock Lokschuppen'),
+    bufferStop(network, 'saw', 'Prellbock Sägewerk'),
+    bufferStop(network, 'mine', 'Prellbock Schotterwerk'),
+  ];
+}
