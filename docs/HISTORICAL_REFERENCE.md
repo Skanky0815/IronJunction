@@ -117,3 +117,64 @@ Preußische Strecken um 1920 wurden mit Felderblock und besetzten Blockstellen i
 ## Flankenschutz und Zustimmung (#3)
 
 Mechanische Stellwerke sicherten Flanken über Schutzweichen und Gleissperrsignale in den Fahrstraßenverschlüssen; Fahrten über Stellwerksgrenzen erforderten die Zustimmung des Nachbarstellwerks (Zustimmungsabhängigkeit, häufig über Blockfelder). Im Spiel werden Schutzelemente automatisch im Nahbereich ermittelt, und die Zustimmung gilt als erteilt, solange das Element nicht widersprüchlich beansprucht ist; Zustimmungsfelder und Blockinduktoren werden nicht nachgebildet.
+
+## Zuggattungen, Zugnummern und Betriebsverfahren (#26)
+
+Grundlage für Zugleistungen (#27), Disposition (#4) sowie Durchfahrten und Sonderverkehre (#28). Hauptquelle ist Röll, _Enzyklopädie des Eisenbahnwesens_, 2. Aufl., die die preußischen bzw. Reichsbahn-Vorschriften (BO § 70, FV §§ 5, 33, 35) wiedergibt: [Bd. 8, 1917](https://archive.org/details/enzyklopdiedes08rl) und [Bd. 10, 1923](https://archive.org/details/enzyklopdiedes10rl). Kennzeichnung: **belegt** (Quelle gelesen), **wahrscheinlich** (nur Suchauszug oder Sekundärquelle), **Annahme** (Spielfestlegung ohne Beleg).
+
+### Zuggattungen
+
+Die Fahrdienstvorschriften unterscheiden regelmäßige Züge und Sonderzüge; die Rangordnung teilt ein in Schnellzüge, Eilzüge, Personenzüge, Militärsonderzüge, Eilgüterzüge, Ferngüterzüge, Durchgangsgüterzüge, Nahgüterzüge und Hilfszüge. Daneben stehen Bezeichnungen nach dem Verkehrszweck wie D-Zug, Postzug, Übergabezug, Bedarfszug, Leerfahrt und Arbeitszug (Röll Bd. 10, „Zuggattung“, S. 506 f.; **belegt**). Eilzüge sind in Preußen seit 1907 eigene Gattung, FD-Züge erst ab 1923 ([Eilzug](https://de.wikipedia.org/wiki/Eilzug), [Fernschnellzug](https://de.wikipedia.org/wiki/Fernschnellzug); **wahrscheinlich**). Die Kürzel D, E und P sind zeitgemäß; Eg, Dg, Ng, Üb und Lz sind für die Reichsbahn der späteren 1920er Jahre belegt, für 1920 aber nicht nachgewiesen (**Annahme**, bewusst verwendet). Amtlich hieß der Militärzug „Militärsonderzug“. Hofzüge entfallen nach 1918.
+
+### Rangordnung und Verspätungen
+
+Nach BO § 70 haben in der Regel Schnell- und Eilzüge Vorrang vor Personen- und Güterzügen, Personenzüge und Militärsonderzüge vor Güterzügen, Eilgüterzüge vor Frachtgüterzügen, Fern- und Durchgangsgüterzüge vor Nahgüterzügen; dringliche Hilfszüge gehen allen vor. Bei Verspätungen dürfen Zugleitung und Fahrdienstleiter von der Rangordnung abweichen, um die bestmögliche Abwicklung zu erreichen (Röll Bd. 8, „Rangordnung der Züge“, S. 172 f.; **belegt**). Planmäßige Überholungen werden verlegt, wenn sich dadurch Verspätungen verringern oder nicht auf andere Züge übertragen; der Fahrdienstleiter entscheidet anhand einer Vorsprungstafel mit Mindestvorsprung des nachrangigen Zuges (Beispiel: Güterzug 14–17 min, Personenzug 8 min vor einem Schnellzug) (Röll Bd. 10, „Überholung“, nach FV § 35; **wahrscheinlich**, Wortlaut nur vom Recherche-Agenten gelesen). Verspätungen über 10 min werden den folgenden Stationen gemeldet, etwa „Z. 301 später 15 Min.“ (Röll Bd. 10, „Zugverspätung“, nach FV § 33; **wahrscheinlich**).
+
+### Zugnummern
+
+Jeder Zug erhält eine Nummer (FV § 5 (4)). Für die deutschen Reichsbahnen gilt: ungerade Nummern soweit möglich von West nach Ost und von Süd nach Nord; ein Richtungswechsel allein ändert die Nummer nicht; sie gilt von der Zugbildungs- bis zur Auflösungsstation, auch wenn Wagengruppen ab- oder zugehen; auf einem Bahnhof und einer Strecke kommt jede Nummer nur einmal vor; der erste Zug nach Mitternacht erhält die niedrigste Nummer seiner Reihe, von Zug und Gegenzug der erste die niedrigere (Röll Bd. 10, „Zugnummer“, S. 514; **belegt**). Die heutige Regel ist umgekehrt und gilt hier nicht. In Falkenried fahren Züge nach Lindenau (Ost) daher mit ungerader, nach Westhafen (West) mit gerader Nummer.
+
+### Festlegung für das Spiel
+
+| Rang | Gattung                         | Kürzel             | Nummernbereich   | Bemerkung                                          |
+| ---- | ------------------------------- | ------------------ | ---------------- | -------------------------------------------------- |
+| 0    | Dringlicher Hilfszug            | Hilfszug           | ohne Plan        | vor allen Zügen (**belegt**)                       |
+| 1    | Schnellzug                      | D                  | 1–5000           | **belegt**                                         |
+| 1    | Eilzug                          | E                  | 1–5000           | **belegt**                                         |
+| 2    | Personenzug                     | P                  | 1–5000           | **belegt**                                         |
+| 2    | Militärsonderzug                | Msdz (**Annahme**) | ohne feste Reihe | Sonderfahrplan, rechtzeitig angekündigt            |
+| 3    | Eilgüterzug, Post- und Milchzug | Eg                 | 6000–6300        | **belegt**                                         |
+| 4    | Fern- und Durchgangsgüterzug    | Dg                 | 6501–8000        | Bereich im Scan schwer lesbar, **wahrscheinlich**  |
+| 5    | Nahgüterzug                     | Ng                 | 8001–20000       | **belegt**                                         |
+| 5    | Bedienungs- und Übergabezug     | Üb                 | 40001–50000      | Spiel kürzt auf vierstellige Nummern (**Annahme**) |
+| 6    | Leerfahrt, Lokzug               | Lz                 | 20001–30000      | **belegt**                                         |
+
+Bei gleichem Rang entscheidet die Planzeit, danach die Zugnummer, damit die Disposition deterministisch bleibt (**Annahme**). Abweichungen bei Verspätung trifft im manuellen Betrieb der Spieler, im automatischen Betrieb eine feste Regel.
+
+### Post und Militär
+
+Die Post konnte keine eigenen Züge verlangen, hatte aber Anspruch darauf, dass jeder Regelzug einen von ihr gestellten Bahnpostwagen unentgeltlich mitnimmt; die Bahn rangierte und unterhielt die posteigenen Wagen ([Eisenbahnpostgesetz 1875, Art. 1, 2, 6](https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Ab%C3%A4nderung_des_Gesetzes_%C3%BCber_das_Postwesen); **belegt**). Post reist daher im Spiel als Bahnpostwagen in P-, E- und D-Zügen; der Austausch erfolgt im planmäßigen Halt, 1–3 min (**Annahme**). Kleine Militärtransporte liefen mit Regelzügen, größere als Militärsonderzug mit eigenem, den Stationen rechtzeitig bekanntgegebenem Fahrplan; Vorrang vor allen Zügen galt nur im Kriegsbetrieb (Röll, „Militärbeförderung“, „Sonderzug“, „Kriegsbetrieb“; **wahrscheinlich**). Nach 1919 gibt es im Spiel keine regelmäßigen Militärzüge.
+
+### Zugmeldeverfahren
+
+Das Verfahren besteht aus Anbieten und Annehmen, Abmelden („Z 7 ab 6¹⁵“) und Rückmelden („Z 7 hier“); bei arbeitendem Streckenblock ersetzt die Blockbedienung die Rückmeldung. Jede Station führt ein Zugmeldebuch, die Wortlaute sind vorgeschrieben, übermittelt wird per Telegraph oder Fernsprecher (Röll, „Zugfolge“; **wahrscheinlich**). Der Spielablauf je Zug: anbieten und annehmen, ins Zugmeldebuch eintragen, Fahrstraße und Signal stellen, abmelden, Rückmeldung bzw. Rückblock abwarten. Die genauen Spalten des Zugmeldebuchs von 1920 sind nicht belegt.
+
+### Schlepptenderloks und Wenden
+
+Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 km/h begrenzt (Organ für die Fortschritte des Eisenbahnwesens 1939, Heft 5, nach BO 1928; **wahrscheinlich**, Geltung für 1920 **Annahme**). Das Spiel verwendet 45 km/h für Schlepptenderloks rückwärts; Tenderloks fahren in beiden Richtungen gleich schnell (**Annahme**). Übliche Drehscheiben hatten um 1920 etwa 16 m Durchmesser, die P 8 passte nur mit abgekuppeltem Tender (Organ 1929, Heft 23; [Preußische P 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_8); **wahrscheinlich**). Kleine Bahnhöfe besaßen meist keine Drehscheibe; dort fuhren überwiegend Tenderloks (**Annahme**).
+
+| Lok   | Achsfolge | Vmax     | Bauart        | Länge ü. P. | Leistung | Einsatz                           |
+| ----- | --------- | -------- | ------------- | ----------- | -------- | --------------------------------- |
+| G 7.1 | D n2      | 45 km/h  | Schlepptender | 16,61 m     | 485 kW   | Nahgüterzug, Rangierdienst        |
+| G 8.1 | D h2      | 55 km/h  | Schlepptender | 18,29 m     | 927 kW   | schwerer Güterzug                 |
+| G 10  | E h2      | 60 km/h  | Schlepptender | 18,91 m     | 809 kW   | Güterzug                          |
+| P 8   | 2'C h2    | 100 km/h | Schlepptender | 18,59 m     | 868 kW   | Personen- und Eilzug              |
+| T 9.3 | 1'C n2t   | 65 km/h  | Tenderlok     | 10,70 m     | 323 kW   | Nebenbahn, Personen- und Güterzug |
+| T 11  | 1'C n2t   | 80 km/h  | Tenderlok     | 11,19 m     | 382 kW   | Personenzug                       |
+| S 10  | 2'C h4    | 110 km/h | Schlepptender | 20,75 m     | 861 kW   | Schnellzug                        |
+
+Lokdaten nach den Infoboxen der jeweiligen Wikipedia-Artikel (Sekundärquelle, indizierte Leistung). Die Einsatzzuordnung der G 7.1 um 1920 ist eine **Annahme**.
+
+### Offene Punkte
+
+Wortlaut der FV 1907 bzw. einer Ausgabe um 1921, BO 1904 § 66, Spalten des Zugmeldebuchs, Primärbeleg der Gattungskürzel für 1920 und Gesamtachsstände von G 10 und P 8 mit Tender.
