@@ -9,6 +9,7 @@ import type {
   TrackEdge,
 } from '../shared/types';
 import { consistLength } from './track';
+import { flankNeeds } from './flank-protection';
 
 export const SWITCH_CLEARANCE = 5;
 
@@ -39,6 +40,8 @@ function emptyReservation(
     switches: [],
     crossings: [],
     signals: [],
+    flankSwitches: [],
+    flankSignals: [],
   };
 }
 
@@ -139,5 +142,25 @@ export function makeReservation(
     addSignalAuthorizations(s, r, span, c.movementMode);
     coordinate += span.length;
   });
+  addFlankProtection(s, r, c.path);
   return r;
+}
+
+function addFlankProtection(s: GameState, r: RouteReservation, path: Leg[]) {
+  for (const need of flankNeeds(s.network, path)) {
+    const lock = r.switches.find((l) => l.switchId === need.protects);
+    if (!lock) continue;
+    for (const { switchId, branch } of need.switches) {
+      const known = r.flankSwitches.find((f) => f.switchId === switchId);
+      if (known) known.releaseAt = Math.max(known.releaseAt, lock.releaseAt);
+      else
+        r.flankSwitches.push({ switchId, branch, releaseAt: lock.releaseAt });
+    }
+    for (const signalId of need.signals) {
+      if (r.signals.some((a) => a.signalId === signalId)) continue;
+      const known = r.flankSignals.find((f) => f.signalId === signalId);
+      if (known) known.releaseAt = Math.max(known.releaseAt, lock.releaseAt);
+      else r.flankSignals.push({ signalId, releaseAt: lock.releaseAt });
+    }
+  }
 }

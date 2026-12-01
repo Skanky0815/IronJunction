@@ -1,6 +1,7 @@
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
+import { flankNeeds } from './flank-protection';
 
 function pointAt(s: GameState, a: Leg, b: Leg) {
   const edge = s.network.edges[a.edgeId];
@@ -31,6 +32,20 @@ export function requiredPoints(
   }
   return points;
 }
+function addFlankPoints(
+  s: GameState,
+  c: Consist,
+  edgeId: string,
+  distance: number,
+  points: Map<string, string>,
+) {
+  const front = locate(s.network, c.path, c.head);
+  const route = routeTo(s.network, front, edgeId, distance, true);
+  if (!route) return;
+  for (const need of flankNeeds(s.network, route.legs))
+    for (const { switchId, branch } of need.switches)
+      if (!points.has(switchId)) points.set(switchId, branch);
+}
 export function preparePoints(
   s: GameState,
   c: Consist,
@@ -38,6 +53,7 @@ export function preparePoints(
   distance: number,
 ) {
   const points = requiredPoints(s, c, edgeId, distance);
+  addFlankPoints(s, c, edgeId, distance, points);
   for (const [id, branch] of points) {
     const sw = s.network.switches.find((sw) => sw.id === id)!;
     const reason = sw.active === branch ? null : switchLockReason(s, id);

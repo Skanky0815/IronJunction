@@ -7,6 +7,7 @@ import type {
 import { COUPLER_GAP, occupancy } from './track';
 import { occupantsLabel, routeLabel } from './labels';
 import { SWITCH_CLEARANCE } from './signalling-reservation';
+import { flankConflict } from './signalling-flank';
 
 type Occupation = ReturnType<typeof occupancy>[number];
 
@@ -17,7 +18,7 @@ export function allReservations(s: GameState) {
   ];
 }
 
-function otherReservations(s: GameState, consistId: string) {
+export function otherReservations(s: GameState, consistId: string) {
   return [
     ...s.reservations.filter((x) => x.consistId !== consistId),
     ...(s.preparedRoutes ?? [])
@@ -164,6 +165,7 @@ export function reservationConflict(
     sectionConflict(s, r, resourcesOnly) ??
     switchConflict(s, r, resourcesOnly) ??
     signalConflict(s, r) ??
-    crossingConflict(s, r, resourcesOnly)
+    crossingConflict(s, r, resourcesOnly) ??
+    flankConflict(s, r)
   );
 }

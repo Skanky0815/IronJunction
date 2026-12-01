@@ -6,6 +6,7 @@ import {
   blockedRouteHint,
   reservationConflict,
 } from '../../simulation/signalling';
+import { routeBox, switchBox } from '../../simulation/signalling-flank';
 
 export type CatalogRoute = ReturnType<typeof routeCatalog>[number];
 type DetectedRoute = ReturnType<typeof detectedRoutes>[number];
@@ -65,6 +66,7 @@ function lockReason(
 }
 
 function reasonStatus(reason: string) {
+  if (reason.includes('Flankenschutz')) return 'FLANKE';
   if (reason.includes('Fahrstraßenkonflikt')) return 'KONFLIKT';
   return reason.includes('Halt angefordert') ? 'SIGNAL' : 'BELEGT';
 }
@@ -143,7 +145,27 @@ export function routeSwitchTitle(
 ) {
   const detail = `Signal ${route.signalId} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
   const points = route.points.map((p) => pointLabel(state, p)).join(', ');
-  return `${detail} · ${points} · ${stateText(m)}`;
+  const flank = flankText(state, m);
+  return `${detail} · ${points}${flank ? ` · ${flank}` : ''} · ${stateText(m)}`;
+}
+
+function flankText(state: GameState, m: RouteSwitchModel) {
+  const r = m.existing?.reservation ?? m.current?.reservation;
+  if (!r) return '';
+  const own = routeBox(state, r);
+  const tag = (box: string | null | undefined) =>
+    box && own && box !== own ? ` (Zustimmung ${box})` : '';
+  const parts = [
+    ...r.flankSwitches.map((f) => {
+      const sw = state.network.switches.find((x) => x.id === f.switchId)!;
+      return `${sw.id} ${f.branch === sw.branches[0] ? '+' : '−'}${tag(switchBox(state, sw.id))}`;
+    }),
+    ...r.flankSignals.map((f) => {
+      const box = state.network.signals.find((x) => x.id === f.signalId);
+      return `${f.signalId} Halt${tag(box?.interlockingId)}`;
+    }),
+  ];
+  return parts.length ? `Flankenschutz: ${parts.join(', ')}` : '';
 }
 
 export function routeSwitchAriaLabel(route: CatalogRoute, m: RouteSwitchModel) {

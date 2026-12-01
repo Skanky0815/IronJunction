@@ -1,6 +1,11 @@
 import type { GameState } from '../shared/types';
 import { requestLinePermission } from './line-blocks';
-import { signalHasRoute, signalLocked, switchLockReason } from './signalling';
+import {
+  signalFlankReason,
+  signalHasRoute,
+  signalLocked,
+  switchLockReason,
+} from './signalling';
 import { emit } from './engine-events';
 import type { CommandOf } from './engine-command-types';
 
@@ -53,6 +58,8 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
     throw Error(
       `Signal ${signal.id}: Signalhebel durch Fahrstraße verriegelt.`,
     );
+  const flank = command.enabled ? signalFlankReason(s, signal.id) : null;
+  if (flank) throw Error(`Signal ${signal.id}: ${flank}.`);
   if (
     command.enabled &&
     s.interlockingMode === 'manual' &&

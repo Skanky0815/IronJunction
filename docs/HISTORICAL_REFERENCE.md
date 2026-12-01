@@ -109,3 +109,7 @@ Die Tafelformen lehnen sich an spätere Signale der Deutschen Bundesbahn an (Hal
 ## Streckenblock, Erlaubnis und Rückblock (#2)
 
 Der eingleisige Streckenblock mit Erlaubnisfeld und Rückblock ist dem Felderblock preußischer Strecken nachempfunden: Nur der Bahnhof mit der Erlaubnis darf Züge auf die Strecke lassen, und die Strecke bleibt bis zur Rückblockung durch den Nachbarbahnhof gesperrt. Vereinfacht sind die feste Fahrzeit von 3 Betriebsminuten bis zum Nachbarbahnhof, die stets erteilte Erlaubnis des simulierten Nachbarn und das Fehlen von Blockfeldern, Blockinduktor und Zugmeldeverfahren.
+
+## Flankenschutz und Zustimmung (#3)
+
+Mechanische Stellwerke sicherten Flanken über Schutzweichen und Gleissperrsignale in den Fahrstraßenverschlüssen; Fahrten über Stellwerksgrenzen erforderten die Zustimmung des Nachbarstellwerks (Zustimmungsabhängigkeit, häufig über Blockfelder). Im Spiel werden Schutzelemente automatisch im Nahbereich ermittelt, und die Zustimmung gilt als erteilt, solange das Element nicht widersprüchlich beansprucht ist; Zustimmungsfelder und Blockinduktoren werden nicht nachgebildet.

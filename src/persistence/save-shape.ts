@@ -40,6 +40,8 @@ export const reservationTemplate: RouteReservation = {
   switches: [{ switchId: '', branch: '', releaseAt: 0 }],
   crossings: [{ crossingId: '', releaseAt: 0 }],
   signals: [{ signalId: '', passAt: 0, releaseAt: 0 }],
+  flankSwitches: [{ switchId: '', branch: '', releaseAt: 0 }],
+  flankSignals: [{ signalId: '', releaseAt: 0 }],
 };
 
 function knownFleet(s: GameState, base: GameState) {

@@ -31,6 +31,7 @@ export {
   signalHasRoute,
   signalLocked,
 } from './signalling-aspects';
+export { signalFlankReason } from './signalling-flank';
 
 function occupantsOf(s: GameState, occupants: { consistId: string }[]) {
   return occupantsLabel(
@@ -49,6 +50,10 @@ export function switchLockReason(
     r.switches.some((l) => l.switchId === switchId),
   );
   if (route) return `Fahrstraße ${routeLabel(s, route)}`;
+  const flank = allReservations(s).find((r) =>
+    r.flankSwitches.some((l) => l.switchId === switchId),
+  );
+  if (flank) return `Flankenschutz für Fahrstraße ${routeLabel(s, flank)}`;
   const fouling = switchOccupants(s, sw);
   if (fouling.length)
     return `Weichenbereich durch Fahrzeuge belegt: ${occupantsOf(s, fouling)}`;
@@ -165,6 +170,8 @@ export function pruneReservation(
   r.switches = r.switches.filter((l) => rear <= l.releaseAt + 1e-7);
   r.crossings = r.crossings.filter((l) => rear <= l.releaseAt + 1e-7);
   r.signals = r.signals.filter((l) => rear <= l.releaseAt + 1e-7);
+  r.flankSwitches = r.flankSwitches.filter((l) => rear <= l.releaseAt + 1e-7);
+  r.flankSignals = r.flankSignals.filter((l) => rear <= l.releaseAt + 1e-7);
   r.sections = r.sections.flatMap((section) => {
     const leg = c.path[section.legIndex],
       e = s.network.edges[section.edgeId];

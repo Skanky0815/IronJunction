@@ -139,6 +139,8 @@ export type RouteReservation = {
   switches: SwitchLock[];
   crossings: { crossingId: string; releaseAt: number }[];
   signals: { signalId: string; passAt: number; releaseAt: number }[];
+  flankSwitches: { switchId: string; branch: string; releaseAt: number }[];
+  flankSignals: { signalId: string; releaseAt: number }[];
 };
 export type Consist = {
   journey?: { edgeId: string; distance: number };
@@ -248,7 +250,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 22;
+  version: 23;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
