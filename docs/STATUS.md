@@ -18,7 +18,7 @@ Grafikentscheidung: Perspektive C wurde für detaillierte T3-/A2-Studien gewähl
 
 Separater Grafiktest vom 30. November: Unter `outputs/vehicle-art-study-2026-11-30/` liegen drei Fahrzeug-Stilentwürfe und fünf vereinfachte Kamera-Beispiele für einen offenen Wagen. Quellen und Prompts sind beigefügt. Die Bilder dienen der Gestaltungsentscheidung und werden vom Spielrenderer nicht geladen.
 
-Stand: 1. Dezember 2026 · Version 0.15.1
+Stand: 1. Dezember 2026 · Version 0.15.2
 
 Falkenried besitzt eine gerade Durchfahrt mit Bahnsteig und Wasserkran, drei parallele Übergabegleise mit beidseitiger Gleisharfe, neun Weichen, vier örtliche Hebelstellwerke, zwei getrennte Industrieanschlüsse und eine Lokstation für Wasser, Kohle und Reparatur. T3 und sechs Güterwagen stehen anfangs bereit. Die frühere Werkskreuzung bleibt entfernt.
 
@@ -130,3 +130,5 @@ Ai ist wieder vorhanden. N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorb
 Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenbereich W05, Fahrtrichtung Industrie. Ai bedient Hebel und Fahrstraßen nach Sägewerk, Schotterwerk oder Osten. Rangierfahrten warten davor und fahren nach gesperrtem Fahrweg und Signalfreigabe mit gespeichertem Ziel weiter; Hauptsignale bleiben Hp 0. Auch Zugfahrten beachten SpI innerhalb ihrer gesicherten Zugfahrstraße.
 
 G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann. Spielstand v13 übernimmt bekannte v12-Stände mit unveränderten Fahrzeugpositionen und ergänzt SpI in laufenden Sicherungsressourcen. Neue Signalhalte behalten das vorgemerkte Ziel.
+
+0.15.2: Sichtbare Puffer gekuppelter Fahrzeuge schließen den bisherigen Meter Kupplungsspielraum. Nur verbundene Enden erhalten je 0,5 m zusätzliche Bildreichweite in Längsrichtung; offene Verbandenden bleiben unverändert. Senkrechter Maßstab und Radlage bleiben erhalten, Auswahlflächen, Ladung und Laternen folgen der Bildanpassung. Die tatsächlichen Fahrzeugpositionen, Sicherungsabstände und das Speicherformat bleiben unverändert. Keine lokalen Tests.

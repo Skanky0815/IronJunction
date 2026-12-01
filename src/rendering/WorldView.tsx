@@ -9,11 +9,12 @@ import type { SignalDrawing } from './signals';
 import { drawSignals, signalPoint } from './signals';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
-import { occupancy, vehiclePoses } from '../simulation/track';
+import { occupancy } from '../simulation/track';
 import { drawVehicleArtwork, loadVehicleArtwork } from './vehicle-art';
 import {
   artPlacement,
   VEHICLE_ART_LAYOUTS,
+  coupledArtworkPoses,
   containsVehicleArtwork,
   uprightArtworkTransform,
   vehicleArtKey,
@@ -539,7 +540,7 @@ export function WorldView(props: Props) {
           props.onSelect({ kind: 'signal', id: signal.id });
           return;
         }
-        const vehicle = vehiclePoses(s).find(
+        const vehicle = coupledArtworkPoses(s, !!vehicleArtwork).find(
           (v) =>
             !v.offstage &&
             (vehicleArtKey(s.vehicles[v.id])
@@ -785,7 +786,7 @@ export function WorldView(props: Props) {
           if (switchLockReason(s, sw.id))
             g.circle(p.x + 2, p.y + 2, 0.5).fill(0xc29d52);
         }
-        const poses = vehiclePoses(s);
+        const poses = coupledArtworkPoses(s, !!vehicleArtwork);
         for (const link of vehicleCouplingLinks(s, poses)) {
           g.moveTo(link.from.x, link.from.y)
             .lineTo(link.to.x, link.to.y)
@@ -799,7 +800,7 @@ export function WorldView(props: Props) {
           if (pose.offstage) continue;
           const v = s.vehicles[pose.id],
             selected = selection?.kind === 'vehicle' && selection.id === v.id;
-          const artwork = drawVehicleArtwork(v, selected, vehicleArtwork);
+          const artwork = drawVehicleArtwork(v, selected, vehicleArtwork, pose);
           if (artwork) {
             artwork.position.set(pose.x, pose.y);
             const transform = uprightArtworkTransform(pose.angle);
@@ -960,15 +961,18 @@ export function WorldView(props: Props) {
               : 0;
           const rotation = uprightArtworkTransform(pose.angle).rotation;
           const end = vehicle.length / 2 - 0.18;
+          const front = end + (pose.frontExtension ?? 0);
+          const rear = -end - (pose.rearExtension ?? 0);
+          const leading = vehicle.facing === 1 ? front : rear;
           const points =
             mode === 'train'
               ? [
-                  { x: end * vehicle.facing, y: -0.8 },
-                  { x: end * vehicle.facing, y: 0.8 },
+                  { x: leading, y: -0.8 },
+                  { x: leading, y: 0.8 },
                 ]
               : [
-                  { x: -end, y: 0.8 * vehicle.facing },
-                  { x: end, y: 0.8 * vehicle.facing },
+                  { x: rear, y: 0.8 * vehicle.facing },
+                  { x: front, y: 0.8 * vehicle.facing },
                 ];
           for (const point of points) {
             const x =

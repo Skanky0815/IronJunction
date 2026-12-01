@@ -12,7 +12,7 @@ import {
   vehicleArtKey,
   VEHICLE_ART_LAYOUTS,
 } from './vehicle-art-layout';
-import type { VehicleArtKey } from './vehicle-art-layout';
+import type { ArtworkPose, VehicleArtKey } from './vehicle-art-layout';
 
 export type VehicleArtwork = Record<VehicleArtKey, Texture>;
 let pending: Promise<VehicleArtwork | null> | undefined;
@@ -52,11 +52,17 @@ export function drawVehicleArtwork(
   vehicle: Vehicle,
   selected: boolean,
   artwork: VehicleArtwork | null,
+  coupling: Pick<ArtworkPose, 'frontExtension' | 'rearExtension'> = {},
 ): Container | null {
   const key = vehicleArtKey(vehicle);
   if (!key || !artwork) return null;
   const layout = VEHICLE_ART_LAYOUTS[key],
-    placement = artPlacement(layout, vehicle.length);
+    placement = artPlacement(
+      layout,
+      vehicle.length,
+      coupling.frontExtension,
+      coupling.rearExtension,
+    );
   const car = new Container();
   if (selected) {
     car.addChild(
@@ -73,7 +79,8 @@ export function drawVehicleArtwork(
   }
   const sprite = new Sprite(artwork[key]);
   sprite.anchor.set(placement.anchor.x, placement.anchor.y);
-  sprite.scale.set(placement.scale);
+  sprite.scale.set(placement.scale * placement.stretchX, placement.scale);
+  sprite.position.x = placement.offsetX;
   sprite.position.y = placement.visualOffsetY;
   car.addChild(sprite);
   if (
@@ -83,7 +90,7 @@ export function drawVehicleArtwork(
     layout.interior
   ) {
     const inside = layout.interior;
-    const topLeft = placement.toLocal(inside);
+    const topLeft = artPlacement(layout, vehicle.length).toLocal(inside);
     const width = inside.width * placement.scale,
       height = inside.height * placement.scale;
     const amount = Math.sqrt(
@@ -122,6 +129,8 @@ export function drawVehicleArtwork(
                   : 0x7d847b,
           );
       }
+    cargo.scale.x = placement.stretchX;
+    cargo.position.x = placement.offsetX;
     cargo.position.y = placement.visualOffsetY;
     car.addChild(cargo);
   }
