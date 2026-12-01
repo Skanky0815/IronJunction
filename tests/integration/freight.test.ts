@@ -74,7 +74,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     const before = structuredClone(old),
       loaded = validateSave(old);
     expect(old).toEqual(before);
-    expect(loaded.version).toBe(19);
+    expect(loaded.version).toBe(20);
     expect(loaded.interlockingMode).toBe('automatic');
     expect(loaded.consists).toEqual(s.consists);
     expect(loaded.orders).toHaveLength(12);
@@ -122,7 +122,7 @@ describe('automatische Übergabe mit G 8.1', () => {
       v.orderId = null;
     }
     const migrated = validateSave(old);
-    expect(migrated.version).toBe(19);
+    expect(migrated.version).toBe(20);
     expect(migrated.consists).toEqual(s.consists);
     expect(migrated.network.edges.works).toBeUndefined();
     expect(migrated.network.crossings).toEqual([]);

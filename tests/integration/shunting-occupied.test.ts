@@ -93,7 +93,7 @@ it('fährt über die vorbereitete Rangierfahrstraße an die abgestellten Wagen h
     edgeId: 'g2',
     distance: 400,
   });
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([c.id]);
   expect(s.reservations[0].mode).toBe('shunt');
   until(s, () => !c.journey && c.target === null);
   expect(c.stopReason).toBe('occupied');

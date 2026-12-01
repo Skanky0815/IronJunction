@@ -80,7 +80,7 @@ it('wartet trotz Freigabeanforderung vor dem Signal bis der erkannte Fahrweg ges
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
   expect(c.target).not.toBeNull();
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([c.id]);
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head).distance).toBe(300);
   expect(validateSave(s)).toEqual(s);
@@ -157,7 +157,7 @@ it('übernimmt A–Gl4 beim Rangieren nach SpW-Freigabe automatisch und lässt A
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
   expect(c.target).not.toBeNull();
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([c.id]);
   expect(s.reservations[0].mode).toBe('shunt');
   expect(
     s.reservations[0].signals.every(

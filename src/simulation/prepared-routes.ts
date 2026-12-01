@@ -41,6 +41,7 @@ export function buildPreparedRoute(
   edgeId: string,
   distance: number,
   planSwitches = false,
+  usedBy?: string,
 ): PreparedRoute {
   const c = preparedVehicle(s, signalId),
     edge = s.network.edges[edgeId];
@@ -75,7 +76,8 @@ export function buildPreparedRoute(
   // (1 m buffer gap), provided that position lies in the destination block.
   // Otherwise, and for every train route, the full route remains and the
   // admission check reports the occupied block.
-  if (c.movementMode === 'shunt') {
+  // A used route keeps its stored end; vehicles left inside it never shorten it.
+  if (c.movementMode === 'shunt' && !usedBy) {
     const free = clearance(s, c);
     if (free > 1e-7 && free < route.distance - 1e-7) {
       const stop = locate(s.network, c.path, c.head + free),
@@ -100,6 +102,7 @@ export function buildPreparedRoute(
     distance: stopDistance,
     path: route.legs,
     reservation,
+    ...(usedBy ? { usedBy } : {}),
   };
 }
 export function preparedMatches(
@@ -109,6 +112,8 @@ export function preparedMatches(
   p: PreparedRoute,
   planSwitches = false,
 ) {
+  // A used route (manual interlocking) never grants a further movement.
+  if (p.usedBy) return false;
   const sameMode = r.mode === p.reservation.mode;
   // A locked main-signal route can secure shunting via its associated ground
   // signal. The actual reservation is rebuilt in shunt mode, without main

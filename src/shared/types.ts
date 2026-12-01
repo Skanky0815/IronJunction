@@ -227,13 +227,16 @@ export type PreparedRoute = {
   distance: number;
   path: Leg[];
   reservation: RouteReservation;
+  // Manual interlocking: the route was taken over by this consist and stays
+  // locked after its passage until the player releases it (#21).
+  usedBy?: string;
 };
 export type GameState = {
   passenger?: PassengerTraffic;
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 19;
+  version: 20;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

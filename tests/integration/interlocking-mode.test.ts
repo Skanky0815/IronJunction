@@ -78,7 +78,7 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
   for (let i = 0; i < 100; i++) tick(s);
   expect(driver.head).toBeGreaterThan(head);
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([driver.id]);
   for (let i = 0; i < 30000 && driver.vehicleIds.length !== 1; i++) tick(s);
   expect(driver.vehicleIds).toEqual(['g8-01']);
   expect(s.freight!.phase).toBe('clearingWest');

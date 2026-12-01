@@ -915,7 +915,8 @@ test('prepare an infrastructure route without an order, save it and hand it to a
     .click();
   await point(page, 550, 350);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
-  await expect(page.getByTestId('prepared-route')).toHaveCount(0);
+  // Manual interlocking: the taken-over route stays locked as used (#21).
+  await expect(page.getByTestId('prepared-route')).toContainText('BEFAHREN');
   await expect(
     page.getByRole('button', { name: 'Fahrt F-c1 starten', exact: true }),
   ).toHaveCount(0);

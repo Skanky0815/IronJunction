@@ -395,7 +395,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 19;
+    s.version = 20;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -522,7 +522,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 19;
+    s.version = 20;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -622,7 +622,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 19;
+    s.version = 20;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -642,10 +642,16 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 19;
+    s.version = 20;
+  }
+  if (previousVersion === 19) {
+    // v20 adds used routes of the manual interlocking (`usedBy`).
+    if (s.preparedRoutes?.some((p) => 'usedBy' in p))
+      throw Error('Ungültige vorbereitete Fahrstraße.');
+    s.version = 20;
   }
   if (
-    s.version !== 19 &&
+    s.version !== 20 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
@@ -710,7 +716,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 19;
+    s.version = 20;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -754,11 +760,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 19;
+    s.version = 20;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 19;
+    s.version = 20;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -774,7 +780,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 19;
+  if (previousVersion === 9) s.version = 20;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -1075,10 +1081,28 @@ export function validateSave(value: unknown): GameState {
       preparedIds.has(p.id)
     )
       throw Error('Ungültige vorbereitete Fahrstraße.');
-    const expected = buildPreparedRoute(s, p.signalId, p.edgeId, p.distance);
+    if (
+      p.usedBy !== undefined &&
+      (typeof p.usedBy !== 'string' || s.interlockingMode !== 'manual')
+    )
+      throw Error('Ungültige vorbereitete Fahrstraße.');
+    const expected = buildPreparedRoute(
+      s,
+      p.signalId,
+      p.edgeId,
+      p.distance,
+      false,
+      p.usedBy,
+    );
     if (
       JSON.stringify(p) !== JSON.stringify(expected) ||
-      reservationConflict(s, p.reservation)
+      (p.usedBy
+        ? reservationConflict(
+            s,
+            { ...p.reservation, consistId: p.usedBy },
+            true,
+          )
+        : reservationConflict(s, p.reservation))
     )
       throw Error(
         'Manipulierte oder widersprüchliche vorbereitete Fahrstraße.',
@@ -1413,7 +1437,7 @@ export function validateSave(value: unknown): GameState {
   }
   if (previousVersion === 17 || previousVersion === 18) {
     s.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Bw';
-    s.version = 19;
+    s.version = 20;
     s.network.interlockings = structuredClone(
       currentBase.network.interlockings,
     );
@@ -1471,7 +1495,7 @@ export function validateSave(value: unknown): GameState {
       s.network.turnouts = buildTurnouts(s.network);
       s.network.crossings = findCrossings(s.network);
     }
-    s.version = 19;
+    s.version = 20;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );

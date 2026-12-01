@@ -19,6 +19,28 @@ export function allReservations(s: GameState) {
     ...(s.preparedRoutes ?? []).map((p) => p.reservation),
   ];
 }
+// Routes that authorize signals: a route already used by a passage in the
+// manual interlocking keeps its locks but grants no further movement.
+function authorizingReservations(s: GameState) {
+  return [
+    ...s.reservations,
+    ...(s.preparedRoutes ?? [])
+      .filter((p) => !p.usedBy)
+      .map((p) => p.reservation),
+  ];
+}
+// Resources held by others. A used route protects against every movement
+// except the consist that has passed it; its locked points stay unchanged.
+function otherReservations(s: GameState, consistId: string) {
+  return [
+    ...s.reservations.filter((x) => x.consistId !== consistId),
+    ...(s.preparedRoutes ?? [])
+      .filter(
+        (p) => p.usedBy !== consistId && p.reservation.consistId !== consistId,
+      )
+      .map((p) => p.reservation),
+  ];
+}
 export function switchOccupants(s: GameState, sw: Switch, except?: string) {
   const adjacent = [sw.stem, ...sw.branches];
   const layout = s.network.turnouts.find((t) => t.switchId === sw.id);
@@ -160,11 +182,16 @@ function intersects(
     Math.min(a.high, b.high) - Math.max(a.low, b.low) > -COUPLER_GAP + 1e-6
   );
 }
+// `resourcesOnly` skips vehicle occupation: a route already used in the
+// manual interlocking may contain the vehicles that passed it.
 export function reservationConflict(
   s: GameState,
   r: RouteReservation,
+  resourcesOnly = false,
 ): string | null {
-  const occupied = occupancy(s).filter((o) => o.consistId !== r.consistId);
+  const occupied = resourcesOnly
+    ? []
+    : occupancy(s).filter((o) => o.consistId !== r.consistId);
   for (const section of r.sections) {
     if (
       occupied.some(
@@ -172,9 +199,7 @@ export function reservationConflict(
       )
     )
       return `Gleis ${s.network.edges[section.edgeId].name} ist belegt.`;
-    for (const other of allReservations(s).filter(
-      (x) => x.consistId !== r.consistId,
-    ))
+    for (const other of otherReservations(s, r.consistId))
       if (
         other.sections.some(
           (o) => o.edgeId === section.edgeId && intersects(section, o),
@@ -184,12 +209,10 @@ export function reservationConflict(
   }
   for (const lock of r.switches) {
     const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
-    if (switchOccupants(s, sw, r.consistId).length)
+    if (!resourcesOnly && switchOccupants(s, sw, r.consistId).length)
       return `${sw.id}: Weichenbereich belegt.`;
-    const other = allReservations(s).find(
-      (x) =>
-        x.consistId !== r.consistId &&
-        x.switches.some((l) => l.switchId === lock.switchId),
+    const other = otherReservations(s, r.consistId).find((x) =>
+      x.switches.some((l) => l.switchId === lock.switchId),
     );
     if (other) return `${sw.id}: Fahrstraßenkonflikt mit ${other.id}.`;
   }
@@ -202,12 +225,10 @@ export function reservationConflict(
   }
   for (const lock of r.crossings) {
     const crossing = s.network.crossings.find((c) => c.id === lock.crossingId)!;
-    if (crossingOccupants(s, crossing, r.consistId).length)
+    if (!resourcesOnly && crossingOccupants(s, crossing, r.consistId).length)
       return `${crossing.id}: Kreuzungsbereich belegt.`;
-    const other = allReservations(s).find(
-      (x) =>
-        x.consistId !== r.consistId &&
-        x.crossings.some((l) => l.crossingId === lock.crossingId),
+    const other = otherReservations(s, r.consistId).find((x) =>
+      x.crossings.some((l) => l.crossingId === lock.crossingId),
     );
     if (other) return `${crossing.id}: Fahrstraßenkonflikt mit ${other.id}.`;
   }
@@ -271,9 +292,15 @@ export function acquireReservation(s: GameState, c: Consist, prepared = false) {
     reservation,
   );
   if (conflict) throw Error(conflict);
-  s.preparedRoutes = (s.preparedRoutes ?? []).filter(
-    (p) => !matching.includes(p),
-  );
+  // Automatic interlocking: the movement takes the prepared route over and
+  // releases it progressively. Manual interlocking: the route stays locked
+  // as used route until the player releases it (#21).
+  if (s.interlockingMode === 'manual')
+    for (const p of matching) p.usedBy = c.id;
+  else
+    s.preparedRoutes = (s.preparedRoutes ?? []).filter(
+      (p) => !matching.includes(p),
+    );
   s.reservations = [
     ...s.reservations.filter((r) => r.consistId !== c.id),
     reservation,
@@ -288,13 +315,14 @@ export function cancelReservation(s: GameState, c: Consist) {
 
 export function signalHasRoute(s: GameState, id: string) {
   return (
-    allReservations(s).some(
+    authorizingReservations(s).some(
       (r) =>
         (r.phase === 'set' || r.phase === 'active') &&
         r.signals.some((a) => a.signalId === id),
     ) ||
     s.preparedRoutes.some(
       (p) =>
+        !p.usedBy &&
         p.reservation.mode === 'train' &&
         associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
     )
@@ -321,7 +349,7 @@ export function signalAspect(
   if (combinedMain && signalAspect(s, combinedMain.id) !== 'halt')
     return 'proceed';
   if (!signal.enabled) return 'halt';
-  const route = allReservations(s).find(
+  const route = authorizingReservations(s).find(
     (r) =>
       (r.phase === 'active' || r.phase === 'set') &&
       r.signals.some(
@@ -336,6 +364,7 @@ export function signalAspect(
     return signal.kind === 'ground' &&
       s.preparedRoutes.some(
         (p) =>
+          !p.usedBy &&
           p.reservation.mode === 'train' &&
           associatedGroundSignals(s, p.signalId).some((sig) => sig.id === id),
       )

@@ -65,7 +65,7 @@ it('wartet manuell am roten Rangiersignal und übernimmt nach Freigabe eine pass
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
   expect(c.target).not.toBeNull();
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([c.id]);
   expect(s.reservations[0].phase).toBe('active');
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head).distance).toBe(300);

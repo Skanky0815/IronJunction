@@ -213,7 +213,13 @@ export function applyCommand(
       const route = s.preparedRoutes.find((p) => p.id === command.routeId);
       if (!route) throw Error('Vorbereitete Fahrstraße nicht gefunden.');
       s.preparedRoutes = s.preparedRoutes.filter((p) => p !== route);
-      emit(s, `${route.id}: vorbereitete Fahrstraße aufgelöst.`, 'success');
+      emit(
+        s,
+        route.usedBy
+          ? `${route.id}: befahrene Fahrstraße aufgelöst.`
+          : `${route.id}: vorbereitete Fahrstraße aufgelöst.`,
+        'success',
+      );
       return;
     }
     if (command.type === 'pause') {

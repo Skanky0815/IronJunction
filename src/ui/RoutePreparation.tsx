@@ -81,7 +81,7 @@ export function RoutePreparation({
                   })
                   .join(
                     ', ',
-                  )} · ${existing ? 'Gesperrt; klicken zum Auflösen' : active ? 'Fahrt hat den Fahrweg übernommen' : (reason ?? 'Weichenlage erkannt; klicken zum Sperren')}`}
+                  )} · ${existing?.usedBy ? `Befahren durch ${existing.usedBy}; bleibt gesperrt bis zum Auflösen (klicken)` : existing ? 'Gesperrt; klicken zum Auflösen' : active ? 'Fahrt hat den Fahrweg übernommen' : (reason ?? 'Weichenlage erkannt; klicken zum Sperren')}`}
                 disabled={!!active || !!reason}
                 aria-label={
                   existing
@@ -106,15 +106,17 @@ export function RoutePreparation({
                 <span className="route-switch-handle" />
                 <b>{label}</b>
                 <small>
-                  {existing
-                    ? 'GESPERRT'
-                    : active
-                      ? 'IN FAHRT'
-                      : !current
-                        ? 'WEICHEN'
-                        : reason
-                          ? 'BELEGT'
-                          : 'FREI'}
+                  {existing?.usedBy
+                    ? 'BEFAHREN'
+                    : existing
+                      ? 'GESPERRT'
+                      : active
+                        ? 'IN FAHRT'
+                        : !current
+                          ? 'WEICHEN'
+                          : reason
+                            ? 'BELEGT'
+                            : 'FREI'}
                 </small>
               </button>
             </div>

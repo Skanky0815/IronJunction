@@ -47,7 +47,7 @@ it('übernimmt die vorbereitete Fahrstraße atomar in eine passende spätere Fah
     distance: 250,
   });
   applyCommand(s, { type: 'setRoute', consistId: 'c1' });
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual(['c1']);
   expect(s.reservations[0].phase).toBe('set');
   expect(switchLockReason(s, 'W01')).toContain('F-c1');
   expect(s.consists[0].head).toBe(160);
