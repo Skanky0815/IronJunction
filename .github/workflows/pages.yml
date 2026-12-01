@@ -17,6 +17,19 @@ env:
   PLAYWRIGHT_VERSION: 1.65.1
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        run: node scripts/ci-changes.mjs
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+
   validate:
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +54,8 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.shard }}/2)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -75,7 +90,10 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name != 'pull_request' && !cancelled() &&
+      needs.validate.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
     needs: [validate, e2e]
     runs-on: ubuntu-latest
     permissions:
