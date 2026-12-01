@@ -150,6 +150,35 @@ export function validateSave(value: unknown): GameState {
   const previousVersion = (value as { version?: number } | null)?.version;
   const currentBase = createWorld();
   const base = structuredClone(currentBase);
+  if (typeof previousVersion === 'number' && previousVersion <= 10) {
+    base.network.signals = base.network.signals.filter(
+      (sig) => sig.id !== 'Vn',
+    );
+    const n = base.network.signals.find((sig) => sig.id === 'N')!;
+    n.interlockingId = 'Ai';
+    n.name = 'Einfahrt Industrie';
+    base.network.interlockings.find((box) => box.id === 'Fo')!.switchIds = [
+      'W03',
+      'W04',
+      'W09',
+    ];
+    base.network.interlockings.find((box) => box.id === 'Fo')!.point = {
+      x: 1050,
+      y: 375,
+    };
+    base.network.interlockings.splice(2, 0, {
+      id: 'Ai',
+      name: 'Anschlüsse Industrie',
+      point: { x: 1320, y: 320 },
+      switchIds: [],
+    });
+    for (const sig of base.network.signals)
+      if (['SpS', 'SpM'].includes(sig.id)) sig.interlockingId = 'Ai';
+    base.network.interlockings.find((box) => box.id === 'Ai')!.switchIds = [
+      'W05',
+      'W06',
+    ];
+  }
   if (typeof previousVersion === 'number' && previousVersion <= 9) {
     base.network.signals = base.network.signals.filter(
       (sig) => !['Q', 'P1', 'Q1'].includes(sig.id),
@@ -288,7 +317,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 10;
+    s.version = 11;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -415,7 +444,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 10;
+    s.version = 11;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -515,7 +544,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 10;
+    s.version = 11;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -535,14 +564,15 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 10;
+    s.version = 11;
   }
   if (
-    s.version !== 10 &&
+    s.version !== 11 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
-    previousVersion !== 9
+    previousVersion !== 9 &&
+    previousVersion !== 10
   )
     throw Error('Nicht unterstützte Spielstandversion.');
   if (previousVersion === 5 || previousVersion === 6) {
@@ -594,7 +624,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 10;
+    s.version = 11;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -638,11 +668,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 10;
+    s.version = 11;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 10;
+    s.version = 11;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -658,7 +688,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 10;
+  if (previousVersion === 9) s.version = 11;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -917,6 +947,7 @@ export function validateSave(value: unknown): GameState {
       if (
         !shape(w, { signalId: '', edgeId: '', distance: 0 }) ||
         !sig ||
+        sig.kind === 'distant' ||
         !s.network.edges[w.edgeId] ||
         w.distance < 0 ||
         w.distance > s.network.edges[w.edgeId].geometry.length ||
@@ -1294,22 +1325,27 @@ export function validateSave(value: unknown): GameState {
       )
         throw Error('Ungültiger Personenwagen.');
   }
-  if (typeof previousVersion === 'number' && previousVersion <= 9) {
+  if (typeof previousVersion === 'number' && previousVersion <= 10) {
+    const oldExits = previousVersion <= 9;
+    s.version = 11;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );
     s.network.signals = structuredClone(currentBase.network.signals);
+    s.network.interlockings = structuredClone(
+      currentBase.network.interlockings,
+    );
     for (const sig of s.network.signals)
       sig.enabled = enabled.get(sig.id) ?? sig.enabled;
     for (const c of s.consists)
-      if (c.signalWait?.signalId === 'P') {
+      if (oldExits && c.signalWait?.signalId === 'P') {
         const goal = c.signalWait;
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
         delete c.signalWait;
         c.status =
           'Signalstandort aktualisiert · Fahrauftrag bleibt vorgemerkt';
       }
-    if (s.preparedRoutes.some((p) => p.signalId === 'P')) {
+    if (oldExits && s.preparedRoutes.some((p) => p.signalId === 'P')) {
       s.events.push({
         id: s.nextId++,
         time: s.time,
@@ -1320,7 +1356,7 @@ export function validateSave(value: unknown): GameState {
       s.events = s.events.slice(-40);
     }
     s.preparedRoutes = s.preparedRoutes
-      .filter((p) => p.signalId !== 'P')
+      .filter((p) => !oldExits || p.signalId !== 'P')
       .map((p) => buildPreparedRoute(s, p.signalId, p.edgeId, p.distance));
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;

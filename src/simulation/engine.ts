@@ -481,6 +481,10 @@ export function applyCommand(
     if (command.type === 'signal') {
       const signal = s.network.signals.find((x) => x.id === command.signalId);
       if (!signal) throw Error('Unbekanntes Signal.');
+      if (signal.kind === 'distant')
+        throw Error(
+          `Vorsignal ${signal.id} folgt automatisch ${signal.distantFor}.`,
+        );
       if (signalLocked(s, signal.id))
         throw Error(
           `Signal ${signal.id}: Signalhebel durch Fahrstraße verriegelt.`,

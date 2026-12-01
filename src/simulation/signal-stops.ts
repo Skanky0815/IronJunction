@@ -25,6 +25,7 @@ export function nextClosedSignal(
     const length = s.network.edges[leg.edgeId].geometry.length;
     for (const signal of s.network.signals) {
       if (
+        signal.kind === 'distant' ||
         (signal.enabled &&
           !(typeof forceHalt === 'function' ? forceHalt(signal) : forceHalt)) ||
         signal.position.edgeId !== leg.edgeId ||

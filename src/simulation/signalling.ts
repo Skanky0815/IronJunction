@@ -129,6 +129,8 @@ export function makeReservation(
       else r.crossings.push({ crossingId: crossing.id, releaseAt: exit });
     }
     for (const signal of s.network.signals) {
+      // Distant signals only announce; they never grant or withhold authority.
+      if (signal.kind === 'distant') continue;
       // Main signals govern train movements only. Ground signals protect both.
       if (c.movementMode === 'shunt' && signal.kind === 'semaphore') continue;
       if (
@@ -291,7 +293,14 @@ export function signalAspect(
   id: string,
 ): 'halt' | 'proceed' | 'diverging' {
   const signal = s.network.signals.find((x) => x.id === id);
-  if (!signal || !signal.enabled) return 'halt';
+  if (!signal) return 'halt';
+  if (signal.kind === 'distant') {
+    const main = s.network.signals.find(
+      (sig) => sig.id === signal.distantFor && sig.kind === 'semaphore',
+    );
+    return main && signalAspect(s, main.id) !== 'halt' ? 'proceed' : 'halt';
+  }
+  if (!signal.enabled) return 'halt';
   const route = allReservations(s).find(
     (r) =>
       (r.phase === 'active' || r.phase === 'set') &&

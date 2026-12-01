@@ -29,9 +29,13 @@ export function InterlockingPanel({
   onHover,
   onRouteHover,
 }: Props) {
-  const switches = interlockingConfiguration(state.network, box.id)!.switches;
+  const config = interlockingConfiguration(state.network, box.id)!;
+  const switches = config.switches;
   const localEdges = [
-    ...new Set(switches.flatMap((sw) => [sw.stem, ...sw.branches])),
+    ...new Set([
+      ...switches.flatMap((sw) => [sw.stem, ...sw.branches]),
+      ...config.signals.map((sig) => sig.position.edgeId),
+    ]),
   ];
   const routes = state.reservations.filter(
     (r) =>
@@ -63,51 +67,60 @@ export function InterlockingPanel({
         </button>
       </header>
       <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
-        <section className="points-unit">
-          <div className="lever-bank">
-            {switches.map((sw) => {
-              const reversed = sw.active === sw.branches[1],
-                reason = switchLockReason(state, sw.id);
-              return (
-                <button
-                  key={sw.id}
-                  onPointerEnter={() => onHover({ kind: 'switch', id: sw.id })}
-                  onPointerLeave={() => onHover(null)}
-                  onFocus={() => onHover({ kind: 'switch', id: sw.id })}
-                  onBlur={() => onHover(null)}
-                  className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
-                  disabled={!!reason}
-                  title={reason ? `Gesperrt: ${reason}` : `${sw.id} umlegen`}
-                  aria-label={`Hebel ${sw.id} umlegen`}
-                  aria-pressed={reversed}
-                  onClick={() => command({ type: 'switch', switchId: sw.id })}
-                >
-                  <span className="lever-position">{reversed ? '−' : '+'}</span>
-                  <MechanicalLeverGraphic color="#426778" reversed={reversed} />
-                  <b>{sw.id}</b>
-                  <small>
-                    {reason
-                      ? 'VERRIEGELT'
-                      : reversed
-                        ? 'UMGELEGT'
-                        : 'GRUNDSTELLUNG'}
-                  </small>
-                  <span className="lever-mini">
-                    <TurnoutDiagram
-                      sw={sw}
-                      side={
-                        state.network.turnouts.find(
-                          (t) => t.switchId === sw.id,
-                        )!.side
-                      }
-                      locked={!!reason}
+        {switches.length > 0 && (
+          <section className="points-unit">
+            <div className="lever-bank">
+              {switches.map((sw) => {
+                const reversed = sw.active === sw.branches[1],
+                  reason = switchLockReason(state, sw.id);
+                return (
+                  <button
+                    key={sw.id}
+                    onPointerEnter={() =>
+                      onHover({ kind: 'switch', id: sw.id })
+                    }
+                    onPointerLeave={() => onHover(null)}
+                    onFocus={() => onHover({ kind: 'switch', id: sw.id })}
+                    onBlur={() => onHover(null)}
+                    className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
+                    disabled={!!reason}
+                    title={reason ? `Gesperrt: ${reason}` : `${sw.id} umlegen`}
+                    aria-label={`Hebel ${sw.id} umlegen`}
+                    aria-pressed={reversed}
+                    onClick={() => command({ type: 'switch', switchId: sw.id })}
+                  >
+                    <span className="lever-position">
+                      {reversed ? '−' : '+'}
+                    </span>
+                    <MechanicalLeverGraphic
+                      color="#426778"
+                      reversed={reversed}
                     />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                    <b>{sw.id}</b>
+                    <small>
+                      {reason
+                        ? 'VERRIEGELT'
+                        : reversed
+                          ? 'UMGELEGT'
+                          : 'GRUNDSTELLUNG'}
+                    </small>
+                    <span className="lever-mini">
+                      <TurnoutDiagram
+                        sw={sw}
+                        side={
+                          state.network.turnouts.find(
+                            (t) => t.switchId === sw.id,
+                          )!.side
+                        }
+                        locked={!!reason}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <section className="signals-unit">
           <SignalLeverBank
             compact

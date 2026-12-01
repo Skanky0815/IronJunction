@@ -58,7 +58,8 @@ export type Interlocking = {
 export type Signal = {
   id: string;
   name: string;
-  kind: 'semaphore' | 'ground';
+  kind: 'semaphore' | 'ground' | 'distant';
+  distantFor?: string;
   position: TrackPosition;
   interlockingId: string;
   enabled: boolean;
@@ -231,7 +232,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 10;
+  version: 11;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

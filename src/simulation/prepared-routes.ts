@@ -13,6 +13,8 @@ export function associatedGroundSignals(s: GameState, signalId: string) {
 export function preparedVehicle(s: GameState, signalId: string): Consist {
   const signal = s.network.signals.find((sig) => sig.id === signalId);
   if (!signal) throw Error('Unbekanntes Startsignal.');
+  if (signal.kind === 'distant')
+    throw Error('Vorsignale stellen keine Fahrstraße frei.');
   return {
     id: `V-${signalId}`,
     vehicleIds: [],

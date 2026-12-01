@@ -9,6 +9,8 @@ import {
 } from '../simulation/signalling';
 export function signalLabel(s: GameState, signal: Signal) {
   const a = signalAspect(s, signal.id);
+  if (signal.kind === 'distant')
+    return a === 'halt' ? '9 · Halt erwarten' : '10 · Fahrt erwarten';
   return signal.kind === 'ground'
     ? a === 'halt'
       ? '14 · Gleis gesperrt'
@@ -67,6 +69,50 @@ export function SignalPreview({
           <circle cx="78" cy="44" r="5" fill="#3e5144" />
           <path d="M65 143H95" stroke="#7c7763" strokeWidth="5" />
         </>
+      ) : signal.kind === 'distant' ? (
+        <>
+          <path d="M80 143V30" stroke="#eee9da" strokeWidth="6" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M77 ${128 - i * 18}h6v-8h-6Z`} fill="#9b5140" />
+          ))}
+          <rect
+            x="67"
+            y="92"
+            width="26"
+            height="26"
+            fill="#faf8e8"
+            stroke="#3f473e"
+            strokeWidth="2"
+          />
+          <path
+            d="M72 97L88 113M88 97L72 113"
+            stroke="#354234"
+            strokeWidth="3"
+          />
+          <ellipse
+            cx="80"
+            cy="55"
+            rx="25"
+            ry={clear ? 3 : 25}
+            fill="#faf8e8"
+            stroke="#343d33"
+            strokeWidth="2"
+            style={{ transition: 'ry .65s ease' }}
+          />
+          <ellipse
+            cx="80"
+            cy="55"
+            rx="20"
+            ry={clear ? 1.5 : 20}
+            fill="#e2bd43"
+            stroke="#343d33"
+            strokeWidth="3"
+            style={{ transition: 'ry .65s ease' }}
+          />
+          <circle cx="55" cy="77" r="4" fill={clear ? '#6e9660' : '#bfa14b'} />
+          <circle cx="106" cy="40" r="4" fill={clear ? '#6e9660' : '#bfa14b'} />
+          <path d="M66 143H94" stroke="#716f5d" strokeWidth="5" />
+        </>
       ) : (
         <>
           <path d="M81 143V83" stroke="#60715c" strokeWidth="9" />
@@ -113,9 +159,12 @@ export function SignalPanel({
   focus: () => void;
   select: (s: Selection) => void;
 }) {
+  const automatic = signal.kind === 'distant';
   const locked = signalLocked(state, signal.id);
   const missingRoute =
-    state.interlockingMode === 'manual' && !signalHasRoute(state, signal.id);
+    !automatic &&
+    state.interlockingMode === 'manual' &&
+    !signalHasRoute(state, signal.id);
   return (
     <div className="panel-content signal-panel">
       <span className="type-pill">PREUSSISCH GEPRÄGT · UM 1920</span>
@@ -124,7 +173,9 @@ export function SignalPanel({
           ? 'Gruppenausfahrsignal'
           : signal.kind === 'semaphore'
             ? 'Formhauptsignal'
-            : 'Gleissperrsignal'}{' '}
+            : automatic
+              ? 'Formvorsignal'
+              : 'Gleissperrsignal'}{' '}
         {signal.id}
       </h2>
       <p className="panel-description">
@@ -146,22 +197,26 @@ export function SignalPanel({
         <Flag size={16} />
         <span>
           <b>
-            {missingRoute
-              ? 'Fahrstraße noch nicht gesperrt'
-              : signal.enabled
-                ? 'Freigabe bei gültiger Fahrstraße angefordert'
-                : 'Halt angefordert'}
+            {automatic
+              ? `Folgt automatisch Hauptsignal ${signal.distantFor}`
+              : missingRoute
+                ? 'Fahrstraße noch nicht gesperrt'
+                : signal.enabled
+                  ? 'Freigabe bei gültiger Fahrstraße angefordert'
+                  : 'Halt angefordert'}
           </b>
           <small>
-            {locked
-              ? 'Signalhebel durch Fahrstraße verriegelt'
-              : 'Ohne gültige Fahrstraße bleibt das Signal in Haltstellung'}
+            {automatic
+              ? 'Eigenständiges zweibegriffiges Vorsignal; kein Haltpunkt und kein Bedienhebel.'
+              : locked
+                ? 'Signalhebel durch Fahrstraße verriegelt'
+                : 'Ohne gültige Fahrstraße bleibt das Signal in Haltstellung'}
           </small>
         </span>
       </div>
       <button
         className="primary full"
-        disabled={locked || missingRoute}
+        disabled={automatic || locked || missingRoute}
         onClick={() =>
           command({
             type: 'signal',
@@ -171,11 +226,13 @@ export function SignalPanel({
         }
       >
         {locked ? <LockKeyhole size={15} /> : <Flag size={15} />}
-        {missingRoute
-          ? 'Fahrstraße zuerst sperren'
-          : signal.enabled
-            ? 'Signal sperren'
-            : 'Signal freigeben'}
+        {automatic
+          ? `Automatisch mit ${signal.distantFor}`
+          : missingRoute
+            ? 'Fahrstraße zuerst sperren'
+            : signal.enabled
+              ? 'Signal sperren'
+              : 'Signal freigeben'}
       </button>
       <button className="secondary full geometry-focus" onClick={focus}>
         <Crosshair size={15} />
@@ -218,8 +275,9 @@ export function SignalLeverBank({
   command: (c: Command) => void;
   select: (s: Selection) => void;
 }) {
-  const signals =
-    interlockingConfiguration(state.network, interlockingId)?.signals ?? [];
+  const signals = (
+    interlockingConfiguration(state.network, interlockingId)?.signals ?? []
+  ).filter((sig) => sig.kind !== 'distant');
   return (
     <>
       {!compact && (

@@ -5,7 +5,7 @@ import { buildPreparedRoute } from './prepared-routes';
 // Follow only the currently connected rail; never plan or move a turnout here.
 export function detectRoute(s: GameState, signalId: string) {
   const signal = s.network.signals.find((sig) => sig.id === signalId);
-  if (!signal) return null;
+  if (!signal || signal.kind === 'distant') return null;
   let leg: Leg = {
     edgeId: signal.position.edgeId,
     direction: signal.position.direction,
@@ -78,6 +78,7 @@ export function routeCatalog(
   ]);
   for (const signal of interlockingConfiguration(network, interlockingId)
     ?.signals ?? []) {
+    if (signal.kind === 'distant') continue;
     const visit = (path: Leg[]) => {
       const previous = path[path.length - 1];
       for (const leg of transitions(network, previous, true)) {

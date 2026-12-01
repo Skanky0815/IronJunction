@@ -16,7 +16,7 @@ Falkenried besitzt eine gerade Durchfahrt mit Bahnsteig und Wasserkran, drei par
 
 Die Fahrstraßenbox besitzt keine Auswahlfelder mehr. Aus den aktuellen Weichenlagen werden durchgehende Wege je Signal erkannt und direkt als **Signal → Gleis** angezeigt. Ein Sperrknopf verriegelt den gerade eingestellten Weg nach erneuter autoritativer Prüfung. Dabei wird keine Weiche umgestellt. Erst danach lässt sich das zugehörige Signal freigeben. Das Startsignal bleibt nach dem Sperren zunächst auf Halt. Im manuellen Modus warten Fahraufträge bis zur verriegelten Fahrstraße und Signalfreigabe. Die Automatik bleibt verfügbar. Spielstandformat v10 bleibt unverändert.
 
-Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenhebel und Signalhebel stehen nebeneinander, rechts davon kompakte Fahrstraßenschalter wie N – Gl1. Die örtlichen Hebelbänke werden über Fw/Fo/Ai/Bw gewechselt. Bei wenig Platz ist die Leiste seitlich scrollbar. Die Leiste und die automatische Fahrwegerkennung sind im Browser geprüft.
+Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenhebel und Signalhebel stehen nebeneinander, rechts davon kompakte Fahrstraßenschalter wie N – Gl1. Die örtlichen Hebelbänke werden über Fw/Fo/Bw gewechselt. Bei wenig Platz ist die Leiste seitlich scrollbar. Die Leiste und die automatische Fahrwegerkennung sind im Browser geprüft.
 
 Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsignal SpW zur Freigabe. A – Gl2 sperren macht beide Hebel bedienbar; beide bleiben zunächst auf Halt und können einzeln freigegeben werden. Unbeteiligte Signale bleiben gesperrt. Beim Auflösen entfällt auch die Freigabegrundlage von SpW.
 
@@ -38,9 +38,9 @@ Das Modell trennt Stellwerkszuordnung, möglichen Fahrweg, eingestellte Weichenl
 
 ## Einheitliche Stellwerke und kompakte Bedienung
 
-Fw, Fo, Ai und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
+Fw, Fo und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
 
-Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen. Zusätzliche Gruppenüberschriften sowie die unteren Frei-Anzeigen entfallen; den Platz nutzen größere Hebel und Tasten. Zeit, Pause/Tempo und Log stehen oben rechts neben Handbuch statt in einer unteren Statusleiste. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Ai/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Auch Gleisnamen verwenden feste, normale Bildschirmschrift und erhalten beim Herauszoomen Mindestabstände zwischen den Zeilen. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
+Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen. Zusätzliche Gruppenüberschriften sowie die unteren Frei-Anzeigen entfallen; den Platz nutzen größere Hebel und Tasten. Zeit, Pause/Tempo und Log stehen oben rechts neben Handbuch statt in einer unteren Statusleiste. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Auch Gleisnamen verwenden feste, normale Bildschirmschrift und erhalten beim Herauszoomen Mindestabstände zwischen den Zeilen. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
 
 ## Korrektur: Ausfahrsignale
 
@@ -105,4 +105,8 @@ Das öffentliche Repository liegt unter https://github.com/Skanky0815/IronJuncti
 
 ## Bewusste Grenzen
 
-Kein Gleiseditor, keine DKW/EKW, Klothoiden oder Überhöhung. Keine vollständigen Signalblöcke, Vorsignale, Flankenschutz oder mechanischen Verschlussregister. Historische Fahrzeuge und Signale sind stilisiert. Dampfkreislauf, Haftung, Bremsleitungsverzögerung, Wirtschaft und automatische Rangierplanung bleiben vereinfacht oder offen. Archivierte Fahrzeuge bleiben im Spielstand; es gibt noch keine Archivbereinigung.
+Kein Gleiseditor, keine DKW/EKW, Klothoiden oder Überhöhung. Keine vollständigen Signalblöcke, durchgängigen Vorsignalketten, Flankenschutz oder mechanischen Verschlussregister. Historische Fahrzeuge und Signale sind stilisiert. Dampfkreislauf, Haftung, Bremsleitungsverzögerung, Wirtschaft und automatische Rangierplanung bleiben vereinfacht oder offen. Archivierte Fahrzeuge bleiben im Spielstand; es gibt noch keine Archivbereinigung.
+
+## Einfahrt Ost und Vorsignal (0.12)
+
+Fo übernimmt N, W05/W06 und die Industrie-Sperrsignale SpS/SpM. Ai entfällt; Fo steht weiter östlich neben dem Gleis. Vn steht 250 m vor N und folgt dessen Fahrtbild automatisch: aufrechte gelbe Scheibe bei Halt erwarten, waagerecht weggeklappte Scheibe bei Fahrt erwarten. Das zweibegriffige Formvorsignal besitzt keinen Hebel, keine eigene Fahrstraße und löst keinen Signalhalt aus. Spielstände v10 werden nach v11 übernommen; Fahrzeugpositionen und bestehende Fahrstraßen bleiben erhalten.

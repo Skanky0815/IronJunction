@@ -25,11 +25,14 @@ export function drawSignals(
     const p = signalPoint(s.network, signal),
       aspect = signalAspect(s, signal.id),
       clear = aspect !== 'halt';
-    const targets = [
-      clear ? -Math.PI / 4 : 0,
-      aspect === 'diverging' ? -Math.PI / 4 : Math.PI / 2,
-      clear ? -Math.PI / 4 : 0,
-    ];
+    const targets =
+      signal.kind === 'distant'
+        ? [clear ? Math.PI / 2 : 0, 0, 0]
+        : [
+            clear ? -Math.PI / 4 : 0,
+            aspect === 'diverging' ? -Math.PI / 4 : Math.PI / 2,
+            clear ? -Math.PI / 4 : 0,
+          ];
     let cached = drawing.get(signal.id);
     if (!cached) {
       cached = { graphic: new Graphics(), angles: [...targets] };
@@ -44,7 +47,30 @@ export function drawSignals(
     g.position.set(p.x, p.y);
     if (selection?.kind === 'signal' && selection.id === signal.id)
       g.roundRect(-2, -9, 8, 10, 1).stroke({ color: 0xf5d17f, width: 0.3 });
-    if (signal.kind === 'semaphore') {
+    if (signal.kind === 'distant') {
+      g.moveTo(0, 0).lineTo(0, -5.7).stroke({ color: 0xe9e6d7, width: 0.35 });
+      for (let y = -5; y < 0; y += 1)
+        g.moveTo(0, y)
+          .lineTo(0, y + 0.45)
+          .stroke({ color: 0x9b5140, width: 0.36 });
+      g.rect(-0.65, -2.5, 1.3, 1.3)
+        .fill(0xfaf8e8)
+        .stroke({ color: 0x3f473e, width: 0.12 });
+      g.moveTo(-0.45, -2.3)
+        .lineTo(0.45, -1.4)
+        .moveTo(0.45, -2.3)
+        .lineTo(-0.45, -1.4)
+        .stroke({ color: 0x354234, width: 0.13 });
+      const fold = Math.abs(Math.cos(cached.angles[0]));
+      g.ellipse(0, -5.4, 1.1, Math.max(0.1, 1.1 * fold))
+        .fill(0xfaf8e8)
+        .stroke({ color: 0x343d33, width: 0.1 });
+      g.ellipse(0, -5.4, 0.84, Math.max(0.05, 0.84 * fold))
+        .fill(0xe2bd43)
+        .stroke({ color: 0x343d33, width: 0.14 });
+      g.circle(-1.35, -4.3, 0.17).fill(clear ? 0x6e9660 : 0xbfa14b);
+      g.circle(1.35, -6.2, 0.17).fill(clear ? 0x6e9660 : 0xbfa14b);
+    } else if (signal.kind === 'semaphore') {
       g.moveTo(-0.25, 0)
         .lineTo(-0.25, -8)
         .lineTo(0.25, -8)

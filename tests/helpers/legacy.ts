@@ -18,7 +18,35 @@ export function oldAuthorities(s: GameState) {
     return full;
   });
 }
+export function oldEntranceSignals(s: GameState) {
+  s.network.signals = s.network.signals.filter((sig) => sig.id !== 'Vn');
+  const n = s.network.signals.find((sig) => sig.id === 'N')!;
+  n.interlockingId = 'Ai';
+  n.name = 'Einfahrt Industrie';
+  s.network.interlockings.find((box) => box.id === 'Fo')!.switchIds = [
+    'W03',
+    'W04',
+    'W09',
+  ];
+  s.network.interlockings.find((box) => box.id === 'Fo')!.point = {
+    x: 1050,
+    y: 375,
+  };
+  s.network.interlockings.splice(2, 0, {
+    id: 'Ai',
+    name: 'Anschlüsse Industrie',
+    point: { x: 1320, y: 320 },
+    switchIds: [],
+  });
+  for (const sig of s.network.signals)
+    if (['SpS', 'SpM'].includes(sig.id)) sig.interlockingId = 'Ai';
+  s.network.interlockings.find((box) => box.id === 'Ai')!.switchIds = [
+    'W05',
+    'W06',
+  ];
+}
 export function oldExitSignals(s: GameState) {
+  oldEntranceSignals(s);
   s.network.signals = s.network.signals.filter(
     (sig) => !['Q', 'P1', 'Q1'].includes(sig.id),
   );

@@ -158,13 +158,22 @@ test('mechanical interlocking groups show positions and enforce route locks', as
     page.getByRole('img', { name: 'W01: − Abzweig', exact: true }),
   ).toBeVisible();
   await page
-    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Anschlüsse Industrie', exact: true }),
+    page.getByRole('heading', { name: 'Falkenried Ost', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Hebel W05 umlegen' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Signalhebel Vn umlegen', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Signalhebel N umlegen', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   await page
@@ -615,7 +624,7 @@ test('manual station operation takes G8.1 from the first signal through a set an
     .getByRole('button', { name: 'Hebel W09 umlegen', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await page
     .getByRole('button', { name: 'Fahrstraße ab N sperren', exact: true })

@@ -5,6 +5,7 @@ export type SignalStation = {
   interlockingId: string;
   mainSignalId?: string;
   shuntSignalIds: string[];
+  distantSignalIds: string[];
 };
 
 // Explicit links replace geometric proximity as a source of authority. Other
@@ -21,7 +22,7 @@ export function signalStations(
   const stations: SignalStation[] = [];
   const assigned = new Set<string>();
   for (const signal of network.signals) {
-    if (assigned.has(signal.id)) continue;
+    if (assigned.has(signal.id) || signal.kind === 'distant') continue;
     if (jointStations.some((site) => site.shuntSignalIds.includes(signal.id)))
       continue;
     const joint = jointStations.find((site) => site.mainSignalId === signal.id);
@@ -37,10 +38,22 @@ export function signalStations(
       interlockingId: signal.interlockingId,
       mainSignalId: signal.kind === 'semaphore' ? signal.id : undefined,
       shuntSignalIds,
+      distantSignalIds: [],
     };
     stations.push(site);
     assigned.add(signal.id);
     for (const id of shuntSignalIds) assigned.add(id);
+  }
+  for (const signal of network.signals.filter(
+    (sig) => sig.kind === 'distant',
+  )) {
+    const site = stations.find(
+      (site) => site.mainSignalId === signal.distantFor,
+    );
+    if (site) {
+      site.distantSignalIds.push(signal.id);
+      assigned.add(signal.id);
+    }
   }
   // Legacy networks can lack a main signal. Keep their ground signal usable.
   for (const signal of network.signals)
@@ -48,7 +61,8 @@ export function signalStations(
       stations.push({
         id: signal.id,
         interlockingId: signal.interlockingId,
-        shuntSignalIds: [signal.id],
+        shuntSignalIds: signal.kind === 'ground' ? [signal.id] : [],
+        distantSignalIds: signal.kind === 'distant' ? [signal.id] : [],
       });
   return interlockingId
     ? stations.filter((site) => site.interlockingId === interlockingId)
@@ -58,7 +72,9 @@ export function signalStations(
 export function stationForSignal(network: Network, signalId: string) {
   return signalStations(network).find(
     (site) =>
-      site.mainSignalId === signalId || site.shuntSignalIds.includes(signalId),
+      site.mainSignalId === signalId ||
+      site.shuntSignalIds.includes(signalId) ||
+      site.distantSignalIds.includes(signalId),
   );
 }
 export function stationGroundSignals(
@@ -85,6 +101,7 @@ export function interlockingConfiguration(network: Network, id: string) {
       .flatMap((site) => [
         ...(site.mainSignalId ? [site.mainSignalId] : []),
         ...site.shuntSignalIds,
+        ...site.distantSignalIds,
       ])
       .map((id) => network.signals.find((sig) => sig.id === id)!),
   };

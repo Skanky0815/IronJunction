@@ -61,7 +61,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     const before = structuredClone(old),
       loaded = validateSave(old);
     expect(old).toEqual(before);
-    expect(loaded.version).toBe(10);
+    expect(loaded.version).toBe(11);
     expect(loaded.interlockingMode).toBe('automatic');
     expect(loaded.consists).toEqual(s.consists);
     expect(loaded.orders).toHaveLength(12);
@@ -101,13 +101,15 @@ describe('automatische Übergabe mit G 8.1', () => {
     for (let i = 0; i < 200; i++) tick(s);
     const old = { ...structuredClone(s), version: 4 };
     oldNetworkSignals(old as unknown as GameState);
+    for (const box of old.network.interlockings)
+      box.point = points[box.id as keyof typeof points];
     oldAuthorities(old as unknown as GameState);
     for (const v of Object.values(old.vehicles)) {
       v.destination = null;
       v.orderId = null;
     }
     const migrated = validateSave(old);
-    expect(migrated.version).toBe(10);
+    expect(migrated.version).toBe(11);
     expect(migrated.consists).toEqual(s.consists);
     expect(migrated.network.edges.works).toBeUndefined();
     expect(migrated.network.crossings).toEqual([]);

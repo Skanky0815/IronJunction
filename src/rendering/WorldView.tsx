@@ -64,6 +64,8 @@ export function WorldView(props: Props) {
       s.kind,
       s.position,
       s.arms,
+      s.interlockingId,
+      s.distantFor,
     ]),
     boxes: props.state.network.interlockings,
   });
