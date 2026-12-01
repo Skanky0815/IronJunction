@@ -143,3 +143,36 @@ it('weist veränderte Gleismarker und ältere Spielstandversionen ab', () => {
     'nicht unterstützt',
   );
 });
+
+it.each([3e-5, 5])(
+  'begrenzt ein Fahrziel %s m hinter der Prellbock-Haltscheibe auf die Haltscheibe statt endlos zu warten',
+  (overshoot) => {
+    const s = createWorld(),
+      c = s.consists[0];
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    applyCommand(s, { type: 'reverse', consistId: c.id });
+    applyCommand(s, { type: 'switch', switchId: 'W07' });
+    const marker = stopBoard(s.network, 'depot', 1, ['bufferStop'])!;
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: c.id,
+      edgeId: 'depot',
+      distance: marker.position.distance + overshoot,
+    });
+    expect(c.journey).toEqual({
+      edgeId: 'depot',
+      distance: expect.closeTo(marker.position.distance, 6),
+    });
+    expect(s.events.map((e) => e.message).join(' ')).toContain(
+      'Fahrziel auf die Tafel begrenzt',
+    );
+    for (let i = 0; i < 20000 && c.journey; i++) tick(s);
+    expect(c.journey).toBeUndefined();
+    expect(c.status).toBe('Ziel erreicht');
+    expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(
+      marker.position.distance,
+      6,
+    );
+    expect(validateSave(s)).toEqual(s);
+  },
+);

@@ -3,6 +3,7 @@ import { applyCommand } from './engine';
 import { driveJourney } from './journeys';
 import { nextClosedSignal } from './signal-stops';
 import { cargoBusy } from './cargo';
+import { limitAhead, limitMessage } from './stop-markers';
 import { preparePoints, routeOperator } from './interlocking';
 import { automaticConsist } from './freight';
 import { locate, routeTo } from './track';
@@ -37,12 +38,20 @@ function guardOperator(s: GameState, c: Consist, automatic: boolean) {
   if (!automatic && automaticConsist(s, c) && !routeOperator(s, c))
     throw Error('Dieser Zug wird vom Streckendienst geführt.');
 }
-function checkJourneyPath(s: GameState, c: Consist, goal: Goal) {
+function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
   const front = locate(s.network, c.path, c.head);
   const path = routeTo(s.network, front, goal.edgeId, goal.distance, true);
   if (!path) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
   if (c.movementMode === 'train' && usesShuntingOnlyTrack(path.legs))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
+  const legs = [...c.path.slice(0, front.index), ...path.legs];
+  const end = c.head + path.distance;
+  const limit = limitAhead(s, legs, c.head, end, c.movementMode);
+  if (!limit) return { edgeId: goal.edgeId, distance: goal.distance };
+  if (limit.at <= c.head + 0.05) throw Error(limitMessage(limit.marker));
+  const stop = locate(s.network, legs, limit.at);
+  emit(s, `${limit.marker.name}: Fahrziel auf die Tafel begrenzt.`);
+  return { edgeId: stop.edgeId, distance: stop.distance };
 }
 export function driveTo(
   s: GameState,
@@ -55,11 +64,11 @@ export function driveTo(
   if (cargoBusy(s, c))
     throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
   const e = validTarget(s, command);
-  checkJourneyPath(s, c, command);
+  const goal = checkJourneyPath(s, c, command);
   cancelReservation(s, c);
   delete c.signalWait;
   c.stopReason = 'destination';
-  c.journey = { edgeId: command.edgeId, distance: command.distance };
+  c.journey = goal;
   c.plan = { ...c.journey };
   emit(
     s,
