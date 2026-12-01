@@ -1,0 +1,74 @@
+import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type { ScenarioName } from '../helpers/scenarios';
+
+export async function ready(page: Page) {
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-camera-scale',
+    /^[0-9]+(?:\.[0-9]+)?$/,
+  );
+}
+
+export async function point(page: Page, x: number, y: number) {
+  const map = page.getByTestId('world-map');
+  await ready(page);
+  await expect(map.locator('canvas')).toBeVisible();
+  const box = (await map.boundingBox())!;
+  const scale = Number(await map.getAttribute('data-camera-scale')),
+    tx = Number(await map.getAttribute('data-camera-x')),
+    ty = Number(await map.getAttribute('data-camera-y'));
+  const screenX = box.x + tx + x * scale,
+    screenY = box.y + ty + y * scale;
+  expect(
+    screenX,
+    `Gleisziel ${x}/${y} muss innerhalb der Karte liegen`,
+  ).toBeGreaterThan(box.x);
+  expect(screenX).toBeLessThan(box.x + box.width);
+  expect(screenY).toBeGreaterThan(box.y);
+  expect(screenY).toBeLessThan(box.y + box.height);
+  await page.mouse.click(screenX, screenY);
+}
+
+export async function dispatch(page: Page, x: number, y: number) {
+  const mode = page.getByLabel('Stellwerksbedienung');
+  if (await mode.isEnabled()) await mode.selectOption('automatic');
+  await point(page, x, y);
+}
+
+export async function selectVehicle(page: Page, name: string, count = 7) {
+  await page
+    .getByRole('button', { name: `Fahrzeuge ${count}`, exact: true })
+    .click();
+  await page.getByRole('button', { name, exact: true }).click();
+}
+
+export const T3 = 'Tenderlok T 3 K.P.E.V. T 3 · 6101';
+
+export async function loadScenario(page: Page, name: ScenarioName) {
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(async (scenario) => {
+    const url = '/tests/helpers/scenarios.ts';
+    const module = (await import(url)) as typeof import('../helpers/scenarios');
+    const snapshot = module.scenarios[scenario as ScenarioName]();
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('rail-freight', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('saves');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const database = request.result;
+        const transaction = database.transaction('saves', 'readwrite');
+        transaction.objectStore('saves').put(snapshot, 'slot-1');
+        transaction.oncomplete = () => {
+          database.close();
+          resolve();
+        };
+        transaction.onerror = () => reject(transaction.error);
+      };
+    });
+  }, name);
+  await page
+    .getByRole('button', { name: 'Spielstand laden', exact: true })
+    .click();
+  await expect(page.locator('.toast')).toContainText('geladen');
+}

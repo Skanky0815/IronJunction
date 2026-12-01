@@ -45,9 +45,9 @@ pnpm test:e2e
 pnpm build
 ```
 
-Vitest prüft Simulation und Spielstände, unter anderem den vollständigen Rangierablauf, Beschleunigungs-/Bremsgrenzen, kurze und lange Zielentfernungen, Kuppelhalt, Weichenfreigabe nach dem letzten Fahrzeug, abgewiesene Gegenfahrten, konfliktfreie parallele Fahrten, Ladearbeiten, Lokdienste und den vollständigen G8.1-Übergabeablauf. Playwright bedient zusätzlich die Hebelstellwerke, prüft Verriegelung/Freigabe und beobachtet die Betriebsbremsung bis zum Stillstand.
+Vitest prüft Simulation und Spielstände, unter anderem den vollständigen Rangierablauf, Beschleunigungs-/Bremsgrenzen, kurze und lange Zielentfernungen, Kuppelhalt, Weichenfreigabe nach dem letzten Fahrzeug, abgewiesene Gegenfahrten, konfliktfreie parallele Fahrten, Ladearbeiten, Lokdienste und den vollständigen G8.1-Übergabeablauf. Playwright prüft ausschließlich Bedienung, Verdrahtung UI → Command und Darstellung (`basics`, `interlocking`, `services`, `keyboard`, `vehicle-art`). Ausgangszustände mitten im Betrieb werden nicht erfahren, sondern mit `loadScenario` geladen: Die Szenarien in `tests/helpers/scenarios.ts` werden im Browser über den Vite-Server aus echten Commands aufgebaut, weil Node und Chrome die Gleisgeometrie bitweise minimal unterschiedlich berechnen und die strikte Netzprüfung einen in Node erzeugten Stand ablehnen würde. Mit `E2E_PORT` lässt sich der Port des Dev-Servers für parallele Läufe wählen.
 
-Der Workflow [pages.yml](.github/workflows/pages.yml) führt Typecheck, Lint, Formatprüfung, Unit-/Integrationstests und Build aus; die Browsertests laufen parallel dazu, auf vier Shards verteilt, im offiziellen Playwright-Container (`mcr.microsoft.com/playwright`, Version passend zum Lockfile, wird im Job geprüft). Pull Requests werden nur geprüft; nach erfolgreicher Prüfung beider Jobs auf `main` wird das Spiel auf GitHub Pages veröffentlicht. Bei einem Playwright-Update müssen Image-Tag und `PLAYWRIGHT_VERSION` in `pages.yml` mitgezogen werden.
+Der Workflow [pages.yml](.github/workflows/pages.yml) führt Typecheck, Lint, Formatprüfung, Unit-/Integrationstests und Build aus; die Browsertests laufen parallel dazu, auf zwei Shards verteilt, im offiziellen Playwright-Container (`mcr.microsoft.com/playwright`, Version passend zum Lockfile, wird im Job geprüft). Pull Requests werden nur geprüft; nach erfolgreicher Prüfung beider Jobs auf `main` wird das Spiel auf GitHub Pages veröffentlicht. Bei einem Playwright-Update müssen Image-Tag und `PLAYWRIGHT_VERSION` in `pages.yml` mitgezogen werden.
 
 ## Projektstruktur
 
@@ -71,6 +71,5 @@ Grafikstudien unter `outputs/` und temporäre Arbeitsdateien unter `work/` bleib
 - [Spielentwurf](docs/GAME_DESIGN.md)
 - [Aktueller Stand und Grenzen](docs/STATUS.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Implementierungsplan](docs/IMPLEMENTATION_PLAN.md)
 - [Historische Ausrichtung und Quellen](docs/HISTORICAL_REFERENCE.md)
 - [Architekturentscheidungen (ADR)](docs/adr/)

@@ -1,0 +1,386 @@
+import { test, expect } from '@playwright/test';
+import { T3, dispatch, point, ready } from './helpers';
+
+test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await ready(page);
+  await expect(
+    page.getByRole('heading', { name: 'Tenderlok T 3' }),
+  ).toBeVisible();
+  await expect(page.locator('.type-pill')).toContainText('DAMPFLOKOMOTIVE');
+  await expect(page.locator('.specs')).toContainText('Kohlevorrat');
+  await expect(page.locator('canvas')).toBeVisible();
+  const map = page.getByTestId('world-map'),
+    scale = await map.getAttribute('data-camera-scale');
+  const box = (await map.boundingBox())!;
+  const beforePan = await map.getAttribute('data-camera-x');
+  await page.mouse.move(box.x + 200, box.y + 400);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 260, box.y + 430, { steps: 6 });
+  await page.mouse.up();
+  expect(await map.getAttribute('data-camera-x')).not.toBe(beforePan);
+  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  expect(await map.getAttribute('data-camera-scale')).not.toBe(scale);
+  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByText('Simulation pausiert', { exact: false }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '4×', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: '4×', exact: true }),
+  ).toHaveClass('active');
+  await page.getByRole('button', { name: 'Spielstand speichern' }).click();
+  await expect(page.getByRole('status')).toContainText('gespeichert');
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: '1×', exact: true }),
+  ).toHaveClass('active');
+  await page.getByRole('button', { name: 'Spielstand laden' }).click();
+  await expect(
+    page.getByRole('button', { name: '4×', exact: true }),
+  ).toHaveClass('active');
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
+  await expect(
+    page.getByText('WEICHENGEOMETRIE', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Herzstück ab Spitze', { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .click();
+  await expect(page.locator('.switch-diagram')).toContainText(
+    'Westliche Gleisharfe',
+  );
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Dein Fahrzeugpark 07' }),
+  ).toBeVisible();
+  await point(page, 560, 350);
+  await expect(
+    page.getByRole('heading', { name: 'Gleis 1 · Durchfahrt' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await page
+    .getByRole('button', { name: 'Weiche im Detail', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-camera-scale', '6');
+  await expect(
+    page.getByRole('button', { name: 'Kreuzungen anzeigen' }),
+  ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('worker drives to parked wagons and couples through UI', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await page
+    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .click();
+  await page
+    .locator('.switch-list')
+    .getByRole('button')
+    .filter({ hasText: 'W02' })
+    .click();
+  await page
+    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.getByRole('button', { name: T3 }).click();
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 680, 338);
+  await expect(page.locator('.order-status')).toContainText(
+    'Halt vor belegtem Gleis',
+    { timeout: 20000 },
+  );
+  await page.getByRole('button', { name: 'Ankuppeln', exact: true }).click();
+  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
+  await page
+    .getByRole('button', { name: 'Richtung wechseln', exact: true })
+    .click();
+  await expect(
+    page.locator('.consist-list').getByRole('button').first(),
+  ).toContainText('T 3');
+  await page.getByRole('button', { name: 'Nach Fahrzeug 1 trennen' }).click();
+  await expect(page.locator('.consist-heading')).toContainText('1 Fzg.');
+});
+
+test('stop button starts service braking and ends without a route', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 560, 350);
+  const braking = page.getByTestId('braking-distance');
+  await expect
+    .poll(async () => parseFloat((await braking.textContent()) ?? ''))
+    .toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Anhalten', exact: true }).click();
+  await expect(page.locator('.order-status')).toContainText('Betriebsbremsung');
+  await expect(page.locator('.order-status')).toContainText('Angehalten');
+  await expect(braking).toContainText('0.0');
+  await expect(page.getByTestId('reservation-status')).toContainText(
+    'Keine Fahrstraße',
+  );
+});
+
+test('configure recurring passenger service, inspect T11 and save its timetable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
+    .click();
+  await expect(page.getByLabel('Personenzugtakt')).toHaveValue('900');
+  await page.getByLabel('Personenzugtakt').selectOption('600');
+  await page.getByRole('button', { name: 'Fahrzeuge 11', exact: true }).click();
+  await page
+    .getByRole('button', { name: /Tenderlok T 11 K.P.E.V. T 11/ })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Tenderlok T 11', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('status', {
+      name: 'Betriebsart des Streckendienstes',
+      exact: true,
+    }),
+  ).toHaveAttribute('data-movement-mode', 'train');
+  await page
+    .getByRole('button', { name: 'Spielstand speichern', exact: true })
+    .click();
+  await expect(page.locator('.toast')).toContainText('gespeichert');
+  await page
+    .getByRole('button', { name: 'Spielstand laden', exact: true })
+    .click();
+  await expect(page.locator('.toast')).toContainText('geladen');
+  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
+  await expect(page.getByLabel('Personenzugtakt')).toHaveValue('600');
+});
+
+test('map toggle switches hide overlays without releasing routes or changing the camera', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await ready(page);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Fahrstraße ab SpW sperren', exact: true })
+    .click();
+  const camera = await map.evaluate((el) => [
+    el.dataset.cameraScale,
+    el.dataset.cameraX,
+    el.dataset.cameraY,
+  ]);
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
+  for (const [name, attribute] of [
+    ['Fahrstraßen bei Hover hervorheben', 'data-routes-highlighted'],
+    ['Signale und Weichen bei Hover hervorheben', 'data-signals-highlighted'],
+    ['Gleisnamen anzeigen', 'data-track-names-visible'],
+  ]) {
+    const toggle = page.getByRole('switch', { name, exact: true });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    await expect(map).toHaveAttribute(attribute, 'false');
+    if (name === 'Gleisnamen anzeigen')
+      await expect(page.locator('.track-nameplates')).toBeHidden();
+    await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(map).toHaveAttribute(attribute, 'true');
+    if (name === 'Gleisnamen anzeigen')
+      await expect(page.locator('.track-nameplates')).toBeVisible();
+  }
+  const blocks = page.getByRole('switch', {
+    name: 'Blockabschnitte und Signalmarker anzeigen',
+    exact: true,
+  });
+  await expect(blocks).not.toBeChecked();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'false');
+  await blocks.click();
+  await expect(blocks).toBeChecked();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'true');
+  await blocks.click();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'false');
+  await expect(
+    page.getByRole('switch', { name: 'Haltetafeln und Prellböcke anzeigen' }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .click();
+  await expect
+    .poll(() =>
+      map.evaluate((el) => [
+        el.dataset.cameraScale,
+        el.dataset.cameraX,
+        el.dataset.cameraY,
+      ]),
+    )
+    .toEqual(camera);
+});
+
+test('options popup controls interlocking mode and hover-only equipment and route markers', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
+  const popup = page.getByRole('dialog', {
+    name: 'Ansicht & Stellwerk',
+    exact: true,
+  });
+  await expect(popup).toBeVisible();
+  const mode = page.getByLabel('Stellwerksbedienung im Optionenfenster', {
+    exact: true,
+  });
+  await mode.selectOption('automatic');
+  await expect(
+    page.getByLabel('Stellwerksbedienung', { exact: true }),
+  ).toHaveValue('automatic');
+  await mode.selectOption('manual');
+  await popup.press('Escape');
+  await expect(popup).toHaveCount(0);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const route = page.getByRole('button', {
+    name: 'Fahrstraße ab A sperren',
+    exact: true,
+  });
+  await route.hover();
+  await expect(map).toHaveAttribute('data-hovered-route', /^A:/);
+  await page
+    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .hover();
+  await expect(map).toHaveAttribute('data-hovered-route', '');
+  await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+    .click();
+  await page
+    .getByRole('switch', {
+      name: 'Signale und Weichen bei Hover hervorheben',
+      exact: true,
+    })
+    .click();
+  await expect(map).toHaveAttribute('data-signals-highlighted', 'false');
+  await page
+    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .click();
+  const buttons = page
+    .getByRole('region', { name: 'Fahrstraße sperren', exact: true })
+    .getByRole('button');
+  const first = await buttons.nth(0).boundingBox(),
+    second = await buttons.nth(1).boundingBox();
+  expect(first!.width).toBeLessThan(75);
+  expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
+  expect(second!.y).toBeGreaterThan(first!.y + 40);
+});
+
+test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
+  const camera = await map.getAttribute('data-camera-scale');
+  const toggle = async () => {
+    await page
+      .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+      .click();
+    await page
+      .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+      .click();
+  };
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await expect(
+    page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await expect(
+    page.getByRole('heading', { name: 'Falkenried West', exact: true }),
+  ).toBeVisible();
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await toggle();
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.getByRole('button', { name: /Wagen 01 Om/ }).click();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await expect(map).toHaveAttribute('data-camera-scale', camera!);
+});
+
+test('in-game handbook explains the interlocking with real graphics and vehicle control', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: 'Handbuch', exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: 'Stellwerk', exact: true })
+    .last()
+    .click();
+  const interlocking = page.getByTestId('handbook-interlocking');
+  await expect(interlocking).toBeVisible();
+  await interlocking.getByText('Signalbilder', { exact: true }).click();
+  await expect(
+    interlocking.getByRole('img', { name: 'Hp 2 · Langsamfahrt (Abzweig)' }),
+  ).toBeVisible();
+  await interlocking.getByText('Fahrstraßenschalter', { exact: true }).click();
+  await expect(interlocking.locator('.hb-route-state')).toHaveCount(9);
+  await interlocking.getByText('Typische Meldungen', { exact: true }).click();
+  await expect(
+    interlocking.getByRole('link', { name: 'Stellwerksanleitung' }),
+  ).toHaveAttribute('href', /docs\/STELLWERK\.md$/);
+  await page
+    .getByRole('button', { name: 'Fahrzeuge', exact: true })
+    .last()
+    .click();
+  const vehicles = page.getByTestId('handbook-vehicles');
+  await expect(
+    vehicles.getByText('„Fahrziel setzen“ und auf das Zielgleis klicken.'),
+  ).toBeVisible();
+  await expect(vehicles.locator('.vehicle-preview')).toHaveCount(3);
+  await vehicles.getByText('Tastatur', { exact: true }).click();
+  await expect(vehicles).toContainText('Kapitel „Tastatur“');
+});

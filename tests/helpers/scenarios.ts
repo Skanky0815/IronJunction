@@ -1,0 +1,63 @@
+import type { GameState } from '../../src/shared/types';
+import { runCommands, runUntil, scenario } from './scenario';
+
+function arrive(s: GameState, edgeId: string, distance: number) {
+  runCommands(s, [{ type: 'driveTo', consistId: 'c1', edgeId, distance }]);
+  runUntil(
+    s,
+    (s) =>
+      !s.consists[0].journey &&
+      s.consists[0].target === null &&
+      s.consists[0].speed === 0,
+  );
+}
+
+function toShed(s: GameState) {
+  runCommands(s, [
+    { type: 'interlockingMode', mode: 'automatic' },
+    { type: 'reverse', consistId: 'c1' },
+  ]);
+  arrive(s, 'depot', s.network.edges.depot.geometry.length - 20);
+}
+
+export const scenarios = {
+  t3AtPlatformWaterCrane: () =>
+    scenario((s) => {
+      runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);
+      arrive(s, 'g1', 300 + s.vehicles['lok-01'].length / 2);
+      s.vehicles['lok-01'].water = 1500;
+    }),
+  t3InEngineShed: () =>
+    scenario((s) => {
+      toShed(s);
+      s.vehicles['lok-01'].fuel = 400;
+    }),
+  g81WaitingAtSignalN: () =>
+    scenario((s) => {
+      runCommands(s, [
+        { type: 'interlockingMode', mode: 'automatic' },
+        { type: 'signal', signalId: 'N', enabled: false },
+        { type: 'requestFreight' },
+      ]);
+      runUntil(
+        s,
+        (s) =>
+          s.freight?.phase === 'atSignal' &&
+          !!s.freight.waitReason?.includes('Signal N'),
+      );
+    }),
+  t3WithOpenWagonsAtGravelWorks: () =>
+    scenario((s) => {
+      runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);
+      arrive(s, 'g2', 300);
+      runCommands(s, [
+        { type: 'couple', consistId: 'c1' },
+        { type: 'reverse', consistId: 'c1' },
+      ]);
+      arrive(s, 'west', 150);
+      runCommands(s, [{ type: 'reverse', consistId: 'c1' }]);
+      arrive(s, 'mine', s.network.edges.mine.geometry.length - 10);
+    }),
+} satisfies Record<string, () => GameState>;
+
+export type ScenarioName = keyof typeof scenarios;

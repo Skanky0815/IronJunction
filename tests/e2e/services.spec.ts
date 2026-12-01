@@ -1,0 +1,161 @@
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { loadScenario, ready, selectVehicle, T3 } from './helpers';
+
+const G81 = 'Schlepptenderlok G 8.1 K.P.E.V. G 8.1 · 5159';
+
+async function openDepotService(page: Page) {
+  await page
+    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
+    .click();
+}
+
+async function signalN(page: Page) {
+  await page
+    .getByRole('button', { name: 'Signale anzeigen', exact: true })
+    .click();
+  await page
+    .locator('.signal-panel .switch-list')
+    .getByRole('button', { name: 'N Einfahrt Ost', exact: true })
+    .click();
+}
+
+test('fill water at the through platform crane', async ({ page }) => {
+  await loadScenario(page, 't3AtPlatformWaterCrane');
+  await selectVehicle(page, T3);
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await openDepotService(page);
+  await expect(
+    page.getByRole('button', { name: 'Bekohlen · 30 s', exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator('.order-status')).toContainText(
+    'Lokdienst abgeschlossen',
+  );
+  await expect(page.locator('.specs')).toContainText('4000 l');
+});
+
+test('offer the engine shed as a drive goal for the shunting locomotive', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await selectVehicle(page, T3);
+  await openDepotService(page);
+  await expect(
+    page.getByRole('button', { name: 'Fahrziel Lokschuppen', exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: 'Bekohlen · 30 s', exact: true }),
+  ).toBeDisabled();
+});
+
+test('coal the stopped locomotive in the engine shed', async ({ page }) => {
+  await loadScenario(page, 't3InEngineShed');
+  await selectVehicle(page, T3);
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await openDepotService(page);
+  await page
+    .getByRole('button', { name: 'Bekohlen · 30 s', exact: true })
+    .click();
+  await expect(page.locator('.order-status')).toContainText('Bekohlung');
+  await expect(page.locator('.order-status')).toContainText(
+    'Lokdienst abgeschlossen',
+  );
+  await expect(page.locator('.specs')).toContainText('1000 kg');
+  await page
+    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
+    .click();
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-camera-scale',
+    '6',
+  );
+});
+
+test('request the G8.1 visiting freight service from the handover panel', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Fahrzeuge 14', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', {
+      name: 'Übergabezug G 8.1 anfordern',
+      exact: true,
+    }),
+  ).toHaveCount(0);
+});
+
+test('G8.1 waits at the closed main signal N and enters after permission', async ({
+  page,
+}) => {
+  await loadScenario(page, 'g81WaitingAtSignalN');
+  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await expect(page.locator('.freight-panel')).toContainText('Signal N');
+  await selectVehicle(page, G81, 14);
+  await expect(
+    page.getByRole('status', {
+      name: 'Betriebsart des Streckendienstes',
+      exact: true,
+    }),
+  ).toHaveAttribute('data-movement-mode', 'train');
+  await signalN(page);
+  await page
+    .getByRole('button', { name: 'Signal freigeben', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await expect(page.locator('.freight-panel')).toContainText(
+    'Übergabezug fährt ein',
+  );
+  await page
+    .getByRole('button', { name: 'G 8.1 anzeigen', exact: true })
+    .click();
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-camera-scale',
+    '6',
+  );
+  await selectVehicle(page, G81, 14);
+  await expect(
+    page.getByRole('heading', { name: 'Schlepptenderlok G 8.1', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator('.vehicle-details')
+      .getByRole('button', { name: 'Fahrziel setzen', exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator('.vehicle-details')).toContainText(
+    'AUTOMATISCHER STRECKENDIENST',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Anhalten', exact: true }),
+  ).toBeDisabled();
+});
+
+test('load the open wagons at the gravel works until they are ready for pickup', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3WithOpenWagonsAtGravelWorks');
+  await selectVehicle(page, T3);
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Ladearbeiten starten', exact: true })
+    .click();
+  await expect(page.locator('.cargo-details')).toContainText('Ladearbeiten');
+  await expect(
+    page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator('.cargo-details')).toContainText('Abholbereit');
+  await expect(page.locator('.cargo-details')).toContainText('15.0 / 15 t');
+});
