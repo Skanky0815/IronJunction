@@ -75,13 +75,6 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
         title="Blöcke, begrenzt durch Hauptsignale und Grenzzeichen: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
         onToggle={() => v.setShowBlocks(!v.showBlocks)}
       />
-      <ViewToggle
-        label="Haltetafeln und Prellböcke anzeigen"
-        text="Haltetafeln"
-        checked={v.showStopMarkers}
-        title="Halttafeln (H) am Bahnsteig, Rangierhalttafeln (Ra 10) und Prellböcke mit Haltscheibe (Sh 2)."
-        onToggle={() => v.setShowStopMarkers(!v.showStopMarkers)}
-      />
     </>
   );
 }

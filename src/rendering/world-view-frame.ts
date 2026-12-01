@@ -24,7 +24,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.hoveredBlock}/${p.showStopMarkers}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {

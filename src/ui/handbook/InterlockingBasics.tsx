@@ -1,0 +1,84 @@
+import { Section } from './Figure';
+import { LeverFigures, TurnoutFigures } from './LeverFigures';
+import { DistantAndGroundFigures, MainSignalFigures } from './SignalFigures';
+import { MarkerFigures } from './MarkerFigures';
+
+export function OverviewSection() {
+  return (
+    <Section title="Ablauf auf einen Blick" open>
+      <ol>
+        <li>Stellwerk öffnen (Fw, Fo, Ai oder Bw) und Weichen stellen.</li>
+        <li>
+          Fahrstraßenschalter des Startsignals anklicken: Die Fahrstraße wird
+          gesperrt.
+        </li>
+        <li>
+          Signalhebel umlegen: Das Signal zeigt Fahrt, sobald alles gesichert
+          ist.
+        </li>
+        <li>
+          Lok fährt selbstständig; vor Halt zeigenden Signalen wartet sie mit
+          vorgemerktem Ziel.
+        </li>
+        <li>
+          Nach der Fahrt die Fahrstraße auflösen (manuell) bzw. sie löst sich
+          selbst (automatisch).
+        </li>
+      </ol>
+      <p>
+        Im Automatikmodus stellt das Stellwerk Weichen und Fahrstraßen für jeden
+        Fahrauftrag selbst; im manuellen Modus bedienst du Weichen- und
+        Signalhebel selbst.
+      </p>
+    </Section>
+  );
+}
+
+export function LeverSection() {
+  return (
+    <Section title="Weichen und Hebel">
+      <LeverFigures />
+      <TurnoutFigures />
+      <p>
+        Blaue Hebel stellen Weichen: Grundstellung + führt in den geraden
+        Strang, umgelegt − in den Abzweig. Rote Hebel bedienen Signale. Ein
+        Hebel ist verriegelt, solange eine Fahrstraße, ein Flankenschutz oder
+        Fahrzeuge im Weichenbereich die Weiche beanspruchen; der Tooltip nennt
+        den Grund.
+      </p>
+    </Section>
+  );
+}
+
+export function SignalSection() {
+  return (
+    <Section title="Signalbilder">
+      <MainSignalFigures />
+      <p>
+        Formhauptsignale gelten für Zugfahrten. Hp 2 mit zweitem Flügel zeigt
+        eine Fahrt in den Abzweig. Rangierfahrten lassen Hauptsignale auf Halt.
+      </p>
+      <DistantAndGroundFigures />
+      <p>
+        Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig.
+        Gleissperrsignale regeln Rangierfahrten; eigenständige Gleissperrsignale
+        wie SpI gelten auch für Züge. An F/SpO führt F Zugfahrten und SpO
+        Rangierfahrten.
+      </p>
+    </Section>
+  );
+}
+
+export function MarkerSection() {
+  return (
+    <Section title="Gleismarker">
+      <MarkerFigures />
+      <p>
+        Halttafeln stehen am Bahnsteig von Gl1 je Fahrtrichtung; dort halten
+        Zugfahrstraßen und die T11. Rangierhalttafeln vor den Streckenblöcken
+        (an V und N) begrenzen Rangierfahrten. Der Prellbock mit Haltscheibe
+        beendet jedes Stumpfgleis.
+      </p>
+    </Section>
+  );
+}

@@ -1155,16 +1155,9 @@ test('map toggle switches hide overlays without releasing routes or changing the
   await expect(map).toHaveAttribute('data-blocks-visible', 'true');
   await blocks.click();
   await expect(map).toHaveAttribute('data-blocks-visible', 'false');
-  const markers = page.getByRole('switch', {
-    name: 'Haltetafeln und Prellböcke anzeigen',
-    exact: true,
-  });
-  await expect(markers).toBeChecked();
-  await expect(map).toHaveAttribute('data-stop-markers-visible', 'true');
-  await markers.click();
-  await expect(map).toHaveAttribute('data-stop-markers-visible', 'false');
-  await markers.click();
-  await expect(map).toHaveAttribute('data-stop-markers-visible', 'true');
+  await expect(
+    page.getByRole('switch', { name: 'Haltetafeln und Prellböcke anzeigen' }),
+  ).toHaveCount(0);
   await page
     .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
     .click();
@@ -1513,4 +1506,53 @@ test('line block field in Bw shows permission and requests it from Westhafen (#2
     .click();
   await expect(field).toHaveAttribute('data-direction', 'outbound');
   await expect(field).toHaveAttribute('title', /Ausfahrt nach Westhafen/);
+});
+
+test('in-game handbook explains the interlocking with real graphics', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: 'Handbuch', exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: 'Stellwerk', exact: true })
+    .last()
+    .click();
+  const chapter = page.getByTestId('handbook-interlocking');
+  await expect(chapter).toBeVisible();
+  await chapter.getByText('Signalbilder', { exact: true }).click();
+  await expect(
+    chapter.getByRole('img', { name: 'Hp 2 · Langsamfahrt (Abzweig)' }),
+  ).toBeVisible();
+  await chapter.getByText('Fahrstraßenschalter', { exact: true }).click();
+  await expect(chapter.locator('.hb-route-state')).toHaveCount(9);
+  await chapter.getByText('Typische Meldungen', { exact: true }).click();
+  await expect(
+    chapter.getByRole('link', { name: 'Stellwerksanleitung' }),
+  ).toHaveAttribute('href', /docs\/STELLWERK\.md$/);
+});
+
+test('in-game handbook explains vehicle control and previews keyboard keys', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: 'Handbuch', exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: 'Fahrzeuge', exact: true })
+    .last()
+    .click();
+  const chapter = page.getByTestId('handbook-vehicles');
+  await expect(
+    chapter.getByText('„Fahrziel setzen“ und auf das Zielgleis klicken.'),
+  ).toBeVisible();
+  await expect(chapter.locator('.vehicle-preview')).toHaveCount(3);
+  await chapter
+    .getByText('Tastatursteuerung (geplant)', { exact: true })
+    .click();
+  await expect(chapter.locator('.hb-keys kbd')).toHaveCount(9);
 });

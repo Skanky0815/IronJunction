@@ -54,8 +54,7 @@ function drawBlockOverlays(
 ) {
   const { hoveredBlock } = props;
   if (props.showBlocks) drawBlocks(g, s, trackBlocks(s.network), scale);
-  element.dataset.stopMarkersVisible = String(props.showStopMarkers);
-  if (props.showStopMarkers) drawStopMarkers(g, s);
+  drawStopMarkers(g, s);
   element.dataset.hoveredBlock = hoveredBlock ?? '';
   if (hoveredBlock && interlockingSelected) {
     const block = trackBlocks(s.network).find((b) => b.id === hoveredBlock);

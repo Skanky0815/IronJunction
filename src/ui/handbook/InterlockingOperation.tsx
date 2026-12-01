@@ -1,0 +1,71 @@
+import { Section } from './Figure';
+import { LampFigures, RouteSwitchFigures } from './PanelFigures';
+
+export function RouteSection() {
+  return (
+    <Section title="Fahrstraßenschalter">
+      <p>
+        Rechts in der Hebelleiste stehen alle Fahrstraßen des Stellwerks.
+        Erkannt wird die Fahrstraße aus der aktuellen Weichenlage; die
+        Beschriftung zeigt Startsignal und Ziel.
+      </p>
+      <RouteSwitchFigures />
+    </Section>
+  );
+}
+
+export function OccupancySection() {
+  return (
+    <Section title="Freimeldung, Blöcke und Streckenblock">
+      <LampFigures />
+      <p>
+        Blöcke enden an Hauptsignalen und an den Grenzzeichen der Weichen. Die
+        Lampen in der Kopfleiste zeigen jeden Block des Stellwerks; der Tooltip
+        nennt Fahrzeuge oder Fahrstraßen. Zugfahrten brauchen freie Blöcke,
+        Rangierfahrten dürfen bis an Wagen heranfahren.
+      </p>
+      <p>
+        Das Streckenblockfeld in Bw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
+        Ausfahrt), Zustand und Zug. ⇄ fragt die Erlaubnis beim Nachbarbahnhof
+        an. Nach einer Ausfahrt bleibt die Strecke bis zum Rückblock (3
+        Betriebsminuten) gesperrt.
+      </p>
+    </Section>
+  );
+}
+
+export function FlankSection() {
+  return (
+    <Section title="Flankenschutz und Zustimmung">
+      <p>
+        Jede Fahrstraße schützt die Weichen, die sie befährt: Zur Weiche
+        zeigende Gleissperrsignale müssen Halt zeigen, Schutzweichen müssen
+        abweisend liegen. Beispiel: A → Gl4 hält Sp2w und Sp3w auf Halt. Solche
+        Signale zeigen am Hebel FLANKE und lassen sich nicht auf Fahrt stellen,
+        bis die geschützte Weiche geräumt ist.
+      </p>
+      <p>
+        Gehört ein Schutzelement einem anderen Stellwerk, steht „Zustimmung …“
+        im Tooltip: Das Nachbarstellwerk kann es dann nicht widersprüchlich
+        freigeben.
+      </p>
+    </Section>
+  );
+}
+
+export function MovementSection() {
+  return (
+    <Section title="Zugfahrt, Rangierfahrt, manuell und automatisch">
+      <p>
+        Zugfahrten folgen Hauptsignalen und brauchen freie Blöcke.
+        Rangierfahrten folgen Gleissperrsignalen, halten selbsttätig am
+        Kuppelpunkt und überfahren keine Rangierhalttafel. Die Betriebsart
+        wählst du an der Lok, solange keine Fahrt festgelegt ist.
+      </p>
+      <p>
+        Manuell bleibt eine befahrene Fahrstraße gesperrt (BEFAHREN), bis du sie
+        zurücklegst. Automatisch löst sie sich hinter dem letzten Wagen auf.
+      </p>
+    </Section>
+  );
+}

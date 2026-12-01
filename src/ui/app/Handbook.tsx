@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
+import { InterlockingChapter } from '../handbook/InterlockingChapter';
+import { VehicleChapter } from '../handbook/VehicleChapter';
 import type { AppCtx } from './derive';
 
 function HandbookSteps() {
@@ -32,9 +35,9 @@ function HandbookSteps() {
   );
 }
 
-export function Handbook({ ctx }: { ctx: AppCtx }) {
+function StartChapter({ ctx }: { ctx: AppCtx }) {
   return (
-    <div className="panel-content handbook">
+    <>
       <h2>Willkommen in Falkenried.</h2>
       <p>
         Hier zählt jeder einzelne Wagen. Übernimm die Rangierlok und stelle
@@ -43,9 +46,9 @@ export function Handbook({ ctx }: { ctx: AppCtx }) {
       <HandbookSteps />
       <p>
         Die Lok beschleunigt und bremst selbstständig. Fahrstraßen verriegeln
-        Weichen bis hinter den letzten Wagen. Danach kann die Fahrstraße auch
-        während der Fahrt aufgelöst werden. Am Ziel wird sie automatisch
-        freigegeben. „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der
+        Weichen bis hinter den letzten Wagen. Im Automatikmodus lösen sie sich
+        danach selbst auf, im manuellen Modus bleiben sie gesperrt, bis du sie
+        zurücklegst. „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der
         aktuellen Fahrtrichtung erfordern einen Richtungswechsel.
       </p>
       <button
@@ -57,6 +60,40 @@ export function Handbook({ ctx }: { ctx: AppCtx }) {
         <TrainFront size={15} />
         Lokomotive auswählen
       </button>
+    </>
+  );
+}
+
+const CHAPTERS = [
+  ['start', 'Erste Schritte'],
+  ['fahrzeuge', 'Fahrzeuge'],
+  ['stellwerk', 'Stellwerk'],
+] as const;
+type Chapter = (typeof CHAPTERS)[number][0];
+
+function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
+  if (chapter === 'start') return <StartChapter ctx={ctx} />;
+  if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
+  return <InterlockingChapter />;
+}
+
+export function Handbook({ ctx }: { ctx: AppCtx }) {
+  const [chapter, setChapter] = useState<Chapter>('start');
+  return (
+    <div className="panel-content handbook">
+      <nav className="hb-chapters" aria-label="Kapitel des Handbuchs">
+        {CHAPTERS.map(([id, label]) => (
+          <button
+            key={id}
+            className={chapter === id ? 'selected' : ''}
+            aria-pressed={chapter === id}
+            onClick={() => setChapter(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <ChapterContent ctx={ctx} chapter={chapter} />
     </div>
   );
 }

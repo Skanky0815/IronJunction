@@ -78,7 +78,6 @@ Im Popup **Ansicht & Stellwerk** (linke Werkzeugleiste, Schalter „Ansicht“) 
 - **Fahrstraße bei Hover**: Überfahren eines Fahrstraßenschalters zeigt den Weg auf der Karte,
 - **Signale / Weichen bei Hover**: Überfahren eines Hebels hebt Signal bzw. Weiche samt Seilzug hervor,
 - **Blockabschnitte**: farbige Blockdarstellung auf der Karte,
-- **Haltetafeln**: Halttafeln, Rangierhalttafeln und Prellböcke,
 - **Gleisnamen** und **Auswahlrahmen**.
 
 Diese Schalter ändern nur die Anzeige, nie die Sicherung.
@@ -183,7 +182,7 @@ Der Text unter dem Signalhebel zeigt:
 
 ## Halttafeln, Rangierhalttafeln und Prellböcke
 
-Diese Gleismarker sind über **Ansicht & Stellwerk → Haltetafeln** auf der Karte sichtbar.
+Diese Gleismarker sind immer auf der Karte sichtbar.
 
 | Marker                             | Ort                                                           | Wirkung                                                                             |
 | ---------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |

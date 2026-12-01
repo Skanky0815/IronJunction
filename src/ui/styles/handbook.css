@@ -1,0 +1,139 @@
+.hb-chapters {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.hb-chapters button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #cbd2bf;
+  border-radius: 4px;
+  background: #eceee3;
+  color: #52684c;
+  font-size: 10px;
+}
+.hb-chapters button.selected {
+  background: #49624a;
+  color: #fff;
+}
+.hb-section {
+  border-top: 1px solid #dfe3d4;
+  padding: 8px 0;
+}
+.hb-section summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3e5640;
+}
+.hb-section p,
+.hb-section li {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5d6b55;
+}
+.hb-section ol {
+  padding-left: 18px;
+}
+.hb-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.hb-figure {
+  flex: 1 1 90px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #e1e4d6;
+  border-radius: 4px;
+  background: #f7f6ee;
+  text-align: center;
+}
+.hb-figure svg {
+  width: 100%;
+  max-height: 90px;
+}
+.hb-figure figcaption {
+  font-size: 9px;
+  color: #6b785e;
+  margin-top: 4px;
+}
+.hb-lever-frame {
+  height: 90px;
+}
+.hb-lever-frame svg {
+  width: 100%;
+  height: 100%;
+}
+.hb-route-states {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.hb-route-state {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.hb-route-state .route-switch {
+  height: 70px;
+  gap: 4px;
+}
+.hb-route-state .route-switch-handle {
+  width: 22px;
+  height: 22px;
+  border-width: 4px;
+}
+.hb-route-state p {
+  margin: 0;
+}
+.hb-lamps {
+  align-items: center;
+}
+.hb-messages {
+  margin: 8px 0;
+}
+.hb-messages dt {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: #3e5640;
+}
+.hb-messages dd {
+  margin: 2px 0 8px;
+  font-size: 11px;
+  color: #5d6b55;
+}
+.hb-portraits .vehicle-preview {
+  min-height: 0;
+}
+.hb-portraits .vehicle-preview img {
+  max-width: 100%;
+}
+.hb-keys {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+.hb-keys div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.hb-keys dd {
+  margin: 0;
+  font-size: 11px;
+  color: #5d6b55;
+}
+.hb-keys kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid #b9c0ac;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #f4f2e6;
+  font-size: 10px;
+  color: #3e5640;
+}

@@ -17,7 +17,6 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showTrackNames={view.showTrackNames}
       showSelectionFrames={view.showSelectionFrames}
       showBlocks={view.showBlocks}
-      showStopMarkers={view.showStopMarkers}
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}

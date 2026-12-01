@@ -1,0 +1,77 @@
+import type { GameState } from '../../shared/types';
+import { VehiclePortrait } from '../VehiclePortrait';
+import { Section } from './Figure';
+
+function Portraits({ state, ids }: { state: GameState; ids: string[] }) {
+  return (
+    <div className="hb-figures hb-portraits">
+      {ids
+        .filter((id) => state.vehicles[id])
+        .map((id) => (
+          <figure key={id} className="hb-figure">
+            <VehiclePortrait vehicle={state.vehicles[id]} />
+          </figure>
+        ))}
+    </div>
+  );
+}
+
+export function SelectSection({ state }: { state: GameState }) {
+  return (
+    <Section title="Lok auswählen und fahren" open>
+      <Portraits state={state} ids={['lok-01']} />
+      <ol>
+        <li>Lok auf der Karte anklicken oder im Reiter „Fahrzeuge“ wählen.</li>
+        <li>„Fahrziel setzen“ und auf das Zielgleis klicken.</li>
+        <li>
+          Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt
+          zeigenden Signalen wartet sie mit vorgemerktem Ziel.
+        </li>
+        <li>
+          Die Statuszeile nennt den Wartegrund, etwa ein belegtes Gleis oder
+          eine fehlende Fahrstraße.
+        </li>
+      </ol>
+      <p>
+        „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der
+        Fahrtrichtung erfordern „Richtung wechseln“; das geht nur im Stillstand
+        ohne festgelegte Fahrstraße.
+      </p>
+    </Section>
+  );
+}
+
+export function ModeSection() {
+  return (
+    <Section title="Rangierfahrt und Zugfahrt">
+      <p>
+        <b>Rangierfahrt</b>: höchstens 5 m/s, folgt Gleissperrsignalen, darf in
+        besetzte Gleise und hält selbsttätig 1 m vor den Puffern (Kuppelpunkt).
+        Rangierhalttafeln Ra 10 beenden die Fahrt.
+      </p>
+      <p>
+        <b>Zugfahrt</b>: folgt Hauptsignalen, braucht freie Blöcke und endet an
+        der Halttafel bzw. vor dem nächsten Hauptsignal. Anschlüsse und
+        Lokschuppen sind nur als Rangierfahrt erreichbar.
+      </p>
+      <p>
+        Die Betriebsart lässt sich nur ändern, solange keine Fahrstraße
+        festgelegt ist.
+      </p>
+    </Section>
+  );
+}
+
+export function CouplingSection({ state }: { state: GameState }) {
+  return (
+    <Section title="Kuppeln und Trennen">
+      <Portraits state={state} ids={['wagen-01', 'wagen-04']} />
+      <p>
+        Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis
+        „Ankuppeln“. In der Verbandsliste trennt „Hier trennen“ hinter dem
+        gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen.
+        Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten.
+      </p>
+    </Section>
+  );
+}

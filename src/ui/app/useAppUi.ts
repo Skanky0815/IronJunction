@@ -12,8 +12,7 @@ function useViewOptions() {
     [showSignals, setShowSignals] = useState(true),
     [showTrackNames, setShowTrackNames] = useState(true),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
-    [showBlocks, setShowBlocks] = useState(false),
-    [showStopMarkers, setShowStopMarkers] = useState(true);
+    [showBlocks, setShowBlocks] = useState(false);
   return {
     showRoutes,
     setShowRoutes,
@@ -25,8 +24,6 @@ function useViewOptions() {
     setShowSelectionFrames,
     showBlocks,
     setShowBlocks,
-    showStopMarkers,
-    setShowStopMarkers,
   };
 }
 
