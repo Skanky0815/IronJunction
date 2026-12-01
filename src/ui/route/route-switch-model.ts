@@ -1,0 +1,154 @@
+import type { GameState } from '../../shared/types';
+import { detectedRoutes, routeCatalog } from '../../simulation/detected-routes';
+import { lineConflict } from '../../simulation/line-blocks';
+import {
+  admissionConflict,
+  blockedRouteHint,
+  reservationConflict,
+} from '../../simulation/signalling';
+
+export type CatalogRoute = ReturnType<typeof routeCatalog>[number];
+type DetectedRoute = ReturnType<typeof detectedRoutes>[number];
+
+export const shortTrack = (id: string) =>
+  /^g[1-4]$/.test(id)
+    ? `Gl${id.slice(1)}`
+    : ({
+        lead: 'West',
+        approachEast: 'Ost',
+        depot: 'Bw',
+        saw: 'Säge',
+        mine: 'Werk',
+      }[id] ?? id);
+
+function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
+  return (
+    p.signalId === route.signalId &&
+    p.edgeId === route.edgeId &&
+    p.path.length === route.path.length &&
+    p.path.every(
+      (leg, i) =>
+        leg.edgeId === route.path[i].edgeId &&
+        leg.direction === route.path[i].direction,
+    )
+  );
+}
+
+function pointLabel(state: GameState, p: CatalogRoute['points'][number]) {
+  const sw = state.network.switches.find((sw) => sw.id === p.switchId)!;
+  return `${sw.id} ${p.branch === sw.branches[0] ? '+' : '−'}`;
+}
+
+function misalignedPoints(state: GameState, route: CatalogRoute) {
+  return route.points
+    .map((p) => {
+      const sw = state.network.switches.find((sw) => sw.id === p.switchId)!;
+      return sw.active === p.branch ? null : pointLabel(state, p);
+    })
+    .filter(Boolean);
+}
+
+function lockReason(
+  state: GameState,
+  route: CatalogRoute,
+  current: DetectedRoute | undefined,
+  taken: boolean,
+) {
+  if (taken) return null;
+  if (current)
+    return (
+      reservationConflict(state, current.reservation) ??
+      lineConflict(state, current.reservation, current.path)
+    );
+  const misaligned = misalignedPoints(state, route);
+  return `Weichenlage nicht eingestellt${misaligned.length ? `: ${misaligned.join(', ')} umlegen` : ''}`;
+}
+
+function reasonStatus(reason: string) {
+  if (reason.includes('Fahrstraßenkonflikt')) return 'KONFLIKT';
+  return reason.includes('Halt angefordert') ? 'SIGNAL' : 'BELEGT';
+}
+
+type StatusInput = Pick<
+  RouteSwitchModel,
+  'existing' | 'active' | 'current' | 'reason' | 'notice'
+>;
+
+function routeStatus(m: StatusInput) {
+  if (m.existing?.usedBy) return 'BEFAHREN';
+  if (m.existing) return 'GESPERRT';
+  if (m.active) return 'IN FAHRT';
+  if (!m.current) return 'WEICHEN';
+  if (!m.reason) return m.notice ? 'BELEGT' : 'FREI';
+  return reasonStatus(m.reason);
+}
+
+export type RouteSwitchModel = {
+  current: DetectedRoute | undefined;
+  existing: GameState['preparedRoutes'][number] | undefined;
+  active: GameState['reservations'][number] | undefined;
+  reason: string | null;
+  notice: string | null;
+  hint: string | null;
+  status: string;
+};
+
+function findActive(
+  state: GameState,
+  route: CatalogRoute,
+  current: DetectedRoute | undefined,
+) {
+  return state.reservations.find(
+    (r) => current && r.signals.some((a) => a.signalId === route.signalId),
+  );
+}
+
+export function routeSwitchModel(
+  state: GameState,
+  route: CatalogRoute,
+  detected: DetectedRoute[],
+): RouteSwitchModel {
+  const current = detected.find((p) => matchesRoute(p, route));
+  const existing = state.preparedRoutes.find(
+    (p) => p.signalId === route.signalId && p.edgeId === route.edgeId,
+  );
+  const active = findActive(state, route, current);
+  const reason = lockReason(state, route, current, !!(existing || active));
+  const notice =
+    !reason && !existing && !active && current
+      ? admissionConflict(state, current.reservation, current.path)
+      : null;
+  const hint = notice ? blockedRouteHint(state, route.signalId, notice) : null;
+  const base = { current, existing, active, reason, notice, hint };
+  return { ...base, status: routeStatus(base) };
+}
+
+function stateText(m: RouteSwitchModel) {
+  if (m.existing?.usedBy)
+    return `Befahren durch ${m.existing.usedBy}; bleibt gesperrt bis zum Auflösen (klicken)`;
+  if (m.existing) return 'Gesperrt; klicken zum Auflösen';
+  if (m.active) return 'Fahrt hat den Fahrweg übernommen';
+  return (
+    m.reason ??
+    (m.hint
+      ? `${m.hint} Sperren trotzdem möglich (klicken).`
+      : 'Weichenlage erkannt; klicken zum Sperren')
+  );
+}
+
+export function routeSwitchTitle(
+  state: GameState,
+  route: CatalogRoute,
+  m: RouteSwitchModel,
+) {
+  const detail = `Signal ${route.signalId} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
+  const points = route.points.map((p) => pointLabel(state, p)).join(', ');
+  return `${detail} · ${points} · ${stateText(m)}`;
+}
+
+export function routeSwitchAriaLabel(route: CatalogRoute, m: RouteSwitchModel) {
+  if (m.existing) return `Vorbereitete Fahrstraße ${m.existing.id} auflösen`;
+  return m.current
+    ? `Fahrstraße ab ${route.signalId} sperren`
+    : `Fahrstraße ${route.signalId} nach ${route.endSignalId ?? shortTrack(route.edgeId)} nicht eingestellt`;
+}

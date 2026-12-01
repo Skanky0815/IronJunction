@@ -1,0 +1,378 @@
+.depot-service {
+  margin: 20px 0;
+  padding: 12px;
+  border: 1px solid #d5dac9;
+  border-radius: 5px;
+  background: #f1f0e5;
+}
+.depot-service .section-title {
+  margin-top: 0;
+}
+.depot-service .full {
+  margin: 5px 0;
+}
+.service-actions {
+  display: grid;
+  gap: 6px;
+}
+
+.freight-wagons {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 11px;
+}
+.freight-wagons li {
+  display: grid;
+  gap: 3px;
+  border-bottom: 1px solid #d5dac9;
+  padding-bottom: 7px;
+}
+.freight-wagons span,
+.freight-candidate small {
+  color: #73836a;
+}
+.freight-candidate {
+  margin: 12px 0;
+  padding: 12px;
+  background: #eeeee3;
+  border: 1px solid #d5dac9;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.freight-candidate p {
+  font-size: 11px;
+}
+.freight-candidate small {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.css-train.locomotive.g8 {
+  width: 155px;
+  margin-left: 28px;
+}
+.css-train.locomotive.g8 .train-cab {
+  left: 46px;
+}
+.css-train.locomotive.g8 .train-hood {
+  left: 78px;
+  width: 63px;
+}
+.css-train.locomotive.g8 .train-front {
+  right: 10px;
+}
+.css-train.locomotive.g8:before {
+  left: 60px;
+  box-shadow:
+    22px 0 #8a3d2c,
+    44px 0 #8a3d2c,
+    66px 0 #8a3d2c;
+}
+.css-train.locomotive.g8:after {
+  left: 70px;
+  width: 68px;
+}
+.css-train.locomotive.g8 .train-tender {
+  position: absolute;
+  left: -42px;
+  bottom: 0;
+  width: 70px;
+  height: 31px;
+  background: #354b3a;
+  border-top: 6px solid #29342b;
+  box-shadow: 0 5px #873c2c;
+}
+.css-train.locomotive.g8 .train-tender:after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  bottom: -13px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #303a2e;
+  border-radius: 50%;
+  background: #8a3d2c;
+  box-shadow:
+    19px 0 #8a3d2c,
+    38px 0 #8a3d2c;
+}
+
+.interlocking-mode {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #718069;
+  font-size: 10px;
+}
+.interlocking-mode select {
+  font: inherit;
+  color: #355345;
+  background: #f1f1e7;
+  border: 1px solid #cbd4bf;
+  border-radius: 4px;
+  padding: 5px;
+}
+.interlocking-mode select:disabled {
+  opacity: 0.55;
+}
+.cargo-details {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #d5dac9;
+  border-radius: 5px;
+  background: #f2f1e6;
+}
+.cargo-summary {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.cargo-summary small {
+  color: #73836a;
+}
+.cargo-summary progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #537a5c;
+}
+.cargo-consist {
+  margin: 22px 0;
+}
+.manual-driver-route {
+  padding: 10px;
+  border: 1px solid #d5dac9;
+  margin: 12px 0;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.traffic-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.traffic-tabs button {
+  flex: 1;
+  padding: 9px;
+  border: 1px solid #d5dacd;
+  border-radius: 6px;
+  background: #f4f4eb;
+  color: #516047;
+  cursor: pointer;
+}
+.traffic-tabs button[aria-selected='true'] {
+  background: #405b42;
+  color: #fff;
+}
+.traffic-schedule {
+  padding: 12px;
+  background: #eef0e5;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.traffic-schedule label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.traffic-schedule select {
+  padding: 6px;
+  border: 1px solid #c8cdbb;
+  border-radius: 4px;
+  background: #fff;
+}
+.css-train.coach {
+  background: #466348;
+  width: 140px;
+  border-radius: 6px;
+}
+
+.route-preparation h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.route-preparation label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 11px;
+  color: #526348;
+}
+.route-preparation select,
+.route-preparation input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #c8cdbb;
+  border-radius: 5px;
+  background: #fff;
+  color: #344a37;
+}
+
+.detected-route {
+  padding: 12px 0;
+  border-top: 1px solid #d5dacd;
+}
+.detected-route small {
+  display: block;
+  margin-bottom: 10px;
+  color: #66725b;
+  line-height: 1.5;
+}
+.detected-route .planned-destination {
+  margin-top: 0;
+}
+
+.workspace.interlocking-workspace {
+  display: grid;
+  grid-template-columns: 67px minmax(0, 1fr);
+  grid-template-rows: minmax(150px, 1fr) 250px;
+}
+.interlocking-workspace > .tool-rail {
+  grid-column: 1;
+  grid-row: 1/3;
+  min-height: 0;
+}
+.interlocking-workspace > .map-area {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+}
+.interlocking-workspace > .inspector {
+  grid-column: 2;
+  grid-row: 2;
+  width: auto;
+  min-width: 0;
+  border-left: 0;
+  border-top: 1px solid #bac5ae;
+  overflow: hidden;
+}
+.interlocking-workspace .panel-heading,
+.interlocking-workspace .panel-footer {
+  display: none;
+}
+.interlocking-workspace .interlocking-panel {
+  padding: 10px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.interlocking-dock-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.interlocking-dock-header h2,
+.interlocking-dock-header nav,
+.interlocking-dock-header > button {
+  flex-shrink: 0;
+}
+.interlocking-dock-header h2 {
+  font-size: 17px;
+  margin: 0;
+  white-space: nowrap;
+}
+.interlocking-dock-header nav {
+  display: flex;
+  gap: 4px;
+}
+.interlocking-dock-header nav button {
+  padding: 5px 12px;
+  border: 1px solid #cbd2bf;
+  border-radius: 4px;
+  background: #eceee3;
+  color: #52684c;
+  font-size: 10px;
+}
+.interlocking-dock-header nav button.selected {
+  background: #49624a;
+  color: #fff;
+}
+.interlocking-dock-header > span {
+  margin-left: auto;
+  font-size: 10px;
+  color: #7a866c;
+}
+.interlocking-dock-header > button {
+  font-size: 24px;
+  padding: 0 6px;
+  color: #6b785e;
+}
+.interlocking-strip {
+  display: flex;
+  gap: 18px;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  padding: 5px 0 8px;
+  scrollbar-width: thin;
+  align-items: flex-start;
+}
+.interlocking-strip > section {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.interlocking-strip .section-title,
+.interlocking-strip h3 {
+  margin: 0 0 6px;
+  font-size: 8px;
+  letter-spacing: 1.6px;
+  color: #7c886d;
+  font-weight: 600;
+}
+.interlocking-strip .lever-bank,
+.interlocking-strip .signal-lever-bank {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  padding: 3px 4px 5px;
+  margin: 0;
+  border-bottom-width: 5px;
+}
+.interlocking-strip .mechanical-lever,
+.interlocking-strip .signal-lever-bank .mechanical-lever {
+  width: 52px;
+  flex: 0 0 52px;
+  align-items: center;
+  padding: 0 2px 3px;
+  gap: 1px;
+}
+.interlocking-strip .mechanical-lever > svg,
+.interlocking-strip .signal-lever-bank .mechanical-lever > svg {
+  width: 42px;
+  height: 76px;
+}
+.interlocking-strip .mechanical-lever b {
+  font-size: 10px;
+  padding: 3px;
+}
+.interlocking-strip .mechanical-lever small {
+  font-size: 5px;
+  letter-spacing: 0;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.interlocking-strip .lever-position {
+  font-size: 13px;
+  right: 2px;
+  top: 2px;
+}
+.interlocking-strip .lever-mini svg {
+  width: 45px;
+  height: 20px;
+}

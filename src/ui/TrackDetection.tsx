@@ -1,6 +1,8 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
-import { LINES, lineStatus } from '../simulation/line-blocks';
+import { LINES } from '../simulation/line-blocks';
 import type { LineId } from '../simulation/line-blocks';
+import { LineBlockField } from './interlocking/LineBlockField';
+import { hoverHandlers } from './interlocking/hover';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { blockReports, trackBlocks } from '../simulation/blocks';
 import {
@@ -15,92 +17,52 @@ const STATE_TEXT = {
   occupied: 'besetzt',
 } as const;
 
-const LINE_STATE_TEXT = {
-  free: 'frei',
-  reserved: 'vorgeblockt',
-  occupied: 'besetzt',
-  returning: 'Rückblock ausstehend',
-} as const;
-function LineBlockField({
-  state,
-  id,
-  command,
-  onHover,
-}: {
-  state: GameState;
-  id: LineId;
-  command: (c: Command) => void;
-  onHover: (blockId: string | null) => void;
-}) {
-  const line = lineStatus(state, id),
-    outbound = line.direction === 'outbound';
-  const rest = line.returning
-    ? Math.max(0, Math.ceil(line.returning.releaseAt - state.time))
-    : 0;
-  const lamp =
-    line.state === 'free'
-      ? 'free'
-      : line.state === 'reserved'
-        ? 'reserved'
-        : 'occupied';
-  const trains = line.returning ? [line.returning.consistId] : line.consistIds;
-  const detail = [
-    `${LINES[id].name}: ${LINE_STATE_TEXT[line.state]}`,
-    `Erlaubnis: ${outbound ? `Ausfahrt nach ${LINES[id].neighbour}` : `Einfahrt aus ${LINES[id].neighbour}`}`,
-    trains.length ? `Zug: ${occupantsLabel(state, trains)}` : null,
-    line.returning
-      ? `Rückblock in ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`
+type BlockReport = ReturnType<typeof blockReports>[number];
+type TrackBlock = ReturnType<typeof trackBlocks>[number];
+
+function lampDetail(state: GameState, report: BlockReport) {
+  return [
+    `${report.block.name}: ${STATE_TEXT[report.state]}`,
+    report.occupants.length
+      ? `Belegt durch ${occupantsLabel(state, report.occupants)}`
       : null,
+    ...report.routes.map((r) => `Fahrstraße ${routeLabel(state, r)}`),
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+type LampProps = {
+  state: GameState;
+  report: BlockReport;
+  all: TrackBlock[];
+  onHover: (blockId: string | null) => void;
+};
+
+function TrackLamp({ state, report, all, onHover }: LampProps) {
+  const label = blockShortLabel(state.network, report.block, all);
+  const detail = lampDetail(state, report);
   return (
     <span
-      className={`line-block track-lamp is-${lamp}`}
-      data-testid={`line-block-${id}`}
-      data-state={line.state}
-      data-direction={line.direction}
+      className={`track-lamp is-${report.state}`}
+      data-block={report.block.id}
+      data-state={report.state}
       title={detail}
-      onPointerEnter={() => onHover(line.block.id)}
-      onPointerLeave={() => onHover(null)}
+      aria-label={detail}
+      role="img"
+      tabIndex={0}
+      {...hoverHandlers(
+        () => onHover(report.block.id),
+        () => onHover(null),
+      )}
     >
       <i aria-hidden="true" />
-      {outbound ? '⇢' : '⇠'} {LINES[id].neighbour}
-      {line.returning && (
-        <small>
-          {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, '0')}
-        </small>
-      )}
-      <button
-        type="button"
-        className="line-permission"
-        aria-label={`Erlaubnis für ${outbound ? 'Einfahrt aus' : 'Ausfahrt nach'} ${LINES[id].neighbour} anfragen`}
-        title="Erlaubnis beim Nachbarbahnhof anfragen (wird derzeit immer erteilt, wenn die Strecke frei ist)"
-        disabled={line.state !== 'free'}
-        onClick={() =>
-          command({
-            type: 'requestLinePermission',
-            lineId: id,
-            direction: outbound ? 'inbound' : 'outbound',
-          })
-        }
-      >
-        ⇄
-      </button>
+      {label}
     </span>
   );
 }
-export function TrackDetection({
-  state,
-  box,
-  command,
-  onHover,
-}: {
-  state: GameState;
-  box: Interlocking;
-  command: (c: Command) => void;
-  onHover: (blockId: string | null) => void;
-}) {
+
+function localBlocks(state: GameState, box: Interlocking) {
   const config = interlockingConfiguration(state.network, box.id);
   if (!config) return null;
   const edges = new Set([
@@ -113,7 +75,43 @@ export function TrackDetection({
       ? config.switches.some((sw) => block.id === `block-${sw.id}`)
       : block.ranges.some((r) => edges.has(r.edgeId)),
   );
-  const reports = blockReports(state, local);
+  return { all, local };
+}
+
+function LineBlockFields({
+  state,
+  box,
+  command,
+  onHover,
+}: TrackDetectionProps) {
+  const ids = (Object.keys(LINES) as LineId[]).filter(
+    (id) =>
+      LINES[id].interlockingId === box.id &&
+      state.network.edges[LINES[id].edgeId],
+  );
+  return ids.map((id) => (
+    <LineBlockField
+      key={id}
+      state={state}
+      id={id}
+      command={command}
+      onHover={onHover}
+    />
+  ));
+}
+
+type TrackDetectionProps = {
+  state: GameState;
+  box: Interlocking;
+  command: (c: Command) => void;
+  onHover: (blockId: string | null) => void;
+};
+
+export function TrackDetection(props: TrackDetectionProps) {
+  const { state, box, onHover } = props;
+  const blocks = localBlocks(state, box);
+  if (!blocks) return null;
+  const reports = blockReports(state, blocks.local);
   return (
     <section
       className="track-detection"
@@ -122,52 +120,16 @@ export function TrackDetection({
     >
       <span className="track-detection-title">Freimeldung</span>
       <div className="track-lamps">
-        {(Object.keys(LINES) as LineId[])
-          .filter(
-            (id) =>
-              LINES[id].interlockingId === box.id &&
-              state.network.edges[LINES[id].edgeId],
-          )
-          .map((id) => (
-            <LineBlockField
-              key={id}
-              state={state}
-              id={id}
-              command={command}
-              onHover={onHover}
-            />
-          ))}
-        {reports.map((report) => {
-          const label = blockShortLabel(state.network, report.block, all);
-          const detail = [
-            `${report.block.name}: ${STATE_TEXT[report.state]}`,
-            report.occupants.length
-              ? `Belegt durch ${occupantsLabel(state, report.occupants)}`
-              : null,
-            ...report.routes.map((r) => `Fahrstraße ${routeLabel(state, r)}`),
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <span
-              key={report.block.id}
-              className={`track-lamp is-${report.state}`}
-              data-block={report.block.id}
-              data-state={report.state}
-              title={detail}
-              aria-label={detail}
-              role="img"
-              tabIndex={0}
-              onPointerEnter={() => onHover(report.block.id)}
-              onPointerLeave={() => onHover(null)}
-              onFocus={() => onHover(report.block.id)}
-              onBlur={() => onHover(null)}
-            >
-              <i aria-hidden="true" />
-              {label}
-            </span>
-          );
-        })}
+        <LineBlockFields {...props} />
+        {reports.map((report) => (
+          <TrackLamp
+            key={report.block.id}
+            state={state}
+            report={report}
+            all={blocks.all}
+            onHover={onHover}
+          />
+        ))}
       </div>
     </section>
   );

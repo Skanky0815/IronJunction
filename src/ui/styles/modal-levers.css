@@ -1,0 +1,380 @@
+.event-log > div.warning {
+  color: #a17b44;
+}
+.event-log .section-title {
+  margin-bottom: 9px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #1f382b66;
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 25px;
+}
+.help-modal {
+  position: relative;
+  width: min(670px, 100%);
+  background: var(--paper);
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 20px 80px #17342555;
+}
+.modal-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+.help-modal h2 {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin: 16px 0;
+}
+.help-modal > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #7e8d74;
+}
+.help-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 30px;
+}
+.help-steps svg {
+  width: 24px;
+  display: block;
+  color: #6d825c;
+  margin-bottom: 13px;
+}
+.help-steps b {
+  font-size: 11px;
+  font-weight: 600;
+}
+.help-steps p {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #8c997f;
+}
+.loading {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #5b7650;
+}
+.loading h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 30px;
+  margin: 0;
+}
+.loading p {
+  font-size: 12px;
+  color: #8c9b7f;
+}
+@media (min-width: 1600px) {
+  .inspector {
+    width: 340px;
+  }
+  .topbar {
+    gap: 80px;
+  }
+  .map-heading {
+    top: 35px;
+    left: 38px;
+  }
+  .map-heading h1 {
+    font-size: 32px;
+  }
+  .panel-content {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+  .vehicle-preview {
+    height: 135px;
+  }
+  .vehicle-details .specs > div {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 1150px) {
+  .topbar {
+    gap: 20px;
+    padding: 0 18px;
+  }
+  .prototype {
+    display: none;
+  }
+  .session-stats {
+    gap: 13px;
+  }
+  .inspector {
+    width: 280px;
+  }
+  .map-instruction > span:not(.instruction-icon) {
+    display: none;
+  }
+  .map-heading h1 {
+    font-size: 23px;
+  }
+  .map-badge {
+    top: 110px;
+    left: 30px;
+    right: auto;
+  }
+  .engine-status {
+    display: none;
+  }
+  .topbar nav {
+    gap: 0;
+  }
+  .topbar nav button {
+    padding: 0 10px;
+  }
+  .event-log {
+    left: 200px;
+    right: 295px;
+  }
+  .panel-content {
+    padding: 18px;
+  }
+  .operation-bar {
+    gap: 25px;
+  }
+}
+@media (max-width: 800px) {
+  .topbar {
+    height: 65px;
+    gap: 10px;
+  }
+  .brand > span:last-child {
+    font-size: 12px;
+  }
+  .brand small {
+    font-size: 5px;
+    letter-spacing: 1px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 34px;
+  }
+  .topbar nav button {
+    font-size: 0;
+    gap: 0;
+    width: 36px;
+    padding: 0;
+  }
+  .nav-count {
+    display: none;
+  }
+  .top-actions {
+    gap: 1px;
+  }
+  .local-save,
+  .session-stats,
+  .prototype {
+    display: none;
+  }
+  .inspector {
+    width: 255px;
+  }
+  .tool-rail {
+    width: 49px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .tool {
+    width: 35px;
+    height: 35px;
+  }
+  .map-heading {
+    left: 17px;
+    top: 23px;
+  }
+  .map-heading h1 {
+    font-size: 20px;
+    max-width: 180px;
+  }
+  .map-heading p {
+    font-size: 8px;
+    max-width: 150px;
+    line-height: 1.6;
+  }
+  .map-badge {
+    left: 17px;
+    top: 126px;
+    font-size: 8px;
+  }
+  .map-instruction {
+    left: 12px;
+    padding: 7px;
+    bottom: 24px;
+    font-size: 8px;
+  }
+  .map-instruction b {
+    font-size: 8px;
+  }
+  .map-legend {
+    display: none;
+  }
+  .zoom-controls {
+    right: 12px;
+    bottom: 90px;
+  }
+  .event-summary {
+    font-size: 9px;
+    padding-left: 12px;
+  }
+  .bottom-bar {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .time-control {
+    gap: 9px;
+  }
+  .speed-controls {
+    margin-left: 0;
+  }
+  .clock > b {
+    font-size: 14px;
+  }
+  .clock > span {
+    font-size: 5px;
+  }
+  .speed-controls button {
+    width: 23px;
+  }
+  .panel-heading {
+    padding: 17px 14px;
+  }
+  .panel-heading .eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+  .panel-status {
+    font-size: 6px;
+  }
+  .event-log {
+    left: 15px;
+    right: 15px;
+  }
+  .help-modal {
+    padding: 28px;
+  }
+  .help-steps {
+    gap: 14px;
+  }
+  .help-modal h2 {
+    font-size: 25px;
+  }
+  .vehicle-title {
+    padding: 20px 18px 0;
+  }
+  .vehicle-title h2 {
+    font-size: 20px;
+  }
+  .primary,
+  .secondary {
+    font-size: 9px;
+  }
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+  .map-area {
+    min-width: 180px;
+  }
+}
+.render-error {
+  position: absolute;
+  inset: 40% 15% auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: #f8f7f1;
+  color: #765542;
+  line-height: 1.8;
+  text-align: center;
+  box-shadow: 0 6px 25px #293d3622;
+}
+.interlocking-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #e8ecdf;
+  border: 1px solid #dce3d0;
+  border-radius: 5px;
+  font-size: 10px;
+  color: #5a7551;
+  margin-bottom: 24px;
+}
+.interlocking-state b {
+  margin-left: auto;
+  font-size: 13px;
+  font-family: Georgia, serif;
+}
+.lever-track-plan {
+  display: flex;
+  gap: 10px;
+  border: 1px solid #e0e4d7;
+  border-radius: 5px;
+  background: #f0f1e7;
+  padding: 8px 7px 12px;
+}
+.lever-track-plan > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.lever-track-plan svg {
+  width: 100%;
+  display: block;
+}
+.lever-track-plan > div > span {
+  display: block;
+  color: #8b967f;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.lever-heading {
+  margin-top: 24px;
+}
+.lever-heading > span,
+.interlocking-panel .section-title > span {
+  font-size: 7px;
+  letter-spacing: 0.7px;
+  font-weight: 400;
+}
+.lever-bank {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(#e9e9dc, #dcddce);
+  border: 1px solid #cdd1bd;
+  border-bottom: 7px solid #8a7b61;
+  border-radius: 6px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 3px 0 #d9d8c8;
+}
+.mechanical-lever {
+  width: 91px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 4px;
+  padding: 0 4px 9px;
+  border-radius: 4px;
+  background: #f5f4e733;
+}
+.mechanical-lever svg {
+  width: 65px;
+  height: 112px;
+}
+.mechanical-lever:hover {
+  background: #f8f6e8aa;
+}

@@ -1,0 +1,71 @@
+import { Navigation } from 'lucide-react';
+import { VehiclePortrait } from '../VehiclePortrait';
+import { CargoDetails } from '../CargoPanel';
+import type { VehicleProps } from './derive';
+import { locomotiveName } from './derive';
+import { VehicleSpecs } from './VehicleSpecs';
+import { MovementControls } from './MovementControls';
+import { DepotService } from './DepotService';
+import { VehicleOrder } from './VehicleOrder';
+import { VehicleActions } from './VehicleActions';
+import { ConsistList } from './ConsistList';
+
+function VehicleTitle({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
+  return (
+    <div className="vehicle-title">
+      <span className="type-pill">
+        {vehicle.kind === 'locomotive'
+          ? 'DAMPFLOKOMOTIVE · UM 1920'
+          : vehicle.kind === 'coach'
+            ? 'PERSONENWAGEN · UM 1920'
+            : 'GÜTERWAGEN'}
+      </span>
+      <h2>
+        {vehicle.kind === 'locomotive'
+          ? locomotiveName(vehicle.id)
+          : vehicle.model.split(' · ')[0]}
+      </h2>
+      <p>
+        {vehicle.number}
+        <span className="status-tag">
+          {consist.offstage
+            ? 'Außerhalb'
+            : consist.speed > 0
+              ? 'In Fahrt'
+              : 'Bereit'}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function VehicleBody(props: VehicleProps) {
+  const { ctx, vehicle, consist } = props;
+  return (
+    <div className="panel-content vehicle-details">
+      <VehicleSpecs {...props} />
+      <CargoDetails state={ctx.state} consist={consist} command={ctx.command} />
+      <MovementControls {...props} />
+      {vehicle.kind === 'locomotive' && !ctx.sel.automatic && (
+        <DepotService {...props} />
+      )}
+      <VehicleOrder {...props} />
+      <VehicleActions {...props} />
+      <ConsistList {...props} />
+      <div className="quiet-note">
+        <Navigation size={13} />
+        Spitze oben · Fahrtrichtung vorwärts
+      </div>
+    </div>
+  );
+}
+
+export function VehicleDetails(props: VehicleProps) {
+  return (
+    <>
+      <VehicleTitle vehicle={props.vehicle} consist={props.consist} />
+      <VehiclePortrait vehicle={props.vehicle} />
+      <VehicleBody {...props} />
+    </>
+  );
+}

@@ -1,0 +1,375 @@
+.mechanical-lever:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: #b9bca712;
+}
+.mechanical-lever b {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  background: #f4efdb;
+  border: 1px solid #c8c8ad;
+  border-radius: 2px;
+  min-width: 33px;
+  padding: 4px;
+}
+.mechanical-lever small {
+  font-size: 6px;
+  letter-spacing: 0.7px;
+  color: #7f8a72;
+  margin-top: 3px;
+}
+.lever-position {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  font-size: 18px;
+  color: #8b957c;
+  font-family: Georgia, serif;
+}
+.lever-arm {
+  transform-origin: 36px 96px;
+  transform: rotate(-20deg);
+  transition: transform 0.35s ease;
+}
+.mechanical-lever.reversed .lever-arm {
+  transform: rotate(24deg);
+}
+.mechanical-lever.locked small {
+  color: #aa8146;
+}
+.mechanical-lever.locked b {
+  border-color: #bca476;
+}
+.lever-locks {
+  margin-top: 18px;
+}
+.lever-locks > div {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  font-size: 9px;
+  color: #829272;
+  line-height: 1.6;
+  margin: 9px 0;
+}
+.lever-locks > div > svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.lever-locks b {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  margin-right: 4px;
+}
+.lever-locks .is-locked {
+  color: #ab8249;
+}
+.interlocking-routes {
+  margin-bottom: 26px;
+}
+.interlocking-routes > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e3dcc5;
+  border-radius: 3px;
+  background: #f3ecd9;
+  padding: 10px;
+  font-size: 9px;
+  color: #9b824c;
+  margin-bottom: 5px;
+}
+.interlocking-routes > div span {
+  margin-left: auto;
+  font-size: 8px;
+}
+.interlocking-routes > p {
+  font-size: 10px;
+  color: #9aa28d;
+  line-height: 1.6;
+}
+.route-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #eeeede;
+  border: 1px solid #dfe2d1;
+  border-radius: 4px;
+  padding: 10px;
+  margin-top: 15px;
+  color: #89906c;
+}
+.route-summary span {
+  min-width: 0;
+}
+.route-summary b {
+  display: block;
+  font-weight: 500;
+  font-size: 9px;
+}
+.route-summary small {
+  display: block;
+  font-size: 8px;
+  color: #9ba085;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.topbar {
+  gap: 26px;
+}
+.topbar nav {
+  gap: 5px;
+}
+.topbar nav button {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+@media (max-width: 1150px) {
+  .topbar {
+    gap: 17px;
+  }
+  .topbar nav {
+    gap: 0;
+  }
+  .topbar nav button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .topbar {
+    gap: 10px;
+  }
+  .topbar nav button {
+    padding: 0;
+  }
+}
+.geometry-focus {
+  margin-bottom: 25px;
+}
+.crossing-diagram {
+  padding: 10px 20px 20px;
+  background: #ecefe2;
+  border: 1px solid #e0e4d7;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.crossing-diagram svg {
+  width: 100%;
+  height: 130px;
+  display: block;
+}
+.crossing-diagram > span {
+  display: block;
+  color: #8e845d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.geometry-specs {
+  margin-top: 24px;
+}
+.geometry-panel > .subtle {
+  margin-top: 24px;
+}
+.css-train.locomotive {
+  width: 125px;
+  height: 24px;
+  background: #334439;
+  box-shadow:
+    inset 0 -4px #26362d,
+    0 5px 0 #873c2c;
+  border-radius: 4px 8px 0 0;
+  margin-top: 24px;
+}
+.css-train.locomotive .train-cab {
+  left: 10px;
+  bottom: 15px;
+  width: 33px;
+  height: 35px;
+  background: #354b3a;
+  box-shadow: 0 -4px 0 #26382c;
+}
+.css-train.locomotive .train-cab:before {
+  left: 5px;
+  right: 5px;
+  top: 5px;
+  height: 15px;
+  background: #d1be85;
+  border-color: #263e30;
+  box-shadow: inset 10px 0 #789384;
+}
+.css-train.locomotive .train-cab:after {
+  left: 15px;
+  background: #2c3b2e;
+}
+.css-train.locomotive .train-hood {
+  top: -13px;
+  left: 43px;
+  right: auto;
+  width: 65px;
+  height: 25px;
+  border-radius: 8px 12px 0 0;
+  background: #334237;
+  box-shadow: inset 0 5px #53604b;
+}
+.css-train.locomotive .train-front {
+  top: -36px;
+  right: 21px;
+  width: 10px;
+  height: 29px;
+  background: #253a2d;
+  border-top: 4px solid #1e3026;
+  box-shadow: -28px 8px 0 -1px #404d36;
+}
+.css-train.locomotive:before {
+  left: 26px;
+  bottom: -13px;
+  width: 20px;
+  height: 20px;
+  background: #8a3d2c;
+  border: 3px solid #303a2e;
+  box-shadow:
+    25px 0 #8a3d2c,
+    50px 0 #8a3d2c;
+}
+.css-train.locomotive:after {
+  bottom: -5px;
+  left: 36px;
+  width: 54px;
+  height: 3px;
+  background: #b8ad89;
+  border-radius: 0;
+  box-shadow: none;
+}
+.css-train.locomotive i {
+  display: none;
+}
+.historic-signal {
+  background: radial-gradient(ellipse, #e7eadc, #f4f3e7);
+  border: 1px solid #e0e4d7;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  text-align: center;
+  padding: 12px;
+}
+.signal-preview {
+  width: 100%;
+  height: 175px;
+  display: block;
+}
+.historic-signal > b {
+  font-size: 10px;
+  font-weight: 500;
+  display: block;
+  line-height: 1.6;
+  color: #78866c;
+  margin-bottom: 10px;
+}
+.signal-panel > .secondary {
+  margin-top: 8px;
+}
+.signal-lever-bank {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 16px;
+  border: 1px solid #cdd1bd;
+  border-bottom: 5px solid #8a7b61;
+  border-radius: 5px;
+  background: #e6e7d8;
+  padding: 8px 3px;
+}
+.signal-lever-bank .mechanical-lever {
+  width: 100%;
+  min-width: 0;
+}
+.signal-lever-bank .mechanical-lever svg {
+  width: 48px;
+  height: 80px;
+}
+.signal-lever-bank small {
+  font-size: 5px;
+  letter-spacing: 0;
+}
+.signal-details {
+  display: block;
+  width: 100%;
+  font-size: 7px;
+  line-height: 1.6;
+  padding: 6px 2px;
+  color: #8f8567;
+}
+.signal-details:hover {
+  background: #f3f1df;
+}
+.release-route {
+  margin-top: 9px;
+  color: #886c3f;
+  background: #f1ead6;
+  border-color: #e0d3b1;
+}
+.held-route {
+  border: 1px solid #e1d6b7;
+  border-radius: 4px;
+  padding: 10px;
+  background: #f3ecdb;
+  margin-bottom: 8px;
+}
+.held-route > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  color: #9b824b;
+}
+.held-route > div > span {
+  margin-left: auto;
+  font-size: 8px;
+}
+.lantern-preview {
+  width: 125px;
+  height: 110px;
+}
+.vehicle-details > .release-route {
+  margin-bottom: 10px;
+}
+
+.set-route,
+.start-route {
+  margin-bottom: 10px;
+}
+.planned-destination {
+  font-size: 10px;
+  color: #8b886c;
+  line-height: 1.6;
+}
+
+.movement-mode {
+  display: flex;
+  gap: 4px;
+  background: #e9ecdf;
+  border-radius: 5px;
+  padding: 4px;
+  margin-top: 18px;
+}
+.movement-mode button {
+  flex: 1;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #62745d;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.movement-mode button.active {
+  background: #355345;
+  color: #fff;
+}
+.movement-mode button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}

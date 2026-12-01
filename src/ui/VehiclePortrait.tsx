@@ -13,6 +13,22 @@ const portraits: Record<string, string> = {
   g10: new URL('../rendering/assets/g10-side.png', import.meta.url).href,
 };
 
+function CssTrain({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <div
+      className={`css-train ${vehicle.kind} ${vehicle.id === 'g8-01' ? 'g8' : ''}`}
+      aria-hidden="true"
+    >
+      <span className="train-cab" />
+      <span className="train-hood" />
+      <span className="train-front" />
+      {vehicle.id === 'g8-01' && <span className="train-tender" />}
+      <i />
+      <i />
+    </div>
+  );
+}
+
 export function VehiclePortrait({ vehicle }: { vehicle: Vehicle }) {
   const key = vehicleArtKey(vehicle);
   const src = key ? portraits[key] : undefined;
@@ -27,17 +43,7 @@ export function VehiclePortrait({ vehicle }: { vehicle: Vehicle }) {
           onError={() => setFailedSource(src)}
         />
       ) : (
-        <div
-          className={`css-train ${vehicle.kind} ${vehicle.id === 'g8-01' ? 'g8' : ''}`}
-          aria-hidden="true"
-        >
-          <span className="train-cab" />
-          <span className="train-hood" />
-          <span className="train-front" />
-          {vehicle.id === 'g8-01' && <span className="train-tender" />}
-          <i />
-          <i />
-        </div>
+        <CssTrain vehicle={vehicle} />
       )}
       <span>
         {vehicle.model
