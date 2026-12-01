@@ -504,12 +504,23 @@ export function WorldView(props: Props) {
         );
       };
       const fit = () => {
+        // Fit the actual local infrastructure, including extended sidings and
+        // the depot. The distant offstage boundary is not part of this view.
+        const points = Object.values(network.nodes)
+          .filter((node) => node.id !== 'eastBoundary')
+          .map((node) => node.point);
+        const minX = Math.min(...points.map((p) => p.x)) - 60;
+        const maxX = Math.max(...points.map((p) => p.x)) + 60;
+        const minY = Math.min(...points.map((p) => p.y)) - 80;
+        const maxY = Math.max(...points.map((p) => p.y)) + 80;
+        const worldWidth = maxX - minX;
+        const worldHeight = maxY - minY;
         scale = Math.min(
-          element.clientWidth / 1650,
-          element.clientHeight / 800,
+          element.clientWidth / worldWidth,
+          element.clientHeight / worldHeight,
         );
-        tx = (element.clientWidth - 1620 * scale) / 2;
-        ty = (element.clientHeight - 750 * scale) / 2;
+        tx = (element.clientWidth - worldWidth * scale) / 2 - minX * scale;
+        ty = (element.clientHeight - worldHeight * scale) / 2 - minY * scale;
         camera();
       };
       const zoom = (

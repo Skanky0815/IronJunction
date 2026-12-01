@@ -2,11 +2,25 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 async function point(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute(
+    'data-camera-scale',
+    /^[0-9]+(?:\.[0-9]+)?$/,
+  );
+  await expect(map.locator('canvas')).toBeVisible();
   const box = (await map.boundingBox())!;
   const scale = Number(await map.getAttribute('data-camera-scale')),
     tx = Number(await map.getAttribute('data-camera-x')),
     ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(box.x + tx + x * scale, box.y + ty + y * scale);
+  const screenX = box.x + tx + x * scale,
+    screenY = box.y + ty + y * scale;
+  expect(
+    screenX,
+    `Gleisziel ${x}/${y} muss innerhalb der Karte liegen`,
+  ).toBeGreaterThan(box.x);
+  expect(screenX).toBeLessThan(box.x + box.width);
+  expect(screenY).toBeGreaterThan(box.y);
+  expect(screenY).toBeLessThan(box.y + box.height);
+  await page.mouse.click(screenX, screenY);
 }
 async function dispatch(page: Page, x: number, y: number) {
   const mode = page.getByLabel('Stellwerksbedienung');
