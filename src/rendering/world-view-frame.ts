@@ -11,6 +11,7 @@ import {
   drawTrackOverlays,
 } from './world-view-overlays';
 import type { FrameDraw } from './world-view-overlays';
+import { drawJourneyTarget } from './world-view-journey';
 import { drawLamps, drawVehicles } from './world-view-vehicles';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 
@@ -89,6 +90,7 @@ function drawDynamicLayer(ctx: WorldContext, frame: FrameDraw) {
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
+  drawJourneyTarget(frame);
   const vehicles = drawVehicles(frame, { dynamic: layers.dynamic, artwork });
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);

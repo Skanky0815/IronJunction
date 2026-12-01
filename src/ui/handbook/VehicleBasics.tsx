@@ -31,6 +31,11 @@ export function SelectSection({ state }: { state: GameState }) {
           Die Statuszeile nennt den Wartegrund, etwa ein belegtes Gleis oder
           eine fehlende Fahrstraße.
         </li>
+        <li>
+          Das Feld „Fahrtziel“ nennt Zielgleis, Haltetafel oder Kuppelziel; die
+          Karte markiert die Zielposition, solange die Lok ausgewählt ist. Ein
+          Signalhalt erscheint nur als Zwischenhalt.
+        </li>
       </ol>
       <p>
         „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der

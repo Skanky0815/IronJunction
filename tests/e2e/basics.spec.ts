@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { T3, dispatch, point, ready } from './helpers';
+import { T3, dispatch, point, ready, selectVehicle } from './helpers';
 
 test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
   page,
@@ -144,6 +144,35 @@ test('stop button starts service braking and ends without a route', async ({
   await expect(page.getByTestId('reservation-status')).toContainText(
     'Keine Fahrstraße',
   );
+});
+
+test('selected locomotive shows its journey target in the inspector and on the map (#23)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  const map = page.getByTestId('world-map'),
+    target = page.getByTestId('journey-target');
+  await expect(target).toContainText('Kein Fahrtziel');
+  await expect(map).toHaveAttribute('data-journey-target', '');
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 560, 350);
+  await expect(target).toContainText('Fahrtziel: Gleis 1 · Durchfahrt');
+  await expect(target).toHaveAttribute('data-target-kind', 'journey');
+  await expect(map).toHaveAttribute('data-journey-target', /^g1:\d+\.\d$/);
+  await point(page, 560, 350);
+  await expect(
+    page.getByRole('heading', { name: 'Gleis 1 · Durchfahrt' }),
+  ).toBeVisible();
+  await expect(map).toHaveAttribute('data-journey-target', '');
+  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-journey-target', /^g1:/);
+  await page.getByRole('button', { name: 'Anhalten', exact: true }).click();
+  await expect(target).toContainText('Kein Fahrtziel', { timeout: 20000 });
+  await expect(map).toHaveAttribute('data-journey-target', '');
 });
 
 test('configure recurring passenger service, inspect T11 and save its timetable', async ({

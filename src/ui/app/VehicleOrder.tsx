@@ -9,6 +9,7 @@ import {
 import { ReleaseRoute } from '../RouteOperations';
 import type { VehicleProps } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
+import { JourneyTargetInfo } from './JourneyTargetInfo';
 
 type Props = Omit<VehicleProps, 'vehicle'>;
 
@@ -35,17 +36,6 @@ function OrderStatus({ ctx, consist }: Props) {
         <small>{orderHint({ ctx, consist })}</small>
       </span>
     </div>
-  );
-}
-
-function JourneyGoal({ ctx, consist }: Props) {
-  if (!consist.journey) return null;
-  return (
-    <p className="planned-destination" data-testid="journey-goal">
-      Fahrauftrag: {ctx.state.network.edges[consist.journey.edgeId].name} ·{' '}
-      {consist.journey.distance.toFixed(0)} m. Weiterfahrt erfolgt nach
-      Signalfreigabe automatisch.
-    </p>
   );
 }
 
@@ -110,7 +100,7 @@ export function VehicleOrder({ ctx, consist }: VehicleProps) {
         <Settings2 size={13} />
       </div>
       <OrderStatus ctx={ctx} consist={consist} />
-      <JourneyGoal ctx={ctx} consist={consist} />
+      <JourneyTargetInfo ctx={ctx} consist={consist} />
       <RouteHandling ctx={ctx} consist={consist} />
       <TargetButton ctx={ctx} consist={consist} />
     </>

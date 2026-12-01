@@ -1,0 +1,45 @@
+import { sample } from '../simulation/geometry';
+import { journeyTargetForSelection } from '../simulation/journey-target';
+import type { FrameDraw } from './world-view-overlays';
+
+const TARGET_COLOR = 0xd8a637;
+const TARGET_RIM = 0x5c482a;
+
+export function drawJourneyTarget({ g, s, props, scale, element }: FrameDraw) {
+  const vehicleId =
+    props.selection?.kind === 'vehicle' ? props.selection.id : null;
+  const target = journeyTargetForSelection(s, vehicleId);
+  element.dataset.journeyTarget = target
+    ? `${target.edgeId}:${target.distance.toFixed(1)}`
+    : '';
+  element.dataset.journeyTargetKind = target?.kind ?? '';
+  if (!target) return;
+  const p = sample(s.network.edges[target.edgeId].geometry, target.distance);
+  const radius = Math.max(4, 11 / scale);
+  g.circle(p.x, p.y, radius)
+    .fill({ color: TARGET_COLOR, alpha: 0.2 })
+    .stroke({ color: TARGET_COLOR, width: 2 / scale });
+  g.circle(p.x, p.y, radius + 3 / scale).stroke({
+    color: TARGET_RIM,
+    width: 1 / scale,
+    alpha: 0.7,
+  });
+  drawFlag(g, p, radius, scale);
+}
+
+function drawFlag(
+  g: FrameDraw['g'],
+  p: { x: number; y: number },
+  radius: number,
+  scale: number,
+) {
+  const top = p.y - radius - 9 / scale,
+    width = 6 / scale,
+    height = 4 / scale;
+  g.moveTo(p.x, p.y - radius)
+    .lineTo(p.x, top)
+    .stroke({ color: TARGET_RIM, width: 1.2 / scale });
+  g.poly([p.x, top, p.x + width, top + height / 2, p.x, top + height]).fill(
+    TARGET_COLOR,
+  );
+}
