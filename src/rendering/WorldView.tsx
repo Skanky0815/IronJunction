@@ -1,3 +1,4 @@
+import { addForestArtwork, loadForestArtwork } from './forest-art';
 import {
   addTreeArtwork,
   loadTreeArtwork,
@@ -10,7 +11,7 @@ import type { RouteOption } from '../simulation/detected-routes';
 import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Command, GameState, Point, Selection } from '../shared/types';
-import { bezier, nearest, sample } from '../simulation/geometry';
+import { nearest, sample } from '../simulation/geometry';
 import type { SignalDrawing } from './signals';
 import { drawSignals, signalPoint } from './signals';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
@@ -102,15 +103,20 @@ export function WorldView(props: Props) {
         autoDensity: true,
         preference: 'webgl',
       });
-      const [vehicleArtwork, sceneryArtwork, treeArtwork] = await Promise.all([
-        loadVehicleArtwork(),
-        loadSceneryArtwork(),
-        loadTreeArtwork(),
-      ]);
+      const [vehicleArtwork, sceneryArtwork, treeArtwork, forestArtwork] =
+        await Promise.all([
+          loadVehicleArtwork(),
+          loadSceneryArtwork(),
+          loadTreeArtwork(),
+          loadForestArtwork(),
+        ]);
       element.dataset.sceneryArtCount = String(
         Object.values(sceneryArtwork).filter(Boolean).length,
       );
       element.dataset.vehicleArt = vehicleArtwork ? 'ready' : 'fallback';
+      element.dataset.forestArtCount = String(
+        Object.values(forestArtwork).filter(Boolean).length,
+      );
       element.dataset.treeArtCount = String(
         Object.values(treeArtwork).filter(Boolean).length,
       );
@@ -149,9 +155,11 @@ export function WorldView(props: Props) {
       const network = current.current.state.network;
       const runs = wireRuns(network);
       drawWireRuns(wires, runs);
-      const treeObstacles = Object.values(network.edges).flatMap((e) =>
-        e.geometry.samples.map((s) =>
-          bezier(e.geometry.segments[s.segment], s.t),
+      const treeObstacles = Object.values(network.edges).flatMap((edge) =>
+        Array.from(
+          { length: Math.ceil(edge.geometry.length / 8) + 1 },
+          (_, i) =>
+            sample(edge.geometry, Math.min(edge.geometry.length, i * 8)),
         ),
       );
       const label = (
@@ -217,6 +225,13 @@ export function WorldView(props: Props) {
       ]);
       road([1160, 270, 1160, 590, 1800, 590]);
       road([1260, 270, 1260, 160]);
+      const forestPatches = addForestArtwork(
+        woodland,
+        forestArtwork,
+        treeObstacles,
+        current.current.state.seed,
+      );
+      element.dataset.forestSpriteCount = String(forestPatches.length);
       let treeSpriteCount = 0;
       for (let i = 0; i < 3000 && treeSpriteCount < 1200; i++) {
         const x = random() * 1580 - 40,
@@ -229,6 +244,17 @@ export function WorldView(props: Props) {
         ) {
           if (
             treeObstacles.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 18 ** 2)
+          )
+            continue;
+          // Keep single trees at patch margins and in clearings, not beneath dense canopies.
+          if (
+            forestPatches.some(
+              (patch) =>
+                x > patch.left + 4 &&
+                x < patch.right - 4 &&
+                y > patch.top + 4 &&
+                y < patch.bottom - 4,
+            )
           )
             continue;
           const r = 4 + random() * 8;
