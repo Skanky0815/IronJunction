@@ -1,0 +1,75 @@
+import type { GameState } from '../shared/types';
+import { requestLinePermission } from './line-blocks';
+import { signalHasRoute, signalLocked, switchLockReason } from './signalling';
+import { emit } from './engine-events';
+import type { CommandOf } from './engine-command-types';
+
+export function togglePause(s: GameState) {
+  s.paused = !s.paused;
+}
+export function setSimulationSpeed(s: GameState, command: CommandOf<'speed'>) {
+  if (![1, 2, 4, 8].includes(command.speed))
+    throw Error('Ungültige Geschwindigkeit.');
+  s.speed = command.speed;
+}
+export function requestLine(
+  s: GameState,
+  command: CommandOf<'requestLinePermission'>,
+) {
+  if (!['west', 'east'].includes(command.lineId))
+    throw Error('Unbekannte Strecke.');
+  if (!['inbound', 'outbound'].includes(command.direction))
+    throw Error('Ungültige Erlaubnisrichtung.');
+  emit(
+    s,
+    requestLinePermission(s, command.lineId, command.direction),
+    'success',
+  );
+}
+export function setInterlockingMode(
+  s: GameState,
+  command: CommandOf<'interlockingMode'>,
+) {
+  if (!['automatic', 'manual'].includes(command.mode))
+    throw Error('Ungültige Stellwerksbedienung.');
+  if (s.reservations.length || s.preparedRoutes.length)
+    throw Error('Vor dem Wechsel alle Fahrstraßen auflösen.');
+  s.interlockingMode = command.mode;
+  emit(
+    s,
+    command.mode === 'automatic'
+      ? 'Automatisches Stellwerk eingeschaltet.'
+      : 'Manuelle Stellwerksbedienung eingeschaltet.',
+  );
+}
+export function setSignal(s: GameState, command: CommandOf<'signal'>) {
+  const signal = s.network.signals.find((x) => x.id === command.signalId);
+  if (!signal) throw Error('Unbekanntes Signal.');
+  if (signal.kind === 'distant')
+    throw Error(
+      `Vorsignal ${signal.id} folgt automatisch ${signal.distantFor}.`,
+    );
+  if (signalLocked(s, signal.id))
+    throw Error(
+      `Signal ${signal.id}: Signalhebel durch Fahrstraße verriegelt.`,
+    );
+  if (
+    command.enabled &&
+    s.interlockingMode === 'manual' &&
+    !signalHasRoute(s, signal.id)
+  )
+    throw Error('Zuerst den eingestellten Fahrweg als Fahrstraße sperren.');
+  signal.enabled = command.enabled;
+  emit(
+    s,
+    `Signal ${signal.id}: ${signal.enabled ? 'Freigabe bei gültiger Fahrstraße angefordert' : 'Halt angefordert'}.`,
+  );
+}
+export function throwSwitch(s: GameState, command: CommandOf<'switch'>) {
+  const sw = s.network.switches.find((x) => x.id === command.switchId);
+  if (!sw) throw Error('Unbekannte Weiche.');
+  const lockReason = switchLockReason(s, sw.id);
+  if (lockReason) throw Error(`${sw.id} gesperrt: ${lockReason}.`);
+  sw.active = sw.active === sw.branches[0] ? sw.branches[1] : sw.branches[0];
+  emit(s, `${sw.id} gestellt: ${s.network.edges[sw.active].name}.`);
+}

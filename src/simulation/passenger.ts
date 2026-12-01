@@ -1,5 +1,5 @@
-import type { GameState } from '../shared/types';
-import { emit } from './engine';
+import type { Consist, GameState } from '../shared/types';
+import { emit } from './engine-events';
 import { passengerFleet } from './world';
 import { locate } from './track';
 import { stopBoard } from './stop-markers';
@@ -23,6 +23,56 @@ export const passengerLabels = {
   boarding: 'Fahrgastwechsel am Bahnsteig',
   departing: 'Personenzug fährt ab',
 };
+const PASSENGER_VEHICLES = [
+  't11-01',
+  'personenwagen-1',
+  'personenwagen-2',
+  'personenwagen-3',
+];
+type Passenger = NonNullable<GameState['passenger']>;
+type Front = ReturnType<typeof locate>;
+function createPassengerTrain(
+  s: GameState,
+  enabled: boolean,
+  interval: number,
+) {
+  Object.assign(s.vehicles, passengerFleet(s.vehicles, s.seed));
+  s.consists.push({
+    id: 'personenzug',
+    offstage: 'east',
+    movementMode: 'train',
+    vehicleIds: [...PASSENGER_VEHICLES],
+    path: [{ edgeId: 'approachEast', direction: -1 }],
+    head: 130,
+    target: null,
+    speed: 0,
+    acceleration: 0,
+    stopReason: 'destination',
+    status: 'Bereit · Lindenau',
+  });
+  s.passenger = initialPassengerState(s, enabled, interval);
+}
+function initialPassengerState(
+  s: GameState,
+  enabled: boolean,
+  interval: number,
+): Passenger {
+  return {
+    enabled,
+    interval,
+    nextDue: s.time,
+    availableAt: s.time,
+    visit: 0,
+    completedVisits: 0,
+    stops: 0,
+    direction: 'westbound',
+    phase: 'scheduled',
+    consistId: 'personenzug',
+    dwellRemaining: 0,
+    cooldown: 0,
+    waitReason: '',
+  };
+}
 export function configurePassenger(
   s: GameState,
   enabled: boolean,
@@ -30,42 +80,8 @@ export function configurePassenger(
 ) {
   if (!Number.isInteger(interval) || interval < 60 || interval > 7200)
     throw Error('Ungültiger Personenzugtakt.');
-  if (!s.passenger) {
-    Object.assign(s.vehicles, passengerFleet(s.vehicles, s.seed));
-    s.consists.push({
-      id: 'personenzug',
-      offstage: 'east',
-      movementMode: 'train',
-      vehicleIds: [
-        't11-01',
-        'personenwagen-1',
-        'personenwagen-2',
-        'personenwagen-3',
-      ],
-      path: [{ edgeId: 'approachEast', direction: -1 }],
-      head: 130,
-      target: null,
-      speed: 0,
-      acceleration: 0,
-      stopReason: 'destination',
-      status: 'Bereit · Lindenau',
-    });
-    s.passenger = {
-      enabled,
-      interval,
-      nextDue: s.time,
-      availableAt: s.time,
-      visit: 0,
-      completedVisits: 0,
-      stops: 0,
-      direction: 'westbound',
-      phase: 'scheduled',
-      consistId: 'personenzug',
-      dwellRemaining: 0,
-      cooldown: 0,
-      waitReason: '',
-    };
-  } else {
+  if (!s.passenger) createPassengerTrain(s, enabled, interval);
+  else {
     s.passenger.enabled = enabled;
     s.passenger.interval = interval;
     s.passenger.nextDue = s.time + interval;
@@ -77,108 +93,145 @@ export function configurePassenger(
       : 'Weitere Personenzugfahrten ausgesetzt; die laufende Fahrt wird beendet.',
   );
 }
+function setPhase(s: GameState, p: Passenger, phase: Passenger['phase']) {
+  p.phase = phase;
+  p.waitReason = '';
+  emit(s, passengerLabels[phase]);
+}
+function passengerCooledDown(p: Passenger, dt: number) {
+  if (p.phase === 'boarding')
+    p.dwellRemaining = Math.max(0, p.dwellRemaining - dt);
+  p.cooldown = Math.max(0, p.cooldown - dt);
+  if (p.cooldown > 1e-7) return false;
+  p.cooldown = 2;
+  return true;
+}
+function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
+  if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
+  const side = p.direction === 'westbound' ? 'east' : 'west';
+  if (!enterTraffic(s, c, side)) {
+    trafficWait(s, p, 'Personenzug', entryWaitReason(s, side));
+    return;
+  }
+  c.vehicleIds = [...PASSENGER_VEHICLES];
+  s.vehicles['t11-01'].fuel = 2500;
+  s.vehicles['t11-01'].water = 7400;
+  for (const id of c.vehicleIds)
+    s.vehicles[id].destination =
+      p.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
+  p.visit++;
+  p.nextDue = s.time + p.interval;
+  setPhase(s, p, 'approaching');
+  approachSignal(s, c, p, 'Personenzug', side === 'east' ? 'N' : 'V');
+}
+function platformStopFor(s: GameState, p: Passenger) {
+  const direction = p.direction === 'westbound' ? -1 : 1;
+  return stopBoard(s.network, 'g1', direction, ['stop'])!.position.distance;
+}
+function arriveAtPlatform(
+  s: GameState,
+  p: Passenger,
+  c: Consist,
+  front: Front,
+  platformStop: number,
+) {
+  if (
+    p.phase !== 'arriving' ||
+    front.edgeId !== 'g1' ||
+    Math.abs(front.distance - platformStop) >= 0.1
+  )
+    return;
+  p.stops++;
+  p.dwellRemaining = PASSENGER_DWELL;
+  setPhase(s, p, 'boarding');
+  c.status = 'Fahrgastwechsel';
+}
+function approachHomeSignal(
+  s: GameState,
+  p: Passenger,
+  c: Consist,
+  front: Front,
+) {
+  const signal = s.network.signals.find(
+    (sig) => sig.id === (p.direction === 'westbound' ? 'N' : 'V'),
+  )!;
+  const before = signal.position.distance - signal.position.direction * 5;
+  if (
+    front.edgeId !== signal.position.edgeId ||
+    Math.abs(front.distance - before) > 0.1
+  ) {
+    approachSignal(s, c, p, 'Personenzug', signal.id);
+    return;
+  }
+  setPhase(s, p, 'atSignal');
+}
+function enterPlatform(
+  s: GameState,
+  p: Passenger,
+  c: Consist,
+  platformStop: number,
+) {
+  dispatchTraffic(s, c, p, 'Personenzug', 'g1', platformStop, 'train');
+  if (
+    c.target !== null &&
+    s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
+  )
+    setPhase(s, p, 'arriving');
+}
+function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
+  p.completedVisits++;
+  p.availableAt = s.time + TRAFFIC_TURNAROUND;
+  p.direction = p.direction === 'westbound' ? 'eastbound' : 'westbound';
+  setPhase(s, p, 'scheduled');
+  c.status = 'Außerhalb · nächste Personenzugfahrt';
+}
+function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
+  const side = p.direction === 'westbound' ? 'west' : 'east',
+    edgeId = side === 'west' ? 'lead' : 'approachEast',
+    lineEnd = stopBoard(s.network, edgeId, 1, ['stop'])!.position.distance;
+  if (front.edgeId !== edgeId || front.distance < lineEnd - 1) {
+    dispatchTraffic(s, c, p, 'Personenzug', edgeId, lineEnd, 'train');
+    return;
+  }
+  if (!archiveTraffic(s, c, side)) {
+    trafficWait(
+      s,
+      p,
+      'Personenzug',
+      'Personenzug muss die Streckengrenze vollständig räumen.',
+    );
+    return;
+  }
+  finishPassengerVisit(s, p, c);
+}
+function advancePassenger(
+  s: GameState,
+  p: Passenger,
+  c: Consist,
+  front: Front,
+  platformStop: number,
+) {
+  if (p.phase === 'approaching') approachHomeSignal(s, p, c, front);
+  else if (p.phase === 'atSignal') enterPlatform(s, p, c, platformStop);
+  else if (p.phase === 'boarding') {
+    if (p.dwellRemaining > 0) return;
+    setPhase(s, p, 'departing');
+    c.status = 'Abfahrbereit';
+  } else if (p.phase === 'departing') departPassenger(s, p, c, front);
+}
 export function tickPassenger(s: GameState, dt: number) {
   const p = s.passenger;
   if (!p) return;
   const c = s.consists.find((c) => c.id === p.consistId)!;
-  if (p.phase === 'boarding')
-    p.dwellRemaining = Math.max(0, p.dwellRemaining - dt);
-  p.cooldown = Math.max(0, p.cooldown - dt);
-  if (p.cooldown > 1e-7) return;
-  p.cooldown = 2;
-  const setPhase = (phase: typeof p.phase) => {
-    p.phase = phase;
-    p.waitReason = '';
-    emit(s, passengerLabels[phase]);
-  };
-  if (p.phase === 'scheduled') {
-    if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
-    const side = p.direction === 'westbound' ? 'east' : 'west';
-    if (!enterTraffic(s, c, side)) {
-      trafficWait(s, p, 'Personenzug', entryWaitReason(s, side));
-      return;
-    }
-    c.vehicleIds = [
-      't11-01',
-      'personenwagen-1',
-      'personenwagen-2',
-      'personenwagen-3',
-    ];
-    s.vehicles['t11-01'].fuel = 2500;
-    s.vehicles['t11-01'].water = 7400;
-    for (const id of c.vehicleIds)
-      s.vehicles[id].destination =
-        p.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
-    p.visit++;
-    p.nextDue = s.time + p.interval;
-    setPhase('approaching');
-    approachSignal(s, c, p, 'Personenzug', side === 'east' ? 'N' : 'V');
-    return;
-  }
+  if (!passengerCooledDown(p, dt)) return;
+  if (p.phase === 'scheduled') return startPassengerVisit(s, p, c);
   const r = s.reservations.find((r) => r.consistId === c.id);
-  if (p.phase === 'atSignal' && r?.phase === 'active') setPhase('arriving');
+  if (p.phase === 'atSignal' && r?.phase === 'active')
+    setPhase(s, p, 'arriving');
   if (c.target !== null) return;
   const front = locate(s.network, c.path, c.head);
-  const platformStop = stopBoard(
-    s.network,
-    'g1',
-    p.direction === 'westbound' ? -1 : 1,
-    ['stop'],
-  )!.position.distance;
-  if (
-    p.phase === 'arriving' &&
-    front.edgeId === 'g1' &&
-    Math.abs(front.distance - platformStop) < 0.1
-  ) {
-    p.stops++;
-    p.dwellRemaining = PASSENGER_DWELL;
-    setPhase('boarding');
-    c.status = 'Fahrgastwechsel';
-  }
+  const platformStop = platformStopFor(s, p);
+  arriveAtPlatform(s, p, c, front, platformStop);
   if (!releaseTraffic(s, c)) return;
-  if (p.phase === 'approaching') {
-    const signal = s.network.signals.find(
-      (sig) => sig.id === (p.direction === 'westbound' ? 'N' : 'V'),
-    )!;
-    const before = signal.position.distance - signal.position.direction * 5;
-    if (
-      front.edgeId !== signal.position.edgeId ||
-      Math.abs(front.distance - before) > 0.1
-    ) {
-      approachSignal(s, c, p, 'Personenzug', signal.id);
-      return;
-    }
-    setPhase('atSignal');
-  } else if (p.phase === 'atSignal') {
-    dispatchTraffic(s, c, p, 'Personenzug', 'g1', platformStop, 'train');
-    if (
-      c.target !== null &&
-      s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
-    )
-      setPhase('arriving');
-  } else if (p.phase === 'boarding') {
-    if (p.dwellRemaining > 0) return;
-    setPhase('departing');
-    c.status = 'Abfahrbereit';
-  } else if (p.phase === 'departing') {
-    const side = p.direction === 'westbound' ? 'west' : 'east',
-      edgeId = side === 'west' ? 'lead' : 'approachEast',
-      lineEnd = stopBoard(s.network, edgeId, 1, ['stop'])!.position.distance;
-    if (front.edgeId === edgeId && front.distance >= lineEnd - 1) {
-      if (!archiveTraffic(s, c, side)) {
-        trafficWait(
-          s,
-          p,
-          'Personenzug',
-          'Personenzug muss die Streckengrenze vollständig räumen.',
-        );
-        return;
-      }
-      p.completedVisits++;
-      p.availableAt = s.time + TRAFFIC_TURNAROUND;
-      p.direction = p.direction === 'westbound' ? 'eastbound' : 'westbound';
-      setPhase('scheduled');
-      c.status = 'Außerhalb · nächste Personenzugfahrt';
-    } else dispatchTraffic(s, c, p, 'Personenzug', edgeId, lineEnd, 'train');
-  }
+  advancePassenger(s, p, c, front, platformStop);
 }

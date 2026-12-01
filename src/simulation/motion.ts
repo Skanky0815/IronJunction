@@ -36,6 +36,22 @@ export function speedLimit(s: GameState, c: Consist) {
   }
   return limit;
 }
+function finalBrakeStep(speed: number, remaining: number, dt: number) {
+  const stopping = brakingDistance(speed);
+  if (speed > 0 && speed <= SERVICE_BRAKE * dt && remaining <= stopping + 1e-8)
+    return {
+      distance: Math.min(remaining, stopping),
+      speed: 0,
+      acceleration: -SERVICE_BRAKE,
+    };
+  return null;
+}
+function safeNextSpeed(speed: number, remaining: number, dt: number) {
+  const bdt = SERVICE_BRAKE * dt;
+  const discriminant =
+    bdt * bdt - 4 * bdt * speed + 8 * SERVICE_BRAKE * remaining;
+  return Math.max(0, (-bdt + Math.sqrt(Math.max(0, discriminant))) / 2);
+}
 export function integrateMotion(
   speed: number,
   remaining: number,
@@ -44,30 +60,9 @@ export function integrateMotion(
   dt: number,
 ) {
   if (remaining <= 1e-9) return { distance: 0, speed: 0, acceleration: 0 };
-  const stopping = brakingDistance(speed);
-  if (
-    speed > 0 &&
-    speed <= SERVICE_BRAKE * dt &&
-    remaining <= stopping + 1e-8
-  ) {
-    return {
-      distance: Math.min(remaining, stopping),
-      speed: 0,
-      acceleration: -SERVICE_BRAKE,
-    };
-  }
-  const bdt = SERVICE_BRAKE * dt;
-  const safe = Math.max(
-    0,
-    (-bdt +
-      Math.sqrt(
-        Math.max(
-          0,
-          bdt * bdt - 4 * bdt * speed + 8 * SERVICE_BRAKE * remaining,
-        ),
-      )) /
-      2,
-  );
+  const finalStep = finalBrakeStep(speed, remaining, dt);
+  if (finalStep) return finalStep;
+  const safe = safeNextSpeed(speed, remaining, dt);
   const next = Math.max(0, Math.min(speed + acceleration * dt, limit, safe));
   const distance = ((speed + next) * dt) / 2;
   return {

@@ -1,5 +1,6 @@
 import type { Command, Consist, GameState } from '../shared/types';
-import { applyCommand, emit } from './engine';
+import { applyCommand } from './engine';
+import { emit } from './engine-events';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
 import {
@@ -122,6 +123,47 @@ export function approachSignal(
   if (error) trafficWait(s, t, label, error);
   return !error;
 }
+function switchTrafficMode(
+  s: GameState,
+  c: Consist,
+  t: Controller,
+  label: string,
+  mode: 'train' | 'shunt',
+) {
+  if (c.movementMode === mode) return true;
+  const error = trafficQuiet(s, {
+    type: 'movementMode',
+    consistId: c.id,
+    mode,
+  });
+  if (!error && c.movementMode === mode) return true;
+  trafficWait(
+    s,
+    t,
+    label,
+    error ?? 'Betriebsart konnte nicht gewechselt werden.',
+  );
+  return false;
+}
+function planTraffic(
+  s: GameState,
+  c: Consist,
+  t: Controller,
+  label: string,
+  edgeId: string,
+  distance: number,
+) {
+  if (c.plan && c.plan.edgeId === edgeId && c.plan.distance === distance)
+    return true;
+  const error = trafficQuiet(s, {
+    type: 'planMove',
+    consistId: c.id,
+    edgeId,
+    distance,
+  });
+  if (error) trafficWait(s, t, label, error);
+  return !error;
+}
 export function dispatchTraffic(
   s: GameState,
   c: Consist,
@@ -131,34 +173,8 @@ export function dispatchTraffic(
   distance: number,
   mode: 'train' | 'shunt',
 ) {
-  if (c.movementMode !== mode) {
-    const error = trafficQuiet(s, {
-      type: 'movementMode',
-      consistId: c.id,
-      mode,
-    });
-    if (error || c.movementMode !== mode) {
-      trafficWait(
-        s,
-        t,
-        label,
-        error ?? 'Betriebsart konnte nicht gewechselt werden.',
-      );
-      return;
-    }
-  }
-  if (!c.plan || c.plan.edgeId !== edgeId || c.plan.distance !== distance) {
-    const error = trafficQuiet(s, {
-      type: 'planMove',
-      consistId: c.id,
-      edgeId,
-      distance,
-    });
-    if (error) {
-      trafficWait(s, t, label, error);
-      return;
-    }
-  }
+  if (!switchTrafficMode(s, c, t, label, mode)) return;
+  if (!planTraffic(s, c, t, label, edgeId, distance)) return;
   if (!c.journey) c.journey = { edgeId, distance };
   driveJourney(s, c);
   if (c.target === null) trafficWait(s, t, label, c.status);

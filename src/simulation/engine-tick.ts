@@ -1,0 +1,163 @@
+import type { Consist, GameState, RouteReservation } from '../shared/types';
+import { tickLineBlocks } from './line-blocks';
+import { tickJourneys } from './journeys';
+import { tickPassenger } from './passenger';
+import { cargoBusy, tickCargo } from './cargo';
+import { automaticConsist, tickFreight } from './freight';
+import { COAL_CAPACITY, WATER_CAPACITY } from './service';
+import { transitions } from './track';
+import { accelerationLimit, integrateMotion, speedLimit } from './motion';
+import {
+  cancelReservation,
+  clearance,
+  holdReservation,
+  pruneReservation,
+} from './signalling';
+import { emit } from './engine-events';
+import { signalEnabled } from './engine-guards';
+import { resumeAfterSignal } from './engine-signal-resume';
+import { arrivalMessage, arrivalStatus, motionStatus } from './engine-status';
+
+export const FIXED_DT = 0.05;
+type Motion = ReturnType<typeof integrateMotion>;
+function finishService(s: GameState, c: Consist) {
+  const v =
+    s.vehicles[
+      c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive')!
+    ];
+  if (c.service!.kind === 'coal') v.fuel = COAL_CAPACITY;
+  if (c.service!.kind === 'water') v.water = WATER_CAPACITY;
+  if (c.service!.kind === 'repair') v.condition = 100;
+  delete c.service;
+  c.status = 'Lokdienst abgeschlossen';
+  emit(s, 'Lokdienst abgeschlossen. Lok wieder einsatzbereit.', 'success');
+}
+function tickService(s: GameState, c: Consist, dt: number) {
+  c.service!.remaining = Math.max(0, c.service!.remaining - dt);
+  if (c.service!.remaining <= 1e-7) finishService(s, c);
+}
+function crossesInvalidTransition(s: GameState, c: Consist, distance: number) {
+  let boundary = 0,
+    invalid = false;
+  for (let i = 0; i < c.path.length - 1; i++) {
+    boundary += s.network.edges[c.path[i].edgeId].geometry.length;
+    if (
+      boundary >= c.head - 1e-8 &&
+      boundary <= c.head + distance &&
+      !transitions(s.network, c.path[i]).some(
+        (l) =>
+          l.edgeId === c.path[i + 1].edgeId &&
+          l.direction === c.path[i + 1].direction,
+      )
+    )
+      invalid = true;
+  }
+  return invalid;
+}
+function failSafeStop(s: GameState, c: Consist) {
+  c.target = null;
+  c.speed = 0;
+  c.acceleration = 0;
+  delete c.journey;
+  c.status = 'Sicherungshalt';
+  holdReservation(s, c);
+  emit(
+    s,
+    'Sicherungshalt: Fahrweg oder Reservierung nicht mehr gültig.',
+    'warning',
+  );
+}
+function wearVehicles(s: GameState, c: Consist, distance: number, dt: number) {
+  for (const id of c.vehicleIds) {
+    const v = s.vehicles[id];
+    v.mileage += distance / 1000;
+    v.operatingHours += dt / 3600;
+    if (v.kind !== 'locomotive') continue;
+    v.fuel = Math.max(0, v.fuel - distance * 0.01);
+    v.water = Math.max(0, v.water - distance * 0.08);
+    v.condition = Math.max(0, v.condition - distance * 0.00001);
+  }
+}
+function arrive(s: GameState, c: Consist, authority: RouteReservation) {
+  c.head = c.target!;
+  c.target = null;
+  c.speed = 0;
+  c.acceleration = 0;
+  const continuous = !!c.journey;
+  if (authority.released || continuous) cancelReservation(s, c);
+  else holdReservation(s, c);
+  if (c.stopReason === 'signal' && c.signalWait)
+    c.plan = {
+      edgeId: c.signalWait.edgeId,
+      distance: c.signalWait.distance,
+    };
+  if (continuous && c.stopReason !== 'signal') delete c.journey;
+  c.status = arrivalStatus(c);
+  emit(
+    s,
+    arrivalMessage(c, continuous),
+    c.stopReason === 'occupied' ? 'info' : 'success',
+  );
+}
+function motionAllowed(s: GameState, c: Consist, motion: Motion) {
+  const free = clearance(s, c);
+  const invalid = crossesInvalidTransition(s, c, motion.distance);
+  const reserved = s.reservations.some(
+    (r) => r.consistId === c.id && r.end >= c.target! - 1e-7,
+  );
+  return !invalid && reserved && motion.distance <= free + 1e-6;
+}
+function applyMotion(s: GameState, c: Consist, motion: Motion, dt: number) {
+  c.head += motion.distance;
+  const authority = s.reservations.find((r) => r.consistId === c.id)!;
+  pruneReservation(s, c, authority);
+  c.speed = motion.speed;
+  c.acceleration = motion.acceleration;
+  c.status = motionStatus(c, motion.acceleration);
+  wearVehicles(s, c, motion.distance, dt);
+  if (c.target! - c.head <= 1e-7 && c.speed <= 1e-7) arrive(s, c, authority);
+}
+function runningOrder(s: GameState, c: Consist) {
+  return (
+    c.target !== null &&
+    s.reservations.some((r) => r.consistId === c.id && r.phase === 'active')
+  );
+}
+function advanceConsist(s: GameState, c: Consist, dt: number) {
+  if (c.service) return tickService(s, c, dt);
+  if (!runningOrder(s, c)) return;
+  const motion = integrateMotion(
+    c.speed,
+    c.target! - c.head,
+    speedLimit(s, c),
+    accelerationLimit(s, c),
+    dt,
+  );
+  if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
+  applyMotion(s, c, motion, dt);
+}
+function waitsForSignal(s: GameState, c: Consist) {
+  return (
+    !c.journey &&
+    !!c.signalWait &&
+    c.stopReason === 'signal' &&
+    c.target === null &&
+    !c.service &&
+    !cargoBusy(s, c) &&
+    !automaticConsist(s, c) &&
+    signalEnabled(s, c.signalWait.signalId)
+  );
+}
+export function tick(s: GameState, dt = FIXED_DT) {
+  if (s.paused) return;
+  s.time += dt;
+  for (const message of tickLineBlocks(s)) emit(s, message, 'success');
+  for (const message of tickCargo(s, dt)) emit(s, message, 'success');
+  for (const c of s.consists) advanceConsist(s, c, dt);
+  if (s.interlockingMode === 'automatic')
+    for (const c of s.consists)
+      if (waitsForSignal(s, c)) resumeAfterSignal(s, c);
+  tickJourneys(s);
+  tickFreight(s, dt);
+  tickPassenger(s, dt);
+}

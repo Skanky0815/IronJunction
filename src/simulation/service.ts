@@ -8,6 +8,23 @@ export const SERVICE_DURATION: Record<ServiceKind, number> = {
   water: 45,
   repair: 120,
 };
+function atPlatformWaterCrane(s: GameState, c: Consist) {
+  const locomotive = c.vehicleIds.find(
+    (id) => s.vehicles[id].kind === 'locomotive',
+  );
+  const pose = vehiclePoses(s).find((p) => p.id === locomotive);
+  return pose?.edgeId === 'g1' && Math.abs(pose.distance - 300) <= 6;
+}
+function inDepot(s: GameState, c: Consist) {
+  const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
+  const length = s.vehicles[pose.id].length;
+  const edge = s.network.edges.depot;
+  return (
+    pose.edgeId === 'depot' &&
+    pose.distance - length / 2 >= edge.geometry.length - 60 &&
+    pose.distance + length / 2 <= edge.geometry.length
+  );
+}
 export function canService(
   s: GameState,
   c: Consist,
@@ -22,29 +39,13 @@ export function canService(
     return c.journey
       ? 'Ankunft am Versorgungsstand abwarten. Der Fahrweg wird am Halt automatisch freigegeben.'
       : 'Anhalten und Fahrstraße auflösen.';
-  const locomotive = c.vehicleIds.find(
-    (id) => s.vehicles[id].kind === 'locomotive',
-  );
-  const waterPose = vehiclePoses(s).find((p) => p.id === locomotive);
-  if (
-    kind === 'water' &&
-    waterPose?.edgeId === 'g1' &&
-    Math.abs(waterPose.distance - 300) <= 6
-  )
-    return null;
+  if (kind === 'water' && atPlatformWaterCrane(s, c)) return null;
   if (
     c.vehicleIds.length !== 1 ||
     s.vehicles[c.vehicleIds[0]].kind !== 'locomotive'
   )
     return 'Lok allein ohne Wagen in den Schuppen fahren.';
-  const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
-  const length = s.vehicles[pose.id].length;
-  const edge = s.network.edges.depot;
-  if (
-    pose.edgeId !== 'depot' ||
-    pose.distance - length / 2 < edge.geometry.length - 60 ||
-    pose.distance + length / 2 > edge.geometry.length
-  )
+  if (!inDepot(s, c))
     return kind === 'water'
       ? 'Lok am Bahnsteig-Wasserkran (Gleis 1, 300 m ab Westweiche) oder im Lokschuppen abstellen.'
       : 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';

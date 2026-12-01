@@ -1,42 +1,24 @@
 import { orderFor, syncCargoVehicle } from './cargo';
 import type { Consist, GameState } from '../shared/types';
-import { emit } from './engine';
-import { consistLength, locate, occupancy, COUPLER_GAP } from './track';
+import { emit } from './engine-events';
+import { consistLength, occupancy, COUPLER_GAP } from './track';
 import { visitingFleet } from './world';
-import { stopBoard } from './stop-markers';
 import {
-  trafficQuiet as quiet,
-  trafficWait,
   releaseTraffic,
-  dispatchTraffic,
-  approachSignal,
   entryClear,
   entryWaitReason,
   enterTraffic,
-  archiveTraffic,
-  TRAFFIC_TURNAROUND,
   MAX_VISITING_TRAIN_LENGTH,
 } from './traffic';
+import {
+  advanceFreight,
+  freightPhase,
+  freightWaiting,
+  OUTBOUND_TRACK_BLOCKED,
+} from './freight-phases';
 
-export const freightLabels = {
-  scheduled: 'Nächste Übergabe wartet auf die Strecke',
-  requested: 'G 8.1 ist angefordert',
-  approaching: 'Übergabezug fährt bis zum Einfahrsignal',
-  atSignal: 'G 8.1 wartet am Einfahrsignal',
-  arriving: 'Übergabezug fährt ein',
-  clearingWest: 'G 8.1 räumt den Westkopf',
-  returnEast: 'G 8.1 setzt über Gleis 1 um',
-  waiting: 'Wagen zugestellt · wartet auf fertigen Zug',
-  collecting: 'G 8.1 holt den Zug ab',
-  departing: 'Güterzug fährt nach Lindenau',
-  complete: 'Übergabe abgeschlossen',
-};
-function deliveryStop(s: GameState) {
-  return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
-}
-function lineEndEast(s: GameState) {
-  return stopBoard(s.network, 'approachEast', 1, ['stop'])!.position.distance;
-}
+export { freightLabels } from './freight-phases';
+type Freight = NonNullable<GameState['freight']>;
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
@@ -47,28 +29,28 @@ export function automaticConsist(s: GameState, c: Consist) {
           s.freight.outboundConsistId === c.id)))
   );
 }
-export function requestFreight(s: GameState) {
-  const previous = s.freight;
+function checkFreightRequest(s: GameState, previous: Freight | undefined) {
   if (previous && previous.phase !== 'complete')
     throw Error('Die Übergabe ist bereits angefordert.');
   if (previous && s.time < previous.availableAt)
     throw Error('G 8.1 wird in Lindenau für den nächsten Umlauf vorbereitet.');
-  const visit = (previous?.visit ?? 0) + 1;
-  if (previous) {
-    const old = s.consists.find((c) => c.id === previous.consistId)!;
-    if (!old.offstage)
-      throw Error('G 8.1 muss erst vollständig die Strecke räumen.');
-    const wagons = old.vehicleIds.filter((id) => id !== 'g8-01');
-    if (wagons.length)
-      s.consists.push({
-        ...old,
-        id: `lindenau-${previous.visit}`,
-        vehicleIds: wagons,
-        head: old.head - s.vehicles['g8-01'].length - COUPLER_GAP,
-        status: 'Abgestellt · Lindenau',
-      });
-    s.consists = s.consists.filter((c) => c !== old);
-  }
+}
+function parkPreviousWagons(s: GameState, previous: Freight) {
+  const old = s.consists.find((c) => c.id === previous.consistId)!;
+  if (!old.offstage)
+    throw Error('G 8.1 muss erst vollständig die Strecke räumen.');
+  const wagons = old.vehicleIds.filter((id) => id !== 'g8-01');
+  if (wagons.length)
+    s.consists.push({
+      ...old,
+      id: `lindenau-${previous.visit}`,
+      vehicleIds: wagons,
+      head: old.head - s.vehicles['g8-01'].length - COUPLER_GAP,
+      status: 'Abgestellt · Lindenau',
+    });
+  s.consists = s.consists.filter((c) => c !== old);
+}
+function loadVisitingFleet(s: GameState, visit: number) {
   const fleet = visitingFleet(s.vehicles, visit, s.seed);
   if (s.vehicles['g8-01'])
     fleet['g8-01'] = {
@@ -83,7 +65,9 @@ export function requestFreight(s: GameState) {
     s.orders.push(order);
     syncCargoVehicle(v, order);
   }
-  const incomingIds = Object.keys(fleet).filter((id) => id !== 'g8-01');
+  return Object.keys(fleet).filter((id) => id !== 'g8-01');
+}
+function addTransferTrain(s: GameState, incomingIds: string[]) {
   s.consists.push({
     id: 'uebergabe',
     offstage: 'east',
@@ -97,7 +81,14 @@ export function requestFreight(s: GameState) {
     stopReason: 'destination',
     status: 'Bereit · Lindenau',
   });
-  s.freight = {
+}
+function newFreightState(
+  s: GameState,
+  previous: Freight | undefined,
+  visit: number,
+  incomingIds: string[],
+): Freight {
+  return {
     phase: 'scheduled',
     consistId: 'uebergabe',
     incomingIds,
@@ -110,6 +101,15 @@ export function requestFreight(s: GameState) {
     nextDue: s.time,
     availableAt: s.time,
   };
+}
+export function requestFreight(s: GameState) {
+  const previous = s.freight;
+  checkFreightRequest(s, previous);
+  const visit = (previous?.visit ?? 0) + 1;
+  if (previous) parkPreviousWagons(s, previous);
+  const incomingIds = loadVisitingFleet(s, visit);
+  addTransferTrain(s, incomingIds);
+  s.freight = newFreightState(s, previous, visit, incomingIds);
   emit(
     s,
     `G 8.1 · Übergabe ${visit} mit sechs neuen Wagenaufträgen angefordert.`,
@@ -134,15 +134,7 @@ export function configureFreight(
       : 'Weitere Übergaben ausgesetzt; der laufende Umlauf wird beendet.',
   );
 }
-export function readyReason(s: GameState, c: Consist): string | null {
-  if (s.freight?.phase !== 'waiting')
-    return 'G 8.1 muss erst ihre Wagen zustellen und umsetzen.';
-  if (
-    c.speed !== 0 ||
-    c.target !== null ||
-    s.reservations.some((r) => r.consistId === c.id)
-  )
-    return 'Zuerst anhalten und Fahrstraße auflösen.';
+function compositionReason(s: GameState, c: Consist): string | null {
   if (c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive'))
     return 'Rangierlok abkuppeln und das Übergabegleis räumen.';
   if (
@@ -156,6 +148,9 @@ export function readyReason(s: GameState, c: Consist): string | null {
     MAX_VISITING_TRAIN_LENGTH
   )
     return 'Abholzug einschließlich G 8.1 darf höchstens 200 m lang sein.';
+  return null;
+}
+function placementReason(s: GameState, c: Consist): string | null {
   if (c.offstage) return 'Wagen müssen in der Betriebsstelle stehen.';
   const own = occupancy(s).filter((o) => o.consistId === c.id),
     edgeId = own[0]?.edgeId;
@@ -173,6 +168,17 @@ export function readyReason(s: GameState, c: Consist): string | null {
     return 'Das Übergabegleis muss außer dem fertigen Wagenzug frei sein.';
   return null;
 }
+export function readyReason(s: GameState, c: Consist): string | null {
+  if (s.freight?.phase !== 'waiting')
+    return 'G 8.1 muss erst ihre Wagen zustellen und umsetzen.';
+  if (
+    c.speed !== 0 ||
+    c.target !== null ||
+    s.reservations.some((r) => r.consistId === c.id)
+  )
+    return 'Zuerst anhalten und Fahrstraße auflösen.';
+  return compositionReason(s, c) ?? placementReason(s, c);
+}
 export function readyFreight(s: GameState, c: Consist) {
   const reason = readyReason(s, c);
   if (reason) throw Error(reason);
@@ -189,30 +195,36 @@ export function readyFreight(s: GameState, c: Consist) {
     'success',
   );
 }
-function waiting(s: GameState, message: string) {
-  trafficWait(s, s.freight!, 'Übergabezug', message);
+function returnForCollection(s: GameState, f: Freight, c: Consist) {
+  if (f.phase !== 'collecting') return false;
+  if (
+    occupancy(s).some(
+      (o) => o.edgeId === f.outboundEdge && o.consistId !== f.outboundConsistId,
+    )
+  ) {
+    freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
+    return false;
+  }
+  if (!entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
+    freightWaiting(s, entryWaitReason(s, 'east'));
+    return false;
+  }
+  return true;
 }
-function phase(s: GameState, p: NonNullable<GameState['freight']>['phase']) {
-  s.freight!.phase = p;
-  s.freight!.waitReason = '';
-  emit(
-    s,
-    freightLabels[p],
-    p === 'waiting' || p === 'complete' ? 'success' : 'info',
-  );
+function freightCooledDown(f: Freight, dt: number) {
+  f.cooldown = Math.max(0, f.cooldown - dt);
+  if (f.cooldown > 1e-7) return false;
+  f.cooldown = 2;
+  return true;
 }
-function dispatch(
-  s: GameState,
-  c: Consist,
-  edgeId: string,
-  distance: number,
-  mode: 'train' | 'shunt',
-  yard: string,
-) {
-  void yard;
-  dispatchTraffic(s, c, s.freight!, 'Übergabezug', edgeId, distance, mode);
+function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
+  if (!enterTraffic(s, c, 'east')) {
+    freightWaiting(s, entryWaitReason(s, 'east'));
+    return;
+  }
+  f.nextDue = s.time + f.interval;
+  freightPhase(s, 'requested');
 }
-
 export function tickFreight(s: GameState, dt: number) {
   const f = s.freight;
   if (!f) return;
@@ -221,127 +233,13 @@ export function tickFreight(s: GameState, dt: number) {
       requestFreight(s);
     return;
   }
-  f.cooldown = Math.max(0, f.cooldown - dt);
-  if (f.cooldown > 1e-7) return;
-  f.cooldown = 2;
+  if (!freightCooledDown(f, dt)) return;
   const c = s.consists.find((c) => c.id === f.consistId)!;
-  if (f.phase === 'scheduled') {
-    if (!enterTraffic(s, c, 'east')) {
-      waiting(s, entryWaitReason(s, 'east'));
-      return;
-    }
-    f.nextDue = s.time + f.interval;
-    phase(s, 'requested');
-    return;
-  }
-  if (c.offstage) {
-    if (f.phase !== 'collecting') return;
-    if (
-      occupancy(s).some(
-        (o) =>
-          o.edgeId === f.outboundEdge && o.consistId !== f.outboundConsistId,
-      )
-    ) {
-      waiting(
-        s,
-        'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.',
-      );
-      return;
-    }
-    if (!entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
-      waiting(s, entryWaitReason(s, 'east'));
-      return;
-    }
-  }
+  if (f.phase === 'scheduled') return enterScheduledFreight(s, f, c);
+  if (c.offstage && !returnForCollection(s, f, c)) return;
   const reservation = s.reservations.find((r) => r.consistId === c.id);
   if (f.phase === 'atSignal' && reservation?.phase === 'active')
-    phase(s, 'arriving');
+    freightPhase(s, 'arriving');
   if (!releaseTraffic(s, c)) return;
-  const p = locate(s.network, c.path, c.head);
-  if (f.phase === 'requested') {
-    if (approachSignal(s, c, f, 'Übergabezug', 'N')) phase(s, 'approaching');
-  } else if (f.phase === 'approaching') {
-    phase(s, 'atSignal');
-  } else if (f.phase === 'atSignal') {
-    dispatch(s, c, 'g4', deliveryStop(s), 'train', 'g4');
-    if (
-      c.target !== null &&
-      s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
-    )
-      phase(s, 'arriving');
-  } else if (f.phase === 'arriving') {
-    if (p.edgeId !== 'g4' || Math.abs(p.distance - deliveryStop(s)) > 0.1) {
-      waiting(s, 'Einfahrt wurde angehalten. Fahrweg prüfen.');
-      return;
-    }
-    quiet(s, { type: 'split', consistId: c.id, after: 1 });
-    phase(s, 'clearingWest');
-  } else if (f.phase === 'clearingWest') {
-    if (p.edgeId === 'west' && Math.abs(p.distance - 80) < 0.1) {
-      quiet(s, { type: 'reverse', consistId: c.id });
-      phase(s, 'returnEast');
-    } else dispatch(s, c, 'west', 80, 'shunt', 'g4');
-  } else if (f.phase === 'returnEast') {
-    if (p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1) {
-      if (!archiveTraffic(s, c, 'east')) {
-        waiting(s, 'Lok muss die östliche Streckengrenze vollständig räumen.');
-        return;
-      }
-      phase(s, 'waiting');
-      c.status = 'Wartet · Lindenau';
-    } else dispatch(s, c, 'approachEast', lineEndEast(s), 'train', 'main');
-  } else if (f.phase === 'collecting') {
-    if (
-      occupancy(s).some(
-        (o) =>
-          o.edgeId === f.outboundEdge &&
-          o.consistId !== c.id &&
-          o.consistId !== f.outboundConsistId,
-      )
-    ) {
-      waiting(
-        s,
-        'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.',
-      );
-      return;
-    }
-    if (p.edgeId === 'approachEast' && p.direction === 1)
-      quiet(s, { type: 'reverse', consistId: c.id });
-    if (c.stopReason === 'occupied' && p.edgeId === f.outboundEdge) {
-      const error = quiet(s, { type: 'couple', consistId: c.id });
-      if (error) {
-        waiting(s, error);
-        return;
-      }
-      if (!f.outboundIds!.every((id) => c.vehicleIds.includes(id))) {
-        waiting(s, 'Der gemeldete Wagenzug wurde verändert.');
-        return;
-      }
-      quiet(s, { type: 'reverse', consistId: c.id });
-      phase(s, 'departing');
-    } else dispatch(s, c, f.outboundEdge!, 20, 'shunt', f.outboundEdge!);
-  } else if (f.phase === 'departing') {
-    if (p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1) {
-      if (!archiveTraffic(s, c, 'east')) {
-        waiting(s, 'Zug muss die östliche Streckengrenze vollständig räumen.');
-        return;
-      }
-      phase(s, 'complete');
-      f.history.push({
-        visit: f.visit,
-        incomingIds: [...f.incomingIds],
-        outboundIds: [...f.outboundIds!],
-        departedAt: s.time,
-      });
-      f.availableAt = s.time + TRAFFIC_TURNAROUND;
-      c.status = 'Abgefahren · Lindenau';
-      for (const order of s.orders.filter((o) =>
-        f.outboundIds?.includes(o.vehicleId),
-      )) {
-        order.phase = 'collected';
-        syncCargoVehicle(s.vehicles[order.vehicleId], order);
-      }
-    } else
-      dispatch(s, c, 'approachEast', lineEndEast(s), 'train', f.outboundEdge!);
-  }
+  advanceFreight(s, f, c);
 }

@@ -1,5 +1,6 @@
-import type { Consist, GameState } from '../shared/types';
-import { applyCommand, emit } from './engine';
+import type { Consist, GameState, RouteReservation } from '../shared/types';
+import { applyCommand } from './engine';
+import { emit } from './engine-events';
 import { cargoBusy } from './cargo';
 import { locate, routeTo } from './track';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
@@ -12,6 +13,19 @@ import {
 import { preparePoints } from './interlocking';
 import { nextClosedSignal } from './signal-stops';
 import { limitAhead } from './stop-markers';
+import {
+  captureRollback,
+  restoreEvents,
+  restoreRollback,
+} from './engine-rollback';
+import {
+  signalEnabled,
+  usesShuntingOnlyTrack,
+  type Goal,
+} from './engine-guards';
+
+type SignalStop = NonNullable<ReturnType<typeof nextClosedSignal>>;
+type Front = ReturnType<typeof locate>;
 function wait(s: GameState, c: Consist, message: string) {
   if (c.status !== message) {
     c.status = message;
@@ -21,7 +35,7 @@ function wait(s: GameState, c: Consist, message: string) {
 function manualAuthority(
   s: GameState,
   c: Consist,
-  goal: { edgeId: string; distance: number },
+  goal: Goal,
   direct: boolean,
 ) {
   const authorized = new Set<string>();
@@ -43,143 +57,126 @@ function manualAuthority(
   }
   return authorized;
 }
+function signalAhead(s: GameState, c: Consist, goal: Goal, direct: boolean) {
+  const authorized = manualAuthority(s, c, goal, direct);
+  return nextClosedSignal(
+    s,
+    c,
+    goal.edgeId,
+    goal.distance,
+    s.interlockingMode === 'automatic' || !direct,
+    s.interlockingMode === 'manual' ? (sig) => !authorized.has(sig.id) : false,
+  );
+}
+function extensionStopReason(
+  free: number,
+  distance: number,
+  blocked: SignalStop | null,
+) {
+  if (free < distance - 1e-7) return 'occupied' as const;
+  return blocked ? ('signal' as const) : ('destination' as const);
+}
+function extensionProposal(
+  s: GameState,
+  c: Consist,
+  front: Front,
+  destination: Goal,
+  blocked: SignalStop | null,
+) {
+  const route = routeTo(
+    s.network,
+    front,
+    destination.edgeId,
+    destination.distance,
+  );
+  if (!route) throw Error('Kein Fahrweg.');
+  if (c.movementMode === 'train' && usesShuntingOnlyTrack(route.legs))
+    throw Error('Nur als Rangierfahrt.');
+  const proposed: Consist = {
+    ...c,
+    path: [...c.path.slice(0, front.index), ...route.legs],
+    target: c.head + route.distance,
+  };
+  if (limitAhead(s, proposed.path, c.head, proposed.target!, c.movementMode))
+    throw Error('Haltetafel oder Prellbock.');
+  const free = clearance(s, proposed);
+  if (c.movementMode === 'train' && free < route.distance - 1e-7)
+    throw Error('Fahrweg nicht frei.');
+  proposed.stopReason = extensionStopReason(free, route.distance, blocked);
+  proposed.target = c.head + Math.min(route.distance, free);
+  return proposed;
+}
+function extendRunningOrder(
+  s: GameState,
+  c: Consist,
+  front: Front,
+  goal: Goal,
+  blocked: SignalStop | null,
+) {
+  const destination = blocked ?? goal;
+  if (s.interlockingMode === 'automatic')
+    preparePoints(s, c, destination.edgeId, destination.distance);
+  const proposed = extensionProposal(s, c, front, destination, blocked);
+  if (proposed.target! <= c.target! + 1e-6) throw Error('Keine Verlängerung.');
+  acquireReservation(s, proposed);
+  Object.assign(c, proposed);
+  if (blocked && c.stopReason === 'signal')
+    c.signalWait = { signalId: blocked.signalId, ...goal };
+  else delete c.signalWait;
+  delete c.plan;
+}
 function continueThroughSignal(s: GameState, c: Consist) {
   const goal = c.journey!,
-    wait = c.signalWait;
-  if (c.stopReason !== 'signal' || !wait || c.target === null) return;
+    waiting = c.signalWait;
+  if (c.stopReason !== 'signal' || !waiting || c.target === null) return;
   if (s.reservations.find((r) => r.consistId === c.id)?.phase !== 'active')
     return;
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   if (!direct && s.interlockingMode === 'manual') return;
-  const authorized = manualAuthority(s, c, goal, !!direct);
-  const blocked = nextClosedSignal(
-    s,
-    c,
-    goal.edgeId,
-    goal.distance,
-    s.interlockingMode === 'automatic' || !direct,
-    s.interlockingMode === 'manual' ? (sig) => !authorized.has(sig.id) : false,
-  );
-  if (blocked?.signalId === wait.signalId || (blocked && blocked.ahead <= 5.05))
+  const blocked = signalAhead(s, c, goal, !!direct);
+  if (
+    blocked?.signalId === waiting.signalId ||
+    (blocked && blocked.ahead <= 5.05)
+  )
     return;
-  const destination = blocked ?? goal,
-    points = s.network.switches.map((sw) => sw.active),
-    previousEvents = [...s.events],
-    previousId = s.nextId;
+  const rollback = captureRollback(s);
   try {
-    if (s.interlockingMode === 'automatic')
-      preparePoints(s, c, destination.edgeId, destination.distance);
-    const route = routeTo(
-      s.network,
-      front,
-      destination.edgeId,
-      destination.distance,
-    );
-    if (!route) throw Error('Kein Fahrweg.');
-    if (
-      c.movementMode === 'train' &&
-      route.legs.some((l) =>
-        ['depot', 'saw', 'mine', 'works'].includes(l.edgeId),
-      )
-    )
-      throw Error('Nur als Rangierfahrt.');
-    const proposed: Consist = {
-      ...c,
-      path: [...c.path.slice(0, front.index), ...route.legs],
-      target: c.head + route.distance,
-    };
-    if (limitAhead(s, proposed.path, c.head, proposed.target!, c.movementMode))
-      throw Error('Haltetafel oder Prellbock.');
-    const free = clearance(s, proposed);
-    if (c.movementMode === 'train' && free < route.distance - 1e-7)
-      throw Error('Fahrweg nicht frei.');
-    proposed.stopReason =
-      free < route.distance - 1e-7
-        ? 'occupied'
-        : blocked
-          ? 'signal'
-          : 'destination';
-    proposed.target = c.head + Math.min(route.distance, free);
-    if (proposed.target <= c.target + 1e-6) throw Error('Keine Verlängerung.');
-    acquireReservation(s, proposed);
-    Object.assign(c, proposed);
-    if (blocked && c.stopReason === 'signal')
-      c.signalWait = { signalId: blocked.signalId, ...goal };
-    else delete c.signalWait;
-    delete c.plan;
-    s.events = previousEvents;
-    s.nextId = previousId;
-    emit(s, `Signal ${wait.signalId} zeigt Fahrt: Fahrt wird fortgesetzt.`);
+    extendRunningOrder(s, c, front, goal, blocked);
+    restoreEvents(s, rollback);
+    emit(s, `Signal ${waiting.signalId} zeigt Fahrt: Fahrt wird fortgesetzt.`);
   } catch {
-    s.network.switches.forEach((sw, i) => (sw.active = points[i]));
-    s.events = previousEvents;
-    s.nextId = previousId;
+    restoreRollback(s, rollback);
   }
 }
-export function driveJourney(s: GameState, c: Consist) {
-  const goal = c.journey;
-  if (!goal || c.offstage || c.service || cargoBusy(s, c)) return;
-  const current = s.reservations.find((r) => r.consistId === c.id);
-  if (current?.phase === 'set') {
-    if (
-      current.signals.some(
-        (a) => !s.network.signals.find((sig) => sig.id === a.signalId)?.enabled,
-      )
-    )
-      return;
-    applyCommand(s, { type: 'startRoute', routeId: current.id }, true);
-    return;
-  }
-  if (c.target !== null && c.speed > 0) {
-    continueThroughSignal(s, c);
-    return;
-  }
-  if (c.target !== null || c.speed > 0) return;
-  if (current) cancelReservation(s, c);
-  const front = locate(s.network, c.path, c.head);
-  const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
-  const authorized = manualAuthority(s, c, goal, !!direct);
-  const blocked = nextClosedSignal(
-    s,
-    c,
-    goal.edgeId,
-    goal.distance,
-    s.interlockingMode === 'automatic' || !direct,
-    s.interlockingMode === 'manual' ? (sig) => !authorized.has(sig.id) : false,
-  );
-  if (blocked && blocked.ahead <= 5.05) {
-    c.signalWait = { signalId: blocked.signalId, ...goal };
-    c.plan = { ...goal };
-    c.stopReason = 'signal';
-    wait(
-      s,
-      c,
-      `Wartet vor Signal ${blocked.signalId}${s.interlockingMode === 'manual' && !direct ? ' · Fahrweg / Weichen prüfen' : ''}`,
-    );
-    return;
-  }
-  if (!direct && s.interlockingMode === 'manual' && !blocked) {
-    wait(
-      s,
-      c,
-      'Wartet auf passenden Fahrweg · Weichen stellen oder Fahrstraße vorbereiten.',
-    );
-    return;
-  }
-  if (direct && direct.distance < 0.05) {
-    delete c.journey;
-    delete c.plan;
-    delete c.signalWait;
-    c.stopReason = 'destination';
-    wait(s, c, 'Ziel erreicht');
-    return;
-  }
-  const destination = blocked ?? goal,
-    points = s.network.switches.map((sw) => sw.active);
-  const previousEvents = [...s.events],
-    previousId = s.nextId;
-  let error: string | null = null;
+function startSetJourney(s: GameState, current: RouteReservation) {
+  if (current.signals.some((a) => !signalEnabled(s, a.signalId))) return;
+  applyCommand(s, { type: 'startRoute', routeId: current.id }, true);
+}
+function waitBeforeSignal(
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  signalId: string,
+  undirected: boolean,
+) {
+  c.signalWait = { signalId, ...goal };
+  c.plan = { ...goal };
+  c.stopReason = 'signal';
+  const hint =
+    s.interlockingMode === 'manual' && undirected
+      ? ' · Fahrweg / Weichen prüfen'
+      : '';
+  wait(s, c, `Wartet vor Signal ${signalId}${hint}`);
+}
+function finishJourney(s: GameState, c: Consist) {
+  delete c.journey;
+  delete c.plan;
+  delete c.signalWait;
+  c.stopReason = 'destination';
+  wait(s, c, 'Ziel erreicht');
+}
+function attemptJourneyMove(s: GameState, c: Consist, destination: Goal) {
   try {
     if (s.interlockingMode === 'automatic')
       preparePoints(s, c, destination.edgeId, destination.distance);
@@ -194,14 +191,22 @@ export function driveJourney(s: GameState, c: Consist) {
       true,
     );
     if (c.target === null)
-      error = s.events.at(-1)?.message ?? 'Fahrweg nicht frei.';
+      return s.events.at(-1)?.message ?? 'Fahrweg nicht frei.';
+    return null;
   } catch (reason) {
-    error = reason instanceof Error ? reason.message : 'Fahrweg prüfen.';
+    return reason instanceof Error ? reason.message : 'Fahrweg prüfen.';
   }
+}
+function moveJourney(
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  blocked: SignalStop | null,
+) {
+  const rollback = captureRollback(s);
+  const error = attemptJourneyMove(s, c, blocked ?? goal);
   if (error) {
-    s.network.switches.forEach((sw, i) => (sw.active = points[i]));
-    s.events = previousEvents;
-    s.nextId = previousId;
+    restoreRollback(s, rollback);
     wait(s, c, `Wartet: ${error}`);
     return;
   }
@@ -209,6 +214,31 @@ export function driveJourney(s: GameState, c: Consist) {
     c.signalWait = { signalId: blocked.signalId, ...goal };
     c.stopReason = 'signal';
   }
+}
+function driveStandingJourney(s: GameState, c: Consist, goal: Goal) {
+  const front = locate(s.network, c.path, c.head);
+  const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
+  const blocked = signalAhead(s, c, goal, !!direct);
+  if (blocked && blocked.ahead <= 5.05)
+    return waitBeforeSignal(s, c, goal, blocked.signalId, !direct);
+  if (!direct && s.interlockingMode === 'manual' && !blocked)
+    return wait(
+      s,
+      c,
+      'Wartet auf passenden Fahrweg · Weichen stellen oder Fahrstraße vorbereiten.',
+    );
+  if (direct && direct.distance < 0.05) return finishJourney(s, c);
+  moveJourney(s, c, goal, blocked);
+}
+export function driveJourney(s: GameState, c: Consist) {
+  const goal = c.journey;
+  if (!goal || c.offstage || c.service || cargoBusy(s, c)) return;
+  const current = s.reservations.find((r) => r.consistId === c.id);
+  if (current?.phase === 'set') return startSetJourney(s, current);
+  if (c.target !== null && c.speed > 0) return continueThroughSignal(s, c);
+  if (c.target !== null || c.speed > 0) return;
+  if (current) cancelReservation(s, c);
+  driveStandingJourney(s, c, goal);
 }
 export function tickJourneys(s: GameState) {
   for (const c of s.consists) driveJourney(s, c);

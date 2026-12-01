@@ -1,0 +1,222 @@
+import type { Consist, GameState, RouteReservation } from '../shared/types';
+import { applyCommand } from './engine';
+import { driveJourney } from './journeys';
+import { nextClosedSignal } from './signal-stops';
+import { cargoBusy } from './cargo';
+import { preparePoints, routeOperator } from './interlocking';
+import { automaticConsist } from './freight';
+import { locate, routeTo } from './track';
+import {
+  cancelReservation,
+  makeReservation,
+  reservationConflict,
+} from './signalling';
+import { emit } from './engine-events';
+import { restorePoints } from './engine-rollback';
+import {
+  powered,
+  signalEnabled,
+  signalWaitText,
+  stopped,
+  usesShuntingOnlyTrack,
+  validTarget,
+  type Goal,
+} from './engine-guards';
+import type { CommandContext, CommandOf } from './engine-command-types';
+
+type SignalWait = NonNullable<Consist['signalWait']>;
+type SignalAuthority = RouteReservation['signals'][number];
+function locomotiveFor(s: GameState, consistId: string, automatic: boolean) {
+  const c = s.consists.find((c) => c.id === consistId);
+  if (!c || !powered(s, c)) throw Error('Lokomotive auswählen.');
+  if (!automatic && automaticConsist(s, c))
+    throw Error('Dieser Zug wird vom Streckendienst geführt.');
+  return c;
+}
+function guardOperator(s: GameState, c: Consist, automatic: boolean) {
+  if (!automatic && automaticConsist(s, c) && !routeOperator(s, c))
+    throw Error('Dieser Zug wird vom Streckendienst geführt.');
+}
+function checkJourneyPath(s: GameState, c: Consist, goal: Goal) {
+  const front = locate(s.network, c.path, c.head);
+  const path = routeTo(s.network, front, goal.edgeId, goal.distance, true);
+  if (!path) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
+  if (c.movementMode === 'train' && usesShuntingOnlyTrack(path.legs))
+    throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
+}
+export function driveTo(
+  s: GameState,
+  command: CommandOf<'driveTo'>,
+  { automatic }: CommandContext,
+) {
+  const c = locomotiveFor(s, command.consistId, automatic);
+  if (c.offstage || c.speed > 0 || c.target !== null || c.service)
+    throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
+  if (cargoBusy(s, c))
+    throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
+  const e = validTarget(s, command);
+  checkJourneyPath(s, c, command);
+  cancelReservation(s, c);
+  delete c.signalWait;
+  c.stopReason = 'destination';
+  c.journey = { edgeId: command.edgeId, distance: command.distance };
+  c.plan = { ...c.journey };
+  emit(
+    s,
+    `Fahrauftrag nach ${e.name}. Lok fährt bei freiem Fahrweg und gültiger Signalfreigabe.`,
+  );
+  driveJourney(s, c);
+}
+export function planMove(
+  s: GameState,
+  command: CommandOf<'planMove'>,
+  { automatic }: CommandContext,
+) {
+  const c = locomotiveFor(s, command.consistId, automatic);
+  stopped(s, c);
+  const e = validTarget(s, command);
+  delete c.journey;
+  delete c.signalWait;
+  c.plan = { edgeId: command.edgeId, distance: command.distance };
+  c.status = 'Fahrziel vorgemerkt';
+  emit(s, `${e.name}: Fahrziel gewählt. Jetzt Fahrstraße festlegen.`);
+}
+function setRouteApproach(s: GameState, c: Consist, plan: Goal) {
+  const blocked = !automaticConsist(s, c)
+    ? nextClosedSignal(s, c, plan.edgeId, plan.distance, true)
+    : null;
+  const front = locate(s.network, c.path, c.head);
+  const direct = routeTo(s.network, front, plan.edgeId, plan.distance);
+  return blocked && (s.interlockingMode === 'automatic' || !direct)
+    ? blocked
+    : null;
+}
+function waitBeforeApproach(c: Consist, signalId: string, plan: Goal): never {
+  c.signalWait = { signalId, ...plan };
+  c.stopReason = 'signal';
+  c.status = signalWaitText(signalId);
+  throw Error(`Signal ${signalId}: Halt angefordert. Lok wartet davor.`);
+}
+function lockSetRoute(
+  s: GameState,
+  c: Consist,
+  r: RouteReservation,
+  approachSignal: string | null,
+  plan: Goal,
+) {
+  r.phase = 'set';
+  if (approachSignal) {
+    c.signalWait = { signalId: approachSignal, ...plan };
+    c.stopReason = 'signal';
+  }
+  delete c.plan;
+  c.status = 'Fahrstraße festgelegt';
+  emit(
+    s,
+    `${r.id} verriegelt. Fahrt kann gestartet oder Fahrstraße aufgelöst werden.`,
+  );
+}
+function reserveSetRoute(
+  s: GameState,
+  c: Consist,
+  actual: Goal,
+  automatic: boolean,
+) {
+  const previousPoints = s.network.switches.map((sw) => sw.active);
+  if (s.interlockingMode === 'automatic')
+    preparePoints(s, c, actual.edgeId, actual.distance);
+  applyCommand(
+    s,
+    { type: 'move', consistId: c.id, ...actual },
+    automatic || routeOperator(s, c),
+    s.interlockingMode === 'manual',
+  );
+  const r = s.reservations.find((r) => r.consistId === c.id);
+  if (!r) restorePoints(s, previousPoints);
+  return r;
+}
+export function setRoute(
+  s: GameState,
+  command: CommandOf<'setRoute'>,
+  { automatic }: CommandContext,
+) {
+  const c = s.consists.find((c) => c.id === command.consistId);
+  if (!c?.plan) throw Error('Zuerst ein Fahrziel wählen.');
+  guardOperator(s, c, automatic);
+  stopped(s, c);
+  const plan = c.plan;
+  const approach = setRouteApproach(s, c, plan);
+  if (approach && approach.ahead <= 5.05)
+    waitBeforeApproach(c, approach.signalId, plan);
+  const actual = approach ?? plan;
+  const goal = { edgeId: actual.edgeId, distance: actual.distance };
+  const r = reserveSetRoute(s, c, goal, automatic);
+  if (r && c.target !== null)
+    lockSetRoute(s, c, r, approach?.signalId ?? null, plan);
+}
+function waitAtClosedSignal(s: GameState, c: Consist, signalWait: SignalWait) {
+  c.signalWait = signalWait;
+  c.stopReason = 'signal';
+  c.target = null;
+  c.plan = { edgeId: signalWait.edgeId, distance: signalWait.distance };
+  c.status = signalWaitText(signalWait.signalId);
+  cancelReservation(s, c);
+}
+function replaceWithApproach(
+  s: GameState,
+  c: Consist,
+  r: RouteReservation,
+  signalWait: SignalWait,
+  stop: number,
+) {
+  const proposed = {
+    ...c,
+    signalWait,
+    target: stop,
+    stopReason: 'signal' as const,
+  };
+  const approach = makeReservation(s, proposed);
+  approach.phase = 'active';
+  const conflict = reservationConflict(s, approach);
+  if (conflict) throw Error(conflict);
+  Object.assign(c, proposed);
+  s.reservations = s.reservations.filter((x) => x !== r);
+  s.reservations.push(approach);
+  c.status = `Fährt bis Signal ${signalWait.signalId}`;
+  emit(s, `${r.id}: Fahrt bis fünf Meter vor Signal ${signalWait.signalId}.`);
+}
+function approachClosedSignal(
+  s: GameState,
+  c: Consist,
+  r: RouteReservation,
+  closed: SignalAuthority,
+) {
+  if (automaticConsist(s, c))
+    throw Error(`Signal ${closed.signalId}: vor Fahrtstart auf Fahrt stellen.`);
+  const goal = locate(s.network, c.path, r.end),
+    stop = closed.passAt - 5;
+  const signalWait = {
+    signalId: closed.signalId,
+    edgeId: goal.edgeId,
+    distance: goal.distance,
+  };
+  if (stop <= c.head + 0.05) return waitAtClosedSignal(s, c, signalWait);
+  replaceWithApproach(s, c, r, signalWait, stop);
+}
+export function startRoute(
+  s: GameState,
+  command: CommandOf<'startRoute'>,
+  { automatic }: CommandContext,
+) {
+  const r = s.reservations.find((r) => r.id === command.routeId);
+  if (!r || r.phase !== 'set') throw Error('Fahrstraße zuerst festlegen.');
+  const c = s.consists.find((c) => c.id === r.consistId)!;
+  guardOperator(s, c, automatic);
+  const closed = r.signals
+    .filter((a) => !signalEnabled(s, a.signalId))
+    .sort((a, b) => a.passAt - b.passAt)[0];
+  if (closed) return approachClosedSignal(s, c, r, closed);
+  r.phase = 'active';
+  c.status = 'Beschleunigt';
+  emit(s, `${r.id}: Fahrt gestartet.`);
+}

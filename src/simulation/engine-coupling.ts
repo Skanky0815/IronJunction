@@ -1,0 +1,152 @@
+import type { Consist, GameState } from '../shared/types';
+import { cargoBusy } from './cargo';
+import { automaticConsist } from './freight';
+import { COUPLER_GAP, consistLength, locate, pathLength } from './track';
+import { emit } from './engine-events';
+import { powered, stopped } from './engine-guards';
+import type { CommandContext, CommandOf } from './engine-command-types';
+
+type Front = ReturnType<typeof locate>;
+function reversePath(s: GameState, c: Consist) {
+  c.head = pathLength(s.network, c.path) - c.head + consistLength(s, c);
+  c.path = c.path
+    .toReversed()
+    .map((l) => ({ ...l, direction: l.direction === 1 ? -1 : 1 }));
+  c.vehicleIds.reverse();
+}
+function turnVehicles(s: GameState, ids: string[]) {
+  for (const id of ids)
+    s.vehicles[id].facing = s.vehicles[id].facing === 1 ? -1 : 1;
+}
+export function reverseConsist(s: GameState, c: Consist) {
+  reversePath(s, c);
+  turnVehicles(s, c.vehicleIds);
+}
+function couplingCandidate(
+  s: GameState,
+  c: Consist,
+  other: Consist,
+  automatic: boolean,
+) {
+  return !(
+    other === c ||
+    cargoBusy(s, other) ||
+    (!automatic && automaticConsist(s, other)) ||
+    other.speed !== 0 ||
+    other.target !== null ||
+    s.reservations.some((r) => r.consistId === other.id)
+  );
+}
+function couplingGap(s: GameState, copy: Consist, front: Front) {
+  const tail = locate(s.network, copy.path, copy.head - consistLength(s, copy));
+  if (tail.edgeId !== front.edgeId || tail.direction !== front.direction)
+    return null;
+  const gap = (tail.distance - front.distance) * front.direction;
+  if (gap < 0.8 || gap > 1.3) return null;
+  return { gap, tail };
+}
+function joinConsists(
+  s: GameState,
+  c: Consist,
+  other: Consist,
+  copy: Consist,
+  match: { gap: number; tail: Front },
+) {
+  const ownLeg = locate(s.network, c.path, c.head);
+  c.path = [
+    ...c.path.slice(0, ownLeg.index + 1),
+    ...copy.path.slice(match.tail.index + 1),
+  ];
+  c.head += match.gap + consistLength(s, copy);
+  c.vehicleIds = [...copy.vehicleIds, ...c.vehicleIds];
+  s.consists = s.consists.filter((x) => x !== other);
+  c.status = 'Gekuppelt';
+  emit(
+    s,
+    `${copy.vehicleIds.length} Fahrzeug(e) angekuppelt. Fahrzeugidentitäten bleiben erhalten.`,
+    'success',
+  );
+}
+function tryCouple(s: GameState, c: Consist, other: Consist, front: Front) {
+  for (const flip of [false, true]) {
+    const copy: Consist = structuredClone(other);
+    if (flip) reversePath(s, copy);
+    const match = couplingGap(s, copy, front);
+    if (!match) continue;
+    if (flip) turnVehicles(s, other.vehicleIds);
+    joinConsists(s, c, other, copy, match);
+    return true;
+  }
+  return false;
+}
+function couple(s: GameState, c: Consist, automatic: boolean) {
+  stopped(s, c);
+  if (!powered(s, c)) throw Error('Zum Kuppeln eine Lokomotive auswählen.');
+  const front = locate(s.network, c.path, c.head);
+  for (const other of s.consists) {
+    if (!couplingCandidate(s, c, other, automatic)) continue;
+    if (tryCouple(s, c, other, front)) return;
+  }
+  throw Error(
+    'Kein kuppelbarer Verband vor der Verbandsspitze. Bis an die Wagen heranfahren (1 m Pufferabstand).',
+  );
+}
+export function coupleConsist(
+  s: GameState,
+  c: Consist,
+  _command: CommandOf<'couple'>,
+  { automatic }: CommandContext,
+) {
+  delete c.signalWait;
+  delete c.plan;
+  couple(s, c, automatic);
+  delete c.journey;
+}
+function checkSplitPoint(c: Consist, after: number) {
+  if (!Number.isInteger(after) || after < 1 || after >= c.vehicleIds.length)
+    throw Error('Trennstelle muss zwischen zwei Fahrzeugen liegen.');
+}
+export function splitConsist(
+  s: GameState,
+  c: Consist,
+  command: CommandOf<'split'>,
+) {
+  stopped(s, c);
+  delete c.signalWait;
+  delete c.plan;
+  checkSplitPoint(c, command.after);
+  delete c.journey;
+  const leading = c.vehicleIds.slice(0, command.after),
+    trailing = c.vehicleIds.slice(command.after);
+  parkTrailing(s, c, leading, trailing);
+  c.vehicleIds = leading;
+  c.status = 'Geteilt';
+  emit(
+    s,
+    `${trailing.length} Fahrzeug(e) abgekuppelt und abgestellt.`,
+    'success',
+  );
+}
+function parkTrailing(
+  s: GameState,
+  c: Consist,
+  leading: string[],
+  trailing: string[],
+) {
+  const offset = leading.reduce(
+    (n, id) => n + s.vehicles[id].length + COUPLER_GAP,
+    0,
+  );
+  s.consists.push({
+    movementMode: c.movementMode,
+    id: `c${s.nextId++}`,
+    vehicleIds: trailing,
+    path: structuredClone(c.path),
+    head: c.head - offset,
+    target: null,
+    speed: 0,
+    status: 'Abgestellt',
+    acceleration: 0,
+    stopReason: 'destination',
+  });
+}

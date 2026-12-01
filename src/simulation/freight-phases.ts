@@ -1,0 +1,174 @@
+import { syncCargoVehicle } from './cargo';
+import type { Consist, GameState } from '../shared/types';
+import { emit } from './engine-events';
+import { locate, occupancy } from './track';
+import { stopBoard } from './stop-markers';
+import {
+  trafficQuiet as quiet,
+  trafficWait,
+  dispatchTraffic,
+  approachSignal,
+  archiveTraffic,
+  TRAFFIC_TURNAROUND,
+} from './traffic';
+
+export const freightLabels = {
+  scheduled: 'Nächste Übergabe wartet auf die Strecke',
+  requested: 'G 8.1 ist angefordert',
+  approaching: 'Übergabezug fährt bis zum Einfahrsignal',
+  atSignal: 'G 8.1 wartet am Einfahrsignal',
+  arriving: 'Übergabezug fährt ein',
+  clearingWest: 'G 8.1 räumt den Westkopf',
+  returnEast: 'G 8.1 setzt über Gleis 1 um',
+  waiting: 'Wagen zugestellt · wartet auf fertigen Zug',
+  collecting: 'G 8.1 holt den Zug ab',
+  departing: 'Güterzug fährt nach Lindenau',
+  complete: 'Übergabe abgeschlossen',
+};
+type Freight = NonNullable<GameState['freight']>;
+type Front = ReturnType<typeof locate>;
+export const OUTBOUND_TRACK_BLOCKED =
+  'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.';
+function deliveryStop(s: GameState) {
+  return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
+}
+function lineEndEast(s: GameState) {
+  return stopBoard(s.network, 'approachEast', 1, ['stop'])!.position.distance;
+}
+function atLineEndEast(s: GameState, p: Front) {
+  return p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1;
+}
+export function freightWaiting(s: GameState, message: string) {
+  trafficWait(s, s.freight!, 'Übergabezug', message);
+}
+export function freightPhase(s: GameState, p: Freight['phase']) {
+  s.freight!.phase = p;
+  s.freight!.waitReason = '';
+  emit(
+    s,
+    freightLabels[p],
+    p === 'waiting' || p === 'complete' ? 'success' : 'info',
+  );
+}
+function dispatch(
+  s: GameState,
+  c: Consist,
+  edgeId: string,
+  distance: number,
+  mode: 'train' | 'shunt',
+) {
+  dispatchTraffic(s, c, s.freight!, 'Übergabezug', edgeId, distance, mode);
+}
+function enterStation(s: GameState, c: Consist) {
+  dispatch(s, c, 'g4', deliveryStop(s), 'train');
+  if (
+    c.target !== null &&
+    s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
+  )
+    freightPhase(s, 'arriving');
+}
+function deliverWagons(s: GameState, c: Consist, p: Front) {
+  if (p.edgeId !== 'g4' || Math.abs(p.distance - deliveryStop(s)) > 0.1) {
+    freightWaiting(s, 'Einfahrt wurde angehalten. Fahrweg prüfen.');
+    return;
+  }
+  quiet(s, { type: 'split', consistId: c.id, after: 1 });
+  freightPhase(s, 'clearingWest');
+}
+function clearWestHead(s: GameState, c: Consist, p: Front) {
+  if (p.edgeId === 'west' && Math.abs(p.distance - 80) < 0.1) {
+    quiet(s, { type: 'reverse', consistId: c.id });
+    freightPhase(s, 'returnEast');
+  } else dispatch(s, c, 'west', 80, 'shunt');
+}
+function returnEast(s: GameState, c: Consist, p: Front) {
+  if (!atLineEndEast(s, p)) {
+    dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+    return;
+  }
+  if (!archiveTraffic(s, c, 'east')) {
+    freightWaiting(
+      s,
+      'Lok muss die östliche Streckengrenze vollständig räumen.',
+    );
+    return;
+  }
+  freightPhase(s, 'waiting');
+  c.status = 'Wartet · Lindenau';
+}
+function outboundTrackBlocked(s: GameState, f: Freight, c: Consist) {
+  return occupancy(s).some(
+    (o) =>
+      o.edgeId === f.outboundEdge &&
+      o.consistId !== c.id &&
+      o.consistId !== f.outboundConsistId,
+  );
+}
+function coupleOutbound(s: GameState, f: Freight, c: Consist) {
+  const error = quiet(s, { type: 'couple', consistId: c.id });
+  if (error) {
+    freightWaiting(s, error);
+    return;
+  }
+  if (!f.outboundIds!.every((id) => c.vehicleIds.includes(id))) {
+    freightWaiting(s, 'Der gemeldete Wagenzug wurde verändert.');
+    return;
+  }
+  quiet(s, { type: 'reverse', consistId: c.id });
+  freightPhase(s, 'departing');
+}
+function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
+  if (outboundTrackBlocked(s, f, c)) {
+    freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
+    return;
+  }
+  if (p.edgeId === 'approachEast' && p.direction === 1)
+    quiet(s, { type: 'reverse', consistId: c.id });
+  if (c.stopReason === 'occupied' && p.edgeId === f.outboundEdge)
+    coupleOutbound(s, f, c);
+  else dispatch(s, c, f.outboundEdge!, 20, 'shunt');
+}
+function completeVisit(s: GameState, f: Freight, c: Consist) {
+  freightPhase(s, 'complete');
+  f.history.push({
+    visit: f.visit,
+    incomingIds: [...f.incomingIds],
+    outboundIds: [...f.outboundIds!],
+    departedAt: s.time,
+  });
+  f.availableAt = s.time + TRAFFIC_TURNAROUND;
+  c.status = 'Abgefahren · Lindenau';
+  for (const order of s.orders.filter((o) =>
+    f.outboundIds?.includes(o.vehicleId),
+  )) {
+    order.phase = 'collected';
+    syncCargoVehicle(s.vehicles[order.vehicleId], order);
+  }
+}
+function depart(s: GameState, f: Freight, c: Consist, p: Front) {
+  if (!atLineEndEast(s, p)) {
+    dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+    return;
+  }
+  if (!archiveTraffic(s, c, 'east')) {
+    freightWaiting(
+      s,
+      'Zug muss die östliche Streckengrenze vollständig räumen.',
+    );
+    return;
+  }
+  completeVisit(s, f, c);
+}
+export function advanceFreight(s: GameState, f: Freight, c: Consist) {
+  const p = locate(s.network, c.path, c.head);
+  if (f.phase === 'requested') {
+    if (approachSignal(s, c, f, 'Übergabezug', 'N'))
+      freightPhase(s, 'approaching');
+  } else if (f.phase === 'approaching') freightPhase(s, 'atSignal');
+  else if (f.phase === 'atSignal') enterStation(s, c);
+  else if (f.phase === 'arriving') deliverWagons(s, c, p);
+  else if (f.phase === 'clearingWest') clearWestHead(s, c, p);
+  else if (f.phase === 'returnEast') returnEast(s, c, p);
+  else if (f.phase === 'collecting') collectTrain(s, f, c, p);
+  else if (f.phase === 'departing') depart(s, f, c, p);
+}

@@ -1,35 +1,33 @@
-import type { Consist, GameState } from '../shared/types';
+import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
 
+function pointAt(s: GameState, a: Leg, b: Leg) {
+  const edge = s.network.edges[a.edgeId];
+  const sw = s.network.switches.find(
+    (sw) => sw.nodeId === (a.direction === 1 ? edge.to : edge.from),
+  );
+  if (!sw) return null;
+  const branch = [a.edgeId, b.edgeId].find((id) => sw.branches.includes(id))!;
+  return { id: sw.id, branch };
+}
 export function requiredPoints(
   s: GameState,
   c: Consist,
   edgeId: string,
   distance: number,
 ) {
-  const route = routeTo(
-    s.network,
-    locate(s.network, c.path, c.head),
-    edgeId,
-    distance,
-    true,
-  );
+  const front = locate(s.network, c.path, c.head);
+  const route = routeTo(s.network, front, edgeId, distance, true);
   if (!route)
     throw Error('Kein gerichteter Fahrweg zum Ziel. Fahrtrichtung prüfen.');
   const points = new Map<string, string>();
   for (let i = 1; i < route.legs.length; i++) {
-    const a = route.legs[i - 1],
-      b = route.legs[i],
-      edge = s.network.edges[a.edgeId];
-    const sw = s.network.switches.find(
-      (sw) => sw.nodeId === (a.direction === 1 ? edge.to : edge.from),
-    );
-    if (!sw) continue;
-    const branch = [a.edgeId, b.edgeId].find((id) => sw.branches.includes(id))!;
-    if (points.has(sw.id) && points.get(sw.id) !== branch)
+    const point = pointAt(s, route.legs[i - 1], route.legs[i]);
+    if (!point) continue;
+    if (points.has(point.id) && points.get(point.id) !== point.branch)
       throw Error('Fahrweg benötigt widersprüchliche Weichenlagen.');
-    points.set(sw.id, branch);
+    points.set(point.id, point.branch);
   }
   return points;
 }

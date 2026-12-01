@@ -1,0 +1,29 @@
+import type { Consist } from '../shared/types';
+
+export function motionStatus(c: Consist, acceleration: number) {
+  if (c.stopReason === 'manual') return 'Betriebsbremsung';
+  if (acceleration < -0.001) return 'Bremst';
+  if (acceleration > 0.001) return 'Beschleunigt';
+  return c.movementMode === 'train' ? 'Zugfahrt' : 'Rangierfahrt';
+}
+export function arrivalStatus(c: Consist) {
+  if (c.stopReason === 'signal')
+    return c.signalWait
+      ? `Wartet vor Signal ${c.signalWait.signalId}`
+      : 'Wartet auf Weiterfahrt';
+  if (c.stopReason === 'occupied') return 'Halt vor belegtem Gleis';
+  if (c.stopReason === 'manual') return 'Angehalten';
+  return 'Ziel erreicht';
+}
+export function arrivalMessage(c: Consist, continuous: boolean) {
+  if (c.stopReason === 'signal')
+    return c.signalWait
+      ? `Halt vor Signal ${c.signalWait.signalId}. Ziel bleibt vorgemerkt.`
+      : 'Signalhalt. Fahrauftrag bleibt vorgemerkt.';
+  if (c.stopReason === 'occupied')
+    return 'Halt vor Fahrzeugen. Kuppeln ist jetzt möglich.';
+  if (c.stopReason === 'manual') return 'Betriebsbremsung abgeschlossen.';
+  return continuous
+    ? 'Zielpunkt erreicht. Fahrauftrag abgeschlossen.'
+    : 'Zielpunkt erreicht. Fahrstraße bitte auflösen.';
+}

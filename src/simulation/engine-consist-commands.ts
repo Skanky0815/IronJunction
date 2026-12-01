@@ -1,0 +1,98 @@
+import type { Consist, GameState } from '../shared/types';
+import { startCargo } from './cargo';
+import { readyFreight } from './freight';
+import { canService, SERVICE_DURATION } from './service';
+import { brakingDistance } from './motion';
+import { locate } from './track';
+import { cancelReservation, holdReservation } from './signalling';
+import { emit } from './engine-events';
+import { stopped } from './engine-guards';
+import { reverseConsist } from './engine-coupling';
+import type { CommandOf } from './engine-command-types';
+
+const SERVICE_STATUS = {
+  coal: 'Bekohlung',
+  water: 'Wasserfassen',
+  repair: 'Reparatur',
+} as const;
+export function startCargoWork(s: GameState, c: Consist) {
+  stopped(s, c);
+  const count = startCargo(s, c);
+  delete c.journey;
+  emit(s, `Ladearbeiten für ${count} Wagen begonnen.`);
+}
+export function reportFreightReady(s: GameState, c: Consist) {
+  readyFreight(s, c);
+}
+export function setMovementMode(
+  s: GameState,
+  c: Consist,
+  command: CommandOf<'movementMode'>,
+) {
+  stopped(s, c);
+  if (c.movementMode !== command.mode) {
+    delete c.journey;
+    delete c.signalWait;
+    delete c.plan;
+  }
+  if (!['shunt', 'train'].includes(command.mode))
+    throw Error('Ungültige Betriebsart.');
+  c.movementMode = command.mode;
+  emit(s, `${command.mode === 'shunt' ? 'Rangierfahrt' : 'Zugfahrt'} gewählt.`);
+}
+export function startService(
+  s: GameState,
+  c: Consist,
+  command: CommandOf<'service'>,
+) {
+  stopped(s, c);
+  delete c.signalWait;
+  delete c.plan;
+  const reason = canService(s, c, command.kind);
+  if (reason) throw Error(reason);
+  if (!Object.hasOwn(SERVICE_DURATION, command.kind))
+    throw Error('Unbekannte Versorgung.');
+  delete c.journey;
+  c.service = {
+    kind: command.kind,
+    remaining: SERVICE_DURATION[command.kind],
+  };
+  c.status = SERVICE_STATUS[command.kind];
+  emit(s, `${c.status} im Lokschuppen begonnen.`);
+}
+function settleStop(s: GameState, c: Consist, continuous: boolean) {
+  c.target = null;
+  c.acceleration = 0;
+  if (continuous) {
+    delete c.journey;
+    cancelReservation(s, c);
+  } else holdReservation(s, c);
+}
+export function stopConsist(s: GameState, c: Consist) {
+  const continuous = !!c.journey;
+  delete c.signalWait;
+  delete c.plan;
+  delete c.journey;
+  if (c.target === null) {
+    c.status = 'Fahrauftrag abgebrochen';
+    c.stopReason = 'manual';
+    return;
+  }
+  c.target = Math.min(c.target, c.head + brakingDistance(c.speed));
+  if (continuous) {
+    const end = locate(s.network, c.path, c.target);
+    c.journey = { edgeId: end.edgeId, distance: end.distance };
+  }
+  c.stopReason = 'manual';
+  c.status = c.speed > 0 ? 'Betriebsbremsung' : 'Angehalten';
+  if (c.speed === 0) settleStop(s, c, continuous);
+}
+export function reverseDirection(s: GameState, c: Consist) {
+  stopped(s, c);
+  delete c.signalWait;
+  delete c.plan;
+  delete c.journey;
+  reverseConsist(s, c);
+  c.status = 'Richtung gewechselt';
+  emit(s, 'Fahrtrichtung gewechselt.');
+}
