@@ -1,0 +1,214 @@
+# Spielanleitung
+
+IronJunction · Rail & Freight ist ein Eisenbahnbetriebsspiel im Preußen der Zeit um 1920: mit der T3 rangieren, Wagen zustellen und beladen, wiederkehrende G8.1-Übergaben abfertigen und die T11 am Bahnsteig empfangen. Mechanische Hebelstellwerke, Formsignale, Bremswege und Fahrstraßen sichern den Betrieb. Manuelle und automatische Stellwerksbedienung sind verfügbar.
+
+Der aktuelle Stand ist ein spielbarer Prototyp. Die Bedienung der Stellwerke im Detail beschreibt die [Stellwerksanleitung](STELLWERK.md).
+
+## Inhalt
+
+- [Bahnhof Falkenried](#bahnhof-falkenried)
+- [Karte und Ansicht](#karte-und-ansicht)
+- [Stellwerke und Signale](#stellwerke-und-signale)
+- [Fahren mit der T3](#fahren-mit-der-t3)
+- [Kuppeln und Teilen](#kuppeln-und-teilen)
+- [Lokdienst: Reparatur und Versorgung](#lokdienst-reparatur-und-versorgung)
+- [Wagenaufträge und Ladearbeiten](#wagenaufträge-und-ladearbeiten)
+- [G8.1-Übergabezug](#g81-übergabezug)
+- [Personenverkehr mit der T11](#personenverkehr-mit-der-t11)
+- [Zeit, Protokoll und Spielstände](#zeit-protokoll-und-spielstände)
+
+## Bahnhof Falkenried
+
+Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stellbare Weichen, vier örtliche Hebelstellwerke, zwei Industrieanschlüsse, eine erreichbare Lokstation mit Reparatur, Kohle und Wasser, eine preußische T3 und sechs kurze offene/gedeckte Güterwagen der Zeit um 1920. Eine G8.1 kann zusätzlich mit sechs Wagen aus Lindenau angefordert werden. Güterwagen bleiben einzeln mit stabiler Identität erhalten.
+
+### Gleise
+
+- **Gleis 1** ist die gerade Durchfahrt mit Bahnsteig und Wasserkran.
+- **Gleis 2 – Übergabe I**, **Gleis 3 – Übergabe II** und **Gleis 4 – Übergabe III** liegen parallel darüber und sind an beiden Enden durch Gleisharfen angebunden.
+- Die Gleise liegen im Abstand von 1,435 m auf zusammengesetzten Bögen und Geraden. Der Inspektor zeigt Kurvenradius, Herzstücklage und Freimeldebereich.
+- Rot-weiße Grenzzeichen markieren die Trennung der Fahrzeuglichträume an den Weichen.
+
+### Industrieanschlüsse
+
+- Sägewerk und Schotterwerk sind zwei getrennte Stumpfgleise; eine kreuzende Werksverbindung gibt es nicht.
+- Hinter ihren Zufahrtsbögen besitzen beide jeweils 150 m gerades Ladegleis. Die vollständige Ladezone liegt auf der Geraden neben der Werkhalle.
+- Die Straße zwischen Bahnhof und Industrie liegt östlich der Bahnhofsgleisharfe.
+
+### Lokstation (Bw)
+
+- Hinter der gebogenen Zufahrt besitzt das Bw 90 m gerades Gleis.
+- Schuppen, Untersuchungsbereich, Bekohlung und Wasser stehen an diesem geraden Abschnitt; die letzten 60 m für Lokdienste liegen vollständig auf der Geraden.
+
+### Stellwerksgebäude
+
+- Die vier Stellwerke stehen nahe ihren Gleisgruppen und passend zur Seilzugführung: Fw und Fo zehn Meter, Ai zwölf Meter und Bw etwa fünfzehn Meter südlich des Hauptgleises.
+- Schematische Doppeldrahtzüge verbinden die Stellwerke mit ihren Weichen und Signalen; Umlenkrollen und Stützen sind sichtbar. Die Seilzugbündel verlaufen eng zwischen Gebäude und Gleis und unter die Gebäuderückseite statt sichtbar darüber.
+- Die Stellwerke sind fest vorbereitet; freie Gebäudeplatzierung und Gleisbau sind noch keine Bauwerkzeuge.
+
+## Karte und Ansicht
+
+- Karte ziehen; Mausrad oder +/− zoomen. „Karte einpassen“ zeigt das ganze Netz; Einpassen erfolgt ausschließlich über die Kartenwerkzeuge. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
+- Die Karte behält beim Öffnen, Wechseln und Schließen der Stellwerkleiste ihre Position und ihren Zoom.
+- Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
+
+### Popup „Ansicht & Stellwerk“
+
+**Ansicht** in der linken Seitenleiste öffnet **Ansicht & Stellwerk**. Es enthält:
+
+- den Stellwerksmodus Manuell/Automatisch,
+- Fahrstraßen bei Hover: Eine Fahrstraße wird ausschließlich beim Überfahren ihres Schalters markiert,
+- Signale/Weichen bei Hover: Signal, Weichenlaterne und Seilzug werden ausschließlich beim Hover über einen Hebel des ausgewählten Stellwerks hervorgehoben,
+- Gleisnamen,
+- Blockabschnitte: Die Blöcke (begrenzt durch Hauptsignale und Grenzzeichen der Weichen) werden farbig gezeigt (grün frei, gelb reserviert, rot besetzt); Signalstandorte sind mit einem Querstrich über das Gleis markiert,
+- **Auswahlrahmen anzeigen**: schaltet die Rahmen an ausgewählten Stellwerken, Lokomotiven und Wagen ein oder aus. Auswahl, Hebel-Hervorhebungen, Fahrstraßen und Kamera bleiben davon unabhängig. Die Option wirkt auch bei pausierter Simulation.
+
+Die Anzeigeschalter verändern keine Verriegelung und keine Sicherungsressourcen.
+
+## Stellwerke und Signale
+
+Ausführliche Abläufe zur Hebelbank, zu Fahrstraßen und Signalfreigaben stehen in der [Stellwerksanleitung](STELLWERK.md). Hier die Übersicht.
+
+### Örtliche Stellwerke
+
+**Stellwerke** öffnen oder ein Gebäude anklicken. Die Reiter Fw/Fo/Ai/Bw wechseln die örtliche Hebelbank. Fw, Fo, Ai und Bw folgen demselben Konfigurationsmodell.
+
+- **Fw** bedient den Westkopf.
+- **Fo** bedient den Ostkopf, das Einfahrsignal F vor W04 und die Bahnhofsgleise.
+- **Ai** bedient die Industrieanschlüsse: N, W05/W06, die Industrie-Sperrsignale SpS/SpM und SpI sowie die Fahrstraßen nach Sägewerk, Schotterwerk oder Osten. Das Vorsignal Vn gehört zu Ai.
+- **Bw** bedient die Lokstation sowie Signal B (Ausfahrt West); das Vorsignal Vv gehört zu Bw.
+
+### Stellwerksleiste
+
+- Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenhebel und Signalhebel nebeneinander, rechts davon kompakte Fahrstraßenschalter wie **N – Gl1**. Bei schmalen Fenstern lässt sich die Leiste horizontal scrollen; weitere Schalter sind seitlich erreichbar.
+- Die blauen Weichenhebel zeigen ihre Lage, Sperrgrund und zugehörige Weichenlaterne. Die Hebel benötigen keine zusätzlichen Gruppenüberschriften oder Frei-Anzeigen.
+- Rote Signalhebel fordern Freigabe an oder halten ein Signal gesperrt. Erst eine festgelegte Fahrstraße erzeugt Fahrt.
+- Alle möglichen Fahrstraßentasten bleiben dauerhaft in zwei Reihen sichtbar. Nicht eingestellte Wege zeigen **WEICHEN**; der Tooltip nennt die benötigten Stellungen. Nur der eingestellte Weg lässt sich sperren. Erneutes Klicken löst eine noch nicht übernommene Vorbereitung auf.
+- Die Kopfzeile der Stellwerkleiste zeigt Freimeldelampen für die Blöcke des Stellwerks; der Tooltip nennt den belegenden Verband oder die reservierende Fahrstraße.
+- Hover oder Tastaturfokus auf einem Hebel hebt den Seilweg und die zugehörige Weichenlaterne beziehungsweise das Signal hervor, bei gesperrten Hebeln per Hover. Hover-Markierungen erscheinen nur im ausgewählten Stellwerk.
+
+### Weichen stellen
+
+- Für Übergabe I W01 auf Gleisharfe und W02 auf Gleis 2 stellen. Für Übergabe II W02 auf Fortsetzung und W08 auf Gleis 3 stellen; für Übergabe III W08 auf Gleis 4. Östlich entsprechend W04/W03/W09 bedienen.
+- Zur Lokstation von der Westzufahrt W07 auf Lokschuppen stellen.
+- Weichenlaternen zeigen den geraden bzw. abzweigenden Strang. + bedeutet gerader Strang, − Abzweig; Links-/Rechtsweichen werden passend gespiegelt.
+
+### Stellwerksbedienung: Manuell oder Automatisch
+
+Oben neben dem Betriebsnamen sowie im Popup **Ansicht & Stellwerk** steht **Stellwerk: Manuell / Automatisch**. Zum Wechsel müssen alle Fahrstraßen aufgelöst sein.
+
+- **Manuell** (Standard): Weichen und Signalhebel selbst bedienen. Es gilt **Fahrziel wählen → Weichen stellen → erkannten Fahrweg sperren → Signal freigeben**. Signalhebel ohne zugehörige Fahrstraße sind gesperrt. Laufende Fahraufträge warten bei Halt oder fehlendem Fahrweg und fahren nach Freigabe selbstständig weiter. Vorbereitete Fahrstraßen sind weiterhin unabhängig von Fahrzeugaufträgen möglich.
+- **Automatisch:** Benötigte Weichen werden vor jeder Buchung unter Sperrprüfung gestellt; bei Fehlern werden Stelländerungen zurückgenommen. Haltanforderungen, Belegungen und fremde Fahrstraßen gelten unverändert. T3, G8.1 und T11 starten und beenden ihre Fahrtabschnitte selbstständig.
+
+### Fahrstraße ohne Auftrag vorbereiten
+
+- Die Simulation erkennt den Fahrweg aus den aktuellen Weichenlagen und zeigt die möglichen Verbindungen direkt als **Signal → Gleis** an. Es gibt keine Auswahlfelder für Startsignal, Zielgleis oder Haltepunkt.
+- Beim Sperren wird die Weichenlage erneut geprüft und der wirkliche Weg verriegelt; dabei wird keine Weiche umgestellt. Das Startsignal bleibt zunächst auf Halt; danach den zugehörigen Signalhebel freigeben. Dafür wird weder ein Lokauftrag noch ein anwesendes Fahrzeug benötigt.
+- Die Vorbereitung reserviert den echten Fahrweg und verriegelt seine Weichen. Belegungen und widersprüchliche Fahrstraßen verhindern die Festlegung. Signalhebel bleiben während der Vorbereitung bedienbar und sind während der autorisierten Durchfahrt gesperrt. Ohne Fahrt bewegt sich kein Fahrzeug.
+- Ein späterer Auftrag mit passender Betriebsart und gerichtetem Fahrweg übernimmt die Vorbereitung atomar; der tatsächliche Haltepunkt darf abweichen und wird erneut vollständig auf Konflikte geprüft. Andere Fahrten bleiben gesperrt.
+- Vorbereitungen können ausdrücklich aufgelöst werden und bleiben beim Speichern erhalten.
+- Bei einer Zugfahrstraße ab A gehört das unmittelbar davor stehende Gleissperrsignal SpW zur Freigabe. **A – Gl2** sperren macht beide Hebel bedienbar; beide bleiben zunächst auf Halt und werden einzeln freigegeben. Unbeteiligte Signale bleiben gesperrt. Beim Auflösen entfällt auch die Freigabegrundlage von SpW.
+- Eine Rangierfahrt mit Ziel kann nach Freigabe von SpW auch eine passende Vorbereitung ab A übernehmen, während A Hp 0 zeigt. Zugfahrten benötigen weiterhin das Hauptsignal.
+
+### Signale
+
+- Anzeige im Signalinspektor (Fahnensymbol): Signal 7 / Hp 0, 8a / Hp 1, 8b / Hp 2 sowie Gleissperrsignale 14/14a. Die historischen Bedeutungen werden vereinfacht; die Hp-Bezeichnungen dienen der Orientierung.
+- **Ausfahrsignale:** Gleis 1 besitzt eigene Ausfahrsignale nach Osten (**P1**) und Westen (**Q1**), jeweils vor der Hauptgleisweiche. Die Übergabegruppe benutzt das **Gruppenausfahrsignal P** nach Osten auf dem gemeinsamen östlichen Harfengleis vor W04 und **Q** nach Westen auf dem westlichen Harfengleis vor W01. Die Signale stehen außerhalb des jeweiligen geometrischen Weichenbereichs. Hauptgleisfahrten geben ausschließlich ihre eigenen Ausfahrsignale frei. Örtliche, gerichtete Gleissperrsignale sichern die einzelnen Gleise.
+- **Einfahrt Ost:** N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorbereitung **N – F** sichert nur den Weg über W06 und W05 bis fünf Meter vor F; N-Vorbereitungen enden vor F. W04 und die Gleisharfe bleiben bei Fo unabhängig bedienbar. Das zweiflügelige F steht vor W04 und gibt die innere Einfahrt mit Hp 1 / Hp 2 frei. Die Lok hält bei fehlender Fo-Freigabe vor F und behält ihr Ziel. Ai kann den Zulauf freigeben, bevor die Bahnhofsweichen gestellt sind.
+- **Signalstelle F/SpO:** In Einfahrtrichtung steht SpO vor F; beide stehen auf der Bahnhofseite der Straße, fünf Meter auseinander wie A und SpW. Sie bilden eine kombinierte, ausdrücklich verbundene Signalstelle (ebenso A/SpW): Zugfahrten erhalten ihre Freigabe ausschließlich über F; ein nicht separat freigegebenes SpO verursacht keinen weiteren Zughalt. Das sichtbare Fahrtbild von SpO folgt dabei der gesicherten Hauptsignalfreigabe. Für Rangierfahrten ist allein die Rangierfreigabe von SpO maßgebend, während F Hp 0 zeigt.
+- **Vorsignale:** Vn steht 250 m vor N und folgt dessen Fahrtbild automatisch: aufrechte gelbe Scheibe bei Halt erwarten, waagerecht weggeklappte Scheibe bei Fahrt erwarten. Vv kündigt V entsprechend an und steht im kompakten Westzulauf 200 m vor V. Beide zweibegriffigen Formvorsignale besitzen keinen Hebel, keine eigene Fahrstraße und lösen keinen Signalhalt aus.
+- **Industrie-Sperrsignale:** SpS und SpM stehen jeweils drei Meter außerhalb des Weichenfreihaltebereichs von W05 beziehungsweise W06. Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenbereich W05, Fahrtrichtung Industrie. Rangierfahrten warten davor und fahren nach gesperrtem Fahrweg und Signalfreigabe mit gespeichertem Ziel weiter; Hauptsignale bleiben dabei Hp 0. Unabhängige Gleissperrsignale wie SpI gelten auch für Zugfahrten innerhalb ihrer gesicherten Zugfahrstraße.
+
+## Fahren mit der T3
+
+### Betriebsarten
+
+- **Rangierfahrt** gibt die zugehörigen Gleissperrsignale frei; Hauptsignale bleiben Hp 0. Rangieren ist auf 18 km/h begrenzt.
+- **Zugfahrt** benötigt Hauptsignalfreigaben und einen vollständig freien Fahrweg; zusätzlich gelten die Gleissperrsignale. Zugfahrten sind im vorbereiteten Netz auf höchstens 28,8 km/h begrenzt.
+- Die Betriebsart lässt sich nur ohne Festlegung und Lokdienst ändern.
+- Loklaternen zeigen bei Zugfahrt zwei Lichter am fahrtrichtungsseitigen Lokende, beim Rangieren je ein Licht an beiden Lokenden auf der rechten Seite der Fahrtrichtung. Die Laternen bleiben bei Halt eingeschaltet.
+
+### Fahrziel und laufender Fahrauftrag
+
+- Lok auswählen, **Fahrziel setzen**, dann auf ein erreichbares Gleis klicken. Die Lok fährt auf freiem, gesichertem Weg selbstständig los. Festlegen und Starten sind für diesen Fahrauftrag nicht zusätzlich erforderlich.
+- Das gewählte Ziel bleibt bis zur Zielankunft, zum Kuppelhalt oder zum Abbruch bestehen. Fehlgeschlagene Buchungen behalten das Ziel; Vorbereitungen werden erst bei erfolgreicher vollständiger Reservierung übernommen.
+- Bei einem Halt zeigenden zuständigen Signal oder falsch gestellten manuellen Weichen fährt die Lok höchstens bis fünf Meter vor das nächste zuständige Signal und wartet dort. Bei Rangierfahrten gelten Gleissperrsignale, bei Zugfahrten zusätzlich Hauptsignale. Das ursprüngliche Ziel bleibt erhalten. Nach Signalfreigabe übernimmt die Lok eine passende Vorbereitung und fährt in beiden Stellwerksmodi nach erneuter vollständiger Fahrwegprüfung automatisch weiter. Am nächsten noch nicht gesicherten Signal wird erneut gehalten.
+- Am Ziel oder Kuppelhalt wird die Fahrzeugfahrstraße automatisch aufgelöst. Belegte Weichen bleiben durch die tatsächlichen Fahrzeuge geschützt. Im manuellen Stellwerk bleibt eine übernommene, befahrene Stellwerksfahrstraße mit ihren Sperren bestehen, bis der Spieler sie auflöst.
+- **Anhalten** bricht den Auftrag mit Betriebsbremsung ab und behält die Festlegung während des Ausrollens bei. Bei einer wartenden Lok heißt die Aktion „Fahrauftrag abbrechen“. Nach manuellem Anhalten wird der alte Auftrag nicht wieder aufgenommen.
+
+### Fahrphysik
+
+Die T3 beschleunigt abhängig von der Verbandsmasse (Leermasse plus Ladung) und bremst vorausschauend. Beschleunigen und Bremsen verwenden während des ganzen Fahrauftrags dieselbe Fahrphysik.
+
+## Kuppeln und Teilen
+
+- Zum Kuppeln ein Ziel hinter der abgestellten Wagengruppe wählen. Die Lok hält einen Meter davor.
+- Am Kuppelhalt **Ankuppeln**, dann bei Bedarf **Richtung wechseln**.
+- In der Verbandliste **Hier trennen** wählen, um Wagen abzustellen.
+
+## Lokdienst: Reparatur und Versorgung
+
+- **Lokdienst · Reparatur und Versorgung** im Lokinspektor öffnen. „Lokstation zeigen“ vergrößert den Schuppen.
+- Von der Westzufahrt Richtung wechseln und W07 auf Lokschuppen stellen; „Fahrziel Lokschuppen“ merkt den Versorgungsstand vor.
+- Nach Ankunft und Auflösung der Fahrstraße sind Bekohlung (30 s), Wasser (45 s) und Reparatur (120 s Betriebszeit) möglich. Die Lok muss für Kohle und Reparatur allein in den letzten 60 m stehen.
+- Am Bahnsteigkran (Gleis 1, 300 m ab Westweiche; Kartenposition x=600) gibt es Wasser auch mit angekuppelten Wagen.
+- Pause hält die Dienste an.
+
+## Wagenaufträge und Ladearbeiten
+
+**Aufträge** zeigt Ziel, Ladeart, Tonnage, Fortschritt und Abholreife jedes Wagens.
+
+| Wagen                              | Auftrag                                | Dauer (Betriebszeit) |
+| ---------------------------------- | -------------------------------------- | -------------------- |
+| drei offene Wagen (Startbestand)   | je 15 t Schotter am Schotterwerk laden | 90 s                 |
+| drei gedeckte Wagen (Startbestand) | je 8 t Stückgut im Sägewerk entladen   | 60 s                 |
+| gedeckte G8.1-Wagen                | je 12 t Holz im Sägewerk laden         | 120 s                |
+
+Ablauf:
+
+1. Die Wagen vollständig in der goldenen Ladezone am richtigen Anschluss abstellen (letzte 120 m, mindestens 2 m vor Gleisende frei).
+2. Am Ziel anhalten und **Ladearbeiten starten** im Fahrzeug- oder Auftragsinspektor wählen. Die T3 darf angekuppelt bleiben. Gleich geeignete Wagen eines Verbands werden parallel bedient.
+3. Während der Arbeiten sind Bewegung, Kuppeln und Teilen gesperrt. Pause hält die Arbeiten an; 8× beschleunigt sie.
+4. Nach Abschluss zeigt der Wagen **Abholbereit** und Ziel **Lindenau · Übergabe**.
+
+Die Ladung wird fortlaufend verändert und zusätzlich zur Leermasse in der Beschleunigungsrechnung berücksichtigt. Fortschritt, Tonnen und Wagen-ID bleiben beim Speichern erhalten. Der offene Wagen zeigt seine reale Ladung auch in der Grafik. Erst ein aus erledigten Wagenaufträgen zusammengestellter Zug kann zur G8.1-Abholung gemeldet werden. Eine Auftragsabrechnung gibt es noch nicht.
+
+## G8.1-Übergabezug
+
+### Zustellung
+
+1. Oben **Übergabe → Übergabezug G 8.1 anfordern** wählen. Zusätzlich zu den vorhandenen sieben Fahrzeugen entstehen G8.1 und sechs Leerwagen am äußeren Streckenrand bei Lindenau. Pro Umlauf bringt die G8.1 sechs neue Wagen mit eigenen Aufträgen.
+2. Der Streckendienst fährt selbstständig bis fünf Meter vor das erste Einfahrsignal N und hält dort. Die freie Anfahrt endet vor dem Signal und benötigt keine Einfahrterlaubnis.
+3. Erst die gesicherte Einfahrstraße erlaubt die Weiterfahrt als Zugfahrt nach Übergabe III. Dort kuppelt die G8.1 die Wagen ab und fährt als Rangierfahrt über den Westkopf heraus.
+4. Danach setzt die G8.1 über das freie Durchfahrgleis wieder auf die östliche Strecke um. Die T3 sollte dazu die Westzufahrt räumen, z. B. in die Lokstation fahren und ihre Fahrstraße auflösen.
+
+Zwischen Zustellung und Abholung wartet die G8.1 außerhalb des sichtbaren Netzes und versperrt die Personenstrecke nicht. **G 8.1 anzeigen** vergrößert die aktuelle Lokposition; die Übergabeseite zeigt den Wartegrund.
+
+### Abholung
+
+1. Die T3 verteilt die gelieferten Wagen und stellt einen Abholzug aus beliebigen vorhandenen Wagen zusammen.
+2. Der Wagenzug muss allein auf Übergabe I, II oder III stehen, mindestens 90 m von beiden Gleisenden entfernt. Abholzüge dürfen einschließlich Lok höchstens 200 m lang sein.
+3. Fahrstraße auflösen, T3 abkuppeln und das Gleis räumen.
+4. Auf der Übergabeseite **Zug … zur Abholung melden** wählen. Die Fertigmeldung erfolgt ausdrücklich durch den Spieler und prüft die abgeschlossenen Lade-/Entladeaufträge.
+5. Die G8.1 fährt als Rangierfahrt heran, kuppelt, wechselt die Richtung und zieht den Zug als Zugfahrt nach Lindenau.
+
+Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentitäten bleiben auch auf der äußeren Strecke erhalten.
+
+### Regeln für den automatischen Streckendienst
+
+- Der automatische Lokführer verwendet dieselbe Fahrphysik und Sicherung wie Spielerfahrten. Signal-Haltanforderungen, Belegungen und Spielerfahrstraßen werden respektiert. Seine Stellwerksbedienung folgt dem gewählten manuellen oder automatischen Modus.
+- Die G8.1 und der gemeldete Abholzug können währenddessen nicht vom Spieler umgesteuert oder geteilt werden.
+- G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann.
+- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Übergabe → Güterübergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
+
+## Personenverkehr mit der T11
+
+- Unter **Übergabe → Personenverkehr** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
+- Sie hält 60 Betriebssekunden am Bahnsteig und fährt abwechselnd nach Westhafen und Lindenau.
+- Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
+- Güter- und Personenzüge warten außerhalb aufeinander. Die T3 kann weiterhin räumlich getrennt rangieren.
+
+## Zeit, Protokoll und Spielstände
+
+- Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
+- Speichern über das Diskettensymbol, Laden über das Ladesymbol. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
+- Spielstände verwenden Format v22 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern und Streckenblöcken. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.

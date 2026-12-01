@@ -1,5 +1,7 @@
 # Implementierter Stand
 
+Dokumentation (#19): README auf eine kompakte technische Übersicht mit Voraussetzungen, Installation, Start, Build, Tests, Projektstruktur und Badges (Pages-Workflow, Release, Technik) reduziert. Die Spiel- und Bedienungserklärungen stehen jetzt gegliedert in [docs/SPIELANLEITUNG.md](SPIELANLEITUNG.md); veraltete Hinweise zu Spielstandmigrationen entfallen.
+
 Nachkorrektur 0.15.1: Radaufstand in den freigegebenen Bildern gemessen und die Grafiken von T3, G8.1, T11, G10 und Abteilwagen je nach Bild um etwa 0,39–0,75 m zur oberen Bildseite versetzt. Der nahe Radaufstand liegt dadurch rechnerisch auf der Schiene bei +0,7175 m. O-Wagen unverändert. Auswahlflächen und Laternen folgen dem Bildversatz; Gleispositionen und Kupplungsgeometrie bleiben unverändert. Auch diese Korrektur ohne lokale Tests.
 
 Version 0.15: Gebäudebilder auf metrische Größen verkleinert (Stellwerk 12 m, Werkhallen 22–42 m Bildbreite). Bei westlicher Ausrichtung werden Fahrzeugbilder horizontal gespiegelt und entlang der Gleisachse ausgerichtet; Auswahlflächen verwenden dieselbe Transformation. Loklaternen zeigen bei Zugfahrt zwei Lichter am fahrtrichtungsseitigen Lokende, beim Rangieren je ein Licht an beiden Lokenden auf der rechten Seite der Fahrtrichtung. Die Betriebsart stammt aus dem Verband; die Laternen bleiben bei Halt eingeschaltet. Maximaler Kartenzoom von 10 auf 32 erhöht. Für diese Nacharbeiten werden auf ausdrücklichen Wunsch keine lokalen Tests ausgeführt; die Veröffentlichung nutzt die vorhandene GitHub-Prüfung.
