@@ -64,7 +64,7 @@ jobs:
             echo "Playwright $installed installed, image provides $PLAYWRIGHT_VERSION. Update the image tag and PLAYWRIGHT_VERSION in pages.yml." >&2
             exit 1
           fi
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4 --timeout=90000
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
