@@ -8,7 +8,7 @@ Die langfristige Spielschleife verbindet Leerwagenbereitstellung, Zustellung, Be
 
 Falkenried ist eine vorbereitete, frei geometrische Betriebsstelle ohne Kachelraster. Die preußische T3 kann sechs Wagen von zwei Wagengruppen aufnehmen, ziehen, schieben und in anderen Gleisen abstellen. Weichenstellung, belegte Abschnitte, geordnete Verbände und verfügbare Gleislänge bestimmen gültige Bewegungen. Drei parallele Übergabegleise oberhalb der geraden Durchfahrt werden über beidseitige Gleisharfen erreicht. Sie besitzen ein gemeinsames Gruppenausfahrsignal und örtliche Gleissperrsignale.
 
-Der Spieler stellt Weichen direkt oder über vier örtliche Hebelstellwerke, weist der Verbandsspitze ein Ziel zu, kuppelt im Stillstand und trennt an einer konkreten Stelle. Die Lok beschleunigt abhängig von der Verbandsmasse und bremst vorausschauend. Der Spieler merkt ein Fahrziel vor, legt die Fahrstraße fest und startet die Fahrt anschließend bewusst. Nach dem Halt löst er die Fahrstraße manuell auf. Geräumte Weichen werden hinter dem letzten Wagen freigegeben; nach der letzten Weiche darf die Fahrstraße bereits während der Fahrt aufgelöst werden. Die Kamera und die Bedienung sind von der Simulation unabhängig. Ein Fahrzeugpark und ein kompaktes Handbuch unterstützen den Einstieg. Debug-Belegungen und Betriebsmeldungen machen die Simulation nachvollziehbar.
+Der Spieler stellt Weichen direkt oder über vier örtliche Hebelstellwerke, weist der Verbandsspitze ein Ziel zu, kuppelt im Stillstand und trennt an einer konkreten Stelle. Die Lok beschleunigt abhängig von der Verbandsmasse und bremst vorausschauend. Der Spieler wählt ein Fahrziel; die Lok reserviert den Fahrweg atomar und fährt bei Freigabe selbstständig, wartet vor Halt zeigenden Signalen und setzt nach erneuter Prüfung fort. Am Ziel endet der Auftrag; im manuellen Stellwerk bleibt die befahrene Fahrstraße bis zur Auflösung durch den Spieler bestehen. Geräumte Weichen werden hinter dem letzten Wagen freigegeben; nach der letzten Weiche darf die Fahrstraße bereits während der Fahrt aufgelöst werden. Die Kamera und die Bedienung sind von der Simulation unabhängig. Ein Fahrzeugpark und ein kompaktes Handbuch unterstützen den Einstieg. Debug-Belegungen und Betriebsmeldungen machen die Simulation nachvollziehbar.
 
 ## Darstellung
 
@@ -22,7 +22,7 @@ Die Industriebauten sind Platzhalter mit Wagenaufträgen, jedoch ohne Warenprodu
 
 Falkenried orientiert sich an einer preußisch geprägten Betriebsstelle um 1920. Eine T3 rangiert kurze offene und gedeckte Wagen. Mechanische Haupt- und Gleissperrsignale mit örtlichen Signalhebeln ergänzen die Hebelstellwerke. Bahnhof und Fahrzeugnummern sind fiktiv; konkrete Bauarten werden stilisiert und die historischen Betriebsregeln noch nicht vollständig abgebildet.
 
-Die Gleise bestehen aus tangential verbundenen Kreisbogennäherungen und Geraden. Weichenzungen, Herzstücke und Radlenker sind im Detailzoom sichtbar. Die frühere kreuzende Werksverbindung wurde entfernt; die Betriebe besitzen getrennte Stumpfgleise. Der Kreuzungsbereich wird für eine Fahrt exklusiv reserviert und erst nach dem letzten Fahrzeug freigegeben.
+Die Gleise bestehen aus tangential verbundenen Kreisbogennäherungen und Geraden. Weichenzungen, Herzstücke und Radlenker sind im Detailzoom sichtbar. Die frühere kreuzende Werksverbindung wurde entfernt; die Betriebe besitzen getrennte Stumpfgleise.
 
 ## Betriebsart und Lokdienst (0.4)
 
@@ -32,7 +32,7 @@ Rangierfahrten verwenden gerichtete Gleissperrsignale; Hauptsignale bleiben Hp 0
 
 Wagen erhalten konkrete Lade-/Entladeaufträge. Offene Wagen holen Schotter, gedeckte Wagen entladen Stückgut oder laden Holz im Sägewerk. Physische Zustellung in die Ladezone, Stillstand und aufgelöste Fahrstraße bestimmen den Arbeitsbeginn. Nach den Ladezeiten ändern sich Tonnage, Beschleunigung und Abholreife; die G8.1 übernimmt nur fertige Aufträge. Mehrere passende Wagen können parallel bedient werden. Wirtschaftliche Abrechnung bleibt offen.
 
-Die globale Stellwerkswahl trennt Fahrdienstleitung und Lokführer. Automatisch werden benötigte Weichen beim Festlegen gestellt; die G8.1 erhält automatisch ihre gesicherten Fahrten. Manuell zeigt ihr Lokführer die nächsten Fahrwegwünsche und wartet auf Weichen, Festlegen, Start und Auflösung. Die erste freie Anfahrt endet in beiden Modi fünf Meter vor dem ersten Einfahrsignal.
+Die globale Stellwerkswahl trennt Fahrdienstleitung und Lokführer. Automatisch werden benötigte Weichen beim Festlegen gestellt; die G8.1 erhält automatisch ihre gesicherten Fahrten. Manuell zeigt ihr Lokführer die nächsten Fahrwegwünsche und wartet auf Weichen, eine verriegelte Fahrstraße und die Signalfreigabe. Die erste freie Anfahrt endet in beiden Modi fünf Meter vor dem ersten Einfahrsignal.
 
 ## Wiederkehrender Verkehr (0.7)
 
