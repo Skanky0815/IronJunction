@@ -1,4 +1,3 @@
-import { addSceneryArtwork, loadSceneryArtwork } from './scenery-art';
 import { drawWireRuns, wireRuns } from './wires';
 import type { RouteOption } from '../simulation/detected-routes';
 import { useEffect, useRef, useState } from 'react';
@@ -83,9 +82,6 @@ export function WorldView(props: Props) {
         autoDensity: true,
         preference: 'webgl',
       });
-      const [vehicleArtwork, sceneryArtwork] = await Promise.all([loadVehicleArtwork(), loadSceneryArtwork()]);
-      element.dataset.sceneryArtCount = String(Object.values(sceneryArtwork).filter(Boolean).length);
-      element.dataset.vehicleArt = vehicleArtwork ? 'ready' : 'fallback';
       if (disposed) {
         app.destroy(true);
         return;
@@ -93,7 +89,6 @@ export function WorldView(props: Props) {
       element.appendChild(app.canvas);
       const world = new Container(),
         terrain = new Graphics(),
-        scenery = new Container(),
         rails = new Graphics(),
         wires = new Graphics(),
         dynamic = new Container(),
@@ -268,14 +263,10 @@ export function WorldView(props: Props) {
         .lineTo(-167, 473)
         .stroke({ color: 0x4c635b, width: 2 });
       terrain.circle(-158, 464, 3).fill(0x566a5d);
-      if (!addSceneryArtwork(scenery, sceneryArtwork, 'sawmill', 1400, 102, 115, 43))
-        building(1400, 102, 115, 43, 0x8a8271);
-      if (!addSceneryArtwork(scenery, sceneryArtwork, 'sawmill', 1525, 120, 67, 48))
-        building(1525, 120, 67, 48, 0x8a8271);
-      if (!addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1520, 480, 124, 39))
-        building(1520, 480, 124, 39, 0x7a8178);
-      if (!addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1545, 430, 68, 31))
-        building(1545, 430, 68, 31, 0x7a8178);
+      building(1400, 102, 115, 43, 0x8a8271);
+      building(1525, 120, 67, 48, 0x8a8271);
+      building(1520, 480, 124, 39, 0x7a8178);
+      building(1545, 430, 68, 31, 0x7a8178);
       for (let i = 0; i < 8; i++) {
         terrain.roundRect(1375 + i * 19, 164, 14, 24, 2).fill(0x9b8968);
         terrain
@@ -329,7 +320,6 @@ export function WorldView(props: Props) {
       label('→ LINDENAU', 2480, 327, 10, '#496343', true);
       for (const box of network.interlockings) {
         const { x, y } = box.point;
-        if (addSceneryArtwork(scenery, sceneryArtwork, 'interlocking', x - 20, y - 21, 40, 32)) continue;
         terrain
           .rect(x - 13, y - 8, 30, 22)
           .fill({ color: 0x344735, alpha: 0.18 });
