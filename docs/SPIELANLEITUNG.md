@@ -211,4 +211,4 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern über das Diskettensymbol, Laden über das Ladesymbol. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
-- Spielstände verwenden Format v22 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern und Streckenblöcken. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+- Spielstände verwenden Format v23 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern und Streckenblöcken. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
