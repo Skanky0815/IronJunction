@@ -1,4 +1,8 @@
-import { addTreeArtwork, loadTreeArtwork } from './tree-art';
+import {
+  addTreeArtwork,
+  loadTreeArtwork,
+  updateTreeVisibility,
+} from './tree-art';
 import type { TreeKind } from './tree-art';
 import { addSceneryArtwork, loadSceneryArtwork } from './scenery-art';
 import { drawWireRuns, wireRuns } from './wires';
@@ -117,7 +121,11 @@ export function WorldView(props: Props) {
       const world = new Container(),
         terrain = new Graphics(),
         scenery = new Container(),
-        woodland = new Container(),
+        woodland = new Container({
+          isRenderGroup: true,
+          eventMode: 'none',
+          interactiveChildren: false,
+        }),
         rails = new Graphics(),
         wires = new Graphics(),
         dynamic = new Container(),
@@ -206,7 +214,7 @@ export function WorldView(props: Props) {
       road([960, 270, 970, 590, 1500, 590]);
       road([1260, 270, 1260, 160]);
       let treeSpriteCount = 0;
-      for (let i = 0; i < 500; i++) {
+      for (let i = 0; i < 3000 && treeSpriteCount < 1200; i++) {
         const x = random() * 1580 - 40,
           y = random() * 900 - 30;
         if (
@@ -257,6 +265,7 @@ export function WorldView(props: Props) {
             .fill({ color: 0xa0ad77, alpha: 0.23 });
         }
       }
+      woodland.sortChildren();
       element.dataset.treeSpriteCount = String(treeSpriteCount);
       // Yard apron and buildings.
       terrain
@@ -441,6 +450,14 @@ export function WorldView(props: Props) {
       const camera = () => {
         world.scale.set(scale);
         world.position.set(tx, ty);
+        element.dataset.visibleTreeCount = String(
+          updateTreeVisibility(woodland, {
+            left: -tx / scale,
+            top: -ty / scale,
+            right: (element.clientWidth - tx) / scale,
+            bottom: (element.clientHeight - ty) / scale,
+          }),
+        );
         element.dataset.cameraScale = String(scale);
         element.dataset.cameraX = String(tx);
         element.dataset.cameraY = String(ty);

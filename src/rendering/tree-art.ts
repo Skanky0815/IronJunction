@@ -2,15 +2,23 @@ import { Assets, Container, Sprite, Texture } from 'pixi.js';
 
 export const TREE_DIAMETERS = { oak: 9, linden: 7, spruce: 5 } as const;
 export type TreeKind = keyof typeof TREE_DIAMETERS;
+// Ground contact of the trunk in the original oblique PNG, normalized to the canvas.
+const TREE_ANCHORS: Record<TreeKind, { x: number; y: number }> = {
+  oak: { x: 0.48, y: 0.91 },
+  linden: { x: 0.49, y: 0.96 },
+  spruce: { x: 0.49, y: 0.92 },
+};
 export type TreeArtwork = Record<TreeKind, Texture | null>;
 let pending: Promise<TreeArtwork> | undefined;
 
 export function loadTreeArtwork(): Promise<TreeArtwork> {
   pending ??= (async () => {
     const urls: Record<TreeKind, string> = {
-      oak: new URL('./assets/trees/oak-top.png', import.meta.url).href,
-      linden: new URL('./assets/trees/linden-top.png', import.meta.url).href,
-      spruce: new URL('./assets/trees/spruce-top.png', import.meta.url).href,
+      oak: new URL('./assets/trees/oak-oblique.png', import.meta.url).href,
+      linden: new URL('./assets/trees/linden-oblique.png', import.meta.url)
+        .href,
+      spruce: new URL('./assets/trees/spruce-oblique.png', import.meta.url)
+        .href,
     };
     const entries = await Promise.all(
       (Object.keys(urls) as TreeKind[]).map(async (key) => {
@@ -35,7 +43,9 @@ export function addTreeArtwork(
   const texture = artwork[kind];
   if (!texture) return false;
   const sprite = new Sprite(texture);
-  sprite.anchor.set(0.5);
+  sprite.anchor.set(TREE_ANCHORS[kind].x, TREE_ANCHORS[kind].y);
+  sprite.zIndex = y;
+  sprite.eventMode = 'none';
   sprite.position.set(x, y);
   sprite.scale.set(
     (TREE_DIAMETERS[kind] * sizeVariation) /
@@ -43,4 +53,26 @@ export function addTreeArtwork(
   );
   layer.addChild(sprite);
   return true;
+}
+
+/** Camera-driven culling: static trees do not need per-tick placement or a giant cached map texture. */
+export function updateTreeVisibility(
+  layer: Container,
+  viewport: { left: number; top: number; right: number; bottom: number },
+): number {
+  let visible = 0;
+  for (const child of layer.children) {
+    if (!(child instanceof Sprite)) continue;
+    const width = child.texture.width * child.scale.x;
+    const height = child.texture.height * child.scale.y;
+    const left = child.x - child.anchor.x * width;
+    const top = child.y - child.anchor.y * height;
+    child.visible =
+      left <= viewport.right &&
+      left + width >= viewport.left &&
+      top <= viewport.bottom &&
+      top + height >= viewport.top;
+    if (child.visible) visible++;
+  }
+  return visible;
 }
