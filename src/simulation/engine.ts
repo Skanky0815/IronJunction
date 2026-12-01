@@ -39,6 +39,7 @@ import {
   acquireReservation,
   makeReservation,
   reservationConflict,
+  admissionConflict,
   cancelReservation,
   clearance,
   holdReservation,
@@ -160,7 +161,7 @@ export function applyCommand(
         throw Error(
           'Weichenlage geändert. Angezeigte Fahrstraße erneut prüfen.',
         );
-      const conflict = reservationConflict(s, route.reservation);
+      const conflict = admissionConflict(s, route.reservation);
       if (conflict) throw Error(conflict);
       s.preparedRoutes.push(route);
       s.network.signals.find((sig) => sig.id === command.signalId)!.enabled =
@@ -194,7 +195,7 @@ export function applyCommand(
           command.edgeId,
           command.distance,
         );
-        const conflict = reservationConflict(s, route.reservation);
+        const conflict = admissionConflict(s, route.reservation);
         if (conflict) throw Error(conflict);
         s.preparedRoutes.push(route);
         emit(

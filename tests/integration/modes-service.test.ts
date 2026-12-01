@@ -68,10 +68,20 @@ describe('Rangier- und Zugfahrten', () => {
     });
     expect(s.consists[0].target).toBeNull();
     expect(s.events.at(-1)?.message).toContain('freien Fahrweg');
+    // Wagons stand further down Gl2: the whole block must be clear (#16).
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',
       edgeId: 'g2',
+      distance: 150,
+    });
+    expect(s.consists[0].target).toBeNull();
+    expect(s.events.at(-1)?.message).toContain('Gleis 2');
+    yard(s, 'g4');
+    applyCommand(s, {
+      type: 'move',
+      consistId: 'c1',
+      edgeId: 'g4',
       distance: 150,
     });
     expect(signalAspect(s, 'A')).toBe('diverging');

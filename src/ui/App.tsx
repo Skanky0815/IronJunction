@@ -538,7 +538,7 @@ export function App() {
                     role="switch"
                     aria-label="Blockabschnitte und Signalmarker anzeigen"
                     aria-checked={showBlocks}
-                    title="Blockabschnitte von Hauptsignal zu Hauptsignal: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
+                    title="Blöcke, begrenzt durch Hauptsignale und Grenzzeichen: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
                     onClick={() => setShowBlocks(!showBlocks)}
                   >
                     <span>Blockabschnitte</span>

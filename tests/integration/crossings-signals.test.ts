@@ -161,18 +161,18 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
     expect(loaded).toEqual(s);
   });
   it('bildet den Abzweig am zweiflügeligen Hauptsignal und 14a an einem freigegebenen Gleissperrsignal ab', () => {
-    const s = createWorld();
-    s.consists[0].movementMode = 'train';
-    yard(s, 'g2');
-    applyCommand(s, {
+    const train = createWorld();
+    train.consists[0].movementMode = 'train';
+    yard(train, 'g4');
+    applyCommand(train, {
       type: 'move',
       consistId: 'c1',
-      edgeId: 'g2',
+      edgeId: 'g4',
       distance: 150,
     });
-    expect(signalAspect(s, 'A')).toBe('diverging');
-    run(s);
-    s.consists[0].movementMode = 'shunt';
+    expect(signalAspect(train, 'A')).toBe('diverging');
+    const s = createWorld();
+    yard(s, 'g2');
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',

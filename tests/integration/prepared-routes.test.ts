@@ -107,13 +107,15 @@ it('stellt automatisch unter Sperrprüfung, rollt bei belegtem Ziel alle Weichen
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const points = s.network.switches.map((sw) => sw.active);
+  // Train route into the occupied Gl2 block: rejected, points restored.
   applyCommand(s, {
     type: 'prepareRoute',
-    signalId: 'SpW',
+    signalId: 'A',
     edgeId: 'g2',
-    distance: 300,
+    distance: 150,
   });
   expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.events.at(-1)?.message).toContain('Gleis 2');
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, {

@@ -59,7 +59,7 @@ it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal 
     train = composedTrainOnLead(s, 90);
   const parts = occupancy(s).filter((o) => o.consistId === train.id);
   const block = entryBlock(s, 'west')!;
-  expect(block.signalId).toBe('V');
+  expect(block.signalIds).toEqual(['V']);
   expect(parts.some((o) => o.edgeId === 'lead')).toBe(true);
   // The train stands behind the home signal V, outside the line block.
   expect(parts.every((o) => o.edgeId !== 'lead' || o.high <= 100)).toBe(true);

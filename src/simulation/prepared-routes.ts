@@ -6,7 +6,8 @@ import type {
   RouteReservation,
 } from '../shared/types';
 import { locate, routeTo } from './track';
-import { makeReservation } from './signalling';
+import { clearance, makeReservation } from './signalling';
+import { blockAt } from './blocks';
 export function associatedGroundSignals(s: GameState, signalId: string) {
   return stationGroundSignals(s.network, signalId);
 }
@@ -68,6 +69,27 @@ export function buildPreparedRoute(
     );
   c.path = route.legs;
   c.target = c.head + route.distance;
+  let stopDistance = distance;
+  // A shunting route may lead into an occupied track block: like a shunting
+  // move it ends at the coupling position in front of the first vehicle
+  // (1 m buffer gap), provided that position lies in the destination block.
+  // Otherwise, and for every train route, the full route remains and the
+  // admission check reports the occupied block.
+  if (c.movementMode === 'shunt') {
+    const free = clearance(s, c);
+    if (free > 1e-7 && free < route.distance - 1e-7) {
+      const stop = locate(s.network, c.path, c.head + free),
+        destination = blockAt(s.network, edgeId, distance);
+      if (
+        destination &&
+        stop.index === c.path.length - 1 &&
+        blockAt(s.network, stop.edgeId, stop.distance)?.id === destination.id
+      ) {
+        c.target = c.head + free;
+        stopDistance = stop.distance;
+      }
+    }
+  }
   const reservation = makeReservation(s, c, c.head, c.head);
   reservation.id = c.id;
   reservation.phase = 'set';
@@ -75,7 +97,7 @@ export function buildPreparedRoute(
     id: c.id,
     signalId,
     edgeId,
-    distance,
+    distance: stopDistance,
     path: route.legs,
     reservation,
   };

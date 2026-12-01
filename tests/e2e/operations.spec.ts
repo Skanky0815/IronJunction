@@ -1005,7 +1005,7 @@ test('horizontal lever bank places compact detected route switches beside point 
   ).toBeVisible();
 });
 
-test('locking A to track 2 enables its preceding ground signal SpW', async ({
+test('locking A to track 4 enables its preceding ground signal SpW', async ({
   page,
 }) => {
   await page.goto('/');
@@ -1014,7 +1014,7 @@ test('locking A to track 2 enables its preceding ground signal SpW', async ({
     .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel W02 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel W08 umlegen', exact: true })
     .click();
   const route = page.getByRole('button', {
     name: 'Fahrstraße ab A sperren',
@@ -1028,7 +1028,7 @@ test('locking A to track 2 enables its preceding ground signal SpW', async ({
     name: 'Signalhebel A umlegen',
     exact: true,
   });
-  await expect(route).toContainText('A – Gl2');
+  await expect(route).toContainText('A – Gl4');
   await expect(ground).toBeDisabled();
   await route.click();
   await expect(ground).toBeEnabled();
@@ -1181,7 +1181,7 @@ test('shunting T3 automatically adopts an A route after SpW clears while A stays
     .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel W02 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel W08 umlegen', exact: true })
     .click();
   await page
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
@@ -1190,7 +1190,8 @@ test('shunting T3 automatically adopts an A route after SpW clears while A stays
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
-  await point(page, 540, 337);
+  // Track 4: Gl2 holds wagons and a train route there stays blocked (#16).
+  await point(page, 608, 300);
   await expect(page.locator('.order-status')).toContainText(
     'Wartet vor Signal SpW',
   );
@@ -1227,13 +1228,13 @@ test('all route switches remain visible while only the currently aligned route c
     ).toHaveCount(1);
   const count = await routes.getByRole('button').count();
   await expect(
-    routes.getByRole('button').filter({ hasText: 'A – Gl2' }),
+    routes.getByRole('button').filter({ hasText: 'A – Gl4' }),
   ).toBeDisabled();
   await page
     .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel W02 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel W08 umlegen', exact: true })
     .click();
   await expect(routes.getByRole('button')).toHaveCount(count);
   await expect(
@@ -1243,9 +1244,9 @@ test('all route switches remain visible while only the currently aligned route c
     name: 'Fahrstraße ab A sperren',
     exact: true,
   });
-  await expect(aligned).toContainText('A – Gl2');
+  await expect(aligned).toContainText('A – Gl4');
   await aligned.click();
-  await expect(page.getByTestId('prepared-route')).toContainText('A – Gl2');
+  await expect(page.getByTestId('prepared-route')).toContainText('A – Gl4');
   await expect(routes.getByRole('button')).toHaveCount(count);
   await page
     .getByRole('button', {

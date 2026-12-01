@@ -1,7 +1,7 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
 import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
-import { reservationConflict } from '../simulation/signalling';
+import { admissionConflict } from '../simulation/signalling';
 const shortTrack = (id: string) =>
   /^g[1-4]$/.test(id)
     ? `Gl${id.slice(1)}`
@@ -51,7 +51,7 @@ export function RoutePreparation({
             existing || active
               ? null
               : current
-                ? reservationConflict(state, current.reservation)
+                ? admissionConflict(state, current.reservation)
                 : 'Weichenlage nicht eingestellt';
           const label = `${route.signalId} – ${route.endSignalId ?? shortTrack(route.edgeId)}`;
           const detail = `Signal ${route.signalId} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;

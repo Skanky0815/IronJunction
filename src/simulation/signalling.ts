@@ -11,6 +11,7 @@ import type {
   TrackCrossing,
 } from '../shared/types';
 import { COUPLER_GAP, consistLength, occupancy } from './track';
+import { trainRouteObstruction } from './blocks';
 export const SWITCH_CLEARANCE = 5;
 export function allReservations(s: GameState) {
   return [
@@ -212,6 +213,21 @@ export function reservationConflict(
   }
   return null;
 }
+// Granting a route: the persistent resource check plus track clear detection
+// for train routes. Every block a train route enters must be free; shunting
+// routes may enter occupied blocks and end at the coupling position. Only
+// applied when a route is granted, never to already granted routes.
+export function admissionConflict(
+  s: GameState,
+  r: RouteReservation,
+): string | null {
+  const conflict = reservationConflict(s, r);
+  if (conflict || r.mode !== 'train') return conflict;
+  const block = trainRouteObstruction(s, r);
+  return block
+    ? `${block.name} ist belegt. Zugfahrstraßen benötigen freie Blöcke; zum Heranfahren an Wagen Rangierfahrt wählen.`
+    : null;
+}
 export function crossingOccupants(
   s: GameState,
   crossing: TrackCrossing,
@@ -245,7 +261,7 @@ export function acquireReservation(s: GameState, c: Consist, prepared = false) {
   const matching = (s.preparedRoutes ?? []).filter((p) =>
     preparedMatches(s, c, reservation, p),
   );
-  const conflict = reservationConflict(
+  const conflict = admissionConflict(
     {
       ...s,
       preparedRoutes: (s.preparedRoutes ?? []).filter(

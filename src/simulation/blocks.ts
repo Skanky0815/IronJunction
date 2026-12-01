@@ -1,117 +1,200 @@
-import type { GameState, Leg, Network, Signal } from '../shared/types';
-import { occupancy, transitions } from './track';
+import type {
+  GameState,
+  Network,
+  RouteReservation,
+  Signal,
+} from '../shared/types';
+import { occupancy } from './track';
 
-// Track blocks are derived from the signals placed on the track: a block is
-// the stretch behind a main signal (against its travel direction) up to the
-// preceding main signal of the same direction or the end of the track. New
-// signals therefore create new blocks without any additional data.
-export type BlockRange = {
-  edgeId: string;
-  low: number;
-  high: number;
-  direction: 1 | -1; // travel direction towards the protecting signal
-};
+// Track blocks partition the network into detection sections. Limits are
+// derived from what stands on the track:
+// - main signals (a block ends at the signal),
+// - fouling points (Grenzzeichen) of every turnout: the turnout area up to its
+//   fouling points forms a block of its own, shared by stem and branches.
+// Plain track between two limits is one block, also across simple joints of
+// two edges. Additional signals therefore split blocks without further data.
+export type BlockRange = { edgeId: string; low: number; high: number };
 export type TrackBlock = {
   id: string;
-  signalId: string;
+  kind: 'track' | 'switch';
+  name: string;
   ranges: BlockRange[];
+  signalIds: string[]; // main signals standing at a limit of the block
 };
 export type BlockState = 'free' | 'reserved' | 'occupied';
 const EPS = 1e-6;
-const MAX_BLOCK_LENGTH = 5000;
+const DEFAULT_SWITCH_AREA = 5;
 
 export function blockLimitSignal(signal: Signal) {
   return signal.kind === 'semaphore';
 }
-export function trackBlocks(network: Network): TrackBlock[] {
-  return network.signals.filter(blockLimitSignal).map((signal) => ({
-    id: `block-${signal.id}`,
-    signalId: signal.id,
-    ranges: blockRanges(network, signal),
-  }));
-}
-function blockRanges(network: Network, signal: Signal): BlockRange[] {
-  const limits = network.signals.filter(
-    (other) => other !== signal && blockLimitSignal(other),
+function rawSwitchArea(network: Network, nodeId: string, edgeId: string) {
+  const sw = network.switches.find((sw) => sw.nodeId === nodeId);
+  if (!sw) return 0;
+  return (
+    network.turnouts.find((t) => t.switchId === sw.id)?.clearance[edgeId] ??
+    DEFAULT_SWITCH_AREA
   );
-  const ranges: BlockRange[] = [];
-  const visited = new Set<string>();
-  // Walk against the travel direction of the signal.
-  const queue: { leg: Leg; from: number; length: number }[] = [
-    {
-      leg: {
-        edgeId: signal.position.edgeId,
-        direction: signal.position.direction === 1 ? -1 : 1,
-      },
-      from: signal.position.distance,
-      length: 0,
-    },
-  ];
-  while (queue.length) {
-    const { leg, from, length } = queue.shift()!;
-    const key = `${leg.edgeId}/${leg.direction}`;
-    if (visited.has(key) || length > MAX_BLOCK_LENGTH) continue;
-    visited.add(key);
-    const edgeLength = network.edges[leg.edgeId].geometry.length,
-      travel = leg.direction === 1 ? -1 : 1;
-    const end = leg.direction === 1 ? edgeLength : 0;
-    const limit = limits
-      .filter(
-        (other) =>
-          other.position.edgeId === leg.edgeId &&
-          other.position.direction === travel &&
-          (other.position.distance - from) * leg.direction > EPS,
-      )
-      .map((other) => other.position.distance)
-      .sort((a, b) => (a - b) * leg.direction)[0];
-    const stop = limit ?? end;
-    if (Math.abs(stop - from) > EPS)
-      ranges.push({
-        edgeId: leg.edgeId,
-        low: Math.min(from, stop),
-        high: Math.max(from, stop),
-        direction: travel,
-      });
-    if (limit !== undefined) continue;
-    for (const next of transitions(network, leg, true))
-      queue.push({
-        leg: next,
-        from:
-          next.direction === 1 ? 0 : network.edges[next.edgeId].geometry.length,
-        length: length + Math.abs(stop - from),
-      });
-  }
-  return ranges;
 }
-function overlaps(
-  range: BlockRange,
+// Turnout areas at both ends of an edge; only if they would overlap on a very
+// short edge are they shortened proportionally.
+function switchArea(network: Network, nodeId: string, edgeId: string) {
+  const edge = network.edges[edgeId],
+    own = rawSwitchArea(network, nodeId, edgeId),
+    other = rawSwitchArea(
+      network,
+      edge.from === nodeId ? edge.to : edge.from,
+      edgeId,
+    ),
+    length = edge.geometry.length;
+  return own + other > length ? (own * length) / (own + other) : own;
+}
+function buildBlocks(network: Network): TrackBlock[] {
+  const limits = network.signals.filter(blockLimitSignal);
+  const blocks: TrackBlock[] = network.switches.map((sw) => ({
+    id: `block-${sw.id}`,
+    kind: 'switch',
+    name: `Weichenbereich ${sw.id}`,
+    ranges: Object.values(network.edges)
+      .filter((e) => e.from === sw.nodeId || e.to === sw.nodeId)
+      .map((e) => {
+        const area = switchArea(network, sw.nodeId, e.id),
+          length = e.geometry.length;
+        return e.from === sw.nodeId
+          ? { edgeId: e.id, low: 0, high: area }
+          : { edgeId: e.id, low: length - area, high: length };
+      }),
+    signalIds: [],
+  }));
+  // Plain intervals per edge between turnout areas and main signals.
+  type Interval = BlockRange & { key: number };
+  const intervals: Interval[] = [];
+  for (const edge of Object.values(network.edges)) {
+    const length = edge.geometry.length,
+      low = switchArea(network, edge.from, edge.id),
+      high = length - switchArea(network, edge.to, edge.id);
+    const cuts = [
+      low,
+      ...limits
+        .map((sig) => sig.position)
+        .filter(
+          (p) =>
+            p.edgeId === edge.id &&
+            p.distance > low + EPS &&
+            p.distance < high - EPS,
+        )
+        .map((p) => p.distance),
+      high,
+    ].sort((a, b) => a - b);
+    for (let i = 0; i < cuts.length - 1; i++)
+      if (cuts[i + 1] - cuts[i] > EPS)
+        intervals.push({
+          edgeId: edge.id,
+          low: cuts[i],
+          high: cuts[i + 1],
+          key: intervals.length,
+        });
+  }
+  // Join intervals meeting at a simple joint (no turnout, no main signal).
+  const parent = intervals.map((_, i) => i);
+  const find = (i: number): number =>
+    parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const signalAt = (edgeId: string, distance: number) =>
+    limits.some(
+      (sig) =>
+        sig.position.edgeId === edgeId &&
+        Math.abs(sig.position.distance - distance) < EPS,
+    );
+  for (const nodeId of Object.keys(network.nodes)) {
+    if (network.switches.some((sw) => sw.nodeId === nodeId)) continue;
+    const ends = intervals.filter((iv) => {
+      const edge = network.edges[iv.edgeId];
+      return (
+        (edge.from === nodeId && iv.low < EPS) ||
+        (edge.to === nodeId && iv.high > edge.geometry.length - EPS)
+      );
+    });
+    if (ends.length !== 2) continue;
+    if (
+      ends.some((iv) => {
+        const edge = network.edges[iv.edgeId];
+        return signalAt(
+          iv.edgeId,
+          edge.from === nodeId ? 0 : edge.geometry.length,
+        );
+      })
+    )
+      continue;
+    parent[find(ends[0].key)] = find(ends[1].key);
+  }
+  const groups = new Map<number, Interval[]>();
+  for (const iv of intervals) {
+    const root = find(iv.key);
+    groups.set(root, [...(groups.get(root) ?? []), iv]);
+  }
+  for (const group of groups.values()) {
+    const ranges = group.map(({ edgeId, low, high }) => ({
+      edgeId,
+      low,
+      high,
+    }));
+    const longest = ranges.reduce((a, b) =>
+      b.high - b.low > a.high - a.low ? b : a,
+    );
+    blocks.push({
+      id: `block-${ranges[0].edgeId}-${Math.round(ranges[0].low)}`,
+      kind: 'track',
+      name: network.edges[longest.edgeId].name,
+      ranges,
+      signalIds: limits
+        .filter((sig) =>
+          ranges.some(
+            (r) =>
+              r.edgeId === sig.position.edgeId &&
+              (Math.abs(sig.position.distance - r.low) < EPS ||
+                Math.abs(sig.position.distance - r.high) < EPS),
+          ),
+        )
+        .map((sig) => sig.id),
+    });
+  }
+  return blocks;
+}
+const cache = new WeakMap<Network, { key: string; blocks: TrackBlock[] }>();
+export function trackBlocks(network: Network): TrackBlock[] {
+  const key = JSON.stringify([
+    Object.keys(network.edges),
+    network.switches.map((sw) => sw.id),
+    network.signals.map((sig) => [sig.id, sig.kind, sig.position]),
+  ]);
+  const cached = cache.get(network);
+  if (cached?.key === key) return cached.blocks;
+  const blocks = buildBlocks(network);
+  cache.set(network, { key, blocks });
+  return blocks;
+}
+export function blockTouches(
+  block: TrackBlock,
   part: { edgeId: string; low: number; high: number },
 ) {
-  return (
-    part.edgeId === range.edgeId &&
-    Math.min(range.high, part.high) - Math.max(range.low, part.low) > EPS
+  return block.ranges.some(
+    (r) =>
+      part.edgeId === r.edgeId &&
+      Math.min(r.high, part.high) - Math.max(r.low, part.low) > EPS,
   );
 }
-// The block that contains the given track end, seen in the given travel
-// direction (e.g. the line block between a boundary and the home signal).
-export function blockAt(
-  network: Network,
-  edgeId: string,
-  distance: number,
-  direction: 1 | -1,
-) {
-  return trackBlocks(network).find((block) =>
-    block.ranges.some(
-      (r) =>
-        r.edgeId === edgeId &&
-        r.direction === direction &&
-        distance >= r.low - EPS &&
-        distance <= r.high + EPS,
-    ),
+// The plain track block containing the given position.
+export function blockAt(network: Network, edgeId: string, distance: number) {
+  return trackBlocks(network).find(
+    (block) =>
+      block.kind === 'track' &&
+      block.ranges.some(
+        (r) =>
+          r.edgeId === edgeId &&
+          distance >= r.low - EPS &&
+          distance <= r.high + EPS,
+      ),
   );
-}
-export function blockState(s: GameState, block: TrackBlock): BlockState {
-  return blockStates(s, [block]).get(block.id)!;
 }
 export function blockStates(s: GameState, blocks: TrackBlock[]) {
   const parts = occupancy(s),
@@ -122,11 +205,32 @@ export function blockStates(s: GameState, blocks: TrackBlock[]) {
   return new Map<string, BlockState>(
     blocks.map((block) => [
       block.id,
-      parts.some((o) => block.ranges.some((r) => overlaps(r, o)))
+      parts.some((o) => blockTouches(block, o))
         ? 'occupied'
-        : sections.some((x) => block.ranges.some((r) => overlaps(r, x)))
+        : sections.some((x) => blockTouches(block, x))
           ? 'reserved'
           : 'free',
     ]),
   );
+}
+export function blockState(s: GameState, block: TrackBlock): BlockState {
+  return blockStates(s, [block]).get(block.id)!;
+}
+// Track clear detection for train routes: every block entered by the route
+// must be free of other vehicles. Blocks the train itself already occupies
+// (e.g. departing from a partly occupied track) are checked along the path
+// only, by the regular section check.
+export function trainRouteObstruction(
+  s: GameState,
+  r: Pick<RouteReservation, 'consistId' | 'sections'>,
+): TrackBlock | null {
+  const parts = occupancy(s),
+    own = parts.filter((o) => o.consistId === r.consistId),
+    others = parts.filter((o) => o.consistId !== r.consistId);
+  for (const block of trackBlocks(s.network)) {
+    if (!r.sections.some((section) => blockTouches(block, section))) continue;
+    if (own.some((o) => blockTouches(block, o))) continue;
+    if (others.some((o) => blockTouches(block, o))) return block;
+  }
+  return null;
 }

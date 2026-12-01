@@ -3,54 +3,61 @@ import { createWorld } from '../../src/simulation/world';
 import { blockAt, trackBlocks } from '../../src/simulation/blocks';
 import { entryBlock } from '../../src/simulation/traffic';
 
-it('leitet Blockabschnitte von Hauptsignal zu Hauptsignal aus den Signalstandorten ab', () => {
+it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenzzeichen', () => {
   const s = createWorld(),
     blocks = trackBlocks(s.network);
-  const mainSignals = s.network.signals.filter(
-    (sig) => sig.kind === 'semaphore',
+  const ranges = blocks.flatMap((b) =>
+    b.ranges.map((r) => ({ ...r, block: b.id })),
   );
-  expect(blocks.map((b) => b.signalId).sort()).toEqual(
-    mainSignals.map((sig) => sig.id).sort(),
+  for (const edge of Object.values(s.network.edges)) {
+    const own = ranges
+      .filter((r) => r.edgeId === edge.id)
+      .sort((a, b) => a.low - b.low);
+    expect(own[0].low).toBeCloseTo(0, 9);
+    expect(own.at(-1)!.high).toBeCloseTo(edge.geometry.length, 9);
+    for (let i = 1; i < own.length; i++)
+      expect(own[i].low).toBeCloseTo(own[i - 1].high, 9);
+  }
+  // Every turnout area ends at its fouling point (turnout clearance).
+  for (const sw of s.network.switches) {
+    const block = blocks.find((b) => b.id === `block-${sw.id}`)!;
+    expect(block.kind).toBe('switch');
+    const layout = s.network.turnouts.find((t) => t.switchId === sw.id)!;
+    for (const edgeId of [sw.stem, ...sw.branches]) {
+      const r = block.ranges.find((r) => r.edgeId === edgeId)!;
+      expect(r.high - r.low).toBeCloseTo(layout.clearance[edgeId], 9);
+    }
+  }
+  // No main signal stands inside a block.
+  for (const sig of s.network.signals.filter((x) => x.kind === 'semaphore'))
+    for (const r of ranges.filter((r) => r.edgeId === sig.position.edgeId))
+      expect(
+        sig.position.distance <= r.low + 1e-6 ||
+          sig.position.distance >= r.high - 1e-6,
+      ).toBe(true);
+  // Station tracks are separate blocks between their fouling points.
+  const tracks = ['g1', 'g2', 'g3', 'g4'].map((id) =>
+    blockAt(s.network, id, s.network.edges[id].geometry.length / 2)!,
   );
-  const v = blocks.find((b) => b.signalId === 'V')!;
-  expect(v.ranges).toEqual([
-    { edgeId: 'lead', low: 100, high: 330, direction: -1 },
+  expect(new Set(tracks.map((b) => b.id)).size).toBe(4);
+  for (const [i, block] of tracks.entries())
+    expect(block.ranges.every((r) => r.edgeId === `g${i + 1}`)).toBe(true);
+  // Line blocks between boundary and home signal.
+  expect(entryBlock(s, 'west')!.ranges).toEqual([
+    { edgeId: 'lead', low: 100, high: 330 },
   ]);
-  const n = blocks.find((b) => b.signalId === 'N')!;
-  expect(n.ranges.map((r) => r.edgeId).sort()).toEqual([
+  expect(entryBlock(s, 'west')!.signalIds).toEqual(['V']);
+  const east = entryBlock(s, 'east')!;
+  expect(east.ranges.map((r) => r.edgeId).sort()).toEqual([
     'approachEast',
     'east',
   ]);
-  expect(n.ranges.find((r) => r.edgeId === 'east')!.low).toBe(90);
-  // Behind V the block of the following signal A starts.
-  expect(blockAt(s.network, 'lead', 50, -1)!.signalId).toBe('A');
-  expect(entryBlock(s, 'west')!.signalId).toBe('V');
-  expect(entryBlock(s, 'east')!.signalId).toBe('N');
-  for (const block of blocks)
-    for (const r of block.ranges) {
-      expect(r.high).toBeGreaterThan(r.low);
-      expect(r.low).toBeGreaterThanOrEqual(0);
-      expect(r.high).toBeLessThanOrEqual(
-        s.network.edges[r.edgeId].geometry.length + 1e-9,
-      );
-    }
-  // No further main signal of the same travel direction lies inside a block;
-  // ranges may be shared ahead of facing points (route-dependent blocks).
-  for (const block of blocks)
-    for (const r of block.ranges)
-      for (const sig of mainSignals)
-        if (
-          sig.position.edgeId === r.edgeId &&
-          sig.position.direction === r.direction
-        )
-          expect(
-            sig.position.distance <= r.low + 1e-6 ||
-              sig.position.distance >= r.high - 1e-6,
-          ).toBe(true);
+  expect(east.ranges.find((r) => r.edgeId === 'east')!.low).toBe(90);
 });
 
 it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () => {
   const s = createWorld();
+  const before = entryBlock(s, 'east')!;
   s.network.signals.push({
     id: 'Blk',
     name: 'Blocksignal',
@@ -60,14 +67,19 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
     enabled: true,
     arms: 1,
   });
-  const blocks = trackBlocks(s.network);
-  expect(blocks.find((b) => b.signalId === 'Blk')!.ranges).toEqual([
-    { edgeId: 'approachEast', low: 400, high: 810, direction: -1 },
+  const after = entryBlock(s, 'east')!;
+  expect(after.id).not.toBe(before.id);
+  expect(after.ranges).toEqual([
+    { edgeId: 'approachEast', low: 400, high: 810 },
   ]);
-  expect(
-    blocks
-      .find((b) => b.signalId === 'N')!
-      .ranges.find((r) => r.edgeId === 'approachEast'),
-  ).toEqual({ edgeId: 'approachEast', low: 0, high: 400, direction: -1 });
-  expect(entryBlock(s, 'east')!.signalId).toBe('Blk');
+  const inner = blockAt(s.network, 'approachEast', 100)!;
+  expect(inner.ranges.find((r) => r.edgeId === 'approachEast')).toEqual({
+    edgeId: 'approachEast',
+    low: 0,
+    high: 400,
+  });
+  expect(inner.signalIds.sort()).toEqual(['Blk', 'N']);
+  expect(trackBlocks(s.network)).toHaveLength(
+    trackBlocks(createWorld().network).length + 1,
+  );
 });

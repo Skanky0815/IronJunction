@@ -37,12 +37,7 @@ export const TRAFFIC_BOUNDARY_ZONE = 220;
 // following movements are protected by the regular reservation checks.
 export function entryBlock(s: GameState, side: 'east' | 'west') {
   const edgeId = side === 'east' ? 'approachEast' : 'lead';
-  return blockAt(
-    s.network,
-    edgeId,
-    s.network.edges[edgeId].geometry.length,
-    -1,
-  );
+  return blockAt(s.network, edgeId, s.network.edges[edgeId].geometry.length);
 }
 export function entryClear(s: GameState, side: 'east' | 'west') {
   const block = entryBlock(s, side);

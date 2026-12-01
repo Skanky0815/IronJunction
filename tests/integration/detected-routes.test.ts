@@ -119,11 +119,11 @@ it('weist unterbrochene oder belegte Fahrwege atomar ab und verstellt auch im Au
   expect(s.preparedRoutes[0].edgeId).toBe('g1');
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
 });
-it('gibt bei gesperrtem A–Gl2 auch den zugehörigen Signalhebel SpW frei und leitet das Fahrtbild ab', () => {
+it('gibt bei gesperrtem A–Gl4 auch den zugehörigen Signalhebel SpW frei und leitet das Fahrtbild ab', () => {
   const s = createWorld();
-  yard(s, 'g2');
+  yard(s, 'g4');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  expect(s.preparedRoutes[0].edgeId).toBe('g2');
+  expect(s.preparedRoutes[0].edgeId).toBe('g4');
   expect(signalHasRoute(s, 'SpW')).toBe(true);
   expect(signalAspect(s, 'SpW')).toBe('halt');
   expect(signalHasRoute(s, 'Sp3w')).toBe(false);
@@ -139,14 +139,14 @@ it('gibt bei gesperrtem A–Gl2 auch den zugehörigen Signalhebel SpW frei und l
   expect(signalAspect(s, 'SpW')).toBe('halt');
 });
 
-it('übernimmt A–Gl2 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
+it('übernimmt A–Gl4 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
   const s = createWorld(),
     c = s.consists[0];
-  yard(s, 'g2');
+  yard(s, 'g4');
   applyCommand(s, {
     type: 'driveTo',
     consistId: c.id,
-    edgeId: 'g2',
+    edgeId: 'g4',
     distance: 160,
   });
   until(s, () => c.target === null);
@@ -170,19 +170,19 @@ it('übernimmt A–Gl2 beim Rangieren nach SpW-Freigabe automatisch und lässt A
   expect(validateSave(s)).toEqual(s);
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
-    edgeId: 'g2',
+    edgeId: 'g4',
     distance: 160,
   });
 });
 it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an', () => {
   const s = createWorld(),
     c = s.consists[0];
-  yard(s, 'g2');
+  yard(s, 'g4');
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, {
     type: 'driveTo',
     consistId: c.id,
-    edgeId: 'g2',
+    edgeId: 'g4',
     distance: 160,
   });
   until(s, () => c.target === null);
@@ -194,7 +194,7 @@ it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an'
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
-    edgeId: 'g2',
+    edgeId: 'g4',
     distance: 160,
   });
 });
@@ -223,10 +223,16 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
   }
   yard(s, 'g2');
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
+  // Gl2 is occupied by wagons: the train route stays blocked, the shunting
+  // route is granted up to the coupling position (#16).
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.events.at(-1)?.message).toContain('belegt');
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
   expect(s.consists[0].journey).toBeUndefined();
   expect(s.preparedRoutes).toHaveLength(1);
+  expect(s.preparedRoutes[0].edgeId).toBe('g2');
   expect(
     before.find((r) => r.signalId === 'A' && r.edgeId === 'g2')!.points,
   ).toEqual([
@@ -236,7 +242,7 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
 });
 it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg zu sperren', () => {
   const s = createWorld();
-  yard(s, 'g2');
+  yard(s, 'g4');
   const before = s.network.switches.map((sw) => sw.active);
   applyCommand(s, {
     type: 'lockDetectedRoute',
@@ -249,8 +255,8 @@ it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg z
   applyCommand(s, {
     type: 'lockDetectedRoute',
     signalId: 'A',
-    expectedEdgeId: 'g2',
+    expectedEdgeId: 'g4',
   });
-  expect(s.preparedRoutes[0].edgeId).toBe('g2');
+  expect(s.preparedRoutes[0].edgeId).toBe('g4');
   expect(validateSave(s)).toEqual(s);
 });
