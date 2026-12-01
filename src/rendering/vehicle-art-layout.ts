@@ -8,6 +8,7 @@ export type VehicleArtLayout = {
   rearBufferX: number;
   frontBufferX: number;
   centerY: number;
+  nearWheelContactY?: number;
   rearCouplerX: number;
   frontCouplerX: number;
   interior?: { x: number; y: number; width: number; height: number };
@@ -25,6 +26,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 110,
     frontBufferX: 1646,
     centerY: 545,
+    nearWheelContactY: 753,
     rearCouplerX: 150,
     frontCouplerX: 1605,
   },
@@ -38,6 +40,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 96,
     frontBufferX: 2074,
     centerY: 395,
+    nearWheelContactY: 553,
     rearCouplerX: 107,
     frontCouplerX: 2067,
   },
@@ -51,6 +54,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 159,
     frontBufferX: 2011,
     centerY: 427,
+    nearWheelContactY: 650,
     rearCouplerX: 180,
     frontCouplerX: 1991,
   },
@@ -83,6 +87,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 68,
     frontBufferX: 2105,
     centerY: 415,
+    nearWheelContactY: 650,
     rearCouplerX: 86,
     frontCouplerX: 2092,
   },
@@ -96,6 +101,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 104,
     frontBufferX: 2098,
     centerY: 390,
+    nearWheelContactY: 615,
     rearCouplerX: 124,
     frontCouplerX: 2075,
   },
@@ -109,6 +115,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 104,
     frontBufferX: 2086,
     centerY: 390,
+    nearWheelContactY: 614,
     rearCouplerX: 124,
     frontCouplerX: 2064,
   },
@@ -122,6 +129,7 @@ export const VEHICLE_ART_LAYOUTS: Record<VehicleArtKey, VehicleArtLayout> = {
     rearBufferX: 104,
     frontBufferX: 2094,
     centerY: 390,
+    nearWheelContactY: 616,
     rearCouplerX: 124,
     frontCouplerX: 2072,
   },
@@ -156,6 +164,11 @@ export function artPlacement(layout: VehicleArtLayout, length: number) {
   const centerX = (layout.frontBufferX + layout.rearBufferX) / 2;
   return {
     scale,
+    // Match the near wheel contact to the +0.7175 m rail; the approved O wagon stays unchanged.
+    visualOffsetY:
+      layout.nearWheelContactY === undefined
+        ? 0
+        : 1.435 / 2 - (layout.nearWheelContactY - layout.centerY) * scale,
     anchor: {
       x: (centerX - layout.frame.x) / layout.frame.width,
       y: (layout.centerY - layout.frame.y) / layout.frame.height,
@@ -208,7 +221,9 @@ export function containsVehicleArtwork(
     (Math.cos(transform.rotation) * dx + Math.sin(transform.rotation) * dy) *
     transform.scaleX;
   const y =
-    -Math.sin(transform.rotation) * dx + Math.cos(transform.rotation) * dy;
+    -Math.sin(transform.rotation) * dx +
+    Math.cos(transform.rotation) * dy -
+    placement.visualOffsetY;
   return (
     x >= first.x - padding &&
     x <= last.x + padding &&

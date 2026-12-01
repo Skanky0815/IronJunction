@@ -12,6 +12,8 @@ import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy, vehiclePoses } from '../simulation/track';
 import { drawVehicleArtwork, loadVehicleArtwork } from './vehicle-art';
 import {
+  artPlacement,
+  VEHICLE_ART_LAYOUTS,
   containsVehicleArtwork,
   uprightArtworkTransform,
   vehicleArtKey,
@@ -950,6 +952,13 @@ export function WorldView(props: Props) {
           const consist = s.consists.find((c) => c.id === pose.consistId);
           if (!consist) continue;
           const mode = consist.movementMode;
+          const key = vehicleArtKey(vehicle);
+          const offset =
+            vehicleArtwork && key
+              ? artPlacement(VEHICLE_ART_LAYOUTS[key], vehicle.length)
+                  .visualOffsetY
+              : 0;
+          const rotation = uprightArtworkTransform(pose.angle).rotation;
           const end = vehicle.length / 2 - 0.18;
           const points =
             mode === 'train'
@@ -963,11 +972,13 @@ export function WorldView(props: Props) {
                 ];
           for (const point of points) {
             const x =
-              pose.x +
+              pose.x -
+              Math.sin(rotation) * offset +
               Math.cos(pose.angle) * point.x -
               Math.sin(pose.angle) * point.y;
             const y =
               pose.y +
+              Math.cos(rotation) * offset +
               Math.sin(pose.angle) * point.x +
               Math.cos(pose.angle) * point.y;
             lamps.circle(x, y, 0.28).fill({ color: 0xffd484, alpha: 0.22 });

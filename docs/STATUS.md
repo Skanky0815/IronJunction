@@ -1,5 +1,7 @@
 # Implementierter Stand
 
+Nachkorrektur 0.15.1: Radaufstand in den freigegebenen Bildern gemessen und die Grafiken von T3, G8.1, T11, G10 und Abteilwagen je nach Bild um etwa 0,39–0,75 m zur oberen Bildseite versetzt. Der nahe Radaufstand liegt dadurch rechnerisch auf der Schiene bei +0,7175 m. O-Wagen unverändert. Auswahlflächen und Laternen folgen dem Bildversatz; Gleispositionen und Kupplungsgeometrie bleiben unverändert. Auch diese Korrektur ohne lokale Tests.
+
 Version 0.15: Gebäudebilder auf metrische Größen verkleinert (Stellwerk 12 m, Werkhallen 22–42 m Bildbreite). Bei westlicher Ausrichtung werden Fahrzeugbilder horizontal gespiegelt und entlang der Gleisachse ausgerichtet; Auswahlflächen verwenden dieselbe Transformation. Loklaternen zeigen bei Zugfahrt zwei Lichter am fahrtrichtungsseitigen Lokende, beim Rangieren je ein Licht an beiden Lokenden auf der rechten Seite der Fahrtrichtung. Die Betriebsart stammt aus dem Verband; die Laternen bleiben bei Halt eingeschaltet. Maximaler Kartenzoom von 10 auf 32 erhöht. Für diese Nacharbeiten werden auf ausdrücklichen Wunsch keine lokalen Tests ausgeführt; die Veröffentlichung nutzt die vorhandene GitHub-Prüfung.
 
 Freigegebenes Grafikset eingebaut (1. Dezember): **A03/A13, B04/B12, C02/C11, D02/D11, E03/E12, F03/F12, G04/G12, H02/H11 sowie I03/J03/K03**. Acht Fahrzeugfamilien erhalten Kartenbilder und Seitenporträts, vier Stellwerke und die vorhandenen Werkhallen die ausgewählten Gebäudebilder. Die Abnahmeseite unter `outputs/asset-review/index.html` bleibt mit 55 festen Kennungen und der finalen Auswahl verfügbar. D03 wurde durch D02 ersetzt. `integration.json` hält Bildzuordnung und Messpunkte fest.
@@ -16,7 +18,7 @@ Grafikentscheidung: Perspektive C wurde für detaillierte T3-/A2-Studien gewähl
 
 Separater Grafiktest vom 30. November: Unter `outputs/vehicle-art-study-2026-11-30/` liegen drei Fahrzeug-Stilentwürfe und fünf vereinfachte Kamera-Beispiele für einen offenen Wagen. Quellen und Prompts sind beigefügt. Die Bilder dienen der Gestaltungsentscheidung und werden vom Spielrenderer nicht geladen.
 
-Stand: 1. Dezember 2026 · Version 0.15.0
+Stand: 1. Dezember 2026 · Version 0.15.1
 
 Falkenried besitzt eine gerade Durchfahrt mit Bahnsteig und Wasserkran, drei parallele Übergabegleise mit beidseitiger Gleisharfe, neun Weichen, vier örtliche Hebelstellwerke, zwei getrennte Industrieanschlüsse und eine Lokstation für Wasser, Kohle und Reparatur. T3 und sechs Güterwagen stehen anfangs bereit. Die frühere Werkskreuzung bleibt entfernt.
 

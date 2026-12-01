@@ -74,6 +74,7 @@ export function drawVehicleArtwork(
   const sprite = new Sprite(artwork[key]);
   sprite.anchor.set(placement.anchor.x, placement.anchor.y);
   sprite.scale.set(placement.scale);
+  sprite.position.y = placement.visualOffsetY;
   car.addChild(sprite);
   if (
     key === 'open' &&
@@ -121,6 +122,7 @@ export function drawVehicleArtwork(
                   : 0x7d847b,
           );
       }
+    cargo.position.y = placement.visualOffsetY;
     car.addChild(cargo);
   }
   return car;
