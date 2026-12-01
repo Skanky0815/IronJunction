@@ -40,7 +40,12 @@ jobs:
           path: dist
 
   e2e:
+    name: e2e (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
@@ -59,12 +64,12 @@ jobs:
             echo "Playwright $installed installed, image provides $PLAYWRIGHT_VERSION. Update the image tag and PLAYWRIGHT_VERSION in pages.yml." >&2
             exit 1
           fi
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-failures
+          name: playwright-failures-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

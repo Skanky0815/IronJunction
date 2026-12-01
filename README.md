@@ -47,7 +47,7 @@ pnpm build
 
 Vitest prüft Simulation und Spielstände, unter anderem den vollständigen Rangierablauf, Beschleunigungs-/Bremsgrenzen, kurze und lange Zielentfernungen, Kuppelhalt, Weichenfreigabe nach dem letzten Fahrzeug, abgewiesene Gegenfahrten, konfliktfreie parallele Fahrten, Ladearbeiten, Lokdienste und den vollständigen G8.1-Übergabeablauf. Playwright bedient zusätzlich die Hebelstellwerke, prüft Verriegelung/Freigabe und beobachtet die Betriebsbremsung bis zum Stillstand.
 
-Der Workflow [pages.yml](.github/workflows/pages.yml) führt Typecheck, Lint, Formatprüfung, Unit-/Integrationstests und Build aus; die Browsertests laufen parallel dazu im offiziellen Playwright-Container (`mcr.microsoft.com/playwright`, Version passend zum Lockfile, wird im Job geprüft). Pull Requests werden nur geprüft; nach erfolgreicher Prüfung beider Jobs auf `main` wird das Spiel auf GitHub Pages veröffentlicht. Bei einem Playwright-Update müssen Image-Tag und `PLAYWRIGHT_VERSION` in `pages.yml` mitgezogen werden.
+Der Workflow [pages.yml](.github/workflows/pages.yml) führt Typecheck, Lint, Formatprüfung, Unit-/Integrationstests und Build aus; die Browsertests laufen parallel dazu, auf vier Shards verteilt, im offiziellen Playwright-Container (`mcr.microsoft.com/playwright`, Version passend zum Lockfile, wird im Job geprüft). Pull Requests werden nur geprüft; nach erfolgreicher Prüfung beider Jobs auf `main` wird das Spiel auf GitHub Pages veröffentlicht. Bei einem Playwright-Update müssen Image-Tag und `PLAYWRIGHT_VERSION` in `pages.yml` mitgezogen werden.
 
 ## Projektstruktur
 
