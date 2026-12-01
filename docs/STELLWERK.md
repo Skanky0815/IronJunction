@@ -1,6 +1,6 @@
 # Stellwerksanleitung Falkenried
 
-Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried und die Blockstelle Lindenau (Bk): Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v24) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
+Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried und die Blockstelle Lindenau (Bk): Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v25) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
 
 Die Bildschirmfotos stammen aus dem laufenden Spiel (Fenster 1440 × 1000 Pixel, manuelles Stellwerk, Ausgangslage eines neuen Spiels).
 

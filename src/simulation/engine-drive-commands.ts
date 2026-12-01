@@ -13,6 +13,9 @@ import {
   reservationConflict,
 } from './signalling';
 import { emit } from './engine-events';
+import { needsReversal, reversedCopy } from './journey-reversal';
+import { reverseConsist } from './engine-coupling';
+import { stopConsist } from './engine-consist-commands';
 import { restorePoints } from './engine-rollback';
 import {
   powered,
@@ -53,18 +56,35 @@ function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
   emit(s, `${limit.marker.name}: Fahrziel auf die Tafel begrenzt.`);
   return { edgeId: stop.edgeId, distance: stop.distance };
 }
+function scheduleReversal(s: GameState, c: Consist, goal: Goal) {
+  if (!c.journey || !needsReversal(s, c, goal))
+    throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
+  stopConsist(s, c);
+  c.reverseGoal = { edgeId: goal.edgeId, distance: goal.distance };
+  emit(
+    s,
+    'Ziel liegt hinter der Lok: Betriebsbremsung, danach Richtungswechsel.',
+  );
+}
+function journeyGoal(s: GameState, c: Consist, goal: Goal) {
+  if (!needsReversal(s, c, goal)) return checkJourneyPath(s, c, goal);
+  const checked = checkJourneyPath(s, reversedCopy(s, c), goal);
+  cancelReservation(s, c);
+  reverseConsist(s, c);
+  emit(s, 'Ziel liegt hinter der Lok: Fahrtrichtung gewechselt.');
+  return checked;
+}
 export function driveTo(
   s: GameState,
   command: CommandOf<'driveTo'>,
   { automatic }: CommandContext,
 ) {
   const c = locomotiveFor(s, command.consistId, automatic);
-  if (c.offstage || c.speed > 0 || c.target !== null || c.service)
-    throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
-  if (cargoBusy(s, c))
+  if (c.offstage || c.service || cargoBusy(s, c))
     throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
   const e = validTarget(s, command);
-  const goal = checkJourneyPath(s, c, command);
+  if (c.speed > 0 || c.target !== null) return scheduleReversal(s, c, command);
+  const goal = journeyGoal(s, c, command);
   cancelReservation(s, c);
   delete c.signalWait;
   c.stopReason = 'destination';

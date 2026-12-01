@@ -38,9 +38,10 @@ export function SelectSection({ state }: { state: GameState }) {
         </li>
       </ol>
       <p>
-        „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der
-        Fahrtrichtung erfordern „Richtung wechseln“; das geht nur im Stillstand
-        ohne festgelegte Fahrstraße.
+        „Anhalten“ löst eine Betriebsbremsung aus. Liegt ein Ziel hinter der
+        Lok, wechselt sie selbst die Fahrtrichtung; eine fahrende Lok hält dafür
+        vorher mit Betriebsbremsung an. „Richtung wechseln“ bleibt für das
+        Umsetzen von Hand im Stillstand verfügbar.
       </p>
     </Section>
   );

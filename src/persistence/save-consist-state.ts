@@ -13,6 +13,7 @@ function invalidOffstage(s: GameState, c: Consist) {
     c.plan ||
     c.service ||
     c.signalWait ||
+    c.reverseGoal ||
     s.reservations.some((r) => r.consistId === c.id)
   );
 }
@@ -34,17 +35,22 @@ function validateOffstage(s: GameState, c: Consist) {
   if (!s.freight && !s.passenger) throw Error('Unbekannter externer Verband.');
 }
 
-function validateJourney(s: GameState, c: Consist) {
-  if (!c.journey) return;
-  if (
-    !shape(c.journey, { edgeId: '', distance: 0 }) ||
-    !s.network.edges[c.journey.edgeId] ||
-    c.journey.distance < 0 ||
-    c.journey.distance > s.network.edges[c.journey.edgeId].geometry.length ||
+function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
+  return (
+    !shape(goal, { edgeId: '', distance: 0 }) ||
+    !s.network.edges[goal!.edgeId] ||
+    goal!.distance < 0 ||
+    goal!.distance > s.network.edges[goal!.edgeId].geometry.length ||
     c.offstage ||
     !c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive')
-  )
+  );
+}
+
+function validateJourney(s: GameState, c: Consist) {
+  if (c.journey && invalidGoal(s, c, c.journey))
     throw Error('Ungültiger laufender Fahrauftrag.');
+  if (c.reverseGoal && invalidGoal(s, c, c.reverseGoal))
+    throw Error('Ungültiges Ziel nach Richtungswechsel.');
 }
 
 function invalidSignalWait(

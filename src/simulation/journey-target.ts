@@ -26,6 +26,7 @@ function baseGoal(
   s: GameState,
   c: Consist,
 ): { kind: JourneyTargetKind; goal: Goal } | null {
+  if (c.reverseGoal) return { kind: 'journey', goal: c.reverseGoal };
   if (c.journey) return { kind: 'journey', goal: c.journey };
   if (c.signalWait) return { kind: 'route', goal: c.signalWait };
   const running = runningGoal(s, c);

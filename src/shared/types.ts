@@ -145,6 +145,7 @@ export type RouteReservation = {
 };
 export type Consist = {
   journey?: { edgeId: string; distance: number };
+  reverseGoal?: { edgeId: string; distance: number };
   offstage?: 'east' | 'west';
   signalWait?: { signalId: string; edgeId: string; distance: number };
   movementMode: MovementMode;
@@ -253,7 +254,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 24;
+  version: 25;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

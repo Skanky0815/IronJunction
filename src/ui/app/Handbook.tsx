@@ -49,8 +49,9 @@ function StartChapter({ ctx }: { ctx: AppCtx }) {
         Die Lok beschleunigt und bremst selbstständig. Fahrstraßen verriegeln
         Weichen bis hinter den letzten Wagen. Im Automatikmodus lösen sie sich
         danach selbst auf, im manuellen Modus bleiben sie gesperrt, bis du sie
-        zurücklegst. „Anhalten“ löst eine Betriebsbremsung aus. Ziele hinter der
-        aktuellen Fahrtrichtung erfordern einen Richtungswechsel.
+        zurücklegst. „Anhalten“ löst eine Betriebsbremsung aus. Liegt ein Ziel
+        hinter der Lok, wechselt sie selbst die Fahrtrichtung; fährt sie gerade,
+        hält sie vorher mit Betriebsbremsung an.
       </p>
       <button
         className="secondary full"

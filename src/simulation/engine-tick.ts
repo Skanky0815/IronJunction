@@ -1,6 +1,7 @@
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { tickLineBlocks } from './line-blocks';
 import { tickJourneys } from './journeys';
+import { tickReversals } from './journey-reversal';
 import { tickPassenger } from './passenger';
 import { cargoBusy, tickCargo } from './cargo';
 import { automaticConsist, tickFreight } from './freight';
@@ -157,6 +158,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   if (s.interlockingMode === 'automatic')
     for (const c of s.consists)
       if (waitsForSignal(s, c)) resumeAfterSignal(s, c);
+  tickReversals(s);
   tickJourneys(s);
   tickFreight(s, dt);
   tickPassenger(s, dt);

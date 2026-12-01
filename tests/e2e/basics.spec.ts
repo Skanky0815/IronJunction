@@ -176,6 +176,26 @@ test('selected locomotive shows its journey target in the inspector and on the m
   await expect(map).toHaveAttribute('data-journey-target', '');
 });
 
+test('target behind the locomotive reverses it automatically (#25)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 130, 350);
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-journey-target',
+    /^west:60/,
+  );
+  await expect(page.getByTestId('journey-target')).toContainText(
+    /Fahrtziel: Westliche Zufahrt\s*60 m/,
+  );
+  await expect(page.getByText('In Fahrt').first()).toBeVisible();
+});
+
 test('configure recurring passenger service, inspect T11 and save its timetable', async ({
   page,
 }) => {

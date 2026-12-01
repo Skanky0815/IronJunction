@@ -70,6 +70,7 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
 }
 export function stopConsist(s: GameState, c: Consist) {
   const continuous = !!c.journey;
+  delete c.reverseGoal;
   delete c.signalWait;
   delete c.plan;
   delete c.journey;
@@ -92,6 +93,7 @@ export function reverseDirection(s: GameState, c: Consist) {
   delete c.signalWait;
   delete c.plan;
   delete c.journey;
+  delete c.reverseGoal;
   reverseConsist(s, c);
   c.status = 'Richtung gewechselt';
   emit(s, 'Fahrtrichtung gewechselt.');
