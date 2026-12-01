@@ -1,10 +1,22 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+const env = (globalThis as { process?: { env: Record<string, string> } })
+  .process?.env;
+const e2e = env?.E2E_BUILD === '1';
 export default defineConfig({
   plugins: [react()],
   build: {
+    outDir: e2e ? 'dist-e2e' : 'dist',
     rollupOptions: {
+      input: e2e
+        ? { index: 'index.html', scenarios: 'tests/helpers/scenarios.ts' }
+        : undefined,
+      preserveEntrySignatures: e2e ? 'exports-only' : false,
       output: {
+        entryFileNames: (chunk) =>
+          chunk.name === 'scenarios'
+            ? 'e2e-scenarios.js'
+            : 'assets/[name]-[hash].js',
         manualChunks(id) {
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id))
             return 'react';

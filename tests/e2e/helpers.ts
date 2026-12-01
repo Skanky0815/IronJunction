@@ -44,29 +44,40 @@ export async function selectVehicle(page: Page, name: string, count = 7) {
 
 export const T3 = 'Tenderlok T 3 K.P.E.V. T 3 · 6101';
 
+const scenarioModuleUrl = (
+  globalThis as { process?: { env: Record<string, string> } }
+).process?.env.CI
+  ? '/e2e-scenarios.js'
+  : '/tests/helpers/scenarios.ts';
+
 export async function loadScenario(page: Page, name: ScenarioName) {
   await page.goto('/');
   await ready(page);
-  await page.evaluate(async (scenario) => {
-    const url = '/tests/helpers/scenarios.ts';
-    const module = (await import(url)) as typeof import('../helpers/scenarios');
-    const snapshot = module.scenarios[scenario as ScenarioName]();
-    await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.open('rail-freight', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('saves');
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const database = request.result;
-        const transaction = database.transaction('saves', 'readwrite');
-        transaction.objectStore('saves').put(snapshot, 'slot-1');
-        transaction.oncomplete = () => {
-          database.close();
-          resolve();
+  await page.evaluate(
+    async ({ scenario, url }) => {
+      const module = (await import(
+        url
+      )) as typeof import('../helpers/scenarios');
+      const snapshot = module.scenarios[scenario as ScenarioName]();
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('rail-freight', 1);
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore('saves');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction('saves', 'readwrite');
+          transaction.objectStore('saves').put(snapshot, 'slot-1');
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => reject(transaction.error);
         };
-        transaction.onerror = () => reject(transaction.error);
-      };
-    });
-  }, name);
+      });
+    },
+    { scenario: name, url: scenarioModuleUrl },
+  );
   await page
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();

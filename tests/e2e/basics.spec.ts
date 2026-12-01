@@ -127,7 +127,6 @@ test('stop button starts service braking and ends without a route', async ({
 }) => {
   await page.goto('/');
   await ready(page);
-  await page.getByRole('button', { name: '8×', exact: true }).click();
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
@@ -138,8 +137,10 @@ test('stop button starts service braking and ends without a route', async ({
     .poll(async () => parseFloat((await braking.textContent()) ?? ''))
     .toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Anhalten', exact: true }).click();
-  await expect(page.locator('.order-status')).toContainText('Betriebsbremsung');
   await expect(page.locator('.order-status')).toContainText('Angehalten');
+  await expect(
+    page.getByRole('button', { name: 'Betriebsprotokoll öffnen' }),
+  ).toHaveAttribute('title', 'Betriebsbremsung abgeschlossen.');
   await expect(braking).toContainText('0.0');
   await expect(page.getByTestId('reservation-status')).toContainText(
     'Keine Fahrstraße',

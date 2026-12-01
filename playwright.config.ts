@@ -2,10 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 const env = (globalThis as { process?: { env: Record<string, string> } })
   .process?.env;
 const port = Number(env?.E2E_PORT ?? 5173);
+const ci = !!env?.CI;
+const vite = 'node node_modules/vite/bin/vite.js';
+const serve = `--host 127.0.0.1 --port ${port} --strictPort`;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  workers: 2,
+  workers: ci ? 1 : 2,
   timeout: 45000,
   expect: { timeout: 15000 },
   use: {
@@ -17,9 +20,12 @@ export default defineConfig({
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-webgl'] },
   },
   webServer: {
-    command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${port} --strictPort`,
+    command: ci
+      ? `E2E_BUILD=1 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
+      : `${vite} ${serve}`,
     url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: true,
+    reuseExistingServer: !ci,
+    timeout: 180000,
   },
   reporter: 'list',
 });

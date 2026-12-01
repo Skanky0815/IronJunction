@@ -125,7 +125,7 @@ test('approved scenery loads at the existing operational locations', async ({
 test('missing artwork keeps the procedural game usable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('**/*-top.png*', (route) => route.abort());
+  await page.route('**/*-top{,-*}.png*', (route) => route.abort());
   await page.goto('/');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'fallback');
