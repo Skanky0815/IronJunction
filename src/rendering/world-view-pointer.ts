@@ -1,0 +1,155 @@
+import type { GameState, Point, Selection } from '../shared/types';
+import { nearest } from '../simulation/geometry';
+import { signalPoint } from './signals';
+import {
+  containsVehicleArtwork,
+  coupledArtworkPoses,
+  vehicleArtKey,
+} from './vehicle-art-layout';
+import type { Camera } from './world-view-camera';
+import type { WorldContext } from './world-view-types';
+
+type DragStart = { x: number; y: number; tx: number; ty: number };
+type Drag = { down: DragStart | null; dragged: boolean };
+type Picker = (s: GameState, p: Point, scale: number) => Selection;
+
+export function attachPointerInput(ctx: WorldContext, camera: Camera) {
+  const { app } = ctx;
+  const { view } = camera;
+  const drag: Drag = { down: null, dragged: false };
+  app.canvas.addEventListener('pointerdown', (e: PointerEvent) => {
+    drag.down = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
+    drag.dragged = false;
+    app.canvas.setPointerCapture(e.pointerId);
+  });
+  app.canvas.addEventListener('pointermove', (e: PointerEvent) =>
+    dragCamera(drag, camera, e),
+  );
+  app.canvas.addEventListener('pointerup', (e: PointerEvent) => {
+    if (!drag.down) return;
+    drag.down = null;
+    if (!drag.dragged) click(ctx, camera, e);
+  });
+  app.canvas.addEventListener('pointercancel', () => {
+    drag.down = null;
+  });
+  attachWheelZoom(ctx, camera);
+  app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+function dragCamera(drag: Drag, camera: Camera, e: PointerEvent) {
+  const { down } = drag;
+  if (!down) return;
+  const dx = e.clientX - down.x,
+    dy = e.clientY - down.y;
+  if (Math.hypot(dx, dy) > 4) drag.dragged = true;
+  if (!drag.dragged) return;
+  camera.view.tx = down.tx + dx;
+  camera.view.ty = down.ty + dy;
+  camera.apply();
+}
+
+function attachWheelZoom({ app, element }: WorldContext, camera: Camera) {
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    const rect = element.getBoundingClientRect();
+    camera.zoom(
+      Math.exp(-e.deltaY * 0.001),
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+    );
+  };
+  app.canvas.addEventListener('wheel', wheel, { passive: false });
+}
+
+function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
+  const { scale, tx, ty } = view;
+  const rect = ctx.element.getBoundingClientRect(),
+    p = {
+      x: (e.clientX - rect.left - tx) / scale,
+      y: (e.clientY - rect.top - ty) / scale,
+    };
+  const props = ctx.props.current,
+    s = props.state;
+  const hit = Object.values(s.network.edges)
+    .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
+    .sort((a, b) => a.separation - b.separation)[0];
+  if (props.mode === 'route' && props.consistId) {
+    if (hit && hit.separation < 18 / scale)
+      props.onCommand({
+        type: 'driveTo',
+        consistId: props.consistId,
+        edgeId: hit.edge.id,
+        distance: hit.distance,
+      });
+    return;
+  }
+  for (const pick of pickers(!!ctx.artwork.vehicles)) {
+    const selection = pick(s, p, scale);
+    if (selection) return props.onSelect(selection);
+  }
+  if (hit && hit.separation < 12 / scale)
+    props.onSelect({ kind: 'track', id: hit.edge.id });
+  else props.onSelect(null);
+}
+
+function pickers(vehicleArtwork: boolean): Picker[] {
+  return [
+    pickInterlocking,
+    pickSignal,
+    (s, p, scale) => pickVehicle(s, p, scale, vehicleArtwork),
+    pickCrossing,
+    pickSwitch,
+  ];
+}
+
+const pickInterlocking: Picker = (s, p) => {
+  const box = s.network.interlockings.find(
+    (b) => Math.abs(p.x - b.point.x) < 22 && Math.abs(p.y - b.point.y) < 25,
+  );
+  return box ? { kind: 'interlocking', id: box.id } : null;
+};
+
+const pickSignal: Picker = (s, p, scale) => {
+  const signal = s.network.signals.find((signal) => {
+    const q = signalPoint(s.network, signal);
+    return Math.hypot(q.x - p.x, q.y - 3 - p.y) < 5 / scale;
+  });
+  return signal ? { kind: 'signal', id: signal.id } : null;
+};
+
+function pickVehicle(
+  s: GameState,
+  p: Point,
+  scale: number,
+  vehicleArtwork: boolean,
+): Selection {
+  const vehicle = coupledArtworkPoses(s, vehicleArtwork).find(
+    (v) =>
+      !v.offstage &&
+      (vehicleArtKey(s.vehicles[v.id])
+        ? containsVehicleArtwork(s.vehicles[v.id], v, p, 3 / scale)
+        : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
+  );
+  return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;
+}
+
+const pickCrossing: Picker = (s, p, scale) => {
+  const crossing = s.network.crossings.find(
+    (c) =>
+      Math.hypot(c.point.x - p.x, c.point.y - p.y) < 10 / scale ||
+      Math.hypot(c.point.x - p.x, c.point.y - 12 - p.y) < 10 / scale,
+  );
+  return crossing ? { kind: 'crossing', id: crossing.id } : null;
+};
+
+const pickSwitch: Picker = (s, p, scale) => {
+  const sw = s.network.switches.find((sw) => {
+    const n = s.network.nodes[sw.nodeId];
+    return (
+      Math.hypot(n.point.x - p.x, n.point.y - 5 - p.y) < 10 / scale ||
+      Math.hypot(n.point.x - p.x, n.point.y - p.y) < 5 / scale
+    );
+  });
+  return sw ? { kind: 'switch', id: sw.id } : null;
+};

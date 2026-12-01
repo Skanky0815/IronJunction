@@ -12,7 +12,11 @@ import {
   vehicleArtKey,
   VEHICLE_ART_LAYOUTS,
 } from './vehicle-art-layout';
-import type { ArtworkPose, VehicleArtKey } from './vehicle-art-layout';
+import type {
+  ArtworkPose,
+  VehicleArtKey,
+  VehicleArtLayout,
+} from './vehicle-art-layout';
 
 export type VehicleArtwork = Record<VehicleArtKey, Texture>;
 let pending: Promise<VehicleArtwork | null> | undefined;
@@ -48,6 +52,9 @@ export function loadVehicleArtwork(): Promise<VehicleArtwork | null> {
   return pending;
 }
 
+type ArtPlacement = ReturnType<typeof artPlacement>;
+type CargoArea = { x: number; y: number; w: number; h: number };
+
 export function drawVehicleArtwork(
   vehicle: Vehicle,
   selected: boolean,
@@ -64,74 +71,94 @@ export function drawVehicleArtwork(
       coupling.rearExtension,
     );
   const car = new Container();
-  if (selected) {
-    car.addChild(
-      new Graphics()
-        .roundRect(
-          -vehicle.length / 2 - 0.6,
-          -2.05,
-          vehicle.length + 1.2,
-          4.1,
-          0.5,
-        )
-        .stroke({ color: 0xf6d67c, width: 0.3 }),
-    );
-  }
-  const sprite = new Sprite(artwork[key]);
-  sprite.anchor.set(placement.anchor.x, placement.anchor.y);
-  sprite.scale.set(placement.scale * placement.stretchX, placement.scale);
-  sprite.position.x = placement.offsetX;
-  sprite.position.y = placement.visualOffsetY;
-  car.addChild(sprite);
+  if (selected) car.addChild(selectionFrame(vehicle.length));
+  car.addChild(placedSprite(artwork[key], placement));
   if (
     key === 'open' &&
     vehicle.load > 0 &&
     vehicle.capacity > 0 &&
     layout.interior
-  ) {
-    const inside = layout.interior;
-    const topLeft = artPlacement(layout, vehicle.length).toLocal(inside);
-    const width = inside.width * placement.scale,
-      height = inside.height * placement.scale;
-    const amount = Math.sqrt(
-      Math.min(1, Math.max(0, vehicle.load / vehicle.capacity)),
-    );
-    const w = width * amount,
-      h = height * amount;
-    const x = topLeft.x + (width - w) / 2,
-      y = topLeft.y + (height - h) / 2;
-    const coal = /kohle/i.test(vehicle.cargo),
-      beets = /rüben/i.test(vehicle.cargo);
-    const cargo = new Graphics();
-    cargo
-      .roundRect(x, y, w, h, Math.min(0.13, h / 4))
-      .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : 0x9b9d92);
-    for (let row = 0; row < 7; row++)
-      for (let col = 0; col < 28; col++) {
-        const hash = ((col * 37 + row * 73) % 97) / 97;
-        const r = Math.min(0.04 + hash * 0.035, w / 75, h / 18);
-        const px = x + (w * (col + 0.5)) / 28,
-          py = y + (h * (row + 0.5)) / 7;
-        cargo
-          .ellipse(px, py, beets ? r * 1.4 : r, r)
-          .fill(
-            coal
-              ? hash > 0.5
-                ? 0x535d61
-                : 0x252b2e
-              : beets
-                ? hash > 0.5
-                  ? 0xe0cda0
-                  : 0xa99974
-                : hash > 0.5
-                  ? 0xbcc0af
-                  : 0x7d847b,
-          );
-      }
-    cargo.scale.x = placement.stretchX;
-    cargo.position.x = placement.offsetX;
-    cargo.position.y = placement.visualOffsetY;
-    car.addChild(cargo);
-  }
+  )
+    car.addChild(drawCargo(vehicle, layout, placement));
   return car;
+}
+
+function placedSprite(texture: Texture, placement: ArtPlacement) {
+  const sprite = new Sprite(texture);
+  sprite.anchor.set(placement.anchor.x, placement.anchor.y);
+  sprite.scale.set(placement.scale * placement.stretchX, placement.scale);
+  sprite.position.x = placement.offsetX;
+  sprite.position.y = placement.visualOffsetY;
+  return sprite;
+}
+
+function selectionFrame(length: number) {
+  return new Graphics()
+    .roundRect(-length / 2 - 0.6, -2.05, length + 1.2, 4.1, 0.5)
+    .stroke({ color: 0xf6d67c, width: 0.3 });
+}
+
+function cargoArea(
+  vehicle: Vehicle,
+  layout: VehicleArtLayout,
+  placement: ArtPlacement,
+): CargoArea {
+  const inside = layout.interior!;
+  const topLeft = artPlacement(layout, vehicle.length).toLocal(inside);
+  const width = inside.width * placement.scale,
+    height = inside.height * placement.scale;
+  const amount = Math.sqrt(
+    Math.min(1, Math.max(0, vehicle.load / vehicle.capacity)),
+  );
+  const w = width * amount,
+    h = height * amount;
+  return {
+    x: topLeft.x + (width - w) / 2,
+    y: topLeft.y + (height - h) / 2,
+    w,
+    h,
+  };
+}
+
+function drawCargo(
+  vehicle: Vehicle,
+  layout: VehicleArtLayout,
+  placement: ArtPlacement,
+) {
+  const area = cargoArea(vehicle, layout, placement);
+  const coal = /kohle/i.test(vehicle.cargo),
+    beets = /rüben/i.test(vehicle.cargo);
+  const cargo = new Graphics();
+  cargo
+    .roundRect(area.x, area.y, area.w, area.h, Math.min(0.13, area.h / 4))
+    .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : 0x9b9d92);
+  drawCargoGrains(cargo, area, coal, beets);
+  cargo.scale.x = placement.stretchX;
+  cargo.position.x = placement.offsetX;
+  cargo.position.y = placement.visualOffsetY;
+  return cargo;
+}
+
+function grainColor(hash: number, coal: boolean, beets: boolean) {
+  if (coal) return hash > 0.5 ? 0x535d61 : 0x252b2e;
+  if (beets) return hash > 0.5 ? 0xe0cda0 : 0xa99974;
+  return hash > 0.5 ? 0xbcc0af : 0x7d847b;
+}
+
+function drawCargoGrains(
+  cargo: Graphics,
+  { x, y, w, h }: CargoArea,
+  coal: boolean,
+  beets: boolean,
+) {
+  for (let row = 0; row < 7; row++)
+    for (let col = 0; col < 28; col++) {
+      const hash = ((col * 37 + row * 73) % 97) / 97;
+      const r = Math.min(0.04 + hash * 0.035, w / 75, h / 18);
+      const px = x + (w * (col + 0.5)) / 28,
+        py = y + (h * (row + 0.5)) / 7;
+      cargo
+        .ellipse(px, py, beets ? r * 1.4 : r, r)
+        .fill(grainColor(hash, coal, beets));
+    }
 }

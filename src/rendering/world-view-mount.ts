@@ -1,0 +1,84 @@
+import type { Network } from '../shared/types';
+import { createCamera, watchResize } from './world-view-camera';
+import { createFrameRenderer } from './world-view-frame';
+import { attachPointerInput } from './world-view-pointer';
+import {
+  createApplication,
+  createSceneLayers,
+  loadWorldArtwork,
+  seededRandom,
+} from './world-view-setup';
+import { drawStaticLayout } from './world-view-static';
+import type {
+  NameplateLayers,
+  PropsRef,
+  WorldContext,
+} from './world-view-types';
+
+export async function mountWorld(
+  element: HTMLDivElement,
+  props: PropsRef,
+  plates: NameplateLayers,
+  isDisposed: () => boolean,
+): Promise<() => void> {
+  const app = await createApplication(element);
+  const artwork = await loadWorldArtwork(element);
+  if (isDisposed()) {
+    app.destroy(true);
+    return () => {};
+  }
+  element.appendChild(app.canvas);
+  return startWorld({
+    element,
+    app,
+    layers: createSceneLayers(app),
+    network: props.current.state.network,
+    artwork,
+    props,
+    plates,
+    random: seededRandom(props.current.state.seed),
+  });
+}
+
+function startWorld(ctx: WorldContext) {
+  const { app, element, props } = ctx;
+  const runs = drawStaticLayout(ctx);
+  const camera = createCamera(ctx);
+  const { zoom, fit, focus } = camera;
+  props.current.controls.current = { zoom, fit, focus };
+  const observer = watchResize(element, camera);
+  attachPointerInput(ctx, camera);
+  app.ticker.add(createFrameRenderer(ctx, camera, runs));
+  return () => {
+    observer.disconnect();
+    props.current.controls.current = null;
+    app.destroy(true, { children: true });
+  };
+}
+
+export function layoutKey(network: Network) {
+  return JSON.stringify({
+    edges: Object.values(network.edges).map((e) => [
+      e.id,
+      e.name,
+      e.from,
+      e.to,
+      e.geometry.segments,
+    ]),
+    switches: network.switches.map((sw) => [
+      sw.id,
+      sw.nodeId,
+      sw.stem,
+      sw.branches,
+    ]),
+    signals: network.signals.map((s) => [
+      s.id,
+      s.kind,
+      s.position,
+      s.arms,
+      s.interlockingId,
+      s.distantFor,
+    ]),
+    boxes: network.interlockings,
+  });
+}

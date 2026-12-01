@@ -1,0 +1,81 @@
+import type { Application, Container, Graphics } from 'pixi.js';
+import type { RouteOption } from '../simulation/detected-routes';
+import type {
+  Command,
+  GameState,
+  Network,
+  Point,
+  Selection,
+} from '../shared/types';
+import type { SignalDrawing } from './signals';
+import type { loadForestArtwork } from './forest-art';
+import type { TreeArtwork } from './tree-art';
+import type { loadSceneryArtwork } from './scenery-art';
+import type { VehicleArtwork } from './vehicle-art';
+
+export type MapControls = {
+  zoom: (factor: number) => void;
+  fit: () => void;
+  focus: (point: Point) => void;
+};
+export type WorldViewProps = {
+  state: GameState;
+  selection: Selection;
+  hoveredLever: Selection;
+  hoveredRoute: RouteOption | null;
+  hoveredBlock: string | null;
+  showRoutes: boolean;
+  showSignals: boolean;
+  showTrackNames: boolean;
+  showSelectionFrames: boolean;
+  showBlocks: boolean;
+  showStopMarkers: boolean;
+  mode: 'select' | 'route';
+  debug: boolean;
+  onScale: (meters: number) => void;
+  onSelect: (s: Selection) => void;
+  onCommand: (c: Command) => void;
+  consistId?: string;
+  controls: { current: MapControls | null };
+};
+export type PropsRef = { current: WorldViewProps };
+export type SceneLayers = {
+  world: Container;
+  terrain: Graphics;
+  scenery: Container;
+  woodland: Container;
+  rails: Graphics;
+  wires: Graphics;
+  wireHighlights: Graphics;
+  dynamic: Container;
+  labels: Container;
+  signalLayer: Container;
+  signalDrawing: SignalDrawing;
+};
+export type WorldArtwork = {
+  vehicles: VehicleArtwork | null;
+  scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
+  trees: TreeArtwork;
+  forests: Awaited<ReturnType<typeof loadForestArtwork>>;
+};
+export type CameraView = { scale: number; tx: number; ty: number };
+export type NameplateLayers = {
+  buildings: { current: HTMLDivElement | null };
+  tracks: { current: HTMLDivElement | null };
+};
+export type WorldContext = {
+  element: HTMLDivElement;
+  app: Application;
+  layers: SceneLayers;
+  network: Network;
+  artwork: WorldArtwork;
+  props: PropsRef;
+  plates: NameplateLayers;
+  random: () => number;
+};
+export const trackNameplates = [
+  { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 286 },
+  { id: 'g3', text: 'Gl3 · Übergabe II', x: 660, y: 309 },
+  { id: 'g2', text: 'Gl2 · Übergabe I', x: 660, y: 326 },
+  { id: 'g1', text: 'Gl1 · Durchfahrt', x: 660, y: 365 },
+];

@@ -258,16 +258,7 @@ export function containsVehicleArtwork(
     x: layout.frame.x + layout.frame.width,
     y: layout.frame.y + layout.frame.height,
   });
-  const dx = point.x - pose.x,
-    dy = point.y - pose.y;
-  const transform = uprightArtworkTransform(pose.angle);
-  const x =
-    (Math.cos(transform.rotation) * dx + Math.sin(transform.rotation) * dy) *
-    transform.scaleX;
-  const y =
-    -Math.sin(transform.rotation) * dx +
-    Math.cos(transform.rotation) * dy -
-    placement.visualOffsetY;
+  const { x, y } = uprightLocalPoint(pose, point, placement.visualOffsetY);
   return (
     x >= first.x - padding &&
     x <= last.x + padding &&
@@ -276,31 +267,58 @@ export function containsVehicleArtwork(
   );
 }
 
+function uprightLocalPoint(
+  pose: ArtworkPose,
+  point: PixelPoint,
+  visualOffsetY: number,
+): PixelPoint {
+  const dx = point.x - pose.x,
+    dy = point.y - pose.y;
+  const transform = uprightArtworkTransform(pose.angle);
+  return {
+    x:
+      (Math.cos(transform.rotation) * dx + Math.sin(transform.rotation) * dy) *
+      transform.scaleX,
+    y:
+      -Math.sin(transform.rotation) * dx +
+      Math.cos(transform.rotation) * dy -
+      visualOffsetY,
+  };
+}
+
+function couplerEnd(
+  vehicle: Vehicle,
+  pose: ArtworkPose,
+  towardsHead: boolean,
+): PixelPoint {
+  const key = vehicleArtKey(vehicle);
+  const sign = (towardsHead ? 1 : -1) * vehicle.facing;
+  let distance = (sign * vehicle.length) / 2;
+  if (key) {
+    const layout = VEHICLE_ART_LAYOUTS[key];
+    distance = artPlacement(
+      layout,
+      vehicle.length,
+      pose.frontExtension,
+      pose.rearExtension,
+    ).toLocal({
+      x: sign === 1 ? layout.frontCouplerX : layout.rearCouplerX,
+      y: layout.centerY,
+    }).x;
+  }
+  return {
+    x: pose.x + Math.cos(pose.angle) * distance,
+    y: pose.y + Math.sin(pose.angle) * distance,
+  };
+}
+
 export function vehicleCouplingLinks(state: GameState, poses: ArtworkPose[]) {
   const byId = new Map(poses.filter((p) => !p.offstage).map((p) => [p.id, p]));
   const end = (id: string, towardsHead: boolean): PixelPoint | null => {
     const pose = byId.get(id),
       vehicle = state.vehicles[id];
     if (!pose || !vehicle) return null;
-    const key = vehicleArtKey(vehicle);
-    const sign = (towardsHead ? 1 : -1) * vehicle.facing;
-    let distance = (sign * vehicle.length) / 2;
-    if (key) {
-      const layout = VEHICLE_ART_LAYOUTS[key];
-      distance = artPlacement(
-        layout,
-        vehicle.length,
-        pose.frontExtension,
-        pose.rearExtension,
-      ).toLocal({
-        x: sign === 1 ? layout.frontCouplerX : layout.rearCouplerX,
-        y: layout.centerY,
-      }).x;
-    }
-    return {
-      x: pose.x + Math.cos(pose.angle) * distance,
-      y: pose.y + Math.sin(pose.angle) * distance,
-    };
+    return couplerEnd(vehicle, pose, towardsHead);
   };
   return state.consists.flatMap((consist) =>
     consist.vehicleIds.slice(1).flatMap((id, i) => {

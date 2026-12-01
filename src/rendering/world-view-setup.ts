@@ -1,0 +1,111 @@
+import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { loadForestArtwork } from './forest-art';
+import { loadTreeArtwork } from './tree-art';
+import { loadSceneryArtwork } from './scenery-art';
+import { loadVehicleArtwork } from './vehicle-art';
+import type { SignalDrawing } from './signals';
+import type { SceneLayers, WorldArtwork } from './world-view-types';
+
+export async function createApplication(element: HTMLDivElement) {
+  const app = new Application();
+  await app.init({
+    resizeTo: element,
+    background: '#9bac82',
+    antialias: true,
+    resolution: Math.min(devicePixelRatio, 2),
+    autoDensity: true,
+    preference: 'webgl',
+  });
+  return app;
+}
+
+const loadedCount = (artwork: object) =>
+  String(Object.values(artwork).filter(Boolean).length);
+
+export async function loadWorldArtwork(
+  element: HTMLDivElement,
+): Promise<WorldArtwork> {
+  const [vehicles, scenery, trees, forests] = await Promise.all([
+    loadVehicleArtwork(),
+    loadSceneryArtwork(),
+    loadTreeArtwork(),
+    loadForestArtwork(),
+  ]);
+  element.dataset.sceneryArtCount = loadedCount(scenery);
+  element.dataset.vehicleArt = vehicles ? 'ready' : 'fallback';
+  element.dataset.forestArtCount = loadedCount(forests);
+  element.dataset.treeArtCount = loadedCount(trees);
+  return { vehicles, scenery, trees, forests };
+}
+
+function newSceneLayers(): SceneLayers {
+  return {
+    world: new Container(),
+    terrain: new Graphics(),
+    scenery: new Container(),
+    woodland: new Container({
+      isRenderGroup: true,
+      eventMode: 'none',
+      interactiveChildren: false,
+    }),
+    rails: new Graphics(),
+    wires: new Graphics(),
+    wireHighlights: new Graphics(),
+    dynamic: new Container(),
+    labels: new Container(),
+    signalLayer: new Container(),
+    signalDrawing: new Map() as SignalDrawing,
+  };
+}
+
+export function createSceneLayers(app: Application): SceneLayers {
+  const layers = newSceneLayers();
+  layers.world.addChild(
+    layers.terrain,
+    layers.woodland,
+    layers.wires,
+    layers.wireHighlights,
+    layers.scenery,
+    layers.rails,
+    layers.labels,
+    layers.dynamic,
+    layers.signalLayer,
+  );
+  app.stage.addChild(layers.world);
+  return layers;
+}
+
+export function seededRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+export type LabelStyle = {
+  size?: number;
+  color?: string;
+  bold?: boolean;
+};
+
+export function addLabel(
+  layer: Container,
+  text: string,
+  x: number,
+  y: number,
+  { size = 11, color = '#344c3b', bold = false }: LabelStyle = {},
+) {
+  const t = new Text({
+    text,
+    style: new TextStyle({
+      fontFamily: 'Arial, sans-serif',
+      fontSize: size,
+      fill: color,
+      fontWeight: bold ? '600' : '400',
+      letterSpacing: bold ? 1.5 : 0.3,
+    }),
+  });
+  t.position.set(x, y);
+  layer.addChild(t);
+}

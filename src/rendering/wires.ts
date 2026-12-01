@@ -3,23 +3,12 @@ import type { Network, Point } from '../shared/types';
 import { signalPoint } from './signals';
 
 type WireRun = { kind: 'switch' | 'signal'; id: string; points: Point[] };
+type WireTarget = { kind: WireRun['kind']; id: string; point: Point };
+type Interlocking = Network['interlockings'][number];
 
 export function wireRuns(network: Network): WireRun[] {
   return network.interlockings.flatMap((box) => {
-    const targets = [
-      ...box.switchIds.map((id) => {
-        const sw = network.switches.find((sw) => sw.id === id)!;
-        const p = network.nodes[sw.nodeId].point;
-        return { kind: 'switch' as const, id, point: { x: p.x, y: p.y - 5 } };
-      }),
-      ...network.signals
-        .filter((sig) => sig.interlockingId === box.id)
-        .map((sig) => ({
-          kind: 'signal' as const,
-          id: sig.id,
-          point: signalPoint(network, sig),
-        })),
-    ];
+    const targets = wireTargets(network, box);
     const spacing = Math.min(0.12, 1.4 / Math.max(1, targets.length - 1));
     return targets.map((target, i) => {
       const towardTracks = box.point.y > 350 ? -1 : 1;
@@ -41,6 +30,23 @@ export function wireRuns(network: Network): WireRun[] {
   });
 }
 
+function wireTargets(network: Network, box: Interlocking): WireTarget[] {
+  return [
+    ...box.switchIds.map((id) => {
+      const sw = network.switches.find((sw) => sw.id === id)!;
+      const p = network.nodes[sw.nodeId].point;
+      return { kind: 'switch' as const, id, point: { x: p.x, y: p.y - 5 } };
+    }),
+    ...network.signals
+      .filter((sig) => sig.interlockingId === box.id)
+      .map((sig) => ({
+        kind: 'signal' as const,
+        id: sig.id,
+        point: signalPoint(network, sig),
+      })),
+  ];
+}
+
 export function drawWireRuns(
   g: Graphics,
   runs: WireRun[],
@@ -59,20 +65,27 @@ export function drawWireRuns(
         alpha: highlighted ? 0.9 : 0.7,
       });
     }
-    for (let i = 1; i < run.points.length; i++) {
-      const a = run.points[i - 1],
-        b = run.points[i],
-        distance = Math.hypot(b.x - a.x, b.y - a.y);
-      for (let d = 0; d < distance; d += 24) {
-        const x = a.x + ((b.x - a.x) * d) / distance,
-          y = a.y + ((b.y - a.y) * d) / distance;
-        g.circle(x, y, highlighted ? 0.5 / scale : 0.16)
-          .fill(highlighted ? 0xffe6a0 : 0x8c8f76)
-          .stroke({
-            color: 0x505c4b,
-            width: highlighted ? 0.18 / scale : 0.06,
-          });
-      }
-    }
+    for (let i = 1; i < run.points.length; i++)
+      drawWirePosts(g, run.points[i - 1], run.points[i], highlighted, scale);
+  }
+}
+
+function drawWirePosts(
+  g: Graphics,
+  a: Point,
+  b: Point,
+  highlighted: boolean,
+  scale: number,
+) {
+  const distance = Math.hypot(b.x - a.x, b.y - a.y);
+  for (let d = 0; d < distance; d += 24) {
+    const x = a.x + ((b.x - a.x) * d) / distance,
+      y = a.y + ((b.y - a.y) * d) / distance;
+    g.circle(x, y, highlighted ? 0.5 / scale : 0.16)
+      .fill(highlighted ? 0xffe6a0 : 0x8c8f76)
+      .stroke({
+        color: 0x505c4b,
+        width: highlighted ? 0.18 / scale : 0.06,
+      });
   }
 }

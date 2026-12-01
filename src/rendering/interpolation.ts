@@ -17,6 +17,32 @@ function sameVehicles(a: Consist, b: Consist) {
     !a.offstage === !b.offstage
   );
 }
+function canInterpolate(c: Consist, before?: Consist, after?: Consist) {
+  return (
+    !!before &&
+    !!after &&
+    sameVehicles(before, c) &&
+    sameVehicles(after, c) &&
+    compatiblePath(before.path, c.path) &&
+    compatiblePath(after.path, c.path) &&
+    before.path.length <= c.path.length &&
+    after.path.length <= c.path.length
+  );
+}
+function interpolatedConsists(
+  latest: GameState,
+  a: Entry,
+  b: Entry,
+  alpha: number,
+) {
+  return latest.consists.map((c) => {
+    const before = a.state.consists.find((x) => x.id === c.id),
+      after = b.state.consists.find((x) => x.id === c.id);
+    if (!canInterpolate(c, before, after)) return c;
+    const head = before!.head + (after!.head - before!.head) * alpha;
+    return head === c.head ? c : { ...c, head };
+  });
+}
 
 export class SnapshotInterpolator {
   private entries: Entry[] = [];
@@ -36,6 +62,26 @@ export class SnapshotInterpolator {
   frame(frameSeconds: number): GameState | null {
     const latest = this.entries.at(-1);
     if (!latest) return null;
+    const renderTime = this.advanceRenderTime(latest, frameSeconds);
+    const [a, b] = this.surroundingEntries(latest, renderTime);
+    const moving = b.state.consists.some(
+      (c) =>
+        c.speed > 0 || a.state.consists.find((x) => x.id === c.id)?.speed !== 0,
+    );
+    if (!moving || b.time <= a.time) return latest.state;
+    const alpha = Math.min(
+      1,
+      Math.max(0, (renderTime - a.time) / (b.time - a.time)),
+    );
+    const consists = interpolatedConsists(latest.state, a, b, alpha);
+    const key = `${latest.time}/${renderTime.toFixed(4)}`;
+    if (this.view?.key === key) return this.view.state;
+    const state = { ...latest.state, consists };
+    this.view = { key, state };
+    return state;
+  }
+
+  private advanceRenderTime(latest: Entry, frameSeconds: number) {
     const previous = this.entries.at(-2);
     const step = previous ? latest.time - previous.time : 0;
     const target = latest.time - step;
@@ -50,47 +96,16 @@ export class SnapshotInterpolator {
     }
     const oldest = this.entries[0].time;
     this.renderTime = Math.min(latest.time, Math.max(oldest, this.renderTime));
-    let a = this.entries[0],
-      b = latest;
+    return this.renderTime;
+  }
+
+  private surroundingEntries(latest: Entry, renderTime: number) {
     for (let i = 0; i < this.entries.length - 1; i++)
       if (
-        this.entries[i].time <= this.renderTime &&
-        this.entries[i + 1].time >= this.renderTime
-      ) {
-        a = this.entries[i];
-        b = this.entries[i + 1];
-        break;
-      }
-    const moving = b.state.consists.some(
-      (c) =>
-        c.speed > 0 || a.state.consists.find((x) => x.id === c.id)?.speed !== 0,
-    );
-    if (!moving || b.time <= a.time) return latest.state;
-    const alpha = Math.min(
-      1,
-      Math.max(0, (this.renderTime - a.time) / (b.time - a.time)),
-    );
-    const consists = latest.state.consists.map((c) => {
-      const before = a.state.consists.find((x) => x.id === c.id),
-        after = b.state.consists.find((x) => x.id === c.id);
-      if (
-        !before ||
-        !after ||
-        !sameVehicles(before, c) ||
-        !sameVehicles(after, c) ||
-        !compatiblePath(before.path, c.path) ||
-        !compatiblePath(after.path, c.path) ||
-        before.path.length > c.path.length ||
-        after.path.length > c.path.length
+        this.entries[i].time <= renderTime &&
+        this.entries[i + 1].time >= renderTime
       )
-        return c;
-      const head = before.head + (after.head - before.head) * alpha;
-      return head === c.head ? c : { ...c, head };
-    });
-    const key = `${latest.time}/${this.renderTime.toFixed(4)}`;
-    if (this.view?.key === key) return this.view.state;
-    const state = { ...latest.state, consists };
-    this.view = { key, state };
-    return state;
+        return [this.entries[i], this.entries[i + 1]] as const;
+    return [this.entries[0], latest] as const;
   }
 }

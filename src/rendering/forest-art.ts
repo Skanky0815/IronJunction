@@ -9,6 +9,16 @@ export type ForestPatch = {
   right: number;
   bottom: number;
 };
+type ForestPlacement = {
+  texture: Texture;
+  width: number;
+  depth: number;
+  height: number;
+  px: number;
+  py: number;
+  bounds: ForestPatch;
+};
+type ForestRow = { area: ForestPatch; row: number; rows: number };
 const dimensions: Record<ForestKind, { width: number; depth: number }> = {
   deciduous: { width: 50, depth: 25 },
   spruce: { width: 42, depth: 24 },
@@ -59,80 +69,108 @@ export function addForestArtwork(
     (key) => artwork[key],
   );
   if (!fallback) return patches;
+  const random = forestNoise(seed);
+  for (const area of areas) {
+    const rows = Math.floor((area.bottom - area.top - 36) / 22) + 1;
+    for (let row = 0; row < rows; row++)
+      for (let x = area.left + 30; x < area.right - 25; x += 38) {
+        const placement = placeForest(artwork, fallback, random, x, {
+          area,
+          row,
+          rows,
+        });
+        if (isForestAllowed(placement.bounds, area, trackPoints))
+          patches.push(addForestSprite(layer, placement));
+      }
+  }
+  return patches;
+}
+
+function forestNoise(seed: number) {
   let noise = (seed ^ 0x57414c44) >>> 0;
-  const random = () => {
+  return () => {
     noise = (Math.imul(noise, 1664525) + 1013904223) >>> 0;
     return noise / 4294967296;
   };
-  for (const area of areas) {
-    const rows = Math.floor((area.bottom - area.top - 36) / 22) + 1;
-    for (let row = 0; row < rows; row++) {
-      for (let x = area.left + 30; x < area.right - 25; x += 38) {
-        const choice = random();
-        const requested: ForestKind =
-          row === rows - 1
-            ? 'edge'
-            : choice < 0.25
-              ? 'deciduous'
-              : choice < 0.45
-                ? 'spruce'
-                : 'mixed';
-        const kind = artwork[requested] ? requested : fallback;
-        const texture = artwork[kind]!;
-        const variation = 0.92 + random() * 0.16;
-        const width = dimensions[kind].width * variation;
-        const depth = dimensions[kind].depth * variation;
-        const height = (width * texture.height) / texture.width;
-        const px = x + (random() - 0.5) * 6;
-        const py = area.top + 23 + row * 22 + (random() - 0.5) * 4;
-        const bounds = {
-          left: px - width / 2,
-          right: px + width / 2,
-          top: py - height + depth / 2,
-          bottom: py + depth / 2,
-        };
-        if (
-          bounds.left < area.left ||
-          bounds.right > area.right ||
-          bounds.top < area.top ||
-          bounds.bottom > area.bottom
-        )
-          continue;
-        if (
-          protectedAreas.some(
-            (p) =>
-              bounds.left <= p.right &&
-              bounds.right >= p.left &&
-              bounds.top <= p.bottom &&
-              bounds.bottom >= p.top,
-          )
-        )
-          continue;
-        if (
-          trackPoints.some(
-            (p) =>
-              p.x >= bounds.left - 9 &&
-              p.x <= bounds.right + 9 &&
-              p.y >= bounds.top - 9 &&
-              p.y <= bounds.bottom + 9,
-          )
-        )
-          continue;
-        const sprite = new Sprite(texture);
-        sprite.anchor.set(0.5, 1 - depth / (2 * height));
-        sprite.scale.set(width / texture.width);
-        sprite.position.set(px, py);
-        sprite.zIndex = py + depth / 2;
-        sprite.eventMode = 'none';
-        layer.addChild(sprite);
-        patches.push({
-          left: px - width / 2,
-          right: px + width / 2,
-          top: py - depth / 2,
-          bottom: py + depth / 2,
-        });
-      }
-    }
-  }
-  return patches;
+}
+
+function requestedForestKind(choice: number, lastRow: boolean): ForestKind {
+  if (lastRow) return 'edge';
+  if (choice < 0.25) return 'deciduous';
+  return choice < 0.45 ? 'spruce' : 'mixed';
+}
+
+function placeForest(
+  artwork: ForestArtwork,
+  fallback: ForestKind,
+  random: () => number,
+  x: number,
+  { area, row, rows }: ForestRow,
+): ForestPlacement {
+  const requested = requestedForestKind(random(), row === rows - 1);
+  const kind = artwork[requested] ? requested : fallback;
+  const texture = artwork[kind]!;
+  const variation = 0.92 + random() * 0.16;
+  const width = dimensions[kind].width * variation;
+  const depth = dimensions[kind].depth * variation;
+  const height = (width * texture.height) / texture.width;
+  const px = x + (random() - 0.5) * 6;
+  const py = area.top + 23 + row * 22 + (random() - 0.5) * 4;
+  const bounds = {
+    left: px - width / 2,
+    right: px + width / 2,
+    top: py - height + depth / 2,
+    bottom: py + depth / 2,
+  };
+  return { texture, width, depth, height, px, py, bounds };
+}
+
+function overlaps(a: ForestPatch, b: ForestPatch) {
+  return (
+    a.left <= b.right &&
+    a.right >= b.left &&
+    a.top <= b.bottom &&
+    a.bottom >= b.top
+  );
+}
+
+function isForestAllowed(
+  bounds: ForestPatch,
+  area: ForestPatch,
+  trackPoints: Point[],
+) {
+  if (
+    bounds.left < area.left ||
+    bounds.right > area.right ||
+    bounds.top < area.top ||
+    bounds.bottom > area.bottom
+  )
+    return false;
+  if (protectedAreas.some((p) => overlaps(bounds, p))) return false;
+  return !trackPoints.some(
+    (p) =>
+      p.x >= bounds.left - 9 &&
+      p.x <= bounds.right + 9 &&
+      p.y >= bounds.top - 9 &&
+      p.y <= bounds.bottom + 9,
+  );
+}
+
+function addForestSprite(
+  layer: Container,
+  { texture, width, depth, height, px, py, bounds }: ForestPlacement,
+): ForestPatch {
+  const sprite = new Sprite(texture);
+  sprite.anchor.set(0.5, 1 - depth / (2 * height));
+  sprite.scale.set(width / texture.width);
+  sprite.position.set(px, py);
+  sprite.zIndex = py + depth / 2;
+  sprite.eventMode = 'none';
+  layer.addChild(sprite);
+  return {
+    left: bounds.left,
+    right: bounds.right,
+    top: py - depth / 2,
+    bottom: py + depth / 2,
+  };
 }

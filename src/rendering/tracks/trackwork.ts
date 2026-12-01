@@ -1,9 +1,27 @@
 import { clearanceMarker } from '../../simulation/trackwork';
 import { Graphics } from 'pixi.js';
-import type { GameState, Network, TrackGeometry } from '../../shared/types';
+import type {
+  GameState,
+  Network,
+  Point,
+  TrackGeometry,
+} from '../../shared/types';
 import { offsetSample } from '../../simulation/geometry';
 import { intersection, outward, TRACK_GAUGE } from '../../simulation/trackwork';
 const HALF = TRACK_GAUGE / 2;
+type Edge = Network['edges'][string];
+type Switch = Network['switches'][number];
+type Crossing = Network['crossings'][number];
+type CrossingMember = Crossing['members'][number];
+type DiamondCorner = { edgeId: string; offset: number; d: number };
+type Gap = { low: number; high: number };
+type RailStyle = {
+  low?: number;
+  high?: number;
+  color?: number;
+  width?: number;
+  skip?: (d: number) => boolean;
+};
 export function curve(
   g: Graphics,
   geometry: TrackGeometry,
@@ -20,11 +38,13 @@ function rail(
   g: Graphics,
   geometry: TrackGeometry,
   offset: number,
-  low = 0,
-  high = geometry.length,
-  color = 0xc5c8bb,
-  width = 0.18,
-  skip: (d: number) => boolean = () => false,
+  {
+    low = 0,
+    high = geometry.length,
+    color = 0xc5c8bb,
+    width = 0.18,
+    skip = () => false,
+  }: RailStyle = {},
 ) {
   let started = false;
   for (let d = low; d <= high + 0.001; d += 0.25) {
@@ -43,41 +63,44 @@ function rail(
   }
   if (started) g.stroke({ color, width });
 }
+function turnoutOf(n: Network, sw: Switch) {
+  return n.turnouts.find((t) => t.switchId === sw.id)!;
+}
+function unit(angle: number): Point {
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+}
+function line(p: Point, u: Point): [Point, Point] {
+  return [
+    { x: p.x - u.x * 20, y: p.y - u.y * 20 },
+    { x: p.x + u.x * 20, y: p.y + u.y * 20 },
+  ];
+}
+function diamondCorner(
+  n: Network,
+  [a, b]: [CrossingMember, CrossingMember],
+  oa: number,
+  ob: number,
+) {
+  const ua = unit(a.angle),
+    ub = unit(b.angle);
+  const p = offsetSample(n.edges[a.edgeId].geometry, a.distance, oa),
+    q = offsetSample(n.edges[b.edgeId].geometry, b.distance, ob);
+  const hit = intersection(...line(p, ua), ...line(q, ub));
+  if (!hit) return null;
+  const along = (origin: Point, u: Point) =>
+    (hit.point.x - origin.x) * u.x + (hit.point.y - origin.y) * u.y;
+  return {
+    a: { edgeId: a.edgeId, offset: oa, d: a.distance + along(p, ua) },
+    b: { edgeId: b.edgeId, offset: ob, d: b.distance + along(q, ub) },
+  };
+}
 function corners(n: Network) {
   return n.crossings.flatMap((c) => {
-    const [a, b] = c.members,
-      ua = { x: Math.cos(a.angle), y: Math.sin(a.angle) },
-      ub = { x: Math.cos(b.angle), y: Math.sin(b.angle) };
-    const result = [];
+    const result: { a: DiamondCorner; b: DiamondCorner }[] = [];
     for (const oa of [-HALF, HALF])
       for (const ob of [-HALF, HALF]) {
-        const p = offsetSample(n.edges[a.edgeId].geometry, a.distance, oa),
-          q = offsetSample(n.edges[b.edgeId].geometry, b.distance, ob);
-        const hit = intersection(
-          { x: p.x - ua.x * 20, y: p.y - ua.y * 20 },
-          { x: p.x + ua.x * 20, y: p.y + ua.y * 20 },
-          { x: q.x - ub.x * 20, y: q.y - ub.y * 20 },
-          { x: q.x + ub.x * 20, y: q.y + ub.y * 20 },
-        );
-        if (hit)
-          result.push({
-            a: {
-              edgeId: a.edgeId,
-              offset: oa,
-              d:
-                a.distance +
-                (hit.point.x - p.x) * ua.x +
-                (hit.point.y - p.y) * ua.y,
-            },
-            b: {
-              edgeId: b.edgeId,
-              offset: ob,
-              d:
-                b.distance +
-                (hit.point.x - q.x) * ub.x +
-                (hit.point.y - q.y) * ub.y,
-            },
-          });
+        const hit = diamondCorner(n, [c.members[0], c.members[1]], oa, ob);
+        if (hit) result.push(hit);
       }
     return result;
   });
@@ -87,119 +110,131 @@ export function drawTrackwork(n: Network, g: Graphics) {
     curve(g, e.geometry, 4.4, 0x939989, 0.75);
     curve(g, e.geometry, 0.85, 0x4c5c4c, 0.55);
   }
-  for (const e of Object.values(n.edges))
-    for (let d = 0; d < e.geometry.length; d += 0.65) {
-      if (
-        n.switches.some(
-          (sw) =>
-            sw.branches.includes(e.id) &&
-            (e.from === sw.nodeId ? d : e.geometry.length - d) <
-              n.turnouts.find((t) => t.switchId === sw.id)!.clearance[e.id],
-        )
-      )
-        continue;
-      const a = offsetSample(e.geometry, d, -1.3),
-        b = offsetSample(e.geometry, d, 1.3);
-      g.moveTo(a.x, a.y)
-        .lineTo(b.x, b.y)
-        .stroke({ color: 0x756d59, width: 0.24 });
-    }
-  for (const sw of n.switches) {
-    const t = n.turnouts.find((t) => t.switchId === sw.id)!,
-      normal = n.edges[sw.branches[0]],
-      other = n.edges[sw.branches[1]];
-    for (let d = 0; d < t.clearance[normal.id]; d += 0.65) {
-      const p = outward(normal, sw.nodeId, d),
-        q = outward(other, sw.nodeId, d),
-        nx = -Math.sin(p.angle),
-        ny = Math.cos(p.angle),
-        shift = (q.x - p.x) * nx + (q.y - p.y) * ny,
-        low = Math.min(-1.3, shift - 1.3),
-        high = Math.max(1.3, shift + 1.3);
-      g.moveTo(p.x + nx * low, p.y + ny * low)
-        .lineTo(p.x + nx * high, p.y + ny * high)
-        .stroke({ color: 0x756d59, width: 0.28 });
-    }
-  }
+  for (const e of Object.values(n.edges)) drawSleepers(n, g, e);
+  for (const sw of n.switches) drawTurnoutSleepers(n, g, sw);
   const diamonds = corners(n);
   for (const e of Object.values(n.edges))
-    for (const offset of [-HALF, HALF]) {
-      const gaps: { low: number; high: number }[] = [];
-      for (const sw of n.switches) {
-        const branch = sw.branches.indexOf(e.id);
-        if (branch < 0) continue;
-        const t = n.turnouts.find((t) => t.switchId === sw.id)!,
-          forward = e.from === sw.nodeId,
-          inner = (branch === 0 ? t.side : -t.side) * HALF * (forward ? 1 : -1);
-        if (Math.abs(offset - inner) < 0.001) {
-          const frog = t.frogDistances[branch];
-          for (const [a, b] of [
-            [0, t.tongueLength],
-            [frog - 0.35, frog + 0.35],
-          ])
-            gaps.push({
-              low: forward ? a : e.geometry.length - b,
-              high: forward ? b : e.geometry.length - a,
-            });
-        }
-      }
-      for (const pair of diamonds)
-        for (const p of [pair.a, pair.b])
-          if (p.edgeId === e.id && p.offset === offset)
-            gaps.push({ low: p.d - 0.25, high: p.d + 0.25 });
-      const skip = (d: number) => gaps.some((g) => d >= g.low && d <= g.high);
-      rail(g, e.geometry, offset, 0, e.geometry.length, 0x48574c, 0.32, skip);
-      rail(g, e.geometry, offset, 0, e.geometry.length, 0xc0c5b7, 0.14, skip);
-    }
-  for (const sw of n.switches) {
-    const t = n.turnouts.find((t) => t.switchId === sw.id)!;
-    for (let branch = 0; branch < 2; branch++) {
-      const e = n.edges[sw.branches[branch]],
-        forward = e.from === sw.nodeId,
-        d = t.frogDistances[branch],
-        guard =
-          (branch === 0 ? -t.side : t.side) *
-          (HALF - 0.18) *
-          (forward ? 1 : -1),
-        at = forward ? d : e.geometry.length - d;
-      rail(g, e.geometry, guard, at - 3, at + 3, 0x49574c, 0.16);
-    }
-    const a = outward(
-        n.edges[sw.branches[0]],
-        sw.nodeId,
-        t.frogDistances[0] + 2,
-        t.side * HALF,
-      ),
-      b = outward(
-        n.edges[sw.branches[1]],
-        sw.nodeId,
-        t.frogDistances[1] + 2,
-        -t.side * HALF,
-      );
-    g.poly([t.frog.x, t.frog.y, a.x, a.y, b.x, b.y]).fill(0xc5c8b7);
-  }
-  for (const sw of n.switches) {
-    const p = clearanceMarker(n, sw.id);
-    for (let i = 0; i < 4; i++) {
-      const a = -0.9 + i * 0.45,
-        b = a + 0.45;
-      g.moveTo(p.x + Math.cos(p.angle) * a, p.y + Math.sin(p.angle) * a)
-        .lineTo(p.x + Math.cos(p.angle) * b, p.y + Math.sin(p.angle) * b)
-        .stroke({ color: i % 2 ? 0xf9f3dd : 0xa14e3a, width: 0.65 });
-    }
-  }
+    for (const offset of [-HALF, HALF]) drawRail(n, g, e, offset, diamonds);
+  for (const sw of n.switches) drawFrog(n, g, sw);
+  for (const sw of n.switches) drawClearanceMarker(n, g, sw);
   for (const c of n.crossings)
     for (const m of c.members)
       for (const side of [-1, 1])
-        rail(
-          g,
-          n.edges[m.edgeId].geometry,
-          side * (HALF - 0.2),
-          m.distance - 3.5,
-          m.distance + 3.5,
-          0x405143,
-          0.16,
-        );
+        rail(g, n.edges[m.edgeId].geometry, side * (HALF - 0.2), {
+          low: m.distance - 3.5,
+          high: m.distance + 3.5,
+          color: 0x405143,
+          width: 0.16,
+        });
+}
+function insideTurnout(n: Network, e: Edge, d: number) {
+  return n.switches.some(
+    (sw) =>
+      sw.branches.includes(e.id) &&
+      (e.from === sw.nodeId ? d : e.geometry.length - d) <
+        turnoutOf(n, sw).clearance[e.id],
+  );
+}
+function drawSleepers(n: Network, g: Graphics, e: Edge) {
+  for (let d = 0; d < e.geometry.length; d += 0.65) {
+    if (insideTurnout(n, e, d)) continue;
+    const a = offsetSample(e.geometry, d, -1.3),
+      b = offsetSample(e.geometry, d, 1.3);
+    g.moveTo(a.x, a.y)
+      .lineTo(b.x, b.y)
+      .stroke({ color: 0x756d59, width: 0.24 });
+  }
+}
+function drawTurnoutSleepers(n: Network, g: Graphics, sw: Switch) {
+  const t = turnoutOf(n, sw),
+    normal = n.edges[sw.branches[0]],
+    other = n.edges[sw.branches[1]];
+  for (let d = 0; d < t.clearance[normal.id]; d += 0.65) {
+    const p = outward(normal, sw.nodeId, d),
+      q = outward(other, sw.nodeId, d),
+      nx = -Math.sin(p.angle),
+      ny = Math.cos(p.angle),
+      shift = (q.x - p.x) * nx + (q.y - p.y) * ny,
+      low = Math.min(-1.3, shift - 1.3),
+      high = Math.max(1.3, shift + 1.3);
+    g.moveTo(p.x + nx * low, p.y + ny * low)
+      .lineTo(p.x + nx * high, p.y + ny * high)
+      .stroke({ color: 0x756d59, width: 0.28 });
+  }
+}
+function switchRailGaps(n: Network, e: Edge, offset: number): Gap[] {
+  const gaps: Gap[] = [];
+  for (const sw of n.switches) {
+    const branch = sw.branches.indexOf(e.id);
+    if (branch < 0) continue;
+    const t = turnoutOf(n, sw),
+      forward = e.from === sw.nodeId,
+      inner = (branch === 0 ? t.side : -t.side) * HALF * (forward ? 1 : -1);
+    if (Math.abs(offset - inner) >= 0.001) continue;
+    const frog = t.frogDistances[branch];
+    for (const [a, b] of [
+      [0, t.tongueLength],
+      [frog - 0.35, frog + 0.35],
+    ])
+      gaps.push({
+        low: forward ? a : e.geometry.length - b,
+        high: forward ? b : e.geometry.length - a,
+      });
+  }
+  return gaps;
+}
+function drawRail(
+  n: Network,
+  g: Graphics,
+  e: Edge,
+  offset: number,
+  diamonds: { a: DiamondCorner; b: DiamondCorner }[],
+) {
+  const gaps = switchRailGaps(n, e, offset);
+  for (const pair of diamonds)
+    for (const p of [pair.a, pair.b])
+      if (p.edgeId === e.id && p.offset === offset)
+        gaps.push({ low: p.d - 0.25, high: p.d + 0.25 });
+  const skip = (d: number) => gaps.some((g) => d >= g.low && d <= g.high);
+  rail(g, e.geometry, offset, { color: 0x48574c, width: 0.32, skip });
+  rail(g, e.geometry, offset, { color: 0xc0c5b7, width: 0.14, skip });
+}
+function drawFrog(n: Network, g: Graphics, sw: Switch) {
+  const t = turnoutOf(n, sw);
+  for (let branch = 0; branch < 2; branch++) {
+    const e = n.edges[sw.branches[branch]],
+      forward = e.from === sw.nodeId,
+      d = t.frogDistances[branch],
+      guard =
+        (branch === 0 ? -t.side : t.side) * (HALF - 0.18) * (forward ? 1 : -1),
+      at = forward ? d : e.geometry.length - d;
+    rail(g, e.geometry, guard, {
+      low: at - 3,
+      high: at + 3,
+      color: 0x49574c,
+      width: 0.16,
+    });
+  }
+  const wing = (branch: number, offset: number) =>
+    outward(
+      n.edges[sw.branches[branch]],
+      sw.nodeId,
+      t.frogDistances[branch] + 2,
+      offset,
+    );
+  const a = wing(0, t.side * HALF),
+    b = wing(1, -t.side * HALF);
+  g.poly([t.frog.x, t.frog.y, a.x, a.y, b.x, b.y]).fill(0xc5c8b7);
+}
+function drawClearanceMarker(n: Network, g: Graphics, sw: Switch) {
+  const p = clearanceMarker(n, sw.id);
+  for (let i = 0; i < 4; i++) {
+    const a = -0.9 + i * 0.45,
+      b = a + 0.45;
+    g.moveTo(p.x + Math.cos(p.angle) * a, p.y + Math.sin(p.angle) * a)
+      .lineTo(p.x + Math.cos(p.angle) * b, p.y + Math.sin(p.angle) * b)
+      .stroke({ color: i % 2 ? 0xf9f3dd : 0xa14e3a, width: 0.65 });
+  }
 }
 export function drawTongues(
   s: GameState,
@@ -207,25 +242,9 @@ export function drawTongues(
   highlightedSwitchId: string | null = null,
 ) {
   for (const sw of s.network.switches) {
-    const t = s.network.turnouts.find((t) => t.switchId === sw.id)!;
-    for (let branch = 0; branch < 2; branch++) {
-      const e = s.network.edges[sw.branches[branch]],
-        closed = sw.active === e.id,
-        inner = (branch === 0 ? t.side : -t.side) * HALF;
-      for (let d = 0.4; d <= t.tongueLength; d += 0.2) {
-        const shift = closed
-          ? 0
-          : -Math.sign(inner) * 0.17 * (1 - d / t.tongueLength);
-        const p = outward(e, sw.nodeId, d, inner + shift);
-        if (d === 0.4) g.moveTo(p.x, p.y);
-        else g.lineTo(p.x, p.y);
-      }
-      const highlighted = sw.id === highlightedSwitchId;
-      g.stroke({
-        color: closed ? (highlighted ? 0xe1d6a5 : 0xa2aaa0) : 0x525b50,
-        width: highlighted ? 0.28 : 0.2,
-      });
-    }
+    const highlighted = sw.id === highlightedSwitchId;
+    for (let branch = 0; branch < 2; branch++)
+      drawTongue(s.network, g, sw, branch, highlighted);
     const p = outward(s.network.edges[sw.branches[0]], sw.nodeId, 2),
       nx = -Math.sin(p.angle),
       ny = Math.cos(p.angle);
@@ -233,4 +252,28 @@ export function drawTongues(
       .lineTo(p.x + nx * 0.6, p.y + ny * 0.6)
       .stroke({ color: 0x6d7965, width: 0.18 });
   }
+}
+function drawTongue(
+  n: Network,
+  g: Graphics,
+  sw: Switch,
+  branch: number,
+  highlighted: boolean,
+) {
+  const t = turnoutOf(n, sw),
+    e = n.edges[sw.branches[branch]],
+    closed = sw.active === e.id,
+    inner = (branch === 0 ? t.side : -t.side) * HALF;
+  for (let d = 0.4; d <= t.tongueLength; d += 0.2) {
+    const shift = closed
+      ? 0
+      : -Math.sign(inner) * 0.17 * (1 - d / t.tongueLength);
+    const p = outward(e, sw.nodeId, d, inner + shift);
+    if (d === 0.4) g.moveTo(p.x, p.y);
+    else g.lineTo(p.x, p.y);
+  }
+  g.stroke({
+    color: closed ? (highlighted ? 0xe1d6a5 : 0xa2aaa0) : 0x525b50,
+    width: highlighted ? 0.28 : 0.2,
+  });
 }
