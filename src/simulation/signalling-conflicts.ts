@@ -1,3 +1,4 @@
+import { blockSignalReason } from './block-signals';
 import type {
   GameState,
   RouteReservation,
@@ -129,6 +130,11 @@ function signalConflict(s: GameState, r: RouteReservation) {
     const signal = s.network.signals.find(
       (x) => x.id === authorization.signalId,
     );
+    if (signal?.blockPost) {
+      const reason = blockSignalReason(s, signal, r.consistId);
+      if (reason) return reason;
+      continue;
+    }
     if (r.phase !== 'set' && !signal?.enabled)
       return `Signal ${authorization.signalId}: Halt angefordert. Zuerst im Stellwerk freigeben.`;
   }

@@ -62,11 +62,16 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
   ]);
   expect(entryBlock(s, 'west')!.signalIds).toEqual(['V']);
   const east = entryBlock(s, 'east')!;
-  expect(east.ranges.map((r) => r.edgeId).sort()).toEqual([
+  expect(east.ranges).toEqual([
+    { edgeId: 'approachEast', low: 400, high: 810 },
+  ]);
+  expect(east.signalIds.sort()).toEqual(['Bk1', 'Bk2']);
+  const inner = blockAt(s.network, 'approachEast', 100)!;
+  expect(inner.ranges.map((r) => r.edgeId).sort()).toEqual([
     'approachEast',
     'east',
   ]);
-  expect(east.ranges.find((r) => r.edgeId === 'east')!.low).toBe(90);
+  expect(inner.ranges.find((r) => r.edgeId === 'east')!.low).toBe(90);
 });
 
 it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () => {
@@ -76,7 +81,7 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
     id: 'Blk',
     name: 'Blocksignal',
     kind: 'semaphore',
-    position: { edgeId: 'approachEast', distance: 400, direction: -1 },
+    position: { edgeId: 'approachEast', distance: 600, direction: -1 },
     interlockingId: 'Ai',
     enabled: true,
     arms: 1,
@@ -84,15 +89,13 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
   const after = entryBlock(s, 'east')!;
   expect(after.id).not.toBe(before.id);
   expect(after.ranges).toEqual([
-    { edgeId: 'approachEast', low: 400, high: 810 },
+    { edgeId: 'approachEast', low: 600, high: 810 },
   ]);
-  const inner = blockAt(s.network, 'approachEast', 100)!;
-  expect(inner.ranges.find((r) => r.edgeId === 'approachEast')).toEqual({
-    edgeId: 'approachEast',
-    low: 0,
-    high: 400,
-  });
-  expect(inner.signalIds.sort()).toEqual(['Blk', 'N']);
+  const middle = blockAt(s.network, 'approachEast', 500)!;
+  expect(middle.ranges).toEqual([
+    { edgeId: 'approachEast', low: 400, high: 600 },
+  ]);
+  expect(middle.signalIds.sort()).toEqual(['Bk1', 'Bk2', 'Blk']);
   expect(trackBlocks(s.network)).toHaveLength(
     trackBlocks(createWorld().network).length + 1,
   );

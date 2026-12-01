@@ -1,3 +1,4 @@
+import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
@@ -59,6 +60,7 @@ function createGlobalHandlers(): GlobalHandlers {
     pause: togglePause,
     speed: setSimulationSpeed,
     requestLinePermission: requestLine,
+    blockPostMode: setBlockPostMode,
     interlockingMode: setInterlockingMode,
     freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
     passengerSchedule: (s, c) => configurePassenger(s, c.enabled, c.interval),

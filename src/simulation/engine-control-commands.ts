@@ -1,4 +1,5 @@
-import type { GameState } from '../shared/types';
+import { blockPostState } from './block-signals';
+import type { GameState, Signal } from '../shared/types';
 import { requestLinePermission } from './line-blocks';
 import {
   signalFlankReason,
@@ -54,6 +55,7 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
     throw Error(
       `Vorsignal ${signal.id} folgt automatisch ${signal.distantFor}.`,
     );
+  if (signal.blockPost) return setBlockSignal(s, signal, command.enabled);
   if (signalLocked(s, signal.id))
     throw Error(
       `Signal ${signal.id}: Signalhebel durch Fahrstraße verriegelt.`,
@@ -70,6 +72,17 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
   emit(
     s,
     `Signal ${signal.id}: ${signal.enabled ? 'Freigabe bei gültiger Fahrstraße angefordert' : 'Halt angefordert'}.`,
+  );
+}
+function setBlockSignal(s: GameState, signal: Signal, enabled: boolean) {
+  if (blockPostState(s, signal.blockPost!)?.automatic)
+    throw Error(
+      `Blocksignal ${signal.id}: Selbstblock aktiv, das Signal stellt sich selbst.`,
+    );
+  signal.enabled = enabled;
+  emit(
+    s,
+    `Blocksignal ${signal.id}: ${enabled ? 'Fahrt bei freiem Block angefordert' : 'Halt'}.`,
   );
 }
 export function throwSwitch(s: GameState, command: CommandOf<'switch'>) {

@@ -1,6 +1,6 @@
 # Stellwerksanleitung Falkenried
 
-Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried: Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v23) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
+Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried und die Blockstelle Lindenau (Bk): Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v24) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
 
 Die Bildschirmfotos stammen aus dem laufenden Spiel (Fenster 1440 × 1000 Pixel, manuelles Stellwerk, Ausgangslage eines neuen Spiels).
 
@@ -44,6 +44,7 @@ Die grundsätzliche Bedienfolge im manuellen Stellwerk lautet:
 | **Fo**    | Falkenried Ost       | W03, W04, W09 | P, P1, F, SpO, Sp2o, Sp3o, Sp4o | –            | –             |
 | **Ai**    | Anschlüsse Industrie | W05, W06      | N, SpS, SpM, SpI                | Vorsignal Vn | Lindenau      |
 | **Bw**    | Lokstation West      | W07           | SpDw, SpD, B, V                 | Vorsignal Vv | Westhafen     |
+| **Bk**    | Blockstelle Lindenau | –             | Bk1, Bk2 (Blocksignale)         | Vbk1, Vbk2   | Lindenau      |
 
 Wichtige Signale und ihre Aufgabe:
 
@@ -331,6 +332,14 @@ Regeln:
 - Gegenfahrten erhalten nie gleichzeitig eine Erlaubnis.
 - Verlässt ein Zug die Grenze, bleibt der Block besetzt, bis nach **3 Betriebsminuten** der **Rückblock** des Nachbarbahnhofs eintrifft. Bis dahin warten Folge- und Gegenfahrten.
 - Einfahrende Besuchszüge geben den Block frei, sobald ihr letzter Wagen ihn verlassen hat.
+
+### Blockstelle Lindenau (Bk)
+
+Auf der Strecke nach Lindenau steht bei 400 m der Zufahrt Ost die **Blockstelle Bk** mit den Blocksignalen **Bk1** (Einfahrt) und **Bk2** (Ausfahrt). Die Vorsignale **Vbk1** (650 m) und **Vbk2** (150 m) stehen 250 m davor und kündigen ihr Bild an. Die Blocksignale teilen die Strecke in zwei Raumabschnitte; Erlaubnis und Rückblock gelten weiter für die ganze Strecke.
+
+- **Selbstblock** (Standard): Das Blocksignal zeigt Fahrt, wenn der Abschnitt dahinter frei ist, keine fremde Fahrstraße ihn beansprucht, die Erlaubnis in seine Richtung zeigt und kein Rückblock aussteht. Hinter der Zugspitze fällt es auf Halt und gibt erst nach vollständiger Räumung wieder frei. Die Signalhebel sind gesperrt (SELBST).
+- **Von Hand**: Schalter im Blockstellenfeld der Kopfzeile. Das Signal zeigt nur Fahrt, wenn zusätzlich sein Hebel umgelegt ist. Umschalten ist nicht möglich, solange eine Fahrt bereits die Fahrterlaubnis über ein Blocksignal hat.
+- Die Lämpchen im Blockstellenfeld zeigen das Signalbild; der Tooltip nennt den Wartegrund.
 
 ## Zugfahrt und Rangierfahrt
 

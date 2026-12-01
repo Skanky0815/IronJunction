@@ -9,6 +9,7 @@ import { validateConsists } from './save-consists';
 import { validateConsistStates } from './save-consist-state';
 import {
   validateLineBlocks,
+  validateBlockPosts,
   validateMovingConsists,
   validatePreparedRoutes,
   validateReservations,
@@ -19,7 +20,7 @@ import {
 } from './save-freight';
 import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -39,6 +40,7 @@ export function validateSave(value: unknown): GameState {
   validateConsists(ctx);
   validateConsistStates(s);
   validateLineBlocks(s);
+  validateBlockPosts(s);
   validatePreparedRoutes(s);
   validateMovingConsists(s, validateReservations(s));
   validateFreightSchedule(ctx);

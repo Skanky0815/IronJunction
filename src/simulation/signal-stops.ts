@@ -1,3 +1,4 @@
+import { blockSignalReason } from './block-signals';
 import { signalControlsMovement } from './interlocking-system';
 import type { Consist, GameState, Leg, Signal } from '../shared/types';
 import { locate, routeTo } from './track';
@@ -16,6 +17,7 @@ function showsHalt(
   forceHalt: HaltRequest,
 ) {
   if (!signalControlsMovement(s.network, signal, c.movementMode)) return false;
+  if (signal.blockPost) return !!blockSignalReason(s, signal, c.id);
   const forced =
     typeof forceHalt === 'function' ? forceHalt(signal) : forceHalt;
   return !signal.enabled || forced;

@@ -2,7 +2,7 @@ import type { Network, Signal, TrackPosition } from '../shared/types';
 
 type SignalExtras = Pick<
   Signal,
-  'distantFor' | 'trainControlledBy' | 'groupEdges' | 'arms'
+  'distantFor' | 'trainControlledBy' | 'groupEdges' | 'arms' | 'blockPost'
 >;
 
 const HARP_GROUP = () => ['g2', 'g3', 'g4'];
@@ -15,7 +15,7 @@ function signal(
   interlockingId: string,
   extras: SignalExtras = {},
 ): Signal {
-  const { distantFor, trainControlledBy, groupEdges, arms } = extras;
+  const { distantFor, trainControlledBy, groupEdges, arms, blockPost } = extras;
   return {
     id,
     name,
@@ -27,6 +27,7 @@ function signal(
     enabled: true,
     ...(groupEdges ? { groupEdges } : {}),
     ...(arms ? { arms } : {}),
+    ...(blockPost ? { blockPost } : {}),
   };
 }
 
@@ -199,5 +200,41 @@ export function buildSignals(network: Network): Signal[] {
     ...sidingSignals(network),
     ...shuntingSignals(network),
     ...westernLineSignals(),
+    ...blockSignals(),
   ];
+}
+
+function blockSignals(): Signal[] {
+  const extras = { arms: 1 as const, blockPost: 'Bk' };
+  return [
+    signal(
+      'Bk1',
+      'Blocksignal Lindenau · Einfahrt',
+      'semaphore',
+      at('approachEast', 400, -1),
+      'Bk',
+      extras,
+    ),
+    signal(
+      'Bk2',
+      'Blocksignal Lindenau · Ausfahrt',
+      'semaphore',
+      at('approachEast', 400, 1),
+      'Bk',
+      extras,
+    ),
+    blockDistant('Vbk1', 'Bk1', 650, -1),
+    blockDistant('Vbk2', 'Bk2', 150, 1),
+  ];
+}
+
+function blockDistant(id: string, main: string, distance: number, dir: 1 | -1) {
+  return signal(
+    id,
+    `Vorsignal des Blocksignals ${main}`,
+    'distant',
+    at('approachEast', distance, dir),
+    'Bk',
+    { distantFor: main },
+  );
 }

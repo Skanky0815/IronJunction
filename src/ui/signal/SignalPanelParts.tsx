@@ -4,12 +4,15 @@ import { useShortcut } from '../keyboard/useShortcut';
 
 export type SignalMode = {
   automatic: boolean;
+  selfBlock: boolean;
+  blockReason: string | null;
   locked: boolean;
   missingRoute: boolean;
 };
 
 function signalTitle(signal: Signal) {
   if (signal.groupEdges) return 'Gruppenausfahrsignal';
+  if (signal.blockPost) return 'Blocksignal';
   if (signal.kind === 'semaphore') return 'Formhauptsignal';
   return signal.kind === 'distant' ? 'Formvorsignal' : 'Gleissperrsignal';
 }
@@ -52,6 +55,7 @@ export function SignalNotes({ signal }: { signal: Signal }) {
 
 function statusHeadline(signal: Signal, m: SignalMode) {
   if (m.automatic) return `Folgt automatisch Hauptsignal ${signal.distantFor}`;
+  if (m.selfBlock) return 'Selbstblock: stellt sich nach Freimeldung selbst';
   if (m.missingRoute) return 'Fahrstraße noch nicht gesperrt';
   return signal.enabled
     ? 'Freigabe bei gültiger Fahrstraße angefordert'
@@ -61,6 +65,8 @@ function statusHeadline(signal: Signal, m: SignalMode) {
 function statusDetail(m: SignalMode) {
   if (m.automatic)
     return 'Eigenständiges zweibegriffiges Vorsignal; kein Haltpunkt und kein Bedienhebel.';
+  if (m.blockReason) return m.blockReason;
+  if (m.selfBlock) return 'Block frei; Fahrt nur in Erlaubnisrichtung.';
   return m.locked
     ? 'Signalhebel durch Fahrstraße verriegelt'
     : 'Ohne gültige Fahrstraße bleibt das Signal in Haltstellung';
@@ -80,6 +86,7 @@ export function SignalStatus({ signal, m }: { signal: Signal; m: SignalMode }) {
 
 function actionText(signal: Signal, m: SignalMode) {
   if (m.automatic) return `Automatisch mit ${signal.distantFor}`;
+  if (m.selfBlock) return 'Selbstblock aktiv';
   if (m.missingRoute) return 'Fahrstraße zuerst sperren';
   return signal.enabled ? 'Signal sperren' : 'Signal freigeben';
 }
@@ -99,7 +106,7 @@ export function SignalAction({
       {...shortcut.props}
       title={shortcut.title}
       className="primary full"
-      disabled={m.automatic || m.locked || m.missingRoute}
+      disabled={m.automatic || m.selfBlock || m.locked || m.missingRoute}
       onClick={() =>
         command({
           type: 'signal',

@@ -66,6 +66,7 @@ export type Signal = {
   enabled: boolean;
   groupEdges?: string[];
   arms?: 1 | 2;
+  blockPost?: string;
 };
 export type Network = {
   nodes: Record<string, TrackNode>;
@@ -244,13 +245,15 @@ export type LineBlockState = {
   direction: 'inbound' | 'outbound';
   returning: { consistId: string; releaseAt: number } | null;
 };
+export type BlockPostState = { id: string; automatic: boolean };
 export type GameState = {
   passenger?: PassengerTraffic;
+  blockPosts: BlockPostState[];
   lineBlocks: LineBlockState[];
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 23;
+  version: 24;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -271,6 +274,7 @@ export type Command =
   | { type: 'speed'; speed: number }
   | { type: 'pause' }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
+  | { type: 'blockPostMode'; postId: string; automatic: boolean }
   | {
       type: 'requestLinePermission';
       lineId: 'west' | 'east';

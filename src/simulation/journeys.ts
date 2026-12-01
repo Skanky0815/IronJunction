@@ -65,7 +65,9 @@ function signalAhead(s: GameState, c: Consist, goal: Goal, direct: boolean) {
     goal.edgeId,
     goal.distance,
     s.interlockingMode === 'automatic' || !direct,
-    s.interlockingMode === 'manual' ? (sig) => !authorized.has(sig.id) : false,
+    s.interlockingMode === 'manual'
+      ? (sig) => !sig.blockPost && !authorized.has(sig.id)
+      : false,
   );
 }
 function extensionStopReason(

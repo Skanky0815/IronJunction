@@ -78,6 +78,26 @@ function preparedConflict(s: GameState, p: PreparedRoute) {
     : reservationConflict(s, p.reservation);
 }
 
+export function validateBlockPosts(s: GameState) {
+  const posts = [
+    ...new Set(
+      s.network.signals.flatMap((sig) =>
+        sig.blockPost ? [sig.blockPost] : [],
+      ),
+    ),
+  ];
+  if (
+    !Array.isArray(s.blockPosts) ||
+    s.blockPosts.length !== posts.length ||
+    s.blockPosts.some(
+      (p, i) =>
+        p?.id !== posts[i] ||
+        typeof p.automatic !== 'boolean' ||
+        Object.keys(p).sort().join() !== 'automatic,id',
+    )
+  )
+    throw Error('Ungültige Blockstellen.');
+}
 export function validatePreparedRoutes(s: GameState) {
   const preparedIds = new Set<string>();
   for (const p of s.preparedRoutes) {

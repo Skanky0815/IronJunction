@@ -1508,6 +1508,46 @@ test('line block field in Bw shows permission and requests it from Westhafen (#2
   await expect(field).toHaveAttribute('title', /Ausfahrt nach Westhafen/);
 });
 
+test('block post Bk runs as automatic block and can be operated by hand (#13)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.getByRole('button', { name: /^Bk / }).click();
+  const post = page.getByTestId('block-post-Bk');
+  await expect(post.getByTestId('block-signal-Bk1')).toHaveAttribute(
+    'data-aspect',
+    'proceed',
+  );
+  await expect(post.getByTestId('block-signal-Bk2')).toHaveAttribute(
+    'data-aspect',
+    'halt',
+  );
+  const lever = page.getByRole('button', {
+    name: 'Signalhebel Bk1 umlegen',
+    exact: true,
+  });
+  await expect(lever).toBeDisabled();
+  await expect(lever).toContainText('SELBST');
+  await post
+    .getByRole('button', { name: 'Selbstblock Bk ausschalten' })
+    .click();
+  await expect(post).toContainText('VON HAND');
+  await expect(post.getByTestId('block-signal-Bk1')).toHaveAttribute(
+    'data-aspect',
+    'halt',
+  );
+  await lever.click();
+  await expect(post.getByTestId('block-signal-Bk1')).toHaveAttribute(
+    'data-aspect',
+    'proceed',
+  );
+  await post
+    .getByRole('button', { name: 'Selbstblock Bk einschalten' })
+    .click();
+  await expect(lever).toBeDisabled();
+});
+
 test('in-game handbook explains the interlocking with real graphics', async ({
   page,
 }) => {

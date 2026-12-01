@@ -19,12 +19,13 @@ it('konfiguriert Fw, Fo, Ai und Bw vollständig mit beliebig vielen zugeordneten
   const s = createWorld();
   const switchIds: string[] = [],
     signalIds: string[] = [];
-  for (const id of ['Fw', 'Fo', 'Ai', 'Bw']) {
+  for (const id of ['Fw', 'Fo', 'Ai', 'Bw', 'Bk']) {
     const config = interlockingConfiguration(s.network, id)!;
+    const blockPost = id === 'Bk';
     expect(config.box.id).toBe(id);
-    expect(config.switches.length).toBeGreaterThan(0);
+    expect(config.switches.length > 0).toBe(!blockPost);
     expect(config.signals.length).toBeGreaterThan(0);
-    expect(routeCatalog(s.network, id).length).toBeGreaterThan(0);
+    expect(routeCatalog(s.network, id).length > 0).toBe(!blockPost);
     switchIds.push(...config.switches.map((sw) => sw.id));
     signalIds.push(...config.signals.map((sig) => sig.id));
   }
@@ -158,7 +159,7 @@ it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nic
   const s = createWorld();
   for (const box of s.network.interlockings) {
     const routes = routeCatalog(s.network, box.id);
-    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.length > 0).toBe(box.switchIds.length > 0);
     for (const route of routes) {
       for (const point of route.points)
         expect(box.switchIds, `${route.id}`).toContain(point.switchId);

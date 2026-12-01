@@ -21,6 +21,7 @@ const INTERLOCKINGS: InterlockingSpec[] = [
   ['Fo', 'Falkenried Ost', 1105, 360, ['W03', 'W04', 'W09']],
   ['Ai', 'Anschlüsse Industrie', 1300, 362, ['W05', 'W06']],
   ['Bw', 'Lokstation West', 35, 365, ['W07']],
+  ['Bk', 'Blockstelle Lindenau', 2190, 362, []],
 ];
 
 export function buildSwitches(): Network['switches'] {

@@ -35,7 +35,7 @@ export function detectRoute(s: GameState, signalId: string) {
 }
 export function detectedRoutes(s: GameState, interlockingId: string) {
   return s.network.signals
-    .filter((sig) => sig.interlockingId === interlockingId)
+    .filter((sig) => sig.interlockingId === interlockingId && !sig.blockPost)
     .flatMap((sig) => {
       const route = detectRoute(s, sig.id);
       return route ? [route] : [];
@@ -129,7 +129,7 @@ export function routeCatalog(
   const options: RouteOption[] = [];
   for (const signal of interlockingConfiguration(network, interlockingId)
     ?.signals ?? []) {
-    if (signal.kind === 'distant') continue;
+    if (signal.kind === 'distant' || signal.blockPost) continue;
     const start: Leg = {
       edgeId: signal.position.edgeId,
       direction: signal.position.direction,

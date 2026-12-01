@@ -5,6 +5,7 @@ import {
   signalLocked,
   signalHasRoute,
 } from '../../simulation/signalling';
+import { blockPostState } from '../../simulation/block-signals';
 import { hoverHandlers } from '../interlocking/hover';
 import { compactAspectLabel, signalLabel } from './signal-label';
 
@@ -17,6 +18,7 @@ export type SignalLeverProps = {
 };
 
 type LeverState = {
+  selfBlock: boolean;
   missing: boolean;
   locked: boolean;
   pulled: boolean;
@@ -24,8 +26,10 @@ type LeverState = {
 };
 
 function leverState(state: GameState, signal: Signal): LeverState {
-  const hasRoute = signalHasRoute(state, signal.id);
+  const block = !!signal.blockPost;
+  const hasRoute = block || signalHasRoute(state, signal.id);
   return {
+    selfBlock: block && !!blockPostState(state, signal.blockPost!)?.automatic,
     missing: state.interlockingMode === 'manual' && !hasRoute,
     locked: signalLocked(state, signal.id),
     pulled: signal.enabled && hasRoute,
@@ -34,6 +38,8 @@ function leverState(state: GameState, signal: Signal): LeverState {
 }
 
 function leverTitle(signal: Signal, s: LeverState) {
+  if (s.selfBlock)
+    return 'Selbstblock aktiv: Das Blocksignal stellt sich selbst';
   if (s.flank) return s.flank;
   if (s.missing) return 'Zuerst Fahrstraße sperren';
   if (s.locked) return 'Durch Fahrstraße verriegelt';
@@ -43,6 +49,7 @@ function leverTitle(signal: Signal, s: LeverState) {
 }
 
 function leverText(signal: Signal, s: LeverState, compact: boolean) {
+  if (s.selfBlock) return compact ? 'SELBST' : 'SELBSTBLOCK';
   if (s.flank) return compact ? 'FLANKE' : 'FLANKENSCHUTZ';
   if (s.missing) return compact ? '—' : 'FAHRSTRASSE FEHLT';
   if (s.locked) return compact ? 'VERR.' : 'VERRIEGELT';
@@ -60,7 +67,9 @@ function SignalLeverButton({
   return (
     <button
       className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
-      disabled={s.locked || s.missing || (!!s.flank && !signal.enabled)}
+      disabled={
+        s.selfBlock || s.locked || s.missing || (!!s.flank && !signal.enabled)
+      }
       aria-label={`Signalhebel ${signal.id} umlegen`}
       aria-pressed={s.pulled}
       title={leverTitle(signal, s)}

@@ -110,6 +110,10 @@ Die Tafelformen lehnen sich an spätere Signale der Deutschen Bundesbahn an (Hal
 
 Der eingleisige Streckenblock mit Erlaubnisfeld und Rückblock ist dem Felderblock preußischer Strecken nachempfunden: Nur der Bahnhof mit der Erlaubnis darf Züge auf die Strecke lassen, und die Strecke bleibt bis zur Rückblockung durch den Nachbarbahnhof gesperrt. Vereinfacht sind die feste Fahrzeit von 3 Betriebsminuten bis zum Nachbarbahnhof, die stets erteilte Erlaubnis des simulierten Nachbarn und das Fehlen von Blockfeldern, Blockinduktor und Zugmeldeverfahren.
 
+## Blockstelle und selbsttätige Blocksignale (#13)
+
+Preußische Strecken um 1920 wurden mit Felderblock und besetzten Blockstellen in Raumabschnitte geteilt; selbsttätige Blocksignale mit Gleisstromkreisen setzten sich in Deutschland erst später durch. Der Selbstblock der Blockstelle Bk ist daher eine bewusste spielerische Vereinfachung. Die Bedienung von Hand entspricht eher der historischen Blockstelle, jedoch ohne Blockfelder und Zugmeldungen. Die Blocksignale sind einflügelige Formsignale mit Formvorsignal im gleichen verkürzten Abstand wie Vn (250 m statt des Regelbremswegs).
+
 ## Flankenschutz und Zustimmung (#3)
 
 Mechanische Stellwerke sicherten Flanken über Schutzweichen und Gleissperrsignale in den Fahrstraßenverschlüssen; Fahrten über Stellwerksgrenzen erforderten die Zustimmung des Nachbarstellwerks (Zustimmungsabhängigkeit, häufig über Blockfelder). Im Spiel werden Schutzelemente automatisch im Nahbereich ermittelt, und die Zustimmung gilt als erteilt, solange das Element nicht widersprüchlich beansprucht ist; Zustimmungsfelder und Blockinduktoren werden nicht nachgebildet.

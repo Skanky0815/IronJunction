@@ -2,6 +2,7 @@ import type { Command, GameState, Interlocking } from '../shared/types';
 import { LINES } from '../simulation/line-blocks';
 import type { LineId } from '../simulation/line-blocks';
 import { LineBlockField } from './interlocking/LineBlockField';
+import { BlockPostField } from './interlocking/BlockPostField';
 import { hoverHandlers } from './interlocking/hover';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { blockReports, trackBlocks } from '../simulation/blocks';
@@ -121,6 +122,7 @@ export function TrackDetection(props: TrackDetectionProps) {
       <span className="track-detection-title">Freimeldung</span>
       <div className="track-lamps">
         <LineBlockFields {...props} />
+        <BlockPostField state={state} box={box} command={props.command} />
         {reports.map((report) => (
           <TrackLamp
             key={report.block.id}

@@ -7,6 +7,7 @@ import {
   signalHasRoute,
 } from '../simulation/signalling';
 import { signalLabel } from './signal/signal-label';
+import { blockPostState, blockSignalReason } from '../simulation/block-signals';
 import {
   DistantGraphic,
   GroundGraphic,
@@ -65,11 +66,17 @@ export function SignalPreview({
 
 function signalMode(state: GameState, signal: Signal) {
   const automatic = signal.kind === 'distant';
+  const post = signal.blockPost
+    ? blockPostState(state, signal.blockPost)
+    : undefined;
   return {
     automatic,
+    selfBlock: !!post?.automatic,
+    blockReason: post ? blockSignalReason(state, signal) : null,
     locked: signalLocked(state, signal.id),
     missingRoute:
       !automatic &&
+      !post &&
       state.interlockingMode === 'manual' &&
       !signalHasRoute(state, signal.id),
   };

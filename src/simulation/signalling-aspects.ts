@@ -1,3 +1,4 @@
+import { blockSignalAspect } from './block-signals';
 import { trainMainForGround } from './interlocking-system';
 import { associatedGroundSignals } from './prepared-routes';
 import type { GameState, RouteReservation, Signal } from '../shared/types';
@@ -111,6 +112,7 @@ export function signalAspect(s: GameState, id: string): SignalAspect {
   const signal = s.network.signals.find((x) => x.id === id);
   if (!signal) return 'halt';
   if (signal.kind === 'distant') return distantAspect(s, signal);
+  if (signal.blockPost) return blockSignalAspect(s, signal);
   const combinedMain = trainMainForGround(s.network, signal);
   if (combinedMain && signalAspect(s, combinedMain.id) !== 'halt')
     return 'proceed';

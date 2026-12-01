@@ -267,3 +267,23 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.block-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.block-post-mode {
+  padding: 0 5px;
+  height: 18px;
+  border: 1px solid #cbd1bc;
+  border-radius: 3px;
+  background: #f4f2e6;
+  color: #7a4a35;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.block-post-mode.is-automatic {
+  color: #3f6a3a;
+  border-color: #a9c3a0;
+}

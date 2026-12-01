@@ -4,7 +4,7 @@ import type {
   Leg,
   RouteReservation,
 } from '../shared/types';
-import { blockAt, blockTouches } from './blocks';
+import { blockAt, blockTouches, trackBlocks } from './blocks';
 import type { TrackBlock } from './blocks';
 import { occupantsLabel } from './labels';
 import { occupancy } from './track';
@@ -16,12 +16,16 @@ export const LINES = {
     name: 'Strecke Westhafen',
     neighbour: 'Westhafen',
     interlockingId: 'Bw',
+    homeSignal: 'V',
+    edges: ['lead'],
   },
   east: {
     edgeId: 'approachEast',
     name: 'Strecke Lindenau',
     neighbour: 'Lindenau',
     interlockingId: 'Ai',
+    homeSignal: 'N',
+    edges: ['east', 'approachEast'],
   },
 } as const;
 export type LineId = keyof typeof LINES;
@@ -29,6 +33,7 @@ export type LineDirection = LineBlockState['direction'];
 export type LineStatus = {
   id: LineId;
   block: TrackBlock;
+  blocks: TrackBlock[];
   direction: LineDirection;
   state: 'free' | 'reserved' | 'occupied' | 'returning';
   consistIds: string[];
@@ -49,6 +54,29 @@ export function lineBlock(s: GameState, id: LineId) {
   const edge = s.network.edges[LINES[id].edgeId];
   return edge ? blockAt(s.network, edge.id, edge.geometry.length) : undefined;
 }
+function lineRegion(s: GameState, id: LineId) {
+  const home = s.network.signals.find((sig) => sig.id === LINES[id].homeSignal);
+  return LINES[id].edges
+    .filter((edgeId) => s.network.edges[edgeId])
+    .map((edgeId) => ({
+      edgeId,
+      low: home?.position.edgeId === edgeId ? home.position.distance : 0,
+      high: s.network.edges[edgeId].geometry.length,
+    }));
+}
+export function lineBlocksOf(s: GameState, id: LineId) {
+  const region = lineRegion(s, id);
+  return trackBlocks(s.network).filter(
+    (block) =>
+      block.kind === 'track' && region.some((r) => blockTouches(block, r)),
+  );
+}
+function touchesAny(
+  blocks: TrackBlock[],
+  part: { edgeId: string; low: number; high: number },
+) {
+  return blocks.some((block) => blockTouches(block, part));
+}
 function reservationLegs(s: GameState, r: RouteReservation): Leg[] {
   const prepared = s.preparedRoutes.find((p) => p.reservation === r);
   if (prepared) return prepared.path;
@@ -57,12 +85,12 @@ function reservationLegs(s: GameState, r: RouteReservation): Leg[] {
 function routeDirection(
   s: GameState,
   r: RouteReservation,
-  block: TrackBlock,
+  blocks: TrackBlock[],
   path?: Leg[],
 ): LineDirection | null {
   const legs = path ?? reservationLegs(s, r);
   for (const section of r.sections) {
-    if (!blockTouches(block, section)) continue;
+    if (!touchesAny(blocks, section)) continue;
     const leg = legs[section.legIndex];
     if (leg) return leg.direction === 1 ? 'outbound' : 'inbound';
   }
@@ -79,11 +107,12 @@ function lineCondition(
 }
 export function lineStatus(s: GameState, id: LineId): LineStatus {
   const block = lineBlock(s, id)!,
+    blocks = lineBlocksOf(s, id),
     state = lineState(s, id);
   const consistIds = [
     ...new Set(
       occupancy(s)
-        .filter((o) => blockTouches(block, o))
+        .filter((o) => touchesAny(blocks, o))
         .map((o) => o.consistId),
     ),
   ];
@@ -91,11 +120,12 @@ export function lineStatus(s: GameState, id: LineId): LineStatus {
     ...s.reservations,
     ...s.preparedRoutes.map((p) => p.reservation),
   ]
-    .filter((r) => r.sections.some((section) => blockTouches(block, section)))
+    .filter((r) => r.sections.some((section) => touchesAny(blocks, section)))
     .map((r) => r.id);
   return {
     id,
     block,
+    blocks,
     direction: state.direction,
     state: lineCondition(!!state.returning, consistIds, routeIds),
     consistIds,
@@ -131,8 +161,8 @@ export function linePermissionConflict(
 }
 export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
   for (const id of Object.keys(LINES) as LineId[]) {
-    const block = lineBlock(s, id),
-      direction = block && routeDirection(s, r, block, path);
+    const blocks = lineBlocksOf(s, id),
+      direction = blocks.length && routeDirection(s, r, blocks, path);
     if (!direction) continue;
     const conflict = linePermissionConflict(s, id, direction, r.consistId);
     if (conflict) return conflict;
@@ -155,8 +185,8 @@ export function takeLinePermission(
 ) {
   const messages: string[] = [];
   for (const id of Object.keys(LINES) as LineId[]) {
-    const block = lineBlock(s, id),
-      direction = block && routeDirection(s, r, block, path);
+    const blocks = lineBlocksOf(s, id),
+      direction = blocks.length && routeDirection(s, r, blocks, path);
     if (!direction) continue;
     const message = setDirection(s, id, direction);
     if (message) messages.push(message);

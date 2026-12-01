@@ -30,6 +30,12 @@ export function OccupancySection() {
         an. Nach einer Ausfahrt bleibt die Strecke bis zum Rückblock (3
         Betriebsminuten) gesperrt.
       </p>
+      <p>
+        Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
+        stellen sich Bk1 und Bk2 nach Freimeldung selbst und fallen hinter der
+        Zugspitze auf Halt; im Blockstellenfeld lässt sich auf Bedienung von
+        Hand umschalten.
+      </p>
     </Section>
   );
 }
