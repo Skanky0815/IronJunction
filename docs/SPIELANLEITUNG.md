@@ -178,8 +178,8 @@ Die Ladung wird fortlaufend verändert und zusätzlich zur Leermasse in der Besc
 
 1. Oben **Übergabe → Übergabezug G 8.1 anfordern** wählen. Zusätzlich zu den vorhandenen sieben Fahrzeugen entstehen G8.1 und sechs Leerwagen am äußeren Streckenrand bei Lindenau. Pro Umlauf bringt die G8.1 sechs neue Wagen mit eigenen Aufträgen.
 2. Der Streckendienst fährt selbstständig bis fünf Meter vor das erste Einfahrsignal N und hält dort. Die freie Anfahrt endet vor dem Signal und benötigt keine Einfahrterlaubnis.
-3. Erst die gesicherte Einfahrstraße erlaubt die Weiterfahrt als Zugfahrt nach Übergabe III. Dort kuppelt die G8.1 die Wagen ab und fährt als Rangierfahrt über den Westkopf heraus.
-4. Danach setzt die G8.1 über das freie Durchfahrgleis wieder auf die östliche Strecke um. Die T3 sollte dazu die Westzufahrt räumen, z. B. in die Lokstation fahren und ihre Fahrstraße auflösen.
+3. Erst die gesicherte Einfahrstraße erlaubt die Weiterfahrt als Zugfahrt nach Übergabe III. Dort kuppelt die G8.1 die Wagen ab und fährt als Rangierfahrt (Sp4w) über den Westkopf bis vor das Gleissperrsignal SpDw.
+4. Danach setzt die G8.1 als Rangierfahrt (SpW) über Gleis 1 bis an die Halttafel vor P1 um und fährt erst von dort als Zugfahrt über P1 auf die östliche Strecke aus. Im manuellen Stellwerk sperrst du dafür nacheinander die Rangierstraßen Sp4w und SpW sowie die Ausfahrt P1. Die T3 sollte dazu die Westzufahrt räumen, z. B. in die Lokstation fahren und ihre Fahrstraße auflösen.
 
 Zwischen Zustellung und Abholung wartet die G8.1 außerhalb des sichtbaren Netzes und versperrt die Personenstrecke nicht. **G 8.1 anzeigen** vergrößert die aktuelle Lokposition; die Übergabeseite zeigt den Wartegrund.
 

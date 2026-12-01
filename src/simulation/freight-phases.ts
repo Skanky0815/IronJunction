@@ -75,15 +75,32 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   quiet(s, { type: 'split', consistId: c.id, after: 1 });
   freightPhase(s, 'clearingWest');
 }
+function westClearStop(s: GameState) {
+  const { position } = s.network.signals.find((sig) => sig.id === 'SpDw')!;
+  return position.distance - position.direction * 5;
+}
+function runAroundStop(s: GameState) {
+  return stopBoard(s.network, 'g1', 1, ['stop'])!.position.distance;
+}
+function atStop(p: Front, edgeId: string, distance: number) {
+  return p.edgeId === edgeId && Math.abs(p.distance - distance) < 0.1;
+}
 function clearWestHead(s: GameState, c: Consist, p: Front) {
-  if (p.edgeId === 'west' && Math.abs(p.distance - 80) < 0.1) {
+  const stop = westClearStop(s);
+  if (atStop(p, 'west', stop)) {
     quiet(s, { type: 'reverse', consistId: c.id });
     freightPhase(s, 'returnEast');
-  } else dispatch(s, c, 'west', 80, 'shunt');
+  } else dispatch(s, c, 'west', stop, 'shunt');
+}
+function runAround(s: GameState, c: Consist, p: Front) {
+  const stop = runAroundStop(s);
+  if (c.movementMode === 'shunt' && !atStop(p, 'g1', stop))
+    dispatch(s, c, 'g1', stop, 'shunt');
+  else dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
 }
 function returnEast(s: GameState, c: Consist, p: Front) {
   if (!atLineEndEast(s, p)) {
-    dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+    runAround(s, c, p);
     return;
   }
   if (!archiveTraffic(s, c, 'east')) {
