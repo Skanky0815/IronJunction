@@ -115,7 +115,9 @@ it('hält die T11 bei belegtem Einfahrbereich zurück und setzt nach Räumung fo
   for (let i = 0; i < 2000; i++) tick(s);
   expect(s.passenger!.phase).toBe('scheduled');
   expect(c.offstage).toBe('west');
-  expect(s.passenger!.waitReason).toContain('Westliche Strecke');
+  expect(s.passenger!.waitReason).toContain(
+    'Strecke Westhafen: besetzt durch T 3',
+  );
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
   applyCommand(s, {
     type: 'move',

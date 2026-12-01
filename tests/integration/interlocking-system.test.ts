@@ -108,7 +108,7 @@ it('migriert v10 samt vorbereiteter Fahrstraße und alten Ai-Zuordnungen ohne Po
   const positions = structuredClone(s.consists);
   const old = { ...s, version: 10 };
   const loaded = validateSave(old);
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   expect(loaded.consists).toEqual(positions);
   expect(loaded.preparedRoutes.map((p) => p.signalId)).toEqual(['N']);
   expect(loaded.network.interlockings.map((box) => box.id)).toEqual([
@@ -170,7 +170,7 @@ it('migriert v11 mit alter durchgehender N-Vorbereitung zu N–F ohne Fahrzeugve
   oldUnifiedEast(s);
   s.preparedRoutes = [buildPreparedRoute(s, 'N', 'g1', 300)];
   const loaded = validateSave({ ...s, version: 11 });
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   expect(loaded.consists).toEqual(s.consists);
   expect(loaded.preparedRoutes[0].edgeId).toBe('de');
   expect(loaded.preparedRoutes[0].distance).toBe(60);

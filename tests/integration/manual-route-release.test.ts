@@ -116,7 +116,7 @@ it('migriert v19-Spielstände ohne befahrene Fahrstraßen nach v21 und weist man
     before = structuredClone(old);
   const loaded = validateSave(old);
   expect(old).toEqual(before);
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   expect(loaded.preparedRoutes).toEqual(s.preparedRoutes);
   const bad = structuredClone(old);
   (bad.preparedRoutes[0] as { usedBy?: string }).usedBy = 'c1';

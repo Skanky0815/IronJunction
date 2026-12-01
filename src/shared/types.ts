@@ -244,12 +244,21 @@ export type PreparedRoute = {
   // locked after its passage until the player releases it (#21).
   usedBy?: string;
 };
+// Line block towards a neighbouring station (#2). The permission direction is
+// held by one end; after an outbound train has left the boundary the block
+// stays occupied until the neighbour returns it (Rückblock).
+export type LineBlockState = {
+  id: 'west' | 'east';
+  direction: 'inbound' | 'outbound';
+  returning: { consistId: string; releaseAt: number } | null;
+};
 export type GameState = {
   passenger?: PassengerTraffic;
+  lineBlocks: LineBlockState[];
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 21;
+  version: 22;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -270,6 +279,11 @@ export type Command =
   | { type: 'speed'; speed: number }
   | { type: 'pause' }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
+  | {
+      type: 'requestLinePermission';
+      lineId: 'west' | 'east';
+      direction: 'inbound' | 'outbound';
+    }
   | { type: 'cargo'; consistId: string }
   | { type: 'requestFreight' }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }

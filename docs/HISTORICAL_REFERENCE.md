@@ -105,3 +105,7 @@ Mechanische Stellwerke preußischer Bauart besaßen um 1920 in der Regel keine e
 ## Halttafeln, Rangierhalttafeln und Prellböcke (#22)
 
 Die Tafelformen lehnen sich an spätere Signale der Deutschen Bundesbahn an (Halttafel mit „H“, Rangierhalttafel Ra 10 mit schwarzem Halbkreis, Schutzhaltsignal Sh 2 am Prellbock). Für preußische Bahnhöfe um 1920 sind Haltepunkte und Rangiergrenzen in dieser einheitlichen Form nicht belegt; sie wurden häufig örtlich angeordnet oder durch Merkzeichen und Dienstanweisungen geregelt. Die Tafeln sind daher eine bewusste Spielvereinfachung, die Haltepunkte und Rangiergrenzen sichtbar macht.
+
+## Streckenblock, Erlaubnis und Rückblock (#2)
+
+Der eingleisige Streckenblock mit Erlaubnisfeld und Rückblock ist dem Felderblock preußischer Strecken nachempfunden: Nur der Bahnhof mit der Erlaubnis darf Züge auf die Strecke lassen, und die Strecke bleibt bis zur Rückblockung durch den Nachbarbahnhof gesperrt. Vereinfacht sind die feste Fahrzeit von 3 Betriebsminuten bis zum Nachbarbahnhof, die stets erteilte Erlaubnis des simulierten Nachbarn und das Fehlen von Blockfeldern, Blockinduktor und Zugmeldeverfahren.

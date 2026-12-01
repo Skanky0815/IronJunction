@@ -6,12 +6,15 @@ import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
   GameState,
+  Leg,
   RouteReservation,
   Switch,
   TrackCrossing,
 } from '../shared/types';
 import { COUPLER_GAP, consistLength, occupancy } from './track';
 import { blockTouches, trainRouteObstruction } from './blocks';
+import { lineConflict, takeLinePermission } from './line-blocks';
+import { emit } from './engine';
 import { occupantsLabel, routeLabel } from './labels';
 export const SWITCH_CLEARANCE = 5;
 export function allReservations(s: GameState) {
@@ -260,8 +263,9 @@ export function reservationConflict(
 export function admissionConflict(
   s: GameState,
   r: RouteReservation,
+  path?: Leg[],
 ): string | null {
-  const conflict = reservationConflict(s, r);
+  const conflict = reservationConflict(s, r) ?? lineConflict(s, r, path);
   if (conflict || r.mode !== 'train') return conflict;
   const block = trainRouteObstruction(s, r);
   if (!block) return null;
@@ -325,8 +329,11 @@ export function acquireReservation(s: GameState, c: Consist, prepared = false) {
       ),
     },
     reservation,
+    c.path,
   );
   if (conflict) throw Error(conflict);
+  for (const message of takeLinePermission(s, reservation, c.path))
+    emit(s, message);
   // Automatic interlocking: the movement takes the prepared route over and
   // releases it progressively. Manual interlocking: the route stays locked
   // as used route until the player releases it (#21).

@@ -516,7 +516,11 @@ export function createWorld(): GameState {
   for (const order of orders)
     syncCargoVehicle(vehicles[order.vehicleId], order);
   return {
-    version: 21,
+    version: 22,
+    lineBlocks: [
+      { id: 'east', direction: 'inbound', returning: null },
+      { id: 'west', direction: 'inbound', returning: null },
+    ],
     preparedRoutes: [],
     interlockingMode: 'manual',
     orders,

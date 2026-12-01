@@ -1,6 +1,6 @@
 # Entwicklungsphasen
 
-- **Phase 0 – Foundation:** umgesetzt: Strict TypeScript, Vite, React, PixiJS 8/WebGL, Worker, fester Takt, Commands/Snapshots/Events, Kamera, Testinfrastruktur, Format v21 mit bekannten v1–v20-Migrationen und lokale Speicherung.
+- **Phase 0 – Foundation:** umgesetzt: Strict TypeScript, Vite, React, PixiJS 8/WebGL, Worker, fester Takt, Commands/Snapshots/Events, Kamera, Testinfrastruktur, Format v22 mit bekannten v1–v21-Migrationen und lokale Speicherung.
 - **Phase 1 – Infrastructure:** Slice umgesetzt: vorbereiteter Graph, zusammengesetzte tangentiale Bögen, adaptive Kurvenlängen, Radiusprüfung, Zungen/Herzstücke/Radlenker, neun Weichen und beidseitige Gleisharfe, getrennte Industrie-Stumpfgleise ohne Werkskreuzung, Inspektion und gerichtete Wegfindung. Offen: Gleiseditor, Klothoiden, DKW/EKW, Baukosten, Elektrifizierung und Streckenklassen.
 - **Phase 2 – Rolling Stock:** Slice umgesetzt: persistente T3 und sechs zeitgenössische Güterwagen, geordnete Verbände, Belegungen, Bewegung, massenabhängige Beschleunigung, endlicher Bremsweg und Richtungswechsel. Offen: Beschaffung, detaillierte Haftungs-/Bremsphysik, mehrere beschaffbare Lokomotiven.
 - **Phase 3 – Shunting:** Slice umgesetzt: Kuppeln, Teilen, Ziehen, Schieben und Abstellen. Offen: zusammengesetzte Rangieraufträge, automatisiertes Umsetzen und umfassende Mehrzug-Disposition.

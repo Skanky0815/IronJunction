@@ -1,3 +1,9 @@
+import {
+  lineConflict,
+  requestLinePermission,
+  takeLinePermission,
+  tickLineBlocks,
+} from './line-blocks';
 import { limitAhead, limitMessage } from './stop-markers';
 import { associatedGroundSignals } from './prepared-routes';
 import { detectRoute } from './detected-routes';
@@ -166,10 +172,18 @@ export function applyCommand(
       // Occupied blocks do not prevent locking the route (#16 follow-up):
       // only overlapping vehicles, turnout areas and routes do. The main
       // signal of a train route then stays at Halt until its blocks are free.
-      const conflict = reservationConflict(s, route.reservation);
+      const conflict =
+        reservationConflict(s, route.reservation) ??
+        lineConflict(s, route.reservation, route.path);
       if (conflict) throw Error(conflict);
-      const notice = admissionConflict(s, route.reservation);
+      const notice = admissionConflict(s, route.reservation, route.path);
       s.preparedRoutes.push(route);
+      for (const message of takeLinePermission(
+        s,
+        route.reservation,
+        route.path,
+      ))
+        emit(s, message);
       s.network.signals.find((sig) => sig.id === command.signalId)!.enabled =
         false;
       for (const sig of associatedGroundSignals(s, command.signalId))
@@ -203,10 +217,18 @@ export function applyCommand(
           command.edgeId,
           command.distance,
         );
-        const conflict = reservationConflict(s, route.reservation);
+        const conflict =
+          reservationConflict(s, route.reservation) ??
+          lineConflict(s, route.reservation, route.path);
         if (conflict) throw Error(conflict);
-        const notice = admissionConflict(s, route.reservation);
+        const notice = admissionConflict(s, route.reservation, route.path);
         s.preparedRoutes.push(route);
+        for (const message of takeLinePermission(
+          s,
+          route.reservation,
+          route.path,
+        ))
+          emit(s, message);
         emit(
           s,
           `${route.id}: Signal ${route.signalId} → ${s.network.edges[route.edgeId].name} festgelegt.${notice ? ` Hinweis: ${blockedRouteHint(s, route.signalId, notice)}` : ''}`,
@@ -239,6 +261,18 @@ export function applyCommand(
       if (![1, 2, 4, 8].includes(command.speed))
         throw Error('Ungültige Geschwindigkeit.');
       s.speed = command.speed;
+      return;
+    }
+    if (command.type === 'requestLinePermission') {
+      if (!['west', 'east'].includes(command.lineId))
+        throw Error('Unbekannte Strecke.');
+      if (!['inbound', 'outbound'].includes(command.direction))
+        throw Error('Ungültige Erlaubnisrichtung.');
+      emit(
+        s,
+        requestLinePermission(s, command.lineId, command.direction),
+        'success',
+      );
       return;
     }
     if (command.type === 'interlockingMode') {
@@ -763,6 +797,7 @@ export function applyCommand(
 export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
+  for (const message of tickLineBlocks(s)) emit(s, message, 'success');
   for (const message of tickCargo(s, dt)) emit(s, message, 'success');
   for (const c of s.consists) {
     if (c.service) {

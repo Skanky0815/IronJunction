@@ -1,5 +1,6 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
+import { lineConflict } from '../simulation/line-blocks';
 import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
 import {
   admissionConflict,
@@ -69,11 +70,12 @@ export function RoutePreparation({
             existing || active
               ? null
               : current
-                ? reservationConflict(state, current.reservation)
+                ? (reservationConflict(state, current.reservation) ??
+                  lineConflict(state, current.reservation, current.path))
                 : `Weichenlage nicht eingestellt${misaligned.length ? `: ${misaligned.join(', ')} umlegen` : ''}`;
           const notice =
             !reason && !existing && !active && current
-              ? admissionConflict(state, current.reservation)
+              ? admissionConflict(state, current.reservation, current.path)
               : null;
           const hint = notice
             ? blockedRouteHint(state, route.signalId, notice)

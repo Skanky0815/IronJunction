@@ -2,6 +2,12 @@ import type { Command, Consist, GameState } from '../shared/types';
 import { applyCommand, emit } from './engine';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
+import {
+  lineState,
+  linePermissionConflict,
+  startReturn,
+  takeInboundPermission,
+} from './line-blocks';
 import { blockAt, blockState } from './blocks';
 
 export const TRAFFIC_TURNAROUND = 120;
@@ -42,7 +48,14 @@ export function entryBlock(s: GameState, side: 'east' | 'west') {
 export function entryClear(s: GameState, side: 'east' | 'west') {
   const block = entryBlock(s, side);
   if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
-  return blockState(s, block) === 'free';
+  return blockState(s, block) === 'free' && !lineState(s, side).returning;
+}
+// Waiting reason shown while a visiting train cannot enter from this side.
+export function entryWaitReason(s: GameState, side: 'east' | 'west') {
+  return (
+    linePermissionConflict(s, side, 'inbound') ??
+    `${side === 'east' ? 'Östliche' : 'Westliche'} Strecke ist noch belegt oder reserviert.`
+  );
 }
 export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
   if (
@@ -55,6 +68,8 @@ export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
     )
   )
     return false;
+  const permission = takeInboundPermission(s, side);
+  if (permission) emit(s, permission);
   delete c.offstage;
   delete c.plan;
   c.path = [
@@ -89,6 +104,8 @@ export function archiveTraffic(
     return false;
   c.offstage = side;
   delete c.plan;
+  // The train is on the line to the neighbour now: Rückblock pending.
+  startReturn(s, side, c.id);
   return true;
 }
 export function releaseTraffic(s: GameState, c: Consist) {

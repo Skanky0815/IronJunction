@@ -257,7 +257,7 @@ it('migriert aktive v6-Reservierungen ohne Positionssprung und setzt determinist
     loaded = validateSave(raw);
   expect(raw).toEqual(before);
   expect(loaded.consists).toEqual(s.consists);
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   const copy = validateSave(loaded);
   for (let i = 0; i < 1000; i++) {
     tick(loaded);

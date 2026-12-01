@@ -64,7 +64,12 @@ export function InterlockingPanel({
             </button>
           ))}
         </nav>
-        <TrackDetection state={state} box={box} onHover={onBlockHover} />
+        <TrackDetection
+          state={state}
+          box={box}
+          command={command}
+          onHover={onBlockHover}
+        />
         {routes.length > 0 && (
           <div className="interlocking-routes">
             {routes.map((r) => {

@@ -231,7 +231,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       head = s.consists[0].head;
     const loaded = validateSave(old);
     expect(old).toEqual(original);
-    expect(loaded.version).toBe(21);
+    expect(loaded.version).toBe(22);
     expect(loaded.consists[0].head).toBe(head);
     expect(loaded.consists[0].movementMode).toBe('train');
     expect(loaded.reservations[0]).toEqual(

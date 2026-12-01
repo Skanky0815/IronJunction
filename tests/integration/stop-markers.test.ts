@@ -149,7 +149,7 @@ it('migriert v20-Stände ohne Gleismarker nach v21 und weist veränderte Marker 
   const before = structuredClone(old);
   const loaded = validateSave(old);
   expect(old).toEqual(before);
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   expect(loaded.network.stopMarkers).toEqual(s.network.stopMarkers);
   const moved = structuredClone(s);
   moved.network.stopMarkers[0].position.distance += 1;

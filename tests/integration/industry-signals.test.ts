@@ -114,7 +114,7 @@ it('migriert eine aktive v12-Zugfahrt mit Wagen unverändert und ergänzt die Sp
     before = structuredClone(raw);
   const loaded = validateSave(raw);
   expect(raw).toEqual(before);
-  expect(loaded.version).toBe(21);
+  expect(loaded.version).toBe(22);
   expect(loaded.consists).toEqual(s.consists);
   expect(loaded.reservations[0].mode).toBe('train');
   expect(

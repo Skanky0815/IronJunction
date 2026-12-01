@@ -1499,3 +1499,22 @@ test('interlocking shows track occupancy lamps with occupants and highlights the
     path: test.info().outputPath('track-detection.png'),
   });
 });
+
+test('line block field in Bw shows permission and requests it from Westhafen (#2)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.getByRole('button', { name: /^Bw / }).click();
+  const field = page.getByTestId('line-block-west');
+  await expect(field).toHaveAttribute('data-state', 'free');
+  await expect(field).toHaveAttribute('data-direction', 'inbound');
+  await field
+    .getByRole('button', {
+      name: 'Erlaubnis für Ausfahrt nach Westhafen anfragen',
+      exact: true,
+    })
+    .click();
+  await expect(field).toHaveAttribute('data-direction', 'outbound');
+  await expect(field).toHaveAttribute('title', /Ausfahrt nach Westhafen/);
+});

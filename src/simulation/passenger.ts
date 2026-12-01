@@ -8,6 +8,7 @@ import {
   archiveTraffic,
   dispatchTraffic,
   enterTraffic,
+  entryWaitReason,
   releaseTraffic,
   trafficWait,
   TRAFFIC_TURNAROUND,
@@ -94,12 +95,7 @@ export function tickPassenger(s: GameState, dt: number) {
     if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
     const side = p.direction === 'westbound' ? 'east' : 'west';
     if (!enterTraffic(s, c, side)) {
-      trafficWait(
-        s,
-        p,
-        'Personenzug',
-        `${side === 'east' ? 'Östliche' : 'Westliche'} Strecke ist noch belegt oder reserviert.`,
-      );
+      trafficWait(s, p, 'Personenzug', entryWaitReason(s, side));
       return;
     }
     c.vehicleIds = [

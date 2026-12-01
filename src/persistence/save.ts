@@ -1,3 +1,4 @@
+import { LINE_TRAVEL_TIME } from '../simulation/line-blocks';
 import { detectRoute } from '../simulation/detected-routes';
 import { buildPreparedRoute } from '../simulation/prepared-routes';
 import { archiveTraffic } from '../simulation/traffic';
@@ -415,7 +416,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 21;
+    s.version = 22;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -542,7 +543,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 21;
+    s.version = 22;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -642,7 +643,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 21;
+    s.version = 22;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -662,17 +663,22 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 21;
-  }
-  if (previousVersion === 19 || previousVersion === 20) {
-    // v20 adds used routes of the manual interlocking (`usedBy`),
-    // v21 adds trackside stop markers to the network (added below).
-    if (previousVersion === 19 && s.preparedRoutes?.some((p) => 'usedBy' in p))
-      throw Error('Ungültige vorbereitete Fahrstraße.');
-    s.version = 21;
+    s.version = 22;
   }
   if (
-    s.version !== 21 &&
+    previousVersion === 19 ||
+    previousVersion === 20 ||
+    previousVersion === 21
+  ) {
+    // v20 adds used routes of the manual interlocking (`usedBy`),
+    // v21 adds trackside stop markers to the network (added below),
+    // v22 adds line blocks with permission and Rückblock (added below).
+    if (previousVersion === 19 && s.preparedRoutes?.some((p) => 'usedBy' in p))
+      throw Error('Ungültige vorbereitete Fahrstraße.');
+    s.version = 22;
+  }
+  if (
+    s.version !== 22 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
@@ -737,7 +743,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 21;
+    s.version = 22;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -781,11 +787,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 21;
+    s.version = 22;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 21;
+    s.version = 22;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -801,7 +807,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 21;
+  if (previousVersion === 9) s.version = 22;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -868,6 +874,8 @@ export function validateSave(value: unknown): GameState {
       events: eventsTemplate,
       reservations: [reservationTemplate],
       preparedRoutes: [{}],
+      // Line blocks (incl. a pending Rückblock) are validated below.
+      lineBlocks: [{ id: '', direction: '' }],
     })
   )
     throw Error('Unvollständiger Spielstand.');
@@ -1089,6 +1097,41 @@ export function validateSave(value: unknown): GameState {
       )
         throw Error('Warteziel fehlt.');
     }
+  }
+  // Line blocks (v22). Older saves start with inbound permission and no
+  // pending Rückblock; trains on the visible line track keep their routes.
+  if (typeof previousVersion === 'number' && previousVersion <= 21)
+    s.lineBlocks = [
+      { id: 'east', direction: 'inbound', returning: null },
+      { id: 'west', direction: 'inbound', returning: null },
+    ];
+  if (
+    !Array.isArray(s.lineBlocks) ||
+    s.lineBlocks.length !== 2 ||
+    s.lineBlocks[0]?.id !== 'east' ||
+    s.lineBlocks[1]?.id !== 'west'
+  )
+    throw Error('Ungültige Streckenblöcke.');
+  for (const line of s.lineBlocks) {
+    if (
+      !['inbound', 'outbound'].includes(line.direction) ||
+      Object.keys(line).sort().join() !== 'direction,id,returning'
+    )
+      throw Error('Ungültiger Streckenblock.');
+    if (line.returning === null) continue;
+    const r = line.returning,
+      train = s.consists.find((c) => c.id === r?.consistId);
+    if (
+      typeof r !== 'object' ||
+      Object.keys(r).sort().join() !== 'consistId,releaseAt' ||
+      !Number.isFinite(r.releaseAt) ||
+      r.releaseAt < s.time - 1e-6 ||
+      r.releaseAt > s.time + LINE_TRAVEL_TIME + 1e-6 ||
+      line.direction !== 'outbound' ||
+      !train ||
+      train.offstage !== line.id
+    )
+      throw Error('Ungültiger Rückblock.');
   }
   const preparedIds = new Set<string>();
   for (const p of s.preparedRoutes) {
@@ -1460,7 +1503,7 @@ export function validateSave(value: unknown): GameState {
   }
   if (previousVersion === 17 || previousVersion === 18) {
     s.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Bw';
-    s.version = 21;
+    s.version = 22;
     s.network.interlockings = structuredClone(
       currentBase.network.interlockings,
     );
@@ -1518,7 +1561,7 @@ export function validateSave(value: unknown): GameState {
       s.network.turnouts = buildTurnouts(s.network);
       s.network.crossings = findCrossings(s.network);
     }
-    s.version = 21;
+    s.version = 22;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );

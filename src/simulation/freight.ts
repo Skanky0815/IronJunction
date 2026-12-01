@@ -11,6 +11,7 @@ import {
   dispatchTraffic,
   approachSignal,
   entryClear,
+  entryWaitReason,
   enterTraffic,
   archiveTraffic,
   TRAFFIC_TURNAROUND,
@@ -228,7 +229,7 @@ export function tickFreight(s: GameState, dt: number) {
   const c = s.consists.find((c) => c.id === f.consistId)!;
   if (f.phase === 'scheduled') {
     if (!enterTraffic(s, c, 'east')) {
-      waiting(s, 'Östliche Strecke ist noch belegt oder reserviert.');
+      waiting(s, entryWaitReason(s, 'east'));
       return;
     }
     f.nextDue = s.time + f.interval;
@@ -250,7 +251,7 @@ export function tickFreight(s: GameState, dt: number) {
       return;
     }
     if (!entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
-      waiting(s, 'Östliche Strecke ist noch belegt oder reserviert.');
+      waiting(s, entryWaitReason(s, 'east'));
       return;
     }
   }
