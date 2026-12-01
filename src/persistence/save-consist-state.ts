@@ -1,0 +1,101 @@
+import type { Consist, GameState, Signal } from '../shared/types';
+import { locate, occupancy } from '../simulation/track';
+import { shape } from './save-shape';
+
+type SignalWait = NonNullable<Consist['signalWait']>;
+
+function invalidOffstage(s: GameState, c: Consist) {
+  return (
+    !['east', 'west'].includes(c.offstage!) ||
+    c.target !== null ||
+    c.speed !== 0 ||
+    c.acceleration !== 0 ||
+    c.plan ||
+    c.service ||
+    c.signalWait ||
+    s.reservations.some((r) => r.consistId === c.id)
+  );
+}
+
+function validateOffstage(s: GameState, c: Consist) {
+  if (c.offstage === undefined) return;
+  if (invalidOffstage(s, c))
+    throw Error('Ungültiger Verband außerhalb der Betriebsstelle.');
+  const edgeId = c.offstage === 'east' ? 'approachEast' : 'lead';
+  const parts = occupancy({ ...s, consists: [{ ...c, offstage: undefined }] });
+  if (
+    parts.some(
+      (o) =>
+        o.edgeId !== edgeId ||
+        o.low < s.network.edges[edgeId].geometry.length - 220,
+    )
+  )
+    throw Error('Außengrenze noch nicht vollständig geräumt.');
+  if (!s.freight && !s.passenger) throw Error('Unbekannter externer Verband.');
+}
+
+function validateJourney(s: GameState, c: Consist) {
+  if (!c.journey) return;
+  if (
+    !shape(c.journey, { edgeId: '', distance: 0 }) ||
+    !s.network.edges[c.journey.edgeId] ||
+    c.journey.distance < 0 ||
+    c.journey.distance > s.network.edges[c.journey.edgeId].geometry.length ||
+    c.offstage ||
+    !c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive')
+  )
+    throw Error('Ungültiger laufender Fahrauftrag.');
+}
+
+function invalidSignalWait(
+  s: GameState,
+  c: Consist,
+  w: SignalWait,
+  sig: Signal | undefined,
+) {
+  return (
+    !shape(w, { signalId: '', edgeId: '', distance: 0 }) ||
+    !sig ||
+    sig.kind === 'distant' ||
+    !s.network.edges[w.edgeId] ||
+    w.distance < 0 ||
+    w.distance > s.network.edges[w.edgeId].geometry.length ||
+    c.stopReason !== 'signal' ||
+    (c.movementMode === 'shunt' && sig.kind === 'semaphore')
+  );
+}
+
+function validateSignalStop(s: GameState, c: Consist, sig: Signal) {
+  const stop = locate(s.network, c.path, c.target ?? c.head);
+  const gap = (sig.position.distance - stop.distance) * sig.position.direction;
+  if (
+    stop.edgeId !== sig.position.edgeId ||
+    stop.direction !== sig.position.direction ||
+    gap < -1e-5 ||
+    gap > 5 + 1e-5 ||
+    (c.target !== null && Math.abs(gap - 5) > 1e-5)
+  )
+    throw Error('Signalhalt außerhalb des Haltepunkts.');
+}
+
+function validateSignalWait(s: GameState, c: Consist) {
+  if (!c.signalWait) return;
+  const w = c.signalWait,
+    sig = s.network.signals.find((sig) => sig.id === w.signalId);
+  if (invalidSignalWait(s, c, w, sig))
+    throw Error('Ungültiges Warten vor Signal.');
+  validateSignalStop(s, c, sig!);
+  if (
+    c.target === null &&
+    (!c.plan || c.plan.edgeId !== w.edgeId || c.plan.distance !== w.distance)
+  )
+    throw Error('Warteziel fehlt.');
+}
+
+export function validateConsistStates(s: GameState) {
+  for (const c of s.consists) {
+    validateOffstage(s, c);
+    validateJourney(s, c);
+    validateSignalWait(s, c);
+  }
+}

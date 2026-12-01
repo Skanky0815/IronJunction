@@ -1,0 +1,154 @@
+import type { GameState, RouteReservation, Vehicle } from '../shared/types';
+import {
+  createWorld,
+  visitingFleet,
+  passengerFleet,
+} from '../simulation/world';
+
+export type SaveContext = {
+  s: GameState;
+  base: GameState;
+  knownVehicles: Record<string, Vehicle>;
+};
+
+export function shape(value: unknown, template: unknown): boolean {
+  if (typeof template === 'number')
+    return typeof value === 'number' && Number.isFinite(value);
+  if (template === null)
+    return (
+      value === null || (typeof value === 'number' && Number.isFinite(value))
+    );
+  if (typeof template !== 'object') return typeof value === typeof template;
+  if (Array.isArray(template))
+    return Array.isArray(value) && value.every((x) => shape(x, template[0]));
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(template as Record<string, unknown>).every(([k, v]) =>
+    shape((value as Record<string, unknown>)[k], v),
+  );
+}
+
+export const reservationTemplate: RouteReservation = {
+  released: false,
+  mode: 'shunt',
+  id: '',
+  phase: 'active',
+  consistId: '',
+  start: 0,
+  headAtStart: 0,
+  end: 0,
+  sections: [{ edgeId: '', legIndex: 0, low: 0, high: 0, releaseAt: 0 }],
+  switches: [{ switchId: '', branch: '', releaseAt: 0 }],
+  crossings: [{ crossingId: '', releaseAt: 0 }],
+  signals: [{ signalId: '', passAt: 0, releaseAt: 0 }],
+};
+
+function knownFleet(s: GameState, base: GameState) {
+  const knownVehicles = { ...base.vehicles };
+  if (s.freight) {
+    if (
+      !Number.isInteger(s.freight.visit) ||
+      s.freight.visit < 1 ||
+      s.freight.visit > 10000 ||
+      !Array.isArray(s.freight.history)
+    )
+      throw Error('Ungültiger Übergabeumlauf.');
+    for (let i = 1; i <= s.freight.visit; i++)
+      Object.assign(knownVehicles, visitingFleet(base.vehicles, i));
+  }
+  if (s.passenger) Object.assign(knownVehicles, passengerFleet(base.vehicles));
+  return knownVehicles;
+}
+
+export function createSaveContext(value: unknown): SaveContext {
+  const base = createWorld();
+  const s = structuredClone(value) as GameState;
+  return { s, base, knownVehicles: knownFleet(s, base) };
+}
+
+function vehicleTemplates(knownVehicles: Record<string, Vehicle>) {
+  return Object.fromEntries(
+    Object.entries(knownVehicles).map(([id, v]) => {
+      const copy: Partial<typeof v> = { ...v };
+      delete copy.destination;
+      delete copy.orderId;
+      return [id, copy];
+    }),
+  );
+}
+
+const orderTemplate = {
+  id: '',
+  vehicleId: '',
+  site: '',
+  operation: '',
+  commodity: '',
+  amount: 0,
+  duration: 0,
+  remaining: 0,
+  phase: '',
+};
+
+function networkTemplate(base: GameState) {
+  return {
+    ...base.network,
+    turnouts: base.network.turnouts.map((t) => ({ ...t, clearance: {} })),
+    signals: base.network.signals.map((s) => ({
+      id: s.id,
+      name: s.name,
+      kind: s.kind,
+      position: s.position,
+      interlockingId: s.interlockingId,
+      enabled: s.enabled,
+    })),
+  };
+}
+
+export function validateStructure({ s, base, knownVehicles }: SaveContext) {
+  const template = {
+    ...base,
+    vehicles: vehicleTemplates(knownVehicles),
+    orders: [orderTemplate],
+    network: networkTemplate(base),
+    events: [{ id: 0, time: 0, message: '', kind: '' }],
+    reservations: [reservationTemplate],
+    preparedRoutes: [{}],
+    lineBlocks: [{ id: '', direction: '' }],
+  };
+  if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
+}
+
+export function validateNetwork({ s, base }: SaveContext) {
+  if (JSON.stringify(s.network) === JSON.stringify(base.network)) return;
+  const copy = structuredClone(s.network);
+  for (const sw of copy.switches) {
+    const original = base.network.switches.find((x) => x.id === sw.id);
+    if (!original || !sw.branches.includes(sw.active))
+      throw Error('Ungültige Weiche.');
+    sw.active = original.active;
+  }
+  for (const signal of copy.signals) {
+    const reference = base.network.signals.find((x) => x.id === signal.id);
+    if (!reference) throw Error('Unbekanntes Signal.');
+    signal.enabled = reference.enabled;
+  }
+  if (JSON.stringify(copy) !== JSON.stringify(base.network))
+    throw Error('Unbekannte Gleisnetzversion.');
+}
+
+export function validateParameters({ s }: SaveContext) {
+  if (
+    !['automatic', 'manual'].includes(s.interlockingMode) ||
+    ![1, 2, 4, 8].includes(s.speed) ||
+    s.time < 0 ||
+    !Number.isInteger(s.seed) ||
+    !Number.isInteger(s.nextId) ||
+    !s.events.length ||
+    s.events.some(
+      (e) =>
+        !['info', 'success', 'warning'].includes(e.kind) ||
+        !Number.isInteger(e.id) ||
+        e.id >= s.nextId,
+    )
+  )
+    throw Error('Ungültige Simulationsparameter.');
+}

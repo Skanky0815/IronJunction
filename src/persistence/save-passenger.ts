@@ -1,0 +1,88 @@
+import type { Consist, GameState, PassengerTraffic } from '../shared/types';
+import { occupancy } from '../simulation/track';
+import { shape } from './save-shape';
+
+const passengerTemplate = {
+  enabled: true,
+  interval: 0,
+  nextDue: 0,
+  availableAt: 0,
+  visit: 0,
+  completedVisits: 0,
+  stops: 0,
+  direction: '',
+  phase: '',
+  consistId: '',
+  dwellRemaining: 0,
+  cooldown: 0,
+  waitReason: '',
+};
+
+const passengerPhases = [
+  'scheduled',
+  'approaching',
+  'atSignal',
+  'arriving',
+  'boarding',
+  'departing',
+];
+
+const coachIds = ['personenwagen-1', 'personenwagen-2', 'personenwagen-3'];
+
+function invalidTimetable(p: PassengerTraffic) {
+  return (
+    !shape(p, passengerTemplate) ||
+    !Number.isInteger(p.interval) ||
+    p.interval < 60 ||
+    p.interval > 7200 ||
+    p.nextDue < 0 ||
+    p.availableAt < 0 ||
+    ![p.visit, p.completedVisits, p.stops].every(Number.isInteger) ||
+    p.completedVisits < 0 ||
+    p.completedVisits > p.stops ||
+    p.stops > p.visit ||
+    p.visit - p.completedVisits > 1
+  );
+}
+
+function invalidSchedule(p: PassengerTraffic, c: Consist | undefined) {
+  return (
+    invalidTimetable(p) ||
+    !['eastbound', 'westbound'].includes(p.direction) ||
+    !passengerPhases.includes(p.phase) ||
+    p.dwellRemaining < 0 ||
+    p.dwellRemaining > 60 ||
+    p.cooldown < 0 ||
+    p.cooldown > 2 ||
+    !c ||
+    JSON.stringify(c.vehicleIds) !== JSON.stringify(['t11-01', ...coachIds])
+  );
+}
+
+function boardingOutsidePlatform(s: GameState, c: Consist) {
+  return (
+    c.target !== null ||
+    c.speed !== 0 ||
+    occupancy(s)
+      .filter((o) => o.consistId === c.id)
+      .some((o) => o.edgeId !== 'g1' || o.low < 220 || o.high > 400)
+  );
+}
+
+export function validatePassenger(s: GameState) {
+  const p = s.passenger;
+  if (!p) return;
+  const c = s.consists.find((c) => c.id === p.consistId);
+  if (invalidSchedule(p, c)) throw Error('Ungültiger Personenfahrplan.');
+  if ((p.phase === 'scheduled') !== !!c!.offstage)
+    throw Error('Personenzug außerhalb seines Fahrplans.');
+  if (p.phase === 'boarding' && boardingOutsidePlatform(s, c!))
+    throw Error('Fahrgastwechsel außerhalb des Bahnsteigs.');
+  for (const id of coachIds)
+    if (
+      s.vehicles[id].orderId !== null ||
+      s.vehicles[id].cargo !== 'Reisende' ||
+      s.vehicles[id].load !== 3
+    )
+      throw Error('Ungültiger Personenwagen.');
+}
