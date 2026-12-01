@@ -158,10 +158,10 @@ test('mechanical interlocking groups show positions and enforce route locks', as
     page.getByRole('img', { name: 'W01: − Abzweig', exact: true }),
   ).toBeVisible();
   await page
-    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
+    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Falkenried Ost', exact: true }),
+    page.getByRole('heading', { name: 'Anschlüsse Industrie', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Hebel W05 umlegen' }),
@@ -170,11 +170,11 @@ test('mechanical interlocking groups show positions and enforce route locks', as
     page.getByRole('button', { name: 'Signalhebel Vn umlegen', exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true }),
-  ).toHaveCount(0);
-  await expect(
     page.getByRole('button', { name: 'Signalhebel N umlegen', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Fahrstraße ab N sperren', exact: true }),
+  ).toContainText('N – F');
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   await page
     .getByRole('button', { name: 'Tenderlok T 3 K.P.E.V. T 3 · 6101' })
@@ -581,6 +581,9 @@ test('request G8.1 visiting freight service and wait for main signal permission'
       .locator('.vehicle-details')
       .getByRole('button', { name: 'Fahrziel setzen', exact: true }),
   ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Zugfahrt', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vehicle-details')).toContainText(
     'AUTOMATISCHER STRECKENDIENST',
   );
@@ -622,8 +625,24 @@ test('manual station operation takes G8.1 from the first signal through a set an
   await page
     .getByRole('button', { name: 'Hebel W09 umlegen', exact: true })
     .click();
+  await expect(
+    page.getByRole('button', { name: 'Hebel W09 umlegen', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  const inboundRoute = page.getByRole('button', {
+    name: 'Fahrstraße ab F sperren',
+    exact: true,
+  });
+  await expect(inboundRoute).toContainText('F – Gl4');
+  await expect(inboundRoute).toBeEnabled();
+  await inboundRoute.click();
   await page
-    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
+    .getByRole('button', { name: 'Signalhebel F umlegen', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Signalhebel SpO umlegen', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
   await page
     .getByRole('button', { name: 'Fahrstraße ab N sperren', exact: true })
@@ -787,6 +806,9 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 11', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Zugfahrt', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await page
     .getByRole('button', { name: 'Spielstand speichern', exact: true })
     .click();
@@ -1241,4 +1263,41 @@ test('options popup controls interlocking mode and hover-only equipment and rout
   expect(first!.width).toBeLessThan(75);
   expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
   expect(second!.y).toBeGreaterThan(first!.y + 40);
+});
+
+test('Ai operates the industry entry ground signal SpI and protects W05', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .click();
+  const lever = page.getByRole('button', {
+    name: 'Signalhebel SpI umlegen',
+    exact: true,
+  });
+  await expect(lever).toBeDisabled();
+  await page
+    .getByRole('button', { name: 'Hebel W05 umlegen', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Hebel W05 umlegen', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByRole('button', { name: 'Fahrstraße ab SpI sperren', exact: true })
+    .click();
+  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
+  await lever.click();
+  await expect(lever).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Hebel W05 umlegen', exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByRole('button', {
+      name: 'Vorbereitete Fahrstraße V-SpI auflösen',
+      exact: true,
+    })
+    .click();
+  await expect(lever).toBeDisabled();
 });

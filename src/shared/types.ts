@@ -232,7 +232,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 11;
+  version: 13;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

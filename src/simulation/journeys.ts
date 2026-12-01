@@ -31,15 +31,19 @@ export function driveJourney(s: GameState, c: Consist) {
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   const authorized = new Set<string>();
-  if (s.interlockingMode === 'manual' && direct) {
+  // Inspect a possible onward route only to identify prepared approach authority.
+  // The actual move still checks the current points up to the first stop signal.
+  const onward =
+    direct ?? routeTo(s.network, front, goal.edgeId, goal.distance, true);
+  if (s.interlockingMode === 'manual' && onward) {
     const proposed = {
       ...c,
-      path: [...c.path.slice(0, front.index), ...direct.legs],
-      target: c.head + direct.distance,
+      path: [...c.path.slice(0, front.index), ...onward.legs],
+      target: c.head + onward.distance,
     };
     const full = makeReservation(s, proposed);
     for (const p of s.preparedRoutes.filter((p) =>
-      preparedMatches(s, proposed, full, p),
+      preparedMatches(s, proposed, full, p, !direct),
     )) {
       for (const a of p.reservation.signals) authorized.add(a.signalId);
       for (const sig of associatedGroundSignals(s, p.signalId))

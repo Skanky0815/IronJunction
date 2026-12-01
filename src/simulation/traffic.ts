@@ -124,8 +124,22 @@ export function dispatchTraffic(
   distance: number,
   mode: 'train' | 'shunt',
 ) {
-  if (c.movementMode !== mode)
-    trafficQuiet(s, { type: 'movementMode', consistId: c.id, mode });
+  if (c.movementMode !== mode) {
+    const error = trafficQuiet(s, {
+      type: 'movementMode',
+      consistId: c.id,
+      mode,
+    });
+    if (error || c.movementMode !== mode) {
+      trafficWait(
+        s,
+        t,
+        label,
+        error ?? 'Betriebsart konnte nicht gewechselt werden.',
+      );
+      return;
+    }
+  }
   if (!c.plan || c.plan.edgeId !== edgeId || c.plan.distance !== distance) {
     const error = trafficQuiet(s, {
       type: 'planMove',

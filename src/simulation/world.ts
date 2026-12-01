@@ -220,8 +220,14 @@ export function createWorld(): GameState {
     {
       id: 'Fo',
       name: 'Falkenried Ost',
-      point: { x: 1320, y: 375 },
-      switchIds: ['W03', 'W04', 'W09', 'W05', 'W06'],
+      point: { x: 1050, y: 375 },
+      switchIds: ['W03', 'W04', 'W09'],
+    },
+    {
+      id: 'Ai',
+      name: 'Anschlüsse Industrie',
+      point: { x: 1320, y: 320 },
+      switchIds: ['W05', 'W06'],
     },
   ];
   network.interlockings.push({
@@ -307,7 +313,7 @@ export function createWorld(): GameState {
     },
     {
       id: 'F',
-      name: 'Einfahrt Ostkopf',
+      name: 'Innere Einfahrt vor W04',
       kind: 'semaphore',
       position: { edgeId: 'de', distance: 100, direction: -1 },
       interlockingId: 'Fo',
@@ -318,8 +324,9 @@ export function createWorld(): GameState {
       name: 'Einfahrt Ost',
       kind: 'semaphore',
       position: { edgeId: 'east', distance: 90, direction: -1 },
-      interlockingId: 'Fo',
+      interlockingId: 'Ai',
       enabled: true,
+      arms: 1,
     },
     {
       id: 'Vn',
@@ -327,7 +334,7 @@ export function createWorld(): GameState {
       kind: 'distant',
       distantFor: 'N',
       position: { edgeId: 'east', distance: 340, direction: -1 },
-      interlockingId: 'Fo',
+      interlockingId: 'Ai',
       enabled: true,
     },
     ...(['g2', 'g3', 'g4'] as const).flatMap((edgeId, i) => [
@@ -357,7 +364,7 @@ export function createWorld(): GameState {
       name: 'Sägewerk',
       kind: 'ground',
       position: { edgeId: 'saw', distance: 70, direction: -1 },
-      interlockingId: 'Fo',
+      interlockingId: 'Ai',
       enabled: true,
     },
     {
@@ -365,7 +372,7 @@ export function createWorld(): GameState {
       name: 'Schotterwerk',
       kind: 'ground',
       position: { edgeId: 'mine', distance: 70, direction: -1 },
-      interlockingId: 'Fo',
+      interlockingId: 'Ai',
       enabled: true,
     },
   ];
@@ -395,6 +402,21 @@ export function createWorld(): GameState {
       enabled: true,
     },
   );
+  network.signals.push({
+    id: 'SpI',
+    name: 'Industrie · Einfahrt',
+    kind: 'ground',
+    position: {
+      edgeId: 'de',
+      distance:
+        network.edges.de.geometry.length -
+        network.turnouts.find((t) => t.switchId === 'W05')!.clearance.de -
+        3,
+      direction: 1,
+    },
+    interlockingId: 'Ai',
+    enabled: true,
+  });
   network.signals.push({
     id: 'SpO',
     name: 'Ostkopf · Rangieren',
@@ -467,7 +489,7 @@ export function createWorld(): GameState {
   for (const order of orders)
     syncCargoVehicle(vehicles[order.vehicleId], order);
   return {
-    version: 11,
+    version: 13,
     preparedRoutes: [],
     interlockingMode: 'manual',
     orders,

@@ -16,7 +16,7 @@ Falkenried besitzt eine gerade Durchfahrt mit Bahnsteig und Wasserkran, drei par
 
 Die Fahrstraßenbox besitzt keine Auswahlfelder mehr. Aus den aktuellen Weichenlagen werden durchgehende Wege je Signal erkannt und direkt als **Signal → Gleis** angezeigt. Ein Sperrknopf verriegelt den gerade eingestellten Weg nach erneuter autoritativer Prüfung. Dabei wird keine Weiche umgestellt. Erst danach lässt sich das zugehörige Signal freigeben. Das Startsignal bleibt nach dem Sperren zunächst auf Halt. Im manuellen Modus warten Fahraufträge bis zur verriegelten Fahrstraße und Signalfreigabe. Die Automatik bleibt verfügbar. Spielstandformat v10 bleibt unverändert.
 
-Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenhebel und Signalhebel stehen nebeneinander, rechts davon kompakte Fahrstraßenschalter wie N – Gl1. Die örtlichen Hebelbänke werden über Fw/Fo/Bw gewechselt. Bei wenig Platz ist die Leiste seitlich scrollbar. Die Leiste und die automatische Fahrwegerkennung sind im Browser geprüft.
+Die Stellwerksbedienung liegt als horizontale Leiste unter der Karte: Weichenhebel und Signalhebel stehen nebeneinander, rechts davon kompakte Fahrstraßenschalter wie N – Gl1. Die örtlichen Hebelbänke werden über Fw/Fo/Ai/Bw gewechselt. Bei wenig Platz ist die Leiste seitlich scrollbar. Die Leiste und die automatische Fahrwegerkennung sind im Browser geprüft.
 
 Bei einer Vorbereitung ab A gehört das unmittelbar vorgelagerte Gleissperrsignal SpW zur Freigabe. A – Gl2 sperren macht beide Hebel bedienbar; beide bleiben zunächst auf Halt und können einzeln freigegeben werden. Unbeteiligte Signale bleiben gesperrt. Beim Auflösen entfällt auch die Freigabegrundlage von SpW.
 
@@ -38,9 +38,9 @@ Das Modell trennt Stellwerkszuordnung, möglichen Fahrweg, eingestellte Weichenl
 
 ## Einheitliche Stellwerke und kompakte Bedienung
 
-Fw, Fo und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
+Fw, Fo, Ai und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
 
-Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen. Zusätzliche Gruppenüberschriften sowie die unteren Frei-Anzeigen entfallen; den Platz nutzen größere Hebel und Tasten. Zeit, Pause/Tempo und Log stehen oben rechts neben Handbuch statt in einer unteren Statusleiste. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Auch Gleisnamen verwenden feste, normale Bildschirmschrift und erhalten beim Herauszoomen Mindestabstände zwischen den Zeilen. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
+Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen. Zusätzliche Gruppenüberschriften sowie die unteren Frei-Anzeigen entfallen; den Platz nutzen größere Hebel und Tasten. Zeit, Pause/Tempo und Log stehen oben rechts neben Handbuch statt in einer unteren Statusleiste. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Ai/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Auch Gleisnamen verwenden feste, normale Bildschirmschrift und erhalten beim Herauszoomen Mindestabstände zwischen den Zeilen. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
 
 ## Korrektur: Ausfahrsignale
 
@@ -90,7 +90,7 @@ Lokdienste verlangen Stillstand und aufgelöste Fahrstraße. Kohle (30 s) und Re
 
 ## Persistenz
 
-Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwarteziele und verbleibende Sicherungsressourcen zusätzlich zu Wagenaufträgen, Ladungsmassen, Stellwerksmodus, Fahrzeugzuständen und Lokdiensten. Bekannte v1–v9-Stände werden über unveränderte historische Netzprofile migriert. V1/v2 werden auf die neue Geometrie abgebildet und angehalten. V3/v4-Fahrten erhalten rekonstruierte Ressourcen. V5 erhält Wagenaufträge und passenden Stellwerksmodus. V6-Fahrten werden ohne Positionssprung übernommen; bereits geräumte Ressourcen werden freigegeben. Stände auf der entfernten Werksverbindung und sonst nicht sicher abbildbare Daten werden ohne Überschreiben des Originals abgewiesen. Aktive v10-Zustände bleiben deterministisch fortsetzbar.
+Format v13 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwarteziele und verbleibende Sicherungsressourcen zusätzlich zu Wagenaufträgen, Ladungsmassen, Stellwerksmodus, Fahrzeugzuständen und Lokdiensten. Bekannte v1–v12-Stände werden über unveränderte historische Netzprofile migriert. V1/v2 werden auf die neue Geometrie abgebildet und angehalten. V3/v4-Fahrten erhalten rekonstruierte Ressourcen. V5 erhält Wagenaufträge und passenden Stellwerksmodus. V6-Fahrten werden ohne Positionssprung übernommen; bereits geräumte Ressourcen werden freigegeben. Stände auf der entfernten Werksverbindung und sonst nicht sicher abbildbare Daten werden ohne Überschreiben des Originals abgewiesen. Aktive v10-Zustände bleiben deterministisch fortsetzbar.
 
 ## Verifikation
 
@@ -109,4 +109,14 @@ Kein Gleiseditor, keine DKW/EKW, Klothoiden oder Überhöhung. Keine vollständi
 
 ## Einfahrt Ost und Vorsignal (0.12)
 
-Fo übernimmt N, W05/W06 und die Industrie-Sperrsignale SpS/SpM. Ai entfällt; Fo steht weiter östlich neben dem Gleis. Vn steht 250 m vor N und folgt dessen Fahrtbild automatisch: aufrechte gelbe Scheibe bei Halt erwarten, waagerecht weggeklappte Scheibe bei Fahrt erwarten. Das zweibegriffige Formvorsignal besitzt keinen Hebel, keine eigene Fahrstraße und löst keinen Signalhalt aus. Spielstände v10 werden nach v11 übernommen; Fahrzeugpositionen und bestehende Fahrstraßen bleiben erhalten.
+Ai bedient N, W05/W06, Vn und die Industrie-Sperrsignale SpS/SpM. Fo bedient F vor W04 und die Bahnhofsgleise. Vn steht 250 m vor N und folgt dessen Fahrtbild automatisch: aufrechte gelbe Scheibe bei Halt erwarten, waagerecht weggeklappte Scheibe bei Fahrt erwarten. Das zweibegriffige Formvorsignal besitzt keinen Hebel, keine eigene Fahrstraße und löst keinen Signalhalt aus. Spielstände bis v11 werden nach v12 übernommen; Fahrzeugpositionen und aktive Fahrten bleiben erhalten. Frühere durchgehende N-Vorbereitungen enden jetzt vor F.
+
+## Getrennte östliche Einfahrten (0.13)
+
+Ai ist wieder vorhanden. N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorbereitung **N – F** sichert nur den Weg über W06 und W05 bis fünf Meter vor F. W04 und die Gleisharfe bleiben bei Fo unabhängig bedienbar. Das vorhandene zweiflügelige F steht vor W04 und gibt die innere Einfahrt mit Hp 1 / Hp 2 frei; SpO bleibt seine Rangierfreigabe. Die Lok hält bei fehlender Fo-Freigabe vor F und behält ihr Ziel. Ai kann den Zulauf freigeben, bevor die Bahnhofsweichen gestellt sind. Vn folgt weiter automatisch N, ohne Hebel.
+
+## Industrie-Einfahrt SpI und Betriebsarten (0.14)
+
+Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenbereich W05, Fahrtrichtung Industrie. Ai bedient Hebel und Fahrstraßen nach Sägewerk, Schotterwerk oder Osten. Rangierfahrten warten davor und fahren nach gesperrtem Fahrweg und Signalfreigabe mit gespeichertem Ziel weiter; Hauptsignale bleiben Hp 0. Auch Zugfahrten beachten SpI innerhalb ihrer gesicherten Zugfahrstraße.
+
+G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann. Spielstand v13 übernimmt bekannte v12-Stände mit unveränderten Fahrzeugpositionen und ergänzt SpI in laufenden Sicherungsressourcen. Neue Signalhalte behalten das vorgemerkte Ziel.

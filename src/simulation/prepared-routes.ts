@@ -85,6 +85,7 @@ export function preparedMatches(
   c: Consist,
   r: RouteReservation,
   p: PreparedRoute,
+  planSwitches = false,
 ) {
   const sameMode = r.mode === p.reservation.mode;
   // A locked main-signal route can secure shunting via its associated ground
@@ -103,7 +104,13 @@ export function preparedMatches(
     return false;
   const end = locate(s.network, c.path, r.end);
   const signal = s.network.signals.find((sig) => sig.id === p.signalId)!;
-  const route = routeTo(s.network, signal.position, end.edgeId, end.distance);
+  const route = routeTo(
+    s.network,
+    signal.position,
+    end.edgeId,
+    end.distance,
+    planSwitches,
+  );
   if (!route) return false;
   const count = Math.min(route.legs.length, p.path.length);
   return route.legs

@@ -128,6 +128,15 @@ it('migriert v9-Signalhalte am versetzten P mit erhaltenem Ziel und löst dessen
   expect(loaded.consists[0].journey).toEqual({ edgeId: 'east', distance: 200 });
   expect(loaded.consists[0].signalWait).toBeUndefined();
   expect(validateSave(loaded)).toEqual(loaded);
+  until(
+    loaded,
+    () =>
+      loaded.consists[0].signalWait?.signalId === 'SpI' &&
+      loaded.consists[0].target === null,
+  );
+  expect(loaded.consists[0].journey).toEqual({ edgeId: 'east', distance: 200 });
+  applyCommand(loaded, { type: 'setRoute', consistId: 'c1' });
+  applyCommand(loaded, { type: 'startRoute', routeId: 'F-c1' });
   until(loaded, () => !loaded.consists[0].journey);
   expect(loaded.consists[0].status).toBe('Ziel erreicht');
   const staged = createWorld();

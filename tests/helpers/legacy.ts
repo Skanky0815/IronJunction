@@ -19,7 +19,9 @@ export function oldAuthorities(s: GameState) {
   });
 }
 export function oldEntranceSignals(s: GameState) {
-  s.network.signals = s.network.signals.filter((sig) => sig.id !== 'Vn');
+  s.network.signals = s.network.signals.filter(
+    (sig) => !['Vn', 'SpI'].includes(sig.id),
+  );
   const n = s.network.signals.find((sig) => sig.id === 'N')!;
   n.interlockingId = 'Ai';
   n.name = 'Einfahrt Industrie';
@@ -32,6 +34,11 @@ export function oldEntranceSignals(s: GameState) {
     x: 1050,
     y: 375,
   };
+  s.network.interlockings = s.network.interlockings.filter(
+    (box) => box.id !== 'Ai',
+  );
+  delete n.arms;
+  s.network.signals.find((sig) => sig.id === 'F')!.name = 'Einfahrt Ostkopf';
   s.network.interlockings.splice(2, 0, {
     id: 'Ai',
     name: 'Anschlüsse Industrie',

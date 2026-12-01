@@ -1,3 +1,4 @@
+import { detectRoute } from '../simulation/detected-routes';
 import { buildPreparedRoute } from '../simulation/prepared-routes';
 import { archiveTraffic } from '../simulation/traffic';
 import { pruneReservation } from '../simulation/signalling';
@@ -150,6 +151,24 @@ export function validateSave(value: unknown): GameState {
   const previousVersion = (value as { version?: number } | null)?.version;
   const currentBase = createWorld();
   const base = structuredClone(currentBase);
+  if (typeof previousVersion === 'number' && previousVersion <= 12) {
+    base.network.signals = base.network.signals.filter(
+      (sig) => sig.id !== 'SpI',
+    );
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 11) {
+    base.network.interlockings = base.network.interlockings.filter(
+      (box) => box.id !== 'Ai',
+    );
+    const fo = base.network.interlockings.find((box) => box.id === 'Fo')!;
+    fo.point = { x: 1320, y: 375 };
+    fo.switchIds = ['W03', 'W04', 'W09', 'W05', 'W06'];
+    for (const sig of base.network.signals)
+      if (sig.interlockingId === 'Ai') sig.interlockingId = 'Fo';
+    delete base.network.signals.find((sig) => sig.id === 'N')!.arms;
+    base.network.signals.find((sig) => sig.id === 'F')!.name =
+      'Einfahrt Ostkopf';
+  }
   if (typeof previousVersion === 'number' && previousVersion <= 10) {
     base.network.signals = base.network.signals.filter(
       (sig) => sig.id !== 'Vn',
@@ -317,7 +336,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 11;
+    s.version = 13;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -444,7 +463,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 11;
+    s.version = 13;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -544,7 +563,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 11;
+    s.version = 13;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -564,15 +583,17 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 11;
+    s.version = 13;
   }
   if (
-    s.version !== 11 &&
+    s.version !== 13 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
     previousVersion !== 9 &&
-    previousVersion !== 10
+    previousVersion !== 10 &&
+    previousVersion !== 11 &&
+    previousVersion !== 12
   )
     throw Error('Nicht unterstützte Spielstandversion.');
   if (previousVersion === 5 || previousVersion === 6) {
@@ -624,7 +645,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 11;
+    s.version = 13;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -668,11 +689,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 11;
+    s.version = 13;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 11;
+    s.version = 13;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -688,7 +709,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 11;
+  if (previousVersion === 9) s.version = 13;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -1325,9 +1346,9 @@ export function validateSave(value: unknown): GameState {
       )
         throw Error('Ungültiger Personenwagen.');
   }
-  if (typeof previousVersion === 'number' && previousVersion <= 10) {
+  if (typeof previousVersion === 'number' && previousVersion <= 12) {
     const oldExits = previousVersion <= 9;
-    s.version = 11;
+    s.version = 13;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );
@@ -1357,7 +1378,12 @@ export function validateSave(value: unknown): GameState {
     }
     s.preparedRoutes = s.preparedRoutes
       .filter((p) => !oldExits || p.signalId !== 'P')
-      .map((p) => buildPreparedRoute(s, p.signalId, p.edgeId, p.distance));
+      .map((p) =>
+        p.signalId === 'N'
+          ? (detectRoute(s, 'N') ??
+            buildPreparedRoute(s, p.signalId, p.edgeId, p.distance))
+          : buildPreparedRoute(s, p.signalId, p.edgeId, p.distance),
+      );
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = makeReservation(

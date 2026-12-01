@@ -53,8 +53,8 @@ export function RoutePreparation({
               : current
                 ? reservationConflict(state, current.reservation)
                 : 'Weichenlage nicht eingestellt';
-          const label = `${route.signalId} – ${shortTrack(route.edgeId)}`;
-          const detail = `Signal ${route.signalId} → ${state.network.edges[route.edgeId].name}`;
+          const label = `${route.signalId} – ${route.endSignalId ?? shortTrack(route.edgeId)}`;
+          const detail = `Signal ${route.signalId} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
           return (
             <div
               className="detected-route"
@@ -88,7 +88,7 @@ export function RoutePreparation({
                     ? `Vorbereitete Fahrstraße ${existing.id} auflösen`
                     : current
                       ? `Fahrstraße ab ${route.signalId} sperren`
-                      : `Fahrstraße ${route.signalId} nach ${shortTrack(route.edgeId)} nicht eingestellt`
+                      : `Fahrstraße ${route.signalId} nach ${route.endSignalId ?? shortTrack(route.edgeId)} nicht eingestellt`
                 }
                 aria-pressed={!!existing || !!active}
                 onClick={() =>

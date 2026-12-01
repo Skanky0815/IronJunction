@@ -1,5 +1,5 @@
 import { interlockingConfiguration } from './interlocking-system';
-import type { GameState, Leg } from '../shared/types';
+import type { GameState, Leg, Signal } from '../shared/types';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
 // Follow only the currently connected rail; never plan or move a turnout here.
@@ -11,17 +11,6 @@ export function detectRoute(s: GameState, signalId: string) {
     direction: signal.position.direction,
   };
   const visited = new Set<string>();
-  const destinations = [
-    'g1',
-    'g2',
-    'g3',
-    'g4',
-    'lead',
-    'approachEast',
-    'depot',
-    'saw',
-    'mine',
-  ];
   for (let i = 0; i < Object.keys(s.network.edges).length; i++) {
     const next = transitions(s.network, leg);
     if (next.length !== 1) return null;
@@ -29,8 +18,9 @@ export function detectRoute(s: GameState, signalId: string) {
     const key = leg.edgeId + leg.direction;
     if (visited.has(key)) return null;
     visited.add(key);
-    if (destinations.includes(leg.edgeId)) {
-      const distance = routeEndDistance(s.network, leg);
+    const destination = routeDestination(s.network, signal, leg);
+    if (destination) {
+      const { distance } = destination;
       try {
         return buildPreparedRoute(s, signalId, leg.edgeId, distance);
       } catch {
@@ -55,6 +45,7 @@ export type RouteOption = {
   edgeId: string;
   distance: number;
   path: Leg[];
+  endSignalId?: string;
   points: { switchId: string; branch: string }[];
 };
 
@@ -65,17 +56,6 @@ export function routeCatalog(
   interlockingId: string,
 ): RouteOption[] {
   const options: RouteOption[] = [];
-  const stops = new Set([
-    'g1',
-    'g2',
-    'g3',
-    'g4',
-    'lead',
-    'approachEast',
-    'depot',
-    'saw',
-    'mine',
-  ]);
   for (const signal of interlockingConfiguration(network, interlockingId)
     ?.signals ?? []) {
     if (signal.kind === 'distant') continue;
@@ -84,7 +64,8 @@ export function routeCatalog(
       for (const leg of transitions(network, previous, true)) {
         if (path.some((p) => p.edgeId === leg.edgeId)) continue;
         const next = [...path, leg];
-        if (!stops.has(leg.edgeId)) {
+        const destination = routeDestination(network, signal, leg);
+        if (!destination) {
           visit(next);
           continue;
         }
@@ -110,7 +91,8 @@ export function routeCatalog(
           id: `${signal.id}:${next.map((p) => `${p.edgeId}/${p.direction}`).join(',')}`,
           signalId: signal.id,
           edgeId: leg.edgeId,
-          distance: routeEndDistance(network, leg),
+          distance: destination.distance,
+          endSignalId: destination.signalId,
           path: next,
           points,
         });
@@ -140,4 +122,55 @@ export function routeEndDistance(network: GameState['network'], leg: Leg) {
       : leg.direction === 1
         ? length - 10
         : 10;
+}
+
+// A train route ends before the next interlocking's main signal. Each box
+// authorizes its own part, so clearing N never clears or locks F's yard route.
+function routeDestination(
+  network: GameState['network'],
+  source: Signal,
+  leg: Leg,
+) {
+  const stops = [
+    'g1',
+    'g2',
+    'g3',
+    'g4',
+    'lead',
+    'approachEast',
+    'depot',
+    'saw',
+    'mine',
+  ];
+  const trackDistance = stops.includes(leg.edgeId)
+    ? routeEndDistance(network, leg)
+    : undefined;
+  const boundary =
+    source.kind === 'semaphore'
+      ? network.signals
+          .filter(
+            (sig) =>
+              sig.kind === 'semaphore' &&
+              sig.id !== source.id &&
+              sig.interlockingId !== source.interlockingId &&
+              sig.position.edgeId === leg.edgeId &&
+              sig.position.direction === leg.direction,
+          )
+          .sort(
+            (a, b) =>
+              leg.direction * (a.position.distance - b.position.distance),
+          )[0]
+      : undefined;
+  const distance = boundary
+    ? boundary.position.distance - leg.direction * 5
+    : undefined;
+  if (
+    distance !== undefined &&
+    (trackDistance === undefined ||
+      leg.direction * (distance - trackDistance) < 0)
+  )
+    return { distance, signalId: boundary!.id };
+  return trackDistance === undefined
+    ? null
+    : { distance: trackDistance, signalId: undefined };
 }

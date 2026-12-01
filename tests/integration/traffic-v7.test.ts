@@ -8,7 +8,15 @@ import { requiredPoints } from '../../src/simulation/interlocking';
 import { clearanceMarker } from '../../src/simulation/trackwork';
 import type { GameState } from '../../src/shared/types';
 function until(s: GameState, done: () => boolean, max = 50000) {
-  for (let i = 0; i < max && !done(); i++) tick(s);
+  for (let i = 0; i < max && !done(); i++) {
+    tick(s);
+    const train = s.consists.find((c) => c.id === s.passenger?.consistId);
+    if (train && !train.offstage) {
+      expect(train.movementMode).toBe('train');
+      for (const r of s.reservations.filter((r) => r.consistId === train.id))
+        expect(r.mode).toBe('train');
+    }
+  }
   expect(
     done(),
     JSON.stringify({
@@ -240,7 +248,7 @@ it('migriert aktive v6-Reservierungen ohne Positionssprung und setzt determinist
     loaded = validateSave(raw);
   expect(raw).toEqual(before);
   expect(loaded.consists).toEqual(s.consists);
-  expect(loaded.version).toBe(11);
+  expect(loaded.version).toBe(13);
   const copy = validateSave(loaded);
   for (let i = 0; i < 1000; i++) {
     tick(loaded);

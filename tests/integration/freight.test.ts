@@ -11,7 +11,20 @@ import removedWorks from '../../src/persistence/fixtures/works-v4.json';
 import { findCrossings } from '../../src/simulation/trackwork';
 
 function until(s: GameState, done: () => boolean) {
-  for (let i = 0; i < 50000 && !done(); i++) tick(s);
+  for (let i = 0; i < 50000 && !done(); i++) {
+    tick(s);
+    const c = s.consists.find((c) => c.id === s.freight?.consistId);
+    const r = s.reservations.find((r) => r.consistId === c?.id);
+    if (
+      c &&
+      c.vehicleIds.length > 1 &&
+      r?.phase === 'active' &&
+      ['approaching', 'arriving', 'departing'].includes(s.freight!.phase)
+    ) {
+      expect(c.movementMode).toBe('train');
+      expect(r.mode).toBe('train');
+    }
+  }
   expect(
     done(),
     JSON.stringify(s.freight) +
@@ -61,7 +74,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     const before = structuredClone(old),
       loaded = validateSave(old);
     expect(old).toEqual(before);
-    expect(loaded.version).toBe(11);
+    expect(loaded.version).toBe(13);
     expect(loaded.interlockingMode).toBe('automatic');
     expect(loaded.consists).toEqual(s.consists);
     expect(loaded.orders).toHaveLength(12);
@@ -109,7 +122,7 @@ describe('automatische Übergabe mit G 8.1', () => {
       v.orderId = null;
     }
     const migrated = validateSave(old);
-    expect(migrated.version).toBe(11);
+    expect(migrated.version).toBe(13);
     expect(migrated.consists).toEqual(s.consists);
     expect(migrated.network.edges.works).toBeUndefined();
     expect(migrated.network.crossings).toEqual([]);

@@ -321,7 +321,8 @@ export function signalAspect(
       )
       ? 'proceed'
       : 'halt';
-  if (signal.kind === 'ground' || signal.groupEdges) return 'proceed';
+  if (signal.kind === 'ground' || signal.groupEdges || signal.arms === 1)
+    return 'proceed';
   const box = s.network.interlockings.find(
     (b) => b.id === signal.interlockingId,
   )!;
