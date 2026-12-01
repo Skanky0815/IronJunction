@@ -9,7 +9,15 @@ export type Camera = {
   fit: () => void;
   zoom: (factor: number, x?: number, y?: number) => void;
   focus: (point: Point) => void;
+  pan: (dx: number, dy: number) => void;
 };
+
+function zoomAt(view: CameraView, factor: number, x: number, y: number) {
+  const next = Math.max(0.35, Math.min(32, view.scale * factor));
+  view.tx = x - ((x - view.tx) * next) / view.scale;
+  view.ty = y - ((y - view.ty) * next) / view.scale;
+  view.scale = next;
+}
 
 export function createCamera(ctx: WorldContext): Camera {
   const { element } = ctx;
@@ -20,10 +28,7 @@ export function createCamera(ctx: WorldContext): Camera {
     x = element.clientWidth / 2,
     y = element.clientHeight / 2,
   ) => {
-    const next = Math.max(0.35, Math.min(32, view.scale * factor));
-    view.tx = x - ((x - view.tx) * next) / view.scale;
-    view.ty = y - ((y - view.ty) * next) / view.scale;
-    view.scale = next;
+    zoomAt(view, factor, x, y);
     apply();
   };
   const focus = (point: Point) => {
@@ -36,7 +41,12 @@ export function createCamera(ctx: WorldContext): Camera {
     fitView(ctx, view);
     apply();
   };
-  return { view, apply, fit, zoom, focus };
+  const pan = (dx: number, dy: number) => {
+    view.tx += dx;
+    view.ty += dy;
+    apply();
+  };
+  return { view, apply, fit, zoom, focus, pan };
 }
 
 function fitView({ element, network }: WorldContext, view: CameraView) {

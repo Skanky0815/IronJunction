@@ -1,5 +1,6 @@
 import type { MovementMode } from '../../shared/types';
 import type { VehicleProps } from './derive';
+import { useShortcut } from '../keyboard/useShortcut';
 
 function ModeButton({
   ctx,
@@ -8,8 +9,11 @@ function ModeButton({
   label,
 }: Omit<VehicleProps, 'vehicle'> & { mode: MovementMode; label: string }) {
   const { automatic, handling, reservation } = ctx.sel;
+  const shortcut = useShortcut('mode', 'Rangier- / Zugfahrt umschalten');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       className={consist.movementMode === mode ? 'active' : ''}
       aria-pressed={consist.movementMode === mode}
       disabled={automatic || handling || !!reservation || !!consist.service}

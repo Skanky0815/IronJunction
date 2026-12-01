@@ -1,6 +1,7 @@
 import { ArrowDownUp, Link2, LockKeyhole, Square, Unlink } from 'lucide-react';
 import type { RouteReservation } from '../../shared/types';
 import type { VehicleProps } from './derive';
+import { useShortcut } from '../keyboard/useShortcut';
 
 function splitIndex({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
   const index = consist.vehicleIds.indexOf(vehicle.id) + 1;
@@ -11,9 +12,12 @@ function splitIndex({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
 
 function MoveActions({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
   const { automatic, handling, reservation } = ctx.sel;
+  const shortcut = useShortcut('reverse', 'Richtung wechseln');
   return (
     <>
       <button
+        {...shortcut.props}
+        title={shortcut.title}
         className="secondary"
         disabled={
           automatic ||
@@ -34,8 +38,11 @@ function MoveActions({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
 
 function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
   const { automatic, reservation } = ctx.sel;
+  const shortcut = useShortcut('stop', 'Anhalten');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       className="secondary"
       disabled={
         automatic || (!consist.journey && reservation?.phase !== 'active')
@@ -50,8 +57,11 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
 
 function CoupleButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
   const { powered, automatic, handling, reservation } = ctx.sel;
+  const shortcut = useShortcut('couple', 'Ankuppeln');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       className="secondary"
       disabled={
         !powered ||

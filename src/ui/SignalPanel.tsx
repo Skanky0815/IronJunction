@@ -20,6 +20,7 @@ import {
   SignalStatus,
   StationSignalList,
 } from './signal/SignalPanelParts';
+import { useShortcut } from './keyboard/useShortcut';
 
 export { signalLabel };
 
@@ -83,9 +84,15 @@ type SignalPanelProps = {
 };
 
 function SignalFooter({ state, signal, focus, select }: SignalPanelProps) {
+  const shortcut = useShortcut('signal-focus', 'Signal im Detail');
   return (
     <>
-      <button className="secondary full geometry-focus" onClick={focus}>
+      <button
+        {...shortcut.props}
+        title={shortcut.title}
+        className="secondary full geometry-focus"
+        onClick={focus}
+      >
         <Crosshair size={15} />
         Signal im Detail
       </button>

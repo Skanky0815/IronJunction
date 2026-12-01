@@ -1,0 +1,224 @@
+import type { AppCtx } from '../app/derive';
+import {
+  pan,
+  zoom,
+  fit,
+  nextLocomotive,
+  switchInterlocking,
+  escape,
+  trigger,
+} from './commands';
+
+export type ShortcutContext =
+  'global' | 'vehicle' | 'interlocking' | 'switch' | 'signal';
+export type ShortcutAction = {
+  id: string;
+  label: string;
+  context: ShortcutContext;
+  keys: string[];
+  repeat?: boolean;
+  fixed?: boolean;
+  run: (ctx: AppCtx) => boolean;
+};
+
+export const CONTEXT_LABELS: Record<ShortcutContext, string> = {
+  global: 'Immer',
+  vehicle: 'Lok ausgewählt',
+  interlocking: 'Stellwerkleiste geöffnet',
+  switch: 'Weiche ausgewählt',
+  signal: 'Signal ausgewählt',
+};
+
+const ui = (id: string) => () => trigger(id);
+
+export const ACTIONS: ShortcutAction[] = [
+  {
+    id: 'pan-up',
+    label: 'Karte nach oben',
+    context: 'global',
+    keys: ['W', 'ArrowUp'],
+    repeat: true,
+    run: pan(0, 1),
+  },
+  {
+    id: 'pan-down',
+    label: 'Karte nach unten',
+    context: 'global',
+    keys: ['S', 'ArrowDown'],
+    repeat: true,
+    run: pan(0, -1),
+  },
+  {
+    id: 'pan-left',
+    label: 'Karte nach links',
+    context: 'global',
+    keys: ['A', 'ArrowLeft'],
+    repeat: true,
+    run: pan(1, 0),
+  },
+  {
+    id: 'pan-right',
+    label: 'Karte nach rechts',
+    context: 'global',
+    keys: ['D', 'ArrowRight'],
+    repeat: true,
+    run: pan(-1, 0),
+  },
+  {
+    id: 'zoom-in',
+    label: 'Hineinzoomen',
+    context: 'global',
+    keys: ['+'],
+    repeat: true,
+    run: zoom(1.25),
+  },
+  {
+    id: 'zoom-out',
+    label: 'Herauszoomen',
+    context: 'global',
+    keys: ['-'],
+    repeat: true,
+    run: zoom(0.8),
+  },
+  {
+    id: 'fit',
+    label: 'Karte einpassen',
+    context: 'global',
+    keys: ['0'],
+    run: fit,
+  },
+  {
+    id: 'pause',
+    label: 'Pause / Fortsetzen',
+    context: 'global',
+    keys: ['Space'],
+    run: ui('pause'),
+  },
+  {
+    id: 'speed-1',
+    label: 'Tempo 1×',
+    context: 'global',
+    keys: ['1'],
+    run: ui('speed-1'),
+  },
+  {
+    id: 'speed-2',
+    label: 'Tempo 2×',
+    context: 'global',
+    keys: ['2'],
+    run: ui('speed-2'),
+  },
+  {
+    id: 'speed-4',
+    label: 'Tempo 4×',
+    context: 'global',
+    keys: ['3'],
+    run: ui('speed-4'),
+  },
+  {
+    id: 'speed-8',
+    label: 'Tempo 8×',
+    context: 'global',
+    keys: ['4'],
+    run: ui('speed-8'),
+  },
+  {
+    id: 'next-loco',
+    label: 'Nächste Lok auswählen',
+    context: 'global',
+    keys: ['N'],
+    run: nextLocomotive,
+  },
+  {
+    id: 'interlocking',
+    label: 'Stellwerkleiste öffnen',
+    context: 'global',
+    keys: ['B'],
+    run: ui('interlocking'),
+  },
+  {
+    id: 'close',
+    label: 'Abbrechen / Schließen',
+    context: 'global',
+    keys: ['Escape'],
+    fixed: true,
+    run: escape,
+  },
+  {
+    id: 'route',
+    label: 'Fahrziel setzen',
+    context: 'vehicle',
+    keys: ['Z'],
+    run: ui('route'),
+  },
+  {
+    id: 'stop',
+    label: 'Anhalten / Fahrauftrag abbrechen',
+    context: 'vehicle',
+    keys: ['H'],
+    run: ui('stop'),
+  },
+  {
+    id: 'reverse',
+    label: 'Richtung wechseln',
+    context: 'vehicle',
+    keys: ['R'],
+    run: ui('reverse'),
+  },
+  {
+    id: 'couple',
+    label: 'Ankuppeln',
+    context: 'vehicle',
+    keys: ['K'],
+    run: ui('couple'),
+  },
+  {
+    id: 'mode',
+    label: 'Rangier- / Zugfahrt umschalten',
+    context: 'vehicle',
+    keys: ['T'],
+    run: ui('mode'),
+  },
+  {
+    id: 'box-prev',
+    label: 'Vorheriges Stellwerk',
+    context: 'interlocking',
+    keys: ['Q'],
+    run: switchInterlocking(-1),
+  },
+  {
+    id: 'box-next',
+    label: 'Nächstes Stellwerk',
+    context: 'interlocking',
+    keys: ['E'],
+    run: switchInterlocking(1),
+  },
+  {
+    id: 'switch-throw',
+    label: 'Weiche umstellen',
+    context: 'switch',
+    keys: ['U'],
+    run: ui('switch-throw'),
+  },
+  {
+    id: 'switch-focus',
+    label: 'Weiche im Detail',
+    context: 'switch',
+    keys: ['F'],
+    run: ui('switch-focus'),
+  },
+  {
+    id: 'signal-toggle',
+    label: 'Signal stellen (Fahrt / Halt)',
+    context: 'signal',
+    keys: ['G'],
+    run: ui('signal-toggle'),
+  },
+  {
+    id: 'signal-focus',
+    label: 'Signal im Detail',
+    context: 'signal',
+    keys: ['F'],
+    run: ui('signal-focus'),
+  },
+];

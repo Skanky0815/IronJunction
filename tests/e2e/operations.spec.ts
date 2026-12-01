@@ -1534,7 +1534,7 @@ test('in-game handbook explains the interlocking with real graphics', async ({
   ).toHaveAttribute('href', /docs\/STELLWERK\.md$/);
 });
 
-test('in-game handbook explains vehicle control and previews keyboard keys', async ({
+test('in-game handbook explains vehicle control and points to the keyboard chapter', async ({
   page,
 }) => {
   await page.goto('/');
@@ -1551,8 +1551,6 @@ test('in-game handbook explains vehicle control and previews keyboard keys', asy
     chapter.getByText('„Fahrziel setzen“ und auf das Zielgleis klicken.'),
   ).toBeVisible();
   await expect(chapter.locator('.vehicle-preview')).toHaveCount(3);
-  await chapter
-    .getByText('Tastatursteuerung (geplant)', { exact: true })
-    .click();
-  await expect(chapter.locator('.hb-keys kbd')).toHaveCount(9);
+  await chapter.getByText('Tastatur', { exact: true }).click();
+  await expect(chapter).toContainText('Kapitel „Tastatur“');
 });

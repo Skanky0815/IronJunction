@@ -1,0 +1,68 @@
+import type { AppCtx } from '../app/derive';
+
+const PAN_STEP = 60;
+
+export const pan = (x: number, y: number) => (ctx: AppCtx) => {
+  ctx.controls.current?.pan(x * PAN_STEP, y * PAN_STEP);
+  return !!ctx.controls.current;
+};
+export const zoom = (factor: number) => (ctx: AppCtx) => {
+  ctx.controls.current?.zoom(factor);
+  return !!ctx.controls.current;
+};
+export const fit = (ctx: AppCtx) => {
+  ctx.controls.current?.fit();
+  return !!ctx.controls.current;
+};
+
+function usable(element: HTMLElement) {
+  return (
+    element.offsetParent !== null && !(element as HTMLButtonElement).disabled
+  );
+}
+
+export function trigger(id: string) {
+  const candidates = [
+    ...document.querySelectorAll<HTMLElement>(`[data-shortcut="${id}"]`),
+  ].filter(usable);
+  const target =
+    id === 'mode'
+      ? candidates.find((e) => e.getAttribute('aria-pressed') !== 'true')
+      : candidates[0];
+  target?.click();
+  return !!target;
+}
+
+export const switchInterlocking = (step: number) => () => {
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      'nav[aria-label="Örtliche Stellwerke"] button',
+    ),
+  ];
+  if (!buttons.length) return false;
+  const current = buttons.findIndex((b) => b.classList.contains('selected'));
+  buttons[(current + step + buttons.length) % buttons.length].click();
+  return true;
+};
+
+export function nextLocomotive(ctx: AppCtx) {
+  const { state, ui } = ctx;
+  const locos = state.consists
+    .filter((c) => !c.offstage)
+    .flatMap((c) => c.vehicleIds)
+    .filter((id) => state.vehicles[id].kind === 'locomotive');
+  if (!locos.length) return false;
+  const selection = ui.nav.selection;
+  const index =
+    selection?.kind === 'vehicle' ? locos.indexOf(selection.id) : -1;
+  ui.select({ kind: 'vehicle', id: locos[(index + 1) % locos.length] });
+  return true;
+}
+
+export function escape(ctx: AppCtx) {
+  if (ctx.ui.nav.mode === 'route') {
+    ctx.ui.nav.setMode('select');
+    return true;
+  }
+  return trigger('close');
+}

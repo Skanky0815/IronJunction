@@ -137,3 +137,49 @@
   font-size: 10px;
   color: #3e5640;
 }
+.hb-chapters {
+  flex-wrap: wrap;
+}
+.hb-intro,
+.hb-message {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #5d6b55;
+}
+.hb-message {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #eef2e4;
+}
+.hb-binding {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 11px;
+  color: #3e5640;
+}
+.hb-binding kbd {
+  padding: 1px 6px;
+  border: 1px solid #b9c0ac;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #f4f2e6;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.hb-binding button {
+  padding: 2px 6px;
+  border: 1px solid #cbd2bf;
+  border-radius: 3px;
+  background: #eceee3;
+  color: #52684c;
+  font-size: 9px;
+}
+button:focus-visible,
+[role='switch']:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #d2a443;
+  outline-offset: 2px;
+}

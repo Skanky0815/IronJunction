@@ -54,6 +54,8 @@ function DockHeader({ state, box, command, select, onBlockHover }: Props) {
         <DockRoutes state={state} routes={routes} command={command} />
       )}
       <button
+        data-shortcut="close"
+        aria-keyshortcuts="Escape"
         aria-label="Stellwerkleiste schließen"
         onClick={() => select({ kind: 'vehicle', id: 'lok-01' })}
       >

@@ -1,11 +1,15 @@
 import { ChevronDown, Pause, Play } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { clock } from './derive';
+import { useShortcut } from '../keyboard/useShortcut';
 
 function PauseButton({ ctx }: { ctx: AppCtx }) {
   const { state, command } = ctx;
+  const shortcut = useShortcut('pause', 'Pause / Fortsetzen');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       aria-label={
         state.paused ? 'Simulation fortsetzen' : 'Simulation pausieren'
       }
@@ -21,17 +25,25 @@ function PauseButton({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+function SpeedButton({ ctx, speed }: { ctx: AppCtx; speed: number }) {
+  const shortcut = useShortcut(`speed-${speed}`, `Tempo ${speed}×`);
+  return (
+    <button
+      {...shortcut.props}
+      title={shortcut.title}
+      className={ctx.state.speed === speed ? 'active' : ''}
+      onClick={() => ctx.command({ type: 'speed', speed })}
+    >
+      {speed}×
+    </button>
+  );
+}
+
 function SpeedControls({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="speed-controls">
       {[1, 2, 4, 8].map((n) => (
-        <button
-          key={n}
-          className={ctx.state.speed === n ? 'active' : ''}
-          onClick={() => ctx.command({ type: 'speed', speed: n })}
-        >
-          {n}×
-        </button>
+        <SpeedButton key={n} ctx={ctx} speed={n} />
       ))}
     </div>
   );

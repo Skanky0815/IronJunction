@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { ReleaseRoute } from '../RouteOperations';
 import type { VehicleProps } from './derive';
+import { useShortcut } from '../keyboard/useShortcut';
 
 type Props = Omit<VehicleProps, 'vehicle'>;
 
@@ -78,8 +79,11 @@ function RouteHandling({ ctx, consist }: Props) {
 function TargetButton({ ctx, consist }: Props) {
   const { powered, automatic, handling, reservation } = ctx.sel;
   const { mode, setMode } = ctx.ui.nav;
+  const shortcut = useShortcut('route', 'Fahrziel setzen');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       className="primary full"
       disabled={
         !powered ||

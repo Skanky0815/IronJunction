@@ -212,3 +212,7 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern über das Diskettensymbol, Laden über das Ladesymbol. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
 - Spielstände verwenden Format v23 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern und Streckenblöcken. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+
+## Tastatur
+
+Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Handbuch → Tastatur.

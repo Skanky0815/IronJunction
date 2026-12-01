@@ -5,6 +5,7 @@ import { switchLockReason } from '../../simulation/signalling';
 import { WeichenLantern } from '../WeichenLantern';
 import type { AppCtx } from './derive';
 import { Spec } from './Spec';
+import { useShortcut } from '../keyboard/useShortcut';
 
 type Props = { ctx: AppCtx; sw: Switch };
 
@@ -31,12 +32,15 @@ function TurnoutSpecs({
 
 function TurnoutGeometry({ ctx, sw }: Props) {
   const { turnout } = ctx.sel;
+  const focusKey = useShortcut('switch-focus', 'Weiche im Detail');
   if (!turnout) return null;
   return (
     <>
       <div className="section-title">WEICHENGEOMETRIE</div>
       <TurnoutSpecs ctx={ctx} sw={sw} turnout={turnout} />
       <button
+        {...focusKey.props}
+        title={focusKey.title}
         className="secondary full geometry-focus"
         onClick={() => ctx.controls.current?.focus(turnout.frog)}
       >
@@ -69,6 +73,7 @@ function AllSwitches({ ctx, sw }: Props) {
 
 function SwitchControl({ ctx, sw }: Props) {
   const reason = switchLockReason(ctx.state, sw.id);
+  const shortcut = useShortcut('switch-throw', 'Weiche umstellen');
   return (
     <>
       <div className="switch-diagram">
@@ -79,6 +84,8 @@ function SwitchControl({ ctx, sw }: Props) {
         <span>{ctx.state.network.edges[sw.active].name}</span>
       </div>
       <button
+        {...shortcut.props}
+        title={shortcut.title}
         className="primary full"
         disabled={!!reason}
         onClick={() => ctx.command({ type: 'switch', switchId: sw.id })}

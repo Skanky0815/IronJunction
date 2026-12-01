@@ -14,6 +14,7 @@ import { loadGame, saveGame } from '../../persistence/save';
 import type { AppCtx } from './derive';
 import type { InspectorTab } from './useAppUi';
 import { HeaderOperations } from './HeaderOperations';
+import { useShortcut } from '../keyboard/useShortcut';
 
 function Brand({ ctx }: { ctx: AppCtx }) {
   return (
@@ -76,13 +77,10 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           {Object.keys(ctx.state.vehicles).length}
         </span>
       </TabButton>
-      <button
-        className={interlocking && nav.tab === 'betrieb' ? 'active' : ''}
-        onClick={() => ctx.ui.select({ kind: 'interlocking', id: 'Fw' })}
-      >
-        <Building2 size={15} />
-        Stellwerke
-      </button>
+      <InterlockingTab
+        ctx={ctx}
+        active={!!interlocking && nav.tab === 'betrieb'}
+      />
       <SecondaryTabs ctx={ctx} />
     </nav>
   );
@@ -186,5 +184,20 @@ export function AppHeader({
       <HeaderOperations ctx={ctx} />
       <TopActions ctx={ctx} restore={restore} />
     </header>
+  );
+}
+
+function InterlockingTab({ ctx, active }: { ctx: AppCtx; active: boolean }) {
+  const shortcut = useShortcut('interlocking', 'Stellwerkleiste öffnen');
+  return (
+    <button
+      {...shortcut.props}
+      title={shortcut.title}
+      className={active ? 'active' : ''}
+      onClick={() => ctx.ui.select({ kind: 'interlocking', id: 'Fw' })}
+    >
+      <Building2 size={15} />
+      Stellwerke
+    </button>
   );
 }

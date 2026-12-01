@@ -17,6 +17,7 @@ export type MapControls = {
   zoom: (factor: number) => void;
   fit: () => void;
   focus: (point: Point) => void;
+  pan: (dx: number, dy: number) => void;
 };
 export type WorldViewProps = {
   state: GameState;

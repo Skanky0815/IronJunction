@@ -83,7 +83,13 @@ function ViewOptionsHeader({ close }: { close: () => void }) {
   return (
     <header>
       <h2>Ansicht & Stellwerk</h2>
-      <button autoFocus aria-label="Ansichtsoptionen schließen" onClick={close}>
+      <button
+        autoFocus
+        data-shortcut="close"
+        aria-keyshortcuts="Escape"
+        aria-label="Ansichtsoptionen schließen"
+        onClick={close}
+      >
         ×
       </button>
     </header>

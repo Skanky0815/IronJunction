@@ -78,6 +78,8 @@ export function HelpModal({ ctx }: { ctx: AppCtx }) {
       >
         <button
           className="modal-close icon-button"
+          data-shortcut="close"
+          aria-keyshortcuts="Escape"
           aria-label="Hilfe schließen"
           onClick={close}
         >

@@ -32,35 +32,14 @@ export function CargoSection() {
   );
 }
 
-const PLANNED_KEYS: [string, string][] = [
-  ['W A S D / Pfeiltasten', 'Karte verschieben'],
-  ['+ / −', 'Zoomen'],
-  ['Leertaste', 'Simulation pausieren'],
-  ['Z', 'Fahrziel setzen (dann Gleis anklicken)'],
-  ['H', 'Anhalten (Betriebsbremsung)'],
-  ['R', 'Richtung wechseln'],
-  ['K', 'Ankuppeln'],
-  ['T', 'Zwischen Rangier- und Zugfahrt wechseln'],
-  ['Tab', 'Nächstes Fahrzeug auswählen'],
-];
-
 export function KeyboardSection() {
   return (
-    <Section title="Tastatursteuerung (geplant)">
+    <Section title="Tastatur">
       <p>
-        Noch nicht verfügbar; vorgesehen in Issue #12. Geplante Belegung,
-        Änderungen vorbehalten:
+        Mit ausgewählter Lok: Z Fahrziel setzen, H Anhalten, R Richtung
+        wechseln, K Ankuppeln, T Rangier- / Zugfahrt. N wählt die nächste Lok.
+        Alle Tasten und ihre Änderung stehen im Kapitel „Tastatur“.
       </p>
-      <dl className="hb-keys">
-        {PLANNED_KEYS.map(([key, action]) => (
-          <div key={key}>
-            <dt>
-              <kbd>{key}</kbd>
-            </dt>
-            <dd>{action}</dd>
-          </div>
-        ))}
-      </dl>
     </Section>
   );
 }

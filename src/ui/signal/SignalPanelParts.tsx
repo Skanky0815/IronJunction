@@ -1,5 +1,6 @@
 import { Flag, LockKeyhole } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../../shared/types';
+import { useShortcut } from '../keyboard/useShortcut';
 
 export type SignalMode = {
   automatic: boolean;
@@ -92,8 +93,11 @@ export function SignalAction({
   m: SignalMode;
   command: (c: Command) => void;
 }) {
+  const shortcut = useShortcut('signal-toggle', 'Signal stellen');
   return (
     <button
+      {...shortcut.props}
+      title={shortcut.title}
       className="primary full"
       disabled={m.automatic || m.locked || m.missingRoute}
       onClick={() =>

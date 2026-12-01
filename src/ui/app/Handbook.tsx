@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
+import { KeyboardChapter } from '../handbook/KeyboardChapter';
 import type { AppCtx } from './derive';
 
 function HandbookSteps() {
@@ -68,12 +69,14 @@ const CHAPTERS = [
   ['start', 'Erste Schritte'],
   ['fahrzeuge', 'Fahrzeuge'],
   ['stellwerk', 'Stellwerk'],
+  ['tastatur', 'Tastatur'],
 ] as const;
 type Chapter = (typeof CHAPTERS)[number][0];
 
 function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   if (chapter === 'start') return <StartChapter ctx={ctx} />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
+  if (chapter === 'tastatur') return <KeyboardChapter />;
   return <InterlockingChapter />;
 }
 

@@ -5,6 +5,7 @@ import type { MapControls } from '../rendering/WorldView';
 import { useAppUi } from './app/useAppUi';
 import { deriveSelection } from './app/derive';
 import type { AppCtx } from './app/derive';
+import { useKeyboardShortcuts } from './keyboard/useKeyboardShortcuts';
 import { AppHeader } from './app/AppHeader';
 import { OperationBar } from './app/OperationBar';
 import { Workspace } from './app/Workspace';
@@ -14,6 +15,8 @@ export function App() {
   const { state, error, command, restore } = useSimulation();
   const ui = useAppUi();
   const controls = useRef<MapControls | null>(null);
+  const keyboard = useRef<AppCtx | null>(null);
+  useKeyboardShortcuts(keyboard);
   if (!state)
     return (
       <div className="loading">
@@ -24,6 +27,7 @@ export function App() {
     );
   const sel = deriveSelection(state, ui.nav.selection);
   const ctx: AppCtx = { state, command, controls, ui, sel };
+  keyboard.current = ctx;
   return (
     <div className="app-shell">
       <AppHeader ctx={ctx} restore={restore} />
