@@ -1392,3 +1392,62 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await expect(map).toHaveAttribute('data-camera-scale', camera!);
 });
+
+test('interlocking levers and route switches keep their full height while a train runs (#17)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-camera-scale',
+    /.+/,
+  );
+  const heights = () =>
+    page.evaluate(() => {
+      const of = (selector: string) =>
+        [...document.querySelectorAll(selector)].map((e) =>
+          Math.round(e.getBoundingClientRect().height),
+        );
+      return {
+        strip: of('.interlocking-strip'),
+        header: of('.interlocking-dock-header'),
+        levers: of('.interlocking-strip .mechanical-lever'),
+        routes: of('.interlocking-strip .route-switch'),
+      };
+    });
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect(
+    page.locator('.interlocking-strip .route-switch').first(),
+  ).toBeVisible();
+  const rest = await heights();
+  expect(rest.levers.length).toBeGreaterThan(0);
+  expect(rest.routes.length).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Tenderlok T 3 K.P.E.V. T 3 · 6101' })
+    .click();
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 680, 338);
+  await expect
+    .poll(async () =>
+      Number.parseFloat(await page.getByTestId('acceleration').innerText()),
+    )
+    .toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const status = page.getByRole('button', {
+    name: 'Fahrstraße F-c1 auflösen',
+    exact: true,
+  });
+  await expect(status).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    expect(await heights()).toEqual(rest);
+    await page.waitForTimeout(400);
+  }
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
+  expect(await heights()).toEqual(rest);
+  await expect(status).toBeVisible();
+});

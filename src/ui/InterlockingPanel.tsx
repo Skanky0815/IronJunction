@@ -59,6 +59,29 @@ export function InterlockingPanel({
             </button>
           ))}
         </nav>
+        {routes.length > 0 && (
+          <div className="interlocking-routes">
+            {routes.map((r) => {
+              const c = state.consists.find((c) => c.id === r.consistId)!;
+              const end = locate(state.network, c.path, r.end);
+              return (
+                <div key={r.id} className="dock-route">
+                  <span>
+                    {r.id} ·{' '}
+                    {end.edgeId.startsWith('g')
+                      ? `Gl${end.edgeId.slice(1)}`
+                      : state.network.edges[end.edgeId].name.split(' · ')[0]}
+                  </span>
+                  <ReleaseRoute
+                    autoStart={!!c.journey}
+                    route={r}
+                    command={command}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
         <button
           aria-label="Stellwerkleiste schließen"
           onClick={() => select({ kind: 'vehicle', id: 'lok-01' })}
@@ -138,31 +161,6 @@ export function InterlockingPanel({
           onHover={onRouteHover}
         />
       </div>
-      {routes.length > 0 && (
-        <div className="interlocking-dock-footer">
-          <div className="interlocking-routes">
-            {routes.map((r) => {
-              const c = state.consists.find((c) => c.id === r.consistId)!;
-              const end = locate(state.network, c.path, r.end);
-              return (
-                <div key={r.id} className="dock-route">
-                  <span>
-                    {r.id} ·{' '}
-                    {end.edgeId.startsWith('g')
-                      ? `Gl${end.edgeId.slice(1)}`
-                      : state.network.edges[end.edgeId].name.split(' · ')[0]}
-                  </span>
-                  <ReleaseRoute
-                    autoStart={!!c.journey}
-                    route={r}
-                    command={command}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
