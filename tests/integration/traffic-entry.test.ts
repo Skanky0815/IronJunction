@@ -40,8 +40,14 @@ function composedTrainOnLead(s: GameState, distance: number) {
   expect(train.vehicleIds).toContain('lok-01');
   expect(train.vehicleIds.length).toBeGreaterThan(1);
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  // Shunting ends at the Rangierhalttafel at lead 100 m (#22); beyond it the
+  // composed train runs as a train.
+  if (distance > 100)
+    applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
   applyCommand(s, { type: 'move', consistId: 'c1', edgeId: 'lead', distance });
   run(s);
+  if (distance > 100)
+    applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'shunt' });
   return train;
 }
 function eastboundPassenger(s: GameState) {
@@ -137,6 +143,7 @@ it('sperrt den Spawn weiterhin bei Fahrstraßen in den Einfahrbereich', () => {
   run(s);
   applyCommand(s, { type: 'couple', consistId: 'c1' });
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
   applyCommand(s, {
     type: 'move',
     consistId: 'c1',

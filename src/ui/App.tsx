@@ -73,6 +73,7 @@ export function App() {
     [showTrackNames, setShowTrackNames] = useState(true),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [showBlocks, setShowBlocks] = useState(false),
+    [showStopMarkers, setShowStopMarkers] = useState(true),
     [optionsOpen, setOptionsOpen] = useState(false),
     [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
     [hoveredBlock, setHoveredBlock] = useState<string | null>(null),
@@ -438,6 +439,7 @@ export function App() {
             showTrackNames={showTrackNames}
             showSelectionFrames={showSelectionFrames}
             showBlocks={showBlocks}
+            showStopMarkers={showStopMarkers}
             mode={mode}
             debug={debug}
             onScale={setMapScale}
@@ -545,6 +547,20 @@ export function App() {
                     onClick={() => setShowBlocks(!showBlocks)}
                   >
                     <span>Blockabschnitte</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Haltetafeln und Prellböcke anzeigen"
+                    aria-checked={showStopMarkers}
+                    title="Halttafeln (H) am Bahnsteig, Rangierhalttafeln (Ra 10) und Prellböcke mit Haltscheibe (Sh 2)."
+                    onClick={() => setShowStopMarkers(!showStopMarkers)}
+                  >
+                    <span>Haltetafeln</span>
                     <i className="toggle-track" aria-hidden="true">
                       <i />
                     </i>

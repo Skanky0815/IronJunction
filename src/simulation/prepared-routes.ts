@@ -164,7 +164,3 @@ export function preparedMatches(
         leg.direction === p.path[i].direction,
     );
 }
-export function preparedTargetDistance(s: GameState, edgeId: string) {
-  const edge = s.network.edges[edgeId];
-  return edgeId === 'g1' ? 300 : Math.min(150, edge.geometry.length / 2);
-}

@@ -16,6 +16,7 @@ import type { SignalDrawing } from './signals';
 import { drawSignals, signalPoint } from './signals';
 import { drawBlocks } from './blocks';
 import { SnapshotInterpolator } from './interpolation';
+import { drawStopMarkers } from './stop-markers';
 import { trackBlocks } from '../simulation/blocks';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
@@ -46,6 +47,7 @@ type Props = {
   showTrackNames: boolean;
   showSelectionFrames: boolean;
   showBlocks: boolean;
+  showStopMarkers: boolean;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
@@ -691,6 +693,7 @@ export function WorldView(props: Props) {
           showTrackNames,
           showSelectionFrames,
           showBlocks,
+          showStopMarkers,
         } = current.current;
         // Physics runs in the worker in fixed steps; rendering interpolates
         // between snapshots at display frame rate (presentation only).
@@ -702,7 +705,7 @@ export function WorldView(props: Props) {
         element.dataset.trackNamesVisible = String(showTrackNames);
         element.dataset.selectionFramesVisible = String(showSelectionFrames);
         element.dataset.blocksVisible = String(showBlocks);
-        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}/${showBlocks}/${hoveredBlock}`;
+        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}/${showBlocks}/${hoveredBlock}/${showStopMarkers}`;
         drawSignals(
           s,
           signalLayer,
@@ -747,6 +750,8 @@ export function WorldView(props: Props) {
             : null,
         );
         if (showBlocks) drawBlocks(g, s, trackBlocks(s.network), scale);
+        element.dataset.stopMarkersVisible = String(showStopMarkers);
+        if (showStopMarkers) drawStopMarkers(g, s);
         element.dataset.hoveredBlock = hoveredBlock ?? '';
         if (hoveredBlock && selection?.kind === 'interlocking') {
           const block = trackBlocks(s.network).find(

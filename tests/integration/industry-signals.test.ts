@@ -25,7 +25,13 @@ it.each(['saw', 'mine'])(
         .filter((route) => route.signalId === 'SpI')
         .map((route) => route.edgeId)
         .sort(),
-    ).toEqual(['approachEast', 'mine', 'saw']);
+    ).toEqual(['east', 'mine', 'saw']);
+    // The shunting route towards the line ends at the Rangierhalttafel Ra-O.
+    expect(
+      routeCatalog(s.network, 'Ai').find(
+        (route) => route.signalId === 'SpI' && route.edgeId === 'east',
+      )!.distance,
+    ).toBe(90);
     c.path = [{ edgeId: 'de', direction: 1 }];
     c.head = signal.position.distance - 20;
     applyCommand(s, {
@@ -108,7 +114,7 @@ it('migriert eine aktive v12-Zugfahrt mit Wagen unverändert und ergänzt die Sp
     before = structuredClone(raw);
   const loaded = validateSave(raw);
   expect(raw).toEqual(before);
-  expect(loaded.version).toBe(20);
+  expect(loaded.version).toBe(21);
   expect(loaded.consists).toEqual(s.consists);
   expect(loaded.reservations[0].mode).toBe('train');
   expect(

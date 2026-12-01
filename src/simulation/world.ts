@@ -1,6 +1,6 @@
 import { initialWagonFacing } from './vehicle-orientation';
 import { orderFor, syncCargoVehicle } from './cargo';
-import type { GameState, Network, Vehicle } from '../shared/types';
+import type { GameState, Network, StopMarker, Vehicle } from '../shared/types';
 import {
   circularArc,
   composite,
@@ -18,6 +18,7 @@ export function createWorld(): GameState {
     turnouts: [],
     crossings: [],
     signals: [],
+    stopMarkers: [],
   };
   const nodes: Record<string, [number, number]> = {
     west: [70, 350],
@@ -470,6 +471,7 @@ export function createWorld(): GameState {
       enabled: true,
     },
   );
+  network.stopMarkers = buildStopMarkers(network);
   const vehicles: Record<string, Vehicle> = {};
   for (let i = 0; i < 7; i++) {
     const id = i === 0 ? 'lok-01' : `wagen-0${i}`;
@@ -514,7 +516,7 @@ export function createWorld(): GameState {
   for (const order of orders)
     syncCargoVehicle(vehicles[order.vehicleId], order);
   return {
-    version: 20,
+    version: 21,
     preparedRoutes: [],
     interlockingMode: 'manual',
     orders,
@@ -660,4 +662,114 @@ export function passengerFleet(
     };
   }
   return fleet;
+}
+
+// Stop markers replace the former fixed stopping distances (#22). Positions
+// keep the previous values; on Gl1 one stop board per direction at the
+// passenger stops (260/360 m) also ends train routes, and the westbound board
+// of Gl4 stands at the former G 8.1 delivery stop (100 m).
+function buildStopMarkers(network: Network): StopMarker[] {
+  const length = (id: string) => network.edges[id].geometry.length;
+  const markers: StopMarker[] = [
+    {
+      id: 'H-Gl1-O',
+      kind: 'stop',
+      name: 'Halttafel Bahnsteig Gleis 1 · Richtung Ost',
+      board: true,
+      position: { edgeId: 'g1', distance: 360, direction: 1 },
+    },
+    {
+      id: 'H-Gl1-W',
+      kind: 'stop',
+      name: 'Halttafel Bahnsteig Gleis 1 · Richtung West',
+      board: true,
+      position: { edgeId: 'g1', distance: 260, direction: -1 },
+    },
+  ];
+  for (const [id, n] of [
+    ['g2', 2],
+    ['g3', 3],
+    ['g4', 4],
+  ] as const)
+    markers.push(
+      {
+        id: `H-Gl${n}-O`,
+        kind: 'stop',
+        name: `Haltepunkt Gleis ${n} · Richtung Ost`,
+        board: false,
+        position: { edgeId: id, distance: 150, direction: 1 },
+      },
+      {
+        id: `H-Gl${n}-W`,
+        kind: 'stop',
+        name: `Haltepunkt Gleis ${n} · Richtung West`,
+        board: false,
+        // Gl4 is the delivery track of G 8.1: its board stands deep in the
+        // track so six wagons stay clear of both limit areas.
+        position: {
+          edgeId: id,
+          distance: id === 'g4' ? 100 : length(id) - 150,
+          direction: -1,
+        },
+      },
+    );
+  markers.push(
+    {
+      id: 'H-Strecke-W',
+      kind: 'stop',
+      name: 'Streckengrenze Westhafen',
+      board: false,
+      position: { edgeId: 'lead', distance: length('lead') - 10, direction: 1 },
+    },
+    {
+      id: 'H-Strecke-O',
+      kind: 'stop',
+      name: 'Streckengrenze Lindenau',
+      board: false,
+      position: {
+        edgeId: 'approachEast',
+        distance: length('approachEast') - 10,
+        direction: 1,
+      },
+    },
+    {
+      id: 'Ra-W',
+      kind: 'shuntLimit',
+      name: 'Rangierhalttafel West',
+      board: true,
+      position: { edgeId: 'lead', distance: 100, direction: 1 },
+    },
+    {
+      id: 'Ra-O',
+      kind: 'shuntLimit',
+      name: 'Rangierhalttafel Ost',
+      board: true,
+      position: { edgeId: 'east', distance: 90, direction: 1 },
+    },
+  );
+  for (const [id, name] of [
+    ['depot', 'Prellbock Lokschuppen'],
+    ['saw', 'Prellbock Sägewerk'],
+    ['mine', 'Prellbock Schotterwerk'],
+  ] as const) {
+    const edge = network.edges[id],
+      deadEnd = Object.values(network.edges).some(
+        (e) => e.id !== id && (e.from === edge.to || e.to === edge.to),
+      )
+        ? edge.from
+        : edge.to;
+    const toEnd = deadEnd === edge.to;
+    markers.push({
+      id: `Sh-${id}`,
+      kind: 'bufferStop',
+      name,
+      board: true,
+      position: {
+        edgeId: id,
+        distance: toEnd ? length(id) - 10 : 10,
+        direction: toEnd ? 1 : -1,
+      },
+    });
+  }
+  return markers;
 }

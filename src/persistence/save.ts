@@ -152,6 +152,24 @@ export function validateSave(value: unknown): GameState {
   const previousVersion = (value as { version?: number } | null)?.version;
   const currentBase = createWorld();
   const base = structuredClone(currentBase);
+  // Networks before v21 had no stop markers; they are added after the
+  // network check, so historical networks stay valid unchanged.
+  const legacyMarkers =
+    typeof previousVersion === 'number' && previousVersion <= 20;
+  if (legacyMarkers) {
+    delete (base.network as { stopMarkers?: unknown }).stopMarkers;
+    // Saves derived from a current network may already carry exactly the
+    // current markers; any other marker set is rejected.
+    const network = (value as { network?: { stopMarkers?: unknown } } | null)
+      ?.network;
+    if (
+      network &&
+      'stopMarkers' in network &&
+      JSON.stringify(network.stopMarkers) !==
+        JSON.stringify(currentBase.network.stopMarkers)
+    )
+      throw Error('Unbekannte Gleisnetzversion.');
+  }
   if (typeof previousVersion === 'number' && previousVersion <= 18) {
     base.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Fw';
   }
@@ -283,6 +301,8 @@ export function validateSave(value: unknown): GameState {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
   const s = structuredClone(value) as GameState;
+  if (legacyMarkers && s?.network)
+    delete (s.network as { stopMarkers?: unknown }).stopMarkers;
   const eventsTemplate = [{ id: 0, time: 0, message: '', kind: '' }];
   if (previousVersion === 1 || previousVersion === 2) {
     const oldNetwork: Partial<typeof legacyNetwork> =
@@ -395,7 +415,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 20;
+    s.version = 21;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -522,7 +542,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 20;
+    s.version = 21;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -622,7 +642,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 20;
+    s.version = 21;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -642,16 +662,17 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 20;
+    s.version = 21;
   }
-  if (previousVersion === 19) {
-    // v20 adds used routes of the manual interlocking (`usedBy`).
-    if (s.preparedRoutes?.some((p) => 'usedBy' in p))
+  if (previousVersion === 19 || previousVersion === 20) {
+    // v20 adds used routes of the manual interlocking (`usedBy`),
+    // v21 adds trackside stop markers to the network (added below).
+    if (previousVersion === 19 && s.preparedRoutes?.some((p) => 'usedBy' in p))
       throw Error('Ungültige vorbereitete Fahrstraße.');
-    s.version = 20;
+    s.version = 21;
   }
   if (
-    s.version !== 20 &&
+    s.version !== 21 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
@@ -716,7 +737,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 20;
+    s.version = 21;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -760,11 +781,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 20;
+    s.version = 21;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 20;
+    s.version = 21;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -780,7 +801,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 20;
+  if (previousVersion === 9) s.version = 21;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -866,6 +887,8 @@ export function validateSave(value: unknown): GameState {
     if (JSON.stringify(copy) !== JSON.stringify(base.network))
       throw Error('Unbekannte Gleisnetzversion.');
   }
+  if (legacyMarkers)
+    s.network.stopMarkers = structuredClone(currentBase.network.stopMarkers);
   if (
     !['automatic', 'manual'].includes(s.interlockingMode) ||
     ![1, 2, 4, 8].includes(s.speed) ||
@@ -1437,7 +1460,7 @@ export function validateSave(value: unknown): GameState {
   }
   if (previousVersion === 17 || previousVersion === 18) {
     s.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Bw';
-    s.version = 20;
+    s.version = 21;
     s.network.interlockings = structuredClone(
       currentBase.network.interlockings,
     );
@@ -1495,7 +1518,7 @@ export function validateSave(value: unknown): GameState {
       s.network.turnouts = buildTurnouts(s.network);
       s.network.crossings = findCrossings(s.network);
     }
-    s.version = 20;
+    s.version = 21;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );

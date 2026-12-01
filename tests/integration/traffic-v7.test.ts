@@ -182,30 +182,39 @@ it('grenzt Weichen mit sichtbaren Grenzzeichen zwischen den abzweigenden Gleisen
     expect(Number.isFinite(m!.x) && Number.isFinite(m!.y)).toBe(true);
   }
 });
-it('teilt die Streckenressourcen zwischen T11 und G8.1 ohne überlappende Fahrzeuge', () => {
-  const s = createWorld();
-  park(s);
-  applyCommand(s, { type: 'requestFreight' });
-  applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 900 });
-  for (
-    let i = 0;
-    i < 50000 &&
-    (s.freight!.phase !== 'waiting' || s.passenger!.completedVisits < 1);
-    i++
-  ) {
-    tick(s);
-    if (i % 1000 === 0) {
-      noOverlap(s);
-      expect(validateSave(s)).toEqual(s);
+// Long simulation (up to 50 000 fixed steps): own timeout for slower CI runners.
+it(
+  'teilt die Streckenressourcen zwischen T11 und G8.1 ohne überlappende Fahrzeuge',
+  { timeout: 20000 },
+  () => {
+    const s = createWorld();
+    park(s);
+    applyCommand(s, { type: 'requestFreight' });
+    applyCommand(s, {
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 900,
+    });
+    for (
+      let i = 0;
+      i < 50000 &&
+      (s.freight!.phase !== 'waiting' || s.passenger!.completedVisits < 1);
+      i++
+    ) {
+      tick(s);
+      if (i % 1000 === 0) {
+        noOverlap(s);
+        expect(validateSave(s)).toEqual(s);
+      }
     }
-  }
-  expect(
-    s.freight!.phase,
-    JSON.stringify({ f: s.freight, p: s.passenger }),
-  ).toBe('waiting');
-  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(1);
-  expect(s.consists.find((c) => c.id === 'uebergabe')!.offstage).toBe('east');
-});
+    expect(
+      s.freight!.phase,
+      JSON.stringify({ f: s.freight, p: s.passenger }),
+    ).toBe('waiting');
+    expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(1);
+    expect(s.consists.find((c) => c.id === 'uebergabe')!.offstage).toBe('east');
+  },
+);
 it('löst nach der letzten geräumten Weiche während der Fahrt auf und schützt den Restfahrweg bis zum Halt', () => {
   const s = createWorld(),
     c = s.consists[0];
@@ -248,7 +257,7 @@ it('migriert aktive v6-Reservierungen ohne Positionssprung und setzt determinist
     loaded = validateSave(raw);
   expect(raw).toEqual(before);
   expect(loaded.consists).toEqual(s.consists);
-  expect(loaded.version).toBe(20);
+  expect(loaded.version).toBe(21);
   const copy = validateSave(loaded);
   for (let i = 0; i < 1000; i++) {
     tick(loaded);

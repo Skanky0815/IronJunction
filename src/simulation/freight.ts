@@ -3,6 +3,7 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine';
 import { consistLength, locate, occupancy, COUPLER_GAP } from './track';
 import { visitingFleet } from './world';
+import { stopBoard } from './stop-markers';
 import {
   trafficQuiet as quiet,
   trafficWait,
@@ -29,6 +30,14 @@ export const freightLabels = {
   departing: 'Güterzug fährt nach Lindenau',
   complete: 'Übergabe abgeschlossen',
 };
+// G 8.1 delivers at the westbound stop board of Gl4 and leaves at the line
+// end towards Lindenau (#22).
+function deliveryStop(s: GameState) {
+  return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
+}
+function lineEndEast(s: GameState) {
+  return stopBoard(s.network, 'approachEast', 1, ['stop'])!.position.distance;
+}
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
@@ -255,14 +264,14 @@ export function tickFreight(s: GameState, dt: number) {
   } else if (f.phase === 'approaching') {
     phase(s, 'atSignal');
   } else if (f.phase === 'atSignal') {
-    dispatch(s, c, 'g4', 100, 'train', 'g4');
+    dispatch(s, c, 'g4', deliveryStop(s), 'train', 'g4');
     if (
       c.target !== null &&
       s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
     )
       phase(s, 'arriving');
   } else if (f.phase === 'arriving') {
-    if (p.edgeId !== 'g4' || Math.abs(p.distance - 100) > 0.1) {
+    if (p.edgeId !== 'g4' || Math.abs(p.distance - deliveryStop(s)) > 0.1) {
       waiting(s, 'Einfahrt wurde angehalten. Fahrweg prüfen.');
       return;
     }
@@ -274,25 +283,14 @@ export function tickFreight(s: GameState, dt: number) {
       phase(s, 'returnEast');
     } else dispatch(s, c, 'west', 80, 'shunt', 'g4');
   } else if (f.phase === 'returnEast') {
-    if (
-      p.edgeId === 'approachEast' &&
-      p.distance >= s.network.edges.approachEast.geometry.length - 11
-    ) {
+    if (p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1) {
       if (!archiveTraffic(s, c, 'east')) {
         waiting(s, 'Lok muss die östliche Streckengrenze vollständig räumen.');
         return;
       }
       phase(s, 'waiting');
       c.status = 'Wartet · Lindenau';
-    } else
-      dispatch(
-        s,
-        c,
-        'approachEast',
-        s.network.edges.approachEast.geometry.length - 10,
-        'train',
-        'main',
-      );
+    } else dispatch(s, c, 'approachEast', lineEndEast(s), 'train', 'main');
   } else if (f.phase === 'collecting') {
     if (
       occupancy(s).some(
@@ -324,10 +322,7 @@ export function tickFreight(s: GameState, dt: number) {
       phase(s, 'departing');
     } else dispatch(s, c, f.outboundEdge!, 20, 'shunt', f.outboundEdge!);
   } else if (f.phase === 'departing') {
-    if (
-      p.edgeId === 'approachEast' &&
-      p.distance >= s.network.edges.approachEast.geometry.length - 11
-    ) {
+    if (p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1) {
       if (!archiveTraffic(s, c, 'east')) {
         waiting(s, 'Zug muss die östliche Streckengrenze vollständig räumen.');
         return;
@@ -348,13 +343,6 @@ export function tickFreight(s: GameState, dt: number) {
         syncCargoVehicle(s.vehicles[order.vehicleId], order);
       }
     } else
-      dispatch(
-        s,
-        c,
-        'approachEast',
-        s.network.edges.approachEast.geometry.length - 10,
-        'train',
-        f.outboundEdge!,
-      );
+      dispatch(s, c, 'approachEast', lineEndEast(s), 'train', f.outboundEdge!);
   }
 }

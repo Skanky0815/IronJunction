@@ -2,6 +2,7 @@ import type { GameState } from '../shared/types';
 import { emit } from './engine';
 import { passengerFleet } from './world';
 import { locate } from './track';
+import { stopBoard } from './stop-markers';
 import {
   approachSignal,
   archiveTraffic,
@@ -122,10 +123,16 @@ export function tickPassenger(s: GameState, dt: number) {
   if (p.phase === 'atSignal' && r?.phase === 'active') setPhase('arriving');
   if (c.target !== null) return;
   const front = locate(s.network, c.path, c.head);
+  const platformStop = stopBoard(
+    s.network,
+    'g1',
+    p.direction === 'westbound' ? -1 : 1,
+    ['stop'],
+  )!.position.distance;
   if (
     p.phase === 'arriving' &&
     front.edgeId === 'g1' &&
-    Math.abs(front.distance - (p.direction === 'westbound' ? 260 : 360)) < 0.1
+    Math.abs(front.distance - platformStop) < 0.1
   ) {
     p.stops++;
     p.dwellRemaining = PASSENGER_DWELL;
@@ -147,15 +154,7 @@ export function tickPassenger(s: GameState, dt: number) {
     }
     setPhase('atSignal');
   } else if (p.phase === 'atSignal') {
-    dispatchTraffic(
-      s,
-      c,
-      p,
-      'Personenzug',
-      'g1',
-      p.direction === 'westbound' ? 260 : 360,
-      'train',
-    );
+    dispatchTraffic(s, c, p, 'Personenzug', 'g1', platformStop, 'train');
     if (
       c.target !== null &&
       s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
@@ -167,11 +166,9 @@ export function tickPassenger(s: GameState, dt: number) {
     c.status = 'Abfahrbereit';
   } else if (p.phase === 'departing') {
     const side = p.direction === 'westbound' ? 'west' : 'east',
-      edgeId = side === 'west' ? 'lead' : 'approachEast';
-    if (
-      front.edgeId === edgeId &&
-      front.distance >= s.network.edges[edgeId].geometry.length - 11
-    ) {
+      edgeId = side === 'west' ? 'lead' : 'approachEast',
+      lineEnd = stopBoard(s.network, edgeId, 1, ['stop'])!.position.distance;
+    if (front.edgeId === edgeId && front.distance >= lineEnd - 1) {
       if (!archiveTraffic(s, c, side)) {
         trafficWait(
           s,
@@ -186,15 +183,6 @@ export function tickPassenger(s: GameState, dt: number) {
       p.direction = p.direction === 'westbound' ? 'eastbound' : 'westbound';
       setPhase('scheduled');
       c.status = 'Außerhalb · nächste Personenzugfahrt';
-    } else
-      dispatchTraffic(
-        s,
-        c,
-        p,
-        'Personenzug',
-        edgeId,
-        s.network.edges[edgeId].geometry.length - 10,
-        'train',
-      );
+    } else dispatchTraffic(s, c, p, 'Personenzug', edgeId, lineEnd, 'train');
   }
 }

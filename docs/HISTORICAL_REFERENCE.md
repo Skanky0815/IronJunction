@@ -101,3 +101,7 @@ Zusammenhängende Wälder 0.15.5: Die freigegebenen Waldgruppen W01–W04 ergän
 ## Blöcke, Gleisfreimeldung und Fahrstraßenauflösung (#16, #1, #21)
 
 Mechanische Stellwerke preußischer Bauart besaßen um 1920 in der Regel keine elektrische Gleisfreimeldung und kein ausgeleuchtetes Gleisbild; der Wärter prüfte das Freisein der Gleise durch Hinsehen und Zugschlussbeobachtung. Die Blöcke (begrenzt durch Hauptsignale und Grenzzeichen), die Freimeldelampen in der Kopfzeile der Hebelbank und die blockbasierte Freiprüfung für Zugfahrstraßen sind deshalb bewusste Spielvereinfachungen, die diese Beobachtung ersetzen. Ebenso ist die Ausdehnung eines Weichenbereichs bis an ein höchstens 5 m hinter dem Grenzzeichen stehendes Hauptsignal eine Vereinfachung der Isolierstoß-Anordnung. Dass eine befahrene Fahrstraße im manuellen Stellwerk bis zur Auflösung durch den Spieler festgelegt bleibt, lehnt sich an die von Hand aufzulösende Fahrstraßenfestlegung an; Blockfelder und ihre elektrische Abhängigkeit werden nicht nachgebildet.
+
+## Halttafeln, Rangierhalttafeln und Prellböcke (#22)
+
+Die Tafelformen lehnen sich an spätere Signale der Deutschen Bundesbahn an (Halttafel mit „H“, Rangierhalttafel Ra 10 mit schwarzem Halbkreis, Schutzhaltsignal Sh 2 am Prellbock). Für preußische Bahnhöfe um 1920 sind Haltepunkte und Rangiergrenzen in dieser einheitlichen Form nicht belegt; sie wurden häufig örtlich angeordnet oder durch Merkzeichen und Dienstanweisungen geregelt. Die Tafeln sind daher eine bewusste Spielvereinfachung, die Haltepunkte und Rangiergrenzen sichtbar macht.

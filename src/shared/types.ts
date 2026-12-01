@@ -75,6 +75,19 @@ export type Network = {
   turnouts: TurnoutLayout[];
   crossings: TrackCrossing[];
   signals: Signal[];
+  // Directed trackside stop markers (#22); positions are front-of-train stops.
+  stopMarkers: StopMarker[];
+};
+// `stop`: stopping point for trains and route destinations; a Halttafel
+// stands at the track only where `board` is set (the platform).
+// `shuntLimit`: Rangierhalttafel (today Ra 10), shunting must not pass it.
+// `bufferStop`: Prellbock with stop disc (today Sh 2) at a dead end.
+export type StopMarker = {
+  id: string;
+  kind: 'stop' | 'shuntLimit' | 'bufferStop';
+  name: string;
+  board: boolean;
+  position: TrackPosition;
 };
 export type Leg = { edgeId: string; direction: 1 | -1 };
 export type Vehicle = {
@@ -236,7 +249,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 20;
+  version: 21;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

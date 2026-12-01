@@ -1157,6 +1157,16 @@ test('map toggle switches hide overlays without releasing routes or changing the
   await expect(map).toHaveAttribute('data-blocks-visible', 'true');
   await blocks.click();
   await expect(map).toHaveAttribute('data-blocks-visible', 'false');
+  const markers = page.getByRole('switch', {
+    name: 'Haltetafeln und Prellböcke anzeigen',
+    exact: true,
+  });
+  await expect(markers).toBeChecked();
+  await expect(map).toHaveAttribute('data-stop-markers-visible', 'true');
+  await markers.click();
+  await expect(map).toHaveAttribute('data-stop-markers-visible', 'false');
+  await markers.click();
+  await expect(map).toHaveAttribute('data-stop-markers-visible', 'true');
   await page
     .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
     .click();

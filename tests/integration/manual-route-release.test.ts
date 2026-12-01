@@ -109,14 +109,14 @@ it('speichert eine befahrene Rangierfahrstraße mit darin abgestellten Wagen kon
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
 });
 
-it('migriert v19-Spielstände ohne befahrene Fahrstraßen nach v20 und weist manipulierte v19-Stände ab', () => {
+it('migriert v19-Spielstände ohne befahrene Fahrstraßen nach v21 und weist manipulierte v19-Stände ab', () => {
   const s = createWorld();
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   const old = { ...structuredClone(s), version: 19 },
     before = structuredClone(old);
   const loaded = validateSave(old);
   expect(old).toEqual(before);
-  expect(loaded.version).toBe(20);
+  expect(loaded.version).toBe(21);
   expect(loaded.preparedRoutes).toEqual(s.preparedRoutes);
   const bad = structuredClone(old);
   (bad.preparedRoutes[0] as { usedBy?: string }).usedBy = 'c1';

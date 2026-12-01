@@ -1,3 +1,4 @@
+import { limitAhead, limitMessage } from './stop-markers';
 import { associatedGroundSignals } from './prepared-routes';
 import { detectRoute } from './detected-routes';
 import { signalHasRoute } from './signalling';
@@ -720,6 +721,14 @@ export function applyCommand(
         throw Error(
           'Lokstation, Ausziehgleis und Anschlüsse nur als Rangierfahrt befahren.',
         );
+      const limit = limitAhead(
+        s,
+        proposed.path,
+        c.head,
+        proposed.target!,
+        c.movementMode,
+      );
+      if (limit) throw Error(limitMessage(limit.marker));
       const free = clearance(s, proposed);
       if (c.movementMode === 'train' && free < route.distance - 1e-7)
         throw Error(

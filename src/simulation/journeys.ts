@@ -11,6 +11,7 @@ import {
 } from './signalling';
 import { preparePoints } from './interlocking';
 import { nextClosedSignal } from './signal-stops';
+import { limitAhead } from './stop-markers';
 function wait(s: GameState, c: Consist, message: string) {
   if (c.status !== message) {
     c.status = message;
@@ -94,6 +95,8 @@ function continueThroughSignal(s: GameState, c: Consist) {
       path: [...c.path.slice(0, front.index), ...route.legs],
       target: c.head + route.distance,
     };
+    if (limitAhead(s, proposed.path, c.head, proposed.target!, c.movementMode))
+      throw Error('Haltetafel oder Prellbock.');
     const free = clearance(s, proposed);
     if (c.movementMode === 'train' && free < route.distance - 1e-7)
       throw Error('Fahrweg nicht frei.');

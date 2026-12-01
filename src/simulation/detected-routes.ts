@@ -3,6 +3,7 @@ import {
   signalControlsMovement,
 } from './interlocking-system';
 import type { GameState, Leg, Signal } from '../shared/types';
+import { stopBoard } from './stop-markers';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
 // Follow only the currently connected rail; never plan or move a turnout here.
@@ -114,17 +115,13 @@ export function routeCatalog(
   );
 }
 
+// Route destination on a stopping track: the stop board (Halttafel) or the
+// buffer stop of that track in the direction of travel (#22).
 export function routeEndDistance(network: GameState['network'], leg: Leg) {
+  const marker = stopBoard(network, leg.edgeId, leg.direction);
+  if (marker) return marker.position.distance;
   const length = network.edges[leg.edgeId].geometry.length;
-  return leg.edgeId === 'g1'
-    ? 300
-    : ['g2', 'g3', 'g4'].includes(leg.edgeId)
-      ? leg.direction === 1
-        ? 150
-        : length - 150
-      : leg.direction === 1
-        ? length - 10
-        : 10;
+  return leg.direction === 1 ? length - 10 : 10;
 }
 
 // A route ends at the limit of its interlocking: 5 m before the first signal
@@ -165,16 +162,25 @@ function routeDestination(
     .sort(
       (a, b) => leg.direction * (a.position.distance - b.position.distance),
     )[0];
-  const distance = boundary
+  const signalDistance = boundary
     ? boundary.position.distance - leg.direction * 5
     : undefined;
-  if (
-    distance !== undefined &&
-    (trackDistance === undefined ||
-      leg.direction * (distance - trackDistance) < 0)
-  )
-    return { distance, signalId: boundary!.id };
-  return trackDistance === undefined
-    ? null
-    : { distance: trackDistance, signalId: undefined };
+  // Shunting routes end at a Rangierhalttafel (Ra 10) of the track.
+  const limit =
+    mode === 'shunt'
+      ? stopBoard(network, leg.edgeId, leg.direction, ['shuntLimit'])
+      : undefined;
+  const candidates = [
+    signalDistance === undefined
+      ? null
+      : { distance: signalDistance, signalId: boundary!.id },
+    limit ? { distance: limit.position.distance, signalId: undefined } : null,
+    trackDistance === undefined
+      ? null
+      : { distance: trackDistance, signalId: undefined },
+  ].filter((x): x is { distance: number; signalId: string | undefined } => !!x);
+  return (
+    candidates.sort((a, b) => leg.direction * (a.distance - b.distance))[0] ??
+    null
+  );
 }
