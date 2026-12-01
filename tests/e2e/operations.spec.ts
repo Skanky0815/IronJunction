@@ -182,7 +182,7 @@ test('mechanical interlocking groups show positions and enforce route locks', as
   await expect(page.getByTestId('acceleration')).toContainText('0.60');
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await expect(lever).toBeDisabled();
-  await expect(page.locator('.lever-locks')).toContainText('Fahrstraße F-c1');
+  await expect(lever).toHaveAttribute('title', /Fahrstraße F-c1/);
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   await page
     .getByRole('button', {
