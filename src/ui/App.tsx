@@ -877,6 +877,18 @@ export function App() {
                       consist={consist}
                       command={command}
                     />
+                    {automatic && (
+                      <div
+                        className="type-pill"
+                        role="status"
+                        aria-label="Betriebsart des Streckendienstes"
+                        data-movement-mode={consist.movementMode}
+                      >
+                        {consist.movementMode === 'train'
+                          ? 'Zugfahrt · gesamter Verband'
+                          : 'Rangierfahrt · Umsetzen / Kuppeln'}
+                      </div>
+                    )}
                     {powered && (
                       <div
                         className="movement-mode"

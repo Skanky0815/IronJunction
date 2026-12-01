@@ -551,6 +551,19 @@ test('request G8.1 visiting freight service and wait for main signal permission'
   await expect(
     page.getByRole('button', { name: 'Fahrzeuge 14', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Fahrzeuge 14', exact: true }).click();
+  await page
+    .getByRole('button', {
+      name: 'Schlepptenderlok G 8.1 K.P.E.V. G 8.1 · 5159',
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole('status', {
+      name: 'Betriebsart des Streckendienstes',
+      exact: true,
+    }),
+  ).toHaveAttribute('data-movement-mode', 'train');
   await signalN();
   await page
     .getByRole('button', { name: 'Signal freigeben', exact: true })
@@ -581,9 +594,6 @@ test('request G8.1 visiting freight service and wait for main signal permission'
       .locator('.vehicle-details')
       .getByRole('button', { name: 'Fahrziel setzen', exact: true }),
   ).toBeDisabled();
-  await expect(
-    page.getByRole('button', { name: 'Zugfahrt', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.vehicle-details')).toContainText(
     'AUTOMATISCHER STRECKENDIENST',
   );
@@ -807,8 +817,11 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
     page.getByRole('heading', { name: 'Tenderlok T 11', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Zugfahrt', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+    page.getByRole('status', {
+      name: 'Betriebsart des Streckendienstes',
+      exact: true,
+    }),
+  ).toHaveAttribute('data-movement-mode', 'train');
   await page
     .getByRole('button', { name: 'Spielstand speichern', exact: true })
     .click();
