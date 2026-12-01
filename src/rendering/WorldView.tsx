@@ -14,6 +14,8 @@ import type { Command, GameState, Point, Selection } from '../shared/types';
 import { nearest, sample } from '../simulation/geometry';
 import type { SignalDrawing } from './signals';
 import { drawSignals, signalPoint } from './signals';
+import { drawBlocks } from './blocks';
+import { trackBlocks } from '../simulation/blocks';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
@@ -41,6 +43,7 @@ type Props = {
   showSignals: boolean;
   showTrackNames: boolean;
   showSelectionFrames: boolean;
+  showBlocks: boolean;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
@@ -683,12 +686,14 @@ export function WorldView(props: Props) {
           showSignals,
           showTrackNames,
           showSelectionFrames,
+          showBlocks,
         } = current.current;
         element.dataset.routesHighlighted = String(showRoutes);
         element.dataset.signalsHighlighted = String(showSignals);
         element.dataset.trackNamesVisible = String(showTrackNames);
         element.dataset.selectionFramesVisible = String(showSelectionFrames);
-        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}`;
+        element.dataset.blocksVisible = String(showBlocks);
+        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}/${showBlocks}`;
         drawSignals(
           s,
           signalLayer,
@@ -732,6 +737,7 @@ export function WorldView(props: Props) {
             ? hoveredLever.id
             : null,
         );
+        if (showBlocks) drawBlocks(g, s, trackBlocks(s.network), scale);
         element.dataset.hoveredLever = hoveredLever
           ? `${hoveredLever.kind}:${hoveredLever.id}`
           : '';

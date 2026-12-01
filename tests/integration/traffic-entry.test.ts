@@ -1,0 +1,148 @@
+import { expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { occupancy } from '../../src/simulation/track';
+import { entryBlock, entryClear } from '../../src/simulation/traffic';
+import { blockState } from '../../src/simulation/blocks';
+import { validateSave } from '../../src/persistence/save';
+import { yard } from '../helpers/yard';
+import type { GameState } from '../../src/shared/types';
+
+function run(s: GameState) {
+  for (let i = 0; i < 20000 && s.consists.some((c) => c.target !== null); i++)
+    tick(s);
+  expect(s.consists.every((c) => c.target === null)).toBe(true);
+  for (const r of [...s.reservations])
+    applyCommand(s, { type: 'releaseRoute', routeId: r.id });
+}
+function noOverlap(s: GameState) {
+  const o = occupancy(s);
+  for (let i = 0; i < o.length; i++)
+    for (let j = i + 1; j < o.length; j++)
+      if (o[i].vehicleId !== o[j].vehicleId && o[i].edgeId === o[j].edgeId)
+        expect(
+          Math.min(o[i].high, o[j].high) - Math.max(o[i].low, o[j].low),
+        ).toBeLessThanOrEqual(1e-6);
+}
+// Couple the T3 with the wagons on Gleis 2 and pull the train out onto the
+// western line track until it stands just behind the home signal V.
+function composedTrainOnLead(s: GameState, distance: number) {
+  yard(s, 'g2');
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'g2',
+    distance: 300,
+  });
+  run(s);
+  applyCommand(s, { type: 'couple', consistId: 'c1' });
+  const train = s.consists.find((c) => c.id === 'c1')!;
+  expect(train.vehicleIds).toContain('lok-01');
+  expect(train.vehicleIds.length).toBeGreaterThan(1);
+  applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, { type: 'move', consistId: 'c1', edgeId: 'lead', distance });
+  run(s);
+  return train;
+}
+function eastboundPassenger(s: GameState) {
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
+  const c = s.consists.find((c) => c.id === 'personenzug')!;
+  s.passenger!.direction = 'eastbound';
+  c.offstage = 'west';
+  c.path = [{ edgeId: 'lead', direction: -1 }];
+  return c;
+}
+
+it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal einfahren', () => {
+  const s = createWorld(),
+    train = composedTrainOnLead(s, 90);
+  const parts = occupancy(s).filter((o) => o.consistId === train.id);
+  const block = entryBlock(s, 'west')!;
+  expect(block.signalId).toBe('V');
+  expect(parts.some((o) => o.edgeId === 'lead')).toBe(true);
+  // The train stands behind the home signal V, outside the line block.
+  expect(parts.every((o) => o.edgeId !== 'lead' || o.high <= 100)).toBe(true);
+  expect(blockState(s, block)).toBe('free');
+  expect(entryClear(s, 'west')).toBe(true);
+  const c = eastboundPassenger(s);
+  const ids = s.consists.flatMap((c) => c.vehicleIds).sort();
+  for (let i = 0; i < 20000 && s.passenger!.phase !== 'atSignal'; i++) {
+    tick(s);
+    noOverlap(s);
+  }
+  expect(s.passenger!.phase).toBe('atSignal');
+  expect(c.offstage).toBeUndefined();
+  expect(validateSave(s)).toEqual(s);
+  // The composed train still blocks the actual route into the station.
+  for (let i = 0; i < 200; i++) tick(s);
+  expect(s.passenger!.phase).toBe('atSignal');
+  noOverlap(s);
+  // Once the player pulls the train back into the yard, the T11 continues.
+  applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'g2',
+    distance: 300,
+  });
+  for (let i = 0; i < 30000 && s.passenger!.phase !== 'boarding'; i++) {
+    tick(s);
+    noOverlap(s);
+  }
+  expect(s.passenger!.phase).toBe('boarding');
+  expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
+});
+
+it('hält die T11 bei belegtem Einfahrbereich zurück und setzt nach Räumung fort', () => {
+  const s = createWorld(),
+    train = composedTrainOnLead(s, 200);
+  expect(
+    occupancy(s).some(
+      (o) => o.consistId === train.id && o.edgeId === 'lead' && o.high > 100,
+    ),
+  ).toBe(true);
+  expect(blockState(s, entryBlock(s, 'west')!)).toBe('occupied');
+  expect(entryClear(s, 'west')).toBe(false);
+  const c = eastboundPassenger(s);
+  for (let i = 0; i < 2000; i++) tick(s);
+  expect(s.passenger!.phase).toBe('scheduled');
+  expect(c.offstage).toBe('west');
+  expect(s.passenger!.waitReason).toContain('Westliche Strecke');
+  applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'g2',
+    distance: 300,
+  });
+  for (let i = 0; i < 30000 && s.passenger!.phase !== 'boarding'; i++) {
+    tick(s);
+    noOverlap(s);
+  }
+  expect(s.passenger!.phase).toBe('boarding');
+  expect(validateSave(s)).toEqual(s);
+});
+
+it('sperrt den Spawn weiterhin bei Fahrstraßen in den Einfahrbereich', () => {
+  const s = createWorld();
+  yard(s, 'g2');
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'g2',
+    distance: 300,
+  });
+  run(s);
+  applyCommand(s, { type: 'couple', consistId: 'c1' });
+  applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'lead',
+    distance: 250,
+  });
+  expect(blockState(s, entryBlock(s, 'west')!)).toBe('reserved');
+  expect(entryClear(s, 'west')).toBe(false);
+});

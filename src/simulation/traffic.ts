@@ -2,6 +2,7 @@ import type { Command, Consist, GameState } from '../shared/types';
 import { applyCommand, emit } from './engine';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
+import { blockAt, blockState } from './blocks';
 
 export const TRAFFIC_TURNAROUND = 120;
 export const MAX_VISITING_TRAIN_LENGTH = 200;
@@ -27,25 +28,26 @@ export function trafficWait(
   if (t.waitReason !== message) emit(s, `${label} wartet: ${message}`);
   t.waitReason = message;
 }
-export function entryClear(s: GameState, side: 'east' | 'west') {
-  const id = side === 'east' ? 'approachEast' : 'lead';
-  return (
-    !occupancy(s).some((o) => o.edgeId === id) &&
-    !s.reservations.some((r) =>
-      r.sections.some((section) => section.edgeId === id),
-    ) &&
-    !s.preparedRoutes.some((p) =>
-      p.reservation.sections.some(
-        (section) =>
-          section.edgeId === id &&
-          !(
-            p.path[0].edgeId === id &&
-            p.path[0].direction === -1 &&
-            section.high <= s.network.edges[id].geometry.length - 220
-          ),
-      ),
-    )
+// Visiting trains leave the station only when they stand completely within
+// the last 220 m of the line track (longest visiting train: 200 m).
+export const TRAFFIC_BOUNDARY_ZONE = 220;
+// The line block between the boundary and the home signal (V/N) must be free.
+// Vehicles or routes behind the home signal, e.g. a train composed by the
+// player pulling out onto the line track, do not prevent the entry; the
+// following movements are protected by the regular reservation checks.
+export function entryBlock(s: GameState, side: 'east' | 'west') {
+  const edgeId = side === 'east' ? 'approachEast' : 'lead';
+  return blockAt(
+    s.network,
+    edgeId,
+    s.network.edges[edgeId].geometry.length,
+    -1,
   );
+}
+export function entryClear(s: GameState, side: 'east' | 'west') {
+  const block = entryBlock(s, side);
+  if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
+  return blockState(s, block) === 'free';
 }
 export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
   if (
@@ -86,7 +88,7 @@ export function archiveTraffic(
   )
     return false;
   const edgeId = side === 'east' ? 'approachEast' : 'lead',
-    limit = s.network.edges[edgeId].geometry.length - 220;
+    limit = s.network.edges[edgeId].geometry.length - TRAFFIC_BOUNDARY_ZONE;
   const parts = occupancy(s).filter((o) => o.consistId === c.id);
   if (!parts.length || parts.some((o) => o.edgeId !== edgeId || o.low < limit))
     return false;

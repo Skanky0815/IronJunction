@@ -72,6 +72,7 @@ export function App() {
     [showSignals, setShowSignals] = useState(true),
     [showTrackNames, setShowTrackNames] = useState(true),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
+    [showBlocks, setShowBlocks] = useState(false),
     [optionsOpen, setOptionsOpen] = useState(false),
     [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
     [hoveredLever, setHoveredLever] = useState<Selection>(null),
@@ -433,6 +434,7 @@ export function App() {
             showSignals={showSignals}
             showTrackNames={showTrackNames}
             showSelectionFrames={showSelectionFrames}
+            showBlocks={showBlocks}
             mode={mode}
             debug={debug}
             onScale={setMapScale}
@@ -526,6 +528,20 @@ export function App() {
                     onClick={() => setShowTrackNames(!showTrackNames)}
                   >
                     <span>Gleisnamen</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Blockabschnitte und Signalmarker anzeigen"
+                    aria-checked={showBlocks}
+                    title="Blockabschnitte von Hauptsignal zu Hauptsignal: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
+                    onClick={() => setShowBlocks(!showBlocks)}
+                  >
+                    <span>Blockabschnitte</span>
                     <i className="toggle-track" aria-hidden="true">
                       <i />
                     </i>

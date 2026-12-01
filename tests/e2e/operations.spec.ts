@@ -1143,6 +1143,17 @@ test('map toggle switches hide overlays without releasing routes or changing the
     if (name === 'Gleisnamen anzeigen')
       await expect(page.locator('.track-nameplates')).toBeVisible();
   }
+  const blocks = page.getByRole('switch', {
+    name: 'Blockabschnitte und Signalmarker anzeigen',
+    exact: true,
+  });
+  await expect(blocks).not.toBeChecked();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'false');
+  await blocks.click();
+  await expect(blocks).toBeChecked();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'true');
+  await blocks.click();
+  await expect(map).toHaveAttribute('data-blocks-visible', 'false');
   await page
     .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
     .click();

@@ -155,7 +155,7 @@ Die Architektur und bekannte Grenzen stehen in [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## Kartenansicht und Hebelbank
 
-Die Karte behält beim Öffnen, Wechseln und Schließen der Stellwerkleiste ihre Position und ihren Zoom. **Ansicht** in der linken Seitenleiste öffnet **Ansicht & Stellwerk**: Manuell/Automatisch, Fahrstraßen bei Hover, Signale/Weichen bei Hover und Gleisnamen. Hover-Markierungen erscheinen nur im ausgewählten Stellwerk über dem zugehörigen Bedienhebel oder Fahrstraßenschalter. Die Anzeigeschalter verändern keine Verriegelung.
+Die Karte behält beim Öffnen, Wechseln und Schließen der Stellwerkleiste ihre Position und ihren Zoom. **Ansicht** in der linken Seitenleiste öffnet **Ansicht & Stellwerk**: Manuell/Automatisch, Fahrstraßen bei Hover, Signale/Weichen bei Hover, Gleisnamen und Blockabschnitte. Blockabschnitte zeigen die Gleisabschnitte von Hauptsignal zu Hauptsignal farbig (grün frei, gelb reserviert, rot besetzt) und markieren Signalstandorte mit einem Querstrich über das Gleis. Hover-Markierungen erscheinen nur im ausgewählten Stellwerk über dem zugehörigen Bedienhebel oder Fahrstraßenschalter. Die Anzeigeschalter verändern keine Verriegelung.
 
 Alle möglichen Fahrstraßentasten bleiben dauerhaft in zwei Reihen sichtbar. Nicht eingestellte Wege zeigen **WEICHEN**; der Tooltip nennt die benötigten Stellungen. Nur der eingestellte Weg lässt sich sperren. Die größeren Hebel benötigen keine zusätzlichen Gruppenüberschriften oder Frei-Anzeigen. Weitere Schalter sind seitlich erreichbar. Fw, Fo, Ai und Bw folgen demselben Konfigurationsmodell; A/SpW und F/SpO sind ausdrücklich verbundene Signalstellen.
 
