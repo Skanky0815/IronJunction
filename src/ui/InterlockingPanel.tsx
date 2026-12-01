@@ -1,3 +1,4 @@
+import { MechanicalLeverGraphic } from './MechanicalLeverGraphic';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
@@ -82,32 +83,7 @@ export function InterlockingPanel({
                   onClick={() => command({ type: 'switch', switchId: sw.id })}
                 >
                   <span className="lever-position">{reversed ? '−' : '+'}</span>
-                  <svg viewBox="0 0 72 112" aria-hidden="true">
-                    <path
-                      d="M16 97 Q36 36 56 97"
-                      fill="none"
-                      stroke="#9b9d88"
-                      strokeWidth="3"
-                    />
-                    <path d="M17 96 H55" stroke="#777f6a" strokeWidth="3" />
-                    <g className="lever-arm">
-                      <path d="M36 96 V29" stroke="#404e47" strokeWidth="6" />
-                      <path
-                        d="M36 32 V12"
-                        stroke="#426778"
-                        strokeWidth="13"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M33 16 V29"
-                        stroke="#8aa4ac"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </g>
-                    <circle cx="36" cy="96" r="7" fill="#5b6657" />
-                    <circle cx="36" cy="96" r="3" fill="#b9bca6" />
-                  </svg>
+                  <MechanicalLeverGraphic color="#426778" reversed={reversed} />
                   <b>{sw.id}</b>
                   <small>
                     {reason

@@ -1,3 +1,4 @@
+import { MechanicalLeverGraphic } from './MechanicalLeverGraphic';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair, Flag, LockKeyhole } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../shared/types';
@@ -262,24 +263,10 @@ export function SignalLeverBank({
                 })
               }
             >
-              <svg viewBox="0 0 72 112" aria-hidden="true">
-                <path
-                  d="M16 97Q36 36 56 97"
-                  fill="none"
-                  stroke="#9b9d88"
-                  strokeWidth="3"
-                />
-                <g className="lever-arm">
-                  <path d="M36 96V29" stroke="#465448" strokeWidth="6" />
-                  <path
-                    d="M36 32V12"
-                    stroke="#a14f3a"
-                    strokeWidth="13"
-                    strokeLinecap="round"
-                  />
-                </g>
-                <circle cx="36" cy="96" r="6" fill="#596955" />
-              </svg>
+              <MechanicalLeverGraphic
+                color="#a14f3a"
+                reversed={signal.enabled && signalHasRoute(state, signal.id)}
+              />
               <b>{signal.id}</b>
               <small>
                 {!signalHasRoute(state, signal.id) &&

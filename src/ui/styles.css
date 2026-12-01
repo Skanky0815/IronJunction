@@ -2787,3 +2787,17 @@ a {
     top: 125px;
   }
 }
+
+.interlocking-strip .mechanical-lever > svg,
+.interlocking-strip .signal-lever-bank .mechanical-lever > svg {
+  flex: 1 1 0;
+  width: 52px;
+  height: 0;
+  min-height: 0;
+  max-height: none;
+}
+.interlocking-strip .mechanical-lever > b,
+.interlocking-strip .mechanical-lever > small,
+.interlocking-strip .mechanical-lever > .lever-mini {
+  flex-shrink: 0;
+}
