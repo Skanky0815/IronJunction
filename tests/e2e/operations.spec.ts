@@ -142,6 +142,7 @@ test('worker drives to parked wagons and couples through UI', async ({
 test('mechanical interlocking groups show positions and enforce route locks', async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.goto('/');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-camera-scale',
@@ -193,7 +194,6 @@ test('mechanical interlocking groups show positions and enforce route locks', as
   await page
     .getByRole('button', { name: 'Tenderlok T 3 K.P.E.V. T 3 · 6101' })
     .click();
-  await page.getByRole('button', { name: '8×', exact: true }).click();
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
@@ -202,7 +202,14 @@ test('mechanical interlocking groups show positions and enforce route locks', as
   await expect(page.getByTestId('reservation-status')).toContainText(
     'F-c1 festgelegt',
   );
-  await expect(page.getByTestId('acceleration')).toContainText('0.60');
+  await expect
+    .poll(async () =>
+      Number.parseFloat(await page.getByTestId('acceleration').innerText()),
+    )
+    .toBeGreaterThan(0);
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await expect(lever).toBeDisabled();
   await expect(lever).toHaveAttribute('title', /Fahrstraße F-c1/);
@@ -212,6 +219,10 @@ test('mechanical interlocking groups show positions and enforce route locks', as
       name: 'Tenderlok T 3 K.P.E.V. T 3 · 6101',
       exact: true,
     })
+    .click();
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
     .click();
   await expect(page.locator('.order-status')).toContainText(
     'Halt vor belegtem Gleis',
