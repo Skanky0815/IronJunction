@@ -1,3 +1,4 @@
+import { addSceneryArtwork, loadSceneryArtwork } from './scenery-art';
 import { drawWireRuns, wireRuns } from './wires';
 import type { RouteOption } from '../simulation/detected-routes';
 import { useEffect, useRef, useState } from 'react';
@@ -30,9 +31,16 @@ type Props = {
   consistId?: string;
   controls: { current: MapControls | null };
 };
+const trackNameplates = [
+  { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 286 },
+  { id: 'g3', text: 'Gl3 · Übergabe II', x: 660, y: 309 },
+  { id: 'g2', text: 'Gl2 · Übergabe I', x: 660, y: 326 },
+  { id: 'g1', text: 'Gl1 · Durchfahrt', x: 660, y: 365 },
+];
 export function WorldView(props: Props) {
   const [renderError, setRenderError] = useState('');
   const plateLayer = useRef<HTMLDivElement>(null);
+  const trackPlateLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
     current = useRef(props);
   current.current = props;
@@ -75,6 +83,9 @@ export function WorldView(props: Props) {
         autoDensity: true,
         preference: 'webgl',
       });
+      const [vehicleArtwork, sceneryArtwork] = await Promise.all([loadVehicleArtwork(), loadSceneryArtwork()]);
+      element.dataset.sceneryArtCount = String(Object.values(sceneryArtwork).filter(Boolean).length);
+      element.dataset.vehicleArt = vehicleArtwork ? 'ready' : 'fallback';
       if (disposed) {
         app.destroy(true);
         return;
@@ -82,22 +93,14 @@ export function WorldView(props: Props) {
       element.appendChild(app.canvas);
       const world = new Container(),
         terrain = new Graphics(),
+        scenery = new Container(),
         rails = new Graphics(),
         wires = new Graphics(),
         dynamic = new Container(),
         labels = new Container(),
-        trackLabels = new Container(),
         signalLayer = new Container();
       const signalDrawing: SignalDrawing = new Map();
-      world.addChild(
-        terrain,
-        wires,
-        rails,
-        labels,
-        trackLabels,
-        dynamic,
-        signalLayer,
-      );
+      world.addChild(terrain, wires, rails, labels, dynamic, signalLayer);
       app.stage.addChild(world);
       const network = current.current.state.network;
       const runs = wireRuns(network);
@@ -265,10 +268,14 @@ export function WorldView(props: Props) {
         .lineTo(-167, 473)
         .stroke({ color: 0x4c635b, width: 2 });
       terrain.circle(-158, 464, 3).fill(0x566a5d);
-      building(1400, 102, 115, 43, 0x8a8271);
-      building(1525, 120, 67, 48, 0x8a8271);
-      building(1520, 480, 124, 39, 0x7a8178);
-      building(1545, 430, 68, 31, 0x7a8178);
+      if (!addSceneryArtwork(scenery, sceneryArtwork, 'sawmill', 1400, 102, 115, 43))
+        building(1400, 102, 115, 43, 0x8a8271);
+      if (!addSceneryArtwork(scenery, sceneryArtwork, 'sawmill', 1525, 120, 67, 48))
+        building(1525, 120, 67, 48, 0x8a8271);
+      if (!addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1520, 480, 124, 39))
+        building(1520, 480, 124, 39, 0x7a8178);
+      if (!addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1545, 430, 68, 31))
+        building(1545, 430, 68, 31, 0x7a8178);
       for (let i = 0; i < 8; i++) {
         terrain.roundRect(1375 + i * 19, 164, 14, 24, 2).fill(0x9b8968);
         terrain
@@ -289,11 +296,7 @@ export function WorldView(props: Props) {
       label('VERSORGUNGSSTAND', -240, 512, 7);
       label('NACH WESTHAFEN', 60, 305, 9);
       label('NACH LINDENAU →', 1520, 305, 9);
-      label('01   DURCHFAHRT', 590, 365, 8, '#344c3b', false, trackLabels);
       label('BAHNSTEIG · WASSERKRAN', 545, 354, 6);
-      label('02   ÜBERGABE I', 615, 326, 7, '#344c3b', false, trackLabels);
-      label('04   ÜBERGABE III', 615, 286, 7, '#344c3b', false, trackLabels);
-      label('03   ÜBERGABE II', 615, 309, 7, '#344c3b', false, trackLabels);
       for (const id of ['saw', 'mine']) {
         const edge = network.edges[id];
         for (
@@ -326,6 +329,7 @@ export function WorldView(props: Props) {
       label('→ LINDENAU', 2480, 327, 10, '#496343', true);
       for (const box of network.interlockings) {
         const { x, y } = box.point;
+        if (addSceneryArtwork(scenery, sceneryArtwork, 'interlocking', x - 20, y - 21, 40, 32)) continue;
         terrain
           .rect(x - 13, y - 8, 30, 22)
           .fill({ color: 0x344735, alpha: 0.18 });
@@ -357,6 +361,16 @@ export function WorldView(props: Props) {
           (plate as HTMLElement).style.transform =
             `translate(${box.point.x * scale + tx}px,${(box.point.y + 5) * scale + ty}px) translate(-50%,-50%)`;
         }
+        const rawRows = trackNameplates.map((p) => p.y * scale + ty);
+        const rows: number[] = [];
+        for (const y of rawRows)
+          rows.push(Math.max(y, (rows.at(-1) ?? -Infinity) + 17));
+        const shift = (rows[rows.length - 1] - rawRows[rawRows.length - 1]) / 2;
+        for (const [i, plate] of Array.from(
+          trackPlateLayer.current?.children ?? [],
+        ).entries())
+          (plate as HTMLElement).style.transform =
+            `translate(${trackNameplates[i].x * scale + tx}px,${rows[i] - shift}px) translate(-50%,-50%)`;
         const meters =
           [1, 2, 5, 10, 20, 50, 100].filter((m) => m * scale <= 120).at(-1) ??
           1;
@@ -531,10 +545,9 @@ export function WorldView(props: Props) {
           showSignals,
           showTrackNames,
         } = current.current;
-        trackLabels.visible = showTrackNames;
         element.dataset.routesHighlighted = String(showRoutes);
         element.dataset.signalsHighlighted = String(showSignals);
-        element.dataset.trackNamesVisible = String(trackLabels.visible);
+        element.dataset.trackNamesVisible = String(showTrackNames);
         const overlays = `${showRoutes}/${showSignals}/${showTrackNames}`;
         drawSignals(
           s,
@@ -877,6 +890,16 @@ export function WorldView(props: Props) {
           <span key={box.id} data-interlocking-id={box.id}>
             {box.id}
           </span>
+        ))}
+      </div>
+      <div
+        className="track-nameplates"
+        ref={trackPlateLayer}
+        aria-hidden="true"
+        style={{ display: props.showTrackNames ? undefined : 'none' }}
+      >
+        {trackNameplates.map((track) => (
+          <span key={track.id}>{track.text}</span>
         ))}
       </div>
       {renderError && (

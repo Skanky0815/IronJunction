@@ -29,13 +29,8 @@ export function InterlockingPanel({
   onRouteHover,
 }: Props) {
   const switches = interlockingConfiguration(state.network, box.id)!.switches;
-  const locked = switches.filter((sw) => switchLockReason(state, sw.id)).length;
   const localEdges = [
-    ...new Set(
-      switches
-        .flatMap((sw) => [sw.stem, ...sw.branches])
-        .concat(box.id === 'Ai' ? ['works'] : []),
-    ),
+    ...new Set(switches.flatMap((sw) => [sw.stem, ...sw.branches])),
   ];
   const routes = state.reservations.filter(
     (r) =>
@@ -59,7 +54,6 @@ export function InterlockingPanel({
             </button>
           ))}
         </nav>
-        <span>{locked ? `${locked} Hebel verriegelt` : 'Hebel frei'}</span>
         <button
           aria-label="Stellwerkleiste schließen"
           onClick={() => select({ kind: 'vehicle', id: 'lok-01' })}
@@ -69,7 +63,6 @@ export function InterlockingPanel({
       </header>
       <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
         <section className="points-unit">
-          <div className="section-title">WEICHEN · + / −</div>
           <div className="lever-bank">
             {switches.map((sw) => {
               const reversed = sw.active === sw.branches[1],
@@ -140,7 +133,6 @@ export function InterlockingPanel({
           </div>
         </section>
         <section className="signals-unit">
-          <div className="section-title">SIGNALE</div>
           <SignalLeverBank
             compact
             onHover={onHover}
@@ -157,39 +149,31 @@ export function InterlockingPanel({
           onHover={onRouteHover}
         />
       </div>
-      <div className="interlocking-dock-footer">
-        <div className="lever-locks">
-          {switches.map((sw) => (
-            <span
-              key={sw.id}
-              title={switchLockReason(state, sw.id) ?? 'Weiche frei'}
-            >
-              <b>{sw.id}</b> {switchLockReason(state, sw.id) ?? 'frei'}
-            </span>
-          ))}
+      {routes.length > 0 && (
+        <div className="interlocking-dock-footer">
+          <div className="interlocking-routes">
+            {routes.map((r) => {
+              const c = state.consists.find((c) => c.id === r.consistId)!;
+              const end = locate(state.network, c.path, r.end);
+              return (
+                <div key={r.id} className="dock-route">
+                  <span>
+                    {r.id} ·{' '}
+                    {end.edgeId.startsWith('g')
+                      ? `Gl${end.edgeId.slice(1)}`
+                      : state.network.edges[end.edgeId].name.split(' · ')[0]}
+                  </span>
+                  <ReleaseRoute
+                    autoStart={!!c.journey}
+                    route={r}
+                    command={command}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="interlocking-routes">
-          {routes.map((r) => {
-            const c = state.consists.find((c) => c.id === r.consistId)!;
-            const end = locate(state.network, c.path, r.end);
-            return (
-              <div key={r.id} className="dock-route">
-                <span>
-                  {r.id} ·{' '}
-                  {end.edgeId.startsWith('g')
-                    ? `Gl${end.edgeId.slice(1)}`
-                    : state.network.edges[end.edgeId].name.split(' · ')[0]}
-                </span>
-                <ReleaseRoute
-                  autoStart={!!c.journey}
-                  route={r}
-                  command={command}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -40,7 +40,7 @@ Das Modell trennt Stellwerkszuordnung, möglichen Fahrweg, eingestellte Weichenl
 
 Fw, Fo, Ai und Bw verwenden eine gemeinsame Konfiguration aus Stellwerkszuordnung, Signalstellen und beliebig vielen Weichen und Signalen. A/SpW und F/SpO sind ausdrücklich verknüpfte Haupt-/Rangiersignalstellen; die räumliche Näherungsregel entfällt. Unabhängige Haupt- und Rangiersignale bleiben eigenständige Signalstellen. Vorbereitungen, Fahrzeugbuchungen und Signalfreigaben werden weiterhin getrennt geprüft.
 
-Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen mit schmalen Tasten. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Ai/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
+Alle Fahrstraßenschalter stehen dauerhaft in zwei Reihen. Zusätzliche Gruppenüberschriften sowie die unteren Frei-Anzeigen entfallen; den Platz nutzen größere Hebel und Tasten. Zeit, Pause/Tempo und Log stehen oben rechts neben Handbuch statt in einer unteren Statusleiste. Erforderliche Weichenlagen sind per Tooltip zugänglich. Frei stehende Weichen- und Signalnamen auf der Karte entfallen. Fw/Fo/Ai/Bw stehen in normaler, fester Bildschirmschrift auf weißen, am Gebäude verankerten Schildern. Auch Gleisnamen verwenden feste, normale Bildschirmschrift und erhalten beim Herauszoomen Mindestabstände zwischen den Zeilen. Die Schrift bleibt beim Zoomen lesbar; Kameraposition und Zoom bleiben beim Bedienen erhalten.
 
 ## Korrektur: Ausfahrsignale
 
@@ -95,7 +95,7 @@ Format v10 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwartez
 ## Verifikation
 
 - TypeScript, ESLint, Formatierung und Produktionsbuild erfolgreich.
-- **Stellwerkssystem: 119 Kern-/Integrationstests in sechzehn Dateien; abschließende Browserprüfungen laufen.**
+- **Stellwerkssystem: 119 Kern-/Integrationstests in sechzehn Dateien und 23 Browserprüfungen erfolgreich.**
 - Visuell geprüft: T11 mit drei Wagen sowie Personenverkehrs- und Taktbedienung. Der Entwicklungsserver läuft weiter unter http://127.0.0.1:5173/.
 - Neue Kernprüfungen: erster zuständiger Signalhalt, Freigabe nach Festlegung, gespeichertes Warteziel und Weiterfahrt, frühzeitige Auflösung mit geschütztem Restfahrweg, v6-Migration, zwei G8.1-Umläufe mit neuen Aufträgen, T11 in beiden Richtungen, Bahnsteigaufenthalt und konfliktfreier gemeinsamer Streckendienst.
 

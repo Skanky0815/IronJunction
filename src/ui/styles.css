@@ -2594,3 +2594,196 @@ a {
   white-space: nowrap;
   box-shadow: 0 1px 2px #26362922;
 }
+
+.track-nameplates {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.track-nameplates > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 3px;
+  background: #f5f4e3db;
+  border-radius: 2px;
+  color: #30422e;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.interlocking-dock-header > button {
+  margin-left: auto;
+}
+.interlocking-strip > section {
+  height: 100%;
+}
+.interlocking-strip .lever-bank,
+.interlocking-strip .signal-lever-bank {
+  height: 100%;
+}
+.interlocking-strip .mechanical-lever,
+.interlocking-strip .signal-lever-bank .mechanical-lever {
+  width: 60px;
+  flex-basis: 60px;
+  height: 100%;
+  justify-content: center;
+}
+.interlocking-strip .mechanical-lever > svg,
+.interlocking-strip .signal-lever-bank .mechanical-lever > svg {
+  width: 52px;
+  height: 110px;
+  min-height: 65px;
+}
+.interlocking-strip .mechanical-lever b {
+  font-size: 11px;
+}
+.interlocking-strip .signal-lever-bank > div {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.interlocking-strip .signal-lever-bank .mechanical-lever {
+  flex: 1 1 auto;
+  height: auto;
+}
+.interlocking-strip .signal-details {
+  flex-shrink: 0;
+}
+.interlocking-strip .route-switches {
+  height: 100%;
+  grid-auto-columns: 72px;
+  padding: 3px 0 5px;
+}
+.interlocking-strip .detected-route {
+  min-height: 0;
+}
+.interlocking-strip .route-switch {
+  width: 72px;
+  height: 100%;
+}
+.interlocking-strip .route-switch-handle {
+  width: 28px;
+  height: 28px;
+  border-width: 4px;
+}
+.interlocking-strip .route-switch b {
+  font-size: 9px;
+}
+
+.topbar {
+  gap: 16px;
+  padding: 0 18px;
+}
+.topbar nav {
+  gap: 2px;
+  flex-shrink: 0;
+}
+.topbar nav button {
+  padding: 0 9px;
+  gap: 6px;
+  font-size: 11px;
+}
+.top-actions {
+  margin-left: 0;
+  gap: 3px;
+}
+.header-operations {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.header-operations .time-control {
+  gap: 8px;
+}
+.header-operations .pause-button {
+  width: 28px;
+  height: 28px;
+}
+.header-operations .clock > b {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.header-operations .clock > span {
+  font-size: 5px;
+  letter-spacing: 0.5px;
+}
+.header-operations .speed-controls {
+  gap: 0;
+  margin: 0;
+  padding: 2px;
+}
+.header-operations .speed-controls button {
+  min-width: 21px;
+  width: 21px;
+  height: 23px;
+  padding: 0;
+  font-size: 9px;
+}
+.header-operations .event-summary {
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 7px;
+  font-size: 10px;
+}
+.header-operations .event-summary > span:nth-child(2) {
+  flex: none;
+}
+.event-log {
+  top: 82px;
+  bottom: auto;
+  left: auto;
+  right: 18px;
+  width: min(600px, calc(100vw - 36px));
+  max-height: calc(100dvh - 110px);
+}
+@media (max-width: 1250px) {
+  .topbar {
+    gap: 9px;
+    padding: 0 12px;
+  }
+  .brand > span:last-child {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .brand small {
+    display: none;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar nav button {
+    padding: 0 7px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .topbar {
+    height: auto;
+    min-height: 78px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 6px 12px;
+  }
+  .topbar nav {
+    min-height: 34px;
+  }
+  .header-operations {
+    margin-left: auto;
+  }
+  .event-log {
+    top: 125px;
+  }
+}

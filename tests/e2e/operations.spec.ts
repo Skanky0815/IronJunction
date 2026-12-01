@@ -1066,10 +1066,14 @@ test('map toggle switches hide overlays without releasing routes or changing the
     await toggle.click();
     await expect(toggle).not.toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'false');
+    if (name === 'Gleisnamen anzeigen')
+      await expect(page.locator('.track-nameplates')).toBeHidden();
     await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
     await toggle.click();
     await expect(toggle).toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'true');
+    if (name === 'Gleisnamen anzeigen')
+      await expect(page.locator('.track-nameplates')).toBeVisible();
   }
   await page
     .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })

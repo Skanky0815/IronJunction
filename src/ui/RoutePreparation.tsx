@@ -27,7 +27,6 @@ export function RoutePreparation({
   const detected = detectedRoutes(state, box.id);
   return (
     <section className="route-preparation" aria-label="Fahrstraße sperren">
-      <h3>FAHRSTRASSEN</h3>
       <div className="route-switches">
         {routes.map((route) => {
           const current = detected.find(

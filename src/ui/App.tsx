@@ -224,10 +224,53 @@ export function App() {
             Handbuch
           </button>
         </nav>
+        <div className="header-operations" aria-label="Betriebssteuerung">
+          <div className="time-control">
+            <button
+              aria-label={
+                state.paused ? 'Simulation fortsetzen' : 'Simulation pausieren'
+              }
+              className="pause-button"
+              onClick={() => command({ type: 'pause' })}
+            >
+              {state.paused ? (
+                <Play size={16} fill="currentColor" />
+              ) : (
+                <Pause size={16} fill="currentColor" />
+              )}
+            </button>
+            <div className="clock">
+              <b>{clock(state.time)}</b>
+              <span>
+                TAG{' '}
+                {String(Math.floor(state.time / 86400) + 1).padStart(2, '0')} ·
+                BETRIEBSZEIT
+              </span>
+            </div>
+            <div className="speed-controls">
+              {[1, 2, 4, 8].map((n) => (
+                <button
+                  key={n}
+                  className={state.speed === n ? 'active' : ''}
+                  onClick={() => command({ type: 'speed', speed: n })}
+                >
+                  {n}×
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            className={`event-summary ${latest.kind}`}
+            aria-label="Betriebsprotokoll öffnen"
+            title={latest.message}
+            onClick={() => setLogOpen(!logOpen)}
+          >
+            <span className="event-light" />
+            <span>Log</span>
+            <ChevronDown size={14} />
+          </button>
+        </div>
         <div className="top-actions">
-          <span className="prototype">
-            TECHNICAL PREVIEW <b>0.11</b>
-          </span>
           <button
             className="icon-button"
             title="Spielstand speichern"
@@ -1522,53 +1565,6 @@ export function App() {
           </div>
         </aside>
       </main>
-      <footer className="bottom-bar">
-        <div className="time-control">
-          <button
-            aria-label={
-              state.paused ? 'Simulation fortsetzen' : 'Simulation pausieren'
-            }
-            className="pause-button"
-            onClick={() => command({ type: 'pause' })}
-          >
-            {state.paused ? (
-              <Play size={16} fill="currentColor" />
-            ) : (
-              <Pause size={16} fill="currentColor" />
-            )}
-          </button>
-          <div className="clock">
-            <b>{clock(state.time)}</b>
-            <span>
-              TAG {String(Math.floor(state.time / 86400) + 1).padStart(2, '0')}{' '}
-              · BETRIEBSZEIT
-            </span>
-          </div>
-          <div className="speed-controls">
-            {[1, 2, 4, 8].map((n) => (
-              <button
-                key={n}
-                className={state.speed === n ? 'active' : ''}
-                onClick={() => command({ type: 'speed', speed: n })}
-              >
-                {n}×
-              </button>
-            ))}
-          </div>
-        </div>
-        <button
-          className={`event-summary ${latest.kind}`}
-          onClick={() => setLogOpen(!logOpen)}
-        >
-          <span className="event-light" />
-          <span>{latest.message}</span>
-          <ChevronDown size={14} />
-        </button>
-        <div className="engine-status">
-          <span />
-          SIMULATION ONLINE <b>20 Hz</b>
-        </div>
-      </footer>
       {logOpen && (
         <div className="event-log">
           <div className="section-title">
