@@ -100,7 +100,7 @@ Lokdienste verlangen Stillstand und aufgelöste Fahrstraße. Kohle (30 s) und Re
 
 ## Persistenz
 
-Format v13 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwarteziele und verbleibende Sicherungsressourcen zusätzlich zu Wagenaufträgen, Ladungsmassen, Stellwerksmodus, Fahrzeugzuständen und Lokdiensten. Bekannte v1–v12-Stände werden über unveränderte historische Netzprofile migriert. V1/v2 werden auf die neue Geometrie abgebildet und angehalten. V3/v4-Fahrten erhalten rekonstruierte Ressourcen. V5 erhält Wagenaufträge und passenden Stellwerksmodus. V6-Fahrten werden ohne Positionssprung übernommen; bereits geräumte Ressourcen werden freigegeben. Stände auf der entfernten Werksverbindung und sonst nicht sicher abbildbare Daten werden ohne Überschreiben des Originals abgewiesen. Aktive v10-Zustände bleiben deterministisch fortsetzbar.
+Format v19 enthält Fahrpläne, Besuchshistorie, externe Verbände, Signalwarteziele und verbleibende Sicherungsressourcen zusätzlich zu Wagenaufträgen, Ladungsmassen, Stellwerksmodus, Fahrzeugzuständen und Lokdiensten. Bekannte v1–v13-Stände werden über unveränderte historische Netzprofile migriert. V1/v2 werden auf die neue Geometrie abgebildet und angehalten. V3/v4-Fahrten erhalten rekonstruierte Ressourcen. V5 erhält Wagenaufträge und passenden Stellwerksmodus. V6-Fahrten werden ohne Positionssprung übernommen; bereits geräumte Ressourcen werden freigegeben. Stände auf der entfernten Werksverbindung und sonst nicht sicher abbildbare Daten werden ohne Überschreiben des Originals abgewiesen. Aktive v10-Zustände bleiben deterministisch fortsetzbar.
 
 ## Verifikation
 
@@ -131,8 +131,40 @@ Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenber
 
 G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann. Spielstand v13 übernimmt bekannte v12-Stände mit unveränderten Fahrzeugpositionen und ergänzt SpI in laufenden Sicherungsressourcen. Neue Signalhalte behalten das vorgemerkte Ziel.
 
+## Auswahlrahmen und Signalstelle F/SpO
+
+Im Popup **Ansicht & Stellwerk** schaltet **Auswahlrahmen anzeigen** die Rahmen an ausgewählten Stellwerken, Lokomotiven und Wagen ein oder aus. Die Auswahl, Hebel-Hervorhebungen, Fahrstraßen und Kamera bleiben davon unabhängig. Die Option wirkt auch bei pausierter Simulation.
+
+In Einfahrtrichtung steht SpO jetzt vor F. Beide bilden eine kombinierte Signalstelle: Zugfahrten erhalten ihre Freigabe ausschließlich über F; ein nicht separat freigegebenes SpO verursacht keinen weiteren Zughalt. Das sichtbare Fahrtbild von SpO folgt dabei der gesicherten Hauptsignalfreigabe. Für Rangierfahrten ist weiterhin allein die Rangierfreigabe von SpO maßgebend, während F Hp 0 zeigt. Unabhängige Gleissperrsignale wie SpI bleiben auch für Zugfahrten wirksam. Spielstände v13 werden nach v14 übernommen, laufende Reservierungen neu zugeordnet und alte Zugwarteziele vor SpO auf F übertragen.
+
 0.15.2: Sichtbare Puffer gekuppelter Fahrzeuge schließen den bisherigen Meter Kupplungsspielraum. Nur verbundene Enden erhalten je 0,5 m zusätzliche Bildreichweite in Längsrichtung; offene Verbandenden bleiben unverändert. Senkrechter Maßstab und Radlage bleiben erhalten, Auswahlflächen, Ladung und Laternen folgen der Bildanpassung. Die tatsächlichen Fahrzeugpositionen, Sicherungsabstände und das Speicherformat bleiben unverändert. Keine lokalen Tests.
+
+Alte Rangierhalte am versetzten SpO behalten ihr Ziel. Ein bereits begonnener Bremsanlauf endet ohne Positionssprung am bisherigen Haltepunkt; die neue Signalstelle innerhalb dieses schon reservierten Bremswegs erhält dafür die bestehende Fahrterlaubnis. Anschließend wird das gespeicherte Ziel mit der neuen Signallage erneut geprüft.
+
+## Gerade Ladegleise und Anlagenanordnung
+
+Sägewerk und Schotterwerk erhalten hinter ihren bestehenden Zufahrtsbögen jeweils 150 m gerades Ladegleis. Die vollständige Ladezone liegt damit auf der Geraden neben der Werkhalle. Die kleineren Gebäudedubletten entfallen. Die Straße zwischen Bahnhof und Industrie liegt östlich der Bahnhofsgleisharfe. Stellwerke stehen passend zur Seilzugführung; die Leitungen laufen unter die Gebäuderückseite statt sichtbar darüber.
+
+Spielstand v15 übernimmt die erweiterten Anschlussgleise und ordnet dortige Fahrzeuge und Ziele mit erhaltenem Abstand zum Gleisende neu zu. Die vorherige Bahnsteig-, Hauptgleis- und Übergabegeometrie bleibt erhalten. Auf Nutzerwunsch wurden für diese Änderung keine Tests ausgeführt.
+
+## Westvorsignal und Signalstandorte
+
+Vv kündigt V automatisch mit einem zweibegriffigen Formvorsignal an. Es steht im kompakten Westzulauf 200 m vor V, gehört zu Bw und besitzt weder Hebel noch eigene Fahrstraße. SpS und SpM stehen jeweils drei Meter außerhalb des Weichenfreihaltebereichs von W05 beziehungsweise W06. F und SpO stehen auf der Bahnhofseite der Straße, fünf Meter auseinander wie A und SpW; für Zugfahrten bleibt F maßgebend. Spielstand v16 übernimmt bekannte v15-Stände, erhält Fahrziele und berücksichtigt die versetzten Signale beim Fortsetzen. Tests wurden auf Nutzerwunsch nicht ausgeführt.
+
+## Gerades Bw-Gleis
+
+Hinter der gebogenen Zufahrt erhält das Bw 90 m gerades Gleis. Schuppen, Untersuchungsbereich, Bekohlung und Wasser stehen passend an diesem geraden Abschnitt; die letzten 60 m für Lokdienste liegen vollständig auf der Geraden. Der dunkelgraue Gebäudestreifen hinter den Bahnhofsgleisen entfällt. Spielstand v17 berücksichtigt das verlängerte Bw-Gleis und erhält dort die Abstände der Fahrzeuge und Ziele zum Gleisende. Tests wurden auf Nutzerwunsch nicht ausgeführt.
+
+Die Stellwerke stehen jetzt näher an den Gleisen: Fw und Fo zehn Meter, Ai zwölf Meter und Bw etwa fünfzehn Meter südlich des Hauptgleises. Die Seilzugbündel verlaufen entsprechend enger zwischen Gebäude und Gleis. Spielstand v18 übernimmt v17 mit den neuen Gebäudepositionen; Fahrzeugpositionen und Fahrstraßen bleiben dabei erhalten. Tests wurden auf Nutzerwunsch nicht ausgeführt.
 
 Baumgrafiken und Wagenausrichtung (0.15.3): Eiche, Linde und Fichte ersetzen die Kreis-Platzhalter in den bisherigen Waldgebieten. Deterministische Verteilung, Kronendurchmesser ca. 4–11 m, feste Beleuchtung; Gleise, Zufahrt und Werkhallen bleiben frei. Fehlende Texturen verwenden den bisherigen Ersatz. Neue Güter- und Personenwagen erhalten aus Fahrzeug-ID und gespeichertem Seed eine reproduzierbare Endausrichtung. Streckeneinfahrten setzen Wagen nicht mehr auf eine einheitliche Ausrichtung zurück. Bestehende gespeicherte Ausrichtungen bleiben erhalten. Ergänzte Prüfungen decken Seed, Identitäten, Positionen, Belegung, Speichern und Streckeneinfahrt ab; auf ausdrücklichen Wunsch keine lokalen Tests ausgeführt.
 
+Die Seilzüge sind feiner gezeichnet und laufen mittig durch eine höchstens 2,4 m breite Einführung hinter dem Stellwerk zusammen. Engere Doppelzüge, kleinere Rollen und schmalere Hervorhebungen passen zur Gebäudegrafik. Reine Darstellungsänderung; auf Nutzerwunsch keine Tests ausgeführt.
+
+Seilzüge nochmals verschmälert: Einführung maximal 1,4 m breit, engere Umlenkspuren und entsprechend kleinere Rollen an Geraden und Richtungswechseln. Auch die Hervorhebung bleibt fein. Keine Tests ausgeführt.
+
 Waldgrafik 0.15.4: Die schrägen Varianten von Eiche, Linde und Fichte sind über den gemessenen Stammfuß verankert und nach Tiefe sortiert. Sechsmal so viele Platzierungskandidaten wie bisher (3000 statt 500, Obergrenze 1200 Bildbäume); Größenvariation, feste Lichtseite und Sperrbereiche bleiben erhalten. Die statische Vegetation verwendet eine eigene Pixi-Rendergruppe und drei geteilte Texturen. Kamerabewegungen blenden vollständig außerhalb liegende Bäume aus; keine Neuerzeugung pro Simulationstakt und keine große zusätzliche Wald-Zwischentextur. Keine lokalen Tests oder Bildratenmessung auf ausdrücklichen Wunsch.
+
+Signal B (Ausfahrt West) wird von Bw bedient. Hebel, Fahrstraßenschalter und Seilzug folgen dieser zentralen Zuordnung. Bekannte v18-Spielstände werden nach v19 übernommen; Fahrzeugpositionen und bestehende Reservierungen bleiben erhalten. Keine Tests ausgeführt.
+
+Die goldene Zungenhervorhebung folgt dem bestehenden Signal-/Weichen-Hover-Schalter und erscheint nur an der überfahrenen Weiche im ausgewählten Stellwerk. Ohne Hervorhebung bleiben die tatsächlichen Zungenlagen neutral sichtbar. Beschriftungen im Optionenfenster sind linksbündig; das vorhandene Schalterlabel bleibt unverändert. Keine Tests ausgeführt.

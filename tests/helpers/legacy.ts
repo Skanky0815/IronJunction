@@ -1,3 +1,6 @@
+import { locate } from '../../src/simulation/track';
+import { composite, parallelOffset } from '../../src/simulation/geometry';
+import { buildTurnouts, findCrossings } from '../../src/simulation/trackwork';
 import type { Consist, GameState } from '../../src/shared/types';
 import {
   makeReservation,
@@ -18,7 +21,81 @@ export function oldAuthorities(s: GameState) {
     return full;
   });
 }
+export function oldFoSignals(s: GameState) {
+  s.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Fw';
+  const original = structuredClone(s.network);
+  s.network.nodes.depot.point = { x: -230, y: 470 };
+  s.network.edges.depot.geometry = composite(
+    parallelOffset({ x: 70, y: 350 }, Math.PI, 300, -120),
+  );
+  s.network.signals = s.network.signals.filter((sig) => sig.id !== 'Vv');
+  s.network.nodes.saw.point = { x: 1490, y: 180 };
+  s.network.nodes.mine.point = { x: 1620, y: 540 };
+  s.network.edges.saw.geometry = composite(
+    parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
+  );
+  s.network.edges.mine.geometry = composite(
+    parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
+  );
+  const points: Record<string, { x: number; y: number }> = {
+    Fw: { x: 330, y: 375 },
+    Fo: { x: 1050, y: 375 },
+    Ai: { x: 1320, y: 320 },
+    Bw: { x: 40, y: 380 },
+  };
+  for (const box of s.network.interlockings) box.point = points[box.id];
+  for (const id of ['SpS', 'SpM'])
+    s.network.signals.find((sig) => sig.id === id)!.position.distance = 70;
+  s.network.turnouts = buildTurnouts(s.network);
+  s.network.crossings = findCrossings(s.network);
+
+  const distanceOnOldEdge = (edgeId: string, distance: number) =>
+    Math.max(
+      0,
+      distance -
+        (original.edges[edgeId].geometry.length -
+          s.network.edges[edgeId].geometry.length),
+    );
+  const coordinateOnOldPath = (
+    path: GameState['consists'][number]['path'],
+    coordinate: number,
+  ) => {
+    const point = locate(original, path, coordinate),
+      leg = path[point.index];
+    const prefix = path
+      .slice(0, point.index)
+      .reduce((sum, p) => sum + s.network.edges[p.edgeId].geometry.length, 0);
+    const distance = distanceOnOldEdge(leg.edgeId, point.distance);
+    return (
+      prefix +
+      (leg.direction === 1
+        ? distance
+        : s.network.edges[leg.edgeId].geometry.length - distance)
+    );
+  };
+  for (const c of s.consists) {
+    c.head = coordinateOnOldPath(c.path, c.head);
+    if (c.target !== null) c.target = coordinateOnOldPath(c.path, c.target);
+    for (const goal of [c.journey, c.plan, c.signalWait])
+      if (goal) goal.distance = distanceOnOldEdge(goal.edgeId, goal.distance);
+  }
+  for (const r of s.reservations) {
+    const c = s.consists.find((c) => c.id === r.consistId)!;
+    r.start = coordinateOnOldPath(c.path, r.start);
+    r.headAtStart = coordinateOnOldPath(c.path, r.headAtStart);
+    r.end = coordinateOnOldPath(c.path, r.end);
+  }
+  for (const p of s.preparedRoutes)
+    p.distance = distanceOnOldEdge(p.edgeId, p.distance);
+  s.network.signals.find((sig) => sig.id === 'F')!.position.distance = 100;
+  const ground = s.network.signals.find((sig) => sig.id === 'SpO')!;
+  if (ground) {
+    ground.position.distance = 90;
+    delete ground.trainControlledBy;
+  }
+}
 export function oldEntranceSignals(s: GameState) {
+  oldFoSignals(s);
   s.network.signals = s.network.signals.filter(
     (sig) => !['Vn', 'SpI'].includes(sig.id),
   );

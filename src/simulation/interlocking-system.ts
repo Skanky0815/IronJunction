@@ -1,4 +1,4 @@
-import type { Network, Signal } from '../shared/types';
+import type { Network, Signal, MovementMode } from '../shared/types';
 
 export type SignalStation = {
   id: string;
@@ -105,4 +105,26 @@ export function interlockingConfiguration(network: Network, id: string) {
       ])
       .map((id) => network.signals.find((sig) => sig.id === id)!),
   };
+}
+
+// A combined ground signal governs shunting; its main signal governs trains.
+// Independent ground signals (including SpI) still protect both movement modes.
+export function trainMainForGround(network: Network, signal: Signal) {
+  return signal.kind === 'ground' && signal.trainControlledBy
+    ? network.signals.find(
+        (main) =>
+          main.id === signal.trainControlledBy &&
+          main.kind === 'semaphore' &&
+          main.interlockingId === signal.interlockingId,
+      )
+    : undefined;
+}
+export function signalControlsMovement(
+  network: Network,
+  signal: Signal,
+  mode: MovementMode,
+) {
+  if (signal.kind === 'distant') return false;
+  if (mode === 'shunt') return signal.kind === 'ground';
+  return !trainMainForGround(network, signal);
 }

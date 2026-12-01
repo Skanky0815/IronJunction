@@ -648,9 +648,9 @@ test('manual station operation takes G8.1 from the first signal through a set an
   await page
     .getByRole('button', { name: 'Signalhebel F umlegen', exact: true })
     .click();
-  await page
-    .getByRole('button', { name: 'Signalhebel SpO umlegen', exact: true })
-    .click();
+  await expect(
+    page.getByRole('button', { name: 'Signalhebel SpO umlegen', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
   await page
     .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
@@ -718,7 +718,7 @@ test('automatically set points, collect open wagons and load them at the gravel 
     .getByRole('button', { name: 'Karte einpassen', exact: true })
     .click();
   await setGoal();
-  await dispatch(page, 1610, 540);
+  await dispatch(page, 1760, 540);
   await expect(page.locator('.order-status')).toContainText('Ziel erreicht', {
     timeout: 75000,
   });
@@ -1313,4 +1313,46 @@ test('Ai operates the industry entry ground signal SpI and protects W05', async 
     })
     .click();
   await expect(lever).toBeDisabled();
+});
+
+test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
+  const camera = await map.getAttribute('data-camera-scale');
+  const toggle = async () => {
+    await page
+      .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
+      .click();
+    await page
+      .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+      .click();
+  };
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await expect(
+    page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await expect(
+    page.getByRole('heading', { name: 'Falkenried West', exact: true }),
+  ).toBeVisible();
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await toggle();
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.getByRole('button', { name: /Wagen 01 Om/ }).click();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '0');
+  await toggle();
+  await expect(map).toHaveAttribute('data-selection-frame-count', '1');
+  await expect(map).toHaveAttribute('data-camera-scale', camera!);
 });

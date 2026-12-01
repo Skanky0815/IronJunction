@@ -1,3 +1,4 @@
+import { oldFoSignals } from '../helpers/legacy';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -87,6 +88,7 @@ it('wartet bei abgewiesenem Betriebsartwechsel statt eine festgelegte Rangierfah
 it('migriert eine aktive v12-Zugfahrt mit Wagen unverändert und ergänzt die SpI-Sicherung', () => {
   const s = createWorld(),
     c = s.consists[0];
+  oldFoSignals(s);
   s.network.signals = s.network.signals.filter((sig) => sig.id !== 'SpI');
   s.interlockingMode = 'automatic';
   c.vehicleIds.push(...s.consists[1].vehicleIds);
@@ -106,7 +108,7 @@ it('migriert eine aktive v12-Zugfahrt mit Wagen unverändert und ergänzt die Sp
     before = structuredClone(raw);
   const loaded = validateSave(raw);
   expect(raw).toEqual(before);
-  expect(loaded.version).toBe(13);
+  expect(loaded.version).toBe(19);
   expect(loaded.consists).toEqual(s.consists);
   expect(loaded.reservations[0].mode).toBe('train');
   expect(

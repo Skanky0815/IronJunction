@@ -86,7 +86,11 @@ Die freigegebenen Rasterbilder bleiben unverändert. Stellwerksbilder sind auf 1
 
 Radlage 0.15.1: Die nahe Radaufstandslinie wird anhand der Bildpixel auf die nahe Schiene der Regelspur (1,435 m) ausgerichtet. Wegen der gemalten Perspektive ist dies eine visuelle Kalibrierung, keine dreidimensionale Achsrekonstruktion. Der freigegebene O-Wagen bleibt unverändert.
 
+F und SpO bilden im Spiel eine kombinierte Haupt-/Rangiersignalstelle mit getrennten Hebeln. Die Rangierfreigabe bleibt eigenständig; für Zugfahrten entscheidet die gesicherte Hauptsignalfreigabe. Die Darstellung mit zwei zehn Meter voneinander entfernten Signalobjekten sowie die Kopplung ihrer Fahrtbilder sind spielerische Vereinfachungen, keine vollständige Rekonstruktion historischer Signalabhängigkeiten.
+
 Pufferkontakt 0.15.2: Die Simulation behält den bestehenden Kupplungsspielraum von 1 m. Für die Spielgrafik wird die Bildbreite ausschließlich an gekuppelten Enden um je 0,5 m erweitert; dadurch liegen die sichtbaren Puffer im geraden Gleis aneinander. Der senkrechte Bildmaßstab bleibt erhalten. Dies ist eine bewusste grafische Vereinfachung; Kurven besitzen weiterhin keine einzeln beweglichen Pufferteller.
+
+Vv verwendet dieselbe zweibegriffige Formvorsignal-Darstellung wie Vn und folgt V automatisch. Sein Abstand von 200 m ist dem kompakten Westzulauf geschuldet. SpS/SpM stehen außerhalb der geometrischen Weichenfreihaltebereiche; der Abstand von fünf Metern zwischen F und SpO entspricht der stilisierten Signalstelle A/SpW.
 
 Baumbestand (0.15.3): Die freigegebenen generierten Kronen von Stieleiche, Linde und Gemeiner Fichte werden als orthografische Draufsicht mit Licht von links oben verwendet. Spiel-Kronendurchmesser 9/7/5 m mit ±20 % Größenvariation; keine botanisch vermessenen Einzelbäume. Die Mischung ist dekorativ und bildet keine historische Pflanzkartierung ab. Neue Wagen besitzen unterschiedliche, deterministisch gewählte Endausrichtungen; dadurch stehen Bremserhäuser im Zugverband nicht alle an derselben Seite. Vorhandene Ausrichtungen bleiben gespeichert.
 

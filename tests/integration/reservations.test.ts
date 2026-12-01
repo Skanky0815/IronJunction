@@ -322,7 +322,7 @@ describe('Spielstandformat v4 und Migration', () => {
     delete legacy.reservations;
     delete (legacy.network as Record<string, unknown>).interlockings;
     const loaded = validateSave(legacy);
-    expect(loaded.version).toBe(13);
+    expect(loaded.version).toBe(19);
     expect(loaded.reservations).toEqual([]);
     expect(
       loaded.consists.every((c) => c.target === null && c.speed === 0),
@@ -348,7 +348,7 @@ it.each([1, 2] as const)(
       before = structuredClone(raw),
       loaded = validateSave(raw);
     expect(raw).toEqual(before);
-    expect(loaded.version).toBe(13);
+    expect(loaded.version).toBe(19);
     expect(Object.keys(loaded.vehicles)).toHaveLength(7);
     expect(loaded.vehicles['lok-01'].model).toBe('Preußische T 3');
     expect(loaded.vehicles['lok-01'].length).toBe(8.591);

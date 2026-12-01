@@ -42,7 +42,7 @@ Alternativ: `npm install` und `npm run dev`. Die eingecheckte `pnpm-lock.yaml` i
 
 Die Gleise liegen im Abstand von 1,435 m auf zusammengesetzten Bögen und Geraden. Der Inspektor zeigt Kurvenradius, Herzstücklage und Freimeldebereich. Die vier Stellwerke sind vorbereitet; freie Gebäudeplatzierung und Gleisbau sind noch keine Bauwerkzeuge.
 
-Spielstände verwenden Format v13 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser und laufenden Lokdiensten. Bekannte v1/v2-Stände werden auf neue Geometrie und T3-Fahrzeugpark abgebildet und angehalten. IDs und Reihenfolge bleiben erhalten; Weltpositionen und Längen können sich ändern. Der Originalstand wird beim Laden nicht überschrieben. Bekannte v3-Stände werden auf die Gleisharfe abgebildet; bisherige Fahrstraßen werden als Zugfahrten mit neu berechneten Sicherungsressourcen übernommen. V4-Stände werden mit neu berechneten Sicherungsressourcen übernommen. Zustände, deren Verbandspfad die entfernte Werksverbindung benutzt, sowie sonst nicht sicher abbildbare Stände werden ohne Überschreiben des Originals abgewiesen. Bekannte v5-Stände erhalten den passenden Stellwerksmodus und neue Aufträge; bereits akzeptierte Abholmeldungen werden übernommen. Bekannte v6-Stände werden auf v7 übernommen; aktive v9-Fahrten, Ladearbeiten, Lokdienste und der Übergabedienst werden deterministisch fortgesetzt.
+Spielstände verwenden Format v19 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser und laufenden Lokdiensten. Bekannte v1/v2-Stände werden auf neue Geometrie und T3-Fahrzeugpark abgebildet und angehalten. IDs und Reihenfolge bleiben erhalten; Weltpositionen und Längen können sich ändern. Der Originalstand wird beim Laden nicht überschrieben. Bekannte v3-Stände werden auf die Gleisharfe abgebildet; bisherige Fahrstraßen werden als Zugfahrten mit neu berechneten Sicherungsressourcen übernommen. V4-Stände werden mit neu berechneten Sicherungsressourcen übernommen. Zustände, deren Verbandspfad die entfernte Werksverbindung benutzt, sowie sonst nicht sicher abbildbare Stände werden ohne Überschreiben des Originals abgewiesen. Bekannte v5-Stände erhalten den passenden Stellwerksmodus und neue Aufträge; bereits akzeptierte Abholmeldungen werden übernommen. Bekannte v6-Stände werden auf v7 übernommen; aktive v9-Fahrten, Ladearbeiten, Lokdienste und der Übergabedienst werden deterministisch fortgesetzt.
 
 ## Stellwerksbedienung wählen
 
@@ -174,3 +174,29 @@ Ai ist wieder vorhanden. N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorb
 Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenbereich W05, Fahrtrichtung Industrie. Ai bedient Hebel und Fahrstraßen nach Sägewerk, Schotterwerk oder Osten. Rangierfahrten warten davor und fahren nach gesperrtem Fahrweg und Signalfreigabe mit gespeichertem Ziel weiter; Hauptsignale bleiben Hp 0. Auch Zugfahrten beachten SpI innerhalb ihrer gesicherten Zugfahrstraße.
 
 G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann. Spielstand v13 übernimmt bekannte v12-Stände mit unveränderten Fahrzeugpositionen und ergänzt SpI in laufenden Sicherungsressourcen. Neue Signalhalte behalten das vorgemerkte Ziel.
+
+## Auswahlrahmen und Signalstelle F/SpO
+
+Im Popup **Ansicht & Stellwerk** schaltet **Auswahlrahmen anzeigen** die Rahmen an ausgewählten Stellwerken, Lokomotiven und Wagen ein oder aus. Die Auswahl, Hebel-Hervorhebungen, Fahrstraßen und Kamera bleiben davon unabhängig. Die Option wirkt auch bei pausierter Simulation.
+
+In Einfahrtrichtung steht SpO jetzt vor F. Beide bilden eine kombinierte Signalstelle: Zugfahrten erhalten ihre Freigabe ausschließlich über F; ein nicht separat freigegebenes SpO verursacht keinen weiteren Zughalt. Das sichtbare Fahrtbild von SpO folgt dabei der gesicherten Hauptsignalfreigabe. Für Rangierfahrten ist weiterhin allein die Rangierfreigabe von SpO maßgebend, während F Hp 0 zeigt. Unabhängige Gleissperrsignale wie SpI bleiben auch für Zugfahrten wirksam. Spielstände v13 werden nach v14 übernommen, laufende Reservierungen neu zugeordnet und alte Zugwarteziele vor SpO auf F übertragen.
+
+Alte Rangierhalte am versetzten SpO behalten ihr Ziel. Ein bereits begonnener Bremsanlauf endet ohne Positionssprung am bisherigen Haltepunkt; die neue Signalstelle innerhalb dieses schon reservierten Bremswegs erhält dafür die bestehende Fahrterlaubnis. Anschließend wird das gespeicherte Ziel mit der neuen Signallage erneut geprüft.
+
+## Gerade Ladegleise und Anlagenanordnung
+
+Sägewerk und Schotterwerk erhalten hinter ihren bestehenden Zufahrtsbögen jeweils 150 m gerades Ladegleis. Die vollständige Ladezone liegt damit auf der Geraden neben der Werkhalle. Die kleineren Gebäudedubletten entfallen. Die Straße zwischen Bahnhof und Industrie liegt östlich der Bahnhofsgleisharfe. Stellwerke stehen passend zur Seilzugführung; die Leitungen laufen unter die Gebäuderückseite statt sichtbar darüber.
+
+Spielstand v15 übernimmt die erweiterten Anschlussgleise und ordnet dortige Fahrzeuge und Ziele mit erhaltenem Abstand zum Gleisende neu zu. Die vorherige Bahnsteig-, Hauptgleis- und Übergabegeometrie bleibt erhalten. Auf Nutzerwunsch wurden für diese Änderung keine Tests ausgeführt.
+
+## Westvorsignal und Signalstandorte
+
+Vv kündigt V automatisch mit einem zweibegriffigen Formvorsignal an. Es steht im kompakten Westzulauf 200 m vor V, gehört zu Bw und besitzt weder Hebel noch eigene Fahrstraße. SpS und SpM stehen jeweils drei Meter außerhalb des Weichenfreihaltebereichs von W05 beziehungsweise W06. F und SpO stehen auf der Bahnhofseite der Straße, fünf Meter auseinander wie A und SpW; für Zugfahrten bleibt F maßgebend. Spielstand v16 übernimmt bekannte v15-Stände, erhält Fahrziele und berücksichtigt die versetzten Signale beim Fortsetzen. Tests wurden auf Nutzerwunsch nicht ausgeführt.
+
+## Gerades Bw-Gleis
+
+Hinter der gebogenen Zufahrt erhält das Bw 90 m gerades Gleis. Schuppen, Untersuchungsbereich, Bekohlung und Wasser stehen passend an diesem geraden Abschnitt; die letzten 60 m für Lokdienste liegen vollständig auf der Geraden. Der dunkelgraue Gebäudestreifen hinter den Bahnhofsgleisen entfällt. Spielstand v17 berücksichtigt das verlängerte Bw-Gleis und erhält dort die Abstände der Fahrzeuge und Ziele zum Gleisende. Tests wurden auf Nutzerwunsch nicht ausgeführt.
+
+Die Stellwerke stehen jetzt näher an den Gleisen: Fw und Fo zehn Meter, Ai zwölf Meter und Bw etwa fünfzehn Meter südlich des Hauptgleises. Die Seilzugbündel verlaufen entsprechend enger zwischen Gebäude und Gleis. Spielstand v18 übernimmt v17 mit den neuen Gebäudepositionen; Fahrzeugpositionen und Fahrstraßen bleiben dabei erhalten. Tests wurden auf Nutzerwunsch nicht ausgeführt.
+
+Signal B (Ausfahrt West) wird von Bw bedient. Hebel, Fahrstraßenschalter und Seilzug folgen dieser zentralen Zuordnung. Bekannte v18-Spielstände werden nach v19 übernommen; Fahrzeugpositionen und bestehende Reservierungen bleiben erhalten. Keine Tests ausgeführt.

@@ -22,10 +22,14 @@ export function wireRuns(network: Network): WireRun[] {
           point: signalPoint(network, sig),
         })),
     ];
+    // A compact, centered cable entry fits even the small twelve-metre artwork.
+    const spacing = Math.min(0.12, 1.4 / Math.max(1, targets.length - 1));
     return targets.map((target, i) => {
       const towardTracks = box.point.y > 350 ? -1 : 1;
-      const laneY = box.point.y + towardTracks * (13 + i * 0.55);
-      const exitX = box.point.x - 4 + i * 0.55;
+      const laneY =
+        box.point.y +
+        towardTracks * (4.6 + (i / Math.max(1, targets.length - 1)) * 0.5);
+      const exitX = box.point.x + (i - (targets.length - 1) / 2) * spacing;
       return {
         kind: target.kind,
         id: target.id,
@@ -47,14 +51,14 @@ export function drawWireRuns(
   scale = 1,
 ) {
   for (const run of runs) {
-    for (const offset of [-0.28, 0.28]) {
+    for (const offset of [-0.06, 0.06]) {
       run.points.forEach((p, i) => {
         if (i === 0) g.moveTo(p.x + offset, p.y + offset);
         else g.lineTo(p.x + offset, p.y + offset);
       });
       g.stroke({
         color: highlighted ? 0xffd675 : 0x586153,
-        width: highlighted ? 1 / scale : 0.2,
+        width: highlighted ? 0.45 / scale : 0.055,
         alpha: highlighted ? 0.9 : 0.7,
       });
     }
@@ -65,9 +69,12 @@ export function drawWireRuns(
       for (let d = 0; d < distance; d += 24) {
         const x = a.x + ((b.x - a.x) * d) / distance,
           y = a.y + ((b.y - a.y) * d) / distance;
-        g.circle(x, y, highlighted ? 1.4 / scale : 0.65)
+        g.circle(x, y, highlighted ? 0.5 / scale : 0.16)
           .fill(highlighted ? 0xffe6a0 : 0x8c8f76)
-          .stroke({ color: 0x505c4b, width: highlighted ? 0.5 / scale : 0.2 });
+          .stroke({
+            color: 0x505c4b,
+            width: highlighted ? 0.18 / scale : 0.06,
+          });
       }
     }
   }

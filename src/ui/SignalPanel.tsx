@@ -189,6 +189,13 @@ export function SignalPanel({
           welches Gleis seine Fahrt erhält.
         </p>
       )}
+      {signal.trainControlledBy && (
+        <p className="panel-description">
+          Mit Hauptsignal {signal.trainControlledBy} kombiniert: Zugfahrten
+          erhalten ihre Freigabe am Hauptsignal. Dieser Hebel bedient die
+          Rangierfreigabe.
+        </p>
+      )}
       <div className="historic-signal">
         <SignalPreview state={state} signal={signal} />
         <b>Signal {signalLabel(state, signal)}</b>

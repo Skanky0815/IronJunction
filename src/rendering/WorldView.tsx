@@ -39,6 +39,7 @@ type Props = {
   showRoutes: boolean;
   showSignals: boolean;
   showTrackNames: boolean;
+  showSelectionFrames: boolean;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
@@ -128,14 +129,17 @@ export function WorldView(props: Props) {
         }),
         rails = new Graphics(),
         wires = new Graphics(),
+        wireHighlights = new Graphics(),
         dynamic = new Container(),
         labels = new Container(),
         signalLayer = new Container();
       const signalDrawing: SignalDrawing = new Map();
       world.addChild(
         terrain,
-        scenery,
+        woodland,
         wires,
+        wireHighlights,
+        scenery,
         rails,
         labels,
         dynamic,
@@ -211,7 +215,7 @@ export function WorldView(props: Props) {
       road([
         -30, 250, 180, 250, 280, 225, 520, 225, 810, 225, 960, 270, 1440, 270,
       ]);
-      road([960, 270, 970, 590, 1500, 590]);
+      road([1160, 270, 1160, 590, 1800, 590]);
       road([1260, 270, 1260, 160]);
       let treeSpriteCount = 0;
       for (let i = 0; i < 3000 && treeSpriteCount < 1200; i++) {
@@ -307,82 +311,65 @@ export function WorldView(props: Props) {
           .lineTo(x + w / 2, y + h - 3)
           .stroke({ color: 0xc2c4b5, width: 0.7 });
       };
-      building(490, 233, 128, 26, 0x717e72);
       // Small single-road brick engine shed: roof beside the service track,
       // open inspection road keeps the locomotive visible from above.
-      terrain.roundRect(-250, 447, 85, 49, 3).fill(0xb7ad8e);
-      building(-248, 446, 65, 17, 0x945f43);
-      terrain.rect(-248, 482, 65, 7).fill(0x945f43);
+      terrain.roundRect(-340, 447, 85, 49, 3).fill(0xb7ad8e);
+      building(-338, 446, 65, 17, 0x945f43);
+      terrain.rect(-338, 482, 65, 7).fill(0x945f43);
       terrain
-        .moveTo(-182, 463)
-        .lineTo(-176, 457)
-        .moveTo(-182, 482)
-        .lineTo(-176, 488)
+        .moveTo(-272, 463)
+        .lineTo(-266, 457)
+        .moveTo(-272, 482)
+        .lineTo(-266, 488)
         .stroke({ color: 0x5d4939, width: 2 });
       // Coal bunker and pile.
-      terrain.rect(-163, 486, 30, 18).fill(0x756653);
-      terrain.rect(-160, 489, 24, 12).fill(0x393e35);
+      terrain.rect(-253, 486, 30, 18).fill(0x756653);
+      terrain.rect(-250, 489, 24, 12).fill(0x393e35);
       for (let i = 0; i < 5; i++)
-        terrain.circle(-157 + i * 5, 494, 3).fill(0x494c3e);
+        terrain.circle(-247 + i * 5, 494, 3).fill(0x494c3e);
       // Water tank and swivelling water crane alongside the road.
-      terrain.circle(-138, 430, 9).fill(0x687b75);
-      terrain.circle(-138, 430, 6).fill(0x91a59a);
+      terrain.circle(-228, 430, 9).fill(0x687b75);
+      terrain.circle(-228, 430, 6).fill(0x91a59a);
       terrain
-        .moveTo(-158, 464)
-        .lineTo(-158, 473)
-        .lineTo(-167, 473)
+        .moveTo(-248, 464)
+        .lineTo(-248, 473)
+        .lineTo(-257, 473)
         .stroke({ color: 0x4c635b, width: 2 });
-      terrain.circle(-158, 464, 3).fill(0x566a5d);
+      terrain.circle(-248, 464, 3).fill(0x566a5d);
       if (
         !addSceneryArtwork(
           scenery,
           sceneryArtwork,
           'sawmill',
-          1436.5,
-          115.5,
+          1536.5,
+          155.5,
           42,
           16,
         )
       )
-        building(1436.5, 115.5, 42, 16, 0x8a8271);
+        building(1536.5, 155.5, 42, 16, 0x8a8271);
       if (
-        !addSceneryArtwork(
-          scenery,
-          sceneryArtwork,
-          'sawmill',
-          1546.5,
-          134,
-          24,
-          20,
-        )
+        !addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1662, 515, 40, 17)
       )
-        building(1546.5, 134, 24, 20, 0x8a8271);
-      if (
-        !addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1562, 491, 40, 17)
-      )
-        building(1562, 491, 40, 17, 0x7a8178);
-      if (
-        !addSceneryArtwork(scenery, sceneryArtwork, 'quarry', 1568, 438, 22, 15)
-      )
-        building(1568, 438, 22, 15, 0x7a8178);
+        building(1662, 515, 40, 17, 0x7a8178);
       for (let i = 0; i < 8; i++) {
-        terrain.roundRect(1375 + i * 19, 164, 14, 24, 2).fill(0x9b8968);
+        terrain.roundRect(1495 + i * 19, 132, 14, 16, 2).fill(0x9b8968);
         terrain
-          .moveTo(1377 + i * 19, 169)
-          .lineTo(1387 + i * 19, 169)
+          .moveTo(1497 + i * 19, 137)
+          .lineTo(1507 + i * 19, 137)
           .stroke({ color: 0xc5ac7e, width: 0.7 });
       }
       for (let i = 0; i < 4; i++)
         terrain
-          .circle(1645 + i * 9, 500 + random() * 35, 10 + random() * 5)
+          .circle(1745 + i * 9, 490 + random() * 20, 10 + random() * 5)
           .fill(0x969b8d);
       label('F A L K E N R I E D', 455, 172, 18, '#3e553e', true);
       label('RANGIERBAHNHOF', 496, 198, 9);
-      label('SÄGEWERK', 1407, 76, 11, '#3d5140', true);
-      label('SCHOTTERWERK', 1525, 404, 11, '#3d5140', true);
-      label('LOKSCHUPPEN', -253, 420, 10, '#3d5140', true);
-      label('Reparatur · Kohle · Wasser', -253, 434, 7);
-      label('VERSORGUNGSSTAND', -240, 512, 7);
+      label('SÄGEWERK', 1510, 108, 11, '#3d5140', true);
+      label('SCHOTTERWERK', 1645, 477, 11, '#3d5140', true);
+      label('LOKSCHUPPEN', -343, 420, 10, '#3d5140', true);
+      label('Reparatur · Kohle · Wasser', -343, 434, 7);
+      label('VERSORGUNGSSTAND', -330, 512, 7);
       label('NACH WESTHAFEN', 60, 305, 9);
       label('NACH LINDENAU →', 1520, 305, 9);
       label('BAHNSTEIG · WASSERKRAN', 545, 354, 6);
@@ -424,25 +411,27 @@ export function WorldView(props: Props) {
             sceneryArtwork,
             'interlocking',
             x - 6,
-            y - 9,
+            y - 4,
             12,
             8,
           )
         )
           continue;
-        terrain
+        const boxGraphic = new Graphics();
+        scenery.addChild(boxGraphic);
+        boxGraphic
           .rect(x - 13, y - 8, 30, 22)
           .fill({ color: 0x344735, alpha: 0.18 });
-        terrain
+        boxGraphic
           .rect(x - 16, y - 12, 32, 23)
           .fill(0xc8bd98)
           .stroke({ color: 0x67735f, width: 1 });
-        terrain
+        boxGraphic
           .poly([x - 20, y - 12, x, y - 21, x + 20, y - 12])
           .fill(0x865b43);
-        terrain.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
-        terrain.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
-        terrain.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
+        boxGraphic.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
+        boxGraphic.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
+        boxGraphic.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
       }
       let scale = 1,
         tx = 0,
@@ -656,11 +645,13 @@ export function WorldView(props: Props) {
           showRoutes,
           showSignals,
           showTrackNames,
+          showSelectionFrames,
         } = current.current;
         element.dataset.routesHighlighted = String(showRoutes);
         element.dataset.signalsHighlighted = String(showSignals);
         element.dataset.trackNamesVisible = String(showTrackNames);
-        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}`;
+        element.dataset.selectionFramesVisible = String(showSelectionFrames);
+        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}`;
         drawSignals(
           s,
           signalLayer,
@@ -683,6 +674,7 @@ export function WorldView(props: Props) {
         lastHovered = hoveredLever;
         lastOverlays = overlays;
         lastHoveredRoute = hoveredRoute;
+        wireHighlights.clear();
         dynamic.removeChildren().forEach((x) => x.destroy({ children: true }));
         const g = new Graphics();
         dynamic.addChild(g);
@@ -694,13 +686,21 @@ export function WorldView(props: Props) {
         ) => {
           curve(g, s.network.edges[id].geometry, width, color, alpha);
         };
-        drawTongues(s, g);
+        drawTongues(
+          s,
+          g,
+          showSignals &&
+            selection?.kind === 'interlocking' &&
+            hoveredLever?.kind === 'switch'
+            ? hoveredLever.id
+            : null,
+        );
         element.dataset.hoveredLever = hoveredLever
           ? `${hoveredLever.kind}:${hoveredLever.id}`
           : '';
         if (hoveredLever && showSignals && selection?.kind === 'interlocking') {
           drawWireRuns(
-            g,
+            wireHighlights,
             runs.filter(
               (r) => r.kind === hoveredLever.kind && r.id === hoveredLever.id,
             ),
@@ -792,15 +792,18 @@ export function WorldView(props: Props) {
             });
           }
         }
-        if (selection?.kind === 'interlocking') {
+        let selectionFrameCount = 0;
+        if (showSelectionFrames && selection?.kind === 'interlocking') {
           const box = s.network.interlockings.find(
             (b) => b.id === selection.id,
           );
-          if (box)
+          if (box) {
+            selectionFrameCount++;
             g.roundRect(box.point.x - 23, box.point.y - 25, 46, 42, 4).stroke({
               color: 0xffdb7d,
               width: 2,
             });
+          }
         }
         if (debug)
           for (const o of occupancy(s)) {
@@ -847,7 +850,11 @@ export function WorldView(props: Props) {
         for (const pose of poses) {
           if (pose.offstage) continue;
           const v = s.vehicles[pose.id],
-            selected = selection?.kind === 'vehicle' && selection.id === v.id;
+            selected =
+              showSelectionFrames &&
+              selection?.kind === 'vehicle' &&
+              selection.id === v.id;
+          if (selected) selectionFrameCount++;
           const artwork = drawVehicleArtwork(v, selected, vehicleArtwork, pose);
           if (artwork) {
             artwork.position.set(pose.x, pose.y);
@@ -993,6 +1000,7 @@ export function WorldView(props: Props) {
           }
           dynamic.addChild(car);
         }
+        element.dataset.selectionFrameCount = String(selectionFrameCount);
         // Lamps follow the authoritative consist mode and its ordered travel direction.
         const lamps = new Graphics();
         for (const pose of poses) {

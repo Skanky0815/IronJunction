@@ -71,6 +71,7 @@ export function App() {
     [showRoutes, setShowRoutes] = useState(true),
     [showSignals, setShowSignals] = useState(true),
     [showTrackNames, setShowTrackNames] = useState(true),
+    [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [optionsOpen, setOptionsOpen] = useState(false),
     [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
     [hoveredLever, setHoveredLever] = useState<Selection>(null),
@@ -431,6 +432,7 @@ export function App() {
             showRoutes={showRoutes}
             showSignals={showSignals}
             showTrackNames={showTrackNames}
+            showSelectionFrames={showSelectionFrames}
             mode={mode}
             debug={debug}
             onScale={setMapScale}
@@ -476,6 +478,19 @@ export function App() {
                   label="Stellwerksbedienung im Optionenfenster"
                 />
                 <div className="view-options-toggles">
+                  <button
+                    type="button"
+                    className="view-toggle"
+                    role="switch"
+                    aria-label="Auswahlrahmen anzeigen"
+                    aria-checked={showSelectionFrames}
+                    onClick={() => setShowSelectionFrames(!showSelectionFrames)}
+                  >
+                    <span>Auswahlrahmen · Stellwerke / Fahrzeuge</span>
+                    <i className="toggle-track" aria-hidden="true">
+                      <i />
+                    </i>
+                  </button>
                   <button
                     type="button"
                     className="view-toggle"

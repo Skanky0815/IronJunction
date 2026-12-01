@@ -1,3 +1,4 @@
+import { oldFoSignals } from '../helpers/legacy';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
@@ -79,7 +80,7 @@ it('trennt Ai und Fo mit einflügeligem N und innerer Einfahrt F; Vn folgt autom
     interlockingConfiguration(s.network, 'Ai')!.switches.map((sw) => sw.id),
   ).toEqual(['W05', 'W06']);
   const fo = interlockingConfiguration(s.network, 'Fo')!;
-  expect(fo.box.point).toEqual({ x: 1050, y: 375 });
+  expect(fo.box.point).toEqual({ x: 1105, y: 360 });
   expect(fo.switches.map((sw) => sw.id)).toEqual(['W03', 'W04', 'W09']);
   expect(
     interlockingConfiguration(s.network, 'Ai')!.signals.map((sig) => sig.id),
@@ -107,7 +108,7 @@ it('migriert v10 samt vorbereiteter Fahrstraße und alten Ai-Zuordnungen ohne Po
   const positions = structuredClone(s.consists);
   const old = { ...s, version: 10 };
   const loaded = validateSave(old);
-  expect(loaded.version).toBe(13);
+  expect(loaded.version).toBe(19);
   expect(loaded.consists).toEqual(positions);
   expect(loaded.preparedRoutes.map((p) => p.signalId)).toEqual(['N']);
   expect(loaded.network.interlockings.map((box) => box.id)).toEqual([
@@ -126,7 +127,7 @@ it('sichert N bis F unabhängig von W04 und lässt N nie Hp2 anzeigen', () => {
   const s = createWorld();
   const n = detectRoute(s, 'N')!;
   expect(n.edgeId).toBe('de');
-  expect(n.distance).toBe(105);
+  expect(n.distance).toBe(60);
   expect(n.reservation.switches.map((sw) => sw.switchId).sort()).toEqual([
     'W05',
     'W06',
@@ -151,6 +152,7 @@ it('sichert N bis F unabhängig von W04 und lässt N nie Hp2 anzeigen', () => {
   expect(validateSave(s)).toEqual(s);
 });
 function oldUnifiedEast(s: GameState) {
+  oldFoSignals(s);
   s.network.signals = s.network.signals.filter((sig) => sig.id !== 'SpI');
   s.network.interlockings = s.network.interlockings.filter(
     (box) => box.id !== 'Ai',
@@ -168,10 +170,10 @@ it('migriert v11 mit alter durchgehender N-Vorbereitung zu N–F ohne Fahrzeugve
   oldUnifiedEast(s);
   s.preparedRoutes = [buildPreparedRoute(s, 'N', 'g1', 300)];
   const loaded = validateSave({ ...s, version: 11 });
-  expect(loaded.version).toBe(13);
+  expect(loaded.version).toBe(19);
   expect(loaded.consists).toEqual(s.consists);
   expect(loaded.preparedRoutes[0].edgeId).toBe('de');
-  expect(loaded.preparedRoutes[0].distance).toBe(105);
+  expect(loaded.preparedRoutes[0].distance).toBe(60);
   expect(loaded.network.signals.find((sig) => sig.id === 'N')?.arms).toBe(1);
   expect(validateSave(loaded)).toEqual(loaded);
 });
@@ -189,7 +191,7 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   until(() => c.signalWait?.signalId === 'F' && c.target === null);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
     edgeId: 'de',
-    distance: 105,
+    distance: 60,
   });
   expect(c.journey).toBeDefined();
   expect(validateSave(s)).toEqual(s);
@@ -197,7 +199,9 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   applyCommand(s, { type: 'switch', switchId: 'W09' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
   applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-  applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
+  expect(s.network.signals.find((sig) => sig.id === 'SpO')!.enabled).toBe(
+    false,
+  );
   until(() => s.freight?.phase === 'clearingWest');
   expect(validateSave(s)).toEqual(s);
 });

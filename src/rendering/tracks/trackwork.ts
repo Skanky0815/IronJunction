@@ -201,7 +201,11 @@ export function drawTrackwork(n: Network, g: Graphics) {
           0.16,
         );
 }
-export function drawTongues(s: GameState, g: Graphics) {
+export function drawTongues(
+  s: GameState,
+  g: Graphics,
+  highlightedSwitchId: string | null = null,
+) {
   for (const sw of s.network.switches) {
     const t = s.network.turnouts.find((t) => t.switchId === sw.id)!;
     for (let branch = 0; branch < 2; branch++) {
@@ -216,7 +220,11 @@ export function drawTongues(s: GameState, g: Graphics) {
         if (d === 0.4) g.moveTo(p.x, p.y);
         else g.lineTo(p.x, p.y);
       }
-      g.stroke({ color: closed ? 0xe1d6a5 : 0x525b50, width: 0.2 });
+      const highlighted = sw.id === highlightedSwitchId;
+      g.stroke({
+        color: closed ? (highlighted ? 0xe1d6a5 : 0xa2aaa0) : 0x525b50,
+        width: highlighted ? 0.28 : 0.2,
+      });
     }
     const p = outward(s.network.edges[sw.branches[0]], sw.nodeId, 2),
       nx = -Math.sin(p.angle),

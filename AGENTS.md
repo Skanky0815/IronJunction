@@ -10,7 +10,7 @@
 - Feste 50-ms-Schritte. Keine Abhängigkeit von Rendering-Framerate oder unkontrollierten Zufallszahlen.
 - Keine externen Grafik- oder Schrift-Assets. Prozedurale Darstellung verwenden.
 - Vor Abschluss: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Änderungen mit `pnpm format` formatieren. Dokumentation und STATUS aktuell halten.
-- Spielstandformat nur mit expliziter Versionierung ändern. Aktuell v13 mit expliziter v1/v2/v3/v4/v5/v6/v7/v8/v9/v10/v11/v12-Migration; unbekannte Netze werden abgewiesen. Aktive v10-Fahrten müssen einschließlich Reservierung und Signalerlaubnissen deterministisch fortsetzbar bleiben. Historische Netzwerk-Fixtures nicht nachträglich verändern.
+- Spielstandformat nur mit expliziter Versionierung ändern. Aktuell v19 mit expliziter v1/v2/v3/v4/v5/v6/v7/v8/v9/v10/v11/v12/v13/v14/v15/v16/v17/v18-Migration; unbekannte Netze werden abgewiesen. Aktive v10-Fahrten müssen einschließlich Reservierung und Signalerlaubnissen deterministisch fortsetzbar bleiben. Historische Netzwerk-Fixtures nicht nachträglich verändern.
 - Reservierungen atomar vor der Abfahrt erwerben; Geräumte Ressourcen nach der letzten Fahrzeugkante freigeben. Auflösen vor Abfahrt, nach Stillstand oder nach Räumung aller Weichen/Kreuzungen erlauben; während der verbleibenden Fahrt den Restfahrweg und die Signalerlaubnisse bis zum Halt schützen. Fahrzeugbelegung schützt Weichen/Kreuzungen auch nach Auflösung. Direkte Weichenbedienung und Hebelbank verwenden dieselbe autoritative Sperrprüfung.
 - UI-Fahrten verwenden laufende Fahraufträge (`journey`): Zielwahl genügt, Fahrweg atomar reservieren und bei Freigabe selbstständig fahren. Vor Halt zeigenden Signalen warten, Ziel behalten und nach erneuter Prüfung weiterfahren. Am Ziel/Kuppelhalt den Auftrag beenden und Fahrstraße freigeben. Alte explizite Plan-/Set-/Start-Commands bleiben für historische Stände und Kernprüfungen verfügbar.
 - Normales Anhalten verwendet die Betriebsbremsung mit endlichem Bremsweg. Soforthalte sind ausschließlich Fehler-Sicherungsmaßnahmen und dürfen keine normalen Bewegungen ersetzen.
@@ -37,3 +37,5 @@
 
 - Stellwerkszuordnung und Haupt-/Rangiersignal-Verknüpfungen zentral über `interlocking-system.ts` ableiten. Alle vier Stellwerke verwenden denselben Fahrstraßenkatalog und dieselben Sperrprüfungen; keine Distanzheuristik als Freigabegrundlage.
 - Kartenoptionen im Popup „Ansicht & Stellwerk“: Fahrstraßen nur bei Hover über den Schalter, Signale/Weichen nur bei Hover über den Hebel im ausgewählten Stellwerk markieren. Fahrstraßentasten in zwei schmalen Reihen; normal lesbare weiße Gebäudeschilder, keine schwebenden Weichen-/Signalnamen.
+
+- Kombinierte Signalstelle F/SpO: SpO steht in Einfahrtrichtung vor F. Zugfahrten werden allein durch F geführt; SpO bleibt für Rangierfahrten maßgebend. Unabhängige Gleissperrsignale wie SpI gelten weiterhin für beide Betriebsarten.

@@ -2493,6 +2493,7 @@ a {
   cursor: default;
 }
 .view-options {
+  text-align: left;
   position: absolute;
   top: 12px;
   left: 12px;
@@ -2536,6 +2537,17 @@ a {
   min-height: 25px;
   gap: 12px;
   font-size: 11px;
+}
+.view-options .view-toggle > span {
+  flex: 1;
+  text-align: left;
+}
+.view-options .view-toggle .toggle-track {
+  flex-shrink: 0;
+}
+.view-options .interlocking-mode select {
+  text-align: left;
+  text-align-last: left;
 }
 .view-options > p {
   font-size: 9px;

@@ -30,11 +30,11 @@ export function createWorld(): GameState {
     e: [1250, 350],
     east: [1790, 350],
     f: [1360, 350],
-    saw: [1490, 180],
-    mine: [1620, 540],
+    saw: [1640, 180],
+    mine: [1770, 540],
     approach: [-260, 350],
     eastBoundary: [2600, 350],
-    depot: [-230, 470],
+    depot: [-320, 470],
   };
   for (const [id, [x, y]] of Object.entries(nodes))
     network.nodes[id] = { id, point: { x, y } };
@@ -67,9 +67,10 @@ export function createWorld(): GameState {
   };
   add('lead', 'Westliche Strecke · Westhafen', 'west', 'approach');
   add('depot', 'Lokschuppen · Versorgung', 'west', 'depot');
-  network.edges.depot.geometry = composite(
-    parallelOffset({ x: 70, y: 350 }, Math.PI, 300, -120),
-  );
+  network.edges.depot.geometry = composite([
+    ...parallelOffset({ x: 70, y: 350 }, Math.PI, 300, -120),
+    line({ x: -230, y: 470 }, { x: -320, y: 470 }),
+  ]);
   network.edges.depot.speedLimit = 2;
   add('west', 'Westliche Zufahrt', 'west', 'a');
   // Main road stays straight; two mirrored ladders fan out above it.
@@ -140,12 +141,14 @@ export function createWorld(): GameState {
   add('approachEast', 'Lindenau · Übergabestrecke', 'east', 'eastBoundary');
   add('saw', 'Anschluss · Sägewerk', 'e', 'saw', [1340, 350, 1360, 180]);
   add('mine', 'Anschluss · Schotterwerk', 'f', 'mine', [1490, 350, 1490, 540]);
-  network.edges.saw.geometry = composite(
-    parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
-  );
-  network.edges.mine.geometry = composite(
-    parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
-  );
+  network.edges.saw.geometry = composite([
+    ...parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
+    line({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
+  ]);
+  network.edges.mine.geometry = composite([
+    ...parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
+    line({ x: 1620, y: 540 }, { x: 1770, y: 540 }),
+  ]);
   network.switches = [
     {
       id: 'W01',
@@ -215,26 +218,26 @@ export function createWorld(): GameState {
     {
       id: 'Fw',
       name: 'Falkenried West',
-      point: { x: 330, y: 375 },
+      point: { x: 330, y: 360 },
       switchIds: ['W01', 'W02', 'W08'],
     },
     {
       id: 'Fo',
       name: 'Falkenried Ost',
-      point: { x: 1050, y: 375 },
+      point: { x: 1105, y: 360 },
       switchIds: ['W03', 'W04', 'W09'],
     },
     {
       id: 'Ai',
       name: 'Anschlüsse Industrie',
-      point: { x: 1320, y: 320 },
+      point: { x: 1300, y: 362 },
       switchIds: ['W05', 'W06'],
     },
   ];
   network.interlockings.push({
     id: 'Bw',
     name: 'Lokstation West',
-    point: { x: 40, y: 380 },
+    point: { x: 35, y: 365 },
     switchIds: ['W07'],
   });
   network.turnouts = buildTurnouts(network);
@@ -316,7 +319,7 @@ export function createWorld(): GameState {
       id: 'F',
       name: 'Innere Einfahrt vor W04',
       kind: 'semaphore',
-      position: { edgeId: 'de', distance: 100, direction: -1 },
+      position: { edgeId: 'de', distance: 55, direction: -1 },
       interlockingId: 'Fo',
       enabled: true,
     },
@@ -364,7 +367,12 @@ export function createWorld(): GameState {
       id: 'SpS',
       name: 'Sägewerk',
       kind: 'ground',
-      position: { edgeId: 'saw', distance: 70, direction: -1 },
+      position: {
+        edgeId: 'saw',
+        distance:
+          network.turnouts.find((t) => t.switchId === 'W05')!.clearance.saw + 3,
+        direction: -1,
+      },
       interlockingId: 'Ai',
       enabled: true,
     },
@@ -372,7 +380,13 @@ export function createWorld(): GameState {
       id: 'SpM',
       name: 'Schotterwerk',
       kind: 'ground',
-      position: { edgeId: 'mine', distance: 70, direction: -1 },
+      position: {
+        edgeId: 'mine',
+        distance:
+          network.turnouts.find((t) => t.switchId === 'W06')!.clearance.mine +
+          3,
+        direction: -1,
+      },
       interlockingId: 'Ai',
       enabled: true,
     },
@@ -422,7 +436,8 @@ export function createWorld(): GameState {
     id: 'SpO',
     name: 'Ostkopf · Rangieren',
     kind: 'ground',
-    position: { edgeId: 'de', distance: 90, direction: -1 },
+    trainControlledBy: 'F',
+    position: { edgeId: 'de', distance: 60, direction: -1 },
     interlockingId: 'Fo',
     enabled: true,
   });
@@ -432,7 +447,7 @@ export function createWorld(): GameState {
       name: 'Ausfahrt West',
       kind: 'semaphore',
       position: { edgeId: 'west', distance: 55, direction: -1 },
-      interlockingId: 'Fw',
+      interlockingId: 'Bw',
       enabled: true,
       arms: 1,
     },
@@ -444,6 +459,15 @@ export function createWorld(): GameState {
       interlockingId: 'Bw',
       enabled: true,
       arms: 1,
+    },
+    {
+      id: 'Vv',
+      name: 'Vorsignal der Einfahrt V',
+      kind: 'distant',
+      distantFor: 'V',
+      position: { edgeId: 'lead', distance: 300, direction: -1 },
+      interlockingId: 'Bw',
+      enabled: true,
     },
   );
   const vehicles: Record<string, Vehicle> = {};
@@ -490,7 +514,7 @@ export function createWorld(): GameState {
   for (const order of orders)
     syncCargoVehicle(vehicles[order.vehicleId], order);
   return {
-    version: 13,
+    version: 19,
     preparedRoutes: [],
     interlockingMode: 'manual',
     orders,

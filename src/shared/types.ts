@@ -60,6 +60,7 @@ export type Signal = {
   name: string;
   kind: 'semaphore' | 'ground' | 'distant';
   distantFor?: string;
+  trainControlledBy?: string;
   position: TrackPosition;
   interlockingId: string;
   enabled: boolean;
@@ -232,7 +233,7 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 13;
+  version: 19;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

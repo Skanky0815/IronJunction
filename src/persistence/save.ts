@@ -4,7 +4,8 @@ import { archiveTraffic } from '../simulation/traffic';
 import { pruneReservation } from '../simulation/signalling';
 import { orderFor, syncCargoVehicle, cargoReason } from '../simulation/cargo';
 import removedWorks from './fixtures/works-v4.json';
-import { findCrossings } from '../simulation/trackwork';
+import { buildTurnouts, findCrossings } from '../simulation/trackwork';
+import { composite, parallelOffset } from '../simulation/geometry';
 import type {
   GameState,
   RouteReservation,
@@ -151,6 +152,64 @@ export function validateSave(value: unknown): GameState {
   const previousVersion = (value as { version?: number } | null)?.version;
   const currentBase = createWorld();
   const base = structuredClone(currentBase);
+  if (typeof previousVersion === 'number' && previousVersion <= 18) {
+    base.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Fw';
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 17) {
+    const oldPoints: Record<string, { x: number; y: number }> = {
+      Fw: { x: 330, y: 372 },
+      Fo: { x: 1105, y: 372 },
+      Ai: { x: 1300, y: 377 },
+      Bw: { x: 35, y: 390 },
+    };
+    for (const box of base.network.interlockings) box.point = oldPoints[box.id];
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 16) {
+    base.network.nodes.depot.point = { x: -230, y: 470 };
+    base.network.edges.depot.geometry = composite(
+      parallelOffset({ x: 70, y: 350 }, Math.PI, 300, -120),
+    );
+    base.network.turnouts = buildTurnouts(base.network);
+    base.network.crossings = findCrossings(base.network);
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 15) {
+    base.network.signals = base.network.signals.filter(
+      (sig) => sig.id !== 'Vv',
+    );
+    base.network.signals.find((sig) => sig.id === 'F')!.position.distance = 90;
+    base.network.signals.find((sig) => sig.id === 'SpO')!.position.distance =
+      100;
+    for (const id of ['SpS', 'SpM'])
+      base.network.signals.find((sig) => sig.id === id)!.position.distance =
+        220;
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 14) {
+    for (const id of ['SpS', 'SpM'])
+      base.network.signals.find((sig) => sig.id === id)!.position.distance = 70;
+    base.network.nodes.saw.point = { x: 1490, y: 180 };
+    base.network.nodes.mine.point = { x: 1620, y: 540 };
+    base.network.edges.saw.geometry = composite(
+      parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
+    );
+    base.network.edges.mine.geometry = composite(
+      parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
+    );
+    const oldBoxes: Record<string, { x: number; y: number }> = {
+      Fw: { x: 330, y: 375 },
+      Fo: { x: 1050, y: 375 },
+      Ai: { x: 1320, y: 320 },
+      Bw: { x: 40, y: 380 },
+    };
+    for (const box of base.network.interlockings) box.point = oldBoxes[box.id];
+    base.network.turnouts = buildTurnouts(base.network);
+    base.network.crossings = findCrossings(base.network);
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 13) {
+    base.network.signals.find((sig) => sig.id === 'F')!.position.distance = 100;
+    const ground = base.network.signals.find((sig) => sig.id === 'SpO')!;
+    ground.position.distance = 90;
+    delete ground.trainControlledBy;
+  }
   if (typeof previousVersion === 'number' && previousVersion <= 12) {
     base.network.signals = base.network.signals.filter(
       (sig) => sig.id !== 'SpI',
@@ -336,7 +395,7 @@ export function validateSave(value: unknown): GameState {
       c.status = 'Geometrie migriert · angehalten';
     }
     s.network = newNetwork;
-    s.version = 13;
+    s.version = 19;
     s.reservations = [];
     s.events.push({
       id: s.nextId++,
@@ -463,7 +522,7 @@ export function validateSave(value: unknown): GameState {
         phase: r.phase,
       };
     });
-    s.version = 13;
+    s.version = 19;
     s.events.push({
       id: s.nextId++,
       time: s.time,
@@ -563,7 +622,7 @@ export function validateSave(value: unknown): GameState {
       ),
       phase: r.phase,
     }));
-    s.version = 13;
+    s.version = 19;
   }
   if (
     typeof previousVersion === 'number' &&
@@ -583,17 +642,23 @@ export function validateSave(value: unknown): GameState {
       s.orders.push(order);
       syncCargoVehicle(v, order);
     }
-    s.version = 13;
+    s.version = 19;
   }
   if (
-    s.version !== 13 &&
+    s.version !== 19 &&
     previousVersion !== 6 &&
     previousVersion !== 7 &&
     previousVersion !== 8 &&
     previousVersion !== 9 &&
     previousVersion !== 10 &&
     previousVersion !== 11 &&
-    previousVersion !== 12
+    previousVersion !== 12 &&
+    previousVersion !== 13 &&
+    previousVersion !== 14 &&
+    previousVersion !== 15 &&
+    previousVersion !== 16 &&
+    previousVersion !== 17 &&
+    previousVersion !== 18
   )
     throw Error('Nicht unterstützte Spielstandversion.');
   if (previousVersion === 5 || previousVersion === 6) {
@@ -645,7 +710,7 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 6
   ) {
-    s.version = 13;
+    s.version = 19;
     s.reservations = s.reservations.map((r) => {
       const c = s.consists.find((c) => c.id === r.consistId)!;
       const next = {
@@ -689,11 +754,11 @@ export function validateSave(value: unknown): GameState {
     previousVersion >= 1 &&
     previousVersion <= 7
   ) {
-    s.version = 13;
+    s.version = 19;
     s.preparedRoutes = [];
   }
   if (previousVersion === 8) {
-    s.version = 13;
+    s.version = 19;
     for (const c of s.consists) {
       const r = s.reservations.find((r) => r.consistId === c.id);
       const goal =
@@ -709,7 +774,7 @@ export function validateSave(value: unknown): GameState {
         c.journey = { edgeId: goal.edgeId, distance: goal.distance };
     }
   }
-  if (previousVersion === 9) s.version = 13;
+  if (previousVersion === 9) s.version = 19;
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
     if (
@@ -1346,9 +1411,67 @@ export function validateSave(value: unknown): GameState {
       )
         throw Error('Ungültiger Personenwagen.');
   }
-  if (typeof previousVersion === 'number' && previousVersion <= 12) {
+  if (previousVersion === 17 || previousVersion === 18) {
+    s.network.signals.find((sig) => sig.id === 'B')!.interlockingId = 'Bw';
+    s.version = 19;
+    s.network.interlockings = structuredClone(
+      currentBase.network.interlockings,
+    );
+    return validateSave(s);
+  }
+  if (typeof previousVersion === 'number' && previousVersion <= 16) {
     const oldExits = previousVersion <= 9;
-    s.version = 13;
+    {
+      const oldNetwork = structuredClone(s.network);
+      const industryDistance = (edgeId: string, distance: number) =>
+        edgeId === 'depot'
+          ? distance + 90
+          : previousVersion <= 14 && ['saw', 'mine'].includes(edgeId)
+            ? distance + 150
+            : distance;
+      const mapCoordinate = (path: Leg[], coordinate: number) => {
+        const p = locate(oldNetwork, path, coordinate);
+        const leg = path[p.index];
+        const prefix = path
+          .slice(0, p.index)
+          .reduce(
+            (sum, l) =>
+              sum + currentBase.network.edges[l.edgeId].geometry.length,
+            0,
+          );
+        const distance = industryDistance(leg.edgeId, p.distance);
+        return (
+          prefix +
+          (leg.direction === 1
+            ? distance
+            : currentBase.network.edges[leg.edgeId].geometry.length - distance)
+        );
+      };
+      for (const c of s.consists) {
+        c.head = mapCoordinate(c.path, c.head);
+        if (c.target !== null) c.target = mapCoordinate(c.path, c.target);
+        for (const goal of [c.journey, c.plan, c.signalWait])
+          if (goal)
+            goal.distance = industryDistance(goal.edgeId, goal.distance);
+      }
+      for (const r of s.reservations) {
+        const c = s.consists.find((c) => c.id === r.consistId)!;
+        r.start = mapCoordinate(c.path, r.start);
+        r.headAtStart = mapCoordinate(c.path, r.headAtStart);
+        r.end = mapCoordinate(c.path, r.end);
+      }
+      for (const p of s.preparedRoutes)
+        p.distance = industryDistance(p.edgeId, p.distance);
+      for (const id of ['saw', 'mine', 'depot']) {
+        s.network.nodes[id] = structuredClone(currentBase.network.nodes[id]);
+        s.network.edges[id].geometry = structuredClone(
+          currentBase.network.edges[id].geometry,
+        );
+      }
+      s.network.turnouts = buildTurnouts(s.network);
+      s.network.crossings = findCrossings(s.network);
+    }
+    s.version = 19;
     const enabled = new Map(
       s.network.signals.map((sig) => [sig.id, sig.enabled]),
     );
@@ -1358,6 +1481,20 @@ export function validateSave(value: unknown): GameState {
     );
     for (const sig of s.network.signals)
       sig.enabled = enabled.get(sig.id) ?? sig.enabled;
+    for (const c of s.consists) {
+      const shiftedSignals =
+        previousVersion <= 15 ? ['F', 'SpO', 'SpS', 'SpM', 'SpD'] : ['SpD'];
+      if (!c.signalWait || !shiftedSignals.includes(c.signalWait.signalId))
+        continue;
+      // Keep any running brake approach and its original goal. At standstill
+      // the journey checks the relocated signal farther along the same route.
+      c.journey = {
+        edgeId: c.signalWait.edgeId,
+        distance: c.signalWait.distance,
+      };
+      delete c.signalWait;
+      c.status = 'Signalstandort aktualisiert · Fahrziel bleibt vorgemerkt';
+    }
     for (const c of s.consists)
       if (oldExits && c.signalWait?.signalId === 'P') {
         const goal = c.signalWait;
@@ -1392,6 +1529,19 @@ export function validateSave(value: unknown): GameState {
         r.start,
         r.headAtStart,
       );
+      if (r.phase !== 'set') {
+        for (const a of next.signals) {
+          if (
+            ['F', 'SpO', 'SpS', 'SpM', 'SpD'].includes(a.signalId) &&
+            !r.signals.some((old) => old.signalId === a.signalId)
+          ) {
+            // A relocated signal may now lie inside an already accepted
+            // movement corridor. Preserve that existing permission.
+            s.network.signals.find((sig) => sig.id === a.signalId)!.enabled =
+              true;
+          }
+        }
+      }
       next.phase = r.phase;
       next.released = r.released;
       pruneReservation(s, c, next);

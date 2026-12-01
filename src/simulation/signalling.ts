@@ -1,3 +1,7 @@
+import {
+  signalControlsMovement,
+  trainMainForGround,
+} from './interlocking-system';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
@@ -129,10 +133,7 @@ export function makeReservation(
       else r.crossings.push({ crossingId: crossing.id, releaseAt: exit });
     }
     for (const signal of s.network.signals) {
-      // Distant signals only announce; they never grant or withhold authority.
-      if (signal.kind === 'distant') continue;
-      // Main signals govern train movements only. Ground signals protect both.
-      if (c.movementMode === 'shunt' && signal.kind === 'semaphore') continue;
+      if (!signalControlsMovement(s.network, signal, c.movementMode)) continue;
       if (
         signal.position.edgeId !== leg.edgeId ||
         signal.position.direction !== leg.direction
@@ -300,6 +301,9 @@ export function signalAspect(
     );
     return main && signalAspect(s, main.id) !== 'halt' ? 'proceed' : 'halt';
   }
+  const combinedMain = trainMainForGround(s.network, signal);
+  if (combinedMain && signalAspect(s, combinedMain.id) !== 'halt')
+    return 'proceed';
   if (!signal.enabled) return 'halt';
   const route = allReservations(s).find(
     (r) =>

@@ -1,3 +1,4 @@
+import { signalControlsMovement } from './interlocking-system';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, routeTo } from './track';
 
@@ -25,12 +26,11 @@ export function nextClosedSignal(
     const length = s.network.edges[leg.edgeId].geometry.length;
     for (const signal of s.network.signals) {
       if (
-        signal.kind === 'distant' ||
+        !signalControlsMovement(s.network, signal, c.movementMode) ||
         (signal.enabled &&
           !(typeof forceHalt === 'function' ? forceHalt(signal) : forceHalt)) ||
         signal.position.edgeId !== leg.edgeId ||
-        signal.position.direction !== leg.direction ||
-        (c.movementMode === 'shunt' && signal.kind === 'semaphore')
+        signal.position.direction !== leg.direction
       )
         continue;
       const ahead =
