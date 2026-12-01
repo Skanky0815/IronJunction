@@ -532,8 +532,7 @@ test('request G8.1 visiting freight service and wait for main signal permission'
       .click();
     await page
       .locator('.signal-panel .switch-list')
-      .getByRole('button')
-      .filter({ hasText: 'Einfahrt Ost' })
+      .getByRole('button', { name: 'N Einfahrt Ost', exact: true })
       .click();
   };
   await page.getByLabel('Stellwerksbedienung').selectOption('automatic');
