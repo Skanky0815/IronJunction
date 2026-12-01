@@ -988,7 +988,9 @@ test('horizontal lever bank places compact detected route switches beside point 
     s = (await signal.boundingBox())!,
     r = (await route.boundingBox())!;
   expect(Math.abs(p.y - s.y)).toBeLessThan(8);
-  expect(Math.abs(p.y - r.y)).toBeLessThan(8);
+  // Route switches stand in two rows beside the levers.
+  expect(r.y).toBeGreaterThanOrEqual(p.y - 8);
+  expect(r.y + r.height).toBeLessThanOrEqual(p.y + p.height + 8);
   expect(p.x).toBeLessThan(s.x);
   expect(s.x).toBeLessThan(r.x);
   await point.click();
@@ -1452,4 +1454,38 @@ test('interlocking levers and route switches keep their full height while a trai
     .click();
   expect(await heights()).toEqual(rest);
   await expect(status).toBeVisible();
+});
+
+test('interlocking shows track occupancy lamps with occupants and highlights the hovered block (#1)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-camera-scale',
+    /.+/,
+  );
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const lamps = page.getByTestId('track-detection');
+  await expect(lamps).toBeVisible();
+  const g2 = lamps.locator('.track-lamp', { hasText: 'Gl2' });
+  await expect(g2).toHaveAttribute('data-state', 'occupied');
+  await expect(g2).toHaveAttribute('title', /Belegt durch Om 41201/);
+  await expect(
+    lamps.locator('.track-lamp', { hasText: 'Gl1' }),
+  ).toHaveAttribute('data-state', 'free');
+  await g2.hover();
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-hovered-block',
+    /block-g2/,
+  );
+  // Misaligned route switches name the points to throw.
+  await expect(
+    page
+      .getByRole('region', { name: 'Fahrstraße sperren', exact: true })
+      .getByRole('button')
+      .filter({ hasText: 'A – Gl2' }),
+  ).toHaveAttribute('title', /W01 − .*umlegen|W01 −, W02 − umlegen/);
+  await page.screenshot({
+    path: test.info().outputPath('track-detection.png'),
+  });
 });

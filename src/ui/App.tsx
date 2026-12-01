@@ -75,6 +75,7 @@ export function App() {
     [showBlocks, setShowBlocks] = useState(false),
     [optionsOpen, setOptionsOpen] = useState(false),
     [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
+    [hoveredBlock, setHoveredBlock] = useState<string | null>(null),
     [hoveredLever, setHoveredLever] = useState<Selection>(null),
     [mode, setMode] = useState<'select' | 'route'>('select'),
     [debug, setDebug] = useState(false),
@@ -134,6 +135,7 @@ export function App() {
     consist?.vehicleIds.some((id) => state.vehicles[id].kind === 'locomotive');
   const select = (s: Selection) => {
     setHoveredRoute(null);
+    setHoveredBlock(null);
     setHoveredLever(null);
     setSelection(s);
     setMode('select');
@@ -430,6 +432,7 @@ export function App() {
             selection={selection}
             hoveredLever={hoveredLever}
             hoveredRoute={hoveredRoute}
+            hoveredBlock={hoveredBlock}
             showRoutes={showRoutes}
             showSignals={showSignals}
             showTrackNames={showTrackNames}
@@ -1319,6 +1322,8 @@ export function App() {
                   box={interlocking}
                   onHover={setHoveredLever}
                   onRouteHover={setHoveredRoute}
+                  onBlockHover={setHoveredBlock}
+                  onNotice={notify}
                   command={command}
                   select={select}
                 />

@@ -20,6 +20,7 @@ export function drawBlocks(
   s: GameState,
   blocks: TrackBlock[],
   scale: number,
+  emphasis = false,
 ) {
   const states = blockStates(s, blocks);
   for (const block of blocks) {
@@ -40,13 +41,14 @@ export function drawBlocks(
         const last = offsetSample(geometry, high, offset);
         g.lineTo(last.x, last.y).stroke({
           color,
-          width: Math.max(0.6, 1.8 / scale),
-          alpha: 0.85,
+          width: Math.max(emphasis ? 1.2 : 0.6, (emphasis ? 4 : 1.8) / scale),
+          alpha: emphasis ? 1 : 0.85,
           cap: 'round',
         });
       }
     }
   }
+  if (emphasis) return;
   for (const signal of s.network.signals) {
     if (signal.kind === 'distant') continue;
     const main = signal.kind === 'semaphore',

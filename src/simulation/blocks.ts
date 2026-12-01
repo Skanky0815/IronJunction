@@ -24,17 +24,29 @@ export type TrackBlock = {
 export type BlockState = 'free' | 'reserved' | 'occupied';
 const EPS = 1e-6;
 const DEFAULT_SWITCH_AREA = 5;
+const SIGNAL_SNAP = 5; // m, safety margin beyond the fouling point
 
 export function blockLimitSignal(signal: Signal) {
   return signal.kind === 'semaphore';
 }
+// Turnout area on one edge, from the turnout up to its fouling point. A main
+// signal standing just beyond the fouling point (within the safety margin)
+// limits the area instead, so no splinter block remains between both.
 function rawSwitchArea(network: Network, nodeId: string, edgeId: string) {
   const sw = network.switches.find((sw) => sw.nodeId === nodeId);
   if (!sw) return 0;
-  return (
-    network.turnouts.find((t) => t.switchId === sw.id)?.clearance[edgeId] ??
-    DEFAULT_SWITCH_AREA
-  );
+  const edge = network.edges[edgeId],
+    area =
+      network.turnouts.find((t) => t.switchId === sw.id)?.clearance[edgeId] ??
+      DEFAULT_SWITCH_AREA;
+  const fromNode = (d: number) =>
+    edge.from === nodeId ? d : edge.geometry.length - d;
+  const snapped = network.signals
+    .filter((sig) => blockLimitSignal(sig) && sig.position.edgeId === edgeId)
+    .map((sig) => fromNode(sig.position.distance))
+    .filter((d) => d > area + EPS && d <= area + SIGNAL_SNAP + EPS)
+    .sort((a, b) => a - b)[0];
+  return snapped ?? area;
 }
 // Turnout areas at both ends of an edge; only if they would overlap on a very
 // short edge are they shortened proportionally.
@@ -233,4 +245,35 @@ export function trainRouteObstruction(
     if (others.some((o) => blockTouches(block, o))) return block;
   }
   return null;
+}
+export type BlockReport = {
+  block: TrackBlock;
+  state: BlockState;
+  occupants: string[]; // consist ids standing in the block
+  routes: RouteReservation[]; // routes (incl. prepared/used) reserving it
+};
+// Authoritative track occupancy display, derived from the current snapshot.
+export function blockReports(s: GameState, blocks = trackBlocks(s.network)) {
+  const parts = occupancy(s),
+    routes = [...s.reservations, ...s.preparedRoutes.map((p) => p.reservation)];
+  return blocks.map((block): BlockReport => {
+    const occupants = [
+      ...new Set(
+        parts.filter((o) => blockTouches(block, o)).map((o) => o.consistId),
+      ),
+    ];
+    const reserving = routes.filter((r) =>
+      r.sections.some((section) => blockTouches(block, section)),
+    );
+    return {
+      block,
+      state: occupants.length
+        ? 'occupied'
+        : reserving.length
+          ? 'reserved'
+          : 'free',
+      occupants,
+      routes: reserving,
+    };
+  });
 }

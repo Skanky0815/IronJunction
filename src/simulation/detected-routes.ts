@@ -1,4 +1,7 @@
-import { interlockingConfiguration } from './interlocking-system';
+import {
+  interlockingConfiguration,
+  signalControlsMovement,
+} from './interlocking-system';
 import type { GameState, Leg, Signal } from '../shared/types';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
@@ -124,8 +127,12 @@ export function routeEndDistance(network: GameState['network'], leg: Leg) {
         : 10;
 }
 
-// A train route ends before the next interlocking's main signal. Each box
-// authorizes its own part, so clearing N never clears or locks F's yard route.
+// A route ends at the limit of its interlocking: 5 m before the first signal
+// of another interlocking that governs the same movement mode. Train routes
+// stop at main signals and at independent ground signals (e.g. SpI, valid for
+// both modes); shunting routes stop at ground signals. Each box authorizes and
+// locks only its own part, so clearing N never clears or locks F's yard route
+// and Fo never reaches into Ai's points.
 function routeDestination(
   network: GameState['network'],
   source: Signal,
@@ -145,22 +152,19 @@ function routeDestination(
   const trackDistance = stops.includes(leg.edgeId)
     ? routeEndDistance(network, leg)
     : undefined;
-  const boundary =
-    source.kind === 'semaphore'
-      ? network.signals
-          .filter(
-            (sig) =>
-              sig.kind === 'semaphore' &&
-              sig.id !== source.id &&
-              sig.interlockingId !== source.interlockingId &&
-              sig.position.edgeId === leg.edgeId &&
-              sig.position.direction === leg.direction,
-          )
-          .sort(
-            (a, b) =>
-              leg.direction * (a.position.distance - b.position.distance),
-          )[0]
-      : undefined;
+  const mode = source.kind === 'semaphore' ? 'train' : 'shunt';
+  const boundary = network.signals
+    .filter(
+      (sig) =>
+        sig.id !== source.id &&
+        sig.interlockingId !== source.interlockingId &&
+        sig.position.edgeId === leg.edgeId &&
+        sig.position.direction === leg.direction &&
+        signalControlsMovement(network, sig, mode),
+    )
+    .sort(
+      (a, b) => leg.direction * (a.position.distance - b.position.distance),
+    )[0];
   const distance = boundary
     ? boundary.position.distance - leg.direction * 5
     : undefined;

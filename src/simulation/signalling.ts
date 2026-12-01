@@ -11,7 +11,8 @@ import type {
   TrackCrossing,
 } from '../shared/types';
 import { COUPLER_GAP, consistLength, occupancy } from './track';
-import { trainRouteObstruction } from './blocks';
+import { blockTouches, trainRouteObstruction } from './blocks';
+import { occupantsLabel, routeLabel } from './labels';
 export const SWITCH_CLEARANCE = 5;
 export function allReservations(s: GameState) {
   return [
@@ -64,9 +65,13 @@ export function switchLockReason(
   const route = allReservations(s).find((r) =>
     r.switches.some((l) => l.switchId === switchId),
   );
-  if (route) return `Fahrstraße ${route.id} · ${route.consistId}`;
-  if (switchOccupants(s, sw).length)
-    return 'Weichenbereich durch Fahrzeuge belegt';
+  if (route) return `Fahrstraße ${routeLabel(s, route)}`;
+  const fouling = switchOccupants(s, sw);
+  if (fouling.length)
+    return `Weichenbereich durch Fahrzeuge belegt: ${occupantsLabel(
+      s,
+      fouling.map((o) => o.consistId),
+    )}`;
   return null;
 }
 export function clearance(s: GameState, c: Consist) {
@@ -193,28 +198,35 @@ export function reservationConflict(
     ? []
     : occupancy(s).filter((o) => o.consistId !== r.consistId);
   for (const section of r.sections) {
-    if (
-      occupied.some(
-        (o) => o.edgeId === section.edgeId && intersects(section, o),
-      )
-    )
-      return `Gleis ${s.network.edges[section.edgeId].name} ist belegt.`;
+    const blocking = occupied.filter(
+      (o) => o.edgeId === section.edgeId && intersects(section, o),
+    );
+    if (blocking.length)
+      return `Gleis ${s.network.edges[section.edgeId].name} ist belegt durch ${occupantsLabel(
+        s,
+        blocking.map((o) => o.consistId),
+      )}.`;
     for (const other of otherReservations(s, r.consistId))
       if (
         other.sections.some(
           (o) => o.edgeId === section.edgeId && intersects(section, o),
         )
       )
-        return `Fahrstraßenkonflikt mit ${other.id}.`;
+        return `Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
   }
   for (const lock of r.switches) {
     const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
-    if (!resourcesOnly && switchOccupants(s, sw, r.consistId).length)
-      return `${sw.id}: Weichenbereich belegt.`;
+    const fouling = resourcesOnly ? [] : switchOccupants(s, sw, r.consistId);
+    if (fouling.length)
+      return `${sw.id}: Weichenbereich belegt durch ${occupantsLabel(
+        s,
+        fouling.map((o) => o.consistId),
+      )}.`;
     const other = otherReservations(s, r.consistId).find((x) =>
       x.switches.some((l) => l.switchId === lock.switchId),
     );
-    if (other) return `${sw.id}: Fahrstraßenkonflikt mit ${other.id}.`;
+    if (other)
+      return `${sw.id}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
   }
   for (const authorization of r.signals) {
     const signal = s.network.signals.find(
@@ -225,12 +237,19 @@ export function reservationConflict(
   }
   for (const lock of r.crossings) {
     const crossing = s.network.crossings.find((c) => c.id === lock.crossingId)!;
-    if (!resourcesOnly && crossingOccupants(s, crossing, r.consistId).length)
-      return `${crossing.id}: Kreuzungsbereich belegt.`;
+    const fouling = resourcesOnly
+      ? []
+      : crossingOccupants(s, crossing, r.consistId);
+    if (fouling.length)
+      return `${crossing.id}: Kreuzungsbereich belegt durch ${occupantsLabel(
+        s,
+        fouling.map((o) => o.consistId),
+      )}.`;
     const other = otherReservations(s, r.consistId).find((x) =>
       x.crossings.some((l) => l.crossingId === lock.crossingId),
     );
-    if (other) return `${crossing.id}: Fahrstraßenkonflikt mit ${other.id}.`;
+    if (other)
+      return `${crossing.id}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
   }
   return null;
 }
@@ -245,9 +264,21 @@ export function admissionConflict(
   const conflict = reservationConflict(s, r);
   if (conflict || r.mode !== 'train') return conflict;
   const block = trainRouteObstruction(s, r);
-  return block
-    ? `${block.name} ist belegt. Zugfahrstraßen benötigen freie Blöcke; zum Heranfahren an Wagen Rangierfahrt wählen.`
-    : null;
+  if (!block) return null;
+  const occupants = occupancy(s)
+    .filter((o) => o.consistId !== r.consistId && blockTouches(block, o))
+    .map((o) => o.consistId);
+  return `${block.name} ist belegt durch ${occupantsLabel(s, occupants)}. Zugfahrstraßen benötigen freie Blöcke; zum Heranfahren an Wagen Rangierfahrt wählen.`;
+}
+// Notice shown when a route into an occupied block is locked anyway.
+export function blockedRouteHint(
+  s: GameState,
+  signalId: string,
+  reason: string,
+) {
+  const occupied = reason.split('. Zugfahrstraßen')[0];
+  const ground = associatedGroundSignals(s, signalId).map((sig) => sig.id);
+  return `${occupied}. Hauptsignal bleibt bis zur Räumung auf Halt${ground.length ? `; Rangierfahrt über ${ground.join('/')} bis an das Hindernis möglich` : ''}.`;
 }
 export function crossingOccupants(
   s: GameState,
@@ -270,10 +301,14 @@ export function crossingLockReason(s: GameState, id: string) {
   const r = allReservations(s).find((r) =>
     r.crossings.some((c) => c.crossingId === id),
   );
+  const fouling = crossingOccupants(s, crossing);
   return r
-    ? `Fahrstraße ${r.id}`
-    : crossingOccupants(s, crossing).length
-      ? 'Kreuzungsbereich durch Fahrzeuge belegt'
+    ? `Fahrstraße ${routeLabel(s, r)}`
+    : fouling.length
+      ? `Kreuzungsbereich durch Fahrzeuge belegt: ${occupantsLabel(
+          s,
+          fouling.map((o) => o.consistId),
+        )}`
       : null;
 }
 export function acquireReservation(s: GameState, c: Consist, prepared = false) {
@@ -360,6 +395,16 @@ export function signalAspect(
             a.passAt + 1e-7,
       ),
   );
+  // A locked train route into an occupied block keeps its main signal at
+  // Halt until the block is free; shunting via the ground signal remains.
+  if (
+    route &&
+    signal.kind === 'semaphore' &&
+    route.mode === 'train' &&
+    s.preparedRoutes.some((p) => p.reservation === route) &&
+    trainRouteObstruction(s, route)
+  )
+    return 'halt';
   if (!route)
     return signal.kind === 'ground' &&
       s.preparedRoutes.some(

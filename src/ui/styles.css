@@ -2835,3 +2835,66 @@ a {
   height: 100%;
   object-fit: contain;
 }
+
+/* Track occupancy display in the fixed-height dock header (#1). */
+.interlocking-dock-header .track-detection {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.track-detection-title {
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #7c886d;
+  flex-shrink: 0;
+}
+.track-lamps {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.track-lamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 6px 0 5px;
+  border: 1px solid #cbd1bc;
+  border-radius: 4px;
+  background: #e8e8d9;
+  color: #526848;
+  font-size: 9px;
+  white-space: nowrap;
+  cursor: default;
+}
+.track-lamp i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #3f473e;
+  background: #5f9a62;
+  flex-shrink: 0;
+}
+.track-lamp.is-reserved i {
+  background: #e0b24f;
+}
+.track-lamp.is-occupied {
+  background: #f1ddd4;
+  border-color: #d5a597;
+}
+.track-lamp.is-occupied i {
+  background: #c8553d;
+}
+.track-lamp:focus-visible {
+  outline: 2px solid #d2a443;
+  outline-offset: 1px;
+}
+.route-switch.has-notice small {
+  color: #a5683a;
+}

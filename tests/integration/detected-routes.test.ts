@@ -103,7 +103,17 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   expect(c.journey?.edgeId).toBe('east');
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P1' });
+  // Fo's exit route ends before SpI: Fo never locks Ai's points W05/W06.
+  expect(s.preparedRoutes.find((p) => p.signalId === 'P1')).toMatchObject({
+    edgeId: 'de',
+  });
+  for (const id of ['W05', 'W06']) expect(switchLockReason(s, id)).toBeNull();
   applyCommand(s, { type: 'signal', signalId: 'P1', enabled: true });
+  until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
+  expect(c.journey?.edgeId).toBe('east');
+  // Ai takes over beyond its independent ground signal SpI.
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
+  applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head).edgeId).toBe('east');
 });
@@ -223,11 +233,15 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
   }
   yard(s, 'g2');
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
-  // Gl2 is occupied by wagons: the train route stays blocked, the shunting
-  // route is granted up to the coupling position (#16).
+  // Gl2 is occupied by wagons: the train route can be locked with a notice,
+  // but its main signal stays at Halt; the shunting route is granted (#16).
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes).toHaveLength(1);
+  expect(s.events.at(-1)?.message).toContain('Hinweis');
   expect(s.events.at(-1)?.message).toContain('belegt');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
+  expect(signalAspect(s, 'A')).toBe('halt');
+  applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
   expect(s.consists[0].journey).toBeUndefined();

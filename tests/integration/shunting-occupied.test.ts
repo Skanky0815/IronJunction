@@ -4,6 +4,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { locate, occupancy } from '../../src/simulation/track';
 import { blockAt, blockState } from '../../src/simulation/blocks';
 import { validateSave } from '../../src/persistence/save';
+import { signalAspect } from '../../src/simulation/signalling';
 import { yard } from '../helpers/yard';
 import type { GameState } from '../../src/shared/types';
 
@@ -39,10 +40,17 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   yard(s, 'g2');
   const block = blockAt(s.network, 'g2', 300)!;
   expect(blockState(s, block)).toBe('occupied');
+  // A train route in front of the wagons may be locked with a notice; its
+  // main signal stays at Halt while the block is occupied.
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  expect(s.preparedRoutes).toHaveLength(0);
+  expect(s.preparedRoutes).toHaveLength(1);
   expect(s.events.at(-1)?.message).toContain('Gleis 2');
-  // A train route behind the wagons is rejected as well.
+  expect(s.events.at(-1)?.message).toContain('Hinweis');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
+  expect(signalAspect(s, 'A')).toBe('halt');
+  applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
+  // A train route through the wagons is rejected.
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',

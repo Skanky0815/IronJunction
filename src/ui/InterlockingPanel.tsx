@@ -2,6 +2,7 @@ import { MechanicalLeverGraphic } from './MechanicalLeverGraphic';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
+import { TrackDetection } from './TrackDetection';
 import { locate } from '../simulation/track';
 import { TurnoutDiagram } from './TurnoutDiagram';
 import type {
@@ -16,6 +17,8 @@ import { switchLockReason } from '../simulation/signalling';
 type Props = {
   onHover: (selection: Selection) => void;
   onRouteHover: (route: RouteOption | null) => void;
+  onBlockHover: (blockId: string | null) => void;
+  onNotice: (message: string) => void;
   state: GameState;
   box: Interlocking;
   command: (command: Command) => void;
@@ -28,6 +31,8 @@ export function InterlockingPanel({
   select,
   onHover,
   onRouteHover,
+  onBlockHover,
+  onNotice,
 }: Props) {
   const config = interlockingConfiguration(state.network, box.id)!;
   const switches = config.switches;
@@ -59,6 +64,7 @@ export function InterlockingPanel({
             </button>
           ))}
         </nav>
+        <TrackDetection state={state} box={box} onHover={onBlockHover} />
         {routes.length > 0 && (
           <div className="interlocking-routes">
             {routes.map((r) => {
@@ -159,6 +165,7 @@ export function InterlockingPanel({
           box={box}
           command={command}
           onHover={onRouteHover}
+          onNotice={onNotice}
         />
       </div>
     </div>

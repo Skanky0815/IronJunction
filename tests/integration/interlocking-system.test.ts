@@ -205,3 +205,32 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   until(() => s.freight?.phase === 'clearingWest');
   expect(validateSave(s)).toEqual(s);
 });
+
+it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nicht in Ai)', () => {
+  const s = createWorld();
+  for (const box of s.network.interlockings) {
+    const routes = routeCatalog(s.network, box.id);
+    expect(routes.length).toBeGreaterThan(0);
+    for (const route of routes) {
+      for (const point of route.points)
+        expect(box.switchIds, `${route.id}`).toContain(point.switchId);
+      // The locked route itself only reserves the box's own points.
+      for (const [id, branch] of route.points.map(
+        (p) => [p.switchId, p.branch] as const,
+      )) {
+        const sw = s.network.switches.find((sw) => sw.id === id)!;
+        if (sw.active !== branch)
+          applyCommand(s, { type: 'switch', switchId: id });
+      }
+      const prepared = detectRoute(s, route.signalId);
+      expect(prepared, route.id).not.toBeNull();
+      for (const lock of prepared!.reservation.switches)
+        expect(box.switchIds, `${route.id}`).toContain(lock.switchId);
+    }
+  }
+  expect(
+    routeCatalog(s.network, 'Fo')
+      .filter((r) => ['P', 'P1'].includes(r.signalId))
+      .map((r) => r.endSignalId),
+  ).toEqual(['SpI', 'SpI']);
+});

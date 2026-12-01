@@ -18,16 +18,36 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
     for (let i = 1; i < own.length; i++)
       expect(own[i].low).toBeCloseTo(own[i - 1].high, 9);
   }
-  // Every turnout area ends at its fouling point (turnout clearance).
+  // Every turnout area ends at its fouling point (turnout clearance) or at a
+  // main signal standing at most 5 m beyond it (no splinter blocks).
   for (const sw of s.network.switches) {
     const block = blocks.find((b) => b.id === `block-${sw.id}`)!;
     expect(block.kind).toBe('switch');
     const layout = s.network.turnouts.find((t) => t.switchId === sw.id)!;
     for (const edgeId of [sw.stem, ...sw.branches]) {
-      const r = block.ranges.find((r) => r.edgeId === edgeId)!;
-      expect(r.high - r.low).toBeCloseTo(layout.clearance[edgeId], 9);
+      const r = block.ranges.find((r) => r.edgeId === edgeId)!,
+        edge = s.network.edges[edgeId],
+        limit = edge.from === sw.nodeId ? r.high : r.low,
+        extent = r.high - r.low;
+      if (Math.abs(extent - layout.clearance[edgeId]) < 1e-9) continue;
+      expect(extent).toBeGreaterThan(layout.clearance[edgeId]);
+      expect(extent - layout.clearance[edgeId]).toBeLessThanOrEqual(5 + 1e-9);
+      expect(
+        s.network.signals.some(
+          (sig) =>
+            sig.kind === 'semaphore' &&
+            sig.position.edgeId === edgeId &&
+            Math.abs(sig.position.distance - limit) < 1e-9,
+        ),
+      ).toBe(true);
     }
   }
+  // Exit signals P1/Q1 limit the turnout areas of Gl1 directly.
+  expect(
+    blocks.filter(
+      (b) => b.kind === 'track' && b.ranges.some((r) => r.edgeId === 'g1'),
+    ),
+  ).toHaveLength(1);
   // No main signal stands inside a block.
   for (const sig of s.network.signals.filter((x) => x.kind === 'semaphore'))
     for (const r of ranges.filter((r) => r.edgeId === sig.position.edgeId))

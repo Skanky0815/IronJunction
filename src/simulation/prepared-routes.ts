@@ -1,4 +1,8 @@
-import { stationGroundSignals } from './interlocking-system';
+import {
+  signalControlsMovement,
+  stationForSignal,
+  stationGroundSignals,
+} from './interlocking-system';
 import type {
   Consist,
   GameState,
@@ -124,9 +128,21 @@ export function preparedMatches(
     associatedGroundSignals(s, p.signalId).some((sig) =>
       r.signals.some((a) => a.signalId === sig.id),
     );
+  // An independent ground signal without own main signal (e.g. SpI) governs
+  // trains as well: a train may continue over the route prepared from it by
+  // the neighbouring box. Ground signals of a main signal station (SpW at A)
+  // never replace the main signal route.
+  const source = s.network.signals.find((sig) => sig.id === p.signalId)!;
+  const independentGround =
+    r.mode === 'train' &&
+    p.reservation.mode === 'shunt' &&
+    signalControlsMovement(s.network, source, 'train') &&
+    !stationForSignal(s.network, source.id)?.mainSignalId &&
+    r.signals.some((a) => a.signalId === p.signalId);
   if (
     !(sameMode && r.signals.some((a) => a.signalId === p.signalId)) &&
-    !viaGroundSignal
+    !viaGroundSignal &&
+    !independentGround
   )
     return false;
   const end = locate(s.network, c.path, r.end);

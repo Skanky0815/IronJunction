@@ -15,6 +15,7 @@ import { nearest, sample } from '../simulation/geometry';
 import type { SignalDrawing } from './signals';
 import { drawSignals, signalPoint } from './signals';
 import { drawBlocks } from './blocks';
+import { SnapshotInterpolator } from './interpolation';
 import { trackBlocks } from '../simulation/blocks';
 import { curve, drawTongues, drawTrackwork } from './tracks/trackwork';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
@@ -39,6 +40,7 @@ type Props = {
   selection: Selection;
   hoveredLever: Selection;
   hoveredRoute: RouteOption | null;
+  hoveredBlock: string | null;
   showRoutes: boolean;
   showSignals: boolean;
   showTrackNames: boolean;
@@ -675,25 +677,32 @@ export function WorldView(props: Props) {
         lastHovered: Selection = null,
         lastOverlays = '',
         lastHoveredRoute: RouteOption | null = null;
+      const interpolator = new SnapshotInterpolator();
       app.ticker.add(() => {
         const {
-          state: s,
+          state: snapshot,
           selection,
           debug,
           hoveredLever,
           hoveredRoute,
+          hoveredBlock,
           showRoutes,
           showSignals,
           showTrackNames,
           showSelectionFrames,
           showBlocks,
         } = current.current;
+        // Physics runs in the worker in fixed steps; rendering interpolates
+        // between snapshots at display frame rate (presentation only).
+        interpolator.push(snapshot);
+        const s = interpolator.frame(app!.ticker.deltaMS / 1000) ?? snapshot;
+        element.dataset.renderInterpolated = String(s !== snapshot);
         element.dataset.routesHighlighted = String(showRoutes);
         element.dataset.signalsHighlighted = String(showSignals);
         element.dataset.trackNamesVisible = String(showTrackNames);
         element.dataset.selectionFramesVisible = String(showSelectionFrames);
         element.dataset.blocksVisible = String(showBlocks);
-        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}/${showBlocks}`;
+        const overlays = `${showRoutes}/${showSignals}/${showTrackNames}/${showSelectionFrames}/${showBlocks}/${hoveredBlock}`;
         drawSignals(
           s,
           signalLayer,
@@ -738,6 +747,13 @@ export function WorldView(props: Props) {
             : null,
         );
         if (showBlocks) drawBlocks(g, s, trackBlocks(s.network), scale);
+        element.dataset.hoveredBlock = hoveredBlock ?? '';
+        if (hoveredBlock && selection?.kind === 'interlocking') {
+          const block = trackBlocks(s.network).find(
+            (b) => b.id === hoveredBlock,
+          );
+          if (block) drawBlocks(g, s, [block], scale, true);
+        }
         element.dataset.hoveredLever = hoveredLever
           ? `${hoveredLever.kind}:${hoveredLever.id}`
           : '';

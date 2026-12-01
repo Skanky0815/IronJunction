@@ -40,6 +40,7 @@ import {
   makeReservation,
   reservationConflict,
   admissionConflict,
+  blockedRouteHint,
   cancelReservation,
   clearance,
   holdReservation,
@@ -161,8 +162,12 @@ export function applyCommand(
         throw Error(
           'Weichenlage geändert. Angezeigte Fahrstraße erneut prüfen.',
         );
-      const conflict = admissionConflict(s, route.reservation);
+      // Occupied blocks do not prevent locking the route (#16 follow-up):
+      // only overlapping vehicles, turnout areas and routes do. The main
+      // signal of a train route then stays at Halt until its blocks are free.
+      const conflict = reservationConflict(s, route.reservation);
       if (conflict) throw Error(conflict);
+      const notice = admissionConflict(s, route.reservation);
       s.preparedRoutes.push(route);
       s.network.signals.find((sig) => sig.id === command.signalId)!.enabled =
         false;
@@ -170,8 +175,10 @@ export function applyCommand(
         sig.enabled = false;
       emit(
         s,
-        `Signal ${route.signalId} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt. Jetzt Signal freigeben.`,
-        'success',
+        notice
+          ? `Signal ${route.signalId} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt. Hinweis: ${blockedRouteHint(s, route.signalId, notice)}`
+          : `Signal ${route.signalId} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt. Jetzt Signal freigeben.`,
+        notice ? 'info' : 'success',
       );
       return;
     }
@@ -195,13 +202,14 @@ export function applyCommand(
           command.edgeId,
           command.distance,
         );
-        const conflict = admissionConflict(s, route.reservation);
+        const conflict = reservationConflict(s, route.reservation);
         if (conflict) throw Error(conflict);
+        const notice = admissionConflict(s, route.reservation);
         s.preparedRoutes.push(route);
         emit(
           s,
-          `${route.id}: Signal ${route.signalId} → ${s.network.edges[route.edgeId].name} festgelegt.`,
-          'success',
+          `${route.id}: Signal ${route.signalId} → ${s.network.edges[route.edgeId].name} festgelegt.${notice ? ` Hinweis: ${blockedRouteHint(s, route.signalId, notice)}` : ''}`,
+          notice ? 'info' : 'success',
         );
       } catch (error) {
         s.network.switches.forEach((sw, i) => (sw.active = previous[i]));
