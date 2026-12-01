@@ -75,9 +75,9 @@ test('approved scenery loads at the existing operational locations', async ({
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const box = (await map.boundingBox())!;
   for (const [name, x, y] of [
-    ['interlocking', 330, 375],
-    ['sawmill', 1460, 145],
-    ['quarry', 1580, 480],
+    ['interlocking', 330, 360],
+    ['sawmill', 1557.5, 163.5],
+    ['quarry', 1682, 523.5],
   ] as const) {
     await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
     for (let i = 0; i < 8; i++) {
@@ -116,7 +116,7 @@ test('approved scenery loads at the existing operational locations', async ({
   const ty = Number(await map.getAttribute('data-camera-y'));
   await page.mouse.click(
     location.x + tx + 330 * scale,
-    location.y + ty + 375 * scale,
+    location.y + ty + 360 * scale,
   );
   await expect(page.locator('.interlocking-panel')).toContainText(
     'Falkenried West',

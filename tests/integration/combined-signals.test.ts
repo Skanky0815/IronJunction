@@ -141,6 +141,26 @@ it.each([false, true])(
     expect(train.signalWait).toBeUndefined();
     expect(train.journey).toEqual({ edgeId: 'g1', distance: 300 });
     const copy = validateSave(loaded);
+    for (
+      let i = 0;
+      i < 8000 &&
+      !(train.signalWait?.signalId === 'SpO' && train.target === null);
+      i++
+    ) {
+      tick(loaded);
+      tick(copy);
+    }
+    expect(train.signalWait?.signalId).toBe('SpO');
+    const signal = loaded.network.signals.find((sig) => sig.id === 'SpO')!;
+    expect(locate(loaded.network, train.path, train.head).distance).toBe(
+      signal.position.distance + 5,
+    );
+    expect(train.journey).toEqual({ edgeId: 'g1', distance: 300 });
+    expect(copy).toEqual(loaded);
+    for (const state of [loaded, copy]) {
+      applyCommand(state, { type: 'lockDetectedRoute', signalId: 'F' });
+      applyCommand(state, { type: 'signal', signalId: 'SpO', enabled: true });
+    }
     for (let i = 0; i < 8000 && train.journey; i++) {
       tick(loaded);
       tick(copy);
