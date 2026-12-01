@@ -69,7 +69,9 @@ export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
   c.acceleration = 0;
   c.stopReason = 'destination';
   c.movementMode = 'train';
-  for (const id of c.vehicleIds) s.vehicles[id].facing = 1;
+  // Offstage entry may turn the locomotive, but never normalizes wagon orientations.
+  for (const id of c.vehicleIds)
+    if (s.vehicles[id].kind === 'locomotive') s.vehicles[id].facing = 1;
   return true;
 }
 export function archiveTraffic(

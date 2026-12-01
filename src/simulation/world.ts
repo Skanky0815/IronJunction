@@ -1,3 +1,4 @@
+import { initialWagonFacing } from './vehicle-orientation';
 import { orderFor, syncCargoVehicle } from './cargo';
 import type { GameState, Network, Vehicle } from '../shared/types';
 import {
@@ -480,7 +481,7 @@ export function createWorld(): GameState {
       owner: 'Rail & Freight',
       destination: null,
       orderId: null,
-      facing: 1,
+      facing: i === 0 ? 1 : initialWagonFacing(id),
     };
   }
   const orders = Object.values(vehicles)
@@ -555,10 +556,12 @@ export function createWorld(): GameState {
 export function visitingFleet(
   base: Record<string, Vehicle>,
   visit = 1,
+  seed = 294691,
 ): Record<string, Vehicle> {
   const g8: Vehicle = {
     ...base['lok-01'],
     id: 'g8-01',
+    facing: 1,
     number: 'K.P.E.V. G 8.1 · 5159',
     model: 'Preußische G 8.1',
     length: 18.29,
@@ -577,6 +580,7 @@ export function visitingFleet(
     fleet[id] = {
       ...base[`wagen-0${i}`],
       id,
+      facing: initialWagonFacing(id, seed),
       load: 0,
       cargo: 'Leer',
       orderId: null,
@@ -590,11 +594,13 @@ export function visitingFleet(
 
 export function passengerFleet(
   base: Record<string, Vehicle>,
+  seed = 294691,
 ): Record<string, Vehicle> {
   const fleet: Record<string, Vehicle> = {};
   fleet['t11-01'] = {
     ...base['lok-01'],
     id: 't11-01',
+    facing: 1,
     number: 'K.P.E.V. T 11 · 7510',
     model: 'Preußische T 11',
     length: 11.19,
@@ -613,6 +619,7 @@ export function passengerFleet(
     fleet[id] = {
       ...base['wagen-04'],
       id,
+      facing: initialWagonFacing(id, seed),
       number: `K.P.E.V. ${i === 1 ? 'B3' : i === 3 ? 'D3' : 'C3'} ${32100 + i}`,
       kind: 'coach',
       model: `Preußischer Abteilwagen · ${i === 1 ? 'II' : i === 3 ? 'IV' : 'III'}. Klasse`,

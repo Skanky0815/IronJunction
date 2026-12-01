@@ -61,7 +61,7 @@ export function requestFreight(s: GameState) {
       });
     s.consists = s.consists.filter((c) => c !== old);
   }
-  const fleet = visitingFleet(s.vehicles, visit);
+  const fleet = visitingFleet(s.vehicles, visit, s.seed);
   if (s.vehicles['g8-01'])
     fleet['g8-01'] = {
       ...s.vehicles['g8-01'],

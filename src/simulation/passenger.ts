@@ -29,7 +29,7 @@ export function configurePassenger(
   if (!Number.isInteger(interval) || interval < 60 || interval > 7200)
     throw Error('Ungültiger Personenzugtakt.');
   if (!s.passenger) {
-    Object.assign(s.vehicles, passengerFleet(s.vehicles));
+    Object.assign(s.vehicles, passengerFleet(s.vehicles, s.seed));
     s.consists.push({
       id: 'personenzug',
       offstage: 'east',

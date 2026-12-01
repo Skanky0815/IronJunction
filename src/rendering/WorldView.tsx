@@ -1,3 +1,5 @@
+import { addTreeArtwork, loadTreeArtwork } from './tree-art';
+import type { TreeKind } from './tree-art';
 import { addSceneryArtwork, loadSceneryArtwork } from './scenery-art';
 import { drawWireRuns, wireRuns } from './wires';
 import type { RouteOption } from '../simulation/detected-routes';
@@ -95,14 +97,18 @@ export function WorldView(props: Props) {
         autoDensity: true,
         preference: 'webgl',
       });
-      const [vehicleArtwork, sceneryArtwork] = await Promise.all([
+      const [vehicleArtwork, sceneryArtwork, treeArtwork] = await Promise.all([
         loadVehicleArtwork(),
         loadSceneryArtwork(),
+        loadTreeArtwork(),
       ]);
       element.dataset.sceneryArtCount = String(
         Object.values(sceneryArtwork).filter(Boolean).length,
       );
       element.dataset.vehicleArt = vehicleArtwork ? 'ready' : 'fallback';
+      element.dataset.treeArtCount = String(
+        Object.values(treeArtwork).filter(Boolean).length,
+      );
       if (disposed) {
         app.destroy(true);
         return;
@@ -111,6 +117,7 @@ export function WorldView(props: Props) {
       const world = new Container(),
         terrain = new Graphics(),
         scenery = new Container(),
+        woodland = new Container(),
         rails = new Graphics(),
         wires = new Graphics(),
         dynamic = new Container(),
@@ -198,6 +205,7 @@ export function WorldView(props: Props) {
       ]);
       road([960, 270, 970, 590, 1500, 590]);
       road([1260, 270, 1260, 160]);
+      let treeSpriteCount = 0;
       for (let i = 0; i < 500; i++) {
         const x = random() * 1580 - 40,
           y = random() * 900 - 30;
@@ -212,6 +220,28 @@ export function WorldView(props: Props) {
           )
             continue;
           const r = 4 + random() * 8;
+          const kind = (['oak', 'linden', 'spruce'] as const)[
+            Math.floor(random() * 3)
+          ] as TreeKind;
+          // Keep the access road and industrial buildings free of crowns.
+          if (
+            (x > 1140 && Math.abs(y - 590) < 16) ||
+            (x > 1510 && x < 1660 && y > 420 && y < 520)
+          )
+            continue;
+          if (
+            addTreeArtwork(
+              woodland,
+              treeArtwork,
+              kind,
+              x,
+              y,
+              0.8 + (r - 4) / 20,
+            )
+          ) {
+            treeSpriteCount++;
+            continue;
+          }
           terrain
             .circle(x + 2, y + 3, r + 1)
             .fill({ color: 0x4b6147, alpha: 0.18 });
@@ -219,7 +249,7 @@ export function WorldView(props: Props) {
             .circle(x, y, r)
             .fill(
               [0x647d52, 0x6e865b, 0x58734d, 0x7d9162][
-                Math.floor(random() * 4)
+                (['oak', 'linden', 'spruce'] as const).indexOf(kind)
               ],
             );
           terrain
@@ -227,6 +257,7 @@ export function WorldView(props: Props) {
             .fill({ color: 0xa0ad77, alpha: 0.23 });
         }
       }
+      element.dataset.treeSpriteCount = String(treeSpriteCount);
       // Yard apron and buildings.
       terrain
         .roundRect(370, 288, 640, 72, 8)
