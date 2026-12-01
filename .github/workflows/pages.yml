@@ -13,6 +13,9 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PLAYWRIGHT_VERSION: 1.65.1
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -28,7 +31,34 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build for repository subdirectory
+        run: pnpm build --base="/${{ github.event.repository.name }}/"
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  e2e:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check Playwright version matches the container image
+        run: |
+          installed="$(pnpm exec playwright --version | awk '{print $2}')"
+          if [ "$installed" != "$PLAYWRIGHT_VERSION" ]; then
+            echo "Playwright $installed installed, image provides $PLAYWRIGHT_VERSION. Update the image tag and PLAYWRIGHT_VERSION in pages.yml." >&2
+            exit 1
+          fi
       - run: pnpm test:e2e
       - name: Upload browser failure diagnostics
         if: failure()
@@ -38,17 +68,10 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Build for repository subdirectory
-        run: pnpm build --base="/${{ github.event.repository.name }}/"
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: validate
+    needs: [validate, e2e]
     runs-on: ubuntu-latest
     permissions:
       pages: write
