@@ -88,6 +88,35 @@ function stationExitSignals(network: Network): Signal[] {
       'Fo',
       { arms: 1 },
     ),
+    ...platformShuntSignals(network),
+  ];
+}
+
+function shiftedBack(position: TrackPosition, metres: number): TrackPosition {
+  return {
+    ...position,
+    distance: position.distance - position.direction * metres,
+  };
+}
+
+function platformShuntSignals(network: Network): Signal[] {
+  return [
+    signal(
+      'Sp1o',
+      'Gleis 1 · Rangieren Ost',
+      'ground',
+      shiftedBack(beforeTurnoutAtEnd(network, 'g1', 'W04'), 5),
+      'Fo',
+      { trainControlledBy: 'P1' },
+    ),
+    signal(
+      'Sp1w',
+      'Gleis 1 · Rangieren West',
+      'ground',
+      shiftedBack(beyondTurnoutAtStart(network, 'g1', 'W01'), 5),
+      'Fw',
+      { trainControlledBy: 'Q1' },
+    ),
   ];
 }
 
@@ -157,7 +186,16 @@ function sidingSignals(network: Network): Signal[] {
 
 function shuntingSignals(network: Network): Signal[] {
   return [
-    signal('SpDw', 'Lokstation · Einfahrt', 'ground', at('west', 30, -1), 'Bw'),
+    signal(
+      'SpDw',
+      'Lokstation · Einfahrt',
+      'ground',
+      at('west', 60, -1),
+      'Bw',
+      {
+        trainControlledBy: 'B',
+      },
+    ),
     signal('SpD', 'Lokstation · Ausfahrt', 'ground', at('depot', 80, -1), 'Bw'),
     signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
     signal(
@@ -205,6 +243,34 @@ export function buildSignals(network: Network): Signal[] {
 }
 
 function blockSignals(): Signal[] {
+  return [...eastBlockSignals(), ...westBlockSignals()];
+}
+
+function westBlockSignals(): Signal[] {
+  const extras = { arms: 1 as const, blockPost: 'Bkw' };
+  return [
+    signal(
+      'Bkw1',
+      'Blocksignal Westhafen · Einfahrt',
+      'semaphore',
+      at('lead', 400, -1),
+      'Bkw',
+      extras,
+    ),
+    signal(
+      'Bkw2',
+      'Blocksignal Westhafen · Ausfahrt',
+      'semaphore',
+      at('lead', 400, 1),
+      'Bkw',
+      extras,
+    ),
+    blockDistant('Vbkw1', 'Bkw1', 'lead', 650, -1, 'Bkw'),
+    blockDistant('Vbkw2', 'Bkw2', 'lead', 150, 1, 'Bkw'),
+  ];
+}
+
+function eastBlockSignals(): Signal[] {
   const extras = { arms: 1 as const, blockPost: 'Bk' };
   return [
     signal(
@@ -223,18 +289,25 @@ function blockSignals(): Signal[] {
       'Bk',
       extras,
     ),
-    blockDistant('Vbk1', 'Bk1', 650, -1),
-    blockDistant('Vbk2', 'Bk2', 150, 1),
+    blockDistant('Vbk1', 'Bk1', 'approachEast', 650, -1, 'Bk'),
+    blockDistant('Vbk2', 'Bk2', 'approachEast', 150, 1, 'Bk'),
   ];
 }
 
-function blockDistant(id: string, main: string, distance: number, dir: 1 | -1) {
+function blockDistant(
+  id: string,
+  main: string,
+  edgeId: string,
+  distance: number,
+  dir: 1 | -1,
+  post: string,
+) {
   return signal(
     id,
     `Vorsignal des Blocksignals ${main}`,
     'distant',
-    at('approachEast', distance, dir),
-    'Bk',
+    at(edgeId, distance, dir),
+    post,
     { distantFor: main },
   );
 }

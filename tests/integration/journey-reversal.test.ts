@@ -50,21 +50,18 @@ it('wechselt bei einem Ziel hinter der stehenden Lok selbst die Richtung, ohne P
     type: 'driveTo',
     consistId: 'c1',
     edgeId: 'west',
-    distance: 60,
+    distance: 120,
   });
   expect(footprint(s)).toEqual(before);
   expect(front(s).direction).toBe(-1);
   expect(s.vehicles['lok-01'].facing).toBe(-facing);
-  expect(c.journey).toEqual({ edgeId: 'west', distance: 60 });
+  expect(c.journey).toEqual({ edgeId: 'west', distance: 120 });
   expect(
     s.events.some((e) => e.message.includes('Fahrtrichtung gewechselt')),
   ).toBe(true);
   trackFootprints(s, 20000);
-  expect(front(s)).toMatchObject({
-    edgeId: 'west',
-    distance: 60,
-    direction: -1,
-  });
+  expect(front(s)).toMatchObject({ edgeId: 'west', direction: -1 });
+  expect(front(s).distance).toBeCloseTo(120, 6);
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
 });
 

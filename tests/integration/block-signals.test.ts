@@ -112,7 +112,10 @@ it('bedient die Blockstelle von Hand nur bei freiem Block und speichert den Modu
   wagons.path = [{ edgeId: 'g2', direction: 1 }];
   wagons.head = 235;
   const loaded = validateSave(JSON.parse(JSON.stringify(s)));
-  expect(loaded.blockPosts).toEqual([{ id: 'Bk', automatic: false }]);
+  expect(loaded.blockPosts).toEqual([
+    { id: 'Bk', automatic: false },
+    { id: 'Bkw', automatic: true },
+  ]);
   const bad = structuredClone(s);
   bad.blockPosts = [];
   expect(() => validateSave(bad)).toThrow('Blockstellen');

@@ -4,6 +4,7 @@ import { emit } from './engine-events';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
 import {
+  lineStatus,
   lineState,
   linePermissionConflict,
   startReturn,
@@ -45,7 +46,13 @@ export function entryBlock(s: GameState, side: 'east' | 'west') {
 export function entryClear(s: GameState, side: 'east' | 'west') {
   const block = entryBlock(s, side);
   if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
-  return blockState(s, block) === 'free' && !lineState(s, side).returning;
+  if (blockState(s, block) !== 'free' || lineState(s, side).returning)
+    return false;
+  const status = lineStatus(s, side);
+  return (
+    status.direction === 'inbound' ||
+    (!status.consistIds.length && !status.routeIds.length)
+  );
 }
 function serviceName(s: GameState, c: Consist) {
   return (

@@ -1,6 +1,6 @@
 # Stellwerksanleitung Falkenried
 
-Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried und die Blockstelle Lindenau (Bk): Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v25) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
+Diese Anleitung erklärt die Bedienung der vier örtlichen Hebelstellwerke von Falkenried und die Blockstellen Lindenau (Bk) und Westhafen (Bkw): Weichen, Signale, Blöcke, Fahrstraßen, Flankenschutz sowie Zug- und Rangierfahrten. Alle beschriebenen Funktionen sind im aktuellen Stand (Spielstandformat v25) vorhanden. Noch nicht umgesetzte Dinge sind ausdrücklich als **geplant** gekennzeichnet.
 
 Die Bildschirmfotos stammen aus dem laufenden Spiel (Fenster 1440 × 1000 Pixel, manuelles Stellwerk, Ausgangslage eines neuen Spiels).
 
@@ -38,13 +38,14 @@ Die grundsätzliche Bedienfolge im manuellen Stellwerk lautet:
 
 ## Die vier Stellwerke
 
-| Stellwerk | Name                 | Weichen       | Signalhebel                     | Ohne Hebel   | Streckenblock |
-| --------- | -------------------- | ------------- | ------------------------------- | ------------ | ------------- |
-| **Fw**    | Falkenried West      | W01, W02, W08 | Q, Q1, A, SpW, Sp2w, Sp3w, Sp4w | –            | –             |
-| **Fo**    | Falkenried Ost       | W03, W04, W09 | P, P1, F, SpO, Sp2o, Sp3o, Sp4o | –            | –             |
-| **Ai**    | Anschlüsse Industrie | W05, W06      | N, SpS, SpM, SpI                | Vorsignal Vn | Lindenau      |
-| **Bw**    | Lokstation West      | W07           | SpDw, SpD, B, V                 | Vorsignal Vv | Westhafen     |
-| **Bk**    | Blockstelle Lindenau | –             | Bk1, Bk2 (Blocksignale)         | Vbk1, Vbk2   | Lindenau      |
+| Stellwerk | Name                  | Weichen       | Signalhebel                           | Ohne Hebel   | Streckenblock |
+| --------- | --------------------- | ------------- | ------------------------------------- | ------------ | ------------- |
+| **Fw**    | Falkenried West       | W01, W02, W08 | Q, Q1, A, SpW, Sp1w, Sp2w, Sp3w, Sp4w | –            | –             |
+| **Fo**    | Falkenried Ost        | W03, W04, W09 | P, P1, F, SpO, Sp1o, Sp2o, Sp3o, Sp4o | –            | –             |
+| **Ai**    | Anschlüsse Industrie  | W05, W06      | N, SpS, SpM, SpI                      | Vorsignal Vn | Lindenau      |
+| **Bw**    | Lokstation West       | W07           | SpDw, SpD, B, V                       | Vorsignal Vv | Westhafen     |
+| **Bk**    | Blockstelle Lindenau  | –             | Bk1, Bk2 (Blocksignale)               | Vbk1, Vbk2   | Lindenau      |
+| **Bkw**   | Blockstelle Westhafen | –             | Bkw1, Bkw2 (Blocksignale)             | Vbkw1, Vbkw2 | Westhafen     |
 
 Wichtige Signale und ihre Aufgabe:
 
@@ -52,11 +53,11 @@ Wichtige Signale und ihre Aufgabe:
 - **F** innere Einfahrt Ost vor W04 (zweiflügelig) mit dem kombinierten Gleissperrsignal **SpO**.
 - **N** Einfahrt Ost von Lindenau, angekündigt durch das Vorsignal **Vn** (250 m davor).
 - **V** Einfahrt von Westhafen, angekündigt durch das Vorsignal **Vv** (200 m davor); **B** Ausfahrt nach Westhafen.
-- **P1 / Q1** Ausfahrt aus dem Bahnsteiggleis Gl1 nach Osten bzw. Westen.
+- **P1 / Q1** Ausfahrt aus dem Bahnsteiggleis Gl1 nach Osten bzw. Westen, jeweils mit dem kombinierten Gleissperrsignal **Sp1o** bzw. **Sp1w** fünf Meter davor.
 - **P / Q** Gruppenausfahrsignale der Übergabegleise Gl2–Gl4 (Übergabe I–III) nach Osten bzw. Westen.
-- **Sp2w–Sp4w / Sp2o–Sp4o** Gleissperrsignale an den West- bzw. Ostenden von Gl2–Gl4.
+- **Sp2w–Sp4w / Sp2o–Sp4o** Gleissperrsignale an den West- bzw. Ostenden von Gl2–Gl4. Damit hat jedes Bahnhofsgleis Gl1–Gl4 an beiden Enden ein Gleissperrsignal.
 - **SpI** Industrie-Einfahrt vor W05; **SpS / SpM** Ausfahrt aus Sägewerk bzw. Schotterwerk.
-- **SpDw / SpD** Einfahrt bzw. Ausfahrt der Lokstation.
+- **SpDw / SpD** Einfahrt bzw. Ausfahrt der Lokstation. SpDw steht fünf Meter vor der Ausfahrt **B** und ist mit ihr kombiniert.
 
 ## Aufbau der Stellwerksleiste
 
@@ -162,12 +163,12 @@ Vn kündigt N an, Vv kündigt V an. Vorsignale folgen ihrem Hauptsignal automati
 - Gleissperrsignale regeln **Rangierfahrten**. Unabhängige Gleissperrsignale (z. B. SpW, SpI, Sp2w) gelten **zusätzlich auch für Zugfahrten**: Eine Zugfahrt ab A muss deshalb an SpW _und_ an A freigegeben werden.
 - Beim Sperren einer Zugfahrstraße ab A werden A und das vorgelagerte SpW gemeinsam bedienbar; beide bleiben zunächst auf Halt und werden einzeln gezogen.
 
-### Kombinierte Signalstelle F/SpO
+### Kombinierte Signalstellen F/SpO, B/SpDw, P1/Sp1o und Q1/Sp1w
 
-SpO steht in Einfahrtrichtung fünf Meter vor F. Beide haben getrennte Hebel:
+Das Gleissperrsignal steht jeweils in Fahrtrichtung fünf Meter vor seinem Hauptsignal. Beide haben getrennte Hebel:
 
-- **Zugfahrten** werden allein durch **F** geführt. Zeigt F Fahrt, zeigt SpO automatisch 14a; ein nicht gezogenes SpO verursacht keinen zusätzlichen Halt.
-- **Rangierfahrten** richten sich allein nach **SpO**; F bleibt dabei auf Hp 0.
+- **Zugfahrten** werden allein durch das Hauptsignal geführt. Zeigt es Fahrt, zeigt das Gleissperrsignal automatisch 14a; ein nicht gezogenes Gleissperrsignal verursacht keinen zusätzlichen Halt.
+- **Rangierfahrten** richten sich allein nach dem Gleissperrsignal; das Hauptsignal bleibt dabei auf Hp 0.
 
 ### Signalhebel
 
@@ -333,9 +334,9 @@ Regeln:
 - Verlässt ein Zug die Grenze, bleibt der Block besetzt, bis nach **3 Betriebsminuten** der **Rückblock** des Nachbarbahnhofs eintrifft. Bis dahin warten Folge- und Gegenfahrten.
 - Einfahrende Besuchszüge geben den Block frei, sobald ihr letzter Wagen ihn verlassen hat.
 
-### Blockstelle Lindenau (Bk)
+### Blockstellen Lindenau (Bk) und Westhafen (Bkw)
 
-Auf der Strecke nach Lindenau steht bei 400 m der Zufahrt Ost die **Blockstelle Bk** mit den Blocksignalen **Bk1** (Einfahrt) und **Bk2** (Ausfahrt). Die Vorsignale **Vbk1** (650 m) und **Vbk2** (150 m) stehen 250 m davor und kündigen ihr Bild an. Die Blocksignale teilen die Strecke in zwei Raumabschnitte; Erlaubnis und Rückblock gelten weiter für die ganze Strecke.
+Auf der Strecke nach Lindenau steht bei 400 m der Zufahrt Ost die **Blockstelle Bk** mit den Blocksignalen **Bk1** (Einfahrt) und **Bk2** (Ausfahrt). Die Vorsignale **Vbk1** (650 m) und **Vbk2** (150 m) stehen 250 m davor und kündigen ihr Bild an. Die Blocksignale teilen die Strecke in zwei Raumabschnitte; Erlaubnis und Rückblock gelten weiter für die ganze Strecke. Die Strecke nach Westhafen ist ebenso 810 m lang und hat bei 400 m die **Blockstelle Bkw** mit **Bkw1** (Einfahrt), **Bkw2** (Ausfahrt) und den Vorsignalen **Vbkw1** (650 m) und **Vbkw2** (150 m). Ein Streckendienst fährt nur ein, wenn die Erlaubnis bereits in Einfahrtrichtung zeigt oder auf der Strecke in Gegenrichtung weder ein Zug noch eine Fahrstraße liegt.
 
 - **Selbstblock** (Standard): Das Blocksignal zeigt Fahrt, wenn der Abschnitt dahinter frei ist, keine fremde Fahrstraße ihn beansprucht, die Erlaubnis in seine Richtung zeigt und kein Rückblock aussteht. Hinter der Zugspitze fällt es auf Halt und gibt erst nach vollständiger Räumung wieder frei. Die Signalhebel sind gesperrt (SELBST).
 - **Von Hand**: Schalter im Blockstellenfeld der Kopfzeile. Das Signal zeigt nur Fahrt, wenn zusätzlich sein Hebel umgelegt ist. Umschalten ist nicht möglich, solange eine Fahrt bereits die Fahrterlaubnis über ein Blocksignal hat.

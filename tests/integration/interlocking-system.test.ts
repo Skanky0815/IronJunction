@@ -19,9 +19,9 @@ it('konfiguriert Fw, Fo, Ai und Bw vollständig mit beliebig vielen zugeordneten
   const s = createWorld();
   const switchIds: string[] = [],
     signalIds: string[] = [];
-  for (const id of ['Fw', 'Fo', 'Ai', 'Bw', 'Bk']) {
+  for (const id of ['Fw', 'Fo', 'Ai', 'Bw', 'Bk', 'Bkw']) {
     const config = interlockingConfiguration(s.network, id)!;
-    const blockPost = id === 'Bk';
+    const blockPost = id === 'Bk' || id === 'Bkw';
     expect(config.box.id).toBe(id);
     expect(config.switches.length > 0).toBe(!blockPost);
     expect(config.signals.length).toBeGreaterThan(0);

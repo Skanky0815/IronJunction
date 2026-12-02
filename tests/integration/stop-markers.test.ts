@@ -64,9 +64,8 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
   const train = routeCatalog(s.network, 'Bw').find(
     (r) => r.signalId === 'B' && r.edgeId === 'lead',
   )!;
-  expect(train.distance).toBe(
-    stopBoard(s.network, 'lead', 1)!.position.distance,
-  );
+  const blockSignal = s.network.signals.find((x) => x.id === 'Bkw2')!;
+  expect(train.distance).toBe(blockSignal.position.distance - 5);
 });
 
 it('lässt Rangierfahrten nicht über die Rangierhalttafel, Zugfahrten aber schon', () => {

@@ -84,6 +84,10 @@ function startupEvent(): GameState['events'][number] {
   };
 }
 
+function initialBlockPosts() {
+  return ['Bk', 'Bkw'].map((id) => ({ id, automatic: true }));
+}
+
 function initialTrainNumbers() {
   return { day: Math.floor(START_TIME / 86400), passenger: 0, freight: 0 };
 }
@@ -93,8 +97,8 @@ export function createWorld(): GameState {
   const vehicles = initialFleet();
   const orders = initialOrders(vehicles);
   return {
-    version: 27,
-    blockPosts: [{ id: 'Bk', automatic: true }],
+    version: 28,
+    blockPosts: initialBlockPosts(),
     lineBlocks: [
       { id: 'east', direction: 'inbound', returning: null },
       { id: 'west', direction: 'inbound', returning: null },

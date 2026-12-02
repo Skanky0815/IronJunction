@@ -150,7 +150,7 @@ it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranf
     type: 'prepareRoute',
     signalId: 'B',
     edgeId: 'lead',
-    distance: 320,
+    distance: 395,
   });
   expect(outbound.preparedRoutes).toHaveLength(1);
   expect(entryClear(outbound, 'west')).toBe(false);

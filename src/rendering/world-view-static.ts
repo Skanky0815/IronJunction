@@ -54,7 +54,7 @@ export function drawStaticLayout(ctx: WorldContext) {
       { size: 8 },
     );
   drawTrackEnds(network, layers.rails);
-  addLabel(layers.labels, 'WESTHAFEN ←', -250, 327, DIRECTION_LABEL);
+  addLabel(layers.labels, 'WESTHAFEN ←', -730, 327, DIRECTION_LABEL);
   addLabel(layers.labels, '→ LINDENAU', 2480, 327, DIRECTION_LABEL);
   for (const box of network.interlockings) drawInterlockingBox(ctx, box.point);
   return runs;

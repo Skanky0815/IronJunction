@@ -23,7 +23,7 @@ const NODE_POINTS: Record<string, [number, number]> = {
   f: [1360, 350],
   saw: [1640, 180],
   mine: [1770, 540],
-  approach: [-260, 350],
+  approach: [-740, 350],
   eastBoundary: [2600, 350],
   depot: [-320, 470],
 };
