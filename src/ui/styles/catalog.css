@@ -13,9 +13,9 @@
   margin-left: auto;
   width: 220px;
   padding: 7px 10px;
-  border: 1px solid #c8cdbb;
+  border: 1px solid var(--border-2);
   border-radius: 6px;
-  background: #fff;
+  background: var(--white);
   font: inherit;
   font-size: 12px;
 }
@@ -52,19 +52,19 @@
   align-items: flex-start;
   gap: 2px;
   padding: 9px 12px;
-  border: 1px solid #d5dacd;
+  border: 1px solid var(--border-1);
   border-radius: 6px;
-  background: #f7f7f0;
+  background: var(--surface-1);
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 .catalog-list button[aria-pressed='true'] {
-  border-color: #405b42;
-  background: #eef0e5;
+  border-color: var(--green-700);
+  background: var(--surface-3);
 }
 .catalog-list small {
-  color: #6b7564;
+  color: var(--text-muted);
 }
 .catalog-detail h3 {
   font-family: Georgia, serif;
@@ -76,7 +76,7 @@
   font-size: 13px;
   line-height: 1.6;
   min-height: calc(3 * 1.6em);
-  color: #4f5d48;
+  color: var(--green-700);
 }
 .catalog-facts {
   display: grid;
@@ -86,11 +86,11 @@
   font-size: 12px;
 }
 .catalog-facts div {
-  border-bottom: 1px solid #e2e5da;
+  border-bottom: 1px solid var(--surface-5);
   padding-bottom: 4px;
 }
 .catalog-facts dt {
-  color: #6b7564;
+  color: var(--text-muted);
 }
 .catalog-facts dd {
   margin: 2px 0 0;
@@ -114,21 +114,21 @@
 .catalog-variants {
   display: inline-flex;
   margin-top: 6px;
-  border: 1px solid #c8cdbb;
+  border: 1px solid var(--border-2);
   border-radius: 6px;
   overflow: hidden;
 }
 .catalog-variants button {
   padding: 6px 12px;
   border: none;
-  background: #f4f4eb;
-  color: #516047;
+  background: var(--surface-2);
+  color: var(--green-600);
   font-size: 12px;
   cursor: pointer;
 }
 .catalog-variants button[aria-checked='true'] {
-  background: #405b42;
-  color: #fff;
+  background: var(--green-700);
+  color: var(--white);
 }
 .catalog-list li {
   flex-shrink: 0;

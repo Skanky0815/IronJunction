@@ -2,7 +2,7 @@
   height: 20px;
   padding: 2px;
   font-size: 8px;
-  color: #647756;
+  color: var(--green-600);
 }
 .interlocking-strip .compact-help {
   display: none;
@@ -32,28 +32,28 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 1px solid #cbd1bc;
-  border-bottom: 5px solid #9a8b6b;
+  border: 1px solid var(--border-2);
+  border-bottom: 5px solid var(--sand-600);
   border-radius: 5px;
-  background: #e8e8d9;
-  color: #526848;
+  background: var(--surface-4);
+  color: var(--green-600);
 }
 .route-switch-handle {
   width: 32px;
   height: 32px;
-  border: 5px solid #6b7160;
+  border: 5px solid var(--text-muted);
   border-radius: 50%;
-  background: #c9c7af;
-  box-shadow: 0 2px 3px #34402b25;
+  background: var(--border-2);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--green-900) 15%, transparent);
 }
 .route-switch.is-set {
-  background: #dce7d1;
-  border-color: #759367;
+  background: var(--green-200);
+  border-color: var(--green-500);
 }
 .route-switch.is-set .route-switch-handle {
-  background: #769565;
+  background: var(--green-500);
   transform: rotate(45deg);
-  border-color: #3e5a3c;
+  border-color: var(--green-700);
 }
 .route-switch b {
   font-size: 10px;
@@ -78,7 +78,7 @@
   overflow-x: auto;
   white-space: nowrap;
   font-size: 8px;
-  color: #6d7c61;
+  color: var(--text-muted);
   scrollbar-width: none;
 }
 .interlocking-dock-header .dock-route {
@@ -142,11 +142,11 @@
   display: grid;
   gap: 3px;
   padding: 5px 0;
-  border-top: 1px solid #d9decc;
-  border-bottom: 1px solid #d9decc;
+  border-top: 1px solid var(--green-200);
+  border-bottom: 1px solid var(--green-200);
 }
 .view-toggle-title {
-  color: #78866c;
+  color: var(--text-soft);
   font-size: 6px;
   letter-spacing: 0.6px;
   text-align: center;
@@ -161,7 +161,7 @@
   min-height: 32px;
   padding: 2px 0;
   font-size: 7px;
-  color: #52654b;
+  color: var(--green-600);
 }
 .toggle-track {
   display: block;
@@ -169,8 +169,9 @@
   width: 29px;
   height: 16px;
   border-radius: 10px;
-  background: #bec5b4;
-  box-shadow: inset 0 1px 2px #34473522;
+  background: var(--border-3);
+  box-shadow: inset 0 1px 2px
+    color-mix(in srgb, var(--green-700) 13%, transparent);
   flex-shrink: 0;
   transition: background 150ms;
 }
@@ -182,18 +183,18 @@
   top: 2px;
   left: 2px;
   border-radius: 50%;
-  background: #fffef4;
-  box-shadow: 0 1px 2px #253c3333;
+  background: var(--surface-1);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 20%, transparent);
   transition: transform 150ms;
 }
 .view-toggle[aria-checked='true'] .toggle-track {
-  background: #526f54;
+  background: var(--green-600);
 }
 .view-toggle[aria-checked='true'] .toggle-track > i {
   transform: translateX(13px);
 }
 .view-toggle:focus-visible {
-  outline: 2px solid #b58b43;
+  outline: 2px solid var(--gold-600);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -205,7 +206,7 @@
 
 .options-section {
   padding: 12px 0;
-  border-top: 1px solid #d5dccb;
+  border-top: 1px solid var(--border-1);
 }
 .options-section:first-child {
   padding-top: 0;
@@ -216,7 +217,7 @@
   font-size: 9px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #7a886f;
+  color: var(--text-soft);
 }
 .view-options .interlocking-mode {
   display: flex;
@@ -247,7 +248,7 @@
 }
 .view-options .options-section > p {
   font-size: 9px;
-  color: #7a886f;
+  color: var(--text-soft);
   margin: 12px 0 0;
   line-height: 1.5;
 }
@@ -290,9 +291,9 @@
   left: 0;
   top: 0;
   padding: 0 4px;
-  background: #fffef8;
-  color: #202820;
-  border: 1px solid #53584d;
+  background: var(--surface-1);
+  color: var(--ink-dark);
+  border: 1px solid var(--text-strong);
   border-radius: 1px;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 12px;
@@ -300,7 +301,7 @@
   line-height: 15px;
   letter-spacing: 0;
   white-space: nowrap;
-  box-shadow: 0 1px 2px #26362922;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--green-900) 13%, transparent);
 }
 
 .track-nameplates {
@@ -315,9 +316,9 @@
   left: 0;
   top: 0;
   padding: 0 3px;
-  background: #f5f4e3db;
+  background: color-mix(in srgb, var(--warm-1) 86%, transparent);
   border-radius: 2px;
-  color: #30422e;
+  color: var(--green-900);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 12px;
   font-weight: 400;
@@ -337,9 +338,9 @@
   height: 100%;
 }
 .building-nameplates > span[data-automatic='true'] {
-  background: #e3ebf2;
-  color: #2f4f6d;
-  border-color: #3d6488;
+  background: var(--blue-100);
+  color: var(--blue-700);
+  border-color: var(--blue-600);
 }
 .building-nameplates > span[data-automatic='true']::before {
   content: '⚙ ';

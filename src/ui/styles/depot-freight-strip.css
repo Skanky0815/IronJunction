@@ -1,9 +1,9 @@
 .depot-service {
   margin: 20px 0;
   padding: 12px;
-  border: 1px solid #d5dac9;
+  border: 1px solid var(--border-1);
   border-radius: 5px;
-  background: #f1f0e5;
+  background: var(--surface-3);
 }
 .depot-service .section-title {
   margin-top: 0;
@@ -26,18 +26,18 @@
 .freight-wagons li {
   display: grid;
   gap: 3px;
-  border-bottom: 1px solid #d5dac9;
+  border-bottom: 1px solid var(--border-1);
   padding-bottom: 7px;
 }
 .freight-wagons span,
 .freight-candidate small {
-  color: #73836a;
+  color: var(--text-muted);
 }
 .freight-candidate {
   margin: 12px 0;
   padding: 12px;
-  background: #eeeee3;
-  border: 1px solid #d5dac9;
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
   border-radius: 5px;
   font-size: 12px;
 }
@@ -67,9 +67,9 @@
 .css-train.locomotive.g8:before {
   left: 60px;
   box-shadow:
-    22px 0 #8a3d2c,
-    44px 0 #8a3d2c,
-    66px 0 #8a3d2c;
+    22px 0 var(--rust-700),
+    44px 0 var(--rust-700),
+    66px 0 var(--rust-700);
 }
 .css-train.locomotive.g8:after {
   left: 70px;
@@ -81,9 +81,9 @@
   bottom: 0;
   width: 70px;
   height: 31px;
-  background: #354b3a;
-  border-top: 6px solid #29342b;
-  box-shadow: 0 5px #873c2c;
+  background: var(--green-700);
+  border-top: 6px solid var(--ink);
+  box-shadow: 0 5px var(--rust-700);
 }
 .css-train.locomotive.g8 .train-tender:after {
   content: '';
@@ -92,26 +92,26 @@
   bottom: -13px;
   width: 14px;
   height: 14px;
-  border: 2px solid #303a2e;
+  border: 2px solid var(--green-900);
   border-radius: 50%;
-  background: #8a3d2c;
+  background: var(--rust-700);
   box-shadow:
-    19px 0 #8a3d2c,
-    38px 0 #8a3d2c;
+    19px 0 var(--rust-700),
+    38px 0 var(--rust-700);
 }
 
 .interlocking-mode {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #718069;
+  color: var(--text-muted);
   font-size: 10px;
 }
 .interlocking-mode select {
   font: inherit;
-  color: #355345;
-  background: #f1f1e7;
-  border: 1px solid #cbd4bf;
+  color: var(--green-800);
+  background: var(--surface-3);
+  border: 1px solid var(--border-2);
   border-radius: 4px;
   padding: 5px;
 }
@@ -121,9 +121,9 @@
 .cargo-details {
   margin: 16px 0;
   padding: 12px;
-  border: 1px solid #d5dac9;
+  border: 1px solid var(--border-1);
   border-radius: 5px;
-  background: #f2f1e6;
+  background: var(--surface-3);
 }
 .cargo-summary {
   display: grid;
@@ -133,19 +133,19 @@
   line-height: 1.5;
 }
 .cargo-summary small {
-  color: #73836a;
+  color: var(--text-muted);
 }
 .cargo-summary progress {
   width: 100%;
   height: 6px;
-  accent-color: #537a5c;
+  accent-color: var(--teal-600);
 }
 .cargo-consist {
   margin: 22px 0;
 }
 .manual-driver-route {
   padding: 10px;
-  border: 1px solid #d5dac9;
+  border: 1px solid var(--border-1);
   margin: 12px 0;
   border-radius: 4px;
   font-size: 11px;
@@ -156,7 +156,7 @@
 }
 .traffic-schedule {
   padding: 12px;
-  background: #eef0e5;
+  background: var(--surface-3);
   border-radius: 8px;
   margin: 12px 0;
   font-size: 12px;
@@ -169,12 +169,12 @@
 }
 .traffic-schedule select {
   padding: 6px;
-  border: 1px solid #c8cdbb;
+  border: 1px solid var(--border-2);
   border-radius: 4px;
-  background: #fff;
+  background: var(--white);
 }
 .css-train.coach {
-  background: #466348;
+  background: var(--green-600);
   width: 140px;
   border-radius: 6px;
 }
@@ -189,27 +189,27 @@
   gap: 6px;
   margin: 12px 0;
   font-size: 11px;
-  color: #526348;
+  color: var(--green-600);
 }
 .route-preparation select,
 .route-preparation input {
   width: 100%;
   min-width: 0;
   padding: 9px;
-  border: 1px solid #c8cdbb;
+  border: 1px solid var(--border-2);
   border-radius: 5px;
-  background: #fff;
-  color: #344a37;
+  background: var(--white);
+  color: var(--green-700);
 }
 
 .detected-route {
   padding: 12px 0;
-  border-top: 1px solid #d5dacd;
+  border-top: 1px solid var(--border-1);
 }
 .detected-route small {
   display: block;
   margin-bottom: 10px;
-  color: #66725b;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 .detected-route .planned-destination {
@@ -232,7 +232,7 @@
   width: auto;
   min-width: 0;
   border-left: 0;
-  border-top: 1px solid #bac5ae;
+  border-top: 1px solid var(--border-3);
   overflow: hidden;
 }
 .interlocking-workspace .panel-heading,
@@ -270,25 +270,25 @@
 }
 .interlocking-dock-header nav button {
   padding: 5px 12px;
-  border: 1px solid #cbd2bf;
+  border: 1px solid var(--border-2);
   border-radius: 4px;
-  background: #eceee3;
-  color: #52684c;
+  background: var(--surface-3);
+  color: var(--green-600);
   font-size: 10px;
 }
 .interlocking-dock-header nav button.selected {
-  background: #49624a;
-  color: #fff;
+  background: var(--green-700);
+  color: var(--white);
 }
 .interlocking-dock-header > span {
   margin-left: auto;
   font-size: 10px;
-  color: #7a866c;
+  color: var(--text-soft);
 }
 .interlocking-dock-header > button {
   font-size: 24px;
   padding: 0 6px;
-  color: #6b785e;
+  color: var(--text-muted);
 }
 .interlocking-strip {
   display: flex;
@@ -310,7 +310,7 @@
   margin: 0 0 6px;
   font-size: 8px;
   letter-spacing: 1.6px;
-  color: #7c886d;
+  color: var(--text-soft);
   font-weight: 600;
 }
 .interlocking-strip .lever-bank,

@@ -1,5 +1,5 @@
 .event-log > div.warning {
-  color: #a17b44;
+  color: var(--gold-600);
 }
 .event-log .section-title {
   margin-bottom: 9px;
@@ -7,7 +7,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: #1f382b66;
+  background: color-mix(in srgb, var(--green-900) 40%, transparent);
   backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
@@ -26,7 +26,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #5b7650;
+  color: var(--green-600);
 }
 .loading h1 {
   font-family: Georgia, serif;
@@ -36,7 +36,7 @@
 }
 .loading p {
   font-size: 12px;
-  color: #8c9b7f;
+  color: var(--text-soft);
 }
 @media (min-width: 1600px) {
   .inspector {
@@ -177,22 +177,22 @@
   inset: 40% 15% auto;
   padding: 24px;
   border-radius: 8px;
-  background: #f8f7f1;
-  color: #765542;
+  background: var(--surface-1);
+  color: var(--gold-800);
   line-height: 1.8;
   text-align: center;
-  box-shadow: 0 6px 25px #293d3622;
+  box-shadow: 0 6px 25px color-mix(in srgb, var(--ink) 13%, transparent);
 }
 .interlocking-state {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 12px;
-  background: #e8ecdf;
-  border: 1px solid #dce3d0;
+  background: var(--surface-4);
+  border: 1px solid var(--green-200);
   border-radius: 5px;
   font-size: 10px;
-  color: #5a7551;
+  color: var(--green-600);
   margin-bottom: 24px;
 }
 .interlocking-state b {
@@ -203,9 +203,9 @@
 .lever-track-plan {
   display: flex;
   gap: 10px;
-  border: 1px solid #e0e4d7;
+  border: 1px solid var(--surface-5);
   border-radius: 5px;
-  background: #f0f1e7;
+  background: var(--surface-3);
   padding: 8px 7px 12px;
 }
 .lever-track-plan > div {
@@ -219,7 +219,7 @@
 }
 .lever-track-plan > div > span {
   display: block;
-  color: #8b967f;
+  color: var(--text-soft);
   font-size: 8px;
   line-height: 1.4;
 }
@@ -236,12 +236,12 @@
   display: flex;
   justify-content: center;
   gap: 12px;
-  background: linear-gradient(#e9e9dc, #dcddce);
-  border: 1px solid #cdd1bd;
-  border-bottom: 7px solid #8a7b61;
+  background: linear-gradient(var(--surface-4), var(--border-1));
+  border: 1px solid var(--border-2);
+  border-bottom: 7px solid var(--sand-600);
   border-radius: 6px;
   padding: 12px 12px 16px;
-  box-shadow: 0 3px 0 #d9d8c8;
+  box-shadow: 0 3px 0 var(--border-1);
 }
 .mechanical-lever {
   width: 91px;
@@ -251,12 +251,12 @@
   gap: 4px;
   padding: 0 4px 9px;
   border-radius: 4px;
-  background: #f5f4e733;
+  background: color-mix(in srgb, var(--surface-2) 20%, transparent);
 }
 .mechanical-lever svg {
   width: 65px;
   height: 112px;
 }
 .mechanical-lever:hover {
-  background: #f8f6e8aa;
+  background: color-mix(in srgb, var(--surface-2) 67%, transparent);
 }

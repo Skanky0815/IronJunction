@@ -13,7 +13,7 @@
   flex-direction: column;
   flex-shrink: 0;
   padding-left: 20px;
-  border-left: 1px solid #d5dbcb;
+  border-left: 1px solid var(--border-1);
   line-height: 1.2;
 }
 .scene-name b {
@@ -26,7 +26,7 @@
   font-size: 8px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #8a927f;
+  color: var(--text-soft);
 }
 .topbar nav {
   display: flex;
@@ -43,7 +43,7 @@
   padding: 0 var(--nav-pad, 14px);
   border-radius: 0;
   background: none;
-  color: #687568;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .topbar nav button:hover {
@@ -59,29 +59,29 @@
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: #d8a637;
+  background: var(--gold-500);
 }
 .topbar nav button.primary-tab {
   --nav-pad: 20px;
   background: var(--green);
-  color: #f3f1e6;
+  color: var(--surface-2);
   font-weight: 600;
 }
 .topbar nav button.primary-tab + button.primary-tab {
-  border-left: 1px solid #ffffff26;
+  border-left: 1px solid color-mix(in srgb, var(--white) 15%, transparent);
 }
 .topbar nav button.primary-tab:hover {
-  background: #3c5b44;
-  color: #fff;
+  background: var(--green-700);
+  color: var(--white);
 }
 .topbar nav button.primary-tab.active {
-  background: #24382a;
-  color: #fff;
+  background: var(--green-900);
+  color: var(--white);
 }
 .nav-count {
   padding: 2px 5px;
   border-radius: 4px;
-  background: #e6eadf;
+  background: var(--surface-4);
   font-size: 10px;
 }
 .top-actions {
@@ -91,7 +91,7 @@
   flex-shrink: 0;
 }
 .top-actions .icon-button.active {
-  background: #dce4d3;
+  background: var(--green-200);
   color: var(--green);
 }
 @media (max-width: 1250px) {

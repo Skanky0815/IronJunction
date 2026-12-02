@@ -1,14 +1,14 @@
 .mechanical-lever:disabled {
   opacity: 1;
   cursor: not-allowed;
-  background: #b9bca712;
+  background: color-mix(in srgb, var(--border-3) 7%, transparent);
 }
 .mechanical-lever b {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
-  background: #f4efdb;
-  border: 1px solid #c8c8ad;
+  background: var(--warm-2);
+  border: 1px solid var(--border-2);
   border-radius: 2px;
   min-width: 33px;
   padding: 4px;
@@ -16,7 +16,7 @@
 .mechanical-lever small {
   font-size: 6px;
   letter-spacing: 0.7px;
-  color: #7f8a72;
+  color: var(--text-soft);
   margin-top: 3px;
 }
 .lever-position {
@@ -24,7 +24,7 @@
   right: 4px;
   top: 3px;
   font-size: 18px;
-  color: #8b957c;
+  color: var(--text-soft);
   font-family: Georgia, serif;
 }
 .lever-arm {
@@ -36,10 +36,10 @@
   transform: rotate(24deg);
 }
 .mechanical-lever.locked small {
-  color: #aa8146;
+  color: var(--gold-600);
 }
 .mechanical-lever.locked b {
-  border-color: #bca476;
+  border-color: var(--sand-400);
 }
 .lever-locks {
   margin-top: 18px;
@@ -49,7 +49,7 @@
   gap: 7px;
   align-items: flex-start;
   font-size: 9px;
-  color: #829272;
+  color: var(--text-soft);
   line-height: 1.6;
   margin: 9px 0;
 }
@@ -63,7 +63,7 @@
   margin-right: 4px;
 }
 .lever-locks .is-locked {
-  color: #ab8249;
+  color: var(--gold-600);
 }
 .interlocking-routes {
   margin-bottom: 26px;
@@ -72,12 +72,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #e3dcc5;
+  border: 1px solid var(--gold-200);
   border-radius: 3px;
-  background: #f3ecd9;
+  background: var(--warm-2);
   padding: 10px;
   font-size: 9px;
-  color: #9b824c;
+  color: var(--olive-600);
   margin-bottom: 5px;
 }
 .interlocking-routes > div span {
@@ -86,19 +86,19 @@
 }
 .interlocking-routes > p {
   font-size: 10px;
-  color: #9aa28d;
+  color: var(--text-faint);
   line-height: 1.6;
 }
 .route-summary {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #eeeede;
-  border: 1px solid #dfe2d1;
+  background: var(--surface-4);
+  border: 1px solid var(--green-200);
   border-radius: 4px;
   padding: 10px;
   margin-top: 15px;
-  color: #89906c;
+  color: var(--text-soft);
 }
 .route-summary span {
   min-width: 0;
@@ -111,7 +111,7 @@
 .route-summary small {
   display: block;
   font-size: 8px;
-  color: #9ba085;
+  color: var(--text-faint);
   margin-top: 4px;
   line-height: 1.5;
 }
@@ -120,8 +120,8 @@
 }
 .crossing-diagram {
   padding: 10px 20px 20px;
-  background: #ecefe2;
-  border: 1px solid #e0e4d7;
+  background: var(--surface-3);
+  border: 1px solid var(--surface-5);
   border-radius: 6px;
   margin-bottom: 16px;
   text-align: center;
@@ -133,7 +133,7 @@
 }
 .crossing-diagram > span {
   display: block;
-  color: #8e845d;
+  color: var(--sand-600);
   font-size: 10px;
   line-height: 1.6;
 }
@@ -146,10 +146,10 @@
 .css-train.locomotive {
   width: 125px;
   height: 24px;
-  background: #334439;
+  background: var(--ink);
   box-shadow:
-    inset 0 -4px #26362d,
-    0 5px 0 #873c2c;
+    inset 0 -4px var(--ink),
+    0 5px 0 var(--rust-700);
   border-radius: 4px 8px 0 0;
   margin-top: 24px;
 }
@@ -158,21 +158,21 @@
   bottom: 15px;
   width: 33px;
   height: 35px;
-  background: #354b3a;
-  box-shadow: 0 -4px 0 #26382c;
+  background: var(--green-700);
+  box-shadow: 0 -4px 0 var(--green-900);
 }
 .css-train.locomotive .train-cab:before {
   left: 5px;
   right: 5px;
   top: 5px;
   height: 15px;
-  background: #d1be85;
-  border-color: #263e30;
-  box-shadow: inset 10px 0 #789384;
+  background: var(--gold-400);
+  border-color: var(--green-900);
+  box-shadow: inset 10px 0 var(--text-soft);
 }
 .css-train.locomotive .train-cab:after {
   left: 15px;
-  background: #2c3b2e;
+  background: var(--green-900);
 }
 .css-train.locomotive .train-hood {
   top: -13px;
@@ -181,35 +181,35 @@
   width: 65px;
   height: 25px;
   border-radius: 8px 12px 0 0;
-  background: #334237;
-  box-shadow: inset 0 5px #53604b;
+  background: var(--ink);
+  box-shadow: inset 0 5px var(--green-700);
 }
 .css-train.locomotive .train-front {
   top: -36px;
   right: 21px;
   width: 10px;
   height: 29px;
-  background: #253a2d;
-  border-top: 4px solid #1e3026;
-  box-shadow: -28px 8px 0 -1px #404d36;
+  background: var(--green-900);
+  border-top: 4px solid var(--green-900);
+  box-shadow: -28px 8px 0 -1px var(--green-700);
 }
 .css-train.locomotive:before {
   left: 26px;
   bottom: -13px;
   width: 20px;
   height: 20px;
-  background: #8a3d2c;
-  border: 3px solid #303a2e;
+  background: var(--rust-700);
+  border: 3px solid var(--green-900);
   box-shadow:
-    25px 0 #8a3d2c,
-    50px 0 #8a3d2c;
+    25px 0 var(--rust-700),
+    50px 0 var(--rust-700);
 }
 .css-train.locomotive:after {
   bottom: -5px;
   left: 36px;
   width: 54px;
   height: 3px;
-  background: #b8ad89;
+  background: var(--sand-300);
   border-radius: 0;
   box-shadow: none;
 }
@@ -217,8 +217,8 @@
   display: none;
 }
 .historic-signal {
-  background: radial-gradient(ellipse, #e7eadc, #f4f3e7);
-  border: 1px solid #e0e4d7;
+  background: radial-gradient(ellipse, var(--surface-4), var(--surface-2));
+  border: 1px solid var(--surface-5);
   border-radius: 6px;
   margin-bottom: 16px;
   text-align: center;
@@ -234,7 +234,7 @@
   font-weight: 500;
   display: block;
   line-height: 1.6;
-  color: #78866c;
+  color: var(--text-soft);
   margin-bottom: 10px;
 }
 .signal-panel > .secondary {
@@ -245,10 +245,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin-bottom: 16px;
-  border: 1px solid #cdd1bd;
-  border-bottom: 5px solid #8a7b61;
+  border: 1px solid var(--border-2);
+  border-bottom: 5px solid var(--sand-600);
   border-radius: 5px;
-  background: #e6e7d8;
+  background: var(--surface-4);
   padding: 8px 3px;
 }
 .signal-lever-bank .mechanical-lever {
@@ -269,22 +269,22 @@
   font-size: 7px;
   line-height: 1.6;
   padding: 6px 2px;
-  color: #8f8567;
+  color: var(--sand-600);
 }
 .signal-details:hover {
-  background: #f3f1df;
+  background: var(--warm-2);
 }
 .release-route {
   margin-top: 9px;
-  color: #886c3f;
-  background: #f1ead6;
-  border-color: #e0d3b1;
+  color: var(--gold-700);
+  background: var(--warm-2);
+  border-color: var(--warm-3);
 }
 .held-route {
-  border: 1px solid #e1d6b7;
+  border: 1px solid var(--warm-3);
   border-radius: 4px;
   padding: 10px;
-  background: #f3ecdb;
+  background: var(--warm-2);
   margin-bottom: 8px;
 }
 .held-route > div {
@@ -292,7 +292,7 @@
   align-items: center;
   gap: 7px;
   font-size: 9px;
-  color: #9b824b;
+  color: var(--olive-600);
 }
 .held-route > div > span {
   margin-left: auto;
@@ -312,14 +312,14 @@
 }
 .planned-destination {
   font-size: 10px;
-  color: #8b886c;
+  color: var(--sand-600);
   line-height: 1.6;
 }
 
 .movement-mode {
   display: flex;
   gap: 4px;
-  background: #e9ecdf;
+  background: var(--surface-4);
   border-radius: 5px;
   padding: 4px;
   margin-top: 18px;
@@ -330,14 +330,14 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: #62745d;
+  color: var(--text-muted);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .movement-mode button.active {
-  background: #355345;
-  color: #fff;
+  background: var(--green-800);
+  color: var(--white);
 }
 .movement-mode button:disabled {
   cursor: default;

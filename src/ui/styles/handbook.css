@@ -1,18 +1,18 @@
 .hb-section {
-  border-top: 1px solid #dfe3d4;
+  border-top: 1px solid var(--green-200);
   padding: 8px 0;
 }
 .hb-section summary {
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  color: #3e5640;
+  color: var(--green-700);
 }
 .hb-section p,
 .hb-section li {
   font-size: 11px;
   line-height: 1.55;
-  color: #5d6b55;
+  color: var(--text-muted);
 }
 .hb-section ol {
   padding-left: 18px;
@@ -27,9 +27,9 @@
   flex: 1 1 90px;
   margin: 0;
   padding: 6px;
-  border: 1px solid #e1e4d6;
+  border: 1px solid var(--surface-5);
   border-radius: 4px;
-  background: #f7f6ee;
+  background: var(--surface-2);
   text-align: center;
 }
 .hb-figure svg {
@@ -38,7 +38,7 @@
 }
 .hb-figure figcaption {
   font-size: 9px;
-  color: #6b785e;
+  color: var(--text-muted);
   margin-top: 4px;
 }
 .hb-lever-frame {
@@ -80,12 +80,12 @@
 .hb-messages dt {
   font-family: ui-monospace, monospace;
   font-size: 10px;
-  color: #3e5640;
+  color: var(--green-700);
 }
 .hb-messages dd {
   margin: 2px 0 8px;
   font-size: 11px;
-  color: #5d6b55;
+  color: var(--text-muted);
 }
 .hb-portraits .vehicle-preview {
   min-height: 0;
@@ -107,28 +107,28 @@
 .hb-keys dd {
   margin: 0;
   font-size: 11px;
-  color: #5d6b55;
+  color: var(--text-muted);
 }
 .hb-keys kbd {
   display: inline-block;
   padding: 1px 6px;
-  border: 1px solid #b9c0ac;
+  border: 1px solid var(--border-3);
   border-bottom-width: 2px;
   border-radius: 3px;
-  background: #f4f2e6;
+  background: var(--surface-3);
   font-size: 10px;
-  color: #3e5640;
+  color: var(--green-700);
 }
 .hb-intro,
 .hb-message {
   font-size: 11px;
   line-height: 1.5;
-  color: #5d6b55;
+  color: var(--text-muted);
 }
 .hb-message {
   padding: 6px 8px;
   border-radius: 4px;
-  background: #eef2e4;
+  background: var(--surface-3);
 }
 .hb-binding {
   display: grid;
@@ -137,28 +137,28 @@
   align-items: center;
   padding: 3px 0;
   font-size: 11px;
-  color: #3e5640;
+  color: var(--green-700);
 }
 .hb-binding kbd {
   padding: 1px 6px;
-  border: 1px solid #b9c0ac;
+  border: 1px solid var(--border-3);
   border-bottom-width: 2px;
   border-radius: 3px;
-  background: #f4f2e6;
+  background: var(--surface-3);
   font-size: 10px;
   white-space: nowrap;
 }
 .hb-binding button {
   padding: 2px 6px;
-  border: 1px solid #cbd2bf;
+  border: 1px solid var(--border-2);
   border-radius: 3px;
-  background: #eceee3;
-  color: #52684c;
+  background: var(--surface-3);
+  color: var(--green-600);
   font-size: 9px;
 }
 button:focus-visible,
 [role='switch']:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #d2a443;
+  outline: 2px solid var(--gold-500);
   outline-offset: 2px;
 }

@@ -150,7 +150,7 @@
   font-size: 8px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #7c886d;
+  color: var(--text-soft);
   flex-shrink: 0;
 }
 .track-lamps {
@@ -167,10 +167,10 @@
   flex-shrink: 0;
   height: 20px;
   padding: 0 6px 0 5px;
-  border: 1px solid #cbd1bc;
+  border: 1px solid var(--border-2);
   border-radius: 4px;
-  background: #e8e8d9;
-  color: #526848;
+  background: var(--surface-4);
+  color: var(--green-600);
   font-size: 9px;
   white-space: nowrap;
   cursor: default;
@@ -179,26 +179,26 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid #3f473e;
-  background: #5f9a62;
+  border: 1px solid var(--ink);
+  background: var(--green-bright);
   flex-shrink: 0;
 }
 .track-lamp.is-reserved i {
-  background: #e0b24f;
+  background: var(--gold-500);
 }
 .track-lamp.is-occupied {
-  background: #f1ddd4;
-  border-color: #d5a597;
+  background: var(--rust-100);
+  border-color: var(--rust-200);
 }
 .track-lamp.is-occupied i {
-  background: #c8553d;
+  background: var(--rust-400);
 }
 .track-lamp:focus-visible {
-  outline: 2px solid #d2a443;
+  outline: 2px solid var(--gold-500);
   outline-offset: 1px;
 }
 .route-switch.has-notice small {
-  color: #a5683a;
+  color: var(--copper-600);
 }
 .track-lamp.line-block {
   font-weight: 600;
@@ -206,16 +206,16 @@
 }
 .track-lamp.line-block small {
   font-size: 8px;
-  color: #a5683a;
+  color: var(--copper-600);
 }
 .line-permission {
   margin-left: 2px;
   padding: 0 4px;
   height: 16px;
-  border: 1px solid #cbd1bc;
+  border: 1px solid var(--border-2);
   border-radius: 3px;
-  background: #f4f2e6;
-  color: #526848;
+  background: var(--surface-3);
+  color: var(--green-600);
   font-size: 9px;
   line-height: 1;
 }
@@ -231,15 +231,15 @@
 .block-post-mode {
   padding: 0 5px;
   height: 18px;
-  border: 1px solid #cbd1bc;
+  border: 1px solid var(--border-2);
   border-radius: 3px;
-  background: #f4f2e6;
-  color: #7a4a35;
+  background: var(--surface-3);
+  color: var(--rust-800);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 .block-post-mode.is-automatic {
-  color: #3f6a3a;
-  border-color: #a9c3a0;
+  color: var(--leaf-600);
+  border-color: var(--green-300);
 }

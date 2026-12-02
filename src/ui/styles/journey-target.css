@@ -3,23 +3,23 @@
   align-items: flex-start;
   gap: 9px;
   padding: 9px 11px;
-  border: 1px dashed #d9dccd;
+  border: 1px dashed var(--border-1);
   border-radius: 5px;
   margin-bottom: 11px;
-  color: #8b886c;
+  color: var(--sand-600);
 }
 .journey-target.active {
-  border: 1px solid #e3cf95;
-  background: #fbf5e4;
+  border: 1px solid var(--gold-400);
+  background: var(--warm-1);
 }
 .journey-target.active .status-symbol {
-  color: #b48a2c;
+  color: var(--ochre-600);
 }
 .journey-target b {
   display: block;
   font-size: 10px;
   font-weight: 500;
-  color: #536b49;
+  color: var(--green-600);
 }
 .journey-target small {
   display: flex;
@@ -27,8 +27,8 @@
   gap: 4px;
   font-size: 8px;
   margin-top: 4px;
-  color: #97a08b;
+  color: var(--text-faint);
 }
 .journey-target .journey-wait {
-  color: #a5553f;
+  color: var(--rust-500);
 }
