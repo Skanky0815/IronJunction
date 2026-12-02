@@ -45,6 +45,22 @@ function SceneName() {
   );
 }
 
+type NavItem = 'fahrplan' | 'auftraege' | 'stellwerke' | 'fahrzeuge';
+
+function activeNav(ctx: AppCtx): NavItem | null {
+  const { tab, selection } = ctx.ui.nav;
+  if (tab !== 'betrieb') return tab;
+  if (selection?.kind === 'interlocking') return 'stellwerke';
+  return selection?.kind === 'vehicle' ? 'fahrzeuge' : null;
+}
+
+function navClass(ctx: AppCtx, item: NavItem, primary = false) {
+  const active = activeNav(ctx) === item;
+  return [active && 'active', primary && 'primary-tab']
+    .filter(Boolean)
+    .join(' ');
+}
+
 function TabButton({
   ctx,
   tab,
@@ -52,16 +68,15 @@ function TabButton({
   children,
 }: {
   ctx: AppCtx;
-  tab: InspectorTab;
+  tab: Exclude<InspectorTab, 'betrieb'>;
   primary?: boolean;
   children: ReactNode;
 }) {
-  const { nav } = ctx.ui;
-  const active = nav.tab === tab && !ctx.sel.interlocking;
   return (
     <button
-      className={`${active ? 'active' : ''} ${primary ? 'primary-tab' : ''}`}
-      onClick={() => nav.setTab(tab)}
+      className={navClass(ctx, tab, primary)}
+      aria-current={activeNav(ctx) === tab ? 'page' : undefined}
+      onClick={() => ctx.ui.nav.setTab(tab)}
     >
       {children}
     </button>
@@ -69,7 +84,6 @@ function TabButton({
 }
 
 function MainNav({ ctx }: { ctx: AppCtx }) {
-  const { nav } = ctx.ui;
   return (
     <nav aria-label="Hauptnavigation">
       <span className="nav-primary">
@@ -82,10 +96,7 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           Aufträge
         </TabButton>
       </span>
-      <InterlockingTab
-        ctx={ctx}
-        active={!!ctx.sel.interlocking && nav.tab === 'betrieb'}
-      />
+      <InterlockingTab ctx={ctx} />
       <TabButton ctx={ctx} tab="fahrzeuge">
         <TrainFront size={15} />
         Fahrzeuge{' '}
@@ -93,20 +104,11 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           {Object.keys(ctx.state.vehicles).length}
         </span>
       </TabButton>
-      <DialogTabs ctx={ctx} />
-    </nav>
-  );
-}
-
-function DialogTabs({ ctx }: { ctx: AppCtx }) {
-  const { panels } = ctx.ui;
-  return (
-    <>
-      <button onClick={() => panels.setCatalog(true)}>
+      <button onClick={() => ctx.ui.panels.setCatalog(true)}>
         <Library size={15} />
         Katalog
       </button>
-    </>
+    </nav>
   );
 }
 
@@ -153,13 +155,15 @@ export function AppHeader({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function InterlockingTab({ ctx, active }: { ctx: AppCtx; active: boolean }) {
+function InterlockingTab({ ctx }: { ctx: AppCtx }) {
   const shortcut = useShortcut('interlocking', 'Stellwerkleiste öffnen');
+  const active = activeNav(ctx) === 'stellwerke';
   return (
     <button
       {...shortcut.props}
       title={shortcut.title}
       className={active ? 'active' : ''}
+      aria-current={active ? 'page' : undefined}
       onClick={() => ctx.ui.select({ kind: 'interlocking', id: 'Fw' })}
     >
       <Building2 size={15} />

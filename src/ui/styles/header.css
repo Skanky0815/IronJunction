@@ -41,8 +41,9 @@
 .topbar nav button {
   position: relative;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 var(--nav-pad, 14px);
   border-radius: 0;
+  background: none;
   color: #687568;
   font-size: 12px;
 }
@@ -57,14 +58,12 @@
 .topbar nav button.active::after {
   content: '';
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 0;
+  inset: auto 0 0;
   height: 3px;
-  background: var(--green);
+  background: #d8a637;
 }
 .topbar nav button.primary-tab {
-  padding: 0 20px;
+  --nav-pad: 20px;
   background: var(--green);
   color: #f3f1e6;
   font-weight: 600;
@@ -79,11 +78,6 @@
 .topbar nav button.primary-tab.active {
   background: #24382a;
   color: #fff;
-}
-.topbar nav button.primary-tab.active::after {
-  left: 0;
-  right: 0;
-  background: #d8a637;
 }
 .nav-count {
   padding: 2px 5px;
@@ -107,15 +101,11 @@
     padding: 0 14px;
   }
   .topbar nav button {
-    padding: 0 10px;
+    --nav-pad: 10px;
     font-size: 11px;
   }
-  .topbar nav button.active::after {
-    left: 10px;
-    right: 10px;
-  }
   .topbar nav button.primary-tab {
-    padding: 0 14px;
+    --nav-pad: 14px;
   }
 }
 @media (max-width: 1150px) {
@@ -126,17 +116,13 @@
 @media (max-width: 960px) {
   .topbar nav button,
   .topbar nav button.primary-tab {
+    --nav-pad: 12px;
     gap: 0;
-    padding: 0 12px;
     font-size: 0;
   }
   .topbar nav button svg {
     width: 18px;
     height: 18px;
-  }
-  .topbar nav button.active::after {
-    left: 8px;
-    right: 8px;
   }
   .topbar nav .nav-primary {
     margin-right: 6px;

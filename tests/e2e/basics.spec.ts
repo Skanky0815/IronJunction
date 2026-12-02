@@ -534,3 +534,23 @@ test.describe('first start', () => {
     await expect(handbook).toHaveCount(0);
   });
 });
+
+test('main navigation marks the current area, also after leaving the interlocking', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  const current = nav.locator('[aria-current="page"]');
+  await expect(current).toHaveText(/Fahrzeuge/);
+  await nav.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect(current).toHaveText('Stellwerke');
+  await nav.getByRole('button', { name: 'Aufträge', exact: true }).click();
+  await expect(current).toHaveText('Aufträge');
+  await nav.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await nav.getByRole('button', { name: 'Fahrplan', exact: true }).click();
+  await expect(current).toHaveText('Fahrplan');
+  await nav.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await expect(current).toHaveText(/Fahrzeuge/);
+  await expect(current).toHaveCount(1);
+});
