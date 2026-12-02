@@ -25,11 +25,11 @@ export function App() {
       </div>
     );
   const sel = deriveSelection(state, ui.nav.selection);
-  const ctx: AppCtx = { state, command, controls, ui, sel };
+  const ctx: AppCtx = { state, command, controls, ui, sel, restore };
   keyboard.current = ctx;
   return (
     <div className="app-shell">
-      <AppHeader ctx={ctx} restore={restore} />
+      <AppHeader ctx={ctx} />
       <Workspace ctx={ctx} />
       <AppOverlays ctx={ctx} error={error} />
     </div>

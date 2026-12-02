@@ -54,12 +54,13 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ### Kopfzeile
 
-Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge**, **Katalog** und **Optionen**. Rechts stehen Uhr und Tempo, Protokoll, Speichern, Laden und das **Handbuch**, das als Dialog öffnet. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
+Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
 
 ### Optionen
 
-**Optionen** in der Kopfzeile öffnet einen Dialog mit:
+**Optionen** (Reglersymbol ganz rechts) öffnet einen Dialog mit:
 
+- **Spielstand speichern / laden** (lokal im Browser),
 - dem Stellwerksmodus Manuell/Automatisch,
 - **Zielmarker der ausgewählten Lok**: blendet die Zielfahne auf der Karte ein oder aus,
 - **Gleisbelegung**: zeigt die von Fahrzeugen belegten Gleisabschnitte,
@@ -242,7 +243,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 ## Zeit, Protokoll und Spielstände
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
-- Speichern über das Diskettensymbol, Laden über das Ladesymbol. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
+- Speichern und Laden unter Optionen → Spielstand. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
 - Spielstände verwenden Format v25 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
 
 ## Tastatur

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { loadSaved, saveCurrent } from './helpers';
 
 test.setTimeout(180000);
 
@@ -55,10 +56,9 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
   await page.screenshot({
     path: 'outputs/top-down-integration-2026-12-01/in-game-g10.png',
   });
-  await page.getByRole('button', { name: 'Spielstand speichern' }).click();
-  await expect(page.getByRole('status')).toContainText('gespeichert');
+  await saveCurrent(page);
   await page.reload();
-  await page.getByRole('button', { name: 'Spielstand laden' }).click();
+  await loadSaved(page);
   await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   expect(errors).toEqual([]);
 });

@@ -86,6 +86,7 @@ export type AppCtx = {
   controls: { current: MapControls | null };
   ui: AppUi;
   sel: SelectionInfo;
+  restore: (s: GameState) => void;
 };
 
 export type VehicleProps = { ctx: AppCtx; vehicle: Vehicle; consist: Consist };

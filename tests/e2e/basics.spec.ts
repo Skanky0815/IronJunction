@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import {
   T3,
   closeOptions,
+  loadSaved,
+  saveCurrent,
   dispatch,
   openOptions,
   openSwitchW01,
@@ -44,13 +46,12 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass('active');
-  await page.getByRole('button', { name: 'Spielstand speichern' }).click();
-  await expect(page.getByRole('status')).toContainText('gespeichert');
+  await saveCurrent(page);
   await page.reload();
   await expect(
     page.getByRole('button', { name: '1×', exact: true }),
   ).toHaveClass('active');
-  await page.getByRole('button', { name: 'Spielstand laden' }).click();
+  await loadSaved(page);
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass('active');
@@ -229,14 +230,8 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
       exact: true,
     }),
   ).toHaveAttribute('data-movement-mode', 'train');
-  await page
-    .getByRole('button', { name: 'Spielstand speichern', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('gespeichert');
-  await page
-    .getByRole('button', { name: 'Spielstand laden', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('geladen');
+  await saveCurrent(page);
+  await loadSaved(page);
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
   await expect(page.getByLabel('Personenzugtakt')).toHaveValue('600');
@@ -490,7 +485,6 @@ test('main navigation leads with timetable and orders and opens options and hand
     'Stellwerke',
     'Fahrzeuge 7',
     'Katalog',
-    'Optionen',
   ]);
   await expect(page.getByLabel('Betriebsstelle Falkenried')).toContainText(
     'Rangierbahnhof',

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
+import { SaveActions } from './SaveActions';
 
 function ViewToggle({
   label,
@@ -134,16 +135,9 @@ function OptionsHeader({ close }: { close: () => void }) {
   );
 }
 
-function OptionsBody({ ctx }: { ctx: AppCtx }) {
+function DisplaySections({ ctx }: { ctx: AppCtx }) {
   return (
-    <div className="options-body">
-      <OptionsSection title="Stellwerk">
-        <InterlockingMode
-          state={ctx.state}
-          command={ctx.command}
-          label="Stellwerksbedienung"
-        />
-      </OptionsSection>
+    <>
       <OptionsSection title="Karte">
         <div className="view-options-toggles">
           <MapToggles ctx={ctx} />
@@ -158,6 +152,24 @@ function OptionsBody({ ctx }: { ctx: AppCtx }) {
           jeweiligen Hebel und Fahrstraßenschalter.
         </p>
       </OptionsSection>
+    </>
+  );
+}
+
+function OptionsBody({ ctx }: { ctx: AppCtx }) {
+  return (
+    <div className="options-body">
+      <OptionsSection title="Spielstand">
+        <SaveActions ctx={ctx} />
+      </OptionsSection>
+      <OptionsSection title="Stellwerk">
+        <InterlockingMode
+          state={ctx.state}
+          command={ctx.command}
+          label="Stellwerksbedienung"
+        />
+      </OptionsSection>
+      <DisplaySections ctx={ctx} />
       <OptionsSection title="Tastatur">
         <KeyboardSettings />
       </OptionsSection>

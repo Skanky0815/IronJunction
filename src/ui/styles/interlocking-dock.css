@@ -82,3 +82,24 @@
     display: none;
   }
 }
+.save-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.save-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.save-actions p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 9px;
+  color: #7a886f;
+}
+.top-actions .icon-button.active {
+  background: #dce4d3;
+  color: var(--green);
+}

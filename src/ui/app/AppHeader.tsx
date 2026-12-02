@@ -3,15 +3,11 @@ import {
   Building2,
   CalendarClock,
   Library,
-  Download,
-  Save,
   Settings2,
   TrainFront,
   Truck,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { GameState } from '../../shared/types';
-import { loadGame, saveGame } from '../../persistence/save';
 import type { AppCtx } from './derive';
 import type { InspectorTab } from './useAppUi';
 import { HeaderOperations } from './HeaderOperations';
@@ -109,66 +105,24 @@ function DialogTabs({ ctx }: { ctx: AppCtx }) {
         <Library size={15} />
         Katalog
       </button>
-      <button
-        className={panels.optionsOpen ? 'active' : ''}
-        aria-expanded={panels.optionsOpen}
-        onClick={() => panels.setOptionsOpen(!panels.optionsOpen)}
-      >
-        <Settings2 size={15} />
-        Optionen
-      </button>
     </>
   );
 }
 
-function useSaveActions(ctx: AppCtx, restore: (s: GameState) => void) {
-  const save = async () => {
-    try {
-      await saveGame(ctx.state);
-      ctx.ui.notify('Spielstand lokal gespeichert.');
-    } catch (e) {
-      ctx.ui.notify(`Speichern fehlgeschlagen: ${String(e)}`);
-    }
-  };
-  const load = async () => {
-    try {
-      restore(await loadGame());
-      ctx.ui.nav.setMode('select');
-      ctx.ui.notify('Spielstand geladen.');
-    } catch (e) {
-      ctx.ui.notify(e instanceof Error ? e.message : String(e));
-    }
-  };
-  return { save, load };
-}
-
-function TopActions({
-  ctx,
-  restore,
-}: {
-  ctx: AppCtx;
-  restore: (s: GameState) => void;
-}) {
-  const { save, load } = useSaveActions(ctx, restore);
+function TopActions({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
   return (
     <div className="top-actions">
-      <button
-        className="icon-button"
-        title="Spielstand speichern"
-        aria-label="Spielstand speichern"
-        onClick={() => void save()}
-      >
-        <Save size={18} />
-      </button>
-      <button
-        className="icon-button"
-        title="Spielstand laden"
-        aria-label="Spielstand laden"
-        onClick={() => void load()}
-      >
-        <Download size={18} />
-      </button>
       <HandbookButton ctx={ctx} />
+      <button
+        className={`icon-button ${panels.optionsOpen ? 'active' : ''}`}
+        title="Optionen"
+        aria-label="Optionen"
+        aria-expanded={panels.optionsOpen}
+        onClick={() => panels.setOptionsOpen(!panels.optionsOpen)}
+      >
+        <Settings2 size={18} />
+      </button>
     </div>
   );
 }
@@ -186,20 +140,14 @@ function HandbookButton({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-export function AppHeader({
-  ctx,
-  restore,
-}: {
-  ctx: AppCtx;
-  restore: (s: GameState) => void;
-}) {
+export function AppHeader({ ctx }: { ctx: AppCtx }) {
   return (
     <header className="topbar">
       <Brand ctx={ctx} />
       <SceneName />
       <MainNav ctx={ctx} />
       <HeaderOperations ctx={ctx} />
-      <TopActions ctx={ctx} restore={restore} />
+      <TopActions ctx={ctx} />
     </header>
   );
 }

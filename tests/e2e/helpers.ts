@@ -119,8 +119,23 @@ export async function loadScenario(page: Page, name: ScenarioName) {
     },
     { scenario: name, url: scenarioModuleUrl },
   );
+  await loadSaved(page);
+}
+
+export async function saveCurrent(page: Page) {
+  await openOptions(page);
+  await page
+    .getByRole('button', { name: 'Spielstand speichern', exact: true })
+    .click();
+  await closeOptions(page);
+  await expect(page.locator('.toast')).toContainText('gespeichert');
+}
+
+export async function loadSaved(page: Page) {
+  await openOptions(page);
   await page
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();
+  await closeOptions(page);
   await expect(page.locator('.toast')).toContainText('geladen');
 }

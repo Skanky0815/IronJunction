@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
   dispatch,
+  loadSaved,
+  saveCurrent,
   openSignalA,
   point,
   ready,
@@ -252,10 +254,7 @@ test('prepare an infrastructure route without an order, save it and hand it to a
     exact: true,
   });
   await expect(w01).toBeDisabled();
-  await page
-    .getByRole('button', { name: 'Spielstand speichern', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('gespeichert');
+  await saveCurrent(page);
   await page
     .getByRole('button', {
       name: 'Vorbereitete Fahrstraße V-A auflösen',
@@ -263,10 +262,7 @@ test('prepare an infrastructure route without an order, save it and hand it to a
     })
     .click();
   await expect(w01).toBeEnabled();
-  await page
-    .getByRole('button', { name: 'Spielstand laden', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('geladen');
+  await loadSaved(page);
   await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl1');
   await page
     .getByRole('button', { name: 'Signalhebel SpW umlegen', exact: true })

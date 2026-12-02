@@ -74,7 +74,7 @@ Von links nach rechts:
 
 Tooltips (Maus über das Element halten) nennen jeweils Details: belegende Fahrzeuge, benötigte Weichenlagen, Flankenschutzelemente und den Grund einer Sperre.
 
-Im Dialog **Optionen** (Kopfzeile) stellst du ein:
+Im Dialog **Optionen** (Reglersymbol ganz rechts in der Kopfzeile) stellst du ein:
 
 - den Stellwerksmodus **Manuell / Automatisch**,
 - **Fahrstraße bei Hover**: Überfahren eines Fahrstraßenschalters zeigt den Weg auf der Karte,
