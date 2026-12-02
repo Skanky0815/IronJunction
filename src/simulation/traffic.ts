@@ -11,7 +11,7 @@ import {
 } from './line-blocks';
 import { blockAt, blockState } from './blocks';
 import { trainLabel } from './train-numbers';
-import { entryConflict } from './station-conflicts';
+import { entryConflict, moveConflict } from './station-conflicts';
 
 export const TRAFFIC_TURNAROUND = 120;
 export const MAX_VISITING_TRAIN_LENGTH = 200;
@@ -59,10 +59,7 @@ export function entryWaitReason(
   c?: Consist,
 ) {
   const conflict = c && entryConflict(s, c);
-  if (conflict)
-    return `Gemeinsame Gleise mit ${serviceName(s, conflict.other)} (${conflict.edges
-      .map((id) => s.network.edges[id].name)
-      .join(', ')}).`;
+  if (conflict) return conflictReason(s, conflict);
   return (
     linePermissionConflict(s, side, 'inbound') ??
     `${side === 'east' ? 'Östliche' : 'Westliche'} Strecke ist noch belegt oder reserviert.`
@@ -172,6 +169,19 @@ function planTraffic(
   if (error) trafficWait(s, t, label, error);
   return !error;
 }
+export function conflictReason(
+  s: GameState,
+  conflict: { other: Consist; edges: string[] },
+) {
+  return `Gemeinsame Gleise mit ${serviceName(s, conflict.other)} (${conflict.edges
+    .map((id) => s.network.edges[id].name)
+    .join(', ')}).`;
+}
+function held(s: GameState, c: Consist, t: Controller, label: string) {
+  const conflict = moveConflict(s, c);
+  if (conflict) trafficWait(s, t, label, conflictReason(s, conflict));
+  return !!conflict;
+}
 export function dispatchTraffic(
   s: GameState,
   c: Consist,
@@ -181,6 +191,7 @@ export function dispatchTraffic(
   distance: number,
   mode: 'train' | 'shunt',
 ) {
+  if (held(s, c, t, label)) return;
   if (!switchTrafficMode(s, c, t, label, mode)) return;
   if (!planTraffic(s, c, t, label, edgeId, distance)) return;
   if (!c.journey) c.journey = { edgeId, distance };

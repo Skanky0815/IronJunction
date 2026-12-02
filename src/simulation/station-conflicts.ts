@@ -110,40 +110,59 @@ function successors(a: Itinerary, b: Itinerary, [i, j]: [number, number]) {
   return next;
 }
 
-function deadlockEdges(a: Itinerary, b: Itinerary, [i, j]: [number, number]) {
+function remaining(t: Itinerary, i: number) {
+  return t.moves.slice(i).flatMap((m) => m.passes);
+}
+
+function sharedEdges(a: Itinerary, b: Itinerary) {
   return [
     ...new Set([
-      ...(i < a.moves.length ? blocked(a, i, standOf(b, j)) : []),
-      ...(j < b.moves.length ? blocked(b, j, standOf(a, i)) : []),
+      ...remaining(a, a.index).filter((e) => b.current.includes(e)),
+      ...remaining(b, b.index).filter((e) => a.current.includes(e)),
     ]),
   ];
 }
 
-export function deadlockRisk(a: Itinerary, b: Itinerary): string[] | null {
+export function completable(a: Itinerary, b: Itinerary) {
   const seen = new Set<string>();
-  const queue: [number, number][] = [[a.index, b.index]];
-  while (queue.length) {
-    const state = queue.shift()!;
+  const stack: [number, number][] = [[a.index, b.index]];
+  while (stack.length) {
+    const state = stack.pop()!;
+    if (state[0] === a.moves.length && state[1] === b.moves.length) return true;
     const key = state.join(':');
     if (seen.has(key)) continue;
     seen.add(key);
-    const done = state[0] === a.moves.length && state[1] === b.moves.length;
-    const next = successors(a, b, state);
-    if (!done && !next.length) return deadlockEdges(a, b, state);
-    queue.push(...next);
+    stack.push(...successors(a, b, state));
+  }
+  return false;
+}
+
+export function deadlockRisk(a: Itinerary, b: Itinerary): string[] | null {
+  return completable(a, b) ? null : sharedEdges(a, b);
+}
+
+function notStarted(t: Itinerary) {
+  const stand = standOf(t, t.index);
+  return t.index < t.moves.length && t.current.every((e) => stand.includes(e));
+}
+
+function afterMove(t: Itinerary): Itinerary {
+  return { ...t, index: t.index + 1, current: t.moves[t.index].stand };
+}
+
+export function moveConflict(s: GameState, c: Consist, own = itinerary(s, c)) {
+  if (!own || !notStarted(own)) return null;
+  const next = afterMove(own);
+  for (const other of s.consists) {
+    if (other.id === c.id || other.offstage) continue;
+    const theirs = itinerary(s, other);
+    const edges = theirs && deadlockRisk(next, theirs);
+    if (edges) return { other, edges };
   }
   return null;
 }
 
 export function entryConflict(s: GameState, newcomer: Consist) {
   const own = itinerary(s, newcomer);
-  if (!own) return null;
-  const start = { ...own, index: 0, current: [] };
-  for (const other of s.consists) {
-    if (other.id === newcomer.id || other.offstage) continue;
-    const theirs = itinerary(s, other);
-    const edges = theirs && deadlockRisk(start, theirs);
-    if (edges) return { other, edges };
-  }
-  return null;
+  return own && moveConflict(s, newcomer, { ...own, index: 0, current: [] });
 }

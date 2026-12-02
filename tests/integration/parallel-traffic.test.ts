@@ -96,22 +96,32 @@ const freightInbound: Itinerary = {
 
 describe('parallele Streckendienste ohne Festfahren', () => {
   it('erkennt das gegenseitige Blockieren am Westkopf', () => {
-    expect(
-      deadlockRisk(freightInbound, passengerWestAtPlatform)?.sort(),
-    ).toEqual(['g1', 'west']);
+    const atWestHead = { ...freightInbound, index: 3, current: ['west'] };
+    expect(deadlockRisk(atWestHead, passengerWestAtPlatform)?.sort()).toEqual([
+      'g1',
+      'west',
+    ]);
+    const onTransferTrack = { ...freightInbound, index: 2, current: ['g4'] };
+    expect(deadlockRisk(onTransferTrack, passengerWestAtPlatform)).toBeNull();
   });
 
   it('erlaubt die Übergabe neben einem Personenzug Richtung Lindenau', () => {
     expect(deadlockRisk(freightInbound, passengerEastAtPlatform)).toBeNull();
   });
 
-  it('prüft Einfahrten gegen die wirkliche Lage der Züge', () => {
+  it('lässt den zweiten Zug einfahren und hält ihn erst vor dem gefährlichen Abschnitt', () => {
     const s = clearWest();
     configurePassenger(s, true, 1800);
     requestFreight(s);
     runUntil(s, (s) => s.passenger!.phase === 'boarding');
     const freight = s.consists.find((c) => c.id === 'uebergabe')!;
-    expect(entryConflict(s, freight)?.other.id).toBe('personenzug');
+    expect(entryConflict(s, freight)).toBeNull();
+    s.passenger!.dwellRemaining = 100000;
+    runUntil(s, (s) => /P 802/.test(s.freight!.waitReason));
+    expect(s.freight!.phase).toBe('clearingWest');
+    expect(s.freight!.waitReason).toBe(
+      'Gemeinsame Gleise mit P 802 (Gleis 1 · Durchfahrt, Westliche Zufahrt).',
+    );
   });
 
   it.each([300, 420, 660])(

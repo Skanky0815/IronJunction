@@ -126,8 +126,9 @@ test('timetable lists the train sequence and lets the dispatcher give precedence
   await expect(
     page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),
   ).toContainText('Üb 44002');
-  await expect(rows.nth(0)).toContainText('P 802');
-  await expect(rows.nth(0)).toContainText('Gemeinsame Gleise mit Üb 44002');
+  await expect(
+    page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),
+  ).toContainText('P 802');
 });
 
 test('timetable lets the player choose and change the service locomotive', async ({

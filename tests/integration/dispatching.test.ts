@@ -51,14 +51,12 @@ describe('Zugfolge nach Rangordnung', () => {
     runUntil(s, (s) => inside(s, 'personenzug') || inside(s, 'uebergabe'));
     expect(inside(s, 'personenzug')).toBe(true);
     expect(inside(s, 'uebergabe')).toBe(false);
-    runUntil(s, (s) => /P 802/.test(s.freight!.waitReason));
-    expect(s.freight!.waitReason).toBe(
-      'Gemeinsame Gleise mit P 802 (Gleis 1 · Durchfahrt, Westliche Zufahrt).',
-    );
     runUntil(s, (s) => inside(s, 'uebergabe'));
-    expect(
-      s.passenger!.completedVisits === 1 || s.passenger!.phase === 'departing',
-    ).toBe(true);
+    runUntil(
+      s,
+      (s) =>
+        s.passenger!.completedVisits === 1 && s.freight!.phase === 'waiting',
+    );
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
@@ -71,10 +69,6 @@ describe('Zugfolge nach Rangordnung', () => {
     runUntil(s, (s) => inside(s, 'uebergabe') || inside(s, 'personenzug'));
     expect(inside(s, 'uebergabe')).toBe(true);
     expect(s.timetable.precedence).toBeNull();
-    runUntil(s, (s) => /Üb 44002/.test(s.passenger!.waitReason));
-    expect(s.passenger!.waitReason).toMatch(
-      /^Gemeinsame Gleise mit Üb 44002 \(/,
-    );
   });
 
   it('erlaubt das Vorlassen nur im manuellen Stellwerk und nur für wartende Züge', () => {
