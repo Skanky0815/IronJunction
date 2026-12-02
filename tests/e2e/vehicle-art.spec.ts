@@ -171,7 +171,7 @@ test('selection shows the correct side portrait for goods stock and all three pa
     });
   }
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   await page
     .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
     .click();
@@ -204,11 +204,11 @@ test('selection shows the correct side portrait for goods stock and all three pa
     });
   }
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Güterübergabe', exact: true }).click();
+  await page.getByRole('tab', { name: 'Übergabe', exact: true }).click();
   await page
     .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Fahrzeuge 18', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrzeuge 19', exact: true }).click();
   await page
     .getByRole('button', { name: /Schlepptenderlok G 8.1 K.P.E.V./ })
     .click();

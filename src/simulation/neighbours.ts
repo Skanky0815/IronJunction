@@ -1,0 +1,92 @@
+import type { GameState, LineBlockState } from '../shared/types';
+import { occupantsLabel } from './labels';
+import { trainLabel } from './train-numbers';
+
+type Neighbour = { name: string; tracks: number; dwell: number };
+
+export const NEIGHBOURS: Record<LineBlockState['id'], Neighbour> = {
+  west: { name: 'Westhafen', tracks: 3, dwell: 480 },
+  east: { name: 'Lindenau', tracks: 2, dwell: 600 },
+};
+
+export function trainName(s: GameState, consistId: string) {
+  const c = s.consists.find((c) => c.id === consistId);
+  return trainLabel(c?.train) || occupantsLabel(s, [consistId]);
+}
+
+export function neighbourLoad(line: LineBlockState, time: number) {
+  return (
+    line.accepted.length + line.arrivals.filter((a) => a.until > time).length
+  );
+}
+
+function nextFree(line: LineBlockState, time: number) {
+  const until = line.arrivals
+    .map((a) => a.until)
+    .filter((t) => t > time)
+    .sort((a, b) => a - b)[0];
+  if (until === undefined) return '';
+  const rest = Math.ceil(until - time);
+  return `, nächstes frei in ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+}
+
+export function neighbourRefusal(
+  s: GameState,
+  line: LineBlockState,
+  consistId: string,
+) {
+  if (line.accepted.includes(consistId)) return null;
+  const n = NEIGHBOURS[line.id];
+  if (neighbourLoad(line, s.time) < n.tracks) return null;
+  const who = s.consists.some((c) => c.id === consistId)
+    ? trainName(s, consistId)
+    : 'die Ausfahrt';
+  return `${n.name} nimmt ${who} nicht an: alle ${n.tracks} Gleise belegt${nextFree(line, s.time)}.`;
+}
+
+export function acceptTrain(
+  s: GameState,
+  line: LineBlockState,
+  consistId: string,
+) {
+  if (line.accepted.includes(consistId)) return null;
+  if (!s.consists.some((c) => c.id === consistId)) return null;
+  line.accepted.push(consistId);
+  return `Zugmeldung: Falkenried bietet ${trainName(s, consistId)} an, ${NEIGHBOURS[line.id].name} nimmt an.`;
+}
+
+export function arriveAtNeighbour(
+  s: GameState,
+  line: LineBlockState,
+  consistId: string,
+) {
+  const label = trainName(s, consistId);
+  line.accepted = line.accepted.filter((id) => id !== consistId);
+  line.arrivals.push({ label, until: s.time + NEIGHBOURS[line.id].dwell });
+  return `Rückmeldung: ${label} in ${NEIGHBOURS[line.id].name} angekommen.`;
+}
+
+function bound(
+  s: GameState,
+  line: LineBlockState,
+  consistId: string,
+  onLine: string[],
+) {
+  const c = s.consists.find((c) => c.id === consistId);
+  if (!c) return false;
+  if (line.returning?.consistId === consistId) return true;
+  if (c.offstage) return false;
+  return (
+    onLine.includes(consistId) ||
+    s.reservations.some((r) => r.consistId === consistId)
+  );
+}
+
+export function tidyNeighbour(
+  s: GameState,
+  line: LineBlockState,
+  onLine: string[],
+) {
+  line.arrivals = line.arrivals.filter((a) => a.until > s.time);
+  line.accepted = line.accepted.filter((id) => bound(s, line, id, onLine));
+}

@@ -1,4 +1,9 @@
-import type { GameState, ServiceId, Vehicle } from '../shared/types';
+import type {
+  GameState,
+  ServiceId,
+  ThroughServiceId,
+  Vehicle,
+} from '../shared/types';
 import {
   locomotiveAllowed,
   locomotiveClass,
@@ -27,7 +32,7 @@ export const serviceLines = {
     category: 'P',
     numberBase: 800,
     runIn: { west: 300, east: 150 },
-    dwell: 60,
+    dwell: 120,
     owner: 'Personenverkehr',
     destination: 'Falkenried',
     locomotive: {
@@ -75,7 +80,38 @@ export const serviceLines = {
       number: 'K.P.E.V. G 10 · 5401',
     },
   },
+  special: {
+    category: 'Msdz',
+    numberBase: 30100,
+    runIn: { west: 300, east: 300 },
+    dwell: 0,
+    owner: 'Militärverwaltung',
+    destination: 'Westhafen ↔ Lindenau · ohne Halt',
+    locomotive: {
+      id: 'g8-90',
+      model: 'Preußische G 8.1',
+      number: 'K.P.E.V. G 8.1 · 5249',
+    },
+  },
 } satisfies Record<ServiceId, ServiceLine>;
+
+export const THROUGH_SERVICES: ThroughServiceId[] = [
+  'express',
+  'goods',
+  'special',
+];
+export const SERVICES: ServiceId[] = [
+  'passenger',
+  'freight',
+  ...THROUGH_SERVICES,
+];
+export const SERVICE_NAMES: Record<ServiceId, string> = {
+  passenger: 'Personenzug',
+  freight: 'Übergabezug',
+  express: 'Schnellzug',
+  goods: 'Durchgangsgüterzug',
+  special: 'Militärsonderzug',
+};
 
 function approvedClass(line: ServiceLine, assignment: LocomotiveAssignment) {
   const c = locomotiveClass(assignment.model);

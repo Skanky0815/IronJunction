@@ -6,7 +6,7 @@ import type {
 } from '../shared/types';
 import { occupancy } from './track';
 import { throughIndex, throughMoves, type Move } from './through-routes';
-import { overtakeAwaited } from './overtaking';
+import { overtakeAwaited, overtaker } from './overtaking';
 
 export type Itinerary = {
   moves: Move[];
@@ -103,10 +103,8 @@ function throughItinerary(
   t: ThroughTraffic,
   c: Consist,
 ): Itinerary {
-  const awaits =
-    t.siding && s.express && overtakeAwaited(s, t)
-      ? { awaits: { id: s.express.consistId, move: 2 } }
-      : {};
+  const awaited = t.siding && overtakeAwaited(s, t) && overtaker(s, t);
+  const awaits = awaited ? { awaits: { id: awaited.id, move: 2 } } : {};
   return {
     moves: throughMoves(t),
     index: throughIndex[t.phase],
@@ -115,7 +113,7 @@ function throughItinerary(
   };
 }
 
-const THROUGH: ThroughServiceId[] = ['express', 'goods'];
+const THROUGH: ThroughServiceId[] = ['express', 'goods', 'special'];
 
 function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
   if (c.id === s.passenger?.consistId) return passengerItinerary(s, c);

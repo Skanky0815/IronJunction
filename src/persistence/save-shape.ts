@@ -7,6 +7,7 @@ import {
 import {
   assignedLocomotive,
   serviceLines,
+  THROUGH_SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
 import { throughFleet } from '../simulation/through-fleet';
@@ -79,7 +80,7 @@ function knownFleet(s: GameState, base: GameState) {
     Object.assign(knownVehicles, passengerFleet(base.vehicles));
     addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
   }
-  for (const service of ['express', 'goods'] as const) {
+  for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
     Object.assign(knownVehicles, throughFleet(service));
     addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
@@ -177,6 +178,7 @@ export function validateParameters({ s }: SaveContext) {
       s.trainNumbers.freight,
       s.trainNumbers.express,
       s.trainNumbers.goods,
+      s.trainNumbers.special,
     ].every((n) => Number.isInteger(n) && n >= 0) ||
     !s.events.length ||
     s.events.some(

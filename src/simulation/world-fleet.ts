@@ -2,6 +2,7 @@ import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
 import { wagonSpec } from './wagon-classes';
+import { PASSENGER_POST, postWagon } from './passenger-post';
 import { STANDARD_LIVERY } from './vehicle-variants';
 
 const T3 = locomotiveClass('Preußische T 3')!;
@@ -160,5 +161,6 @@ export function passengerFleet(
     const coach = passengerCoach(base, i, seed);
     fleet[coach.id] = coach;
   }
+  fleet[PASSENGER_POST] = postWagon();
   return fleet;
 }

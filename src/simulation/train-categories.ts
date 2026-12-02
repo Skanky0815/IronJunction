@@ -13,6 +13,7 @@ export const trainCategories: Record<TrainCategory, TrainCategoryInfo> = {
   D: { name: 'Schnellzug', rank: 1, first: 1, last: 5000 },
   E: { name: 'Eilzug', rank: 1, first: 1, last: 5000 },
   P: { name: 'Personenzug', rank: 2, first: 1, last: 5000 },
+  Msdz: { name: 'Militärsonderzug', rank: 2, first: 30001, last: 39999 },
   Eg: { name: 'Eilgüterzug', rank: 3, first: 6000, last: 6300 },
   Dg: { name: 'Durchgangsgüterzug', rank: 4, first: 6501, last: 8000 },
   Ng: { name: 'Nahgüterzug', rank: 5, first: 8001, last: 20000 },

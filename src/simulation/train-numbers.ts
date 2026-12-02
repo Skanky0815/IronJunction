@@ -8,7 +8,14 @@ export type TravelDirection = 'east' | 'west';
 function rollDay(s: GameState) {
   const day = Math.floor(s.time / 86400);
   if (s.trainNumbers.day !== day)
-    s.trainNumbers = { day, passenger: 0, freight: 0, express: 0, goods: 0 };
+    s.trainNumbers = {
+      day,
+      passenger: 0,
+      freight: 0,
+      express: 0,
+      goods: 0,
+      special: 0,
+    };
 }
 
 export function assignTrain(

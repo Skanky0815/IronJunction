@@ -2,6 +2,7 @@ import type { Command, GameState } from '../../shared/types';
 import { LINES, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
+import { NEIGHBOURS, neighbourLoad } from '../../simulation/neighbours';
 
 const LINE_STATE_TEXT = {
   free: 'frei',
@@ -21,6 +22,12 @@ function lineLamp(line: LineStatus) {
   return line.state === 'reserved' ? 'reserved' : 'occupied';
 }
 
+function neighbourText(state: GameState, id: LineId) {
+  const line = state.lineBlocks.find((l) => l.id === id)!;
+  const n = NEIGHBOURS[id];
+  return `${n.name}: ${neighbourLoad(line, state.time)}/${n.tracks} Gleise belegt`;
+}
+
 function lineDetail(
   state: GameState,
   id: LineId,
@@ -34,6 +41,7 @@ function lineDetail(
     `Erlaubnis: ${outbound ? `Ausfahrt nach ${LINES[id].neighbour}` : `Einfahrt aus ${LINES[id].neighbour}`}`,
     trains.length ? `Zug: ${occupantsLabel(state, trains)}` : null,
     line.returning ? `Rückblock in ${clock(rest)}` : null,
+    neighbourText(state, id),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -54,7 +62,7 @@ function LinePermissionButton({
       type="button"
       className="line-permission"
       aria-label={`Erlaubnis für ${outbound ? 'Einfahrt aus' : 'Ausfahrt nach'} ${LINES[id].neighbour} anfragen`}
-      title="Erlaubnis beim Nachbarbahnhof anfragen (wird derzeit immer erteilt, wenn die Strecke frei ist)"
+      title="Erlaubnis beim Nachbarbahnhof anfragen (wird erteilt, wenn die Strecke frei ist; Züge nimmt der Nachbar nur mit freiem Gleis an)"
       disabled={line.state !== 'free'}
       onClick={() =>
         command({

@@ -140,36 +140,36 @@ Jeder Zug erhält eine Nummer (FV § 5 (4)). Für die deutschen Reichsbahnen gil
 
 ### Festlegung für das Spiel
 
-| Rang | Gattung                         | Kürzel             | Nummernbereich   | Bemerkung                                         |
-| ---- | ------------------------------- | ------------------ | ---------------- | ------------------------------------------------- |
-| 0    | Dringlicher Hilfszug            | Hilfszug           | ohne Plan        | vor allen Zügen (**belegt**)                      |
-| 1    | Schnellzug                      | D                  | 1–5000           | **belegt**                                        |
-| 1    | Eilzug                          | E                  | 1–5000           | **belegt**                                        |
-| 2    | Personenzug                     | P                  | 1–5000           | **belegt**                                        |
-| 2    | Militärsonderzug                | Msdz (**Annahme**) | ohne feste Reihe | Sonderfahrplan, rechtzeitig angekündigt           |
-| 3    | Eilgüterzug, Post- und Milchzug | Eg                 | 6000–6300        | **belegt**                                        |
-| 4    | Fern- und Durchgangsgüterzug    | Dg                 | 6501–8000        | Bereich im Scan schwer lesbar, **wahrscheinlich** |
-| 5    | Nahgüterzug                     | Ng                 | 8001–20000       | **belegt**                                        |
-| 5    | Bedienungs- und Übergabezug     | Üb                 | 40001–50000      | **belegt**; Übergabe Lindenau als Üb 44002/44003  |
-| 6    | Leerfahrt, Lokzug               | Lz                 | 20001–30000      | **belegt**                                        |
+| Rang | Gattung                         | Kürzel             | Nummernbereich | Bemerkung                                         |
+| ---- | ------------------------------- | ------------------ | -------------- | ------------------------------------------------- |
+| 0    | Dringlicher Hilfszug            | Hilfszug           | ohne Plan      | vor allen Zügen (**belegt**)                      |
+| 1    | Schnellzug                      | D                  | 1–5000         | **belegt**                                        |
+| 1    | Eilzug                          | E                  | 1–5000         | **belegt**                                        |
+| 2    | Personenzug                     | P                  | 1–5000         | **belegt**                                        |
+| 2    | Militärsonderzug                | Msdz (**Annahme**) | 30001–39999    | Reihe im Spiel **Annahme**, Ankündigung 15 min    |
+| 3    | Eilgüterzug, Post- und Milchzug | Eg                 | 6000–6300      | **belegt**                                        |
+| 4    | Fern- und Durchgangsgüterzug    | Dg                 | 6501–8000      | Bereich im Scan schwer lesbar, **wahrscheinlich** |
+| 5    | Nahgüterzug                     | Ng                 | 8001–20000     | **belegt**                                        |
+| 5    | Bedienungs- und Übergabezug     | Üb                 | 40001–50000    | **belegt**; Übergabe Lindenau als Üb 44002/44003  |
+| 6    | Leerfahrt, Lokzug               | Lz                 | 20001–30000    | **belegt**                                        |
 
 Bei gleichem Rang entscheidet die Planzeit, danach die Zugnummer, damit die Disposition deterministisch bleibt (**Annahme**). Abweichungen bei Verspätung trifft im manuellen Betrieb der Spieler, im automatischen Betrieb eine feste Regel.
 
 ### Post und Militär
 
-Die Post konnte keine eigenen Züge verlangen, hatte aber Anspruch darauf, dass jeder Regelzug einen von ihr gestellten Bahnpostwagen unentgeltlich mitnimmt; die Bahn rangierte und unterhielt die posteigenen Wagen ([Eisenbahnpostgesetz 1875, Art. 1, 2, 6](https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Ab%C3%A4nderung_des_Gesetzes_%C3%BCber_das_Postwesen); **belegt**). Post reist daher im Spiel als Bahnpostwagen in P-, E- und D-Zügen; der Austausch erfolgt im planmäßigen Halt, 1–3 min (**Annahme**). Kleine Militärtransporte liefen mit Regelzügen, größere als Militärsonderzug mit eigenem, den Stationen rechtzeitig bekanntgegebenem Fahrplan; Vorrang vor allen Zügen galt nur im Kriegsbetrieb (Röll, „Militärbeförderung“, „Sonderzug“, „Kriegsbetrieb“; **wahrscheinlich**). Nach 1919 gibt es im Spiel keine regelmäßigen Militärzüge.
+Die Post konnte keine eigenen Züge verlangen, hatte aber Anspruch darauf, dass jeder Regelzug einen von ihr gestellten Bahnpostwagen unentgeltlich mitnimmt; die Bahn rangierte und unterhielt die posteigenen Wagen ([Eisenbahnpostgesetz 1875, Art. 1, 2, 6](https://de.wikisource.org/wiki/Gesetz,_betreffend_die_Ab%C3%A4nderung_des_Gesetzes_%C3%BCber_das_Postwesen); **belegt**). Post reist daher im Spiel als Bahnpostwagen in P-, E- und D-Zügen; der Austausch erfolgt im planmäßigen Halt, 1–3 min (**Annahme**). Kleine Militärtransporte liefen mit Regelzügen, größere als Militärsonderzug mit eigenem, den Stationen rechtzeitig bekanntgegebenem Fahrplan; Vorrang vor allen Zügen galt nur im Kriegsbetrieb (Röll, „Militärbeförderung“, „Sonderzug“, „Kriegsbetrieb“; **wahrscheinlich**). Nach 1919 gibt es im Spiel keine regelmäßigen Militärzüge. Umgesetzt (#28): Der Personenzug führt einen Bahnpostwagen, der Austausch verlängert den Halt auf 2 min; der Schnellzug hält in Falkenried nicht, sein Bahnpostwagen fährt durch (**Annahme**).
 
 ### Zugmeldeverfahren
 
-Das Verfahren besteht aus Anbieten und Annehmen, Abmelden („Z 7 ab 6¹⁵“) und Rückmelden („Z 7 hier“); bei arbeitendem Streckenblock ersetzt die Blockbedienung die Rückmeldung. Jede Station führt ein Zugmeldebuch, die Wortlaute sind vorgeschrieben, übermittelt wird per Telegraph oder Fernsprecher (Röll, „Zugfolge“; **wahrscheinlich**). Der Spielablauf je Zug: anbieten und annehmen, ins Zugmeldebuch eintragen, Fahrstraße und Signal stellen, abmelden, Rückmeldung bzw. Rückblock abwarten. Die genauen Spalten des Zugmeldebuchs von 1920 sind nicht belegt.
+Das Verfahren besteht aus Anbieten und Annehmen, Abmelden („Z 7 ab 6¹⁵“) und Rückmelden („Z 7 hier“); bei arbeitendem Streckenblock ersetzt die Blockbedienung die Rückmeldung. Jede Station führt ein Zugmeldebuch, die Wortlaute sind vorgeschrieben, übermittelt wird per Telegraph oder Fernsprecher (Röll, „Zugfolge“; **wahrscheinlich**). Der Spielablauf je Zug: anbieten und annehmen, ins Zugmeldebuch eintragen, Fahrstraße und Signal stellen, abmelden, Rückmeldung bzw. Rückblock abwarten. Die genauen Spalten des Zugmeldebuchs von 1920 sind nicht belegt. Umgesetzt (#28): Anbieten und Annehmen für ausfahrende Züge mit Gleisplatz beim Nachbarn (Westhafen 3, Lindenau 2 Gleise, Verweildauer 8 bzw. 10 min; **Annahme**), Rückmeldung mit dem Rückblock. Abmelden und Annehmen einfahrender Züge sind nicht als eigene Bedienhandlung nachgebildet (**Vereinfachung**).
 
 ### Durchfahrt und Überholung im Spiel (#28)
 
-Nach der Rangordnung (BO § 70) überholt der Schnellzug den Durchgangsgüterzug; der Güterzug wartet dazu in einem Nebengleis. Falkenried hat kein eigenes Überholgleis, deshalb dienen die Übergabegleise der Harfe als Überholgleise (**Annahme**). Der Güterzug weicht aus, wenn der Schnellzug schon unterwegs ist oder binnen 10 Betriebsminuten fällig wird (**Annahme**, Spielwert). Zusammensetzung des D-Zugs (Pw3, zwei AB4ü, CC, Bahnpostwagen) und des Dg (G, Ommk, Omk, V, Kr, Pwg mit Stückgut, Kohle, Schotter, Vieh und Kalk) ist konstruiert (**Annahme**). Wagen fahren im Spiel höchstens 65 km/h, deshalb erreicht der Schnellzug nicht die 100 km/h der P 8 (**Vereinfachung**).
+Nach der Rangordnung (BO § 70) überholt der Schnellzug den Durchgangsgüterzug; der Güterzug wartet dazu in einem Nebengleis. Falkenried hat kein eigenes Überholgleis, deshalb dienen die Übergabegleise der Harfe als Überholgleise (**Annahme**). Der Güterzug weicht aus, wenn der Schnellzug schon unterwegs ist oder binnen 10 Betriebsminuten fällig wird (**Annahme**, Spielwert). Zusammensetzung des D-Zugs (Pw3, zwei AB4ü, CC, Bahnpostwagen) und des Dg (G, Ommk, Omk, V, Kr, Pwg mit Stückgut, Kohle, Schotter, Vieh und Kalk) ist konstruiert (**Annahme**). Militärsonderzüge kommen außerplanmäßig im reproduzierbar gewürfelten Abstand und werden 15 Betriebsminuten vorher angekündigt; Zusammensetzung (CC, G-Wagen für Truppen und Pferde, Rungenwagen mit Feldfahrzeugen, Pwg) und Lok G 8.1 sind konstruiert (**Annahme**). Wagen fahren im Spiel höchstens 65 km/h, deshalb erreicht der Schnellzug nicht die 100 km/h der P 8 (**Vereinfachung**).
 
 ### Schlepptenderloks und Wenden
 
-Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 km/h begrenzt (Organ für die Fortschritte des Eisenbahnwesens 1939, Heft 5, nach BO 1928; **wahrscheinlich**, Geltung für 1920 **Annahme**). Das Spiel verwendet 45 km/h für Schlepptenderloks rückwärts; Tenderloks fahren in beiden Richtungen gleich schnell (**Annahme**). Übliche Drehscheiben hatten um 1920 etwa 16 m Durchmesser, die P 8 passte nur mit abgekuppeltem Tender (Organ 1929, Heft 23; [Preußische P 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_8); **wahrscheinlich**). Kleine Bahnhöfe besaßen meist keine Drehscheibe; dort fuhren überwiegend Tenderloks (**Annahme**).
+Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 km/h begrenzt (Organ für die Fortschritte des Eisenbahnwesens 1939, Heft 5, nach BO 1928; **wahrscheinlich**, Geltung für 1920 **Annahme**). Das Spiel verwendet 45 km/h für Schlepptenderloks rückwärts; Tenderloks fahren in beiden Richtungen gleich schnell (**Annahme**). Seit #28 umgesetzt; Falkenried hat keine Drehscheibe, gewendet wird bei den Nachbarn. Übliche Drehscheiben hatten um 1920 etwa 16 m Durchmesser, die P 8 passte nur mit abgekuppeltem Tender (Organ 1929, Heft 23; [Preußische P 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_8); **wahrscheinlich**). Kleine Bahnhöfe besaßen meist keine Drehscheibe; dort fuhren überwiegend Tenderloks (**Annahme**).
 
 | Lok   | Achsfolge | Vmax     | Bauart        | Länge ü. P. | Leistung | Einsatz                           |
 | ----- | --------- | -------- | ------------- | ----------- | -------- | --------------------------------- |

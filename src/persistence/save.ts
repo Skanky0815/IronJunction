@@ -22,7 +22,7 @@ import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
 import { validateThrough } from './save-through';
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');

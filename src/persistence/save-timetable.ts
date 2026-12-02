@@ -1,9 +1,8 @@
+import { SERVICES } from '../simulation/train-services';
 import type { GameState, TimetableEntry } from '../shared/types';
 import { validTrainRun } from '../simulation/train-numbers';
 import { MAX_TIMETABLE_ENTRIES } from '../simulation/timetable';
 import { shape } from './save-shape';
-
-const SERVICES = ['passenger', 'freight', 'express', 'goods'];
 
 const entryTemplate = {
   service: '',

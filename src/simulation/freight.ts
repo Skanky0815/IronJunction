@@ -1,3 +1,4 @@
+import { THROUGH_SERVICES } from './train-services';
 import { orderFor, syncCargoVehicle } from './cargo';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
@@ -32,8 +33,7 @@ export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
     c.id === s.passenger?.consistId ||
-    c.id === s.express?.consistId ||
-    c.id === s.goods?.consistId ||
+    THROUGH_SERVICES.some((id) => s[id]?.consistId === c.id) ||
     (!!s.freight &&
       (c.vehicleIds.includes(s.freight.locomotiveId) ||
         (s.freight.phase === 'collecting' &&

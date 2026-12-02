@@ -117,7 +117,7 @@ it('hält die T11 vollständig am Bahnsteig, fährt weiter und kehrt aus der Geg
   park(s);
   applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
   until(s, () => s.passenger?.phase === 'boarding');
-  expect(s.passenger!.dwellRemaining).toBe(60);
+  expect(s.passenger!.dwellRemaining).toBe(120);
   const c = s.consists.find((c) => c.id === 'personenzug')!;
   expect(
     occupancy(s)
@@ -143,6 +143,7 @@ it('hält die T11 vollständig am Bahnsteig, fährt weiter und kehrt aus der Geg
     'personenwagen-1',
     'personenwagen-2',
     'personenwagen-3',
+    'bahnpostwagen-1',
   ]);
   expect(validateSave(s)).toEqual(s);
   noOverlap(s);

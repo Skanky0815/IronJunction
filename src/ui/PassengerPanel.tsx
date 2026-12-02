@@ -244,9 +244,10 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
       <span className="type-pill">PERSONENVERKEHR · WESTHAFEN ↔ LINDENAU</span>
       <h2>Personenzug mit {serviceLocomotiveShort(state, 'passenger')}</h2>
       <p className="panel-description">
-        Personenzüge mit drei Abteilwagen halten regelmäßig am Bahnsteig. Nach
-        60 Betriebssekunden Fahrgastwechsel fahren sie weiter. Züge nach
-        Westhafen tragen gerade, Züge nach Lindenau ungerade Nummern.
+        Personenzüge mit drei Abteilwagen und einem Bahnpostwagen halten
+        regelmäßig am Bahnsteig. Nach zwei Betriebsminuten für Fahrgastwechsel
+        und Postaustausch fahren sie weiter. Züge nach Westhafen tragen gerade,
+        Züge nach Lindenau ungerade Nummern.
       </p>
       {!p ? (
         <EnablePassengerButton command={command} />

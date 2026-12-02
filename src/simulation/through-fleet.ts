@@ -25,6 +25,21 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'Post', cargo: 'Post', load: 2 },
     ],
   },
+  special: {
+    prefix: 'sonderzugwagen',
+    owner: 'Militärverwaltung',
+    serial: 71400,
+    cars: [
+      { mark: 'CC', ...reisende(6) },
+      { mark: 'G', cargo: 'Truppen', load: 4 },
+      { mark: 'G', cargo: 'Truppen', load: 4 },
+      { mark: 'G', cargo: 'Pferde', load: 5 },
+      { mark: 'G', cargo: 'Pferde', load: 5 },
+      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
+      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
+      { mark: 'Pwg', cargo: 'Leer', load: 0 },
+    ],
+  },
   goods: {
     prefix: 'dg-wagen',
     owner: 'Durchgangsgüterverkehr',

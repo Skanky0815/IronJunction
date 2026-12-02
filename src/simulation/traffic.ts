@@ -14,6 +14,7 @@ import {
 import { blockAt, blockState } from './blocks';
 import { trainLabel } from './train-numbers';
 import { entryConflict, moveConflict } from './station-conflicts';
+import { SERVICE_NAMES, SERVICES } from './train-services';
 
 export const TRAFFIC_TURNAROUND = 120;
 export const MAX_VISITING_TRAIN_LENGTH = 200;
@@ -55,18 +56,12 @@ export function entryClear(s: GameState, side: 'east' | 'west') {
     (!status.consistIds.length && !status.routeIds.length)
   );
 }
-const fallbackNames = {
-  passenger: 'Personenzug',
-  express: 'Schnellzug',
-  goods: 'Durchgangsgüterzug',
-};
-
 function serviceName(s: GameState, c: Consist) {
-  const service = (['passenger', 'express', 'goods'] as const).find(
-    (id) => s[id]?.consistId === c.id,
+  const service = SERVICES.find(
+    (id) => id !== 'freight' && s[id]?.consistId === c.id,
   );
   return (
-    trainLabel(c.train) || (service ? fallbackNames[service] : 'Übergabelok')
+    trainLabel(c.train) || (service ? SERVICE_NAMES[service] : 'Übergabelok')
   );
 }
 export function entryWaitReason(

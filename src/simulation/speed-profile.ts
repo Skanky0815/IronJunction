@@ -1,5 +1,12 @@
-import type { Consist, GameState, Leg, Network } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  Leg,
+  Network,
+  Vehicle,
+} from '../shared/types';
 import { consistLength } from './track';
+import { locomotiveClass } from './locomotive-classes';
 
 export const KMH = 1 / 3.6;
 export const SHUNTING_LIMIT = 25 * KMH;
@@ -50,10 +57,25 @@ export function pathRestrictions(network: Network, path: Leg[]) {
   return out;
 }
 
-function vehicleLimit(s: GameState, c: Consist) {
+export const TENDER_FIRST_LIMIT = 45 * KMH;
+
+export function tenderFirst(v: Vehicle) {
+  return (
+    v.kind === 'locomotive' &&
+    v.facing === -1 &&
+    !!locomotiveClass(v.model)?.tender
+  );
+}
+
+function maxSpeed(v: Vehicle) {
+  const limit = v.maxSpeed * KMH;
+  return tenderFirst(v) ? Math.min(limit, TENDER_FIRST_LIMIT) : limit;
+}
+
+export function vehicleLimit(s: GameState, c: Consist) {
   return Math.min(
     c.movementMode === 'shunt' ? SHUNTING_LIMIT : Infinity,
-    ...c.vehicleIds.map((id) => s.vehicles[id].maxSpeed * KMH),
+    ...c.vehicleIds.map((id) => maxSpeed(s.vehicles[id])),
   );
 }
 

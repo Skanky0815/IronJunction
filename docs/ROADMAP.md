@@ -7,12 +7,11 @@
 - **Phase 4 – Signalling:** Grundlage umgesetzt: atomare Fahrstraßenreservierungen, Konflikt-/Gegenfahrschutz, auftragsunabhängige Fahrstraßenfestlegung, Signalfreigabe, selbstständige Weiterfahrt und Auflösung und örtliche Hebelstellwerke, auftragsunabhängige Signal-Gleis-Vorbereitung sowie animierte Formhaupt-/Gleissperrsignale, Weichenlaternen und ein Gruppenausfahrsignal für drei Übergabegleise sowie getrennte Zug-/Rangierbetriebsarten, Gleisfreimeldung mit Blöcken, Streckenblöcke West/Ost mit Rückblock, Blockstelle Lindenau mit selbsttätigen Blocksignalen, Flankenschutz und Stellwerkszustimmung. Offen: durchgängige Vorsignalketten und vollständiger Stellwerksverschluss.
 - **Phase 5 – Logistics:** Slice umgesetzt: feste Wagenaufträge, geeignete Wagenbauarten, physische Ladezonen, zeitgesteuertes Be-/Entladen, echte Ladungsmasse und Abholreife. Offen: variable Warenketten, Wirtschaft, Auftragsvergütung und weitergehende Leerwagendisposition.
 - **Phase 6 – Economy and Maintenance:** Slice umgesetzt: physisch erreichbare Lokstation, Kohle/Wasser/Reparatur als zeitgesteuerte Dienste, Wasserkran am Bahnsteig und einfacher Verschleiß. Offen: Budget, Beschaffung, Energie/Personal/Infrastruktur und Werkstattkapazitäten.
-- **Phase 7 – Automation:** Slice umgesetzt: anforderbare G8.1 mit gesicherter Lieferung, Umsetzen und Abholung eines vom Spieler gemeldeten Wagenzugs. Wiederkehrende Güterübergaben und Personenzüge als Zugleistungen mit Zugnummer, Gattung, Fahrplan, Rangfolge und wählbarer Lok umgesetzt (#26, #27, #4). Schnellzüge fahren ohne Halt durch, Durchgangsgüterzüge werden in der Gleisharfe überholt (#28). Offen: Rangierplanung als eigenständiges Suchproblem, Zugbildung und automatisierte Transportketten.
+- **Phase 7 – Automation:** Slice umgesetzt: anforderbare G8.1 mit gesicherter Lieferung, Umsetzen und Abholung eines vom Spieler gemeldeten Wagenzugs. Wiederkehrende Güterübergaben und Personenzüge als Zugleistungen mit Zugnummer, Gattung, Fahrplan, Rangfolge und wählbarer Lok umgesetzt (#26, #27, #4). Schnellzüge fahren ohne Halt durch, Durchgangsgüterzüge werden in der Gleisharfe überholt, Militärsonderzüge kommen angekündigt außer Plan, Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an (#28). Offen: Rangierplanung als eigenständiges Suchproblem, Zugbildung und automatisierte Transportketten.
 
 ## Empfohlener nächster Schritt
 
-1. Sonderzüge, Post in P- und D-Zügen, Zugmeldeverfahren mit den Nachbarbahnhöfen und Wenden von Schlepptenderloks (#28, Teile C–E).
-2. Warenwirtschaft mit Erlösen, Betriebskosten und Beständen auf den funktionierenden Wagenaufträgen (#5, #6).
+1. Warenwirtschaft mit Erlösen, Betriebskosten und Beständen auf den funktionierenden Wagenaufträgen (#5, #6).
 
 ## GitHub-Backlog
 
@@ -25,7 +24,7 @@
 - ~~[Vorbildrecherche: Zuggattungen und Betriebsverfahren um 1920](https://github.com/Skanky0815/IronJunction/issues/26)~~ · erledigt
 - ~~[Zugleistungen und Lokumläufe statt fest lokgebundener Dienste](https://github.com/Skanky0815/IronJunction/issues/27)~~ · erledigt
 - ~~[Weitere Wagenbauarten, Fahrzeugvarianten und Lokomotiven ergänzen](https://github.com/Skanky0815/IronJunction/issues/15)~~ · erledigt
-- [Durchfahrende Züge, Überholungen und Sonderverkehre](https://github.com/Skanky0815/IronJunction/issues/28) · in Arbeit (Durchfahrt und Überholung umgesetzt)
+- [Durchfahrende Züge, Überholungen und Sonderverkehre](https://github.com/Skanky0815/IronJunction/issues/28) · umgesetzt, Abschluss prüfen
 - [Warenbestände, Produktion und bedarfsabhängige Wagenaufträge ergänzen](https://github.com/Skanky0815/IronJunction/issues/5) · Mittel
 - [Budget, Auftragsvergütung und laufende Betriebskosten einführen](https://github.com/Skanky0815/IronJunction/issues/6) · Mittel
 - [Fahrzeugbeschaffung, Wartungsintervalle und Werkstattkapazität ergänzen](https://github.com/Skanky0815/IronJunction/issues/7) · Mittel

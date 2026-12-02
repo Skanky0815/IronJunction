@@ -53,7 +53,11 @@ export function announceDeparture(
   });
 }
 
-export function currentEntry(s: GameState, service: ServiceId, c: Consist) {
+export function currentEntry(
+  s: GameState,
+  service: ServiceId,
+  c: Pick<Consist, 'train'>,
+) {
   return s.timetable.entries.findLast(
     (e) => e.service === service && e.number === c.train?.number,
   );

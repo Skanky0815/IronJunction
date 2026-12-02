@@ -118,6 +118,8 @@ it('weist manipulierte Streckenblöcke beim Laden ab', () => {
     id: 'east',
     direction: 'outbound',
     returning: { consistId: 'c1', releaseAt: s.time + 10 },
+    accepted: ['c1'],
+    arrivals: [],
   };
   expect(() => validateSave(pending)).toThrow('Rückblock');
   const tooLong = structuredClone(s);

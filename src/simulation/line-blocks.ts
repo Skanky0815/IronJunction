@@ -8,6 +8,12 @@ import { blockAt, blockTouches, trackBlocks } from './blocks';
 import type { TrackBlock } from './blocks';
 import { occupantsLabel } from './labels';
 import { occupancy } from './track';
+import {
+  acceptTrain,
+  arriveAtNeighbour,
+  neighbourRefusal,
+  tidyNeighbour,
+} from './neighbours';
 
 export const LINE_TRAVEL_TIME = 180;
 export const LINES = {
@@ -47,8 +53,13 @@ export function lineState(s: GameState, id: LineId): LineBlockState {
       id,
       direction: 'inbound',
       returning: null,
+      accepted: [],
+      arrivals: [],
     }
   );
+}
+function storedLine(s: GameState, id: LineId) {
+  return s.lineBlocks.find((l) => l.id === id);
 }
 export function lineBlock(s: GameState, id: LineId) {
   const edge = s.network.edges[LINES[id].edgeId];
@@ -164,7 +175,11 @@ export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
     const blocks = lineBlocksOf(s, id),
       direction = blocks.length && routeDirection(s, r, blocks, path);
     if (!direction) continue;
-    const conflict = linePermissionConflict(s, id, direction, r.consistId);
+    const conflict =
+      linePermissionConflict(s, id, direction, r.consistId) ??
+      (direction === 'outbound' && r.mode === 'train'
+        ? neighbourRefusal(s, lineState(s, id), r.consistId)
+        : null);
     if (conflict) return conflict;
   }
   return null;
@@ -190,6 +205,12 @@ export function takeLinePermission(
     if (!direction) continue;
     const message = setDirection(s, id, direction);
     if (message) messages.push(message);
+    const line = storedLine(s, id);
+    const accepted =
+      line && direction === 'outbound' && r.mode === 'train'
+        ? acceptTrain(s, line, r.consistId)
+        : null;
+    if (accepted) messages.push(accepted);
   }
   return messages;
 }
@@ -225,12 +246,19 @@ export function startReturn(s: GameState, id: LineId, consistId: string) {
 }
 export function tickLineBlocks(s: GameState) {
   const messages: string[] = [];
-  for (const state of s.lineBlocks ?? [])
+  for (const state of s.lineBlocks ?? []) {
     if (state.returning && s.time >= state.returning.releaseAt - 1e-9) {
       messages.push(
         `Rückblock von ${LINES[state.id].neighbour}: ${LINES[state.id].name} frei.`,
+        arriveAtNeighbour(s, state, state.returning.consistId),
       );
       state.returning = null;
     }
+    tidyNeighbour(
+      s,
+      state,
+      state.accepted.length ? lineStatus(s, state.id).consistIds : [],
+    );
+  }
   return messages;
 }

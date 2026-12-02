@@ -106,10 +106,10 @@ describe('Zugmeldebuch', () => {
       number: 802,
       category: 'P',
       plannedArrival: due + 300,
-      plannedDeparture: due + 360,
+      plannedDeparture: due + 420,
     });
     expect(entry.arrival).not.toBeNull();
-    expect(entry.departure!).toBeGreaterThanOrEqual(entry.arrival! + 60);
+    expect(entry.departure!).toBeGreaterThanOrEqual(entry.arrival! + 120);
     expect(arrivalDelay(entry, s.time)).toBe(
       Math.max(0, entry.arrival! - entry.plannedArrival!),
     );

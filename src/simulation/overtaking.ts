@@ -10,23 +10,39 @@ import { OVERTAKING_TRACKS, sidingStop } from './through-routes';
 export const OVERTAKE_WINDOW = 600;
 const SIDING_MARGIN = 10;
 
-function expressConsist(s: GameState) {
-  return s.consists.find((c) => c.id === s.express?.consistId);
+const OVERTAKERS: ThroughServiceId[] = ['express', 'special'];
+
+function serviceConsist(s: GameState, id: ThroughServiceId) {
+  return s.consists.find((c) => c.id === s[id]?.consistId);
 }
 
-export function overtakeTarget(s: GameState, service: ThroughServiceId) {
-  const e = s.express;
-  if (service !== 'goods' || !e) return null;
-  if (!expressConsist(s)?.offstage) return e.visit;
+function pendingVisit(s: GameState, id: ThroughServiceId) {
+  const e = s[id];
+  if (!e) return null;
+  if (!serviceConsist(s, id)?.offstage) return e.visit;
   if (!e.enabled) return null;
   const due = Math.max(e.nextDue, e.availableAt);
   return due - s.time <= OVERTAKE_WINDOW ? e.visit + 1 : null;
 }
 
+export function overtakeTarget(s: GameState, service: ThroughServiceId) {
+  if (service !== 'goods') return null;
+  for (const id of OVERTAKERS) {
+    const visit = pendingVisit(s, id);
+    if (visit !== null) return { service: id, visit };
+  }
+  return null;
+}
+
 export function overtakeAwaited(s: GameState, t: ThroughTraffic) {
-  const e = s.express;
-  if (!e || e.completedVisits >= t.awaitVisit) return false;
-  return !expressConsist(s)?.offstage || e.enabled;
+  const id = t.awaitService;
+  const e = id ? s[id] : undefined;
+  if (!id || !e || e.completedVisits >= t.awaitVisit) return false;
+  return !serviceConsist(s, id)?.offstage || e.enabled;
+}
+
+export function overtaker(s: GameState, t: ThroughTraffic) {
+  return t.awaitService ? serviceConsist(s, t.awaitService) : undefined;
 }
 
 function sidingFree(s: GameState, edgeId: string) {
@@ -64,5 +80,6 @@ export function decideSiding(
 ) {
   const target = overtakeTarget(s, service);
   t.siding = target === null ? null : chooseSiding(s, c);
-  t.awaitVisit = t.siding === null ? 0 : target!;
+  t.awaitVisit = t.siding === null ? 0 : target!.visit;
+  t.awaitService = t.siding === null ? null : target!.service;
 }

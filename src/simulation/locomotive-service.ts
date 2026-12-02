@@ -28,15 +28,15 @@ export const serviceClasses: Record<string, ServiceClass> = {
     info: 'Vierfach gekuppelte Güterzuglok mit Schlepptender. Um 1920 vor allem im Nahgüterzug- und Übergabedienst eingesetzt.',
   },
   'G 8.1': {
-    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
   },
   'G 10': {
-    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
   },
   'P 8': {
-    categories: ['D', 'E', 'P', 'Eg', 'Lz'],
+    categories: ['D', 'E', 'P', 'Msdz', 'Eg', 'Lz'],
     info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
   },
 };

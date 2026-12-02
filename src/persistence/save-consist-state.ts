@@ -1,3 +1,4 @@
+import { SERVICES } from '../simulation/train-services';
 import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
@@ -7,12 +8,9 @@ import { validTrainRun } from '../simulation/train-numbers';
 type SignalWait = NonNullable<Consist['signalWait']>;
 
 function serviceConsists(s: GameState) {
-  return [
-    s.passenger?.consistId,
-    s.freight?.consistId,
-    s.express?.consistId,
-    s.goods?.consistId,
-  ].filter((id) => id !== undefined);
+  return SERVICES.map((id) => s[id]?.consistId).filter(
+    (id) => id !== undefined,
+  );
 }
 
 function invalidOffstage(s: GameState, c: Consist) {

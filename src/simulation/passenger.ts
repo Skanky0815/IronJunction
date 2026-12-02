@@ -17,6 +17,7 @@ import {
   type LocomotiveAssignment,
 } from './train-services';
 import { locate } from './track';
+import { exchangeMail, PASSENGER_POST } from './passenger-post';
 import { stopBoard } from './stop-markers';
 import {
   approachSignal,
@@ -35,7 +36,7 @@ export const passengerLabels = {
   approaching: 'Fährt bis zum Einfahrsignal',
   atSignal: 'Wartet auf Einfahrt',
   arriving: 'Fährt zum Bahnsteig',
-  boarding: 'Fahrgastwechsel am Bahnsteig',
+  boarding: 'Fahrgastwechsel und Postaustausch am Bahnsteig',
   departing: 'Fährt ab',
 };
 export const PASSENGER_COACHES = [
@@ -63,7 +64,7 @@ function createPassengerTrain(
     id: 'personenzug',
     offstage: 'east',
     movementMode: 'train',
-    vehicleIds: [locomotive.id, ...PASSENGER_COACHES],
+    vehicleIds: [locomotive.id, ...PASSENGER_COACHES, PASSENGER_POST],
     path: [{ edgeId: 'approachEast', direction: -1 }],
     head: 130,
     target: null,
@@ -167,7 +168,7 @@ function beginPassengerVisit(
   c: Consist,
   side: 'east' | 'west',
 ) {
-  c.vehicleIds = [p.locomotiveId, ...PASSENGER_COACHES];
+  c.vehicleIds = [p.locomotiveId, ...PASSENGER_COACHES, PASSENGER_POST];
   replenish(s.vehicles[p.locomotiveId]);
   for (const id of c.vehicleIds)
     s.vehicles[id].destination =
@@ -198,7 +199,8 @@ function arriveAtPlatform(
   recordArrival(s, 'passenger', c);
   p.dwellRemaining = PASSENGER_DWELL;
   setPhase(s, p, 'boarding');
-  c.status = 'Fahrgastwechsel';
+  c.status = 'Fahrgastwechsel und Postaustausch';
+  emit(s, `${who(s, p)}: ${exchangeMail(s, p)}`);
 }
 function approachHomeSignal(
   s: GameState,

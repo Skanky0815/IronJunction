@@ -240,22 +240,26 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 - Der automatische Lokführer verwendet dieselbe Fahrphysik und Sicherung wie Spielerfahrten. Signal-Haltanforderungen, Belegungen und Spielerfahrstraßen werden respektiert. Seine Stellwerksbedienung folgt dem gewählten manuellen oder automatischen Modus.
 - Die G8.1 und der gemeldete Abholzug können währenddessen nicht vom Spieler umgesteuert oder geteilt werden.
 - G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann.
-- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Fahrplan → Güterübergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
+- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Fahrplan → Übergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
 
 ## Personenverkehr mit der T11
 
-- Unter **Fahrplan → Personenverkehr** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
-- Sie hält 60 Betriebssekunden am Bahnsteig und fährt abwechselnd nach Westhafen (gerade Zugnummer, z. B. P 802) und Lindenau (ungerade, z. B. P 803).
+- Unter **Fahrplan → Personen** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
+- Hinter den Abteilwagen läuft ein Bahnpostwagen der Reichspost. Im Halt wird Post aus- und eingeladen; das Protokoll nennt die Mengen.
+- Sie hält 2 Betriebsminuten am Bahnsteig (Fahrgastwechsel und Postaustausch) und fährt abwechselnd nach Westhafen (gerade Zugnummer, z. B. P 802) und Lindenau (ungerade, z. B. P 803).
 - Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
 - Güter- und Personenzüge warten außerhalb aufeinander. Die T3 kann weiterhin räumlich getrennt rangieren.
 
 ## Durchgangsverkehr und Überholungen
 
-- Unter **Fahrplan → Durchgangsverkehr** setzt du einen Schnellzug (D, standardmäßig P 8 mit fünf Wagen) und einen Durchgangsgüterzug (Dg, standardmäßig G 10 mit neun Wagen) ein. Beide fahren im eingestellten Takt abwechselnd nach Westhafen (gerade Nummer, D 102, Dg 6702) und Lindenau (ungerade).
+- Unter **Fahrplan → Durchgang** setzt du einen Schnellzug (D, standardmäßig P 8 mit fünf Wagen) und einen Durchgangsgüterzug (Dg, standardmäßig G 10 mit neun Wagen) ein. Beide fahren im eingestellten Takt abwechselnd nach Westhafen (gerade Nummer, D 102, Dg 6702) und Lindenau (ungerade).
 - Beide halten in Falkenried nicht. Stehen Einfahr-, Ausfahr- und Blocksignale rechtzeitig auf Fahrt, fahren sie ohne Bremsen durch; das Vorsignal zeigt dann Fahrt erwarten.
 - Naht ein Schnellzug, fährt der Güterzug in ein freies Gleis der Gleisharfe (zuerst Gleis 2, dann 3 und 4), hält vor dem Gleissperrsignal und wartet, bis der Schnellzug durch ist. Danach fährt er über die Gruppenausfahrt weiter. Die Wartezeit steht im Zugmeldebuch als Verspätung.
 - Sind alle Harfengleise belegt, etwa durch abgestellte Wagen, fährt der Güterzug über Gleis 1 und der Schnellzug folgt ihm im Blockabstand. Halte also ein Harfengleis frei, wenn du Überholungen willst.
+- **Militärsonderzüge** (Msdz) lässt du im selben Reiter zu. Sie fahren nicht im Takt, sondern im gewählten mittleren Abstand mit wechselnden Lücken. 15 Betriebsminuten vorher meldet das Protokoll Zugnummer und Durchfahrzeit, und der Zug steht im Zugmeldebuch. Er hat Vorrang vor Güterzügen und überholt den Dg wie ein Schnellzug.
 - Im manuellen Stellwerk stellst du die Fahrstraßen selbst; der Zug wartet sonst vor dem Signal.
+- **Nachbarbahnhöfe**: Westhafen hat 3, Lindenau 2 Gleise. Ein ausfahrender Zug wird angeboten und nur angenommen, wenn dort ein Gleis frei ist; jeder angekommene Zug belegt es 8 bzw. 10 Betriebsminuten. Ist alles belegt, wartet der Zug am Ausfahrsignal. Die Belegung zeigt der Tooltip des Streckenblockfelds.
+- **Schlepptenderloks** (P 8, G 8.1, G 10, G 7.1) fahren mit dem Tender voran höchstens 45 km/h. Falkenried hat keine Drehscheibe; eine Übergabe mit Schlepptenderlok fährt nach dem Umsetzen langsamer aus.
 
 ## Zeit, Protokoll und Spielstände
 

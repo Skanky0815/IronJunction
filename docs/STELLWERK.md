@@ -344,7 +344,8 @@ Die Strecke nach **Westhafen** (Stellwerk **Bw**) und die nach **Lindenau** (Ste
 
 Regeln:
 
-- Fahrstraßen und Fahrten auf die Strecke holen die passende Erlaubnis automatisch ein. Der Nachbarbahnhof stimmt derzeit **immer** zu, wenn die Strecke frei ist. Eine Ablehnung durch den Nachbarn ist **geplant**.
+- Fahrstraßen und Fahrten auf die Strecke holen die passende Erlaubnis automatisch ein. Der Nachbarbahnhof stimmt zu, wenn die Strecke frei ist.
+- **Zugmeldung**: Für jede Zugfahrt hinaus bietet Falkenried den Zug an, und der Nachbar nimmt ihn nur an, wenn er ein Gleis frei hat (Westhafen 3, Lindenau 2). Ab der Annahme hält er das Gleis frei; nach der Rückmeldung bleibt der Zug dort 8 (Westhafen) bzw. 10 Betriebsminuten (Lindenau). Sind alle Gleise belegt, lässt sich keine Ausfahrstraße auf die Strecke stellen, und der Zug wartet mit Angabe, wann das nächste Gleis frei wird. Das Streckenblockfeld zeigt die Belegung im Tooltip.
 - Gegenfahrten erhalten nie gleichzeitig eine Erlaubnis.
 - Verlässt ein Zug die Grenze, bleibt der Block besetzt, bis nach **3 Betriebsminuten** der **Rückblock** des Nachbarbahnhofs eintrifft. Bis dahin warten Folge- und Gegenfahrten.
 - Einfahrende Besuchszüge geben den Block frei, sobald ihr letzter Wagen ihn verlassen hat.

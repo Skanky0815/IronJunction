@@ -2,7 +2,11 @@ import type { Consist, GameState, PassengerTraffic } from '../shared/types';
 import { occupancy } from '../simulation/track';
 import { shape } from './save-shape';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
-import { PASSENGER_COACHES as coachIds } from '../simulation/passenger';
+import {
+  PASSENGER_COACHES as coachIds,
+  PASSENGER_DWELL,
+} from '../simulation/passenger';
+import { PASSENGER_POST, POST_CARGO } from '../simulation/passenger-post';
 
 const passengerTemplate = {
   enabled: true,
@@ -56,13 +60,13 @@ function invalidSchedule(
     !['eastbound', 'westbound'].includes(p.direction) ||
     !passengerPhases.includes(p.phase) ||
     p.dwellRemaining < 0 ||
-    p.dwellRemaining > 60 ||
+    p.dwellRemaining > PASSENGER_DWELL ||
     p.cooldown < 0 ||
     p.cooldown > 2 ||
     !c ||
     !locomotiveAllowed(s.vehicles[p.locomotiveId], 'P') ||
     JSON.stringify(c.vehicleIds) !==
-      JSON.stringify([p.locomotiveId, ...coachIds])
+      JSON.stringify([p.locomotiveId, ...coachIds, PASSENGER_POST])
   );
 }
 
@@ -92,4 +96,7 @@ export function validatePassenger(s: GameState) {
       s.vehicles[id].load !== 3
     )
       throw Error('Ungültiger Personenwagen.');
+  const post = s.vehicles[PASSENGER_POST];
+  if (post.orderId !== null || post.cargo !== POST_CARGO)
+    throw Error('Ungültiger Bahnpostwagen.');
 }

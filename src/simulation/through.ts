@@ -41,7 +41,13 @@ import {
   sidingStop,
 } from './through-routes';
 import { itinerary, moveConflict } from './station-conflicts';
-import { decideSiding, overtakeAwaited } from './overtaking';
+import { decideSiding, overtakeAwaited, overtaker } from './overtaking';
+import {
+  clock,
+  SPECIAL_LEAD,
+  specialAnnounceAt,
+  specialGap,
+} from './special-trains';
 
 export const throughLabels: Record<ThroughPhase, string> = {
   scheduled: 'Wartet auf die nächste Fahrt',
@@ -55,14 +61,13 @@ export const throughLabels: Record<ThroughPhase, string> = {
 export const throughNames: Record<ThroughServiceId, string> = {
   express: 'Schnellzug',
   goods: 'Durchgangsgüterzug',
+  special: 'Militärsonderzug',
 };
-export const THROUGH_FIRST_RUN: Record<ThroughServiceId, number> = {
-  express: 300,
-  goods: 0,
-};
+const FIRST_RUN = { express: 300, goods: 0 };
 export const THROUGH_CONSISTS: Record<ThroughServiceId, string> = {
   express: 'schnellzug',
   goods: 'durchgangsgueterzug',
+  special: 'sonderzug',
 };
 type Front = ReturnType<typeof locate>;
 type Run = { s: GameState; service: ThroughServiceId; t: ThroughTraffic };
@@ -105,6 +110,12 @@ function createThroughTrain(
   return loco.id;
 }
 
+function firstDue(s: GameState, service: ThroughServiceId, t: ThroughTraffic) {
+  return service === 'special'
+    ? s.time + specialGap(s, t)
+    : s.time + FIRST_RUN[service];
+}
+
 function initialThrough(
   s: GameState,
   service: ThroughServiceId,
@@ -113,7 +124,7 @@ function initialThrough(
   return {
     enabled: true,
     interval: 1800,
-    nextDue: s.time + THROUGH_FIRST_RUN[service],
+    nextDue: s.time,
     availableAt: s.time,
     visit: 0,
     completedVisits: 0,
@@ -122,6 +133,7 @@ function initialThrough(
     phase: 'scheduled',
     siding: null,
     awaitVisit: 0,
+    awaitService: null,
     consistId: THROUGH_CONSISTS[service],
     locomotiveId,
     cooldown: 0,
@@ -142,25 +154,37 @@ export function configureThrough(
   if (!t) {
     t = initialThrough(s, service, createThroughTrain(s, service, assignment));
     s[service] = t;
-  } else t.nextDue = s.time + interval;
+  }
   t.enabled = enabled;
   t.interval = interval;
+  if (!consistOf(s, t).train) t.nextDue = firstDue(s, service, t);
+  if (service !== 'special' && t.visit > 0) t.nextDue = s.time + interval;
+  emit(s, scheduleMessage(s, service, t));
+}
+
+function scheduleMessage(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+) {
   const name = `${throughNames[service]} mit ${locomotiveShort(s.vehicles[t.locomotiveId])}`;
-  emit(
-    s,
-    enabled
-      ? `${name}: Takt ${interval / 60} Betriebsminuten.`
-      : `${name}: weitere Fahrten ausgesetzt.`,
-  );
+  if (!t.enabled) return `${name}: weitere Fahrten ausgesetzt.`;
+  if (service === 'special')
+    return `${name}: Sonderzüge im Mittel alle ${t.interval / 60} Betriebsminuten, Ankündigung ${SPECIAL_LEAD / 60} min vorher.`;
+  return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
 }
 
 function announce(run: Run, c: Consist) {
   if (c.train) return;
-  const direction = exitSide(run.t.direction);
-  announceTrain(run.s, run.service, c, direction, run.t.nextDue);
+  const { s, service, t } = run;
+  const direction = exitSide(t.direction);
+  const entry = announceTrain(s, service, c, direction, t.nextDue);
+  const to = direction === 'west' ? 'Westhafen' : 'Lindenau';
   emit(
-    run.s,
-    `${who(run)} nach ${direction === 'west' ? 'Westhafen' : 'Lindenau'} angeboten.`,
+    s,
+    service === 'special'
+      ? `${who(run)} nach ${to} angekündigt: Durchfahrt gegen ${clock(entry.plannedArrival!)}.`
+      : `${who(run)} nach ${to} angeboten.`,
   );
 }
 
@@ -173,12 +197,17 @@ function beginVisit(run: Run, c: Consist) {
     s.vehicles[id].destination =
       t.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
   t.visit++;
-  t.nextDue = nextSlot(t.nextDue, t.interval, s.time);
+  t.nextDue =
+    service === 'special'
+      ? s.time + specialGap(s, t)
+      : nextSlot(t.nextDue, t.interval, s.time);
   setPhase(run, 'approaching');
 }
 
 function startVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
+  if (service === 'special' && t.enabled && s.time >= specialAnnounceAt(t))
+    announce(run, c);
   if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;
   announce(run, c);
   decideSiding(s, service, t, c);
@@ -275,6 +304,7 @@ function finishVisit(run: Run, c: Consist) {
   t.direction = t.direction === 'westbound' ? 'eastbound' : 'westbound';
   t.siding = null;
   t.awaitVisit = 0;
+  t.awaitService = null;
   delete c.train;
   setPhase(run, 'scheduled');
   c.status = 'Außerhalb · nächste Fahrt';
@@ -302,8 +332,8 @@ function enterSiding(run: Run, c: Consist, front: Front) {
 function awaitOvertake(run: Run, c: Consist) {
   const { s, t } = run;
   if (overtakeAwaited(s, t)) {
-    const express = s.consists.find((x) => x.id === s.express?.consistId);
-    const name = trainLabel(express?.train) || throughNames.express;
+    const name =
+      trainLabel(overtaker(s, t)?.train) || throughNames[t.awaitService!];
     trafficWait(s, t, who(run), `Wartet auf Überholung durch ${name}.`);
     return;
   }

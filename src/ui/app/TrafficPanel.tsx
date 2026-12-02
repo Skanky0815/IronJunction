@@ -7,9 +7,9 @@ import { TrainQueue } from '../timetable/TrainQueue';
 import { TrainLog } from '../timetable/TrainLog';
 
 const tabs = [
-  ['freight', 'Güterübergabe'],
-  ['passenger', 'Personenverkehr'],
-  ['through', 'Durchgangsverkehr'],
+  ['freight', 'Übergabe'],
+  ['passenger', 'Personen'],
+  ['through', 'Durchgang'],
 ] as const;
 
 function TrafficTabs({ ctx }: { ctx: AppCtx }) {

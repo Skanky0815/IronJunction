@@ -86,8 +86,13 @@ describe('Wagenkatalog 1880–1920', () => {
     expect(vehicles['wagen-03']).toMatchObject({ length: 9.5, weight: 9.3 });
     expect(vehicles['wagen-06']).toMatchObject({ length: 10.3, weight: 10.1 });
     expect(visitingFleet(vehicles)['zug-wagen-6'].brakeCab).toBe(true);
-    for (const coach of Object.values(passengerFleet(vehicles)))
+    const { 'bahnpostwagen-1': post, ...coaches } = passengerFleet(vehicles);
+    for (const coach of Object.values(coaches))
       expect(coach).toMatchObject({ brakeCab: true, length: 12, weight: 17 });
+    expect(post).toMatchObject({
+      model: wagonClasses.find((c) => c.mark === 'Post')!.model,
+      cargo: 'Post',
+    });
     expect(() => wagonSpec('Unbekannt', false)).toThrow('Unbekannte');
   });
 });

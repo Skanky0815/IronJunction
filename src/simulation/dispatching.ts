@@ -2,7 +2,7 @@ import type { Consist, GameState, ServiceId } from '../shared/types';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
 import { trainLabel } from './train-numbers';
-import { serviceLines } from './train-services';
+import { SERVICE_NAMES, SERVICES, serviceLines } from './train-services';
 import { currentEntry, LATE_THRESHOLD } from './timetable';
 
 export type WaitingTrain = {
@@ -33,14 +33,8 @@ function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
   );
 }
 
-const serviceNames = {
-  passenger: 'Personenzug',
-  express: 'Schnellzug',
-  goods: 'Durchgangsgüterzug',
-};
-
 function fallbackLabel(s: GameState, service: ServiceId) {
-  if (service !== 'freight') return serviceNames[service];
+  if (service !== 'freight') return SERVICE_NAMES[service];
   return s.freight!.phase === 'collecting' ? 'Übergabelok' : 'Übergabezug';
 }
 
@@ -81,8 +75,7 @@ function compare(a: WaitingTrain, b: WaitingTrain) {
 }
 
 export function waitingTrains(s: GameState) {
-  return (['express', 'passenger', 'goods', 'freight'] as const)
-    .map((service) => waitingTrain(s, service))
+  return SERVICES.map((service) => waitingTrain(s, service))
     .filter((t): t is WaitingTrain => t !== null)
     .sort(compare);
 }

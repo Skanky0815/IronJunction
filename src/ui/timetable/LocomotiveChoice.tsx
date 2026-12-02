@@ -8,6 +8,7 @@ const serviceTitle = {
   freight: 'Übergaben',
   express: 'Schnellzüge',
   goods: 'Durchgangsgüterzüge',
+  special: 'Militärsonderzüge',
 };
 
 type Props = {

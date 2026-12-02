@@ -1,3 +1,4 @@
+import { SERVICES } from './train-services';
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
@@ -65,8 +66,6 @@ export function preparePoints(
 export function routeOperator(s: GameState, c: Consist) {
   return (
     s.interlockingMode === 'manual' &&
-    (['freight', 'passenger', 'express', 'goods'] as const).some(
-      (service) => s[service]?.consistId === c.id,
-    )
+    SERVICES.some((service) => s[service]?.consistId === c.id)
   );
 }

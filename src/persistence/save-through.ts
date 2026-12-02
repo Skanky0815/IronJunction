@@ -6,7 +6,7 @@ import type {
 } from '../shared/types';
 import { occupancy } from '../simulation/track';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
-import { serviceLines } from '../simulation/train-services';
+import { serviceLines, THROUGH_SERVICES } from '../simulation/train-services';
 import { throughWagonIds } from '../simulation/through-fleet';
 import { OVERTAKING_TRACKS } from '../simulation/through-routes';
 import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
@@ -53,7 +53,13 @@ function invalidTiming(t: ThroughTraffic) {
   );
 }
 
+function invalidAwait(t: ThroughTraffic) {
+  if (t.siding === null) return t.awaitService !== null || t.awaitVisit !== 0;
+  return !['express', 'special'].includes(t.awaitService as string);
+}
+
 function invalidSiding(service: ThroughServiceId, t: ThroughTraffic) {
+  if (invalidAwait(t)) return true;
   if (t.siding === null) return sidingPhases.includes(t.phase);
   if (t.siding === undefined) return true;
   return (
@@ -109,7 +115,7 @@ function outsideSiding(s: GameState, c: Consist, siding: string) {
 }
 
 export function validateThrough(s: GameState) {
-  for (const service of ['express', 'goods'] as const) {
+  for (const service of THROUGH_SERVICES) {
     const t = s[service];
     if (!t) continue;
     const c = s.consists.find((c) => c.id === t.consistId);

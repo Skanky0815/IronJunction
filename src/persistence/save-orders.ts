@@ -96,7 +96,9 @@ function validateOrder(s: GameState, order: CargoOrder, ordered: Set<string>) {
 
 export function validateOrders(s: GameState) {
   const ordered = new Set<string>();
-  const through = s.goods ? throughWagonIds('goods') : [];
+  const through = (['goods', 'special'] as const).flatMap((id) =>
+    s[id] ? throughWagonIds(id) : [],
+  );
   for (const order of s.orders) validateOrder(s, order, ordered);
   if (through.some((id) => ordered.has(id)))
     throw Error('Ungültiger Wagenauftrag.');

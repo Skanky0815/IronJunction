@@ -116,7 +116,8 @@ export type Vehicle = {
   weathering: number;
 };
 export type MovementMode = 'shunt' | 'train';
-export type TrainCategory = 'D' | 'E' | 'P' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
+export type TrainCategory =
+  'D' | 'E' | 'P' | 'Msdz' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
 export type TrainRun = { number: number; category: TrainCategory };
 export type TrainNumbers = {
   day: number;
@@ -124,8 +125,9 @@ export type TrainNumbers = {
   freight: number;
   express: number;
   goods: number;
+  special: number;
 };
-export type ThroughServiceId = 'express' | 'goods';
+export type ThroughServiceId = 'express' | 'goods' | 'special';
 export type ServiceId = 'passenger' | 'freight' | ThroughServiceId;
 export type TimetableEntry = {
   service: ServiceId;
@@ -282,6 +284,7 @@ export type ThroughTraffic = {
   phase: ThroughPhase;
   siding: string | null;
   awaitVisit: number;
+  awaitService: ThroughServiceId | null;
   consistId: string;
   locomotiveId: string;
   cooldown: number;
@@ -300,6 +303,8 @@ export type LineBlockState = {
   id: 'west' | 'east';
   direction: 'inbound' | 'outbound';
   returning: { consistId: string; releaseAt: number } | null;
+  accepted: string[];
+  arrivals: { label: string; until: number }[];
 };
 export type BlockPostState = { id: string; automatic: boolean };
 export type GameState = {
@@ -311,9 +316,10 @@ export type GameState = {
   freight?: FreightTraffic;
   express?: ThroughTraffic;
   goods?: ThroughTraffic;
+  special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 31;
+  version: 32;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

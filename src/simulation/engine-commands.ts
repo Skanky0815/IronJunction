@@ -1,5 +1,5 @@
 import { setBlockPostMode } from './engine-block-commands';
-import type { Command, Consist, GameState } from '../shared/types';
+import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
 import { givePrecedence } from './dispatching';
@@ -57,7 +57,7 @@ let globalTable: GlobalHandlers | undefined;
 let consistTable: ConsistHandlers | undefined;
 function newAssignment(
   s: GameState,
-  service: 'passenger' | 'freight' | 'express' | 'goods',
+  service: ServiceId,
   model: string | undefined,
 ) {
   return model && !s[service] ? classAssignment(s, model) : undefined;

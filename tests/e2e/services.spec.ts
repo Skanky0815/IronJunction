@@ -107,7 +107,7 @@ test('timetable lists the train sequence and lets the dispatcher give precedence
   await page
     .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
     .click();
-  await page.getByRole('tab', { name: 'Personenverkehr' }).click();
+  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   await page
     .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
     .click();
@@ -136,7 +136,7 @@ test('timetable lets the player choose and change the service locomotive', async
   await ready(page);
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Personenverkehr' }).click();
+  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   const choice = page.getByLabel('Lok für Personenzüge');
   await choice.selectOption('Preußische P 8');
   await page
@@ -148,7 +148,7 @@ test('timetable lets the player choose and change the service locomotive', async
   );
   await choice.selectOption('Preußische T 9.3');
   await expect(choice).toHaveValue('Preußische T 9.3');
-  await page.getByRole('button', { name: 'Fahrzeuge 11', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrzeuge 12', exact: true }).click();
   await expect(
     page.getByRole('button', { name: /Tenderlok T 9.3 K.P.E.V. T 9.3 · 7201/ }),
   ).toBeVisible();
@@ -236,7 +236,7 @@ test('through traffic tab sets up an express and a through goods train', async (
   await ready(page);
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Durchgangsverkehr' }).click();
+  await page.getByRole('tab', { name: 'Durchgang', exact: true }).click();
   await page
     .getByRole('button', { name: 'Schnellzug P 8 einsetzen', exact: true })
     .click();
@@ -255,6 +255,18 @@ test('through traffic tab sets up an express and a through goods train', async (
   const queue = page.getByRole('region', { name: 'Zugfolge', exact: true });
   await expect(queue.locator('.queue-row')).toHaveCount(1);
   await expect(queue).toContainText('Durchgangsgüterzug');
+  await page
+    .getByRole('button', {
+      name: 'Militärsonderzug G 8.1 einsetzen',
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByLabel('Mittlerer Abstand Militärsonderzug'),
+  ).toHaveValue('3600');
+  await expect(
+    page.getByRole('region', { name: 'Militärsonderzug (Msdz)' }),
+  ).toContainText('Noch kein Sonderzug angekündigt.');
   await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
   await expect(
     page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),

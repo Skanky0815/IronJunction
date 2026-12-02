@@ -13,6 +13,8 @@ import {
   serviceTrain,
 } from '../simulation/train-services';
 import { locomotiveShort } from '../simulation/locomotive-classes';
+import { clock, SPECIAL_INTERVALS } from '../simulation/special-trains';
+import { currentEntry } from '../simulation/timetable';
 import {
   AssignedLocomotive,
   LocomotiveSelect,
@@ -25,6 +27,10 @@ type ServiceProps = {
   command: CommandFn;
 };
 const INTERVALS = [900, 1800, 3600, 7200];
+const intervalsFor = (service: ThroughServiceId) =>
+  service === 'special' ? SPECIAL_INTERVALS : INTERVALS;
+const intervalLabel = (service: ThroughServiceId) =>
+  service === 'special' ? 'Mittlerer Abstand' : 'Takt';
 
 function schedule(
   service: ThroughServiceId,
@@ -61,15 +67,15 @@ function ThroughControls({ service, t, command }: ControlProps) {
     <>
       <ThroughEnabled service={service} t={t} command={command} />
       <label>
-        Takt{' '}
+        {intervalLabel(service)}{' '}
         <select
-          aria-label={`Takt ${throughNames[service]}`}
+          aria-label={`${intervalLabel(service)} ${throughNames[service]}`}
           value={t.interval}
           onChange={(e) =>
             command(schedule(service, t, { interval: Number(e.target.value) }))
           }
         >
-          {INTERVALS.map((value) => (
+          {intervalsFor(service).map((value) => (
             <option key={value} value={value}>
               {value / 60} Betriebsminuten
             </option>
@@ -103,6 +109,20 @@ function ThroughStatus({ state, service }: Omit<ServiceProps, 'command'>) {
   );
 }
 
+function nextRun(
+  state: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+) {
+  if (service !== 'special')
+    return `Nächster Termin: ${Math.ceil(Math.max(0, t.nextDue - state.time))} s`;
+  const train = serviceTrain(state, service);
+  const entry = train && currentEntry(state, service, { train });
+  if (!entry || entry.plannedArrival === null)
+    return 'Noch kein Sonderzug angekündigt.';
+  return `Angekündigt: ${trainLabel(train)} · Durchfahrt gegen ${clock(entry.plannedArrival)}`;
+}
+
 function ActiveThrough({ state, service, command }: ServiceProps) {
   const t = state[service]!;
   return (
@@ -114,7 +134,7 @@ function ActiveThrough({ state, service, command }: ServiceProps) {
           Fahrt {t.visit} · {t.completedVisits} abgeschlossen
           {service === 'goods' && ` · ${t.overtakes} Überholungen`}
           <br />
-          Nächster Termin: {Math.ceil(Math.max(0, t.nextDue - state.time))} s
+          {nextRun(state, service, t)}
         </p>
       </section>
       <ThroughStatus state={state} service={service} />
@@ -136,7 +156,7 @@ function EnableThrough({ service, command }: Omit<ServiceProps, 'state'>) {
             type: 'throughSchedule',
             service,
             enabled: true,
-            interval: 1800,
+            interval: service === 'special' ? 3600 : 1800,
             locomotiveModel: model,
           })
         }
@@ -180,12 +200,15 @@ export function ThroughPanel({
       <span className="type-pill">DURCHGANGSVERKEHR · OHNE HALT</span>
       <h2>Durchfahrende Züge</h2>
       <p className="panel-description">
-        Schnellzüge und Durchgangsgüterzüge fahren ohne Halt durch Falkenried.
-        Naht ein Schnellzug, fährt der Güterzug in ein freies Gleis der
-        Gleisharfe und wartet dort, bis er überholt wurde.
+        Schnellzüge, Durchgangsgüterzüge und Militärsonderzüge fahren ohne Halt
+        durch Falkenried. Sonderzüge kommen außerplanmäßig und werden 15
+        Betriebsminuten vorher angekündigt. Naht ein Schnellzug oder Sonderzug,
+        fährt der Güterzug in ein freies Gleis der Gleisharfe und wartet dort,
+        bis er überholt wurde.
       </p>
       <ThroughService state={state} service="express" command={command} />
       <ThroughService state={state} service="goods" command={command} />
+      <ThroughService state={state} service="special" command={command} />
       <p className="subtle">
         Durchfahrten brauchen Fahrt zeigende Einfahr-, Ausfahr- und
         Blocksignale. Im manuellen Stellwerk stellst du die Fahrstraßen. Steht

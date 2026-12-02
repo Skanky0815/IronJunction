@@ -211,13 +211,13 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   await page
     .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
     .click();
   await expect(page.getByLabel('Personenzugtakt')).toHaveValue('900');
   await page.getByLabel('Personenzugtakt').selectOption('600');
-  await page.getByRole('button', { name: 'Fahrzeuge 11', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrzeuge 12', exact: true }).click();
   await page
     .getByRole('button', { name: /Tenderlok T 11 K.P.E.V. T 11/ })
     .click();
@@ -233,7 +233,7 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
   await saveCurrent(page);
   await loadSaved(page);
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   await expect(page.getByLabel('Personenzugtakt')).toHaveValue('600');
 });
 

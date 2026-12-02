@@ -1,3 +1,4 @@
+import { NEIGHBOURS } from '../simulation/neighbours';
 import type {
   Consist,
   GameState,
@@ -15,6 +16,25 @@ import {
 import { consistLength, pathLength } from '../simulation/track';
 import { brakingDistance, speedLimit } from '../simulation/motion';
 import { reservationTemplate, shape } from './save-shape';
+
+function invalidNeighbour(s: GameState, line: LineBlockState) {
+  const n = NEIGHBOURS[line.id];
+  return (
+    !Array.isArray(line.accepted) ||
+    !Array.isArray(line.arrivals) ||
+    new Set(line.accepted).size !== line.accepted.length ||
+    line.accepted.some((id) => !s.consists.some((c) => c.id === id)) ||
+    !line.arrivals.every(
+      (a) =>
+        shape(a, { label: '', until: 0 }) &&
+        a.until > s.time - 1e-6 &&
+        a.until <= s.time + n.dwell + 1e-6,
+    ) ||
+    line.accepted.length + line.arrivals.length > n.tracks ||
+    (line.returning !== null &&
+      !line.accepted.includes(line.returning.consistId))
+  );
+}
 
 function invalidReturning(s: GameState, line: LineBlockState) {
   const r = line.returning!,
@@ -42,9 +62,11 @@ export function validateLineBlocks(s: GameState) {
   for (const line of s.lineBlocks) {
     if (
       !['inbound', 'outbound'].includes(line.direction) ||
-      Object.keys(line).sort().join() !== 'direction,id,returning'
+      Object.keys(line).sort().join() !==
+        'accepted,arrivals,direction,id,returning'
     )
       throw Error('Ungültiger Streckenblock.');
+    if (invalidNeighbour(s, line)) throw Error('Ungültiger Nachbarbahnhof.');
     if (line.returning === null) continue;
     if (invalidReturning(s, line)) throw Error('Ungültiger Rückblock.');
   }

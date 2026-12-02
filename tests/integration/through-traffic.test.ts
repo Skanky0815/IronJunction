@@ -144,13 +144,20 @@ describe('Durchfahrende Züge', () => {
       requestFreight(s);
       configureThrough(s, 'goods', true, 1800);
       configureThrough(s, 'express', true, 1800);
+      configureThrough(s, 'special', true, 3600);
+      const fleet = Object.keys(s.vehicles).length;
       for (let i = 0; i < 3 * 3600 * 20; i++) {
         tick(s);
         if (i % 200 === 0) expect(noOverlaps(s)).toBe(true);
       }
+      expect(Object.keys(s.vehicles)).toHaveLength(fleet);
+      expect(s.special!.completedVisits).toBeGreaterThanOrEqual(1);
+      expect(s.passenger!.stops).toBeGreaterThanOrEqual(
+        s.passenger!.completedVisits,
+      );
       expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(8);
       expect(s.express!.completedVisits).toBeGreaterThanOrEqual(5);
-      expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(5);
+      expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(4);
       expect(s.freight!.phase).toBe('waiting');
       expect(validateSave(structuredClone(s))).toEqual(s);
     },
