@@ -36,7 +36,6 @@
 }
 .topbar nav .nav-primary {
   display: flex;
-  margin-right: 10px;
 }
 .topbar nav button {
   position: relative;
@@ -53,7 +52,7 @@
 }
 .topbar nav button.active {
   color: var(--green);
-  font-weight: 650;
+  text-shadow: 0 0 0.6px currentColor;
 }
 .topbar nav button.active::after {
   content: '';
@@ -123,9 +122,6 @@
   .topbar nav button svg {
     width: 18px;
     height: 18px;
-  }
-  .topbar nav .nav-primary {
-    margin-right: 6px;
   }
   .nav-count {
     display: none;

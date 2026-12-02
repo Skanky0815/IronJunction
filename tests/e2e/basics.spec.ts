@@ -542,9 +542,17 @@ test('main navigation marks the current area, also after leaving the interlockin
   await ready(page);
   const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
   const current = nav.locator('[aria-current="page"]');
+  const layout = () =>
+    nav
+      .getByRole('button')
+      .evaluateAll((items) =>
+        items.map((b) => b.getBoundingClientRect().left).join(' '),
+      );
   await expect(current).toHaveText(/Fahrzeuge/);
+  const before = await layout();
   await nav.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await expect(current).toHaveText('Stellwerke');
+  expect(await layout()).toBe(before);
   await nav.getByRole('button', { name: 'Aufträge', exact: true }).click();
   await expect(current).toHaveText('Aufträge');
   await nav.getByRole('button', { name: 'Stellwerke', exact: true }).click();
