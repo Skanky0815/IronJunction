@@ -1,19 +1,19 @@
 import type { CargoOrder, Consist, GameState, Vehicle } from '../shared/types';
 import { occupancy } from './track';
+import { cargoWork } from './wagon-classes';
 
 export function orderFor(v: Vehicle): CargoOrder {
-  const open = v.model.startsWith('Om'),
-    unloading = v.load > 0;
-  const duration = unloading ? 60 : open ? 90 : 120;
+  const work = cargoWork(v);
+  if (!work) throw Error(`Für ${v.model} gibt es keine Wagenaufträge.`);
   return {
     id: `A-${v.id}`,
     vehicleId: v.id,
-    site: open ? 'mine' : 'saw',
-    operation: unloading ? 'unload' : 'load',
-    commodity: unloading ? 'Stückgut' : open ? 'Schotter' : 'Holz',
-    amount: unloading ? 8 : open ? 15 : 12,
-    duration,
-    remaining: duration,
+    site: work.site,
+    operation: v.load > 0 ? 'unload' : 'load',
+    commodity: work.commodity,
+    amount: work.amount,
+    duration: work.duration,
+    remaining: work.duration,
     phase: 'pending',
   };
 }

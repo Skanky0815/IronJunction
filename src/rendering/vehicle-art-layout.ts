@@ -154,7 +154,7 @@ export function vehicleArtKey(
     return null;
   }
   if (vehicle.kind !== 'wagon') return null;
-  if (vehicle.model.startsWith('Om')) return 'open';
+  if (vehicle.model.startsWith('Om ·')) return 'open';
   if (vehicle.model.startsWith('G ·')) return 'g10';
   return null;
 }

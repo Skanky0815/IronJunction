@@ -1,5 +1,6 @@
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { orderFor, cargoReason } from '../simulation/cargo';
+import { wagonClass } from '../simulation/wagon-classes';
 
 function invalidAssignment(
   v: Vehicle | undefined,
@@ -34,7 +35,7 @@ function tamperedOrder(v: Vehicle, order: CargoOrder) {
 }
 
 function validateProgress(v: Vehicle, order: CargoOrder) {
-  if (order.operation === 'unload' && v.model.startsWith('Om'))
+  if (order.operation === 'unload' && !wagonClass(v.model)?.unload)
     throw Error('Unpassende Wagenbauart für Auftrag.');
   if (order.phase === 'pending' && order.remaining !== order.duration)
     throw Error('Ungültiger Auftragsfortschritt.');

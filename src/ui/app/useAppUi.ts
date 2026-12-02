@@ -67,6 +67,7 @@ function usePanels() {
     [mapScale, setMapScale] = useState(100),
     [toast, setToast] = useState(''),
     [help, setHelp] = useState(false),
+    [catalog, setCatalog] = useState(false),
     [logOpen, setLogOpen] = useState(false);
   return {
     optionsOpen,
@@ -79,6 +80,8 @@ function usePanels() {
     setToast,
     help,
     setHelp,
+    catalog,
+    setCatalog,
     logOpen,
     setLogOpen,
   };

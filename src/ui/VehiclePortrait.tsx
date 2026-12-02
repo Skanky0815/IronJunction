@@ -14,7 +14,7 @@ const portraits: Record<string, string> = {
   g10: new URL('../rendering/assets/g10-side.png', import.meta.url).href,
 };
 
-function CssTrain({ vehicle }: { vehicle: Vehicle }) {
+function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
   const tender = !!locomotiveClass(vehicle.model)?.tender;
   return (
     <div
@@ -31,7 +31,11 @@ function CssTrain({ vehicle }: { vehicle: Vehicle }) {
   );
 }
 
-export function VehiclePortrait({ vehicle }: { vehicle: Vehicle }) {
+export function VehiclePortrait({
+  vehicle,
+}: {
+  vehicle: Pick<Vehicle, 'model' | 'kind'>;
+}) {
   const key = vehicleArtKey(vehicle);
   const src = key ? portraits[key] : undefined;
   const [failedSource, setFailedSource] = useState('');

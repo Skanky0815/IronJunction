@@ -2,6 +2,7 @@ import {
   BookOpen,
   Building2,
   CalendarClock,
+  Library,
   CircleHelp,
   Download,
   Radio,
@@ -94,6 +95,10 @@ function SecondaryTabs({ ctx }: { ctx: AppCtx }) {
         <CalendarClock size={15} />
         Fahrplan
       </TabButton>
+      <button onClick={() => ctx.ui.panels.setCatalog(true)}>
+        <Library size={15} />
+        Katalog
+      </button>
       <TabButton ctx={ctx} tab="auftraege">
         <Truck size={15} />
         Aufträge

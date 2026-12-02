@@ -182,6 +182,10 @@ Die Simulation läuft im Worker in festen 50-ms-Schritten und veröffentlicht na
 
 `locomotive-classes.ts` führt T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8 mit Schlüssel, Stammnummer, Bauart (Tender- oder Schlepptenderlok), freigegebenen Gattungen und Fahrzeugdaten. `locomotive-assignment.ts` vergibt Fahrzeug-ID (`<schlüssel>-NN`) und Betriebsnummer je Bauart eindeutig und tauscht die Lok einer Leistung (`assignLocomotive`), solange der Zug außerhalb wartet; die bisherige Lok wird dabei aus dem Bestand genommen. `passengerSchedule` und `requestFreight` nehmen beim Einrichten optional eine Bauart an. Bauarten ohne freigegebenes Kartenbild zeichnet `world-view-vehicle-fallback.ts` prozedural und maßstäblich zur Fahrzeuglänge.
 
+### Wagenkatalog und Fahrzeugkatalog (#15)
+
+`wagon-classes.ts` mit `wagon-classes-goods.ts` und `wagon-classes-passenger.ts` führt je Gattung eine Wagenbauart (Gattungszeichen, Baujahr, Achsen, Länge, Eigengewicht, Ladegewicht oder Sitzplätze, Ladegüter, Bremserhaus, Infotext, gekennzeichnete Annahmen). Bauarten im Fahrzeugbestand sind über `model` zugeordnet. Wagenaufträge (`orderFor`) und ihre Spielstandprüfung lesen Ladestelle, Gut, Menge und Dauer aus `load`/`unload` der Bauart statt aus dem Modellnamen. Ist das Bremserhaus wahlweise (`cab: 'optional'`), liefert `cabVariant` die Fassung mit Bremserhaus als Variante derselben Bauart. Der Fahrzeugkatalog (`src/ui/catalog/`) ist ein Dialog mit Reitern Loks · G/P/T und Wagen · Güter/Person; er zeigt Seitenansicht (freigegebenes Bild oder vereinfachte Darstellung), Infotext und technische Daten und schaltet Bremserhaus-Varianten um.
+
 ## Fachliche Leitplanken
 
 Verbindliche Detailregeln der Simulation und Bedienung. Änderungen an diesen Regeln sind Designentscheidungen und gehören zusätzlich in ein ADR unter `docs/adr/`.

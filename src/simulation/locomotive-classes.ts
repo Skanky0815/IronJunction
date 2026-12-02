@@ -16,6 +16,9 @@ export type LocomotiveClass = {
   maxSpeed: number;
   fuel: number;
   water: number;
+  axles: string;
+  since: number;
+  info: string;
 };
 
 type Identity = Pick<
@@ -53,6 +56,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 40,
     fuel: 1000,
     water: 4000,
+    axles: 'C n2t',
+    since: 1881,
+    info: 'Dreiachsige Tenderlok für den Verschub und leichte Nebenbahnen. In Falkenried die Rangierlok, die Wagen zustellt, abholt und an die Ladestellen bringt.',
   }),
   steam(tank('T 9.3', 't93', '7201'), {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
@@ -63,6 +69,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 65,
     fuel: 2000,
     water: 6000,
+    axles: "1'C n2t",
+    since: 1901,
+    info: 'Kräftige Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse fährt sie in beiden Richtungen gleich gut und braucht keine Drehscheibe.',
   }),
   steam(tank('T 11', 't11', '7510'), {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
@@ -73,6 +82,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 80,
     fuel: 2500,
     water: 7400,
+    axles: "1'C n2t",
+    since: 1903,
+    info: 'Tenderlok für den Personenverkehr, ursprünglich für die Berliner Stadtbahn gebaut. Schnell beschleunigend und für Wendezüge ohne Drehen geeignet.',
   }),
   steam(tender('G 7.1', 'g71', '4419'), {
     categories: ['Ng', 'Üb', 'Lz'],
@@ -83,6 +95,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 45,
     fuel: 5000,
     water: 12000,
+    axles: 'D n2',
+    since: 1893,
+    info: 'Vierfach gekuppelte Güterzuglok mit Schlepptender. Um 1920 vor allem im Nahgüterzug- und Übergabedienst eingesetzt.',
   }),
   steam(tender('G 8.1', 'g8', '5159'), {
     categories: ['Dg', 'Ng', 'Üb', 'Lz'],
@@ -93,6 +108,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 55,
     fuel: 7000,
     water: 16500,
+    axles: 'D h2',
+    since: 1913,
+    info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
   }),
   steam(tender('G 10', 'g10', '5401'), {
     categories: ['Dg', 'Ng', 'Üb', 'Lz'],
@@ -103,6 +121,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 60,
     fuel: 7000,
     water: 16500,
+    axles: 'E h2',
+    since: 1910,
+    info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
   }),
   steam(tender('P 8', 'p8', '2401'), {
     categories: ['D', 'E', 'P', 'Eg', 'Lz'],
@@ -113,6 +134,9 @@ export const locomotiveClasses: LocomotiveClass[] = [
     maxSpeed: 100,
     fuel: 7000,
     water: 21500,
+    axles: "2'C h2",
+    since: 1906,
+    info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
   }),
 ];
 
@@ -143,4 +167,10 @@ export function replenish(vehicle: Vehicle) {
 
 export function classesFor(category: TrainCategory) {
   return locomotiveClasses.filter((c) => c.categories.includes(category));
+}
+
+export type LocomotiveGroup = 'G' | 'P' | 'T';
+
+export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
+  return c.short.charAt(0) as LocomotiveGroup;
 }

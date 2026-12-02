@@ -184,3 +184,28 @@ Lokdaten nach den Infoboxen der jeweiligen Wikipedia-Artikel (Sekundärquelle, i
 ### Offene Punkte
 
 Wortlaut der FV 1907 bzw. einer Ausgabe um 1921, BO 1904 § 66, Spalten des Zugmeldebuchs, Primärbeleg der Gattungskürzel für 1920 und Gesamtachsstände von G 10 und P 8 mit Tender.
+
+## Wagenbauarten 1880–1920 (#15)
+
+Je Gattung eine typische Bauart; die Daten stehen im Fahrzeugkatalog des Spiels (`wagon-classes-goods.ts`, `wagon-classes-passenger.ts`). Kennzeichnung wie oben; im Katalog sind Annahmen sichtbar markiert.
+
+### Güterwagen
+
+Quellen: Röll Bd. VI, „Güterwagen“ S. 17–36, „Kalkwagen“ S. 318–320, „Kesselwagen“ S. 349–354 ([archive.org](https://archive.org/details/enzyklopdiedes06rl)); Röll Bd. IX, „Selbstentladewagen“ S. 25–28; [Güterwagen der Verbandsbauart](https://de.wikipedia.org/wiki/G%C3%BCterwagen_der_Verbandsbauart); [Gattungszeichen deutscher Eisenbahnwagen](https://de.wikipedia.org/wiki/Gattungszeichen_deutscher_Eisenbahnwagen); [Normalie (Eisenbahn)](<https://de.wikipedia.org/wiki/Normalie_(Eisenbahn)>); [Begleitwagen](https://de.wikipedia.org/wiki/Begleitwagen); [Liste bayerischer Güterwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen).
+
+- **Bezeichnungen:** Für die Zeit bis 1920 gelten die preußischen Gattungszeichen (eingeführt um 1890) und die Verbands-Musterblätter A1–A11 (ab 1910). „G 10“, „Om 12“, „R 10“ oder „SS 15“ sind Bauartnummern der Deutschen Bundesbahn ab 1951; Gattungsbezirke mit Städtenamen gibt es erst ab 1921/22 (**belegt**). Das Zeichen R gilt erst ab 1914, H für Langholz erst ab 1924, davor HH für das Wagenpaar (**belegt**).
+- **Ladegewichte:** üblich 15 t; ältere Wagen 10 oder 12,5 t, offene Massengutwagen ab etwa 1905 bis 20 t. Ein Wagen durfte nach den Technischen Vereinbarungen höchstens 3,6 t je Meter Länge über Puffer wiegen (Röll Bd. VI S. 21–22, **belegt**); der Katalogtest prüft diese Grenze.
+- **Zuordnung der Güter** (Röll Bd. VI S. 19, **belegt**): gedeckt für nässe- und diebstahlgefährdetes Gut, offen für Kohle, Koks, Erz und Ziegel, Rungen- und Schienenwagen für Bretter, Schienen und Fahrzeuge, Klappdeckelwagen für losen Kalk, Kesselwagen für Öl, Teer, Spiritus und Wein, Kühlwagen für Bier, Fleisch, Fisch und Milch.
+- **Privatwagen:** Kessel-, Bier- und Kühlwagen waren überwiegend Privatwagen; eine einheitliche Kühlwagenbauart gab es nicht (**belegt**).
+- **Bremserhaus:** Etwa ein Drittel der Güterwagen hatte eine Spindelbremse; fast alle Bauarten gab es mit und ohne Bremserhaus, der Wagen mit Bremserhaus ist etwa 0,7 m länger und 0,5–1,3 t schwerer (**belegt**). Im Katalog ist das Bremserhaus eine Variante derselben Bauart; belegt sind beide Fassungen bei Ommk (Länge), HH und Kr. Sonst rechnet das Spiel mit +0,7 m und +0,8 t (**Annahme**). Schienenwagen A11 hatten nie, SSml A3 immer ein Bremserhaus (**belegt**).
+- **Annahmen:** Eigengewichte von Ommk (A10), Sml (A11), V (A8), Kühl-, Selbstentlade- und Arbeitswagen sowie die Maße von Selbstentlade-, Kessel- und Arbeitswagen; das Merkbuch der preußisch-hessischen Staatsbahnen von 1915 war online nicht verfügbar.
+- **Bestandswagen im Spiel:** Der gedeckte Wagen entspricht A2 ohne Bremse (9,6 m, 9,3 t, 15 t). Der offene Wagen ist A1 nachempfunden, im Spiel aber 8,5 m und 7,8 t statt 8,8 m und 8,5 t; die Abweichung bleibt bis zu den Fahrzeugvarianten bestehen, damit Fahrzeugpositionen erhalten bleiben. Der gedeckte Wagen holt im Spiel weiterhin Holz am Sägewerk, obwohl Schnittholz vorbildgerecht eher auf Rungenwagen reiste (**Vereinfachung**).
+
+### Personenzugwagen
+
+Quellen: Röll Bd. VIII, „Personenwagen“ S. 17–33 und 61 f., „Postbeförderung“ S. 99 f., „Postwagen“ S. 106–108; Röll Bd. V, „Gepäckwagen“ S. 302–305; [Abteilwagen](https://de.wikipedia.org/wiki/Abteilwagen); [Gepäckwagen](<https://de.wikipedia.org/wiki/Gep%C3%A4ckwagen_(Eisenbahnwagen)>); [Bahnpostwagen](https://de.wikipedia.org/wiki/Bahnpostwagen); [Wagenklasse](https://de.wikipedia.org/wiki/Wagenklasse); Vortrag „Preußische Personenwagen“ des MIST4 (2011, nach EFA 6.1, Konrad und Cohausz), [PDF](https://www.mist-4.de/archiv/2011-07-vortrag-preuss-personenwagen.pdf).
+
+- Ab 1883/84 baute Preußen dreiachsige Abteilwagen nach Normalien; zwei- und dreiachsige Wagen liefen um 1912 nur noch in Personenzügen und auf Nebenbahnen, Schnellzüge führten Drehgestellwagen (Röll Bd. VIII S. 21 f., **belegt**). D-Züge ab 1892, Eilzüge ab 1907 (**belegt**).
+- Klassenfarben: I gelb, später grün mit gelber Umrandung; II grün; III braun; IV grau; Packwagen braun (**wahrscheinlich**). Die IV. Klasse bestand in Preußen von 1852 bis 1928 (**belegt**).
+- Bahnpostwagen gehörten der Reichspost; die Bahn beförderte und rangierte sie unentgeltlich (**belegt**). Für Nebenbahnen gab es bahneigene Gepäck-/Postwagen (Röll Bd. V S. 305, **belegt**).
+- Die meisten Maße und Massen stammen aus dem MIST4-Vortrag (**wahrscheinlich**). Ohne Beleg: Masse des AB3, Sitzplätze des B3 und alle Zahlen des Bahnpostwagens (**Annahme**). Die drei Wagen des Spiel-Personenzugs behalten ihre einheitlichen 12 m und 17 t; das Vorbild des C3 hat 11,3 m und 16,9 t.

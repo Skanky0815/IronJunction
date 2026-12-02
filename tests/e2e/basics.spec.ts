@@ -434,3 +434,34 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   await vehicles.getByText('Tastatur', { exact: true }).click();
   await expect(vehicles).toContainText('Kapitel „Tastatur“');
 });
+
+test('vehicle catalog dialog shows groups, details and brake cab variants', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Katalog', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
+  await expect(dialog.getByRole('tab')).toHaveText([
+    'Loks · G',
+    'Loks · P',
+    'Loks · T',
+    'Wagen · Güter',
+    'Wagen · Person',
+  ]);
+  await dialog.getByRole('tab', { name: 'Loks · P' }).click();
+  const detail = dialog.locator('.catalog-detail');
+  await expect(detail.getByRole('heading')).toHaveText('P 8');
+  await expect(detail).toContainText('100 km/h');
+  await dialog.getByRole('tab', { name: 'Wagen · Güter' }).click();
+  await dialog.getByRole('button', { name: /^Ommk/ }).click();
+  await expect(detail).toContainText('9,1 m');
+  await dialog.getByRole('radio', { name: 'mit Bremserhaus' }).click();
+  await expect(detail).toContainText('9,8 m');
+  await expect(detail).toContainText('10,8 t (Annahme)');
+  await dialog.getByRole('tab', { name: 'Wagen · Person' }).click();
+  await dialog.getByRole('button', { name: /^C3/ }).click();
+  await expect(detail.locator('img')).toHaveAttribute('src', /c3-side/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
