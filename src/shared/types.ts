@@ -118,8 +118,15 @@ export type Vehicle = {
 export type MovementMode = 'shunt' | 'train';
 export type TrainCategory = 'D' | 'E' | 'P' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
 export type TrainRun = { number: number; category: TrainCategory };
-export type TrainNumbers = { day: number; passenger: number; freight: number };
-export type ServiceId = 'passenger' | 'freight';
+export type TrainNumbers = {
+  day: number;
+  passenger: number;
+  freight: number;
+  express: number;
+  goods: number;
+};
+export type ThroughServiceId = 'express' | 'goods';
+export type ServiceId = 'passenger' | 'freight' | ThroughServiceId;
 export type TimetableEntry = {
   service: ServiceId;
   number: number;
@@ -255,6 +262,31 @@ export type PassengerTraffic = {
   cooldown: number;
   waitReason: string;
 };
+export type ThroughPhase =
+  | 'scheduled'
+  | 'approaching'
+  | 'atSignal'
+  | 'passing'
+  | 'entering'
+  | 'overtaking'
+  | 'leaving';
+export type ThroughTraffic = {
+  enabled: boolean;
+  interval: number;
+  nextDue: number;
+  availableAt: number;
+  visit: number;
+  completedVisits: number;
+  overtakes: number;
+  direction: 'westbound' | 'eastbound';
+  phase: ThroughPhase;
+  siding: string | null;
+  awaitVisit: number;
+  consistId: string;
+  locomotiveId: string;
+  cooldown: number;
+  waitReason: string;
+};
 export type PreparedRoute = {
   id: string;
   signalId: string;
@@ -277,9 +309,11 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
+  express?: ThroughTraffic;
+  goods?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 30;
+  version: 31;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -313,6 +347,13 @@ export type Command =
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';
+      enabled: boolean;
+      interval: number;
+      locomotiveModel?: string;
+    }
+  | {
+      type: 'throughSchedule';
+      service: ThroughServiceId;
       enabled: boolean;
       interval: number;
       locomotiveModel?: string;

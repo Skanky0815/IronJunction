@@ -26,9 +26,9 @@ export function locomotiveChangeAllowed(s: GameState, service: ServiceId) {
   const t = s[service]!;
   const c = s.consists.find((c) => c.id === t.consistId);
   if (!c?.offstage) return false;
-  return service === 'passenger'
-    ? t.phase === 'scheduled'
-    : ['scheduled', 'waiting', 'complete'].includes(t.phase);
+  return service === 'freight'
+    ? ['scheduled', 'waiting', 'complete'].includes(t.phase)
+    : t.phase === 'scheduled';
 }
 
 export function assignLocomotive(

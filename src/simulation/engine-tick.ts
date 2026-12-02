@@ -3,6 +3,7 @@ import { tickLineBlocks } from './line-blocks';
 import { tickJourneys } from './journeys';
 import { tickReversals } from './journey-reversal';
 import { tickPassenger } from './passenger';
+import { tickThrough } from './through';
 import { cargoBusy, tickCargo } from './cargo';
 import { automaticConsist, tickFreight } from './freight';
 import { supplyCapacity } from './locomotive-classes';
@@ -163,4 +164,6 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickJourneys(s);
   tickFreight(s, dt);
   tickPassenger(s, dt);
+  tickThrough(s, 'express', dt);
+  tickThrough(s, 'goods', dt);
 }

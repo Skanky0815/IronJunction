@@ -1,6 +1,7 @@
 import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState } from '../shared/types';
 import { configurePassenger } from './passenger';
+import { configureThrough } from './through';
 import { givePrecedence } from './dispatching';
 import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
@@ -54,10 +55,26 @@ type AnyConsistHandler = (
 ) => void;
 let globalTable: GlobalHandlers | undefined;
 let consistTable: ConsistHandlers | undefined;
+function newAssignment(
+  s: GameState,
+  service: 'passenger' | 'freight' | 'express' | 'goods',
+  model: string | undefined,
+) {
+  return model && !s[service] ? classAssignment(s, model) : undefined;
+}
+const throughSchedule: GlobalHandlers['throughSchedule'] = (s, c) =>
+  configureThrough(
+    s,
+    c.service,
+    c.enabled,
+    c.interval,
+    newAssignment(s, c.service, c.locomotiveModel),
+  );
 function serviceHandlers(): Pick<
   GlobalHandlers,
   | 'freightSchedule'
   | 'passengerSchedule'
+  | 'throughSchedule'
   | 'requestFreight'
   | 'assignLocomotive'
   | 'givePrecedence'
@@ -69,17 +86,11 @@ function serviceHandlers(): Pick<
         s,
         c.enabled,
         c.interval,
-        c.locomotiveModel && !s.passenger
-          ? classAssignment(s, c.locomotiveModel)
-          : undefined,
+        newAssignment(s, 'passenger', c.locomotiveModel),
       ),
+    throughSchedule,
     requestFreight: (s, c) =>
-      requestFreight(
-        s,
-        c.locomotiveModel && !s.freight
-          ? classAssignment(s, c.locomotiveModel)
-          : undefined,
-      ),
+      requestFreight(s, newAssignment(s, 'freight', c.locomotiveModel)),
     assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
     givePrecedence: (s, c) => givePrecedence(s, c.service),
   };

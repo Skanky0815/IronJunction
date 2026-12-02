@@ -21,7 +21,8 @@ import {
 import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
-export const SAVE_VERSION = 30;
+import { validateThrough } from './save-through';
+export const SAVE_VERSION = 31;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -48,6 +49,7 @@ export function validateSave(value: unknown): GameState {
   validateOrders(s);
   validateFreightService(ctx);
   validatePassenger(s);
+  validateThrough(s);
   validateTimetable(s);
   return structuredClone(s);
 }

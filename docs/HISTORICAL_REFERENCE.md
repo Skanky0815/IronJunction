@@ -163,6 +163,10 @@ Die Post konnte keine eigenen Züge verlangen, hatte aber Anspruch darauf, dass 
 
 Das Verfahren besteht aus Anbieten und Annehmen, Abmelden („Z 7 ab 6¹⁵“) und Rückmelden („Z 7 hier“); bei arbeitendem Streckenblock ersetzt die Blockbedienung die Rückmeldung. Jede Station führt ein Zugmeldebuch, die Wortlaute sind vorgeschrieben, übermittelt wird per Telegraph oder Fernsprecher (Röll, „Zugfolge“; **wahrscheinlich**). Der Spielablauf je Zug: anbieten und annehmen, ins Zugmeldebuch eintragen, Fahrstraße und Signal stellen, abmelden, Rückmeldung bzw. Rückblock abwarten. Die genauen Spalten des Zugmeldebuchs von 1920 sind nicht belegt.
 
+### Durchfahrt und Überholung im Spiel (#28)
+
+Nach der Rangordnung (BO § 70) überholt der Schnellzug den Durchgangsgüterzug; der Güterzug wartet dazu in einem Nebengleis. Falkenried hat kein eigenes Überholgleis, deshalb dienen die Übergabegleise der Harfe als Überholgleise (**Annahme**). Der Güterzug weicht aus, wenn der Schnellzug schon unterwegs ist oder binnen 10 Betriebsminuten fällig wird (**Annahme**, Spielwert). Zusammensetzung des D-Zugs (Pw3, zwei AB4ü, CC, Bahnpostwagen) und des Dg (G, Ommk, Omk, V, Kr, Pwg mit Stückgut, Kohle, Schotter, Vieh und Kalk) ist konstruiert (**Annahme**). Wagen fahren im Spiel höchstens 65 km/h, deshalb erreicht der Schnellzug nicht die 100 km/h der P 8 (**Vereinfachung**).
+
 ### Schlepptenderloks und Wenden
 
 Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 km/h begrenzt (Organ für die Fortschritte des Eisenbahnwesens 1939, Heft 5, nach BO 1928; **wahrscheinlich**, Geltung für 1920 **Annahme**). Das Spiel verwendet 45 km/h für Schlepptenderloks rückwärts; Tenderloks fahren in beiden Richtungen gleich schnell (**Annahme**). Übliche Drehscheiben hatten um 1920 etwa 16 m Durchmesser, die P 8 passte nur mit abgekuppeltem Tender (Organ 1929, Heft 23; [Preußische P 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_8); **wahrscheinlich**). Kleine Bahnhöfe besaßen meist keine Drehscheibe; dort fuhren überwiegend Tenderloks (**Annahme**).

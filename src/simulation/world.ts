@@ -89,7 +89,13 @@ function initialBlockPosts() {
 }
 
 function initialTrainNumbers() {
-  return { day: Math.floor(START_TIME / 86400), passenger: 0, freight: 0 };
+  return {
+    day: Math.floor(START_TIME / 86400),
+    passenger: 0,
+    freight: 0,
+    express: 0,
+    goods: 0,
+  };
 }
 
 export function createWorld(): GameState {
@@ -97,7 +103,7 @@ export function createWorld(): GameState {
   const vehicles = initialFleet();
   const orders = initialOrders(vehicles);
   return {
-    version: 30,
+    version: 31,
     blockPosts: initialBlockPosts(),
     lineBlocks: [
       { id: 'east', direction: 'inbound', returning: null },

@@ -1,3 +1,4 @@
+import { throughWagonIds } from '../simulation/through-fleet';
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { orderFor, cargoReason } from '../simulation/cargo';
 import { wagonClass } from '../simulation/wagon-classes';
@@ -95,10 +96,15 @@ function validateOrder(s: GameState, order: CargoOrder, ordered: Set<string>) {
 
 export function validateOrders(s: GameState) {
   const ordered = new Set<string>();
+  const through = s.goods ? throughWagonIds('goods') : [];
   for (const order of s.orders) validateOrder(s, order, ordered);
+  if (through.some((id) => ordered.has(id)))
+    throw Error('Ungültiger Wagenauftrag.');
   if (
     ordered.size !==
-    Object.values(s.vehicles).filter((v) => v.kind === 'wagon').length
+    Object.values(s.vehicles).filter(
+      (v) => v.kind === 'wagon' && !through.includes(v.id),
+    ).length
   )
     throw Error('Wagenaufträge unvollständig.');
 }

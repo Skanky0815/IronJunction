@@ -65,6 +65,8 @@ export function preparePoints(
 export function routeOperator(s: GameState, c: Consist) {
   return (
     s.interlockingMode === 'manual' &&
-    (s.freight?.consistId === c.id || s.passenger?.consistId === c.id)
+    (['freight', 'passenger', 'express', 'goods'] as const).some(
+      (service) => s[service]?.consistId === c.id,
+    )
   );
 }

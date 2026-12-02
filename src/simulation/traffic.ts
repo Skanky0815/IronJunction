@@ -55,10 +55,18 @@ export function entryClear(s: GameState, side: 'east' | 'west') {
     (!status.consistIds.length && !status.routeIds.length)
   );
 }
+const fallbackNames = {
+  passenger: 'Personenzug',
+  express: 'Schnellzug',
+  goods: 'Durchgangsgüterzug',
+};
+
 function serviceName(s: GameState, c: Consist) {
+  const service = (['passenger', 'express', 'goods'] as const).find(
+    (id) => s[id]?.consistId === c.id,
+  );
   return (
-    trainLabel(c.train) ||
-    (c.id === s.passenger?.consistId ? 'Personenzug' : 'Übergabelok')
+    trainLabel(c.train) || (service ? fallbackNames[service] : 'Übergabelok')
   );
 }
 export function entryWaitReason(

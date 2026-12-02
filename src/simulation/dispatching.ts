@@ -24,7 +24,7 @@ function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
   if (!c.offstage) return false;
   if (service === 'freight')
     return ['scheduled', 'collecting'].includes(s.freight!.phase);
-  const p = s.passenger!;
+  const p = s[service]!;
   return (
     p.phase === 'scheduled' &&
     p.enabled &&
@@ -33,8 +33,14 @@ function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
   );
 }
 
+const serviceNames = {
+  passenger: 'Personenzug',
+  express: 'Schnellzug',
+  goods: 'Durchgangsgüterzug',
+};
+
 function fallbackLabel(s: GameState, service: ServiceId) {
-  if (service === 'passenger') return 'Personenzug';
+  if (service !== 'freight') return serviceNames[service];
   return s.freight!.phase === 'collecting' ? 'Übergabelok' : 'Übergabezug';
 }
 
@@ -75,7 +81,7 @@ function compare(a: WaitingTrain, b: WaitingTrain) {
 }
 
 export function waitingTrains(s: GameState) {
-  return (['passenger', 'freight'] as const)
+  return (['express', 'passenger', 'goods', 'freight'] as const)
     .map((service) => waitingTrain(s, service))
     .filter((t): t is WaitingTrain => t !== null)
     .sort(compare);

@@ -1,0 +1,123 @@
+import type {
+  Consist,
+  GameState,
+  ThroughServiceId,
+  ThroughTraffic,
+} from '../shared/types';
+import { occupancy } from '../simulation/track';
+import { locomotiveAllowed } from '../simulation/locomotive-classes';
+import { serviceLines } from '../simulation/train-services';
+import { throughWagonIds } from '../simulation/through-fleet';
+import { OVERTAKING_TRACKS } from '../simulation/through-routes';
+import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
+import { shape } from './save-shape';
+
+const throughTemplate = {
+  enabled: true,
+  interval: 0,
+  nextDue: 0,
+  availableAt: 0,
+  visit: 0,
+  completedVisits: 0,
+  overtakes: 0,
+  direction: '',
+  phase: '',
+  awaitVisit: 0,
+  consistId: '',
+  locomotiveId: '',
+  cooldown: 0,
+  waitReason: '',
+};
+
+const sidingPhases = ['entering', 'overtaking', 'leaving'];
+
+function invalidCounters(t: ThroughTraffic) {
+  const counts = [t.visit, t.completedVisits, t.overtakes, t.awaitVisit];
+  return (
+    !counts.every((n) => Number.isInteger(n) && n >= 0) ||
+    t.completedVisits > t.visit ||
+    t.visit - t.completedVisits > 1 ||
+    t.overtakes > t.visit
+  );
+}
+
+function invalidTiming(t: ThroughTraffic) {
+  return (
+    !Number.isInteger(t.interval) ||
+    t.interval < 600 ||
+    t.interval > 7200 ||
+    t.nextDue < 0 ||
+    t.availableAt < 0 ||
+    t.cooldown < 0 ||
+    t.cooldown > 2
+  );
+}
+
+function invalidSiding(service: ThroughServiceId, t: ThroughTraffic) {
+  if (t.siding === null) return sidingPhases.includes(t.phase);
+  if (t.siding === undefined) return true;
+  return (
+    service !== 'goods' ||
+    typeof t.siding !== 'string' ||
+    !OVERTAKING_TRACKS.includes(t.siding)
+  );
+}
+
+function invalidTrain(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+  c: Consist | undefined,
+) {
+  return (
+    !c ||
+    t.consistId !== THROUGH_CONSISTS[service] ||
+    !locomotiveAllowed(
+      s.vehicles[t.locomotiveId],
+      serviceLines[service].category,
+    ) ||
+    JSON.stringify(c.vehicleIds) !==
+      JSON.stringify([t.locomotiveId, ...throughWagonIds(service)])
+  );
+}
+
+function invalidThrough(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+  c: Consist | undefined,
+) {
+  return (
+    !shape(t, throughTemplate) ||
+    invalidCounters(t) ||
+    invalidTiming(t) ||
+    !['eastbound', 'westbound'].includes(t.direction) ||
+    !Object.hasOwn(throughLabels, t.phase) ||
+    invalidSiding(service, t) ||
+    invalidTrain(s, service, t, c)
+  );
+}
+
+function outsideSiding(s: GameState, c: Consist, siding: string) {
+  return (
+    c.target !== null ||
+    c.speed !== 0 ||
+    occupancy(s)
+      .filter((o) => o.consistId === c.id)
+      .some((o) => o.edgeId !== siding)
+  );
+}
+
+export function validateThrough(s: GameState) {
+  for (const service of ['express', 'goods'] as const) {
+    const t = s[service];
+    if (!t) continue;
+    const c = s.consists.find((c) => c.id === t.consistId);
+    if (invalidThrough(s, service, t, c))
+      throw Error('Ungültiger Durchgangsfahrplan.');
+    if ((t.phase === 'scheduled') !== !!c!.offstage)
+      throw Error('Durchgangszug außerhalb seines Fahrplans.');
+    if (t.phase === 'overtaking' && outsideSiding(s, c!, t.siding!))
+      throw Error('Überholung außerhalb des Überholgleises.');
+  }
+}

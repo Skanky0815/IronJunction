@@ -1,8 +1,20 @@
-import type { Consist, GameState } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  ThroughServiceId,
+  ThroughTraffic,
+} from '../shared/types';
 import { occupancy } from './track';
+import { throughIndex, throughMoves, type Move } from './through-routes';
+import { overtakeAwaited } from './overtaking';
 
-type Move = { passes: string[]; stand: string[] };
-export type Itinerary = { moves: Move[]; index: number; current: string[] };
+export type Itinerary = {
+  moves: Move[];
+  index: number;
+  current: string[];
+  id?: string;
+  awaits?: { id: string; move: number };
+};
 
 const LINE_EAST = ['approachEast', 'east'];
 const TO_EAST = ['g1', 'de', 'ef', 'east', 'approachEast'];
@@ -86,10 +98,38 @@ function freightItinerary(s: GameState, c: Consist): Itinerary | null {
   };
 }
 
-export function itinerary(s: GameState, c: Consist): Itinerary | null {
+function throughItinerary(
+  s: GameState,
+  t: ThroughTraffic,
+  c: Consist,
+): Itinerary {
+  const awaits =
+    t.siding && s.express && overtakeAwaited(s, t)
+      ? { awaits: { id: s.express.consistId, move: 2 } }
+      : {};
+  return {
+    moves: throughMoves(t),
+    index: throughIndex[t.phase],
+    current: standing(s, c),
+    ...awaits,
+  };
+}
+
+const THROUGH: ThroughServiceId[] = ['express', 'goods'];
+
+function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
   if (c.id === s.passenger?.consistId) return passengerItinerary(s, c);
   if (c.id === s.freight?.consistId) return freightItinerary(s, c);
+  for (const id of THROUGH) {
+    const t = s[id];
+    if (t && c.id === t.consistId) return throughItinerary(s, t, c);
+  }
   return null;
+}
+
+export function itinerary(s: GameState, c: Consist): Itinerary | null {
+  const t = serviceItinerary(s, c);
+  return t && { ...t, id: c.id };
 }
 
 function standOf(t: Itinerary, i: number) {
@@ -101,12 +141,27 @@ function blocked(t: Itinerary, i: number, other: string[]) {
   return t.moves[i].passes.filter((edge) => other.includes(edge));
 }
 
-function successors(a: Itinerary, b: Itinerary, [i, j]: [number, number]) {
-  const next: [number, number][] = [];
-  if (i < a.moves.length && !blocked(a, i, standOf(b, j)).length)
-    next.push([i + 1, j]);
-  if (j < b.moves.length && !blocked(b, j, standOf(a, i)).length)
-    next.push([i, j + 1]);
+function othersStand(all: Itinerary[], state: number[], k: number) {
+  return all.flatMap((t, i) => (i === k ? [] : standOf(t, state[i])));
+}
+
+function awaitedDone(all: Itinerary[], state: number[], k: number) {
+  const awaits = all[k].awaits;
+  if (!awaits || state[k] !== awaits.move) return true;
+  const j = all.findIndex((t) => t.id === awaits.id);
+  return j < 0 || state[j] === all[j].moves.length;
+}
+
+function successors(all: Itinerary[], state: number[]) {
+  const next: number[][] = [];
+  all.forEach((t, k) => {
+    if (
+      state[k] < t.moves.length &&
+      awaitedDone(all, state, k) &&
+      !blocked(t, state[k], othersStand(all, state, k)).length
+    )
+      next.push(state.map((v, i) => (i === k ? v + 1 : v)));
+  });
   return next;
 }
 
@@ -123,18 +178,22 @@ function sharedEdges(a: Itinerary, b: Itinerary) {
   ];
 }
 
-export function completable(a: Itinerary, b: Itinerary) {
+export function completableAll(all: Itinerary[]) {
   const seen = new Set<string>();
-  const stack: [number, number][] = [[a.index, b.index]];
+  const stack = [all.map((t) => t.index)];
   while (stack.length) {
     const state = stack.pop()!;
-    if (state[0] === a.moves.length && state[1] === b.moves.length) return true;
+    if (state.every((v, i) => v === all[i].moves.length)) return true;
     const key = state.join(':');
     if (seen.has(key)) continue;
     seen.add(key);
-    stack.push(...successors(a, b, state));
+    stack.push(...successors(all, state));
   }
   return false;
+}
+
+export function completable(a: Itinerary, b: Itinerary) {
+  return completableAll([a, b]);
 }
 
 export function deadlockRisk(a: Itinerary, b: Itinerary): string[] | null {
@@ -150,19 +209,36 @@ function afterMove(t: Itinerary): Itinerary {
   return { ...t, index: t.index + 1, current: t.moves[t.index].stand };
 }
 
+function activeItineraries(s: GameState, c: Consist, own: Itinerary) {
+  const all = s.consists
+    .filter((other) => other.id !== c.id)
+    .map((other) => ({ other, theirs: itinerary(s, other) }))
+    .filter((o): o is { other: Consist; theirs: Itinerary } => !!o.theirs);
+  const awaited = [
+    own,
+    ...all.filter((o) => !o.other.offstage).map((o) => o.theirs),
+  ].map((t) => t.awaits?.id);
+  return all.filter((o) => !o.other.offstage || awaited.includes(o.other.id));
+}
+
+function conflictFrom(s: GameState, c: Consist, state: Itinerary) {
+  const others = activeItineraries(s, c, state);
+  if (completableAll([state, ...others.map((o) => o.theirs)])) return null;
+  const paired = others.map((o) => ({
+    other: o.other,
+    edges: deadlockRisk(state, o.theirs) ?? sharedEdges(state, o.theirs),
+  }));
+  return paired.find((o) => o.edges.length) ?? paired[0] ?? null;
+}
+
 export function moveConflict(s: GameState, c: Consist, own = itinerary(s, c)) {
   if (!own || !notStarted(own)) return null;
-  const next = afterMove(own);
-  for (const other of s.consists) {
-    if (other.id === c.id || other.offstage) continue;
-    const theirs = itinerary(s, other);
-    const edges = theirs && deadlockRisk(next, theirs);
-    if (edges) return { other, edges };
-  }
-  return null;
+  return conflictFrom(s, c, afterMove(own));
 }
 
 export function entryConflict(s: GameState, newcomer: Consist) {
   const own = itinerary(s, newcomer);
-  return own && moveConflict(s, newcomer, { ...own, index: 0, current: [] });
+  if (!own) return null;
+  const entry = own.moves[0].passes[0];
+  return conflictFrom(s, newcomer, { ...own, index: 0, current: [entry] });
 }

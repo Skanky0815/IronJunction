@@ -1,4 +1,4 @@
-import type { GameState, Vehicle } from '../shared/types';
+import type { GameState, ServiceId, Vehicle } from '../shared/types';
 import {
   locomotiveAllowed,
   locomotiveClass,
@@ -49,7 +49,33 @@ export const serviceLines = {
       number: 'K.P.E.V. G 8.1 · 5159',
     },
   },
-} satisfies Record<'passenger' | 'freight', ServiceLine>;
+  express: {
+    category: 'D',
+    numberBase: 100,
+    runIn: { west: 240, east: 240 },
+    dwell: 0,
+    owner: 'Schnellzugdienst',
+    destination: 'Westhafen ↔ Lindenau · ohne Halt',
+    locomotive: {
+      id: 'p8-01',
+      model: 'Preußische P 8',
+      number: 'K.P.E.V. P 8 · 2401',
+    },
+  },
+  goods: {
+    category: 'Dg',
+    numberBase: 6700,
+    runIn: { west: 360, east: 360 },
+    dwell: 0,
+    owner: 'Durchgangsgüterverkehr',
+    destination: 'Westhafen ↔ Lindenau · ohne Halt',
+    locomotive: {
+      id: 'g10-01',
+      model: 'Preußische G 10',
+      number: 'K.P.E.V. G 10 · 5401',
+    },
+  },
+} satisfies Record<ServiceId, ServiceLine>;
 
 function approvedClass(line: ServiceLine, assignment: LocomotiveAssignment) {
   const c = locomotiveClass(assignment.model);
@@ -105,17 +131,14 @@ export function assignedLocomotive(
   });
 }
 
-export function serviceLocomotiveShort(
-  s: GameState,
-  service: 'passenger' | 'freight',
-) {
+export function serviceLocomotiveShort(s: GameState, service: ServiceId) {
   const id = s[service]?.locomotiveId;
   return locomotiveShort(
     id ? s.vehicles[id] : serviceLines[service].locomotive,
   );
 }
 
-export function serviceTrain(s: GameState, service: 'passenger' | 'freight') {
+export function serviceTrain(s: GameState, service: ServiceId) {
   const id = s[service]?.consistId;
   return s.consists.find((c) => c.id === id)?.train;
 }

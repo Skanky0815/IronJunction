@@ -32,6 +32,8 @@ export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
     c.id === s.passenger?.consistId ||
+    c.id === s.express?.consistId ||
+    c.id === s.goods?.consistId ||
     (!!s.freight &&
       (c.vehicleIds.includes(s.freight.locomotiveId) ||
         (s.freight.phase === 'collecting' &&

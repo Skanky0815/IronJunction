@@ -3,7 +3,12 @@ import { classesFor } from '../../simulation/locomotive-classes';
 import { locomotiveChangeAllowed } from '../../simulation/locomotive-assignment';
 import { serviceLines } from '../../simulation/train-services';
 
-const serviceTitle = { passenger: 'Personenzüge', freight: 'Übergaben' };
+const serviceTitle = {
+  passenger: 'Personenzüge',
+  freight: 'Übergaben',
+  express: 'Schnellzüge',
+  goods: 'Durchgangsgüterzüge',
+};
 
 type Props = {
   service: ServiceId;

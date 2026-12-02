@@ -15,6 +15,7 @@ Der aktuelle Stand ist ein spielbarer Prototyp. Die Bedienung der Stellwerke im 
 - [Wagenaufträge und Ladearbeiten](#wagenaufträge-und-ladearbeiten)
 - [G8.1-Übergabezug](#g81-übergabezug)
 - [Personenverkehr mit der T11](#personenverkehr-mit-der-t11)
+- [Durchgangsverkehr und Überholungen](#durchgangsverkehr-und-überholungen)
 - [Zeit, Protokoll und Spielstände](#zeit-protokoll-und-spielstände)
 
 ## Bahnhof Falkenried
@@ -218,7 +219,7 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 
 ### Lokomotiven der Leistungen
 
-Auf der Fahrplanseite wählst du für Personenzüge und Übergaben die Lok aus allen für die Gattung freigegebenen Bauarten: Personenzüge mit T 9.3, T 11 oder P 8, Übergaben mit T 9.3, T 11, G 7.1, G 8.1 oder G 10. Die Auswahl gilt beim Einrichten der Leistung; danach lässt sie sich zwischen zwei Fahrten wechseln, solange der Zug außerhalb der Betriebsstelle wartet. Die bisherige Lok kehrt dann in ihr Heimat-Bw zurück. Bauarten unterscheiden sich in Länge, Masse, Leistung und Höchstgeschwindigkeit; Schlepptenderloks sind länger und belegen mehr Gleis. Für G 7.1, G 10, P 8 und T 9.3 gibt es noch keine Kartenbilder, sie werden vereinfacht gezeichnet.
+Auf der Fahrplanseite wählst du für jede Leistung die Lok aus allen für die Gattung freigegebenen Bauarten: Personenzüge mit T 9.3, T 11 oder P 8, Übergaben mit T 9.3, T 11, G 7.1, G 8.1 oder G 10, Schnellzüge mit der P 8 und Durchgangsgüterzüge mit G 8.1 oder G 10. Die Auswahl gilt beim Einrichten der Leistung; danach lässt sie sich zwischen zwei Fahrten wechseln, solange der Zug außerhalb der Betriebsstelle wartet. Die bisherige Lok kehrt dann in ihr Heimat-Bw zurück. Bauarten unterscheiden sich in Länge, Masse, Leistung und Höchstgeschwindigkeit; Schlepptenderloks sind länger und belegen mehr Gleis. Für G 7.1, G 10, P 8 und T 9.3 gibt es noch keine Kartenbilder, sie werden vereinfacht gezeichnet.
 
 ### Zugfolge und Zugmeldebuch
 
@@ -247,6 +248,14 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 - Sie hält 60 Betriebssekunden am Bahnsteig und fährt abwechselnd nach Westhafen (gerade Zugnummer, z. B. P 802) und Lindenau (ungerade, z. B. P 803).
 - Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
 - Güter- und Personenzüge warten außerhalb aufeinander. Die T3 kann weiterhin räumlich getrennt rangieren.
+
+## Durchgangsverkehr und Überholungen
+
+- Unter **Fahrplan → Durchgangsverkehr** setzt du einen Schnellzug (D, standardmäßig P 8 mit fünf Wagen) und einen Durchgangsgüterzug (Dg, standardmäßig G 10 mit neun Wagen) ein. Beide fahren im eingestellten Takt abwechselnd nach Westhafen (gerade Nummer, D 102, Dg 6702) und Lindenau (ungerade).
+- Beide halten in Falkenried nicht. Stehen Einfahr-, Ausfahr- und Blocksignale rechtzeitig auf Fahrt, fahren sie ohne Bremsen durch; das Vorsignal zeigt dann Fahrt erwarten.
+- Naht ein Schnellzug, fährt der Güterzug in ein freies Gleis der Gleisharfe (zuerst Gleis 2, dann 3 und 4), hält vor dem Gleissperrsignal und wartet, bis der Schnellzug durch ist. Danach fährt er über die Gruppenausfahrt weiter. Die Wartezeit steht im Zugmeldebuch als Verspätung.
+- Sind alle Harfengleise belegt, etwa durch abgestellte Wagen, fährt der Güterzug über Gleis 1 und der Schnellzug folgt ihm im Blockabstand. Halte also ein Harfengleis frei, wenn du Überholungen willst.
+- Im manuellen Stellwerk stellst du die Fahrstraßen selbst; der Zug wartet sonst vor dem Signal.
 
 ## Zeit, Protokoll und Spielstände
 

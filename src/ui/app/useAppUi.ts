@@ -5,7 +5,7 @@ import type { RouteOption } from '../../simulation/detected-routes';
 
 export type InspectorTab = 'betrieb' | 'fahrzeuge' | 'fahrplan' | 'auftraege';
 export type MapMode = 'select' | 'route';
-export type TrafficTab = 'freight' | 'passenger';
+export type TrafficTab = 'freight' | 'passenger' | 'through';
 
 function useViewOptions() {
   const [showRoutes, setShowRoutes] = useState(true),

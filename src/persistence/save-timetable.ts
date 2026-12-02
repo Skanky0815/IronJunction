@@ -3,6 +3,8 @@ import { validTrainRun } from '../simulation/train-numbers';
 import { MAX_TIMETABLE_ENTRIES } from '../simulation/timetable';
 import { shape } from './save-shape';
 
+const SERVICES = ['passenger', 'freight', 'express', 'goods'];
+
 const entryTemplate = {
   service: '',
   number: 0,
@@ -20,7 +22,7 @@ function validTime(value: number | null, now: number, future = false) {
 function invalidEntry(e: TimetableEntry, now: number) {
   return (
     !shape(e, entryTemplate) ||
-    !['passenger', 'freight'].includes(e.service) ||
+    !SERVICES.includes(e.service) ||
     !validTrainRun(e) ||
     !validTime(e.plannedArrival, now, true) ||
     !validTime(e.plannedDeparture, now, true) ||
@@ -35,7 +37,7 @@ export function validateTimetable(s: GameState) {
     !t ||
     !Array.isArray(t.entries) ||
     t.entries.length > MAX_TIMETABLE_ENTRIES ||
-    ![null, 'passenger', 'freight'].includes(t.precedence) ||
+    ![null, ...SERVICES].includes(t.precedence) ||
     (t.precedence !== null && !s[t.precedence]) ||
     t.entries.some((e) => invalidEntry(e, s.time))
   )

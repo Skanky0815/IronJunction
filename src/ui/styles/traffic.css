@@ -240,3 +240,12 @@
   font-weight: 500;
   color: var(--text-muted);
 }
+.through-service {
+  margin: 18px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-2);
+}
+.through-service h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}

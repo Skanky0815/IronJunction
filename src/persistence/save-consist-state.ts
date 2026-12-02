@@ -6,6 +6,15 @@ import { validTrainRun } from '../simulation/train-numbers';
 
 type SignalWait = NonNullable<Consist['signalWait']>;
 
+function serviceConsists(s: GameState) {
+  return [
+    s.passenger?.consistId,
+    s.freight?.consistId,
+    s.express?.consistId,
+    s.goods?.consistId,
+  ].filter((id) => id !== undefined);
+}
+
 function invalidOffstage(s: GameState, c: Consist) {
   return (
     !['east', 'west'].includes(c.offstage!) ||
@@ -34,7 +43,7 @@ function validateOffstage(s: GameState, c: Consist) {
     )
   )
     throw Error('Außengrenze noch nicht vollständig geräumt.');
-  if (!s.freight && !s.passenger) throw Error('Unbekannter externer Verband.');
+  if (!serviceConsists(s).length) throw Error('Unbekannter externer Verband.');
 }
 
 function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
@@ -105,7 +114,7 @@ function validateTrain(s: GameState, c: Consist) {
   if (
     !shape(c.train, { number: 0, category: '' }) ||
     !validTrainRun(c.train) ||
-    ![s.passenger?.consistId, s.freight?.consistId].includes(c.id)
+    !serviceConsists(s).includes(c.id)
   )
     throw Error('Ungültige Zugnummer.');
 }

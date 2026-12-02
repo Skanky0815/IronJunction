@@ -228,3 +228,35 @@ test('load the open wagons at the gravel works until they are ready for pickup',
   await expect(page.locator('.cargo-details')).toContainText('Abholbereit');
   await expect(page.locator('.cargo-details')).toContainText('15.0 / 15 t');
 });
+
+test('through traffic tab sets up an express and a through goods train', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
+  await page.getByRole('tab', { name: 'Durchgangsverkehr' }).click();
+  await page
+    .getByRole('button', { name: 'Schnellzug P 8 einsetzen', exact: true })
+    .click();
+  await expect(page.getByLabel('Takt Schnellzug')).toHaveValue('1800');
+  await page
+    .getByLabel('Lok für Durchgangsgüterzüge')
+    .selectOption('Preußische G 8.1');
+  await page
+    .getByRole('button', {
+      name: 'Durchgangsgüterzug G 8.1 einsetzen',
+      exact: true,
+    })
+    .click();
+  await page.getByLabel('Takt Schnellzug').selectOption('3600');
+  await expect(page.getByLabel('Takt Schnellzug')).toHaveValue('3600');
+  const queue = page.getByRole('region', { name: 'Zugfolge', exact: true });
+  await expect(queue.locator('.queue-row')).toHaveCount(1);
+  await expect(queue).toContainText('Durchgangsgüterzug');
+  await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),
+  ).toContainText('Dg 6702');
+});
