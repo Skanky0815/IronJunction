@@ -59,7 +59,7 @@ test('vehicle shortcuts use the same locks and ignore form fields and key repeat
     'aria-pressed',
     'true',
   );
-  await openOptions(page);
+  await openOptions(page, 'Stellwerk');
   await page.getByLabel('Stellwerksbedienung', { exact: true }).focus();
   await page.keyboard.press('t');
   await closeOptions(page);
@@ -139,7 +139,7 @@ test('interlocking context switches boxes and rebinding changes the key', async 
     page.getByRole('heading', { name: 'Falkenried West', exact: true }),
   ).toBeHidden();
   await page.keyboard.press('Escape');
-  await openOptions(page);
+  await openOptions(page, 'Tastatur');
   const chapter = page.getByTestId('keyboard-settings');
   await chapter.getByText('Lok ausgewählt', { exact: true }).click();
   await chapter

@@ -1,44 +1,13 @@
-.catalog-dialog {
-  position: relative;
+.catalog-content {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  width: min(980px, 100%);
-  height: min(720px, 90vh);
-  overflow: hidden;
-  background: var(--paper);
-  padding: 28px 32px 32px;
-  border-radius: 12px;
-  box-shadow: 0 20px 80px #17342555;
-}
-.catalog-dialog h2 {
-  font-family: Georgia, serif;
-  font-size: 28px;
-  font-weight: 400;
-  margin: 0 0 12px;
 }
 .catalog-toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-}
-.catalog-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.catalog-tabs button {
-  padding: 6px 10px;
-  border: 1px solid #d5dacd;
-  border-radius: 6px;
-  background: #f4f4eb;
-  color: #516047;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.catalog-tabs button[aria-selected='true'] {
-  background: #405b42;
-  color: #fff;
 }
 .catalog-search {
   margin-left: auto;
@@ -128,10 +97,6 @@
   font-weight: 600;
 }
 @media (max-width: 720px) {
-  .catalog-dialog {
-    padding: 24px 16px;
-    height: 90vh;
-  }
   .catalog-toolbar {
     flex-wrap: wrap;
   }

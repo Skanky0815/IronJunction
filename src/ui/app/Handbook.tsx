@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { TrainFront, X } from 'lucide-react';
+import { TrainFront } from 'lucide-react';
+import { Dialog } from '../common/Dialog';
+import { Tabs } from '../common/Tabs';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
 import { FirstSteps } from '../handbook/FirstSteps';
@@ -77,53 +79,26 @@ function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   return <InterlockingChapter />;
 }
 
-function Handbook({ ctx }: { ctx: AppCtx }) {
+export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
   const [chapter, setChapter] = useState<Chapter>('start');
   return (
-    <div className="handbook">
-      <nav className="hb-chapters" aria-label="Kapitel des Handbuchs">
-        {CHAPTERS.map(([id, label]) => (
-          <button
-            key={id}
-            className={chapter === id ? 'selected' : ''}
-            aria-pressed={chapter === id}
-            onClick={() => setChapter(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      <ChapterContent ctx={ctx} chapter={chapter} />
-    </div>
-  );
-}
-
-export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
-  const close = () => ctx.ui.panels.setHandbook(false);
-  return (
-    <div className="modal-backdrop" onClick={close}>
-      <section
-        className="handbook-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Handbuch"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header>
-          <span className="eyebrow">BETRIEBSHANDBUCH</span>
-          <button
-            autoFocus
-            className="icon-button"
-            data-shortcut="close"
-            aria-keyshortcuts="Escape"
-            aria-label="Handbuch schließen"
-            onClick={close}
-          >
-            <X size={20} />
-          </button>
-        </header>
-        <Handbook ctx={ctx} />
-      </section>
-    </div>
+    <Dialog
+      label="Handbuch"
+      title="Betriebshandbuch"
+      size="large"
+      onClose={() => ctx.ui.panels.setHandbook(false)}
+      toolbar={
+        <Tabs
+          label="Kapitel des Handbuchs"
+          items={CHAPTERS}
+          value={chapter}
+          onChange={setChapter}
+        />
+      }
+    >
+      <div className="handbook">
+        <ChapterContent ctx={ctx} chapter={chapter} />
+      </div>
+    </Dialog>
   );
 }

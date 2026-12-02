@@ -34,21 +34,18 @@
   color: #fff;
 }
 .topbar nav button.primary-tab {
-  margin: 18px 0;
-  padding: 0 14px;
-  border: 1px solid #c9d4bf;
-  border-radius: 6px;
-  background: #e7eddf;
-  color: #3f5a3f;
+  background: var(--green);
+  color: #fff;
   font-weight: 600;
 }
+.topbar nav button.primary-tab:hover {
+  background: #2f4a34;
+}
 .topbar nav button.primary-tab.active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
+  background: #263d2b;
 }
 .topbar nav button.primary-tab.active:after {
-  display: none;
+  background: #d8a637;
 }
 .topbar nav .nav-separator {
   align-self: center;
@@ -102,4 +99,8 @@
 .top-actions .icon-button.active {
   background: #dce4d3;
   color: var(--green);
+}
+.topbar nav button.primary-tab + button.primary-tab {
+  margin-left: -12px;
+  border-left: 1px solid #ffffff2e;
 }

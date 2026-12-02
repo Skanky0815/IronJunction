@@ -1,5 +1,7 @@
-import { X } from 'lucide-react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { Dialog } from '../common/Dialog';
+import { Tabs } from '../common/Tabs';
 import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
@@ -117,24 +119,6 @@ function OptionsSection({
   );
 }
 
-function OptionsHeader({ close }: { close: () => void }) {
-  return (
-    <header>
-      <h2>Optionen</h2>
-      <button
-        autoFocus
-        className="icon-button"
-        data-shortcut="close"
-        aria-keyshortcuts="Escape"
-        aria-label="Optionen schließen"
-        onClick={close}
-      >
-        <X size={20} />
-      </button>
-    </header>
-  );
-}
-
 function DisplaySections({ ctx }: { ctx: AppCtx }) {
   return (
     <>
@@ -156,45 +140,54 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function OptionsBody({ ctx }: { ctx: AppCtx }) {
-  return (
-    <div className="options-body">
-      <OptionsSection title="Spielstand">
-        <SaveActions ctx={ctx} />
-      </OptionsSection>
-      <OptionsSection title="Stellwerk">
+const OPTION_TABS = [
+  ['spielstand', 'Spielstand'],
+  ['ansicht', 'Ansicht'],
+  ['stellwerk', 'Stellwerk'],
+  ['tastatur', 'Tastatur'],
+] as const;
+type OptionTab = (typeof OPTION_TABS)[number][0];
+
+function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
+  if (tab === 'spielstand') return <SaveActions ctx={ctx} />;
+  if (tab === 'stellwerk')
+    return (
+      <div className="options-mode">
         <InterlockingMode
           state={ctx.state}
           command={ctx.command}
           label="Stellwerksbedienung"
         />
-      </OptionsSection>
-      <DisplaySections ctx={ctx} />
-      <OptionsSection title="Tastatur">
-        <KeyboardSettings />
-      </OptionsSection>
-    </div>
-  );
+        <p>
+          Manuell stellst du Weichen, Fahrstraßen und Signale selbst.
+          Automatisch stellt das Stellwerk die Fahrwege für jeden Fahrauftrag.
+          Ein Wechsel ist nur möglich, wenn keine Fahrstraße besteht.
+        </p>
+      </div>
+    );
+  if (tab === 'tastatur') return <KeyboardSettings />;
+  return <DisplaySections ctx={ctx} />;
 }
 
 export function ViewOptions({ ctx }: { ctx: AppCtx }) {
-  const close = () => ctx.ui.panels.setOptionsOpen(false);
+  const [tab, setTab] = useState<OptionTab>('spielstand');
   return (
-    <div className="modal-backdrop" onClick={close}>
-      <section
-        className="view-options"
-        id="view-options"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Optionen"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') close();
-        }}
-      >
-        <OptionsHeader close={close} />
-        <OptionsBody ctx={ctx} />
-      </section>
-    </div>
+    <Dialog
+      label="Optionen"
+      title="Optionen"
+      size="medium"
+      className="view-options"
+      onClose={() => ctx.ui.panels.setOptionsOpen(false)}
+      toolbar={
+        <Tabs
+          label="Bereiche der Optionen"
+          items={OPTION_TABS}
+          value={tab}
+          onChange={setTab}
+        />
+      }
+    >
+      <OptionsContent ctx={ctx} tab={tab} />
+    </Dialog>
   );
 }

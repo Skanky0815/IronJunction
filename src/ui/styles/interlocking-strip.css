@@ -203,33 +203,13 @@
   }
 }
 
-.view-options {
-  text-align: left;
-  position: relative;
-  width: min(520px, 100%);
-  max-height: calc(100dvh - 60px);
-  overflow-y: auto;
-  padding: 18px 22px 22px;
-  border: 1px solid #cbd4bf;
-  border-radius: 8px;
-  background: #f6f6ed;
-  box-shadow: 0 6px 25px #34473533;
-}
-.view-options header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.view-options h2 {
-  font-family: Georgia, serif;
-  font-size: 22px;
-  font-weight: 400;
-  margin: 0;
-}
 .options-section {
   padding: 12px 0;
   border-top: 1px solid #d5dccb;
+}
+.options-section:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 .options-section h3 {
   margin: 0 0 9px;

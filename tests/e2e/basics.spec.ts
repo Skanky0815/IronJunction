@@ -252,7 +252,7 @@ test('map toggle switches hide overlays without releasing routes or changing the
     el.dataset.cameraX,
     el.dataset.cameraY,
   ]);
-  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+  await openOptions(page);
   for (const [name, attribute] of [
     ['Fahrstraßen bei Hover hervorheben', 'data-routes-highlighted'],
     ['Signale und Weichen bei Hover hervorheben', 'data-signals-highlighted'],
@@ -307,12 +307,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
 }) => {
   await page.goto('/');
   const map = page.getByTestId('world-map');
-  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
-  const popup = page.getByRole('dialog', {
-    name: 'Optionen',
-    exact: true,
-  });
-  await expect(popup).toBeVisible();
+  const popup = await openOptions(page, 'Stellwerk');
   const mode = page.getByLabel('Stellwerksbedienung', { exact: true });
   await mode.selectOption('automatic');
   await expect(mode).toHaveValue('automatic');
@@ -331,7 +326,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
     .hover();
   await expect(map).toHaveAttribute('data-hovered-route', '');
   await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
-  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+  await openOptions(page);
   await page
     .getByRole('switch', {
       name: 'Signale und Weichen bei Hover hervorheben',
@@ -363,7 +358,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
     .click();
   const camera = await map.getAttribute('data-camera-scale');
   const toggle = async () => {
-    await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+    await openOptions(page);
     await page
       .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
       .click();
@@ -399,7 +394,7 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   await page
     .getByRole('dialog', { name: 'Handbuch', exact: true })
-    .getByRole('button', { name: 'Stellwerk', exact: true })
+    .getByRole('tab', { name: 'Stellwerk', exact: true })
     .click();
   const interlocking = page.getByTestId('handbook-interlocking');
   await expect(interlocking).toBeVisible();
@@ -414,8 +409,8 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
     interlocking.getByRole('link', { name: 'Stellwerksanleitung' }),
   ).toHaveAttribute('href', /docs\/STELLWERK\.md$/);
   await page
-    .getByRole('button', { name: 'Fahrzeuge', exact: true })
-    .last()
+    .getByRole('dialog', { name: 'Handbuch', exact: true })
+    .getByRole('tab', { name: 'Fahrzeuge', exact: true })
     .click();
   const vehicles = page.getByTestId('handbook-vehicles');
   await expect(
@@ -499,6 +494,7 @@ test('main navigation leads with timetable and orders and opens options and hand
     .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-journey-targets-visible', 'false');
+  await options.getByRole('tab', { name: 'Tastatur', exact: true }).click();
   await expect(options.getByTestId('keyboard-settings')).toBeVisible();
   await closeOptions(page);
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();

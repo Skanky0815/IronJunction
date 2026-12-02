@@ -152,23 +152,7 @@
 }
 
 .traffic-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--border);
-}
-.traffic-tabs button {
-  flex: 1;
-  padding: 9px;
-  border: 1px solid #d5dacd;
-  border-radius: 6px;
-  background: #f4f4eb;
-  color: #516047;
-  cursor: pointer;
-}
-.traffic-tabs button[aria-selected='true'] {
-  background: #405b42;
-  color: #fff;
+  margin: 4px 20px 0;
 }
 .traffic-schedule {
   padding: 12px;

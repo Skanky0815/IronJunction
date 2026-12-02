@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { Dialog } from '../common/Dialog';
+import { Tabs } from '../common/Tabs';
 import type { CatalogEntry, CatalogGroup } from './catalog-entries';
 import { catalogEntries } from './catalog-source';
 import { CatalogDetail } from './CatalogDetail';
 
-const groups: [CatalogGroup, string][] = [
+const groups: (readonly [CatalogGroup, string])[] = [
   ['S', 'Loks · S'],
   ['P', 'Loks · P'],
   ['G', 'Loks · G'],
@@ -23,18 +24,12 @@ function GroupTabs({
   onChange: (g: CatalogGroup) => void;
 }) {
   return (
-    <div className="catalog-tabs" role="tablist" aria-label="Fahrzeuggruppe">
-      {groups.map(([id, title]) => (
-        <button
-          key={id}
-          role="tab"
-          aria-selected={active && value === id}
-          onClick={() => onChange(id)}
-        >
-          {title}
-        </button>
-      ))}
-    </div>
+    <Tabs
+      label="Fahrzeuggruppe"
+      items={groups}
+      value={active ? value : null}
+      onChange={onChange}
+    />
   );
 }
 
@@ -93,20 +88,6 @@ function EntryList({
   );
 }
 
-function CloseButton({ onClose }: { onClose: () => void }) {
-  return (
-    <button
-      className="modal-close icon-button"
-      data-shortcut="close"
-      aria-keyshortcuts="Escape"
-      aria-label="Fahrzeugkatalog schließen"
-      onClick={onClose}
-    >
-      <X size={20} />
-    </button>
-  );
-}
-
 function useCatalogFilter() {
   const [group, setGroup] = useState<CatalogGroup>('S');
   const [query, setQuery] = useState('');
@@ -126,7 +107,7 @@ function CatalogBody() {
   const [selectedId, setSelectedId] = useState('');
   const selected = f.entries.find((e) => e.id === selectedId) ?? f.entries[0];
   return (
-    <>
+    <div className="catalog-content">
       <div className="catalog-toolbar">
         <GroupTabs
           value={f.group}
@@ -148,27 +129,19 @@ function CatalogBody() {
           <p className="subtle">Keine passende Bauart gefunden.</p>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
 export function VehicleCatalog({ onClose }: { onClose: () => void }) {
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <section
-        className="catalog-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Fahrzeugkatalog"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
-        }}
-      >
-        <CloseButton onClose={onClose} />
-        <h2>Fahrzeugkatalog</h2>
-        <CatalogBody />
-      </section>
-    </div>
+    <Dialog
+      label="Fahrzeugkatalog"
+      title="Fahrzeugkatalog"
+      size="large"
+      onClose={onClose}
+    >
+      <CatalogBody />
+    </Dialog>
   );
 }

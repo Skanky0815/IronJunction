@@ -29,10 +29,14 @@ export async function point(page: Page, x: number, y: number) {
   await page.mouse.click(screenX, screenY);
 }
 
-export async function openOptions(page: Page) {
+export async function openOptions(
+  page: Page,
+  tab: 'Spielstand' | 'Ansicht' | 'Stellwerk' | 'Tastatur' = 'Ansicht',
+) {
   await page.getByRole('button', { name: 'Optionen', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Optionen', exact: true });
   await expect(dialog).toBeVisible();
+  await dialog.getByRole('tab', { name: tab, exact: true }).click();
   return dialog;
 }
 
@@ -46,7 +50,7 @@ export async function setInterlockingMode(
   page: Page,
   mode: 'automatic' | 'manual',
 ) {
-  await openOptions(page);
+  await openOptions(page, 'Stellwerk');
   const select = page.getByLabel('Stellwerksbedienung', { exact: true });
   if (await select.isEnabled()) await select.selectOption(mode);
   await closeOptions(page);
@@ -123,7 +127,7 @@ export async function loadScenario(page: Page, name: ScenarioName) {
 }
 
 export async function saveCurrent(page: Page) {
-  await openOptions(page);
+  await openOptions(page, 'Spielstand');
   await page
     .getByRole('button', { name: 'Spielstand speichern', exact: true })
     .click();
@@ -132,7 +136,7 @@ export async function saveCurrent(page: Page) {
 }
 
 export async function loadSaved(page: Page) {
-  await openOptions(page);
+  await openOptions(page, 'Spielstand');
   await page
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();
