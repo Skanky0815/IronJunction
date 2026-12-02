@@ -443,16 +443,21 @@ test('vehicle catalog dialog shows groups, details and brake cab variants', asyn
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
   await expect(dialog.getByRole('tab')).toHaveText([
-    'Loks · G',
+    'Loks · S',
     'Loks · P',
+    'Loks · G',
     'Loks · T',
     'Wagen · Güter',
     'Wagen · Person',
   ]);
   await dialog.getByRole('tab', { name: 'Loks · P' }).click();
   const detail = dialog.locator('.catalog-detail');
+  await dialog.getByRole('button', { name: /^P 8/ }).click();
   await expect(detail.getByRole('heading')).toHaveText('P 8');
   await expect(detail).toContainText('100 km/h');
+  await dialog.getByRole('button', { name: /^P 10/ }).click();
+  await expect(detail).toContainText('1922 (nach 1920)');
+  await expect(detail).toContainText('nur im Katalog');
   await dialog.getByRole('tab', { name: 'Wagen · Güter' }).click();
   await dialog.getByRole('button', { name: /^Ommk/ }).click();
   await expect(detail).toContainText('9,1 m');
@@ -462,6 +467,12 @@ test('vehicle catalog dialog shows groups, details and brake cab variants', asyn
   await dialog.getByRole('tab', { name: 'Wagen · Person' }).click();
   await dialog.getByRole('button', { name: /^C3/ }).click();
   await expect(detail.locator('img')).toHaveAttribute('src', /c3-side/);
+  await dialog.getByLabel('Bauart suchen').fill('kühl');
+  await expect(dialog.locator('.catalog-list li')).toHaveCount(1);
+  await expect(dialog.locator('.catalog-list')).toContainText('Wagen · Güter');
+  await expect(dialog.locator('[role=tab][aria-selected=true]')).toHaveCount(0);
+  await expect(detail.getByRole('heading')).toHaveText('Nm');
+  await dialog.getByLabel('Bauart suchen').fill('');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

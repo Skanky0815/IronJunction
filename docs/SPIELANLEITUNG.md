@@ -197,7 +197,7 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 
 ### Fahrzeugkatalog
 
-**Katalog** in der Kopfzeile öffnet den Fahrzeugkatalog mit den Reitern Loks · G (Güterzugloks), Loks · P (Personenzugloks), Loks · T (Tenderloks), Wagen · Güter und Wagen · Person. Je Bauart zeigt er Seitenansicht, einen kurzen Infotext und die technischen Daten. Gibt es eine Bauart mit und ohne Bremserhaus, wechselst du die Variante über den Umschalter. Werte ohne Beleg sind als „Annahme“ gekennzeichnet. Bauarten ohne Kartenbild werden vorerst vereinfacht gezeichnet.
+**Katalog** in der Kopfzeile öffnet den Fahrzeugkatalog mit den Reitern Loks · S (Schnellzugloks), Loks · P (Personenzugloks), Loks · G (Güterzugloks), Loks · T (Tenderloks), Wagen · Güter und Wagen · Person. Er umfasst alle preußischen Lokgattungen von 1880 bis 1920 und als Zugabe die erst ab 1922 gebauten P 10 und T 20; im Betrieb einsetzen lassen sich davon T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8. Je Bauart zeigt er Seitenansicht, einen kurzen Infotext und die technischen Daten. Das Suchfeld rechts neben den Reitern durchsucht alle Gruppen nach Gattungszeichen und Namen. Der Dialog hat eine feste Größe; lange Listen scrollen. Gibt es eine Bauart mit und ohne Bremserhaus, wechselst du die Variante über den Umschalter. Werte ohne Beleg sind als „Annahme“ gekennzeichnet. Bauarten ohne Kartenbild werden vorerst vereinfacht gezeichnet.
 
 ### Lokomotiven der Leistungen
 

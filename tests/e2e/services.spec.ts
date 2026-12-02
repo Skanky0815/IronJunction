@@ -37,7 +37,7 @@ test('fill water at the through platform crane', async ({ page }) => {
   await expect(page.locator('.order-status')).toContainText(
     'Lokdienst abgeschlossen',
   );
-  await expect(page.locator('.specs')).toContainText('4000 l');
+  await expect(page.locator('.specs')).toContainText('5000 l');
 });
 
 test('offer the engine shed as a drive goal for the shunting locomotive', async ({
@@ -67,7 +67,7 @@ test('coal the stopped locomotive in the engine shed', async ({ page }) => {
   await expect(page.locator('.order-status')).toContainText(
     'Lokdienst abgeschlossen',
   );
-  await expect(page.locator('.specs')).toContainText('1000 kg');
+  await expect(page.locator('.specs')).toContainText('1900 kg');
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();

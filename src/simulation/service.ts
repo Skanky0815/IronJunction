@@ -1,8 +1,6 @@
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { vehiclePoses } from './track';
 
-export const COAL_CAPACITY = 1000;
-export const WATER_CAPACITY = 4000;
 export const SERVICE_DURATION: Record<ServiceKind, number> = {
   coal: 30,
   water: 45,

@@ -51,16 +51,25 @@ export const serviceLines = {
   },
 } satisfies Record<'passenger' | 'freight', ServiceLine>;
 
+function approvedClass(line: ServiceLine, assignment: LocomotiveAssignment) {
+  const c = locomotiveClass(assignment.model);
+  if (
+    !c ||
+    c.tractiveEffort === null ||
+    !locomotiveAllowed({ kind: 'locomotive', ...c }, line.category)
+  )
+    throw Error(
+      `${c?.short ?? assignment.model} ist für ${line.category}-Leistungen nicht freigegeben.`,
+    );
+  return { ...c, tractiveEffort: c.tractiveEffort };
+}
+
 export function serviceLocomotive(
   base: Record<string, Vehicle>,
   line: ServiceLine,
   assignment: LocomotiveAssignment = line.locomotive,
 ): Vehicle {
-  const c = locomotiveClass(assignment.model);
-  if (!c || !locomotiveAllowed({ kind: 'locomotive', ...c }, line.category))
-    throw Error(
-      `${c?.short ?? assignment.model} ist für ${line.category}-Leistungen nicht freigegeben.`,
-    );
+  const c = approvedClass(line, assignment);
   return {
     ...base['lok-01'],
     id: assignment.id,

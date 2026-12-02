@@ -180,7 +180,7 @@ Die Simulation läuft im Worker in festen 50-ms-Schritten und veröffentlicht na
 
 ### Lokbauarten und Lokwahl (#15)
 
-`locomotive-classes.ts` führt T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8 mit Schlüssel, Stammnummer, Bauart (Tender- oder Schlepptenderlok), freigegebenen Gattungen und Fahrzeugdaten. `locomotive-assignment.ts` vergibt Fahrzeug-ID (`<schlüssel>-NN`) und Betriebsnummer je Bauart eindeutig und tauscht die Lok einer Leistung (`assignLocomotive`), solange der Zug außerhalb wartet; die bisherige Lok wird dabei aus dem Bestand genommen. `passengerSchedule` und `requestFreight` nehmen beim Einrichten optional eine Bauart an. Bauarten ohne freigegebenes Kartenbild zeichnet `world-view-vehicle-fallback.ts` prozedural und maßstäblich zur Fahrzeuglänge.
+`locomotive-classes.ts` baut den Lokkatalog aus den Datenzeilen `locomotive-rows-{s,p,g,t}.ts` (69 preußische Gattungen, eine Zeile je Gattung) und ergänzt aus `locomotive-service.ts` Freigaben, spielbezogene Infotexte und fehlende Zugkräfte der sieben fahrbereiten Bauarten T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8; alle Bauarten haben Schlüssel, Stammnummer, Bauart (Tender- oder Schlepptenderlok), freigegebenen Gattungen und Fahrzeugdaten. `locomotive-assignment.ts` vergibt Fahrzeug-ID (`<schlüssel>-NN`) und Betriebsnummer je Bauart eindeutig und tauscht die Lok einer Leistung (`assignLocomotive`), solange der Zug außerhalb wartet; die bisherige Lok wird dabei aus dem Bestand genommen. `passengerSchedule` und `requestFreight` nehmen beim Einrichten optional eine Bauart an. Bauarten ohne freigegebenes Kartenbild zeichnet `world-view-vehicle-fallback.ts` prozedural und maßstäblich zur Fahrzeuglänge.
 
 ### Wagenkatalog und Fahrzeugkatalog (#15)
 

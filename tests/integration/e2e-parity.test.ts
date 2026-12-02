@@ -219,7 +219,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     roundTrip(s);
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');
-    expect(lok.water).toBe(4000);
+    expect(lok.water).toBe(5000);
   });
 
   it('erreicht den Lokschuppen über W07 per Fahrziel und bekohlt erst die stehende Lok', () => {
@@ -253,7 +253,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(c.status).toBe('Bekohlung');
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');
-    expect(lok.fuel).toBe(1000);
+    expect(lok.fuel).toBe(1900);
   });
 
   it('stellt Weichen automatisch, holt die offenen Wagen, lädt sie im Schotterwerk auf 15/15 t und bleibt speicherbar', () => {

@@ -1,10 +1,6 @@
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
-import {
-  canService,
-  SERVICE_DURATION,
-  WATER_CAPACITY,
-  COAL_CAPACITY,
-} from '../simulation/service';
+import { canService, SERVICE_DURATION } from '../simulation/service';
+import { supplyCapacity } from '../simulation/locomotive-classes';
 import { consistLength, occupancy, pathLength } from '../simulation/track';
 import { crossingOccupants } from '../simulation/signalling';
 import { SERVICE_BRAKE } from '../simulation/motion';
@@ -57,9 +53,9 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
     v.kind !== b.kind ||
     ![1, -1].includes(v.facing) ||
     v.water < 0 ||
-    v.water > Math.max(WATER_CAPACITY, b.water) ||
+    v.water > Math.max(supplyCapacity(v).water, b.water) ||
     v.fuel < 0 ||
-    v.fuel > Math.max(COAL_CAPACITY, b.fuel) ||
+    v.fuel > Math.max(supplyCapacity(v).fuel, b.fuel) ||
     v.load < 0 ||
     v.load > v.capacity ||
     v.condition < 0 ||

@@ -1,0 +1,21 @@
+export type LocomotiveRow = {
+  key: string;
+  short: string;
+  serial: string;
+  tender: boolean;
+  axles: string;
+  since: number;
+  afterPeriod: boolean;
+  length: number;
+  weight: number;
+  power: number;
+  maxSpeed: number;
+  tractiveEffort: number | null;
+  coal: number;
+  water: number;
+  built: number | null;
+  use: string;
+  info: string;
+  assumed: string[];
+  source: string;
+};

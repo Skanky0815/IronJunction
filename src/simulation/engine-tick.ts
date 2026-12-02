@@ -5,7 +5,7 @@ import { tickReversals } from './journey-reversal';
 import { tickPassenger } from './passenger';
 import { cargoBusy, tickCargo } from './cargo';
 import { automaticConsist, tickFreight } from './freight';
-import { COAL_CAPACITY, WATER_CAPACITY } from './service';
+import { supplyCapacity } from './locomotive-classes';
 import { transitions } from './track';
 import { accelerationLimit, integrateMotion, speedLimit } from './motion';
 import {
@@ -26,8 +26,9 @@ function finishService(s: GameState, c: Consist) {
     s.vehicles[
       c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive')!
     ];
-  if (c.service!.kind === 'coal') v.fuel = COAL_CAPACITY;
-  if (c.service!.kind === 'water') v.water = WATER_CAPACITY;
+  const capacity = supplyCapacity(v);
+  if (c.service!.kind === 'coal') v.fuel = capacity.fuel;
+  if (c.service!.kind === 'water') v.water = capacity.water;
   if (c.service!.kind === 'repair') v.condition = 100;
   delete c.service;
   c.status = 'Lokdienst abgeschlossen';

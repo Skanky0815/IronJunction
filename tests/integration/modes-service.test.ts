@@ -128,7 +128,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
     expect(validateSave(s)).toEqual(s);
     for (let i = 0; i < 901; i++) tick(s);
-    expect(s.vehicles['lok-01'].water).toBe(4000);
+    expect(s.vehicles['lok-01'].water).toBe(5000);
     expect(c.vehicleIds).toHaveLength(4);
     c.head += 20;
     expect(canService(s, c, 'water')).not.toBeNull();
@@ -191,7 +191,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       expect(c.service).toBeUndefined();
       expect(
         kind === 'coal' ? v.fuel : kind === 'water' ? v.water : v.condition,
-      ).toBe(kind === 'coal' ? 1000 : kind === 'water' ? 4000 : 100);
+      ).toBe(kind === 'coal' ? 1900 : kind === 'water' ? 5000 : 100);
       const bad = structuredClone(s);
       bad.consists[0].service = { kind, remaining: 10 };
       bad.consists[0].path = [{ edgeId: 'west', direction: 1 }];

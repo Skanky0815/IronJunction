@@ -1,8 +1,10 @@
 .catalog-dialog {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(980px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
+  height: min(720px, 90vh);
+  overflow: hidden;
   background: var(--paper);
   padding: 28px 32px 32px;
   border-radius: 12px;
@@ -14,22 +16,65 @@
   font-weight: 400;
   margin: 0 0 12px;
 }
-.catalog-dialog .traffic-tabs {
-  padding: 0 0 12px;
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.catalog-tabs {
+  display: flex;
   flex-wrap: wrap;
+  gap: 4px;
+}
+.catalog-tabs button {
+  padding: 6px 10px;
+  border: 1px solid #d5dacd;
+  border-radius: 6px;
+  background: #f4f4eb;
+  color: #516047;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.catalog-tabs button[aria-selected='true'] {
+  background: #405b42;
+  color: #fff;
+}
+.catalog-search {
+  margin-left: auto;
+  width: 220px;
+  padding: 7px 10px;
+  border: 1px solid #c8cdbb;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
 }
 .catalog-body {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 20px;
-  align-items: start;
 }
 .catalog-list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: grid;
+  padding: 0 4px 0 0;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.catalog-detail {
+  overflow-y: auto;
+  min-height: 0;
+}
+.catalog-detail .vehicle-preview {
+  height: 170px;
+  padding: 8px 0 25px;
+  margin: 6px 0 0;
 }
 .catalog-list button {
   width: 100%;
@@ -61,6 +106,7 @@
 .catalog-info {
   font-size: 13px;
   line-height: 1.6;
+  min-height: calc(3 * 1.6em);
   color: #4f5d48;
 }
 .catalog-facts {
@@ -84,8 +130,18 @@
 @media (max-width: 720px) {
   .catalog-dialog {
     padding: 24px 16px;
+    height: 90vh;
   }
-  .catalog-body,
+  .catalog-toolbar {
+    flex-wrap: wrap;
+  }
+  .catalog-search {
+    width: 100%;
+  }
+  .catalog-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 160px 1fr;
+  }
   .catalog-facts {
     grid-template-columns: 1fr;
   }
@@ -108,4 +164,7 @@
 .catalog-variants button[aria-checked='true'] {
   background: #405b42;
   color: #fff;
+}
+.catalog-list li {
+  flex-shrink: 0;
 }

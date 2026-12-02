@@ -1,0 +1,42 @@
+import type { TrainCategory } from './train-categories';
+
+type ServiceClass = {
+  categories: TrainCategory[];
+  tractiveEffort?: number;
+  info: string;
+};
+
+export const serviceClasses: Record<string, ServiceClass> = {
+  'T 3': {
+    categories: ['Lz'],
+    tractiveEffort: 70,
+    info: 'Dreiachsige Tenderlok für den Verschub und leichte Nebenbahnen. In Falkenried die Rangierlok, die Wagen zustellt, abholt und an die Ladestellen bringt.',
+  },
+  'T 9.3': {
+    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 95,
+    info: 'Kräftige Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse fährt sie in beiden Richtungen gleich gut und braucht keine Drehscheibe.',
+  },
+  'T 11': {
+    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 110,
+    info: 'Tenderlok für den Personenverkehr, ursprünglich für die Berliner Stadtbahn gebaut. Schnell beschleunigend und für Wendezüge ohne Drehen geeignet.',
+  },
+  'G 7.1': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 140,
+    info: 'Vierfach gekuppelte Güterzuglok mit Schlepptender. Um 1920 vor allem im Nahgüterzug- und Übergabedienst eingesetzt.',
+  },
+  'G 8.1': {
+    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
+  },
+  'G 10': {
+    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
+  },
+  'P 8': {
+    categories: ['D', 'E', 'P', 'Eg', 'Lz'],
+    info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
+  },
+};

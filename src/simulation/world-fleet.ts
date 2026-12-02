@@ -1,5 +1,8 @@
 import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
+import { locomotiveClass } from './locomotive-classes';
+
+const T3 = locomotiveClass('Preußische T 3')!;
 
 const DEFAULT_SEED = 294691;
 const INITIAL_VEHICLE_COUNT = 7;
@@ -25,7 +28,7 @@ function identity(id: string, i: number) {
 function massAndCapacity(i: number) {
   return {
     length: i === 0 ? 8.591 : i <= 3 ? 8.5 : 9.6,
-    weight: i === 0 ? 32 : i <= 3 ? 7.8 : 9.3,
+    weight: i === 0 ? T3.weight : i <= 3 ? 7.8 : 9.3,
     load: i > 3 ? 8 : 0,
     capacity: i === 0 ? 0 : 15,
   };
@@ -33,8 +36,8 @@ function massAndCapacity(i: number) {
 
 function traction(i: number) {
   return {
-    fuel: i === 0 ? 1000 : 0,
-    water: i === 0 ? 4000 : 0,
+    fuel: i === 0 ? T3.fuel : 0,
+    water: i === 0 ? T3.water : 0,
     power: i === 0 ? 213 : 0,
     tractiveEffort: i === 0 ? 70 : 0,
     maxSpeed: i === 0 ? 40 : 65,

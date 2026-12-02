@@ -37,23 +37,23 @@ const shorts = (category: Parameters<typeof classesFor>[0]) =>
 
 describe('Lokbauarten', () => {
   it('führen vollständige Daten und gültige Gattungen', () => {
-    expect(locomotiveClasses.map((c) => c.short)).toEqual([
-      'T 3',
-      'T 9.3',
-      'T 11',
-      'G 7.1',
-      'G 8.1',
-      'G 10',
-      'P 8',
-    ]);
+    expect(locomotiveClasses).toHaveLength(69);
+    expect(new Set(locomotiveClasses.map((c) => c.key)).size).toBe(69);
+    expect(
+      locomotiveClasses.filter((c) => c.categories.length).map((c) => c.short),
+    ).toEqual(['P 8', 'G 7.1', 'G 8.1', 'G 10', 'T 3', 'T 9.3', 'T 11']);
+    expect(
+      locomotiveClasses.filter((c) => c.afterPeriod).map((c) => c.short),
+    ).toEqual(['P 10', 'T 20']);
     for (const c of locomotiveClasses) {
       for (const value of [c.length, c.weight, c.power, c.maxSpeed])
         expect(value).toBeGreaterThan(0);
       expect(c.categories.every(isTrainCategory)).toBe(true);
-      expect(new Set(locomotiveClasses.map((x) => x.key)).size).toBe(7);
+      expect(c.since).toBeGreaterThanOrEqual(1870);
+      if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
     }
-    expect(shorts('P')).toEqual(['T 9.3', 'T 11', 'P 8']);
-    expect(shorts('Üb')).toEqual(['T 9.3', 'T 11', 'G 7.1', 'G 8.1', 'G 10']);
+    expect(shorts('P')).toEqual(['P 8', 'T 9.3', 'T 11']);
+    expect(shorts('Üb')).toEqual(['G 7.1', 'G 8.1', 'G 10', 'T 9.3', 'T 11']);
   });
 
   it('setzt eine P 8 für Personenzüge ein', () => {
