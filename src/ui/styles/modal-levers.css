@@ -85,13 +85,6 @@
   .topbar {
     gap: 80px;
   }
-  .map-heading {
-    top: 35px;
-    left: 38px;
-  }
-  .map-heading h1 {
-    font-size: 32px;
-  }
   .panel-content {
     padding-left: 25px;
     padding-right: 25px;
@@ -117,11 +110,8 @@
   .map-instruction > span:not(.instruction-icon) {
     display: none;
   }
-  .map-heading h1 {
-    font-size: 23px;
-  }
   .map-badge {
-    top: 110px;
+    top: 16px;
     left: 30px;
     right: auto;
   }
@@ -176,22 +166,9 @@
   .inspector {
     width: 255px;
   }
-  .map-heading {
-    left: 17px;
-    top: 23px;
-  }
-  .map-heading h1 {
-    font-size: 20px;
-    max-width: 180px;
-  }
-  .map-heading p {
-    font-size: 8px;
-    max-width: 150px;
-    line-height: 1.6;
-  }
   .map-badge {
     left: 17px;
-    top: 126px;
+    top: 14px;
     font-size: 8px;
   }
   .map-instruction {

@@ -91,11 +91,6 @@ function MapInstruction({ ctx }: { ctx: AppCtx }) {
 export function MapOverlays({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <div className="map-heading">
-        <span className="eyebrow">BETRIEBSSTELLE 01</span>
-        <h1>Ein Bahnhof. Viele Wege.</h1>
-        <p>Wagen zustellen. Züge zusammenstellen.</p>
-      </div>
       <MapBadge ctx={ctx} />
       <MapLegend />
       <ZoomControls ctx={ctx} />

@@ -203,35 +203,11 @@ a {
   width: 100%;
   height: 100%;
 }
-.map-heading {
-  position: absolute;
-  left: 31px;
-  top: 28px;
-  pointer-events: none;
-  color: #354b36;
-  text-shadow: 0 1px 5px #c9d3b633;
-}
 .eyebrow {
   font-size: 8px;
   letter-spacing: 1.8px;
   font-weight: 600;
   color: #7d8c75;
-}
-.map-heading .eyebrow {
-  color: #5d7352;
-  font-size: 8px;
-}
-.map-heading h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 27px;
-  font-weight: 400;
-  letter-spacing: -0.7px;
-  margin: 9px 0 6px;
-}
-.map-heading p {
-  font-size: 10px;
-  color: #617454;
-  margin: 0;
 }
 .map-badge {
   position: absolute;
