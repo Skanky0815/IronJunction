@@ -1,0 +1,63 @@
+:root {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface-2);
+  font-synthesis: none;
+  font-size: var(--fs-lg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.app-shell {
+  height: 100dvh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.loading {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--green-600);
+}
+.loading h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 30px;
+  margin: 0;
+}
+.loading p {
+  font-size: var(--fs-lg);
+  color: var(--text-soft);
+}
+.workspace.interlocking-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(150px, 1fr) 250px;
+}
+@media (max-width: 800px) {
+  .workspace.interlocking-workspace {
+    grid-template-rows: minmax(130px, 1fr) 240px;
+  }
+}

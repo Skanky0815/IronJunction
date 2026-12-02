@@ -20,6 +20,15 @@ for (const file of files) {
     console.error(`${file}: Keine Kommentare im CSS (AGENTS.md).`);
     errors++;
   }
+  if (
+    !file.endsWith('tokens.css') &&
+    /#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(text)
+  ) {
+    console.error(
+      `${file}: Farben nur als Variablen aus tokens.css verwenden (docs/ARCHITECTURE.md).`,
+    );
+    errors++;
+  }
   const lines = text.split('\n').length;
   if (lines > MAX_LINES) {
     const message = `${file}: ${lines} Zeilen, höchstens ${MAX_LINES} erlaubt (AGENTS.md).`;

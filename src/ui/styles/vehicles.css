@@ -1,0 +1,220 @@
+.vehicle-title {
+  padding: 22px 22px 0;
+}
+.vehicle-title h2,
+.panel-content h2 {
+  font-size: 21px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+  margin: 9px 0;
+}
+.vehicle-title > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-md);
+  color: var(--text-soft);
+  margin: 10px 0 0;
+}
+.status-tag {
+  font-size: var(--fs-xs);
+  background: var(--surface-4);
+  color: var(--green-500);
+  padding: 4px 7px;
+  border-radius: var(--radius-xs);
+}
+.vehicle-details {
+  padding-top: 18px;
+}
+.condition-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--green-400);
+  border-radius: var(--radius-round);
+  margin-right: 3px;
+}
+.status-symbol {
+  color: var(--text-soft);
+  display: flex;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 7px;
+  margin-top: 9px;
+}
+.consist-heading {
+  margin-top: 24px;
+  margin-bottom: 11px;
+}
+.consist-heading > span {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.consist-list {
+  border: 1px solid var(--green-200);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.consist-list > div > button:first-child {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 11px 10px;
+  font-size: var(--fs-md);
+  gap: 9px;
+}
+.consist-list button.selected {
+  background: var(--surface-4);
+}
+.list-index {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+.consist-list small {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+.split-button {
+  width: 100%;
+  font-size: var(--fs-2xs);
+  color: var(--text-faint);
+  border-top: 1px dashed var(--green-200);
+  border-bottom: 1px dashed var(--green-200);
+  padding: 2px;
+}
+.fleet-list {
+  display: flex;
+  flex-direction: column;
+}
+.fleet-list > button {
+  width: 100%;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  justify-content: flex-start;
+}
+.fleet-list > button > span:nth-child(2) {
+  flex: 1;
+}
+.fleet-list b {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 550;
+}
+.fleet-list small {
+  display: block;
+  margin-top: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-soft);
+}
+.fleet-icon {
+  width: 35px;
+  height: 35px;
+  background: var(--surface-4);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+}
+.fleet-icon.locomotive {
+  background: var(--rust-100);
+  color: var(--copper-600);
+}
+.event-light {
+  width: 4px;
+  height: 4px;
+  background: var(--green-400);
+  border-radius: var(--radius-round);
+  flex-shrink: 0;
+}
+@media (min-width: 1600px) {
+  .vehicle-details .specs > div {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .vehicle-title {
+    padding: 20px 18px 0;
+  }
+  .vehicle-title h2 {
+    font-size: 20px;
+  }
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.geometry-focus {
+  margin-bottom: 25px;
+}
+.crossing-diagram {
+  padding: 10px 20px 20px;
+  background: var(--surface-3);
+  border: 1px solid var(--surface-5);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.crossing-diagram svg {
+  width: 100%;
+  height: 130px;
+  display: block;
+}
+.crossing-diagram > span {
+  display: block;
+  color: var(--sand-600);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+.geometry-specs {
+  margin-top: 24px;
+}
+.geometry-panel > .subtle {
+  margin-top: 24px;
+}
+.vehicle-details > .release-route {
+  margin-bottom: 10px;
+}
+.movement-mode {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-4);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  margin-top: 18px;
+}
+.movement-mode button {
+  flex: 1;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-lg);
+  cursor: pointer;
+}
+.movement-mode button.active {
+  background: var(--green-800);
+  color: var(--white);
+}
+.movement-mode button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.depot-service {
+  margin: 20px 0;
+  padding: 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+}
+.depot-service .section-title {
+  margin-top: 0;
+}
+.depot-service .full {
+  margin: 5px 0;
+}

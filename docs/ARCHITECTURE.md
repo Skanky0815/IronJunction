@@ -190,6 +190,10 @@ Die Simulation läuft im Worker in festen 50-ms-Schritten und veröffentlicht na
 
 `wagon-classes.ts` mit `wagon-classes-goods.ts` und `wagon-classes-passenger.ts` führt je Gattung eine Wagenbauart (Gattungszeichen, Baujahr, Achsen, Länge, Eigengewicht, Ladegewicht oder Sitzplätze, Ladegüter, Bremserhaus, Infotext, gekennzeichnete Annahmen). Bauarten im Fahrzeugbestand sind über `model` zugeordnet. Wagenaufträge (`orderFor`) und ihre Spielstandprüfung lesen Ladestelle, Gut, Menge und Dauer aus `load`/`unload` der Bauart statt aus dem Modellnamen. Ist das Bremserhaus wahlweise (`cab: 'optional'`), liefert `cabVariant` die Fassung mit Bremserhaus als Variante derselben Bauart. Der Fahrzeugkatalog (`src/ui/catalog/`) ist ein Dialog mit Reitern Loks · G/P/T und Wagen · Güter/Person; er zeigt Seitenansicht (freigegebenes Bild oder vereinfachte Darstellung), Infotext und technische Daten und schaltet Bremserhaus-Varianten um.
 
+## UI-Styles
+
+`src/ui/styles.css` lädt die Stylesheets in fester Reihenfolge: `tokens.css` (Farbpalette, Eckenradien, Schriftgrößen und die Aliase `--paper`, `--green`, `--line`), `base.css` (Grundgerüst), `components.css` (gemeinsame Bausteine: Knöpfe, Abschnittstitel, Statuspunkte, Schalter, Tabs, Dialograhmen), danach je ein Stylesheet pro Bereich: `header.css`, `map.css`, `inspector.css`, `vehicles.css`, `vehicle-art.css`, `traffic.css`, `interlocking-dock.css`, `interlocking.css`, `interlocking-routes.css`, `dialogs.css`, `overlays.css`. Responsive Regeln stehen in der Datei ihres Bereichs. Farben werden ausschließlich über die Variablen aus `tokens.css` gesetzt; `pnpm lint` weist Farbwerte in anderen Dateien ab. Neue Bausteine gehören nach `components.css`, nicht in die Bereichsdateien.
+
 ## Fachliche Leitplanken
 
 Verbindliche Detailregeln der Simulation und Bedienung. Änderungen an diesen Regeln sind Designentscheidungen und gehören zusätzlich in ein ADR unter `docs/adr/`.

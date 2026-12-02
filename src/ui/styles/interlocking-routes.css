@@ -1,0 +1,131 @@
+.route-preparation h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.route-preparation label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: var(--fs-base);
+  color: var(--green-600);
+}
+.route-preparation select,
+.route-preparation input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--green-700);
+}
+.detected-route {
+  padding: 12px 0;
+  border-top: 1px solid var(--border-1);
+}
+.detected-route small {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.detected-route .planned-destination {
+  margin-top: 0;
+}
+.interlocking-strip .route-preparation {
+  min-width: 170px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.route-switch.is-set {
+  background: var(--green-200);
+  border-color: var(--green-500);
+}
+.route-switch.is-set .route-switch-handle {
+  background: var(--green-500);
+  transform: rotate(45deg);
+  border-color: var(--green-700);
+}
+.route-switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.route-switch {
+  width: 86px;
+  height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid var(--border-2);
+  border-bottom: 5px solid var(--sand-600);
+  border-radius: var(--radius-md);
+  background: var(--surface-4);
+  color: var(--green-600);
+  width: 64px;
+  height: 65px;
+  gap: 4px;
+  border-bottom-width: 3px;
+}
+.route-switch-handle {
+  width: 32px;
+  height: 32px;
+  border: 5px solid var(--text-muted);
+  border-radius: var(--radius-round);
+  background: var(--border-2);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--green-900) 15%, transparent);
+  width: 22px;
+  height: 22px;
+  border-width: 3px;
+}
+.route-switch b {
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+.route-switch small {
+  font-size: 6px;
+  letter-spacing: 0.6px;
+  margin: 0;
+  font-size: 5.5px;
+  letter-spacing: 0.3px;
+}
+.interlocking-strip .route-switches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: nowrap;
+  padding: 3px 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 1fr);
+  grid-auto-columns: 64px;
+  gap: 5px;
+  height: 100%;
+  grid-auto-columns: 88px;
+  padding: 3px 0 5px;
+}
+.interlocking-strip .detected-route {
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+.interlocking-strip .route-switch {
+  width: 88px;
+  height: 100%;
+}
+.interlocking-strip .route-switch-handle {
+  width: 28px;
+  height: 28px;
+  border-width: 4px;
+}
+.interlocking-strip .route-switch b {
+  font-size: var(--fs-sm);
+}
+.route-switch.has-notice small {
+  color: var(--copper-600);
+}
