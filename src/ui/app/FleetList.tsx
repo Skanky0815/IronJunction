@@ -1,7 +1,7 @@
 import { ChevronRight, TrainFront, Truck } from 'lucide-react';
 import type { Vehicle } from '../../shared/types';
 import type { AppCtx } from './derive';
-import { locomotiveName } from './derive';
+import { locomotiveName, wagonVariant } from './derive';
 
 function FleetEntry({ ctx, v }: { ctx: AppCtx; v: Vehicle }) {
   return (
@@ -19,7 +19,9 @@ function FleetEntry({ ctx, v }: { ctx: AppCtx; v: Vehicle }) {
             ? locomotiveName(v)
             : v.number.replace(/^K\.P\.E\.V\.\s*/, '')}
         </b>
-        <small>{v.kind === 'locomotive' ? v.number : v.model}</small>
+        <small>
+          {v.kind === 'locomotive' ? v.number : v.model + wagonVariant(v)}
+        </small>
       </span>
       <ChevronRight size={14} />
     </button>

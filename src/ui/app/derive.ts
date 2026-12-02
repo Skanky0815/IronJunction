@@ -21,6 +21,9 @@ export const clock = (time: number) =>
 export const locomotiveName = (vehicle: Vehicle) =>
   locomotiveClass(vehicle.model)?.name ?? vehicle.model;
 
+export const wagonVariant = (vehicle: Vehicle) =>
+  vehicle.kind === 'wagon' && vehicle.brakeCab ? ' · mit Bremserhaus' : '';
+
 function consistFlags(state: GameState, consist: Consist | null | undefined) {
   const automatic = !!consist && automaticConsist(state, consist);
   const handling = !!consist && cargoBusy(state, consist);

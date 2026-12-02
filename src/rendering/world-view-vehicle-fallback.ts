@@ -2,6 +2,7 @@ import { Graphics } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
 import type { ArtworkPose } from './vehicle-art-layout';
 import { locomotiveClass } from '../simulation/locomotive-classes';
+import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
 
 const SELECTION_COLOR = 0xf6d67c;
 
@@ -18,6 +19,7 @@ export function drawFallbackVehicle(
   else if (v.kind === 'coach') drawCoach(car, selected);
   else if (v.model.startsWith('Om')) drawOpenWagon(car, v, selected);
   else drawCoveredWagon(car, v, selected);
+  if (hasDrawnBrakeCab(v)) car.addChild(drawBrakeCab(v.length));
   return car;
 }
 

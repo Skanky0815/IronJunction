@@ -56,3 +56,16 @@ export function cabVariant(c: WagonClass) {
     }
   );
 }
+
+export function wagonSpec(model: string, brakeCab: boolean) {
+  const c = wagonClass(model);
+  if (!c) throw Error(`Unbekannte Wagenbauart ${model}.`);
+  const cab = brakeCab ? cabVariant(c) : null;
+  if (brakeCab && !cab && c.cab !== 'always')
+    throw Error(`${c.mark} hat keine Variante mit Bremserhaus.`);
+  return {
+    length: cab?.length ?? c.length,
+    weight: cab?.weight ?? c.weight,
+    brakeCab: brakeCab || c.cab === 'always',
+  };
+}

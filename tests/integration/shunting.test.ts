@@ -73,7 +73,9 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       'lok-01',
     ]);
     samePositions(before, poses(s));
-    expect(consistLength(s, s.consists[0])).toBeCloseTo(8.591 + 3 * 8.5 + 3);
+    expect(consistLength(s, s.consists[0])).toBeCloseTo(
+      8.591 + 3 * 8.8 + 0.7 + 3,
+    );
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     samePositions(before, poses(s));
     expect(s.consists[0].vehicleIds[0]).toBe('lok-01');

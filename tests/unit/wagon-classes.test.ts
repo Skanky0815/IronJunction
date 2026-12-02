@@ -4,9 +4,14 @@ import {
   cargoWork,
   wagonClass,
   wagonClasses,
+  wagonSpec,
 } from '../../src/simulation/wagon-classes';
 import { orderFor } from '../../src/simulation/cargo';
-import { createWorld } from '../../src/simulation/world';
+import {
+  createWorld,
+  passengerFleet,
+  visitingFleet,
+} from '../../src/simulation/world';
 
 describe('Wagenkatalog 1880–1920', () => {
   it('führt Güter- und Personenzugwagen mit plausiblen Daten', () => {
@@ -69,5 +74,20 @@ describe('Wagenkatalog 1880–1920', () => {
     });
     for (const key of ['ssml', 'ot', 'sml', 'x'])
       expect(cabVariant(wagonClasses.find((c) => c.key === key)!)).toBeNull();
+  });
+
+  it('übernimmt Maße und Bremserhaus der Bauart in den Fahrzeugbestand', () => {
+    const { vehicles } = createWorld();
+    const cabs = Object.values(vehicles)
+      .filter((v) => v.brakeCab)
+      .map((v) => v.id);
+    expect(cabs).toEqual(['wagen-03', 'wagen-04', 'wagen-05', 'wagen-06']);
+    expect(vehicles['wagen-01']).toMatchObject({ length: 8.8, weight: 8.5 });
+    expect(vehicles['wagen-03']).toMatchObject({ length: 9.5, weight: 9.3 });
+    expect(vehicles['wagen-06']).toMatchObject({ length: 10.3, weight: 10.1 });
+    expect(visitingFleet(vehicles)['zug-wagen-6'].brakeCab).toBe(true);
+    for (const coach of Object.values(passengerFleet(vehicles)))
+      expect(coach).toMatchObject({ brakeCab: true, length: 12, weight: 17 });
+    expect(() => wagonSpec('Unbekannt', false)).toThrow('Unbekannte');
   });
 });

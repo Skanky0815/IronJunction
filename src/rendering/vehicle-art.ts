@@ -7,6 +7,7 @@ import {
   Texture,
 } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
+import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
 import {
   artPlacement,
   vehicleArtKey,
@@ -17,6 +18,8 @@ import type {
   VehicleArtKey,
   VehicleArtLayout,
 } from './vehicle-art-layout';
+
+const ART_WITH_CAB: VehicleArtKey[] = ['g10'];
 
 export type VehicleArtwork = Record<VehicleArtKey, Texture>;
 let pending: Promise<VehicleArtwork | null> | undefined;
@@ -80,7 +83,16 @@ export function drawVehicleArtwork(
     layout.interior
   )
     car.addChild(drawCargo(vehicle, layout, placement));
+  if (hasDrawnBrakeCab(vehicle) && !ART_WITH_CAB.includes(key))
+    car.addChild(drawBrakeCab(vehicle.length, cabExtent(layout, placement)));
   return car;
+}
+
+function cabExtent(layout: VehicleArtLayout, placement: ArtPlacement) {
+  const { y, height } = layout.frame;
+  const at = (py: number) =>
+    (py - layout.centerY) * placement.scale + placement.visualOffsetY;
+  return { top: at(y), bottom: at(y + height * 0.9) };
 }
 
 function placedSprite(texture: Texture, placement: ArtPlacement) {

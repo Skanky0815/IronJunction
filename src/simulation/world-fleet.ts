@@ -1,11 +1,15 @@
 import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
+import { wagonSpec } from './wagon-classes';
 
 const T3 = locomotiveClass('Preußische T 3')!;
 
 const DEFAULT_SEED = 294691;
 const INITIAL_VEHICLE_COUNT = 7;
+const OPEN_MODEL = 'Om · Offener Verbandswagen';
+const COVERED_MODEL = 'G · Gedeckter Verbandswagen';
+const BRAKE_CAB_WAGONS = [3, 4, 5, 6];
 
 function identity(id: string, i: number) {
   const open = i <= 3;
@@ -16,21 +20,24 @@ function identity(id: string, i: number) {
         ? 'K.P.E.V. T 3 · 6101'
         : `K.P.E.V. ${open ? 'Om' : 'G'} ${41200 + i}`,
     kind: i === 0 ? ('locomotive' as const) : ('wagon' as const),
-    model:
-      i === 0
-        ? 'Preußische T 3'
-        : open
-          ? 'Om · Offener Verbandswagen'
-          : 'G · Gedeckter Verbandswagen',
+    model: i === 0 ? 'Preußische T 3' : open ? OPEN_MODEL : COVERED_MODEL,
   };
 }
 
 function massAndCapacity(i: number) {
+  if (i === 0)
+    return {
+      length: 8.591,
+      weight: T3.weight,
+      load: 0,
+      capacity: 0,
+      brakeCab: false,
+    };
+  const model = i <= 3 ? OPEN_MODEL : COVERED_MODEL;
   return {
-    length: i === 0 ? 8.591 : i <= 3 ? 8.5 : 9.6,
-    weight: i === 0 ? T3.weight : i <= 3 ? 7.8 : 9.3,
+    ...wagonSpec(model, BRAKE_CAB_WAGONS.includes(i)),
     load: i > 3 ? 8 : 0,
-    capacity: i === 0 ? 0 : 15,
+    capacity: 15,
   };
 }
 
@@ -121,15 +128,15 @@ function passengerCoach(
 ): Vehicle {
   const id = `personenwagen-${i}`;
   const { code, roman } = coachClass(i);
+  const model = `Preußischer Abteilwagen · ${roman}. Klasse`;
   return {
     ...base['wagen-04'],
     id,
     facing: initialWagonFacing(id, seed),
     number: `K.P.E.V. ${code} ${32100 + i}`,
     kind: 'coach',
-    model: `Preußischer Abteilwagen · ${roman}. Klasse`,
-    length: 12.0,
-    weight: 17,
+    model,
+    ...wagonSpec(model, true),
     capacity: 6,
     load: 3,
     cargo: 'Reisende',

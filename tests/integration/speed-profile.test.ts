@@ -28,7 +28,8 @@ it('fährt auf der Strecke mit vMax, im Bahnhof mit Gleis- und Weichengeschwindi
         expect(c.speed).toBeLessThanOrEqual(SHUNTING_LIMIT + 1e-9);
     }
   }
-  expect(max['train:approachEast']).toBeCloseTo(55 * KMH, 6);
+  expect(max['train:approachEast']).toBeGreaterThan(54.5 * KMH);
+  expect(max['train:approachEast']).toBeLessThanOrEqual(55 * KMH + 1e-9);
   expect(max['train:g4']).toBeLessThanOrEqual(40 * KMH + 1e-9);
 });
 

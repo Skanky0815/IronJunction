@@ -2,7 +2,7 @@ import { Navigation } from 'lucide-react';
 import { VehiclePortrait } from '../VehiclePortrait';
 import { CargoDetails } from '../CargoPanel';
 import type { VehicleProps } from './derive';
-import { locomotiveName } from './derive';
+import { locomotiveName, wagonVariant } from './derive';
 import { VehicleSpecs } from './VehicleSpecs';
 import { MovementControls } from './MovementControls';
 import { DepotService } from './DepotService';
@@ -37,7 +37,7 @@ function VehicleTitle({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
       <h2>
         {vehicle.kind === 'locomotive'
           ? locomotiveName(vehicle)
-          : vehicle.model.split(' · ')[0]}
+          : vehicle.model.split(' · ')[0] + wagonVariant(vehicle)}
       </h2>
       <p>
         {vehicle.number}
