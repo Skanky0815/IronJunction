@@ -1,5 +1,5 @@
 import { blockSignalAspect } from './block-signals';
-import { trainMainForGround } from './interlocking-system';
+import { groupMainForGround, trainMainForGround } from './interlocking-system';
 import { associatedGroundSignals } from './prepared-routes';
 import type { GameState, RouteReservation, Signal } from '../shared/types';
 import { trainRouteObstruction } from './blocks';
@@ -28,12 +28,29 @@ function preparedTrainRouteReleasesGround(s: GameState, id: string) {
   );
 }
 
-export function signalHasRoute(s: GameState, id: string) {
+function preparedSlotRoute(s: GameState, id: string) {
+  return s.preparedRoutes.find((p) => {
+    if (p.usedBy) return false;
+    const source = s.network.signals.find((sig) => sig.id === p.signalId);
+    return !!source && groupMainForGround(s.network, source)?.id === id;
+  });
+}
+
+function ownRoute(s: GameState, id: string) {
   return (
     authorizingReservations(s).some(
       (r) => authorizesRunning(r) && r.signals.some((a) => a.signalId === id),
-    ) || preparedTrainRouteReleasesGround(s, id)
+    ) ||
+    preparedTrainRouteReleasesGround(s, id) ||
+    !!preparedSlotRoute(s, id)
   );
+}
+
+export function signalHasRoute(s: GameState, id: string): boolean {
+  if (ownRoute(s, id)) return true;
+  const signal = s.network.signals.find((sig) => sig.id === id);
+  const main = signal && trainMainForGround(s.network, signal);
+  return !!main && ownRoute(s, main.id);
 }
 
 export function signalLocked(s: GameState, id: string) {
@@ -96,16 +113,22 @@ function routeAspect(
     : 'proceed';
 }
 
+function slotRouteAspect(s: GameState, signal: Signal): SignalAspect {
+  const p = preparedSlotRoute(s, signal.id);
+  if (!p) return 'halt';
+  const onward = p.reservation.sections.filter((x) => x.legIndex > 0);
+  return trainRouteObstruction(s, { ...p.reservation, sections: onward })
+    ? 'halt'
+    : routeAspect(s, signal, p.reservation);
+}
+
 function ownAspect(s: GameState, signal: Signal): SignalAspect {
   if (!signal.enabled) return 'halt';
   const route = routeBeforeSignal(s, signal.id);
   if (route && heldForOccupiedBlock(s, signal, route)) return 'halt';
-  if (!route)
-    return signal.kind === 'ground' &&
-      preparedTrainRouteReleasesGround(s, signal.id)
-      ? 'proceed'
-      : 'halt';
-  return routeAspect(s, signal, route);
+  if (route) return routeAspect(s, signal, route);
+  if (signal.kind === 'semaphore') return slotRouteAspect(s, signal);
+  return preparedTrainRouteReleasesGround(s, signal.id) ? 'proceed' : 'halt';
 }
 
 export function signalAspect(s: GameState, id: string): SignalAspect {

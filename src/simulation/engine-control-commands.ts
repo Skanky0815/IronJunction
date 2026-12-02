@@ -1,3 +1,4 @@
+import { slotLockReason } from './signal-slots';
 import { blockPostState } from './block-signals';
 import type { GameState, Signal } from '../shared/types';
 import { requestLinePermission } from './line-blocks';
@@ -62,6 +63,8 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
     );
   const flank = command.enabled ? signalFlankReason(s, signal.id) : null;
   if (flank) throw Error(`Signal ${signal.id}: ${flank}.`);
+  const slot = slotLockReason(s, signal, command.enabled);
+  if (slot) throw Error(`Signal ${signal.id}: ${slot}.`);
   if (
     command.enabled &&
     s.interlockingMode === 'manual' &&

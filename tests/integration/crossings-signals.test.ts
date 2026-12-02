@@ -194,6 +194,7 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
   });
   it('erhält Signal-Haltanforderung beim Speichern und verhindert manipulierte Durchfahrterlaubnisse', () => {
     const s = createWorld();
+    s.interlockingMode = 'automatic';
     s.consists[0].movementMode = 'train';
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
     expect(validateSave(s)).toEqual(s);

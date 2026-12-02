@@ -1,4 +1,10 @@
-import type { Consist, GameState, RouteReservation } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  PreparedRoute,
+  RouteReservation,
+} from '../shared/types';
+import { groupMainForGround } from './interlocking-system';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import { cargoBusy } from './cargo';
@@ -50,12 +56,18 @@ function manualAuthority(
   const full = makeReservation(s, proposed);
   for (const p of s.preparedRoutes.filter((p) =>
     preparedMatches(s, proposed, full, p, !direct),
-  )) {
-    for (const a of p.reservation.signals) authorized.add(a.signalId);
-    for (const sig of associatedGroundSignals(s, p.signalId))
-      authorized.add(sig.id);
-  }
+  ))
+    for (const id of preparedAuthority(s, p)) authorized.add(id);
   return authorized;
+}
+function preparedAuthority(s: GameState, p: PreparedRoute) {
+  const source = s.network.signals.find((sig) => sig.id === p.signalId)!;
+  const group = groupMainForGround(s.network, source);
+  return [
+    ...p.reservation.signals.map((a) => a.signalId),
+    ...associatedGroundSignals(s, p.signalId).map((sig) => sig.id),
+    ...(group ? [group.id] : []),
+  ];
 }
 function signalAhead(s: GameState, c: Consist, goal: Goal, direct: boolean) {
   const authorized = manualAuthority(s, c, goal, direct);

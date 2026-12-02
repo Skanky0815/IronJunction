@@ -46,6 +46,12 @@ export function LeverSection() {
         Fahrzeuge im Weichenbereich die Weiche beanspruchen; der Tooltip nennt
         den Grund.
       </p>
+      <p>
+        Haupt- und Gleissperrsignal einer Signalstelle sind voneinander
+        abhängig: Das Hauptsignal lässt sich erst nach dem Gleissperrsignal
+        ziehen, und das Gleissperrsignal bleibt verschlossen, solange das
+        Hauptsignal Fahrt zeigt. Der Hebel zeigt dann VERSCHL.
+      </p>
     </Section>
   );
 }

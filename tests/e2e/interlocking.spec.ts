@@ -52,9 +52,9 @@ test('mechanical interlocking groups show positions and enforce route locks', as
     page.getByRole('img', { name: 'W01: − Abzweig', exact: true }),
   ).toBeVisible();
   await page
-    .getByRole('button', { name: 'Fahrstraße ab A sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab A/SpW sperren', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText('A – Gl3');
+  await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl3');
   await expect(lever).toBeDisabled();
   await expect(lever).toHaveAttribute('title', /Fahrstraße V-A/);
   await page
@@ -169,14 +169,14 @@ test('set and release a route before departure and inspect platform and group ex
 }) => {
   await openInterlocking(page);
   await routeRegion(page)
-    .getByRole('button', { name: 'Fahrstraße ab SpW sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab A/SpW sperren', exact: true })
     .click();
   await expect(
     page.getByRole('button', { name: 'Hebel W01 umlegen' }),
   ).toBeDisabled();
   await page
     .getByRole('button', {
-      name: 'Vorbereitete Fahrstraße V-SpW auflösen',
+      name: 'Vorbereitete Fahrstraße V-A auflösen',
       exact: true,
     })
     .click();
@@ -234,13 +234,13 @@ test('prepare an infrastructure route without an order, save it and hand it to a
   await openInterlocking(page);
   const box = routeRegion(page);
   await expect(box).toBeVisible();
-  await expect(page.getByTestId('detected-route-SpW')).toContainText(
-    'SpW – Gl1',
+  await expect(page.getByTestId('detected-route-A')).toContainText(
+    'A/SpW – Gl1',
   );
   await box
-    .getByRole('button', { name: 'Fahrstraße ab SpW sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab A/SpW sperren', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
+  await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl1');
   const w01 = page.getByRole('button', {
     name: 'Hebel W01 umlegen',
     exact: true,
@@ -252,7 +252,7 @@ test('prepare an infrastructure route without an order, save it and hand it to a
   await expect(page.locator('.toast')).toContainText('gespeichert');
   await page
     .getByRole('button', {
-      name: 'Vorbereitete Fahrstraße V-SpW auflösen',
+      name: 'Vorbereitete Fahrstraße V-A auflösen',
       exact: true,
     })
     .click();
@@ -261,7 +261,7 @@ test('prepare an infrastructure route without an order, save it and hand it to a
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();
   await expect(page.locator('.toast')).toContainText('geladen');
-  await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
+  await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl1');
   await page
     .getByRole('button', { name: 'Signalhebel SpW umlegen', exact: true })
     .click();
@@ -300,14 +300,14 @@ test('horizontal lever bank lists all detected route switches beside point and s
     exact: true,
   });
   const spw = page.getByRole('button', {
-    name: 'Fahrstraße ab SpW sperren',
+    name: 'Fahrstraße ab A/SpW sperren',
     exact: true,
   });
   const a = page.getByRole('button', {
-    name: 'Fahrstraße ab A sperren',
+    name: 'Fahrstraße ab A/SpW sperren',
     exact: true,
   });
-  await expect(spw).toContainText('SpW – Gl1');
+  await expect(spw).toContainText('A/SpW – Gl1');
   await expect(ground).toBeDisabled();
   const p = (await w01.boundingBox())!,
     s = (await ground.boundingBox())!,
@@ -317,26 +317,31 @@ test('horizontal lever bank lists all detected route switches beside point and s
   expect(r.y + r.height).toBeLessThanOrEqual(p.y + p.height + 8);
   expect(p.x).toBeLessThan(s.x);
   expect(s.x).toBeLessThan(r.x);
-  for (const label of ['A – Gl1', 'A – Gl2', 'A – Gl3', 'A – Gl4'])
+  for (const label of [
+    'A/SpW – Gl1',
+    'A/SpW – Gl2',
+    'A/SpW – Gl3',
+    'A/SpW – Gl4',
+  ])
     await expect(
       routes.getByRole('button').filter({ hasText: label }),
     ).toHaveCount(1);
   const count = await routes.getByRole('button').count();
   await expect(
-    routes.getByRole('button').filter({ hasText: 'A – Gl4' }),
+    routes.getByRole('button').filter({ hasText: 'A/SpW – Gl4' }),
   ).toBeDisabled();
   await w01.click();
-  await expect(spw).toContainText('SpW – Gl3');
+  await expect(spw).toContainText('A/SpW – Gl3');
   await spw.click();
   await expect(ground).toBeEnabled();
-  await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl3');
+  await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl3');
   await ground.click();
   await expect(ground).toHaveAttribute('aria-pressed', 'true');
   await ground.click();
   await expect(ground).toHaveAttribute('aria-pressed', 'false');
   await page
     .getByRole('button', {
-      name: 'Vorbereitete Fahrstraße V-SpW auflösen',
+      name: 'Vorbereitete Fahrstraße V-A auflösen',
       exact: true,
     })
     .click();
@@ -346,15 +351,17 @@ test('horizontal lever bank lists all detected route switches beside point and s
     .click();
   await expect(routes.getByRole('button')).toHaveCount(count);
   await expect(
-    routes.getByRole('button').filter({ hasText: 'A – Gl1' }),
+    routes.getByRole('button').filter({ hasText: 'A/SpW – Gl1' }),
   ).toBeDisabled();
-  await expect(a).toContainText('A – Gl4');
+  await expect(a).toContainText('A/SpW – Gl4');
   await a.click();
-  await expect(page.getByTestId('prepared-route')).toContainText('A – Gl4');
+  await expect(page.getByTestId('prepared-route')).toContainText('A/SpW – Gl4');
   await expect(routes.getByRole('button')).toHaveCount(count);
   await expect(ground).toBeEnabled();
   await expect(ground).toHaveAttribute('aria-pressed', 'false');
   await expect(main).toHaveAttribute('aria-pressed', 'false');
+  await expect(main).toBeDisabled();
+  await expect(main).toContainText('VERSCHL.');
   await ground.click();
   await expect(ground).toHaveAttribute('aria-pressed', 'true');
   await expect(main).toHaveAttribute('aria-pressed', 'false');
@@ -476,7 +483,7 @@ test('interlocking shows track occupancy lamps with occupants and highlights the
     /block-g2/,
   );
   await expect(
-    routeRegion(page).getByRole('button').filter({ hasText: 'A – Gl2' }),
+    routeRegion(page).getByRole('button').filter({ hasText: 'A/SpW – Gl2' }),
   ).toHaveAttribute('title', /W01 − .*umlegen|W01 −, W02 − umlegen/);
   await page.screenshot({
     path: test.info().outputPath('track-detection.png'),

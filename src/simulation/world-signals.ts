@@ -197,7 +197,9 @@ function shuntingSignals(network: Network): Signal[] {
       },
     ),
     signal('SpD', 'Lokstation · Ausfahrt', 'ground', at('depot', 80, -1), 'Bw'),
-    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
+    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw', {
+      trainControlledBy: 'A',
+    }),
     signal(
       'SpI',
       'Industrie · Einfahrt',

@@ -358,8 +358,11 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     expect(detectRoute(s, 'F')?.edgeId).toBe('g4');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
     applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
+    expect(signalAspect(s, 'F')).toBe('halt');
+    applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
+    applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
     expect(signalAspect(s, 'F')).not.toBe('halt');
-    expect(signal(s, 'SpO').enabled).toBe(false);
+    expect(signal(s, 'SpO').enabled).toBe(true);
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
     until(s, () => s.freight?.phase === 'arriving');

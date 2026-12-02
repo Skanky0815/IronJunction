@@ -139,7 +139,7 @@ function LeverBankHelp({ compact }: { compact: boolean }) {
       Signalfreigabe fährt die Lok automatisch weiter. Das Signal zeigt erst bei
       gesichertem Fahrweg Fahrt; bei Halt fährt die T3 höchstens bis fünf Meter
       vor das zuständige Signal. Beim Rangieren bleiben Hauptsignale auf Hp 0;
-      Gleissperrsignale werden über den Rangierweg freigegeben.
+      für Zugfahrten erst das Gleissperrsignal, dann das Hauptsignal ziehen.
     </p>
   );
 }

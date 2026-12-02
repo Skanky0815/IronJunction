@@ -40,21 +40,21 @@ Die grundsätzliche Bedienfolge im manuellen Stellwerk lautet:
 
 | Stellwerk | Name                  | Weichen       | Signalhebel                           | Ohne Hebel   | Streckenblock |
 | --------- | --------------------- | ------------- | ------------------------------------- | ------------ | ------------- |
-| **Fw**    | Falkenried West       | W01, W02, W08 | Q, Q1, A, SpW, Sp1w, Sp2w, Sp3w, Sp4w | –            | –             |
-| **Fo**    | Falkenried Ost        | W03, W04, W09 | P, P1, F, SpO, Sp1o, Sp2o, Sp3o, Sp4o | –            | –             |
-| **Ai**    | Anschlüsse Industrie  | W05, W06      | N, SpS, SpM, SpI                      | Vorsignal Vn | Lindenau      |
-| **Bw**    | Lokstation West       | W07           | SpDw, SpD, B, V                       | Vorsignal Vv | Westhafen     |
+| **Fw**    | Falkenried West       | W01, W02, W08 | SpW, A, Q, Q1, Sp1w, Sp2w, Sp4w, Sp3w | –            | –             |
+| **Fo**    | Falkenried Ost        | W09, W03, W04 | Sp3o, Sp4o, Sp2o, Sp1o, P1, P, F, SpO | –            | –             |
+| **Ai**    | Anschlüsse Industrie  | W05, W06      | SpI, SpS, SpM, N                      | Vorsignal Vn | Lindenau      |
+| **Bw**    | Lokstation West       | W07           | V, SpD, B, SpDw                       | Vorsignal Vv | Westhafen     |
 | **Bk**    | Blockstelle Lindenau  | –             | Bk1, Bk2 (Blocksignale)               | Vbk1, Vbk2   | Lindenau      |
 | **Bkw**   | Blockstelle Westhafen | –             | Bkw1, Bkw2 (Blocksignale)             | Vbkw1, Vbkw2 | Westhafen     |
 
 Wichtige Signale und ihre Aufgabe:
 
-- **A** Einfahrt West (zweiflügelig) mit dem vorgelagerten Gleissperrsignal **SpW** (Westkopf, Rangieren).
+- **A** Einfahrt West (zweiflügelig) mit dem kombinierten Gleissperrsignal **SpW** (Westkopf, Rangieren) fünf Meter davor.
 - **F** innere Einfahrt Ost vor W04 (zweiflügelig) mit dem kombinierten Gleissperrsignal **SpO**.
 - **N** Einfahrt Ost von Lindenau, angekündigt durch das Vorsignal **Vn** (250 m davor).
 - **V** Einfahrt von Westhafen, angekündigt durch das Vorsignal **Vv** (200 m davor); **B** Ausfahrt nach Westhafen.
 - **P1 / Q1** Ausfahrt aus dem Bahnsteiggleis Gl1 nach Osten bzw. Westen, jeweils mit dem kombinierten Gleissperrsignal **Sp1o** bzw. **Sp1w** fünf Meter davor.
-- **P / Q** Gruppenausfahrsignale der Übergabegleise Gl2–Gl4 (Übergabe I–III) nach Osten bzw. Westen.
+- **P / Q** Gruppenausfahrsignale der Übergabegleise Gl2–Gl4 (Übergabe I–III) nach Osten bzw. Westen. Ihre Gleissperrsignale sind Sp2o–Sp4o bzw. Sp2w–Sp4w.
 - **Sp2w–Sp4w / Sp2o–Sp4o** Gleissperrsignale an den West- bzw. Ostenden von Gl2–Gl4. Damit hat jedes Bahnhofsgleis Gl1–Gl4 an beiden Enden ein Gleissperrsignal.
 - **SpI** Industrie-Einfahrt vor W05; **SpS / SpM** Ausfahrt aus Sägewerk bzw. Schotterwerk.
 - **SpDw / SpD** Einfahrt bzw. Ausfahrt der Lokstation. SpDw steht fünf Meter vor der Ausfahrt **B** und ist mit ihr kombiniert.
@@ -160,27 +160,35 @@ Vn kündigt N an, Vv kündigt V an. Vorsignale folgen ihrem Hauptsignal automati
 | **14** · waagerechter Balken      | Gleis gesperrt      | Sh 0              |
 | **14a** · schräg nach rechts oben | Sperrung aufgehoben | Sh 1              |
 
-- Gleissperrsignale regeln **Rangierfahrten**. Unabhängige Gleissperrsignale (z. B. SpW, SpI, Sp2w) gelten **zusätzlich auch für Zugfahrten**: Eine Zugfahrt ab A muss deshalb an SpW _und_ an A freigegeben werden.
-- Beim Sperren einer Zugfahrstraße ab A werden A und das vorgelagerte SpW gemeinsam bedienbar; beide bleiben zunächst auf Halt und werden einzeln gezogen.
+- Gleissperrsignale regeln **Rangierfahrten**. Gleissperrsignale ohne eigenes Hauptsignal (z. B. SpI, SpS) und die Gleissperrsignale der Übergabegleise (Sp2w–Sp4w, Sp2o–Sp4o) gelten **zusätzlich auch für Zugfahrten**.
 
-### Kombinierte Signalstellen F/SpO, B/SpDw, P1/Sp1o und Q1/Sp1w
+### Signalstellen: Hauptsignal mit Gleissperr- und Vorsignal
 
-Das Gleissperrsignal steht jeweils in Fahrtrichtung fünf Meter vor seinem Hauptsignal. Beide haben getrennte Hebel:
+Jedes Hauptsignal bildet mit seinen Gleissperrsignalen und Vorsignalen eine Signalstelle:
 
-- **Zugfahrten** werden allein durch das Hauptsignal geführt. Zeigt es Fahrt, zeigt das Gleissperrsignal automatisch 14a; ein nicht gezogenes Gleissperrsignal verursacht keinen zusätzlichen Halt.
+| Signalstelle             | Gleissperrsignal                       | Vorsignal           |
+| ------------------------ | -------------------------------------- | ------------------- |
+| A, F, B, P1, Q1          | SpW, SpO, SpDw, Sp1o, Sp1w (5 m davor) | –                   |
+| P, Q (Gruppenausfahrt)   | Sp2o–Sp4o bzw. Sp2w–Sp4w am Gleisende  | –                   |
+| N, V, Bk1/Bk2, Bkw1/Bkw2 | –                                      | Vn, Vv, Vbk…, Vbkw… |
+
+- **Vorsignale** folgen ihrem Hauptsignal automatisch.
+- **Hebelabhängigkeit:** Ein Hauptsignal lässt sich erst ziehen, wenn das Gleissperrsignal seiner Signalstelle 14a zeigt. Bei P und Q gilt das für das Gleissperrsignal des abfahrenden Gleises. Solange das Hauptsignal Fahrt zeigt, ist das Gleissperrsignal **verschlossen** und kann nicht auf Halt gestellt werden. Reihenfolge also: Gleissperrsignal ziehen → Hauptsignal ziehen; zurück: Hauptsignal → Gleissperrsignal.
+- **Zugfahrten** an A, F, B, P1 und Q1 werden durch das Hauptsignal geführt; das Gleissperrsignal steht dabei durch die Abhängigkeit schon auf 14a. An P und Q braucht die Zugfahrt beide Signale.
 - **Rangierfahrten** richten sich allein nach dem Gleissperrsignal; das Hauptsignal bleibt dabei auf Hp 0.
 
 ### Signalhebel
 
 Der Text unter dem Signalhebel zeigt:
 
-| Anzeige    | Bedeutung                                                                                                 |
-| ---------- | --------------------------------------------------------------------------------------------------------- |
-| **—**      | Manuelles Stellwerk: Es gibt keine gesperrte Fahrstraße ab diesem Signal. Hebel gesperrt.                 |
-| **HALT**   | Fahrstraße vorhanden, Halt angefordert. Ein Klick fordert die Freigabe an.                                |
-| **FREI**   | Freigabe angefordert. Ein Klick stellt das Signal wieder auf Halt (solange die Fahrt nicht begonnen hat). |
-| **VERR.**  | Eine laufende Fahrt hat das Signal passiert oder nutzt es; der Hebel ist verriegelt.                      |
-| **FLANKE** | Das Signal gibt Flankenschutz für eine andere Fahrstraße und darf nicht auf Fahrt gestellt werden.        |
+| Anzeige      | Bedeutung                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **—**        | Manuelles Stellwerk: Es gibt keine gesperrte Fahrstraße ab diesem Signal. Hebel gesperrt.                                                                                                         |
+| **HALT**     | Fahrstraße vorhanden, Halt angefordert. Ein Klick fordert die Freigabe an.                                                                                                                        |
+| **FREI**     | Freigabe angefordert. Ein Klick stellt das Signal wieder auf Halt (solange die Fahrt nicht begonnen hat).                                                                                         |
+| **VERR.**    | Eine laufende Fahrt hat das Signal passiert oder nutzt es; der Hebel ist verriegelt.                                                                                                              |
+| **VERSCHL.** | Hebelabhängigkeit der Signalstelle: Hauptsignal wartet auf sein Gleissperrsignal, oder das Gleissperrsignal ist durch das gezogene Hauptsignal verschlossen. Der Tooltip nennt das andere Signal. |
+| **FLANKE**   | Das Signal gibt Flankenschutz für eine andere Fahrstraße und darf nicht auf Fahrt gestellt werden.                                                                                                |
 
 ## Halttafeln, Rangierhalttafeln und Prellböcke
 
@@ -239,6 +247,15 @@ Jedes Stellwerk zeigt dauerhaft **alle** möglichen Fahrstraßen von seinen Sign
 
 Hauptsignale haben keine Fahrstraßen in die stumpfen Anschlüsse (Lokstation, Säge, Werk); dorthin führen nur Rangierfahrstraßen.
 
+**Ein Schalter je Fahrweg:** Haben Zug- und Rangierfahrt einer Signalstelle denselben Fahrweg, gibt es nur einen Schalter, beschriftet mit beiden Signalen, z. B. **A/SpW – Gl2**, **F/SpO – Gl1**, **Q1/Sp1w – B** oder bei der Gruppenausfahrt **Sp2o/P – SpI**. Ob daraus eine Zug- oder eine Rangierfahrt wird, entscheiden die gezogenen Signale:
+
+- nur das Gleissperrsignal ziehen → **Rangierfahrt**, auch bis an Wagen im Zielgleis heran; das Hauptsignal bleibt Hp 0,
+- Gleissperrsignal und danach Hauptsignal ziehen → **Zugfahrt**; das Hauptsignal zeigt erst Fahrt, wenn alle Blöcke frei sind.
+
+Ziele, die nur Rangierfahrten erreichen (Lokstation, Anschlüsse, Rangierhalttafel Ra 10), behalten eigene Schalter ab dem Gleissperrsignal, z. B. **SpDw – Bw** und **SpDw – West** neben **B – Bkw2**.
+
+Die Schalter sind wie die Weichen- und Signalhebel von West nach Ost geordnet.
+
 Aus der **aktuellen Weichenlage** erkennt das Stellwerk, welche Fahrstraße je Signal gerade durchgehend eingestellt ist. Nur diese lässt sich sperren. Es gibt keine Auswahlfelder: Du stellst die Weichen, das Stellwerk erkennt den Weg.
 
 ### Zustände der Fahrstraßenschalter
@@ -255,9 +272,7 @@ Aus der **aktuellen Weichenlage** erkennt das Stellwerk, welche Fahrstraße je S
 | **IN FAHRT** | Eine Fahrt hat den Weg übernommen.                                                                                  | gesperrt            |
 | **BEFAHREN** | Manuelles Stellwerk: Die Fahrt ist durch; Weg bleibt bis zur Auflösung verriegelt.                                  | Fahrstraße auflösen |
 
-![Fahrstraßenschalter nach Umlegen von W01 und W02: A – Gl2 zeigt BELEGT, SpW – Gl2 zeigt FREI](images/stellwerk/03-belegt-zug-und-rangier.png)
-
-_Gl2 ist mit Wagen besetzt: Die Zugfahrstraße A – Gl2 meldet BELEGT, die Rangierfahrstraße SpW – Gl2 dagegen FREI._
+Steht in Gl2 ein Wagen, meldet **A/SpW – Gl2** BELEGT, lässt sich aber mit Hinweis sperren: Eine Rangierfahrt über SpW darf bis an den Wagen heranfahren, A bleibt bis zur Räumung auf Halt.
 
 ### Sperren
 
@@ -275,7 +290,7 @@ Hat sich die Weichenlage zwischen Anzeige und Klick geändert, wird der Klick oh
 
 ### Signal freigeben
 
-Der Signalhebel des Startsignals (und bei A zusätzlich SpW) wird gezogen. Das Signal zeigt Fahrt, sobald die Fahrstraße gesichert und für Zugfahrten der Fahrweg frei ist. Eine wartende Lok fährt nun selbstständig weiter. Kommt ein Zug gerade auf das Signal zu, verlängert er seine Fahrt ohne anzuhalten.
+Erst das Gleissperrsignal der Signalstelle, bei Zugfahrten danach das Hauptsignal ziehen. Das Signal zeigt Fahrt, sobald die Fahrstraße gesichert und für Zugfahrten der Fahrweg frei ist. Eine wartende Lok fährt nun selbstständig weiter. Kommt ein Zug gerade auf das Signal zu, verlängert er seine Fahrt ohne anzuhalten.
 
 ### Auflösen
 
@@ -295,13 +310,13 @@ Eine Fahrstraße sichert nicht nur ihren eigenen Weg, sondern auch die **Flanken
 
 Beispiele aus dem aktuellen Netz:
 
-| Fahrstraße           | Flankenschutz             |
-| -------------------- | ------------------------- |
-| A – Gl1, SpW – Gl1   | Sp2w, Sp3w, Sp4w auf Halt |
-| A – Gl4              | Sp2w und Sp3w auf Halt    |
-| F – Gl1, P1 – SpI    | Sp2o, Sp3o, Sp4o auf Halt |
-| N – F, SpI – Strecke | SpM und SpS auf Halt      |
-| B – West, V – SpW    | SpD auf Halt              |
+| Fahrstraße                 | Flankenschutz             |
+| -------------------------- | ------------------------- |
+| A/SpW – Gl1                | Sp2w, Sp3w, Sp4w auf Halt |
+| A/SpW – Gl4                | Sp2w und Sp3w auf Halt    |
+| F/SpO – Gl1, P1/Sp1o – SpI | Sp2o, Sp3o, Sp4o auf Halt |
+| N – F, SpI – Strecke       | SpM und SpS auf Halt      |
+| B – Bkw2, V – A            | SpD auf Halt              |
 
 Der Tooltip jedes Fahrstraßenschalters listet die Schutzelemente, z. B. „Flankenschutz: Sp2w Halt, Sp3w Halt, Sp4w Halt“.
 
@@ -346,14 +361,14 @@ Auf der Strecke nach Lindenau steht bei 400 m der Zufahrt Ost die **Blockstelle 
 
 Die Betriebsart wählst du am Fahrzeug mit **Rangierfahrt / Zugfahrt**. Sie ist nur ohne Fahrstraße änderbar und gilt für den ganzen Verband. Die Loklaternen zeigen sie an: zwei Lichter vorn bei Zugfahrt, je eines an beiden Lokenden beim Rangieren.
 
-|                                      | Zugfahrt                                                                          | Rangierfahrt                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Maßgebende Signale                   | Hauptsignale und unabhängige Gleissperrsignale (z. B. SpW, SpI); SpO zählt über F | nur Gleissperrsignale; Hauptsignale bleiben Hp 0                              |
-| Fahrweg                              | alle Blöcke frei                                                                  | darf in besetzte Gleise bis an die Wagen                                      |
-| Ziel                                 | nie auf einen Kuppelhalt verkürzt                                                 | endet 1 m vor dem ersten Fahrzeug (Kuppelhalt)                                |
-| Lokstation, Anschlüsse, Ausziehgleis | nicht erlaubt                                                                     | erlaubt                                                                       |
-| Ra 10                                | ohne Wirkung                                                                      | Fahrt endet davor                                                             |
-| Übernahme Vorbereitung               | nur Zugfahrstraßen                                                                | Rangierfahrstraßen; außerdem eine Zugfahrstraße ab A über SpW (A bleibt Hp 0) |
+|                                      | Zugfahrt                                                                                                                              | Rangierfahrt                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Maßgebende Signale                   | Hauptsignale und Gleissperrsignale ohne eigenes Hauptsignal (z. B. SpI, Sp2w); SpW, SpO, SpDw, Sp1o, Sp1w zählen über ihr Hauptsignal | nur Gleissperrsignale; Hauptsignale bleiben Hp 0                                                               |
+| Fahrweg                              | alle Blöcke frei                                                                                                                      | darf in besetzte Gleise bis an die Wagen                                                                       |
+| Ziel                                 | nie auf einen Kuppelhalt verkürzt                                                                                                     | endet 1 m vor dem ersten Fahrzeug (Kuppelhalt)                                                                 |
+| Lokstation, Anschlüsse, Ausziehgleis | nicht erlaubt                                                                                                                         | erlaubt                                                                                                        |
+| Ra 10                                | ohne Wirkung                                                                                                                          | Fahrt endet davor                                                                                              |
+| Übernahme Vorbereitung               | Zugfahrstraßen; an P/Q die Fahrstraße ab dem Gleissperrsignal des Gleises                                                             | Rangierfahrstraßen; außerdem gemeinsame Schalter wie A/SpW über das Gleissperrsignal (Hauptsignal bleibt Hp 0) |
 
 ### Rangieren in besetzte Gleise zum Kuppeln
 
@@ -381,43 +396,43 @@ In beiden Modi fahren G 8.1 und T 11 mit denselben Prüfungen wie deine T 3; im 
 
 ## Schritt für Schritt
 
-Alle Beispiele gehen von einem neuen Spiel im manuellen Stellwerk aus. Die T 3 steht auf der westlichen Zufahrt vor SpW/A, Wagen stehen auf Gl2 und Gl3. Mit **8×** in der Zeitleiste läuft es schneller.
+Alle Beispiele gehen von einem neuen Spiel im manuellen Stellwerk aus. Die T 3 steht auf der westlichen Zufahrt vor A/SpW, Wagen stehen auf Gl2 und Gl3. Mit **8×** in der Zeitleiste läuft es schneller.
 
 ### Beispiel 1: Zugfahrt von der Westzufahrt an den Bahnsteig Gl1
 
 1. **Fahrzeuge → T 3** wählen und **Zugfahrt** einstellen.
-2. **Fahrziel setzen** und auf der Karte auf Gl1 am Bahnsteig klicken. Die Lok meldet „Wartet vor Signal SpW“.
-3. **Stellwerke → Fw**. W01 steht bereits auf **+** (Gl1). Der Schalter **A – Gl1** zeigt FREI.
-4. **A – Gl1** anklicken: Status GESPERRT, W01 VERRIEGELT, Sp2w–Sp4w zeigen FLANKE, A und SpW zeigen HALT.
-5. Signalhebel **A** ziehen (Hp 1) und Signalhebel **SpW** ziehen (14a).
+2. **Fahrziel setzen** und auf der Karte auf Gl1 am Bahnsteig klicken. Die Lok meldet „Wartet vor Signal A“.
+3. **Stellwerke → Fw**. W01 steht bereits auf **+** (Gl1). Der Schalter **A/SpW – Gl1** zeigt FREI.
+4. **A/SpW – Gl1** anklicken: Status GESPERRT, W01 VERRIEGELT, Sp2w–Sp4w zeigen FLANKE, SpW zeigt HALT, A zeigt VERSCHL.
+5. Signalhebel **SpW** ziehen (14a), danach Signalhebel **A** (Hp 1). SpW ist jetzt verschlossen, bis A wieder auf Halt steht.
 6. Die T 3 fährt selbstständig bis zur Halttafel am Bahnsteig und meldet „Ziel erreicht“. A und SpW fallen nach der Vorbeifahrt auf Halt.
-7. Der Schalter zeigt **BEFAHREN**. Nach dem Halt **A – Gl1** anklicken, um die Fahrstraße aufzulösen; W01 und die Flankensignale werden frei.
+7. Der Schalter zeigt **BEFAHREN**. Nach dem Halt **A/SpW – Gl1** anklicken, um die Fahrstraße aufzulösen; W01 und die Flankensignale werden frei.
 
-Eine Einfahrt von Osten funktioniert entsprechend, aber über zwei Stellwerke: Ai sperrt **N – F** und zieht N (Vn zeigt dann „Fahrt erwarten“), Fo stellt die Weichen (für Gl4: W04 −, W09 +), sperrt z. B. **F – Gl1** oder **F – Gl4** und zieht F. Ai kann den Zulauf bis vor F schon freigeben, bevor Fo fertig ist; der Zug wartet dann vor F.
+Eine Einfahrt von Osten funktioniert entsprechend, aber über zwei Stellwerke: Ai sperrt **N – F** und zieht N (Vn zeigt dann „Fahrt erwarten“), Fo stellt die Weichen (für Gl4: W04 −, W09 +), sperrt z. B. **F/SpO – Gl1** oder **F/SpO – Gl4** und zieht erst SpO, dann F. Ai kann den Zulauf bis vor F schon freigeben, bevor Fo fertig ist; der Zug wartet dann vor F.
 
 ### Beispiel 2: Rangierfahrt mit Kuppeln auf Gl2
 
 1. T 3 auf **Rangierfahrt** stellen (Standard).
-2. **Stellwerke → Fw**: Hebel **W01** und **W02** umlegen. **SpW – Gl2** zeigt FREI, A – Gl2 dagegen BELEGT (Bild oben).
-3. **SpW – Gl2** sperren und Signalhebel **SpW** ziehen (14a).
+2. **Stellwerke → Fw**: Hebel **W01** und **W02** umlegen. **A/SpW – Gl2** zeigt BELEGT, weil Wagen im Gleis stehen.
+3. **A/SpW – Gl2** trotzdem sperren und nur Signalhebel **SpW** ziehen (14a); A bleibt Hp 0.
 4. **Fahrzeuge → T 3 → Fahrziel setzen** und auf Gl2 hinter die Wagen klicken.
 5. Die Lok fährt bis 1 m vor den ersten Wagen und meldet „Halt vor belegtem Gleis“.
 
    ![Kuppelhalt: Fahrauftrag meldet „Halt vor belegtem Gleis“, Ankuppeln ist verfügbar](images/stellwerk/06-kuppelhalt.png)
 
 6. **Ankuppeln**. Der Verband zählt nun Lok und Wagen; alle Fahrzeug-IDs bleiben erhalten.
-7. In Fw zeigt **SpW – Gl2** BEFAHREN. Zum Herausziehen zuerst diese Fahrstraße auflösen, mit **Richtung wechseln** die Fahrtrichtung umkehren und dann eine neue Fahrt mit passender Fahrstraße einstellen.
+7. In Fw zeigt **A/SpW – Gl2** BEFAHREN. Zum Herausziehen zuerst diese Fahrstraße auflösen, mit **Richtung wechseln** die Fahrtrichtung umkehren und dann eine neue Fahrt mit passender Fahrstraße einstellen.
 
 ### Beispiel 3: Blockierte Fahrstraße behandeln
 
-Nach Beispiel 2 sollen Wagen über A nach Gl1 gebracht werden, aber **A – Gl1** zeigt **KONFLIKT** bzw. **WEICHEN**.
+Nach Beispiel 2 sollen Wagen über A nach Gl1 gebracht werden, aber **A/SpW – Gl1** zeigt **KONFLIKT** bzw. **WEICHEN**.
 
 1. Maus über den Schalter halten. Der Tooltip nennt den Grund, z. B. „Fahrstraßenkonflikt mit …“ oder „Weichenlage nicht eingestellt: W01 + umlegen“.
 2. Die Freimeldelampen zeigen, welcher Block reserviert (gelb) oder besetzt (rot) ist; beim Überfahren wird er auf der Karte markiert.
-3. Gehört die Sperre zu einer **befahrenen** Fahrstraße (hier SpW – Gl2, BEFAHREN), diese durch Anklicken auflösen. W01 und W02 werden frei, sofern kein Fahrzeug im Weichenbereich steht.
+3. Gehört die Sperre zu einer **befahrenen** Fahrstraße (hier A/SpW – Gl2, BEFAHREN), diese durch Anklicken auflösen. W01 und W02 werden frei, sofern kein Fahrzeug im Weichenbereich steht.
 4. Ist ein **Weichenhebel** VERRIEGELT wegen „Weichenbereich durch Fahrzeuge belegt“, muss der Verband den Weichenbereich zuerst räumen (bis hinter das Grenzzeichen).
 5. Zeigt der Schalter **FLANKE**, das genannte Schutzsignal auf Halt legen bzw. die genannte Schutzweiche umlegen. Ein Signal, das selbst FLANKE zeigt, gehört zu einer anderen Fahrstraße; diese zuerst auflösen.
-6. Zeigt der Schalter **BELEGT** wegen Wagen im Zielgleis, entweder warten, bis das Gleis frei ist, oder auf **Rangierfahrt** wechseln und über das zugehörige Gleissperrsignal (z. B. SpW bei A) bis an das Hindernis fahren.
+6. Zeigt der Schalter **BELEGT** wegen Wagen im Zielgleis, entweder warten, bis das Gleis frei ist, oder auf **Rangierfahrt** wechseln, sperren und nur das Gleissperrsignal (z. B. SpW bei A) ziehen; die Lok fährt dann bis an das Hindernis.
 7. Weichen passend umlegen, bis der Schalter **FREI** zeigt, dann sperren und Signal ziehen.
 
 ## Typische Fehler und ihre Behebung
@@ -425,7 +440,8 @@ Nach Beispiel 2 sollen Wagen über A nach Gl1 gebracht werden, aber **A – Gl1*
 | Meldung / Anzeige                                                                            | Ursache                                                                 | Behebung                                                  |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
 | Signalhebel zeigt „—“, „Zuerst den eingestellten Fahrweg als Fahrstraße sperren.“            | Manuelles Stellwerk ohne gesperrte Fahrstraße ab dem Signal             | Weichen stellen, Fahrstraßenschalter sperren              |
-| Lok „Wartet vor Signal SpW“, obwohl A Fahrt zeigt                                            | Zugfahrten ab A brauchen auch SpW                                       | Signalhebel SpW ziehen                                    |
+| Hauptsignalhebel zeigt „VERSCHL.“                                                            | Gleissperrsignal der Signalstelle steht noch auf 14                     | zuerst das Gleissperrsignal ziehen                        |
+| Gleissperrsignalhebel zeigt „VERSCHL.“                                                       | Hauptsignal der Signalstelle zeigt Fahrt                                | zuerst das Hauptsignal auf Halt stellen                   |
 | Schalter WEICHEN, „Weichenlage nicht eingestellt: … umlegen“                                 | Weichen falsch                                                          | genannte Weichen umlegen                                  |
 | „W01 gesperrt: Fahrstraße …“                                                                 | Weiche gehört zu einer gesperrten, laufenden oder befahrenen Fahrstraße | diese Fahrstraße auflösen                                 |
 | „Weichenbereich durch Fahrzeuge belegt: …“                                                   | Fahrzeug steht im Weichenbereich                                        | Fahrzeug wegfahren                                        |

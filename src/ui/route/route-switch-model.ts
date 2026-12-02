@@ -22,6 +22,16 @@ export const shortTrack = (id: string) =>
         mine: 'Werk',
       }[id] ?? id);
 
+export function routeStart(route: CatalogRoute) {
+  return route.partnerSignalId
+    ? `${route.signalId}/${route.partnerSignalId}`
+    : route.signalId;
+}
+
+export function routeSwitchLabel(route: CatalogRoute) {
+  return `${routeStart(route)} – ${route.endSignalId ?? shortTrack(route.edgeId)}`;
+}
+
 function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
   return (
     p.signalId === route.signalId &&
@@ -143,7 +153,7 @@ export function routeSwitchTitle(
   route: CatalogRoute,
   m: RouteSwitchModel,
 ) {
-  const detail = `Signal ${route.signalId} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
+  const detail = `Signal ${routeStart(route)} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
   const points = route.points.map((p) => pointLabel(state, p)).join(', ');
   const flank = flankText(state, m);
   return `${detail} · ${points}${flank ? ` · ${flank}` : ''} · ${stateText(m)}`;
@@ -171,6 +181,6 @@ function flankText(state: GameState, m: RouteSwitchModel) {
 export function routeSwitchAriaLabel(route: CatalogRoute, m: RouteSwitchModel) {
   if (m.existing) return `Vorbereitete Fahrstraße ${m.existing.id} auflösen`;
   return m.current
-    ? `Fahrstraße ab ${route.signalId} sperren`
-    : `Fahrstraße ${route.signalId} nach ${route.endSignalId ?? shortTrack(route.edgeId)} nicht eingestellt`;
+    ? `Fahrstraße ab ${routeStart(route)} sperren`
+    : `Fahrstraße ${routeStart(route)} nach ${route.endSignalId ?? shortTrack(route.edgeId)} nicht eingestellt`;
 }

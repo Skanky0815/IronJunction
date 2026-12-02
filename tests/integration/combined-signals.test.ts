@@ -33,14 +33,12 @@ it.each(['train', 'shunt'] as const)(
     expect(c.signalWait?.signalId).toBe(mode === 'train' ? 'F' : 'SpO');
     tick(s);
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-    applyCommand(s, {
-      type: 'signal',
-      signalId: mode === 'train' ? 'F' : 'SpO',
-      enabled: true,
-    });
+    applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
+    if (mode === 'train')
+      applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
     expect(signalAspect(s, 'F')).toBe(mode === 'train' ? 'proceed' : 'halt');
     expect(signalAspect(s, 'SpO')).toBe('proceed');
-    if (mode === 'train') expect(ground.enabled).toBe(false);
+    expect(ground.enabled).toBe(true);
     for (let i = 0; i < 8000 && c.journey; i++) tick(s);
     expect(c.journey, c.status).toBeUndefined();
     expect(locate(s.network, c.path, c.head)).toMatchObject({

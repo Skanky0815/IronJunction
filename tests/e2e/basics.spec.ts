@@ -241,7 +241,7 @@ test('map toggle switches hide overlays without releasing routes or changing the
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page
-    .getByRole('button', { name: 'Fahrstraße ab SpW sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab A/SpW sperren', exact: true })
     .click();
   const camera = await map.evaluate((el) => [
     el.dataset.cameraScale,
@@ -263,7 +263,9 @@ test('map toggle switches hide overlays without releasing routes or changing the
     await expect(map).toHaveAttribute(attribute, 'false');
     if (name === 'Gleisnamen anzeigen')
       await expect(page.locator('.track-nameplates')).toBeHidden();
-    await expect(page.getByTestId('prepared-route')).toContainText('SpW – Gl1');
+    await expect(page.getByTestId('prepared-route')).toContainText(
+      'A/SpW – Gl1',
+    );
     await toggle.click();
     await expect(toggle).toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'true');
@@ -323,7 +325,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
   await expect(popup).toHaveCount(0);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   const route = page.getByRole('button', {
-    name: 'Fahrstraße ab A sperren',
+    name: 'Fahrstraße ab A/SpW sperren',
     exact: true,
   });
   await route.hover();

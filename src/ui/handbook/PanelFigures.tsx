@@ -16,24 +16,28 @@ const ROUTE_STATES: [string, string, string][] = [
   ],
   [
     'KONFLIKT',
-    'Q1 – B',
+    'Q1/Sp1w – B',
     'Eine andere Fahrstraße beansprucht Gleise oder Weichen.',
   ],
   [
     'FLANKE',
-    'SpW – Gl4',
+    'A/SpW – Gl4',
     'Ein Flankenschutz-Element passt nicht oder ist anderweitig gebunden.',
   ],
-  ['SIGNAL', 'P – SpI', 'Ein beteiligtes Signal steht auf Halt angefordert.'],
+  [
+    'SIGNAL',
+    'Sp2o/P – SpI',
+    'Ein beteiligtes Signal steht auf Halt angefordert.',
+  ],
   [
     'GESPERRT',
-    'SpW – Gl1',
+    'A/SpW – Gl1',
     'Fahrstraße verriegelt; Signal kann freigegeben werden. Klick löst sie auf.',
   ],
-  ['IN FAHRT', 'A – Gl1', 'Ein Zug hat die Fahrstraße übernommen.'],
+  ['IN FAHRT', 'A/SpW – Gl1', 'Ein Zug hat die Fahrstraße übernommen.'],
   [
     'BEFAHREN',
-    'A – Gl1',
+    'A/SpW – Gl1',
     'Manuell: nach der Durchfahrt weiter gesperrt, bis du sie auflöst.',
   ],
 ];

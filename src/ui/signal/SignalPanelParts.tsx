@@ -39,14 +39,15 @@ export function SignalNotes({ signal }: { signal: Signal }) {
           Gemeinsame Ausfahrt für Übergabe I, II und III nach{' '}
           {signal.position.direction === 1 ? 'Osten' : 'Westen'}, vor der
           Einmündung ins Hauptgleis. Die örtlichen Gleissperrsignale bestimmen,
-          welches Gleis seine Fahrt erhält.
+          welches Gleis seine Fahrt erhält; das Gleissperrsignal des abfahrenden
+          Gleises muss vorher gezogen sein.
         </p>
       )}
       {signal.trainControlledBy && (
         <p className="panel-description">
           Mit Hauptsignal {signal.trainControlledBy} kombiniert: Zugfahrten
           erhalten ihre Freigabe am Hauptsignal. Dieser Hebel bedient die
-          Rangierfreigabe.
+          Rangierfreigabe und muss vor dem Hauptsignal gezogen werden.
         </p>
       )}
     </>

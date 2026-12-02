@@ -11,6 +11,7 @@ import {
   preparedVehicle,
 } from './prepared-routes';
 import { detectRoute } from './detected-routes';
+import { groupMainForGround } from './interlocking-system';
 import { preparePoints, routeOperator } from './interlocking';
 import { automaticConsist } from './freight';
 import { locate } from './track';
@@ -61,9 +62,12 @@ export function lockDetectedRoute(
 ) {
   const route = detectedRouteFor(s, command);
   const notice = admitPreparedRoute(s, route);
-  s.network.signals.find((sig) => sig.id === command.signalId)!.enabled = false;
+  const signal = s.network.signals.find((sig) => sig.id === command.signalId)!;
+  signal.enabled = false;
   for (const sig of associatedGroundSignals(s, command.signalId))
     sig.enabled = false;
+  const group = groupMainForGround(s.network, signal);
+  if (group) group.enabled = false;
   const locked = `Signal ${route.signalId} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt.`;
   emit(
     s,

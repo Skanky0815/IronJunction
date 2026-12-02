@@ -78,7 +78,7 @@ it('trennt Ai und Fo mit einflügeligem N und innerer Einfahrt F; Vn folgt autom
   ).toEqual(['W05', 'W06']);
   const fo = interlockingConfiguration(s.network, 'Fo')!;
   expect(fo.box.point).toEqual({ x: 1105, y: 360 });
-  expect(fo.switches.map((sw) => sw.id)).toEqual(['W03', 'W04', 'W09']);
+  expect(fo.switches.map((sw) => sw.id)).toEqual(['W09', 'W03', 'W04']);
   expect(
     interlockingConfiguration(s.network, 'Ai')!.signals.map((sig) => sig.id),
   ).toEqual(expect.arrayContaining(['N', 'Vn', 'SpS', 'SpM']));
@@ -121,6 +121,7 @@ it('sichert N bis F unabhängig von W04 und lässt N nie Hp2 anzeigen', () => {
   expect(signalAspect(s, 'F')).toBe('halt');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
   expect(s.preparedRoutes).toHaveLength(2);
+  applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
   expect(signalAspect(s, 'F')).toBe('diverging');
   expect(signalAspect(s, 'N')).toBe('proceed');
@@ -147,10 +148,9 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   applyCommand(s, { type: 'switch', switchId: 'W04' });
   applyCommand(s, { type: 'switch', switchId: 'W09' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
+  applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-  expect(s.network.signals.find((sig) => sig.id === 'SpO')!.enabled).toBe(
-    false,
-  );
+  expect(s.network.signals.find((sig) => sig.id === 'SpO')!.enabled).toBe(true);
   until(() => s.freight?.phase === 'clearingWest');
   expect(validateSave(s)).toEqual(s);
 });
@@ -178,7 +178,12 @@ it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nic
   }
   expect(
     routeCatalog(s.network, 'Fo')
-      .filter((r) => ['P', 'P1'].includes(r.signalId))
-      .map((r) => r.endSignalId),
-  ).toEqual(['SpI', 'SpI']);
+      .filter((r) =>
+        [r.signalId, r.partnerSignalId].some((id) =>
+          ['P', 'P1'].includes(id ?? ''),
+        ),
+      )
+      .map((r) => `${r.signalId}/${r.partnerSignalId}>${r.endSignalId}`)
+      .sort(),
+  ).toEqual(['P1/Sp1o>SpI', 'Sp2o/P>SpI', 'Sp3o/P>SpI', 'Sp4o/P>SpI']);
 });

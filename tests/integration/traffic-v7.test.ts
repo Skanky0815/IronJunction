@@ -253,8 +253,8 @@ it('wählt bei mehreren Halt zeigenden Signalen das erste in Fahrtrichtung', () 
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
   applyCommand(s, { type: 'startRoute', routeId: 'F-c1' });
-  expect(c.target).toBe(175);
+  expect(c.target).toBe(180);
   until(s, () => c.target === null);
-  expect(c.signalWait?.signalId).toBe('SpW');
+  expect(c.signalWait?.signalId).toBe('A');
   expect(validateSave(s)).toEqual(s);
 });

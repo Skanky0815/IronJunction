@@ -90,8 +90,8 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
     c = s.consists[0];
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   applyCommand(s, {
     type: 'driveTo',
     consistId: c.id,
@@ -107,6 +107,7 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
     edgeId: 'de',
   });
   for (const id of ['W05', 'W06']) expect(switchLockReason(s, id)).toBeNull();
+  applyCommand(s, { type: 'signal', signalId: 'Sp1o', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'P1', enabled: true });
   until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
   expect(c.journey?.edgeId).toBe('east');
@@ -217,11 +218,9 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .sort(),
   ).toEqual(['g1', 'g2', 'g3', 'g4']);
   expect(
-    before
-      .filter((r) => r.signalId === 'SpW')
-      .map((r) => r.edgeId)
-      .sort(),
-  ).toEqual(['g1', 'g2', 'g3', 'g4']);
+    before.filter((r) => r.signalId === 'A').map((r) => r.partnerSignalId),
+  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW']);
+  expect(before.some((r) => r.signalId === 'SpW')).toBe(false);
   expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
   for (const row of before) {
     expect(

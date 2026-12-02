@@ -6,6 +6,8 @@ import type { GameState, Leg, MovementMode, Signal } from '../shared/types';
 import { stopBoard } from './stop-markers';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
+import { signalPoint } from './interlocking-order';
+import { mergeStationRoutes } from './route-merge';
 export function detectRoute(s: GameState, signalId: string) {
   const signal = s.network.signals.find((sig) => sig.id === signalId);
   if (!signal || signal.kind === 'distant') return null;
@@ -49,6 +51,8 @@ export type RouteOption = {
   distance: number;
   path: Leg[];
   endSignalId?: string;
+  partnerSignalId?: string;
+  shuntOnly?: boolean;
   points: { switchId: string; branch: string }[];
 };
 
@@ -65,7 +69,11 @@ const ROUTE_END_TRACKS = [
   'mine',
 ];
 
-type Destination = { distance: number; signalId: string | undefined };
+type Destination = {
+  distance: number;
+  signalId: string | undefined;
+  shuntOnly?: boolean;
+};
 
 function switchPoints(network: GameState['network'], path: Leg[]) {
   return path.slice(0, -1).flatMap((p, i) => {
@@ -96,6 +104,7 @@ function routeOption(
     edgeId: leg.edgeId,
     distance: destination.distance,
     endSignalId: destination.signalId,
+    ...(destination.shuntOnly ? { shuntOnly: true } : {}),
     path,
     points: switchPoints(network, path),
   };
@@ -136,10 +145,18 @@ export function routeCatalog(
     };
     collectOptions(network, signal, [start], options);
   }
-  const signals = network.signals.map((sig) => sig.id);
+  return sortRoutes(network, mergeStationRoutes(network, options));
+}
+
+function sortRoutes(network: GameState['network'], options: RouteOption[]) {
+  const x = (id: string) =>
+    signalPoint(
+      network,
+      network.signals.find((sig) => sig.id === id)!,
+    ).x;
   return options.sort(
     (a, b) =>
-      signals.indexOf(a.signalId) - signals.indexOf(b.signalId) ||
+      x(a.signalId) - x(b.signalId) ||
       a.edgeId.localeCompare(b.edgeId, undefined, { numeric: true }) ||
       a.id.localeCompare(b.id),
   );
@@ -172,6 +189,10 @@ function boundarySignal(
     )[0];
 }
 
+function shuntLimitDestination(distance: number): Destination {
+  return { distance, signalId: undefined, shuntOnly: true };
+}
+
 function destinationCandidates(
   network: GameState['network'],
   source: Signal,
@@ -183,18 +204,19 @@ function destinationCandidates(
     mode === 'shunt'
       ? stopBoard(network, leg.edgeId, leg.direction, ['shuntLimit'])
       : undefined;
-  return [
+  const candidates: (Destination | null)[] = [
     boundary
       ? {
           distance: boundary.position.distance - leg.direction * 5,
           signalId: boundary.id,
         }
       : null,
-    limit ? { distance: limit.position.distance, signalId: undefined } : null,
+    limit ? shuntLimitDestination(limit.position.distance) : null,
     ROUTE_END_TRACKS.includes(leg.edgeId)
       ? { distance: routeEndDistance(network, leg), signalId: undefined }
       : null,
-  ].filter((x): x is Destination => !!x);
+  ];
+  return candidates.filter((x): x is Destination => !!x);
 }
 
 function routeDestination(

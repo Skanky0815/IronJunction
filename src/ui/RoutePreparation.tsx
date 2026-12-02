@@ -3,9 +3,9 @@ import type { RouteOption } from '../simulation/detected-routes';
 import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
 import {
   routeSwitchAriaLabel,
+  routeSwitchLabel,
   routeSwitchModel,
   routeSwitchTitle,
-  shortTrack,
   type CatalogRoute,
   type RouteSwitchModel,
 } from './route/route-switch-model';
@@ -51,7 +51,7 @@ function RouteSwitchButton({
       onClick={onClick}
     >
       <span className="route-switch-handle" />
-      <b>{`${route.signalId} – ${route.endSignalId ?? shortTrack(route.edgeId)}`}</b>
+      <b>{routeSwitchLabel(route)}</b>
       <small>{m.status}</small>
     </button>
   );

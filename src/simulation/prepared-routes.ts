@@ -1,6 +1,5 @@
 import {
   signalControlsMovement,
-  stationForSignal,
   stationGroundSignals,
 } from './interlocking-system';
 import type {
@@ -145,7 +144,6 @@ function preparedAuthorizes(
     r.mode === 'train' &&
     p.reservation.mode === 'shunt' &&
     signalControlsMovement(s.network, source, 'train') &&
-    !stationForSignal(s.network, source.id)?.mainSignalId &&
     r.signals.some((a) => a.signalId === p.signalId);
   return (
     (sameMode && r.signals.some((a) => a.signalId === p.signalId)) ||

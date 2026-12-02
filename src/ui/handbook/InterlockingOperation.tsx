@@ -5,9 +5,15 @@ export function RouteSection() {
   return (
     <Section title="Fahrstraßenschalter">
       <p>
-        Rechts in der Hebelleiste stehen alle Fahrstraßen des Stellwerks.
-        Erkannt wird die Fahrstraße aus der aktuellen Weichenlage; die
-        Beschriftung zeigt Startsignal und Ziel.
+        Rechts in der Hebelleiste stehen alle Fahrstraßen des Stellwerks, von
+        West nach Ost geordnet. Erkannt wird die Fahrstraße aus der aktuellen
+        Weichenlage; die Beschriftung zeigt die Signalstelle und das Ziel.
+      </p>
+      <p>
+        Je Fahrweg gibt es einen Schalter, etwa A/SpW – Gl2. Nur das
+        Gleissperrsignal ziehen ergibt eine Rangierfahrt, danach zusätzlich das
+        Hauptsignal eine Zugfahrt. Lokstation, Anschlüsse und Ra 10 haben eigene
+        Rangierschalter.
       </p>
       <RouteSwitchFigures />
     </Section>
