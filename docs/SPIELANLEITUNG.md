@@ -195,6 +195,16 @@ Zwischen Zustellung und Abholung wartet die G8.1 außerhalb des sichtbaren Netze
 
 Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentitäten bleiben auch auf der äußeren Strecke erhalten.
 
+### Zugfolge und Zugmeldebuch
+
+Oben im Reiter **Fahrplan** stehen die **Zugfolge** und das **Zugmeldebuch**. Jeder Zug wird beim Anbieten mit Soll-Ankunft (Takttermin plus Fahrzeit von der Streckengrenze) und beim Personenzug mit Soll-Abfahrt (plus 60 s Halt) eingetragen; Ist-Ankunft, Ist-Abfahrt und die Lage (pünktlich oder +n min) werden mitgeschrieben.
+
+Wollen mehrere Züge gleichzeitig einfahren, gilt die Rangordnung: Personenzug vor Übergabe, bei gleichem Rang die frühere Soll-Zeit, danach die Zugnummer. Ein Zug, der mehr als zehn Minuten verspätet ist, wird hinter pünktliche Züge eingereiht. Es fährt weiterhin immer nur ein Streckendienstzug in die Betriebsstelle; die Zugfolge nennt für jeden wartenden Zug den Grund, z. B. „P 802 hat Vorrang.“ oder „Betriebsstelle durch Üb 44002 belegt.“
+
+Im manuellen Stellwerk bist du Fahrdienstleiter: Mit **Vorlassen** ziehst du einen wartenden Zug an die Spitze der Zugfolge. Die Vormerkung gilt, bis der Zug eingefahren ist. Signale und Fahrstraßen stellst du weiterhin selbst; die Zugfolge umgeht keine Sperre.
+
+Personenzüge halten ein festes Taktraster. Fällt eine Fahrplanlage durch Verspätung aus, wird sie übersprungen und nicht nachgeholt.
+
 ### Zugnummern
 
 Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, angezeigt auf der Karte über der Lok, im Fahrzeuginspektor, auf der Fahrplanseite und im Betriebsprotokoll. Wie bei der Reichsbahn tragen Züge Richtung Westen (Westhafen) gerade und Züge Richtung Osten (Lindenau) ungerade Nummern; jeder Zug und sein Gegenzug bilden ein Paar, die Zählung beginnt um Mitternacht neu. Die Übergabe kommt als Üb 44002 aus Lindenau und fährt mit dem Abholzug als Üb 44003 zurück; dazwischen ist die Lok ohne Zugnummer im Rangierdienst. Personenzüge fahren als P 802 nach Westhafen und P 803 nach Lindenau.

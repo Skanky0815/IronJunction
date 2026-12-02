@@ -1,6 +1,7 @@
 import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState } from '../shared/types';
 import { configurePassenger } from './passenger';
+import { givePrecedence } from './dispatching';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
 import {
   lockDetectedRoute,
@@ -65,6 +66,7 @@ function createGlobalHandlers(): GlobalHandlers {
     freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
     passengerSchedule: (s, c) => configurePassenger(s, c.enabled, c.interval),
     requestFreight: (s) => requestFreight(s),
+    givePrecedence: (s, c) => givePrecedence(s, c.service),
     releaseRoute,
     driveTo,
     planMove,

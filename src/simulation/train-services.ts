@@ -15,6 +15,8 @@ export type LocomotiveAssignment = {
 export type ServiceLine = {
   category: TrainCategory;
   numberBase: number;
+  runIn: { west: number; east: number };
+  dwell: number | null;
   owner: string;
   destination: string;
   locomotive: LocomotiveAssignment;
@@ -24,6 +26,8 @@ export const serviceLines = {
   passenger: {
     category: 'P',
     numberBase: 800,
+    runIn: { west: 300, east: 150 },
+    dwell: 60,
     owner: 'Personenverkehr',
     destination: 'Falkenried',
     locomotive: {
@@ -35,6 +39,8 @@ export const serviceLines = {
   freight: {
     category: 'Üb',
     numberBase: 44000,
+    runIn: { west: 300, east: 300 },
+    dwell: null,
     owner: 'Streckendienst Lindenau',
     destination: 'Falkenried · Übergabe III',
     locomotive: {

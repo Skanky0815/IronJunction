@@ -12,6 +12,9 @@ import { automaticConsist } from '../../simulation/freight';
 import { locomotiveClass } from '../../simulation/locomotive-classes';
 import type { AppUi } from './useAppUi';
 
+export const clockMinutes = (time: number) =>
+  new Date(time * 1000).toISOString().slice(11, 16);
+
 export const clock = (time: number) =>
   new Date(time * 1000).toISOString().slice(11, 19);
 

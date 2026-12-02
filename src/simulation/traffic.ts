@@ -10,6 +10,7 @@ import {
   takeInboundPermission,
 } from './line-blocks';
 import { blockAt, blockState } from './blocks';
+import { trainLabel } from './train-numbers';
 
 export const TRAFFIC_TURNAROUND = 120;
 export const MAX_VISITING_TRAIN_LENGTH = 200;
@@ -45,23 +46,29 @@ export function entryClear(s: GameState, side: 'east' | 'west') {
   if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
   return blockState(s, block) === 'free' && !lineState(s, side).returning;
 }
-export function entryWaitReason(s: GameState, side: 'east' | 'west') {
+function serviceInStation(s: GameState, c?: Consist) {
+  return s.consists.find(
+    (other) =>
+      other.id !== c?.id &&
+      !other.offstage &&
+      [s.freight?.consistId, s.passenger?.consistId].includes(other.id),
+  );
+}
+export function entryWaitReason(
+  s: GameState,
+  side: 'east' | 'west',
+  c?: Consist,
+) {
+  const other = serviceInStation(s, c);
+  if (other)
+    return `Betriebsstelle durch ${trainLabel(other.train) || (other.id === s.passenger?.consistId ? 'Personenzug' : 'Übergabelok')} belegt.`;
   return (
     linePermissionConflict(s, side, 'inbound') ??
     `${side === 'east' ? 'Östliche' : 'Westliche'} Strecke ist noch belegt oder reserviert.`
   );
 }
 export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
-  if (
-    !entryClear(s, side) ||
-    s.consists.some(
-      (other) =>
-        other.id !== c.id &&
-        !other.offstage &&
-        [s.freight?.consistId, s.passenger?.consistId].includes(other.id),
-    )
-  )
-    return false;
+  if (!entryClear(s, side) || serviceInStation(s, c)) return false;
   const permission = takeInboundPermission(s, side);
   if (permission) emit(s, permission);
   delete c.offstage;

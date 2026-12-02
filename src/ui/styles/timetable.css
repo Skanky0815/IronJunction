@@ -1,0 +1,60 @@
+.train-queue,
+.train-log {
+  padding: 12px 20px 0;
+  font-size: 12px;
+}
+.train-queue h3,
+.train-log h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #6b7564;
+}
+.train-queue ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid #d5dacd;
+  border-radius: 6px;
+  background: #f7f7f0;
+}
+.queue-row.first {
+  border-color: #405b42;
+}
+.queue-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.queue-row small {
+  color: #6b7564;
+}
+.queue-row button {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.train-log table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.train-log th,
+.train-log td {
+  padding: 4px 5px 4px 0;
+  text-align: left;
+  border-bottom: 1px solid #e2e5da;
+  white-space: nowrap;
+}
+.train-log thead th {
+  font-weight: 500;
+  color: #6b7564;
+}

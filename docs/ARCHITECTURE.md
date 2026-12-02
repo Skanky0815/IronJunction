@@ -172,6 +172,12 @@ Die Simulation läuft im Worker in festen 50-ms-Schritten und veröffentlicht na
 
 `train-categories.ts` enthält die Zuggattungen mit Rang und Nummernbereich, `locomotive-classes.ts` die Lokbauarten mit Bauartdaten, Vorräten und freigegebenen Gattungen. `train-services.ts` beschreibt je Streckendienst die Leistung (Gattung, Nummernbasis, Halter, Standardlok) und baut die Lok aus Bauart und Zuordnung. `FreightTraffic.locomotiveId` und `PassengerTraffic.locomotiveId` verweisen auf die fahrende Lok; Dienstlogik, Spielstandprüfung, Oberfläche und Rendering verwenden nur diese Zuordnung bzw. die Bauart, keine festen Fahrzeug-IDs. `train-numbers.ts` vergibt `Consist.train` beim Eintritt in die Betriebsstelle (Personenzug, Übergabe hinein) bzw. beim Kuppeln des Abholzugs und entfernt sie bei Zugauflösung (Abkuppeln auf Übergabe III, Verlassen der Strecke). Der Tageszähler `GameState.trainNumbers` bildet Zug-/Gegenzugpaare und beginnt um Mitternacht neu. Die Spielstandprüfung verlangt freigegebene Bauarten, gültige Nummernbereiche und Zugnummern nur an Streckendienst-Verbänden.
 
+### Zugfolge und Zugmeldebuch (#4)
+
+`timetable.ts` führt `GameState.timetable.entries`: je Zug Gattung, Nummer, Soll-Ankunft (Termin plus `ServiceLine.runIn` je Richtung), Soll-Abfahrt (plus `dwell`, nur Personenzug) sowie Ist-Zeiten. Einträge entstehen beim Anbieten an der Streckengrenze (Personenzug, Übergabe hinein) bzw. beim Kuppeln des Abholzugs; Ankunft wird am Bahnsteighalt bzw. beim Abkuppeln auf Übergabe III, Abfahrt beim ersten Anfahren aus der Betriebsstelle geschrieben. Höchstens 40 Einträge bleiben gespeichert. Personenzüge laufen in einem festen Taktraster (`nextSlot`); ausgefallene Lagen werden übersprungen.
+
+`dispatching.ts` bildet die Zugfolge aus allen Streckendiensten, die gerade einfahren wollen, sortiert nach Vorlassen, Verspätung über 10 min, Rang der Gattung, Soll-Ankunft und Zugnummer. Nur der erste Zug darf `enterTraffic` versuchen; alle anderen warten mit Begründung. Der Command `givePrecedence` (nur manuelles Stellwerk) setzt `timetable.precedence`, das beim Einfahren des Zuges gelöscht wird. Die Disposition stellt weder Signale noch Fahrstraßen. Parallele Fahrten mehrerer Streckendienste folgen in einem zweiten Schritt; bis dahin bleibt höchstens ein Streckendienstzug in der Betriebsstelle.
+
 ## Fachliche Leitplanken
 
 Verbindliche Detailregeln der Simulation und Bedienung. Änderungen an diesen Regeln sind Designentscheidungen und gehören zusätzlich in ein ADR unter `docs/adr/`.

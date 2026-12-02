@@ -4,7 +4,8 @@ import { emit } from './engine-events';
 import { consistLength, occupancy, COUPLER_GAP } from './track';
 import { visitingFleet } from './world';
 import { locomotiveShort, replenish } from './locomotive-classes';
-import { assignTrain } from './train-numbers';
+import { announceTrain } from './timetable';
+import { admitted, precedenceReason } from './dispatching';
 import {
   serviceLines,
   serviceLocomotive,
@@ -21,6 +22,7 @@ import {
   advanceFreight,
   freightPhase,
   freightWaiting,
+  freightWho,
   OUTBOUND_TRACK_BLOCKED,
 } from './freight-phases';
 
@@ -244,10 +246,12 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
     return false;
   }
-  if (!entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
-    freightWaiting(s, entryWaitReason(s, 'east'));
+  const reason = precedenceReason(s, 'freight');
+  if (reason || !entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
+    freightWaiting(s, reason ?? entryWaitReason(s, 'east', c));
     return false;
   }
+  admitted(s, 'freight');
   return true;
 }
 function freightCooledDown(f: Freight, dt: number) {
@@ -257,11 +261,16 @@ function freightCooledDown(f: Freight, dt: number) {
   return true;
 }
 function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
-  if (!enterTraffic(s, c, 'east')) {
-    freightWaiting(s, entryWaitReason(s, 'east'));
+  if (!c.train) {
+    announceTrain(s, 'freight', c, 'west', f.nextDue);
+    emit(s, `${freightWho(s)} aus Lindenau angeboten.`);
+  }
+  const reason = precedenceReason(s, 'freight');
+  if (reason || !enterTraffic(s, c, 'east')) {
+    freightWaiting(s, reason ?? entryWaitReason(s, 'east', c));
     return;
   }
-  assignTrain(s, c, 'freight', 'west');
+  admitted(s, 'freight');
   f.nextDue = s.time + f.interval;
   freightPhase(s, 'requested');
 }

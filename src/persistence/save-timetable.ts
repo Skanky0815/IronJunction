@@ -1,0 +1,43 @@
+import type { GameState, TimetableEntry } from '../shared/types';
+import { validTrainRun } from '../simulation/train-numbers';
+import { MAX_TIMETABLE_ENTRIES } from '../simulation/timetable';
+import { shape } from './save-shape';
+
+const entryTemplate = {
+  service: '',
+  number: 0,
+  category: '',
+  plannedArrival: null,
+  plannedDeparture: null,
+  arrival: null,
+  departure: null,
+};
+
+function validTime(value: number | null, now: number, future = false) {
+  return value === null || (value >= 0 && (future || value <= now));
+}
+
+function invalidEntry(e: TimetableEntry, now: number) {
+  return (
+    !shape(e, entryTemplate) ||
+    !['passenger', 'freight'].includes(e.service) ||
+    !validTrainRun(e) ||
+    !validTime(e.plannedArrival, now, true) ||
+    !validTime(e.plannedDeparture, now, true) ||
+    !validTime(e.arrival, now) ||
+    !validTime(e.departure, now)
+  );
+}
+
+export function validateTimetable(s: GameState) {
+  const t = s.timetable;
+  if (
+    !t ||
+    !Array.isArray(t.entries) ||
+    t.entries.length > MAX_TIMETABLE_ENTRIES ||
+    ![null, 'passenger', 'freight'].includes(t.precedence) ||
+    (t.precedence !== null && !s[t.precedence]) ||
+    t.entries.some((e) => invalidEntry(e, s.time))
+  )
+    throw Error('Ungültiges Zugmeldebuch.');
+}

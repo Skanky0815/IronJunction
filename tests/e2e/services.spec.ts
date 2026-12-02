@@ -97,6 +97,41 @@ test('request the G8.1 visiting freight service from the handover panel', async 
   ).toHaveCount(0);
 });
 
+test('timetable lists the train sequence and lets the dispatcher give precedence', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
+  const queue = page.getByRole('region', { name: 'Zugfolge', exact: true });
+  await expect(queue).toContainText('Kein Zug wartet auf Einfahrt.');
+  await page
+    .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
+    .click();
+  await page.getByRole('tab', { name: 'Personenverkehr' }).click();
+  await page
+    .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
+    .click();
+  const rows = queue.locator('.queue-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('Personenzug');
+  await expect(rows.nth(1)).toContainText('Übergabezug');
+  await page
+    .getByRole('button', { name: 'Übergabezug vorlassen', exact: true })
+    .click();
+  await expect(rows.nth(0)).toContainText('vorgelassen');
+  await expect(rows.nth(0)).toContainText('Übergabezug');
+  await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),
+  ).toContainText('Üb 44002');
+  await expect(rows.nth(0)).toContainText('P 802');
+  await expect(rows.nth(0)).toContainText(
+    'Betriebsstelle durch Üb 44002 belegt.',
+  );
+});
+
 test('G8.1 waits at the closed main signal N and enters after permission', async ({
   page,
 }) => {

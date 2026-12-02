@@ -3,7 +3,8 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
 import { stopBoard } from './stop-markers';
-import { assignTrain, trainLabel } from './train-numbers';
+import { trainLabel } from './train-numbers';
+import { announceDeparture, recordArrival, recordDeparture } from './timetable';
 import {
   trafficQuiet as quiet,
   trafficWait,
@@ -79,6 +80,7 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
     return;
   }
   quiet(s, { type: 'split', consistId: c.id, after: 1 });
+  recordArrival(s, 'freight', c);
   delete c.train;
   freightPhase(s, 'clearingWest');
 }
@@ -139,7 +141,7 @@ function coupleOutbound(s: GameState, f: Freight, c: Consist) {
     return;
   }
   quiet(s, { type: 'reverse', consistId: c.id });
-  assignTrain(s, c, 'freight', 'east');
+  announceDeparture(s, 'freight', c, 'east');
   freightPhase(s, 'departing');
 }
 function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
@@ -174,6 +176,7 @@ function completeVisit(s: GameState, f: Freight, c: Consist) {
 function depart(s: GameState, f: Freight, c: Consist, p: Front) {
   if (!atLineEndEast(s, p)) {
     dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+    if (c.target !== null) recordDeparture(s, 'freight', c);
     return;
   }
   if (!archiveTraffic(s, c, 'east')) {

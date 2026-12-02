@@ -20,7 +20,8 @@ import {
 } from './save-freight';
 import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
-export const SAVE_VERSION = 26;
+import { validateTimetable } from './save-timetable';
+export const SAVE_VERSION = 27;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -47,6 +48,7 @@ export function validateSave(value: unknown): GameState {
   validateOrders(s);
   validateFreightService(ctx);
   validatePassenger(s);
+  validateTimetable(s);
   return structuredClone(s);
 }
 function db(): Promise<IDBDatabase> {

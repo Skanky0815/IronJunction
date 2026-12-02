@@ -116,6 +116,20 @@ export type MovementMode = 'shunt' | 'train';
 export type TrainCategory = 'D' | 'E' | 'P' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
 export type TrainRun = { number: number; category: TrainCategory };
 export type TrainNumbers = { day: number; passenger: number; freight: number };
+export type ServiceId = 'passenger' | 'freight';
+export type TimetableEntry = {
+  service: ServiceId;
+  number: number;
+  category: TrainCategory;
+  plannedArrival: number | null;
+  plannedDeparture: number | null;
+  arrival: number | null;
+  departure: number | null;
+};
+export type Timetable = {
+  entries: TimetableEntry[];
+  precedence: ServiceId | null;
+};
 export type ServiceKind = 'coal' | 'water' | 'repair';
 export type StopReason = 'destination' | 'occupied' | 'manual' | 'signal';
 export type ReservationSection = {
@@ -261,7 +275,8 @@ export type GameState = {
   orders: CargoOrder[];
   freight?: FreightTraffic;
   trainNumbers: TrainNumbers;
-  version: 26;
+  timetable: Timetable;
+  version: 27;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -290,6 +305,7 @@ export type Command =
     }
   | { type: 'cargo'; consistId: string }
   | { type: 'requestFreight' }
+  | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | { type: 'passengerSchedule'; enabled: boolean; interval: number }
   | { type: 'readyFreight'; consistId: string }

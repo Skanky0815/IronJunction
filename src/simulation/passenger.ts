@@ -2,7 +2,14 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { passengerFleet } from './world';
 import { locomotiveShort, replenish } from './locomotive-classes';
-import { assignTrain, trainLabel } from './train-numbers';
+import { trainLabel } from './train-numbers';
+import {
+  announceTrain,
+  nextSlot,
+  recordArrival,
+  recordDeparture,
+} from './timetable';
+import { admitted, precedenceReason } from './dispatching';
 import {
   serviceLines,
   serviceLocomotive,
@@ -21,7 +28,7 @@ import {
   TRAFFIC_TURNAROUND,
 } from './traffic';
 
-export const PASSENGER_DWELL = 60;
+export const PASSENGER_DWELL = serviceLines.passenger.dwell;
 export const passengerLabels = {
   scheduled: 'Personenzug wartet auf die nächste Fahrt',
   approaching: 'Fährt bis zum Einfahrsignal',
@@ -132,21 +139,40 @@ function passengerCooledDown(p: Passenger, dt: number) {
   p.cooldown = 2;
   return true;
 }
+function announcePassenger(s: GameState, p: Passenger, c: Consist) {
+  if (c.train) return;
+  const direction = p.direction === 'westbound' ? 'west' : 'east';
+  announceTrain(s, 'passenger', c, direction, p.nextDue);
+  emit(
+    s,
+    `${who(s, p)} nach ${direction === 'west' ? 'Westhafen' : 'Lindenau'} angeboten.`,
+  );
+}
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
+  announcePassenger(s, p, c);
   const side = p.direction === 'westbound' ? 'east' : 'west';
-  if (!enterTraffic(s, c, side)) {
-    trafficWait(s, p, who(s, p), entryWaitReason(s, side));
+  const reason = precedenceReason(s, 'passenger');
+  if (reason || !enterTraffic(s, c, side)) {
+    trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
     return;
   }
+  admitted(s, 'passenger');
+  beginPassengerVisit(s, p, c, side);
+}
+function beginPassengerVisit(
+  s: GameState,
+  p: Passenger,
+  c: Consist,
+  side: 'east' | 'west',
+) {
   c.vehicleIds = [p.locomotiveId, ...PASSENGER_COACHES];
   replenish(s.vehicles[p.locomotiveId]);
   for (const id of c.vehicleIds)
     s.vehicles[id].destination =
       p.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
   p.visit++;
-  p.nextDue = s.time + p.interval;
-  assignTrain(s, c, 'passenger', side === 'east' ? 'west' : 'east');
+  p.nextDue = nextSlot(p.nextDue, p.interval, s.time);
   setPhase(s, p, 'approaching');
   approachSignal(s, c, p, who(s, p), side === 'east' ? 'N' : 'V');
 }
@@ -168,6 +194,7 @@ function arriveAtPlatform(
   )
     return;
   p.stops++;
+  recordArrival(s, 'passenger', c);
   p.dwellRemaining = PASSENGER_DWELL;
   setPhase(s, p, 'boarding');
   c.status = 'Fahrgastwechsel';
@@ -218,6 +245,7 @@ function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
     lineEnd = stopBoard(s.network, edgeId, 1, ['stop'])!.position.distance;
   if (front.edgeId !== edgeId || front.distance < lineEnd - 1) {
     dispatchTraffic(s, c, p, who(s, p), edgeId, lineEnd, 'train');
+    if (c.target !== null) recordDeparture(s, 'passenger', c);
     return;
   }
   if (!archiveTraffic(s, c, side)) {

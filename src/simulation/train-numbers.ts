@@ -1,8 +1,8 @@
-import type { Consist, GameState, TrainRun } from '../shared/types';
+import type { Consist, GameState, ServiceId, TrainRun } from '../shared/types';
 import { serviceLines } from './train-services';
 import { trainCategories } from './train-categories';
 
-export type ServiceLineId = 'passenger' | 'freight';
+export type ServiceLineId = ServiceId;
 export type TravelDirection = 'east' | 'west';
 
 function rollDay(s: GameState) {

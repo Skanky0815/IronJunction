@@ -93,7 +93,7 @@ export function createWorld(): GameState {
   const vehicles = initialFleet();
   const orders = initialOrders(vehicles);
   return {
-    version: 26,
+    version: 27,
     blockPosts: [{ id: 'Bk', automatic: true }],
     lineBlocks: [
       { id: 'east', direction: 'inbound', returning: null },
@@ -101,6 +101,7 @@ export function createWorld(): GameState {
     ],
     preparedRoutes: [],
     trainNumbers: initialTrainNumbers(),
+    timetable: { entries: [], precedence: null },
     interlockingMode: 'manual',
     orders,
     seed: 294691,
