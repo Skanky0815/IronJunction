@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
@@ -79,8 +80,8 @@ function validateSignalStop(s: GameState, c: Consist, sig: Signal) {
     stop.edgeId !== sig.position.edgeId ||
     stop.direction !== sig.position.direction ||
     gap < -1e-5 ||
-    gap > 5 + 1e-5 ||
-    (c.target !== null && Math.abs(gap - 5) > 1e-5)
+    gap > SIGNAL_STOP_DISTANCE + 1e-5 ||
+    (c.target !== null && Math.abs(gap - SIGNAL_STOP_DISTANCE) > 1e-5)
   )
     throw Error('Signalhalt außerhalb des Haltepunkts.');
 }

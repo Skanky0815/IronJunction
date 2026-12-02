@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { applyCommand } from './engine';
 import { driveJourney } from './journeys';
@@ -175,7 +176,7 @@ export function setRoute(
   stopped(s, c);
   const plan = c.plan;
   const approach = setRouteApproach(s, c, plan);
-  if (approach && approach.ahead <= 5.05)
+  if (approach && approach.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
     waitBeforeApproach(c, approach.signalId, plan);
   const actual = approach ?? plan;
   const goal = { edgeId: actual.edgeId, distance: actual.distance };
@@ -212,7 +213,10 @@ function replaceWithApproach(
   s.reservations = s.reservations.filter((x) => x !== r);
   s.reservations.push(approach);
   c.status = `Fährt bis Signal ${signalWait.signalId}`;
-  emit(s, `${r.id}: Fahrt bis fünf Meter vor Signal ${signalWait.signalId}.`);
+  emit(
+    s,
+    `${r.id}: Fahrt bis ${SIGNAL_STOP_DISTANCE} m vor Signal ${signalWait.signalId}.`,
+  );
 }
 function approachClosedSignal(
   s: GameState,
@@ -223,7 +227,7 @@ function approachClosedSignal(
   if (automaticConsist(s, c))
     throw Error(`Signal ${closed.signalId}: vor Fahrtstart auf Fahrt stellen.`);
   const goal = locate(s.network, c.path, r.end),
-    stop = closed.passAt - 5;
+    stop = closed.passAt - SIGNAL_STOP_DISTANCE;
   const signalWait = {
     signalId: closed.signalId,
     edgeId: goal.edgeId,

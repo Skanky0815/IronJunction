@@ -1,0 +1,75 @@
+import type { Consist, GameState, Leg, Network } from '../shared/types';
+import { consistLength } from './track';
+
+export const KMH = 1 / 3.6;
+export const SHUNTING_LIMIT = 25 * KMH;
+export const DIVERGING_LIMIT = 40 * KMH;
+export const SERVICE_BRAKE = 0.65;
+const LOOKAHEAD = 0.1;
+
+type Restriction = { from: number; to: number; limit: number };
+
+function legEnd(network: Network, leg: Leg) {
+  const edge = network.edges[leg.edgeId];
+  return leg.direction === 1 ? edge.to : edge.from;
+}
+
+function divergingTurnout(
+  network: Network,
+  legs: [Leg, Leg],
+  boundary: number,
+): Restriction | null {
+  const sw = network.switches.find(
+    (sw) => sw.nodeId === legEnd(network, legs[0]),
+  );
+  if (!sw) return null;
+  const branch = legs[0].edgeId === sw.stem ? legs[1].edgeId : legs[0].edgeId;
+  if (branch !== sw.branches[1]) return null;
+  const layout = network.turnouts.find((t) => t.switchId === sw.id);
+  const before = layout?.clearance[legs[0].edgeId] ?? 0;
+  const after = layout?.clearance[legs[1].edgeId] ?? 0;
+  return {
+    from: boundary - before,
+    to: boundary + after,
+    limit: DIVERGING_LIMIT,
+  };
+}
+
+export function pathRestrictions(network: Network, path: Leg[]) {
+  const out: Restriction[] = [];
+  let start = 0;
+  path.forEach((leg, i) => {
+    const edge = network.edges[leg.edgeId];
+    const end = start + edge.geometry.length;
+    out.push({ from: start, to: end, limit: edge.speedLimit });
+    const next = path[i + 1];
+    const turnout = next && divergingTurnout(network, [leg, next], end);
+    if (turnout) out.push(turnout);
+    start = end;
+  });
+  return out;
+}
+
+function vehicleLimit(s: GameState, c: Consist) {
+  return Math.min(
+    c.movementMode === 'shunt' ? SHUNTING_LIMIT : Infinity,
+    ...c.vehicleIds.map((id) => s.vehicles[id].maxSpeed * KMH),
+  );
+}
+
+export function speedLimit(s: GameState, c: Consist) {
+  const rear = c.head - consistLength(s, c);
+  const end = c.target ?? c.head;
+  let limit = vehicleLimit(s, c);
+  for (const r of pathRestrictions(s.network, c.path)) {
+    if (r.to <= rear || r.from > end) continue;
+    const ahead = r.from - c.head - c.speed * LOOKAHEAD;
+    limit = Math.min(
+      limit,
+      ahead <= 0
+        ? r.limit
+        : Math.sqrt(r.limit * r.limit + 2 * SERVICE_BRAKE * ahead),
+    );
+  }
+  return limit;
+}

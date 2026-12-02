@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { blockSignalReason } from './block-signals';
 import { signalControlsMovement } from './interlocking-system';
 import type { Consist, GameState, Leg, Signal } from '../shared/types';
@@ -49,7 +50,7 @@ function stopsOnLeg(
     found.push({
       signalId: signal.id,
       edgeId: signal.position.edgeId,
-      distance: signal.position.distance - leg.direction * 5,
+      distance: signal.position.distance - leg.direction * SIGNAL_STOP_DISTANCE,
       ahead,
     });
   }

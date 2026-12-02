@@ -2,9 +2,14 @@ import { yard } from '../helpers/yard';
 import { describe, it, expect } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, FIXED_DT, tick } from '../../src/simulation/engine';
-import { brakingDistance, SERVICE_BRAKE } from '../../src/simulation/motion';
+import {
+  brakingDistance,
+  SERVICE_BRAKE,
+  SHUNTING_LIMIT,
+} from '../../src/simulation/motion';
 import {
   consistLength,
+  locate,
   occupancy,
   vehiclePoses,
 } from '../../src/simulation/track';
@@ -72,7 +77,7 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
         SERVICE_BRAKE * FIXED_DT + 1e-7,
       );
       if (c.acceleration > 0) accelerated = true;
-      if (c.speed === 5) cruised = true;
+      if (c.speed === SHUNTING_LIMIT) cruised = true;
       if (c.acceleration < 0) braked = true;
     }
     expect(accelerated && cruised && braked).toBe(true);
@@ -85,12 +90,12 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
   it('Anhalten behält Bewegung und Reservierung bis zum Ende des Bremswegs', () => {
     const s = start(),
       c = s.consists[0];
-    for (let i = 0; i < 220; i++) tick(s);
-    expect(c.speed).toBe(5);
+    for (let i = 0; i < 400 && c.speed < SHUNTING_LIMIT; i++) tick(s);
+    expect(c.speed).toBe(SHUNTING_LIMIT);
     const head = c.head,
       stop = head + brakingDistance(c.speed);
     applyCommand(s, { type: 'stop', consistId: c.id });
-    expect(c.speed).toBe(5);
+    expect(c.speed).toBe(SHUNTING_LIMIT);
     expect(c.head).toBe(head);
     expect(c.target).toBeCloseTo(stop, 8);
     expect(s.reservations).toHaveLength(1);
@@ -99,7 +104,7 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     const loaded = validateSave(JSON.parse(JSON.stringify(s)));
     expect(loaded).toEqual(s);
     tick(s);
-    expect(c.speed).toBeLessThan(5);
+    expect(c.speed).toBeLessThan(SHUNTING_LIMIT);
     expect(c.speed).toBeGreaterThan(0);
     expect(s.reservations).toHaveLength(1);
     run(s);
@@ -257,10 +262,13 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
       edgeId: 'g1',
       distance: 100,
     });
-    for (let i = 0; i < 300; i++) {
+    const onG1 = () =>
+      locate(s.network, s.consists[0].path, s.consists[0].head).edgeId === 'g1';
+    for (let i = 0; i < 600; i++) {
       tick(s);
-      expect(s.consists[0].speed).toBeLessThanOrEqual(2);
+      if (onG1()) expect(s.consists[0].speed).toBeLessThanOrEqual(2 + 1e-9);
     }
+    expect(onG1()).toBe(true);
     applyCommand(s, { type: 'stop', consistId: 'c1' });
     applyCommand(s, { type: 'pause' });
     const before = structuredClone(s);

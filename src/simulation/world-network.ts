@@ -69,6 +69,18 @@ export function emptyNetwork(): Network {
   };
 }
 
+const TRACK_SPEEDS: Record<string, number> = {
+  lead: 100,
+  approachEast: 100,
+  east: 100,
+  west: 60,
+  g1: 60,
+  de: 60,
+  ef: 60,
+  saw: 25,
+  mine: 25,
+};
+
 function defaultControls(
   p: { x: number; y: number },
   q: { x: number; y: number },
@@ -89,7 +101,7 @@ function addEdge(network: Network, [id, name, from, to, controls]: EdgeSpec) {
     name,
     from,
     to,
-    speedLimit: 8,
+    speedLimit: (TRACK_SPEEDS[id] ?? 40) / 3.6,
     geometry: geometry(
       controls
         ? [

@@ -122,7 +122,7 @@ Oben neben dem Betriebsnamen sowie im Popup **Ansicht & Stellwerk** steht **Stel
 
 - Anzeige im Signalinspektor (Fahnensymbol): Signal 7 / Hp 0, 8a / Hp 1, 8b / Hp 2 sowie Gleissperrsignale 14/14a. Die historischen Bedeutungen werden vereinfacht; die Hp-Bezeichnungen dienen der Orientierung.
 - **Ausfahrsignale:** Gleis 1 besitzt eigene Ausfahrsignale nach Osten (**P1**) und Westen (**Q1**), jeweils vor der Hauptgleisweiche. Die Übergabegruppe benutzt das **Gruppenausfahrsignal P** nach Osten auf dem gemeinsamen östlichen Harfengleis vor W04 und **Q** nach Westen auf dem westlichen Harfengleis vor W01. Die Signale stehen außerhalb des jeweiligen geometrischen Weichenbereichs. Hauptgleisfahrten geben ausschließlich ihre eigenen Ausfahrsignale frei. Örtliche, gerichtete Gleissperrsignale sichern die einzelnen Gleise.
-- **Einfahrt Ost:** N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorbereitung **N – F** sichert nur den Weg über W06 und W05 bis fünf Meter vor F; N-Vorbereitungen enden vor F. W04 und die Gleisharfe bleiben bei Fo unabhängig bedienbar. Das zweiflügelige F steht vor W04 und gibt die innere Einfahrt mit Hp 1 / Hp 2 frei. Die Lok hält bei fehlender Fo-Freigabe vor F und behält ihr Ziel. Ai kann den Zulauf freigeben, bevor die Bahnhofsweichen gestellt sind.
+- **Einfahrt Ost:** N besitzt einen Flügel und zeigt Hp 0 / Hp 1. Die Vorbereitung **N – F** sichert nur den Weg über W06 und W05 bis zehn Meter vor F; N-Vorbereitungen enden vor F. W04 und die Gleisharfe bleiben bei Fo unabhängig bedienbar. Das zweiflügelige F steht vor W04 und gibt die innere Einfahrt mit Hp 1 / Hp 2 frei. Die Lok hält bei fehlender Fo-Freigabe vor F und behält ihr Ziel. Ai kann den Zulauf freigeben, bevor die Bahnhofsweichen gestellt sind.
 - **Signalstellen A/SpW, F/SpO, B/SpDw, P1/Sp1o, Q1/Sp1w:** Das Gleissperrsignal steht fünf Meter vor seinem Hauptsignal. Zugfahrten erhalten ihre Freigabe über das Hauptsignal, das sich erst nach dem Gleissperrsignal ziehen lässt. Für Rangierfahrten ist allein das Gleissperrsignal maßgebend, während das Hauptsignal Hp 0 zeigt. An den Gruppenausfahrsignalen P und Q muss das Gleissperrsignal des abfahrenden Gleises (Sp2o–Sp4o bzw. Sp2w–Sp4w) vor dem Gruppensignal gezogen sein.
 - **Vorsignale:** Vn steht 250 m vor N und folgt dessen Fahrtbild automatisch: aufrechte gelbe Scheibe bei Halt erwarten, waagerecht weggeklappte Scheibe bei Fahrt erwarten. Vv kündigt V entsprechend an und steht im kompakten Westzulauf 200 m vor V. Beide zweibegriffigen Formvorsignale besitzen keinen Hebel, keine eigene Fahrstraße und lösen keinen Signalhalt aus.
 - **Industrie-Sperrsignale:** SpS und SpM stehen jeweils drei Meter außerhalb des Weichenfreihaltebereichs von W05 beziehungsweise W06. Das Gleissperrsignal **SpI** steht auf der östlichen Zufahrt vor dem Weichenbereich W05, Fahrtrichtung Industrie. Rangierfahrten warten davor und fahren nach gesperrtem Fahrweg und Signalfreigabe mit gespeichertem Ziel weiter; Hauptsignale bleiben dabei Hp 0. Unabhängige Gleissperrsignale wie SpI gelten auch für Zugfahrten innerhalb ihrer gesicherten Zugfahrstraße.
@@ -149,6 +149,14 @@ Oben neben dem Betriebsnamen sowie im Popup **Ansicht & Stellwerk** steht **Stel
 ### Fahrphysik
 
 Die T3 beschleunigt abhängig von der Verbandsmasse (Leermasse plus Ladung) und bremst vorausschauend. Beschleunigen und Bremsen verwenden während des ganzen Fahrauftrags dieselbe Fahrphysik.
+
+Geschwindigkeiten:
+
+- **Zugfahrten** fahren auf der Strecke mit der Höchstgeschwindigkeit des langsamsten Fahrzeugs (z. B. G 8.1 55 km/h, T 11 80 km/h). Im Bahnhof gilt auf dem Hauptgleis (Zufahrten, Gl 1) 60 km/h, auf Harfe und Übergabegleisen 40 km/h.
+- **Rangierfahrten** fahren höchstens 25 km/h, in der Lokstation 7 km/h.
+- **Hp 2** (Fahrt in den Abzweig): Über abzweigend befahrene Weichen höchstens 40 km/h, bis der letzte Wagen den Weichenbereich verlassen hat.
+- Vor einer niedrigeren Geschwindigkeit bremst der Zug rechtzeitig ab; eine Grenze gilt, bis der ganze Zug den Abschnitt verlassen hat.
+- Vor Halt zeigenden Signalen halten Züge und Rangierfahrten **10 m** davor.
 
 ## Kuppeln und Teilen
 

@@ -134,10 +134,10 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
       edgeId: 'g1',
       distance: 200,
     });
-    expect(s.consists[0].target).toBe(180);
+    expect(s.consists[0].target).toBe(175);
     expect(s.reservations).toHaveLength(1);
     run(s);
-    expect(s.consists[0].head).toBe(180);
+    expect(s.consists[0].head).toBe(175);
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
     expect(signalAspect(s, 'A')).toBe('halt');
     applyCommand(s, {

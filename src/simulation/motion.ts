@@ -1,7 +1,6 @@
 import type { Consist, GameState } from '../shared/types';
-import { consistLength } from './track';
-export const SERVICE_BRAKE = 0.65;
-export const SHUNTING_LIMIT = 5;
+import { SERVICE_BRAKE } from './speed-profile';
+export { SERVICE_BRAKE, SHUNTING_LIMIT, speedLimit } from './speed-profile';
 export function brakingDistance(speed: number) {
   return (speed * speed) / (2 * SERVICE_BRAKE);
 }
@@ -20,21 +19,6 @@ export function accelerationLimit(s: GameState, c: Consist) {
       0,
     );
   return Math.max(0, Math.min(0.6, (force * 0.35) / mass - 0.01));
-}
-export function speedLimit(s: GameState, c: Consist) {
-  let limit = Math.min(
-    c.movementMode === 'train' ? 8 : SHUNTING_LIMIT,
-    ...c.vehicleIds.map((id) => s.vehicles[id].maxSpeed / 3.6),
-  );
-  const rear = c.head - consistLength(s, c);
-  let start = 0;
-  for (const leg of c.path) {
-    const e = s.network.edges[leg.edgeId];
-    if (start + e.geometry.length > rear && start < (c.target ?? c.head))
-      limit = Math.min(limit, e.speedLimit);
-    start += e.geometry.length;
-  }
-  return limit;
 }
 function finalBrakeStep(speed: number, remaining: number, dt: number) {
   const stopping = brakingDistance(speed);

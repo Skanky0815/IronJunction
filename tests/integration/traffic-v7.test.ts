@@ -66,15 +66,15 @@ it('fährt zum ersten zuständigen Halt zeigenden Rangiersignal, speichert das Z
     distance: 300,
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
-  expect(c.target).toBe(175);
+  expect(c.target).toBe(170);
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'startRoute', routeId: 'F-c1' });
   until(s, () => c.target === null);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   expect(c.plan).toEqual({ edgeId: 'g1', distance: 300 });
   expect(validateSave(s)).toEqual(s);
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
   expect(c.target).not.toBeNull();
@@ -101,7 +101,7 @@ it('erlaubt nach manueller Festlegung die Signalfreigabe und hält andernfalls v
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, { type: 'startRoute', routeId: 'F-c1' });
-  expect(c.target).toBe(175);
+  expect(c.target).toBe(170);
   until(s, () => c.target === null);
   expect(c.plan?.distance).toBe(300);
   expect(validateSave(s)).toEqual(s);
@@ -156,7 +156,7 @@ it('wartet mit der T11 vor Hp0 und lässt im manuellen Stellwerk erst nach Freig
   until(s, () => s.passenger?.phase === 'atSignal');
   const c = s.consists.find((c) => c.id === 'personenzug')!;
   until(s, () => !!c.plan);
-  expect(locate(s.network, c.path, c.head).distance).toBe(95);
+  expect(locate(s.network, c.path, c.head).distance).toBe(100);
   for (const [id, branch] of requiredPoints(
     s,
     c,
@@ -253,7 +253,7 @@ it('wählt bei mehreren Halt zeigenden Signalen das erste in Fahrtrichtung', () 
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
   applyCommand(s, { type: 'startRoute', routeId: 'F-c1' });
-  expect(c.target).toBe(180);
+  expect(c.target).toBe(175);
   until(s, () => c.target === null);
   expect(c.signalWait?.signalId).toBe('A');
   expect(validateSave(s)).toEqual(s);

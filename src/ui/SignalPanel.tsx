@@ -137,7 +137,7 @@ function LeverBankHelp({ compact }: { compact: boolean }) {
     <p className={`subtle ${compact ? 'compact-help' : ''}`}>
       Fahrziel wählen und bei Bedarf eine Fahrstraße vorbereiten. Nach
       Signalfreigabe fährt die Lok automatisch weiter. Das Signal zeigt erst bei
-      gesichertem Fahrweg Fahrt; bei Halt fährt die T3 höchstens bis fünf Meter
+      gesichertem Fahrweg Fahrt; bei Halt fährt die T3 höchstens bis zehn Meter
       vor das zuständige Signal. Beim Rangieren bleiben Hauptsignale auf Hp 0;
       für Zugfahrten erst das Gleissperrsignal, dann das Hauptsignal ziehen.
     </p>

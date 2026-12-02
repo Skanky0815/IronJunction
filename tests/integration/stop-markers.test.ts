@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -65,7 +66,9 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
     (r) => r.signalId === 'B' && r.edgeId === 'lead',
   )!;
   const blockSignal = s.network.signals.find((x) => x.id === 'Bkw2')!;
-  expect(train.distance).toBe(blockSignal.position.distance - 5);
+  expect(train.distance).toBe(
+    blockSignal.position.distance - SIGNAL_STOP_DISTANCE,
+  );
 });
 
 it('lässt Rangierfahrten nicht über die Rangierhalttafel, Zugfahrten aber schon', () => {

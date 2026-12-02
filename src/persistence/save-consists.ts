@@ -12,7 +12,6 @@ function invalidConsist(c: Consist, seen: Set<string>) {
     !c.vehicleIds.length ||
     !c.path.length ||
     c.speed < 0 ||
-    c.speed > 8 + 1e-6 ||
     !['shunt', 'train'].includes(c.movementMode) ||
     c.acceleration < -SERVICE_BRAKE - 1e-6 ||
     c.acceleration > 0.6 + 1e-6 ||

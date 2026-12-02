@@ -53,7 +53,7 @@ describe('Rangier- und Zugfahrten', () => {
       edgeId: 'g1',
       distance: 200,
     });
-    expect(s.consists[0].target).toBe(180);
+    expect(s.consists[0].target).toBe(175);
     for (let i = 0; i < 10000 && s.consists[0].target !== null; i++) tick(s);
     applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });

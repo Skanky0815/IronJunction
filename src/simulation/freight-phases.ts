@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { syncCargoVehicle } from './cargo';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
@@ -86,7 +87,7 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
 }
 function westClearStop(s: GameState) {
   const { position } = s.network.signals.find((sig) => sig.id === 'SpDw')!;
-  return position.distance - position.direction * 5;
+  return position.distance - position.direction * SIGNAL_STOP_DISTANCE;
 }
 function runAroundStop(s: GameState) {
   return stopBoard(s.network, 'g1', 1, ['stop'])!.position.distance;

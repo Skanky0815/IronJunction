@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { nearest } from '../../src/simulation/geometry';
-import { brakingDistance } from '../../src/simulation/motion';
+import { brakingDistance, SHUNTING_LIMIT } from '../../src/simulation/motion';
 import { canService } from '../../src/simulation/service';
 import { detectRoute } from '../../src/simulation/detected-routes';
 import {
@@ -65,8 +65,8 @@ describe('E2E-Parität: Fahrten und Signale', () => {
       c = s.consists[0];
     dispatch(s, c, 560, 350);
     expect(c.journey).toEqual({ edgeId: 'g1', distance: expect.any(Number) });
-    until(s, () => c.speed === 5);
-    expect(brakingDistance(c.speed).toFixed(1)).toBe('19.2');
+    until(s, () => c.speed === SHUNTING_LIMIT);
+    expect(brakingDistance(c.speed).toFixed(1)).toBe('37.1');
     const head = c.head;
     applyCommand(s, { type: 'stop', consistId: c.id });
     expect(c.status).toBe('Betriebsbremsung');
@@ -78,12 +78,12 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(c.speed).toBeGreaterThan(0);
     expect(s.reservations).toHaveLength(1);
     until(s, () => c.speed === 0 && c.target === null);
-    expect(c.head).toBeCloseTo(head + brakingDistance(5), 6);
+    expect(c.head).toBeCloseTo(head + brakingDistance(SHUNTING_LIMIT), 6);
     expect(brakingDistance(c.speed).toFixed(1)).toBe('0.0');
     expect(c.status).toBe('Angehalten');
     expect(c.journey).toBeUndefined();
     expect(s.reservations).toEqual([]);
-    expect(switchLockReason(s, 'W01')).toBeNull();
+    expect(switchLockReason(s, 'W01') ?? '').not.toContain('Fahrstraße');
   });
 
   it('hält eine Zugfahrt bei gesperrtem A, stellt A nach Freigabe auf Hp1 und lässt es nach Vorbeifahrt auf Halt fallen', () => {

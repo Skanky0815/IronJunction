@@ -70,12 +70,12 @@ it('wartet trotz Freigabeanforderung vor dem Signal bis der erkannte Fahrweg ges
     distance: 300,
   });
   until(s, () => c.target === null);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);

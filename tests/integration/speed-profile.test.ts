@@ -1,0 +1,84 @@
+import { expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { locate } from '../../src/simulation/track';
+import {
+  DIVERGING_LIMIT,
+  KMH,
+  SERVICE_BRAKE,
+  SHUNTING_LIMIT,
+  pathRestrictions,
+  speedLimit,
+} from '../../src/simulation/speed-profile';
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
+
+it('fährt auf der Strecke mit vMax, im Bahnhof mit Gleis- und Weichengeschwindigkeit und rangiert höchstens mit 25 km/h', () => {
+  const s = createWorld();
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  applyCommand(s, { type: 'requestFreight' });
+  const max: Record<string, number> = {};
+  for (let i = 0; i < 40000 && s.freight!.phase !== 'clearingWest'; i++) {
+    tick(s);
+    for (const c of s.consists) {
+      if (c.offstage || c.speed === 0) continue;
+      const edge = locate(s.network, c.path, c.head).edgeId;
+      const key = `${c.movementMode}:${edge}`;
+      max[key] = Math.max(max[key] ?? 0, c.speed);
+      if (c.movementMode === 'shunt')
+        expect(c.speed).toBeLessThanOrEqual(SHUNTING_LIMIT + 1e-9);
+    }
+  }
+  expect(max['train:approachEast']).toBeCloseTo(55 * KMH, 6);
+  expect(max['train:g4']).toBeLessThanOrEqual(40 * KMH + 1e-9);
+});
+
+it('begrenzt abzweigende Weichen auf 40 km/h und bremst vorausschauend davor', () => {
+  const s = createWorld();
+  const c = s.consists[0];
+  s.vehicles['lok-01'].maxSpeed = 100;
+  c.movementMode = 'train';
+  c.path = [
+    { edgeId: 'west', direction: 1 },
+    { edgeId: 'ab', direction: 1 },
+  ];
+  c.head = 100;
+  c.target = s.network.edges.west.geometry.length + 60;
+  const turnout = pathRestrictions(s.network, c.path).find(
+    (r) => r.limit === DIVERGING_LIMIT,
+  )!;
+  expect(turnout).toBeDefined();
+  const straight = pathRestrictions(s.network, [
+    { edgeId: 'west', direction: 1 },
+    { edgeId: 'g1', direction: 1 },
+  ]);
+  expect(straight.some((r) => r.limit === DIVERGING_LIMIT)).toBe(false);
+  const ahead = turnout.from - c.head;
+  expect(speedLimit(s, c)).toBeCloseTo(
+    Math.min(
+      60 * KMH,
+      Math.sqrt(DIVERGING_LIMIT ** 2 + 2 * SERVICE_BRAKE * ahead),
+    ),
+    6,
+  );
+  c.head = turnout.from + 1;
+  expect(speedLimit(s, c)).toBeCloseTo(DIVERGING_LIMIT, 9);
+});
+
+it('hält Zugfahrten mit Abstand vor dem Signal an', () => {
+  const s = createWorld(),
+    c = s.consists[0];
+  applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
+  applyCommand(s, {
+    type: 'driveTo',
+    consistId: c.id,
+    edgeId: 'g1',
+    distance: 300,
+  });
+  for (let i = 0; i < 4000 && c.target !== null; i++) tick(s);
+  const a = s.network.signals.find((sig) => sig.id === 'A')!;
+  expect(c.signalWait?.signalId).toBe('A');
+  expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(
+    a.position.distance - SIGNAL_STOP_DISTANCE,
+    9,
+  );
+});

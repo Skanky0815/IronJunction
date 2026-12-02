@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -61,7 +62,7 @@ it.each([1, -1] as const)(
     const sig = s.network.signals.find((sig) => sig.id === id)!;
     expect(locate(s.network, c.path, c.head).edgeId).toBe('g1');
     expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(
-      sig.position.distance - direction * 5,
+      sig.position.distance - direction * SIGNAL_STOP_DISTANCE,
       6,
     );
     expect(validateSave(s)).toEqual(s);
@@ -129,7 +130,7 @@ it.each([1, -1] as const)(
       front = locate(s.network, c.path, c.head);
     expect(front.edgeId).toBe(direction === 1 ? 'cd2' : 'ab');
     expect(front.distance).toBeCloseTo(
-      sig.position.distance - direction * 5,
+      sig.position.distance - direction * SIGNAL_STOP_DISTANCE,
       6,
     );
     expect(c.signalWait?.signalId).toBe(id);

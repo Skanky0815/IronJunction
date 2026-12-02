@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { passengerFleet } from './world';
@@ -208,7 +209,8 @@ function approachHomeSignal(
   const signal = s.network.signals.find(
     (sig) => sig.id === (p.direction === 'westbound' ? 'N' : 'V'),
   )!;
-  const before = signal.position.distance - signal.position.direction * 5;
+  const before =
+    signal.position.distance - signal.position.direction * SIGNAL_STOP_DISTANCE;
   if (
     front.edgeId !== signal.position.edgeId ||
     Math.abs(front.distance - before) > 0.1

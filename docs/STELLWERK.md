@@ -30,7 +30,7 @@ Fahrzeuge fahren in Falkenried nie „einfach so“. Jede Fahrt braucht
 - eine **Signalfreigabe** an jedem zuständigen Signal auf diesem Weg und
 - für Zugfahrten **freie Blöcke** bis zum Ziel.
 
-Der Lokführer fährt selbstständig, sobald alles stimmt. Du wählst am Fahrzeug nur das Ziel; vor einem Halt zeigenden Signal hält die Lok fünf Meter davor, behält ihr Ziel und fährt nach der Freigabe von selbst weiter.
+Der Lokführer fährt selbstständig, sobald alles stimmt. Du wählst am Fahrzeug nur das Ziel; vor einem Halt zeigenden Signal hält die Lok zehn Meter davor, behält ihr Ziel und fährt nach der Freigabe von selbst weiter.
 
 Die grundsätzliche Bedienfolge im manuellen Stellwerk lautet:
 
@@ -133,11 +133,11 @@ Die Bezeichnungen folgen der Eisenbahn-Signalordnung von 1907 (Signal 7, 8a, 8b,
 
 ### Formhauptsignale (A, F, N, B, V, P, Q, P1, Q1)
 
-| Bild                 | Bedeutung                                  | Wirkung                                                        |
-| -------------------- | ------------------------------------------ | -------------------------------------------------------------- |
-| **Hp 0** · Signal 7  | Halt                                       | Zugfahrten halten 5 m davor und warten mit gespeichertem Ziel. |
-| **Hp 1** · Signal 8a | Fahrt frei                                 | Zugfahrt in die gesicherte Fahrstraße.                         |
-| **Hp 2** · Signal 8b | Fahrt in den Abzweig (zwei Flügel gehoben) | Wie Hp 1, die Fahrstraße führt über eine umgelegte Weiche.     |
+| Bild                 | Bedeutung                                  | Wirkung                                                         |
+| -------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| **Hp 0** · Signal 7  | Halt                                       | Zugfahrten halten 10 m davor und warten mit gespeichertem Ziel. |
+| **Hp 1** · Signal 8a | Fahrt frei                                 | Zugfahrt in die gesicherte Fahrstraße.                          |
+| **Hp 2** · Signal 8b | Fahrt in den Abzweig (zwei Flügel gehoben) | Wie Hp 1, die Fahrstraße führt über eine umgelegte Weiche.      |
 
 - Nur die zweiflügeligen Signale **A** und **F** zeigen Hp 2, und zwar, wenn die Fahrstraße eine Weiche ihres eigenen Stellwerks in Minuslage befährt (z. B. A – Gl4 über W01 −). Alle anderen Hauptsignale sind einflügelig und zeigen nur Hp 0 und Hp 1.
 - Hauptsignale gelten **nur für Zugfahrten**. Bei Rangierfahrten bleiben sie auf Hp 0 und werden nicht beachtet.
@@ -243,7 +243,7 @@ Jedes Stellwerk zeigt dauerhaft **alle** möglichen Fahrstraßen von seinen Sign
 
 - die Halttafel bzw. das Fahrstraßenende eines Zielgleises (Gl1–Gl4, Strecke, Lokstation, Anschlüsse),
 - eine Rangierhalttafel (nur Rangierfahrstraßen) oder
-- 5 m vor dem ersten maßgebenden Signal eines **anderen** Stellwerks (z. B. endet N – F vor F, P1 – SpI vor SpI).
+- 10 m vor dem ersten maßgebenden Signal eines **anderen** Stellwerks (z. B. endet N – F vor F, P1 – SpI vor SpI).
 
 Hauptsignale haben keine Fahrstraßen in die stumpfen Anschlüsse (Lokstation, Säge, Werk); dorthin führen nur Rangierfahrstraßen.
 

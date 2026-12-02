@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -24,7 +25,8 @@ it('setzt die G 8.1 nach dem Abkuppeln als Rangierfahrt um und fährt erst ab Gl
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, { type: 'requestFreight' });
   const spdw = s.network.signals.find((sig) => sig.id === 'SpDw')!;
-  const westStop = spdw.position.distance - spdw.position.direction * 5;
+  const westStop =
+    spdw.position.distance - spdw.position.direction * SIGNAL_STOP_DISTANCE;
   const reached = new Set<string>();
   let trainFrom: { edgeId: string; distance: number } | null = null;
   for (let i = 0; i < 60000 && s.freight!.phase !== 'waiting'; i++) {

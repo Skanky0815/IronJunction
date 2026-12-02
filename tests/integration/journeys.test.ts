@@ -48,7 +48,7 @@ it('wartet manuell am roten Rangiersignal und übernimmt nach Freigabe eine pass
     distance: 300,
   });
   until(s, () => c.target === null);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   expect(c.journey?.distance).toBe(300);
   expect(s.reservations).toHaveLength(0);
   expect(validateSave(s)).toEqual(s);
@@ -59,7 +59,7 @@ it('wartet manuell am roten Rangiersignal und übernimmt nach Freigabe eine pass
     distance: 250,
   });
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   expect(s.preparedRoutes).toHaveLength(1);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   tick(s);
@@ -80,7 +80,7 @@ it('merkt den Auftrag bei falschen manuellen Weichen und fährt nach Korrektur w
     distance: 150,
   });
   until(s, () => c.target === null);
-  expect(c.head).toBe(175);
+  expect(c.head).toBe(170);
   expect(c.journey?.edgeId).toBe('g2');
   yard(s, 'g2');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
@@ -136,12 +136,12 @@ it('beachtet für Zugfahrten Hauptsignale, ignoriert Hp0 beim Rangieren und bric
     distance: 300,
   });
   until(s, () => c.target === null);
-  expect(c.head).toBe(180);
+  expect(c.head).toBe(175);
   applyCommand(s, { type: 'stop', consistId: c.id });
   expect(c.journey).toBeUndefined();
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(180);
+  expect(c.head).toBe(175);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, {

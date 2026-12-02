@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -51,7 +52,7 @@ it.each(['saw', 'mine'])(
     expect(c.signalWait?.signalId).toBe('SpI');
     expect(locate(s.network, c.path, c.head)).toMatchObject({
       edgeId: 'de',
-      distance: signal.position.distance - 5,
+      distance: signal.position.distance - SIGNAL_STOP_DISTANCE,
     });
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
     expect(s.preparedRoutes[0].edgeId).toBe(edgeId);

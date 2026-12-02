@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type {
   Consist,
   GameState,
@@ -151,7 +152,7 @@ function continueThroughSignal(s: GameState, c: Consist) {
   const blocked = signalAhead(s, c, goal, !!direct);
   if (
     blocked?.signalId === waiting.signalId ||
-    (blocked && blocked.ahead <= 5.05)
+    (blocked && blocked.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
   )
     return;
   const rollback = captureRollback(s);
@@ -233,7 +234,7 @@ function driveStandingJourney(s: GameState, c: Consist, goal: Goal) {
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   const blocked = signalAhead(s, c, goal, !!direct);
-  if (blocked && blocked.ahead <= 5.05)
+  if (blocked && blocked.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
     return waitBeforeSignal(s, c, goal, blocked.signalId, !direct);
   if (!direct && s.interlockingMode === 'manual' && !blocked)
     return wait(

@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import {
   interlockingConfiguration,
   signalControlsMovement,
@@ -207,7 +208,8 @@ function destinationCandidates(
   const candidates: (Destination | null)[] = [
     boundary
       ? {
-          distance: boundary.position.distance - leg.direction * 5,
+          distance:
+            boundary.position.distance - leg.direction * SIGNAL_STOP_DISTANCE,
           signalId: boundary.id,
         }
       : null,

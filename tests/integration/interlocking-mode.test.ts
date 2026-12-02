@@ -46,7 +46,7 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   for (let i = 0; i < 30000 && s.freight!.phase !== 'atSignal'; i++) tick(s);
   expect(s.freight!.phase).toBe('atSignal');
   expect(locate(s.network, driver.path, driver.head).distance).toBeCloseTo(
-    95,
+    100,
     5,
   );
   expect(driver.speed).toBe(0);

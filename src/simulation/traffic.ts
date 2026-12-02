@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Command, Consist, GameState } from '../shared/types';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
@@ -130,7 +131,9 @@ export function approachSignal(
     type: 'move',
     consistId: c.id,
     edgeId: signal.position.edgeId,
-    distance: signal.position.distance - signal.position.direction * 5,
+    distance:
+      signal.position.distance -
+      signal.position.direction * SIGNAL_STOP_DISTANCE,
   });
   if (error) trafficWait(s, t, label, error);
   return !error;

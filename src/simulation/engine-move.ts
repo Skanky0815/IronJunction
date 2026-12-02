@@ -1,3 +1,4 @@
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
 import { limitAhead, limitMessage } from './stop-markers';
 import { nextClosedSignal } from './signal-stops';
@@ -93,7 +94,7 @@ export function moveConsist(
   const edge = validTarget(s, command);
   const originalGoal = { edgeId: command.edgeId, distance: command.distance };
   const signalStop = signalStopFor(s, c, originalGoal, prepared);
-  if (signalStop && signalStop.ahead <= 5.05)
+  if (signalStop && signalStop.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
     waitBeforeSignal(c, signalStop.signalId, originalGoal);
   const { proposed, distance } = routeProposal(
     s,

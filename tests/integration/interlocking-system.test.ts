@@ -102,7 +102,7 @@ it('sichert N bis F unabhängig von W04 und lässt N nie Hp2 anzeigen', () => {
   const s = createWorld();
   const n = detectRoute(s, 'N')!;
   expect(n.edgeId).toBe('de');
-  expect(n.distance).toBe(60);
+  expect(n.distance).toBe(65);
   expect(n.reservation.switches.map((sw) => sw.switchId).sort()).toEqual([
     'W05',
     'W06',
@@ -141,7 +141,7 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   until(() => c.signalWait?.signalId === 'F' && c.target === null);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
     edgeId: 'de',
-    distance: 60,
+    distance: 65,
   });
   expect(c.journey).toBeDefined();
   expect(validateSave(s)).toEqual(s);
