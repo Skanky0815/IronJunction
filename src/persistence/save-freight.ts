@@ -1,6 +1,7 @@
 import type { Consist, FreightTraffic, GameState } from '../shared/types';
 import { visitingFleet } from '../simulation/world';
 import { shape, type SaveContext } from './save-shape';
+import { locomotiveAllowed } from '../simulation/locomotive-classes';
 
 type FreightVisit = FreightTraffic['history'][number];
 
@@ -19,9 +20,7 @@ const freightPhases = [
 ];
 
 function incomingFleet(base: GameState, visit: number) {
-  return Object.keys(visitingFleet(base.vehicles, visit)).filter(
-    (id) => id !== 'g8-01',
-  );
+  return Object.keys(visitingFleet(base.vehicles, visit));
 }
 
 function invalidTimetable(f: FreightTraffic) {
@@ -98,6 +97,7 @@ function invalidService(
   const template = {
     phase: '',
     consistId: '',
+    locomotiveId: '',
     incomingIds: [''],
     cooldown: 0,
     waitReason: '',
@@ -107,7 +107,8 @@ function invalidService(
     !freightPhases.includes(f.phase) ||
     f.cooldown < 0 ||
     f.cooldown > 2 ||
-    !c?.vehicleIds.includes('g8-01') ||
+    !c?.vehicleIds.includes(f.locomotiveId) ||
+    !locomotiveAllowed(ctx.s.vehicles[f.locomotiveId], 'Üb') ||
     JSON.stringify(f.incomingIds) !==
       JSON.stringify(incomingFleet(ctx.base, f.visit))
   );

@@ -3,6 +3,13 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { consistLength, occupancy, COUPLER_GAP } from './track';
 import { visitingFleet } from './world';
+import { locomotiveShort, replenish } from './locomotive-classes';
+import { assignTrain } from './train-numbers';
+import {
+  serviceLines,
+  serviceLocomotive,
+  type LocomotiveAssignment,
+} from './train-services';
 import {
   releaseTraffic,
   entryClear,
@@ -24,7 +31,7 @@ export function automaticConsist(s: GameState, c: Consist) {
     !!c.offstage ||
     c.id === s.passenger?.consistId ||
     (!!s.freight &&
-      (c.vehicleIds.includes('g8-01') ||
+      (c.vehicleIds.includes(s.freight.locomotiveId) ||
         (s.freight.phase === 'collecting' &&
           s.freight.outboundConsistId === c.id)))
   );
@@ -33,46 +40,60 @@ function checkFreightRequest(s: GameState, previous: Freight | undefined) {
   if (previous && previous.phase !== 'complete')
     throw Error('Die Übergabe ist bereits angefordert.');
   if (previous && s.time < previous.availableAt)
-    throw Error('G 8.1 wird in Lindenau für den nächsten Umlauf vorbereitet.');
+    throw Error(
+      `${locomotiveShort(s.vehicles[previous.locomotiveId])} wird in Lindenau für den nächsten Umlauf vorbereitet.`,
+    );
 }
 function parkPreviousWagons(s: GameState, previous: Freight) {
   const old = s.consists.find((c) => c.id === previous.consistId)!;
   if (!old.offstage)
-    throw Error('G 8.1 muss erst vollständig die Strecke räumen.');
-  const wagons = old.vehicleIds.filter((id) => id !== 'g8-01');
+    throw Error(
+      `${locomotiveShort(s.vehicles[previous.locomotiveId])} muss erst vollständig die Strecke räumen.`,
+    );
+  const wagons = old.vehicleIds.filter((id) => id !== previous.locomotiveId);
   if (wagons.length)
     s.consists.push({
       ...old,
       id: `lindenau-${previous.visit}`,
       vehicleIds: wagons,
-      head: old.head - s.vehicles['g8-01'].length - COUPLER_GAP,
+      head: old.head - s.vehicles[previous.locomotiveId].length - COUPLER_GAP,
       status: 'Abgestellt · Lindenau',
     });
   s.consists = s.consists.filter((c) => c !== old);
 }
+function prepareLocomotive(s: GameState, assignment: LocomotiveAssignment) {
+  const existing = s.vehicles[assignment.id];
+  if (!existing) {
+    s.vehicles[assignment.id] = serviceLocomotive(
+      s.vehicles,
+      serviceLines.freight,
+      assignment,
+    );
+    return;
+  }
+  replenish(existing);
+  existing.facing = 1;
+}
 function loadVisitingFleet(s: GameState, visit: number) {
   const fleet = visitingFleet(s.vehicles, visit, s.seed);
-  if (s.vehicles['g8-01'])
-    fleet['g8-01'] = {
-      ...s.vehicles['g8-01'],
-      fuel: 7000,
-      water: 16500,
-      facing: 1,
-    };
   Object.assign(s.vehicles, fleet);
-  for (const v of Object.values(fleet).filter((v) => v.kind === 'wagon')) {
+  for (const v of Object.values(fleet)) {
     const order = orderFor(v);
     s.orders.push(order);
     syncCargoVehicle(v, order);
   }
-  return Object.keys(fleet).filter((id) => id !== 'g8-01');
+  return Object.keys(fleet);
 }
-function addTransferTrain(s: GameState, incomingIds: string[]) {
+function addTransferTrain(
+  s: GameState,
+  locomotiveId: string,
+  incomingIds: string[],
+) {
   s.consists.push({
     id: 'uebergabe',
     offstage: 'east',
     movementMode: 'train',
-    vehicleIds: ['g8-01', ...incomingIds],
+    vehicleIds: [locomotiveId, ...incomingIds],
     path: [{ edgeId: 'approachEast', direction: -1 }],
     head: 130,
     target: null,
@@ -86,11 +107,13 @@ function newFreightState(
   s: GameState,
   previous: Freight | undefined,
   visit: number,
+  locomotiveId: string,
   incomingIds: string[],
 ): Freight {
   return {
     phase: 'scheduled',
     consistId: 'uebergabe',
+    locomotiveId,
     incomingIds,
     cooldown: 0,
     waitReason: '',
@@ -102,17 +125,31 @@ function newFreightState(
     availableAt: s.time,
   };
 }
-export function requestFreight(s: GameState) {
+function freightAssignment(
+  s: GameState,
+  previous: Freight | undefined,
+  assignment: LocomotiveAssignment | undefined,
+) {
+  if (!previous) return assignment ?? serviceLines.freight.locomotive;
+  const v = s.vehicles[previous.locomotiveId];
+  return { id: v.id, model: v.model, number: v.number };
+}
+export function requestFreight(
+  s: GameState,
+  assignment?: LocomotiveAssignment,
+) {
   const previous = s.freight;
   checkFreightRequest(s, previous);
+  const locomotive = freightAssignment(s, previous, assignment);
   const visit = (previous?.visit ?? 0) + 1;
   if (previous) parkPreviousWagons(s, previous);
+  prepareLocomotive(s, locomotive);
   const incomingIds = loadVisitingFleet(s, visit);
-  addTransferTrain(s, incomingIds);
-  s.freight = newFreightState(s, previous, visit, incomingIds);
+  addTransferTrain(s, locomotive.id, incomingIds);
+  s.freight = newFreightState(s, previous, visit, locomotive.id, incomingIds);
   emit(
     s,
-    `G 8.1 · Übergabe ${visit} mit sechs neuen Wagenaufträgen angefordert.`,
+    `${locomotiveShort(s.vehicles[locomotive.id])} · Übergabe ${visit} mit sechs neuen Wagenaufträgen angefordert.`,
     'success',
   );
 }
@@ -144,10 +181,12 @@ function compositionReason(s: GameState, c: Consist): string | null {
   )
     return 'Wagenaufträge zuerst durch Beladen oder Entladen am richtigen Anschluss abschließen.';
   if (
-    consistLength(s, c) + s.vehicles['g8-01'].length + COUPLER_GAP >
+    consistLength(s, c) +
+      s.vehicles[s.freight!.locomotiveId].length +
+      COUPLER_GAP >
     MAX_VISITING_TRAIN_LENGTH
   )
-    return 'Abholzug einschließlich G 8.1 darf höchstens 200 m lang sein.';
+    return 'Abholzug einschließlich Lok darf höchstens 200 m lang sein.';
   return null;
 }
 function placementReason(s: GameState, c: Consist): string | null {
@@ -170,7 +209,7 @@ function placementReason(s: GameState, c: Consist): string | null {
 }
 export function readyReason(s: GameState, c: Consist): string | null {
   if (s.freight?.phase !== 'waiting')
-    return 'G 8.1 muss erst ihre Wagen zustellen und umsetzen.';
+    return 'Die Übergabelok muss erst ihre Wagen zustellen und umsetzen.';
   if (
     c.speed !== 0 ||
     c.target !== null ||
@@ -191,7 +230,7 @@ export function readyFreight(s: GameState, c: Consist) {
   f.cooldown = 0;
   emit(
     s,
-    `Fertiger Wagenzug auf ${s.network.edges[f.outboundEdge].name} an G 8.1 gemeldet.`,
+    `Fertiger Wagenzug auf ${s.network.edges[f.outboundEdge].name} an die Übergabelok gemeldet.`,
     'success',
   );
 }
@@ -222,6 +261,7 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
     freightWaiting(s, entryWaitReason(s, 'east'));
     return;
   }
+  assignTrain(s, c, 'freight', 'west');
   f.nextDue = s.time + f.interval;
   freightPhase(s, 'requested');
 }

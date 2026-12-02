@@ -4,6 +4,11 @@ import {
   visitingFleet,
   passengerFleet,
 } from '../simulation/world';
+import {
+  assignedLocomotive,
+  serviceLines,
+  type ServiceLine,
+} from '../simulation/train-services';
 
 export type SaveContext = {
   s: GameState;
@@ -44,6 +49,17 @@ export const reservationTemplate: RouteReservation = {
   flankSignals: [{ signalId: '', releaseAt: 0 }],
 };
 
+function addLocomotive(
+  known: Record<string, Vehicle>,
+  s: GameState,
+  base: GameState,
+  service: { locomotiveId: unknown },
+  line: ServiceLine,
+) {
+  const v = assignedLocomotive(s, base.vehicles, service.locomotiveId, line);
+  known[v.id] = v;
+}
+
 function knownFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
   if (s.freight) {
@@ -56,8 +72,12 @@ function knownFleet(s: GameState, base: GameState) {
       throw Error('Ungültiger Übergabeumlauf.');
     for (let i = 1; i <= s.freight.visit; i++)
       Object.assign(knownVehicles, visitingFleet(base.vehicles, i));
+    addLocomotive(knownVehicles, s, base, s.freight, serviceLines.freight);
   }
-  if (s.passenger) Object.assign(knownVehicles, passengerFleet(base.vehicles));
+  if (s.passenger) {
+    Object.assign(knownVehicles, passengerFleet(base.vehicles));
+    addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
+  }
   return knownVehicles;
 }
 
@@ -144,6 +164,11 @@ export function validateParameters({ s }: SaveContext) {
     s.time < 0 ||
     !Number.isInteger(s.seed) ||
     !Number.isInteger(s.nextId) ||
+    ![
+      s.trainNumbers.day,
+      s.trainNumbers.passenger,
+      s.trainNumbers.freight,
+    ].every((n) => Number.isInteger(n) && n >= 0) ||
     !s.events.length ||
     s.events.some(
       (e) =>

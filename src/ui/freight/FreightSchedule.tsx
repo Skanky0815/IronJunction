@@ -1,5 +1,7 @@
 import type { Command, FreightTraffic, GameState } from '../../shared/types';
 import { freightLabels } from '../../simulation/freight';
+import { trainLabel } from '../../simulation/train-numbers';
+import { serviceTrain } from '../../simulation/train-services';
 
 type CommandFn = (c: Command) => void;
 
@@ -84,11 +86,21 @@ export function FreightSchedule({
   );
 }
 
-export function FreightStatus({ f }: { f: FreightTraffic }) {
+export function FreightStatus({
+  state,
+  f,
+}: {
+  state: GameState;
+  f: FreightTraffic;
+}) {
+  const train = trainLabel(serviceTrain(state, 'freight'));
   return (
     <div className="order-status" role="status">
       <span>
-        <b>{freightLabels[f.phase]}</b>
+        <b>
+          {train && `${train} · `}
+          {freightLabels[f.phase]}
+        </b>
         <small>
           {f.waitReason ||
             'Fahrweg gesichert; Stellwerksbedienung siehe Auswahl oben.'}

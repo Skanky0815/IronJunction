@@ -82,7 +82,7 @@ test('request the G8.1 visiting freight service from the handover panel', async 
 }) => {
   await page.goto('/');
   await ready(page);
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page
     .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
     .click();
@@ -101,9 +101,21 @@ test('G8.1 waits at the closed main signal N and enters after permission', async
   page,
 }) => {
   await loadScenario(page, 'g81WaitingAtSignalN');
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await expect(page.locator('.freight-panel')).toContainText('Signal N');
+  await expect(page.locator('.freight-panel [role="status"]')).toContainText(
+    'Üb 44002 · ',
+  );
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-train-numbers',
+    'Üb 44002',
+  );
   await selectVehicle(page, G81, 14);
+  await expect(page.getByTestId('train-run')).toHaveText('Üb 44002');
+  await expect(page.getByTestId('train-run')).toHaveAttribute(
+    'title',
+    'Übergabezug Üb 44002',
+  );
   await expect(
     page.getByRole('status', {
       name: 'Betriebsart des Streckendienstes',
@@ -114,7 +126,7 @@ test('G8.1 waits at the closed main signal N and enters after permission', async
   await page
     .getByRole('button', { name: 'Signal freigeben', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await expect(page.locator('.freight-panel')).toContainText(
     'Übergabezug fährt ein',
   );

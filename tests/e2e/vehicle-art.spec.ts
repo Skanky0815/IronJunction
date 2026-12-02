@@ -172,7 +172,7 @@ test('selection shows the correct side portrait for goods stock and all three pa
       path: `outputs/top-down-integration-2026-12-01/selected-${file}.png`,
     });
   }
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
   await page
     .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
@@ -205,7 +205,7 @@ test('selection shows the correct side portrait for goods stock and all three pa
       path: `outputs/top-down-integration-2026-12-01/selected-${file}.png`,
     });
   }
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Güterübergabe', exact: true }).click();
   await page
     .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })

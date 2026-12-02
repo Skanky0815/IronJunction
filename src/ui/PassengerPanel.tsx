@@ -7,6 +7,11 @@ import type {
 import type { MapControls } from '../rendering/WorldView';
 import { vehiclePoses } from '../simulation/track';
 import { passengerLabels } from '../simulation/passenger';
+import { trainLabel } from '../simulation/train-numbers';
+import {
+  serviceLocomotiveShort,
+  serviceTrain,
+} from '../simulation/train-services';
 import { ReleaseRoute } from './RouteOperations';
 
 type CommandFn = (c: Command) => void;
@@ -97,11 +102,21 @@ function passengerDetail(p: PassengerTraffic) {
   );
 }
 
-function PassengerStatus({ p }: { p: PassengerTraffic }) {
+function PassengerStatus({
+  state,
+  p,
+}: {
+  state: GameState;
+  p: PassengerTraffic;
+}) {
+  const train = trainLabel(serviceTrain(state, 'passenger'));
   return (
     <div className="order-status" role="status">
       <span>
-        <b>{passengerLabels[p.phase]}</b>
+        <b>
+          {train && `${train} · `}
+          {passengerLabels[p.phase]}
+        </b>
         <small>{passengerDetail(p)}</small>
       </span>
     </div>
@@ -154,11 +169,15 @@ function ShowT11Button({
       className="secondary full"
       disabled={!!c?.offstage}
       onClick={() => {
-        const pose = vehiclePoses(state).find((p) => p.id === 't11-01');
+        const pose = vehiclePoses(state).find(
+          (p) => p.id === state.passenger?.locomotiveId,
+        );
         if (pose) controls.current?.focus(pose);
       }}
     >
-      {c?.offstage ? 'T 11 außerhalb · nächste Fahrt' : 'T 11 anzeigen'}
+      {c?.offstage
+        ? `${serviceLocomotiveShort(state, 'passenger')} außerhalb · nächste Fahrt`
+        : `${serviceLocomotiveShort(state, 'passenger')} anzeigen`}
     </button>
   );
 }
@@ -173,7 +192,7 @@ function ActivePassenger({
   return (
     <>
       <PassengerSchedule state={state} p={p} command={command} />
-      <PassengerStatus p={p} />
+      <PassengerStatus state={state} p={p} />
       {state.interlockingMode === 'manual' && c && (
         <ManualDriverRoute state={state} c={c} command={command} />
       )}
@@ -182,7 +201,13 @@ function ActivePassenger({
   );
 }
 
-function EnablePassengerButton({ command }: { command: CommandFn }) {
+function EnablePassengerButton({
+  state,
+  command,
+}: {
+  state: GameState;
+  command: CommandFn;
+}) {
   return (
     <button
       className="primary full"
@@ -190,7 +215,7 @@ function EnablePassengerButton({ command }: { command: CommandFn }) {
         command({ type: 'passengerSchedule', enabled: true, interval: 900 })
       }
     >
-      Personenzug T 11 einsetzen
+      Personenzug {serviceLocomotiveShort(state, 'passenger')} einsetzen
     </button>
   );
 }
@@ -200,14 +225,14 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
   return (
     <div className="panel-content">
       <span className="type-pill">PERSONENVERKEHR · WESTHAFEN ↔ LINDENAU</span>
-      <h2>Personenzug mit T 11</h2>
+      <h2>Personenzug mit {serviceLocomotiveShort(state, 'passenger')}</h2>
       <p className="panel-description">
-        Eine preußische T 11 mit drei Abteilwagen hält regelmäßig am Bahnsteig.
-        Nach 60 Betriebssekunden Fahrgastwechsel fährt sie weiter. Rückfahrten
-        kommen aus der Gegenrichtung.
+        Personenzüge mit drei Abteilwagen halten regelmäßig am Bahnsteig. Nach
+        60 Betriebssekunden Fahrgastwechsel fahren sie weiter. Züge nach
+        Westhafen tragen gerade, Züge nach Lindenau ungerade Nummern.
       </p>
       {!p ? (
-        <EnablePassengerButton command={command} />
+        <EnablePassengerButton state={state} command={command} />
       ) : (
         <ActivePassenger {...{ state, command, controls, p }} />
       )}

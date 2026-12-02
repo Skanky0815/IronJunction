@@ -1,0 +1,59 @@
+import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import type { Consist } from '../shared/types';
+import { trainLabel } from '../simulation/train-numbers';
+import type { ArtworkPose } from './vehicle-art-layout';
+import type { FrameDraw } from './world-view-overlays';
+
+const PLATE_FILL = 0xf3ead2;
+const PLATE_RIM = 0x2f3a31;
+const PLATE_TEXT = '#2f3a31';
+
+function visibleTrains(frame: FrameDraw) {
+  return frame.s.consists.filter(
+    (c): c is Consist & { train: NonNullable<Consist['train']> } =>
+      !!c.train && !c.offstage,
+  );
+}
+
+function trainPlate(label: string, scale: number) {
+  const plate = new Container();
+  const text = new Text({
+    text: label,
+    style: new TextStyle({
+      fontFamily: 'Arial, sans-serif',
+      fontSize: 11,
+      fontWeight: '600',
+      fill: PLATE_TEXT,
+    }),
+  });
+  text.anchor.set(0.5);
+  const width = text.width + 8,
+    height = text.height + 2;
+  plate.addChild(
+    new Graphics()
+      .roundRect(-width / 2, -height / 2, width, height, 2)
+      .fill(PLATE_FILL)
+      .stroke({ color: PLATE_RIM, width: 1 }),
+    text,
+  );
+  plate.scale.set(1 / scale);
+  return plate;
+}
+
+export function drawTrainNumbers(
+  frame: FrameDraw,
+  poses: ArtworkPose[],
+  layer: Container,
+) {
+  const labels: string[] = [];
+  for (const c of visibleTrains(frame)) {
+    const head = poses.find((p) => p.id === c.vehicleIds[0]);
+    if (!head) continue;
+    const label = trainLabel(c.train);
+    const plate = trainPlate(label, frame.scale);
+    plate.position.set(head.x, head.y - 14 / frame.scale);
+    layer.addChild(plate);
+    labels.push(label);
+  }
+  frame.element.dataset.trainNumbers = labels.join(',');
+}

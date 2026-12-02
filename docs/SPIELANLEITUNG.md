@@ -178,7 +178,7 @@ Die Ladung wird fortlaufend verändert und zusätzlich zur Leermasse in der Besc
 
 ### Zustellung
 
-1. Oben **Übergabe → Übergabezug G 8.1 anfordern** wählen. Zusätzlich zu den vorhandenen sieben Fahrzeugen entstehen G8.1 und sechs Leerwagen am äußeren Streckenrand bei Lindenau. Pro Umlauf bringt die G8.1 sechs neue Wagen mit eigenen Aufträgen.
+1. Oben **Fahrplan → Übergabezug G 8.1 anfordern** wählen. Zusätzlich zu den vorhandenen sieben Fahrzeugen entstehen G8.1 und sechs Leerwagen am äußeren Streckenrand bei Lindenau. Pro Umlauf bringt die G8.1 sechs neue Wagen mit eigenen Aufträgen.
 2. Der Streckendienst fährt selbstständig bis fünf Meter vor das erste Einfahrsignal N und hält dort. Die freie Anfahrt endet vor dem Signal und benötigt keine Einfahrterlaubnis.
 3. Erst die gesicherte Einfahrstraße erlaubt die Weiterfahrt als Zugfahrt nach Übergabe III. Dort kuppelt die G8.1 die Wagen ab und fährt als Rangierfahrt (Sp4w) über den Westkopf bis vor das Gleissperrsignal SpDw.
 4. Danach setzt die G8.1 als Rangierfahrt (SpW) über Gleis 1 bis an die Halttafel vor P1 um und fährt erst von dort als Zugfahrt über P1 auf die östliche Strecke aus. Im manuellen Stellwerk sperrst du dafür nacheinander die Rangierstraßen Sp4w und SpW sowie die Ausfahrt P1. Die T3 sollte dazu die Westzufahrt räumen, z. B. in die Lokstation fahren und ihre Fahrstraße auflösen.
@@ -195,17 +195,21 @@ Zwischen Zustellung und Abholung wartet die G8.1 außerhalb des sichtbaren Netze
 
 Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentitäten bleiben auch auf der äußeren Strecke erhalten.
 
+### Zugnummern
+
+Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, angezeigt auf der Karte über der Lok, im Fahrzeuginspektor, auf der Fahrplanseite und im Betriebsprotokoll. Wie bei der Reichsbahn tragen Züge Richtung Westen (Westhafen) gerade und Züge Richtung Osten (Lindenau) ungerade Nummern; jeder Zug und sein Gegenzug bilden ein Paar, die Zählung beginnt um Mitternacht neu. Die Übergabe kommt als Üb 44002 aus Lindenau und fährt mit dem Abholzug als Üb 44003 zurück; dazwischen ist die Lok ohne Zugnummer im Rangierdienst. Personenzüge fahren als P 802 nach Westhafen und P 803 nach Lindenau.
+
 ### Regeln für den automatischen Streckendienst
 
 - Der automatische Lokführer verwendet dieselbe Fahrphysik und Sicherung wie Spielerfahrten. Signal-Haltanforderungen, Belegungen und Spielerfahrstraßen werden respektiert. Seine Stellwerksbedienung folgt dem gewählten manuellen oder automatischen Modus.
 - Die G8.1 und der gemeldete Abholzug können währenddessen nicht vom Spieler umgesteuert oder geteilt werden.
 - G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann.
-- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Übergabe → Güterübergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
+- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Fahrplan → Güterübergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
 
 ## Personenverkehr mit der T11
 
-- Unter **Übergabe → Personenverkehr** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
-- Sie hält 60 Betriebssekunden am Bahnsteig und fährt abwechselnd nach Westhafen und Lindenau.
+- Unter **Fahrplan → Personenverkehr** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
+- Sie hält 60 Betriebssekunden am Bahnsteig und fährt abwechselnd nach Westhafen (gerade Zugnummer, z. B. P 802) und Lindenau (ungerade, z. B. P 803).
 - Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
 - Güter- und Personenzüge warten außerhalb aufeinander. Die T3 kann weiterhin räumlich getrennt rangieren.
 

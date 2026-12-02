@@ -1,9 +1,7 @@
 import { Scissors, TrainFront, Truck } from 'lucide-react';
 import { consistLength } from '../../simulation/track';
 import type { VehicleProps } from './derive';
-
-const shortName = (id: string) =>
-  id === 'g8-01' ? 'G 8.1' : id === 't11-01' ? 'T 11' : 'T 3';
+import { locomotiveShort } from '../../simulation/locomotive-classes';
 
 function SplitHere({
   ctx,
@@ -49,7 +47,7 @@ function EntryLabel({
       )}
       <span>
         {entry.kind === 'locomotive'
-          ? shortName(id)
+          ? locomotiveShort(entry)
           : id.replace('wagen-', 'Wagen ')}
       </span>
       <small>{entry.length} m</small>

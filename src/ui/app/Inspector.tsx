@@ -34,7 +34,7 @@ function InspectorContent({ ctx }: { ctx: AppCtx }) {
       controls={ctx.controls}
       selectVehicle={(id) => ctx.ui.select({ kind: 'vehicle', id })}
     />
-  ) : tab === 'uebergabe' ? (
+  ) : tab === 'fahrplan' ? (
     <TrafficPanel ctx={ctx} />
   ) : tab === 'handbuch' ? (
     <Handbook ctx={ctx} />

@@ -200,7 +200,7 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
   await page
     .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
@@ -228,7 +228,7 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();
   await expect(page.locator('.toast')).toContainText('geladen');
-  await page.getByRole('button', { name: 'Übergabe', exact: true }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Personenverkehr', exact: true }).click();
   await expect(page.getByLabel('Personenzugtakt')).toHaveValue('600');
 });

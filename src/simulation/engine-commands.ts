@@ -64,7 +64,7 @@ function createGlobalHandlers(): GlobalHandlers {
     interlockingMode: setInterlockingMode,
     freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
     passengerSchedule: (s, c) => configurePassenger(s, c.enabled, c.interval),
-    requestFreight,
+    requestFreight: (s) => requestFreight(s),
     releaseRoute,
     driveTo,
     planMove,

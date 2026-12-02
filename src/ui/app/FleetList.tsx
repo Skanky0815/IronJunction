@@ -16,7 +16,7 @@ function FleetEntry({ ctx, v }: { ctx: AppCtx; v: Vehicle }) {
       <span>
         <b>
           {v.kind === 'locomotive'
-            ? locomotiveName(v.id)
+            ? locomotiveName(v)
             : v.id.replace('wagen-', 'Wagen ')}
         </b>
         <small>{v.kind === 'locomotive' ? v.number : v.model}</small>

@@ -113,6 +113,9 @@ export type Vehicle = {
   facing: 1 | -1;
 };
 export type MovementMode = 'shunt' | 'train';
+export type TrainCategory = 'D' | 'E' | 'P' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
+export type TrainRun = { number: number; category: TrainCategory };
+export type TrainNumbers = { day: number; passenger: number; freight: number };
 export type ServiceKind = 'coal' | 'water' | 'repair';
 export type StopReason = 'destination' | 'occupied' | 'manual' | 'signal';
 export type ReservationSection = {
@@ -144,6 +147,7 @@ export type RouteReservation = {
   flankSignals: { signalId: string; releaseAt: number }[];
 };
 export type Consist = {
+  train?: TrainRun;
   journey?: { edgeId: string; distance: number };
   reverseGoal?: { edgeId: string; distance: number };
   offstage?: 'east' | 'west';
@@ -193,6 +197,7 @@ export type FreightTraffic = {
   }[];
   phase: FreightPhase;
   consistId: string;
+  locomotiveId: string;
   incomingIds: string[];
   cooldown: number;
   waitReason: string;
@@ -228,6 +233,7 @@ export type PassengerTraffic = {
     | 'boarding'
     | 'departing';
   consistId: string;
+  locomotiveId: string;
   dwellRemaining: number;
   cooldown: number;
   waitReason: string;
@@ -254,7 +260,8 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   freight?: FreightTraffic;
-  version: 25;
+  trainNumbers: TrainNumbers;
+  version: 26;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

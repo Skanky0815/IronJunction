@@ -70,25 +70,6 @@ export function initialFleet(): Record<string, Vehicle> {
   return vehicles;
 }
 
-function g8Locomotive(base: Record<string, Vehicle>): Vehicle {
-  return {
-    ...base['lok-01'],
-    id: 'g8-01',
-    facing: 1,
-    number: 'K.P.E.V. G 8.1 · 5159',
-    model: 'Preußische G 8.1',
-    length: 18.29,
-    weight: 113,
-    power: 927,
-    tractiveEffort: 183,
-    maxSpeed: 55,
-    fuel: 7000,
-    water: 16500,
-    owner: 'Streckendienst Lindenau',
-    destination: 'Falkenried · Übergabe III',
-  };
-}
-
 function visitingWagon(
   base: Record<string, Vehicle>,
   i: number,
@@ -114,33 +95,12 @@ export function visitingFleet(
   visit = 1,
   seed = DEFAULT_SEED,
 ): Record<string, Vehicle> {
-  const g8 = g8Locomotive(base);
-  const fleet: Record<string, Vehicle> = { [g8.id]: g8 };
+  const fleet: Record<string, Vehicle> = {};
   for (let i = 1; i <= 6; i++) {
     const wagon = visitingWagon(base, i, visit, seed);
     fleet[wagon.id] = wagon;
   }
   return fleet;
-}
-
-function t11Locomotive(base: Record<string, Vehicle>): Vehicle {
-  return {
-    ...base['lok-01'],
-    id: 't11-01',
-    facing: 1,
-    number: 'K.P.E.V. T 11 · 7510',
-    model: 'Preußische T 11',
-    length: 11.19,
-    weight: 62.6,
-    power: 500,
-    tractiveEffort: 110,
-    maxSpeed: 80,
-    fuel: 2500,
-    water: 7400,
-    owner: 'Personenverkehr',
-    destination: 'Falkenried',
-    orderId: null,
-  };
 }
 
 function coachClass(i: number) {
@@ -183,7 +143,6 @@ export function passengerFleet(
   seed = DEFAULT_SEED,
 ): Record<string, Vehicle> {
   const fleet: Record<string, Vehicle> = {};
-  fleet['t11-01'] = t11Locomotive(base);
   for (let i = 1; i <= 3; i++) {
     const coach = passengerCoach(base, i, seed);
     fleet[coach.id] = coach;

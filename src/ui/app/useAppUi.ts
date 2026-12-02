@@ -3,7 +3,7 @@ import type { Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type InspectorTab =
-  'betrieb' | 'fahrzeuge' | 'handbuch' | 'uebergabe' | 'auftraege';
+  'betrieb' | 'fahrzeuge' | 'handbuch' | 'fahrplan' | 'auftraege';
 export type MapMode = 'select' | 'route';
 export type TrafficTab = 'freight' | 'passenger';
 

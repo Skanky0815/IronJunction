@@ -20,7 +20,7 @@ import {
 } from './save-freight';
 import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');

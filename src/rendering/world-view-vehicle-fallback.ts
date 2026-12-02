@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
 import type { ArtworkPose } from './vehicle-art-layout';
+import { locomotiveClass } from '../simulation/locomotive-classes';
 
 const SELECTION_COLOR = 0xf6d67c;
 
@@ -12,7 +13,7 @@ export function drawFallbackVehicle(
   const car = new Graphics();
   car.position.set(pose.x, pose.y);
   car.rotation = pose.angle;
-  if (v.id === 'g8-01') drawTenderLocomotive(car, v, selected);
+  if (locomotiveClass(v.model)?.tender) drawTenderLocomotive(car, v, selected);
   else if (v.kind === 'locomotive') drawTankLocomotive(car, v, selected);
   else if (v.kind === 'coach') drawCoach(car, selected);
   else if (v.model.startsWith('Om')) drawOpenWagon(car, v, selected);
@@ -58,7 +59,7 @@ function drawTankLocomotive(car: Graphics, v: Vehicle, selected: boolean) {
     .fill(0x24352b)
     .stroke({ color: 0x536148, width: 0.12 });
   car.circle(0.3, 0, 0.38).fill(0x8d8150);
-  if (v.id === 't11-01') {
+  if (v.model === 'Preußische T 11') {
     car.roundRect(-0.9, -1.4, 4.7, 0.45, 0.12).fill(0x3c563c);
     car.roundRect(-0.9, 0.95, 4.7, 0.45, 0.12).fill(0x3c563c);
     car.rect(4.5, -1.55, 0.55, 3.1).fill(0x6f4731);

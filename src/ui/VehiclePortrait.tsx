@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Vehicle } from '../shared/types';
 import { vehicleArtKey } from '../rendering/vehicle-art-layout';
+import { locomotiveClass } from '../simulation/locomotive-classes';
 
 const portraits: Record<string, string> = {
   g8: new URL('../rendering/assets/g8-side.png', import.meta.url).href,
@@ -14,15 +15,16 @@ const portraits: Record<string, string> = {
 };
 
 function CssTrain({ vehicle }: { vehicle: Vehicle }) {
+  const tender = !!locomotiveClass(vehicle.model)?.tender;
   return (
     <div
-      className={`css-train ${vehicle.kind} ${vehicle.id === 'g8-01' ? 'g8' : ''}`}
+      className={`css-train ${vehicle.kind} ${tender ? 'g8' : ''}`}
       aria-hidden="true"
     >
       <span className="train-cab" />
       <span className="train-hood" />
       <span className="train-front" />
-      {vehicle.id === 'g8-01' && <span className="train-tender" />}
+      {tender && <span className="train-tender" />}
       <i />
       <i />
     </div>

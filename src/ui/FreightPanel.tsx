@@ -6,6 +6,7 @@ import type {
   GameState,
 } from '../shared/types';
 import { vehiclePoses } from '../simulation/track';
+import { serviceLocomotiveShort } from '../simulation/train-services';
 import type { MapControls } from '../rendering/WorldView';
 import { FreightSchedule, FreightStatus } from './freight/FreightSchedule';
 import { IncomingWagons, ReadyTrainCandidates } from './freight/FreightWagons';
@@ -52,7 +53,7 @@ function DriverRoute({ state, driver, command }: DriverProps) {
   );
 }
 
-function ShowG8Button({
+function ShowLocomotiveButton({
   state,
   driver,
   controls,
@@ -62,11 +63,15 @@ function ShowG8Button({
       className="secondary full"
       disabled={!!driver?.offstage}
       onClick={() => {
-        const p = vehiclePoses(state).find((p) => p.id === 'g8-01')!;
-        controls.current?.focus(p);
+        const p = vehiclePoses(state).find(
+          (p) => p.id === state.freight?.locomotiveId,
+        );
+        if (p) controls.current?.focus(p);
       }}
     >
-      {driver?.offstage ? 'G 8.1 außerhalb · Lindenau' : 'G 8.1 anzeigen'}
+      {driver?.offstage
+        ? `${serviceLocomotiveShort(state, 'freight')} außerhalb · Lindenau`
+        : `${serviceLocomotiveShort(state, 'freight')} anzeigen`}
     </button>
   );
 }
@@ -74,9 +79,8 @@ function ShowG8Button({
 function FreightComplete() {
   return (
     <p className="panel-description">
-      Der gemeldete Wagenzug ist mit der G 8.1 nach Lindenau abgefahren. Die
-      nächste Übergabe bringt neue Wagenaufträge. Alle Fahrzeugidentitäten
-      bleiben erhalten.
+      Der gemeldete Wagenzug ist nach Lindenau abgefahren. Die nächste Übergabe
+      bringt neue Wagenaufträge. Alle Fahrzeugidentitäten bleiben erhalten.
     </p>
   );
 }
@@ -91,13 +95,13 @@ function ActiveFreight({
   return (
     <>
       <FreightSchedule state={state} f={f} command={command} />
-      <FreightStatus f={f} />
+      <FreightStatus state={state} f={f} />
       {state.interlockingMode === 'manual' && driver && (
         <DriverRoute state={state} driver={driver} command={command} />
       )}
-      <ShowG8Button state={state} driver={driver} controls={controls} />
+      <ShowLocomotiveButton state={state} driver={driver} controls={controls} />
       <p className="subtle">
-        Die G 8.1 wartet bei belegten oder festgelegten Fahrwegen und bei
+        Die Übergabelok wartet bei belegten oder festgelegten Fahrwegen und bei
         Haltanforderungen. Zum Rangieren bleiben ihre Hauptsignale auf Hp 0.
       </p>
       <IncomingWagons state={state} f={f} />
@@ -109,17 +113,18 @@ function ActiveFreight({
   );
 }
 
-function RequestFreight({ command }: { command: CommandFn }) {
+function RequestFreight({ state, command }: Omit<PanelProps, 'controls'>) {
+  const loco = serviceLocomotiveShort(state, 'freight');
   return (
     <>
       <button
         className="primary full"
         onClick={() => command({ type: 'requestFreight' })}
       >
-        Übergabezug G 8.1 anfordern
+        Übergabezug {loco} anfordern
       </button>
       <p className="subtle">
-        Übergabe III freihalten. Zum Umsetzen braucht die G 8.1 die Westzufahrt
+        Übergabe III freihalten. Zum Umsetzen braucht die {loco} die Westzufahrt
         und Gleis 1. Die T3 kann währenddessen im Lokschuppen warten.
         Wagenaufträge findest du unter „Aufträge“.
       </p>
@@ -127,19 +132,21 @@ function RequestFreight({ command }: { command: CommandFn }) {
   );
 }
 
-function FreightIntro({ manual }: { manual: boolean }) {
+function FreightIntro({ state }: { state: GameState }) {
+  const loco = serviceLocomotiveShort(state, 'freight');
+  const manual = state.interlockingMode === 'manual';
   return (
     <>
       <span className="type-pill">STRECKENDIENST · LINDENAU</span>
-      <h2>Übergabe mit G 8.1</h2>
+      <h2>Übergabe mit {loco}</h2>
       <p className="panel-description">
-        Die G 8.1 bringt sechs Leerwagen auf Übergabe III. Deine T3 verteilt die
-        Wagen und stellt den Abholzug zusammen. Danach übernimmt die G 8.1
-        wieder den Streckendienst.
+        Der Übergabezug bringt sechs Leerwagen auf Übergabe III. Deine T3
+        verteilt die Wagen und stellt den Abholzug zusammen. Hinfahrt und
+        Rückfahrt laufen als eigene Züge mit gerader bzw. ungerader Nummer.
       </p>
       <p className="subtle">
         {manual
-          ? 'Manuelles Stellwerk: Die G8.1 fordert Fahrwege an. Du stellst Weichen und Signalhebel. Der Lokführer fährt auf gesichertem Weg selbstständig weiter.'
+          ? 'Manuelles Stellwerk: Die Übergabelok fordert Fahrwege an. Du stellst Weichen und Signalhebel. Der Lokführer fährt auf gesichertem Weg selbstständig weiter.'
           : 'Automatisches Stellwerk: Benötigte Weichen und Fahrstraßen werden automatisch bedient. Haltanforderungen bleiben wirksam.'}
       </p>
     </>
@@ -150,9 +157,9 @@ export function FreightPanel({ state, command, controls }: PanelProps) {
   const f = state.freight;
   return (
     <div className="panel-content freight-panel">
-      <FreightIntro manual={state.interlockingMode === 'manual'} />
+      <FreightIntro state={state} />
       {!f ? (
-        <RequestFreight command={command} />
+        <RequestFreight state={state} command={command} />
       ) : (
         <ActiveFreight {...{ state, command, controls, f }} />
       )}

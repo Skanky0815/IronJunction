@@ -1,3 +1,8 @@
+import type { Vehicle } from '../../src/shared/types';
+import {
+  serviceLines,
+  serviceLocomotive,
+} from '../../src/simulation/train-services';
 import { describe, expect, it } from 'vitest';
 import {
   artPlacement,
@@ -44,10 +49,12 @@ describe('top-down vehicle artwork placement', () => {
 
   it('assigns all eight approved families and keeps actual passenger classes', () => {
     const state = createWorld();
-    const fleet = {
+    const fleet: Record<string, Vehicle> = {
       ...state.vehicles,
       ...visitingFleet(state.vehicles),
       ...passengerFleet(state.vehicles),
+      'g8-01': serviceLocomotive(state.vehicles, serviceLines.freight),
+      't11-01': serviceLocomotive(state.vehicles, serviceLines.passenger),
     };
     for (const [id, key] of [
       ['lok-01', 't3'],

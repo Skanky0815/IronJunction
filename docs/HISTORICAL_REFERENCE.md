@@ -136,18 +136,18 @@ Jeder Zug erhält eine Nummer (FV § 5 (4)). Für die deutschen Reichsbahnen gil
 
 ### Festlegung für das Spiel
 
-| Rang | Gattung                         | Kürzel             | Nummernbereich   | Bemerkung                                          |
-| ---- | ------------------------------- | ------------------ | ---------------- | -------------------------------------------------- |
-| 0    | Dringlicher Hilfszug            | Hilfszug           | ohne Plan        | vor allen Zügen (**belegt**)                       |
-| 1    | Schnellzug                      | D                  | 1–5000           | **belegt**                                         |
-| 1    | Eilzug                          | E                  | 1–5000           | **belegt**                                         |
-| 2    | Personenzug                     | P                  | 1–5000           | **belegt**                                         |
-| 2    | Militärsonderzug                | Msdz (**Annahme**) | ohne feste Reihe | Sonderfahrplan, rechtzeitig angekündigt            |
-| 3    | Eilgüterzug, Post- und Milchzug | Eg                 | 6000–6300        | **belegt**                                         |
-| 4    | Fern- und Durchgangsgüterzug    | Dg                 | 6501–8000        | Bereich im Scan schwer lesbar, **wahrscheinlich**  |
-| 5    | Nahgüterzug                     | Ng                 | 8001–20000       | **belegt**                                         |
-| 5    | Bedienungs- und Übergabezug     | Üb                 | 40001–50000      | Spiel kürzt auf vierstellige Nummern (**Annahme**) |
-| 6    | Leerfahrt, Lokzug               | Lz                 | 20001–30000      | **belegt**                                         |
+| Rang | Gattung                         | Kürzel             | Nummernbereich   | Bemerkung                                         |
+| ---- | ------------------------------- | ------------------ | ---------------- | ------------------------------------------------- |
+| 0    | Dringlicher Hilfszug            | Hilfszug           | ohne Plan        | vor allen Zügen (**belegt**)                      |
+| 1    | Schnellzug                      | D                  | 1–5000           | **belegt**                                        |
+| 1    | Eilzug                          | E                  | 1–5000           | **belegt**                                        |
+| 2    | Personenzug                     | P                  | 1–5000           | **belegt**                                        |
+| 2    | Militärsonderzug                | Msdz (**Annahme**) | ohne feste Reihe | Sonderfahrplan, rechtzeitig angekündigt           |
+| 3    | Eilgüterzug, Post- und Milchzug | Eg                 | 6000–6300        | **belegt**                                        |
+| 4    | Fern- und Durchgangsgüterzug    | Dg                 | 6501–8000        | Bereich im Scan schwer lesbar, **wahrscheinlich** |
+| 5    | Nahgüterzug                     | Ng                 | 8001–20000       | **belegt**                                        |
+| 5    | Bedienungs- und Übergabezug     | Üb                 | 40001–50000      | **belegt**; Übergabe Lindenau als Üb 44002/44003  |
+| 6    | Leerfahrt, Lokzug               | Lz                 | 20001–30000      | **belegt**                                        |
 
 Bei gleichem Rang entscheidet die Planzeit, danach die Zugnummer, damit die Disposition deterministisch bleibt (**Annahme**). Abweichungen bei Verspätung trifft im manuellen Betrieb der Spieler, im automatischen Betrieb eine feste Regel.
 
@@ -172,6 +172,8 @@ Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 k
 | T 9.3 | 1'C n2t   | 65 km/h  | Tenderlok     | 10,70 m     | 323 kW   | Nebenbahn, Personen- und Güterzug |
 | T 11  | 1'C n2t   | 80 km/h  | Tenderlok     | 11,19 m     | 382 kW   | Personenzug                       |
 | S 10  | 2'C h4    | 110 km/h | Schlepptender | 20,75 m     | 861 kW   | Schnellzug                        |
+
+Freigaben im Spiel (**Annahme**): G 8.1 für Dg, Ng, Üb und Lz; T 11 für P, Ng, Üb und Lz; T 3 nur für Lz und Rangierdienst. Die bisherigen Spielwerte von G 8.1 und T 11 (Masse, Leistung) bleiben bis #15 unverändert und weichen teils von den Tabellenwerten ab.
 
 Lokdaten nach den Infoboxen der jeweiligen Wikipedia-Artikel (Sekundärquelle, indizierte Leistung). Die Einsatzzuordnung der G 7.1 um 1920 ist eine **Annahme**.
 

@@ -9,17 +9,14 @@ import type { MapControls } from '../../rendering/WorldView';
 import { cargoBusy } from '../../simulation/cargo';
 import { routeOperator } from '../../simulation/interlocking';
 import { automaticConsist } from '../../simulation/freight';
+import { locomotiveClass } from '../../simulation/locomotive-classes';
 import type { AppUi } from './useAppUi';
 
 export const clock = (time: number) =>
   new Date(time * 1000).toISOString().slice(11, 19);
 
-export const locomotiveName = (id: string) =>
-  id === 'g8-01'
-    ? 'Schlepptenderlok G 8.1'
-    : id === 't11-01'
-      ? 'Tenderlok T 11'
-      : 'Tenderlok T 3';
+export const locomotiveName = (vehicle: Vehicle) =>
+  locomotiveClass(vehicle.model)?.name ?? vehicle.model;
 
 function consistFlags(state: GameState, consist: Consist | null | undefined) {
   const automatic = !!consist && automaticConsist(state, consist);

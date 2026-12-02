@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Building2,
+  CalendarClock,
   CircleHelp,
   Download,
   Radio,
@@ -89,9 +90,9 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
 function SecondaryTabs({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <TabButton ctx={ctx} tab="uebergabe">
-        <Truck size={15} />
-        Übergabe
+      <TabButton ctx={ctx} tab="fahrplan">
+        <CalendarClock size={15} />
+        Fahrplan
       </TabButton>
       <TabButton ctx={ctx} tab="auftraege">
         <Truck size={15} />

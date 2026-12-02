@@ -9,6 +9,20 @@ import { DepotService } from './DepotService';
 import { VehicleOrder } from './VehicleOrder';
 import { VehicleActions } from './VehicleActions';
 import { ConsistList } from './ConsistList';
+import { trainLabel, trainName } from '../../simulation/train-numbers';
+
+function TrainTag({ consist }: Pick<VehicleProps, 'consist'>) {
+  if (!consist.train) return null;
+  return (
+    <span
+      className="status-tag"
+      data-testid="train-run"
+      title={trainName(consist.train)}
+    >
+      {trainLabel(consist.train)}
+    </span>
+  );
+}
 
 function VehicleTitle({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
   return (
@@ -22,11 +36,12 @@ function VehicleTitle({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
       </span>
       <h2>
         {vehicle.kind === 'locomotive'
-          ? locomotiveName(vehicle.id)
+          ? locomotiveName(vehicle)
           : vehicle.model.split(' · ')[0]}
       </h2>
       <p>
         {vehicle.number}
+        <TrainTag consist={consist} />
         <span className="status-tag">
           {consist.offstage
             ? 'Außerhalb'

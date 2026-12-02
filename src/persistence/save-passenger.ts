@@ -1,6 +1,8 @@
 import type { Consist, GameState, PassengerTraffic } from '../shared/types';
 import { occupancy } from '../simulation/track';
 import { shape } from './save-shape';
+import { locomotiveAllowed } from '../simulation/locomotive-classes';
+import { PASSENGER_COACHES as coachIds } from '../simulation/passenger';
 
 const passengerTemplate = {
   enabled: true,
@@ -13,6 +15,7 @@ const passengerTemplate = {
   direction: '',
   phase: '',
   consistId: '',
+  locomotiveId: '',
   dwellRemaining: 0,
   cooldown: 0,
   waitReason: '',
@@ -26,8 +29,6 @@ const passengerPhases = [
   'boarding',
   'departing',
 ];
-
-const coachIds = ['personenwagen-1', 'personenwagen-2', 'personenwagen-3'];
 
 function invalidTimetable(p: PassengerTraffic) {
   return (
@@ -45,7 +46,11 @@ function invalidTimetable(p: PassengerTraffic) {
   );
 }
 
-function invalidSchedule(p: PassengerTraffic, c: Consist | undefined) {
+function invalidSchedule(
+  s: GameState,
+  p: PassengerTraffic,
+  c: Consist | undefined,
+) {
   return (
     invalidTimetable(p) ||
     !['eastbound', 'westbound'].includes(p.direction) ||
@@ -55,7 +60,9 @@ function invalidSchedule(p: PassengerTraffic, c: Consist | undefined) {
     p.cooldown < 0 ||
     p.cooldown > 2 ||
     !c ||
-    JSON.stringify(c.vehicleIds) !== JSON.stringify(['t11-01', ...coachIds])
+    !locomotiveAllowed(s.vehicles[p.locomotiveId], 'P') ||
+    JSON.stringify(c.vehicleIds) !==
+      JSON.stringify([p.locomotiveId, ...coachIds])
   );
 }
 
@@ -73,7 +80,7 @@ export function validatePassenger(s: GameState) {
   const p = s.passenger;
   if (!p) return;
   const c = s.consists.find((c) => c.id === p.consistId);
-  if (invalidSchedule(p, c)) throw Error('Ungültiger Personenfahrplan.');
+  if (invalidSchedule(s, p, c)) throw Error('Ungültiger Personenfahrplan.');
   if ((p.phase === 'scheduled') !== !!c!.offstage)
     throw Error('Personenzug außerhalb seines Fahrplans.');
   if (p.phase === 'boarding' && boardingOutsidePlatform(s, c!))

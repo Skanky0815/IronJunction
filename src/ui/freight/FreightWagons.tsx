@@ -53,7 +53,7 @@ function FreightCandidate({
       <button
         className="primary full"
         disabled={!!reason}
-        title={reason ?? 'G 8.1 holt diesen Zug ab'}
+        title={reason ?? 'Die Übergabelok holt diesen Zug ab'}
         onClick={() => command({ type: 'readyFreight', consistId: c.id })}
       >
         Zug {c.id} zur Abholung melden

@@ -1,6 +1,7 @@
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
+import { validTrainRun } from '../simulation/train-numbers';
 
 type SignalWait = NonNullable<Consist['signalWait']>;
 
@@ -98,8 +99,19 @@ function validateSignalWait(s: GameState, c: Consist) {
     throw Error('Warteziel fehlt.');
 }
 
+function validateTrain(s: GameState, c: Consist) {
+  if (c.train === undefined) return;
+  if (
+    !shape(c.train, { number: 0, category: '' }) ||
+    !validTrainRun(c.train) ||
+    ![s.passenger?.consistId, s.freight?.consistId].includes(c.id)
+  )
+    throw Error('Ungültige Zugnummer.');
+}
+
 export function validateConsistStates(s: GameState) {
   for (const c of s.consists) {
+    validateTrain(s, c);
     validateOffstage(s, c);
     validateJourney(s, c);
     validateSignalWait(s, c);

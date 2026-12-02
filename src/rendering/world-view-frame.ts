@@ -13,6 +13,7 @@ import {
 import type { FrameDraw } from './world-view-overlays';
 import { drawJourneyTarget } from './world-view-journey';
 import { drawLamps, drawVehicles } from './world-view-vehicles';
+import { drawTrainNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 
 type FrameKey = {
@@ -95,5 +96,6 @@ function drawDynamicLayer(ctx: WorldContext, frame: FrameDraw) {
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   layers.dynamic.addChild(drawLamps(frame.s, vehicles.poses, artwork));
+  drawTrainNumbers(frame, vehicles.poses, layers.dynamic);
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
 }

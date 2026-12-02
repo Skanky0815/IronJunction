@@ -84,18 +84,23 @@ function startupEvent(): GameState['events'][number] {
   };
 }
 
+function initialTrainNumbers() {
+  return { day: Math.floor(START_TIME / 86400), passenger: 0, freight: 0 };
+}
+
 export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const orders = initialOrders(vehicles);
   return {
-    version: 25,
+    version: 26,
     blockPosts: [{ id: 'Bk', automatic: true }],
     lineBlocks: [
       { id: 'east', direction: 'inbound', returning: null },
       { id: 'west', direction: 'inbound', returning: null },
     ],
     preparedRoutes: [],
+    trainNumbers: initialTrainNumbers(),
     interlockingMode: 'manual',
     orders,
     seed: 294691,

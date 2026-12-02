@@ -3,6 +3,7 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
 import { stopBoard } from './stop-markers';
+import { assignTrain, trainLabel } from './train-numbers';
 import {
   trafficQuiet as quiet,
   trafficWait,
@@ -14,14 +15,14 @@ import {
 
 export const freightLabels = {
   scheduled: 'Nächste Übergabe wartet auf die Strecke',
-  requested: 'G 8.1 ist angefordert',
+  requested: 'Übergabezug ist angefordert',
   approaching: 'Übergabezug fährt bis zum Einfahrsignal',
-  atSignal: 'G 8.1 wartet am Einfahrsignal',
+  atSignal: 'Übergabezug wartet am Einfahrsignal',
   arriving: 'Übergabezug fährt ein',
-  clearingWest: 'G 8.1 räumt den Westkopf',
-  returnEast: 'G 8.1 setzt über Gleis 1 um',
+  clearingWest: 'Lok räumt den Westkopf',
+  returnEast: 'Lok setzt über Gleis 1 um',
   waiting: 'Wagen zugestellt · wartet auf fertigen Zug',
-  collecting: 'G 8.1 holt den Zug ab',
+  collecting: 'Lok holt den Zug ab',
   departing: 'Güterzug fährt nach Lindenau',
   complete: 'Übergabe abgeschlossen',
 };
@@ -38,15 +39,20 @@ function lineEndEast(s: GameState) {
 function atLineEndEast(s: GameState, p: Front) {
   return p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1;
 }
+export function freightWho(s: GameState) {
+  const c = s.consists.find((c) => c.id === s.freight!.consistId);
+  return trainLabel(c?.train) || 'Übergabezug';
+}
 export function freightWaiting(s: GameState, message: string) {
-  trafficWait(s, s.freight!, 'Übergabezug', message);
+  trafficWait(s, s.freight!, freightWho(s), message);
 }
 export function freightPhase(s: GameState, p: Freight['phase']) {
   s.freight!.phase = p;
   s.freight!.waitReason = '';
+  const c = s.consists.find((c) => c.id === s.freight!.consistId);
   emit(
     s,
-    freightLabels[p],
+    c?.train ? `${trainLabel(c.train)}: ${freightLabels[p]}` : freightLabels[p],
     p === 'waiting' || p === 'complete' ? 'success' : 'info',
   );
 }
@@ -57,7 +63,7 @@ function dispatch(
   distance: number,
   mode: 'train' | 'shunt',
 ) {
-  dispatchTraffic(s, c, s.freight!, 'Übergabezug', edgeId, distance, mode);
+  dispatchTraffic(s, c, s.freight!, freightWho(s), edgeId, distance, mode);
 }
 function enterStation(s: GameState, c: Consist) {
   dispatch(s, c, 'g4', deliveryStop(s), 'train');
@@ -73,6 +79,7 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
     return;
   }
   quiet(s, { type: 'split', consistId: c.id, after: 1 });
+  delete c.train;
   freightPhase(s, 'clearingWest');
 }
 function westClearStop(s: GameState) {
@@ -132,6 +139,7 @@ function coupleOutbound(s: GameState, f: Freight, c: Consist) {
     return;
   }
   quiet(s, { type: 'reverse', consistId: c.id });
+  assignTrain(s, c, 'freight', 'east');
   freightPhase(s, 'departing');
 }
 function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
@@ -147,6 +155,7 @@ function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
 }
 function completeVisit(s: GameState, f: Freight, c: Consist) {
   freightPhase(s, 'complete');
+  delete c.train;
   f.history.push({
     visit: f.visit,
     incomingIds: [...f.incomingIds],
