@@ -1,6 +1,7 @@
 import type { GameState, LineBlockState } from '../shared/types';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
+import { locate } from './track';
 
 type Neighbour = { name: string; tracks: number; dwell: number };
 
@@ -70,23 +71,25 @@ function bound(
   s: GameState,
   line: LineBlockState,
   consistId: string,
-  onLine: string[],
+  lineEdges: readonly string[],
 ) {
   const c = s.consists.find((c) => c.id === consistId);
   if (!c) return false;
   if (line.returning?.consistId === consistId) return true;
   if (c.offstage) return false;
   return (
-    onLine.includes(consistId) ||
-    s.reservations.some((r) => r.consistId === consistId)
+    s.reservations.some((r) => r.consistId === consistId) ||
+    lineEdges.includes(locate(s.network, c.path, c.head).edgeId)
   );
 }
 
 export function tidyNeighbour(
   s: GameState,
   line: LineBlockState,
-  onLine: string[],
+  lineEdges: readonly string[],
 ) {
-  line.arrivals = line.arrivals.filter((a) => a.until > s.time);
-  line.accepted = line.accepted.filter((id) => bound(s, line, id, onLine));
+  if (line.arrivals.some((a) => a.until <= s.time))
+    line.arrivals = line.arrivals.filter((a) => a.until > s.time);
+  if (line.accepted.length)
+    line.accepted = line.accepted.filter((id) => bound(s, line, id, lineEdges));
 }

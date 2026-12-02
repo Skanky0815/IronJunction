@@ -254,11 +254,7 @@ export function tickLineBlocks(s: GameState) {
       );
       state.returning = null;
     }
-    tidyNeighbour(
-      s,
-      state,
-      state.accepted.length ? lineStatus(s, state.id).consistIds : [],
-    );
+    tidyNeighbour(s, state, LINES[state.id].edges);
   }
   return messages;
 }
