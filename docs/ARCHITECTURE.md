@@ -178,6 +178,10 @@ Die Simulation läuft im Worker in festen 50-ms-Schritten und veröffentlicht na
 
 `dispatching.ts` bildet die Zugfolge aus allen Streckendiensten, die gerade einfahren wollen, sortiert nach Vorlassen, Verspätung über 10 min, Rang der Gattung, Soll-Ankunft und Zugnummer. Nur der erste Zug darf `enterTraffic` versuchen; alle anderen warten mit Begründung. Der Command `givePrecedence` (nur manuelles Stellwerk) setzt `timetable.precedence`, das beim Einfahren des Zuges gelöscht wird. Die Disposition stellt weder Signale noch Fahrstraßen. `station-conflicts.ts` erlaubt parallele Fahrten: Jeder Streckendienst hat eine feste Folge von Halteplätzen mit den dazwischen befahrenen Kanten (Personenzug je Richtung, Übergabe hinein mit Umsetzen, Abholung). Vor `enterTraffic` werden alle Reihenfolgen beider Züge ab ihrer wirklichen Lage (Belegung, Phase) durchsucht; gibt es einen Zustand, in dem jeder dort steht, wo der andere hindurch muss, wartet der neue Zug und nennt die gemeinsam benötigten Gleise. Die Sicherung im Betrieb bleiben Reservierungen, Blöcke und Signale.
 
+### Lokbauarten und Lokwahl (#15)
+
+`locomotive-classes.ts` führt T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8 mit Schlüssel, Stammnummer, Bauart (Tender- oder Schlepptenderlok), freigegebenen Gattungen und Fahrzeugdaten. `locomotive-assignment.ts` vergibt Fahrzeug-ID (`<schlüssel>-NN`) und Betriebsnummer je Bauart eindeutig und tauscht die Lok einer Leistung (`assignLocomotive`), solange der Zug außerhalb wartet; die bisherige Lok wird dabei aus dem Bestand genommen. `passengerSchedule` und `requestFreight` nehmen beim Einrichten optional eine Bauart an. Bauarten ohne freigegebenes Kartenbild zeichnet `world-view-vehicle-fallback.ts` prozedural und maßstäblich zur Fahrzeuglänge.
+
 ## Fachliche Leitplanken
 
 Verbindliche Detailregeln der Simulation und Bedienung. Änderungen an diesen Regeln sind Designentscheidungen und gehören zusätzlich in ein ADR unter `docs/adr/`.

@@ -23,6 +23,7 @@ type FrameKey = {
   hoveredLever: WorldViewProps['hoveredLever'];
   overlays: string;
   hoveredRoute: WorldViewProps['hoveredRoute'];
+  scale: number;
 };
 
 function overlayKey(p: WorldViewProps) {
@@ -37,7 +38,8 @@ function sameFrame(a: FrameKey | null, b: FrameKey) {
     a.debug === b.debug &&
     a.hoveredLever === b.hoveredLever &&
     a.overlays === b.overlays &&
-    a.hoveredRoute === b.hoveredRoute
+    a.hoveredRoute === b.hoveredRoute &&
+    a.scale === b.scale
   );
 }
 
@@ -64,7 +66,12 @@ export function createFrameRenderer(
     const s = interpolator.frame(seconds) ?? props.state;
     element.dataset.renderInterpolated = String(s !== props.state);
     publishOverlayFlags(element, props);
-    const key = { ...props, state: s, overlays: overlayKey(props) };
+    const key = {
+      ...props,
+      state: s,
+      overlays: overlayKey(props),
+      scale: camera.view.scale,
+    };
     drawSignals(s, layers.signalLayer, null, layers.signalDrawing, seconds);
     if (sameFrame(last, key)) return;
     last = key;

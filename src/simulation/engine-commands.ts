@@ -2,6 +2,7 @@ import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { givePrecedence } from './dispatching';
+import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
 import {
   lockDetectedRoute,
@@ -53,6 +54,36 @@ type AnyConsistHandler = (
 ) => void;
 let globalTable: GlobalHandlers | undefined;
 let consistTable: ConsistHandlers | undefined;
+function serviceHandlers(): Pick<
+  GlobalHandlers,
+  | 'freightSchedule'
+  | 'passengerSchedule'
+  | 'requestFreight'
+  | 'assignLocomotive'
+  | 'givePrecedence'
+> {
+  return {
+    freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
+    passengerSchedule: (s, c) =>
+      configurePassenger(
+        s,
+        c.enabled,
+        c.interval,
+        c.locomotiveModel && !s.passenger
+          ? classAssignment(s, c.locomotiveModel)
+          : undefined,
+      ),
+    requestFreight: (s, c) =>
+      requestFreight(
+        s,
+        c.locomotiveModel && !s.freight
+          ? classAssignment(s, c.locomotiveModel)
+          : undefined,
+      ),
+    assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
+    givePrecedence: (s, c) => givePrecedence(s, c.service),
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     lockDetectedRoute,
@@ -63,10 +94,7 @@ function createGlobalHandlers(): GlobalHandlers {
     requestLinePermission: requestLine,
     blockPostMode: setBlockPostMode,
     interlockingMode: setInterlockingMode,
-    freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
-    passengerSchedule: (s, c) => configurePassenger(s, c.enabled, c.interval),
-    requestFreight: (s) => requestFreight(s),
-    givePrecedence: (s, c) => givePrecedence(s, c.service),
+    ...serviceHandlers(),
     releaseRoute,
     driveTo,
     planMove,

@@ -175,7 +175,9 @@ Mit dem Tender voran fahrende Züge und Lokomotiven waren nach BO § 66 auf 45 k
 | T 11  | 1'C n2t   | 80 km/h  | Tenderlok     | 11,19 m     | 382 kW   | Personenzug                       |
 | S 10  | 2'C h4    | 110 km/h | Schlepptender | 20,75 m     | 861 kW   | Schnellzug                        |
 
-Freigaben im Spiel (**Annahme**): G 8.1 für Dg, Ng, Üb und Lz; T 11 für P, Ng, Üb und Lz; T 3 nur für Lz und Rangierdienst. Die bisherigen Spielwerte von G 8.1 und T 11 (Masse, Leistung) bleiben bis #15 unverändert und weichen teils von den Tabellenwerten ab.
+Freigaben im Spiel (**Annahme**): G 8.1 für Dg, Ng, Üb und Lz; T 11 für P, Ng, Üb und Lz; T 3 nur für Lz und Rangierdienst. Die Spielwerte von G 8.1 und T 11 folgen seit #15 der Tabelle.
+
+Im Spiel umgesetzt (#15): T 9.3, G 7.1, G 10 und P 8 kommen mit Länge, Masse (bei Schlepptenderloks einschließlich Tender), indizierter Leistung und Höchstgeschwindigkeit aus der Tabelle hinzu; G 8.1 und T 11 wurden an dieselben Werte angeglichen. **Annahmen:** Anfahrzugkräfte (G 7.1 140 kN, G 10 190 kN, P 8 120 kN, T 9.3 95 kN), Tendermasse der G 7.1 (rund 38 t) sowie Kohle- und Wasservorräte von G 7.1, P 8 und T 9.3. Die 45-km/h-Grenze für Fahrten mit Tender voran wird nicht nachgebildet, weil Zugfahrten in der Betriebsstelle ohnehin auf 8 m/s (rund 29 km/h) begrenzt sind; sie wird mit Streckengeschwindigkeiten relevant. Betriebsnummern der neuen Loks sind fiktiv.
 
 Lokdaten nach den Infoboxen der jeweiligen Wikipedia-Artikel (Sekundärquelle, indizierte Leistung). Die Einsatzzuordnung der G 7.1 um 1920 ist eine **Annahme**.
 

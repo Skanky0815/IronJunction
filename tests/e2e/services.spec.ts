@@ -130,6 +130,31 @@ test('timetable lists the train sequence and lets the dispatcher give precedence
   await expect(rows.nth(0)).toContainText('Gemeinsame Gleise mit Üb 44002');
 });
 
+test('timetable lets the player choose and change the service locomotive', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
+  await page.getByRole('tab', { name: 'Personenverkehr' }).click();
+  const choice = page.getByLabel('Lok für Personenzüge');
+  await choice.selectOption('Preußische P 8');
+  await page
+    .getByRole('button', { name: 'Personenzug P 8 einsetzen', exact: true })
+    .click();
+  await expect(choice).toHaveValue('Preußische P 8');
+  await expect(page.locator('.panel-content h2')).toHaveText(
+    'Personenzug mit P 8',
+  );
+  await choice.selectOption('Preußische T 9.3');
+  await expect(choice).toHaveValue('Preußische T 9.3');
+  await page.getByRole('button', { name: 'Fahrzeuge 11', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: /Tenderlok T 9.3 K.P.E.V. T 9.3 · 7201/ }),
+  ).toBeVisible();
+});
+
 test('G8.1 waits at the closed main signal N and enters after permission', async ({
   page,
 }) => {

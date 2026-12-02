@@ -19,6 +19,7 @@ function trainPlate(label: string, scale: number) {
   const plate = new Container();
   const text = new Text({
     text: label,
+    resolution: 2,
     style: new TextStyle({
       fontFamily: 'Arial, sans-serif',
       fontSize: 11,

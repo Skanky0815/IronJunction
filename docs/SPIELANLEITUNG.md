@@ -195,6 +195,10 @@ Zwischen Zustellung und Abholung wartet die G8.1 außerhalb des sichtbaren Netze
 
 Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentitäten bleiben auch auf der äußeren Strecke erhalten.
 
+### Lokomotiven der Leistungen
+
+Auf der Fahrplanseite wählst du für Personenzüge und Übergaben die Lok aus allen für die Gattung freigegebenen Bauarten: Personenzüge mit T 9.3, T 11 oder P 8, Übergaben mit T 9.3, T 11, G 7.1, G 8.1 oder G 10. Die Auswahl gilt beim Einrichten der Leistung; danach lässt sie sich zwischen zwei Fahrten wechseln, solange der Zug außerhalb der Betriebsstelle wartet. Die bisherige Lok kehrt dann in ihr Heimat-Bw zurück. Bauarten unterscheiden sich in Länge, Masse, Leistung und Höchstgeschwindigkeit; Schlepptenderloks sind länger und belegen mehr Gleis. Für G 7.1, G 10, P 8 und T 9.3 gibt es noch keine Kartenbilder, sie werden vereinfacht gezeichnet.
+
 ### Zugfolge und Zugmeldebuch
 
 Oben im Reiter **Fahrplan** stehen die **Zugfolge** und das **Zugmeldebuch**. Jeder Zug wird beim Anbieten mit Soll-Ankunft (Takttermin plus Fahrzeit von der Streckengrenze) und beim Personenzug mit Soll-Abfahrt (plus 60 s Halt) eingetragen; Ist-Ankunft, Ist-Abfahrt und die Lage (pünktlich oder +n min) werden mitgeschrieben.

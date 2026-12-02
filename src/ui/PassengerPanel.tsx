@@ -9,9 +9,16 @@ import { vehiclePoses } from '../simulation/track';
 import { passengerLabels } from '../simulation/passenger';
 import { trainLabel } from '../simulation/train-numbers';
 import {
+  serviceLines,
   serviceLocomotiveShort,
   serviceTrain,
 } from '../simulation/train-services';
+import { useState } from 'react';
+import { locomotiveShort } from '../simulation/locomotive-classes';
+import {
+  AssignedLocomotive,
+  LocomotiveSelect,
+} from './timetable/LocomotiveChoice';
 import { ReleaseRoute } from './RouteOperations';
 
 type CommandFn = (c: Command) => void;
@@ -83,6 +90,7 @@ function PassengerSchedule({
 }) {
   return (
     <section className="traffic-schedule">
+      <AssignedLocomotive state={state} command={command} service="passenger" />
       <PassengerEnabled p={p} command={command} />
       <PassengerInterval p={p} command={command} />
       <p>
@@ -201,22 +209,31 @@ function ActivePassenger({
   );
 }
 
-function EnablePassengerButton({
-  state,
-  command,
-}: {
-  state: GameState;
-  command: CommandFn;
-}) {
+function EnablePassengerButton({ command }: { command: CommandFn }) {
+  const [model, setModel] = useState(serviceLines.passenger.locomotive.model);
   return (
-    <button
-      className="primary full"
-      onClick={() =>
-        command({ type: 'passengerSchedule', enabled: true, interval: 900 })
-      }
-    >
-      Personenzug {serviceLocomotiveShort(state, 'passenger')} einsetzen
-    </button>
+    <>
+      <section className="traffic-schedule">
+        <LocomotiveSelect
+          service="passenger"
+          value={model}
+          onChange={setModel}
+        />
+      </section>
+      <button
+        className="primary full"
+        onClick={() =>
+          command({
+            type: 'passengerSchedule',
+            enabled: true,
+            interval: 900,
+            locomotiveModel: model,
+          })
+        }
+      >
+        Personenzug {locomotiveShort({ model })} einsetzen
+      </button>
+    </>
   );
 }
 
@@ -232,7 +249,7 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
         Westhafen tragen gerade, Züge nach Lindenau ungerade Nummern.
       </p>
       {!p ? (
-        <EnablePassengerButton state={state} command={command} />
+        <EnablePassengerButton command={command} />
       ) : (
         <ActivePassenger {...{ state, command, controls, p }} />
       )}

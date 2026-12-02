@@ -304,10 +304,16 @@ export type Command =
       direction: 'inbound' | 'outbound';
     }
   | { type: 'cargo'; consistId: string }
-  | { type: 'requestFreight' }
+  | { type: 'requestFreight'; locomotiveModel?: string }
+  | { type: 'assignLocomotive'; service: ServiceId; model: string }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
-  | { type: 'passengerSchedule'; enabled: boolean; interval: number }
+  | {
+      type: 'passengerSchedule';
+      enabled: boolean;
+      interval: number;
+      locomotiveModel?: string;
+    }
   | { type: 'readyFreight'; consistId: string }
   | { type: 'movementMode'; consistId: string; mode: MovementMode }
   | { type: 'service'; consistId: string; kind: ServiceKind }

@@ -6,7 +6,13 @@ import type {
   GameState,
 } from '../shared/types';
 import { vehiclePoses } from '../simulation/track';
-import { serviceLocomotiveShort } from '../simulation/train-services';
+import {
+  serviceLines,
+  serviceLocomotiveShort,
+} from '../simulation/train-services';
+import { useState } from 'react';
+import { locomotiveShort } from '../simulation/locomotive-classes';
+import { LocomotiveSelect } from './timetable/LocomotiveChoice';
 import type { MapControls } from '../rendering/WorldView';
 import { FreightSchedule, FreightStatus } from './freight/FreightSchedule';
 import { IncomingWagons, ReadyTrainCandidates } from './freight/FreightWagons';
@@ -113,13 +119,19 @@ function ActiveFreight({
   );
 }
 
-function RequestFreight({ state, command }: Omit<PanelProps, 'controls'>) {
-  const loco = serviceLocomotiveShort(state, 'freight');
+function RequestFreight({ command }: Pick<PanelProps, 'command'>) {
+  const [model, setModel] = useState(serviceLines.freight.locomotive.model);
+  const loco = locomotiveShort({ model });
   return (
     <>
+      <section className="traffic-schedule">
+        <LocomotiveSelect service="freight" value={model} onChange={setModel} />
+      </section>
       <button
         className="primary full"
-        onClick={() => command({ type: 'requestFreight' })}
+        onClick={() =>
+          command({ type: 'requestFreight', locomotiveModel: model })
+        }
       >
         Übergabezug {loco} anfordern
       </button>
@@ -159,7 +171,7 @@ export function FreightPanel({ state, command, controls }: PanelProps) {
     <div className="panel-content freight-panel">
       <FreightIntro state={state} />
       {!f ? (
-        <RequestFreight state={state} command={command} />
+        <RequestFreight command={command} />
       ) : (
         <ActiveFreight {...{ state, command, controls, f }} />
       )}

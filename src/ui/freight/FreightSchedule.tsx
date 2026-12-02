@@ -2,6 +2,7 @@ import type { Command, FreightTraffic, GameState } from '../../shared/types';
 import { freightLabels } from '../../simulation/freight';
 import { trainLabel } from '../../simulation/train-numbers';
 import { serviceTrain } from '../../simulation/train-services';
+import { AssignedLocomotive } from '../timetable/LocomotiveChoice';
 
 type CommandFn = (c: Command) => void;
 
@@ -72,6 +73,7 @@ export function FreightSchedule({
 }) {
   return (
     <section className="traffic-schedule">
+      <AssignedLocomotive state={state} command={command} service="freight" />
       <FreightEnabled f={f} command={command} />
       <FreightInterval f={f} command={command} />
       <p>

@@ -21,11 +21,16 @@ export function drawFallbackVehicle(
   return car;
 }
 
-function drawTenderLocomotive(car: Graphics, v: Vehicle, selected: boolean) {
+const TENDER_DRAWING_LENGTH = 18.3;
+
+function drawTenderLocomotive(frame: Graphics, v: Vehicle, selected: boolean) {
   if (selected)
-    car
+    frame
       .roundRect(-v.length / 2 - 1, -3, v.length + 2, 6, 1)
       .stroke({ color: SELECTION_COLOR, width: 0.4 });
+  const car = new Graphics();
+  car.scale.x = v.length / TENDER_DRAWING_LENGTH;
+  frame.addChild(car);
   car.rect(-9.1, -0.8, 18.3, 1.6).fill(0x653d2d);
   car.roundRect(-3.2, -1.45, 12.2, 2.9, 0.3).fill(0x304533);
   car.roundRect(-1.5, -0.9, 9.3, 1.8, 0.4).fill(0x3e503a);
