@@ -64,16 +64,6 @@ a {
   flex-direction: column;
   overflow: hidden;
 }
-.topbar {
-  height: 78px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 25px;
-  gap: 48px;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
 .brand {
   display: flex;
   align-items: center;
@@ -106,43 +96,6 @@ a {
   letter-spacing: 2px;
   margin-top: 6px;
   color: #7a877b;
-}
-.topbar nav {
-  display: flex;
-  align-self: stretch;
-  gap: 12px;
-}
-.topbar nav button {
-  position: relative;
-  padding: 0 16px;
-  color: #768276;
-  font-size: 12px;
-  gap: 9px;
-}
-.topbar nav button.active {
-  color: var(--green);
-  font-weight: 650;
-}
-.topbar nav button.active:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 15px;
-  right: 15px;
-  height: 3px;
-  background: var(--green);
-}
-.nav-count {
-  font-size: 10px;
-  background: #e6eadf;
-  padding: 2px 5px;
-  border-radius: 4px;
-}
-.top-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 9px;
 }
 .icon-button {
   width: 32px;

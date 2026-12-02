@@ -72,15 +72,16 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
   const { nav } = ctx.ui;
   return (
     <nav aria-label="Hauptnavigation">
-      <TabButton ctx={ctx} tab="fahrplan" primary>
-        <CalendarClock size={15} />
-        Fahrplan
-      </TabButton>
-      <TabButton ctx={ctx} tab="auftraege" primary>
-        <Truck size={15} />
-        Aufträge
-      </TabButton>
-      <span className="nav-separator" aria-hidden="true" />
+      <span className="nav-primary">
+        <TabButton ctx={ctx} tab="fahrplan" primary>
+          <CalendarClock size={15} />
+          Fahrplan
+        </TabButton>
+        <TabButton ctx={ctx} tab="auftraege" primary>
+          <Truck size={15} />
+          Aufträge
+        </TabButton>
+      </span>
       <InterlockingTab
         ctx={ctx}
         active={!!ctx.sel.interlocking && nav.tab === 'betrieb'}

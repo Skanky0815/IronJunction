@@ -1,0 +1,153 @@
+.topbar {
+  height: 78px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.scene-name {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding-left: 20px;
+  border-left: 1px solid #d5dbcb;
+  line-height: 1.2;
+}
+.scene-name b {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--green);
+}
+.scene-name small {
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #8a927f;
+}
+.topbar nav {
+  display: flex;
+  align-self: stretch;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.topbar nav .nav-primary {
+  display: flex;
+  margin-right: 10px;
+}
+.topbar nav button {
+  position: relative;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 0;
+  color: #687568;
+  font-size: 12px;
+}
+.topbar nav button:hover {
+  background: none;
+  color: var(--green);
+}
+.topbar nav button.active {
+  color: var(--green);
+  font-weight: 650;
+}
+.topbar nav button.active::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 3px;
+  background: var(--green);
+}
+.topbar nav button.primary-tab {
+  padding: 0 20px;
+  background: var(--green);
+  color: #f3f1e6;
+  font-weight: 600;
+}
+.topbar nav button.primary-tab + button.primary-tab {
+  border-left: 1px solid #ffffff26;
+}
+.topbar nav button.primary-tab:hover {
+  background: #3c5b44;
+  color: #fff;
+}
+.topbar nav button.primary-tab.active {
+  background: #24382a;
+  color: #fff;
+}
+.topbar nav button.primary-tab.active::after {
+  left: 0;
+  right: 0;
+  background: #d8a637;
+}
+.nav-count {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #e6eadf;
+  font-size: 10px;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.top-actions .icon-button.active {
+  background: #dce4d3;
+  color: var(--green);
+}
+@media (max-width: 1250px) {
+  .topbar {
+    gap: 14px;
+    padding: 0 14px;
+  }
+  .topbar nav button {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .topbar nav button.active::after {
+    left: 10px;
+    right: 10px;
+  }
+  .topbar nav button.primary-tab {
+    padding: 0 14px;
+  }
+}
+@media (max-width: 1150px) {
+  .scene-name {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .topbar nav button,
+  .topbar nav button.primary-tab {
+    gap: 0;
+    padding: 0 12px;
+    font-size: 0;
+  }
+  .topbar nav button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .topbar nav button.active::after {
+    left: 8px;
+    right: 8px;
+  }
+  .topbar nav .nav-primary {
+    margin-right: 6px;
+  }
+  .nav-count {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .topbar {
+    height: 65px;
+    gap: 10px;
+  }
+}

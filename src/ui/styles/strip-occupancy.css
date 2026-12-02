@@ -46,24 +46,6 @@
 .interlocking-strip .route-switch b {
   font-size: 9px;
 }
-
-.topbar {
-  gap: 16px;
-  padding: 0 18px;
-}
-.topbar nav {
-  gap: 2px;
-  flex-shrink: 0;
-}
-.topbar nav button {
-  padding: 0 9px;
-  gap: 6px;
-  font-size: 11px;
-}
-.top-actions {
-  margin-left: 0;
-  gap: 3px;
-}
 .header-operations {
   display: flex;
   align-items: center;
@@ -116,10 +98,6 @@
   max-height: calc(100dvh - 110px);
 }
 @media (max-width: 1250px) {
-  .topbar {
-    gap: 9px;
-    padding: 0 12px;
-  }
   .brand > span:last-child {
     font-size: 14px;
     letter-spacing: 0.5px;
@@ -133,28 +111,6 @@
   .brand-mark {
     width: 32px;
     height: 32px;
-  }
-  .topbar nav button {
-    padding: 0 7px;
-    font-size: 10px;
-  }
-}
-@media (max-width: 1000px) {
-  .topbar {
-    height: auto;
-    min-height: 78px;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-    gap: 6px 12px;
-  }
-  .topbar nav {
-    min-height: 34px;
-  }
-  .header-operations {
-    margin-left: auto;
-  }
-  .event-log {
-    top: 125px;
   }
 }
 

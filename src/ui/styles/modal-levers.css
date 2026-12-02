@@ -42,9 +42,6 @@
   .inspector {
     width: 340px;
   }
-  .topbar {
-    gap: 80px;
-  }
   .panel-content {
     padding-left: 25px;
     padding-right: 25px;
@@ -57,10 +54,6 @@
   }
 }
 @media (max-width: 1150px) {
-  .topbar {
-    gap: 20px;
-    padding: 0 18px;
-  }
   .prototype {
     display: none;
   }
@@ -78,12 +71,6 @@
   .engine-status {
     display: none;
   }
-  .topbar nav {
-    gap: 0;
-  }
-  .topbar nav button {
-    padding: 0 10px;
-  }
   .event-log {
     left: 200px;
     right: 295px;
@@ -93,10 +80,6 @@
   }
 }
 @media (max-width: 800px) {
-  .topbar {
-    height: 65px;
-    gap: 10px;
-  }
   .brand > span:last-child {
     font-size: 12px;
   }
@@ -107,18 +90,6 @@
   .brand-mark {
     width: 32px;
     height: 34px;
-  }
-  .topbar nav button {
-    font-size: 0;
-    gap: 0;
-    width: 36px;
-    padding: 0;
-  }
-  .nav-count {
-    display: none;
-  }
-  .top-actions {
-    gap: 1px;
   }
   .prototype {
     display: none;

@@ -115,36 +115,6 @@
   margin-top: 4px;
   line-height: 1.5;
 }
-.topbar {
-  gap: 26px;
-}
-.topbar nav {
-  gap: 5px;
-}
-.topbar nav button {
-  padding-left: 12px;
-  padding-right: 12px;
-}
-@media (max-width: 1150px) {
-  .topbar {
-    gap: 17px;
-  }
-  .topbar nav {
-    gap: 0;
-  }
-  .topbar nav button {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-}
-@media (max-width: 800px) {
-  .topbar {
-    gap: 10px;
-  }
-  .topbar nav button {
-    padding: 0;
-  }
-}
 .geometry-focus {
   margin-bottom: 25px;
 }

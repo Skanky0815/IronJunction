@@ -33,52 +33,6 @@
   background: #3d6488;
   color: #fff;
 }
-.topbar nav button.primary-tab {
-  background: var(--green);
-  color: #fff;
-  font-weight: 600;
-}
-.topbar nav button.primary-tab:hover {
-  background: #2f4a34;
-}
-.topbar nav button.primary-tab.active {
-  background: #263d2b;
-}
-.topbar nav button.primary-tab.active:after {
-  background: #d8a637;
-}
-.topbar nav .nav-separator {
-  align-self: center;
-  width: 1px;
-  height: 22px;
-  background: #d5dbcb;
-}
-.scene-name {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  margin-left: -24px;
-  padding-left: 18px;
-  border-left: 1px solid #d5dbcb;
-  line-height: 1.2;
-}
-.scene-name b {
-  font-family: Georgia, serif;
-  font-size: 17px;
-  font-weight: 400;
-  color: var(--green);
-}
-.scene-name small {
-  font-size: 8px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: #8a927f;
-}
-@media (max-width: 1150px) {
-  .scene-name {
-    display: none;
-  }
-}
 .save-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -95,12 +49,4 @@
   margin: 0;
   font-size: 9px;
   color: #7a886f;
-}
-.top-actions .icon-button.active {
-  background: #dce4d3;
-  color: var(--green);
-}
-.topbar nav button.primary-tab + button.primary-tab {
-  margin-left: -12px;
-  border-left: 1px solid #ffffff2e;
 }
