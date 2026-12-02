@@ -127,9 +127,7 @@ test('timetable lists the train sequence and lets the dispatcher give precedence
     page.getByRole('region', { name: 'Zugmeldebuch', exact: true }),
   ).toContainText('Üb 44002');
   await expect(rows.nth(0)).toContainText('P 802');
-  await expect(rows.nth(0)).toContainText(
-    'Betriebsstelle durch Üb 44002 belegt.',
-  );
+  await expect(rows.nth(0)).toContainText('Gemeinsame Gleise mit Üb 44002');
 });
 
 test('G8.1 waits at the closed main signal N and enters after permission', async ({

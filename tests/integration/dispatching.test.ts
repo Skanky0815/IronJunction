@@ -52,9 +52,13 @@ describe('Zugfolge nach Rangordnung', () => {
     expect(inside(s, 'personenzug')).toBe(true);
     expect(inside(s, 'uebergabe')).toBe(false);
     runUntil(s, (s) => /P 802/.test(s.freight!.waitReason));
-    expect(s.freight!.waitReason).toBe('Betriebsstelle durch P 802 belegt.');
+    expect(s.freight!.waitReason).toBe(
+      'Gemeinsame Gleise mit P 802 (Gleis 1 · Durchfahrt, Westliche Zufahrt).',
+    );
     runUntil(s, (s) => inside(s, 'uebergabe'));
-    expect(s.passenger!.completedVisits).toBe(1);
+    expect(
+      s.passenger!.completedVisits === 1 || s.passenger!.phase === 'departing',
+    ).toBe(true);
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
@@ -68,8 +72,8 @@ describe('Zugfolge nach Rangordnung', () => {
     expect(inside(s, 'uebergabe')).toBe(true);
     expect(s.timetable.precedence).toBeNull();
     runUntil(s, (s) => /Üb 44002/.test(s.passenger!.waitReason));
-    expect(s.passenger!.waitReason).toBe(
-      'Betriebsstelle durch Üb 44002 belegt.',
+    expect(s.passenger!.waitReason).toMatch(
+      /^Gemeinsame Gleise mit Üb 44002 \(/,
     );
   });
 
