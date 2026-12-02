@@ -131,8 +131,8 @@ export async function saveCurrent(page: Page) {
   await page
     .getByRole('button', { name: 'Spielstand speichern', exact: true })
     .click();
-  await closeOptions(page);
   await expect(page.locator('.toast')).toContainText('gespeichert');
+  await closeOptions(page);
 }
 
 export async function loadSaved(page: Page) {
@@ -140,6 +140,6 @@ export async function loadSaved(page: Page) {
   await page
     .getByRole('button', { name: 'Spielstand laden', exact: true })
     .click();
-  await closeOptions(page);
   await expect(page.locator('.toast')).toContainText('geladen');
+  await closeOptions(page);
 }
