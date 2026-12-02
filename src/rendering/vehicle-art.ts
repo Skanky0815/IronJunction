@@ -8,6 +8,7 @@ import {
 } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
 import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
+import { weatheringTint } from './vehicle-weathering';
 import {
   artPlacement,
   artShowsBrakeCab,
@@ -74,7 +75,7 @@ export function drawVehicleArtwork(
     );
   const car = new Container();
   if (selected) car.addChild(selectionFrame(vehicle.length));
-  car.addChild(placedSprite(artwork[key], placement));
+  car.addChild(placedSprite(artwork[key], placement, vehicle.weathering));
   if (
     key === 'open' &&
     vehicle.load > 0 &&
@@ -94,8 +95,13 @@ function cabExtent(layout: VehicleArtLayout, placement: ArtPlacement) {
   return { top: at(y), bottom: at(y + height * 0.9) };
 }
 
-function placedSprite(texture: Texture, placement: ArtPlacement) {
+function placedSprite(
+  texture: Texture,
+  placement: ArtPlacement,
+  weathering: number,
+) {
   const sprite = new Sprite(texture);
+  sprite.tint = weatheringTint(weathering);
   sprite.anchor.set(placement.anchor.x, placement.anchor.y);
   sprite.scale.set(placement.scale * placement.stretchX, placement.scale);
   sprite.position.x = placement.offsetX;

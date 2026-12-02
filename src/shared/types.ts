@@ -112,6 +112,8 @@ export type Vehicle = {
   orderId: string | null;
   facing: 1 | -1;
   brakeCab: boolean;
+  livery: string;
+  weathering: number;
 };
 export type MovementMode = 'shunt' | 'train';
 export type TrainCategory = 'D' | 'E' | 'P' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
@@ -277,7 +279,7 @@ export type GameState = {
   freight?: FreightTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 29;
+  version: 30;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

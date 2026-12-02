@@ -4,6 +4,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { orderFor, syncCargoVehicle } from '../../src/simulation/cargo';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
+import { standardVariant } from '../../src/simulation/vehicle-variants';
 import { consistLength } from '../../src/simulation/track';
 import type { GameState } from '../../src/shared/types';
 
@@ -11,12 +12,11 @@ const byKey = (key: string) => wagonClasses.find((c) => c.key === key)!;
 
 function replace(s: GameState, id: string, key: string, brakeCab = false) {
   const old = s.vehicles[id];
-  s.vehicles[id] = wagonVehicle(byKey(key), {
-    id,
-    number: old.number,
-    owner: old.owner,
-    brakeCab,
-  });
+  s.vehicles[id] = wagonVehicle(
+    byKey(key),
+    { id, number: old.number, owner: old.owner },
+    { ...standardVariant, brakeCab },
+  );
   s.orders = s.orders.filter((o) => o.vehicleId !== id);
   const order = orderFor(s.vehicles[id]);
   s.orders.push(order);

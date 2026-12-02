@@ -1,12 +1,17 @@
 import type { Vehicle } from '../shared/types';
 import { wagonSpec, type WagonClass } from './wagon-classes';
 import { initialWagonFacing } from './vehicle-orientation';
+import {
+  allowedVariant,
+  standardVariant,
+  wagonVariantOptions,
+  type VehicleVariant,
+} from './vehicle-variants';
 
 export type WagonIdentity = {
   id: string;
   number: string;
   owner: string;
-  brakeCab?: boolean;
 };
 
 const WAGON_SPEED = 65;
@@ -32,10 +37,21 @@ function wagonBase(c: WagonClass) {
   };
 }
 
-export function wagonVehicle(c: WagonClass, who: WagonIdentity): Vehicle {
+export function wagonVehicle(
+  c: WagonClass,
+  who: WagonIdentity,
+  variant: VehicleVariant = {
+    ...standardVariant,
+    brakeCab: c.cab === 'always',
+  },
+): Vehicle {
+  if (!allowedVariant(wagonVariantOptions(c), variant))
+    throw Error(`Variante für ${c.mark} nicht zulässig.`);
   return {
     ...wagonBase(c),
-    ...wagonSpec(c.model, who.brakeCab ?? false),
+    ...wagonSpec(c.model, variant.brakeCab),
+    livery: variant.livery,
+    weathering: variant.weathering,
     id: who.id,
     number: who.number,
     owner: who.owner,

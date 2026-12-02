@@ -21,7 +21,7 @@ import {
 import { validateOrders } from './save-orders';
 import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');

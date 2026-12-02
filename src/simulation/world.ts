@@ -97,7 +97,7 @@ export function createWorld(): GameState {
   const vehicles = initialFleet();
   const orders = initialOrders(vehicles);
   return {
-    version: 29,
+    version: 30,
     blockPosts: initialBlockPosts(),
     lineBlocks: [
       { id: 'east', direction: 'inbound', returning: null },

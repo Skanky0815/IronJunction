@@ -51,6 +51,8 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
     v.length !== b.length ||
     v.kind !== b.kind ||
     v.brakeCab !== b.brakeCab ||
+    v.livery !== b.livery ||
+    v.weathering !== b.weathering ||
     ![1, -1].includes(v.facing) ||
     v.water < 0 ||
     v.water > Math.max(supplyCapacity(v).water, b.water) ||

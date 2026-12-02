@@ -2,6 +2,7 @@ import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
 import { wagonSpec } from './wagon-classes';
+import { STANDARD_LIVERY } from './vehicle-variants';
 
 const T3 = locomotiveClass('Preußische T 3')!;
 
@@ -56,6 +57,8 @@ function initialVehicle(i: number): Vehicle {
   return {
     ...identity(id, i),
     ...massAndCapacity(i),
+    livery: STANDARD_LIVERY,
+    weathering: 0,
     cargo: 'Leer',
     condition: 98 - i,
     mileage: 0,

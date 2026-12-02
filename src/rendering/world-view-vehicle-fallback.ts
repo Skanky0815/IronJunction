@@ -4,6 +4,7 @@ import type { ArtworkPose } from './vehicle-art-layout';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
 import { drawWagon } from './wagon-drawings';
+import { weatheringTint } from './vehicle-weathering';
 
 const SELECTION_COLOR = 0xf6d67c;
 
@@ -19,6 +20,7 @@ export function drawFallbackVehicle(
   else if (v.kind === 'locomotive') drawTankLocomotive(car, v, selected);
   else drawWagon(car, v, selected);
   if (hasDrawnBrakeCab(v)) car.addChild(drawBrakeCab(v.length));
+  car.tint = weatheringTint(v.weathering);
   return car;
 }
 
