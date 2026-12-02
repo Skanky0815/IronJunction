@@ -13,10 +13,10 @@ let pending: Promise<TreeArtwork> | undefined;
 export function loadTreeArtwork(): Promise<TreeArtwork> {
   pending ??= (async () => {
     const urls: Record<TreeKind, string> = {
-      oak: new URL('./assets/trees/oak-oblique.png', import.meta.url).href,
-      linden: new URL('./assets/trees/linden-oblique.png', import.meta.url)
+      oak: new URL('./assets/trees/oak-oblique.webp', import.meta.url).href,
+      linden: new URL('./assets/trees/linden-oblique.webp', import.meta.url)
         .href,
-      spruce: new URL('./assets/trees/spruce-oblique.png', import.meta.url)
+      spruce: new URL('./assets/trees/spruce-oblique.webp', import.meta.url)
         .href,
     };
     const entries = await Promise.all(

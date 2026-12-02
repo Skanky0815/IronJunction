@@ -1,5 +1,7 @@
 # Implementierter Stand
 
+Bildassets als WebP: Die 29 Kartenbilder unter `src/rendering/assets` (Fahrzeuge, Gebäude, Bäume, Waldstücke) sind von PNG auf verlustbehaftetes WebP mit Alpha umgestellt, Auflösung unverändert. Der Download sinkt von rund 60 MB auf 11 MB. `pnpm lint` weist PNG/JPEG unter `src/` ab (`scripts/check-assets.mjs`).
+
 Dokumentation (#19): README auf eine kompakte technische Übersicht mit Voraussetzungen, Installation, Start, Build, Tests, Projektstruktur und Badges (Pages-Workflow, Release, Technik) reduziert. Die Spiel- und Bedienungserklärungen stehen jetzt gegliedert in [docs/SPIELANLEITUNG.md](SPIELANLEITUNG.md); veraltete Hinweise zu Spielstandmigrationen entfallen.
 
 Nachkorrektur 0.15.1: Radaufstand in den freigegebenen Bildern gemessen und die Grafiken von T3, G8.1, T11, G10 und Abteilwagen je nach Bild um etwa 0,39–0,75 m zur oberen Bildseite versetzt. Der nahe Radaufstand liegt dadurch rechnerisch auf der Schiene bei +0,7175 m. O-Wagen unverändert. Auswahlflächen und Laternen folgen dem Bildversatz; Gleispositionen und Kupplungsgeometrie bleiben unverändert. Auch diese Korrektur ohne lokale Tests.

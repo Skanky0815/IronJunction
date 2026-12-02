@@ -15,10 +15,10 @@ let pending: Promise<SceneryArtwork> | undefined;
 export function loadSceneryArtwork(): Promise<SceneryArtwork> {
   pending ??= (async () => {
     const urls: Record<SceneryKey, string> = {
-      interlocking: new URL('./assets/interlocking-top.png', import.meta.url)
+      interlocking: new URL('./assets/interlocking-top.webp', import.meta.url)
         .href,
-      sawmill: new URL('./assets/sawmill-top.png', import.meta.url).href,
-      quarry: new URL('./assets/quarry-top.png', import.meta.url).href,
+      sawmill: new URL('./assets/sawmill-top.webp', import.meta.url).href,
+      quarry: new URL('./assets/quarry-top.webp', import.meta.url).href,
     };
     const entries = await Promise.all(
       (Object.keys(urls) as SceneryKey[]).map(async (key) => {

@@ -9,14 +9,14 @@ import { WagonSide } from './catalog/WagonSide';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 
 const portraits: Record<string, string> = {
-  g8: new URL('../rendering/assets/g8-side.png', import.meta.url).href,
-  t11: new URL('../rendering/assets/t11-side.png', import.meta.url).href,
-  b3: new URL('../rendering/assets/b3-side.png', import.meta.url).href,
-  d3: new URL('../rendering/assets/d3-side.png', import.meta.url).href,
-  c3: new URL('../rendering/assets/c3-side.png', import.meta.url).href,
-  t3: new URL('../rendering/assets/t3-side.png', import.meta.url).href,
-  open: new URL('../rendering/assets/open-side.png', import.meta.url).href,
-  g10: new URL('../rendering/assets/g10-side.png', import.meta.url).href,
+  g8: new URL('../rendering/assets/g8-side.webp', import.meta.url).href,
+  t11: new URL('../rendering/assets/t11-side.webp', import.meta.url).href,
+  b3: new URL('../rendering/assets/b3-side.webp', import.meta.url).href,
+  d3: new URL('../rendering/assets/d3-side.webp', import.meta.url).href,
+  c3: new URL('../rendering/assets/c3-side.webp', import.meta.url).href,
+  t3: new URL('../rendering/assets/t3-side.webp', import.meta.url).href,
+  open: new URL('../rendering/assets/open-side.webp', import.meta.url).href,
+  g10: new URL('../rendering/assets/g10-side.webp', import.meta.url).href,
 };
 
 function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {

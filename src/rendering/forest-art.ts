@@ -40,11 +40,11 @@ let pending: Promise<ForestArtwork> | undefined;
 export function loadForestArtwork(): Promise<ForestArtwork> {
   pending ??= (async () => {
     const urls: Record<ForestKind, string> = {
-      deciduous: new URL('./assets/forests/deciduous.png', import.meta.url)
+      deciduous: new URL('./assets/forests/deciduous.webp', import.meta.url)
         .href,
-      spruce: new URL('./assets/forests/spruce.png', import.meta.url).href,
-      mixed: new URL('./assets/forests/mixed.png', import.meta.url).href,
-      edge: new URL('./assets/forests/edge.png', import.meta.url).href,
+      spruce: new URL('./assets/forests/spruce.webp', import.meta.url).href,
+      mixed: new URL('./assets/forests/mixed.webp', import.meta.url).href,
+      edge: new URL('./assets/forests/edge.webp', import.meta.url).href,
     };
     const entries = await Promise.all(
       (Object.keys(urls) as ForestKind[]).map(async (key) => {

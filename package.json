@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "eslint . && node scripts/check-css.mjs",
+    "lint": "eslint . && node scripts/check-css.mjs && node scripts/check-assets.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -123,7 +123,7 @@ test('approved scenery loads at the existing operational locations', async ({
 test('missing artwork keeps the procedural game usable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('**/*-top{,-*}.png*', (route) => route.abort());
+  await page.route('**/*-top{,-*}.webp*', (route) => route.abort());
   await page.goto('/');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'fallback');
@@ -182,7 +182,7 @@ test('selection shows the correct side portrait for goods stock and all three pa
     ['Preußischer Abteilwagen · IV\\. Klasse$', 'd3'],
   ]) {
     await page
-      .getByRole('button', { name: 'Fahrzeuge 11', exact: true })
+      .getByRole('button', { name: 'Fahrzeuge 12', exact: true })
       .click();
     const name = label.startsWith('Wagen')
       ? label.replace('Wagen ', '')

@@ -12,7 +12,7 @@ Der Spieler stellt Weichen direkt oder über vier örtliche Hebelstellwerke, wei
 
 ## Darstellung
 
-Ruhige natürliche Farben, prozedurale Wiesen, Wälder, Felder, Straßen, Wasser und Industriebauten. Fahrzeuge und Weichen sind einzeln sichtbar und auswählbar. Externe Bilder und Webfonts werden nicht benötigt.
+Ruhige natürliche Farben, prozedurale Wiesen, Wälder, Felder, Straßen, Wasser und Industriebauten. Fahrzeuge und Weichen sind einzeln sichtbar und auswählbar. Freigegebene Kartenbilder für Fahrzeuge, Gebäude und Bäume liegen als WebP vor; alles andere ist prozedural. Webfonts werden nicht benötigt.
 
 ## Bewusste Grenzen
 
