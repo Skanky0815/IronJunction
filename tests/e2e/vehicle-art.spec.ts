@@ -148,8 +148,8 @@ test('selection shows the correct side portrait for goods stock and all three pa
     'ready',
   );
   for (const [label, file] of [
-    ['Wagen 01 Om', 'open'],
-    ['Wagen 04 G', 'g10'],
+    ['Om 41201', 'open'],
+    ['G 41204', 'g10'],
   ]) {
     await page
       .getByRole('button', { name: 'Fahrzeuge 7', exact: true })

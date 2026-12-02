@@ -91,3 +91,12 @@
   line-height: 1.6;
   color: #6d7a63;
 }
+.handbook-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: #6d7a63;
+}

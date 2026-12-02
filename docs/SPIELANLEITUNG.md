@@ -54,7 +54,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ### Kopfzeile
 
-Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
+Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
 
 ### Optionen
 

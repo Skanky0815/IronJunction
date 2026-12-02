@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { handbookOnStart } from './handbook-start';
 import type { Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
@@ -68,7 +69,7 @@ function usePanels() {
     [debug, setDebug] = useState(false),
     [mapScale, setMapScale] = useState(100),
     [toast, setToast] = useState(''),
-    [handbook, setHandbook] = useState(false),
+    [handbook, setHandbook] = useState(handbookOnStart),
     [catalog, setCatalog] = useState(false),
     [logOpen, setLogOpen] = useState(false);
   return {

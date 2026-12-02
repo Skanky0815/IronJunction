@@ -1,30 +1,30 @@
-import { GitBranch, MousePointer2, Navigation } from 'lucide-react';
-
-function Steps() {
+function StartList() {
   return (
-    <div className="help-steps">
-      <div>
-        <MousePointer2 />
-        <b>Auswählen</b>
-        <p>Klicke auf Fahrzeuge, Signale, Stellwerke oder Weichensymbole.</p>
-      </div>
-      <div>
-        <GitBranch />
-        <b>Fahrweg stellen</b>
-        <p>
-          W01 führt in die Gleisharfe, W02 zur Wagengruppe auf Gleis 2. Stelle
-          beide Weichen im Stellwerk Falkenried West.
-        </p>
-      </div>
-      <div>
-        <Navigation />
-        <b>Fahren & kuppeln</b>
-        <p>
-          Wähle die Lok und setze das Ziel hinter die Wagen. Nach dem Halt
-          kannst du ankuppeln.
-        </p>
-      </div>
-    </div>
+    <ol>
+      <li>
+        Die T 3 ist bereits ausgewählt: Rechts im Inspektor siehst du ihren
+        Zustand und den Fahrauftrag. Fahrzeuge, Signale, Weichen und Stellwerke
+        wählst du direkt auf der Karte aus.
+      </li>
+      <li>
+        <b>Stellwerke</b> öffnet die Hebelbank: Weichen stellen, Fahrstraße
+        sperren, erst das Gleissperrsignal, für Zugfahrten danach das
+        Hauptsignal ziehen. Unter <b>Optionen → Stellwerk</b> lässt sich auf
+        automatischen Betrieb umschalten.
+      </li>
+      <li>
+        Im Inspektor <b>Fahrziel setzen</b> und das Zielgleis auf der Karte
+        anklicken. Die Lok fährt los, sobald Fahrweg und Signal frei sind.
+      </li>
+      <li>
+        <b>Fahrplan</b> fordert Übergabe- und Personenzüge an, <b>Aufträge</b>{' '}
+        zeigt Ladearbeiten für Säge- und Schotterwerk.
+      </li>
+      <li>
+        <b>Optionen</b> (rechts oben) speichert und lädt den Spielstand und
+        enthält Ansicht und Tastenbelegung.
+      </li>
+    </ol>
   );
 }
 
@@ -33,16 +33,16 @@ export function FirstSteps() {
     <>
       <h2>Willkommen in Falkenried.</h2>
       <p>
-        Falkenried ist dein kleiner Rangierbahnhof. Hier zählt jeder einzelne
-        Wagen: Die Simulation bewegt jedes Fahrzeug auf dem tatsächlichen
-        Gleisnetz.
+        Falkenried ist ein kleiner preußischer Rangierbahnhof um 1920. Du
+        übernimmst die Rangierlok T 3, stellst Wagen zu, bedienst die Stellwerke
+        und fertigst Übergabe- und Personenzüge ab. Jeder Wagen bewegt sich
+        einzeln auf dem echten Gleisnetz.
       </p>
-      <Steps />
+      <h3>So startest du</h3>
+      <StartList />
       <p className="subtle">
-        Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen. Mit
-        „Richtung wechseln“ wird aus Schieben ein Ziehen. Ein lokaler Spielstand
-        bleibt nach dem Schließen des Browsers erhalten. Ansicht,
-        Stellwerksbedienung und Tastenbelegung stellst du unter „Optionen“ ein.
+        Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen.
+        Dieses Handbuch öffnest du jederzeit über das Buchsymbol rechts oben.
       </p>
     </>
   );

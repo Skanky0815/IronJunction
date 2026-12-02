@@ -380,7 +380,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await toggle();
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  await page.getByRole('button', { name: /Wagen 01 Om/ }).click();
+  await page.getByRole('button', { name: /Om 41201/ }).click();
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
@@ -504,4 +504,33 @@ test('main navigation leads with timetable and orders and opens options and hand
     .getByRole('button', { name: 'Handbuch schließen', exact: true })
     .click();
   await expect(handbook).toHaveCount(0);
+});
+
+test.describe('first start', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('opens the handbook with the first steps and can be turned off', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const handbook = page.getByRole('dialog', {
+      name: 'Handbuch',
+      exact: true,
+    });
+    await expect(handbook).toContainText('So startest du');
+    await expect(handbook.locator('.help-steps')).toHaveCount(0);
+    await handbook
+      .getByRole('checkbox', { name: 'Handbuch beim Spielstart öffnen' })
+      .uncheck();
+    await handbook
+      .getByRole('button', { name: 'Mit der T 3 loslegen', exact: true })
+      .click();
+    await expect(handbook).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await ready(page);
+    await expect(handbook).toHaveCount(0);
+  });
 });

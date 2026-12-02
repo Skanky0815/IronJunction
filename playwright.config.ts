@@ -13,6 +13,17 @@ export default defineConfig({
   expect: { timeout: 15000 },
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://127.0.0.1:${port}`,
+          localStorage: [
+            { name: 'ironjunction.handbookOnStart', value: 'false' },
+          ],
+        },
+      ],
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
