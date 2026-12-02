@@ -61,7 +61,7 @@ Wichtige Signale und ihre Aufgabe:
 
 ## Aufbau der Stellwerksleiste
 
-Die Leiste öffnest du über **Stellwerke** in der oberen Navigation oder durch Anklicken eines Stellwerksgebäudes (weißes Schild Fw/Fo/Ai/Bw) auf der Karte. Mit den Reitern **Fw / Fo / Ai / Bw** wechselst du das Stellwerk, mit **×** schließt du die Leiste. Kamera und Zoom bleiben dabei erhalten.
+Die Leiste öffnest du über **Stellwerke** in der oberen Navigation oder durch Anklicken eines Stellwerksgebäudes (weißes Schild Fw/Fo/Ai/Bw) auf der Karte. Mit den Reitern **Fw / Fo / Ai / Bw** wechselst du das Stellwerk, mit **×** schließt du die Leiste. Beim Öffnen bleiben Kamera und Zoom erhalten; ein Reiter springt auf der Karte zu seinem Stellwerk, der Knopf mit dem Fadenkreuz neben dem Stellwerksnamen springt zurück. Die Reiter sind von West nach Ost geordnet (Bkw, Bw, Fw, Fo, Ai, Bk). Automatisch gesteuerte Stellwerke – Blockstellen im Selbstblock und im Automatikbetrieb alle Stellwerke – sind blau mit Robotersymbol gekennzeichnet, ihr Schild auf der Karte blau mit ⚙.
 
 ![Stellwerksleiste Falkenried West in der Ausgangslage](images/stellwerk/01-hebelbank-fw.png)
 
@@ -226,7 +226,7 @@ Der Tooltip nennt die belegenden Verbände (z. B. „G 41204 + 2 Fahrzeuge“) u
 
 Mit **Ansicht & Stellwerk → Blockabschnitte** erscheinen die Blöcke in denselben Farben auf der Karte; Querstriche markieren Signalstandorte.
 
-![Blockabschnitte auf der Karte: Zufahrt und Gl1 gelb reserviert durch SpW – Gl1, Gl2/Gl3 rot durch abgestellte Wagen, übrige Blöcke grün](images/stellwerk/08-karte-blockabschnitte.png)
+![Blockabschnitte auf der Karte: Zufahrt und Gl1 gelb reserviert durch A/SpW – Gl1, Gl2/Gl3 rot durch abgestellte Wagen, übrige Blöcke grün](images/stellwerk/08-karte-blockabschnitte.png)
 
 ### Reservierung und Freigabe
 
@@ -282,7 +282,7 @@ Ein Klick auf einen erkannten Schalter (**FREI**, ggf. **BELEGT** mit Hinweis) v
 - werden Abschnitte, Weichen und Flankenschutz atomar gesichert; die Weichenhebel zeigen VERRIEGELT, die Blocklampen gelb,
 - bleibt das Startsignal **auf Halt**. Erst jetzt wird sein Hebel bedienbar.
 
-![Fahrstraße SpW – Gl2 gesperrt, SpW freigegeben (14a), W01/W02 verriegelt, konkurrierende Fahrstraßen im KONFLIKT](images/stellwerk/04-fahrstrasse-gesperrt.png)
+![Fahrstraße A/SpW – Gl2 trotz Wagen im Gleis gesperrt, nur SpW freigegeben (14a), A bleibt Hp 0, W01/W02 verriegelt, Sp2w/Q – SpDw im KONFLIKT](images/stellwerk/04-fahrstrasse-gesperrt.png)
 
 Eine gesperrte Fahrstraße schützt wie eine laufende Fahrt gegen alle anderen Fahrten, auch ohne Fahrauftrag. Eine spätere Fahrt in passender Betriebsart und Richtung übernimmt sie automatisch und prüft dabei den Weg erneut. Schlägt die Übernahme fehl, bleibt die Vorbereitung bestehen.
 
@@ -299,7 +299,7 @@ Erst das Gleissperrsignal der Signalstelle, bei Zugfahrten danach das Hauptsigna
 - **Fahrzeugfahrstraße** (Eintrag in der Kopfzeile bzw. „Fahrstraße … auflösen“ am Fahrzeug): Im Stand jederzeit; während der Fahrt erst, wenn der letzte Wagen alle Weichen- und Kreuzungsbereiche geräumt hat. Der Restfahrweg bis zum Halt bleibt dann weiterhin geschützt.
 - Am Ziel oder Kuppelhalt beendet ein Fahrauftrag sich selbst und gibt seine Fahrzeugreservierung frei. Im Automatikbetrieb verschwindet damit auch die übernommene Vorbereitung.
 
-![Nach der Rangierfahrt: SpW – Gl2 bleibt BEFAHREN, SpW ist wieder auf 14, Weichen bleiben verriegelt](images/stellwerk/05-befahren.png)
+![Nach der Rangierfahrt: A/SpW – Gl2 bleibt BEFAHREN, SpW ist wieder auf 14, Weichen bleiben verriegelt](images/stellwerk/05-befahren.png)
 
 ## Flankenschutz und Zustimmung
 
@@ -327,7 +327,7 @@ Flankenschutzelemente gehören zur Fahrstraße:
 - Sie werden **zusammen mit der geschützten Weiche** freigegeben, sobald der Zug diese geräumt hat. Bei einer befahrenen Fahrstraße im manuellen Stellwerk bleiben sie bis zur Auflösung bestehen.
 - Widersprüchliche Ansprüche anderer Fahrstraßen werden in beiden Richtungen abgewiesen.
 
-![Fahrstraße A – Gl1 gesperrt und A freigegeben: Sp2w, Sp3w, Sp4w zeigen FLANKE](images/stellwerk/07-flankenschutz.png)
+![Fahrstraße A/SpW – Gl1 gesperrt, erst SpW, dann A freigegeben: SpW ist VERSCHL., Sp2w, Sp3w, Sp4w zeigen FLANKE](images/stellwerk/07-flankenschutz.png)
 
 **Zustimmung**: Liegt ein Schutzelement in einem anderen Stellwerk, wird es mit „(Zustimmung Fw)“ usw. gekennzeichnet. Diese Zustimmung gilt als erteilt, solange keine andere Fahrstraße widerspricht. Im heutigen Netz liegen alle Flankenschutzelemente im eigenen Stellwerk der Fahrstraße; der Fall kommt also derzeit nicht vor. Eine eigene Bedienhandlung für die Zustimmung ist **geplant**, aber noch nicht vorhanden.
 
@@ -335,7 +335,7 @@ Flankenschutzelemente gehören zur Fahrstraße:
 
 Die Strecke nach **Westhafen** (Stellwerk **Bw**) und die nach **Lindenau** (Stellwerk **Ai**) haben je einen Streckenblock. Sein Feld steht vorne in der Freimeldezeile:
 
-![Stellwerk Bw mit Streckenblockfeld „⇢ Westhafen“ nach Sperren der Ausfahrt B – West](images/stellwerk/02-hebelbank-bw-streckenblock.png)
+![Stellwerk Bw mit Streckenblockfeld „⇢ Westhafen“ nach Sperren der Ausfahrt B – Bkw2; B ist VERSCHL., bis SpDw gezogen ist](images/stellwerk/02-hebelbank-bw-streckenblock.png)
 
 - **Pfeil**: ⇠ Erlaubnis für die Einfahrt aus dem Nachbarbahnhof, ⇢ Erlaubnis für die Ausfahrt dorthin.
 - **Lampe**: grün frei, gelb vorgeblockt (Fahrstraße auf die Strecke), rot besetzt oder Rückblock ausstehend.

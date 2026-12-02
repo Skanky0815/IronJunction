@@ -1,0 +1,35 @@
+.interlocking-dock-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.interlocking-dock-header .automatic-icon {
+  color: #3d6488;
+}
+.interlocking-dock-header > button.box-focus {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -8px;
+  padding: 0;
+  border: 1px solid #cbd2bf;
+  border-radius: 4px;
+  background: #eceee3;
+  color: #52684c;
+  font-size: 14px;
+}
+.interlocking-dock-header nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.interlocking-dock-header nav button.automatic {
+  border-color: #9fb4c8;
+  background: #e3ebf2;
+  color: #3d6488;
+}
+.interlocking-dock-header nav button.automatic.selected {
+  background: #3d6488;
+  color: #fff;
+}

@@ -375,3 +375,11 @@
 .interlocking-strip .signal-lever-bank {
   height: 100%;
 }
+.building-nameplates > span[data-automatic='true'] {
+  background: #e3ebf2;
+  color: #2f4f6d;
+  border-color: #3d6488;
+}
+.building-nameplates > span[data-automatic='true']::before {
+  content: '⚙ ';
+}

@@ -38,6 +38,7 @@ function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
       onNotice={ctx.ui.notify}
       command={ctx.command}
       select={ctx.ui.select}
+      focus={(point) => ctx.controls.current?.focus(point, 2)}
     />
   );
 }

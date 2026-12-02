@@ -28,14 +28,14 @@
 }
 .interlocking-strip .route-switches {
   height: 100%;
-  grid-auto-columns: 72px;
+  grid-auto-columns: 88px;
   padding: 3px 0 5px;
 }
 .interlocking-strip .detected-route {
   min-height: 0;
 }
 .interlocking-strip .route-switch {
-  width: 72px;
+  width: 88px;
   height: 100%;
 }
 .interlocking-strip .route-switch-handle {

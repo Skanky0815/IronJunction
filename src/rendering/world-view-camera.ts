@@ -8,7 +8,7 @@ export type Camera = {
   apply: () => void;
   fit: () => void;
   zoom: (factor: number, x?: number, y?: number) => void;
-  focus: (point: Point) => void;
+  focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
 };
 
@@ -31,8 +31,8 @@ export function createCamera(ctx: WorldContext): Camera {
     zoomAt(view, factor, x, y);
     apply();
   };
-  const focus = (point: Point) => {
-    view.scale = 6;
+  const focus = (point: Point, scale = 6) => {
+    view.scale = scale;
     view.tx = element.clientWidth / 2 - point.x * view.scale;
     view.ty = element.clientHeight / 2 - point.y * view.scale;
     apply();

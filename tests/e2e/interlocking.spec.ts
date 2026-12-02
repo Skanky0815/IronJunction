@@ -284,6 +284,21 @@ test('horizontal lever bank lists all detected route switches beside point and s
   page,
 }) => {
   await openInterlocking(page);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Örtliche Stellwerke' })
+      .getByRole('button'),
+  ).toHaveText(['Bkw', 'Bw', 'Fw', 'Fo', 'Ai', 'Bk']);
+  const tabs = page.getByRole('navigation', { name: 'Örtliche Stellwerke' });
+  await expect(
+    tabs.getByRole('button', { name: 'Bk Blockstelle Lindenau', exact: true }),
+  ).toHaveAttribute('data-automatic', 'true');
+  await expect(
+    tabs.getByRole('button', { name: 'Fw Falkenried West', exact: true }),
+  ).toHaveAttribute('data-automatic', 'false');
+  await expect(
+    page.locator('.building-nameplates [data-interlocking-id="Bkw"]'),
+  ).toHaveAttribute('data-automatic', 'true');
   const routes = routeRegion(page);
   await expect(routes.getByRole('combobox')).toHaveCount(0);
   await expect(routes.getByRole('spinbutton')).toHaveCount(0);
@@ -378,7 +393,7 @@ test('horizontal lever bank lists all detected route switches beside point and s
   ).toBeVisible();
 });
 
-test('interlocking preserves the camera and lever hover identifies the field equipment', async ({
+test('opening the interlocking keeps the camera, tabs and the focus button jump to the box, lever hover identifies the field equipment', async ({
   page,
 }) => {
   await page.goto('/');
@@ -400,7 +415,19 @@ test('interlocking preserves the camera and lever hover identifies the field equ
     .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-hovered-lever', '');
-  await expect.poll(() => cameraOf(page)).toEqual(camera);
+  await expect.poll(() => cameraOf(page)).not.toEqual(camera);
+  const centered = async (x: number) => {
+    const box = (await map.boundingBox())!;
+    const [scale, tx] = (await cameraOf(page)).map(Number);
+    return Math.abs(tx + x * scale - box.width / 2);
+  };
+  expect(await centered(1105)).toBeLessThan(2);
+  const atFo = await cameraOf(page);
+  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Zu Stellwerk Fo springen', exact: true })
+    .click();
+  await expect.poll(() => cameraOf(page)).toEqual(atFo);
   await page
     .getByRole('button', { name: 'Signalhebel F umlegen', exact: true })
     .hover();
@@ -409,7 +436,7 @@ test('interlocking preserves the camera and lever hover identifies the field equ
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-hovered-lever', '');
-  await expect.poll(() => cameraOf(page)).toEqual(camera);
+  await expect.poll(() => cameraOf(page)).toEqual(atFo);
 });
 
 test('interlocking levers and route switches keep their full height while a train runs (#17)', async ({

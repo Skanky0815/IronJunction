@@ -6,11 +6,16 @@ import type {
   Command,
   GameState,
   Interlocking,
+  Point,
   Selection,
 } from '../shared/types';
 import { SignalLeverBank } from './SignalPanel';
 import { PointsLeverBank } from './interlocking/PointsLeverBank';
-import { DockRoutes, InterlockingNav } from './interlocking/DockHeader';
+import {
+  BoxTitle,
+  DockRoutes,
+  InterlockingNav,
+} from './interlocking/DockHeader';
 type Props = {
   onHover: (selection: Selection) => void;
   onRouteHover: (route: RouteOption | null) => void;
@@ -20,6 +25,7 @@ type Props = {
   box: Interlocking;
   command: (command: Command) => void;
   select: (selection: Selection) => void;
+  focus: (point: Point) => void;
 };
 
 function localRoutes(state: GameState, box: Interlocking) {
@@ -38,12 +44,13 @@ function localRoutes(state: GameState, box: Interlocking) {
   return { switches: config.switches, routes };
 }
 
-function DockHeader({ state, box, command, select, onBlockHover }: Props) {
+function DockHeader(props: Props) {
+  const { state, box, command, select, focus, onBlockHover } = props;
   const { routes } = localRoutes(state, box);
   return (
     <header className="interlocking-dock-header">
-      <h2>{box.name}</h2>
-      <InterlockingNav state={state} box={box} select={select} />
+      <BoxTitle state={state} box={box} focus={focus} />
+      <InterlockingNav state={state} box={box} select={select} focus={focus} />
       <TrackDetection
         state={state}
         box={box}

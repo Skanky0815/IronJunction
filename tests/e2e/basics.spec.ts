@@ -353,7 +353,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
     .getByRole('button');
   const first = await buttons.nth(0).boundingBox(),
     second = await buttons.nth(1).boundingBox();
-  expect(first!.width).toBeLessThan(75);
+  expect(first!.width).toBeLessThan(95);
   expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
   expect(second!.y).toBeGreaterThan(first!.y + 40);
 });

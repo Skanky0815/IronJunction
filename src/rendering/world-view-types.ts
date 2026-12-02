@@ -16,7 +16,7 @@ import type { VehicleArtwork } from './vehicle-art';
 export type MapControls = {
   zoom: (factor: number) => void;
   fit: () => void;
-  focus: (point: Point) => void;
+  focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
 };
 export type WorldViewProps = {

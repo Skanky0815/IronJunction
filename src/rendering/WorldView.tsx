@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import type { Network } from '../shared/types';
+import type { GameState } from '../shared/types';
+import { automaticBox } from '../ui/interlocking/automatic';
 import { layoutKey, mountWorld } from './world-view-mount';
 import { trackNameplates } from './world-view-types';
 import type { WorldViewProps } from './world-view-types';
@@ -48,7 +49,7 @@ export function WorldView(props: WorldViewProps) {
       data-testid="world-map"
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
-      <BuildingNameplates network={props.state.network} layer={plateLayer} />
+      <BuildingNameplates state={props.state} layer={plateLayer} />
       <TrackNameplates visible={props.showTrackNames} layer={trackPlateLayer} />
       {renderError && (
         <p className="render-error" role="alert">
@@ -60,13 +61,17 @@ export function WorldView(props: WorldViewProps) {
 }
 
 function BuildingNameplates(props: {
-  network: Network;
+  state: GameState;
   layer: RefObject<HTMLDivElement | null>;
 }) {
   return (
     <div className="building-nameplates" ref={props.layer} aria-hidden="true">
-      {props.network.interlockings.map((box) => (
-        <span key={box.id} data-interlocking-id={box.id}>
+      {props.state.network.interlockings.map((box) => (
+        <span
+          key={box.id}
+          data-interlocking-id={box.id}
+          data-automatic={automaticBox(props.state, box)}
+        >
           {box.id}
         </span>
       ))}
