@@ -164,30 +164,7 @@ a {
   margin-left: 4px;
   letter-spacing: 0;
 }
-.operation-bar {
-  height: 43px;
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  flex-shrink: 0;
-  border-bottom: 1px solid #d5dacb;
-  background: #efefe6;
-  font-size: 11px;
-  gap: 35px;
-}
-.location {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.location b {
-  font-size: 12px;
-}
-.location > span:last-child {
-  color: #8a927f;
-}
 .live-dot,
-.local-save span,
 .panel-status span,
 .engine-status > span {
   display: inline-block;
@@ -197,96 +174,10 @@ a {
   background: #738e60;
   box-shadow: 0 0 0 3px #73906012;
 }
-.divider {
-  height: 16px;
-  width: 1px;
-  background: #d5dbcb;
-  margin: 0 5px;
-}
-.session-stats {
-  display: flex;
-  gap: 24px;
-  color: #8a9383;
-}
-.session-stats span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.session-stats b {
-  color: #506149;
-  font-size: 11px;
-  font-weight: 550;
-}
-.local-save {
-  margin-left: auto;
-  color: #8a9384;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 10px;
-}
-.local-save span {
-  width: 4px;
-  height: 4px;
-}
 .workspace {
   flex: 1;
   display: flex;
   min-height: 0;
-}
-.tool-rail {
-  width: 67px;
-  flex-shrink: 0;
-  background: #f4f4ec;
-  border-right: 1px solid #d9dece;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  padding: 23px 10px 12px;
-  gap: 8px;
-  z-index: 2;
-}
-.tool-label {
-  font-size: 7px;
-  letter-spacing: 1.3px;
-  color: #929b8a;
-  margin-bottom: 8px;
-}
-.tool {
-  width: 42px;
-  height: 42px;
-  border-radius: 7px;
-  color: #73846c;
-}
-.tool.active {
-  background: #dce4d3;
-  color: #345a42;
-  box-shadow: inset 0 0 0 1px #ccd7c1;
-}
-.rail-separator {
-  height: 1px;
-  width: 25px;
-  background: #dfe3d6;
-  margin: 11px 0;
-}
-.rail-bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-.north {
-  font-size: 8px;
-  display: flex;
-  gap: 3px;
-  flex-direction: column;
-  align-items: center;
-  color: #8d9781;
-}
-.north svg {
-  transform: rotate(90deg);
 }
 .map-area {
   flex: 1;

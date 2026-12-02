@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test';
-import { T3, dispatch, point, ready, selectVehicle } from './helpers';
+import {
+  T3,
+  closeOptions,
+  dispatch,
+  openOptions,
+  openSwitchW01,
+  point,
+  ready,
+  selectVehicle,
+} from './helpers';
 
 test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
   page,
@@ -48,7 +57,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await expect(
     page.getByRole('button', { name: 'Simulation fortsetzen' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await openSwitchW01(page);
   await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
   await expect(
     page.getByText('WEICHENGEOMETRIE', { exact: true }),
@@ -68,9 +77,9 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   ).toBeVisible();
   await point(page, 560, 350);
   await expect(
-    page.getByRole('heading', { name: 'Gleis 1 · Durchfahrt' }),
+    page.getByRole('heading', { name: 'Den Betrieb im Blick.' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await openSwitchW01(page);
   await page
     .getByRole('button', { name: 'Weiche im Detail', exact: true })
     .click();
@@ -86,7 +95,7 @@ test('worker drives to parked wagons and couples through UI', async ({
 }) => {
   await page.goto('/');
   await ready(page);
-  await page.getByRole('button', { name: 'Weichenübersicht' }).click();
+  await openSwitchW01(page);
   await page
     .getByRole('button', { name: 'Weiche umstellen', exact: true })
     .click();
@@ -166,7 +175,7 @@ test('selected locomotive shows its journey target in the inspector and on the m
   await expect(map).toHaveAttribute('data-journey-target', /^g1:\d+\.\d$/);
   await point(page, 560, 350);
   await expect(
-    page.getByRole('heading', { name: 'Gleis 1 · Durchfahrt' }),
+    page.getByRole('heading', { name: 'Den Betrieb im Blick.' }),
   ).toBeVisible();
   await expect(map).toHaveAttribute('data-journey-target', '');
   await selectVehicle(page, T3);
@@ -248,9 +257,7 @@ test('map toggle switches hide overlays without releasing routes or changing the
     el.dataset.cameraX,
     el.dataset.cameraY,
   ]);
-  await page
-    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
   for (const [name, attribute] of [
     ['Fahrstraßen bei Hover hervorheben', 'data-routes-highlighted'],
     ['Signale und Weichen bei Hover hervorheben', 'data-signals-highlighted'],
@@ -287,7 +294,7 @@ test('map toggle switches hide overlays without releasing routes or changing the
     page.getByRole('switch', { name: 'Haltetafeln und Prellböcke anzeigen' }),
   ).toHaveCount(0);
   await page
-    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .getByRole('button', { name: 'Optionen schließen', exact: true })
     .click();
   await expect
     .poll(() =>
@@ -305,21 +312,15 @@ test('options popup controls interlocking mode and hover-only equipment and rout
 }) => {
   await page.goto('/');
   const map = page.getByTestId('world-map');
-  await page
-    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
   const popup = page.getByRole('dialog', {
-    name: 'Ansicht & Stellwerk',
+    name: 'Optionen',
     exact: true,
   });
   await expect(popup).toBeVisible();
-  const mode = page.getByLabel('Stellwerksbedienung im Optionenfenster', {
-    exact: true,
-  });
+  const mode = page.getByLabel('Stellwerksbedienung', { exact: true });
   await mode.selectOption('automatic');
-  await expect(
-    page.getByLabel('Stellwerksbedienung', { exact: true }),
-  ).toHaveValue('automatic');
+  await expect(mode).toHaveValue('automatic');
   await mode.selectOption('manual');
   await popup.press('Escape');
   await expect(popup).toHaveCount(0);
@@ -335,9 +336,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
     .hover();
   await expect(map).toHaveAttribute('data-hovered-route', '');
   await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
-  await page
-    .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
   await page
     .getByRole('switch', {
       name: 'Signale und Weichen bei Hover hervorheben',
@@ -346,7 +345,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
     .click();
   await expect(map).toHaveAttribute('data-signals-highlighted', 'false');
   await page
-    .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+    .getByRole('button', { name: 'Optionen schließen', exact: true })
     .click();
   const buttons = page
     .getByRole('region', { name: 'Fahrstraße sperren', exact: true })
@@ -369,14 +368,12 @@ test('selection frame option hides vehicle and interlocking frames while keeping
     .click();
   const camera = await map.getAttribute('data-camera-scale');
   const toggle = async () => {
-    await page
-      .getByRole('button', { name: 'Ansichtsoptionen', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Optionen', exact: true }).click();
     await page
       .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
       .click();
     await page
-      .getByRole('button', { name: 'Ansichtsoptionen schließen', exact: true })
+      .getByRole('button', { name: 'Optionen schließen', exact: true })
       .click();
   };
   await toggle();
@@ -404,13 +401,10 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   page,
 }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   await page
-    .getByRole('button', { name: 'Handbuch', exact: true })
-    .first()
-    .click();
-  await page
+    .getByRole('dialog', { name: 'Handbuch', exact: true })
     .getByRole('button', { name: 'Stellwerk', exact: true })
-    .last()
     .click();
   const interlocking = page.getByTestId('handbook-interlocking');
   await expect(interlocking).toBeVisible();
@@ -434,7 +428,9 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   ).toBeVisible();
   await expect(vehicles.locator('.vehicle-preview')).toHaveCount(3);
   await vehicles.getByText('Tastatur', { exact: true }).click();
-  await expect(vehicles).toContainText('Kapitel „Tastatur“');
+  await expect(vehicles).toContainText(
+    'unter „Optionen“ im Abschnitt „Tastatur“',
+  );
 });
 
 test('vehicle catalog dialog shows groups, details and brake cab variants', async ({
@@ -477,4 +473,45 @@ test('vehicle catalog dialog shows groups, details and brake cab variants', asyn
   await dialog.getByLabel('Bauart suchen').fill('');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('main navigation leads with timetable and orders and opens options and handbook as dialogs', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Hauptnavigation' })
+      .getByRole('button'),
+  ).toHaveText([
+    'Fahrplan',
+    'Aufträge',
+    'Stellwerke',
+    'Fahrzeuge 7',
+    'Katalog',
+    'Optionen',
+  ]);
+  await expect(page.getByLabel('Betriebsstelle Falkenried')).toContainText(
+    'Rangierbahnhof',
+  );
+  await expect(page.getByRole('button', { name: 'Hilfe' })).toHaveCount(0);
+  await expect(page.getByLabel('Kartenwerkzeuge')).toHaveCount(0);
+  await expect(page.getByText('Freies Rangieren')).toHaveCount(0);
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-journey-targets-visible', 'true');
+  const options = await openOptions(page);
+  await options
+    .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-journey-targets-visible', 'false');
+  await expect(options.getByTestId('keyboard-settings')).toBeVisible();
+  await closeOptions(page);
+  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
+  const handbook = page.getByRole('dialog', { name: 'Handbuch', exact: true });
+  await expect(handbook).toContainText('Willkommen in Falkenried.');
+  await handbook
+    .getByRole('button', { name: 'Handbuch schließen', exact: true })
+    .click();
+  await expect(handbook).toHaveCount(0);
 });

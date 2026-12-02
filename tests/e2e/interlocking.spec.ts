@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { dispatch, point, ready, selectVehicle, T3 } from './helpers';
+import {
+  dispatch,
+  openSignalA,
+  point,
+  ready,
+  selectVehicle,
+  setInterlockingMode,
+  T3,
+} from './helpers';
 
 async function openInterlocking(page: Page) {
   await page.goto('/');
@@ -124,9 +132,9 @@ test('historical signal control blocks departure and follows reserved route', as
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel('Stellwerksbedienung').selectOption('automatic');
   await ready(page);
-  await page.getByRole('button', { name: 'Signale anzeigen' }).click();
+  await setInterlockingMode(page, 'automatic');
+  await openSignalA(page);
   await expect(
     page.getByRole('heading', { name: 'Formhauptsignal A' }),
   ).toBeVisible();
@@ -144,7 +152,7 @@ test('historical signal control blocks departure and follows reserved route', as
   await expect(page.getByTestId('reservation-status')).toContainText(
     'F-c1 festgelegt',
   );
-  await page.getByRole('button', { name: 'Signale anzeigen' }).click();
+  await openSignalA(page);
   await page
     .getByRole('button', { name: 'Signal freigeben', exact: true })
     .click();
@@ -155,7 +163,7 @@ test('historical signal control blocks departure and follows reserved route', as
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();
   await selectVehicle(page, T3);
-  await page.getByRole('button', { name: 'Signale anzeigen' }).click();
+  await openSignalA(page);
   await expect(page.locator('.historic-signal')).toContainText(
     '8a · Fahrt frei',
   );
@@ -183,9 +191,7 @@ test('set and release a route before departure and inspect platform and group ex
   await expect(
     page.getByRole('button', { name: 'Hebel W01 umlegen' }),
   ).toBeEnabled();
-  await page
-    .getByRole('button', { name: 'Signale anzeigen', exact: true })
-    .click();
+  await openSignalA(page);
   const list = page.locator('.signal-panel .switch-list');
   await list
     .getByRole('button')

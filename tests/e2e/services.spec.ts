@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { loadScenario, ready, selectVehicle, T3 } from './helpers';
+import { loadScenario, openSignalA, ready, selectVehicle, T3 } from './helpers';
 
 const G81 = 'Schlepptenderlok G 8.1 K.P.E.V. G 8.1 · 5159';
 
@@ -11,9 +11,7 @@ async function openDepotService(page: Page) {
 }
 
 async function signalN(page: Page) {
-  await page
-    .getByRole('button', { name: 'Signale anzeigen', exact: true })
-    .click();
+  await openSignalA(page);
   await page
     .locator('.signal-panel .switch-list')
     .getByRole('button', { name: 'N Einfahrt Ost', exact: true })

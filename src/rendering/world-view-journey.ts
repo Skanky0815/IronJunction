@@ -13,7 +13,8 @@ export function drawJourneyTarget({ g, s, props, scale, element }: FrameDraw) {
     ? `${target.edgeId}:${target.distance.toFixed(1)}`
     : '';
   element.dataset.journeyTargetKind = target?.kind ?? '';
-  if (!target) return;
+  element.dataset.journeyTargetsVisible = String(props.showJourneyTargets);
+  if (!target || !props.showJourneyTargets) return;
   const p = sample(s.network.edges[target.edgeId].geometry, target.distance);
   const radius = Math.max(4, 11 / scale);
   g.circle(p.x, p.y, radius)

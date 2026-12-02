@@ -111,9 +111,6 @@
   .prototype {
     display: none;
   }
-  .session-stats {
-    gap: 13px;
-  }
   .inspector {
     width: 280px;
   }
@@ -144,9 +141,6 @@
   .panel-content {
     padding: 18px;
   }
-  .operation-bar {
-    gap: 25px;
-  }
 }
 @media (max-width: 800px) {
   .topbar {
@@ -176,22 +170,11 @@
   .top-actions {
     gap: 1px;
   }
-  .local-save,
-  .session-stats,
   .prototype {
     display: none;
   }
   .inspector {
     width: 255px;
-  }
-  .tool-rail {
-    width: 49px;
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-  .tool {
-    width: 35px;
-    height: 35px;
   }
   .map-heading {
     left: 17px;

@@ -7,7 +7,6 @@ import { deriveSelection } from './app/derive';
 import type { AppCtx } from './app/derive';
 import { useKeyboardShortcuts } from './keyboard/useKeyboardShortcuts';
 import { AppHeader } from './app/AppHeader';
-import { OperationBar } from './app/OperationBar';
 import { Workspace } from './app/Workspace';
 import { AppOverlays } from './app/AppOverlays';
 
@@ -31,7 +30,6 @@ export function App() {
   return (
     <div className="app-shell">
       <AppHeader ctx={ctx} restore={restore} />
-      <OperationBar ctx={ctx} />
       <Workspace ctx={ctx} />
       <AppOverlays ctx={ctx} error={error} />
     </div>

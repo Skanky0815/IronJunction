@@ -1,7 +1,8 @@
 import { Check, X } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { clock } from './derive';
-import { HelpModal } from './HelpModal';
+import { HandbookDialog } from './Handbook';
+import { ViewOptions } from './ViewOptions';
 import { VehicleCatalog } from '../catalog/VehicleCatalog';
 
 function EventLog({ ctx }: { ctx: AppCtx }) {
@@ -42,7 +43,8 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
           {error}
         </div>
       )}
-      {panels.help && <HelpModal ctx={ctx} />}
+      {panels.handbook && <HandbookDialog ctx={ctx} />}
+      {panels.optionsOpen && <ViewOptions ctx={ctx} />}
       {panels.catalog && (
         <VehicleCatalog onClose={() => panels.setCatalog(false)} />
       )}

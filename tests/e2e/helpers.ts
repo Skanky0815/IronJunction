@@ -29,10 +29,51 @@ export async function point(page: Page, x: number, y: number) {
   await page.mouse.click(screenX, screenY);
 }
 
+export async function openOptions(page: Page) {
+  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Optionen', exact: true });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+export async function closeOptions(page: Page) {
+  await page
+    .getByRole('button', { name: 'Optionen schließen', exact: true })
+    .click();
+}
+
+export async function setInterlockingMode(
+  page: Page,
+  mode: 'automatic' | 'manual',
+) {
+  await openOptions(page);
+  const select = page.getByLabel('Stellwerksbedienung', { exact: true });
+  if (await select.isEnabled()) await select.selectOption(mode);
+  await closeOptions(page);
+}
+
 export async function dispatch(page: Page, x: number, y: number) {
-  const mode = page.getByLabel('Stellwerksbedienung');
-  if (await mode.isEnabled()) await mode.selectOption('automatic');
+  await setInterlockingMode(page, 'automatic');
   await point(page, x, y);
+}
+
+export async function openSwitchW01(page: Page) {
+  await point(page, 300, 345);
+  await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
+}
+
+export async function openSignalA(page: Page) {
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .locator('.signal-lever-bank > div')
+    .filter({
+      has: page.getByRole('button', {
+        name: 'Signalhebel A umlegen',
+        exact: true,
+      }),
+    })
+    .locator('.signal-details')
+    .click();
 }
 
 export async function selectVehicle(page: Page, name: string, count = 7) {

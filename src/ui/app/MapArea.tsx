@@ -1,6 +1,5 @@
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
-import { ViewOptions } from './ViewOptions';
 import { MapOverlays } from './MapOverlays';
 
 function MapView({ ctx }: { ctx: AppCtx }) {
@@ -17,6 +16,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showTrackNames={view.showTrackNames}
       showSelectionFrames={view.showSelectionFrames}
       showBlocks={view.showBlocks}
+      showJourneyTargets={view.showJourneyTargets}
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}
@@ -35,7 +35,6 @@ export function MapArea({ ctx }: { ctx: AppCtx }) {
   return (
     <section className="map-area">
       <MapView ctx={ctx} />
-      {ctx.ui.panels.optionsOpen && <ViewOptions ctx={ctx} />}
       <MapOverlays ctx={ctx} />
     </section>
   );

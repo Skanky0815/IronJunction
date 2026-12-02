@@ -3,10 +3,9 @@ import {
   Building2,
   CalendarClock,
   Library,
-  CircleHelp,
   Download,
-  Radio,
   Save,
+  Settings2,
   TrainFront,
   Truck,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { loadGame, saveGame } from '../../persistence/save';
 import type { AppCtx } from './derive';
 import type { InspectorTab } from './useAppUi';
 import { HeaderOperations } from './HeaderOperations';
+import { SCENE } from './scene';
 import { useShortcut } from '../keyboard/useShortcut';
 
 function Brand({ ctx }: { ctx: AppCtx }) {
@@ -40,19 +40,31 @@ function Brand({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+function SceneName() {
+  return (
+    <div className="scene-name" aria-label={`Betriebsstelle ${SCENE.name}`}>
+      <b>{SCENE.name}</b>
+      <small>{SCENE.kind}</small>
+    </div>
+  );
+}
+
 function TabButton({
   ctx,
   tab,
+  primary = false,
   children,
 }: {
   ctx: AppCtx;
   tab: InspectorTab;
+  primary?: boolean;
   children: ReactNode;
 }) {
   const { nav } = ctx.ui;
+  const active = nav.tab === tab && !ctx.sel.interlocking;
   return (
     <button
-      className={nav.tab === tab ? 'active' : ''}
+      className={`${active ? 'active' : ''} ${primary ? 'primary-tab' : ''}`}
       onClick={() => nav.setTab(tab)}
     >
       {children}
@@ -62,16 +74,21 @@ function TabButton({
 
 function MainNav({ ctx }: { ctx: AppCtx }) {
   const { nav } = ctx.ui;
-  const interlocking = ctx.sel.interlocking;
   return (
     <nav aria-label="Hauptnavigation">
-      <button
-        className={nav.tab === 'betrieb' && !interlocking ? 'active' : ''}
-        onClick={() => nav.setTab('betrieb')}
-      >
-        <Radio size={15} />
-        Betrieb
-      </button>
+      <TabButton ctx={ctx} tab="fahrplan" primary>
+        <CalendarClock size={15} />
+        Fahrplan
+      </TabButton>
+      <TabButton ctx={ctx} tab="auftraege" primary>
+        <Truck size={15} />
+        Aufträge
+      </TabButton>
+      <span className="nav-separator" aria-hidden="true" />
+      <InterlockingTab
+        ctx={ctx}
+        active={!!ctx.sel.interlocking && nav.tab === 'betrieb'}
+      />
       <TabButton ctx={ctx} tab="fahrzeuge">
         <TrainFront size={15} />
         Fahrzeuge{' '}
@@ -79,34 +96,27 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           {Object.keys(ctx.state.vehicles).length}
         </span>
       </TabButton>
-      <InterlockingTab
-        ctx={ctx}
-        active={!!interlocking && nav.tab === 'betrieb'}
-      />
-      <SecondaryTabs ctx={ctx} />
+      <DialogTabs ctx={ctx} />
     </nav>
   );
 }
 
-function SecondaryTabs({ ctx }: { ctx: AppCtx }) {
+function DialogTabs({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
   return (
     <>
-      <TabButton ctx={ctx} tab="fahrplan">
-        <CalendarClock size={15} />
-        Fahrplan
-      </TabButton>
-      <button onClick={() => ctx.ui.panels.setCatalog(true)}>
+      <button onClick={() => panels.setCatalog(true)}>
         <Library size={15} />
         Katalog
       </button>
-      <TabButton ctx={ctx} tab="auftraege">
-        <Truck size={15} />
-        Aufträge
-      </TabButton>
-      <TabButton ctx={ctx} tab="handbuch">
-        <BookOpen size={15} />
-        Handbuch
-      </TabButton>
+      <button
+        className={panels.optionsOpen ? 'active' : ''}
+        aria-expanded={panels.optionsOpen}
+        onClick={() => panels.setOptionsOpen(!panels.optionsOpen)}
+      >
+        <Settings2 size={15} />
+        Optionen
+      </button>
     </>
   );
 }
@@ -158,20 +168,20 @@ function TopActions({
       >
         <Download size={18} />
       </button>
-      <HelpButton ctx={ctx} />
+      <HandbookButton ctx={ctx} />
     </div>
   );
 }
 
-function HelpButton({ ctx }: { ctx: AppCtx }) {
+function HandbookButton({ ctx }: { ctx: AppCtx }) {
   return (
     <button
       className="icon-button"
-      title="Hilfe"
-      aria-label="Hilfe"
-      onClick={() => ctx.ui.panels.setHelp(true)}
+      title="Handbuch"
+      aria-label="Handbuch"
+      onClick={() => ctx.ui.panels.setHandbook(true)}
     >
-      <CircleHelp size={18} />
+      <BookOpen size={18} />
     </button>
   );
 }
@@ -186,6 +196,7 @@ export function AppHeader({
   return (
     <header className="topbar">
       <Brand ctx={ctx} />
+      <SceneName />
       <MainNav ctx={ctx} />
       <HeaderOperations ctx={ctx} />
       <TopActions ctx={ctx} restore={restore} />

@@ -183,3 +183,30 @@ summary:focus-visible {
   outline: 2px solid #d2a443;
   outline-offset: 2px;
 }
+.handbook-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 60px);
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: 0 20px 80px #17342555;
+  overflow: hidden;
+}
+.handbook-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-bottom: 1px solid #d5dccb;
+}
+.handbook-dialog .handbook {
+  overflow-y: auto;
+  padding: 18px 28px 28px;
+}
+.handbook-dialog h2 {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+}

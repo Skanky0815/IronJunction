@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { TrainFront } from 'lucide-react';
+import { TrainFront, X } from 'lucide-react';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
-import { KeyboardChapter } from '../handbook/KeyboardChapter';
+import { FirstSteps } from '../handbook/FirstSteps';
 import type { AppCtx } from './derive';
 
 function HandbookSteps() {
@@ -39,11 +39,8 @@ function HandbookSteps() {
 function StartChapter({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <h2>Willkommen in Falkenried.</h2>
-      <p>
-        Hier zählt jeder einzelne Wagen. Übernimm die Rangierlok und stelle
-        deine erste Wagengruppe um.
-      </p>
+      <FirstSteps />
+      <h3>Deine erste Wagengruppe</h3>
       <HandbookSteps />
       <p>
         Die Lok beschleunigt und bremst selbstständig. Fahrstraßen verriegeln
@@ -56,6 +53,7 @@ function StartChapter({ ctx }: { ctx: AppCtx }) {
       <button
         className="secondary full"
         onClick={() => {
+          ctx.ui.panels.setHandbook(false);
           ctx.ui.select({ kind: 'vehicle', id: 'lok-01' });
         }}
       >
@@ -70,21 +68,19 @@ const CHAPTERS = [
   ['start', 'Erste Schritte'],
   ['fahrzeuge', 'Fahrzeuge'],
   ['stellwerk', 'Stellwerk'],
-  ['tastatur', 'Tastatur'],
 ] as const;
 type Chapter = (typeof CHAPTERS)[number][0];
 
 function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   if (chapter === 'start') return <StartChapter ctx={ctx} />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
-  if (chapter === 'tastatur') return <KeyboardChapter />;
   return <InterlockingChapter />;
 }
 
-export function Handbook({ ctx }: { ctx: AppCtx }) {
+function Handbook({ ctx }: { ctx: AppCtx }) {
   const [chapter, setChapter] = useState<Chapter>('start');
   return (
-    <div className="panel-content handbook">
+    <div className="handbook">
       <nav className="hb-chapters" aria-label="Kapitel des Handbuchs">
         {CHAPTERS.map(([id, label]) => (
           <button
@@ -98,6 +94,36 @@ export function Handbook({ ctx }: { ctx: AppCtx }) {
         ))}
       </nav>
       <ChapterContent ctx={ctx} chapter={chapter} />
+    </div>
+  );
+}
+
+export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
+  const close = () => ctx.ui.panels.setHandbook(false);
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <section
+        className="handbook-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Handbuch"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header>
+          <span className="eyebrow">BETRIEBSHANDBUCH</span>
+          <button
+            autoFocus
+            className="icon-button"
+            data-shortcut="close"
+            aria-keyshortcuts="Escape"
+            aria-label="Handbuch schließen"
+            onClick={close}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <Handbook ctx={ctx} />
+      </section>
     </div>
   );
 }

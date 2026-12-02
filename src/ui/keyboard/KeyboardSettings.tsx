@@ -1,16 +1,16 @@
 import { useCallback, useState } from 'react';
-import { ACTIONS, CONTEXT_LABELS } from '../keyboard/actions';
-import type { ShortcutAction, ShortcutContext } from '../keyboard/actions';
+import { ACTIONS, CONTEXT_LABELS } from './actions';
+import type { ShortcutAction, ShortcutContext } from './actions';
 import {
   keysFor,
   resetAllBindings,
   resetBinding,
   useBindings,
-} from '../keyboard/bindings';
-import { keysLabel } from '../keyboard/keys';
-import { useKeyCapture } from '../keyboard/KeyCapture';
-import type { CaptureResult } from '../keyboard/KeyCapture';
-import { Section } from './Figure';
+} from './bindings';
+import { keysLabel } from './keys';
+import { useKeyCapture } from './KeyCapture';
+import type { CaptureResult } from './KeyCapture';
+import { Section } from '../handbook/Figure';
 
 type RowProps = {
   action: ShortcutAction;
@@ -98,11 +98,11 @@ function useRebinding() {
   return { editing, setEditing, message };
 }
 
-export function KeyboardChapter() {
+export function KeyboardSettings() {
   useBindings();
   const { editing, setEditing, message } = useRebinding();
   return (
-    <div className="hb-chapter" data-testid="handbook-keyboard">
+    <div className="hb-chapter" data-testid="keyboard-settings">
       <KeyboardIntro />
       {message && (
         <p className="hb-message" role="status">

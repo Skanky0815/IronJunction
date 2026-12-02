@@ -32,9 +32,7 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
     await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   }
   await frame(225.7, 350);
-  await page
-    .getByRole('button', { name: 'Weichenübersicht', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   const pickScale = Number(await map.getAttribute('data-camera-scale'));
   const pickX = Number(await map.getAttribute('data-camera-x'));
   const pickY = Number(await map.getAttribute('data-camera-y'));

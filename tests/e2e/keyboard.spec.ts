@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { closeOptions, openOptions, setInterlockingMode } from './helpers';
 
 async function ready(page: Page) {
   await page.goto('/');
@@ -58,8 +59,10 @@ test('vehicle shortcuts use the same locks and ignore form fields and key repeat
     'aria-pressed',
     'true',
   );
-  await page.getByLabel('Stellwerksbedienung').focus();
+  await openOptions(page);
+  await page.getByLabel('Stellwerksbedienung', { exact: true }).focus();
   await page.keyboard.press('t');
+  await closeOptions(page);
   await expect(modeButton(page, 'Zugfahrt')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -96,7 +99,7 @@ async function clickTrack(page: Page, x: number, y: number) {
 
 test('blocked actions stay blocked via keyboard', async ({ page }) => {
   await ready(page);
-  await page.getByLabel('Stellwerksbedienung').selectOption('automatic');
+  await setInterlockingMode(page, 'automatic');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   const details = page.locator('.vehicle-details');
   await page.keyboard.press('z');
@@ -136,15 +139,8 @@ test('interlocking context switches boxes and rebinding changes the key', async 
     page.getByRole('heading', { name: 'Falkenried West', exact: true }),
   ).toBeHidden();
   await page.keyboard.press('Escape');
-  await page
-    .getByRole('button', { name: 'Handbuch', exact: true })
-    .first()
-    .click();
-  await page
-    .getByRole('button', { name: 'Tastatur', exact: true })
-    .last()
-    .click();
-  const chapter = page.getByTestId('handbook-keyboard');
+  await openOptions(page);
+  const chapter = page.getByTestId('keyboard-settings');
   await chapter.getByText('Lok ausgewählt', { exact: true }).click();
   await chapter
     .getByRole('button', {
@@ -153,6 +149,7 @@ test('interlocking context switches boxes and rebinding changes the key', async 
     .click();
   await page.keyboard.press('y');
   await expect(chapter.locator('[data-action="mode"] kbd')).toHaveText('Y');
+  await closeOptions(page);
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   await page
     .getByRole('button', { name: 'Tenderlok T 3 K.P.E.V. T 3 · 6101' })

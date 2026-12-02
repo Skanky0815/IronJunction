@@ -2,7 +2,6 @@ import { ArrowRight, Factory } from 'lucide-react';
 import { CargoPanel } from '../CargoPanel';
 import type { AppCtx } from './derive';
 import { TrafficPanel } from './TrafficPanel';
-import { Handbook } from './Handbook';
 import { FleetList } from './FleetList';
 import { SelectionPanel } from './SelectionPanel';
 
@@ -11,11 +10,7 @@ function PanelHeading({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="panel-heading">
       <span className="eyebrow">
-        {tab === 'fahrzeuge'
-          ? 'FAHRZEUGVERWALTUNG'
-          : tab === 'handbuch'
-            ? 'BETRIEBSHANDBUCH'
-            : 'BETRIEBSLEITSTELLE'}
+        {tab === 'fahrzeuge' ? 'FAHRZEUGVERWALTUNG' : 'BETRIEBSLEITSTELLE'}
       </span>
       <span className="panel-status">
         <span />
@@ -36,8 +31,6 @@ function InspectorContent({ ctx }: { ctx: AppCtx }) {
     />
   ) : tab === 'fahrplan' ? (
     <TrafficPanel ctx={ctx} />
-  ) : tab === 'handbuch' ? (
-    <Handbook ctx={ctx} />
   ) : tab === 'fahrzeuge' ? (
     <FleetList ctx={ctx} />
   ) : (
@@ -55,7 +48,7 @@ export function Inspector({ ctx }: { ctx: AppCtx }) {
         <span>Einzelwagenverkehr beginnt hier.</span>
         <button
           aria-label="Rangieranleitung öffnen"
-          onClick={() => ctx.ui.nav.setTab('handbuch')}
+          onClick={() => ctx.ui.panels.setHandbook(true)}
         >
           <ArrowRight size={16} />
         </button>

@@ -47,20 +47,28 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ## Karte und Ansicht
 
-- Karte ziehen; Mausrad oder +/− zoomen. „Karte einpassen“ zeigt das ganze Netz; Einpassen erfolgt ausschließlich über die Kartenwerkzeuge. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
-- Die Karte behält beim Öffnen, Wechseln und Schließen der Stellwerkleiste ihre Position und ihren Zoom.
+- Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt das ganze Netz. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
+- Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
+- Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
 
-### Popup „Ansicht & Stellwerk“
+### Kopfzeile
 
-**Ansicht** in der linken Seitenleiste öffnet **Ansicht & Stellwerk**. Es enthält:
+Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge**, **Katalog** und **Optionen**. Rechts stehen Uhr und Tempo, Protokoll, Speichern, Laden und das **Handbuch**, das als Dialog öffnet. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
 
-- den Stellwerksmodus Manuell/Automatisch,
+### Optionen
+
+**Optionen** in der Kopfzeile öffnet einen Dialog mit:
+
+- dem Stellwerksmodus Manuell/Automatisch,
+- **Zielmarker der ausgewählten Lok**: blendet die Zielfahne auf der Karte ein oder aus,
+- **Gleisbelegung**: zeigt die von Fahrzeugen belegten Gleisabschnitte,
 - Fahrstraßen bei Hover: Eine Fahrstraße wird ausschließlich beim Überfahren ihres Schalters markiert,
 - Signale/Weichen bei Hover: Signal, Weichenlaterne und Seilzug werden ausschließlich beim Hover über einen Hebel des ausgewählten Stellwerks hervorgehoben,
 - Gleisnamen,
 - Blockabschnitte: Die Blöcke (begrenzt durch Hauptsignale und Grenzzeichen der Weichen) werden farbig gezeigt (grün frei, gelb reserviert, rot besetzt); Signalstandorte sind mit einem Querstrich über das Gleis markiert,
-- **Auswahlrahmen anzeigen**: schaltet die Rahmen an ausgewählten Stellwerken, Lokomotiven und Wagen ein oder aus. Auswahl, Hebel-Hervorhebungen, Fahrstraßen und Kamera bleiben davon unabhängig. Die Option wirkt auch bei pausierter Simulation.
+- **Auswahlrahmen anzeigen**: schaltet die Rahmen an ausgewählten Stellwerken, Lokomotiven und Wagen ein oder aus. Auswahl, Hebel-Hervorhebungen, Fahrstraßen und Kamera bleiben davon unabhängig. Die Option wirkt auch bei pausierter Simulation,
+- **Tastatur**: alle Tastenkürzel nach Zusammenhang, jeweils änderbar und auf den Standard zurücksetzbar.
 
 Die Anzeigeschalter verändern keine Verriegelung und keine Sicherungsressourcen.
 
@@ -239,4 +247,4 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 ## Tastatur
 
-Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Handbuch → Tastatur.
+Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Optionen → Tastatur.

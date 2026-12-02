@@ -38,7 +38,8 @@ export function KeyboardSection() {
       <p>
         Mit ausgewählter Lok: Z Fahrziel setzen, H Anhalten, R Richtung
         wechseln, K Ankuppeln, T Rangier- / Zugfahrt. N wählt die nächste Lok.
-        Alle Tasten und ihre Änderung stehen im Kapitel „Tastatur“.
+        Alle Tasten und ihre Änderung stehen unter „Optionen“ im Abschnitt
+        „Tastatur“.
       </p>
     </Section>
   );

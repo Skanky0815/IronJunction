@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
-export type InspectorTab =
-  'betrieb' | 'fahrzeuge' | 'handbuch' | 'fahrplan' | 'auftraege';
+export type InspectorTab = 'betrieb' | 'fahrzeuge' | 'fahrplan' | 'auftraege';
 export type MapMode = 'select' | 'route';
 export type TrafficTab = 'freight' | 'passenger';
 
@@ -12,7 +11,8 @@ function useViewOptions() {
     [showSignals, setShowSignals] = useState(true),
     [showTrackNames, setShowTrackNames] = useState(true),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
-    [showBlocks, setShowBlocks] = useState(false);
+    [showBlocks, setShowBlocks] = useState(false),
+    [showJourneyTargets, setShowJourneyTargets] = useState(true);
   return {
     showRoutes,
     setShowRoutes,
@@ -24,6 +24,8 @@ function useViewOptions() {
     setShowSelectionFrames,
     showBlocks,
     setShowBlocks,
+    showJourneyTargets,
+    setShowJourneyTargets,
   };
 }
 
@@ -66,7 +68,7 @@ function usePanels() {
     [debug, setDebug] = useState(false),
     [mapScale, setMapScale] = useState(100),
     [toast, setToast] = useState(''),
-    [help, setHelp] = useState(false),
+    [handbook, setHandbook] = useState(false),
     [catalog, setCatalog] = useState(false),
     [logOpen, setLogOpen] = useState(false);
   return {
@@ -78,8 +80,8 @@ function usePanels() {
     setMapScale,
     toast,
     setToast,
-    help,
-    setHelp,
+    handbook,
+    setHandbook,
     catalog,
     setCatalog,
     logOpen,

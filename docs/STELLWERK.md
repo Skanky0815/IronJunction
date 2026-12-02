@@ -74,9 +74,9 @@ Von links nach rechts:
 
 Tooltips (Maus über das Element halten) nennen jeweils Details: belegende Fahrzeuge, benötigte Weichenlagen, Flankenschutzelemente und den Grund einer Sperre.
 
-Im Popup **Ansicht & Stellwerk** (linke Werkzeugleiste, Schalter „Ansicht“) stellst du ein:
+Im Dialog **Optionen** (Kopfzeile) stellst du ein:
 
-- den Stellwerksmodus **Manuell / Automatisch** (gleiche Auswahl wie oben in der Kopfzeile),
+- den Stellwerksmodus **Manuell / Automatisch**,
 - **Fahrstraße bei Hover**: Überfahren eines Fahrstraßenschalters zeigt den Weg auf der Karte,
 - **Signale / Weichen bei Hover**: Überfahren eines Hebels hebt Signal bzw. Weiche samt Seilzug hervor,
 - **Blockabschnitte**: farbige Blockdarstellung auf der Karte,
@@ -109,7 +109,7 @@ W08 und W09 stehen zu Spielbeginn umgelegt (−, Gl3). Welche Lagen eine Fahrstr
 
 ### Bedienung
 
-Ein Klick auf den Weichenhebel legt die Weiche um. Die Weichenlaterne auf der Karte und das kleine Weichenbild am Hebel folgen sofort. Alternativ lässt sich eine Weiche über die **Weichenübersicht** (linke Werkzeugleiste, Knopf „Weiche umstellen“) umstellen; beide Wege verwenden dieselbe Sperrprüfung.
+Ein Klick auf den Weichenhebel legt die Weiche um. Die Weichenlaterne auf der Karte und das kleine Weichenbild am Hebel folgen sofort. Alternativ lässt sich eine Weiche auf der Karte anklicken und im Inspektor mit „Weiche umstellen“ umlegen; beide Wege verwenden dieselbe Sperrprüfung.
 
 ### Verriegelung
 
@@ -224,7 +224,7 @@ In der Kopfzeile jedes Stellwerks zeigt ein Lämpchen je Block den Zustand:
 
 Der Tooltip nennt die belegenden Verbände (z. B. „G 41204 + 2 Fahrzeuge“) und die reservierenden Fahrstraßen. Beim Überfahren wird der Block auf der Karte hervorgehoben. Ein langer Verband hält jeden Block besetzt, den er berührt, bis der letzte Wagen ihn verlassen hat.
 
-Mit **Ansicht & Stellwerk → Blockabschnitte** erscheinen die Blöcke in denselben Farben auf der Karte; Querstriche markieren Signalstandorte.
+Mit **Optionen → Blockabschnitte** erscheinen die Blöcke in denselben Farben auf der Karte; Querstriche markieren Signalstandorte.
 
 ![Blockabschnitte auf der Karte: Zufahrt und Gl1 gelb reserviert durch A/SpW – Gl1, Gl2/Gl3 rot durch abgestellte Wagen, übrige Blöcke grün](images/stellwerk/08-karte-blockabschnitte.png)
 

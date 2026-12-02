@@ -88,9 +88,7 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
     const selection = pick(s, p, scale);
     if (selection) return props.onSelect(selection);
   }
-  if (hit && hit.separation < 12 / scale)
-    props.onSelect({ kind: 'track', id: hit.edge.id });
-  else props.onSelect(null);
+  props.onSelect(null);
 }
 
 function pickers(vehicleArtwork: boolean): Picker[] {

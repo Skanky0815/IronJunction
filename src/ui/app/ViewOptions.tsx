@@ -1,4 +1,7 @@
+import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { InterlockingMode } from '../InterlockingMode';
+import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
 
 function ViewToggle({
@@ -63,6 +66,12 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
   return (
     <>
       <ViewToggle
+        label="Fahrtziel der Lok anzeigen"
+        text="Zielmarker der ausgewählten Lok"
+        checked={v.showJourneyTargets}
+        onToggle={() => v.setShowJourneyTargets(!v.showJourneyTargets)}
+      />
+      <ViewToggle
         label="Gleisnamen anzeigen"
         text="Gleisnamen"
         checked={v.showTrackNames}
@@ -75,68 +84,105 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
         title="Blöcke, begrenzt durch Hauptsignale und Grenzzeichen: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
         onToggle={() => v.setShowBlocks(!v.showBlocks)}
       />
+      <DebugToggle ctx={ctx} />
     </>
   );
 }
 
-function ViewOptionsHeader({ close }: { close: () => void }) {
+function DebugToggle({ ctx }: { ctx: AppCtx }) {
+  const p = ctx.ui.panels;
+  return (
+    <ViewToggle
+      label="Gleisbelegung anzeigen"
+      text="Gleisbelegung (Fahrzeugabschnitte)"
+      checked={p.debug}
+      onToggle={() => p.setDebug(!p.debug)}
+    />
+  );
+}
+
+function OptionsSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="options-section" aria-label={title}>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function OptionsHeader({ close }: { close: () => void }) {
   return (
     <header>
-      <h2>Ansicht & Stellwerk</h2>
+      <h2>Optionen</h2>
       <button
         autoFocus
+        className="icon-button"
         data-shortcut="close"
         aria-keyshortcuts="Escape"
-        aria-label="Ansichtsoptionen schließen"
+        aria-label="Optionen schließen"
         onClick={close}
       >
-        ×
+        <X size={20} />
       </button>
     </header>
   );
 }
 
-function ViewOptionsDialog({ ctx }: { ctx: AppCtx }) {
-  const close = () => ctx.ui.panels.setOptionsOpen(false);
+function OptionsBody({ ctx }: { ctx: AppCtx }) {
   return (
-    <div
-      className="view-options"
-      id="view-options"
-      role="dialog"
-      aria-label="Ansicht & Stellwerk"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close();
-      }}
-    >
-      <ViewOptionsHeader close={close} />
-      <InterlockingMode
-        state={ctx.state}
-        command={ctx.command}
-        label="Stellwerksbedienung im Optionenfenster"
-      />
-      <div className="view-options-toggles">
-        <HoverToggles ctx={ctx} />
-        <MapToggles ctx={ctx} />
-      </div>
-      <p>
-        Hervorhebungen gelten im ausgewählten Stellwerk beim Überfahren der
-        jeweiligen Hebel und Fahrstraßenschalter.
-      </p>
+    <div className="options-body">
+      <OptionsSection title="Stellwerk">
+        <InterlockingMode
+          state={ctx.state}
+          command={ctx.command}
+          label="Stellwerksbedienung"
+        />
+      </OptionsSection>
+      <OptionsSection title="Karte">
+        <div className="view-options-toggles">
+          <MapToggles ctx={ctx} />
+        </div>
+      </OptionsSection>
+      <OptionsSection title="Hervorhebung bei Hover">
+        <div className="view-options-toggles">
+          <HoverToggles ctx={ctx} />
+        </div>
+        <p>
+          Hervorhebungen gelten im ausgewählten Stellwerk beim Überfahren der
+          jeweiligen Hebel und Fahrstraßenschalter.
+        </p>
+      </OptionsSection>
+      <OptionsSection title="Tastatur">
+        <KeyboardSettings />
+      </OptionsSection>
     </div>
   );
 }
 
 export function ViewOptions({ ctx }: { ctx: AppCtx }) {
+  const close = () => ctx.ui.panels.setOptionsOpen(false);
   return (
-    <>
-      <button
-        type="button"
-        className="view-options-backdrop"
-        aria-label="Optionen außerhalb schließen"
-        tabIndex={-1}
-        onClick={() => ctx.ui.panels.setOptionsOpen(false)}
-      />
-      <ViewOptionsDialog ctx={ctx} />
-    </>
+    <div className="modal-backdrop" onClick={close}>
+      <section
+        className="view-options"
+        id="view-options"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Optionen"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') close();
+        }}
+      >
+        <OptionsHeader close={close} />
+        <OptionsBody ctx={ctx} />
+      </section>
+    </div>
   );
 }
