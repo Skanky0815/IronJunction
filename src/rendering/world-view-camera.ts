@@ -119,7 +119,11 @@ function placeTrackPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
       `translate(${trackNameplates[i].x * scale + tx}px,${rows[i] - shift}px) translate(-50%,-50%)`;
 }
 
-export function watchResize(element: HTMLDivElement, camera: Camera) {
+export function watchResize(
+  element: HTMLDivElement,
+  camera: Camera,
+  resizeCanvas: () => void,
+) {
   let width = element.clientWidth,
     height = element.clientHeight;
   camera.view.scale = Math.min(1.15, width / 1100, height / 550);
@@ -130,6 +134,7 @@ export function watchResize(element: HTMLDivElement, camera: Camera) {
     if (width !== element.clientWidth || height !== element.clientHeight) {
       width = element.clientWidth;
       height = element.clientHeight;
+      resizeCanvas();
       camera.apply();
     }
   });

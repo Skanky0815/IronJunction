@@ -575,3 +575,28 @@ test('block post Bk runs as automatic block and can be operated by hand (#13)', 
     .click();
   await expect(lever).toBeDisabled();
 });
+
+test('the map canvas follows the layout when the interlocking dock opens and closes', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  const sizes = () =>
+    page.evaluate(() =>
+      ['.map-area', '.world-view canvas'].map((selector) => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return `${Math.round(r.width)}x${Math.round(r.height)}`;
+      }),
+    );
+  const same = async () => {
+    const [area, canvas] = await sizes();
+    return area === canvas;
+  };
+  await expect.poll(same).toBe(true);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await expect.poll(same).toBe(true);
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await expect.poll(same).toBe(true);
+});
