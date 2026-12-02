@@ -47,7 +47,9 @@ export function CatalogDetail({ entry }: { entry: CatalogEntry }) {
     <article className="catalog-detail" aria-label={entry.title}>
       <span className="type-pill">{entry.subtitle.toUpperCase()}</span>
       <h3>{entry.title}</h3>
-      <VehiclePortrait vehicle={entry.portrait} />
+      <VehiclePortrait
+        vehicle={{ ...entry.portrait, brakeCab: chosen?.brakeCab }}
+      />
       <p className="catalog-info">{entry.info}</p>
       {entry.variants && (
         <VariantSwitch

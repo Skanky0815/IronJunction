@@ -3,6 +3,7 @@ import type { Vehicle } from '../shared/types';
 import type { ArtworkPose } from './vehicle-art-layout';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
+import { drawWagon } from './wagon-drawings';
 
 const SELECTION_COLOR = 0xf6d67c;
 
@@ -16,9 +17,7 @@ export function drawFallbackVehicle(
   car.rotation = pose.angle;
   if (locomotiveClass(v.model)?.tender) drawTenderLocomotive(car, v, selected);
   else if (v.kind === 'locomotive') drawTankLocomotive(car, v, selected);
-  else if (v.kind === 'coach') drawCoach(car, selected);
-  else if (v.model.startsWith('Om')) drawOpenWagon(car, v, selected);
-  else drawCoveredWagon(car, v, selected);
+  else drawWagon(car, v, selected);
   if (hasDrawnBrakeCab(v)) car.addChild(drawBrakeCab(v.length));
   return car;
 }
@@ -75,63 +74,4 @@ function drawTankLocomotive(car: Graphics, v: Vehicle, selected: boolean) {
     car.rect(x - 0.35, -1.65, 0.7, 0.25).fill(0x984f35);
     car.rect(x - 0.35, 1.4, 0.7, 0.25).fill(0x984f35);
   }
-}
-
-function drawCoach(car: Graphics, selected: boolean) {
-  if (selected)
-    car
-      .roundRect(-7, -2.4, 14, 4.8, 0.4)
-      .stroke({ color: SELECTION_COLOR, width: 0.3 });
-  car
-    .roundRect(-6, -1.5, 12, 3, 0.3)
-    .fill(0x304d38)
-    .stroke({ color: 0x1e3327, width: 0.2 });
-  car.roundRect(-5.7, -1, 11.4, 2, 0.4).fill(0x82877a);
-  for (const x of [-4.6, -2.3, 0, 2.3, 4.6]) {
-    car.rect(x - 0.55, -1.48, 1.1, 0.38).fill(0xc3cbb1);
-    car.rect(x - 0.55, 1.1, 1.1, 0.38).fill(0xc3cbb1);
-  }
-  for (const x of [-4, 0, 4]) car.rect(x - 0.3, -1.75, 0.6, 3.5).fill(0x26372c);
-}
-
-function wagonSelectionFrame(car: Graphics, v: Vehicle, selected: boolean) {
-  if (selected)
-    car
-      .roundRect(-v.length / 2 - 1, -2.2, v.length + 2, 4.4, 0.4)
-      .stroke({ color: SELECTION_COLOR, width: 0.3 });
-}
-
-function drawPlankLines(car: Graphics, color: number) {
-  for (let x = -3; x <= 3; x += 1.5)
-    car.moveTo(x, -1.4).lineTo(x, 1.4).stroke({ color, width: 0.12 });
-}
-
-function openWagonLoadColor(v: Vehicle) {
-  const loadedColor = v.cargo === 'Schotter' ? 0x999987 : 0xaf9263;
-  return v.load > 0 ? loadedColor : 0x4c4933;
-}
-
-function drawOpenWagon(car: Graphics, v: Vehicle, selected: boolean) {
-  wagonSelectionFrame(car, v, selected);
-  car
-    .roundRect(-v.length / 2, -1.4, v.length, 2.8, 0.2)
-    .fill(0x7d5d3d)
-    .stroke({ color: 0x463e2b, width: 0.18 });
-  car
-    .rect(-v.length / 2 + 0.4, -1, v.length - 0.8, 2)
-    .fill(openWagonLoadColor(v));
-  drawPlankLines(car, 0xa48b60);
-}
-
-function drawCoveredWagon(car: Graphics, v: Vehicle, selected: boolean) {
-  wagonSelectionFrame(car, v, selected);
-  car
-    .roundRect(-v.length / 2, -1.45, v.length, 2.9, 0.3)
-    .fill(0x5e6353)
-    .stroke({ color: 0x414c3b, width: 0.2 });
-  car
-    .moveTo(-v.length / 2 + 0.3, 0)
-    .lineTo(v.length / 2 - 0.3, 0)
-    .stroke({ color: 0x939580, width: 0.16 });
-  drawPlankLines(car, 0x77836a);
 }

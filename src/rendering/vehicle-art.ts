@@ -10,6 +10,7 @@ import type { Vehicle } from '../shared/types';
 import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
 import {
   artPlacement,
+  artShowsBrakeCab,
   vehicleArtKey,
   VEHICLE_ART_LAYOUTS,
 } from './vehicle-art-layout';
@@ -18,8 +19,6 @@ import type {
   VehicleArtKey,
   VehicleArtLayout,
 } from './vehicle-art-layout';
-
-const ART_WITH_CAB: VehicleArtKey[] = ['g10'];
 
 export type VehicleArtwork = Record<VehicleArtKey, Texture>;
 let pending: Promise<VehicleArtwork | null> | undefined;
@@ -83,7 +82,7 @@ export function drawVehicleArtwork(
     layout.interior
   )
     car.addChild(drawCargo(vehicle, layout, placement));
-  if (hasDrawnBrakeCab(vehicle) && !ART_WITH_CAB.includes(key))
+  if (hasDrawnBrakeCab(vehicle) && !artShowsBrakeCab(key))
     car.addChild(drawBrakeCab(vehicle.length, cabExtent(layout, placement)));
   return car;
 }

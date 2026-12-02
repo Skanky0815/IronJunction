@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import type { Vehicle } from '../shared/types';
-import { vehicleArtKey } from '../rendering/vehicle-art-layout';
+import {
+  artShowsBrakeCab,
+  vehicleArtKey,
+} from '../rendering/vehicle-art-layout';
+import { wagonClass } from '../simulation/wagon-classes';
+import { WagonSide } from './catalog/WagonSide';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 
 const portraits: Record<string, string> = {
@@ -31,13 +36,25 @@ function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
   );
 }
 
-export function VehiclePortrait({
-  vehicle,
-}: {
-  vehicle: Pick<Vehicle, 'model' | 'kind'>;
-}) {
+type PortraitVehicle = Pick<Vehicle, 'model' | 'kind'> & {
+  brakeCab?: boolean;
+};
+
+function portraitOf(vehicle: PortraitVehicle) {
   const key = vehicleArtKey(vehicle);
-  const src = key ? portraits[key] : undefined;
+  const c = vehicle.kind === 'locomotive' ? null : wagonClass(vehicle.model);
+  const cab = vehicle.brakeCab ?? c?.cab === 'always';
+  const art = key && (!c || artShowsBrakeCab(key) === cab);
+  return { src: art ? portraits[key] : undefined, c, cab };
+}
+
+function Drawing({ vehicle }: { vehicle: PortraitVehicle }) {
+  const { c, cab } = portraitOf(vehicle);
+  return c ? <WagonSide c={c} cab={cab} /> : <CssTrain vehicle={vehicle} />;
+}
+
+export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
+  const { src } = portraitOf(vehicle);
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
@@ -49,7 +66,7 @@ export function VehiclePortrait({
           onError={() => setFailedSource(src)}
         />
       ) : (
-        <CssTrain vehicle={vehicle} />
+        <Drawing vehicle={vehicle} />
       )}
       <span>
         {vehicle.model

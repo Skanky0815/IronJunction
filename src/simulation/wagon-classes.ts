@@ -4,6 +4,23 @@ import { passengerWagons } from './wagon-classes-passenger';
 
 export type WagonGroup = 'Güter' | 'Person';
 
+export type WagonShape =
+  | 'covered'
+  | 'slatted'
+  | 'lidded'
+  | 'refrigerated'
+  | 'open'
+  | 'high-open'
+  | 'hopper'
+  | 'stake'
+  | 'flat'
+  | 'bolster'
+  | 'tank'
+  | 'van'
+  | 'mail'
+  | 'compartment'
+  | 'corridor';
+
 export type CargoWork = {
   site: CargoOrder['site'];
   commodity: CargoOrder['commodity'];
@@ -16,7 +33,8 @@ export type WagonClass = {
   mark: string;
   name: string;
   group: WagonGroup;
-  model?: string;
+  model: string;
+  shape: WagonShape;
   since: number;
   axles: number;
   length: number;

@@ -1,6 +1,7 @@
 import type { WagonClass } from './wagon-classes';
 
-type Spec = Omit<WagonClass, 'group' | 'assumed' | 'loads'> & {
+type Spec = Omit<WagonClass, 'group' | 'assumed' | 'loads' | 'model'> & {
+  model?: string;
   assumed?: string[];
   loads?: string[];
 };
@@ -8,6 +9,7 @@ type Spec = Omit<WagonClass, 'group' | 'assumed' | 'loads'> & {
 const coach = (spec: Spec): WagonClass => ({
   loads: ['Reisende'],
   ...spec,
+  model: spec.model ?? `${spec.mark} · ${spec.name}`,
   group: 'Person',
   assumed: spec.assumed ?? [],
 });
@@ -15,6 +17,7 @@ const coach = (spec: Spec): WagonClass => ({
 export const passengerWagons: WagonClass[] = [
   coach({
     key: 'ab3',
+    shape: 'compartment',
     mark: 'AB3',
     name: 'Abteilwagen I./II. Klasse',
     since: 1883,
@@ -28,6 +31,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'b3',
+    shape: 'compartment',
     mark: 'B3',
     name: 'Abteilwagen II. Klasse',
     model: 'Preußischer Abteilwagen · II. Klasse',
@@ -43,6 +47,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'bc3',
+    shape: 'compartment',
     mark: 'BC3',
     name: 'Abteilwagen II./III. Klasse',
     since: 1892,
@@ -55,6 +60,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'c3',
+    shape: 'compartment',
     mark: 'C3',
     name: 'Abteilwagen III. Klasse',
     model: 'Preußischer Abteilwagen · III. Klasse',
@@ -69,6 +75,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'd3',
+    shape: 'compartment',
     mark: 'D3',
     name: 'Abteilwagen IV. Klasse',
     model: 'Preußischer Abteilwagen · IV. Klasse',
@@ -83,6 +90,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'cc',
+    shape: 'compartment',
     mark: 'CC',
     name: 'Vierachsiger Abteilwagen III. Klasse',
     since: 1896,
@@ -95,6 +103,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'ab4u',
+    shape: 'corridor',
     mark: 'AB4ü',
     name: 'Durchgangswagen I./II. Klasse (D-Zug)',
     since: 1892,
@@ -107,6 +116,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'pw3',
+    shape: 'van',
     mark: 'Pw3',
     name: 'Gepäckwagen, dreiachsig',
     since: 1883,
@@ -119,6 +129,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'pw',
+    shape: 'van',
     mark: 'Pw',
     name: 'Gepäckwagen, zweiachsig',
     since: 1883,
@@ -131,6 +142,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'pwpost',
+    shape: 'van',
     mark: 'PwPost',
     name: 'Gepäck- und Postwagen',
     since: 1900,
@@ -144,6 +156,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'post',
+    shape: 'mail',
     mark: 'Post',
     name: 'Bahnpostwagen der Reichspost',
     since: 1875,

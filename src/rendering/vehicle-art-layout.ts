@@ -3,6 +3,12 @@ import { COUPLER_GAP, vehiclePoses } from '../simulation/track';
 
 export type VehicleArtKey =
   't3' | 'open' | 'g10' | 'g8' | 't11' | 'b3' | 'c3' | 'd3';
+const ART_WITH_BRAKE_CAB: VehicleArtKey[] = ['g10', 'b3', 'c3', 'd3'];
+
+export function artShowsBrakeCab(key: VehicleArtKey) {
+  return ART_WITH_BRAKE_CAB.includes(key);
+}
+
 type PixelPoint = { x: number; y: number };
 export type VehicleArtLayout = {
   frame: { x: number; y: number; width: number; height: number };

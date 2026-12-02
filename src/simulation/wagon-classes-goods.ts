@@ -1,9 +1,13 @@
 import type { WagonClass } from './wagon-classes';
 
-type Spec = Omit<WagonClass, 'group' | 'assumed'> & { assumed?: string[] };
+type Spec = Omit<WagonClass, 'group' | 'assumed' | 'model'> & {
+  assumed?: string[];
+  model?: string;
+};
 
 const goods = (spec: Spec): WagonClass => ({
   ...spec,
+  model: spec.model ?? `${spec.mark} · ${spec.name}`,
   group: 'Güter',
   assumed: spec.assumed ?? [],
 });
@@ -11,6 +15,7 @@ const goods = (spec: Spec): WagonClass => ({
 export const goodsWagons: WagonClass[] = [
   goods({
     key: 'g',
+    shape: 'covered',
     mark: 'G',
     name: 'Gedeckter Güterwagen',
     model: 'G · Gedeckter Verbandswagen',
@@ -27,6 +32,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'omk',
+    shape: 'open',
     mark: 'Omk',
     name: 'Offener Güterwagen, niedrige Bordwand',
     model: 'Om · Offener Verbandswagen',
@@ -42,6 +48,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'ommk',
+    shape: 'high-open',
     mark: 'Ommk',
     name: 'Offener Güterwagen, hohe Bordwand',
     since: 1913,
@@ -54,9 +61,11 @@ export const goodsWagons: WagonClass[] = [
     withCab: { length: 9.8, weight: 10.8, assumed: ['Eigengewicht'] },
     info: 'Verbandsbauart A10 mit 20 t Ladegewicht für Massengut, ab 1913 in über 200.000 Stück gebaut. Ab 1921 als Om bezeichnet.',
     assumed: ['Eigengewicht'],
+    load: { site: 'mine', commodity: 'Schotter', amount: 20, duration: 120 },
   }),
   goods({
     key: 'ot',
+    shape: 'hopper',
     mark: 'Ot',
     name: 'Selbstentladewagen',
     since: 1900,
@@ -68,9 +77,11 @@ export const goodsWagons: WagonClass[] = [
     cab: 'none',
     info: 'Entlädt Schüttgut über Bodenklappen ohne Schaufeln. Preußische Bauarten mit 16 oder 20 t Ladegewicht.',
     assumed: ['Gebaut ab', 'Länge über Puffer', 'Eigengewicht'],
+    load: { site: 'mine', commodity: 'Schotter', amount: 20, duration: 75 },
   }),
   goods({
     key: 'smlru',
+    shape: 'stake',
     mark: 'Sml (Ru)',
     name: 'Rungenwagen',
     since: 1913,
@@ -81,9 +92,11 @@ export const goodsWagons: WagonClass[] = [
     loads: ['Bretter', 'Schnittholz', 'Fahrzeuge', 'Stückgut'],
     cab: 'optional',
     info: 'Verbandsbauart A4 mit Rungen für Bretter und Schnittholz. Das Gattungszeichen R gilt erst ab 1914.',
+    load: { site: 'saw', commodity: 'Holz', amount: 14, duration: 150 },
   }),
   goods({
     key: 'sml',
+    shape: 'flat',
     mark: 'Sml',
     name: 'Schienenwagen, zweiachsig',
     since: 1910,
@@ -98,6 +111,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'ssml',
+    shape: 'flat',
     mark: 'SSml',
     name: 'Schienenwagen, vierachsig',
     since: 1913,
@@ -111,6 +125,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'hh',
+    shape: 'bolster',
     mark: 'HH',
     name: 'Langholzwagen (Drehschemelpaar)',
     since: 1910,
@@ -122,9 +137,11 @@ export const goodsWagons: WagonClass[] = [
     cab: 'optional',
     withCab: { length: 10.03, weight: 10, assumed: [] },
     info: 'Verbandsbauart A5. Zwei Wagen mit Drehschemeln tragen gemeinsam lange Stämme; als Paar mit HH bezeichnet, H erst ab 1924.',
+    load: { site: 'saw', commodity: 'Holz', amount: 15, duration: 180 },
   }),
   goods({
     key: 'v',
+    shape: 'slatted',
     mark: 'V',
     name: 'Verschlagwagen für Kleinvieh',
     since: 1910,
@@ -139,6 +156,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'kr',
+    shape: 'lidded',
     mark: 'Kr',
     name: 'Klappdeckelwagen',
     since: 1910,
@@ -153,6 +171,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'nm',
+    shape: 'refrigerated',
     mark: 'Nm',
     name: 'Kühlwagen',
     since: 1900,
@@ -167,6 +186,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'kessel',
+    shape: 'tank',
     mark: 'P',
     name: 'Kesselwagen (Privatwagen)',
     since: 1880,
@@ -181,6 +201,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'x',
+    shape: 'open',
     mark: 'X',
     name: 'Arbeitswagen',
     since: 1890,
@@ -195,6 +216,7 @@ export const goodsWagons: WagonClass[] = [
   }),
   goods({
     key: 'pwg',
+    shape: 'van',
     mark: 'Pwg',
     name: 'Packwagen für Güterzüge',
     since: 1913,
