@@ -1,6 +1,6 @@
 # Implementierter Stand
 
-Bildassets als WebP: Die 29 Kartenbilder unter `src/rendering/assets` (Fahrzeuge, Gebäude, Bäume, Waldstücke) sind von PNG auf verlustbehaftetes WebP mit Alpha umgestellt, Auflösung unverändert. Der Download sinkt von rund 60 MB auf 11 MB. `pnpm lint` weist PNG/JPEG unter `src/` ab (`scripts/check-assets.mjs`).
+Bildassets als WebP: Die 29 Kartenbilder unter `src/rendering/assets` (Fahrzeuge, Gebäude, Bäume, Waldstücke) sind von PNG auf verlustbehaftetes WebP mit Alpha umgestellt, Auflösung unverändert. Fahrzeug-, Baum- und Stellwerksbilder sind zusätzlich auf die beim stärksten Zoom (32×, Retina) sichtbare Auflösung verkleinert, die Seitenporträts auf 912 px Breite; Waldstücke und Werkhallen bleiben in voller Größe. Download von rund 60 MB auf 6 MB, Texturspeicher der Karte etwa halbiert. Bei Zoom 32 sind alte und neue Bilder im Browservergleich praktisch gleich. `tests/unit/art-resolution.test.ts` prüft, dass die Fahrzeugausschnitte im Originalpixelraum liegen. `pnpm lint` weist PNG/JPEG unter `src/` ab (`scripts/check-assets.mjs`).
 
 Dokumentation (#19): README auf eine kompakte technische Übersicht mit Voraussetzungen, Installation, Start, Build, Tests, Projektstruktur und Badges (Pages-Workflow, Release, Technik) reduziert. Die Spiel- und Bedienungserklärungen stehen jetzt gegliedert in [docs/SPIELANLEITUNG.md](SPIELANLEITUNG.md); veraltete Hinweise zu Spielstandmigrationen entfallen.
 

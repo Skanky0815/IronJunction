@@ -16,7 +16,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Metrische Einheiten (m, s, kg; Fahrzeugdaten ausdrücklich in t, kW, kN, km/h). Bewegung ausschließlich in m/s.
 - Automatische Dienste (G8.1, T11) benutzen dieselben Commands und Sperrprüfungen wie der Spieler.
 - Sicherheit: Reservierungen atomar erwerben, erst nach der letzten Fahrzeugkante freigeben. Normales Anhalten mit Betriebsbremsung; Soforthalte nur als Fehler-Sicherung.
-- Bildassets liegen unter `src/rendering/assets` und werden nur als WebP eingebunden (verlustbehaftet, Alpha erhalten, z. B. `cwebp -q 86 -alpha_q 100 -m 6 -sharp_yuv`). Auflösung beim Umwandeln beibehalten, weil Bildausschnitte und Messpunkte in Bildpixeln angegeben sind. Kein PNG/JPEG in `src/`; `pnpm lint` prüft das. Was ohne Bild darstellbar ist, wird prozedural gezeichnet; fehlende Bilder fallen auf die prozedurale Darstellung zurück. Keine Webfonts.
+- Bildassets liegen unter `src/rendering/assets` und werden nur als WebP eingebunden (verlustbehaftet, Alpha erhalten, z. B. `cwebp -q 86 -alpha_q 100 -m 6 -sharp_yuv`). Kartenbilder werden auf höchstens 64 px je Meter verkleinert (stärkster Zoom 32 × Pixeldichte 2, plus 10 % Reserve); der Faktor steht im Dateinamen (`name@0.4x.webp`), Pixi liest ihn als `resolution`, sodass Bildausschnitte und Messpunkte in Originalpixeln gültig bleiben. Den Zoom dafür nicht begrenzen. Kein PNG/JPEG in `src/`; `pnpm lint` prüft das. Was ohne Bild darstellbar ist, wird prozedural gezeichnet; fehlende Bilder fallen auf die prozedurale Darstellung zurück. Keine Webfonts.
 
 ## Spielstand
 
