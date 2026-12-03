@@ -1,5 +1,4 @@
 import type {
-  Network,
   Portal,
   GameState,
   LineBlockState,
@@ -36,17 +35,6 @@ export const LINES = {
 export type LineId = keyof typeof LINES;
 export function homeSignalOf(portal: Portal) {
   return LINES[portal.lineId as LineId].homeSignal;
-}
-export function lineEdgesFrom(portal: Portal): string[] {
-  const edges = LINES[portal.lineId as LineId].edges as readonly string[];
-  const start = portal.position.edgeId;
-  return [start, ...edges.filter((edge) => edge !== start)];
-}
-export function homeEdgeOf(network: Network, portal: Portal) {
-  const id = homeSignalOf(portal);
-  const signal = network.signals.find((sig) => sig.id === id);
-  if (!signal) throw Error(`Einfahrsignal ${id} fehlt.`);
-  return signal.position.edgeId;
 }
 export type LineDirection = LineBlockState['direction'];
 export type LineStatus = {

@@ -18,9 +18,9 @@ import {
 } from './train-services';
 import { locate } from './track';
 import { exchangeMail, PASSENGER_POST } from './passenger-post';
-import { stopBoard } from './stop-markers';
 import { atExit, exitGoal, offstageAt, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
+import { platformStop } from './station-stops';
 import { serviceEntry, serviceExit } from './service-portals';
 import { neighbourOf } from './neighbours';
 import {
@@ -186,8 +186,7 @@ function beginPassengerVisit(
   approachSignal(s, c, p, who(s, p), homeSignalOf(portalById(s.network, side)));
 }
 function platformStopFor(s: GameState, p: Passenger) {
-  const direction = p.direction === 'westbound' ? -1 : 1;
-  return stopBoard(s.network, 'g1', direction, ['stop'])!.position.distance;
+  return platformStop(s.network, p.direction === 'westbound' ? -1 : 1).distance;
 }
 function arriveAtPlatform(
   s: GameState,

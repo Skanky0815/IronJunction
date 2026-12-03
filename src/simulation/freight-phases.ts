@@ -1,10 +1,9 @@
-import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { deliverToNeighbour } from './economy-wagons';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
-import { stopBoard } from './stop-markers';
 import { atExit, exitGoal } from './portals';
+import * as stops from './station-stops';
 import { serviceEntry } from './service-portals';
 import { homeSignalOf } from './line-blocks';
 import { trainLabel } from './train-numbers';
@@ -36,7 +35,7 @@ type Front = ReturnType<typeof locate>;
 export const OUTBOUND_TRACK_BLOCKED =
   'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.';
 function deliveryStop(s: GameState): number {
-  return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
+  return stops.deliveryStop(s.network).distance;
 }
 export function transferPortal(s: GameState) {
   return serviceEntry(s.network, 'freight', 'west');
@@ -99,11 +98,10 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   freightPhase(s, 'clearingWest');
 }
 function westClearStop(s: GameState) {
-  const { position } = s.network.signals.find((sig) => sig.id === 'SpDw')!;
-  return position.distance - position.direction * SIGNAL_STOP_DISTANCE;
+  return stops.westClearStop(s.network).distance;
 }
 function runAroundStop(s: GameState) {
-  return stopBoard(s.network, 'g1', 1, ['stop'])!.position.distance;
+  return stops.runAroundStop(s.network).distance;
 }
 function atStop(p: Front, edgeId: string, distance: number) {
   return p.edgeId === edgeId && Math.abs(p.distance - distance) < 0.1;

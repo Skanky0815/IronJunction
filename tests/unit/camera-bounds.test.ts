@@ -106,7 +106,6 @@ it('versteckt auch ein drittes Portal im Norden ohne Codeänderung', () => {
       direction: 1,
     },
     zone: 220,
-    heading: 'west',
     lineId: 'west',
     link: { kind: 'scene', sceneId: 'nordhafen', portalId: 'south' },
   });

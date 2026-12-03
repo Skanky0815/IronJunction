@@ -24,8 +24,7 @@ function renamedPortals() {
   for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
   applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  for (const portal of s.network.portals)
-    portal.id = `portal-${portal.heading}`;
+  for (const portal of s.network.portals) portal.id = `portal-${portal.id}`;
   for (const line of Object.values(serviceLines))
     line.ends = { west: 'portal-west', east: 'portal-east' };
   return s;
