@@ -6,6 +6,7 @@ import { Tabs } from '../common/Tabs';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
 import { FirstSteps } from '../handbook/FirstSteps';
+import { StatusChapter } from '../handbook/StatusChapter';
 import type { AppCtx } from './derive';
 
 function HandbookSteps() {
@@ -89,12 +90,14 @@ const CHAPTERS = [
   ['start', 'Erste Schritte'],
   ['fahrzeuge', 'Fahrzeuge'],
   ['stellwerk', 'Stellwerk'],
+  ['stand', 'Stand'],
 ] as const;
 type Chapter = (typeof CHAPTERS)[number][0];
 
 function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   if (chapter === 'start') return <StartChapter ctx={ctx} />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
+  if (chapter === 'stand') return <StatusChapter />;
   return <InterlockingChapter />;
 }
 

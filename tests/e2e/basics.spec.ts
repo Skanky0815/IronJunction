@@ -424,6 +424,17 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   await expect(vehicles).toContainText(
     'unter „Optionen“ im Abschnitt „Tastatur“',
   );
+  await page
+    .getByRole('dialog', { name: 'Handbuch', exact: true })
+    .getByRole('tab', { name: 'Stand', exact: true })
+    .click();
+  const status = page.getByTestId('handbook-status');
+  await expect(
+    status.getByRole('heading', { name: 'Bewusste Grenzen', exact: true }),
+  ).toBeVisible();
+  await expect(status.locator('b', { hasText: 'Falkenried' })).toBeVisible();
+  await expect(status).not.toContainText('**');
+  await expect(status).not.toContainText('## ');
 });
 
 test('vehicle catalog dialog shows groups, details and brake cab variants', async ({

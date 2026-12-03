@@ -6,7 +6,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - `docs/STELLWERK.md`: Bedienung und Regeln der Stellwerke aus Spielersicht.
 - `docs/adr/`: Begründungen getroffener Designentscheidungen.
 - `docs/HISTORICAL_REFERENCE.md`: Quellen und bewusste Vereinfachungen (Preußen um 1920).
-- `docs/STATUS.md`: aktueller Umsetzungsstand.
+- `docs/STATUS.md`: Stand des Spiels für Spieler, im Spiel als Handbuchkapitel „Stand“ sichtbar.
 
 ## Architektur
 
@@ -33,7 +33,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 - Simulationslogik und Invarianten (keine Überlappungen, keine Positionssprünge, gültige Übergänge, vollständiger Fahrzeugbestand) in Vitest prüfen (`tests/unit`, `tests/integration`).
 - Playwright (`tests/e2e`) prüft nur Bedienung, Verdrahtung UI → Command und Darstellung. Keine langen Fahrten abwarten: Ausgangszustände über `loadScenario` mit Szenarien aus `tests/helpers/scenarios.ts` herstellen.
-- Vor Abschluss: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. `docs/STATUS.md` und betroffene Dokumentation aktuell halten.
+- Vor Abschluss: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation aktuell halten. `docs/STATUS.md` beschreibt nur, was das Spiel heute kann und welche Grenzen bewusst gesetzt sind, ohne Dateipfade, Issue-Nummern oder Versionsverlauf; Änderungen überarbeiten die passende Stelle, statt Absätze anzuhängen. Der Verlauf steht in Commits und Issues.
 
 ## Umfang
 
