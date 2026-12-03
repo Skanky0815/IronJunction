@@ -4,7 +4,10 @@ import type {
   ServiceId,
   ThroughTraffic,
   TrainCategory,
+  TravelDirection,
 } from '../shared/types';
+import { exitPortal } from './portals';
+import { neighbourOf } from './neighbours';
 import { serviceLines } from './train-services';
 
 export type PlannedTrain = {
@@ -12,7 +15,8 @@ export type PlannedTrain = {
   category: TrainCategory;
   number: number;
   due: number;
-  to: 'Westhafen' | 'Lindenau';
+  heading: TravelDirection;
+  to: string;
   plannedArrival: number;
   plannedDeparture: number | null;
 };
@@ -27,18 +31,20 @@ function westFirst(t: Regular) {
 }
 
 function plannedRun(
+  s: GameState,
   service: RegularService,
   due: number,
-  west: boolean,
+  heading: TravelDirection,
 ): PlannedTrain {
   const line = serviceLines[service];
-  const plannedArrival = due + line.runIn[west ? 'west' : 'east'];
+  const plannedArrival = due + line.runIn[heading];
   return {
     service,
     category: line.category,
     number: 0,
     due,
-    to: west ? 'Westhafen' : 'Lindenau',
+    heading,
+    to: neighbourOf(s.network, exitPortal(s.network, heading).lineId).name,
     plannedArrival,
     plannedDeparture: line.dwell === null ? null : plannedArrival + line.dwell,
   };
@@ -51,7 +57,9 @@ function regularRuns(s: GameState, service: RegularService, until: number) {
   const west = westFirst(t);
   for (let k = 0, due = t.nextDue; due <= until; k++, due += t.interval)
     if (due > s.time)
-      runs.push(plannedRun(service, due, west === (k % 2 === 0)));
+      runs.push(
+        plannedRun(s, service, due, west === (k % 2 === 0) ? 'west' : 'east'),
+      );
   return runs;
 }
 
@@ -65,7 +73,7 @@ function numberRuns(
   for (const run of runs) {
     const runDay = Math.floor(run.due / 86400);
     if (runDay !== day) [day, count] = [runDay, 0];
-    const west = run.to === 'Westhafen';
+    const west = run.heading === 'west';
     if (west) count++;
     run.number = serviceLines[service].numberBase + 2 * count + (west ? 0 : 1);
   }

@@ -72,7 +72,7 @@ function LineBlockFields({
   const ids = (Object.keys(LINES) as LineId[]).filter(
     (id) =>
       LINES[id].interlockingId === box.id &&
-      state.network.edges[LINES[id].edgeId],
+      state.network.portals.some((p) => p.lineId === id),
   );
   return ids.map((id) => (
     <LineBlockField

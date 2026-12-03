@@ -1,14 +1,24 @@
-import type { GameState, LineBlockState } from '../shared/types';
+import type { GameState, LineBlockState, Network } from '../shared/types';
+import { portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
 
 type Neighbour = { name: string; tracks: number; dwell: number };
 
-export const NEIGHBOURS: Record<LineBlockState['id'], Neighbour> = {
-  west: { name: 'Westhafen', tracks: 3, dwell: 480 },
-  east: { name: 'Lindenau', tracks: 2, dwell: 600 },
+export const NEIGHBOURS: Record<string, Neighbour> = {
+  westhafen: { name: 'Westhafen', tracks: 3, dwell: 480 },
+  lindenau: { name: 'Lindenau', tracks: 2, dwell: 600 },
 };
+
+export function neighbourOf(network: Network, lineId: string): Neighbour {
+  const { link } = portalOfLine(network, lineId);
+  if (link.kind !== 'virtual')
+    throw Error(`Szene ${link.sceneId} ist noch nicht angebunden.`);
+  const neighbour = NEIGHBOURS[link.neighbourId];
+  if (!neighbour) throw Error(`Unbekannter Nachbar ${link.neighbourId}.`);
+  return neighbour;
+}
 
 export function trainName(s: GameState, consistId: string) {
   const c = s.consists.find((c) => c.id === consistId);
@@ -37,7 +47,7 @@ export function neighbourRefusal(
   consistId: string,
 ) {
   if (line.accepted.includes(consistId)) return null;
-  const n = NEIGHBOURS[line.id];
+  const n = neighbourOf(s.network, line.id);
   if (neighbourLoad(line, s.time) < n.tracks) return null;
   const who = s.consists.some((c) => c.id === consistId)
     ? trainName(s, consistId)
@@ -53,7 +63,7 @@ export function acceptTrain(
   if (line.accepted.includes(consistId)) return null;
   if (!s.consists.some((c) => c.id === consistId)) return null;
   line.accepted.push(consistId);
-  return `Zugmeldung: Falkenried bietet ${trainName(s, consistId)} an, ${NEIGHBOURS[line.id].name} nimmt an.`;
+  return `Zugmeldung: Falkenried bietet ${trainName(s, consistId)} an, ${neighbourOf(s.network, line.id).name} nimmt an.`;
 }
 
 export function arriveAtNeighbour(
@@ -63,8 +73,9 @@ export function arriveAtNeighbour(
 ) {
   const label = trainName(s, consistId);
   line.accepted = line.accepted.filter((id) => id !== consistId);
-  line.arrivals.push({ label, until: s.time + NEIGHBOURS[line.id].dwell });
-  return `Rückmeldung: ${label} in ${NEIGHBOURS[line.id].name} angekommen.`;
+  const n = neighbourOf(s.network, line.id);
+  line.arrivals.push({ label, until: s.time + n.dwell });
+  return `Rückmeldung: ${label} in ${n.name} angekommen.`;
 }
 
 function bound(

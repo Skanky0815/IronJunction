@@ -4,6 +4,9 @@ import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
+import { offstageAt, portalById, withinZone } from './portals';
+import { LINES } from './line-blocks';
+import type { LineId } from './line-blocks';
 import {
   lineStatus,
   lineState,
@@ -40,17 +43,20 @@ export function trafficWait(
   if (t.waitReason !== message) emit(s, `${label} wartet: ${message}`);
   t.waitReason = message;
 }
-export const TRAFFIC_BOUNDARY_ZONE = 220;
-export function entryBlock(s: GameState, side: 'east' | 'west') {
-  const edgeId = side === 'east' ? 'approachEast' : 'lead';
-  return blockAt(s.network, edgeId, s.network.edges[edgeId].geometry.length);
+function lineOf(s: GameState, portalId: string) {
+  return portalById(s.network, portalId).lineId as LineId;
 }
-export function entryClear(s: GameState, side: 'east' | 'west') {
-  const block = entryBlock(s, side);
-  if (!block) throw Error(`Kein Streckenblock an der Grenze ${side}.`);
-  if (blockState(s, block) !== 'free' || lineState(s, side).returning)
+export function entryBlock(s: GameState, portalId: string) {
+  const { edgeId, distance } = portalById(s.network, portalId).position;
+  return blockAt(s.network, edgeId, distance);
+}
+export function entryClear(s: GameState, portalId: string) {
+  const block = entryBlock(s, portalId);
+  if (!block) throw Error(`Kein Streckenblock am Portal ${portalId}.`);
+  const line = lineOf(s, portalId);
+  if (blockState(s, block) !== 'free' || lineState(s, line).returning)
     return false;
-  const status = lineStatus(s, side);
+  const status = lineStatus(s, line);
   return (
     status.direction === 'inbound' ||
     (!status.consistIds.length && !status.routeIds.length)
@@ -64,28 +70,25 @@ function serviceName(s: GameState, c: Consist) {
     trainLabel(c.train) || (service ? SERVICE_NAMES[service] : 'Übergabelok')
   );
 }
-export function entryWaitReason(
-  s: GameState,
-  side: 'east' | 'west',
-  c?: Consist,
-) {
+export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
   const conflict = c && entryConflict(s, c);
   if (conflict) return conflictReason(s, conflict);
+  const line = lineOf(s, portalId);
   return (
-    linePermissionConflict(s, side, 'inbound') ??
-    `${side === 'east' ? 'Östliche' : 'Westliche'} Strecke ist noch belegt oder reserviert.`
+    linePermissionConflict(s, line, 'inbound') ??
+    `${LINES[line].name} ist noch belegt oder reserviert.`
   );
 }
-export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
-  if (!entryClear(s, side) || entryConflict(s, c)) return false;
-  const permission = takeInboundPermission(s, side);
+export function enterTraffic(s: GameState, c: Consist, portalId: string) {
+  if (!entryClear(s, portalId) || entryConflict(s, c)) return false;
+  const portal = portalById(s.network, portalId);
+  const permission = takeInboundPermission(s, portal.lineId as LineId);
   if (permission) emit(s, permission);
   delete c.offstage;
   delete c.plan;
-  c.path = [
-    { edgeId: side === 'east' ? 'approachEast' : 'lead', direction: -1 },
-  ];
-  c.head = 130;
+  const start = offstageAt(portal);
+  c.path = start.path;
+  c.head = start.head;
   c.target = null;
   c.speed = 0;
   c.acceleration = 0;
@@ -95,25 +98,19 @@ export function enterTraffic(s: GameState, c: Consist, side: 'east' | 'west') {
     if (s.vehicles[id].kind === 'locomotive') s.vehicles[id].facing = 1;
   return true;
 }
-export function archiveTraffic(
-  s: GameState,
-  c: Consist,
-  side: 'east' | 'west',
-) {
+export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
   if (
     c.target !== null ||
     c.speed !== 0 ||
     s.reservations.some((r) => r.consistId === c.id)
   )
     return false;
-  const edgeId = side === 'east' ? 'approachEast' : 'lead',
-    limit = s.network.edges[edgeId].geometry.length - TRAFFIC_BOUNDARY_ZONE;
+  const portal = portalById(s.network, portalId);
   const parts = occupancy(s).filter((o) => o.consistId === c.id);
-  if (!parts.length || parts.some((o) => o.edgeId !== edgeId || o.low < limit))
-    return false;
-  c.offstage = side;
+  if (!parts.length || parts.some((o) => !withinZone(portal, o))) return false;
+  c.offstage = portalId;
   delete c.plan;
-  startReturn(s, side, c.id);
+  startReturn(s, portal.lineId as LineId, c.id);
   return true;
 }
 export function releaseTraffic(s: GameState, c: Consist) {

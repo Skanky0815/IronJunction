@@ -1,4 +1,5 @@
-import type { Network, Point, Portal } from '../shared/types';
+import type { Network, Point, Portal, TravelDirection } from '../shared/types';
+import { stopBoard } from './stop-markers';
 
 const EPS = 1e-6;
 
@@ -41,4 +42,78 @@ export function portalIssues(network: Network, lineIds: string[]) {
     if (portal.zone <= 0) issues.push(`Portal ${portal.id}: ungültige Zone.`);
   }
   return issues;
+}
+
+export function portalById(network: Network, id: string): Portal {
+  const portal = network.portals.find((p) => p.id === id);
+  if (!portal) throw Error(`Unbekanntes Portal ${id}.`);
+  return portal;
+}
+
+export function exitPortal(network: Network, heading: TravelDirection) {
+  const portal = network.portals.find((p) => p.heading === heading);
+  if (!portal) throw Error(`Kein Portal in Richtung ${heading}.`);
+  return portal;
+}
+
+export function entryPortal(network: Network, heading: TravelDirection) {
+  return exitPortal(network, heading === 'west' ? 'east' : 'west');
+}
+
+export function inward(portal: Portal): 1 | -1 {
+  return portal.position.direction === 1 ? -1 : 1;
+}
+
+export function zoneStart(portal: Portal) {
+  return portal.position.distance - portal.position.direction * portal.zone;
+}
+
+export function withinZone(
+  portal: Portal,
+  part: { edgeId: string; low: number; high: number },
+) {
+  if (part.edgeId !== portal.position.edgeId) return false;
+  return portal.position.direction === 1
+    ? part.low >= zoneStart(portal) - 1e-6
+    : part.high <= zoneStart(portal) + 1e-6;
+}
+
+export function portalOfLine(network: Network, lineId: string) {
+  const portal = network.portals.find((p) => p.lineId === lineId);
+  if (!portal) throw Error(`Kein Portal für Strecke ${lineId}.`);
+  return portal;
+}
+
+export const ENTRY_HEAD = 130;
+
+export function travelOf(
+  direction: 'westbound' | 'eastbound',
+): TravelDirection {
+  return direction === 'westbound' ? 'west' : 'east';
+}
+
+export function offstageAt(portal: Portal) {
+  return {
+    offstage: portal.id,
+    path: [{ edgeId: portal.position.edgeId, direction: inward(portal) }],
+    head: Math.min(ENTRY_HEAD, portal.zone),
+  };
+}
+
+export function exitGoal(network: Network, portal: Portal) {
+  const { edgeId, direction } = portal.position;
+  const board = stopBoard(network, edgeId, direction, ['stop']);
+  if (!board) throw Error(`Portal ${portal.id} ohne Streckengrenze.`);
+  return { edgeId, distance: board.position.distance };
+}
+
+export function atExit(
+  network: Network,
+  portal: Portal,
+  front: { edgeId: string; distance: number },
+) {
+  const goal = exitGoal(network, portal);
+  return (
+    front.edgeId === goal.edgeId && Math.abs(front.distance - goal.distance) < 1
+  );
 }

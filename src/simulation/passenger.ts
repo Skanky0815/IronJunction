@@ -20,6 +20,17 @@ import { locate } from './track';
 import { exchangeMail, PASSENGER_POST } from './passenger-post';
 import { stopBoard } from './stop-markers';
 import {
+  atExit,
+  entryPortal,
+  exitGoal,
+  exitPortal,
+  offstageAt,
+  portalById,
+  travelOf,
+} from './portals';
+import { homeSignalOf } from './line-blocks';
+import { neighbourOf } from './neighbours';
+import {
   approachSignal,
   archiveTraffic,
   dispatchTraffic,
@@ -62,11 +73,9 @@ function createPassengerTrain(
   });
   s.consists.push({
     id: 'personenzug',
-    offstage: 'east',
+    ...offstageAt(entryPortal(s.network, 'west')),
     movementMode: 'train',
     vehicleIds: [locomotive.id, ...PASSENGER_COACHES, PASSENGER_POST],
-    path: [{ edgeId: 'approachEast', direction: -1 }],
-    head: 130,
     target: null,
     speed: 0,
     acceleration: 0,
@@ -141,19 +150,22 @@ function passengerCooledDown(p: Passenger, dt: number) {
   p.cooldown = 2;
   return true;
 }
+function destinationOf(s: GameState, p: Passenger) {
+  return neighbourOf(
+    s.network,
+    exitPortal(s.network, travelOf(p.direction)).lineId,
+  ).name;
+}
 function announcePassenger(s: GameState, p: Passenger, c: Consist) {
   if (c.train) return;
-  const direction = p.direction === 'westbound' ? 'west' : 'east';
+  const direction = travelOf(p.direction);
   announceTrain(s, 'passenger', c, direction, p.nextDue);
-  emit(
-    s,
-    `${who(s, p)} nach ${direction === 'west' ? 'Westhafen' : 'Lindenau'} angeboten.`,
-  );
+  emit(s, `${who(s, p)} nach ${destinationOf(s, p)} angeboten.`);
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
   announcePassenger(s, p, c);
-  const side = p.direction === 'westbound' ? 'east' : 'west';
+  const side = entryPortal(s.network, travelOf(p.direction)).id;
   const reason = precedenceReason(s, 'passenger');
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
@@ -166,20 +178,19 @@ function beginPassengerVisit(
   s: GameState,
   p: Passenger,
   c: Consist,
-  side: 'east' | 'west',
+  side: string,
 ) {
   c.vehicleIds = [p.locomotiveId, ...PASSENGER_COACHES, PASSENGER_POST];
   replenish(s.vehicles[p.locomotiveId]);
   for (const id of c.vehicleIds)
-    s.vehicles[id].destination =
-      p.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
+    s.vehicles[id].destination = destinationOf(s, p);
   p.visit++;
   p.nextDue = nextSlot(p.nextDue, p.interval, s.time);
   setPhase(s, p, 'atSignal');
   enterPlatform(s, p, c, platformStopFor(s, p));
   if (c.target !== null) return;
   setPhase(s, p, 'approaching');
-  approachSignal(s, c, p, who(s, p), side === 'east' ? 'N' : 'V');
+  approachSignal(s, c, p, who(s, p), homeSignalOf(portalById(s.network, side)));
 }
 function platformStopFor(s: GameState, p: Passenger) {
   const direction = p.direction === 'westbound' ? -1 : 1;
@@ -211,9 +222,8 @@ function approachHomeSignal(
   c: Consist,
   front: Front,
 ) {
-  const signal = s.network.signals.find(
-    (sig) => sig.id === (p.direction === 'westbound' ? 'N' : 'V'),
-  )!;
+  const home = homeSignalOf(entryPortal(s.network, travelOf(p.direction)));
+  const signal = s.network.signals.find((sig) => sig.id === home)!;
   const before =
     signal.position.distance - signal.position.direction * SIGNAL_STOP_DISTANCE;
   if (
@@ -247,15 +257,14 @@ function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   c.status = 'Außerhalb · nächste Personenzugfahrt';
 }
 function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
-  const side = p.direction === 'westbound' ? 'west' : 'east',
-    edgeId = side === 'west' ? 'lead' : 'approachEast',
-    lineEnd = stopBoard(s.network, edgeId, 1, ['stop'])!.position.distance;
-  if (front.edgeId !== edgeId || front.distance < lineEnd - 1) {
-    dispatchTraffic(s, c, p, who(s, p), edgeId, lineEnd, 'train');
+  const portal = exitPortal(s.network, travelOf(p.direction));
+  const goal = exitGoal(s.network, portal);
+  if (!atExit(s.network, portal, front)) {
+    dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train');
     if (c.target !== null) recordDeparture(s, 'passenger', c);
     return;
   }
-  if (!archiveTraffic(s, c, side)) {
+  if (!archiveTraffic(s, c, portal.id)) {
     trafficWait(
       s,
       p,

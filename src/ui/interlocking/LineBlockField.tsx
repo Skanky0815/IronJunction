@@ -2,7 +2,7 @@ import type { Command, GameState } from '../../shared/types';
 import { LINES, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
-import { NEIGHBOURS, neighbourLoad } from '../../simulation/neighbours';
+import { neighbourLoad, neighbourOf } from '../../simulation/neighbours';
 
 const LINE_STATE_TEXT = {
   free: 'frei',
@@ -24,7 +24,7 @@ function lineLamp(line: LineStatus) {
 
 function neighbourText(state: GameState, id: LineId) {
   const line = state.lineBlocks.find((l) => l.id === id)!;
-  const n = NEIGHBOURS[id];
+  const n = neighbourOf(state.network, id);
   return `${n.name}: ${neighbourLoad(line, state.time)}/${n.tracks} Gleise belegt`;
 }
 
@@ -38,7 +38,7 @@ function lineDetail(
   const trains = line.returning ? [line.returning.consistId] : line.consistIds;
   return [
     `${LINES[id].name}: ${LINE_STATE_TEXT[line.state]}`,
-    `Erlaubnis: ${outbound ? `Ausfahrt nach ${LINES[id].neighbour}` : `Einfahrt aus ${LINES[id].neighbour}`}`,
+    `Erlaubnis: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
     trains.length ? `Zug: ${occupantsLabel(state, trains)}` : null,
     line.returning ? `Rückblock in ${clock(rest)}` : null,
     neighbourText(state, id),
@@ -47,21 +47,25 @@ function lineDetail(
     .join(' · ');
 }
 
-function LinePermissionButton({
-  id,
-  line,
-  command,
-}: {
+type PermissionProps = {
   id: LineId;
+  neighbour: string;
   line: LineStatus;
   command: CommandFn;
-}) {
+};
+
+function LinePermissionButton({
+  id,
+  neighbour,
+  line,
+  command,
+}: PermissionProps) {
   const outbound = line.direction === 'outbound';
   return (
     <button
       type="button"
       className="line-permission"
-      aria-label={`Erlaubnis für ${outbound ? 'Einfahrt aus' : 'Ausfahrt nach'} ${LINES[id].neighbour} anfragen`}
+      aria-label={`Erlaubnis für ${outbound ? 'Einfahrt aus' : 'Ausfahrt nach'} ${neighbour} anfragen`}
       title="Erlaubnis beim Nachbarbahnhof anfragen (wird erteilt, wenn die Strecke frei ist; Züge nimmt der Nachbar nur mit freiem Gleis an)"
       disabled={line.state !== 'free'}
       onClick={() =>
@@ -91,19 +95,17 @@ function ReturnClock({ rest }: { rest: number }) {
   );
 }
 
-export function LineBlockField({
-  state,
-  id,
-  command,
-  onHover,
-}: {
+type FieldProps = {
   state: GameState;
   id: LineId;
   command: CommandFn;
   onHover: (blockId: string | null) => void;
-}) {
+};
+
+export function LineBlockField({ state, id, command, onHover }: FieldProps) {
   const line = lineStatus(state, id);
   const rest = returnRest(state, line);
+  const neighbour = neighbourOf(state.network, id).name;
   return (
     <span
       className={`line-block track-lamp is-${lineLamp(line)}`}
@@ -115,9 +117,9 @@ export function LineBlockField({
       onPointerLeave={() => onHover(null)}
     >
       <i aria-hidden="true" />
-      {line.direction === 'outbound' ? '⇢' : '⇠'} {LINES[id].neighbour}
+      {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
       {line.returning && <ReturnClock rest={rest} />}
-      <LinePermissionButton id={id} line={line} command={command} />
+      <LinePermissionButton {...{ id, neighbour, line, command }} />
     </span>
   );
 }

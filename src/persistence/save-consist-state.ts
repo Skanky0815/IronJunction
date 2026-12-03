@@ -3,6 +3,7 @@ import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
+import { portalById, withinZone } from '../simulation/portals';
 import { validTrainRun } from '../simulation/train-numbers';
 
 type SignalWait = NonNullable<Consist['signalWait']>;
@@ -15,7 +16,7 @@ function serviceConsists(s: GameState) {
 
 function invalidOffstage(s: GameState, c: Consist) {
   return (
-    !['east', 'west'].includes(c.offstage!) ||
+    !s.network.portals.some((p) => p.id === c.offstage) ||
     c.target !== null ||
     c.speed !== 0 ||
     c.acceleration !== 0 ||
@@ -31,15 +32,9 @@ function validateOffstage(s: GameState, c: Consist) {
   if (c.offstage === undefined) return;
   if (invalidOffstage(s, c))
     throw Error('Ungültiger Verband außerhalb der Betriebsstelle.');
-  const edgeId = c.offstage === 'east' ? 'approachEast' : 'lead';
+  const portal = portalById(s.network, c.offstage);
   const parts = occupancy({ ...s, consists: [{ ...c, offstage: undefined }] });
-  if (
-    parts.some(
-      (o) =>
-        o.edgeId !== edgeId ||
-        o.low < s.network.edges[edgeId].geometry.length - 220,
-    )
-  )
+  if (parts.some((o) => !withinZone(portal, o)))
     throw Error('Außengrenze noch nicht vollständig geräumt.');
   if (!serviceConsists(s).length) throw Error('Unbekannter externer Verband.');
 }

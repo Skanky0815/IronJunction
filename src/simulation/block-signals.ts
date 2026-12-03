@@ -1,15 +1,15 @@
 import type { GameState, RouteReservation, Signal } from '../shared/types';
 import { blockAt, blockTouches } from './blocks';
 import { occupantsLabel, routeLabel } from './labels';
-import { lineState } from './line-blocks';
+import { LINES, lineState } from './line-blocks';
 import type { LineDirection, LineId } from './line-blocks';
 import { occupancy } from './track';
 
-const LINE_EDGES: Record<string, LineId> = {
-  approachEast: 'east',
-  east: 'east',
-  lead: 'west',
-};
+function lineOfEdge(edgeId: string) {
+  return (Object.keys(LINES) as LineId[]).find((id) =>
+    (LINES[id].edges as readonly string[]).includes(edgeId),
+  );
+}
 
 export function blockPostState(s: GameState, postId: string) {
   return s.blockPosts?.find((p) => p.id === postId);
@@ -57,7 +57,7 @@ export function blockSignalReason(
   const post = blockPostState(s, signal.blockPost!);
   if (post && !post.automatic && !signal.enabled)
     return `Blocksignal ${signal.id}: Blockstelle ${post.id} bedient von Hand, Hebel auf Halt.`;
-  const line = LINE_EDGES[signal.position.edgeId];
+  const line = lineOfEdge(signal.position.edgeId);
   if (line && direction(signal) === 'outbound' && lineState(s, line).returning)
     return `Blocksignal ${signal.id}: Rückblock steht noch aus.`;
   return occupiedReason(s, signal, consistId);
@@ -76,7 +76,7 @@ function authorizingReservation(s: GameState, signal: Signal) {
 export function blockSignalAspect(s: GameState, signal: Signal) {
   const holder = authorizingReservation(s, signal);
   if (blockSignalReason(s, signal, holder?.consistId)) return 'halt' as const;
-  const line = LINE_EDGES[signal.position.edgeId];
+  const line = lineOfEdge(signal.position.edgeId);
   if (!holder && line && lineState(s, line).direction !== direction(signal))
     return 'halt' as const;
   return 'proceed' as const;

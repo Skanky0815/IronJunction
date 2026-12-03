@@ -1,4 +1,4 @@
-import { NEIGHBOURS } from '../simulation/neighbours';
+import { neighbourOf } from '../simulation/neighbours';
 import type {
   Consist,
   GameState,
@@ -18,7 +18,7 @@ import { brakingDistance, speedLimit } from '../simulation/motion';
 import { reservationTemplate, shape } from './save-shape';
 
 function invalidNeighbour(s: GameState, line: LineBlockState) {
-  const n = NEIGHBOURS[line.id];
+  const n = neighbourOf(s.network, line.id);
   return (
     !Array.isArray(line.accepted) ||
     !Array.isArray(line.arrivals) ||

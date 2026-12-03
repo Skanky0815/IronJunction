@@ -26,7 +26,9 @@ import {
   freightWaiting,
   freightWho,
   OUTBOUND_TRACK_BLOCKED,
+  transferPortal,
 } from './freight-phases';
+import { offstageAt } from './portals';
 
 export { freightLabels } from './freight-phases';
 type Freight = NonNullable<GameState['freight']>;
@@ -96,11 +98,9 @@ function addTransferTrain(
 ) {
   s.consists.push({
     id: 'uebergabe',
-    offstage: 'east',
+    ...offstageAt(transferPortal(s)),
     movementMode: 'train',
     vehicleIds: [locomotiveId, ...incomingIds],
-    path: [{ edgeId: 'approachEast', direction: -1 }],
-    head: 130,
     target: null,
     speed: 0,
     acceleration: 0,
@@ -246,8 +246,9 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     return false;
   }
   const reason = precedenceReason(s, 'freight');
-  if (reason || !entryClear(s, 'east') || !enterTraffic(s, c, 'east')) {
-    freightWaiting(s, reason ?? entryWaitReason(s, 'east', c));
+  const side = transferPortal(s).id;
+  if (reason || !entryClear(s, side) || !enterTraffic(s, c, side)) {
+    freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return false;
   }
   admitted(s, 'freight');
@@ -265,8 +266,9 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
     emit(s, `${freightWho(s)} aus Lindenau angeboten.`);
   }
   const reason = precedenceReason(s, 'freight');
-  if (reason || !enterTraffic(s, c, 'east')) {
-    freightWaiting(s, reason ?? entryWaitReason(s, 'east', c));
+  const side = transferPortal(s).id;
+  if (reason || !enterTraffic(s, c, side)) {
+    freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return;
   }
   admitted(s, 'freight');

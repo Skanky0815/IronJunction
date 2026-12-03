@@ -183,7 +183,7 @@ export type Consist = {
   train?: TrainRun;
   journey?: { edgeId: string; distance: number };
   reverseGoal?: { edgeId: string; distance: number };
-  offstage?: 'east' | 'west';
+  offstage?: string;
   signalWait?: { signalId: string; edgeId: string; distance: number };
   movementMode: MovementMode;
   service?: { kind: ServiceKind; remaining: number };

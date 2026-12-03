@@ -4,6 +4,8 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
 import { stopBoard } from './stop-markers';
+import { atExit, entryPortal, exitGoal } from './portals';
+import { homeSignalOf } from './line-blocks';
 import { trainLabel } from './train-numbers';
 import { announceDeparture, recordArrival, recordDeparture } from './timetable';
 import {
@@ -32,14 +34,24 @@ type Freight = NonNullable<GameState['freight']>;
 type Front = ReturnType<typeof locate>;
 export const OUTBOUND_TRACK_BLOCKED =
   'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.';
-function deliveryStop(s: GameState) {
+function deliveryStop(s: GameState): number {
   return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
 }
-function lineEndEast(s: GameState) {
-  return stopBoard(s.network, 'approachEast', 1, ['stop'])!.position.distance;
+export function transferPortal(s: GameState) {
+  return entryPortal(s.network, 'west');
 }
-function atLineEndEast(s: GameState, p: Front) {
-  return p.edgeId === 'approachEast' && p.distance >= lineEndEast(s) - 1;
+function leaveTransfer(s: GameState, c: Consist, mode: 'train' | 'shunt') {
+  const goal = exitGoal(s.network, transferPortal(s));
+  dispatch(s, c, goal.edgeId, goal.distance, mode);
+}
+function atLineEnd(s: GameState, p: Front) {
+  return atExit(s.network, transferPortal(s), p);
+}
+function clearLine(s: GameState, c: Consist, who: string) {
+  const portal = transferPortal(s);
+  if (archiveTraffic(s, c, portal.id)) return true;
+  freightWaiting(s, `${who} muss ${portal.name} vollständig räumen.`);
+  return false;
 }
 export function freightWho(s: GameState) {
   const c = s.consists.find((c) => c.id === s.freight!.consistId);
@@ -106,20 +118,14 @@ function runAround(s: GameState, c: Consist, p: Front) {
   const stop = runAroundStop(s);
   if (c.movementMode === 'shunt' && !atStop(p, 'g1', stop))
     dispatch(s, c, 'g1', stop, 'shunt');
-  else dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+  else leaveTransfer(s, c, 'train');
 }
 function returnEast(s: GameState, c: Consist, p: Front) {
-  if (!atLineEndEast(s, p)) {
+  if (!atLineEnd(s, p)) {
     runAround(s, c, p);
     return;
   }
-  if (!archiveTraffic(s, c, 'east')) {
-    freightWaiting(
-      s,
-      'Lok muss die östliche Streckengrenze vollständig räumen.',
-    );
-    return;
-  }
+  if (!clearLine(s, c, 'Lok')) return;
   freightPhase(s, 'waiting');
   c.status = 'Wartet · Lindenau';
 }
@@ -150,7 +156,8 @@ function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
     freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
     return;
   }
-  if (p.edgeId === 'approachEast' && p.direction === 1)
+  const out = transferPortal(s).position;
+  if (p.edgeId === out.edgeId && p.direction === out.direction)
     quiet(s, { type: 'reverse', consistId: c.id });
   if (c.stopReason === 'occupied' && p.edgeId === f.outboundEdge)
     coupleOutbound(s, f, c);
@@ -173,26 +180,19 @@ function completeVisit(s: GameState, f: Freight, c: Consist) {
     deliverToNeighbour(s, order);
 }
 function depart(s: GameState, f: Freight, c: Consist, p: Front) {
-  if (!atLineEndEast(s, p)) {
-    dispatch(s, c, 'approachEast', lineEndEast(s), 'train');
+  if (!atLineEnd(s, p)) {
+    leaveTransfer(s, c, 'train');
     if (c.target !== null) recordDeparture(s, 'freight', c);
     return;
   }
-  if (!archiveTraffic(s, c, 'east')) {
-    freightWaiting(
-      s,
-      'Zug muss die östliche Streckengrenze vollständig räumen.',
-    );
-    return;
-  }
-  completeVisit(s, f, c);
+  if (clearLine(s, c, 'Zug')) completeVisit(s, f, c);
 }
 function startInbound(s: GameState, f: Freight, c: Consist) {
   freightPhase(s, 'atSignal');
   enterStation(s, c);
   if (c.target !== null) return;
   freightPhase(s, 'requested');
-  if (approachSignal(s, c, f, 'Übergabezug', 'N'))
+  if (approachSignal(s, c, f, 'Übergabezug', homeSignalOf(transferPortal(s))))
     freightPhase(s, 'approaching');
 }
 export function advanceFreight(s: GameState, f: Freight, c: Consist) {
