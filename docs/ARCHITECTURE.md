@@ -48,7 +48,7 @@ Der Slice startet mit einer T3; ein angeforderter G8.1-Übergabezug ergänzt ein
 
 ## Darstellung der Gleise
 
-`rendering/tracks/trackwork.ts` zeichnet versetzte Schienenlinien im Abstand von 1,435 m, Schwellen, lange gemeinsame Weichenschwellen, unterbrochene Herzstückbereiche und Radlenker. Bewegliche Zungen folgen der wirklichen Weichenstellung. `rendering/signals.ts` liest ausschließlich die abgeleiteten Signalbilder. Renderer-eigene Winkelspeicher animieren Flügel und Sperrscheiben mit der tatsächlichen Renderzeit; die Simulation bleibt vom Animationstempo unabhängig. Weichenlaternen zeigen Signal 12/13; die Inspektoranimation verwendet dieselben abgeleiteten Formstellungen. Keine Grafik verändert Gleisgraph, Fahrzeugposition oder Reservierungen.
+`rendering/tracks/trackwork.ts` zeichnet versetzte Schienenlinien im Abstand von 1,435 m, Schwellen, lange gemeinsame Weichenschwellen, unterbrochene Herzstückbereiche und Radlenker. Bewegliche Zungen folgen der wirklichen Weichenstellung. `rendering/signals.ts` liest ausschließlich die abgeleiteten Signalbilder. Renderer-eigene Winkelspeicher animieren Flügel und Sperrscheiben mit der tatsächlichen Renderzeit; die Simulation bleibt vom Animationstempo unabhängig. Modulare Weichenlaternen drehen ihren Kasten um 90 Grad; Bauart und Ausrichtung folgen der tatsächlichen Abzweigseite und der nach außen gerichteten Gleisgeometrie. Auswahl, Seilzugziel und Hervorhebung teilen den Platzierungsanker. Statische Stellungen werden zwischengespeichert, nur sichtbare Stellbewegungen zeichnen Geometrie neu. die Inspektoranimation verwendet dieselben abgeleiteten Formstellungen. Keine Grafik verändert Gleisgraph, Fahrzeugposition oder Reservierungen.
 
 ## Zeit und Persistenz
 

@@ -1,0 +1,93 @@
+import type { GameState, Switch } from '../shared/types';
+import type { CameraView, WorldContext } from './world-view-types';
+import { createSwitchLantern } from './switch-lantern-drawing';
+import { switchLanternPlacement } from './switch-lantern-placement';
+import { lanternMotion, advanceLantern } from './switch-lantern-motion';
+import { LANTERN_DURATION } from './switch-lantern-model';
+
+type Entry = {
+  drawable: ReturnType<typeof createSwitchLantern>;
+  motion: ReturnType<typeof lanternMotion>;
+  painted: number;
+};
+const scenes = new WeakMap<WorldContext, Map<string, Entry>>();
+export function drawWorldSwitchLanterns(
+  ctx: WorldContext,
+  s: GameState,
+  dt: number,
+  view: CameraView,
+) {
+  let scene = scenes.get(ctx);
+  if (!scene) {
+    scene = new Map();
+    scenes.set(ctx, scene);
+  }
+  let changed = false;
+  for (const sw of s.network.switches)
+    changed = paintSwitch(ctx, scene, s, sw, dt, view) || changed;
+  ctx.element.dataset.switchLanterns = [...scene]
+    .map(
+      ([id, e]) =>
+        `${id}:${e.motion.target ? 'branch' : 'straight'}:${e.motion.elapsed < LANTERN_DURATION ? 'moving' : 'settled'}`,
+    )
+    .join(',');
+  return changed;
+}
+function paintSwitch(
+  ctx: WorldContext,
+  scene: Map<string, Entry>,
+  s: GameState,
+  sw: Switch,
+  dt: number,
+  view: CameraView,
+) {
+  const p = switchLanternPlacement(s.network, sw);
+  const e = entry(ctx, scene, sw.id, p);
+  e.drawable.root.position.set(p.ground.x, p.ground.y);
+  const visible = onScreen(p.ground, ctx, view),
+    changed = e.drawable.root.visible !== visible;
+  e.drawable.root.visible = visible;
+  advanceLantern(
+    e.motion,
+    p.side,
+    p.branch,
+    dt,
+    s.paused ||
+      !visible ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  if (!visible || e.painted === e.motion.angle) return changed;
+  e.drawable.paint(e.motion.angle);
+  e.painted = e.motion.angle;
+  return true;
+}
+function entry(
+  ctx: WorldContext,
+  scene: Map<string, Entry>,
+  id: string,
+  p: ReturnType<typeof switchLanternPlacement>,
+) {
+  let e = scene.get(id);
+  if (!e) {
+    e = {
+      drawable: createSwitchLantern(p.side, p.yaw, ctx.artwork.coal),
+      motion: lanternMotion(p.side, p.branch),
+      painted: NaN,
+    };
+    scene.set(id, e);
+    ctx.layers.signalLayer.addChild(e.drawable.root);
+  }
+  return e;
+}
+function onScreen(
+  p: { x: number; y: number },
+  ctx: WorldContext,
+  v: CameraView,
+) {
+  return (
+    (p.x + 1) * v.scale + v.tx >= 0 &&
+    (p.x - 1) * v.scale + v.tx <= ctx.element.clientWidth &&
+    (p.y + 1) * v.scale + v.ty >= 0 &&
+    (p.y - 1) * v.scale + v.ty <= ctx.element.clientHeight
+  );
+}

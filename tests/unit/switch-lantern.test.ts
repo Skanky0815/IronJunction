@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { createWorld } from '../../src/simulation/world';
+import { outward } from '../../src/simulation/trackwork';
+import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
+import {
+  lanternMotion,
+  advanceLantern,
+} from '../../src/rendering/switch-lantern-motion';
+import { switchLanternFront } from '../../src/rendering/switch-lantern-front';
 import {
   lanternAngle,
   LANTERN_DURATION,
@@ -7,6 +15,48 @@ import {
 } from '../../src/rendering/switch-lantern-model';
 
 describe('modulare Weichenlaterne', () => {
+  it('richtet an jeder Kartenweiche die Vorderseite zur Spitze und den Pfeil zum wirklichen Abzweig aus', () => {
+    const n = createWorld().network;
+    for (const sw of n.switches) {
+      const p = switchLanternPlacement(n, sw);
+      const straight = outward(n.edges[sw.branches[0]], sw.nodeId, 10);
+      const branch = outward(n.edges[sw.branches[1]], sw.nodeId, 10);
+      const t = outward(n.edges[sw.branches[0]], sw.nodeId, 0).angle;
+      const front = { x: -Math.sin(p.yaw), y: Math.cos(p.yaw) };
+      expect(front.x * Math.cos(t) + front.y * Math.sin(t), sw.id).toBeCloseTo(
+        -1,
+      );
+      const arrow = {
+        x: p.side * Math.cos(p.yaw),
+        y: p.side * Math.sin(p.yaw),
+      };
+      expect(
+        arrow.x * (branch.x - straight.x) + arrow.y * (branch.y - straight.y),
+        sw.id,
+      ).toBeGreaterThan(0);
+    }
+  });
+  it('beginnt eine Gegenbewegung am aktuellen Winkel und rastet bei Pause in die bestätigte Stellung ein', () => {
+    const m = lanternMotion(-1, false);
+    for (let i = 0; i < 3; i++) advanceLantern(m, -1, true, 0.1);
+    const before = m.angle;
+    expect(before).toBeLessThan(0);
+    advanceLantern(m, -1, false, 0);
+    expect(m.angle).toBe(before);
+    advanceLantern(m, -1, true, 0, true);
+    expect(m.angle).toBe(-Math.PI / 2);
+  });
+  it('liefert endliche frontale Handbuchflächen für beide Bauarten und Gegenansichten', () => {
+    for (const side of [-1, 1] as const)
+      for (const branch of [false, true])
+        for (const rear of [false, true]) {
+          const polygons = switchLanternFront(side, branch, rear);
+          expect(polygons.length).toBeGreaterThan(10);
+          expect(polygons.every((p) => p.points.every(Number.isFinite))).toBe(
+            true,
+          );
+        }
+  });
   it('dreht beide Bauarten genau eine Vierteldrehung und kehrt zurück', () => {
     for (const side of [-1, 1] as const) {
       expect(lanternAngle(side, true, 0)).toBe(0);

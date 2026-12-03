@@ -1,3 +1,4 @@
+import { switchLanternHead } from './switch-lantern-placement';
 import { clickCoaling, hoverCoaling } from './world-view-coal-pointer';
 import { clickCoupler, hoverCoupler } from './world-view-couplers';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -183,9 +184,10 @@ const pickCrossing: Picker = (s, p, scale) => {
 
 const pickSwitch: Picker = (s, p, scale) => {
   const sw = s.network.switches.find((sw) => {
-    const n = s.network.nodes[sw.nodeId];
+    const n = s.network.nodes[sw.nodeId],
+      head = switchLanternHead(s.network, sw);
     return (
-      Math.hypot(n.point.x - p.x, n.point.y - 5 - p.y) < 10 / scale ||
+      Math.hypot(head.x - p.x, head.y - p.y) < 10 / scale ||
       Math.hypot(n.point.x - p.x, n.point.y - p.y) < 5 / scale
     );
   });

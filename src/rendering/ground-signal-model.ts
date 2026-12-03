@@ -119,7 +119,26 @@ export function groundSignalFace(
   front = false,
 ): SignalPolygon[] {
   const z = GROUND_SIGNAL_SPECS[variant].center;
-  const circle = (radius: number, color: number) => ({
+  const blade = groundSignalBlade(variant, angle, mirrored);
+  return [
+    faceCircle(0.3, 0x171f1a, z, yaw, front),
+    faceCircle(0.268, 0xeee9d9, z, yaw, front),
+    {
+      points: blade.shapes[0].points.flatMap((p) =>
+        facePoint(p.x, p.z, yaw, front),
+      ),
+      color: 0x18211b,
+    },
+  ];
+}
+function faceCircle(
+  radius: number,
+  color: number,
+  z: number,
+  yaw: number,
+  front: boolean,
+) {
+  return {
     points: Array.from({ length: 48 }, (_, i) =>
       facePoint(
         radius * Math.cos((i * Math.PI) / 24),
@@ -129,18 +148,7 @@ export function groundSignalFace(
       ),
     ).flat(),
     color,
-  });
-  const blade = groundSignalBlade(variant, angle, mirrored);
-  return [
-    circle(0.3, 0x171f1a),
-    circle(0.268, 0xeee9d9),
-    {
-      points: blade.shapes[0].points.flatMap((p) =>
-        facePoint(p.x, p.z, yaw, front),
-      ),
-      color: 0x18211b,
-    },
-  ];
+  };
 }
 export function groundSignalBlade(
   variant: GroundSignalVariant,

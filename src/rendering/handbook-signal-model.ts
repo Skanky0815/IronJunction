@@ -48,7 +48,7 @@ function frontLayers(layers: Part[][]) {
     }));
   });
 }
-function frontFaces(parts: ReturnType<typeof placeAssembly>) {
+export function frontFaces(parts: ReturnType<typeof placeAssembly>) {
   return assemblyFaces(parts)
     .filter((f) => Math.abs(f.normal.y) > 1e-8)
     .sort((a, b) => {

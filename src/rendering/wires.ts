@@ -1,3 +1,4 @@
+import { switchLanternPlacement } from './switch-lantern-placement';
 import { Graphics } from 'pixi.js';
 import type { Network, Point } from '../shared/types';
 import { signalPoint } from './signals';
@@ -34,8 +35,11 @@ function wireTargets(network: Network, box: Interlocking): WireTarget[] {
   return [
     ...box.switchIds.map((id) => {
       const sw = network.switches.find((sw) => sw.id === id)!;
-      const p = network.nodes[sw.nodeId].point;
-      return { kind: 'switch' as const, id, point: { x: p.x, y: p.y - 5 } };
+      return {
+        kind: 'switch' as const,
+        id,
+        point: switchLanternPlacement(network, sw).ground,
+      };
     }),
     ...network.signals
       .filter((sig) => sig.interlockingId === box.id)

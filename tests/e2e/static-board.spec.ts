@@ -161,5 +161,5 @@ test('handbook shows front-facing markers without depending on material images',
       'data-view',
       'front',
     );
-  await expect(book.getByTestId('handbook-switch-lantern')).toHaveCount(3);
+  await expect(book.getByTestId('handbook-switch-lantern')).toHaveCount(4);
 });

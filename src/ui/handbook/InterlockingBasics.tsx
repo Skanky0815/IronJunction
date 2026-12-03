@@ -88,7 +88,8 @@ export function MarkerSection() {
         dürfen, ohne das Nachbargleis zu behindern. Die Weichenlaterne zeigt mit
         dem senkrechten weißen Balken den geraden Strang und mit dem
         abgewinkelten Zeichen die Abzweigstellung der Links- beziehungsweise
-        Rechtsweiche.
+        Rechtsweiche. Vom Herzstück zeigt die Abzweigstellung eine weiße
+        Scheibe.
       </p>
     </Section>
   );

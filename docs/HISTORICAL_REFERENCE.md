@@ -302,6 +302,6 @@ Das Spiel übernimmt diese architektonischen Merkmale als eigene modulare Interp
 
 Die gelbe Klappscheibe mit schwarzem Ring und weißem Außenrand, zwei Gelb-/Grünblenden und rot-weißem Mast folgt der ab 1910 eingeführten Doppellichtausführung. Zeitgenössischer Beleg, Nutzerreferenz, vereinfachte Blendenkinematik und eigene Entwurfsmaße stehen in [Formvorsignale](art/VORSIGNALE.md). Die Bedienbegriffe Vr 0/Vr 1 folgen der bestehenden Spieloberfläche. Eine gesonderte Langsamfahrtankündigung wird nicht dargestellt.
 
-## Drehbare Weichenlaternen im Testgleis
+## Drehbare Weichenlaternen
 
-Der modulare Laternenentwurf zeigt senkrechte Balken bei Geradeausfahrt sowie Richtungspfeil und rückseitige weiße Scheibe beim Abzweig. Eine zeitgenössische Beschreibung, der ergänzende spätere Zeichenvergleich und die Grenzen der eigenen Konstruktion stehen in [Weichenlaternen](art/WEICHENLATERNEN.md). Die Vierteldrehung bleibt zunächst eine Grafikvorschau; die bisherige Kartendarstellung und die betrieblichen Weichenregeln bleiben bestehen.
+Der modulare Laternenentwurf zeigt senkrechte Balken bei Geradeausfahrt sowie Richtungspfeil und rückseitige weiße Scheibe beim Abzweig. Eine zeitgenössische Beschreibung, der ergänzende spätere Zeichenvergleich und die Grenzen der eigenen Konstruktion stehen in [Weichenlaternen](art/WEICHENLATERNEN.md). Karte, Testgleis und Handbuch teilen die Bauteile und die Vierteldrehung. Die betrieblichen Weichenregeln bleiben bestehen.

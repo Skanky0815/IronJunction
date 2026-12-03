@@ -14,6 +14,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Gebäude und Versorgungsanlagen stehen auf modularen Sand-/Kies- beziehungsweise Kohlestaubflächen mit transparent auslaufenden Kanten und Ecken, ohne Bodenschatten.
 - Ein- und zweiflügelige Hauptsignale mit schwarz-weißem Gittermast, Steigtritten und beweglichen Flügeln. Der untere Flügel ruht nach oben und folgt bei zweiflügeliger Freistellung leicht verzögert. Spiel, Testgleis und Handbuch teilen dieselbe Bauform. Gekoppelte Sperr- und Hauptsignale stehen in der Darstellung dicht hintereinander.
 - Formsperrsignale als niedrige und mastgetragene Bauform mit gemeinsamem Signalkopf, beweglicher Blende und kurzem gedämpftem Nachwippen. Beide Richtungen bleiben kameralesbar; Pause und reduzierte Bewegung zeigen sofort die bestätigte Endstellung. Die grafische Bauform orientiert sich bewusst an später belegten Reichsbahn-Vorbildern.
+- Maßstäbliche Weichenlaternen mit drehendem Metallkasten. Gerade zeigt einen senkrechten Balken; der Abzweig von der Spitze einen Richtungspfeil und vom Herzstück eine weiße Scheibe. Karte, Inspektor, Testgleis und Handbuch teilen dieselben Bauteile.
 - Gleismarker: Halttafeln am Bahnsteig, beschriftete Rangierhalttafeln vor den Einfahrsignalen und Prellböcke mit Haltscheibe. H- und Rangierhalttafeln stehen direkt an der äußeren Schotterkante. Die Tafeln besitzen Pfosten, Halter und Vorder-/Rückseite im gemeinsamen Bauteilstil von Spiel und Testgleis; sie folgen der Gleisrichtung und bleiben wie in der Vorschau leicht eingedreht sichtbar.
 
 ## Fahrzeuge
@@ -62,7 +63,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Abschaltbare Zielmarkierung der ausgewählten Lok über den Fahrzeugbildern, auch beim Warten vor einem Signal.
 - Karte mit Zoom und Verschieben, begrenzt auf die Anlage; Züge erscheinen und verschwinden außerhalb des sichtbaren Bereichs. Die Kamera kann einem gewählten Fahrzeug folgen.
 - Beschriftungen (Gleis-, Orts-, Anschluss- und Stellwerksnamen, Zug- und Fahrzeugnummern) bei gedrückter Shift-Taste.
-- Tastatursteuerung mit änderbarer Belegung, Handbuch mit frontalen Signal- und Gleismarkerbildern, Grenzzeichen und Weichenlaternen; jeweils ein aufgeklappter Abschnitt. Speichern und Laden im Browser.
+- Tastatursteuerung mit änderbarer Belegung, Handbuch mit frontalen Signal- und Gleismarkerbildern, Grenzzeichen und Weichenlaternen mit Vorder- und Rückansicht; jeweils ein aufgeklappter Abschnitt. Speichern und Laden im Browser.
 
 ## Bewusste Grenzen
 

@@ -15,7 +15,7 @@ test('handbook switches a single open section and shows front-facing equipment',
   await expect(book.locator('details[open]')).toHaveCount(1);
   await expect(book.getByTestId('main-signal-art').first()).not.toBeVisible();
   await expect(book.getByTestId('handbook-marker-clearance')).toBeVisible();
-  for (const position of ['straight', 'left', 'right'])
+  for (const position of ['straight', 'left', 'right', 'rear'])
     await expect(
       book.locator(
         `[data-testid=handbook-switch-lantern][data-position=${position}]`,

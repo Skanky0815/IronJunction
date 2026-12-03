@@ -1,3 +1,7 @@
+import {
+  switchLanternPlacement,
+  switchLanternHead,
+} from './switch-lantern-placement';
 import type { Graphics } from 'pixi.js';
 import type { GameState, Point } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
@@ -74,8 +78,7 @@ function leverTargetPoint(
       : null;
   if (target) return signalHeadPoint(s.network, target);
   if (!turnout) return null;
-  const point = s.network.nodes[turnout.nodeId].point;
-  return { x: point.x, y: point.y - 5 };
+  return switchLanternHead(s.network, turnout);
 }
 
 function drawLeverHighlight(
@@ -189,28 +192,11 @@ export function drawOccupancyDebug({ g, s }: FrameDraw) {
 
 export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
   for (const sw of s.network.switches) {
-    const node = s.network.nodes[sw.nodeId].point,
-      p = { x: node.x, y: node.y - 5 };
-    const reversed = sw.active === sw.branches[1],
-      dir = s.network.turnouts.find((t) => t.switchId === sw.id)!.side;
-    g.moveTo(p.x, p.y + 1.5)
-      .lineTo(p.x, p.y + 3)
-      .stroke({ color: 0x5c6e55, width: 0.3 });
-    g.roundRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2, 0.2)
-      .fill(0x2d4233)
-      .stroke({ color: 0x899277, width: 0.15 });
-    if (reversed)
-      g.moveTo(p.x - 1, p.y - dir * 0.7)
-        .lineTo(p.x + 1, p.y + dir * 0.7)
-        .moveTo(p.x - 0.15, p.y + dir * 0.7)
-        .lineTo(p.x + 1, p.y + dir * 0.7)
-        .lineTo(p.x + 1, p.y - dir * 0.3)
-        .stroke({ color: 0xf7f0d7, width: 0.35 });
-    else g.rect(p.x - 0.35, p.y - 1, 0.7, 2).fill(0xf7f0d7);
-    g.circle(p.x + 1.9, p.y, 0.3).fill(0xf7f0d7);
+    const p = switchLanternPlacement(s.network, sw).ground;
+    const reversed = sw.active === sw.branches[1];
     if (sw.hand) drawHandLever(g, p, reversed);
     if (switchLockReason(s, sw.id))
-      g.circle(p.x + 2, p.y + 2, 0.5).fill(0xc29d52);
+      g.circle(p.x + 0.3, p.y - 0.35, 0.08).fill(0xc29d52);
   }
 }
 
@@ -219,12 +205,12 @@ function drawHandLever(
   p: { x: number; y: number },
   reversed: boolean,
 ) {
-  const end = p.x + (reversed ? 4.1 : 2.8);
-  g.moveTo(p.x + 3.4, p.y + 1.8)
-    .lineTo(end, p.y + 0.1)
-    .stroke({ color: 0x333b32, width: 0.12 });
-  g.circle(end, p.y + 0.1, 0.28).fill(0xc9c5b3);
-  g.moveTo(p.x + 2.8, p.y + 1.8)
-    .lineTo(p.x + 4.1, p.y + 1.8)
-    .stroke({ color: 0x696b5d, width: 0.18 });
+  const end = p.x + (reversed ? 0.8 : 0.45);
+  g.moveTo(p.x + 0.6, p.y + 0.2)
+    .lineTo(end, p.y - 0.3)
+    .stroke({ color: 0x333b32, width: 0.035 });
+  g.circle(end, p.y - 0.3, 0.09).fill(0xc9c5b3);
+  g.moveTo(p.x + 0.4, p.y + 0.2)
+    .lineTo(p.x + 0.85, p.y + 0.2)
+    .stroke({ color: 0x696b5d, width: 0.05 });
 }

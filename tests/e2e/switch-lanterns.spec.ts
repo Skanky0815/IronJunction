@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ready, openSwitchW01 } from './helpers';
 
 test('switch lantern catalogue supports both hands and the quarter-turn preview', async ({
   page,
@@ -27,4 +28,45 @@ test('switch lantern catalogue supports both hands and the quarter-turn preview'
     .getByRole('button', { name: 'Grundstellung', exact: true })
     .click();
   await expect(page.locator('#preview-state')).toHaveValue('straight');
+});
+
+test('map lanterns follow real switch commands in both positions', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus');
+  await ready(page);
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
+  const map = page.getByTestId('world-map');
+  await openSwitchW01(page);
+  await page
+    .getByRole('button', { name: 'W02 Westliche Gleisharfe', exact: true })
+    .click();
+  await expect(map).toHaveAttribute(
+    'data-switch-lanterns',
+    /W02:straight:settled/,
+  );
+  await page
+    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute(
+    'data-switch-lanterns',
+    /W02:branch:settled/,
+  );
+  await expect(
+    page
+      .getByRole('img', {
+        name: 'Weichenlaterne: Signal 13 · Abzweig',
+        exact: true,
+      })
+      .locator('polygon'),
+  ).not.toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute(
+    'data-switch-lanterns',
+    /W02:straight:settled/,
+  );
 });

@@ -1,3 +1,4 @@
+import { drawWorldSwitchLanterns } from './switch-lantern-scene';
 import { publishDistantSignals } from './distant-signal-scene';
 import { publishMainSignals } from './semaphore-scene';
 import { publishGroundSignals } from './ground-signal-scene';
@@ -171,5 +172,5 @@ function paintFrameSignals(
   publishGroundSignals(ctx.element, ctx.layers.signalDrawing);
   publishMainSignals(ctx.element, ctx.layers.signalDrawing);
   publishDistantSignals(ctx.element, ctx.layers.signalDrawing);
-  return changed;
+  return drawWorldSwitchLanterns(ctx, s, dt, camera.view) || changed;
 }
