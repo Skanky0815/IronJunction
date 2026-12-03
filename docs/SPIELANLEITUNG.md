@@ -48,7 +48,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, zehn stell
 
 ## Karte und Ansicht
 
-- Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt den ganzen Kamerabereich. Herauszoomen und Verschieben enden am Rand der Anlage; die Streckenenden, an denen Züge erscheinen und verschwinden, bleiben mindestens 500 m außerhalb, soweit die Anlage selbst das zulässt. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
+- Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt den ganzen Kamerabereich. Herauszoomen und Verschieben enden am Rand der Anlage; die Streckenenden, an denen Züge erscheinen und verschwinden, liegen immer außerhalb des sichtbaren Bereichs. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
 - Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
 - Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
