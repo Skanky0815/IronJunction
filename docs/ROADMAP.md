@@ -31,8 +31,9 @@ Die Issues beschreiben Umfang, Abnahmekriterien und Abhängigkeiten.
 - [Budget, Auftragsvergütung und laufende Betriebskosten einführen](https://github.com/Skanky0815/IronJunction/issues/6) · Mittel
 - [Fahrzeugbeschaffung, Wartungsintervalle und Werkstattkapazität ergänzen](https://github.com/Skanky0815/IronJunction/issues/7) · Mittel
 - [Mehrstufige Rangieraufträge als bearbeitbare Auftragsketten anbieten](https://github.com/Skanky0815/IronJunction/issues/8) · Mittel
-- [Portale an Streckenenden: feste Verbindung zu Nachbarszenen](https://github.com/Skanky0815/IronJunction/issues/38) · Mittel
-- [Realistische Gleisabstände im Bahnhof und in den Gleisharfen](https://github.com/Skanky0815/IronJunction/issues/146) · Mittel
+- ~~[Portale an Streckenenden: feste Verbindung zu Nachbarszenen](https://github.com/Skanky0815/IronJunction/issues/38)~~ · erledigt
+- ~~[Realistische Gleisabstände im Bahnhof und in den Gleisharfen](https://github.com/Skanky0815/IronJunction/issues/146)~~ · erledigt
+- ~~[Browsertests beschleunigen und Grafikprüfungen ins Testgleis verlagern](https://github.com/Skanky0815/IronJunction/issues/145)~~ · erledigt
 - [Kameraverfolgung für ausgewählte Lokomotiven und Wagenverbände](https://github.com/Skanky0815/IronJunction/issues/147) · Mittel
 - [Fahrzeuge direkt über anklickbare Kupplungen kuppeln und entkuppeln](https://github.com/Skanky0815/IronJunction/issues/31) · Mittel
 - [Zugschlusszeichen am letzten Fahrzeug bei Zugfahrten](https://github.com/Skanky0815/IronJunction/issues/32) · Mittel

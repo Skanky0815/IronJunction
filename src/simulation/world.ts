@@ -8,7 +8,7 @@ import { buildSignals } from './world-signals';
 import { buildStopMarkers } from './world-stop-markers';
 import { buildPortals } from './world-portals';
 import { portalIssues } from './portals';
-import { LINES } from './line-blocks';
+import { buildLines, lineIssues } from './world-lines';
 import { initialFleet } from './world-fleet';
 
 export { passengerFleet, visitingFleet } from './world-fleet';
@@ -26,9 +26,16 @@ function createNetwork(): Network {
   if (issues.length) throw Error(issues.join('; '));
   network.signals = buildSignals(network);
   network.stopMarkers = buildStopMarkers(network);
+  network.lines = buildLines();
   network.portals = buildPortals(network);
-  const portals = portalIssues(network, Object.keys(LINES));
-  if (portals.length) throw Error(portals.join('; '));
+  const linked = [
+    ...lineIssues(network),
+    ...portalIssues(
+      network,
+      network.lines.map((line) => line.id),
+    ),
+  ];
+  if (linked.length) throw Error(linked.join('; '));
   return network;
 }
 
@@ -86,14 +93,17 @@ function initialBlockPosts() {
   return ['Bk', 'Bkw'].map((id) => ({ id, automatic: true }));
 }
 
-function initialLineBlocks(): GameState['lineBlocks'] {
-  return (['east', 'west'] as const).map((id) => ({
-    id,
-    direction: 'inbound',
-    returning: null,
-    accepted: [],
-    arrivals: [],
-  }));
+function initialLineBlocks(network: Network): GameState['lineBlocks'] {
+  return network.lines
+    .map((line) => line.id)
+    .sort((a, b) => a.localeCompare(b))
+    .map((id) => ({
+      id,
+      direction: 'inbound' as const,
+      returning: null,
+      accepted: [],
+      arrivals: [],
+    }));
 }
 
 function initialTrainNumbers() {
@@ -111,9 +121,9 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 37,
+    version: 38,
     blockPosts: initialBlockPosts(),
-    lineBlocks: initialLineBlocks(),
+    lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
     trainNumbers: initialTrainNumbers(),
     timetable: { entries: [], precedence: null },

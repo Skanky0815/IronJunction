@@ -1,49 +1,62 @@
 import type { Network } from '../shared/types';
-import { stationLines, type Move } from './through-routes';
+import { exitGoal, travelOf } from './portals';
+import { serviceEntry, serviceExit } from './service-portals';
+import { movesAlong, portalStart } from './station-routes';
+import type { Move } from './station-routes';
+import * as stops from './station-stops';
 
-type StationMoves = {
-  passengerWest: Move[];
-  passengerEast: Move[];
-  freightInbound: Move[];
-  toEast: string[];
-  freightCollect: (track: string) => Move[];
-};
+type Direction = 'westbound' | 'eastbound';
+const cache = new WeakMap<Network, Map<string, Move[]>>();
 
-const cache = new WeakMap<Network, StationMoves>();
-
-function build(network: Network): StationMoves {
-  const l = stationLines(network);
-  const home = l.eastHead[0];
-  const toEast = ['g1', 'de', 'ef', ...l.east];
-  const harp = ['de', 'cd2', 'cd'];
-  return {
-    toEast,
-    passengerWest: [
-      { passes: l.east, stand: [home] },
-      { passes: [...l.eastHead, 'g1'], stand: ['g1'] },
-      { passes: ['g1', ...l.westHead], stand: [] },
-    ],
-    passengerEast: [
-      { passes: l.west, stand: l.west },
-      { passes: [...l.west, 'west', 'g1'], stand: ['g1'] },
-      { passes: toEast, stand: [] },
-    ],
-    freightInbound: [
-      { passes: l.east, stand: [home] },
-      { passes: [...l.eastHead, 'cd2', 'cd', 'g4'], stand: ['g4'] },
-      { passes: ['g4', 'ab2', 'ab', 'west'], stand: ['west'] },
-      { passes: ['west', 'g1'], stand: ['g1'] },
-      { passes: toEast, stand: [] },
-    ],
-    freightCollect: (track) => [
-      { passes: [...l.east, 'ef', ...harp, track], stand: [track] },
-      { passes: [track, ...harp, 'ef', ...l.east], stand: [] },
-    ],
-  };
+export function cachedMoves(
+  network: Network,
+  key: string,
+  build: () => Move[],
+) {
+  let moves = cache.get(network);
+  if (!moves) cache.set(network, (moves = new Map()));
+  let entry = moves.get(key);
+  if (!entry) moves.set(key, (entry = build()));
+  return entry;
 }
 
-export function stationMoves(network: Network) {
-  let moves = cache.get(network);
-  if (!moves) cache.set(network, (moves = build(network)));
-  return moves;
+export function passengerMoves(network: Network, direction: Direction) {
+  return cachedMoves(network, `passenger:${direction}`, () => {
+    const travel = travelOf(direction);
+    const entry = serviceEntry(network, 'passenger', travel),
+      exit = serviceExit(network, 'passenger', travel);
+    return movesAlong(network, portalStart(entry), [
+      { stop: stops.homeStop(network, entry), stand: true },
+      {
+        stop: stops.platformStop(network, direction === 'westbound' ? -1 : 1),
+        stand: true,
+      },
+      { stop: exitGoal(network, exit), stand: false },
+    ]);
+  });
+}
+
+export function freightInboundMoves(network: Network) {
+  return cachedMoves(network, 'freight:inbound', () => {
+    const entry = serviceEntry(network, 'freight', 'west'),
+      exit = serviceExit(network, 'freight', 'east');
+    return movesAlong(network, portalStart(entry), [
+      { stop: stops.homeStop(network, entry), stand: true },
+      { stop: stops.deliveryStop(network), stand: true },
+      { stop: stops.westClearStop(network), stand: true },
+      { stop: stops.runAroundStop(network), stand: true },
+      { stop: exitGoal(network, exit), stand: false },
+    ]);
+  });
+}
+
+export function freightCollectMoves(network: Network, track: string) {
+  return cachedMoves(network, `freight:collect:${track}`, () => {
+    const entry = serviceEntry(network, 'freight', 'west'),
+      exit = serviceExit(network, 'freight', 'east');
+    return movesAlong(network, portalStart(entry), [
+      { stop: { edgeId: track, distance: 20 }, stand: true },
+      { stop: exitGoal(network, exit), stand: false },
+    ]);
+  });
 }

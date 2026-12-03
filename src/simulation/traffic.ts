@@ -5,8 +5,7 @@ import { emit } from './engine-events';
 import { driveJourney } from './journeys';
 import { occupancy } from './track';
 import { offstageAt, portalById, withinZone } from './portals';
-import { LINES } from './line-blocks';
-import type { LineId } from './line-blocks';
+import { lineDef } from './line-blocks';
 import {
   lineStatus,
   lineState,
@@ -44,7 +43,7 @@ export function trafficWait(
   t.waitReason = message;
 }
 function lineOf(s: GameState, portalId: string) {
-  return portalById(s.network, portalId).lineId as LineId;
+  return portalById(s.network, portalId).lineId;
 }
 export function entryBlock(s: GameState, portalId: string) {
   const { edgeId, distance } = portalById(s.network, portalId).position;
@@ -76,13 +75,13 @@ export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
   const line = lineOf(s, portalId);
   return (
     linePermissionConflict(s, line, 'inbound') ??
-    `${LINES[line].name} ist noch belegt oder reserviert.`
+    `${lineDef(s.network, line).name} ist noch belegt oder reserviert.`
   );
 }
 export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   if (!entryClear(s, portalId) || entryConflict(s, c)) return false;
   const portal = portalById(s.network, portalId);
-  const permission = takeInboundPermission(s, portal.lineId as LineId);
+  const permission = takeInboundPermission(s, portal.lineId);
   if (permission) emit(s, permission);
   delete c.offstage;
   delete c.plan;
@@ -110,7 +109,7 @@ export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
   if (!parts.length || parts.some((o) => !withinZone(portal, o))) return false;
   c.offstage = portalId;
   delete c.plan;
-  startReturn(s, portal.lineId as LineId, c.id);
+  startReturn(s, portal.lineId, c.id);
   return true;
 }
 export function releaseTraffic(s: GameState, c: Consist) {

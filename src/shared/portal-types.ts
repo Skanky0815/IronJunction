@@ -11,7 +11,14 @@ export type Portal = {
   name: string;
   position: TrackPosition;
   zone: number;
-  heading: TravelDirection;
   lineId: string;
   link: PortalLink;
+};
+
+export type TrackLine = {
+  id: string;
+  name: string;
+  interlockingId: string;
+  homeSignal: string;
+  edges: string[];
 };

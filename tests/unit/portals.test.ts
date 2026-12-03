@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { validateSave } from '../../src/persistence/save';
 import { portalIssues } from '../../src/simulation/portals';
 import { createWorld } from '../../src/simulation/world';
+import { lineIssues } from '../../src/simulation/world-lines';
+import { applyCommand } from '../../src/simulation/engine';
 
 it('beschreibt jedes Streckenende als gültiges Portal mit verknüpfter Szene', () => {
   const { network } = createWorld();
@@ -39,4 +41,26 @@ it('weist Spielstände mit veränderten oder unbekannten Portalen ab', () => {
   const missing = structuredClone(s);
   missing.network.portals = [];
   expect(() => validateSave(missing)).toThrow();
+});
+
+it('beschreibt die Streckenblöcke im Netz und prüft ihre Bezüge', () => {
+  const s = createWorld();
+  expect(s.network.lines.map((l) => [l.id, l.homeSignal, l.edges])).toEqual([
+    ['east', 'N', ['east', 'approachEast']],
+    ['west', 'V', ['lead']],
+  ]);
+  expect(lineIssues(s.network)).toEqual([]);
+  const broken = structuredClone(s.network);
+  broken.lines[0].homeSignal = 'X';
+  broken.lines[1].edges = ['nirgends'];
+  expect(lineIssues(broken)).toEqual([
+    'Strecke east: Einfahrsignal fehlt.',
+    'Strecke west: unbekanntes Gleis.',
+  ]);
+  applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: 'nord',
+    direction: 'outbound',
+  });
+  expect(s.events.at(-1)?.message).toContain('Unbekannte Strecke');
 });

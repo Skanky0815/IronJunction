@@ -51,6 +51,7 @@ const EASTERN_EDGES: EdgeSpec[] = [
   ['mine', 'Anschluss · Schotterwerk', 'f', 'mine', [1490, 350, 1490, 540]],
 ];
 
+const SHUNTING_ONLY = ['depot', 'shed', 'coal', 'saw', 'mine'];
 export const MAIN_TO_HARP = 8;
 export const HARP_SPACING = 5;
 const MAIN_Y = 350;
@@ -79,6 +80,7 @@ export function emptyNetwork(): Network {
     signals: [],
     stopMarkers: [],
     portals: [],
+    lines: [],
   };
 }
 
@@ -241,4 +243,5 @@ export function buildTracks(network: Network) {
   shapeTrackHarp(network);
   for (const spec of EASTERN_EDGES) addEdge(network, spec);
   shapeSidings(network);
+  for (const id of SHUNTING_ONLY) network.edges[id].shuntOnly = true;
 }

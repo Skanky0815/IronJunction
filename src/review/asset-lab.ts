@@ -45,7 +45,6 @@ async function createView(app: Application): Promise<LabView> {
       loadTopTreeArtwork(),
       loadCoalMaterials(),
     ]);
-  if (!art) throw Error('Fahrzeuggrafiken nicht verfügbar.');
   return {
     app,
     ...layers,

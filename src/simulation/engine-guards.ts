@@ -1,10 +1,12 @@
-import type { Consist, GameState, Leg } from '../shared/types';
+import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { cargoBusy } from './cargo';
 
-const SHUNTING_ONLY_EDGES = ['depot', 'shed', 'coal', 'saw', 'mine', 'works'];
 export type Goal = { edgeId: string; distance: number };
-export function usesShuntingOnlyTrack(legs: Leg[]) {
-  return legs.some((l) => SHUNTING_ONLY_EDGES.includes(l.edgeId));
+export function usesShuntingOnlyTrack(network: Network, legs: Leg[]) {
+  return legs.some((l) => network.edges[l.edgeId]?.shuntOnly);
+}
+export function trainOnShuntingTrack(s: GameState, c: Consist, legs: Leg[]) {
+  return c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, legs);
 }
 export function powered(s: GameState, c: Consist) {
   return c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive');

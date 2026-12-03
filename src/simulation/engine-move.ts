@@ -41,7 +41,10 @@ function routeProposal(s: GameState, c: Consist, destination: Goal) {
     path: [...c.path.slice(0, front.index), ...route.legs],
     target: c.head + route.distance,
   };
-  if (c.movementMode === 'train' && usesShuntingOnlyTrack(route.legs))
+  if (
+    c.movementMode === 'train' &&
+    usesShuntingOnlyTrack(s.network, route.legs)
+  )
     throw Error(
       'Lokstation, Ausziehgleis und Anschlüsse nur als Rangierfahrt befahren.',
     );

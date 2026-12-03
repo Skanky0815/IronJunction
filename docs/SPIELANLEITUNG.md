@@ -48,7 +48,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, zehn stell
 
 ## Karte und Ansicht
 
-- Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt den ganzen Kamerabereich. Herauszoomen und Verschieben enden am Rand der Anlage; die Streckenenden, an denen Züge erscheinen und verschwinden, bleiben mindestens 500 m außerhalb, soweit die Anlage selbst das zulässt. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
+- Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt den ganzen Kamerabereich. Herauszoomen und Verschieben enden am Rand der Anlage; die Streckenenden, an denen Züge erscheinen und verschwinden, liegen immer außerhalb des sichtbaren Bereichs. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
 - Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
 - Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
@@ -276,7 +276,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern und Laden unter Optionen → Spielstand. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
-- Spielstände verwenden Format v37 mit Portalen an den Streckenenden, Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+- Spielstände verwenden Format v38 mit Portalen an den Streckenenden, Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
 
 ## Tastatur
 

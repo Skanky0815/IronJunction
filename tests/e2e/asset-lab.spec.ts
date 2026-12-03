@@ -335,3 +335,26 @@ test('buildings use the shared scenery artwork and fall back to a plain block', 
     'scenery:interlocking:fallback,scenery:quarry:fallback,scenery:sawmill:fallback',
   );
 });
+
+test('vehicles use the shared vehicle artwork and fall back to the procedural shape', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  for (const name of ['T11', 'G8.1', 'G-Wagen', 'O-Wagen']) {
+    await page.getByLabel('Objekt suchen', { exact: true }).fill(name);
+    await page
+      .getByRole('button', { name: 'Objekt platzieren', exact: true })
+      .click();
+  }
+  const drawn = (mode: string) =>
+    ['g10', 'g10', 'g8', 'open', 't11', 't3']
+      .map((kind) => `vehicle:${kind}:${mode}`)
+      .join(',');
+  await expect(html).toHaveAttribute('data-vehicles', drawn('art'));
+  await page.route('**/*-top*.webp*', (route) => route.abort());
+  await page.reload();
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  await expect(html).toHaveAttribute('data-vehicles', drawn('fallback'));
+});

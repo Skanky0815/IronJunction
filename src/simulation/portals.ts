@@ -50,16 +50,6 @@ export function portalById(network: Network, id: string): Portal {
   return portal;
 }
 
-export function exitPortal(network: Network, heading: TravelDirection) {
-  const portal = network.portals.find((p) => p.heading === heading);
-  if (!portal) throw Error(`Kein Portal in Richtung ${heading}.`);
-  return portal;
-}
-
-export function entryPortal(network: Network, heading: TravelDirection) {
-  return exitPortal(network, heading === 'west' ? 'east' : 'west');
-}
-
 export function inward(portal: Portal): 1 | -1 {
   return portal.position.direction === 1 ? -1 : 1;
 }

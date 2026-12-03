@@ -1,11 +1,10 @@
-import type {
-  Consist,
-  GameState,
-  ThroughServiceId,
-  ThroughTraffic,
-} from '../shared/types';
+import type { Consist, GameState, ThroughServiceId } from '../shared/types';
 import { occupancy } from './track';
-import { stationMoves } from './station-moves';
+import {
+  freightCollectMoves,
+  freightInboundMoves,
+  passengerMoves,
+} from './station-moves';
 import { throughIndex, throughMoves, type Move } from './through-routes';
 import { overtakeAwaited, overtaker } from './overtaking';
 
@@ -40,10 +39,7 @@ const passengerIndex = {
 function passengerItinerary(s: GameState, c: Consist): Itinerary {
   const p = s.passenger!;
   return {
-    moves:
-      p.direction === 'westbound'
-        ? stationMoves(s.network).passengerWest
-        : stationMoves(s.network).passengerEast,
+    moves: passengerMoves(s.network, p.direction),
     index: passengerIndex[p.phase],
     current: standing(s, c),
   };
@@ -66,15 +62,15 @@ function freightItinerary(s: GameState, c: Consist): Itinerary | null {
   const current = standing(s, c);
   if (['collecting', 'departing'].includes(f.phase))
     return {
-      moves: stationMoves(s.network).freightCollect(f.outboundEdge ?? 'g4'),
+      moves: freightCollectMoves(s.network, f.outboundEdge ?? 'g4'),
       index: f.phase === 'collecting' ? 0 : 1,
       current,
     };
   if (['waiting', 'complete'].includes(f.phase)) return null;
   return {
-    moves: stationMoves(s.network).freightInbound,
+    moves: freightInboundMoves(s.network),
     index: freightInboundIndex(
-      stationMoves(s.network).toEast,
+      freightInboundMoves(s.network).at(-1)!.passes,
       f.phase,
       current,
     ),
@@ -84,13 +80,14 @@ function freightItinerary(s: GameState, c: Consist): Itinerary | null {
 
 function throughItinerary(
   s: GameState,
-  t: ThroughTraffic,
+  service: ThroughServiceId,
   c: Consist,
 ): Itinerary {
+  const t = s[service]!;
   const awaited = t.siding && overtakeAwaited(s, t) && overtaker(s, t);
   const awaits = awaited ? { awaits: { id: awaited.id, move: 2 } } : {};
   return {
-    moves: throughMoves(s.network, t),
+    moves: throughMoves(s.network, service, t),
     index: throughIndex[t.phase],
     current: standing(s, c),
     ...awaits,
@@ -104,7 +101,7 @@ function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
   if (c.id === s.freight?.consistId) return freightItinerary(s, c);
   for (const id of THROUGH) {
     const t = s[id];
-    if (t && c.id === t.consistId) return throughItinerary(s, t, c);
+    if (t && c.id === t.consistId) return throughItinerary(s, id, c);
   }
   return null;
 }

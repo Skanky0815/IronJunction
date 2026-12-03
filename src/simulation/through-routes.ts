@@ -1,92 +1,68 @@
-import type { GameState, Network, ThroughTraffic } from '../shared/types';
+import type {
+  GameState,
+  Network,
+  ThroughServiceId,
+  ThroughTraffic,
+} from '../shared/types';
+import { serviceEntry, serviceExit } from './service-portals';
 import {
-  entryPortal,
-  exitGoal as portalExitGoal,
-  exitPortal,
-  travelOf,
-} from './portals';
-import { homeEdgeOf, homeSignalOf, lineEdgesFrom } from './line-blocks';
+  homeStop as stationHomeStop,
+  sidingStop as stationSidingStop,
+} from './station-stops';
+import { cachedMoves } from './station-moves';
+import { movesAlong, portalStart } from './station-routes';
+import { neighbourOf } from './neighbours';
+import { exitGoal as portalExitGoal, portalById, travelOf } from './portals';
+import { homeSignalOf } from './line-blocks';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 
-export type Move = { passes: string[]; stand: string[] };
+export type { Move } from './station-routes';
 type Direction = ThroughTraffic['direction'];
 
 export const OVERTAKING_TRACKS = ['g2', 'g3', 'g4'];
 
-export function entrySide(network: Network, direction: Direction) {
-  return entryPortal(network, travelOf(direction)).id;
+type Service = ThroughServiceId;
+
+export function entrySide(network: Network, service: Service, d: Direction) {
+  return serviceEntry(network, service, travelOf(d)).id;
 }
 
-export function exitSide(network: Network, direction: Direction) {
-  return exitPortal(network, travelOf(direction)).id;
+export function exitSide(network: Network, service: Service, d: Direction) {
+  return serviceExit(network, service, travelOf(d)).id;
 }
 
-export function homeSignalId(network: Network, direction: Direction) {
-  return homeSignalOf(entryPortal(network, travelOf(direction)));
-}
-
-type Lines = {
-  east: string[];
-  west: string[];
-  eastHead: string[];
-  westHead: string[];
-};
-
-export function stationLines(network: Network): Lines {
-  const east = exitPortal(network, 'east'),
-    west = exitPortal(network, 'west');
-  return {
-    east: lineEdgesFrom(east),
-    west: lineEdgesFrom(west),
-    eastHead: [homeEdgeOf(network, east), 'ef', 'de'],
-    westHead: ['west', ...lineEdgesFrom(west)],
-  };
-}
-
-function harpEast(siding: string) {
-  return siding === 'g2' ? ['cd2'] : ['cd2', 'cd'];
-}
-
-function harpWest(siding: string) {
-  return siding === 'g2' ? ['ab'] : ['ab', 'ab2'];
-}
-
-function westbound(l: Lines, siding: string | null): Move[] {
-  const first = { passes: l.east, stand: [l.eastHead[0]] };
-  if (!siding)
-    return [first, { passes: [...l.eastHead, 'g1', ...l.westHead], stand: [] }];
-  return [
-    first,
-    { passes: [...l.eastHead, ...harpEast(siding), siding], stand: [siding] },
-    { passes: [siding, ...harpWest(siding), ...l.westHead], stand: [] },
-  ];
-}
-
-function eastbound(l: Lines, siding: string | null): Move[] {
-  const first = { passes: l.west, stand: l.west };
-  if (!siding)
-    return [
-      first,
-      { passes: [...l.westHead, 'g1', ...l.eastHead, ...l.east], stand: [] },
-    ];
-  return [
-    first,
-    { passes: [...l.westHead, ...harpWest(siding), siding], stand: [siding] },
-    {
-      passes: [siding, ...harpEast(siding), ...l.eastHead, ...l.east],
-      stand: [],
-    },
-  ];
+export function homeSignalId(network: Network, service: Service, d: Direction) {
+  return homeSignalOf(network, serviceEntry(network, service, travelOf(d)));
 }
 
 export function throughMoves(
   network: Network,
+  service: Service,
   t: Pick<ThroughTraffic, 'direction' | 'siding'>,
 ) {
-  const lines = stationLines(network);
-  return t.direction === 'westbound'
-    ? westbound(lines, t.siding)
-    : eastbound(lines, t.siding);
+  const key = `${service}:${t.direction}:${t.siding ?? '-'}`;
+  return cachedMoves(network, key, () => {
+    const travel = travelOf(t.direction);
+    const entry = serviceEntry(network, service, travel),
+      exit = serviceExit(network, service, travel);
+    const siding = t.siding
+      ? [
+          {
+            stop: stationSidingStop(
+              network,
+              t.siding,
+              t.direction === 'westbound' ? -1 : 1,
+            ),
+            stand: true,
+          },
+        ]
+      : [];
+    return movesAlong(network, portalStart(entry), [
+      { stop: stationHomeStop(network, entry), stand: true },
+      ...siding,
+      { stop: portalExitGoal(network, exit), stand: false },
+    ]);
+  });
 }
 
 export const throughIndex: Record<ThroughTraffic['phase'], number> = {
@@ -101,15 +77,40 @@ export const throughIndex: Record<ThroughTraffic['phase'], number> = {
 
 export function sidingStop(s: GameState, siding: string, direction: Direction) {
   const travel = direction === 'westbound' ? -1 : 1;
-  const signal = s.network.signals.find(
-    (sig) =>
-      sig.kind === 'ground' &&
-      sig.position.edgeId === siding &&
-      sig.position.direction === travel,
-  )!;
-  return signal.position.distance - travel * SIGNAL_STOP_DISTANCE;
+  return stationSidingStop(s.network, siding, travel).distance;
 }
 
-export function exitGoal(s: GameState, direction: Direction) {
-  return portalExitGoal(s.network, exitPortal(s.network, travelOf(direction)));
+export function exitGoal(s: GameState, service: Service, d: Direction) {
+  return portalExitGoal(
+    s.network,
+    serviceExit(s.network, service, travelOf(d)),
+  );
+}
+
+export function throughDestination(
+  s: GameState,
+  service: Service,
+  t: ThroughTraffic,
+) {
+  const portal = portalById(
+    s.network,
+    exitSide(s.network, service, t.direction),
+  );
+  return neighbourOf(s.network, portal.lineId).name;
+}
+
+export function throughHomeStop(
+  s: GameState,
+  service: Service,
+  t: ThroughTraffic,
+) {
+  const signal = s.network.signals.find(
+    (sig) => sig.id === homeSignalId(s.network, service, t.direction),
+  )!;
+  return {
+    edgeId: signal.position.edgeId,
+    distance:
+      signal.position.distance -
+      signal.position.direction * SIGNAL_STOP_DISTANCE,
+  };
 }

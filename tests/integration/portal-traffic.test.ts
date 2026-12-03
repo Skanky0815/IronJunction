@@ -1,9 +1,15 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { portalById, withinZone } from '../../src/simulation/portals';
+import { serviceLines } from '../../src/simulation/train-services';
+
+afterEach(() => {
+  for (const line of Object.values(serviceLines))
+    line.ends = { west: 'west', east: 'east' };
+});
 
 function renamedPortals() {
   const s = createWorld();
@@ -18,8 +24,9 @@ function renamedPortals() {
   for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
   applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  for (const portal of s.network.portals)
-    portal.id = `portal-${portal.heading}`;
+  for (const portal of s.network.portals) portal.id = `portal-${portal.id}`;
+  for (const line of Object.values(serviceLines))
+    line.ends = { west: 'portal-west', east: 'portal-east' };
   return s;
 }
 

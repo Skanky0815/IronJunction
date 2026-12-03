@@ -57,7 +57,6 @@ export type RouteOption = {
   points: { switchId: string; branch: string }[];
 };
 
-const BUFFERED_SIDINGS = ['depot', 'shed', 'coal', 'saw', 'mine'];
 const ROUTE_END_TRACKS = [
   'g1',
   'g2',
@@ -133,7 +132,7 @@ function collectOptions(
       collectOptions(network, signal, next, options);
       continue;
     }
-    if (signal.kind === 'semaphore' && BUFFERED_SIDINGS.includes(leg.edgeId))
+    if (signal.kind === 'semaphore' && network.edges[leg.edgeId].shuntOnly)
       continue;
     options.push(routeOption(network, signal, next, destination));
   }
