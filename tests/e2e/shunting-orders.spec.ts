@@ -4,7 +4,7 @@ import { point, ready, selectVehicle, T3 } from './helpers';
 test('clicking a wagon and a track on the map adds coupling and drive steps', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await selectVehicle(page, T3);
   const panel = page.getByTestId('shunting-panel');

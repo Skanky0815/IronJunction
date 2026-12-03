@@ -4,7 +4,7 @@ import { ready } from './helpers';
 test('the header shows the balance without overflowing and opens the cash book', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   const button = page.getByRole('button', {
     name: /^Kassenbuch · Kassenbestand/,

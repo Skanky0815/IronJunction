@@ -11,7 +11,7 @@ import {
 } from './helpers';
 
 async function start(page: Page) {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
 }
 

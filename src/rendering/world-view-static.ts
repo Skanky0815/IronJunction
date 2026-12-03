@@ -19,6 +19,7 @@ import {
   drawLandscape,
 } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
+import { sceneryEnabled } from './scene-mode';
 import type { WorldContext } from './world-view-types';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
@@ -41,7 +42,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   const runs = wireRuns(network);
   drawWireRuns(layers.wires, runs);
   drawLandscape(layers.terrain);
-  plantWoodland(ctx);
+  if (sceneryEnabled()) plantWoodland(ctx);
   drawPlatform(ctx);
   drawEngineShed(layers.scenery);
   labelBwWaterCrane(ctx);

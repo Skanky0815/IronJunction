@@ -38,7 +38,7 @@ test('map and inspector use the approved signals with shared picking anchors and
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
@@ -79,7 +79,7 @@ test('map and inspector use the approved signals with shared picking anchors and
 test('handbook replaces both distant signal figures with the shared geometry', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?kulisse=aus');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

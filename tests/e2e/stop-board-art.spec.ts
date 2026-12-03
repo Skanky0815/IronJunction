@@ -10,7 +10,7 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
   const markers = network.stopMarkers.filter((m) => m.board);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute(

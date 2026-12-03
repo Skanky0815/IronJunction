@@ -33,7 +33,7 @@ test('switch lantern catalogue supports both hands and the quarter-turn preview'
 test('map lanterns follow real switch commands in both positions', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })

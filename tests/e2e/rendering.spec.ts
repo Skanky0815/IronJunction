@@ -11,7 +11,7 @@ function frames(page: import('@playwright/test').Page) {
 test('the map draws only on change and at most once per second while idle', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.waitForTimeout(1200);

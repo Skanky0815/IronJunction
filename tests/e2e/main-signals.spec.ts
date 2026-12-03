@@ -32,7 +32,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
@@ -76,7 +76,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
 test('the handbook uses the shared main signal geometry for all three aspects', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?kulisse=aus');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

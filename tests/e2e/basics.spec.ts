@@ -13,7 +13,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3' }),
@@ -100,7 +100,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
 });
 
 test('route switches stay compact and stack in two rows', async ({ page }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   const buttons = page
@@ -116,7 +116,7 @@ test('route switches stay compact and stack in two rows', async ({ page }) => {
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await page

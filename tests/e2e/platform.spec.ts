@@ -53,7 +53,7 @@ test('platform modules share the catalogue, retain orientation and switch lamp l
 test('the station draws the assembled platform from the same object definitions', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await expect(page.locator('[data-platform-objects]')).toHaveAttribute(
     'data-platform-objects',
     '20',
@@ -99,7 +99,7 @@ test('station variants and modules use the common catalogue and the station appe
   await page.locator('#turn').click();
   await expect(page.locator('#angle')).toHaveValue('180');
   await expect(html).toHaveAttribute('data-scenery', /scenery:station:wing/);
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await expect(page.locator('[data-station-building]')).toHaveAttribute(
     'data-station-building',
     'medium',

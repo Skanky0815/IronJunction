@@ -12,7 +12,7 @@ function cameraX(page: Page) {
 test('selecting a locomotive follows it until the map is dragged', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   const toggle = page.getByTestId('follow-toggle');
@@ -67,7 +67,7 @@ test('coupling, reversing and splitting keep following the locomotive', async ({
 test('deselecting or choosing an interlocking ends following, N restarts it', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   await selectVehicle(page, T3);

@@ -55,7 +55,7 @@ test('the game uses both forms, picks their real head anchors and restores confi
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const map = page.getByTestId('world-map'),
@@ -109,7 +109,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page
@@ -137,7 +137,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
 test('the handbook shows both new forms with both confirmed signal images', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?kulisse=aus');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

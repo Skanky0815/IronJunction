@@ -1,3 +1,4 @@
+import { sceneryEnabled } from './scene-mode';
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
@@ -31,11 +32,11 @@ export async function loadWorldArtwork(
     loadSceneryArtwork(),
     loadCoalMaterials(),
     loadPlatformMaterials(),
-    loadVegetationMaterials(),
+    sceneryEnabled() ? loadVegetationMaterials() : null,
   ]);
   element.dataset.sceneryArtCount = loadedCount(scenery);
   element.dataset.vehicleArt = vehicles ? 'ready' : 'fallback';
-  element.dataset.vegetationModel = 'spatial';
+  element.dataset.vegetationModel = sceneryEnabled() ? 'spatial' : 'off';
   return { vehicles, scenery, coal, platform };
 }
 
