@@ -163,9 +163,10 @@ Geschwindigkeiten:
 
 ## Kuppeln und Teilen
 
-- Zum Kuppeln ein Ziel hinter der abgestellten Wagengruppe wählen. Die Lok hält einen Meter davor.
+- Zum Kuppeln ein Ziel hinter der abgestellten Wagengruppe wählen. Die Lok hält Puffer an Puffer davor.
 - Am Kuppelhalt **Ankuppeln**, dann bei Bedarf **Richtung wechseln**.
 - In der Verbandliste **Hier trennen** wählen, um Wagen abzustellen.
+- Direkt in der Karte: Bei gewähltem, stehendem Verband und etwas Zoom erscheinen an seinen Kupplungen runde Marken. Rot trennt an genau dieser Stelle, grün kuppelt mit dem berührenden Verband, auch an der Rückseite der Lok, ohne ihre Fahrtrichtung zu ändern. Es gelten dieselben Regeln wie bei den Knöpfen: nur im Stillstand, nur Puffer an Puffer, nicht während Ladearbeiten, Versorgung oder automatischer Dienste.
 
 ## Lokdienst: Reparatur und Versorgung
 

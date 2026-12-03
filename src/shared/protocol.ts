@@ -47,7 +47,7 @@ export type Command =
   | { type: 'move'; consistId: string; edgeId: string; distance: number }
   | { type: 'stop'; consistId: string }
   | { type: 'reverse'; consistId: string }
-  | { type: 'couple'; consistId: string }
+  | { type: 'couple'; consistId: string; at?: 'rear' }
   | { type: 'split'; consistId: string; after: number }
   | { type: 'switch'; switchId: string }
   | { type: 'signal'; signalId: string; enabled: boolean }

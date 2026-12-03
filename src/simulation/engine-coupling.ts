@@ -88,18 +88,24 @@ function couple(s: GameState, c: Consist, automatic: boolean) {
     if (tryCouple(s, c, other, front)) return;
   }
   throw Error(
-    'Kein kuppelbarer Verband vor der Verbandsspitze. Bis an die Wagen heranfahren (1 m Pufferabstand).',
+    'Kein kuppelbarer Verband vor der Verbandsspitze. Bis an die Wagen heranfahren (Puffer an Puffer).',
   );
 }
 export function coupleConsist(
   s: GameState,
   c: Consist,
-  _command: CommandOf<'couple'>,
+  command: CommandOf<'couple'>,
   { automatic }: CommandContext,
 ) {
   delete c.signalWait;
   delete c.plan;
-  couple(s, c, automatic);
+  const rear = command.at === 'rear';
+  if (rear) reverseConsist(s, c);
+  try {
+    couple(s, c, automatic);
+  } finally {
+    if (rear) reverseConsist(s, c);
+  }
   delete c.journey;
 }
 function checkSplitPoint(c: Consist, after: number) {

@@ -1,4 +1,5 @@
 import { createCoaling } from './world-view-coal';
+import { createCouplers } from './world-view-couplers';
 import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
@@ -69,6 +70,7 @@ export function createFrameRenderer(
   const paint = createFramePainter(ctx, camera, runs);
   const cranes = createWaterCranes(ctx);
   const coaling = createCoaling(ctx);
+  const couplers = createCouplers(ctx);
   const render = createRenderGate(ctx, camera);
   const follow = createFollower(ctx, camera);
   return () => {
@@ -80,10 +82,11 @@ export function createFrameRenderer(
     publishOverlayFlags(ctx, props);
     const coal = coaling(props.state, camera.view);
     const crane = cranes(props.state, camera.view);
+    const coupling = couplers(s, camera.view);
     const { signalLayer, signalDrawing } = layers;
     const signals = drawSignals(s, signalLayer, null, signalDrawing, seconds);
     const painted = paint(s, props);
-    render(coal || crane || signals || painted);
+    render(coal || crane || coupling || signals || painted);
   };
 }
 

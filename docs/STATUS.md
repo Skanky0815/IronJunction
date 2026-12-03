@@ -17,7 +17,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Wasser- und Kohlevorrat der Loks als Menge und Füllstandsbalken, die beim Wasserfassen stetig und beim Bekohlen während der einzelnen Ausschüttungen steigen. Die T3 startet bei einem neuen Spiel mit halb gefüllten Vorräten.
 - Wagen mit und ohne Bremserhaus, Anstrich und Alterung; Längen und Massen nach Vorbild, Fahrzeugnummern nach Gattung.
 - Fahrphysik mit Beschleunigung nach Zugmasse und Ladung, vorausschauendem Bremsen, Geschwindigkeitsgrenzen je Gleis und Weiche sowie höchstens 45 km/h mit dem Tender voran.
-- Gekuppelte Fahrzeuge stehen Puffer an Puffer. Kuppeln im Stillstand, Trennen an einer gewählten Stelle.
+- Gekuppelte Fahrzeuge stehen Puffer an Puffer. Kuppeln im Stillstand, Trennen an einer gewählten Stelle, beides auch per Klick auf die Kupplung in der Karte.
 
 ## Fahren und Rangieren
 
