@@ -1,3 +1,4 @@
+import { signalsSetup } from './asset-lab-ground-signals';
 import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
@@ -77,12 +78,18 @@ function initialState(): LabState {
     previews: {},
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
-    zoom: bannerSetup() ? 18 : groundSetup() || boardsSetup() ? 32 : 24,
+    zoom: signalsSetup()
+      ? 48
+      : bannerSetup()
+        ? 18
+        : groundSetup() || boardsSetup()
+          ? 32
+          : 24,
     panX: 0,
     panY: coalSetup() ? 130 : 0,
     snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
     anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
-    grid: !groundSetup() && !bannerSetup() && !boardsSetup(),
+    grid: !groundSetup() && !bannerSetup() && !boardsSetup() && !signalsSetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',

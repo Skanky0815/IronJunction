@@ -4,6 +4,8 @@ const signalRows = [
   ['semaphore1', 'Hauptsignal · einflügelig'],
   ['semaphore2', 'Hauptsignal · zweiflügelig'],
   ['ground', 'Gleissperrsignal'],
+  ['groundLow', 'Formsperrsignal · Zwerg'],
+  ['groundMast', 'Formsperrsignal · Mast'],
   ['distant', 'Vorsignal'],
 ];
 const markerRows = [

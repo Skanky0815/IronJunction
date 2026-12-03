@@ -61,10 +61,16 @@ export function DistantAndGroundFigures() {
       <SignalFigure caption="Vorsignal · Fahrt erwarten">
         <DistantGraphic clear />
       </SignalFigure>
-      <SignalFigure caption="Gleissperrsignal 14 · Halt">
+      <SignalFigure caption="Formsperrsignal · Zwerg · Halt">
+        <GroundGraphic clear={false} variant="low" />
+      </SignalFigure>
+      <SignalFigure caption="Formsperrsignal · Zwerg · Fahrverbot aufgehoben">
+        <GroundGraphic clear variant="low" />
+      </SignalFigure>
+      <SignalFigure caption="Formsperrsignal · Mast · Halt">
         <GroundGraphic clear={false} />
       </SignalFigure>
-      <SignalFigure caption="Gleissperrsignal 14a · Fahrverbot aufgehoben">
+      <SignalFigure caption="Formsperrsignal · Mast · Fahrverbot aufgehoben">
         <GroundGraphic clear />
       </SignalFigure>
     </FigureRow>

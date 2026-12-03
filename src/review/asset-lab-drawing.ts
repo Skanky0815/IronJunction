@@ -280,6 +280,7 @@ function publishDrawn(view: LabView) {
   const { dataset } = document.documentElement;
   dataset.scenery = drawnLabels(view.below, 'scenery:');
   dataset.vehicles = drawnLabels(view.cars, 'vehicle:');
+  dataset.groundSignalObjects = drawnLabels(view.below, 'ground-signal:');
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
@@ -311,9 +312,10 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
-  const board = ['board', 'marker'].includes(
-    definition(a.kind).object?.type ?? '',
-  );
+  const object = definition(a.kind).object;
+  const board =
+    ['board', 'marker'].includes(object?.type ?? '') ||
+    (object?.type === 'signal' && object.variant.startsWith('ground'));
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);

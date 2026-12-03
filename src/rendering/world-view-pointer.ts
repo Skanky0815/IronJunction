@@ -5,7 +5,7 @@ import { clickWaterCrane, hoverWaterCrane } from './world-view-crane-pointer';
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
 import { vehiclePoses } from '../simulation/track';
-import { signalPoint } from './signals';
+import { signalHeadPoint } from './signals';
 import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
 import { containsVehicleArtwork, vehicleArtKey } from './vehicle-art-layout';
 import type { Camera } from './world-view-camera';
@@ -91,17 +91,18 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
       });
     return;
   }
-  for (const pick of pickers()) {
+  for (const pick of pickers(scale)) {
     const selection = pick(s, p, scale);
     if (selection) return props.onSelect(selection);
   }
   props.onSelect(null);
 }
 
-function pickers(): Picker[] {
+function pickers(scale: number): Picker[] {
   return [
-    pickInterlocking,
-    pickSignal,
+    ...(scale >= 2
+      ? [pickSignal, pickInterlocking]
+      : [pickInterlocking, pickSignal]),
     pickVehicle,
     pickIndustry,
     pickCrossing,
@@ -133,8 +134,8 @@ const pickIndustry: Picker = (_s, p) => {
 
 const pickSignal: Picker = (s, p, scale) => {
   const signal = s.network.signals.find((signal) => {
-    const q = signalPoint(s.network, signal);
-    return Math.hypot(q.x - p.x, q.y - 3 - p.y) < 5 / scale;
+    const q = signalHeadPoint(s.network, signal);
+    return Math.hypot(q.x - p.x, q.y - p.y) < 5 / scale;
   });
   return signal ? { kind: 'signal', id: signal.id } : null;
 };

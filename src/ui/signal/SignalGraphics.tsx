@@ -124,32 +124,4 @@ export function DistantGraphic({ clear }: { clear: boolean }) {
   );
 }
 
-export function GroundGraphic({ clear }: { clear: boolean }) {
-  return (
-    <>
-      <path d="M81 143V83" stroke="#60715c" strokeWidth="9" />
-      <rect
-        x="55"
-        y="46"
-        width="52"
-        height="46"
-        rx="4"
-        fill="#3c493d"
-        stroke="#78846a"
-        strokeWidth="2"
-      />
-      <circle cx="81" cy="69" r="18" fill="#f2f0db" />
-      <path
-        d="M65 69H97"
-        stroke="#28392e"
-        strokeWidth="6"
-        style={{
-          transform: `rotate(${clear ? -45 : 0}deg)`,
-          transformOrigin: '81px 69px',
-          transition: 'transform .65s ease-in-out',
-        }}
-      />
-      <path d="M68 143H94" stroke="#7c7763" strokeWidth="5" />
-    </>
-  );
-}
+export { GroundSignalArtwork as GroundGraphic } from './GroundSignalArtwork';

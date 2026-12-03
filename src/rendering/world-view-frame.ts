@@ -1,3 +1,4 @@
+import { publishGroundSignals } from './ground-signal-scene';
 import { createCoaling } from './world-view-coal';
 import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
@@ -63,7 +64,7 @@ export function createFrameRenderer(
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
 ) {
-  const { app, layers } = ctx;
+  const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
   const paint = createFramePainter(ctx, camera, runs);
   const cranes = createWaterCranes(ctx);
@@ -77,13 +78,7 @@ export function createFrameRenderer(
     publishOverlayFlags(ctx, props);
     const coal = coaling(props.state, camera.view);
     const crane = cranes(props.state, camera.view);
-    const signals = drawSignals(
-      s,
-      layers.signalLayer,
-      null,
-      layers.signalDrawing,
-      seconds,
-    );
+    const signals = paintFrameSignals(ctx, s, seconds, camera);
     const painted = paint(s, props);
     render(coal || crane || signals || painted);
   };
@@ -142,4 +137,29 @@ function drawDynamicLayer(
   scene.vehicles.sweep();
   scene.plates.sweep();
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
+}
+
+function paintFrameSignals(
+  ctx: WorldContext,
+  s: GameState,
+  dt: number,
+  camera: Camera,
+) {
+  const changed = drawSignals(
+    s,
+    ctx.layers.signalLayer,
+    null,
+    ctx.layers.signalDrawing,
+    dt,
+    {
+      materials: ctx.artwork.coal,
+      reducedMotion:
+        typeof matchMedia !== 'undefined' &&
+        matchMedia('(prefers-reduced-motion: reduce)').matches,
+      view: camera.view,
+      viewport: ctx.element,
+    },
+  );
+  publishGroundSignals(ctx.element, ctx.layers.signalDrawing);
+  return changed;
 }

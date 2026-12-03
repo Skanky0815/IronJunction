@@ -1,3 +1,5 @@
+import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
+import { boardDisplayYaw } from '../rendering/static-board-model';
 import { drawBoardObject } from './asset-lab-boards';
 import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
@@ -28,7 +30,8 @@ export function drawLabObject(
   if (spec.type === 'board')
     return drawBoardObject(car, spec.variant, angle, view.coalMaterials);
   if (spec.type === 'ground') return drawGroundObject(car, spec.variant);
-  if (spec.type === 'signal') return drawSignal(car, spec.variant, preview);
+  if (spec.type === 'signal')
+    return drawSignal(car, spec.variant, preview, angle, view);
   if (spec.type === 'marker') return drawMarker(car, spec.variant, angle, view);
   if (spec.type === 'track') return drawTrack(car, spec.variant);
   if (spec.type === 'turnout')
@@ -47,7 +50,15 @@ export function drawLabObject(
   sprite.scale.y = sprite.scale.x;
   car.addChild(sprite);
 }
-function drawSignal(car: Container, variant: string, preview: LabPreviewState) {
+function drawSignal(
+  car: Container,
+  variant: string,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  if (variant.startsWith('ground'))
+    return drawGroundPreview(car, variant, preview, angle, view);
   const signal = world.network.signals.find((s) =>
     variant.startsWith('semaphore')
       ? s.kind === 'semaphore' && (s.arms ?? 2) === Number(variant.slice(-1))
@@ -160,4 +171,23 @@ function drawTree(car: Container, view: LabView, variant: string) {
     TREE_DIAMETERS[kind] / Math.max(texture.width, texture.height),
   );
   car.addChild(sprite);
+}
+
+function drawGroundPreview(
+  car: Container,
+  variant: string,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createGroundSignalPreview(
+    variant === 'groundLow' ? 'low' : 'mast',
+    preview.value !== 'halt',
+    preview.elapsed,
+    boardDisplayYaw(angle),
+    Math.cos(angle) >= 0,
+    view.coalMaterials,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
 }

@@ -37,7 +37,7 @@ function SignalGraphic({
   if (signal.kind === 'semaphore')
     return <SemaphoreGraphic signal={signal} clear={clear} aspect={aspect} />;
   if (signal.kind === 'distant') return <DistantGraphic clear={clear} />;
-  return <GroundGraphic clear={clear} />;
+  return <GroundGraphic clear={clear} signal={signal} />;
 }
 
 export function SignalPreview({

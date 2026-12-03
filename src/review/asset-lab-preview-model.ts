@@ -41,19 +41,23 @@ export function previewSpec(kind: string): PreviewSpec {
   return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
 }
 function signalSpec(variant: string): PreviewSpec {
-  const labels =
-    variant === 'ground'
-      ? ['Sh 0 · Halt', 'Sh 1 · Rangieren']
-      : variant === 'distant'
-        ? ['Vr 0 · Halt erwarten', 'Vr 1 · Fahrt erwarten']
-        : ['Hp 0 · Halt', 'Hp 1 · Fahrt'];
+  const labels = variant.startsWith('ground')
+    ? ['Sh 0 · Halt', 'Sh 1 · Rangieren']
+    : variant === 'distant'
+      ? ['Vr 0 · Halt erwarten', 'Vr 1 · Fahrt erwarten']
+      : ['Hp 0 · Halt', 'Hp 1 · Fahrt'];
   const states: Choice[] = [
     { value: 'halt', label: labels[0] },
     { value: 'proceed', label: labels[1] },
   ];
   if (variant === 'semaphore2')
     states.push({ value: 'diverging', label: 'Hp 2 · Langsamfahrt' });
-  return { kind: 'signal', title: 'Signal testen', duration: 1, states };
+  return {
+    kind: 'signal',
+    title: 'Signal testen',
+    duration: variant.startsWith('ground') ? 1.3 : 1,
+    states,
+  };
 }
 function defaultPreview(kind: string): LabPreviewState {
   return {
