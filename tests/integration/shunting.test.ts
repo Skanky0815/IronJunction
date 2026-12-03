@@ -5,6 +5,7 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import {
   consistLength,
+  COUPLER_GAP,
   occupancy,
   vehiclePoses,
 } from '../../src/simulation/track';
@@ -74,7 +75,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     ]);
     samePositions(before, poses(s));
     expect(consistLength(s, s.consists[0])).toBeCloseTo(
-      8.591 + 3 * 8.8 + 0.7 + 3,
+      8.591 + 3 * 8.8 + 0.7 + 3 * COUPLER_GAP,
     );
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     samePositions(before, poses(s));

@@ -16,7 +16,7 @@ Eine Weiche erlaubt nur Stamm ↔ aktiver Zweig. Zweig ↔ Zweig ist ausgeschlos
 
 ## Geordnete Verbände
 
-Ein Verband besitzt einen gerichteten Kantenpfad und eine Spitzenkoordinate. Alle Fahrzeuge werden mit ihrer Länge plus einem Meter Kupplungsabstand hinter der Spitze positioniert. Belegungsintervalle werden für jedes Fahrzeug auf jede berührte Kante aufgeteilt. Die Wagen folgen ihrem gespeicherten Pfad, auch wenn ihre Mitte noch auf einer anderen Kante als die Lok liegt.
+Ein Verband besitzt einen gerichteten Kantenpfad und eine Spitzenkoordinate. Alle Fahrzeuge werden Puffer an Puffer mit ihrer Länge über Puffer hinter der Spitze positioniert (`COUPLER_GAP` = 0). Belegungsintervalle werden für jedes Fahrzeug auf jede berührte Kante aufgeteilt. Die Wagen folgen ihrem gespeicherten Pfad, auch wenn ihre Mitte noch auf einer anderen Kante als die Lok liegt.
 
 Beim Richtungswechsel werden Pfad und Reihenfolge umgekehrt und die Fahrzeugorientierungen angepasst, ohne physische Fahrzeugpositionen zu verändern. Teilen erzeugt nur einen neuen Verband, niemals Fahrzeuge. Kuppeln führt geordnete Fahrzeuglisten und Pfade zusammen. Es wird nur im Stillstand und mit 0,8–1,3 m Abstand an der vorausliegenden Kupplung erlaubt; die gewöhnliche Fahrt hält exakt bei einem Meter.
 

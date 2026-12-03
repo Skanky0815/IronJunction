@@ -6,7 +6,7 @@ import type {
   TrackPosition,
 } from '../shared/types';
 import { sample } from './geometry';
-export const COUPLER_GAP = 1;
+export const COUPLER_GAP = 0;
 export function pathLength(network: Network, path: Leg[]) {
   return path.reduce((s, l) => s + network.edges[l.edgeId].geometry.length, 0);
 }

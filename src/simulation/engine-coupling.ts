@@ -42,7 +42,7 @@ function couplingGap(s: GameState, copy: Consist, front: Front) {
   if (tail.edgeId !== front.edgeId || tail.direction !== front.direction)
     return null;
   const gap = (tail.distance - front.distance) * front.direction;
-  if (gap < 0.8 || gap > 1.3) return null;
+  if (gap < COUPLER_GAP - 0.2 || gap > COUPLER_GAP + 0.3) return null;
   return { gap, tail };
 }
 function joinConsists(

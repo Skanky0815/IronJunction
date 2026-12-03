@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { locate, occupancy } from '../../src/simulation/track';
+import { COUPLER_GAP, locate, occupancy } from '../../src/simulation/track';
 import { blockAt, blockState } from '../../src/simulation/blocks';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling';
@@ -31,7 +31,7 @@ function couplingPosition(s: GameState) {
   const wagons = occupancy(s).filter(
     (o) => o.edgeId === 'g2' && o.consistId === 'c2',
   );
-  return Math.min(...wagons.map((o) => o.low)) - 1;
+  return Math.min(...wagons.map((o) => o.low)) - COUPLER_GAP;
 }
 
 it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelpunkt, Zugfahrstraßen bleiben gesperrt', () => {

@@ -4,7 +4,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { standardVariant } from '../../src/simulation/vehicle-variants';
-import { consistLength } from '../../src/simulation/track';
+import { consistLength, COUPLER_GAP } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
 import { planEconomy } from '../../src/simulation/economy';
 import {
@@ -96,7 +96,10 @@ describe('Neue Wagenbauarten im Betrieb', () => {
       ['ommk', true, 'Schotter'],
     ]);
     expect(s.vehicles['wagen-03'].length).toBeCloseTo(9.8, 6);
-    expect(consistLength(s, c)).toBeCloseTo(8.591 + 9.1 + 8.5 + 9.8 + 3, 6);
+    expect(consistLength(s, c)).toBeCloseTo(
+      8.591 + 9.1 + 8.5 + 9.8 + 3 * COUPLER_GAP,
+      6,
+    );
     work(s, c.id);
     expect(
       ['wagen-01', 'wagen-02', 'wagen-03'].map((id) => s.vehicles[id].load),
