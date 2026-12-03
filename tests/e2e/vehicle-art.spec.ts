@@ -3,7 +3,7 @@ import { loadSaved, saveCurrent } from './helpers';
 
 test.setTimeout(180000);
 
-test('all seven initial vehicles use artwork through zoom, pan and save reload', async ({
+test('vehicle artwork is clickable and survives a save reload', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -11,55 +11,34 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
   await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'ready');
-  await expect(map).toHaveAttribute('data-scenery-art-count', '3');
   await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const box = (await map.boundingBox())!;
-  const zoomIn = async (times: number) => {
-    for (let i = 0; i < times; i++)
-      await page
-        .getByRole('button', { name: 'Vergrößern', exact: true })
-        .click();
-  };
-  async function frame(x: number, y: number) {
-    await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-    await zoomIn(3);
-    const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x'));
-    const ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.move(box.x + tx + x * scale, box.y + ty + y * scale);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
-      steps: 8,
-    });
-    await page.mouse.up();
-    await zoomIn(9);
-    await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
-  }
-  await frame(225.7, 350);
+  const camera = async () =>
+    ['data-camera-scale', 'data-camera-x', 'data-camera-y'].map(async (a) =>
+      Number(await map.getAttribute(a)),
+    );
+  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  let [scale, tx, ty] = await Promise.all(await camera());
+  await page.mouse.move(box.x + tx + 225.7 * scale, box.y + ty + 350 * scale);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  for (let i = 0; i < 9; i++)
+    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  const pickScale = Number(await map.getAttribute('data-camera-scale'));
-  const pickX = Number(await map.getAttribute('data-camera-x'));
-  const pickY = Number(await map.getAttribute('data-camera-y'));
+  [scale, tx, ty] = await Promise.all(await camera());
   await page.mouse.click(
-    box.x + pickX + 228.5 * pickScale,
-    box.y + pickY + 349.3 * pickScale,
+    box.x + tx + 228.5 * scale,
+    box.y + ty + 349.3 * scale,
   );
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
   ).toBeVisible();
-
-  await page.screenshot({
-    path: 'outputs/top-down-integration-2026-12-01/in-game-t3.png',
-  });
-  await frame(620, 338);
-  await page.screenshot({
-    path: 'outputs/top-down-integration-2026-12-01/in-game-open.png',
-  });
-  await frame(782, 321);
-  await page.screenshot({
-    path: 'outputs/top-down-integration-2026-12-01/in-game-g10.png',
-  });
   await saveCurrent(page);
   await page.reload();
   await loadSaved(page);

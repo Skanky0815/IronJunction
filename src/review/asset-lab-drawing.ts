@@ -204,18 +204,21 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   if (isWaterCrane(a.kind)) return drawCrane(view, a, state);
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = assetVehicle(a.kind);
-  const car =
+  const art =
     v.model === 'Preußische G 8.1' && view.art
       ? drawRigidG81(v, view.art)
-      : (drawVehicleArtwork(v, false, view.art) ??
-        drawFallbackVehicle(v, false, {
-          id: v.id,
-          x: 0,
-          y: 0,
-          angle: 0,
-          offstage: false,
-        }));
+      : drawVehicleArtwork(v, false, view.art);
+  const car =
+    art ??
+    drawFallbackVehicle(v, false, {
+      id: v.id,
+      x: 0,
+      y: 0,
+      angle: 0,
+      offstage: false,
+    });
   if (!car) return;
+  car.label = `vehicle:${a.kind}:${art ? 'art' : 'fallback'}`;
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
@@ -261,16 +264,22 @@ export function drawLab(view: LabView, state: LabState) {
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
-  publishScenery(view);
+  publishDrawn(view);
   view.app.render();
 }
 
-function publishScenery(view: LabView) {
-  document.documentElement.dataset.scenery = view.below.children
+function drawnLabels(layer: Container, prefix: string) {
+  return layer.children
     .map((child) => child.label ?? '')
-    .filter((label) => label.startsWith('scenery:'))
+    .filter((label) => label.startsWith(prefix))
     .sort()
     .join(',');
+}
+
+function publishDrawn(view: LabView) {
+  const { dataset } = document.documentElement;
+  dataset.scenery = drawnLabels(view.below, 'scenery:');
+  dataset.vehicles = drawnLabels(view.cars, 'vehicle:');
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
