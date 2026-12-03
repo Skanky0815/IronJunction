@@ -107,7 +107,7 @@ function startLab(view: LabView, host: HTMLDivElement) {
       state.playing = false;
       if (!event.persisted) {
         observer.disconnect();
-        view.app.destroy(true, { children: true });
+        view.app.destroy(true, { children: true, context: true });
       }
     },
     { once: true },

@@ -1,3 +1,4 @@
+import { clearLabLayers } from './asset-lab-cleanup';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { drawLabCoal } from './asset-lab-coal';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
@@ -249,9 +250,7 @@ export function drawLab(view: LabView, state: LabState) {
   );
   view.world.scale.set(state.zoom);
   view.hits.clear();
-  for (const layer of [view.below, view.cars, view.above, view.marks])
-    for (const child of layer.removeChildren())
-      child.destroy({ children: true });
+  clearLabLayers([view.below, view.cars, view.above, view.marks]);
   drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
