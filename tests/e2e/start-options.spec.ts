@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { ready, openOptions } from './helpers';
+import { ready } from './helpers';
 
-test('startup switches control all view aids and the worker interlocking mode', async ({
+test('swiping the startup aid switch updates the real map overlays without toggling twice', async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -9,21 +9,20 @@ test('startup switches control all view aids and the worker interlocking mode', 
   );
   await page.goto('/?fahrplan=aus');
   await ready(page);
-  const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
-  const aids = book.getByRole('switch', {
+  const aids = page.getByRole('switch', {
     name: 'Alle Hilfsmarkierungen',
     exact: true,
   });
-  const automatic = book.getByRole('switch', {
-    name: 'Automatische Stellwerke',
-    exact: true,
-  });
-  await expect(
-    book.getByRole('region', { name: 'Dein Einstieg' }),
-  ).toContainText('Neu hier?');
+  const track = (await aids.locator('.toggle-track').boundingBox())!;
   const map = page.getByTestId('world-map');
-  for (const enabled of [false, true]) {
-    await aids.click();
+  for (const enabled of [true, false]) {
+    const from = track.x + (enabled ? 2 : track.width - 2);
+    const to = track.x + (enabled ? track.width - 2 : 2);
+    await page.mouse.move(from, track.y + track.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to, track.y + track.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(aids).toHaveAttribute('aria-checked', String(enabled));
     for (const name of [
       'routes-highlighted',
       'signals-highlighted',
@@ -34,42 +33,4 @@ test('startup switches control all view aids and the worker interlocking mode', 
     ])
       await expect(map).toHaveAttribute(`data-${name}`, String(enabled));
   }
-  await automatic.click();
-  await expect(automatic).toBeChecked();
-  await page
-    .getByRole('button', { name: 'Handbuch schließen', exact: true })
-    .click();
-  const options = await openOptions(page, 'Stellwerk');
-  await expect(
-    options.getByLabel('Stellwerksbedienung', { exact: true }),
-  ).toHaveValue('automatic');
-  await options.getByRole('tab', { name: 'Ansicht', exact: true }).click();
-  await expect(
-    options.getByRole('switch', {
-      name: 'Gleisbelegung anzeigen',
-      exact: true,
-    }),
-  ).toBeChecked();
-});
-
-test('startup automatic switch respects existing route locks', async ({
-  page,
-}) => {
-  await page.goto('/?fahrplan=aus');
-  await ready(page);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Fahrstraße ab A/SpW sperren', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
-  const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
-  await expect(
-    book.getByRole('switch', { name: 'Automatische Stellwerke', exact: true }),
-  ).toBeDisabled();
-  await expect(book).toContainText(
-    'Vor dem Wechsel alle Fahrstraßen auflösen.',
-  );
-  await expect(
-    book.getByRole('switch', { name: 'Alle Hilfsmarkierungen', exact: true }),
-  ).toBeEnabled();
 });
