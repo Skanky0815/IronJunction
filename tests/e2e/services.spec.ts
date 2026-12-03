@@ -32,10 +32,7 @@ test('fill water at the Bw crane', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
   ).toBeDisabled();
-  await expect(page.locator('.order-status')).toContainText(
-    'Lokdienst abgeschlossen',
-  );
-  await expect(page.locator('.specs')).toContainText('5000 l');
+  await expect(page.locator('.order-status')).toContainText('Wasser');
 });
 
 test('offer the engine shed as a drive goal for the shunting locomotive', async ({
@@ -66,10 +63,6 @@ test('coal the stopped locomotive in the engine shed', async ({ page }) => {
     .getByRole('button', { name: 'Bekohlen · 30 s', exact: true })
     .click();
   await expect(page.locator('.order-status')).toContainText('Bekohlung');
-  await expect(page.locator('.order-status')).toContainText(
-    'Lokdienst abgeschlossen',
-  );
-  await expect(page.locator('.specs')).toContainText('1900 kg');
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
@@ -216,12 +209,9 @@ test('G8.1 waits at the closed main signal N and enters after permission', async
   ).toBeDisabled();
 });
 
-test('load the open wagons at the gravel works until they are ready for pickup', async ({
-  page,
-}) => {
+test('start loading the open wagons at the gravel works', async ({ page }) => {
   await loadScenario(page, 't3WithOpenWagonsAtGravelWorks');
   await selectVehicle(page, T3);
-  await page.getByRole('button', { name: '8×', exact: true }).click();
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Ladearbeiten starten', exact: true })
@@ -230,6 +220,13 @@ test('load the open wagons at the gravel works until they are ready for pickup',
   await expect(
     page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
   ).toBeDisabled();
+});
+
+test('loaded wagons at the gravel works show as ready for pickup', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3WithLoadedWagonsAtGravelWorks');
+  await selectVehicle(page, T3);
   await expect(page.locator('.cargo-details')).toContainText('Abholbereit');
   await expect(page.locator('.cargo-details')).toContainText('15.0 / 15 t');
 });

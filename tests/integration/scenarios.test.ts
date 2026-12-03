@@ -58,4 +58,20 @@ describe('Playwright-Ausgangsszenarien', () => {
     expect(orders.every((o) => cargoReason(s, o) === null)).toBe(true);
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
+  it('t3BeforeWagonsOnGl2 hält die T3 kuppelbereit vor den Wagen auf Gleis 2', () => {
+    const s = scenarios.t3BeforeWagonsOnGl2(),
+      c = parked(s);
+    expect(c.stopReason).toBe('occupied');
+    expect(c.vehicleIds).toEqual(['lok-01']);
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
+  it('t3WithLoadedWagonsAtGravelWorks stellt die beladenen Wagen abholbereit ins Schotterwerk', () => {
+    const s = scenarios.t3WithLoadedWagonsAtGravelWorks(),
+      c = parked(s);
+    const orders = s.orders.filter((o) => c.vehicleIds.includes(o.vehicleId));
+    expect(orders).toHaveLength(3);
+    expect(orders.every((o) => o.phase === 'ready')).toBe(true);
+    expect(c.vehicleIds.map((id) => s.vehicles[id].load)).toContain(15);
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
 });
