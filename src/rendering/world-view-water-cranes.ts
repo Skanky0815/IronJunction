@@ -42,33 +42,47 @@ function onScreen(site: CraneSite, view: CameraView, ctx: WorldContext) {
     y < ctx.element.clientHeight + margin
   );
 }
+type Crane = ReturnType<typeof createCrane>;
+
+function repaintCrane(
+  crane: Crane,
+  frame: ReturnType<typeof craneFrame>,
+  detailed: boolean,
+) {
+  const parts = craneParts(frame);
+  paintCraneParts(
+    crane.base,
+    parts.filter((p) => !CRANE_OVERHEAD_PARTS.includes(p.id)),
+    detailed,
+  );
+  paintCraneParts(
+    crane.head,
+    parts.filter((p) => CRANE_OVERHEAD_PARTS.includes(p.id)),
+    detailed,
+  );
+  paintCraneWater(crane.water, parts, frame);
+}
+
 export function createWaterCranes(ctx: WorldContext) {
   const cranes = craneSites(ctx.network).map((site) => createCrane(site, ctx));
   return (s: GameState, view: CameraView) => {
     const phases: string[] = [];
+    let changed = false;
     for (const crane of cranes) {
       const frame = craneFrame(s, crane.site),
         detailed = view.scale >= 3;
       const visible = onScreen(crane.site, view, ctx);
+      if (crane.below.visible !== visible) changed = true;
       crane.below.visible = visible;
       crane.above.visible = visible;
       phases.push(`${crane.site.id}:${frame.phase}`);
       const key = JSON.stringify([frame, detailed]);
       if (!visible || key === crane.key) continue;
       crane.key = key;
-      const parts = craneParts(frame);
-      paintCraneParts(
-        crane.base,
-        parts.filter((p) => !CRANE_OVERHEAD_PARTS.includes(p.id)),
-        detailed,
-      );
-      paintCraneParts(
-        crane.head,
-        parts.filter((p) => CRANE_OVERHEAD_PARTS.includes(p.id)),
-        detailed,
-      );
-      paintCraneWater(crane.water, parts, frame);
+      changed = true;
+      repaintCrane(crane, frame, detailed);
     }
     ctx.element.dataset.waterCranes = phases.join(',');
+    return changed;
   };
 }

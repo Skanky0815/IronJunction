@@ -63,14 +63,19 @@ const ROUTE_END_TRACKS = [
   'g2',
   'g3',
   'g4',
-  'lead',
-  'approachEast',
   'depot',
   'shed',
   'coal',
   'saw',
   'mine',
 ];
+
+function routeEndTrack(network: GameState['network'], edgeId: string) {
+  return (
+    ROUTE_END_TRACKS.includes(edgeId) ||
+    network.portals.some((p) => p.position.edgeId === edgeId)
+  );
+}
 
 type Destination = {
   distance: number;
@@ -226,7 +231,7 @@ function destinationCandidates(
         }
       : null,
     limit ? shuntLimitDestination(limit.position.distance) : null,
-    ROUTE_END_TRACKS.includes(leg.edgeId)
+    routeEndTrack(network, leg.edgeId)
       ? { distance: routeEndDistance(network, leg), signalId: undefined }
       : null,
   ];

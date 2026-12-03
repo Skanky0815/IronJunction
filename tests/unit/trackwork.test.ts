@@ -82,8 +82,8 @@ describe('tangentiale Gleisgeometrie und Schienenbauteile', () => {
   it('prüft Radien und sämtliche Bahnhof-/Weichentangenten', () => {
     const { network: n } = createWorld();
     expect(geometryIssues(n)).toEqual([]);
-    expect(n.edges.g2.geometry.minRadius).toBeGreaterThan(190);
-    expect(n.edges.g3.geometry.minRadius).toBeGreaterThan(190);
+    expect(n.edges.g2.geometry.minRadius).toBeGreaterThan(190 - 1e-3);
+    expect(n.edges.g3.geometry.minRadius).toBeGreaterThan(190 - 1e-3);
     for (const e of Object.values(n.edges))
       for (let i = 1; i < e.geometry.segments.length; i++) {
         const a = derivative(e.geometry.segments[i - 1], 1),

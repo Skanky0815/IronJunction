@@ -3,7 +3,7 @@ import { offsetSample } from './geometry';
 
 export const TRACK_GAUGE = 1.435;
 export const SWITCH_MARGIN = 5;
-export const FOULING_SEPARATION = 4.5;
+export const FOULING_SEPARATION = 3.5;
 
 export const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
 export const sub = (a: Point, b: Point) => ({ x: a.x - b.x, y: a.y - b.y });

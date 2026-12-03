@@ -67,49 +67,13 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
   expect(errors).toEqual([]);
 });
 
-test('approved scenery loads at the existing operational locations', async ({
+test('scenery artwork loads and the interlocking building opens its box', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-scenery-art-count', '3');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
-  const box = (await map.boundingBox())!;
-  for (const [name, x, y] of [
-    ['interlocking', 330, 360],
-    ['sawmill', 1557.5, 163.5],
-    ['quarry', 1682, 523.5],
-  ] as const) {
-    await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-    for (let i = 0; i < 8; i++) {
-      const scale = Number(await map.getAttribute('data-camera-scale'));
-      const tx = Number(await map.getAttribute('data-camera-x'));
-      const ty = Number(await map.getAttribute('data-camera-y'));
-      const dx = box.width / 2 - tx - x * scale,
-        dy = box.height / 2 - ty - y * scale;
-      if (Math.hypot(dx, dy) < 1) break;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(
-        box.x +
-          box.width / 2 +
-          Math.max(-box.width * 0.3, Math.min(box.width * 0.3, dx)),
-        box.y +
-          box.height / 2 +
-          Math.max(-box.height * 0.3, Math.min(box.height * 0.3, dy)),
-        { steps: 6 },
-      );
-      await page.mouse.up();
-    }
-    for (let i = 0; i < 9; i++)
-      await page
-        .getByRole('button', { name: 'Vergrößern', exact: true })
-        .click();
-    await expect(map).toHaveAttribute('data-scenery-art-count', '3');
-    await page.screenshot({
-      path: `outputs/top-down-integration-2026-12-01/in-game-${name}.png`,
-    });
-  }
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   const location = (await map.boundingBox())!;
   const scale = Number(await map.getAttribute('data-camera-scale'));

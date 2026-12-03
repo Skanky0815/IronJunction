@@ -1,4 +1,10 @@
-import type { Consist, GameState, ServiceId } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  ServiceId,
+  TravelDirection,
+} from '../shared/types';
+import { portalById } from './portals';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
 import { trainLabel } from './train-numbers';
@@ -38,12 +44,16 @@ function fallbackLabel(s: GameState, service: ServiceId) {
   return s.freight!.phase === 'collecting' ? 'Übergabelok' : 'Übergabezug';
 }
 
+function inboundHeading(s: GameState, c: Consist): TravelDirection {
+  const heading = portalById(s.network, c.offstage!).heading;
+  return heading === 'west' ? 'east' : 'west';
+}
+
 function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
   const entry = c.train ? currentEntry(s, service, c) : undefined;
   if (entry?.plannedArrival != null) return entry.plannedArrival;
   if (service === 'freight' && s.freight!.phase === 'collecting') return s.time;
-  const runIn =
-    serviceLines[service].runIn[c.offstage === 'east' ? 'west' : 'east'];
+  const runIn = serviceLines[service].runIn[inboundHeading(s, c)];
   return s[service]!.nextDue + runIn;
 }
 
@@ -52,7 +62,7 @@ function waitingTrain(s: GameState, service: ServiceId): WaitingTrain | null {
   if (!c || !wantsEntry(s, service, c)) return null;
   const line = serviceLines[service];
   const planned = plannedArrival(s, service, c);
-  const runIn = line.runIn[c.offstage === 'east' ? 'west' : 'east'];
+  const runIn = line.runIn[inboundHeading(s, c)];
   return {
     service,
     label: trainLabel(c.train) || fallbackLabel(s, service),

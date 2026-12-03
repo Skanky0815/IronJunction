@@ -261,7 +261,16 @@ export function drawLab(view: LabView, state: LabState) {
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
+  publishScenery(view);
   view.app.render();
+}
+
+function publishScenery(view: LabView) {
+  document.documentElement.dataset.scenery = view.below.children
+    .map((child) => child.label ?? '')
+    .filter((label) => label.startsWith('scenery:'))
+    .sort()
+    .join(',');
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
@@ -274,8 +283,18 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   }
   if (!d.scenery || !d.size) return;
   const [w, h] = d.size;
-  if (!addSceneryArtwork(car, view.scenery, d.scenery, -w / 2, -h / 2, w, h))
+  const art = addSceneryArtwork(
+    car,
+    view.scenery,
+    d.scenery,
+    -w / 2,
+    -h / 2,
+    w,
+    h,
+  );
+  if (!art)
     car.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(0x7d896d));
+  car.label = `scenery:${d.scenery}:${art ? 'art' : 'fallback'}`;
   finishObject(view, a, car);
 }
 

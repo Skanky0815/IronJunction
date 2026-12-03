@@ -276,7 +276,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern und Laden unter Optionen → Spielstand. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
-- Spielstände verwenden Format v35 mit Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+- Spielstände verwenden Format v37 mit Portalen an den Streckenenden, Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
 
 ## Tastatur
 

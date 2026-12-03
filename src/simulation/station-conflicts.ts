@@ -5,6 +5,7 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { occupancy } from './track';
+import { stationMoves } from './station-moves';
 import { throughIndex, throughMoves, type Move } from './through-routes';
 import { overtakeAwaited, overtaker } from './overtaking';
 
@@ -15,34 +16,6 @@ export type Itinerary = {
   id?: string;
   awaits?: { id: string; move: number };
 };
-
-const LINE_EAST = ['approachEast', 'east'];
-const TO_EAST = ['g1', 'de', 'ef', 'east', 'approachEast'];
-
-const passengerWest: Move[] = [
-  { passes: LINE_EAST, stand: ['east'] },
-  { passes: ['east', 'ef', 'de', 'g1'], stand: ['g1'] },
-  { passes: ['g1', 'west', 'lead'], stand: [] },
-];
-const passengerEast: Move[] = [
-  { passes: ['lead'], stand: ['lead'] },
-  { passes: ['lead', 'west', 'g1'], stand: ['g1'] },
-  { passes: TO_EAST, stand: [] },
-];
-const freightInbound: Move[] = [
-  { passes: LINE_EAST, stand: ['east'] },
-  { passes: ['east', 'ef', 'de', 'cd2', 'cd', 'g4'], stand: ['g4'] },
-  { passes: ['g4', 'ab2', 'ab', 'west'], stand: ['west'] },
-  { passes: ['west', 'g1'], stand: ['g1'] },
-  { passes: TO_EAST, stand: [] },
-];
-function freightCollect(track: string): Move[] {
-  const harp = ['de', 'cd2', 'cd'];
-  return [
-    { passes: [...LINE_EAST, 'ef', ...harp, track], stand: [track] },
-    { passes: [track, ...harp, 'ef', ...LINE_EAST], stand: [] },
-  ];
-}
 
 function standing(s: GameState, c: Consist) {
   if (c.offstage) return [];
@@ -67,18 +40,25 @@ const passengerIndex = {
 function passengerItinerary(s: GameState, c: Consist): Itinerary {
   const p = s.passenger!;
   return {
-    moves: p.direction === 'westbound' ? passengerWest : passengerEast,
+    moves:
+      p.direction === 'westbound'
+        ? stationMoves(s.network).passengerWest
+        : stationMoves(s.network).passengerEast,
     index: passengerIndex[p.phase],
     current: standing(s, c),
   };
 }
 
-function freightInboundIndex(phase: string, current: string[]) {
+function freightInboundIndex(
+  toEast: string[],
+  phase: string,
+  current: string[],
+) {
   if (['scheduled', 'requested', 'approaching'].includes(phase)) return 0;
   if (['atSignal', 'arriving'].includes(phase)) return 1;
   if (phase === 'clearingWest') return 2;
   if (current.includes('west')) return 3;
-  return current.some((edge) => TO_EAST.includes(edge)) ? 4 : 3;
+  return current.some((edge) => toEast.includes(edge)) ? 4 : 3;
 }
 
 function freightItinerary(s: GameState, c: Consist): Itinerary | null {
@@ -86,14 +66,18 @@ function freightItinerary(s: GameState, c: Consist): Itinerary | null {
   const current = standing(s, c);
   if (['collecting', 'departing'].includes(f.phase))
     return {
-      moves: freightCollect(f.outboundEdge ?? 'g4'),
+      moves: stationMoves(s.network).freightCollect(f.outboundEdge ?? 'g4'),
       index: f.phase === 'collecting' ? 0 : 1,
       current,
     };
   if (['waiting', 'complete'].includes(f.phase)) return null;
   return {
-    moves: freightInbound,
-    index: freightInboundIndex(f.phase, current),
+    moves: stationMoves(s.network).freightInbound,
+    index: freightInboundIndex(
+      stationMoves(s.network).toEast,
+      f.phase,
+      current,
+    ),
     current,
   };
 }
@@ -106,7 +90,7 @@ function throughItinerary(
   const awaited = t.siding && overtakeAwaited(s, t) && overtaker(s, t);
   const awaits = awaited ? { awaits: { id: awaited.id, move: 2 } } : {};
   return {
-    moves: throughMoves(t),
+    moves: throughMoves(s.network, t),
     index: throughIndex[t.phase],
     current: standing(s, c),
     ...awaits,

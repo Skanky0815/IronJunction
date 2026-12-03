@@ -42,22 +42,26 @@ function drawRoads(terrain: Graphics) {
   road([1260, 270, 1260, 160]);
 }
 
+const PLATFORM_EDGE = 350 - 1.65;
+const PLATFORM_WIDTH = 4;
+
 export function drawStationApron(terrain: Graphics) {
+  const back = PLATFORM_EDGE - PLATFORM_WIDTH;
   terrain
-    .roundRect(370, 288, 640, 72, 8)
+    .roundRect(360, 320, 660, 42, 6)
     .fill({ color: 0xb8b8a0, alpha: 0.55 });
-  terrain.roundRect(520, 339, 180, 7, 1).fill(0xc8bf9f);
+  terrain.roundRect(520, back, 180, PLATFORM_WIDTH, 0.6).fill(0xc8bf9f);
   terrain
-    .moveTo(522, 345)
-    .lineTo(698, 345)
-    .stroke({ color: 0xe6dfc6, width: 1 });
+    .moveTo(522, PLATFORM_EDGE - 0.3)
+    .lineTo(698, PLATFORM_EDGE - 0.3)
+    .stroke({ color: 0xe6dfc6, width: 0.6 });
   for (let x = 528; x < 696; x += 12)
     terrain
-      .moveTo(x, 340)
-      .lineTo(x, 344)
-      .stroke({ color: 0xb1a78e, width: 0.35 });
-  terrain.rect(540, 340, 7, 2).fill(0x776853);
-  terrain.rect(665, 340, 7, 2).fill(0x776853);
+      .moveTo(x, back + 0.5)
+      .lineTo(x, PLATFORM_EDGE - 0.8)
+      .stroke({ color: 0xb1a78e, width: 0.3 });
+  terrain.rect(540, back + 0.8, 7, 1.4).fill(0x776853);
+  terrain.rect(665, back + 0.8, 7, 1.4).fill(0x776853);
 }
 
 export function drawBuilding(

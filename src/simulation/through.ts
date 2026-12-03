@@ -33,6 +33,8 @@ import {
   TRAFFIC_TURNAROUND,
 } from './traffic';
 import { throughFleet, throughWagonIds } from './through-fleet';
+import { entryPortal, offstageAt, portalById, travelOf } from './portals';
+import { neighbourOf } from './neighbours';
 import {
   entrySide,
   exitGoal,
@@ -96,11 +98,9 @@ function createThroughTrain(
   Object.assign(s.vehicles, throughFleet(service), { [loco.id]: loco });
   s.consists.push({
     id: THROUGH_CONSISTS[service],
-    offstage: 'east',
+    ...offstageAt(entryPortal(s.network, 'west')),
     movementMode: 'train',
     vehicleIds: [loco.id, ...throughWagonIds(service)],
-    path: [{ edgeId: 'approachEast', direction: -1 }],
-    head: 130,
     target: null,
     speed: 0,
     acceleration: 0,
@@ -174,12 +174,16 @@ function scheduleMessage(
   return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
 }
 
+function destination(s: GameState, t: ThroughTraffic) {
+  const portal = portalById(s.network, exitSide(s.network, t.direction));
+  return neighbourOf(s.network, portal.lineId).name;
+}
+
 function announce(run: Run, c: Consist) {
   if (c.train) return;
   const { s, service, t } = run;
-  const direction = exitSide(t.direction);
-  const entry = announceTrain(s, service, c, direction, t.nextDue);
-  const to = direction === 'west' ? 'Westhafen' : 'Lindenau';
+  const entry = announceTrain(s, service, c, travelOf(t.direction), t.nextDue);
+  const to = destination(s, t);
   emit(
     s,
     service === 'special'
@@ -193,9 +197,7 @@ function beginVisit(run: Run, c: Consist) {
   admitted(s, service);
   c.vehicleIds = [t.locomotiveId, ...throughWagonIds(service)];
   replenish(s.vehicles[t.locomotiveId]);
-  for (const id of c.vehicleIds)
-    s.vehicles[id].destination =
-      t.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
+  for (const id of c.vehicleIds) s.vehicles[id].destination = destination(s, t);
   t.visit++;
   t.nextDue =
     service === 'special'
@@ -211,7 +213,7 @@ function startVisit(run: Run, c: Consist) {
   if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;
   announce(run, c);
   decideSiding(s, service, t, c);
-  const side = entrySide(t.direction);
+  const side = entrySide(s.network, t.direction);
   const reason = precedenceReason(s, service);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, t, who(run), reason ?? entryWaitReason(s, side, c));
@@ -271,7 +273,7 @@ function startRun(run: Run, c: Consist) {
 
 function homeStop(s: GameState, t: ThroughTraffic) {
   const signal = s.network.signals.find(
-    (sig) => sig.id === homeSignalId(t.direction),
+    (sig) => sig.id === homeSignalId(s.network, t.direction),
   )!;
   return {
     edgeId: signal.position.edgeId,
@@ -286,7 +288,7 @@ function approach(run: Run, c: Consist, front: Front) {
   decideSiding(s, service, t, c);
   if (!moveConflict(s, c, mergedEntry(s, c))) return startRun(run, c);
   if (at(front, homeStop(s, t))) return setPhase(run, 'atSignal');
-  approachSignal(s, c, t, who(run), homeSignalId(t.direction));
+  approachSignal(s, c, t, who(run), homeSignalId(s.network, t.direction));
 }
 
 function waitAtHome(run: Run, c: Consist) {
@@ -313,7 +315,8 @@ function finishVisit(run: Run, c: Consist) {
 function leaveStation(run: Run, c: Consist, front: Front) {
   const { s, t } = run;
   if (!at(front, exitGoal(s, t.direction))) return drive(run, c);
-  if (archiveTraffic(s, c, exitSide(t.direction))) return finishVisit(run, c);
+  if (archiveTraffic(s, c, exitSide(s.network, t.direction)))
+    return finishVisit(run, c);
   trafficWait(
     s,
     t,

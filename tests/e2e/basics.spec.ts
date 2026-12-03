@@ -121,7 +121,7 @@ test('worker drives to parked wagons and couples through UI', async ({
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
-  await dispatch(page, 680, 338);
+  await dispatch(page, 680, 342);
   await expect(page.locator('.order-status')).toContainText(
     'Halt vor belegtem Gleis',
     { timeout: 20000 },

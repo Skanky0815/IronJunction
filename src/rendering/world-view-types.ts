@@ -78,8 +78,8 @@ export type WorldContext = {
   random: () => number;
 };
 export const trackNameplates = [
-  { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 286 },
-  { id: 'g3', text: 'Gl3 · Übergabe II', x: 660, y: 309 },
-  { id: 'g2', text: 'Gl2 · Übergabe I', x: 660, y: 326 },
-  { id: 'g1', text: 'Gl1 · Durchfahrt', x: 660, y: 365 },
+  { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 326 },
+  { id: 'g3', text: 'Gl3 · Übergabe II', x: 660, y: 334.5 },
+  { id: 'g2', text: 'Gl2 · Übergabe I', x: 660, y: 339.5 },
+  { id: 'g1', text: 'Gl1 · Durchfahrt', x: 660, y: 356 },
 ];

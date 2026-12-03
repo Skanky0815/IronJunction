@@ -1,6 +1,8 @@
 import type { CargoOrder, Economy } from './economy-types';
 
 export type * from './economy-types';
+export type * from './portal-types';
+import type { Portal } from './portal-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
 export type Cubic = [Point, Point, Point, Point];
@@ -81,6 +83,7 @@ export type Network = {
   crossings: TrackCrossing[];
   signals: Signal[];
   stopMarkers: StopMarker[];
+  portals: Portal[];
 };
 export type StopMarker = {
   id: string;
@@ -181,7 +184,7 @@ export type Consist = {
   train?: TrainRun;
   journey?: { edgeId: string; distance: number; service?: 'water' | 'coal' };
   reverseGoal?: { edgeId: string; distance: number };
-  offstage?: 'east' | 'west';
+  offstage?: string;
   signalWait?: { signalId: string; edgeId: string; distance: number };
   movementMode: MovementMode;
   service?: {
@@ -318,7 +321,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 36;
+  version: 37;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

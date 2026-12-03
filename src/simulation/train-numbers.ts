@@ -3,7 +3,8 @@ import { serviceLines } from './train-services';
 import { trainCategories } from './train-categories';
 
 export type ServiceLineId = ServiceId;
-export type TravelDirection = 'east' | 'west';
+export type { TravelDirection } from '../shared/types';
+import type { TravelDirection } from '../shared/types';
 
 function rollDay(s: GameState) {
   const day = Math.floor(s.time / 86400);

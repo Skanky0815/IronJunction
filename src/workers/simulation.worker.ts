@@ -22,6 +22,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   }
 };
 setInterval(() => {
+  if (state.paused) return;
   for (let i = 0; i < state.speed; i++) tick(state, FIXED_DT);
   publish();
 }, FIXED_DT * 1000);

@@ -15,11 +15,11 @@ it('zeigt im Stellwerk Ai nur den Abschnitt der östlichen Zufahrt vor W05', () 
     expect.arrayContaining([
       'block-W05',
       'block-W06',
-      'block-ef-39',
-      'block-east-41',
+      'block-ef-35',
+      'block-east-36',
       'block-east-90',
-      'block-saw-39',
-      'block-mine-41',
+      'block-saw-35',
+      'block-mine-36',
     ]),
   );
 });
@@ -34,7 +34,7 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
   );
   expect(ids('Bw')).not.toContain('block-west-185');
   expect(ids('Bw')).toEqual(
-    expect.arrayContaining(['block-west-5', 'block-west-55', 'block-depot-50']),
+    expect.arrayContaining(['block-west-5', 'block-west-55', 'block-depot-45']),
   );
 });
 

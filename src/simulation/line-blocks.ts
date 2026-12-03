@@ -1,4 +1,6 @@
 import type {
+  Network,
+  Portal,
   GameState,
   LineBlockState,
   Leg,
@@ -9,6 +11,7 @@ import type { TrackBlock } from './blocks';
 import { occupantsLabel } from './labels';
 import { occupancy } from './track';
 import {
+  neighbourOf,
   acceptTrain,
   arriveAtNeighbour,
   neighbourRefusal,
@@ -18,23 +21,33 @@ import {
 export const LINE_TRAVEL_TIME = 180;
 export const LINES = {
   west: {
-    edgeId: 'lead',
     name: 'Strecke Westhafen',
-    neighbour: 'Westhafen',
     interlockingId: 'Bw',
     homeSignal: 'V',
     edges: ['lead'],
   },
   east: {
-    edgeId: 'approachEast',
     name: 'Strecke Lindenau',
-    neighbour: 'Lindenau',
     interlockingId: 'Ai',
     homeSignal: 'N',
     edges: ['east', 'approachEast'],
   },
 } as const;
 export type LineId = keyof typeof LINES;
+export function homeSignalOf(portal: Portal) {
+  return LINES[portal.lineId as LineId].homeSignal;
+}
+export function lineEdgesFrom(portal: Portal): string[] {
+  const edges = LINES[portal.lineId as LineId].edges as readonly string[];
+  const start = portal.position.edgeId;
+  return [start, ...edges.filter((edge) => edge !== start)];
+}
+export function homeEdgeOf(network: Network, portal: Portal) {
+  const id = homeSignalOf(portal);
+  const signal = network.signals.find((sig) => sig.id === id);
+  if (!signal) throw Error(`Einfahrsignal ${id} fehlt.`);
+  return signal.position.edgeId;
+}
 export type LineDirection = LineBlockState['direction'];
 export type LineStatus = {
   id: LineId;
@@ -62,8 +75,12 @@ function storedLine(s: GameState, id: LineId) {
   return s.lineBlocks.find((l) => l.id === id);
 }
 export function lineBlock(s: GameState, id: LineId) {
-  const edge = s.network.edges[LINES[id].edgeId];
-  return edge ? blockAt(s.network, edge.id, edge.geometry.length) : undefined;
+  const portal = s.network.portals.find((p) => p.lineId === id);
+  if (!portal || !s.network.edges[portal.position.edgeId]) return undefined;
+  return blockAt(s.network, portal.position.edgeId, portal.position.distance);
+}
+function neighbourName(s: GameState, id: LineId) {
+  return neighbourOf(s.network, id).name;
 }
 function lineRegion(s: GameState, id: LineId) {
   const home = s.network.signals.find((sig) => sig.id === LINES[id].homeSignal);
@@ -147,10 +164,10 @@ export function lineStatus(s: GameState, id: LineId): LineStatus {
 function neighbourGrants() {
   return true;
 }
-function permissionText(id: LineId, direction: LineDirection) {
+function permissionText(s: GameState, id: LineId, direction: LineDirection) {
   return direction === 'outbound'
-    ? `Ausfahrt nach ${LINES[id].neighbour}`
-    : `Einfahrt aus ${LINES[id].neighbour}`;
+    ? `Ausfahrt nach ${neighbourName(s, id)}`
+    : `Einfahrt aus ${neighbourName(s, id)}`;
 }
 export function linePermissionConflict(
   s: GameState,
@@ -161,13 +178,13 @@ export function linePermissionConflict(
   const status = lineStatus(s, id);
   if (status.returning) {
     const rest = Math.max(0, Math.ceil(status.returning.releaseAt - s.time));
-    return `${LINES[id].name}: Rückblock von ${LINES[id].neighbour} steht noch aus (${occupantsLabel(s, [status.returning.consistId])}, noch ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}).`;
+    return `${LINES[id].name}: Rückblock von ${neighbourName(s, id)} steht noch aus (${occupantsLabel(s, [status.returning.consistId])}, noch ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}).`;
   }
   const others = status.consistIds.filter((c) => c !== consistId);
   if (status.direction !== direction && others.length)
     return `${LINES[id].name}: besetzt durch ${occupantsLabel(s, others)}; Erlaubnis kann nicht wechseln.`;
   if (status.direction !== direction && !neighbourGrants())
-    return `${LINES[id].name}: ${LINES[id].neighbour} verweigert die Erlaubnis.`;
+    return `${LINES[id].name}: ${neighbourName(s, id)} verweigert die Erlaubnis.`;
   return null;
 }
 export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
@@ -191,7 +208,7 @@ function setDirection(s: GameState, id: LineId, direction: LineDirection) {
     ...(s.lineBlocks ?? []).filter((l) => l.id !== id),
     { ...state, direction },
   ].sort((a, b) => a.id.localeCompare(b.id));
-  return `${LINES[id].name}: Erlaubnis für ${permissionText(id, direction)} von ${LINES[id].neighbour} erhalten.`;
+  return `${LINES[id].name}: Erlaubnis für ${permissionText(s, id, direction)} von ${neighbourName(s, id)} erhalten.`;
 }
 export function takeLinePermission(
   s: GameState,
@@ -228,7 +245,7 @@ export function requestLinePermission(
     );
   return (
     setDirection(s, id, direction) ??
-    `${LINES[id].name}: Erlaubnis für ${permissionText(id, direction)} liegt bereits vor.`
+    `${LINES[id].name}: Erlaubnis für ${permissionText(s, id, direction)} liegt bereits vor.`
   );
 }
 export function takeInboundPermission(s: GameState, id: LineId) {
@@ -249,7 +266,7 @@ export function tickLineBlocks(s: GameState) {
   for (const state of s.lineBlocks ?? []) {
     if (state.returning && s.time >= state.returning.releaseAt - 1e-9) {
       messages.push(
-        `Rückblock von ${LINES[state.id].neighbour}: ${LINES[state.id].name} frei.`,
+        `Rückblock von ${neighbourName(s, state.id)}: ${LINES[state.id].name} frei.`,
         arriveAtNeighbour(s, state, state.returning.consistId),
       );
       state.returning = null;

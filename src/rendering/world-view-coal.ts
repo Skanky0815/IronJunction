@@ -19,7 +19,7 @@ export function createCoaling(ctx: WorldContext) {
     ]);
     ctx.element.dataset.coalCrane = frame.phase;
     ctx.element.dataset.coalStock = String(Math.round(amount * 1000) / 1000);
-    if (next === key) return;
+    if (next === key) return false;
     key = next;
     paintCoalInstallation(
       base,
@@ -30,6 +30,7 @@ export function createCoaling(ctx: WorldContext) {
       ctx.artwork.coal,
       view.scale >= 3,
     );
+    return true;
   };
 }
 
