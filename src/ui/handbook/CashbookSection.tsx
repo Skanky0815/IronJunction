@@ -43,7 +43,8 @@ export function CashbookSection() {
       <CashbookRules />
       <p>
         Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
-        Fahrzeugkosten im Kassenbuch. Fahrzeuge kaufen lässt sich noch nicht.
+        Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und
+        Güterwagen; sie kommen mit der nächsten Übergabe aus Lindenau.
       </p>
     </Section>
   );

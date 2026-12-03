@@ -23,7 +23,7 @@ function atDepotWaterCrane(s: GameState, c: Consist) {
   const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
   return !!waterCraneConnection(s, c.vehicleIds[0], site);
 }
-function inDepot(s: GameState, c: Consist) {
+export function inDepot(s: GameState, c: Consist) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
   const length = s.vehicles[pose.id].length;
   const edge = s.network.edges.shed;

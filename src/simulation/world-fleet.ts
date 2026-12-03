@@ -1,3 +1,4 @@
+import { MAINTENANCE } from './maintenance';
 import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
@@ -66,7 +67,8 @@ function initialVehicle(i: number): Vehicle {
     mileage: 0,
     ...traction(i),
     operatingHours: 0,
-    maintenanceInterval: 500,
+    maintenanceInterval: i === 0 ? MAINTENANCE.hours : 500,
+    maintained: { hours: 0, mileage: 0 },
     ...costFields(identity(id, i).model, identity(id, i).kind),
     owner: OWN_FLEET,
     destination: null,

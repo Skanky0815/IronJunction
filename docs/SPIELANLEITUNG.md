@@ -176,6 +176,8 @@ Geschwindigkeiten:
 - Reparatur (120 s) gibt es für eine einzelne stehende Lok in den letzten 60 m des Schuppengleises. Die Handweiche W10 vor Ort auf Schuppen oder Kohle-Nachfüllgleis stellen; sie wird auch im automatischen Stellwerksmodus nicht fernbedient.
 - Zum Bekohlen die einzelne Lok auswählen und den Kohlekran anklicken oder „Fahrziel Bekohlung“ wählen. Nach Ankunft „Bekohlen“ starten. Der Kran übergibt bis zu 250 kg pro 30-s-Hunt-Zyklus; bei knappem Vorrat gibt es nur die verfügbare Menge. Der 20-t-Bansen startet mit 8 t. Die Betriebsübersicht zeigt Bestand und Lieferaufträge. Kohlewagen auf dem Nachfüllgleis vollständig neben dem Bansen aufstellen und „Ladearbeiten starten“; Wagenladung und Bansenvorrat werden mengengetreu übertragen.
 - Wasserkran vor dem Bw-Schuppen: Eine einzelne Lok auswählen und den Kran anklicken. Die Anfahrt richtet die Wasserluke am Auslauf aus; danach „Wasser fassen“ starten. T3, T11 und G8.1 haben vorläufige Füllanker. Der Bahnsteigkran wurde entfernt.
+- **Wartung**: Eigene Loks brauchen nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand eine Wartung. Der Lokdienst zeigt, wie lange es noch dauert. Ist sie fällig, verschleißt die Lok dreimal so schnell, und „Reparieren“ wird zu „Wartung und Reparatur · 10 min“; das kostet zusätzlich 0,5 % des Kaufpreises und setzt die Zähler zurück.
+- **Werkstattplätze**: Der Lokschuppen hat zwei Werkstattplätze. Startet eine dritte Lok am Stand ihren Dienst, wartet sie mit Platznummer und beginnt automatisch, sobald ein Platz frei wird und sie an der Reihe ist. Wer den Stand verlässt, verliert seinen Platz. Während des Dienstes lässt sich die Lok weder bewegen noch an- oder abkuppeln.
 - Pause hält die Dienste an.
 
 ## Wagenaufträge und Ladearbeiten
@@ -282,6 +284,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 - **Kassenbuch**: alle Buchungen, neueste oben, mit Zeit, Art, Text, Einnahme oder Ausgabe und dem Bestand danach.
 - **Übersicht**: Kassenbestand, ein Säulendiagramm mit Einnahmen und Ausgaben, umschaltbar zwischen den letzten 24 Betriebsstunden und den letzten 14 Betriebstagen (Maus über eine Säule zeigt Beträge und Saldo), Summen je Art und der laufende Unterhalt der eigenen Fahrzeuge je Tag.
 - **Fahrzeugkosten**: Kaufpreis und Unterhalt je eigenem Fahrzeug. Fahrzeuge der Staatsbahn und der Streckendienste kosten dich nichts.
+- **Beschaffung**: Kauf der sieben einsetzbaren Lokbauarten und der Güterwagen, die im Spiel Waren laden. Der Preis wird sofort gebucht; das Fahrzeug kommt mit der nächsten Übergabe aus Lindenau auf Gleis 4 und bleibt nach dem Abkuppeln der Übergabelok bei den Wagen stehen. Ein Übergabezug ist höchstens 130 m lang; was nicht mehr passt, folgt mit der nächsten Übergabe. Bis dahin steht es unter „Bestellt“.
 - **Kohle**: Bansenbestand, unterwegs befindliche und bestellte Kohle sowie die beiden Beschaffungswege.
 
 Wann gebucht wird:
@@ -292,7 +295,7 @@ Wann gebucht wird:
 - **Unterhalt** der eigenen Fahrzeuge zu jeder vollen Stunde, anteilig nach Betriebszeit. In der Pause entstehen keine Kosten.
 - **Kohle**: Direktlieferung frei Bw für 42 M je t in 2, 5 oder 10 t, sofort bezahlt und nach zwei Stunden im Bansen; nur möglich, wenn im Bansen genug Platz ist (auch für schon unterwegs befindliche Kohle) und die Kasse reicht. Eigenbeschaffung ab Zeche Lindenau für 24 M je t, bezahlt beim Beladen der Wagen; die Wagen fährst du selbst zur Bekohlung.
 
-Der Kassenbestand darf durch laufende Kosten negativ werden, Bestellungen brauchen aber Deckung. Fahrzeuge kaufen lässt sich noch nicht.
+Der Kassenbestand darf durch laufende Kosten negativ werden, Bestellungen und Käufe brauchen aber Deckung. Mit dem Startkapital reicht es für Wagen; für eine weitere Lok (ab 32.000 M für die T 3) muss erst Geld verdient werden.
 
 ## Zeit, Protokoll und Spielstände
 

@@ -1,3 +1,5 @@
+import { tickWorkshop } from './workshop';
+import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
@@ -35,6 +37,7 @@ function finishService(s: GameState, c: Consist) {
   const capacity = supplyCapacity(v);
   if (c.service!.kind === 'water') v.water = capacity.water;
   if (c.service!.kind === 'repair') v.condition = 100;
+  if (c.service!.maintenance) completeMaintenance(v);
   delete c.service;
   c.status = 'Lokdienst abgeschlossen';
   emit(s, 'Lokdienst abgeschlossen. Lok wieder einsatzbereit.', 'success');
@@ -83,7 +86,7 @@ function wearVehicles(s: GameState, c: Consist, distance: number, dt: number) {
     if (v.kind !== 'locomotive') continue;
     v.fuel = Math.max(0, v.fuel - distance * 0.01);
     v.water = Math.max(0, v.water - distance * 0.08);
-    v.condition = Math.max(0, v.condition - distance * 0.00001);
+    v.condition = Math.max(0, v.condition - distance * 0.00001 * wearFactor(v));
   }
 }
 function arrive(s: GameState, c: Consist, authority: RouteReservation) {
@@ -172,4 +175,5 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
   tickEconomy(s, dt);
   tickLedger(s, dt);
+  tickWorkshop(s);
 }

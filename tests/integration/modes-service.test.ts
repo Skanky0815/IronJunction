@@ -195,7 +195,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       }
       v.fuel = 100;
       v.water = 200;
-      v.condition = 50;
+      v.condition = 80;
       applyCommand(s, { type: 'service', consistId: c.id, kind });
       const head = c.head;
       for (let i = 0; i < 100; i++) tick(s);
@@ -205,7 +205,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       if (kind === 'coal') expect(v.fuel).toBe(100);
       if (kind === 'water')
         expect(v.water).toBeCloseTo(200 + ((5000 - 200) * 2) / 37, 7);
-      if (kind === 'repair') expect(v.condition).toBe(50);
+      if (kind === 'repair') expect(v.condition).toBe(80);
 
       applyCommand(s, { type: 'reverse', consistId: c.id });
       expect(c.head).toBe(head);

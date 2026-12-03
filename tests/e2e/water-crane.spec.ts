@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loadScenario, selectVehicle, T3 } from './helpers';
+import { loadScenario, point, selectVehicle, T3 } from './helpers';
 
 test('review shows six labeled views and a controllable assembly', async ({
   page,
@@ -74,15 +74,11 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
   const map = page.getByTestId('world-map');
-  const box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale'));
-  const tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
   await expect(
     page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
   ).toBeDisabled();
   await page.getByRole('button', { name: '1×', exact: true }).click();
-  await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
+  await point(page, -488, 473.8);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
   await expect(map).toHaveAttribute(
     'data-water-cranes',
@@ -104,12 +100,8 @@ test('selected locomotive target remains highlighted above vehicles and can be t
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale')),
-    tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
+  const map = page.getByTestId('world-map');
+  await point(page, -488, 473.8);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();

@@ -1,0 +1,40 @@
+import type { GameState, Purchase } from '../shared/types';
+import { offerFor } from '../simulation/procurement';
+import { ownVehicle } from '../simulation/prices';
+
+function invalidPurchase(s: GameState, p: Purchase, i: number) {
+  const delivered = p.visit !== null;
+  return (
+    p.serial !== i + 1 ||
+    p.id !== `kauf-${p.serial}` ||
+    !offerFor(p.model) ||
+    p.time > s.time ||
+    (delivered &&
+      (!Number.isInteger(p.visit) ||
+        p.visit! < 1 ||
+        p.visit! > (s.freight?.visit ?? 0))) ||
+    delivered !== !!s.vehicles[p.id]
+  );
+}
+
+function paid(s: GameState) {
+  const price = s.purchases.reduce((n, p) => n + offerFor(p.model)!.price, 0);
+  return Math.abs(s.ledger.totals.Beschaffung + price) < 0.01;
+}
+
+export function validatePurchases(s: GameState) {
+  if (s.purchases.some((p, i) => invalidPurchase(s, p, i)) || !paid(s))
+    throw Error('Ungültige Fahrzeugbeschaffung.');
+}
+
+export function validateWorkshop(s: GameState) {
+  const queue = s.workshop.queue;
+  if (
+    new Set(queue).size !== queue.length ||
+    queue.some(
+      (id) =>
+        s.vehicles[id]?.kind !== 'locomotive' || !ownVehicle(s.vehicles[id]),
+    )
+  )
+    throw Error('Ungültige Werkstattwarteschlange.');
+}

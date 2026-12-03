@@ -19,8 +19,11 @@ const freightPhases = [
   'complete',
 ];
 
-function incomingFleet(base: GameState, visit: number) {
-  return Object.keys(visitingFleet(base.vehicles, visit));
+function incomingFleet({ s, base }: SaveContext, visit: number) {
+  const bought = Array.isArray(s.purchases)
+    ? s.purchases.filter((p) => p?.visit === visit).map((p) => p.id)
+    : [];
+  return [...Object.keys(visitingFleet(base.vehicles, visit)), ...bought];
 }
 
 function invalidTimetable(f: FreightTraffic) {
@@ -47,7 +50,7 @@ function invalidVisit(
   return (
     h.visit !== i + 1 ||
     JSON.stringify(h.incomingIds) !==
-      JSON.stringify(incomingFleet(ctx.base, i + 1)) ||
+      JSON.stringify(incomingFleet(ctx, i + 1)) ||
     !Array.isArray(h.outboundIds) ||
     !h.outboundIds.length ||
     !Number.isFinite(h.departedAt) ||
@@ -110,7 +113,7 @@ function invalidService(
     !c?.vehicleIds.includes(f.locomotiveId) ||
     !locomotiveAllowed(ctx.s.vehicles[f.locomotiveId], 'Üb') ||
     JSON.stringify(f.incomingIds) !==
-      JSON.stringify(incomingFleet(ctx.base, f.visit))
+      JSON.stringify(incomingFleet(ctx, f.visit))
   );
 }
 

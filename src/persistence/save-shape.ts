@@ -11,6 +11,7 @@ import {
   type ServiceLine,
 } from '../simulation/train-services';
 import { throughFleet } from '../simulation/through-fleet';
+import { offerFor, purchasedVehicle } from '../simulation/procurement';
 
 export type SaveContext = {
   s: GameState;
@@ -85,6 +86,11 @@ function knownFleet(s: GameState, base: GameState) {
     Object.assign(knownVehicles, throughFleet(service));
     addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
   }
+  for (const p of Array.isArray(s.purchases) ? s.purchases : [])
+    if (p?.visit !== null && offerFor(p?.model)) {
+      const v = purchasedVehicle(p);
+      knownVehicles[v.id] = v;
+    }
   return knownVehicles;
 }
 
@@ -147,6 +153,8 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     lineBlocks: [{ id: '', direction: '' }],
     timetable: {},
     ledger: {},
+    purchases: [{ id: '', model: '', serial: 0, time: 0 }],
+    workshop: { queue: [''] },
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
 }

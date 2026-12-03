@@ -30,6 +30,7 @@ function couplingCandidate(
 ) {
   return !(
     other === c ||
+    !!other.service ||
     cargoBusy(s, other) ||
     (!automatic && automaticConsist(s, other)) ||
     other.speed !== 0 ||

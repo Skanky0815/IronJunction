@@ -1,0 +1,154 @@
+import type { GameState, Purchase, Vehicle } from '../shared/types';
+import { emit } from './engine-events';
+import { book } from './ledger';
+import { locomotiveClasses, type LocomotiveClass } from './locomotive-classes';
+import { MAINTENANCE } from './maintenance';
+import { OWN_FLEET, costFields, vehicleCosts } from './prices';
+import { COUPLER_GAP } from './track';
+import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
+import { STANDARD_LIVERY } from './vehicle-variants';
+import { wagonClasses, type WagonClass } from './wagon-classes';
+import { wagonVehicle } from './wagon-vehicles';
+
+export type Offer = {
+  model: string;
+  kind: Vehicle['kind'];
+  label: string;
+  price: number;
+  upkeep: number;
+};
+
+function offer(model: string, kind: Vehicle['kind'], label: string): Offer {
+  const { purchase, upkeep } = vehicleCosts(model, kind);
+  return { model, kind, label, price: purchase, upkeep };
+}
+
+export function offers(): Offer[] {
+  return [
+    ...locomotiveClasses
+      .filter((c) => c.categories.length)
+      .map((c) => offer(c.model, 'locomotive', `${c.short} · ${c.name}`)),
+    ...wagonClasses
+      .filter((c) => c.group === 'Güter' && c.goods?.length)
+      .map((c) => offer(c.model, 'wagon', `${c.mark} · ${c.name}`)),
+  ];
+}
+
+export function offerFor(model: string) {
+  return offers().find((o) => o.model === model) ?? null;
+}
+
+export function purchaseReason(s: GameState, model: string) {
+  const o = offerFor(model);
+  if (!o) return 'Diese Bauart wird nicht angeboten.';
+  if (s.ledger.balance < o.price) return 'Kassenbestand reicht nicht.';
+  return null;
+}
+
+function traction(c: LocomotiveClass) {
+  return {
+    length: c.length,
+    weight: c.weight,
+    fuel: c.fuel,
+    water: c.water,
+    power: c.power,
+    tractiveEffort: c.tractiveEffort ?? 0,
+    maxSpeed: c.maxSpeed,
+  };
+}
+
+function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
+  return {
+    id: p.id,
+    number: `K.P.E.V. ${c.short} · ${7100 + p.serial}`,
+    kind: 'locomotive',
+    model: c.model,
+    ...traction(c),
+    load: 0,
+    capacity: 0,
+    cargo: 'Leer',
+    condition: 100,
+    mileage: 0,
+    operatingHours: 0,
+    maintenanceInterval: MAINTENANCE.hours,
+    maintained: { hours: 0, mileage: 0 },
+    ...costFields(c.model, 'locomotive'),
+    owner: OWN_FLEET,
+    destination: null,
+    orderId: null,
+    facing: 1,
+    brakeCab: false,
+    livery: STANDARD_LIVERY,
+    weathering: 0,
+  };
+}
+
+function wagon(c: WagonClass, p: Purchase): Vehicle {
+  return wagonVehicle(c, {
+    id: p.id,
+    number: `K.P.E.V. ${c.mark} ${43100 + p.serial}`,
+    owner: OWN_FLEET,
+  });
+}
+
+export function purchasedVehicle(p: Purchase): Vehicle {
+  const loco = locomotiveClasses.find((c) => c.model === p.model);
+  if (loco) return locomotive(loco, p);
+  const goods = wagonClasses.find((c) => c.model === p.model);
+  if (!goods) throw Error(`Unbekannte Bauart ${p.model}.`);
+  return wagon(goods, p);
+}
+
+export function buyVehicle(s: GameState, model: string) {
+  const reason = purchaseReason(s, model);
+  if (reason) throw Error(reason);
+  const serial = s.purchases.length + 1;
+  const p: Purchase = {
+    id: `kauf-${serial}`,
+    model,
+    serial,
+    time: s.time,
+    visit: null,
+  };
+  s.purchases.push(p);
+  const v = purchasedVehicle(p);
+  book(
+    s,
+    'Beschaffung',
+    -v.purchaseCost,
+    `${v.number} gekauft`,
+    `kauf:${p.id}`,
+  );
+  emit(
+    s,
+    `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus Lindenau.`,
+    'success',
+  );
+}
+
+export function pendingPurchases(s: GameState) {
+  return s.purchases.filter((p) => p.visit === null);
+}
+
+export function deliverPurchases(
+  s: GameState,
+  visit: number,
+  trainLength: number,
+  limit: number,
+) {
+  const delivered: string[] = [];
+  let length = trainLength;
+  for (const p of pendingPurchases(s)) {
+    const v = purchasedVehicle(p);
+    if (
+      length + COUPLER_GAP + v.length >
+      Math.min(limit, MAX_VISITING_TRAIN_LENGTH)
+    )
+      break;
+    length += COUPLER_GAP + v.length;
+    s.vehicles[v.id] = v;
+    p.visit = visit;
+    delivered.push(v.id);
+  }
+  return delivered;
+}

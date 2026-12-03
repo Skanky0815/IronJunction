@@ -1,6 +1,7 @@
 import type { ServiceKind } from '../../shared/types';
 import { canService } from '../../simulation/service';
 import type { VehicleProps } from './derive';
+import { WorkshopInfo, repairLabel } from './WorkshopInfo';
 
 type Props = Omit<VehicleProps, 'vehicle'>;
 
@@ -86,8 +87,8 @@ export function DepotService({ ctx, consist }: VehicleProps) {
         der Karte anklicken. Die Lok hält passend zur Wasserluke und beginnt
         automatisch mit dem Wasserfassen. Kohle gibt es nach Klick auf die
         Bekohlung automatisch aus dem endlichen Bansenvorrat. Kohlewagen auf dem
-        Nachfüllgleis neben dem Bansen entladen. Reparaturen erfolgen im
-        Schuppen.
+        Nachfüllgleis neben dem Bansen entladen. Reparatur und Wartung erfolgen
+        im Schuppen; die Werkstatt hat zwei Plätze.
       </p>
       <FocusButtons ctx={ctx} />
       <DepotDriveButton ctx={ctx} consist={consist} />
@@ -97,6 +98,7 @@ export function DepotService({ ctx, consist }: VehicleProps) {
         Handweiche W10 trennt das Schuppen- vom Kohle-Nachfüllgleis.
       </p>
       <ServiceStatus ctx={ctx} consist={consist} />
+      <WorkshopInfo state={ctx.state} consist={consist} />
       <ServiceActions ctx={ctx} consist={consist} />
     </details>
   );
@@ -116,7 +118,7 @@ function ServiceActions({ ctx, consist }: Props) {
         ctx={ctx}
         consist={consist}
         kind="repair"
-        label="Reparieren · 120 s"
+        label={repairLabel(ctx.state.vehicles[consist.vehicleIds[0]])}
       />
     </div>
   );
