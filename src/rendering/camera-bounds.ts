@@ -34,16 +34,20 @@ export function minimumScale(
   return scale;
 }
 
-function clampAxis(
-  t: number,
-  scale: number,
-  size: number,
-  min: number,
-  max: number,
-) {
-  if (size >= (max - min) * scale - 1e-9)
-    return size / 2 - ((min + max) / 2) * scale;
-  return Math.min(-min * scale, Math.max(size - max * scale, t));
+type Axis = { size: number; min: number; max: number; locked: boolean };
+
+function clampAxis(t: number, scale: number, axis: Axis) {
+  const { size, min, max } = axis;
+  if (axis.locked) {
+    const a = -min * scale,
+      b = size - max * scale;
+    return Math.min(Math.max(a, b), Math.max(Math.min(a, b), t));
+  }
+  const view = size / scale;
+  const keep = Math.min(view, max - min) / 2;
+  const low = -(max - keep) * scale,
+    high = -(min - view + keep) * scale;
+  return Math.min(high, Math.max(low, t));
 }
 
 export function clampView(
@@ -57,8 +61,18 @@ export function clampView(
     MAX_SCALE,
     Math.max(minimumScale(bounds, width, height), view.scale),
   );
-  view.tx = clampAxis(view.tx, view.scale, width, bounds.minX, bounds.maxX);
-  view.ty = clampAxis(view.ty, view.scale, height, bounds.minY, bounds.maxY);
+  view.tx = clampAxis(view.tx, view.scale, {
+    size: width,
+    min: bounds.minX,
+    max: bounds.maxX,
+    locked: bounds.lockX,
+  });
+  view.ty = clampAxis(view.ty, view.scale, {
+    size: height,
+    min: bounds.minY,
+    max: bounds.maxY,
+    locked: bounds.lockY,
+  });
 }
 
 type Sized = { clientWidth: number; clientHeight: number };

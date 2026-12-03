@@ -27,30 +27,39 @@ it('hält beide Streckenenden mindestens 500 m außerhalb des Kamerabereichs', (
   expect(bounds.minX).toBeLessThan(network.nodes.depot.point.x);
 });
 
+function siteShare(view: { scale: number; tx: number; ty: number }, h = 800) {
+  const seen = visible(view);
+  const bottom = seen.top + h / view.scale;
+  const overlap =
+    Math.min(bottom, bounds.maxY) - Math.max(seen.top, bounds.minY);
+  return overlap / Math.min(h / view.scale, bounds.maxY - bounds.minY);
+}
+
 it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
   const far = { scale: 0.05, tx: 5000, ty: -9000 };
   clampView(far, bounds, 1200, 800);
   expect(far.scale).toBeCloseTo(1200 / (bounds.maxX - bounds.minX), 12);
-  const seen = visible(far);
-  expect(seen.left).toBeGreaterThanOrEqual(bounds.minX - 1e-9);
-  expect(seen.right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
-  expect((seen.top + seen.bottom) / 2).toBeCloseTo(
-    (bounds.minY + bounds.maxY) / 2,
-    9,
-  );
-  const panned = { ...far, ty: far.ty + 300 };
-  clampView(panned, bounds, 1200, 800);
-  expect(panned.ty).toBeCloseTo(far.ty, 9);
-  const near = { scale: 4, tx: -1e7, ty: 1e7 };
-  clampView(near, bounds, 1200, 800);
-  expect(visible(near).right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
-  expect(visible(near).top).toBeGreaterThanOrEqual(bounds.minY - 1e-9);
-  const top = { scale: 4, tx: 0, ty: -1e7 };
-  clampView(top, bounds, 1200, 800);
-  expect(visible(top).bottom).toBeLessThanOrEqual(bounds.maxY + 1e-9);
+  expect(visible(far).left).toBeGreaterThanOrEqual(bounds.minX - 1e-9);
+  expect(visible(far).right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
+  for (const scale of [far.scale, 1, 4])
+    for (const ty of [1e7, -1e7]) {
+      const view = { scale, tx: 1e7, ty };
+      clampView(view, bounds, 1200, 800);
+      expect(visible(view).left).toBeGreaterThanOrEqual(bounds.minX - 1e-9);
+      expect(visible(view).right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
+      expect(siteShare(view)).toBeGreaterThanOrEqual(0.5 - 1e-9);
+    }
   const max = { scale: 100, tx: 0, ty: 0 };
   clampView(max, bounds, 1200, 800);
   expect(max.scale).toBe(MAX_SCALE);
+});
+
+it('versetzt die Kamera nicht, wenn die Karte niedriger wird', () => {
+  const view = { scale: 1.284, tx: -270, ty: 11.6 };
+  clampView(view, bounds, 1130, 922);
+  const before = { ...view };
+  clampView(view, bounds, 1440, 672);
+  expect(view).toEqual(before);
 });
 
 it('hält den Kamerabereich vertikal bei der Anlage', () => {
