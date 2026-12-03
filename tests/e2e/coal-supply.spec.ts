@@ -72,10 +72,16 @@ test('coaling uses the precise drive command and consumes the visible bunker sto
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Fahrziel Bekohlung', exact: true })
+    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
+  const map = page.getByTestId('world-map'),
+    box = (await map.boundingBox())!;
+  const scale = Number(await map.getAttribute('data-camera-scale'));
+  const tx = Number(await map.getAttribute('data-camera-x')),
+    ty = Number(await map.getAttribute('data-camera-y'));
+  await page.mouse.click(box.x + tx - 460 * scale, box.y + ty + 474.2 * scale);
+  await expect(page.locator('.order-status')).toContainText('Bekohlung');
   await page.getByRole('button', { name: '8×', exact: true }).click();
-  await page.getByRole('button', { name: 'Bekohlen', exact: true }).click();
   await expect(page.locator('.order-status')).toContainText(
     'Lokdienst abgeschlossen',
   );

@@ -1,4 +1,5 @@
 import type { Consist, GameState, RouteReservation } from '../shared/types';
+import { finishCraneJourney } from './crane-service-journey';
 import { refillService } from './service-refill';
 import { tickLineBlocks } from './line-blocks';
 import { tickJourneys } from './journeys';
@@ -97,13 +98,13 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
       edgeId: c.signalWait.edgeId,
       distance: c.signalWait.distance,
     };
-  if (continuous && c.stopReason !== 'signal') delete c.journey;
   c.status = arrivalStatus(c);
   emit(
     s,
     arrivalMessage(c, continuous),
     c.stopReason === 'occupied' ? 'info' : 'success',
   );
+  if (continuous && c.stopReason !== 'signal') finishCraneJourney(s, c);
 }
 function motionAllowed(s: GameState, c: Consist, motion: Motion) {
   const free = clearance(s, c);

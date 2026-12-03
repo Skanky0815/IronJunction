@@ -1,80 +1,97 @@
-import { Graphics } from 'pixi.js';
-export type GroundRect = { x: number; y: number; w: number; h: number };
-type GroundKind = 'building' | 'coal' | 'water';
-const random = (i: number) =>
-  ((Math.imul(i + 17, 374761393) ^ Math.imul(i + 43, 1274126177)) >>> 0) /
-  4294967296;
-
-function boundary(r: GroundRect, margin: number) {
-  const points: number[] = [];
-  const corners = [
-    [r.x, r.y],
-    [r.x + r.w, r.y],
-    [r.x + r.w, r.y + r.h],
-    [r.x, r.y + r.h],
+import { Container, Graphics, Sprite, TilingSprite } from 'pixi.js';
+import { groundPlan } from './ground-plan';
+import type { GroundCell, GroundKind, GroundRect } from './ground-plan';
+import { groundTiles } from './ground-tiles';
+export type { GroundRect } from './ground-plan';
+const colors = { building: 0x978b70, coal: 0x656051, water: 0x7d7f6c };
+export function groundPiece(kind: GroundKind, mask: number) {
+  const texture = groundTiles(kind)?.edges[mask];
+  if (texture) {
+    const sprite = new Sprite(texture);
+    sprite.width = sprite.height = 1;
+    return sprite;
+  }
+  const g = new Graphics();
+  if (!mask) return g.rect(0, 0, 1, 1).fill(colors[kind]);
+  for (let y = 0; y < 8; y++)
+    for (let x = 0; x < 8; x++) {
+      const u = (x + 0.5) / 8,
+        v = (y + 0.5) / 8;
+      const d = fallbackDistance(u, v, mask);
+      if (d < 0.7)
+        g.rect(x / 8, y / 8, 0.125, 0.125).fill({
+          color: colors[kind],
+          alpha: (1 - d / 0.7) ** 2,
+        });
+    }
+  return g;
+}
+function fallbackDistance(x: number, y: number, mask: number) {
+  const boxes = [
+    [0, -1, 1],
+    [1, 0, 2],
+    [0, 1, 4],
+    [-1, 0, 8],
+    [-1, -1, 16],
+    [1, -1, 32],
+    [1, 1, 64],
+    [-1, 1, 128],
   ];
-  for (let side = 0; side < 4; side++) {
-    const a = corners[side],
-      b = corners[(side + 1) % 4];
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const count = Math.max(3, Math.ceil(length / 0.55));
-    for (let i = 0; i < count; i++) {
-      const t = i / count,
-        jitter = margin * (0.6 + random(i + side * 97) * 0.4);
-      points.push(
-        a[0] +
-          (b[0] - a[0]) * t +
-          (side === 1 ? jitter : side === 3 ? -jitter : 0),
-        a[1] +
-          (b[1] - a[1]) * t +
-          (side === 0 ? -jitter : side === 2 ? jitter : 0),
-      );
+  return Math.min(
+    ...boxes
+      .filter(([, , bit]) => mask & bit)
+      .map(([nx, ny]) =>
+        Math.hypot(
+          Math.max(nx - x, 0, x - nx - 1),
+          Math.max(ny - y, 0, y - ny - 1),
+        ),
+      ),
+  );
+}
+function addCenters(layer: Container, cells: GroundCell[], kind: GroundKind) {
+  const texture = groundTiles(kind)?.center;
+  const rows = new Map<number, number[]>();
+  for (const c of cells.filter((c) => !c.mask))
+    rows.set(c.y, [...(rows.get(c.y) ?? []), c.x]);
+  for (const [y, xs] of rows) {
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i < xs.length;) {
+      const x = xs[i];
+      let end = i + 1;
+      while (end < xs.length && xs[end] === xs[end - 1] + 1) end++;
+      const width = end - i;
+      const strip = texture
+        ? new TilingSprite({ texture, width, height: 1 })
+        : new Graphics().rect(0, 0, width, 1).fill(colors[kind]);
+      if (strip instanceof TilingSprite) strip.tileScale.set(1 / 64);
+      strip.position.set(x, y);
+      layer.addChild(strip);
+      i = end;
     }
   }
-  return points;
 }
-
-export function drawGroundFringe(g: Graphics, r: GroundRect, kind: GroundKind) {
-  const sand = kind === 'coal' ? 0xaaa18b : 0xbdb394;
-  g.poly(boundary(r, 0.8)).fill({ color: sand, alpha: 0.12 });
-  g.poly(boundary(r, 0.45)).fill({ color: sand, alpha: 0.2 });
-  const count = Math.ceil((r.w + r.h) * 8);
-  for (let i = 0; i < count; i++) {
-    const horizontal = i % 2 === 0,
-      near = i % 4 < 2;
-    const x = horizontal
-      ? r.x + random(i) * r.w
-      : r.x + (near ? -0.25 : r.w + 0.25);
-    const y = horizontal
-      ? r.y + (near ? -0.25 : r.h + 0.25)
-      : r.y + random(i + 9) * r.h;
-    const size = 0.025 + random(i + 3) * 0.07;
-    g.ellipse(x, y, size * 1.6, size).fill({
-      color: i % 3 ? sand : 0x727666,
-      alpha: 0.22 + random(i + 5) * 0.2,
-    });
-    if (i % 13 === 0 && kind !== 'coal')
-      g.moveTo(x - 0.07, y)
-        .lineTo(x, y - 0.17)
-        .lineTo(x + 0.04, y)
-        .stroke({ color: 0x788466, width: 0.025, alpha: 0.6 });
+export function createGroundBase(rects: GroundRect[], kind: GroundKind) {
+  const layer = new Container({ eventMode: 'none' }),
+    cells = groundPlan(rects);
+  addCenters(layer, cells, kind);
+  for (const c of cells.filter((c) => c.mask)) {
+    const tile = groundPiece(kind, c.mask);
+    tile.position.set(c.x, c.y);
+    layer.addChild(tile);
   }
+  return layer;
 }
-
 export function coalGround(angle: number) {
-  const g = new Graphics();
-  for (const r of [
-    { x: -8.3, y: -6.8, w: 7.6, h: 6.2 },
-    { x: -0.9, y: -5.1, w: 3.8, h: 1.8 },
-    { x: -0.7, y: -0.7, w: 1.4, h: 1.4 },
-  ])
-    drawGroundFringe(g, r, 'coal');
-  g.rotation = angle;
-  return g;
+  const ground = createGroundBase(
+    [
+      { x: -8.3, y: -6.8, w: 7.6, h: 6.2 },
+      { x: -0.9, y: -5.1, w: 3.8, h: 1.8 },
+      { x: -0.7, y: -0.7, w: 1.4, h: 1.4 },
+    ],
+    'coal',
+  );
+  ground.rotation = angle;
+  return ground;
 }
-
-export function waterGround() {
-  const g = new Graphics();
-  drawGroundFringe(g, { x: -0.7, y: -0.7, w: 1.4, h: 1.4 }, 'water');
-  return g;
-}
+export const waterGround = () =>
+  createGroundBase([{ x: -0.7, y: -0.7, w: 1.4, h: 1.4 }], 'water');

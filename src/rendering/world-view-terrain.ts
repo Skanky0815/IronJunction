@@ -1,5 +1,5 @@
-import { drawGroundFringe } from './ground-fringe';
-import type { Graphics } from 'pixi.js';
+import { createGroundBase } from './ground-fringe';
+import { Container, Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
 
 const RIVER_STROKES = [
@@ -75,10 +75,14 @@ export function drawBuilding(
     .stroke({ color: 0xc2c4b5, width: 0.7 });
 }
 
-export function drawEngineShed(terrain: Graphics) {
+export function drawEngineShed(layer: Container) {
+  const terrain = new Graphics();
+  layer.addChild(
+    createGroundBase([{ x: -580, y: 447, w: 85, h: 49 }], 'building'),
+    terrain,
+  );
   const offset = -240;
   terrain.setTransform(1, 0, 0, 1, offset, 0);
-  drawGroundFringe(terrain, { x: -340, y: 447, w: 85, h: 49 }, 'building');
   drawBuilding(terrain, -338, 446, [65, 17], 0x945f43);
   terrain.rect(-338, 482, 65, 7).fill(0x945f43);
   terrain

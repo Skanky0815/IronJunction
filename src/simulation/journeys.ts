@@ -1,3 +1,4 @@
+import { finishCraneJourney } from './crane-service-journey';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type {
   Consist,
@@ -185,11 +186,11 @@ function waitBeforeSignal(
   wait(s, c, `Wartet vor Signal ${signalId}${hint}`);
 }
 function finishJourney(s: GameState, c: Consist) {
-  delete c.journey;
   delete c.plan;
   delete c.signalWait;
   c.stopReason = 'destination';
   wait(s, c, 'Ziel erreicht');
+  finishCraneJourney(s, c);
 }
 function attemptJourneyMove(s: GameState, c: Consist, destination: Goal) {
   try {

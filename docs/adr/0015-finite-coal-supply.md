@@ -14,7 +14,7 @@ Planmenge, übergebene Menge und Gesamtdauer werden gemeinsam mit der Dienstrest
 
 Die Karte und das gemeinsame Testgleis verwenden dieselbe modulare Kran-/Bansengeometrie. Auf der Karte kommen Bewegung und Füllhöhe ausschließlich aus dem bestätigten Dienst und dem Warenlager. Frei gewählte Lab-Füllstände bleiben Vorschau. Kapazitäten und Takt sind dokumentierte Spielannahmen, keine Aussage über die Leistung eines historischen Vorbilds.
 
-Gleisnetzerweiterung und Dienstmengen erfordern Spielstandformat 35. Ältere Spielstände werden wie üblich abgewiesen; Fixtures werden nicht migriert oder verändert.
+Gleisnetzerweiterung und Dienstmengen erfordern Spielstandformat 35. Ein expliziter Klickauftrag an Wasserkran oder Bekohlung merkt inzwischen den geprüften Anschlussdienst im Fahrauftrag vor (Format 36). Am endgültigen Halt nach Freigabe der Fahrzeugreservierung startet er automatisch; vor Signalen bleibt er vorgemerkt. Abbruch, neues Ziel, Kuppelhalt oder Sicherungshalt lösen keine Versorgung aus. Das ersetzt keine automatische Dienstplanung oder Warteschlange. Ältere Spielstände werden wie üblich abgewiesen; Fixtures werden nicht migriert oder verändert.
 
 ## Grenzen
 

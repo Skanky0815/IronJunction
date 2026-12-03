@@ -179,7 +179,7 @@ export type RouteReservation = {
 };
 export type Consist = {
   train?: TrainRun;
-  journey?: { edgeId: string; distance: number };
+  journey?: { edgeId: string; distance: number; service?: 'water' | 'coal' };
   reverseGoal?: { edgeId: string; distance: number };
   offstage?: 'east' | 'west';
   signalWait?: { signalId: string; edgeId: string; distance: number };
@@ -318,7 +318,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 35;
+  version: 36;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

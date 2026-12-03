@@ -57,6 +57,7 @@ export const scenarios = {
         s,
         (s) => !s.consists[0].journey && s.consists[0].target === null,
       );
+      delete s.consists[0].service;
       s.vehicles['lok-01'].water = 1500;
     }),
   t3AtCoaling: () =>

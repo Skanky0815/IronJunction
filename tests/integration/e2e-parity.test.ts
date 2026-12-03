@@ -212,11 +212,8 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(c.movementMode).toBe('shunt');
     expect(canService(s, c, 'water')).toContain('Ankunft');
     until(s, () => !c.journey);
-    expect(c.status).toBe('Ziel erreicht');
     expect(s.reservations).toEqual([]);
-    expect(canService(s, c, 'coal')).not.toBeNull();
-    expect(canService(s, c, 'water')).toBeNull();
-    applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
+    expect(c.service?.kind).toBe('water');
     expect(c.status).toBe('Wasserfassen');
     const direction = c.path[0].direction;
     applyCommand(s, { type: 'reverse', consistId: c.id });
@@ -250,10 +247,8 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'coal' });
     expect(c.service).toBeUndefined();
     until(s, () => !c.journey);
-    expect(c.status).toBe('Ziel erreicht');
     expect(s.reservations).toEqual([]);
-    expect(canService(s, c, 'coal')).toBeNull();
-    applyCommand(s, { type: 'service', consistId: c.id, kind: 'coal' });
+    expect(c.service?.kind).toBe('coal');
     expect(c.status).toBe('Bekohlung');
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');

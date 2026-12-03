@@ -1,3 +1,4 @@
+import { bannerSetup, bannerAssets } from './asset-lab-banner';
 import type { PreviewValue } from './asset-lab-preview-model';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
@@ -43,10 +44,26 @@ export const LABELS = Object.fromEntries(
 export const coalSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'coal';
-const KEY = coalSetup()
-  ? 'ironjunction.assetLab.coal.v1'
-  : 'ironjunction.assetLab.v1';
+export const groundSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'ground';
+const KEY = bannerSetup()
+  ? 'ironjunction.assetLab.banner.v1'
+  : groundSetup()
+    ? 'ironjunction.assetLab.ground.v1'
+    : coalSetup()
+      ? 'ironjunction.assetLab.coal.v1'
+      : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
+  if (bannerSetup()) return bannerAssets();
+  if (groundSetup())
+    return ['building', 'coal', 'water'].map((kind, i) => ({
+      id: `M0${i + 1}`,
+      kind: `ground-${kind}-matrix`,
+      x: -12 + i * 9,
+      y: -6,
+      angle: 0,
+    }));
   if (coalSetup())
     return [
       { id: 'B01', kind: 'coal', x: 0, y: -4.2, angle: 0 },

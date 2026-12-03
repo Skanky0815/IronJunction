@@ -13,7 +13,6 @@ import {
   coalCraneConnection,
   COAL_CRANE_REACH,
 } from '../../src/simulation/coal-sites';
-import { canService } from '../../src/simulation/service';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 
@@ -79,7 +78,7 @@ function assertAligned(s: GameState) {
     ),
   ).toBeCloseTo(COAL_CRANE_REACH, 7);
   expect(coalCraneConnection(s, 'lok-01', site)).not.toBeNull();
-  expect(canService(s, s.consists[0], 'coal')).toBeNull();
+  expect(s.consists[0].service?.kind).toBe('coal');
   expect(
     s.reservations.filter((r) => r.consistId === s.consists[0].id),
   ).toHaveLength(0);
@@ -140,12 +139,13 @@ describe('präzise Anfahrt zum Bw-Bekohlungskran', () => {
     const s = nearCrane(1, 1);
     command(s);
     arrive(s);
+    delete s.consists[0].service;
     const before = vehiclePoses(s);
     s.consists[0].journey = { edgeId: 'g1', distance: 100 };
     command(s);
     expect(vehiclePoses(s)).toEqual(before);
     expect(s.consists[0].journey).toBeUndefined();
-    expect(s.events.at(-1)?.message).toContain('bereits passend');
+    expect(s.events.at(-1)?.message).toContain('begonnen');
   });
   it('weist Wagen, unbekannte Anker, Zugfahrt und laufende Dienste ohne Zustandsänderung zurück', () => {
     for (const mode of ['wagon', 'unknown', 'train', 'service'] as const) {
@@ -200,7 +200,7 @@ describe('T11 und G8.1 am Bw-Bekohlungskran', () => {
       expect(c.target).toBeNull();
       const site = coalCraneSites(s.network)[0];
       expect(coalCraneConnection(s, v.id, site)).not.toBeNull();
-      expect(canService(s, c, 'coal')).toBeNull();
+      expect(c.service?.kind).toBe('coal');
       const parts = Object.fromEntries(
         vehiclePartPoses(s, v.id).map((p) => [p.partId, p]),
       );

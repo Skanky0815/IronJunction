@@ -3,15 +3,81 @@ import { Section } from './Figure';
 export function ServiceSection() {
   return (
     <Section title="Lokdienst">
-      <p>
-        „Bekohlen“ gibt es für die einzelne Lok passend am Bekohlungskran,
-        „Wasser fassen · 45 s“ am Wasserkran und „Reparieren · 120 s“ im
-        Lokschuppen. Zum genauen Aufstellen eine Lok auswählen und den passenden
-        Kran anklicken. Der Kohlekran füllt in Hunt-Zyklen aus dem endlichen
-        Bansenvorrat; fehlt Kohle, offene Kohlewagen auf dem Nachfüllgleis
-        entladen. Lokdienste erfordern Stillstand ohne Fahrstraße.
-      </p>
+      <ServiceApproach />
+      <WaterService />
+      <CoalService />
+      <ServiceNotes />
     </Section>
+  );
+}
+
+function ServiceApproach() {
+  return (
+    <>
+      <p>
+        Eine einzelne Lok ohne Wagen auswählen und im Rangierbetrieb auf den
+        Wasserkran oder die Bekohlung vor dem Lokschuppen klicken. Die Lok fährt
+        mit ihrem passenden Füllpunkt an den Kran. Sobald sie genau in Position
+        steht und der Fahrweg freigegeben ist, beginnt die Versorgung
+        automatisch. Steht sie bereits passend, startet sie direkt. T3 und T11
+        nutzen ihren eigenen Vorratskasten, die G8.1 ihren Tender.
+      </p>
+      <p>
+        Signale, belegte Gleise und Weichensperren gelten auch für diese
+        Anfahrt. Im Handbetrieb den Fahrweg freigeben; die örtliche Handweiche
+        W10 auf das Schuppengleis stellen. „Anhalten“ oder ein neues Fahrziel
+        bricht den vorgemerkten Versorgungsauftrag ab. Während des Lokdienstes
+        sind Fahren, Richtungswechsel und Kuppeln gesperrt.
+      </p>
+    </>
+  );
+}
+
+function WaterService() {
+  return (
+    <>
+      <p>
+        Wasserfassen dauert 45 Sekunden einschließlich Ausschwenken und
+        Zurückschwenken. Der Wasserbalken steigt während des Füllens stetig.
+        Wasser gibt es ausschließlich am Wasserkran. Die Laterne zeigt weiß bei
+        gleisparallelem Ausleger und rot über dem Gleis.
+      </p>
+    </>
+  );
+}
+
+function CoalService() {
+  return (
+    <>
+      <p>
+        Der Kohlenbansen fasst 20 Tonnen und startet mit 8 Tonnen. Ein Hunt
+        bringt bis zu 250 Kilogramm in einem 30-Sekunden-Zyklus. Der Kohlebalken
+        steigt beim Ausschütten; der Bansenvorrat sinkt um dieselbe Menge.
+        Weitere Zyklen folgen, bis der Kohlenkasten voll oder der Bansen leer
+        ist. Ohne Vorrat beginnt keine Bekohlung.
+      </p>
+      <p>
+        Nachschub kommt mit Kohlewagen aus Lindenau. Offene Kohlewagen mit
+        passendem Auftrag vollständig in die Entladezone auf dem Gleis neben dem
+        Bansen stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten
+        starten“. Die Kohle wandert aus dem Wagen ins Lager und von dort in die
+        Lok. Bansenvorrat und Transporte stehen in der Betriebsübersicht.
+      </p>
+    </>
+  );
+}
+
+function ServiceNotes() {
+  return (
+    <>
+      <p>
+        Die T3 startet mit halb gefüllten Wasser- und Kohlevorräten. Die
+        manuellen Versorgungsbuttons im Lokdienst bleiben für bereits passend
+        abgestellte Loks verfügbar. „Reparieren · 120 s“ erfordert eine einzelne
+        Lok vollständig im hinteren Bereich des Lokschuppens. Bei Spielpause
+        pausieren auch Versorgung und Animation.
+      </p>
+    </>
   );
 }
 

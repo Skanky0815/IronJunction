@@ -83,8 +83,9 @@ export function DepotService({ ctx, consist }: VehicleProps) {
       <summary>Lokdienst · Reparatur und Versorgung</summary>
       <p className="subtle">
         Wasserkran im Vorfeld des Lokschuppens: Lok auswählen und den Kran auf
-        der Karte anklicken, um passend zur Wasserluke anzuhalten. Kohle gibt es
-        am Bekohlungskran aus dem endlichen Bansenvorrat. Kohlewagen auf dem
+        der Karte anklicken. Die Lok hält passend zur Wasserluke und beginnt
+        automatisch mit dem Wasserfassen. Kohle gibt es nach Klick auf die
+        Bekohlung automatisch aus dem endlichen Bansenvorrat. Kohlewagen auf dem
         Nachfüllgleis neben dem Bansen entladen. Reparaturen erfolgen im
         Schuppen.
       </p>

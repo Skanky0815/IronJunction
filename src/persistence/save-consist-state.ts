@@ -56,6 +56,14 @@ function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
 }
 
 function validateJourney(s: GameState, c: Consist) {
+  if (
+    c.journey?.service !== undefined &&
+    (!['water', 'coal'].includes(c.journey.service) ||
+      c.vehicleIds.length !== 1 ||
+      c.service ||
+      c.journey.edgeId !== 'shed')
+  )
+    throw Error('Ungültiger Versorgungsauftrag.');
   if (c.journey && invalidGoal(s, c, c.journey))
     throw Error('Ungültiger laufender Fahrauftrag.');
   if (c.reverseGoal && invalidGoal(s, c, c.reverseGoal))

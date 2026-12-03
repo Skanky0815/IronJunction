@@ -4,7 +4,7 @@ import { coalCraneGoal } from './coal-crane-goal';
 import { driveTo } from './engine-drive-commands';
 import { automaticConsist } from './freight';
 import { stopped } from './engine-guards';
-import { emit } from './engine-events';
+import { startService } from './engine-consist-commands';
 export function driveToCoalCrane(
   s: GameState,
   command: CommandOf<'driveToCoalCrane'>,
@@ -20,11 +20,10 @@ export function driveToCoalCrane(
     delete c.journey;
     delete c.plan;
     delete c.signalWait;
-    emit(
-      s,
-      'Lok steht bereits passend am Bekohlungskran. Bekohlen kann begonnen werden.',
-    );
+    startService(s, c, { type: 'service', consistId: c.id, kind: 'coal' });
     return;
   }
   driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
+  if (c.journey?.edgeId === goal.edgeId && c.journey.distance === goal.distance)
+    c.journey.service = 'coal';
 }

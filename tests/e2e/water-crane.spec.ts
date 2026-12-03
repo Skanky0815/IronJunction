@@ -98,12 +98,6 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
   await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
   await page.getByRole('button', { name: '8×', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
-  ).toBeEnabled();
-  await page
-    .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
-    .click();
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
   await expect(
     page.getByRole('button', { name: 'Richtung wechseln', exact: true }),

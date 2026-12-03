@@ -1,12 +1,6 @@
-import { drawGroundFringe } from './ground-fringe';
-import {
-  Assets,
-  Container,
-  Graphics,
-  Sprite,
-  Texture,
-  Rectangle,
-} from 'pixi.js';
+import { createGroundBase } from './ground-fringe';
+import { loadGroundTiles } from './ground-tiles';
+import { Assets, Container, Sprite, Texture, Rectangle } from 'pixi.js';
 
 type SceneryKey = 'interlocking' | 'sawmill' | 'quarry';
 type SceneryArtwork = Record<SceneryKey, Texture | null>;
@@ -45,6 +39,7 @@ export function loadSceneryArtwork(): Promise<SceneryArtwork> {
         ] as const;
       }),
     );
+    await loadGroundTiles();
     return Object.fromEntries(entries) as SceneryArtwork;
   })();
   return pending;
@@ -59,8 +54,7 @@ export function addSceneryArtwork(
   width: number,
   height: number,
 ): boolean {
-  const ground = new Graphics();
-  drawGroundFringe(ground, { x, y, w: width, h: height }, 'building');
+  const ground = createGroundBase([{ x, y, w: width, h: height }], 'building');
   layer.addChild(ground);
   const texture = artwork[key];
   if (!texture) return false;

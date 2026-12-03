@@ -1,3 +1,4 @@
+import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
 import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
@@ -7,7 +8,7 @@ import { Application, Container, Graphics } from 'pixi.js';
 import { loadVehicleArtwork } from '../rendering/vehicle-art';
 import { drawLab } from './asset-lab-drawing';
 import type { LabView } from './asset-lab-drawing';
-import { coalSetup, loadAssets } from './asset-lab-state';
+import { coalSetup, groundSetup, loadAssets } from './asset-lab-state';
 import type { LabState } from './asset-lab-state';
 import { attachLabControls, publishLab } from './asset-lab-controls';
 import { attachLabPointer } from './asset-lab-input';
@@ -17,7 +18,7 @@ async function start() {
     app = new Application();
   await app.init({
     resizeTo: host,
-    background: 0xdce1d2,
+    background: bannerSetup() ? 0xa6b58c : 0xdce1d2,
     antialias: true,
     resolution: Math.min(devicePixelRatio, 2),
     autoDensity: true,
@@ -75,13 +76,13 @@ function initialState(): LabState {
     previewValue: 'halt',
     previews: {},
     assets,
-    selected: assets[0]?.id ?? null,
-    zoom: 24,
+    selected: bannerSetup() ? null : (assets[0]?.id ?? null),
+    zoom: bannerSetup() ? 18 : groundSetup() ? 32 : 24,
     panX: 0,
     panY: coalSetup() ? 130 : 0,
-    snap: !coalSetup(),
-    anchors: true,
-    grid: true,
+    snap: !coalSetup() && !groundSetup() && !bannerSetup(),
+    anchors: !groundSetup() && !bannerSetup(),
+    grid: !groundSetup() && !bannerSetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',

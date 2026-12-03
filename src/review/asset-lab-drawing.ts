@@ -1,3 +1,4 @@
+import { bannerSetup, drawBannerTitle } from './asset-lab-banner';
 import { waterGround } from '../rendering/ground-fringe';
 import { clearLabLayers } from './asset-lab-cleanup';
 import type { MaterialPalette } from '../rendering/coal-materials';
@@ -22,7 +23,7 @@ import { drawRigidG81 } from '../rendering/vehicle-part-art';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { coalSetup, LABELS, localTarget } from './asset-lab-state';
+import { coalSetup, groundSetup, LABELS, localTarget } from './asset-lab-state';
 import { craneTimeline } from '../rendering/water-crane-state';
 import type { CraneFrame } from '../rendering/water-crane-state';
 import {
@@ -217,8 +218,9 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   if (!car) return;
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
-  car.rotation = t.rotation;
-  car.scale.x = t.scaleX;
+  const ground = definition(a.kind).object?.type === 'ground';
+  car.rotation = ground ? a.angle : t.rotation;
+  car.scale.x = ground ? 1 : t.scaleX;
   view.cars.addChild(car);
   view.hits.set(a.id, car);
 }
@@ -254,9 +256,11 @@ export function drawLab(view: LabView, state: LabState) {
   view.world.scale.set(state.zoom);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  drawBed(view.bed, state.grid);
+  if (groundSetup()) view.bed.clear();
+  else drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
+  if (bannerSetup()) drawBannerTitle(view.marks);
   view.app.render();
 }
 
@@ -278,8 +282,9 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
 function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
-  car.rotation = t.rotation;
-  car.scale.x = t.scaleX;
+  const ground = definition(a.kind).object?.type === 'ground';
+  car.rotation = ground ? a.angle : t.rotation;
+  car.scale.x = ground ? 1 : t.scaleX;
   view.below.addChild(car);
   view.hits.set(a.id, car);
 }

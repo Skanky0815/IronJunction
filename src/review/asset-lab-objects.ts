@@ -1,3 +1,4 @@
+import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { LabView } from './asset-lab-drawing';
@@ -19,6 +20,7 @@ export function drawLabObject(
   spec: ObjectSpec,
   preview: LabPreviewState,
 ) {
+  if (spec.type === 'ground') return drawGroundObject(car, spec.variant);
   if (spec.type === 'signal') return drawSignal(car, spec.variant, preview);
   if (spec.type === 'marker') return drawMarker(car, spec.variant);
   if (spec.type === 'track') return drawTrack(car, spec.variant);

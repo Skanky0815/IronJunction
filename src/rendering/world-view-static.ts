@@ -41,7 +41,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawLandscape(layers.terrain);
   plantWoodland(ctx);
   drawStationApron(layers.terrain);
-  drawEngineShed(layers.terrain);
+  drawEngineShed(layers.scenery);
   labelBwWaterCrane(ctx);
   drawIndustryBuildings(ctx);
   drawIndustryYards(ctx);

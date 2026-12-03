@@ -1,9 +1,16 @@
+import { bannerSetup } from './asset-lab-banner';
 import { attachPreview, publishPreview } from './asset-lab-preview';
 import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
 import { attachLabSearch, publishLabSearch } from './asset-lab-search';
 import { isWaterCrane, isRailVehicle } from './asset-lab-catalogue';
 import type { LabState } from './asset-lab-state';
-import { coalSetup, defaults, LABELS, saveAssets } from './asset-lab-state';
+import {
+  coalSetup,
+  groundSetup,
+  defaults,
+  LABELS,
+  saveAssets,
+} from './asset-lab-state';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 export const input = (id: string) =>
   document.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -105,10 +112,10 @@ function resetLab(state: LabState) {
     previewValue: 'halt',
     previews: {},
     assets,
-    selected: assets[0]?.id ?? null,
+    selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     panX: 0,
     panY: coalSetup() ? 130 : 0,
-    zoom: 24,
+    zoom: bannerSetup() ? 18 : groundSetup() ? 32 : 24,
     elapsed: null,
     playing: false,
   });

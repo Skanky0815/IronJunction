@@ -1,3 +1,4 @@
+import { groundCatalogue } from './asset-lab-ground';
 import { INDUSTRY_AREAS } from '../rendering/industry-areas';
 import { vehicleCatalogue } from './asset-lab-vehicle-catalogue';
 import { objectCatalogue } from './asset-lab-object-catalogue';
@@ -10,7 +11,14 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
-      'signal' | 'marker' | 'track' | 'turnout' | 'switch' | 'tree' | 'forest';
+      | 'signal'
+      | 'marker'
+      | 'track'
+      | 'turnout'
+      | 'switch'
+      | 'tree'
+      | 'forest'
+      | 'ground';
     variant: string;
   };
   vehicle?: () => Vehicle;
@@ -21,6 +29,7 @@ const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),
+  ...groundCatalogue(),
   crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
   coal: {
     label: 'Bekohlung · Kohlenbansen mit Handdrehkran',

@@ -276,3 +276,20 @@ test('through traffic tab sets up an express and a through goods train', async (
   await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
   await expect(log).toContainText('6702');
 });
+
+test('handbook explains click-to-service, crane timing and wagon-to-bunker coal supply', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
+  const handbook = page.getByRole('dialog', { name: 'Handbuch', exact: true });
+  await handbook.getByRole('tab', { name: 'Fahrzeuge', exact: true }).click();
+  const chapter = handbook.getByTestId('handbook-vehicles');
+  await expect(chapter).toContainText('beginnt die Versorgung automatisch');
+  await expect(chapter).toContainText('Wasserfassen dauert 45 Sekunden');
+  await expect(chapter).toContainText('250 Kilogramm');
+  await expect(chapter).toContainText(
+    'Die Kohle wandert aus dem Wagen ins Lager und von dort in die Lok.',
+  );
+});
