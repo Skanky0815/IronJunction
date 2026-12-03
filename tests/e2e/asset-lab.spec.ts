@@ -15,7 +15,10 @@ test('test track places, drags, turns, saves and removes assets without touching
         .sort(),
     ),
   );
-  await page.getByRole('button', { name: '＋ O-Wagen', exact: true }).click();
+  await page.getByLabel('Objekt suchen', { exact: true }).fill('O-Wagen');
+  await page
+    .getByRole('button', { name: 'Objekt platzieren', exact: true })
+    .click();
   await expect(page.locator('html')).toHaveAttribute('data-selected', 'O01');
   await page.locator('#x').fill('12');
   await page.locator('#x').dispatchEvent('change');
@@ -125,4 +128,48 @@ test('autocomplete places any catalog vehicle and existing track, building and n
   await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
   await expect(page.locator('#asset-options option')).toHaveCount(20);
   expect(errors).toEqual([]);
+});
+
+test('placed object list removes hidden objects, supports delete and protects text editing', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('[data-add]')).toHaveCount(0);
+  const objects = page.getByLabel('Platziertes Objekt auswählen', {
+    exact: true,
+  });
+  await expect(objects.locator('option')).toHaveCount(3);
+  await objects.selectOption('G01');
+  await expect(page.locator('#selection')).toHaveText('G01 · G-Wagen');
+  await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
+  await expect(objects.locator('option')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(objects.locator('option')).toHaveCount(2);
+  await expect(objects.locator('option[value="G01"]')).toHaveCount(0);
+  await objects.selectOption('T01');
+  await page.locator('#x').focus();
+  await page.keyboard.press('Delete');
+  await expect(objects.locator('option')).toHaveCount(2);
+  await page.getByLabel('Objekt suchen', { exact: true }).fill('T11');
+  await page.keyboard.press('Backspace');
+  await expect(objects.locator('option')).toHaveCount(2);
+  await objects.focus();
+  await page.keyboard.press('Delete');
+  await expect(objects.locator('option')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-selected', 'K01');
+  await page.keyboard.press('Delete');
+  await expect(objects.locator('option')).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Entfernen', exact: true }),
+  ).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(objects.locator('option')).toHaveCount(0);
+  await page.getByLabel('Objekt suchen', { exact: true }).fill('T11');
+  await page
+    .getByRole('button', { name: 'Objekt platzieren', exact: true })
+    .click();
+  await expect(objects.locator('option')).toHaveCount(1);
 });

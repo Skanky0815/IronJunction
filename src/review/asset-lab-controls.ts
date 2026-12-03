@@ -1,7 +1,8 @@
+import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
 import { attachLabSearch, publishLabSearch } from './asset-lab-search';
 import { isCrane, isRailVehicle } from './asset-lab-catalogue';
-import type { AssetKind, LabState } from './asset-lab-state';
-import { defaults, LABELS, nextAsset, saveAssets } from './asset-lab-state';
+import type { LabState } from './asset-lab-state';
+import { defaults, LABELS, saveAssets } from './asset-lab-state';
 import { craneLanternAspect } from '../rendering/water-crane-state';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 import { labCraneFrame } from './asset-lab-drawing';
@@ -39,6 +40,7 @@ function publishSelection(state: LabState) {
 export function publishLab(state: LabState) {
   publishLabSearch(state);
   publishSelection(state);
+  publishPlacedAssets(state);
   input('zoom').value = String(state.zoom);
   input('time').value = String(state.elapsed ?? 0);
   document.querySelector('#elapsed')!.textContent =
@@ -76,22 +78,13 @@ export function attachLabControls(state: LabState, update: () => void) {
   };
   attachPlacement(state, change);
   attachLabSearch(state, change);
+  attachLabSelection(state, change, update);
   attachView(state, update);
   attachActions(state, change, update);
   attachPlayback(state, update);
   attachSwing(state, change, update);
 }
 function attachPlacement(state: LabState, change: () => void) {
-  document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (state.assets.length >= 24) return;
-        const a = nextAsset(state, b.dataset.add as AssetKind);
-        state.assets.push(a);
-        state.selected = a.id;
-        change();
-      }),
-  );
   for (const id of ['x', 'y', 'angle'] as const)
     input(id).onchange = () => {
       editSelected(state, id);
@@ -121,11 +114,6 @@ function attachActions(
   button('turn').onclick = () => {
     const a = state.assets.find((a) => a.id === state.selected);
     if (a) a.angle = (a.angle + Math.PI) % (Math.PI * 2);
-    change();
-  };
-  button('remove').onclick = () => {
-    state.assets = state.assets.filter((a) => a.id !== state.selected);
-    state.selected = null;
     change();
   };
   button('reset').onclick = () => {

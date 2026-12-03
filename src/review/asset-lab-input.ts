@@ -38,6 +38,7 @@ function moveAsset(a: LabAsset, p: { x: number; y: number }, state: LabState) {
 }
 
 function beginDrag(e: PointerEvent, view: LabView, state: LabState): Drag {
+  view.app.canvas.focus({ preventScroll: true });
   const p = canvasPoint(e, view),
     w = worldPoint(p, state, view),
     asset = pick(p, state.assets, view);

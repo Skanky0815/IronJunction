@@ -85,16 +85,6 @@ export function labVehicle(kind: AssetKind) {
   if (!factory) throw Error('Dieses Objekt ist kein Fahrzeug.');
   return factory();
 }
-export function mountLabPalette() {
-  const host = document.querySelector('#palette')!;
-  for (const kind of ['crane', 't3', 't11', 'g8', 'g10', 'open']) {
-    const d = definition(kind);
-    const button = document.createElement('button');
-    button.dataset.add = kind;
-    button.textContent = `＋ ${d.label}`;
-    host.appendChild(button);
-  }
-}
 
 function industrySize(key: 'sawmill' | 'quarry'): [number, number] {
   const area = INDUSTRY_AREAS.find((a) => a.art === key)!;

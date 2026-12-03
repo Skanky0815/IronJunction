@@ -1,6 +1,5 @@
 import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
 import { loadForestArtwork } from '../rendering/forest-art';
-import { mountLabPalette } from './asset-lab-catalogue';
 import { loadSceneryArtwork } from '../rendering/scenery-art';
 import { Application, Container, Graphics } from 'pixi.js';
 import { loadVehicleArtwork } from '../rendering/vehicle-art';
@@ -22,6 +21,11 @@ async function start() {
     autoDensity: true,
     autoStart: false,
   });
+  app.canvas.tabIndex = 0;
+  app.canvas.setAttribute(
+    'aria-label',
+    'Objekte auf dem Testgleis auswählen und verschieben',
+  );
   host.appendChild(app.canvas);
   const view = await createView(app);
   startLab(view, host);
@@ -75,7 +79,6 @@ function initialState(): LabState {
   };
 }
 function startLab(view: LabView, host: HTMLDivElement) {
-  mountLabPalette();
   const state = initialState();
   const update = () => {
     drawLab(view, state);

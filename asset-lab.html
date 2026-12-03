@@ -21,8 +21,8 @@
         <section>
           <h2>Assets platzieren</h2>
           <p>
-            Ein Klick setzt ein Objekt auf die Arbeitsfläche. Anschließend auf
-            der Fläche verschieben.
+            Objekt suchen und platzieren. Anschließend auf der Fläche
+            verschieben.
           </p>
           <label for="asset-category">Objektgruppe</label
           ><select id="asset-category">
@@ -43,9 +43,15 @@
           /><datalist id="asset-options"></datalist
           ><button id="place-search" disabled>Objekt platzieren</button>
           <p id="search-result" role="status"></p>
-          <div class="palette" id="palette"></div>
         </section>
         <section>
+          <h2>Objekte im Lab (<span id="placed-count">0</span>)</h2>
+          <label for="placed-assets">Platziertes Objekt auswählen</label
+          ><select id="placed-assets" size="4"></select>
+          <p>
+            In der Liste oder auf der Fläche auswählen. Entfernen auch mit der
+            Entf-Taste.
+          </p>
           <h2>Auswahl <output id="selection">–</output></h2>
           <label
             >X
