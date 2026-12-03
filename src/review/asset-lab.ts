@@ -1,6 +1,14 @@
 import { treeStudySetup } from './asset-lab-tree-study';
 import { loadVegetationMaterials } from '../rendering/vegetation-model';
 import {
+  switchLanternSetup,
+  switchLanternPreviews,
+} from './asset-lab-switch-lanterns';
+import {
+  distantSignalsSetup,
+  distantSignalPreviews,
+} from './asset-lab-distant-signals';
+import {
   mainSignalsSetup,
   mainSignalPreviews,
   mainSignalZoom,
@@ -74,7 +82,8 @@ function labLayers(app: Application) {
 
 function labZoom() {
   if (treeStudySetup()) return 10;
-  return mainSignalsSetup()
+  if (switchLanternSetup()) return 80;
+  return mainSignalsSetup() || distantSignalsSetup()
     ? mainSignalZoom()
     : signalsSetup()
       ? 40
@@ -89,7 +98,7 @@ function initialState(): LabState {
   return {
     previewId: null,
     previewValue: 'halt',
-    previews: mainSignalsSetup() ? mainSignalPreviews() : {},
+    previews: initialPreviews(),
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     zoom: labZoom(),
@@ -103,7 +112,9 @@ function initialState(): LabState {
       !boardsSetup() &&
       !signalsSetup() &&
       !mainSignalsSetup() &&
-      !treeStudySetup(),
+      !treeStudySetup() &&
+      !distantSignalsSetup() &&
+      !switchLanternSetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',
@@ -151,4 +162,10 @@ function publishReady(view: LabView) {
     Object.values(view.coalMaterials).filter(Boolean).length,
   );
   document.documentElement.dataset.labReady = 'true';
+}
+
+function initialPreviews() {
+  if (switchLanternSetup()) return switchLanternPreviews();
+  if (distantSignalsSetup()) return distantSignalPreviews();
+  return mainSignalsSetup() ? mainSignalPreviews() : {};
 }

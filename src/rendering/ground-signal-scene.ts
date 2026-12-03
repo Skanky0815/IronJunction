@@ -1,3 +1,4 @@
+import type { DistantDrawing } from './distant-signal-scene';
 import type { SemaphoreDrawing } from './semaphore-scene';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -24,6 +25,7 @@ export type SignalGraphic = {
   angles: number[];
   ground?: Ground;
   semaphore?: SemaphoreDrawing;
+  distant?: DistantDrawing;
 };
 export type SignalDrawing = Map<string, SignalGraphic>;
 export type SignalOptions = {

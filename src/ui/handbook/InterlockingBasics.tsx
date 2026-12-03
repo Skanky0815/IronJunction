@@ -83,7 +83,12 @@ export function MarkerSection() {
         Halttafeln stehen am Bahnsteig von Gl1 je Fahrtrichtung; dort halten
         Zugfahrstraßen und die T11. Rangierhalttafeln vor den Streckenblöcken
         (an V und N) begrenzen Rangierfahrten. Der Prellbock mit Haltscheibe
-        beendet jedes Stumpfgleis.
+        beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht zwischen
+        zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge stehen
+        dürfen, ohne das Nachbargleis zu behindern. Die Weichenlaterne zeigt mit
+        dem senkrechten weißen Balken den geraden Strang und mit dem
+        abgewinkelten Zeichen die Abzweigstellung der Links- beziehungsweise
+        Rechtsweiche.
       </p>
     </Section>
   );

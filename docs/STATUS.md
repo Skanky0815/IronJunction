@@ -33,7 +33,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 ## Stellwerke und Signale
 
 - Vier örtliche Hebelstellwerke (Fw, Fo, Ai, Bw) und zwei Blockstellen, wahlweise manuell oder automatisch.
-- Formhaupt-, Gleissperr-, Vor- und Blocksignale mit Hebelabhängigkeiten, Fahrstraßenkatalog je Stellwerk, Flankenschutz und Stellwerkszustimmung.
+- Formhaupt-, Gleissperr-, Vor- und Blocksignale mit Hebelabhängigkeiten, Fahrstraßenkatalog je Stellwerk, Flankenschutz und Stellwerkszustimmung. Vorsignale folgen ihrem Hauptsignal automatisch: gelbe Scheibe mit weißem Rand und schwarzem Ring, rot-weißer Mast, bewegliche Farbblenden und eine um 90 Grad nach hinten klappende Scheibe. Karte, Inspektor und Handbuch teilen dieselben Bauteile.
 - Gleisfreimeldung je Stellwerk von West nach Ost, Streckenblock mit Erlaubnis und Rückblock, konkrete Wartegründe.
 
 ## Verkehr und Fahrplan
@@ -62,7 +62,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Abschaltbare Zielmarkierung der ausgewählten Lok über den Fahrzeugbildern, auch beim Warten vor einem Signal.
 - Karte mit Zoom und Verschieben, begrenzt auf die Anlage; Züge erscheinen und verschwinden außerhalb des sichtbaren Bereichs. Die Kamera kann einem gewählten Fahrzeug folgen.
 - Beschriftungen (Gleis-, Orts-, Anschluss- und Stellwerksnamen, Zug- und Fahrzeugnummern) bei gedrückter Shift-Taste.
-- Tastatursteuerung mit änderbarer Belegung, Handbuch im Spiel, Speichern und Laden im Browser.
+- Tastatursteuerung mit änderbarer Belegung, Handbuch mit frontalen Signal- und Gleismarkerbildern, Grenzzeichen und Weichenlaternen; jeweils ein aufgeklappter Abschnitt. Speichern und Laden im Browser.
 
 ## Bewusste Grenzen
 

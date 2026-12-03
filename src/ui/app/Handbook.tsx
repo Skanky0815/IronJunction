@@ -107,6 +107,7 @@ export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
     <Dialog
       label="Handbuch"
       title="Betriebshandbuch"
+      className="handbook-dialog"
       size="large"
       onClose={() => ctx.ui.panels.setHandbook(false)}
       toolbar={

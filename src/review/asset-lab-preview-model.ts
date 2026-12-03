@@ -1,3 +1,4 @@
+import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
 import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
@@ -33,16 +34,19 @@ export function previewSpec(kind: string): PreviewSpec {
   if (isWaterCrane(kind)) return cranePreviewSpec();
   if (object?.type === 'signal') return signalSpec(object.variant);
   if (object?.type === 'turnout' || object?.type === 'switch')
-    return {
-      kind: 'switch',
-      title: 'Weichenstellung testen',
-      duration: null,
-      states: [
-        { value: 'straight', label: 'Gerade' },
-        { value: 'branch', label: 'Abzweig' },
-      ],
-    };
+    return switchPreviewSpec(object.type === 'switch');
   return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
+}
+function switchPreviewSpec(lantern: boolean): PreviewSpec {
+  return {
+    kind: 'switch',
+    title: lantern ? 'Weichenlaterne testen' : 'Weichenstellung testen',
+    duration: lantern ? LANTERN_DURATION : null,
+    states: [
+      { value: 'straight', label: 'Gerade' },
+      { value: 'branch', label: 'Abzweig' },
+    ],
+  };
 }
 function signalSpec(variant: string): PreviewSpec {
   const labels = variant.startsWith('ground')
@@ -62,7 +66,9 @@ function signalSpec(variant: string): PreviewSpec {
     duration:
       variant === 'semaphore2'
         ? SEMAPHORE_DURATION
-        : variant.startsWith('ground') || variant.startsWith('semaphore')
+        : variant.startsWith('ground') ||
+            variant.startsWith('semaphore') ||
+            variant === 'distant'
           ? 1.3
           : 1,
     states,

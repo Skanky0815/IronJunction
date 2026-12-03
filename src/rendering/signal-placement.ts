@@ -1,3 +1,4 @@
+import { distantHead } from './distant-signal-projection';
 import { semaphoreHead } from './semaphore-projection';
 import { TRACK_BED_WIDTH } from './track-style';
 import { boardDisplayYaw } from './static-board-model';
@@ -50,7 +51,11 @@ export function groundSignalPlacement(n: Network, s: Signal) {
 }
 export function signalHeadPoint(n: Network, s: Signal) {
   const p = signalPoint(n, s);
-  if (s.kind === 'distant') return { x: p.x, y: p.y - 3 };
+  if (s.kind === 'distant') {
+    const placement = distantSignalPlacement(n, s);
+    const head = distantHead(placement.yaw, placement.mirrored);
+    return { x: p.x + head.x, y: p.y + head.y };
+  }
   if (s.kind === 'semaphore') {
     const placement = mainSignalPlacement(n, s);
     const head = semaphoreHead(placement.yaw, placement.mirrored);
@@ -72,5 +77,14 @@ export function mainSignalPlacement(n: Network, s: Signal) {
     arms: s.arms ?? 2,
     yaw: boardDisplayYaw(ground.angle),
     mirrored: s.position.direction === 1,
+  };
+}
+
+export function distantSignalPlacement(n: Network, s: Signal) {
+  const ground = signalPoint(n, s);
+  return {
+    ground,
+    yaw: boardDisplayYaw(ground.angle),
+    mirrored: Math.cos(ground.angle) * s.position.direction > 0,
   };
 }

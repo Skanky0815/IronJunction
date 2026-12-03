@@ -292,6 +292,8 @@ function publishDrawn(view: LabView) {
   dataset.vehicles = drawnLabels(view.cars, 'vehicle:');
   dataset.groundSignalObjects = drawnLabels(view.below, 'ground-signal:');
   dataset.mainSignalObjects = drawnLabels(view.below, 'semaphore:');
+  dataset.distantSignalObjects = drawnLabels(view.below, 'distant:');
+  dataset.switchLanternObjects = drawnLabels(view.below, 'switch-lantern:');
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
@@ -332,12 +334,14 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
       'platform',
       'station',
       'flowers',
+      'switch',
       'tree',
       'forest',
     ].includes(object?.type ?? '') ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
-        object.variant.startsWith('semaphore')));
+        object.variant.startsWith('semaphore') ||
+        object.variant === 'distant'));
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);

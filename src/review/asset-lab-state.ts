@@ -1,4 +1,12 @@
 import { treeStudySetup, treeStudyDefaults } from './asset-lab-tree-study';
+import {
+  switchLanternSetup,
+  switchLanternDefaults,
+} from './asset-lab-switch-lanterns';
+import {
+  distantSignalsSetup,
+  distantSignalDefaults,
+} from './asset-lab-distant-signals';
 import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
 import { platformSetup, platformDefaults } from './asset-lab-platform';
@@ -54,23 +62,29 @@ export const groundSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'ground';
 const KEY = treeStudySetup()
   ? 'ironjunction.assetLab.vegetation.v1'
-  : mainSignalsSetup()
-    ? 'ironjunction.assetLab.mainSignals.v1'
-    : signalsSetup()
-      ? 'ironjunction.assetLab.signals.v1'
-      : platformSetup()
-        ? 'ironjunction.assetLab.platform.v1'
-        : boardsSetup()
-          ? 'ironjunction.assetLab.boards.v1'
-          : bannerSetup()
-            ? 'ironjunction.assetLab.banner.v1'
-            : groundSetup()
-              ? 'ironjunction.assetLab.ground.v1'
-              : coalSetup()
-                ? 'ironjunction.assetLab.coal.v1'
-                : 'ironjunction.assetLab.v1';
+  : switchLanternSetup()
+  ? 'ironjunction.assetLab.switchLanterns.v1'
+  : distantSignalsSetup()
+    ? 'ironjunction.assetLab.distantSignals.v1'
+    : mainSignalsSetup()
+      ? 'ironjunction.assetLab.mainSignals.v1'
+      : signalsSetup()
+        ? 'ironjunction.assetLab.signals.v1'
+        : platformSetup()
+          ? 'ironjunction.assetLab.platform.v1'
+          : boardsSetup()
+            ? 'ironjunction.assetLab.boards.v1'
+            : bannerSetup()
+              ? 'ironjunction.assetLab.banner.v1'
+              : groundSetup()
+                ? 'ironjunction.assetLab.ground.v1'
+                : coalSetup()
+                  ? 'ironjunction.assetLab.coal.v1'
+                  : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
   if (treeStudySetup()) return treeStudyDefaults();
+  if (switchLanternSetup()) return switchLanternDefaults();
+  if (distantSignalsSetup()) return distantSignalDefaults();
   if (mainSignalsSetup()) return mainSignalDefaults();
   if (signalsSetup()) return signalDefaults();
   if (platformSetup()) return platformDefaults();

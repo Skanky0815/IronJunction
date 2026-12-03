@@ -1,5 +1,6 @@
 import {
   groundSignalPlacement,
+  distantSignalPlacement,
   mainSignalPlacement,
 } from '../rendering/signal-placement';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
@@ -40,7 +41,10 @@ function SignalGraphic({
     clear = aspect !== 'halt';
   if (signal.kind === 'semaphore')
     return <MainSignalGraphic state={state} signal={signal} aspect={aspect} />;
-  if (signal.kind === 'distant') return <DistantGraphic clear={clear} />;
+  if (signal.kind === 'distant') {
+    const p = distantSignalPlacement(state.network, signal);
+    return <DistantGraphic clear={clear} yaw={p.yaw} mirrored={p.mirrored} />;
+  }
   const { mirrored } = groundSignalPlacement(state.network, signal);
   return <GroundGraphic clear={clear} signal={signal} mirrored={mirrored} />;
 }

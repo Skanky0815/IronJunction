@@ -1,3 +1,4 @@
+import { publishDistantSignals } from './distant-signal-scene';
 import { publishMainSignals } from './semaphore-scene';
 import { publishGroundSignals } from './ground-signal-scene';
 import { createCoaling } from './world-view-coal';
@@ -169,5 +170,6 @@ function paintFrameSignals(
   );
   publishGroundSignals(ctx.element, ctx.layers.signalDrawing);
   publishMainSignals(ctx.element, ctx.layers.signalDrawing);
+  publishDistantSignals(ctx.element, ctx.layers.signalDrawing);
   return changed;
 }

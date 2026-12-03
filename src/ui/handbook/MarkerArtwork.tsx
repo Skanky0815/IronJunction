@@ -1,90 +1,81 @@
-import { useState } from 'react';
-type Kind = 'stop' | 'shuntLimit' | 'halt';
-const artwork = {
-  stop: new URL(
-    '../../rendering/assets/handbook/stop-detail.webp?no-inline',
-    import.meta.url,
-  ).href,
-  shuntLimit: new URL(
-    '../../rendering/assets/handbook/shuntLimit-detail.webp?no-inline',
-    import.meta.url,
-  ).href,
-  halt: new URL(
-    '../../rendering/assets/handbook/halt-detail.webp?no-inline',
-    import.meta.url,
-  ).href,
-};
-export function MarkerArtwork({
-  kind,
-  x = 35,
-  width = 50,
-}: {
-  kind: Kind;
-  x?: number;
-  width?: number;
-}) {
-  const [failed, setFailed] = useState(false);
-  return failed ? (
-    <Fallback kind={kind} x={x} width={width} />
-  ) : (
-    <image
-      href={artwork[kind]}
-      x={x}
-      y="2"
-      width={width}
-      height="38"
-      preserveAspectRatio="xMidYMid meet"
-      data-testid={`handbook-marker-${kind}`}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-type FallbackProps = { kind: Kind; x: number; width: number };
-function Fallback({ kind, x, width }: FallbackProps) {
-  const center = x + width / 2;
-  if (kind === 'halt') return <HaltFallback x={x} width={width} />;
+import { boardOutline, BOARD_SPECS } from '../../rendering/static-board-model';
+import type { BoardKind } from '../../rendering/static-board-model';
+
+type Props = { kind: BoardKind; x?: number; width?: number };
+export function MarkerArtwork({ kind, x = 35, width = 50 }: Props) {
+  const spec = BOARD_SPECS[kind],
+    center = x + width / 2;
+  const scale = Math.min((width - 4) / spec.width, 40 / spec.height);
+  const outline = boardOutline(kind)
+    .map((p) => `${center + p.x * scale},${4 + (spec.top - p.z) * scale}`)
+    .join(' ');
   return (
-    <g data-testid="handbook-marker-fallback">
-      <rect
-        x={center - 12}
-        y="4"
-        width="24"
-        height="30"
-        rx={kind === 'shuntLimit' ? 10 : 0}
+    <g data-testid={`handbook-marker-${kind}`} data-view="front">
+      <polygon
+        points={outline}
         fill="#f0ecdf"
         stroke="#51534a"
         strokeWidth="1"
       />
-      <FallbackText kind={kind} center={center} />
+      <MarkerSymbol kind={kind} center={center} scale={scale} />
     </g>
   );
 }
-function HaltFallback({ x, width }: Pick<FallbackProps, 'x' | 'width'>) {
+type SymbolProps = { kind: BoardKind; center: number; scale: number };
+function MarkerSymbol(p: SymbolProps) {
+  if (p.kind === 'halt')
+    return <HaltSymbol center={p.center} scale={p.scale} />;
+  if (p.kind === 'stop')
+    return (
+      <text
+        x={p.center}
+        y="37"
+        textAnchor="middle"
+        fill="#222c26"
+        fontFamily="Arial, sans-serif"
+        fontSize="34"
+        fontWeight="700"
+      >
+        H
+      </text>
+    );
+  return <ShuntSymbol center={p.center} />;
+}
+function HaltSymbol({ center, scale }: Omit<SymbolProps, 'kind'>) {
+  const spec = BOARD_SPECS.halt;
   return (
     <rect
-      x={x + 5}
-      y="8"
-      width={width - 10}
-      height="22"
+      x={center - (spec.width / 2 - 0.035) * scale}
+      y={4 + 0.035 * scale}
+      width={(spec.width - 0.07) * scale}
+      height={(spec.height - 0.07) * scale}
       fill="#a53b2c"
-      stroke="#f0ecdf"
-      strokeWidth="3"
-      data-testid="handbook-marker-fallback"
     />
   );
 }
-function FallbackText({ kind, center }: { kind: Kind; center: number }) {
+function ShuntSymbol({ center }: { center: number }) {
   return (
-    <text
-      x={center}
-      y={kind === 'stop' ? 27 : 22}
+    <g
+      fill="#26312a"
       textAnchor="middle"
-      fill="#222c26"
       fontFamily="Arial, sans-serif"
-      fontSize={kind === 'stop' ? 24 : 7}
       fontWeight="700"
     >
-      {kind === 'stop' ? 'H' : 'HALT'}
-    </text>
+      <text x={center} y="22" fontSize="10">
+        HALT
+      </text>
+      <text x={center} y="30" fontSize="5">
+        FÜR
+      </text>
+      <text
+        x={center}
+        y="37"
+        fontSize="3.6"
+        textLength="24"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        RANGIERFAHRTEN
+      </text>
+    </g>
   );
 }

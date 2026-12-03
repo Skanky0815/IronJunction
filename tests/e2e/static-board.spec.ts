@@ -135,7 +135,7 @@ async function expectVisibleWebP(page: Page, file: Download) {
   expect(result.transparent).toBeGreaterThan(100);
 }
 
-test('handbook shows the new marker artwork and keeps clear fallback symbols', async ({
+test('handbook shows front-facing markers without depending on material images', async ({
   page,
 }, info) => {
   await page.goto('/');
@@ -156,5 +156,10 @@ test('handbook shows the new marker artwork and keeps clear fallback symbols', a
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
   await book.getByText('Gleismarker', { exact: true }).click();
-  await expect(book.getByTestId('handbook-marker-fallback')).toHaveCount(3);
+  for (const kind of ['stop', 'shuntLimit', 'halt', 'clearance'])
+    await expect(book.getByTestId(`handbook-marker-${kind}`)).toHaveAttribute(
+      'data-view',
+      'front',
+    );
+  await expect(book.getByTestId('handbook-switch-lantern')).toHaveCount(3);
 });

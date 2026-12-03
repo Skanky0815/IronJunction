@@ -149,10 +149,10 @@ test('the handbook shows both new forms with both confirmed signal images', asyn
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
   await book.getByText('Signalbilder', { exact: true }).click();
-  await expect(book.getByTestId('ground-art-low')).toHaveCount(4);
-  await expect(book.getByTestId('ground-art-mast')).toHaveCount(4);
+  await expect(book.getByTestId('ground-art-low')).toHaveCount(2);
+  await expect(book.getByTestId('ground-art-mast')).toHaveCount(2);
   await expect(
-    book.locator('[data-testid=ground-art-low][data-mirrored=true]'),
+    book.locator('[data-testid=ground-art-low][data-view=front]'),
   ).toHaveCount(2);
   await book
     .getByTestId('ground-signal-figures')

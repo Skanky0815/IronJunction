@@ -3,6 +3,8 @@ import {
   createVegetationModel,
   VEGETATION_VARIANTS,
 } from '../rendering/vegetation-model';
+import { createSwitchLanternPreview } from '../rendering/switch-lantern-drawing';
+import { createDistantPreview } from '../rendering/distant-signal-drawing';
 import { createSemaphorePreview } from '../rendering/semaphore-drawing';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
@@ -28,7 +30,6 @@ import {
   stopMarkerPlacement,
 } from '../rendering/stop-markers';
 import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
-import { drawSwitchIndicators } from '../rendering/world-view-overlays';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
 export function drawLabObject(
@@ -54,7 +55,7 @@ export function drawLabObject(
   if (spec.type === 'turnout')
     return drawTurnout(car, spec.variant, preview.value === 'branch');
   if (spec.type === 'switch')
-    return drawLantern(car, spec.variant, preview.value === 'branch');
+    return drawLantern(car, spec.variant, preview, angle, view);
   if (spec.type === 'tree' || spec.type === 'forest')
     drawNature(car, spec.variant, angle);
 }
@@ -75,15 +76,12 @@ function drawSignal(
   angle: number,
   view: LabView,
 ) {
+  if (variant === 'distant') return drawDistantDraft(car, preview, angle, view);
   if (variant.startsWith('semaphore'))
     return drawSemaphoreDraft(car, variant, preview, angle, view);
   if (variant.startsWith('ground'))
     return drawGroundPreview(car, variant, preview, angle, view);
-  const signal = world.network.signals.find((s) =>
-    variant.startsWith('semaphore')
-      ? s.kind === 'semaphore' && (s.arms ?? 2) === Number(variant.slice(-1))
-      : s.kind === variant,
-  )!;
+  const signal = world.network.signals.find((s) => s.kind === variant)!;
   const aspect =
     preview.value === 'proceed' || preview.value === 'diverging'
       ? preview.value
@@ -162,19 +160,22 @@ function drawTurnout(car: Container, id: string, branch: boolean) {
   car.addChild(g, mask);
   g.mask = mask;
 }
-function drawLantern(car: Container, variant: string, branch: boolean) {
-  const sw = world.network.switches.find(
-    (sw) =>
-      world.network.turnouts.find((t) => t.switchId === sw.id)?.side ===
-      (variant === 'left' ? -1 : 1),
-  )!;
-  const active = { ...sw, active: sw.branches[branch ? 1 : 0] };
-  const g = new Graphics(),
-    s = { ...world, network: { ...world.network, switches: [active] } };
-  drawSwitchIndicators({ g, s });
-  const p = s.network.nodes[sw.nodeId].point;
-  g.position.set(-p.x, -p.y + 5);
-  car.addChild(g);
+function drawLantern(
+  car: Container,
+  variant: string,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createSwitchLanternPreview(
+    variant === 'left' ? -1 : 1,
+    preview.value === 'branch',
+    preview.elapsed,
+    angle - Math.PI / 8,
+    view.coalMaterials,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
 }
 
 function drawGroundPreview(
@@ -257,6 +258,23 @@ function drawSemaphoreDraft(
     preview.value === 'proceed' || preview.value === 'diverging'
       ? preview.value
       : 'halt',
+    preview.elapsed,
+    boardDisplayYaw(angle),
+    Math.cos(angle) >= 0,
+    view.coalMaterials,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
+}
+
+function drawDistantDraft(
+  car: Container,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createDistantPreview(
+    preview.value !== 'halt',
     preview.elapsed,
     boardDisplayYaw(angle),
     Math.cos(angle) >= 0,

@@ -5,14 +5,16 @@ export function Figure({
   viewBox,
   label,
   children,
+  large = false,
 }: {
+  large?: boolean;
   caption: string;
   viewBox: string;
   label: string;
   children: ReactNode;
 }) {
   return (
-    <figure className="hb-figure">
+    <figure className={large ? 'hb-figure hb-figure-large' : 'hb-figure'}>
       <svg viewBox={viewBox} role="img" aria-label={label}>
         {children}
       </svg>
@@ -35,7 +37,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <details className="hb-section" open={open}>
+    <details className="hb-section" name="handbook-sections" open={open}>
       <summary>{title}</summary>
       {children}
     </details>

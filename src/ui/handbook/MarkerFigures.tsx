@@ -1,10 +1,11 @@
+import { SwitchLanternFigures } from './SwitchLanternFigures';
+import { ClearanceMarkerFigure } from './ClearanceMarkerFigure';
 import { Figure, FigureRow } from './Figure';
 import { MarkerArtwork } from './MarkerArtwork';
 function Track() {
   return (
     <>
-      <path d="M4 44H116" stroke="#7d7a68" strokeWidth="2" />
-      <path d="M4 52H116" stroke="#7d7a68" strokeWidth="2" />
+      <path d="M10 59H110" stroke="#7d7a68" strokeWidth="1" />
     </>
   );
 }
@@ -16,7 +17,7 @@ function StopBoard() {
       label="Halttafel"
     >
       <Track />
-      <path d="M60 44V32" stroke="#655d49" strokeWidth="2" />
+      <path d="M60 59V44" stroke="#655d49" strokeWidth="2" />
       <MarkerArtwork kind="stop" />
     </Figure>
   );
@@ -29,7 +30,7 @@ function ShuntLimit() {
       label="Rangierhalttafel"
     >
       <Track />
-      <path d="M60 44V32" stroke="#655d49" strokeWidth="2" />
+      <path d="M60 59V44" stroke="#655d49" strokeWidth="2" />
       <MarkerArtwork kind="shuntLimit" />
     </Figure>
   );
@@ -41,18 +42,22 @@ function BufferStop() {
       viewBox="0 0 120 64"
       label="Prellbock"
     >
-      <path d="M4 44H92M4 52H92" stroke="#7d7a68" strokeWidth="2" />
-      <path d="M94 36V60" stroke="#4a3326" strokeWidth="7" />
-      <MarkerArtwork kind="halt" x={68} width={50} />
+      <Track />
+      <path d="M35 41V58M85 41V58M29 48H91" stroke="#4a3326" strokeWidth="5" />
+      <MarkerArtwork kind="halt" />
     </Figure>
   );
 }
 export function MarkerFigures() {
   return (
-    <FigureRow>
-      <StopBoard />
-      <ShuntLimit />
-      <BufferStop />
-    </FigureRow>
+    <>
+      <FigureRow>
+        <StopBoard />
+        <ShuntLimit />
+        <BufferStop />
+        <ClearanceMarkerFigure />
+      </FigureRow>
+      <SwitchLanternFigures />
+    </>
   );
 }

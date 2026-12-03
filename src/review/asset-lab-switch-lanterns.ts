@@ -1,0 +1,23 @@
+import type { LabAsset, LabPreviewState } from './asset-lab-state';
+
+export const switchLanternSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'switch-lanterns';
+export function switchLanternDefaults(): LabAsset[] {
+  return [
+    { id: 'L01', kind: 'lantern:left', x: -2.5, y: -1.3, angle: 0 },
+    { id: 'L02', kind: 'lantern:left', x: -1.5, y: -1.3, angle: 0 },
+    { id: 'L03', kind: 'lantern:left', x: -0.5, y: -1.3, angle: Math.PI },
+    { id: 'R01', kind: 'lantern:right', x: 0.5, y: -1.3, angle: 0 },
+    { id: 'R02', kind: 'lantern:right', x: 1.5, y: -1.3, angle: 0 },
+    { id: 'R03', kind: 'lantern:right', x: 2.5, y: -1.3, angle: Math.PI },
+    { id: 'B01', kind: 'interlocking', x: 7, y: 6, angle: 0 },
+  ];
+}
+export const switchLanternPreviews = (): Record<string, LabPreviewState> =>
+  Object.fromEntries(
+    ['L02', 'L03', 'R02', 'R03'].map((id) => [
+      id,
+      { elapsed: null, value: 'branch', swingDirection: 'auto' },
+    ]),
+  );

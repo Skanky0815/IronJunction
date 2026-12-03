@@ -297,3 +297,11 @@ Die dunkle Dachpappendeckung des Wärterhauses ist eine gestalterisch gewählte 
 Gestalterische Vorlage ist [Auhagen, Bahnhof Krakow 11381](https://www.auhagen-shop.de/Bahnhof-Krakow/11381) mit der [Bauanleitung](https://www.auhagen-shop.de/media/f0/40/a6/1720456481/11381_Bauanleitung.pdf). Der Hersteller nennt Krakow am See an der Strecke Güstrow–Plau–Pritzwalk als Vorbild und betont Backstein mit hervortretendem Ziegelschmuck. Die Bauform verbindet unterschiedlich hohe Baukörper, helle segmentbogige Fenster und grüne Dachdetails. Für den Bautenstand um 1900 unterscheidet der Hersteller einen Holzanbau von einem späteren massiven Anbau.
 
 Das Spiel übernimmt diese architektonischen Merkmale als eigene modulare Interpretation. Maße, Fensteranzahl, Farben einschließlich der ockerfarbenen Ziegelbänder, Gardinen, Form des optionalen verglasten Holzvorbaus, Dachdeckung, Uhrzeit und Zusammenstellungen sind gestalterische Spielannahmen, keine vermessene Rekonstruktion des Originals oder Behauptung einer KPEV-Normalbauart. Fotografien und Bausatzgrafiken werden nicht als Spielassets übernommen. Die drei angebotenen Größen und einzeln verfügbaren Baukörper verwenden gemeinsame metrische Bauteile und die vorhandenen Materialkacheln; Innenräume, Personal und zusätzliche Fahrgastabläufe sind nicht simuliert.
+
+## Formvorsignale um 1920
+
+Die gelbe Klappscheibe mit schwarzem Ring und weißem Außenrand, zwei Gelb-/Grünblenden und rot-weißem Mast folgt der ab 1910 eingeführten Doppellichtausführung. Zeitgenössischer Beleg, Nutzerreferenz, vereinfachte Blendenkinematik und eigene Entwurfsmaße stehen in [Formvorsignale](art/VORSIGNALE.md). Die Bedienbegriffe Vr 0/Vr 1 folgen der bestehenden Spieloberfläche. Eine gesonderte Langsamfahrtankündigung wird nicht dargestellt.
+
+## Drehbare Weichenlaternen im Testgleis
+
+Der modulare Laternenentwurf zeigt senkrechte Balken bei Geradeausfahrt sowie Richtungspfeil und rückseitige weiße Scheibe beim Abzweig. Eine zeitgenössische Beschreibung, der ergänzende spätere Zeichenvergleich und die Grenzen der eigenen Konstruktion stehen in [Weichenlaternen](art/WEICHENLATERNEN.md). Die Vierteldrehung bleibt zunächst eine Grafikvorschau; die bisherige Kartendarstellung und die betrieblichen Weichenregeln bleiben bestehen.
