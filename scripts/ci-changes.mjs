@@ -5,7 +5,7 @@ const appPatterns = [
   /^src\//,
   /^tests\/e2e\//,
   /^tests\/helpers\//,
-  /^index\.html$/,
+  /^[^/]+\.html$/,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/,
   /^pnpm-workspace\.yaml$/,
