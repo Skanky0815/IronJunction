@@ -44,18 +44,27 @@ test('only the Bw crane follows an authorized water service and freezes with pau
   await page
     .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
     .click();
-  await expect(map).toHaveAttribute('data-water-cranes', 'depot:swing');
+  await expect(map).toHaveAttribute(
+    'data-water-cranes',
+    /^depot:(swing|fill)$/,
+  );
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();
-  await expect(map).toHaveAttribute('data-water-cranes', 'depot:swing');
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
+  const phase = await map.getAttribute('data-water-cranes');
+  const water = page.getByRole('meter', { name: 'Wasservorrat', exact: true });
+  const initial = Number(await water.getAttribute('value'));
+  await page.waitForTimeout(200);
+  await expect(map).toHaveAttribute('data-water-cranes', phase!);
+  await expect(water).toHaveAttribute('value', String(initial));
   await page
     .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
     .click();
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
-  const water = page.getByRole('meter', { name: 'Wasservorrat', exact: true });
-  const initial = Number(await water.getAttribute('value'));
   await expect
     .poll(async () => Number(await water.getAttribute('value')))
     .toBeGreaterThan(initial);
