@@ -17,7 +17,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3' }),
@@ -94,7 +94,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
 test('worker drives to parked wagons and couples through UI', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await openSwitchW01(page);
   await page
@@ -135,7 +135,7 @@ test('worker drives to parked wagons and couples through UI', async ({
 test('stop button starts service braking and ends without a route', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await page
     .locator('.vehicle-details')
@@ -160,7 +160,7 @@ test('stop button starts service braking and ends without a route', async ({
 test('selected locomotive shows its journey target in the inspector and on the map (#23)', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   const map = page.getByTestId('world-map'),
     target = page.getByTestId('journey-target');
@@ -189,7 +189,7 @@ test('selected locomotive shows its journey target in the inspector and on the m
 test('target behind the locomotive reverses it automatically (#25)', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await page
     .locator('.vehicle-details')
@@ -209,7 +209,7 @@ test('target behind the locomotive reverses it automatically (#25)', async ({
 test('configure recurring passenger service, inspect T11 and save its timetable', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
   await page.getByRole('tab', { name: 'Personen', exact: true }).click();
   await page
@@ -240,7 +240,7 @@ test('configure recurring passenger service, inspect T11 and save its timetable'
 test('map toggle switches hide overlays without releasing routes or changing the camera', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
@@ -305,7 +305,7 @@ test('map toggle switches hide overlays without releasing routes or changing the
 test('options popup controls interlocking mode and hover-only equipment and route markers', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   const popup = await openOptions(page, 'Stellwerk');
   const mode = page.getByLabel('Stellwerksbedienung', { exact: true });
@@ -350,7 +350,7 @@ test('options popup controls interlocking mode and hover-only equipment and rout
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await page
@@ -390,7 +390,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
 test('in-game handbook explains the interlocking with real graphics and vehicle control', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   await page
     .getByRole('dialog', { name: 'Handbuch', exact: true })
@@ -426,7 +426,7 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
 test('vehicle catalog dialog shows groups, details and brake cab variants', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
@@ -468,7 +468,7 @@ test('vehicle catalog dialog shows groups, details and brake cab variants', asyn
 test('main navigation leads with timetable and orders and opens options and handbook as dialogs', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await expect(
     page
@@ -478,6 +478,7 @@ test('main navigation leads with timetable and orders and opens options and hand
     'Fahrplan',
     'Aufträge',
     'Stellwerke',
+    'Betriebe',
     'Fahrzeuge 7',
     'Katalog',
   ]);
@@ -512,7 +513,7 @@ test.describe('first start', () => {
   test('opens the handbook with the first steps and can be turned off', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?fahrplan=aus');
     const handbook = page.getByRole('dialog', {
       name: 'Handbuch',
       exact: true,
@@ -538,7 +539,7 @@ test.describe('first start', () => {
 test('main navigation marks the current area, also after leaving the interlocking', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
   const current = nav.locator('[aria-current="page"]');

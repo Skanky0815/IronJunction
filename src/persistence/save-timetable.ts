@@ -12,6 +12,7 @@ const entryTemplate = {
   plannedDeparture: null,
   arrival: null,
   departure: null,
+  stamped: null,
 };
 
 function validTime(value: number | null, now: number, future = false) {
@@ -26,7 +27,9 @@ function invalidEntry(e: TimetableEntry, now: number) {
     !validTime(e.plannedArrival, now, true) ||
     !validTime(e.plannedDeparture, now, true) ||
     !validTime(e.arrival, now) ||
-    !validTime(e.departure, now)
+    !validTime(e.departure, now) ||
+    !validTime(e.stamped, now) ||
+    (e.stamped !== null && e.stamped < (e.departure ?? e.arrival ?? Infinity))
   );
 }
 

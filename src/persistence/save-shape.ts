@@ -108,6 +108,9 @@ function vehicleTemplates(knownVehicles: Record<string, Vehicle>) {
 const orderTemplate = {
   id: '',
   vehicleId: '',
+  transportId: '',
+  from: '',
+  to: '',
   site: '',
   operation: '',
   commodity: '',

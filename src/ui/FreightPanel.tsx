@@ -82,12 +82,29 @@ function ShowLocomotiveButton({
   );
 }
 
-function FreightComplete() {
+function FreightComplete({
+  state,
+  f,
+  command,
+}: Pick<PanelProps, 'state' | 'command'> & { f: FreightTraffic }) {
+  const wait = Math.ceil(Math.max(0, f.availableAt - state.time) / 60);
   return (
-    <p className="panel-description">
-      Der gemeldete Wagenzug ist nach Lindenau abgefahren. Die nächste Übergabe
-      bringt neue Wagenaufträge. Alle Fahrzeugidentitäten bleiben erhalten.
-    </p>
+    <>
+      <p className="panel-description">
+        Der Wagenzug ist nach Lindenau abgefahren; die Ladung ist dort verbucht.
+        Fordere die nächste Übergabe an, wenn du Wagen brauchst oder beladene
+        Wagen abholen lassen willst.
+      </p>
+      <button
+        className="primary full"
+        disabled={wait > 0}
+        onClick={() => command({ type: 'requestFreight' })}
+      >
+        {wait > 0
+          ? `Lok wird in Lindenau vorbereitet · ${wait} min`
+          : 'Nächste Übergabe anfordern'}
+      </button>
+    </>
   );
 }
 
@@ -114,7 +131,9 @@ function ActiveFreight({
       {f.phase === 'waiting' && (
         <ReadyTrainCandidates state={state} command={command} />
       )}
-      {f.phase === 'complete' && <FreightComplete />}
+      {f.phase === 'complete' && (
+        <FreightComplete state={state} f={f} command={command} />
+      )}
     </>
   );
 }
@@ -152,8 +171,9 @@ function FreightIntro({ state }: { state: GameState }) {
       <span className="type-pill">STRECKENDIENST · LINDENAU</span>
       <h2>Übergabe mit {loco}</h2>
       <p className="panel-description">
-        Der Übergabezug bringt sechs Leerwagen auf Übergabe III. Deine T3
-        verteilt die Wagen und stellt den Abholzug zusammen. Hinfahrt und
+        Die Übergabe kommt auf Anforderung aus Lindenau. Sie bringt sechs Wagen
+        auf Übergabe III, beladen für Transporte aus Lindenau oder leer. Deine
+        T3 verteilt die Wagen und stellt den Abholzug zusammen. Hinfahrt und
         Rückfahrt laufen als eigene Züge mit gerader bzw. ungerader Nummer.
       </p>
       <p className="subtle">

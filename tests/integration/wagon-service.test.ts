@@ -1,32 +1,68 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { orderFor, syncCargoVehicle } from '../../src/simulation/cargo';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { standardVariant } from '../../src/simulation/vehicle-variants';
 import { consistLength } from '../../src/simulation/track';
-import type { GameState } from '../../src/shared/types';
+import { storeState } from '../../src/simulation/economy-state';
+import { planEconomy } from '../../src/simulation/economy';
+import {
+  createWagonOrder,
+  loadAtNeighbour,
+  syncCargoVehicle,
+  wagonAmount,
+} from '../../src/simulation/economy-wagons';
+import type { Commodity, GameState } from '../../src/shared/types';
 
 const byKey = (key: string) => wagonClasses.find((c) => c.key === key)!;
 
 function replace(s: GameState, id: string, key: string, brakeCab = false) {
   const old = s.vehicles[id];
+  const order = s.orders.find((o) => o.vehicleId === id);
+  const t = s.economy.transports.find((x) => x.id === order?.transportId);
+  if (order?.operation === 'unload') {
+    storeState(s, 'lindenau', order.commodity)!.amount += old.load;
+    if (t) t.loaded -= old.load;
+  }
+  if (t && order) t.assigned -= order.amount;
+  s.orders = s.orders.filter((o) => o.vehicleId !== id);
   s.vehicles[id] = wagonVehicle(
     byKey(key),
     { id, number: old.number, owner: old.owner },
     { ...standardVariant, brakeCab },
   );
-  s.orders = s.orders.filter((o) => o.vehicleId !== id);
-  const order = orderFor(s.vehicles[id]);
-  s.orders.push(order);
-  syncCargoVehicle(s.vehicles[id], order);
+  syncCargoVehicle(s.vehicles[id], null);
 }
 
-function deliver(site: 'mine' | 'saw', keys: [string, boolean][]) {
+function produce(s: GameState, commodity: Commodity, amount: number) {
+  const store = storeState(
+    s,
+    commodity === 'Schotter' ? 'mine' : 'saw',
+    commodity,
+  )!;
+  store.amount += amount;
+  store.produced += amount;
+}
+
+function assign(s: GameState, id: string, commodity: Commodity) {
+  const v = s.vehicles[id];
+  if (commodity === 'Rundholz') return loadAtNeighbour(s, v);
+  if (commodity === 'Schnittholz') {
+    produce(s, commodity, 20);
+    return planEconomy(s);
+  }
+  const t = s.economy.transports.find((x) => x.commodity === commodity)!;
+  produce(s, commodity, v.capacity);
+  t.amount += v.capacity;
+  syncCargoVehicle(v, createWagonOrder(s, v, t, wagonAmount(v, t)));
+}
+
+function deliver(site: 'mine' | 'saw', keys: [string, boolean, Commodity][]) {
   const s = createWorld();
   const group = s.consists[site === 'mine' ? 1 : 2];
-  group.vehicleIds.forEach((id, i) => replace(s, id, ...keys[i]));
+  group.vehicleIds.forEach((id, i) => replace(s, id, keys[i][0], keys[i][1]));
+  group.vehicleIds.forEach((id, i) => assign(s, id, keys[i][2]));
   const c = s.consists[0];
   c.vehicleIds = [...group.vehicleIds, ...c.vehicleIds];
   s.consists = s.consists.filter((x) => x !== group);
@@ -55,9 +91,9 @@ function work(s: GameState, consistId: string) {
 describe('Neue Wagenbauarten im Betrieb', () => {
   it('stellt Ommk und Ot ins Schotterwerk zu und belädt sie mit ihrem Ladegewicht', () => {
     const { s, c } = deliver('mine', [
-      ['ommk', false],
-      ['ot', false],
-      ['ommk', true],
+      ['ommk', false, 'Schotter'],
+      ['ot', false, 'Schotter'],
+      ['ommk', true, 'Schotter'],
     ]);
     expect(s.vehicles['wagen-03'].length).toBeCloseTo(9.8, 6);
     expect(consistLength(s, c)).toBeCloseTo(8.591 + 9.1 + 8.5 + 9.8 + 3, 6);
@@ -68,17 +104,21 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     expect(s.vehicles['wagen-02'].cargo).toBe('Schotter');
   });
 
-  it('stellt Rungen- und Langholzwagen ans Sägewerk zu und belädt sie mit Holz', () => {
+  it('belädt Rungenwagen mit Schnittholz und entlädt Rundholz aus dem Langholzwagen', () => {
     const { s, c } = deliver('saw', [
-      ['smlru', false],
-      ['hh', true],
-      ['smlru', true],
+      ['smlru', false, 'Schnittholz'],
+      ['hh', true, 'Rundholz'],
+      ['smlru', true, 'Schnittholz'],
     ]);
+    const timber = storeState(s, 'saw', 'Rundholz')!,
+      before = timber.amount + timber.consumed;
+    expect(s.vehicles['wagen-05'].load).toBe(15);
     work(s, c.id);
     expect(
       ['wagen-04', 'wagen-05', 'wagen-06'].map((id) => s.vehicles[id].load),
-    ).toEqual([14, 15, 14]);
-    expect(s.vehicles['wagen-05'].cargo).toBe('Holz');
+    ).toEqual([14, 0, 14]);
+    expect(s.vehicles['wagen-04'].cargo).toBe('Schnittholz');
+    expect(timber.amount + timber.consumed - before).toBeCloseTo(15, 6);
   });
 
   it('baut jede Bauart des Katalogs als kuppelbares Fahrzeug', () => {

@@ -11,17 +11,14 @@ function mark(value: string, label: string, assumed: string[]) {
   return assumed.includes(label) ? `${value} (Annahme)` : value;
 }
 
-const sites = { mine: 'Schotterwerk', saw: 'Sägewerk' };
-
 function gameUse(c: WagonClass) {
   if (c.group === 'Person')
     return c.model.startsWith('Preußischer Abteilwagen')
       ? 'Personenzug'
       : 'nur im Katalog';
-  const work = [
-    c.load && `${c.load.commodity} laden (${sites[c.load.site]})`,
-    c.unload && `${c.unload.commodity} entladen (${sites[c.unload.site]})`,
-  ].filter(Boolean);
+  const work = (c.goods ?? []).map(
+    (g) => `${g.commodity} bis ${de(g.amount)} t`,
+  );
   return work.length ? work.join(', ') : 'nur im Katalog';
 }
 
@@ -49,7 +46,7 @@ function facts(
     ['Eigengewicht', mark(`${de(weight)} t`, 'Eigengewicht', assumed)],
     cargoFact(c),
     ['Ladung', c.loads.join(', ')],
-    ['Aufträge im Spiel', gameUse(c)],
+    ['Waren im Spiel', gameUse(c)],
   ];
   if (cab) rows.push(['Bremserhaus', cab]);
   return rows;

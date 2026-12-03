@@ -1,7 +1,5 @@
 import { ArrowRight, Factory } from 'lucide-react';
-import { CargoPanel } from '../CargoPanel';
 import type { AppCtx } from './derive';
-import { TrafficPanel } from './TrafficPanel';
 import { FleetList } from './FleetList';
 import { SelectionPanel } from './SelectionPanel';
 
@@ -22,16 +20,7 @@ function PanelHeading({ ctx }: { ctx: AppCtx }) {
 
 function InspectorContent({ ctx }: { ctx: AppCtx }) {
   const { tab } = ctx.ui.nav;
-  return tab === 'auftraege' ? (
-    <CargoPanel
-      state={ctx.state}
-      command={ctx.command}
-      controls={ctx.controls}
-      selectVehicle={(id) => ctx.ui.select({ kind: 'vehicle', id })}
-    />
-  ) : tab === 'fahrplan' ? (
-    <TrafficPanel ctx={ctx} />
-  ) : tab === 'fahrzeuge' ? (
+  return tab === 'fahrzeuge' ? (
     <FleetList ctx={ctx} />
   ) : (
     <SelectionPanel ctx={ctx} />

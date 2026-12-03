@@ -6,6 +6,9 @@ import { accelerationLimit } from '../../src/simulation/motion';
 import { vehiclePoses, occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
+import { storeState } from '../../src/simulation/economy-state';
+import { planEconomy } from '../../src/simulation/economy';
+import { totalLoad } from '../helpers/cargo';
 
 function finish(s: GameState) {
   for (let i = 0; i < 30000 && s.consists[0].target !== null; i++) tick(s);
@@ -88,27 +91,44 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
     expect(validateSave(s)).toEqual(s);
   });
-  it('entlädt Stückgut nur am Sägewerk, bewahrt Positionen und macht die gedeckten Wagen abholbereit', () => {
+  it('entlädt Stückgut ins Lager des Sägewerks und setzt die leeren Wagen für Schnittholz ein', () => {
     const s = consist('saw'),
-      c = s.consists[0];
-    expect(c.vehicleIds.reduce((sum, id) => sum + s.vehicles[id].load, 0)).toBe(
-      24,
-    );
+      c = s.consists[0],
+      parcels = s.economy.transports[0];
+    expect(totalLoad(s, c.vehicleIds)).toBe(24);
     drive(s, 'saw', s.network.edges.saw.geometry.length - 10);
-    const before = vehiclePoses(s);
+    const before = vehiclePoses(s),
+      store = storeState(s, 'saw', 'Stückgut')!,
+      stockBefore = store.amount + 24 + store.consumed;
     applyCommand(s, { type: 'cargo', consistId: c.id });
     for (let i = 0; i < 1201; i++) tick(s);
-    expect(c.vehicleIds.reduce((sum, id) => sum + s.vehicles[id].load, 0)).toBe(
-      0,
-    );
+    expect(totalLoad(s, c.vehicleIds)).toBe(0);
+    expect(store.amount + store.consumed).toBeCloseTo(stockBefore, 6);
     expect(vehiclePoses(s)).toEqual(before);
-    for (const o of s.orders.filter((o) =>
-      c.vehicleIds.includes(o.vehicleId),
-    )) {
-      expect(o.phase).toBe('ready');
-      expect(s.vehicles[o.vehicleId].cargo).toBe('Leer');
-      expect(s.vehicles[o.vehicleId].destination).toContain('Lindenau');
-    }
+    expect(parcels.status).toBe('fulfilled');
+    for (let i = 0; i < 1300; i++) tick(s);
+    expect(s.economy.demands[0].status).toBe('fulfilled');
+    expect(c.vehicleIds.map((id) => s.vehicles[id].destination)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    const boards = storeState(s, 'saw', 'Schnittholz')!;
+    boards.amount += 6;
+    boards.produced += 6;
+    planEconomy(s);
+    const timber = s.orders.filter(
+      (o) =>
+        c.vehicleIds.includes(o.vehicleId) && o.commodity === 'Schnittholz',
+    );
+    expect(timber).toHaveLength(2);
+    expect(timber[0]).toMatchObject({
+      operation: 'load',
+      phase: 'pending',
+      to: 'westhafen',
+    });
+    expect(cargoReason(s, timber[0])).toBeNull();
     expect(validateSave(s)).toEqual(s);
   });
   it('weist manipulierte Ladung, Kapazitätsüberschreitung und Arbeiten außerhalb der Zone ab', () => {
@@ -119,7 +139,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     bad.vehicles[order.vehicleId].load = 16;
     expect(() => validateSave(bad)).toThrow('Fahrzeug');
     const wrong = structuredClone(s);
-    wrong.orders[0].site = 'saw';
+    wrong.orders.find((o) => o.site === 'mine')!.site = 'saw';
     expect(() => validateSave(wrong)).toThrow('Wagenauftrag');
     const working = structuredClone(s);
     working.orders[0].phase = 'working';
@@ -129,6 +149,9 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     expect(cargoReason(s, order)).not.toBeNull();
     const missing = structuredClone(s);
     missing.orders.pop();
-    expect(() => validateSave(missing)).toThrow('unvollständig');
+    expect(() => validateSave(missing)).toThrow('leer');
+    const stolen = structuredClone(s);
+    stolen.economy.industries[1].stores[0].amount += 5;
+    expect(() => validateSave(stolen)).toThrow('Warenbilanz');
   });
 });

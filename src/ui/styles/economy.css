@@ -1,0 +1,297 @@
+.stock-row,
+.recipe-row,
+.transport-card,
+.industry-card {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+.stock-row {
+  grid-template-columns: 1fr auto;
+}
+.stock-row meter,
+.stock-row small {
+  grid-column: 1 / -1;
+}
+.stock-row meter,
+.recipe-row progress,
+.transport-card progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--teal-600);
+}
+.stock-amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+.stock-row small,
+.recipe-row small,
+.transport-card small,
+.industry-card small {
+  color: var(--text-muted);
+}
+.recipe-row[data-status='shortage'],
+.recipe-row[data-status='full'] {
+  border-color: var(--rust-200);
+  background: var(--rust-100);
+}
+.recipe-row[data-status='interrupted'],
+.recipe-row[data-status='closed'] {
+  background: var(--warm-1);
+}
+.transport-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.transport-status {
+  color: var(--green-700);
+  font-weight: 600;
+}
+.transport-card[data-status='cancelled'] .transport-status {
+  color: var(--rust-700);
+}
+.transport-blocker {
+  margin: 2px 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--warm-2);
+  color: var(--gold-800);
+}
+.industry-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.industry-card:hover {
+  border-color: var(--border-3);
+  background: var(--surface-4);
+}
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.kpi-tile {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.kpi-tile span,
+.kpi-tile small {
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+.kpi-tile b {
+  color: var(--ink);
+  font-size: var(--fs-xl);
+}
+.day-timeline {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 20px;
+}
+.timeline-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  font-size: var(--fs-md);
+  color: var(--text-strong);
+}
+.timeline-track {
+  position: relative;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-4);
+}
+.timeline-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-sm);
+  background: var(--green-300);
+}
+.timeline-row:nth-child(2) .timeline-span {
+  background: var(--gold-300);
+}
+.timeline-now {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--rust-400);
+}
+.timeline-scale {
+  position: relative;
+  height: 14px;
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+.timeline-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.material-flow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.store-gauge,
+.recipe-card {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  font-size: var(--fs-md);
+}
+.store-gauge header {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.store-gauge small,
+.recipe-card small {
+  color: var(--text-muted);
+}
+.gauge-bar {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-5);
+}
+.gauge-fill,
+.gauge-extra,
+.gauge-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.gauge-fill {
+  left: 0;
+  background: var(--teal-600);
+}
+.gauge-extra.gauge-input {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--green-300) 0 4px,
+    var(--green-200) 4px 8px
+  );
+}
+.gauge-extra.gauge-output {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--gold-500) 0 4px,
+    var(--gold-300) 4px 8px
+  );
+}
+.gauge-mark {
+  width: 2px;
+  background: var(--ink);
+}
+.recipe-status {
+  color: var(--green-700);
+  font-weight: 600;
+}
+.recipe-card[data-status='shortage'],
+.recipe-card[data-status='full'] {
+  border-color: var(--rust-200);
+  background: var(--rust-100);
+}
+.recipe-card[data-status='shortage'] .recipe-status,
+.recipe-card[data-status='full'] .recipe-status {
+  color: var(--rust-700);
+}
+.recipe-card[data-status='closed'],
+.recipe-card[data-status='interrupted'] {
+  background: var(--warm-1);
+}
+.recipe-card progress,
+.transport-table progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--teal-600);
+}
+.transport-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+.transport-table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-2);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: left;
+}
+.transport-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-1);
+  vertical-align: top;
+}
+.transport-table td small {
+  display: block;
+  color: var(--text-muted);
+}
+.transport-table tr[data-status='fulfilled'],
+.transport-table tr[data-status='cancelled'] {
+  color: var(--text-soft);
+}
+@media (max-width: 720px) {
+  .kpi-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .material-flow {
+    grid-template-columns: 1fr;
+  }
+}
+.service-dialog .transport-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  align-items: start;
+}
+.service-dialog .transport-overview > :not(.transport-card) {
+  grid-column: 1 / -1;
+}
+.service-dialog .industry-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.service-dialog .industry-list > :not(.industry-card) {
+  grid-column: 1 / -1;
+}
+.transport-card button {
+  justify-self: start;
+  padding: 5px 10px;
+}
+@media (max-width: 720px) {
+  .service-dialog .transport-overview,
+  .service-dialog .industry-list {
+    grid-template-columns: 1fr;
+  }
+}
+.cargo-buttons {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.cargo-buttons button {
+  width: 100%;
+}

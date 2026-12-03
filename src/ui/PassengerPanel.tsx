@@ -20,6 +20,8 @@ import {
   LocomotiveSelect,
 } from './timetable/LocomotiveChoice';
 import { ReleaseRoute } from './RouteOperations';
+import { useDebug } from './common/debug';
+import { clockMinutes } from './app/derive';
 
 type CommandFn = (c: Command) => void;
 
@@ -88,16 +90,18 @@ function PassengerSchedule({
   p: PassengerTraffic;
   command: CommandFn;
 }) {
+  const debug = useDebug();
   return (
     <section className="traffic-schedule">
       <AssignedLocomotive state={state} command={command} service="passenger" />
-      <PassengerEnabled p={p} command={command} />
-      <PassengerInterval p={p} command={command} />
+      {debug && <PassengerEnabled p={p} command={command} />}
+      {debug && <PassengerInterval p={p} command={command} />}
       <p>
+        Fester Takt alle {p.interval / 60} min · nächste Fahrt{' '}
+        {clockMinutes(p.nextDue)} Uhr
+        <br />
         Fahrt {p.visit} · {p.stops} Bahnsteighalte · {p.completedVisits}{' '}
         abgeschlossen
-        <br />
-        Nächster Termin: {Math.ceil(Math.max(0, p.nextDue - state.time))} s
       </p>
     </section>
   );
@@ -237,6 +241,16 @@ function EnablePassengerButton({ command }: { command: CommandFn }) {
   );
 }
 
+function NoPassengerService({ command }: { command: CommandFn }) {
+  return useDebug() ? (
+    <EnablePassengerButton command={command} />
+  ) : (
+    <p className="subtle">
+      Personenzüge fahren ab einem neuen Spiel nach festem Fahrplan.
+    </p>
+  );
+}
+
 export function PassengerPanel({ state, command, controls }: PanelProps) {
   const p = state.passenger;
   return (
@@ -250,7 +264,7 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
         Züge nach Lindenau ungerade Nummern.
       </p>
       {!p ? (
-        <EnablePassengerButton command={command} />
+        <NoPassengerService command={command} />
       ) : (
         <ActivePassenger {...{ state, command, controls, p }} />
       )}

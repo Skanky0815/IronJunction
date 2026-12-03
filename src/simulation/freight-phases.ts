@@ -1,5 +1,5 @@
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
-import { syncCargoVehicle } from './cargo';
+import { deliverToNeighbour } from './economy-wagons';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
@@ -167,12 +167,10 @@ function completeVisit(s: GameState, f: Freight, c: Consist) {
   });
   f.availableAt = s.time + TRAFFIC_TURNAROUND;
   c.status = 'Abgefahren · Lindenau';
-  for (const order of s.orders.filter((o) =>
-    f.outboundIds?.includes(o.vehicleId),
-  )) {
-    order.phase = 'collected';
-    syncCargoVehicle(s.vehicles[order.vehicleId], order);
-  }
+  for (const order of s.orders.filter(
+    (o) => o.phase === 'ready' && f.outboundIds?.includes(o.vehicleId),
+  ))
+    deliverToNeighbour(s, order);
 }
 function depart(s: GameState, f: Freight, c: Consist, p: Front) {
   if (!atLineEndEast(s, p)) {

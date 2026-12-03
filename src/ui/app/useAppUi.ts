@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { handbookOnStart } from './handbook-start';
-import type { Selection } from '../../shared/types';
+import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
-export type InspectorTab = 'betrieb' | 'fahrzeuge' | 'fahrplan' | 'auftraege';
+export type InspectorTab = 'betrieb' | 'fahrzeuge';
+export type ServiceDialog = 'timetable' | 'orders' | null;
 export type MapMode = 'select' | 'route';
 export type TrafficTab = 'freight' | 'passenger' | 'through';
+export type OrdersTab = 'transports' | 'wagons';
 
 function useViewOptions() {
   const [showRoutes, setShowRoutes] = useState(true),
@@ -51,7 +53,8 @@ function useNavigation() {
     }),
     [mode, setMode] = useState<MapMode>('select'),
     [tab, setTab] = useState<InspectorTab>('betrieb'),
-    [trafficTab, setTrafficTab] = useState<TrafficTab>('freight');
+    [trafficTab, setTrafficTab] = useState<TrafficTab>('freight'),
+    [ordersTab, setOrdersTab] = useState<OrdersTab>('transports');
   return {
     selection,
     setSelection,
@@ -61,6 +64,8 @@ function useNavigation() {
     setTab,
     trafficTab,
     setTrafficTab,
+    ordersTab,
+    setOrdersTab,
   };
 }
 
@@ -87,7 +92,14 @@ function usePanels() {
     setCatalog,
     logOpen,
     setLogOpen,
+    ...useDialogs(),
   };
+}
+
+function useDialogs() {
+  const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
+    [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null);
+  return { industryDialog, setIndustryDialog, serviceDialog, setServiceDialog };
 }
 
 export function useAppUi() {
@@ -99,6 +111,8 @@ export function useAppUi() {
     hover.setHoveredRoute(null);
     hover.setHoveredBlock(null);
     hover.setHoveredLever(null);
+    panels.setServiceDialog(null);
+    panels.setIndustryDialog(null);
     nav.setSelection(s);
     nav.setMode('select');
     nav.setTab('betrieb');

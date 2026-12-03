@@ -3,7 +3,6 @@ import { FreightPanel } from '../FreightPanel';
 import { PassengerPanel } from '../PassengerPanel';
 import { ThroughPanel } from '../ThroughPanel';
 import type { AppCtx } from './derive';
-import { TrainQueue } from '../timetable/TrainQueue';
 import { TrainLog } from '../timetable/TrainLog';
 
 const tabs = [
@@ -29,8 +28,7 @@ export function TrafficPanel({ ctx }: { ctx: AppCtx }) {
   const { state, command, controls } = ctx;
   return (
     <>
-      <TrainQueue state={state} command={command} />
-      <TrainLog state={state} />
+      <TrainLog state={state} command={command} />
       <TrafficTabs ctx={ctx} />
       {ctx.ui.nav.trafficTab === 'freight' && (
         <FreightPanel state={state} command={command} controls={controls} />

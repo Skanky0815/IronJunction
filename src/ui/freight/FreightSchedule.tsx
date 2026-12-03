@@ -3,6 +3,8 @@ import { freightLabels } from '../../simulation/freight';
 import { trainLabel } from '../../simulation/train-numbers';
 import { serviceTrain } from '../../simulation/train-services';
 import { AssignedLocomotive } from '../timetable/LocomotiveChoice';
+import { useDebug } from '../common/debug';
+import { clockMinutes } from '../app/derive';
 
 type CommandFn = (c: Command) => void;
 
@@ -71,18 +73,20 @@ export function FreightSchedule({
   f: FreightTraffic;
   command: CommandFn;
 }) {
+  const debug = useDebug();
   return (
     <section className="traffic-schedule">
       <AssignedLocomotive state={state} command={command} service="freight" />
-      <FreightEnabled f={f} command={command} />
-      <FreightInterval f={f} command={command} />
+      {debug && <FreightEnabled f={f} command={command} />}
+      {debug && <FreightInterval f={f} command={command} />}
       <p>
         Übergabe {f.visit} · {f.history.length} abgeholt
-        <br />
-        Nächster Termin: {Math.ceil(Math.max(0, f.nextDue - state.time))} s
-        {f.phase !== 'complete'
-          ? ' · nach Abschluss des laufenden Umlaufs'
-          : ''}
+        {f.enabled && (
+          <>
+            <br />
+            Nächste Übergabe {clockMinutes(f.nextDue)} Uhr
+          </>
+        )}
       </p>
     </section>
   );

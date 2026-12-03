@@ -180,49 +180,16 @@
   font-size: var(--fs-xs);
   color: var(--copper-600);
 }
-.train-queue,
 .train-log {
   padding: 12px 20px 0;
   font-size: var(--fs-lg);
 }
-.train-queue h3,
 .train-log h3 {
   margin: 0 0 8px;
   font-size: var(--fs-base);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-.train-queue ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.queue-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
-.queue-row.first {
-  border-color: var(--green-700);
-}
-.queue-row span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.queue-row small {
-  color: var(--text-muted);
-}
-.queue-row button {
-  padding: 5px 10px;
-  font-size: var(--fs-base);
 }
 .train-log table {
   width: 100%;
@@ -248,4 +215,53 @@
 .through-service h3 {
   margin: 0;
   font-size: var(--fs-lg);
+}
+.locomotive-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.locomotive-form small {
+  flex-basis: 100%;
+}
+.train-log .planned-row {
+  color: var(--text-soft);
+  font-style: italic;
+}
+.train-log .planned-row small {
+  font-weight: 400;
+}
+.train-log .current-slot > * {
+  background: var(--warm-2);
+}
+.train-log tbody th,
+.train-log thead th:first-child {
+  text-align: right;
+  padding-right: 10px;
+}
+.log-stamp {
+  display: inline-block;
+  min-width: 52px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-align: center;
+}
+.log-stamp.done {
+  background: var(--green-200);
+  color: var(--green-800);
+}
+.log-stamp.open {
+  background: var(--surface-5);
+  color: var(--text-soft);
+}
+.train-log td .stamp-button {
+  min-width: 52px;
+  padding: 1px 6px;
+}
+.train-log td button {
+  padding: 3px 8px;
+  font-size: var(--fs-md);
 }

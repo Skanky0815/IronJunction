@@ -3,8 +3,10 @@ import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
 import { givePrecedence } from './dispatching';
+import { stampTrain } from './timetable';
 import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
+import { cancelTransport } from './economy';
 import {
   lockDetectedRoute,
   prepareRoute,
@@ -78,6 +80,8 @@ function serviceHandlers(): Pick<
   | 'requestFreight'
   | 'assignLocomotive'
   | 'givePrecedence'
+  | 'stampTrain'
+  | 'cancelTransport'
 > {
   return {
     freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
@@ -93,6 +97,8 @@ function serviceHandlers(): Pick<
       requestFreight(s, newAssignment(s, 'freight', c.locomotiveModel)),
     assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
     givePrecedence: (s, c) => givePrecedence(s, c.service),
+    stampTrain: (s, c) => stampTrain(s, c.service, c.number),
+    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
   };
 }
 function createGlobalHandlers(): GlobalHandlers {

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   cabVariant,
-  cargoWork,
+  cargoSpec,
   wagonClass,
   wagonClasses,
   wagonSpec,
 } from '../../src/simulation/wagon-classes';
-import { orderFor } from '../../src/simulation/cargo';
 import {
   createWorld,
   passengerFleet,
@@ -38,25 +37,19 @@ describe('Wagenkatalog 1880–1920', () => {
       expect(wagonClass(v.model)).not.toBeNull();
   });
 
-  it('leitet Wagenaufträge aus der Bauart statt aus dem Namen ab', () => {
-    const om = { model: 'Om · Offener Verbandswagen', load: 0 };
-    const g = { model: 'G · Gedeckter Verbandswagen', load: 0 };
-    expect(cargoWork(om)).toEqual({
-      site: 'mine',
+  it('leitet transportierbare Waren aus der Bauart statt aus dem Namen ab', () => {
+    const om = 'Om · Offener Verbandswagen';
+    const g = 'G · Gedeckter Verbandswagen';
+    expect(cargoSpec(om, 'Schotter')).toEqual({
       commodity: 'Schotter',
       amount: 15,
       duration: 90,
     });
-    expect(cargoWork(g)).toMatchObject({ commodity: 'Holz', amount: 12 });
-    expect(cargoWork({ ...g, load: 8 })).toMatchObject({
-      commodity: 'Stückgut',
-      duration: 60,
-    });
-    expect(cargoWork({ ...om, load: 8 })).toBeNull();
-    const s = createWorld();
-    expect(() =>
-      orderFor({ ...s.vehicles['wagen-01'], model: 'Ommk · Katalog' }),
-    ).toThrow('keine Wagenaufträge');
+    expect(cargoSpec(om, 'Rundholz')).toMatchObject({ amount: 12 });
+    expect(cargoSpec(g, 'Schnittholz')).toMatchObject({ amount: 12 });
+    expect(cargoSpec(g, 'Stückgut')).toMatchObject({ duration: 75 });
+    expect(cargoSpec(g, 'Schotter')).toBeNull();
+    expect(cargoSpec('Ommk · Katalog', 'Schotter')).toBeNull();
   });
 
   it('bietet wahlweise Bremserhaus als Variante derselben Bauart', () => {

@@ -33,6 +33,7 @@ export function announceTrain(
     plannedDeparture: line.dwell === null ? null : plannedArrival + line.dwell,
     arrival: null,
     departure: null,
+    stamped: null,
   });
 }
 
@@ -50,6 +51,7 @@ export function announceDeparture(
     plannedDeparture: null,
     arrival: null,
     departure: null,
+    stamped: null,
   });
 }
 
@@ -87,4 +89,30 @@ export function departureDelay(entry: TimetableEntry, time: number) {
   if (entry.plannedDeparture === null) return null;
   const actual = entry.departure ?? time;
   return Math.max(0, actual - entry.plannedDeparture);
+}
+
+export function stampable(s: GameState, entry: TimetableEntry) {
+  if (entry.stamped !== null) return false;
+  if (entry.departure !== null) return true;
+  return (
+    entry.arrival !== null &&
+    !s.consists.some(
+      (c) =>
+        c.train?.number === entry.number && c.train.category === entry.category,
+    )
+  );
+}
+
+export function stampTrain(s: GameState, service: ServiceId, number: number) {
+  const entry = s.timetable.entries.findLast(
+    (e) => e.service === service && e.number === number,
+  );
+  if (!entry) throw Error('Zug nicht im Zugmeldebuch.');
+  if (!stampable(s, entry))
+    throw Error(
+      entry.stamped !== null
+        ? 'Der Zug ist bereits gestempelt.'
+        : 'Stempeln erst, wenn der Zug die Betriebsstelle verlassen hat.',
+    );
+  entry.stamped = s.time;
 }

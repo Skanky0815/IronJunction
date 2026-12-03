@@ -1,3 +1,4 @@
+import { INDUSTRY_AREAS } from './industry-areas';
 import { Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
@@ -62,20 +63,9 @@ export function drawStaticLayout(ctx: WorldContext) {
 
 function drawIndustryBuildings({ layers, artwork }: WorldContext) {
   const { scenery, terrain } = layers;
-  if (
-    !addSceneryArtwork(
-      scenery,
-      artwork.scenery,
-      'sawmill',
-      1536.5,
-      155.5,
-      42,
-      16,
-    )
-  )
-    drawBuilding(terrain, 1536.5, 155.5, [42, 16], 0x8a8271);
-  if (!addSceneryArtwork(scenery, artwork.scenery, 'quarry', 1662, 515, 40, 17))
-    drawBuilding(terrain, 1662, 515, [40, 17], 0x7a8178);
+  for (const a of INDUSTRY_AREAS)
+    if (!addSceneryArtwork(scenery, artwork.scenery, a.art, a.x, a.y, a.w, a.h))
+      drawBuilding(terrain, a.x, a.y, [a.w, a.h], a.color);
 }
 
 function drawLoadingZones({ layers, network }: WorldContext) {

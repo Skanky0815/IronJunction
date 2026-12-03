@@ -26,9 +26,11 @@ export const goodsWagons: WagonClass[] = [
     capacity: 15,
     loads: ['Stückgut', 'Getreide', 'Zollgut', 'nässeempfindliches Gut'],
     cab: 'optional',
-    info: 'Verbandsbauart A2, mit über 120.000 Stück der häufigste Wagen der Zeit. Für alles, was trocken und sicher reisen muss. Im Spiel lädt er Holz am Sägewerk und bringt Stückgut.',
-    load: { site: 'saw', commodity: 'Holz', amount: 12, duration: 120 },
-    unload: { site: 'saw', commodity: 'Stückgut', amount: 8, duration: 60 },
+    info: 'Verbandsbauart A2, mit über 120.000 Stück der häufigste Wagen der Zeit. Für alles, was trocken und sicher reisen muss. Im Spiel fährt er Schnittholz vom Sägewerk ab und bringt Stückgut.',
+    goods: [
+      { commodity: 'Schnittholz', amount: 12, duration: 120 },
+      { commodity: 'Stückgut', amount: 10, duration: 75 },
+    ],
   }),
   goods({
     key: 'omk',
@@ -43,8 +45,11 @@ export const goodsWagons: WagonClass[] = [
     capacity: 15,
     loads: ['Schotter', 'Steine', 'Ziegel'],
     cab: 'optional',
-    info: 'Verbandsbauart A1 für Steine, Ziegel und Schotter. Im Spiel holt er Schotter im Schotterwerk.',
-    load: { site: 'mine', commodity: 'Schotter', amount: 15, duration: 90 },
+    info: 'Verbandsbauart A1 für Steine, Ziegel und Schotter. Im Spiel holt er Schotter im Schotterwerk und bringt Rundholz zum Sägewerk.',
+    goods: [
+      { commodity: 'Schotter', amount: 15, duration: 90 },
+      { commodity: 'Rundholz', amount: 12, duration: 120 },
+    ],
   }),
   goods({
     key: 'ommk',
@@ -61,7 +66,7 @@ export const goodsWagons: WagonClass[] = [
     withCab: { length: 9.8, weight: 10.8, assumed: ['Eigengewicht'] },
     info: 'Verbandsbauart A10 mit 20 t Ladegewicht für Massengut, ab 1913 in über 200.000 Stück gebaut. Ab 1921 als Om bezeichnet.',
     assumed: ['Eigengewicht'],
-    load: { site: 'mine', commodity: 'Schotter', amount: 20, duration: 120 },
+    goods: [{ commodity: 'Schotter', amount: 20, duration: 120 }],
   }),
   goods({
     key: 'ot',
@@ -77,7 +82,7 @@ export const goodsWagons: WagonClass[] = [
     cab: 'none',
     info: 'Entlädt Schüttgut über Bodenklappen ohne Schaufeln. Preußische Bauarten mit 16 oder 20 t Ladegewicht.',
     assumed: ['Gebaut ab', 'Länge über Puffer', 'Eigengewicht'],
-    load: { site: 'mine', commodity: 'Schotter', amount: 20, duration: 75 },
+    goods: [{ commodity: 'Schotter', amount: 20, duration: 75 }],
   }),
   goods({
     key: 'smlru',
@@ -92,7 +97,10 @@ export const goodsWagons: WagonClass[] = [
     loads: ['Bretter', 'Schnittholz', 'Fahrzeuge', 'Stückgut'],
     cab: 'optional',
     info: 'Verbandsbauart A4 mit Rungen für Bretter und Schnittholz. Das Gattungszeichen R gilt erst ab 1914.',
-    load: { site: 'saw', commodity: 'Holz', amount: 14, duration: 150 },
+    goods: [
+      { commodity: 'Schnittholz', amount: 14, duration: 150 },
+      { commodity: 'Rundholz', amount: 14, duration: 150 },
+    ],
   }),
   goods({
     key: 'sml',
@@ -137,7 +145,7 @@ export const goodsWagons: WagonClass[] = [
     cab: 'optional',
     withCab: { length: 10.03, weight: 10, assumed: [] },
     info: 'Verbandsbauart A5. Zwei Wagen mit Drehschemeln tragen gemeinsam lange Stämme; als Paar mit HH bezeichnet, H erst ab 1924.',
-    load: { site: 'saw', commodity: 'Holz', amount: 15, duration: 180 },
+    goods: [{ commodity: 'Rundholz', amount: 15, duration: 180 }],
   }),
   goods({
     key: 'v',

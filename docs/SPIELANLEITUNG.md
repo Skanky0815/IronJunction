@@ -55,7 +55,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ### Kopfzeile
 
-Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, danach folgen **Stellwerke**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
+Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, die als große Dialoge über der Karte öffnen (Kopfzeile bleibt bedienbar), danach folgen **Stellwerke**, **Betriebe**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
 
 ### Optionen
 
@@ -175,28 +175,37 @@ Geschwindigkeiten:
 
 ## Wagenaufträge und Ladearbeiten
 
-**Aufträge** zeigt Ziel, Ladeart, Tonnage, Fortschritt und Abholreife jedes Wagens.
+### Warenwirtschaft
 
-| Wagen                              | Auftrag                                | Dauer (Betriebszeit) |
-| ---------------------------------- | -------------------------------------- | -------------------- |
-| drei offene Wagen (Startbestand)   | je 15 t Schotter am Schotterwerk laden | 90 s                 |
-| drei gedeckte Wagen (Startbestand) | je 8 t Stückgut im Sägewerk entladen   | 60 s                 |
-| gedeckte G8.1-Wagen                | je 12 t Holz im Sägewerk laden         | 120 s                |
+Die Betriebe arbeiten selbstständig. Das **Sägewerk** sägt von 06 bis 18 Uhr aus 2 t Rundholz je Stunde 1,5 t Schnittholz und verbraucht etwas Stückgut. Das **Schotterwerk** bricht von 06 bis 22 Uhr in zwei Schichten 8 t Schotter je Stunde. **Lindenau** liefert Rundholz und Stückgut und braucht Schotter, **Westhafen** nimmt Schnittholz und Schotter ab. Lindenau und Westhafen werden nur rechnerisch simuliert; ihre Wagen kommen und gehen mit der G8.1-Übergabe.
+
+Fällt ein Lager unter seinen Mindestbestand oder füllt sich ein Ausgangslager, meldet der Betrieb einen Bedarf. Daraus entsteht ein **Transportauftrag**: Die Ware an der Quelle und der Platz am Ziel werden reserviert. Freie leere Wagen im Bahnhof bekommen automatisch einen Wagenauftrag. Wagen für Transporte aus Lindenau bringt die nächste Übergabe beladen mit.
+
+Der Kopfzeilenpunkt **Aufträge** öffnet einen Dialog mit den Reitern **Transporte** und **Wagen**. **Transporte** zeigt jeden Transport mit Menge, Quelle und Ziel, Status, zugeordneten Wagen, verladener und gelieferter Menge, dem Grund (etwa „Sägewerk braucht Rundholz“) und dem, was gerade fehlt (z. B. „Es fehlen 1 leere Wagen“). **Auftrag abbrechen** gibt noch nicht beladene Wagen und die Reservierung frei; bereits verladene Ware wird noch zugestellt, der Auftrag steht danach unter „Abgeschlossen und abgebrochen“. Unter **Wagen** startest du Ladearbeiten; **Auswählen** daneben wählt den Verband und springt auf der Karte hin. Der Kopfzeilenpunkt **Betriebe** und ein Klick auf eine Werkhalle oder die Richtungsschilder Lindenau/Westhafen öffnen die Betriebsübersicht mit Reitern für alle vier Standorte und den Betriebsinspektor mit Lagerfüllständen, Rezepten, Produktionszustand (aktiv, außerhalb der Arbeitszeit, Rohstoffmangel, Ausgangslager voll, unterbrochen), Arbeits- und Verladezeiten sowie Bedarfen und erwarteten Lieferungen.
+
+### Ladearbeiten
+
+| Wagen     | Waren (Höchstmenge, volle Ladezeit)            |
+| --------- | ---------------------------------------------- |
+| offen Om  | Schotter 15 t (90 s), Rundholz 12 t (120 s)    |
+| gedeckt G | Schnittholz 12 t (120 s), Stückgut 10 t (75 s) |
+
+Kleinere Mengen laden entsprechend kürzer. Zu Beginn gehört jeder Wagen zu einem Transport: Drei offene Wagen holen 45 t Schotter für Lindenau, drei gedeckte Wagen bringen je 8 t Stückgut zum Sägewerk. Das Rundholz für das Sägewerk kommt mit der ersten Übergabe.
 
 Ablauf:
 
 1. Die Wagen vollständig in der goldenen Ladezone am richtigen Anschluss abstellen (letzte 120 m, mindestens 2 m vor Gleisende frei).
-2. Am Ziel anhalten und **Ladearbeiten starten** im Fahrzeug- oder Auftragsinspektor wählen. Die T3 darf angekuppelt bleiben. Gleich geeignete Wagen eines Verbands werden parallel bedient.
-3. Während der Arbeiten sind Bewegung, Kuppeln und Teilen gesperrt. Pause hält die Arbeiten an; 8× beschleunigt sie.
-4. Nach Abschluss zeigt der Wagen **Abholbereit** und Ziel **Lindenau · Übergabe**.
+2. Am Ziel anhalten und **Ladearbeiten starten** im Fahrzeuginspektor oder unter **Aufträge → Wagen** wählen. Die T3 darf angekuppelt bleiben. Geeignete Wagen eines Verbands werden parallel bedient.
+3. Die Ware wandert dabei zwischen Lager und Wagen. Verladen wird nur in den Verladezeiten (Sägewerk 06–20 Uhr, Schotterwerk 06–22 Uhr); außerhalb wartet der Wagen in der Ladezone bis zum Morgen. Während der Arbeiten sind Bewegung, Kuppeln und Teilen gesperrt. Pause hält die Arbeiten an; 8× beschleunigt sie.
+4. Beladene Wagen zeigen **Abholbereit** und als Ziel z. B. **Lindenau · Übergabe**. Entladene Wagen sind leer und frei für den nächsten Auftrag.
 
-Die Ladung wird fortlaufend verändert und zusätzlich zur Leermasse in der Beschleunigungsrechnung berücksichtigt. Fortschritt, Tonnen und Wagen-ID bleiben beim Speichern erhalten. Der offene Wagen zeigt seine reale Ladung auch in der Grafik. Erst ein aus erledigten Wagenaufträgen zusammengestellter Zug kann zur G8.1-Abholung gemeldet werden. Eine Auftragsabrechnung gibt es noch nicht.
+Die Ladung zählt zusätzlich zur Leermasse in der Beschleunigungsrechnung. Für die Abholung dürfen nur abholbereite oder leere Wagen ohne offenen Auftrag gemeldet werden. Bei der Abfahrt wird die Ware ins Lager des Ziels gebucht. Eine Vergütung gibt es noch nicht.
 
 ## G8.1-Übergabezug
 
 ### Zustellung
 
-1. Oben **Fahrplan → Übergabezug G 8.1 anfordern** wählen. Zusätzlich zu den vorhandenen sieben Fahrzeugen entstehen G8.1 und sechs Leerwagen am äußeren Streckenrand bei Lindenau. Pro Umlauf bringt die G8.1 sechs neue Wagen mit eigenen Aufträgen.
+1. Oben **Fahrplan → Übergabezug G 8.1 anfordern** wählen. G8.1 und sechs Wagen entstehen am äußeren Streckenrand bei Lindenau; Wagen für Transporte aus Lindenau kommen beladen, die übrigen leer.
 2. Der Streckendienst fährt selbstständig bis fünf Meter vor das erste Einfahrsignal N und hält dort. Die freie Anfahrt endet vor dem Signal und benötigt keine Einfahrterlaubnis.
 3. Erst die gesicherte Einfahrstraße erlaubt die Weiterfahrt als Zugfahrt nach Übergabe III. Dort kuppelt die G8.1 die Wagen ab und fährt als Rangierfahrt (Sp4w) über den Westkopf bis vor das Gleissperrsignal SpDw.
 4. Danach setzt die G8.1 als Rangierfahrt (SpW) über Gleis 1 bis an die Halttafel vor P1 um und fährt erst von dort als Zugfahrt über P1 auf die östliche Strecke aus. Im manuellen Stellwerk sperrst du dafür nacheinander **Sp4w/Q – SpDw**, **A/SpW – Gl1** (nur SpW ziehen) und **P1/Sp1o – SpI** (erst Sp1o, dann P1). Die T3 sollte dazu die Westzufahrt räumen, z. B. in die Lokstation fahren und ihre Fahrstraße auflösen.
@@ -221,13 +230,13 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 
 Auf der Fahrplanseite wählst du für jede Leistung die Lok aus allen für die Gattung freigegebenen Bauarten: Personenzüge mit T 9.3, T 11 oder P 8, Übergaben mit T 9.3, T 11, G 7.1, G 8.1 oder G 10, Schnellzüge mit der P 8 und Durchgangsgüterzüge mit G 8.1 oder G 10. Die Auswahl gilt beim Einrichten der Leistung; danach lässt sie sich zwischen zwei Fahrten wechseln, solange der Zug außerhalb der Betriebsstelle wartet. Die bisherige Lok kehrt dann in ihr Heimat-Bw zurück. Bauarten unterscheiden sich in Länge, Masse, Leistung und Höchstgeschwindigkeit; Schlepptenderloks sind länger und belegen mehr Gleis. Für G 7.1, G 10, P 8 und T 9.3 gibt es noch keine Kartenbilder, sie werden vereinfacht gezeichnet.
 
-### Zugfolge und Zugmeldebuch
+### Zugmeldebuch und Zugfolge
 
-Oben im Reiter **Fahrplan** stehen die **Zugfolge** und das **Zugmeldebuch**. Jeder Zug wird beim Anbieten mit Soll-Ankunft (Takttermin plus Fahrzeit von der Streckengrenze) und beim Personenzug mit Soll-Abfahrt (plus 60 s Halt) eingetragen; Ist-Ankunft, Ist-Abfahrt und die Lage (pünktlich oder +n min) werden mitgeschrieben.
+Oben im Dialog **Fahrplan** steht das **Zugmeldebuch** mit den Spalten Zug, Gattung, Soll an, Ist an, Soll ab, Ist ab, Lage und Stempel. Es zeigt chronologisch die letzten Fahrten, wartende Züge und kursiv die geplanten Züge der nächsten drei Stunden mit ihren voraussichtlichen Nummern. Züge der laufenden halben Stunde sind hinterlegt. Hat ein Zug die Betriebsstelle verlassen (bei der Übergabe: angekommen und abgekuppelt), erscheint **Stempeln**. Erst dein Stempel bestätigt die Fahrt; er zeigt grün die Stempelzeit und ist später Grundlage der Abrechnung. Ungestempelte Züge tragen einen grauen Marker „offen“. Im manuellen Stellwerk kannst du einen wartenden Zug mit **Vorlassen** vor einen anderen setzen. Soll-Ankunft ist Takttermin plus Fahrzeit von der Streckengrenze, beim Personenzug Soll-Abfahrt plus Halt.
 
-Wollen mehrere Züge gleichzeitig einfahren, gilt die Rangordnung: Personenzug vor Übergabe, bei gleichem Rang die frühere Soll-Zeit, danach die Zugnummer. Ein Zug, der mehr als zehn Minuten verspätet ist, wird hinter pünktliche Züge eingereiht. Zwei Streckendienstzüge dürfen gleichzeitig unterwegs sein. Vor jedem Fahrtabschnitt prüft die Disposition, ob danach noch beide Züge ihre Fahrt beenden können; ist das nicht sicher, wartet der Zug an seinem aktuellen Halteplatz. So folgt die Übergabe einem Personenzug auf die Strecke und bis Übergabe III, setzt aber erst zum Westkopf um, wenn ein Personenzug Richtung Westhafen Gleis 1 verlassen hat. Die Zugfolge nennt für jeden wartenden Zug den Grund, z. B. „P 802 hat Vorrang.“ oder „Gemeinsame Gleise mit Üb 44002 (Westliche Zufahrt, Gleis 1 · Durchfahrt).“
+Wollen mehrere Züge gleichzeitig einfahren, gilt die Rangordnung: Personenzug vor Übergabe, bei gleichem Rang die frühere Soll-Zeit, danach die Zugnummer. Ein Zug, der mehr als zehn Minuten verspätet ist, wird hinter pünktliche Züge eingereiht. Zwei Streckendienstzüge dürfen gleichzeitig unterwegs sein. Vor jedem Fahrtabschnitt prüft die Disposition, ob danach noch beide Züge ihre Fahrt beenden können; ist das nicht sicher, wartet der Zug an seinem aktuellen Halteplatz. So folgt die Übergabe einem Personenzug auf die Strecke und bis Übergabe III, setzt aber erst zum Westkopf um, wenn ein Personenzug Richtung Westhafen Gleis 1 verlassen hat. Das Zugmeldebuch nennt für jeden wartenden Zug den Grund im Tooltip der Zeile, z. B. „P 802 hat Vorrang.“ oder „Gemeinsame Gleise mit Üb 44002 (Westliche Zufahrt, Gleis 1 · Durchfahrt).“
 
-Im manuellen Stellwerk bist du Fahrdienstleiter: Mit **Vorlassen** ziehst du einen wartenden Zug an die Spitze der Zugfolge. Die Vormerkung gilt, bis der Zug eingefahren ist. Signale und Fahrstraßen stellst du weiterhin selbst; die Zugfolge umgeht keine Sperre.
+Im manuellen Stellwerk bist du Fahrdienstleiter: Mit **Vorlassen** im Zugmeldebuch ziehst du einen wartenden Zug an die Spitze der Zugfolge. Die Vormerkung gilt, bis der Zug eingefahren ist. Signale und Fahrstraßen stellst du weiterhin selbst; die Zugfolge umgeht keine Sperre.
 
 Personenzüge halten ein festes Taktraster. Fällt eine Fahrplanlage durch Verspätung aus, wird sie übersprungen und nicht nachgeholt.
 
@@ -240,23 +249,23 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 - Der automatische Lokführer verwendet dieselbe Fahrphysik und Sicherung wie Spielerfahrten. Signal-Haltanforderungen, Belegungen und Spielerfahrstraßen werden respektiert. Seine Stellwerksbedienung folgt dem gewählten manuellen oder automatischen Modus.
 - Die G8.1 und der gemeldete Abholzug können währenddessen nicht vom Spieler umgesteuert oder geteilt werden.
 - G8.1 mit Übergabewagen und T11 mit Personenwagen fahren ihre Ein- und Ausfahrten als Zugfahrten, einschließlich der Reservierung des gesamten Verbands. Umsetzen und Heranfahren zum Kuppeln bleiben Rangierfahrten. Ein abgewiesener Betriebsartwechsel beendet den Dispositionsversuch, bevor eine Fahrt in der falschen Betriebsart gestartet werden kann.
-- Nach dem ersten Anfordern sind wiederkehrende Übergaben aktiv; der Takt ist unter **Fahrplan → Übergabe** einstellbar. Ein neuer Umlauf beginnt erst, nachdem der Spieler den fertigen Abholzug gemeldet hat und der Umlauf abgeschlossen ist, frühestens nach 120 Betriebssekunden Wendezeit.
+- Übergaben fahren nur auf Anforderung. Nach der Abfahrt des Abholzugs lässt sich mit **Nächste Übergabe anfordern** frühestens nach 120 Betriebssekunden Wendezeit der nächste Umlauf bestellen.
 
 ## Personenverkehr mit der T11
 
-- Unter **Fahrplan → Personen** lässt sich eine T11 mit drei preußisch gestalteten Abteilwagen einsetzen (ein grüner Wagen II, ein brauner III und ein grauer IV).
+- Ein neues Spiel startet mit festem Fahrplan; die T3 steht dafür anfangs im Lokschuppen, damit die Durchfahrt frei ist: Der Personenzug (T11 mit drei preußisch gestalteten Abteilwagen, ein grüner Wagen II, ein brauner III und ein grauer IV) fährt alle 30 Betriebsminuten, erstmals 08:15 Uhr. Unter **Fahrplan → Personen** wählst du die Lok und bestätigst mit **Lok übernehmen**.
 - Hinter den Abteilwagen läuft ein Bahnpostwagen der Reichspost. Im Halt wird Post aus- und eingeladen; das Protokoll nennt die Mengen.
 - Sie hält 2 Betriebsminuten am Bahnsteig (Fahrgastwechsel und Postaustausch) und fährt abwechselnd nach Westhafen (gerade Zugnummer, z. B. P 802) und Lindenau (ungerade, z. B. P 803).
-- Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
+- Takt und Lok lassen sich nur im Entwicklungsbuild oder beim Start mit `?fahrplan=aus` frei einstellen; dort kannst du Dienste auch einzeln einsetzen. Takte und Pausen verwenden Betriebszeit. Aussetzen beendet die laufende Fahrt; verspätete Fahrten werden nicht gesammelt nachgeholt.
 - Güter- und Personenzüge warten außerhalb aufeinander. Die T3 kann weiterhin räumlich getrennt rangieren.
 
 ## Durchgangsverkehr und Überholungen
 
-- Unter **Fahrplan → Durchgang** setzt du einen Schnellzug (D, standardmäßig P 8 mit fünf Wagen) und einen Durchgangsgüterzug (Dg, standardmäßig G 10 mit neun Wagen) ein. Beide fahren im eingestellten Takt abwechselnd nach Westhafen (gerade Nummer, D 102, Dg 6702) und Lindenau (ungerade).
+- Schnellzug (D, standardmäßig P 8 mit fünf Wagen, alle zwei Stunden ab 09:15 Uhr) und Durchgangsgüterzug (Dg, standardmäßig G 10 mit neun Wagen, alle zwei Stunden ab 08:45 Uhr) fahren nach festem Fahrplan. Beide fahren abwechselnd nach Westhafen (gerade Nummer, D 102, Dg 6702) und Lindenau (ungerade).
 - Beide halten in Falkenried nicht. Stehen Einfahr-, Ausfahr- und Blocksignale rechtzeitig auf Fahrt, fahren sie ohne Bremsen durch; das Vorsignal zeigt dann Fahrt erwarten.
 - Naht ein Schnellzug, fährt der Güterzug in ein freies Gleis der Gleisharfe (zuerst Gleis 2, dann 3 und 4), hält vor dem Gleissperrsignal und wartet, bis der Schnellzug durch ist. Danach fährt er über die Gruppenausfahrt weiter. Die Wartezeit steht im Zugmeldebuch als Verspätung.
 - Sind alle Harfengleise belegt, etwa durch abgestellte Wagen, fährt der Güterzug über Gleis 1 und der Schnellzug folgt ihm im Blockabstand. Halte also ein Harfengleis frei, wenn du Überholungen willst.
-- **Militärsonderzüge** (Msdz) lässt du im selben Reiter zu. Sie fahren nicht im Takt, sondern im gewählten mittleren Abstand mit wechselnden Lücken. 15 Betriebsminuten vorher meldet das Protokoll Zugnummer und Durchfahrzeit, und der Zug steht im Zugmeldebuch. Er hat Vorrang vor Güterzügen und überholt den Dg wie ein Schnellzug.
+- **Militärsonderzüge** (Msdz) fahren nicht im Takt, sondern im Mittel alle zwei Stunden mit wechselnden Lücken. 15 Betriebsminuten vorher meldet das Protokoll Zugnummer und Durchfahrzeit, und der Zug steht im Zugmeldebuch. Er hat Vorrang vor Güterzügen und überholt den Dg wie ein Schnellzug.
 - Im manuellen Stellwerk stellst du die Fahrstraßen selbst; der Zug wartet sonst vor dem Signal.
 - **Nachbarbahnhöfe**: Westhafen hat 3, Lindenau 2 Gleise. Ein ausfahrender Zug wird angeboten und nur angenommen, wenn dort ein Gleis frei ist; jeder angekommene Zug belegt es 8 bzw. 10 Betriebsminuten. Ist alles belegt, wartet der Zug am Ausfahrsignal. Die Belegung zeigt der Tooltip des Streckenblockfelds.
 - **Schlepptenderloks** (P 8, G 8.1, G 10, G 7.1) fahren mit dem Tender voran höchstens 45 km/h. Falkenried hat keine Drehscheibe; eine Übergabe mit Schlepptenderlok fährt nach dem Umsetzen langsamer aus.
@@ -265,7 +274,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern und Laden unter Optionen → Spielstand. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
-- Spielstände verwenden Format v25 mit Stellwerksmodus, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+- Spielstände verwenden Format v33 mit Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
 
 ## Tastatur
 

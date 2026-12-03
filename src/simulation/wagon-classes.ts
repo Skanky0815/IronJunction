@@ -1,4 +1,4 @@
-import type { CargoOrder, Vehicle } from '../shared/types';
+import type { Commodity } from '../shared/types';
 import { goodsWagons } from './wagon-classes-goods';
 import { passengerWagons } from './wagon-classes-passenger';
 
@@ -21,9 +21,8 @@ export type WagonShape =
   | 'compartment'
   | 'corridor';
 
-export type CargoWork = {
-  site: CargoOrder['site'];
-  commodity: CargoOrder['commodity'];
+export type CargoSpec = {
+  commodity: Commodity;
   amount: number;
   duration: number;
 };
@@ -47,8 +46,7 @@ export type WagonClass = {
   withCab?: { length: number; weight: number; assumed: string[] };
   info: string;
   assumed: string[];
-  load?: CargoWork;
-  unload?: CargoWork;
+  goods?: CargoSpec[];
 };
 
 export const wagonClasses: WagonClass[] = [...goodsWagons, ...passengerWagons];
@@ -57,9 +55,10 @@ export function wagonClass(model: string) {
   return wagonClasses.find((c) => c.model === model) ?? null;
 }
 
-export function cargoWork(v: Pick<Vehicle, 'model' | 'load'>) {
-  const c = wagonClass(v.model);
-  return (v.load > 0 ? c?.unload : c?.load) ?? null;
+export function cargoSpec(model: string, commodity: Commodity) {
+  return (
+    wagonClass(model)?.goods?.find((g) => g.commodity === commodity) ?? null
+  );
 }
 
 const CAB_LENGTH = 0.7;

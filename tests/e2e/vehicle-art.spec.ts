@@ -8,7 +8,7 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'ready');
   await expect(map).toHaveAttribute('data-scenery-art-count', '3');
@@ -66,7 +66,7 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
 test('approved scenery loads at the existing operational locations', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-scenery-art-count', '3');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
@@ -124,7 +124,7 @@ test('missing artwork keeps the procedural game usable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*-top*.webp*', (route) => route.abort());
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'fallback');
   await expect(map).toHaveAttribute('data-vehicle-sprite-count', '0');
@@ -142,7 +142,7 @@ test('missing artwork keeps the procedural game usable', async ({ page }) => {
 test('selection shows the correct side portrait for goods stock and all three passenger classes', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-art',
     'ready',

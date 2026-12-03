@@ -1,6 +1,13 @@
+import type { IndustryId, Selection } from '../../shared/types';
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
 import { MapOverlays } from './MapOverlays';
+
+function selectOnMap(ctx: AppCtx, selection: Selection) {
+  ctx.ui.select(selection);
+  if (selection?.kind === 'industry')
+    ctx.ui.panels.setIndustryDialog(selection.id as IndustryId);
+}
 
 function MapView({ ctx }: { ctx: AppCtx }) {
   const { view, hover, nav, panels } = ctx.ui;
@@ -20,7 +27,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}
-      onSelect={ctx.ui.select}
+      onSelect={(selection) => selectOnMap(ctx, selection)}
       onCommand={(c) => {
         ctx.command(c);
         nav.setMode('select');

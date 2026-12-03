@@ -1,0 +1,89 @@
+import type { GameState, TransportOrder } from '../shared/types';
+import { assignWagons } from './economy-assign';
+import { closeDemands, planDemands } from './economy-demand';
+import { tickProduction } from './economy-production';
+import { EPSILON } from './economy-state';
+import { finished, matchDemands, updateTransports } from './economy-transport';
+import { syncCargoVehicle } from './economy-wagons';
+import { emit } from './engine-events';
+import { HOUR, industry } from './industries';
+
+export const PLAN_INTERVAL = 60;
+export const HISTORY = 12 * HOUR;
+
+function referenced(s: GameState, t: TransportOrder) {
+  return s.orders.some(
+    (o) =>
+      o.transportId === t.id &&
+      (o.phase === 'pending' ||
+        o.phase === 'working' ||
+        (o.phase === 'ready' && o.operation === 'load')),
+  );
+}
+
+function expired(s: GameState, closedAt: number | null) {
+  return closedAt !== null && s.time > closedAt + HISTORY;
+}
+
+function pruneEconomy(s: GameState) {
+  const e = s.economy;
+  e.transports = e.transports.filter(
+    (t) => !expired(s, t.closedAt) || referenced(s, t),
+  );
+  e.demands = e.demands.filter(
+    (d) =>
+      !expired(s, d.closedAt) || e.transports.some((t) => t.demandId === d.id),
+  );
+}
+
+export function planEconomy(s: GameState) {
+  closeDemands(s);
+  matchDemands(s);
+  planDemands(s, () => matchDemands(s));
+  assignWagons(s);
+  updateTransports(s);
+  pruneEconomy(s);
+}
+
+export function tickEconomy(s: GameState, dt: number) {
+  tickProduction(s, dt);
+  updateTransports(s);
+  if (s.time + EPSILON < s.economy.planAt) return;
+  planEconomy(s);
+  s.economy.planAt = s.time + PLAN_INTERVAL;
+}
+
+function releaseWagons(s: GameState, t: TransportOrder) {
+  const released = s.orders.filter(
+    (o) =>
+      o.transportId === t.id && o.phase === 'pending' && o.operation === 'load',
+  );
+  for (const o of released) {
+    t.assigned -= o.amount;
+    syncCargoVehicle(s.vehicles[o.vehicleId], null);
+  }
+  s.orders = s.orders.filter((o) => !released.includes(o));
+  return released.length;
+}
+
+export function cancelTransport(s: GameState, id: string) {
+  const t = s.economy.transports.find((x) => x.id === id);
+  if (!t) throw Error('Unbekannter Transportauftrag.');
+  if (t.cancelled || finished(t))
+    throw Error('Der Transportauftrag ist bereits abgeschlossen.');
+  const wagons = releaseWagons(s, t);
+  t.amount = Math.max(0, t.assigned);
+  if (t.amount < EPSILON) t.amount = 0;
+  t.cancelled = true;
+  const d = s.economy.demands.find((x) => x.id === t.demandId);
+  if (d?.status === 'open') {
+    d.status = 'cancelled';
+    d.closedAt = s.time;
+  }
+  updateTransports(s);
+  emit(
+    s,
+    `Transport ${t.id} ${t.commodity} ${industry(t.from).name} → ${industry(t.to).name} abgebrochen. ${wagons} Wagen freigegeben${t.amount > 0 ? `, ${t.amount.toFixed(1)} t bereits unterwegs werden zugestellt` : ''}.`,
+    'warning',
+  );
+}

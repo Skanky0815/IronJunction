@@ -1,5 +1,6 @@
 import type { WorkerRequest, WorkerResponse } from '../shared/types';
 import { applyCommand, FIXED_DT, tick } from '../simulation/engine';
+import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 let state = createWorld();
@@ -10,6 +11,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     const request = event.data;
     if (request.type === 'command') applyCommand(state, request.command);
     if (request.type === 'load') state = validateSave(request.state);
+    if (request.type === 'start')
+      state = request.fixedTimetable ? createGame() : createWorld();
     publish();
   } catch (e) {
     self.postMessage({

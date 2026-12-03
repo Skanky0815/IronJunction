@@ -1,6 +1,7 @@
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
 import { signalPoint } from './signals';
+import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
 import {
   containsVehicleArtwork,
   coupledArtworkPoses,
@@ -96,6 +97,7 @@ function pickers(vehicleArtwork: boolean): Picker[] {
     pickInterlocking,
     pickSignal,
     (s, p, scale) => pickVehicle(s, p, scale, vehicleArtwork),
+    pickIndustry,
     pickCrossing,
     pickSwitch,
   ];
@@ -106,6 +108,21 @@ const pickInterlocking: Picker = (s, p) => {
     (b) => Math.abs(p.x - b.point.x) < 22 && Math.abs(p.y - b.point.y) < 25,
   );
   return box ? { kind: 'interlocking', id: box.id } : null;
+};
+
+const pickIndustry: Picker = (_s, p) => {
+  const area = INDUSTRY_AREAS.find(
+    (a) =>
+      p.x >= a.x - a.w / 2 - 4 &&
+      p.x <= a.x + a.w + 4 &&
+      p.y >= a.y - a.h / 2 - 4 &&
+      p.y <= a.y + a.h + 4,
+  );
+  const label = NEIGHBOUR_LABELS.find(
+    (l) => Math.abs(p.x - l.x) < 50 && Math.abs(p.y - l.y) < 12,
+  );
+  const id = area?.id ?? label?.id;
+  return id ? { kind: 'industry', id } : null;
 };
 
 const pickSignal: Picker = (s, p, scale) => {

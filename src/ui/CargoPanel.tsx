@@ -1,5 +1,6 @@
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
-import { cargoBusy, cargoReason } from '../simulation/cargo';
+import { cargoBusy, cargoReason, cargoWaitReason } from '../simulation/cargo';
+import { industry } from '../simulation/industries';
 import { vehiclePoses } from '../simulation/track';
 import type { MapControls } from '../rendering/WorldView';
 
@@ -16,12 +17,14 @@ function CargoSummary({ state, o }: { state: GameState; o: CargoOrder }) {
       <b>{state.vehicles[o.vehicleId].number}</b>
       <span>
         {o.operation === 'load' ? 'Beladen' : 'Entladen'} · {o.commodity} ·{' '}
-        {o.site === 'mine' ? 'Schotterwerk' : 'Sägewerk'}
+        {industry(o.from).name} → {industry(o.to).name}
       </span>
       <small>
         {labels[o.phase]} · {state.vehicles[o.vehicleId].load.toFixed(1)} /{' '}
         {o.amount} t
-        {o.phase === 'working' ? ` · ${Math.ceil(o.remaining)} s` : ''}
+        {o.phase === 'working'
+          ? ` · ${cargoWaitReason(state, o) ?? `${Math.ceil(o.remaining)} s`}`
+          : ''}
       </small>
       <progress
         max={o.duration}
@@ -45,10 +48,12 @@ export function CargoDetails({
   state,
   consist,
   command,
+  onSelect,
 }: {
   state: GameState;
   consist: Consist;
   command: (c: Command) => void;
+  onSelect?: () => void;
 }) {
   const orders = state.orders.filter((o) =>
     consist.vehicleIds.includes(o.vehicleId),
@@ -62,8 +67,31 @@ export function CargoDetails({
       {orders.map((o) => (
         <CargoSummary key={o.id} state={state} o={o} />
       ))}
-      <CargoActions {...{ state, consist, command, orders }} />
+      <CargoActions {...{ state, consist, command, orders, onSelect }} />
     </section>
+  );
+}
+
+function CargoButtons({
+  disabled,
+  start,
+  onSelect,
+}: {
+  disabled: boolean;
+  start: () => void;
+  onSelect?: () => void;
+}) {
+  return (
+    <div className="cargo-buttons">
+      <button className="primary" disabled={disabled} onClick={start}>
+        Ladearbeiten starten
+      </button>
+      {onSelect && (
+        <button className="secondary" onClick={onSelect}>
+          Auswählen
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -72,23 +100,23 @@ function CargoActions({
   consist,
   command,
   orders,
+  onSelect,
 }: {
   state: GameState;
   consist: Consist;
   command: (c: Command) => void;
   orders: CargoOrder[];
+  onSelect?: () => void;
 }) {
   const eligible = orders.filter((o) => !cargoReason(state, o));
   const busy = cargoBusy(state, consist);
   return (
     <>
-      <button
-        className="primary full"
+      <CargoButtons
         disabled={!eligible.length || busy}
-        onClick={() => command({ type: 'cargo', consistId: consist.id })}
-      >
-        Ladearbeiten starten
-      </button>
+        start={() => command({ type: 'cargo', consistId: consist.id })}
+        onSelect={onSelect}
+      />
       {!eligible.length && !busy && (
         <p className="subtle">{cargoHint(state, orders)}</p>
       )}
@@ -103,49 +131,22 @@ type CargoPanelProps = {
   selectVehicle: (id: string) => void;
 };
 
-function CargoConsistActions({
-  state,
-  c,
-  controls,
-  selectVehicle,
-}: Omit<CargoPanelProps, 'command'> & { c: Consist }) {
-  const focus = () => {
-    const pose = vehiclePoses(state).find((p) => p.id === c.vehicleIds[0])!;
-    controls.current?.focus(pose);
-  };
-  const select = () =>
-    selectVehicle(
-      c.vehicleIds.find((id) => state.vehicles[id].kind === 'locomotive') ??
-        c.vehicleIds[0],
-    );
-  return (
-    <div className="action-grid">
-      <button className="secondary" onClick={focus}>
-        Verband zeigen
-      </button>
-      <button className="secondary" onClick={select}>
-        Verband auswählen
-      </button>
-    </div>
+function selectConsist(props: CargoPanelProps, c: Consist) {
+  const { state, controls, selectVehicle } = props;
+  const pose = vehiclePoses(state).find((p) => p.id === c.vehicleIds[0]);
+  selectVehicle(
+    c.vehicleIds.find((id) => state.vehicles[id].kind === 'locomotive') ??
+      c.vehicleIds[0],
   );
+  if (pose) controls.current?.focus(pose, 2);
 }
 
 function CargoIntro() {
   return (
-    <>
-      <span className="type-pill">EINZELWAGENVERKEHR</span>
-      <h2>Wagenaufträge</h2>
-      <p className="panel-description">
-        Offene Wagen holen Schotter. Gedeckte Wagen bringen Stückgut zum
-        Sägewerk oder holen Holz ab. Stelle die Wagen vollständig in der
-        markierten Ladezone ab und löse die Fahrstraße auf. Die T3 darf
-        angekuppelt bleiben.
-      </p>
-      <p className="subtle">
-        Beladen: 90 s Schotter / 120 s Holz. Entladen: 60 s Stückgut. Zeiten
-        laufen in Betriebszeit. Das Ladungsgewicht zählt zur Verbandsmasse.
-      </p>
-    </>
+    <p className="panel-description">
+      Stelle die Wagen vollständig in die Ladezone und löse die Fahrstraße auf.
+      Be- und Entladen läuft nur in den Verladezeiten des Betriebs.
+    </p>
   );
 }
 
@@ -162,8 +163,12 @@ export function CargoPanel(props: CargoPanelProps) {
       {consists.map((c) => (
         <div className="cargo-consist" key={c.id}>
           <h3>Verband {c.id}</h3>
-          <CargoDetails state={state} consist={c} command={command} />
-          <CargoConsistActions {...props} c={c} />
+          <CargoDetails
+            state={state}
+            consist={c}
+            command={command}
+            onSelect={() => selectConsist(props, c)}
+          />
         </div>
       ))}
     </div>

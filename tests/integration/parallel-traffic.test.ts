@@ -4,7 +4,7 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { requestFreight } from '../../src/simulation/freight';
 import { configurePassenger } from '../../src/simulation/passenger';
-import { syncCargoVehicle } from '../../src/simulation/cargo';
+import { finishOrders } from '../helpers/cargo';
 import { occupancy } from '../../src/simulation/track';
 import {
   deadlockRisk,
@@ -52,15 +52,6 @@ function run(s: GameState, done: () => boolean, seen: { both: boolean }) {
     if (inside(s, 'personenzug') && inside(s, 'uebergabe')) seen.both = true;
   }
   expect(done(), JSON.stringify([s.passenger, s.freight])).toBe(true);
-}
-
-function finishOrders(s: GameState, ids: string[]) {
-  for (const o of s.orders.filter((o) => ids.includes(o.vehicleId))) {
-    o.phase = 'ready';
-    o.remaining = 0;
-    s.vehicles[o.vehicleId].load = o.amount;
-    syncCargoVehicle(s.vehicles[o.vehicleId], o);
-  }
 }
 
 const move = (passes: string[], stand: string[]) => ({ passes, stand });

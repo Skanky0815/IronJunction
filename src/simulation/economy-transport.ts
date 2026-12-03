@@ -1,0 +1,146 @@
+import type {
+  CargoDemand,
+  GameState,
+  IndustryId,
+  TransportOrder,
+  TransportStatus,
+} from '../shared/types';
+import { CANCEL_COOLDOWN, demandMatched } from './economy-demand';
+import {
+  EPSILON,
+  available,
+  freeCapacity,
+  nextEconomyId,
+  routeAllowed,
+} from './economy-state';
+import { INDUSTRIES, MIN_LOT } from './industries';
+
+type Partner = { id: IndustryId; amount: number };
+
+function best(candidates: Partner[]) {
+  return candidates
+    .filter((c) => c.amount > EPSILON)
+    .reduce<Partner | null>(
+      (a, c) => (!a || c.amount > a.amount ? c : a),
+      null,
+    );
+}
+
+function recentlyCancelled(s: GameState, d: CargoDemand, other: IndustryId) {
+  const { from, to } = route(d, other);
+  return s.economy.transports.some((t) => {
+    if (!t.cancelled || t.from !== from || t.to !== to) return false;
+    const origin = s.economy.demands.find((x) => x.id === t.demandId);
+    return (
+      t.commodity === d.commodity &&
+      origin?.closedAt != null &&
+      s.time < origin.closedAt + CANCEL_COOLDOWN
+    );
+  });
+}
+
+function partner(s: GameState, d: CargoDemand): Partner | null {
+  const others = INDUSTRIES.filter(
+    (i) =>
+      routeAllowed(i.id, d.industryId) &&
+      !recentlyCancelled(s, d, i.id) &&
+      i.stores.some(
+        (x) =>
+          x.commodity === d.commodity &&
+          x.role === (d.kind === 'receive' ? 'output' : 'input'),
+      ),
+  );
+  return best(
+    others.map((i) => ({
+      id: i.id,
+      amount:
+        d.kind === 'receive'
+          ? available(s, i.id, d.commodity)
+          : freeCapacity(s, i.id, d.commodity),
+    })),
+  );
+}
+
+function route(d: CargoDemand, other: IndustryId) {
+  return d.kind === 'receive'
+    ? { from: other, to: d.industryId }
+    : { from: d.industryId, to: other };
+}
+
+function lotSize(s: GameState, d: CargoDemand, p: Partner) {
+  const open = d.amount - demandMatched(s, d);
+  const { from, to } = route(d, p.id);
+  const amount = Math.floor(
+    Math.min(
+      open,
+      available(s, from, d.commodity),
+      freeCapacity(s, to, d.commodity),
+    ) + EPSILON,
+  );
+  return amount >= MIN_LOT || (amount > 0 && amount >= open - EPSILON)
+    ? amount
+    : 0;
+}
+
+function addTransport(
+  s: GameState,
+  d: CargoDemand,
+  p: Partner,
+  amount: number,
+) {
+  s.economy.transports.push({
+    id: nextEconomyId(s, 'T'),
+    demandId: d.id,
+    ...route(d, p.id),
+    commodity: d.commodity,
+    amount,
+    assigned: 0,
+    loaded: 0,
+    delivered: 0,
+    createdAt: s.time,
+    cancelled: false,
+    status: 'open',
+    closedAt: null,
+  });
+}
+
+function matchDemand(s: GameState, d: CargoDemand) {
+  const p = partner(s, d);
+  if (!p) return;
+  const amount = lotSize(s, d, p);
+  if (amount > 0) addTransport(s, d, p, amount);
+}
+
+export function matchDemands(s: GameState) {
+  for (const d of s.economy.demands)
+    if (d.status === 'open' && d.amount - demandMatched(s, d) > EPSILON)
+      matchDemand(s, d);
+}
+
+function computeStatus(t: TransportOrder): TransportStatus {
+  if (t.cancelled) return 'cancelled';
+  if (t.delivered >= t.amount - EPSILON) return 'fulfilled';
+  if (t.delivered > EPSILON) return 'partial';
+  if (t.loaded > EPSILON) return 'inTransit';
+  return t.assigned > EPSILON ? 'dispatched' : 'open';
+}
+
+export function finished(t: TransportOrder) {
+  return t.delivered >= t.amount - EPSILON;
+}
+
+export function updateTransports(s: GameState) {
+  for (const t of s.economy.transports) {
+    t.status = computeStatus(t);
+    if (t.closedAt === null && finished(t)) t.closedAt = s.time;
+  }
+}
+
+export const transportLabels: Record<TransportStatus, string> = {
+  open: 'Offen · Ware reserviert',
+  dispatched: 'Disponiert',
+  inTransit: 'In Transport',
+  partial: 'Teilweise erfüllt',
+  fulfilled: 'Erfüllt',
+  cancelled: 'Abgebrochen',
+};

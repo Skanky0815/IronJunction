@@ -16,7 +16,7 @@ Ruhige natürliche Farben, prozedurale Wiesen, Wälder, Felder, Straßen, Wasser
 
 ## Bewusste Grenzen
 
-Die Industriebauten sind Platzhalter mit Wagenaufträgen, jedoch ohne Warenproduktion und Vergütung. Die Lokstation bietet vereinfachte Versorgung und Reparatur. Form-/Gleissperrsignale sind als vereinfachte historische Erlaubnislogik vorhanden. Kein Bauen, kein Multiplayer und kein Backend. Die tatsächliche Betriebsmechanik hat Vorrang vor Wirtschaft und automatisierter Rangierplanung.
+Die Industriebauten produzieren und verbrauchen Waren nach einfachen Rezepten, jedoch ohne Vergütung. Die Lokstation bietet vereinfachte Versorgung und Reparatur. Form-/Gleissperrsignale sind als vereinfachte historische Erlaubnislogik vorhanden. Kein Bauen, kein Multiplayer und kein Backend. Die tatsächliche Betriebsmechanik hat Vorrang vor Wirtschaft und automatisierter Rangierplanung.
 
 ## Historischer Rahmen und Gleisbau
 
@@ -39,3 +39,13 @@ Die globale Stellwerkswahl trennt Fahrdienstleitung und Lokführer. Automatisch 
 Die G8.1 stellt neue Auftragswagen zu und übernimmt fertig gemeldete Abholzüge. Ein konfigurierbarer Takt beginnt nach abgeschlossenem Umlauf und Wendezeit erneut. Eine T11 mit drei Abteilwagen hält regelmäßig 60 Betriebssekunden am Bahnsteig und fährt in wechselnder Richtung weiter. Außerhalb warten Besuchszüge auf freie Infrastruktur; der Spieler bleibt für Rangierarbeit und Fertigmeldung zuständig. Fahrpläne sind vereinfachte Betriebsintervalle ohne Offline-Nachlauf.
 
 Die T3 fährt bei einem Ziel bis zum nächsten zuständigen Halt zeigenden Signal vor und merkt ihr ursprüngliches Ziel. Manuell kann der Bediener die vorbereitete Fahrstraße anschließend am Signalhebel freigeben. Automatische Weiterfahrt prüft Fahrweg und Belegung erneut.
+
+## Warenwirtschaft (#5)
+
+Der Spieler transportiert Waren, erzeugt aber nicht deren Bedarf. Das Sägewerk verarbeitet Rundholz zu Schnittholz (2 t je Stunde, 75 % Ausbeute, 06–18 Uhr) und verbraucht Stückgut als Betriebsbedarf. Das Schotterwerk bricht in zwei Schichten 8 t Schotter je Stunde. Lindenau liefert Rundholz und Stückgut und braucht Schotter; Westhafen nimmt Schnittholz und Schotter ab. Alle Werte sind Balancing-Parameter.
+
+Sinkt ein Eingangslager unter seinen Mindestbestand oder füllt sich ein Ausgangslager, entsteht ein Bedarf und daraus ein Transportauftrag mit reservierter Ware. Freie leere Wagen im Bahnhof werden zugeordnet; fehlen sie, zeigt die Transportübersicht den Wagenbedarf. Wagen aus Lindenau kommen mit der Übergabe beladen an. Der Spieler stellt zu, startet die Ladearbeiten und gibt beladene Wagen der Übergabe mit. Verladen wird nur zu den Verladezeiten; abends zugestellte Wagen warten bis zum Morgen. Bleibt Rundholz aus, steht die Säge (Rohstoffmangel); wird Schotter nicht abgeholt, läuft das Lager voll und das Werk stoppt.
+
+Bedienung: Klick auf ein Werk öffnet den Betriebsinspektor mit Lagerfüllständen, Rezepten, Zustand und Grund eines Stillstands, Arbeitszeiten, Bedarfen, Angeboten und erwarteten Lieferungen. **Aufträge → Transporte** listet offene und abgeschlossene Transporte mit Menge, Quelle, Ziel, Wagen, Fortschritt, Grund und Hindernis; ein Transport lässt sich abbrechen. **Betriebe** führt zu allen vier Standorten, **Wagen** zu den Ladearbeiten je Verband.
+
+Später: Vergütung (#6), automatische Rangier- und Leerwagenplanung (#9), Betriebswachstum und weitere Betriebe als neue Datensätze.

@@ -13,7 +13,7 @@ import {
 } from './helpers';
 
 async function openInterlocking(page: Page) {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
 }
@@ -133,7 +133,7 @@ test('Ai operates the industry entry ground signal SpI and protects W05', async 
 test('historical signal control blocks departure and follows reserved route', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await setInterlockingMode(page, 'automatic');
   await openSignalA(page);
@@ -398,7 +398,7 @@ test('horizontal lever bank lists all detected route switches beside point and s
 test('opening the interlocking keeps the camera, tabs and the focus button jump to the box, lever hover identifies the field equipment', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   const map = page.getByTestId('world-map');
   await ready(page);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
@@ -444,7 +444,7 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
 test('interlocking levers and route switches keep their full height while a train runs (#17)', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   const heights = () =>
     page.evaluate(() => {
@@ -579,7 +579,7 @@ test('block post Bk runs as automatic block and can be operated by hand (#13)', 
 test('the map canvas follows the layout when the interlocking dock opens and closes', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   const sizes = () =>
     page.evaluate(() =>

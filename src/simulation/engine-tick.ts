@@ -6,6 +6,7 @@ import { tickPassenger } from './passenger';
 import { tickThrough } from './through';
 import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
+import { tickEconomy } from './economy';
 import { automaticConsist, tickFreight } from './freight';
 import { supplyCapacity } from './locomotive-classes';
 import { transitions } from './track';
@@ -166,4 +167,5 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickFreight(s, dt);
   tickPassenger(s, dt);
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
+  tickEconomy(s, dt);
 }

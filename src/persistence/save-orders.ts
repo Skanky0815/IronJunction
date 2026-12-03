@@ -1,97 +1,130 @@
 import { throughWagonIds } from '../simulation/through-fleet';
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
-import { orderFor, cargoReason } from '../simulation/cargo';
-import { wagonClass } from '../simulation/wagon-classes';
+import { cargoReason } from '../simulation/cargo';
+import { INDUSTRIES, industry } from '../simulation/industries';
+import {
+  localSite,
+  orderDestination,
+  orderDuration,
+} from '../simulation/economy-wagons';
+import { cargoSpec } from '../simulation/wagon-classes';
+
+const PHASES = ['pending', 'working', 'ready', 'collected'];
+const known = (id: string) => INDUSTRIES.some((i) => i.id === id);
 
 function invalidAssignment(
   v: Vehicle | undefined,
-  order: CargoOrder,
+  o: CargoOrder,
   ordered: Set<string>,
 ) {
   return (
     !v ||
     v.kind !== 'wagon' ||
     ordered.has(v.id) ||
-    order.id !== `A-${v.id}` ||
-    v.orderId !== order.id ||
-    !['pending', 'working', 'ready', 'collected'].includes(order.phase)
+    v.orderId !== o.id ||
+    !PHASES.includes(o.phase) ||
+    !known(o.from) ||
+    !known(o.to) ||
+    industry(o.from).external === industry(o.to).external
   );
 }
 
-function tamperedOrder(v: Vehicle, order: CargoOrder) {
-  const expected = orderFor({
-    ...v,
-    load: order.operation === 'unload' ? 8 : 0,
-  });
+function tamperedOrder(v: Vehicle, o: CargoOrder) {
+  const spec = cargoSpec(v.model, o.commodity);
   return (
-    order.site !== expected.site ||
-    order.operation !== expected.operation ||
-    order.commodity !== expected.commodity ||
-    order.amount !== expected.amount ||
-    order.amount > v.capacity ||
-    order.duration !== expected.duration ||
-    order.remaining < 0 ||
-    order.remaining > order.duration
+    !spec ||
+    o.site !== localSite(o.from, o.to) ||
+    o.operation !== (industry(o.from).external ? 'unload' : 'load') ||
+    !(o.amount > 0) ||
+    o.amount > spec.amount + 1e-9 ||
+    o.amount > v.capacity ||
+    o.duration !== orderDuration(v.model, o) ||
+    o.remaining < 0 ||
+    o.remaining > o.duration
   );
 }
 
-function validateProgress(v: Vehicle, order: CargoOrder) {
-  if (order.operation === 'unload' && !wagonClass(v.model)?.unload)
-    throw Error('Unpassende Wagenbauart für Auftrag.');
-  if (order.phase === 'pending' && order.remaining !== order.duration)
+function validateProgress(o: CargoOrder) {
+  if (o.phase === 'pending' && o.remaining !== o.duration)
     throw Error('Ungültiger Auftragsfortschritt.');
-  if (['ready', 'collected'].includes(order.phase) && order.remaining !== 0)
+  if (['ready', 'collected'].includes(o.phase) && o.remaining !== 0)
     throw Error('Unfertiger Wagenauftrag.');
 }
 
-function validateLoad(v: Vehicle, order: CargoOrder) {
-  const expectedLoad =
-    order.operation === 'load'
-      ? order.amount * (1 - order.remaining / order.duration)
-      : (order.amount * order.remaining) / order.duration;
+function expectedLoad(o: CargoOrder) {
+  if (o.phase === 'collected') return 0;
+  const progress = 1 - o.remaining / o.duration;
+  return o.operation === 'load'
+    ? o.amount * progress
+    : o.amount * (1 - progress);
+}
+
+function validateLoad(v: Vehicle, o: CargoOrder) {
   if (
-    Math.abs(v.load - expectedLoad) > 1e-6 ||
-    v.cargo !== (v.load > 1e-7 ? order.commodity : 'Leer')
+    Math.abs(v.load - expectedLoad(o)) > 1e-6 ||
+    v.cargo !== (v.load > 1e-7 ? o.commodity : 'Leer')
   )
     throw Error('Ladung widerspricht Wagenauftrag.');
 }
 
-function expectedDestination(order: CargoOrder) {
-  if (order.phase === 'collected') return 'Lindenau';
-  if (order.phase === 'ready') return 'Lindenau · Übergabe';
-  return order.site === 'mine' ? 'Schotterwerk' : 'Sägewerk';
+function validateTransportLink(s: GameState, o: CargoOrder) {
+  const t = s.economy.transports.find((x) => x.id === o.transportId);
+  const settled =
+    o.phase === 'collected' ||
+    (o.phase === 'ready' && o.operation === 'unload');
+  if (!t && settled) return;
+  if (!t || t.from !== o.from || t.to !== o.to || t.commodity !== o.commodity)
+    throw Error('Wagenauftrag ohne passenden Transportauftrag.');
 }
 
-function validateWork(s: GameState, v: Vehicle, order: CargoOrder) {
-  if (order.phase === 'working') {
+function validateWork(s: GameState, v: Vehicle, o: CargoOrder) {
+  if (o.phase === 'working') {
     const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
     if (
-      order.remaining <= 0 ||
+      o.remaining <= 0 ||
       c.plan ||
-      cargoReason(s, { ...order, phase: 'pending' })
+      cargoReason(s, { ...o, phase: 'pending' })
     )
       throw Error(
         'Ladearbeiten außerhalb der Ladezone oder bei aktiver Fahrt.',
       );
   }
   if (
-    order.phase === 'collected' &&
+    o.phase === 'collected' &&
     !s.freight?.history.some((h) => h.outboundIds.includes(v.id))
   )
     throw Error('Wagen noch nicht abgeholt.');
 }
 
-function validateOrder(s: GameState, order: CargoOrder, ordered: Set<string>) {
-  const v = s.vehicles[order.vehicleId];
-  if (invalidAssignment(v, order, ordered))
-    throw Error('Ungültiger Wagenauftrag.');
+function validateOrder(s: GameState, o: CargoOrder, ordered: Set<string>) {
+  const v = s.vehicles[o.vehicleId];
+  if (invalidAssignment(v, o, ordered)) throw Error('Ungültiger Wagenauftrag.');
   ordered.add(v.id);
-  if (tamperedOrder(v, order)) throw Error('Manipulierter Wagenauftrag.');
-  validateProgress(v, order);
-  validateLoad(v, order);
-  if (v.destination !== expectedDestination(order))
+  if (tamperedOrder(v, o)) throw Error('Manipulierter Wagenauftrag.');
+  validateProgress(o);
+  validateLoad(v, o);
+  if (v.destination !== orderDestination(o))
     throw Error('Wagenziel widerspricht Auftrag.');
-  validateWork(s, v, order);
+  validateTransportLink(s, o);
+  validateWork(s, v, o);
+}
+
+function validateFreeWagons(
+  s: GameState,
+  ordered: Set<string>,
+  through: string[],
+) {
+  for (const v of Object.values(s.vehicles)) {
+    if (v.kind !== 'wagon' || ordered.has(v.id) || through.includes(v.id))
+      continue;
+    if (
+      v.orderId !== null ||
+      v.load !== 0 ||
+      v.cargo !== 'Leer' ||
+      v.destination !== null
+    )
+      throw Error('Wagen ohne Auftrag muss leer sein.');
+  }
 }
 
 export function validateOrders(s: GameState) {
@@ -99,14 +132,8 @@ export function validateOrders(s: GameState) {
   const through = (['goods', 'special'] as const).flatMap((id) =>
     s[id] ? throughWagonIds(id) : [],
   );
-  for (const order of s.orders) validateOrder(s, order, ordered);
+  for (const o of s.orders) validateOrder(s, o, ordered);
   if (through.some((id) => ordered.has(id)))
     throw Error('Ungültiger Wagenauftrag.');
-  if (
-    ordered.size !==
-    Object.values(s.vehicles).filter(
-      (v) => v.kind === 'wagon' && !through.includes(v.id),
-    ).length
-  )
-    throw Error('Wagenaufträge unvollständig.');
+  validateFreeWagons(s, ordered, through);
 }

@@ -96,7 +96,7 @@ const scenarioModuleUrl = (
   : '/tests/helpers/scenarios.ts';
 
 export async function loadScenario(page: Page, name: ScenarioName) {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await ready(page);
   await page.evaluate(
     async ({ scenario, url }) => {

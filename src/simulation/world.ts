@@ -1,5 +1,6 @@
-import { orderFor, syncCargoVehicle } from './cargo';
-import type { Consist, GameState, Network, Vehicle } from '../shared/types';
+import { seedEconomy } from './world-economy';
+import { initialEconomy } from './economy-state';
+import type { Consist, GameState, Network } from '../shared/types';
 import { buildTurnouts, findCrossings, geometryIssues } from './trackwork';
 import { buildTracks, emptyNetwork } from './world-network';
 import { buildInterlockings, buildSwitches } from './world-switches';
@@ -66,15 +67,6 @@ function initialConsists(): Consist[] {
   ];
 }
 
-function initialOrders(vehicles: Record<string, Vehicle>) {
-  const orders = Object.values(vehicles)
-    .filter((v) => v.kind === 'wagon')
-    .map((v) => orderFor(v));
-  for (const order of orders)
-    syncCargoVehicle(vehicles[order.vehicleId], order);
-  return orders;
-}
-
 function startupEvent(): GameState['events'][number] {
   return {
     id: 0,
@@ -112,16 +104,16 @@ function initialTrainNumbers() {
 export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
-  const orders = initialOrders(vehicles);
-  return {
-    version: 32,
+  const s: GameState = {
+    version: 33,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(),
     preparedRoutes: [],
     trainNumbers: initialTrainNumbers(),
     timetable: { entries: [], precedence: null },
     interlockingMode: 'manual',
-    orders,
+    orders: [],
+    economy: initialEconomy(START_TIME),
     seed: 294691,
     time: START_TIME,
     speed: 1,
@@ -133,4 +125,6 @@ export function createWorld(): GameState {
     events: [startupEvent()],
     nextId: 4,
   };
+  seedEconomy(s);
+  return s;
 }

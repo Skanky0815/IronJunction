@@ -133,12 +133,10 @@ function hasUnfinishedOrders(
   phase: string,
 ) {
   const expectedPhase = phase === 'complete' ? 'collected' : 'ready';
-  return outboundIds.some(
-    (id) =>
-      !s.orders.some(
-        (order) => order.vehicleId === id && order.phase === expectedPhase,
-      ),
-  );
+  return outboundIds.some((id) => {
+    const order = s.orders.find((o) => o.vehicleId === id);
+    return order ? order.phase !== expectedPhase : s.vehicles[id].load !== 0;
+  });
 }
 
 function validateOutbound(ctx: SaveContext, f: FreightTraffic, c: Consist) {

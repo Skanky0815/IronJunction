@@ -4,6 +4,8 @@ import { clock } from './derive';
 import { HandbookDialog } from './Handbook';
 import { ViewOptions } from './ViewOptions';
 import { VehicleCatalog } from '../catalog/VehicleCatalog';
+import { IndustryDialog } from '../economy/IndustryDialog';
+import { ServiceDialogs } from './ServiceDialogs';
 
 function EventLog({ ctx }: { ctx: AppCtx }) {
   return (
@@ -27,15 +29,13 @@ function EventLog({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
-  const { panels } = ctx.ui;
+function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
     <>
-      {panels.logOpen && <EventLog ctx={ctx} />}
-      {panels.toast && (
+      {toast && (
         <div className="toast" role="status">
           <Check size={16} />
-          {panels.toast}
+          {toast}
         </div>
       )}
       {error && (
@@ -43,8 +43,27 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
           {error}
         </div>
       )}
+    </>
+  );
+}
+
+export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
+  const { panels } = ctx.ui;
+  return (
+    <>
+      {panels.logOpen && <EventLog ctx={ctx} />}
+      <Toasts toast={panels.toast} error={error} />
       {panels.handbook && <HandbookDialog ctx={ctx} />}
       {panels.optionsOpen && <ViewOptions ctx={ctx} />}
+      <ServiceDialogs ctx={ctx} />
+      {panels.industryDialog && (
+        <IndustryDialog
+          state={ctx.state}
+          id={panels.industryDialog}
+          onClose={() => panels.setIndustryDialog(null)}
+          onChange={panels.setIndustryDialog}
+        />
+      )}
       {panels.catalog && (
         <VehicleCatalog onClose={() => panels.setCatalog(false)} />
       )}

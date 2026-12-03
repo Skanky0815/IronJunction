@@ -6,6 +6,7 @@ import {
   Settings2,
   TrainFront,
   Truck,
+  Factory,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
@@ -45,10 +46,14 @@ function SceneName() {
   );
 }
 
-type NavItem = 'fahrplan' | 'auftraege' | 'stellwerke' | 'fahrzeuge';
+type NavItem =
+  'fahrplan' | 'auftraege' | 'stellwerke' | 'betriebe' | 'fahrzeuge';
 
 function activeNav(ctx: AppCtx): NavItem | null {
   const { tab, selection } = ctx.ui.nav;
+  const dialog = ctx.ui.panels.serviceDialog;
+  if (dialog) return dialog === 'timetable' ? 'fahrplan' : 'auftraege';
+  if (ctx.ui.panels.industryDialog) return 'betriebe';
   if (tab !== 'betrieb') return tab;
   if (selection?.kind === 'interlocking') return 'stellwerke';
   return selection?.kind === 'vehicle' ? 'fahrzeuge' : null;
@@ -76,9 +81,53 @@ function TabButton({
     <button
       className={navClass(ctx, tab, primary)}
       aria-current={activeNav(ctx) === tab ? 'page' : undefined}
-      onClick={() => ctx.ui.nav.setTab(tab)}
+      onClick={() => {
+        ctx.ui.panels.setServiceDialog(null);
+        ctx.ui.panels.setIndustryDialog(null);
+        ctx.ui.nav.setTab(tab);
+      }}
     >
       {children}
+    </button>
+  );
+}
+
+function DialogButton({
+  ctx,
+  item,
+  children,
+}: {
+  ctx: AppCtx;
+  item: 'fahrplan' | 'auftraege';
+  children: ReactNode;
+}) {
+  const dialog = item === 'fahrplan' ? 'timetable' : 'orders';
+  const open = ctx.ui.panels.serviceDialog === dialog;
+  return (
+    <button
+      className={navClass(ctx, item, true)}
+      aria-current={open ? 'page' : undefined}
+      aria-haspopup="dialog"
+      onClick={() => {
+        ctx.ui.panels.setIndustryDialog(null);
+        ctx.ui.panels.setServiceDialog(open ? null : dialog);
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CatalogButton({ ctx }: { ctx: AppCtx }) {
+  const open = () => {
+    ctx.ui.panels.setServiceDialog(null);
+    ctx.ui.panels.setIndustryDialog(null);
+    ctx.ui.panels.setCatalog(true);
+  };
+  return (
+    <button onClick={open}>
+      <Library size={15} />
+      Katalog
     </button>
   );
 }
@@ -87,16 +136,17 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
   return (
     <nav aria-label="Hauptnavigation">
       <span className="nav-primary">
-        <TabButton ctx={ctx} tab="fahrplan" primary>
+        <DialogButton ctx={ctx} item="fahrplan">
           <CalendarClock size={15} />
           Fahrplan
-        </TabButton>
-        <TabButton ctx={ctx} tab="auftraege" primary>
+        </DialogButton>
+        <DialogButton ctx={ctx} item="auftraege">
           <Truck size={15} />
           Aufträge
-        </TabButton>
+        </DialogButton>
       </span>
       <InterlockingTab ctx={ctx} />
+      <IndustriesTab ctx={ctx} />
       <TabButton ctx={ctx} tab="fahrzeuge">
         <TrainFront size={15} />
         Fahrzeuge{' '}
@@ -104,10 +154,7 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           {Object.keys(ctx.state.vehicles).length}
         </span>
       </TabButton>
-      <button onClick={() => ctx.ui.panels.setCatalog(true)}>
-        <Library size={15} />
-        Katalog
-      </button>
+      <CatalogButton ctx={ctx} />
     </nav>
   );
 }
@@ -152,6 +199,26 @@ export function AppHeader({ ctx }: { ctx: AppCtx }) {
       <HeaderOperations ctx={ctx} />
       <TopActions ctx={ctx} />
     </header>
+  );
+}
+
+function IndustriesTab({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
+  const active = activeNav(ctx) === 'betriebe';
+  const toggle = () => {
+    panels.setServiceDialog(null);
+    panels.setIndustryDialog(panels.industryDialog ? null : 'saw');
+  };
+  return (
+    <button
+      className={active ? 'active' : ''}
+      aria-current={active ? 'page' : undefined}
+      aria-haspopup="dialog"
+      onClick={toggle}
+    >
+      <Factory size={15} />
+      Betriebe
+    </button>
   );
 }
 

@@ -60,9 +60,13 @@ Zusätzlich zu den historischen Nummern zeigt die Oberfläche auf Wunsch die ver
 
 ## Ladearbeiten und Bedienung (0.6)
 
-Schotter in offenen Wagen, Holz bzw. Stückgut in gedeckten Wagen bilden vereinfachte Spielaufträge. Ladungsmassen von 15 t Schotter, 12 t Holz und 8 t Stückgut sowie Lade-/Entladezeiten von 90/120/60 s sind Spielparameter. Sie beanspruchen keine Rekonstruktion historischer Ladeverfahren oder Frachttarife. Leer- und Ladungsmasse werden getrennt geführt; das Bremsmodell bleibt vereinfacht konstant.
+Schotter und Rundholz in offenen Wagen, Schnittholz bzw. Stückgut in gedeckten Wagen bilden vereinfachte Spielaufträge. Höchstmengen je Bauart (z. B. 15 t Schotter, 12 t Rundholz, 12 t Schnittholz, 10 t Stückgut) und die anteiligen Lade-/Entladezeiten sind Spielparameter. Sie beanspruchen keine Rekonstruktion historischer Ladeverfahren oder Frachttarife. Leer- und Ladungsmasse werden getrennt geführt; das Bremsmodell bleibt vereinfacht konstant.
 
 Die Wahl eines automatischen Stellwerks ist eine moderne Bedienhilfe innerhalb der historischen Darstellung. Der manuelle Modus bleibt eine schematische Hebelbedienung mit reservierten Fahrwegen, kein vollständiger Nachbau eines Verschlussregisters. Der Halt fünf Meter vor dem Einfahrsignal ist eine gewählte Sicherheitsmarge des Prototyps.
+
+## Warenwirtschaft (#5)
+
+Betriebe, Rezepte, Lagergrößen, Arbeitszeiten und Mengen sind frei gewählte Spielparameter und keine belegten Produktionsdaten. Bewusste Vereinfachungen: Rundholz fährt in offenen Wagen (Om) oder auf Langholz- und Rungenwagen, Schnittholz und Stückgut in gedeckten Wagen (G); tatsächlich wurden Bretter oft offen verladen. Westhafen wird logisch über die Übergabe nach Lindenau bedient, als ob Lindenau die Wagen weiterleitet. Arbeitszeiten sind einfache Tagesintervalle ohne Sonn- und Feiertage. Der Durchgangsgüterzug und die Bahnpost bleiben außerhalb der Warenbilanz.
 
 ## T11, Personenwagen und Grenzzeichen (0.7)
 

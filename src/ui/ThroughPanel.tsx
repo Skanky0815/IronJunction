@@ -19,6 +19,8 @@ import {
   AssignedLocomotive,
   LocomotiveSelect,
 } from './timetable/LocomotiveChoice';
+import { useDebug } from './common/debug';
+import { clockMinutes } from './app/derive';
 
 type CommandFn = (c: Command) => void;
 type ServiceProps = {
@@ -115,7 +117,7 @@ function nextRun(
   t: ThroughTraffic,
 ) {
   if (service !== 'special')
-    return `Nächster Termin: ${Math.ceil(Math.max(0, t.nextDue - state.time))} s`;
+    return `Fester Takt alle ${t.interval / 60} min · nächste Fahrt ${clockMinutes(t.nextDue)} Uhr`;
   const train = serviceTrain(state, service);
   const entry = train && currentEntry(state, service, { train });
   if (!entry || entry.plannedArrival === null)
@@ -125,11 +127,12 @@ function nextRun(
 
 function ActiveThrough({ state, service, command }: ServiceProps) {
   const t = state[service]!;
+  const debug = useDebug();
   return (
     <>
       <section className="traffic-schedule">
         <AssignedLocomotive state={state} command={command} service={service} />
-        <ThroughControls service={service} t={t} command={command} />
+        {debug && <ThroughControls service={service} t={t} command={command} />}
         <p>
           Fahrt {t.visit} · {t.completedVisits} abgeschlossen
           {service === 'goods' && ` · ${t.overtakes} Überholungen`}
@@ -167,6 +170,14 @@ function EnableThrough({ service, command }: Omit<ServiceProps, 'state'>) {
   );
 }
 
+function NoThrough({ service, command }: Omit<ServiceProps, 'state'>) {
+  return useDebug() ? (
+    <EnableThrough service={service} command={command} />
+  ) : (
+    <p className="subtle">Fährt ab einem neuen Spiel nach festem Fahrplan.</p>
+  );
+}
+
 function ThroughService(props: ServiceProps) {
   const { state, service } = props;
   const line = serviceLines[service];
@@ -182,7 +193,7 @@ function ThroughService(props: ServiceProps) {
       {state[service] ? (
         <ActiveThrough {...props} />
       ) : (
-        <EnableThrough service={service} command={props.command} />
+        <NoThrough service={service} command={props.command} />
       )}
     </section>
   );

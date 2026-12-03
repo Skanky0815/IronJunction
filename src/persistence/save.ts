@@ -19,10 +19,11 @@ import {
   validateFreightService,
 } from './save-freight';
 import { validateOrders } from './save-orders';
+import { validateEconomy } from './save-economy';
 import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
 import { validateThrough } from './save-through';
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -48,6 +49,7 @@ export function validateSave(value: unknown): GameState {
   validateFreightSchedule(ctx);
   validateOrders(s);
   validateFreightService(ctx);
+  validateEconomy(ctx);
   validatePassenger(s);
   validateThrough(s);
   validateTimetable(s);

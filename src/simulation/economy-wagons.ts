@@ -1,0 +1,105 @@
+import type {
+  CargoOrder,
+  GameState,
+  IndustryId,
+  TransportOrder,
+  Vehicle,
+} from '../shared/types';
+import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
+import { industry } from './industries';
+import { cargoSpec, wagonClass } from './wagon-classes';
+
+export const MIN_WAGON_LOAD = 1;
+
+export function localSite(from: IndustryId, to: IndustryId) {
+  return (industry(from).siding ?? industry(to).siding)!;
+}
+
+export function orderDuration(
+  model: string,
+  o: Pick<CargoOrder, 'commodity' | 'amount'>,
+) {
+  const spec = cargoSpec(model, o.commodity)!;
+  return Math.max(1, Math.round((spec.duration * o.amount) / spec.amount));
+}
+
+export function wagonAmount(v: Vehicle, t: TransportOrder) {
+  const spec = cargoSpec(v.model, t.commodity);
+  if (!spec) return 0;
+  return Math.min(t.amount - t.assigned, spec.amount, v.capacity);
+}
+
+export function orderDestination(o: CargoOrder) {
+  if (o.phase === 'collected')
+    return o.operation === 'load' ? industry(o.to).name : 'Lindenau';
+  if (o.phase === 'ready')
+    return o.operation === 'load' ? `${industry(o.to).name} · Übergabe` : null;
+  return industry(o.site === 'mine' ? 'mine' : 'saw').name;
+}
+
+export function syncCargoVehicle(v: Vehicle, o: CargoOrder | null) {
+  v.cargo = o && v.load > 1e-7 ? o.commodity : 'Leer';
+  v.orderId = o?.id ?? null;
+  v.destination = o ? orderDestination(o) : null;
+}
+
+export function createWagonOrder(
+  s: GameState,
+  v: Vehicle,
+  t: TransportOrder,
+  amount: number,
+) {
+  const operation = industry(t.from).external ? 'unload' : 'load';
+  const base = { commodity: t.commodity, amount };
+  const duration = orderDuration(v.model, base);
+  const order: CargoOrder = {
+    id: nextEconomyId(s, 'W'),
+    vehicleId: v.id,
+    transportId: t.id,
+    from: t.from,
+    to: t.to,
+    site: localSite(t.from, t.to),
+    operation,
+    ...base,
+    duration,
+    remaining: duration,
+    phase: 'pending',
+  };
+  s.orders = s.orders.filter((o) => o.vehicleId !== v.id);
+  s.orders.push(order);
+  t.assigned += amount;
+  return order;
+}
+
+export function loadAtNeighbour(s: GameState, v: Vehicle) {
+  if (v.load > EPSILON || !wagonClass(v.model)?.goods) return null;
+  for (const t of s.economy.transports) {
+    if (!industry(t.from).external || t.cancelled) continue;
+    const amount = wagonAmount(v, t);
+    if (amount < MIN_WAGON_LOAD - EPSILON) continue;
+    const order = createWagonOrder(s, v, t, amount);
+    transfer(storeState(s, t.from, t.commodity)!, -amount);
+    t.loaded += amount;
+    v.load = amount;
+    syncCargoVehicle(v, order);
+    return order;
+  }
+  return null;
+}
+
+export function deliverToNeighbour(s: GameState, o: CargoOrder) {
+  const v = s.vehicles[o.vehicleId];
+  if (o.operation === 'load') {
+    const t = s.economy.transports.find((x) => x.id === o.transportId);
+    transfer(storeState(s, o.to, o.commodity)!, v.load);
+    if (t) t.delivered += v.load;
+    v.load = 0;
+  }
+  o.phase = 'collected';
+  syncCargoVehicle(v, o);
+}
+
+export function departureReady(s: GameState, vehicleId: string) {
+  const o = s.orders.find((x) => x.vehicleId === vehicleId);
+  return o ? o.phase === 'ready' : s.vehicles[vehicleId].load <= EPSILON;
+}

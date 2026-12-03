@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { closeOptions, openOptions, setInterlockingMode } from './helpers';
 
 async function ready(page: Page) {
-  await page.goto('/');
+  await page.goto('/?fahrplan=aus');
   await page.evaluate(() =>
     window.localStorage.removeItem('ironjunction.keybindings'),
   );

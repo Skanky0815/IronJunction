@@ -28,6 +28,9 @@ export function useSimulation() {
   useEffect(() => {
     const w = startWorker(setState, setError);
     worker.current = w;
+    const fixedTimetable =
+      new URLSearchParams(window.location.search).get('fahrplan') !== 'aus';
+    w.postMessage({ type: 'start', fixedTimetable } satisfies WorkerRequest);
     return () => {
       w.terminate();
       worker.current = null;

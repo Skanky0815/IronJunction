@@ -1,0 +1,188 @@
+import type { Commodity, IndustryId, LoadingSite } from '../shared/types';
+
+export type Hours = [number, number][];
+export type StoreConfig = {
+  commodity: Commodity;
+  role: 'input' | 'output';
+  capacity: number;
+  initial: number;
+  minimum: number;
+  target: number;
+};
+export type RecipeConfig = {
+  name: string;
+  inputs: { commodity: Commodity; amount: number }[];
+  outputs: { commodity: Commodity; amount: number }[];
+  duration: number;
+};
+export type IndustryConfig = {
+  id: IndustryId;
+  name: string;
+  external: boolean;
+  siding: LoadingSite | null;
+  stores: StoreConfig[];
+  recipes: RecipeConfig[];
+  hours: Hours;
+  loading: Hours;
+};
+export type IndustryRole = 'Produzent' | 'Verarbeiter' | 'Verbraucher';
+
+export const COMMODITIES: Commodity[] = [
+  'Rundholz',
+  'Schnittholz',
+  'Schotter',
+  'Stückgut',
+];
+export const MIN_LOT = 5;
+export const HOUR = 3600;
+const ALL_DAY: Hours = [[0, 24]];
+
+const store = (
+  commodity: Commodity,
+  role: StoreConfig['role'],
+  [capacity, initial, minimum, target]: number[],
+): StoreConfig => ({ commodity, role, capacity, initial, minimum, target });
+
+const flow = (commodity: Commodity, amount: number) => ({ commodity, amount });
+
+export const INDUSTRIES: IndustryConfig[] = [
+  {
+    id: 'saw',
+    name: 'Sägewerk',
+    external: false,
+    siding: 'saw',
+    stores: [
+      store('Rundholz', 'input', [80, 20, 30, 70]),
+      store('Stückgut', 'input', [30, 4, 6, 24]),
+      store('Schnittholz', 'output', [30, 8, 0, 12]),
+    ],
+    recipes: [
+      {
+        name: 'Sägen',
+        inputs: [flow('Rundholz', 2)],
+        outputs: [flow('Schnittholz', 1.5)],
+        duration: HOUR,
+      },
+      {
+        name: 'Betriebsbedarf',
+        inputs: [flow('Stückgut', 0.5)],
+        outputs: [],
+        duration: HOUR,
+      },
+    ],
+    hours: [[6, 18]],
+    loading: [[6, 20]],
+  },
+  {
+    id: 'mine',
+    name: 'Schotterwerk',
+    external: false,
+    siding: 'mine',
+    stores: [store('Schotter', 'output', [120, 45, 0, 40])],
+    recipes: [
+      {
+        name: 'Brechen',
+        inputs: [],
+        outputs: [flow('Schotter', 8)],
+        duration: HOUR,
+      },
+    ],
+    hours: [
+      [6, 14],
+      [14, 22],
+    ],
+    loading: [[6, 22]],
+  },
+  {
+    id: 'lindenau',
+    name: 'Lindenau',
+    external: true,
+    siding: null,
+    stores: [
+      store('Rundholz', 'output', [300, 120, 0, 0]),
+      store('Stückgut', 'output', [100, 40, 0, 0]),
+      store('Schotter', 'input', [200, 40, 60, 160]),
+    ],
+    recipes: [
+      {
+        name: 'Holzeinschlag',
+        inputs: [],
+        outputs: [flow('Rundholz', 6)],
+        duration: HOUR,
+      },
+      {
+        name: 'Stückgutaufkommen',
+        inputs: [],
+        outputs: [flow('Stückgut', 1)],
+        duration: HOUR,
+      },
+      {
+        name: 'Bahnbau',
+        inputs: [flow('Schotter', 3)],
+        outputs: [],
+        duration: HOUR,
+      },
+    ],
+    hours: ALL_DAY,
+    loading: ALL_DAY,
+  },
+  {
+    id: 'westhafen',
+    name: 'Westhafen',
+    external: true,
+    siding: null,
+    stores: [
+      store('Schnittholz', 'input', [120, 40, 30, 90]),
+      store('Schotter', 'input', [150, 60, 40, 110]),
+    ],
+    recipes: [
+      {
+        name: 'Holzumschlag',
+        inputs: [flow('Schnittholz', 1.5)],
+        outputs: [],
+        duration: HOUR,
+      },
+      {
+        name: 'Hafenbau',
+        inputs: [flow('Schotter', 2)],
+        outputs: [],
+        duration: HOUR,
+      },
+    ],
+    hours: ALL_DAY,
+    loading: ALL_DAY,
+  },
+];
+
+export function industry(id: IndustryId) {
+  return INDUSTRIES.find((i) => i.id === id)!;
+}
+
+export function storeConfig(id: IndustryId, commodity: Commodity) {
+  return industry(id).stores.find((x) => x.commodity === commodity) ?? null;
+}
+
+export function siteIndustry(site: LoadingSite) {
+  return INDUSTRIES.find((i) => i.siding === site)!;
+}
+
+export function openAt(hours: Hours, time: number) {
+  const hour = (((time % 86400) + 86400) % 86400) / HOUR;
+  return hours.some(([from, to]) => hour >= from && hour < to);
+}
+
+export function industryRoles(config: IndustryConfig): IndustryRole[] {
+  const roles = config.recipes.map((r): IndustryRole =>
+    !r.inputs.length
+      ? 'Produzent'
+      : r.outputs.length
+        ? 'Verarbeiter'
+        : 'Verbraucher',
+  );
+  return [...new Set(roles)];
+}
+
+export function hoursLabel(hours: Hours) {
+  const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+  return hours.map(([from, to]) => `${pad(from)}–${pad(to)}`).join(', ');
+}

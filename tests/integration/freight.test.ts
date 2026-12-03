@@ -1,11 +1,11 @@
-import { syncCargoVehicle } from '../../src/simulation/cargo';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { readyReason } from '../../src/simulation/freight';
-import type { GameState } from '../../src/shared/types';
+import type { CargoOrder, GameState } from '../../src/shared/types';
+import { finishOrders } from '../helpers/cargo';
 
 function until(s: GameState, done: () => boolean) {
   for (let i = 0; i < 50000 && !done(); i++) {
@@ -28,6 +28,14 @@ function until(s: GameState, done: () => boolean) {
       ' ' +
       s.consists.find((c) => c.id === 'uebergabe')?.status,
   ).toBe(true);
+}
+function reopen(s: GameState, o: CargoOrder) {
+  o.phase = 'pending';
+  o.remaining = o.duration;
+  s.vehicles[o.vehicleId].load = o.operation === 'load' ? 0 : o.amount;
+  s.vehicles[o.vehicleId].cargo = o.operation === 'load' ? 'Leer' : o.commodity;
+  s.vehicles[o.vehicleId].destination =
+    o.site === 'mine' ? 'Schotterwerk' : 'Sägewerk';
 }
 function clearWest(s: GameState) {
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
@@ -61,25 +69,15 @@ describe('automatische Übergabe mit G 8.1', () => {
         .every((o) => o.edgeId === 'g4'),
     ).toBe(true);
     expect(readyReason(s, delivered)).toContain('Wagenaufträge');
-    for (const o of s.orders.filter((o) =>
-      delivered.vehicleIds.includes(o.vehicleId),
-    )) {
-      o.phase = 'ready';
-      o.remaining = 0;
-      s.vehicles[o.vehicleId].load = o.amount;
-      syncCargoVehicle(s.vehicles[o.vehicleId], o);
-    }
+    finishOrders(s, delivered.vehicleIds);
     expect(readyReason(s, delivered)).toBeNull();
     const ids = s.consists.flatMap((c) => c.vehicleIds).sort();
     applyCommand(s, { type: 'readyFreight', consistId: delivered.id });
     const invalid = structuredClone(s),
-      invalidOrder = invalid.orders.find(
-        (o) => o.vehicleId === delivered.vehicleIds[0],
+      invalidOrder = invalid.orders.find((o) =>
+        delivered.vehicleIds.includes(o.vehicleId),
       )!;
-    invalidOrder.phase = 'pending';
-    invalidOrder.remaining = invalidOrder.duration;
-    invalid.vehicles[invalidOrder.vehicleId].load = 0;
-    syncCargoVehicle(invalid.vehicles[invalidOrder.vehicleId], invalidOrder);
+    reopen(invalid, invalidOrder);
     expect(() => validateSave(invalid)).toThrow('Abholzug enthält unfertige');
     const shunter = s.consists[0],
       parkedPath = structuredClone(shunter.path),
@@ -112,9 +110,13 @@ describe('automatische Übergabe mit G 8.1', () => {
     ).toBe(true);
     expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
     expect(new Set(ids).size).toBe(14);
+    const logs = s.economy.transports.find((t) => t.commodity === 'Rundholz')!;
+    expect(logs.delivered).toBe(36);
+    expect(logs.status).toBe('partial');
     expect(validateSave(s)).toEqual(s);
     expect(train.offstage).toBe('east');
     const firstIds = [...s.freight!.incomingIds];
+    applyCommand(s, { type: 'freightSchedule', enabled: true, interval: 1800 });
     until(s, () => s.freight!.visit === 2);
     expect(s.freight!.incomingIds.every((id) => !firstIds.includes(id))).toBe(
       true,
@@ -125,25 +127,25 @@ describe('automatische Übergabe mit G 8.1', () => {
         .vehicleIds.slice()
         .sort(),
     ).toEqual(firstIds.slice().sort());
-    expect(s.orders).toHaveLength(18);
+    expect(s.orders.every((o) => s.vehicles[o.vehicleId])).toBe(true);
     expect(Object.keys(s.vehicles)).toHaveLength(20);
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight!.phase === 'waiting');
     const second = s.consists.find((c) =>
       c.vehicleIds.includes(s.freight!.incomingIds[0]),
     )!;
-    for (const o of s.orders.filter((o) =>
-      second.vehicleIds.includes(o.vehicleId),
-    )) {
-      o.phase = 'ready';
-      o.remaining = 0;
-      s.vehicles[o.vehicleId].load = o.amount;
-      syncCargoVehicle(s.vehicles[o.vehicleId], o);
-    }
+    finishOrders(s, second.vehicleIds);
     applyCommand(s, { type: 'readyFreight', consistId: second.id });
     until(s, () => s.freight!.phase === 'complete');
     expect(s.freight!.history).toHaveLength(2);
-    expect(s.orders.filter((o) => o.phase === 'collected')).toHaveLength(12);
+    const departed = s.freight!.history.flatMap((h) => h.outboundIds);
+    expect(departed).toHaveLength(12);
+    expect(
+      s.orders
+        .filter((o) => departed.includes(o.vehicleId))
+        .every((o) => o.phase === 'collected'),
+    ).toBe(true);
+    expect(departed.every((id) => s.vehicles[id].load === 0)).toBe(true);
     expect(validateSave(s)).toEqual(s);
   });
   it('wartet auf gesperrte Hauptsignale und setzt nach Laden deterministisch fort', () => {

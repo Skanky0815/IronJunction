@@ -11,7 +11,7 @@
 
 ## Empfohlener nächster Schritt
 
-1. Warenwirtschaft mit Erlösen, Betriebskosten und Beständen auf den funktionierenden Wagenaufträgen (#5, #6).
+1. Erlöse und Betriebskosten auf der umgesetzten Warenwirtschaft (#6).
 
 ## GitHub-Backlog
 
@@ -25,7 +25,7 @@
 - ~~[Zugleistungen und Lokumläufe statt fest lokgebundener Dienste](https://github.com/Skanky0815/IronJunction/issues/27)~~ · erledigt
 - ~~[Weitere Wagenbauarten, Fahrzeugvarianten und Lokomotiven ergänzen](https://github.com/Skanky0815/IronJunction/issues/15)~~ · erledigt
 - [Durchfahrende Züge, Überholungen und Sonderverkehre](https://github.com/Skanky0815/IronJunction/issues/28) · umgesetzt, Abschluss prüfen
-- [Warenbestände, Produktion und bedarfsabhängige Wagenaufträge ergänzen](https://github.com/Skanky0815/IronJunction/issues/5) · Mittel
+- ~~[Warenbestände, Produktion und bedarfsabhängige Wagenaufträge ergänzen](https://github.com/Skanky0815/IronJunction/issues/5)~~ · erledigt
 - [Budget, Auftragsvergütung und laufende Betriebskosten einführen](https://github.com/Skanky0815/IronJunction/issues/6) · Mittel
 - [Fahrzeugbeschaffung, Wartungsintervalle und Werkstattkapazität ergänzen](https://github.com/Skanky0815/IronJunction/issues/7) · Mittel
 - [Mehrstufige Rangieraufträge als bearbeitbare Auftragsketten anbieten](https://github.com/Skanky0815/IronJunction/issues/8) · Mittel

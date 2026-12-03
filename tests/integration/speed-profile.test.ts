@@ -11,10 +11,12 @@ import {
   speedLimit,
 } from '../../src/simulation/speed-profile';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
+import { cancelNeighbourSupply } from '../helpers/cargo';
 
 it('fährt auf der Strecke mit vMax, im Bahnhof mit Gleis- und Weichengeschwindigkeit und rangiert höchstens mit 25 km/h', () => {
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  cancelNeighbourSupply(s);
   applyCommand(s, { type: 'requestFreight' });
   const max: Record<string, number> = {};
   for (let i = 0; i < 40000 && s.freight!.phase !== 'clearingWest'; i++) {

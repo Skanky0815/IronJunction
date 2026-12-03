@@ -1,5 +1,6 @@
 import { THROUGH_SERVICES } from './train-services';
-import { orderFor, syncCargoVehicle } from './cargo';
+import { syncCargoVehicle } from './cargo';
+import { departureReady, loadAtNeighbour } from './economy-wagons';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { consistLength, occupancy, COUPLER_GAP } from './track';
@@ -81,12 +82,12 @@ function prepareLocomotive(s: GameState, assignment: LocomotiveAssignment) {
 function loadVisitingFleet(s: GameState, visit: number) {
   const fleet = visitingFleet(s.vehicles, visit, s.seed);
   Object.assign(s.vehicles, fleet);
-  for (const v of Object.values(fleet)) {
-    const order = orderFor(v);
-    s.orders.push(order);
-    syncCargoVehicle(v, order);
-  }
+  for (const v of Object.values(fleet))
+    if (!loadAtNeighbour(s, v)) syncCargoVehicle(v, null);
   return Object.keys(fleet);
+}
+function loadedCount(s: GameState, ids: string[]) {
+  return ids.filter((id) => s.vehicles[id].load > 0).length;
 }
 function addTransferTrain(
   s: GameState,
@@ -123,7 +124,7 @@ function newFreightState(
     waitReason: '',
     visit,
     history: previous?.history ?? [],
-    enabled: previous?.enabled ?? true,
+    enabled: previous?.enabled ?? false,
     interval: previous?.interval ?? 1800,
     nextDue: s.time,
     availableAt: s.time,
@@ -153,7 +154,7 @@ export function requestFreight(
   s.freight = newFreightState(s, previous, visit, locomotive.id, incomingIds);
   emit(
     s,
-    `${locomotiveShort(s.vehicles[locomotive.id])} · Übergabe ${visit} mit sechs neuen Wagenaufträgen angefordert.`,
+    `${locomotiveShort(s.vehicles[locomotive.id])} · Übergabe ${visit} angefordert: ${loadedCount(s, incomingIds)} beladene, ${incomingIds.length - loadedCount(s, incomingIds)} leere Wagen.`,
     'success',
   );
 }
@@ -178,11 +179,7 @@ export function configureFreight(
 function compositionReason(s: GameState, c: Consist): string | null {
   if (c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive'))
     return 'Rangierlok abkuppeln und das Übergabegleis räumen.';
-  if (
-    c.vehicleIds.some(
-      (id) => !s.orders.some((o) => o.vehicleId === id && o.phase === 'ready'),
-    )
-  )
+  if (c.vehicleIds.some((id) => !departureReady(s, id)))
     return 'Wagenaufträge zuerst durch Beladen oder Entladen am richtigen Anschluss abschließen.';
   if (
     consistLength(s, c) +

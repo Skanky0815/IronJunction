@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Command, GameState, ServiceId } from '../../shared/types';
 import { classesFor } from '../../simulation/locomotive-classes';
 import { locomotiveChangeAllowed } from '../../simulation/locomotive-assignment';
@@ -44,6 +45,9 @@ export function LocomotiveSelect({
   );
 }
 
+const CHANGE_HINT =
+  'Lokwechsel zwischen zwei Fahrten außerhalb der Betriebsstelle.';
+
 export function AssignedLocomotive({
   state,
   command,
@@ -53,23 +57,24 @@ export function AssignedLocomotive({
   command: (c: Command) => void;
   service: ServiceId;
 }) {
-  const t = state[service]!;
+  const current = state.vehicles[state[service]!.locomotiveId].model;
+  const [model, setModel] = useState(current);
   const allowed = locomotiveChangeAllowed(state, service);
+  const submit = (e: { preventDefault: () => void }) => {
+    e.preventDefault();
+    command({ type: 'assignLocomotive', service, model });
+  };
   return (
-    <>
-      <LocomotiveSelect
-        service={service}
-        value={state.vehicles[t.locomotiveId].model}
-        disabled={!allowed}
-        onChange={(model) =>
-          command({ type: 'assignLocomotive', service, model })
-        }
-      />
-      {!allowed && (
-        <small className="subtle">
-          Lokwechsel zwischen zwei Fahrten außerhalb der Betriebsstelle.
-        </small>
-      )}
-    </>
+    <form className="locomotive-form" onSubmit={submit}>
+      <LocomotiveSelect service={service} value={model} onChange={setModel} />
+      <button
+        type="submit"
+        className="secondary"
+        disabled={!allowed || model === current}
+      >
+        Lok übernehmen
+      </button>
+      {!allowed && <small className="subtle">{CHANGE_HINT}</small>}
+    </form>
   );
 }

@@ -1,3 +1,6 @@
+import type { CargoOrder, Economy } from './economy-types';
+
+export type * from './economy-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
 export type Cubic = [Point, Point, Point, Point];
@@ -137,6 +140,7 @@ export type TimetableEntry = {
   plannedDeparture: number | null;
   arrival: number | null;
   departure: number | null;
+  stamped: number | null;
 };
 export type Timetable = {
   entries: TimetableEntry[];
@@ -231,17 +235,6 @@ export type FreightTraffic = {
   outboundIds?: string[];
   outboundEdge?: string;
 };
-export type CargoOrder = {
-  id: string;
-  vehicleId: string;
-  site: 'saw' | 'mine';
-  operation: 'load' | 'unload';
-  commodity: 'Holz' | 'Schotter' | 'Stückgut';
-  amount: number;
-  duration: number;
-  remaining: number;
-  phase: 'pending' | 'working' | 'ready' | 'collected';
-};
 export type PassengerTraffic = {
   enabled: boolean;
   interval: number;
@@ -313,13 +306,14 @@ export type GameState = {
   lineBlocks: LineBlockState[];
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
+  economy: Economy;
   freight?: FreightTraffic;
   express?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 32;
+  version: 33;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -347,9 +341,11 @@ export type Command =
       direction: 'inbound' | 'outbound';
     }
   | { type: 'cargo'; consistId: string }
+  | { type: 'cancelTransport'; transportId: string }
   | { type: 'requestFreight'; locomotiveModel?: string }
   | { type: 'assignLocomotive'; service: ServiceId; model: string }
   | { type: 'givePrecedence'; service: ServiceId }
+  | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';
@@ -381,10 +377,18 @@ export type Command =
 export type WorkerRequest =
   | { type: 'command'; command: Command }
   | { type: 'load'; state: unknown }
+  | { type: 'start'; fixedTimetable: boolean }
   | { type: 'snapshot' };
 export type WorkerResponse =
   { type: 'snapshot'; state: GameState } | { type: 'error'; message: string };
 export type Selection = {
-  kind: 'vehicle' | 'track' | 'switch' | 'interlocking' | 'crossing' | 'signal';
+  kind:
+    | 'vehicle'
+    | 'track'
+    | 'switch'
+    | 'interlocking'
+    | 'crossing'
+    | 'signal'
+    | 'industry';
   id: string;
 } | null;
