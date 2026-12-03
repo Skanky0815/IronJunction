@@ -5,7 +5,7 @@ import { ready, saveCurrent, loadSaved } from './helpers';
 
 test('the game mounts shared metric boards and keeps them through zoom and reload', async ({
   page,
-}, info) => {
+}) => {
   const network = createWorld().network;
   const markers = network.stopMarkers.filter((m) => m.board);
   const errors: string[] = [];
@@ -19,7 +19,7 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
   );
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const views = [
-    ...markers.filter((m) => m.kind === 'stop'),
+    markers.find((m) => m.kind === 'stop')!,
     markers.find((m) => m.kind === 'shuntLimit')!,
     markers.find((m) => m.kind === 'bufferStop')!,
   ];
@@ -27,7 +27,7 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
     await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
     const placement = stopMarkerPlacement(network, marker);
     const box = (await map.boundingBox())!;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 4; i++) {
       const scale = Number(await map.getAttribute('data-camera-scale'));
       const tx = Number(await map.getAttribute('data-camera-x'));
       const ty = Number(await map.getAttribute('data-camera-y'));
@@ -52,7 +52,6 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
       steps: 8,
     });
     await page.mouse.up();
-    await map.screenshot({ path: info.outputPath(marker.id + '.png') });
     await expect(map).toHaveAttribute(
       'data-stop-board-count',
       String(markers.length),

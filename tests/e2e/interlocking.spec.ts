@@ -518,9 +518,6 @@ test('interlocking shows track occupancy lamps with occupants and highlights the
   await expect(
     routeRegion(page).getByRole('button').filter({ hasText: 'A/SpW – Gl2' }),
   ).toHaveAttribute('title', /W01 − .*umlegen|W01 −, W02 − umlegen/);
-  await page.screenshot({
-    path: test.info().outputPath('track-detection.png'),
-  });
 });
 
 test('line block field in Bw shows permission and requests it from Westhafen (#2)', async ({

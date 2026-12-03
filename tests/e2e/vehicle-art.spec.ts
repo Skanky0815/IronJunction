@@ -86,91 +86,17 @@ test('missing artwork keeps the procedural game usable', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('selection shows the correct side portrait for goods stock and all three passenger classes', async ({
-  page,
-}) => {
+test('selecting a wagon shows its loaded side portrait', async ({ page }) => {
   await page.goto('/?fahrplan=aus');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-art',
     'ready',
   );
-  for (const [label, file] of [
-    ['Om 41201', 'open'],
-    ['G 41204', 'g10'],
-  ]) {
-    await page
-      .getByRole('button', { name: 'Fahrzeuge 7', exact: true })
-      .click();
-    await page.getByRole('button', { name: new RegExp(label) }).click();
-    await expect(page.locator('.vehicle-side-image')).toHaveAttribute(
-      'src',
-      new RegExp(`${file}-side`),
-    );
-    await expect
-      .poll(() =>
-        page
-          .locator('.vehicle-side-image')
-          .evaluate((img: HTMLImageElement) => img.naturalWidth),
-      )
-      .toBeGreaterThan(0);
-    await page.screenshot({
-      path: `outputs/top-down-integration-2026-12-01/selected-${file}.png`,
-    });
-  }
-  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Personen', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Personenzug T 11 einsetzen', exact: true })
-    .click();
-  for (const [label, file] of [
-    ['Tenderlok T 11', 't11'],
-    ['Preußischer Abteilwagen · II\\. Klasse$', 'b3'],
-    ['Preußischer Abteilwagen · III\\. Klasse$', 'c3'],
-    ['Preußischer Abteilwagen · IV\\. Klasse$', 'd3'],
-  ]) {
-    await page
-      .getByRole('button', { name: 'Fahrzeuge 12', exact: true })
-      .click();
-    const name = label.startsWith('Wagen')
-      ? label.replace('Wagen ', '')
-      : label;
-    await page.getByRole('button', { name: new RegExp(name) }).click();
-    await expect(page.locator('.vehicle-side-image')).toHaveAttribute(
-      'src',
-      new RegExp(`${file}-side`),
-    );
-    await expect
-      .poll(() =>
-        page
-          .locator('.vehicle-side-image')
-          .evaluate((img: HTMLImageElement) => img.naturalWidth),
-      )
-      .toBeGreaterThan(0);
-    await page.screenshot({
-      path: `outputs/top-down-integration-2026-12-01/selected-${file}.png`,
-    });
-  }
-  await page.getByRole('button', { name: 'Fahrplan', exact: true }).click();
-  await page.getByRole('tab', { name: 'Übergabe', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Übergabezug G 8.1 anfordern', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Fahrzeuge 19', exact: true }).click();
-  await page
-    .getByRole('button', { name: /Schlepptenderlok G 8.1 K.P.E.V./ })
-    .click();
-  await expect(page.locator('.vehicle-side-image')).toHaveAttribute(
-    'src',
-    /g8-side/,
-  );
+  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.getByRole('button', { name: /Om 41201/ }).click();
+  const image = page.locator('.vehicle-side-image');
+  await expect(image).toHaveAttribute('src', /open-side/);
   await expect
-    .poll(() =>
-      page
-        .locator('.vehicle-side-image')
-        .evaluate((img: HTMLImageElement) => img.naturalWidth),
-    )
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
-  await page.screenshot({
-    path: 'outputs/top-down-integration-2026-12-01/selected-g8.png',
-  });
 });

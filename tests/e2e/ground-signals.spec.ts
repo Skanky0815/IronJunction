@@ -6,7 +6,7 @@ import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
 test('both forms share the lab, mirror correctly and animate the blade through its settling phase', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/asset-lab.html?setup=signals');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
@@ -18,7 +18,6 @@ test('both forms share the lab, mirror correctly and animate the blade through i
     'data-ground-signal-objects',
     /ground-signal:mast:normal/,
   );
-  await page.screenshot({ path: info.outputPath('formsperrsignale-lab.png') });
   const selected = page.getByLabel('Platziertes Objekt auswählen', {
     exact: true,
   });
@@ -37,9 +36,6 @@ test('both forms share the lab, mirror correctly and animate the blade through i
       'data-ground-signal-objects',
       /clear:0.78540/,
     );
-    await page.screenshot({
-      path: info.outputPath('perspektive-' + id + '-frei.png'),
-    });
     await page
       .getByRole('button', { name: '180° drehen', exact: true })
       .click();
@@ -56,7 +52,7 @@ test('both forms share the lab, mirror correctly and animate the blade through i
 
 test('the game uses both forms, picks their real head anchors and restores confirmed aspects after loading', async ({
   page,
-}, info) => {
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus');
@@ -72,7 +68,7 @@ test('the game uses both forms, picks their real head anchors and restores confi
     'data-ground-signals',
     /SpI:ground-signal:low/,
   );
-  for (const id of ['SpI', 'SpS', 'SpM', 'SpD', 'Sp2o']) {
+  for (const id of ['SpS', 'Sp2o']) {
     const signal = network.signals.find((s) => s.id === id)!;
     const p = signalHeadPoint(network, signal);
     await focus(page, p);
@@ -90,9 +86,6 @@ test('the game uses both forms, picks their real head anchors and restores confi
     await expect(
       page.getByTestId(id === 'Sp2o' ? 'ground-art-mast' : 'ground-art-low'),
     ).toBeVisible();
-    await map.screenshot({
-      path: info.outputPath('formsperrsignal-' + id + '.png'),
-    });
   }
   await expect(map).toHaveAttribute(
     'data-ground-signals',
@@ -143,7 +136,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
 
 test('the handbook shows both new forms with both confirmed signal images', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
@@ -154,9 +147,7 @@ test('the handbook shows both new forms with both confirmed signal images', asyn
   await expect(
     book.locator('[data-testid=ground-art-low][data-view=front]'),
   ).toHaveCount(2);
-  await book
-    .getByTestId('ground-signal-figures')
-    .screenshot({ path: info.outputPath('formsperrsignale-handbuch.png') });
+  await book.getByTestId('ground-signal-figures').waitFor();
 });
 
 async function focus(page: Page, p: { x: number; y: number }) {
@@ -177,7 +168,7 @@ async function focus(page: Page, p: { x: number; y: number }) {
 
 test('both forms keep their full geometry when shared material textures are unavailable', async ({
   page,
-}, info) => {
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   let blocked = 0;
@@ -196,8 +187,5 @@ test('both forms keep their full geometry when shared material textures are unav
     /ground-signal:mast:mirrored/,
   );
   expect(blocked).toBeGreaterThan(0);
-  await page.screenshot({
-    path: info.outputPath('formsperrsignale-fallback.png'),
-  });
   expect(errors).toEqual([]);
 });

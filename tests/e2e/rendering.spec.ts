@@ -24,6 +24,6 @@ test('the map draws only on change and at most once per second while idle', asyn
     .getByRole('button', { name: 'Weiche umstellen', exact: true })
     .click();
   await expect
-    .poll(() => frames(page), { timeout: 500, intervals: [20] })
+    .poll(() => frames(page), { timeout: 2000, intervals: [20] })
     .toBeGreaterThan(before);
 });

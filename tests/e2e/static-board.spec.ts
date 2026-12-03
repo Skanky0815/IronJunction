@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { Download, Page } from '@playwright/test';
 test('board drafts share the lab and export transparent metric WebP in both directions', async ({
   page,
-}, info) => {
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/asset-lab.html?setup=boards');
@@ -18,15 +18,6 @@ test('board drafts share the lab and export transparent metric WebP in both dire
     box = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: box.width - 20, y: 25 } });
   await page.getByLabel('Objekt suchen', { exact: true }).click();
-  await page.screenshot({
-    path: info.outputPath('tafeln-abnahme.png'),
-    clip: {
-      x: box.x + (box.width - 736) / 2,
-      y: box.y + box.height / 2 - 235,
-      width: 736,
-      height: 512,
-    },
-  });
   await page
     .getByLabel('Objekt suchen', { exact: true })
     .fill('Tafeln · Entwurf · H-Halttafel');
@@ -137,7 +128,7 @@ async function expectVisibleWebP(page: Page, file: Download) {
 
 test('handbook shows front-facing markers without depending on material images', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
@@ -148,7 +139,7 @@ test('handbook shows front-facing markers without depending on material images',
   await book
     .locator('.hb-figures')
     .filter({ has: page.getByTestId('handbook-marker-stop') })
-    .screenshot({ path: info.outputPath('handbook-markers.png') });
+    .waitFor();
   await page.route(/\/(stop|shuntLimit|halt)-detail[^/]*\.webp/, (route) =>
     route.abort(),
   );

@@ -5,7 +5,7 @@ import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 test('approved main signals share the lab with both directions and the delayed two-arm timeline', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/asset-lab.html?setup=main-signals');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
@@ -26,11 +26,10 @@ test('approved main signals share the lab with both directions and the delayed t
   await expect(
     page.getByRole('button', { name: 'Abspielen', exact: true }),
   ).toBeVisible();
-  await page.screenshot({ path: info.outputPath('hauptsignale-lab.png') });
 });
 test('one- and two-arm main signals are drawn, clickable at their projected head and stable after loading', async ({
   page,
-}, info) => {
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus');
@@ -64,9 +63,6 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
       'data-arms',
       id === 'A' ? '2' : '1',
     );
-    await map.screenshot({
-      path: info.outputPath('hauptsignal-' + id + '.png'),
-    });
   }
   await saveCurrent(page);
   await page.reload();
@@ -79,7 +75,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
 });
 test('the handbook uses the shared main signal geometry for all three aspects', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
@@ -92,7 +88,7 @@ test('the handbook uses the shared main signal geometry for all three aspects', 
   await book
     .locator('.hb-figures')
     .filter({ has: page.getByTestId('main-signal-art') })
-    .screenshot({ path: info.outputPath('hauptsignale-handbuch.png') });
+    .waitFor();
 });
 async function focus(page: Page, p: { x: number; y: number }) {
   await page
