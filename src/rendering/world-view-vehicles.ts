@@ -1,5 +1,6 @@
-import { Container, Graphics } from 'pixi.js';
+import type { Container, Graphics } from 'pixi.js';
 import type { GameState, Point, Vehicle } from '../shared/types';
+import type { DisplayPool } from './display-pool';
 import { drawVehicleArtwork } from './vehicle-art';
 import type { VehicleArtwork } from './vehicle-art';
 import {
@@ -16,7 +17,7 @@ import type { FrameDraw } from './world-view-overlays';
 
 type Pose = ReturnType<typeof coupledArtworkPoses>[number];
 type VehicleLayer = {
-  dynamic: Container;
+  pool: DisplayPool<Container>;
   artwork: VehicleArtwork | null;
 };
 
@@ -41,34 +42,60 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
         props.selection?.kind === 'vehicle' &&
         props.selection.id === v.id;
     if (selected) selectionFrameCount++;
-    if (addVehicleArtwork(layer, v, selected, pose)) artworkCount++;
-    else layer.dynamic.addChild(drawFallbackVehicle(v, selected, pose));
+    if (placeVehicle(layer, v, selected, pose)) artworkCount++;
   }
   return { poses, artworkCount, selectionFrameCount };
 }
 
-function addVehicleArtwork(
-  { dynamic, artwork }: VehicleLayer,
+function appearanceKey(v: Vehicle, selected: boolean, pose: ArtworkPose) {
+  return [
+    v.model,
+    v.kind,
+    v.length,
+    v.load,
+    v.capacity,
+    v.cargo,
+    v.weathering,
+    v.brakeCab,
+    v.facing,
+    selected,
+    pose.frontExtension ?? 0,
+    pose.rearExtension ?? 0,
+  ].join('|');
+}
+
+function placeVehicle(
+  { pool, artwork }: VehicleLayer,
   v: Vehicle,
   selected: boolean,
   pose: ArtworkPose,
 ) {
-  const car = drawVehicleArtwork(v, selected, artwork, pose);
-  if (!car) return false;
+  const art = !!artwork && !!vehicleArtKey(v);
+  const key = `${art}|${appearanceKey(v, selected, pose)}`;
+  const car = pool.take(
+    v.id,
+    key,
+    () =>
+      drawVehicleArtwork(v, selected, artwork, pose) ??
+      drawFallbackVehicle(v, selected, pose),
+  );
   car.position.set(pose.x, pose.y);
+  if (!art) {
+    car.rotation = pose.angle;
+    return false;
+  }
   const transform = uprightArtworkTransform(pose.angle);
   car.rotation = transform.rotation;
   car.scale.x = transform.scaleX;
-  dynamic.addChild(car);
   return true;
 }
 
 export function drawLamps(
+  lamps: Graphics,
   s: GameState,
   poses: Pose[],
   artwork: VehicleArtwork | null,
 ) {
-  const lamps = new Graphics();
   for (const pose of poses) {
     const vehicle = s.vehicles[pose.id];
     if (pose.offstage || vehicle.kind !== 'locomotive') continue;
@@ -85,7 +112,6 @@ export function drawLamps(
       lamps.circle(p.x, p.y, 0.12).fill(0xffedb5);
     }
   }
-  return lamps;
 }
 
 function lampPoints(vehicle: Vehicle, pose: Pose, mode: string): Point[] {

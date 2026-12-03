@@ -1,5 +1,6 @@
-import { Graphics } from 'pixi.js';
 import type { GameState } from '../shared/types';
+import { createDynamicScene } from './display-pool';
+import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
@@ -58,6 +59,7 @@ export function createFrameRenderer(
 ) {
   const { app, element, layers } = ctx;
   const interpolator = new SnapshotInterpolator();
+  const scene = createDynamicScene(layers.dynamic);
   let last: FrameKey | null = null;
   return () => {
     const props = ctx.props.current;
@@ -76,33 +78,40 @@ export function createFrameRenderer(
     if (sameFrame(last, key)) return;
     last = key;
     const scale = camera.view.scale;
-    drawDynamicLayer(ctx, beginFrame(ctx, { s, props, scale, runs }));
+    const frame = beginFrame(ctx, scene, { s, props, scale, runs });
+    drawDynamicLayer(ctx, scene, frame);
   };
 }
 
 function beginFrame(
   { element, layers }: WorldContext,
+  { g, lamps }: DynamicScene,
   frame: Omit<FrameDraw, 'g' | 'element' | 'wireHighlights'>,
 ): FrameDraw {
   layers.wireHighlights.clear();
-  layers.dynamic.removeChildren().forEach((x) => x.destroy({ children: true }));
-  const g = new Graphics();
-  layers.dynamic.addChild(g);
+  g.clear();
+  lamps.clear();
   return { ...frame, g, element, wireHighlights: layers.wireHighlights };
 }
 
-function drawDynamicLayer(ctx: WorldContext, frame: FrameDraw) {
-  const { element, layers } = ctx;
+function drawDynamicLayer(
+  ctx: WorldContext,
+  scene: DynamicScene,
+  frame: FrameDraw,
+) {
+  const { element } = ctx;
   const artwork = ctx.artwork.vehicles;
   drawTrackOverlays(frame);
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
   drawJourneyTarget(frame);
-  const vehicles = drawVehicles(frame, { dynamic: layers.dynamic, artwork });
+  const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork });
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
-  layers.dynamic.addChild(drawLamps(frame.s, vehicles.poses, artwork));
-  drawTrainNumbers(frame, vehicles.poses, layers.dynamic);
+  drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
+  drawTrainNumbers(frame, vehicles.poses, scene.plates);
+  scene.vehicles.sweep();
+  scene.plates.sweep();
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
 }

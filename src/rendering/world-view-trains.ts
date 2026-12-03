@@ -1,5 +1,6 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Consist } from '../shared/types';
+import type { DisplayPool } from './display-pool';
 import { trainLabel } from '../simulation/train-numbers';
 import type { ArtworkPose } from './vehicle-art-layout';
 import type { FrameDraw } from './world-view-overlays';
@@ -15,7 +16,7 @@ function visibleTrains(frame: FrameDraw) {
   );
 }
 
-function trainPlate(label: string, scale: number) {
+function trainPlate(label: string) {
   const plate = new Container();
   const text = new Text({
     text: label,
@@ -37,23 +38,22 @@ function trainPlate(label: string, scale: number) {
       .stroke({ color: PLATE_RIM, width: 1 }),
     text,
   );
-  plate.scale.set(1 / scale);
   return plate;
 }
 
 export function drawTrainNumbers(
   frame: FrameDraw,
   poses: ArtworkPose[],
-  layer: Container,
+  pool: DisplayPool<Container>,
 ) {
   const labels: string[] = [];
   for (const c of visibleTrains(frame)) {
     const head = poses.find((p) => p.id === c.vehicleIds[0]);
     if (!head) continue;
     const label = trainLabel(c.train);
-    const plate = trainPlate(label, frame.scale);
+    const plate = pool.take(c.id, label, () => trainPlate(label));
+    plate.scale.set(1 / frame.scale);
     plate.position.set(head.x, head.y - 14 / frame.scale);
-    layer.addChild(plate);
     labels.push(label);
   }
   frame.element.dataset.trainNumbers = labels.join(',');
