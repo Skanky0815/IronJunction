@@ -1,3 +1,5 @@
+import { drawSemaphoreSignal } from './semaphore-scene';
+import { createSemaphorePreview } from './semaphore-drawing';
 import { createGroundSignalPreview } from './ground-signal-preview';
 import { groundSignalVariant } from './ground-signal-model';
 import { Container, Graphics } from 'pixi.js';
@@ -24,19 +26,38 @@ export function drawSignals(
         drawGroundSignal(s, signal, container, drawing, dt, options) || changed;
       continue;
     }
-    const aspect = signalAspect(s, signal.id),
-      clear = aspect !== 'halt';
-    const targets = signalTargetAngles(signal, aspect, clear);
-    const fresh = !drawing.has(signal.id);
-    const cached = cachedSignal(drawing, container, signal.id, targets);
-    const next = cached.angles.map((a, i) => advanceAngle(a, targets[i], dt));
-    const moved = next.some((a, i) => Math.abs(a - cached.angles[i]) > 1e-9);
-    cached.angles = next;
-    if (!fresh && !moved && !selection) continue;
-    changed = true;
-    paintSignal(s, signal, cached, { clear, selection });
+    if (signal.kind === 'semaphore') {
+      changed =
+        drawSemaphoreSignal(s, signal, container, drawing, dt, options) ||
+        changed;
+      continue;
+    }
+    changed =
+      drawDistantScene(s, signal, container, selection, drawing, dt) || changed;
   }
   return changed;
+}
+
+function drawDistantScene(
+  s: GameState,
+  signal: Signal,
+  container: Container,
+  selection: Selection,
+  drawing: SignalDrawing,
+  dt: number,
+) {
+  const aspect = signalAspect(s, signal.id),
+    clear = aspect !== 'halt';
+  const targets = signalTargetAngles(signal, aspect, clear);
+  const fresh = !drawing.has(signal.id);
+  const cached = cachedSignal(drawing, container, signal.id, targets);
+  const next = cached.angles.map((a, i) => advanceAngle(a, targets[i], dt));
+  const moved = next.some((a, i) => Math.abs(a - cached.angles[i]) > 1e-9);
+  cached.angles = next;
+  if (!fresh && !moved && !selection) return false;
+
+  paintSignal(s, signal, cached, { clear, selection });
+  return true;
 }
 
 function paintSignal(
@@ -51,8 +72,6 @@ function paintSignal(
   if (selection?.kind === 'signal' && selection.id === signal.id)
     g.roundRect(-2, -9, 8, 10, 1).stroke({ color: 0xf5d17f, width: 0.3 });
   if (signal.kind === 'distant') drawDistantSignal(g, angles, clear);
-  else if (signal.kind === 'semaphore')
-    drawSemaphore(g, angles, signal.arms ?? 2);
 }
 
 function cachedSignal(
@@ -105,43 +124,33 @@ function drawDistantSignal(g: Graphics, angles: number[], clear: boolean) {
   g.circle(1.35, -6.2, 0.17).fill(clear ? 0x6e9660 : 0xbfa14b);
 }
 
-function drawSemaphore(g: Graphics, angles: number[], arms: number) {
-  g.moveTo(-0.25, 0)
-    .lineTo(-0.25, -8)
-    .lineTo(0.25, -8)
-    .lineTo(0.25, 0)
-    .stroke({ color: 0x536d58, width: 0.22 });
-  for (let y = -7.5; y < 0; y += 1)
-    g.moveTo(-0.25, y)
-      .lineTo(0.25, y + 0.8)
-      .stroke({ color: 0x6f8268, width: 0.12 });
-  for (let i = 0; i < arms; i++) {
-    const angle = angles[i],
-      y = -7.5 + i * 2.2,
-      x = 3.3 * Math.cos(angle),
-      dy = 3.3 * Math.sin(angle);
-    g.moveTo(0, y)
-      .lineTo(x, y + dy)
-      .stroke({ color: 0xa14e3a, width: 0.65 });
-    g.moveTo(0, y)
-      .lineTo(x, y + dy)
-      .stroke({ color: 0xf5eed8, width: 0.32 });
-    g.circle(x, y + dy, 0.25).fill(0xf5eed8);
-  }
-  g.circle(-0.2, -6.2, 0.35).fill(0x334a36);
-}
-
 export function createSignalPreview(
   signal: Signal,
   aspect: 'halt' | 'proceed' | 'diverging' = 'halt',
   transition?: { from: 'halt' | 'proceed' | 'diverging'; progress: number },
 ) {
+  if (signal.kind === 'semaphore')
+    return createSemaphorePreview(
+      signal.arms ?? 2,
+      aspect,
+      transition?.progress ?? null,
+      -Math.PI / 8,
+      false,
+      {},
+    );
   if (signal.kind === 'ground')
     return createGroundSignalPreview(
       groundSignalVariant(signal),
       aspect !== 'halt',
       transition?.progress ?? null,
     );
+  return distantPreview(signal, aspect, transition);
+}
+function distantPreview(
+  signal: Signal,
+  aspect: 'halt' | 'proceed' | 'diverging',
+  transition?: { from: 'halt' | 'proceed' | 'diverging'; progress: number },
+) {
   const g = new Graphics(),
     clear = aspect !== 'halt',
     targets = signalTargetAngles(signal, aspect, clear);
@@ -155,8 +164,6 @@ export function createSignalPreview(
     (target, i) => from[i] + (target - from[i]) * progress,
   );
   if (signal.kind === 'distant') drawDistantSignal(g, angles, clear);
-  else if (signal.kind === 'semaphore')
-    drawSemaphore(g, angles, signal.arms ?? 2);
 
   return g;
 }

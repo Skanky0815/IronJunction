@@ -169,6 +169,10 @@ test('historical signal control blocks departure and follows reserved route', as
   await expect(page.locator('.historic-signal')).toContainText(
     '8a · Fahrt frei',
   );
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-main-signals',
+    /A:semaphore:2:mirrored:proceed:settled/,
+  );
   await expect(
     page.getByRole('button', { name: 'Signal sperren', exact: true }),
   ).toBeDisabled();

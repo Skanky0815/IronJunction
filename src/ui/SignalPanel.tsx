@@ -1,4 +1,7 @@
-import { groundSignalPlacement } from '../rendering/signal-placement';
+import {
+  groundSignalPlacement,
+  mainSignalPlacement,
+} from '../rendering/signal-placement';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../shared/types';
@@ -36,10 +39,31 @@ function SignalGraphic({
   const aspect = signalAspect(state, signal.id),
     clear = aspect !== 'halt';
   if (signal.kind === 'semaphore')
-    return <SemaphoreGraphic signal={signal} clear={clear} aspect={aspect} />;
+    return <MainSignalGraphic state={state} signal={signal} aspect={aspect} />;
   if (signal.kind === 'distant') return <DistantGraphic clear={clear} />;
   const { mirrored } = groundSignalPlacement(state.network, signal);
   return <GroundGraphic clear={clear} signal={signal} mirrored={mirrored} />;
+}
+
+function MainSignalGraphic({
+  state,
+  signal,
+  aspect,
+}: {
+  state: GameState;
+  signal: Signal;
+  aspect: ReturnType<typeof signalAspect>;
+}) {
+  const placement = mainSignalPlacement(state.network, signal);
+  return (
+    <SemaphoreGraphic
+      signal={signal}
+      clear={aspect !== 'halt'}
+      aspect={aspect}
+      yaw={placement.yaw}
+      mirrored={placement.mirrored}
+    />
+  );
 }
 
 export function SignalPreview({

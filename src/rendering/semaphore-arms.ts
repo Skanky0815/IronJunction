@@ -4,15 +4,15 @@ import {
   signalPart,
   SEMAPHORE_PIVOTS,
   SEMAPHORE_LAMP,
-} from './semaphore-draft-model';
-import type { SemaphoreAspect } from './semaphore-draft-model';
+} from './semaphore-model';
+import type { SemaphoreAspect } from './semaphore-model';
 import {
   groundSignalAngle,
   GROUND_SIGNAL_DURATION,
 } from './ground-signal-motion';
 export const SEMAPHORE_LOWER_DELAY = 0.2;
-export const SEMAPHORE_DRAFT_DURATION =
-  GROUND_SIGNAL_DURATION + SEMAPHORE_LOWER_DELAY;
+export const SEMAPHORE_DURATION =
+  Math.round((GROUND_SIGNAL_DURATION + SEMAPHORE_LOWER_DELAY) * 100) / 100;
 export function semaphoreArmAngles(
   arms: 1 | 2,
   aspect: SemaphoreAspect,
@@ -57,19 +57,16 @@ function rotated(
 function armShapes(height: number, angle: number): Part['shapes'] {
   return [
     ...armRails(height, angle),
-    ...Array.from({ length: 9 }, (_, i) =>
-      armRectangle(
-        height,
-        angle,
-        0.08 + i * 0.185,
-        -0.105,
-        0.043,
-        0.21,
-        0xe5dfcf,
-      ),
-    ),
-    disc(height, angle, 1.78, 0, 0.275, 0x9d4435, 0.31),
-    disc(height, angle, 1.78, 0, 0.215, 0xe6e0d0, 0.315),
+    ...armWebs(height, angle),
+    ...endDiscShapes(height, angle),
+    disc(height, angle, 0, 0, 0.12, 0x53594e, 0.325),
+    disc(height, angle, 0, 0, 0.047, 0xc0b7a0, 0.33),
+  ];
+}
+function endDiscShapes(height: number, angle: number): Part['shapes'] {
+  return [
+    ...endDiscRim(height, angle),
+    disc(height, angle, 1.78, 0, 0.225, 0xe6e0d0, 0.315),
     ...Array.from({ length: 10 }, (_, i) =>
       disc(
         height,
@@ -81,9 +78,40 @@ function armShapes(height: number, angle: number): Part['shapes'] {
         0.32,
       ),
     ),
-    disc(height, angle, 0, 0, 0.12, 0x53594e, 0.325),
-    disc(height, angle, 0, 0, 0.047, 0xc0b7a0, 0.33),
   ];
+}
+function endDiscRim(height: number, angle: number): Part['shapes'] {
+  const rim = (radius: number, i: number) =>
+    rotated(
+      1.78 + radius * Math.cos((i * Math.PI) / 12),
+      radius * Math.sin((i * Math.PI) / 12),
+      height,
+      angle,
+      0.315,
+    );
+  return Array.from({ length: 24 }, (_, i) => ({
+    kind: 'surface' as const,
+    color: 0x9d4435,
+    points: [
+      rim(0.275, i),
+      rim(0.275, i + 1),
+      rim(0.225, i + 1),
+      rim(0.225, i),
+    ],
+  }));
+}
+function armWebs(height: number, angle: number): Part['shapes'] {
+  return Array.from({ length: 9 }, (_, i) =>
+    armRectangle(
+      height,
+      angle,
+      0.08 + i * 0.185,
+      -0.105,
+      0.043,
+      0.21,
+      0xe5dfcf,
+    ),
+  );
 }
 function armRails(height: number, angle: number): Part['shapes'] {
   return [-1, 1].flatMap((side) => [

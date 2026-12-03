@@ -208,7 +208,7 @@ test('animation controls follow the selected object and preserve individual prev
   await expect(page.locator('#preview-state option')).toHaveCount(3);
   await page.locator('#preview-state').selectOption('diverging');
   await expect(page.locator('#phase')).toContainText('Hp 2');
-  await expect(page.locator('#time')).toHaveAttribute('max', '1');
+  await expect(page.locator('#time')).toHaveAttribute('max', '1.5');
   await page.getByRole('button', { name: 'Abspielen', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Pausieren', exact: true }),

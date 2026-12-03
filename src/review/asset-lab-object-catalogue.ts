@@ -1,8 +1,8 @@
 import type { Definition } from './asset-lab-catalogue';
 type Kind = NonNullable<Definition['object']>['type'];
 const signalRows = [
-  ['semaphore1', 'Hauptsignal · Entwurf · einflügelig'],
-  ['semaphore2', 'Hauptsignal · Entwurf · zweiflügelig'],
+  ['semaphore1', 'Hauptsignal · einflügelig'],
+  ['semaphore2', 'Hauptsignal · zweiflügelig'],
   ['ground', 'Gleissperrsignal'],
   ['groundLow', 'Formsperrsignal · Zwerg'],
   ['groundMast', 'Formsperrsignal · Mast'],

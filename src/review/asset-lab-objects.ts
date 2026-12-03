@@ -1,4 +1,4 @@
-import { createSemaphoreDraft } from '../rendering/semaphore-draft-drawing';
+import { createSemaphorePreview } from '../rendering/semaphore-drawing';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { boardDisplayYaw } from '../rendering/static-board-model';
 import { drawBoardObject } from './asset-lab-boards';
@@ -202,7 +202,7 @@ function drawSemaphoreDraft(
   angle: number,
   view: LabView,
 ) {
-  const drawing = createSemaphoreDraft(
+  const drawing = createSemaphorePreview(
     variant === 'semaphore1' ? 1 : 2,
     preview.value === 'proceed' || preview.value === 'diverging'
       ? preview.value

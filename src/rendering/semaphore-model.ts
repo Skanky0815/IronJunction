@@ -1,6 +1,8 @@
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part, Box, Vec3 } from './modular/assembly';
 export type SemaphoreAspect = 'halt' | 'proceed' | 'diverging';
+export const semaphoreAspect = (aspect: string): SemaphoreAspect =>
+  aspect === 'halt' ? 'halt' : aspect === 'diverging' ? 'diverging' : 'proceed';
 export const SEMAPHORE_PIVOTS = [8.6, 6.65];
 export const SEMAPHORE_LAMP = { x: 0.35, z: -0.24 };
 const BLACK = 0x292d29,
@@ -24,19 +26,7 @@ export const turnSignalParts = (parts: Part[], yaw: number) =>
   }));
 export function semaphoreStructure(arms: 1 | 2): Part[] {
   return [
-    signalPart(
-      'foundation',
-      [
-        signalBox(
-          point(-0.4, -0.36, 0),
-          point(0.8, 0.72, 0.16),
-          0x938e7d,
-          'stone',
-        ),
-        signalBox(point(-0.28, -0.24, 0.16), point(0.56, 0.48, 0.09), BLACK),
-      ],
-      { ground: point() },
-    ),
+    foundationPart(),
     signalPart('lattice-mast', mastShapes(), {
       upperPivot: point(0, 0.2, SEMAPHORE_PIVOTS[0]),
       lowerPivot: point(0, 0.2, SEMAPHORE_PIVOTS[1]),
@@ -55,6 +45,21 @@ export function semaphoreStructure(arms: 1 | 2): Part[] {
     ),
   ];
 }
+function foundationPart() {
+  return signalPart(
+    'foundation',
+    [
+      signalBox(
+        point(-0.4, -0.36, 0),
+        point(0.8, 0.72, 0.16),
+        0x938e7d,
+        'stone',
+      ),
+      signalBox(point(-0.28, -0.24, 0.16), point(0.56, 0.48, 0.09), BLACK),
+    ],
+    { ground: point() },
+  );
+}
 function mastShapes(): Part['shapes'] {
   const shapes: Part['shapes'] = [];
   for (let i = 0; i < 9; i++) {
@@ -62,36 +67,34 @@ function mastShapes(): Part['shapes'] {
       width = 0.19 - i * 0.011,
       color = i % 2 ? BLACK : WHITE,
       height = Math.min(0.98, 8.7 - z);
-    for (const side of [-1, 1]) {
-      shapes.push(
-        signalBox(
-          point(side * width - 0.022, -0.09, z),
-          point(0.044, 0.18, height),
-          color,
-        ),
-      );
-
-      if (side === 1)
-        shapes.push(
-          signalBox(
-            point(-width, 0.085, z + height - 0.06),
-            point(width * 2, 0.025, 0.032),
-            color,
-          ),
-        );
-    }
-    shapes.push(
-      brace(-width, width, 0.095, z + 0.07, z + height - 0.07, color),
-    );
-    shapes.push(
-      brace(width, -width, 0.095, z + 0.07, z + height - 0.07, color),
-    );
-    shapes.push(
-      brace(width, -width, -0.095, z + 0.07, z + height - 0.07, color),
-    );
+    shapes.push(...mastSegment(z, width, height, color));
   }
 
   return shapes;
+}
+function mastSegment(
+  z: number,
+  width: number,
+  height: number,
+  color: number,
+): Part['shapes'] {
+  return [
+    ...[-1, 1].map((side) =>
+      signalBox(
+        point(side * width - 0.022, -0.09, z),
+        point(0.044, 0.18, height),
+        color,
+      ),
+    ),
+    signalBox(
+      point(-width, 0.085, z + height - 0.06),
+      point(width * 2, 0.025, 0.032),
+      color,
+    ),
+    brace(-width, width, 0.095, z + 0.07, z + height - 0.07, color),
+    brace(width, -width, 0.095, z + 0.07, z + height - 0.07, color),
+    brace(width, -width, -0.095, z + 0.07, z + height - 0.07, color),
+  ];
 }
 function mastCapShapes(): Part['shapes'] {
   const base = [

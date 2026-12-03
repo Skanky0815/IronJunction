@@ -1,3 +1,4 @@
+import type { SemaphoreDrawing } from './semaphore-scene';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Signal } from '../shared/types';
@@ -22,6 +23,7 @@ export type SignalGraphic = {
   graphic: Graphics;
   angles: number[];
   ground?: Ground;
+  semaphore?: SemaphoreDrawing;
 };
 export type SignalDrawing = Map<string, SignalGraphic>;
 export type SignalOptions = {

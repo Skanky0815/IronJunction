@@ -1,4 +1,4 @@
-import { SEMAPHORE_DRAFT_DURATION } from '../rendering/semaphore-draft-arms';
+import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
@@ -58,7 +58,7 @@ function signalSpec(variant: string): PreviewSpec {
     title: 'Signal testen',
     duration:
       variant === 'semaphore2'
-        ? SEMAPHORE_DRAFT_DURATION
+        ? SEMAPHORE_DURATION
         : variant.startsWith('ground') || variant.startsWith('semaphore')
           ? 1.3
           : 1,

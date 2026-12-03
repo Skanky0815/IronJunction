@@ -281,6 +281,7 @@ function publishDrawn(view: LabView) {
   dataset.scenery = drawnLabels(view.below, 'scenery:');
   dataset.vehicles = drawnLabels(view.cars, 'vehicle:');
   dataset.groundSignalObjects = drawnLabels(view.below, 'ground-signal:');
+  dataset.mainSignalObjects = drawnLabels(view.below, 'semaphore:');
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {

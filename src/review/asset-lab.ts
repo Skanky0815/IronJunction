@@ -75,6 +75,17 @@ function labLayers(app: Application) {
   return { world, bed, below, cars, above, marks };
 }
 
+function labZoom() {
+  return mainSignalsSetup()
+    ? mainSignalZoom()
+    : signalsSetup()
+      ? 40
+      : bannerSetup()
+        ? 18
+        : groundSetup() || boardsSetup()
+          ? 32
+          : 24;
+}
 function initialState(): LabState {
   const assets = loadAssets();
   return {
@@ -83,15 +94,7 @@ function initialState(): LabState {
     previews: mainSignalsSetup() ? mainSignalPreviews() : {},
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
-    zoom: mainSignalsSetup()
-      ? mainSignalZoom()
-      : signalsSetup()
-        ? 40
-        : bannerSetup()
-          ? 18
-          : groundSetup() || boardsSetup()
-            ? 32
-            : 24,
+    zoom: labZoom(),
     panX: 0,
     panY: coalSetup() ? 130 : 0,
     snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
