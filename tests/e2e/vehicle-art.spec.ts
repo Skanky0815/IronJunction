@@ -15,8 +15,15 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
   await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const box = (await map.boundingBox())!;
+  const zoomIn = async (times: number) => {
+    for (let i = 0; i < times; i++)
+      await page
+        .getByRole('button', { name: 'Vergrößern', exact: true })
+        .click();
+  };
   async function frame(x: number, y: number) {
     await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+    await zoomIn(3);
     const scale = Number(await map.getAttribute('data-camera-scale'));
     const tx = Number(await map.getAttribute('data-camera-x'));
     const ty = Number(await map.getAttribute('data-camera-y'));
@@ -26,10 +33,7 @@ test('all seven initial vehicles use artwork through zoom, pan and save reload',
       steps: 8,
     });
     await page.mouse.up();
-    for (let i = 0; i < 12; i++)
-      await page
-        .getByRole('button', { name: 'Vergrößern', exact: true })
-        .click();
+    await zoomIn(9);
     await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   }
   await frame(225.7, 350);

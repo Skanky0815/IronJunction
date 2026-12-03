@@ -1,5 +1,12 @@
 import type { Point } from '../shared/types';
 import { updateTreeVisibility } from './tree-art';
+import {
+  MAX_SCALE,
+  cameraBounds,
+  clampToElement,
+  elementMinimumScale,
+  minimumScale,
+} from './camera-bounds';
 import { trackNameplates } from './world-view-types';
 import type { CameraView, WorldContext } from './world-view-types';
 
@@ -12,8 +19,12 @@ export type Camera = {
   pan: (dx: number, dy: number) => void;
 };
 
-function zoomAt(view: CameraView, factor: number, x: number, y: number) {
-  const next = Math.max(0.35, Math.min(32, view.scale * factor));
+function zoomAt(
+  view: CameraView,
+  factor: number,
+  { x, y, min }: { x: number; y: number; min: number },
+) {
+  const next = Math.max(min, Math.min(MAX_SCALE, view.scale * factor));
   view.tx = x - ((x - view.tx) * next) / view.scale;
   view.ty = y - ((y - view.ty) * next) / view.scale;
   view.scale = next;
@@ -28,7 +39,8 @@ export function createCamera(ctx: WorldContext): Camera {
     x = element.clientWidth / 2,
     y = element.clientHeight / 2,
   ) => {
-    zoomAt(view, factor, x, y);
+    const min = elementMinimumScale(ctx.network, element);
+    zoomAt(view, factor, { x, y, min });
     apply();
   };
   const focus = (point: Point, scale = 6) => {
@@ -50,27 +62,18 @@ export function createCamera(ctx: WorldContext): Camera {
 }
 
 function fitView({ element, network }: WorldContext, view: CameraView) {
-  const points = Object.values(network.nodes)
-    .filter((node) => node.id !== 'eastBoundary')
-    .map((node) => node.point);
-  const minX = Math.min(...points.map((p) => p.x)) - 60;
-  const maxX = Math.max(...points.map((p) => p.x)) + 60;
-  const minY = Math.min(...points.map((p) => p.y)) - 80;
-  const maxY = Math.max(...points.map((p) => p.y)) + 80;
-  const worldWidth = maxX - minX;
-  const worldHeight = maxY - minY;
-  view.scale = Math.min(
-    element.clientWidth / worldWidth,
-    element.clientHeight / worldHeight,
-  );
-  view.tx =
-    (element.clientWidth - worldWidth * view.scale) / 2 - minX * view.scale;
-  view.ty =
-    (element.clientHeight - worldHeight * view.scale) / 2 - minY * view.scale;
+  const bounds = cameraBounds(network);
+  const width = element.clientWidth,
+    height = element.clientHeight;
+  view.scale = minimumScale(bounds, width, height);
+  view.tx = width / 2 - ((bounds.minX + bounds.maxX) / 2) * view.scale;
+  view.ty = height / 2 - ((bounds.minY + bounds.maxY) / 2) * view.scale;
 }
 
-function applyCamera(ctx: WorldContext, { scale, tx, ty }: CameraView) {
+function applyCamera(ctx: WorldContext, view: CameraView) {
   const { element, layers } = ctx;
+  clampToElement(view, ctx.network, element);
+  const { scale, tx, ty } = view;
   layers.world.scale.set(scale);
   layers.world.position.set(tx, ty);
   element.dataset.visibleTreeCount = String(
