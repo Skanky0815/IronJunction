@@ -21,25 +21,38 @@ export function drawSignals(
   drawing: SignalDrawing,
   dt: number,
 ) {
+  let changed = false;
   for (const signal of s.network.signals) {
-    const p = signalPoint(s.network, signal),
-      aspect = signalAspect(s, signal.id),
+    const aspect = signalAspect(s, signal.id),
       clear = aspect !== 'halt';
     const targets = signalTargetAngles(signal, aspect, clear);
+    const fresh = !drawing.has(signal.id);
     const cached = cachedSignal(drawing, container, signal.id, targets);
-    cached.angles = cached.angles.map((a, i) =>
-      advanceAngle(a, targets[i], dt),
-    );
-    const g = cached.graphic;
-    g.clear();
-    g.position.set(p.x, p.y);
-    if (selection?.kind === 'signal' && selection.id === signal.id)
-      g.roundRect(-2, -9, 8, 10, 1).stroke({ color: 0xf5d17f, width: 0.3 });
-    if (signal.kind === 'distant') drawDistantSignal(g, cached.angles, clear);
-    else if (signal.kind === 'semaphore')
-      drawSemaphore(g, cached.angles, signal.arms ?? 2);
-    else drawShuntingSignal(g, cached.angles);
+    const next = cached.angles.map((a, i) => advanceAngle(a, targets[i], dt));
+    const moved = next.some((a, i) => Math.abs(a - cached.angles[i]) > 1e-9);
+    cached.angles = next;
+    if (!fresh && !moved && !selection) continue;
+    changed = true;
+    paintSignal(s, signal, cached, { clear, selection });
   }
+  return changed;
+}
+
+function paintSignal(
+  s: GameState,
+  signal: Signal,
+  { graphic: g, angles }: { graphic: Graphics; angles: number[] },
+  { clear, selection }: { clear: boolean; selection: Selection },
+) {
+  const p = signalPoint(s.network, signal);
+  g.clear();
+  g.position.set(p.x, p.y);
+  if (selection?.kind === 'signal' && selection.id === signal.id)
+    g.roundRect(-2, -9, 8, 10, 1).stroke({ color: 0xf5d17f, width: 0.3 });
+  if (signal.kind === 'distant') drawDistantSignal(g, angles, clear);
+  else if (signal.kind === 'semaphore')
+    drawSemaphore(g, angles, signal.arms ?? 2);
+  else drawShuntingSignal(g, angles);
 }
 
 function cachedSignal(

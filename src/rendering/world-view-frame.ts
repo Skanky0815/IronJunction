@@ -3,6 +3,7 @@ import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
 import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
+import { createRenderGate, visualKey } from './render-gate';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
 import type { Camera } from './world-view-camera';
@@ -19,7 +20,7 @@ import { drawTrainNumbers, drawVehicleNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 
 type FrameKey = {
-  state: GameState;
+  visual: string;
   selection: WorldViewProps['selection'];
   debug: boolean;
   hoveredLever: WorldViewProps['hoveredLever'];
@@ -35,7 +36,7 @@ function overlayKey(p: WorldViewProps) {
 function sameFrame(a: FrameKey | null, b: FrameKey) {
   return (
     !!a &&
-    a.state === b.state &&
+    a.visual === b.visual &&
     a.selection === b.selection &&
     a.debug === b.debug &&
     a.hoveredLever === b.hoveredLever &&
@@ -65,15 +66,23 @@ export function createFrameRenderer(
   const interpolator = new SnapshotInterpolator();
   const paint = createFramePainter(ctx, camera, runs);
   const cranes = createWaterCranes(ctx);
+  const render = createRenderGate(ctx, camera);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
     publishOverlayFlags(ctx, props);
-    cranes(props.state, camera.view);
-    drawSignals(s, layers.signalLayer, null, layers.signalDrawing, seconds);
-    paint(s, props);
+    const crane = cranes(props.state, camera.view);
+    const signals = drawSignals(
+      s,
+      layers.signalLayer,
+      null,
+      layers.signalDrawing,
+      seconds,
+    );
+    const painted = paint(s, props);
+    render(crane || signals || painted);
   };
 }
 
@@ -86,11 +95,13 @@ function createFramePainter(
   let last: FrameKey | null = null;
   return (s: GameState, props: WorldViewProps) => {
     const scale = camera.view.scale;
-    const key = { ...props, state: s, overlays: overlayKey(props), scale };
-    if (sameFrame(last, key)) return;
+    const visual = visualKey(s);
+    const key = { ...props, visual, overlays: overlayKey(props), scale };
+    if (sameFrame(last, key)) return false;
     last = key;
     const frame = beginFrame(ctx, scene, { s, props, scale, runs });
     drawDynamicLayer(ctx, scene, frame);
+    return true;
   };
 }
 

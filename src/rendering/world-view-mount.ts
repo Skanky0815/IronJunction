@@ -48,6 +48,7 @@ function startWorld(ctx: WorldContext) {
   props.current.controls.current = { zoom, fit, focus, pan };
   const observer = watchResize(element, camera, () => app.resize());
   attachPointerInput(ctx, camera);
+  app.ticker.remove(app.render, app);
   app.ticker.add(createFrameRenderer(ctx, camera, runs));
   return () => {
     observer.disconnect();

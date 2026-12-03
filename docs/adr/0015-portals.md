@@ -1,4 +1,4 @@
-# ADR 0014 – Portale an Streckenenden
+# ADR 0015 – Portale an Streckenenden
 
 Status: angenommen, 2026-12-03.
 
