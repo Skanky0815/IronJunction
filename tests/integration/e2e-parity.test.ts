@@ -151,7 +151,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
       'ab',
       'g4',
     ]);
-    driveTo(s, c, 608, 300);
+    driveTo(s, c, 608, 332);
     expect(c.journey?.edgeId).toBe('g4');
     until(s, () => c.target === null);
     expect(c.status).toBe('Wartet vor Signal SpW');
@@ -176,7 +176,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
       'ab',
       'g2',
     ]);
-    dispatch(s, c, 680, 338);
+    dispatch(s, c, 680, 342);
     expect(s.reservations.map((r) => r.id)).toEqual(['F-c1']);
     until(s, () => c.speed > 0);
     expect(switchLockReason(s, 'W02')).toContain('F-c1');
@@ -266,7 +266,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
       c = s.consists[0],
       ids = vehicleIds(s);
     expect(switchState(s, 'W02')).toBe('ab2');
-    dispatch(s, c, 680, 338);
+    dispatch(s, c, 680, 342);
     expect(switchState(s, 'W01')).toBe('ab');
     expect(switchState(s, 'W02')).toBe('g2');
     until(s, () => !c.journey);

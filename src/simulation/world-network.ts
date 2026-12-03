@@ -49,12 +49,22 @@ const EASTERN_EDGES: EdgeSpec[] = [
   ['mine', 'Anschluss · Schotterwerk', 'f', 'mine', [1490, 350, 1490, 540]],
 ];
 
-const HARP_THETA = 0.22;
-const HARP_RADIUS = 200;
+export const MAIN_TO_HARP = 8;
+export const HARP_SPACING = 5;
+const MAIN_Y = 350;
+const WEST_X = 300;
+const EAST_X = 1080;
+const HARP_THETA = Math.atan(1 / 9);
+const HARP_RADIUS = 190;
 const HARP_DX = HARP_RADIUS * Math.sin(HARP_THETA);
 const HARP_DY = HARP_RADIUS * (1 - Math.cos(HARP_THETA));
-const HARP_OUTER_Y = 350 - HARP_DY - (80 - HARP_DX) * Math.tan(HARP_THETA);
-const HARP_INNER_Y = HARP_OUTER_Y - 70 * Math.tan(HARP_THETA);
+const HARP_SPLIT = HARP_SPACING / Math.tan(HARP_THETA);
+const HARP_OUTER_X =
+  WEST_X + HARP_DX + (MAIN_TO_HARP - 2 * HARP_DY) / Math.tan(HARP_THETA);
+const HARP_INNER_X = HARP_OUTER_X + HARP_SPLIT;
+const HARP_OUTER_Y = MAIN_Y - MAIN_TO_HARP + HARP_DY;
+const HARP_INNER_Y = HARP_OUTER_Y - HARP_SPACING;
+const MIRROR_X = WEST_X + EAST_X;
 
 export function emptyNetwork(): Network {
   return {
@@ -144,7 +154,8 @@ function mirrorEast(segments: Cubic[]) {
   return segments
     .toReversed()
     .map(
-      (c) => c.toReversed().map((p) => ({ x: 1380 - p.x, y: p.y })) as Cubic,
+      (c) =>
+        c.toReversed().map((p) => ({ x: MIRROR_X - p.x, y: p.y })) as Cubic,
     );
 }
 
@@ -159,30 +170,47 @@ function harpLeaf(x: number, y: number, run: number) {
     ...entry,
     line(
       { x: bendX + HARP_DX, y: bendY - HARP_DY },
-      { x: 1380 - bendX - HARP_DX, y: bendY - HARP_DY },
+      { x: MIRROR_X - bendX - HARP_DX, y: bendY - HARP_DY },
     ),
     ...mirrorEast(entry),
   ]);
 }
 
-function shapeTrackHarp(network: Network) {
-  network.nodes.bw.point.y = network.nodes.cw.point.y = HARP_OUTER_Y;
-  network.nodes.b.point.y = network.nodes.c.point.y = HARP_INNER_Y;
-  const entrance = [
-    ...circularArc({ x: 300, y: 150 }, HARP_RADIUS, Math.PI / 2, -HARP_THETA),
-    line({ x: 300 + HARP_DX, y: 350 - HARP_DY }, { x: 380, y: HARP_OUTER_Y }),
+function placeHarpNodes(network: Network) {
+  const { nodes } = network;
+  nodes.bw.point = { x: HARP_OUTER_X, y: HARP_OUTER_Y };
+  nodes.b.point = { x: HARP_INNER_X, y: HARP_INNER_Y };
+  nodes.c.point = { x: MIRROR_X - HARP_INNER_X, y: HARP_INNER_Y };
+  nodes.cw.point = { x: MIRROR_X - HARP_OUTER_X, y: HARP_OUTER_Y };
+}
+
+function harpEntrance() {
+  const center = { x: WEST_X, y: MAIN_Y - HARP_RADIUS };
+  return [
+    ...circularArc(center, HARP_RADIUS, Math.PI / 2, -HARP_THETA),
+    line(
+      { x: WEST_X + HARP_DX, y: MAIN_Y - HARP_DY },
+      { x: HARP_OUTER_X, y: HARP_OUTER_Y },
+    ),
   ];
+}
+
+function shapeTrackHarp(network: Network) {
+  placeHarpNodes(network);
+  const entrance = harpEntrance();
+  const outer = { x: HARP_OUTER_X, y: HARP_OUTER_Y },
+    inner = { x: HARP_INNER_X, y: HARP_INNER_Y };
+  const mirror = (p: { x: number; y: number }) => ({
+    x: MIRROR_X - p.x,
+    y: p.y,
+  });
   network.edges.ab.geometry = composite(entrance);
-  network.edges.ab2.geometry = composite([
-    line({ x: 380, y: HARP_OUTER_Y }, { x: 450, y: HARP_INNER_Y }),
-  ]);
-  network.edges.cd.geometry = composite([
-    line({ x: 930, y: HARP_INNER_Y }, { x: 1000, y: HARP_OUTER_Y }),
-  ]);
+  network.edges.ab2.geometry = composite([line(outer, inner)]);
+  network.edges.cd.geometry = composite([line(mirror(inner), mirror(outer))]);
   network.edges.cd2.geometry = composite(mirrorEast(entrance));
-  network.edges.g2.geometry = harpLeaf(380, HARP_OUTER_Y, 0);
-  network.edges.g3.geometry = harpLeaf(450, HARP_INNER_Y, 0);
-  network.edges.g4.geometry = harpLeaf(450, HARP_INNER_Y, 75);
+  network.edges.g2.geometry = harpLeaf(outer.x, outer.y, 0);
+  network.edges.g3.geometry = harpLeaf(inner.x, inner.y, 0);
+  network.edges.g4.geometry = harpLeaf(inner.x, inner.y, HARP_SPLIT);
 }
 
 function shapeSidings(network: Network) {

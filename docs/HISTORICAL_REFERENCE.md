@@ -68,6 +68,18 @@ Die Wahl eines automatischen Stellwerks ist eine moderne Bedienhilfe innerhalb d
 
 Betriebe, Rezepte, Lagergrößen, Arbeitszeiten und Mengen sind frei gewählte Spielparameter und keine belegten Produktionsdaten. Bewusste Vereinfachungen: Rundholz fährt in offenen Wagen (Om) oder auf Langholz- und Rungenwagen, Schnittholz und Stückgut in gedeckten Wagen (G); tatsächlich wurden Bretter oft offen verladen. Westhafen wird logisch über die Übergabe nach Lindenau bedient, als ob Lindenau die Wagen weiterleitet. Arbeitszeiten sind einfache Tagesintervalle ohne Sonn- und Feiertage. Der Durchgangsgüterzug und die Bahnpost bleiben außerhalb der Warenbilanz.
 
+## Gleisabstände und Weichen im Bahnhof (#146)
+
+Weichen der Gleisharfen: Neigung 1:9 mit 190 m Halbmesser. Diese Geometrie entspricht der preußischen Weiche Form 8a; ein [Fachaufsatz von 1936 im Organ für die Fortschritte des Eisenbahnwesens](https://www.ekeving.se/ext/Organ/1936/13.pdf) führt 1:9 mit 190 m für die Länderbahnen vor 1924 und nennt die preußische Form 8a ausdrücklich. Bisher waren die Harfenweichen mit rund 1:4,4 viel zu steil.
+
+Gleismittenabstand: 4,5 m gelten für Bahnhofsgleise als übliches Mindestmaß der Zeit. Der Wert stammt aus einer Recherche in Sekundärquellen; eine Fundstelle in der Eisenbahn-Bau- und Betriebsordnung von 1904 wurde nicht im Originaltext geprüft. Er ist deshalb als Mindestmaß der Epoche übernommen, nicht als Zitat der Vorschrift. Zum Vergleich verlangt die heutige [EBO](https://www.gesetze-im-internet.de/ebo/BJNR215630967.html) in Bahnhöfen mindestens 4,0 m, bei Neubau 4,5 m.
+
+Festlegung für das Spiel:
+
+- Übergabegleise Gl2–Gl4 je 5,0 m: über dem Mindestmaß, mit Platz für Rangierer zwischen den Wagen (breiteste Fahrzeuge um 3,15 m) und so, dass das Grenzzeichen jeder Harfenweiche noch innerhalb der Harfe liegt.
+- Gl1 zu Gl2 8,0 m: dazwischen liegt der Bahnsteig von Gl1, Kante 1,65 m von der Gleismitte, 4 m breit, dahinter gut 2,3 m Lichtraum zu Gl2. Bahnsteighöhe und -breite sind Spielannahmen, keine vermessene Anlage.
+- Grenzzeichen dort, wo die Gleismitten 3,5 m auseinander liegen, wie beim späteren Regelwerk; bisher lag es spielintern bei 4,5 m. Weichenbereiche und Freimeldegrenzen folgen daraus.
+
 ## T11, Personenwagen und Grenzzeichen (0.7)
 
 Die [Stacja Muzeum: OKi1-28 / preußische T11](https://stacjamuzeum.pl/tabor/lokomotywa-parowa-oki1-28-2/) nennt 1903–1910, 1’C, 80 km/h, 62,6 t und 11,190 m sowie 7,4 m³ Wasser und 2,5 t Kohle. Diese Eckdaten dienen der T11. Leistung 500 kW und Zugkraft 110 kN sind vereinfachte Spielparameter.

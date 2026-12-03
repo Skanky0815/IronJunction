@@ -28,6 +28,22 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
         limit = edge.from === sw.nodeId ? r.high : r.low,
         extent = r.high - r.low;
       if (Math.abs(extent - layout.clearance[edgeId]) < 1e-9) continue;
+      const far = edge.from === sw.nodeId ? edge.to : edge.from;
+      const shared = s.network.switches.some((o) => o.nodeId === far);
+      if (shared && extent < layout.clearance[edgeId]) {
+        const neighbour = blocks.find(
+          (b) =>
+            b.kind === 'switch' &&
+            b.id !== block.id &&
+            b.ranges.some((x) => x.edgeId === edgeId),
+        )!;
+        const rest = neighbour.ranges.find((x) => x.edgeId === edgeId)!;
+        expect(extent + rest.high - rest.low).toBeCloseTo(
+          edge.geometry.length,
+          9,
+        );
+        continue;
+      }
       expect(extent).toBeGreaterThan(layout.clearance[edgeId]);
       expect(extent - layout.clearance[edgeId]).toBeLessThanOrEqual(5 + 1e-9);
       expect(

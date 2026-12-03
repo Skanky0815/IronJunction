@@ -471,7 +471,7 @@ test('interlocking levers and route switches keep their full height while a trai
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
-  await dispatch(page, 680, 338);
+  await dispatch(page, 680, 342);
   await expect
     .poll(async () =>
       Number.parseFloat(await page.getByTestId('speed').innerText()),
