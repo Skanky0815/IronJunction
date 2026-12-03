@@ -1,0 +1,270 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { scenarios } from '../helpers/scenarios';
+import { renderShell } from './harness';
+
+function button(name: string | RegExp) {
+  return screen.getByRole('button', { name }) as HTMLButtonElement;
+}
+
+function click(name: string | RegExp) {
+  fireEvent.click(button(name));
+}
+
+function text(selector: string) {
+  return document.querySelector(selector)?.textContent ?? '';
+}
+
+describe('Fahrzeuginspektor', () => {
+  it('couples, reverses and splits a consist', () => {
+    renderShell(scenarios.t3BeforeWagonsOnGl2());
+    expect(text('.order-status')).toContain('Halt vor belegtem Gleis');
+    click('Ankuppeln');
+    expect(text('.consist-heading')).toContain('4 Fzg.');
+    click('Richtung wechseln');
+    const list = document.querySelector('.consist-list') as HTMLElement;
+    expect(within(list).getAllByRole('button')[0].textContent).toContain('T 3');
+    click('Nach Fahrzeug 1 trennen');
+    expect(text('.consist-heading')).toContain('1 Fzg.');
+  });
+
+  it('shows the journey target and brakes regularly on stop', () => {
+    const game = renderShell();
+    const target = () => screen.getByTestId('journey-target');
+    expect(target().textContent).toContain('Kein Fahrtziel');
+    game.send({
+      type: 'driveTo',
+      consistId: 'c1',
+      edgeId: 'g1',
+      distance: 400,
+    });
+    expect(target().textContent).toContain('Fahrtziel: Gleis 1 · Durchfahrt');
+    expect(target().getAttribute('data-target-kind')).toBe('journey');
+    game.run(6);
+    expect(
+      parseFloat(screen.getByTestId('speed').textContent ?? ''),
+    ).toBeGreaterThan(0);
+    click('Anhalten');
+    expect(text('.order-status')).toContain('Betriebsbremsung');
+    game.run(30);
+    expect(screen.getByTestId('speed').textContent).toBe('0 km/h');
+    expect(text('.order-status')).toContain('Angehalten');
+    expect(screen.getByTestId('reservation-status').textContent).toContain(
+      'Keine Fahrstraße',
+    );
+    expect(target().textContent).toContain('Kein Fahrtziel');
+  });
+
+  it('names a target behind the locomotive after the automatic reversal', () => {
+    const game = renderShell();
+    game.send({
+      type: 'driveTo',
+      consistId: 'c1',
+      edgeId: 'west',
+      distance: 60,
+    });
+    expect(screen.getByTestId('journey-target').textContent).toMatch(
+      /Fahrtziel: Westliche Zufahrt\s*60 m/,
+    );
+    game.run(2);
+    expect(screen.getAllByText('In Fahrt').length).toBeGreaterThan(0);
+  });
+});
+
+describe('Personenzug einrichten', () => {
+  it('sets the interval and shows the T 11 as an automatic train run', () => {
+    const game = renderShell();
+    click('Fahrplan');
+    fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
+    click('Personenzug T 11 einsetzen');
+    const interval = () =>
+      screen.getByLabelText('Personenzugtakt') as HTMLSelectElement;
+    expect(interval().value).toBe('900');
+    fireEvent.change(interval(), { target: { value: '600' } });
+    expect(game.latest.state.passenger?.interval).toBe(600);
+    click('Fahrzeuge 12');
+    click(/Tenderlok T 11.*K\.P\.E\.V\. T 11/);
+    expect(
+      screen.getByRole('heading', { name: 'Tenderlok T 11' }),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('status', { name: 'Betriebsart des Streckendienstes' })
+        .getAttribute('data-movement-mode'),
+    ).toBe('train');
+  });
+});
+
+describe('Optionen', () => {
+  it('switch map overlays without releasing a prepared route', () => {
+    const game = renderShell();
+    click('Stellwerke');
+    click('Fahrstraße ab A/SpW sperren');
+    click('Optionen');
+    fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
+    for (const name of [
+      'Fahrstraßen bei Hover hervorheben',
+      'Signale und Weichen bei Hover hervorheben',
+      'Gleisnamen anzeigen',
+      'Blockabschnitte und Signalmarker anzeigen',
+    ]) {
+      const toggle = screen.getByRole('switch', { name });
+      const before = toggle.getAttribute('aria-checked');
+      fireEvent.click(toggle);
+      expect(toggle.getAttribute('aria-checked')).not.toBe(before);
+      expect(screen.getByTestId('prepared-route').textContent).toContain(
+        'A/SpW – Gl1',
+      );
+      fireEvent.click(toggle);
+    }
+    expect(game.latest.ctx!.ui.view.showRoutes).toBe(true);
+    expect(
+      screen.queryByRole('switch', {
+        name: 'Haltetafeln und Prellböcke anzeigen',
+      }),
+    ).toBeNull();
+  });
+
+  it('changes the interlocking mode and hides journey targets', () => {
+    const game = renderShell();
+    click('Optionen');
+    fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
+    const mode = screen.getByLabelText(
+      'Stellwerksbedienung',
+    ) as HTMLSelectElement;
+    fireEvent.change(mode, { target: { value: 'automatic' } });
+    expect(game.latest.state.interlockingMode).toBe('automatic');
+    fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Fahrtziel der Lok anzeigen' }),
+    );
+    expect(game.latest.ctx!.ui.view.showJourneyTargets).toBe(false);
+    fireEvent.click(screen.getByRole('tab', { name: 'Tastatur' }));
+    expect(screen.getByTestId('keyboard-settings')).toBeTruthy();
+  });
+});
+
+describe('Handbuch', () => {
+  it('shows all chapters with drawn figures and no Markdown remains', () => {
+    renderShell();
+    click('Handbuch');
+    const dialog = screen.getByRole('dialog', { name: 'Handbuch' });
+    expect(dialog.textContent).toContain('Willkommen in Falkenried.');
+    fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
+    const interlocking = screen.getByTestId('handbook-interlocking');
+    expect(
+      within(interlocking).getByRole('img', {
+        name: 'Hp 2 · Langsamfahrt (Abzweig)',
+      }),
+    ).toBeTruthy();
+    expect(interlocking.querySelectorAll('.hb-route-state')).toHaveLength(9);
+    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(4);
+    expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
+    const operations = screen.getByTestId('handbook-operations');
+    expect(operations.textContent).toContain('Du startest mit 25.000 M');
+    fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }));
+    const vehicles = screen.getByTestId('handbook-vehicles');
+    expect(vehicles.textContent).toContain(
+      '„Fahrziel setzen“ und auf das Zielgleis klicken.',
+    );
+    expect(vehicles.querySelectorAll('.vehicle-preview')).toHaveLength(3);
+    expect(vehicles.textContent).toContain(
+      'unter „Optionen“ im Abschnitt „Tastatur“',
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Stand' }));
+    const status = screen.getByTestId('handbook-status');
+    expect(
+      within(status).getByRole('heading', { name: 'Bewusste Grenzen' }),
+    ).toBeTruthy();
+    expect(status.textContent).not.toMatch(/\*\*|## /);
+    click('Handbuch schließen');
+    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+  });
+
+  it('opens on first start and can be turned off for later starts', () => {
+    window.localStorage.removeItem('ironjunction.handbookOnStart');
+    renderShell();
+    const dialog = screen.getByRole('dialog', { name: 'Handbuch' });
+    expect(dialog.textContent).toContain('So startest du');
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Handbuch beim Spielstart öffnen' }),
+    );
+    click('Mit der T 3 loslegen');
+    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Tenderlok T 3' })).toBeTruthy();
+    expect(window.localStorage.getItem('ironjunction.handbookOnStart')).toBe(
+      'false',
+    );
+  });
+});
+
+describe('Katalog', () => {
+  it('shows groups, details, variants, portraits and search', () => {
+    renderShell();
+    click('Katalog');
+    const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
+    const scope = within(dialog);
+    expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Loks · S',
+      'Loks · P',
+      'Loks · G',
+      'Loks · T',
+      'Wagen · Güter',
+      'Wagen · Person',
+    ]);
+    const detail = () => dialog.querySelector('.catalog-detail')!;
+    fireEvent.click(scope.getByRole('tab', { name: 'Loks · P' }));
+    fireEvent.click(scope.getByRole('button', { name: /^P 8/ }));
+    expect(detail().textContent).toContain('100 km/h');
+    fireEvent.click(scope.getByRole('button', { name: /^P 10/ }));
+    expect(detail().textContent).toContain('1922 (nach 1920)');
+    expect(detail().textContent).toContain('Kaufpreis');
+    fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+    fireEvent.click(scope.getByRole('button', { name: /^Ommk/ }));
+    expect(detail().textContent).toContain('9,1 m');
+    fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
+    expect(detail().textContent).toContain('10,8 t (Annahme)');
+    fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
+    fireEvent.click(scope.getByRole('button', { name: /^C3/ }));
+    expect(detail().querySelector('img')?.getAttribute('src')).toMatch(
+      /c3-side/,
+    );
+    fireEvent.change(scope.getByLabelText('Bauart suchen'), {
+      target: { value: 'kühl' },
+    });
+    expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(1);
+    expect(detail().querySelector('h3, h2')?.textContent).toBe('Nm');
+  });
+});
+
+describe('Hauptnavigation', () => {
+  it('leads with timetable and orders and marks the current area', () => {
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const items = within(nav).getAllByRole('button');
+    expect(items.map((b) => b.textContent)).toEqual([
+      'Fahrplan',
+      'Aufträge',
+      'Stellwerke',
+      'Betriebe',
+      'Kasse 25.000 M',
+      'Fahrzeuge 7',
+    ]);
+    expect(
+      screen.getByLabelText('Betriebsstelle Falkenried').textContent,
+    ).toContain('Rangierbahnhof');
+    const current = () => nav.querySelectorAll('[aria-current="page"]');
+    expect(current()[0].textContent).toMatch(/Fahrzeuge/);
+    for (const [name, expected] of [
+      ['Stellwerke', 'Stellwerke'],
+      ['Aufträge', 'Aufträge'],
+      ['Fahrplan', 'Fahrplan'],
+      ['Fahrzeuge 7', 'Fahrzeuge'],
+    ]) {
+      fireEvent.click(within(nav).getByRole('button', { name }));
+      expect(current()).toHaveLength(1);
+      expect(current()[0].textContent).toContain(expected);
+    }
+  });
+});

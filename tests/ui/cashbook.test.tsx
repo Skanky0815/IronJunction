@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { CashbookPanel } from '../../src/ui/ledger/CashbookDialog';
+import { book } from '../../src/simulation/ledger';
+import { createWorld } from '../../src/simulation/world';
+import { renderWithGame } from './harness';
+
+function tab(name: string) {
+  fireEvent.click(screen.getByRole('tab', { name }));
+}
+
+describe('Kassenbuch', () => {
+  it('shows the tabs, an empty journal and the opening balance', () => {
+    renderWithGame((ctx) => <CashbookPanel ctx={ctx} />);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Kassenbuch',
+      'Übersicht',
+      'Fahrzeugkosten',
+      'Beschaffung',
+      'Kohle',
+    ]);
+    expect(screen.getByText(/Noch keine Buchungen/)).toBeTruthy();
+    tab('Übersicht');
+    expect(screen.getByText('Kassenbestand').nextSibling?.textContent).toBe(
+      '25.000,00 M',
+    );
+  });
+
+  it('lists the own fleet with purchase price and upkeep', () => {
+    renderWithGame((ctx) => <CashbookPanel ctx={ctx} />);
+    tab('Fahrzeugkosten');
+    const table = screen.getByRole('table', {
+      name: 'Kosten eigener Fahrzeuge',
+    });
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + 7 + 1);
+    expect(table.textContent).toContain('K.P.E.V. T 3 · 6101');
+    expect(table.textContent).toContain('32.000 M');
+  });
+
+  it('buys a wagon, books it and lists it until the next transfer', () => {
+    const { commands, latest } = renderWithGame((ctx) => (
+      <CashbookPanel ctx={ctx} />
+    ));
+    tab('Beschaffung');
+    const loco = screen.getByRole('button', { name: /^G 8\.1 .* kaufen$/ });
+    expect((loco as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Omk · Offener Güterwagen, niedrige Bordwand kaufen',
+      }),
+    );
+    expect(commands.at(-1)).toMatchObject({ type: 'buyVehicle' });
+    expect(latest.state.ledger.balance).toBe(20300);
+    const pending = screen.getByRole('region', { name: 'Bestellte Fahrzeuge' });
+    expect(pending.textContent).toContain('K.P.E.V. Omk 43101');
+    tab('Kassenbuch');
+    const journal = screen.getByRole('table', { name: 'Buchungen' });
+    expect(within(journal).getAllByRole('row')[1].textContent).toContain(
+      'Beschaffung',
+    );
+  });
+
+  it('switches the chart between hours and days and explains a column on hover', () => {
+    const state = createWorld();
+    book(state, 'Wasser', -7.27, 'Wasser · T 3');
+    const { container } = renderWithGame(
+      (ctx) => <CashbookPanel ctx={ctx} />,
+      state,
+    );
+    tab('Übersicht');
+    const chart = screen.getByTestId('ledger-chart');
+    expect(chart.getAttribute('data-range')).toBe('hours');
+    const bar = container.querySelector('.ledger-bar.expense')!;
+    fireEvent.pointerEnter(bar.parentElement!);
+    expect(screen.getByRole('status').textContent).toContain('Saldo -7,27 M');
+    fireEvent.click(screen.getByRole('button', { name: 'Tage' }));
+    expect(screen.getByTestId('ledger-chart').getAttribute('data-range')).toBe(
+      'days',
+    );
+  });
+});

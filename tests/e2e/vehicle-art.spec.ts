@@ -85,18 +85,3 @@ test('missing artwork keeps the procedural game usable', async ({ page }) => {
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
-
-test('selecting a wagon shows its loaded side portrait', async ({ page }) => {
-  await page.goto('/?fahrplan=aus');
-  await expect(page.getByTestId('world-map')).toHaveAttribute(
-    'data-vehicle-art',
-    'ready',
-  );
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  await page.getByRole('button', { name: /Om 41201/ }).click();
-  const image = page.locator('.vehicle-side-image');
-  await expect(image).toHaveAttribute('src', /open-side/);
-  await expect
-    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-});

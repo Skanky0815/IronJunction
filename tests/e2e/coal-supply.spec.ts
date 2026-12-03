@@ -73,43 +73,6 @@ async function zoomHandLever(page: Page, target: { x: number; y: number }) {
   }
 }
 
-test('a coal wagon unloads into the visible bunker through the normal cargo command', async ({
-  page,
-}) => {
-  await loadScenario(page, 'coalWagonAtBunker');
-  await selectVehicle(page, 'Om 41201 Om · Offener Verbandswagen');
-  const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-coal-stock', '8');
-  await page
-    .locator('.vehicle-details')
-    .getByRole('button', { name: 'Ladearbeiten starten', exact: true })
-    .click();
-  await expect(page.locator('.cargo-details')).toContainText('Ladearbeiten');
-  await expect(page.locator('.cargo-details')).toContainText('Bw · Bekohlung');
-  await expect
-    .poll(async () => Number(await map.getAttribute('data-coal-stock')))
-    .toBeGreaterThan(8);
-});
-
-test('unloading finishes with a lower wagon load and the real increased bunker stock', async ({
-  page,
-}) => {
-  await loadScenario(page, 'coalWagonNearlyUnloaded');
-  await expect
-    .poll(async () =>
-      Number(
-        await page.getByTestId('world-map').getAttribute('data-coal-stock'),
-      ),
-    )
-    .toBeCloseTo(18, 3);
-  await page.getByRole('button', { name: 'Betriebe', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Betriebsübersicht' });
-  await dialog
-    .getByRole('tab', { name: 'Bw · Bekohlung', exact: true })
-    .click();
-  await expect(dialog.locator('.store-gauge')).toContainText('18 t / 20 t');
-});
-
 test('coaling uses the precise drive command and consumes the visible bunker stock', async ({
   page,
 }) => {

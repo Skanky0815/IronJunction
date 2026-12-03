@@ -1,0 +1,93 @@
+import { useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach } from 'vitest';
+import type { Command, GameState, Selection } from '../../src/shared/types';
+import type { MapControls } from '../../src/rendering/WorldView';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createWorld } from '../../src/simulation/world';
+import { deriveSelection, type AppCtx } from '../../src/ui/app/derive';
+import { useAppUi } from '../../src/ui/app/useAppUi';
+import { AppHeader } from '../../src/ui/app/AppHeader';
+import { AppOverlays } from '../../src/ui/app/AppOverlays';
+import { Inspector } from '../../src/ui/app/Inspector';
+import { inspectorVisible } from '../../src/ui/app/Workspace';
+
+class QuietResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+beforeEach(() => {
+  window.localStorage.setItem('ironjunction.handbookOnStart', 'false');
+  globalThis.ResizeObserver ??= QuietResizeObserver;
+});
+afterEach(cleanup);
+
+type Live = {
+  state: GameState;
+  ctx: AppCtx | null;
+  set: (update: (s: GameState) => GameState) => void;
+};
+
+function step(state: GameState, command: Command) {
+  const next = structuredClone(state);
+  applyCommand(next, command);
+  return next;
+}
+
+export function renderWithGame(
+  view: (ctx: AppCtx) => ReactNode,
+  initial: GameState = createWorld(),
+) {
+  const commands: Command[] = [];
+  const latest: Live = { state: initial, ctx: null, set: () => {} };
+  function Harness() {
+    const [state, setState] = useState(initial);
+    const ui = useAppUi();
+    const controls = useRef<MapControls | null>(null);
+    const command = (c: Command) => {
+      commands.push(c);
+      setState((prev) => step(prev, c));
+    };
+    const sel = deriveSelection(state, ui.nav.selection);
+    const ctx: AppCtx = {
+      state,
+      command,
+      controls,
+      ui,
+      sel,
+      restore: setState,
+    };
+    Object.assign(latest, { state, ctx, set: setState });
+    return <>{view(ctx)}</>;
+  }
+  const result = render(<Harness />);
+  const select = (selection: Selection) =>
+    act(() => latest.ctx!.ui.select(selection));
+  const run = (seconds: number) =>
+    act(() =>
+      latest.set((prev) => {
+        const next = structuredClone(prev);
+        for (let i = 0; i < seconds * 20; i++) tick(next);
+        return next;
+      }),
+    );
+  const send = (c: Command) => act(() => latest.ctx!.command(c));
+  return { ...result, commands, latest, select, run, send };
+}
+
+export function Shell({ ctx }: { ctx: AppCtx }) {
+  return (
+    <>
+      <AppHeader ctx={ctx} />
+      {inspectorVisible(ctx) && <Inspector ctx={ctx} />}
+      <AppOverlays ctx={ctx} error="" />
+    </>
+  );
+}
+
+export function renderShell(initial?: GameState) {
+  return renderWithGame((ctx) => <Shell ctx={ctx} />, initial);
+}

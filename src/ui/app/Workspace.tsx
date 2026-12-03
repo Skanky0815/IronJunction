@@ -2,7 +2,7 @@ import type { AppCtx } from './derive';
 import { MapArea } from './MapArea';
 import { Inspector } from './Inspector';
 
-function inspectorVisible({ ui, sel }: AppCtx) {
+export function inspectorVisible({ ui, sel }: AppCtx) {
   if (ui.nav.tab === 'fahrzeuge') return true;
   const { vehicle, consist, industry, interlocking, signal } = sel;
   return (

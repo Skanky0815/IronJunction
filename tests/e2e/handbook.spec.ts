@@ -1,38 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('handbook switches a single open section and shows front-facing equipment', async ({
-  page,
-}) => {
+test('handbook keeps a single section open', async ({ page }) => {
   await page.goto('/?fahrplan=aus');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
-  await book.getByText('Signalbilder', { exact: true }).click();
-  await expect(book.locator('details[open]')).toHaveCount(1);
-  await expect(book.locator('details[open] [data-view=front]')).toHaveCount(9);
-  await expect(book.locator('.hb-figure-large')).toHaveCount(7);
-  await book.getByText('Gleismarker', { exact: true }).click();
-  await expect(book.locator('details[open]')).toHaveCount(1);
-  await expect(book.getByTestId('main-signal-art').first()).not.toBeVisible();
-  await expect(book.getByTestId('handbook-marker-clearance')).toBeVisible();
-  await expect(
-    book.locator('details[open] [data-testid=handbook-switch-lantern]'),
-  ).toHaveCount(0);
-  await expect(
-    book.locator('details[open] [data-testid=handbook-hand-switch]'),
-  ).toHaveCount(0);
-  await book.getByText('Weichen und Hebel', { exact: true }).click();
-  await expect(book.locator('details[open]')).toHaveCount(1);
-  await expect(book.getByTestId('handbook-hand-switch')).toHaveCount(2);
-  await expect(book.locator('details[open]')).toContainText(
-    'Klicke direkt auf den Handhebel',
-  );
-  for (const position of ['straight', 'left', 'right', 'rear'])
-    await expect(
-      book.locator(
-        `[data-testid=handbook-switch-lantern][data-position=${position}]`,
-      ),
-    ).toBeVisible();
+  for (const title of ['Signalbilder', 'Gleismarker', 'Weichen und Hebel']) {
+    await book.getByText(title, { exact: true }).click();
+    await expect(book.locator('details[open]')).toHaveCount(1);
+    await expect(book.locator('details[open] summary')).toHaveText(title);
+  }
 });
 
 test('handbook keeps equipment inside a narrow viewport', async ({ page }) => {
