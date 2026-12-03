@@ -37,6 +37,27 @@
   color: var(--green-600);
   backdrop-filter: blur(8px);
 }
+.follow-control {
+  position: absolute;
+  right: 21px;
+  top: 72px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--surface-2) 79%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface-4) 40%, transparent);
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  color: var(--green-600);
+}
+
+.follow-control.active {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: var(--surface-1);
+}
+
 .map-badge-line {
   height: 11px;
   width: 1px;

@@ -10,8 +10,14 @@ import {
 import { trackNameplates } from './world-view-types';
 import type { CameraView, WorldContext } from './world-view-types';
 
+export type Follow = {
+  id: string | null;
+  set: (id: string | null) => void;
+};
+
 export type Camera = {
   view: CameraView;
+  follow: Follow;
   apply: () => void;
   fit: () => void;
   zoom: (factor: number, x?: number, y?: number) => void;
@@ -30,9 +36,53 @@ function zoomAt(
   view.scale = next;
 }
 
+function createFollow(ctx: WorldContext): Follow {
+  const follow: Follow = {
+    id: null,
+    set: (id) => {
+      if (follow.id === id) return;
+      follow.id = id;
+      ctx.element.dataset.follow = id ?? '';
+      ctx.props.current.onFollow?.(id);
+    },
+  };
+  return follow;
+}
+
+function focusOn(ctx: WorldContext, view: CameraView, point: Point, scale = 6) {
+  view.scale = scale;
+  view.tx = ctx.element.clientWidth / 2 - point.x * view.scale;
+  view.ty = ctx.element.clientHeight / 2 - point.y * view.scale;
+}
+
+function manualMoves(
+  ctx: WorldContext,
+  view: CameraView,
+  { follow, apply }: { follow: Follow; apply: () => void },
+) {
+  const manual =
+    <A extends unknown[]>(move: (...args: A) => void) =>
+    (...args: A) => {
+      follow.set(null);
+      move(...args);
+      apply();
+    };
+  return {
+    fit: manual(() => fitView(ctx, view)),
+    focus: manual((point: Point, scale?: number) =>
+      focusOn(ctx, view, point, scale),
+    ),
+    pan: manual((dx: number, dy: number) => {
+      view.tx += dx;
+      view.ty += dy;
+    }),
+  };
+}
+
 export function createCamera(ctx: WorldContext): Camera {
   const { element } = ctx;
   const view: CameraView = { scale: 1, tx: 0, ty: 0 };
+  const follow = createFollow(ctx);
   const apply = () => applyCamera(ctx, view);
   const zoom = (
     factor: number,
@@ -43,22 +93,13 @@ export function createCamera(ctx: WorldContext): Camera {
     zoomAt(view, factor, { x, y, min });
     apply();
   };
-  const focus = (point: Point, scale = 6) => {
-    view.scale = scale;
-    view.tx = element.clientWidth / 2 - point.x * view.scale;
-    view.ty = element.clientHeight / 2 - point.y * view.scale;
-    apply();
+  return {
+    view,
+    follow,
+    apply,
+    zoom,
+    ...manualMoves(ctx, view, { follow, apply }),
   };
-  const fit = () => {
-    fitView(ctx, view);
-    apply();
-  };
-  const pan = (dx: number, dy: number) => {
-    view.tx += dx;
-    view.ty += dy;
-    apply();
-  };
-  return { view, apply, fit, zoom, focus, pan };
 }
 
 function fitView({ element, network }: WorldContext, view: CameraView) {

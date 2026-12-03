@@ -1,4 +1,4 @@
-import { Crosshair, Flag, Hand, Minus, Plus, X } from 'lucide-react';
+import { Crosshair, Flag, Hand, Minus, Plus, Video, X } from 'lucide-react';
 import type { AppCtx } from './derive';
 
 function MapBadge({ ctx }: { ctx: AppCtx }) {
@@ -60,6 +60,34 @@ function ZoomControls({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+function vehicleLabel(ctx: AppCtx, id: string) {
+  const number = ctx.state.vehicles[id]?.number ?? id;
+  return number.replace(/^K\.P\.E\.V\.\s*/, '');
+}
+
+function FollowControl({ ctx }: { ctx: AppCtx }) {
+  const { following } = ctx.ui.panels;
+  const selection = ctx.ui.nav.selection;
+  const target =
+    following ?? (selection?.kind === 'vehicle' ? selection.id : null);
+  if (!target) return null;
+  return (
+    <button
+      className={`follow-control ${following ? 'active' : ''}`}
+      data-testid="follow-toggle"
+      aria-pressed={!!following}
+      title={
+        following ? 'Kameraverfolgung beenden' : 'Kamera folgt dem Fahrzeug'
+      }
+      onClick={() => ctx.controls.current?.follow(following ? null : target)}
+    >
+      <Video size={14} />
+      {following ? `Folgt ${vehicleLabel(ctx, following)}` : 'Verfolgen'}
+      {following && <X size={13} />}
+    </button>
+  );
+}
+
 function MapInstruction({ ctx }: { ctx: AppCtx }) {
   const { mode, setMode } = ctx.ui.nav;
   return (
@@ -92,6 +120,7 @@ export function MapOverlays({ ctx }: { ctx: AppCtx }) {
   return (
     <>
       <MapBadge ctx={ctx} />
+      <FollowControl ctx={ctx} />
       <MapLegend />
       <ZoomControls ctx={ctx} />
       <MapInstruction ctx={ctx} />

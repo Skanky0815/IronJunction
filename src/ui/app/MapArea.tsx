@@ -28,6 +28,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}
+      onFollow={panels.setFollowing}
       onSelect={(selection) => selectOnMap(ctx, selection)}
       onCommand={(c) => {
         ctx.command(c);

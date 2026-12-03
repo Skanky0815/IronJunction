@@ -19,6 +19,7 @@ export type MapControls = {
   fit: () => void;
   focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
+  follow: (vehicleId: string | null) => void;
 };
 export type WorldViewProps = {
   state: GameState;
@@ -36,6 +37,7 @@ export type WorldViewProps = {
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;
+  onFollow?: (vehicleId: string | null) => void;
   onSelect: (s: Selection) => void;
   onCommand: (c: Command) => void;
   consistId?: string;

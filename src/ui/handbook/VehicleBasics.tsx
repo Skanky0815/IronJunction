@@ -75,8 +75,11 @@ export function CouplingSection({ state }: { state: GameState }) {
       <p>
         Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis
         „Ankuppeln“. In der Verbandsliste trennt „Hier trennen“ hinter dem
-        gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen.
-        Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten.
+        gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen. Bei
+        gewähltem, stehendem Verband zeigt die Karte vergrößert runde Marken an
+        den Kupplungen: rot trennt dort, grün kuppelt den berührenden Verband,
+        auch hinter der Lok. Fahrzeugnummern bleiben beim Kuppeln und Trennen
+        erhalten.
       </p>
     </Section>
   );

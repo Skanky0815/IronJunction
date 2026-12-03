@@ -1,4 +1,4 @@
-import type { AppCtx } from '../app/derive';
+import { chooseVehicle, type AppCtx } from '../app/derive';
 
 const PAN_STEP = 60;
 
@@ -55,7 +55,7 @@ export function nextLocomotive(ctx: AppCtx) {
   const selection = ui.nav.selection;
   const index =
     selection?.kind === 'vehicle' ? locos.indexOf(selection.id) : -1;
-  ui.select({ kind: 'vehicle', id: locos[(index + 1) % locos.length] });
+  chooseVehicle(ctx, locos[(index + 1) % locos.length]);
   return true;
 }
 

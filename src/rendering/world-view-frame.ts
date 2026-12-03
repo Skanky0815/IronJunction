@@ -1,11 +1,13 @@
 import { publishGroundSignals } from './ground-signal-scene';
 import { createCoaling } from './world-view-coal';
+import { createCouplers } from './world-view-couplers';
 import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
 import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { createRenderGate, visualKey } from './render-gate';
+import { createFollower } from './world-view-follow';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
 import type { Camera } from './world-view-camera';
@@ -69,18 +71,22 @@ export function createFrameRenderer(
   const paint = createFramePainter(ctx, camera, runs);
   const cranes = createWaterCranes(ctx);
   const coaling = createCoaling(ctx);
+  const couplers = createCouplers(ctx);
   const render = createRenderGate(ctx, camera);
+  const follow = createFollower(ctx, camera);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
+    follow(s, seconds);
     publishOverlayFlags(ctx, props);
     const coal = coaling(props.state, camera.view);
     const crane = cranes(props.state, camera.view);
+    const coupling = couplers(s, camera.view);
     const signals = paintFrameSignals(ctx, s, seconds, camera);
     const painted = paint(s, props);
-    render(coal || crane || signals || painted);
+    render(coal || crane || coupling || signals || painted);
   };
 }
 

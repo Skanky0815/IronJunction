@@ -49,6 +49,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, zehn stell
 ## Karte und Ansicht
 
 - Karte ziehen; Mausrad oder +/− zoomen. Der Fadenkreuzknopf unten rechts auf der Karte setzt die Ansicht zurück und zeigt den ganzen Kamerabereich. Herauszoomen und Verschieben enden am Rand der Anlage; die Streckenenden, an denen Züge erscheinen und verschwinden, liegen immer außerhalb des sichtbaren Bereichs. „Weiche/Signal im Detail“ vergrößert das gewählte Bauteil.
+- Wer ein Fahrzeug auf der Karte oder in einer Liste anklickt, dem folgt die Kamera sanft; oben rechts auf der Karte steht dann „Folgt …“. Zoomen ist weiter möglich. Ziehen der Karte, Zurücksetzen der Ansicht, ein Sprung zu einem Stellwerk oder das Abwählen beenden das Verfolgen, ebenso der Knopf selbst; „Verfolgen“ startet es für das gewählte Fahrzeug erneut.
 - Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
 - Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
@@ -162,9 +163,10 @@ Geschwindigkeiten:
 
 ## Kuppeln und Teilen
 
-- Zum Kuppeln ein Ziel hinter der abgestellten Wagengruppe wählen. Die Lok hält einen Meter davor.
+- Zum Kuppeln ein Ziel hinter der abgestellten Wagengruppe wählen. Die Lok hält Puffer an Puffer davor.
 - Am Kuppelhalt **Ankuppeln**, dann bei Bedarf **Richtung wechseln**.
 - In der Verbandliste **Hier trennen** wählen, um Wagen abzustellen.
+- Direkt in der Karte: Bei gewähltem, stehendem Verband und etwas Zoom erscheinen an seinen Kupplungen runde Marken. Rot trennt an genau dieser Stelle, grün kuppelt mit dem berührenden Verband, auch an der Rückseite der Lok, ohne ihre Fahrtrichtung zu ändern. Es gelten dieselben Regeln wie bei den Knöpfen: nur im Stillstand, nur Puffer an Puffer, nicht während Ladearbeiten, Versorgung oder automatischer Dienste.
 
 ## Lokdienst: Reparatur und Versorgung
 

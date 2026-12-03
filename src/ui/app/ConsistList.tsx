@@ -1,6 +1,6 @@
 import { Scissors, TrainFront, Truck } from 'lucide-react';
 import { consistLength } from '../../simulation/track';
-import type { VehicleProps } from './derive';
+import { chooseVehicle, type VehicleProps } from './derive';
 
 function SplitHere({
   ctx,
@@ -63,7 +63,7 @@ function ConsistEntry({
     <div>
       <button
         className={id === vehicle.id ? 'selected' : ''}
-        onClick={() => ctx.ui.select({ kind: 'vehicle', id })}
+        onClick={() => chooseVehicle(ctx, id)}
       >
         <EntryLabel ctx={ctx} id={id} i={i} />
       </button>

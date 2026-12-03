@@ -1,4 +1,5 @@
 import { clickCoaling, hoverCoaling } from './world-view-coal-pointer';
+import { clickCoupler, hoverCoupler } from './world-view-couplers';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsPartArtwork } from './vehicle-part-art';
 import { clickWaterCrane, hoverWaterCrane } from './world-view-crane-pointer';
@@ -29,6 +30,7 @@ export function attachPointerInput(ctx: WorldContext, camera: Camera) {
     if (!drag.dragged) {
       hoverWaterCrane(ctx, camera, e);
       hoverCoaling(ctx, camera, e);
+      hoverCoupler(ctx, camera, e);
     }
   });
   app.canvas.addEventListener('pointerup', (e: PointerEvent) => {
@@ -50,6 +52,7 @@ function dragCamera(drag: Drag, camera: Camera, e: PointerEvent) {
     dy = e.clientY - down.y;
   if (Math.hypot(dx, dy) > 4) drag.dragged = true;
   if (!drag.dragged) return;
+  camera.follow.set(null);
   camera.view.tx = down.tx + dx;
   camera.view.ty = down.ty + dy;
   camera.apply();
@@ -68,7 +71,8 @@ function attachWheelZoom({ app, element }: WorldContext, camera: Camera) {
   app.canvas.addEventListener('wheel', wheel, { passive: false });
 }
 
-function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
+function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
+  const { view } = camera;
   const { scale, tx, ty } = view;
   const rect = ctx.element.getBoundingClientRect(),
     p = {
@@ -77,6 +81,7 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
     };
   const props = ctx.props.current,
     s = props.state;
+  if (clickCoupler(ctx, p, scale)) return;
   if (clickWaterCrane(ctx, p, scale) || clickCoaling(ctx, p)) return;
   const hit = Object.values(s.network.edges)
     .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
@@ -91,11 +96,17 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
       });
     return;
   }
+  const selection = pickSelection(s, p, scale);
+  camera.follow.set(selection?.kind === 'vehicle' ? selection.id : null);
+  props.onSelect(selection);
+}
+
+function pickSelection(s: GameState, p: Point, scale: number): Selection {
   for (const pick of pickers(scale)) {
     const selection = pick(s, p, scale);
-    if (selection) return props.onSelect(selection);
+    if (selection) return selection;
   }
-  props.onSelect(null);
+  return null;
 }
 
 function pickers(scale: number): Picker[] {
