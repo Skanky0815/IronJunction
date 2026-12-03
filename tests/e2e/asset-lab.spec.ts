@@ -324,10 +324,9 @@ test('buildings use the shared scenery artwork and fall back to a plain block', 
     'data-scenery',
     'scenery:interlocking:art,scenery:quarry:art,scenery:sawmill:art',
   );
-  await page.route('**/scenery/**', (route) => route.abort());
-  await page.route('**/*interlocking*', (route) => route.abort());
-  await page.route('**/*sawmill*', (route) => route.abort());
-  await page.route('**/*quarry*', (route) => route.abort());
+  await page.route(/(?:interlocking|sawmill|quarry).*\.webp(?:\?|$)/, (route) =>
+    route.abort(),
+  );
   await page.reload();
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(

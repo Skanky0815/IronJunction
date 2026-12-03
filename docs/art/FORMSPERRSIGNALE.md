@@ -36,6 +36,6 @@ Handbuch und Signalbedienung zeichnen dieselben Polygone. Die eigenständige UI-
 
 Geprüft sind Maßstab und gemeinsame Anker, beide Richtungen mit gemeinsam perspektivisch projizierten Signalbildern, Stellweg und gedämpfte Endbewegung, Gegenbefehle, Pause, reduzierte Bewegung, Ruhelage, Ausblendung und erneuter Eintritt sowie Ersatzdarstellung ohne Texturen. Browserprüfungen decken Katalog, Drehen/Entfernen, Zeitregler, tatsächliche Auswahl am projizierten Laternenanker, Stellwerksbefehl, Laden und beide Handbuchbilder pro Bauform ab. Die Signale wurden im gemeinsamen Testgleis unmittelbar neben dem Stellwerk bei gleichem Metermaßstab und Zoom beurteilt.
 
-Abschlussprüfung: 427 Vitest-Prüfungen und 88 Browserprüfungen bestanden; nach dem letzten Handbuchabgleich zusätzlich dessen Browserprüfung. Formatierung, Typprüfung, Lint und Produktionsbuild sind grün. Die historische Datierungsgrenze bleibt die oben ausdrücklich genannte Einschränkung.
+Abschlussprüfung: 427 Vitest-Prüfungen und alle 88 Browserprüfungen bestanden. Im Gesamtlauf bestanden 87 Browserprüfungen; die Gebäudebild-Ersatzprüfung wurde nach Eingrenzen ihrer Bildsperre separat erfolgreich nachgeprüft. Scheibe und Blende wurden in beiden Bauformen und Stellungen im Testgleis und Handbuch visuell geprüft. Formatierung, Typprüfung, Lint und Produktionsbuild sind grün. Die historische Datierungsgrenze bleibt die oben ausdrücklich genannte Einschränkung.
 
 [Abnahme mit Stellwerk](formsperrsignale-preview.png)
