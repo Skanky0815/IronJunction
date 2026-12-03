@@ -26,4 +26,4 @@ Keine fremden Bilder übernommen. Die Grafik wurde iterativ im gemeinsamen Lab a
 
 ## Prüfung des Spieleinbaus
 
-Formatierung, Typprüfung, Lint, alle 436 Vitest-Prüfungen und Produktionsbuild bestanden. Im vollständigen Browserlauf bestanden 89 von 91 Fällen; die beiden Zeitregler-Erwartungen wurden anschließend korrigiert und zusammen mit Spieleinbau, Stellbefehl und Handbuch erfolgreich nachgeprüft (fünf Fälle). Der Hauptsignalstand ist lokal eingebaut. Die zusätzlich gewünschte Signalbrücke wird unabhängig davon erst als Lab-Entwurf abgenommen.
+Formatierung, Typprüfung, Lint, alle 437 Vitest-Prüfungen, alle 91 Browserprüfungen und Produktionsbuild bestanden. Geprüft sind auch die kompakte Darstellung gekoppelter Signalpaare, Auswahl und Stellbefehl sowie Laden und Handbuch. Die rote Rückfüllung der Flügelendscheibe ist entfernt; der rote Schaftrand endet vor ihrer weißen Innenfläche. Die zusätzlich gewünschte Signalbrücke bleibt unabhängig davon ein nicht finaler, lokaler Lab-Entwurf.
