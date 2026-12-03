@@ -79,13 +79,13 @@ export function vehicleLimit(s: GameState, c: Consist) {
   );
 }
 
-export function speedLimit(s: GameState, c: Consist) {
+export function speedLimit(s: GameState, c: Consist, horizon = 0) {
   const rear = c.head - consistLength(s, c);
   const end = c.target ?? c.head;
   let limit = vehicleLimit(s, c);
   for (const r of pathRestrictions(s.network, c.path)) {
     if (r.to <= rear || r.from > end) continue;
-    const ahead = r.from - c.head - c.speed * LOOKAHEAD;
+    const ahead = r.from - c.head - c.speed * (LOOKAHEAD + horizon);
     limit = Math.min(
       limit,
       ahead <= 0

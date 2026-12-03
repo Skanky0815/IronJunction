@@ -187,12 +187,19 @@ function depart(s: GameState, f: Freight, c: Consist, p: Front) {
   }
   completeVisit(s, f, c);
 }
+function startInbound(s: GameState, f: Freight, c: Consist) {
+  freightPhase(s, 'atSignal');
+  enterStation(s, c);
+  if (c.target !== null) return;
+  freightPhase(s, 'requested');
+  if (approachSignal(s, c, f, 'Übergabezug', 'N'))
+    freightPhase(s, 'approaching');
+}
 export function advanceFreight(s: GameState, f: Freight, c: Consist) {
   const p = locate(s.network, c.path, c.head);
-  if (f.phase === 'requested') {
-    if (approachSignal(s, c, f, 'Übergabezug', 'N'))
-      freightPhase(s, 'approaching');
-  } else if (f.phase === 'approaching') freightPhase(s, 'atSignal');
+  if (f.phase === 'arriving' && c.signalWait) freightPhase(s, 'atSignal');
+  if (f.phase === 'requested') startInbound(s, f, c);
+  else if (f.phase === 'approaching') freightPhase(s, 'atSignal');
   else if (f.phase === 'atSignal') enterStation(s, c);
   else if (f.phase === 'arriving') deliverWagons(s, c, p);
   else if (f.phase === 'clearingWest') clearWestHead(s, c, p);

@@ -134,7 +134,7 @@ function advanceConsist(s: GameState, c: Consist, dt: number) {
   const motion = integrateMotion(
     c.speed,
     c.target! - c.head,
-    speedLimit(s, c),
+    speedLimit(s, c, dt),
     accelerationLimit(s, c),
     dt,
   );

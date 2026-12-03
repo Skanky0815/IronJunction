@@ -175,6 +175,9 @@ function beginPassengerVisit(
       p.direction === 'westbound' ? 'Westhafen' : 'Lindenau';
   p.visit++;
   p.nextDue = nextSlot(p.nextDue, p.interval, s.time);
+  setPhase(s, p, 'atSignal');
+  enterPlatform(s, p, c, platformStopFor(s, p));
+  if (c.target !== null) return;
   setPhase(s, p, 'approaching');
   approachSignal(s, c, p, who(s, p), side === 'east' ? 'N' : 'V');
 }
@@ -270,6 +273,7 @@ function advancePassenger(
   front: Front,
   platformStop: number,
 ) {
+  if (p.phase === 'arriving' && c.signalWait) setPhase(s, p, 'atSignal');
   if (p.phase === 'approaching') approachHomeSignal(s, p, c, front);
   else if (p.phase === 'atSignal') enterPlatform(s, p, c, platformStop);
   else if (p.phase === 'boarding') {
