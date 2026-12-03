@@ -18,8 +18,8 @@ async function signalN(page: Page) {
     .click();
 }
 
-test('fill water at the through platform crane', async ({ page }) => {
-  await loadScenario(page, 't3AtPlatformWaterCrane');
+test('fill water at the Bw crane', async ({ page }) => {
+  await loadScenario(page, 't3AtBwWaterCrane');
   await selectVehicle(page, T3);
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await openDepotService(page);

@@ -31,43 +31,100 @@ test('review shows six labeled views and a controllable assembly', async ({
   expect(errors).toEqual([]);
 });
 
-test('only the platform crane follows an authorized water service and freezes with pause', async ({
+test('only the Bw crane follows an authorized water service and freezes with pause', async ({
   page,
 }) => {
-  await loadScenario(page, 't3AtPlatformWaterCrane');
+  await loadScenario(page, 't3AtBwWaterCrane');
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute(
-    'data-water-cranes',
-    'platform:rest,depot:rest',
-  );
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
   await page
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
     .click();
   await page
     .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
     .click();
-  await expect(map).toHaveAttribute(
-    'data-water-cranes',
-    'platform:swing,depot:rest',
-  );
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:swing');
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();
-  await expect(map).toHaveAttribute(
-    'data-water-cranes',
-    'platform:swing,depot:rest',
-  );
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:swing');
   await page
     .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
     .click();
   await page.getByRole('button', { name: '8×', exact: true }).click();
-  await expect(map).toHaveAttribute(
-    'data-water-cranes',
-    'platform:fill,depot:rest',
-  );
-  await expect(map).toHaveAttribute(
-    'data-water-cranes',
-    'platform:rest,depot:rest',
-  );
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
+});
+
+test('clicking the crane in front of the shed drives the selected T3 to its filling anchor', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3BeforeBwWaterCrane');
+  await selectVehicle(page, T3);
+  await page
+    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
+    .click();
+  const map = page.getByTestId('world-map');
+  const box = (await map.boundingBox())!;
+  const scale = Number(await map.getAttribute('data-camera-scale'));
+  const tx = Number(await map.getAttribute('data-camera-x')),
+    ty = Number(await map.getAttribute('data-camera-y'));
+  await expect(
+    page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
+  ).toBeDisabled();
+  await page.mouse.click(box.x + tx - 248 * scale, box.y + ty + 473.8 * scale);
+  await expect(page.locator('.order-status')).toContainText('Beschleunigt');
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
+  ).toBeEnabled();
+  await page
+    .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
+  await expect(
+    page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
+  ).toBeDisabled();
+});
+
+test('selected locomotive target remains highlighted above vehicles and can be toggled while paused', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3BeforeBwWaterCrane');
+  await selectVehicle(page, T3);
+  await page
+    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
+    .click();
+  const map = page.getByTestId('world-map'),
+    box = (await map.boundingBox())!;
+  const scale = Number(await map.getAttribute('data-camera-scale')),
+    tx = Number(await map.getAttribute('data-camera-x')),
+    ty = Number(await map.getAttribute('data-camera-y'));
+  await page.mouse.click(box.x + tx - 248 * scale, box.y + ty + 473.8 * scale);
+  await page
+    .getByRole('button', { name: 'Simulation pausieren', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-journey-target-highlighted', 'true');
+  const target = await map.getAttribute('data-journey-target');
+  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Optionen', exact: true })
+    .getByRole('tab', { name: 'Ansicht', exact: true })
+    .click();
+  await page
+    .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-journey-target-highlighted', 'false');
+  await expect(map).toHaveAttribute('data-journey-target', target!);
+  await page
+    .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-journey-target-highlighted', 'true');
 });

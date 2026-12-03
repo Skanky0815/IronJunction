@@ -1,3 +1,4 @@
+import { waterCraneSites } from '../../src/simulation/water-cranes';
 import type { GameState } from '../../src/shared/types';
 import { runCommands, runUntil, scenario } from './scenario';
 
@@ -21,10 +22,30 @@ function toShed(s: GameState) {
 }
 
 export const scenarios = {
-  t3AtPlatformWaterCrane: () =>
+  t3BeforeBwWaterCrane: () =>
+    scenario((s) => {
+      const site = waterCraneSites(s.network).find(
+        (site) => site.id === 'depot',
+      )!;
+      const c = s.consists[0],
+        v = s.vehicles['lok-01'];
+      s.interlockingMode = 'automatic';
+      c.path = [{ edgeId: 'depot', direction: 1 }];
+      c.head = site.distance - 8 + v.length / 2;
+      v.water = 1500;
+    }),
+
+  t3AtBwWaterCrane: () =>
     scenario((s) => {
       runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);
-      arrive(s, 'g1', 300 + s.vehicles['lok-01'].length / 2);
+      runCommands(s, [{ type: 'signal', signalId: 'SpDw', enabled: true }]);
+      runCommands(s, [
+        { type: 'driveToWaterCrane', vehicleId: 'lok-01', craneId: 'depot' },
+      ]);
+      runUntil(
+        s,
+        (s) => !s.consists[0].journey && s.consists[0].target === null,
+      );
       s.vehicles['lok-01'].water = 1500;
     }),
   t3InEngineShed: () =>

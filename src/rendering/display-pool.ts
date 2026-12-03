@@ -35,6 +35,7 @@ export class DisplayPool<T extends Container> {
 export type DynamicScene = {
   g: Graphics;
   lamps: Graphics;
+  targets: Graphics;
   vehicles: DisplayPool<Container>;
   plates: DisplayPool<Container>;
 };
@@ -43,6 +44,7 @@ export function createDynamicScene(parent: Container): DynamicScene {
   const scene = {
     g: new Graphics(),
     lamps: new Graphics(),
+    targets: new Graphics(),
     vehicles: new DisplayPool<Container>(),
     plates: new DisplayPool<Container>(),
   };
@@ -51,6 +53,7 @@ export function createDynamicScene(parent: Container): DynamicScene {
     scene.vehicles.layer,
     scene.lamps,
     scene.plates.layer,
+    scene.targets,
   );
   return scene;
 }

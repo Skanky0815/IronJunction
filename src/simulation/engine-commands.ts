@@ -1,3 +1,4 @@
+import { driveToWaterCrane } from './engine-water-crane';
 import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
@@ -114,6 +115,7 @@ function createGlobalHandlers(): GlobalHandlers {
     ...serviceHandlers(),
     releaseRoute,
     driveTo,
+    driveToWaterCrane,
     planMove,
     setRoute,
     startRoute,

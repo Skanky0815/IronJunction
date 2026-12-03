@@ -6,7 +6,8 @@ export function ServiceSection() {
       <p>
         Unter „Lokdienst · Reparatur und Versorgung“: „Bekohlen · 30 s“ und
         „Reparieren · 120 s“ nur für die einzelne Lok im Lokschuppen, „Wasser
-        fassen · 45 s“ im Schuppen und am Wasserkran des Bahnsteigs Gl1.
+        fassen · 45 s“ im Schuppen und am Wasserkran vor dem Bw-Schuppen. Zum
+        genauen Aufstellen eine Lok auswählen und den Wasserkran anklicken.
         Lokdienste gibt es nur im Stillstand ohne Fahrstraße; die Lok bewegt
         sich währenddessen nicht.
       </p>

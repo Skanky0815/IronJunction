@@ -1,6 +1,13 @@
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
-import { t3WaterTarget } from '../rendering/water-crane-state';
-export type AssetKind = 'crane' | 't3' | 'g10' | 'open';
+import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
+import {
+  LAB_CATALOGUE,
+  definition,
+  isCrane,
+  labVehicle,
+} from './asset-lab-catalogue';
+import type { AssetKind } from './asset-lab-catalogue';
+export type { AssetKind } from './asset-lab-catalogue';
 export type LabAsset = {
   id: string;
   kind: AssetKind;
@@ -21,12 +28,9 @@ export type LabState = {
   playing: boolean;
   swingDirection: CraneSwingDirection;
 };
-export const LABELS: Record<AssetKind, string> = {
-  crane: 'Wasserkran',
-  t3: 'T3',
-  g10: 'G-Wagen',
-  open: 'O-Wagen',
-};
+export const LABELS = Object.fromEntries(
+  Object.entries(LAB_CATALOGUE).map(([k, v]) => [k, v.label]),
+) as Record<AssetKind, string>;
 const KEY = 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
   return [
@@ -40,8 +44,8 @@ function valid(value: unknown): value is LabAsset {
   const a = value as Record<string, unknown>;
   return (
     typeof a.id === 'string' &&
-    /^[KTGO]\d{2,3}$/.test(a.id) &&
-    ['crane', 't3', 'g10', 'open'].includes(String(a.kind)) &&
+    /^[A-Z0-9-]{1,16}$/.test(a.id) &&
+    Object.hasOwn(LAB_CATALOGUE, String(a.kind)) &&
     ['x', 'y', 'angle'].every(
       (k) => typeof a[k] === 'number' && Number.isFinite(a[k]),
     ) &&
@@ -73,7 +77,7 @@ export function saveAssets(state: LabState) {
   }
 }
 export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
-  const prefix = { crane: 'K', t3: 'T', g10: 'G', open: 'O' }[kind];
+  const prefix = definition(kind).prefix;
   let i = 1;
   while (
     state.assets.some((a) => a.id === `${prefix}${String(i).padStart(2, '0')}`)
@@ -84,10 +88,21 @@ export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
     id,
     kind,
     x: Math.max(-80, Math.min(80, Math.round(-state.panX / state.zoom))),
-    y: kind === 'crane' ? -3.8 : 0,
+    y: isCrane(kind) ? -3.8 : 0,
     angle: 0,
   };
 }
 export function localTarget(crane: LabAsset, vehicle: LabAsset) {
-  return t3WaterTarget(vehicle, crane);
+  const anchor = nearestWaterAnchor(
+    labVehicle(vehicle.kind).model,
+    vehicle,
+    crane,
+  );
+  return anchor
+    ? {
+        x: anchor.position.x - crane.x,
+        y: anchor.position.y - crane.y,
+        z: anchor.position.z,
+      }
+    : null;
 }

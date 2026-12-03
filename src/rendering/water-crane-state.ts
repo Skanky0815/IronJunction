@@ -1,6 +1,7 @@
+import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { nearestWaterAnchor } from './vehicle-service-anchors';
-import type { GameState, Network, Point } from '../shared/types';
-import { sample } from '../simulation/geometry';
+import type { GameState, Point } from '../shared/types';
+import { waterCraneSites } from '../simulation/water-cranes';
 import { vehiclePoses } from '../simulation/track';
 import { SERVICE_DURATION } from '../simulation/service';
 import { point } from './modular/assembly';
@@ -26,24 +27,7 @@ const smooth = (t: number) => {
   const u = Math.max(0, Math.min(1, t));
   return u * u * (3 - 2 * u);
 };
-export function craneSites(network: Network): CraneSite[] {
-  const locations: [CraneSite['id'], string, number][] = [
-    ['platform', 'g1', 300],
-    ['depot', 'depot', network.edges.depot.geometry.length - 24.3],
-  ];
-  return locations.map(([id, edge, distance]) => {
-    const p = sample(network.edges[edge].geometry, distance);
-    return {
-      id,
-      edgeId: edge,
-      restAngle: p.angle,
-      ground: {
-        x: p.x + Math.sin(p.angle) * 3.8,
-        y: p.y - Math.cos(p.angle) * 3.8,
-      },
-    };
-  });
-}
+export const craneSites = waterCraneSites;
 
 export function craneTimeline(
   remaining: number,
@@ -94,16 +78,24 @@ function fillingTarget(s: GameState, site: CraneSite) {
     if (c.offstage || c.service?.kind !== 'water' || c.speed !== 0) continue;
     const id = c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive');
     const pose = poses.find((p) => p.id === id);
-    if (
-      !id ||
-      !pose ||
-      pose.edgeId !== site.edgeId ||
-      s.vehicles[id].model !== 'Preußische T 3'
-    )
-      continue;
+    if (!id || !pose || pose.edgeId !== site.edgeId) continue;
+    const parts = Object.fromEntries(
+      vehiclePartPoses(s, id).map((p) => [p.partId, p]),
+    );
+    const anchor = nearestWaterAnchor(
+      s.vehicles[id].model,
+      pose,
+      site.ground,
+      parts,
+    );
+    if (!anchor) continue;
     return {
       remaining: c.service.remaining,
-      target: t3WaterTarget(pose, site.ground),
+      target: point(
+        anchor.position.x - site.ground.x,
+        anchor.position.y - site.ground.y,
+        anchor.position.z,
+      ),
     };
   }
   return null;

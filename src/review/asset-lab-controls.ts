@@ -1,3 +1,5 @@
+import { attachLabSearch, publishLabSearch } from './asset-lab-search';
+import { isCrane, isRailVehicle } from './asset-lab-catalogue';
 import type { AssetKind, LabState } from './asset-lab-state';
 import { defaults, LABELS, nextAsset, saveAssets } from './asset-lab-state';
 import { craneLanternAspect } from '../rendering/water-crane-state';
@@ -32,16 +34,17 @@ function publishSelection(state: LabState) {
         : '';
   }
   for (const id of ['turn', 'remove']) button(id).disabled = !a;
-  button('side').disabled = a?.kind !== 'crane';
+  button('side').disabled = !a || !isCrane(a.kind);
 }
 export function publishLab(state: LabState) {
+  publishLabSearch(state);
   publishSelection(state);
   input('zoom').value = String(state.zoom);
   input('time').value = String(state.elapsed ?? 0);
   document.querySelector('#elapsed')!.textContent =
     `${(state.elapsed ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
   button('play').textContent = state.playing ? 'Pausieren' : 'Abspielen';
-  const cranes = state.assets.filter((a) => a.kind === 'crane');
+  const cranes = state.assets.filter((a) => isCrane(a.kind));
   document.querySelector('#phase')!.textContent =
     cranes
       .map((a) => {
@@ -63,7 +66,7 @@ function editSelected(state: LabState, id: 'x' | 'y' | 'angle') {
     id === 'angle'
       ? (Math.max(-360, Math.min(360, n)) * Math.PI) / 180
       : Math.max(id === 'x' ? -80 : -20, Math.min(id === 'x' ? 80 : 20, n));
-  if (state.snap && a.kind !== 'crane' && id === 'y') a.y = 0;
+  if (state.snap && isRailVehicle(a.kind) && id === 'y') a.y = 0;
 }
 
 export function attachLabControls(state: LabState, update: () => void) {
@@ -72,6 +75,7 @@ export function attachLabControls(state: LabState, update: () => void) {
     update();
   };
   attachPlacement(state, change);
+  attachLabSearch(state, change);
   attachView(state, update);
   attachActions(state, change, update);
   attachPlayback(state, update);
@@ -179,7 +183,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
   };
   button('side').onclick = () => {
     const a = state.assets.find(
-      (a) => a.id === state.selected && a.kind === 'crane',
+      (a) => a.id === state.selected && isCrane(a.kind),
     );
     if (a) {
       a.y = a.y === 0 ? -3.8 : -a.y;

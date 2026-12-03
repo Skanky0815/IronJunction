@@ -1,3 +1,4 @@
+import { waterCraneSites } from '../simulation/water-cranes';
 import { INDUSTRY_AREAS } from './industry-areas';
 import { Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
@@ -29,7 +30,7 @@ const PLACE_LABELS: [string, number, number, LabelStyle][] = [
   ['VERSORGUNGSSTAND', -330, 512, { size: 7 }],
   ['NACH WESTHAFEN', 60, 305, { size: 9 }],
   ['NACH LINDENAU →', 1520, 305, { size: 9 }],
-  ['BAHNSTEIG · WASSERKRAN', 545, 354, { size: 6 }],
+  ['BAHNSTEIG', 545, 354, { size: 6 }],
 ];
 
 export function drawStaticLayout(ctx: WorldContext) {
@@ -40,6 +41,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   plantWoodland(ctx);
   drawStationApron(layers.terrain);
   drawEngineShed(layers.terrain);
+  labelBwWaterCrane(ctx);
   drawIndustryBuildings(ctx);
   drawIndustryYards(ctx);
   for (const [text, x, y, style] of PLACE_LABELS)
@@ -131,4 +133,15 @@ function drawInterlockingBox(
   boxGraphic.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
   boxGraphic.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
   boxGraphic.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
+}
+
+function labelBwWaterCrane({ layers, network }: WorldContext) {
+  const site = waterCraneSites(network).find((site) => site.id === 'depot')!;
+  addLabel(
+    layers.labels,
+    'WASSERKRAN · BW',
+    site.ground.x - 12,
+    site.ground.y + 7,
+    { size: 5 },
+  );
 }

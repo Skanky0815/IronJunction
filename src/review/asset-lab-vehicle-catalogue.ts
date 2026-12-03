@@ -1,0 +1,58 @@
+import { locomotiveClasses } from '../simulation/locomotive-classes';
+import type { LocomotiveClass } from '../simulation/locomotive-classes';
+import { wagonClasses } from '../simulation/wagon-classes';
+import type { WagonClass } from '../simulation/wagon-classes';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+import { wagonVariantOptions } from '../simulation/vehicle-variants';
+import type { Vehicle } from '../shared/types';
+import type { Definition } from './asset-lab-catalogue';
+function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
+  return {
+    label: `Lok · ${c.short}${c.afterPeriod ? ' · nach 1920' : ''}`,
+    prefix: 'L',
+    category: 'vehicle',
+    vehicle: () => ({
+      ...base,
+      model: c.model,
+      number: c.number,
+      length: c.length,
+      weight: c.weight,
+      power: c.power,
+      tractiveEffort: c.tractiveEffort ?? 0,
+      maxSpeed: c.maxSpeed,
+      fuel: c.fuel,
+      water: c.water,
+    }),
+  };
+}
+function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
+  const variant = {
+    brakeCab,
+    livery: c.liveries?.[0] ?? 'standard',
+    weathering: 0,
+  };
+  return {
+    label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? ' · mit Bremserhaus' : ''}`,
+    prefix: 'V',
+    category: 'vehicle',
+    vehicle: () =>
+      wagonVehicle(
+        c,
+        { id: `lab-${c.key}`, number: c.mark, owner: 'Grafikvorschau' },
+        variant,
+      ),
+  };
+}
+export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
+  const result: Record<string, Definition> = {};
+  for (const c of locomotiveClasses)
+    result[`loco:${c.key}`] = locoDefinition(base, c);
+  for (const c of wagonClasses)
+    for (const brakeCab of wagonVariantOptions(c).brakeCab) {
+      result[`wagon:${c.key}:${brakeCab ? 'cab' : 'plain'}`] = wagonDefinition(
+        c,
+        brakeCab,
+      );
+    }
+  return result;
+}

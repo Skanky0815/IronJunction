@@ -83,3 +83,46 @@ test('crane previews both swing directions and a white/red position lantern', as
   await page.getByRole('button', { name: 'Ruhelage', exact: true }).click();
   await expect(page.locator('#phase')).toContainText('Laterne weiß');
 });
+
+test('autocomplete places any catalog vehicle and existing track, building and nature assets', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/asset-lab.html');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  const options = await page
+    .locator('#asset-options option')
+    .evaluateAll((nodes) => nodes.map((n) => (n as HTMLOptionElement).value));
+  expect(options.length).toBeGreaterThan(120);
+  for (const name of [
+    'Lok · S 1',
+    'Lok · P 10 · nach 1920',
+    'T11',
+    'G8.1',
+    'Gleis · Hauptsignal · zweiflügelig',
+    'Gleis · Vorsignal',
+    'Gleis · Prellbock mit Haltscheibe',
+    'Gleis · Gerade 20 m',
+    'Gleis · Bogen R 200 m',
+    'Gleis · Weiche W07',
+    'Gleis · Weichenlaterne links',
+    'Stellwerk',
+    'Natur · Eiche',
+    'Natur · Mischwald',
+  ]) {
+    await page.getByLabel('Objekt suchen', { exact: true }).fill(name);
+    await expect(
+      page.getByRole('button', { name: 'Objekt platzieren', exact: true }),
+    ).toBeEnabled();
+    await page
+      .getByRole('button', { name: 'Objekt platzieren', exact: true })
+      .click();
+    await expect(page.locator('html')).toHaveAttribute('data-asset-count', '4');
+    await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
+  }
+  await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
+  await expect(page.locator('#asset-options option')).toHaveCount(20);
+  expect(errors).toEqual([]);
+});

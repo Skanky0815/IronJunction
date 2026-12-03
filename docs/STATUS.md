@@ -4,8 +4,8 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 
 ## Anlage
 
-- **Falkenried** mit gerader Durchfahrt (Gleis 1) und Bahnsteig mit Wasserkran, drei Übergabegleisen mit Gleisharfen auf beiden Seiten, neun Weichen, Sägewerk und Schotterwerk mit eigenen Anschlüssen sowie Lokstation (Bw) mit Kohle, Wasser und Reparatur.
-- Wasserkräne am Bahnsteig und an der Lokstation mit beweglichem Ausleger: Bei einem bestätigten Wasserdienst der T3 schwenkt der Kran zum erreichbaren Füllpunkt und anschließend zurück. Die Kranlaterne zeigt weiß bei gleisparallelem Ausleger und rot in ausgeschwenkter Stellung. Die erste Bauform ist vereinfacht konstruiert, ohne Schlagschatten; historische Maße und der genaue Einfüllpunkt sind noch vorläufig.
+- **Falkenried** mit gerader Durchfahrt (Gleis 1) und Bahnsteig, drei Übergabegleisen mit Gleisharfen auf beiden Seiten, neun Weichen, Sägewerk und Schotterwerk mit eigenen Anschlüssen sowie Lokstation (Bw) mit Kohle, Wasser und Reparatur.
+- Wasserkran vor dem Bw-Schuppen: Eine ausgewählte einzelne Lok fährt nach Klick auf den Kran mit ihrer Wasserluke an den Auslauf. Füllanker sind für T3, T11 und G8.1 hinterlegt; bei der G8.1 sitzt der Punkt am separat geführten Tender. Wasserfassen anschließend im Lokdienst starten. Die Laterne zeigt weiß gleisparallel und rot ausgeschwenkt; die Bauform bleibt ohne Schlagschatten. Maße und Lukenpositionen sind noch vorläufig.
 - Strecken nach **Westhafen** und **Lindenau** mit Streckenblock, je einer Blockstelle (Bkw, Bk) und Vorsignalen. Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an.
 - Gleismarker: Halttafeln am Bahnsteig, Rangierhalttafeln vor den Einfahrsignalen und Prellböcke mit Haltscheibe.
 
@@ -42,6 +42,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 
 ## Bedienung
 
+- Abschaltbare Zielmarkierung der ausgewählten Lok über den Fahrzeugbildern, auch beim Warten vor einem Signal.
 - Karte mit Zoom und Verschieben, begrenzt auf die Anlage; Züge erscheinen und verschwinden außerhalb des sichtbaren Bereichs.
 - Beschriftungen (Gleis-, Orts-, Anschluss- und Stellwerksnamen, Zug- und Fahrzeugnummern) bei gedrückter Shift-Taste.
 - Tastatursteuerung mit änderbarer Belegung, Handbuch im Spiel, Speichern und Laden im Browser.

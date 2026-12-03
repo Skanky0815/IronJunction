@@ -1,3 +1,7 @@
+import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
+import { loadForestArtwork } from '../rendering/forest-art';
+import { mountLabPalette } from './asset-lab-catalogue';
+import { loadSceneryArtwork } from '../rendering/scenery-art';
 import { Application, Container, Graphics } from 'pixi.js';
 import { loadVehicleArtwork } from '../rendering/vehicle-art';
 import { drawLab } from './asset-lab-drawing';
@@ -23,6 +27,27 @@ async function start() {
   startLab(view, host);
 }
 async function createView(app: Application): Promise<LabView> {
+  const layers = labLayers(app);
+  const [art, scenery, trees, forests, topTrees] = await Promise.all([
+    loadVehicleArtwork(),
+    loadSceneryArtwork(),
+    loadTreeArtwork(),
+    loadForestArtwork(),
+    loadTopTreeArtwork(),
+  ]);
+  if (!art) throw Error('Fahrzeuggrafiken nicht verfügbar.');
+  return {
+    app,
+    ...layers,
+    art,
+    scenery,
+    trees,
+    topTrees,
+    forests,
+    hits: new Map(),
+  };
+}
+function labLayers(app: Application) {
   const world = new Container(),
     bed = new Graphics(),
     below = new Container(),
@@ -31,10 +56,9 @@ async function createView(app: Application): Promise<LabView> {
     marks = new Container();
   world.addChild(bed, below, cars, above, marks);
   app.stage.addChild(world);
-  const art = await loadVehicleArtwork();
-  if (!art) throw Error('Fahrzeuggrafiken nicht verfügbar.');
-  return { app, world, bed, below, cars, above, marks, art, hits: new Map() };
+  return { world, bed, below, cars, above, marks };
 }
+
 function initialState(): LabState {
   return {
     assets: loadAssets(),
@@ -51,6 +75,7 @@ function initialState(): LabState {
   };
 }
 function startLab(view: LabView, host: HTMLDivElement) {
+  mountLabPalette();
   const state = initialState();
   const update = () => {
     drawLab(view, state);

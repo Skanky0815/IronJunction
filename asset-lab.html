@@ -21,15 +21,29 @@
         <section>
           <h2>Assets platzieren</h2>
           <p>
-            Ein Klick setzt ein Asset auf das Testgleis. Anschließend auf der
-            Fläche verschieben.
+            Ein Klick setzt ein Objekt auf die Arbeitsfläche. Anschließend auf
+            der Fläche verschieben.
           </p>
-          <div class="palette">
-            <button data-add="crane">＋ Wasserkran</button
-            ><button data-add="t3">＋ T3</button
-            ><button data-add="g10">＋ G-Wagen</button
-            ><button data-add="open">＋ O-Wagen</button>
-          </div>
+          <label for="asset-category">Objektgruppe</label
+          ><select id="asset-category">
+            <option value="all">Alle Objekte</option>
+            <option value="vehicle">Fahrzeuge</option>
+            <option value="track">Gleisassets</option>
+            <option value="scenery">Gebäude</option>
+            <option value="nature">Natur</option>
+            <option value="crane">Versorgung</option>
+          </select>
+          <label for="asset-search">Objekt suchen</label
+          ><input
+            id="asset-search"
+            type="search"
+            list="asset-options"
+            placeholder="T11, G8.1, Signal, Eiche …"
+            autocomplete="off"
+          /><datalist id="asset-options"></datalist
+          ><button id="place-search" disabled>Objekt platzieren</button>
+          <p id="search-result" role="status"></p>
+          <div class="palette" id="palette"></div>
         </section>
         <section>
           <h2>Auswahl <output id="selection">–</output></h2>
@@ -54,8 +68,8 @@
         <section>
           <h2>Wasserkran testen</h2>
           <p>
-            Vorschau am nächstgelegenen T3-Füllpunkt. Erreichbarkeit wird
-            geometrisch geprüft.
+            Vorschau am nächstgelegenen Lok- oder Tender-Füllpunkt.
+            Erreichbarkeit wird geometrisch geprüft.
           </p>
           <label for="time">Zeit <output id="elapsed">0,0 s</output></label
           ><input

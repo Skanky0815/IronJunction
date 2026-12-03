@@ -1,3 +1,4 @@
+import { isRailVehicle } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { saveAssets } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
@@ -31,7 +32,7 @@ function pick(p: { x: number; y: number }, assets: LabAsset[], view: LabView) {
 function moveAsset(a: LabAsset, p: { x: number; y: number }, state: LabState) {
   a.x = Math.max(-80, Math.min(80, Math.round(p.x * 4) / 4));
   a.y =
-    state.snap && a.kind !== 'crane'
+    state.snap && isRailVehicle(a.kind)
       ? 0
       : Math.max(-20, Math.min(20, Math.round(p.y * 4) / 4));
 }

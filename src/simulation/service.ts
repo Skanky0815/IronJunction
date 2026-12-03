@@ -1,3 +1,4 @@
+import { waterCraneConnection, waterCraneSites } from './water-cranes';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { vehiclePoses } from './track';
 
@@ -6,12 +7,16 @@ export const SERVICE_DURATION: Record<ServiceKind, number> = {
   water: 45,
   repair: 120,
 };
-function atPlatformWaterCrane(s: GameState, c: Consist) {
+export function legacyPlatformWaterService(s: GameState, c: Consist) {
   const locomotive = c.vehicleIds.find(
     (id) => s.vehicles[id].kind === 'locomotive',
   );
   const pose = vehiclePoses(s).find((p) => p.id === locomotive);
   return pose?.edgeId === 'g1' && Math.abs(pose.distance - 300) <= 6;
+}
+function atDepotWaterCrane(s: GameState, c: Consist) {
+  const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
+  return !!waterCraneConnection(s, c.vehicleIds[0], site);
 }
 function inDepot(s: GameState, c: Consist) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
@@ -37,15 +42,15 @@ export function canService(
     return c.journey
       ? 'Ankunft am Versorgungsstand abwarten. Der Fahrweg wird am Halt automatisch freigegeben.'
       : 'Anhalten und Fahrstraße auflösen.';
-  if (kind === 'water' && atPlatformWaterCrane(s, c)) return null;
   if (
     c.vehicleIds.length !== 1 ||
     s.vehicles[c.vehicleIds[0]].kind !== 'locomotive'
   )
     return 'Lok allein ohne Wagen in den Schuppen fahren.';
+  if (kind === 'water' && atDepotWaterCrane(s, c)) return null;
   if (!inDepot(s, c))
     return kind === 'water'
-      ? 'Lok am Bahnsteig-Wasserkran (Gleis 1, 300 m ab Westweiche) oder im Lokschuppen abstellen.'
+      ? 'Lok passend am Bw-Wasserkran vor dem Schuppen oder im Lokschuppen abstellen.'
       : 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';
   return null;
 }

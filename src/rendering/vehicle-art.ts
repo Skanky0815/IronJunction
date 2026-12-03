@@ -1,3 +1,4 @@
+import { serviceHatches } from './service-hatches';
 import {
   Assets,
   Container,
@@ -66,6 +67,7 @@ export function drawVehicleArtwork(
   const car = new Container();
   if (selected) car.addChild(selectionFrame(vehicle.length));
   car.addChild(placedSprite(artwork[key], placement, vehicle.weathering));
+  car.addChild(serviceHatches(vehicle));
   if (
     key === 'open' &&
     vehicle.load > 0 &&

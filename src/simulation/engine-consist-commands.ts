@@ -58,7 +58,8 @@ export function startService(
     remaining: SERVICE_DURATION[command.kind],
   };
   c.status = SERVICE_STATUS[command.kind];
-  emit(s, `${c.status} im Lokschuppen begonnen.`);
+  const place = command.kind === 'water' ? 'am Wasserstand' : 'im Lokschuppen';
+  emit(s, `${c.status} ${place} begonnen.`);
 }
 function settleStop(s: GameState, c: Consist, continuous: boolean) {
   c.target = null;

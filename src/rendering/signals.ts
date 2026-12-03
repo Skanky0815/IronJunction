@@ -129,3 +129,17 @@ function drawShuntingSignal(g: Graphics, angles: number[]) {
     .lineTo(x, -3.3 + y)
     .stroke({ color: 0x2a3c2e, width: 0.35 });
 }
+
+export function createSignalPreview(
+  signal: Signal,
+  aspect: 'halt' | 'proceed' | 'diverging' = 'halt',
+) {
+  const g = new Graphics(),
+    clear = aspect !== 'halt',
+    angles = signalTargetAngles(signal, aspect, clear);
+  if (signal.kind === 'distant') drawDistantSignal(g, angles, clear);
+  else if (signal.kind === 'semaphore')
+    drawSemaphore(g, angles, signal.arms ?? 2);
+  else drawShuntingSignal(g, angles);
+  return g;
+}

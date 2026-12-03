@@ -26,7 +26,7 @@ Die Gleise bestehen aus tangential verbundenen Kreisbogennäherungen und Geraden
 
 ## Betriebsart und Lokdienst (0.4)
 
-Rangierfahrten verwenden gerichtete Gleissperrsignale; Hauptsignale bleiben Hp 0. Zugfahrten benötigen Hauptsignalfreigabe und freie Blöcke auf dem gesamten Fahrweg; ein Gleis gilt als besetzt, sobald irgendwo zwischen seinen Grenzzeichen ein Fahrzeug steht. Rangierfahrten dürfen in besetzte Gleise einfahren, um an Wagen heranzufahren, anzukuppeln oder Wagen dazuzustellen; sie halten selbsttätig am Kuppelpunkt. Blöcke enden an Hauptsignalen und Grenzzeichen. Die Auswahl wird vor Festlegung getroffen. Ein kleiner erreichbarer Lokschuppen bietet Kohle, Wasser und Reparatur mit laufender Betriebszeit; am Bahnsteig des Durchfahrgleises steht ein zusätzlicher Wasserkran. Versorgung ist an Stillstand, aufgelöste Fahrstraße und den tatsächlichen Standort gebunden.
+Rangierfahrten verwenden gerichtete Gleissperrsignale; Hauptsignale bleiben Hp 0. Zugfahrten benötigen Hauptsignalfreigabe und freie Blöcke auf dem gesamten Fahrweg; ein Gleis gilt als besetzt, sobald irgendwo zwischen seinen Grenzzeichen ein Fahrzeug steht. Rangierfahrten dürfen in besetzte Gleise einfahren, um an Wagen heranzufahren, anzukuppeln oder Wagen dazuzustellen; sie halten selbsttätig am Kuppelpunkt. Blöcke enden an Hauptsignalen und Grenzzeichen. Die Auswahl wird vor Festlegung getroffen. Ein kleiner erreichbarer Lokschuppen bietet Kohle, Wasser und Reparatur mit laufender Betriebszeit; vor dem Bw-Schuppen steht der Wasserkran mit aus der jeweiligen Wasserluke berechnetem Anhaltepunkt. Versorgung ist an Stillstand, aufgelöste Fahrstraße und den tatsächlichen Standort gebunden.
 
 ## Wagenaufträge und Stellwerkswahl (0.6)
 

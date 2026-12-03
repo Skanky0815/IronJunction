@@ -1,0 +1,102 @@
+import { INDUSTRY_AREAS } from '../rendering/industry-areas';
+import { vehicleCatalogue } from './asset-lab-vehicle-catalogue';
+import { objectCatalogue } from './asset-lab-object-catalogue';
+import { createWorld } from '../simulation/world';
+import { serviceLocomotive, serviceLines } from '../simulation/train-services';
+import type { Vehicle } from '../shared/types';
+export type Definition = {
+  label: string;
+  prefix: string;
+  category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
+  object?: {
+    type:
+      'signal' | 'marker' | 'track' | 'turnout' | 'switch' | 'tree' | 'forest';
+    variant: string;
+  };
+  vehicle?: () => Vehicle;
+  scenery?: 'interlocking' | 'sawmill' | 'quarry';
+  size?: [number, number];
+};
+const base = createWorld().vehicles;
+export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...vehicleCatalogue(base['lok-01']),
+  ...objectCatalogue(),
+  crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
+  t3: {
+    label: 'T3',
+    prefix: 'T',
+    category: 'vehicle',
+    vehicle: () => base['lok-01'],
+  },
+  t11: {
+    label: 'T11',
+    prefix: 'T11-',
+    category: 'vehicle',
+    vehicle: () => serviceLocomotive(base, serviceLines.passenger),
+  },
+  g8: {
+    label: 'G8.1',
+    prefix: 'G81-',
+    category: 'vehicle',
+    vehicle: () => serviceLocomotive(base, serviceLines.freight),
+  },
+  g10: {
+    label: 'G-Wagen',
+    prefix: 'G',
+    category: 'vehicle',
+    vehicle: () => base['wagen-04'],
+  },
+  open: {
+    label: 'O-Wagen',
+    prefix: 'O',
+    category: 'vehicle',
+    vehicle: () => base['wagen-01'],
+  },
+  interlocking: {
+    label: 'Stellwerk',
+    prefix: 'S',
+    category: 'scenery',
+    scenery: 'interlocking',
+    size: [12, 8],
+  },
+  sawmill: {
+    label: 'Sägewerk',
+    prefix: 'W',
+    category: 'scenery',
+    scenery: 'sawmill',
+    size: industrySize('sawmill'),
+  },
+  quarry: {
+    label: 'Schotterwerk',
+    prefix: 'Q',
+    category: 'scenery',
+    scenery: 'quarry',
+    size: industrySize('quarry'),
+  },
+};
+export type AssetKind = keyof typeof LAB_CATALOGUE;
+export const definition = (kind: AssetKind): Definition => LAB_CATALOGUE[kind];
+export const isCrane = (kind: AssetKind) =>
+  definition(kind).category === 'crane';
+export const isRailVehicle = (kind: AssetKind) =>
+  definition(kind).category === 'vehicle';
+export function labVehicle(kind: AssetKind) {
+  const factory = definition(kind).vehicle;
+  if (!factory) throw Error('Dieses Objekt ist kein Fahrzeug.');
+  return factory();
+}
+export function mountLabPalette() {
+  const host = document.querySelector('#palette')!;
+  for (const kind of ['crane', 't3', 't11', 'g8', 'g10', 'open']) {
+    const d = definition(kind);
+    const button = document.createElement('button');
+    button.dataset.add = kind;
+    button.textContent = `＋ ${d.label}`;
+    host.appendChild(button);
+  }
+}
+
+function industrySize(key: 'sawmill' | 'quarry'): [number, number] {
+  const area = INDUSTRY_AREAS.find((a) => a.art === key)!;
+  return [area.w, area.h];
+}

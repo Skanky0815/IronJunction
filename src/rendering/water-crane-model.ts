@@ -1,3 +1,4 @@
+import { WATER_CRANE_REACH } from '../simulation/water-cranes';
 import { point } from './modular/assembly';
 import type { Assembly, Box, Tube } from './modular/assembly';
 const IRON = 0x455b53,
@@ -6,7 +7,7 @@ const IRON = 0x455b53,
 export const CRANE_OVERHEAD_PARTS = ['jib', 'hose', 'lantern'];
 export const LAMP_WHITE = 0xffedc1;
 export const LAMP_RED = 0xe53e2e;
-export const CRANE_REACH = 3.2;
+export const CRANE_REACH = WATER_CRANE_REACH;
 export const CRANE_HEIGHT = 3.65;
 const tube = (
   a: number[],

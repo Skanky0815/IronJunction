@@ -1,0 +1,125 @@
+import { Container, Graphics, Sprite } from 'pixi.js';
+import type { LabView } from './asset-lab-drawing';
+import type { Definition } from './asset-lab-catalogue';
+import { createWorld } from '../simulation/world';
+import { emptyNetwork } from '../simulation/world-network';
+import { composite, line, circularArc, sample } from '../simulation/geometry';
+import { createSignalPreview } from '../rendering/signals';
+import { drawStopMarkers } from '../rendering/stop-markers';
+import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
+import { drawSwitchIndicators } from '../rendering/world-view-overlays';
+import { addTreeArtwork, TREE_DIAMETERS } from '../rendering/tree-art';
+import type { TreeKind } from '../rendering/tree-art';
+const world = createWorld();
+type ObjectSpec = NonNullable<Definition['object']>;
+export function drawLabObject(car: Container, view: LabView, spec: ObjectSpec) {
+  if (spec.type === 'signal') return drawSignal(car, spec.variant);
+  if (spec.type === 'marker') return drawMarker(car, spec.variant);
+  if (spec.type === 'track') return drawTrack(car, spec.variant);
+  if (spec.type === 'turnout') return drawTurnout(car, spec.variant);
+  if (spec.type === 'switch') return drawLantern(car, spec.variant);
+  if (spec.type === 'tree') {
+    drawTree(car, view, spec.variant);
+    return;
+  }
+  const texture = view.forests[spec.variant as keyof typeof view.forests];
+  if (!texture) return;
+  const sprite = new Sprite(texture);
+  sprite.anchor.set(0.5);
+  sprite.width = spec.variant === 'spruce' ? 42 : 50;
+  sprite.scale.y = sprite.scale.x;
+  car.addChild(sprite);
+}
+function drawSignal(car: Container, variant: string) {
+  const signal = world.network.signals.find((s) =>
+    variant.startsWith('semaphore')
+      ? s.kind === 'semaphore' && (s.arms ?? 2) === Number(variant.slice(-1))
+      : s.kind === variant,
+  )!;
+  car.addChild(createSignalPreview(signal));
+}
+function drawMarker(car: Container, kind: string) {
+  const marker = world.network.stopMarkers.find((m) => m.kind === kind)!;
+  const s = { ...world, network: { ...world.network, stopMarkers: [marker] } };
+  const g = new Graphics();
+  drawStopMarkers(g, s);
+  const p = sample(
+    s.network.edges[marker.position.edgeId].geometry,
+    marker.position.distance,
+  );
+  g.position.set(-p.x, -p.y);
+  car.addChild(g);
+}
+function drawTrack(car: Container, variant: string) {
+  const n = emptyNetwork(),
+    g = new Graphics();
+  const shape =
+    variant === 'straight'
+      ? [line({ x: -10, y: 0 }, { x: 10, y: 0 })]
+      : circularArc({ x: 0, y: 200 }, 200, -Math.PI / 2 - 0.075, 0.15);
+  n.edges.lab = {
+    id: 'lab',
+    name: 'Grafikvorschau',
+    from: 'a',
+    to: 'b',
+    geometry: composite(shape),
+    speedLimit: 2,
+  };
+  n.nodes = {
+    a: { id: 'a', point: sample(n.edges.lab.geometry, 0) },
+    b: {
+      id: 'b',
+      point: sample(n.edges.lab.geometry, n.edges.lab.geometry.length),
+    },
+  };
+  drawTrackwork(n, g);
+  car.addChild(g);
+}
+function drawTurnout(car: Container, id: string) {
+  const sw = world.network.switches.find((sw) => sw.id === id)!;
+  const n = {
+    ...world.network,
+    switches: [sw],
+    edges: Object.fromEntries(
+      [sw.stem, ...sw.branches].map((e) => [e, world.network.edges[e]]),
+    ),
+    crossings: [],
+  };
+  const g = new Graphics();
+  drawTrackwork(n, g);
+  drawTongues({ ...world, network: n }, g, null);
+  const p = n.nodes[sw.nodeId].point;
+  g.position.set(-p.x, -p.y);
+  const mask = new Graphics().rect(-25, -15, 50, 30).fill(0xffffff);
+  car.addChild(g, mask);
+  g.mask = mask;
+}
+function drawLantern(car: Container, variant: string) {
+  const sw = world.network.switches.find(
+    (sw) =>
+      world.network.turnouts.find((t) => t.switchId === sw.id)?.side ===
+      (variant === 'left' ? -1 : 1),
+  )!;
+  const g = new Graphics(),
+    s = { ...world, network: { ...world.network, switches: [sw] } };
+  drawSwitchIndicators({ g, s });
+  const p = s.network.nodes[sw.nodeId].point;
+  g.position.set(-p.x, -p.y + 5);
+  car.addChild(g);
+}
+
+function drawTree(car: Container, view: LabView, variant: string) {
+  if (!variant.endsWith('-top')) {
+    addTreeArtwork(car, view.trees, variant as TreeKind, 0, 0, 1);
+    return;
+  }
+  const kind = variant.slice(0, -4) as TreeKind,
+    texture = view.topTrees[kind];
+  if (!texture) return;
+  const sprite = new Sprite(texture);
+  sprite.anchor.set(0.5);
+  sprite.scale.set(
+    TREE_DIAMETERS[kind] / Math.max(texture.width, texture.height),
+  );
+  car.addChild(sprite);
+}

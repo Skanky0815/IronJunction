@@ -1,3 +1,6 @@
+import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { containsPartArtwork } from './vehicle-part-art';
+import { clickWaterCrane, hoverWaterCrane } from './world-view-crane-pointer';
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
 import { vehiclePoses } from '../simulation/track';
@@ -20,9 +23,10 @@ export function attachPointerInput(ctx: WorldContext, camera: Camera) {
     drag.dragged = false;
     app.canvas.setPointerCapture(e.pointerId);
   });
-  app.canvas.addEventListener('pointermove', (e: PointerEvent) =>
-    dragCamera(drag, camera, e),
-  );
+  app.canvas.addEventListener('pointermove', (e: PointerEvent) => {
+    dragCamera(drag, camera, e);
+    if (!drag.dragged) hoverWaterCrane(ctx, camera, e);
+  });
   app.canvas.addEventListener('pointerup', (e: PointerEvent) => {
     if (!drag.down) return;
     drag.down = null;
@@ -69,6 +73,7 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
     };
   const props = ctx.props.current,
     s = props.state;
+  if (clickWaterCrane(ctx, p, scale)) return;
   const hit = Object.values(s.network.edges)
     .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
     .sort((a, b) => a.separation - b.separation)[0];
@@ -134,9 +139,19 @@ function pickVehicle(s: GameState, p: Point, scale: number): Selection {
   const vehicle = vehiclePoses(s).find(
     (v) =>
       !v.offstage &&
-      (vehicleArtKey(s.vehicles[v.id])
-        ? containsVehicleArtwork(s.vehicles[v.id], v, p, 3 / scale)
-        : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
+      (s.vehicles[v.id].model === 'Preußische G 8.1'
+        ? vehiclePartPoses(s, v.id).some((part) =>
+            containsPartArtwork(
+              s.vehicles[v.id],
+              part.partId,
+              part,
+              p,
+              3 / scale,
+            ),
+          )
+        : vehicleArtKey(s.vehicles[v.id])
+          ? containsVehicleArtwork(s.vehicles[v.id], v, p, 3 / scale)
+          : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
   );
   return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;
 }

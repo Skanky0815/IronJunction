@@ -1,0 +1,50 @@
+import { LAB_CATALOGUE } from './asset-lab-catalogue';
+import { nextAsset } from './asset-lab-state';
+import type { LabState } from './asset-lab-state';
+const normalize = (s: string) =>
+  s.toLocaleLowerCase('de-DE').replace(/[.\s·-]/g, '');
+const field = () => document.querySelector<HTMLInputElement>('#asset-search')!;
+const button = () =>
+  document.querySelector<HTMLButtonElement>('#place-search')!;
+const group = () =>
+  document.querySelector<HTMLSelectElement>('#asset-category')!;
+const choices = () =>
+  Object.entries(LAB_CATALOGUE).filter(
+    ([, d]) => group().value === 'all' || d.category === group().value,
+  );
+const match = () =>
+  choices().find(
+    ([id, d]) =>
+      normalize(d.label) === normalize(field().value) || id === field().value,
+  );
+export function publishLabSearch(state: LabState) {
+  const found = match();
+  button().disabled = !found || state.assets.length >= 24;
+  document.querySelector('#search-result')!.textContent = found
+    ? `${found[1].label} · bereit zum Platzieren`
+    : `${choices().length} Einträge · Bauarten ohne Bild werden vereinfacht dargestellt`;
+}
+function refresh(state: LabState) {
+  const list = document.querySelector('#asset-options')!;
+  list.replaceChildren();
+  for (const [, d] of choices()) {
+    const option = document.createElement('option');
+    option.value = d.label;
+    list.appendChild(option);
+  }
+  publishLabSearch(state);
+}
+export function attachLabSearch(state: LabState, change: () => void) {
+  group().onchange = () => refresh(state);
+  field().oninput = () => publishLabSearch(state);
+  button().onclick = () => {
+    const found = match();
+    if (!found || state.assets.length >= 24) return;
+    const a = nextAsset(state, found[0]);
+    state.assets.push(a);
+    state.selected = a.id;
+    change();
+    publishLabSearch(state);
+  };
+  refresh(state);
+}

@@ -115,23 +115,20 @@ describe('Rangier- und Zugfahrten', () => {
 });
 
 describe('Lokstation mit erreichbarem Schuppengleis', () => {
-  it('versorgt die Lok am Bahnsteig-Wasserkran auch mit Wagen und lässt dort keine Bekohlung zu', () => {
+  it('bietet am entfernten Bahnsteigkran keinen neuen Wasserdienst an und setzt alte bestätigte Dienste fort', () => {
     const s = createWorld(),
       c = s.consists[0];
-    c.vehicleIds.push(...s.consists[1].vehicleIds);
-    s.consists.splice(1, 1);
     c.path = [{ edgeId: 'g1', direction: 1 }];
     c.head = 300 + s.vehicles['lok-01'].length / 2;
     s.vehicles['lok-01'].water = 100;
-    expect(canService(s, c, 'water')).toBeNull();
-    expect(canService(s, c, 'coal')).not.toBeNull();
-    applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
-    expect(validateSave(s)).toEqual(s);
-    for (let i = 0; i < 901; i++) tick(s);
-    expect(s.vehicles['lok-01'].water).toBe(5000);
-    expect(c.vehicleIds).toHaveLength(4);
-    c.head += 20;
     expect(canService(s, c, 'water')).not.toBeNull();
+    applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
+    expect(c.service).toBeUndefined();
+    c.service = { kind: 'water', remaining: 10 };
+    const loaded = validateSave(s);
+    for (let i = 0; i < 201; i++) tick(loaded);
+    expect(loaded.consists[0].service).toBeUndefined();
+    expect(loaded.vehicles['lok-01'].water).toBe(5000);
   });
   it('fährt mit gesichertem Rangierweg bis zum Schuppen ohne Überlappungen oder Identitätsverlust', () => {
     const s = createWorld();

@@ -29,7 +29,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.hoveredBlock}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -96,12 +96,13 @@ function createFramePainter(
 
 function beginFrame(
   { element, layers }: WorldContext,
-  { g, lamps }: DynamicScene,
+  { g, lamps, targets }: DynamicScene,
   frame: Omit<FrameDraw, 'g' | 'element' | 'wireHighlights'>,
 ): FrameDraw {
   layers.wireHighlights.clear();
   g.clear();
   lamps.clear();
+  targets.clear();
   return { ...frame, g, element, wireHighlights: layers.wireHighlights };
 }
 
@@ -117,13 +118,13 @@ function drawDynamicLayer(
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
-  drawJourneyTarget(frame);
   const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork });
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
   drawVehicleNumbers(frame, vehicles.poses, scene.plates);
+  drawJourneyTarget({ ...frame, g: scene.targets });
   scene.vehicles.sweep();
   scene.plates.sweep();
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);

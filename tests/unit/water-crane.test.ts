@@ -26,14 +26,17 @@ import {
 } from '../../src/rendering/water-crane-state';
 import { craneParts } from '../../src/rendering/water-crane-drawing';
 
-function atCrane(edgeId = 'g1') {
+function atCrane(edgeId = 'depot') {
   const s = createWorld(),
     c = s.consists[0];
   c.path = [{ edgeId, direction: 1 }];
   c.head =
     edgeId === 'g1'
       ? 300 + s.vehicles['lok-01'].length / 2
-      : s.network.edges.depot.geometry.length - 20;
+      : s.network.edges.depot.geometry.length -
+        72 -
+        0.45 +
+        s.vehicles['lok-01'].length / 2;
   applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
   expect(c.service?.kind).toBe('water');
   return s;
@@ -86,18 +89,13 @@ describe('modulare Wasserkran-Geometrie', () => {
 });
 
 describe('Wasserkran liest ausschließlich bestätigte Dienste', () => {
-  it.each(['g1', 'depot'])(
-    'bindet nur den Kran am Dienststandort %s',
-    (edgeId) => {
-      const s = atCrane(edgeId),
-        sites = craneSites(s.network);
-      for (let i = 0; i < 100; i++) tick(s);
-      const frames = sites.map((site) => craneFrame(s, site));
-      expect(frames.filter((f) => f.water)).toHaveLength(1);
-      expect(frames[edgeId === 'g1' ? 0 : 1].phase).toBe('fill');
-      expect(frames[edgeId === 'g1' ? 1 : 0].phase).toBe('rest');
-    },
-  );
+  it('bindet ausschließlich den Bw-Kran am Dienststandort', () => {
+    const s = atCrane(),
+      sites = craneSites(s.network);
+    expect(sites.map((s) => s.id)).toEqual(['depot']);
+    for (let i = 0; i < 100; i++) tick(s);
+    expect(craneFrame(s, sites[0]).phase).toBe('fill');
+  });
   it('setzt Laden und Pause ohne eigene Uhr oder Änderungen am Spielzustand fort', () => {
     const s = atCrane();
     for (let i = 0; i < 100; i++) tick(s);
@@ -196,7 +194,7 @@ describe('bauartspezifische Füllanker', () => {
   });
   it('erfindet für noch nicht dokumentierte Lok- oder Tenderbauarten keine Luke', () => {
     const pose = { x: 0, y: 0, angle: 0 };
-    expect(waterFillingAnchors('Preußische G 8.1', pose)).toEqual([]);
+    expect(waterFillingAnchors('Preußische T 9.3', pose)).toEqual([]);
     expect(nearestWaterAnchor('Unbekannt', pose, { x: 0, y: 0 })).toBeNull();
   });
 });

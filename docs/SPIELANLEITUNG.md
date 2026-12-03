@@ -24,7 +24,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ### Gleise
 
-- **Gleis 1** ist die gerade Durchfahrt mit Bahnsteig und Wasserkran.
+- **Gleis 1** ist die gerade Durchfahrt mit Bahnsteig.
 - **Gleis 2 – Übergabe I**, **Gleis 3 – Übergabe II** und **Gleis 4 – Übergabe III** liegen parallel darüber und sind an beiden Enden durch Gleisharfen angebunden.
 - Die Gleise liegen im Abstand von 1,435 m auf zusammengesetzten Bögen und Geraden. Der Inspektor zeigt Kurvenradius, Herzstücklage und Freimeldebereich.
 - Rot-weiße Grenzzeichen markieren die Trennung der Fahrzeuglichträume an den Weichen.
@@ -171,7 +171,7 @@ Geschwindigkeiten:
 - **Lokdienst · Reparatur und Versorgung** im Lokinspektor öffnen. „Lokstation zeigen“ vergrößert den Schuppen.
 - Von der Westzufahrt Richtung wechseln und W07 auf Lokschuppen stellen; „Fahrziel Lokschuppen“ merkt den Versorgungsstand vor.
 - Nach Ankunft und Auflösung der Fahrstraße sind Bekohlung (30 s), Wasser (45 s) und Reparatur (120 s Betriebszeit) möglich. Die Lok muss für Kohle und Reparatur allein in den letzten 60 m stehen.
-- Am Bahnsteigkran (Gleis 1, 300 m ab Westweiche; Kartenposition x=600) gibt es Wasser auch mit angekuppelten Wagen.
+- Wasserkran vor dem Bw-Schuppen: Eine einzelne Lok auswählen und den Kran anklicken. Die Anfahrt richtet die Wasserluke am Auslauf aus; danach „Wasser fassen“ starten. T3, T11 und G8.1 haben vorläufige Füllanker. Der Bahnsteigkran wurde entfernt.
 - Pause hält die Dienste an.
 
 ## Wagenaufträge und Ladearbeiten
@@ -280,3 +280,5 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 ## Tastatur
 
 Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen, Shift gedrückt halten für Zug-, Gleis- und Wagennummern. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Optionen → Tastatur.
+
+Die Zielmarkierung der ausgewählten Lok liegt über den Fahrzeugbildern. Unter „Optionen → Ansicht → Fahrtziel der Lok anzeigen“ lässt sie sich unabhängig von Fahrstraßen- und Signalmarkierungen abschalten; das gilt auch bei pausierter Simulation.
