@@ -125,6 +125,16 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
   drawGroundSignal(state, signal, root, drawing, 0, options);
   expect(drawing.get('SpI')!.ground!.motion.angle).toBe(GROUND_SIGNAL_CLEAR);
   aspect.mockReturnValue('halt');
+  const nearTop = {
+    ...options,
+    view: {
+      scale: 1,
+      tx: -700,
+      ty: -groundSignalPlacement(state.network, signal).ground.y - 0.1,
+    },
+  };
+  drawGroundSignal(state, signal, root, drawing, 0, nearTop);
+  expect(drawing.get('SpI')!.graphic.visible).toBe(true);
   const hidden = { ...options, view: { scale: 1, tx: -100000, ty: 0 } };
   drawGroundSignal(state, signal, root, drawing, 0.1, hidden);
   expect(drawing.get('SpI')!.graphic.visible).toBe(false);

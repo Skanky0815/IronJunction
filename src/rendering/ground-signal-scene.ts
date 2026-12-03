@@ -120,7 +120,7 @@ function onScreen(
   return (
     (p.x + 1) * view.scale + view.tx >= 0 &&
     (p.x - 1) * view.scale + view.tx <= viewport.clientWidth &&
-    p.y * view.scale + view.ty >= 0 &&
+    (p.y + 0.5) * view.scale + view.ty >= 0 &&
     (p.y - 3) * view.scale + view.ty <= viewport.clientHeight
   );
 }

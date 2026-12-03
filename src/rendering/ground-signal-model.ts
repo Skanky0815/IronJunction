@@ -48,28 +48,25 @@ function supportParts(center: number): Part[] {
       'mast',
       'foot',
       point(0, 0, 0.12),
-      [box(point(-0.07, -0.07, 0), point(0.14, 0.14, center - 0.42), 0x5b6258)],
+      [
+        box(
+          point(-0.07, -0.07, 0),
+          point(0.14, 0.14, center - 0.42),
+          0x5b6258,
+          'iron',
+        ),
+      ],
       { head: point(0, 0, center - 0.12) },
     ),
-    part('drive', 'foot', point(0.15, 0, 0.12), [
-      box(point(), point(0.18, 0.22, 0.2), 0x444c40, 'iron'),
-      box(
-        point(0.09, -0.02, 0.2),
-        point(0.025, 0.025, center - 0.55),
-        0x6a6d60,
-      ),
-    ]),
+    drivePart(center),
   ];
 }
 function headParts(center: number, top: number): Part[] {
   return [
-    part(
-      'housing',
-      'foot',
-      point(0, 0, center),
-      [box(point(-0.34, -0.14, -0.36), point(0.68, 0.28, 0.72), 0x32392f)],
-      { blade: point(0, 0.147, 0), lamp: point() },
-    ),
+    part('housing', 'foot', point(0, 0, center), caseShapes(), {
+      blade: point(0, 0.147, 0),
+      lamp: point(),
+    }),
     part('rain-cap', 'housing', point(), [
       box(
         point(-0.38, -0.17, 0.36),
@@ -113,7 +110,7 @@ export const groundSignalParts = (variant: GroundSignalVariant, yaw = 0) =>
     angle: part.angle + yaw,
     position: transform(part.position, point(), yaw),
   }));
-export type SignalPolygon = { points: number[]; color: number };
+export type SignalPolygon = { points: number[]; color: number; alpha?: number };
 export function groundSignalFace(
   variant: GroundSignalVariant,
   angle: number,
@@ -195,7 +192,7 @@ export function groundSignalPolygons(
   angle: number,
   yaw = -Math.PI / 8,
   mirrored = false,
-) {
+): SignalPolygon[] {
   return [
     ...assemblyFaces(groundSignalParts(variant, yaw)).map((f) => ({
       points: f.points.flatMap((p) => {
@@ -203,6 +200,7 @@ export function groundSignalPolygons(
         return [q.x, q.y];
       }),
       color: litColor(f.color, f.light),
+      alpha: f.alpha,
     })),
     ...groundSignalFace(variant, angle, yaw, mirrored),
   ];
@@ -219,4 +217,36 @@ export function groundSignalNumberAnchor(
       yaw,
     ),
   );
+}
+
+function caseShapes(): Part['shapes'] {
+  return [
+    box(point(-0.34, -0.14, -0.36), point(0.68, 0.28, 0.72), 0x32392f),
+    {
+      kind: 'surface',
+      material: 'iron',
+      color: 0xffffff,
+      alpha: 0.32,
+      points: [
+        point(-0.32, 0.141, -0.34),
+        point(0.32, 0.141, -0.34),
+        point(0.32, 0.141, 0.34),
+        point(-0.32, 0.141, 0.34),
+      ],
+    },
+    ...[-1, 1].map((s) =>
+      box(
+        point(s * 0.32 - 0.012, 0.141, -0.34),
+        point(0.024, 0.02, 0.68),
+        0x606357,
+      ),
+    ),
+  ];
+}
+
+function drivePart(center: number): Part {
+  return part('drive', 'foot', point(0.15, 0, 0.12), [
+    box(point(), point(0.18, 0.22, 0.2), 0x444c40, 'iron'),
+    box(point(0.09, -0.02, 0.2), point(0.025, 0.025, center - 0.55), 0x6a6d60),
+  ]);
 }

@@ -28,6 +28,14 @@ Gehäuse und Stützen entstehen einmal beim Aufbau; während des Stellens wird n
 
 ## Gemeinsame Abnahme
 
-/asset-lab.html?setup=signals enthält niedrige und hohe Bauform in beiden Richtungen. Der gemeinsame Katalog findet sie unter „Formsperrsignal · Zwerg“ und „Formsperrsignal · Mast“. Der bisherige Eintrag „Gleissperrsignal“ bleibt ein kompatibler Mast-Eintrag. Zeitregler und Zustandswahl zeigen Halt, aufgehobene Sperrung, Stellweg und Nachwippen. Drehen und Entfernen verwenden dieselben Werkzeuge wie die übrigen Objekte.
+/asset-lab.html?setup=signals enthält niedrige und hohe Bauform in beiden Richtungen und das vorhandene Stellwerk als direkte Stilreferenz bei gleichem Maßstab und Zoom. Der gemeinsame Katalog findet sie unter „Formsperrsignal · Zwerg“ und „Formsperrsignal · Mast“. Der bisherige Eintrag „Gleissperrsignal“ bleibt ein kompatibler Mast-Eintrag. Zeitregler und Zustandswahl zeigen Halt, aufgehobene Sperrung, Stellweg und Nachwippen. Drehen und Entfernen verwenden dieselben Werkzeuge wie die übrigen Objekte.
 
 Handbuch und Signalbedienung zeichnen dieselben Polygone. Die eigenständige UI-Detailansicht der Zwergform wird zum besseren Erkennen größer angezeigt; die Abnahme neben dem Gleis bleibt metrisch.
+
+## Prüfung
+
+Geprüft sind Maßstab und gemeinsame Anker, beide Richtungen mit unverwechselbaren Signalbildern, Stellweg und gedämpfte Endbewegung, Gegenbefehle, Pause, reduzierte Bewegung, Ruhelage, Ausblendung und erneuter Eintritt sowie Ersatzdarstellung ohne Texturen. Browserprüfungen decken Katalog, Drehen/Entfernen, Zeitregler, tatsächliche Auswahl am projizierten Laternenanker, Stellwerksbefehl, Laden und beide Handbuchbilder pro Bauform ab. Die Signale wurden im gemeinsamen Testgleis unmittelbar neben dem Stellwerk bei gleichem Metermaßstab und Zoom beurteilt.
+
+Abschlussprüfung: 427 Vitest-Prüfungen und 88 Browserprüfungen bestanden; nach dem letzten Handbuchabgleich zusätzlich dessen Browserprüfung. Formatierung, Typprüfung, Lint und Produktionsbuild sind grün. Die historische Datierungsgrenze bleibt die oben ausdrücklich genannte Einschränkung.
+
+[Abnahme mit Stellwerk](formsperrsignale-preview.png)

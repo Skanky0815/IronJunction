@@ -48,7 +48,7 @@ test('both forms share the lab, mirror correctly and animate the blade through i
   }
   await selected.selectOption('M02');
   await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
-  await expect(html).toHaveAttribute('data-asset-count', '3');
+  await expect(html).toHaveAttribute('data-asset-count', '4');
 });
 
 test('the game uses both forms, picks their real head anchors and restores confirmed aspects after loading', async ({
@@ -161,3 +161,30 @@ async function focus(page: Page, p: { x: number; y: number }) {
       .toBeGreaterThanOrEqual(Math.min(32, scale * 1.5));
   }
 }
+
+test('both forms keep their full geometry when shared material textures are unavailable', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let blocked = 0;
+  await page.route(/\.webp(?:\?|$)/, (route) => {
+    blocked++;
+    return route.abort();
+  });
+  await page.goto('/asset-lab.html?setup=signals');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-ground-signal-objects',
+    /ground-signal:low:normal/,
+  );
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-ground-signal-objects',
+    /ground-signal:mast:mirrored/,
+  );
+  expect(blocked).toBeGreaterThan(0);
+  await page.screenshot({
+    path: info.outputPath('formsperrsignale-fallback.png'),
+  });
+  expect(errors).toEqual([]);
+});

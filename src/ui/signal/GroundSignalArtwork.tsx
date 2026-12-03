@@ -56,6 +56,7 @@ function SignalPolygons({
         <polygon
           key={i}
           points={p.points.join(' ')}
+          opacity={p.alpha ?? 1}
           fill={`#${p.color.toString(16).padStart(6, '0')}`}
         />
       ))}

@@ -79,7 +79,7 @@ function initialState(): LabState {
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     zoom: signalsSetup()
-      ? 48
+      ? 40
       : bannerSetup()
         ? 18
         : groundSetup() || boardsSetup()
