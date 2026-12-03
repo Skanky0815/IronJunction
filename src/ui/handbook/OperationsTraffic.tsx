@@ -1,0 +1,82 @@
+import { Section } from './Figure';
+
+export function TimetableSection() {
+  return (
+    <Section title="Fahrplan und Zugmeldebuch">
+      <ul>
+        <li>
+          Personenzug alle 30 min, Schnellzug und Durchgangsgüterzug alle zwei
+          Stunden, Militärsonderzüge ohne festen Takt, Übergabe auf Anforderung.
+        </li>
+        <li>
+          Das <b>Zugmeldebuch</b> oben im Fahrplan zeigt Soll- und Ist-Zeiten,
+          Verspätung und die nächsten geplanten Züge. Hat ein Zug die
+          Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>; erst
+          dann wird die Zugleistung bezahlt.
+        </li>
+        <li>
+          Gerade Nummern fahren nach Westhafen, ungerade nach Lindenau. Wollen
+          mehrere Züge gleichzeitig einfahren, hat der Personenzug Vorrang; im
+          manuellen Stellwerk ziehst du mit <b>Vorlassen</b> einen wartenden Zug
+          vor. Der Grund des Wartens steht im Tooltip der Zeile.
+        </li>
+        <li>
+          Je Leistung wählst du die Lok aus den freigegebenen Bauarten; ein
+          Wechsel ist möglich, solange der Zug außerhalb wartet.
+        </li>
+      </ul>
+    </Section>
+  );
+}
+
+export function TransferSection() {
+  return (
+    <Section title="Übergabe aus Lindenau">
+      <ol>
+        <li>
+          <b>Fahrplan → Übergabe</b> anfordern. Die Übergabelok bringt sechs
+          Wagen (und gekaufte Fahrzeuge) und hält vor dem Einfahrsignal N.
+        </li>
+        <li>
+          Nach gesicherter Einfahrt stellt sie die Wagen auf Übergabe III ab,
+          setzt über den Westkopf und Gleis 1 um und fährt über P1 wieder aus.
+        </li>
+        <li>
+          Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
+          Wagen allein auf Gleis 2–4 ab (mindestens 90 m von den Gleisenden,
+          höchstens 200 m mit Lok), kuppelst die Rangierlok ab und meldest ihn
+          auf der Übergabeseite <b>zur Abholung</b>.
+        </li>
+        <li>
+          Die Übergabelok kuppelt, wechselt die Richtung und zieht den Zug nach
+          Lindenau. Die Ladung wird dort gebucht und bezahlt.
+        </li>
+      </ol>
+    </Section>
+  );
+}
+
+export function PassengerSection() {
+  return (
+    <Section title="Personen- und Durchgangsverkehr">
+      <ul>
+        <li>
+          Der Personenzug (T 11 mit drei Abteilwagen und Bahnpostwagen) hält
+          zwei Minuten an Gleis 1 und tauscht Post aus.
+        </li>
+        <li>
+          Schnell- und Durchgangsgüterzug halten nicht. Naht ein Schnellzug,
+          wartet der Güterzug auf einem freien Gleis 2–4 und wird überholt;
+          halte dafür ein Harfengleis frei.
+        </li>
+        <li>
+          Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet
+          der Zug am Ausfahrsignal.
+        </li>
+        <li>
+          Schlepptenderloks fahren mit dem Tender voran höchstens 45 km/h.
+        </li>
+      </ul>
+    </Section>
+  );
+}

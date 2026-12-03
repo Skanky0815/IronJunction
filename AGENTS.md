@@ -1,12 +1,17 @@
 # Entwicklungsregeln
 
-Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird nur angepasst, wenn sich die Arbeitsweise ändert, nicht bei neuen Features. Fachliche Details stehen in `docs/`:
+Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird nur angepasst, wenn sich die Arbeitsweise ändert, nicht bei neuen Features. Fachliche Details für Entwickler stehen in `docs/`:
 
 - `docs/ARCHITECTURE.md`: Aufbau, Datenfluss und **Fachliche Leitplanken** (Reservierungen, Fahraufträge, Betriebsarten, Stellwerk, Signale, Blöcke, Flankenschutz, Dienste, Ladung). Vor Änderungen an `src/simulation` lesen.
-- `docs/STELLWERK.md`: Bedienung und Regeln der Stellwerke aus Spielersicht.
 - `docs/adr/`: Begründungen getroffener Designentscheidungen.
 - `docs/HISTORICAL_REFERENCE.md`: Quellen und bewusste Vereinfachungen (Preußen um 1920).
-- `docs/STATUS.md`: Stand des Spiels für Spieler, im Spiel als Handbuchkapitel „Stand“ sichtbar.
+
+## Spielerdokumentation
+
+- Alles, was Spielern etwas erklärt, steht ausschließlich im Handbuch im Spiel (`src/ui/handbook`), als React-Abschnitte in den Kapiteln Erste Schritte, Betrieb, Fahrzeuge, Stellwerk und Stand. Keine Spieleranleitungen unter `docs/` oder als Markdown; `docs/` bleibt Entwicklerdokumentation.
+- Abbildungen im Handbuch zeichnen mit demselben Code wie Karte und Stellwerk (Hebel, Signale, Tafeln, Fahrzeugportraits); keine Bildschirmfotos.
+- Neue oder geänderte Funktionen ergänzen den passenden Handbuchabschnitt im selben Commit. Texte knapp halten und die bestehende Stelle überarbeiten, statt Absätze anzuhängen.
+- Das Kapitel „Stand“ (`src/ui/handbook/status-content.tsx`) beschreibt nur, was das Spiel heute kann und welche Grenzen bewusst gesetzt sind, ohne Dateipfade, Issue-Nummern oder Versionsverlauf. Der Verlauf steht in Commits und Issues.
 
 ## Architektur
 
@@ -34,7 +39,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Simulationslogik und Invarianten (keine Überlappungen, keine Positionssprünge, gültige Übergänge, vollständiger Fahrzeugbestand) in Vitest prüfen (`tests/unit`, `tests/integration`).
 - Playwright (`tests/e2e`) prüft nur Bedienung, Verdrahtung UI → Command und Darstellung. Keine langen Fahrten abwarten: Ausgangszustände über `loadScenario` mit Szenarien aus `tests/helpers/scenarios.ts` herstellen.
 - Automatisierte Tests erst nach ausdrücklicher Abnahme des aktuellen Stands durch den Nutzer und vor dem Pushen ausführen, außer der Nutzer fordert einen Testlauf ausdrücklich an. Zwischenstände lokal im Browser zur Sichtprüfung bereitstellen; nicht bei jeder Anpassung Tests starten.
-- Nach Abnahme und vor dem Pushen: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation aktuell halten. `docs/STATUS.md` beschreibt nur, was das Spiel heute kann und welche Grenzen bewusst gesetzt sind, ohne Dateipfade, Issue-Nummern oder Versionsverlauf; Änderungen überarbeiten die passende Stelle, statt Absätze anzuhängen. Der Verlauf steht in Commits und Issues.
+- Nach Abnahme und vor dem Pushen: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation und Handbuchabschnitte aktuell halten.
 
 ## Grafikprüfung im Testgleis
 

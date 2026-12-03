@@ -401,10 +401,17 @@ test('in-game handbook explains the interlocking with real graphics and vehicle 
   ).toBeVisible();
   await interlocking.getByText('Fahrstraßenschalter', { exact: true }).click();
   await expect(interlocking.locator('.hb-route-state')).toHaveCount(9);
-  await interlocking.getByText('Typische Meldungen', { exact: true }).click();
-  await expect(
-    interlocking.getByRole('link', { name: 'Stellwerksanleitung' }),
-  ).toHaveAttribute('href', /docs\/STELLWERK\.md$/);
+  await interlocking.getByText('Die vier Stellwerke', { exact: true }).click();
+  await expect(interlocking.locator('.hb-table tbody tr')).toHaveCount(4);
+  await expect(interlocking.getByRole('link')).toHaveCount(0);
+  await page
+    .getByRole('dialog', { name: 'Handbuch', exact: true })
+    .getByRole('tab', { name: 'Betrieb', exact: true })
+    .click();
+  const operations = page.getByTestId('handbook-operations');
+  await expect(operations).toContainText('Gleis 1');
+  await operations.getByText('Kassenbuch und Kosten', { exact: true }).click();
+  await expect(operations).toContainText('Du startest mit 25.000 M');
   await page
     .getByRole('dialog', { name: 'Handbuch', exact: true })
     .getByRole('tab', { name: 'Fahrzeuge', exact: true })

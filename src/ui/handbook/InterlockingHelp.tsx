@@ -38,17 +38,6 @@ export function MessagesSection() {
           </div>
         ))}
       </dl>
-      <p>
-        Ausführliche Anleitung mit Beispielen:{' '}
-        <a
-          href="https://github.com/Skanky0815/IronJunction/blob/main/docs/STELLWERK.md"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Stellwerksanleitung
-        </a>
-        .
-      </p>
     </Section>
   );
 }

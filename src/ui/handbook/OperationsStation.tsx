@@ -1,0 +1,79 @@
+import { Section } from './Figure';
+
+export function StationSection() {
+  return (
+    <Section title="Bahnhof Falkenried" open>
+      <ul>
+        <li>
+          <b>Gleis 1</b> ist die gerade Durchfahrt mit Bahnsteig,{' '}
+          <b>Gleis 2–4</b> (Übergabe I–III) liegen daneben und sind an beiden
+          Enden über Gleisharfen angebunden.
+        </li>
+        <li>
+          Sägewerk und Schotterwerk sind Stumpfgleise mit je 120 m Ladezone am
+          Gleisende.
+        </li>
+        <li>
+          Die Lokstation (Bw) erreichst du über W07 von der Westzufahrt; die
+          Handweiche W10 trennt Schuppengleis und Kohle-Nachfüllgleis. Bekohlung
+          und Wasserkran stehen vor dem Schuppen.
+        </li>
+        <li>
+          Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben
+          Streckenblock und je eine Blockstelle. Züge erscheinen und
+          verschwinden außerhalb des sichtbaren Bereichs.
+        </li>
+      </ul>
+    </Section>
+  );
+}
+
+export function MapSection() {
+  return (
+    <Section title="Karte und Kopfzeile">
+      <ul>
+        <li>
+          Karte ziehen, mit Mausrad oder +/− zoomen; das Fadenkreuz unten rechts
+          zeigt wieder die ganze Anlage.
+        </li>
+        <li>
+          Ein angeklicktes Fahrzeug verfolgt die Kamera. Ziehen der Karte
+          beendet das, „Verfolgen“ oben rechts startet es erneut.
+        </li>
+        <li>
+          Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts- und
+          Stellwerksnamen sowie Zug- und Fahrzeugnummern.
+        </li>
+        <li>
+          In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>,{' '}
+          <b>Betriebe</b> und <b>Kasse</b> Dialoge, <b>Stellwerke</b> die
+          Hebelbank, <b>Fahrzeuge</b> den Fahrzeugpark. Rechts folgen Uhr und
+          Tempo, Protokoll, Katalog, Handbuch und Optionen.
+        </li>
+      </ul>
+    </Section>
+  );
+}
+
+export function SaveSection() {
+  return (
+    <Section title="Zeit, Optionen und Spielstände">
+      <ul>
+        <li>
+          Pause und Tempo 1×–8× stehen oben rechts. Alle Abläufe rechnen in
+          Betriebszeit, in der Pause steht alles still.
+        </li>
+        <li>
+          Unter <b>Optionen</b> speicherst und lädst du den Spielstand im
+          Browser, wechselst zwischen manuellem und automatischem Stellwerk und
+          schaltest Anzeigen wie Blockabschnitte, Gleisnamen oder Auswahlrahmen
+          um. Dort lassen sich auch alle Tasten umbelegen.
+        </li>
+        <li>
+          Geladen wird nur das aktuelle Spielstandformat; ältere Stände werden
+          mit Hinweis abgewiesen.
+        </li>
+      </ul>
+    </Section>
+  );
+}

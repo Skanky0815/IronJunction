@@ -7,7 +7,7 @@
 
 Browserbasierter Eisenbahnbetrieb im Preußen um 1920: mit der T3 im Bahnhof Falkenried rangieren, Güterwagen zustellen und beladen, G8.1-Übergaben und T11-Personenzüge abfertigen. Mechanische Hebelstellwerke, Formsignale, Bremswege und Fahrstraßen sichern den Betrieb. Spielbarer Prototyp ohne Backend, Konto oder externe Assets; Spielstände liegen im Browser.
 
-**[Im Browser spielen](https://skanky0815.github.io/IronJunction/)** · [Spielanleitung](docs/SPIELANLEITUNG.md) · [Stellwerksanleitung](docs/STELLWERK.md) · [Releases](https://github.com/Skanky0815/IronJunction/releases)
+**[Im Browser spielen](https://skanky0815.github.io/IronJunction/)** · Anleitung im Spiel unter **Handbuch** · [Releases](https://github.com/Skanky0815/IronJunction/releases)
 
 ## Voraussetzungen
 
@@ -58,18 +58,17 @@ src/persistence   Spielstandformat und Validierung
 src/rendering     PixiJS-Kartendarstellung aus Snapshots
 src/ui            React-Oberfläche und Stellwerksleiste
 tests             Unit-, Integrations- (Vitest) und Browsertests (Playwright)
-docs              Anleitungen, Architektur, Spielentwurf und ADRs
+docs              Architektur, Spielentwurf, Quellen und ADRs
 ```
 
 Grafikstudien unter `outputs/` und temporäre Arbeitsdateien unter `work/` bleiben lokal; veröffentlicht werden Spielcode, Tests und Dokumentation. Entwicklungsregeln stehen in [AGENTS.md](AGENTS.md).
 
 ## Dokumentation
 
-- [Spielanleitung](docs/SPIELANLEITUNG.md)
-- [Stellwerksanleitung](docs/STELLWERK.md)
+Spielanleitung, Stellwerksbedienung und aktueller Stand stehen im Spiel im **Handbuch** (Buchsymbol oben rechts). Für Entwickler:
+
 - [Architektur](docs/ARCHITECTURE.md)
 - [Spielentwurf](docs/GAME_DESIGN.md)
-- [Aktueller Stand und Grenzen](docs/STATUS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Historische Ausrichtung und Quellen](docs/HISTORICAL_REFERENCE.md)
 - [Architekturentscheidungen (ADR)](docs/adr/)

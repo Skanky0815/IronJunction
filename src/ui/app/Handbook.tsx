@@ -7,6 +7,7 @@ import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
 import { FirstSteps } from '../handbook/FirstSteps';
 import { StatusChapter } from '../handbook/StatusChapter';
+import { OperationsChapter } from '../handbook/OperationsChapter';
 import type { AppCtx } from './derive';
 
 function HandbookSteps() {
@@ -88,6 +89,7 @@ function StartToggle() {
 
 const CHAPTERS = [
   ['start', 'Erste Schritte'],
+  ['betrieb', 'Betrieb'],
   ['fahrzeuge', 'Fahrzeuge'],
   ['stellwerk', 'Stellwerk'],
   ['stand', 'Stand'],
@@ -98,6 +100,7 @@ function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   if (chapter === 'start') return <StartChapter ctx={ctx} />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
   if (chapter === 'stand') return <StatusChapter />;
+  if (chapter === 'betrieb') return <OperationsChapter />;
   return <InterlockingChapter />;
 }
 

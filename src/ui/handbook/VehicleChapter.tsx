@@ -1,5 +1,4 @@
 import type { GameState } from '../../shared/types';
-import { CashbookSection } from './CashbookSection';
 import { ShuntingSection } from './ShuntingSection';
 import { CouplingSection, ModeSection, SelectSection } from './VehicleBasics';
 import {
@@ -17,7 +16,6 @@ export function VehicleChapter({ state }: { state: GameState }) {
       <ShuntingSection />
       <ServiceSection />
       <CargoSection />
-      <CashbookSection />
       <KeyboardSection />
     </div>
   );
