@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 function StartList() {
   return (
     <ol>
@@ -28,7 +30,7 @@ function StartList() {
   );
 }
 
-export function FirstSteps() {
+export function FirstSteps({ children }: { children?: ReactNode }) {
   return (
     <>
       <h2>Willkommen in Falkenried.</h2>
@@ -38,6 +40,7 @@ export function FirstSteps() {
         und fertigst Übergabe- und Personenzüge ab. Jeder Wagen bewegt sich
         einzeln auf dem echten Gleisnetz.
       </p>
+      {children}
       <h3>So startest du</h3>
       <StartList />
       <p className="subtle">

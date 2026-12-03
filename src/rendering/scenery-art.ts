@@ -1,17 +1,10 @@
+import { SCENERY_FRAMES } from './scenery-layout';
 import { createGroundBase } from './ground-fringe';
 import { loadGroundTiles } from './ground-tiles';
 import { Assets, Container, Sprite, Texture, Rectangle } from 'pixi.js';
 
 type SceneryKey = 'interlocking' | 'sawmill' | 'quarry';
 type SceneryArtwork = Record<SceneryKey, Texture | null>;
-const frames: Record<
-  SceneryKey,
-  { x: number; y: number; width: number; height: number }
-> = {
-  interlocking: { x: 106, y: 166, width: 1271, height: 724 },
-  sawmill: { x: 108, y: 126, width: 1845, height: 547 },
-  quarry: { x: 71, y: 113, width: 1949, height: 540 },
-};
 let pending: Promise<SceneryArtwork> | undefined;
 
 export function loadSceneryArtwork(): Promise<SceneryArtwork> {
@@ -27,7 +20,7 @@ export function loadSceneryArtwork(): Promise<SceneryArtwork> {
     const entries = await Promise.all(
       (Object.keys(urls) as SceneryKey[]).map(async (key) => {
         const texture = await Assets.load<Texture>(urls[key]).catch(() => null);
-        const f = frames[key];
+        const f = SCENERY_FRAMES[key];
         return [
           key,
           texture

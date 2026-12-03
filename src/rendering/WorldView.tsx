@@ -104,7 +104,9 @@ function TrackNameplates(props: {
       style={{ display: props.visible ? undefined : 'none' }}
     >
       {trackNameplates.map((track) => (
-        <span key={track.id}>{track.text}</span>
+        <span key={track.id} data-track-id={track.id}>
+          {track.text}
+        </span>
       ))}
     </div>
   );

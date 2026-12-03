@@ -14,3 +14,35 @@
   font-weight: 500;
   color: var(--text-muted);
 }
+
+.start-options {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+}
+.start-options h3 {
+  margin: 0 0 8px;
+}
+.start-options p {
+  margin: 6px 0 16px;
+  color: var(--text-muted);
+}
+.start-options .view-toggle {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  font-size: var(--fs-base);
+  text-align: left;
+  color: var(--ink);
+}
+.start-options .view-toggle > span {
+  flex: 1;
+}
+.start-options .start-options-note {
+  margin-bottom: 0;
+  font-size: var(--fs-sm);
+}

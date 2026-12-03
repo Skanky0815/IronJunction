@@ -65,10 +65,10 @@ Grafikstudien unter `outputs/` und temporäre Arbeitsdateien unter `work/` bleib
 
 ## Dokumentation
 
-Spielanleitung, Stellwerksbedienung und aktueller Stand stehen im Spiel im **Handbuch** (Buchsymbol oben rechts). Für Entwickler:
+Spielanleitung und Stellwerksbedienung stehen im Spiel im **Handbuch** (Buchsymbol oben rechts). Das Spiel zeigt die vorhandenen Funktionen; offene und erledigte Arbeit steht in den GitHub-Issues. Eine separate Statusübersicht wird nicht gepflegt. Für Entwickler:
 
 - [Architektur](docs/ARCHITECTURE.md)
 - [Spielentwurf](docs/GAME_DESIGN.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Entwicklungsplanung und Aufgaben auf GitHub](https://github.com/Skanky0815/IronJunction/issues)
 - [Historische Ausrichtung und Quellen](docs/HISTORICAL_REFERENCE.md)
 - [Architekturentscheidungen (ADR)](docs/adr/)

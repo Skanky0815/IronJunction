@@ -1,3 +1,4 @@
+import { interlockingBounds } from './scenery-layout';
 import { createStationBuilding } from './station-drawing';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
@@ -146,6 +147,10 @@ function drawInterlockingBox(
     )
   )
     return;
+  drawInterlockingFallback(scenery, x, y);
+}
+
+function drawInterlockingFallback(scenery: Container, x: number, y: number) {
   const boxGraphic = new Graphics();
   scenery.addChild(boxGraphic);
   boxGraphic
@@ -156,6 +161,10 @@ function drawInterlockingBox(
   boxGraphic.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
   boxGraphic.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
   boxGraphic.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
+  const bounds = interlockingBounds({ x, y });
+  boxGraphic.pivot.set(x, y - 5);
+  boxGraphic.position.set(x, y);
+  boxGraphic.scale.set(bounds.width / 40, bounds.height / 32);
 }
 
 function labelBwWaterCrane({ layers, network }: WorldContext) {

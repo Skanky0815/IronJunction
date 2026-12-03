@@ -8,7 +8,7 @@ import {
   elementMinimumScale,
   minimumScale,
 } from './camera-bounds';
-import { trackNameplates } from './world-view-types';
+import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
 
 export type Follow = {
@@ -163,16 +163,12 @@ function placeBuildingPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
 }
 
 function placeTrackPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
-  const rawRows = trackNameplates.map((p) => p.y * scale + ty);
-  const rows: number[] = [];
-  for (const y of rawRows)
-    rows.push(Math.max(y, (rows.at(-1) ?? -Infinity) + 17));
-  const shift = (rows[rows.length - 1] - rawRows[rawRows.length - 1]) / 2;
+  const rows = trackPlateRows(scale, ty);
   for (const [i, plate] of Array.from(
     ctx.plates.tracks.current?.children ?? [],
   ).entries())
     (plate as HTMLElement).style.transform =
-      `translate(${trackNameplates[i].x * scale + tx}px,${rows[i] - shift}px) translate(-50%,-50%)`;
+      `translate(${trackNameplates[i].x * scale + tx}px,${rows[i]}px) translate(-50%,-50%)`;
 }
 
 export function watchResize(

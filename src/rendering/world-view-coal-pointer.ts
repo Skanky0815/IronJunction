@@ -40,8 +40,9 @@ export function hoverCoaling(
     x: (event.clientX - rect.left - tx) / scale,
     y: (event.clientY - rect.top - ty) / scale,
   });
-  if (!hit) return;
+  if (!hit) return false;
   ctx.app.canvas.title =
     'Bekohlung · Vorrat ansehen oder ausgewählte Lok am Kran aufstellen';
   ctx.app.canvas.style.cursor = 'pointer';
+  return true;
 }

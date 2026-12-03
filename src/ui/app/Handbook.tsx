@@ -1,3 +1,4 @@
+import { StartOptions } from './StartOptions';
 import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { Dialog } from '../common/Dialog';
@@ -6,7 +7,6 @@ import { Tabs } from '../common/Tabs';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
 import { FirstSteps } from '../handbook/FirstSteps';
-import { StatusChapter } from '../handbook/StatusChapter';
 import { OperationsChapter } from '../handbook/OperationsChapter';
 import type { AppCtx } from './derive';
 
@@ -44,7 +44,9 @@ function HandbookSteps() {
 function StartChapter({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <FirstSteps />
+      <FirstSteps>
+        <StartOptions ctx={ctx} />
+      </FirstSteps>
       <h3>Deine erste Wagengruppe</h3>
       <HandbookSteps />
       <p>
@@ -92,14 +94,12 @@ const CHAPTERS = [
   ['betrieb', 'Betrieb'],
   ['fahrzeuge', 'Fahrzeuge'],
   ['stellwerk', 'Stellwerk'],
-  ['stand', 'Stand'],
 ] as const;
 type Chapter = (typeof CHAPTERS)[number][0];
 
 function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
   if (chapter === 'start') return <StartChapter ctx={ctx} />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
-  if (chapter === 'stand') return <StatusChapter />;
   if (chapter === 'betrieb') return <OperationsChapter />;
   return <InterlockingChapter />;
 }

@@ -38,11 +38,13 @@ export function MapSection() {
         </li>
         <li>
           Ein angeklicktes Fahrzeug verfolgt die Kamera. Ziehen der Karte
-          beendet das, „Verfolgen“ oben rechts startet es erneut.
+          beendet das, „Verfolgen“ oben rechts startet es erneut. Die Markierung
+          des Fahrziels kannst du in den Optionen abschalten.
         </li>
         <li>
           Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts- und
-          Stellwerksnamen sowie Zug- und Fahrzeugnummern.
+          Stellwerksnamen sowie Zug- und Fahrzeugnummern. Das schließt die
+          Gleise im Bw und die Anschlüsse von Sägewerk und Schotterwerk ein.
         </li>
         <li>
           In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>,{' '}

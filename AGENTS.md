@@ -8,10 +8,11 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 ## Spielerdokumentation
 
-- Alles, was Spielern etwas erklärt, steht ausschließlich im Handbuch im Spiel (`src/ui/handbook`), als React-Abschnitte in den Kapiteln Erste Schritte, Betrieb, Fahrzeuge, Stellwerk und Stand. Keine Spieleranleitungen unter `docs/` oder als Markdown; `docs/` bleibt Entwicklerdokumentation.
+- Alles, was Spielern etwas erklärt, steht ausschließlich im Handbuch im Spiel (`src/ui/handbook`), als React-Abschnitte in den Kapiteln Erste Schritte, Betrieb, Fahrzeuge und Stellwerk. Keine Spieleranleitungen unter `docs/` oder als Markdown; `docs/` bleibt Entwicklerdokumentation.
+- Das Handbuch erklärt ausschließlich Bedienung und Informationen für Spielentscheidungen. Keine Assetbeschreibungen, Implementierungsdetails, Featureübersichten oder allgemeinen Entwicklungsstände übernehmen.
 - Abbildungen im Handbuch zeichnen mit demselben Code wie Karte und Stellwerk (Hebel, Signale, Tafeln, Fahrzeugportraits); keine Bildschirmfotos.
 - Neue oder geänderte Funktionen ergänzen den passenden Handbuchabschnitt im selben Commit. Texte knapp halten und die bestehende Stelle überarbeiten, statt Absätze anzuhängen.
-- Das Kapitel „Stand“ (`src/ui/handbook/status-content.tsx`) beschreibt nur, was das Spiel heute kann und welche Grenzen bewusst gesetzt sind, ohne Dateipfade, Issue-Nummern oder Versionsverlauf. Der Verlauf steht in Commits und Issues.
+- Keine separate Statusübersicht oder Featureliste pflegen. Das Spiel zeigt die vorhandenen Funktionen; offene und erledigte Arbeit sowie der Verlauf stehen in GitHub-Issues und Commits.
 
 ## Architektur
 
@@ -28,6 +29,11 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 - Geladen wird nur die aktuelle Version (`SAVE_VERSION` in `src/persistence/save.ts`); ältere Stände werden mit klarer Meldung abgewiesen, keine Migration. Formatänderungen erhöhen die Version. Unbekannte Netze werden abgewiesen.
 - Fixtures unter `src/persistence/fixtures` nicht verändern.
+
+## Kartenbedienung
+
+- Alle klickbaren Kartenobjekte und gültigen Zielpunkte zeigen beim Überfahren den Zeiger-Cursor. Cursor und Klick verwenden dieselben Trefferprüfungen und Prioritäten; neue Interaktionen werden immer in beide eingebunden. Leere Kartenfläche bleibt zum Verschieben greifbar.
+- Auswahlrahmen und Klickbereiche orientieren sich an den tatsächlich dargestellten Assetmaßen. Hilfsmarkierungen bleiben beim Zoomen kompakt; feste Mindestgrößen in Metern dürfen keine übergroßen Bildschirmmarkierungen erzeugen.
 
 ## Code
 

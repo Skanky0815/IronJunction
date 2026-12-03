@@ -1,3 +1,5 @@
+import { ViewToggle } from '../common/ViewToggle';
+import { AidsToggle } from './StartOptions';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Dialog } from '../common/Dialog';
@@ -6,37 +8,6 @@ import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
 import { SaveActions } from './SaveActions';
-
-function ViewToggle({
-  label,
-  text,
-  checked,
-  title,
-  onToggle,
-}: {
-  label: string;
-  text: string;
-  checked: boolean;
-  title?: string;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="view-toggle"
-      role="switch"
-      aria-label={label}
-      aria-checked={checked}
-      title={title}
-      onClick={onToggle}
-    >
-      <span>{text}</span>
-      <i className="toggle-track" aria-hidden="true">
-        <i />
-      </i>
-    </button>
-  );
-}
 
 function HoverToggles({ ctx }: { ctx: AppCtx }) {
   const v = ctx.ui.view;
@@ -123,6 +94,7 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
   return (
     <>
       <OptionsSection title="Karte">
+        <AidsToggle ctx={ctx} />
         <div className="view-options-toggles">
           <MapToggles ctx={ctx} />
         </div>

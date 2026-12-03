@@ -239,6 +239,7 @@ button svg {
   margin-bottom: 2px;
 }
 .view-toggle {
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   justify-content: center;

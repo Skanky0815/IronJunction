@@ -54,9 +54,7 @@ export function hoverWaterCrane(
     selection?.kind !== 'vehicle' ||
     props.state.vehicles[selection.id]?.kind !== 'locomotive'
   ) {
-    ctx.app.canvas.title = '';
-    ctx.app.canvas.style.cursor = '';
-    return;
+    return false;
   }
   const { scale, tx, ty } = camera.view,
     rect = ctx.element.getBoundingClientRect();
@@ -68,5 +66,6 @@ export function hoverWaterCrane(
   ctx.app.canvas.title = hit
     ? 'Wasserkran · Lok passend zum Wasserfassen aufstellen'
     : '';
-  ctx.app.canvas.style.cursor = hit ? 'pointer' : '';
+  if (hit) ctx.app.canvas.style.cursor = 'pointer';
+  return !!hit;
 }

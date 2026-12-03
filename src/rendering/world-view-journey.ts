@@ -1,3 +1,4 @@
+import { journeyMarkerRadius } from './map-markers';
 import { sample } from '../simulation/geometry';
 import { journeyTargetForSelection } from '../simulation/journey-target';
 import type { FrameDraw } from './world-view-overlays';
@@ -19,7 +20,7 @@ export function drawJourneyTarget({ g, s, props, scale, element }: FrameDraw) {
   );
   if (!target || !props.showJourneyTargets) return;
   const p = sample(s.network.edges[target.edgeId].geometry, target.distance);
-  const radius = Math.max(4, 11 / scale);
+  const radius = journeyMarkerRadius(scale);
   drawHalo(g, p, radius, scale);
   drawFlag(g, p, radius, scale);
 }
@@ -32,17 +33,17 @@ function drawHalo(
 ) {
   g.circle(p.x, p.y, radius)
     .fill({ color: TARGET_COLOR, alpha: 0.2 })
-    .stroke({ color: TARGET_COLOR, width: 2 / scale });
-  g.circle(p.x, p.y, radius + 3 / scale).stroke({
+    .stroke({ color: TARGET_COLOR, width: 1.25 / scale });
+  g.circle(p.x, p.y, radius + 1.5 / scale).stroke({
     color: TARGET_RIM,
     width: 1 / scale,
     alpha: 0.7,
   });
-  g.moveTo(p.x - 5 / scale, p.y)
-    .lineTo(p.x + 5 / scale, p.y)
-    .moveTo(p.x, p.y - 5 / scale)
-    .lineTo(p.x, p.y + 5 / scale)
-    .stroke({ color: TARGET_RIM, width: 1.5 / scale });
+  g.moveTo(p.x - 3 / scale, p.y)
+    .lineTo(p.x + 3 / scale, p.y)
+    .moveTo(p.x, p.y - 3 / scale)
+    .lineTo(p.x, p.y + 3 / scale)
+    .stroke({ color: TARGET_RIM, width: 1 / scale });
 }
 
 function drawFlag(
@@ -51,9 +52,9 @@ function drawFlag(
   radius: number,
   scale: number,
 ) {
-  const top = p.y - radius - 9 / scale,
-    width = 6 / scale,
-    height = 4 / scale;
+  const top = p.y - radius - 6 / scale,
+    width = 4 / scale,
+    height = 3 / scale;
   g.moveTo(p.x, p.y - radius)
     .lineTo(p.x, top)
     .stroke({ color: TARGET_RIM, width: 1.2 / scale });

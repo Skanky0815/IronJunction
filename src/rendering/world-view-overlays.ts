@@ -1,3 +1,5 @@
+import { interlockingBounds } from './scenery-layout';
+import { leverMarkerRadius } from './map-markers';
 import {
   switchLanternPlacement,
   switchLanternHead,
@@ -93,11 +95,11 @@ function drawLeverHighlight(
   );
   const point = leverTargetPoint(s, lever);
   if (!point) return;
-  const radius = Math.max(6, 13 / scale);
+  const radius = leverMarkerRadius(scale);
   g.circle(point.x, point.y, radius)
     .fill({ color: 0xffe6a0, alpha: 0.23 })
-    .stroke({ color: 0xffec9e, width: 2 / scale });
-  g.circle(point.x, point.y, radius + 3 / scale).stroke({
+    .stroke({ color: 0xffec9e, width: 1.3 / scale });
+  g.circle(point.x, point.y, radius + 2 / scale).stroke({
     color: 0x5c482a,
     width: 1 / scale,
     alpha: 0.7,
@@ -167,15 +169,23 @@ function drawRoutePath({ g, s, scale }: FrameDraw, route: RouteOption) {
   }
 }
 
-export function drawInterlockingFrame({ g, s, props }: FrameDraw) {
+export function drawInterlockingFrame({ g, s, props, scale }: FrameDraw) {
   const { selection } = props;
   if (!props.showSelectionFrames || selection?.kind !== 'interlocking')
     return 0;
   const box = s.network.interlockings.find((b) => b.id === selection.id);
   if (!box) return 0;
-  g.roundRect(box.point.x - 23, box.point.y - 25, 46, 42, 4).stroke({
+  const b = interlockingBounds(box.point),
+    pad = Math.min(0.35, 1.5 / scale);
+  g.roundRect(
+    b.x - pad,
+    b.y - pad,
+    b.width + 2 * pad,
+    b.height + 2 * pad,
+    Math.min(0.4, 3 / scale),
+  ).stroke({
     color: 0xffdb7d,
-    width: 2,
+    width: 1.5 / scale,
   });
   return 1;
 }

@@ -52,10 +52,11 @@ export function hoverHandSwitch(
     },
     scale,
   );
-  if (!sw) return;
+  if (!sw) return false;
   const reason = switchLockReason(ctx.props.current.state, sw.id);
   ctx.app.canvas.title = reason
     ? `${sw.id} · ${reason}`
     : `${sw.id} · Handhebel umlegen`;
-  ctx.app.canvas.style.cursor = reason ? 'not-allowed' : 'pointer';
+  ctx.app.canvas.style.cursor = 'pointer';
+  return true;
 }

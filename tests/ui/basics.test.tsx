@@ -172,12 +172,6 @@ describe('Handbuch', () => {
     expect(vehicles.textContent).toContain(
       'unter „Optionen“ im Abschnitt „Tastatur“',
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Stand' }));
-    const status = screen.getByTestId('handbook-status');
-    expect(
-      within(status).getByRole('heading', { name: 'Bewusste Grenzen' }),
-    ).toBeTruthy();
-    expect(status.textContent).not.toMatch(/\*\*|## /);
     click('Handbuch schließen');
     expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
   });

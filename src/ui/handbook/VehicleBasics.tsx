@@ -37,13 +37,20 @@ export function SelectSection({ state }: { state: GameState }) {
           Signalhalt erscheint nur als Zwischenhalt.
         </li>
       </ol>
-      <p>
-        „Anhalten“ löst eine Betriebsbremsung aus. Liegt ein Ziel hinter der
-        Lok, wechselt sie selbst die Fahrtrichtung; eine fahrende Lok hält dafür
-        vorher mit Betriebsbremsung an. „Richtung wechseln“ bleibt für das
-        Umsetzen von Hand im Stillstand verfügbar.
-      </p>
+      <DrivingNotes />
     </Section>
+  );
+}
+
+function DrivingNotes() {
+  return (
+    <p>
+      „Anhalten“ löst eine Betriebsbremsung aus. Liegt ein Ziel hinter der Lok,
+      wechselt sie selbst die Fahrtrichtung; eine fahrende Lok hält dafür vorher
+      mit Betriebsbremsung an. „Richtung wechseln“ bleibt für das Umsetzen von
+      Hand im Stillstand verfügbar. Zugmasse und Ladung bestimmen Beschleunigung
+      und Bremsweg; plane mit schweren Verbänden mehr Abstand ein.
+    </p>
   );
 }
 

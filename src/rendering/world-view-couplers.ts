@@ -100,9 +100,10 @@ export function hoverCoupler(
   };
   const hit = couplerAt(ctx, p, scale);
   ctx.element.dataset.hoveredCoupler = hit?.key ?? '';
-  if (!hit) return;
+  if (!hit) return false;
   ctx.app.canvas.title = hit.kind === 'split' ? 'Hier trennen' : 'Hier kuppeln';
   ctx.app.canvas.style.cursor = 'pointer';
+  return true;
 }
 
 export function clickCoupler(ctx: WorldContext, p: Point, scale: number) {
