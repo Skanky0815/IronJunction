@@ -222,12 +222,8 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   car.label = `vehicle:${a.kind}:${art ? 'art' : 'fallback'}`;
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
-  const ground = definition(a.kind).object?.type === 'ground';
-  const board = ['board', 'marker'].includes(
-    definition(a.kind).object?.type ?? '',
-  );
-  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
-  car.scale.x = ground || board ? 1 : t.scaleX;
+  car.rotation = t.rotation;
+  car.scale.x = t.scaleX;
   view.cars.addChild(car);
   view.hits.set(a.id, car);
 }
