@@ -1,3 +1,4 @@
+import { TRACK_BED_WIDTH } from './track-style';
 import { Container, Graphics } from 'pixi.js';
 import type { Network, StopMarker, TrackGeometry } from '../shared/types';
 import { offsetSample, sample } from '../simulation/geometry';
@@ -18,7 +19,9 @@ export function stopMarkerPlacement(network: Network, marker: StopMarker) {
         : 0
       : boardDistance(network, marker, geometry),
     axis = sample(geometry, distance),
-    ground = buffer ? axis : offsetSample(geometry, distance, 3.2 * direction);
+    ground = buffer
+      ? axis
+      : offsetSample(geometry, distance, (TRACK_BED_WIDTH / 2) * direction);
   return {
     id: marker.id,
     kind: (buffer ? 'halt' : marker.kind) as BoardKind,

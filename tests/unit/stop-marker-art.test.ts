@@ -49,7 +49,7 @@ it('keeps the approved oblique view in both directions and the mast ground ancho
     for (const direction of [1, -1] as const) {
       const p = stopMarkerPlacement(network, marker('stop', direction));
       expect(Math.hypot(p.ground.x - axis.x, p.ground.y - axis.y)).toBeCloseTo(
-        3.2,
+        2.2,
       );
       expect(p.mirrored).toBe(direction === 1);
       const relative = p.yaw - axis.angle;

@@ -1,3 +1,4 @@
+import { TRACK_BED_WIDTH } from '../track-style';
 import { clearanceMarker } from '../../simulation/trackwork';
 import { Graphics } from 'pixi.js';
 import type {
@@ -107,7 +108,7 @@ function corners(n: Network) {
 }
 export function drawTrackwork(n: Network, g: Graphics) {
   for (const e of Object.values(n.edges)) {
-    curve(g, e.geometry, 4.4, 0x939989, 0.75);
+    curve(g, e.geometry, TRACK_BED_WIDTH, 0x939989, 0.75);
     curve(g, e.geometry, 0.85, 0x4c5c4c, 0.55);
   }
   for (const e of Object.values(n.edges)) drawSleepers(n, g, e);
