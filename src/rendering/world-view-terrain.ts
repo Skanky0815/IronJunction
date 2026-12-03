@@ -57,13 +57,6 @@ export function drawStationApron(terrain: Graphics) {
       .stroke({ color: 0xb1a78e, width: 0.35 });
   terrain.rect(540, 340, 7, 2).fill(0x776853);
   terrain.rect(665, 340, 7, 2).fill(0x776853);
-  terrain.circle(600, 343, 2).fill(0x62756a);
-  terrain
-    .moveTo(600, 343)
-    .lineTo(600, 350)
-    .lineTo(603, 350)
-    .stroke({ color: 0x405e56, width: 1.4 });
-  terrain.circle(600, 343, 0.8).fill(0xc5c4a4);
 }
 
 export function drawBuilding(
@@ -98,12 +91,6 @@ export function drawEngineShed(terrain: Graphics) {
     terrain.circle(-247 + i * 5, 494, 3).fill(0x494c3e);
   terrain.circle(-228, 430, 9).fill(0x687b75);
   terrain.circle(-228, 430, 6).fill(0x91a59a);
-  terrain
-    .moveTo(-248, 464)
-    .lineTo(-248, 473)
-    .lineTo(-257, 473)
-    .stroke({ color: 0x4c635b, width: 2 });
-  terrain.circle(-248, 464, 3).fill(0x566a5d);
 }
 
 export function drawIndustryYards(ctx: WorldContext) {

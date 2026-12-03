@@ -9,8 +9,17 @@ export default defineConfig({
     outDir: e2e ? 'dist-e2e' : 'dist',
     rollupOptions: {
       input: e2e
-        ? { index: 'index.html', scenarios: 'tests/helpers/scenarios.ts' }
-        : undefined,
+        ? {
+            index: 'index.html',
+            review: 'water-crane-review.html',
+            lab: 'asset-lab.html',
+            scenarios: 'tests/helpers/scenarios.ts',
+          }
+        : {
+            index: 'index.html',
+            review: 'water-crane-review.html',
+            lab: 'asset-lab.html',
+          },
       preserveEntrySignatures: e2e ? 'exports-only' : false,
       output: {
         entryFileNames: (chunk) =>

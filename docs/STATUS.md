@@ -5,6 +5,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 ## Anlage
 
 - **Falkenried** mit gerader Durchfahrt (Gleis 1) und Bahnsteig mit Wasserkran, drei Übergabegleisen mit Gleisharfen auf beiden Seiten, neun Weichen, Sägewerk und Schotterwerk mit eigenen Anschlüssen sowie Lokstation (Bw) mit Kohle, Wasser und Reparatur.
+- Wasserkräne am Bahnsteig und an der Lokstation mit beweglichem Ausleger: Bei einem bestätigten Wasserdienst der T3 schwenkt der Kran zum erreichbaren Füllpunkt und anschließend zurück. Die Kranlaterne zeigt weiß bei gleisparallelem Ausleger und rot in ausgeschwenkter Stellung. Die erste Bauform ist vereinfacht konstruiert, ohne Schlagschatten; historische Maße und der genaue Einfüllpunkt sind noch vorläufig.
 - Strecken nach **Westhafen** und **Lindenau** mit Streckenblock, je einer Blockstelle (Bkw, Bk) und Vorsignalen. Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an.
 - Gleismarker: Halttafeln am Bahnsteig, Rangierhalttafeln vor den Einfahrsignalen und Prellböcke mit Haltscheibe.
 
