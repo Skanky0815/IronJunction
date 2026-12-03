@@ -4,8 +4,8 @@ import type { LineId } from '../simulation/line-blocks';
 import { LineBlockField } from './interlocking/LineBlockField';
 import { BlockPostField } from './interlocking/BlockPostField';
 import { hoverHandlers } from './interlocking/hover';
-import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { blockReports, trackBlocks } from '../simulation/blocks';
+import { interlockingBlocks } from '../simulation/blocks-local';
 import {
   blockShortLabel,
   occupantsLabel,
@@ -63,22 +63,6 @@ function TrackLamp({ state, report, all, onHover }: LampProps) {
   );
 }
 
-function localBlocks(state: GameState, box: Interlocking) {
-  const config = interlockingConfiguration(state.network, box.id);
-  if (!config) return null;
-  const edges = new Set([
-    ...config.switches.flatMap((sw) => [sw.stem, ...sw.branches]),
-    ...config.signals.map((sig) => sig.position.edgeId),
-  ]);
-  const all = trackBlocks(state.network);
-  const local = all.filter((block) =>
-    block.kind === 'switch'
-      ? config.switches.some((sw) => block.id === `block-${sw.id}`)
-      : block.ranges.some((r) => edges.has(r.edgeId)),
-  );
-  return { all, local };
-}
-
 function LineBlockFields({
   state,
   box,
@@ -110,7 +94,7 @@ type TrackDetectionProps = {
 
 export function TrackDetection(props: TrackDetectionProps) {
   const { state, box, onHover } = props;
-  const blocks = localBlocks(state, box);
+  const blocks = interlockingBlocks(state.network, box.id);
   if (!blocks) return null;
   const reports = blockReports(state, blocks.local);
   return (
