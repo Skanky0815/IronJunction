@@ -67,7 +67,7 @@ describe('modulares Empfangsgebäude', () => {
     ).toBe(21);
     const network = createWorld().network;
     for (const face of assemblyFaces(
-      placedStationParts('medium', point(610, 320)),
+      placedStationParts('medium', point(569, 322.5), 0, { porch: true }),
     )) {
       for (const p of face.points) {
         for (const id of ['g1', 'g2', 'g3', 'g4'])

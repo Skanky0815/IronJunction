@@ -1,6 +1,6 @@
 # Modularer Bahnsteig
 
-Spiel und zentraler Katalog des Testgleises teilen die Definitionen in `platform-model.ts` und die prozedurale Bauteildarstellung. Die Aufstellung unter `/asset-lab.html?setup=platform` zeigt zwei Kiessegmente, ein Plattensegment, zwei Endrampen, zwei Bänke, zwei Lampen, ein Wärterhaus eine T11 als Maßvergleich und das Stellwerk als verbindliche Stilreferenz. Die Aufstellung ist separat von anderen Lab-Aufstellungen gespeichert und schreibt keinen Spielstand. Alle neun Objektarten lassen sich auch über die normale Katalogsuche einzeln platzieren.
+Spiel und zentraler Katalog des Testgleises teilen die Definitionen in `platform-model.ts` und die prozedurale Bauteildarstellung. Die Aufstellung unter `/asset-lab.html?setup=platform` zeigt zwei Kiessegmente, ein Plattensegment, zwei Endrampen, zwei Bänke, zwei Lampen, ein Wärterhaus, eine T11 als Maßvergleich und das Stellwerk als verbindliche Stilreferenz. Die Aufstellung ist separat von anderen Lab-Aufstellungen gespeichert und schreibt keinen Spielstand. Alle neun Objektarten lassen sich auch über die normale Katalogsuche einzeln platzieren.
 
 ## Maßstab und Anschlüsse
 

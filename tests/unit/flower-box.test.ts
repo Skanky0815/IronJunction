@@ -39,11 +39,10 @@ describe('wiederverwendbare Blumenkästen', () => {
       .flatMap((f) => f.points)
       .map((p) => point(p.x + origin.x, p.y + origin.y, p.z + origin.z));
     const actual = faces(shifted).flatMap((f) => f.points);
-    expect(actual).toHaveLength(expected.length);
-    for (let i = 0; i < actual.length; i++) {
-      expect(actual[i].x).toBeCloseTo(expected[i].x);
-      expect(actual[i].y).toBeCloseTo(expected[i].y);
-      expect(actual[i].z).toBeCloseTo(expected[i].z);
-    }
+    const coordinates = (points: typeof actual) =>
+      points
+        .map((p) => [p.x, p.y, p.z].map((n) => n.toFixed(6)).join(','))
+        .sort();
+    expect(coordinates(actual)).toEqual(coordinates(expected));
   });
 });

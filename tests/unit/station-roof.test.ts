@@ -56,14 +56,17 @@ describe('Dachanschlüsse am Empfangsgebäude', () => {
         );
     }
   });
-  it('hält den Vorbau ohne Dachüberstand bei zwei Metern Breite und setzt nur vier kleine obere Fenster', () => {
+  it('hält den Vorbaukörper zwei Meter breit und eine Türbreite tief und setzt vier kleine obere Fenster', () => {
     const porch = placedStationParts('porch', point());
     const points = assemblyFaces(
-      porch.filter((p) => !p.id.endsWith(':roof')),
+      porch.filter((p) => p.id.endsWith(':wall')),
     ).flatMap((f) => f.points);
     expect(
       Math.max(...points.map((p) => p.x)) - Math.min(...points.map((p) => p.x)),
     ).toBeCloseTo(2);
+    expect(
+      Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y)),
+    ).toBeCloseTo(0.8);
     const house = placedStationParts('medium', point());
     expect(house.filter((p) => p.id.includes(':opening:attic-'))).toHaveLength(
       4,

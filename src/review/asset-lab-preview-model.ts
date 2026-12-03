@@ -30,13 +30,7 @@ export function previewSpec(kind: string): PreviewSpec {
   if (object?.type === 'platform' && object.variant === 'lamp')
     return lampPreviewSpec();
   if (kind === 'coal') return coalPreviewSpec();
-  if (isWaterCrane(kind))
-    return {
-      kind: 'crane',
-      title: 'Wasserkran testen',
-      duration: 45,
-      states: [],
-    };
+  if (isWaterCrane(kind)) return cranePreviewSpec();
   if (object?.type === 'signal') return signalSpec(object.variant);
   if (object?.type === 'turnout' || object?.type === 'switch')
     return {
@@ -142,5 +136,14 @@ function stationPreviewSpec(): PreviewSpec {
       { value: 'off', label: 'Ohne Holzvorbau' },
       { value: 'on', label: 'Mit Holzvorbau' },
     ],
+  };
+}
+
+function cranePreviewSpec(): PreviewSpec {
+  return {
+    kind: 'crane',
+    title: 'Wasserkran testen',
+    duration: 45,
+    states: [],
   };
 }
