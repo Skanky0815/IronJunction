@@ -9,10 +9,35 @@ export async function ready(page: Page) {
   );
 }
 
+async function camera(page: Page) {
+  const map = page.getByTestId('world-map');
+  const names = ['scale', 'x', 'y'].map((n) => `data-camera-${n}`);
+  const values = await Promise.all(
+    [...names, 'data-follow'].map((name) => map.getAttribute(name)),
+  );
+  return values.join('/');
+}
+
+export async function steadyCamera(page: Page) {
+  let last = '';
+  await expect
+    .poll(
+      async () => {
+        const now = await camera(page);
+        const steady = now === last;
+        last = now;
+        return steady;
+      },
+      { intervals: [150] },
+    )
+    .toBe(true);
+}
+
 export async function point(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
   await ready(page);
   await expect(map.locator('canvas')).toBeVisible();
+  await steadyCamera(page);
   const box = (await map.boundingBox())!;
   const scale = Number(await map.getAttribute('data-camera-scale')),
     tx = Number(await map.getAttribute('data-camera-x')),
