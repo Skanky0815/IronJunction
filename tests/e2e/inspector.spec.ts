@@ -128,7 +128,7 @@ test('Shift labels leave keyboard shortcuts and form fields alone (#29)', async 
   await closeOptions(page);
 });
 
-test('vehicle inspector omits acceleration, braking distance, total mass and wagon orders (#29)', async ({
+test('vehicle inspector omits acceleration, braking distance, total mass and wagon driving controls (#29)', async ({
   page,
 }) => {
   await start(page);
@@ -149,6 +149,27 @@ test('vehicle inspector omits acceleration, braking distance, total mass and wag
   await expect(
     details.getByRole('button', { name: 'Fahrziel setzen', exact: true }),
   ).toHaveCount(0);
+  for (const name of ['Richtung wechseln', 'Fahrauftrag abbrechen'])
+    await expect(
+      details.getByRole('button', { name, exact: true }),
+    ).toHaveCount(0);
+  await expect(details.getByTestId('reservation-status')).toHaveCount(0);
+  for (const name of ['Ankuppeln', 'Abkuppeln'])
+    await expect(
+      details.getByRole('button', { name, exact: true }),
+    ).toBeVisible();
+  const number = await page.locator('.vehicle-title p').innerText();
+  const entry = details.locator('.consist-list button.selected');
+  await expect(entry.locator('.consist-entry-name')).toHaveText(/^\S+ \d+$/);
+  expect(number).toContain(
+    await entry.locator('.consist-entry-name').innerText(),
+  );
+  await expect(entry).not.toContainText('Wagen 0');
   await selectVehicle(page, T3);
   await expect(details).toContainText('FAHRAUFTRAG');
+  for (const name of ['Richtung wechseln', 'Ankuppeln', 'Abkuppeln'])
+    await expect(
+      details.getByRole('button', { name, exact: true }),
+    ).toBeVisible();
+  await expect(details.getByTestId('reservation-status')).toBeVisible();
 });

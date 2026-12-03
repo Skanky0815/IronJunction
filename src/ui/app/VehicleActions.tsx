@@ -144,6 +144,13 @@ function ReservationSummary({ ctx }: Pick<VehicleProps, 'ctx'>) {
 }
 
 export function VehicleActions(props: VehicleProps) {
+  if (props.vehicle.kind !== 'locomotive')
+    return (
+      <div className="action-grid">
+        <CoupleButton ctx={props.ctx} consist={props.consist} />
+        <SplitButton {...props} />
+      </div>
+    );
   return (
     <>
       <div className="action-grid">

@@ -1,7 +1,6 @@
 import { Scissors, TrainFront, Truck } from 'lucide-react';
 import { consistLength } from '../../simulation/track';
 import type { VehicleProps } from './derive';
-import { locomotiveShort } from '../../simulation/locomotive-classes';
 
 function SplitHere({
   ctx,
@@ -45,11 +44,9 @@ function EntryLabel({
       ) : (
         <Truck size={15} />
       )}
-      <span>
-        {entry.kind === 'locomotive'
-          ? locomotiveShort(entry)
-          : id.replace('wagen-', 'Wagen ')}
-      </span>
+      <b className="consist-entry-name">
+        {entry.number.replace(/^K\.P\.E\.V\.\s*/, '')}
+      </b>
       <small>{entry.length} m</small>
     </>
   );
