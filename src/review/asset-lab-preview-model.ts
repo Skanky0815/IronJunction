@@ -2,6 +2,8 @@ import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
+  | 'on'
+  | 'off'
   | 'halt'
   | 'proceed'
   | 'diverging'
@@ -12,7 +14,7 @@ export type PreviewValue =
   | 'empty';
 type Choice = { value: PreviewValue; label: string };
 export type PreviewSpec = {
-  kind: 'coal' | 'crane' | 'signal' | 'switch' | 'none';
+  kind: 'coal' | 'crane' | 'signal' | 'switch' | 'lamp' | 'building' | 'none';
   title: string;
   duration: number | null;
   states: Choice[];
@@ -20,6 +22,13 @@ export type PreviewSpec = {
 export function previewSpec(kind: string): PreviewSpec {
   const d = definition(kind),
     object = d.object;
+  if (
+    object?.type === 'station' &&
+    !['porch', 'annex'].includes(object.variant)
+  )
+    return stationPreviewSpec();
+  if (object?.type === 'platform' && object.variant === 'lamp')
+    return lampPreviewSpec();
   if (kind === 'coal') return coalPreviewSpec();
   if (isWaterCrane(kind))
     return {
@@ -108,6 +117,30 @@ function coalPreviewSpec(): PreviewSpec {
       { value: 'full', label: 'Bansen voll' },
       { value: 'half', label: 'Bansen halb voll' },
       { value: 'empty', label: 'Bansen leer' },
+    ],
+  };
+}
+
+function lampPreviewSpec(): PreviewSpec {
+  return {
+    kind: 'lamp',
+    title: 'Bahnsteiglampe testen',
+    duration: null,
+    states: [
+      { value: 'off', label: 'Aus' },
+      { value: 'on', label: 'An · warmes Licht' },
+    ],
+  };
+}
+
+function stationPreviewSpec(): PreviewSpec {
+  return {
+    kind: 'building',
+    title: 'Gebäudevariante',
+    duration: null,
+    states: [
+      { value: 'off', label: 'Ohne Holzvorbau' },
+      { value: 'on', label: 'Mit Holzvorbau' },
     ],
   };
 }

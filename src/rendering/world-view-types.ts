@@ -58,6 +58,7 @@ export type SceneLayers = {
   signalDrawing: SignalDrawing;
 };
 export type WorldArtwork = {
+  platform: MaterialPalette;
   coal: MaterialPalette;
   vehicles: VehicleArtwork | null;
   scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;

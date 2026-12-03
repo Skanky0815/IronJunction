@@ -4,6 +4,7 @@ import {
   mainSignalZoom,
 } from './asset-lab-main-signals';
 import { signalsSetup } from './asset-lab-ground-signals';
+import { loadPlatformMaterials } from '../rendering/platform-materials';
 import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
@@ -42,6 +43,7 @@ async function start() {
 }
 async function createView(app: Application): Promise<LabView> {
   const layers = labLayers(app);
+  const platformMaterials = loadPlatformMaterials();
   const [art, scenery, trees, forests, topTrees, coalMaterials] =
     await Promise.all([
       loadVehicleArtwork(),
@@ -59,6 +61,7 @@ async function createView(app: Application): Promise<LabView> {
     trees,
     topTrees,
     coalMaterials,
+    platformMaterials: await platformMaterials,
     forests,
     hits: new Map(),
   };
@@ -145,6 +148,9 @@ start().catch((error: unknown) => {
 });
 
 function publishReady(view: LabView) {
+  document.documentElement.dataset.platformMaterialCount = String(
+    new Set(Object.values(view.platformMaterials).filter(Boolean)).size,
+  );
   document.documentElement.dataset.coalMaterialCount = String(
     Object.values(view.coalMaterials).filter(Boolean).length,
   );

@@ -36,7 +36,11 @@ export function publishPreview(state: LabState) {
   document.querySelector<HTMLElement>('#timeline-controls')!.hidden =
     !spec?.duration;
   document.querySelector('#preview-states label')!.textContent =
-    spec?.kind === 'coal' ? 'Bansenvorrat' : 'Stellung';
+    spec?.kind === 'coal'
+      ? 'Bansenvorrat'
+      : spec?.kind === 'building'
+        ? 'Ausführung'
+        : 'Stellung';
   publishStateOptions(spec?.states ?? [], state);
   publishTimeline(state, spec?.duration ?? 0);
   document.querySelector('#phase')!.textContent = previewStatus(state);

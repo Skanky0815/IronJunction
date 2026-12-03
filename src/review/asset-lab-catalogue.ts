@@ -1,3 +1,5 @@
+import { STATION_VARIANTS } from '../rendering/station-model';
+import { platformCatalogue } from './asset-lab-platform';
 import { groundCatalogue } from './asset-lab-ground';
 import { INDUSTRY_AREAS } from '../rendering/industry-areas';
 import { vehicleCatalogue } from './asset-lab-vehicle-catalogue';
@@ -19,7 +21,10 @@ export type Definition = {
       | 'tree'
       | 'forest'
       | 'ground'
-      | 'board';
+      | 'board'
+      | 'platform'
+      | 'station'
+      | 'flowers';
     variant: string;
   };
   vehicle?: () => Vehicle;
@@ -30,6 +35,29 @@ const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),
+  ...platformCatalogue(),
+  ...Object.fromEntries(
+    ['red', 'pink', 'mixed'].map((variant) => [
+      `flowers:${variant}`,
+      {
+        label: `Blumenkasten · ${{ red: 'Rot', pink: 'Rosa', mixed: 'Gemischt' }[variant]}`,
+        prefix: 'BL',
+        category: 'scenery' as const,
+        object: { type: 'flowers' as const, variant },
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.keys(STATION_VARIANTS).map((variant) => [
+      `station:${variant}`,
+      {
+        label: `Empfangsgebäude · ${{ porch: 'Modul · Holzvorbau', small: 'Klein', medium: 'Mittel', large: 'Groß', hall: 'Modul · Hauptbau zweigeschossig', tower: 'Modul · Hauptbau dreigeschossig', wing: 'Modul · Seitenflügel', annex: 'Modul · Anbau' }[variant as keyof typeof STATION_VARIANTS]}`,
+        prefix: 'EG',
+        category: 'scenery' as const,
+        object: { type: 'station' as const, variant },
+      },
+    ]),
+  ),
   ...groundCatalogue(),
   'board:matrix': {
     label: 'Tafeln · Entwurf · Abnahmematrix',

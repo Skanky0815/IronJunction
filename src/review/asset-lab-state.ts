@@ -1,5 +1,6 @@
 import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
+import { platformSetup, platformDefaults } from './asset-lab-platform';
 import { boardsSetup, boardDefaults } from './asset-lab-boards';
 import { bannerSetup, bannerAssets } from './asset-lab-banner';
 import type { PreviewValue } from './asset-lab-preview-model';
@@ -54,18 +55,21 @@ const KEY = mainSignalsSetup()
   ? 'ironjunction.assetLab.mainSignals.v1'
   : signalsSetup()
     ? 'ironjunction.assetLab.signals.v1'
-    : boardsSetup()
-      ? 'ironjunction.assetLab.boards.v1'
-      : bannerSetup()
-        ? 'ironjunction.assetLab.banner.v1'
-        : groundSetup()
-          ? 'ironjunction.assetLab.ground.v1'
-          : coalSetup()
-            ? 'ironjunction.assetLab.coal.v1'
-            : 'ironjunction.assetLab.v1';
+    : platformSetup()
+      ? 'ironjunction.assetLab.platform.v1'
+      : boardsSetup()
+        ? 'ironjunction.assetLab.boards.v1'
+        : bannerSetup()
+          ? 'ironjunction.assetLab.banner.v1'
+          : groundSetup()
+            ? 'ironjunction.assetLab.ground.v1'
+            : coalSetup()
+              ? 'ironjunction.assetLab.coal.v1'
+              : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
   if (mainSignalsSetup()) return mainSignalDefaults();
   if (signalsSetup()) return signalDefaults();
+  if (platformSetup()) return platformDefaults();
   if (boardsSetup()) return boardDefaults();
   if (bannerSetup()) return bannerAssets();
   if (groundSetup())
@@ -138,7 +142,13 @@ export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
     id,
     kind,
     x: Math.max(-80, Math.min(80, Math.round(-state.panX / state.zoom))),
-    y: kind === 'coal' ? -4.2 : isWaterCrane(kind) ? -3.8 : 0,
+    y: kind.startsWith('platform:')
+      ? -4
+      : kind === 'coal'
+        ? -4.2
+        : isWaterCrane(kind)
+          ? -3.8
+          : 0,
     angle: 0,
   };
 }

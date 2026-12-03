@@ -6,7 +6,7 @@ export function loadCoalMaterials(): Promise<MaterialPalette> {
   pending ??= loadMaterials();
   return pending;
 }
-const MATERIAL_URLS: Record<MaterialKind, string> = {
+const MATERIAL_URLS = {
   timber: new URL(
     './assets/coal-materials/timber@0.25x.webp?no-inline',
     import.meta.url,
@@ -31,7 +31,7 @@ const MATERIAL_URLS: Record<MaterialKind, string> = {
     './assets/coal-materials/paving@0.25x.webp?no-inline',
     import.meta.url,
   ).href,
-};
+} satisfies Partial<Record<MaterialKind, string>>;
 async function loadMaterials(): Promise<MaterialPalette> {
   const entries = await Promise.all(
     Object.entries(MATERIAL_URLS).map(async ([key, url]) => {

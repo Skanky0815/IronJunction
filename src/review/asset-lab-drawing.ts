@@ -57,6 +57,7 @@ export type LabView = {
   forests: Awaited<ReturnType<typeof loadForestArtwork>>;
   hits: Map<string, Container>;
   coalMaterials: MaterialPalette;
+  platformMaterials: MaterialPalette;
 };
 export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
   const rest: CraneFrame = {
@@ -315,7 +316,9 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   const ground = definition(a.kind).object?.type === 'ground';
   const object = definition(a.kind).object;
   const board =
-    ['board', 'marker'].includes(object?.type ?? '') ||
+    ['board', 'marker', 'platform', 'station', 'flowers'].includes(
+      object?.type ?? '',
+    ) ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
         object.variant.startsWith('semaphore')));

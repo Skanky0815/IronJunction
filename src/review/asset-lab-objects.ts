@@ -1,6 +1,13 @@
 import { createSemaphorePreview } from '../rendering/semaphore-drawing';
+import { createFlowerBox } from '../rendering/flower-box';
+import type { FlowerColor } from '../rendering/flower-box';
+import { createStationBuilding } from '../rendering/station-drawing';
+import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { boardDisplayYaw } from '../rendering/static-board-model';
+import { createPlatformObject } from '../rendering/platform-drawing';
+import type { PlatformKind } from '../rendering/platform-model';
+import { point } from '../rendering/modular/assembly';
 import { drawBoardObject } from './asset-lab-boards';
 import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
@@ -28,6 +35,12 @@ export function drawLabObject(
   preview: LabPreviewState,
   angle = 0,
 ) {
+  if (spec.type === 'flowers')
+    return drawFlowers(car, spec.variant, angle, view);
+  if (spec.type === 'station')
+    return drawStation(car, spec.variant, angle, view, preview);
+  if (spec.type === 'platform')
+    return drawPlatform(car, spec.variant, preview, angle, view);
   if (spec.type === 'board')
     return drawBoardObject(car, spec.variant, angle, view.coalMaterials);
   if (spec.type === 'ground') return drawGroundObject(car, spec.variant);
@@ -39,15 +52,15 @@ export function drawLabObject(
     return drawTurnout(car, spec.variant, preview.value === 'branch');
   if (spec.type === 'switch')
     return drawLantern(car, spec.variant, preview.value === 'branch');
-  if (spec.type === 'tree') {
-    drawTree(car, view, spec.variant);
-    return;
-  }
-  const texture = view.forests[spec.variant as keyof typeof view.forests];
+  if (spec.type === 'tree') return drawTree(car, view, spec.variant);
+  drawForest(car, view, spec.variant);
+}
+function drawForest(car: Container, view: LabView, variant: string) {
+  const texture = view.forests[variant as keyof typeof view.forests];
   if (!texture) return;
   const sprite = new Sprite(texture);
   sprite.anchor.set(0.5);
-  sprite.width = spec.variant === 'spruce' ? 42 : 50;
+  sprite.width = variant === 'spruce' ? 42 : 50;
   sprite.scale.y = sprite.scale.x;
   car.addChild(sprite);
 }
@@ -191,6 +204,55 @@ function drawGroundPreview(
     Math.cos(angle) >= 0,
     view.coalMaterials,
   );
+  car.label = drawing.label;
+  car.addChild(drawing);
+}
+
+function drawPlatform(
+  car: Container,
+  variant: string,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  const kind = variant as PlatformKind;
+  const z = ['bench', 'lamp', 'hut'].includes(kind) ? 0.38 : 0;
+  const object = createPlatformObject(
+    { kind, origin: point(0, 0, z), angle, lit: preview.value === 'on' },
+    { ...view.coalMaterials, ...view.platformMaterials },
+  );
+  car.label = object.label;
+  car.addChild(object);
+}
+
+function drawStation(
+  car: Container,
+  variant: string,
+  angle: number,
+  view: LabView,
+  preview: LabPreviewState,
+) {
+  const drawing = createStationBuilding(
+    variant as StationVariant,
+    { ...view.coalMaterials, ...view.platformMaterials },
+    angle,
+    point(),
+    { porch: preview.value === 'on' },
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
+}
+
+function drawFlowers(
+  car: Container,
+  variant: string,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createFlowerBox(variant as FlowerColor, angle, {
+    ...view.coalMaterials,
+    ...view.platformMaterials,
+  });
   car.label = drawing.label;
   car.addChild(drawing);
 }

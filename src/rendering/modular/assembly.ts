@@ -1,6 +1,26 @@
 export type Vec3 = { x: number; y: number; z: number };
 export type MaterialKind =
-  'timber' | 'brick' | 'iron' | 'coal' | 'stone' | 'paving';
+  | 'flower'
+  | 'timber'
+  | 'brick'
+  | 'iron'
+  | 'coal'
+  | 'stone'
+  | 'paving'
+  | 'hutPlaster'
+  | 'stationOchreBrick'
+  | 'stationPaint'
+  | 'stationSlate'
+  | 'roofingFelt'
+  | 'hutRoof'
+  | 'hutBrick'
+  | 'hutTimber'
+  | 'platformStone'
+  | 'platformGravel'
+  | 'platformIron'
+  | 'platformWood'
+  | 'platformGreenWood'
+  | 'platformWeatheredWood';
 export type Tube = {
   kind: 'tube';
   from: Vec3;

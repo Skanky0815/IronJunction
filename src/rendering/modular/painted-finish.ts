@@ -3,12 +3,21 @@ import type { Face } from './mesh';
 
 export function paintedLight(face: Face) {
   const diffuse = Math.max(0, (face.light - 0.72) / 0.28);
+  if (
+    face.material === 'flower' ||
+    face.material === 'roofingFelt' ||
+    face.material?.startsWith('station') ||
+    face.material?.startsWith('hut') ||
+    face.material?.startsWith('platform')
+  )
+    return 0.78 + diffuse * 0.22;
   return face.material === 'coal'
     ? 0.64 + diffuse * 0.36
     : 0.58 + diffuse * 0.42;
 }
 
 export function paintFaceRim(g: Graphics, face: Face, flat: number[]) {
+  if (face.material === 'platformGravel') return;
   if (!face.outlined || face.normal.z + face.normal.y * 0.55 <= 0) return;
   const centerY = flat.filter((_, i) => i % 2).reduce((a, b) => a + b) / 4;
   g.poly(flat).stroke({ color: 0x292a25, alpha: 0.42, width: 0.025 });

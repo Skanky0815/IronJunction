@@ -1,0 +1,29 @@
+# Grafikstil und gemeinsame Referenz
+
+Das vorhandene Stellwerk (`src/rendering/assets/interlocking-top@0.61x.webp`) ist die verbindliche optische Referenz für Gebäude, Infrastruktur und Ausstattung. Der gewünschte Eindruck ist eine sorgfältig ausgearbeitete historische Eisenbahnminiatur: warme, natürliche Materialien, plastische Details, weiches Tageslicht und zurückhaltende Gebrauchsspuren. Kein flächiger Cartoon- oder einfacher CAD-Stil. Die Referenz wird nicht auf die einfachere Darstellung neuer Objekte reduziert.
+
+Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, nicht die Bauform. Ein Wärterhaus bleibt ein schlichtes Wärterhaus. Walmdach, Fachwerk oder Stellwerksproportionen werden nicht allein wegen der Referenz übernommen. Bei einer reinen Texturverbesserung bleiben Grundform und Architektur erhalten.
+
+## Form, Material und Licht
+
+- Dieselbe orthografische Kartenansicht und Höhenprojektion verwenden. Masten und Wände bleiben bei Drehung aufrecht. Ein kleineres Haus darf weniger groß, aber nicht wie aus einer anderen Grafikserie wirken.
+- Warmes, leicht gealtertes Ziegelrot, mineralischer heller Putz, warmgrauer Stein, braunes Holz und dunkles gedämpftes Grün/Grau für Metall. Keine regelmäßigen Schachbrettfarben, harten schwarzen Konturen oder zufälligen starken Farbflecken.
+- Dachdeckung braucht erkennbare Reihen, Überdeckung, First-/Gratabschluss und weiche Materialtiefe. Große glatte Dachflächen mit aufgemaltem Raster genügen nicht. Bei einer Dachpappendeckung treten feine mineralische Struktur und dezente Bahnüberlappungen an die Stelle von Dachziegeln; das Material folgt dem jeweiligen Gebäude.
+- Fenster und Türen mit vertieften dunkleren Flächen, profilierten Rahmen, Sprossen und passenden Fensterbänken; keine aufgeklebten flachen Rechtecke.
+- Holzplanken besitzen gerichtete Maserung und dezente Abnutzung. Stein zeigt feines mineralisches Korn, leichte Kantenabnutzung und maßstäbliche Fugen. Metall bekommt kontrollierte Rundungshelligkeit und sparsame Alterung. Dies gilt auch für Bänke, Lampen, Bahnsteigkanten und die übrige Ausstattung.
+- Richtungslicht aus einer gemeinsamen Lichtseite ableiten, nicht je Objekt unterschiedlich malen. Kleine materialgebundene Kontaktschattierung ist zulässig; keine eingebrannten Bodenschatten. Glanz und Verschleiß bleiben zurückhaltend.
+
+## Modularität und Performance
+
+Der Stil ist unabhängig von der Bauweise. Wände, Dach, Fenster, Türen, Entwässerung und andere Ausstattung bleiben echte Bauteile mit lokalen metrischen Ankern und stabilen Kennungen. Materialbilder werden auf diese Geometrie gelegt und gemeinsam wiederverwendet; ein einziges gedrehtes Gesamtbild ersetzt den Baukasten nicht. Spiel und Testgleis verwenden dieselben Definitionen.
+
+Materialkacheln sind diffuse WebP-Flächen mit prozeduralen Grundfarben als Ersatz, Repeat und Mipmaps. Für eine 2-m-Kachel reichen 128 × 128 Laufzeitpixel, entsprechend 64 px/m. Materialauflösung und Schatten dürfen nicht mit dem Zoom wachsen. Statische Objekte werden beim Aufbau erzeugt und bei Zustandsänderung gezielt aktualisiert.
+
+## Abnahme
+
+1. Neues Objekt im gemeinsamen Testgleis unmittelbar neben das Stellwerk setzen, mit korrekten realen Maßen und gleichem Zoom. Zur Detailprüfung zusätzlich nah heranzoomen; ein Vergleich bei unterschiedlich großen Bildschirmbildern genügt nicht.
+2. Beide Ausrichtungen und eine schräge Drehung prüfen. Oberflächen dürfen nicht unpassend rotieren, Maßstab oder Anker verändern. Kanten und Übergänge müssen auch ohne Texturen funktionieren.
+3. Haus, Dach, Fenster, Lampe, Holz und Stein als zusammengehörige Gruppe beurteilen. Mehr Textur allein ist kein Nachweis eines passenden Stils.
+4. Quellen und bewusste historische Vereinfachungen dokumentieren. Eine gestalterische Ähnlichkeit zum Stellwerk beweist keine konkrete preußische Normalbauart.
+
+Die gemeinsame Bahnsteig-Aufstellung ist unter `/asset-lab.html?setup=platform` erreichbar. Der Referenzeintrag „Stellwerk“ lässt sich dort über die gemeinsame Objektsuche ergänzen. Materialentstehung und Prompts stehen in [PLATFORM_MATERIAL_PROMPTS.md](PLATFORM_MATERIAL_PROMPTS.md).

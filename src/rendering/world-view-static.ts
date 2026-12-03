@@ -1,7 +1,10 @@
+import { createStationBuilding } from './station-drawing';
+import { stationPlatform } from './platform-model';
+import { addStationPlatform } from './platform-drawing';
 import { coalDeliveryZone } from '../simulation/coal-sites';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { INDUSTRY_AREAS } from './industry-areas';
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { addSceneryArtwork } from './scenery-art';
@@ -14,7 +17,6 @@ import {
   drawEngineShed,
   drawIndustryYards,
   drawLandscape,
-  drawStationApron,
 } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
 import type { WorldContext } from './world-view-types';
@@ -40,7 +42,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawWireRuns(layers.wires, runs);
   drawLandscape(layers.terrain);
   plantWoodland(ctx);
-  drawStationApron(layers.terrain);
+  drawPlatform(ctx);
   drawEngineShed(layers.scenery);
   labelBwWaterCrane(ctx);
   drawIndustryBuildings(ctx);
@@ -49,6 +51,7 @@ export function drawStaticLayout(ctx: WorldContext) {
     addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
   drawTrackwork(network, layers.rails);
+  drawPlatformCrossings(ctx);
   for (const c of network.crossings)
     addLabel(
       layers.labels,
@@ -155,4 +158,63 @@ function labelBwWaterCrane({ layers, network }: WorldContext) {
     site.ground.y + 7,
     { size: 5 },
   );
+}
+
+function drawPlatform(ctx: WorldContext) {
+  const placements = stationPlatform(ctx.network);
+  const layer = new Container();
+  ctx.layers.world.addChildAt(
+    layer,
+    ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
+  );
+  addStationPlatform(
+    layer,
+    placements.filter((p) => p.kind !== 'crossing'),
+    {
+      ...ctx.artwork.coal,
+      ...ctx.artwork.platform,
+    },
+  );
+  ctx.element.dataset.platformObjects = String(placements.length);
+  drawReceptionBuilding(ctx);
+}
+
+function drawPlatformCrossings(ctx: WorldContext) {
+  const layer = new Container({
+    eventMode: 'none',
+    interactiveChildren: false,
+  });
+  addStationPlatform(
+    layer,
+    stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),
+    {
+      ...ctx.artwork.coal,
+      ...ctx.artwork.platform,
+    },
+  );
+  ctx.layers.world.addChildAt(
+    layer,
+    ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
+  );
+  ctx.element.dataset.platformCrossings = String(layer.children.length);
+}
+
+function drawReceptionBuilding(ctx: WorldContext) {
+  const building = createStationBuilding(
+    'medium',
+    {
+      ...ctx.artwork.coal,
+      ...ctx.artwork.platform,
+    },
+    0,
+    { x: 0, y: 0, z: 0 },
+    { porch: true },
+  );
+  building.position.set(569, 322.5);
+  ctx.layers.world.addChildAt(
+    building,
+    ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
+  );
+  ctx.element.dataset.stationBuilding = 'medium';
+  ctx.element.dataset.stationPorch = 'true';
 }

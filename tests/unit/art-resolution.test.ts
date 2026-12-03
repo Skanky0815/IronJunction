@@ -13,6 +13,11 @@ function webpSize(dataUrl: string) {
   const b = Uint8Array.from(atob(dataUrl.split(',')[1]), (c) =>
     c.charCodeAt(0),
   );
+  if (String.fromCharCode(...b.slice(12, 16)) === 'VP8 ')
+    return {
+      width: (b[26] | (b[27] << 8)) & 0x3fff,
+      height: (b[28] | (b[29] << 8)) & 0x3fff,
+    };
   expect(String.fromCharCode(...b.slice(12, 16))).toBe('VP8X');
   const u24 = (i: number) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
   return { width: 1 + u24(24), height: 1 + u24(27) };
@@ -43,9 +48,24 @@ it('hält die Fahrzeugausschnitte im Originalpixelraum der verkleinerten Bilder'
 it('verkleinert Kartenbilder höchstens auf den beim stärksten Zoom nötigen Maßstab', () => {
   expect(Object.keys(scaled).length).toBeGreaterThanOrEqual(12);
   for (const path of Object.keys(scaled)) {
+    if (path.includes('/platform-materials/')) continue;
     const scale = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
     expect(scale, path).toBeGreaterThan(0.2);
     expect(scale, path).toBeLessThan(1);
+  }
+});
+
+it('bemisst die acht gemeinsam genutzten Bahnsteigmaterialien bei 64 Pixeln pro Meter', () => {
+  const tiles = Object.entries(scaled).filter(([p]) =>
+    p.includes('/platform-materials/'),
+  );
+  expect(tiles).toHaveLength(8);
+  for (const [path, data] of tiles) {
+    const size = webpSize(data);
+    expect(size, path).toEqual({ width: 2 * 64, height: 2 * 64 });
+    const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
+    expect(size.width / factor).toBe(1024);
+    expect(size.height / factor).toBe(1024);
   }
 });
 

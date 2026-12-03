@@ -3,6 +3,7 @@ import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
 import type { Face } from './mesh';
 import type { Graphics } from 'pixi.js';
+import type { MaterialKind } from './assembly';
 import { project } from './assembly';
 import type { PlacedPart } from './assembly';
 import { assemblyFaces, litColor } from './mesh';
@@ -12,6 +13,7 @@ export function paintAssemblyParts(
   detailed = true,
   materials: MaterialPalette = {},
   painted = false,
+  rims = painted,
 ) {
   g.clear();
   const geometry = detailed
@@ -23,13 +25,7 @@ export function paintAssemblyParts(
           shapes: p.shapes.filter((s) => s.kind !== 'tube' || s.radius >= 0.05),
         }));
   for (const face of assemblyFaces(geometry)) {
-    const flat = face.points.flatMap((p) => {
-      const q = project(p);
-      return [q.x, q.y];
-    });
-    g.poly(flat);
-    fillFace(g, face, materials, painted);
-    if (painted) paintFaceRim(g, face, flat);
+    paintFace(g, face, materials, painted, rims);
   }
 }
 
@@ -46,7 +42,7 @@ function fillFace(
   return g.fill({
     texture,
     alpha: face.alpha,
-    color: litColor(0xffffff, light),
+    color: litColor(textureTint(face.material), light),
     textureSpace: 'global',
     matrix: materialMatrix(
       face.mapping,
@@ -54,4 +50,60 @@ function fillFace(
       texture.source.height,
     ),
   });
+}
+
+function textureTint(material?: MaterialKind) {
+  if (material === 'stationOchreBrick') return 0xd7ffb5;
+  if (material === 'stationSlate') return 0x819bb0;
+  if (material === 'roofingFelt') return 0x59677f;
+  if (material === 'platformWeatheredWood') return 0xa6c9ef;
+  if (material === 'platformGreenWood') return 0x3daeda;
+  return 0xffffff;
+}
+
+function paintMaterialFinish(
+  g: Graphics,
+  face: Face,
+  flat: number[],
+  materials: MaterialPalette,
+) {
+  if (face.material === 'stationOchreBrick' && materials.stationOchreBrick)
+    g.poly(flat).fill({ color: 0xd0b27a, alpha: 0.42 });
+  if (face.material === 'hutPlaster' && materials.hutPlaster)
+    g.poly(flat).fill({ color: 0xfffdf7, alpha: 0.65 });
+  if (
+    face.material === 'platformWeatheredWood' &&
+    materials.platformWeatheredWood
+  )
+    g.poly(flat).fill({ color: 0xa29d94, alpha: 0.35 });
+}
+
+export function paintAssemblyInOrder(
+  g: Graphics,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  g.clear();
+  for (const part of parts) {
+    for (const shape of part.shapes) {
+      for (const face of assemblyFaces([{ ...part, shapes: [shape] }]))
+        paintFace(g, face, materials, true, false);
+    }
+  }
+}
+function paintFace(
+  g: Graphics,
+  face: Face,
+  materials: MaterialPalette,
+  painted: boolean,
+  rims: boolean,
+) {
+  const flat = face.points.flatMap((p) => {
+    const q = project(p);
+    return [q.x, q.y];
+  });
+  g.poly(flat);
+  fillFace(g, face, materials, painted);
+  paintMaterialFinish(g, face, flat, materials);
+  if (rims) paintFaceRim(g, face, flat);
 }
