@@ -1,3 +1,5 @@
+import { ShuntingPanel } from '../shunting/ShuntingPanel';
+import { ownVehicle } from '../../simulation/prices';
 import { Navigation } from 'lucide-react';
 import { VehiclePortrait } from '../VehiclePortrait';
 import { CargoDetails } from '../CargoPanel';
@@ -65,6 +67,9 @@ function VehicleBody(props: VehicleProps) {
         <DepotService {...props} />
       )}
       {vehicle.kind === 'locomotive' && <VehicleOrder {...props} />}
+      {vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
+        <ShuntingPanel ctx={ctx} loco={vehicle.id} />
+      )}
       <VehicleActions {...props} />
       <ConsistList {...props} />
       <div className="quiet-note">

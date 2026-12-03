@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import type { ShuntingOrder, ShuntingStatus } from '../../shared/types';
+import { shuntingOrder } from '../../simulation/shunting-plan';
+import type { AppCtx } from '../app/derive';
+import { ShuntingEditor } from './ShuntingEditor';
+import { stepTitle } from './shunting-options';
+
+const STATUS: Record<ShuntingStatus, string> = {
+  ready: 'bereit',
+  running: 'läuft',
+  paused: 'angehalten',
+  done: 'erledigt',
+  cancelled: 'abgebrochen',
+};
+
+function StepState({ order }: { order: ShuntingOrder }) {
+  return (
+    <ol className="shunting-steps" aria-label="Schritte des Rangierauftrags">
+      {order.steps.map((step, i) => {
+        const state =
+          i < order.current
+            ? 'done'
+            : i === order.current
+              ? 'current'
+              : 'pending';
+        return (
+          <li
+            key={i}
+            className={state}
+            aria-current={state === 'current' ? 'step' : undefined}
+          >
+            <span>{stepTitle(step)}</span>
+            {state === 'current' && order.reason && (
+              <small>{order.reason}</small>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+type Action = 'startShunting' | 'pauseShunting' | 'cancelShunting';
+
+function ControlButton({
+  label,
+  primary,
+  onClick,
+}: {
+  label: string;
+  primary?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={primary ? 'primary' : 'secondary'}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function controls(order: ShuntingOrder): [string, Action | 'edit', boolean][] {
+  const { status } = order;
+  const open = status === 'ready' || status === 'paused',
+    running = status === 'running';
+  const start = status === 'ready' ? 'Auftrag starten' : 'Fortsetzen';
+  const all: [boolean, string, Action | 'edit', boolean][] = [
+    [open, start, 'startShunting', true],
+    [running, 'Anhalten', 'pauseShunting', false],
+    [open || running, 'Abbrechen', 'cancelShunting', false],
+    [!running, open ? 'Bearbeiten' : 'Neuer Auftrag', 'edit', false],
+  ];
+  return all
+    .filter(([shown]) => shown)
+    .map(([, label, action, primary]) => [label, action, primary]);
+}
+
+function Controls({
+  ctx,
+  order,
+  onEdit,
+}: {
+  ctx: AppCtx;
+  order: ShuntingOrder;
+  onEdit: () => void;
+}) {
+  const run = (action: Action | 'edit') =>
+    action === 'edit'
+      ? onEdit()
+      : ctx.command({ type: action, locomotiveId: order.locomotiveId });
+  return (
+    <div className="button-row">
+      {controls(order).map(([label, action, primary]) => (
+        <ControlButton
+          key={label}
+          label={label}
+          primary={primary}
+          onClick={() => run(action)}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function ShuntingPanel({ ctx, loco }: { ctx: AppCtx; loco: string }) {
+  const [editing, setEditing] = useState(false);
+  const order = shuntingOrder(ctx.state, loco);
+  const keep = order && (order.status === 'ready' || order.status === 'paused');
+  return (
+    <details
+      className="depot-service shunting-panel"
+      data-testid="shunting-panel"
+    >
+      <summary>
+        Rangierauftrag{order ? ` · ${STATUS[order.status]}` : ''}
+      </summary>
+      {order && !editing && <StepState order={order} />}
+      {order && !editing && (
+        <Controls ctx={ctx} order={order} onEdit={() => setEditing(true)} />
+      )}
+      {(editing || !order) && (
+        <ShuntingEditor
+          ctx={ctx}
+          loco={loco}
+          initial={keep ? order.steps : []}
+          onClose={() => setEditing(false)}
+        />
+      )}
+    </details>
+  );
+}

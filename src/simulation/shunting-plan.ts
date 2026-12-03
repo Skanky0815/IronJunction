@@ -1,0 +1,138 @@
+import type {
+  Consist,
+  GameState,
+  ShuntStep,
+  ShuntingOrder,
+} from '../shared/types';
+import { applyCommand } from './engine';
+import { emit } from './engine-events';
+import { ownVehicle } from './prices';
+
+export const MAX_SHUNT_STEPS = 20;
+const MAX_LABEL = 80;
+
+export function shuntingOrder(s: GameState, locomotiveId: string) {
+  return s.shunting.find((o) => o.locomotiveId === locomotiveId) ?? null;
+}
+
+export function locomotiveConsist(s: GameState, locomotiveId: string) {
+  return s.consists.find((c) => c.vehicleIds.includes(locomotiveId)) ?? null;
+}
+
+function wagonsValid(s: GameState, ids: unknown) {
+  return (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    new Set(ids).size === ids.length &&
+    ids.every(
+      (id) =>
+        typeof id === 'string' &&
+        !!s.vehicles[id] &&
+        s.vehicles[id].kind !== 'locomotive',
+    )
+  );
+}
+
+export function validStep(s: GameState, step: ShuntStep) {
+  if (typeof step?.label !== 'string' || step.label.length > MAX_LABEL)
+    return false;
+  if (step.kind !== 'drive') return wagonsValid(s, step.wagonIds);
+  const edge = s.network.edges[step.edgeId];
+  return (
+    !!edge &&
+    Number.isFinite(step.distance) &&
+    step.distance >= 0 &&
+    step.distance <= edge.geometry.length
+  );
+}
+
+export function validSteps(s: GameState, steps: unknown): steps is ShuntStep[] {
+  return (
+    Array.isArray(steps) &&
+    steps.length > 0 &&
+    steps.length <= MAX_SHUNT_STEPS &&
+    steps.every(
+      (step) =>
+        ['drive', 'couple', 'detach'].includes(step?.kind) &&
+        validStep(s, step),
+    )
+  );
+}
+
+function ownLocomotive(s: GameState, id: string) {
+  const v = s.vehicles[id];
+  if (v?.kind !== 'locomotive' || !ownVehicle(v))
+    throw Error('Rangieraufträge nur für eigene Lokomotiven.');
+}
+
+function stepCopy(step: ShuntStep): ShuntStep {
+  return step.kind === 'drive'
+    ? { ...step }
+    : { ...step, wagonIds: [...step.wagonIds] };
+}
+
+export function planShunting(
+  s: GameState,
+  locomotiveId: string,
+  steps: ShuntStep[],
+) {
+  ownLocomotive(s, locomotiveId);
+  if (shuntingOrder(s, locomotiveId)?.status === 'running')
+    throw Error('Laufenden Rangierauftrag zuerst anhalten.');
+  if (!validSteps(s, steps)) throw Error('Ungültige Auftragskette.');
+  const order: ShuntingOrder = {
+    locomotiveId,
+    steps: steps.map(stepCopy),
+    current: 0,
+    started: false,
+    status: 'ready',
+    reason: '',
+  };
+  s.shunting = [
+    ...s.shunting.filter((o) => o !== shuntingOrder(s, locomotiveId)),
+    order,
+  ];
+  emit(s, `Rangierauftrag mit ${steps.length} Schritten geplant.`);
+}
+
+function existing(s: GameState, locomotiveId: string) {
+  const o = shuntingOrder(s, locomotiveId);
+  if (!o) throw Error('Kein Rangierauftrag für diese Lok.');
+  return o;
+}
+
+export function startShunting(s: GameState, locomotiveId: string) {
+  const o = existing(s, locomotiveId);
+  if (o.status === 'done' || o.status === 'cancelled')
+    throw Error('Rangierauftrag ist beendet. Neu planen.');
+  o.status = 'running';
+  o.reason = '';
+  emit(
+    s,
+    `Rangierauftrag: Schritt ${o.current + 1} · ${o.steps[o.current].label}.`,
+  );
+}
+
+function halt(s: GameState, c: Consist | null) {
+  if (c && (c.journey || c.target !== null || c.reverseGoal))
+    applyCommand(s, { type: 'stop', consistId: c.id });
+}
+
+export function pauseShunting(s: GameState, locomotiveId: string) {
+  const o = existing(s, locomotiveId);
+  if (o.status !== 'running') throw Error('Rangierauftrag läuft nicht.');
+  halt(s, locomotiveConsist(s, locomotiveId));
+  o.status = 'paused';
+  o.started = false;
+  o.reason = 'Angehalten · Fortsetzen beginnt den Schritt neu.';
+  emit(s, 'Rangierauftrag angehalten.');
+}
+
+export function cancelShunting(s: GameState, locomotiveId: string) {
+  const o = existing(s, locomotiveId);
+  if (o.status === 'running') halt(s, locomotiveConsist(s, locomotiveId));
+  o.status = 'cancelled';
+  o.started = false;
+  o.reason = 'Abgebrochen.';
+  emit(s, 'Rangierauftrag abgebrochen.');
+}

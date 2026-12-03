@@ -218,3 +218,41 @@
 .depot-service .full {
   margin: 5px 0;
 }
+.shunting-steps {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+.shunting-steps li {
+  margin: 4px 0;
+}
+.shunting-steps li.done {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+.shunting-steps li.current {
+  font-weight: 600;
+}
+.shunting-steps li small {
+  display: block;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.shunting-editor li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.shunting-editor li span {
+  flex: 1;
+}
+.shunting-add {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.shunting-panel .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}

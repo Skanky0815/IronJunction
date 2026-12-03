@@ -11,6 +11,7 @@ Der aktuelle Stand ist ein spielbarer Prototyp. Die Bedienung der Stellwerke im 
 - [Stellwerke und Signale](#stellwerke-und-signale)
 - [Fahren mit der T3](#fahren-mit-der-t3)
 - [Kuppeln und Teilen](#kuppeln-und-teilen)
+- [Rangieraufträge](#rangieraufträge)
 - [Lokdienst: Reparatur und Versorgung](#lokdienst-reparatur-und-versorgung)
 - [Wagenaufträge und Ladearbeiten](#wagenaufträge-und-ladearbeiten)
 - [G8.1-Übergabezug](#g81-übergabezug)
@@ -168,6 +169,16 @@ Geschwindigkeiten:
 - Am Kuppelhalt **Ankuppeln**, dann bei Bedarf **Richtung wechseln**.
 - In der Verbandliste **Hier trennen** wählen, um Wagen abzustellen.
 - Direkt in der Karte: Bei gewähltem, stehendem Verband und etwas Zoom erscheinen an seinen Kupplungen runde Marken. Rot trennt an genau dieser Stelle, grün kuppelt mit dem berührenden Verband, auch an der Rückseite der Lok, ohne ihre Fahrtrichtung zu ändern. Es gelten dieselben Regeln wie bei den Knöpfen: nur im Stillstand, nur Puffer an Puffer, nicht während Ladearbeiten, Versorgung oder automatischer Dienste.
+
+## Rangieraufträge
+
+Eigene Loks können eine Kette von Rangierschritten selbstständig abarbeiten. Im Lokinspektor **Rangierauftrag** öffnen und Schritte hinzufügen:
+
+- **Wagen ankuppeln**: eine abgestellte Wagengruppe wählen. Die Lok fährt als Rangierfahrt Puffer an Puffer heran und kuppelt, auch an ihrer Rückseite.
+- **Fahren zu**: Gleis 1–4, Ladezone Sägewerk oder Schotterwerk, Entladezone am Bw-Bansen, Lokschuppen oder Westliche Zufahrt. Liegt das Ziel hinter der Lok, wechselt sie selbst die Richtung.
+- **Wagen abstellen**: die gewählten Wagen abkuppeln. Sie müssen am Ende des Verbands stehen, also vor einer schiebenden oder hinter einer ziehenden Lok.
+
+Die Pfeile sortieren die Schritte, ✕ entfernt einen. **Auftrag übernehmen** speichert die Kette, **Auftrag starten** beginnt sie. Die Liste zeigt erledigte Schritte durchgestrichen und beim aktuellen Schritt den Zustand oder Wartegrund. Hält ein Signal oder ist der Weg belegt, bleibt der Schritt vorgemerkt und geht nach der Freigabe weiter. **Anhalten** bremst regulär und gibt Fahrwege wie beim normalen Anhalten frei; **Fortsetzen** beginnt den unterbrochenen Schritt neu. **Abbrechen** beendet die Kette. Alle Schritte nutzen dieselben Befehle und Sperren wie die Bedienung von Hand, und der Fortschritt wird mitgespeichert. Wer schiebt oder zieht, plant der Spieler: Die Kette setzt die Lok nicht von selbst um.
 
 ## Lokdienst: Reparatur und Versorgung
 

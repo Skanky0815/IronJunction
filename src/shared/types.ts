@@ -1,8 +1,10 @@
 import type { CargoOrder, Economy } from './economy-types';
 import type { Ledger } from './ledger-types';
+import type { ShuntingOrder } from './shunting-types';
 
 export type * from './economy-types';
 export type * from './ledger-types';
+export type * from './shunting-types';
 export type * from './portal-types';
 import type { Portal, TrackLine } from './portal-types';
 export type Point = { x: number; y: number };
@@ -331,13 +333,14 @@ export type GameState = {
   ledger: Ledger;
   purchases: Purchase[];
   workshop: { queue: string[] };
+  shunting: ShuntingOrder[];
   freight?: FreightTraffic;
   express?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 40;
+  version: 41;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

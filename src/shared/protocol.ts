@@ -2,6 +2,7 @@ import type {
   GameState,
   ServiceId,
   ServiceKind,
+  ShuntStep,
   MovementMode,
   ThroughServiceId,
 } from './types';
@@ -29,6 +30,10 @@ export type Command =
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'orderCoal'; amount: number }
   | { type: 'buyVehicle'; model: string }
+  | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
+  | { type: 'startShunting'; locomotiveId: string }
+  | { type: 'pauseShunting'; locomotiveId: string }
+  | { type: 'cancelShunting'; locomotiveId: string }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';

@@ -118,11 +118,20 @@ function initialTrainNumbers() {
   };
 }
 
+function operations() {
+  return {
+    ledger: initialLedger(START_TIME),
+    purchases: [],
+    workshop: { queue: [] },
+    shunting: [],
+  };
+}
+
 export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 40,
+    version: 41,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
@@ -131,9 +140,7 @@ export function createWorld(): GameState {
     interlockingMode: 'manual',
     orders: [],
     economy: initialEconomy(START_TIME),
-    ledger: initialLedger(START_TIME),
-    purchases: [],
-    workshop: { queue: [] },
+    ...operations(),
     seed: 294691,
     time: START_TIME,
     speed: 1,

@@ -1,0 +1,148 @@
+import type {
+  Command,
+  Consist,
+  GameState,
+  ShuntStep,
+  ShuntingOrder,
+} from '../shared/types';
+import { couplerPoints } from './couplers';
+import { applyCommand } from './engine';
+import { emit } from './engine-events';
+import { locomotiveConsist } from './shunting-plan';
+import { vehiclePoses } from './track';
+
+type Check = 'done' | 'interrupted' | { wait: string };
+
+function attempt(s: GameState, command: Command) {
+  const events = s.events,
+    nextId = s.nextId;
+  s.events = [...events];
+  applyCommand(s, command);
+  const warning =
+    s.nextId > nextId && s.events.at(-1)?.kind === 'warning'
+      ? s.events.at(-1)!.message
+      : null;
+  if (warning) {
+    s.events = events;
+    s.nextId = nextId;
+  }
+  return warning;
+}
+
+function moving(c: Consist) {
+  return !!c.journey || c.target !== null || c.speed > 0 || !!c.reverseGoal;
+}
+
+function shunt(s: GameState, c: Consist) {
+  if (c.movementMode === 'shunt') return null;
+  return attempt(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
+}
+
+function drive(s: GameState, c: Consist, edgeId: string, distance: number) {
+  return (
+    shunt(s, c) ??
+    attempt(s, { type: 'driveTo', consistId: c.id, edgeId, distance })
+  );
+}
+
+function group(s: GameState, wagonIds: string[]) {
+  const g = s.consists.find((c) => c.vehicleIds.includes(wagonIds[0]));
+  return g && wagonIds.every((id) => g.vehicleIds.includes(id)) ? g : null;
+}
+
+function couplePoint(s: GameState, c: Consist, other: Consist) {
+  return couplerPoints(s).find(
+    (p) =>
+      p.kind === 'couple' &&
+      p.consistIds.includes(c.id) &&
+      p.consistIds.includes(other.id),
+  );
+}
+
+function approach(s: GameState, c: Consist, wagonIds: string[]) {
+  const g = group(s, wagonIds);
+  if (!g) return 'Wagengruppe steht nicht mehr beisammen.';
+  const point = couplePoint(s, c, g);
+  if (point) return attempt(s, point.command);
+  const pose = vehiclePoses(s).find((p) => p.id === wagonIds[0])!;
+  return drive(s, c, pose.edgeId, pose.distance);
+}
+
+function splitAt(c: Consist, wagonIds: string[]) {
+  const ids = c.vehicleIds,
+    k = wagonIds.length;
+  if (ids.slice(0, k).every((id) => wagonIds.includes(id))) return k;
+  if (ids.slice(-k).every((id) => wagonIds.includes(id))) return ids.length - k;
+  return null;
+}
+
+function detach(s: GameState, c: Consist, wagonIds: string[]) {
+  const after = splitAt(c, wagonIds);
+  if (after === null || after === c.vehicleIds.length)
+    return 'Abzustellende Wagen stehen nicht am Ende des Verbands.';
+  return attempt(s, { type: 'split', consistId: c.id, after });
+}
+
+function begin(s: GameState, c: Consist, step: ShuntStep) {
+  if (step.kind === 'drive') return drive(s, c, step.edgeId, step.distance);
+  if (step.kind === 'couple') return approach(s, c, step.wagonIds);
+  return detach(s, c, step.wagonIds);
+}
+
+function holds(c: Consist, wagonIds: string[]) {
+  return wagonIds.every((id) => c.vehicleIds.includes(id));
+}
+
+function arrived(c: Consist): Check {
+  if (moving(c)) return { wait: c.status };
+  return c.stopReason === 'manual' ? 'interrupted' : 'done';
+}
+
+function check(s: GameState, c: Consist, step: ShuntStep): Check {
+  if (step.kind === 'drive') return arrived(c);
+  if (step.kind === 'detach')
+    return step.wagonIds.some((id) => c.vehicleIds.includes(id))
+      ? { wait: 'Abkuppeln nicht möglich.' }
+      : 'done';
+  if (holds(c, step.wagonIds)) return 'done';
+  const state = arrived(c);
+  if (state !== 'done') return state;
+  return { wait: approach(s, c, step.wagonIds) ?? c.status };
+}
+
+function finishStep(s: GameState, o: ShuntingOrder) {
+  o.current++;
+  o.started = false;
+  o.reason = '';
+  if (o.current < o.steps.length) return;
+  o.status = 'done';
+  o.reason = 'Alle Schritte erledigt.';
+  emit(s, 'Rangierauftrag erledigt.', 'success');
+}
+
+function interrupt(o: ShuntingOrder) {
+  o.status = 'paused';
+  o.started = false;
+  o.reason = 'Fahrt angehalten · Fortsetzen beginnt den Schritt neu.';
+}
+
+function runOrder(s: GameState, o: ShuntingOrder) {
+  const c = locomotiveConsist(s, o.locomotiveId);
+  if (!c || c.offstage) return interrupt(o);
+  const step = o.steps[o.current];
+  if (!o.started) {
+    if (moving(c) || c.service) return void (o.reason = c.status);
+    const error = begin(s, c, step);
+    o.reason = error ?? '';
+    o.started = !error;
+    return;
+  }
+  const state = check(s, c, step);
+  if (state === 'done') return finishStep(s, o);
+  if (state === 'interrupted') return interrupt(o);
+  o.reason = state.wait;
+}
+
+export function tickShunting(s: GameState) {
+  for (const o of s.shunting) if (o.status === 'running') runOrder(s, o);
+}

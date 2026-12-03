@@ -120,6 +120,12 @@ Die Spielstandprüfung (`save-economy.ts`, `save-orders.ts`) prüft Betriebe und
 
 `workshop.ts`: Höchstens `WORKSHOP_PLACES` Werkstattdienste laufen gleichzeitig. `startService` reiht eine Lok bei vollem Schuppen oder vorrangig wartenden Loks in `GameState.workshop.queue` ein, statt zu starten. `tickWorkshop` entfernt Loks, die den Stand verlassen haben, und startet die erste startbereite Lok der Reihe über denselben Command. Ein laufender Dienst sperrt Bewegung, Teilen und Kuppeln, auch als Kuppelpartner.
 
+## Rangieraufträge (#8)
+
+`GameState.shunting` hält je eigener Lok höchstens eine Kette (`ShuntingOrder`: Schritte, aktueller Index, `started`, Status `ready`/`running`/`paused`/`done`/`cancelled`, Grund). Schritte referenzieren Gleisposition (`drive`) oder Wagen-IDs (`couple`, `detach`), nie flüchtige Verbands-IDs. `shunting-plan.ts` enthält die Commands `planShunting`, `startShunting`, `pauseShunting`, `cancelShunting`; Planen ist nur ohne laufende Kette erlaubt, Anhalten und Abbrechen senden bei Fahrt den gewöhnlichen `stop`.
+
+`shunting-run.ts` arbeitet in jedem Takt laufende Ketten ab. Ein Schritt beginnt erst bei stehender Lok und schickt dieselben Commands wie der Spieler (`movementMode` Rangierfahrt, `driveTo`, `couple` mit Kuppelstelle aus `couplerPoints`, `split`); eine Ablehnung wird als Grund angezeigt und im nächsten Takt erneut versucht, ohne das Protokoll zu füllen. Fahrten gelten als erledigt, wenn der Fahrauftrag ohne `manual`-Halt endet; ein von Hand angehaltener Schritt pausiert die Kette. Ankuppeln fährt zur ersten Wagenposition (der Fahrauftrag endet am Kuppelhalt) und kuppelt dann an der berührenden Kupplung. Abstellen teilt so, dass genau die gewählten Wagen am Verbandsende zurückbleiben. Signalhalte und belegte Wege bleiben Sache der Fahraufträge, die Kette wartet nur. `save-shunting.ts` prüft Lok, Schritte, Index, Status und Konsistenz von `started` und `done`.
+
 ## Noch keine Domain-Implementierung
 
 Betriebswachstum, Mehrzug-Disposition und detaillierte Werkstattprozesse sind späteren Phasen vorbehalten (siehe GitHub-Issues). Die Fahrdynamik ersetzt keine detaillierte Dampf-, Bremsleitungs- oder Haftungssimulation.

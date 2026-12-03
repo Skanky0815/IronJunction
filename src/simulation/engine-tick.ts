@@ -1,3 +1,4 @@
+import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
@@ -176,4 +177,5 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickEconomy(s, dt);
   tickLedger(s, dt);
   tickWorkshop(s);
+  tickShunting(s);
 }

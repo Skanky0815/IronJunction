@@ -30,6 +30,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Fahrziel wählen genügt: Die Lok stellt den Fahrweg, wechselt bei Bedarf selbst die Richtung, hält vor Halt zeigenden Signalen und fährt nach der Freigabe selbstständig weiter.
 - Zug- und Rangierfahrten mit eigenen Regeln: Rangierfahrten beachten Gleissperrsignale und dürfen in besetzte Gleise bis an die Wagen heranfahren, Zugfahrten brauchen Hauptsignal und freien Fahrweg.
 - Wagenarbeit an den Ladestellen, Lokdienst (Kohle, Wasser, Reparatur) und Verschleiß.
+- Rangieraufträge als bearbeitbare Kette aus Ankuppeln, Fahren und Abstellen mit konkreten Wagen, die eine eigene Lok selbstständig abarbeitet, mit Wartegrund, Anhalten, Fortsetzen und Abbrechen.
 
 ## Stellwerke und Signale
 
@@ -69,7 +70,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 
 - Kein Gleiseditor, keine Doppelkreuzungsweichen, keine Übergangsbögen oder Überhöhung.
 - Keine Personalkosten, kein Verkauf von Fahrzeugen und keine Wagenwartung; Preise sind Spielwerte.
-- Keine automatische Rangierplanung oder Zugbildung; mehrstufige Rangieraufträge fehlen.
+- Keine automatische Rangierplanung oder Zugbildung; Rangierketten setzen die Lok nicht selbst um.
 - Keine durchgängigen Vorsignalketten und kein vollständiges mechanisches Verschlussregister.
 - Fahrzeuge und Signale sind stilisiert; Dampfkreislauf, Haftung und Bremsleitungsverzögerung sind vereinfacht.
 - Nachbarbahnhöfe sind nur virtuell angebunden; es gibt noch keine zweite spielbare Szene.

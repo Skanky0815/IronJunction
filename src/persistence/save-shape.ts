@@ -155,6 +155,7 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     ledger: {},
     purchases: [{ id: '', model: '', serial: 0, time: 0 }],
     workshop: { queue: [''] },
+    shunting: [{}],
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
 }

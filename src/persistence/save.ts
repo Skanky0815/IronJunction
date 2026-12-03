@@ -24,8 +24,9 @@ import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
 import { validateThrough } from './save-through';
 import { validateLedger } from './save-ledger';
+import { validateShunting } from './save-shunting';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -58,6 +59,7 @@ export function validateSave(value: unknown): GameState {
   validateLedger(s);
   validatePurchases(s);
   validateWorkshop(s);
+  validateShunting(s);
   return structuredClone(s);
 }
 function db(): Promise<IDBDatabase> {

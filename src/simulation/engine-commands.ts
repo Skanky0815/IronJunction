@@ -1,3 +1,9 @@
+import {
+  cancelShunting,
+  pauseShunting,
+  planShunting,
+  startShunting,
+} from './shunting-plan';
 import { buyVehicle } from './procurement';
 import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
@@ -105,6 +111,17 @@ function serviceHandlers(): Pick<
     cancelTransport: (s, c) => cancelTransport(s, c.transportId),
   };
 }
+function shuntingHandlers(): Pick<
+  GlobalHandlers,
+  'planShunting' | 'startShunting' | 'pauseShunting' | 'cancelShunting'
+> {
+  return {
+    planShunting: (s, c) => planShunting(s, c.locomotiveId, c.steps),
+    startShunting: (s, c) => startShunting(s, c.locomotiveId),
+    pauseShunting: (s, c) => pauseShunting(s, c.locomotiveId),
+    cancelShunting: (s, c) => cancelShunting(s, c.locomotiveId),
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     lockDetectedRoute,
@@ -127,6 +144,7 @@ function createGlobalHandlers(): GlobalHandlers {
     switch: throwSwitch,
     orderCoal: (s, c) => orderCoal(s, c.amount),
     buyVehicle: (s, c) => buyVehicle(s, c.model),
+    ...shuntingHandlers(),
   };
 }
 function createConsistHandlers(): ConsistHandlers {

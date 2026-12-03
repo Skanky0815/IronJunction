@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import type { GameState, ShuntStep } from '../../src/shared/types';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createWorld } from '../../src/simulation/world';
+import { validateSave } from '../../src/persistence/save';
+import { cargoReason } from '../../src/simulation/cargo';
+import { occupancy } from '../../src/simulation/track';
+
+const WAGONS = ['wagen-01', 'wagen-02', 'wagen-03'];
+
+function chain(s: GameState): ShuntStep[] {
+  const mine = s.network.edges.mine.geometry.length;
+  return [
+    { kind: 'couple', wagonIds: WAGONS, label: 'Om-Gruppe auf Gleis 2' },
+    {
+      kind: 'drive',
+      edgeId: 'mine',
+      distance: mine - 10,
+      label: 'Schotterwerk',
+    },
+    { kind: 'detach', wagonIds: WAGONS, label: 'Om-Gruppe abstellen' },
+    { kind: 'drive', edgeId: 'g3', distance: 200, label: 'Gleis 3' },
+  ];
+}
+
+function noOverlap(s: GameState) {
+  const occ = occupancy(s);
+  for (const a of occ)
+    for (const b of occ)
+      if (a.vehicleId < b.vehicleId && a.edgeId === b.edgeId)
+        expect(
+          Math.min(a.high, b.high) - Math.max(a.low, b.low),
+        ).toBeLessThanOrEqual(1e-6);
+}
+
+function run(s: GameState, until: (s: GameState) => boolean, limit = 60000) {
+  for (let i = 0; i < limit && !until(s); i++) {
+    tick(s);
+    if (i % 200 === 0) noOverlap(s);
+  }
+}
+
+function order(s: GameState) {
+  return s.shunting.find((o) => o.locomotiveId === 'lok-01')!;
+}
+
+function planned(mode: 'automatic' | 'manual' = 'automatic') {
+  const s = createWorld();
+  applyCommand(s, { type: 'interlockingMode', mode });
+  applyCommand(s, {
+    type: 'planShunting',
+    locomotiveId: 'lok-01',
+    steps: chain(s),
+  });
+  return s;
+}
+
+describe('Rangieraufträge als Kette', () => {
+  it('fetches the wagons, pushes them into the gravel works zone, leaves them and clears out', () => {
+    const s = planned();
+    const fleet = Object.keys(s.vehicles).sort();
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => order(s).current >= 2);
+    const copy = validateSave(s);
+    run(s, (s) => order(s).status !== 'running');
+    run(copy, (s) => order(s).status !== 'running');
+    expect(order(s)).toMatchObject({ status: 'done', current: 4 });
+    expect(order(copy)).toEqual(order(s));
+    const wagons = s.consists.find((c) => c.vehicleIds.includes('wagen-01'))!;
+    expect(wagons.vehicleIds).toEqual(WAGONS);
+    for (const id of WAGONS) {
+      const o = s.orders.find((o) => o.vehicleId === id)!;
+      expect(cargoReason(s, o)).toBeNull();
+    }
+    expect(Object.keys(s.vehicles).sort()).toEqual(fleet);
+    expect(validateSave(s)).toEqual(s);
+  });
+
+  it('keeps the step while a signal shows stop and drives on after clearance', () => {
+    const s = planned('manual');
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, () => false, 4000);
+    expect(order(s)).toMatchObject({ status: 'running', current: 0 });
+    expect(order(s).reason).toMatch(/Wartet|Signal|Fahrweg/);
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    run(s, (s) => order(s).current > 0);
+    expect(order(s).current).toBe(1);
+  });
+
+  it('pauses with a service brake and resumes the interrupted step', () => {
+    const s = planned();
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => s.consists[0].speed > 3);
+    applyCommand(s, { type: 'pauseShunting', locomotiveId: 'lok-01' });
+    const c = s.consists[0];
+    expect(c.stopReason).toBe('manual');
+    run(s, (s) => s.consists[0].speed === 0, 4000);
+    expect(
+      s.reservations.some((r) => r.consistId === c.id && r.phase === 'active'),
+    ).toBe(false);
+    expect(order(s)).toMatchObject({
+      status: 'paused',
+      current: 0,
+      started: false,
+    });
+    expect(validateSave(s)).toEqual(s);
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => order(s).current > 0);
+    expect(order(s).current).toBe(1);
+  });
+
+  it('cancels, refuses foreign or broken plans and rejects tampered saves', () => {
+    const s = planned();
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => s.consists[0].speed > 3);
+    applyCommand(s, { type: 'cancelShunting', locomotiveId: 'lok-01' });
+    expect(order(s).status).toBe('cancelled');
+    run(s, (s) => s.consists[0].speed === 0, 4000);
+    expect(order(s).status).toBe('cancelled');
+    applyCommand(s, {
+      type: 'planShunting',
+      locomotiveId: 'lok-01',
+      steps: [],
+    });
+    expect(s.events.at(-1)?.message).toContain('Ungültige');
+    applyCommand(s, {
+      type: 'planShunting',
+      locomotiveId: 'lok-01',
+      steps: [{ kind: 'couple', wagonIds: ['lok-01'], label: 'x' }],
+    });
+    expect(s.events.at(-1)?.message).toContain('Ungültige');
+    const forged = structuredClone(s);
+    forged.shunting[0].current = 9;
+    expect(() => validateSave(forged)).toThrow('Rangierauftrag');
+  });
+});
