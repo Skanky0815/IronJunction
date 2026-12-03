@@ -1,3 +1,10 @@
+import { treeStudySetup } from './asset-lab-tree-study';
+import {
+  prepareNatureCache,
+  restoreNature,
+  retainNature,
+  publishNatureCache,
+} from './asset-lab-nature-cache';
 import { boardsSetup } from './asset-lab-boards';
 import { bannerSetup, drawBannerTitle } from './asset-lab-banner';
 import { waterGround } from '../rendering/ground-fringe';
@@ -6,8 +13,6 @@ import type { MaterialPalette } from '../rendering/coal-materials';
 import { drawLabCoal } from './asset-lab-coal';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { objectPreview } from './asset-lab-preview-model';
-import type { loadTreeArtwork } from '../rendering/tree-art';
-import type { loadForestArtwork } from '../rendering/forest-art';
 import { drawFallbackVehicle } from '../rendering/world-view-vehicle-fallback';
 import { drawLabObject } from './asset-lab-objects';
 import {
@@ -52,9 +57,6 @@ export type LabView = {
   marks: Container;
   art: VehicleArtwork | null;
   scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
-  trees: Awaited<ReturnType<typeof loadTreeArtwork>>;
-  topTrees: Awaited<ReturnType<typeof loadTreeArtwork>>;
-  forests: Awaited<ReturnType<typeof loadForestArtwork>>;
   hits: Map<string, Container>;
   coalMaterials: MaterialPalette;
   platformMaterials: MaterialPalette;
@@ -227,6 +229,7 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   car.scale.x = t.scaleX;
   view.cars.addChild(car);
   view.hits.set(a.id, car);
+  retainNature(view, a, car);
 }
 function drawCrane(view: LabView, a: LabAsset, state: LabState) {
   const frame = labCraneFrame(a, state),
@@ -253,20 +256,26 @@ function drawCrane(view: LabView, a: LabAsset, state: LabState) {
   view.hits.set(a.id, base);
 }
 export function drawLab(view: LabView, state: LabState) {
+  const started = performance.now();
   view.world.position.set(
     view.app.screen.width / 2 + state.panX,
     view.app.screen.height / 2 + state.panY,
   );
   view.world.scale.set(state.zoom);
+  prepareNatureCache(view, state.assets);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  if (groundSetup() || boardsSetup()) view.bed.clear();
+  if (groundSetup() || boardsSetup() || treeStudySetup()) view.bed.clear();
   else drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
   publishDrawn(view);
   view.app.render();
+  publishNatureCache(view);
+  document.documentElement.dataset.labDrawMs = (
+    performance.now() - started
+  ).toFixed(1);
 }
 
 function drawnLabels(layer: Container, prefix: string) {
@@ -286,6 +295,7 @@ function publishDrawn(view: LabView) {
 }
 
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
+  if (restoreNature(view, a)) return;
   const d = definition(a.kind),
     car = new Container();
   if (d.object) {
@@ -316,9 +326,15 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   const ground = definition(a.kind).object?.type === 'ground';
   const object = definition(a.kind).object;
   const board =
-    ['board', 'marker', 'platform', 'station', 'flowers'].includes(
-      object?.type ?? '',
-    ) ||
+    [
+      'board',
+      'marker',
+      'platform',
+      'station',
+      'flowers',
+      'tree',
+      'forest',
+    ].includes(object?.type ?? '') ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
         object.variant.startsWith('semaphore')));
@@ -326,4 +342,5 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);
   view.hits.set(a.id, car);
+  retainNature(view, a, car);
 }

@@ -11,9 +11,9 @@ export function bannerAssets(): LabAsset[] {
     { id: 'T01', kind: 't3', x: -6, y: 0, angle: 0 },
     { id: 'G01', kind: 'g10', x: 3, y: 0, angle: 0 },
     { id: 'O01', kind: 'coal-wagon', x: 12, y: 0, angle: 0 },
-    { id: 'A01', kind: 'tree:oak', x: -24, y: 5, angle: 0 },
-    { id: 'A02', kind: 'tree:linden', x: 24, y: 5, angle: 0 },
-    { id: 'A03', kind: 'tree:spruce', x: 23, y: -9, angle: 0 },
+    { id: 'A01', kind: 'tree:oak-model', x: -24, y: 5, angle: 0 },
+    { id: 'A02', kind: 'tree:beech-model', x: 24, y: 5, angle: 0 },
+    { id: 'A03', kind: 'tree:spruce-model', x: 23, y: -9, angle: 0 },
   ];
 }
 export function drawBannerTitle(layer: Container) {

@@ -1,3 +1,4 @@
+import type { VegetationLibrary } from './vegetation-library';
 import type { MaterialPalette } from './coal-materials';
 import type { Application, Container, Graphics } from 'pixi.js';
 import type { RouteOption } from '../simulation/detected-routes';
@@ -9,8 +10,6 @@ import type {
   Selection,
 } from '../shared/types';
 import type { SignalDrawing } from './signals';
-import type { loadForestArtwork } from './forest-art';
-import type { TreeArtwork } from './tree-art';
 import type { loadSceneryArtwork } from './scenery-art';
 import type { VehicleArtwork } from './vehicle-art';
 
@@ -49,6 +48,7 @@ export type SceneLayers = {
   terrain: Graphics;
   scenery: Container;
   woodland: Container;
+  woodlandFloor: Container;
   rails: Graphics;
   wires: Graphics;
   wireHighlights: Graphics;
@@ -62,8 +62,6 @@ export type WorldArtwork = {
   coal: MaterialPalette;
   vehicles: VehicleArtwork | null;
   scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
-  trees: TreeArtwork;
-  forests: Awaited<ReturnType<typeof loadForestArtwork>>;
 };
 export type CameraView = { scale: number; tx: number; ty: number };
 export type NameplateLayers = {
@@ -79,6 +77,7 @@ export type WorldContext = {
   props: PropsRef;
   plates: NameplateLayers;
   random: () => number;
+  vegetation: VegetationLibrary;
 };
 export const trackNameplates = [
   { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 326 },

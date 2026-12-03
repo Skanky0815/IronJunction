@@ -44,13 +44,16 @@ describe('gemeinsamer Objektkatalog der Dev-Seite', () => {
       'interlocking',
       'sawmill',
       'quarry',
-      'tree:oak',
-      'tree:linden',
-      'tree:spruce',
-      'forest:mixed',
-      'forest:deciduous',
-      'forest:spruce',
-      'forest:edge',
+      'tree:oak-model',
+      'tree:oak-autumn-model',
+      'tree:maple-model',
+      'tree:beech-model',
+      'tree:birch-model',
+      'tree:spruce-model',
+      'tree:understory-hazel-model',
+      'tree:understory-bramble-model',
+      'tree:understory-sapling-model',
+      'forest:woodland-model',
     ])
       expect(LAB_CATALOGUE[key], key).toBeDefined();
   });

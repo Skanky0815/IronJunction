@@ -1,3 +1,5 @@
+import { treeStudySetup } from './asset-lab-tree-study';
+import { loadVegetationMaterials } from '../rendering/vegetation-model';
 import {
   mainSignalsSetup,
   mainSignalPreviews,
@@ -9,8 +11,6 @@ import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
-import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
-import { loadForestArtwork } from '../rendering/forest-art';
 import { loadSceneryArtwork } from '../rendering/scenery-art';
 import { Application, Container, Graphics } from 'pixi.js';
 import { loadVehicleArtwork } from '../rendering/vehicle-art';
@@ -44,25 +44,19 @@ async function start() {
 async function createView(app: Application): Promise<LabView> {
   const layers = labLayers(app);
   const platformMaterials = loadPlatformMaterials();
-  const [art, scenery, trees, forests, topTrees, coalMaterials] =
-    await Promise.all([
-      loadVehicleArtwork(),
-      loadSceneryArtwork(),
-      loadTreeArtwork(),
-      loadForestArtwork(),
-      loadTopTreeArtwork(),
-      loadCoalMaterials(),
-    ]);
+  const [art, scenery, coalMaterials] = await Promise.all([
+    loadVehicleArtwork(),
+    loadSceneryArtwork(),
+    loadCoalMaterials(),
+    loadVegetationMaterials(),
+  ]);
   return {
     app,
     ...layers,
     art,
     scenery,
-    trees,
-    topTrees,
     coalMaterials,
     platformMaterials: await platformMaterials,
-    forests,
     hits: new Map(),
   };
 }
@@ -79,6 +73,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (treeStudySetup()) return 10;
   return mainSignalsSetup()
     ? mainSignalZoom()
     : signalsSetup()
@@ -98,8 +93,8 @@ function initialState(): LabState {
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     zoom: labZoom(),
-    panX: 0,
-    panY: coalSetup() ? 130 : 0,
+    panX: treeStudySetup() ? -20 : 0,
+    panY: treeStudySetup() ? -20 : coalSetup() ? 130 : 0,
     snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
     anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
     grid:
@@ -107,7 +102,8 @@ function initialState(): LabState {
       !bannerSetup() &&
       !boardsSetup() &&
       !signalsSetup() &&
-      !mainSignalsSetup(),
+      !mainSignalsSetup() &&
+      !treeStudySetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',

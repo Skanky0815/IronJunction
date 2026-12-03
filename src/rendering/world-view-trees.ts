@@ -1,90 +1,59 @@
-import type { Point } from '../shared/types';
-import { sample } from '../simulation/geometry';
-import { addForestArtwork } from './forest-art';
-import type { ForestPatch } from './forest-art';
-import { addTreeArtwork } from './tree-art';
-import type { TreeKind } from './tree-art';
+import { cameraBounds } from './camera-bounds';
+import { vegetationExclusions } from './vegetation-exclusions';
+import { planVegetation, vegetationArea } from './vegetation-layout';
+import type { VegetationSite } from './vegetation-layout';
 import type { WorldContext } from './world-view-types';
-
-const TREE_KINDS = ['oak', 'linden', 'spruce'] as const;
-const FALLBACK_CROWN_COLORS = [0x647d52, 0x6e865b, 0x58734d, 0x7d9162];
-type TreeSite = { x: number; y: number; r: number; kind: TreeKind };
+import {
+  FOREST_TREE_COUNT,
+  FOREST_UNDERSTORY_COUNT,
+} from './tree-study-forest';
+import { addWoodlandGround } from './woodland-floor-layer';
+import { forestFloorReady } from './woodland-floor';
 
 export function plantWoodland(ctx: WorldContext) {
-  const { element, layers, artwork } = ctx;
-  const treeObstacles = trackSamplePoints(ctx);
-  const forestPatches = addForestArtwork(
-    layers.woodland,
-    artwork.forests,
-    treeObstacles,
+  const started = performance.now(),
+    bounds = cameraBounds(ctx.network);
+  const area = vegetationArea(bounds);
+  const sites = planVegetation(
     ctx.props.current.state.seed,
+    area,
+    vegetationExclusions(ctx.network),
   );
-  element.dataset.forestSpriteCount = String(forestPatches.length);
-  let treeSpriteCount = 0;
-  for (let i = 0; i < 3000 && treeSpriteCount < 1200; i++) {
-    const x = ctx.random() * 1580 - 40,
-      y = ctx.random() * 900 - 30;
-    if (!inWoodlandArea(x, y) || blockedByTrack(treeObstacles, x, y)) continue;
-    if (underForestCanopy(forestPatches, x, y)) continue;
-    const site = { x, y, ...randomTree(ctx.random) };
-    if (keptClearOfIndustry(site.x, site.y)) continue;
-    if (plantTree(ctx, site)) treeSpriteCount++;
-  }
-  layers.woodland.sortChildren();
-  element.dataset.treeSpriteCount = String(treeSpriteCount);
+  addWoodlandGround(ctx.layers.woodlandFloor, sites);
+  for (const site of sites) addVegetation(ctx, site);
+  ctx.layers.woodland.sortChildren();
+  publishWoodland(ctx, sites, started);
 }
-
-function trackSamplePoints({ network }: WorldContext): Point[] {
-  return Object.values(network.edges).flatMap((edge) =>
-    Array.from({ length: Math.ceil(edge.geometry.length / 8) + 1 }, (_, i) =>
-      sample(edge.geometry, Math.min(edge.geometry.length, i * 8)),
-    ),
+function addVegetation(ctx: WorldContext, site: VegetationSite) {
+  const sprite = ctx.vegetation.create(site.kind, site.pose);
+  sprite.position.set(site.x, site.y);
+  sprite.scale.set(site.scale);
+  sprite.zIndex = site.y + (site.kind === 'forest' ? 9 * site.scale : 0);
+  sprite.label = `vegetation:${site.kind}`;
+  ctx.layers.woodland.addChild(sprite);
+}
+function publishWoodland(
+  ctx: WorldContext,
+  sites: VegetationSite[],
+  started: number,
+) {
+  const forestCount = sites.filter((s) => s.kind === 'forest').length;
+  const shrubs = sites.filter((s) =>
+    ['hazel', 'bramble', 'sapling'].includes(s.kind),
+  ).length;
+  const data = ctx.element.dataset;
+  data.vegetationInstanceCount = String(sites.length);
+  data.forestModelCount = String(forestCount);
+  data.treeModelCount = String(
+    forestCount * FOREST_TREE_COUNT + sites.length - forestCount - shrubs,
   );
-}
-
-function inWoodlandArea(x: number, y: number) {
-  return (
-    (y < 180 && x < 650) ||
-    (y > 655 && x > 430 && x < 840) ||
-    (x > 1420 && y > 300) ||
-    (x < 160 && y > 405 && y < 590)
+  data.shrubModelCount = String(forestCount * FOREST_UNDERSTORY_COUNT + shrubs);
+  data.woodlandFloorCount = String(
+    sites.filter((s) => s.kind === 'forest' || s.woodland).length,
   );
-}
-
-function blockedByTrack(obstacles: Point[], x: number, y: number) {
-  return obstacles.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 18 ** 2);
-}
-
-function underForestCanopy(patches: ForestPatch[], x: number, y: number) {
-  return patches.some(
-    (patch) =>
-      x > patch.left + 4 &&
-      x < patch.right - 4 &&
-      y > patch.top + 4 &&
-      y < patch.bottom - 4,
-  );
-}
-
-function randomTree(random: () => number) {
-  const r = 4 + random() * 8;
-  const kind = TREE_KINDS[Math.floor(random() * 3)] as TreeKind;
-  return { r, kind };
-}
-
-function keptClearOfIndustry(x: number, y: number) {
-  return (
-    (x > 1140 && Math.abs(y - 590) < 16) ||
-    (x > 1510 && x < 1660 && y > 420 && y < 520)
-  );
-}
-
-function plantTree(ctx: WorldContext, { x, y, r, kind }: TreeSite) {
-  const { woodland, terrain } = ctx.layers;
-  const scale = 0.8 + (r - 4) / 20;
-  if (addTreeArtwork(woodland, ctx.artwork.trees, kind, x, y, scale))
-    return true;
-  terrain.circle(x + 2, y + 3, r + 1).fill({ color: 0x4b6147, alpha: 0.18 });
-  terrain.circle(x, y, r).fill(FALLBACK_CROWN_COLORS[TREE_KINDS.indexOf(kind)]);
-  terrain.circle(x - 2, y - 2, r * 0.55).fill({ color: 0xa0ad77, alpha: 0.23 });
-  return false;
+  data.vegetationPrototypeCount = String(ctx.vegetation.size);
+  data.vegetationTextureBytes = String(ctx.vegetation.bytes);
+  data.vegetationBuildMs = (performance.now() - started).toFixed(1);
+  data.legacyTreeSpriteCount = '0';
+  data.woodlandFloorMaterial = forestFloorReady() ? 'textured' : 'fallback';
 }

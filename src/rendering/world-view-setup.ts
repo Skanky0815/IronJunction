@@ -1,8 +1,7 @@
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
-import { loadForestArtwork } from './forest-art';
-import { loadTreeArtwork } from './tree-art';
+import { loadVegetationMaterials } from './vegetation-model';
 import { loadSceneryArtwork } from './scenery-art';
 import { loadVehicleArtwork } from './vehicle-art';
 import type { SignalDrawing } from './signals';
@@ -27,21 +26,17 @@ const loadedCount = (artwork: object) =>
 export async function loadWorldArtwork(
   element: HTMLDivElement,
 ): Promise<WorldArtwork> {
-  const [vehicles, scenery, trees, forests, coal, platform] = await Promise.all(
-    [
-      loadVehicleArtwork(),
-      loadSceneryArtwork(),
-      loadTreeArtwork(),
-      loadForestArtwork(),
-      loadCoalMaterials(),
-      loadPlatformMaterials(),
-    ],
-  );
+  const [vehicles, scenery, coal, platform] = await Promise.all([
+    loadVehicleArtwork(),
+    loadSceneryArtwork(),
+    loadCoalMaterials(),
+    loadPlatformMaterials(),
+    loadVegetationMaterials(),
+  ]);
   element.dataset.sceneryArtCount = loadedCount(scenery);
   element.dataset.vehicleArt = vehicles ? 'ready' : 'fallback';
-  element.dataset.forestArtCount = loadedCount(forests);
-  element.dataset.treeArtCount = loadedCount(trees);
-  return { vehicles, scenery, trees, forests, coal, platform };
+  element.dataset.vegetationModel = 'spatial';
+  return { vehicles, scenery, coal, platform };
 }
 
 function newSceneLayers(): SceneLayers {
@@ -51,6 +46,10 @@ function newSceneLayers(): SceneLayers {
     scenery: new Container(),
     woodland: new Container({
       isRenderGroup: true,
+      eventMode: 'none',
+      interactiveChildren: false,
+    }),
+    woodlandFloor: new Container({
       eventMode: 'none',
       interactiveChildren: false,
     }),
@@ -68,6 +67,7 @@ export function createSceneLayers(app: Application): SceneLayers {
   const layers = newSceneLayers();
   layers.world.addChild(
     layers.terrain,
+    layers.woodlandFloor,
     layers.woodland,
     layers.wires,
     layers.wireHighlights,

@@ -1,3 +1,8 @@
+import { drawWoodlandFloor } from '../rendering/woodland-floor';
+import {
+  createVegetationModel,
+  VEGETATION_VARIANTS,
+} from '../rendering/vegetation-model';
 import { createSemaphorePreview } from '../rendering/semaphore-drawing';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
@@ -11,7 +16,7 @@ import { point } from '../rendering/modular/assembly';
 import { drawBoardObject } from './asset-lab-boards';
 import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import { createWorld } from '../simulation/world';
@@ -24,8 +29,6 @@ import {
 } from '../rendering/stop-markers';
 import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
 import { drawSwitchIndicators } from '../rendering/world-view-overlays';
-import { addTreeArtwork, TREE_DIAMETERS } from '../rendering/tree-art';
-import type { TreeKind } from '../rendering/tree-art';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
 export function drawLabObject(
@@ -52,17 +55,18 @@ export function drawLabObject(
     return drawTurnout(car, spec.variant, preview.value === 'branch');
   if (spec.type === 'switch')
     return drawLantern(car, spec.variant, preview.value === 'branch');
-  if (spec.type === 'tree') return drawTree(car, view, spec.variant);
-  drawForest(car, view, spec.variant);
+  if (spec.type === 'tree' || spec.type === 'forest')
+    drawNature(car, spec.variant, angle);
 }
-function drawForest(car: Container, view: LabView, variant: string) {
-  const texture = view.forests[variant as keyof typeof view.forests];
-  if (!texture) return;
-  const sprite = new Sprite(texture);
-  sprite.anchor.set(0.5);
-  sprite.width = variant === 'spruce' ? 42 : 50;
-  sprite.scale.y = sprite.scale.x;
-  car.addChild(sprite);
+function drawNature(car: Container, variant: string, angle: number) {
+  const item = VEGETATION_VARIANTS[variant];
+  if (!item) return;
+  if (item.kind === 'forest') {
+    const floor = new Graphics();
+    drawWoodlandFloor(floor, 0, 0, 1, angle);
+    car.addChild(floor);
+  }
+  car.addChild(createVegetationModel(item.kind, angle));
 }
 function drawSignal(
   car: Container,
@@ -171,22 +175,6 @@ function drawLantern(car: Container, variant: string, branch: boolean) {
   const p = s.network.nodes[sw.nodeId].point;
   g.position.set(-p.x, -p.y + 5);
   car.addChild(g);
-}
-
-function drawTree(car: Container, view: LabView, variant: string) {
-  if (!variant.endsWith('-top')) {
-    addTreeArtwork(car, view.trees, variant as TreeKind, 0, 0, 1);
-    return;
-  }
-  const kind = variant.slice(0, -4) as TreeKind,
-    texture = view.topTrees[kind];
-  if (!texture) return;
-  const sprite = new Sprite(texture);
-  sprite.anchor.set(0.5);
-  sprite.scale.set(
-    TREE_DIAMETERS[kind] / Math.max(texture.width, texture.height),
-  );
-  car.addChild(sprite);
 }
 
 function drawGroundPreview(

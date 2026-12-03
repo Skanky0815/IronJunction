@@ -1,3 +1,4 @@
+import { LANDSCAPE_ROADS, LANDSCAPE_RIVER } from './landscape-layout';
 import { createGroundBase } from './ground-fringe';
 import { Container, Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
@@ -22,13 +23,12 @@ export function drawLandscape(terrain: Graphics) {
       .moveTo(45 + i * 15, 640)
       .lineTo(95 + i * 15, 850)
       .stroke({ color: 0xa69b70, width: 1.5, alpha: 0.4 });
-  for (const stroke of RIVER_STROKES)
-    terrain
-      .moveTo(690, -80)
-      .bezierCurveTo(700, 80, 900, 60, 870, 150)
-      .bezierCurveTo(850, 200, 940, 230, 1060, 210)
-      .bezierCurveTo(1270, 160, 1390, -20, 1600, 20)
-      .stroke(stroke);
+  for (const stroke of RIVER_STROKES) {
+    terrain.moveTo(LANDSCAPE_RIVER[0][0], LANDSCAPE_RIVER[0][1]);
+    for (const p of LANDSCAPE_RIVER)
+      terrain.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]);
+    terrain.stroke(stroke);
+  }
   drawRoads(terrain);
 }
 
@@ -37,9 +37,7 @@ function drawRoads(terrain: Graphics) {
     terrain.poly(p, false).stroke({ color: 0x8e977e, width: 17 });
     terrain.poly(p, false).stroke({ color: 0xc9c6ae, width: 12 });
   };
-  road([-30, 250, 180, 250, 280, 225, 520, 225, 810, 225, 960, 270, 1440, 270]);
-  road([1160, 270, 1160, 590, 1800, 590]);
-  road([1260, 270, 1260, 160]);
+  for (const path of LANDSCAPE_ROADS) road(path);
 }
 
 export function drawBuilding(

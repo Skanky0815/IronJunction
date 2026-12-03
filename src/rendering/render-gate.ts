@@ -36,10 +36,16 @@ export function createRenderGate(
     const { scale, tx, ty } = camera.view;
     const next = `${scale}|${tx}|${ty}|${app.renderer.width}|${app.renderer.height}`;
     if (!changed && next === view && now - last < HEARTBEAT_MS) return false;
-    app.render();
+    renderWorldFrame(app, element);
     last = now;
     view = next;
     element.dataset.renderedFrames = String(++frames);
     return true;
   };
+}
+
+function renderWorldFrame(app: WorldContext['app'], element: HTMLDivElement) {
+  const started = performance.now();
+  app.render();
+  element.dataset.renderCpuMs = (performance.now() - started).toFixed(1);
 }

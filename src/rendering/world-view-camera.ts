@@ -1,5 +1,6 @@
 import type { Point } from '../shared/types';
-import { updateTreeVisibility } from './tree-art';
+import { updateVegetationVisibility } from './vegetation-visibility';
+import { updateWoodlandGround } from './woodland-floor-layer';
 import {
   MAX_SCALE,
   cameraBounds,
@@ -117,14 +118,7 @@ function applyCamera(ctx: WorldContext, view: CameraView) {
   const { scale, tx, ty } = view;
   layers.world.scale.set(scale);
   layers.world.position.set(tx, ty);
-  element.dataset.visibleTreeCount = String(
-    updateTreeVisibility(layers.woodland, {
-      left: -tx / scale,
-      top: -ty / scale,
-      right: (element.clientWidth - tx) / scale,
-      bottom: (element.clientHeight - ty) / scale,
-    }),
-  );
+  updateNatureView(ctx, view);
   element.dataset.cameraScale = String(scale);
   element.dataset.cameraX = String(tx);
   element.dataset.cameraY = String(ty);
@@ -137,6 +131,24 @@ function applyCamera(ctx: WorldContext, view: CameraView) {
   element.parentElement?.style.setProperty(
     '--scale-distance',
     `${scale * meters}px`,
+  );
+}
+
+function updateNatureView(
+  { element, layers }: WorldContext,
+  { scale, tx, ty }: CameraView,
+) {
+  const viewport = {
+    left: -tx / scale,
+    top: -ty / scale,
+    right: (element.clientWidth - tx) / scale,
+    bottom: (element.clientHeight - ty) / scale,
+  };
+  element.dataset.visibleVegetationCount = String(
+    updateVegetationVisibility(layers.woodland, viewport),
+  );
+  element.dataset.visibleWoodlandGround = String(
+    updateWoodlandGround(layers.woodlandFloor, viewport),
   );
 }
 

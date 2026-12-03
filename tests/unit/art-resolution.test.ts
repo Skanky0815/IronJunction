@@ -48,7 +48,8 @@ it('hält die Fahrzeugausschnitte im Originalpixelraum der verkleinerten Bilder'
 it('verkleinert Kartenbilder höchstens auf den beim stärksten Zoom nötigen Maßstab', () => {
   expect(Object.keys(scaled).length).toBeGreaterThanOrEqual(12);
   for (const path of Object.keys(scaled)) {
-    if (path.includes('/platform-materials/')) continue;
+    if (path.includes('/platform-materials/') || path.includes('/trees/'))
+      continue;
     const scale = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
     expect(scale, path).toBeGreaterThan(0.2);
     expect(scale, path).toBeLessThan(1);
@@ -97,20 +98,19 @@ it('begrenzt Fahrzeugbilder auf 70 Pixel pro Meter der kürzesten verwendeten Va
   }
 });
 
-it('bemisst Lab-Baumdraufsichten bei 64 Pixeln pro Meter', () => {
-  for (const [kind, diameter] of [
-    ['oak', 9],
-    ['linden', 7],
-    ['spruce', 5],
-  ] as const) {
-    const [path, data] = Object.entries(scaled).find(([p]) =>
-      p.includes(`/trees/${kind}-top@`),
-    )!;
-    const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
-    expect(webpSize(data)).toEqual({
-      width: diameter * 64,
-      height: diameter * 64,
-    });
-    expect(factor).toBe(Math.floor(((diameter * 64) / 1254) * 1000) / 1000);
+it('verwendet kleine Naturmaterialien statt fertiger Baum- oder Waldbilder', () => {
+  const materials = Object.entries(scaled).filter(([p]) =>
+    p.includes('/trees/'),
+  );
+  expect(materials).toHaveLength(9);
+  for (const [path, data] of materials) {
+    const size = webpSize(data);
+    expect(size.width, path).toBeLessThanOrEqual(128);
+    expect(size.height, path).toBeLessThanOrEqual(128);
+    expect(path).not.toMatch(/-top@|-oblique@/);
+  }
+  for (const name of ['oak-bark-study', 'woodland-floor']) {
+    const [, data] = materials.find(([p]) => p.includes(`/${name}@`))!;
+    expect(webpSize(data)).toEqual({ width: 128, height: 128 });
   }
 });

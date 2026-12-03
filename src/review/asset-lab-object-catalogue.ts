@@ -1,3 +1,4 @@
+import { VEGETATION_VARIANTS } from '../rendering/vegetation-model';
 import type { Definition } from './asset-lab-catalogue';
 type Kind = NonNullable<Definition['object']>['type'];
 const signalRows = [
@@ -12,17 +13,6 @@ const markerRows = [
   ['stop', 'Haltetafel'],
   ['shuntLimit', 'Rangierhalttafel'],
   ['bufferStop', 'Prellbock mit Haltscheibe'],
-];
-const treeRows = [
-  ['oak', 'Eiche'],
-  ['linden', 'Linde'],
-  ['spruce', 'Fichte'],
-];
-const forestRows = [
-  ['mixed', 'Mischwald'],
-  ['deciduous', 'Laubwald'],
-  ['spruce', 'Fichtenwald'],
-  ['edge', 'Waldrand'],
 ];
 function rows(
   prefix: string,
@@ -61,13 +51,22 @@ export function objectCatalogue(): Record<string, Definition> {
       ['left', 'Weichenlaterne links'],
       ['right', 'Weichenlaterne rechts'],
     ]),
-    ...rows('tree', 'tree', treeRows, 'nature'),
-    ...rows(
-      'tree',
-      'tree',
-      treeRows.map(([id, label]) => [`${id}-top`, `${label} · Draufsicht`]),
-      'nature',
-    ),
-    ...rows('forest', 'forest', forestRows, 'nature'),
+    ...natureCatalogue(),
   };
+}
+function natureCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    Object.entries(VEGETATION_VARIANTS).map(([variant, item]) => {
+      const type: Kind = item.kind === 'forest' ? 'forest' : 'tree';
+      return [
+        `${type}:${variant}`,
+        {
+          label: `Natur · ${item.kind === 'forest' ? 'Mischwald' : item.label}`,
+          prefix: 'A',
+          category: 'nature',
+          object: { type, variant },
+        },
+      ];
+    }),
+  );
 }

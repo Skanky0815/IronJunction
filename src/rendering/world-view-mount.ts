@@ -1,3 +1,4 @@
+import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
 import { createCamera, watchResize } from './world-view-camera';
@@ -38,6 +39,7 @@ export async function mountWorld(
     props,
     plates,
     random: seededRandom(props.current.state.seed),
+    vegetation: new VegetationLibrary(app.renderer),
   });
 }
 
@@ -61,6 +63,7 @@ function startWorld(ctx: WorldContext) {
   return () => {
     observer.disconnect();
     props.current.controls.current = null;
+    ctx.vegetation.destroy();
     app.destroy(true, { children: true, context: true });
   };
 }
