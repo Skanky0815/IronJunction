@@ -168,11 +168,12 @@ function drawLantern(
   view: LabView,
 ) {
   const drawing = createSwitchLanternPreview(
-    variant === 'left' ? -1 : 1,
+    variant.endsWith('left') ? -1 : 1,
     preview.value === 'branch',
     preview.elapsed,
     angle - Math.PI / 8,
-    view.coalMaterials,
+    { ...view.coalMaterials, ...view.platformMaterials },
+    variant.startsWith('hand-') ? 1 : false,
   );
   car.label = drawing.label;
   car.addChild(drawing);

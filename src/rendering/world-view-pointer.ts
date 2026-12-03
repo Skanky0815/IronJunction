@@ -1,4 +1,8 @@
 import { switchLanternHead } from './switch-lantern-placement';
+import {
+  clickHandSwitch,
+  hoverHandSwitch,
+} from './world-view-hand-switch-pointer';
 import { clickCoaling, hoverCoaling } from './world-view-coal-pointer';
 import { clickCoupler, hoverCoupler } from './world-view-couplers';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -32,6 +36,7 @@ export function attachPointerInput(ctx: WorldContext, camera: Camera) {
       hoverWaterCrane(ctx, camera, e);
       hoverCoaling(ctx, camera, e);
       hoverCoupler(ctx, camera, e);
+      hoverHandSwitch(ctx, camera, e);
     }
   });
   app.canvas.addEventListener('pointerup', (e: PointerEvent) => {
@@ -83,23 +88,29 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   const props = ctx.props.current,
     s = props.state;
   if (clickCoupler(ctx, p, scale)) return;
+  if (e.button === 0 && clickHandSwitch(ctx, p, scale))
+    return camera.follow.set(null);
   if (clickWaterCrane(ctx, p, scale) || clickCoaling(ctx, p)) return;
-  const hit = Object.values(s.network.edges)
-    .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
-    .sort((a, b) => a.separation - b.separation)[0];
-  if (props.mode === 'route' && props.consistId) {
-    if (hit && hit.separation < 18 / scale)
-      props.onCommand({
-        type: 'driveTo',
-        consistId: props.consistId,
-        edgeId: hit.edge.id,
-        distance: hit.distance,
-      });
-    return;
-  }
+  if (clickDriveGoal(ctx, p, scale)) return;
   const selection = pickSelection(s, p, scale);
   camera.follow.set(selection?.kind === 'vehicle' ? selection.id : null);
   props.onSelect(selection);
+}
+
+function clickDriveGoal(ctx: WorldContext, p: Point, scale: number) {
+  const props = ctx.props.current;
+  if (props.mode !== 'route' || !props.consistId) return false;
+  const hit = Object.values(props.state.network.edges)
+    .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
+    .sort((a, b) => a.separation - b.separation)[0];
+  if (hit && hit.separation < 18 / scale)
+    props.onCommand({
+      type: 'driveTo',
+      consistId: props.consistId,
+      edgeId: hit.edge.id,
+      distance: hit.distance,
+    });
+  return true;
 }
 
 function pickSelection(s: GameState, p: Point, scale: number): Selection {

@@ -1,3 +1,4 @@
+import { handSwitchParts } from './hand-switch-model';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -19,29 +20,41 @@ export function lanternAngle(
     ? target
     : groundSignalAngle(branch ? 0 : (side * Math.PI) / 2, target, elapsed);
 }
-export function switchLanternParts(side: LanternSide, angle: number, yaw = 0) {
+export function switchLanternParts(
+  side: LanternSide,
+  angle: number,
+  yaw = 0,
+  hand: false | LanternSide = false,
+) {
   const parts: Part[] = [
     lanternRoot(),
-    {
-      id: 'lantern-support',
-      parent: 'switch-lantern',
-      origin: point(),
-      shapes: supportShapes(),
-    },
-    {
-      id: 'lantern-head',
-      parent: 'switch-lantern',
-      origin: point(0, 0, 0.25),
-      yaw: angle,
-      shapes: headShapes(),
-    },
+    lanternSupport(),
+    lanternHead(angle),
     ...lanternSymbolParts(side),
+    ...(hand ? handSwitchParts(angle / ((side * Math.PI) / 2), hand) : []),
   ];
   return placeAssembly({ id: 'switch-lantern', parts }, {}).map((p) => ({
     ...p,
     position: transform(p.position, point(), yaw),
     angle: p.angle + yaw,
   }));
+}
+function lanternSupport(): Part {
+  return {
+    id: 'lantern-support',
+    parent: 'switch-lantern',
+    origin: point(),
+    shapes: supportShapes(),
+  };
+}
+function lanternHead(angle: number): Part {
+  return {
+    id: 'lantern-head',
+    parent: 'switch-lantern',
+    origin: point(0, 0, 0.25),
+    yaw: angle,
+    shapes: headShapes(),
+  };
 }
 function lanternRoot(): Part {
   return {

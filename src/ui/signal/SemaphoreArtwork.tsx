@@ -1,3 +1,4 @@
+import type { WingSide } from '../../rendering/semaphore-handedness';
 import { semaphoreAspect } from '../../rendering/semaphore-model';
 import { semaphorePolygons } from '../../rendering/semaphore-projection';
 import { point, project, transform } from '../../rendering/modular/assembly';
@@ -8,20 +9,23 @@ type Props = {
   aspect: string;
   yaw?: number;
   mirrored?: boolean;
+  wingSide?: WingSide;
 };
 export function SemaphoreArtwork({
   signal,
   aspect,
   yaw = -Math.PI / 8,
   mirrored = false,
+  wingSide = 1,
 }: Props) {
   const target = semaphoreAspect(aspect);
-  const polygons = semaphorePolygons(signal.arms ?? 2, target, yaw);
+  const polygons = semaphorePolygons(signal.arms ?? 2, target, yaw, wingSide);
   return (
     <g
       transform={`translate(82 143) scale(${mirrored ? -24 : 24} 24)`}
       data-testid="main-signal-art"
       data-arms={signal.arms ?? 2}
+      data-wing-side={wingSide}
       data-mirrored={mirrored}
       data-aspect={target}
     >

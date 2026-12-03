@@ -305,3 +305,7 @@ Die gelbe Klappscheibe mit schwarzem Ring und weißem Außenrand, zwei Gelb-/Gr�
 ## Drehbare Weichenlaternen
 
 Der modulare Laternenentwurf zeigt senkrechte Balken bei Geradeausfahrt sowie Richtungspfeil und rückseitige weiße Scheibe beim Abzweig. Eine zeitgenössische Beschreibung, der ergänzende spätere Zeichenvergleich und die Grenzen der eigenen Konstruktion stehen in [Weichenlaternen](art/WEICHENLATERNEN.md). Karte, Testgleis und Handbuch teilen die Bauteile und die Vierteldrehung. Die betrieblichen Weichenregeln bleiben bestehen.
+
+## Örtlicher Handstellbock
+
+Der modulare Handstellbock folgt dem zeitgenössischen Grundprinzip aus Handhebel, Gegengewicht in senkrechter Bewegungsebene und tiefer Zugstange. Die preußische Beschreibung von 1888, eigene Entwurfsmaße und die vereinfachte Kinematik sind in [Handstellbock](art/HANDWEICHE.md) dokumentiert. Der schwarz-weiße Gewichtsanstrich ist eine gestalterische Kennzeichnung und wird durch diese Quelle nicht belegt. Die Handweiche benutzt weiterhin die bestehenden Befahrbarkeits- und Sperrprüfungen.

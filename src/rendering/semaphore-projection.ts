@@ -1,3 +1,4 @@
+import type { WingSide } from './semaphore-handedness';
 import { project, point, transform } from './modular/assembly';
 import { assemblyFaces, litColor } from './modular/mesh';
 import {
@@ -17,12 +18,13 @@ export function semaphorePolygons(
   arms: 1 | 2,
   aspect: SemaphoreAspect,
   yaw: number,
+  wingSide: WingSide = 1,
 ) {
   const parts = [
     ...semaphoreStructure(arms),
     ...semaphoreMovingParts(semaphoreArmAngles(arms, aspect, null)),
   ];
-  return assemblyFaces(turnSignalParts(parts, yaw)).map((f) => ({
+  return assemblyFaces(turnSignalParts(parts, yaw, wingSide)).map((f) => ({
     points: f.points.flatMap((p) => {
       const q = project(p);
       return [q.x, q.y];

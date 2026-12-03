@@ -1,3 +1,5 @@
+import { semaphoreHandedness } from './semaphore-handedness';
+import type { WingSide } from './semaphore-handedness';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part, Box, Vec3 } from './modular/assembly';
 export type SemaphoreAspect = 'halt' | 'proceed' | 'diverging';
@@ -18,8 +20,15 @@ export const signalPart = (
   shapes: Part['shapes'],
   anchors?: Part['anchors'],
 ): Part => ({ id, origin: point(), shapes, anchors });
-export const turnSignalParts = (parts: Part[], yaw: number) =>
-  placeAssembly({ id: 'main-signal-draft', parts }, {}).map((p) => ({
+export const turnSignalParts = (
+  parts: Part[],
+  yaw: number,
+  wingSide: WingSide = 1,
+) =>
+  placeAssembly(
+    { id: 'main-signal-draft', parts: semaphoreHandedness(parts, wingSide) },
+    {},
+  ).map((p) => ({
     ...p,
     angle: p.angle + yaw,
     position: transform(p.position, point(), yaw),

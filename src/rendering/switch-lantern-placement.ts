@@ -13,6 +13,7 @@ export function switchLanternPlacement(n: Network, sw: Switch) {
     },
     yaw: tangent + Math.PI / 2,
     side: n.turnouts.find((t) => t.switchId === sw.id)!.side,
+    handSide: offset > 0 ? (1 as const) : (-1 as const),
     branch: sw.active === sw.branches[1],
   };
 }

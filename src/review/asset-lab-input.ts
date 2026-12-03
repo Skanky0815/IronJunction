@@ -1,4 +1,5 @@
 import { isRailVehicle } from './asset-lab-catalogue';
+import { clickLabHandSwitch } from './asset-lab-hand-switch';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { saveAssets } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
@@ -88,13 +89,26 @@ export function attachLabPointer(
       update();
     }
   });
-  const end = () => {
+  const end = (e: PointerEvent) => {
+    finishDrag(e, drag, view, state, update);
     drag = null;
     saveAssets(state);
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   attachWheel(view, state, update);
+}
+function finishDrag(
+  e: PointerEvent,
+  drag: Drag | null,
+  view: LabView,
+  state: LabState,
+  update: () => void,
+) {
+  if (!drag || e.type !== 'pointerup' || e.button !== 0) return;
+  const p = worldPoint(canvasPoint(e, view), state, view);
+  if (Math.hypot(p.x - drag.x, p.y - drag.y) * state.zoom > 4) return;
+  clickLabHandSwitch(state, p, update);
 }
 function attachWheel(view: LabView, state: LabState, update: () => void) {
   view.app.canvas.addEventListener(

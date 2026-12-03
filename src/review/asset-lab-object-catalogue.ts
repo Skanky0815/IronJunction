@@ -50,6 +50,8 @@ export function objectCatalogue(): Record<string, Definition> {
     ...rows('lantern', 'switch', [
       ['left', 'Weichenlaterne links'],
       ['right', 'Weichenlaterne rechts'],
+      ['hand-left', 'Handweiche · Stellbock links'],
+      ['hand-right', 'Handweiche · Stellbock rechts'],
     ]),
     ...natureCatalogue(),
   };

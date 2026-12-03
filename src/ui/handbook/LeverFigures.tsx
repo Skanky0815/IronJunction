@@ -1,7 +1,6 @@
 import type { Switch } from '../../shared/types';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
 import { TurnoutDiagram } from '../TurnoutDiagram';
-import { WeichenLantern } from '../WeichenLantern';
 
 function exampleSwitch(active: 'gerade' | 'abzweig'): Switch {
   return {
@@ -61,14 +60,6 @@ export function TurnoutFigures() {
           </figcaption>
         </figure>
       ))}
-      <figure className="hb-figure">
-        <WeichenLantern reversed={false} side={1} />
-        <figcaption>Weichenlaterne · gerade</figcaption>
-      </figure>
-      <figure className="hb-figure">
-        <WeichenLantern reversed side={1} />
-        <figcaption>Weichenlaterne · Abzweig</figcaption>
-      </figure>
     </div>
   );
 }

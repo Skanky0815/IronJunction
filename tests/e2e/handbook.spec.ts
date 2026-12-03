@@ -15,6 +15,18 @@ test('handbook switches a single open section and shows front-facing equipment',
   await expect(book.locator('details[open]')).toHaveCount(1);
   await expect(book.getByTestId('main-signal-art').first()).not.toBeVisible();
   await expect(book.getByTestId('handbook-marker-clearance')).toBeVisible();
+  await expect(
+    book.locator('details[open] [data-testid=handbook-switch-lantern]'),
+  ).toHaveCount(0);
+  await expect(
+    book.locator('details[open] [data-testid=handbook-hand-switch]'),
+  ).toHaveCount(0);
+  await book.getByText('Weichen und Hebel', { exact: true }).click();
+  await expect(book.locator('details[open]')).toHaveCount(1);
+  await expect(book.getByTestId('handbook-hand-switch')).toHaveCount(2);
+  await expect(book.locator('details[open]')).toContainText(
+    'Klicke direkt auf den Handhebel',
+  );
   for (const position of ['straight', 'left', 'right', 'rear'])
     await expect(
       book.locator(

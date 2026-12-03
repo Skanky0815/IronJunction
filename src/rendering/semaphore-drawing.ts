@@ -1,3 +1,5 @@
+import type { Part } from './modular/assembly';
+import type { WingSide } from './semaphore-handedness';
 import { Container, Graphics, Text } from 'pixi.js';
 import { project, point, transform } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
@@ -11,29 +13,33 @@ export function createSemaphore(
   mirrored: boolean,
   materials: MaterialPalette = {},
   id = 'A',
+  wingSide: WingSide = 1,
 ) {
   const root = new Container(),
     body = new Graphics(),
     moving = new Graphics();
-  paintAssemblyParts(
-    body,
-    turnSignalParts(semaphoreStructure(arms), yaw),
-    true,
-    materials,
-    true,
-  );
+  const draw = semaphorePainter(yaw, wingSide, materials);
+  draw(body, semaphoreStructure(arms));
   const paint = (angles: number[]) =>
-    paintAssemblyParts(
-      moving,
-      turnSignalParts(semaphoreMovingParts(angles), yaw),
-      true,
-      materials,
-      true,
-    );
+    draw(moving, semaphoreMovingParts(angles));
   root.addChild(body, moving, numberPlate(id, yaw, mirrored));
   root.scale.x = mirrored ? -1 : 1;
   root.label = `semaphore:${arms}:${mirrored ? 'mirrored' : 'normal'}`;
   return { root, paint };
+}
+function semaphorePainter(
+  yaw: number,
+  wingSide: WingSide,
+  materials: MaterialPalette,
+) {
+  return (g: Graphics, parts: Part[]) =>
+    paintAssemblyParts(
+      g,
+      turnSignalParts(parts, yaw, wingSide),
+      true,
+      materials,
+      true,
+    );
 }
 export function createSemaphorePreview(
   arms: 1 | 2,

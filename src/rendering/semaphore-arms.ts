@@ -34,6 +34,7 @@ export function semaphoreMovingParts(angles: number[]): Part[] {
   return angles.flatMap((angle, i) => [
     signalPart(`arm-${i + 1}`, armShapes(SEMAPHORE_PIVOTS[i], angle), {
       pivot: point(0, 0.24, SEMAPHORE_PIVOTS[i]),
+      tip: rotated(1.78, 0, SEMAPHORE_PIVOTS[i], angle, 0.24),
     }),
     signalPart(
       `spectacle-${i + 1}`,

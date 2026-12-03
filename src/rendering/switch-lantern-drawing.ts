@@ -11,8 +11,9 @@ export function createSwitchLanternPreview(
   elapsed: number | null,
   yaw: number,
   materials: MaterialPalette,
+  hand: false | LanternSide = false,
 ) {
-  const drawable = createSwitchLantern(side, yaw, materials);
+  const drawable = createSwitchLantern(side, yaw, materials, hand);
   drawable.paint(lanternAngle(side, branch, elapsed));
   drawable.root.label = `switch-lantern:${side < 0 ? 'left' : 'right'}:${branch ? 'branch' : 'straight'}`;
   return drawable.root;
@@ -22,6 +23,7 @@ export function createSwitchLantern(
   side: LanternSide,
   yaw: number,
   materials: MaterialPalette,
+  hand: false | LanternSide = false,
 ) {
   const root = new Container(),
     body = new Graphics(),
@@ -33,7 +35,7 @@ export function createSwitchLantern(
       paintLantern(
         body,
         symbols,
-        switchLanternParts(side, angle, yaw),
+        switchLanternParts(side, angle, yaw, hand),
         materials,
       ),
   };

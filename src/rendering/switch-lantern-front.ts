@@ -8,11 +8,13 @@ export function switchLanternFront(
   side: LanternSide,
   branch: boolean,
   rear = false,
+  hand: false | LanternSide = false,
 ) {
   const parts = switchLanternParts(
     side,
     branch ? (side * Math.PI) / 2 : 0,
     rear ? Math.PI : 0,
+    hand,
   );
   const body = parts.filter((p) => !p.id.startsWith('lantern-face'));
   const faces = parts.filter(

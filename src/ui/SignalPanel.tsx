@@ -65,6 +65,7 @@ function MainSignalGraphic({
       clear={aspect !== 'halt'}
       aspect={aspect}
       yaw={placement.yaw}
+      wingSide={placement.wingSide}
       mirrored={placement.mirrored}
     />
   );

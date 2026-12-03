@@ -71,12 +71,19 @@ export function signalHeadPoint(n: Network, s: Signal) {
 }
 
 export function mainSignalPlacement(n: Network, s: Signal) {
-  const ground = signalPoint(n, s);
+  const { ground, yaw, mirrored: reverse } = groundSignalPlacement(n, s);
+  const eastbound = Math.cos(ground.angle) * s.position.direction > 0;
+  const mirrored = eastbound || reverse;
+  const across =
+    s.position.direction *
+    (-Math.sin(ground.angle) * Math.cos(yaw) * (mirrored ? -1 : 1) +
+      Math.cos(ground.angle) * Math.sin(yaw));
   return {
     ground,
     arms: s.arms ?? 2,
-    yaw: boardDisplayYaw(ground.angle),
-    mirrored: s.position.direction === 1,
+    yaw,
+    mirrored,
+    wingSide: across < 0 ? (-1 as const) : (1 as const),
   };
 }
 

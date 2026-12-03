@@ -2,6 +2,7 @@ import { Section } from './Figure';
 import { LeverFigures, TurnoutFigures } from './LeverFigures';
 import { DistantAndGroundFigures, MainSignalFigures } from './SignalFigures';
 import { MarkerFigures } from './MarkerFigures';
+import { SwitchEquipmentFigures } from './SwitchEquipmentFigures';
 
 export function OverviewSection() {
   return (
@@ -39,6 +40,7 @@ export function LeverSection() {
     <Section title="Weichen und Hebel">
       <LeverFigures />
       <TurnoutFigures />
+      <SwitchEquipmentFigures />
       <p>
         Blaue Hebel stellen Weichen: Grundstellung + führt in den geraden
         Strang, umgelegt − in den Abzweig. Rote Hebel bedienen Signale. Ein
@@ -85,11 +87,7 @@ export function MarkerSection() {
         (an V und N) begrenzen Rangierfahrten. Der Prellbock mit Haltscheibe
         beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht zwischen
         zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge stehen
-        dürfen, ohne das Nachbargleis zu behindern. Die Weichenlaterne zeigt mit
-        dem senkrechten weißen Balken den geraden Strang und mit dem
-        abgewinkelten Zeichen die Abzweigstellung der Links- beziehungsweise
-        Rechtsweiche. Vom Herzstück zeigt die Abzweigstellung eine weiße
-        Scheibe.
+        dürfen, ohne das Nachbargleis zu behindern.
       </p>
     </Section>
   );

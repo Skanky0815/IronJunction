@@ -1,4 +1,3 @@
-import { SwitchLanternFigures } from './SwitchLanternFigures';
 import { ClearanceMarkerFigure } from './ClearanceMarkerFigure';
 import { Figure, FigureRow } from './Figure';
 import { MarkerArtwork } from './MarkerArtwork';
@@ -50,14 +49,11 @@ function BufferStop() {
 }
 export function MarkerFigures() {
   return (
-    <>
-      <FigureRow>
-        <StopBoard />
-        <ShuntLimit />
-        <BufferStop />
-        <ClearanceMarkerFigure />
-      </FigureRow>
-      <SwitchLanternFigures />
-    </>
+    <FigureRow>
+      <StopBoard />
+      <ShuntLimit />
+      <BufferStop />
+      <ClearanceMarkerFigure />
+    </FigureRow>
   );
 }

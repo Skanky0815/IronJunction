@@ -193,24 +193,7 @@ export function drawOccupancyDebug({ g, s }: FrameDraw) {
 export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
   for (const sw of s.network.switches) {
     const p = switchLanternPlacement(s.network, sw).ground;
-    const reversed = sw.active === sw.branches[1];
-    if (sw.hand) drawHandLever(g, p, reversed);
     if (switchLockReason(s, sw.id))
       g.circle(p.x + 0.3, p.y - 0.35, 0.08).fill(0xc29d52);
   }
-}
-
-function drawHandLever(
-  g: Graphics,
-  p: { x: number; y: number },
-  reversed: boolean,
-) {
-  const end = p.x + (reversed ? 0.8 : 0.45);
-  g.moveTo(p.x + 0.6, p.y + 0.2)
-    .lineTo(end, p.y - 0.3)
-    .stroke({ color: 0x333b32, width: 0.035 });
-  g.circle(end, p.y - 0.3, 0.09).fill(0xc9c5b3);
-  g.moveTo(p.x + 0.4, p.y + 0.2)
-    .lineTo(p.x + 0.85, p.y + 0.2)
-    .stroke({ color: 0x696b5d, width: 0.05 });
 }

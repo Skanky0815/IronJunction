@@ -11,6 +11,8 @@ type Entry = {
   painted: number;
 };
 const scenes = new WeakMap<WorldContext, Map<string, Entry>>();
+export const switchLanternVisualAngle = (ctx: WorldContext, id: string) =>
+  scenes.get(ctx)?.get(id)?.motion.angle;
 export function drawWorldSwitchLanterns(
   ctx: WorldContext,
   s: GameState,
@@ -42,7 +44,7 @@ function paintSwitch(
   view: CameraView,
 ) {
   const p = switchLanternPlacement(s.network, sw);
-  const e = entry(ctx, scene, sw.id, p);
+  const e = entry(ctx, scene, sw.id, p, sw.hand ? p.handSide : false);
   e.drawable.root.position.set(p.ground.x, p.ground.y);
   const visible = onScreen(p.ground, ctx, view),
     changed = e.drawable.root.visible !== visible;
@@ -66,11 +68,17 @@ function entry(
   scene: Map<string, Entry>,
   id: string,
   p: ReturnType<typeof switchLanternPlacement>,
+  hand: false | 1 | -1,
 ) {
   let e = scene.get(id);
   if (!e) {
     e = {
-      drawable: createSwitchLantern(p.side, p.yaw, ctx.artwork.coal),
+      drawable: createSwitchLantern(
+        p.side,
+        p.yaw,
+        { ...ctx.artwork.coal, ...ctx.artwork.platform },
+        hand,
+      ),
       motion: lanternMotion(p.side, p.branch),
       painted: NaN,
     };
@@ -85,9 +93,9 @@ function onScreen(
   v: CameraView,
 ) {
   return (
-    (p.x + 1) * v.scale + v.tx >= 0 &&
-    (p.x - 1) * v.scale + v.tx <= ctx.element.clientWidth &&
-    (p.y + 1) * v.scale + v.ty >= 0 &&
-    (p.y - 1) * v.scale + v.ty <= ctx.element.clientHeight
+    (p.x + 3) * v.scale + v.tx >= 0 &&
+    (p.x - 3) * v.scale + v.tx <= ctx.element.clientWidth &&
+    (p.y + 3) * v.scale + v.ty >= 0 &&
+    (p.y - 3) * v.scale + v.ty <= ctx.element.clientHeight
   );
 }

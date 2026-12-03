@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { loadScenario, selectVehicle, T3 } from './helpers';
+import { point, steadyCamera } from './helpers';
+import type { Page } from '@playwright/test';
+import { createWorld } from '../../src/simulation/world';
+import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
+import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
 
 test('the Bw hand switch is operated directly at the track', async ({
   page,
@@ -24,7 +29,49 @@ test('the Bw hand switch is operated directly at the track', async ({
   await expect(page.locator('.switch-diagram')).toContainText(
     'Kohle-Nachfüllgleis',
   );
+  const n = createWorld().network;
+  const sw = n.switches.find((s) => s.id === 'W10')!;
+  const p = switchLanternPlacement(n, { ...sw, active: sw.branches[1] });
+  const weight = handSwitchHandles(
+    p.side,
+    (p.side * Math.PI) / 2,
+    p.yaw,
+    p.handSide,
+  ).weight;
+  const target = { x: p.ground.x + weight.x, y: p.ground.y + weight.y };
+  await page
+    .getByRole('button', { name: 'Weiche im Detail', exact: true })
+    .click();
+  await zoomHandLever(page, target);
+  await point(page, target.x, target.y);
+  await expect(map).toHaveAttribute(
+    'data-switch-lanterns',
+    /W10:straight:settled/,
+  );
+  await expect(page.locator('.switch-diagram')).toContainText(
+    'Lokschuppen und Bekohlung',
+  );
 });
+
+async function zoomHandLever(page: Page, target: { x: number; y: number }) {
+  const map = page.getByTestId('world-map');
+  await steadyCamera(page);
+  for (let i = 0; i < 3; i++) {
+    const box = (await map.boundingBox())!;
+    const scale = Number(await map.getAttribute('data-camera-scale'));
+    if (scale >= 16) return;
+    const tx = Number(await map.getAttribute('data-camera-x'));
+    const ty = Number(await map.getAttribute('data-camera-y'));
+    await page.mouse.move(
+      box.x + tx + target.x * scale,
+      box.y + ty + target.y * scale,
+    );
+    await page.mouse.wheel(0, -900);
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-camera-scale')))
+      .toBeGreaterThan(scale);
+  }
+}
 
 test('a coal wagon unloads into the visible bunker through the normal cargo command', async ({
   page,

@@ -17,6 +17,7 @@ export type SemaphoreDrawing = {
   drawable: ReturnType<typeof createSemaphore>;
   motion: SemaphoreMotion;
   painted: number[];
+  placement: string;
 };
 export function drawSemaphoreSignal(
   s: GameState,
@@ -79,7 +80,8 @@ function semaphoreEntry(
   aspect: 'halt' | 'proceed' | 'diverging',
   options: SignalOptions,
 ): SignalGraphic {
-  let cached = drawing.get(signal.id);
+  const key = `${placement.arms}/${placement.yaw}/${placement.mirrored}/${placement.wingSide}`;
+  let cached = semaphoreCache(drawing, signal.id, key);
   if (!cached) {
     const drawable = createSemaphore(
       placement.arms,
@@ -87,11 +89,12 @@ function semaphoreEntry(
       placement.mirrored,
       options.materials,
       signal.id,
+      placement.wingSide,
     );
     cached = {
       graphic: new Graphics(),
       angles: [],
-      semaphore: newSemaphoreDrawing(drawable, placement.arms, aspect),
+      semaphore: newSemaphoreDrawing(drawable, placement.arms, aspect, key),
     };
     cached.graphic.addChild(drawable.root);
     drawing.set(signal.id, cached);
@@ -128,6 +131,21 @@ function newSemaphoreDrawing(
   drawable: ReturnType<typeof createSemaphore>,
   arms: 1 | 2,
   aspect: 'halt' | 'proceed' | 'diverging',
+  placement: string,
 ): SemaphoreDrawing {
-  return { drawable, motion: semaphoreMotion(arms, aspect), painted: [] };
+  return {
+    drawable,
+    motion: semaphoreMotion(arms, aspect),
+    painted: [],
+    placement,
+  };
+}
+function semaphoreCache(drawing: SignalDrawing, id: string, key: string) {
+  const cached = drawing.get(id);
+  if (cached?.semaphore && cached.semaphore.placement !== key) {
+    cached.graphic.destroy({ children: true });
+    drawing.delete(id);
+    return undefined;
+  }
+  return cached;
 }
