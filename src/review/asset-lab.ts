@@ -1,3 +1,8 @@
+import {
+  mainSignalsSetup,
+  mainSignalPreviews,
+  mainSignalZoom,
+} from './asset-lab-main-signals';
 import { signalsSetup } from './asset-lab-ground-signals';
 import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
@@ -75,21 +80,28 @@ function initialState(): LabState {
   return {
     previewId: null,
     previewValue: 'halt',
-    previews: {},
+    previews: mainSignalsSetup() ? mainSignalPreviews() : {},
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
-    zoom: signalsSetup()
-      ? 40
-      : bannerSetup()
-        ? 18
-        : groundSetup() || boardsSetup()
-          ? 32
-          : 24,
+    zoom: mainSignalsSetup()
+      ? mainSignalZoom()
+      : signalsSetup()
+        ? 40
+        : bannerSetup()
+          ? 18
+          : groundSetup() || boardsSetup()
+            ? 32
+            : 24,
     panX: 0,
     panY: coalSetup() ? 130 : 0,
     snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
     anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
-    grid: !groundSetup() && !bannerSetup() && !boardsSetup() && !signalsSetup(),
+    grid:
+      !groundSetup() &&
+      !bannerSetup() &&
+      !boardsSetup() &&
+      !signalsSetup() &&
+      !mainSignalsSetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',

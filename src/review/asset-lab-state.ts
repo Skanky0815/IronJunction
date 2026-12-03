@@ -1,3 +1,4 @@
+import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
 import { boardsSetup, boardDefaults } from './asset-lab-boards';
 import { bannerSetup, bannerAssets } from './asset-lab-banner';
@@ -49,18 +50,21 @@ export const coalSetup = () =>
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'ground';
-const KEY = signalsSetup()
-  ? 'ironjunction.assetLab.signals.v1'
-  : boardsSetup()
-    ? 'ironjunction.assetLab.boards.v1'
-    : bannerSetup()
-      ? 'ironjunction.assetLab.banner.v1'
-      : groundSetup()
-        ? 'ironjunction.assetLab.ground.v1'
-        : coalSetup()
-          ? 'ironjunction.assetLab.coal.v1'
-          : 'ironjunction.assetLab.v1';
+const KEY = mainSignalsSetup()
+  ? 'ironjunction.assetLab.mainSignals.v1'
+  : signalsSetup()
+    ? 'ironjunction.assetLab.signals.v1'
+    : boardsSetup()
+      ? 'ironjunction.assetLab.boards.v1'
+      : bannerSetup()
+        ? 'ironjunction.assetLab.banner.v1'
+        : groundSetup()
+          ? 'ironjunction.assetLab.ground.v1'
+          : coalSetup()
+            ? 'ironjunction.assetLab.coal.v1'
+            : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
+  if (mainSignalsSetup()) return mainSignalDefaults();
   if (signalsSetup()) return signalDefaults();
   if (boardsSetup()) return boardDefaults();
   if (bannerSetup()) return bannerAssets();

@@ -1,3 +1,4 @@
+import { createSemaphoreDraft } from '../rendering/semaphore-draft-drawing';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { boardDisplayYaw } from '../rendering/static-board-model';
 import { drawBoardObject } from './asset-lab-boards';
@@ -57,6 +58,8 @@ function drawSignal(
   angle: number,
   view: LabView,
 ) {
+  if (variant.startsWith('semaphore'))
+    return drawSemaphoreDraft(car, variant, preview, angle, view);
   if (variant.startsWith('ground'))
     return drawGroundPreview(car, variant, preview, angle, view);
   const signal = world.network.signals.find((s) =>
@@ -183,6 +186,27 @@ function drawGroundPreview(
   const drawing = createGroundSignalPreview(
     variant === 'groundLow' ? 'low' : 'mast',
     preview.value !== 'halt',
+    preview.elapsed,
+    boardDisplayYaw(angle),
+    Math.cos(angle) >= 0,
+    view.coalMaterials,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
+}
+
+function drawSemaphoreDraft(
+  car: Container,
+  variant: string,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createSemaphoreDraft(
+    variant === 'semaphore1' ? 1 : 2,
+    preview.value === 'proceed' || preview.value === 'diverging'
+      ? preview.value
+      : 'halt',
     preview.elapsed,
     boardDisplayYaw(angle),
     Math.cos(angle) >= 0,

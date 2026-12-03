@@ -315,7 +315,9 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   const object = definition(a.kind).object;
   const board =
     ['board', 'marker'].includes(object?.type ?? '') ||
-    (object?.type === 'signal' && object.variant.startsWith('ground'));
+    (object?.type === 'signal' &&
+      (object.variant.startsWith('ground') ||
+        object.variant.startsWith('semaphore')));
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);
