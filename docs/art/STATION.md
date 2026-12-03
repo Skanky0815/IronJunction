@@ -20,7 +20,7 @@ Backstein, Holz, Eisen und Stein teilen die bestehenden Materialkacheln mit der 
 
 Bahnsteig, Empfangsgebäude und Überwege liegen über Gleisbett und Schwellen, aber unter Fahrzeugen und Signalobjekten. Überwege sparen Schienen und Spurkranzrillen aus. Diese Ebenenfolge behandelt die vorhandene Bahnhofskarte; ein allgemeines dreidimensionales Tiefenpuffersystem oder frei verschachtelte Gebäude sind damit nicht eingeführt.
 
-Die Sichtprüfung erfolgt im gemeinsamen Testgleis neben dem Stellwerk bei gleichem Zoom und Maßstab sowie mit gewendeter und schräger Aufstellung. Automatisierte Prüfungen folgen erst nach Nutzerabnahme vor der Veröffentlichung. Innenräume, Personenanimation und ein eigenständiger Bahnhofsbaubetrieb sind nicht enthalten.
+Die Sichtprüfung erfolgt im gemeinsamen Testgleis neben dem Stellwerk bei gleichem Zoom und Maßstab sowie mit gewendeter und schräger Aufstellung. Vitest prüft Modulanschlüsse, Drehungen, Dachanschlüsse, Vorbaumaße, Blumenkastenanker und Gleisabstände am eingebauten Standort. Playwright prüft Katalogplatzierung, Varianten, Vorbauumschaltung, Materialausfall und den Einbau in die Spielkarte. Die vollständigen Prüfungen werden nach Nutzerabnahme vor dem Push ausgeführt. Innenräume, Personenanimation und ein eigenständiger Bahnhofsbaubetrieb sind nicht enthalten.
 
 ## Optionaler Holzvorbau
 
