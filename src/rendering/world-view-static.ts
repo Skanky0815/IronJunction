@@ -106,7 +106,15 @@ function drawLoadingZone({ layers, network }: WorldContext, id: string) {
 }
 
 function isTrackEnd(network: Network, id: string) {
+  const buffer = network.stopMarkers?.some(
+    (m) =>
+      m.kind === 'bufferStop' &&
+      (m.position.direction === 1
+        ? network.edges[m.position.edgeId].to
+        : network.edges[m.position.edgeId].from) === id,
+  );
   return (
+    !buffer &&
     !['eastBoundary', 'approach'].includes(id) &&
     !network.switches.some((s) => s.nodeId === id) &&
     Object.values(network.edges).filter((e) => e.from === id || e.to === id)

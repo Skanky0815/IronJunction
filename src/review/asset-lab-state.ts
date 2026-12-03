@@ -1,3 +1,4 @@
+import { bufferStopSetup, bufferStopDefaults } from './asset-lab-buffer-stops';
 import { treeStudySetup, treeStudyDefaults } from './asset-lab-tree-study';
 import {
   handSwitchSetup,
@@ -61,30 +62,33 @@ export const coalSetup = () =>
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'ground';
-const KEY = handSwitchSetup()
-  ? 'ironjunction.assetLab.handSwitches.v1'
-  : treeStudySetup()
-    ? 'ironjunction.assetLab.vegetation.v1'
-    : switchLanternSetup()
-      ? 'ironjunction.assetLab.switchLanterns.v1'
-      : distantSignalsSetup()
-        ? 'ironjunction.assetLab.distantSignals.v1'
-        : mainSignalsSetup()
-          ? 'ironjunction.assetLab.mainSignals.v1'
-          : signalsSetup()
-            ? 'ironjunction.assetLab.signals.v1'
-            : platformSetup()
-              ? 'ironjunction.assetLab.platform.v1'
-              : boardsSetup()
-                ? 'ironjunction.assetLab.boards.v1'
-                : bannerSetup()
-                  ? 'ironjunction.assetLab.banner.v1'
-                  : groundSetup()
-                    ? 'ironjunction.assetLab.ground.v1'
-                    : coalSetup()
-                      ? 'ironjunction.assetLab.coal.v1'
-                      : 'ironjunction.assetLab.v1';
+const KEY = bufferStopSetup()
+  ? 'ironjunction.assetLab.bufferStops.v1'
+  : handSwitchSetup()
+    ? 'ironjunction.assetLab.handSwitches.v1'
+    : treeStudySetup()
+      ? 'ironjunction.assetLab.vegetation.v1'
+      : switchLanternSetup()
+        ? 'ironjunction.assetLab.switchLanterns.v1'
+        : distantSignalsSetup()
+          ? 'ironjunction.assetLab.distantSignals.v1'
+          : mainSignalsSetup()
+            ? 'ironjunction.assetLab.mainSignals.v1'
+            : signalsSetup()
+              ? 'ironjunction.assetLab.signals.v1'
+              : platformSetup()
+                ? 'ironjunction.assetLab.platform.v1'
+                : boardsSetup()
+                  ? 'ironjunction.assetLab.boards.v1'
+                  : bannerSetup()
+                    ? 'ironjunction.assetLab.banner.v1'
+                    : groundSetup()
+                      ? 'ironjunction.assetLab.ground.v1'
+                      : coalSetup()
+                        ? 'ironjunction.assetLab.coal.v1'
+                        : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
+  if (bufferStopSetup()) return bufferStopDefaults();
   if (treeStudySetup()) return treeStudyDefaults();
   if (switchLanternSetup()) return switchLanternDefaults();
   if (distantSignalsSetup()) return distantSignalDefaults();
@@ -108,6 +112,9 @@ export function defaults(): LabAsset[] {
       { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
       { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
     ];
+  return initialAssets();
+}
+function initialAssets(): LabAsset[] {
   return [
     { id: 'K01', kind: 'crane', x: 0, y: -3.8, angle: 0 },
     { id: 'T01', kind: 't3', x: 0, y: 0, angle: 0 },

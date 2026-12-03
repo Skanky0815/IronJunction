@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { bufferStopSetback } from '../../src/rendering/buffer-stop-model';
 import { createWorld } from '../../src/simulation/world';
 import {
   composite,
@@ -72,13 +73,16 @@ it('keeps the existing five meter signal clearance and clamps it to the track', 
   expect(stopMarkerPlacement(network, m).ground.x).toBeCloseTo(0);
 });
 
-it('places buffer stop artwork at either physical track end and filters invisible boards', () => {
+it('sets buffer stops back from either track end and filters invisible boards', () => {
   const network = fixture();
   for (const direction of [1, -1] as const) {
     const m = marker('bufferStop', direction),
       p = stopMarkerPlacement(network, m);
     expect(p.kind).toBe('halt');
-    expect(p.ground).toEqual({ x: direction === 1 ? 100 : 0, y: 0 });
+    expect(p.ground.x).toBeCloseTo(
+      direction === 1 ? 100 - bufferStopSetback() : bufferStopSetback(),
+    );
+    expect(p.ground.y).toBeCloseTo(0);
   }
   network.stopMarkers = [
     marker('stop'),

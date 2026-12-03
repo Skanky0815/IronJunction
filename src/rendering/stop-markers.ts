@@ -1,5 +1,7 @@
 import { TRACK_BED_WIDTH } from './track-style';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from 'pixi.js';
+import { createBufferStop } from './buffer-stop-drawing';
+import { bufferStopSetback } from './buffer-stop-model';
 import type { Network, StopMarker, TrackGeometry } from '../shared/types';
 import { offsetSample, sample } from '../simulation/geometry';
 import type { MaterialPalette } from './coal-materials';
@@ -14,9 +16,7 @@ export function stopMarkerPlacement(network: Network, marker: StopMarker) {
     direction = marker.position.direction,
     buffer = marker.kind === 'bufferStop',
     distance = buffer
-      ? direction === 1
-        ? geometry.length
-        : 0
+      ? bufferDistance(geometry.length, direction)
       : boardDistance(network, marker, geometry),
     axis = sample(geometry, distance),
     ground = buffer
@@ -31,6 +31,11 @@ export function stopMarkerPlacement(network: Network, marker: StopMarker) {
     trackAngle: axis.angle,
     buffer,
   };
+}
+
+function bufferDistance(length: number, direction: 1 | -1) {
+  const setback = Math.min(length, bufferStopSetback());
+  return direction === 1 ? length - setback : setback;
 }
 
 function boardDistance(
@@ -71,6 +76,14 @@ export function createStopMarkerObject(
   placement: ReturnType<typeof stopMarkerPlacement>,
   materials: MaterialPalette = {},
 ) {
+  if (placement.buffer) {
+    const yaw =
+      placement.trackAngle + ((placement.mirrored ? 1 : -1) * Math.PI) / 2;
+    const buffer = createBufferStop(yaw, materials);
+    buffer.label = placement.id;
+    buffer.position.set(placement.ground.x, placement.ground.y);
+    return buffer;
+  }
   const object = new Container();
   const board = createStaticBoard(
     placement.kind,
@@ -82,19 +95,5 @@ export function createStopMarkerObject(
   object.addChild(board);
   object.label = placement.id;
   object.position.set(placement.ground.x, placement.ground.y);
-  if (placement.buffer) object.addChildAt(bufferBeam(placement.trackAngle), 0);
   return object;
-}
-
-function bufferBeam(angle: number) {
-  const g = new Graphics(),
-    nx = -Math.sin(angle),
-    ny = Math.cos(angle);
-  g.moveTo(-nx * 1.9, -ny * 1.9)
-    .lineTo(nx * 1.9, ny * 1.9)
-    .stroke({ color: 0x4a3326, width: 1.1 });
-  g.moveTo(-nx * 1.9, -ny * 1.9)
-    .lineTo(nx * 1.9, ny * 1.9)
-    .stroke({ color: 0xb2905e, width: 0.35 });
-  return g;
 }

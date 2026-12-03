@@ -1,3 +1,4 @@
+import { createBufferStop } from '../rendering/buffer-stop-drawing';
 import { drawWoodlandFloor } from '../rendering/woodland-floor';
 import {
   createVegetationModel,
@@ -101,6 +102,12 @@ function drawMarker(
   angle: number,
   view: LabView,
 ) {
+  if (kind.startsWith('bufferStop')) {
+    car.addChild(
+      createBufferStop(angle, view.coalMaterials, kind !== 'bufferStopBare'),
+    );
+    return;
+  }
   const marker = world.network.stopMarkers.find((m) => m.kind === kind)!;
   car.addChild(
     createStopMarkerObject(

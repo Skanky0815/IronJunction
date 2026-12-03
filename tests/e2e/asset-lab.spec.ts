@@ -112,7 +112,8 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     'G8.1',
     'Gleis · Hauptsignal · zweiflügelig',
     'Gleis · Vorsignal',
-    'Gleis · Prellbock mit Haltscheibe',
+    'Gleis · Länderbahn-Prellbock · Haltscheibe',
+    'Gleis · Länderbahn-Prellbock · ohne Haltscheibe',
     'Gleis · Gerade 20 m',
     'Gleis · Bogen R 200 m',
     'Gleis · Weiche W07',
@@ -133,7 +134,7 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
   }
   await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
-  await expect(page.locator('#asset-options option')).toHaveCount(29);
+  await expect(page.locator('#asset-options option')).toHaveCount(30);
   expect(errors).toEqual([]);
 });
 

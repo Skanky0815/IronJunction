@@ -23,7 +23,7 @@ export const STATUS: StatusTopic[] = [
         freiem Gleis an.
       </>,
       'Mischwälder, Baumgruppen, Sand-, Kies- und Kohlestaubflächen als reine Kulisse.',
-      'Ein- und zweiflügelige Hauptsignale, Formsperrsignale mit beweglicher Blende, Halttafeln, Rangierhalttafeln und Prellböcke im gemeinsamen Bauteilstil von Spiel und Testgleis.',
+      'Ein- und zweiflügelige Hauptsignale, Formsperrsignale mit beweglicher Blende, Halttafeln und Rangierhalttafeln im gemeinsamen Bauteilstil von Spiel und Testgleis. Länderbahn-Prellböcke besitzen geschwungene Schienenrahmen, eingerollte Abstützungen und eine hölzerne Pufferbohle mit Haltscheibe; hinter den Stützen bleiben gut zwei Meter Gleis. Im Testgleis sind sie auch ohne Haltscheibe verfügbar.',
       'Maßstäbliche Weichenlaternen mit drehendem Kasten: senkrechter Balken für gerade, Pfeil oder weiße Scheibe für den Abzweig. Die Handweiche im Bw hat einen Handstellbock mit beweglichem Gegengewicht und lässt sich direkt am Hebel anklicken; Belegung und Fahrstraßensperren werden dabei geprüft.',
     ],
   },

@@ -12,7 +12,8 @@ const signalRows = [
 const markerRows = [
   ['stop', 'Haltetafel'],
   ['shuntLimit', 'Rangierhalttafel'],
-  ['bufferStop', 'Prellbock mit Haltscheibe'],
+  ['bufferStop', 'Länderbahn-Prellbock · Haltscheibe'],
+  ['bufferStopBare', 'Länderbahn-Prellbock · ohne Haltscheibe'],
 ];
 function rows(
   prefix: string,
