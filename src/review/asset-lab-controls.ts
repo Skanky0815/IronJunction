@@ -1,9 +1,9 @@
 import { attachPreview, publishPreview } from './asset-lab-preview';
 import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
 import { attachLabSearch, publishLabSearch } from './asset-lab-search';
-import { isCrane, isRailVehicle } from './asset-lab-catalogue';
+import { isWaterCrane, isRailVehicle } from './asset-lab-catalogue';
 import type { LabState } from './asset-lab-state';
-import { defaults, LABELS, saveAssets } from './asset-lab-state';
+import { coalSetup, defaults, LABELS, saveAssets } from './asset-lab-state';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 export const input = (id: string) =>
   document.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -28,13 +28,15 @@ function publishSelection(state: LabState) {
         : '';
   }
   for (const id of ['turn', 'remove']) button(id).disabled = !a;
-  button('side').disabled = !a || !isCrane(a.kind);
+  button('side').disabled = !a || !isWaterCrane(a.kind);
 }
 export function publishLab(state: LabState) {
   publishLabSearch(state);
   publishSelection(state);
   publishPlacedAssets(state);
   input('zoom').value = String(state.zoom);
+  for (const id of ['snap', 'anchors', 'grid'] as const)
+    input(id).checked = state[id];
   publishPreview(state);
   document.querySelector('#count')!.textContent =
     `${state.assets.length} Assets`;
@@ -97,14 +99,15 @@ function attachActions(state: LabState, change: () => void) {
 }
 
 function resetLab(state: LabState) {
+  const assets = defaults();
   Object.assign(state, {
     previewId: null,
     previewValue: 'halt',
     previews: {},
-    assets: defaults(),
-    selected: 'K01',
+    assets,
+    selected: assets[0]?.id ?? null,
     panX: 0,
-    panY: 0,
+    panY: coalSetup() ? 130 : 0,
     zoom: 24,
     elapsed: null,
     playing: false,
@@ -119,7 +122,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
   };
   button('side').onclick = () => {
     const a = state.assets.find(
-      (a) => a.id === state.selected && isCrane(a.kind),
+      (a) => a.id === state.selected && isWaterCrane(a.kind),
     );
     if (a) {
       a.y = a.y === 0 ? -3.8 : -a.y;

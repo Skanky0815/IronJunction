@@ -6,7 +6,7 @@ import { Application, Container, Graphics } from 'pixi.js';
 import { loadVehicleArtwork } from '../rendering/vehicle-art';
 import { drawLab } from './asset-lab-drawing';
 import type { LabView } from './asset-lab-drawing';
-import { loadAssets } from './asset-lab-state';
+import { coalSetup, loadAssets } from './asset-lab-state';
 import type { LabState } from './asset-lab-state';
 import { attachLabControls, publishLab } from './asset-lab-controls';
 import { attachLabPointer } from './asset-lab-input';
@@ -65,16 +65,17 @@ function labLayers(app: Application) {
 }
 
 function initialState(): LabState {
+  const assets = loadAssets();
   return {
     previewId: null,
     previewValue: 'halt',
     previews: {},
-    assets: loadAssets(),
-    selected: 'K01',
+    assets,
+    selected: assets[0]?.id ?? null,
     zoom: 24,
     panX: 0,
-    panY: 0,
-    snap: true,
+    panY: coalSetup() ? 130 : 0,
+    snap: !coalSetup(),
     anchors: true,
     grid: true,
     elapsed: null,

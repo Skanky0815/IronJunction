@@ -133,7 +133,7 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
   }
   await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
-  await expect(page.locator('#asset-options option')).toHaveCount(20);
+  await expect(page.locator('#asset-options option')).toHaveCount(21);
   expect(errors).toEqual([]);
 });
 
@@ -230,4 +230,58 @@ test('animation controls follow the selected object and preserve individual prev
   await expect(page.locator('#preview-state option')).toHaveCount(2);
   await page.locator('#preview-state').selectOption('branch');
   await expect(page.locator('#phase')).toHaveText('Abzweig');
+});
+
+test('coaling setup previews stock, hand crane and wagon supply without changing the game save', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=coal');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-selected', 'B01');
+  await expect(page.locator('#coal-controls')).toBeVisible();
+  await expect(page.locator('#crane-controls')).toBeHidden();
+  await expect(page.locator('#time')).toHaveAttribute('max', '30');
+  const before = await page.evaluate(() =>
+    JSON.stringify(
+      Object.entries(localStorage)
+        .filter(([k]) => !k.startsWith('ironjunction.assetLab.'))
+        .sort(),
+    ),
+  );
+  await page.locator('#time').fill('20');
+  await expect(page.locator('#phase')).toContainText('Kohle übergeben');
+  await page.locator('#preview-state').selectOption('empty');
+  await page.locator('#time').fill('20');
+  await expect(page.locator('#phase')).toContainText('Kohlenbansen leer');
+  await page.locator('#preview-state').selectOption('half');
+  await page.locator('#time').fill('20');
+  await expect(page.locator('#phase')).toContainText('50 %');
+  const objects = page.getByLabel('Platziertes Objekt auswählen', {
+    exact: true,
+  });
+  await objects.selectOption('T01');
+  await page.locator('#x').fill('30');
+  await page.locator('#x').dispatchEvent('change');
+  await objects.selectOption('B01');
+  await expect(page.locator('#phase')).toContainText(
+    'Kein erreichbarer Kohlefüllpunkt',
+  );
+  await expect(objects.locator('option[value="O01"]')).toContainText(
+    'Kohle-Nachschub',
+  );
+  await expect(objects.locator('option[value="A01"]')).toContainText(
+    'Nachfüllgleis',
+  );
+  expect(
+    await page.evaluate(() =>
+      JSON.stringify(
+        Object.entries(localStorage)
+          .filter(([k]) => !k.startsWith('ironjunction.assetLab.'))
+          .sort(),
+      ),
+    ),
+  ).toBe(before);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('#preview-state')).toHaveValue('full');
 });

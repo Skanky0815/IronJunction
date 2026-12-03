@@ -73,7 +73,11 @@ export function assemblyFaces(parts: PlacedPart[]) {
   return parts
     .flatMap((part) =>
       part.shapes.flatMap((shape) =>
-        shape.kind === 'tube' ? tubeFaces(shape, part) : boxFaces(shape, part),
+        shape.kind === 'tube'
+          ? tubeFaces(shape, part)
+          : shape.kind === 'surface'
+            ? [face(shape.points, part, shape.color)]
+            : boxFaces(shape, part),
       ),
     )
     .sort((a, b) => a.depth - b.depth);

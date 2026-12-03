@@ -1,3 +1,5 @@
+import { drawLabCoal } from './asset-lab-coal';
+import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { objectPreview } from './asset-lab-preview-model';
 import type { loadTreeArtwork } from '../rendering/tree-art';
 import type { loadForestArtwork } from '../rendering/forest-art';
@@ -5,7 +7,7 @@ import { drawFallbackVehicle } from '../rendering/world-view-vehicle-fallback';
 import { drawLabObject } from './asset-lab-objects';
 import {
   definition,
-  isCrane,
+  isWaterCrane,
   isRailVehicle,
   labVehicle,
 } from './asset-lab-catalogue';
@@ -17,7 +19,7 @@ import { drawRigidG81 } from '../rendering/vehicle-part-art';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { LABELS, localTarget } from './asset-lab-state';
+import { coalSetup, LABELS, localTarget } from './asset-lab-state';
 import { craneTimeline } from '../rendering/water-crane-state';
 import type { CraneFrame } from '../rendering/water-crane-state';
 import {
@@ -125,29 +127,47 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
     text: `${a.id} · ${LABELS[a.kind]}`,
     style: { fontSize: 12, fill: 0x405744 },
   });
-  label.scale.set(0.025);
-  label.position.set(-0.4, 1.6);
+  label.scale.set(coalSetup() ? 0.035 : 0.025);
+  label.position.set(-0.4, a.kind === 'coal-track' ? 3 : 1.6);
   marker.addChild(label);
-  if (isCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
+  if (isWaterCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
   else if (isRailVehicle(a.kind)) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);
   }
 }
 function markFillingAnchors(g: Graphics, a: LabAsset) {
-  for (const anchor of waterFillingAnchors(assetVehicle(a.kind).model, {
-    x: 0,
-    y: 0,
-    angle: a.angle,
-  })) {
-    const p = project(anchor.position);
-    g.circle(p.x, p.y, 0.13).stroke({ color: 0xc99742, width: 0.04 });
-    g.moveTo(p.x - 0.18, p.y)
-      .lineTo(p.x + 0.18, p.y)
-      .moveTo(p.x, p.y - 0.18)
-      .lineTo(p.x, p.y + 0.18)
-      .stroke({ color: 0xc99742, width: 0.02 });
-  }
+  const pose = { x: 0, y: 0, angle: a.angle },
+    model = assetVehicle(a.kind).model;
+  for (const anchor of waterFillingAnchors(model, pose))
+    markServiceAnchor(g, anchor.position, false);
+  for (const anchor of coalFillingAnchors(model, pose))
+    markServiceAnchor(g, anchor.position, true);
+}
+function markServiceAnchor(
+  g: Graphics,
+  position: { x: number; y: number; z: number },
+  coal: boolean,
+) {
+  const p = project(position),
+    color = coal ? 0x9a6337 : 0xc99742;
+  if (coal)
+    g.poly([
+      p.x,
+      p.y - 0.2,
+      p.x + 0.2,
+      p.y,
+      p.x,
+      p.y + 0.2,
+      p.x - 0.2,
+      p.y,
+    ]).stroke({ color, width: 0.04 });
+  else g.circle(p.x, p.y, 0.13).stroke({ color, width: 0.04 });
+  g.moveTo(p.x - 0.18, p.y)
+    .lineTo(p.x + 0.18, p.y)
+    .moveTo(p.x, p.y - 0.18)
+    .lineTo(p.x, p.y + 0.18)
+    .stroke({ color, width: 0.02 });
 }
 
 function markCrane(g: Graphics, frame: CraneFrame) {
@@ -175,7 +195,8 @@ function markLength(g: Graphics, length: number, angle: number) {
   }
 }
 function drawAsset(view: LabView, a: LabAsset, state: LabState) {
-  if (isCrane(a.kind)) return drawCrane(view, a, state);
+  if (a.kind === 'coal') return drawLabCoal(view, a, state);
+  if (isWaterCrane(a.kind)) return drawCrane(view, a, state);
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = assetVehicle(a.kind);
   const car =

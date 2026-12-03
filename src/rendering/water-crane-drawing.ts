@@ -6,7 +6,6 @@ import {
   project,
 } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
-import { assemblyFaces, litColor } from './modular/mesh';
 import {
   CRANE_REACH,
   WATER_CRANE,
@@ -60,28 +59,7 @@ function fitHose(hose: PlacedPart, frame: CraneFrame) {
   hose.anchors = { water: point(x, y, z) };
 }
 
-export function paintCraneParts(
-  g: Graphics,
-  parts: PlacedPart[],
-  detailed = true,
-) {
-  g.clear();
-  const geometry = detailed
-    ? parts
-    : parts
-        .filter((p) => p.id !== 'valve')
-        .map((p) => ({
-          ...p,
-          shapes: p.shapes.filter((s) => s.kind === 'box' || s.radius >= 0.05),
-        }));
-  for (const face of assemblyFaces(geometry)) {
-    const flat = face.points.flatMap((p) => {
-      const q = project(p);
-      return [q.x, q.y];
-    });
-    g.poly(flat).fill(litColor(face.color, face.light));
-  }
-}
+export { paintAssemblyParts as paintCraneParts } from './modular/drawing';
 
 export function paintCraneWater(
   g: Graphics,

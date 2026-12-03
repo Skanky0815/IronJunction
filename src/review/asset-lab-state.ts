@@ -4,7 +4,7 @@ import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
 import {
   LAB_CATALOGUE,
   definition,
-  isCrane,
+  isWaterCrane,
   labVehicle,
 } from './asset-lab-catalogue';
 import type { AssetKind } from './asset-lab-catalogue';
@@ -40,8 +40,20 @@ export type LabState = {
 export const LABELS = Object.fromEntries(
   Object.entries(LAB_CATALOGUE).map(([k, v]) => [k, v.label]),
 ) as Record<AssetKind, string>;
-const KEY = 'ironjunction.assetLab.v1';
+export const coalSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'coal';
+const KEY = coalSetup()
+  ? 'ironjunction.assetLab.coal.v1'
+  : 'ironjunction.assetLab.v1';
 export function defaults(): LabAsset[] {
+  if (coalSetup())
+    return [
+      { id: 'B01', kind: 'coal', x: 0, y: -4.2, angle: 0 },
+      { id: 'T01', kind: 't3', x: 2.65, y: 0, angle: 0 },
+      { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
+      { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
+    ];
   return [
     { id: 'K01', kind: 'crane', x: 0, y: -3.8, angle: 0 },
     { id: 'T01', kind: 't3', x: 0, y: 0, angle: 0 },
@@ -97,7 +109,7 @@ export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
     id,
     kind,
     x: Math.max(-80, Math.min(80, Math.round(-state.panX / state.zoom))),
-    y: isCrane(kind) ? -3.8 : 0,
+    y: kind === 'coal' ? -4.2 : isWaterCrane(kind) ? -3.8 : 0,
     angle: 0,
   };
 }

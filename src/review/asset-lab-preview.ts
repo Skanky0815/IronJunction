@@ -1,3 +1,4 @@
+import { coalPreviewStatus } from './asset-lab-coal';
 import type { LabState } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
 import { previewSpec } from './asset-lab-preview-model';
@@ -26,18 +27,19 @@ export function publishPreview(state: LabState) {
     : 'Ein Objekt auswählen.';
   document.querySelector<HTMLElement>('#preview-empty')!.hidden =
     !!spec && spec.kind !== 'none';
+  document.querySelector<HTMLElement>('#coal-controls')!.hidden =
+    spec?.kind !== 'coal';
   document.querySelector<HTMLElement>('#crane-controls')!.hidden =
     spec?.kind !== 'crane';
   document.querySelector<HTMLElement>('#preview-states')!.hidden =
     !spec?.states.length;
   document.querySelector<HTMLElement>('#timeline-controls')!.hidden =
     !spec?.duration;
+  document.querySelector('#preview-states label')!.textContent =
+    spec?.kind === 'coal' ? 'Bansenvorrat' : 'Stellung';
   publishStateOptions(spec?.states ?? [], state);
   publishTimeline(state, spec?.duration ?? 0);
-  document.querySelector('#phase')!.textContent =
-    a && spec?.kind === 'crane'
-      ? craneStatus(state, a.id)
-      : (spec?.states.find((c) => c.value === state.previewValue)?.label ?? '');
+  document.querySelector('#phase')!.textContent = previewStatus(state);
   document.documentElement.dataset.previewObject = a?.id ?? '';
   document.documentElement.dataset.previewKind = spec?.kind ?? 'none';
 }
@@ -151,4 +153,13 @@ function attachPlayButton(
 function selectedDuration(state: LabState) {
   const a = state.assets.find((a) => a.id === state.selected);
   return a ? previewSpec(a.kind).duration : null;
+}
+
+function previewStatus(state: LabState) {
+  const a = state.assets.find((a) => a.id === state.selected);
+  if (!a) return '';
+  const spec = previewSpec(a.kind);
+  if (spec.kind === 'coal') return coalPreviewStatus(a, state);
+  if (spec.kind === 'crane') return craneStatus(state, a.id);
+  return spec.states.find((c) => c.value === state.previewValue)?.label ?? '';
 }

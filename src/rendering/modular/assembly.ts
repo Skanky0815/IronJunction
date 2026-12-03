@@ -12,13 +12,14 @@ export type Box = {
   size: Vec3;
   color: number;
 };
+export type Surface = { kind: 'surface'; points: Vec3[]; color: number };
 export type Part = {
   id: string;
   parent?: string;
   origin: Vec3;
   yaw?: number;
   drive?: string;
-  shapes: (Tube | Box)[];
+  shapes: (Tube | Box | Surface)[];
   anchors?: Record<string, Vec3>;
 };
 export type Assembly = { id: string; parts: Part[] };

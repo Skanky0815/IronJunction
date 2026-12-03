@@ -76,7 +76,15 @@ export function waterFillingAnchors(
   pose: Pose,
   parts?: Partial<Record<VehiclePartId, Pose>>,
 ) {
-  return (WATER_ANCHORS[model] ?? []).map((anchor) => {
+  return serviceAnchors(WATER_ANCHORS[model] ?? [], model, pose, parts);
+}
+export function serviceAnchors(
+  anchors: readonly ServiceAnchor[],
+  model: string,
+  pose: Pose,
+  parts?: Partial<Record<VehiclePartId, Pose>>,
+) {
+  return anchors.map((anchor) => {
     const p = anchorPose(model, anchor, pose, parts);
     return {
       ...anchor,

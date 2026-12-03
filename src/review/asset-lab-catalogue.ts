@@ -22,6 +22,23 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),
   crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
+  coal: {
+    label: 'Bekohlung · Kohlenbansen mit Handdrehkran',
+    prefix: 'B',
+    category: 'crane',
+  },
+  'coal-track': {
+    label: 'Gleis · Nachfüllgleis Bekohlung · Prüfstück',
+    prefix: 'A',
+    category: 'track',
+    object: { type: 'track', variant: 'straight' },
+  },
+  'coal-wagon': {
+    label: 'O-Wagen · Kohle-Nachschub',
+    prefix: 'O',
+    category: 'vehicle',
+    vehicle: () => ({ ...base['wagen-01'], cargo: 'Kohle', load: 10 }),
+  },
   t3: {
     label: 'T3',
     prefix: 'T',
@@ -76,8 +93,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
 };
 export type AssetKind = keyof typeof LAB_CATALOGUE;
 export const definition = (kind: AssetKind): Definition => LAB_CATALOGUE[kind];
-export const isCrane = (kind: AssetKind) =>
-  definition(kind).category === 'crane';
+export const isWaterCrane = (kind: AssetKind) => kind === 'crane';
 export const isRailVehicle = (kind: AssetKind) =>
   definition(kind).category === 'vehicle';
 export function labVehicle(kind: AssetKind) {

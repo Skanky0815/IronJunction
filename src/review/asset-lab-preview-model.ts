@@ -1,10 +1,17 @@
-import { definition, isCrane } from './asset-lab-catalogue';
+import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
-  'halt' | 'proceed' | 'diverging' | 'straight' | 'branch';
+  | 'halt'
+  | 'proceed'
+  | 'diverging'
+  | 'straight'
+  | 'branch'
+  | 'full'
+  | 'half'
+  | 'empty';
 type Choice = { value: PreviewValue; label: string };
 export type PreviewSpec = {
-  kind: 'crane' | 'signal' | 'switch' | 'none';
+  kind: 'coal' | 'crane' | 'signal' | 'switch' | 'none';
   title: string;
   duration: number | null;
   states: Choice[];
@@ -12,7 +19,8 @@ export type PreviewSpec = {
 export function previewSpec(kind: string): PreviewSpec {
   const d = definition(kind),
     object = d.object;
-  if (isCrane(kind))
+  if (kind === 'coal') return coalPreviewSpec();
+  if (isWaterCrane(kind))
     return {
       kind: 'crane',
       title: 'Wasserkran testen',
@@ -79,4 +87,17 @@ export function syncLabPreview(state: LabState) {
   }
   for (const id of Object.keys(state.previews))
     if (!state.assets.some((a) => a.id === id)) delete state.previews[id];
+}
+
+function coalPreviewSpec(): PreviewSpec {
+  return {
+    kind: 'coal',
+    title: 'Bekohlung testen',
+    duration: 30,
+    states: [
+      { value: 'full', label: 'Bansen voll' },
+      { value: 'half', label: 'Bansen halb voll' },
+      { value: 'empty', label: 'Bansen leer' },
+    ],
+  };
 }
