@@ -11,7 +11,7 @@ export class DisplayPool<T extends Container> {
     this.seen.add(id);
     const entry = this.entries.get(id);
     if (entry?.key === key) return entry.item;
-    entry?.item.destroy({ children: true });
+    entry?.item.destroy({ children: true, context: true });
     const item = create();
     this.layer.addChild(item);
     this.entries.set(id, { key, item });
@@ -21,7 +21,7 @@ export class DisplayPool<T extends Container> {
   sweep() {
     for (const [id, entry] of this.entries) {
       if (this.seen.has(id)) continue;
-      entry.item.destroy({ children: true });
+      entry.item.destroy({ children: true, context: true });
       this.entries.delete(id);
     }
     this.seen.clear();

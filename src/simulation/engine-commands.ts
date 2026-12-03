@@ -1,3 +1,4 @@
+import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
 import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
@@ -116,6 +117,7 @@ function createGlobalHandlers(): GlobalHandlers {
     releaseRoute,
     driveTo,
     driveToWaterCrane,
+    driveToCoalCrane,
     planMove,
     setRoute,
     startRoute,

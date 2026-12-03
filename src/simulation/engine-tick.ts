@@ -31,7 +31,6 @@ function finishService(s: GameState, c: Consist) {
       c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive')!
     ];
   const capacity = supplyCapacity(v);
-  if (c.service!.kind === 'coal') v.fuel = capacity.fuel;
   if (c.service!.kind === 'water') v.water = capacity.water;
   if (c.service!.kind === 'repair') v.condition = 100;
   delete c.service;

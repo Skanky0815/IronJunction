@@ -57,7 +57,7 @@ export type RouteOption = {
   points: { switchId: string; branch: string }[];
 };
 
-const BUFFERED_SIDINGS = ['depot', 'saw', 'mine'];
+const BUFFERED_SIDINGS = ['depot', 'shed', 'coal', 'saw', 'mine'];
 const ROUTE_END_TRACKS = [
   'g1',
   'g2',
@@ -66,6 +66,8 @@ const ROUTE_END_TRACKS = [
   'lead',
   'approachEast',
   'depot',
+  'shed',
+  'coal',
   'saw',
   'mine',
 ];
@@ -118,7 +120,7 @@ function collectOptions(
   options: RouteOption[],
 ) {
   const previous = path[path.length - 1];
-  for (const leg of transitions(network, previous, true)) {
+  for (const leg of transitions(network, previous, 'all')) {
     if (path.some((p) => p.edgeId === leg.edgeId)) continue;
     const next = [...path, leg];
     const destination = routeDestination(network, signal, leg);
@@ -166,7 +168,17 @@ function sortRoutes(network: GameState['network'], options: RouteOption[]) {
 export function routeEndDistance(network: GameState['network'], leg: Leg) {
   const marker = stopBoard(network, leg.edgeId, leg.direction);
   if (marker) return marker.position.distance;
-  const length = network.edges[leg.edgeId].geometry.length;
+  const edge = network.edges[leg.edgeId],
+    length = edge.geometry.length;
+  const node = leg.direction === 1 ? edge.to : edge.from;
+  const hand = network.switches.find((sw) => sw.nodeId === node && sw.hand);
+  if (hand) {
+    const clearance = network.turnouts.find((t) => t.switchId === hand.id)!
+      .clearance[leg.edgeId];
+    return leg.direction === 1
+      ? length - clearance - SIGNAL_STOP_DISTANCE
+      : clearance + SIGNAL_STOP_DISTANCE;
+  }
   return leg.direction === 1 ? length - 10 : 10;
 }
 

@@ -28,7 +28,7 @@ describe('Playwright-Ausgangsszenarien', () => {
   it('t3InEngineShed stellt die T3 allein am Lokschuppen ab', () => {
     const s = scenarios.t3InEngineShed(),
       c = parked(s);
-    expect(canService(s, c, 'coal')).toBeNull();
+    expect(canService(s, c, 'repair')).toBeNull();
     expect(s.vehicles['lok-01'].fuel).toBeLessThan(1000);
     expect(occupancy(s)).toHaveLength(7);
     expect(validateSave(structuredClone(s))).toEqual(s);

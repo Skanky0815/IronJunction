@@ -43,12 +43,13 @@ export const goodsWagons: WagonClass[] = [
     length: 8.8,
     weight: 8.5,
     capacity: 15,
-    loads: ['Schotter', 'Steine', 'Ziegel'],
+    loads: ['Schotter', 'Steine', 'Ziegel', 'Kohle'],
     cab: 'optional',
-    info: 'Verbandsbauart A1 für Steine, Ziegel und Schotter. Im Spiel holt er Schotter im Schotterwerk und bringt Rundholz zum Sägewerk.',
+    info: 'Verbandsbauart A1 für Steine, Ziegel und Schotter. Im Spiel holt er Schotter im Schotterwerk, bringt Rundholz zum Sägewerk und Kohle zum Bw.',
     goods: [
       { commodity: 'Schotter', amount: 15, duration: 90 },
       { commodity: 'Rundholz', amount: 12, duration: 120 },
+      { commodity: 'Kohle', amount: 15, duration: 150 },
     ],
   }),
   goods({
@@ -66,7 +67,10 @@ export const goodsWagons: WagonClass[] = [
     withCab: { length: 9.8, weight: 10.8, assumed: ['Eigengewicht'] },
     info: 'Verbandsbauart A10 mit 20 t Ladegewicht für Massengut, ab 1913 in über 200.000 Stück gebaut. Ab 1921 als Om bezeichnet.',
     assumed: ['Eigengewicht'],
-    goods: [{ commodity: 'Schotter', amount: 20, duration: 120 }],
+    goods: [
+      { commodity: 'Schotter', amount: 20, duration: 120 },
+      { commodity: 'Kohle', amount: 20, duration: 180 },
+    ],
   }),
   goods({
     key: 'ot',

@@ -27,8 +27,8 @@ export function startTimetable(s: GameState) {
 
 function parkShunterInShed(s: GameState) {
   const c = s.consists.find((x) => x.id === 'c1')!;
-  c.path = [{ edgeId: 'depot', direction: 1 }];
-  c.head = s.network.edges.depot.geometry.length - 20;
+  c.path = [{ edgeId: 'shed', direction: 1 }];
+  c.head = s.network.edges.shed.geometry.length - 20;
   c.status = 'Bereit · Lokschuppen';
 }
 

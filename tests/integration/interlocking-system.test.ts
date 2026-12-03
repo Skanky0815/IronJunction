@@ -30,7 +30,10 @@ it('konfiguriert Fw, Fo, Ai und Bw vollständig mit beliebig vielen zugeordneten
     signalIds.push(...config.signals.map((sig) => sig.id));
   }
   expect([...switchIds].sort()).toEqual(
-    s.network.switches.map((sw) => sw.id).sort(),
+    s.network.switches
+      .filter((sw) => !sw.hand)
+      .map((sw) => sw.id)
+      .sort(),
   );
   expect([...signalIds].sort()).toEqual(
     s.network.signals.map((sig) => sig.id).sort(),

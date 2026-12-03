@@ -23,9 +23,11 @@ const NODE_POINTS: Record<string, [number, number]> = {
   f: [1360, 350],
   saw: [1640, 180],
   mine: [1770, 540],
-  approach: [-740, 350],
+  approach: [-1200, 350],
   eastBoundary: [2600, 350],
   depot: [-320, 470],
+  shed: [-560, 470],
+  coal: [-500, 484],
 };
 
 const STATION_EDGES: EdgeSpec[] = [
@@ -128,6 +130,13 @@ function addWesternEdges(network: Network) {
     line({ x: -230, y: 470 }, { x: -320, y: 470 }),
   ]);
   network.edges.depot.speedLimit = 2;
+  addEdge(network, ['shed', 'Bw · Lokschuppen und Bekohlung', 'depot', 'shed']);
+  addEdge(network, ['coal', 'Bw · Kohle-Nachfüllgleis', 'depot', 'coal']);
+  network.edges.coal.geometry = composite([
+    ...parallelOffset({ x: -320, y: 470 }, Math.PI, 110, -14),
+    line({ x: -430, y: 484 }, { x: -500, y: 484 }),
+  ]);
+  network.edges.shed.speedLimit = network.edges.coal.speedLimit = 2;
 }
 
 function reverseCurve(x: number, y: number) {

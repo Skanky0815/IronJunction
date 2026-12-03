@@ -24,7 +24,7 @@ test('fill water at the Bw crane', async ({ page }) => {
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await openDepotService(page);
   await expect(
-    page.getByRole('button', { name: 'Bekohlen · 30 s', exact: true }),
+    page.getByRole('button', { name: 'Bekohlen', exact: true }),
   ).toBeDisabled();
   await page
     .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
@@ -49,12 +49,14 @@ test('offer the engine shed as a drive goal for the shunting locomotive', async 
     page.getByRole('button', { name: 'Fahrziel Lokschuppen', exact: true }),
   ).toBeEnabled();
   await expect(
-    page.getByRole('button', { name: 'Bekohlen · 30 s', exact: true }),
+    page.getByRole('button', { name: 'Bekohlen', exact: true }),
   ).toBeDisabled();
 });
 
-test('coal the stopped locomotive in the engine shed', async ({ page }) => {
-  await loadScenario(page, 't3InEngineShed');
+test('coal the stopped locomotive at the Bw coaling crane', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3AtCoaling');
   await selectVehicle(page, T3);
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await openDepotService(page);
@@ -62,9 +64,7 @@ test('coal the stopped locomotive in the engine shed', async ({ page }) => {
     page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
   ).toBeDisabled();
 
-  await page
-    .getByRole('button', { name: 'Bekohlen · 30 s', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Bekohlen', exact: true }).click();
   await expect(page.locator('.order-status')).toContainText('Bekohlung');
   await expect(page.locator('.order-status')).toContainText(
     'Lokdienst abgeschlossen',

@@ -1,3 +1,4 @@
+import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
 import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import { yard } from '../helpers/yard';
 import { describe, expect, it } from 'vitest';
@@ -139,15 +140,15 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',
-      edgeId: 'depot',
-      distance: s.network.edges.depot.geometry.length - 20,
+      edgeId: 'shed',
+      distance: s.network.edges.shed.geometry.length - 20,
     });
     expect(s.reservations[0].switches.some((l) => l.switchId === 'W07')).toBe(
       true,
     );
     expect(signalAspect(s, 'SpDw')).toBe('proceed');
     finish(s);
-    expect(canService(s, s.consists[0])).toBeNull();
+    expect(canService(s, s.consists[0], 'repair')).toBeNull();
     expect(occupancy(s)).toHaveLength(7);
     expect(validateSave(s)).toEqual(s);
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
@@ -164,10 +165,10 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
   it('bietet Wasser im Lokschuppen ohne passenden Krananschluss nicht an', () => {
     const s = createWorld(),
       c = s.consists[0];
-    c.path = [{ edgeId: 'depot', direction: 1 }];
-    c.head = s.network.edges.depot.geometry.length - 20;
+    c.path = [{ edgeId: 'shed', direction: 1 }];
+    c.head = s.network.edges.shed.geometry.length - 20;
     const water = s.vehicles['lok-01'].water;
-    expect(canService(s, c, 'coal')).toBeNull();
+    expect(canService(s, c, 'coal')).not.toBeNull();
     expect(canService(s, c, 'repair')).toBeNull();
     expect(canService(s, c, 'water')).toContain('Wasserkran');
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
@@ -182,10 +183,14 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
         v = s.vehicles['lok-01'];
       applyCommand(s, { type: 'service', consistId: c.id, kind });
       expect(c.service).toBeUndefined();
-      c.path = [{ edgeId: 'depot', direction: 1 }];
-      c.head = s.network.edges.depot.geometry.length - 20;
+      c.path = [{ edgeId: 'shed', direction: 1 }];
+      c.head = s.network.edges.shed.geometry.length - 20;
+      if (kind === 'coal') {
+        c.head = 100;
+        c.head = coalCraneGoal(s, v.id, 'bw')!.distance;
+      }
       if (kind === 'water') {
-        c.head = s.network.edges.depot.geometry.length - 110;
+        c.head = s.network.edges.shed.geometry.length - 110;
         c.head = waterCraneGoal(s, v.id, 'depot')!.distance;
       }
       v.fuel = 100;
@@ -194,9 +199,10 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       applyCommand(s, { type: 'service', consistId: c.id, kind });
       const head = c.head;
       for (let i = 0; i < 100; i++) tick(s);
-      expect(c.service!.remaining).toBeLessThan(SERVICE_DURATION[kind]);
-      if (kind === 'coal')
-        expect(v.fuel).toBeCloseTo(100 + ((1900 - 100) * 5) / 30, 7);
+      expect(c.service!.remaining).toBeLessThan(
+        c.service!.coal?.duration ?? SERVICE_DURATION[kind],
+      );
+      if (kind === 'coal') expect(v.fuel).toBe(100);
       if (kind === 'water')
         expect(v.water).toBeCloseTo(200 + ((5000 - 200) * 2) / 37, 7);
       if (kind === 'repair') expect(v.condition).toBe(50);
@@ -204,7 +210,7 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       applyCommand(s, { type: 'reverse', consistId: c.id });
       expect(c.head).toBe(head);
       const loaded = validateSave(s);
-      for (let i = 0; i < 2500; i++) {
+      for (let i = 0; i < 6000; i++) {
         tick(s);
         tick(loaded);
       }
@@ -212,12 +218,12 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       expect(c.service).toBeUndefined();
       expect(
         kind === 'coal' ? v.fuel : kind === 'water' ? v.water : v.condition,
-      ).toBe(kind === 'coal' ? 1900 : kind === 'water' ? 5000 : 100);
+      ).toBeCloseTo(kind === 'coal' ? 1900 : kind === 'water' ? 5000 : 100, 7);
       const bad = structuredClone(s);
       bad.consists[0].service = { kind, remaining: 10 };
       bad.consists[0].path = [{ edgeId: 'west', direction: 1 }];
       bad.consists[0].head = 160;
-      expect(() => validateSave(bad)).toThrow('Lokdienst');
+      expect(() => validateSave(bad)).toThrow(/Lokdienst|Kohledienst/);
     },
   );
 });

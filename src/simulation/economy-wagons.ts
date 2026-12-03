@@ -34,7 +34,7 @@ export function orderDestination(o: CargoOrder) {
     return o.operation === 'load' ? industry(o.to).name : 'Lindenau';
   if (o.phase === 'ready')
     return o.operation === 'load' ? `${industry(o.to).name} · Übergabe` : null;
-  return industry(o.site === 'mine' ? 'mine' : 'saw').name;
+  return industry(o.site === 'coal' ? 'bw' : o.site).name;
 }
 
 export function syncCargoVehicle(v: Vehicle, o: CargoOrder | null) {

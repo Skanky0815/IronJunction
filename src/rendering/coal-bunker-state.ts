@@ -1,3 +1,4 @@
+import { COAL_POUR } from '../simulation/coal-service';
 import type { Vec3 } from './modular/assembly';
 import { COAL_CRANE_REACH } from './coal-bunker-model';
 export const COAL_CYCLE_DURATION = 30;
@@ -74,8 +75,8 @@ function movingFrame(t: number, target: Vec3): CoalFrame {
     angle: REST_ANGLE + delta * swing,
     bucketZ,
     tilt,
-    loaded: t < 21.5,
-    pouring: phase === 'pour' && tilt > 0.8 && t < 21.5,
+    loaded: t < COAL_POUR.end,
+    pouring: phase === 'pour' && t >= COAL_POUR.start && t < COAL_POUR.end,
     target,
   };
 }

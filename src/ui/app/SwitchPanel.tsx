@@ -104,7 +104,9 @@ function SwitchControl({ ctx, sw }: Props) {
 export function SwitchPanel({ ctx, sw }: Props) {
   return (
     <div className="panel-content">
-      <span className="type-pill">WEICHENINSPEKTOR</span>
+      <span className="type-pill">
+        {sw.hand ? 'HANDWEICHE' : 'WEICHENINSPEKTOR'}
+      </span>
       <h2>Weiche {sw.id}</h2>
       <p className="panel-description">
         Stamm ↔ aktiver Zweig. Direkte Fahrten zwischen den Zweigen sind

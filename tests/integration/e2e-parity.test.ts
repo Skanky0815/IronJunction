@@ -227,7 +227,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(lok.water).toBe(5000);
   });
 
-  it('erreicht den Lokschuppen über W07 per Fahrziel und bekohlt erst die stehende Lok', () => {
+  it('erreicht die Bekohlung über W07/W10 per Fahrziel und bekohlt erst die stehende Lok', () => {
     const s = createWorld(),
       c = s.consists[0],
       lok = s.vehicles['lok-01'];
@@ -238,10 +238,9 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(switchState(s, 'W07')).toBe('depot');
     applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
     applyCommand(s, {
-      type: 'driveTo',
-      consistId: c.id,
-      edgeId: 'depot',
-      distance: s.network.edges.depot.geometry.length - 20,
+      type: 'driveToCoalCrane',
+      vehicleId: lok.id,
+      craneId: 'bw',
     });
     expect(s.reservations[0].switches).toContainEqual(
       expect.objectContaining({ switchId: 'W07', branch: 'depot' }),
@@ -258,7 +257,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(c.status).toBe('Bekohlung');
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');
-    expect(lok.fuel).toBe(1900);
+    expect(lok.fuel).toBeCloseTo(1900, 7);
   });
 
   it('stellt Weichen automatisch, holt die offenen Wagen, lädt sie im Schotterwerk auf 15/15 t und bleibt speicherbar', () => {

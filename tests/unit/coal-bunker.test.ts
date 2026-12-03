@@ -7,6 +7,20 @@ import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 const target = { x: 0, y: 4.2, z: 2.65 };
 
 describe('coaling prototype geometry', () => {
+  it('paints the floor before every coal surface so it cannot cut teeth into the heap', () => {
+    for (const fill of [0.2, 0.5, 1]) {
+      const parts = coalBunkerParts(coalTimeline(null, target, fill), fill);
+      for (const angle of [0, Math.PI / 4, Math.PI]) {
+        const faces = assemblyFaces(
+          parts.map((p) => ({ ...p, angle: p.angle + angle })),
+        );
+        const lastFloor = faces.findLastIndex((face) => face.underlay);
+        const firstCoal = faces.findIndex((face) => face.material === 'coal');
+        expect(lastFloor).toBeGreaterThanOrEqual(0);
+        expect(firstCoal).toBeGreaterThan(lastFloor);
+      }
+    }
+  });
   it('keeps hoist, bucket and outlet attached through a complete cycle', () => {
     let previous = coalTimeline(0, target, 1);
     for (let t = 0; t <= 30; t += 0.05) {

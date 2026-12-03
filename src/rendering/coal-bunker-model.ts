@@ -30,8 +30,8 @@ function bunkerParts(fill: number): Part[] {
       parent: 'bansen',
       origin: point(),
       shapes: [
-        ...coalPile(-7.75, -6.2, 3, 4.4, 1.2 * fill),
-        ...coalPile(-4.25, -6.2, 2.8, 4.4, 1.2 * fill),
+        ...coalPile(-7.75, -6.2, 3, 4.4, fill),
+        ...coalPile(-4.25, -6.2, 2.8, 4.4, fill),
       ],
     },
     STAGE,

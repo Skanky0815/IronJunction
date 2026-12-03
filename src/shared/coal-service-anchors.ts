@@ -35,3 +35,18 @@ export function coalFillingAnchors(
 ) {
   return serviceAnchors(COAL_ANCHORS[model] ?? [], model, pose, parts);
 }
+
+export function nearestCoalAnchor(
+  model: string,
+  pose: Pose,
+  target: { x: number; y: number },
+  parts?: Partial<Record<VehiclePartId, Pose>>,
+) {
+  return (
+    coalFillingAnchors(model, pose, parts).sort(
+      (a, b) =>
+        Math.hypot(a.position.x - target.x, a.position.y - target.y) -
+        Math.hypot(b.position.x - target.x, b.position.y - target.y),
+    )[0] ?? null
+  );
+}

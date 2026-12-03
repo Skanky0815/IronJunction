@@ -53,8 +53,8 @@ function Kpis({ state, id }: Props) {
     <div className="kpi-row">
       <Tile
         label="Zustand"
-        value={productionLabels[industryState(state, id).recipes[0].status]}
-        note={config.recipes[0].name}
+        value={industryStatus(state, id)}
+        note={config.recipes[0]?.name ?? 'Kohle für Lokomotiven'}
       />
       <Tile
         label="Arbeitszeit"
@@ -218,4 +218,9 @@ export function IndustryDialog({
       <TransportTable state={state} id={id} />
     </Dialog>
   );
+}
+
+function industryStatus(state: GameState, id: IndustryId) {
+  const run = industryState(state, id).recipes[0];
+  return run ? productionLabels[run.status] : 'Versorgungsstand';
 }

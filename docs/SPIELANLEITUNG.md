@@ -20,7 +20,7 @@ Der aktuelle Stand ist ein spielbarer Prototyp. Die Bedienung der Stellwerke im 
 
 ## Bahnhof Falkenried
 
-Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stellbare Weichen, vier örtliche Hebelstellwerke, zwei Industrieanschlüsse, eine erreichbare Lokstation mit Reparatur, Kohle und Wasser, eine preußische T3 und sechs kurze offene/gedeckte Güterwagen der Zeit um 1920. Eine G8.1 kann zusätzlich mit sechs Wagen aus Lindenau angefordert werden. Güterwagen bleiben einzeln mit stabiler Identität erhalten.
+Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, zehn stellbare Weichen, vier örtliche Hebelstellwerke, zwei Industrieanschlüsse, eine erreichbare Lokstation mit Reparatur, Kohle und Wasser, eine preußische T3 und sechs kurze offene/gedeckte Güterwagen der Zeit um 1920. Eine G8.1 kann zusätzlich mit sechs Wagen aus Lindenau angefordert werden. Güterwagen bleiben einzeln mit stabiler Identität erhalten.
 
 ### Gleise
 
@@ -37,8 +37,8 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 
 ### Lokstation (Bw)
 
-- Hinter der gebogenen Zufahrt besitzt das Bw 90 m gerades Gleis.
-- Schuppen, Untersuchungsbereich, Bekohlung und Wasser stehen an diesem geraden Abschnitt; die letzten 60 m für Lokdienste liegen vollständig auf der Geraden.
+- Hinter der gebogenen Zufahrt führt die Handweiche W10 zum geraden Schuppengleis oder zum parallelen Kohle-Nachfüllgleis.
+- Bekohlung und Wasserkran stehen vor dem Schuppen. Die letzten 60 m des Schuppengleises dienen der Reparatur; die Kohlewagen stehen zum Entladen in einer begrenzten Zone neben dem Bansen.
 
 ### Stellwerksgebäude
 
@@ -170,7 +170,8 @@ Geschwindigkeiten:
 
 - **Lokdienst · Reparatur und Versorgung** im Lokinspektor öffnen. „Lokstation zeigen“ vergrößert den Schuppen.
 - Von der Westzufahrt Richtung wechseln und W07 auf Lokschuppen stellen; „Fahrziel Lokschuppen“ merkt den Versorgungsstand vor.
-- Nach Ankunft und Auflösung der Fahrstraße sind Bekohlung (30 s), Wasser (45 s) und Reparatur (120 s Betriebszeit) möglich. Die Lok muss für Kohle und Reparatur allein in den letzten 60 m stehen.
+- Reparatur (120 s) gibt es für eine einzelne stehende Lok in den letzten 60 m des Schuppengleises. Die Handweiche W10 vor Ort auf Schuppen oder Kohle-Nachfüllgleis stellen; sie wird auch im automatischen Stellwerksmodus nicht fernbedient.
+- Zum Bekohlen die einzelne Lok auswählen und den Kohlekran anklicken oder „Fahrziel Bekohlung“ wählen. Nach Ankunft „Bekohlen“ starten. Der Kran übergibt bis zu 250 kg pro 30-s-Hunt-Zyklus; bei knappem Vorrat gibt es nur die verfügbare Menge. Der 20-t-Bansen startet mit 8 t. Die Betriebsübersicht zeigt Bestand und Lieferaufträge. Kohlewagen auf dem Nachfüllgleis vollständig neben dem Bansen aufstellen und „Ladearbeiten starten“; Wagenladung und Bansenvorrat werden mengengetreu übertragen.
 - Wasserkran vor dem Bw-Schuppen: Eine einzelne Lok auswählen und den Kran anklicken. Die Anfahrt richtet die Wasserluke am Auslauf aus; danach „Wasser fassen“ starten. T3, T11 und G8.1 haben vorläufige Füllanker. Der Bahnsteigkran wurde entfernt.
 - Pause hält die Dienste an.
 
@@ -275,7 +276,7 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 - Pause, Betriebszeit und 1×/2×/4×/8× stehen oben rechts neben Handbuch. „Log“ öffnet das Betriebsprotokoll.
 - Speichern und Laden unter Optionen → Spielstand. Speichern/Laden nutzt einen IndexedDB-Platz im aktuellen Browser und Origin. Privatmodus, Browserdatenlöschung oder ein anderer Port können den Zugriff verändern. Die Onlinefassung und die lokale Vorschau haben getrennte Speicherplätze.
-- Spielstände verwenden Format v34 mit Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
+- Spielstände verwenden Format v35 mit Stellwerksmodus, Warenwirtschaft, Wagenaufträgen, Ladungsmassen, Betriebsarten, Wasser, laufenden Lokdiensten, vorbereiteten Fahrstraßen, laufenden Fahraufträgen, Gleismarkern, Streckenblöcken, Blockstellen und vorgemerkten Zielen nach Richtungswechsel. Es wird nur das aktuelle Format geladen; ältere Spielstände werden abgewiesen.
 
 ## Tastatur
 

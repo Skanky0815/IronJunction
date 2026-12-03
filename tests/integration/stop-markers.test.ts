@@ -35,7 +35,8 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
       'H-Strecke-W',
       'Ra-O',
       'Ra-W',
-      'Sh-depot',
+      'Sh-shed',
+      'Sh-coal',
       'Sh-mine',
       'Sh-saw',
     ].sort(),
@@ -113,11 +114,11 @@ it('hält jede Fahrt vor der Prellbock-Haltscheibe', () => {
     c = s.consists[0];
   applyCommand(s, { type: 'reverse', consistId: c.id });
   applyCommand(s, { type: 'switch', switchId: 'W07' });
-  const marker = stopBoard(s.network, 'depot', 1, ['bufferStop'])!;
+  const marker = stopBoard(s.network, 'shed', 1, ['bufferStop'])!;
   applyCommand(s, {
     type: 'move',
     consistId: c.id,
-    edgeId: 'depot',
+    edgeId: 'shed',
     distance: marker.position.distance + 5,
   });
   expect(c.target).toBeNull();
@@ -125,7 +126,7 @@ it('hält jede Fahrt vor der Prellbock-Haltscheibe', () => {
   applyCommand(s, {
     type: 'move',
     consistId: c.id,
-    edgeId: 'depot',
+    edgeId: 'shed',
     distance: marker.position.distance,
   });
   run(s);
@@ -154,15 +155,15 @@ it.each([3e-5, 5])(
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'reverse', consistId: c.id });
     applyCommand(s, { type: 'switch', switchId: 'W07' });
-    const marker = stopBoard(s.network, 'depot', 1, ['bufferStop'])!;
+    const marker = stopBoard(s.network, 'shed', 1, ['bufferStop'])!;
     applyCommand(s, {
       type: 'driveTo',
       consistId: c.id,
-      edgeId: 'depot',
+      edgeId: 'shed',
       distance: marker.position.distance + overshoot,
     });
     expect(c.journey).toEqual({
-      edgeId: 'depot',
+      edgeId: 'shed',
       distance: expect.closeTo(marker.position.distance, 6),
     });
     expect(s.events.map((e) => e.message).join(' ')).toContain(

@@ -18,6 +18,8 @@ export const shortTrack = (id: string) =>
         lead: 'West',
         approachEast: 'Ost',
         depot: 'Bw',
+        shed: 'Schuppen',
+        coal: 'Kohle',
         saw: 'Säge',
         mine: 'Werk',
       }[id] ?? id);

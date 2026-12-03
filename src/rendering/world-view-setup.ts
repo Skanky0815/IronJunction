@@ -1,3 +1,4 @@
+import { loadCoalMaterials } from './coal-materials';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { loadForestArtwork } from './forest-art';
 import { loadTreeArtwork } from './tree-art';
@@ -25,17 +26,18 @@ const loadedCount = (artwork: object) =>
 export async function loadWorldArtwork(
   element: HTMLDivElement,
 ): Promise<WorldArtwork> {
-  const [vehicles, scenery, trees, forests] = await Promise.all([
+  const [vehicles, scenery, trees, forests, coal] = await Promise.all([
     loadVehicleArtwork(),
     loadSceneryArtwork(),
     loadTreeArtwork(),
     loadForestArtwork(),
+    loadCoalMaterials(),
   ]);
   element.dataset.sceneryArtCount = loadedCount(scenery);
   element.dataset.vehicleArt = vehicles ? 'ready' : 'fallback';
   element.dataset.forestArtCount = loadedCount(forests);
   element.dataset.treeArtCount = loadedCount(trees);
-  return { vehicles, scenery, trees, forests };
+  return { vehicles, scenery, trees, forests, coal };
 }
 
 function newSceneLayers(): SceneLayers {

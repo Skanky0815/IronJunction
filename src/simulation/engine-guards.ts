@@ -1,7 +1,7 @@
 import type { Consist, GameState, Leg } from '../shared/types';
 import { cargoBusy } from './cargo';
 
-const SHUNTING_ONLY_EDGES = ['depot', 'saw', 'mine', 'works'];
+const SHUNTING_ONLY_EDGES = ['depot', 'shed', 'coal', 'saw', 'mine', 'works'];
 export type Goal = { edgeId: string; distance: number };
 export function usesShuntingOnlyTrack(legs: Leg[]) {
   return legs.some((l) => SHUNTING_ONLY_EDGES.includes(l.edgeId));

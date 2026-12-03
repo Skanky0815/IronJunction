@@ -1,0 +1,75 @@
+import type {
+  GameState,
+  ServiceId,
+  ServiceKind,
+  MovementMode,
+  ThroughServiceId,
+} from './types';
+export type Command =
+  | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
+  | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
+  | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
+  | { type: 'driveTo'; consistId: string; edgeId: string; distance: number }
+  | { type: 'prepareRoute'; signalId: string; edgeId: string; distance: number }
+  | { type: 'releasePreparedRoute'; routeId: string }
+  | { type: 'speed'; speed: number }
+  | { type: 'pause' }
+  | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
+  | { type: 'blockPostMode'; postId: string; automatic: boolean }
+  | {
+      type: 'requestLinePermission';
+      lineId: 'west' | 'east';
+      direction: 'inbound' | 'outbound';
+    }
+  | { type: 'cargo'; consistId: string }
+  | { type: 'cancelTransport'; transportId: string }
+  | { type: 'requestFreight'; locomotiveModel?: string }
+  | { type: 'assignLocomotive'; service: ServiceId; model: string }
+  | { type: 'givePrecedence'; service: ServiceId }
+  | { type: 'stampTrain'; service: ServiceId; number: number }
+  | { type: 'freightSchedule'; enabled: boolean; interval: number }
+  | {
+      type: 'passengerSchedule';
+      enabled: boolean;
+      interval: number;
+      locomotiveModel?: string;
+    }
+  | {
+      type: 'throughSchedule';
+      service: ThroughServiceId;
+      enabled: boolean;
+      interval: number;
+      locomotiveModel?: string;
+    }
+  | { type: 'readyFreight'; consistId: string }
+  | { type: 'movementMode'; consistId: string; mode: MovementMode }
+  | { type: 'service'; consistId: string; kind: ServiceKind }
+  | { type: 'move'; consistId: string; edgeId: string; distance: number }
+  | { type: 'stop'; consistId: string }
+  | { type: 'reverse'; consistId: string }
+  | { type: 'couple'; consistId: string }
+  | { type: 'split'; consistId: string; after: number }
+  | { type: 'switch'; switchId: string }
+  | { type: 'signal'; signalId: string; enabled: boolean }
+  | { type: 'releaseRoute'; routeId: string }
+  | { type: 'planMove'; consistId: string; edgeId: string; distance: number }
+  | { type: 'setRoute'; consistId: string }
+  | { type: 'startRoute'; routeId: string };
+export type WorkerRequest =
+  | { type: 'command'; command: Command }
+  | { type: 'load'; state: unknown }
+  | { type: 'start'; fixedTimetable: boolean }
+  | { type: 'snapshot' };
+export type WorkerResponse =
+  { type: 'snapshot'; state: GameState } | { type: 'error'; message: string };
+export type Selection = {
+  kind:
+    | 'vehicle'
+    | 'track'
+    | 'switch'
+    | 'interlocking'
+    | 'crossing'
+    | 'signal'
+    | 'industry';
+  id: string;
+} | null;

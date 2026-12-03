@@ -1,3 +1,4 @@
+import { clickCoaling, hoverCoaling } from './world-view-coal-pointer';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsPartArtwork } from './vehicle-part-art';
 import { clickWaterCrane, hoverWaterCrane } from './world-view-crane-pointer';
@@ -25,7 +26,10 @@ export function attachPointerInput(ctx: WorldContext, camera: Camera) {
   });
   app.canvas.addEventListener('pointermove', (e: PointerEvent) => {
     dragCamera(drag, camera, e);
-    if (!drag.dragged) hoverWaterCrane(ctx, camera, e);
+    if (!drag.dragged) {
+      hoverWaterCrane(ctx, camera, e);
+      hoverCoaling(ctx, camera, e);
+    }
   });
   app.canvas.addEventListener('pointerup', (e: PointerEvent) => {
     if (!drag.down) return;
@@ -73,7 +77,7 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
     };
   const props = ctx.props.current,
     s = props.state;
-  if (clickWaterCrane(ctx, p, scale)) return;
+  if (clickWaterCrane(ctx, p, scale) || clickCoaling(ctx, p)) return;
   const hit = Object.values(s.network.edges)
     .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
     .sort((a, b) => a.separation - b.separation)[0];

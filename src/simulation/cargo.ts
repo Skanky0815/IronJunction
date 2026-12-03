@@ -1,3 +1,4 @@
+import { coalDeliveryZone } from './coal-sites';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { syncCargoVehicle } from './economy-wagons';
@@ -26,11 +27,14 @@ function stationary(s: GameState, c: Consist | undefined) {
 function inZone(s: GameState, o: CargoOrder) {
   const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId),
     length = s.network.edges[o.site].geometry.length;
+  const zone =
+    o.site === 'coal'
+      ? coalDeliveryZone(s.network)
+      : { low: length - 120, high: length - 2 };
   return (
     !!parts.length &&
     parts.every(
-      (p) =>
-        p.edgeId === o.site && p.low >= length - 120 && p.high <= length - 2,
+      (p) => p.edgeId === o.site && p.low >= zone.low && p.high <= zone.high,
     )
   );
 }
@@ -48,6 +52,8 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (o.phase === 'working') return 'Ladearbeiten laufen bereits.';
   const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId));
   if (!stationary(s, c)) return 'Anhalten und Fahrstraße auflösen.';
+  if (!inZone(s, o) && o.site === 'coal')
+    return 'Kohlewagen vollständig in der Entladezone neben dem Bansen abstellen.';
   if (!inZone(s, o))
     return `Wagen vollständig am ${siteIndustry(o.site).name} in der Ladezone abstellen (letzte 120 m, 2 m vor Gleisende frei).`;
   return null;

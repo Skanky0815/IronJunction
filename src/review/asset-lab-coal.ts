@@ -1,4 +1,3 @@
-import type { MaterialPalette } from '../rendering/coal-materials';
 import type { PlacedPart } from '../rendering/modular/assembly';
 import type { CoalFrame } from '../rendering/coal-bunker-state';
 import { Graphics } from 'pixi.js';
@@ -8,8 +7,8 @@ import { isRailVehicle, labVehicle } from './asset-lab-catalogue';
 import { objectPreview } from './asset-lab-preview-model';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { coalTimeline } from '../rendering/coal-bunker-state';
-import { coalBunkerParts } from '../rendering/coal-bunker-model';
-import { paintAssemblyParts as paintCraneParts } from '../rendering/modular/drawing';
+import { coalGround } from '../rendering/ground-fringe';
+import { paintCoalInstallation } from '../rendering/coal-bunker-drawing';
 import {
   assemblyAnchor,
   project,
@@ -58,35 +57,27 @@ export function coalPreviewStatus(a: LabAsset, state: LabState) {
 }
 export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
   const { frame, fill } = labCoalFrame(a, state);
-  const parts = coalBunkerParts(frame, fill).map((p) => ({
-    ...p,
-    position: transform(p.position, point(), a.angle),
-    angle: p.angle + a.angle,
-  }));
   const base = new Graphics(),
     head = new Graphics(),
     marks = new Graphics();
-  const overhead = ['jib', 'rope', 'hunt'];
-  paintCoalParts(
+  const ground = coalGround(a.angle);
+  const parts = paintCoalInstallation(
     base,
-    parts.filter((p) => !overhead.includes(p.id)),
-    view.coalMaterials,
-  );
-  paintCoalParts(
     head,
-    parts.filter((p) => overhead.includes(p.id)),
+    frame,
+    fill,
+    a.angle,
     view.coalMaterials,
   );
-  coalDetails(head, marks, parts, frame, a.angle, state.anchors);
-  for (const g of [base, head, marks]) g.position.set(a.x, a.y);
-  view.below.addChild(base);
+  coalDetails(marks, parts, frame, a.angle, state.anchors);
+  for (const g of [ground, base, head, marks]) g.position.set(a.x, a.y);
+  view.below.addChild(ground, base);
   view.above.addChild(head);
   view.marks.addChild(marks);
   view.hits.set(a.id, base);
 }
 
 function coalDetails(
-  head: Graphics,
   marks: Graphics,
   parts: PlacedPart[],
   frame: CoalFrame,
@@ -95,14 +86,6 @@ function coalDetails(
 ) {
   const target = frame.target ? transform(frame.target, point(), angle) : null;
   const outlet = assemblyAnchor(parts, 'hunt', 'outlet');
-  if (frame.pouring && outlet && target) {
-    const p = project(outlet),
-      q = project({ ...outlet, z: target.z });
-    head
-      .moveTo(p.x, p.y)
-      .lineTo(q.x, q.y)
-      .stroke({ color: 0x30362e, width: 0.14 });
-  }
   if (anchors && target) {
     const q = project(target);
     marks.circle(q.x, q.y, 0.15).stroke({ color: 0xc99742, width: 0.04 });
@@ -111,12 +94,4 @@ function coalDetails(
       marks.circle(p.x, p.y, 0.1).stroke({ color: 0x4f8190, width: 0.03 });
     }
   }
-}
-
-function paintCoalParts(
-  g: Graphics,
-  parts: PlacedPart[],
-  materials: MaterialPalette,
-) {
-  paintCraneParts(g, parts, true, materials, true);
 }

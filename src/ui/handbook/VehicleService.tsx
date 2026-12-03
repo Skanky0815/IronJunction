@@ -4,12 +4,12 @@ export function ServiceSection() {
   return (
     <Section title="Lokdienst">
       <p>
-        Unter „Lokdienst · Reparatur und Versorgung“: „Bekohlen · 30 s“ und
-        „Reparieren · 120 s“ nur für die einzelne Lok im Lokschuppen, „Wasser
-        fassen · 45 s“ nur am Wasserkran vor dem Bw-Schuppen. Zum genauen
-        Aufstellen eine Lok auswählen und den Wasserkran anklicken. Lokdienste
-        gibt es nur im Stillstand ohne Fahrstraße; die Lok bewegt sich
-        währenddessen nicht.
+        „Bekohlen“ gibt es für die einzelne Lok passend am Bekohlungskran,
+        „Wasser fassen · 45 s“ am Wasserkran und „Reparieren · 120 s“ im
+        Lokschuppen. Zum genauen Aufstellen eine Lok auswählen und den passenden
+        Kran anklicken. Der Kohlekran füllt in Hunt-Zyklen aus dem endlichen
+        Bansenvorrat; fehlt Kohle, offene Kohlewagen auf dem Nachfüllgleis
+        entladen. Lokdienste erfordern Stillstand ohne Fahrstraße.
       </p>
     </Section>
   );
@@ -20,9 +20,9 @@ export function CargoSection() {
     <Section title="Wagen beladen und abholen">
       <p>
         Jeder Wagen hat einen Auftrag (Reiter „Aufträge“). Wagen vollständig in
-        die passende Ladezone von Säge oder Schotterwerk stellen, anhalten,
-        Fahrstraße auflösen und „Ladearbeiten starten“. Während der Ladearbeit
-        sind Bewegen, Kuppeln und Trennen gesperrt.
+        die passende Ladezone am Sägewerk, Schotterwerk oder Kohlenbansen
+        stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten starten“.
+        Während der Ladearbeit sind Bewegen, Kuppeln und Trennen gesperrt.
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand

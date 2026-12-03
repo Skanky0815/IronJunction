@@ -213,7 +213,23 @@ export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
         .stroke({ color: 0xf7f0d7, width: 0.35 });
     else g.rect(p.x - 0.35, p.y - 1, 0.7, 2).fill(0xf7f0d7);
     g.circle(p.x + 1.9, p.y, 0.3).fill(0xf7f0d7);
+    if (sw.hand) drawHandLever(g, p, reversed);
     if (switchLockReason(s, sw.id))
       g.circle(p.x + 2, p.y + 2, 0.5).fill(0xc29d52);
   }
+}
+
+function drawHandLever(
+  g: Graphics,
+  p: { x: number; y: number },
+  reversed: boolean,
+) {
+  const end = p.x + (reversed ? 4.1 : 2.8);
+  g.moveTo(p.x + 3.4, p.y + 1.8)
+    .lineTo(end, p.y + 0.1)
+    .stroke({ color: 0x333b32, width: 0.12 });
+  g.circle(end, p.y + 0.1, 0.28).fill(0xc9c5b3);
+  g.moveTo(p.x + 2.8, p.y + 1.8)
+    .lineTo(p.x + 4.1, p.y + 1.8)
+    .stroke({ color: 0x696b5d, width: 0.18 });
 }

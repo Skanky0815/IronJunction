@@ -1,3 +1,4 @@
+import { planCoalService } from './coal-service';
 import type { Consist, GameState } from '../shared/types';
 import { startCargo } from './cargo';
 import { readyFreight } from './freight';
@@ -57,8 +58,17 @@ export function startService(
     kind: command.kind,
     remaining: SERVICE_DURATION[command.kind],
   };
+  if (command.kind === 'coal') {
+    c.service.coal = planCoalService(s, c);
+    c.service.remaining = c.service.coal.duration;
+  }
   c.status = SERVICE_STATUS[command.kind];
-  const place = command.kind === 'water' ? 'am Wasserstand' : 'im Lokschuppen';
+  const place =
+    command.kind === 'water'
+      ? 'am Wasserstand'
+      : command.kind === 'coal'
+        ? 'am Bekohlungskran'
+        : 'im Lokschuppen';
   emit(s, `${c.status} ${place} begonnen.`);
 }
 function settleStop(s: GameState, c: Consist, continuous: boolean) {

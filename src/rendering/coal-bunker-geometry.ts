@@ -89,20 +89,19 @@ export function huntSurfaces(tilt: number, loaded: boolean): Surface[] {
 }
 
 function pileTop(x: number, y: number, w: number, d: number, height: number) {
-  return (i: number, j: number) =>
-    point(
-      x + (i * w) / 20,
-      y + (j * d) / 14,
-      0.18 +
-        height *
-          (0.08 +
-            0.9 *
-              Math.pow(
-                Math.sin((i * Math.PI) / 20) * Math.sin((j * Math.PI) / 14),
-                0.65,
-              ) *
-              (0.92 + 0.08 * Math.sin(i * 0.65 + j * 0.9))),
+  return (i: number, j: number) => {
+    const u = i / 20,
+      v = j / 14;
+    const rim = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+    const shoulder = 1 - Math.pow(1 - rim, 1.6);
+    const uneven =
+      0.96 + 0.025 * Math.sin(u * 7 + v * 3) + 0.015 * Math.cos(v * 8 - u * 2);
+    return point(
+      x + u * w,
+      y + v * d,
+      0.18 + height * (0.07 + 0.78 * shoulder * uneven),
     );
+  };
 }
 
 function pileCell(a: Vec3, b: Vec3, c: Vec3, e: Vec3): Surface[] {

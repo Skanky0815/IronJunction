@@ -1,4 +1,12 @@
-import { Assets, Container, Sprite, Texture, Rectangle } from 'pixi.js';
+import { drawGroundFringe } from './ground-fringe';
+import {
+  Assets,
+  Container,
+  Graphics,
+  Sprite,
+  Texture,
+  Rectangle,
+} from 'pixi.js';
 
 type SceneryKey = 'interlocking' | 'sawmill' | 'quarry';
 type SceneryArtwork = Record<SceneryKey, Texture | null>;
@@ -51,6 +59,9 @@ export function addSceneryArtwork(
   width: number,
   height: number,
 ): boolean {
+  const ground = new Graphics();
+  drawGroundFringe(ground, { x, y, w: width, h: height }, 'building');
+  layer.addChild(ground);
   const texture = artwork[key];
   if (!texture) return false;
   const sprite = new Sprite(texture);

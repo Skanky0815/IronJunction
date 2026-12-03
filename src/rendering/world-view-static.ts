@@ -1,3 +1,4 @@
+import { coalDeliveryZone } from '../simulation/coal-sites';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { INDUSTRY_AREAS } from './industry-areas';
 import { Graphics } from 'pixi.js';
@@ -25,9 +26,9 @@ const PLACE_LABELS: [string, number, number, LabelStyle][] = [
   ['RANGIERBAHNHOF', 496, 198, { size: 9 }],
   ['SÄGEWERK', 1510, 108, { size: 11, ...AREA_LABEL }],
   ['SCHOTTERWERK', 1645, 477, { size: 11, ...AREA_LABEL }],
-  ['LOKSCHUPPEN', -343, 420, { size: 10, ...AREA_LABEL }],
-  ['Reparatur · Kohle · Wasser', -343, 434, { size: 7 }],
-  ['VERSORGUNGSSTAND', -330, 512, { size: 7 }],
+  ['LOKSCHUPPEN', -583, 420, { size: 10, ...AREA_LABEL }],
+  ['Reparatur', -583, 434, { size: 7 }],
+  ['BEKOHLUNG · BW', -470, 512, { size: 7 }],
   ['NACH WESTHAFEN', 60, 305, { size: 9 }],
   ['NACH LINDENAU →', 1520, 305, { size: 9 }],
   ['BAHNSTEIG', 545, 354, { size: 6 }],
@@ -57,7 +58,7 @@ export function drawStaticLayout(ctx: WorldContext) {
       { size: 8 },
     );
   drawTrackEnds(network, layers.rails);
-  addLabel(layers.labels, 'WESTHAFEN ←', -730, 327, DIRECTION_LABEL);
+  addLabel(layers.labels, 'WESTHAFEN ←', -1190, 327, DIRECTION_LABEL);
   addLabel(layers.labels, '→ LINDENAU', 2480, 327, DIRECTION_LABEL);
   for (const box of network.interlockings) drawInterlockingBox(ctx, box.point);
   return runs;
@@ -70,23 +71,34 @@ function drawIndustryBuildings({ layers, artwork }: WorldContext) {
       drawBuilding(terrain, a.x, a.y, [a.w, a.h], a.color);
 }
 
-function drawLoadingZones({ layers, network }: WorldContext) {
-  const { terrain } = layers;
-  for (const id of ['saw', 'mine']) {
-    const edge = network.edges[id];
-    const start = edge.geometry.length - 120;
-    for (let d = start; d <= edge.geometry.length - 2; d += 2) {
-      const p = sample(edge.geometry, d);
-      if (d === start) terrain.moveTo(p.x, p.y);
-      else terrain.lineTo(p.x, p.y);
-    }
-    terrain.stroke({ color: 0xd9bf78, width: 8, alpha: 0.6 });
-    const p = sample(edge.geometry, edge.geometry.length - 65);
-    addLabel(layers.labels, 'LADEZONE', p.x, p.y + 15, {
-      size: 7,
-      color: '#6d6747',
-    });
+function drawLoadingZones(ctx: WorldContext) {
+  for (const id of ['saw', 'mine', 'coal']) drawLoadingZone(ctx, id);
+}
+function drawLoadingZone({ layers, network }: WorldContext, id: string) {
+  const { terrain } = layers,
+    edge = network.edges[id];
+  const zone =
+    id === 'coal'
+      ? coalDeliveryZone(network)
+      : { low: edge.geometry.length - 120, high: edge.geometry.length - 2 };
+  for (let d = zone.low; d <= zone.high; d += 2) {
+    const p = sample(edge.geometry, d);
+    if (d === zone.low) terrain.moveTo(p.x, p.y);
+    else terrain.lineTo(p.x, p.y);
   }
+  terrain.stroke({
+    color: 0xd9bf78,
+    width: id === 'coal' ? 3.4 : 8,
+    alpha: 0.6,
+  });
+  const p = sample(edge.geometry, (zone.low + zone.high) / 2);
+  addLabel(
+    layers.labels,
+    id === 'coal' ? 'KOHLE ENTLADEN' : 'LADEZONE',
+    p.x,
+    p.y + 15,
+    { size: 7, color: '#6d6747' },
+  );
 }
 
 function isTrackEnd(network: Network, id: string) {
@@ -124,7 +136,6 @@ function drawInterlockingBox(
     return;
   const boxGraphic = new Graphics();
   scenery.addChild(boxGraphic);
-  boxGraphic.rect(x - 13, y - 8, 30, 22).fill({ color: 0x344735, alpha: 0.18 });
   boxGraphic
     .rect(x - 16, y - 12, 32, 23)
     .fill(0xc8bd98)

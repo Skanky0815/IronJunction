@@ -1,3 +1,6 @@
+import { coalCraneConnection, coalCraneSites } from './coal-sites';
+import { stock } from './economy-state';
+import { supplyCapacity } from './locomotive-classes';
 import { waterCraneConnection, waterCraneSites } from './water-cranes';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { vehiclePoses } from './track';
@@ -23,9 +26,9 @@ function atDepotWaterCrane(s: GameState, c: Consist) {
 function inDepot(s: GameState, c: Consist) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
   const length = s.vehicles[pose.id].length;
-  const edge = s.network.edges.depot;
+  const edge = s.network.edges.shed;
   return (
-    pose.edgeId === 'depot' &&
+    pose.edgeId === 'shed' &&
     pose.distance - length / 2 >= edge.geometry.length - 60 &&
     pose.distance + length / 2 <= edge.geometry.length
   );
@@ -34,6 +37,7 @@ export function canService(
   s: GameState,
   c: Consist,
   kind: ServiceKind = 'coal',
+  continuing = false,
 ): string | null {
   if (c.service) return 'Lokdienst läuft bereits.';
   if (
@@ -53,7 +57,20 @@ export function canService(
     return atDepotWaterCrane(s, c)
       ? null
       : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
+  if (kind === 'coal') return coalServiceReason(s, c, continuing);
   if (!inDepot(s, c))
     return 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';
   return null;
+}
+
+function coalServiceReason(s: GameState, c: Consist, continuing: boolean) {
+  if (!coalCraneConnection(s, c.vehicleIds[0], coalCraneSites(s.network)[0]))
+    return 'Lok passend am Bekohlungskran abstellen.';
+  if (continuing) return null;
+  if (stock(s, 'bw', 'Kohle') <= 1e-7)
+    return 'Kohlenbansen leer. Kohlewagen anliefern und entladen.';
+  const v = s.vehicles[c.vehicleIds[0]];
+  return supplyCapacity(v).fuel - v.fuel <= 1e-7
+    ? 'Kohlenkasten bereits voll.'
+    : null;
 }

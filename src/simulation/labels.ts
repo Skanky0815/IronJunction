@@ -39,6 +39,8 @@ const SHORT_TRACKS: Record<string, string> = {
   cd: 'Harfe O2',
   ef: 'Nordweiche',
   depot: 'Bw',
+  shed: 'Schuppen',
+  coal: 'Kohle',
   saw: 'Säge',
   mine: 'Werk',
 };

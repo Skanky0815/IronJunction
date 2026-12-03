@@ -11,6 +11,7 @@ const SWITCHES: SwitchSpec[] = [
   ['W06', 'f', 'ef', ['east', 'mine'], 'east'],
   ['W07', 'west', 'west', ['lead', 'depot'], 'lead'],
   ['W08', 'b', 'ab2', ['g4', 'g3'], 'g3'],
+  ['W10', 'depot', 'depot', ['shed', 'coal'], 'shed'],
   ['W09', 'c', 'cd', ['g4', 'g3'], 'g3'],
 ];
 
@@ -28,6 +29,7 @@ const INTERLOCKINGS: InterlockingSpec[] = [
 export function buildSwitches(): Network['switches'] {
   return SWITCHES.map(([id, nodeId, stem, branches, active]) => ({
     id,
+    ...(id === 'W10' ? { hand: true } : {}),
     nodeId,
     stem,
     branches: [branches[0], branches[1]],

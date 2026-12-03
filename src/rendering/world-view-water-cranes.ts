@@ -1,3 +1,4 @@
+import { waterGround } from './ground-fringe';
 import { CRANE_OVERHEAD_PARTS } from './water-crane-model';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState } from '../shared/types';
@@ -16,7 +17,7 @@ function createCrane(site: CraneSite, ctx: WorldContext) {
     water = new Graphics();
   const below = new Container({ eventMode: 'none' }),
     above = new Container({ eventMode: 'none' });
-  below.addChild(base);
+  below.addChild(waterGround(), base);
   above.addChild(head, water);
   below.position.set(site.ground.x, site.ground.y);
   above.position.copyFrom(below.position);

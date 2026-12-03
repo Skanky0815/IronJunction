@@ -1,3 +1,4 @@
+import { validateCoalService } from './save-coal-service';
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
 import {
   canService,
@@ -41,9 +42,11 @@ function validateService(s: GameState, c: Consist) {
     !shape(c.service, { kind: '', remaining: 0 }) ||
     !Object.hasOwn(SERVICE_DURATION, c.service.kind) ||
     c.service.remaining <= 0 ||
-    c.service.remaining > SERVICE_DURATION[c.service.kind]
+    c.service.remaining >
+      (c.service.coal?.duration ?? SERVICE_DURATION[c.service.kind])
   )
     throw Error('Ungültiger Lokdienst.');
+  validateCoalService(s, c);
   const copy = { ...c };
   delete copy.service;
   const legacy =
@@ -53,7 +56,7 @@ function validateService(s: GameState, c: Consist) {
     copy.speed === 0 &&
     copy.target === null &&
     !s.reservations.some((r) => r.consistId === copy.id);
-  if ((canService(s, copy, c.service.kind) && !legacy) || c.plan)
+  if ((canService(s, copy, c.service.kind, true) && !legacy) || c.plan)
     throw Error('Lokdienst außerhalb der Lokstation.');
 }
 

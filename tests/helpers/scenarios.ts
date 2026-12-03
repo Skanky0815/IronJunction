@@ -1,3 +1,7 @@
+import { coalSupplySetup } from './coal-supply';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { validateSave } from '../../src/persistence/save';
+import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
 import type { GameState } from '../../src/shared/types';
 import { runCommands, runUntil, scenario } from './scenario';
@@ -18,10 +22,17 @@ function toShed(s: GameState) {
     { type: 'interlockingMode', mode: 'automatic' },
     { type: 'reverse', consistId: 'c1' },
   ]);
-  arrive(s, 'depot', s.network.edges.depot.geometry.length - 20);
+  arrive(s, 'shed', s.network.edges.shed.geometry.length - 20);
 }
 
 export const scenarios = {
+  coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
+  coalWagonNearlyUnloaded: () => {
+    const { s, wagon, order } = coalSupplySetup();
+    applyCommand(s, { type: 'cargo', consistId: wagon.id });
+    while (order.remaining > 0.55) tick(s);
+    return validateSave(s);
+  },
   t3BeforeBwWaterCrane: () =>
     scenario((s) => {
       const site = waterCraneSites(s.network).find(
@@ -30,7 +41,7 @@ export const scenarios = {
       const c = s.consists[0],
         v = s.vehicles['lok-01'];
       s.interlockingMode = 'automatic';
-      c.path = [{ edgeId: 'depot', direction: 1 }];
+      c.path = [{ edgeId: site.edgeId, direction: 1 }];
       c.head = site.distance - 8 + v.length / 2;
       v.water = 1500;
     }),
@@ -47,6 +58,14 @@ export const scenarios = {
         (s) => !s.consists[0].journey && s.consists[0].target === null,
       );
       s.vehicles['lok-01'].water = 1500;
+    }),
+  t3AtCoaling: () =>
+    scenario((s) => {
+      const c = s.consists[0];
+      c.path = [{ edgeId: 'shed', direction: 1 }];
+      c.head = 100;
+      s.vehicles['lok-01'].fuel = 1700;
+      c.head = coalCraneGoal(s, 'lok-01', 'bw')!.distance;
     }),
   t3InEngineShed: () =>
     scenario((s) => {

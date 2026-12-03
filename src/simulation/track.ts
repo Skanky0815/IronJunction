@@ -97,11 +97,12 @@ export function occupancy(state: GameState): TrackOccupancy[] {
 export function transitions(
   network: Network,
   leg: Leg,
-  planSwitches = false,
+  planSwitches: boolean | 'all' = false,
 ): Leg[] {
   const edge = network.edges[leg.edgeId],
     node = leg.direction === 1 ? edge.to : edge.from,
     sw = network.switches.find((s) => s.nodeId === node);
+  const free = planSwitches === 'all' || (planSwitches && !sw?.hand);
   return Object.values(network.edges)
     .filter(
       (e) =>
@@ -109,8 +110,8 @@ export function transitions(
         (e.from === node || e.to === node) &&
         (!sw ||
           (leg.edgeId === sw.stem &&
-            (planSwitches ? sw.branches.includes(e.id) : e.id === sw.active)) ||
-          ((planSwitches
+            (free ? sw.branches.includes(e.id) : e.id === sw.active)) ||
+          ((free
             ? sw.branches.includes(leg.edgeId)
             : leg.edgeId === sw.active) &&
             e.id === sw.stem)),

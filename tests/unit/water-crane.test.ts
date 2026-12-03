@@ -26,14 +26,14 @@ import {
 } from '../../src/rendering/water-crane-state';
 import { craneParts } from '../../src/rendering/water-crane-drawing';
 
-function atCrane(edgeId = 'depot') {
+function atCrane(edgeId = 'shed') {
   const s = createWorld(),
     c = s.consists[0];
   c.path = [{ edgeId, direction: 1 }];
   c.head =
     edgeId === 'g1'
       ? 300 + s.vehicles['lok-01'].length / 2
-      : s.network.edges.depot.geometry.length -
+      : s.network.edges.shed.geometry.length -
         72 -
         0.45 +
         s.vehicles['lok-01'].length / 2;

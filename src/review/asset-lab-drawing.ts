@@ -1,3 +1,4 @@
+import { waterGround } from '../rendering/ground-fringe';
 import { clearLabLayers } from './asset-lab-cleanup';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { drawLabCoal } from './asset-lab-coal';
@@ -239,7 +240,9 @@ function drawCrane(view: LabView, a: LabAsset, state: LabState) {
     parts.filter((p) => CRANE_OVERHEAD_PARTS.includes(p.id)),
   );
   paintCraneWater(water, parts, frame);
-  view.below.addChild(base);
+  const ground = waterGround();
+  ground.position.copyFrom(base.position);
+  view.below.addChild(ground, base);
   view.above.addChild(head, water);
   view.hits.set(a.id, base);
 }

@@ -68,7 +68,9 @@ function planRoute(
     throw Error('Kein Fahrweg vom Signal zum Ziel. Weichenstellung prüfen.');
   if (
     c.movementMode === 'train' &&
-    route.legs.some((l) => ['depot', 'saw', 'mine'].includes(l.edgeId))
+    route.legs.some((l) =>
+      ['depot', 'shed', 'coal', 'saw', 'mine'].includes(l.edgeId),
+    )
   )
     throw Error(
       'Anschlüsse und Lokstation nur als Rangierfahrstraße vorbereiten.',

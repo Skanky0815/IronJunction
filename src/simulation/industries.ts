@@ -32,7 +32,9 @@ export const COMMODITIES: Commodity[] = [
   'Schnittholz',
   'Schotter',
   'Stückgut',
+  'Kohle',
 ];
+export const COAL_STORE_CAPACITY = 20;
 export const MIN_LOT = 5;
 export const HOUR = 3600;
 const ALL_DAY: Hours = [[0, 24]];
@@ -99,6 +101,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     external: true,
     siding: null,
     stores: [
+      store('Kohle', 'output', [300, 120, 0, 0]),
       store('Rundholz', 'output', [300, 120, 0, 0]),
       store('Stückgut', 'output', [100, 40, 0, 0]),
       store('Schotter', 'input', [200, 40, 60, 160]),
@@ -149,6 +152,16 @@ export const INDUSTRIES: IndustryConfig[] = [
         duration: HOUR,
       },
     ],
+    hours: ALL_DAY,
+    loading: ALL_DAY,
+  },
+  {
+    id: 'bw',
+    name: 'Bw · Bekohlung',
+    external: false,
+    siding: 'coal',
+    stores: [store('Kohle', 'input', [COAL_STORE_CAPACITY, 8, 10, 18])],
+    recipes: [],
     hours: ALL_DAY,
     loading: ALL_DAY,
   },

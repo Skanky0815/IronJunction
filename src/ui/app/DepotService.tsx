@@ -10,10 +10,7 @@ function ServiceButton({
   kind,
   label,
 }: Props & { kind: ServiceKind; label: string }) {
-  const reason =
-    kind === 'water'
-      ? canService(ctx.state, consist, 'water')
-      : canService(ctx.state, consist);
+  const reason = canService(ctx.state, consist, kind);
   return (
     <button
       className="secondary"
@@ -57,8 +54,8 @@ function DepotDriveButton({ ctx, consist }: Props) {
         ctx.command({
           type: 'driveTo',
           consistId: consist.id,
-          edgeId: 'depot',
-          distance: ctx.state.network.edges.depot.geometry.length - 20,
+          edgeId: 'shed',
+          distance: ctx.state.network.edges.shed.geometry.length - 20,
         });
       }}
     >
@@ -72,7 +69,7 @@ function FocusButtons({ ctx }: Pick<VehicleProps, 'ctx'>) {
     <>
       <button
         className="secondary full"
-        onClick={() => ctx.controls.current?.focus({ x: -180, y: 465 })}
+        onClick={() => ctx.controls.current?.focus({ x: -460, y: 470 }, 6)}
       >
         Lokstation zeigen
       </button>
@@ -86,15 +83,17 @@ export function DepotService({ ctx, consist }: VehicleProps) {
       <summary>Lokdienst · Reparatur und Versorgung</summary>
       <p className="subtle">
         Wasserkran im Vorfeld des Lokschuppens: Lok auswählen und den Kran auf
-        der Karte anklicken, um passend zur Wasserluke anzuhalten. Für Kohle und
-        Reparatur die Lok ohne Wagen zum Versorgungsstand im Schuppengleis
-        fahren und dort anhalten.
+        der Karte anklicken, um passend zur Wasserluke anzuhalten. Kohle gibt es
+        am Bekohlungskran aus dem endlichen Bansenvorrat. Kohlewagen auf dem
+        Nachfüllgleis neben dem Bansen entladen. Reparaturen erfolgen im
+        Schuppen.
       </p>
       <FocusButtons ctx={ctx} />
       <DepotDriveButton ctx={ctx} consist={consist} />
+      <CoalDriveButton ctx={ctx} consist={consist} />
       <p className="subtle">
-        Von der Westzufahrt westwärts fahren; W07 auf Lokschuppen stellen.
-        Versorgung im hinteren Gleisabschnitt.
+        Von der Westzufahrt westwärts fahren; W07 auf Lokschuppen stellen. Die
+        Handweiche W10 trennt das Schuppen- vom Kohle-Nachfüllgleis.
       </p>
       <ServiceStatus ctx={ctx} consist={consist} />
       <ServiceActions ctx={ctx} consist={consist} />
@@ -105,12 +104,7 @@ export function DepotService({ ctx, consist }: VehicleProps) {
 function ServiceActions({ ctx, consist }: Props) {
   return (
     <div className="service-actions">
-      <ServiceButton
-        ctx={ctx}
-        consist={consist}
-        kind="coal"
-        label="Bekohlen · 30 s"
-      />
+      <ServiceButton ctx={ctx} consist={consist} kind="coal" label="Bekohlen" />
       <ServiceButton
         ctx={ctx}
         consist={consist}
@@ -124,5 +118,23 @@ function ServiceActions({ ctx, consist }: Props) {
         label="Reparieren · 120 s"
       />
     </div>
+  );
+}
+
+function CoalDriveButton({ ctx, consist }: Props) {
+  return (
+    <button
+      className="secondary full"
+      disabled={!!consist.service}
+      onClick={() =>
+        ctx.command({
+          type: 'driveToCoalCrane',
+          vehicleId: consist.vehicleIds[0],
+          craneId: 'bw',
+        })
+      }
+    >
+      Fahrziel Bekohlung
+    </button>
   );
 }

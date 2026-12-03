@@ -131,7 +131,8 @@ export function buildStopMarkers(network: Network): StopMarker[] {
     ...platformBoards(),
     ...harpStops(network),
     ...lineLimits(network),
-    bufferStop(network, 'depot', 'Prellbock Lokschuppen'),
+    bufferStop(network, 'shed', 'Prellbock Lokschuppen'),
+    bufferStop(network, 'coal', 'Prellbock Kohlenanlieferung'),
     bufferStop(network, 'saw', 'Prellbock Sägewerk'),
     bufferStop(network, 'mine', 'Prellbock Schotterwerk'),
   ];

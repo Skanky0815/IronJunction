@@ -22,10 +22,10 @@ function nearCrane(direction: 1 | -1, facing: 1 | -1) {
     c = s.consists[0],
     v = s.vehicles['lok-01'];
   s.interlockingMode = 'automatic';
-  c.path = [{ edgeId: 'depot', direction }];
+  c.path = [{ edgeId: 'shed', direction }];
   c.head =
     direction === 1
-      ? s.network.edges.depot.geometry.length - 110 + v.length / 2
+      ? s.network.edges.shed.geometry.length - 110 + v.length / 2
       : 20 + v.length / 2;
   v.facing = facing;
   v.water = 1000;
@@ -57,7 +57,7 @@ function arrive(s: GameState) {
   expect(s.consists[0].target).toBeNull();
   expect(s.consists[0].journey).toBeUndefined();
   expect(Object.keys(s.vehicles).sort()).toEqual(ids);
-  const positions = occupancy(s).filter((o) => o.edgeId === 'depot');
+  const positions = occupancy(s).filter((o) => o.edgeId === 'shed');
   expect(positions).toHaveLength(1);
 }
 function assertAligned(s: GameState) {
@@ -112,9 +112,9 @@ describe('präzise Anfahrt zum Bw-Wasserkran', () => {
     s.interlockingMode = 'automatic';
     applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: false });
     command(s);
-    expect(s.consists[0].journey?.edgeId).toBe('depot');
+    expect(s.consists[0].journey?.edgeId).toBe('shed');
     for (let i = 0; i < 8000 && s.consists[0].target !== null; i++) tick(s);
-    expect(s.consists[0].journey?.edgeId).toBe('depot');
+    expect(s.consists[0].journey?.edgeId).toBe('shed');
     expect(s.consists[0].speed).toBe(0);
     expect(
       waterCraneConnection(s, 'lok-01', waterCraneSites(s.network)[0]),
@@ -186,7 +186,7 @@ describe('T11 und G8.1 am Bw-Wasserkran', () => {
       v.facing = facing;
       c.head =
         direction === 1
-          ? s.network.edges.depot.geometry.length - 120 + v.length / 2
+          ? s.network.edges.shed.geometry.length - 120 + v.length / 2
           : 15 + v.length / 2;
       applyCommand(s, {
         type: 'driveToWaterCrane',

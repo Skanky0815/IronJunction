@@ -52,7 +52,7 @@ function startWorld(ctx: WorldContext) {
   return () => {
     observer.disconnect();
     props.current.controls.current = null;
-    app.destroy(true, { children: true });
+    app.destroy(true, { children: true, context: true });
   };
 }
 

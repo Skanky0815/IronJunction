@@ -57,6 +57,8 @@ export function preparePoints(
   addFlankPoints(s, c, edgeId, distance, points);
   for (const [id, branch] of points) {
     const sw = s.network.switches.find((sw) => sw.id === id)!;
+    if (sw.hand && sw.active !== branch)
+      throw Error(`${id}: Handweiche vor Ort passend stellen.`);
     const reason = sw.active === branch ? null : switchLockReason(s, id);
     if (reason) throw Error(`${id} gesperrt: ${reason}.`);
   }

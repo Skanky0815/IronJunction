@@ -35,7 +35,7 @@ describe('Signalkombinationen und Gleissperrsignale', () => {
   it('teilt die Strecke nach Westhafen mit der Blockstelle Bkw', () => {
     const { blockPosts } = createWorld();
     expect(blockPosts.map((p) => p.id)).toEqual(['Bk', 'Bkw']);
-    expect(network.edges.lead.geometry.length).toBeCloseTo(810, 0);
+    expect(network.edges.lead.geometry.length).toBeCloseTo(1270, 0);
     expect(byId('Bkw1').position).toEqual({
       edgeId: 'lead',
       distance: 400,

@@ -8,6 +8,7 @@ export type Tube = {
   radius: number;
   color: number;
   alpha?: number;
+  underlay?: boolean;
   material?: MaterialKind;
 };
 export type Box = {
@@ -16,6 +17,7 @@ export type Box = {
   size: Vec3;
   color: number;
   alpha?: number;
+  underlay?: boolean;
   material?: MaterialKind;
 };
 export type Surface = {
@@ -23,6 +25,7 @@ export type Surface = {
   points: Vec3[];
   color: number;
   alpha?: number;
+  underlay?: boolean;
   material?: MaterialKind;
 };
 export type Part = {

@@ -95,7 +95,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
   await expect(
     page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
   ).toBeDisabled();
-  await page.mouse.click(box.x + tx - 248 * scale, box.y + ty + 473.8 * scale);
+  await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await expect(
@@ -126,7 +126,7 @@ test('selected locomotive target remains highlighted above vehicles and can be t
   const scale = Number(await map.getAttribute('data-camera-scale')),
     tx = Number(await map.getAttribute('data-camera-x')),
     ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(box.x + tx - 248 * scale, box.y + ty + 473.8 * scale);
+  await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();

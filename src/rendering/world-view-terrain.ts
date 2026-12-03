@@ -1,3 +1,4 @@
+import { drawGroundFringe } from './ground-fringe';
 import type { Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
 
@@ -66,7 +67,6 @@ export function drawBuilding(
   [w, h]: [number, number],
   color: number,
 ) {
-  terrain.rect(x + 5, y + 5, w, h).fill({ color: 0x364735, alpha: 0.2 });
   terrain.rect(x, y, w, h).fill(color);
   terrain.rect(x + 3, y + 3, w - 6, h - 6).fill(0x90968b);
   terrain
@@ -76,7 +76,9 @@ export function drawBuilding(
 }
 
 export function drawEngineShed(terrain: Graphics) {
-  terrain.roundRect(-340, 447, 85, 49, 3).fill(0xb7ad8e);
+  const offset = -240;
+  terrain.setTransform(1, 0, 0, 1, offset, 0);
+  drawGroundFringe(terrain, { x: -340, y: 447, w: 85, h: 49 }, 'building');
   drawBuilding(terrain, -338, 446, [65, 17], 0x945f43);
   terrain.rect(-338, 482, 65, 7).fill(0x945f43);
   terrain
@@ -85,12 +87,9 @@ export function drawEngineShed(terrain: Graphics) {
     .moveTo(-272, 482)
     .lineTo(-266, 488)
     .stroke({ color: 0x5d4939, width: 2 });
-  terrain.rect(-253, 486, 30, 18).fill(0x756653);
-  terrain.rect(-250, 489, 24, 12).fill(0x393e35);
-  for (let i = 0; i < 5; i++)
-    terrain.circle(-247 + i * 5, 494, 3).fill(0x494c3e);
   terrain.circle(-228, 430, 9).fill(0x687b75);
   terrain.circle(-228, 430, 6).fill(0x91a59a);
+  terrain.resetTransform();
 }
 
 export function drawIndustryYards(ctx: WorldContext) {

@@ -6,6 +6,7 @@ export type Face = {
   points: Vec3[];
   color: number;
   alpha: number;
+  underlay: boolean;
   light: number;
   normal: Vec3;
   outlined?: boolean;
@@ -27,6 +28,7 @@ function face(
   color: number,
   material?: MaterialKind,
   alpha = 1,
+  underlay = false,
 ): Face {
   const points = local.map((p) => transform(p, part.position, part.angle));
   const n = unit(
@@ -39,6 +41,7 @@ function face(
     points,
     color,
     alpha,
+    underlay,
     light,
     normal: n,
     depth,
@@ -74,12 +77,20 @@ function tubeFaces(shape: Tube, part: PlacedPart) {
       shape.color,
       shape.material,
       shape.alpha,
+      shape.underlay,
     ),
   );
   return [
     ...sides,
-    face([...a].reverse(), part, shape.color, shape.material, shape.alpha),
-    face(b, part, shape.color, shape.material, shape.alpha),
+    face(
+      [...a].reverse(),
+      part,
+      shape.color,
+      shape.material,
+      shape.alpha,
+      shape.underlay,
+    ),
+    face(b, part, shape.color, shape.material, shape.alpha, shape.underlay),
   ];
 }
 
@@ -95,7 +106,7 @@ function boxFaces(shape: Box, part: PlacedPart) {
     [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
     [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
   ].map((points) => ({
-    ...face(points, part, color, shape.material, shape.alpha),
+    ...face(points, part, color, shape.material, shape.alpha, shape.underlay),
     outlined: true,
   }));
 }
@@ -114,12 +125,15 @@ export function assemblyFaces(parts: PlacedPart[]) {
                   shape.color,
                   shape.material,
                   shape.alpha,
+                  shape.underlay,
                 ),
               ]
             : boxFaces(shape, part),
       ),
     )
-    .sort((a, b) => a.depth - b.depth);
+    .sort(
+      (a, b) => Number(b.underlay) - Number(a.underlay) || a.depth - b.depth,
+    );
 }
 
 export function litColor(color: number, light: number) {

@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { expect, it } from 'vitest';
 import { DisplayPool } from '../../src/rendering/display-pool';
 
@@ -32,4 +32,20 @@ it('räumt Objekte ab, die in einem Bild nicht mehr vorkommen', () => {
   expect(b.destroyed).toBe(false);
   expect(pool.size).toBe(1);
   expect(pool.layer.children).toEqual([b]);
+});
+
+it('gibt Grafikkontexte bei wechselnden Ladungsbildern und beim Entfernen frei', () => {
+  const pool = new DisplayPool<Graphics>();
+  let previous: Graphics['context'] | null = null;
+  for (let frame = 0; frame < 100; frame++) {
+    const item = pool.take('kohlewagen', String(frame), () =>
+      new Graphics().rect(0, 0, 1, 1).fill(0x333333),
+    );
+    if (previous) expect(previous.destroyed).toBe(true);
+    previous = item.context;
+    pool.sweep();
+  }
+  pool.sweep();
+  expect(previous!.destroyed).toBe(true);
+  expect(pool.size).toBe(0);
 });

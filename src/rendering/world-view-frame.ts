@@ -1,3 +1,4 @@
+import { createCoaling } from './world-view-coal';
 import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
@@ -65,6 +66,7 @@ export function createFrameRenderer(
   const interpolator = new SnapshotInterpolator();
   const paint = createFramePainter(ctx, camera, runs);
   const cranes = createWaterCranes(ctx);
+  const coaling = createCoaling(ctx);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
@@ -72,6 +74,7 @@ export function createFrameRenderer(
     const s = interpolator.frame(seconds) ?? props.state;
     publishOverlayFlags(ctx, props);
     cranes(props.state, camera.view);
+    coaling(props.state, camera.view);
     drawSignals(s, layers.signalLayer, null, layers.signalDrawing, seconds);
     paint(s, props);
   };

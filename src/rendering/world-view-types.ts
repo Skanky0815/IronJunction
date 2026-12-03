@@ -1,3 +1,4 @@
+import type { MaterialPalette } from './coal-materials';
 import type { Application, Container, Graphics } from 'pixi.js';
 import type { RouteOption } from '../simulation/detected-routes';
 import type {
@@ -55,6 +56,7 @@ export type SceneLayers = {
   signalDrawing: SignalDrawing;
 };
 export type WorldArtwork = {
+  coal: MaterialPalette;
   vehicles: VehicleArtwork | null;
   scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
   trees: TreeArtwork;

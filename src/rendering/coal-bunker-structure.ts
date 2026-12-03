@@ -54,8 +54,11 @@ export const COAL_BANSEN: Part = {
   id: 'bansen',
   origin: point(),
   shapes: [
-    box(-8.3, -6.8, -0.025, 7.6, 6.2, 0.09, 0x8c8672, 'paving'),
-    box(-8, -6.5, 0, 7, 5, 0.18, 0x8d8874, 'paving'),
+    {
+      ...box(-8.3, -6.8, -0.025, 7.6, 6.2, 0.09, 0x8c8672, 'paving'),
+      underlay: true,
+    },
+    { ...box(-8, -6.5, 0, 7, 5, 0.18, 0x8d8874, 'paving'), underlay: true },
     ...wall(-8, -6.5, 7, 0.2),
     ...wall(-8, -6.5, 0.2, 5),
     ...wall(-1.2, -6.5, 0.2, 5),

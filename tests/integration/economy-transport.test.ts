@@ -32,6 +32,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
       ['lindenau', 'saw', 'Stückgut', 24],
       ['lindenau', 'saw', 'Rundholz', 50],
       ['mine', 'lindenau', 'Schotter', 45],
+      ['lindenau', 'bw', 'Kohle', 10],
     ]);
     expect(
       s.economy.demands.map((d) => [
@@ -44,6 +45,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
       ['saw', 'Stückgut', 'receive', 24],
       ['saw', 'Rundholz', 'receive', 50],
       ['mine', 'Schotter', 'dispatch', 45],
+      ['bw', 'Kohle', 'receive', 10],
     ]);
     expect(
       s.economy.demands.every((d) =>

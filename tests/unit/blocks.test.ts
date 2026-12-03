@@ -58,7 +58,7 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
   for (const [i, block] of tracks.entries())
     expect(block.ranges.every((r) => r.edgeId === `g${i + 1}`)).toBe(true);
   expect(entryBlock(s, 'west')!.ranges).toEqual([
-    { edgeId: 'lead', low: 400, high: 810 },
+    { edgeId: 'lead', low: 400, high: s.network.edges.lead.geometry.length },
   ]);
   expect(entryBlock(s, 'west')!.signalIds.sort()).toEqual(['Bkw1', 'Bkw2']);
   expect(blockAt(s.network, 'lead', 200)!.ranges).toEqual([
