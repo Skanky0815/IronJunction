@@ -1,0 +1,121 @@
+import { afterEach, expect, it } from 'vitest';
+import type { GameState } from '../../src/shared/types';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { locate, occupancy } from '../../src/simulation/track';
+import {
+  portalById,
+  portalIssues,
+  withinZone,
+} from '../../src/simulation/portals';
+import { lineIssues } from '../../src/simulation/world-lines';
+import { passengerMoves } from '../../src/simulation/station-moves';
+import { serviceLines } from '../../src/simulation/train-services';
+
+afterEach(() => {
+  serviceLines.passenger.ends = { west: 'west', east: 'east' };
+});
+
+function parkT3(s: GameState) {
+  applyCommand(s, { type: 'reverse', consistId: 'c1' });
+  applyCommand(s, { type: 'switch', switchId: 'W07' });
+  applyCommand(s, {
+    type: 'move',
+    consistId: 'c1',
+    edgeId: 'depot',
+    distance: s.network.edges.depot.geometry.length - 20,
+  });
+  for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
+  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+}
+
+function withNorthPortal() {
+  const s = createWorld();
+  const { network } = s;
+  network.stopMarkers = network.stopMarkers.filter((m) => m.id !== 'Sh-mine');
+  delete network.edges.mine.shuntOnly;
+  network.lines.push({
+    id: 'north',
+    name: 'Strecke Nordbahn',
+    interlockingId: 'Ai',
+    homeSignal: 'SpM',
+    edges: ['mine'],
+  });
+  network.portals.push({
+    id: 'north',
+    name: 'Streckenende Nordbahn',
+    position: {
+      edgeId: 'mine',
+      distance: network.edges.mine.geometry.length,
+      direction: 1,
+    },
+    zone: 220,
+    lineId: 'north',
+    link: { kind: 'virtual', neighbourId: 'lindenau' },
+  });
+  network.stopMarkers.push({
+    id: 'H-north',
+    kind: 'stop',
+    name: 'Streckengrenze Nordbahn',
+    board: false,
+    position: {
+      edgeId: 'mine',
+      distance: network.edges.mine.geometry.length - 20,
+      direction: 1,
+    },
+  });
+  const north: GameState['lineBlocks'][number] = {
+    id: 'north',
+    direction: 'inbound',
+    returning: null,
+    accepted: [],
+    arrivals: [],
+  };
+  s.lineBlocks = [...s.lineBlocks, north].sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
+  serviceLines.passenger.ends = { west: 'west', east: 'north' };
+  parkT3(s);
+  return s;
+}
+
+function zoneKept(s: GameState) {
+  for (const c of s.consists.filter((c) => c.offstage)) {
+    const portal = portalById(s.network, c.offstage!);
+    const parts = occupancy({
+      ...s,
+      consists: [{ ...c, offstage: undefined }],
+    });
+    for (const part of parts) expect(withinZone(portal, part)).toBe(true);
+  }
+}
+
+it('nimmt ein drittes Portal Nord allein über die Netzdaten auf', () => {
+  const s = withNorthPortal();
+  const ids = s.network.lines.map((l) => l.id);
+  expect(portalIssues(s.network, ids)).toEqual([]);
+  expect(lineIssues(s.network)).toEqual([]);
+  const moves = passengerMoves(s.network, 'westbound');
+  expect(moves[0]).toEqual({ passes: ['mine'], stand: ['mine'] });
+  expect(moves[1].passes).toEqual(['mine', 'ef', 'de', 'g1']);
+  expect(moves[2].passes).toEqual(['g1', 'west', 'lead']);
+});
+
+it('fährt einen Personenzug von Nord nach Westhafen und zurück ohne Codeänderung', () => {
+  const s = withNorthPortal();
+  applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 900 });
+  const c = s.consists.find((x) => x.id === s.passenger!.consistId)!;
+  expect(c.offstage).toBe('north');
+  const edges = new Set<string>();
+  for (let i = 0; i < 80000 && s.passenger!.completedVisits < 2; i++) {
+    tick(s);
+    if (!c.offstage) edges.add(locate(s.network, c.path, c.head).edgeId);
+    if (i % 500 === 0) zoneKept(s);
+  }
+  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(2);
+  expect(s.passenger!.stops).toBeGreaterThanOrEqual(2);
+  expect(edges.has('mine')).toBe(true);
+  expect(edges.has('lead')).toBe(true);
+  expect(edges.has('approachEast')).toBe(false);
+});

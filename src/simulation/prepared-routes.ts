@@ -11,6 +11,7 @@ import type {
 import { locate, routeTo } from './track';
 import { clearance, makeReservation } from './signalling';
 import { blockAt } from './blocks';
+import { usesShuntingOnlyTrack } from './engine-guards';
 export function associatedGroundSignals(s: GameState, signalId: string) {
   return stationGroundSignals(s.network, signalId);
 }
@@ -68,9 +69,7 @@ function planRoute(
     throw Error('Kein Fahrweg vom Signal zum Ziel. Weichenstellung prüfen.');
   if (
     c.movementMode === 'train' &&
-    route.legs.some((l) =>
-      ['depot', 'shed', 'coal', 'saw', 'mine'].includes(l.edgeId),
-    )
+    usesShuntingOnlyTrack(s.network, route.legs)
   )
     throw Error(
       'Anschlüsse und Lokstation nur als Rangierfahrstraße vorbereiten.',

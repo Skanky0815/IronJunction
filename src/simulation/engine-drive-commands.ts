@@ -46,7 +46,7 @@ function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
   const front = locate(s.network, c.path, c.head);
   const path = routeTo(s.network, front, goal.edgeId, goal.distance, true);
   if (!path) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
-  if (c.movementMode === 'train' && usesShuntingOnlyTrack(path.legs))
+  if (c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, path.legs))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const legs = [...c.path.slice(0, front.index), ...path.legs];
   const end = c.head + path.distance;

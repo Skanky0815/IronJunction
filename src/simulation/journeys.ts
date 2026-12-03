@@ -28,7 +28,7 @@ import {
 } from './engine-rollback';
 import {
   signalEnabled,
-  usesShuntingOnlyTrack,
+  trainOnShuntingTrack,
   type Goal,
 } from './engine-guards';
 
@@ -106,7 +106,7 @@ function extensionProposal(
     destination.distance,
   );
   if (!route) throw Error('Kein Fahrweg.');
-  if (c.movementMode === 'train' && usesShuntingOnlyTrack(route.legs))
+  if (trainOnShuntingTrack(s, c, route.legs))
     throw Error('Nur als Rangierfahrt.');
   const proposed: Consist = {
     ...c,
