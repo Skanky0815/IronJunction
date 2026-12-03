@@ -5,7 +5,6 @@ import { drawVehicleArtwork } from './vehicle-art';
 import type { VehicleArtwork } from './vehicle-art';
 import {
   artPlacement,
-  coupledArtworkPoses,
   uprightArtworkTransform,
   vehicleArtKey,
   vehicleCouplingLinks,
@@ -14,8 +13,9 @@ import {
 import type { ArtworkPose } from './vehicle-art-layout';
 import { drawFallbackVehicle } from './world-view-vehicle-fallback';
 import type { FrameDraw } from './world-view-overlays';
+import { vehiclePoses } from '../simulation/track';
 
-type Pose = ReturnType<typeof coupledArtworkPoses>[number];
+type Pose = ReturnType<typeof vehiclePoses>[number];
 type VehicleLayer = {
   pool: DisplayPool<Container>;
   artwork: VehicleArtwork | null;
@@ -23,7 +23,7 @@ type VehicleLayer = {
 
 export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
   const { g, s, props } = frame;
-  const poses = coupledArtworkPoses(s, !!layer.artwork);
+  const poses = vehiclePoses(s);
   for (const link of vehicleCouplingLinks(s, poses)) {
     g.moveTo(link.from.x, link.from.y)
       .lineTo(link.to.x, link.to.y)
@@ -47,7 +47,7 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
   return { poses, artworkCount, selectionFrameCount };
 }
 
-function appearanceKey(v: Vehicle, selected: boolean, pose: ArtworkPose) {
+function appearanceKey(v: Vehicle, selected: boolean) {
   return [
     v.model,
     v.kind,
@@ -59,8 +59,6 @@ function appearanceKey(v: Vehicle, selected: boolean, pose: ArtworkPose) {
     v.brakeCab,
     v.facing,
     selected,
-    pose.frontExtension ?? 0,
-    pose.rearExtension ?? 0,
   ].join('|');
 }
 
@@ -71,12 +69,12 @@ function placeVehicle(
   pose: ArtworkPose,
 ) {
   const art = !!artwork && !!vehicleArtKey(v);
-  const key = `${art}|${appearanceKey(v, selected, pose)}`;
+  const key = `${art}|${appearanceKey(v, selected)}`;
   const car = pool.take(
     v.id,
     key,
     () =>
-      drawVehicleArtwork(v, selected, artwork, pose) ??
+      drawVehicleArtwork(v, selected, artwork) ??
       drawFallbackVehicle(v, selected, pose),
   );
   car.position.set(pose.x, pose.y);
@@ -106,7 +104,7 @@ export function drawLamps(
       artwork && key
         ? artPlacement(VEHICLE_ART_LAYOUTS[key], vehicle.length).visualOffsetY
         : 0;
-    for (const point of lampPoints(vehicle, pose, consist.movementMode)) {
+    for (const point of lampPoints(vehicle, consist.movementMode)) {
       const p = lampPosition(pose, point, offset);
       lamps.circle(p.x, p.y, 0.28).fill({ color: 0xffd484, alpha: 0.22 });
       lamps.circle(p.x, p.y, 0.12).fill(0xffedb5);
@@ -114,10 +112,9 @@ export function drawLamps(
   }
 }
 
-function lampPoints(vehicle: Vehicle, pose: Pose, mode: string): Point[] {
-  const end = vehicle.length / 2 - 0.18;
-  const front = end + (pose.frontExtension ?? 0);
-  const rear = -end - (pose.rearExtension ?? 0);
+function lampPoints(vehicle: Vehicle, mode: string): Point[] {
+  const front = vehicle.length / 2 - 0.18;
+  const rear = -front;
   const leading = vehicle.facing === 1 ? front : rear;
   return mode === 'train'
     ? [

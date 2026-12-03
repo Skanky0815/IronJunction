@@ -15,11 +15,7 @@ import {
   vehicleArtKey,
   VEHICLE_ART_LAYOUTS,
 } from './vehicle-art-layout';
-import type {
-  ArtworkPose,
-  VehicleArtKey,
-  VehicleArtLayout,
-} from './vehicle-art-layout';
+import type { VehicleArtKey, VehicleArtLayout } from './vehicle-art-layout';
 
 export type VehicleArtwork = Record<VehicleArtKey, Texture>;
 let pending: Promise<VehicleArtwork | null> | undefined;
@@ -62,17 +58,11 @@ export function drawVehicleArtwork(
   vehicle: Vehicle,
   selected: boolean,
   artwork: VehicleArtwork | null,
-  coupling: Pick<ArtworkPose, 'frontExtension' | 'rearExtension'> = {},
 ): Container | null {
   const key = vehicleArtKey(vehicle);
   if (!key || !artwork) return null;
   const layout = VEHICLE_ART_LAYOUTS[key],
-    placement = artPlacement(
-      layout,
-      vehicle.length,
-      coupling.frontExtension,
-      coupling.rearExtension,
-    );
+    placement = artPlacement(layout, vehicle.length);
   const car = new Container();
   if (selected) car.addChild(selectionFrame(vehicle.length));
   car.addChild(placedSprite(artwork[key], placement, vehicle.weathering));
@@ -103,8 +93,7 @@ function placedSprite(
   const sprite = new Sprite(texture);
   sprite.tint = weatheringTint(weathering);
   sprite.anchor.set(placement.anchor.x, placement.anchor.y);
-  sprite.scale.set(placement.scale * placement.stretchX, placement.scale);
-  sprite.position.x = placement.offsetX;
+  sprite.scale.set(placement.scale);
   sprite.position.y = placement.visualOffsetY;
   return sprite;
 }
@@ -150,8 +139,6 @@ function drawCargo(
     .roundRect(area.x, area.y, area.w, area.h, Math.min(0.13, area.h / 4))
     .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : 0x9b9d92);
   drawCargoGrains(cargo, area, coal, beets);
-  cargo.scale.x = placement.stretchX;
-  cargo.position.x = placement.offsetX;
   cargo.position.y = placement.visualOffsetY;
   return cargo;
 }

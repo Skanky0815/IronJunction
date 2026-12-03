@@ -1,5 +1,4 @@
 import type { GameState, Vehicle } from '../shared/types';
-import { COUPLER_GAP, vehiclePoses } from '../simulation/track';
 
 export type VehicleArtKey =
   't3' | 'open' | 'g10' | 'g8' | 't11' | 'b3' | 'c3' | 'd3';
@@ -165,20 +164,11 @@ export function vehicleArtKey(
   return null;
 }
 
-export function artPlacement(
-  layout: VehicleArtLayout,
-  length: number,
-  frontExtension = 0,
-  rearExtension = 0,
-) {
+export function artPlacement(layout: VehicleArtLayout, length: number) {
   const scale = length / (layout.frontBufferX - layout.rearBufferX);
   const centerX = (layout.frontBufferX + layout.rearBufferX) / 2;
-  const stretchX = (length + frontExtension + rearExtension) / length;
-  const offsetX = (frontExtension - rearExtension) / 2;
   return {
     scale,
-    stretchX,
-    offsetX,
     visualOffsetY:
       layout.nearWheelContactY === undefined
         ? 0
@@ -188,7 +178,7 @@ export function artPlacement(
       y: (layout.centerY - layout.frame.y) / layout.frame.height,
     },
     toLocal: (p: PixelPoint): PixelPoint => ({
-      x: (p.x - centerX) * scale * stretchX + offsetX,
+      x: (p.x - centerX) * scale,
       y: (p.y - layout.centerY) * scale,
     }),
   };
@@ -200,40 +190,7 @@ export type ArtworkPose = {
   y: number;
   angle: number;
   offstage: boolean;
-  frontExtension?: number;
-  rearExtension?: number;
 };
-
-export function coupledArtworkPoses(state: GameState, enabled = true) {
-  const extensions = new Map<
-    string,
-    { frontExtension: number; rearExtension: number }
-  >();
-  if (enabled)
-    for (const consist of state.consists) {
-      for (const [i, id] of consist.vehicleIds.entries()) {
-        const vehicle = state.vehicles[id];
-        if (!vehicleArtKey(vehicle)) continue;
-        const head =
-          i > 0 && vehicleArtKey(state.vehicles[consist.vehicleIds[i - 1]])
-            ? COUPLER_GAP / 2
-            : 0;
-        const tail =
-          i < consist.vehicleIds.length - 1 &&
-          vehicleArtKey(state.vehicles[consist.vehicleIds[i + 1]])
-            ? COUPLER_GAP / 2
-            : 0;
-        extensions.set(id, {
-          frontExtension: vehicle.facing === 1 ? head : tail,
-          rearExtension: vehicle.facing === 1 ? tail : head,
-        });
-      }
-    }
-  return vehiclePoses(state).map((pose) => ({
-    ...pose,
-    ...extensions.get(pose.id),
-  }));
-}
 
 export function uprightArtworkTransform(angle: number) {
   const mirrored = Math.cos(angle) < 0;
@@ -253,12 +210,7 @@ export function containsVehicleArtwork(
   const key = vehicleArtKey(vehicle);
   if (!key) return false;
   const layout = VEHICLE_ART_LAYOUTS[key];
-  const placement = artPlacement(
-    layout,
-    vehicle.length,
-    pose.frontExtension,
-    pose.rearExtension,
-  );
+  const placement = artPlacement(layout, vehicle.length);
   const first = placement.toLocal(layout.frame);
   const last = placement.toLocal({
     x: layout.frame.x + layout.frame.width,
@@ -302,12 +254,7 @@ function couplerEnd(
   let distance = (sign * vehicle.length) / 2;
   if (key) {
     const layout = VEHICLE_ART_LAYOUTS[key];
-    distance = artPlacement(
-      layout,
-      vehicle.length,
-      pose.frontExtension,
-      pose.rearExtension,
-    ).toLocal({
+    distance = artPlacement(layout, vehicle.length).toLocal({
       x: sign === 1 ? layout.frontCouplerX : layout.rearCouplerX,
       y: layout.centerY,
     }).x;

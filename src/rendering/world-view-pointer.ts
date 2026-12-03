@@ -1,12 +1,9 @@
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
+import { vehiclePoses } from '../simulation/track';
 import { signalPoint } from './signals';
 import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
-import {
-  containsVehicleArtwork,
-  coupledArtworkPoses,
-  vehicleArtKey,
-} from './vehicle-art-layout';
+import { containsVehicleArtwork, vehicleArtKey } from './vehicle-art-layout';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
@@ -85,18 +82,18 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
       });
     return;
   }
-  for (const pick of pickers(!!ctx.artwork.vehicles)) {
+  for (const pick of pickers()) {
     const selection = pick(s, p, scale);
     if (selection) return props.onSelect(selection);
   }
   props.onSelect(null);
 }
 
-function pickers(vehicleArtwork: boolean): Picker[] {
+function pickers(): Picker[] {
   return [
     pickInterlocking,
     pickSignal,
-    (s, p, scale) => pickVehicle(s, p, scale, vehicleArtwork),
+    pickVehicle,
     pickIndustry,
     pickCrossing,
     pickSwitch,
@@ -133,13 +130,8 @@ const pickSignal: Picker = (s, p, scale) => {
   return signal ? { kind: 'signal', id: signal.id } : null;
 };
 
-function pickVehicle(
-  s: GameState,
-  p: Point,
-  scale: number,
-  vehicleArtwork: boolean,
-): Selection {
-  const vehicle = coupledArtworkPoses(s, vehicleArtwork).find(
+function pickVehicle(s: GameState, p: Point, scale: number): Selection {
+  const vehicle = vehiclePoses(s).find(
     (v) =>
       !v.offstage &&
       (vehicleArtKey(s.vehicles[v.id])
