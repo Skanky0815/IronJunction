@@ -101,6 +101,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
   await expect(
     page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
   ).toBeEnabled();
+  await page.getByRole('button', { name: '1×', exact: true }).click();
   await page
     .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
     .click();
