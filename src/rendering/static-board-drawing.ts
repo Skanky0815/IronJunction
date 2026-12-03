@@ -43,7 +43,7 @@ function rect(
     color,
   );
 }
-function face(g: Graphics, kind: BoardKind, angle: number) {
+function face(g: Graphics, kind: BoardKind, angle: number, mirrored: boolean) {
   polygon(
     g,
     boardOutline(kind).map((p) => ({ ...p, y: 0.036 })),
@@ -55,10 +55,15 @@ function face(g: Graphics, kind: BoardKind, angle: number) {
     return [q.x, q.y];
   });
   g.poly(outline).stroke({ color: 0x51534a, width: 0.012 });
-  symbols(g, kind, angle);
+  symbols(g, kind, angle, mirrored);
   edgeWear(g, kind, angle);
 }
-function symbols(g: Graphics, kind: BoardKind, angle: number) {
+function symbols(
+  g: Graphics,
+  kind: BoardKind,
+  angle: number,
+  mirrored: boolean,
+) {
   const s = BOARD_SPECS[kind],
     low = s.top - s.height;
   if (kind === 'halt')
@@ -77,17 +82,23 @@ function symbols(g: Graphics, kind: BoardKind, angle: number) {
       s.width * 0.53,
       s.height * 0.67,
       low + s.height * 0.16,
+      mirrored,
     ))
       polygon(g, glyph, angle, 0x222c26);
-  else shuntLetters(g, angle, low);
+  else shuntLetters(g, angle, low, mirrored);
 }
-function shuntLetters(g: Graphics, angle: number, low: number) {
+function shuntLetters(
+  g: Graphics,
+  angle: number,
+  low: number,
+  mirrored: boolean,
+) {
   for (const [text, w, h, z] of [
     ['HALT', 0.25, 0.12, low + 0.2],
     ['FUR', 0.11, 0.05, low + 0.12],
     ['RANGIERFAHRTEN', 0.3, 0.045, low + 0.055],
   ] as const)
-    for (const glyph of boardLetters(text, w, h, z))
+    for (const glyph of boardLetters(text, w, h, z, mirrored))
       polygon(g, glyph, angle, 0x26312a);
   rect(g, angle, -0.008, low + 0.177, 0.006, 0.006, 0x26312a);
   rect(g, angle, 0.008, low + 0.177, 0.006, 0.006, 0x26312a);
@@ -150,12 +161,13 @@ export function createStaticBoard(
   kind: BoardKind,
   angle = 0,
   materials: MaterialPalette = {},
+  mirrored = false,
 ) {
   const root = new Container(),
     structure = new Graphics(),
     detail = new Graphics();
   paintAssemblyParts(structure, boardParts(kind, angle), true, materials, true);
-  if (boardFrontVisible(angle)) face(detail, kind, angle);
+  if (boardFrontVisible(angle)) face(detail, kind, angle, mirrored);
   else if (Math.cos(angle) < -1e-6) back(detail, kind, angle);
   root.addChild(structure, detail);
   return root;

@@ -1,6 +1,15 @@
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Assembly, Box, Part, Surface, Vec3 } from './modular/assembly';
 export type BoardKind = 'stop' | 'shuntLimit' | 'halt';
+export const BOARD_DISPLAY_YAW = -Math.PI / 8;
+export function boardDisplayYaw(trackAngle: number) {
+  const axis =
+    Math.atan2(Math.sin(trackAngle * 2), Math.cos(trackAngle * 2)) / 2;
+  return Math.max(
+    -Math.PI / 3,
+    Math.min(Math.PI / 3, axis + BOARD_DISPLAY_YAW),
+  );
+}
 export const BOARD_SPECS = {
   stop: { label: 'H-Halttafel', width: 0.35, height: 0.5, top: 2.5 },
   shuntLimit: { label: 'Rangierhalttafel', width: 0.35, height: 0.5, top: 2.5 },

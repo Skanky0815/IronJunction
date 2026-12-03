@@ -7,7 +7,6 @@ import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
 import { drawBlocks } from './blocks';
 import { signalPoint } from './signals';
-import { drawStopMarkers } from './stop-markers';
 import { curve, drawTongues } from './tracks/trackwork';
 import { drawWireRuns } from './wires';
 import type { wireRuns } from './wires';
@@ -54,7 +53,6 @@ function drawBlockOverlays(
 ) {
   const { hoveredBlock } = props;
   if (props.showBlocks) drawBlocks(g, s, trackBlocks(s.network), scale);
-  drawStopMarkers(g, s);
   element.dataset.hoveredBlock = hoveredBlock ?? '';
   if (hoveredBlock && interlockingSelected) {
     const block = trackBlocks(s.network).find((b) => b.id === hoveredBlock);

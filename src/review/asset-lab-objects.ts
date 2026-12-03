@@ -8,7 +8,10 @@ import { createWorld } from '../simulation/world';
 import { emptyNetwork } from '../simulation/world-network';
 import { composite, line, circularArc, sample } from '../simulation/geometry';
 import { createSignalPreview } from '../rendering/signals';
-import { drawStopMarkers } from '../rendering/stop-markers';
+import {
+  createStopMarkerObject,
+  stopMarkerPlacement,
+} from '../rendering/stop-markers';
 import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
 import { drawSwitchIndicators } from '../rendering/world-view-overlays';
 import { addTreeArtwork, TREE_DIAMETERS } from '../rendering/tree-art';
@@ -26,7 +29,7 @@ export function drawLabObject(
     return drawBoardObject(car, spec.variant, angle, view.coalMaterials);
   if (spec.type === 'ground') return drawGroundObject(car, spec.variant);
   if (spec.type === 'signal') return drawSignal(car, spec.variant, preview);
-  if (spec.type === 'marker') return drawMarker(car, spec.variant);
+  if (spec.type === 'marker') return drawMarker(car, spec.variant, angle, view);
   if (spec.type === 'track') return drawTrack(car, spec.variant);
   if (spec.type === 'turnout')
     return drawTurnout(car, spec.variant, preview.value === 'branch');
@@ -63,17 +66,25 @@ function drawSignal(car: Container, variant: string, preview: LabPreviewState) {
         };
   car.addChild(createSignalPreview(signal, aspect, transition));
 }
-function drawMarker(car: Container, kind: string) {
+function drawMarker(
+  car: Container,
+  kind: string,
+  angle: number,
+  view: LabView,
+) {
   const marker = world.network.stopMarkers.find((m) => m.kind === kind)!;
-  const s = { ...world, network: { ...world.network, stopMarkers: [marker] } };
-  const g = new Graphics();
-  drawStopMarkers(g, s);
-  const p = sample(
-    s.network.edges[marker.position.edgeId].geometry,
-    marker.position.distance,
+  car.addChild(
+    createStopMarkerObject(
+      {
+        ...stopMarkerPlacement(world.network, marker),
+        ground: { x: 0, y: 0 },
+        yaw: angle,
+        mirrored: false,
+        trackAngle: angle - Math.PI / 2,
+      },
+      view.coalMaterials,
+    ),
   );
-  g.position.set(-p.x, -p.y);
-  car.addChild(g);
 }
 function drawTrack(car: Container, variant: string) {
   const n = emptyNetwork(),

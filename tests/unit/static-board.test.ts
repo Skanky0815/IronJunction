@@ -88,3 +88,11 @@ it('keeps the rounded shunting silhouette and lettering within the plate', () =>
   ).toBe(true);
   expect(project({ x: 0, y: 0, z: 2.5 })).toEqual({ x: 0, y: -1.375 });
 });
+
+it('keeps projected lettering readable after the entire opposite-direction artwork is mirrored', () => {
+  const original = boardLetters('RANGIERFAHRTEN', 0.3, 0.045, 2);
+  const mirrored = boardLetters('RANGIERFAHRTEN', 0.3, 0.045, 2, true);
+  expect(
+    mirrored.map((polygon) => polygon.map((p) => ({ ...p, x: -p.x }))),
+  ).toEqual(original);
+});

@@ -1,3 +1,4 @@
+import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
 import { createCamera, watchResize } from './world-view-camera';
 import { createFrameRenderer } from './world-view-frame';
@@ -43,6 +44,12 @@ export async function mountWorld(
 function startWorld(ctx: WorldContext) {
   const { app, element, props } = ctx;
   const runs = drawStaticLayout(ctx);
+  const boards = createStopMarkerArtwork(ctx.network, ctx.artwork.coal);
+  ctx.layers.world.addChildAt(
+    boards,
+    ctx.layers.world.getChildIndex(ctx.layers.dynamic) + 1,
+  );
+  element.dataset.stopBoardCount = String(boards.children.length);
   const camera = createCamera(ctx);
   const { zoom, fit, focus, pan } = camera;
   props.current.controls.current = { zoom, fit, focus, pan };
@@ -81,5 +88,6 @@ export function layoutKey(network: Network) {
       s.distantFor,
     ]),
     boxes: network.interlockings,
+    stopMarkers: network.stopMarkers,
   });
 }

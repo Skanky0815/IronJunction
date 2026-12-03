@@ -220,7 +220,9 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
-  const board = definition(a.kind).object?.type === 'board';
+  const board = ['board', 'marker'].includes(
+    definition(a.kind).object?.type ?? '',
+  );
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.cars.addChild(car);
@@ -304,7 +306,9 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
-  const board = definition(a.kind).object?.type === 'board';
+  const board = ['board', 'marker'].includes(
+    definition(a.kind).object?.type ?? '',
+  );
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);

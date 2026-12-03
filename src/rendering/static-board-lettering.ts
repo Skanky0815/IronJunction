@@ -17,6 +17,7 @@ export function boardLetters(
   width: number,
   height: number,
   z: number,
+  mirrored = false,
 ) {
   const glyphs = [...text].map((c) => letters[c] ?? letters.U),
     count = glyphs.reduce((n, g) => n + g[0].length + 1, 0) - 1;
@@ -30,15 +31,24 @@ export function boardLetters(
         if (value !== '1') return;
         const a = offset + x * dx,
           b = z + (6 - y) * dz;
-        result.push([
-          { x: a, y: 0.037, z: b },
-          { x: a + dx, y: 0.037, z: b },
-          { x: a + dx, y: 0.037, z: b + dz },
-          { x: a, y: 0.037, z: b + dz },
-        ]);
+        result.push(letterCell(a, b, dx, dz));
       }),
     );
     offset += (glyph[0].length + 1) * dx;
   }
-  return result;
+  return reflectLetters(result, mirrored);
+}
+function reflectLetters(result: Vec3[][], mirrored: boolean) {
+  return mirrored
+    ? result.map((polygon) => polygon.map((p) => ({ ...p, x: -p.x })))
+    : result;
+}
+
+function letterCell(a: number, b: number, dx: number, dz: number): Vec3[] {
+  return [
+    { x: a, y: 0.037, z: b },
+    { x: a + dx, y: 0.037, z: b },
+    { x: a + dx, y: 0.037, z: b + dz },
+    { x: a, y: 0.037, z: b + dz },
+  ];
 }

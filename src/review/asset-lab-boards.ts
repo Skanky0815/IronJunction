@@ -3,7 +3,10 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import { definition } from './asset-lab-catalogue';
 import { createStaticBoard } from '../rendering/static-board-drawing';
-import { BOARD_SPECS } from '../rendering/static-board-model';
+import {
+  BOARD_SPECS,
+  BOARD_DISPLAY_YAW,
+} from '../rendering/static-board-model';
 import type { BoardKind } from '../rendering/static-board-model';
 import type { MaterialPalette } from '../rendering/coal-materials';
 export const boardsSetup = () =>
@@ -34,7 +37,7 @@ export function drawBoardMatrix(layer: Container, materials: MaterialPalette) {
     for (const side of [0, 1]) {
       const x = -7 + i * 7,
         y = side * 7.7 - 0.6,
-        angle = side * Math.PI - Math.PI / 8;
+        angle = side * Math.PI + BOARD_DISPLAY_YAW;
       const board = createStaticBoard(kind, angle, materials);
       board.scale.set(4);
       board.position.set(x, y);
