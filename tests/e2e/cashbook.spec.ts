@@ -21,6 +21,7 @@ test('the cash book lists fleet costs, coal supply and starts empty', async ({
     'Kassenbuch',
     'Übersicht',
     'Fahrzeugkosten',
+    'Beschaffung',
     'Kohle',
   ]);
   await expect(dialog).toContainText('Noch keine Buchungen');
@@ -48,6 +49,12 @@ test('taking water is booked and lowers the cash shown in the header', async ({
   await page
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
     .click();
+  await expect(page.getByTestId('workshop-info')).toContainText(
+    /Nächste Wartung in [0-9,]+ h Fahrt oder [0-9,]+ km/,
+  );
+  await expect(page.getByTestId('workshop-info')).toContainText(
+    'Werkstatt: 0 von 2 Plätzen belegt',
+  );
   await page
     .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
     .click();
@@ -78,4 +85,36 @@ test('taking water is booked and lowers the cash shown in the header', async ({
   const day = (await chart.locator('.ledger-bar.expense').boundingBox())!;
   await page.mouse.move(day.x + day.width / 2, day.y + day.height / 2);
   await expect(page.locator('.ledger-tooltip')).toContainText('Tag 1');
+});
+
+test('buying a wagon books the price and lists it until the next transfer', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus');
+  await ready(page);
+  await page
+    .getByRole('button', { name: /^Kassenbuch · Kassenbestand/ })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Kassenbuch' });
+  await dialog.getByRole('tab', { name: 'Beschaffung' }).click();
+  await expect(
+    dialog.getByRole('button', { name: /^G 8\.1 .* kaufen$/ }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole('button', {
+      name: 'Omk · Offener Güterwagen, niedrige Bordwand kaufen',
+    })
+    .click();
+  const pending = dialog.getByRole('region', { name: 'Bestellte Fahrzeuge' });
+  await expect(pending).toContainText('K.P.E.V. Omk 43101');
+  await expect(
+    page.getByRole('button', { name: /^Kassenbuch · Kassenbestand/ }),
+  ).toHaveText('Kasse 20.300 M');
+  await dialog.getByRole('tab', { name: 'Kassenbuch' }).click();
+  await expect(
+    dialog
+      .getByRole('table', { name: 'Buchungen' })
+      .locator('tbody tr')
+      .first(),
+  ).toContainText('Beschaffung');
 });

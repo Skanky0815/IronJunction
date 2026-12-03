@@ -29,6 +29,7 @@ import {
   transferPortal,
 } from './freight-phases';
 import { offstageAt } from './portals';
+import { deliverPurchases } from './procurement';
 
 export { freightLabels } from './freight-phases';
 type Freight = NonNullable<GameState['freight']>;
@@ -87,6 +88,12 @@ function loadVisitingFleet(s: GameState, visit: number) {
   for (const v of Object.values(fleet))
     if (!loadAtNeighbour(s, v)) syncCargoVehicle(v, null);
   return Object.keys(fleet);
+}
+function trainLength(s: GameState, ids: string[]) {
+  return ids.reduce(
+    (n, id, i) => n + s.vehicles[id].length + (i ? COUPLER_GAP : 0),
+    0,
+  );
 }
 function loadedCount(s: GameState, ids: string[]) {
   return ids.filter((id) => s.vehicles[id].load > 0).length;
@@ -149,7 +156,16 @@ export function requestFreight(
   const visit = (previous?.visit ?? 0) + 1;
   if (previous) parkPreviousWagons(s, previous);
   prepareLocomotive(s, locomotive);
-  const incomingIds = loadVisitingFleet(s, visit);
+  const visiting = loadVisitingFleet(s, visit);
+  const incomingIds = [
+    ...visiting,
+    ...deliverPurchases(
+      s,
+      visit,
+      trainLength(s, [locomotive.id, ...visiting]),
+      offstageAt(transferPortal(s)).head,
+    ),
+  ];
   addTransferTrain(s, locomotive.id, incomingIds);
   s.freight = newFreightState(s, previous, visit, locomotive.id, incomingIds);
   emit(

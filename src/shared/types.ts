@@ -116,6 +116,7 @@ export type Vehicle = {
   maxSpeed: number;
   operatingHours: number;
   maintenanceInterval: number;
+  maintained: { hours: number; mileage: number };
   purchaseCost: number;
   operatingCost: number;
   owner: string;
@@ -194,6 +195,7 @@ export type Consist = {
   service?: {
     kind: ServiceKind;
     remaining: number;
+    maintenance?: true;
     coal?: { amount: number; duration: number; delivered: number };
   };
   id: string;
@@ -312,6 +314,13 @@ export type LineBlockState = {
   arrivals: { label: string; until: number }[];
 };
 export type BlockPostState = { id: string; automatic: boolean };
+export type Purchase = {
+  id: string;
+  model: string;
+  serial: number;
+  time: number;
+  visit: number | null;
+};
 export type GameState = {
   passenger?: PassengerTraffic;
   blockPosts: BlockPostState[];
@@ -320,13 +329,15 @@ export type GameState = {
   orders: CargoOrder[];
   economy: Economy;
   ledger: Ledger;
+  purchases: Purchase[];
+  workshop: { queue: string[] };
   freight?: FreightTraffic;
   express?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 39;
+  version: 40;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

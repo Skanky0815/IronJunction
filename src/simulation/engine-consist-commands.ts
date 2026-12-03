@@ -1,6 +1,8 @@
+import { waitForWorkshop } from './workshop';
+import { MAINTENANCE, maintenanceDue } from './maintenance';
 import { chargeService } from './settlement';
 import { planCoalService } from './coal-service';
-import type { Consist, GameState } from '../shared/types';
+import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { startCargo } from './cargo';
 import { readyFreight } from './freight';
 import { canService, SERVICE_DURATION } from './service';
@@ -55,17 +57,24 @@ export function startService(
   if (!Object.hasOwn(SERVICE_DURATION, command.kind))
     throw Error('Unbekannte Versorgung.');
   delete c.journey;
+  if (command.kind === 'repair' && waitForWorkshop(s, c)) return;
   chargeService(s, c, command.kind);
-  c.service = {
-    kind: command.kind,
-    remaining: SERVICE_DURATION[command.kind],
-  };
-  if (command.kind === 'coal') {
-    c.service.coal = planCoalService(s, c);
-    c.service.remaining = c.service.coal.duration;
-  }
+  c.service = plannedService(s, c, command.kind);
   c.status = SERVICE_STATUS[command.kind];
   emit(s, `${c.status} ${SERVICE_PLACE[command.kind]} begonnen.`);
+}
+function plannedService(
+  s: GameState,
+  c: Consist,
+  kind: ServiceKind,
+): NonNullable<Consist['service']> {
+  if (kind === 'coal') {
+    const coal = planCoalService(s, c);
+    return { kind, remaining: coal.duration, coal };
+  }
+  if (kind === 'repair' && maintenanceDue(s.vehicles[c.vehicleIds[0]]))
+    return { kind, remaining: MAINTENANCE.duration, maintenance: true };
+  return { kind, remaining: SERVICE_DURATION[kind] };
 }
 const SERVICE_PLACE = {
   water: 'am Wasserstand',

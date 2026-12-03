@@ -6,12 +6,14 @@ import { CoalSupply } from './CoalSupply';
 import { FleetCosts } from './FleetCosts';
 import { LedgerJournal } from './LedgerJournal';
 import { LedgerOverview } from './LedgerOverview';
+import { ProcurementPanel } from './ProcurementPanel';
 
-type CashbookTab = 'journal' | 'overview' | 'vehicles' | 'coal';
+type CashbookTab = 'journal' | 'overview' | 'vehicles' | 'purchase' | 'coal';
 const tabs = [
   ['journal', 'Kassenbuch'],
   ['overview', 'Übersicht'],
   ['vehicles', 'Fahrzeugkosten'],
+  ['purchase', 'Beschaffung'],
   ['coal', 'Kohle'],
 ] as const;
 
@@ -24,6 +26,9 @@ export function CashbookPanel({ ctx }: { ctx: AppCtx }) {
       {tab === 'journal' && <LedgerJournal state={state} />}
       {tab === 'overview' && <LedgerOverview state={state} />}
       {tab === 'vehicles' && <FleetCosts state={state} />}
+      {tab === 'purchase' && (
+        <ProcurementPanel state={state} command={command} />
+      )}
       {tab === 'coal' && <CoalSupply state={state} command={command} />}
     </div>
   );

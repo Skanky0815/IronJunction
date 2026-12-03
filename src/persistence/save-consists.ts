@@ -1,3 +1,4 @@
+import { MAINTENANCE } from '../simulation/maintenance';
 import { validateCoalService } from './save-coal-service';
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
 import {
@@ -36,14 +37,20 @@ function invalidPlan(s: GameState, c: Consist) {
   );
 }
 
+function serviceDuration(service: NonNullable<Consist['service']>) {
+  if (service.maintenance) return MAINTENANCE.duration;
+  return service.coal?.duration ?? SERVICE_DURATION[service.kind];
+}
+
 function validateService(s: GameState, c: Consist) {
   if (c.service === undefined) return;
   if (
     !shape(c.service, { kind: '', remaining: 0 }) ||
     !Object.hasOwn(SERVICE_DURATION, c.service.kind) ||
     c.service.remaining <= 0 ||
-    c.service.remaining >
-      (c.service.coal?.duration ?? SERVICE_DURATION[c.service.kind])
+    c.service.remaining > serviceDuration(c.service) ||
+    (c.service.maintenance !== undefined &&
+      (c.service.maintenance !== true || c.service.kind !== 'repair'))
   )
     throw Error('Ungültiger Lokdienst.');
   validateCoalService(s, c);

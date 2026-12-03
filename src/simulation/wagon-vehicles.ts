@@ -33,6 +33,7 @@ function wagonBase(c: WagonClass) {
     maxSpeed: WAGON_SPEED,
     operatingHours: 0,
     maintenanceInterval: 500,
+    maintained: { hours: 0, mileage: 0 },
     ...costFields(c.model, c.group === 'Person' ? 'coach' : 'wagon'),
   };
 }

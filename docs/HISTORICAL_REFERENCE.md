@@ -72,7 +72,7 @@ Betriebe, Rezepte, Lagergrößen, Arbeitszeiten und Mengen sind frei gewählte S
 
 ## Preise und Kassenbuch (#6)
 
-Alle Beträge sind Spielwerte in Mark ohne Inflation. Sie orientieren sich grob an Vorkriegspreisen um 1913, weil die Inflationsjahre ab 1919 keine stabile Rechengröße bieten. Lokomotiven kosten 1.000 M je Tonne Dienstmasse (T 3 32.000 M, G 8.1 mit Tender 115.500 M), Güterwagen 550 M und Personenwagen 1.100 M je Tonne Eigengewicht; der Unterhalt beträgt je Betriebstag 0,05 % (Loks) bzw. 0,03 % (Wagen) des Kaufpreises. Frachttarife je Tonne, Zugleistungsentgelte, Kohle- und Wasserpreise sind frei gewählt und nicht aus Tarifbüchern belegt. Personal, Abschreibung, Steuern und Entfernungsstaffeln fehlen bewusst.
+Alle Beträge sind Spielwerte in Mark ohne Inflation. Sie orientieren sich grob an Vorkriegspreisen um 1913, weil die Inflationsjahre ab 1919 keine stabile Rechengröße bieten. Lokomotiven kosten 1.000 M je Tonne Dienstmasse (T 3 32.000 M, G 8.1 mit Tender 115.500 M), Güterwagen 550 M und Personenwagen 1.100 M je Tonne Eigengewicht; der Unterhalt beträgt je Betriebstag 0,05 % (Loks) bzw. 0,03 % (Wagen) des Kaufpreises. Frachttarife je Tonne, Zugleistungsentgelte, Kohle- und Wasserpreise sind frei gewählt und nicht aus Tarifbüchern belegt. Personal, Abschreibung, Steuern und Entfernungsstaffeln fehlen bewusst. Wartungsfristen (4 Fahrstunden, 80 km) sind stark verkürzte Spielwerte statt der historischen Untersuchungsfristen über Monate und Zehntausende Kilometer; neue Fahrzeuge kommen vereinfacht mit der gewöhnlichen Übergabe statt als Überführungsfahrt.
 
 ## Gleisabstände und Weichen im Bahnhof (#146)
 

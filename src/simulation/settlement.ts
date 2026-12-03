@@ -1,3 +1,4 @@
+import { MAINTENANCE, maintenanceDue } from './maintenance';
 import type {
   CargoOrder,
   Consist,
@@ -59,8 +60,10 @@ function serviceCost(s: GameState, c: Consist, kind: ServiceKind) {
     return { v, amount: (litres / 1000) * WATER_PRICE, what: 'Wasser' };
   }
   if (kind === 'repair') {
-    const amount = (100 - v.condition) * v.purchaseCost * REPAIR_RATE;
-    return { v, amount, what: 'Reparatur' };
+    const repair = (100 - v.condition) * v.purchaseCost * REPAIR_RATE;
+    if (!maintenanceDue(v)) return { v, amount: repair, what: 'Reparatur' };
+    const amount = repair + v.purchaseCost * MAINTENANCE.rate;
+    return { v, amount, what: 'Wartung und Reparatur' };
   }
   return null;
 }

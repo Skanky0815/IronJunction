@@ -122,7 +122,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 39,
+    version: 40,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
@@ -132,6 +132,8 @@ export function createWorld(): GameState {
     orders: [],
     economy: initialEconomy(START_TIME),
     ledger: initialLedger(START_TIME),
+    purchases: [],
+    workshop: { queue: [] },
     seed: 294691,
     time: START_TIME,
     speed: 1,

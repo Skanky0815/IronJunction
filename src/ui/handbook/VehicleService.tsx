@@ -74,8 +74,12 @@ function ServiceNotes() {
         Die T3 startet mit halb gefüllten Wasser- und Kohlevorräten. Die
         manuellen Versorgungsbuttons im Lokdienst bleiben für bereits passend
         abgestellte Loks verfügbar. „Reparieren · 120 s“ erfordert eine einzelne
-        Lok vollständig im hinteren Bereich des Lokschuppens. Bei Spielpause
-        pausieren auch Versorgung und Animation.
+        Lok vollständig im hinteren Bereich des Lokschuppens. Ist Wartung fällig
+        (nach 4 h Fahrt, 80 km oder unter 70 % Zustand), wird daraus „Wartung
+        und Reparatur · 10 min“. Die Werkstatt hat zwei Plätze; weitere Loks am
+        Stand warten in Reihenfolge und beginnen automatisch, wer den Stand
+        verlässt, verliert seinen Platz. Bei Spielpause pausieren auch
+        Versorgung und Animation.
       </p>
     </>
   );

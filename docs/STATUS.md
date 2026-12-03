@@ -1,6 +1,6 @@
 # Stand des Spiels
 
-Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 mit vollständigem Betriebsablauf und Kassenbuch, aber noch ohne Gleisbau und Fahrzeugkauf. Diese Seite beschreibt, was im Spiel heute vorhanden ist und welche Grenzen bewusst gesetzt sind.
+Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 mit vollständigem Betriebsablauf, Kassenbuch und Fahrzeugkauf, aber noch ohne Gleisbau. Diese Seite beschreibt, was im Spiel heute vorhanden ist und welche Grenzen bewusst gesetzt sind.
 
 ## Anlage
 
@@ -51,7 +51,8 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Einnahmen aus Wagenzustellungen nach Ware und Tonnen und aus gestempelten Zugleistungen, verspätete Züge zur Hälfte.
 - Ausgaben für Wasser, Reparatur, Kohle und den stündlich verbuchten Unterhalt der eigenen Fahrzeuge. Pause kostet nichts.
 - Kohle frei Bw bestellen oder günstiger ab Zeche Lindenau selbst holen.
-- Kaufpreis und Unterhalt je Bauart im Katalog.
+- Kaufpreis und Unterhalt je Bauart im Katalog. Loks und Güterwagen lassen sich kaufen und kommen mit der nächsten Übergabe.
+- Wartung eigener Loks nach Fahrstunden, Kilometern oder Zustand; überfällige Loks verschleißen schneller. Zwei Werkstattplätze im Lokschuppen mit Warteschlange.
 
 ## Bedienung
 
@@ -63,7 +64,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 ## Bewusste Grenzen
 
 - Kein Gleiseditor, keine Doppelkreuzungsweichen, keine Übergangsbögen oder Überhöhung.
-- Keine Fahrzeugbeschaffung, keine Werkstattkapazität und keine Personalkosten; Preise sind Spielwerte.
+- Keine Personalkosten, kein Verkauf von Fahrzeugen und keine Wagenwartung; Preise sind Spielwerte.
 - Keine automatische Rangierplanung oder Zugbildung; mehrstufige Rangieraufträge fehlen.
 - Keine durchgängigen Vorsignalketten und kein vollständiges mechanisches Verschlussregister.
 - Fahrzeuge und Signale sind stilisiert; Dampfkreislauf, Haftung und Bremsleitungsverzögerung sind vereinfacht.

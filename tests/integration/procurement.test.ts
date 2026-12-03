@@ -1,0 +1,174 @@
+import { describe, expect, it } from 'vitest';
+import type { Consist, GameState } from '../../src/shared/types';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createWorld } from '../../src/simulation/world';
+import { validateSave } from '../../src/persistence/save';
+import { offerFor } from '../../src/simulation/procurement';
+import {
+  MAINTENANCE,
+  maintenanceDue,
+  wearFactor,
+} from '../../src/simulation/maintenance';
+import { WORKSHOP_PLACES, workshopInUse } from '../../src/simulation/workshop';
+
+const T93 = 'Preußische T 9.3';
+const OM = 'Om · Offener Verbandswagen';
+
+function rich() {
+  const s = createWorld();
+  s.ledger.balance = 400000;
+  s.ledger.totals.Fracht = 400000 - 25000;
+  return s;
+}
+
+function buy(s: GameState, model: string) {
+  applyCommand(s, { type: 'buyVehicle', model });
+  return s.purchases.at(-1)!;
+}
+
+function shedConsist(s: GameState, id: string, back: number): Consist {
+  const c: Consist = {
+    id: `w-${id}`,
+    vehicleIds: [id],
+    path: [{ edgeId: 'shed', direction: 1 }],
+    head: s.network.edges.shed.geometry.length - back,
+    target: null,
+    speed: 0,
+    acceleration: 0,
+    status: 'Abgestellt',
+    stopReason: 'destination',
+    movementMode: 'shunt',
+  };
+  s.consists.push(c);
+  return c;
+}
+
+function deliveredLocomotives(s: GameState, count: number) {
+  for (let i = 0; i < count; i++) buy(s, T93);
+  applyCommand(s, { type: 'requestFreight' });
+  const train = s.consists.find((c) => c.id === 'uebergabe')!;
+  const ids = s.purchases.map((p) => p.id);
+  train.vehicleIds = train.vehicleIds.filter((id) => !ids.includes(id));
+  return ids;
+}
+
+describe('Fahrzeugbeschaffung', () => {
+  it('books the price once and delivers the vehicle with the next transfer', () => {
+    const s = rich();
+    const p = buy(s, OM);
+    expect(s.ledger.entries.at(-1)).toMatchObject({
+      category: 'Beschaffung',
+      amount: -offerFor(OM)!.price,
+      ref: `kauf:${p.id}`,
+    });
+    expect(s.vehicles[p.id]).toBeUndefined();
+    expect(validateSave(s)).toEqual(s);
+    applyCommand(s, { type: 'requestFreight' });
+    const train = s.consists.find((c) => c.id === 'uebergabe')!;
+    expect(train.vehicleIds.at(-1)).toBe(p.id);
+    expect(train.offstage).toBeTruthy();
+    expect(s.vehicles[p.id].owner).toBe('Rail & Freight');
+    expect(p.visit).toBe(1);
+    expect(validateSave(validateSave(s))).toEqual(s);
+  });
+
+  it('refuses unknown models and missing money and keeps long orders for later transfers', () => {
+    const s = createWorld();
+    applyCommand(s, { type: 'buyVehicle', model: T93 });
+    expect(s.purchases).toHaveLength(0);
+    expect(s.events.at(-1)?.message).toContain('Kassenbestand');
+    applyCommand(s, { type: 'buyVehicle', model: 'Preußische S 10' });
+    expect(s.events.at(-1)?.message).toContain('nicht angeboten');
+    const r = rich();
+    for (let i = 0; i < 20; i++) buy(r, OM);
+    applyCommand(r, { type: 'requestFreight' });
+    expect(r.purchases.filter((p) => p.visit === 1).length).toBeLessThan(20);
+    expect(r.purchases.some((p) => p.visit === null)).toBe(true);
+    expect(validateSave(r)).toEqual(r);
+  });
+
+  it('rejects a save whose purchases were not paid', () => {
+    const s = rich();
+    buy(s, OM);
+    const forged = structuredClone(s);
+    forged.ledger.totals.Beschaffung = 0;
+    forged.ledger.balance += offerFor(OM)!.price;
+    expect(() => validateSave(forged)).toThrow('Fahrzeugbeschaffung');
+  });
+});
+
+describe('Wartung', () => {
+  it('falls due after operating hours, distance or poor condition and triples wear', () => {
+    const v = createWorld().vehicles['lok-01'];
+    expect(maintenanceDue(v)).toBe(false);
+    v.operatingHours = MAINTENANCE.hours;
+    expect(maintenanceDue(v)).toBe(true);
+    expect(wearFactor(v)).toBe(MAINTENANCE.wear);
+    v.operatingHours = 0;
+    v.mileage = MAINTENANCE.km;
+    expect(maintenanceDue(v)).toBe(true);
+    v.mileage = 0;
+    v.condition = MAINTENANCE.condition - 1;
+    expect(maintenanceDue(v)).toBe(true);
+  });
+
+  it('runs a longer workshop service that resets the counters and charges the fee', () => {
+    const s = createWorld();
+    const c = s.consists[0],
+      v = s.vehicles['lok-01'];
+    c.path = [{ edgeId: 'shed', direction: 1 }];
+    c.head = s.network.edges.shed.geometry.length - 20;
+    v.mileage = 90;
+    v.operatingHours = 5;
+    applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
+    expect(c.service).toMatchObject({
+      maintenance: true,
+      remaining: MAINTENANCE.duration,
+    });
+    expect(s.ledger.entries.at(-1)!.text).toContain('Wartung');
+    expect(validateSave(s)).toEqual(s);
+    for (let i = 0; i < (MAINTENANCE.duration + 1) * 20; i++) tick(s);
+    expect(c.service).toBeUndefined();
+    expect(v.maintained).toEqual({ hours: 5, mileage: 90 });
+    expect(maintenanceDue(v)).toBe(false);
+  });
+});
+
+describe('Werkstatt', () => {
+  it('serves two locomotives at once, queues the third and starts it when a place frees', () => {
+    const s = rich();
+    const c1 = s.consists[0];
+    c1.path = [{ edgeId: 'shed', direction: 1 }];
+    c1.head = s.network.edges.shed.geometry.length - 2;
+    const [a, b] = deliveredLocomotives(s, 2);
+    const second = shedConsist(s, a, 14);
+    const third = shedConsist(s, b, 30);
+    for (const c of [c1, second, third])
+      applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
+    expect(workshopInUse(s)).toBe(WORKSHOP_PLACES);
+    expect(third.service).toBeUndefined();
+    expect(third.status).toBe('Wartet auf Werkstatt · Platz 1');
+    expect(s.workshop.queue).toEqual([third.vehicleIds[0]]);
+    expect(validateSave(s)).toEqual(s);
+    applyCommand(s, { type: 'couple', consistId: third.id, at: 'rear' });
+    expect(second.vehicleIds).toHaveLength(1);
+    for (let i = 0; i < 121 * 20; i++) tick(s);
+    expect(third.service?.kind).toBe('repair');
+    expect(s.workshop.queue).toEqual([]);
+  });
+
+  it('drops a queued locomotive that leaves the stand', () => {
+    const s = rich();
+    const c1 = s.consists[0];
+    c1.path = [{ edgeId: 'shed', direction: 1 }];
+    c1.head = s.network.edges.shed.geometry.length - 2;
+    const [a, b] = deliveredLocomotives(s, 2);
+    const second = shedConsist(s, a, 14);
+    const third = shedConsist(s, b, 30);
+    for (const c of [c1, second, third])
+      applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
+    third.head -= 40;
+    tick(s);
+    expect(s.workshop.queue).toEqual([]);
+  });
+});

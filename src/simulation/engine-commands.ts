@@ -1,3 +1,4 @@
+import { buyVehicle } from './procurement';
 import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
@@ -125,6 +126,7 @@ function createGlobalHandlers(): GlobalHandlers {
     signal: setSignal,
     switch: throwSwitch,
     orderCoal: (s, c) => orderCoal(s, c.amount),
+    buyVehicle: (s, c) => buyVehicle(s, c.model),
   };
 }
 function createConsistHandlers(): ConsistHandlers {

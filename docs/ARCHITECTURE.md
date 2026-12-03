@@ -112,6 +112,14 @@ Die Spielstandprüfung (`save-economy.ts`, `save-orders.ts`) prüft Betriebe und
 
 `purchaseCost` und `operatingCost` jedes Fahrzeugs leiten sich aus der Bauart ab (`vehicleCosts`: Dienst- bzw. Eigengewicht mal Satz je Tonne, gerundet; Unterhalt als Anteil des Kaufpreises je Tag). Katalog und Kassenbuch zeigen dieselben Werte. Beschaffung ist als Buchungsart vorgesehen, aber ohne Kaufvorgang. Die Spielstandprüfung (`save-ledger.ts`) prüft Form, Nummernfolge, Vorzeichen je Buchungsart, Kassenbestand gleich Anfangsbestand plus Summen, Unterhalts- und Lieferzeitpunkte.
 
+## Beschaffung, Wartung und Werkstatt (#7)
+
+`procurement.ts` bietet die einsetzbaren Lokbauarten und warenfähigen Güterwagen an (`offers`). `buyVehicle` bucht den Preis sofort (`Beschaffung`, Referenz `kauf:<id>`) und legt einen Eintrag in `GameState.purchases` an (fortlaufende `serial`, ID `kauf-<serial>`, `visit` noch `null`). Beim Bilden der nächsten Übergabe hängt `deliverPurchases` offene Käufe hinter die Besuchswagen, solange der Zug ab dem Startpunkt vor dem Portal (`offstageAt(...).head`, 130 m) passt, und setzt `visit`. Das Fahrzeug entsteht erst dann; `purchasedVehicle` baut es deterministisch aus Bauart und Nummer, damit die Spielstandprüfung gekaufte Fahrzeuge wie alle anderen Flotten rekonstruieren kann (`knownFleet`). Die Prüfung verlangt lückenlose Nummern, angebotene Bauarten, ausgelieferte Fahrzeuge genau für ausgelieferte Käufe, die Käufe in `incomingIds` ihrer Übergabe und Beschaffungssumme gleich Summe der Preise.
+
+`maintenance.ts`: Eigene Loks sind wartungsfällig nach `maintenanceInterval` Fahrstunden, `MAINTENANCE.km` Kilometern seit `maintained` oder unter `MAINTENANCE.condition` Zustand; fällige Loks verschleißen mit `MAINTENANCE.wear`. Ein Werkstattdienst (`repair`) einer fälligen Lok dauert `MAINTENANCE.duration`, trägt `service.maintenance` und setzt am Ende `maintained` zurück.
+
+`workshop.ts`: Höchstens `WORKSHOP_PLACES` Werkstattdienste laufen gleichzeitig. `startService` reiht eine Lok bei vollem Schuppen oder vorrangig wartenden Loks in `GameState.workshop.queue` ein, statt zu starten. `tickWorkshop` entfernt Loks, die den Stand verlassen haben, und startet die erste startbereite Lok der Reihe über denselben Command. Ein laufender Dienst sperrt Bewegung, Teilen und Kuppeln, auch als Kuppelpartner.
+
 ## Noch keine Domain-Implementierung
 
 Betriebswachstum, Mehrzug-Disposition und detaillierte Werkstattprozesse sind späteren Phasen vorbehalten (siehe GitHub-Issues). Die Fahrdynamik ersetzt keine detaillierte Dampf-, Bremsleitungs- oder Haftungssimulation.
