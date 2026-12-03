@@ -474,7 +474,7 @@ test('interlocking levers and route switches keep their full height while a trai
   await dispatch(page, 680, 338);
   await expect
     .poll(async () =>
-      Number.parseFloat(await page.getByTestId('acceleration').innerText()),
+      Number.parseFloat(await page.getByTestId('speed').innerText()),
     )
     .toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();

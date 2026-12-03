@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { handbookOnStart } from './handbook-start';
+import { useHeldShift } from '../keyboard/useHeldShift';
 import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
@@ -16,7 +17,9 @@ function useViewOptions() {
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [showBlocks, setShowBlocks] = useState(false),
     [showJourneyTargets, setShowJourneyTargets] = useState(true);
+  const showNumbers = useHeldShift();
   return {
+    showNumbers,
     showRoutes,
     setShowRoutes,
     showSignals,

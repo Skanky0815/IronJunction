@@ -1,4 +1,3 @@
-import { brakingDistance } from '../../simulation/motion';
 import { vehiclePoses } from '../../simulation/track';
 import type { VehicleProps } from './derive';
 import { Spec } from './Spec';
@@ -6,14 +5,8 @@ import { Spec } from './Spec';
 function MotionSpecs({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
   return (
     <>
-      <Spec label="Geschwindigkeit">
+      <Spec label="Geschwindigkeit" testId="speed">
         {(consist.speed * 3.6).toFixed(0)} <small>km/h</small>
-      </Spec>
-      <Spec label="Beschleunigung" testId="acceleration">
-        {consist.acceleration.toFixed(2)} <small>m/s²</small>
-      </Spec>
-      <Spec label="Bremsweg" testId="braking-distance">
-        {brakingDistance(consist.speed).toFixed(1)} <small>m</small>
       </Spec>
       <Spec label="Technischer Zustand">
         <span className="condition-dot" />
@@ -40,10 +33,6 @@ function SupplySpecs({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
           <dd>{Math.round(vehicle.water)} l</dd>
         </div>
       )}
-      <div>
-        <dt>Gesamtmasse</dt>
-        <dd>{(vehicle.weight + vehicle.load).toFixed(1)} t</dd>
-      </div>
     </>
   );
 }

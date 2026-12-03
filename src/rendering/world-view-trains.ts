@@ -16,14 +16,14 @@ function visibleTrains(frame: FrameDraw) {
   );
 }
 
-function trainPlate(label: string) {
+function trainPlate(label: string, fontSize = 11) {
   const plate = new Container();
   const text = new Text({
     text: label,
     resolution: 2,
     style: new TextStyle({
       fontFamily: 'Arial, sans-serif',
-      fontSize: 11,
+      fontSize,
       fontWeight: '600',
       fill: PLATE_TEXT,
     }),
@@ -57,4 +57,29 @@ export function drawTrainNumbers(
     labels.push(label);
   }
   frame.element.dataset.trainNumbers = labels.join(',');
+}
+
+function vehicleNumber(number: string) {
+  return number.replace(/^K\.P\.E\.V\.\s*/, '');
+}
+
+export function drawVehicleNumbers(
+  frame: FrameDraw,
+  poses: ArtworkPose[],
+  pool: DisplayPool<Container>,
+) {
+  const labels: string[] = [];
+  if (frame.props.showNumbers)
+    for (const pose of poses) {
+      const vehicle = frame.s.vehicles[pose.id];
+      if (pose.offstage || !vehicle) continue;
+      const label = vehicleNumber(vehicle.number);
+      const plate = pool.take(`vehicle:${pose.id}`, label, () =>
+        trainPlate(label, 9),
+      );
+      plate.scale.set(1 / frame.scale);
+      plate.position.set(pose.x, pose.y);
+      labels.push(label);
+    }
+  frame.element.dataset.vehicleNumbers = labels.join(',');
 }

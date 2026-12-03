@@ -64,7 +64,7 @@ function VehicleBody(props: VehicleProps) {
       {vehicle.kind === 'locomotive' && !ctx.sel.automatic && (
         <DepotService {...props} />
       )}
-      <VehicleOrder {...props} />
+      {vehicle.kind === 'locomotive' && <VehicleOrder {...props} />}
       <VehicleActions {...props} />
       <ConsistList {...props} />
       <div className="quiet-note">

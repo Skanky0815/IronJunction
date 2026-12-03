@@ -77,9 +77,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
     page.getByRole('heading', { name: 'Dein Fahrzeugpark 07' }),
   ).toBeVisible();
   await point(page, 560, 350);
-  await expect(
-    page.getByRole('heading', { name: 'Den Betrieb im Blick.' }),
-  ).toBeVisible();
+  await expect(page.locator('.inspector')).toHaveCount(0);
   await openSwitchW01(page);
   await page
     .getByRole('button', { name: 'Weiche im Detail', exact: true })
@@ -142,16 +140,16 @@ test('stop button starts service braking and ends without a route', async ({
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
   await dispatch(page, 560, 350);
-  const braking = page.getByTestId('braking-distance');
+  const speed = page.getByTestId('speed');
   await expect
-    .poll(async () => parseFloat((await braking.textContent()) ?? ''))
+    .poll(async () => parseFloat((await speed.textContent()) ?? ''))
     .toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Anhalten', exact: true }).click();
   await expect(page.locator('.order-status')).toContainText('Angehalten');
   await expect(
     page.getByRole('button', { name: 'Betriebsprotokoll öffnen' }),
   ).toHaveAttribute('title', 'Betriebsbremsung abgeschlossen.');
-  await expect(braking).toContainText('0.0');
+  await expect(speed).toHaveText('0 km/h');
   await expect(page.getByTestId('reservation-status')).toContainText(
     'Keine Fahrstraße',
   );
@@ -175,9 +173,7 @@ test('selected locomotive shows its journey target in the inspector and on the m
   await expect(target).toHaveAttribute('data-target-kind', 'journey');
   await expect(map).toHaveAttribute('data-journey-target', /^g1:\d+\.\d$/);
   await point(page, 560, 350);
-  await expect(
-    page.getByRole('heading', { name: 'Den Betrieb im Blick.' }),
-  ).toBeVisible();
+  await expect(page.locator('.inspector')).toHaveCount(0);
   await expect(map).toHaveAttribute('data-journey-target', '');
   await selectVehicle(page, T3);
   await expect(map).toHaveAttribute('data-journey-target', /^g1:/);

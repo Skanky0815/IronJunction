@@ -52,10 +52,11 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 - Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
 - Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
+- Solange **Shift** gedrückt ist, zeigt die Karte Gleisnamen (auch wenn sie in den Optionen abgeschaltet sind), Zugnummern und die Nummern aller Lokomotiven und Wagen. Loslassen, ein Wechsel in ein anderes Fenster oder einen anderen Tab blendet sie wieder aus. In Eingabe- und Auswahlfeldern wirkt Shift nicht; Tastenkürzel funktionieren mit gehaltenem Shift weiter.
 
 ### Kopfzeile
 
-Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, die als große Dialoge über der Karte öffnen (Kopfzeile bleibt bedienbar), danach folgen **Stellwerke**, **Betriebe**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor.
+Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, die als große Dialoge über der Karte öffnen (Kopfzeile bleibt bedienbar), danach folgen **Stellwerke**, **Betriebe**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor. Ohne Auswahl ist die rechte Seitenleiste ausgeblendet und die Karte nutzt die ganze Breite; ein Klick auf eine freie Kartenstelle hebt die Auswahl auf. **Fahrzeuge** öffnet die Seitenleiste mit dem Fahrzeugpark auch ohne Auswahl.
 
 ### Optionen
 
@@ -278,4 +279,4 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 
 ## Tastatur
 
-Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Optionen → Tastatur.
+Häufige Aktionen sind per Taste erreichbar, abhängig von der Auswahl: Karte mit W A S D oder den Pfeiltasten verschieben, + / − zoomen, 0 einpassen, Leertaste Pause, 1–4 Tempo, N nächste Lok, B Stellwerkleiste, Esc abbrechen, Shift gedrückt halten für Zug-, Gleis- und Wagennummern. Mit ausgewählter Lok: Z Fahrziel, H Anhalten, R Richtung, K Ankuppeln, T Rangier-/Zugfahrt. In der Stellwerkleiste wechseln Q/E das Stellwerk; bei ausgewählter Weiche stellt U um, bei ausgewähltem Signal G. Die vollständige Liste und das Umbelegen der Tasten finden sich im Spiel unter Optionen → Tastatur.

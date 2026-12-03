@@ -77,19 +77,6 @@
   color: var(--text-soft);
   padding: 0;
 }
-.empty-selection {
-  padding-top: 80px;
-  text-align: center;
-}
-.empty-selection > svg {
-  color: var(--text-faint);
-  margin-bottom: 13px;
-}
-.empty-selection p {
-  color: var(--text-soft);
-  line-height: 1.7;
-  margin-bottom: 24px;
-}
 .bottom-bar {
   height: 63px;
   flex-shrink: 0;

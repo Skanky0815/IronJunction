@@ -50,7 +50,10 @@ export function WorldView(props: WorldViewProps) {
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
       <BuildingNameplates state={props.state} layer={plateLayer} />
-      <TrackNameplates visible={props.showTrackNames} layer={trackPlateLayer} />
+      <TrackNameplates
+        visible={props.showTrackNames || props.showNumbers}
+        layer={trackPlateLayer}
+      />
       {renderError && (
         <p className="render-error" role="alert">
           {renderError}

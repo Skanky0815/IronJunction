@@ -1,4 +1,3 @@
-import { MousePointer2, TrainFront } from 'lucide-react';
 import { InterlockingPanel } from '../InterlockingPanel';
 import { SignalPanel } from '../SignalPanel';
 import { signalPoint } from '../../rendering/signals';
@@ -9,23 +8,6 @@ import { CrossingPanel } from './CrossingPanel';
 import { SwitchPanel } from './SwitchPanel';
 import { TrackPanel } from './TrackPanel';
 import { IndustryPanel } from '../economy/IndustryPanel';
-
-function EmptySelection({ ctx }: { ctx: AppCtx }) {
-  return (
-    <div className="panel-content empty-selection">
-      <MousePointer2 size={35} />
-      <h2>Den Betrieb im Blick.</h2>
-      <p>Wähle ein Fahrzeug, ein Gleis oder eine Weiche auf der Karte.</p>
-      <button
-        className="primary full"
-        onClick={() => ctx.ui.select({ kind: 'vehicle', id: 'lok-01' })}
-      >
-        <TrainFront size={16} />
-        Rangierlok auswählen
-      </button>
-    </div>
-  );
-}
 
 function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
   const { hover } = ctx.ui;
@@ -76,9 +58,7 @@ function InfrastructurePanel({ ctx }: { ctx: AppCtx }) {
     <SwitchPanel ctx={ctx} sw={sw} />
   ) : edge ? (
     <TrackPanel ctx={ctx} edge={edge} />
-  ) : (
-    <EmptySelection ctx={ctx} />
-  );
+  ) : null;
 }
 
 export function SelectionPanel({ ctx }: { ctx: AppCtx }) {

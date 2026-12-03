@@ -24,6 +24,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showSelectionFrames={view.showSelectionFrames}
       showBlocks={view.showBlocks}
       showJourneyTargets={view.showJourneyTargets}
+      showNumbers={view.showNumbers}
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}

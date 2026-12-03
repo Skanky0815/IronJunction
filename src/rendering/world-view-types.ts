@@ -31,6 +31,7 @@ export type WorldViewProps = {
   showSelectionFrames: boolean;
   showBlocks: boolean;
   showJourneyTargets: boolean;
+  showNumbers: boolean;
   mode: 'select' | 'route';
   debug: boolean;
   onScale: (meters: number) => void;

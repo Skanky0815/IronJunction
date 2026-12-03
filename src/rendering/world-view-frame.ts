@@ -14,7 +14,7 @@ import {
 import type { FrameDraw } from './world-view-overlays';
 import { drawJourneyTarget } from './world-view-journey';
 import { drawLamps, drawVehicles } from './world-view-vehicles';
-import { drawTrainNumbers } from './world-view-trains';
+import { drawTrainNumbers, drawVehicleNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 
 type FrameKey = {
@@ -28,7 +28,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.hoveredBlock}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -47,7 +47,8 @@ function sameFrame(a: FrameKey | null, b: FrameKey) {
 function publishOverlayFlags(element: HTMLDivElement, p: WorldViewProps) {
   element.dataset.routesHighlighted = String(p.showRoutes);
   element.dataset.signalsHighlighted = String(p.showSignals);
-  element.dataset.trackNamesVisible = String(p.showTrackNames);
+  element.dataset.trackNamesVisible = String(p.showTrackNames || p.showNumbers);
+  element.dataset.numbersVisible = String(p.showNumbers);
   element.dataset.selectionFramesVisible = String(p.showSelectionFrames);
   element.dataset.blocksVisible = String(p.showBlocks);
 }
@@ -111,6 +112,7 @@ function drawDynamicLayer(
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
+  drawVehicleNumbers(frame, vehicles.poses, scene.plates);
   scene.vehicles.sweep();
   scene.plates.sweep();
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);

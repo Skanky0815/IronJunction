@@ -2,6 +2,16 @@ import type { AppCtx } from './derive';
 import { MapArea } from './MapArea';
 import { Inspector } from './Inspector';
 
+function inspectorVisible({ ui, sel }: AppCtx) {
+  if (ui.nav.tab === 'fahrzeuge') return true;
+  const { vehicle, consist, industry, interlocking, signal } = sel;
+  return (
+    !!(vehicle && consist) ||
+    !!(industry || interlocking || signal) ||
+    !!(sel.crossing || sel.sw || sel.edge)
+  );
+}
+
 export function Workspace({ ctx }: { ctx: AppCtx }) {
   const interlockingView = ctx.sel.interlocking && ctx.ui.nav.tab === 'betrieb';
   return (
@@ -9,7 +19,7 @@ export function Workspace({ ctx }: { ctx: AppCtx }) {
       className={`workspace ${interlockingView ? 'interlocking-workspace' : ''}`}
     >
       <MapArea ctx={ctx} />
-      <Inspector ctx={ctx} />
+      {inspectorVisible(ctx) && <Inspector ctx={ctx} />}
     </main>
   );
 }
