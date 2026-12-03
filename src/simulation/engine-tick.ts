@@ -1,4 +1,5 @@
 import type { Consist, GameState, RouteReservation } from '../shared/types';
+import { refillService } from './service-refill';
 import { tickLineBlocks } from './line-blocks';
 import { tickJourneys } from './journeys';
 import { tickReversals } from './journey-reversal';
@@ -38,6 +39,7 @@ function finishService(s: GameState, c: Consist) {
   emit(s, 'Lokdienst abgeschlossen. Lok wieder einsatzbereit.', 'success');
 }
 function tickService(s: GameState, c: Consist, dt: number) {
+  refillService(s, c, dt);
   c.service!.remaining = Math.max(0, c.service!.remaining - dt);
   if (c.service!.remaining <= 1e-7) finishService(s, c);
 }

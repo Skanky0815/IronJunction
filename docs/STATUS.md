@@ -5,13 +5,14 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 ## Anlage
 
 - **Falkenried** mit gerader Durchfahrt (Gleis 1) und Bahnsteig, drei Übergabegleisen mit Gleisharfen auf beiden Seiten, neun Weichen, Sägewerk und Schotterwerk mit eigenen Anschlüssen sowie Lokstation (Bw) mit Kohle, Wasser und Reparatur.
-- Wasserkran vor dem Bw-Schuppen: Eine ausgewählte einzelne Lok fährt nach Klick auf den Kran mit ihrer Wasserluke an den Auslauf. Füllanker sind für T3, T11 und G8.1 hinterlegt; bei der G8.1 sitzt der Punkt am separat geführten Tender. Wasserfassen anschließend im Lokdienst starten. Die Laterne zeigt weiß gleisparallel und rot ausgeschwenkt; die Bauform bleibt ohne Schlagschatten. Maße und Lukenpositionen sind noch vorläufig.
+- Wasserkran vor dem Bw-Schuppen: Eine ausgewählte einzelne Lok fährt nach Klick auf den Kran mit ihrer Wasserluke an den Auslauf. Füllanker sind für T3, T11 und G8.1 hinterlegt; bei der G8.1 sitzt der Punkt am separat geführten Tender. Wasserfassen ist nur dort möglich und wird anschließend im Lokdienst gestartet. Die Laterne zeigt weiß gleisparallel und rot ausgeschwenkt; die Bauform bleibt ohne Schlagschatten. Maße und Lukenpositionen sind noch vorläufig.
 - Strecken nach **Westhafen** und **Lindenau** mit Streckenblock, je einer Blockstelle (Bkw, Bk) und Vorsignalen. Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an.
 - Gleismarker: Halttafeln am Bahnsteig, Rangierhalttafeln vor den Einfahrsignalen und Prellböcke mit Haltscheibe.
 
 ## Fahrzeuge
 
 - Fahrzeugkatalog mit allen preußischen Lokgattungen und Wagenbauarten von 1880 bis 1920, davon sieben Lokbauarten (T 3, T 9.3, T 11, G 7.1, G 8.1, G 10, P 8) und 25 einsetzbaren Wagenbauarten.
+- Wasser- und Kohlevorrat der Loks als Menge und Füllstandsbalken, die während des Nachfüllens stetig steigen. Die T3 startet bei einem neuen Spiel mit halb gefüllten Vorräten.
 - Wagen mit und ohne Bremserhaus, Anstrich und Alterung; Längen und Massen nach Vorbild, Fahrzeugnummern nach Gattung.
 - Fahrphysik mit Beschleunigung nach Zugmasse und Ladung, vorausschauendem Bremsen, Geschwindigkeitsgrenzen je Gleis und Weiche sowie höchstens 45 km/h mit dem Tender voran.
 - Gekuppelte Fahrzeuge stehen Puffer an Puffer. Kuppeln im Stillstand, Trennen an einer gewählten Stelle.

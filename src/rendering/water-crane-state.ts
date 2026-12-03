@@ -3,7 +3,7 @@ import { nearestWaterAnchor } from './vehicle-service-anchors';
 import type { GameState, Point } from '../shared/types';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { vehiclePoses } from '../simulation/track';
-import { SERVICE_DURATION } from '../simulation/service';
+import { SERVICE_DURATION, WATER_CRANE_TIMING } from '../simulation/service';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { CRANE_REACH } from './water-crane-model';
@@ -36,12 +36,17 @@ export function craneTimeline(
   direction: CraneSwingDirection = 'auto',
 ): CraneFrame {
   const elapsed = Math.max(0, SERVICE_DURATION.water - remaining);
-  const phase = elapsed < 3 ? 'swing' : remaining > 5 ? 'fill' : 'return';
+  const phase =
+    elapsed < WATER_CRANE_TIMING.swing
+      ? 'swing'
+      : remaining > WATER_CRANE_TIMING.return
+        ? 'fill'
+        : 'return';
   const engagement =
     phase === 'swing'
-      ? smooth(elapsed / 3)
+      ? smooth(elapsed / WATER_CRANE_TIMING.swing)
       : phase === 'return'
-        ? smooth(remaining / 5)
+        ? smooth(remaining / WATER_CRANE_TIMING.return)
         : 1;
   const aim = Math.atan2(target.y, target.x);
   const delta = craneSweep(rest, aim, direction);

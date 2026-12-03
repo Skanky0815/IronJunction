@@ -45,8 +45,8 @@ function massAndCapacity(i: number) {
 
 function traction(i: number) {
   return {
-    fuel: i === 0 ? T3.fuel : 0,
-    water: i === 0 ? T3.water : 0,
+    fuel: i === 0 ? T3.fuel / 2 : 0,
+    water: i === 0 ? T3.water / 2 : 0,
     power: i === 0 ? 213 : 0,
     tractiveEffort: i === 0 ? 70 : 0,
     maxSpeed: i === 0 ? 40 : 65,

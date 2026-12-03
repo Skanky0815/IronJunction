@@ -2,6 +2,8 @@ import { waterCraneConnection, waterCraneSites } from './water-cranes';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { vehiclePoses } from './track';
 
+export const WATER_CRANE_TIMING = { swing: 3, return: 5 };
+
 export const SERVICE_DURATION: Record<ServiceKind, number> = {
   coal: 30,
   water: 45,
@@ -47,10 +49,11 @@ export function canService(
     s.vehicles[c.vehicleIds[0]].kind !== 'locomotive'
   )
     return 'Lok allein ohne Wagen in den Schuppen fahren.';
-  if (kind === 'water' && atDepotWaterCrane(s, c)) return null;
+  if (kind === 'water')
+    return atDepotWaterCrane(s, c)
+      ? null
+      : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
   if (!inDepot(s, c))
-    return kind === 'water'
-      ? 'Lok passend am Bw-Wasserkran vor dem Schuppen oder im Lokschuppen abstellen.'
-      : 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';
+    return 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';
   return null;
 }

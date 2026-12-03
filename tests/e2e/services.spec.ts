@@ -58,6 +58,10 @@ test('coal the stopped locomotive in the engine shed', async ({ page }) => {
   await selectVehicle(page, T3);
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await openDepotService(page);
+  await expect(
+    page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
+  ).toBeDisabled();
+
   await page
     .getByRole('button', { name: 'Bekohlen · 30 s', exact: true })
     .click();

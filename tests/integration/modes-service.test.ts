@@ -1,3 +1,4 @@
+import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import { yard } from '../helpers/yard';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -160,6 +161,19 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
     finish(s);
     expect(s.consists[0].status).toBe('Ziel erreicht');
   });
+  it('bietet Wasser im Lokschuppen ohne passenden Krananschluss nicht an', () => {
+    const s = createWorld(),
+      c = s.consists[0];
+    c.path = [{ edgeId: 'depot', direction: 1 }];
+    c.head = s.network.edges.depot.geometry.length - 20;
+    const water = s.vehicles['lok-01'].water;
+    expect(canService(s, c, 'coal')).toBeNull();
+    expect(canService(s, c, 'repair')).toBeNull();
+    expect(canService(s, c, 'water')).toContain('Wasserkran');
+    applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
+    expect(c.service).toBeUndefined();
+    expect(s.vehicles['lok-01'].water).toBe(water);
+  });
   it.each(['coal', 'water', 'repair'] as ServiceKind[])(
     'erledigt %s zeitgesteuert und setzt einen gespeicherten Lokdienst deterministisch fort',
     (kind) => {
@@ -170,6 +184,10 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       expect(c.service).toBeUndefined();
       c.path = [{ edgeId: 'depot', direction: 1 }];
       c.head = s.network.edges.depot.geometry.length - 20;
+      if (kind === 'water') {
+        c.head = s.network.edges.depot.geometry.length - 110;
+        c.head = waterCraneGoal(s, v.id, 'depot')!.distance;
+      }
       v.fuel = 100;
       v.water = 200;
       v.condition = 50;
@@ -177,6 +195,12 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       const head = c.head;
       for (let i = 0; i < 100; i++) tick(s);
       expect(c.service!.remaining).toBeLessThan(SERVICE_DURATION[kind]);
+      if (kind === 'coal')
+        expect(v.fuel).toBeCloseTo(100 + ((1900 - 100) * 5) / 30, 7);
+      if (kind === 'water')
+        expect(v.water).toBeCloseTo(200 + ((5000 - 200) * 2) / 37, 7);
+      if (kind === 'repair') expect(v.condition).toBe(50);
+
       applyCommand(s, { type: 'reverse', consistId: c.id });
       expect(c.head).toBe(head);
       const loaded = validateSave(s);

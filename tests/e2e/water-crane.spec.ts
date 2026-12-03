@@ -54,7 +54,17 @@ test('only the Bw crane follows an authorized water service and freezes with pau
     .click();
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
+  const water = page.getByRole('meter', { name: 'Wasservorrat', exact: true });
+  const initial = Number(await water.getAttribute('value'));
+  await expect
+    .poll(async () => Number(await water.getAttribute('value')))
+    .toBeGreaterThan(initial);
+
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
+  await expect(water).toHaveAttribute(
+    'value',
+    (await water.getAttribute('max')) ?? '',
+  );
 });
 
 test('clicking the crane in front of the shed drives the selected T3 to its filling anchor', async ({
