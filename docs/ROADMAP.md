@@ -15,7 +15,7 @@
 
 ## GitHub-Backlog
 
-[Roadmap-Übersicht mit Arbeitsreihenfolge](https://github.com/Skanky0815/IronJunction/issues/11). Die Detail-Issues beschreiben Umfang, Abnahmekriterien und Abhängigkeiten.
+Die Issues beschreiben Umfang, Abnahmekriterien und Abhängigkeiten.
 
 - ~~[Gleisfreimeldung und konkrete Wartegründe im Stellwerk anzeigen](https://github.com/Skanky0815/IronJunction/issues/1)~~ · erledigt
 - ~~[Streckenblöcke für Westhafen und Lindenau einführen](https://github.com/Skanky0815/IronJunction/issues/2)~~ · erledigt
@@ -24,10 +24,20 @@
 - ~~[Vorbildrecherche: Zuggattungen und Betriebsverfahren um 1920](https://github.com/Skanky0815/IronJunction/issues/26)~~ · erledigt
 - ~~[Zugleistungen und Lokumläufe statt fest lokgebundener Dienste](https://github.com/Skanky0815/IronJunction/issues/27)~~ · erledigt
 - ~~[Weitere Wagenbauarten, Fahrzeugvarianten und Lokomotiven ergänzen](https://github.com/Skanky0815/IronJunction/issues/15)~~ · erledigt
-- [Durchfahrende Züge, Überholungen und Sonderverkehre](https://github.com/Skanky0815/IronJunction/issues/28) · umgesetzt, Abschluss prüfen
+- ~~[Durchfahrende Züge, Überholungen und Sonderverkehre](https://github.com/Skanky0815/IronJunction/issues/28)~~ · erledigt
+- ~~[Seitenleiste, Shift-Beschriftungen und Fahrzeugdetails](https://github.com/Skanky0815/IronJunction/issues/29)~~ · erledigt
+- ~~[Fahrzeug-Sprites werden beim Kuppeln gestreckt](https://github.com/Skanky0815/IronJunction/issues/30)~~ · erledigt
 - ~~[Warenbestände, Produktion und bedarfsabhängige Wagenaufträge ergänzen](https://github.com/Skanky0815/IronJunction/issues/5)~~ · erledigt
 - [Budget, Auftragsvergütung und laufende Betriebskosten einführen](https://github.com/Skanky0815/IronJunction/issues/6) · Mittel
 - [Fahrzeugbeschaffung, Wartungsintervalle und Werkstattkapazität ergänzen](https://github.com/Skanky0815/IronJunction/issues/7) · Mittel
 - [Mehrstufige Rangieraufträge als bearbeitbare Auftragsketten anbieten](https://github.com/Skanky0815/IronJunction/issues/8) · Mittel
+- [Portale an Streckenenden: feste Verbindung zu Nachbarszenen](https://github.com/Skanky0815/IronJunction/issues/38) · Mittel
+- [Realistische Gleisabstände im Bahnhof und in den Gleisharfen](https://github.com/Skanky0815/IronJunction/issues/146) · Mittel
+- [Kameraverfolgung für ausgewählte Lokomotiven und Wagenverbände](https://github.com/Skanky0815/IronJunction/issues/147) · Mittel
+- [Fahrzeuge direkt über anklickbare Kupplungen kuppeln und entkuppeln](https://github.com/Skanky0815/IronJunction/issues/31) · Mittel
+- [Zugschlusszeichen am letzten Fahrzeug bei Zugfahrten](https://github.com/Skanky0815/IronJunction/issues/32) · Mittel
+- [Schlepptender separat entlang der Gleisgeometrie führen](https://github.com/Skanky0815/IronJunction/issues/36) · Mittel
+- [Eigene Übergabelok im Bw](https://github.com/Skanky0815/IronJunction/issues/37) · Mittel
+- [Grafikübersicht: Fahrzeugbaukasten, animierte Signale und Wasserkran](https://github.com/Skanky0815/IronJunction/issues/39) mit Baukasten [#33](https://github.com/Skanky0815/IronJunction/issues/33) und Detail-Issues · Laufend
 - [Automatische Rangierplanung, Zugbildung und Leerwagendisposition ergänzen](https://github.com/Skanky0815/IronJunction/issues/9) · Später
 - [Validierten Gleisbau-Editor für eigene Betriebsstellen entwickeln](https://github.com/Skanky0815/IronJunction/issues/10) · Später
