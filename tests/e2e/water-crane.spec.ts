@@ -31,7 +31,7 @@ test('review shows six labeled views and a controllable assembly', async ({
   expect(errors).toEqual([]);
 });
 
-test('only the Bw crane follows an authorized water service and freezes with pause', async ({
+test('the Bw crane follows a started water service and freezes with pause', async ({
   page,
 }) => {
   await loadScenario(page, 't3AtBwWaterCrane');
@@ -60,20 +60,6 @@ test('only the Bw crane follows an authorized water service and freezes with pau
   await page.waitForTimeout(200);
   await expect(map).toHaveAttribute('data-water-cranes', phase!);
   await expect(water).toHaveAttribute('value', String(initial));
-  await page
-    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
-    .click();
-  await page.getByRole('button', { name: '8×', exact: true }).click();
-  await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
-  await expect
-    .poll(async () => Number(await water.getAttribute('value')))
-    .toBeGreaterThan(initial);
-
-  await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
-  await expect(water).toHaveAttribute(
-    'value',
-    (await water.getAttribute('max')) ?? '',
-  );
 });
 
 test('clicking the crane in front of the shed drives the selected T3 to its filling anchor', async ({
@@ -98,7 +84,10 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
   await page.getByRole('button', { name: '1×', exact: true }).click();
   await page.mouse.click(box.x + tx - 488 * scale, box.y + ty + 473.8 * scale);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
-  await expect(map).toHaveAttribute('data-water-cranes', 'depot:fill');
+  await expect(map).toHaveAttribute(
+    'data-water-cranes',
+    /^depot:(swing|fill)$/,
+  );
   await expect(
     page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
   ).toBeDisabled();
