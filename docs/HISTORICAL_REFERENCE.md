@@ -122,7 +122,9 @@ Mechanische Stellwerke preußischer Bauart besaßen um 1920 in der Regel keine e
 
 ## Halttafeln, Rangierhalttafeln und Prellböcke (#22)
 
-Die Tafelformen lehnen sich an spätere Signale der Deutschen Bundesbahn an (Halttafel mit „H“, Rangierhalttafel Ra 10 mit schwarzem Halbkreis, Schutzhaltsignal Sh 2 am Prellbock). Für preußische Bahnhöfe um 1920 sind Haltepunkte und Rangiergrenzen in dieser einheitlichen Form nicht belegt; sie wurden häufig örtlich angeordnet oder durch Merkzeichen und Dienstanweisungen geregelt. Die Tafeln sind daher eine bewusste Spielvereinfachung, die Haltepunkte und Rangiergrenzen sichtbar macht.
+Die bestehenden Kartenzeichen nutzen H-Tafel, ein schwarzes Halbkreissymbol für die Rangiergrenze und eine rote, weiß geränderte Haltscheibe am Prellbock. Die rote rechteckige Form ist bereits als Signal 6 b in der Signalordnung 1907 belegt; „Sh 2“ ist hier eine spätere Vergleichsbezeichnung. Eine einheitliche preußische H-/Rangierhalttafelform um 1920 ist damit nicht belegt. Haltepunkte und Rangiergrenzen wurden auch örtlich angeordnet oder durch Merkzeichen und Dienstanweisungen geregelt. Die Spielzeichen bleiben eine bewusste Vereinfachung.
+
+Der getrennte Grafikentwurf zeigt zusätzlich die später belegte gerundete Rangierhalttafel mit Aufschrift. Der bisherige schwarze Halbkreis auf einer rechteckigen Tafel ist kein Nachweis einer exakten Ra10-Form. Moderne Herstellermaße, Vorder-/Rückseiten, angenommenes Befestigungsmaterial und die Datierungsgrenzen stehen mit Quellen in [Statische Tafeln](art/STATIC_BOARDS.md). Die neue Grafikabnahme verändert die bestehenden Kartenzeichen und Spielregeln zunächst nicht.
 
 ## Streckenblock, Erlaubnis und Rückblock (#2)
 

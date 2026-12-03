@@ -1,3 +1,4 @@
+import { boardsSetup } from './asset-lab-boards';
 import { bannerSetup, drawBannerTitle } from './asset-lab-banner';
 import { waterGround } from '../rendering/ground-fringe';
 import { clearLabLayers } from './asset-lab-cleanup';
@@ -219,8 +220,9 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
-  car.rotation = ground ? a.angle : t.rotation;
-  car.scale.x = ground ? 1 : t.scaleX;
+  const board = definition(a.kind).object?.type === 'board';
+  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
+  car.scale.x = ground || board ? 1 : t.scaleX;
   view.cars.addChild(car);
   view.hits.set(a.id, car);
 }
@@ -256,7 +258,7 @@ export function drawLab(view: LabView, state: LabState) {
   view.world.scale.set(state.zoom);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  if (groundSetup()) view.bed.clear();
+  if (groundSetup() || boardsSetup()) view.bed.clear();
   else drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
@@ -277,7 +279,7 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   const d = definition(a.kind),
     car = new Container();
   if (d.object) {
-    drawLabObject(car, view, d.object, objectPreview(state, a));
+    drawLabObject(car, view, d.object, objectPreview(state, a), a.angle);
     finishObject(view, a, car);
     return;
   }
@@ -302,8 +304,9 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
-  car.rotation = ground ? a.angle : t.rotation;
-  car.scale.x = ground ? 1 : t.scaleX;
+  const board = definition(a.kind).object?.type === 'board';
+  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
+  car.scale.x = ground || board ? 1 : t.scaleX;
   view.below.addChild(car);
   view.hits.set(a.id, car);
 }

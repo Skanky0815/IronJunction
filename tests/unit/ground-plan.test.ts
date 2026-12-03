@@ -1,6 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import { groundPlan } from '../../src/rendering/ground-plan';
 import {
+  canonicalGroundMask,
+  groundAtlasMasks,
+  groundAtlasIndices,
+  groundAtlasLayout,
+} from '../../src/rendering/ground-atlas-layout.mjs';
+import {
   createGroundBase,
   coalGround,
 } from '../../src/rendering/ground-fringe';
@@ -47,6 +53,65 @@ describe('modular metric ground bases', () => {
   });
 });
 
+describe('compact ground atlas', () => {
+  const neighbors = [
+    [0, -1, 1],
+    [1, 0, 2],
+    [0, 1, 4],
+    [-1, 0, 8],
+    [-1, -1, 16],
+    [1, -1, 32],
+    [1, 1, 64],
+    [-1, 1, 128],
+  ];
+  const distance = (mask: number, x: number, y: number) =>
+    mask === 0
+      ? 0
+      : Math.min(
+          2,
+          ...neighbors
+            .filter(([, , bit]) => mask & bit)
+            .map(([nx, ny]) =>
+              Math.hypot(
+                Math.max(nx - x, 0, x - nx - 1),
+                Math.max(ny - y, 0, y - ny - 1),
+              ),
+            ),
+        );
+
+  it('covers every mask with 47 shared frames inside the padded power-of-two atlas', () => {
+    expect(groundAtlasMasks).toHaveLength(47);
+    expect(new Set(groundAtlasIndices).size).toBe(47);
+    expect(groundAtlasIndices).toHaveLength(256);
+    expect(groundAtlasMasks[groundAtlasIndices[0]]).toBe(0);
+    const { width, height, columns, stride, gutter, tilePixels } =
+      groundAtlasLayout;
+    expect(tilePixels + 2 * gutter).toBe(stride);
+    for (const [index, mask] of groundAtlasMasks.entries()) {
+      expect(canonicalGroundMask(mask)).toBe(mask);
+      expect(((index % columns) + 1) * stride).toBeLessThanOrEqual(width);
+      expect((Math.floor(index / columns) + 1) * stride).toBeLessThanOrEqual(
+        height,
+      );
+    }
+  });
+
+  it('preserves all neighborhood distance fields and retains exposed diagonal corners', () => {
+    for (let mask = 0; mask < 256; mask++) {
+      const canonical = groundAtlasMasks[groundAtlasIndices[mask]];
+      expect(canonical).toBe(canonicalGroundMask(mask));
+      expect(canonical & 15).toBe(mask & 15);
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++)
+          expect(distance(canonical, (x + 0.5) / 16, (y + 0.5) / 16)).toBe(
+            distance(mask, (x + 0.5) / 16, (y + 0.5) / 16),
+          );
+    }
+    for (const diagonal of [16, 32, 64, 128])
+      expect(canonicalGroundMask(diagonal)).toBe(diagonal);
+  });
+});
+
 it('ships power-of-two WebP atlases with alpha and opaque repeatable 64px centers', async () => {
   const { readFileSync } = await vi.importActual<{
     readFileSync: (path: string) => Uint8Array;
@@ -70,8 +135,8 @@ it('ships power-of-two WebP atlases with alpha and opaque repeatable 64px center
       const height = extended
         ? (view.getUint32(27, true) & 0xffffff) + 1
         : view.getUint16(28, true) & 0x3fff;
-      expect(width).toBe(part === 'atlas' ? 1024 : 64);
-      expect(height).toBe(part === 'atlas' ? 2048 : 64);
+      expect(width).toBe(part === 'atlas' ? 512 : 64);
+      expect(height).toBe(part === 'atlas' ? 512 : 64);
       expect(extended && !!(bytes[20] & 16)).toBe(part === 'atlas');
     }
 });

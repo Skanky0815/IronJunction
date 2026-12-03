@@ -1,3 +1,4 @@
+import { boardsSetup, publishBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { attachPreview, publishPreview } from './asset-lab-preview';
 import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
@@ -38,6 +39,7 @@ function publishSelection(state: LabState) {
   button('side').disabled = !a || !isWaterCrane(a.kind);
 }
 export function publishLab(state: LabState) {
+  publishBoardExport(state);
   publishLabSearch(state);
   publishSelection(state);
   publishPlacedAssets(state);
@@ -115,7 +117,7 @@ function resetLab(state: LabState) {
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     panX: 0,
     panY: coalSetup() ? 130 : 0,
-    zoom: bannerSetup() ? 18 : groundSetup() ? 32 : 24,
+    zoom: bannerSetup() ? 18 : groundSetup() || boardsSetup() ? 32 : 24,
     elapsed: null,
     playing: false,
   });

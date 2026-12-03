@@ -2,10 +2,20 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 
-const size = 64,
-  gutter = 4,
-  stride = 72,
-  columns = 14;
+import {
+  groundAtlasLayout,
+  groundAtlasMasks,
+  groundAtlasIndices,
+} from '../src/rendering/ground-atlas-layout.mjs';
+
+const {
+  tilePixels: size,
+  gutter,
+  stride,
+  columns,
+  width,
+  height,
+} = groundAtlasLayout;
 const output = 'outputs/ground-kit';
 const styles = {
   building: [151, 139, 112],
@@ -140,24 +150,24 @@ function webp(path, w, h, data) {
 mkdirSync(output, { recursive: true });
 for (const kind of Object.keys(styles)) {
   mkdirSync(`${output}/${kind}`, { recursive: true });
-  const atlas = Buffer.alloc(1024 * 2048 * 4);
-  for (let mask = 0; mask < 256; mask++) {
+  const atlas = Buffer.alloc(width * height * 4);
+  for (const [index, mask] of groundAtlasMasks.entries()) {
     const tile = pixels(kind, mask),
-      ox = (mask % columns) * stride,
-      oy = Math.floor(mask / columns) * stride;
+      ox = (index % columns) * stride,
+      oy = Math.floor(index / columns) * stride;
     for (let y = 0; y < stride; y++)
       for (let x = 0; x < stride; x++) {
         const sx = Math.max(0, Math.min(63, x - gutter)),
           sy = Math.max(0, Math.min(63, y - gutter));
         tile.copy(
           atlas,
-          ((oy + y) * 1024 + ox + x) * 4,
+          ((oy + y) * width + ox + x) * 4,
           (sy * 64 + sx) * 4,
           (sy * 64 + sx) * 4 + 4,
         );
       }
   }
-  webp(`src/rendering/assets/ground/${kind}-atlas.webp`, 1024, 2048, atlas);
+  webp(`src/rendering/assets/ground/${kind}-atlas.webp`, width, height, atlas);
   webp(
     `src/rendering/assets/ground/${kind}-center.webp`,
     64,
@@ -185,12 +195,14 @@ writeFileSync(
         'orthographic top-down; rotate the assembled base with its object',
       shadow: false,
       atlas: {
-        width: 1024,
-        height: 2048,
+        width,
+        height,
         columns,
         stride,
         gutter,
         tilePixels: size,
+        masks: groundAtlasMasks,
+        indicesByMask: groundAtlasIndices,
       },
       neighborBits: { N: 1, E: 2, S: 4, W: 8, NW: 16, NE: 32, SE: 64, SW: 128 },
       pieces,
@@ -202,5 +214,5 @@ writeFileSync(
 );
 writeFileSync(
   `${output}/README.md`,
-  '# Bodenbaukasten\n\n1 Kachel = 1 × 1 Meter = 64 × 64 Pixel. Transparente WebP, ohne Bodenschatten.\n\nA1–C3 bilden eine 3×3-Matrix: Ecken außen, vier Ränder, B2 als voll deckende Mitte. D1–D4 sind Innenecken (NW, NE, SW, SE). Helle Flächen: building; Kohlestaub: coal; feuchter Kies: water.\n\nKacheln ohne Abstand auf ganzzahlige Meterkoordinaten setzen. Die Mittelkacheln füllen den Baugrund; Randkacheln liegen außen daneben, nicht über der Mitte. An L-förmigen Flächen Innenecken verwenden. Ein einzelnes 1-m-Feld benötigt außerdem vier Rand- und vier Eckfelder. Bei schmalen oder komplexen Formen verwendet das Spiel automatisch kombinierte Nachbarschaftsmasken aus dem vollständigen Atlas. Keine Randkacheln mehrfach übereinanderlegen.\n\nErst den Boden zusammensetzen, dann das Gebäudebild darüberlegen. Gebäudeanker und Maßstab beibehalten; die gesamte Basis gemeinsam drehen. Materialien nicht innerhalb derselben Basis mischen. Die Mitte ist nahtlos wiederholbar; der Bildrand der äußeren Teile läuft transparent aus.\n\nDer Generator scripts/generate-ground-tiles.mjs im Spielrepository erzeugt dieselben Dateien deterministisch. Atlaspositionen, Maßstab und Masken stehen in manifest.json.\n',
+  '# Bodenbaukasten\n\n1 Kachel = 1 × 1 Meter = 64 × 64 Pixel. Transparente WebP, ohne Bodenschatten.\n\nA1–C3 bilden eine 3×3-Matrix: Ecken außen, vier Ränder, B2 als voll deckende Mitte. D1–D4 sind Innenecken (NW, NE, SW, SE). Helle Flächen: building; Kohlestaub: coal; feuchter Kies: water.\n\nKacheln ohne Abstand auf ganzzahlige Meterkoordinaten setzen. Die Mittelkacheln füllen den Baugrund; Randkacheln liegen außen daneben, nicht über der Mitte. An L-förmigen Flächen Innenecken verwenden. Ein einzelnes 1-m-Feld benötigt außerdem vier Rand- und vier Eckfelder. Bei schmalen oder komplexen Formen verwendet das Spiel automatisch kombinierte Nachbarschaftsmasken aus dem vollständigen Atlas. Keine Randkacheln mehrfach übereinanderlegen.\n\nErst den Boden zusammensetzen, dann das Gebäudebild darüberlegen. Gebäudeanker und Maßstab beibehalten; die gesamte Basis gemeinsam drehen. Materialien nicht innerhalb derselben Basis mischen. Die Mitte ist nahtlos wiederholbar; der Bildrand der äußeren Teile läuft transparent aus.\n\nDer Generator scripts/generate-ground-tiles.mjs im Spielrepository erzeugt dieselben Dateien deterministisch. Die 256 Nachbarschaftsmasken teilen sich 47 geometrisch unterschiedliche Atlasfelder auf 512 × 512 Pixeln. Diagonalnachbarn entfallen, sobald ein angrenzender gerader Nachbar dieselbe Fläche abdeckt. Atlaspositionen, Maßstab, kanonische Masken und die Zuordnung aller Originalmasken stehen in manifest.json.\n',
 );

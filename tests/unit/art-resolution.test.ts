@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import { expect, it } from 'vitest';
 import { VEHICLE_ART_LAYOUTS } from '../../src/rendering/vehicle-art-layout';
+import { locomotiveClass } from '../../src/simulation/locomotive-classes';
+import { wagonSpec } from '../../src/simulation/wagon-classes';
 
 const scaled = import.meta.glob<string>(
   '../../src/rendering/assets/**/*@*x.webp',
@@ -44,5 +46,51 @@ it('verkleinert Kartenbilder höchstens auf den beim stärksten Zoom nötigen Ma
     const scale = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
     expect(scale, path).toBeGreaterThan(0.2);
     expect(scale, path).toBeLessThan(1);
+  }
+});
+
+it('begrenzt Fahrzeugbilder auf 70 Pixel pro Meter der kürzesten verwendeten Variante', () => {
+  const lengths = {
+    t3: locomotiveClass('Preußische T 3')!.length,
+    g8: locomotiveClass('Preußische G 8.1')!.length,
+    t11: locomotiveClass('Preußische T 11')!.length,
+    open: wagonSpec('Om · Offener Verbandswagen', false).length,
+    g10: wagonSpec('G · Gedeckter Verbandswagen', false).length,
+    b3: wagonSpec('Preußischer Abteilwagen · II. Klasse', true).length,
+    c3: wagonSpec('Preußischer Abteilwagen · III. Klasse', true).length,
+    d3: wagonSpec('Preußischer Abteilwagen · IV. Klasse', true).length,
+  };
+  for (const [key, layout] of Object.entries(VEHICLE_ART_LAYOUTS)) {
+    const [path, data] = Object.entries(scaled).find(([p]) =>
+      p.includes(`/${key}-top@`),
+    )!;
+    const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
+    const length = lengths[key as keyof typeof lengths];
+    const sourceWidth = key === 't3' ? 1775 : 2172;
+    expect(webpSize(data).width, key).toBeLessThanOrEqual(
+      Math.ceil(sourceWidth * factor),
+    );
+    expect(
+      ((layout.frontBufferX - layout.rearBufferX) * factor) / length,
+      key,
+    ).toBeLessThanOrEqual(70);
+  }
+});
+
+it('bemisst Lab-Baumdraufsichten bei 64 Pixeln pro Meter', () => {
+  for (const [kind, diameter] of [
+    ['oak', 9],
+    ['linden', 7],
+    ['spruce', 5],
+  ] as const) {
+    const [path, data] = Object.entries(scaled).find(([p]) =>
+      p.includes(`/trees/${kind}-top@`),
+    )!;
+    const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
+    expect(webpSize(data)).toEqual({
+      width: diameter * 64,
+      height: diameter * 64,
+    });
+    expect(factor).toBe(Math.floor(((diameter * 64) / 1254) * 1000) / 1000);
   }
 });

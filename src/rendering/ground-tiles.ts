@@ -1,5 +1,10 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import type { GroundKind } from './ground-plan';
+import {
+  groundAtlasLayout,
+  groundAtlasMasks,
+  groundAtlasIndices,
+} from './ground-atlas-layout.mjs';
 const urls = {
   building: [
     new URL('./assets/ground/building-atlas.webp?no-inline', import.meta.url)
@@ -30,20 +35,24 @@ async function loadKind(kind: GroundKind) {
   center.source.style.scaleMode = atlas.source.style.scaleMode = 'linear';
   center.source.autoGenerateMipmaps = true;
   atlas.source.autoGenerateMipmaps = true;
-  const edges = Array.from(
-    { length: 256 },
-    (_, mask) =>
+  const edges = atlasEdges(atlas);
+  loaded[kind] = { center, edges };
+}
+function atlasEdges(atlas: Texture) {
+  const { columns, stride, gutter, tilePixels } = groundAtlasLayout;
+  const frames = groundAtlasMasks.map(
+    (_, index) =>
       new Texture({
         source: atlas.source,
         frame: new Rectangle(
-          (mask % 14) * 72 + 4,
-          Math.floor(mask / 14) * 72 + 4,
-          64,
-          64,
+          (index % columns) * stride + gutter,
+          Math.floor(index / columns) * stride + gutter,
+          tilePixels,
+          tilePixels,
         ),
       }),
   );
-  loaded[kind] = { center, edges };
+  return groundAtlasIndices.map((index) => frames[index]);
 }
 export function loadGroundTiles() {
   pending ??= Promise.all(

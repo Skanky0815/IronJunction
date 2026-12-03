@@ -84,9 +84,11 @@ let pendingTop: Promise<TreeArtwork> | undefined;
 export function loadTopTreeArtwork(): Promise<TreeArtwork> {
   pendingTop ??= (async () => {
     const urls: Record<TreeKind, string> = {
-      oak: new URL('./assets/trees/oak-top.webp', import.meta.url).href,
-      linden: new URL('./assets/trees/linden-top.webp', import.meta.url).href,
-      spruce: new URL('./assets/trees/spruce-top.webp', import.meta.url).href,
+      oak: new URL('./assets/trees/oak-top@0.459x.webp', import.meta.url).href,
+      linden: new URL('./assets/trees/linden-top@0.357x.webp', import.meta.url)
+        .href,
+      spruce: new URL('./assets/trees/spruce-top@0.255x.webp', import.meta.url)
+        .href,
     };
     const entries = await Promise.all(
       (Object.keys(urls) as TreeKind[]).map(

@@ -133,7 +133,7 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
   }
   await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
-  await expect(page.locator('#asset-options option')).toHaveCount(21);
+  await expect(page.locator('#asset-options option')).toHaveCount(25);
   expect(errors).toEqual([]);
 });
 

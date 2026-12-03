@@ -119,6 +119,7 @@ output {
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 10px 0;
 }
@@ -242,4 +243,9 @@ select {
 }
 #placed-assets option {
   padding: 4px;
+}
+
+#board-export,
+#board-handbook-export {
+  flex-basis: 100%;
 }

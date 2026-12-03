@@ -5,10 +5,12 @@ import { coalCraneSites } from '../simulation/coal-sites';
 import { coalCraneFrame } from './coal-crane-state';
 import { coalGround } from './ground-fringe';
 import { paintCoalInstallation } from './coal-bunker-drawing';
+import { coalingBounds, coalingOnScreen } from './coaling-visibility';
 
 export function createCoaling(ctx: WorldContext) {
   const site = coalCraneSites(ctx.network)[0];
-  const { base, head } = createCoalingLayers(ctx, site);
+  const layers = createCoalingLayers(ctx, site);
+  const bounds = coalingBounds(site.ground, site.restAngle);
   let key = '';
   return (s: GameState, view: CameraView) => {
     const { frame, fill, amount } = coalCraneFrame(s, site);
@@ -19,27 +21,41 @@ export function createCoaling(ctx: WorldContext) {
     ]);
     ctx.element.dataset.coalCrane = frame.phase;
     ctx.element.dataset.coalStock = String(Math.round(amount * 1000) / 1000);
-    if (next === key) return false;
+    const visible = coalingOnScreen(bounds, view, ctx.element);
+    const changed = layers.below.visible !== visible;
+    layers.below.visible = layers.above.visible = visible;
+    if (!visible || next === key) return changed;
     key = next;
-    paintCoalInstallation(
-      base,
-      head,
-      frame,
-      fill,
-      site.restAngle,
-      ctx.artwork.coal,
-      view.scale >= 3,
-    );
+    repaintCoaling(layers, frame, fill, site.restAngle, ctx, view.scale >= 3);
     return true;
   };
+}
+
+function repaintCoaling(
+  layers: ReturnType<typeof createCoalingLayers>,
+  frame: ReturnType<typeof coalCraneFrame>['frame'],
+  fill: number,
+  angle: number,
+  ctx: WorldContext,
+  detailed: boolean,
+) {
+  paintCoalInstallation(
+    layers.base,
+    layers.head,
+    frame,
+    fill,
+    angle,
+    ctx.artwork.coal,
+    detailed,
+  );
 }
 
 function createCoalingLayers(
   ctx: WorldContext,
   site: ReturnType<typeof coalCraneSites>[number],
 ) {
-  const below = new Container(),
-    above = new Container();
+  const below = new Container({ eventMode: 'none' }),
+    above = new Container({ eventMode: 'none' });
   const base = new Graphics(),
     head = new Graphics();
   below.addChild(coalGround(site.restAngle), base);
@@ -49,5 +65,5 @@ function createCoalingLayers(
   const index = ctx.layers.world.getChildIndex(ctx.layers.dynamic);
   ctx.layers.world.addChildAt(below, index);
   ctx.layers.world.addChildAt(above, index + 2);
-  return { base, head };
+  return { base, head, below, above };
 }

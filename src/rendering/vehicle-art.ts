@@ -24,14 +24,14 @@ let pending: Promise<VehicleArtwork | null> | undefined;
 export function loadVehicleArtwork(): Promise<VehicleArtwork | null> {
   pending ??= (async () => {
     const urls: Record<VehicleArtKey, string> = {
-      g8: new URL('./assets/g8-top@0.66x.webp', import.meta.url).href,
-      t11: new URL('./assets/t11-top@0.43x.webp', import.meta.url).href,
-      b3: new URL('./assets/b3-top@0.46x.webp', import.meta.url).href,
-      c3: new URL('./assets/c3-top@0.46x.webp', import.meta.url).href,
-      d3: new URL('./assets/d3-top@0.46x.webp', import.meta.url).href,
-      t3: new URL('./assets/t3-top@0.4x.webp', import.meta.url).href,
-      open: new URL('./assets/open-top@0.35x.webp', import.meta.url).href,
-      g10: new URL('./assets/g10-top@0.36x.webp', import.meta.url).href,
+      g8: new URL('./assets/g8-top@0.647x.webp', import.meta.url).href,
+      t11: new URL('./assets/t11-top@0.422x.webp', import.meta.url).href,
+      b3: new URL('./assets/b3-top@0.421x.webp', import.meta.url).href,
+      c3: new URL('./assets/c3-top@0.423x.webp', import.meta.url).href,
+      d3: new URL('./assets/d3-top@0.422x.webp', import.meta.url).href,
+      t3: new URL('./assets/t3-top@0.391x.webp', import.meta.url).href,
+      open: new URL('./assets/open-top@0.32x.webp', import.meta.url).href,
+      g10: new URL('./assets/g10-top@0.329x.webp', import.meta.url).href,
     };
     const entries = await Promise.all(
       (Object.keys(urls) as VehicleArtKey[]).map(async (key) => {

@@ -18,7 +18,8 @@ export type Definition = {
       | 'switch'
       | 'tree'
       | 'forest'
-      | 'ground';
+      | 'ground'
+      | 'board';
     variant: string;
   };
   vehicle?: () => Vehicle;
@@ -30,6 +31,30 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),
   ...groundCatalogue(),
+  'board:matrix': {
+    label: 'Tafeln · Entwurf · Abnahmematrix',
+    prefix: 'P',
+    category: 'track',
+    object: { type: 'board', variant: 'matrix' },
+  },
+  'board:stop': {
+    label: 'Tafeln · Entwurf · H-Halttafel',
+    prefix: 'H',
+    category: 'track',
+    object: { type: 'board', variant: 'stop' },
+  },
+  'board:shuntLimit': {
+    label: 'Tafeln · Entwurf · Rangierhalttafel',
+    prefix: 'R',
+    category: 'track',
+    object: { type: 'board', variant: 'shuntLimit' },
+  },
+  'board:halt': {
+    label: 'Tafeln · Entwurf · Haltscheibe Sh 2',
+    prefix: 'SH',
+    category: 'track',
+    object: { type: 'board', variant: 'halt' },
+  },
   crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
   coal: {
     label: 'Bekohlung · Kohlenbansen mit Handdrehkran',

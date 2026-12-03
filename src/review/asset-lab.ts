@@ -1,3 +1,4 @@
+import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
@@ -77,12 +78,12 @@ function initialState(): LabState {
     previews: {},
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
-    zoom: bannerSetup() ? 18 : groundSetup() ? 32 : 24,
+    zoom: bannerSetup() ? 18 : groundSetup() || boardsSetup() ? 32 : 24,
     panX: 0,
     panY: coalSetup() ? 130 : 0,
-    snap: !coalSetup() && !groundSetup() && !bannerSetup(),
-    anchors: !groundSetup() && !bannerSetup(),
-    grid: !groundSetup() && !bannerSetup(),
+    snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
+    anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
+    grid: !groundSetup() && !bannerSetup() && !boardsSetup(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',
@@ -96,6 +97,7 @@ function startLab(view: LabView, host: HTMLDivElement) {
     publishLab(state);
   };
   attachLabControls(state, update);
+  attachBoardExport(view, state);
   attachLabPointer(view, state, update);
   const observer = new ResizeObserver(() => {
     view.app.resize();
