@@ -1,3 +1,6 @@
+import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { drawVehiclePartArtwork } from './vehicle-part-art';
+import { serviceHatches } from './service-hatches';
 import type { Container, Graphics } from 'pixi.js';
 import type { GameState, Point, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -42,9 +45,40 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
         props.selection?.kind === 'vehicle' &&
         props.selection.id === v.id;
     if (selected) selectionFrameCount++;
-    if (placeVehicle(layer, v, selected, pose)) artworkCount++;
+    if (v.model === 'Preußische G 8.1' && layer.artwork) {
+      placeG81(layer, v, selected, s);
+      artworkCount++;
+    } else if (placeVehicle(layer, v, selected, pose)) artworkCount++;
   }
   return { poses, artworkCount, selectionFrameCount };
+}
+
+function placeG81(
+  { pool, artwork }: VehicleLayer,
+  v: Vehicle,
+  selected: boolean,
+  s: GameState,
+) {
+  for (const pose of vehiclePartPoses(s, v.id)) {
+    const car = pool.take(
+      `${v.id}/${pose.partId}`,
+      appearanceKey(v, selected),
+      () => {
+        const drawing = drawVehiclePartArtwork(
+          v,
+          pose.partId,
+          artwork!,
+          selected,
+        );
+        drawing.addChild(serviceHatches(v, pose.partId));
+        return drawing;
+      },
+    );
+    car.position.set(pose.x, pose.y);
+    const t = uprightArtworkTransform(pose.angle);
+    car.rotation = t.rotation;
+    car.scale.x = t.scaleX;
+  }
 }
 
 function appearanceKey(v: Vehicle, selected: boolean) {

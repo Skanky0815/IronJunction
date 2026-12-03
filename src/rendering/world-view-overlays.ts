@@ -192,7 +192,7 @@ export function drawOccupancyDebug({ g, s }: FrameDraw) {
   }
 }
 
-export function drawSwitchIndicators({ g, s }: FrameDraw) {
+export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
   for (const sw of s.network.switches) {
     const node = s.network.nodes[sw.nodeId].point,
       p = { x: node.x, y: node.y - 5 };

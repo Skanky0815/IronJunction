@@ -1,6 +1,7 @@
 import { vehiclePoses } from '../../simulation/track';
 import type { VehicleProps } from './derive';
 import { Spec } from './Spec';
+import { LocomotiveSupplies } from './LocomotiveSupplies';
 
 function MotionSpecs({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
   return (
@@ -17,23 +18,12 @@ function MotionSpecs({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
 }
 
 function SupplySpecs({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
+  if (vehicle.kind === 'locomotive')
+    return <LocomotiveSupplies vehicle={vehicle} />;
   return (
-    <>
-      <div>
-        <dt>{vehicle.kind === 'locomotive' ? 'Kohlevorrat' : 'Ladung'}</dt>
-        <dd>
-          {vehicle.kind === 'locomotive'
-            ? `${Math.round(vehicle.fuel)} kg`
-            : `${vehicle.cargo} · ${vehicle.load.toFixed(1)} t`}
-        </dd>
-      </div>
-      {vehicle.kind === 'locomotive' && (
-        <div>
-          <dt>Wasservorrat</dt>
-          <dd>{Math.round(vehicle.water)} l</dd>
-        </div>
-      )}
-    </>
+    <Spec label="Ladung">
+      {vehicle.cargo} · {vehicle.load.toFixed(1)} t
+    </Spec>
   );
 }
 

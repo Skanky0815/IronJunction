@@ -1,0 +1,117 @@
+import type { PreviewValue } from './asset-lab-preview-model';
+import type { CraneSwingDirection } from '../rendering/water-crane-state';
+import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
+import {
+  LAB_CATALOGUE,
+  definition,
+  isCrane,
+  labVehicle,
+} from './asset-lab-catalogue';
+import type { AssetKind } from './asset-lab-catalogue';
+export type { AssetKind } from './asset-lab-catalogue';
+export type LabAsset = {
+  id: string;
+  kind: AssetKind;
+  x: number;
+  y: number;
+  angle: number;
+};
+export type LabPreviewState = {
+  elapsed: number | null;
+  value: PreviewValue;
+  swingDirection: CraneSwingDirection;
+};
+export type LabState = {
+  previewId: string | null;
+  previewValue: PreviewValue;
+  previews: Record<string, LabPreviewState>;
+  assets: LabAsset[];
+  selected: string | null;
+  zoom: number;
+  panX: number;
+  panY: number;
+  snap: boolean;
+  anchors: boolean;
+  grid: boolean;
+  elapsed: number | null;
+  playing: boolean;
+  swingDirection: CraneSwingDirection;
+};
+export const LABELS = Object.fromEntries(
+  Object.entries(LAB_CATALOGUE).map(([k, v]) => [k, v.label]),
+) as Record<AssetKind, string>;
+const KEY = 'ironjunction.assetLab.v1';
+export function defaults(): LabAsset[] {
+  return [
+    { id: 'K01', kind: 'crane', x: 0, y: -3.8, angle: 0 },
+    { id: 'T01', kind: 't3', x: 0, y: 0, angle: 0 },
+    { id: 'G01', kind: 'g10', x: -10, y: 0, angle: 0 },
+  ];
+}
+function valid(value: unknown): value is LabAsset {
+  if (!value || typeof value !== 'object') return false;
+  const a = value as Record<string, unknown>;
+  return (
+    typeof a.id === 'string' &&
+    /^[A-Z0-9-]{1,16}$/.test(a.id) &&
+    Object.hasOwn(LAB_CATALOGUE, String(a.kind)) &&
+    ['x', 'y', 'angle'].every(
+      (k) => typeof a[k] === 'number' && Number.isFinite(a[k]),
+    ) &&
+    Math.abs(Number(a.x)) <= 80 &&
+    Math.abs(Number(a.y)) <= 20 &&
+    Math.abs(Number(a.angle)) <= Math.PI * 2
+  );
+}
+export function loadAssets() {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (
+      Array.isArray(data) &&
+      data.length <= 24 &&
+      data.every(valid) &&
+      new Set(data.map((a) => a.id)).size === data.length
+    )
+      return data;
+  } catch {
+    return defaults();
+  }
+  return defaults();
+}
+export function saveAssets(state: LabState) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state.assets));
+  } catch {
+    return;
+  }
+}
+export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
+  const prefix = definition(kind).prefix;
+  let i = 1;
+  while (
+    state.assets.some((a) => a.id === `${prefix}${String(i).padStart(2, '0')}`)
+  )
+    i++;
+  const id = `${prefix}${String(i).padStart(2, '0')}`;
+  return {
+    id,
+    kind,
+    x: Math.max(-80, Math.min(80, Math.round(-state.panX / state.zoom))),
+    y: isCrane(kind) ? -3.8 : 0,
+    angle: 0,
+  };
+}
+export function localTarget(crane: LabAsset, vehicle: LabAsset) {
+  const anchor = nearestWaterAnchor(
+    labVehicle(vehicle.kind).model,
+    vehicle,
+    crane,
+  );
+  return anchor
+    ? {
+        x: anchor.position.x - crane.x,
+        y: anchor.position.y - crane.y,
+        z: anchor.position.z,
+      }
+    : null;
+}

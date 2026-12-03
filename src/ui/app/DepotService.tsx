@@ -76,12 +76,6 @@ function FocusButtons({ ctx }: Pick<VehicleProps, 'ctx'>) {
       >
         Lokstation zeigen
       </button>
-      <button
-        className="secondary full"
-        onClick={() => ctx.controls.current?.focus({ x: 600, y: 350 })}
-      >
-        Bahnsteig und Wasserkran zeigen
-      </button>
     </>
   );
 }
@@ -91,9 +85,10 @@ export function DepotService({ ctx, consist }: VehicleProps) {
     <details className="depot-service">
       <summary>Lokdienst · Reparatur und Versorgung</summary>
       <p className="subtle">
-        Kleiner Lokschuppen mit Kohlebansen und Wasserkran. Wasser gibt es auch
-        am Bahnsteigkran. Für Kohle und Reparatur die Lok ohne Wagen zum
-        Versorgungsstand im Schuppengleis fahren und dort anhalten.
+        Wasserkran im Vorfeld des Lokschuppens: Lok auswählen und den Kran auf
+        der Karte anklicken, um passend zur Wasserluke anzuhalten. Für Kohle und
+        Reparatur die Lok ohne Wagen zum Versorgungsstand im Schuppengleis
+        fahren und dort anhalten.
       </p>
       <FocusButtons ctx={ctx} />
       <DepotDriveButton ctx={ctx} consist={consist} />

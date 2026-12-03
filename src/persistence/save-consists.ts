@@ -1,5 +1,9 @@
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
-import { canService, SERVICE_DURATION } from '../simulation/service';
+import {
+  canService,
+  SERVICE_DURATION,
+  legacyPlatformWaterService,
+} from '../simulation/service';
 import { supplyCapacity } from '../simulation/locomotive-classes';
 import { consistLength, occupancy, pathLength } from '../simulation/track';
 import { crossingOccupants } from '../simulation/signalling';
@@ -42,7 +46,14 @@ function validateService(s: GameState, c: Consist) {
     throw Error('Ungültiger Lokdienst.');
   const copy = { ...c };
   delete copy.service;
-  if (canService(s, copy, c.service.kind) || c.plan)
+  const legacy =
+    c.service.kind === 'water' &&
+    legacyPlatformWaterService(s, copy) &&
+    !copy.offstage &&
+    copy.speed === 0 &&
+    copy.target === null &&
+    !s.reservations.some((r) => r.consistId === copy.id);
+  if ((canService(s, copy, c.service.kind) && !legacy) || c.plan)
     throw Error('Lokdienst außerhalb der Lokstation.');
 }
 

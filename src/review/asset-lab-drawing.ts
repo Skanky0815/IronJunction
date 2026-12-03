@@ -1,0 +1,260 @@
+import { objectPreview } from './asset-lab-preview-model';
+import type { loadTreeArtwork } from '../rendering/tree-art';
+import type { loadForestArtwork } from '../rendering/forest-art';
+import { drawFallbackVehicle } from '../rendering/world-view-vehicle-fallback';
+import { drawLabObject } from './asset-lab-objects';
+import {
+  definition,
+  isCrane,
+  isRailVehicle,
+  labVehicle,
+} from './asset-lab-catalogue';
+import {
+  addSceneryArtwork,
+  loadSceneryArtwork,
+} from '../rendering/scenery-art';
+import { drawRigidG81 } from '../rendering/vehicle-part-art';
+import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
+import { Application, Container, Graphics, Text } from 'pixi.js';
+import type { LabAsset, LabState } from './asset-lab-state';
+import { LABELS, localTarget } from './asset-lab-state';
+import { craneTimeline } from '../rendering/water-crane-state';
+import type { CraneFrame } from '../rendering/water-crane-state';
+import {
+  CRANE_REACH,
+  CRANE_OVERHEAD_PARTS,
+} from '../rendering/water-crane-model';
+import {
+  craneParts,
+  paintCraneParts,
+  paintCraneWater,
+} from '../rendering/water-crane-drawing';
+import { assemblyAnchor, project } from '../rendering/modular/assembly';
+import { drawVehicleArtwork } from '../rendering/vehicle-art';
+import type { VehicleArtwork } from '../rendering/vehicle-art';
+import { uprightArtworkTransform } from '../rendering/vehicle-art-layout';
+
+export const assetVehicle = labVehicle;
+export type LabView = {
+  app: Application;
+  world: Container;
+  bed: Graphics;
+  below: Container;
+  cars: Container;
+  above: Container;
+  marks: Container;
+  art: VehicleArtwork | null;
+  scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
+  trees: Awaited<ReturnType<typeof loadTreeArtwork>>;
+  topTrees: Awaited<ReturnType<typeof loadTreeArtwork>>;
+  forests: Awaited<ReturnType<typeof loadForestArtwork>>;
+  hits: Map<string, Container>;
+};
+export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
+  const rest: CraneFrame = {
+    phase: 'rest',
+    angle: a.angle,
+    engagement: 0,
+    target: null,
+    water: false,
+  };
+  const preview = objectPreview(state, a);
+  if (preview.elapsed === null) return rest;
+  const cars = craneVehicles(a, state);
+  if (!cars[0]) return { ...rest, phase: 'unreachable' };
+  const target = localTarget(a, cars[0]);
+  if (!target) return { ...rest, phase: 'unreachable' };
+  if (Math.abs(Math.hypot(target.x, target.y) - CRANE_REACH) > 0.6)
+    return { ...rest, phase: 'unreachable' };
+  return {
+    ...craneTimeline(
+      45 - preview.elapsed,
+      a.angle,
+      target,
+      preview.swingDirection,
+    ),
+    trackAngle: 0,
+  };
+}
+function craneVehicles(a: LabAsset, state: LabState) {
+  return state.assets
+    .filter(
+      (v) =>
+        isRailVehicle(v.kind) &&
+        waterFillingAnchors(labVehicle(v.kind).model, { x: 0, y: 0, angle: 0 })
+          .length > 0,
+    )
+    .sort(
+      (x, y) =>
+        Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
+    );
+}
+function drawBed(g: Graphics, grid: boolean) {
+  g.clear();
+  if (grid)
+    for (let x = -80; x <= 80; x++)
+      g.moveTo(x, -24)
+        .lineTo(x, 24)
+        .stroke({ color: 0xb5bda9, width: x % 5 === 0 ? 0.035 : 0.012 });
+  if (grid)
+    for (let y = -24; y <= 24; y++)
+      g.moveTo(-80, y)
+        .lineTo(80, y)
+        .stroke({ color: 0xb5bda9, width: y % 5 === 0 ? 0.035 : 0.012 });
+  g.rect(-25, -1.7, 50, 3.4).fill(0xc0c0ab);
+  for (let x = -25; x <= 25; x += 0.65)
+    g.rect(x - 0.11, -1.25, 0.22, 2.5).fill(0x807861);
+  for (const y of [-1.435 / 2, 1.435 / 2])
+    g.moveTo(-25, y).lineTo(25, y).stroke({ color: 0x565e54, width: 0.09 });
+}
+function addMarker(view: LabView, a: LabAsset, state: LabState) {
+  const marker = new Container(),
+    g = new Graphics();
+  marker.position.set(a.x, a.y);
+  marker.addChild(g);
+  view.marks.addChild(marker);
+  if (a.id === state.selected)
+    g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
+  if (!state.anchors) return;
+  g.moveTo(-0.2, 0)
+    .lineTo(0.2, 0)
+    .moveTo(0, -0.2)
+    .lineTo(0, 0.2)
+    .stroke({ color: 0xa36f38, width: 0.035 });
+  const label = new Text({
+    text: `${a.id} · ${LABELS[a.kind]}`,
+    style: { fontSize: 12, fill: 0x405744 },
+  });
+  label.scale.set(0.025);
+  label.position.set(-0.4, 1.6);
+  marker.addChild(label);
+  if (isCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
+  else if (isRailVehicle(a.kind)) {
+    markLength(g, assetVehicle(a.kind).length, a.angle);
+    markFillingAnchors(g, a);
+  }
+}
+function markFillingAnchors(g: Graphics, a: LabAsset) {
+  for (const anchor of waterFillingAnchors(assetVehicle(a.kind).model, {
+    x: 0,
+    y: 0,
+    angle: a.angle,
+  })) {
+    const p = project(anchor.position);
+    g.circle(p.x, p.y, 0.13).stroke({ color: 0xc99742, width: 0.04 });
+    g.moveTo(p.x - 0.18, p.y)
+      .lineTo(p.x + 0.18, p.y)
+      .moveTo(p.x, p.y - 0.18)
+      .lineTo(p.x, p.y + 0.18)
+      .stroke({ color: 0xc99742, width: 0.02 });
+  }
+}
+
+function markCrane(g: Graphics, frame: CraneFrame) {
+  const parts = craneParts(frame);
+  for (const [id, anchor] of [
+    ['column', 'pivot'],
+    ['jib', 'outlet'],
+    ['hose', 'water'],
+  ]) {
+    const p = assemblyAnchor(parts, id, anchor);
+    if (!p) continue;
+    const q = project(p);
+    g.circle(q.x, q.y, 0.09).stroke({ color: 0xc99742, width: 0.025 });
+  }
+  if (frame.target) {
+    const p = project(frame.target);
+    g.circle(p.x, p.y, 0.13).stroke({ color: 0x4f8190, width: 0.04 });
+  }
+}
+function markLength(g: Graphics, length: number, angle: number) {
+  for (const sign of [-1, 1]) {
+    const x = ((Math.cos(angle) * length) / 2) * sign,
+      y = ((Math.sin(angle) * length) / 2) * sign;
+    g.circle(x, y, 0.1).stroke({ color: 0xa36f38, width: 0.03 });
+  }
+}
+function drawAsset(view: LabView, a: LabAsset, state: LabState) {
+  if (isCrane(a.kind)) return drawCrane(view, a, state);
+  if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
+  const v = assetVehicle(a.kind);
+  const car =
+    v.model === 'Preußische G 8.1' && view.art
+      ? drawRigidG81(v, view.art)
+      : (drawVehicleArtwork(v, false, view.art) ??
+        drawFallbackVehicle(v, false, {
+          id: v.id,
+          x: 0,
+          y: 0,
+          angle: 0,
+          offstage: false,
+        }));
+  if (!car) return;
+  car.position.set(a.x, a.y);
+  const t = uprightArtworkTransform(a.angle);
+  car.rotation = t.rotation;
+  car.scale.x = t.scaleX;
+  view.cars.addChild(car);
+  view.hits.set(a.id, car);
+}
+function drawCrane(view: LabView, a: LabAsset, state: LabState) {
+  const frame = labCraneFrame(a, state),
+    parts = craneParts(frame);
+  const base = new Graphics(),
+    head = new Graphics(),
+    water = new Graphics();
+  base.position.set(a.x, a.y);
+  head.position.copyFrom(base.position);
+  water.position.copyFrom(base.position);
+  paintCraneParts(
+    base,
+    parts.filter((p) => !CRANE_OVERHEAD_PARTS.includes(p.id)),
+  );
+  paintCraneParts(
+    head,
+    parts.filter((p) => CRANE_OVERHEAD_PARTS.includes(p.id)),
+  );
+  paintCraneWater(water, parts, frame);
+  view.below.addChild(base);
+  view.above.addChild(head, water);
+  view.hits.set(a.id, base);
+}
+export function drawLab(view: LabView, state: LabState) {
+  view.world.position.set(
+    view.app.screen.width / 2 + state.panX,
+    view.app.screen.height / 2 + state.panY,
+  );
+  view.world.scale.set(state.zoom);
+  view.hits.clear();
+  for (const layer of [view.below, view.cars, view.above, view.marks])
+    for (const child of layer.removeChildren())
+      child.destroy({ children: true });
+  drawBed(view.bed, state.grid);
+  state.assets.forEach((a) => drawAsset(view, a, state));
+  state.assets.forEach((a) => addMarker(view, a, state));
+  view.app.render();
+}
+
+function drawScenery(view: LabView, a: LabAsset, state: LabState) {
+  const d = definition(a.kind),
+    car = new Container();
+  if (d.object) {
+    drawLabObject(car, view, d.object, objectPreview(state, a));
+    finishObject(view, a, car);
+    return;
+  }
+  if (!d.scenery || !d.size) return;
+  const [w, h] = d.size;
+  if (!addSceneryArtwork(car, view.scenery, d.scenery, -w / 2, -h / 2, w, h))
+    car.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(0x7d896d));
+  finishObject(view, a, car);
+}
+
+function finishObject(view: LabView, a: LabAsset, car: Container) {
+  car.position.set(a.x, a.y);
+  const t = uprightArtworkTransform(a.angle);
+  car.rotation = t.rotation;
+  car.scale.x = t.scaleX;
+  view.below.addChild(car);
+  view.hits.set(a.id, car);
+}

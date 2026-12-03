@@ -1,0 +1,88 @@
+import { point, transform } from './assembly';
+import type { Box, PlacedPart, Tube, Vec3 } from './assembly';
+export type Face = {
+  points: Vec3[];
+  color: number;
+  light: number;
+  depth: number;
+};
+const subtract = (a: Vec3, b: Vec3) => point(a.x - b.x, a.y - b.y, a.z - b.z);
+const cross = (a: Vec3, b: Vec3) =>
+  point(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const unit = (p: Vec3) => {
+  const length = Math.hypot(p.x, p.y, p.z);
+  return point(p.x / length, p.y / length, p.z / length);
+};
+
+function face(local: Vec3[], part: PlacedPart, color: number): Face {
+  const points = local.map((p) => transform(p, part.position, part.angle));
+  const n = unit(
+    cross(subtract(points[1], points[0]), subtract(points[2], points[0])),
+  );
+  const light = 0.72 + 0.28 * Math.max(0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
+  const depth =
+    points.reduce((sum, p) => sum + p.y * 0.55 + p.z, 0) / points.length;
+  return { points, color, light, depth };
+}
+
+function ring(shape: Tube, center: Vec3) {
+  const axis = unit(subtract(shape.to, shape.from));
+  const u = unit(
+    cross(axis, Math.abs(axis.z) < 0.9 ? point(0, 0, 1) : point(1, 0, 0)),
+  );
+  const v = cross(axis, u);
+  return Array.from({ length: 16 }, (_, i) => {
+    const a = (i * Math.PI) / 8,
+      r = shape.radius;
+    return point(
+      center.x + r * (u.x * Math.cos(a) + v.x * Math.sin(a)),
+      center.y + r * (u.y * Math.cos(a) + v.y * Math.sin(a)),
+      center.z + r * (u.z * Math.cos(a) + v.z * Math.sin(a)),
+    );
+  });
+}
+
+function tubeFaces(shape: Tube, part: PlacedPart) {
+  const a = ring(shape, shape.from),
+    b = ring(shape, shape.to);
+  const sides = a.map((p, i) =>
+    face([p, a[(i + 1) % 16], b[(i + 1) % 16], b[i]], part, shape.color),
+  );
+  return [
+    ...sides,
+    face([...a].reverse(), part, shape.color),
+    face(b, part, shape.color),
+  ];
+}
+
+function boxFaces(shape: Box, part: PlacedPart) {
+  const { from: a, size: s, color } = shape;
+  const p = (x: number, y: number, z: number) =>
+    point(a.x + s.x * x, a.y + s.y * y, a.z + s.z * z);
+  return [
+    [p(0, 0, 0), p(0, 1, 0), p(1, 1, 0), p(1, 0, 0)],
+    [p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)],
+    [p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)],
+    [p(1, 1, 0), p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)],
+    [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
+    [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
+  ].map((points) => face(points, part, color));
+}
+
+export function assemblyFaces(parts: PlacedPart[]) {
+  return parts
+    .flatMap((part) =>
+      part.shapes.flatMap((shape) =>
+        shape.kind === 'tube' ? tubeFaces(shape, part) : boxFaces(shape, part),
+      ),
+    )
+    .sort((a, b) => a.depth - b.depth);
+}
+
+export function litColor(color: number, light: number) {
+  return [16, 8, 0].reduce(
+    (sum, shift) =>
+      sum | (Math.round(((color >> shift) & 255) * light) << shift),
+    0,
+  );
+}

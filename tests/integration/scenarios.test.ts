@@ -16,8 +16,8 @@ function parked(s: GameState, id = 'c1') {
 }
 
 describe('Playwright-Ausgangsszenarien', () => {
-  it('t3AtPlatformWaterCrane stellt die T3 am Bahnsteig-Wasserkran ab', () => {
-    const s = scenarios.t3AtPlatformWaterCrane(),
+  it('t3AtBwWaterCrane stellt die T3 am Bw-Wasserkran ab', () => {
+    const s = scenarios.t3AtBwWaterCrane(),
       c = parked(s);
     expect(c.vehicleIds).toEqual(['lok-01']);
     expect(canService(s, c, 'water')).toBeNull();

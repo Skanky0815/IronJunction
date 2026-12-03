@@ -35,6 +35,14 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Playwright (`tests/e2e`) prüft nur Bedienung, Verdrahtung UI → Command und Darstellung. Keine langen Fahrten abwarten: Ausgangszustände über `loadScenario` mit Szenarien aus `tests/helpers/scenarios.ts` herstellen.
 - Vor Abschluss: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation aktuell halten. `docs/STATUS.md` beschreibt nur, was das Spiel heute kann und welche Grenzen bewusst gesetzt sind, ohne Dateipfade, Issue-Nummern oder Versionsverlauf; Änderungen überarbeiten die passende Stelle, statt Absätze anzuhängen. Der Verlauf steht in Commits und Issues.
 
+## Grafikprüfung im Testgleis
+
+- Neue und geänderte Grafikobjekte werden in der gemeinsamen Dev-Seite `/asset-lab.html` über den zentralen Objektkatalog zugänglich gemacht. Das gilt für Fahrzeuge, Infrastruktur, Gebäude und andere Objekte am Gleis; keine separate Testseite pro neuem Objekt als Standard.
+- Objektdefinitionen liefern Bauart/Variante, metrischen Maßstab, Anker/Bauteile und die passende Darstellung. Neue Einträge erweitern den Katalog; die Arbeitsfläche und ihre Auswahl-, Platzierungs- und Ansichtsbedienung bleiben gemeinsam.
+- Visuell prüfen: Größe zum Gleis, Anker/Höhen, Verdeckung, Drehung/Spiegelung, beide Fahrzeugausrichtungen sowie relevante Varianten und Animationszustände. Bei Lok/Tender teilen sich Spiel und Testseite dieselben Bauteil- und Füllankerdefinitionen. Keine dauerhaft auseinanderlaufenden Vorschaukopien.
+- Grafikprüfungen im Testgleis ergänzen die regulären Checks. Relevante Transformations-, Richtungs-, Kurven-, Anschluss- und Zustandsinvarianten in Vitest und die tatsächliche Bedienung/Verdrahtung in Playwright absichern; Sichtprüfung vor Abschluss durchführen und Grenzen dokumentieren. Keine langen Fahrten für Browserprüfungen abwarten.
+- Entwürfe und Vorschauzustände verändern keine Spielstände oder Betriebsfreigaben. Der geplante Änderungsbericht des Ankereditors ist ein bewusster Export zur anschließenden Prüfung/Übernahme, kein automatisches Schreiben ins Spiel oder Repository.
+
 ## Umfang
 
 - Reversible Detailentscheidungen selbst treffen.

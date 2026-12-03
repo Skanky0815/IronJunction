@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wasserkran · Grafikabnahme</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">IRON JUNCTION · GRAFIKBAUKASTEN 01</p>
+        <h1>Der Wasserkran.</h1>
+        <p>
+          Ein einfacher Ausleger, aus einzelnen Bauteilen konstruiert.<br />Ohne
+          Schlagschatten. Die Kennungen machen die Abnahme einfach.
+        </p>
+        <a href="/asset-lab.html">Zum Testgleis ↗</a>
+      </header>
+      <section class="controls" aria-label="Animationsvorschau">
+        <div>
+          <strong>Bewegung prüfen</strong>
+          <p>
+            Der Regler zeigt die 45 Sekunden des vorhandenen Wasserdienstes.
+          </p>
+        </div>
+        <label for="time">Zeit <output id="elapsed">42,0 s</output></label
+        ><input
+          id="time"
+          type="range"
+          min="0"
+          max="45"
+          step="0.1"
+          value="42"
+        /><button id="play" type="button">Abspielen</button>
+      </section>
+      <section id="cards" class="cards" aria-label="Abnahmeansichten"></section>
+      <footer>
+        <strong>Konstruktionsstand, keine vermessene Rekonstruktion.</strong>
+        <p>
+          Ausladung 3,20 m · Drehpunkt 3,65 m über Boden · metrischer Grundriss
+          mit einheitlichem Höhenversatz. Maße, Anstrich und der T3-Füllpunkt
+          sind vorläufige Annahmen. Die Lok zeigt den bestehenden Grafikstand.
+        </p>
+        <p>
+          <a
+            href="https://www.modellbahn-kramm.com/sc/20/p/943/3397?lang=de&pg=43"
+            >Modellvergleich: einfacher Ausleger</a
+          >
+          ·
+          <a
+            href="https://stiftung-ecken-wecken.de/sites/default/files/2023-03/161226_A-Roland%20Heilmann_Wasserkran-Bestandsaufnahme.pdf"
+            >Erhaltener Kran: Bauteile und Gelenk</a
+          >
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/review/water-crane.ts"></script>
+  </body>
+</html>

@@ -79,3 +79,25 @@ export function updateTreeVisibility(
   }
   return visible;
 }
+
+let pendingTop: Promise<TreeArtwork> | undefined;
+export function loadTopTreeArtwork(): Promise<TreeArtwork> {
+  pendingTop ??= (async () => {
+    const urls: Record<TreeKind, string> = {
+      oak: new URL('./assets/trees/oak-top.webp', import.meta.url).href,
+      linden: new URL('./assets/trees/linden-top.webp', import.meta.url).href,
+      spruce: new URL('./assets/trees/spruce-top.webp', import.meta.url).href,
+    };
+    const entries = await Promise.all(
+      (Object.keys(urls) as TreeKind[]).map(
+        async (kind) =>
+          [
+            kind,
+            await Assets.load<Texture>(urls[kind]).catch(() => null),
+          ] as const,
+      ),
+    );
+    return Object.fromEntries(entries) as TreeArtwork;
+  })();
+  return pendingTop;
+}

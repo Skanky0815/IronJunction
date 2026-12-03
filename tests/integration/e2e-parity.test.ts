@@ -193,16 +193,21 @@ describe('E2E-Parität: Fahrten und Signale', () => {
 });
 
 describe('E2E-Parität: Lokdienst und Ladung', () => {
-  it('rangiert mit A auf Hp0 zum Bahnsteig-Wasserkran und fasst dort nur Wasser', () => {
+  it('rangiert mit A auf Hp0 zum Bw-Wasserkran und fasst dort nur Wasser', () => {
     const s = createWorld(),
       c = s.consists[0],
       lok = s.vehicles['lok-01'];
     expect(c.movementMode).toBe('shunt');
     lok.water = 1000;
-    dispatch(s, c, 600, 350);
+    s.interlockingMode = 'automatic';
+    applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: true });
+    applyCommand(s, {
+      type: 'driveToWaterCrane',
+      vehicleId: 'lok-01',
+      craneId: 'depot',
+    });
     expect(s.reservations[0].mode).toBe('shunt');
     expect(signalAspect(s, 'A')).toBe('halt');
-    expect(signalAspect(s, 'SpW')).toBe('proceed');
     applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
     expect(c.movementMode).toBe('shunt');
     expect(canService(s, c, 'water')).toContain('Ankunft');

@@ -14,9 +14,22 @@ export function drawJourneyTarget({ g, s, props, scale, element }: FrameDraw) {
     : '';
   element.dataset.journeyTargetKind = target?.kind ?? '';
   element.dataset.journeyTargetsVisible = String(props.showJourneyTargets);
+  element.dataset.journeyTargetHighlighted = String(
+    !!target && props.showJourneyTargets,
+  );
   if (!target || !props.showJourneyTargets) return;
   const p = sample(s.network.edges[target.edgeId].geometry, target.distance);
   const radius = Math.max(4, 11 / scale);
+  drawHalo(g, p, radius, scale);
+  drawFlag(g, p, radius, scale);
+}
+
+function drawHalo(
+  g: FrameDraw['g'],
+  p: { x: number; y: number },
+  radius: number,
+  scale: number,
+) {
   g.circle(p.x, p.y, radius)
     .fill({ color: TARGET_COLOR, alpha: 0.2 })
     .stroke({ color: TARGET_COLOR, width: 2 / scale });
@@ -25,7 +38,11 @@ export function drawJourneyTarget({ g, s, props, scale, element }: FrameDraw) {
     width: 1 / scale,
     alpha: 0.7,
   });
-  drawFlag(g, p, radius, scale);
+  g.moveTo(p.x - 5 / scale, p.y)
+    .lineTo(p.x + 5 / scale, p.y)
+    .moveTo(p.x, p.y - 5 / scale)
+    .lineTo(p.x, p.y + 5 / scale)
+    .stroke({ color: TARGET_RIM, width: 1.5 / scale });
 }
 
 function drawFlag(

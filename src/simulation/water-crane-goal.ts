@@ -1,0 +1,82 @@
+import type { Consist, GameState, Vehicle } from '../shared/types';
+import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
+import { locate, routeTo } from './track';
+import { reversedCopy } from './journey-reversal';
+import { waterCraneConnection, waterCraneSites } from './water-cranes';
+import type { WaterCraneSite } from './water-cranes';
+import type { Goal } from './engine-guards';
+
+type Arrival = { goal: Goal; cost: number };
+function candidate(
+  s: GameState,
+  c: Consist,
+  v: Vehicle,
+  site: WaterCraneSite,
+  direction: 1 | -1,
+  facing: 1 | -1,
+): Arrival | null {
+  const along = fillingOffset(v, site, direction * facing);
+  if (along === null) return null;
+  const distance = site.distance - along + (direction * v.length) / 2;
+  const edge = s.network.edges[site.edgeId];
+  if (distance < 0 || distance > edge.geometry.length) return null;
+  const route = routeTo(
+    s.network,
+    locate(s.network, c.path, c.head),
+    site.edgeId,
+    distance,
+    true,
+  );
+  if (!route || route.legs.at(-1)?.direction !== direction) return null;
+  return { goal: { edgeId: site.edgeId, distance }, cost: route.distance };
+}
+function fillingOffset(v: Vehicle, site: WaterCraneSite, sign: number) {
+  const pose = {
+    ...site.track,
+    angle: site.restAngle + (sign === -1 ? Math.PI : 0),
+  };
+  const anchor = nearestWaterAnchor(v.model, pose, site.ground);
+  if (!anchor) return null;
+  return (
+    (anchor.position.x - site.track.x) * Math.cos(site.restAngle) +
+    (anchor.position.y - site.track.y) * Math.sin(site.restAngle)
+  );
+}
+
+function arrivals(
+  s: GameState,
+  c: Consist,
+  v: Vehicle,
+  site: WaterCraneSite,
+  reverse: boolean,
+) {
+  const copy = reverse ? reversedCopy(s, c) : c;
+  const facing = reverse ? (v.facing === 1 ? -1 : 1) : v.facing;
+  return ([1, -1] as const)
+    .flatMap((d) => {
+      const option = candidate(s, copy, v, site, d, facing);
+      return option ? [option] : [];
+    })
+    .sort((a, b) => a.cost - b.cost);
+}
+export function waterCraneGoal(
+  s: GameState,
+  vehicleId: string,
+  craneId: string,
+): Goal | null {
+  const v = s.vehicles[vehicleId],
+    c = s.consists.find((c) => c.vehicleIds.includes(vehicleId));
+  const site = waterCraneSites(s.network).find((site) => site.id === craneId);
+  if (!v || v.kind !== 'locomotive' || !c) throw Error('Lokomotive auswählen.');
+  if (!site || site.id !== 'depot') throw Error('Wasserkran im Bw auswählen.');
+  if (c.vehicleIds.length !== 1)
+    throw Error('Lok allein zum Bw-Wasserkran fahren.');
+  if (!nearestWaterAnchor(v.model, { x: 0, y: 0, angle: 0 }, site.ground))
+    throw Error('Für diese Lok ist noch kein Wasserfüllpunkt hinterlegt.');
+  if (waterCraneConnection(s, vehicleId, site)) return null;
+  const option =
+    arrivals(s, c, v, site, false)[0] ?? arrivals(s, c, v, site, true)[0];
+  if (!option)
+    throw Error('Wasserkran in dieser Gleisverbindung nicht erreichbar.');
+  return option.goal;
+}

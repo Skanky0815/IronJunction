@@ -24,6 +24,14 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   ).toBeVisible();
   await expect(page.locator('.type-pill')).toContainText('DAMPFLOKOMOTIVE');
   await expect(page.locator('.specs')).toContainText('Kohlevorrat');
+  for (const label of ['Kohlevorrat', 'Wasservorrat']) {
+    const gauge = page.getByRole('meter', { name: label, exact: true });
+    await expect(gauge).toBeVisible();
+    const maximum = Number(await gauge.getAttribute('max'));
+    await expect(gauge).toHaveAttribute('value', String(maximum / 2));
+    await expect(gauge).toHaveAttribute('aria-valuetext', /50 %/);
+  }
+
   await expect(page.locator('canvas')).toBeVisible();
   const map = page.getByTestId('world-map'),
     scale = await map.getAttribute('data-camera-scale');

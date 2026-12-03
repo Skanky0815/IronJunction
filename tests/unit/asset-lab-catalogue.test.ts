@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
+import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
+import { wagonVariantOptions } from '../../src/simulation/vehicle-variants';
+describe('gemeinsamer Objektkatalog der Dev-Seite', () => {
+  it('enthält alle 69 Lokbauarten und alle Wagenbauarten einschließlich zulässiger Bremserhausvarianten', () => {
+    const models = new Set(
+      Object.values(LAB_CATALOGUE)
+        .filter((d) => d.vehicle)
+        .map((d) => d.vehicle!().model),
+    );
+    expect(locomotiveClasses).toHaveLength(69);
+    for (const c of [...locomotiveClasses, ...wagonClasses])
+      expect(models.has(c.model), c.model).toBe(true);
+    for (const c of wagonClasses)
+      for (const cab of wagonVariantOptions(c).brakeCab) {
+        const d = LAB_CATALOGUE[`wagon:${c.key}:${cab ? 'cab' : 'plain'}`];
+        expect(d.vehicle!().brakeCab).toBe(cab || c.cab === 'always');
+      }
+  });
+  it('baut auch bislang nicht bebilderte Fahrzeuge mit ihren eigenen metrischen Maßen', () => {
+    for (const d of Object.values(LAB_CATALOGUE))
+      if (d.vehicle) {
+        const v = d.vehicle();
+        expect(Number.isFinite(v.length) && v.length > 0, d.label).toBe(true);
+        expect(v.kind).toMatch(/locomotive|wagon|coach/);
+      }
+  });
+  it('bietet Gleise, Weichen, alle Signal-/Tafelbauformen, Gebäude und Natur als Daten an', () => {
+    for (const key of [
+      'track:straight',
+      'track:curve',
+      'turnout:W07',
+      'signal:semaphore1',
+      'signal:semaphore2',
+      'signal:ground',
+      'signal:distant',
+      'marker:stop',
+      'marker:shuntLimit',
+      'marker:bufferStop',
+      'lantern:left',
+      'lantern:right',
+      'interlocking',
+      'sawmill',
+      'quarry',
+      'tree:oak',
+      'tree:linden',
+      'tree:spruce',
+      'forest:mixed',
+      'forest:deciduous',
+      'forest:spruce',
+      'forest:edge',
+    ])
+      expect(LAB_CATALOGUE[key], key).toBeDefined();
+  });
+});

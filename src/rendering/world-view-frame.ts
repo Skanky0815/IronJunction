@@ -1,3 +1,4 @@
+import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
 import type { DynamicScene } from './display-pool';
@@ -28,7 +29,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.hoveredBlock}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -60,27 +61,34 @@ export function createFrameRenderer(
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
 ) {
-  const { app, element, layers } = ctx;
+  const { app, layers } = ctx;
   const interpolator = new SnapshotInterpolator();
-  const scene = createDynamicScene(layers.dynamic);
-  let last: FrameKey | null = null;
+  const paint = createFramePainter(ctx, camera, runs);
+  const cranes = createWaterCranes(ctx);
   return () => {
-    const props = ctx.props.current;
-    const seconds = app.ticker.deltaMS / 1000;
+    const props = ctx.props.current,
+      seconds = app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
-    element.dataset.renderInterpolated = String(s !== props.state);
     publishOverlayFlags(ctx, props);
-    const key = {
-      ...props,
-      state: s,
-      overlays: overlayKey(props),
-      scale: camera.view.scale,
-    };
+    cranes(props.state, camera.view);
     drawSignals(s, layers.signalLayer, null, layers.signalDrawing, seconds);
+    paint(s, props);
+  };
+}
+
+function createFramePainter(
+  ctx: WorldContext,
+  camera: Camera,
+  runs: ReturnType<typeof wireRuns>,
+) {
+  const scene = createDynamicScene(ctx.layers.dynamic);
+  let last: FrameKey | null = null;
+  return (s: GameState, props: WorldViewProps) => {
+    const scale = camera.view.scale;
+    const key = { ...props, state: s, overlays: overlayKey(props), scale };
     if (sameFrame(last, key)) return;
     last = key;
-    const scale = camera.view.scale;
     const frame = beginFrame(ctx, scene, { s, props, scale, runs });
     drawDynamicLayer(ctx, scene, frame);
   };
@@ -88,12 +96,13 @@ export function createFrameRenderer(
 
 function beginFrame(
   { element, layers }: WorldContext,
-  { g, lamps }: DynamicScene,
+  { g, lamps, targets }: DynamicScene,
   frame: Omit<FrameDraw, 'g' | 'element' | 'wireHighlights'>,
 ): FrameDraw {
   layers.wireHighlights.clear();
   g.clear();
   lamps.clear();
+  targets.clear();
   return { ...frame, g, element, wireHighlights: layers.wireHighlights };
 }
 
@@ -103,18 +112,19 @@ function drawDynamicLayer(
   frame: FrameDraw,
 ) {
   const { element } = ctx;
+  element.dataset.renderInterpolated = String(frame.s !== frame.props.state);
   const artwork = ctx.artwork.vehicles;
   drawTrackOverlays(frame);
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
-  drawJourneyTarget(frame);
   const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork });
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
   drawVehicleNumbers(frame, vehicles.poses, scene.plates);
+  drawJourneyTarget({ ...frame, g: scene.targets });
   scene.vehicles.sweep();
   scene.plates.sweep();
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);

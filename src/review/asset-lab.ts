@@ -1,0 +1,116 @@
+import { syncLabPreview } from './asset-lab-preview-model';
+import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
+import { loadForestArtwork } from '../rendering/forest-art';
+import { loadSceneryArtwork } from '../rendering/scenery-art';
+import { Application, Container, Graphics } from 'pixi.js';
+import { loadVehicleArtwork } from '../rendering/vehicle-art';
+import { drawLab } from './asset-lab-drawing';
+import type { LabView } from './asset-lab-drawing';
+import { loadAssets } from './asset-lab-state';
+import type { LabState } from './asset-lab-state';
+import { attachLabControls, publishLab } from './asset-lab-controls';
+import { attachLabPointer } from './asset-lab-input';
+import './asset-lab.css';
+async function start() {
+  const host = document.querySelector<HTMLDivElement>('#viewport')!,
+    app = new Application();
+  await app.init({
+    resizeTo: host,
+    background: 0xdce1d2,
+    antialias: true,
+    resolution: Math.min(devicePixelRatio, 2),
+    autoDensity: true,
+    autoStart: false,
+  });
+  app.canvas.tabIndex = 0;
+  app.canvas.setAttribute(
+    'aria-label',
+    'Objekte auf dem Testgleis auswählen und verschieben',
+  );
+  host.appendChild(app.canvas);
+  const view = await createView(app);
+  startLab(view, host);
+}
+async function createView(app: Application): Promise<LabView> {
+  const layers = labLayers(app);
+  const [art, scenery, trees, forests, topTrees] = await Promise.all([
+    loadVehicleArtwork(),
+    loadSceneryArtwork(),
+    loadTreeArtwork(),
+    loadForestArtwork(),
+    loadTopTreeArtwork(),
+  ]);
+  if (!art) throw Error('Fahrzeuggrafiken nicht verfügbar.');
+  return {
+    app,
+    ...layers,
+    art,
+    scenery,
+    trees,
+    topTrees,
+    forests,
+    hits: new Map(),
+  };
+}
+function labLayers(app: Application) {
+  const world = new Container(),
+    bed = new Graphics(),
+    below = new Container(),
+    cars = new Container(),
+    above = new Container(),
+    marks = new Container();
+  world.addChild(bed, below, cars, above, marks);
+  app.stage.addChild(world);
+  return { world, bed, below, cars, above, marks };
+}
+
+function initialState(): LabState {
+  return {
+    previewId: null,
+    previewValue: 'halt',
+    previews: {},
+    assets: loadAssets(),
+    selected: 'K01',
+    zoom: 24,
+    panX: 0,
+    panY: 0,
+    snap: true,
+    anchors: true,
+    grid: true,
+    elapsed: null,
+    playing: false,
+    swingDirection: 'auto',
+  };
+}
+function startLab(view: LabView, host: HTMLDivElement) {
+  const state = initialState();
+  const update = () => {
+    syncLabPreview(state);
+    drawLab(view, state);
+    publishLab(state);
+  };
+  attachLabControls(state, update);
+  attachLabPointer(view, state, update);
+  const observer = new ResizeObserver(() => {
+    view.app.resize();
+    update();
+  });
+  observer.observe(host);
+  window.addEventListener(
+    'pagehide',
+    (event) => {
+      state.playing = false;
+      if (!event.persisted) {
+        observer.disconnect();
+        view.app.destroy(true, { children: true });
+      }
+    },
+    { once: true },
+  );
+  update();
+  document.documentElement.dataset.labReady = 'true';
+}
+start().catch((error: unknown) => {
+  document.querySelector('#phase')!.textContent =
+    `Vorschau konnte nicht geladen werden: ${String(error)}`;
+});
