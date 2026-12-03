@@ -7,7 +7,7 @@ test('swiping the startup aid switch updates the real map overlays without toggl
   await page.addInitScript(() =>
     localStorage.setItem('ironjunction.handbookOnStart', 'true'),
   );
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/?kulisse=aus&fahrplan=aus');
   await ready(page);
   const aids = page.getByRole('switch', {
     name: 'Alle Hilfsmarkierungen',
