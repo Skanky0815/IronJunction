@@ -50,6 +50,7 @@ function dragCamera(drag: Drag, camera: Camera, e: PointerEvent) {
     dy = e.clientY - down.y;
   if (Math.hypot(dx, dy) > 4) drag.dragged = true;
   if (!drag.dragged) return;
+  camera.follow.set(null);
   camera.view.tx = down.tx + dx;
   camera.view.ty = down.ty + dy;
   camera.apply();
@@ -68,7 +69,8 @@ function attachWheelZoom({ app, element }: WorldContext, camera: Camera) {
   app.canvas.addEventListener('wheel', wheel, { passive: false });
 }
 
-function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
+function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
+  const { view } = camera;
   const { scale, tx, ty } = view;
   const rect = ctx.element.getBoundingClientRect(),
     p = {
@@ -91,11 +93,17 @@ function click(ctx: WorldContext, { view }: Camera, e: PointerEvent) {
       });
     return;
   }
+  const selection = pickSelection(s, p, scale);
+  camera.follow.set(selection?.kind === 'vehicle' ? selection.id : null);
+  props.onSelect(selection);
+}
+
+function pickSelection(s: GameState, p: Point, scale: number): Selection {
   for (const pick of pickers()) {
     const selection = pick(s, p, scale);
-    if (selection) return props.onSelect(selection);
+    if (selection) return selection;
   }
-  props.onSelect(null);
+  return null;
 }
 
 function pickers(): Picker[] {

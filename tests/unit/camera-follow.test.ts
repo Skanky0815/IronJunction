@@ -1,0 +1,34 @@
+import { expect, it } from 'vitest';
+import { followStep } from '../../src/rendering/camera-follow';
+
+const size = { width: 800, height: 600 };
+const centre = (v: { scale: number; tx: number; ty: number }) => ({
+  x: (size.width / 2 - v.tx) / v.scale,
+  y: (size.height / 2 - v.ty) / v.scale,
+});
+
+it('zieht die Kamera weich zum Ziel, ohne den Zoom zu ändern', () => {
+  const view = { scale: 2, tx: 0, ty: 0 };
+  const target = { x: 500, y: 300 };
+  followStep(view, target, size, 0.05);
+  const first = centre(view);
+  expect(view.scale).toBe(2);
+  expect(first.x).toBeGreaterThan(200);
+  expect(first.x).toBeLessThan(500);
+  for (let i = 0; i < 200; i++) followStep(view, target, size, 0.05);
+  expect(centre(view).x).toBeCloseTo(500, 3);
+  expect(centre(view).y).toBeCloseTo(300, 3);
+});
+
+it('folgt unabhängig von der Bildrate gleich weit', () => {
+  const target = { x: 900, y: 100 };
+  const coarse = { scale: 1, tx: 0, ty: 0 },
+    fine = { scale: 1, tx: 0, ty: 0 };
+  for (let i = 0; i < 10; i++) followStep(coarse, target, size, 0.1);
+  for (let i = 0; i < 100; i++) followStep(fine, target, size, 0.01);
+  expect(fine.tx).toBeCloseTo(coarse.tx, 6);
+  expect(fine.ty).toBeCloseTo(coarse.ty, 6);
+  const still = { scale: 1, tx: 5, ty: 7 };
+  followStep(still, target, size, 0);
+  expect(still).toEqual({ scale: 1, tx: 5, ty: 7 });
+});

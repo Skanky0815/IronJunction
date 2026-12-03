@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { T3, dispatch, loadScenario, ready, selectVehicle } from './helpers';
+
+function cameraX(page: Page) {
+  return page
+    .getByTestId('world-map')
+    .getAttribute('data-camera-x')
+    .then(Number);
+}
+
+test('selecting a locomotive follows it until the map is dragged', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  const toggle = page.getByTestId('follow-toggle');
+  await expect(map).not.toHaveAttribute('data-follow', 'lok-01');
+  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toContainText('Folgt T 3');
+  await page
+    .locator('.vehicle-details')
+    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
+    .click();
+  await dispatch(page, 560, 350);
+  await expect(page.locator('.order-status')).toContainText('Beschleunigt');
+  const before = await cameraX(page);
+  await expect.poll(() => cameraX(page)).not.toBe(before);
+  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + 300, box.y + 300);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 360, box.y + 330, { steps: 6 });
+  await page.mouse.up();
+  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveText('Verfolgen');
+  await toggle.click();
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await toggle.click();
+  await expect(map).toHaveAttribute('data-follow', '');
+});
+
+test('coupling, reversing and splitting keep following the locomotive', async ({
+  page,
+}) => {
+  await loadScenario(page, 't3BeforeWagonsOnGl2');
+  await selectVehicle(page, T3);
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await page.getByRole('button', { name: 'Ankuppeln', exact: true }).click();
+  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
+  await page
+    .getByRole('button', { name: 'Richtung wechseln', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Nach Fahrzeug 1 trennen' }).click();
+  await expect(page.locator('.consist-heading')).toContainText('1 Fzg.');
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  await expect(map).toHaveAttribute('data-follow', '');
+});
+
+test('deselecting or choosing an interlocking ends following, N restarts it', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  const box = (await map.boundingBox())!;
+  await page.mouse.click(box.x + 150, box.y + 380);
+  await expect(page.locator('.vehicle-details')).toBeHidden();
+  await expect(map).toHaveAttribute('data-follow', '');
+  await page.keyboard.press('n');
+  await expect(map).toHaveAttribute('data-follow', /^lok-/);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-follow', '');
+});

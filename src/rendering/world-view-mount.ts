@@ -52,7 +52,8 @@ function startWorld(ctx: WorldContext) {
   element.dataset.stopBoardCount = String(boards.children.length);
   const camera = createCamera(ctx);
   const { zoom, fit, focus, pan } = camera;
-  props.current.controls.current = { zoom, fit, focus, pan };
+  const follow = (id: string | null) => camera.follow.set(id);
+  props.current.controls.current = { zoom, fit, focus, pan, follow };
   const observer = watchResize(element, camera, () => app.resize());
   attachPointerInput(ctx, camera);
   app.ticker.remove(app.render, app);

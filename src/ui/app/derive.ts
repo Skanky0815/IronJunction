@@ -95,3 +95,8 @@ export type AppCtx = {
 };
 
 export type VehicleProps = { ctx: AppCtx; vehicle: Vehicle; consist: Consist };
+
+export function chooseVehicle(ctx: AppCtx, id: string) {
+  ctx.ui.select({ kind: 'vehicle', id });
+  ctx.controls.current?.follow(id);
+}

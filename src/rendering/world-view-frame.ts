@@ -5,6 +5,7 @@ import { createDynamicScene } from './display-pool';
 import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { createRenderGate, visualKey } from './render-gate';
+import { createFollower } from './world-view-follow';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
 import type { Camera } from './world-view-camera';
@@ -69,21 +70,18 @@ export function createFrameRenderer(
   const cranes = createWaterCranes(ctx);
   const coaling = createCoaling(ctx);
   const render = createRenderGate(ctx, camera);
+  const follow = createFollower(ctx, camera);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
+    follow(s, seconds);
     publishOverlayFlags(ctx, props);
     const coal = coaling(props.state, camera.view);
     const crane = cranes(props.state, camera.view);
-    const signals = drawSignals(
-      s,
-      layers.signalLayer,
-      null,
-      layers.signalDrawing,
-      seconds,
-    );
+    const { signalLayer, signalDrawing } = layers;
+    const signals = drawSignals(s, signalLayer, null, signalDrawing, seconds);
     const painted = paint(s, props);
     render(coal || crane || signals || painted);
   };

@@ -1,11 +1,11 @@
 import { ChevronRight, TrainFront, Truck } from 'lucide-react';
 import type { Vehicle } from '../../shared/types';
 import type { AppCtx } from './derive';
-import { locomotiveName, wagonVariant } from './derive';
+import { chooseVehicle, locomotiveName, wagonVariant } from './derive';
 
 function FleetEntry({ ctx, v }: { ctx: AppCtx; v: Vehicle }) {
   return (
-    <button onClick={() => ctx.ui.select({ kind: 'vehicle', id: v.id })}>
+    <button onClick={() => chooseVehicle(ctx, v.id)}>
       <span className={`fleet-icon ${v.kind}`}>
         {v.kind === 'locomotive' ? (
           <TrainFront size={20} />
