@@ -1,3 +1,4 @@
+import { PickToggle } from './PickToggle';
 import { useState } from 'react';
 import type { GameState, ShuntStep } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
@@ -208,6 +209,7 @@ export function ShuntingEditor({ ctx, loco, initial, onClose }: EditorProps) {
     <div className="shunting-editor">
       <DraftList draft={draft} onDraft={setDraft} />
       <AddStep state={ctx.state} loco={loco} draft={draft} onDraft={setDraft} />
+      <PickToggle ctx={ctx} loco={loco} onPicked={setDraft} />
       <div className="button-row">
         <button
           type="button"

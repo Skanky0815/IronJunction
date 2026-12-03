@@ -1,3 +1,4 @@
+import type { MapPick } from '../../rendering/world-view-types';
 import { useState } from 'react';
 import { handbookOnStart } from './handbook-start';
 import { useHeldShift } from '../keyboard/useHeldShift';
@@ -6,7 +7,8 @@ import type { RouteOption } from '../../simulation/detected-routes';
 
 export type InspectorTab = 'betrieb' | 'fahrzeuge';
 export type ServiceDialog = 'timetable' | 'orders' | 'cashbook' | null;
-export type MapMode = 'select' | 'route';
+export type MapMode = 'select' | 'route' | 'pick';
+export type MapPicker = { pick: (p: MapPick) => void } | null;
 export type TrafficTab = 'freight' | 'passenger' | 'through';
 export type OrdersTab = 'transports' | 'wagons';
 
@@ -55,6 +57,7 @@ function useNavigation() {
       id: 'lok-01',
     }),
     [mode, setMode] = useState<MapMode>('select'),
+    [picker, setPicker] = useState<MapPicker>(null),
     [tab, setTab] = useState<InspectorTab>('betrieb'),
     [trafficTab, setTrafficTab] = useState<TrafficTab>('freight'),
     [ordersTab, setOrdersTab] = useState<OrdersTab>('transports');
@@ -63,6 +66,8 @@ function useNavigation() {
     setSelection,
     mode,
     setMode,
+    picker,
+    setPicker,
     tab,
     setTab,
     trafficTab,

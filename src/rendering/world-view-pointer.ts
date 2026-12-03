@@ -87,6 +87,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
     };
   const props = ctx.props.current,
     s = props.state;
+  if (props.mode === 'pick') return clickPick(ctx, p, scale);
   if (clickCoupler(ctx, p, scale)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);
@@ -100,9 +101,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
 function clickDriveGoal(ctx: WorldContext, p: Point, scale: number) {
   const props = ctx.props.current;
   if (props.mode !== 'route' || !props.consistId) return false;
-  const hit = Object.values(props.state.network.edges)
-    .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
-    .sort((a, b) => a.separation - b.separation)[0];
+  const hit = trackHit(props.state, p);
   if (hit && hit.separation < 18 / scale)
     props.onCommand({
       type: 'driveTo',
@@ -111,6 +110,24 @@ function clickDriveGoal(ctx: WorldContext, p: Point, scale: number) {
       distance: hit.distance,
     });
   return true;
+}
+
+const PICK_PAD = 9;
+
+function trackHit(s: GameState, p: Point) {
+  return Object.values(s.network.edges)
+    .map((edge) => ({ edge, ...nearest(edge.geometry, p) }))
+    .sort((a, b) => a.separation - b.separation)[0];
+}
+
+function clickPick(ctx: WorldContext, p: Point, scale: number) {
+  const { state, onPick } = ctx.props.current;
+  const vehicle = pickVehicle(state, p, scale, PICK_PAD);
+  if (vehicle?.kind === 'vehicle')
+    return onPick?.({ kind: 'vehicle', id: vehicle.id });
+  const hit = trackHit(state, p);
+  if (hit && hit.separation < 18 / scale)
+    onPick?.({ kind: 'track', edgeId: hit.edge.id, distance: hit.distance });
 }
 
 function pickSelection(s: GameState, p: Point, scale: number): Selection {
@@ -163,7 +180,12 @@ const pickSignal: Picker = (s, p, scale) => {
   return signal ? { kind: 'signal', id: signal.id } : null;
 };
 
-function pickVehicle(s: GameState, p: Point, scale: number): Selection {
+function pickVehicle(
+  s: GameState,
+  p: Point,
+  scale: number,
+  pad = 3,
+): Selection {
   const vehicle = vehiclePoses(s).find(
     (v) =>
       !v.offstage &&
@@ -174,11 +196,11 @@ function pickVehicle(s: GameState, p: Point, scale: number): Selection {
               part.partId,
               part,
               p,
-              3 / scale,
+              pad / scale,
             ),
           )
         : vehicleArtKey(s.vehicles[v.id])
-          ? containsVehicleArtwork(s.vehicles[v.id], v, p, 3 / scale)
+          ? containsVehicleArtwork(s.vehicles[v.id], v, p, pad / scale)
           : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
   );
   return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;

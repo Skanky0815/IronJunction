@@ -60,7 +60,7 @@ export function nextLocomotive(ctx: AppCtx) {
 }
 
 export function escape(ctx: AppCtx) {
-  if (ctx.ui.nav.mode === 'route') {
+  if (ctx.ui.nav.mode !== 'select') {
     ctx.ui.nav.setMode('select');
     return true;
   }

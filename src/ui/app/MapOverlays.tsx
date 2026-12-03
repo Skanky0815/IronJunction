@@ -88,30 +88,45 @@ function FollowControl({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+const INSTRUCTIONS = {
+  route: [
+    'Fahrziel wählen',
+    'Auf einen Punkt im Gleisnetz klicken',
+    'Zielauswahl abbrechen',
+  ],
+  pick: [
+    'Rangierschritt wählen',
+    'Wagen zum Ankuppeln oder Abstellen, Gleis zum Hinfahren',
+    'Kartenwahl beenden',
+  ],
+} as const;
+
 function MapInstruction({ ctx }: { ctx: AppCtx }) {
-  const { mode, setMode } = ctx.ui.nav;
+  const { mode, setMode, setPicker } = ctx.ui.nav;
+  if (mode === 'select')
+    return (
+      <div className="map-instruction">
+        <span className="instruction-icon">
+          <Hand size={17} />
+        </span>
+        <b>Karte erkunden</b>
+        <span>Ziehen zum Verschieben · Mausrad zum Zoomen</span>
+      </div>
+    );
+  const [title, text, cancel] = INSTRUCTIONS[mode];
   return (
-    <div className={`map-instruction ${mode === 'route' ? 'highlight' : ''}`}>
+    <div className="map-instruction highlight">
       <span className="instruction-icon">
-        {mode === 'route' ? <Flag size={17} /> : <Hand size={17} />}
+        <Flag size={17} />
       </span>
-      {mode === 'route' ? (
-        <>
-          <b>Fahrziel wählen</b>
-          <span>Auf einen Punkt im Gleisnetz klicken</span>
-          <button
-            aria-label="Zielauswahl abbrechen"
-            onClick={() => setMode('select')}
-          >
-            <X size={15} />
-          </button>
-        </>
-      ) : (
-        <>
-          <b>Karte erkunden</b>
-          <span>Ziehen zum Verschieben · Mausrad zum Zoomen</span>
-        </>
-      )}
+      <b>{title}</b>
+      <span>{text}</span>
+      <button
+        aria-label={cancel}
+        onClick={() => (setMode('select'), setPicker(null))}
+      >
+        <X size={15} />
+      </button>
     </div>
   );
 }

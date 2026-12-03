@@ -33,16 +33,20 @@ export type WorldViewProps = {
   showBlocks: boolean;
   showJourneyTargets: boolean;
   showNumbers: boolean;
-  mode: 'select' | 'route';
+  mode: 'select' | 'route' | 'pick';
   debug: boolean;
   onScale: (meters: number) => void;
   onFollow?: (vehicleId: string | null) => void;
   onSelect: (s: Selection) => void;
   onCommand: (c: Command) => void;
+  onPick?: (pick: MapPick) => void;
   consistId?: string;
   controls: { current: MapControls | null };
 };
 export type PropsRef = { current: WorldViewProps };
+export type MapPick =
+  | { kind: 'vehicle'; id: string }
+  | { kind: 'track'; edgeId: string; distance: number };
 export type SceneLayers = {
   world: Container;
   terrain: Graphics;

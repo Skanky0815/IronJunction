@@ -1,4 +1,5 @@
-import type { IndustryId, Selection } from '../../shared/types';
+import type { Command, IndustryId, Selection } from '../../shared/types';
+import type { MapPick } from '../../rendering/world-view-types';
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
 import { MapOverlays } from './MapOverlays';
@@ -7,6 +8,18 @@ function selectOnMap(ctx: AppCtx, selection: Selection) {
   ctx.ui.select(selection);
   if (selection?.kind === 'industry')
     ctx.ui.panels.setIndustryDialog(selection.id as IndustryId);
+}
+
+function mapHandlers(ctx: AppCtx) {
+  const { nav } = ctx.ui;
+  return {
+    onSelect: (selection: Selection) => selectOnMap(ctx, selection),
+    onCommand: (c: Command) => {
+      ctx.command(c);
+      nav.setMode('select');
+    },
+    onPick: (pick: MapPick) => nav.picker?.pick(pick),
+  };
 }
 
 function MapView({ ctx }: { ctx: AppCtx }) {
@@ -29,11 +42,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       debug={panels.debug}
       onScale={panels.setMapScale}
       onFollow={panels.setFollowing}
-      onSelect={(selection) => selectOnMap(ctx, selection)}
-      onCommand={(c) => {
-        ctx.command(c);
-        nav.setMode('select');
-      }}
+      {...mapHandlers(ctx)}
       consistId={ctx.sel.consist?.id}
       controls={ctx.controls}
     />

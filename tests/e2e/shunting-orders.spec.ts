@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, selectVehicle, T3 } from './helpers';
+import { point, ready, selectVehicle, T3 } from './helpers';
 
 async function addStep(page: Page, kind: string, target: string | RegExp) {
   const panel = page.getByTestId('shunting-panel');
@@ -54,5 +54,34 @@ test('plan, reorder, start, pause and cancel a shunting chain for the T3', async
   );
   await expect(
     panel.getByRole('button', { name: 'Neuer Auftrag' }),
+  ).toBeVisible();
+});
+
+test('clicking a wagon and a track on the map adds coupling and drive steps', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus');
+  await ready(page);
+  await selectVehicle(page, T3);
+  const panel = page.getByTestId('shunting-panel');
+  await panel.getByText('Rangierauftrag', { exact: true }).click();
+  await panel.getByRole('button', { name: 'Auf der Karte wählen' }).click();
+  await expect(page.locator('.map-instruction')).toContainText(
+    'Rangierschritt wählen',
+  );
+  await point(page, 593.8, 342);
+  await point(page, 560, 350);
+  const steps = panel.getByRole('list', { name: 'Geplante Schritte' });
+  await expect(steps.locator('li')).toHaveCount(2);
+  await expect(steps.locator('li').first()).toContainText(
+    'Ankuppeln Om 41201 – Om 41203',
+  );
+  await expect(steps.locator('li').nth(1)).toContainText('Fahren zu Gleis 1');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.map-instruction')).toContainText(
+    'Karte erkunden',
+  );
+  await expect(
+    panel.getByRole('button', { name: 'Auf der Karte wählen' }),
   ).toBeVisible();
 });

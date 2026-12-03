@@ -256,3 +256,12 @@
   gap: 6px;
   margin-top: 8px;
 }
+.pick-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pick-toggle.active {
+  background: var(--green-800);
+  color: var(--white);
+}
