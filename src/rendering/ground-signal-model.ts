@@ -117,40 +117,26 @@ export function groundSignalFace(
   yaw: number,
   mirrored = false,
 ): SignalPolygon[] {
-  const center = groundSignalHead(variant, yaw);
+  const z = GROUND_SIGNAL_SPECS[variant].center;
   const circle = (radius: number, color: number) => ({
-    points: Array.from({ length: 48 }, (_, i) => [
-      center.x + radius * Math.cos(yaw) * Math.cos((i * Math.PI) / 24),
-      center.y + radius * 0.55 * Math.sin((i * Math.PI) / 24),
-    ]).flat(),
+    points: Array.from({ length: 48 }, (_, i) =>
+      facePoint(
+        radius * Math.cos((i * Math.PI) / 24),
+        z + radius * Math.sin((i * Math.PI) / 24),
+        yaw,
+      ),
+    ).flat(),
     color,
   });
+  const blade = groundSignalBlade(variant, angle, mirrored);
   return [
     circle(0.3, 0x171f1a),
     circle(0.268, 0xeee9d9),
-    { points: readableBlade(angle, yaw, mirrored, center), color: 0x18211b },
+    {
+      points: blade.shapes[0].points.flatMap((p) => facePoint(p.x, p.z, yaw)),
+      color: 0x18211b,
+    },
   ];
-}
-function readableBlade(
-  angle: number,
-  yaw: number,
-  mirrored: boolean,
-  center: { x: number; y: number },
-) {
-  const c = Math.cos(angle),
-    s = Math.sin(angle),
-    h = 0.022;
-  const length = 0.245 / Math.hypot(c / Math.cos(yaw), s / 0.55) - h;
-  return [
-    [-length, -h],
-    [length, -h],
-    [length, h],
-    [-length, h],
-  ].flatMap(([x, y]) => {
-    const dx = x * c - y * s,
-      dy = -x * s - y * c;
-    return [center.x + (mirrored ? -dx : dx), center.y + dy];
-  });
 }
 export function groundSignalBlade(
   variant: GroundSignalVariant,

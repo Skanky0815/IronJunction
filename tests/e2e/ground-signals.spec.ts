@@ -37,6 +37,9 @@ test('both forms share the lab, mirror correctly and animate the blade through i
       'data-ground-signal-objects',
       /clear:0.78540/,
     );
+    await page.screenshot({
+      path: info.outputPath('perspektive-' + id + '-frei.png'),
+    });
     await page
       .getByRole('button', { name: '180° drehen', exact: true })
       .click();

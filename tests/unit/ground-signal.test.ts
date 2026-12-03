@@ -8,7 +8,12 @@ import {
   GROUND_SIGNAL_SPECS,
   groundSignalHead,
 } from '../../src/rendering/ground-signal-model';
-import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import {
+  assemblyAnchor,
+  project,
+  transform,
+  point,
+} from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import {
   groundSignalAngle,
@@ -52,24 +57,25 @@ for (const variant of ['low', 'mast'] as const)
         );
       }
     });
-    it('keeps halt horizontal and clear rising right even when the complete object is mirrored', () => {
+    it('projects the aperture and rotating blade in the same vertical plane as the housing', () => {
+      const z = GROUND_SIGNAL_SPECS[variant].center;
       for (const yaw of [-Math.PI / 3, -Math.PI / 8, 0, Math.PI / 3])
         for (const mirrored of [false, true]) {
-          const transform = (angle: number) => {
-            const points = groundSignalFace(variant, angle, yaw, mirrored)[2]
-              .points;
-            const sign = mirrored ? -1 : 1;
-            return {
-              dx: (points[2] - points[0]) * sign,
-              dy: points[3] - points[1],
-            };
+          const projected = (x: number, height: number) => {
+            const p = project(transform(point(x, 0.147, height), point(), yaw));
+            return [p.x, p.y];
           };
-          const halt = transform(0),
-            clear = transform(GROUND_SIGNAL_CLEAR);
-          expect(halt.dy).toBeCloseTo(0);
-          expect(halt.dx).toBeGreaterThan(0);
-          expect(clear.dx).toBeGreaterThan(0);
-          expect(-clear.dy / clear.dx).toBeCloseTo(1);
+          for (const angle of [0, GROUND_SIGNAL_CLEAR, 0.3]) {
+            const face = groundSignalFace(variant, angle, yaw, mirrored);
+            expect(face[0].points.slice(0, 2)).toEqual(projected(0.3, z));
+            expect(face[0].points[24]).toBeCloseTo(projected(0, z + 0.3)[0]);
+            expect(face[0].points[25]).toBeCloseTo(projected(0, z + 0.3)[1]);
+            const a = -0.263 * Math.cos(angle) + 0.046 * Math.sin(angle);
+            const h = -0.263 * Math.sin(angle) - 0.046 * Math.cos(angle);
+            const expected = projected(mirrored ? -a : a, z + h);
+            expect(face[2].points[0]).toBeCloseTo(expected[0]);
+            expect(face[2].points[1]).toBeCloseTo(expected[1]);
+          }
         }
     });
   });
