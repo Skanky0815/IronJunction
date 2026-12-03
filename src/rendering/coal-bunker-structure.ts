@@ -1,3 +1,4 @@
+import { bansenDust, wallGrime, stageWear } from './coal-weathering';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { coalBox as box, coalTube as tube } from './coal-bunker-geometry';
@@ -30,6 +31,7 @@ function wall(x: number, y: number, w: number, d: number): Shapes {
   shapes.push(
     box(x - 0.03, y - 0.02, 1.48, w + 0.06, d + 0.04, 0.07, 0x877456, 'timber'),
   );
+  shapes.push(...wallGrime(x, y, w, d));
   return shapes;
 }
 function coalDebris(): Shapes {
@@ -59,6 +61,7 @@ export const COAL_BANSEN: Part = {
     ...wall(-1.2, -6.5, 0.2, 5),
     ...wall(-4.6, -6.5, 0.18, 4),
     ...coalDebris(),
+    ...bansenDust(),
   ],
 };
 function stairs(): Shapes {
@@ -108,6 +111,7 @@ export const COAL_STAGE: Part = {
     ),
     ...stairs(),
     ...stageRails(),
+    ...stageWear(),
   ],
 };
 export const COAL_FOUNDATION: Part = {

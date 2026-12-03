@@ -5,6 +5,7 @@ import type { Box, PlacedPart, Tube, Vec3, MaterialKind } from './assembly';
 export type Face = {
   points: Vec3[];
   color: number;
+  alpha: number;
   light: number;
   normal: Vec3;
   outlined?: boolean;
@@ -25,6 +26,7 @@ function face(
   part: PlacedPart,
   color: number,
   material?: MaterialKind,
+  alpha = 1,
 ): Face {
   const points = local.map((p) => transform(p, part.position, part.angle));
   const n = unit(
@@ -36,6 +38,7 @@ function face(
   return {
     points,
     color,
+    alpha,
     light,
     normal: n,
     depth,
@@ -70,12 +73,13 @@ function tubeFaces(shape: Tube, part: PlacedPart) {
       part,
       shape.color,
       shape.material,
+      shape.alpha,
     ),
   );
   return [
     ...sides,
-    face([...a].reverse(), part, shape.color, shape.material),
-    face(b, part, shape.color, shape.material),
+    face([...a].reverse(), part, shape.color, shape.material, shape.alpha),
+    face(b, part, shape.color, shape.material, shape.alpha),
   ];
 }
 
@@ -91,7 +95,7 @@ function boxFaces(shape: Box, part: PlacedPart) {
     [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
     [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
   ].map((points) => ({
-    ...face(points, part, color, shape.material),
+    ...face(points, part, color, shape.material, shape.alpha),
     outlined: true,
   }));
 }
@@ -103,7 +107,15 @@ export function assemblyFaces(parts: PlacedPart[]) {
         shape.kind === 'tube'
           ? tubeFaces(shape, part)
           : shape.kind === 'surface'
-            ? [face(shape.points, part, shape.color, shape.material)]
+            ? [
+                face(
+                  shape.points,
+                  part,
+                  shape.color,
+                  shape.material,
+                  shape.alpha,
+                ),
+              ]
             : boxFaces(shape, part),
       ),
     )

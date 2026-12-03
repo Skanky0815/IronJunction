@@ -41,9 +41,11 @@ function fillFace(
 ) {
   const light = painted ? paintedLight(face) : face.light;
   const texture = face.material ? materials[face.material] : null;
-  if (!texture || !face.mapping) return g.fill(litColor(face.color, light));
+  if (!texture || !face.mapping)
+    return g.fill({ color: litColor(face.color, light), alpha: face.alpha });
   return g.fill({
     texture,
+    alpha: face.alpha,
     color: litColor(0xffffff, light),
     textureSpace: 'global',
     matrix: materialMatrix(

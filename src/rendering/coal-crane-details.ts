@@ -1,3 +1,4 @@
+import { mastRust, jibRust, huntWear } from './coal-weathering';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import {
@@ -39,6 +40,7 @@ export function mastDetails(): Shapes {
     ),
     tube(point(-0.34, 0, 0.05), point(0.15, 0, 0.05), 0.14, IRON, 'iron'),
     ...wheel(point(-0.38, 0, 0.05), 0.27, 'x'),
+    ...mastRust(),
     tube(point(0.13, -0.02, 0.16), point(0, -0.02, 4.05), 0.014, 0x9b947d),
     box(-0.15, -0.2, 3.85, 0.3, 0.4, 0.2, IRON, 'iron'),
   ];
@@ -55,7 +57,7 @@ export function jibDetails(reach: number): Shapes {
     ...wheel(point(reach - 0.19, 0, 0), 0.19, 'y'),
     tube(point(0, 0, 0.025), point(reach, 0, 0.025), 0.014, 0x9b947d),
   ];
-  shapes.push(...jibWeb(reach));
+  shapes.push(...jibWeb(reach), ...jibRust());
   for (const x of [0, 1.2, 2.4, 3.6])
     shapes.push(tube(point(x, -0.15, 0), point(x, 0.15, 0), 0.025, EDGE));
   shapes.push(box(-0.2, -0.25, -0.13, 0.4, 0.5, 0.26, IRON, 'iron'));
@@ -75,7 +77,7 @@ export function jibDetails(reach: number): Shapes {
 }
 export function huntDetails(tilt: number): Shapes {
   const p = (x: number, y: number, z: number) => tipPoint(point(x, y, z), tilt);
-  const shapes: Shapes = [];
+  const shapes: Shapes = huntWear(tilt);
   for (const y of [-0.4, 0.4]) {
     shapes.push(
       tube(p(-0.55, y, -0.1), p(0.55, y, -0.1), 0.023, EDGE),
