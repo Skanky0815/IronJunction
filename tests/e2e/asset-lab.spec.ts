@@ -231,3 +231,31 @@ test('animation controls follow the selected object and preserve individual prev
   await page.locator('#preview-state').selectOption('branch');
   await expect(page.locator('#phase')).toHaveText('Abzweig');
 });
+
+test('buildings use the shared scenery artwork and fall back to a plain block', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  for (const name of ['Stellwerk', 'Sägewerk', 'Schotterwerk']) {
+    await page.getByLabel('Objekt suchen', { exact: true }).fill(name);
+    await page
+      .getByRole('button', { name: 'Objekt platzieren', exact: true })
+      .click();
+  }
+  await expect(html).toHaveAttribute(
+    'data-scenery',
+    'scenery:interlocking:art,scenery:quarry:art,scenery:sawmill:art',
+  );
+  await page.route('**/scenery/**', (route) => route.abort());
+  await page.route('**/*interlocking*', (route) => route.abort());
+  await page.route('**/*sawmill*', (route) => route.abort());
+  await page.route('**/*quarry*', (route) => route.abort());
+  await page.reload();
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  await expect(html).toHaveAttribute(
+    'data-scenery',
+    'scenery:interlocking:fallback,scenery:quarry:fallback,scenery:sawmill:fallback',
+  );
+});
