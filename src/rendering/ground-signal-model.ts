@@ -7,7 +7,7 @@ export const GROUND_SIGNAL_SPECS = {
   low: { top: 1.3, center: 0.88, width: 0.68, depth: 0.28 },
   mast: { top: 4.8, center: 4.38, width: 0.68, depth: 0.28 },
 } as const;
-const LOW_SIGNALS = new Set(['SpD', 'SpS', 'SpM']);
+const LOW_SIGNALS = new Set(['SpD', 'SpS', 'SpM', 'SpI']);
 export const groundSignalVariant = (
   signal: Pick<Signal, 'id'>,
 ): GroundSignalVariant => (LOW_SIGNALS.has(signal.id) ? 'low' : 'mast');

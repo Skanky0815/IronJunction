@@ -5,18 +5,24 @@ import {
 } from '../../rendering/ground-signal-model';
 import type { GroundSignalVariant } from '../../rendering/ground-signal-model';
 import type { Signal } from '../../shared/types';
-type Props = { clear: boolean; variant?: GroundSignalVariant; signal?: Signal };
+type Props = {
+  clear: boolean;
+  variant?: GroundSignalVariant;
+  signal?: Signal;
+  mirrored?: boolean;
+};
 export function GroundSignalArtwork({
   clear,
   variant = 'mast',
   signal,
+  mirrored,
 }: Props) {
   const kind = signal ? groundSignalVariant(signal) : variant;
   return (
     <GroundView
       variant={kind}
       clear={clear}
-      mirrored={signal?.position.direction === 1}
+      mirrored={mirrored ?? signal?.position.direction === 1}
       id={signal?.id ?? 'Hs'}
     />
   );
@@ -39,6 +45,7 @@ function GroundView({ variant, clear, mirrored, id }: ViewProps) {
     <g
       transform={`translate(82 143) scale(${mirrored ? -scale : scale} ${scale})`}
       data-testid={`ground-art-${variant}`}
+      data-mirrored={mirrored}
     >
       <SignalPolygons polygons={polygons} />
       <SignalNumber variant={variant} mirrored={mirrored} id={id} />

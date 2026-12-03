@@ -1,3 +1,4 @@
+import { groundSignalPlacement } from '../rendering/signal-placement';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../shared/types';
@@ -37,7 +38,8 @@ function SignalGraphic({
   if (signal.kind === 'semaphore')
     return <SemaphoreGraphic signal={signal} clear={clear} aspect={aspect} />;
   if (signal.kind === 'distant') return <DistantGraphic clear={clear} />;
-  return <GroundGraphic clear={clear} signal={signal} />;
+  const { mirrored } = groundSignalPlacement(state.network, signal);
+  return <GroundGraphic clear={clear} signal={signal} mirrored={mirrored} />;
 }
 
 export function SignalPreview({

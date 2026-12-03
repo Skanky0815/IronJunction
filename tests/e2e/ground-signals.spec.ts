@@ -70,9 +70,9 @@ test('the game uses both forms, picks their real head anchors and restores confi
   );
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpI:ground-signal:mast/,
+    /SpI:ground-signal:low/,
   );
-  for (const id of ['SpI', 'SpS']) {
+  for (const id of ['SpI', 'SpS', 'SpM', 'SpD', 'Sp2o']) {
     const signal = network.signals.find((s) => s.id === id)!;
     const p = signalHeadPoint(network, signal);
     await focus(page, p);
@@ -88,12 +88,20 @@ test('the game uses both forms, picks their real head anchors and restores confi
       }),
     ).toBeVisible();
     await expect(
-      page.getByTestId(id === 'SpS' ? 'ground-art-low' : 'ground-art-mast'),
+      page.getByTestId(id === 'Sp2o' ? 'ground-art-mast' : 'ground-art-low'),
     ).toBeVisible();
     await map.screenshot({
       path: info.outputPath('formsperrsignal-' + id + '.png'),
     });
   }
+  await expect(map).toHaveAttribute(
+    'data-ground-signals',
+    /SpM:ground-signal:low:mirrored/,
+  );
+  await expect(map).toHaveAttribute(
+    'data-ground-signals',
+    /SpD:ground-signal:low:mirrored/,
+  );
   await saveCurrent(page);
   await page.reload();
   await loadSaved(page);
@@ -129,7 +137,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-ground-signals',
-    /SpI:ground-signal:mast:mirrored:clear:settled/,
+    /SpI:ground-signal:low:mirrored:clear:settled/,
   );
 });
 
@@ -141,11 +149,13 @@ test('the handbook shows both new forms with both confirmed signal images', asyn
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
   await book.getByText('Signalbilder', { exact: true }).click();
-  await expect(book.getByTestId('ground-art-low')).toHaveCount(2);
-  await expect(book.getByTestId('ground-art-mast')).toHaveCount(2);
+  await expect(book.getByTestId('ground-art-low')).toHaveCount(4);
+  await expect(book.getByTestId('ground-art-mast')).toHaveCount(4);
+  await expect(
+    book.locator('[data-testid=ground-art-low][data-mirrored=true]'),
+  ).toHaveCount(2);
   await book
-    .locator('.hb-figures')
-    .filter({ has: page.getByTestId('ground-art-low') })
+    .getByTestId('ground-signal-figures')
     .screenshot({ path: info.outputPath('formsperrsignale-handbuch.png') });
 });
 

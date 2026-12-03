@@ -1,3 +1,5 @@
+import { sample } from '../../src/simulation/geometry';
+import { TRACK_BED_WIDTH } from '../../src/rendering/track-style';
 import { describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import {
@@ -27,6 +29,7 @@ import type { SignalDrawing } from '../../src/rendering/ground-signal-scene';
 import { createWorld } from '../../src/simulation/world';
 import * as signalling from '../../src/simulation/signalling';
 import {
+  signalPoint,
   signalHeadPoint,
   groundSignalPlacement,
 } from '../../src/rendering/signal-placement';
@@ -147,6 +150,7 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
   expect(drawGroundSignal(state, signal, root, drawing, 0, options)).toBe(true);
   expect(drawing.get('SpI')!.ground!.motion.angle).toBe(0);
   expect(groundSignalVariant({ id: 'SpS' })).toBe('low');
+  expect(groundSignalVariant({ id: 'SpI' })).toBe('low');
   expect(groundSignalVariant({ id: 'Sp2w' })).toBe('mast');
   root.destroy({ children: true, context: true });
   aspect.mockRestore();
@@ -160,5 +164,42 @@ it('uses the exact projected lamp anchor for picking in either direction and on 
     const head = groundSignalHead(p.variant, p.yaw, p.mirrored);
     const pick = signalHeadPoint(state.network, signal);
     expect(pick).toEqual({ x: p.ground.x + head.x, y: p.ground.y + head.y });
+  }
+});
+
+it('places ground signal feet at the ballast edge on either side while keeping main and distant offsets', () => {
+  const { network } = createWorld();
+  for (const signal of network.signals)
+    for (const direction of [-1, 1] as const) {
+      const placed = { ...signal, position: { ...signal.position, direction } };
+      const geometry = network.edges[signal.position.edgeId].geometry;
+      const axis = sample(geometry, signal.position.distance);
+      const p = signalPoint(network, placed);
+      const dx = p.x - axis.x,
+        dy = p.y - axis.y;
+      const offset = signal.kind === 'ground' ? TRACK_BED_WIDTH / 2 : 4;
+      expect(Math.hypot(dx, dy)).toBeCloseTo(offset);
+      expect(
+        dx * -Math.sin(axis.angle) + dy * Math.cos(axis.angle),
+      ).toBeCloseTo(offset * direction);
+      expect(groundSignalPlacement(network, placed).ground).toEqual(p);
+    }
+});
+
+it('mirrors dwarf signals at southern turnout branches while retaining the northern branch and mast orientations', () => {
+  const { network } = createWorld();
+  for (const id of ['SpD', 'SpM', 'SpS', 'SpI']) {
+    const signal = network.signals.find((s) => s.id === id)!;
+    const placement = groundSignalPlacement(network, signal);
+    expect(placement.mirrored).toBe(id !== 'SpS');
+    const opposite = {
+      ...signal,
+      position: { ...signal.position, direction: 1 as const },
+    };
+    expect(groundSignalPlacement(network, opposite).mirrored).toBe(
+      signal.position.direction === 1
+        ? placement.mirrored
+        : !placement.mirrored,
+    );
   }
 });

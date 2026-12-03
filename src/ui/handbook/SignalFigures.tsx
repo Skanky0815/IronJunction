@@ -54,25 +54,40 @@ export function MainSignalFigures() {
 
 export function DistantAndGroundFigures() {
   return (
+    <>
+      <FigureRow>
+        <SignalFigure caption="Vorsignal · Halt erwarten">
+          <DistantGraphic clear={false} />
+        </SignalFigure>
+        <SignalFigure caption="Vorsignal · Fahrt erwarten">
+          <DistantGraphic clear />
+        </SignalFigure>
+      </FigureRow>
+      <div data-testid="ground-signal-figures">
+        <GroundSignalFigures variant="low" />
+        <GroundSignalFigures variant="mast" />
+      </div>
+    </>
+  );
+}
+function GroundSignalFigures({ variant }: { variant: 'low' | 'mast' }) {
+  const name = variant === 'low' ? 'Zwerg' : 'Mast';
+  return (
     <FigureRow>
-      <SignalFigure caption="Vorsignal · Halt erwarten">
-        <DistantGraphic clear={false} />
-      </SignalFigure>
-      <SignalFigure caption="Vorsignal · Fahrt erwarten">
-        <DistantGraphic clear />
-      </SignalFigure>
-      <SignalFigure caption="Formsperrsignal · Zwerg · Halt">
-        <GroundGraphic clear={false} variant="low" />
-      </SignalFigure>
-      <SignalFigure caption="Formsperrsignal · Zwerg · Fahrverbot aufgehoben">
-        <GroundGraphic clear variant="low" />
-      </SignalFigure>
-      <SignalFigure caption="Formsperrsignal · Mast · Halt">
-        <GroundGraphic clear={false} />
-      </SignalFigure>
-      <SignalFigure caption="Formsperrsignal · Mast · Fahrverbot aufgehoben">
-        <GroundGraphic clear />
-      </SignalFigure>
+      {[false, true].flatMap((mirrored) =>
+        [false, true].map((clear) => {
+          const caption = `Formsperrsignal · ${name} · ${mirrored ? 'gespiegelt' : 'Grundansicht'} · ${clear ? 'Fahrverbot aufgehoben' : 'Halt'}`;
+          return (
+            <SignalFigure key={caption} caption={caption}>
+              <GroundGraphic
+                clear={clear}
+                variant={variant}
+                mirrored={mirrored}
+              />
+            </SignalFigure>
+          );
+        }),
+      )}
     </FigureRow>
   );
 }

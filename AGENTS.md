@@ -43,6 +43,12 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Grafikprüfungen im Testgleis ergänzen die regulären Checks. Relevante Transformations-, Richtungs-, Kurven-, Anschluss- und Zustandsinvarianten in Vitest und die tatsächliche Bedienung/Verdrahtung in Playwright absichern; Sichtprüfung vor Abschluss durchführen und Grenzen dokumentieren. Keine langen Fahrten für Browserprüfungen abwarten.
 - Entwürfe und Vorschauzustände verändern keine Spielstände oder Betriebsfreigaben. Der geplante Änderungsbericht des Ankereditors ist ein bewusster Export zur anschließenden Prüfung/Übernahme, kein automatisches Schreiben ins Spiel oder Repository.
 
+## Abnahme und Veröffentlichung von Grafikänderungen
+
+- Grafikänderungen erst nach ausdrücklicher Abnahme des konkreten Grafikstands durch den Nutzer pushen oder veröffentlichen. Frühere Push-Freigaben gelten nicht pauschal für neue Grafikänderungen.
+- Grafikänderungen bis dahin lokal vorbereiten und prüfen. Eine sichtbare Vorschau beziehungsweise das lokale Testgleis zur Abnahme vorlegen; erfolgreiche Tests ersetzen die Abnahme nicht. Keine automatische Veröffentlichung dieser Grafikänderungen vor der Abnahme starten.
+- Diese Abnahmepflicht gilt nur für Grafikänderungen. Für andere Änderungen gelten die jeweiligen Freigaben des Nutzers.
+
 ## Umfang
 
 - Reversible Detailentscheidungen selbst treffen.
