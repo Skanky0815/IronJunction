@@ -39,11 +39,18 @@ test('test track places, drags, turns, saves and removes assets without touching
   await expect(page.locator('html')).toHaveAttribute('data-selected', 'T01');
   await expect(page.locator('#x')).toHaveValue('2');
   await expect(page.locator('#y')).toHaveValue('0');
+  const selected = page.getByLabel('Platziertes Objekt auswählen', {
+    exact: true,
+  });
+  await selected.selectOption('K01');
   await page.locator('#time').fill('20');
   await expect(page.locator('#phase')).toContainText('Kein erreichbarer');
+  await selected.selectOption('T01');
   await page.locator('#x').fill('0');
   await page.locator('#x').dispatchEvent('change');
+  await selected.selectOption('K01');
   await expect(page.locator('#phase')).toContainText('Wasser fassen');
+  await selected.selectOption('T01');
   await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
   await page
@@ -172,4 +179,55 @@ test('placed object list removes hidden objects, supports delete and protects te
     .getByRole('button', { name: 'Objekt platzieren', exact: true })
     .click();
   await expect(objects.locator('option')).toHaveCount(1);
+});
+
+test('animation controls follow the selected object and preserve individual preview states', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  const selected = page.getByLabel('Platziertes Objekt auswählen', {
+    exact: true,
+  });
+  await page.locator('#time').fill('20');
+  await selected.selectOption('T01');
+  await expect(page.locator('#crane-controls')).toBeHidden();
+  await expect(page.locator('#timeline-controls')).toBeHidden();
+  await expect(page.locator('#preview-empty')).toBeVisible();
+  await selected.selectOption('K01');
+  await expect(page.locator('#time')).toHaveValue('20');
+  await expect(page.locator('#phase')).toContainText('Wasser fassen');
+  await page
+    .getByLabel('Objekt suchen', { exact: true })
+    .fill('Gleis · Hauptsignal · zweiflügelig');
+  await page
+    .getByRole('button', { name: 'Objekt platzieren', exact: true })
+    .click();
+  const signalId = await selected.inputValue();
+  await expect(page.locator('#crane-controls')).toBeHidden();
+  await expect(page.locator('#preview-state option')).toHaveCount(3);
+  await page.locator('#preview-state').selectOption('diverging');
+  await expect(page.locator('#phase')).toContainText('Hp 2');
+  await expect(page.locator('#time')).toHaveAttribute('max', '1');
+  await page.getByRole('button', { name: 'Abspielen', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Pausieren', exact: true }),
+  ).toBeVisible();
+  await selected.selectOption('K01');
+  await expect(page.locator('#time')).toHaveValue('20');
+  await expect(
+    page.getByRole('button', { name: 'Abspielen', exact: true }),
+  ).toBeVisible();
+  await selected.selectOption(signalId);
+  await expect(page.locator('#preview-state')).toHaveValue('diverging');
+  await page
+    .getByLabel('Objekt suchen', { exact: true })
+    .fill('Gleis · Weiche W07');
+  await page
+    .getByRole('button', { name: 'Objekt platzieren', exact: true })
+    .click();
+  await expect(page.locator('#timeline-controls')).toBeHidden();
+  await expect(page.locator('#preview-state option')).toHaveCount(2);
+  await page.locator('#preview-state').selectOption('branch');
+  await expect(page.locator('#phase')).toHaveText('Abzweig');
 });

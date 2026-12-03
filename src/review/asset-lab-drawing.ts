@@ -1,3 +1,4 @@
+import { objectPreview } from './asset-lab-preview-model';
 import type { loadTreeArtwork } from '../rendering/tree-art';
 import type { loadForestArtwork } from '../rendering/forest-art';
 import { drawFallbackVehicle } from '../rendering/world-view-vehicle-fallback';
@@ -57,8 +58,26 @@ export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
     target: null,
     water: false,
   };
-  if (state.elapsed === null) return rest;
-  const cars = state.assets
+  const preview = objectPreview(state, a);
+  if (preview.elapsed === null) return rest;
+  const cars = craneVehicles(a, state);
+  if (!cars[0]) return { ...rest, phase: 'unreachable' };
+  const target = localTarget(a, cars[0]);
+  if (!target) return { ...rest, phase: 'unreachable' };
+  if (Math.abs(Math.hypot(target.x, target.y) - CRANE_REACH) > 0.6)
+    return { ...rest, phase: 'unreachable' };
+  return {
+    ...craneTimeline(
+      45 - preview.elapsed,
+      a.angle,
+      target,
+      preview.swingDirection,
+    ),
+    trackAngle: 0,
+  };
+}
+function craneVehicles(a: LabAsset, state: LabState) {
+  return state.assets
     .filter(
       (v) =>
         isRailVehicle(v.kind) &&
@@ -69,15 +88,6 @@ export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
       (x, y) =>
         Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
     );
-  if (!cars[0]) return { ...rest, phase: 'unreachable' };
-  const target = localTarget(a, cars[0]);
-  if (!target) return { ...rest, phase: 'unreachable' };
-  if (Math.abs(Math.hypot(target.x, target.y) - CRANE_REACH) > 0.6)
-    return { ...rest, phase: 'unreachable' };
-  return {
-    ...craneTimeline(45 - state.elapsed, a.angle, target, state.swingDirection),
-    trackAngle: 0,
-  };
 }
 function drawBed(g: Graphics, grid: boolean) {
   g.clear();
@@ -166,7 +176,7 @@ function markLength(g: Graphics, length: number, angle: number) {
 }
 function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   if (isCrane(a.kind)) return drawCrane(view, a, state);
-  if (!isRailVehicle(a.kind)) return drawScenery(view, a);
+  if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = assetVehicle(a.kind);
   const car =
     v.model === 'Preußische G 8.1' && view.art
@@ -225,11 +235,11 @@ export function drawLab(view: LabView, state: LabState) {
   view.app.render();
 }
 
-function drawScenery(view: LabView, a: LabAsset) {
+function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   const d = definition(a.kind),
     car = new Container();
   if (d.object) {
-    drawLabObject(car, view, d.object);
+    drawLabObject(car, view, d.object, objectPreview(state, a));
     finishObject(view, a, car);
     return;
   }

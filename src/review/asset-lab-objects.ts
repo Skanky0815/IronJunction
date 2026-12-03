@@ -1,3 +1,4 @@
+import type { LabPreviewState } from './asset-lab-state';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
@@ -12,12 +13,19 @@ import { addTreeArtwork, TREE_DIAMETERS } from '../rendering/tree-art';
 import type { TreeKind } from '../rendering/tree-art';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
-export function drawLabObject(car: Container, view: LabView, spec: ObjectSpec) {
-  if (spec.type === 'signal') return drawSignal(car, spec.variant);
+export function drawLabObject(
+  car: Container,
+  view: LabView,
+  spec: ObjectSpec,
+  preview: LabPreviewState,
+) {
+  if (spec.type === 'signal') return drawSignal(car, spec.variant, preview);
   if (spec.type === 'marker') return drawMarker(car, spec.variant);
   if (spec.type === 'track') return drawTrack(car, spec.variant);
-  if (spec.type === 'turnout') return drawTurnout(car, spec.variant);
-  if (spec.type === 'switch') return drawLantern(car, spec.variant);
+  if (spec.type === 'turnout')
+    return drawTurnout(car, spec.variant, preview.value === 'branch');
+  if (spec.type === 'switch')
+    return drawLantern(car, spec.variant, preview.value === 'branch');
   if (spec.type === 'tree') {
     drawTree(car, view, spec.variant);
     return;
@@ -30,13 +38,24 @@ export function drawLabObject(car: Container, view: LabView, spec: ObjectSpec) {
   sprite.scale.y = sprite.scale.x;
   car.addChild(sprite);
 }
-function drawSignal(car: Container, variant: string) {
+function drawSignal(car: Container, variant: string, preview: LabPreviewState) {
   const signal = world.network.signals.find((s) =>
     variant.startsWith('semaphore')
       ? s.kind === 'semaphore' && (s.arms ?? 2) === Number(variant.slice(-1))
       : s.kind === variant,
   )!;
-  car.addChild(createSignalPreview(signal));
+  const aspect =
+    preview.value === 'proceed' || preview.value === 'diverging'
+      ? preview.value
+      : 'halt';
+  const transition =
+    preview.elapsed === null
+      ? undefined
+      : {
+          from: aspect === 'halt' ? ('proceed' as const) : ('halt' as const),
+          progress: preview.elapsed,
+        };
+  car.addChild(createSignalPreview(signal, aspect, transition));
 }
 function drawMarker(car: Container, kind: string) {
   const marker = world.network.stopMarkers.find((m) => m.kind === kind)!;
@@ -75,8 +94,9 @@ function drawTrack(car: Container, variant: string) {
   drawTrackwork(n, g);
   car.addChild(g);
 }
-function drawTurnout(car: Container, id: string) {
-  const sw = world.network.switches.find((sw) => sw.id === id)!;
+function drawTurnout(car: Container, id: string, branch: boolean) {
+  const original = world.network.switches.find((sw) => sw.id === id)!;
+  const sw = { ...original, active: original.branches[branch ? 1 : 0] };
   const n = {
     ...world.network,
     switches: [sw],
@@ -94,14 +114,15 @@ function drawTurnout(car: Container, id: string) {
   car.addChild(g, mask);
   g.mask = mask;
 }
-function drawLantern(car: Container, variant: string) {
+function drawLantern(car: Container, variant: string, branch: boolean) {
   const sw = world.network.switches.find(
     (sw) =>
       world.network.turnouts.find((t) => t.switchId === sw.id)?.side ===
       (variant === 'left' ? -1 : 1),
   )!;
+  const active = { ...sw, active: sw.branches[branch ? 1 : 0] };
   const g = new Graphics(),
-    s = { ...world, network: { ...world.network, switches: [sw] } };
+    s = { ...world, network: { ...world.network, switches: [active] } };
   drawSwitchIndicators({ g, s });
   const p = s.network.nodes[sw.nodeId].point;
   g.position.set(-p.x, -p.y + 5);

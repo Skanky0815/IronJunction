@@ -133,10 +133,20 @@ function drawShuntingSignal(g: Graphics, angles: number[]) {
 export function createSignalPreview(
   signal: Signal,
   aspect: 'halt' | 'proceed' | 'diverging' = 'halt',
+  transition?: { from: 'halt' | 'proceed' | 'diverging'; progress: number },
 ) {
   const g = new Graphics(),
     clear = aspect !== 'halt',
-    angles = signalTargetAngles(signal, aspect, clear);
+    targets = signalTargetAngles(signal, aspect, clear);
+  const from = signalTargetAngles(
+    signal,
+    transition?.from ?? aspect,
+    (transition?.from ?? aspect) !== 'halt',
+  );
+  const progress = Math.max(0, Math.min(1, transition?.progress ?? 1));
+  const angles = targets.map(
+    (target, i) => from[i] + (target - from[i]) * progress,
+  );
   if (signal.kind === 'distant') drawDistantSignal(g, angles, clear);
   else if (signal.kind === 'semaphore')
     drawSemaphore(g, angles, signal.arms ?? 2);

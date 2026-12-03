@@ -1,22 +1,15 @@
+import { attachPreview, publishPreview } from './asset-lab-preview';
 import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
 import { attachLabSearch, publishLabSearch } from './asset-lab-search';
 import { isCrane, isRailVehicle } from './asset-lab-catalogue';
 import type { LabState } from './asset-lab-state';
 import { defaults, LABELS, saveAssets } from './asset-lab-state';
-import { craneLanternAspect } from '../rendering/water-crane-state';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
-import { labCraneFrame } from './asset-lab-drawing';
 export const input = (id: string) =>
   document.querySelector<HTMLInputElement>(`#${id}`)!;
 export const button = (id: string) =>
   document.querySelector<HTMLButtonElement>(`#${id}`)!;
-const phaseNames = {
-  rest: 'Ruhelage',
-  swing: 'Ausschwenken',
-  fill: 'Wasser fassen',
-  return: 'Rückschwenken',
-  unreachable: 'Kein erreichbarer T3-Füllpunkt',
-};
+
 function publishSelection(state: LabState) {
   const a = state.assets.find((a) => a.id === state.selected);
   document.querySelector('#selection')!.textContent = a
@@ -42,18 +35,7 @@ export function publishLab(state: LabState) {
   publishSelection(state);
   publishPlacedAssets(state);
   input('zoom').value = String(state.zoom);
-  input('time').value = String(state.elapsed ?? 0);
-  document.querySelector('#elapsed')!.textContent =
-    `${(state.elapsed ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
-  button('play').textContent = state.playing ? 'Pausieren' : 'Abspielen';
-  const cranes = state.assets.filter((a) => isCrane(a.kind));
-  document.querySelector('#phase')!.textContent =
-    cranes
-      .map((a) => {
-        const frame = labCraneFrame(a, state);
-        return `${a.id}: ${phaseNames[frame.phase]} · Laterne ${craneLanternAspect(frame.angle) === 'white' ? 'weiß' : 'rot'}`;
-      })
-      .join(' · ') || 'Kein Wasserkran platziert';
+  publishPreview(state);
   document.querySelector('#count')!.textContent =
     `${state.assets.length} Assets`;
   document.documentElement.dataset.assetCount = String(state.assets.length);
@@ -80,8 +62,8 @@ export function attachLabControls(state: LabState, update: () => void) {
   attachLabSearch(state, change);
   attachLabSelection(state, change, update);
   attachView(state, update);
-  attachActions(state, change, update);
-  attachPlayback(state, update);
+  attachActions(state, change);
+  attachPreview(state, update);
   attachSwing(state, change, update);
 }
 function attachPlacement(state: LabState, change: () => void) {
@@ -101,16 +83,8 @@ function attachView(state: LabState, update: () => void) {
     state.zoom = Number(input('zoom').value);
     update();
   };
-  input('time').oninput = () => {
-    state.elapsed = Number(input('time').value);
-    update();
-  };
 }
-function attachActions(
-  state: LabState,
-  change: () => void,
-  update: () => void,
-) {
+function attachActions(state: LabState, change: () => void) {
   button('turn').onclick = () => {
     const a = state.assets.find((a) => a.id === state.selected);
     if (a) a.angle = (a.angle + Math.PI) % (Math.PI * 2);
@@ -120,15 +94,13 @@ function attachActions(
     resetLab(state);
     change();
   };
-  button('stop').onclick = () => {
-    state.elapsed = null;
-    state.playing = false;
-    update();
-  };
 }
 
 function resetLab(state: LabState) {
   Object.assign(state, {
+    previewId: null,
+    previewValue: 'halt',
+    previews: {},
     assets: defaults(),
     selected: 'K01',
     panX: 0,
@@ -137,30 +109,6 @@ function resetLab(state: LabState) {
     elapsed: null,
     playing: false,
   });
-}
-
-function attachPlayback(state: LabState, update: () => void) {
-  let last = 0;
-  const frame = (now: number) => {
-    if (!state.playing) return;
-    state.elapsed = Math.min(
-      45,
-      (state.elapsed ?? 0) + Math.min(0.1, (now - last) / 1000),
-    );
-    last = now;
-    if (state.elapsed >= 45) state.playing = false;
-    update();
-    if (state.playing) requestAnimationFrame(frame);
-  };
-  button('play').onclick = () => {
-    state.playing = !state.playing;
-    if (state.elapsed === null || state.elapsed >= 45) state.elapsed = 0;
-    if (state.playing) {
-      last = performance.now();
-      requestAnimationFrame(frame);
-    }
-    update();
-  };
 }
 
 function attachSwing(state: LabState, change: () => void, update: () => void) {

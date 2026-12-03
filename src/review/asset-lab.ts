@@ -1,3 +1,4 @@
+import { syncLabPreview } from './asset-lab-preview-model';
 import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
 import { loadForestArtwork } from '../rendering/forest-art';
 import { loadSceneryArtwork } from '../rendering/scenery-art';
@@ -65,6 +66,9 @@ function labLayers(app: Application) {
 
 function initialState(): LabState {
   return {
+    previewId: null,
+    previewValue: 'halt',
+    previews: {},
     assets: loadAssets(),
     selected: 'K01',
     zoom: 24,
@@ -81,6 +85,7 @@ function initialState(): LabState {
 function startLab(view: LabView, host: HTMLDivElement) {
   const state = initialState();
   const update = () => {
+    syncLabPreview(state);
     drawLab(view, state);
     publishLab(state);
   };

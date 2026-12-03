@@ -1,3 +1,4 @@
+import type { PreviewValue } from './asset-lab-preview-model';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
 import {
@@ -15,7 +16,15 @@ export type LabAsset = {
   y: number;
   angle: number;
 };
+export type LabPreviewState = {
+  elapsed: number | null;
+  value: PreviewValue;
+  swingDirection: CraneSwingDirection;
+};
 export type LabState = {
+  previewId: string | null;
+  previewValue: PreviewValue;
+  previews: Record<string, LabPreviewState>;
   assets: LabAsset[];
   selected: string | null;
   zoom: number;

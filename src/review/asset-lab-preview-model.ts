@@ -1,0 +1,82 @@
+import { definition, isCrane } from './asset-lab-catalogue';
+import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
+export type PreviewValue =
+  'halt' | 'proceed' | 'diverging' | 'straight' | 'branch';
+type Choice = { value: PreviewValue; label: string };
+export type PreviewSpec = {
+  kind: 'crane' | 'signal' | 'switch' | 'none';
+  title: string;
+  duration: number | null;
+  states: Choice[];
+};
+export function previewSpec(kind: string): PreviewSpec {
+  const d = definition(kind),
+    object = d.object;
+  if (isCrane(kind))
+    return {
+      kind: 'crane',
+      title: 'Wasserkran testen',
+      duration: 45,
+      states: [],
+    };
+  if (object?.type === 'signal') return signalSpec(object.variant);
+  if (object?.type === 'turnout' || object?.type === 'switch')
+    return {
+      kind: 'switch',
+      title: 'Weichenstellung testen',
+      duration: null,
+      states: [
+        { value: 'straight', label: 'Gerade' },
+        { value: 'branch', label: 'Abzweig' },
+      ],
+    };
+  return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
+}
+function signalSpec(variant: string): PreviewSpec {
+  const labels =
+    variant === 'ground'
+      ? ['Sh 0 · Halt', 'Sh 1 · Rangieren']
+      : variant === 'distant'
+        ? ['Vr 0 · Halt erwarten', 'Vr 1 · Fahrt erwarten']
+        : ['Hp 0 · Halt', 'Hp 1 · Fahrt'];
+  const states: Choice[] = [
+    { value: 'halt', label: labels[0] },
+    { value: 'proceed', label: labels[1] },
+  ];
+  if (variant === 'semaphore2')
+    states.push({ value: 'diverging', label: 'Hp 2 · Langsamfahrt' });
+  return { kind: 'signal', title: 'Signal testen', duration: 1, states };
+}
+function defaultPreview(kind: string): LabPreviewState {
+  return {
+    elapsed: null,
+    value: previewSpec(kind).states[0]?.value ?? 'halt',
+    swingDirection: 'auto',
+  };
+}
+export function objectPreview(state: LabState, a: LabAsset): LabPreviewState {
+  return a.id === state.previewId
+    ? {
+        elapsed: state.elapsed,
+        value: state.previewValue,
+        swingDirection: state.swingDirection,
+      }
+    : (state.previews[a.id] ?? defaultPreview(a.kind));
+}
+export function syncLabPreview(state: LabState) {
+  const selected = state.assets.find((a) => a.id === state.selected);
+  if (state.previewId !== state.selected) {
+    const old = state.assets.find((a) => a.id === state.previewId);
+    if (old) state.previews[old.id] = objectPreview(state, old);
+    const next = selected
+      ? (state.previews[selected.id] ?? defaultPreview(selected.kind))
+      : defaultPreview('crane');
+    state.previewId = state.selected;
+    state.elapsed = next.elapsed;
+    state.previewValue = next.value;
+    state.swingDirection = next.swingDirection;
+    state.playing = false;
+  }
+  for (const id of Object.keys(state.previews))
+    if (!state.assets.some((a) => a.id === id)) delete state.previews[id];
+}

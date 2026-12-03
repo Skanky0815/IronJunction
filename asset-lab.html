@@ -71,33 +71,49 @@
             ><button id="remove">Entfernen</button>
           </div>
         </section>
-        <section>
-          <h2>Wasserkran testen</h2>
-          <p>
-            Vorschau am nächstgelegenen Lok- oder Tender-Füllpunkt.
-            Erreichbarkeit wird geometrisch geprüft.
+
+        <section
+          id="animation-test"
+          aria-label="Animationstest für ausgewähltes Objekt"
+        >
+          <h2 id="preview-title">Animationstest</h2>
+          <p id="preview-caption">Ein Objekt auswählen.</p>
+          <p id="preview-empty">
+            Für dieses Objekt ist noch kein Animationstest hinterlegt.
           </p>
-          <label for="time">Zeit <output id="elapsed">0,0 s</output></label
-          ><input
-            id="time"
-            type="range"
-            min="0"
-            max="45"
-            step="0.1"
-            value="0"
-          />
-          <div class="actions">
-            <button id="play">Abspielen</button
-            ><button id="stop">Ruhelage</button>
+          <div id="preview-states" hidden>
+            <label for="preview-state">Stellung</label
+            ><select id="preview-state"></select>
           </div>
-          <label for="swing">Schwenkrichtung</label
-          ><select id="swing">
-            <option value="auto">Kürzester Weg</option>
-            <option value="left">Linksherum</option>
-            <option value="right">Rechtsherum</option>
-          </select>
-          <button id="side">Kran auf andere Gleisseite</button>
-          <p id="phase" role="status">Ruhelage</p>
+          <div id="timeline-controls" hidden>
+            <label for="time">Zeit <output id="elapsed">0,0 s</output></label
+            ><input
+              id="time"
+              type="range"
+              min="0"
+              max="45"
+              step="0.1"
+              value="0"
+            />
+            <div class="actions">
+              <button id="play">Abspielen</button
+              ><button id="stop">Grundstellung</button>
+            </div>
+          </div>
+          <div id="crane-controls" hidden>
+            <p>
+              Vorschau am nächstgelegenen Lok- oder Tender-Füllpunkt.
+              Erreichbarkeit wird geometrisch geprüft.
+            </p>
+            <label for="swing">Schwenkrichtung</label
+            ><select id="swing">
+              <option value="auto">Kürzester Weg</option>
+              <option value="left">Linksherum</option>
+              <option value="right">Rechtsherum</option>
+            </select>
+            <button id="side">Kran auf andere Gleisseite</button>
+          </div>
+          <p id="phase" role="status"></p>
         </section>
         <section>
           <h2>Ansicht</h2>
