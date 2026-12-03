@@ -3,6 +3,7 @@ import {
   T3,
   closeOptions,
   loadSaved,
+  loadScenario,
   saveCurrent,
   dispatch,
   openOptions,
@@ -80,6 +81,12 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await expect(page.locator('.switch-diagram')).toContainText(
     'Westliche Gleisharfe',
   );
+  await page
+    .locator('.switch-list')
+    .getByRole('button')
+    .filter({ hasText: 'W02' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Weiche W02' })).toBeVisible();
   await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Dein Fahrzeugpark 07' }),
@@ -97,34 +104,13 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   expect(errors).toEqual([]);
 });
 
-test('worker drives to parked wagons and couples through UI', async ({
+test('couples, reverses and splits a consist through the inspector', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus');
-  await ready(page);
-  await openSwitchW01(page);
-  await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
-    .click();
-  await page
-    .locator('.switch-list')
-    .getByRole('button')
-    .filter({ hasText: 'W02' })
-    .click();
-  await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  await page.getByRole('button', { name: T3 }).click();
-  await page.getByRole('button', { name: '8×', exact: true }).click();
-  await page
-    .locator('.vehicle-details')
-    .getByRole('button', { name: 'Fahrziel setzen', exact: true })
-    .click();
-  await dispatch(page, 680, 342);
+  await loadScenario(page, 't3BeforeWagonsOnGl2');
+  await selectVehicle(page, T3);
   await expect(page.locator('.order-status')).toContainText(
     'Halt vor belegtem Gleis',
-    { timeout: 20000 },
   );
   await page.getByRole('button', { name: 'Ankuppeln', exact: true }).click();
   await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');

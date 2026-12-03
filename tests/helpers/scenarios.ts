@@ -25,6 +25,18 @@ function toShed(s: GameState) {
   arrive(s, 'shed', s.network.edges.shed.geometry.length - 20);
 }
 
+function toGravelWorks(s: GameState) {
+  runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);
+  arrive(s, 'g2', 300);
+  runCommands(s, [
+    { type: 'couple', consistId: 'c1' },
+    { type: 'reverse', consistId: 'c1' },
+  ]);
+  arrive(s, 'west', 150);
+  runCommands(s, [{ type: 'reverse', consistId: 'c1' }]);
+  arrive(s, 'mine', s.network.edges.mine.geometry.length - 10);
+}
+
 export const scenarios = {
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {
@@ -87,17 +99,17 @@ export const scenarios = {
           !!s.freight.waitReason?.includes('Signal N'),
       );
     }),
-  t3WithOpenWagonsAtGravelWorks: () =>
+  t3WithOpenWagonsAtGravelWorks: () => scenario(toGravelWorks),
+  t3BeforeWagonsOnGl2: () =>
     scenario((s) => {
       runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);
       arrive(s, 'g2', 300);
-      runCommands(s, [
-        { type: 'couple', consistId: 'c1' },
-        { type: 'reverse', consistId: 'c1' },
-      ]);
-      arrive(s, 'west', 150);
-      runCommands(s, [{ type: 'reverse', consistId: 'c1' }]);
-      arrive(s, 'mine', s.network.edges.mine.geometry.length - 10);
+    }),
+  t3WithLoadedWagonsAtGravelWorks: () =>
+    scenario((s) => {
+      toGravelWorks(s);
+      runCommands(s, [{ type: 'cargo', consistId: 'c1' }]);
+      runUntil(s, (s) => !s.orders.some((o) => o.phase === 'working'));
     }),
 } satisfies Record<string, () => GameState>;
 
