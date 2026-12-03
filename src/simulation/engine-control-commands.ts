@@ -23,7 +23,7 @@ export function requestLine(
   s: GameState,
   command: CommandOf<'requestLinePermission'>,
 ) {
-  if (!['west', 'east'].includes(command.lineId))
+  if (!s.network.lines.some((line) => line.id === command.lineId))
     throw Error('Unbekannte Strecke.');
   if (!['inbound', 'outbound'].includes(command.direction))
     throw Error('Ungültige Erlaubnisrichtung.');

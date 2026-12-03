@@ -191,7 +191,15 @@ function startInbound(s: GameState, f: Freight, c: Consist) {
   enterStation(s, c);
   if (c.target !== null) return;
   freightPhase(s, 'requested');
-  if (approachSignal(s, c, f, 'Übergabezug', homeSignalOf(transferPortal(s))))
+  if (
+    approachSignal(
+      s,
+      c,
+      f,
+      'Übergabezug',
+      homeSignalOf(s.network, transferPortal(s)),
+    )
+  )
     freightPhase(s, 'approaching');
 }
 export function advanceFreight(s: GameState, f: Freight, c: Consist) {

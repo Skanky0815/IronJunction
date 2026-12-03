@@ -2,7 +2,7 @@ import type { CargoOrder, Economy } from './economy-types';
 
 export type * from './economy-types';
 export type * from './portal-types';
-import type { Portal } from './portal-types';
+import type { Portal, TrackLine } from './portal-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
 export type Cubic = [Point, Point, Point, Point];
@@ -84,6 +84,7 @@ export type Network = {
   signals: Signal[];
   stopMarkers: StopMarker[];
   portals: Portal[];
+  lines: TrackLine[];
 };
 export type StopMarker = {
   id: string;
@@ -301,7 +302,7 @@ export type PreparedRoute = {
   usedBy?: string;
 };
 export type LineBlockState = {
-  id: 'west' | 'east';
+  id: string;
   direction: 'inbound' | 'outbound';
   returning: { consistId: string; releaseAt: number } | null;
   accepted: string[];

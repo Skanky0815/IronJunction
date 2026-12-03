@@ -19,7 +19,7 @@ function board(network: Network, edgeId: string, direction: 1 | -1): Stop {
 }
 
 export function homeStop(network: Network, portal: Portal) {
-  return beforeSignal(network, homeSignalOf(portal));
+  return beforeSignal(network, homeSignalOf(network, portal));
 }
 
 export function platformStop(network: Network, direction: 1 | -1) {

@@ -18,7 +18,7 @@ export type Command =
   | { type: 'blockPostMode'; postId: string; automatic: boolean }
   | {
       type: 'requestLinePermission';
-      lineId: 'west' | 'east';
+      lineId: string;
       direction: 'inbound' | 'outbound';
     }
   | { type: 'cargo'; consistId: string }

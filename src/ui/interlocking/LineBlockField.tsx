@@ -1,5 +1,5 @@
 import type { Command, GameState } from '../../shared/types';
-import { LINES, lineStatus } from '../../simulation/line-blocks';
+import { lineDef, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
 import { neighbourLoad, neighbourOf } from '../../simulation/neighbours';
@@ -37,7 +37,7 @@ function lineDetail(
   const outbound = line.direction === 'outbound';
   const trains = line.returning ? [line.returning.consistId] : line.consistIds;
   return [
-    `${LINES[id].name}: ${LINE_STATE_TEXT[line.state]}`,
+    `${lineDef(state.network, id).name}: ${LINE_STATE_TEXT[line.state]}`,
     `Erlaubnis: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
     trains.length ? `Zug: ${occupantsLabel(state, trains)}` : null,
     line.returning ? `Rückblock in ${clock(rest)}` : null,

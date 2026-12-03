@@ -14,3 +14,11 @@ export type Portal = {
   lineId: string;
   link: PortalLink;
 };
+
+export type TrackLine = {
+  id: string;
+  name: string;
+  interlockingId: string;
+  homeSignal: string;
+  edges: string[];
+};

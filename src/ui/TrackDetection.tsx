@@ -1,6 +1,4 @@
 import type { Command, GameState, Interlocking } from '../shared/types';
-import { LINES } from '../simulation/line-blocks';
-import type { LineId } from '../simulation/line-blocks';
 import { LineBlockField } from './interlocking/LineBlockField';
 import { BlockPostField } from './interlocking/BlockPostField';
 import { hoverHandlers } from './interlocking/hover';
@@ -69,11 +67,13 @@ function LineBlockFields({
   command,
   onHover,
 }: TrackDetectionProps) {
-  const ids = (Object.keys(LINES) as LineId[]).filter(
-    (id) =>
-      LINES[id].interlockingId === box.id &&
-      state.network.portals.some((p) => p.lineId === id),
-  );
+  const ids = state.network.lines
+    .filter(
+      (line) =>
+        line.interlockingId === box.id &&
+        state.network.portals.some((p) => p.lineId === line.id),
+    )
+    .map((line) => line.id);
   return ids.map((id) => (
     <LineBlockField
       key={id}

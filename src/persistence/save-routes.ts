@@ -54,9 +54,11 @@ function invalidReturning(s: GameState, line: LineBlockState) {
 export function validateLineBlocks(s: GameState) {
   if (
     !Array.isArray(s.lineBlocks) ||
-    s.lineBlocks.length !== 2 ||
-    s.lineBlocks[0]?.id !== 'east' ||
-    s.lineBlocks[1]?.id !== 'west'
+    s.lineBlocks.map((line) => line.id).join() !==
+      s.network.lines
+        .map((line) => line.id)
+        .sort((a, b) => a.localeCompare(b))
+        .join()
   )
     throw Error('Ungültige Streckenblöcke.');
   for (const line of s.lineBlocks) {

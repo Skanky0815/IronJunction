@@ -32,7 +32,7 @@ export function exitSide(network: Network, service: Service, d: Direction) {
 }
 
 export function homeSignalId(network: Network, service: Service, d: Direction) {
-  return homeSignalOf(serviceEntry(network, service, travelOf(d)));
+  return homeSignalOf(network, serviceEntry(network, service, travelOf(d)));
 }
 
 export function throughMoves(

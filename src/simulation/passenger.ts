@@ -183,7 +183,13 @@ function beginPassengerVisit(
   enterPlatform(s, p, c, platformStopFor(s, p));
   if (c.target !== null) return;
   setPhase(s, p, 'approaching');
-  approachSignal(s, c, p, who(s, p), homeSignalOf(portalById(s.network, side)));
+  approachSignal(
+    s,
+    c,
+    p,
+    who(s, p),
+    homeSignalOf(s.network, portalById(s.network, side)),
+  );
 }
 function platformStopFor(s: GameState, p: Passenger) {
   return platformStop(s.network, p.direction === 'westbound' ? -1 : 1).distance;
@@ -215,6 +221,7 @@ function approachHomeSignal(
   front: Front,
 ) {
   const home = homeSignalOf(
+    s.network,
     serviceEntry(s.network, 'passenger', travelOf(p.direction)),
   );
   const signal = s.network.signals.find((sig) => sig.id === home)!;
