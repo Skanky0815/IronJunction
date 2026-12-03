@@ -1,10 +1,14 @@
+import { materialFrame } from './material-mapping';
+import type { MaterialFrame } from './material-mapping';
 import { point, transform } from './assembly';
-import type { Box, PlacedPart, Tube, Vec3 } from './assembly';
+import type { Box, PlacedPart, Tube, Vec3, MaterialKind } from './assembly';
 export type Face = {
   points: Vec3[];
   color: number;
   light: number;
   depth: number;
+  material?: MaterialKind;
+  mapping?: MaterialFrame | null;
 };
 const subtract = (a: Vec3, b: Vec3) => point(a.x - b.x, a.y - b.y, a.z - b.z);
 const cross = (a: Vec3, b: Vec3) =>
@@ -14,7 +18,12 @@ const unit = (p: Vec3) => {
   return point(p.x / length, p.y / length, p.z / length);
 };
 
-function face(local: Vec3[], part: PlacedPart, color: number): Face {
+function face(
+  local: Vec3[],
+  part: PlacedPart,
+  color: number,
+  material?: MaterialKind,
+): Face {
   const points = local.map((p) => transform(p, part.position, part.angle));
   const n = unit(
     cross(subtract(points[1], points[0]), subtract(points[2], points[0])),
@@ -22,7 +31,14 @@ function face(local: Vec3[], part: PlacedPart, color: number): Face {
   const light = 0.72 + 0.28 * Math.max(0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
   const depth =
     points.reduce((sum, p) => sum + p.y * 0.55 + p.z, 0) / points.length;
-  return { points, color, light, depth };
+  return {
+    points,
+    color,
+    light,
+    depth,
+    material,
+    mapping: material ? materialFrame(local, part) : null,
+  };
 }
 
 function ring(shape: Tube, center: Vec3) {
@@ -46,12 +62,17 @@ function tubeFaces(shape: Tube, part: PlacedPart) {
   const a = ring(shape, shape.from),
     b = ring(shape, shape.to);
   const sides = a.map((p, i) =>
-    face([p, a[(i + 1) % 16], b[(i + 1) % 16], b[i]], part, shape.color),
+    face(
+      [p, a[(i + 1) % 16], b[(i + 1) % 16], b[i]],
+      part,
+      shape.color,
+      shape.material,
+    ),
   );
   return [
     ...sides,
-    face([...a].reverse(), part, shape.color),
-    face(b, part, shape.color),
+    face([...a].reverse(), part, shape.color, shape.material),
+    face(b, part, shape.color, shape.material),
   ];
 }
 
@@ -66,7 +87,7 @@ function boxFaces(shape: Box, part: PlacedPart) {
     [p(1, 1, 0), p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)],
     [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
     [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
-  ].map((points) => face(points, part, color));
+  ].map((points) => face(points, part, color, shape.material));
 }
 
 export function assemblyFaces(parts: PlacedPart[]) {
@@ -76,7 +97,7 @@ export function assemblyFaces(parts: PlacedPart[]) {
         shape.kind === 'tube'
           ? tubeFaces(shape, part)
           : shape.kind === 'surface'
-            ? [face(shape.points, part, shape.color)]
+            ? [face(shape.points, part, shape.color, shape.material)]
             : boxFaces(shape, part),
       ),
     )

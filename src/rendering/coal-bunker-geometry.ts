@@ -1,5 +1,11 @@
 import { point } from './modular/assembly';
-import type { Box, Tube, Surface, Vec3 } from './modular/assembly';
+import type {
+  Box,
+  Tube,
+  Surface,
+  Vec3,
+  MaterialKind,
+} from './modular/assembly';
 export const coalBox = (
   x: number,
   y: number,
@@ -8,13 +14,21 @@ export const coalBox = (
   d: number,
   h: number,
   color: number,
-): Box => ({ kind: 'box', from: point(x, y, z), size: point(w, d, h), color });
+  material?: MaterialKind,
+): Box => ({
+  material,
+  kind: 'box',
+  from: point(x, y, z),
+  size: point(w, d, h),
+  color,
+});
 export const coalTube = (
   from: Vec3,
   to: Vec3,
   radius: number,
   color: number,
-): Tube => ({ kind: 'tube', from, to, radius, color });
+  material?: MaterialKind,
+): Tube => ({ material, kind: 'tube', from, to, radius, color });
 export function tipPoint(p: Vec3, tilt: number) {
   return point(
     p.x * Math.cos(tilt) + p.z * Math.sin(tilt),
@@ -32,17 +46,17 @@ export function coalPile(
   if (height <= 0) return [];
   const shapes: Surface[] = [];
   const top = pileTop(x, y, w, d, height);
-  for (let i = 0; i < 8; i++)
-    for (let j = 0; j < 4; j++) {
+  for (let i = 0; i < 20; i++)
+    for (let j = 0; j < 14; j++) {
       const a = top(i, j),
         b = top(i + 1, j),
         c = top(i + 1, j + 1),
         e = top(i, j + 1);
-      shapes.push(...pileCell(a, b, c, e, i + j));
+      shapes.push(...pileCell(a, b, c, e));
       if (i === 0) shapes.push(pileSide(e, a));
-      if (i === 7) shapes.push(pileSide(b, c));
+      if (i === 19) shapes.push(pileSide(b, c));
       if (j === 0) shapes.push(pileSide(a, b));
-      if (j === 3) shapes.push(pileSide(c, e));
+      if (j === 13) shapes.push(pileSide(c, e));
     }
   return shapes;
 }
@@ -68,6 +82,7 @@ export function huntSurfaces(tilt: number, loaded: boolean): Surface[] {
       kind: 'surface',
       points: [corners[i], corners[(i + 1) % 4], rim[(i + 1) % 4], rim[i]],
       color: i % 2 ? 0x627064 : 0x536257,
+      material: 'iron',
     });
   if (loaded) shapes.push(huntCoal(p));
   return shapes;
@@ -76,26 +91,33 @@ export function huntSurfaces(tilt: number, loaded: boolean): Surface[] {
 function pileTop(x: number, y: number, w: number, d: number, height: number) {
   return (i: number, j: number) =>
     point(
-      x + (i * w) / 8,
-      y + (j * d) / 4,
+      x + (i * w) / 20,
+      y + (j * d) / 14,
       0.18 +
         height *
-          (0.25 +
-            0.75 * Math.sin((i * Math.PI) / 8) * Math.sin((j * Math.PI) / 4)),
+          (0.08 +
+            0.9 *
+              Math.pow(
+                Math.sin((i * Math.PI) / 20) * Math.sin((j * Math.PI) / 14),
+                0.65,
+              ) *
+              (0.92 + 0.08 * Math.sin(i * 0.65 + j * 0.9))),
     );
 }
 
-function pileCell(a: Vec3, b: Vec3, c: Vec3, e: Vec3, n: number): Surface[] {
+function pileCell(a: Vec3, b: Vec3, c: Vec3, e: Vec3): Surface[] {
   return [
     {
       kind: 'surface',
       points: [a, b, c],
-      color: n % 3 === 0 ? 0x343936 : 0x282e2c,
+      color: 0x303632,
+      material: 'coal',
     },
     {
       kind: 'surface',
       points: [a, c, e],
-      color: n % 2 === 0 ? 0x3c413c : 0x303632,
+      color: 0x303632,
+      material: 'coal',
     },
   ];
 }
@@ -104,6 +126,7 @@ function pileSide(a: Vec3, b: Vec3): Surface {
     kind: 'surface',
     points: [a, b, point(b.x, b.y, 0.18), point(a.x, a.y, 0.18)],
     color: 0x303632,
+    material: 'coal',
   };
 }
 
@@ -117,6 +140,7 @@ function huntCoal(p: (x: number, y: number, z: number) => Vec3): Surface {
       p(-0.43, 0.31, -0.2),
     ],
     color: 0x232b27,
+    material: 'coal',
   };
 }
 

@@ -1,18 +1,27 @@
 export type Vec3 = { x: number; y: number; z: number };
+export type MaterialKind =
+  'timber' | 'brick' | 'iron' | 'coal' | 'stone' | 'paving';
 export type Tube = {
   kind: 'tube';
   from: Vec3;
   to: Vec3;
   radius: number;
   color: number;
+  material?: MaterialKind;
 };
 export type Box = {
   kind: 'box';
   from: Vec3;
   size: Vec3;
   color: number;
+  material?: MaterialKind;
 };
-export type Surface = { kind: 'surface'; points: Vec3[]; color: number };
+export type Surface = {
+  kind: 'surface';
+  points: Vec3[];
+  color: number;
+  material?: MaterialKind;
+};
 export type Part = {
   id: string;
   parent?: string;

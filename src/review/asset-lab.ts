@@ -1,3 +1,4 @@
+import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
 import { loadTreeArtwork, loadTopTreeArtwork } from '../rendering/tree-art';
 import { loadForestArtwork } from '../rendering/forest-art';
@@ -33,13 +34,15 @@ async function start() {
 }
 async function createView(app: Application): Promise<LabView> {
   const layers = labLayers(app);
-  const [art, scenery, trees, forests, topTrees] = await Promise.all([
-    loadVehicleArtwork(),
-    loadSceneryArtwork(),
-    loadTreeArtwork(),
-    loadForestArtwork(),
-    loadTopTreeArtwork(),
-  ]);
+  const [art, scenery, trees, forests, topTrees, coalMaterials] =
+    await Promise.all([
+      loadVehicleArtwork(),
+      loadSceneryArtwork(),
+      loadTreeArtwork(),
+      loadForestArtwork(),
+      loadTopTreeArtwork(),
+      loadCoalMaterials(),
+    ]);
   if (!art) throw Error('Fahrzeuggrafiken nicht verfügbar.');
   return {
     app,
@@ -48,6 +51,7 @@ async function createView(app: Application): Promise<LabView> {
     scenery,
     trees,
     topTrees,
+    coalMaterials,
     forests,
     hits: new Map(),
   };
@@ -109,9 +113,16 @@ function startLab(view: LabView, host: HTMLDivElement) {
     { once: true },
   );
   update();
-  document.documentElement.dataset.labReady = 'true';
+  publishReady(view);
 }
 start().catch((error: unknown) => {
   document.querySelector('#phase')!.textContent =
     `Vorschau konnte nicht geladen werden: ${String(error)}`;
 });
+
+function publishReady(view: LabView) {
+  document.documentElement.dataset.coalMaterialCount = String(
+    Object.values(view.coalMaterials).filter(Boolean).length,
+  );
+  document.documentElement.dataset.labReady = 'true';
+}

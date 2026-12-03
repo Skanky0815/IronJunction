@@ -1,3 +1,6 @@
+import { materialMatrix } from './material-mapping';
+import type { MaterialPalette } from '../coal-materials';
+import type { Face } from './mesh';
 import type { Graphics } from 'pixi.js';
 import { project } from './assembly';
 import type { PlacedPart } from './assembly';
@@ -6,6 +9,7 @@ export function paintAssemblyParts(
   g: Graphics,
   parts: PlacedPart[],
   detailed = true,
+  materials: MaterialPalette = {},
 ) {
   g.clear();
   const geometry = detailed
@@ -21,6 +25,23 @@ export function paintAssemblyParts(
       const q = project(p);
       return [q.x, q.y];
     });
-    g.poly(flat).fill(litColor(face.color, face.light));
+    g.poly(flat);
+    fillFace(g, face, materials);
   }
+}
+
+function fillFace(g: Graphics, face: Face, materials: MaterialPalette) {
+  const texture = face.material ? materials[face.material] : null;
+  if (!texture || !face.mapping)
+    return g.fill(litColor(face.color, face.light));
+  return g.fill({
+    texture,
+    color: litColor(0xffffff, face.light),
+    textureSpace: 'global',
+    matrix: materialMatrix(
+      face.mapping,
+      texture.source.width,
+      texture.source.height,
+    ),
+  });
 }

@@ -239,6 +239,10 @@ test('coaling setup previews stock, hand crane and wagon supply without changing
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-selected', 'B01');
   await expect(page.locator('#coal-controls')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-coal-material-count',
+    '6',
+  );
   await expect(page.locator('#crane-controls')).toBeHidden();
   await expect(page.locator('#time')).toHaveAttribute('max', '30');
   const before = await page.evaluate(() =>
@@ -284,4 +288,22 @@ test('coaling setup previews stock, hand crane and wagon supply without changing
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
   await expect(page.locator('#preview-state')).toHaveValue('full');
+});
+
+test('coaling keeps a procedural fallback when material images are unavailable', async ({
+  page,
+}) => {
+  await page.route(
+    /(?:timber|brick|iron|coal|stone|paving)(?:@|%40)0\.25x[^/]*\.webp/,
+    (route) => route.abort(),
+  );
+  await page.goto('/asset-lab.html?setup=coal');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-coal-material-count',
+    '0',
+  );
+  await page.locator('#time').fill('20');
+  await expect(page.locator('#phase')).toContainText('Kohle übergeben');
+  await expect(page.locator('canvas')).toBeVisible();
 });

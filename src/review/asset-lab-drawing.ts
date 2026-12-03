@@ -1,3 +1,4 @@
+import type { MaterialPalette } from '../rendering/coal-materials';
 import { drawLabCoal } from './asset-lab-coal';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { objectPreview } from './asset-lab-preview-model';
@@ -51,6 +52,7 @@ export type LabView = {
   topTrees: Awaited<ReturnType<typeof loadTreeArtwork>>;
   forests: Awaited<ReturnType<typeof loadForestArtwork>>;
   hits: Map<string, Container>;
+  coalMaterials: MaterialPalette;
 };
 export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
   const rest: CraneFrame = {

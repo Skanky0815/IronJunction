@@ -69,10 +69,14 @@ export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
   paintCraneParts(
     base,
     parts.filter((p) => !overhead.includes(p.id)),
+    true,
+    view.coalMaterials,
   );
   paintCraneParts(
     head,
     parts.filter((p) => overhead.includes(p.id)),
+    true,
+    view.coalMaterials,
   );
   coalDetails(head, marks, parts, frame, a.angle, state.anchors);
   for (const g of [base, head, marks]) g.position.set(a.x, a.y);
