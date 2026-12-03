@@ -1,13 +1,13 @@
 import type { Network } from '../shared/types';
 import type { CameraView } from './world-view-types';
 import { hiddenLimits, lineEnds, sceneBox, siteBox } from './camera-scene';
-import type { Box } from './camera-scene';
+import type { SceneBounds } from './camera-scene';
 
 export const LINE_END_HIDDEN = 500;
-const SITE_MARGIN = 80;
+const SITE_MARGIN = 120;
 export const MAX_SCALE = 32;
 
-export type CameraBounds = Box;
+export type CameraBounds = SceneBounds;
 
 const cache = new WeakMap<Network, CameraBounds>();
 
@@ -26,10 +26,12 @@ export function minimumScale(
   width: number,
   height: number,
 ) {
-  return Math.max(
-    width / (bounds.maxX - bounds.minX),
-    height / (bounds.maxY - bounds.minY),
-  );
+  const x = width / (bounds.maxX - bounds.minX),
+    y = height / (bounds.maxY - bounds.minY);
+  let scale = Math.min(x, y);
+  if (bounds.lockX) scale = Math.max(scale, x);
+  if (bounds.lockY) scale = Math.max(scale, y);
+  return scale;
 }
 
 function clampAxis(
@@ -39,6 +41,8 @@ function clampAxis(
   min: number,
   max: number,
 ) {
+  if (size >= (max - min) * scale - 1e-9)
+    return size / 2 - ((min + max) / 2) * scale;
   return Math.min(-min * scale, Math.max(size - max * scale, t));
 }
 

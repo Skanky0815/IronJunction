@@ -50,27 +50,15 @@ function towardsLimit(site: number, limit: number, outward: -1 | 1) {
   return outward === -1 ? Math.min(site, limit) : Math.max(site, limit);
 }
 
-function widen(
-  low: number,
-  high: number,
-  size: number,
-  limit: Box,
-  x: boolean,
-) {
-  const extra = Math.max(0, size - (high - low)) / 2;
-  return [
-    Math.min(low, Math.max(x ? limit.minX : limit.minY, low - extra)),
-    Math.max(high, Math.min(x ? limit.maxX : limit.maxY, high + extra)),
-  ];
-}
+export type SceneBounds = Box & { lockX: boolean; lockY: boolean };
 
-export function sceneBox(site: Box, limits: Box): Box {
-  const minX = towardsLimit(site.minX, limits.minX, -1),
-    maxX = towardsLimit(site.maxX, limits.maxX, 1),
-    minY = towardsLimit(site.minY, limits.minY, -1),
-    maxY = towardsLimit(site.maxY, limits.maxY, 1);
-  const size = Math.max(maxX - minX, maxY - minY);
-  const [x0, x1] = widen(minX, maxX, size, limits, true);
-  const [y0, y1] = widen(minY, maxY, size, limits, false);
-  return { minX: x0, maxX: x1, minY: y0, maxY: y1 };
+export function sceneBox(site: Box, limits: Box): SceneBounds {
+  return {
+    minX: towardsLimit(site.minX, limits.minX, -1),
+    maxX: towardsLimit(site.maxX, limits.maxX, 1),
+    minY: towardsLimit(site.minY, limits.minY, -1),
+    maxY: towardsLimit(site.maxY, limits.maxY, 1),
+    lockX: Number.isFinite(limits.minX) || Number.isFinite(limits.maxX),
+    lockY: Number.isFinite(limits.minY) || Number.isFinite(limits.maxY),
+  };
 }

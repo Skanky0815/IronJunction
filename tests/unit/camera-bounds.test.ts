@@ -4,7 +4,6 @@ import {
   MAX_SCALE,
   cameraBounds,
   clampView,
-  minimumScale,
 } from '../../src/rendering/camera-bounds';
 import { lineEnds } from '../../src/rendering/camera-scene';
 import { createWorld } from '../../src/simulation/world';
@@ -29,19 +28,37 @@ it('hält beide Streckenenden mindestens 500 m außerhalb des Kamerabereichs', (
 });
 
 it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
-  const view = { scale: 0.05, tx: 5000, ty: -9000 };
-  clampView(view, bounds, 1200, 800);
-  expect(view.scale).toBeCloseTo(minimumScale(bounds, 1200, 800), 12);
-  const seen = visible(view);
+  const far = { scale: 0.05, tx: 5000, ty: -9000 };
+  clampView(far, bounds, 1200, 800);
+  expect(far.scale).toBeCloseTo(1200 / (bounds.maxX - bounds.minX), 12);
+  const seen = visible(far);
   expect(seen.left).toBeGreaterThanOrEqual(bounds.minX - 1e-9);
   expect(seen.right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
-  expect(seen.top).toBeGreaterThanOrEqual(bounds.minY - 1e-9);
-  expect(seen.bottom).toBeLessThanOrEqual(bounds.maxY + 1e-9);
-  const near = { scale: 100, tx: -1e7, ty: 1e7 };
+  expect((seen.top + seen.bottom) / 2).toBeCloseTo(
+    (bounds.minY + bounds.maxY) / 2,
+    9,
+  );
+  const panned = { ...far, ty: far.ty + 300 };
+  clampView(panned, bounds, 1200, 800);
+  expect(panned.ty).toBeCloseTo(far.ty, 9);
+  const near = { scale: 4, tx: -1e7, ty: 1e7 };
   clampView(near, bounds, 1200, 800);
-  expect(near.scale).toBe(MAX_SCALE);
   expect(visible(near).right).toBeLessThanOrEqual(bounds.maxX + 1e-9);
   expect(visible(near).top).toBeGreaterThanOrEqual(bounds.minY - 1e-9);
+  const top = { scale: 4, tx: 0, ty: -1e7 };
+  clampView(top, bounds, 1200, 800);
+  expect(visible(top).bottom).toBeLessThanOrEqual(bounds.maxY + 1e-9);
+  const max = { scale: 100, tx: 0, ty: 0 };
+  clampView(max, bounds, 1200, 800);
+  expect(max.scale).toBe(MAX_SCALE);
+});
+
+it('hält den Kamerabereich vertikal bei der Anlage', () => {
+  const ys = Object.values(network.nodes).map((n) => n.point.y);
+  expect(bounds.minY).toBeGreaterThan(Math.min(...ys) - 200);
+  expect(bounds.maxY).toBeLessThan(Math.max(...ys) + 200);
+  expect(bounds.lockX).toBe(true);
+  expect(bounds.lockY).toBe(false);
 });
 
 it('erkennt Streckenenden als Gleisenden ohne Prellbock', () => {
