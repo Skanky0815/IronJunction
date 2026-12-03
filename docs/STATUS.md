@@ -6,7 +6,7 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 
 - **Falkenried** mit gerader Durchfahrt (Gleis 1) und Bahnsteig, drei Übergabegleisen mit Gleisharfen auf beiden Seiten, neun Weichen, Sägewerk und Schotterwerk mit eigenen Anschlüssen sowie Lokstation (Bw) mit Kohle, Wasser und Reparatur.
 - Wasserkran vor dem Bw-Schuppen: Eine ausgewählte einzelne Lok fährt nach Klick auf den Kran mit ihrer Wasserluke an den Auslauf. Füllanker sind für T3, T11 und G8.1 hinterlegt; bei der G8.1 sitzt der Punkt am separat geführten Tender. Wasserfassen ist nur dort möglich und wird anschließend im Lokdienst gestartet. Die Laterne zeigt weiß gleisparallel und rot ausgeschwenkt; die Bauform bleibt ohne Schlagschatten. Maße und Lukenpositionen sind noch vorläufig.
-- Strecken nach **Westhafen** und **Lindenau** mit Streckenblock, je einer Blockstelle (Bkw, Bk) und Vorsignalen. Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an.
+- Strecken nach **Westhafen** und **Lindenau** mit Streckenblock, je einer Blockstelle (Bkw, Bk) und Vorsignalen. Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an. Die Strecken enden an Portalen außerhalb des sichtbaren Bereichs.
 - Gleismarker: Halttafeln am Bahnsteig, Rangierhalttafeln vor den Einfahrsignalen und Prellböcke mit Haltscheibe.
 
 ## Fahrzeuge
@@ -55,5 +55,5 @@ Rail & Freight ist ein Vertical Slice: ein preußischer Rangierbahnhof um 1920 m
 - Keine automatische Rangierplanung oder Zugbildung; mehrstufige Rangieraufträge fehlen.
 - Keine durchgängigen Vorsignalketten und kein vollständiges mechanisches Verschlussregister.
 - Fahrzeuge und Signale sind stilisiert; Dampfkreislauf, Haftung und Bremsleitungsverzögerung sind vereinfacht.
-- Streckenenden sind noch nicht als Portale zu Nachbarszenen beschrieben.
+- Nachbarbahnhöfe sind nur virtuell angebunden; es gibt noch keine zweite spielbare Szene.
 - Spielstände älterer Versionen werden nicht übernommen.

@@ -66,6 +66,7 @@ export function emptyNetwork(): Network {
     crossings: [],
     signals: [],
     stopMarkers: [],
+    portals: [],
   };
 }
 

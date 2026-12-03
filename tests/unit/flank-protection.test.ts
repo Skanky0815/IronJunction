@@ -49,6 +49,7 @@ function network(): Network {
     crossings: [],
     signals: [],
     stopMarkers: [],
+    portals: [],
   } as unknown as Network;
 }
 

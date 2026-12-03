@@ -1,6 +1,8 @@
 import type { CargoOrder, Economy } from './economy-types';
 
 export type * from './economy-types';
+export type * from './portal-types';
+import type { Portal } from './portal-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
 export type Cubic = [Point, Point, Point, Point];
@@ -80,6 +82,7 @@ export type Network = {
   crossings: TrackCrossing[];
   signals: Signal[];
   stopMarkers: StopMarker[];
+  portals: Portal[];
 };
 export type StopMarker = {
   id: string;
@@ -313,7 +316,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 34;
+  version: 35;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

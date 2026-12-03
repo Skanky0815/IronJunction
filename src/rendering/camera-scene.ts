@@ -1,26 +1,27 @@
 import type { Network, Point } from '../shared/types';
+import { portalNodeId, portalPoint } from '../simulation/portals';
 
 export type Box = { minX: number; maxX: number; minY: number; maxY: number };
 
-export function lineEnds(network: Network): Point[] {
-  const degree = new Map<string, string[]>();
-  for (const edge of Object.values(network.edges))
-    for (const node of [edge.from, edge.to])
-      degree.set(node, [...(degree.get(node) ?? []), edge.id]);
-  const buffered = new Set(
-    network.stopMarkers
-      .filter((m) => m.kind === 'bufferStop')
-      .map((m) => m.position.edgeId),
-  );
-  return [...degree.entries()]
-    .filter(([, edges]) => edges.length === 1 && !buffered.has(edges[0]))
-    .map(([id]) => network.nodes[id].point);
+export type PortalEnd = { nodeId: string; point: Point; hidden: number };
+
+export function portalEnds(network: Network, margin: number): PortalEnd[] {
+  return network.portals.map((portal) => ({
+    nodeId: portalNodeId(network, portal),
+    point: portalPoint(network, portal),
+    hidden: portal.zone + margin,
+  }));
 }
 
-export function siteBox(network: Network, ends: Point[], margin: number): Box {
+export function siteBox(
+  network: Network,
+  ends: PortalEnd[],
+  margin: number,
+): Box {
+  const outer = new Set(ends.map((end) => end.nodeId));
   const points = Object.values(network.nodes)
-    .map((node) => node.point)
-    .filter((p) => !ends.includes(p));
+    .filter((node) => !outer.has(node.id))
+    .map((node) => node.point);
   return {
     minX: Math.min(...points.map((p) => p.x)) - margin,
     maxX: Math.max(...points.map((p) => p.x)) + margin,
@@ -29,14 +30,14 @@ export function siteBox(network: Network, ends: Point[], margin: number): Box {
   };
 }
 
-export function hiddenLimits(site: Box, ends: Point[], hidden: number): Box {
+export function hiddenLimits(site: Box, ends: PortalEnd[]): Box {
   const limits = {
     minX: -Infinity,
     maxX: Infinity,
     minY: -Infinity,
     maxY: Infinity,
   };
-  for (const p of ends) {
+  for (const { point: p, hidden } of ends) {
     if (p.x < site.minX) limits.minX = Math.max(limits.minX, p.x + hidden);
     if (p.x > site.maxX) limits.maxX = Math.min(limits.maxX, p.x - hidden);
     if (p.y < site.minY) limits.minY = Math.max(limits.minY, p.y + hidden);

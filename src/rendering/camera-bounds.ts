@@ -1,9 +1,9 @@
 import type { Network } from '../shared/types';
 import type { CameraView } from './world-view-types';
-import { hiddenLimits, lineEnds, sceneBox, siteBox } from './camera-scene';
+import { hiddenLimits, portalEnds, sceneBox, siteBox } from './camera-scene';
 import type { SceneBounds } from './camera-scene';
 
-export const LINE_END_HIDDEN = 500;
+export const PORTAL_MARGIN = 30;
 const SITE_MARGIN = 120;
 export const MAX_SCALE = 32;
 
@@ -14,9 +14,9 @@ const cache = new WeakMap<Network, CameraBounds>();
 export function cameraBounds(network: Network): CameraBounds {
   const cached = cache.get(network);
   if (cached) return cached;
-  const ends = lineEnds(network);
+  const ends = portalEnds(network, PORTAL_MARGIN);
   const site = siteBox(network, ends, SITE_MARGIN);
-  const bounds = sceneBox(site, hiddenLimits(site, ends, LINE_END_HIDDEN));
+  const bounds = sceneBox(site, hiddenLimits(site, ends));
   cache.set(network, bounds);
   return bounds;
 }
