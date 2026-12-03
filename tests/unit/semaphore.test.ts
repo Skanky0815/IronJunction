@@ -158,6 +158,19 @@ it('has no opaque red backing behind the white end disc at halt or clear', () =>
         .filter((s) => s.color === 0x9d4435)
         .some((s) => inside(s.points, center)),
     ).toBe(false);
+    for (const x of [-0.16, 0, 0.16])
+      for (const z of [-0.1, 0, 0.1]) {
+        const p = {
+          x: center.x + x * Math.cos(angle) - z * Math.sin(angle),
+          z: center.z + x * Math.sin(angle) + z * Math.cos(angle),
+        };
+        expect(
+          faces
+            .filter((s) => s.color === 0x9d4435)
+            .some((s) => inside(s.points, p)),
+        ).toBe(false);
+      }
+
     expect(
       faces
         .filter((s) => s.color === 0xe6e0d0)

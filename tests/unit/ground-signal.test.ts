@@ -30,6 +30,7 @@ import { createWorld } from '../../src/simulation/world';
 import * as signalling from '../../src/simulation/signalling';
 import {
   signalPoint,
+  signalDisplayDistance,
   signalHeadPoint,
   groundSignalPlacement,
 } from '../../src/rendering/signal-placement';
@@ -173,7 +174,7 @@ it('places ground signal feet at the ballast edge on either side while keeping t
     for (const direction of [-1, 1] as const) {
       const placed = { ...signal, position: { ...signal.position, direction } };
       const geometry = network.edges[signal.position.edgeId].geometry;
-      const axis = sample(geometry, signal.position.distance);
+      const axis = sample(geometry, signalDisplayDistance(network, placed));
       const p = signalPoint(network, placed);
       const dx = p.x - axis.x,
         dy = p.y - axis.y;
@@ -202,4 +203,40 @@ it('mirrors dwarf signals at southern turnout branches while retaining the north
         : !placement.mirrored,
     );
   }
+});
+
+it('shows linked shunting signals one metre before their main signal without changing operational positions', () => {
+  const { network } = createWorld();
+  const before = JSON.stringify(network.signals);
+  const pairs = [
+    ['SpW', 'A'],
+    ['SpO', 'F'],
+    ['SpDw', 'B'],
+    ['Sp1o', 'P1'],
+    ['Sp1w', 'Q1'],
+  ];
+  for (const [id, mainId] of pairs) {
+    const shunt = network.signals.find((s) => s.id === id)!,
+      main = network.signals.find((s) => s.id === mainId)!;
+    expect(
+      (main.position.distance - signalDisplayDistance(network, shunt)) *
+        shunt.position.direction,
+    ).toBe(1);
+    expect(signalDisplayDistance(network, main)).toBe(main.position.distance);
+    const reverse = {
+      ...shunt,
+      position: {
+        ...shunt.position,
+        direction: -shunt.position.direction as 1 | -1,
+      },
+    };
+    expect(signalDisplayDistance(network, reverse)).toBe(
+      shunt.position.distance,
+    );
+  }
+  expect(JSON.stringify(network.signals)).toBe(before);
+  const independent = network.signals.find((s) => s.id === 'SpI')!;
+  expect(signalDisplayDistance(network, independent)).toBe(
+    independent.position.distance,
+  );
 });

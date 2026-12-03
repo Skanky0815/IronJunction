@@ -6,7 +6,7 @@ import { trackBlocks } from '../simulation/blocks';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
 import { drawBlocks } from './blocks';
-import { signalPoint, signalHeadPoint } from './signals';
+import { signalHeadPoint } from './signals';
 import { curve, drawTongues } from './tracks/trackwork';
 import { drawWireRuns } from './wires';
 import type { wireRuns } from './wires';
@@ -72,11 +72,7 @@ function leverTargetPoint(
     lever.kind === 'switch'
       ? s.network.switches.find((sw) => sw.id === lever.id)
       : null;
-  if (target) {
-    if (target.kind === 'ground') return signalHeadPoint(s.network, target);
-    const p = signalPoint(s.network, target);
-    return { x: p.x, y: p.y - (target.kind === 'semaphore' ? 4 : 3) };
-  }
+  if (target) return signalHeadPoint(s.network, target);
   if (!turnout) return null;
   const point = s.network.nodes[turnout.nodeId].point;
   return { x: point.x, y: point.y - 5 };

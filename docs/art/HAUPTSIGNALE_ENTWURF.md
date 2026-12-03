@@ -1,6 +1,6 @@
 # Hauptsignale – preußischer Baukasten
 
-Der Nutzer hat den Entwurf zur Übernahme in die Spielwelt freigegeben. Spiel, gemeinsames Lab und Handbuch verwenden dieselben Bauteile und Flügelstellungen. Hauptsignale stehen wie die Tafeln und Sperrsignale am Schotterrand; Signallängspositionen und sämtliche Betriebsfreigaben bleiben unverändert. Auswahl und Stellwerksmarkierung folgen dem projizierten oberen Flügelpivot.
+Der Nutzer hat den Entwurf zur Übernahme in die Spielwelt freigegeben. Spiel, gemeinsames Lab und Handbuch verwenden dieselben Bauteile und Flügelstellungen. Hauptsignale stehen wie die Tafeln und Sperrsignale am Schotterrand; Betriebliche Signallängspositionen und sämtliche Betriebsfreigaben bleiben unverändert. Zugehörige Sperrsignale stehen in der Darstellung einen Meter vor dem Hauptsignal; dieselben grafischen Anker bestimmen Auswahl, Hervorhebung und Drahtzüge. Auswahl und Stellwerksmarkierung folgen dem projizierten oberen Flügelpivot.
 
 ## Abnahmeansicht
 

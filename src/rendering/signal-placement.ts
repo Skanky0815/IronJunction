@@ -4,10 +4,35 @@ import { boardDisplayYaw } from './static-board-model';
 import type { Network, Signal } from '../shared/types';
 import { offsetSample } from '../simulation/geometry';
 import { groundSignalVariant, groundSignalHead } from './ground-signal-model';
+export const COMBINED_SIGNAL_GAP = 1;
+export function signalDisplayDistance(n: Network, s: Signal) {
+  const main =
+    s.kind === 'ground' && s.trainControlledBy
+      ? n.signals.find(
+          (candidate) =>
+            candidate.id === s.trainControlledBy &&
+            candidate.kind === 'semaphore',
+        )
+      : undefined;
+  if (
+    !main ||
+    main.position.edgeId !== s.position.edgeId ||
+    main.position.direction !== s.position.direction
+  )
+    return s.position.distance;
+  const length = n.edges[s.position.edgeId].geometry.length;
+  return Math.max(
+    0,
+    Math.min(
+      length,
+      main.position.distance - s.position.direction * COMBINED_SIGNAL_GAP,
+    ),
+  );
+}
 export function signalPoint(n: Network, s: Signal) {
   return offsetSample(
     n.edges[s.position.edgeId].geometry,
-    s.position.distance,
+    signalDisplayDistance(n, s),
     (s.kind === 'distant' ? 4 : TRACK_BED_WIDTH / 2) * s.position.direction,
   );
 }
