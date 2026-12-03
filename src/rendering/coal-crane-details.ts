@@ -6,8 +6,8 @@ import {
   tipPoint,
 } from './coal-bunker-geometry';
 type Shapes = Part['shapes'];
-const IRON = 0x46584e,
-  EDGE = 0x7d8675;
+const IRON = 0x50534f,
+  EDGE = 0xaaa593;
 function wheel(center: Vec3, radius: number, axis: 'x' | 'y'): Shapes {
   const p = (a: number) =>
     point(
@@ -16,7 +16,7 @@ function wheel(center: Vec3, radius: number, axis: 'x' | 'y'): Shapes {
       center.z + radius * Math.sin(a),
     );
   const parts: Shapes = Array.from({ length: 16 }, (_, i) =>
-    tube(p((i * Math.PI) / 8), p(((i + 1) * Math.PI) / 8), 0.025, EDGE, 'iron'),
+    tube(p((i * Math.PI) / 8), p(((i + 1) * Math.PI) / 8), 0.025, EDGE),
   );
   for (let i = 0; i < 4; i++)
     parts.push(tube(center, p((i * Math.PI) / 2), 0.014, IRON, 'iron'));
@@ -27,7 +27,6 @@ function wheel(center: Vec3, radius: number, axis: 'x' | 'y'): Shapes {
       point(center.x + delta.x, center.y + delta.y, center.z),
       radius * 0.28,
       EDGE,
-      'iron',
     ),
   );
   return parts;
@@ -36,7 +35,7 @@ export function mastDetails(): Shapes {
   return [
     box(-0.15, -0.15, 0, 0.3, 0.3, 0.1, IRON, 'iron'),
     ...[0.2, 1.4, 2.5, 3.8].map((z) =>
-      tube(point(0, 0, z), point(0, 0, z + 0.055), 0.165, EDGE, 'iron'),
+      tube(point(0, 0, z), point(0, 0, z + 0.055), 0.165, EDGE),
     ),
     tube(point(-0.34, 0, 0.05), point(0.15, 0, 0.05), 0.14, IRON, 'iron'),
     ...wheel(point(-0.38, 0, 0.05), 0.27, 'x'),
@@ -47,7 +46,7 @@ export function mastDetails(): Shapes {
 export function winchCrank(turn: number): Shapes {
   const end = point(-0.44, Math.cos(turn) * 0.23, 0.05 + Math.sin(turn) * 0.23);
   return [
-    tube(point(-0.44, 0, 0.05), end, 0.025, EDGE, 'iron'),
+    tube(point(-0.44, 0, 0.05), end, 0.025, EDGE),
     tube(end, point(-0.63, end.y, end.z), 0.045, 0x8d6d43, 'timber'),
   ];
 }
@@ -58,9 +57,7 @@ export function jibDetails(reach: number): Shapes {
   ];
   shapes.push(...jibWeb(reach));
   for (const x of [0, 1.2, 2.4, 3.6])
-    shapes.push(
-      tube(point(x, -0.15, 0), point(x, 0.15, 0), 0.025, EDGE, 'iron'),
-    );
+    shapes.push(tube(point(x, -0.15, 0), point(x, 0.15, 0), 0.025, EDGE));
   shapes.push(box(-0.2, -0.25, -0.13, 0.4, 0.5, 0.26, IRON, 'iron'));
   shapes.push(
     tube(
@@ -81,7 +78,7 @@ export function huntDetails(tilt: number): Shapes {
   const shapes: Shapes = [];
   for (const y of [-0.4, 0.4]) {
     shapes.push(
-      tube(p(-0.55, y, -0.1), p(0.55, y, -0.1), 0.023, EDGE, 'iron'),
+      tube(p(-0.55, y, -0.1), p(0.55, y, -0.1), 0.023, EDGE),
       tube(p(0, y, 0), p(0, y, -0.15), 0.026, IRON, 'iron'),
     );
     for (const x of [-0.35, 0, 0.35])
@@ -90,7 +87,7 @@ export function huntDetails(tilt: number): Shapes {
       );
   }
   for (const x of [-0.55, 0.55])
-    shapes.push(tube(p(x, -0.4, -0.1), p(x, 0.4, -0.1), 0.023, EDGE, 'iron'));
+    shapes.push(tube(p(x, -0.4, -0.1), p(x, 0.4, -0.1), 0.023, EDGE));
   for (const x of [-0.32, 0.32])
     shapes.push(
       tube(p(x, -0.44, -0.74), p(x, 0.44, -0.74), 0.028, IRON, 'iron'),
@@ -112,7 +109,6 @@ function jibWeb(reach: number): Shapes {
           point(x + 0.6, y, -0.7 + (0.7 * (x + 1.8)) / (reach + 1.2)),
           0.022,
           EDGE,
-          'iron',
         ),
       );
   }

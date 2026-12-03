@@ -1,3 +1,4 @@
+import type { MaterialPalette } from '../rendering/coal-materials';
 import type { PlacedPart } from '../rendering/modular/assembly';
 import type { CoalFrame } from '../rendering/coal-bunker-state';
 import { Graphics } from 'pixi.js';
@@ -66,16 +67,14 @@ export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
     head = new Graphics(),
     marks = new Graphics();
   const overhead = ['jib', 'rope', 'hunt'];
-  paintCraneParts(
+  paintCoalParts(
     base,
     parts.filter((p) => !overhead.includes(p.id)),
-    true,
     view.coalMaterials,
   );
-  paintCraneParts(
+  paintCoalParts(
     head,
     parts.filter((p) => overhead.includes(p.id)),
-    true,
     view.coalMaterials,
   );
   coalDetails(head, marks, parts, frame, a.angle, state.anchors);
@@ -112,4 +111,12 @@ function coalDetails(
       marks.circle(p.x, p.y, 0.1).stroke({ color: 0x4f8190, width: 0.03 });
     }
   }
+}
+
+function paintCoalParts(
+  g: Graphics,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  paintCraneParts(g, parts, true, materials, true);
 }

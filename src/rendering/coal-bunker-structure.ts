@@ -2,8 +2,8 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { coalBox as box, coalTube as tube } from './coal-bunker-geometry';
 type Shapes = Part['shapes'];
-const WOOD = 0x6d5b42,
-  IRON = 0x46534a;
+const WOOD = 0x827760,
+  IRON = 0x50534f;
 function wall(x: number, y: number, w: number, d: number): Shapes {
   const shapes: Shapes = [];
   for (let row = 0; row < 6; row++)

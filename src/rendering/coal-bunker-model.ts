@@ -21,7 +21,7 @@ import {
 } from './coal-bunker-geometry';
 import type { CoalFrame } from './coal-bunker-state';
 export const COAL_CRANE_REACH = 4.2;
-const IRON = 0x46584e;
+const IRON = 0x50534f;
 function bunkerParts(fill: number): Part[] {
   return [
     BANSEN,

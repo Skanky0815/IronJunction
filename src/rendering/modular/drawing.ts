@@ -1,3 +1,4 @@
+import { paintedLight, paintFaceRim } from './painted-finish';
 import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
 import type { Face } from './mesh';
@@ -10,6 +11,7 @@ export function paintAssemblyParts(
   parts: PlacedPart[],
   detailed = true,
   materials: MaterialPalette = {},
+  painted = false,
 ) {
   g.clear();
   const geometry = detailed
@@ -26,17 +28,23 @@ export function paintAssemblyParts(
       return [q.x, q.y];
     });
     g.poly(flat);
-    fillFace(g, face, materials);
+    fillFace(g, face, materials, painted);
+    if (painted) paintFaceRim(g, face, flat);
   }
 }
 
-function fillFace(g: Graphics, face: Face, materials: MaterialPalette) {
+function fillFace(
+  g: Graphics,
+  face: Face,
+  materials: MaterialPalette,
+  painted: boolean,
+) {
+  const light = painted ? paintedLight(face) : face.light;
   const texture = face.material ? materials[face.material] : null;
-  if (!texture || !face.mapping)
-    return g.fill(litColor(face.color, face.light));
+  if (!texture || !face.mapping) return g.fill(litColor(face.color, light));
   return g.fill({
     texture,
-    color: litColor(0xffffff, face.light),
+    color: litColor(0xffffff, light),
     textureSpace: 'global',
     matrix: materialMatrix(
       face.mapping,

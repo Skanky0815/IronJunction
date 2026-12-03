@@ -6,6 +6,8 @@ export type Face = {
   points: Vec3[];
   color: number;
   light: number;
+  normal: Vec3;
+  outlined?: boolean;
   depth: number;
   material?: MaterialKind;
   mapping?: MaterialFrame | null;
@@ -35,6 +37,7 @@ function face(
     points,
     color,
     light,
+    normal: n,
     depth,
     material,
     mapping: material ? materialFrame(local, part) : null,
@@ -87,7 +90,10 @@ function boxFaces(shape: Box, part: PlacedPart) {
     [p(1, 1, 0), p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)],
     [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
     [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
-  ].map((points) => face(points, part, color, shape.material));
+  ].map((points) => ({
+    ...face(points, part, color, shape.material),
+    outlined: true,
+  }));
 }
 
 export function assemblyFaces(parts: PlacedPart[]) {
