@@ -1,8 +1,15 @@
-import type { GameState, Network, ThroughTraffic } from '../shared/types';
+import type {
+  GameState,
+  Network,
+  ThroughServiceId,
+  ThroughTraffic,
+} from '../shared/types';
+import { serviceEntry, serviceExit } from './service-portals';
+import { neighbourOf } from './neighbours';
 import {
-  entryPortal,
   exitGoal as portalExitGoal,
   exitPortal,
+  portalById,
   travelOf,
 } from './portals';
 import { homeEdgeOf, homeSignalOf, lineEdgesFrom } from './line-blocks';
@@ -13,16 +20,18 @@ type Direction = ThroughTraffic['direction'];
 
 export const OVERTAKING_TRACKS = ['g2', 'g3', 'g4'];
 
-export function entrySide(network: Network, direction: Direction) {
-  return entryPortal(network, travelOf(direction)).id;
+type Service = ThroughServiceId;
+
+export function entrySide(network: Network, service: Service, d: Direction) {
+  return serviceEntry(network, service, travelOf(d)).id;
 }
 
-export function exitSide(network: Network, direction: Direction) {
-  return exitPortal(network, travelOf(direction)).id;
+export function exitSide(network: Network, service: Service, d: Direction) {
+  return serviceExit(network, service, travelOf(d)).id;
 }
 
-export function homeSignalId(network: Network, direction: Direction) {
-  return homeSignalOf(entryPortal(network, travelOf(direction)));
+export function homeSignalId(network: Network, service: Service, d: Direction) {
+  return homeSignalOf(serviceEntry(network, service, travelOf(d)));
 }
 
 type Lines = {
@@ -110,6 +119,37 @@ export function sidingStop(s: GameState, siding: string, direction: Direction) {
   return signal.position.distance - travel * SIGNAL_STOP_DISTANCE;
 }
 
-export function exitGoal(s: GameState, direction: Direction) {
-  return portalExitGoal(s.network, exitPortal(s.network, travelOf(direction)));
+export function exitGoal(s: GameState, service: Service, d: Direction) {
+  return portalExitGoal(
+    s.network,
+    serviceExit(s.network, service, travelOf(d)),
+  );
+}
+
+export function throughDestination(
+  s: GameState,
+  service: Service,
+  t: ThroughTraffic,
+) {
+  const portal = portalById(
+    s.network,
+    exitSide(s.network, service, t.direction),
+  );
+  return neighbourOf(s.network, portal.lineId).name;
+}
+
+export function throughHomeStop(
+  s: GameState,
+  service: Service,
+  t: ThroughTraffic,
+) {
+  const signal = s.network.signals.find(
+    (sig) => sig.id === homeSignalId(s.network, service, t.direction),
+  )!;
+  return {
+    edgeId: signal.position.edgeId,
+    distance:
+      signal.position.distance -
+      signal.position.direction * SIGNAL_STOP_DISTANCE,
+  };
 }

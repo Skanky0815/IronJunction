@@ -4,7 +4,8 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { locate, occupancy } from './track';
 import { stopBoard } from './stop-markers';
-import { atExit, entryPortal, exitGoal } from './portals';
+import { atExit, exitGoal } from './portals';
+import { serviceEntry } from './service-portals';
 import { homeSignalOf } from './line-blocks';
 import { trainLabel } from './train-numbers';
 import { announceDeparture, recordArrival, recordDeparture } from './timetable';
@@ -38,7 +39,7 @@ function deliveryStop(s: GameState): number {
   return stopBoard(s.network, 'g4', -1, ['stop'])!.position.distance;
 }
 export function transferPortal(s: GameState) {
-  return entryPortal(s.network, 'west');
+  return serviceEntry(s.network, 'freight', 'west');
 }
 function leaveTransfer(s: GameState, c: Consist, mode: 'train' | 'shunt') {
   const goal = exitGoal(s.network, transferPortal(s));

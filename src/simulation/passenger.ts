@@ -19,16 +19,9 @@ import {
 import { locate } from './track';
 import { exchangeMail, PASSENGER_POST } from './passenger-post';
 import { stopBoard } from './stop-markers';
-import {
-  atExit,
-  entryPortal,
-  exitGoal,
-  exitPortal,
-  offstageAt,
-  portalById,
-  travelOf,
-} from './portals';
+import { atExit, exitGoal, offstageAt, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
+import { serviceEntry, serviceExit } from './service-portals';
 import { neighbourOf } from './neighbours';
 import {
   approachSignal,
@@ -73,7 +66,7 @@ function createPassengerTrain(
   });
   s.consists.push({
     id: 'personenzug',
-    ...offstageAt(entryPortal(s.network, 'west')),
+    ...offstageAt(serviceEntry(s.network, 'passenger', 'west')),
     movementMode: 'train',
     vehicleIds: [locomotive.id, ...PASSENGER_COACHES, PASSENGER_POST],
     target: null,
@@ -153,7 +146,7 @@ function passengerCooledDown(p: Passenger, dt: number) {
 function destinationOf(s: GameState, p: Passenger) {
   return neighbourOf(
     s.network,
-    exitPortal(s.network, travelOf(p.direction)).lineId,
+    serviceExit(s.network, 'passenger', travelOf(p.direction)).lineId,
   ).name;
 }
 function announcePassenger(s: GameState, p: Passenger, c: Consist) {
@@ -165,7 +158,7 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
   announcePassenger(s, p, c);
-  const side = entryPortal(s.network, travelOf(p.direction)).id;
+  const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
   const reason = precedenceReason(s, 'passenger');
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
@@ -222,7 +215,9 @@ function approachHomeSignal(
   c: Consist,
   front: Front,
 ) {
-  const home = homeSignalOf(entryPortal(s.network, travelOf(p.direction)));
+  const home = homeSignalOf(
+    serviceEntry(s.network, 'passenger', travelOf(p.direction)),
+  );
   const signal = s.network.signals.find((sig) => sig.id === home)!;
   const before =
     signal.position.distance - signal.position.direction * SIGNAL_STOP_DISTANCE;
@@ -257,7 +252,7 @@ function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   c.status = 'Außerhalb · nächste Personenzugfahrt';
 }
 function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
-  const portal = exitPortal(s.network, travelOf(p.direction));
+  const portal = serviceExit(s.network, 'passenger', travelOf(p.direction));
   const goal = exitGoal(s.network, portal);
   if (!atExit(s.network, portal, front)) {
     dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train');

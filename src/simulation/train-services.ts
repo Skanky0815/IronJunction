@@ -21,6 +21,7 @@ export type ServiceLine = {
   category: TrainCategory;
   numberBase: number;
   runIn: { west: number; east: number };
+  ends: { west: string; east: string };
   dwell: number | null;
   owner: string;
   destination: string;
@@ -32,6 +33,7 @@ export const serviceLines = {
     category: 'P',
     numberBase: 800,
     runIn: { west: 300, east: 150 },
+    ends: { west: 'west', east: 'east' },
     dwell: 120,
     owner: 'Personenverkehr',
     destination: 'Falkenried',
@@ -45,6 +47,7 @@ export const serviceLines = {
     category: 'Üb',
     numberBase: 44000,
     runIn: { west: 300, east: 300 },
+    ends: { west: 'west', east: 'east' },
     dwell: null,
     owner: 'Streckendienst Lindenau',
     destination: 'Falkenried · Übergabe III',
@@ -58,6 +61,7 @@ export const serviceLines = {
     category: 'D',
     numberBase: 100,
     runIn: { west: 240, east: 240 },
+    ends: { west: 'west', east: 'east' },
     dwell: 0,
     owner: 'Schnellzugdienst',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',
@@ -71,6 +75,7 @@ export const serviceLines = {
     category: 'Dg',
     numberBase: 6700,
     runIn: { west: 360, east: 360 },
+    ends: { west: 'west', east: 'east' },
     dwell: 0,
     owner: 'Durchgangsgüterverkehr',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',
@@ -84,6 +89,7 @@ export const serviceLines = {
     category: 'Msdz',
     numberBase: 30100,
     runIn: { west: 300, east: 300 },
+    ends: { west: 'west', east: 'east' },
     dwell: 0,
     owner: 'Militärverwaltung',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',

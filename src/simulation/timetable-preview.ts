@@ -6,7 +6,7 @@ import type {
   TrainCategory,
   TravelDirection,
 } from '../shared/types';
-import { exitPortal } from './portals';
+import { serviceExit } from './service-portals';
 import { neighbourOf } from './neighbours';
 import { serviceLines } from './train-services';
 
@@ -44,7 +44,8 @@ function plannedRun(
     number: 0,
     due,
     heading,
-    to: neighbourOf(s.network, exitPortal(s.network, heading).lineId).name,
+    to: neighbourOf(s.network, serviceExit(s.network, service, heading).lineId)
+      .name,
     plannedArrival,
     plannedDeparture: line.dwell === null ? null : plannedArrival + line.dwell,
   };
