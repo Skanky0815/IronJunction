@@ -160,8 +160,14 @@ test('G8.1 waits at the closed main signal N and enters after permission', async
   );
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-train-numbers',
+    '',
+  );
+  await page.keyboard.down('Shift');
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-train-numbers',
     'Üb 44002',
   );
+  await page.keyboard.up('Shift');
   await selectVehicle(page, G81, 14);
   await expect(page.getByTestId('train-run')).toHaveText('Üb 44002');
   await expect(page.getByTestId('train-run')).toHaveAttribute(

@@ -47,15 +47,16 @@ export function drawTrainNumbers(
   pool: DisplayPool<Container>,
 ) {
   const labels: string[] = [];
-  for (const c of visibleTrains(frame)) {
-    const head = poses.find((p) => p.id === c.vehicleIds[0]);
-    if (!head) continue;
-    const label = trainLabel(c.train);
-    const plate = pool.take(c.id, label, () => trainPlate(label));
-    plate.scale.set(1 / frame.scale);
-    plate.position.set(head.x, head.y - 14 / frame.scale);
-    labels.push(label);
-  }
+  if (frame.props.showNumbers)
+    for (const c of visibleTrains(frame)) {
+      const head = poses.find((p) => p.id === c.vehicleIds[0]);
+      if (!head) continue;
+      const label = trainLabel(c.train);
+      const plate = pool.take(c.id, label, () => trainPlate(label));
+      plate.scale.set(1 / frame.scale);
+      plate.position.set(head.x, head.y - 14 / frame.scale);
+      labels.push(label);
+    }
   frame.element.dataset.trainNumbers = labels.join(',');
 }
 

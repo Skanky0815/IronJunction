@@ -49,7 +49,11 @@ export function WorldView(props: WorldViewProps) {
       data-testid="world-map"
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
-      <BuildingNameplates state={props.state} layer={plateLayer} />
+      <BuildingNameplates
+        state={props.state}
+        layer={plateLayer}
+        visible={props.showNumbers}
+      />
       <TrackNameplates
         visible={props.showTrackNames || props.showNumbers}
         layer={trackPlateLayer}
@@ -66,9 +70,15 @@ export function WorldView(props: WorldViewProps) {
 function BuildingNameplates(props: {
   state: GameState;
   layer: RefObject<HTMLDivElement | null>;
+  visible: boolean;
 }) {
   return (
-    <div className="building-nameplates" ref={props.layer} aria-hidden="true">
+    <div
+      className="building-nameplates"
+      ref={props.layer}
+      aria-hidden="true"
+      style={{ visibility: props.visible ? undefined : 'hidden' }}
+    >
       {props.state.network.interlockings.map((box) => (
         <span
           key={box.id}

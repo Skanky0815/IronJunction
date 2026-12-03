@@ -1,6 +1,7 @@
 import type { Network } from '../shared/types';
 import { interlockingConfiguration } from './interlocking-system';
 import { trackBlocks } from './blocks';
+import { sample } from './geometry';
 import type { BlockRange, TrackBlock } from './blocks';
 
 const EPS = 1e-6;
@@ -21,6 +22,19 @@ function touches(a: BlockRange, b: BlockRange) {
   );
 }
 
+function westX(network: Network, block: TrackBlock) {
+  return Math.min(
+    ...block.ranges.map(
+      (r) => sample(network.edges[r.edgeId].geometry, (r.low + r.high) / 2).x,
+    ),
+  );
+}
+
+function westToEast(network: Network, blocks: TrackBlock[]) {
+  const x = new Map(blocks.map((b) => [b.id, westX(network, b)]));
+  return blocks.toSorted((a, b) => x.get(a.id)! - x.get(b.id)!);
+}
+
 export function interlockingBlocks(network: Network, interlockingId: string) {
   const config = interlockingConfiguration(network, interlockingId);
   if (!config) return null;
@@ -39,5 +53,5 @@ export function interlockingBlocks(network: Network, interlockingId: string) {
             switchRanges.some((s) => touches(r, s)),
         ),
   );
-  return { all, local };
+  return { all, local: westToEast(network, local) };
 }

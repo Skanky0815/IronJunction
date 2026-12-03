@@ -44,7 +44,9 @@ function sameFrame(a: FrameKey | null, b: FrameKey) {
   );
 }
 
-function publishOverlayFlags(element: HTMLDivElement, p: WorldViewProps) {
+function publishOverlayFlags(ctx: WorldContext, p: WorldViewProps) {
+  const { element } = ctx;
+  ctx.layers.labels.renderable = p.showNumbers;
   element.dataset.routesHighlighted = String(p.showRoutes);
   element.dataset.signalsHighlighted = String(p.showSignals);
   element.dataset.trackNamesVisible = String(p.showTrackNames || p.showNumbers);
@@ -68,7 +70,7 @@ export function createFrameRenderer(
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
     element.dataset.renderInterpolated = String(s !== props.state);
-    publishOverlayFlags(element, props);
+    publishOverlayFlags(ctx, props);
     const key = {
       ...props,
       state: s,

@@ -52,7 +52,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, neun stell
 - Auf der Karte lassen sich Fahrzeuge, Signale, Weichen und Stellwerksgebäude anklicken; Gleise selbst sind nicht auswählbar. Beim Setzen eines Fahrziels wird weiterhin das angeklickte Gleis angefahren.
 - Die Karte behält beim Öffnen und Schließen der Stellwerkleiste ihre Position und ihren Zoom; ein Stellwerksreiter springt zu seinem Stellwerk.
 - Gleisnamen und weiße Gebäudeschilder verwenden normale Schrift mit fester Bildschirmgröße. Gleisnamen bleiben abschaltbar und überdecken sich auch in der Übersicht nicht.
-- Solange **Shift** gedrückt ist, zeigt die Karte Gleisnamen (auch wenn sie in den Optionen abgeschaltet sind), Zugnummern und die Nummern aller Lokomotiven und Wagen. Loslassen, ein Wechsel in ein anderes Fenster oder einen anderen Tab blendet sie wieder aus. In Eingabe- und Auswahlfeldern wirkt Shift nicht; Tastenkürzel funktionieren mit gehaltenem Shift weiter.
+- Beschriftungen erscheinen nur, solange **Shift** gedrückt ist: Gleisnamen, Namen von Orten, Anschlüssen und Stellwerken, Zugnummern und die Nummern aller Lokomotiven und Wagen. Gleisnamen lassen sich unter Optionen zusätzlich dauerhaft einschalten. Loslassen, ein Wechsel in ein anderes Fenster oder einen anderen Tab blendet sie wieder aus. In Eingabe- und Auswahlfeldern wirkt Shift nicht; Tastenkürzel funktionieren mit gehaltenem Shift weiter.
 
 ### Kopfzeile
 

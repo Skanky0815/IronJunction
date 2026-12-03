@@ -67,7 +67,7 @@ Die Leiste öffnest du über **Stellwerke** in der oberen Navigation oder durch 
 
 Von links nach rechts:
 
-1. **Kopfzeile**: Stellwerksname, Reiter, die Lampenreihe **Freimeldung** (ein Lämpchen je Block, siehe [Blöcke](#blöcke-und-gleisfreimeldung)), in Bw und Ai zusätzlich das **Streckenblockfeld**. Hat eine Fahrt eine Fahrzeugfahrstraße im Bereich dieses Stellwerks, erscheint rechts ein kompakter Eintrag mit Ziel und Auflöseknopf.
+1. **Kopfzeile**: Stellwerksname, Reiter, die Lampenreihe **Freimeldung** (ein Lämpchen je eigenem Block von West nach Ost; zu einem Stellwerk gehören Blöcke mit einem seiner Signale oder an einer seiner Weichen, siehe [Blöcke](#blöcke-und-gleisfreimeldung)), in Bw und Ai zusätzlich das **Streckenblockfeld**. Hat eine Fahrt eine Fahrzeugfahrstraße im Bereich dieses Stellwerks, erscheint rechts ein kompakter Eintrag mit Ziel und Auflöseknopf.
 2. **Weichenhebel** (blaue Griffe) mit Lage (+/−), Zustand und kleinem Weichenbild.
 3. **Signalhebel** (rote Griffe) mit Zustandstext und darunter dem aktuellen Signalbild (Hp 0, Hp 1, Hp 2, 14, 14a). Ein Klick auf das Signalbild öffnet die Signalansicht mit großer Darstellung.
 4. **Fahrstraßenschalter** in zwei Reihen, beschriftet mit **Startsignal – Ziel** (z. B. A – Gl1, N – F) und ihrem Zustand.

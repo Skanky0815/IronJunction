@@ -252,24 +252,31 @@ test('map toggle switches hide overlays without releasing routes or changing the
   for (const [name, attribute] of [
     ['Fahrstraßen bei Hover hervorheben', 'data-routes-highlighted'],
     ['Signale und Weichen bei Hover hervorheben', 'data-signals-highlighted'],
-    ['Gleisnamen anzeigen', 'data-track-names-visible'],
   ]) {
     const toggle = page.getByRole('switch', { name, exact: true });
     await expect(toggle).toBeChecked();
     await toggle.click();
     await expect(toggle).not.toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'false');
-    if (name === 'Gleisnamen anzeigen')
-      await expect(page.locator('.track-nameplates')).toBeHidden();
     await expect(page.getByTestId('prepared-route')).toContainText(
       'A/SpW – Gl1',
     );
     await toggle.click();
     await expect(toggle).toBeChecked();
     await expect(map).toHaveAttribute(attribute, 'true');
-    if (name === 'Gleisnamen anzeigen')
-      await expect(page.locator('.track-nameplates')).toBeVisible();
   }
+  const names = page.getByRole('switch', {
+    name: 'Gleisnamen anzeigen',
+    exact: true,
+  });
+  await expect(names).not.toBeChecked();
+  await expect(map).toHaveAttribute('data-track-names-visible', 'false');
+  await expect(page.locator('.track-nameplates')).toBeHidden();
+  await names.click();
+  await expect(map).toHaveAttribute('data-track-names-visible', 'true');
+  await expect(page.locator('.track-nameplates')).toBeVisible();
+  await names.click();
+  await expect(map).toHaveAttribute('data-track-names-visible', 'false');
   const blocks = page.getByRole('switch', {
     name: 'Blockabschnitte und Signalmarker anzeigen',
     exact: true,

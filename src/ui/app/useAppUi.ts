@@ -13,7 +13,7 @@ export type OrdersTab = 'transports' | 'wagons';
 function useViewOptions() {
   const [showRoutes, setShowRoutes] = useState(true),
     [showSignals, setShowSignals] = useState(true),
-    [showTrackNames, setShowTrackNames] = useState(true),
+    [showTrackNames, setShowTrackNames] = useState(false),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [showBlocks, setShowBlocks] = useState(false),
     [showJourneyTargets, setShowJourneyTargets] = useState(true);
