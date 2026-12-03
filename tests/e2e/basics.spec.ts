@@ -454,6 +454,8 @@ test('vehicle catalog dialog shows groups, details and brake cab variants', asyn
   await dialog.getByRole('button', { name: /^P 10/ }).click();
   await expect(detail).toContainText('1922 (nach 1920)');
   await expect(detail).toContainText('nur im Katalog');
+  await expect(detail).toContainText('Kaufpreis');
+  await expect(detail).toContainText('je Betriebstag');
   await dialog.getByRole('tab', { name: 'Wagen · Güter' }).click();
   await dialog.getByRole('button', { name: /^Ommk/ }).click();
   await expect(detail).toContainText('9,1 m');
@@ -487,8 +489,8 @@ test('main navigation leads with timetable and orders and opens options and hand
     'Aufträge',
     'Stellwerke',
     'Betriebe',
+    'Kasse 25.000 M',
     'Fahrzeuge 7',
-    'Katalog',
   ]);
   await expect(page.getByLabel('Betriebsstelle Falkenried')).toContainText(
     'Rangierbahnhof',

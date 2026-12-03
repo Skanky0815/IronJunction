@@ -1,3 +1,4 @@
+import { costFacts } from '../ledger/format';
 import {
   cabVariant,
   wagonClasses,
@@ -49,6 +50,7 @@ function facts(
     ['Waren im Spiel', gameUse(c)],
   ];
   if (cab) rows.push(['Bremserhaus', cab]);
+  rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }
 

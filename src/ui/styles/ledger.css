@@ -1,0 +1,214 @@
+.cashbook {
+  padding: 12px 20px 20px;
+  font-size: var(--fs-lg);
+}
+.cashbook .tabs {
+  margin-bottom: 12px;
+}
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-table caption {
+  margin-bottom: 6px;
+  text-align: left;
+  font-size: var(--fs-base);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ledger-table th,
+.ledger-table td {
+  padding: 5px 8px 5px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--surface-5);
+}
+.ledger-table thead th {
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.ledger-table tbody th {
+  font-weight: 500;
+}
+.ledger-table tfoot th,
+.ledger-table tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+.ledger-table .amount {
+  text-align: right;
+  white-space: nowrap;
+}
+.ledger-table.journal td:first-child {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.ledger-table .income td:nth-child(3) {
+  color: var(--green-700);
+}
+.ledger-table .expense td:nth-child(4) {
+  color: var(--rust-700);
+}
+.ledger-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ledger-figure {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.ledger-figure small {
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+}
+.ledger-figure b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-figure.income b {
+  color: var(--green-700);
+}
+.ledger-figure.expense b,
+.ledger-figure.negative b {
+  color: var(--rust-700);
+}
+.ledger-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.coal-supply section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-2);
+}
+.coal-supply h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-xl);
+}
+.coal-supply .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.coal-deliveries {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.nav-count.negative {
+  background: var(--rust-100);
+  color: var(--rust-700);
+}
+.ledger-chart {
+  margin: 0 0 18px;
+}
+.ledger-chart figcaption {
+  margin-bottom: 4px;
+  font-size: var(--fs-base);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ledger-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 4px;
+  font-size: var(--fs-base);
+  color: var(--text-strong);
+}
+.ledger-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ledger-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+}
+.ledger-legend i.income,
+.ledger-bar.income {
+  background: var(--chart-income);
+  fill: var(--chart-income);
+}
+.ledger-legend i.expense,
+.ledger-bar.expense {
+  background: var(--chart-expense);
+  fill: var(--chart-expense);
+}
+.ledger-plot {
+  position: relative;
+}
+.ledger-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ledger-grid line {
+  stroke: var(--surface-5);
+  stroke-width: 1;
+}
+.ledger-grid text,
+.ledger-tick {
+  font-size: 10px;
+  fill: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ledger-hit {
+  fill: transparent;
+}
+.ledger-hit:hover {
+  fill: var(--surface-3);
+}
+.ledger-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  font-size: var(--fs-base);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ledger-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.ledger-chart-head .ledger-legend {
+  margin-bottom: 0;
+}
+.ledger-range {
+  display: inline-flex;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.ledger-range button {
+  padding: 3px 10px;
+  border: 0;
+  background: var(--surface-1);
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ledger-range button[aria-pressed='true'] {
+  background: var(--green-800);
+  color: var(--surface-1);
+}

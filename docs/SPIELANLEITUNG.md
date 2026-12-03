@@ -16,6 +16,7 @@ Der aktuelle Stand ist ein spielbarer Prototyp. Die Bedienung der Stellwerke im 
 - [G8.1-Übergabezug](#g81-übergabezug)
 - [Personenverkehr mit der T11](#personenverkehr-mit-der-t11)
 - [Durchgangsverkehr und Überholungen](#durchgangsverkehr-und-überholungen)
+- [Kassenbuch](#kassenbuch)
 - [Zeit, Protokoll und Spielstände](#zeit-protokoll-und-spielstände)
 
 ## Bahnhof Falkenried
@@ -57,7 +58,7 @@ Der vorbereitete Bahnhof **Falkenried** enthält vier Bahnhofsgleise, zehn stell
 
 ### Kopfzeile
 
-Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, die als große Dialoge über der Karte öffnen (Kopfzeile bleibt bedienbar), danach folgen **Stellwerke**, **Betriebe**, **Fahrzeuge** und **Katalog**. Rechts stehen Uhr und Tempo, Protokoll, das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); beide öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor. Ohne Auswahl ist die rechte Seitenleiste ausgeblendet und die Karte nutzt die ganze Breite; ein Klick auf eine freie Kartenstelle hebt die Auswahl auf. **Fahrzeuge** öffnet die Seitenleiste mit dem Fahrzeugpark auch ohne Auswahl.
+Beim Spielstart öffnet das Handbuch mit dem Kapitel „Erste Schritte“; das lässt sich dort abschalten. Neben dem Logo steht der Name der Betriebsstelle (Falkenried · Rangierbahnhof). Die Hauptnavigation beginnt mit den hervorgehobenen Arbeitsbereichen **Fahrplan** und **Aufträge**, die als große Dialoge über der Karte öffnen (Kopfzeile bleibt bedienbar), danach folgen **Stellwerke**, **Betriebe**, **Kasse** mit dem aktuellen Kassenbestand und **Fahrzeuge**. Rechts stehen Uhr und Tempo, Protokoll, der **Katalog** (Bücherreihe), das **Handbuch** (Buchsymbol) und ganz rechts die **Optionen** (Reglersymbol); sie öffnen als Dialog. Ein Klick auf ein Element der Karte zeigt es rechts im Inspektor. Ohne Auswahl ist die rechte Seitenleiste ausgeblendet und die Karte nutzt die ganze Breite; ein Klick auf eine freie Kartenstelle hebt die Auswahl auf. **Fahrzeuge** öffnet die Seitenleiste mit dem Fahrzeugpark auch ohne Auswahl.
 
 ### Optionen
 
@@ -228,7 +229,7 @@ Abgefahrene Fahrzeuge und Aufträge bleiben im Archiv erhalten; Fahrzeugidentit�
 
 ### Fahrzeugkatalog
 
-**Katalog** in der Kopfzeile öffnet den Fahrzeugkatalog mit den Reitern Loks · S (Schnellzugloks), Loks · P (Personenzugloks), Loks · G (Güterzugloks), Loks · T (Tenderloks), Wagen · Güter und Wagen · Person. Er umfasst alle preußischen Lokgattungen von 1880 bis 1920 und als Zugabe die erst ab 1922 gebauten P 10 und T 20; im Betrieb einsetzen lassen sich davon T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8. Je Bauart zeigt er Seitenansicht, einen kurzen Infotext und die technischen Daten. Das Suchfeld rechts neben den Reitern durchsucht alle Gruppen nach Gattungszeichen und Namen. Der Dialog hat eine feste Größe; lange Listen scrollen. Gibt es eine Bauart mit und ohne Bremserhaus, wechselst du die Variante über den Umschalter. Werte ohne Beleg sind als „Annahme“ gekennzeichnet. Bauarten ohne Kartenbild werden vorerst vereinfacht gezeichnet.
+Das Bücherreihen-Symbol **Katalog** in der Kopfzeile öffnet den Fahrzeugkatalog mit den Reitern Loks · S (Schnellzugloks), Loks · P (Personenzugloks), Loks · G (Güterzugloks), Loks · T (Tenderloks), Wagen · Güter und Wagen · Person. Er umfasst alle preußischen Lokgattungen von 1880 bis 1920 und als Zugabe die erst ab 1922 gebauten P 10 und T 20; im Betrieb einsetzen lassen sich davon T 3, T 9.3, T 11, G 7.1, G 8.1, G 10 und P 8. Je Bauart zeigt er Seitenansicht, einen kurzen Infotext, die technischen Daten sowie Kaufpreis und Unterhalt je Betriebstag. Das Suchfeld rechts neben den Reitern durchsucht alle Gruppen nach Gattungszeichen und Namen. Der Dialog hat eine feste Größe; lange Listen scrollen. Gibt es eine Bauart mit und ohne Bremserhaus, wechselst du die Variante über den Umschalter. Werte ohne Beleg sind als „Annahme“ gekennzeichnet. Bauarten ohne Kartenbild werden vorerst vereinfacht gezeichnet.
 
 ### Lokomotiven der Leistungen
 
@@ -273,6 +274,25 @@ Jede Fahrt eines Streckendienstes ist ein eigener Zug mit Gattung und Nummer, an
 - Im manuellen Stellwerk stellst du die Fahrstraßen selbst; der Zug wartet sonst vor dem Signal.
 - **Nachbarbahnhöfe**: Westhafen hat 3, Lindenau 2 Gleise. Ein ausfahrender Zug wird angeboten und nur angenommen, wenn dort ein Gleis frei ist; jeder angekommene Zug belegt es 8 bzw. 10 Betriebsminuten. Ist alles belegt, wartet der Zug am Ausfahrsignal. Die Belegung zeigt der Tooltip des Streckenblockfelds.
 - **Schlepptenderloks** (P 8, G 8.1, G 10, G 7.1) fahren mit dem Tender voran höchstens 45 km/h. Falkenried hat keine Drehscheibe; eine Übergabe mit Schlepptenderlok fährt nach dem Umsetzen langsamer aus.
+
+## Kassenbuch
+
+**Kasse** in der Kopfzeile zeigt den Kassenbestand (Start 25.000 M) und öffnet das Kassenbuch mit vier Reitern:
+
+- **Kassenbuch**: alle Buchungen, neueste oben, mit Zeit, Art, Text, Einnahme oder Ausgabe und dem Bestand danach.
+- **Übersicht**: Kassenbestand, ein Säulendiagramm mit Einnahmen und Ausgaben, umschaltbar zwischen den letzten 24 Betriebsstunden und den letzten 14 Betriebstagen (Maus über eine Säule zeigt Beträge und Saldo), Summen je Art und der laufende Unterhalt der eigenen Fahrzeuge je Tag.
+- **Fahrzeugkosten**: Kaufpreis und Unterhalt je eigenem Fahrzeug. Fahrzeuge der Staatsbahn und der Streckendienste kosten dich nichts.
+- **Kohle**: Bansenbestand, unterwegs befindliche und bestellte Kohle sowie die beiden Beschaffungswege.
+
+Wann gebucht wird:
+
+- **Fracht**: wenn ein Wagen an einem Betrieb vollständig entladen ist oder seine Ladung mit der Übergabe den Nachbarbahnhof erreicht, nach Tonnen und Ware (Stückgut 14 M, Schnittholz 9 M, Rundholz 6 M, Schotter 4 M je t). Kohle für das eigene Bw bringt keine Fracht.
+- **Zugleistung**: beim Stempeln im Zugmeldebuch (Personenzug 18 M, Übergabe 30 M, Schnellzug 25 M, Durchgangsgüterzug 22 M, Sonderzug 20 M). Mehr als zehn Minuten Verspätung halbieren den Betrag.
+- **Wasser** (1,20 M je m³) und **Reparatur** (je fehlendem Prozent Zustand 0,2 % des Kaufpreises) beim Start des Lokdienstes einer eigenen Lok.
+- **Unterhalt** der eigenen Fahrzeuge zu jeder vollen Stunde, anteilig nach Betriebszeit. In der Pause entstehen keine Kosten.
+- **Kohle**: Direktlieferung frei Bw für 42 M je t in 2, 5 oder 10 t, sofort bezahlt und nach zwei Stunden im Bansen; nur möglich, wenn im Bansen genug Platz ist (auch für schon unterwegs befindliche Kohle) und die Kasse reicht. Eigenbeschaffung ab Zeche Lindenau für 24 M je t, bezahlt beim Beladen der Wagen; die Wagen fährst du selbst zur Bekohlung.
+
+Der Kassenbestand darf durch laufende Kosten negativ werden, Bestellungen brauchen aber Deckung. Fahrzeuge kaufen lässt sich noch nicht.
 
 ## Zeit, Protokoll und Spielstände
 

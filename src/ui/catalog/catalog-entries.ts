@@ -1,3 +1,4 @@
+import { costFacts } from '../ledger/format';
 import type { Vehicle } from '../../shared/types';
 import {
   locomotiveClasses,
@@ -68,7 +69,11 @@ function performanceFacts(c: LocomotiveClass): Fact[] {
 }
 
 function locomotiveFacts(c: LocomotiveClass): Fact[] {
-  return [...identityFacts(c), ...performanceFacts(c)];
+  return [
+    ...identityFacts(c),
+    ...performanceFacts(c),
+    ...costFacts(c.model, 'locomotive'),
+  ];
 }
 
 export function locomotiveEntries(): CatalogEntry[] {

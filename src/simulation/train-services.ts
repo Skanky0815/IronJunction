@@ -1,3 +1,4 @@
+import { costFields } from './prices';
 import type {
   GameState,
   ServiceId,
@@ -146,6 +147,7 @@ export function serviceLocomotive(
     model: c.model,
     length: c.length,
     weight: c.weight,
+    ...costFields(c.model, 'locomotive'),
     power: c.power,
     tractiveEffort: c.tractiveEffort,
     maxSpeed: c.maxSpeed,

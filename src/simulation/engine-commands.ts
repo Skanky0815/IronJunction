@@ -1,3 +1,4 @@
+import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
 import { setBlockPostMode } from './engine-block-commands';
@@ -123,6 +124,7 @@ function createGlobalHandlers(): GlobalHandlers {
     startRoute,
     signal: setSignal,
     switch: throwSwitch,
+    orderCoal: (s, c) => orderCoal(s, c.amount),
   };
 }
 function createConsistHandlers(): ConsistHandlers {

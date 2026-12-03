@@ -8,6 +8,7 @@ import type {
 import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
 import { industry } from './industries';
 import { cargoSpec, wagonClass } from './wagon-classes';
+import { chargeCoalPurchase, settleDelivery } from './settlement';
 
 export const MIN_WAGON_LOAD = 1;
 
@@ -82,6 +83,7 @@ export function loadAtNeighbour(s: GameState, v: Vehicle) {
     t.loaded += amount;
     v.load = amount;
     syncCargoVehicle(v, order);
+    chargeCoalPurchase(s, order);
     return order;
   }
   return null;
@@ -93,6 +95,7 @@ export function deliverToNeighbour(s: GameState, o: CargoOrder) {
     const t = s.economy.transports.find((x) => x.id === o.transportId);
     transfer(storeState(s, o.to, o.commodity)!, v.load);
     if (t) t.delivered += v.load;
+    settleDelivery(s, o, v.load);
     v.load = 0;
   }
   o.phase = 'collected';

@@ -1,3 +1,4 @@
+import { tickLedger } from './ledger';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
 import { refillService } from './service-refill';
@@ -170,4 +171,5 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickPassenger(s, dt);
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
   tickEconomy(s, dt);
+  tickLedger(s, dt);
 }

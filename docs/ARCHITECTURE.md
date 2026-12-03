@@ -100,9 +100,21 @@ Fertigmeldungen verlangen einen unbespannten, stehenden Wagenzug ohne Fahrstraß
 
 Die Spielstandprüfung (`save-economy.ts`, `save-orders.ts`) prüft Betriebe und Lager gegen die Daten, Kapazitäten, eindeutige Nummern, Bedarfe und Transporte samt Mengenordnung, Reservierungen gegen Bestand und Lager, jeden Wagenauftrag gegen Bauart, Ladestelle, Dauer, Fortschritt und Ladung sowie die Warenbilanz je Ware gegenüber dem Startzustand. Wagen ohne Auftrag müssen leer sein.
 
+## Kassenbuch und Kosten (#6)
+
+`GameState.ledger` führt Kassenbestand, Summen je Buchungsart (`totals`), die letzten `MAX_LEDGER_ENTRIES` Buchungen, Einnahmen und Ausgaben je Betriebsstunde und je Betriebstag für die letzten `MAX_LEDGER_HOURS` Stunden bzw. `MAX_LEDGER_DAYS` Tage (`hours`, `days`, Grundlage des umschaltbaren Diagramms in der Übersicht), den noch nicht verbuchten Unterhalt (`upkeepDue`, `upkeepAt`) und bestellte Kohlelieferungen. Preise und Tarife stehen in `prices.ts`; `ledger.ts` bucht (`book`) und führt Unterhalt und Lieferungen im Takt, `settlement.ts` legt die Abrechnungszeitpunkte fest (ADR 0018):
+
+- Fracht: Abschluss der Entladung eines Wagens an einem Betrieb (`finishOrder`) bzw. Übergabe der Ladung an den Nachbarbahnhof (`deliverToNeighbour`), je Wagenauftrag genau einmal (`ref` `fracht:<Auftrag>`). Kohle ins Bw ist Eigenbedarf und bringt keine Fracht.
+- Zugleistung: beim Stempeln im Zugmeldebuch, Tarif je Leistung, bei mehr als `LATE_THRESHOLD` Verspätung die Hälfte. Stempeln ist nur einmal möglich.
+- Kohle: Eigenbeschaffung beim Beladen eines Wagens in Lindenau für einen Transport ins Bw (Zechenpreis); Direktlieferung als Command `orderCoal` (2, 5 oder 10 t, nur bei freiem Bansenplatz und Kassenbestand), sofort bezahlt und nach `COAL_DELIVERY_TIME` Betriebszeit ins Bw-Lager gebucht. Bestellte Kohle zählt bis dahin als erwartete Lieferung (`inboundTo`), damit Bedarfsplanung und Lagerprüfung sie berücksichtigen. Die Bekohlung entnimmt bezahlte Kohle ohne weitere Buchung.
+- Wasser und Reparatur: beim Start des Lokdienstes für eigene Loks, nach fehlender Wassermenge bzw. fehlendem Zustand bezogen auf den Kaufpreis.
+- Unterhalt: `operatingCost` (M je Betriebstag) aller eigenen Fahrzeuge (`owner` `Rail & Freight`) läuft in jedem Takt auf und wird zur vollen Stunde gebucht. Da der Takt in der Pause nicht läuft, kostet Pause nichts; höheres Tempo verkürzt nur die echte Zeit.
+
+`purchaseCost` und `operatingCost` jedes Fahrzeugs leiten sich aus der Bauart ab (`vehicleCosts`: Dienst- bzw. Eigengewicht mal Satz je Tonne, gerundet; Unterhalt als Anteil des Kaufpreises je Tag). Katalog und Kassenbuch zeigen dieselben Werte. Beschaffung ist als Buchungsart vorgesehen, aber ohne Kaufvorgang. Die Spielstandprüfung (`save-ledger.ts`) prüft Form, Nummernfolge, Vorzeichen je Buchungsart, Kassenbestand gleich Anfangsbestand plus Summen, Unterhalts- und Lieferzeitpunkte.
+
 ## Noch keine Domain-Implementierung
 
-Finanzen, Betriebswachstum, Mehrzug-Disposition und detaillierte Werkstattprozesse sind späteren Phasen vorbehalten (siehe GitHub-Issues). Die Fahrdynamik ersetzt keine detaillierte Dampf-, Bremsleitungs- oder Haftungssimulation.
+Betriebswachstum, Mehrzug-Disposition und detaillierte Werkstattprozesse sind späteren Phasen vorbehalten (siehe GitHub-Issues). Die Fahrdynamik ersetzt keine detaillierte Dampf-, Bremsleitungs- oder Haftungssimulation.
 
 ## Umläufe, Grenzübertritt und Personenzüge (0.7)
 
@@ -244,6 +256,7 @@ Verbindliche Detailregeln der Simulation und Bedienung. Änderungen an diesen Re
 - Betriebsart ist autoritativ am Verband und in der Reservierung gespeichert. Beim Rangieren keine Hauptsignalerlaubnis erzeugen; Gleissperrsignale bleiben maßgebend. Zugfahrten dürfen nicht auf einen Kuppelhalt verkürzt werden. Betriebsart während einer Festlegung nicht ändern.
 - Lokdienste nur im Stillstand ohne Fahrstraße und am passenden physischen Versorgungsstand. Reparatur nur für die einzelne Lok im Schuppen, Wasser/Kohle ausschließlich am ausgerichteten jeweiligen Bw-Kran vor dem Schuppen. Kohle wird aus endlichem Vorrat mengengetreu gebucht. Zeitfortschritt ausschließlich im festen Simulationstakt; aktive Dienste speicherbar halten.
 - Automatische Streckendienste (Leistungen nach #27) verwenden dieselben Commands und Reservierungsprüfungen wie Spielerfahrten. Keine Belegungs-/Signalsperre umgehen. Besuchsfahrzeuge nur am äußeren Streckenrand erzeugen und ihre IDs beim Zustellen/Abholen erhalten. Gemeldete Abholzüge vor manuellen Kuppel-/Teilbefehlen schützen; bei fremden Fahrzeugen im Abholgleis warten.
+- Geld nur über `book` ändern; jede Leistung hat genau einen Abrechnungszeitpunkt, zeitabhängige Kosten folgen ausschließlich der Betriebszeit (ADR 0018).
 - `weight` ist Leermasse in Tonnen, `load` ist Ladungsmasse in Tonnen (Kapazität ebenfalls t). Auftragsfortschritt und Ladungsmasse müssen übereinstimmen. Ladearbeiten nur bei Stillstand ohne Fahrstraße vollständig in der passenden Ladezone; bewegende/Kuppel-/Teilbefehle müssen sie schützen. Abholreife nur für erledigte Wagenaufträge.
 - Warenwirtschaft (ADR 0013): Ware entsteht und verschwindet nur durch Produktion, Verbrauch, Be- und Entladen in der Ladezone sowie Übergaben an Nachbarbahnhöfe; die Warenbilanz je Ware muss stimmen. Reservierungen werden aus Transportaufträgen abgeleitet, nicht gespeichert, und sind keine Warenbewegung. Bestände bleiben zwischen 0 und Kapazität. Wiederholte Planung erzeugt keine doppelten Bedarfe oder Transporte. Betriebe kennen keine Loks, Fahrstraßen oder Zugleistungen; neue Betriebe kommen als Daten in `industries.ts`.
 - Stellwerksmodus ist global und persistent. Automatisches Stellen prüft alle Weichensperren vorab und nimmt Stelländerungen bei fehlgeschlagener Festlegung zurück. Manuell stellt der Spieler Weichen und Signalhebel; G8.1 und T11 fahren bei gültiger Freigabe selbstständig.

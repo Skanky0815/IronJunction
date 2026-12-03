@@ -1,6 +1,7 @@
 import type { Vehicle } from '../shared/types';
 import { wagonSpec, type WagonClass } from './wagon-classes';
 import { initialWagonFacing } from './vehicle-orientation';
+import { costFields } from './prices';
 import {
   allowedVariant,
   standardVariant,
@@ -32,8 +33,7 @@ function wagonBase(c: WagonClass) {
     maxSpeed: WAGON_SPEED,
     operatingHours: 0,
     maintenanceInterval: 500,
-    purchaseCost: 8000,
-    operatingCost: 2,
+    ...costFields(c.model, c.group === 'Person' ? 'coach' : 'wagon'),
   };
 }
 

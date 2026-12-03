@@ -7,6 +7,7 @@ import {
   TrainFront,
   Truck,
   Factory,
+  Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
@@ -14,6 +15,7 @@ import type { InspectorTab } from './useAppUi';
 import { HeaderOperations } from './HeaderOperations';
 import { SCENE } from './scene';
 import { useShortcut } from '../keyboard/useShortcut';
+import { mark } from '../ledger/format';
 
 function Brand({ ctx }: { ctx: AppCtx }) {
   return (
@@ -47,12 +49,18 @@ function SceneName() {
 }
 
 type NavItem =
-  'fahrplan' | 'auftraege' | 'stellwerke' | 'betriebe' | 'fahrzeuge';
+  'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe' | 'fahrzeuge';
+
+const DIALOG_NAV = {
+  timetable: 'fahrplan',
+  orders: 'auftraege',
+  cashbook: 'kasse',
+} as const;
 
 function activeNav(ctx: AppCtx): NavItem | null {
   const { tab, selection } = ctx.ui.nav;
   const dialog = ctx.ui.panels.serviceDialog;
-  if (dialog) return dialog === 'timetable' ? 'fahrplan' : 'auftraege';
+  if (dialog) return DIALOG_NAV[dialog];
   if (ctx.ui.panels.industryDialog) return 'betriebe';
   if (tab !== 'betrieb') return tab;
   if (selection?.kind === 'interlocking') return 'stellwerke';
@@ -118,6 +126,31 @@ function DialogButton({
   );
 }
 
+function CashbookButton({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
+  const open = panels.serviceDialog === 'cashbook';
+  const balance = ctx.state.ledger.balance;
+  return (
+    <button
+      className={`${navClass(ctx, 'kasse')} cashbook-nav`}
+      aria-current={open ? 'page' : undefined}
+      aria-haspopup="dialog"
+      aria-label={`Kassenbuch · Kassenbestand ${mark(balance, 0)}`}
+      title="Kassenbuch"
+      onClick={() => {
+        panels.setIndustryDialog(null);
+        panels.setServiceDialog(open ? null : 'cashbook');
+      }}
+    >
+      <Wallet size={15} />
+      Kasse{' '}
+      <span className={`nav-count ${balance < 0 ? 'negative' : ''}`}>
+        {mark(balance, 0)}
+      </span>
+    </button>
+  );
+}
+
 function CatalogButton({ ctx }: { ctx: AppCtx }) {
   const open = () => {
     ctx.ui.panels.setServiceDialog(null);
@@ -125,9 +158,13 @@ function CatalogButton({ ctx }: { ctx: AppCtx }) {
     ctx.ui.panels.setCatalog(true);
   };
   return (
-    <button onClick={open}>
-      <Library size={15} />
-      Katalog
+    <button
+      className="icon-button"
+      title="Fahrzeugkatalog"
+      aria-label="Katalog"
+      onClick={open}
+    >
+      <Library size={18} />
     </button>
   );
 }
@@ -147,6 +184,7 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
       </span>
       <InterlockingTab ctx={ctx} />
       <IndustriesTab ctx={ctx} />
+      <CashbookButton ctx={ctx} />
       <TabButton ctx={ctx} tab="fahrzeuge">
         <TrainFront size={15} />
         Fahrzeuge{' '}
@@ -154,7 +192,6 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           {Object.keys(ctx.state.vehicles).length}
         </span>
       </TabButton>
-      <CatalogButton ctx={ctx} />
     </nav>
   );
 }
@@ -163,6 +200,7 @@ function TopActions({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
   return (
     <div className="top-actions">
+      <CatalogButton ctx={ctx} />
       <HandbookButton ctx={ctx} />
       <button
         className={`icon-button ${panels.optionsOpen ? 'active' : ''}`}

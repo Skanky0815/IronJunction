@@ -1,0 +1,95 @@
+import type {
+  CargoOrder,
+  Consist,
+  GameState,
+  ServiceKind,
+  TimetableEntry,
+} from '../shared/types';
+import { book } from './ledger';
+import { industry } from './industries';
+import { supplyCapacity } from './locomotive-classes';
+import {
+  COAL_PRICE,
+  FREIGHT_TARIFF,
+  LATE_FACTOR,
+  REPAIR_RATE,
+  TRAIN_FEE,
+  WATER_PRICE,
+  ownVehicle,
+} from './prices';
+import { LATE_THRESHOLD, arrivalDelay, departureDelay } from './timetable';
+
+function tonnes(amount: number) {
+  return `${amount.toLocaleString('de-DE', { maximumFractionDigits: 1 })} t`;
+}
+
+function route(o: CargoOrder) {
+  return `${industry(o.from).name} → ${industry(o.to).name}`;
+}
+
+export function settleDelivery(s: GameState, o: CargoOrder, amount: number) {
+  if (o.to === 'bw') return;
+  const v = s.vehicles[o.vehicleId];
+  book(
+    s,
+    'Fracht',
+    amount * FREIGHT_TARIFF[o.commodity],
+    `${tonnes(amount)} ${o.commodity} ${route(o)} · ${v.number}`,
+    `fracht:${o.id}`,
+  );
+}
+
+export function chargeCoalPurchase(s: GameState, o: CargoOrder) {
+  if (o.to !== 'bw' || o.commodity !== 'Kohle') return;
+  book(
+    s,
+    'Kohle',
+    -o.amount * COAL_PRICE.pit,
+    `Kohle ab Zeche ${industry(o.from).name}: ${tonnes(o.amount)} für das Bw`,
+    `zeche:${o.id}`,
+  );
+}
+
+function serviceCost(s: GameState, c: Consist, kind: ServiceKind) {
+  const id = c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive');
+  const v = id ? s.vehicles[id] : null;
+  if (!v || !ownVehicle(v)) return null;
+  if (kind === 'water') {
+    const litres = supplyCapacity(v).water - v.water;
+    return { v, amount: (litres / 1000) * WATER_PRICE, what: 'Wasser' };
+  }
+  if (kind === 'repair') {
+    const amount = (100 - v.condition) * v.purchaseCost * REPAIR_RATE;
+    return { v, amount, what: 'Reparatur' };
+  }
+  return null;
+}
+
+export function chargeService(s: GameState, c: Consist, kind: ServiceKind) {
+  const cost = serviceCost(s, c, kind);
+  if (!cost) return;
+  const category = kind === 'water' ? 'Wasser' : 'Reparatur';
+  book(s, category, -cost.amount, `${cost.what} · ${cost.v.number}`);
+}
+
+export function trainLate(entry: TimetableEntry) {
+  const at = entry.departure ?? entry.arrival ?? entry.stamped ?? 0;
+  return [arrivalDelay(entry, at), departureDelay(entry, at)].some(
+    (d) => d !== null && d > LATE_THRESHOLD,
+  );
+}
+
+export function trainFee(entry: TimetableEntry) {
+  return TRAIN_FEE[entry.service] * (trainLate(entry) ? LATE_FACTOR : 1);
+}
+
+export function settleTrain(s: GameState, entry: TimetableEntry) {
+  const late = trainLate(entry) ? ' · verspätet' : '';
+  book(
+    s,
+    'Zugleistung',
+    trainFee(entry),
+    `${entry.category} ${entry.number}${late}`,
+    `zug:${entry.service}:${entry.number}:${entry.stamped}`,
+  );
+}

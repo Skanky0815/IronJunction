@@ -229,7 +229,7 @@
 .header-operations .event-summary > span:nth-child(2) {
   flex: none;
 }
-@media (max-width: 1250px) {
+@media (max-width: 1500px) {
   .brand > span:last-child {
     font-size: 14px;
     letter-spacing: 0.5px;
@@ -335,7 +335,7 @@
   background: var(--green-200);
   color: var(--green);
 }
-@media (max-width: 1250px) {
+@media (max-width: 1500px) {
   .topbar {
     gap: 14px;
     padding: 0 14px;

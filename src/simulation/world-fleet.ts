@@ -4,6 +4,7 @@ import { locomotiveClass } from './locomotive-classes';
 import { wagonSpec } from './wagon-classes';
 import { PASSENGER_POST, postWagon } from './passenger-post';
 import { STANDARD_LIVERY } from './vehicle-variants';
+import { OWN_FLEET, costFields } from './prices';
 
 const T3 = locomotiveClass('Preußische T 3')!;
 
@@ -66,9 +67,8 @@ function initialVehicle(i: number): Vehicle {
     ...traction(i),
     operatingHours: 0,
     maintenanceInterval: 500,
-    purchaseCost: i === 0 ? 65000 : 8000,
-    operatingCost: i === 0 ? 25 : 2,
-    owner: 'Rail & Freight',
+    ...costFields(identity(id, i).model, identity(id, i).kind),
+    owner: OWN_FLEET,
     destination: null,
     orderId: null,
     facing: i === 0 ? 1 : initialWagonFacing(id),
@@ -141,6 +141,7 @@ function passengerCoach(
     kind: 'coach',
     model,
     ...wagonSpec(model, true),
+    ...costFields(model, 'coach'),
     capacity: 6,
     load: 3,
     cargo: 'Reisende',

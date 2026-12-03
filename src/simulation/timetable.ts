@@ -6,6 +6,7 @@ import type {
 } from '../shared/types';
 import { assignTrain, type TravelDirection } from './train-numbers';
 import { serviceLines } from './train-services';
+import { settleTrain } from './settlement';
 
 export const MAX_TIMETABLE_ENTRIES = 40;
 export const LATE_THRESHOLD = 600;
@@ -115,4 +116,5 @@ export function stampTrain(s: GameState, service: ServiceId, number: number) {
         : 'Stempeln erst, wenn der Zug die Betriebsstelle verlassen hat.',
     );
   entry.stamped = s.time;
+  settleTrain(s, entry);
 }

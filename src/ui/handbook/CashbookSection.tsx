@@ -1,0 +1,50 @@
+import {
+  COAL_PRICE,
+  FREIGHT_TARIFF,
+  START_BALANCE,
+  TRAIN_FEE,
+  WATER_PRICE,
+} from '../../simulation/prices';
+import { mark } from '../ledger/format';
+import { Section } from './Figure';
+
+function CashbookRules() {
+  return (
+    <ul>
+      <li>
+        Einnahmen: Fracht beim Abschluss einer Wagenzustellung (z. B. Schotter{' '}
+        {mark(FREIGHT_TARIFF.Schotter, 0)} je t) und Zugleistungen beim Stempeln
+        im Zugmeldebuch (Personenzug {mark(TRAIN_FEE.passenger, 0)}, verspätet
+        die Hälfte).
+      </li>
+      <li>
+        Ausgaben: Wasser ({mark(WATER_PRICE)} je m³) und Reparatur beim Start
+        des Lokdienstes, Unterhalt der eigenen Fahrzeuge stündlich nach
+        Betriebszeit. Pause kostet nichts.
+      </li>
+      <li>
+        Kohle: Direktlieferung frei Bw für {mark(COAL_PRICE.delivered, 0)} je t
+        kommt nach zwei Stunden in den Bansen. Günstiger ist die Zeche Lindenau
+        mit {mark(COAL_PRICE.pit, 0)} je t, bezahlt beim Beladen; die Wagen
+        bringst du selbst zur Bekohlung.
+      </li>
+    </ul>
+  );
+}
+
+export function CashbookSection() {
+  return (
+    <Section title="Kassenbuch und Kosten">
+      <p>
+        <b>Kasse</b> in der Kopfzeile zeigt den Kassenbestand und öffnet das
+        Kassenbuch. Du startest mit {mark(START_BALANCE, 0)}. Jede Buchung steht
+        dort mit Zeit, Grund und neuem Bestand.
+      </p>
+      <CashbookRules />
+      <p>
+        Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
+        Fahrzeugkosten im Kassenbuch. Fahrzeuge kaufen lässt sich noch nicht.
+      </p>
+    </Section>
+  );
+}

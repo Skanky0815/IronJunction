@@ -146,6 +146,7 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     preparedRoutes: [{}],
     lineBlocks: [{ id: '', direction: '' }],
     timetable: {},
+    ledger: {},
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
 }

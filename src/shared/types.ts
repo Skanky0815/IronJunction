@@ -1,6 +1,8 @@
 import type { CargoOrder, Economy } from './economy-types';
+import type { Ledger } from './ledger-types';
 
 export type * from './economy-types';
+export type * from './ledger-types';
 export type * from './portal-types';
 import type { Portal, TrackLine } from './portal-types';
 export type Point = { x: number; y: number };
@@ -317,13 +319,14 @@ export type GameState = {
   interlockingMode: 'automatic' | 'manual';
   orders: CargoOrder[];
   economy: Economy;
+  ledger: Ledger;
   freight?: FreightTraffic;
   express?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 38;
+  version: 39;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

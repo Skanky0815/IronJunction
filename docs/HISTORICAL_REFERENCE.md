@@ -70,6 +70,10 @@ Die Wahl eines automatischen Stellwerks ist eine moderne Bedienhilfe innerhalb d
 
 Betriebe, Rezepte, Lagergrößen, Arbeitszeiten und Mengen sind frei gewählte Spielparameter und keine belegten Produktionsdaten. Bewusste Vereinfachungen: Rundholz fährt in offenen Wagen (Om) oder auf Langholz- und Rungenwagen, Schnittholz und Stückgut in gedeckten Wagen (G); tatsächlich wurden Bretter oft offen verladen. Westhafen wird logisch über die Übergabe nach Lindenau bedient, als ob Lindenau die Wagen weiterleitet. Arbeitszeiten sind einfache Tagesintervalle ohne Sonn- und Feiertage. Der Durchgangsgüterzug und die Bahnpost bleiben außerhalb der Warenbilanz.
 
+## Preise und Kassenbuch (#6)
+
+Alle Beträge sind Spielwerte in Mark ohne Inflation. Sie orientieren sich grob an Vorkriegspreisen um 1913, weil die Inflationsjahre ab 1919 keine stabile Rechengröße bieten. Lokomotiven kosten 1.000 M je Tonne Dienstmasse (T 3 32.000 M, G 8.1 mit Tender 115.500 M), Güterwagen 550 M und Personenwagen 1.100 M je Tonne Eigengewicht; der Unterhalt beträgt je Betriebstag 0,05 % (Loks) bzw. 0,03 % (Wagen) des Kaufpreises. Frachttarife je Tonne, Zugleistungsentgelte, Kohle- und Wasserpreise sind frei gewählt und nicht aus Tarifbüchern belegt. Personal, Abschreibung, Steuern und Entfernungsstaffeln fehlen bewusst.
+
 ## Gleisabstände und Weichen im Bahnhof (#146)
 
 Weichen der Gleisharfen: Neigung 1:9 mit 190 m Halbmesser. Diese Geometrie entspricht der preußischen Weiche Form 8a; ein [Fachaufsatz von 1936 im Organ für die Fortschritte des Eisenbahnwesens](https://www.ekeving.se/ext/Organ/1936/13.pdf) führt 1:9 mit 190 m für die Länderbahnen vor 1924 und nennt die preußische Form 8a ausdrücklich. Bisher waren die Harfenweichen mit rund 1:4,4 viel zu steil.

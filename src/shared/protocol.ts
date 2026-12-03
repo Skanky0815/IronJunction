@@ -27,6 +27,7 @@ export type Command =
   | { type: 'assignLocomotive'; service: ServiceId; model: string }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'stampTrain'; service: ServiceId; number: number }
+  | { type: 'orderCoal'; amount: number }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';

@@ -1,3 +1,4 @@
+import { settleDelivery } from './settlement';
 import { coalDeliveryZone } from './coal-sites';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
@@ -115,6 +116,7 @@ function finishOrder(s: GameState, o: CargoOrder) {
   const v = s.vehicles[o.vehicleId];
   o.remaining = 0;
   o.phase = 'ready';
+  if (o.operation === 'unload') settleDelivery(s, o, o.amount);
   return o.operation === 'load'
     ? `${v.number}: Beladung abgeschlossen. Bereit für die Übergabe nach ${industry(o.to).name}.`
     : `${v.number}: Entladung abgeschlossen. Wagen ist leer und frei.`;

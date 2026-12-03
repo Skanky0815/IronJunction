@@ -62,10 +62,18 @@ export function reservedAt(s: GameState, id: IndustryId, c: Commodity) {
     .reduce((sum, t) => sum + Math.max(0, t.amount - t.loaded), 0);
 }
 
+function orderedCoal(s: GameState, id: IndustryId, c: Commodity) {
+  if (id !== 'bw' || c !== 'Kohle') return 0;
+  return s.ledger.coalDeliveries.reduce((sum, d) => sum + d.amount, 0);
+}
+
 export function inboundTo(s: GameState, id: IndustryId, c: Commodity) {
-  return openTransports(s)
-    .filter((t) => t.to === id && t.commodity === c)
-    .reduce((sum, t) => sum + Math.max(0, t.amount - t.delivered), 0);
+  return (
+    orderedCoal(s, id, c) +
+    openTransports(s)
+      .filter((t) => t.to === id && t.commodity === c)
+      .reduce((sum, t) => sum + Math.max(0, t.amount - t.delivered), 0)
+  );
 }
 
 export function available(s: GameState, id: IndustryId, c: Commodity) {

@@ -6,6 +6,7 @@ import { ViewOptions } from './ViewOptions';
 import { VehicleCatalog } from '../catalog/VehicleCatalog';
 import { IndustryDialog } from '../economy/IndustryDialog';
 import { ServiceDialogs } from './ServiceDialogs';
+import { CashbookDialog } from '../ledger/CashbookDialog';
 
 function EventLog({ ctx }: { ctx: AppCtx }) {
   return (
@@ -56,6 +57,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       {panels.handbook && <HandbookDialog ctx={ctx} />}
       {panels.optionsOpen && <ViewOptions ctx={ctx} />}
       <ServiceDialogs ctx={ctx} />
+      <CashbookDialog ctx={ctx} />
       {panels.industryDialog && (
         <IndustryDialog
           state={ctx.state}

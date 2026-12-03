@@ -1,3 +1,4 @@
+import { initialLedger } from './ledger';
 import { seedEconomy } from './world-economy';
 import { initialEconomy } from './economy-state';
 import type { Consist, GameState, Network } from '../shared/types';
@@ -121,7 +122,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 38,
+    version: 39,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
@@ -130,6 +131,7 @@ export function createWorld(): GameState {
     interlockingMode: 'manual',
     orders: [],
     economy: initialEconomy(START_TIME),
+    ledger: initialLedger(START_TIME),
     seed: 294691,
     time: START_TIME,
     speed: 1,

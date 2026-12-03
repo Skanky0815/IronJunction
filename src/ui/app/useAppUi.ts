@@ -5,7 +5,7 @@ import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type InspectorTab = 'betrieb' | 'fahrzeuge';
-export type ServiceDialog = 'timetable' | 'orders' | null;
+export type ServiceDialog = 'timetable' | 'orders' | 'cashbook' | null;
 export type MapMode = 'select' | 'route';
 export type TrafficTab = 'freight' | 'passenger' | 'through';
 export type OrdersTab = 'transports' | 'wagons';
