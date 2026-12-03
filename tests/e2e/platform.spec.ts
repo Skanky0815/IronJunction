@@ -67,8 +67,9 @@ test('the station draws the assembled platform from the same object definitions'
 test('platform buildings keep their procedural fallback when material images are missing', async ({
   page,
 }) => {
-  await page.route(/(?:coal|platform)-materials\/.*\.webp/, (route) =>
-    route.abort(),
+  await page.route(
+    /\/(?:timber|brick|iron|coal|stone|paving|wood|plaster|roof|gravel)@0\.(?:125|25)x(?:-[\w-]+)?\.webp(?:\?|$)/,
+    (route) => route.abort(),
   );
   await page.goto('/asset-lab.html?setup=platform');
   const html = page.locator('html');
