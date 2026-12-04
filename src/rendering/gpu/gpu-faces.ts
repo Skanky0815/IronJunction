@@ -31,8 +31,10 @@ function planar(face: Face) {
   const n = unit(face.normal),
     axis = Math.abs(n.z) < 0.9 ? { x: 0, y: 0, z: 1 } : { x: 1, y: 0, z: 0 };
   const u = unit(cross(axis, n)),
-    v = cross(n, u);
-  return face.points.flatMap((p) => [dot(p, u), dot(p, v)]);
+    v = cross(n, u),
+    out: number[] = [];
+  for (const p of face.points) out.push(dot(p, u), dot(p, v));
+  return out;
 }
 
 export function triangulate(face: Face): number[] {
@@ -48,11 +50,12 @@ function convexQuad(face: Face) {
   const p = planar(face);
   let sign = 0;
   for (let i = 0; i < 4; i++) {
-    const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap((k) => {
-      const j = ((i + k) % 4) * 2;
-      return [p[j], p[j + 1]];
-    });
-    const z = (bx - ax) * (cy - by) - (by - ay) * (cx - bx);
+    const a = i * 2,
+      b = ((i + 1) % 4) * 2,
+      c = ((i + 2) % 4) * 2;
+    const z =
+      (p[b] - p[a]) * (p[c + 1] - p[b + 1]) -
+      (p[b + 1] - p[a + 1]) * (p[c] - p[b]);
     if (Math.abs(z) < 1e-12) continue;
     if (sign && Math.sign(z) !== sign) return false;
     sign = Math.sign(z);
@@ -93,21 +96,20 @@ export function materialGroups(faces: GpuFace[], materials: MaterialPalette) {
   return groups.filter((g) => g.faces.length);
 }
 
-function faceUv(face: Face, p: Vec3) {
+function uvBasis(face: Face) {
   const n = unit(face.normal),
     axis = Math.abs(n.z) < 0.1 ? { x: 0, y: 0, z: 1 } : { x: 0, y: 1, z: 0 };
   const u = unit(cross(axis, n)),
     v = cross(n, u),
     scale = 2 * textureRepeatScale(face.material);
-  const a = dot(p, u) / scale,
-    b = dot(p, v) / scale;
-  return SWAPPED.includes(face.material ?? '') ? [b, a] : [a, b];
+  return { u, v, scale, swap: SWAPPED.includes(face.material ?? '') };
 }
 
 function lightModel(face: Face) {
-  const base = paintedLight({ ...face, light: 0.72 }),
-    top = paintedLight({ ...face, light: 1 });
-  return [base, top - base];
+  const probe = (light: number) =>
+    paintedLight({ material: face.material, light } as Face);
+  const base = probe(0.72);
+  return [base, probe(1) - base];
 }
 
 function overlay(face: Face, textured: boolean) {
@@ -143,20 +145,26 @@ export function modelBuffers(faces: GpuFace[], slots: MaterialKind[]) {
     overlay: [],
     index: [],
   };
-  for (const face of faces) {
-    const start = out.position.length / 3,
-      style = faceStyle(face, slots);
-    for (const p of face.points) {
-      out.position.push(p.x, p.y, p.z);
-      out.normal.push(face.normal.x, face.normal.y, face.normal.z);
-      out.color.push(...style.color);
-      out.uv.push(...faceUv(face, p));
-      out.material.push(...style.material);
-      out.overlay.push(...style.overlay);
-    }
-    for (const i of triangulate(face)) out.index.push(start + i);
-  }
+  for (const face of faces) appendFace(out, face, slots);
   return out;
+}
+
+function appendFace(out: ModelBuffers, face: GpuFace, slots: MaterialKind[]) {
+  const start = out.position.length / 3,
+    { color, material, overlay } = faceStyle(face, slots),
+    { u, v, scale, swap } = uvBasis(face),
+    n = face.normal;
+  for (const p of face.points) {
+    const a = dot(p, u) / scale,
+      b = dot(p, v) / scale;
+    out.position.push(p.x, p.y, p.z);
+    out.normal.push(n.x, n.y, n.z);
+    out.color.push(color[0], color[1], color[2]);
+    out.uv.push(swap ? b : a, swap ? a : b);
+    out.material.push(material[0], material[1], material[2], material[3]);
+    out.overlay.push(overlay[0], overlay[1], overlay[2], overlay[3]);
+  }
+  for (const i of triangulate(face)) out.index.push(start + i);
 }
 
 const PLANE_STEP = 0.002,

@@ -93,17 +93,9 @@ function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
 type Group = {
   faces: GpuFace[];
   slots: MaterialKind[];
-  palette: MaterialPalette;
+  shader: Shader;
 };
-function addGroup(
-  root: Container,
-  place: UniformGroup,
-  { faces, slots, palette }: Group,
-) {
-  const shader = Shader.from({
-    gl: { vertex: MODEL_VERTEX, fragment: MODEL_FRAGMENT },
-    resources: { view, place, ...textures(slots, palette) },
-  });
+function addGroup(root: Container, { faces, slots, shader }: Group) {
   const solid = faces.filter((f) => f.alpha >= 1),
     glass = faces.filter((f) => f.alpha < 1);
   if (solid.length)
@@ -112,18 +104,46 @@ function addGroup(
     root.addChild(layerMesh(geometryOf(glass, slots), shader, false));
 }
 
+function shaderCache(place: UniformGroup) {
+  const shaders = new Map<string, Shader>();
+  return (slots: MaterialKind[], palette: MaterialPalette) => {
+    const key = slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',');
+    let shader = shaders.get(key);
+    if (!shader) {
+      shader = Shader.from({
+        gl: { vertex: MODEL_VERTEX, fragment: MODEL_FRAGMENT },
+        resources: { view, place, ...textures(slots, palette) },
+      });
+      shaders.set(key, shader);
+    }
+    return shader;
+  };
+}
+
+function clearMeshes(root: Container) {
+  for (const child of root.removeChildren()) {
+    if (child instanceof Mesh) child.geometry.destroy();
+    child.destroy();
+  }
+}
+
 export function createGpuModel(materials: MaterialPalette = {}) {
   const root = new Container(),
     place = new UniformGroup({
       uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
-    });
+    }),
+    shaderFor = shaderCache(place);
   const setFaces = (faces: GpuFace[], palette = materials) => {
-    for (const child of root.removeChildren()) child.destroy();
+    clearMeshes(root);
     for (const { faces: group, slots } of materialGroups(
       layerCoplanar(faces),
       palette,
     ))
-      addGroup(root, place, { faces: group, slots, palette });
+      addGroup(root, {
+        faces: group,
+        slots,
+        shader: shaderFor(slots, palette),
+      });
   };
   let placed = '';
   const placeAt = (x: number, y: number, yaw: number) => {
