@@ -85,8 +85,9 @@ export function CouplingSection({ state }: { state: GameState }) {
         gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen. Bei
         gewähltem, stehendem Verband zeigt die Karte vergrößert runde Marken an
         den Kupplungen: rot trennt dort, grün kuppelt den berührenden Verband,
-        auch hinter der Lok. Fahrzeugnummern bleiben beim Kuppeln und Trennen
-        erhalten.
+        auch hinter der Lok. Auch die Schaltfläche „Ankuppeln“ erkennt
+        berührende Wagen an beiden Enden. Fahrzeugnummern bleiben beim Kuppeln
+        und Trennen erhalten.
       </p>
     </Section>
   );

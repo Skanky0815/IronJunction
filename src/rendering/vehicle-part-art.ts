@@ -1,3 +1,4 @@
+import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { serviceHatches } from './service-hatches';
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Vehicle, Point } from '../shared/types';
@@ -39,7 +40,7 @@ export function drawVehiclePartArtwork(
 function partSelection(length: number) {
   return new Graphics()
     .roundRect(-length / 2 - 0.25, -2, length + 0.5, 4, 0.2)
-    .stroke({ color: 0xf6d67c, width: 0.2 });
+    .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.2 });
 }
 
 const partTextures = new WeakMap<Texture, Map<string, Texture>>();

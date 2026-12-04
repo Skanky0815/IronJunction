@@ -1,3 +1,4 @@
+import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { serviceHatches } from './service-hatches';
 import {
   Assets,
@@ -103,7 +104,7 @@ function placedSprite(
 function selectionFrame(length: number) {
   return new Graphics()
     .roundRect(-length / 2 - 0.6, -2.05, length + 1.2, 4.1, 0.5)
-    .stroke({ color: 0xf6d67c, width: 0.3 });
+    .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
 }
 
 function cargoArea(

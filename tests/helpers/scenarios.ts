@@ -1,3 +1,4 @@
+import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { finishOrders } from './cargo';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { coalSupplySetup } from './coal-supply';
@@ -34,6 +35,7 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  g10OnTrack: g10GameSetup,
   t3AtQuarrySilo: quarryGameSetup,
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {

@@ -1,3 +1,4 @@
+import { preferredCouplingEnd } from './couplers';
 import type { Consist, GameState } from '../shared/types';
 import { cargoBusy } from './cargo';
 import { automaticConsist } from './freight';
@@ -101,7 +102,7 @@ export function coupleConsist(
 ) {
   delete c.signalWait;
   delete c.plan;
-  const rear = command.at === 'rear';
+  const rear = (command.at ?? preferredCouplingEnd(s, c)) === 'rear';
   if (rear) reverseConsist(s, c);
   try {
     couple(s, c, automatic);

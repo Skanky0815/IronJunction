@@ -141,12 +141,10 @@ describe('top-down vehicle artwork placement', () => {
       y: -11 + s * p.x + c * p.y,
     });
     const endpoints = state.consists.flatMap((group) =>
-      group.vehicleIds
-        .slice(1)
-        .map((id, i) => ({
-          from: state.vehicles[group.vehicleIds[i]],
-          to: state.vehicles[id],
-        })),
+      group.vehicleIds.slice(1).map((id, i) => ({
+        from: state.vehicles[group.vehicleIds[i]],
+        to: state.vehicles[id],
+      })),
     );
     const original = vehicleCouplingLinks(state, poses);
     const turned = vehicleCouplingLinks(

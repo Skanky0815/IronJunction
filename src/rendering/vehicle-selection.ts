@@ -1,0 +1,1 @@
+export const VEHICLE_SELECTION_COLOR = 0xf6d67c;

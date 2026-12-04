@@ -80,3 +80,20 @@ export function couplerPoints(s: GameState): CouplerPoint[] {
   const consists = s.consists.filter((c) => !c.offstage);
   return [...consists.flatMap((c) => joints(s, c)), ...couplings(s, consists)];
 }
+
+export function preferredCouplingEnd(
+  s: GameState,
+  c: Consist,
+): 'front' | 'rear' {
+  const points = couplings(
+    s,
+    s.consists.filter((other) => !other.offstage),
+  ).filter((p) => p.consistIds.includes(c.id));
+  return (
+    ends(s, c).find((end) =>
+      points.some(
+        (p) => Math.hypot(end.x - p.x, end.y - p.y) <= COUPLING_REACH,
+      ),
+    )?.at ?? 'front'
+  );
+}

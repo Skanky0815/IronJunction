@@ -1,3 +1,4 @@
+import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -108,7 +109,7 @@ function g10Selection(v: Vehicle, angle: number) {
       b.bottom - b.top + 0.2,
       0.15,
     )
-    .stroke({ color: 0xb18a3d, width: 0.07 });
+    .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
 }
 
 function uncacheG10(object: Container) {
