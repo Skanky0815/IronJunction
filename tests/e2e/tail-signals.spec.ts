@@ -24,15 +24,21 @@ test('Betriebsart zeigt Tafeln nur am hintersten Wagen und entfernt sie bei eine
 }) => {
   await loadScenario(page, 'g10OnTrack');
   const map = page.getByTestId('world-map');
+  await expect(
+    page.getByRole('button', { name: '04 G 41206 9.6 m', exact: true }),
+  ).toBeVisible();
+  const trainMode = page.getByRole('button', { name: 'Zugfahrt', exact: true });
   await expect(map).toHaveAttribute('data-train-tail-signals', '');
-  await page.getByRole('button', { name: 'Zugfahrt', exact: true }).click();
+  await trainMode.click();
+  await expect(trainMode).toHaveAttribute('aria-pressed', 'true');
   await expect(map).toHaveAttribute(
     'data-train-tail-signals',
     /:wagen-06:body:1/,
   );
   await page.getByRole('button', { name: 'Rangierfahrt', exact: true }).click();
   await expect(map).toHaveAttribute('data-train-tail-signals', '');
-  await page.getByRole('button', { name: 'Zugfahrt', exact: true }).click();
+  await trainMode.click();
+  await expect(trainMode).toHaveAttribute('aria-pressed', 'true');
   await expect(map).toHaveAttribute(
     'data-train-tail-signals',
     /:wagen-06:body:1/,
