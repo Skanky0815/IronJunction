@@ -7,6 +7,7 @@ import { STATION_VARIANTS } from '../rendering/station-model';
 import { quarryCatalogue } from './asset-lab-quarry';
 import { sawmillCatalogue } from './asset-lab-sawmill';
 import { signalBoxCatalogue } from './asset-lab-signal-box';
+import { depotCatalogue } from './asset-lab-depot';
 import { blockPostCatalogue } from './asset-lab-block-post';
 import { platformCatalogue } from './asset-lab-platform';
 import { groundCatalogue } from './asset-lab-ground';
@@ -43,6 +44,8 @@ export type Definition = {
       | 'station'
       | 'blockPost'
       | 'signalBox'
+      | 'engineShed'
+      | 'waterTower'
       | 'sawmill'
       | 'quarry'
       | 'flowers';
@@ -62,6 +65,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...quarryCatalogue(),
   ...sawmillCatalogue(),
   ...signalBoxCatalogue(),
+  ...depotCatalogue(),
   ...blockPostCatalogue(),
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),

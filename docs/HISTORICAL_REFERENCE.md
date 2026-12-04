@@ -100,6 +100,14 @@ Die [Stacja Muzeum: OKi1-28 / preußische T11](https://stacjamuzeum.pl/tabor/lok
 
 Die drei grünen Abteilwagen orientieren sich allgemein an [preußischen Abteilwagen der Bauarten 1905 bei Zander-Heba](https://zander-heba.de/Eisenbahnwagen/Preussen/Personenwagen/Abteilwagen/Abteilwagen-Bauarten-1905). 12 m Länge, 17 t Leermasse und 3 t Reisende sind stilisierte Spielwerte, keine Rekonstruktion einer konkreten Zeichnung. Die Standorte der rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Karte, Testgleis und Handbuch verwenden denselben runden Baustein mit gewölbtem Kopf. Maße, Quellenvergleich und gestalterische Vereinfachungen stehen unter [Grenzzeichen](art/GRENZZEICHEN.md). Die mechanische Sicherungslogik bleibt vereinfacht; kein vollständig rekonstruiertes Regelwerk von 1920.
 
+## Lokschuppen und Wasserturm im Bw
+
+Für preußische einständige Rechteckschuppen und kleine Bw-Wassertürme wurden keine frei zugänglichen Normalmaße gefunden; Recherchen lieferten fast nur Modellbahnbausätze und Einzelangaben (Wasserturm Altona 1905, Bauart Intze, 150 m³, Modell 1:10 mit etwa 1,2 × 3,8 m; Hinweise auf Backstein-, Fachwerk- oder reine Holzausführung preußischer Türme um 1880). Die Maße sind daher plausibel gewählt:
+
+- Lokschuppen 32 × 8 m, Traufe 6,2 m, Tor 4 × 5 m lichte Weite mit zwei geöffneten Holzflügeln, Backstein mit Lisenen, eisernen Sprossenfenstern, Holzgiebeln, Pappdach mit Rauchlaterne und zwei Rauchschloten. Er deckt das Ende des Schuppengleises und die Abstellposition der Rangierlok; Wasserkran und Bekohlung bleiben im Vorfeld. Ein eingeschossiger Anbau mit Pultdach steht an der Nordseite.
+- Wasserturm achteckig, Backsteinschaft bis 11 m, verbretterter Behälteraufbau bis 16,1 m, Schieferzeltdach bis etwa 20 m. Der Behälter ist nicht nach einer bestimmten Bauart (Intze, Barkhausen) ausgeführt.
+- Bewusste Vereinfachung: Das Dach des Lokschuppens samt Holzgiebeln wird ausgeblendet, solange die ausgewählte oder verfolgte Lok darin steht, damit sie sichtbar und anklickbar bleibt.
+
 ## Formvorsignal Vn
 
 Vn verwendet für die Darstellung um 1920 eine zweibegriffige, klappbare gelbe Scheibe mit schwarz-weißem Rand, schräg angeordneten gelben/grünen Laternen und weißer Kennzeichnungstafel mit schwarzem Kreuz. Die waagerecht geklappte Scheibe kündigt Fahrt an, auch bei Hp 2 am Hauptsignal; ein späterer dreibegriffiger Zusatzflügel wird nicht dargestellt. Es folgt automatisch N und hat keinen Bedienhebel. Der Abstand von 250 m ist eine Vereinfachung des kompakten Spielplans.

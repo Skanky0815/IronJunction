@@ -28,6 +28,7 @@ import { createSemaphorePreview } from '../rendering/semaphore-drawing';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
+import { drawDepotBuilding } from './asset-lab-depot';
 import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { signalDisplayYaw } from '../rendering/signal-placement';
@@ -51,6 +52,14 @@ import {
 import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
+const MODULAR_TYPES: ObjectSpec['type'][] = [
+  'blockPost',
+  'signalBox',
+  'sawmill',
+  'quarry',
+  'engineShed',
+  'waterTower',
+];
 export function drawLabObject(
   car: Container,
   view: LabView,
@@ -59,7 +68,7 @@ export function drawLabObject(
   angle = 0,
   driveSide: StretcherSide = 'left',
 ) {
-  if (['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(spec.type))
+  if (MODULAR_TYPES.includes(spec.type))
     return drawModularBuilding(car, spec, angle, view);
   if (['sleeper', 'flowers', 'bed', 'tail'].includes(spec.type))
     return drawFurnishing(car, spec, angle, view);
@@ -104,6 +113,8 @@ function drawModularBuilding(
   view: LabView,
 ) {
   const materials = { ...view.coalMaterials, ...view.platformMaterials };
+  if (spec.type === 'engineShed' || spec.type === 'waterTower')
+    return drawDepotBuilding(car, spec, angle, materials);
   const drawing =
     spec.type === 'quarry'
       ? createQuarry(spec.variant as QuarryVariant, materials, angle)

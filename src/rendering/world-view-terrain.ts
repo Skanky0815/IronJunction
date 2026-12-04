@@ -62,15 +62,6 @@ export function drawEngineShed(layer: Container) {
   );
   const offset = -240;
   terrain.setTransform(1, 0, 0, 1, offset, 0);
-  drawBuilding(terrain, -338, 446, [65, 17], 0x945f43);
   terrain.rect(-338, 482, 65, 7).fill(0x945f43);
-  terrain
-    .moveTo(-272, 463)
-    .lineTo(-266, 457)
-    .moveTo(-272, 482)
-    .lineTo(-266, 488)
-    .stroke({ color: 0x5d4939, width: 2 });
-  terrain.circle(-228, 430, 9).fill(0x687b75);
-  terrain.circle(-228, 430, 6).fill(0x91a59a);
   terrain.resetTransform();
 }

@@ -25,6 +25,7 @@ import {
 } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
 import { sceneryEnabled } from './scene-mode';
+import { drawDepotBuildings } from './world-view-depot';
 import type { WorldContext } from './world-view-types';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
@@ -34,8 +35,8 @@ const PLACE_LABELS: [string, number, number, LabelStyle][] = [
   ['RANGIERBAHNHOF', 496, 198, { size: 9 }],
   ['SÄGEWERK', 1510, 108, { size: 11, ...AREA_LABEL }],
   ['SCHOTTERWERK', 1645, 477, { size: 11, ...AREA_LABEL }],
-  ['LOKSCHUPPEN', -583, 420, { size: 10, ...AREA_LABEL }],
-  ['Reparatur', -583, 434, { size: 7 }],
+  ['LOKSCHUPPEN', -560, 452, { size: 10, ...AREA_LABEL }],
+  ['WASSERTURM', -519, 444, { size: 7 }],
   ['BEKOHLUNG · BW', -470, 512, { size: 7 }],
   ['NACH WESTHAFEN', 60, 305, { size: 9 }],
   ['NACH LINDENAU →', 1520, 305, { size: 9 }],
@@ -50,6 +51,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   if (sceneryEnabled()) plantWoodland(ctx);
   drawPlatform(ctx);
   drawEngineShed(layers.scenery);
+  drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);
   drawIndustryBuildings(ctx);
   drawWorldSawmill(ctx);

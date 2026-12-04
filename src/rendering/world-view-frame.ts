@@ -1,4 +1,5 @@
 import { drawTrainTailSignals } from './world-view-tail-signals';
+import { updateEngineShedRoof } from './world-view-depot';
 import { updateDecals } from './live-decals';
 import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
@@ -146,6 +147,7 @@ function drawDynamicLayer(
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
+  updateEngineShedRoof(element, frame, vehicles.poses);
   drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
   drawVehicleNumbers(frame, vehicles.poses, scene.plates);

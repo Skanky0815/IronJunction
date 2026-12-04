@@ -19,7 +19,8 @@ export function StationSection() {
         <li>
           Die Lokstation (Bw) erreichst du über W07 von der Westzufahrt; die
           Handweiche W10 trennt Schuppengleis und Kohle-Nachfüllgleis. Bekohlung
-          und Wasserkran stehen vor dem Schuppen.
+          und Wasserkran stehen vor dem Schuppen. Steht die ausgewählte oder
+          verfolgte Lok im Lokschuppen, wird sein Dach ausgeblendet.
         </li>
         <li>
           Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben
