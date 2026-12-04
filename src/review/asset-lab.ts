@@ -1,3 +1,8 @@
+import {
+  compartmentCoachSetup,
+  compartmentCoachZoom,
+  describeCompartmentCoach,
+} from './asset-lab-compartment-coach';
 import { omkSetup, omkZoom, describeOmkReview } from './asset-lab-omk';
 import { g10Setup, g10Zoom, describeG10Review } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
@@ -40,6 +45,7 @@ import './asset-lab.css';
 async function start() {
   describeG10Review();
   describeOmkReview();
+  describeCompartmentCoach();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -91,6 +97,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (compartmentCoachSetup()) return compartmentCoachZoom();
   if (omkSetup()) return omkZoom();
   if (g10Setup()) return g10Zoom();
   if (bedSetup()) return 28;
@@ -114,6 +121,7 @@ function labZoom() {
 }
 function initialSnap() {
   return ![
+    compartmentCoachSetup,
     omkSetup,
     g10Setup,
     coalSetup,
@@ -140,7 +148,12 @@ function initialState(): LabState {
           ? 130
           : 0,
     snap: initialSnap(),
-    anchors: !omkSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
+    anchors:
+      !compartmentCoachSetup() &&
+      !omkSetup() &&
+      !groundSetup() &&
+      !bannerSetup() &&
+      !boardsSetup(),
     grid: initialGrid(),
     elapsed: null,
     playing: false,

@@ -67,7 +67,7 @@ function validateCollected(
   for (const id of h.outboundIds) {
     if (
       !knownVehicles[id] ||
-      knownVehicles[id].kind !== 'wagon' ||
+      knownVehicles[id].kind === 'locomotive' ||
       collected.has(id)
     )
       throw Error('Doppelte oder unbekannte Abholung.');
@@ -123,7 +123,7 @@ function invalidOutbound({ knownVehicles }: SaveContext, f: FreightTraffic) {
     !f.outboundIds.length ||
     new Set(f.outboundIds).size !== f.outboundIds.length ||
     f.outboundIds.some(
-      (id) => !knownVehicles[id] || knownVehicles[id].kind !== 'wagon',
+      (id) => !knownVehicles[id] || knownVehicles[id].kind === 'locomotive',
     ) ||
     !['g2', 'g3', 'g4'].includes(f.outboundEdge ?? '') ||
     typeof f.outboundConsistId !== 'string'

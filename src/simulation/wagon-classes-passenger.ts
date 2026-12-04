@@ -17,6 +17,7 @@ const coach = (spec: Spec): WagonClass => ({
 export const passengerWagons: WagonClass[] = [
   coach({
     key: 'ab3',
+    cab: 'always',
     shape: 'compartment',
     mark: 'AB3',
     name: 'Abteilwagen I./II. Klasse',
@@ -47,6 +48,7 @@ export const passengerWagons: WagonClass[] = [
   }),
   coach({
     key: 'bc3',
+    cab: 'always',
     shape: 'compartment',
     mark: 'BC3',
     name: 'Abteilwagen II./III. Klasse',

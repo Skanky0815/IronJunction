@@ -1,4 +1,6 @@
 import { drawLabBed } from './asset-lab-bed';
+import { drawCoachAnchors } from './asset-lab-coach-anchors';
+import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
 import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
 import { drawOmkAnchors } from './asset-lab-omk-anchors';
 import { drawLabOmk } from './asset-lab-omk-drawing';
@@ -120,6 +122,8 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
   if (!state.anchors && !omkSetup()) return;
+  if (state.anchors && definition(a.kind).object?.type === 'coach')
+    drawCoachAnchors(view, a);
   if (state.anchors && definition(a.kind).object?.type === 'omk')
     drawOmkAnchors(view, a);
   if (state.anchors && definition(a.kind).object?.type === 'g10')
@@ -182,7 +186,6 @@ function markServiceAnchor(
     .lineTo(p.x, p.y + 0.18)
     .stroke({ color, width: 0.02 });
 }
-
 function markCrane(g: Graphics, frame: CraneFrame) {
   const parts = craneParts(frame);
   for (const [id, anchor] of [
@@ -279,7 +282,6 @@ export function drawLab(view: LabView, state: LabState) {
     performance.now() - started
   ).toFixed(1);
 }
-
 function drawnLabels(layer: Container, prefix: string) {
   return layer.children
     .map((child) => child.label ?? '')
@@ -287,7 +289,6 @@ function drawnLabels(layer: Container, prefix: string) {
     .sort()
     .join(',');
 }
-
 function publishDrawn(view: LabView) {
   const { dataset } = document.documentElement;
   dataset.scenery = drawnLabels(view.below, 'scenery:');
@@ -297,7 +298,6 @@ function publishDrawn(view: LabView) {
   dataset.distantSignalObjects = drawnLabels(view.below, 'distant:');
   dataset.switchLanternObjects = drawnLabels(view.below, 'switch-lantern:');
 }
-
 function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   if (restoreNature(view, a)) return;
   const d = definition(a.kind),
@@ -324,7 +324,6 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   car.label = `scenery:${d.scenery}:${art ? 'art' : 'fallback'}`;
   finishObject(view, a, car);
 }
-
 function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
@@ -363,10 +362,12 @@ function projectedObject(a: LabAsset) {
         object.variant === 'distant'))
   );
 }
-
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 'omk') drawLabOmk(view, a, state);
+  if (definition(a.kind).object?.type === 'coach')
+    drawLabCompartmentCoach(view, a);
+  else if (definition(a.kind).object?.type === 'omk')
+    drawLabOmk(view, a, state);
   else if (definition(a.kind).object?.type === 'g10')
     drawLabG10(view, a, state);
   else if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);

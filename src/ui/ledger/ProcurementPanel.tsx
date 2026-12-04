@@ -92,16 +92,20 @@ export function ProcurementPanel(props: Props) {
         der Rest mit der nächsten Übergabe.
       </p>
       <Pending state={props.state} />
-      <OfferTable
-        title="Lokomotiven"
-        list={all.filter((o) => o.kind === 'locomotive')}
-        {...props}
-      />
-      <OfferTable
-        title="Güterwagen"
-        list={all.filter((o) => o.kind !== 'locomotive')}
-        {...props}
-      />
+      {(
+        [
+          ['Lokomotiven', 'locomotive'],
+          ['Abteilwagen', 'coach'],
+          ['Güterwagen', 'wagon'],
+        ] as const
+      ).map(([title, kind]) => (
+        <OfferTable
+          key={kind}
+          title={title}
+          list={all.filter((o) => o.kind === kind)}
+          {...props}
+        />
+      ))}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { CompartmentCoachPortrait } from './CompartmentCoachPortrait';
+import { isCompartmentCoach } from '../rendering/compartment-coach-vehicle';
 import { OmkPortrait } from './OmkPortrait';
 import { isOmkVehicle } from '../rendering/omk-vehicle-layout';
 import { G10Portrait } from './G10Portrait';
@@ -66,7 +68,9 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      {isOmkVehicle(vehicle) ? (
+      {isCompartmentCoach(vehicle) ? (
+        <CompartmentCoachPortrait vehicle={vehicle} />
+      ) : isOmkVehicle(vehicle) ? (
         <OmkPortrait
           vehicle={{ ...vehicle, brakeCab: vehicle.brakeCab ?? false }}
         />
@@ -82,11 +86,13 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
       ) : (
         <Drawing vehicle={vehicle} />
       )}
-      <span>
-        {vehicle.model
-          .replace('Preußische ', 'K.P.E.V. · ')
-          .replace('Preußischer ', '')}
-      </span>
+      <span>{portraitCaption(vehicle.model)}</span>
     </div>
   );
+}
+
+function portraitCaption(model: string) {
+  return model
+    .replace('Preußische ', 'K.P.E.V. · ')
+    .replace('Preußischer ', '');
 }

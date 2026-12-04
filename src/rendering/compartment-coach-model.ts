@@ -1,0 +1,49 @@
+import { coachLengthLayout } from './compartment-coach-length';
+import { coachAttachmentAnchors } from './compartment-coach-anchors';
+import { point, placeAssembly, transform } from './modular/assembly';
+import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
+import { coachBody } from './compartment-coach-body';
+import { coachRoofs } from './compartment-coach-roof';
+import { coachChassis } from './compartment-coach-chassis';
+import { coachEnds } from './compartment-coach-ends';
+import type { CoachLivery } from './compartment-coach-spec';
+
+export function coachParts(variant: CoachLivery) {
+  return [
+    { id: 'coach', origin: point(), shapes: [], anchors: coachAnchors() },
+    ...coachChassis(),
+    ...coachBody(variant),
+    ...coachEnds(variant),
+    ...coachRoofs(variant),
+  ];
+}
+export function placedCoachParts(variant: CoachLivery, angle = 0, length = 12) {
+  return placeAssembly(
+    {
+      id: 'coach',
+      parts: wagonDepthLayout(
+        coachLengthLayout(coachParts(variant), length),
+        WAGON_ART_DEPTH,
+      ),
+    },
+    {},
+  ).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
+}
+function coachAnchors() {
+  return {
+    ...coachAttachmentAnchors(),
+    ...Object.fromEntries(
+      [-1, 1].flatMap((end) => [
+        [`coupling:${end}`, point(end * 5.8, 0, 1.03)],
+        [`couplingTrigger:${end}`, point(end * 6, 0, 1.03)],
+        ...[-1, 1].flatMap((side) => [
+          [`buffer:${end}:${side}`, point(end * 6, side * 0.875, 1.04)],
+        ]),
+      ]),
+    ),
+  };
+}

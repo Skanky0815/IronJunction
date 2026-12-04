@@ -11,7 +11,7 @@ export const omkCurveSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'omk-kurve20';
 const wagonDistance = (index: number) => 90 - index * OMK.length;
-function position(distance: number) {
+export function curveStudyPose(distance: number) {
   const p =
     distance < 0
       ? { x: 1250 + distance, y: 350, angle: 0 }
@@ -21,7 +21,7 @@ function position(distance: number) {
 export function omkCurveDefaults(): LabAsset[] {
   const loads = ['', 'Coal', 'Gravel', 'Beets', 'Timber'];
   return Array.from({ length: 20 }, (_, i) => {
-    const p = position(wagonDistance(i));
+    const p = curveStudyPose(wagonDistance(i));
     return {
       id: `W${String(i + 1).padStart(2, '0')}`,
       kind: `omk-model:${i % 2 ? 'platform' : 'cab'}${loads[i % loads.length]}`,
@@ -31,11 +31,15 @@ export function omkCurveDefaults(): LabAsset[] {
     };
   });
 }
-export function omkCurveTrack(asset: LabAsset) {
+export function omkCurveTrack(
+  asset: LabAsset,
+  at?: number,
+  length = OMK.length,
+) {
   const g = new Graphics(),
-    center = wagonDistance(Number(asset.id.slice(1)) - 1);
+    center = at ?? wagonDistance(Number(asset.id.slice(1)) - 1);
   const p = (d: number, y: number) => trackPoint(asset, d, y);
-  for (let d = center - 4.4; d < center + 4.4; d += 0.65) {
+  for (let d = center - length / 2; d < center + length / 2; d += 0.65) {
     const a = p(d, -1.15),
       b = p(d, 1.15);
     g.moveTo(a.x, a.y)
@@ -43,10 +47,10 @@ export function omkCurveTrack(asset: LabAsset) {
       .stroke({ color: 0x918871, width: 0.16 });
   }
   for (const y of [-0.7175, 0.7175]) {
-    const a = p(center - 4.4, y);
+    const a = p(center - length / 2, y);
     g.moveTo(a.x, a.y);
     for (let i = 1; i <= 20; i++) {
-      const b = p(center - 4.4 + i * 0.44, y);
+      const b = p(center - length / 2 + (i * length) / 20, y);
       g.lineTo(b.x, b.y);
     }
     g.stroke({ color: 0x596153, width: 0.065 });
@@ -55,7 +59,7 @@ export function omkCurveTrack(asset: LabAsset) {
 }
 
 function trackPoint(asset: LabAsset, distance: number, y: number) {
-  const q = position(distance);
+  const q = curveStudyPose(distance);
   return {
     x: q.x - Math.sin(q.angle) * y - asset.x,
     y: q.y + Math.cos(q.angle) * y - asset.y,

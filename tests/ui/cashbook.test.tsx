@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { CashbookPanel } from '../../src/ui/ledger/CashbookDialog';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { book } from '../../src/simulation/ledger';
 import { createWorld } from '../../src/simulation/world';
 import { renderWithGame } from './harness';
@@ -59,6 +60,37 @@ describe('Kassenbuch', () => {
       'Beschaffung',
     );
   });
+
+  it.each([
+    ['ab3', '19.800 M', 19800],
+    ['b3', '18.700 M', 18700],
+    ['bc3', '18.300 M', 18300],
+    ['c3', '18.700 M', 18700],
+    ['d3', '18.700 M', 18700],
+  ] as const)(
+    'offers %s in the coach group and sends the purchase command',
+    (key, price, amount) => {
+      const { commands, latest } = renderWithGame((ctx) => (
+        <CashbookPanel ctx={ctx} />
+      ));
+      tab('Beschaffung');
+      const table = screen.getByRole('table', { name: 'Abteilwagen' });
+      expect(within(table).getAllByRole('row')).toHaveLength(6);
+      const c = wagonClasses.find((c) => c.key === key)!;
+      const button = within(table).getByRole('button', {
+        name: `${c.mark} · ${c.name} kaufen`,
+      });
+      expect(button.closest('tr')!.textContent).toContain(price);
+      fireEvent.click(button);
+      expect(commands.at(-1)).toEqual({ type: 'buyVehicle', model: c.model });
+      expect(latest.state.ledger.balance).toBe(25000 - amount);
+      expect(latest.state.purchases[0].model).toBe(c.model);
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+      expect(
+        screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
+      ).toContain(c.mark);
+    },
+  );
 
   it('switches the chart between hours and days and explains a column on hover', () => {
     const state = createWorld();

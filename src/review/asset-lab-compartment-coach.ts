@@ -1,0 +1,97 @@
+import {
+  coachCurveSetup,
+  coachCurveDefaults,
+  coachCurveTrack,
+} from './asset-lab-coach-curve';
+import { Container } from 'pixi.js';
+import { createCompartmentCoach } from '../rendering/compartment-coach-drawing';
+import { COACH_LIVERIES } from '../rendering/compartment-coach-spec';
+import type { CoachLivery } from '../rendering/compartment-coach-spec';
+import { wagonClasses } from '../simulation/wagon-classes';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+import { comparisonTrack } from './asset-lab-g10-drawing';
+import { restoreNature, retainNature } from './asset-lab-nature-cache';
+import type { Definition } from './asset-lab-catalogue';
+import type { LabAsset } from './asset-lab-state';
+import type { LabView } from './asset-lab-drawing';
+
+export const compartmentCoachSetup = () =>
+  typeof location !== 'undefined' &&
+  ['abteilwagen', 'abteilwagen-kurve'].includes(
+    new URLSearchParams(location.search).get('setup') ?? '',
+  );
+export const compartmentCoachZoom = () =>
+  coachCurveSetup()
+    ? Math.max(1, (document.querySelector('#viewport')!.clientWidth - 40) / 70)
+    : Math.min(
+        (document.querySelector('#viewport')!.clientWidth - 40) / 32,
+        (document.querySelector('#viewport')!.clientHeight - 60) / 42,
+      );
+export function compartmentCoachCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    Object.entries(COACH_LIVERIES).flatMap(([variant, v]) =>
+      [false, true].map((side) => [
+        `coach-${side ? 'side' : 'model'}:${variant}`,
+        {
+          label: `Abteilwagen · Entwurf · ${side ? 'Seitenansicht · ' : ''}${v.label}`,
+          prefix: 'ABT',
+          category: 'vehicle',
+          object: { type: 'coach', variant },
+          vehicle: () => coachPrototype(variant),
+        },
+      ]),
+    ),
+  );
+}
+function coachPrototype(variant: string) {
+  const c = wagonClasses.find((c) => c.key === variant)!;
+  return wagonVehicle(c, {
+    id: `lab-abteilwagen-${variant}`,
+    number: COACH_LIVERIES[variant as CoachLivery].label,
+    owner: 'Grafikvorschau',
+  });
+}
+export function compartmentCoachDefaults(): LabAsset[] {
+  if (coachCurveSetup()) return coachCurveDefaults();
+  return Object.keys(COACH_LIVERIES).flatMap((variant, i) =>
+    [false, true].map((side) => ({
+      id: `${String.fromCharCode(65 + i)}0${side ? 2 : 1}`,
+      kind: `coach-${side ? 'side' : 'model'}:${variant}`,
+      x: side ? 8 : -8,
+      y: -16 + i * 8,
+      angle: side ? 0 : Math.PI / 9,
+    })),
+  );
+}
+export function drawLabCompartmentCoach(view: LabView, asset: LabAsset) {
+  if (restoreNature(view, asset)) return;
+  const side = asset.kind.startsWith('coach-side:'),
+    variant = asset.kind.split(':')[1] as CoachLivery;
+  const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
+  const car = new Container();
+  car.addChild(
+    coachCurveSetup() && asset.id.startsWith('K')
+      ? coachCurveTrack(asset)
+      : comparisonTrack(angle, side),
+    createCompartmentCoach(
+      variant,
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      wagonClasses.find((c) => c.key === variant)!.length,
+    ),
+  );
+  car.position.set(asset.x, asset.y);
+  car.label = `vehicle:${asset.kind}:model`;
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  retainNature(view, asset, car);
+}
+export function describeCompartmentCoach() {
+  if (!compartmentCoachSetup()) return;
+  document.querySelector('.toolbar > span')!.textContent =
+    'Abteilwagen · gemeinsamer Baukasten · Längen nach Fahrzeugkatalog · 3 Achsen · Oberlichtdach';
+  document.querySelector('footer')!.textContent = coachCurveSetup()
+    ? 'K01 B3 · K02 C3 · K03 D3 · K04 AB3 · K05 BC3. Alle fünf Varianten in beiden Ausrichtungen vom geraden Gleis in den Bogen. Der reguläre Personenzug behält drei Wagen.'
+    : 'A C3 braun · B B3 grün · C D3 grau · D AB3 grün mit Zierlinien · E BC3 grün/braun. 01 schräg · 02 Seite. Gemeinsame Form als Spielvereinfachung; noch keine Bauartvermessung. Spielgrafik eingebaut; noch kein Push.';
+}

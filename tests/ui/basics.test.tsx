@@ -223,9 +223,11 @@ describe('Katalog', () => {
     expect(detail().textContent).toContain('10,8 t (Annahme)');
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
     fireEvent.click(scope.getByRole('button', { name: /^C3/ }));
-    expect(detail().querySelector('img')?.getAttribute('src')).toMatch(
-      /c3-side/,
-    );
+    expect(
+      within(detail() as HTMLElement).getByRole('img', {
+        name: 'Seitenansicht: C3 · III. Klasse · braun',
+      }),
+    ).toBeTruthy();
     fireEvent.change(scope.getByLabelText('Bauart suchen'), {
       target: { value: 'kühl' },
     });

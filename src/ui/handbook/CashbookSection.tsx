@@ -43,8 +43,11 @@ export function CashbookSection() {
       <CashbookRules />
       <p>
         Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
-        Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und
-        Güterwagen; sie kommen mit der nächsten Übergabe aus Lindenau.
+        Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und die
+        fünf dreiachsigen Abteilwagen sowie Güterwagen; sie kommen mit der
+        nächsten Übergabe aus Lindenau. Eigene Abteilwagen werden leer geliefert
+        und lassen sich rangieren und kuppeln. Sie ersetzen keine Wagen des
+        fahrplanmäßigen Personenzugs und nehmen derzeit keine Fahrgäste auf.
       </p>
     </Section>
   );

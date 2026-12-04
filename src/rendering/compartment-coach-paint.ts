@@ -1,0 +1,73 @@
+import { roofOrder } from './compartment-coach-roof-order';
+import { Graphics } from 'pixi.js';
+import type { MaterialPalette } from './coal-materials';
+import { point } from './modular/assembly';
+import type { PlacedPart, Vec3 } from './modular/assembly';
+import { assemblyFaces } from './modular/mesh';
+import type { Face } from './modular/mesh';
+import { paintAssemblyFaces } from './modular/drawing';
+import { paintG10Side } from './g10-side-view';
+
+const BAND = 0.18;
+const depth = (p: Vec3) => p.y * 0.55 + p.z;
+export function coachLayer(
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+  side: boolean,
+) {
+  const g = new Graphics();
+  if (side) paintG10Side(g, parts, materials);
+  else {
+    const faces = assemblyFaces(parts).filter(visible);
+    const planes = assemblyFaces(
+      parts.filter((p) => p.id.endsWith('roof')),
+    ).filter(visible);
+    const ordered = roofOrder(faces, planes, sortSlices);
+    paintAssemblyFaces(g, ordered, materials);
+  }
+  g.cacheAsTexture({ resolution: 64, antialias: true });
+  return g;
+}
+function depthSlices(face: Face): Face[] {
+  const values = face.points.map(depth),
+    start = Math.floor(Math.min(...values) / BAND),
+    end = Math.ceil(Math.max(...values) / BAND);
+  if (end - start < 2) return [face];
+  return Array.from({ length: end - start }, (_, i) => {
+    const lo = (start + i) * BAND;
+    const points = clip(clip(face.points, lo, true), lo + BAND, false);
+    return {
+      ...face,
+      points,
+      depth: points.reduce((sum, p) => sum + depth(p), 0) / points.length,
+    };
+  }).filter((f) => f.points.length >= 3);
+}
+function clip(points: Vec3[], plane: number, above: boolean): Vec3[] {
+  const result: Vec3[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i],
+      b = points[(i + 1) % points.length],
+      da = depth(a),
+      db = depth(b),
+      insideA = above ? da >= plane : da <= plane,
+      insideB = above ? db >= plane : db <= plane;
+    if (insideA) result.push(a);
+    if (insideA !== insideB) {
+      const t = (plane - da) / (db - da);
+      result.push(
+        point(
+          a.x + t * (b.x - a.x),
+          a.y + t * (b.y - a.y),
+          a.z + t * (b.z - a.z),
+        ),
+      );
+    }
+  }
+  return result;
+}
+
+const visible = (f: Face) => f.normal.z + f.normal.y * 0.55 > 1e-7;
+function sortSlices(faces: Face[]) {
+  return faces.flatMap(depthSlices).sort((a, b) => a.depth - b.depth);
+}

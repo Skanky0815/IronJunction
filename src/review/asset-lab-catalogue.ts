@@ -1,3 +1,4 @@
+import { compartmentCoachCatalogue } from './asset-lab-compartment-coach';
 import { omkCatalogue } from './asset-lab-omk';
 import { g10Catalogue } from './asset-lab-g10';
 import { STATION_VARIANTS } from '../rendering/station-model';
@@ -19,6 +20,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'coach'
       | 'omk'
       | 'g10'
       | 'sleeper'
@@ -47,6 +49,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...compartmentCoachCatalogue(),
   ...omkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),

@@ -29,8 +29,18 @@ export function offers(): Offer[] {
       .filter((c) => c.categories.length)
       .map((c) => offer(c.model, 'locomotive', `${c.short} · ${c.name}`)),
     ...wagonClasses
-      .filter((c) => c.group === 'Güter' && c.goods?.length)
-      .map((c) => offer(c.model, 'wagon', `${c.mark} · ${c.name}`)),
+      .filter(
+        (c) =>
+          (c.group === 'Güter' && c.goods?.length) ||
+          ['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(c.key),
+      )
+      .map((c) =>
+        offer(
+          c.model,
+          c.group === 'Person' ? 'coach' : 'wagon',
+          `${c.mark} · ${c.name}`,
+        ),
+      ),
   ];
 }
 

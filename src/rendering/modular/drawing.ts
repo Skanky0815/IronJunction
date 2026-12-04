@@ -40,10 +40,15 @@ function fillFace(
   return g.fill({
     texture,
     alpha: face.alpha,
-    color: litColor(textureTint(face.material), light),
+    color: litColor(
+      face.material === 'coachPaint' ? face.color : textureTint(face.material),
+      light,
+    ),
     textureSpace: 'global',
     matrix: materialMatrix(
-      face.material === 'sawmillBoard' || face.material === 'wagonCabWood'
+      face.material === 'sawmillBoard' ||
+        face.material === 'wagonCabWood' ||
+        face.material === 'coachPaint'
         ? { ...face.mapping, u: face.mapping.v, v: face.mapping.u }
         : face.mapping,
       texture.source.width / textureRepeatScale(face.material),
@@ -55,6 +60,7 @@ function fillFace(
 function textureTint(material?: MaterialKind) {
   if (material === 'wagonInteriorWood') return 0xb9cbd8;
   if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;
+  if (material === 'coachRoof') return 0xe7d6b2;
   if (material === 'wagonRoof') return 0x89857b;
   if (material === 'quarryChimney') return 0x7d6a62;
   if (material === 'quarryBallast') return 0xbfd3ff;
@@ -75,6 +81,7 @@ function paintMaterialFinish(
   flat: number[],
   materials: MaterialPalette,
 ) {
+  paintCoachFinish(g, face, flat, materials);
   if (face.material === 'wagonInteriorWood' && materials.wagonInteriorWood)
     g.poly(flat).fill({
       color: litColor(0xa4a8a4, paintedLight(face)),
@@ -138,4 +145,22 @@ export function paintAssemblyFaces(
 ) {
   g.clear();
   for (const face of faces) paintFace(g, face, materials, painted, rims);
+}
+
+function paintCoachFinish(
+  g: Graphics,
+  face: Face,
+  flat: number[],
+  materials: MaterialPalette,
+) {
+  if (face.material === 'coachPaint')
+    g.poly(flat).fill({
+      color: litColor(face.color, paintedLight(face)),
+      alpha: 0.62,
+    });
+  if (face.material === 'coachRoof' && materials.coachRoof)
+    g.poly(flat).fill({
+      color: litColor(0xe4d3ad, paintedLight(face)),
+      alpha: 0.68,
+    });
 }

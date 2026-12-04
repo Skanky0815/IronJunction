@@ -1,3 +1,7 @@
+import {
+  isCompartmentCoach,
+  containsCompartmentCoach,
+} from './compartment-coach-vehicle';
 import { isOmkVehicle, containsOmkVehicle } from './omk-vehicle-layout';
 import { isG10Vehicle, containsG10Vehicle } from './g10-vehicle-layout';
 import type { GameState, Vehicle } from '../shared/types';
@@ -209,6 +213,8 @@ export function containsVehicleArtwork(
   padding: number,
 ): boolean {
   if (pose.offstage) return false;
+  if (isCompartmentCoach(vehicle))
+    return containsCompartmentCoach(pose, point, padding, vehicle.length);
   if (isG10Vehicle(vehicle))
     return containsG10Vehicle(vehicle, pose, point, padding);
   if (isOmkVehicle(vehicle))
@@ -258,8 +264,7 @@ function couplerEnd(
   const key = vehicleArtKey(vehicle);
   const sign = (towardsHead ? 1 : -1) * vehicle.facing;
   let distance = (sign * vehicle.length) / 2;
-  if (isG10Vehicle(vehicle) || isOmkVehicle(vehicle))
-    distance = sign * (vehicle.length / 2 - 0.2);
+  if (isModularWagon(vehicle)) distance = sign * (vehicle.length / 2 - 0.2);
   else if (key) {
     const layout = VEHICLE_ART_LAYOUTS[key];
     distance = artPlacement(layout, vehicle.length).toLocal({
@@ -272,7 +277,7 @@ function couplerEnd(
     y:
       pose.y +
       Math.sin(pose.angle) * distance -
-      (isG10Vehicle(vehicle) || isOmkVehicle(vehicle) ? 0.55 * 1.04 : 0),
+      (isModularWagon(vehicle) ? 0.55 * 1.04 : 0),
   };
 }
 
@@ -290,5 +295,13 @@ export function vehicleCouplingLinks(state: GameState, poses: ArtworkPose[]) {
         to = end(id, true);
       return from && to ? [{ from, to }] : [];
     }),
+  );
+}
+
+function isModularWagon(vehicle: Vehicle) {
+  return (
+    isG10Vehicle(vehicle) ||
+    isOmkVehicle(vehicle) ||
+    isCompartmentCoach(vehicle)
   );
 }

@@ -102,16 +102,20 @@ function focusG10Preview(
 ) {
   if (
     !import.meta.env.DEV ||
-    !['g10', 'omk', 'omk-kurve'].includes(
+    !['g10', 'omk', 'omk-kurve', 'abteilwagen', 'abteilwagen-kurve'].includes(
       new URLSearchParams(location.search).get('aufstellung') ?? '',
     )
   )
     return;
-  const bent =
-    new URLSearchParams(location.search).get('aufstellung') === 'omk-kurve';
-  const curve = ctx.network.edges[bent ? 'saw' : 'g3'].geometry;
-  const p = sample(curve, bent ? 35 : 171.5);
-  camera.focus(p, Math.min(16, (ctx.element.clientWidth - 35) / 40));
+  const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
+  const coach = setup.startsWith('abteilwagen');
+  const bent = setup.endsWith('kurve');
+  const curve = ctx.network.edges[bent ? 'saw' : coach ? 'g1' : 'g3'].geometry;
+  const p = sample(curve, bent ? (coach ? 10 : 35) : coach ? 320 : 171.5);
+  camera.focus(
+    p,
+    Math.min(16, (ctx.element.clientWidth - 35) / (coach ? 70 : 40)),
+  );
 }
 
 function addRailMarkers(ctx: WorldContext) {

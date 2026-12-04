@@ -1,3 +1,4 @@
+import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { omkGameSetup } from '../../src/review/omk-game-setup';
 import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { finishOrders } from './cargo';
@@ -36,6 +37,8 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  compartmentCoaches: () => compartmentCoachGameSetup(),
+  compartmentCoachesCurve: () => compartmentCoachGameSetup(true),
   g10OnTrack: g10GameSetup,
   omkOnTrack: omkGameSetup,
   t3AtQuarrySilo: quarryGameSetup,

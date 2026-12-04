@@ -1,3 +1,4 @@
+import { compartmentCoachSetup } from './asset-lab-compartment-coach';
 import type { Graphics } from 'pixi.js';
 import { omkSetup } from './asset-lab-omk';
 import { g10Setup } from './asset-lab-g10';
@@ -28,6 +29,7 @@ export function drawLabBed(g: Graphics, grid: boolean) {
 
 function suppressTrack() {
   return (
+    compartmentCoachSetup() ||
     omkSetup() ||
     g10Setup() ||
     groundSetup() ||

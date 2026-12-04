@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test';
+import { loadScenario, point, selectVehicle } from './helpers';
+import { vehiclePoses } from '../../src/simulation/track';
+import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
+
+for (const curve of [false, true]) {
+  test(`compartment coaches share selectable map models and full-height portraits ${curve ? 'in a curve' : 'on straight track'}`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await loadScenario(
+      page,
+      curve ? 'compartmentCoachesCurve' : 'compartmentCoaches',
+    );
+    await selectVehicle(page, 'T 11');
+    const poses = vehiclePoses(compartmentCoachGameSetup(curve));
+    for (const [id, label] of [
+      ['personenwagen-1', 'B3 · II. Klasse · grün'],
+      ['personenwagen-2', 'C3 · III. Klasse · braun'],
+      ['personenwagen-3', 'D3 · IV. Klasse · grau'],
+    ]) {
+      const p = poses.find((p) => p.id === id)!;
+      await point(page, p.x, p.y - 0.8);
+      const portrait = page.getByRole('img', {
+        name: `Seitenansicht: ${label}`,
+        exact: true,
+      });
+      await expect(portrait).toBeVisible();
+      await expect(portrait.locator('canvas')).toBeVisible();
+      await expect(page.locator('.inspector .vehicle-preview')).toHaveCSS(
+        'height',
+        '154px',
+      );
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('all five compartment coaches can be selected and turned in the common curve lab', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/asset-lab.html?setup=abteilwagen-kurve');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-asset-count', '5');
+  for (const id of ['K01', 'K02', 'K03', 'K04', 'K05']) {
+    await page.locator('#placed-assets').selectOption(id);
+    const before = Number(await page.locator('#angle').inputValue());
+    await page
+      .getByRole('button', { name: '180° drehen', exact: true })
+      .click();
+    const after = Number(await page.locator('#angle').inputValue());
+    expect(Math.abs(after - before) % 360).toBe(180);
+    await expect(page.locator('html')).toHaveAttribute('data-selected', id);
+  }
+  await expect(page.locator('canvas')).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem('rail-and-freight-save')),
+  ).toBeNull();
+  expect(errors).toEqual([]);
+});

@@ -74,12 +74,16 @@ function paintPortrait(
   labels: [string, number, number][],
   images: HTMLImageElement[],
 ) {
-  const ctx = canvas.getContext('2d')!;
-  ctx.translate(320, 255);
-  ctx.scale(55, -55);
   const faces = assemblyFaces(parts)
     .filter((f) => f.normal.y > 1e-7)
     .sort((a, b) => depth(a) - depth(b));
+  const extent = Math.max(
+    ...faces.flatMap((f) => f.points.map((p) => Math.abs(p.x))),
+  );
+  canvas.width = Math.max(640, Math.ceil(extent * 110 + 40));
+  const ctx = canvas.getContext('2d')!;
+  ctx.translate(canvas.width / 2, 255);
+  ctx.scale(55, -55);
   for (const face of faces) paintFace(ctx, face, images);
   ctx.scale(1, -1);
   ctx.fillStyle = '#ded1af';
@@ -101,9 +105,27 @@ function paintFace(
   ctx.closePath();
   ctx.fillStyle = `#${litColor(face.color, paintedLight(face)).toString(16).padStart(6, '0')}`;
   ctx.fill();
-  if (!['wagonWood', 'wagonCabWood', 'wagonRoof'].includes(face.material ?? ''))
+  paintPattern(ctx, face, images);
+}
+function paintPattern(
+  ctx: CanvasRenderingContext2D,
+  face: Face,
+  images: HTMLImageElement[],
+) {
+  if (
+    ![
+      'wagonWood',
+      'wagonCabWood',
+      'wagonRoof',
+      'coachPaint',
+      'coachRoof',
+    ].includes(face.material ?? '')
+  )
     return;
-  const image = images[face.material === 'wagonRoof' ? 1 : 0],
+  const image =
+      images[
+        face.material === 'wagonRoof' || face.material === 'coachRoof' ? 1 : 0
+      ],
     pattern = ctx.createPattern(image, 'repeat')!;
   const matrix = new DOMMatrix().scale(2 / image.width, 2 / image.height);
   if (face.material === 'wagonCabWood') matrix.rotateSelf(90);

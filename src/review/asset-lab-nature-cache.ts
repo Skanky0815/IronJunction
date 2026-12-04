@@ -103,7 +103,13 @@ export function raiseNatureForeground(view: LabView, id: string) {
 }
 
 function cacheableModel(type?: string) {
-  return ['omk', 'g10', 'blockPost', 'signalBox', 'sawmill', 'quarry'].includes(
-    type ?? '',
-  );
+  return [
+    'coach',
+    'omk',
+    'g10',
+    'blockPost',
+    'signalBox',
+    'sawmill',
+    'quarry',
+  ].includes(type ?? '');
 }
