@@ -116,13 +116,16 @@ export async function openSignalA(page: Page) {
 
 export async function selectVehicle(page: Page, number: string) {
   const inspector = page.locator('.inspector');
-  for (let i = 0; i < 6; i++) {
+  const text = async () =>
+    (await inspector.count()) ? ((await inspector.textContent()) ?? '') : '';
+  for (let i = 0; i < 8; i++) {
+    const before = await text();
     await page.keyboard.press('n');
-    if (
-      (await inspector.count()) &&
-      (await inspector.textContent())?.includes(number)
-    )
-      return;
+    await expect
+      .poll(text, { timeout: 5000 })
+      .not.toBe(before)
+      .catch(() => undefined);
+    if ((await text()).includes(number)) return;
   }
   await expect(inspector).toContainText(number);
 }
