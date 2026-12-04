@@ -1,12 +1,21 @@
 import type { Consist, GameState, TransferTrip } from '../shared/types';
-import { deliverToNeighbour } from './economy-wagons';
+import { deliverToNeighbour, loadAtNeighbour } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { emit } from './engine-events';
-import { lineState } from './line-blocks';
-import { stationById } from './neighbour-stock';
+import { homeSignalOf, lineState } from './line-blocks';
+import { stationById, vehiclesAt } from './neighbour-stock';
 import { atExit, portalById } from './portals';
-import { recordDeparture } from './timetable';
-import { archiveTraffic } from './traffic';
+import { recordArrival, recordDeparture } from './timetable';
+import {
+  approachSignal,
+  archiveTraffic,
+  enterTraffic,
+  entryClear,
+  entryWaitReason,
+  trafficWait,
+} from './traffic';
+import { entryConflict } from './station-conflicts';
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
 
@@ -47,14 +56,77 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   c.status = `Abgestellt · ${name}`;
   trip.phase = 'arrived';
   trip.arrivedAt = s.time;
+  provide(s, trip.neighbourId);
   emit(s, `${trainLabel(trip.train)} in ${name} angekommen.`, 'success');
 }
 
+function provide(s: GameState, neighbourId: string) {
+  for (const v of vehiclesAt(s, neighbourId))
+    if (v.kind === 'wagon' && v.load <= 1e-6)
+      loadAtNeighbour(s, v, neighbourId);
+  updateTransports(s);
+}
+
+function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
+  if (s.time < trip.returnAt!) return;
+  const portal = portalById(s.network, trip.portalId);
+  if (!entryClear(s, portal.id) || entryConflict(s, c)) {
+    trafficWait(
+      s,
+      trip,
+      trainLabel(trip.train),
+      entryWaitReason(s, portal.id, c),
+    );
+    return;
+  }
+  if (!enterTraffic(s, c, portal.id)) return;
+  trip.phase = 'entering';
+  trip.waitReason = '';
+}
+
+function atHomeSignal(s: GameState, c: Consist, signalId: string) {
+  const signal = s.network.signals.find((x) => x.id === signalId)!;
+  const front = locate(s.network, c.path, c.head);
+  const stop =
+    signal.position.distance - signal.position.direction * SIGNAL_STOP_DISTANCE;
+  return (
+    front.edgeId === signal.position.edgeId &&
+    Math.abs(front.distance - stop) < 1
+  );
+}
+
+function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
+  if (c.target !== null || c.speed !== 0) return;
+  const signalId = homeSignalOf(
+    s.network,
+    portalById(s.network, trip.portalId),
+  );
+  if (!atHomeSignal(s, c, signalId)) {
+    approachSignal(s, c, trip, trainLabel(trip.train), signalId);
+    return;
+  }
+  recordArrival(s, 'freight', c);
+  delete c.train;
+  c.status = `Wartet vor Signal ${signalId}`;
+  s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
+  emit(
+    s,
+    `${trainLabel(trip.train)} wartet vor Signal ${signalId}; die Fahrt übernimmst du.`,
+    'success',
+  );
+}
+
+const STEPS = {
+  ordered: tryDepart,
+  departed: tryArrive,
+  arrived: () => {},
+  returning: tryEnter,
+  entering: tryApproach,
+};
+
 export function tickTransfers(s: GameState) {
-  for (const trip of s.transfers.trips) {
+  for (const trip of [...s.transfers.trips]) {
     const c = s.consists.find((x) => x.id === trip.consistId);
-    if (!c) continue;
-    if (trip.phase === 'ordered') tryDepart(s, trip, c);
-    else if (trip.phase === 'departed') tryArrive(s, trip, c);
+    if (c) STEPS[trip.phase](s, trip, c);
   }
 }

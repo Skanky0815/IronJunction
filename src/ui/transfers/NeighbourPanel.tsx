@@ -8,8 +8,10 @@ import {
 import { ownVehicle } from '../../simulation/prices';
 import { tonnes } from '../ledger/format';
 import { tripText } from './trip-text';
+import { ReturnForm } from './ReturnForm';
+import type { AppCtx } from '../app/derive';
 
-type Props = { state: GameState; station: NeighbourStation };
+type Props = { ctx: AppCtx; state: GameState; station: NeighbourStation };
 
 function cargoText(v: Vehicle) {
   return v.load > 1e-6 ? `${tonnes(v.load)} ${v.cargo}` : 'leer';
@@ -64,7 +66,7 @@ function Goods({ state, station }: Props) {
   );
 }
 
-function Trips({ state, station }: Props) {
+function Trips({ ctx, state, station }: Props) {
   const trips = state.transfers.trips.filter(
     (t) => t.neighbourId === station.id,
   );
@@ -74,7 +76,10 @@ function Trips({ state, station }: Props) {
       <h3>Eigene Übergaben</h3>
       <ul className="transfer-goods">
         {trips.map((t) => (
-          <li key={t.id}>{tripText(state, t)}</li>
+          <li key={t.id}>
+            {tripText(state, t)}
+            {t.phase === 'arrived' && <ReturnForm ctx={ctx} trip={t} />}
+          </li>
         ))}
       </ul>
     </section>

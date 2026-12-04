@@ -1,6 +1,7 @@
 import type { TrainRun, TravelDirection } from './types';
 
-export type TransferPhase = 'ordered' | 'departed' | 'arrived';
+export type TransferPhase =
+  'ordered' | 'departed' | 'arrived' | 'returning' | 'entering';
 export type TransferTrip = {
   id: string;
   consistId: string;
@@ -13,5 +14,7 @@ export type TransferTrip = {
   orderedAt: number;
   departedAt: number | null;
   arrivedAt: number | null;
+  returnAt: number | null;
+  waitReason: string;
 };
 export type Transfers = { serial: number; trips: TransferTrip[] };

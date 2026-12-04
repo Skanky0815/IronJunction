@@ -7,6 +7,7 @@ import { stampable } from '../../src/simulation/timetable';
 import { stock } from '../../src/simulation/economy-state';
 import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { scenarios } from '../helpers/scenarios';
+import { createGame } from '../../src/simulation/fixed-timetable';
 
 function run(s: GameState, until: (s: GameState) => boolean, limit = 80000) {
   for (let i = 0; i < limit && !until(s); i++) tick(s);
@@ -93,6 +94,121 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     applyCommand(s, { type: 'cancelTransfer', locomotiveId: 'lok-01' });
     expect(s.transfers.trips).toHaveLength(0);
     expect(lok(s).train).toBeUndefined();
+    expect(validateSave(s)).toEqual(s);
+  });
+
+  it('brings the engine back from Westhafen to the home signal and hands it over', () => {
+    const s = createWorld();
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    applyCommand(s, {
+      type: 'departTransfer',
+      consistId: 'c1',
+      neighbourId: 'westhafen',
+    });
+    run(s, (s) => trip(s)?.phase === 'arrived');
+    applyCommand(s, {
+      type: 'returnTransfer',
+      locomotiveId: 'lok-01',
+      wagonIds: [],
+    });
+    expect(trip(s)).toMatchObject({
+      phase: 'returning',
+      train: { category: 'Lz' },
+    });
+    const number = trip(s).train.number;
+    expect(validateSave(s)).toEqual(s);
+    run(s, (s) => trip(s)?.phase !== 'returning');
+    expect(trip(s).phase).toBe('entering');
+    expect(lok(s).offstage).toBeUndefined();
+    expect(validateSave(s)).toEqual(s);
+    run(s, (s) => !s.transfers.trips.length);
+    expect(lok(s).train).toBeUndefined();
+    expect(lok(s).status).toMatch(/^Wartet vor Signal/);
+    const entry = s.timetable.entries.find((e) => e.number === number)!;
+    expect(entry.arrival).not.toBeNull();
+    expect(stampable(s, entry)).toBe(true);
+    expect(validateSave(s)).toEqual(s);
+  });
+
+  it('takes wagons loaded at Lindenau home and leaves the others there', () => {
+    const s = scenarios.t3WithLoadedWagonsAtGravelWorks();
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: lok(s).id,
+      edgeId: 'g3',
+      distance: 300,
+    });
+    run(
+      s,
+      (s) => !lok(s).journey && lok(s).speed === 0 && lok(s).target === null,
+    );
+    applyCommand(s, {
+      type: 'departTransfer',
+      consistId: lok(s).id,
+      neighbourId: 'lindenau',
+    });
+    run(s, (s) => trip(s).phase === 'arrived');
+    const loaded = vehiclesAt(s, 'lindenau').filter((v) => v.load > 0);
+    expect(loaded.length).toBeGreaterThan(0);
+    const take = loaded.slice(0, 1).map((v) => v.id);
+    applyCommand(s, {
+      type: 'returnTransfer',
+      locomotiveId: 'lok-01',
+      wagonIds: take,
+    });
+    expect(lok(s).vehicleIds).toEqual(['lok-01', ...take]);
+    expect(vehiclesAt(s, 'lindenau').length).toBeGreaterThan(0);
+    expect(validateSave(s)).toEqual(s);
+    run(s, (s) => !s.transfers.trips.length);
+    expect(lok(s).offstage).toBeUndefined();
+    expect(s.vehicles[take[0]].load).toBeGreaterThan(0);
+    expect(validateSave(s)).toEqual(s);
+  });
+
+  it('runs a round trip beside the fixed timetable without blocking it', () => {
+    const s = createGame();
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: lok(s).id,
+      edgeId: 'west',
+      distance: 60,
+    });
+    run(
+      s,
+      (s) => !lok(s).journey && lok(s).speed === 0 && lok(s).target === null,
+    );
+    applyCommand(s, {
+      type: 'departTransfer',
+      consistId: lok(s).id,
+      neighbourId: 'westhafen',
+    });
+    run(s, (s) => trip(s)?.phase === 'arrived', 200000);
+    expect(trip(s).phase).toBe('arrived');
+    applyCommand(s, {
+      type: 'returnTransfer',
+      locomotiveId: 'lok-01',
+      wagonIds: [],
+    });
+    run(s, (s) => !s.transfers.trips.length, 200000);
+    expect(s.transfers.trips).toHaveLength(0);
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: lok(s).id,
+      edgeId: 'g4',
+      distance: 300,
+    });
+    const latest = () =>
+      Math.max(
+        0,
+        ...s.timetable.entries
+          .filter((e) => e.service === 'passenger')
+          .map((e) => e.departure ?? 0),
+      );
+    const before = latest();
+    run(s, () => false, 2 * 3600 * 20);
+    expect(latest()).toBeGreaterThan(before + 3600);
+    expect(lok(s).path.at(-1)?.edgeId).toBe('g4');
     expect(validateSave(s)).toEqual(s);
   });
 });

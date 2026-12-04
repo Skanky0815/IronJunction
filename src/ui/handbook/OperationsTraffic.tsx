@@ -43,7 +43,11 @@ function OwnTransferText() {
         und fährt als Zugfahrt bis zum Streckenende; Signale und Streckenblock
         stellst du wie sonst. Mitfahren dürfen nur abholbereite oder leere
         Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt, danach
-        steht der Zug im Nachbarbahnhof.
+        steht der Zug im Nachbarbahnhof. Leere Wagen werden dort mit wartender
+        Ware beladen. Unter <b>Übergaben</b> wählst du die Wagen für die
+        Rückfahrt und meldest sie an; der Rest bleibt stehen. Nach der
+        Streckenfahrzeit fährt der Zug ein, hält vor dem Einfahrsignal, und ab
+        dort fährst du.
       </p>
     </>
   );

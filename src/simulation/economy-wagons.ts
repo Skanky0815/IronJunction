@@ -72,10 +72,11 @@ export function createWagonOrder(
   return order;
 }
 
-export function loadAtNeighbour(s: GameState, v: Vehicle) {
+export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
   if (v.load > EPSILON || !wagonClass(v.model)?.goods) return null;
   for (const t of s.economy.transports) {
     if (!industry(t.from).external || t.cancelled) continue;
+    if (from && t.from !== from) continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
     const order = createWagonOrder(s, v, t, amount);

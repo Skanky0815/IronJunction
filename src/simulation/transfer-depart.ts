@@ -24,7 +24,7 @@ export function openTrip(s: GameState, locomotiveId: string) {
   return s.transfers.trips.find((t) => t.locomotiveId === locomotiveId) ?? null;
 }
 
-function ownLocomotive(s: GameState, c: Consist) {
+export function ownLocomotive(s: GameState, c: Consist) {
   return c.vehicleIds.find(
     (id) => s.vehicles[id].kind === 'locomotive' && ownVehicle(s.vehicles[id]),
   );
@@ -61,7 +61,11 @@ export function directionOf(s: GameState, portalId: string): TravelDirection {
     : 'east';
 }
 
-function nextTrain(s: GameState, c: Consist, direction: TravelDirection) {
+export function nextTrain(
+  s: GameState,
+  c: Consist,
+  direction: TravelDirection,
+) {
   const category = c.vehicleIds.length > 1 ? 'Üb' : 'Lz';
   s.transfers.serial++;
   const number =
@@ -69,11 +73,15 @@ function nextTrain(s: GameState, c: Consist, direction: TravelDirection) {
   return { number, category } as TrainRun;
 }
 
-function announce(s: GameState, train: TrainRun) {
+export function announce(
+  s: GameState,
+  train: TrainRun,
+  plannedArrival: number | null = null,
+) {
   addEntry(s, {
     service: 'freight',
     ...train,
-    plannedArrival: null,
+    plannedArrival,
     plannedDeparture: null,
     arrival: null,
     departure: null,
@@ -129,6 +137,8 @@ function newTrip(
     orderedAt: s.time,
     departedAt: null,
     arrivedAt: null,
+    returnAt: null,
+    waitReason: '',
   };
 }
 

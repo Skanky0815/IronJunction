@@ -3,8 +3,11 @@ import { stationById } from '../simulation/neighbour-stock';
 import { ownVehicle } from '../simulation/prices';
 import { validTrainRun } from '../simulation/train-numbers';
 import { shape } from './save-shape';
+import { LINE_TRAVEL_TIME } from '../simulation/line-blocks';
 
-const PHASES = ['ordered', 'departed', 'arrived'];
+const PHASES = ['ordered', 'departed', 'arrived', 'returning', 'entering'];
+const OUTSIDE = ['departed', 'arrived', 'returning'];
+const BACK = ['returning', 'entering'];
 const template = {
   id: '',
   consistId: '',
@@ -17,6 +20,8 @@ const template = {
   orderedAt: 0,
   departedAt: null,
   arrivedAt: null,
+  returnAt: null,
+  waitReason: '',
 };
 
 function invalidPlace(s: GameState, t: TransferTrip) {
@@ -26,17 +31,20 @@ function invalidPlace(s: GameState, t: TransferTrip) {
     !c ||
     !c.vehicleIds.includes(t.locomotiveId) ||
     !station?.portalIds.includes(t.portalId) ||
-    (t.phase === 'ordered') === (c.offstage === t.portalId)
+    OUTSIDE.includes(t.phase) !== (c.offstage === t.portalId)
   );
 }
 
 function invalidTimes(s: GameState, t: TransferTrip) {
   const departed = t.phase !== 'ordered',
-    arrived = t.phase === 'arrived';
+    arrived = t.phase !== 'ordered' && t.phase !== 'departed',
+    back = BACK.includes(t.phase);
   return (
     t.orderedAt > s.time ||
     departed !== (t.departedAt !== null) ||
     arrived !== (t.arrivedAt !== null) ||
+    back !== (t.returnAt !== null) ||
+    (back && t.returnAt! > s.time + LINE_TRAVEL_TIME + 1e-6) ||
     (t.departedAt ?? t.orderedAt) < t.orderedAt ||
     (t.arrivedAt ?? s.time) > s.time
   );

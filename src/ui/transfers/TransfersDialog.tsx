@@ -17,7 +17,9 @@ function TransfersPanel({ ctx }: { ctx: AppCtx }) {
         value={station?.id ?? null}
         onChange={setTab}
       />
-      {station && <NeighbourPanel state={ctx.state} station={station} />}
+      {station && (
+        <NeighbourPanel ctx={ctx} state={ctx.state} station={station} />
+      )}
     </div>
   );
 }

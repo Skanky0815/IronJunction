@@ -1,0 +1,91 @@
+import type { Consist, GameState, TransferTrip } from '../shared/types';
+import { emit } from './engine-events';
+import { LINE_TRAVEL_TIME } from './line-blocks';
+import { consistsAt, stationById } from './neighbour-stock';
+import { offstageAt, portalById } from './portals';
+import { COUPLER_GAP } from './track';
+import { announce, nextTrain, openTrip } from './transfer-depart';
+import { trainLabel } from './train-numbers';
+
+function lengthOf(s: GameState, ids: string[]) {
+  return ids.reduce(
+    (n, id, i) => n + s.vehicles[id].length + (i ? COUPLER_GAP : 0),
+    0,
+  );
+}
+
+export function returnReason(
+  s: GameState,
+  trip: TransferTrip | null,
+  wagonIds: string[],
+) {
+  if (trip?.phase !== 'arrived')
+    return 'Die Lok muss im Nachbarbahnhof angekommen sein.';
+  const here = consistsAt(s, trip.neighbourId).flatMap((c) => c.vehicleIds);
+  if (
+    new Set(wagonIds).size !== wagonIds.length ||
+    wagonIds.some(
+      (id) => !here.includes(id) || s.vehicles[id].kind === 'locomotive',
+    )
+  )
+    return 'Nur Wagen aus diesem Nachbarbahnhof mitnehmen.';
+  const room = offstageAt(portalById(s.network, trip.portalId)).head;
+  if (lengthOf(s, [trip.locomotiveId, ...wagonIds]) > room)
+    return `Der Zug darf höchstens ${room} m lang sein.`;
+  return null;
+}
+
+function parked(s: GameState, trip: TransferTrip, ids: string[]): Consist {
+  const start = offstageAt(portalById(s.network, trip.portalId));
+  const name = stationById(s.network, trip.neighbourId)!.name;
+  return {
+    id: `c${s.nextId++}`,
+    vehicleIds: ids,
+    ...start,
+    target: null,
+    speed: 0,
+    acceleration: 0,
+    stopReason: 'destination',
+    movementMode: 'shunt',
+    status: `Abgestellt · ${name}`,
+  };
+}
+
+function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
+  const c = s.consists.find((x) => x.id === trip.consistId)!;
+  const rest = c.vehicleIds.filter(
+    (id) => id !== trip.locomotiveId && !wagonIds.includes(id),
+  );
+  for (const other of consistsAt(s, trip.neighbourId))
+    if (other !== c)
+      other.vehicleIds = other.vehicleIds.filter(
+        (id) => !wagonIds.includes(id),
+      );
+  s.consists = s.consists.filter((x) => x.vehicleIds.length);
+  if (rest.length) s.consists.push(parked(s, trip, rest));
+  Object.assign(c, offstageAt(portalById(s.network, trip.portalId)));
+  c.vehicleIds = [trip.locomotiveId, ...wagonIds];
+  c.movementMode = 'train';
+  return c;
+}
+
+export function returnTransfer(
+  s: GameState,
+  locomotiveId: string,
+  wagonIds: string[],
+) {
+  const trip = openTrip(s, locomotiveId);
+  const reason = returnReason(s, trip, wagonIds);
+  if (reason) throw Error(reason);
+  const c = compose(s, trip!, wagonIds);
+  const back = trip!.direction === 'east' ? 'west' : 'east';
+  c.train = nextTrain(s, c, back);
+  Object.assign(trip!, {
+    train: c.train,
+    phase: 'returning',
+    returnAt: s.time + LINE_TRAVEL_TIME,
+    waitReason: '',
+  });
+  announce(s, c.train, trip!.returnAt);
+  emit(s, `${trainLabel(c.train)} nach Falkenried angemeldet.`);
+}

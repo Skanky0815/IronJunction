@@ -8,5 +8,8 @@ export function tripText(state: GameState, trip: TransferTrip) {
   if (trip.phase === 'ordered')
     return `${label} nach ${name} angemeldet · Zugfahrt bis zum Streckenende`;
   if (trip.phase === 'departed') return `${label} unterwegs nach ${name}`;
-  return `${label} in ${name} angekommen`;
+  if (trip.phase === 'arrived') return `${label} in ${name} angekommen`;
+  if (trip.phase === 'returning')
+    return `${label} kommt aus ${name}${trip.waitReason ? ` · ${trip.waitReason}` : ''}`;
+  return `${label} fährt in Falkenried ein`;
 }

@@ -38,7 +38,11 @@ function validateOffstage(s: GameState, c: Consist) {
   const parts = occupancy({ ...s, consists: [{ ...c, offstage: undefined }] });
   if (parts.some((o) => !withinZone(portal, o)))
     throw Error('Außengrenze noch nicht vollständig geräumt.');
-  if (!serviceConsists(s).length) throw Error('Unbekannter externer Verband.');
+  const locomotive = c.vehicleIds.some(
+    (id) => s.vehicles[id].kind === 'locomotive',
+  );
+  if (locomotive && !serviceConsists(s).length)
+    throw Error('Unbekannter externer Verband.');
 }
 
 function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {

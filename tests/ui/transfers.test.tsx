@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createWorld } from '../../src/simulation/world';
 import { renderShell } from './harness';
 
 describe('Übergaben', () => {
@@ -92,5 +94,39 @@ describe('Übergabe im Lokinspektor', () => {
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(button.title).toContain('Wagenaufträge zuerst abschließen');
+  });
+});
+
+describe('Rückfahrt anmelden', () => {
+  it('offers the arrived engine a return and shows it coming back', () => {
+    const state = createWorld();
+    applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
+    applyCommand(state, {
+      type: 'departTransfer',
+      consistId: 'c1',
+      neighbourId: 'westhafen',
+    });
+    for (
+      let i = 0;
+      i < 80000 && state.transfers.trips[0].phase !== 'arrived';
+      i++
+    )
+      tick(state);
+    const game = renderShell(state);
+    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
+    const trips = screen.getByRole('region', { name: 'Eigene Übergaben' });
+    expect(trips.textContent).toContain('in Westhafen angekommen');
+    fireEvent.click(
+      within(trips).getByRole('button', {
+        name: 'Rückfahrt nach Falkenried anmelden · Lz',
+      }),
+    );
+    expect(game.commands.at(-1)).toMatchObject({
+      type: 'returnTransfer',
+      wagonIds: [],
+    });
+    expect(
+      screen.getByRole('region', { name: 'Eigene Übergaben' }).textContent,
+    ).toMatch(/Lz \d+ kommt aus Westhafen/);
   });
 });

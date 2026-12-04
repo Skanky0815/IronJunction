@@ -1,4 +1,5 @@
 import { startQuarryLoading } from './quarry-loading';
+import { returnTransfer } from './transfer-return';
 import { cancelTransfer, departTransfer } from './transfer-depart';
 import {
   cancelShunting,
@@ -124,13 +125,24 @@ function shuntingHandlers(): Pick<
     cancelShunting: (s, c) => cancelShunting(s, c.locomotiveId),
   };
 }
+function loadQuarry(s: GameState, command: { consistId: string }) {
+  const c = s.consists.find((c) => c.id === command.consistId);
+  if (!c) throw Error('Lokomotive auswählen.');
+  startQuarryLoading(s, c);
+}
+function transferHandlers(): Pick<
+  GlobalHandlers,
+  'departTransfer' | 'cancelTransfer' | 'returnTransfer'
+> {
+  return {
+    departTransfer: (s, c) => departTransfer(s, c.consistId, c.neighbourId),
+    cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
+    returnTransfer: (s, c) => returnTransfer(s, c.locomotiveId, c.wagonIds),
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
-    loadQuarry: (s, command) => {
-      const c = s.consists.find((c) => c.id === command.consistId);
-      if (!c) throw Error('Lokomotive auswählen.');
-      startQuarryLoading(s, c);
-    },
+    loadQuarry,
     lockDetectedRoute,
     prepareRoute,
     releasePreparedRoute,
@@ -152,8 +164,7 @@ function createGlobalHandlers(): GlobalHandlers {
     orderCoal: (s, c) => orderCoal(s, c.amount),
     buyVehicle: (s, c) => buyVehicle(s, c.model),
     ...shuntingHandlers(),
-    departTransfer: (s, c) => departTransfer(s, c.consistId, c.neighbourId),
-    cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
+    ...transferHandlers(),
   };
 }
 function createConsistHandlers(): ConsistHandlers {
