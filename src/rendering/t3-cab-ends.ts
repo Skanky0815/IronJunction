@@ -5,7 +5,7 @@ import { t3OvalWindow } from './t3-oval-window';
 import { T3, t3Part } from './t3-spec';
 
 export function t3CabEnds() {
-  return [-3.43, -1.8].map((x, i) =>
+  return [T3.frameRear, -1.8].map((x, i) =>
     t3Part(`cab-wall:${i}`, [
       box(x, -1.23, 1.39, 0.07, 2.46, 1.07, T3.green),
       box(x, -1.23, 3.36, 0.07, 2.46, 0.08, T3.green),

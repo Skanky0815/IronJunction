@@ -1,3 +1,4 @@
+import { T3_COAL_INLET } from '../shared/t3-geometry';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T3 } from './t3-spec';
@@ -68,5 +69,5 @@ function rim(y: number) {
 }
 
 export function t3CoalPosition(side: number) {
-  return point((-1.81 + 0.13) / 2, side * 0.92, 2.32);
+  return point(T3_COAL_INLET.x, side * T3_COAL_INLET.y, T3_COAL_INLET.z);
 }

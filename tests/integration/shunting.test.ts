@@ -1,3 +1,4 @@
+import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
 import { yard } from '../helpers/yard';
 import { describe, it, expect } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -75,7 +76,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     ]);
     samePositions(before, poses(s));
     expect(consistLength(s, s.consists[0])).toBeCloseTo(
-      8.591 + 3 * 8.8 + 3 * COUPLER_GAP,
+      T3_GEOMETRY.length + 3 * 8.8 + 3 * COUPLER_GAP,
     );
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     samePositions(before, poses(s));

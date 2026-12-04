@@ -343,3 +343,7 @@ Die ergänzende [Doppeldrahtzugprobe](art/WIRE_TRANSMISSION.md) orientiert sich 
 ## Zugschlusstafeln und Schlussscheibe
 
 Die Tageszeichen folgen Signal 16a/16b der [Eisenbahn-Signalordnung von 1907](https://de.wikisource.org/wiki/Bekanntmachung,_betreffend_die_Eisenbahn-Signalordnung#Signal_16.): eine rote, weiß geränderte runde Scheibe bei einzeln fahrenden Lokomotiven; bei anderen Zügen zusätzlich zwei beidseitig sichtbare viereckige rot-weiße Oberwagenscheiben. Formdetails, eigene Entwurfsmaße, vorhandene Fahrzeughalter, vorläufige Ersatzanker und die Abgrenzung zu nicht dargestellten Nachtzeichen stehen unter [Tageszeichen am Zugschluss](art/TRAIN_TAIL_SIGNALS.md).
+
+## T3-Spielausführung
+
+Der aktuelle T3-Entwurf verwendet den [gemeinsamen Baukasten](art/T3_BAUKASTEN.md) mit vorläufig 8,701 m Spiel-LüP. Diese Länge und die leicht asymmetrische Achsteilung sind gestalterische Arbeitsmaße nach den Nutzerreferenzen; die übrigen Leistungs- und Vorratsdaten werden dadurch nicht einer neu nachgewiesenen historischen Bauausführung zugeordnet. Die Ventilsteuerung bleibt eine vereinfachte Gelenkstudie. Rauch und Dampf sind noch nicht dargestellt.

@@ -1,16 +1,10 @@
+import { t3ServicePoints } from './t3-geometry';
 import { serviceAnchors } from './vehicle-service-anchors';
 import type { ServiceAnchor } from './vehicle-service-anchors';
 import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
-  'Preußische T 3': [
-    {
-      id: 'coal-box',
-      part: 'body',
-      position: { x: -2.65, y: 0, z: 2.65 },
-      evidence: 'provisional',
-    },
-  ],
+  'Preußische T 3': t3ServicePoints('coal'),
   'Preußische T 11': [
     {
       id: 'coal-box',

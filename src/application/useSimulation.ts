@@ -59,21 +59,7 @@ function loadPreview(
 ) {
   if (!import.meta.env.DEV) return;
   const setup = new URLSearchParams(location.search).get('aufstellung');
-  const preview = ['omk', 'omk-kurve'].includes(setup ?? '')
-    ? import('../review/omk-game-setup').then((m) =>
-        m.omkGameSetup(setup === 'omk-kurve'),
-      )
-    : PASSENGER_PREVIEWS.includes(setup ?? '')
-      ? import('../review/compartment-coach-game-setup').then((m) =>
-          m.compartmentCoachGameSetup(setup?.endsWith('-kurve')),
-        )
-      : setup === 'g10'
-        ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())
-        : setup === 'schotter'
-          ? import('../review/quarry-game-setup').then((m) =>
-              m.quarryGameSetup(),
-            )
-          : null;
+  const preview = gamePreview(setup);
   if (preview)
     void preview
       .then((state) => {
@@ -81,4 +67,26 @@ function loadPreview(
           w.postMessage({ type: 'load', state } satisfies WorkerRequest);
       })
       .catch((error: unknown) => onError(String(error)));
+}
+
+function gamePreview(setup: string | null) {
+  return ['omk', 'omk-kurve'].includes(setup ?? '')
+    ? import('../review/omk-game-setup').then((m) =>
+        m.omkGameSetup(setup === 'omk-kurve'),
+      )
+    : PASSENGER_PREVIEWS.includes(setup ?? '')
+      ? import('../review/compartment-coach-game-setup').then((m) =>
+          m.compartmentCoachGameSetup(setup?.endsWith('-kurve')),
+        )
+      : ['t3', 't3-vergleich'].includes(setup ?? '')
+        ? import('../review/t3-game-setup').then((m) =>
+            m.t3GameSetup(setup === 't3-vergleich'),
+          )
+        : setup === 'g10'
+          ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())
+          : setup === 'schotter'
+            ? import('../review/quarry-game-setup').then((m) =>
+                m.quarryGameSetup(),
+              )
+            : null;
 }

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { T3 } from '../../src/rendering/t3-spec';
 import { expect, it } from 'vitest';
 import { VEHICLE_ART_LAYOUTS } from '../../src/rendering/vehicle-art-layout';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
@@ -71,7 +72,7 @@ it('bemisst gemeinsam genutzte Bahnsteig- und Gleismaterialien bei 64 Pixeln pro
 
 it('begrenzt Fahrzeugbilder auf 70 Pixel pro Meter der kürzesten verwendeten Variante', () => {
   const lengths = {
-    t3: locomotiveClass('Preußische T 3')!.length,
+    t3: T3.referenceLength,
     g8: locomotiveClass('Preußische G 8.1')!.length,
     t11: locomotiveClass('Preußische T 11')!.length,
     open: wagonSpec('Om · Offener Verbandswagen', false).length,

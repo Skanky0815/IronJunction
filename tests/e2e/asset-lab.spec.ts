@@ -206,8 +206,10 @@ test('animation controls follow the selected object and preserve individual prev
   await page.locator('#time').fill('20');
   await selected.selectOption('T01');
   await expect(page.locator('#crane-controls')).toBeHidden();
-  await expect(page.locator('#timeline-controls')).toBeHidden();
-  await expect(page.locator('#preview-empty')).toBeVisible();
+  await expect(page.locator('#timeline-controls')).toBeVisible();
+  await expect(page.locator('#preview-empty')).toBeHidden();
+  await expect(page.locator('#preview-state')).toHaveValue('halt');
+  await expect(page.locator('#time')).toHaveAttribute('max', '8');
   await selected.selectOption('K01');
   await expect(page.locator('#time')).toHaveValue('20');
   await expect(page.locator('#phase')).toContainText('Wasser fassen');
@@ -365,7 +367,7 @@ test('vehicles use the shared vehicle artwork and fall back to the procedural sh
     ['g10', 'g10', 'g8', 'open', 't11', 't3']
       .map(
         (kind) =>
-          `vehicle:${kind}:${['g10', 'open'].includes(kind) ? 'model' : mode}`,
+          `vehicle:${kind}:${kind === 't3' ? 'draft' : ['g10', 'open'].includes(kind) ? 'model' : mode}`,
       )
       .join(',');
   await expect(html).toHaveAttribute('data-vehicles', drawn('art'));

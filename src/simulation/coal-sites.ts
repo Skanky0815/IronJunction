@@ -42,8 +42,7 @@ export function coalCraneConnection(
     dy = anchor.position.y - site.ground.y;
   const x = dx * Math.cos(site.restAngle) + dy * Math.sin(site.restAngle);
   const y = -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
-  if (Math.abs(x) > 0.05 || Math.abs(Math.hypot(x, y) - 4.2) > 0.35)
-    return null;
+  if (Math.abs(Math.hypot(x, y) - COAL_CRANE_REACH) > 0.05) return null;
   return { x, y, z: anchor.position.z };
 }
 

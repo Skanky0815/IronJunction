@@ -1,3 +1,4 @@
+import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -104,7 +105,7 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     ]);
     expect(s.vehicles['wagen-03'].length).toBeCloseTo(9.8, 6);
     expect(consistLength(s, c)).toBeCloseTo(
-      8.591 + 9.1 + 8.5 + 9.8 + 3 * COUPLER_GAP,
+      T3_GEOMETRY.length + 9.1 + 8.5 + 9.8 + 3 * COUPLER_GAP,
       6,
     );
     work(s, c.id);

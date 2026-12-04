@@ -1,3 +1,5 @@
+import { T3Portrait } from './T3Portrait';
+import { isT3Vehicle } from '../rendering/t3-vehicle';
 import { Pw3Portrait } from './Pw3Portrait';
 import { isPw3Vehicle } from '../rendering/pw3-vehicle';
 import { CompartmentCoachPortrait } from './CompartmentCoachPortrait';
@@ -70,28 +72,50 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      {isPw3Vehicle(vehicle) ? (
-        <Pw3Portrait load={vehicle.load} />
-      ) : isCompartmentCoach(vehicle) ? (
-        <CompartmentCoachPortrait vehicle={vehicle} />
-      ) : isOmkVehicle(vehicle) ? (
-        <OmkPortrait
-          vehicle={{ ...vehicle, brakeCab: vehicle.brakeCab ?? false }}
-        />
-      ) : isG10Vehicle(vehicle) ? (
-        <G10Portrait cab={vehicle.brakeCab ?? false} />
-      ) : src && failedSource !== src ? (
-        <img
-          className="vehicle-side-image"
-          src={src}
-          alt={`Seitenansicht: ${vehicle.model}`}
-          onError={() => setFailedSource(src)}
-        />
-      ) : (
-        <Drawing vehicle={vehicle} />
-      )}
+      <PortraitImage
+        vehicle={vehicle}
+        src={src}
+        failedSource={failedSource}
+        onError={() => setFailedSource(src ?? '')}
+      />
       <span>{portraitCaption(vehicle.model)}</span>
     </div>
+  );
+}
+
+type PortraitImageProps = {
+  vehicle: PortraitVehicle;
+  src?: string;
+  failedSource: string;
+  onError: () => void;
+};
+function PortraitImage({
+  vehicle,
+  src,
+  failedSource,
+  onError,
+}: PortraitImageProps) {
+  return isT3Vehicle(vehicle) ? (
+    <T3Portrait />
+  ) : isPw3Vehicle(vehicle) ? (
+    <Pw3Portrait load={vehicle.load} />
+  ) : isCompartmentCoach(vehicle) ? (
+    <CompartmentCoachPortrait vehicle={vehicle} />
+  ) : isOmkVehicle(vehicle) ? (
+    <OmkPortrait
+      vehicle={{ ...vehicle, brakeCab: vehicle.brakeCab ?? false }}
+    />
+  ) : isG10Vehicle(vehicle) ? (
+    <G10Portrait cab={vehicle.brakeCab ?? false} />
+  ) : src && failedSource !== src ? (
+    <img
+      className="vehicle-side-image"
+      src={src}
+      alt={`Seitenansicht: ${vehicle.model}`}
+      onError={onError}
+    />
+  ) : (
+    <Drawing vehicle={vehicle} />
   );
 }
 

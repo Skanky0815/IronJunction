@@ -1,3 +1,4 @@
+import { isT3Vehicle, containsT3Vehicle } from './t3-vehicle';
 import { isPw3Vehicle, containsPw3Vehicle } from './pw3-vehicle';
 import {
   isCompartmentCoach,
@@ -214,6 +215,7 @@ export function containsVehicleArtwork(
   padding: number,
 ): boolean {
   if (pose.offstage) return false;
+  if (isT3Vehicle(vehicle)) return containsT3Vehicle(pose, point, padding);
   if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
   if (isCompartmentCoach(vehicle))
     return containsCompartmentCoach(pose, point, padding, vehicle.length);
@@ -311,6 +313,7 @@ export function vehicleCouplingLinks(state: GameState, poses: ArtworkPose[]) {
 
 function isModularWagon(vehicle: Vehicle) {
   return (
+    isT3Vehicle(vehicle) ||
     isG10Vehicle(vehicle) ||
     isOmkVehicle(vehicle) ||
     isCompartmentCoach(vehicle) ||

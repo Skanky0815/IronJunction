@@ -66,8 +66,9 @@ describe('isolated object previews', () => {
   });
 
   it('offers no invented animation for static objects', () => {
-    expect(previewSpec('t3').duration).toBeNull();
-    expect(previewSpec('t3').kind).toBe('none');
+    expect(previewSpec('t11').duration).toBeNull();
+    expect(previewSpec('t11').kind).toBe('none');
     expect(previewSpec('crane').duration).toBe(45);
+    expect(previewSpec('t3').states.map((s) => s.value)).toContain('rolling');
   });
 });

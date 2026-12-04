@@ -1,3 +1,4 @@
+import { t3GameSetup } from '../../src/review/t3-game-setup';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { omkGameSetup } from '../../src/review/omk-game-setup';
 import { g10GameSetup } from '../../src/review/g10-game-setup';
@@ -42,6 +43,7 @@ export const scenarios = {
   compartmentCoaches: () => compartmentCoachGameSetup(),
   compartmentCoachesCurve: () => compartmentCoachGameSetup(true),
   g10OnTrack: g10GameSetup,
+  t3OnTrack: t3GameSetup,
   omkOnTrack: omkGameSetup,
   t3AtQuarrySilo: quarryGameSetup,
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),

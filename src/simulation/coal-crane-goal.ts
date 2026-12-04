@@ -2,7 +2,11 @@ import type { Consist, GameState, Vehicle } from '../shared/types';
 import { nearestCoalAnchor } from '../shared/coal-service-anchors';
 import { locate, routeTo } from './track';
 import { reversedCopy } from './journey-reversal';
-import { coalCraneConnection, coalCraneSites } from './coal-sites';
+import {
+  COAL_CRANE_REACH,
+  coalCraneConnection,
+  coalCraneSites,
+} from './coal-sites';
 import type { CoalCraneSite } from './coal-sites';
 import type { Goal } from './engine-guards';
 
@@ -37,9 +41,17 @@ function fillingOffset(v: Vehicle, site: CoalCraneSite, sign: number) {
   };
   const anchor = nearestCoalAnchor(v.model, pose, site.ground);
   if (!anchor) return null;
+  const dx = anchor.position.x - site.ground.x,
+    dy = anchor.position.y - site.ground.y,
+    perpendicular =
+      -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
+  if (Math.abs(perpendicular) > COAL_CRANE_REACH) return null;
+  const squared = COAL_CRANE_REACH ** 2 - perpendicular ** 2,
+    reachAlong = squared < 1e-8 ? 0 : Math.sqrt(squared);
   return (
     (anchor.position.x - site.track.x) * Math.cos(site.restAngle) +
-    (anchor.position.y - site.track.y) * Math.sin(site.restAngle)
+    (anchor.position.y - site.track.y) * Math.sin(site.restAngle) -
+    reachAlong
   );
 }
 

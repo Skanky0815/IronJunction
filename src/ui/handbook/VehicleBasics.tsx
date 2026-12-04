@@ -38,6 +38,7 @@ export function SelectSection({ state }: { state: GameState }) {
         </li>
       </ol>
       <DrivingNotes />
+      <T3AnimationNote />
     </Section>
   );
 }
@@ -94,5 +95,15 @@ export function CouplingSection({ state }: { state: GameState }) {
         und Trennen erhalten.
       </p>
     </Section>
+  );
+}
+
+function T3AnimationNote() {
+  return (
+    <p>
+      Bei der T 3 folgen Räder und Gestänge der Fahrt. Wasser- und Kohledeckel
+      öffnen beim jeweiligen Lokdienst und schließen danach. Rauch ist noch
+      nicht dargestellt.
+    </p>
   );
 }

@@ -1,16 +1,10 @@
+import { T3_GEOMETRY } from '../shared/t3-geometry';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 
-const FRAME_REAR = -3.6455,
-  FRAME_FRONT = 3.3555;
 export const T3 = {
+  ...T3_GEOMETRY,
   referenceLength: 8.591,
-  frameRear: FRAME_REAR,
-  frameFront: FRAME_FRONT,
-  center: -(FRAME_FRONT + FRAME_REAR) / 2,
-  length: FRAME_FRONT - FRAME_REAR + 1.3,
-  axles: [-1.6, -0.15, 1.4],
-  radius: 0.55,
   boilerZ: 2.12,
   green: 0x62694e,
   greenLight: 0x7d8261,
@@ -21,6 +15,15 @@ export const T3 = {
   gearSteel: 0xc4c8c9,
   brass: 0xbba46a,
   glass: 0x829c9e,
+};
+export const T3_CAB = {
+  stepY: 1.42,
+  stepDepth: 0.12,
+  rear: T3.frameRear,
+  front: -1.8,
+  doorRear: T3.frameRear + 0.645,
+  doorFront: T3.frameRear + 1.425,
+  center: (T3.frameRear - 1.8) / 2,
 };
 export const t3Part = (
   id: string,

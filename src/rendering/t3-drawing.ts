@@ -1,4 +1,3 @@
-import { attachT3Smoke } from './t3-smoke-animation';
 import { attachT3Drive } from './t3-drive-animation';
 import { T3 } from './t3-spec';
 import { attachT3Hatches } from './t3-hatch-animation';
@@ -31,7 +30,6 @@ export function createT3(
   if (!chassis) attachT3Hatches(object, materials, angle, side);
   if (!chassis && Math.abs(Math.cos(angle)) > 0.15)
     object.addChild(lettering(angle, side));
-  if (!chassis) attachT3Smoke(object, angle, side);
   object.label = 'vehicle:t3:modular-draft';
   return object;
 }

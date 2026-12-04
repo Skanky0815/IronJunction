@@ -1,3 +1,4 @@
+import { t3ServicePoints } from './t3-geometry';
 import { vehicleParts } from './vehicle-parts';
 import type { VehiclePartId } from './vehicle-parts';
 import type { Point } from './types';
@@ -37,18 +38,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       evidence: 'provisional',
     },
   ],
-  'Preußische T 3': [
-    {
-      id: 'water-left',
-      position: { x: 0.45, y: -0.6, z: 2.35 },
-      evidence: 'provisional',
-    },
-    {
-      id: 'water-right',
-      position: { x: 0.45, y: 0.6, z: 2.35 },
-      evidence: 'provisional',
-    },
-  ],
+  'Preußische T 3': t3ServicePoints('water'),
 };
 
 type Pose = Point & { angle: number };

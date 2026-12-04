@@ -28,7 +28,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
     await expect(gauge).toHaveAttribute('aria-valuetext', /50 %/);
   }
 
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByTestId('world-map').locator('canvas')).toBeVisible();
   const map = page.getByTestId('world-map'),
     scale = await map.getAttribute('data-camera-scale');
   const box = (await map.boundingBox())!;

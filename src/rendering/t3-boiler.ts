@@ -1,4 +1,4 @@
-import { T3_SMOKE_OUTLET } from './t3-smoke-model';
+import { T3_CHIMNEY_OUTLET } from '../shared/t3-geometry';
 import { t3SmokeboxDoor } from './t3-smokebox-door';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -26,7 +26,7 @@ function chimney() {
       ),
     ),
     tube(point(2.46, 0, 3.94), point(2.46, 0, 4.0), 0.231, T3.black),
-    tube(point(2.46, 0, 4.001), T3_SMOKE_OUTLET, 0.18, 0x111814),
+    tube(point(2.46, 0, 4.001), T3_CHIMNEY_OUTLET, 0.18, 0x111814),
   ];
 }
 function dome(x: number, radius: number, height: number) {

@@ -1,4 +1,5 @@
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
+import { T3_GEOMETRY, T3_COAL_INLET } from '../shared/t3-geometry';
 import { t3Setup, t3Defaults } from './asset-lab-t3';
 import { pw3Setup, pw3Defaults } from './asset-lab-pw3';
 import { coachCurveSetup } from './asset-lab-coach-curve';
@@ -153,7 +154,7 @@ const KEY =
                       : groundSetup()
                         ? 'ironjunction.assetLab.ground.v1'
                         : coalSetup()
-                          ? 'ironjunction.assetLab.coal.v1'
+                          ? 'ironjunction.assetLab.coal.v3'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
   if (tailSignalSetup()) return tailSignalDefaults();
@@ -278,8 +279,14 @@ function groundDefaults(): LabAsset[] {
 }
 function coalDefaults(): LabAsset[] {
   return [
-    { id: 'B01', kind: 'coal', x: 0, y: -4.2, angle: 0 },
-    { id: 'T01', kind: 't3', x: 2.65, y: 0, angle: 0 },
+    { id: 'B01', kind: 'coal', x: 0, y: -5.12, angle: 0 },
+    {
+      id: 'T01',
+      kind: 't3',
+      x: -T3_COAL_INLET.x - T3_GEOMETRY.center,
+      y: 0,
+      angle: 0,
+    },
     { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
     { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
   ];

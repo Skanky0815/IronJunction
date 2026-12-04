@@ -24,9 +24,13 @@ function frameMembers() {
       box(rear, side * 0.6 - 0.065, 0.59, length, 0.13, 0.64, T3.darkRed),
     ),
     box(-2.2, -0.53, 0.63, 3.8, 1.06, 0.57, T3.green),
-    ...[-3.4, -1.7, T3.axles[1], T3.axles[2], T3.frameFront - 0.15].map((x) =>
-      box(x, -0.68, 0.94, 0.09, 1.36, 0.26, T3.red),
-    ),
+    ...[
+      T3.frameRear + 0.2455,
+      -1.7,
+      T3.axles[1],
+      T3.axles[2],
+      T3.frameFront - 0.15,
+    ].map((x) => box(x, -0.68, 0.94, 0.09, 1.36, 0.26, T3.red)),
   ];
 }
 function runningBoards() {

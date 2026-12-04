@@ -1,3 +1,5 @@
+import { T3_GEOMETRY, T3_WATER_INLET } from '../../src/shared/t3-geometry';
+import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import {
   waterFillingAnchors,
   nearestWaterAnchor,
@@ -35,7 +37,7 @@ function atCrane(edgeId = 'shed') {
       ? 300 + s.vehicles['lok-01'].length / 2
       : s.network.edges.shed.geometry.length -
         72 -
-        0.45 +
+        (T3_WATER_INLET.x + T3_GEOMETRY.center) +
         s.vehicles['lok-01'].length / 2;
   applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });
   expect(c.service?.kind).toBe('water');
@@ -121,7 +123,14 @@ describe('Wasserkran liest ausschließlich bestätigte Dienste', () => {
   });
   it('erreicht die T3 auch bei umgekehrter Fahrzeugausrichtung', () => {
     const s = atCrane();
+    delete s.consists[0].service;
     s.vehicles['lok-01'].facing = -1;
+    s.consists[0].head = waterCraneGoal(s, 'lok-01', 'depot')!.distance;
+    applyCommand(s, {
+      type: 'service',
+      consistId: s.consists[0].id,
+      kind: 'water',
+    });
     for (let i = 0; i < 100; i++) tick(s);
     expect(craneFrame(s, craneSites(s.network)[0]).water).toBe(true);
   });
@@ -178,9 +187,11 @@ describe('bauartspezifische Füllanker', () => {
       angle: Math.PI,
     });
     expect(anchors).toHaveLength(2);
-    expect(anchors[0].position.x).toBeCloseTo(9.55);
-    expect(anchors[0].position.y).toBeCloseTo(20.6);
-    expect(anchors[0].position.z).toBe(2.35);
+    expect(anchors[0].position.x).toBeCloseTo(
+      10 - T3_WATER_INLET.x - T3_GEOMETRY.center,
+    );
+    expect(anchors[0].position.y).toBeCloseTo(20.92);
+    expect(anchors[0].position.z).toBe(1.6);
     expect(anchors.every((a) => a.evidence === 'provisional')).toBe(true);
   });
   it('wählt auf beiden Gleisseiten den krannahen Kandidaten', () => {

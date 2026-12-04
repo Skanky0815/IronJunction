@@ -147,7 +147,7 @@ function drawDynamicLayer(
   drawJourneyTarget({ ...frame, g: scene.targets });
   scene.vehicles.sweep();
   scene.plates.sweep();
-  publishG10Count(element, frame.s, vehicles.poses);
+  publishVehicleCounts(element, frame.s, vehicles.poses);
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
 }
 
@@ -178,7 +178,7 @@ function paintFrameSignals(
   return drawWorldSwitchLanterns(ctx, s, dt, camera.view) || changed;
 }
 
-function publishG10Count(
+function publishVehicleCounts(
   element: HTMLElement,
   s: GameState,
   poses: { id: string; offstage: boolean }[],
@@ -193,6 +193,11 @@ function publishG10Count(
     poses.filter(
       (p) =>
         !p.offstage && s.vehicles[p.id].model === 'G · Gedeckter Verbandswagen',
+    ).length,
+  );
+  element.dataset.spatialT3Count = String(
+    poses.filter(
+      (p) => !p.offstage && s.vehicles[p.id].model === 'Preußische T 3',
     ).length,
   );
 }

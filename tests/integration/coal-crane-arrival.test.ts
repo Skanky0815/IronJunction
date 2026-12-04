@@ -67,10 +67,6 @@ function assertAligned(s: GameState) {
     pose,
     site.ground,
   )!;
-  const along =
-    (anchor.position.x - site.track.x) * Math.cos(site.restAngle) +
-    (anchor.position.y - site.track.y) * Math.sin(site.restAngle);
-  expect(along).toBeCloseTo(0, 7);
   expect(
     Math.hypot(
       anchor.position.x - site.ground.x,

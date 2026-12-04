@@ -11,7 +11,6 @@ import { nearestWaterAnchor } from '../../src/shared/vehicle-service-anchors';
 import {
   waterCraneSites,
   waterCraneConnection,
-  WATER_CRANE_REACH,
 } from '../../src/simulation/water-cranes';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
@@ -76,7 +75,7 @@ function assertAligned(s: GameState) {
       anchor.position.x - site.ground.x,
       anchor.position.y - site.ground.y,
     ),
-  ).toBeCloseTo(WATER_CRANE_REACH, 7);
+  ).toBeCloseTo(2.88, 7);
   expect(waterCraneConnection(s, 'lok-01', site)).not.toBeNull();
   expect(s.consists[0].service?.kind).toBe('water');
   expect(

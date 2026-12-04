@@ -1,3 +1,5 @@
+import { isT3Vehicle } from './t3-vehicle';
+import { drawT3Lamps } from './t3-game-lamps';
 import { isPw3Vehicle } from './pw3-vehicle';
 import { isCompartmentCoach } from './compartment-coach-vehicle';
 import { isOmkVehicle } from './omk-vehicle-layout';
@@ -136,6 +138,10 @@ export function drawLamps(
     if (pose.offstage || vehicle.kind !== 'locomotive') continue;
     const consist = s.consists.find((c) => c.id === pose.consistId);
     if (!consist) continue;
+    if (isT3Vehicle(vehicle)) {
+      drawT3Lamps(lamps, vehicle, consist.movementMode, pose);
+      continue;
+    }
     const key = vehicleArtKey(vehicle);
     const offset =
       artwork && key
@@ -188,6 +194,7 @@ function placeModel(
   s: GameState,
 ) {
   if (
+    isT3Vehicle(v) ||
     isG10Vehicle(v) ||
     isOmkVehicle(v) ||
     isCompartmentCoach(v) ||

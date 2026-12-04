@@ -11,8 +11,6 @@ import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
   | 'rolling'
   | 'reverseRolling'
-  | 'heavyRolling'
-  | 'heavyReverseRolling'
   | 'doorOpen'
   | 'doorClosed'
   | 'on'

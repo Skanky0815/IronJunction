@@ -136,6 +136,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     prefix: 'T',
     category: 'vehicle',
     vehicle: () => base['lok-01'],
+    object: { type: 't3', variant: 'model' },
   },
   t11: {
     label: 'T11',

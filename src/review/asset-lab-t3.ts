@@ -1,13 +1,8 @@
-import { updateT3Smoke } from '../rendering/t3-smoke-animation';
 import { drawT3MotionLabels } from './asset-lab-t3-motion-labels';
 import { updateT3Drive } from '../rendering/t3-drive-animation';
 import { T3 } from '../rendering/t3-spec';
 import { updateT3Hatches } from '../rendering/t3-hatch-animation';
-import {
-  t3PreviewMotion,
-  t3PreviewRotation,
-  t3PreviewSmoke,
-} from './asset-lab-t3-preview';
+import { t3PreviewMotion, t3PreviewRotation } from './asset-lab-t3-preview';
 import { createT3Wheel } from '../rendering/t3-wheel-drawing';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { Container } from 'pixi.js';
@@ -96,7 +91,7 @@ export function describeT3() {
   document.querySelector('.toolbar > span')!.textContent =
     `T3 · stehender Baukastenentwurf · ${T3.length.toLocaleString('de-DE', { maximumFractionDigits: 3 })} m Entwurfsmaß · 3 Kuppelachsen`;
   document.querySelector('footer')!.textContent =
-    'A01 / B01 Kartenansicht in beiden Ausrichtungen · A02 / B02 Seitenansicht · F01 Front · R01 Rückwand · C01 Fahrwerk · W01 Speichenrad · W02 mit Gegengewicht · S01 Stellwerk als Materialreferenz. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Frei drehbar. Noch kein Einbau ins Spiel, Fahrwerk, Deckel und Rauch im Animationstest · Stand, Fahrt und schwere Last · keine Tests. Füll- und Personalanker sind vorläufige Konstruktionspunkte.';
+    'A01 / B01 Kartenansicht in beiden Ausrichtungen · A02 / B02 Seitenansicht · F01 Front · R01 Rückwand · C01 Fahrwerk · W01 Speichenrad · W02 mit Gegengewicht · S01 Stellwerk als Materialreferenz. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Frei drehbar. Fahrwerk und Deckel im Animationstest · gemeinsam mit dem Spielmodell · ohne Rauch. Füll- und Personalanker sind vorläufige Konstruktionspunkte.';
 }
 
 export function labT3View(asset: LabAsset) {
@@ -144,5 +139,4 @@ function labT3Track(asset: LabAsset, angle: number, side: boolean) {
 function updateMotion(object: Container, asset: LabAsset, state: LabState) {
   updateT3Drive(object, t3PreviewRotation(asset, state));
   updateT3Hatches(object, t3PreviewMotion(asset, state));
-  updateT3Smoke(object, t3PreviewSmoke(asset, state));
 }

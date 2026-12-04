@@ -31,7 +31,7 @@ function identity(id: string, i: number) {
 function massAndCapacity(i: number) {
   if (i === 0)
     return {
-      length: 8.591,
+      length: T3.length,
       weight: T3.weight,
       load: 0,
       capacity: 0,
