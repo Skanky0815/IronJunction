@@ -17,10 +17,9 @@ export function StationSection() {
           Prellbock; nur das Verladegleis dient der Beladung.
         </li>
         <li>
-          Die Lokstation (Bw) erreichst du über W07 von der Westzufahrt; die
-          Handweiche W10 trennt Schuppengleis und Kohle-Nachfüllgleis. Bekohlung
-          und Wasserkran stehen vor dem Schuppen. Steht die ausgewählte oder
-          verfolgte Lok im Lokschuppen, wird sein Dach ausgeblendet.
+          Ins Bw führt W07 von der Westzufahrt; W10 trennt Schuppen- und
+          Kohlegleis. Bekohlung und Wasserkran stehen vor dem Lokschuppen,
+          dessen Dach ausgeblendet wird, solange deine gewählte Lok darin steht.
         </li>
         <li>
           Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben
