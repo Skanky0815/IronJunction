@@ -31,6 +31,8 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   );
   const waiting = pending.map((o) => cargoWaitReason(s, o)).find(Boolean);
   if (orders.some((o) => o.phase === 'working') && waiting) return waiting;
+  if (pending[0]?.site === 'mine')
+    return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
   if (pending.length)
     return `${pending.length} Wagen in die Ladezone am ${industry(pending[0].site === 'coal' ? 'bw' : pending[0].site).name} stellen und Ladearbeiten starten.`;
   if (orders.some((o) => o.phase === 'ready' && o.operation === 'load'))

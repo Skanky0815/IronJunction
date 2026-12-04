@@ -9,6 +9,11 @@ import {
   distantSignalsSetup,
   distantSignalDefaults,
 } from './asset-lab-distant-signals';
+import { overheadSetup, overheadDefaults } from './asset-lab-overhead-setup';
+import { quarrySetup, quarryDefaults } from './asset-lab-quarry';
+import { sawmillSetup, sawmillDefaults } from './asset-lab-sawmill';
+import { signalBoxSetup, signalBoxDefaults } from './asset-lab-signal-box';
+import { blockPostSetup, blockPostDefaults } from './asset-lab-block-post';
 import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
 import { platformSetup, platformDefaults } from './asset-lab-platform';
@@ -62,33 +67,51 @@ export const coalSetup = () =>
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'ground';
-const KEY = bufferStopSetup()
-  ? 'ironjunction.assetLab.bufferStops.v1'
-  : handSwitchSetup()
-    ? 'ironjunction.assetLab.handSwitches.v1'
-    : treeStudySetup()
-      ? 'ironjunction.assetLab.vegetation.v1'
-      : switchLanternSetup()
-        ? 'ironjunction.assetLab.switchLanterns.v1'
-        : distantSignalsSetup()
-          ? 'ironjunction.assetLab.distantSignals.v1'
-          : mainSignalsSetup()
-            ? 'ironjunction.assetLab.mainSignals.v1'
-            : signalsSetup()
-              ? 'ironjunction.assetLab.signals.v1'
-              : platformSetup()
-                ? 'ironjunction.assetLab.platform.v1'
-                : boardsSetup()
-                  ? 'ironjunction.assetLab.boards.v1'
-                  : bannerSetup()
-                    ? 'ironjunction.assetLab.banner.v1'
-                    : groundSetup()
-                      ? 'ironjunction.assetLab.ground.v1'
-                      : coalSetup()
-                        ? 'ironjunction.assetLab.coal.v1'
-                        : 'ironjunction.assetLab.v1';
+const BUILDING_KEY = overheadSetup()
+  ? 'ironjunction.assetLab.quarryLoading.v3'
+  : quarrySetup()
+    ? 'ironjunction.assetLab.quarry.v1'
+    : sawmillSetup()
+      ? 'ironjunction.assetLab.sawmill.v1'
+      : signalBoxSetup()
+        ? 'ironjunction.assetLab.signalBox.v1'
+        : blockPostSetup()
+          ? 'ironjunction.assetLab.blockPost.v2'
+          : null;
+const KEY =
+  BUILDING_KEY ??
+  (bufferStopSetup()
+    ? 'ironjunction.assetLab.bufferStops.v1'
+    : handSwitchSetup()
+      ? 'ironjunction.assetLab.handSwitches.v1'
+      : treeStudySetup()
+        ? 'ironjunction.assetLab.vegetation.v1'
+        : switchLanternSetup()
+          ? 'ironjunction.assetLab.switchLanterns.v1'
+          : distantSignalsSetup()
+            ? 'ironjunction.assetLab.distantSignals.v1'
+            : mainSignalsSetup()
+              ? 'ironjunction.assetLab.mainSignals.v1'
+              : signalsSetup()
+                ? 'ironjunction.assetLab.signals.v1'
+                : platformSetup()
+                  ? 'ironjunction.assetLab.platform.v1'
+                  : boardsSetup()
+                    ? 'ironjunction.assetLab.boards.v1'
+                    : bannerSetup()
+                      ? 'ironjunction.assetLab.banner.v1'
+                      : groundSetup()
+                        ? 'ironjunction.assetLab.ground.v1'
+                        : coalSetup()
+                          ? 'ironjunction.assetLab.coal.v1'
+                          : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
   if (bufferStopSetup()) return bufferStopDefaults();
+  if (overheadSetup()) return overheadDefaults();
+  if (quarrySetup()) return quarryDefaults();
+  if (sawmillSetup()) return sawmillDefaults();
+  if (signalBoxSetup()) return signalBoxDefaults();
+  if (blockPostSetup()) return blockPostDefaults();
   if (treeStudySetup()) return treeStudyDefaults();
   if (switchLanternSetup()) return switchLanternDefaults();
   if (distantSignalsSetup()) return distantSignalDefaults();
@@ -97,21 +120,8 @@ export function defaults(): LabAsset[] {
   if (platformSetup()) return platformDefaults();
   if (boardsSetup()) return boardDefaults();
   if (bannerSetup()) return bannerAssets();
-  if (groundSetup())
-    return ['building', 'coal', 'water'].map((kind, i) => ({
-      id: `M0${i + 1}`,
-      kind: `ground-${kind}-matrix`,
-      x: -12 + i * 9,
-      y: -6,
-      angle: 0,
-    }));
-  if (coalSetup())
-    return [
-      { id: 'B01', kind: 'coal', x: 0, y: -4.2, angle: 0 },
-      { id: 'T01', kind: 't3', x: 2.65, y: 0, angle: 0 },
-      { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
-      { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
-    ];
+  if (groundSetup()) return groundDefaults();
+  if (coalSetup()) return coalDefaults();
   return initialAssets();
 }
 function initialAssets(): LabAsset[] {
@@ -193,4 +203,22 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
         z: anchor.position.z,
       }
     : null;
+}
+
+function groundDefaults(): LabAsset[] {
+  return ['building', 'coal', 'water'].map((kind, i) => ({
+    id: `M0${i + 1}`,
+    kind: `ground-${kind}-matrix`,
+    x: -12 + i * 9,
+    y: -6,
+    angle: 0,
+  }));
+}
+function coalDefaults(): LabAsset[] {
+  return [
+    { id: 'B01', kind: 'coal', x: 0, y: -4.2, angle: 0 },
+    { id: 'T01', kind: 't3', x: 2.65, y: 0, angle: 0 },
+    { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
+    { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
+  ];
 }

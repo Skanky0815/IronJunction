@@ -22,7 +22,9 @@ const NODE_POINTS: Record<string, [number, number]> = {
   east: [1790, 350],
   f: [1360, 350],
   saw: [1640, 180],
-  mine: [1770, 540],
+  mineJunction: [1620, 540],
+  mine: [1810, 540],
+  mineSiding: [1810, 550],
   approach: [-1200, 350],
   eastBoundary: [2600, 350],
   depot: [-320, 470],
@@ -48,10 +50,20 @@ const EASTERN_EDGES: EdgeSpec[] = [
   ['east', 'Strecke · Ost', 'f', 'east'],
   ['approachEast', 'Lindenau · Übergabestrecke', 'east', 'eastBoundary'],
   ['saw', 'Anschluss · Sägewerk', 'e', 'saw', [1340, 350, 1360, 180]],
-  ['mine', 'Anschluss · Schotterwerk', 'f', 'mine', [1490, 350, 1490, 540]],
+  ['mineLead', 'Anschluss · Schotterwerk', 'f', 'mineJunction'],
+  ['mine', 'Schotterwerk · Verladegleis', 'mineJunction', 'mine'],
+  ['mineSiding', 'Schotterwerk · Abstellgleis', 'mineJunction', 'mineSiding'],
 ];
 
-const SHUNTING_ONLY = ['depot', 'shed', 'coal', 'saw', 'mine'];
+const SHUNTING_ONLY = [
+  'depot',
+  'shed',
+  'coal',
+  'saw',
+  'mine',
+  'mineLead',
+  'mineSiding',
+];
 export const MAIN_TO_HARP = 8;
 export const HARP_SPACING = 5;
 const MAIN_Y = 350;
@@ -94,6 +106,8 @@ const TRACK_SPEEDS: Record<string, number> = {
   ef: 60,
   saw: 25,
   mine: 25,
+  mineLead: 25,
+  mineSiding: 25,
 };
 
 function defaultControls(
@@ -229,9 +243,12 @@ function shapeSidings(network: Network) {
     ...parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
     line({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
   ]);
-  network.edges.mine.geometry = composite([
+  network.edges.mineLead.geometry = composite([
     ...parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
-    line({ x: 1620, y: 540 }, { x: 1770, y: 540 }),
+  ]);
+  network.edges.mineSiding.geometry = composite([
+    ...parallelOffset({ x: 1620, y: 540 }, 0, 110, 10),
+    line({ x: 1730, y: 550 }, { x: 1810, y: 550 }),
   ]);
 }
 

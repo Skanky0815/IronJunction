@@ -27,7 +27,7 @@ export const wagonVariant = (vehicle: Vehicle) =>
 
 function consistFlags(state: GameState, consist: Consist | null | undefined) {
   const automatic = !!consist && automaticConsist(state, consist);
-  const handling = !!consist && cargoBusy(state, consist);
+  const handling = !!consist && (cargoBusy(state, consist) || !!consist.quarry);
   const operator = !!consist && routeOperator(state, consist);
   const powered =
     !automatic &&

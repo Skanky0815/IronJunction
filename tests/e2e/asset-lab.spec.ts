@@ -1,3 +1,4 @@
+import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
 import { test, expect } from '@playwright/test';
 
 test('test track places, drags, turns, saves and removes assets without touching a game save', async ({
@@ -134,7 +135,19 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     await expect(page.locator('html')).toHaveAttribute('data-asset-count', '3');
   }
   await page.getByLabel('Objektgruppe', { exact: true }).selectOption('track');
-  await expect(page.locator('#asset-options option')).toHaveCount(30);
+  const trackLabels = Object.values(LAB_CATALOGUE)
+    .filter((entry) => entry.category === 'track')
+    .map((entry) => entry.label);
+  await expect(page.locator('#asset-options option')).toHaveCount(
+    trackLabels.length,
+  );
+  expect(
+    await page
+      .locator('#asset-options option')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLOptionElement).value),
+      ),
+  ).toEqual(trackLabels);
   expect(errors).toEqual([]);
 });
 
@@ -309,7 +322,7 @@ test('coaling keeps a procedural fallback when material images are unavailable',
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-test('buildings use the shared scenery artwork and fall back to a plain block', async ({
+test('legacy building references use shared artwork and fall back to a plain block', async ({
   page,
 }) => {
   await page.goto('/asset-lab.html');

@@ -70,7 +70,13 @@ describe('Rangieraufträge als Kette', () => {
     expect(wagons.vehicleIds).toEqual(WAGONS);
     for (const id of WAGONS) {
       const o = s.orders.find((o) => o.vehicleId === id)!;
-      expect(cargoReason(s, o)).toBeNull();
+      expect(o.phase).toBe('pending');
+      expect(cargoReason(s, o)).toContain('mittleren Auslauf');
+      expect(
+        occupancy(s)
+          .filter((part) => part.vehicleId === id)
+          .every((part) => part.edgeId === 'mine'),
+      ).toBe(true);
     }
     expect(Object.keys(s.vehicles).sort()).toEqual(fleet);
     expect(validateSave(s)).toEqual(s);

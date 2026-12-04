@@ -1,4 +1,5 @@
 import type { Point } from '../shared/types';
+import { interlockingNameplatePoint } from './interlocking-building-placement';
 import { updateVegetationVisibility } from './vegetation-visibility';
 import { updateWoodlandGround } from './woodland-floor-layer';
 import {
@@ -157,8 +158,9 @@ function placeBuildingPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
     const box = ctx.network.interlockings.find(
       (box) => box.id === (plate as HTMLElement).dataset.interlockingId,
     )!;
+    const p = interlockingNameplatePoint(box);
     (plate as HTMLElement).style.transform =
-      `translate(${box.point.x * scale + tx}px,${(box.point.y + 5) * scale + ty}px) translate(-50%,-50%)`;
+      `translate(${p.x * scale + tx}px,${p.y * scale + ty}px) translate(-50%,-50%)`;
   }
 }
 

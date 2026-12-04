@@ -1,3 +1,8 @@
+import { containsQuarry } from './quarry-placement';
+import {
+  interlockingBuildingPlacement,
+  containsInterlockingBuilding,
+} from './interlocking-building-placement';
 import { switchLanternHead } from './switch-lantern-placement';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsPartArtwork } from './vehicle-part-art';
@@ -43,14 +48,18 @@ function pickers(scale: number): Picker[] {
 
 const pickInterlocking: Picker = (s, p) => {
   const box = s.network.interlockings.find((b) =>
-    containsInterlocking(b.point, p),
+    interlockingBuildingPlacement(b)
+      ? containsInterlockingBuilding(b, p)
+      : containsInterlocking(b.point, p),
   );
   return box ? { kind: 'interlocking', id: box.id } : null;
 };
 
-const pickIndustry: Picker = (_s, p) => {
+const pickIndustry: Picker = (s, p) => {
+  if (containsQuarry(s.network, p)) return { kind: 'industry', id: 'mine' };
   const area = INDUSTRY_AREAS.find(
     (a) =>
+      a.id !== 'mine' &&
       p.x >= a.x - a.w / 2 - 4 &&
       p.x <= a.x + a.w + 4 &&
       p.y >= a.y - a.h / 2 - 4 &&

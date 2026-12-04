@@ -25,7 +25,7 @@ it.each(['saw', 'mine'])(
         .filter((route) => route.signalId === 'SpI')
         .map((route) => route.edgeId)
         .sort(),
-    ).toEqual(['east', 'mine', 'saw']);
+    ).toEqual(['east', 'mine', 'mineSiding', 'saw']);
     expect(
       routeCatalog(s.network, 'Ai').find(
         (route) => route.signalId === 'SpI' && route.edgeId === 'east',

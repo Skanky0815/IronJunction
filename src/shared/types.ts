@@ -188,6 +188,14 @@ export type RouteReservation = {
   flankSignals: { signalId: string; releaseAt: number }[];
 };
 export type Consist = {
+  quarry?: {
+    orderIds: string[];
+    index: number;
+    phase: 'position' | 'open' | 'load' | 'close';
+    elapsed: number;
+    stopped: boolean;
+    closeGate: number;
+  };
   train?: TrainRun;
   journey?: { edgeId: string; distance: number; service?: 'water' | 'coal' };
   reverseGoal?: { edgeId: string; distance: number };
@@ -340,7 +348,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 41;
+  version: 43;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

@@ -1,3 +1,4 @@
+import { validateQuarry } from './save-quarry';
 import type { GameState } from '../shared/types';
 import {
   createSaveContext,
@@ -26,7 +27,7 @@ import { validateThrough } from './save-through';
 import { validateLedger } from './save-ledger';
 import { validateShunting } from './save-shunting';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 41;
+export const SAVE_VERSION = 43;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -51,6 +52,7 @@ export function validateSave(value: unknown): GameState {
   validateMovingConsists(s, validateReservations(s));
   validateFreightSchedule(ctx);
   validateOrders(s);
+  validateQuarry(s);
   validateFreightService(ctx);
   validateEconomy(ctx);
   validatePassenger(s);

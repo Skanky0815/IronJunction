@@ -31,6 +31,7 @@ export function useSimulation() {
     const fixedTimetable =
       new URLSearchParams(window.location.search).get('fahrplan') !== 'aus';
     w.postMessage({ type: 'start', fixedTimetable } satisfies WorkerRequest);
+    loadPreview(w, () => worker.current === w, setError);
     return () => {
       w.terminate();
       worker.current = null;
@@ -43,4 +44,24 @@ export function useSimulation() {
     command: (command: Command) => send({ type: 'command', command }),
     restore: (state: GameState) => send({ type: 'load', state }),
   };
+}
+
+function loadPreview(
+  w: Worker,
+  active: () => boolean,
+  onError: (message: string) => void,
+) {
+  if (
+    import.meta.env.DEV &&
+    new URLSearchParams(location.search).get('aufstellung') === 'schotter'
+  )
+    void import('../review/quarry-game-setup')
+      .then(({ quarryGameSetup }) => {
+        if (active())
+          w.postMessage({
+            type: 'load',
+            state: quarryGameSetup(),
+          } satisfies WorkerRequest);
+      })
+      .catch((error: unknown) => onError(String(error)));
 }

@@ -1,3 +1,4 @@
+import { createQuarryAnimation } from './world-view-quarry-animation';
 import { drawWorldSwitchLanterns } from './switch-lantern-scene';
 import { publishDistantSignals } from './distant-signal-scene';
 import { publishMainSignals } from './semaphore-scene';
@@ -72,6 +73,7 @@ export function createFrameRenderer(
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
   const paint = createFramePainter(ctx, camera, runs);
+  const quarry = createQuarryAnimation(ctx);
   const cranes = createWaterCranes(ctx);
   const coaling = createCoaling(ctx);
   const couplers = createCouplers(ctx);
@@ -84,12 +86,13 @@ export function createFrameRenderer(
     const s = interpolator.frame(seconds) ?? props.state;
     follow(s, seconds);
     publishOverlayFlags(ctx, props);
+    const quarryChanged = quarry(props.state, camera.view);
     const coal = coaling(props.state, camera.view);
     const crane = cranes(props.state, camera.view);
     const coupling = couplers(s, camera.view);
     const signals = paintFrameSignals(ctx, s, seconds, camera);
     const painted = paint(s, props);
-    render(coal || crane || coupling || signals || painted);
+    render(quarryChanged || coal || crane || coupling || signals || painted);
   };
 }
 

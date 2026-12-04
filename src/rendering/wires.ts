@@ -1,5 +1,6 @@
 import { switchLanternPlacement } from './switch-lantern-placement';
 import { Graphics } from 'pixi.js';
+import { interlockingWirePoint } from './interlocking-building-placement';
 import type { Network, Point } from '../shared/types';
 import { signalPoint } from './signals';
 
@@ -9,19 +10,22 @@ type Interlocking = Network['interlockings'][number];
 
 export function wireRuns(network: Network): WireRun[] {
   return network.interlockings.flatMap((box) => {
+    const outlet = interlockingWirePoint(box);
+    const source = outlet ?? box.point;
     const targets = wireTargets(network, box);
     const spacing = Math.min(0.12, 1.4 / Math.max(1, targets.length - 1));
     return targets.map((target, i) => {
-      const towardTracks = box.point.y > 350 ? -1 : 1;
+      const towardTracks = source.y > 350 ? -1 : 1;
       const laneY =
-        box.point.y +
-        towardTracks * (4.6 + (i / Math.max(1, targets.length - 1)) * 0.5);
-      const exitX = box.point.x + (i - (targets.length - 1) / 2) * spacing;
+        source.y +
+        towardTracks *
+          ((outlet ? 1.4 : 4.6) + (i / Math.max(1, targets.length - 1)) * 0.5);
+      const exitX = source.x + (i - (targets.length - 1) / 2) * spacing;
       return {
         kind: target.kind,
         id: target.id,
         points: [
-          { x: exitX, y: box.point.y },
+          { x: exitX, y: source.y },
           { x: exitX, y: laneY },
           { x: target.point.x, y: laneY },
           target.point,

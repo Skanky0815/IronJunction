@@ -23,7 +23,7 @@ describe('Aufträge und Betriebe', () => {
     expect(open.textContent).toContain('Disponiert');
     expect(open.textContent).toContain('K.P.E.V. Om 41201');
     expect(open.querySelector('.transport-blocker')?.textContent).toContain(
-      'Ladezone am Schotterwerk',
+      'Schotterwerk anklicken',
     );
     expect(card('Rundholz').textContent).toContain('nächsten Übergabe');
     fireEvent.click(

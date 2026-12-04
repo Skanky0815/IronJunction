@@ -5,6 +5,7 @@ import {
   switchLanternHead,
 } from './switch-lantern-placement';
 import type { Graphics } from 'pixi.js';
+import { interlockingBuildingBounds } from './interlocking-building-placement';
 import type { GameState, Point } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
 import { sample } from '../simulation/geometry';
@@ -175,7 +176,7 @@ export function drawInterlockingFrame({ g, s, props, scale }: FrameDraw) {
     return 0;
   const box = s.network.interlockings.find((b) => b.id === selection.id);
   if (!box) return 0;
-  const b = interlockingBounds(box.point),
+  const b = interlockingBuildingBounds(box) ?? interlockingBounds(box.point),
     pad = Math.min(0.35, 1.5 / scale);
   g.roundRect(
     b.x - pad,

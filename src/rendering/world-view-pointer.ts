@@ -1,3 +1,4 @@
+import { clickQuarry } from './world-view-quarry-pointer';
 import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
 import { hoverPointer, resetPointer } from './world-view-hover';
 import { clickHandSwitch } from './world-view-hand-switch-pointer';
@@ -77,6 +78,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   const props = ctx.props.current,
     s = props.state;
   if (props.mode === 'pick') return clickPick(ctx, p, scale);
+  if (clickQuarry(ctx, p)) return;
   if (clickCoupler(ctx, p, scale)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);

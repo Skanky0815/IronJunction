@@ -1,3 +1,4 @@
+import { overheadPreviewStatus } from './asset-lab-overhead';
 import { coalPreviewStatus } from './asset-lab-coal';
 import type { LabState } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
@@ -163,6 +164,7 @@ function previewStatus(state: LabState) {
   const a = state.assets.find((a) => a.id === state.selected);
   if (!a) return '';
   const spec = previewSpec(a.kind);
+  if (spec.kind === 'unloading') return overheadPreviewStatus(a, state);
   if (spec.kind === 'coal') return coalPreviewStatus(a, state);
   if (spec.kind === 'crane') return craneStatus(state, a.id);
   return spec.states.find((c) => c.value === state.previewValue)?.label ?? '';

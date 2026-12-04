@@ -9,7 +9,7 @@ test('platform modules share the catalogue, retain orientation and switch lamp l
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute('data-asset-count', '12');
-  await expect(html).toHaveAttribute('data-platform-material-count', '8');
+  await expect(html).toHaveAttribute('data-platform-material-count', '9');
   const stored = () =>
     page.evaluate(() =>
       JSON.stringify(

@@ -7,6 +7,7 @@ import type {
   ThroughServiceId,
 } from './types';
 export type Command =
+  | { type: 'loadQuarry'; consistId: string }
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
   | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }

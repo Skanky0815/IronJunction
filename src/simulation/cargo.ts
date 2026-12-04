@@ -1,3 +1,4 @@
+import { underQuarry } from './quarry-site';
 import { settleDelivery } from './settlement';
 import { coalDeliveryZone } from './coal-sites';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
@@ -10,8 +11,11 @@ import { cargoSpec } from './wagon-classes';
 export { syncCargoVehicle } from './economy-wagons';
 
 export function cargoBusy(s: GameState, c: Consist) {
-  return s.orders.some(
-    (o) => o.phase === 'working' && c.vehicleIds.includes(o.vehicleId),
+  return (
+    (!!c.quarry && c.quarry.phase !== 'position') ||
+    s.orders.some(
+      (o) => o.phase === 'working' && c.vehicleIds.includes(o.vehicleId),
+    )
   );
 }
 
@@ -53,6 +57,10 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (o.phase === 'working') return 'Ladearbeiten laufen bereits.';
   const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId));
   if (!stationary(s, c)) return 'Anhalten und Fahrstraße auflösen.';
+  if (o.site === 'mine')
+    return underQuarry(s, o.vehicleId)
+      ? null
+      : 'Wagen unter dem mittleren Auslauf des Schotterwerks aufstellen.';
   if (!inZone(s, o) && o.site === 'coal')
     return 'Kohlewagen vollständig in der Entladezone neben dem Bansen abstellen.';
   if (!inZone(s, o))
@@ -123,6 +131,7 @@ function finishOrder(s: GameState, o: CargoOrder) {
 }
 
 function progressOrder(s: GameState, o: CargoOrder, dt: number) {
+  if (o.site === 'mine' && !quarryPouring(s, o)) return null;
   if (cargoWaitReason(s, o)) return null;
   const remaining = Math.max(0, o.remaining - dt);
   if (!moveGoods(s, o, remaining)) return null;
@@ -141,4 +150,15 @@ export function tickCargo(s: GameState, dt: number): string[] {
     if (!cargoBusy(s, c)) c.status = 'Ladearbeiten abgeschlossen';
   }
   return messages;
+}
+
+export function quarryPouring(s: GameState, o: CargoOrder) {
+  const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId));
+  return (
+    !!c?.quarry &&
+    c.quarry.phase === 'load' &&
+    c.quarry.orderIds[c.quarry.index] === o.id &&
+    stationary(s, c) &&
+    underQuarry(s, o.vehicleId)
+  );
 }

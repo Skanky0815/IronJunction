@@ -1,5 +1,13 @@
 import { createBufferStop } from '../rendering/buffer-stop-drawing';
+import { createQuarry } from '../rendering/quarry-drawing';
+import type { QuarryVariant } from '../rendering/quarry-model';
+import { createSawmill } from '../rendering/sawmill-drawing';
+import type { SawmillVariant } from '../rendering/sawmill-model';
 import { drawWoodlandFloor } from '../rendering/woodland-floor';
+import { createBlockPost } from '../rendering/block-post-drawing';
+import { createSignalBox } from '../rendering/signal-box-drawing';
+import type { SignalBoxVariant } from '../rendering/signal-box-layout';
+import type { BlockPostVariant } from '../rendering/block-post-model';
 import {
   createVegetationModel,
   VEGETATION_VARIANTS,
@@ -40,6 +48,8 @@ export function drawLabObject(
   preview: LabPreviewState,
   angle = 0,
 ) {
+  if (['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(spec.type))
+    return drawModularBuilding(car, spec, angle, view);
   if (spec.type === 'flowers')
     return drawFlowers(car, spec.variant, angle, view);
   if (spec.type === 'station')
@@ -59,6 +69,24 @@ export function drawLabObject(
     return drawLantern(car, spec.variant, preview, angle, view);
   if (spec.type === 'tree' || spec.type === 'forest')
     drawNature(car, spec.variant, angle);
+}
+function drawModularBuilding(
+  car: Container,
+  spec: ObjectSpec,
+  angle: number,
+  view: LabView,
+) {
+  const materials = { ...view.coalMaterials, ...view.platformMaterials };
+  const drawing =
+    spec.type === 'quarry'
+      ? createQuarry(spec.variant as QuarryVariant, materials, angle)
+      : spec.type === 'sawmill'
+        ? createSawmill(spec.variant as SawmillVariant, materials, angle)
+        : spec.type === 'signalBox'
+          ? createSignalBox(spec.variant as SignalBoxVariant, materials, angle)
+          : createBlockPost(spec.variant as BlockPostVariant, materials, angle);
+  car.label = drawing.label;
+  car.addChild(drawing);
 }
 function drawNature(car: Container, variant: string, angle: number) {
   const item = VEGETATION_VARIANTS[variant];

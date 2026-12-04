@@ -1,4 +1,9 @@
+import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
+import { quarrySetup, quarryZoom } from './asset-lab-quarry';
+import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
 import { treeStudySetup } from './asset-lab-tree-study';
+import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
+import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
 import { loadVegetationMaterials } from '../rendering/vegetation-model';
 import {
   switchLanternSetup,
@@ -81,6 +86,11 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (overheadSetup()) return overheadZoom();
+  if (quarrySetup()) return quarryZoom();
+  if (sawmillSetup()) return sawmillZoom();
+  if (signalBoxSetup()) return signalBoxZoom();
+  if (blockPostSetup()) return blockPostZoom();
   if (treeStudySetup()) return 10;
   if (switchLanternSetup()) return 80;
   return mainSignalsSetup() || distantSignalsSetup()
@@ -102,19 +112,17 @@ function initialState(): LabState {
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     zoom: labZoom(),
-    panX: treeStudySetup() ? -20 : 0,
-    panY: treeStudySetup() ? -20 : coalSetup() ? 130 : 0,
+    panX: overheadSetup() ? 5 * labZoom() : treeStudySetup() ? -20 : 0,
+    panY: overheadSetup()
+      ? 8 * labZoom()
+      : treeStudySetup()
+        ? -20
+        : coalSetup()
+          ? 130
+          : 0,
     snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
     anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
-    grid:
-      !groundSetup() &&
-      !bannerSetup() &&
-      !boardsSetup() &&
-      !signalsSetup() &&
-      !mainSignalsSetup() &&
-      !treeStudySetup() &&
-      !distantSignalsSetup() &&
-      !switchLanternSetup(),
+    grid: initialGrid(),
     elapsed: null,
     playing: false,
     swingDirection: 'auto',
@@ -168,4 +176,22 @@ function initialPreviews() {
   if (switchLanternSetup()) return switchLanternPreviews();
   if (distantSignalsSetup()) return distantSignalPreviews();
   return mainSignalsSetup() ? mainSignalPreviews() : {};
+}
+
+function initialGrid() {
+  return (
+    !groundSetup() &&
+    !bannerSetup() &&
+    !boardsSetup() &&
+    !signalsSetup() &&
+    !mainSignalsSetup() &&
+    !treeStudySetup() &&
+    !distantSignalsSetup() &&
+    !switchLanternSetup() &&
+    !blockPostSetup() &&
+    !signalBoxSetup() &&
+    !sawmillSetup() &&
+    !quarrySetup() &&
+    !overheadSetup()
+  );
 }

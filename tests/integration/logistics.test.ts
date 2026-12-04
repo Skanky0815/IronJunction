@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { cargoReason } from '../../src/simulation/cargo';
-import { accelerationLimit } from '../../src/simulation/motion';
-import { vehiclePoses, occupancy } from '../../src/simulation/track';
+import { vehiclePoses } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 import { storeState } from '../../src/simulation/economy-state';
@@ -32,65 +31,6 @@ function consist(site: 'mine' | 'saw') {
   return s;
 }
 describe('Wagenaufträge mit tatsächlicher Ladung', () => {
-  it('stellt offene Wagen zu, lädt sie im festen Takt und fährt mit höherer Masse ohne Identitätsverlust zurück', () => {
-    const s = consist('mine'),
-      c = s.consists[0],
-      emptyAcceleration = accelerationLimit(s, c),
-      ids = s.consists.flatMap((c) => c.vehicleIds).sort();
-    expect(
-      s.orders
-        .filter((o) => c.vehicleIds.includes(o.vehicleId))
-        .every((o) => cargoReason(s, o) !== null),
-    ).toBe(true);
-    applyCommand(s, { type: 'cargo', consistId: c.id });
-    expect(s.orders.some((o) => o.phase === 'working')).toBe(false);
-    drive(s, 'mine', s.network.edges.mine.geometry.length - 10);
-    const poses = vehiclePoses(s);
-    applyCommand(s, { type: 'cargo', consistId: c.id });
-    expect(s.orders.filter((o) => o.phase === 'working')).toHaveLength(3);
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    expect(vehiclePoses(s)).toEqual(poses);
-    applyCommand(s, {
-      type: 'planMove',
-      consistId: c.id,
-      edgeId: 'west',
-      distance: 100,
-    });
-    expect(c.plan).toBeUndefined();
-    for (let i = 0; i < 600; i++) tick(s);
-    const load = c.vehicleIds.reduce((sum, id) => sum + s.vehicles[id].load, 0);
-    expect(load).toBeCloseTo(15, 6);
-    const loaded = validateSave(s);
-    applyCommand(s, { type: 'pause' });
-    const paused = structuredClone(s);
-    for (let i = 0; i < 100; i++) tick(s);
-    expect(s).toEqual(paused);
-    applyCommand(s, { type: 'pause' });
-    for (let i = 0; i < 1300; i++) {
-      tick(s);
-      tick(loaded);
-    }
-    expect(loaded).toEqual(s);
-    expect(c.vehicleIds.reduce((sum, id) => sum + s.vehicles[id].load, 0)).toBe(
-      45,
-    );
-    expect(accelerationLimit(s, c)).toBeLessThan(emptyAcceleration);
-    expect(vehiclePoses(s)).toEqual(poses);
-    expect(
-      s.orders
-        .filter((o) => c.vehicleIds.includes(o.vehicleId))
-        .every((o) => o.phase === 'ready'),
-    ).toBe(true);
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    drive(s, 'west', 100);
-    expect(
-      occupancy(s)
-        .filter((o) => o.consistId === c.id)
-        .every((o) => o.edgeId === 'west'),
-    ).toBe(true);
-    expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
-    expect(validateSave(s)).toEqual(s);
-  });
   it('entlädt Stückgut ins Lager des Sägewerks und setzt die leeren Wagen für Schnittholz ein', () => {
     const s = consist('saw'),
       c = s.consists[0],

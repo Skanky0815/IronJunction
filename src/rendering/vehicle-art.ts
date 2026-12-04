@@ -135,17 +135,24 @@ function drawCargo(
 ) {
   const area = cargoArea(vehicle, layout, placement);
   const coal = /kohle/i.test(vehicle.cargo),
-    beets = /rüben/i.test(vehicle.cargo);
+    beets = /rüben/i.test(vehicle.cargo),
+    stone = /schotter|kies/i.test(vehicle.cargo);
   const cargo = new Graphics();
   cargo
     .roundRect(area.x, area.y, area.w, area.h, Math.min(0.13, area.h / 4))
-    .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : 0x9b9d92);
-  drawCargoGrains(cargo, area, coal, beets);
+    .fill(coal ? 0x343b3d : beets ? 0xb9ac85 : stone ? 0x858b90 : 0x9b9d92);
+  drawCargoGrains(cargo, area, coal, beets, stone);
   cargo.position.y = placement.visualOffsetY;
   return cargo;
 }
 
-function grainColor(hash: number, coal: boolean, beets: boolean) {
+function grainColor(
+  hash: number,
+  coal: boolean,
+  beets: boolean,
+  stone: boolean,
+) {
+  if (stone) return hash > 0.5 ? 0xa2adb7 : 0x68737e;
   if (coal) return hash > 0.5 ? 0x535d61 : 0x252b2e;
   if (beets) return hash > 0.5 ? 0xe0cda0 : 0xa99974;
   return hash > 0.5 ? 0xbcc0af : 0x7d847b;
@@ -156,6 +163,7 @@ function drawCargoGrains(
   { x, y, w, h }: CargoArea,
   coal: boolean,
   beets: boolean,
+  stone: boolean,
 ) {
   for (let row = 0; row < 7; row++)
     for (let col = 0; col < 28; col++) {
@@ -165,6 +173,6 @@ function drawCargoGrains(
         py = y + (h * (row + 0.5)) / 7;
       cargo
         .ellipse(px, py, beets ? r * 1.4 : r, r)
-        .fill(grainColor(hash, coal, beets));
+        .fill(grainColor(hash, coal, beets, stone));
     }
 }

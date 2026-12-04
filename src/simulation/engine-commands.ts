@@ -1,3 +1,4 @@
+import { startQuarryLoading } from './quarry-loading';
 import {
   cancelShunting,
   pauseShunting,
@@ -124,6 +125,11 @@ function shuntingHandlers(): Pick<
 }
 function createGlobalHandlers(): GlobalHandlers {
   return {
+    loadQuarry: (s, command) => {
+      const c = s.consists.find((c) => c.id === command.consistId);
+      if (!c) throw Error('Lokomotive auswählen.');
+      startQuarryLoading(s, c);
+    },
     lockDetectedRoute,
     prepareRoute,
     releasePreparedRoute,
@@ -181,6 +187,12 @@ export function dispatchCommand(
   command: Command,
   context: CommandContext,
 ) {
+  const own =
+    'consistId' in command
+      ? s.consists.find((c) => c.id === command.consistId)
+      : undefined;
+  if (!context.automatic && own?.quarry && command.type !== 'stop')
+    throw Error('Schotterverladung zuerst anhalten.');
   const handler = (
     (globalTable ??= createGlobalHandlers()) as Partial<
       Record<Command['type'], AnyGlobalHandler>

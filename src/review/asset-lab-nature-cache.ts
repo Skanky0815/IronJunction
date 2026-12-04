@@ -3,7 +3,12 @@ import { definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
-type Entry = { key: string; drawing: Container };
+type Entry = {
+  key: string;
+  drawing: Container;
+  front?: Container;
+  foreground?: Container;
+};
 type Cache = { entries: Map<string, Entry>; built: number; reused: number };
 const caches = new WeakMap<LabView, Cache>();
 function natureCache(view: LabView): Cache {
@@ -22,8 +27,12 @@ export function prepareNatureCache(view: LabView, assets: LabAsset[]) {
   cache.reused = 0;
   for (const [id, entry] of cache.entries) {
     entry.drawing.parent?.removeChild(entry.drawing);
+    entry.front?.parent?.removeChild(entry.front);
+    entry.foreground?.parent?.removeChild(entry.foreground);
     if (alive.get(id) === entry.key) continue;
     entry.drawing.destroy({ children: true, context: true });
+    entry.front?.destroy({ children: true, context: true });
+    entry.foreground?.destroy({ children: true, context: true });
     cache.entries.delete(id);
   }
 }
@@ -33,12 +42,22 @@ export function restoreNature(view: LabView, asset: LabAsset): boolean {
   if (!entry) return false;
   if (entry.key !== key(asset)) {
     entry.drawing.destroy({ children: true, context: true });
+    entry.front?.destroy({ children: true, context: true });
+    entry.foreground?.destroy({ children: true, context: true });
     cache.entries.delete(asset.id);
     return false;
   }
   entry.drawing.position.set(asset.x, asset.y);
   view.below.addChild(entry.drawing);
-  view.hits.set(asset.id, entry.drawing);
+  if (entry.front) {
+    entry.front.position.set(asset.x, asset.y);
+    view.above.addChild(entry.front);
+  }
+  if (entry.foreground) {
+    entry.foreground.position.set(asset.x, asset.y);
+    view.above.addChild(entry.foreground);
+  }
+  view.hits.set(asset.id, entry.front ?? entry.drawing);
   cache.reused++;
   return true;
 }
@@ -46,14 +65,22 @@ export function retainNature(
   view: LabView,
   asset: LabAsset,
   drawing: Container,
+  front?: Container,
+  foreground?: Container,
 ) {
   const d = definition(asset.kind);
-  if (d.category !== 'nature') return;
+  const building = ['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(
+    d.object?.type ?? '',
+  );
+  if (d.category !== 'nature' && !building) return;
+  if (building) drawing.cacheAsTexture({ resolution: 64, antialias: true });
   if (d.object?.variant.endsWith('-model')) {
     drawing.cacheAsTexture({ resolution: 64, antialias: false });
   }
+  front?.cacheAsTexture({ resolution: 64, antialias: true });
+  foreground?.cacheAsTexture({ resolution: 64, antialias: true });
   const cache = natureCache(view);
-  cache.entries.set(asset.id, { key: key(asset), drawing });
+  cache.entries.set(asset.id, { key: key(asset), drawing, front, foreground });
   cache.built++;
 }
 export function publishNatureCache(view: LabView) {
@@ -62,4 +89,9 @@ export function publishNatureCache(view: LabView) {
   data.labNatureBuilt = String(cache.built);
   data.labNatureReused = String(cache.reused);
   data.labNatureRetained = String(cache.entries.size);
+}
+
+export function raiseNatureForeground(view: LabView, id: string) {
+  const foreground = natureCache(view).entries.get(id)?.foreground;
+  if (foreground) view.above.addChild(foreground);
 }

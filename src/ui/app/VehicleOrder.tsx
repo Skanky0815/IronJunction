@@ -1,3 +1,4 @@
+import { QuarryProgress } from '../QuarryProgress';
 import {
   ArrowRight,
   Check,
@@ -14,6 +15,8 @@ import { JourneyTargetInfo } from './JourneyTargetInfo';
 type Props = Omit<VehicleProps, 'vehicle'>;
 
 function orderHint({ ctx, consist }: Props) {
+  if (consist.quarry)
+    return 'Schotterwerk fertigt die Wagen einzeln ab · Anhalten unterbricht sicher.';
   const phase = ctx.sel.reservation?.phase;
   return consist.target !== null
     ? phase === 'set'
@@ -100,6 +103,7 @@ export function VehicleOrder({ ctx, consist }: VehicleProps) {
         <Settings2 size={13} />
       </div>
       <OrderStatus ctx={ctx} consist={consist} />
+      <QuarryProgress state={ctx.state} consist={consist} />
       <JourneyTargetInfo ctx={ctx} consist={consist} />
       <RouteHandling ctx={ctx} consist={consist} />
       <TargetButton ctx={ctx} consist={consist} />

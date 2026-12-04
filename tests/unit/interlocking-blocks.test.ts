@@ -19,7 +19,7 @@ it('zeigt im Stellwerk Ai nur den Abschnitt der östlichen Zufahrt vor W05', () 
       'block-east-36',
       'block-east-90',
       'block-saw-35',
-      'block-mine-36',
+      'block-mineLead-36',
     ]),
   );
 });

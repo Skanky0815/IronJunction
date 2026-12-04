@@ -102,6 +102,8 @@ function existing(s: GameState, locomotiveId: string) {
 }
 
 export function startShunting(s: GameState, locomotiveId: string) {
+  if (locomotiveConsist(s, locomotiveId)?.quarry)
+    throw Error('Schotterverladung zuerst anhalten.');
   const o = existing(s, locomotiveId);
   if (o.status === 'done' || o.status === 'cancelled')
     throw Error('Rangierauftrag ist beendet. Neu planen.');

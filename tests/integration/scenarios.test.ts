@@ -55,7 +55,7 @@ describe('Playwright-Ausgangsszenarien', () => {
     const orders = s.orders.filter((o) => c.vehicleIds.includes(o.vehicleId));
     expect(orders).toHaveLength(3);
     expect(orders.every((o) => o.phase === 'pending')).toBe(true);
-    expect(orders.every((o) => cargoReason(s, o) === null)).toBe(true);
+    expect(orders.filter((o) => cargoReason(s, o) === null)).toHaveLength(1);
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
   it('t3BeforeWagonsOnGl2 hält die T3 kuppelbereit vor den Wagen auf Gleis 2', () => {

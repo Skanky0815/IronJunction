@@ -84,8 +84,15 @@ function deliver(site: 'mine' | 'saw', keys: [string, boolean, Commodity][]) {
 
 function work(s: GameState, consistId: string) {
   applyCommand(s, { type: 'cargo', consistId });
-  expect(s.orders.some((o) => o.phase === 'working')).toBe(true);
-  for (let i = 0; i < 4000; i++) tick(s);
+  const c = s.consists.find((c) => c.id === consistId)!;
+  expect(!!c.quarry || s.orders.some((o) => o.phase === 'working')).toBe(true);
+  for (
+    let i = 0;
+    i < 15000 && (c.quarry || s.orders.some((o) => o.phase === 'working'));
+    i++
+  )
+    tick(s);
+  expect(c.quarry).toBeUndefined();
 }
 
 describe('Neue Wagenbauarten im Betrieb', () => {

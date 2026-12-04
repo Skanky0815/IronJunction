@@ -1,7 +1,6 @@
 import { LANDSCAPE_ROADS, LANDSCAPE_RIVER } from './landscape-layout';
 import { createGroundBase } from './ground-fringe';
 import { Container, Graphics } from 'pixi.js';
-import type { WorldContext } from './world-view-types';
 
 const RIVER_STROKES = [
   { color: 0x899f7b, width: 39 },
@@ -74,19 +73,4 @@ export function drawEngineShed(layer: Container) {
   terrain.circle(-228, 430, 9).fill(0x687b75);
   terrain.circle(-228, 430, 6).fill(0x91a59a);
   terrain.resetTransform();
-}
-
-export function drawIndustryYards(ctx: WorldContext) {
-  const { terrain } = ctx.layers;
-  for (let i = 0; i < 8; i++) {
-    terrain.roundRect(1495 + i * 19, 132, 14, 16, 2).fill(0x9b8968);
-    terrain
-      .moveTo(1497 + i * 19, 137)
-      .lineTo(1507 + i * 19, 137)
-      .stroke({ color: 0xc5ac7e, width: 0.7 });
-  }
-  for (let i = 0; i < 4; i++)
-    terrain
-      .circle(1745 + i * 9, 490 + ctx.random() * 20, 10 + ctx.random() * 5)
-      .fill(0x969b8d);
 }

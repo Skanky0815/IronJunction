@@ -178,7 +178,7 @@ function sidingSignals(network: Network): Signal[] {
       'SpM',
       'Schotterwerk',
       'ground',
-      beyondTurnoutAtStart(network, 'mine', 'W06'),
+      beyondTurnoutAtStart(network, 'mineLead', 'W06'),
       'Ai',
     ),
   ];

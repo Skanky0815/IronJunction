@@ -1,3 +1,4 @@
+import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
 import { cargoBusy, cargoReason, cargoWaitReason } from '../simulation/cargo';
 import { industry } from '../simulation/industries';
@@ -95,29 +96,36 @@ function CargoButtons({
   );
 }
 
+type CargoActionProps = {
+  state: GameState;
+  consist: Consist;
+  command: (c: Command) => void;
+  orders: CargoOrder[];
+  onSelect?: () => void;
+};
 function CargoActions({
   state,
   consist,
   command,
   orders,
   onSelect,
-}: {
-  state: GameState;
-  consist: Consist;
-  command: (c: Command) => void;
-  orders: CargoOrder[];
-  onSelect?: () => void;
-}) {
+}: CargoActionProps) {
   const eligible = orders.filter((o) => !cargoReason(state, o));
-  const busy = cargoBusy(state, consist);
+  const busy = cargoBusy(state, consist) || !!consist.quarry;
+  const quarry =
+    quarryOrders(state, consist).length > 0 &&
+    consist.vehicleIds.some((id) => state.vehicles[id].kind === 'locomotive') &&
+    consist.speed === 0 &&
+    consist.target === null &&
+    !state.reservations.some((r) => r.consistId === consist.id);
   return (
     <>
       <CargoButtons
-        disabled={!eligible.length || busy}
+        disabled={(!eligible.length && !quarry) || busy}
         start={() => command({ type: 'cargo', consistId: consist.id })}
         onSelect={onSelect}
       />
-      {!eligible.length && !busy && (
+      {!eligible.length && !quarry && !busy && (
         <p className="subtle">{cargoHint(state, orders)}</p>
       )}
     </>

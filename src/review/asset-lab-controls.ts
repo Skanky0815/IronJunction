@@ -1,4 +1,9 @@
+import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
+import { quarrySetup, quarryZoom } from './asset-lab-quarry';
+import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
 import { boardsSetup, publishBoardExport } from './asset-lab-boards';
+import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
+import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
 import { bannerSetup } from './asset-lab-banner';
 import { attachPreview, publishPreview } from './asset-lab-preview';
 import { attachLabSelection, publishPlacedAssets } from './asset-lab-selection';
@@ -115,9 +120,23 @@ function resetLab(state: LabState) {
     previews: {},
     assets,
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
-    panX: 0,
-    panY: coalSetup() ? 130 : 0,
-    zoom: bannerSetup() ? 18 : groundSetup() || boardsSetup() ? 32 : 24,
+    panX: overheadSetup() ? 5 * overheadZoom() : 0,
+    panY: overheadSetup() ? 8 * overheadZoom() : coalSetup() ? 130 : 0,
+    zoom: overheadSetup()
+      ? overheadZoom()
+      : quarrySetup()
+        ? quarryZoom()
+        : sawmillSetup()
+          ? sawmillZoom()
+          : signalBoxSetup()
+            ? signalBoxZoom()
+            : blockPostSetup()
+              ? blockPostZoom()
+              : bannerSetup()
+                ? 18
+                : groundSetup() || boardsSetup()
+                  ? 32
+                  : 24,
     elapsed: null,
     playing: false,
   });

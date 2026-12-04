@@ -10,8 +10,10 @@ export function StationSection() {
           Enden über Gleisharfen angebunden.
         </li>
         <li>
-          Sägewerk und Schotterwerk sind Stumpfgleise mit je 120 m Ladezone am
-          Gleisende.
+          Sägewerk und Schotterwerk besitzen Ladezonen am Gleisende. Am
+          Schotterwerk trennt die örtliche Handweiche W11 das 190 m lange
+          Verladegleis vom südlichen Abstellgleis. Beide Gleise enden am
+          Prellbock; nur das Verladegleis dient der Beladung.
         </li>
         <li>
           Die Lokstation (Bw) erreichst du über W07 von der Westzufahrt; die

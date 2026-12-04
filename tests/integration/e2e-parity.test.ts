@@ -285,21 +285,20 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(c.journey?.edgeId).toBe('mine');
     until(s, () => !c.journey);
     expect(c.status).toBe('Ziel erreicht');
-    expect(switchState(s, 'W06')).toBe('mine');
+    expect(switchState(s, 'W06')).toBe('mineLead');
     expect(locate(s.network, c.path, c.head).edgeId).toBe('mine');
     expect(s.reservations).toEqual([]);
     applyCommand(s, { type: 'cargo', consistId: c.id });
     const orders = s.orders.filter((o) => wagons.includes(o.vehicleId));
-    expect(orders.map((o) => o.phase)).toEqual([
-      'working',
-      'working',
-      'working',
-    ]);
+    expect(c.quarry).toBeDefined();
+    expect(
+      orders.filter((o) => o.phase === 'working').length,
+    ).toBeLessThanOrEqual(1);
     const direction = c.path[0].direction;
     applyCommand(s, { type: 'reverse', consistId: c.id });
     expect(c.path[0].direction).toBe(direction);
     roundTrip(s);
-    until(s, () => orders.every((o) => o.phase === 'ready'));
+    until(s, () => !c.quarry && orders.every((o) => o.phase === 'ready'));
     for (const id of wagons) {
       expect(s.vehicles[id].load).toBeCloseTo(15, 6);
       expect(s.vehicles[id].capacity).toBe(15);

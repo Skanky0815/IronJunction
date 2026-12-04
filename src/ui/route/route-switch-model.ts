@@ -22,6 +22,7 @@ export const shortTrack = (id: string) =>
         coal: 'Kohle',
         saw: 'Säge',
         mine: 'Werk',
+        mineSiding: 'Abstell',
       }[id] ?? id);
 
 export function routeStart(route: CatalogRoute) {

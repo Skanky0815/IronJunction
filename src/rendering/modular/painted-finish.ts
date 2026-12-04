@@ -5,6 +5,9 @@ export function paintedLight(face: Face) {
   const diffuse = Math.max(0, (face.light - 0.72) / 0.28);
   if (
     face.material === 'flower' ||
+    face.material === 'quarryBallast' ||
+    face.material === 'quarryChimney' ||
+    face.material?.startsWith('sawmill') ||
     face.material === 'roofingFelt' ||
     face.material?.startsWith('station') ||
     face.material?.startsWith('hut') ||

@@ -90,7 +90,9 @@ function IndustryHead({ id }: { id: IndustryId }) {
       <p className="panel-description">
         {config.external
           ? 'Logisch simulierter Wirtschaftsstandort. Wagen kommen und gehen mit der Übergabe Lindenau.'
-          : `Ladezone am Anschlussgleis. Arbeitszeit ${hoursLabel(config.hours)} Uhr, Verladung ${hoursLabel(config.loading)} Uhr.`}
+          : id === 'mine'
+            ? `Lok mit Schotterwagen auswählen und auf das Werk klicken. Verladung ${hoursLabel(config.loading)} Uhr; W11 auf Verladegleis stellen.`
+            : `Ladezone am Anschlussgleis. Arbeitszeit ${hoursLabel(config.hours)} Uhr, Verladung ${hoursLabel(config.loading)} Uhr.`}
       </p>
     </>
   );

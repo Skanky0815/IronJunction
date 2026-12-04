@@ -1,5 +1,10 @@
 export type Vec3 = { x: number; y: number; z: number };
 export type MaterialKind =
+  | 'quarryChimney'
+  | 'quarryBallast'
+  | 'sawmillBoard'
+  | 'sawmillBeam'
+  | 'sawmillRoof'
   | 'flower'
   | 'timber'
   | 'brick'

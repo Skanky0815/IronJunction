@@ -45,7 +45,7 @@ function tamperedOrder(v: Vehicle, o: CargoOrder) {
 }
 
 function validateProgress(o: CargoOrder) {
-  if (o.phase === 'pending' && o.remaining !== o.duration)
+  if (o.phase === 'pending' && o.site !== 'mine' && o.remaining !== o.duration)
     throw Error('Ungültiger Auftragsfortschritt.');
   if (['ready', 'collected'].includes(o.phase) && o.remaining !== 0)
     throw Error('Unfertiger Wagenauftrag.');

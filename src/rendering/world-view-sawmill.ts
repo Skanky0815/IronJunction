@@ -1,0 +1,18 @@
+import { createSawmill } from './sawmill-drawing';
+import { INDUSTRY_AREAS } from './industry-areas';
+import type { WorldContext } from './world-view-types';
+
+export function drawWorldSawmill(ctx: WorldContext) {
+  const area = INDUSTRY_AREAS.find((a) => a.id === 'saw')!;
+  const building = createSawmill('complete', {
+    ...ctx.artwork.coal,
+    ...ctx.artwork.platform,
+  });
+  building.position.set(area.x + area.w / 2, area.y + area.h / 2);
+  building.cacheAsTexture({ resolution: 64, antialias: true });
+  ctx.layers.world.addChildAt(
+    building,
+    ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
+  );
+  ctx.element.dataset.sawmillBuilding = 'complete';
+}

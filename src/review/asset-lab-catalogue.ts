@@ -1,4 +1,8 @@
 import { STATION_VARIANTS } from '../rendering/station-model';
+import { quarryCatalogue } from './asset-lab-quarry';
+import { sawmillCatalogue } from './asset-lab-sawmill';
+import { signalBoxCatalogue } from './asset-lab-signal-box';
+import { blockPostCatalogue } from './asset-lab-block-post';
 import { platformCatalogue } from './asset-lab-platform';
 import { groundCatalogue } from './asset-lab-ground';
 import { INDUSTRY_AREAS } from '../rendering/industry-areas';
@@ -24,6 +28,10 @@ export type Definition = {
       | 'board'
       | 'platform'
       | 'station'
+      | 'blockPost'
+      | 'signalBox'
+      | 'sawmill'
+      | 'quarry'
       | 'flowers';
     variant: string;
   };
@@ -33,6 +41,10 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...quarryCatalogue(),
+  ...sawmillCatalogue(),
+  ...signalBoxCatalogue(),
+  ...blockPostCatalogue(),
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),
   ...platformCatalogue(),

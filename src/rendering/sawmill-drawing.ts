@@ -1,0 +1,72 @@
+import { Container, Graphics } from 'pixi.js';
+import { placedSawmillParts } from './sawmill-model';
+import type { SawmillVariant } from './sawmill-model';
+import type { PlacedPart } from './modular/assembly';
+import type { MaterialPalette } from './coal-materials';
+import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
+import { createGroundBase } from './ground-fringe';
+
+export function createSawmill(
+  variant: SawmillVariant,
+  materials: MaterialPalette,
+  angle = 0,
+) {
+  const object = new Container(),
+    parts = placedSawmillParts(variant, angle);
+  if (variant === 'complete') addGround(object, angle);
+  paint(
+    object,
+    parts.filter((p) => !p.id.includes(':opening:')),
+    materials,
+  );
+  paintFacades(object, parts, materials);
+  paint(
+    object,
+    parts.filter((p) => p.id.endsWith(':roof')),
+    materials,
+  );
+  paint(
+    object,
+    parts.filter((p) => p.id.endsWith(':chimney-top')),
+    materials,
+  );
+  object.label = `scenery:sawmill:${variant}`;
+  return object;
+}
+function addGround(object: Container, angle: number) {
+  const ground = createGroundBase(
+    [{ x: -19, y: -7.7, w: 38, h: 14.5 }],
+    'building',
+  );
+  ground.rotation = angle;
+  object.addChild(ground);
+}
+function paint(
+  object: Container,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  const g = new Graphics();
+  paintAssemblyParts(g, parts, true, materials, true, false);
+  object.addChild(g);
+}
+
+function paintFacades(
+  object: Container,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  const openings = new Graphics();
+  paintAssemblyInOrder(
+    openings,
+    parts.filter(
+      (p) =>
+        (p.id.includes(':opening:') ||
+          p.id.includes(':hall:frame:') ||
+          p.id.includes(':hall:end-frame:')) &&
+        Math.cos(p.angle) > 1e-6,
+    ),
+    materials,
+  );
+  object.addChild(openings);
+}

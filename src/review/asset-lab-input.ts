@@ -116,7 +116,7 @@ function attachWheel(view: LabView, state: LabState, update: () => void) {
     (e) => {
       e.preventDefault();
       state.zoom = Math.max(
-        8,
+        4,
         Math.min(64, state.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)),
       );
       update();

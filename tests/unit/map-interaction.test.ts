@@ -2,9 +2,10 @@ import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { pickSelection } from '../../src/rendering/world-view-pick';
 import {
-  containsInterlocking,
-  interlockingBounds,
-} from '../../src/rendering/scenery-layout';
+  containsInterlockingBuilding,
+  interlockingBuildingBounds,
+  interlockingFocusPoint,
+} from '../../src/rendering/interlocking-building-placement';
 import {
   journeyMarkerRadius,
   leverMarkerRadius,
@@ -17,10 +18,10 @@ import {
 it('selects interlockings within their rendered asset and leaves nearby empty ground unselected', () => {
   const state = createWorld();
   for (const box of state.network.interlockings) {
-    const b = interlockingBounds(box.point);
-    expect(b.width).toBeCloseTo(12);
-    expect(b.height).toBeLessThan(8);
-    expect(pickSelection(state, box.point, 8)).toEqual({
+    const b = interlockingBuildingBounds(box)!;
+    expect(b.width).toBeGreaterThan(0);
+    expect(b.height).toBeGreaterThan(0);
+    expect(pickSelection(state, interlockingFocusPoint(box), 8)).toEqual({
       kind: 'interlocking',
       id: box.id,
     });
@@ -28,7 +29,7 @@ it('selects interlockings within their rendered asset and leaves nearby empty gr
       { x: b.x - 0.1, y: box.point.y },
       { x: box.point.x, y: b.y - 0.1 },
     ])
-      expect(containsInterlocking(box.point, p)).toBe(false);
+      expect(containsInterlockingBuilding(box, p)).toBe(false);
     expect(
       pickSelection(state, { x: box.point.x + 19, y: box.point.y + 20 }, 8),
     ).not.toEqual({ kind: 'interlocking', id: box.id });

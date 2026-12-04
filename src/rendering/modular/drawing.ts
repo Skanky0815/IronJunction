@@ -45,14 +45,21 @@ function fillFace(
     color: litColor(textureTint(face.material), light),
     textureSpace: 'global',
     matrix: materialMatrix(
-      face.mapping,
-      texture.source.width,
-      texture.source.height,
+      face.material === 'sawmillBoard'
+        ? { ...face.mapping, u: face.mapping.v, v: face.mapping.u }
+        : face.mapping,
+      texture.source.width / textureRepeatScale(face.material),
+      texture.source.height / textureRepeatScale(face.material),
     ),
   });
 }
 
 function textureTint(material?: MaterialKind) {
+  if (material === 'quarryChimney') return 0x7d6a62;
+  if (material === 'quarryBallast') return 0xbfd3ff;
+  if (material === 'sawmillBoard') return 0xe7d6b7;
+  if (material === 'sawmillBeam') return 0x746044;
+  if (material === 'sawmillRoof') return 0x7d8b9b;
   if (material === 'stationOchreBrick') return 0xd7ffb5;
   if (material === 'stationSlate') return 0x819bb0;
   if (material === 'roofingFelt') return 0x59677f;
@@ -67,6 +74,8 @@ function paintMaterialFinish(
   flat: number[],
   materials: MaterialPalette,
 ) {
+  if (face.material === 'quarryBallast' && materials.quarryBallast)
+    g.poly(flat).fill({ color: 0x969899, alpha: 0.28 });
   if (face.material === 'stationOchreBrick' && materials.stationOchreBrick)
     g.poly(flat).fill({ color: 0xd0b27a, alpha: 0.42 });
   if (face.material === 'hutPlaster' && materials.hutPlaster)
@@ -106,4 +115,8 @@ function paintFace(
   fillFace(g, face, materials, painted);
   paintMaterialFinish(g, face, flat, materials);
   if (rims) paintFaceRim(g, face, flat);
+}
+
+function textureRepeatScale(material?: MaterialKind) {
+  return material === 'quarryBallast' ? 1.7 : 1;
 }

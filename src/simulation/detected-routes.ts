@@ -67,6 +67,7 @@ const ROUTE_END_TRACKS = [
   'coal',
   'saw',
   'mine',
+  'mineSiding',
 ];
 
 function routeEndTrack(network: GameState['network'], edgeId: string) {

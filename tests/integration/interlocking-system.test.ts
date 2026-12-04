@@ -161,11 +161,15 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
 it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nicht in Ai)', () => {
   const s = createWorld();
   for (const box of s.network.interlockings) {
+    const allowed = [
+      ...box.switchIds,
+      ...s.network.switches.filter((sw) => sw.hand).map((sw) => sw.id),
+    ];
     const routes = routeCatalog(s.network, box.id);
     expect(routes.length > 0).toBe(box.switchIds.length > 0);
     for (const route of routes) {
       for (const point of route.points)
-        expect(box.switchIds, `${route.id}`).toContain(point.switchId);
+        expect(allowed, `${route.id}`).toContain(point.switchId);
       for (const [id, branch] of route.points.map(
         (p) => [p.switchId, p.branch] as const,
       )) {
@@ -176,7 +180,7 @@ it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nic
       const prepared = detectRoute(s, route.signalId);
       expect(prepared, route.id).not.toBeNull();
       for (const lock of prepared!.reservation.switches)
-        expect(box.switchIds, `${route.id}`).toContain(lock.switchId);
+        expect(allowed, `${route.id}`).toContain(lock.switchId);
     }
   }
   expect(

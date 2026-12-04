@@ -39,7 +39,10 @@ export function StationsSection() {
       <p>
         Bw und Ai führen zusätzlich den Streckenblock nach Westhafen bzw.
         Lindenau. Die Blockstellen Bkw und Bk arbeiten selbsttätig, lassen sich
-        aber auch von Hand bedienen.
+        aber auch von Hand bedienen. Die örtlichen Handweichen W10 im Bw und W11
+        am Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
+        Automatikbetrieb direkt am Gleis gestellt; Belegung und Reservierungen
+        sperren das Umstellen.
       </p>
     </Section>
   );

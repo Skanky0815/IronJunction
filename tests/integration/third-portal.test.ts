@@ -35,12 +35,13 @@ function withNorthPortal() {
   const { network } = s;
   network.stopMarkers = network.stopMarkers.filter((m) => m.id !== 'Sh-mine');
   delete network.edges.mine.shuntOnly;
+  delete network.edges.mineLead.shuntOnly;
   network.lines.push({
     id: 'north',
     name: 'Strecke Nordbahn',
     interlockingId: 'Ai',
     homeSignal: 'SpM',
-    edges: ['mine'],
+    edges: ['mineLead', 'mine'],
   });
   network.portals.push({
     id: 'north',
@@ -50,7 +51,7 @@ function withNorthPortal() {
       distance: network.edges.mine.geometry.length,
       direction: 1,
     },
-    zone: 220,
+    zone: 150,
     lineId: 'north',
     link: { kind: 'virtual', neighbourId: 'lindenau' },
   });
@@ -97,8 +98,11 @@ it('nimmt ein drittes Portal Nord allein über die Netzdaten auf', () => {
   expect(portalIssues(s.network, ids)).toEqual([]);
   expect(lineIssues(s.network)).toEqual([]);
   const moves = passengerMoves(s.network, 'westbound');
-  expect(moves[0]).toEqual({ passes: ['mine'], stand: ['mine'] });
-  expect(moves[1].passes).toEqual(['mine', 'ef', 'de', 'g1']);
+  expect(moves[0]).toEqual({
+    passes: ['mine', 'mineLead'],
+    stand: ['mineLead'],
+  });
+  expect(moves[1].passes).toEqual(['mineLead', 'ef', 'de', 'g1']);
   expect(moves[2].passes).toEqual(['g1', 'west', 'lead']);
 });
 

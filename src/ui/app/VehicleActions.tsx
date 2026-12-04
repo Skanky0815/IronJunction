@@ -45,7 +45,8 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
       title={shortcut.title}
       className="secondary"
       disabled={
-        automatic || (!consist.journey && reservation?.phase !== 'active')
+        automatic ||
+        (!consist.quarry && !consist.journey && reservation?.phase !== 'active')
       }
       onClick={() => ctx.command({ type: 'stop', consistId: consist.id })}
     >

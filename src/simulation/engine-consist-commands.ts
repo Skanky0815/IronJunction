@@ -1,3 +1,8 @@
+import {
+  startQuarryLoading,
+  stopQuarryLoading,
+  quarryOrders,
+} from './quarry-loading';
 import { waitForWorkshop } from './workshop';
 import { MAINTENANCE, maintenanceDue } from './maintenance';
 import { chargeService } from './settlement';
@@ -20,6 +25,7 @@ const SERVICE_STATUS = {
   repair: 'Reparatur',
 } as const;
 export function startCargoWork(s: GameState, c: Consist) {
+  if (quarryOrders(s, c).length) return startQuarryLoading(s, c);
   stopped(s, c);
   const count = startCargo(s, c);
   delete c.journey;
@@ -90,6 +96,7 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
   } else holdReservation(s, c);
 }
 export function stopConsist(s: GameState, c: Consist) {
+  stopQuarryLoading(s, c);
   const continuous = !!c.journey;
   delete c.reverseGoal;
   delete c.signalWait;

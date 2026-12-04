@@ -1,0 +1,165 @@
+import { ownVehicle } from './prices';
+import type { CargoOrder, Consist, GameState } from '../shared/types';
+import { stopped, powered } from './engine-guards';
+import { automaticConsist } from './freight';
+import { driveTo } from './engine-drive-commands';
+import { cargoReason, cargoWaitReason } from './cargo';
+import { quarryGoal } from './quarry-goal';
+import {
+  QUARRY_CLOSE_TIME,
+  QUARRY_OPEN_TIME,
+  underQuarry,
+} from './quarry-site';
+import { emit } from './engine-events';
+
+export function quarryOrders(s: GameState, c: Consist) {
+  return c.vehicleIds.flatMap((id) =>
+    s.orders.filter(
+      (o) =>
+        o.vehicleId === id &&
+        o.site === 'mine' &&
+        o.operation === 'load' &&
+        o.commodity === 'Schotter' &&
+        o.phase === 'pending' &&
+        s.vehicles[id].load < o.amount - 1e-7,
+    ),
+  );
+}
+function current(s: GameState, c: Consist) {
+  return s.orders.find((o) => o.id === c.quarry!.orderIds[c.quarry!.index])!;
+}
+export function startQuarryLoading(s: GameState, c: Consist) {
+  checkStart(s, c);
+  const orders = quarryOrders(s, c);
+  if (!orders.length)
+    throw Error(
+      'Kein offener Wagen mit unerledigtem Schotterauftrag im Verband.',
+    );
+  const goal = quarryGoal(s, c, orders[0].vehicleId);
+  driveTo(
+    s,
+    { type: 'driveTo', consistId: c.id, ...goal },
+    { automatic: true, prepared: false },
+  );
+  c.quarry = {
+    orderIds: orders.map((o) => o.id),
+    index: 0,
+    phase: 'position',
+    elapsed: 0,
+    stopped: false,
+    closeGate: 1,
+  };
+  emit(
+    s,
+    'Schotterverladung: Wagen werden einzeln unter den mittleren Auslauf gestellt.',
+  );
+}
+export function stopQuarryLoading(s: GameState, c: Consist) {
+  const q = c.quarry;
+  if (!q) return;
+  if (q.phase === 'position') return void delete c.quarry;
+  const o = current(s, c);
+  if (o?.phase === 'working') o.phase = 'pending';
+  q.stopped = true;
+  if (q.phase === 'close') return;
+  q.closeGate =
+    q.phase === 'open' ? Math.min(1, q.elapsed / QUARRY_OPEN_TIME) : 1;
+  q.phase = 'close';
+  q.elapsed = 0;
+}
+function close(c: Consist) {
+  c.quarry!.phase = 'close';
+  c.quarry!.elapsed = 0;
+  c.quarry!.closeGate = 1;
+}
+function next(s: GameState, c: Consist) {
+  const q = c.quarry!;
+  if (q.stopped || ++q.index >= q.orderIds.length) {
+    delete c.quarry;
+    c.status = q.stopped
+      ? 'Schotterverladung unterbrochen'
+      : 'Schotterverladung abgeschlossen';
+    emit(s, c.status, 'success');
+    return;
+  }
+  q.phase = 'position';
+  q.elapsed = 0;
+  const o = current(s, c);
+  if (!o || o.phase !== 'pending') return next(s, c);
+  driveTo(
+    s,
+    { type: 'driveTo', consistId: c.id, ...quarryGoal(s, c, o.vehicleId) },
+    { automatic: true, prepared: false },
+  );
+}
+function position(s: GameState, c: Consist, o: CargoOrder) {
+  if (c.journey || c.target !== null || c.speed > 0) return;
+  if (c.stopReason !== 'destination' || !underQuarry(s, o.vehicleId))
+    throw Error(
+      'Verladung unterbrochen: Wagen hat den Auslauf nicht erreicht.',
+    );
+  const reason = cargoReason(s, o);
+  if (reason) throw Error(reason);
+  const wait = cargoWaitReason(s, o);
+  if (wait) return void (c.status = wait);
+  c.quarry!.phase = 'open';
+  c.quarry!.elapsed = 0;
+}
+function advance(s: GameState, c: Consist, dt: number) {
+  const q = c.quarry!,
+    o = current(s, c);
+  if (!o || !c.vehicleIds.includes(o.vehicleId))
+    throw Error('Wagenauftrag nicht mehr verfügbar.');
+  if (q.phase === 'position') return position(s, c, o);
+  q.elapsed += dt;
+  if (q.phase === 'open' && q.elapsed >= QUARRY_OPEN_TIME) {
+    o.phase = 'working';
+    q.phase = 'load';
+    q.elapsed = 0;
+  }
+  if (q.phase === 'load' && o.phase === 'ready') close(c);
+  if (q.phase === 'close' && q.elapsed >= QUARRY_CLOSE_TIME) return next(s, c);
+  const wait = q.phase === 'load' ? cargoWaitReason(s, o) : null;
+  c.status =
+    wait ??
+    `Schotterverladung · Wagen ${q.index + 1}/${q.orderIds.length} · ${s.vehicles[o.vehicleId].load.toFixed(1)}/${o.amount} t`;
+}
+export function tickQuarryLoading(s: GameState, dt: number) {
+  for (const c of s.consists) {
+    if (!c.quarry) continue;
+    try {
+      advance(s, c, dt);
+    } catch (error) {
+      stopQuarryLoading(s, c);
+      emit(
+        s,
+        error instanceof Error
+          ? error.message
+          : 'Schotterverladung unterbrochen.',
+        'warning',
+      );
+    }
+  }
+}
+
+function checkStart(s: GameState, c: Consist) {
+  stopped(s, c);
+  if (
+    !powered(s, c) ||
+    !c.vehicleIds.some(
+      (id) =>
+        s.vehicles[id].kind === 'locomotive' && ownVehicle(s.vehicles[id]),
+    ) ||
+    automaticConsist(s, c) ||
+    c.movementMode !== 'shunt'
+  )
+    throw Error('Eigene Lok mit offenen Wagen als Rangierfahrt auswählen.');
+  if (s.consists.some((x) => x.quarry))
+    throw Error('Die Schotterverladung ist bereits belegt.');
+  if (
+    s.shunting.some(
+      (o) => o.status === 'running' && c.vehicleIds.includes(o.locomotiveId),
+    )
+  )
+    throw Error('Rangierauftrag zuerst anhalten.');
+}

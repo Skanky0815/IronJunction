@@ -1,3 +1,8 @@
+import {
+  drawLabOverhead,
+  isOverheadSilo,
+  overheadVehicle,
+} from './asset-lab-overhead';
 import { treeStudySetup } from './asset-lab-tree-study';
 import {
   prepareNatureCache,
@@ -204,10 +209,11 @@ function markLength(g: Graphics, length: number, angle: number) {
   }
 }
 function drawAsset(view: LabView, a: LabAsset, state: LabState) {
+  if (isOverheadSilo(a.kind)) return drawLabOverhead(view, a, state);
   if (a.kind === 'coal') return drawLabCoal(view, a, state);
   if (isWaterCrane(a.kind)) return drawCrane(view, a, state);
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
-  const v = assetVehicle(a.kind);
+  const v = overheadVehicle(assetVehicle(a.kind), a, state);
   const art =
     v.model === 'Preußische G 8.1' && view.art
       ? drawRigidG81(v, view.art)
@@ -333,6 +339,10 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
       'marker',
       'platform',
       'station',
+      'blockPost',
+      'signalBox',
+      'sawmill',
+      'quarry',
       'flowers',
       'switch',
       'tree',

@@ -1,4 +1,5 @@
 import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
+import { QUARRY_LOADING_DURATION } from '../rendering/quarry-overhead-state';
 import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
@@ -15,12 +16,22 @@ export type PreviewValue =
   | 'empty';
 type Choice = { value: PreviewValue; label: string };
 export type PreviewSpec = {
-  kind: 'coal' | 'crane' | 'signal' | 'switch' | 'lamp' | 'building' | 'none';
+  kind:
+    | 'coal'
+    | 'crane'
+    | 'signal'
+    | 'switch'
+    | 'lamp'
+    | 'building'
+    | 'unloading'
+    | 'none';
   title: string;
   duration: number | null;
   states: Choice[];
 };
 export function previewSpec(kind: string): PreviewSpec {
+  if (['quarry:overhead', 'quarry:overheadPlant'].includes(kind))
+    return overheadSpec();
   const d = definition(kind),
     object = d.object;
   if (
@@ -151,5 +162,18 @@ function cranePreviewSpec(): PreviewSpec {
     title: 'Wasserkran testen',
     duration: 45,
     states: [],
+  };
+}
+
+function overheadSpec(): PreviewSpec {
+  return {
+    kind: 'unloading',
+    title: 'Silo-Verladung testen',
+    duration: QUARRY_LOADING_DURATION,
+    states: [
+      { value: 'halt', label: 'Geschlossen · Wagen leer' },
+      { value: 'proceed', label: 'Schieber geöffnet' },
+      { value: 'full', label: 'Verladung beendet · Wagen gefüllt' },
+    ],
   };
 }

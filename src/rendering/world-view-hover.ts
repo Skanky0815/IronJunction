@@ -1,3 +1,4 @@
+import { hoverQuarry } from './world-view-quarry-pointer';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 import { hoverCoupler } from './world-view-couplers';
@@ -27,7 +28,8 @@ export function hoverPointer(
   const { state, mode } = ctx.props.current;
   if (
     mode !== 'pick' &&
-    (hoverCoupler(ctx, camera, event) ||
+    (hoverQuarry(ctx, camera, event) ||
+      hoverCoupler(ctx, camera, event) ||
       hoverHandSwitch(ctx, camera, event) ||
       hoverWaterCrane(ctx, camera, event) ||
       hoverCoaling(ctx, camera, event))

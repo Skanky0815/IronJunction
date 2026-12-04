@@ -1,5 +1,9 @@
 import { interlockingBounds } from './scenery-layout';
+import { drawWorldQuarry } from './world-view-quarry';
+import { drawWorldSawmill } from './world-view-sawmill';
 import { createStationBuilding } from './station-drawing';
+import { drawWorldBlockPost } from './world-view-block-posts';
+import { drawWorldSignalBox } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
 import { coalDeliveryZone } from '../simulation/coal-sites';
@@ -16,7 +20,6 @@ import type { LabelStyle } from './world-view-setup';
 import {
   drawBuilding,
   drawEngineShed,
-  drawIndustryYards,
   drawLandscape,
 } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
@@ -48,30 +51,32 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawEngineShed(layers.scenery);
   labelBwWaterCrane(ctx);
   drawIndustryBuildings(ctx);
-  drawIndustryYards(ctx);
+  drawWorldSawmill(ctx);
+  drawWorldQuarry(ctx);
   for (const [text, x, y, style] of PLACE_LABELS)
     addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
   drawTrackwork(network, layers.rails);
   drawPlatformCrossings(ctx);
-  for (const c of network.crossings)
-    addLabel(
-      layers.labels,
-      `${c.id} · WERKSKREUZUNG`,
-      c.point.x - 65,
-      c.point.y - 26,
-      { size: 8 },
-    );
+  drawCrossingLabels(ctx);
   drawTrackEnds(network, layers.rails);
   addLabel(layers.labels, 'WESTHAFEN ←', -1190, 327, DIRECTION_LABEL);
   addLabel(layers.labels, '→ LINDENAU', 2480, 327, DIRECTION_LABEL);
-  for (const box of network.interlockings) drawInterlockingBox(ctx, box.point);
+  drawInterlockingBuildings(ctx);
   return runs;
+}
+
+function drawInterlockingBuildings(ctx: WorldContext) {
+  for (const box of ctx.network.interlockings)
+    if (!drawWorldBlockPost(ctx, box) && !drawWorldSignalBox(ctx, box))
+      drawInterlockingBox(ctx, box.point);
 }
 
 function drawIndustryBuildings({ layers, artwork }: WorldContext) {
   const { scenery, terrain } = layers;
-  for (const a of INDUSTRY_AREAS)
+  for (const a of INDUSTRY_AREAS.filter(
+    (a) => a.id !== 'saw' && a.id !== 'mine',
+  ))
     if (!addSceneryArtwork(scenery, artwork.scenery, a.art, a.x, a.y, a.w, a.h))
       drawBuilding(terrain, a.x, a.y, [a.w, a.h], a.color);
 }
@@ -235,4 +240,15 @@ function drawReceptionBuilding(ctx: WorldContext) {
   );
   ctx.element.dataset.stationBuilding = 'medium';
   ctx.element.dataset.stationPorch = 'true';
+}
+
+function drawCrossingLabels({ network, layers }: WorldContext) {
+  for (const c of network.crossings)
+    addLabel(
+      layers.labels,
+      `${c.id} · WERKSKREUZUNG`,
+      c.point.x - 65,
+      c.point.y - 26,
+      { size: 8 },
+    );
 }

@@ -1,4 +1,5 @@
 import { Bot, Crosshair } from 'lucide-react';
+import { interlockingFocusPoint } from '../../rendering/interlocking-building-placement';
 import { locate } from '../../simulation/track';
 import { automaticBox, automaticTitle } from './automatic';
 import { sortWestToEast } from '../../simulation/interlocking-order';
@@ -37,7 +38,7 @@ function NavButton({
       data-automatic={automatic}
       onClick={() => {
         select({ kind: 'interlocking', id: b.id });
-        focus(b.point);
+        focus(interlockingFocusPoint(b));
       }}
     >
       {automatic && <Bot size={11} aria-hidden="true" />}
@@ -77,7 +78,7 @@ export function BoxTitle({ state, box, focus }: Omit<NavProps, 'select'>) {
         className="box-focus"
         aria-label={`Zu Stellwerk ${box.id} springen`}
         title="Auf der Karte zum Stellwerk springen"
-        onClick={() => focus(box.point)}
+        onClick={() => focus(interlockingFocusPoint(box))}
       >
         <Crosshair size={14} />
       </button>

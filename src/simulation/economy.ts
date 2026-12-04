@@ -56,7 +56,11 @@ export function tickEconomy(s: GameState, dt: number) {
 function releaseWagons(s: GameState, t: TransportOrder) {
   const released = s.orders.filter(
     (o) =>
-      o.transportId === t.id && o.phase === 'pending' && o.operation === 'load',
+      o.transportId === t.id &&
+      o.phase === 'pending' &&
+      o.operation === 'load' &&
+      o.remaining === o.duration &&
+      !s.consists.some((c) => c.quarry?.orderIds.includes(o.id)),
   );
   for (const o of released) {
     t.assigned -= o.amount;

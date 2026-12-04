@@ -2,6 +2,26 @@ import { Assets, Texture } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 
 const urls = {
+  quarryChimney: new URL(
+    './assets/platform-materials/brick@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  quarryBallast: new URL(
+    './assets/platform-materials/gravel@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  sawmillBoard: new URL(
+    './assets/coal-materials/timber@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  sawmillBeam: new URL(
+    './assets/platform-materials/timber@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  sawmillRoof: new URL(
+    './assets/platform-materials/stone@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
   stationOchreBrick: new URL(
     './assets/platform-materials/brick@0.125x.webp?no-inline',
     import.meta.url,

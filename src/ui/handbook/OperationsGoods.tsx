@@ -21,6 +21,7 @@ export function GoodsSection() {
           <b>Ladearbeiten starten</b>; verladen wird nur in den Verladezeiten.
           Während der Arbeiten sind Bewegung und Kuppeln gesperrt.
         </li>
+        <QuarryInstructions />
       </ul>
     </Section>
   );
@@ -36,5 +37,19 @@ export function CatalogSection() {
         G 8.1, G 10 und P 8; Werte ohne Beleg sind als „Annahme“ markiert.
       </p>
     </Section>
+  );
+}
+
+function QuarryInstructions() {
+  return (
+    <li>
+      Am Schotterwerk eine eigene Lok mit angekuppelten offenen Wagen und
+      Schotterauftrag auswählen und auf das Werk klicken. Der Verband stellt die
+      Wagen einzeln unter den mittleren Auslauf, belädt sie im Stand und rückt
+      nach geschlossenem Schieber weiter. W11 vorher auf Verladegleis stellen.
+      Vorrat, Verladezeiten und Fahrweg begrenzen den Ablauf. „Anhalten“
+      unterbricht und schließt den Schieber; die Teilbeladung bleibt erhalten.
+      Erneut auf das Werk klicken setzt die offenen Aufträge fort.
+    </li>
   );
 }
