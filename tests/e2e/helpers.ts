@@ -7,6 +7,10 @@ export async function ready(page: Page) {
     'data-camera-scale',
     /^[0-9]+(?:\.[0-9]+)?$/,
   );
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-rendered-frames',
+    /^[1-9][0-9]*$/,
+  );
 }
 
 async function camera(page: Page) {
@@ -167,6 +171,7 @@ export async function saveCurrent(page: Page) {
 }
 
 export async function loadSaved(page: Page) {
+  await ready(page);
   await openOptions(page, 'Spielstand');
   await page
     .getByRole('button', { name: 'Spielstand laden', exact: true })
