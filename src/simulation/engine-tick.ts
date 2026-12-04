@@ -1,4 +1,5 @@
 import { tickQuarryLoading } from './quarry-loading';
+import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
@@ -180,4 +181,5 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickWorkshop(s);
   tickQuarryLoading(s, dt);
   tickShunting(s);
+  tickTransfers(s);
 }

@@ -7,6 +7,7 @@ import {
 } from '../../simulation/neighbour-stock';
 import { ownVehicle } from '../../simulation/prices';
 import { tonnes } from '../ledger/format';
+import { tripText } from './trip-text';
 
 type Props = { state: GameState; station: NeighbourStation };
 
@@ -63,12 +64,30 @@ function Goods({ state, station }: Props) {
   );
 }
 
+function Trips({ state, station }: Props) {
+  const trips = state.transfers.trips.filter(
+    (t) => t.neighbourId === station.id,
+  );
+  if (!trips.length) return null;
+  return (
+    <section aria-label="Eigene Übergaben">
+      <h3>Eigene Übergaben</h3>
+      <ul className="transfer-goods">
+        {trips.map((t) => (
+          <li key={t.id}>{tripText(state, t)}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function NeighbourPanel(props: Props) {
   return (
     <div
       className="neighbour-panel"
       data-testid={`neighbour-${props.station.id}`}
     >
+      <Trips {...props} />
       <section aria-label="Fahrzeuge vor Ort">
         <h3>Fahrzeuge vor Ort</h3>
         <Vehicles {...props} />

@@ -1,4 +1,5 @@
 import { startQuarryLoading } from './quarry-loading';
+import { cancelTransfer, departTransfer } from './transfer-depart';
 import {
   cancelShunting,
   pauseShunting,
@@ -151,6 +152,8 @@ function createGlobalHandlers(): GlobalHandlers {
     orderCoal: (s, c) => orderCoal(s, c.amount),
     buyVehicle: (s, c) => buyVehicle(s, c.model),
     ...shuntingHandlers(),
+    departTransfer: (s, c) => departTransfer(s, c.consistId, c.neighbourId),
+    cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
   };
 }
 function createConsistHandlers(): ConsistHandlers {

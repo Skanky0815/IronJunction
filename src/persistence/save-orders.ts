@@ -77,6 +77,16 @@ function validateTransportLink(s: GameState, o: CargoOrder) {
     throw Error('Wagenauftrag ohne passenden Transportauftrag.');
 }
 
+function collected(s: GameState, id: string) {
+  const delivered = s.transfers.trips
+    .filter((t) => t.phase === 'arrived')
+    .map((t) => s.consists.find((c) => c.id === t.consistId));
+  return (
+    !!s.freight?.history.some((h) => h.outboundIds.includes(id)) ||
+    delivered.some((c) => c?.vehicleIds.includes(id))
+  );
+}
+
 function validateWork(s: GameState, v: Vehicle, o: CargoOrder) {
   if (o.phase === 'working') {
     const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
@@ -89,10 +99,7 @@ function validateWork(s: GameState, v: Vehicle, o: CargoOrder) {
         'Ladearbeiten außerhalb der Ladezone oder bei aktiver Fahrt.',
       );
   }
-  if (
-    o.phase === 'collected' &&
-    !s.freight?.history.some((h) => h.outboundIds.includes(v.id))
-  )
+  if (o.phase === 'collected' && !collected(s, v.id))
     throw Error('Wagen noch nicht abgeholt.');
 }
 

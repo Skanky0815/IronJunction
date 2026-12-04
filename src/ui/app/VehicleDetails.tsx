@@ -1,3 +1,4 @@
+import { TransferActions } from '../transfers/TransferActions';
 import { ShuntingPanel } from '../shunting/ShuntingPanel';
 import { ownVehicle } from '../../simulation/prices';
 import { Navigation } from 'lucide-react';
@@ -70,6 +71,7 @@ function VehicleBody(props: VehicleProps) {
       {vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
         <ShuntingPanel ctx={ctx} loco={vehicle.id} />
       )}
+      <TransferActions {...props} />
       <VehicleActions {...props} />
       <ConsistList {...props} />
       <div className="quiet-note">

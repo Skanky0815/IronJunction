@@ -35,6 +35,8 @@ export type Command =
   | { type: 'startShunting'; locomotiveId: string }
   | { type: 'pauseShunting'; locomotiveId: string }
   | { type: 'cancelShunting'; locomotiveId: string }
+  | { type: 'departTransfer'; consistId: string; neighbourId: string }
+  | { type: 'cancelTransfer'; locomotiveId: string }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';

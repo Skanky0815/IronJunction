@@ -124,6 +124,7 @@ function operations() {
     purchases: [],
     workshop: { queue: [] },
     shunting: [],
+    transfers: { serial: 0, trips: [] },
   };
 }
 
@@ -131,7 +132,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 43,
+    version: 44,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

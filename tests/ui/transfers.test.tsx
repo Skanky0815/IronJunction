@@ -52,3 +52,45 @@ describe('Bestand im Nachbarbahnhof', () => {
     expect(table.textContent).toContain('G 41204');
   });
 });
+
+describe('Übergabe im Lokinspektor', () => {
+  it('orders a light engine run to Westhafen, shows it and can cancel it', () => {
+    const game = renderShell();
+    const section = () => screen.getByRole('region', { name: 'Übergabe' });
+    fireEvent.click(
+      within(section()).getByRole('button', {
+        name: 'Übergabe nach Westhafen',
+      }),
+    );
+    expect(game.commands.at(-1)).toMatchObject({
+      type: 'departTransfer',
+      neighbourId: 'westhafen',
+    });
+    expect(within(section()).getByRole('status').textContent).toMatch(
+      /^Lz \d+ nach Westhafen angemeldet/,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Westhafen' }));
+    expect(
+      screen.getByRole('region', { name: 'Eigene Übergaben' }).textContent,
+    ).toContain('angemeldet');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Übergaben schließen' }),
+    );
+    fireEvent.click(
+      within(section()).getByRole('button', { name: 'Übergabe abmelden' }),
+    );
+    expect(game.latest.state.transfers.trips).toHaveLength(0);
+  });
+
+  it('explains why wagons with open work cannot leave', () => {
+    renderShell(scenarios.t3WithOpenWagonsAtGravelWorks());
+    const button = within(
+      screen.getByRole('region', { name: 'Übergabe' }),
+    ).getByRole('button', {
+      name: 'Übergabe nach Lindenau',
+    }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.title).toContain('Wagenaufträge zuerst abschließen');
+  });
+});

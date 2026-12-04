@@ -35,7 +35,12 @@ export function stationById(network: Network, id: string) {
 
 export function consistsAt(s: GameState, neighbourId: string): Consist[] {
   const portals = stationById(s.network, neighbourId)?.portalIds ?? [];
-  const services = SERVICES.map((id) => s[id]?.consistId);
+  const services = [
+    ...SERVICES.map((id) => s[id]?.consistId),
+    ...s.transfers.trips
+      .filter((t) => t.phase !== 'arrived')
+      .map((t) => t.consistId),
+  ];
   return s.consists.filter(
     (c) =>
       !!c.offstage && portals.includes(c.offstage) && !services.includes(c.id),

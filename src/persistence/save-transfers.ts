@@ -1,0 +1,76 @@
+import type { GameState, TransferTrip } from '../shared/types';
+import { stationById } from '../simulation/neighbour-stock';
+import { ownVehicle } from '../simulation/prices';
+import { validTrainRun } from '../simulation/train-numbers';
+import { shape } from './save-shape';
+
+const PHASES = ['ordered', 'departed', 'arrived'];
+const template = {
+  id: '',
+  consistId: '',
+  locomotiveId: '',
+  neighbourId: '',
+  portalId: '',
+  direction: '',
+  train: { number: 0, category: '' },
+  phase: '',
+  orderedAt: 0,
+  departedAt: null,
+  arrivedAt: null,
+};
+
+function invalidPlace(s: GameState, t: TransferTrip) {
+  const c = s.consists.find((x) => x.id === t.consistId);
+  const station = stationById(s.network, t.neighbourId);
+  return (
+    !c ||
+    !c.vehicleIds.includes(t.locomotiveId) ||
+    !station?.portalIds.includes(t.portalId) ||
+    (t.phase === 'ordered') === (c.offstage === t.portalId)
+  );
+}
+
+function invalidTimes(s: GameState, t: TransferTrip) {
+  const departed = t.phase !== 'ordered',
+    arrived = t.phase === 'arrived';
+  return (
+    t.orderedAt > s.time ||
+    departed !== (t.departedAt !== null) ||
+    arrived !== (t.arrivedAt !== null) ||
+    (t.departedAt ?? t.orderedAt) < t.orderedAt ||
+    (t.arrivedAt ?? s.time) > s.time
+  );
+}
+
+function invalidTrip(s: GameState, t: TransferTrip) {
+  const loco = s.vehicles[t.locomotiveId];
+  return (
+    !shape(t, template) ||
+    !PHASES.includes(t.phase) ||
+    !['east', 'west'].includes(t.direction) ||
+    !['Üb', 'Lz'].includes(t.train.category) ||
+    !validTrainRun(t.train) ||
+    loco?.kind !== 'locomotive' ||
+    !ownVehicle(loco) ||
+    invalidPlace(s, t) ||
+    invalidTimes(s, t)
+  );
+}
+
+export function transferConsists(s: GameState) {
+  return Array.isArray(s.transfers?.trips)
+    ? s.transfers.trips.map((t) => t?.consistId)
+    : [];
+}
+
+export function validateTransfers(s: GameState) {
+  const trips = s.transfers.trips;
+  const locos = trips.map((t) => t.locomotiveId);
+  if (
+    !Number.isInteger(s.transfers.serial) ||
+    s.transfers.serial < trips.length ||
+    new Set(locos).size !== locos.length ||
+    trips.some((t) => invalidTrip(s, t))
+  )
+    throw Error('Ungültige Übergabefahrt.');
+}

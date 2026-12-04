@@ -11,7 +11,7 @@ import { settleTrain } from './settlement';
 export const MAX_TIMETABLE_ENTRIES = 40;
 export const LATE_THRESHOLD = 600;
 
-function addEntry(s: GameState, entry: TimetableEntry) {
+export function addEntry(s: GameState, entry: TimetableEntry) {
   s.timetable.entries.push(entry);
   s.timetable.entries = s.timetable.entries.slice(-MAX_TIMETABLE_ENTRIES);
   return entry;

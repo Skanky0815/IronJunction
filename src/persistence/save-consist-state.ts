@@ -3,15 +3,17 @@ import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
+import { transferConsists } from './save-transfers';
 import { portalById, withinZone } from '../simulation/portals';
 import { validTrainRun } from '../simulation/train-numbers';
 
 type SignalWait = NonNullable<Consist['signalWait']>;
 
 function serviceConsists(s: GameState) {
-  return SERVICES.map((id) => s[id]?.consistId).filter(
-    (id) => id !== undefined,
-  );
+  return [
+    ...SERVICES.map((id) => s[id]?.consistId),
+    ...transferConsists(s),
+  ].filter((id) => id !== undefined);
 }
 
 function invalidOffstage(s: GameState, c: Consist) {

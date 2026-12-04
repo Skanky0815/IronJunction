@@ -29,6 +29,26 @@ export function TimetableSection() {
   );
 }
 
+function OwnTransferText() {
+  return (
+    <>
+      <p>
+        <b>Übergaben</b> in der Kopfzeile zeigt je Nachbarbahnhof, welche
+        Fahrzeuge dort stehen und welche Ware auf Abholung wartet.
+      </p>
+      <p>
+        Eigene Übergaben fährst du selbst: Im Inspektor einer eigenen Lok{' '}
+        <b>Übergabe nach Lindenau</b> oder <b>Westhafen</b> wählen. Die Lok
+        bekommt eine Zugnummer (Üb mit Wagen, Lz allein), steht im Zugmeldebuch
+        und fährt als Zugfahrt bis zum Streckenende; Signale und Streckenblock
+        stellst du wie sonst. Mitfahren dürfen nur abholbereite oder leere
+        Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt, danach
+        steht der Zug im Nachbarbahnhof.
+      </p>
+    </>
+  );
+}
+
 export function TransferSection() {
   return (
     <Section title="Übergabe aus Lindenau">
@@ -52,10 +72,7 @@ export function TransferSection() {
           Lindenau. Die Ladung wird dort gebucht und bezahlt.
         </li>
       </ol>
-      <p>
-        <b>Übergaben</b> in der Kopfzeile zeigt je Nachbarbahnhof, welche
-        Fahrzeuge dort stehen und welche Ware auf Abholung wartet.
-      </p>
+      <OwnTransferText />
     </Section>
   );
 }
