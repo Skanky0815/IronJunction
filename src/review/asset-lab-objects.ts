@@ -1,3 +1,4 @@
+import { drawTailStudy } from './asset-lab-tail-signals';
 import { drawWireStudy } from './asset-lab-wire-study';
 import {
   drawMechanicalDriveStudy,
@@ -60,7 +61,7 @@ export function drawLabObject(
 ) {
   if (['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(spec.type))
     return drawModularBuilding(car, spec, angle, view);
-  if (['sleeper', 'flowers', 'bed'].includes(spec.type))
+  if (['sleeper', 'flowers', 'bed', 'tail'].includes(spec.type))
     return drawFurnishing(car, spec, angle, view);
   if (spec.type === 'station')
     return drawStation(car, spec.variant, angle, view, preview);
@@ -86,6 +87,11 @@ function drawFurnishing(
   angle: number,
   view: LabView,
 ) {
+  if (spec.type === 'tail')
+    return drawTailStudy(car, spec.variant, angle, {
+      ...view.coalMaterials,
+      ...view.platformMaterials,
+    });
   if (spec.type === 'bed') return drawTrackStudy(car, spec, angle, view);
   return spec.type === 'sleeper'
     ? drawSleeper(car, spec.variant, angle, view)

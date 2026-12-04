@@ -65,7 +65,11 @@ export function ModeSection() {
       <p>
         <b>Zugfahrt</b>: folgt Hauptsignalen, braucht freie Blöcke und endet an
         der Halttafel bzw. vor dem nächsten Hauptsignal. Anschlüsse und
-        Lokschuppen sind nur als Rangierfahrt erreichbar.
+        Lokschuppen sind nur als Rangierfahrt erreichbar. Zugfahrten mit Wagen
+        tragen hinten am letzten Wagen zwei rot-weiße Tafeln und eine runde rote
+        Schlussscheibe. Die Kennzeichnung folgt dem aktuellen Zugende; beim
+        Rangieren, an Loks und an abgetrennten Wagen ohne Lok wird sie
+        ausgeblendet.
       </p>
       <p>
         Die Betriebsart lässt sich nur ändern, solange keine Fahrstraße

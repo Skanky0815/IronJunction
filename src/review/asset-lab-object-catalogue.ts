@@ -37,6 +37,7 @@ function rows(
 export function objectCatalogue(): Record<string, Definition> {
   return {
     ...sleeperCatalogue(),
+    ...tailCatalogue(),
     ...rows('bed', 'bed', [
       ['sand', 'Sandbett · Bahnhof'],
       ['ballast', 'Schotterbett · leicht rostig'],
@@ -104,4 +105,16 @@ function sleeperCatalogue(): Record<string, Definition> {
       ['track-double', 'Schwellenprobe · Doppelschwellenstoß'],
     ]),
   };
+}
+
+function tailCatalogue() {
+  return rows('tail', 'tail', [
+    ['upper', 'Zugschluss · Oberwagentafel · Tageszeichen'],
+    ['disc', 'Zugschluss · runde Schlussscheibe'],
+    ['g10-rear', 'Zugschluss · G10 hinten'],
+    ['g10-front', 'Zugschluss · G10 vorn'],
+    ['omk-rear', 'Zugschluss · Om hinten'],
+    ['coach-rear', 'Zugschluss · Abteilwagen hinten'],
+    ['pw3-rear', 'Zugschluss · Pw3 hinten'],
+  ]);
 }

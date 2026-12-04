@@ -21,6 +21,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'tail'
       | 'pw3'
       | 'coach'
       | 'omk'

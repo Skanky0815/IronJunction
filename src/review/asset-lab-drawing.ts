@@ -369,6 +369,7 @@ function projectedObject(a: LabAsset) {
       'quarry',
       'flowers',
       'switch',
+      'tail',
       'tree',
       'forest',
     ].includes(object?.type ?? '') ||

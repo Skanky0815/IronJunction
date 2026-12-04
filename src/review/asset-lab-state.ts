@@ -1,3 +1,4 @@
+import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
 import { pw3Setup, pw3Defaults } from './asset-lab-pw3';
 import { coachCurveSetup } from './asset-lab-coach-curve';
 import {
@@ -123,6 +124,7 @@ const TRACK_KEY = wireSetup()
         ? 'ironjunction.assetLab.sleepers.v1'
         : null;
 const KEY =
+  (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
   (pw3Setup() ? 'ironjunction.assetLab.pw3.v1' : null) ??
   TRACK_KEY ??
   BUILDING_KEY ??
@@ -152,6 +154,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v1'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (tailSignalSetup()) return tailSignalDefaults();
   if (pw3Setup()) return pw3Defaults();
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
   if (omkSetup()) return omkDefaults();

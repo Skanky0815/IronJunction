@@ -38,6 +38,8 @@ export type DynamicScene = {
   targets: Graphics;
   vehicles: DisplayPool<Container>;
   plates: DisplayPool<Container>;
+  tailSignals: DisplayPool<Container>;
+  tailSignalsBehind: DisplayPool<Container>;
 };
 
 export function createDynamicScene(parent: Container): DynamicScene {
@@ -47,11 +49,15 @@ export function createDynamicScene(parent: Container): DynamicScene {
     targets: new Graphics(),
     vehicles: new DisplayPool<Container>(),
     plates: new DisplayPool<Container>(),
+    tailSignals: new DisplayPool<Container>(),
+    tailSignalsBehind: new DisplayPool<Container>(),
   };
   parent.addChild(
     scene.g,
+    scene.tailSignalsBehind.layer,
     scene.vehicles.layer,
     scene.lamps,
+    scene.tailSignals.layer,
     scene.plates.layer,
     scene.targets,
   );

@@ -1,3 +1,4 @@
+import { drawTrainTailSignals } from './world-view-tail-signals';
 import { createWorldWagons } from './world-view-wagons';
 import type { G10Scene } from './world-view-g10';
 import { createQuarryAnimation } from './world-view-quarry-animation';
@@ -140,6 +141,7 @@ function drawDynamicLayer(
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
+  drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
   drawVehicleNumbers(frame, vehicles.poses, scene.plates);
   drawJourneyTarget({ ...frame, g: scene.targets });

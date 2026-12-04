@@ -1,0 +1,62 @@
+import type { GameState } from '../shared/types';
+import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { vehicleTailAnchors } from './vehicle-tail-anchors';
+import { tailSignalPart } from './tail-signal-model';
+import type { Part } from './modular/assembly';
+import { point } from './modular/assembly';
+
+export function trainTailPlacements(s: GameState) {
+  return s.consists.flatMap((c) => {
+    if (
+      c.offstage ||
+      c.movementMode !== 'train' ||
+      !c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive')
+    )
+      return [];
+    const v = s.vehicles[c.vehicleIds.at(-1)!];
+    if (v.kind === 'locomotive') return [];
+    const end = -v.facing as 1 | -1;
+    const poses = vehiclePartPoses(s, v.id).sort((a, b) => a.center - b.center);
+    const pose = end < 0 ? poses[0] : poses.at(-1)!;
+    if (!pose) return [];
+    return [
+      {
+        consistId: c.id,
+        vehicleId: v.id,
+        partId: pose.partId,
+        end,
+        pose,
+        parts: mountedTailParts(v, end, true, pose.center),
+      },
+    ];
+  });
+}
+
+export function mountedTailParts(
+  v: GameState['vehicles'][string],
+  end: 1 | -1,
+  upper = true,
+  center = 0,
+): Part[] {
+  const anchors = vehicleTailAnchors(v, end);
+  return [
+    ...anchors.upper.flatMap((p, i) =>
+      upper
+        ? [
+            {
+              ...tailSignalPart('upper', point(p.x - center, p.y, p.z)),
+              id: `tail-signal:upper:${i}`,
+              yaw: end < 0 ? Math.PI : 0,
+            },
+          ]
+        : [],
+    ),
+    {
+      ...tailSignalPart(
+        'disc',
+        point(anchors.disc.x - center, anchors.disc.y, anchors.disc.z),
+      ),
+      yaw: end < 0 ? Math.PI : 0,
+    },
+  ];
+}
