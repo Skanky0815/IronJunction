@@ -1,5 +1,6 @@
 import { t3PreviewSpec } from './asset-lab-t3-preview';
 import { pw3PreviewSpec } from './asset-lab-pw3-preview';
+import { coachPreviewSpec } from './asset-lab-coach-preview';
 import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
 import { TONGUE_DURATION } from '../rendering/tracks/tongue-motion';
@@ -64,6 +65,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     object = d.object;
   if (object?.type === 't3') return t3PreviewSpec(object.variant);
   if (object?.type === 'pw3') return pw3PreviewSpec();
+  if (object?.type === 'coach') return coachPreviewSpec();
   if (object?.type === 'omk') return omkPreviewSpec(object.variant);
   if (object?.type === 'g10') return g10PreviewSpec(object.variant);
   if (

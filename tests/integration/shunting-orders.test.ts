@@ -11,7 +11,7 @@ const WAGONS = ['wagen-01', 'wagen-02', 'wagen-03'];
 function chain(s: GameState): ShuntStep[] {
   const mine = s.network.edges.mine.geometry.length;
   return [
-    { kind: 'couple', wagonIds: WAGONS, label: 'Om-Gruppe auf Gleis 2' },
+    { kind: 'couple', wagonIds: WAGONS, label: 'Om-Gruppe auf Gleis 3' },
     {
       kind: 'drive',
       edgeId: 'mine',
@@ -19,7 +19,7 @@ function chain(s: GameState): ShuntStep[] {
       label: 'Schotterwerk',
     },
     { kind: 'detach', wagonIds: WAGONS, label: 'Om-Gruppe abstellen' },
-    { kind: 'drive', edgeId: 'g3', distance: 200, label: 'Gleis 3' },
+    { kind: 'drive', edgeId: 'g3', distance: 200, label: 'Gleis 4' },
   ];
 }
 

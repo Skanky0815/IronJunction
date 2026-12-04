@@ -39,7 +39,7 @@ it('lässt A erst nach SpW ziehen und verschließt SpW, solange A Fahrt zeigt', 
   expect(validateSave(s)).toEqual(s);
 });
 
-it('fährt eine Zugfahrt über A/SpW nach Gl1 ohne Halt vor SpW', () => {
+it('fährt eine Zugfahrt über A/SpW nach Gl2 ohne Halt vor SpW', () => {
   const s = createWorld(),
     c = s.consists[0];
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
@@ -73,16 +73,16 @@ it('verlangt an der Gruppenausfahrt P das Gleissperrsignal des abfahrenden Gleis
   s.consists[1].head = 110;
   s.consists[2].path = [{ edgeId: 'g3', direction: 1 }];
   s.consists[2].head = 235;
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'Sp2o' });
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'Sp3o' });
   expect(sig(s, 'P').enabled).toBe(false);
   expect(signalHasRoute(s, 'P')).toBe(true);
-  expect(signalHasRoute(s, 'Sp3o')).toBe(false);
+  expect(signalHasRoute(s, 'Sp4o')).toBe(false);
   pull(s, 'P');
-  expect(lastMessage(s)).toContain('Erst Gleissperrsignal Sp2o auf Fahrt');
-  pull(s, 'Sp2o');
+  expect(lastMessage(s)).toContain('Erst Gleissperrsignal Sp3o auf Fahrt');
+  pull(s, 'Sp3o');
   pull(s, 'P');
   expect(signalAspect(s, 'P')).toBe('proceed');
-  pull(s, 'Sp2o', false);
+  pull(s, 'Sp3o', false);
   expect(lastMessage(s)).toContain('Durch Hauptsignal P verschlossen');
   applyCommand(s, {
     type: 'driveTo',
@@ -109,17 +109,17 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
     expect.arrayContaining([
       'A/SpW>g1',
       'A/SpW>g4',
-      'Q1/Sp1w>B',
-      'Sp2w/Q>SpDw',
-      'Sp4w/Q>SpDw',
+      'Q2/Sp2w>B',
+      'Sp3w/Q>SpDw',
+      'Sp5w/Q>SpDw',
     ]),
   );
-  expect(label('Fw').some((l) => /^(SpW|Q|Sp1w)>/.test(l))).toBe(false);
+  expect(label('Fw').some((l) => /^(SpW|Q|Sp2w)>/.test(l))).toBe(false);
   expect(label('Bw')).toEqual(
     expect.arrayContaining(['B>Bkw2', 'SpDw>lead', 'SpDw>depot']),
   );
   expect(label('Fo')).toEqual(
-    expect.arrayContaining(['F/SpO>g1', 'P1/Sp1o>SpI', 'Sp2o/P>SpI']),
+    expect.arrayContaining(['F/SpO>g1', 'P2/Sp2o>SpI', 'Sp3o/P>SpI']),
   );
 });
 
@@ -127,7 +127,18 @@ it('ordnet Hebel und Fahrstraßenschalter jedes Stellwerks von West nach Ost', (
   const s = createWorld();
   expect(
     interlockingConfiguration(s.network, 'Fw')!.signals.map((x) => x.id),
-  ).toEqual(['SpW', 'A', 'Q', 'Q1', 'Sp1w', 'Sp2w', 'Sp4w', 'Sp3w']);
+  ).toEqual([
+    'SpW',
+    'A',
+    'Q',
+    'Sp3w',
+    'Q1',
+    'Q2',
+    'Sp1w',
+    'Sp2w',
+    'Sp5w',
+    'Sp4w',
+  ]);
   const starts = routeCatalog(s.network, 'Fw').map((r) => r.signalId);
-  expect(starts.indexOf('A')).toBeLessThan(starts.indexOf('Q1'));
+  expect(starts.indexOf('A')).toBeLessThan(starts.indexOf('Q2'));
 });

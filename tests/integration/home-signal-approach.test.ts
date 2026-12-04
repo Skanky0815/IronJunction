@@ -1,3 +1,4 @@
+import { yard } from '../helpers/yard';
 import { expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
 import { createGame } from '../../src/simulation/fixed-timetable';
@@ -30,6 +31,7 @@ function stoodBeforePlatform(
 
 it('lässt den Personenzug ohne Halt einfahren, wenn N und F bei der Annäherung schon Fahrt zeigen', () => {
   const s = createGame();
+  yard(s, 'g0');
   let cleared = false;
   const stood = stoodBeforePlatform(
     s,
@@ -51,6 +53,7 @@ it('lässt den Personenzug ohne Halt einfahren, wenn N und F bei der Annäherung
 
 it('hält den Personenzug vor N, solange N Halt zeigt, und fährt nach Freigabe weiter', () => {
   const s = createGame();
+  yard(s, 'g0');
   let waited = false;
   stoodBeforePlatform(
     s,
@@ -71,6 +74,7 @@ it('hält den Personenzug vor N, solange N Halt zeigt, und fährt nach Freigabe 
 
 it('lässt Personenzug und Übergabe im automatischen Stellwerk ohne Halt am Einfahrsignal einfahren', () => {
   const s = createGame();
+  yard(s, 'g0');
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   expect(
     stoodBeforePlatform(

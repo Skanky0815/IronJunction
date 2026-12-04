@@ -1,3 +1,4 @@
+import { nextCrossingDue, counterTrainNumber } from './passenger-crossings';
 import type {
   GameState,
   PassengerTraffic,
@@ -72,6 +73,7 @@ function numberRuns(
   let day = s.trainNumbers.day;
   let count = s.trainNumbers[service];
   for (const run of runs) {
+    if (run.number > 0) continue;
     const runDay = Math.floor(run.due / 86400);
     if (runDay !== day) [day, count] = [runDay, 0];
     const west = run.heading === 'west';
@@ -85,8 +87,27 @@ export function upcomingTrains(s: GameState, limit = 6) {
   const until = s.time + PREVIEW_HORIZON;
   return (['passenger', 'express', 'goods'] as const)
     .flatMap((service) =>
-      numberRuns(s, service, regularRuns(s, service, until)),
+      numberRuns(
+        s,
+        service,
+        [
+          ...regularRuns(s, service, until),
+          ...(service === 'passenger' ? crossingRuns(s, until) : []),
+        ].sort((a, b) => a.due - b.due),
+      ),
     )
     .sort((a, b) => a.plannedArrival - b.plannedArrival)
     .slice(0, limit);
+}
+
+function crossingRuns(s: GameState, until: number) {
+  const p = s.counterPassenger;
+  if (!p?.enabled) return [];
+  const runs: PlannedTrain[] = [];
+  for (let due = p.nextDue; due <= until; due = nextCrossingDue(due)) {
+    if (due <= s.time) continue;
+    const run = plannedRun(s, 'passenger', due, 'east');
+    runs.push({ ...run, number: counterTrainNumber(due) });
+  }
+  return runs;
 }

@@ -24,7 +24,7 @@ export const freightLabels = {
   atSignal: 'Übergabezug wartet am Einfahrsignal',
   arriving: 'Übergabezug fährt ein',
   clearingWest: 'Lok räumt den Westkopf',
-  returnEast: 'Lok setzt über Gleis 1 um',
+  returnEast: 'Lok setzt über Gleis 2 um',
   waiting: 'Wagen zugestellt · wartet auf fertigen Zug',
   collecting: 'Lok holt den Zug ab',
   departing: 'Güterzug fährt nach Lindenau',

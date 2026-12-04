@@ -72,7 +72,10 @@ export function retainNature(
   const d = definition(asset.kind);
   const building = cacheableModel(d.object?.type);
   if (d.category !== 'nature' && !building) return;
-  if (building && !['t3', 'pw3', 'g10', 'omk'].includes(d.object?.type ?? ''))
+  if (
+    building &&
+    !['t3', 'pw3', 'g10', 'omk', 'coach'].includes(d.object?.type ?? '')
+  )
     drawing.cacheAsTexture({ resolution: 64, antialias: true });
   if (d.object?.variant.endsWith('-model')) {
     drawing.cacheAsTexture({ resolution: 64, antialias: false });

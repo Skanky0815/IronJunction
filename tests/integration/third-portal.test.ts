@@ -102,8 +102,8 @@ it('nimmt ein drittes Portal Nord allein über die Netzdaten auf', () => {
     passes: ['mine', 'mineLead'],
     stand: ['mineLead'],
   });
-  expect(moves[1].passes).toEqual(['mineLead', 'ef', 'de', 'g1']);
-  expect(moves[2].passes).toEqual(['g1', 'west', 'lead']);
+  expect(moves[1].passes).toEqual(['mineLead', 'ef', 'de', 'g1e', 'g0']);
+  expect(moves[2].passes).toEqual(['g0', 'g1w', 'west', 'lead']);
 });
 
 it('fährt einen Personenzug von Nord nach Westhafen und zurück ohne Codeänderung', () => {

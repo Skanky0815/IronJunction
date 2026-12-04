@@ -47,7 +47,7 @@ describe('Hebelbank', () => {
     expect(w01.querySelector('.lever-position')?.textContent).toBe('−');
     expect(screen.getByRole('img', { name: 'W01: − Abzweig' })).toBeTruthy();
     click('Fahrstraße ab A/SpW sperren');
-    expect(prepared()).toContain('A/SpW – Gl3');
+    expect(prepared()).toContain('A/SpW – Gl4');
     expect(button('Hebel W02 umlegen').disabled).toBe(true);
     expect(button('Hebel W02 umlegen').title).toMatch(/Fahrstraße V-A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
@@ -97,13 +97,13 @@ describe('Hebelbank', () => {
     const route = () => button('Fahrstraße ab A/SpW sperren');
     const ground = () => button('Signalhebel SpW umlegen');
     const main = () => button('Signalhebel A umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl1');
+    expect(route().textContent).toContain('A/SpW – Gl2');
     expect(ground().disabled).toBe(true);
     for (const label of [
-      'A/SpW – Gl1',
       'A/SpW – Gl2',
       'A/SpW – Gl3',
       'A/SpW – Gl4',
+      'A/SpW – Gl5',
     ])
       expect(
         within(routes())
@@ -111,19 +111,19 @@ describe('Hebelbank', () => {
           .filter((b) => b.textContent?.includes(label)),
       ).toHaveLength(1);
     click('Hebel W01 umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl3');
+    expect(route().textContent).toContain('A/SpW – Gl4');
     fireEvent.click(route());
     expect(ground().disabled).toBe(false);
     click('Vorbereitete Fahrstraße V-A auflösen');
     click('Hebel W08 umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl4');
+    expect(route().textContent).toContain('A/SpW – Gl5');
     fireEvent.click(route());
-    expect(prepared()).toContain('A/SpW – Gl4');
+    expect(prepared()).toContain('A/SpW – Gl5');
     expect(main().disabled).toBe(true);
     expect(main().textContent).toContain('VERSCHL.');
     fireEvent.click(ground());
     expect(ground().getAttribute('aria-pressed')).toBe('true');
-    expect(button('Signalhebel Sp3w umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Sp4w umlegen').disabled).toBe(true);
     fireEvent.click(main());
     expect(main().getAttribute('aria-pressed')).toBe('true');
     click('Stellwerkleiste schließen');
@@ -145,8 +145,8 @@ describe('Fahrstraßen und Signale', () => {
     for (const [id, heading, text] of [
       ['P', 'Gruppenausfahrsignal P', 'nach Osten'],
       ['Q', 'Gruppenausfahrsignal Q', 'nach Westen'],
-      ['P1', 'Formhauptsignal P1', 'Ausfahrt'],
-      ['Q1', 'Formhauptsignal Q1', 'Ausfahrt'],
+      ['P2', 'Formhauptsignal P2', 'Ausfahrt'],
+      ['Q2', 'Formhauptsignal Q2', 'Ausfahrt'],
     ]) {
       game.select({ kind: 'signal', id });
       expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
@@ -197,14 +197,14 @@ describe('Fahrstraßen und Signale', () => {
   it('prepares a route without an order and hands it to a later trip', () => {
     const game = openInterlocking();
     expect(screen.getByTestId('detected-route-A').textContent).toContain(
-      'A/SpW – Gl1',
+      'A/SpW – Gl2',
     );
     fireEvent.click(
       within(routes()).getByRole('button', {
         name: 'Fahrstraße ab A/SpW sperren',
       }),
     );
-    expect(prepared()).toContain('A/SpW – Gl1');
+    expect(prepared()).toContain('A/SpW – Gl2');
     expect(button('Hebel W01 umlegen').disabled).toBe(true);
     click('Signalhebel SpW umlegen');
     game.send({
@@ -227,19 +227,19 @@ describe('Freimeldung und Block', () => {
     const game = openInterlocking();
     const lamps = screen.getByTestId('track-detection');
     const g2 = within(lamps)
-      .getByText('Gl2')
+      .getByText('Gl3')
       .closest('.track-lamp') as HTMLElement;
     expect(g2.getAttribute('data-state')).toBe('occupied');
     expect(g2.title).toMatch(/Belegt durch Om 41201/);
     const g1 = within(lamps)
-      .getByText('Gl1')
+      .getByText('Gl2 P2/Q2')
       .closest('.track-lamp') as HTMLElement;
     expect(g1.getAttribute('data-state')).toBe('free');
     fireEvent.focus(g2);
     expect(game.latest.ctx!.ui.hover.hoveredBlock).toMatch(/block-g2/);
     const gl2 = within(routes())
       .getAllByRole('button')
-      .find((b) => b.textContent?.includes('A/SpW – Gl2'))!;
+      .find((b) => b.textContent?.includes('A/SpW – Gl3'))!;
     expect(gl2.title).toMatch(/W01 − .*umlegen|W01 −, W02 − umlegen/);
   });
 

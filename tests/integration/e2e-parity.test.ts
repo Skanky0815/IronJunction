@@ -123,7 +123,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(s.reservations).toEqual([]);
   });
 
-  it('wartet manuell vor SpW, sperrt den erkannten Weg SpW–Gl1 und fährt nach Freigabe zum gespeicherten Ziel', () => {
+  it('wartet manuell vor SpW, sperrt den erkannten Weg SpW–Gl2 und fährt nach Freigabe zum gespeicherten Ziel', () => {
     const s = createWorld(),
       c = s.consists[0];
     expect(s.interlockingMode).toBe('manual');
@@ -139,10 +139,10 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
     until(s, () => !c.journey);
     expect(c.status).toBe('Ziel erreicht');
-    expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(300, 3);
+    expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(220, 3);
   });
 
-  it('übernimmt nach Umstellen nur von W01 und W08 die Fahrstraße A–Gl4 beim Rangieren und lässt A auf Hp0', () => {
+  it('übernimmt nach Umstellen nur von W01 und W08 die Fahrstraße A–Gl5 beim Rangieren und lässt A auf Hp0', () => {
     const s = createWorld(),
       c = s.consists[0];
     applyCommand(s, { type: 'switch', switchId: 'W01' });
@@ -339,14 +339,14 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     roundTrip(s);
   });
 
-  it('übernimmt im manuellen Stellwerk eine vorab gesperrte und freigegebene Einfahrt F–Gl4 nach Freigabe von N ohne Halt vor F', () => {
+  it('übernimmt im manuellen Stellwerk eine vorab gesperrte und freigegebene Einfahrt F–Gl5 nach Freigabe von N ohne Halt vor F', () => {
     const s = createWorld();
     expect(s.interlockingMode).toBe('manual');
     applyCommand(s, { type: 'requestFreight' });
     until(s, () => !!s.freight?.waitReason.includes('Fahrweg'));
     expect(s.freight!.phase).toBe('atSignal');
     const train = s.consists.find((c) => c.id === 'uebergabe')!;
-    expect(switchState(s, 'W04')).toBe('g1');
+    expect(switchState(s, 'W04')).toBe('g1e');
     applyCommand(s, { type: 'switch', switchId: 'W04' });
     applyCommand(s, { type: 'switch', switchId: 'W09' });
     expect([switchState(s, 'W04'), switchState(s, 'W09')]).toEqual([

@@ -262,6 +262,7 @@ export type FreightTraffic = {
   outboundEdge?: string;
 };
 export type PassengerTraffic = {
+  crossingPartnerVisit?: number;
   enabled: boolean;
   interval: number;
   nextDue: number;
@@ -335,6 +336,7 @@ export type Purchase = {
 };
 export type GameState = {
   passenger?: PassengerTraffic;
+  counterPassenger?: PassengerTraffic;
   blockPosts: BlockPostState[];
   lineBlocks: LineBlockState[];
   interlockingMode: 'automatic' | 'manual';
@@ -351,7 +353,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 48;
+  version: 49;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

@@ -1,3 +1,4 @@
+import { PLATFORM_Y } from '../simulation/world-platform-loop';
 import { sample } from '../simulation/geometry';
 import type { Network } from '../shared/types';
 import { point } from './modular/assembly';
@@ -8,7 +9,7 @@ export function stationPlatform(network?: Network): PlatformPlacement[] {
   const count = Math.floor((east - west - 8) / 10);
   const center = (west + east) / 2,
     start = center - count * 5;
-  const y = 346.35;
+  const y = PLATFORM_Y;
   return [
     ...Array.from({ length: count }, (_, i) =>
       placement(
@@ -20,7 +21,9 @@ export function stationPlatform(network?: Network): PlatformPlacement[] {
     placement('ramp', start - 2, y),
     placement('ramp', start + count * 10 + 2, y, 0, Math.PI),
     placement('crossing', start + 5, 350),
+    placement('crossing', start + 5, 358),
     placement('crossing', start + count * 10 - 5, 350),
+    placement('crossing', start + count * 10 - 5, 358),
     placement('bench', center - 25, y - 0.8, 0.38),
     placement('bench', center + 25, y - 0.8, 0.38),
     placement('hut', center + 5, y - 0.3, 0.38),

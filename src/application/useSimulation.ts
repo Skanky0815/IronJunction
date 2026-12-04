@@ -59,7 +59,12 @@ function loadPreview(
 ) {
   if (!import.meta.env.DEV) return;
   const setup = new URLSearchParams(location.search).get('aufstellung');
-  const preview = gamePreview(setup);
+  const preview =
+    setup === 'zugkreuzung'
+      ? import('../review/passenger-crossing-game-setup').then((m) =>
+          m.passengerCrossingGameSetup(),
+        )
+      : gamePreview(setup);
   if (preview)
     void preview
       .then((state) => {

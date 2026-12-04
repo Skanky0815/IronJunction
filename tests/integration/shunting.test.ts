@@ -156,7 +156,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     const s = createWorld();
     s.consists[0].head = 228;
     applyCommand(s, { type: 'switch', switchId: 'W01' });
-    expect(s.network.switches[0].active).toBe('g1');
+    expect(s.network.switches[0].active).toBe('g1w');
     expect(s.events.at(-1)?.kind).toBe('warning');
     s.consists[0].head = 160;
     applyCommand(s, {
@@ -166,7 +166,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       distance: 200,
     });
     applyCommand(s, { type: 'switch', switchId: 'W01' });
-    expect(s.network.switches[0].active).toBe('g1');
+    expect(s.network.switches[0].active).toBe('g1w');
   });
   it('verhindert Bewegungen ohne Lok und ungültige Ziele', () => {
     const s = createWorld(),

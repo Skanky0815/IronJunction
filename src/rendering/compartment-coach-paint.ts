@@ -19,9 +19,20 @@ export function coachLayer(
   occlusion: Face[] = [],
 ) {
   const g = new Graphics();
+  paintCoachLayer(g, parts, materials, side, occlusion);
+  cacheFlat(g);
+  return g;
+}
+export function paintCoachLayer(
+  g: Graphics,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+  side: boolean,
+  occlusion: Face[] = [],
+) {
   if (gpuActive() && !side) {
     paintAssemblyFaces(g, assemblyFaces(parts), materials);
-    return g;
+    return;
   }
   if (side) paintG10Side(g, parts, materials);
   else {
@@ -32,8 +43,6 @@ export function coachLayer(
     const ordered = orderCoachFaces(faces, [...planes, ...occlusion]);
     paintAssemblyFaces(g, ordered, materials);
   }
-  cacheFlat(g);
-  return g;
 }
 function depthSlices(face: Face): Face[] {
   const values = face.points.map(depth),

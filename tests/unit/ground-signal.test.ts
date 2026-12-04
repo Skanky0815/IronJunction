@@ -151,7 +151,7 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
   expect(drawing.get('SpI')!.ground!.motion.angle).toBe(0);
   expect(groundSignalVariant({ id: 'SpS' })).toBe('low');
   expect(groundSignalVariant({ id: 'SpI' })).toBe('low');
-  expect(groundSignalVariant({ id: 'Sp2w' })).toBe('mast');
+  expect(groundSignalVariant({ id: 'Sp3w' })).toBe('mast');
   root.destroy({ children: true, context: true });
   aspect.mockRestore();
 });
@@ -193,8 +193,8 @@ it('shows linked shunting signals one metre before their main signal without cha
     ['SpW', 'A'],
     ['SpO', 'F'],
     ['SpDw', 'B'],
-    ['Sp1o', 'P1'],
-    ['Sp1w', 'Q1'],
+    ['Sp2o', 'P2'],
+    ['Sp2w', 'Q2'],
   ];
   for (const [id, mainId] of pairs) {
     const shunt = network.signals.find((s) => s.id === id)!,

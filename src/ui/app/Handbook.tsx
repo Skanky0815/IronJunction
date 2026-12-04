@@ -14,11 +14,11 @@ function HandbookSteps() {
   return (
     <ol>
       <li>
-        Stellwerk Falkenried West öffnen: W01 auf Gleisharfe und W02 auf Gleis 2
+        Stellwerk Falkenried West öffnen: W01 auf Gleisharfe und W02 auf Gleis 3
         stellen. Danach Lok auswählen.
       </li>
       <li>
-        „Fahrziel setzen“ wählen, auf Gleis 2 hinter die Wagen klicken. Die Lok
+        „Fahrziel setzen“ wählen, auf Gleis 3 hinter die Wagen klicken. Die Lok
         fährt bei freiem Fahrweg los und hält vor der Wagengruppe.
       </li>
       <li>
@@ -30,7 +30,7 @@ function HandbookSteps() {
         Wagen muss die Weichen räumen.
       </li>
       <li>
-        W02 auf Fortsetzung stellen und W08 auf Gleis 3 belassen. Richtung
+        W02 auf Fortsetzung stellen und W08 auf Gleis 4 belassen. Richtung
         wechseln und die Wagen hineinschieben.
       </li>
       <li>

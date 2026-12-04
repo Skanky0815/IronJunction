@@ -56,11 +56,11 @@ test('the station draws the assembled platform from the same object definitions'
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await expect(page.locator('[data-platform-objects]')).toHaveAttribute(
     'data-platform-objects',
-    '20',
+    '22',
   );
   await expect(page.locator('[data-platform-crossings]')).toHaveAttribute(
     'data-platform-crossings',
-    '2',
+    '4',
   );
 });
 

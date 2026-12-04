@@ -82,14 +82,14 @@ export function MarkerSection() {
     <Section title="Gleismarker">
       <MarkerFigures />
       <p>
-        Halttafeln stehen am Bahnsteig von Gl1 je Fahrtrichtung; dort halten
-        Zugfahrstraßen und die T11. Rangierhalttafeln vor den Streckenblöcken
-        (an V und N) begrenzen Rangierfahrten. Der Prellbock mit Haltscheibe
-        beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht zwischen
-        zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge stehen
-        dürfen, ohne das Nachbargleis zu behindern. Beim Abstellen muss der
-        gesamte Fahrzeugverband hinter dem Grenzzeichen bleiben; auch Puffer und
-        das letzte Wagenende dürfen nicht darüber hinausragen.
+        Halttafeln stehen an beiden Bahnsteiggleisen je Fahrtrichtung; dort
+        halten Zugfahrstraßen und die T11. Rangierhalttafeln vor den
+        Streckenblöcken (an V und N) begrenzen Rangierfahrten. Der Prellbock mit
+        Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht
+        zwischen zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge
+        stehen dürfen, ohne das Nachbargleis zu behindern. Beim Abstellen muss
+        der gesamte Fahrzeugverband hinter dem Grenzzeichen bleiben; auch Puffer
+        und das letzte Wagenende dürfen nicht darüber hinausragen.
       </p>
     </Section>
   );

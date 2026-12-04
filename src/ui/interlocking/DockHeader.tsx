@@ -101,8 +101,8 @@ function DockRoute({
     <div className="dock-route">
       <span>
         {r.id} ·{' '}
-        {end.edgeId.startsWith('g')
-          ? `Gl${end.edgeId.slice(1)}`
+        {/^g[0-4]$/.test(end.edgeId)
+          ? `Gl${Number(end.edgeId.slice(1)) + 1}`
           : state.network.edges[end.edgeId].name.split(' · ')[0]}
       </span>
       <ReleaseRoute autoStart={!!c.journey} route={r} command={command} />

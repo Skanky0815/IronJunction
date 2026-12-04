@@ -382,7 +382,7 @@ function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   else if (definition(a.kind).object?.type === 'pw3')
     drawLabPw3(view, a, state);
   else if (definition(a.kind).object?.type === 'coach')
-    drawLabCompartmentCoach(view, a);
+    drawLabCompartmentCoach(view, a, state);
   else if (definition(a.kind).object?.type === 'omk')
     drawLabOmk(view, a, state);
   else if (definition(a.kind).object?.type === 'g10')

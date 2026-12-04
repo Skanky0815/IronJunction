@@ -347,3 +347,7 @@ Die Tageszeichen folgen Signal 16a/16b der [Eisenbahn-Signalordnung von 1907](ht
 ## T3-Spielausführung
 
 Der aktuelle T3-Entwurf verwendet den [gemeinsamen Baukasten](art/T3_BAUKASTEN.md) mit vorläufig 8,701 m Spiel-LüP. Diese Länge und die leicht asymmetrische Achsteilung sind gestalterische Arbeitsmaße nach den Nutzerreferenzen; die übrigen Leistungs- und Vorratsdaten werden dadurch nicht einer neu nachgewiesenen historischen Bauausführung zugeordnet. Die Ventilsteuerung bleibt eine vereinfachte Gelenkstudie. Rauch und Dampf sind noch nicht dargestellt.
+
+## Südliches Bahnsteiggleis und Kreuzungsfahrplan
+
+Der Inselbahnsteig mit 8 m Gleisabstand, den Rechts-/Gegenweichen hinter den Bahnhofseinfahrten und den Halten zweier Personenzüge gegen 10:20 und 16:20 Uhr gehört zum fiktiven Spielbahnhof Falkenried. Gleisnummern, Zugnummern P 1901/P 1903 und Wartebindungen sind Spielplanung, kein rekonstruierter historischer Fahrplan. Haupt- und Sperrsignale verwenden die vorhandenen, dokumentierten Bauformen und Betriebsvereinfachungen. Geometrie, Bahnsteigbreite und Halttafelstandorte dienen dem maßstäblichen Zusammenspiel vorhandener Assets und sind kein Nachweis einer konkreten preußischen Bahnhofsnorm.

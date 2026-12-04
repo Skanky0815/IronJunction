@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { addGpuCoachLettering } from './compartment-coach-gpu-lettering';
 import { Container, Text, Matrix } from 'pixi.js';
 import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
@@ -12,19 +14,19 @@ export function addCoachLettering(
   angle: number,
   side: boolean,
   length = 12,
+  classes = true,
 ) {
+  if (gpuActive() && !side)
+    return addGpuCoachLettering(car, variant, length, classes);
   const face = Math.cos(angle) >= 0 ? 1 : -1;
   if (Math.abs(Math.cos(angle)) < 0.12) return;
-  for (const [value, x, z, h] of coachLegends(variant))
+  for (const [value, x, z, h] of coachLegends(variant, classes))
     car.addChild(label([value, (x * length) / 12, z, h], angle, side, face));
 }
-export function coachLegends(variant: CoachLivery) {
-  const legends: Legend[] = COACH_LIVERIES[variant].classes.map((c, i) => [
-    c,
-    coachDoorX(i) - 0.05,
-    2.01,
-    0.16,
-  ]);
+export function coachLegends(variant: CoachLivery, classes = true) {
+  const legends: Legend[] = (
+    classes ? COACH_LIVERIES[variant].classes : []
+  ).map((c, i) => [c, coachDoorX(i) - 0.05, 2.01, 0.16]);
   legends.push(
     ['K.P.E.V.', -0.2, 1.52, 0.085],
     [

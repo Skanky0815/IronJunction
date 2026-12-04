@@ -1,3 +1,4 @@
+import { platformBoardPosition } from './world-platform-loop';
 import type { Network, StopMarker, TrackPosition } from '../shared/types';
 
 const G8_DELIVERY_STOP = 100;
@@ -16,31 +17,21 @@ function edgeLength(network: Network, edgeId: string) {
   return network.edges[edgeId].geometry.length;
 }
 
-function platformBoards(): StopMarker[] {
+function platformBoards(network: Network): StopMarker[] {
   return [
-    marker(
-      'H-Gl1-O',
-      'stop',
-      'Halttafel Bahnsteig Gleis 1 · Richtung Ost',
-      true,
-      {
-        edgeId: 'g1',
-        distance: 360,
-        direction: 1,
-      },
+    ['g0', 1],
+    ['g1', 2],
+  ].flatMap(([edge, number]) =>
+    ([1, -1] as const).map((direction) =>
+      marker(
+        `H-Gl${number}-${direction === 1 ? 'O' : 'W'}`,
+        'stop',
+        `Halttafel Bahnsteig Gleis ${number} · Richtung ${direction === 1 ? 'Ost' : 'West'}`,
+        true,
+        platformBoardPosition(network, String(edge), direction),
+      ),
     ),
-    marker(
-      'H-Gl1-W',
-      'stop',
-      'Halttafel Bahnsteig Gleis 1 · Richtung West',
-      true,
-      {
-        edgeId: 'g1',
-        distance: 260,
-        direction: -1,
-      },
-    ),
-  ];
+  );
 }
 
 function westboundHarpStop(network: Network, edgeId: string) {
@@ -80,9 +71,9 @@ function harpTrackStops(
 
 function harpStops(network: Network): StopMarker[] {
   return [
-    ...harpTrackStops(network, 'g2', 2),
-    ...harpTrackStops(network, 'g3', 3),
-    ...harpTrackStops(network, 'g4', 4),
+    ...harpTrackStops(network, 'g2', 3),
+    ...harpTrackStops(network, 'g3', 4),
+    ...harpTrackStops(network, 'g4', 5),
   ];
 }
 
@@ -128,7 +119,7 @@ function bufferStop(network: Network, id: string, name: string): StopMarker {
 
 export function buildStopMarkers(network: Network): StopMarker[] {
   return [
-    ...platformBoards(),
+    ...platformBoards(network),
     ...harpStops(network),
     ...lineLimits(network),
     bufferStop(network, 'shed', 'Prellbock Lokschuppen'),

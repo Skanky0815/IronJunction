@@ -20,15 +20,23 @@ export function cachedMoves(
   return entry;
 }
 
-export function passengerMoves(network: Network, direction: Direction) {
-  return cachedMoves(network, `passenger:${direction}`, () => {
+export function passengerMoves(
+  network: Network,
+  direction: Direction,
+  edgeId = 'g0',
+) {
+  return cachedMoves(network, `passenger:${edgeId}:${direction}`, () => {
     const travel = travelOf(direction);
     const entry = serviceEntry(network, 'passenger', travel),
       exit = serviceExit(network, 'passenger', travel);
     return movesAlong(network, portalStart(entry), [
       { stop: stops.homeStop(network, entry), stand: true },
       {
-        stop: stops.platformStop(network, direction === 'westbound' ? -1 : 1),
+        stop: stops.platformStop(
+          network,
+          direction === 'westbound' ? -1 : 1,
+          edgeId,
+        ),
         stand: true,
       },
       { stop: exitGoal(network, exit), stand: false },

@@ -156,7 +156,7 @@ function RequestFreight({ command }: Pick<PanelProps, 'command'>) {
       </button>
       <p className="subtle">
         Übergabe III freihalten. Zum Umsetzen braucht die {loco} die Westzufahrt
-        und Gleis 1. Die T3 kann währenddessen im Lokschuppen warten.
+        und Gleis 2. Die T3 kann währenddessen im Lokschuppen warten.
         Wagenaufträge findest du unter „Aufträge“.
       </p>
     </>

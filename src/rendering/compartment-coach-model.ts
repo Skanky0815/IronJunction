@@ -17,7 +17,12 @@ export function coachParts(variant: CoachLivery) {
     ...coachRoofs(variant),
   ];
 }
-export function placedCoachParts(variant: CoachLivery, angle = 0, length = 12) {
+export function placedCoachParts(
+  variant: CoachLivery,
+  angle = 0,
+  length = 12,
+  drives: Record<string, number> = {},
+) {
   return placeAssembly(
     {
       id: 'coach',
@@ -26,7 +31,7 @@ export function placedCoachParts(variant: CoachLivery, angle = 0, length = 12) {
         WAGON_ART_DEPTH,
       ),
     },
-    {},
+    drives,
   ).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),

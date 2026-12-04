@@ -1,3 +1,9 @@
+import {
+  passengerTrack,
+  counterId,
+  CROSSING_TIMES,
+} from '../simulation/passenger-crossings';
+import { platformStop } from '../simulation/station-stops';
 import type { Consist, GameState, PassengerTraffic } from '../shared/types';
 import { occupancy } from '../simulation/track';
 import { shape } from './save-shape';
@@ -60,6 +66,10 @@ function invalidSchedule(
 ) {
   return (
     invalidTimetable(p) ||
+    (p.crossingPartnerVisit !== undefined &&
+      (!Number.isInteger(p.crossingPartnerVisit) ||
+        p.crossingPartnerVisit < 1 ||
+        p.crossingPartnerVisit > 10000)) ||
     !['eastbound', 'westbound'].includes(p.direction) ||
     !passengerPhases.includes(p.phase) ||
     p.dwellRemaining < 0 ||
@@ -69,37 +79,60 @@ function invalidSchedule(
     !c ||
     !locomotiveAllowed(s.vehicles[p.locomotiveId], 'P') ||
     JSON.stringify(c.vehicleIds) !==
-      JSON.stringify([p.locomotiveId, PASSENGER_BAGGAGE, ...coachIds])
+      JSON.stringify([p.locomotiveId, ...expectedWagons(s, p)])
   );
 }
 
-function boardingOutsidePlatform(s: GameState, c: Consist) {
+function expectedWagons(s: GameState, p: PassengerTraffic) {
+  const ids = [PASSENGER_BAGGAGE, ...coachIds];
+  return p.consistId === s.counterPassenger?.consistId
+    ? ids.map(counterId)
+    : ids;
+}
+function boardingOutsidePlatform(
+  s: GameState,
+  p: PassengerTraffic,
+  c: Consist,
+) {
+  const edgeId = passengerTrack(s, p);
+  const low = platformStop(s.network, -1, edgeId).distance - 40;
+  const high = platformStop(s.network, 1, edgeId).distance + 40;
   return (
     c.target !== null ||
     c.speed !== 0 ||
     occupancy(s)
       .filter((o) => o.consistId === c.id)
-      .some((o) => o.edgeId !== 'g1' || o.low < 220 || o.high > 400)
+      .some((o) => o.edgeId !== edgeId || o.low < low || o.high > high)
   );
 }
 
 export function validatePassenger(s: GameState) {
-  const p = s.passenger;
-  if (!p) return;
+  if (
+    s.counterPassenger &&
+    (!s.passenger ||
+      s.counterPassenger.locomotiveId === s.passenger.locomotiveId ||
+      !s.counterPassenger.locomotiveId.endsWith('-kreuzung') ||
+      !CROSSING_TIMES.includes(s.counterPassenger.nextDue % 86400))
+  )
+    throw Error('Ungültiger Kreuzungspersonenzug.');
+  for (const p of [s.passenger, s.counterPassenger])
+    if (p) validateOnePassenger(s, p);
+}
+function validateOnePassenger(s: GameState, p: PassengerTraffic) {
   const c = s.consists.find((c) => c.id === p.consistId);
   if (invalidSchedule(s, p, c)) throw Error('Ungültiger Personenfahrplan.');
   if ((p.phase === 'scheduled') !== !!c!.offstage)
     throw Error('Personenzug außerhalb seines Fahrplans.');
-  if (p.phase === 'boarding' && boardingOutsidePlatform(s, c!))
+  if (p.phase === 'boarding' && boardingOutsidePlatform(s, p, c!))
     throw Error('Fahrgastwechsel außerhalb des Bahnsteigs.');
-  for (const id of coachIds)
+  for (const id of expectedWagons(s, p).slice(1))
     if (
       s.vehicles[id].orderId !== null ||
       s.vehicles[id].cargo !== 'Reisende' ||
       s.vehicles[id].load !== 3
     )
       throw Error('Ungültiger Personenwagen.');
-  const post = s.vehicles[PASSENGER_BAGGAGE];
+  const post = s.vehicles[expectedWagons(s, p)[0]];
   if (
     post.orderId !== null ||
     post.cargo !== BAGGAGE_CARGO ||

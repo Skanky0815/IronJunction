@@ -1,69 +1,121 @@
-import { coachLegends, coachText } from './compartment-coach-lettering';
-import { liveDecal, turnDecals, wallSpec } from './live-decals';
-import { point } from './modular/assembly';
-import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
-import { Container, Graphics } from 'pixi.js';
-import type { Vehicle } from '../shared/types';
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
+import { Graphics } from 'pixi.js';
+import type { Container } from 'pixi.js';
+import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
 import type { ArtworkPose } from './vehicle-art-layout';
-import { placedCoachParts } from './compartment-coach-model';
+import {
+  createAnimatedCompartmentCoach,
+  updateCoachMotion,
+} from './compartment-coach-animation';
+import { coachPlatformDoors } from './compartment-coach-platform';
 import {
   coachVehicleLivery,
   coachVehicleBounds,
 } from './compartment-coach-vehicle';
-import { coachPalette } from './compartment-coach-drawing';
-import { assemblyFaces } from './modular/mesh';
-import { createGpuModel } from './gpu/gpu-model';
+import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
-type Coach = {
-  model: ReturnType<typeof createGpuModel>;
-  marker: Graphics;
-  angle: number;
-  lettering: ReturnType<typeof liveDecal>[];
+type Entry = {
+  object: Container;
+  pose: ArtworkPose;
+  phase: number;
+  last: number;
+  door: number;
+  doorSide: number;
 };
-
-function coachLettering(car: Container, v: Vehicle) {
-  return [-1, 1].flatMap((side) =>
-    coachLegends(coachVehicleLivery(v)).map(([value, x, z, h]) => {
-      const text = coachText(value);
-      text.anchor.set(0.5, 1);
-      car.addChild(text);
-      const local = point(
-        (x * v.length) / 12,
-        wagonDepthY(side * 1.52, WAGON_ART_DEPTH),
-        z,
+export function createWorldCompartmentCoaches(materials: MaterialPalette) {
+  const entries = new Map<string, Entry>();
+  return {
+    place(
+      pool: DisplayPool<Container>,
+      v: Vehicle,
+      selected: boolean,
+      pose: ArtworkPose,
+    ) {
+      const angle = gpuActive() ? 0 : g10Direction(pose.angle),
+        variant = coachVehicleLivery(v);
+      const car = pool.take(v.id, `coach:${variant}:${angle}:${v.length}`, () =>
+        buildCoach(v, pose, materials, entries),
       );
-      return liveDecal(text, wallSpec(local, 0, side, h / 32));
-    }),
-  );
+      entries.get(v.id)!.pose = pose;
+      car.position.set(pose.x, pose.y);
+      if (gpuActive()) turnObject(car, pose.angle, coachMarker(v.length));
+      car.getChildByLabel('coach-selection')!.visible = selected;
+    },
+    update: (s: GameState) => animate(entries, s),
+  };
 }
-const coaches = new WeakMap<Container, Coach>();
-
-function build(v: Vehicle, materials: MaterialPalette) {
-  const car = new Container(),
-    model = createGpuModel(coachPalette(materials)),
-    marker = new Graphics();
-  model.setFaces(
-    assemblyFaces(placedCoachParts(coachVehicleLivery(v), 0, v.length)),
+function buildCoach(
+  v: Vehicle,
+  pose: ArtworkPose,
+  materials: MaterialPalette,
+  entries: Map<string, Entry>,
+) {
+  const angle = gpuActive() ? 0 : g10Direction(pose.angle),
+    variant = coachVehicleLivery(v);
+  const object = createAnimatedCompartmentCoach(
+    variant,
+    materials,
+    angle,
+    false,
+    v.length,
   );
-  marker.label = 'coach-selection';
-  car.addChild(model.root, marker);
-  car.label = `vehicle:compartment-coach:${coachVehicleLivery(v)}:gpu`;
-  coaches.set(car, {
-    model,
-    marker,
-    angle: NaN,
-    lettering: coachLettering(car, v),
+  object.addChild(selection(angle, v.length));
+  retainCoach(entries, v, pose, object);
+  return object;
+}
+function retainCoach(
+  entries: Map<string, Entry>,
+  v: Vehicle,
+  pose: ArtworkPose,
+  object: Container,
+) {
+  const old = entries.get(v.id);
+  const entry: Entry = {
+    object,
+    pose,
+    phase: old?.phase ?? 0,
+    last: old?.last ?? v.mileage,
+    door: old?.door ?? 0,
+    doorSide: old?.doorSide ?? 0,
+  };
+  entries.set(v.id, entry);
+  updateCoachMotion(object, {
+    door: entry.door,
+    doorSide: entry.doorSide,
+    wheelAngle: entry.phase,
   });
-  return car;
 }
-
-function drawMarker(marker: Graphics, angle: number, length: number) {
+function animate(entries: Map<string, Entry>, s: GameState) {
+  let changed = false;
+  for (const [id, e] of entries) {
+    const v = s.vehicles[id];
+    if (e.object.destroyed || !v) {
+      entries.delete(id);
+      continue;
+    }
+    changed = animateCoach(e, v, s) || changed;
+  }
+  return changed;
+}
+function animateCoach(e: Entry, v: Vehicle, s: GameState) {
+  const doors = coachPlatformDoors(s, e.pose);
+  const distance = Math.max(0, v.mileage - e.last) * 1000;
+  e.last = v.mileage;
+  if (doors.door === e.door && doors.doorSide === e.doorSide && distance === 0)
+    return false;
+  e.door = doors.door;
+  e.doorSide = doors.doorSide;
+  e.phase = (e.phase - (distance / 0.5) * v.facing) % (Math.PI * 2);
+  updateCoachMotion(e.object, { ...doors, wheelAngle: e.phase });
+  return true;
+}
+function selection(angle: number, length: number) {
   const b = coachVehicleBounds(angle, length);
-  marker
-    .clear()
+  const marker = new Graphics()
     .roundRect(
       b.left - 0.1,
       b.top - 0.1,
@@ -72,27 +124,13 @@ function drawMarker(marker: Graphics, angle: number, length: number) {
       0.15,
     )
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
+  marker.label = 'coach-selection';
+  return marker;
 }
 
-export function createWorldCompartmentCoaches(materials: MaterialPalette) {
+function coachMarker(length: number) {
   return {
-    place(
-      pool: DisplayPool<Container>,
-      v: Vehicle,
-      selected: boolean,
-      pose: ArtworkPose,
-    ) {
-      const key = `coach-gpu:${coachVehicleLivery(v)}:${v.length}`;
-      const car = pool.take(v.id, key, () => build(v, materials));
-      const coach = coaches.get(car)!;
-      car.position.set(pose.x, pose.y);
-      coach.model.place(pose.x, pose.y, pose.angle);
-      turnDecals(coach.lettering, pose.angle);
-      coach.marker.visible = selected;
-      if (selected && coach.angle !== pose.angle) {
-        coach.angle = pose.angle;
-        drawMarker(coach.marker, pose.angle, v.length);
-      }
-    },
+    label: 'coach-selection',
+    draw: (angle: number) => selection(angle, length),
   };
 }

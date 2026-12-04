@@ -58,7 +58,7 @@ export function StationsSection() {
 
 const EXAMPLE = [
   'T 3 wählen, Zugfahrt einstellen und als Fahrziel Gleis 1 am Bahnsteig anklicken. Sie wartet vor A.',
-  'Stellwerke → Fw: W01 steht auf Gleis 1, der Schalter A/SpW – Gl1 zeigt FREI.',
+  'Stellwerke → Fw: W01 führt in den geraden Strang und W12 zweigt nach Gleis 1 ab, der Schalter A/SpW – Gl1 zeigt FREI.',
   'Schalter anklicken: Die Fahrstraße ist gesperrt, W01 verriegelt, die Nachbargleise sind als Flanke geschützt.',
   'Erst SpW, dann A ziehen. Die Lok fährt los und hält an der Halttafel.',
   'Der Schalter zeigt BEFAHREN; nach dem Halt erneut anklicken, um die Fahrstraße aufzulösen.',

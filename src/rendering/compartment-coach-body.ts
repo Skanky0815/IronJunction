@@ -1,4 +1,5 @@
 import { coachWindow } from './compartment-coach-windows';
+import { coachDoors } from './compartment-coach-doors';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import {
@@ -27,6 +28,7 @@ export function coachBody(variant: CoachLivery) {
       ),
     ]),
     ...Array.from({ length: 5 }, (_, i) => compartment(variant, side, i)),
+    ...coachDoors(variant, side),
     coachEndPanel(variant, side),
   ]);
 }
@@ -35,30 +37,26 @@ function compartment(variant: CoachLivery, side: number, i: number) {
     y = side * 1.4 - 0.045,
     color = coachColor(variant, i);
   return coachPart(`compartment:${side}:${i}`, [
-    box(x - 0.41, y, 1.47, 1.85, 0.09, 0.62, color, 'coachPaint'),
+    box(x + 0.4, y, 1.47, 1.04, 0.09, 0.62, color, 'coachPaint'),
+    box(x - 0.34, side * 1.29 - 0.02, 1.48, 0.68, 0.04, 1.59, 0x30372e),
     box(x - 0.41, y, 3.03, 1.85, 0.09, 0.33, color, 'coachPaint'),
     ...[-0.41, 0.4, 1.39].map((dx) =>
       box(x + dx, y, 2.09, 0.07, 0.09, 0.94, color, 'coachPaint'),
     ),
-    ...[
-      coachWindow(x - 0.3, side, 0.6, false),
-      coachWindow(x + 0.48, side, 0.86, i === 1),
-    ].flat(),
-    ...doorFrame(x, side, color),
+    ...coachWindow(x + 0.48, side, 0.86, i === 1),
+    ...doorFrame(x, side),
     ...[x - 0.4, x + 1.4].map((sx) =>
       box(sx, side * 1.458 - 0.012, 1.46, 0.024, 0.024, 1.88, 0x343e31),
     ),
     ...(variant === 'ab3' && i === 0 ? classOneLines(x, side) : []),
   ]);
 }
-function doorFrame(x: number, side: number, color: number) {
+function doorFrame(x: number, side: number) {
   const y = side * 1.473 - 0.015;
   return [
     box(x - 0.38, y, 1.47, 0.035, 0.03, 1.6, 0x343b2e),
     box(x + 0.37, y, 1.47, 0.035, 0.03, 1.6, 0x343b2e),
     box(x - 0.38, y, 3.07, 0.785, 0.03, 0.05, 0x343b2e),
-    box(x - 0.33, y, 1.54, 0.66, 0.025, 0.43, color, 'coachPaint'),
-    box(x + 0.22, side * 1.51 - 0.015, 2.05, 0.14, 0.03, 0.027, 0xb8a375),
     tube(
       point(x - 0.45, side * 1.51, 1.95),
       point(x - 0.45, side * 1.51, 2.25),

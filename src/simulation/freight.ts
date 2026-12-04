@@ -37,6 +37,7 @@ export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
     c.id === s.passenger?.consistId ||
+    c.id === s.counterPassenger?.consistId ||
     THROUGH_SERVICES.some((id) => s[id]?.consistId === c.id) ||
     (!!s.freight &&
       (c.vehicleIds.includes(s.freight.locomotiveId) ||

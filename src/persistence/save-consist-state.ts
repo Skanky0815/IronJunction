@@ -12,6 +12,7 @@ type SignalWait = NonNullable<Consist['signalWait']>;
 function serviceConsists(s: GameState) {
   return [
     ...SERVICES.map((id) => s[id]?.consistId),
+    s.counterPassenger?.consistId,
     ...transferConsists(s),
   ].filter((id) => id !== undefined);
 }

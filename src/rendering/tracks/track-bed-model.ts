@@ -10,6 +10,9 @@ export type BedStrip = {
   alpha: number;
 };
 const STATION_EDGES = new Set([
+  'g0',
+  'g1w',
+  'g1e',
   'g1',
   'g2',
   'g3',

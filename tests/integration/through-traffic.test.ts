@@ -49,7 +49,7 @@ function noOverlaps(s: GameState) {
 }
 
 describe('Durchfahrende Züge', () => {
-  it('lässt den Schnellzug ohne Halt durch Gleis 1 fahren', () => {
+  it('lässt den Schnellzug ohne Halt durch Gleis 2 fahren', () => {
     const s = clearWest();
     configureThrough(s, 'express', true, 1800);
     let slowest = Infinity;

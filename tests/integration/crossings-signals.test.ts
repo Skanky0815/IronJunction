@@ -188,9 +188,9 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
       edgeId: 'west',
       distance: 80,
     });
-    expect(signalAspect(s, 'Sp2w')).toBe('proceed');
+    expect(signalAspect(s, 'Sp3w')).toBe('proceed');
     run(s);
-    expect(signalAspect(s, 'Sp2w')).toBe('halt');
+    expect(signalAspect(s, 'Sp3w')).toBe('halt');
   });
   it('erhält Signal-Haltanforderung beim Speichern und verhindert manipulierte Durchfahrterlaubnisse', () => {
     const s = createWorld();
@@ -291,8 +291,10 @@ describe('Fahrstraßenfestlegung, manueller Start und Auflösung', () => {
       });
       expect(c.target).not.toBeNull();
       expect(signalAspect(s, 'P')).toBe('proceed');
-      expect(signalAspect(s, `Sp${edgeId.slice(1)}o`)).toBe('proceed');
-      expect(signalAspect(s, edgeId === 'g2' ? 'Sp3o' : 'Sp2o')).toBe('halt');
+      expect(signalAspect(s, `Sp${Number(edgeId.slice(1)) + 1}o`)).toBe(
+        'proceed',
+      );
+      expect(signalAspect(s, edgeId === 'g2' ? 'Sp4o' : 'Sp3o')).toBe('halt');
       const p = s.network.signals.find((x) => x.id === 'P')!;
       expect(p.groupEdges).toEqual(['g2', 'g3', 'g4']);
       expect(p.arms).toBe(1);

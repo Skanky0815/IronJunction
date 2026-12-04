@@ -60,7 +60,7 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
     blocks.filter(
       (b) => b.kind === 'track' && b.ranges.some((r) => r.edgeId === 'g1'),
     ),
-  ).toHaveLength(1);
+  ).toHaveLength(3);
   for (const sig of s.network.signals.filter((x) => x.kind === 'semaphore'))
     for (const r of ranges.filter((r) => r.edgeId === sig.position.edgeId))
       expect(

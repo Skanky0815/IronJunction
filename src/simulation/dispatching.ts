@@ -25,7 +25,8 @@ function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
   if (!c.offstage) return false;
   if (service === 'freight')
     return ['scheduled', 'collecting'].includes(s.freight!.phase);
-  const p = s[service]!;
+  const p =
+    c.id === s.counterPassenger?.consistId ? s.counterPassenger : s[service]!;
   return (
     p.phase === 'scheduled' &&
     p.enabled &&
@@ -45,11 +46,18 @@ function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
   if (service === 'freight' && s.freight!.phase === 'collecting') return s.time;
   const runIn =
     serviceLines[service].runIn[inboundDirection(service, c.offstage!)];
-  return s[service]!.nextDue + runIn;
+  return (
+    (c.id === s.counterPassenger?.consistId
+      ? s.counterPassenger.nextDue
+      : s[service]!.nextDue) + runIn
+  );
 }
 
-function waitingTrain(s: GameState, service: ServiceId): WaitingTrain | null {
-  const c = serviceConsist(s, service);
+function waitingTrain(
+  s: GameState,
+  service: ServiceId,
+  c = serviceConsist(s, service),
+): WaitingTrain | null {
   if (!c || !wantsEntry(s, service, c)) return null;
   const line = serviceLines[service];
   const planned = plannedArrival(s, service, c);
@@ -76,7 +84,13 @@ function compare(a: WaitingTrain, b: WaitingTrain) {
 }
 
 export function waitingTrains(s: GameState) {
-  return SERVICES.map((service) => waitingTrain(s, service))
+  const counter = s.consists.find(
+    (c) => c.id === s.counterPassenger?.consistId,
+  );
+  return [
+    ...SERVICES.map((service) => waitingTrain(s, service)),
+    ...(counter ? [waitingTrain(s, 'passenger', counter)] : []),
+  ]
     .filter((t): t is WaitingTrain => t !== null)
     .sort(compare);
 }

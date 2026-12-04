@@ -11,7 +11,7 @@ export type Destination = {
 };
 export type WagonGroup = { id: string; label: string; wagonIds: string[] };
 
-const TRACKS = ['g1', 'g2', 'g3', 'g4'];
+const TRACKS = ['g0', 'g1', 'g2', 'g3', 'g4'];
 const SIDINGS: [string, string, number][] = [
   ['saw', 'Ladezone Sägewerk', 10],
   ['mine', 'Ladezone Schotterwerk', 10],

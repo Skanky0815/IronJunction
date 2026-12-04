@@ -54,8 +54,12 @@ function animate(entries: Map<string, Entry>, s: GameState, seconds: number) {
       continue;
     }
     const c = s.consists.find((c) => c.vehicleIds.includes(id));
-    const opening =
-      c?.id === s.passenger?.consistId && s.passenger?.phase === 'boarding';
+    const opening = [s.passenger, s.counterPassenger].some(
+      (p) =>
+        p?.consistId === c?.id &&
+        p?.phase === 'boarding' &&
+        p.dwellRemaining > 3,
+    );
     const target = opening ? 1 : 0,
       step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
     const door = c?.speed

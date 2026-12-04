@@ -19,7 +19,7 @@ function clearWest(s: GameState) {
   applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
 }
 
-it('setzt die G 8.1 nach dem Abkuppeln als Rangierfahrt um und fährt erst ab Gleis 1 als Zugfahrt aus', () => {
+it('setzt die G 8.1 nach dem Abkuppeln als Rangierfahrt um und fährt erst ab Gleis 2 als Zugfahrt aus', () => {
   const s = createWorld();
   clearWest(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
@@ -49,7 +49,7 @@ it('setzt die G 8.1 nach dem Abkuppeln als Rangierfahrt um und fährt erst ab Gl
   expect(s.freight!.phase).toBe('waiting');
   expect([...reached].some((x) => x === `west ${westStop}`)).toBe(true);
   expect(trainFrom?.edgeId).toBe('g1');
-  const gl1 = s.network.stopMarkers.find((m) => m.id === 'H-Gl1-O')!;
+  const gl1 = s.network.stopMarkers.find((m) => m.id === 'H-Gl2-O')!;
   expect(trainFrom!.distance).toBeGreaterThanOrEqual(gl1.position.distance);
   expect(trainFrom!.distance).toBeLessThan(gl1.position.distance + 5);
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);

@@ -1,3 +1,4 @@
+import { passengerTrack } from './passenger-crossings';
 import type { Consist, GameState, ThroughServiceId } from '../shared/types';
 import { occupancy } from './track';
 import {
@@ -37,9 +38,10 @@ const passengerIndex = {
 };
 
 function passengerItinerary(s: GameState, c: Consist): Itinerary {
-  const p = s.passenger!;
+  const p =
+    c.id === s.counterPassenger?.consistId ? s.counterPassenger : s.passenger!;
   return {
-    moves: passengerMoves(s.network, p.direction),
+    moves: passengerMoves(s.network, p.direction, passengerTrack(s, p)),
     index: passengerIndex[p.phase],
     current: standing(s, c),
   };
@@ -97,7 +99,8 @@ function throughItinerary(
 const THROUGH: ThroughServiceId[] = ['express', 'goods', 'special'];
 
 function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
-  if (c.id === s.passenger?.consistId) return passengerItinerary(s, c);
+  if (c.id === s.passenger?.consistId || c.id === s.counterPassenger?.consistId)
+    return passengerItinerary(s, c);
   if (c.id === s.freight?.consistId) return freightItinerary(s, c);
   for (const id of THROUGH) {
     const t = s[id];

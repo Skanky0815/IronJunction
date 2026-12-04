@@ -58,7 +58,7 @@ describe('Playwright-Ausgangsszenarien', () => {
     expect(orders.filter((o) => cargoReason(s, o) === null)).toHaveLength(1);
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
-  it('t3BeforeWagonsOnGl2 hält die T3 kuppelbereit vor den Wagen auf Gleis 2', () => {
+  it('t3BeforeWagonsOnGl2 hält die T3 kuppelbereit vor den Wagen auf Gleis 3', () => {
     const s = scenarios.t3BeforeWagonsOnGl2(),
       c = parked(s);
     expect(c.stopReason).toBe('occupied');

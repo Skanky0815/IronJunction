@@ -1,3 +1,4 @@
+import { addPlatformLoop } from './world-platform-loop';
 import type { Cubic, Network } from '../shared/types';
 import {
   circularArc,
@@ -36,12 +37,12 @@ const STATION_EDGES: EdgeSpec[] = [
   ['west', 'Westliche Zufahrt', 'west', 'a'],
   ['ab', 'Westliche Gleisharfe · Einlauf', 'a', 'bw'],
   ['ab2', 'Westliche Gleisharfe · Fortsetzung', 'bw', 'b'],
-  ['g1', 'Gleis 1 · Durchfahrt', 'a', 'd'],
+  ['g1', 'Gleis 2 · Durchfahrt', 'a', 'd'],
   ['cd', 'Östliche Gleisharfe · Fortsetzung', 'c', 'cw'],
   ['cd2', 'Östliche Gleisharfe · Einlauf', 'cw', 'd'],
-  ['g2', 'Gleis 2 · Übergabe I', 'bw', 'cw'],
-  ['g3', 'Gleis 3 · Übergabe II', 'b', 'c'],
-  ['g4', 'Gleis 4 · Übergabe III', 'b', 'c'],
+  ['g2', 'Gleis 3 · Übergabe I', 'bw', 'cw'],
+  ['g3', 'Gleis 4 · Übergabe II', 'b', 'c'],
+  ['g4', 'Gleis 5 · Übergabe III', 'b', 'c'],
 ];
 
 const EASTERN_EDGES: EdgeSpec[] = [
@@ -258,6 +259,7 @@ export function buildTracks(network: Network) {
   addWesternEdges(network);
   for (const spec of STATION_EDGES) addEdge(network, spec);
   shapeTrackHarp(network);
+  addPlatformLoop(network);
   for (const spec of EASTERN_EDGES) addEdge(network, spec);
   shapeSidings(network);
   for (const id of SHUNTING_ONLY) network.edges[id].shuntOnly = true;

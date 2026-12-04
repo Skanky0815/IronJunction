@@ -100,19 +100,17 @@ describe('parallele Streckendienste ohne Festfahren', () => {
     expect(deadlockRisk(freightInbound, passengerEastAtPlatform)).toBeNull();
   });
 
-  it('lässt den zweiten Zug einfahren und hält ihn erst vor dem gefährlichen Abschnitt', () => {
+  it('lässt die Übergabe neben dem Personenzug auf dem separaten Bahnsteiggleis umsetzen', () => {
     const s = clearWest();
     configurePassenger(s, true, 1800);
     requestFreight(s);
-    runUntil(s, (s) => s.passenger!.phase === 'boarding');
+    runUntil(s, (state) => state.passenger!.phase === 'boarding');
     const freight = s.consists.find((c) => c.id === 'uebergabe')!;
     expect(entryConflict(s, freight)).toBeNull();
     s.passenger!.dwellRemaining = 100000;
-    runUntil(s, (s) => /P 802/.test(s.freight!.waitReason));
-    expect(s.freight!.phase).toBe('clearingWest');
-    expect(s.freight!.waitReason).toBe(
-      'Gemeinsame Gleise mit P 802 (Gleis 1 · Durchfahrt, Westliche Zufahrt).',
-    );
+    runUntil(s, (state) => state.freight!.phase === 'waiting');
+    expect(s.passenger!.phase).toBe('boarding');
+    expect(s.freight!.waitReason).toBe('');
   });
 
   it.each([300, 420, 660])(

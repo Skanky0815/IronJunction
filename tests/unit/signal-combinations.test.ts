@@ -9,7 +9,15 @@ describe('Signalkombinationen und Gleissperrsignale', () => {
     const combined = network.signals.filter((s) => s.trainControlledBy);
     expect(
       combined.map((s) => `${s.id}>${s.trainControlledBy}`).sort(),
-    ).toEqual(['Sp1o>P1', 'Sp1w>Q1', 'SpDw>B', 'SpO>F', 'SpW>A']);
+    ).toEqual([
+      'Sp1o>P1',
+      'Sp1w>Q1',
+      'Sp2o>P2',
+      'Sp2w>Q2',
+      'SpDw>B',
+      'SpO>F',
+      'SpW>A',
+    ]);
     for (const ground of combined) {
       const main = byId(ground.trainControlledBy!);
       expect(main.kind).toBe('semaphore');
@@ -23,8 +31,8 @@ describe('Signalkombinationen und Gleissperrsignale', () => {
     }
   });
 
-  it('gibt Gleis 1 bis 4 an beiden Enden ein Rangiersignal', () => {
-    for (const edgeId of ['g1', 'g2', 'g3', 'g4']) {
+  it('gibt Gleis 2 bis 4 an beiden Enden ein Rangiersignal', () => {
+    for (const edgeId of ['g0', 'g1', 'g2', 'g3', 'g4']) {
       const ground = network.signals.filter(
         (s) => s.kind === 'ground' && s.position.edgeId === edgeId,
       );

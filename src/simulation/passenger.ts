@@ -1,3 +1,12 @@
+import {
+  configureCounterPassenger,
+  recordCrossingPartner,
+  nextCrossingDue,
+  passengerTrack,
+  crossingWait,
+  counterTrainNumber,
+} from './passenger-crossings';
+import type { Stop } from './station-stops';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
@@ -115,10 +124,11 @@ export function configurePassenger(
     s.passenger.interval = interval;
     s.passenger.nextDue = s.time + interval;
   }
+  configureCounterPassenger(s);
   emit(
     s,
     enabled
-      ? `${locomotiveShort(s.vehicles[s.passenger!.locomotiveId])} mit drei Personenwagen: Takt ${interval / 60} Betriebsminuten.`
+      ? `${locomotiveShort(s.vehicles[s.passenger!.locomotiveId])} mit vier Abteilwagen und Pw3: Takt ${interval / 60} Betriebsminuten.`
       : 'Weitere Personenzugfahrten ausgesetzt; die laufende Fahrt wird beendet.',
   );
 }
@@ -153,7 +163,11 @@ function destinationOf(s: GameState, p: Passenger) {
 function announcePassenger(s: GameState, p: Passenger, c: Consist) {
   if (c.train) return;
   const direction = travelOf(p.direction);
-  announceTrain(s, 'passenger', c, direction, p.nextDue);
+  const entry = announceTrain(s, 'passenger', c, direction, p.nextDue);
+  if (p.consistId === s.counterPassenger?.consistId) {
+    entry.number = counterTrainNumber(p.nextDue);
+    c.train!.number = entry.number;
+  }
   emit(s, `${who(s, p)} nach ${destinationOf(s, p)} angeboten.`);
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
@@ -174,12 +188,13 @@ function beginPassengerVisit(
   c: Consist,
   side: string,
 ) {
-  c.vehicleIds = [p.locomotiveId, PASSENGER_BAGGAGE, ...PASSENGER_COACHES];
-  replenish(s.vehicles[p.locomotiveId]);
-  for (const id of c.vehicleIds)
-    s.vehicles[id].destination = destinationOf(s, p);
+  preparePassengerVehicles(s, p, c);
+  recordCrossingPartner(s, p);
   p.visit++;
-  p.nextDue = nextSlot(p.nextDue, p.interval, s.time);
+  p.nextDue =
+    p.consistId === s.counterPassenger?.consistId
+      ? nextCrossingDue(s.time)
+      : nextSlot(p.nextDue, p.interval, s.time);
   setPhase(s, p, 'atSignal');
   enterPlatform(s, p, c, platformStopFor(s, p));
   if (c.target !== null) return;
@@ -192,20 +207,33 @@ function beginPassengerVisit(
     homeSignalOf(s.network, portalById(s.network, side)),
   );
 }
+function preparePassengerVehicles(s: GameState, p: Passenger, c: Consist) {
+  c.vehicleIds = [
+    p.locomotiveId,
+    ...c.vehicleIds.filter((id) => id !== p.locomotiveId),
+  ];
+  replenish(s.vehicles[p.locomotiveId]);
+  for (const id of c.vehicleIds)
+    s.vehicles[id].destination = destinationOf(s, p);
+}
 function platformStopFor(s: GameState, p: Passenger) {
-  return platformStop(s.network, p.direction === 'westbound' ? -1 : 1).distance;
+  return platformStop(
+    s.network,
+    p.direction === 'westbound' ? -1 : 1,
+    passengerTrack(s, p),
+  );
 }
 function arriveAtPlatform(
   s: GameState,
   p: Passenger,
   c: Consist,
   front: Front,
-  platformStop: number,
+  platformStop: Stop,
 ) {
   if (
     p.phase !== 'arriving' ||
-    front.edgeId !== 'g1' ||
-    Math.abs(front.distance - platformStop) >= 0.1
+    front.edgeId !== platformStop.edgeId ||
+    Math.abs(front.distance - platformStop.distance) >= 0.1
   )
     return;
   p.stops++;
@@ -241,9 +269,17 @@ function enterPlatform(
   s: GameState,
   p: Passenger,
   c: Consist,
-  platformStop: number,
+  platformStop: Stop,
 ) {
-  dispatchTraffic(s, c, p, who(s, p), 'g1', platformStop, 'train');
+  dispatchTraffic(
+    s,
+    c,
+    p,
+    who(s, p),
+    platformStop.edgeId,
+    platformStop.distance,
+    'train',
+  );
   if (
     c.target !== null &&
     s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
@@ -253,7 +289,12 @@ function enterPlatform(
 function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   p.completedVisits++;
   p.availableAt = s.time + TRAFFIC_TURNAROUND;
-  p.direction = p.direction === 'westbound' ? 'eastbound' : 'westbound';
+  p.direction =
+    p.consistId === s.counterPassenger?.consistId
+      ? 'eastbound'
+      : p.direction === 'westbound'
+        ? 'eastbound'
+        : 'westbound';
   delete c.train;
   setPhase(s, p, 'scheduled');
   c.status = 'Außerhalb · nächste Personenzugfahrt';
@@ -282,20 +323,22 @@ function advancePassenger(
   p: Passenger,
   c: Consist,
   front: Front,
-  platformStop: number,
+  platformStop: Stop,
 ) {
   if (p.phase === 'arriving' && c.signalWait) setPhase(s, p, 'atSignal');
   if (p.phase === 'approaching') approachHomeSignal(s, p, c, front);
   else if (p.phase === 'atSignal') enterPlatform(s, p, c, platformStop);
   else if (p.phase === 'boarding') {
-    if (p.dwellRemaining > 0) return;
+    if (p.dwellRemaining > 0 || crossingWait(s, p)) return;
     setPhase(s, p, 'departing');
     c.status = 'Abfahrbereit';
   } else if (p.phase === 'departing') departPassenger(s, p, c, front);
 }
 export function tickPassenger(s: GameState, dt: number) {
-  const p = s.passenger;
-  if (!p) return;
+  for (const p of [s.passenger, s.counterPassenger])
+    if (p) tickPassengerTrain(s, p, dt);
+}
+function tickPassengerTrain(s: GameState, p: Passenger, dt: number) {
   const c = s.consists.find((c) => c.id === p.consistId)!;
   if (!passengerCooledDown(p, dt)) return;
   if (p.phase === 'scheduled') return startPassengerVisit(s, p, c);

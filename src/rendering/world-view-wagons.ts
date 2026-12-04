@@ -31,8 +31,9 @@ export function createWorldWagons(materials: MaterialPalette) {
       const covered = g10.update(s, seconds),
         open = omk.update(s),
         baggage = pw3.update(s, seconds),
-        locomotive = t3.update(s);
-      return covered || open || baggage || locomotive;
+        locomotive = t3.update(s),
+        passenger = coach.update(s);
+      return covered || open || baggage || locomotive || passenger;
     }) as typeof g10.update,
   };
 }

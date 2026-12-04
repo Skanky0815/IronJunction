@@ -7,6 +7,8 @@ export function TimetableSection() {
         <li>
           Personenzug alle 30 min, Schnellzug und Durchgangsgüterzug alle zwei
           Stunden, Militärsonderzüge ohne festen Takt, Übergabe auf Anforderung.
+          Gegen 10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2.
+          Bei Verspätung wartet der erste Zug auf seinen Gegenzug.
         </li>
         <li>
           Das <b>Zugmeldebuch</b> oben im Fahrplan zeigt Soll- und Ist-Zeiten,
@@ -63,11 +65,11 @@ export function TransferSection() {
         </li>
         <li>
           Nach gesicherter Einfahrt stellt sie die Wagen auf Übergabe III ab,
-          setzt über den Westkopf und Gleis 1 um und fährt über P1 wieder aus.
+          setzt über den Westkopf und Gleis 2 um und fährt über P2 wieder aus.
         </li>
         <li>
           Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
-          Wagen allein auf Gleis 2–4 ab (mindestens 90 m von den Gleisenden,
+          Wagen allein auf Gleis 3–5 ab (mindestens 90 m von den Gleisenden,
           höchstens 200 m mit Lok), kuppelst die Rangierlok ab und meldest ihn
           auf der Übergabeseite <b>zur Abholung</b>.
         </li>
@@ -88,11 +90,13 @@ export function PassengerSection() {
         <li>
           Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier
           Abteilwagen) hält zwei Minuten an Gleis 1 und tauscht Gepäck aus. Das
-          hohe Zugführerabteil des Pw3 zeigt zur Lok.
+          hohe Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel
+          öffnen sich die Abteiltüren zur Bahnsteigseite und schließen vor der
+          Abfahrt.
         </li>
         <li>
           Schnell- und Durchgangsgüterzug halten nicht. Naht ein Schnellzug,
-          wartet der Güterzug auf einem freien Gleis 2–4 und wird überholt;
+          wartet der Güterzug auf einem freien Gleis 3–5 und wird überholt;
           halte dafür ein Harfengleis frei.
         </li>
         <li>

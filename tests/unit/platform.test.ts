@@ -1,3 +1,4 @@
+import { sample } from '../../src/simulation/geometry';
 import { describe, it, expect } from 'vitest';
 import {
   PLATFORM_OBJECTS,
@@ -93,7 +94,7 @@ describe('modularer Bahnsteig', () => {
   it('zeichnet die Oberfläche vor ihren Möbeln, auch wenn diese weiter hinten stehen', () => {
     const ordered = orderedPlatform(stationPlatform());
     const firstFurniture = ordered.findIndex((p) => !isPlatformDeck(p.kind));
-    expect(firstFurniture).toBe(13);
+    expect(firstFurniture).toBe(15);
     expect(
       ordered.slice(firstFurniture).every((p) => !isPlatformDeck(p.kind)),
     ).toBe(true);
@@ -183,7 +184,11 @@ describe('modularer Bahnsteig', () => {
       (m) => m.kind === 'stop' && m.position.edgeId === 'g1',
     );
     const limits = markers
-      .map((m) => network.nodes.a.point.x + m.position.distance)
+      .map(
+        (m) =>
+          sample(network.edges[m.position.edgeId].geometry, m.position.distance)
+            .x,
+      )
       .sort((a, b) => a - b);
     for (const p of stationPlatform(network).filter(
       (p) => p.kind !== 'crossing',

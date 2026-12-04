@@ -1,3 +1,4 @@
+import { PLATFORM_TRACK } from './world-platform-loop';
 import type { Network, Portal } from '../shared/types';
 import { homeSignalOf } from './line-blocks';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
@@ -22,8 +23,12 @@ export function homeStop(network: Network, portal: Portal) {
   return beforeSignal(network, homeSignalOf(network, portal));
 }
 
-export function platformStop(network: Network, direction: 1 | -1) {
-  return board(network, 'g1', direction);
+export function platformStop(
+  network: Network,
+  direction: 1 | -1,
+  edgeId = PLATFORM_TRACK,
+) {
+  return board(network, edgeId, direction);
 }
 
 export function deliveryStop(network: Network) {

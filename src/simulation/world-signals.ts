@@ -81,10 +81,10 @@ function stationExitSignals(network: Network): Signal[] {
       { groupEdges: HARP_GROUP(), arms: 1 },
     ),
     signal(
-      'P1',
-      'Bahnsteiggleis · Ausfahrt Ost',
+      'P2',
+      'Gleis 2 · Ausfahrt Ost',
       'semaphore',
-      beforeTurnoutAtEnd(network, 'g1', 'W04'),
+      platformExitPosition(network, 'g1', 1),
       'Fo',
       { arms: 1 },
     ),
@@ -102,20 +102,20 @@ function shiftedBack(position: TrackPosition, metres: number): TrackPosition {
 function platformShuntSignals(network: Network): Signal[] {
   return [
     signal(
-      'Sp1o',
-      'Gleis 1 · Rangieren Ost',
+      'Sp2o',
+      'Gleis 2 · Rangieren Ost',
       'ground',
-      shiftedBack(beforeTurnoutAtEnd(network, 'g1', 'W04'), 5),
+      shiftedBack(platformExitPosition(network, 'g1', 1), 5),
       'Fo',
-      { trainControlledBy: 'P1' },
+      { trainControlledBy: 'P2' },
     ),
     signal(
-      'Sp1w',
-      'Gleis 1 · Rangieren West',
+      'Sp2w',
+      'Gleis 2 · Rangieren West',
       'ground',
-      shiftedBack(beyondTurnoutAtStart(network, 'g1', 'W01'), 5),
+      shiftedBack(platformExitPosition(network, 'g1', -1), 5),
       'Fw',
-      { trainControlledBy: 'Q1' },
+      { trainControlledBy: 'Q2' },
     ),
   ];
 }
@@ -123,10 +123,10 @@ function platformShuntSignals(network: Network): Signal[] {
 function entrySignals(network: Network): Signal[] {
   return [
     signal(
-      'Q1',
-      'Bahnsteiggleis · Ausfahrt West',
+      'Q2',
+      'Gleis 2 · Ausfahrt West',
       'semaphore',
-      beyondTurnoutAtStart(network, 'g1', 'W01'),
+      platformExitPosition(network, 'g1', -1),
       'Fw',
       { arms: 1 },
     ),
@@ -149,15 +149,15 @@ function entrySignals(network: Network): Signal[] {
 function harpTrackSignals(network: Network): Signal[] {
   return (['g2', 'g3', 'g4'] as const).flatMap((edgeId, i) => [
     signal(
-      `Sp${i + 2}w`,
-      `Gleis ${i + 2} · West`,
+      `Sp${i + 3}w`,
+      `Gleis ${i + 3} · West`,
       'ground',
       at(edgeId, 80, -1),
       'Fw',
     ),
     signal(
-      `Sp${i + 2}o`,
-      `Gleis ${i + 2} · Ost`,
+      `Sp${i + 3}o`,
+      `Gleis ${i + 3} · Ost`,
       'ground',
       at(edgeId, network.edges[edgeId].geometry.length - 80, 1),
       'Fo',
@@ -235,6 +235,7 @@ function westernLineSignals(): Signal[] {
 export function buildSignals(network: Network): Signal[] {
   return [
     ...stationExitSignals(network),
+    ...newPlatformSignals(network),
     ...entrySignals(network),
     ...harpTrackSignals(network),
     ...sidingSignals(network),
@@ -312,4 +313,39 @@ function blockDistant(
     post,
     { distantFor: main },
   );
+}
+
+function newPlatformSignals(n: Network): Signal[] {
+  return ([1, -1] as const).flatMap((direction) => {
+    const east = direction === 1,
+      main = east ? 'P1' : 'Q1';
+    const position = platformExitPosition(n, 'g0', direction);
+    const box = east ? 'Fo' : 'Fw';
+    return [
+      signal(
+        main,
+        `Gleis 1 · Ausfahrt ${east ? 'Ost' : 'West'}`,
+        'semaphore',
+        position,
+        box,
+        { arms: 2 },
+      ),
+      signal(
+        east ? 'Sp1o' : 'Sp1w',
+        `Gleis 1 · Rangieren ${east ? 'Ost' : 'West'}`,
+        'ground',
+        shiftedBack(position, 5),
+        box,
+        { trainControlledBy: main },
+      ),
+    ];
+  });
+}
+
+function platformExitPosition(n: Network, edgeId: string, direction: 1 | -1) {
+  const position =
+    direction === 1
+      ? beforeTurnoutAtEnd(n, edgeId, 'W13')
+      : beyondTurnoutAtStart(n, edgeId, 'W12');
+  return shiftedBack(position, 10);
 }

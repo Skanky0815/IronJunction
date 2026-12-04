@@ -80,7 +80,7 @@ test('the game uses both forms, picks their real head anchors and restores confi
     'data-ground-signals',
     /SpI:ground-signal:low/,
   );
-  for (const id of ['SpS', 'Sp2o']) {
+  for (const id of ['SpS', 'Sp3o']) {
     const signal = network.signals.find((s) => s.id === id)!;
     await syncView(page);
     const p = signalHeadPoint(network, signal);
@@ -94,7 +94,7 @@ test('the game uses both forms, picks their real head anchors and restores confi
       }),
     ).toBeVisible();
     await expect(
-      page.getByTestId(id === 'Sp2o' ? 'ground-art-mast' : 'ground-art-low'),
+      page.getByTestId(id === 'Sp3o' ? 'ground-art-mast' : 'ground-art-low'),
     ).toBeVisible();
   }
   await expect(map).toHaveAttribute(

@@ -1,3 +1,4 @@
+import { sample } from '../../src/simulation/geometry';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -31,6 +32,8 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
       'H-Gl3-W',
       'H-Gl4-O',
       'H-Gl4-W',
+      'H-Gl5-O',
+      'H-Gl5-W',
       'H-Strecke-O',
       'H-Strecke-W',
       'Ra-O',
@@ -47,8 +50,18 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
     expect(m.position.distance).toBeGreaterThan(0);
     expect(m.position.distance).toBeLessThan(edge.geometry.length);
   }
-  expect(stopBoard(network, 'g1', 1)!.position.distance).toBe(360);
-  expect(stopBoard(network, 'g1', -1)!.position.distance).toBe(260);
+  expect(
+    sample(
+      network.edges.g1.geometry,
+      stopBoard(network, 'g1', 1)!.position.distance,
+    ).x,
+  ).toBeCloseTo(660, 3);
+  expect(
+    sample(
+      network.edges.g1.geometry,
+      stopBoard(network, 'g1', -1)!.position.distance,
+    ).x,
+  ).toBeCloseTo(560, 3);
   expect(stopBoard(network, 'lead', 1, ['shuntLimit'])!.position.distance).toBe(
     100,
   );
@@ -59,7 +72,10 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
 
 it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen Meterwerten', () => {
   const s = createWorld();
-  expect(detectRoute(s, 'SpW')).toMatchObject({ edgeId: 'g1', distance: 360 });
+  expect(detectRoute(s, 'SpW')).toMatchObject({
+    edgeId: 'g1',
+    distance: stopBoard(s.network, 'g1', 1)!.position.distance,
+  });
   const sp = routeCatalog(s.network, 'Bw').find(
     (r) => r.signalId === 'SpDw' && r.edgeId === 'lead',
   )!;

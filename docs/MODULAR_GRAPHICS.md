@@ -120,3 +120,7 @@ Anforderungen an 3D-Modelle für die Karte:
 - Fahrzeuge mit glatter Bewegung bauen ihr Modell einmal und setzen Lage und Gierwinkel über `createGpuModel().place`.
 - Bäume sind GPU-Bildkarten je Vorlage, die sich zur Kamera aufrichten; sie werden immer in der Grundansicht gebacken.
 - Neue Objekte mit Höhe werden als Modelle gebaut, nicht als Rasterbild. Vorhandene Rasterbilder (Lok-Draufsichten, einige Industrieflächen) drehen nur flach mit.
+
+### Bewegliche Abteilwagen im GPU-Pfad
+
+Die festen Wagenflächen werden einmal ohne Türblätter und Speichen erzeugt. Türmodule und gemeinsame Speichen-Detailflächen erhalten nur bei geänderter Türstellung beziehungsweise Radphase neue Geometrie. `turnObject` versetzt die vorhandenen GPU-Modelle bei einer Fahrzeugdrehung; die Kamera verändert ausschließlich ihre gemeinsamen Ansichtsparameter. Beide Türseiten bleiben im Modell, ohne kameraseitige Rückflächenfilter oder Texturcache. Feste Anschriften und Türklassenzeichen sind `liveDecal`-Wandanschriften auf beiden Seiten. Bei einer Türbewegung ändern sich ihr lokaler Anker und ihre Wandnormale gemeinsam mit dem Türblatt.

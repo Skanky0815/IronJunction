@@ -4,7 +4,11 @@ import {
   coachCurveTrack,
 } from './asset-lab-coach-curve';
 import { Container } from 'pixi.js';
-import { createCompartmentCoach } from '../rendering/compartment-coach-drawing';
+import {
+  createAnimatedCompartmentCoach,
+  updateCoachMotion,
+} from '../rendering/compartment-coach-animation';
+import { coachPreviewMotion } from './asset-lab-coach-preview';
 import { COACH_LIVERIES } from '../rendering/compartment-coach-spec';
 import type { CoachLivery } from '../rendering/compartment-coach-spec';
 import { wagonClasses } from '../simulation/wagon-classes';
@@ -12,7 +16,7 @@ import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
-import type { LabAsset } from './asset-lab-state';
+import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
 export const compartmentCoachSetup = () =>
@@ -63,8 +67,30 @@ export function compartmentCoachDefaults(): LabAsset[] {
     })),
   );
 }
-export function drawLabCompartmentCoach(view: LabView, asset: LabAsset) {
-  if (restoreNature(view, asset)) return;
+export function drawLabCompartmentCoach(
+  view: LabView,
+  asset: LabAsset,
+  state: LabState,
+) {
+  if (restoreNature(view, asset)) {
+    updateCoachMotion(
+      view.hits.get(asset.id)!.children[1] as Container,
+      coachPreviewMotion(asset, state),
+    );
+    return;
+  }
+  const car = coachDrawing(view, asset);
+  car.position.set(asset.x, asset.y);
+  car.label = `vehicle:${asset.kind}:model`;
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  retainNature(view, asset, car);
+  updateCoachMotion(
+    car.children[1] as Container,
+    coachPreviewMotion(asset, state),
+  );
+}
+function coachDrawing(view: LabView, asset: LabAsset) {
   const side = asset.kind.startsWith('coach-side:'),
     variant = asset.kind.split(':')[1] as CoachLivery;
   const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
@@ -73,7 +99,7 @@ export function drawLabCompartmentCoach(view: LabView, asset: LabAsset) {
     coachCurveSetup() && asset.id.startsWith('K')
       ? coachCurveTrack(asset)
       : comparisonTrack(angle, side),
-    createCompartmentCoach(
+    createAnimatedCompartmentCoach(
       variant,
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
@@ -81,17 +107,13 @@ export function drawLabCompartmentCoach(view: LabView, asset: LabAsset) {
       wagonClasses.find((c) => c.key === variant)!.length,
     ),
   );
-  car.position.set(asset.x, asset.y);
-  car.label = `vehicle:${asset.kind}:model`;
-  view.cars.addChild(car);
-  view.hits.set(asset.id, car);
-  retainNature(view, asset, car);
+  return car;
 }
 export function describeCompartmentCoach() {
   if (!compartmentCoachSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
     'Abteilwagen · gemeinsamer Baukasten · Längen nach Fahrzeugkatalog · 3 Achsen · Oberlichtdach';
   document.querySelector('footer')!.textContent = coachCurveSetup()
-    ? 'K01 B3 · K02 C3 · K03 D3 · K04 AB3 · K05 BC3. Alle fünf Varianten in beiden Ausrichtungen vom geraden Gleis in den Bogen. Der reguläre Personenzug behält drei Wagen.'
-    : 'A C3 braun · B B3 grün · C D3 grau · D AB3 grün mit Zierlinien · E BC3 grün/braun. 01 schräg · 02 Seite. Gemeinsame Form als Spielvereinfachung; noch keine Bauartvermessung. Spielgrafik eingebaut; noch kein Push.';
+    ? 'K01 B3 · K02 C3 · K03 D3 · K04 AB3 · K05 BC3. Alle fünf Varianten in beiden Ausrichtungen vom geraden Gleis in den Bogen. Animationsregler: Radlauf oder Türen je Wagenseite; reine Lab-Vorschau.'
+    : 'A C3 braun · B B3 grün · C D3 grau · D AB3 grün mit Zierlinien · E BC3 grün/braun. 01 schräg · 02 Seite. Gemeinsame Form als Spielvereinfachung; noch keine Bauartvermessung. Animationsregler: Radlauf oder Türen je Wagenseite. Animationen vorerst nur im Lab.';
 }

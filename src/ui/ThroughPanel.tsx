@@ -223,7 +223,7 @@ export function ThroughPanel({
       <p className="subtle">
         Durchfahrten brauchen Fahrt zeigende Einfahr-, Ausfahr- und
         Blocksignale. Im manuellen Stellwerk stellst du die Fahrstraßen. Steht
-        kein Überholgleis frei, fährt der Güterzug über Gleis 1 und der
+        kein Überholgleis frei, fährt der Güterzug über Gleis 2 und der
         Schnellzug folgt ihm.
       </p>
     </div>

@@ -1,3 +1,4 @@
+import { platformStop } from '../simulation/station-stops';
 import { createWorld } from '../simulation/world';
 import { configurePassenger, PASSENGER_DWELL } from '../simulation/passenger';
 import { validateSave } from '../persistence/save';
@@ -13,13 +14,15 @@ export function compartmentCoachGameSetup(curve = false) {
         { edgeId: 'de', direction: 1 },
         { edgeId: 'saw', direction: 1 },
       ]
-    : [{ edgeId: 'g1', direction: 1 }];
-  train.head = curve ? s.network.edges.de.geometry.length + 42 : 350;
+    : [{ edgeId: 'g0', direction: 1 }];
+  train.head = curve
+    ? s.network.edges.de.geometry.length + 42
+    : platformStop(s.network, 1).distance - 10;
   train.status = 'Abteilwagen-Grafikabnahme';
   p.phase = curve ? 'arriving' : 'boarding';
   p.visit = 1;
   p.stops = curve ? 0 : 1;
-  p.dwellRemaining = curve ? 0 : PASSENGER_DWELL;
+  p.dwellRemaining = curve ? 0 : PASSENGER_DWELL / 2;
   s.vehicles['personenwagen-1'].facing = 1;
   s.vehicles['personenwagen-2'].facing = -1;
   s.vehicles['personenwagen-3'].facing = 1;

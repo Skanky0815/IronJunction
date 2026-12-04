@@ -17,8 +17,10 @@ it('stellt Bahnsteig- und Gruppenausfahrsignale beidseitig vor die Einmündungsw
   for (const [id, edgeId, direction, swId] of [
     ['Q', 'ab', -1, 'W01'],
     ['P', 'cd2', 1, 'W04'],
-    ['Q1', 'g1', -1, 'W01'],
-    ['P1', 'g1', 1, 'W04'],
+    ['Q2', 'g1', -1, 'W12'],
+    ['Q1', 'g0', -1, 'W12'],
+    ['P2', 'g1', 1, 'W13'],
+    ['P1', 'g0', 1, 'W13'],
   ] as const) {
     const sig = n.signals.find((sig) => sig.id === id)!,
       t = n.turnouts.find((t) => t.switchId === swId)!;
@@ -33,18 +35,18 @@ it('stellt Bahnsteig- und Gruppenausfahrsignale beidseitig vor die Einmündungsw
     expect(before).toBeGreaterThan(t.clearance[edgeId]);
   }
   expect(
-    n.signals.find((sig) => sig.id === 'Q1')!.position.distance,
+    n.signals.find((sig) => sig.id === 'Q2')!.position.distance,
   ).toBeLessThan(220);
   expect(
-    n.signals.find((sig) => sig.id === 'P1')!.position.distance,
+    n.signals.find((sig) => sig.id === 'P2')!.position.distance,
   ).toBeGreaterThan(400);
 });
 it.each([1, -1] as const)(
-  'gibt auf Gleis 1 nur das eigene Ausfahrsignal in Richtung %s frei und hält davor',
+  'gibt auf Gleis 2 nur das eigene Ausfahrsignal in Richtung %s frei und hält davor',
   (direction) => {
     const s = createWorld(),
       c = s.consists[0],
-      id = direction === 1 ? 'P1' : 'Q1';
+      id = direction === 1 ? 'P2' : 'Q2';
     s.interlockingMode = 'automatic';
     c.movementMode = 'train';
     c.path = [{ edgeId: 'g1', direction }];
@@ -100,8 +102,8 @@ it.each(['g2', 'g3', 'g4'] as const)(
       });
       expect(c.target).not.toBeNull();
       expect(signalAspect(s, direction === 1 ? 'P' : 'Q')).toBe('proceed');
-      expect(signalAspect(s, 'P1')).toBe('halt');
-      expect(signalAspect(s, 'Q1')).toBe('halt');
+      expect(signalAspect(s, 'P2')).toBe('halt');
+      expect(signalAspect(s, 'Q2')).toBe('halt');
       expect(validateSave(s)).toEqual(s);
     }
   },

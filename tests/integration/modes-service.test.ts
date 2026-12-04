@@ -75,7 +75,7 @@ describe('Rangier- und Zugfahrten', () => {
       distance: 150,
     });
     expect(s.consists[0].target).toBeNull();
-    expect(s.events.at(-1)?.message).toContain('Gleis 2');
+    expect(s.events.at(-1)?.message).toContain('Gleis 3');
     yard(s, 'g4');
     applyCommand(s, {
       type: 'move',
@@ -110,7 +110,9 @@ describe('Rangier- und Zugfahrten', () => {
       });
       expect(s.reservations).toHaveLength(1);
       expect(signalAspect(s, 'P')).toBe('halt');
-      expect(signalAspect(s, `Sp${edgeId.slice(1)}o`)).toBe('proceed');
+      expect(signalAspect(s, `Sp${Number(edgeId.slice(1)) + 1}o`)).toBe(
+        'proceed',
+      );
       expect(validateSave(s)).toEqual(s);
     },
   );

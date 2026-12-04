@@ -24,10 +24,11 @@ export function occupantsLabel(s: GameState, consistIds: string[]) {
   return [...new Set(consistIds)].map((id) => consistLabel(s, id)).join(', ');
 }
 const SHORT_TRACKS: Record<string, string> = {
-  g1: 'Gl1',
-  g2: 'Gl2',
-  g3: 'Gl3',
-  g4: 'Gl4',
+  g0: 'Gl1',
+  g1: 'Gl2',
+  g2: 'Gl3',
+  g3: 'Gl4',
+  g4: 'Gl5',
   lead: 'Strecke W',
   approachEast: 'Strecke O',
   east: 'Strecke O',

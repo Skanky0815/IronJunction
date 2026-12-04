@@ -64,6 +64,23 @@ legacy['east-none'] = [
   { passes: [...WEST_HEAD, 'g1', ...EAST_HEAD, ...EAST_LINE], stand: [] },
 ];
 
+for (const [key, moves] of Object.entries(legacy)) {
+  for (const move of moves) {
+    const main = key.startsWith('passenger') ? 'g0' : 'g1';
+    const passes = move.passes;
+    move.passes = passes.flatMap((edge) =>
+      edge === 'g1'
+        ? [
+            ...(passes.includes('west') ? ['g1w'] : []),
+            main,
+            ...(passes.includes('de') ? ['g1e'] : []),
+          ]
+        : [edge],
+    );
+    move.stand = move.stand.map((edge) => (edge === 'g1' ? main : edge));
+  }
+}
+
 function derived(): Record<string, Move[]> {
   const out: Record<string, Move[]> = {
     passengerWest: passengerMoves(network, 'westbound'),

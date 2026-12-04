@@ -129,7 +129,7 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     expect(c.head).toBeGreaterThan(230);
     expect(c.head - consistLength(s, c)).toBeLessThan(230);
     applyCommand(s, { type: 'switch', switchId: 'W01' });
-    expect(s.network.switches[0].active).toBe('g1');
+    expect(s.network.switches[0].active).toBe('g1w');
     while (
       c.head - consistLength(s, c) <
       230 + s.network.turnouts[0].clearance.ab + 0.1
@@ -154,14 +154,14 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',
-      edgeId: 'g1',
+      edgeId: 'g1w',
       distance: 4,
     });
     run(s);
     expect(s.reservations).toHaveLength(0);
     expect(switchLockReason(s, 'W01')).toContain('belegt');
     applyCommand(s, { type: 'switch', switchId: 'W01' });
-    expect(s.network.switches[0].active).toBe('g1');
+    expect(s.network.switches[0].active).toBe('g1w');
   });
   it('lehnt eine Gegenfahrt atomar ab und verändert den ersten Fahrweg nicht', () => {
     const s = opposing(),
@@ -264,11 +264,12 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     });
     const onG1 = () =>
       locate(s.network, s.consists[0].path, s.consists[0].head).edgeId === 'g1';
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 1200 && !onG1(); i++) {
       tick(s);
       if (onG1()) expect(s.consists[0].speed).toBeLessThanOrEqual(2 + 1e-9);
     }
     expect(onG1()).toBe(true);
+    expect(s.consists[0].speed).toBeLessThanOrEqual(2 + 1e-9);
     applyCommand(s, { type: 'stop', consistId: 'c1' });
     applyCommand(s, { type: 'pause' });
     const before = structuredClone(s);

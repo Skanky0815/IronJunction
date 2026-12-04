@@ -25,7 +25,8 @@ export function baggageWagon(): Vehicle {
 }
 
 export function exchangeBaggage(s: GameState, p: PassengerTraffic) {
-  const wagon = s.vehicles[PASSENGER_BAGGAGE];
+  const c = s.consists.find((c) => c.id === p.consistId)!;
+  const wagon = s.vehicles[c.vehicleIds[1]];
   const h = variantHash(`baggage-${p.visit}-${p.direction}`, s.seed, 'baggage');
   const unloaded = Math.min(wagon.load, 1 + Math.round(h * 2));
   const loaded = Math.min(

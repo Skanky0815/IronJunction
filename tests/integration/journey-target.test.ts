@@ -1,3 +1,4 @@
+import { stopBoard } from '../../src/simulation/stop-markers';
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
@@ -32,20 +33,20 @@ it('leitet Zielgleis und Halttafel aus dem laufenden Fahrauftrag ab und entfernt
     type: 'driveTo',
     consistId: c.id,
     edgeId: 'g1',
-    distance: 360,
+    distance: stopBoard(s.network, 'g1', 1)!.position.distance,
   });
   const target = journeyTarget(s, c)!;
   expect(target).toMatchObject({
     kind: 'journey',
     edgeId: 'g1',
-    distance: 360,
-    track: 'Gleis 1 · Durchfahrt',
-    marker: 'Halttafel Bahnsteig Gleis 1 · Richtung Ost',
+    distance: stopBoard(s.network, 'g1', 1)!.position.distance,
+    track: 'Gleis 2 · Durchfahrt',
+    marker: 'Halttafel Bahnsteig Gleis 2 · Richtung Ost',
     waitingSignal: null,
   });
-  expect(journeyTargetTitle(target)).toBe('Fahrtziel: Gleis 1 · Durchfahrt');
+  expect(journeyTargetTitle(target)).toBe('Fahrtziel: Gleis 2 · Durchfahrt');
   expect(journeyTargetDetail(target)).toBe(
-    'Halttafel Bahnsteig Gleis 1 · Richtung Ost',
+    'Halttafel Bahnsteig Gleis 2 · Richtung Ost',
   );
   expect(journeyTargetForSelection(s, c.vehicleIds[0])).toEqual(target);
   until(s, () => !c.journey);

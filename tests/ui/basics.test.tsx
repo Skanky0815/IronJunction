@@ -38,7 +38,7 @@ describe('Fahrzeuginspektor', () => {
       edgeId: 'g1',
       distance: 400,
     });
-    expect(target().textContent).toContain('Fahrtziel: Gleis 1 · Durchfahrt');
+    expect(target().textContent).toContain('Fahrtziel: Gleis 2 · Durchfahrt');
     expect(target().getAttribute('data-target-kind')).toBe('journey');
     game.run(6);
     expect(
@@ -115,7 +115,7 @@ describe('Optionen', () => {
       fireEvent.click(toggle);
       expect(toggle.getAttribute('aria-checked')).not.toBe(before);
       expect(screen.getByTestId('prepared-route').textContent).toContain(
-        'A/SpW – Gl1',
+        'A/SpW – Gl2',
       );
       fireEvent.click(toggle);
     }

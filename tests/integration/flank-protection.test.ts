@@ -15,18 +15,18 @@ it('sichert eine Fahrstraße mit Flankenschutz-Signalen und sperrt deren Fahrtst
   const route = s.preparedRoutes[0];
   expect(route.edgeId).toBe('g4');
   expect(route.reservation.flankSignals.map((f) => f.signalId).sort()).toEqual([
-    'Sp2w',
     'Sp3w',
+    'Sp4w',
   ]);
-  expect(signalFlankReason(s, 'Sp3w')).toContain('V-A');
-  applyCommand(s, { type: 'signal', signalId: 'Sp3w', enabled: false });
-  applyCommand(s, { type: 'signal', signalId: 'Sp3w', enabled: true });
+  expect(signalFlankReason(s, 'Sp4w')).toContain('V-A');
+  applyCommand(s, { type: 'signal', signalId: 'Sp4w', enabled: false });
+  applyCommand(s, { type: 'signal', signalId: 'Sp4w', enabled: true });
   expect(s.events.at(-1)?.message).toContain('Flankenschutz');
-  expect(s.network.signals.find((x) => x.id === 'Sp3w')!.enabled).toBe(false);
-  expect(signalAspect(s, 'Sp3w')).toBe('halt');
+  expect(s.network.signals.find((x) => x.id === 'Sp4w')!.enabled).toBe(false);
+  expect(signalAspect(s, 'Sp4w')).toBe('halt');
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   applyCommand(s, { type: 'releasePreparedRoute', routeId: route.id });
-  expect(signalFlankReason(s, 'Sp3w')).toBeNull();
+  expect(signalFlankReason(s, 'Sp4w')).toBeNull();
 });
 
 it('gibt den Flankenschutz erst nach Räumung der geschützten Weiche frei', () => {
@@ -44,18 +44,18 @@ it('gibt den Flankenschutz erst nach Räumung der geschützten Weiche frei', () 
     r()!
       .flankSignals.map((f) => f.signalId)
       .sort(),
-  ).toEqual(['Sp2w', 'Sp3w']);
+  ).toEqual(['Sp3w', 'Sp4w']);
   let releasedWhileProtectedSwitchLocked = false;
   for (let i = 0; i < 20000 && c.journey; i++) {
     tick(s);
     const current = r();
     if (!current) break;
     const w02 = current.switches.some((l) => l.switchId === 'W02');
-    const flank = current.flankSignals.some((f) => f.signalId === 'Sp2w');
+    const flank = current.flankSignals.some((f) => f.signalId === 'Sp3w');
     if (w02 && !flank) releasedWhileProtectedSwitchLocked = true;
   }
   expect(releasedWhileProtectedSwitchLocked).toBe(false);
-  expect(signalFlankReason(s, 'Sp2w')).toBeNull();
+  expect(signalFlankReason(s, 'Sp3w')).toBeNull();
 });
 
 it('weist eine Fahrstraße ab, deren Signal anderswo Flankenschutz leistet, ohne Weichen zu verstellen', () => {
@@ -71,7 +71,7 @@ it('weist eine Fahrstraße ab, deren Signal anderswo Flankenschutz leistet, ohne
   const points = s.network.switches.map((sw) => sw.active);
   applyCommand(s, {
     type: 'prepareRoute',
-    signalId: 'Sp3w',
+    signalId: 'Sp4w',
     edgeId: 'west',
     distance: 35,
   });

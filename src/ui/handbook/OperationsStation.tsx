@@ -5,8 +5,9 @@ export function StationSection() {
     <Section title="Bahnhof Falkenried" open>
       <ul>
         <li>
-          <b>Gleis 1</b> ist die gerade Durchfahrt mit Bahnsteig,{' '}
-          <b>Gleis 2–4</b> (Übergabe I–III) liegen daneben und sind an beiden
+          <b>Gleis 1</b> ist das südliche Bahnsteiggleis. <b>Gleis 2</b> ist die
+          gerade Durchfahrt; der Bahnsteig liegt zwischen beiden Gleisen.{' '}
+          <b>Gleis 3–5</b> (Übergabe I–III) liegen daneben und sind an beiden
           Enden über Gleisharfen angebunden.
         </li>
         <li>

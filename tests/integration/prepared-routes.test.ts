@@ -29,7 +29,7 @@ it('bereitet ohne Lokauftrag eine Signal-Gleis-Fahrstraße vor und verriegelt de
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(signalAspect(s, 'A')).toBe('halt');
   applyCommand(s, { type: 'switch', switchId: 'W01' });
-  expect(s.network.switches[0].active).toBe('g1');
+  expect(s.network.switches[0].active).toBe('g1w');
   for (let i = 0; i < 100; i++) tick(s);
   expect(c.head).toBe(160);
   expect(validateSave(s)).toEqual(s);
@@ -113,7 +113,7 @@ it('stellt automatisch unter Sperrprüfung, rollt bei belegtem Ziel alle Weichen
     distance: 400,
   });
   expect(s.preparedRoutes).toHaveLength(0);
-  expect(s.events.at(-1)?.message).toContain('Gleis 2');
+  expect(s.events.at(-1)?.message).toContain('Gleis 3');
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, {
@@ -162,7 +162,7 @@ it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranf
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'V',
-    edgeId: 'g1',
+    edgeId: 'g0',
     distance: 300,
   });
   expect(s.preparedRoutes).toHaveLength(1);

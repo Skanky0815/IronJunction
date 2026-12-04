@@ -99,16 +99,16 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
     distance: 200,
   });
   until(s, () => c.target === null);
-  expect(c.signalWait?.signalId).toBe('P1');
+  expect(c.signalWait?.signalId).toBe('P2');
   expect(c.journey?.edgeId).toBe('east');
   expect(validateSave(s)).toEqual(s);
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P1' });
-  expect(s.preparedRoutes.find((p) => p.signalId === 'P1')).toMatchObject({
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P2' });
+  expect(s.preparedRoutes.find((p) => p.signalId === 'P2')).toMatchObject({
     edgeId: 'de',
   });
   for (const id of ['W05', 'W06']) expect(switchLockReason(s, id)).toBeNull();
-  applyCommand(s, { type: 'signal', signalId: 'Sp1o', enabled: true });
-  applyCommand(s, { type: 'signal', signalId: 'P1', enabled: true });
+  applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
+  applyCommand(s, { type: 'signal', signalId: 'P2', enabled: true });
   until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
   expect(c.journey?.edgeId).toBe('east');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
@@ -118,9 +118,9 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
 });
 it('weist unterbrochene oder belegte Fahrwege atomar ab und verstellt auch im Automatikmodus keine Weiche', () => {
   const s = createWorld();
-  expect(detectRoute(s, 'Sp2w')).toBeNull();
+  expect(detectRoute(s, 'Sp3w')).toBeNull();
   const points = s.network.switches.map((sw) => sw.active);
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'Sp2w' });
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'Sp3w' });
   expect(s.preparedRoutes).toHaveLength(0);
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
@@ -128,15 +128,15 @@ it('weist unterbrochene oder belegte Fahrwege atomar ab und verstellt auch im Au
   expect(s.preparedRoutes[0].edgeId).toBe('g1');
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
 });
-it('gibt bei gesperrtem A–Gl4 auch den zugehörigen Signalhebel SpW frei und leitet das Fahrtbild ab', () => {
+it('gibt bei gesperrtem A–Gl5 auch den zugehörigen Signalhebel SpW frei und leitet das Fahrtbild ab', () => {
   const s = createWorld();
   yard(s, 'g4');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   expect(s.preparedRoutes[0].edgeId).toBe('g4');
   expect(signalHasRoute(s, 'SpW')).toBe(true);
   expect(signalAspect(s, 'SpW')).toBe('halt');
-  expect(signalHasRoute(s, 'Sp3w')).toBe(false);
-  expect(signalHasRoute(s, 'Q1')).toBe(false);
+  expect(signalHasRoute(s, 'Sp4w')).toBe(false);
+  expect(signalHasRoute(s, 'Q2')).toBe(false);
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(signalAspect(s, 'A')).toBe('halt');
@@ -148,7 +148,7 @@ it('gibt bei gesperrtem A–Gl4 auch den zugehörigen Signalhebel SpW frei und l
   expect(signalAspect(s, 'SpW')).toBe('halt');
 });
 
-it('übernimmt A–Gl4 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
+it('übernimmt A–Gl5 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
   const s = createWorld(),
     c = s.consists[0];
   yard(s, 'g4');
@@ -216,10 +216,10 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .filter((r) => r.signalId === 'A')
       .map((r) => r.edgeId)
       .sort(),
-  ).toEqual(['g1', 'g2', 'g3', 'g4']);
+  ).toEqual(['g0', 'g1', 'g2', 'g3', 'g4']);
   expect(
     before.filter((r) => r.signalId === 'A').map((r) => r.partnerSignalId),
-  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW']);
+  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW', 'SpW']);
   expect(before.some((r) => r.signalId === 'SpW')).toBe(false);
   expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
   for (const row of before) {

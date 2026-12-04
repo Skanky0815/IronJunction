@@ -1,8 +1,9 @@
 export const trackNameplates = [
-  { id: 'g4', text: 'Gl4 · Übergabe III', x: 660, y: 326, group: 'harp' },
-  { id: 'g3', text: 'Gl3 · Übergabe II', x: 660, y: 334.5, group: 'harp' },
-  { id: 'g2', text: 'Gl2 · Übergabe I', x: 660, y: 339.5, group: 'harp' },
-  { id: 'g1', text: 'Gl1 · Durchfahrt', x: 660, y: 356, group: 'harp' },
+  { id: 'g4', text: 'Gl5 · Übergabe III', x: 660, y: 326, group: 'harp' },
+  { id: 'g3', text: 'Gl4 · Übergabe II', x: 660, y: 334.5, group: 'harp' },
+  { id: 'g2', text: 'Gl3 · Übergabe I', x: 660, y: 339.5, group: 'harp' },
+  { id: 'g1', text: 'Gl2 · Durchfahrt', x: 660, y: 356, group: 'harp' },
+  { id: 'g0', text: 'Gl1 · Bahnsteig', x: 660, y: 364, group: 'harp' },
   { id: 'depot', text: 'Bw · Zufahrt', x: -265, y: 476, group: 'depot' },
   {
     id: 'shed',

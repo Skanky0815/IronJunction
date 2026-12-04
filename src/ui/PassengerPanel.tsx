@@ -11,7 +11,6 @@ import { trainLabel } from '../simulation/train-numbers';
 import {
   serviceLines,
   serviceLocomotiveShort,
-  serviceTrain,
 } from '../simulation/train-services';
 import { useState } from 'react';
 import { locomotiveShort } from '../simulation/locomotive-classes';
@@ -121,7 +120,9 @@ function PassengerStatus({
   state: GameState;
   p: PassengerTraffic;
 }) {
-  const train = trainLabel(serviceTrain(state, 'passenger'));
+  const train = trainLabel(
+    state.consists.find((c) => c.id === p.consistId)?.train,
+  );
   return (
     <div className="order-status" role="status">
       <span>
@@ -181,9 +182,7 @@ function ShowT11Button({
       className="secondary full"
       disabled={!!c?.offstage}
       onClick={() => {
-        const pose = vehiclePoses(state).find(
-          (p) => p.id === state.passenger?.locomotiveId,
-        );
+        const pose = vehiclePoses(state).find((p) => p.id === c?.vehicleIds[0]);
         if (pose) controls.current?.focus(pose);
       }}
     >
@@ -257,16 +256,17 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
     <div className="panel-content">
       <span className="type-pill">PERSONENVERKEHR · WESTHAFEN ↔ LINDENAU</span>
       <h2>Personenzug mit {serviceLocomotiveShort(state, 'passenger')}</h2>
-      <p className="panel-description">
-        Personenzüge mit einem Pw3 hinter der Lok und drei Abteilwagen halten
-        regelmäßig am Bahnsteig. Nach zwei Betriebsminuten für Fahrgastwechsel
-        und Gepäckwechsel fahren sie weiter. Züge nach Westhafen tragen gerade,
-        Züge nach Lindenau ungerade Nummern.
-      </p>
+      <PassengerDescription />
       {!p ? (
         <NoPassengerService command={command} />
       ) : (
         <ActivePassenger {...{ state, command, controls, p }} />
+      )}
+      {state.counterPassenger && (
+        <CounterPassenger
+          {...{ state, command, controls }}
+          p={state.counterPassenger}
+        />
       )}
       <p className="subtle">
         Zugfahrten beachten Haupt- und Gleissperrsignale. Im manuellen Stellwerk
@@ -274,5 +274,36 @@ export function PassengerPanel({ state, command, controls }: PanelProps) {
         automatisch weiter. Ein belegter Fahrweg bleibt gesperrt.
       </p>
     </div>
+  );
+}
+
+function CounterPassenger({
+  state,
+  command,
+  controls,
+  p,
+}: PanelProps & { p: PassengerTraffic }) {
+  const c = state.consists.find((c) => c.id === p.consistId);
+  return (
+    <section>
+      <h3>Kreuzungspersonenzug · Gleis 2</h3>
+      <PassengerStatus state={state} p={p} />
+      {state.interlockingMode === 'manual' && c && (
+        <ManualDriverRoute state={state} c={c} command={command} />
+      )}
+      <ShowT11Button state={state} c={c} controls={controls} />
+    </section>
+  );
+}
+
+function PassengerDescription() {
+  return (
+    <p className="panel-description">
+      Personenzüge mit einem Pw3 hinter der Lok und vier Abteilwagen halten
+      regelmäßig an Gleis 1. Gegen 10:20 und 16:20 Uhr kreuzt ein zweiter
+      Personenzug auf Gleis 2. Die Züge warten aufeinander. Nach zwei
+      Betriebsminuten für Fahrgastwechsel und Gepäckwechsel fahren sie weiter.
+      Züge nach Westhafen tragen gerade, Züge nach Lindenau ungerade Nummern.
+    </p>
   );
 }

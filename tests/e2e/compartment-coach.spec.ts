@@ -61,3 +61,28 @@ test('all five compartment coaches can be selected and turned in the common curv
   ).toBeNull();
   expect(errors).toEqual([]);
 });
+
+test('compartment door and wheel controls redraw the shared model without saving the game', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/asset-lab.html?setup=abteilwagen');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  await page.locator('#placed-assets').selectOption('C02');
+  const canvas = page.locator('#viewport canvas');
+  await page.locator('#preview-state').selectOption('doorOpen');
+  await page.locator('#time').fill('0');
+  const closed = await canvas.screenshot();
+  await page.locator('#time').fill('2.5');
+  expect((await canvas.screenshot()).equals(closed)).toBe(false);
+  await page.locator('#preview-state').selectOption('rolling');
+  await page.locator('#time').fill('0');
+  const wheels = await canvas.screenshot();
+  await page.locator('#time').fill('0.2');
+  expect((await canvas.screenshot()).equals(wheels)).toBe(false);
+  expect(
+    await page.evaluate(() => localStorage.getItem('rail-and-freight-save')),
+  ).toBeNull();
+  expect(errors).toEqual([]);
+});

@@ -2,7 +2,7 @@ import { interlockingFocusPoint } from '../../src/rendering/interlocking-buildin
 import { createWorld } from '../../src/simulation/world';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { dispatch, ready, selectVehicle, T3, mapXY } from './helpers';
+import { dispatch, ready, selectVehicle, T3, mapXY, syncView } from './helpers';
 
 function cameraOf(page: Page) {
   return page
@@ -39,6 +39,7 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
   await expect.poll(() => cameraOf(page)).not.toEqual(camera);
   const fo = createWorld().network.interlockings.find((b) => b.id === 'Fo')!;
   const box = (await map.boundingBox())!;
+  await syncView(page);
   const target = interlockingFocusPoint(fo);
   const [fx, fy] = await mapXY(page, target.x, target.y);
   const [w, h] = await map.evaluate((el) => [el.clientWidth, el.clientHeight]);

@@ -41,7 +41,7 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   expect(blockState(s, block)).toBe('occupied');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   expect(s.preparedRoutes).toHaveLength(1);
-  expect(s.events.at(-1)?.message).toContain('Gleis 2');
+  expect(s.events.at(-1)?.message).toContain('Gleis 3');
   expect(s.events.at(-1)?.message).toContain('Hinweis');
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   expect(signalAspect(s, 'A')).toBe('halt');

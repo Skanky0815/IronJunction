@@ -12,8 +12,8 @@ export type CatalogRoute = ReturnType<typeof routeCatalog>[number];
 type DetectedRoute = ReturnType<typeof detectedRoutes>[number];
 
 export const shortTrack = (id: string) =>
-  /^g[1-4]$/.test(id)
-    ? `Gl${id.slice(1)}`
+  /^g[0-4]$/.test(id)
+    ? `Gl${Number(id.slice(1)) + 1}`
     : ({
         lead: 'West',
         approachEast: 'Ost',

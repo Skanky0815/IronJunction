@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { geometryIssues } from '../../src/simulation/trackwork';
+import { routeTo } from '../../src/simulation/track';
+import { platformStop } from '../../src/simulation/station-stops';
+import { stationForSignal } from '../../src/simulation/interlocking-system';
+import { sample } from '../../src/simulation/geometry';
+
+describe('Südliches Bahnsteiggleis', () => {
+  it('branches right behind W01 without a crossing or invalid rail geometry', () => {
+    const n = createWorld().network;
+    expect(geometryIssues(n)).toEqual([]);
+    expect(n.crossings).toEqual([]);
+    expect(n.switches.find((w) => w.id === 'W01')!.branches).toContain('g1w');
+    expect(n.switches.find((w) => w.id === 'W12')!.stem).toBe('g1w');
+    const lower = sample(n.edges.g0.geometry, 150);
+    expect(lower.y).toBeCloseTo(358);
+    expect(sample(n.edges.g1.geometry, 150).y).toBeCloseTo(350);
+  });
+
+  it.each(['g0', 'g1'])(
+    'has routes and separate main/shunting signal stations at both ends of %s',
+    (edgeId) => {
+      const n = createWorld().network;
+      for (const direction of [1, -1] as const) {
+        const start =
+          direction === 1
+            ? { edgeId: 'west', direction, distance: 170 }
+            : { edgeId: 'de', direction, distance: 80 };
+        const stop = platformStop(n, direction, edgeId);
+        const route = routeTo(n, start, stop.edgeId, stop.distance, true)!;
+        expect(route).not.toBeNull();
+        expect(route.legs.at(-1)!.edgeId).toBe(edgeId);
+        const number = edgeId === 'g0' ? 1 : 2;
+        const main = `${direction === 1 ? 'P' : 'Q'}${number}`;
+        const ground = `Sp${number}${direction === 1 ? 'o' : 'w'}`;
+        expect(stationForSignal(n, main)?.shuntSignalIds).toContain(ground);
+        expect(n.signals.find((s) => s.id === main)!.position.edgeId).toBe(
+          edgeId,
+        );
+      }
+      expect(new Set(n.signals.map((s) => s.id)).size).toBe(n.signals.length);
+      expect(new Set(n.stopMarkers.map((s) => s.id)).size).toBe(
+        n.stopMarkers.length,
+      );
+    },
+  );
+});

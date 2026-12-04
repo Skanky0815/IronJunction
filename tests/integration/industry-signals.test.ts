@@ -59,7 +59,7 @@ it.each(['saw', 'mine'])(
     expect(signalAspect(s, 'SpI')).toBe('halt');
     applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
     expect(signalAspect(s, 'SpI')).toBe('proceed');
-    for (const id of ['P', 'P1', 'F', 'N'])
+    for (const id of ['P', 'P2', 'F', 'N'])
       expect(signalAspect(s, id)).toBe('halt');
     expect(validateSave(s)).toEqual(s);
     for (let i = 0; i < 6000 && c.journey; i++) tick(s);

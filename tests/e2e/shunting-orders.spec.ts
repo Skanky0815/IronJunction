@@ -20,7 +20,7 @@ test('clicking a wagon and a track on the map adds coupling and drive steps', as
   await expect(steps.locator('li').first()).toContainText(
     'Ankuppeln Om 41201 – Om 41203',
   );
-  await expect(steps.locator('li').nth(1)).toContainText('Fahren zu Gleis 1');
+  await expect(steps.locator('li').nth(1)).toContainText('Fahren zu Gleis 2');
   await page.keyboard.press('Escape');
   await expect(page.locator('.map-instruction')).toContainText(
     'Karte erkunden',

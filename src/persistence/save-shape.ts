@@ -1,3 +1,4 @@
+import { counterWagons } from '../simulation/passenger-crossings';
 import type { GameState, RouteReservation, Vehicle } from '../shared/types';
 import {
   createWorld,
@@ -77,10 +78,7 @@ function knownFleet(s: GameState, base: GameState) {
       Object.assign(knownVehicles, visitingFleet(base.vehicles, i));
     addLocomotive(knownVehicles, s, base, s.freight, serviceLines.freight);
   }
-  if (s.passenger) {
-    Object.assign(knownVehicles, passengerFleet(base.vehicles));
-    addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
-  }
+  knownPassengerFleet(knownVehicles, s, base);
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
     Object.assign(knownVehicles, throughFleet(service));
@@ -92,6 +90,27 @@ function knownFleet(s: GameState, base: GameState) {
       knownVehicles[v.id] = v;
     }
   return knownVehicles;
+}
+
+function knownPassengerFleet(
+  knownVehicles: Record<string, Vehicle>,
+  s: GameState,
+  base: GameState,
+) {
+  if (s.passenger) {
+    Object.assign(knownVehicles, passengerFleet(base.vehicles));
+    addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
+    if (s.counterPassenger) {
+      Object.assign(knownVehicles, counterWagons(base.vehicles, s.seed));
+      addLocomotive(
+        knownVehicles,
+        s,
+        base,
+        s.counterPassenger,
+        serviceLines.passenger,
+      );
+    }
+  }
 }
 
 export function createSaveContext(value: unknown): SaveContext {
