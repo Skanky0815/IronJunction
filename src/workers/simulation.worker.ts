@@ -3,15 +3,19 @@ import { applyCommand, FIXED_DT, tick } from '../simulation/engine';
 import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
+import { snapshotGate } from './snapshot-gate';
 let state = createWorld();
-const publish = (requestId?: number) =>
+const gate = snapshotGate((requestId) =>
   self.postMessage({
     type: 'snapshot',
     state,
     requestId,
-  } satisfies WorkerResponse);
+  } satisfies WorkerResponse),
+);
+const publish = (requestId?: number) => gate.publish(requestId);
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
+  if (request.type === 'ack') return gate.acknowledge();
   const requestId = request.type === 'load' ? request.requestId : undefined;
   try {
     if (request.type === 'command') applyCommand(state, request.command);

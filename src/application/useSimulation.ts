@@ -15,8 +15,9 @@ function startWorker(
     { type: 'module' },
   );
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
-    if (e.data.type === 'snapshot') onState(e.data.state);
-    else onError(e.data.message);
+    if (e.data.type !== 'snapshot') return onError(e.data.message);
+    onState(e.data.state);
+    w.postMessage({ type: 'ack' } satisfies WorkerRequest);
   };
   w.onerror = () =>
     onError('Simulation konnte nicht gestartet werden. Bitte Seite neu laden.');

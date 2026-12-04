@@ -70,7 +70,8 @@ export type WorkerRequest =
   | { type: 'command'; command: Command }
   | { type: 'load'; state: unknown; requestId?: number }
   | { type: 'start'; fixedTimetable: boolean }
-  | { type: 'snapshot' };
+  | { type: 'snapshot' }
+  | { type: 'ack' };
 export type WorkerResponse =
   | { type: 'snapshot'; state: GameState; requestId?: number }
   | { type: 'error'; message: string; requestId?: number };
