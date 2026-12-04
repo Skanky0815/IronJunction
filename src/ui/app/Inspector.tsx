@@ -1,15 +1,11 @@
 import { ArrowRight, Factory } from 'lucide-react';
 import type { AppCtx } from './derive';
-import { FleetList } from './FleetList';
 import { SelectionPanel } from './SelectionPanel';
 
-function PanelHeading({ ctx }: { ctx: AppCtx }) {
-  const { tab } = ctx.ui.nav;
+function PanelHeading() {
   return (
     <div className="panel-heading">
-      <span className="eyebrow">
-        {tab === 'fahrzeuge' ? 'FAHRZEUGVERWALTUNG' : 'BETRIEBSLEITSTELLE'}
-      </span>
+      <span className="eyebrow">BETRIEBSLEITSTELLE</span>
       <span className="panel-status">
         <span />
         ONLINE
@@ -18,20 +14,11 @@ function PanelHeading({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function InspectorContent({ ctx }: { ctx: AppCtx }) {
-  const { tab } = ctx.ui.nav;
-  return tab === 'fahrzeuge' ? (
-    <FleetList ctx={ctx} />
-  ) : (
-    <SelectionPanel ctx={ctx} />
-  );
-}
-
 export function Inspector({ ctx }: { ctx: AppCtx }) {
   return (
     <aside className="inspector">
-      <PanelHeading ctx={ctx} />
-      <InspectorContent ctx={ctx} />
+      <PanelHeading />
+      <SelectionPanel ctx={ctx} />
       <div className="panel-footer">
         <Factory size={15} />
         <span>Einzelwagenverkehr beginnt hier.</span>

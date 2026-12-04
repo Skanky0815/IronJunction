@@ -5,8 +5,8 @@ import { useHeldShift } from '../keyboard/useHeldShift';
 import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
-export type InspectorTab = 'betrieb' | 'fahrzeuge';
-export type ServiceDialog = 'timetable' | 'orders' | 'cashbook' | null;
+export type ServiceDialog =
+  'timetable' | 'orders' | 'cashbook' | 'transfers' | null;
 export type MapMode = 'select' | 'route' | 'pick';
 export type MapPicker = { pick: (p: MapPick) => void } | null;
 export type TrafficTab = 'freight' | 'passenger' | 'through';
@@ -58,7 +58,6 @@ function useNavigation() {
     }),
     [mode, setMode] = useState<MapMode>('select'),
     [picker, setPicker] = useState<MapPicker>(null),
-    [tab, setTab] = useState<InspectorTab>('betrieb'),
     [trafficTab, setTrafficTab] = useState<TrafficTab>('freight'),
     [ordersTab, setOrdersTab] = useState<OrdersTab>('transports');
   return {
@@ -68,8 +67,6 @@ function useNavigation() {
     setMode,
     picker,
     setPicker,
-    tab,
-    setTab,
     trafficTab,
     setTrafficTab,
     ordersTab,
@@ -126,7 +123,6 @@ export function useAppUi() {
     panels.setIndustryDialog(null);
     nav.setSelection(s);
     nav.setMode('select');
-    nav.setTab('betrieb');
   };
   const notify = (message: string) => {
     panels.setToast(message);

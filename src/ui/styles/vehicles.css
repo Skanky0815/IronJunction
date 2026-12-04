@@ -86,44 +86,6 @@
   border-bottom: 1px dashed var(--green-200);
   padding: 2px;
 }
-.fleet-list {
-  display: flex;
-  flex-direction: column;
-}
-.fleet-list > button {
-  width: 100%;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  justify-content: flex-start;
-}
-.fleet-list > button > span:nth-child(2) {
-  flex: 1;
-}
-.fleet-list b {
-  display: block;
-  font-size: var(--fs-md);
-  font-weight: 550;
-}
-.fleet-list small {
-  display: block;
-  margin-top: 5px;
-  font-size: var(--fs-xs);
-  color: var(--text-soft);
-}
-.fleet-icon {
-  width: 35px;
-  height: 35px;
-  background: var(--surface-4);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  color: var(--text-soft);
-}
-.fleet-icon.locomotive {
-  background: var(--rust-100);
-  color: var(--copper-600);
-}
 .event-light {
   width: 4px;
   height: 4px;

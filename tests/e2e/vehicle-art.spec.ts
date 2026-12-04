@@ -30,7 +30,8 @@ test('vehicle artwork is clickable and survives a save reload', async ({
   await page.mouse.up();
   for (let i = 0; i < 9; i++)
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.keyboard.press('n');
+  await expect(page.locator('.inspector')).toBeVisible();
   [scale, tx, ty] = await Promise.all(await camera());
   await page.mouse.click(
     box.x + tx + 228.5 * scale,

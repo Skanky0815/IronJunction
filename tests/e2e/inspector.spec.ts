@@ -53,7 +53,7 @@ test('the side bar disappears without a selection and the map takes its place (#
     .toBe(true);
   await point(page, 560, 350);
   await expect(inspector).toHaveCount(0);
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
+  await page.keyboard.press('n');
   await expect(inspector).toBeVisible();
 });
 

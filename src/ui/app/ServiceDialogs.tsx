@@ -31,7 +31,12 @@ function closingCtx(ctx: AppCtx): AppCtx {
 
 export function ServiceDialogs({ ctx }: { ctx: AppCtx }) {
   const { serviceDialog, setServiceDialog } = ctx.ui.panels;
-  if (!serviceDialog || serviceDialog === 'cashbook') return null;
+  if (
+    !serviceDialog ||
+    serviceDialog === 'cashbook' ||
+    serviceDialog === 'transfers'
+  )
+    return null;
   const inner = closingCtx(ctx);
   const timetable = serviceDialog === 'timetable';
   return (

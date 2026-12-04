@@ -129,10 +129,7 @@ describe('Tastatur', () => {
       'Y',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Optionen schließen' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Fahrzeuge 7' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /Tenderlok T 3.*6101/ }),
-    );
+    press('n');
     press('t');
     expect(modeButton('Rangierfahrt').getAttribute('aria-pressed')).toBe(
       'true',

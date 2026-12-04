@@ -82,8 +82,10 @@ describe('Personenzug einrichten', () => {
     expect(interval().value).toBe('900');
     fireEvent.change(interval(), { target: { value: '600' } });
     expect(game.latest.state.passenger?.interval).toBe(600);
-    click('Fahrzeuge 12');
-    click(/Tenderlok T 11.*K\.P\.E\.V\. T 11/);
+    game.select({
+      kind: 'vehicle',
+      id: game.latest.state.passenger!.locomotiveId,
+    });
     expect(
       screen.getByRole('heading', { name: 'Tenderlok T 11' }),
     ).toBeTruthy();
@@ -243,18 +245,18 @@ describe('Hauptnavigation', () => {
       'Stellwerke',
       'Betriebe',
       'Kasse 25.000 M',
-      'Fahrzeuge 7',
+      'Übergaben',
     ]);
     expect(
       screen.getByLabelText('Betriebsstelle Falkenried').textContent,
     ).toContain('Rangierbahnhof');
     const current = () => nav.querySelectorAll('[aria-current="page"]');
-    expect(current()[0].textContent).toMatch(/Fahrzeuge/);
+    expect(current()).toHaveLength(0);
     for (const [name, expected] of [
       ['Stellwerke', 'Stellwerke'],
       ['Aufträge', 'Aufträge'],
       ['Fahrplan', 'Fahrplan'],
-      ['Fahrzeuge 7', 'Fahrzeuge'],
+      ['Übergaben', 'Übergaben'],
     ]) {
       fireEvent.click(within(nav).getByRole('button', { name }));
       expect(current()).toHaveLength(1);

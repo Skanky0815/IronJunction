@@ -8,10 +8,10 @@ import {
   Truck,
   Factory,
   Wallet,
+  ArrowLeftRight,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
-import type { InspectorTab } from './useAppUi';
 import { HeaderOperations } from './HeaderOperations';
 import { SCENE } from './scene';
 import { useShortcut } from '../keyboard/useShortcut';
@@ -25,7 +25,6 @@ function Brand({ ctx }: { ctx: AppCtx }) {
       aria-label="Rail and Freight Startansicht"
       onClick={(e) => {
         e.preventDefault();
-        ctx.ui.nav.setTab('betrieb');
         ctx.controls.current?.fit();
       }}
     >
@@ -49,22 +48,20 @@ function SceneName() {
 }
 
 type NavItem =
-  'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe' | 'fahrzeuge';
+  'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe' | 'uebergaben';
 
 const DIALOG_NAV = {
   timetable: 'fahrplan',
   orders: 'auftraege',
   cashbook: 'kasse',
+  transfers: 'uebergaben',
 } as const;
 
 function activeNav(ctx: AppCtx): NavItem | null {
-  const { tab, selection } = ctx.ui.nav;
   const dialog = ctx.ui.panels.serviceDialog;
   if (dialog) return DIALOG_NAV[dialog];
   if (ctx.ui.panels.industryDialog) return 'betriebe';
-  if (tab !== 'betrieb') return tab;
-  if (selection?.kind === 'interlocking') return 'stellwerke';
-  return selection?.kind === 'vehicle' ? 'fahrzeuge' : null;
+  return ctx.ui.nav.selection?.kind === 'interlocking' ? 'stellwerke' : null;
 }
 
 function navClass(ctx: AppCtx, item: NavItem, primary = false) {
@@ -74,31 +71,11 @@ function navClass(ctx: AppCtx, item: NavItem, primary = false) {
     .join(' ');
 }
 
-function TabButton({
-  ctx,
-  tab,
-  primary = false,
-  children,
-}: {
-  ctx: AppCtx;
-  tab: Exclude<InspectorTab, 'betrieb'>;
-  primary?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      className={navClass(ctx, tab, primary)}
-      aria-current={activeNav(ctx) === tab ? 'page' : undefined}
-      onClick={() => {
-        ctx.ui.panels.setServiceDialog(null);
-        ctx.ui.panels.setIndustryDialog(null);
-        ctx.ui.nav.setTab(tab);
-      }}
-    >
-      {children}
-    </button>
-  );
-}
+const DIALOG_OF = {
+  fahrplan: 'timetable',
+  auftraege: 'orders',
+  uebergaben: 'transfers',
+} as const;
 
 function DialogButton({
   ctx,
@@ -106,14 +83,14 @@ function DialogButton({
   children,
 }: {
   ctx: AppCtx;
-  item: 'fahrplan' | 'auftraege';
+  item: 'fahrplan' | 'auftraege' | 'uebergaben';
   children: ReactNode;
 }) {
-  const dialog = item === 'fahrplan' ? 'timetable' : 'orders';
+  const dialog = DIALOG_OF[item];
   const open = ctx.ui.panels.serviceDialog === dialog;
   return (
     <button
-      className={navClass(ctx, item, true)}
+      className={navClass(ctx, item, item !== 'uebergaben')}
       aria-current={open ? 'page' : undefined}
       aria-haspopup="dialog"
       onClick={() => {
@@ -185,13 +162,10 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
       <InterlockingTab ctx={ctx} />
       <IndustriesTab ctx={ctx} />
       <CashbookButton ctx={ctx} />
-      <TabButton ctx={ctx} tab="fahrzeuge">
-        <TrainFront size={15} />
-        Fahrzeuge{' '}
-        <span className="nav-count">
-          {Object.keys(ctx.state.vehicles).length}
-        </span>
-      </TabButton>
+      <DialogButton ctx={ctx} item="uebergaben">
+        <ArrowLeftRight size={15} />
+        Übergaben
+      </DialogButton>
     </nav>
   );
 }

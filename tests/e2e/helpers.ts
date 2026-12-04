@@ -105,14 +105,20 @@ export async function openSignalA(page: Page) {
     .click();
 }
 
-export async function selectVehicle(page: Page, name: string, count = 7) {
-  await page
-    .getByRole('button', { name: `Fahrzeuge ${count}`, exact: true })
-    .click();
-  await page.getByRole('button', { name, exact: true }).click();
+export async function selectVehicle(page: Page, number: string) {
+  const inspector = page.locator('.inspector');
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('n');
+    if (
+      (await inspector.count()) &&
+      (await inspector.textContent())?.includes(number)
+    )
+      return;
+  }
+  await expect(inspector).toContainText(number);
 }
 
-export const T3 = 'Tenderlok T 3 K.P.E.V. T 3 · 6101';
+export const T3 = 'K.P.E.V. T 3 · 6101';
 
 const scenarioModuleUrl = (
   globalThis as { process?: { env: Record<string, string> } }

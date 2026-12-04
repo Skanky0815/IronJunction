@@ -56,10 +56,10 @@ describe('Lokdienst im Inspektor', () => {
 
 describe('Fahrplan und Zugmeldebuch', () => {
   it('requests the transfer train once', () => {
-    renderShell();
+    const game = renderShell();
     openTimetable();
     click('Übergabezug G 8.1 anfordern');
-    expect(button('Fahrzeuge 14')).toBeTruthy();
+    expect(Object.keys(game.latest.state.vehicles)).toHaveLength(14);
     expect(
       screen.queryByRole('button', { name: 'Übergabezug G 8.1 anfordern' }),
     ).toBeNull();
@@ -85,7 +85,7 @@ describe('Fahrplan und Zugmeldebuch', () => {
   });
 
   it('chooses and changes the passenger locomotive', () => {
-    renderShell();
+    const game = renderShell();
     openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
     const choice = () =>
@@ -96,8 +96,11 @@ describe('Fahrplan und Zugmeldebuch', () => {
     fireEvent.change(choice(), { target: { value: 'Preußische T 9.3' } });
     click('Lok übernehmen');
     expect(choice().value).toBe('Preußische T 9.3');
-    click('Fahrzeuge 12');
-    expect(button(/T 9\.3.*7201/)).toBeTruthy();
+    expect(
+      Object.values(game.latest.state.vehicles).some((v) =>
+        /T 9\.3 · 7201/.test(v.number),
+      ),
+    ).toBe(true);
   });
 
   it('sets up express, through goods and military trains', () => {

@@ -82,10 +82,6 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
     .filter({ hasText: 'W02' })
     .click();
   await expect(page.getByRole('heading', { name: 'Weiche W02' })).toBeVisible();
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Dein Fahrzeugpark 07' }),
-  ).toBeVisible();
   await point(page, 560, 350);
   await expect(page.locator('.inspector')).toHaveCount(0);
   await openSwitchW01(page);
@@ -145,8 +141,10 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await toggle();
-  await page.getByRole('button', { name: 'Fahrzeuge 7', exact: true }).click();
-  await page.getByRole('button', { name: /Om 41201/ }).click();
+  await point(page, 593.8, 342);
+  await expect(
+    page.getByRole('heading', { name: /^Om/, exact: false }),
+  ).toBeVisible();
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');

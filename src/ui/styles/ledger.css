@@ -239,3 +239,18 @@
 .procurement .ledger-table th:last-child {
   width: 90px;
 }
+.transfers {
+  padding: 12px 20px 20px;
+  font-size: var(--fs-lg);
+}
+.neighbour-panel section {
+  margin-top: 14px;
+}
+.neighbour-panel h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-xl);
+}
+.transfer-goods {
+  margin: 0;
+  padding-left: 18px;
+}

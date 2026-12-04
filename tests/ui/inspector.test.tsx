@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { within } from '@testing-library/react';
 import { renderShell } from './harness';
 
 const HIDDEN = ['Beschleunigung', 'Bremsweg', 'Gesamtmasse'];
@@ -20,8 +20,7 @@ describe('Fahrzeuginspektor', () => {
     expect(details().textContent).toContain('Geschwindigkeit');
     expect(details().textContent).toContain('FAHRAUFTRAG');
     expect(buttonIn('Fahrziel setzen')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Fahrzeuge 7' }));
-    fireEvent.click(document.querySelector('button:has(.fleet-icon.wagon)')!);
+    game.select({ kind: 'vehicle', id: 'wagen-01' });
     for (const text of HIDDEN)
       expect(details().textContent).not.toContain(text);
     expect(details().textContent).toContain('Ladung');

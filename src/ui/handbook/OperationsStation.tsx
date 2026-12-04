@@ -50,9 +50,10 @@ export function MapSection() {
         </li>
         <li>
           In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>,{' '}
-          <b>Betriebe</b> und <b>Kasse</b> Dialoge, <b>Stellwerke</b> die
-          Hebelbank, <b>Fahrzeuge</b> den Fahrzeugpark. Rechts folgen Uhr und
-          Tempo, Protokoll, Katalog, Handbuch und Optionen.
+          <b>Betriebe</b>, <b>Kasse</b> und <b>Übergaben</b> Dialoge,{' '}
+          <b>Stellwerke</b> die Hebelbank. Fahrzeuge wählst du auf der Karte
+          oder mit der Taste N. Rechts folgen Uhr und Tempo, Protokoll, Katalog,
+          Handbuch und Optionen.
         </li>
       </ul>
     </Section>

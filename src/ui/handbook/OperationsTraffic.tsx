@@ -52,6 +52,10 @@ export function TransferSection() {
           Lindenau. Die Ladung wird dort gebucht und bezahlt.
         </li>
       </ol>
+      <p>
+        <b>Übergaben</b> in der Kopfzeile zeigt je Nachbarbahnhof, welche
+        Fahrzeuge dort stehen und welche Ware auf Abholung wartet.
+      </p>
     </Section>
   );
 }

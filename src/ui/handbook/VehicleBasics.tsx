@@ -21,7 +21,7 @@ export function SelectSection({ state }: { state: GameState }) {
     <Section title="Lok auswählen und fahren" open>
       <Portraits state={state} ids={['lok-01']} />
       <ol>
-        <li>Lok auf der Karte anklicken oder im Reiter „Fahrzeuge“ wählen.</li>
+        <li>Lok auf der Karte anklicken oder mit der Taste N wählen.</li>
         <li>„Fahrziel setzen“ und auf das Zielgleis klicken.</li>
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt
