@@ -9,6 +9,7 @@ export function createTrackBedStudy(
   kind: BedKind,
   yaw: number,
   materials: MaterialPalette,
+  infrastructure?: Container,
 ) {
   const root = new Container();
   const endpoint = (d: number) => ({
@@ -22,6 +23,7 @@ export function createTrackBedStudy(
       materials,
     ),
   );
+  if (infrastructure) root.addChild(infrastructure);
   root.addChild(createSleeperStudy('track-double', yaw, materials));
   return root;
 }

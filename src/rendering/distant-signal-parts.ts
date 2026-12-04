@@ -5,7 +5,7 @@ import type { Part } from './modular/assembly';
 export function distantLayers(angle: number, fixed = distantStructure()) {
   const moving = distantMovingParts(angle);
   const rear = (p: Part) =>
-    p.id === 'drive-box' || p.id.startsWith('distant-lantern');
+    p.id === 'operating-rods' || p.id.startsWith('distant-lantern');
   return [
     [
       ...fixed.filter(rear),

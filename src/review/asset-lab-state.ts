@@ -10,6 +10,7 @@ import { omkSetup, omkSideSetup, omkDefaults } from './asset-lab-omk';
 import { g10Setup, g10Defaults, g10SideSetup } from './asset-lab-g10';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import {
+  wireSetup,
   bedSetup,
   bedDefaults,
   sleeperSetup,
@@ -112,13 +113,15 @@ const BUILDING_KEY = compartmentCoachSetup()
                   : blockPostSetup()
                     ? 'ironjunction.assetLab.blockPost.v2'
                     : null;
-const TRACK_KEY = bedSetup()
-  ? 'ironjunction.assetLab.trackBeds.v1'
-  : turnoutSleeperSetup()
-    ? 'ironjunction.assetLab.turnoutSleepers.v1'
-    : sleeperSetup()
-      ? 'ironjunction.assetLab.sleepers.v1'
-      : null;
+const TRACK_KEY = wireSetup()
+  ? 'ironjunction.assetLab.wireTransmission.v1'
+  : bedSetup()
+    ? 'ironjunction.assetLab.trackBeds.v1'
+    : turnoutSleeperSetup()
+      ? 'ironjunction.assetLab.turnoutSleepers.v1'
+      : sleeperSetup()
+        ? 'ironjunction.assetLab.sleepers.v1'
+        : null;
 const KEY =
   (pw3Setup() ? 'ironjunction.assetLab.pw3.v1' : null) ??
   TRACK_KEY ??

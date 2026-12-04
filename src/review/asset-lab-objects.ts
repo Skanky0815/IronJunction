@@ -1,7 +1,11 @@
+import { drawWireStudy } from './asset-lab-wire-study';
+import {
+  drawMechanicalDriveStudy,
+  drawSimpleTurnoutStudy,
+} from './asset-lab-mechanical-drive';
 import { drawTrackStudy } from './asset-lab-track-study';
 import { createClearanceMarker } from '../rendering/clearance-marker-drawing';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
-import { createTurnoutStudy } from '../rendering/tracks/turnout-study-drawing';
 import { createSleeperStudy } from '../rendering/tracks/sleeper-drawing';
 import { createBufferStop } from '../rendering/buffer-stop-drawing';
 import { createQuarry } from '../rendering/quarry-drawing';
@@ -206,22 +210,12 @@ function drawTurnout(
 ) {
   const id = spec.variant,
     branch = preview.value === 'branch';
-  if (id.startsWith('study-')) {
-    car.addChild(
-      createTurnoutStudy(
-        id.endsWith('left') ? -1 : 1,
-        angle,
-        branch,
-        {
-          ...view.coalMaterials,
-          ...view.platformMaterials,
-        },
-        preview.elapsed,
-        driveSide,
-      ),
-    );
-    return;
-  }
+  if (id.startsWith('wire-'))
+    return drawWireStudy(car, id, preview, angle, view);
+  if (id.startsWith('drive-'))
+    return drawMechanicalDriveStudy(car, id, preview, angle, view);
+  if (id.startsWith('study-'))
+    return drawSimpleTurnoutStudy(car, id, preview, angle, view, driveSide);
   drawLegacyTurnout(car, id, branch);
 }
 function drawLegacyTurnout(car: Container, id: string, branch: boolean) {

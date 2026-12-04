@@ -1,3 +1,6 @@
+import { createWireTransmission } from './wire-transmission-drawing';
+import { createStudyLantern } from './turnout-study-lantern';
+import { createMechanicalDrive } from './mechanical-drive-drawing';
 import { TRACK_RAIL_HEIGHT } from '../track-style';
 import { createClearanceMarker } from '../clearance-marker-drawing';
 import { clearanceMarker } from '../../simulation/trackwork';
@@ -33,16 +36,14 @@ export function createTurnoutStudy(
   drawStudyStretcher(network, rod, elapsed, driveSide);
   drawTrackRails(network, rails, STUDY_RAIL_COLORS, true);
   drawStudyTongues(network, rails, STUDY_RAIL_COLORS, elapsed);
-  const offset = transform(point(-pivot.x, -pivot.y), point(), yaw);
-  for (const [g, height] of [
-    [rod, STRETCHER_HEIGHT],
-    [rails, TRACK_RAIL_HEIGHT],
-  ] as const) {
-    g.rotation = yaw;
-    g.position.set(offset.x, offset.y - height * 0.55);
-  }
+  positionStudyRails(rod, rails, pivot, yaw);
   root.addChild(wood, rod, rails);
-  addClearanceMarker(root, network, pivot, yaw);
+  addStudyEquipment(
+    root,
+    network,
+    { pivot, yaw, side: driveSide, elapsed },
+    materials,
+  );
   return root;
 }
 
@@ -91,4 +92,37 @@ function addClearanceMarker(
   const at = transform(point(p.x - pivot.x, p.y - pivot.y), point(), yaw);
   marker.position.set(at.x, at.y);
   root.addChild(marker);
+}
+
+function addStudyEquipment(
+  root: Container,
+  n: Network,
+  view: {
+    pivot: Vec3;
+    yaw: number;
+    side: StretcherSide;
+    elapsed: number | null;
+  },
+  materials: MaterialPalette,
+) {
+  addClearanceMarker(root, n, view.pivot, view.yaw);
+  root.addChild(createWireTransmission(n, n.switches[0], view, materials));
+  root.addChild(createMechanicalDrive(n, n.switches[0], view, materials));
+  root.addChild(createStudyLantern(n, view, materials));
+}
+
+function positionStudyRails(
+  rod: Graphics,
+  rails: Graphics,
+  pivot: Vec3,
+  yaw: number,
+) {
+  const offset = transform(point(-pivot.x, -pivot.y), point(), yaw);
+  for (const [g, height] of [
+    [rod, STRETCHER_HEIGHT],
+    [rails, TRACK_RAIL_HEIGHT],
+  ] as const) {
+    g.rotation = yaw;
+    g.position.set(offset.x, offset.y - height * 0.55);
+  }
 }

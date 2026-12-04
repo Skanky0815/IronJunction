@@ -89,13 +89,15 @@ async function createView(app: Application): Promise<LabView> {
 function labLayers(app: Application) {
   const world = new Container(),
     bed = new Graphics(),
+    bedding = new Container({ label: 'lab-track-beds' }),
+    channels = new Container({ label: 'lab-track-channels' }),
     below = new Container(),
     cars = new Container(),
     above = new Container(),
     marks = new Container();
-  world.addChild(bed, below, cars, above, marks);
+  world.addChild(bed, bedding, channels, below, cars, above, marks);
   app.stage.addChild(world);
-  return { world, bed, below, cars, above, marks };
+  return { world, bed, bedding, channels, below, cars, above, marks };
 }
 
 function labZoom() {

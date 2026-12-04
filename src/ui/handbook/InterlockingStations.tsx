@@ -44,6 +44,14 @@ export function StationsSection() {
         Automatikbetrieb direkt am Gleis gestellt; Belegung und Reservierungen
         sperren das Umstellen.
       </p>
+      <p>
+        Doppeldrahtleitungen verbinden die Stellwerke mit Weichen und Signalen.
+        Mehrere Leitungen teilen sich Führungen und Kanäle. Lange Leitungen
+        haben seitliche Außenspannwerke; an Gleisquerungen laufen die Drähte in
+        Schutzkanälen unter den Gleisen. Bei eingeschalteter Hebelhervorhebung
+        kannst du den Leitungsweg zum zugehörigen Gerät verfolgen. Die Anlage
+        wird über die Hebel bedient und braucht keine eigene Wartung.
+      </p>
     </Section>
   );
 }

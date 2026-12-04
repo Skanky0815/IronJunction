@@ -1,5 +1,7 @@
 import { drawLabPw3 } from './asset-lab-pw3';
 import { drawPw3Anchors } from './asset-lab-pw3-anchors';
+
+import { placeLabInfrastructure } from './asset-lab-infrastructure';
 import { drawLabBed } from './asset-lab-bed';
 import { drawCoachAnchors } from './asset-lab-coach-anchors';
 import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
@@ -66,6 +68,8 @@ export type LabView = {
   app: Application;
   world: Container;
   bed: Graphics;
+  bedding: Container;
+  channels: Container;
   below: Container;
   cars: Container;
   above: Container;
@@ -274,8 +278,17 @@ export function drawLab(view: LabView, state: LabState) {
   view.world.scale.set(state.zoom);
   prepareNatureCache(view, state.assets);
   view.hits.clear();
-  clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  drawLabBed(view.bed, state.grid);
+  clearLabLayers([
+    view.bedding,
+    view.channels,
+    view.below,
+    view.cars,
+    view.above,
+    view.marks,
+  ]);
+  const track = new Graphics({ label: 'lab-base-track' });
+  view.below.addChild(track);
+  drawLabBed(view.bed, state.grid, track);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
@@ -335,7 +348,7 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   const board = projectedObject(a);
   car.rotation = board ? 0 : ground ? a.angle : t.rotation;
   car.scale.x = ground || board ? 1 : t.scaleX;
-  view.below.addChild(car);
+  if (!placeLabInfrastructure(view, a, car)) view.below.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
 }
@@ -359,7 +372,8 @@ function projectedObject(a: LabAsset) {
       'tree',
       'forest',
     ].includes(object?.type ?? '') ||
-    (object?.type === 'turnout' && object.variant.startsWith('study-')) ||
+    (object?.type === 'turnout' &&
+      /^(study|drive|wire)-/.test(object.variant)) ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
         object.variant.startsWith('semaphore') ||

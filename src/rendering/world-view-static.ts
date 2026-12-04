@@ -1,3 +1,4 @@
+import { drawWorldWireRoutes } from './world-view-wires';
 import { interlockingBounds } from './scenery-layout';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
@@ -14,7 +15,7 @@ import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { addSceneryArtwork } from './scenery-art';
 import { drawMapTrackwork } from './tracks/map-trackwork';
-import { drawWireRuns, wireRuns } from './wires';
+import { wireRuns } from './wires';
 import { addLabel } from './world-view-setup';
 import type { LabelStyle } from './world-view-setup';
 import {
@@ -44,7 +45,7 @@ const PLACE_LABELS: [string, number, number, LabelStyle][] = [
 export function drawStaticLayout(ctx: WorldContext) {
   const { layers, network } = ctx;
   const runs = wireRuns(network);
-  drawWireRuns(layers.wires, runs);
+  drawWorldWireRoutes(ctx, runs);
   drawLandscape(layers.terrain);
   if (sceneryEnabled()) plantWoodland(ctx);
   drawPlatform(ctx);

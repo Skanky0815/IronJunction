@@ -8,8 +8,9 @@ import { treeStudySetup } from './asset-lab-tree-study';
 import { boardsSetup } from './asset-lab-boards';
 import { groundSetup } from './asset-lab-state';
 
-export function drawLabBed(g: Graphics, grid: boolean) {
+export function drawLabBed(g: Graphics, grid: boolean, track: Graphics) {
   g.clear();
+  track.clear();
   if (suppressTrack()) return;
   if (grid)
     for (let x = -80; x <= 80; x++)
@@ -22,6 +23,10 @@ export function drawLabBed(g: Graphics, grid: boolean) {
         .lineTo(80, y)
         .stroke({ color: 0xb5bda9, width: y % 5 === 0 ? 0.035 : 0.012 });
   g.rect(-25, -1.7, 50, 3.4).fill(0xc0c0ab);
+  drawDefaultTrack(track);
+}
+
+function drawDefaultTrack(g: Graphics) {
   for (let x = -25; x <= 25; x += 0.65)
     g.rect(x - 0.11, -1.25, 0.22, 2.5).fill(0x807861);
   for (const y of [-1.435 / 2, 1.435 / 2])

@@ -18,9 +18,12 @@ export const sleeperSetup = () =>
 
 export const turnoutSleeperSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'turnout-sleepers';
+  ['turnout-sleepers', 'wire-transmission'].includes(
+    new URLSearchParams(location.search).get('setup') ?? '',
+  );
 
 export function turnoutSleeperDefaults(): LabAsset[] {
+  if (wireSetup()) return wireDefaults();
   return [
     { id: 'LINKS', kind: 'turnout:study-left', x: -3, y: -7, angle: 0 },
     { id: 'RECHTS', kind: 'turnout:study-right', x: -3, y: 3, angle: 0 },
@@ -36,5 +39,54 @@ export function sleeperDefaults(): LabAsset[] {
     { id: 'NORMAL', kind: 'sleeper:track-single', x: -7, y: 1, angle: 0 },
     { id: 'STOSS', kind: 'sleeper:track-double', x: -7, y: 6, angle: 0 },
     { id: 'REFERENZ', kind: 'interlocking', x: 6, y: 6, angle: 0 },
+  ];
+}
+
+export const wireSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'wire-transmission';
+
+function wireDefaults(): LabAsset[] {
+  return [
+    {
+      id: 'WEICHE',
+      kind: 'turnout:study-left',
+      x: 0,
+      y: 4,
+      angle: 0,
+      stretcherSide: 'left',
+    },
+    { id: 'FUEHRUNG', kind: 'turnout:wire-guide', x: -7, y: -4, angle: 0 },
+    { id: 'UMLENKUNG', kind: 'turnout:wire-corner', x: -4, y: -4, angle: 0 },
+    { id: 'OFFEN', kind: 'turnout:drive-open', x: -11, y: -4, angle: 0 },
+    ...wireTensionerDefaults(),
+    ...wireChannelDefaults(),
+    { id: 'REFERENZ', kind: 'interlocking', x: 14, y: -8, angle: 0 },
+  ];
+}
+
+function wireChannelDefaults(): LabAsset[] {
+  return [
+    { id: 'KANAL', kind: 'turnout:wire-channel', x: 2, y: -6, angle: 0 },
+    { id: 'QUERUNG', kind: 'turnout:wire-underpass', x: 2, y: -11, angle: 0 },
+  ];
+}
+
+function wireTensionerDefaults(): LabAsset[] {
+  return [
+    {
+      id: 'SPANNWERK-1',
+      kind: 'turnout:wire-tensioner',
+      x: 0,
+      y: -4,
+      angle: Math.PI / 2,
+    },
+    {
+      id: 'SPANNWERK-2',
+      kind: 'turnout:wire-tensioner',
+      x: 3,
+      y: -3,
+      angle: Math.PI / 2,
+    },
   ];
 }

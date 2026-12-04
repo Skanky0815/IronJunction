@@ -1,5 +1,7 @@
+import { createMechanicalDrive } from './mechanical-drive-drawing';
+import { point } from '../modular/assembly';
 import { TRACK_RAIL_HEIGHT } from '../track-style';
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import type { GameState, Switch } from '../../shared/types';
 import type { WorldContext } from '../world-view-types';
 import { turnoutDriveSide } from './turnout-anchors';
@@ -10,6 +12,7 @@ import { STRETCHER_HEIGHT } from './stretcher-model';
 import type { StretcherSide } from './stretcher-model';
 
 type Entry = {
+  drive: Container;
   rods: Graphics;
   tongues: Graphics;
   target: boolean;
@@ -29,6 +32,7 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
   let e = scene.get(sw.id);
   if (!e) {
     e = {
+      drive: new Container({ label: `turnout-drive:${sw.id}` }),
       rods: new Graphics(),
       tongues: new Graphics(),
       target: sw.active === sw.branches[1],
@@ -38,6 +42,7 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
     e.rods.position.y = -STRETCHER_HEIGHT * 0.55;
     e.tongues.position.y = -TRACK_RAIL_HEIGHT * 0.55;
     ctx.layers.trackRods.addChild(e.rods);
+    ctx.layers.signalLayer.addChild(e.drive);
     ctx.layers.trackTongues.addChild(e.tongues);
     scene.set(sw.id, e);
   }
@@ -81,6 +86,7 @@ function redraw(
   e: Entry,
   highlighted: boolean,
 ) {
+  paintDrive(ctx, s, sw, e);
   const n = { ...s.network, switches: [sw] };
   e.rods.clear();
   e.tongues.clear();
@@ -117,4 +123,23 @@ export function paintWorldTurnouts(
     )
     .join(',');
   return changed;
+}
+
+function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: Entry) {
+  for (const child of e.drive.removeChildren())
+    child.destroy({ children: true });
+  if (sw.hand) return;
+  e.drive.addChild(
+    createMechanicalDrive(
+      s.network,
+      sw,
+      {
+        pivot: point(),
+        yaw: 0,
+        side: mapStretcherSide(ctx, sw),
+        elapsed: e.elapsed,
+      },
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    ),
+  );
 }

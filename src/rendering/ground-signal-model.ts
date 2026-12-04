@@ -1,3 +1,4 @@
+import { signalWireAnchors } from './signal-wire-anchors';
 import { point, placeAssembly, transform, project } from './modular/assembly';
 import type { Part, Box, Vec3 } from './modular/assembly';
 import type { Signal } from '../shared/types';
@@ -42,7 +43,7 @@ function supportParts(center: number): Part[] {
       undefined,
       point(),
       [box(point(-0.25, -0.25, 0), point(0.5, 0.5, 0.12), 0x8a8778, 'stone')],
-      { ground: point() },
+      signalWireAnchors(),
     ),
     part(
       'mast',
@@ -234,8 +235,7 @@ function caseShapes(): Part['shapes'] {
 }
 
 function drivePart(center: number): Part {
-  return part('drive', 'foot', point(0.15, 0, 0.12), [
-    box(point(), point(0.18, 0.22, 0.2), 0x444c40, 'iron'),
+  return part('operating-rod', 'foot', point(0.15, 0, 0.12), [
     box(point(0.09, -0.02, 0.2), point(0.025, 0.025, center - 0.55), 0x6a6d60),
   ]);
 }

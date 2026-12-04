@@ -1,3 +1,4 @@
+import { signalWireAnchors } from './signal-wire-anchors';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part, Box, Vec3 } from './modular/assembly';
 export const signalYawLabel = (yaw: number) =>
@@ -38,7 +39,7 @@ export function semaphoreStructure(arms: 1 | 2): Part[] {
       top: point(0, -0.27, 8.55),
     }),
     signalPart('mast-cap', mastCapShapes()),
-    signalPart('drive-box', driveShapes(arms)),
+    signalPart('operating-rods', driveShapes(arms)),
     signalPart('number-plate', [
       signalBox(point(-0.25, 0.23, 1.35), point(0.5, 0.045, 0.27), WHITE),
     ]),
@@ -59,7 +60,7 @@ function foundationPart() {
       ),
       signalBox(point(-0.28, -0.24, 0.16), point(0.56, 0.48, 0.09), BLACK),
     ],
-    { ground: point() },
+    signalWireAnchors(),
   );
 }
 function mastShapes(): Part['shapes'] {
@@ -153,9 +154,6 @@ function ladderShapes(): Part['shapes'] {
 }
 function driveShapes(arms: number): Part['shapes'] {
   return [
-    signalBox(point(-0.18, -0.43, 0.3), point(0.36, 0.22, 0.5), 0x3f463d),
-    signalBox(point(-0.15, -0.435, 0.34), point(0.3, 0.025, 0.4), 0x596052),
-    signalBox(point(0.07, -0.46, 0.48), point(0.04, 0.025, 0.13), 0xb2ac94),
     ...Array.from({ length: arms }, (_, i) =>
       signalBox(
         point(-0.065 + i * 0.13, -0.18, 0.88),

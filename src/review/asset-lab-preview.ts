@@ -168,7 +168,7 @@ function selectPreview(state: LabState, update: () => void, play: () => void) {
   state.previewValue = choice.value;
   state.elapsed = null;
   state.playing = false;
-  if (definition(a.kind).object?.variant.startsWith('study-')) {
+  if (/^(study|drive|wire)-/.test(definition(a.kind).object?.variant ?? '')) {
     const duration = previewSpec(a.kind).duration!;
     state.elapsed =
       oldTime !== null && oldTime < duration ? duration - oldTime : 0;

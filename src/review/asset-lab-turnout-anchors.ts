@@ -1,3 +1,4 @@
+import { mechanicalDriveLanternAnchor } from '../rendering/tracks/mechanical-drive-model';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
@@ -17,6 +18,11 @@ export function markTurnoutAnchors(layer: Container, asset: LabAsset) {
     n,
     n.switches[0],
     asset.stretcherSide,
+  );
+  anchors.lantern = mechanicalDriveLanternAnchor(
+    n,
+    n.switches[0],
+    asset.stretcherSide ?? 'left',
   );
   const column = anchorPoint(anchors.drive, asset, side);
   for (const [i, key] of (

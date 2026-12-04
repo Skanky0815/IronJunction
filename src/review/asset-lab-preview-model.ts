@@ -38,6 +38,24 @@ export type PreviewSpec = {
   states: Choice[];
 };
 export function previewSpec(kind: string): PreviewSpec {
+  if (
+    [
+      'turnout:wire-channel',
+      'turnout:wire-duct',
+      'turnout:wire-guide-bundle',
+      'turnout:wire-underpass',
+    ].includes(kind)
+  )
+    return {
+      kind: 'none',
+      title: 'Animationstest',
+      duration: null,
+      states: [],
+    };
+  return animatedPreviewSpec(kind);
+}
+
+function animatedPreviewSpec(kind: string): PreviewSpec {
   if (['quarry:overhead', 'quarry:overheadPlant'].includes(kind))
     return overheadSpec();
   const d = definition(kind),
@@ -58,7 +76,7 @@ export function previewSpec(kind: string): PreviewSpec {
   if (object?.type === 'turnout' || object?.type === 'switch')
     return switchPreviewSpec(
       object.type === 'switch',
-      object.variant.startsWith('study-'),
+      /^(study|drive|wire)-/.test(object.variant),
     );
   return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
 }

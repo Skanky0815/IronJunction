@@ -85,6 +85,17 @@ function sleeperCatalogue(): Record<string, Definition> {
     ...rows('turnout', 'turnout', [
       ['study-left', 'Weichenprobe · links mit Doppelschwellen'],
       ['study-right', 'Weichenprobe · rechts mit Doppelschwellen'],
+      ['drive-covered', 'Mechanischer Weichenantrieb · Schutzkasten'],
+      ['drive-open', 'Mechanischer Weichenantrieb · offen'],
+      ['wire-route', 'Doppeldrahtzug · mit Umlenkung und Spannwerk'],
+      ['wire-tensioner', 'Doppeldrahtzug · Einzelspannwerk'],
+      ['wire-channel', 'Doppeldrahtzug · Schutzkanal mit Deckeln'],
+      ['wire-duct', 'Doppeldrahtzug · flache Unterführung'],
+      ['wire-underpass', 'Drahtzugunterführung · Gleisquerung mit Schotter'],
+      ['wire-guide-bundle', 'Doppeldrahtzug · Gruppenführung (8 Leitungen)'],
+      ['wire-guide', 'Doppeldrahtzug · Führungsrollen'],
+      ['wire-corner', 'Doppeldrahtzug · Umlenkung mit Schutzkasten'],
+      ['wire-corner-open', 'Doppeldrahtzug · Umlenkung offen'],
     ]),
     ...rows('sleeper', 'sleeper', [
       ['single', 'Holzschwelle · einzeln'],

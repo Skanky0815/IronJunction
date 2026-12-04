@@ -14,7 +14,7 @@ export function signalBoxPlacement(box: Interlocking) {
   return {
     variant: variants[box.id as keyof typeof variants],
     x: box.point.x,
-    y: box.point.y,
+    y: box.point.y - ({ Fw: 1.2, Fo: 1.2, Ai: 2.4, Bw: 4 }[box.id] ?? 0),
     angle: 0,
   };
 }

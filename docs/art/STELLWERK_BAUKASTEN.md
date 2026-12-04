@@ -27,7 +27,7 @@ Beide Entwurfsgrößen sind freie historisch orientierte Interpretationen, keine
 | Dachaußenmaß                | 9,50 × 5,60 m | 7,50 × 5,60 m |
 | Fensterfelder je Längsseite |             4 |             3 |
 
-Fw/Fo verwenden die große Form, Ai/Bw die kompakte. Alle vier Häuser stehen längs zum Gleis an den bisherigen Stellwerksbezugspunkten. Die Netzwerk- und Simulationsdaten ändern sich dadurch nicht. Die Außentreppe liegt außerhalb dieser Gebäudeflächen und benötigt zusätzlichen freien Raum. Ihr rund 1 m breiter Lauf besitzt 18 Auftritte, ein 1,20 × 1,20 m Podest, zwei Holzwangen, Stützen, Handläufe und Zwischenpfosten. Das Podest endet auf Höhe der oberen Tür. Die Anordnung hält Gleise, Signale, Drahtzugführung und Zugänge frei; die Platzierung wird in der lokalen Spielwelt sichtbar geprüft.
+Fw/Fo verwenden die große Form, Ai/Bw die kompakte. Alle vier Häuser stehen längs zum Gleis. Gegenüber den Stellwerksbezugspunkten rücken Fw/Fo um 1,20 m, Ai um 2,40 m und Bw um 4 m nach Norden zum Gleis. Gebäudeauslass, Nameplate, Auswahl und Klickgrenze verwenden dieselbe grafische Platzierung. Die Netzwerk- und Simulationsdaten ändern sich dadurch nicht. Die Außentreppe liegt außerhalb dieser Gebäudeflächen und benötigt zusätzlichen freien Raum. Ihr rund 1 m breiter Lauf besitzt 18 Auftritte, ein 1,20 × 1,20 m Podest, zwei Holzwangen, Stützen, Handläufe und Zwischenpfosten. Das Podest endet auf Höhe der oberen Tür. Die Anordnung hält Gleise, Signale, Drahtzugführung und Zugänge frei; die Platzierung wird in der lokalen Spielwelt sichtbar geprüft.
 
 ## Gemeinsame Definitionen und Anker
 

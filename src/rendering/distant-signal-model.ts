@@ -1,3 +1,4 @@
+import { signalWireAnchors } from './signal-wire-anchors';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { signalPart } from './semaphore-model';
@@ -19,14 +20,13 @@ export function distantStructure(): Part[] {
         box(-0.24, -0.22, 0, 0.48, 0.44, 0.14, 0x938e7d, 'stone'),
         box(-0.12, -0.13, 0.14, 0.24, 0.26, 0.1, 0x333a30),
       ],
-      { ground: point() },
+      signalWireAnchors(),
     ),
     signalPart('distant-mast', mastShapes(), {
       pivot: point(0, DISTANT_DISC_Y, DISTANT_CENTER),
     }),
     signalPart('distant-board', boardShapes(), { center: point(0, 0.16, 0.9) }),
-    signalPart('drive-box', [
-      box(-0.13, -0.29, 0.25, 0.26, 0.18, 0.37, 0x41493c),
+    signalPart('operating-rods', [
       tube(
         point(-0.08, -0.18, 0.62),
         point(-0.08, -0.18, 3.86),

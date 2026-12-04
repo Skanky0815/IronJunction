@@ -1,3 +1,4 @@
+import { mechanicalDriveLanternAnchor } from '../../src/rendering/tracks/mechanical-drive-model';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { mapTurnoutSleepers } from '../../src/rendering/tracks/map-turnout-sleepers';
@@ -113,7 +114,10 @@ describe('Gleisgrafik auf dem echten Netz', () => {
           (rod.driveAnchor.y - p.y) * Math.cos(p.angle);
         expect(across * (side === 'left' ? -1 : 1)).toBeGreaterThan(1.3);
         const placement = switchLanternPlacement(network, sw);
-        const anchor = turnoutEquipmentAnchors(network, sw).lantern;
+        const equipment = turnoutEquipmentAnchors(network, sw);
+        const anchor = sw.hand
+          ? equipment.lantern
+          : mechanicalDriveLanternAnchor(network, sw, equipment.side);
         expect(placement.ground).toEqual({ x: anchor.x, y: anchor.y });
       }
   });
