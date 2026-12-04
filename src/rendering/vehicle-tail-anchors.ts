@@ -18,6 +18,7 @@ export type VehicleTailAnchors = {
   disc: Vec3;
   evidence: 'model' | 'provisional';
 };
+const BUFFER_LENGTH = 0.62;
 const cache = new Map<string, VehicleTailAnchors>();
 
 export function vehicleTailAnchors(
@@ -66,7 +67,7 @@ function modelAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors | null {
   )!;
   return {
     upper,
-    disc: point(buffer.x - end * 0.15, buffer.y, buffer.z),
+    disc: point(buffer.x - end * BUFFER_LENGTH, buffer.y, buffer.z),
     evidence: 'model',
   };
 }
@@ -80,7 +81,7 @@ function provisionalAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
         v.kind === 'wagon' ? 2.45 : 3.4,
       ),
     ),
-    disc: point(end * (v.length / 2 - 0.2), -end * 0.875, 1.04),
+    disc: point(end * (v.length / 2 - BUFFER_LENGTH), -end * 0.875, 1.04),
     evidence: 'provisional',
   };
 }

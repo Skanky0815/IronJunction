@@ -69,6 +69,7 @@ function rawHopperDetails() {
         ),
       ),
     ),
+    ...hopperPlinths(),
     surface(
       [
         point(-1.4, -1.1, 1.9),
@@ -80,6 +81,23 @@ function rawHopperDetails() {
       'quarryBallast',
     ),
   ];
+}
+
+function hopperPlinths() {
+  return [-1, 1].flatMap((x) =>
+    [-1, 1].map((y) =>
+      box(
+        x * 1.35 - 0.2,
+        y * 1.05 - 0.2,
+        0,
+        0.4,
+        0.4,
+        0.16,
+        0xa16b50,
+        'hutBrick',
+      ),
+    ),
+  );
 }
 
 function distributor() {
@@ -109,6 +127,6 @@ function liftConveyor() {
     point(OVERHEAD_BIN_X[0], 0, 11.1),
     0.95,
     0,
-    { visibleFrom: point(-12.98, -12.23, 5.61) },
+    { visibleFrom: point(-12.98, -12.23, 5.61), legs: [0.2, 0.47, 0.74] },
   );
 }

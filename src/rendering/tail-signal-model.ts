@@ -4,6 +4,8 @@ import { box, surface, tube } from './platform-primitives';
 
 export type TailSignalKind = 'upper' | 'disc';
 export const TAIL_SIGNAL = { width: 0.4, height: 0.35, radius: 0.18 };
+const DISC_RISE = 0.34,
+  HOOK = 0.58;
 const WHITE = 0xeee9da,
   RED = 0xac352c,
   METAL = 0x394237;
@@ -14,7 +16,7 @@ export function tailSignalPart(kind: TailSignalKind, origin = point()): Part {
     origin,
     anchors: {
       mounting: point(),
-      face: point(0.018, 0, kind === 'upper' ? 0.22 : -0.12),
+      face: point(0.05, 0, kind === 'upper' ? 0.22 : DISC_RISE),
     },
     shapes: kind === 'upper' ? upperShapes() : discShapes(),
   };
@@ -26,28 +28,43 @@ function upperShapes(): Part['shapes'] {
   return [
     tube(point(0, 0, -0.07), point(0, 0, 0.22), 0.015, METAL),
     box(-0.012, -w, 0.22 - h, 0.024, w * 2, h * 2, METAL),
-    ...[-1, 1].flatMap((side) => upperFace(side * 0.013, w - 0.012, h - 0.012)),
+    ...[-1, 1].flatMap((side) => upperFace(side, w - 0.012, h - 0.012)),
     ...[-1, 1].map((side) =>
       box(side * 0.014 - 0.002, -0.018, 0.12, 0.004, 0.036, 0.07, 0x777a6b),
     ),
   ];
 }
 
-function upperFace(x: number, w: number, h: number): Part['shapes'] {
-  const p = (y: number, z: number) => point(x, y, z + 0.22);
+function upperFace(side: number, w: number, h: number): Part['shapes'] {
+  const p = (y: number, z: number, lift = 0) =>
+    point(side * (0.02 + lift), y, z + 0.22);
+  const facing = (points: ReturnType<typeof p>[]) =>
+    side > 0 ? points : points.toReversed();
   return [
-    surface([p(-w, -h), p(w, -h), p(w, h), p(-w, h)], WHITE),
-    surface([p(-w, -h), p(0, 0), p(-w, h)], RED),
-    surface([p(w, -h), p(w, h), p(0, 0)], RED),
+    surface(facing([p(-w, -h), p(w, -h), p(w, h), p(-w, h)]), WHITE),
+    surface(facing([p(-w, -h, 0.006), p(0, 0, 0.006), p(-w, h, 0.006)]), RED),
+    surface(facing([p(w, -h, 0.006), p(w, h, 0.006), p(0, 0, 0.006)]), RED),
   ];
 }
 
 function discShapes(): Part['shapes'] {
   return [
-    tube(point(-0.05, 0, 0.05), point(0, 0, 0), 0.014, METAL),
-    circle(-0.01, TAIL_SIGNAL.radius, METAL),
-    circle(0.01, TAIL_SIGNAL.radius, WHITE),
-    circle(0.011, TAIL_SIGNAL.radius - 0.025, RED),
+    box(-0.02, -0.03, 0.12, 0.04, 0.06, 0.12, METAL),
+    tube(point(0, 0, 0.2), point(0, 0, HOOK), 0.014, METAL),
+    tube(point(0, 0, HOOK), point(0.05, 0, HOOK), 0.012, METAL),
+    tube(point(0.05, 0, HOOK), point(0.05, 0, HOOK - 0.06), 0.01, METAL),
+    circle(0.04, TAIL_SIGNAL.radius, METAL),
+    circle(0.052, TAIL_SIGNAL.radius, WHITE),
+    circle(0.06, TAIL_SIGNAL.radius - 0.025, RED),
+    box(
+      0.035,
+      -0.02,
+      DISC_RISE + TAIL_SIGNAL.radius - 0.03,
+      0.03,
+      0.04,
+      0.07,
+      METAL,
+    ),
   ];
 }
 
@@ -58,7 +75,7 @@ function circle(x: number, radius: number, color: number) {
       return point(
         x,
         Math.cos(angle) * radius,
-        Math.sin(angle) * radius - 0.12,
+        Math.sin(angle) * radius + DISC_RISE,
       );
     }),
     color,

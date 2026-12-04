@@ -84,7 +84,7 @@ function endFacade(d: SignalBoxLayout, side: number): Part[] {
       `end-frame-${side}`,
       point(x, 0),
       yaw,
-      timberFrame(d.upperDepth, 2),
+      timberFrame(d.upperDepth, side > 0 ? 2 : 3),
     ),
     opening(
       `end-lower-${side}`,

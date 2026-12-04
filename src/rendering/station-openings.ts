@@ -89,7 +89,7 @@ function facadeBandParts(m: StationModule): Part[] {
     origin: point(face.x, face.y),
     yaw: face.yaw,
     shapes: Array.from({ length: d.floors + 1 }, (_, floor) =>
-      facadeBand(face.width, floor * 3 + 0.38),
+      facadeBand(face.width, Math.min(floor * 3, d.floors * 3 - 0.36) + 0.38),
     ).flat(),
   }));
 }

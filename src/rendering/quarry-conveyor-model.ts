@@ -17,6 +17,7 @@ export function quarryConveyor(
     to: connection.visibleTo ?? to,
     width,
     supportBase,
+    legs: connection.legs ?? [0.2, 0.55, 0.87],
     coverFrom: connection.visibleFrom ? 0 : 0.06,
     coverTo: connection.visibleTo ? 1 : 0.94,
   };
@@ -54,7 +55,7 @@ function belt(b: Belt, exposed: boolean) {
   ];
 }
 function legs(b: Belt) {
-  return [0.2, 0.55, 0.87].flatMap((t) =>
+  return b.legs.flatMap((t) =>
     [-1, 1].flatMap((side) => {
       const p = at(b, t, side * (b.width / 2 + 0.1), -0.72);
       return [

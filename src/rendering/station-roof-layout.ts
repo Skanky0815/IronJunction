@@ -28,7 +28,7 @@ export function stationRoofLayout(m: StationModule): StationRoofLayout {
     half: span / 2 + ROOF_OVERHANG,
     from: -run / 2 - (exposed[0] ? ROOF_OVERHANG : 0),
     to: run / 2 + (exposed[1] ? ROOF_OVERHANG : 0),
-    supportInset: d.frontGable ? ROOF_OVERHANG : 0,
+    supportInset: ROOF_OVERHANG,
     eave: 0.38 + d.floors * 3,
     rise: d.rise,
     exposed,

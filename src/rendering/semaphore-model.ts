@@ -75,29 +75,73 @@ function mastShapes(): Part['shapes'] {
 
   return shapes;
 }
+const MAST_DEPTH = 0.09,
+  STILE = 0.034;
 function mastSegment(
   z: number,
   width: number,
   height: number,
   color: number,
 ): Part['shapes'] {
+  const low = z + 0.07,
+    high = z + height - 0.07;
   return [
-    ...[-1, 1].map((side) =>
+    ...cornerStiles(z, width, height, color),
+    ...[-1, 1].flatMap((face) => [
       signalBox(
-        point(side * width - 0.022, -0.09, z),
-        point(0.044, 0.18, height),
+        point(-width, face * MAST_DEPTH - 0.0125, z + height - 0.06),
+        point(width * 2, 0.025, 0.032),
+        color,
+      ),
+      brace(-width, width, face * (MAST_DEPTH + 0.005), low, high, color),
+      brace(width, -width, face * (MAST_DEPTH + 0.005), low, high, color),
+    ]),
+    ...[-1, 1].flatMap((side) => sideLattice(side * width, z, height, color)),
+  ];
+}
+function cornerStiles(z: number, width: number, height: number, color: number) {
+  return [-1, 1].flatMap((side) =>
+    [-1, 1].map((face) =>
+      signalBox(
+        point(side * width - STILE / 2, face * MAST_DEPTH - STILE / 2, z),
+        point(STILE, STILE, height),
         color,
       ),
     ),
+  );
+}
+function sideLattice(x: number, z: number, height: number, color: number) {
+  const low = z + 0.07,
+    high = z + height - 0.07,
+    outer = x + Math.sign(x) * 0.005;
+  return [
     signalBox(
-      point(-width, 0.085, z + height - 0.06),
-      point(width * 2, 0.025, 0.032),
+      point(x - 0.0125, -MAST_DEPTH, z + height - 0.06),
+      point(0.025, MAST_DEPTH * 2, 0.032),
       color,
     ),
-    brace(-width, width, 0.095, z + 0.07, z + height - 0.07, color),
-    brace(width, -width, 0.095, z + 0.07, z + height - 0.07, color),
-    brace(width, -width, -0.095, z + 0.07, z + height - 0.07, color),
+    sideBrace(outer, -MAST_DEPTH, MAST_DEPTH, low, high, color),
+    sideBrace(outer, MAST_DEPTH, -MAST_DEPTH, low, high, color),
   ];
+}
+function sideBrace(
+  x: number,
+  y1: number,
+  y2: number,
+  z1: number,
+  z2: number,
+  color: number,
+): Part['shapes'][number] {
+  return {
+    kind: 'surface',
+    color,
+    points: [
+      point(x, y1, z1),
+      point(x, y2, z2 - 0.03),
+      point(x, y2, z2),
+      point(x, y1, z1 + 0.03),
+    ],
+  };
 }
 function mastCapShapes(): Part['shapes'] {
   const base = [

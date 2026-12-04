@@ -16,21 +16,25 @@ export function roofTrim(r: StationRoofLayout) {
 }
 function gableFrame(r: StationRoofLayout, x: number) {
   const low = rafterZ(r, r.half),
-    peak = rafterZ(r, 0);
+    peak = rafterZ(r, 0),
+    face = x - Math.sign(x) * RAFTER_RADIUS;
   return [
     ...[-1, 1].map((edge) =>
-      greenBeam(point(x, edge * r.half, low), point(x, 0, peak), RAFTER_RADIUS),
+      greenBeam(
+        point(face, edge * r.half, low),
+        point(face, 0, peak),
+        RAFTER_RADIUS,
+      ),
     ),
     ...supportFrame(r, x),
   ];
 }
 function supportFrame(r: StationRoofLayout, x: number) {
   const radius = 0.055,
-    wall = r.supportInset > 0;
-  const support = x - Math.sign(x) * (wall ? r.supportInset - radius : 0);
-  const low = wall ? r.eave : rafterZ(r, r.half);
-  const peak = wall ? roofZ(r, 0) - ROOF_THICKNESS - 0.85 : rafterZ(r, 0);
-  const half = wall ? ((peak - low) * r.span) / (2 * r.rise) - 0.25 : r.half;
+    support = x - Math.sign(x) * (r.supportInset - radius),
+    low = r.eave,
+    peak = roofZ(r, 0) - ROOF_THICKNESS - radius,
+    half = (r.span / 2) * (1 - (ROOF_THICKNESS + radius) / r.rise);
   return [
     greenBeam(point(support, -half, low), point(support, half, low), radius),
     greenBeam(point(support, 0, low), point(support, 0, peak), radius),

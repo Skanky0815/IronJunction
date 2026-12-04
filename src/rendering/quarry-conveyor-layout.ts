@@ -1,11 +1,16 @@
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
-export type ConveyorConnection = { visibleFrom?: Vec3; visibleTo?: Vec3 };
+export type ConveyorConnection = {
+  visibleFrom?: Vec3;
+  visibleTo?: Vec3;
+  legs?: number[];
+};
 export type Belt = {
   from: Vec3;
   to: Vec3;
   width: number;
   supportBase: number;
+  legs: number[];
   coverFrom?: number;
   coverTo?: number;
 };

@@ -14,15 +14,15 @@ export function stationPorch(parent: string, origin: Vec3): Part[] {
     {
       id: 'station-porch:opening:front',
       parent: 'station-porch',
-      origin: point(0, 0.75),
+      origin: point(0, FRONT - 0.04),
       shapes: porchGlazing(2, true),
     },
     ...[-1, 1].map((side) => ({
       id: `station-porch:opening:${side}`,
       parent: 'station-porch',
-      origin: point(side * 0.9, 0.35),
+      origin: point(side * 0.9, (BACK + FRONT - 0.06) / 2),
       yaw: (-side * Math.PI) / 2,
-      shapes: porchGlazing(0.7, side === -1, side === -1 ? 1 : 2),
+      shapes: porchGlazing(0.74, side === -1, side === -1 ? 1 : 2),
     })),
     {
       id: 'station-porch:roof',
@@ -46,29 +46,47 @@ function porchRoot(parent: string, origin: Vec3): Part {
   };
 }
 
+const BACK = -0.06,
+  FRONT = BACK + 0.8,
+  WOOD = 0x827b6e;
 function porchFrame() {
   return [
-    box(-1, 0, 0.34, 2, 0.8, 0.04, 0x827b6e, 'platformWeatheredWood'),
+    box(-1, BACK, 0.34, 2, 0.8, 0.04, WOOD, 'platformWeatheredWood'),
     ...[-1, 0.92].flatMap((x) =>
-      [0, 0.68].map((y) =>
-        box(x, y, 0, 0.08, 0.08, 2.88, 0x827b6e, 'platformWeatheredWood'),
+      [BACK, FRONT - 0.08].map((y) =>
+        box(x, y, 0, 0.08, 0.08, 3.15, WOOD, 'platformWeatheredWood'),
       ),
     ),
+    ...porchHeader(),
   ];
+}
+function porchHeader() {
+  const beam = (x: number, y: number, w: number, d: number) =>
+    box(x, y, 2.7, w, d, 0.45, WOOD, 'platformWeatheredWood');
+  return [
+    beam(-1, FRONT - 0.06, 2, 0.06),
+    beam(-1, BACK, 0.06, 0.8),
+    beam(0.94, BACK, 0.06, 0.8),
+    porchLunette(),
+  ];
+}
+function porchLunette() {
+  const y = FRONT - 0.03,
+    xs = Array.from({ length: 13 }, (_, i) => -1 + i / 6);
+  return surface(
+    [
+      point(1, y, 3.15),
+      point(-1, y, 3.15),
+      ...xs.map((x) => point(x, y, porchRoofHeight(x))),
+    ],
+    WOOD,
+    'platformWeatheredWood',
+  );
 }
 function porchGlazing(width: number, door: boolean, columns = 4) {
   return [
     box(-width / 2, 0, 1.05, width, 0.035, 1.65, 0xa8c1b9, 'stationPaint'),
-    box(
-      -width / 2,
-      0.04,
-      0,
-      width,
-      0.02,
-      1.05,
-      0x827b6e,
-      'platformWeatheredWood',
-    ),
+    box(-width / 2, 0.04, 0, width, 0.02, 1.05, WOOD, 'platformWeatheredWood'),
     ...Array.from({ length: columns + 1 }, (_, i) =>
       porchStile(-width / 2 + 0.025 + (i * (width - 0.05)) / columns),
     ),

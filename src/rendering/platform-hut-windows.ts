@@ -26,6 +26,7 @@ export function hutOpenings(): Part[] {
   const positions = [
     { id: 'front', x: -0.85, y: 1.21, yaw: 0 },
     { id: 'side', x: 1.71, y: 0, yaw: -Math.PI / 2 },
+    { id: 'west', x: -1.71, y: 0, yaw: Math.PI / 2 },
   ];
   return [
     ...positions.map((p) => ({
