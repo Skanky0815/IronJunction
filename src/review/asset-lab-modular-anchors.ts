@@ -1,0 +1,19 @@
+import { drawT3Anchors } from './asset-lab-t3-anchors';
+import { drawPw3Anchors } from './asset-lab-pw3-anchors';
+import { drawCoachAnchors } from './asset-lab-coach-anchors';
+import { drawOmkAnchors } from './asset-lab-omk-anchors';
+import { drawG10Anchors } from './asset-lab-g10-anchors';
+import { definition } from './asset-lab-catalogue';
+import type { LabView } from './asset-lab-drawing';
+import type { LabAsset } from './asset-lab-state';
+
+const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
+  t3: drawT3Anchors,
+  pw3: drawPw3Anchors,
+  coach: drawCoachAnchors,
+  omk: drawOmkAnchors,
+  g10: drawG10Anchors,
+};
+export function drawModularAnchors(view: LabView, asset: LabAsset) {
+  DRAW[definition(asset.kind).object?.type ?? '']?.(view, asset);
+}

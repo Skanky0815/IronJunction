@@ -1,3 +1,4 @@
+import { t3PreviewSpec } from './asset-lab-t3-preview';
 import { pw3PreviewSpec } from './asset-lab-pw3-preview';
 import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
@@ -9,6 +10,9 @@ import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
   | 'rolling'
+  | 'reverseRolling'
+  | 'heavyRolling'
+  | 'heavyReverseRolling'
   | 'doorOpen'
   | 'doorClosed'
   | 'on'
@@ -60,6 +64,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 't3') return t3PreviewSpec(object.variant);
   if (object?.type === 'pw3') return pw3PreviewSpec();
   if (object?.type === 'omk') return omkPreviewSpec(object.variant);
   if (object?.type === 'g10') return g10PreviewSpec(object.variant);

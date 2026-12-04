@@ -1,3 +1,4 @@
+import { t3Setup, t3Zoom, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
   compartmentCoachSetup,
@@ -48,6 +49,7 @@ async function start() {
   describeOmkReview();
   describeCompartmentCoach();
   describePw3();
+  describeT3();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -101,6 +103,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (t3Setup()) return t3Zoom();
   if (pw3Setup()) return pw3Zoom();
   if (compartmentCoachSetup()) return compartmentCoachZoom();
   if (omkSetup()) return omkZoom();
@@ -126,6 +129,7 @@ function labZoom() {
 }
 function initialSnap() {
   return ![
+    t3Setup,
     pw3Setup,
     compartmentCoachSetup,
     omkSetup,
@@ -213,6 +217,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !t3Setup() &&
     !pw3Setup() &&
     !omkSetup() &&
     !g10Setup() &&
@@ -246,6 +251,7 @@ function turnoutZoom() {
 
 function initialAnchors() {
   return (
+    !t3Setup() &&
     !pw3Setup() &&
     !compartmentCoachSetup() &&
     !omkSetup() &&

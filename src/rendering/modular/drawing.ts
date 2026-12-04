@@ -35,7 +35,7 @@ function fillFace(
 ) {
   const light = painted ? paintedLight(face) : face.light;
   const texture = face.material ? materials[face.material] : null;
-  if (!texture || !face.mapping)
+  if (!texture || !face.mapping || face.material === 'locomotivePaint')
     return g.fill({ color: litColor(face.color, light), alpha: face.alpha });
   return g.fill({
     texture,
@@ -83,6 +83,7 @@ function paintMaterialFinish(
   materials: MaterialPalette,
 ) {
   paintCoachFinish(g, face, flat, materials);
+  paintLocomotiveFinish(g, face, flat, materials);
   if (face.material === 'wagonInteriorWood' && materials.wagonInteriorWood)
     g.poly(flat).fill({
       color: litColor(0xa4a8a4, paintedLight(face)),
@@ -169,4 +170,30 @@ function paintCoachFinish(
       color: litColor(0xe4d3ad, paintedLight(face)),
       alpha: 0.68,
     });
+}
+
+function paintLocomotiveFinish(
+  g: Graphics,
+  face: Face,
+  flat: number[],
+  materials: MaterialPalette,
+) {
+  if (
+    face.material !== 'locomotivePaint' ||
+    !face.mapping ||
+    !materials.locomotivePaint
+  )
+    return;
+  const texture = materials.locomotivePaint;
+  g.poly(flat).fill({
+    texture,
+    alpha: 0.11,
+    color: litColor(face.color, face.light),
+    textureSpace: 'global',
+    matrix: materialMatrix(
+      face.mapping,
+      texture.source.width * 2,
+      texture.source.height * 2,
+    ),
+  });
 }

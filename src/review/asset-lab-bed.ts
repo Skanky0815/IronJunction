@@ -1,3 +1,4 @@
+import { t3Setup } from './asset-lab-t3';
 import { pw3Setup } from './asset-lab-pw3';
 import { compartmentCoachSetup } from './asset-lab-compartment-coach';
 import type { Graphics } from 'pixi.js';
@@ -35,6 +36,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    t3Setup() ||
     pw3Setup() ||
     compartmentCoachSetup() ||
     omkSetup() ||

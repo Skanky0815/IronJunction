@@ -3,6 +3,7 @@ import type { MaterialPalette } from './coal-materials';
 import { point } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
+import type { Face } from './modular/mesh';
 import { materialFrame } from './modular/material-mapping';
 import { paintAssemblyFaces } from './modular/drawing';
 
@@ -14,6 +15,9 @@ export function paintG10Side(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
+  paintAssemblyFaces(g, g10SideFaces(assemblyFaces(parts)), materials);
+}
+export function g10SideFaces(faces: Face[]) {
   const identity: PlacedPart = {
     id: 'camera',
     origin: point(),
@@ -21,7 +25,7 @@ export function paintG10Side(
     angle: 0,
     shapes: [],
   };
-  const faces = assemblyFaces(parts)
+  return faces
     .filter((face) => face.normal.y > 1e-7)
     .map((face) => ({
       ...face,
@@ -32,5 +36,4 @@ export function paintG10Side(
       points: face.points.map(sideCamera),
     }))
     .sort((a, b) => a.depth - b.depth);
-  paintAssemblyFaces(g, faces, materials);
 }

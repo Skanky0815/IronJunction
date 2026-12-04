@@ -1,15 +1,13 @@
+import { drawModularAnchors } from './asset-lab-modular-anchors';
+import { drawLabT3 } from './asset-lab-t3';
 import { drawLabPw3 } from './asset-lab-pw3';
-import { drawPw3Anchors } from './asset-lab-pw3-anchors';
-
 import { placeLabInfrastructure } from './asset-lab-infrastructure';
+
 import { drawLabBed } from './asset-lab-bed';
-import { drawCoachAnchors } from './asset-lab-coach-anchors';
 import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
 import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
-import { drawOmkAnchors } from './asset-lab-omk-anchors';
 import { drawLabOmk } from './asset-lab-omk-drawing';
 import { omkSetup, omkCaption } from './asset-lab-omk';
-import { drawG10Anchors } from './asset-lab-g10-anchors';
 import { drawLabG10 } from './asset-lab-g10-drawing';
 import {
   drawLabOverhead,
@@ -128,14 +126,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
   if (!state.anchors && !omkSetup()) return;
-  if (state.anchors && definition(a.kind).object?.type === 'pw3')
-    drawPw3Anchors(view, a);
-  if (state.anchors && definition(a.kind).object?.type === 'coach')
-    drawCoachAnchors(view, a);
-  if (state.anchors && definition(a.kind).object?.type === 'omk')
-    drawOmkAnchors(view, a);
-  if (state.anchors && definition(a.kind).object?.type === 'g10')
-    drawG10Anchors(view, a);
+  if (state.anchors) drawModularAnchors(view, a);
   if (state.anchors) markTurnoutAnchors(marker, a);
   g.moveTo(-0.2, 0)
     .lineTo(0.2, 0)
@@ -144,7 +135,11 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
     .stroke({ color: 0xa36f38, width: 0.035 });
   marker.addChild(assetLabel(a));
   if (isWaterCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
-  else if (state.anchors && isRailVehicle(a.kind)) {
+  else if (
+    state.anchors &&
+    isRailVehicle(a.kind) &&
+    definition(a.kind).object?.type !== 't3'
+  ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);
   }
@@ -383,7 +378,9 @@ function projectedObject(a: LabAsset) {
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 'pw3') drawLabPw3(view, a, state);
+  if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
+  else if (definition(a.kind).object?.type === 'pw3')
+    drawLabPw3(view, a, state);
   else if (definition(a.kind).object?.type === 'coach')
     drawLabCompartmentCoach(view, a);
   else if (definition(a.kind).object?.type === 'omk')

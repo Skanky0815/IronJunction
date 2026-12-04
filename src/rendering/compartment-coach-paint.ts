@@ -14,6 +14,7 @@ export function coachLayer(
   parts: PlacedPart[],
   materials: MaterialPalette,
   side: boolean,
+  occlusion: Face[] = [],
 ) {
   const g = new Graphics();
   if (side) paintG10Side(g, parts, materials);
@@ -22,7 +23,7 @@ export function coachLayer(
     const planes = assemblyFaces(
       parts.filter((p) => p.id.endsWith('roof')),
     ).filter(visible);
-    const ordered = roofOrder(faces, planes, sortSlices);
+    const ordered = orderCoachFaces(faces, [...planes, ...occlusion]);
     paintAssemblyFaces(g, ordered, materials);
   }
   g.cacheAsTexture({ resolution: 64, antialias: true });
@@ -70,4 +71,8 @@ function clip(points: Vec3[], plane: number, above: boolean): Vec3[] {
 const visible = (f: Face) => f.normal.z + f.normal.y * 0.55 > 1e-7;
 function sortSlices(faces: Face[]) {
   return faces.flatMap(depthSlices).sort((a, b) => a.depth - b.depth);
+}
+
+export function orderCoachFaces(faces: Face[], planes: Face[]) {
+  return roofOrder(faces.filter(visible), planes.filter(visible), sortSlices);
 }
