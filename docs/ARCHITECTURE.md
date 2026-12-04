@@ -6,6 +6,8 @@ React → typisierter Command → Web Worker → reine Simulation → serialisie
 
 `shared/types.ts` definiert das Protokoll und die Domain-Daten. `simulation/` enthält Weltdefinition, Bézier-Bogenlängen, gerichtete Gleisübergänge, Dijkstra-Wegfindung, Belegung und die Command-/Tick-Engine. `motion.ts` integriert Fahrdynamik; `signalling.ts` verwaltet Reservierungen, Konflikte, Weichensperren und manuelle Auflösung. `workers/` besitzt den Zustand und arbeitet im festen 50-ms-Takt. `application/` bindet Worker und React zusammen. `rendering/` erzeugt PixiJS-8-WebGL-Grafiken aus prozeduralen Zeichnungen und freigegebenen WebP-Kartenbildern (`rendering/assets`, verlustbehaftet mit Alpha, auf höchstens 64 px je Meter beim stärksten Zoom verkleinert; der Faktor im Dateinamen `@0.4x` wird zur Pixi-`resolution`, damit Bildausschnitte in Originalpixeln gültig bleiben) sowie eine lokale Kamera. `ui/` zeigt Inspektoren und sendet Commands. `persistence/` speichert in IndexedDB und prüft das versionierte Format.
 
+Beim Laden bestätigt der Worker die erfolgreiche Validierung mit einer zur Ladeanfrage gehörenden `requestId` am Snapshot. Erst danach meldet die Oberfläche den Spielstand als geladen. Ältere oder laufende Tick-Snapshots bestätigen keine neue Ladeanfrage; Validierungs- und Workerfehler weisen sie zurück.
+
 Die vorgeschlagene tiefere Unterteilung nach Track, Routing, Vehicles usw. ist für diesen kleinen Slice bewusst auf wenige zusammenhängende Module reduziert. Mit zunehmender Domain-Komplexität können diese ohne Änderung der Zustandsautorität aufgeteilt werden. Dijkstra ist hier wegen der kleinen vorbereiteten Welt einfacher und liefert wie A* kürzeste zulässige Wege; eine räumliche Heuristik wird noch nicht benötigt.
 
 ## Gleise

@@ -13,7 +13,7 @@ function useSaveActions(ctx: AppCtx) {
   };
   const load = async () => {
     try {
-      ctx.restore(await loadGame());
+      await ctx.restore(await loadGame());
       ctx.ui.nav.setMode('select');
       ctx.ui.notify('Spielstand geladen.');
     } catch (e) {

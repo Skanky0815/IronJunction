@@ -4,19 +4,25 @@ import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 let state = createWorld();
-const publish = () =>
-  self.postMessage({ type: 'snapshot', state } satisfies WorkerResponse);
+const publish = (requestId?: number) =>
+  self.postMessage({
+    type: 'snapshot',
+    state,
+    requestId,
+  } satisfies WorkerResponse);
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
+  const request = event.data;
+  const requestId = request.type === 'load' ? request.requestId : undefined;
   try {
-    const request = event.data;
     if (request.type === 'command') applyCommand(state, request.command);
     if (request.type === 'load') state = validateSave(request.state);
     if (request.type === 'start')
       state = request.fixedTimetable ? createGame() : createWorld();
-    publish();
+    publish(requestId);
   } catch (e) {
     self.postMessage({
       type: 'error',
+      requestId,
       message: e instanceof Error ? e.message : 'Worker-Fehler',
     } satisfies WorkerResponse);
   }

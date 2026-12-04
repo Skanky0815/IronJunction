@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { restoreWorker } from './worker-restore';
 import type {
   Command,
   GameState,
@@ -42,7 +43,7 @@ export function useSimulation() {
     state,
     error,
     command: (command: Command) => send({ type: 'command', command }),
-    restore: (state: GameState) => send({ type: 'load', state }),
+    restore: (state: GameState) => restoreWorker(worker.current, state),
   };
 }
 

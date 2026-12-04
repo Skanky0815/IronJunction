@@ -9,6 +9,7 @@ import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
 test('the Bw hand switch is operated directly at the track', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadScenario(page, 't3AtCoaling');
   await page
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })

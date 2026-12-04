@@ -108,6 +108,7 @@ async function focus(page: Page, p: { x: number; y: number }) {
   const map = page.getByTestId('world-map');
   for (let i = 0; i < 10; i++) {
     const scale = Number(await map.getAttribute('data-camera-scale'));
+    if (scale >= 32) return;
 
     await page.mouse.move(...(await mapXY(page, p.x, p.y)));
     await page.mouse.wheel(0, -800);

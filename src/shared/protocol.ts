@@ -68,11 +68,12 @@ export type Command =
   | { type: 'startRoute'; routeId: string };
 export type WorkerRequest =
   | { type: 'command'; command: Command }
-  | { type: 'load'; state: unknown }
+  | { type: 'load'; state: unknown; requestId?: number }
   | { type: 'start'; fixedTimetable: boolean }
   | { type: 'snapshot' };
 export type WorkerResponse =
-  { type: 'snapshot'; state: GameState } | { type: 'error'; message: string };
+  | { type: 'snapshot'; state: GameState; requestId?: number }
+  | { type: 'error'; message: string; requestId?: number };
 export type Selection = {
   kind:
     | 'vehicle'
