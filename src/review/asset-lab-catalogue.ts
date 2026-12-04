@@ -21,6 +21,8 @@ export type Definition = {
     type:
       | 'omk'
       | 'g10'
+      | 'sleeper'
+      | 'bed'
       | 'signal'
       | 'marker'
       | 'track'

@@ -48,19 +48,18 @@ it('hält die Fahrzeugausschnitte im Originalpixelraum der verkleinerten Bilder'
 it('verkleinert Kartenbilder höchstens auf den beim stärksten Zoom nötigen Maßstab', () => {
   expect(Object.keys(scaled).length).toBeGreaterThanOrEqual(12);
   for (const path of Object.keys(scaled)) {
-    if (path.includes('/platform-materials/') || path.includes('/trees/'))
-      continue;
+    if (/\/(platform-materials|track-materials|trees)\//.test(path)) continue;
     const scale = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
     expect(scale, path).toBeGreaterThan(0.2);
     expect(scale, path).toBeLessThan(1);
   }
 });
 
-it('bemisst die acht gemeinsam genutzten Bahnsteigmaterialien bei 64 Pixeln pro Meter', () => {
+it('bemisst gemeinsam genutzte Bahnsteig- und Gleismaterialien bei 64 Pixeln pro Meter', () => {
   const tiles = Object.entries(scaled).filter(([p]) =>
-    p.includes('/platform-materials/'),
+    /\/(platform-materials|track-materials)\//.test(p),
   );
-  expect(tiles).toHaveLength(8);
+  expect(tiles).toHaveLength(9);
   for (const [path, data] of tiles) {
     const size = webpSize(data);
     expect(size, path).toEqual({ width: 2 * 64, height: 2 * 64 });

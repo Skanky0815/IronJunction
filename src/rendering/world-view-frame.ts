@@ -1,6 +1,7 @@
 import { createWorldWagons } from './world-view-wagons';
 import type { G10Scene } from './world-view-g10';
 import { createQuarryAnimation } from './world-view-quarry-animation';
+import { paintWorldTurnouts } from './tracks/map-turnout-motion';
 import { drawWorldSwitchLanterns } from './switch-lantern-scene';
 import { publishDistantSignals } from './distant-signal-scene';
 import { publishMainSignals } from './semaphore-scene';
@@ -210,6 +211,7 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
       cranes(props.state, camera.view),
       couplers(s, camera.view),
       paintFrameSignals(ctx, s, seconds, camera),
+      paintWorldTurnouts(ctx, props.state, seconds),
     ].some(Boolean);
   };
 }

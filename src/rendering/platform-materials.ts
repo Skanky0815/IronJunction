@@ -2,6 +2,14 @@ import { Assets, Texture } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 
 const urls = {
+  trackBallast: new URL(
+    './assets/track-materials/ballast-rust@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  trackSand: new URL(
+    './assets/platform-materials/gravel@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
   quarryChimney: new URL(
     './assets/platform-materials/brick@0.125x.webp?no-inline',
     import.meta.url,

@@ -2,6 +2,15 @@ import { omkCurveSetup } from './asset-lab-omk-curve';
 import { wagonDepthSetup } from './asset-lab-wagon-depth';
 import { omkSetup, omkSideSetup, omkDefaults } from './asset-lab-omk';
 import { g10Setup, g10Defaults, g10SideSetup } from './asset-lab-g10';
+import type { StretcherSide } from '../rendering/tracks/stretcher-model';
+import {
+  bedSetup,
+  bedDefaults,
+  sleeperSetup,
+  sleeperDefaults,
+  turnoutSleeperSetup,
+  turnoutSleeperDefaults,
+} from './asset-lab-sleepers';
 import { bufferStopSetup, bufferStopDefaults } from './asset-lab-buffer-stops';
 import { treeStudySetup, treeStudyDefaults } from './asset-lab-tree-study';
 import {
@@ -35,6 +44,7 @@ import {
 import type { AssetKind } from './asset-lab-catalogue';
 export type { AssetKind } from './asset-lab-catalogue';
 export type LabAsset = {
+  stretcherSide?: StretcherSide;
   id: string;
   kind: AssetKind;
   x: number;
@@ -92,7 +102,15 @@ const BUILDING_KEY = omkCurveSetup()
                 : blockPostSetup()
                   ? 'ironjunction.assetLab.blockPost.v2'
                   : null;
+const TRACK_KEY = bedSetup()
+  ? 'ironjunction.assetLab.trackBeds.v1'
+  : turnoutSleeperSetup()
+    ? 'ironjunction.assetLab.turnoutSleepers.v1'
+    : sleeperSetup()
+      ? 'ironjunction.assetLab.sleepers.v1'
+      : null;
 const KEY =
+  TRACK_KEY ??
   BUILDING_KEY ??
   (bufferStopSetup()
     ? 'ironjunction.assetLab.bufferStops.v1'
@@ -122,6 +140,9 @@ const KEY =
 export function defaults(): LabAsset[] {
   if (omkSetup()) return omkDefaults();
   if (g10Setup()) return g10Defaults();
+  if (bedSetup()) return bedDefaults();
+  if (turnoutSleeperSetup()) return turnoutSleeperDefaults();
+  if (sleeperSetup()) return sleeperDefaults();
   if (bufferStopSetup()) return bufferStopDefaults();
   if (overheadSetup()) return overheadDefaults();
   if (quarrySetup()) return quarryDefaults();
@@ -151,6 +172,9 @@ function valid(value: unknown): value is LabAsset {
   if (!value || typeof value !== 'object') return false;
   const a = value as Record<string, unknown>;
   return (
+    (a.stretcherSide === undefined ||
+      a.stretcherSide === 'left' ||
+      a.stretcherSide === 'right') &&
     typeof a.id === 'string' &&
     /^[A-Z0-9-]{1,16}$/.test(a.id) &&
     Object.hasOwn(LAB_CATALOGUE, String(a.kind)) &&

@@ -87,7 +87,9 @@ export function MarkerSection() {
         (an V und N) begrenzen Rangierfahrten. Der Prellbock mit Haltscheibe
         beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht zwischen
         zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge stehen
-        dürfen, ohne das Nachbargleis zu behindern.
+        dürfen, ohne das Nachbargleis zu behindern. Beim Abstellen muss der
+        gesamte Fahrzeugverband hinter dem Grenzzeichen bleiben; auch Puffer und
+        das letzte Wagenende dürfen nicht darüber hinausragen.
       </p>
     </Section>
   );

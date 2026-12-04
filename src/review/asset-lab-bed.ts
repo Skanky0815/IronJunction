@@ -1,0 +1,39 @@
+import type { Graphics } from 'pixi.js';
+import { omkSetup } from './asset-lab-omk';
+import { g10Setup } from './asset-lab-g10';
+import { sleeperSetup, turnoutSleeperSetup } from './asset-lab-sleepers';
+import { treeStudySetup } from './asset-lab-tree-study';
+import { boardsSetup } from './asset-lab-boards';
+import { groundSetup } from './asset-lab-state';
+
+export function drawLabBed(g: Graphics, grid: boolean) {
+  g.clear();
+  if (suppressTrack()) return;
+  if (grid)
+    for (let x = -80; x <= 80; x++)
+      g.moveTo(x, -24)
+        .lineTo(x, 24)
+        .stroke({ color: 0xb5bda9, width: x % 5 === 0 ? 0.035 : 0.012 });
+  if (grid)
+    for (let y = -24; y <= 24; y++)
+      g.moveTo(-80, y)
+        .lineTo(80, y)
+        .stroke({ color: 0xb5bda9, width: y % 5 === 0 ? 0.035 : 0.012 });
+  g.rect(-25, -1.7, 50, 3.4).fill(0xc0c0ab);
+  for (let x = -25; x <= 25; x += 0.65)
+    g.rect(x - 0.11, -1.25, 0.22, 2.5).fill(0x807861);
+  for (const y of [-1.435 / 2, 1.435 / 2])
+    g.moveTo(-25, y).lineTo(25, y).stroke({ color: 0x565e54, width: 0.09 });
+}
+
+function suppressTrack() {
+  return (
+    omkSetup() ||
+    g10Setup() ||
+    groundSetup() ||
+    boardsSetup() ||
+    treeStudySetup() ||
+    sleeperSetup() ||
+    turnoutSleeperSetup()
+  );
+}

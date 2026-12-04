@@ -10,6 +10,7 @@ const signalRows = [
   ['distant', 'Vorsignal'],
 ];
 const markerRows = [
+  ['clearance', 'Grenzzeichen · rund'],
   ['stop', 'Haltetafel'],
   ['shuntLimit', 'Rangierhalttafel'],
   ['bufferStop', 'Länderbahn-Prellbock · Haltscheibe'],
@@ -35,6 +36,11 @@ function rows(
 }
 export function objectCatalogue(): Record<string, Definition> {
   return {
+    ...sleeperCatalogue(),
+    ...rows('bed', 'bed', [
+      ['sand', 'Sandbett · Bahnhof'],
+      ['ballast', 'Schotterbett · leicht rostig'],
+    ]),
     ...rows('signal', 'signal', signalRows),
     ...rows('marker', 'marker', markerRows),
     ...rows('track', 'track', [
@@ -72,4 +78,19 @@ function natureCatalogue(): Record<string, Definition> {
       ];
     }),
   );
+}
+
+function sleeperCatalogue(): Record<string, Definition> {
+  return {
+    ...rows('turnout', 'turnout', [
+      ['study-left', 'Weichenprobe · links mit Doppelschwellen'],
+      ['study-right', 'Weichenprobe · rechts mit Doppelschwellen'],
+    ]),
+    ...rows('sleeper', 'sleeper', [
+      ['single', 'Holzschwelle · einzeln'],
+      ['double', 'Holzschwelle · Doppelschwelle'],
+      ['track-single', 'Schwellenprobe · Einzelschwellen'],
+      ['track-double', 'Schwellenprobe · Doppelschwellenstoß'],
+    ]),
+  };
 }

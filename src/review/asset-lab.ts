@@ -3,6 +3,7 @@ import { g10Setup, g10Zoom, describeG10Review } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
 import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
+import { bedSetup, turnoutSleeperSetup } from './asset-lab-sleepers';
 import { treeStudySetup } from './asset-lab-tree-study';
 import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
 import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
@@ -92,11 +93,13 @@ function labLayers(app: Application) {
 function labZoom() {
   if (omkSetup()) return omkZoom();
   if (g10Setup()) return g10Zoom();
+  if (bedSetup()) return 28;
   if (overheadSetup()) return overheadZoom();
   if (quarrySetup()) return quarryZoom();
   if (sawmillSetup()) return sawmillZoom();
   if (signalBoxSetup()) return signalBoxZoom();
   if (blockPostSetup()) return blockPostZoom();
+  if (turnoutSleeperSetup()) return turnoutZoom();
   if (treeStudySetup()) return 10;
   if (switchLanternSetup()) return 80;
   return mainSignalsSetup() || distantSignalsSetup()
@@ -211,5 +214,17 @@ function initialGrid() {
     !sawmillSetup() &&
     !quarrySetup() &&
     !overheadSetup()
+  );
+}
+
+function turnoutZoom() {
+  return Math.min(
+    20,
+    Math.max(
+      8,
+      Math.floor(
+        ((document.querySelector('#viewport')?.clientWidth ?? 1000) - 60) / 48,
+      ),
+    ),
   );
 }

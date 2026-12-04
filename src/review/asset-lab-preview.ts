@@ -37,11 +37,7 @@ export function publishPreview(state: LabState) {
   document.querySelector<HTMLElement>('#timeline-controls')!.hidden =
     !spec?.duration;
   document.querySelector('#preview-states label')!.textContent =
-    spec?.kind === 'coal'
-      ? 'Bansenvorrat'
-      : spec?.kind === 'building'
-        ? 'Ausführung'
-        : 'Stellung';
+    CHOICE_LABELS[spec?.kind ?? ''] ?? 'Stellung';
   publishStateOptions(spec?.states ?? [], state);
   publishTimeline(state, spec?.duration ?? 0);
   document.querySelector('#phase')!.textContent = previewStatus(state);
@@ -83,23 +79,12 @@ function craneStatus(state: LabState, id: string) {
   return `${id}: ${phases[frame.phase]} · Laterne ${craneLanternAspect(frame.angle) === 'white' ? 'weiß' : 'rot'}`;
 }
 export function attachPreview(state: LabState, update: () => void) {
-  attachPlayback(state, update);
+  const play = attachPlayback(state, update);
   input('time').oninput = () => {
     state.elapsed = Number(input('time').value);
     update();
   };
-  select().onchange = () => {
-    const a = state.assets.find((a) => a.id === state.selected);
-    if (!a) return;
-    const choice = previewSpec(a.kind).states.find(
-      (c) => c.value === select().value,
-    );
-    if (!choice) return;
-    state.previewValue = choice.value;
-    state.elapsed = null;
-    state.playing = false;
-    update();
-  };
+  select().onchange = () => selectPreview(state, update, play);
   button('stop').onclick = () => {
     const a = state.assets.find((a) => a.id === state.selected);
     if (!a) return;
@@ -129,7 +114,7 @@ function attachPlayback(state: LabState, update: () => void) {
     update();
     if (state.playing) schedule();
   };
-  attachPlayButton(state, update, duration, (playing) => {
+  return attachPlayButton(state, update, duration, (playing) => {
     if (playing) {
       last = performance.now();
       schedule();
@@ -145,7 +130,7 @@ function attachPlayButton(
   duration: () => number | null,
   toggle: (playing: boolean) => void,
 ) {
-  button('play').onclick = () => {
+  const play = () => {
     const limit = duration();
     if (!limit) return;
     state.playing = !state.playing;
@@ -153,6 +138,8 @@ function attachPlayButton(
     toggle(state.playing);
     update();
   };
+  button('play').onclick = play;
+  return play;
 }
 
 function selectedDuration(state: LabState) {
@@ -169,3 +156,27 @@ function previewStatus(state: LabState) {
   if (spec.kind === 'crane') return craneStatus(state, a.id);
   return spec.states.find((c) => c.value === state.previewValue)?.label ?? '';
 }
+
+function selectPreview(state: LabState, update: () => void, play: () => void) {
+  const a = state.assets.find((a) => a.id === state.selected);
+  if (!a) return;
+  const choice = previewSpec(a.kind).states.find(
+    (c) => c.value === select().value,
+  );
+  if (!choice) return;
+  const oldTime = state.elapsed;
+  state.previewValue = choice.value;
+  state.elapsed = null;
+  state.playing = false;
+  if (definition(a.kind).object?.variant.startsWith('study-')) {
+    const duration = previewSpec(a.kind).duration!;
+    state.elapsed =
+      oldTime !== null && oldTime < duration ? duration - oldTime : 0;
+    play();
+  } else update();
+}
+
+const CHOICE_LABELS: Record<string, string> = {
+  coal: 'Bansenvorrat',
+  building: 'Ausführung',
+};

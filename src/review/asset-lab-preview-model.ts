@@ -1,5 +1,6 @@
 import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
+import { TONGUE_DURATION } from '../rendering/tracks/tongue-motion';
 import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
 import { QUARRY_LOADING_DURATION } from '../rendering/quarry-overhead-state';
 import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
@@ -53,14 +54,17 @@ export function previewSpec(kind: string): PreviewSpec {
   if (isWaterCrane(kind)) return cranePreviewSpec();
   if (object?.type === 'signal') return signalSpec(object.variant);
   if (object?.type === 'turnout' || object?.type === 'switch')
-    return switchPreviewSpec(object.type === 'switch');
+    return switchPreviewSpec(
+      object.type === 'switch',
+      object.variant.startsWith('study-'),
+    );
   return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
 }
-function switchPreviewSpec(lantern: boolean): PreviewSpec {
+function switchPreviewSpec(lantern: boolean, tongues = false): PreviewSpec {
   return {
     kind: 'switch',
     title: lantern ? 'Weichenlaterne testen' : 'Weichenstellung testen',
-    duration: lantern ? LANTERN_DURATION : null,
+    duration: lantern ? LANTERN_DURATION : tongues ? TONGUE_DURATION : null,
     states: [
       { value: 'straight', label: 'Gerade' },
       { value: 'branch', label: 'Abzweig' },

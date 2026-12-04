@@ -4,6 +4,8 @@ export type MaterialKind =
   | 'wagonCabWood'
   | 'wagonWood'
   | 'wagonRoof'
+  | 'trackBallast'
+  | 'trackSand'
   | 'quarryChimney'
   | 'quarryBallast'
   | 'sawmillBoard'

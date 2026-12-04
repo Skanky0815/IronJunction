@@ -1,4 +1,6 @@
 import { sample } from '../simulation/geometry';
+import { disposeMapTrackwork } from './tracks/map-trackwork';
+import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
 import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
@@ -47,12 +49,7 @@ export async function mountWorld(
 function startWorld(ctx: WorldContext) {
   const { app, element, props } = ctx;
   const runs = drawStaticLayout(ctx);
-  const boards = createStopMarkerArtwork(ctx.network, ctx.artwork.coal);
-  ctx.layers.world.addChildAt(
-    boards,
-    ctx.layers.world.getChildIndex(ctx.layers.dynamic) + 1,
-  );
-  element.dataset.stopBoardCount = String(boards.children.length);
+  addRailMarkers(ctx);
   const camera = createCamera(ctx);
   const { zoom, fit, focus, pan } = camera;
   const follow = (id: string | null) => camera.follow.set(id);
@@ -66,6 +63,7 @@ function startWorld(ctx: WorldContext) {
     observer.disconnect();
     props.current.controls.current = null;
     ctx.vegetation.destroy();
+    disposeMapTrackwork(ctx);
     app.destroy(true, { children: true, context: true });
   };
 }
@@ -114,4 +112,19 @@ function focusG10Preview(
   const curve = ctx.network.edges[bent ? 'saw' : 'g3'].geometry;
   const p = sample(curve, bent ? 35 : 171.5);
   camera.focus(p, Math.min(16, (ctx.element.clientWidth - 35) / 40));
+}
+
+function addRailMarkers(ctx: WorldContext) {
+  const boards = createStopMarkerArtwork(ctx.network, ctx.artwork.coal);
+  ctx.layers.world.addChildAt(
+    boards,
+    ctx.layers.world.getChildIndex(ctx.layers.dynamic) + 1,
+  );
+  ctx.element.dataset.stopBoardCount = String(boards.children.length);
+  const markers = createClearanceMarkerArtwork(ctx.network);
+  ctx.layers.world.addChildAt(
+    markers,
+    ctx.layers.world.getChildIndex(ctx.layers.dynamic),
+  );
+  ctx.element.dataset.clearanceMarkerCount = String(markers.children.length);
 }

@@ -1,23 +1,22 @@
+import { drawLabBed } from './asset-lab-bed';
 import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
 import { drawOmkAnchors } from './asset-lab-omk-anchors';
 import { drawLabOmk } from './asset-lab-omk-drawing';
 import { omkSetup, omkCaption } from './asset-lab-omk';
 import { drawG10Anchors } from './asset-lab-g10-anchors';
-import { g10Setup } from './asset-lab-g10';
 import { drawLabG10 } from './asset-lab-g10-drawing';
 import {
   drawLabOverhead,
   isOverheadSilo,
   overheadVehicle,
 } from './asset-lab-overhead';
-import { treeStudySetup } from './asset-lab-tree-study';
+import { markTurnoutAnchors } from './asset-lab-turnout-anchors';
 import {
   prepareNatureCache,
   restoreNature,
   retainNature,
   publishNatureCache,
 } from './asset-lab-nature-cache';
-import { boardsSetup } from './asset-lab-boards';
 import { bannerSetup, drawBannerTitle } from './asset-lab-banner';
 import { waterGround } from '../rendering/ground-fringe';
 import { clearLabLayers } from './asset-lab-cleanup';
@@ -41,7 +40,7 @@ import { drawRigidG81 } from '../rendering/vehicle-part-art';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { coalSetup, groundSetup, LABELS, localTarget } from './asset-lab-state';
+import { coalSetup, LABELS, localTarget } from './asset-lab-state';
 import { craneTimeline } from '../rendering/water-crane-state';
 import type { CraneFrame } from '../rendering/water-crane-state';
 import {
@@ -112,24 +111,6 @@ function craneVehicles(a: LabAsset, state: LabState) {
         Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
     );
 }
-function drawBed(g: Graphics, grid: boolean) {
-  g.clear();
-  if (grid)
-    for (let x = -80; x <= 80; x++)
-      g.moveTo(x, -24)
-        .lineTo(x, 24)
-        .stroke({ color: 0xb5bda9, width: x % 5 === 0 ? 0.035 : 0.012 });
-  if (grid)
-    for (let y = -24; y <= 24; y++)
-      g.moveTo(-80, y)
-        .lineTo(80, y)
-        .stroke({ color: 0xb5bda9, width: y % 5 === 0 ? 0.035 : 0.012 });
-  g.rect(-25, -1.7, 50, 3.4).fill(0xc0c0ab);
-  for (let x = -25; x <= 25; x += 0.65)
-    g.rect(x - 0.11, -1.25, 0.22, 2.5).fill(0x807861);
-  for (const y of [-1.435 / 2, 1.435 / 2])
-    g.moveTo(-25, y).lineTo(25, y).stroke({ color: 0x565e54, width: 0.09 });
-}
 function addMarker(view: LabView, a: LabAsset, state: LabState) {
   const marker = new Container(),
     g = new Graphics();
@@ -143,6 +124,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
     drawOmkAnchors(view, a);
   if (state.anchors && definition(a.kind).object?.type === 'g10')
     drawG10Anchors(view, a);
+  if (state.anchors) markTurnoutAnchors(marker, a);
   g.moveTo(-0.2, 0)
     .lineTo(0.2, 0)
     .moveTo(0, -0.2)
@@ -286,15 +268,7 @@ export function drawLab(view: LabView, state: LabState) {
   prepareNatureCache(view, state.assets);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  if (
-    omkSetup() ||
-    g10Setup() ||
-    groundSetup() ||
-    boardsSetup() ||
-    treeStudySetup()
-  )
-    view.bed.clear();
-  else drawBed(view.bed, state.grid);
+  drawLabBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
@@ -329,7 +303,8 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   const d = definition(a.kind),
     car = new Container();
   if (d.object) {
-    drawLabObject(car, view, d.object, objectPreview(state, a), a.angle);
+    const preview = objectPreview(state, a);
+    drawLabObject(car, view, d.object, preview, a.angle, a.stretcherSide);
     finishObject(view, a, car);
     return;
   }
@@ -354,9 +329,20 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
   const t = uprightArtworkTransform(a.angle);
   const ground = definition(a.kind).object?.type === 'ground';
+  const board = projectedObject(a);
+  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
+  car.scale.x = ground || board ? 1 : t.scaleX;
+  view.below.addChild(car);
+  view.hits.set(a.id, car);
+  retainNature(view, a, car);
+}
+
+function projectedObject(a: LabAsset) {
   const object = definition(a.kind).object;
-  const board =
+  return (
     [
+      'sleeper',
+      'bed',
       'board',
       'marker',
       'platform',
@@ -370,15 +356,12 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
       'tree',
       'forest',
     ].includes(object?.type ?? '') ||
+    (object?.type === 'turnout' && object.variant.startsWith('study-')) ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
         object.variant.startsWith('semaphore') ||
-        object.variant === 'distant'));
-  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
-  car.scale.x = ground || board ? 1 : t.scaleX;
-  view.below.addChild(car);
-  view.hits.set(a.id, car);
-  retainNature(view, a, car);
+        object.variant === 'distant'))
+  );
 }
 
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {

@@ -17,6 +17,7 @@
         <a href="/asset-lab.html?setup=omk-side">Omk · Seitenansicht</a>
         <a href="/asset-lab.html?setup=g10">G10 · Entwurf</a>
         <a href="/asset-lab.html?setup=g10-side">G10 · Seitenansicht</a>
+        <a href="/asset-lab.html?setup=track-beds">Sand und Schotter</a>
         <a href="/asset-lab.html?setup=hand-switches">Handweichen</a>
         <a href="/asset-lab.html?setup=quarry-loading">Silo-Verladung</a>
         <a href="/asset-lab.html?setup=quarry">Schotterwerk</a>
@@ -85,6 +86,18 @@
             <input id="angle" type="number" step="15" min="-360" max="360" />
             °</label
           >
+          <div id="stretcher-side-field" hidden>
+            <label
+              >Stellstange
+              <select
+                id="stretcher-side"
+                aria-label="Austrittsseite der Stellstange"
+              >
+                <option value="left">Links</option>
+                <option value="right">Rechts</option>
+              </select>
+            </label>
+          </div>
           <div class="actions">
             <button id="turn">180° drehen</button
             ><button id="remove">Entfernen</button>

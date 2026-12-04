@@ -1,4 +1,4 @@
-import { switchLanternPlacement } from './switch-lantern-placement';
+import { turnoutEquipmentAnchors } from './tracks/turnout-anchors';
 import { Graphics } from 'pixi.js';
 import { interlockingWirePoint } from './interlocking-building-placement';
 import type { Network, Point } from '../shared/types';
@@ -42,7 +42,7 @@ function wireTargets(network: Network, box: Interlocking): WireTarget[] {
       return {
         kind: 'switch' as const,
         id,
-        point: switchLanternPlacement(network, sw).ground,
+        point: turnoutEquipmentAnchors(network, sw).drive,
       };
     }),
     ...network.signals

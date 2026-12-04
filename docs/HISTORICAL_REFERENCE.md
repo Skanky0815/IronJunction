@@ -98,7 +98,7 @@ Festlegung für das Spiel:
 
 Die [Stacja Muzeum: OKi1-28 / preußische T11](https://stacjamuzeum.pl/tabor/lokomotywa-parowa-oki1-28-2/) nennt 1903–1910, 1’C, 80 km/h, 62,6 t und 11,190 m sowie 7,4 m³ Wasser und 2,5 t Kohle. Diese Eckdaten dienen der T11. Leistung 500 kW und Zugkraft 110 kN sind vereinfachte Spielparameter.
 
-Die drei grünen Abteilwagen orientieren sich allgemein an [preußischen Abteilwagen der Bauarten 1905 bei Zander-Heba](https://zander-heba.de/Eisenbahnwagen/Preussen/Personenwagen/Abteilwagen/Abteilwagen-Bauarten-1905). 12 m Länge, 17 t Leermasse und 3 t Reisende sind stilisierte Spielwerte, keine Rekonstruktion einer konkreten Zeichnung. Die rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Form, Maßstab und die mechanische Sicherungslogik bleiben vereinfachte Darstellungen; kein vollständig rekonstruiertes Regelwerk von 1920.
+Die drei grünen Abteilwagen orientieren sich allgemein an [preußischen Abteilwagen der Bauarten 1905 bei Zander-Heba](https://zander-heba.de/Eisenbahnwagen/Preussen/Personenwagen/Abteilwagen/Abteilwagen-Bauarten-1905). 12 m Länge, 17 t Leermasse und 3 t Reisende sind stilisierte Spielwerte, keine Rekonstruktion einer konkreten Zeichnung. Die Standorte der rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Karte, Testgleis und Handbuch verwenden denselben runden Baustein mit gewölbtem Kopf. Maße, Quellenvergleich und gestalterische Vereinfachungen stehen unter [Grenzzeichen](art/GRENZZEICHEN.md). Die mechanische Sicherungslogik bleibt vereinfacht; kein vollständig rekonstruiertes Regelwerk von 1920.
 
 ## Formvorsignal Vn
 
@@ -325,3 +325,7 @@ Der modulare Laternenentwurf zeigt senkrechte Balken bei Geradeausfahrt sowie Ri
 ## Örtlicher Handstellbock
 
 Der modulare Handstellbock folgt dem zeitgenössischen Grundprinzip aus Handhebel, Gegengewicht in senkrechter Bewegungsebene und tiefer Zugstange. Die preußische Beschreibung von 1888, eigene Entwurfsmaße und die vereinfachte Kinematik sind in [Handstellbock](art/HANDWEICHE.md) dokumentiert. Der schwarz-weiße Gewichtsanstrich ist eine gestalterische Kennzeichnung und wird durch diese Quelle nicht belegt. Die Handweiche benutzt weiterhin die bestehenden Befahrbarkeits- und Sperrprüfungen.
+
+## Gleisoberbau und Bettung
+
+Schienen, Doppelschwellen, einfache Weichen und zugehörige Ausstattung verwenden gemeinsame metrische Bauteile. Eigene Entwurfsmaße, Profil- und Schwellenanordnung sowie bewusst vereinfachte Zungenbewegungen stehen unter [Holzschwellen und einfache Weichen](art/SLEEPERS.md). Sand im Bahnhof und leicht rostiger Schotter außerhalb, die Texturskalierung und die Materialentstehung sind unter [Sand- und Schotterbett](art/TRACK_BEDS.md) dokumentiert. Die Materialwahl und gestalterischen Maße sind keine Rekonstruktion einer bestimmten preußischen Oberbauvorschrift.

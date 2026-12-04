@@ -13,7 +13,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { addSceneryArtwork } from './scenery-art';
-import { drawTrackwork } from './tracks/trackwork';
+import { drawMapTrackwork } from './tracks/map-trackwork';
 import { drawWireRuns, wireRuns } from './wires';
 import { addLabel } from './world-view-setup';
 import type { LabelStyle } from './world-view-setup';
@@ -56,7 +56,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   for (const [text, x, y, style] of PLACE_LABELS)
     addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
-  drawTrackwork(network, layers.rails);
+  drawMapTrackwork(ctx);
   drawPlatformCrossings(ctx);
   drawCrossingLabels(ctx);
   drawTrackEnds(network, layers.rails);

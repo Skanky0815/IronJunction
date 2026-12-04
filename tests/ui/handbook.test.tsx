@@ -27,6 +27,12 @@ describe('Handbuch', () => {
     expect(
       markers.querySelector('[data-testid=handbook-hand-switch]'),
     ).toBeNull();
+    expect(markers.textContent).toContain('gesamte Fahrzeugverband');
+    expect(
+      within(markers)
+        .getByTestId('handbook-marker-clearance')
+        .querySelectorAll('polygon').length,
+    ).toBeGreaterThan(20);
     const switches = section(book, 'Weichen und Hebel');
     expect(
       within(switches).getAllByTestId('handbook-hand-switch'),

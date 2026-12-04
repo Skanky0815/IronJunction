@@ -1,0 +1,32 @@
+import type { Network } from '../shared/types';
+import { clearanceMarker } from '../simulation/trackwork';
+import { Container, Graphics } from 'pixi.js';
+import { paintAssemblyParts } from './modular/drawing';
+import { clearanceMarkerParts } from './clearance-marker-model';
+
+export function createClearanceMarker(yaw = 0) {
+  const root = new Container({ label: 'marker:clearance' });
+  const graphics = new Graphics();
+  paintAssemblyParts(
+    graphics,
+    clearanceMarkerParts(yaw),
+    true,
+    {},
+    true,
+    false,
+  );
+  root.addChild(graphics);
+  return root;
+}
+
+export function createClearanceMarkerArtwork(network: Network) {
+  const root = new Container({ label: 'clearance-markers' });
+  for (const sw of network.switches) {
+    const p = clearanceMarker(network, sw.id);
+    const marker = createClearanceMarker(p.angle);
+    marker.label = `marker:clearance:${sw.id}`;
+    marker.position.set(p.x, p.y);
+    root.addChild(marker);
+  }
+  return root;
+}

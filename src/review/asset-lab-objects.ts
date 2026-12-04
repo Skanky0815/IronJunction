@@ -1,3 +1,8 @@
+import { drawTrackStudy } from './asset-lab-track-study';
+import { createClearanceMarker } from '../rendering/clearance-marker-drawing';
+import type { StretcherSide } from '../rendering/tracks/stretcher-model';
+import { createTurnoutStudy } from '../rendering/tracks/turnout-study-drawing';
+import { createSleeperStudy } from '../rendering/tracks/sleeper-drawing';
 import { createBufferStop } from '../rendering/buffer-stop-drawing';
 import { createQuarry } from '../rendering/quarry-drawing';
 import type { QuarryVariant } from '../rendering/quarry-model';
@@ -47,11 +52,12 @@ export function drawLabObject(
   spec: ObjectSpec,
   preview: LabPreviewState,
   angle = 0,
+  driveSide: StretcherSide = 'left',
 ) {
   if (['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(spec.type))
     return drawModularBuilding(car, spec, angle, view);
-  if (spec.type === 'flowers')
-    return drawFlowers(car, spec.variant, angle, view);
+  if (['sleeper', 'flowers', 'bed'].includes(spec.type))
+    return drawFurnishing(car, spec, angle, view);
   if (spec.type === 'station')
     return drawStation(car, spec.variant, angle, view, preview);
   if (spec.type === 'platform')
@@ -64,11 +70,22 @@ export function drawLabObject(
   if (spec.type === 'marker') return drawMarker(car, spec.variant, angle, view);
   if (spec.type === 'track') return drawTrack(car, spec.variant);
   if (spec.type === 'turnout')
-    return drawTurnout(car, spec.variant, preview.value === 'branch');
+    return drawTurnout(car, spec, preview, angle, view, driveSide);
   if (spec.type === 'switch')
     return drawLantern(car, spec.variant, preview, angle, view);
   if (spec.type === 'tree' || spec.type === 'forest')
     drawNature(car, spec.variant, angle);
+}
+function drawFurnishing(
+  car: Container,
+  spec: ObjectSpec,
+  angle: number,
+  view: LabView,
+) {
+  if (spec.type === 'bed') return drawTrackStudy(car, spec, angle, view);
+  return spec.type === 'sleeper'
+    ? drawSleeper(car, spec.variant, angle, view)
+    : drawFlowers(car, spec.variant, angle, view);
 }
 function drawModularBuilding(
   car: Container,
@@ -130,6 +147,10 @@ function drawMarker(
   angle: number,
   view: LabView,
 ) {
+  if (kind === 'clearance') {
+    car.addChild(createClearanceMarker(angle));
+    return;
+  }
   if (kind.startsWith('bufferStop')) {
     car.addChild(
       createBufferStop(angle, view.coalMaterials, kind !== 'bufferStopBare'),
@@ -175,7 +196,35 @@ function drawTrack(car: Container, variant: string) {
   drawTrackwork(n, g);
   car.addChild(g);
 }
-function drawTurnout(car: Container, id: string, branch: boolean) {
+function drawTurnout(
+  car: Container,
+  spec: ObjectSpec,
+  preview: LabPreviewState,
+  angle: number,
+  view: LabView,
+  driveSide: StretcherSide,
+) {
+  const id = spec.variant,
+    branch = preview.value === 'branch';
+  if (id.startsWith('study-')) {
+    car.addChild(
+      createTurnoutStudy(
+        id.endsWith('left') ? -1 : 1,
+        angle,
+        branch,
+        {
+          ...view.coalMaterials,
+          ...view.platformMaterials,
+        },
+        preview.elapsed,
+        driveSide,
+      ),
+    );
+    return;
+  }
+  drawLegacyTurnout(car, id, branch);
+}
+function drawLegacyTurnout(car: Container, id: string, branch: boolean) {
   const original = world.network.switches.find((sw) => sw.id === id)!;
   const sw = { ...original, active: original.branches[branch ? 1 : 0] };
   const n = {
@@ -318,4 +367,18 @@ function drawDistantDraft(
   );
   car.label = drawing.label;
   car.addChild(drawing);
+}
+
+function drawSleeper(
+  car: Container,
+  variant: string,
+  angle: number,
+  view: LabView,
+) {
+  car.addChild(
+    createSleeperStudy(variant, angle, {
+      ...view.coalMaterials,
+      ...view.platformMaterials,
+    }),
+  );
 }

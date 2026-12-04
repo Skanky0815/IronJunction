@@ -54,6 +54,8 @@ export type SceneLayers = {
   woodland: Container;
   woodlandFloor: Container;
   rails: Graphics;
+  trackRods: Container;
+  trackTongues: Container;
   wires: Graphics;
   wireHighlights: Graphics;
   dynamic: Container;

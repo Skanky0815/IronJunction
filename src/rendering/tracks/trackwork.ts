@@ -1,3 +1,5 @@
+import { FROG_REACH } from './frog-model';
+import { drawDetailedFrog } from './frog-drawing';
 import { TRACK_BED_WIDTH } from '../track-style';
 import { clearanceMarker } from '../../simulation/trackwork';
 import { Graphics } from 'pixi.js';
@@ -48,8 +50,9 @@ function rail(
   }: RailStyle = {},
 ) {
   let started = false;
-  for (let d = low; d <= high + 0.001; d += 0.25) {
-    const at = Math.min(d, high);
+  const count = Math.ceil((high - low) / 0.25);
+  for (let i = 0; i <= count; i++) {
+    const at = count ? low + ((high - low) * i) / count : low;
     if (skip(at)) {
       if (started) g.stroke({ color, width });
       started = false;
@@ -106,18 +109,35 @@ function corners(n: Network) {
     return result;
   });
 }
-export function drawTrackwork(n: Network, g: Graphics) {
+export function drawTrackwork(n: Network, g: Graphics, markers = true) {
+  drawTrackBed(n, g);
+  for (const e of Object.values(n.edges)) drawSleepers(n, g, e);
+  for (const sw of n.switches) drawTurnoutSleepers(n, g, sw);
+  drawTrackRails(n, g, undefined, false, markers);
+}
+export function drawTrackBed(n: Network, g: Graphics) {
   for (const e of Object.values(n.edges)) {
     curve(g, e.geometry, TRACK_BED_WIDTH, 0x939989, 0.75);
     curve(g, e.geometry, 0.85, 0x4c5c4c, 0.55);
   }
-  for (const e of Object.values(n.edges)) drawSleepers(n, g, e);
-  for (const sw of n.switches) drawTurnoutSleepers(n, g, sw);
+}
+export function drawTrackRails(
+  n: Network,
+  g: Graphics,
+  colors?: RunningRailColors,
+  detailedFrogs = false,
+  markers = true,
+) {
   const diamonds = corners(n);
   for (const e of Object.values(n.edges))
-    for (const offset of [-HALF, HALF]) drawRail(n, g, e, offset, diamonds);
-  for (const sw of n.switches) drawFrog(n, g, sw);
-  for (const sw of n.switches) drawClearanceMarker(n, g, sw);
+    for (const offset of [-HALF, HALF])
+      drawRail(n, g, e, offset, diamonds, colors, detailedFrogs);
+  for (const sw of n.switches) {
+    if (detailedFrogs && colors) drawDetailedFrog(n, g, sw, colors);
+    else drawFrog(n, g, sw);
+  }
+  if (markers && !detailedFrogs)
+    for (const sw of n.switches) drawClearanceMarker(n, g, sw);
   for (const c of n.crossings)
     for (const m of c.members)
       for (const side of [-1, 1])
@@ -163,7 +183,12 @@ function drawTurnoutSleepers(n: Network, g: Graphics, sw: Switch) {
       .stroke({ color: 0x756d59, width: 0.28 });
   }
 }
-function switchRailGaps(n: Network, e: Edge, offset: number): Gap[] {
+function switchRailGaps(
+  n: Network,
+  e: Edge,
+  offset: number,
+  detailedFrogs: boolean,
+): Gap[] {
   const gaps: Gap[] = [];
   for (const sw of n.switches) {
     const branch = sw.branches.indexOf(e.id);
@@ -172,10 +197,11 @@ function switchRailGaps(n: Network, e: Edge, offset: number): Gap[] {
       forward = e.from === sw.nodeId,
       inner = (branch === 0 ? t.side : -t.side) * HALF * (forward ? 1 : -1);
     if (Math.abs(offset - inner) >= 0.001) continue;
-    const frog = t.frogDistances[branch];
+    const frog = t.frogDistances[branch],
+      reach = detailedFrogs ? FROG_REACH : 0.35;
     for (const [a, b] of [
       [0, t.tongueLength],
-      [frog - 0.35, frog + 0.35],
+      [frog - reach, frog + reach],
     ])
       gaps.push({
         low: forward ? a : e.geometry.length - b,
@@ -190,15 +216,16 @@ function drawRail(
   e: Edge,
   offset: number,
   diamonds: { a: DiamondCorner; b: DiamondCorner }[],
+  colors: RunningRailColors | undefined,
+  detailedFrogs: boolean,
 ) {
-  const gaps = switchRailGaps(n, e, offset);
+  const gaps = switchRailGaps(n, e, offset, detailedFrogs);
   for (const pair of diamonds)
     for (const p of [pair.a, pair.b])
       if (p.edgeId === e.id && p.offset === offset)
         gaps.push({ low: p.d - 0.25, high: p.d + 0.25 });
   const skip = (d: number) => gaps.some((g) => d >= g.low && d <= g.high);
-  rail(g, e.geometry, offset, { color: 0x48574c, width: 0.32, skip });
-  rail(g, e.geometry, offset, { color: 0xc0c5b7, width: 0.14, skip });
+  drawRunningRail(g, e.geometry, offset, skip, colors);
 }
 function drawFrog(n: Network, g: Graphics, sw: Switch) {
   const t = turnoutOf(n, sw);
@@ -277,4 +304,33 @@ function drawTongue(
     color: closed ? (highlighted ? 0xe1d6a5 : 0xa2aaa0) : 0x525b50,
     width: highlighted ? 0.28 : 0.2,
   });
+}
+
+export type RunningRailColors = {
+  side: number;
+  head: number;
+  sideWidth: number;
+};
+export const STUDY_RAIL_COLORS: RunningRailColors = {
+  side: 0x795b49,
+  sideWidth: 0.24,
+  head: 0xbfc0b6,
+};
+export function drawRunningRail(
+  g: Graphics,
+  geometry: TrackGeometry,
+  offset: number,
+  skip: (d: number) => boolean = () => false,
+  colors: RunningRailColors = {
+    side: 0x48574c,
+    head: 0xc0c5b7,
+    sideWidth: 0.32,
+  },
+) {
+  rail(g, geometry, offset, {
+    color: colors.side,
+    width: colors.sideWidth,
+    skip,
+  });
+  rail(g, geometry, offset, { color: colors.head, width: 0.14, skip });
 }

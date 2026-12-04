@@ -2,6 +2,7 @@ import { g10Setup, g10Zoom } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
 import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
+import { publishStretcher, attachStretcher } from './asset-lab-stretcher';
 import { boardsSetup, publishBoardExport } from './asset-lab-boards';
 import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
 import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
@@ -45,6 +46,7 @@ function publishSelection(state: LabState) {
   button('side').disabled = !a || !isWaterCrane(a.kind);
 }
 export function publishLab(state: LabState) {
+  publishStretcher(state);
   publishBoardExport(state);
   publishLabSearch(state);
   publishSelection(state);
@@ -75,6 +77,7 @@ export function attachLabControls(state: LabState, update: () => void) {
     saveAssets(state);
     update();
   };
+  attachStretcher(state, change);
   attachPlacement(state, change);
   attachLabSearch(state, change);
   attachLabSelection(state, change, update);
@@ -123,21 +126,7 @@ function resetLab(state: LabState) {
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     panX: overheadSetup() ? 5 * overheadZoom() : 0,
     panY: overheadSetup() ? 8 * overheadZoom() : coalSetup() ? 130 : 0,
-    zoom: overheadSetup()
-      ? overheadZoom()
-      : quarrySetup()
-        ? quarryZoom()
-        : sawmillSetup()
-          ? sawmillZoom()
-          : signalBoxSetup()
-            ? signalBoxZoom()
-            : blockPostSetup()
-              ? blockPostZoom()
-              : bannerSetup()
-                ? 18
-                : groundSetup() || boardsSetup()
-                  ? 32
-                  : 24,
+    zoom: resetZoom(),
     elapsed: null,
     playing: false,
   });
@@ -159,4 +148,22 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
       change();
     }
   };
+}
+
+function resetZoom() {
+  return overheadSetup()
+    ? overheadZoom()
+    : quarrySetup()
+      ? quarryZoom()
+      : sawmillSetup()
+        ? sawmillZoom()
+        : signalBoxSetup()
+          ? signalBoxZoom()
+          : blockPostSetup()
+            ? blockPostZoom()
+            : bannerSetup()
+              ? 18
+              : groundSetup() || boardsSetup()
+                ? 32
+                : 24;
 }

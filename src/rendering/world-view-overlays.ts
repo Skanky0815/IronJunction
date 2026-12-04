@@ -14,7 +14,7 @@ import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
 import { drawBlocks } from './blocks';
 import { signalHeadPoint } from './signals';
-import { curve, drawTongues } from './tracks/trackwork';
+import { curve } from './tracks/trackwork';
 import { drawWireRuns } from './wires';
 import type { wireRuns } from './wires';
 import type { WorldViewProps } from './world-view-types';
@@ -33,13 +33,6 @@ export function drawTrackOverlays(frame: FrameDraw) {
   const { g, s, props, element } = frame;
   const { selection, hoveredLever, showSignals } = props;
   const interlockingSelected = selection?.kind === 'interlocking';
-  drawTongues(
-    s,
-    g,
-    showSignals && interlockingSelected && hoveredLever?.kind === 'switch'
-      ? hoveredLever.id
-      : null,
-  );
   drawBlockOverlays(frame, interlockingSelected);
   element.dataset.hoveredLever = hoveredLever
     ? `${hoveredLever.kind}:${hoveredLever.id}`
