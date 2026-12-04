@@ -17,9 +17,14 @@ async function camera(page: Page) {
   const map = page.getByTestId('world-map');
   const names = ['scale', 'x', 'y'].map((n) => `data-camera-${n}`);
   const values = await Promise.all(
-    [...names, 'data-follow'].map((name) => map.getAttribute(name)),
+    [...names, 'data-follow', 'data-follow-moving'].map((name) =>
+      map.getAttribute(name),
+    ),
   );
-  return values.join('/');
+  if (values[4] === 'true') return 'moving';
+  return values
+    .map((v, i) => (i && i < 3 ? Math.round(Number(v)) : v))
+    .join('/');
 }
 
 export async function steadyCamera(page: Page) {
@@ -28,7 +33,7 @@ export async function steadyCamera(page: Page) {
     .poll(
       async () => {
         const now = await camera(page);
-        const steady = now === last;
+        const steady = now === last && now !== 'moving';
         last = now;
         return steady;
       },

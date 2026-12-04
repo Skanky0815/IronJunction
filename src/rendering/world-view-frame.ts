@@ -196,7 +196,7 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
     follow = createFollower(ctx, camera);
   return (s: GameState, seconds: number) => {
     const props = ctx.props.current;
-    follow(s, seconds);
+    follow(s, ctx.app.ticker.elapsedMS / 1000);
     publishOverlayFlags(ctx, props);
     return [
       quarry(props.state, camera.view),

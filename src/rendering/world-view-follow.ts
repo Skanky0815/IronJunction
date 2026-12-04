@@ -1,4 +1,6 @@
-import type { GameState, Selection } from '../shared/types';
+import type { GameState, Point, Selection } from '../shared/types';
+
+type Size = { width: number; height: number };
 import { vehiclePoses } from '../simulation/track';
 import { clampToElement } from './camera-bounds';
 import { followStep } from './camera-follow';
@@ -13,6 +15,15 @@ function keepsTarget(s: GameState, selection: Selection, id: string) {
   return selection.id === id || !!consist?.vehicleIds.includes(selection.id);
 }
 
+const ARRIVED = 1;
+
+function remaining(ctx: WorldContext, camera: Camera, pose: Point, size: Size) {
+  const goal = { ...camera.view };
+  followStep(goal, pose, size, Infinity);
+  clampToElement(goal, ctx.network, ctx.element);
+  return Math.hypot(goal.tx - camera.view.tx, goal.ty - camera.view.ty);
+}
+
 function glide(ctx: WorldContext, camera: Camera, s: GameState, dt: number) {
   const id = camera.follow.id!;
   const pose = vehiclePoses(s).find((p) => p.id === id);
@@ -25,6 +36,8 @@ function glide(ctx: WorldContext, camera: Camera, s: GameState, dt: number) {
   };
   followStep(view, pose, size, dt);
   clampToElement(view, ctx.network, ctx.element);
+  const moving = remaining(ctx, camera, pose, size) > ARRIVED;
+  ctx.element.dataset.followMoving = String(moving);
   if (Math.hypot(view.tx - tx, view.ty - ty) < SETTLED)
     Object.assign(view, { tx, ty });
   else camera.apply();

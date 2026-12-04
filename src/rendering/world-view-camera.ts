@@ -45,6 +45,7 @@ function createFollow(ctx: WorldContext): Follow {
       if (follow.id === id) return;
       follow.id = id;
       ctx.element.dataset.follow = id ?? '';
+      ctx.element.dataset.followMoving = String(!!id);
       ctx.props.current.onFollow?.(id);
     },
   };
