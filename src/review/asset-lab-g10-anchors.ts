@@ -1,3 +1,4 @@
+import { projectWagonAnchor } from './asset-lab-wagon-depth';
 import { g10CouplingTriggers } from '../rendering/g10-coupling-triggers';
 import { Container, Graphics, Text } from 'pixi.js';
 import {
@@ -20,10 +21,8 @@ export function drawG10Anchors(view: LabView, asset: LabAsset) {
   const layer = new Container();
   layer.position.set(asset.x, asset.y);
   for (const [id, p] of Object.entries(g10AttachmentAnchors(cab))) {
-    if (side && p.y < 0) continue;
-    const q = (side ? g10SideProject : project)(
-      transform(point(p.x - wagonFrameCenter(cab), p.y, p.z), point(), angle),
-    );
+    if (side && p.y * Math.cos(angle) < 0) continue;
+    const q = projectWagonAnchor(p, wagonFrameCenter(cab), asset, side, angle);
     const g = new Graphics(),
       color = id.startsWith('shunter') ? 0x438967 : 0xb88938;
     g.rect(q.x - 0.09, q.y - 0.09, 0.18, 0.18).stroke({ color, width: 0.025 });

@@ -1,3 +1,4 @@
+import { omkSetup, omkZoom, describeOmkReview } from './asset-lab-omk';
 import { g10Setup, g10Zoom, describeG10Review } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
@@ -37,6 +38,7 @@ import { attachLabPointer } from './asset-lab-input';
 import './asset-lab.css';
 async function start() {
   describeG10Review();
+  describeOmkReview();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -88,6 +90,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (omkSetup()) return omkZoom();
   if (g10Setup()) return g10Zoom();
   if (overheadSetup()) return overheadZoom();
   if (quarrySetup()) return quarryZoom();
@@ -106,6 +109,16 @@ function labZoom() {
           ? 32
           : 24;
 }
+function initialSnap() {
+  return ![
+    omkSetup,
+    g10Setup,
+    coalSetup,
+    groundSetup,
+    bannerSetup,
+    boardsSetup,
+  ].some((setup) => setup());
+}
 function initialState(): LabState {
   const assets = loadAssets();
   return {
@@ -123,13 +136,8 @@ function initialState(): LabState {
         : coalSetup()
           ? 130
           : 0,
-    snap:
-      !g10Setup() &&
-      !coalSetup() &&
-      !groundSetup() &&
-      !bannerSetup() &&
-      !boardsSetup(),
-    anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
+    snap: initialSnap(),
+    anchors: !omkSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
     grid: initialGrid(),
     elapsed: null,
     playing: false,
@@ -188,6 +196,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !omkSetup() &&
     !g10Setup() &&
     !groundSetup() &&
     !bannerSetup() &&

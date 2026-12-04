@@ -1,3 +1,4 @@
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import type { Point, Vehicle } from '../shared/types';
 import { point, project, transform } from './modular/assembly';
 
@@ -9,7 +10,13 @@ export function g10VehicleBounds(length: number, cab: boolean, angle: number) {
   const corners = [-length / 2, length / 2].flatMap((x) =>
     [-1.6, 1.6].flatMap((y) =>
       [0, cab ? 4.35 : 3.64].map((z) =>
-        project(transform(point(x, y, z), point(), angle)),
+        project(
+          transform(
+            point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),
+            point(),
+            angle,
+          ),
+        ),
       ),
     ),
   );

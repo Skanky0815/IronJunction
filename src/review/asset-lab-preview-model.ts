@@ -1,3 +1,4 @@
+import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
 import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
 import { QUARRY_LOADING_DURATION } from '../rendering/quarry-overhead-state';
@@ -39,6 +40,7 @@ export function previewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'omk') return omkPreviewSpec(object.variant);
   if (object?.type === 'g10') return g10PreviewSpec(object.variant);
   if (
     object?.type === 'station' &&

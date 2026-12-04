@@ -75,7 +75,7 @@ test('missing artwork keeps the procedural game usable', async ({ page }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-art', 'fallback');
-  await expect(map).toHaveAttribute('data-vehicle-sprite-count', '3');
+  await expect(map).toHaveAttribute('data-vehicle-sprite-count', '6');
   await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
   await expect(page.locator('canvas')).toBeVisible();
   await expect(

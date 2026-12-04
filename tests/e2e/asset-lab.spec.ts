@@ -363,7 +363,10 @@ test('vehicles use the shared vehicle artwork and fall back to the procedural sh
   }
   const drawn = (mode: string) =>
     ['g10', 'g10', 'g8', 'open', 't11', 't3']
-      .map((kind) => `vehicle:${kind}:${kind === 'g10' ? 'model' : mode}`)
+      .map(
+        (kind) =>
+          `vehicle:${kind}:${['g10', 'open'].includes(kind) ? 'model' : mode}`,
+      )
       .join(',');
   await expect(html).toHaveAttribute('data-vehicles', drawn('art'));
   await page.route('**/*-top*.webp*', (route) => route.abort());

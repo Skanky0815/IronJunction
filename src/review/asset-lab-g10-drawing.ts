@@ -1,3 +1,4 @@
+import { labWagonDepth } from './asset-lab-wagon-depth';
 import { g10PreviewMotion } from './asset-lab-g10-preview';
 import { updateG10Motion } from '../rendering/g10-animation';
 import { Container, Graphics } from 'pixi.js';
@@ -27,6 +28,7 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
       view.platformMaterials,
       angle,
       side,
+      labWagonDepth(asset.kind),
     ),
   );
   car.label = `vehicle:${asset.kind}:model`;
@@ -36,7 +38,7 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
   updateG10Motion(car.children[1] as Container, g10PreviewMotion(asset, state));
   retainNature(view, asset, car);
 }
-function comparisonTrack(angle: number, side: boolean) {
+export function comparisonTrack(angle: number, side: boolean) {
   const g = new Graphics();
   if (side)
     return g

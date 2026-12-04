@@ -1,5 +1,6 @@
 export type Vec3 = { x: number; y: number; z: number };
 export type MaterialKind =
+  | 'wagonInteriorWood'
   | 'wagonCabWood'
   | 'wagonWood'
   | 'wagonRoof'
@@ -39,6 +40,8 @@ export type Tube = {
   underlay?: boolean;
   material?: MaterialKind;
 };
+export type BoxFace = 'xMin' | 'xMax' | 'yMin' | 'yMax' | 'zMin' | 'zMax';
+export type BoxFaceStyle = { color: number; material?: MaterialKind };
 export type Box = {
   kind: 'box';
   from: Vec3;
@@ -47,6 +50,7 @@ export type Box = {
   alpha?: number;
   underlay?: boolean;
   material?: MaterialKind;
+  faceStyles?: Partial<Record<BoxFace, BoxFaceStyle>>;
 };
 export type Surface = {
   kind: 'surface';

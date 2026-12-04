@@ -1,3 +1,7 @@
+import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
+import { drawOmkAnchors } from './asset-lab-omk-anchors';
+import { drawLabOmk } from './asset-lab-omk-drawing';
+import { omkSetup, omkCaption } from './asset-lab-omk';
 import { drawG10Anchors } from './asset-lab-g10-anchors';
 import { g10Setup } from './asset-lab-g10';
 import { drawLabG10 } from './asset-lab-g10-drawing';
@@ -134,25 +138,34 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   view.marks.addChild(marker);
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
-  if (!state.anchors) return;
-  if (definition(a.kind).object?.type === 'g10') drawG10Anchors(view, a);
+  if (!state.anchors && !omkSetup()) return;
+  if (state.anchors && definition(a.kind).object?.type === 'omk')
+    drawOmkAnchors(view, a);
+  if (state.anchors && definition(a.kind).object?.type === 'g10')
+    drawG10Anchors(view, a);
   g.moveTo(-0.2, 0)
     .lineTo(0.2, 0)
     .moveTo(0, -0.2)
     .lineTo(0, 0.2)
     .stroke({ color: 0xa36f38, width: 0.035 });
-  const label = new Text({
-    text: `${a.id} · ${LABELS[a.kind]}`,
-    style: { fontSize: 12, fill: 0x405744 },
-  });
-  label.scale.set(coalSetup() ? 0.035 : 0.025);
-  label.position.set(-0.4, a.kind === 'coal-track' ? 3 : 1.6);
-  marker.addChild(label);
+  marker.addChild(assetLabel(a));
   if (isWaterCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
-  else if (isRailVehicle(a.kind)) {
+  else if (state.anchors && isRailVehicle(a.kind)) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);
   }
+}
+function assetLabel(a: LabAsset) {
+  const label = new Text({
+    text: omkSetup() ? omkCaption(a) : `${a.id} · ${LABELS[a.kind]}`,
+    style: { fontSize: 12, fill: 0x405744 },
+  });
+  label.scale.set(coalSetup() ? 0.035 : 0.025);
+  label.position.set(
+    omkSetup() ? -4.4 : -0.4,
+    a.kind === 'coal-track' ? 3 : 1.6,
+  );
+  return label;
 }
 function markFillingAnchors(g: Graphics, a: LabAsset) {
   const pose = { x: 0, y: 0, angle: a.angle },
@@ -273,7 +286,13 @@ export function drawLab(view: LabView, state: LabState) {
   prepareNatureCache(view, state.assets);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  if (g10Setup() || groundSetup() || boardsSetup() || treeStudySetup())
+  if (
+    omkSetup() ||
+    g10Setup() ||
+    groundSetup() ||
+    boardsSetup() ||
+    treeStudySetup()
+  )
     view.bed.clear();
   else drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
@@ -363,7 +382,10 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
 }
 
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
-  if (definition(a.kind).object?.type === 'g10') drawLabG10(view, a, state);
+  if (drawDepthLegacy(view, a)) return true;
+  if (definition(a.kind).object?.type === 'omk') drawLabOmk(view, a, state);
+  else if (definition(a.kind).object?.type === 'g10')
+    drawLabG10(view, a, state);
   else if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
   else if (a.kind === 'coal') drawLabCoal(view, a, state);
   else if (isWaterCrane(a.kind)) drawCrane(view, a, state);

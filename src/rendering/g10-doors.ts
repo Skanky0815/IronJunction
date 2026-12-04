@@ -1,3 +1,4 @@
+import { wagonDoorStep } from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonPart } from './goods-wagon-primitives';
@@ -9,17 +10,7 @@ export function g10Doors(open: boolean) {
       box(-1.03, side * 1.48 - 0.025, 3.19, 3.93, 0.05, 0.06, 0x464a3b),
       box(-1.03, side * 1.46 - 0.035, 1.2, 3.93, 0.07, 0.055, 0x4b503d),
     ]),
-    wagonPart(`door-step:${side}`, [
-      box(-0.47, side * 1.56 - 0.13, 0.9, 0.94, 0.26, 0.045, 0x4b5040),
-      ...[-0.34, 0.34].map((x) =>
-        tube(
-          point(x, side * 1.42, 1.19),
-          point(x, side * 1.58, 0.91),
-          0.022,
-          0x3c4436,
-        ),
-      ),
-    ]),
+    ...(side > 0 ? [wagonPart(`door-step:${side}`, wagonDoorStep(1.48))] : []),
   ]);
 }
 function panel(side: number) {

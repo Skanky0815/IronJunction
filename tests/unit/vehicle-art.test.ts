@@ -153,10 +153,12 @@ describe('top-down vehicle artwork placement', () => {
     );
     for (let i = 0; i < original.length; i++)
       for (const end of ['from', 'to'] as const) {
-        const height =
-          endpoints[i][end].model === 'G · Gedeckter Verbandswagen'
-            ? 0.55 * 1.04
-            : 0;
+        const height = [
+          'G · Gedeckter Verbandswagen',
+          'Om · Offener Verbandswagen',
+        ].includes(endpoints[i][end].model)
+          ? 0.55 * 1.04
+          : 0;
         const ground = transform({
           ...original[i][end],
           y: original[i][end].y + height,

@@ -1,3 +1,4 @@
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { g10DoorLayers } from './g10-moving-drawing';
 import {
   g10MovingPart,
@@ -19,22 +20,29 @@ export function createG10(
   materials: MaterialPalette,
   angle = 0,
   sideView = false,
+  depth = WAGON_ART_DEPTH,
 ) {
   const object = new Container(),
-    parts = placedG10Parts(variant, angle);
+    parts = placedG10Parts(variant, angle, depth);
   const palette = g10Palette(materials),
     cab = g10HasCab(variant);
-  const context = { object, parts, palette, sideView, angle, cab, variant };
+  const context = {
+    object,
+    parts,
+    palette,
+    sideView,
+    angle,
+    cab,
+    variant,
+    depth,
+  };
   const { doors, spokes, near } = movingLayers(context);
   object.addChild(spokes);
   if (doors.length) object.addChild(doors[1 - near]);
   paintG10Body(context);
   if (doors.length) object.addChild(doors[near]);
   paintRoofs(object, parts, palette, sideView);
-  registerG10Motion(object, { spokes, doors, angle, sideView, cab });
-  updateG10Motion(object, restMotion(variant));
-  object.label = `vehicle:g10-model:${variant}${sideView ? ':side' : ''}`;
-  return object;
+  return finishG10(object, { spokes, doors, angle, sideView, cab }, variant);
 }
 const isRoof = (p: PlacedPart) =>
   ['g10:roof', 'g10:roof-joints', 'g10:gutters', 'g10:brake-cab-roof'].includes(
@@ -59,6 +67,7 @@ function addLettering(
   angle: number,
   sideView: boolean,
   offset: number,
+  depth: number,
 ) {
   if (Math.abs(Math.cos(angle)) < 0.25) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
@@ -69,7 +78,11 @@ function addLettering(
   ] as const) {
     const label = wagonLabel(text);
     const p = (sideView ? g10SideProject : project)(
-      transform(point(side * -2.96 + offset, side * 1.47, z), point(), angle),
+      transform(
+        point(side * -2.96 + offset, wagonDepthY(side * 1.47, depth), z),
+        point(),
+        angle,
+      ),
     );
     const k = size / 32;
     label.setFromMatrix(letteringMatrix(angle, side, k, p, sideView));
@@ -151,6 +164,7 @@ type G10Context = {
   sideView: boolean;
   cab: boolean;
   variant: G10Variant;
+  depth: number;
 };
 function movingLayers({
   variant,
@@ -176,6 +190,7 @@ function paintG10Body({
   angle,
   cab,
   variant,
+  depth,
 }: G10Context) {
   paintLayer(
     object,
@@ -184,5 +199,16 @@ function paintG10Body({
     sideView,
   );
   if (!g10IsChassis(variant))
-    addLettering(object, angle, sideView, -wagonFrameCenter(cab));
+    addLettering(object, angle, sideView, -wagonFrameCenter(cab), depth);
+}
+
+function finishG10(
+  object: Container,
+  motion: Parameters<typeof registerG10Motion>[1],
+  variant: G10Variant,
+) {
+  registerG10Motion(object, motion);
+  updateG10Motion(object, restMotion(variant));
+  object.label = `vehicle:g10-model:${variant}${motion.sideView ? ':side' : ''}`;
+  return object;
 }

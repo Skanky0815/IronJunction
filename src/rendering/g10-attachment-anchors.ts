@@ -1,3 +1,7 @@
+import {
+  wagonStepAnchor,
+  WAGON_PLATFORM_STEP_INSET,
+} from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { g10BodyX } from './g10-body-layout';
@@ -10,20 +14,38 @@ export const G10_ATTACHMENT_LABELS = {
   tailFrontRight: 'Schluss vorn rechts',
   tailRearLeft: 'Schluss hinten links',
   tailRearRight: 'Schluss hinten rechts',
+  shunterFrontLeft: 'Rangierer vorn links · Bühne',
   shunterFrontRight: 'Rangierer vorn rechts',
   shunterRearRight: 'Rangierer hinten rechts',
 };
-export function g10AttachmentAnchors(
-  cab: boolean,
-): Record<keyof typeof G10_ATTACHMENT_LABELS, Vec3> {
+type G10AttachmentAnchors = Record<
+  Exclude<keyof typeof G10_ATTACHMENT_LABELS, 'shunterFrontLeft'>,
+  Vec3
+> & { shunterFrontLeft?: Vec3 };
+export function g10AttachmentAnchors(cab: boolean): G10AttachmentAnchors {
   const front = cab ? g10BodyX(4.03) : 4.03;
   return {
     tailFrontLeft: point(front + 0.07, -1.46, 3.46),
     tailFrontRight: point(front + 0.07, 1.46, 3.46),
     tailRearLeft: point(-4.1, -1.46, 3.46),
     tailRearRight: point(-4.1, 1.46, 3.46),
-    shunterFrontRight: point(wagonFrameEnd(1, cab), 1.43, 0.8),
-    shunterRearRight: point(wagonFrameEnd(-1, cab), 1.43, 0.8),
+    shunterFrontRight: wagonStepAnchor(
+      1,
+      wagonFrameEnd(1, cab),
+      1,
+      cab ? WAGON_PLATFORM_STEP_INSET : undefined,
+    ),
+    shunterRearRight: wagonStepAnchor(-1, wagonFrameEnd(-1, cab)),
+    ...(cab
+      ? {
+          shunterFrontLeft: wagonStepAnchor(
+            1,
+            wagonFrameEnd(1, cab),
+            -1,
+            WAGON_PLATFORM_STEP_INSET,
+          ),
+        }
+      : {}),
   };
 }
 export function g10LampSockets(cab: boolean) {

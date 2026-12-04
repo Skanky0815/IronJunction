@@ -104,7 +104,9 @@ function focusG10Preview(
 ) {
   if (
     !import.meta.env.DEV ||
-    new URLSearchParams(location.search).get('aufstellung') !== 'g10'
+    !['g10', 'omk'].includes(
+      new URLSearchParams(location.search).get('aufstellung') ?? '',
+    )
   )
     return;
   const curve = ctx.network.edges.g3.geometry;

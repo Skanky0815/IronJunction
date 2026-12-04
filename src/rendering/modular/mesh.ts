@@ -95,7 +95,7 @@ function tubeFaces(shape: Tube, part: PlacedPart) {
 }
 
 function boxFaces(shape: Box, part: PlacedPart) {
-  const { from: a, size: s, color } = shape;
+  const { from: a, size: s } = shape;
   const p = (x: number, y: number, z: number) =>
     point(a.x + s.x * x, a.y + s.y * y, a.z + s.z * z);
   return [
@@ -105,10 +105,28 @@ function boxFaces(shape: Box, part: PlacedPart) {
     [p(1, 1, 0), p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)],
     [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)],
     [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)],
-  ].map((points) => ({
-    ...face(points, part, color, shape.material, shape.alpha, shape.underlay),
+  ].map((points, index) => styledBoxFace(points, part, shape, index));
+}
+
+const BOX_FACES = ['zMin', 'zMax', 'yMin', 'yMax', 'xMax', 'xMin'] as const;
+function styledBoxFace(
+  points: Vec3[],
+  part: PlacedPart,
+  shape: Box,
+  index: number,
+) {
+  const style = shape.faceStyles?.[BOX_FACES[index]];
+  return {
+    ...face(
+      points,
+      part,
+      style?.color ?? shape.color,
+      style ? style.material : shape.material,
+      shape.alpha,
+      shape.underlay,
+    ),
     outlined: true,
-  }));
+  };
 }
 
 export function assemblyFaces(parts: PlacedPart[]) {

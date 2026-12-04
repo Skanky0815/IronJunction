@@ -1,4 +1,4 @@
-import { createWorldG10 } from './world-view-g10';
+import { createWorldWagons } from './world-view-wagons';
 import type { G10Scene } from './world-view-g10';
 import { createQuarryAnimation } from './world-view-quarry-animation';
 import { drawWorldSwitchLanterns } from './switch-lantern-scene';
@@ -74,7 +74,7 @@ export function createFrameRenderer(
 ) {
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
-  const g10 = createWorldG10(ctx.artwork.platform);
+  const g10 = createWorldWagons(ctx.artwork.platform);
   const paint = createFramePainter(ctx, camera, runs, g10);
   const extras = createFrameExtras(ctx, camera),
     render = createRenderGate(ctx, camera);
@@ -180,6 +180,12 @@ function publishG10Count(
   s: GameState,
   poses: { id: string; offstage: boolean }[],
 ) {
+  element.dataset.spatialOmkCount = String(
+    poses.filter(
+      (p) =>
+        !p.offstage && s.vehicles[p.id].model === 'Om · Offener Verbandswagen',
+    ).length,
+  );
   element.dataset.spatialG10Count = String(
     poses.filter(
       (p) =>

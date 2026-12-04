@@ -1,0 +1,63 @@
+import { point } from './modular/assembly';
+import type { Part } from './modular/assembly';
+
+export const OMK = {
+  axleBase: 4,
+  bodyLength: 6.7,
+  innerWidth: 2.45,
+  floor: 1.28,
+  wallTop: 2.28,
+  frameStart: -3.4,
+  frameEnd: 4.1,
+  center: 0.35,
+  length: 8.8,
+  doorWidth: 1.5,
+};
+export const omkPart = (
+  id: string,
+  shapes: Part['shapes'],
+  origin = point(),
+): Part => ({ id: `omk:${id}`, parent: 'omk', origin, shapes });
+
+export const OMK_VARIANTS = {
+  cab: 'Bremserhaus · leer',
+  platform: 'Offene Bremserbühne · leer',
+  cabOpen: 'Bremserhaus · Türen offen',
+  platformOpen: 'Offene Bremserbühne · Türen offen',
+  cabCoal: 'Bremserhaus · Kohle',
+  platformCoal: 'Offene Bremserbühne · Kohle',
+  cabBeets: 'Bremserhaus · Rüben',
+  platformBeets: 'Offene Bremserbühne · Rüben',
+  cabGravel: 'Bremserhaus · Schotter',
+  platformGravel: 'Offene Bremserbühne · Schotter',
+  cabTimber: 'Bremserhaus · Rundholz',
+  platformTimber: 'Offene Bremserbühne · Rundholz',
+  cabFrame: 'Rahmen · Bühne und Bremserhaus',
+  platformFrame: 'Rahmen · offene Bremserbühne',
+};
+export type OmkVariant = keyof typeof OMK_VARIANTS;
+export const omkHasCab = (v: string) => v.startsWith('cab');
+export const omkIsFrame = (v: string) => v.endsWith('Frame');
+export const omkDoorOpen = (v: string) => v.endsWith('Open');
+export const omkLoad = (v: string) =>
+  v.endsWith('Coal')
+    ? 'coal'
+    : v.endsWith('Timber')
+      ? 'timber'
+      : v.endsWith('Beets')
+        ? 'beets'
+        : v.endsWith('Gravel')
+          ? 'gravel'
+          : 'empty';
+
+export const omkCouplingTriggers = () =>
+  [-1, 1].map((end) => ({
+    id: `couplingTrigger${end < 0 ? 'Rear' : 'Front'}`,
+    position: point(
+      (end < 0 ? OMK.frameStart : OMK.frameEnd) + end * 0.65,
+      0,
+      1.04,
+    ),
+    outward: point(end, 0, 0),
+    radius: 0.18,
+  }));

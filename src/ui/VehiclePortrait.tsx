@@ -1,3 +1,5 @@
+import { OmkPortrait } from './OmkPortrait';
+import { isOmkVehicle } from '../rendering/omk-vehicle-layout';
 import { G10Portrait } from './G10Portrait';
 import { isG10Vehicle } from '../rendering/g10-vehicle-layout';
 import { useState } from 'react';
@@ -40,6 +42,10 @@ function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
 
 type PortraitVehicle = Pick<Vehicle, 'model' | 'kind'> & {
   brakeCab?: boolean;
+  length?: number;
+  load?: number;
+  capacity?: number;
+  cargo?: string;
 };
 
 function portraitOf(vehicle: PortraitVehicle) {
@@ -60,7 +66,11 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      {isG10Vehicle(vehicle) ? (
+      {isOmkVehicle(vehicle) ? (
+        <OmkPortrait
+          vehicle={{ ...vehicle, brakeCab: vehicle.brakeCab ?? false }}
+        />
+      ) : isG10Vehicle(vehicle) ? (
         <G10Portrait cab={vehicle.brakeCab ?? false} />
       ) : src && failedSource !== src ? (
         <img

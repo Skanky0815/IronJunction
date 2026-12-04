@@ -2,8 +2,8 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonPart, wheelRing } from './goods-wagon-primitives';
 
-export function wagonRunningGear() {
-  return [-2.25, 2.25].flatMap((x, i) => [
+export function wagonRunningGear(axleBase = 4.5) {
+  return [-axleBase / 2, axleBase / 2].flatMap((x, i) => [
     wagonPart(
       `axle:${i}`,
       [tube(point(0, -0.99, 0.5), point(0, 0.99, 0.5), 0.065, 0x43453e)],

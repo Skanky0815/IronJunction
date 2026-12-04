@@ -1,0 +1,42 @@
+import { labWagonDepth } from './asset-lab-wagon-depth';
+import { Container } from 'pixi.js';
+import { createOmk } from '../rendering/omk-drawing';
+import { updateOmkMotion } from '../rendering/omk-motion';
+import type { OmkVariant } from '../rendering/omk-geometry';
+import { definition } from './asset-lab-catalogue';
+import { comparisonTrack } from './asset-lab-g10-drawing';
+import { restoreNature, retainNature } from './asset-lab-nature-cache';
+import { omkPreviewMotion } from './asset-lab-omk-preview';
+import type { LabView } from './asset-lab-drawing';
+import type { LabAsset, LabState } from './asset-lab-state';
+
+export function drawLabOmk(view: LabView, asset: LabAsset, state: LabState) {
+  if (restoreNature(view, asset)) {
+    updateOmkMotion(
+      view.hits.get(asset.id)!.children[1] as Container,
+      omkPreviewMotion(asset, state),
+    );
+    return;
+  }
+  const car = new Container(),
+    side = asset.kind.startsWith('omk-side:');
+  const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
+  car.addChild(
+    comparisonTrack(angle, side),
+    createOmk(
+      definition(asset.kind).object!.variant as OmkVariant,
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      1,
+      undefined,
+      labWagonDepth(asset.kind),
+    ),
+  );
+  car.label = `vehicle:${asset.kind}:model`;
+  car.position.set(asset.x, asset.y);
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  updateOmkMotion(car.children[1] as Container, omkPreviewMotion(asset, state));
+  retainNature(view, asset, car);
+}

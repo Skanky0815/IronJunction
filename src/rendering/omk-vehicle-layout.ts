@@ -1,0 +1,56 @@
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
+import type { Point, Vehicle } from '../shared/types';
+import { point, project, transform } from './modular/assembly';
+import type { OmkVariant } from './omk-geometry';
+import { g10Direction } from './g10-vehicle-layout';
+
+export const isOmkVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
+  v.kind === 'wagon' && v.model === 'Om · Offener Verbandswagen';
+export const omkFill = (v: Pick<Vehicle, 'load' | 'capacity'>) =>
+  Math.round(Math.max(0, Math.min(1, v.load / Math.max(1, v.capacity))) * 20) /
+  20;
+export function omkVehicleVariant(
+  v: Pick<Vehicle, 'brakeCab' | 'load' | 'cargo'>,
+): OmkVariant {
+  const base = v.brakeCab ? 'cab' : 'platform';
+  if (v.load <= 0) return base;
+  if (/kohle/i.test(v.cargo)) return `${base}Coal`;
+  if (/rüben/i.test(v.cargo)) return `${base}Beets`;
+  if (/holz/i.test(v.cargo)) return `${base}Timber`;
+  return `${base}Gravel`;
+}
+export function omkVehicleBounds(length: number, cab: boolean, angle: number) {
+  const corners = [-length / 2, length / 2].flatMap((x) =>
+    [-1.6, 1.6].flatMap((y) =>
+      [0, cab ? 3.81 : 2.7].map((z) =>
+        project(
+          transform(
+            point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),
+            point(),
+            angle,
+          ),
+        ),
+      ),
+    ),
+  );
+  return {
+    left: Math.min(...corners.map((p) => p.x)),
+    right: Math.max(...corners.map((p) => p.x)),
+    top: Math.min(...corners.map((p) => p.y)),
+    bottom: Math.max(...corners.map((p) => p.y)),
+  };
+}
+export function containsOmkVehicle(
+  v: Vehicle,
+  pose: Point & { angle: number },
+  p: Point,
+  padding: number,
+) {
+  const b = omkVehicleBounds(v.length, v.brakeCab, g10Direction(pose.angle));
+  return (
+    p.x >= pose.x + b.left - padding &&
+    p.x <= pose.x + b.right + padding &&
+    p.y >= pose.y + b.top - padding &&
+    p.y <= pose.y + b.bottom + padding
+  );
+}

@@ -1,3 +1,4 @@
+import { omkCatalogue } from './asset-lab-omk';
 import { g10Catalogue } from './asset-lab-g10';
 import { STATION_VARIANTS } from '../rendering/station-model';
 import { quarryCatalogue } from './asset-lab-quarry';
@@ -18,6 +19,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'omk'
       | 'g10'
       | 'signal'
       | 'marker'
@@ -43,6 +45,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...omkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),
   ...sawmillCatalogue(),
@@ -147,7 +150,14 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     category: 'vehicle',
     vehicle: () => base['wagen-04'],
   },
+  openLegacy: {
+    label: 'O-Wagen · bisheriges Bild · Vergleich',
+    prefix: 'VO',
+    category: 'vehicle',
+    vehicle: () => base['wagen-01'],
+  },
   open: {
+    object: { type: 'omk', variant: 'platform' },
     label: 'O-Wagen',
     prefix: 'O',
     category: 'vehicle',

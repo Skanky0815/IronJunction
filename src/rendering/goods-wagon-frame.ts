@@ -1,3 +1,8 @@
+import {
+  wagonEndStep,
+  WAGON_PLATFORM_STEP_INSET,
+  WAGON_END_STEP,
+} from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonCoupling } from './goods-wagon-coupling';
@@ -28,7 +33,7 @@ export function wagonFrame(brakeCab: boolean) {
     ...[-1, 1].map((end) =>
       wagonPart(
         `end:${end}`,
-        endFittings(end),
+        endFittings(end, brakeCab && end > 0),
         point(wagonFrameEnd(end, brakeCab)),
       ),
     ),
@@ -38,11 +43,17 @@ export function wagonFrame(brakeCab: boolean) {
     ]),
   ];
 }
-function endFittings(end: number) {
+export function endFittings(end: number, bilateralSteps = false) {
   return [
     box(-0.075, -1.27, 0.9, 0.15, 2.54, 0.27, 0x363d31),
     ...[-1, 1].flatMap((side) => buffer(end, side)),
-    ...[-1, 1].flatMap((side) => endSteps(side)),
+    ...(bilateralSteps ? [-1, 1] : [1]).flatMap((side) =>
+      wagonEndStep(
+        end,
+        side,
+        bilateralSteps ? WAGON_PLATFORM_STEP_INSET : WAGON_END_STEP.inset,
+      ),
+    ),
     ...wagonCoupling(end),
   ];
 }
@@ -58,21 +69,5 @@ function buffer(end: number, side: number) {
       0x6b7060,
     ),
     tube(point(end * 0.6, y, 1.04), point(end * 0.65, y, 1.04), 0.19, 0x4c5348),
-  ];
-}
-
-function endSteps(side: number) {
-  return [
-    ...[0.4, 0.75].map((z) =>
-      box(-0.23, side * 1.43 - 0.13, z, 0.46, 0.26, 0.05, 0x4d5545),
-    ),
-    ...[-0.17, 0.17].map((x) =>
-      tube(
-        point(x, side * 1.28, 1.1),
-        point(x, side * 1.52, 0.4),
-        0.023,
-        0x3b4336,
-      ),
-    ),
   ];
 }

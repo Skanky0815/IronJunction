@@ -1,4 +1,4 @@
-import { createWorldG10 } from '../../src/rendering/world-view-g10';
+import { createWorldWagons } from '../../src/rendering/world-view-wagons';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { DisplayPool } from '../../src/rendering/display-pool';
 import type { FrameDraw } from '../../src/rendering/world-view-overlays';
@@ -22,7 +22,7 @@ function drawnSprites(state: ReturnType<typeof createWorld>) {
     s: state,
     props: { showSelectionFrames: false, selection: null },
   } as unknown as FrameDraw;
-  drawVehicles(frame, { pool, artwork, g10: createWorldG10({}) });
+  drawVehicles(frame, { pool, artwork, g10: createWorldWagons({}) });
   return pool.layer.children.map((car) => {
     const sprite = car.children.find((c) => c instanceof Sprite) as Sprite;
     return { car, sprite };
@@ -33,8 +33,15 @@ it('zeichnet gekuppelte Fahrzeuge unverzerrt im selben Maßstab wie einzeln steh
   const state = createWorld();
   const coupled = state.consists.filter((c) => c.vehicleIds.length > 1);
   expect(coupled.length).toBeGreaterThan(0);
-  const drawn = drawnSprites(state).filter((d) => d.sprite);
-  expect(drawn.length).toBeGreaterThan(2);
+  const objects = drawnSprites(state);
+  expect(
+    objects.filter(({ car }) => car.label?.startsWith('vehicle:g10-model:')),
+  ).toHaveLength(3);
+  expect(
+    objects.filter(({ car }) => car.label?.startsWith('vehicle:omk-model:')),
+  ).toHaveLength(3);
+  const drawn = objects.filter((d) => d.sprite);
+  expect(drawn).toHaveLength(1);
   for (const { sprite } of drawn) {
     expect(Math.abs(sprite.scale.x)).toBeCloseTo(sprite.scale.y, 12);
     expect(sprite.position.x).toBe(0);

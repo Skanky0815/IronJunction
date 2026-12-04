@@ -48,6 +48,10 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Automatisierte Tests erst nach ausdrücklicher Abnahme des aktuellen Stands durch den Nutzer und vor dem Pushen ausführen, außer der Nutzer fordert einen Testlauf ausdrücklich an. Zwischenstände lokal im Browser zur Sichtprüfung bereitstellen; nicht bei jeder Anpassung Tests starten.
 - Nach Abnahme und vor dem Pushen: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation und Handbuchabschnitte aktuell halten.
 
+## Wagentiefe
+
+- Neue und überarbeitete Wagen verwenden die abgenommene schmalere Aufbautiefe (`WAGON_ART_DEPTH = 0.85`) aus dem gemeinsamen Wagenbaukasten. Länge, Höhe, Radaufstand und Puffermitten bleiben maßhaltig; nur die äußeren Aufbauten werden quer zum Gleis nach innen gerückt. Bauteile, Türen, Ladung, Anschriften, Auswahlgrenzen und Anker folgen derselben Abbildung. Spiel, Lab und Seitenbilder verwenden denselben Stand. Keine pauschale Skalierung des gesamten Fahrzeugs und keine Änderung der Simulationsmaße dafür.
+
 ## Grafikprüfung im Testgleis
 
 - Verbindliche Stilreferenz für neue und überarbeitete Gebäude, Infrastruktur und Ausstattung ist das vorhandene Stellwerk. `docs/art/STYLE_GUIDE.md` vor Grafikänderungen lesen. Modularität bleibt erhalten; reine Farbflächen oder nachträglich aufgestreute Punkte ersetzen keine passende Materialtiefe. Vor Abschluss direkt neben der Referenz bei gleichem metrischem Maßstab und Zoom vergleichen; Perspektive, Licht, Dachdeckung, Stein, Holz und Metall gemeinsam prüfen.

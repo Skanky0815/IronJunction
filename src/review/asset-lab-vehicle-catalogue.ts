@@ -35,14 +35,7 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
     label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? ' · mit Bremserhaus' : ''}`,
     prefix: 'V',
     category: 'vehicle',
-    ...(c.key === 'g'
-      ? {
-          object: {
-            type: 'g10' as const,
-            variant: brakeCab ? 'closed' : 'plain',
-          },
-        }
-      : {}),
+    ...wagonObject(c.key, brakeCab),
     vehicle: () =>
       wagonVehicle(
         c,
@@ -63,4 +56,12 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
       );
     }
   return result;
+}
+
+function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
+  if (key === 'g')
+    return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
+  if (key === 'omk')
+    return { object: { type: 'omk', variant: cab ? 'cab' : 'platform' } };
+  return {};
 }

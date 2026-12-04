@@ -1,3 +1,4 @@
+import { isOmkVehicle } from './omk-vehicle-layout';
 import { isG10Vehicle } from './g10-vehicle-layout';
 import type { G10Scene } from './world-view-g10';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -184,7 +185,8 @@ function placeModel(
   pose: Pose,
   s: GameState,
 ) {
-  if (isG10Vehicle(v)) layer.g10.place(layer.pool, v, selected, pose);
+  if (isG10Vehicle(v) || isOmkVehicle(v))
+    layer.g10.place(layer.pool, v, selected, pose);
   else if (v.model === 'Preußische G 8.1' && layer.artwork)
     placeG81(layer, v, selected, s);
   else return placeVehicle(layer, v, selected, pose);

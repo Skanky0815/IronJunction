@@ -6,6 +6,7 @@ describe('Fahrzeugportrait', () => {
     const game = renderShell();
     game.select({ kind: 'vehicle', id: 'wagen-01' });
     const image = document.querySelector('.vehicle-side-image');
-    expect(image?.getAttribute('src')).toMatch(/open-side/);
+    expect(image?.getAttribute('aria-label')).toMatch(/Omk Seitenansicht/);
+    expect(image?.querySelector('canvas')).not.toBeNull();
   });
 });

@@ -57,11 +57,14 @@ function ringSegment(
       [p(a, inner, 1), p(b, inner, 1), p(b, inner, -1), p(a, inner, -1)],
       color,
     ),
-    ...[-1, 1].map((s) =>
-      surface(
-        [p(a, inner, s), p(b, inner, s), p(b, outer, s), p(a, outer, s)],
-        color,
-      ),
-    ),
+    ...[-1, 1].map((s) => {
+      const points = [
+        p(a, inner, s),
+        p(b, inner, s),
+        p(b, outer, s),
+        p(a, outer, s),
+      ];
+      return surface(s < 0 ? points.reverse() : points, color);
+    }),
   ];
 }

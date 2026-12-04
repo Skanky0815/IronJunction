@@ -1,3 +1,4 @@
+import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { g10CouplingTriggers } from './g10-coupling-triggers';
 import { g10AttachmentAnchors, g10LampSockets } from './g10-attachment-anchors';
 import { g10BodyLayout } from './g10-body-layout';
@@ -47,14 +48,19 @@ export function g10Parts(variant: G10Variant): Part[] {
         ]),
   ];
 }
-export function placedG10Parts(variant: G10Variant, angle = 0) {
-  return placeAssembly({ id: 'g10', parts: g10Parts(variant) }, {}).map(
-    (p) => ({
-      ...p,
-      position: transform(p.position, point(), angle),
-      angle: p.angle + angle,
-    }),
-  );
+export function placedG10Parts(
+  variant: G10Variant,
+  angle = 0,
+  depth = WAGON_ART_DEPTH,
+) {
+  return placeAssembly(
+    { id: 'g10', parts: wagonDepthLayout(g10Parts(variant), depth) },
+    {},
+  ).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
 }
 function g10Root(cab: boolean): Part {
   const front = wagonFrameEnd(1, cab),

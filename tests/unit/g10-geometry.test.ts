@@ -56,7 +56,7 @@ it('trennt Puffertrigger, Zughaken und Rangierertritt', () => {
       triggers = g10CouplingTriggers(cab);
     expect(triggers).toHaveLength(2);
     expect(triggers[0].outward.x).toBe(-triggers[1].outward.x);
-    expect(anchors.shunterFrontRight.y).toBe(1.43);
+    expect(anchors.shunterFrontRight.y).toBe(1.27);
     expect(triggers.every((t) => t.position.z === 1.04 && t.radius > 0)).toBe(
       true,
     );

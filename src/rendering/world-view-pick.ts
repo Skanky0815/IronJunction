@@ -86,24 +86,26 @@ export function pickVehicle(
   scale: number,
   pad = 3,
 ): Selection {
-  const vehicle = vehiclePoses(s).find(
-    (v) =>
-      !v.offstage &&
-      (s.vehicles[v.id].model === 'Preußische G 8.1'
-        ? vehiclePartPoses(s, v.id).some((part) =>
-            containsPartArtwork(
-              s.vehicles[v.id],
-              part.partId,
-              part,
-              p,
-              pad / scale,
-            ),
-          )
-        : vehicleArtKey(s.vehicles[v.id])
-          ? containsVehicleArtwork(s.vehicles[v.id], v, p, pad / scale)
-          : Math.hypot(v.x - p.x, v.y - p.y) < 12 / scale),
-  );
+  const poses = vehiclePoses(s).filter((v) => !v.offstage);
+  const hit = (padding: number) =>
+    poses.findLast((v) => vehicleContains(s, v, p, padding));
+  const vehicle = hit(0) ?? hit(pad / scale);
   return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;
+}
+
+function vehicleContains(
+  s: GameState,
+  pose: ReturnType<typeof vehiclePoses>[number],
+  p: Point,
+  padding: number,
+) {
+  const v = s.vehicles[pose.id];
+  if (v.model === 'Preußische G 8.1')
+    return vehiclePartPoses(s, v.id).some((part) =>
+      containsPartArtwork(v, part.partId, part, p, padding),
+    );
+  if (vehicleArtKey(v)) return containsVehicleArtwork(v, pose, p, padding);
+  return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;
 }
 
 const pickCrossing: Picker = (s, p, scale) => {

@@ -1,3 +1,4 @@
+import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts } from './g10-model';
 import { assemblyFaces, litColor } from './modular/mesh';
 import { paintedLight } from './modular/painted-finish';
@@ -31,6 +32,22 @@ export function mountG10Portrait(
   cab: boolean,
   onError: () => void,
 ) {
+  return mountWagonPortrait(
+    host,
+    placedG10Parts(cab ? 'closed' : 'plain'),
+    [
+      ['K.P.E.V.', -2.96 - (cab ? 0.15 : 0), 2.45],
+      ['Gm 41 204', -2.96 - (cab ? 0.15 : 0), 2.16],
+    ],
+    onError,
+  );
+}
+export function mountWagonPortrait(
+  host: HTMLElement,
+  parts: PlacedPart[],
+  labels: [string, number, number][],
+  onError: () => void,
+) {
   let disposed = false;
   const canvas = document.createElement('canvas');
   canvas.width = 640;
@@ -41,7 +58,7 @@ export function mountG10Portrait(
   host.appendChild(canvas);
   void portraitMaterials()
     .then((images) => {
-      if (!disposed) paintPortrait(canvas, cab, images);
+      if (!disposed) paintPortrait(canvas, parts, labels, images);
     })
     .catch(() => {
       if (!disposed) onError();
@@ -53,22 +70,21 @@ export function mountG10Portrait(
 }
 function paintPortrait(
   canvas: HTMLCanvasElement,
-  cab: boolean,
+  parts: PlacedPart[],
+  labels: [string, number, number][],
   images: HTMLImageElement[],
 ) {
   const ctx = canvas.getContext('2d')!;
   ctx.translate(320, 255);
   ctx.scale(55, -55);
-  const faces = assemblyFaces(placedG10Parts(cab ? 'closed' : 'plain'))
+  const faces = assemblyFaces(parts)
     .filter((f) => f.normal.y > 1e-7)
     .sort((a, b) => depth(a) - depth(b));
   for (const face of faces) paintFace(ctx, face, images);
   ctx.scale(1, -1);
   ctx.fillStyle = '#ded1af';
-  ctx.font = '.17px Arial';
-  ctx.fillText('K.P.E.V.', -2.96 - (cab ? 0.15 : 0), -2.45);
-  ctx.font = '.14px Arial';
-  ctx.fillText('Gm 41 204', -2.96 - (cab ? 0.15 : 0), -2.16);
+  ctx.font = '.15px Arial';
+  for (const [label, x, z] of labels) ctx.fillText(label, x, -z);
 }
 const depth = (f: Face) =>
   f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;
