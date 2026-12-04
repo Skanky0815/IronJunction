@@ -1,8 +1,20 @@
+import { signalPose } from '../../src/rendering/signal-placement';
+import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, saveCurrent, loadSaved } from './helpers';
+import { ready, saveCurrent, loadSaved, mapXY, syncView } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
+
+const yawOf = (id: string) => {
+  const network = createWorld().network;
+  return signalYawLabel(
+    signalPose(
+      network,
+      network.signals.find((s) => s.id === id)!,
+    ).yaw,
+  );
+};
 
 test('both forms share the lab, turn with the travel direction and animate the blade through its settling phase', async ({
   page,
@@ -70,13 +82,11 @@ test('the game uses both forms, picks their real head anchors and restores confi
   );
   for (const id of ['SpS', 'Sp2o']) {
     const signal = network.signals.find((s) => s.id === id)!;
+    await syncView(page);
     const p = signalHeadPoint(network, signal);
     await focus(page, p);
-    const box = (await map.boundingBox())!;
-    const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.click(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.click(...(await mapXY(page, p.x, p.y)));
     await expect(
       page.getByRole('heading', {
         name: 'Gleissperrsignal ' + id,
@@ -89,18 +99,18 @@ test('the game uses both forms, picks their real head anchors and restores confi
   }
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpM:ground-signal:low:yaw-6/,
+    new RegExp(`SpM:ground-signal:low:${yawOf('SpM')}:`),
   );
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpD:ground-signal:low:yaw1/,
+    new RegExp(`SpD:ground-signal:low:${yawOf('SpD')}:`),
   );
   await saveCurrent(page);
   await page.reload();
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpS:ground-signal:low:yaw-40:halt:settled/,
+    new RegExp(`SpS:ground-signal:low:${yawOf('SpS')}:halt:settled`),
   );
   expect(errors).toEqual([]);
 });
@@ -130,7 +140,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-ground-signals',
-    /SpI:ground-signal:low:yaw23:clear:settled/,
+    new RegExp(`SpI:ground-signal:low:${yawOf('SpI')}:clear:settled`),
   );
 });
 
@@ -152,13 +162,11 @@ test('the handbook shows both new forms with both confirmed signal images', asyn
 
 async function focus(page: Page, p: { x: number; y: number }) {
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
+  const map = page.getByTestId('world-map');
   for (let i = 0; i < 10; i++) {
     const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.move(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.move(...(await mapXY(page, p.x, p.y)));
     await page.mouse.wheel(0, -800);
     await expect
       .poll(async () => Number(await map.getAttribute('data-camera-scale')))

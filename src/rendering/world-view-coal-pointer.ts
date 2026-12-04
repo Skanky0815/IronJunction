@@ -1,3 +1,4 @@
+import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import type { WorldContext } from './world-view-types';
@@ -34,12 +35,7 @@ export function hoverCoaling(
   camera: Camera,
   event: PointerEvent,
 ) {
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
-  const hit = hitCoaling(ctx, {
-    x: (event.clientX - rect.left - tx) / scale,
-    y: (event.clientY - rect.top - ty) / scale,
-  });
+  const hit = hitCoaling(ctx, eventToWorld(camera.view, ctx.element, event));
   if (!hit) return false;
   ctx.app.canvas.title =
     'Bekohlung · Vorrat ansehen oder ausgewählte Lok am Kran aufstellen';

@@ -1,11 +1,23 @@
+import { signalPose } from '../../src/rendering/signal-placement';
+import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, saveCurrent, loadSaved } from './helpers';
+import { ready, saveCurrent, loadSaved, mapXY, syncView } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import {
   signalHeadPoint,
-  distantSignalPlacement,
+  signalDisplayYaw,
 } from '../../src/rendering/signal-placement';
+
+const yawOf = (id: string) => {
+  const network = createWorld().network;
+  return signalYawLabel(
+    signalPose(
+      network,
+      network.signals.find((s) => s.id === id)!,
+    ).yaw,
+  );
+};
 
 test('approved distant signals share the lab and finish the folding animation', async ({
   page,
@@ -47,23 +59,21 @@ test('map and inspector use the approved signals with shared picking anchors and
     network = createWorld().network;
   await expect(map).toHaveAttribute(
     'data-distant-signals',
-    /Vn:distant:yaw-23:halt:settled/,
+    new RegExp(`Vn:distant:${yawOf('Vn')}:halt:settled`),
   );
   for (const id of ['Vn', 'Vbkw2']) {
     const signal = network.signals.find((s) => s.id === id)!;
+    await syncView(page);
     const p = signalHeadPoint(network, signal);
     await focus(page, p);
-    const box = (await map.boundingBox())!;
-    const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.click(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.click(...(await mapXY(page, p.x, p.y)));
     await expect(
       page.getByRole('heading', { name: 'Formvorsignal ' + id, exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('distant-signal-art')).toHaveAttribute(
       'data-yaw',
-      distantSignalPlacement(network, signal).yaw.toFixed(3),
+      signalDisplayYaw(signalPose(network, signal).travel).toFixed(3),
     );
   }
   await saveCurrent(page);
@@ -71,7 +81,7 @@ test('map and inspector use the approved signals with shared picking anchors and
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-distant-signals',
-    /Vn:distant:yaw-23:halt:settled/,
+    new RegExp(`Vn:distant:${yawOf('Vn')}:halt:settled`),
   );
   expect(errors).toEqual([]);
 });
@@ -95,13 +105,11 @@ async function focus(page: Page, p: { x: number; y: number }) {
   await page
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
     .click();
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
+  const map = page.getByTestId('world-map');
   for (let i = 0; i < 10; i++) {
     const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.move(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.move(...(await mapXY(page, p.x, p.y)));
     await page.mouse.wheel(0, -800);
     await expect
       .poll(async () => Number(await map.getAttribute('data-camera-scale')))

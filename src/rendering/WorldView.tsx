@@ -1,3 +1,4 @@
+import { MapLoading } from './MapLoading';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { GameState } from '../shared/types';
@@ -11,36 +12,42 @@ export type { MapControls } from './world-view-types';
 const RENDER_ERROR =
   'WebGL konnte nicht gestartet werden. Bitte Hardwarebeschleunigung aktivieren oder einen aktuellen Browser verwenden.';
 
+const afterFirstFrame = (run: () => void) =>
+  requestAnimationFrame(() => requestAnimationFrame(run));
+
 function useWorldScene(props: WorldViewProps) {
   const [renderError, setRenderError] = useState('');
+  const [loading, setLoading] = useState(true);
   const plateLayer = useRef<HTMLDivElement>(null);
   const trackPlateLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
-    current = useRef(props);
+    current = useRef(props),
+    shown = useRef<() => void>(() => {});
   current.current = props;
   const key = layoutKey(props.state.network);
+  useEffect(() => () => shown.current(), []);
   useEffect(() => {
     let disposed = false;
-    let cleanup = () => {};
     const plates = { buildings: plateLayer, tracks: trackPlateLayer };
     mountWorld(host.current!, current, plates, () => disposed)
       .then((release) => {
-        if (disposed) release();
-        else cleanup = release;
+        if (disposed) return release();
+        shown.current();
+        shown.current = release;
+        afterFirstFrame(() => setLoading(false));
       })
       .catch(() => {
         if (!disposed) setRenderError(RENDER_ERROR);
       });
     return () => {
       disposed = true;
-      cleanup();
     };
   }, [key]);
-  return { host, plateLayer, trackPlateLayer, renderError };
+  return { host, plateLayer, trackPlateLayer, renderError, loading };
 }
 
 export function WorldView(props: WorldViewProps) {
-  const { host, plateLayer, trackPlateLayer, renderError } =
+  const { host, plateLayer, trackPlateLayer, renderError, loading } =
     useWorldScene(props);
   return (
     <div
@@ -58,6 +65,7 @@ export function WorldView(props: WorldViewProps) {
         visible={props.showTrackNames || props.showNumbers}
         layer={trackPlateLayer}
       />
+      {loading && !renderError && <MapLoading />}
       {renderError && (
         <p className="render-error" role="alert">
           {renderError}

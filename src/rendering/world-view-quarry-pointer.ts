@@ -1,3 +1,4 @@
+import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
 import type { Camera } from './world-view-camera';
@@ -25,12 +26,7 @@ export function hoverQuarry(
   camera: Camera,
   event: PointerEvent,
 ) {
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
-  const c = selectedConsist(ctx, {
-    x: (event.clientX - rect.left - tx) / scale,
-    y: (event.clientY - rect.top - ty) / scale,
-  });
+  const c = selectedConsist(ctx, eventToWorld(camera.view, ctx.element, event));
   if (!c) return false;
   ctx.app.canvas.title = 'Schotterwerk · offene Wagen nacheinander beladen';
   ctx.app.canvas.style.cursor = 'pointer';

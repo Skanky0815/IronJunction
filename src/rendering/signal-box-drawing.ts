@@ -1,3 +1,6 @@
+import { facesCamera } from './gpu/gpu-routing';
+import { gpuActive } from './gpu/gpu-routing';
+import { liveDecal, wallSpec } from './live-decals';
 import { Container, Graphics, Text, Matrix } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
 import { point, transform, project } from './modular/assembly';
@@ -61,7 +64,7 @@ function paintBody(
   );
   paint(
     object,
-    parts.filter((p) => p.id.includes(':opening:') && Math.cos(p.angle) > 1e-6),
+    parts.filter((p) => p.id.includes(':opening:') && facesCamera(p.angle)),
     materials,
     true,
   );
@@ -104,6 +107,7 @@ function addName(
   angle: number,
   text: string,
 ) {
+  if (gpuActive()) return addLiveName(object, variant, angle, text);
   if (Math.abs(Math.cos(angle)) < 1e-6) return;
   const d = signalBoxLayout(variant),
     side = Math.cos(angle) >= 0 ? 1 : -1;
@@ -136,4 +140,20 @@ function nameLabel(text: string) {
       fill: 0x30382f,
     },
   });
+}
+
+function addLiveName(
+  object: Container,
+  variant: SignalBoxVariant,
+  angle: number,
+  text: string,
+) {
+  const d = signalBoxLayout(variant);
+  for (const side of [-1, 1]) {
+    const label = nameLabel(text);
+    label.anchor.set(0.5);
+    const local = point(0, side * (d.depth / 2 + 0.14), 2.64);
+    liveDecal(label, wallSpec(local, angle, side, 0.014, 0.006 / 0.55));
+    object.addChild(label);
+  }
 }

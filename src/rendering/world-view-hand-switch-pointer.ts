@@ -1,3 +1,4 @@
+import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
 import type { Camera } from './world-view-camera';
@@ -42,14 +43,10 @@ export function hoverHandSwitch(
   camera: Camera,
   event: PointerEvent,
 ) {
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
+  const { scale } = camera.view;
   const sw = hitHandSwitch(
     ctx,
-    {
-      x: (event.clientX - rect.left - tx) / scale,
-      y: (event.clientY - rect.top - ty) / scale,
-    },
+    eventToWorld(camera.view, ctx.element, event),
     scale,
   );
   if (!sw) return false;

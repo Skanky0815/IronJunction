@@ -1,3 +1,4 @@
+import { cacheFlat } from './gpu/gpu-routing';
 import { quarryPlacement } from './quarry-placement';
 import { createOverheadSiloLayers } from './quarry-overhead-drawing';
 import type { WorldContext } from './world-view-types';
@@ -12,7 +13,7 @@ export function drawWorldQuarry(ctx: WorldContext) {
   );
   for (const layer of [rear, front, foreground]) {
     layer.position.set(site.x, site.y);
-    layer.cacheAsTexture({ resolution: 64, antialias: true });
+    cacheFlat(layer);
   }
   const { world, rails, dynamic } = ctx.layers;
   world.addChildAt(rear, world.getChildIndex(rails) + 1);

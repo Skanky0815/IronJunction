@@ -1,3 +1,4 @@
+import { facesViewer } from './assembly';
 import type { Graphics } from 'pixi.js';
 import type { Face } from './mesh';
 
@@ -23,7 +24,7 @@ export function paintedLight(face: Face) {
 
 export function paintFaceRim(g: Graphics, face: Face, flat: number[]) {
   if (face.material === 'platformGravel') return;
-  if (!face.outlined || face.normal.z + face.normal.y * 0.55 <= 0) return;
+  if (!face.outlined || facesViewer(face.normal) <= 0) return;
   const centerY = flat.filter((_, i) => i % 2).reduce((a, b) => a + b) / 4;
   g.poly(flat).stroke({ color: 0x292a25, alpha: 0.42, width: 0.025 });
   for (let i = 0; i < 4; i++) {

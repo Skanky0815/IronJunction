@@ -1,3 +1,5 @@
+import { cacheFlat, gpuActive } from './gpu/gpu-routing';
+import { facesViewer, viewDepth } from './modular/assembly';
 import { roofOrder } from './compartment-coach-roof-order';
 import { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -9,7 +11,7 @@ import { paintAssemblyFaces } from './modular/drawing';
 import { paintG10Side } from './g10-side-view';
 
 const BAND = 0.18;
-const depth = (p: Vec3) => p.y * 0.55 + p.z;
+const depth = viewDepth;
 export function coachLayer(
   parts: PlacedPart[],
   materials: MaterialPalette,
@@ -17,6 +19,10 @@ export function coachLayer(
   occlusion: Face[] = [],
 ) {
   const g = new Graphics();
+  if (gpuActive() && !side) {
+    paintAssemblyFaces(g, assemblyFaces(parts), materials);
+    return g;
+  }
   if (side) paintG10Side(g, parts, materials);
   else {
     const faces = assemblyFaces(parts).filter(visible);
@@ -26,7 +32,7 @@ export function coachLayer(
     const ordered = orderCoachFaces(faces, [...planes, ...occlusion]);
     paintAssemblyFaces(g, ordered, materials);
   }
-  g.cacheAsTexture({ resolution: 64, antialias: true });
+  cacheFlat(g);
   return g;
 }
 function depthSlices(face: Face): Face[] {
@@ -68,7 +74,7 @@ function clip(points: Vec3[], plane: number, above: boolean): Vec3[] {
   return result;
 }
 
-const visible = (f: Face) => f.normal.z + f.normal.y * 0.55 > 1e-7;
+const visible = (f: Face) => facesViewer(f.normal) > 1e-7;
 function sortSlices(faces: Face[]) {
   return faces.flatMap(depthSlices).sort((a, b) => a.depth - b.depth);
 }

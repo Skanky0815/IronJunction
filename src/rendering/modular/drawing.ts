@@ -1,3 +1,4 @@
+import { gpuTarget } from '../gpu/gpu-routing';
 import { paintedLight, paintFaceRim } from './painted-finish';
 import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
@@ -57,7 +58,7 @@ function fillFace(
   });
 }
 
-function textureTint(material?: MaterialKind) {
+export function textureTint(material?: MaterialKind) {
   if (material === 'wagonInteriorWood') return 0xb9cbd8;
   if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;
   if (material === 'pw3Roof') return 0xc6cdc9;
@@ -110,6 +111,18 @@ export function paintAssemblyInOrder(
   materials: MaterialPalette,
 ) {
   g.clear();
+  const model = gpuTarget(g, materials);
+  if (model)
+    return model.setFaces(
+      parts
+        .flatMap((part) =>
+          part.shapes.flatMap((shape) =>
+            assemblyFaces([{ ...part, shapes: [shape] }]),
+          ),
+        )
+        .map((face) => ({ ...face, bias: 0.02 })),
+      materials,
+    );
   for (const part of parts) {
     for (const shape of part.shapes) {
       for (const face of assemblyFaces([{ ...part, shapes: [shape] }]))
@@ -134,7 +147,7 @@ function paintFace(
   if (rims) paintFaceRim(g, face, flat);
 }
 
-function textureRepeatScale(material?: MaterialKind) {
+export function textureRepeatScale(material?: MaterialKind) {
   return material === 'quarryBallast' ? 1.7 : 1;
 }
 
@@ -146,6 +159,8 @@ export function paintAssemblyFaces(
   rims = false,
 ) {
   g.clear();
+  const model = gpuTarget(g, materials);
+  if (model) return model.setFaces(faces, materials);
   for (const face of faces) paintFace(g, face, materials, painted, rims);
 }
 

@@ -1,3 +1,6 @@
+import { facesCamera } from './gpu/gpu-routing';
+import { gpuActive } from './gpu/gpu-routing';
+import { liveDecal, wallSpec } from './live-decals';
 import { Container, Graphics, Text, Matrix } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { point, project, transform } from './modular/assembly';
@@ -48,7 +51,7 @@ function paintBody(
   addGround(object, angle);
   const body = parts.filter(bodyPart);
   const openings = parts.filter(
-    (p) => p.id.includes(':opening:') && Math.cos(p.angle) > 1e-6,
+    (p) => p.id.includes(':opening:') && facesCamera(p.angle),
   );
   paintLayer(
     object,
@@ -113,21 +116,12 @@ function addGround(object: Container, angle: number) {
 }
 
 function addName(object: Container, angle: number, text: string) {
+  if (gpuActive()) return addLiveName(object, angle, text);
   if (Math.abs(Math.cos(angle)) < 1e-6) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
   const p = project(transform(point(0, side * 2.095, 5.605), point(), angle));
   const yaw = angle + (side < 0 ? Math.PI : 0);
-  const name = new Text({
-    text: `Blockstelle\n${text}`,
-    style: {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 20,
-      lineHeight: 22,
-      align: 'center',
-      fontWeight: 'bold',
-      fill: 0x30382f,
-    },
-  });
+  const name = blockPostName(text);
   name.anchor.set(0.5);
   name.setFromMatrix(
     new Matrix(
@@ -140,4 +134,28 @@ function addName(object: Container, angle: number, text: string) {
     ),
   );
   object.addChild(name);
+}
+
+function blockPostName(text: string) {
+  return new Text({
+    text: `Blockstelle\n${text}`,
+    style: {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: 20,
+      lineHeight: 22,
+      align: 'center',
+      fontWeight: 'bold',
+      fill: 0x30382f,
+    },
+  });
+}
+
+function addLiveName(object: Container, angle: number, text: string) {
+  for (const side of [-1, 1]) {
+    const name = blockPostName(text);
+    name.anchor.set(0.5);
+    const local = point(0, side * 2.095, 5.605);
+    liveDecal(name, wallSpec(local, angle, side, 0.0095, 0.008 / 0.55));
+    object.addChild(name);
+  }
 }

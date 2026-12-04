@@ -1,3 +1,4 @@
+import { toScreen } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { CameraView } from './world-view-types';
 
@@ -23,10 +24,13 @@ export function coalingOnScreen(
   view: CameraView,
   viewport: { clientWidth: number; clientHeight: number },
 ) {
+  const corners = [bounds.left, bounds.right].flatMap((x) =>
+    [bounds.top, bounds.bottom].map((y) => toScreen(view, { x, y })),
+  );
   return (
-    bounds.right * view.scale + view.tx >= 0 &&
-    bounds.bottom * view.scale + view.ty >= 0 &&
-    bounds.left * view.scale + view.tx <= viewport.clientWidth &&
-    bounds.top * view.scale + view.ty <= viewport.clientHeight
+    Math.max(...corners.map((p) => p.x)) >= 0 &&
+    Math.max(...corners.map((p) => p.y)) >= 0 &&
+    Math.min(...corners.map((p) => p.x)) <= viewport.clientWidth &&
+    Math.min(...corners.map((p) => p.y)) <= viewport.clientHeight
   );
 }

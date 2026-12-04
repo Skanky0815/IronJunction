@@ -1,3 +1,4 @@
+import { withoutGpu } from '../gpu/gpu-routing';
 import { Container, Rectangle } from 'pixi.js';
 import type { Renderer, Texture } from 'pixi.js';
 import type { MaterialPalette } from '../coal-materials';
@@ -19,7 +20,7 @@ export class SleeperBandLibrary {
     const slot = sleeperBandSlot(angle);
     let texture = this.textures.get(slot);
     if (!texture) {
-      texture = this.build((slot * Math.PI) / 12);
+      texture = withoutGpu(() => this.build((slot * Math.PI) / 12));
       this.textures.set(slot, texture);
     }
     return texture;

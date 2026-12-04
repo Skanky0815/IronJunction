@@ -11,6 +11,9 @@ import {
 } from './camera-bounds';
 import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
+import { centerOn, toScreen, visibleWorld } from './camera-transform';
+import { groundSquash, viewAngle, viewElevation } from './modular/assembly';
+import { createRotation, rememberedCamera } from './world-view-rotation';
 
 export type Follow = {
   id: string | null;
@@ -18,13 +21,15 @@ export type Follow = {
 };
 
 export type Camera = {
-  view: CameraView;
+  view: Required<CameraView>;
   follow: Follow;
   apply: () => void;
   fit: () => void;
   zoom: (factor: number, x?: number, y?: number) => void;
   focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
+  rotate: (step: number) => void;
+  tilt: (step: number) => void;
 };
 
 function zoomAt(
@@ -54,8 +59,7 @@ function createFollow(ctx: WorldContext): Follow {
 
 function focusOn(ctx: WorldContext, view: CameraView, point: Point, scale = 6) {
   view.scale = scale;
-  view.tx = ctx.element.clientWidth / 2 - point.x * view.scale;
-  view.ty = ctx.element.clientHeight / 2 - point.y * view.scale;
+  Object.assign(view, centerOn(view, point, ctx.element));
 }
 
 function manualMoves(
@@ -82,9 +86,20 @@ function manualMoves(
   };
 }
 
+function initialView(): Required<CameraView> {
+  const start = { scale: 1, tx: 0, ty: 0, ...rememberedCamera().view };
+  const elevation = viewElevation();
+  return {
+    ...start,
+    rotation: viewAngle(),
+    elevation,
+    squash: groundSquash(elevation),
+  };
+}
+
 export function createCamera(ctx: WorldContext): Camera {
   const { element } = ctx;
-  const view: CameraView = { scale: 1, tx: 0, ty: 0 };
+  const view = initialView();
   const follow = createFollow(ctx);
   const apply = () => applyCamera(ctx, view);
   const zoom = (
@@ -93,16 +108,20 @@ export function createCamera(ctx: WorldContext): Camera {
     y = element.clientHeight / 2,
   ) => {
     const min = elementMinimumScale(ctx.network, element);
-    zoomAt(view, factor, { x, y, min });
+    zoomAt(view, factor, { x, y: y / view.squash, min });
     apply();
   };
-  return {
+  const camera: Camera = {
     view,
     follow,
     apply,
     zoom,
     ...manualMoves(ctx, view, { follow, apply }),
+    rotate: (step) => turn.rotate(step),
+    tilt: (step) => turn.tilt(step),
   };
+  const turn = createRotation(ctx, camera);
+  return camera;
 }
 
 function fitView({ element, network }: WorldContext, view: CameraView) {
@@ -110,23 +129,41 @@ function fitView({ element, network }: WorldContext, view: CameraView) {
   const width = element.clientWidth,
     height = element.clientHeight;
   view.scale = minimumScale(bounds, width, height);
-  view.tx = width / 2 - ((bounds.minX + bounds.maxX) / 2) * view.scale;
-  view.ty = height / 2 - ((bounds.minY + bounds.maxY) / 2) * view.scale;
+  const center = {
+    x: (bounds.minX + bounds.maxX) / 2,
+    y: (bounds.minY + bounds.maxY) / 2,
+  };
+  Object.assign(view, centerOn(view, center, element));
 }
 
-function applyCamera(ctx: WorldContext, view: CameraView) {
+const degrees = (a: number) => String(Math.round((a * 180) / Math.PI));
+function publishCamera(element: HTMLElement, view: Required<CameraView>) {
+  Object.assign(element.dataset, {
+    cameraScale: String(view.scale),
+    cameraX: String(view.tx),
+    cameraY: String(view.ty),
+    cameraTurn: String(view.rotation),
+    cameraSquash: String(view.squash),
+    cameraTilt: String(view.elevation),
+    cameraRotation: degrees(view.rotation),
+    cameraElevation: degrees(view.elevation),
+  });
+}
+
+function applyCamera(ctx: WorldContext, view: Required<CameraView>) {
   const { element, layers } = ctx;
   clampToElement(view, ctx.network, element);
   const { scale, tx, ty } = view;
   layers.world.scale.set(scale);
   layers.world.position.set(tx, ty);
+  layers.world.rotation = view.rotation;
+  ctx.app.stage.scale.y = view.squash;
+  for (const label of layers.labels.children) label.rotation = -view.rotation;
   updateNatureView(ctx, view);
-  element.dataset.cameraScale = String(scale);
-  element.dataset.cameraX = String(tx);
-  element.dataset.cameraY = String(ty);
+  publishCamera(element, view);
   layers.labels.visible = scale <= 2;
-  placeBuildingPlates(ctx, { scale, tx, ty });
-  placeTrackPlates(ctx, { scale, tx, ty });
+  placeBuildingPlates(ctx, view);
+  placeTrackPlates(ctx, view);
   const meters =
     [1, 2, 5, 10, 20, 50, 100].filter((m) => m * scale <= 120).at(-1) ?? 1;
   ctx.props.current.onScale(meters);
@@ -136,16 +173,8 @@ function applyCamera(ctx: WorldContext, view: CameraView) {
   );
 }
 
-function updateNatureView(
-  { element, layers }: WorldContext,
-  { scale, tx, ty }: CameraView,
-) {
-  const viewport = {
-    left: -tx / scale,
-    top: -ty / scale,
-    right: (element.clientWidth - tx) / scale,
-    bottom: (element.clientHeight - ty) / scale,
-  };
+function updateNatureView({ element, layers }: WorldContext, view: CameraView) {
+  const viewport = visibleWorld(view, element);
   element.dataset.visibleVegetationCount = String(
     updateVegetationVisibility(layers.woodland, viewport),
   );
@@ -154,18 +183,19 @@ function updateNatureView(
   );
 }
 
-function placeBuildingPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
+function placeBuildingPlates(ctx: WorldContext, view: CameraView) {
   for (const plate of ctx.plates.buildings.current?.children ?? []) {
     const box = ctx.network.interlockings.find(
       (box) => box.id === (plate as HTMLElement).dataset.interlockingId,
     )!;
-    const p = interlockingNameplatePoint(box);
+    const p = toScreen(view, interlockingNameplatePoint(box));
     (plate as HTMLElement).style.transform =
-      `translate(${p.x * scale + tx}px,${p.y * scale + ty}px) translate(-50%,-50%)`;
+      `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;
   }
 }
 
-function placeTrackPlates(ctx: WorldContext, { scale, tx, ty }: CameraView) {
+function placeTrackPlates(ctx: WorldContext, view: CameraView) {
+  const { scale, tx, ty } = view;
   const rows = trackPlateRows(scale, ty);
   for (const [i, plate] of Array.from(
     ctx.plates.tracks.current?.children ?? [],
@@ -181,9 +211,13 @@ export function watchResize(
 ) {
   let width = element.clientWidth,
     height = element.clientHeight;
-  camera.view.scale = Math.min(1.15, width / 1100, height / 550);
-  camera.view.tx = width / 2 - 650 * camera.view.scale;
-  camera.view.ty = height / 2 - 350 * camera.view.scale;
+  if (!rememberedCamera().view) {
+    camera.view.scale = Math.min(1.15, width / 1100, height / 550);
+    Object.assign(
+      camera.view,
+      centerOn(camera.view, { x: 650, y: 350 }, element),
+    );
+  }
   camera.apply();
   const observer = new ResizeObserver(() => {
     if (width !== element.clientWidth || height !== element.clientHeight) {

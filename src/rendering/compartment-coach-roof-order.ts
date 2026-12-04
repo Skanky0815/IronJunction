@@ -1,3 +1,4 @@
+import { viewDepth } from './modular/assembly';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import type { Face } from './modular/mesh';
@@ -60,6 +61,6 @@ function clippedFace(face: Face, plane: Face, side: number): Face {
   return {
     ...face,
     points,
-    depth: points.reduce((sum, p) => sum + p.y * 0.55 + p.z, 0) / points.length,
+    depth: points.reduce((sum, p) => sum + viewDepth(p), 0) / points.length,
   };
 }

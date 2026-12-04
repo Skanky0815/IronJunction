@@ -1,3 +1,5 @@
+import { withDefaultView } from './modular/assembly';
+import { withoutGpu } from './gpu/gpu-routing';
 import { Rectangle, Sprite } from 'pixi.js';
 import type { Renderer, Texture } from 'pixi.js';
 import { createVegetationModel, vegetationYaw } from './vegetation-model';
@@ -8,18 +10,24 @@ export class VegetationLibrary {
   private readonly prototypes = new Map<string, Prototype>();
   constructor(private readonly renderer: Renderer) {}
   create(kind: VegetationKind, pose: number): Sprite {
-    const slot = pose % (kind === 'forest' ? 8 : 4);
-    const key = `${kind}:${slot}`;
-    let prototype = this.prototypes.get(key);
-    if (!prototype) {
-      prototype = this.build(kind, slot);
-      this.prototypes.set(key, prototype);
-    }
+    const prototype = this.prototype(kind, pose);
     const sprite = new Sprite(prototype.texture);
     const b = prototype.bounds;
     sprite.anchor.set(-b.x / b.width, -b.y / b.height);
     sprite.eventMode = 'none';
     return sprite;
+  }
+  prototype(kind: VegetationKind, pose: number) {
+    const slot = pose % (kind === 'forest' ? 8 : 4);
+    const key = `${kind}:${slot}`;
+    let prototype = this.prototypes.get(key);
+    if (!prototype) {
+      prototype = withoutGpu(() =>
+        withDefaultView(() => this.build(kind, slot)),
+      );
+      this.prototypes.set(key, prototype);
+    }
+    return { ...prototype, key };
   }
   private build(kind: VegetationKind, pose: number): Prototype {
     const model = createVegetationModel(kind, vegetationYaw(kind, pose));

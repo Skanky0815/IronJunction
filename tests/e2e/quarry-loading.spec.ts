@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point, selectVehicle, T3 } from './helpers';
+import { loadScenario, mapXY, point, selectVehicle, T3 } from './helpers';
 
 test('clicking the quarry with the locomotive selected starts the shared worker loading process', async ({
   page,
@@ -10,16 +10,16 @@ test('clicking the quarry with the locomotive selected starts the shared worker 
   await expect(map).toHaveAttribute('data-quarry-building', 'overheadPlant');
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await expect
-    .poll(() =>
-      map.evaluate((element) => {
-        const scale = Number(element.getAttribute('data-camera-scale')),
-          x = Number(element.getAttribute('data-camera-x')) + 1693 * scale,
-          y = Number(element.getAttribute('data-camera-y')) + 528 * scale;
-        return (
-          x > 0 && x < element.clientWidth && y > 0 && y < element.clientHeight
-        );
-      }),
-    )
+    .poll(async () => {
+      const box = (await map.boundingBox())!;
+      const [x, y] = await mapXY(page, 1693, 528);
+      return (
+        x > box.x &&
+        x < box.x + box.width &&
+        y > box.y &&
+        y < box.y + box.height
+      );
+    })
     .toBe(true);
   await point(page, 1693, 528);
   await expect(map.locator('canvas')).toHaveCSS('cursor', 'pointer');

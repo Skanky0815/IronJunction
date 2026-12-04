@@ -1,6 +1,6 @@
+import { viewDepth } from './modular/assembly';
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
-import type { Vec3 } from './modular/assembly';
 import { speciesCrowns } from './tree-study-model';
 import type { TreeStudySpecies } from './tree-study-model';
 import { spruceNeedleCards } from './tree-study-needles';
@@ -100,7 +100,7 @@ function cardRotation(card: LeafCard, yaw: number) {
   const angle = Math.atan(Math.tan(Math.atan2(direction.y, direction.x)));
   return Math.max(-0.35, Math.min(0.35, angle));
 }
-const depth = (p: Vec3) => p.y * 0.55 + p.z;
+const depth = viewDepth;
 export function addTreeStudyFoliage(
   root: Container,
   yaw: number,

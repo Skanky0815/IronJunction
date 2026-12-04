@@ -239,3 +239,29 @@ function drivePart(center: number): Part {
     box(point(0.09, -0.02, 0.2), point(0.025, 0.025, center - 0.55), 0x6a6d60),
   ]);
 }
+
+export function groundFacePart(variant: GroundSignalVariant, angle: number) {
+  const z = GROUND_SIGNAL_SPECS[variant].center;
+  const disc = (radius: number, color: number) => ({
+    kind: 'surface' as const,
+    color,
+    points: Array.from({ length: 48 }, (_, i) =>
+      point(
+        radius * Math.cos((i * Math.PI) / 24),
+        0.147,
+        z + radius * Math.sin((i * Math.PI) / 24),
+      ),
+    ),
+  });
+  return {
+    id: 'face',
+    origin: point(),
+    shapes: [
+      disc(0.3, 0x171f1a),
+      disc(0.268, 0xeee9d9),
+      ...groundSignalBlade(variant, angle).shapes,
+    ],
+  };
+}
+export const groundSignalNumberPoint = (variant: GroundSignalVariant) =>
+  point(0, 0.178, GROUND_SIGNAL_SPECS[variant].center - 0.34);

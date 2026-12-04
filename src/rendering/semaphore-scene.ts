@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import { semaphoreAspect } from './semaphore-model';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -8,13 +9,13 @@ import type {
   SignalOptions,
 } from './ground-signal-scene';
 import { signalAspect } from '../simulation/signalling';
-import { mainSignalPlacement } from './signal-placement';
-import { createSemaphore } from './semaphore-drawing';
+import { mainSignalPlacement, signalPose } from './signal-placement';
+import { createMapSemaphore } from './semaphore-gpu';
 import { semaphoreMotion, advanceSemaphore } from './semaphore-motion';
 import type { SemaphoreMotion } from './semaphore-motion';
 import { SEMAPHORE_DURATION } from './semaphore-arms';
 export type SemaphoreDrawing = {
-  drawable: ReturnType<typeof createSemaphore>;
+  drawable: ReturnType<typeof createMapSemaphore>;
   motion: SemaphoreMotion;
   painted: number[];
   placement: string;
@@ -36,9 +37,9 @@ export function drawSemaphoreSignal(
     container,
     drawing,
     target,
-    options,
+    options.materials,
   );
-  return paintSemaphore(
+  const painted = paintSemaphore(
     cached,
     placement.ground,
     target,
@@ -46,6 +47,18 @@ export function drawSemaphoreSignal(
     s.paused,
     options,
   );
+  return liveView(s, signal, cached, options) || painted;
+}
+function liveView(
+  s: GameState,
+  signal: Signal,
+  cached: SignalGraphic,
+  options: SignalOptions,
+) {
+  if (!cached.graphic.visible) return false;
+  const rotation = options.view?.rotation ?? 0;
+  const pose = signalPose(s.network, signal);
+  return cached.semaphore!.drawable.view(pose.ground, pose.yaw, rotation);
 }
 function paintSemaphore(
   cached: SignalGraphic,
@@ -55,8 +68,9 @@ function paintSemaphore(
   paused: boolean,
   options: SignalOptions,
 ) {
+  const rotation = options.view?.rotation ?? 0;
   cached.graphic.position.set(p.x, p.y);
-  cached.graphic.zIndex = p.y;
+  cached.graphic.zIndex = p.x * Math.sin(rotation) + p.y * Math.cos(rotation);
   const visible = onScreen(p, options),
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
@@ -79,16 +93,16 @@ function semaphoreEntry(
   container: Container,
   drawing: SignalDrawing,
   aspect: 'halt' | 'proceed' | 'diverging',
-  options: SignalOptions,
+  materials: SignalOptions['materials'],
 ): SignalGraphic {
-  const key = `${placement.arms}/${placement.yaw}`;
+  const key = `${placement.arms}`;
   let cached = semaphoreCache(drawing, signal.id, key);
   if (!cached) {
-    const drawable = createSemaphore(
+    const drawable = createMapSemaphore(
       placement.arms,
-      placement.yaw,
-      options.materials,
       signal.id,
+      placement.yaw,
+      materials,
     );
     cached = {
       graphic: new Graphics(),
@@ -106,12 +120,7 @@ function onScreen(
   { view, viewport }: SignalOptions,
 ) {
   if (!view || !viewport) return true;
-  return (
-    (p.x + 3) * view.scale + view.tx >= 0 &&
-    (p.x - 3) * view.scale + view.tx <= viewport.clientWidth &&
-    (p.y + 0.6) * view.scale + view.ty >= 0 &&
-    (p.y - 6.5) * view.scale + view.ty <= viewport.clientHeight
-  );
+  return visibleNear(view, viewport, p, 7);
 }
 export function publishMainSignals(
   element: HTMLElement,
@@ -127,7 +136,7 @@ export function publishMainSignals(
 }
 
 function newSemaphoreDrawing(
-  drawable: ReturnType<typeof createSemaphore>,
+  drawable: ReturnType<typeof createMapSemaphore>,
   arms: 1 | 2,
   aspect: 'halt' | 'proceed' | 'diverging',
   placement: string,

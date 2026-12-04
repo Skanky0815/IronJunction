@@ -1,3 +1,5 @@
+import { eventToWorld } from './camera-transform';
+import { heightOffset } from './modular/assembly';
 import type { GameState, Point } from '../shared/types';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { craneFrame } from './water-crane-state';
@@ -17,7 +19,8 @@ function craneHit(s: GameState, p: Point, scale: number) {
   const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
   const radius = Math.max(0.55, 7 / scale),
     frame = craneFrame(s, site);
-  const top = { x: site.ground.x, y: site.ground.y - CRANE_HEIGHT * 0.55 };
+  const lift = heightOffset(CRANE_HEIGHT),
+    top = { x: site.ground.x + lift.x, y: site.ground.y + lift.y };
   const tip = {
     x: top.x + Math.cos(frame.angle) * CRANE_REACH,
     y: top.y + Math.sin(frame.angle) * CRANE_REACH,
@@ -56,12 +59,8 @@ export function hoverWaterCrane(
   ) {
     return false;
   }
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
-  const p = {
-    x: (event.clientX - rect.left - tx) / scale,
-    y: (event.clientY - rect.top - ty) / scale,
-  };
+  const { scale } = camera.view;
+  const p = eventToWorld(camera.view, ctx.element, event);
   const hit = craneHit(props.state, p, scale);
   ctx.app.canvas.title = hit
     ? 'Wasserkran · Lok passend zum Wasserfassen aufstellen'

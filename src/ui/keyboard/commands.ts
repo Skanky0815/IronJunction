@@ -10,6 +10,14 @@ export const zoom = (factor: number) => (ctx: AppCtx) => {
   ctx.controls.current?.zoom(factor);
   return !!ctx.controls.current;
 };
+export const rotate = (step: number) => (ctx: AppCtx) => {
+  ctx.controls.current?.rotate(step);
+  return !!ctx.controls.current;
+};
+export const tilt = (step: number) => (ctx: AppCtx) => {
+  ctx.controls.current?.tilt(step);
+  return !!ctx.controls.current;
+};
 export const fit = (ctx: AppCtx) => {
   ctx.controls.current?.fit();
   return !!ctx.controls.current;

@@ -17,6 +17,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export function signalTravelAngle(trackAngle: number, direction: 1 | -1) {
   return wrap(direction === 1 ? trackAngle : trackAngle + Math.PI);
 }
+export const signalWorldYaw = (travel: number) => wrap(travel + Math.PI / 2);
 export function signalDisplayYaw(travel: number) {
   const turn = wrap(travel + Math.PI / 2),
     lean = Math.abs(turn) - SIGNAL_READABLE_TWIST;
@@ -72,7 +73,7 @@ export function signalPose(n: Network, s: Signal): SignalPose {
     (s.kind === 'distant' ? 4 : TRACK_BED_WIDTH / 2) * s.position.direction,
   );
   const travel = signalTravelAngle(ground.angle, s.position.direction);
-  pose = { ground, travel, yaw: signalDisplayYaw(travel) };
+  pose = { ground, travel, yaw: signalWorldYaw(travel) };
   poses.set(key, pose);
   return pose;
 }

@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { switchLanternParts, lanternAngle } from './switch-lantern-model';
@@ -58,7 +59,7 @@ function paintLantern(
   paintAssemblyInOrder(
     symbols,
     parts.filter(
-      (p) => p.id.startsWith('lantern-face') && Math.cos(p.angle) > 1e-6,
+      (p) => p.id.startsWith('lantern-face') && facesCamera(p.angle),
     ),
     materials,
   );

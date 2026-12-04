@@ -1,3 +1,4 @@
+import { gpuActive } from './gpu/gpu-routing';
 import {
   createQuarryPlantSite,
   createQuarryHighFeed,
@@ -121,12 +122,14 @@ function visibleHopperWalls(angle: number) {
     .filter((p) => p.id.includes(':hopper:'))
     .map((p) => ({
       ...p,
-      shapes: [
-        p.shapes[Math.cos(angle) >= 0 ? 1 : 0],
-        ...(Math.abs(Math.sin(angle)) > 1e-6
-          ? [p.shapes[Math.sin(angle) > 0 ? 3 : 2]]
-          : []),
-      ],
+      shapes: gpuActive()
+        ? p.shapes
+        : [
+            p.shapes[Math.cos(angle) >= 0 ? 1 : 0],
+            ...(Math.abs(Math.sin(angle)) > 1e-6
+              ? [p.shapes[Math.sin(angle) > 0 ? 3 : 2]]
+              : []),
+          ],
     }));
 }
 

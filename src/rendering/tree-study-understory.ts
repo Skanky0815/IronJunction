@@ -1,3 +1,4 @@
+import { viewDepth } from './modular/assembly';
 import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
 import { placeAssembly } from './modular/assembly';
@@ -98,7 +99,7 @@ function addShrubLeaves(
   const centers = paths.flatMap((path) =>
     path.slice(2).map((p) => transform(p, point(), yaw)),
   );
-  centers.sort((a, b) => a.y * 0.55 + a.z - b.y * 0.55 - b.z);
+  centers.sort((a, b) => viewDepth(a) - viewDepth(b));
   for (const [i, center] of centers.entries()) {
     root.addChild(shrubLeaf(texture, project(center), i, kind));
   }

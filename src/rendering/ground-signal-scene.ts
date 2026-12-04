@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import type { DistantDrawing } from './distant-signal-scene';
 import type { SemaphoreDrawing } from './semaphore-scene';
 import { Graphics } from 'pixi.js';
@@ -83,6 +84,7 @@ function paintGround(
     dt,
     paused || options.reducedMotion || !visible,
   );
+  if (visible) ground.drawable.view(options.view?.rotation ?? 0);
   if (!visible || ground.painted === ground.motion.angle) return changed;
   ground.drawable.paint(ground.motion.angle);
   ground.painted = ground.motion.angle;
@@ -121,12 +123,7 @@ function onScreen(
   { view, viewport }: SignalOptions,
 ) {
   if (!view || !viewport) return true;
-  return (
-    (p.x + 1) * view.scale + view.tx >= 0 &&
-    (p.x - 1) * view.scale + view.tx <= viewport.clientWidth &&
-    (p.y + 0.5) * view.scale + view.ty >= 0 &&
-    (p.y - 3) * view.scale + view.ty <= viewport.clientHeight
-  );
+  return visibleNear(view, viewport, p, 3.5);
 }
 export function publishGroundSignals(
   element: HTMLElement,

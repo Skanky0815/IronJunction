@@ -1,6 +1,8 @@
+import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
+import { createWorld } from '../../src/simulation/world';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { dispatch, ready, selectVehicle, T3 } from './helpers';
+import { dispatch, ready, selectVehicle, T3, mapXY } from './helpers';
 
 function cameraOf(page: Page) {
   return page
@@ -35,12 +37,13 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
     .click();
   await expect(map).toHaveAttribute('data-hovered-lever', '');
   await expect.poll(() => cameraOf(page)).not.toEqual(camera);
-  const centered = async (x: number) => {
-    const box = (await map.boundingBox())!;
-    const [scale, tx] = (await cameraOf(page)).map(Number);
-    return Math.abs(tx + x * scale - box.width / 2);
-  };
-  expect(await centered(1105)).toBeLessThan(2);
+  const fo = createWorld().network.interlockings.find((b) => b.id === 'Fo')!;
+  const box = (await map.boundingBox())!;
+  const target = interlockingFocusPoint(fo);
+  const [fx, fy] = await mapXY(page, target.x, target.y);
+  const [w, h] = await map.evaluate((el) => [el.clientWidth, el.clientHeight]);
+  expect(Math.abs(fx - box.x - w / 2)).toBeLessThan(2);
+  expect(Math.abs(fy - box.y - h / 2)).toBeLessThan(2);
   const atFo = await cameraOf(page);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await page

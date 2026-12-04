@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { liveDecal, wallSpec } from './live-decals';
 import { wagonDepthY } from './wagon-depth-layout';
 import { Container, Text, Matrix } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
@@ -16,6 +18,8 @@ export function addOmkLettering(
   sideView: boolean,
   depth: number,
 ) {
+  if (gpuActive() && !sideView)
+    return addLiveOmkLettering(object, angle, depth);
   if (Math.abs(Math.cos(angle)) < 0.25) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
   for (const [text, x, z, size] of LETTERING) {
@@ -58,4 +62,18 @@ function labelPosition(
 ) {
   const p = point(x - OMK.center, wagonDepthY(side * 1.38, depth), z);
   return (sideView ? g10SideProject : project)(transform(p, point(), angle));
+}
+
+function addLiveOmkLettering(object: Container, angle: number, depth: number) {
+  for (const side of [-1, 1])
+    for (const [text, x, z, size] of LETTERING) {
+      const label = wagonLabel(text);
+      const local = point(
+        side * x - OMK.center,
+        wagonDepthY(side * 1.38, depth),
+        z,
+      );
+      liveDecal(label, wallSpec(local, angle, side, size / 32));
+      object.addChild(label);
+    }
 }

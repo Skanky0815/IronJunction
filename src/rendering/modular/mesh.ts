@@ -1,6 +1,6 @@
 import { materialFrame } from './material-mapping';
 import type { MaterialFrame } from './material-mapping';
-import { point, transform } from './assembly';
+import { point, transform, viewDepth } from './assembly';
 import type { Box, PlacedPart, Tube, Vec3, MaterialKind } from './assembly';
 export type Face = {
   points: Vec3[];
@@ -22,6 +22,9 @@ const unit = (p: Vec3) => {
   return point(p.x / length, p.y / length, p.z / length);
 };
 
+export const faceLight = (n: Vec3) =>
+  0.72 + 0.28 * Math.max(0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
+
 function face(
   local: Vec3[],
   part: PlacedPart,
@@ -34,9 +37,9 @@ function face(
   const n = unit(
     cross(subtract(points[1], points[0]), subtract(points[2], points[0])),
   );
-  const light = 0.72 + 0.28 * Math.max(0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
+  const light = faceLight(n);
   const depth =
-    points.reduce((sum, p) => sum + p.y * 0.55 + p.z, 0) / points.length;
+    points.reduce((sum, p) => sum + viewDepth(p), 0) / points.length;
   return {
     points,
     color,

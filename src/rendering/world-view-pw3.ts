@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
@@ -11,6 +13,10 @@ import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
 type Entry = { object: Container; door: number };
+const PW3_MARKER = {
+  label: 'pw3-selection',
+  draw: (a: number) => selection(a),
+};
 export function createWorldPw3(materials: MaterialPalette) {
   const entries = new Map<string, Entry>();
   return {
@@ -20,7 +26,8 @@ export function createWorldPw3(materials: MaterialPalette) {
       selected: boolean,
       pose: ArtworkPose,
     ) {
-      const angle = g10Direction(pose.angle);
+      const gpu = gpuActive(),
+        angle = gpu ? 0 : g10Direction(pose.angle);
       const car = pool.take(v.id, `pw3:${angle}`, () => {
         const object = createPw3(materials, angle);
         object.addChild(selection(angle));
@@ -28,6 +35,7 @@ export function createWorldPw3(materials: MaterialPalette) {
         return object;
       });
       car.position.set(pose.x, pose.y);
+      if (gpu) turnObject(car, pose.angle, PW3_MARKER);
       car.getChildByLabel('pw3-selection')!.visible = selected;
       updatePw3Motion(car, {
         door: entries.get(v.id)!.door,

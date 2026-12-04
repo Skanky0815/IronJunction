@@ -1,3 +1,4 @@
+import { cacheFlat } from './gpu/gpu-routing';
 import { Container } from 'pixi.js';
 import { createBlockPost } from './block-post-drawing';
 import { blockPostPlacement } from './block-post-placement';
@@ -14,7 +15,7 @@ export function drawWorldBlockPost(ctx: WorldContext, box: Interlocking) {
     box.id,
   );
   building.position.set(p.x, p.y);
-  building.cacheAsTexture({ resolution: 64, antialias: true });
+  cacheFlat(building);
   blockPostLayer(ctx).addChild(building);
   ctx.element.dataset.blockPostBuildings = ctx.network.interlockings
     .filter((b) => blockPostPlacement(b))

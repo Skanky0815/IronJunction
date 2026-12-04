@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
@@ -21,7 +22,7 @@ export function createQuarry(
   const front = new Graphics();
   paintAssemblyInOrder(
     front,
-    parts.filter((p) => p.id.includes(':opening:') && Math.cos(p.angle) > 1e-6),
+    parts.filter((p) => p.id.includes(':opening:') && facesCamera(p.angle)),
     materials,
   );
   object.addChild(front);

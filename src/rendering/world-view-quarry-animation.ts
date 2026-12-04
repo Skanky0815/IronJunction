@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import { wagonCargoPoint } from './wagon-cargo-point';
 import { vehiclePoses } from '../simulation/track';
 import { Container } from 'pixi.js';
@@ -42,14 +43,7 @@ function onScreen(
   view: CameraView,
   site: { x: number; y: number },
 ) {
-  const x = site.x * view.scale + view.tx,
-    y = site.y * view.scale + view.ty;
-  return (
-    x + 12 * view.scale > 0 &&
-    x - 32 * view.scale < ctx.element.clientWidth &&
-    y + 4 * view.scale > 0 &&
-    y - 25 * view.scale < ctx.element.clientHeight
-  );
+  return visibleNear(view, ctx.element, { x: site.x + 10, y: site.y - 10 }, 32);
 }
 function clear(layer: Container) {
   for (const child of layer.removeChildren()) child.destroy({ children: true });

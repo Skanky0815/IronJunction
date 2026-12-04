@@ -24,7 +24,10 @@ import {
   signalHeadPoint,
 } from '../../src/rendering/signal-placement';
 import { createWorld } from '../../src/simulation/world';
-import { groundSignalPlacement } from '../../src/rendering/signal-placement';
+import {
+  groundSignalPlacement,
+  signalPose,
+} from '../../src/rendering/signal-placement';
 import * as signalling from '../../src/simulation/signalling';
 import type { SignalDrawing } from '../../src/rendering/ground-signal-scene';
 it('richtet Hauptsignale wie Rangiersignale aus und zeigt den Flügel von vorn gesehen rechts, also auf der Gleisaußenseite', () => {
@@ -32,11 +35,15 @@ it('richtet Hauptsignale wie Rangiersignale aus und zeigt den Flügel von vorn g
   for (const signal of n.signals.filter((s) => s.kind === 'semaphore')) {
     const p = mainSignalPlacement(n, signal);
     expect(p.yaw).toBe(groundSignalPlacement(n, signal).yaw);
+    const { travel } = signalPose(n, signal);
     for (const angle of [0, Math.PI / 4]) {
       const parts = turnSignalParts(semaphoreMovingParts([angle]), p.yaw);
       const pivot = assemblyAnchor(parts, 'arm-1', 'pivot')!;
       const tip = assemblyAnchor(parts, 'arm-1', 'tip')!;
-      expect(tip.x - pivot.x, signal.id).toBeGreaterThan(0);
+      const outward =
+        -(tip.x - pivot.x) * Math.sin(travel) +
+        (tip.y - pivot.y) * Math.cos(travel);
+      expect(outward, signal.id).toBeGreaterThan(0);
     }
   }
 });

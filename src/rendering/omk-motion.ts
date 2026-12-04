@@ -1,3 +1,7 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { detailFaces } from './gpu/gpu-details';
+import { paintAssemblyFaces } from './modular/drawing';
+import { spokePart } from './wheel-spokes';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import type { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -69,6 +73,12 @@ function doorParts(angle: number, open: number, depth: number): PlacedPart[] {
   );
 }
 function paintSpokes({ spokes: g, angle, side }: Moving, phase: number) {
+  if (gpuActive() && !side)
+    return paintAssemblyFaces(
+      g,
+      detailFaces([spokePart([-2, 2], phase, -OMK.center)], angle, 0.006),
+      {},
+    );
   const p = spokeProjection(angle, side);
   g.clear();
   for (const x of [-2, 2])

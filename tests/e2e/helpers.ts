@@ -1,3 +1,4 @@
+import { setViewAngle } from '../../src/rendering/modular/assembly';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import type { ScenarioName } from '../helpers/scenarios';
@@ -42,17 +43,43 @@ export async function steadyCamera(page: Page) {
     .toBe(true);
 }
 
+export async function mapXY(
+  page: Page,
+  x: number,
+  y: number,
+): Promise<[number, number]> {
+  const map = page.getByTestId('world-map');
+  const box = (await map.boundingBox())!;
+  const [scale, tx, ty, turn, squash] = await Promise.all(
+    ['scale', 'x', 'y', 'turn', 'squash'].map(async (name) =>
+      Number((await map.getAttribute(`data-camera-${name}`)) ?? '0'),
+    ),
+  );
+  const c = Math.cos(turn),
+    s = Math.sin(turn);
+  return [
+    box.x + (x * c - y * s) * scale + tx,
+    box.y + ((x * s + y * c) * scale + ty) * (squash || 1),
+  ];
+}
+
+export async function syncView(page: Page) {
+  const map = page.getByTestId('world-map');
+  const [turn, tilt] = await Promise.all(
+    ['turn', 'tilt'].map(async (name) =>
+      Number(await map.getAttribute(`data-camera-${name}`)),
+    ),
+  );
+  setViewAngle(turn, tilt);
+}
+
 export async function point(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
   await ready(page);
   await expect(map.locator('canvas')).toBeVisible();
   await steadyCamera(page);
   const box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale')),
-    tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
-  const screenX = box.x + tx + x * scale,
-    screenY = box.y + ty + y * scale;
+  const [screenX, screenY] = await mapXY(page, x, y);
   expect(
     screenX,
     `Gleisziel ${x}/${y} muss innerhalb der Karte liegen`,

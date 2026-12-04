@@ -1,3 +1,4 @@
+import { heightOffset } from '../modular/assembly';
 import { TRACK_RAIL_HEIGHT } from '../track-style';
 import { createTrackBed } from './track-bed-drawing';
 import { trackBedPlan } from './track-bed-model';
@@ -65,7 +66,7 @@ export function drawMapTrackwork(ctx: WorldContext) {
     root,
     ctx.layers.world.getChildIndex(ctx.layers.trackRods),
   );
-  ctx.layers.rails.position.y = -TRACK_RAIL_HEIGHT * 0.55;
+  ctx.layers.rails.position.copyFrom(heightOffset(TRACK_RAIL_HEIGHT));
   drawTrackRails(ctx.network, ctx.layers.rails, STUDY_RAIL_COLORS, true, false);
   ctx.element.dataset.trackSleeperParts = String(parts.length);
   ctx.element.dataset.trackSleeperTextures = String(library.size);

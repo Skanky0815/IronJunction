@@ -1,3 +1,4 @@
+import { gpuActive } from './gpu/gpu-routing';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -11,6 +12,7 @@ import { isT3MovingPart, placedT3MovingParts } from './t3-moving-parts';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
 type DriveDrawing = {
+  gpu: boolean;
   angle: number;
   side: boolean;
   materials: MaterialPalette;
@@ -22,6 +24,10 @@ type DriveDrawing = {
   wheel?: boolean;
 };
 const drawings = new WeakMap<Container, DriveDrawing>();
+const drivePlanes = (parts: PlacedPart[]) => [
+  ...assemblyFaces(parts.filter((p) => p.id.endsWith('roof'))),
+  ...t3WheelPlanes(parts),
+];
 export function attachT3Drive(
   object: Container,
   rest: Container,
@@ -33,13 +39,12 @@ export function attachT3Drive(
 ) {
   const moving = new Graphics(),
     fixed = assemblyFaces(parts.filter((p) => !isT3MovingPart(p))),
-    planes = [
-      ...assemblyFaces(parts.filter((p) => p.id.endsWith('roof'))),
-      ...t3WheelPlanes(parts),
-    ];
+    planes = drivePlanes(parts);
   object.addChild(moving);
   moving.visible = false;
+  const gpu = gpuActive() && !side;
   drawings.set(object, {
+    gpu,
     angle,
     side,
     materials: { ...materials, locomotivePaint: materials.iron },
@@ -50,12 +55,19 @@ export function attachT3Drive(
     last: 0,
     wheel,
   });
+  if (gpu) paintGpuDrive(drawings.get(object)!, 0);
+}
+function paintGpuDrive(d: DriveDrawing, phase: number) {
+  d.moving.visible = true;
+  const parts = movingParts(d, (phase * Math.PI) / 180);
+  paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
 export function updateT3Drive(object: Container, rotation: number) {
   const d = drawings.get(object),
     phase = Math.round((rotation * 180) / Math.PI) % 360;
   if (!d || d.last === phase) return;
   d.last = phase;
+  if (d.gpu) return paintGpuDrive(d, phase);
   d.rest.visible = phase === 0;
   d.moving.visible = phase !== 0;
   if (phase === 0) return;

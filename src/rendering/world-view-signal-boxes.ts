@@ -1,3 +1,4 @@
+import { cacheFlat } from './gpu/gpu-routing';
 import { Container } from 'pixi.js';
 import { createSignalBox } from './signal-box-drawing';
 import { signalBoxPlacement } from './signal-box-placement';
@@ -14,7 +15,7 @@ export function drawWorldSignalBox(ctx: WorldContext, box: Interlocking) {
     box.id,
   );
   building.position.set(p.x, p.y);
-  building.cacheAsTexture({ resolution: 64, antialias: true });
+  cacheFlat(building);
   signalBoxLayer(ctx).addChild(building);
   ctx.element.dataset.signalBoxBuildings = ctx.network.interlockings
     .filter((b) => signalBoxPlacement(b))

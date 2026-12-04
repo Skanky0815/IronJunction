@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loadSaved, saveCurrent } from './helpers';
+import { loadSaved, mapXY, saveCurrent } from './helpers';
 
 test.setTimeout(180000);
 
@@ -14,15 +14,10 @@ test('vehicle artwork is clickable and survives a save reload', async ({
   await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const box = (await map.boundingBox())!;
-  const camera = async () =>
-    ['data-camera-scale', 'data-camera-x', 'data-camera-y'].map(async (a) =>
-      Number(await map.getAttribute(a)),
-    );
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   for (let i = 0; i < 3; i++)
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  let [scale, tx, ty] = await Promise.all(await camera());
-  await page.mouse.move(box.x + tx + 225.7 * scale, box.y + ty + 350 * scale);
+  await page.mouse.move(...(await mapXY(page, 225.7, 350)));
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
     steps: 8,
@@ -32,11 +27,7 @@ test('vehicle artwork is clickable and survives a save reload', async ({
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await page.keyboard.press('n');
   await expect(page.locator('.inspector')).toBeVisible();
-  [scale, tx, ty] = await Promise.all(await camera());
-  await page.mouse.click(
-    box.x + tx + 228.5 * scale,
-    box.y + ty + 349.3 * scale,
-  );
+  await page.mouse.click(...(await mapXY(page, 228.5, 349.3)));
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
   ).toBeVisible();
@@ -55,14 +46,7 @@ test('scenery artwork loads and the interlocking building opens its box', async 
   await expect(map).toHaveAttribute('data-scenery-art-count', '3');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  const location = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale'));
-  const tx = Number(await map.getAttribute('data-camera-x'));
-  const ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(
-    location.x + tx + 330 * scale,
-    location.y + ty + 360 * scale,
-  );
+  await page.mouse.click(...(await mapXY(page, 330, 360)));
   await expect(page.locator('.interlocking-panel')).toContainText(
     'Falkenried West',
   );

@@ -1,3 +1,4 @@
+import { eventToWorld } from './camera-transform';
 import { hoverQuarry } from './world-view-quarry-pointer';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
@@ -19,12 +20,8 @@ export function hoverPointer(
   event: PointerEvent,
 ) {
   resetPointer(ctx);
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
-  const p = {
-    x: (event.clientX - rect.left - tx) / scale,
-    y: (event.clientY - rect.top - ty) / scale,
-  };
+  const { scale } = camera.view;
+  const p = eventToWorld(camera.view, ctx.element, event);
   const { state, mode } = ctx.props.current;
   if (
     mode !== 'pick' &&

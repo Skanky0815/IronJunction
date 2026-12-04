@@ -1,3 +1,5 @@
+import { commitRotation, turnView } from './world-view-rotation';
+import { eventToWorld } from './camera-transform';
 import { clickQuarry } from './world-view-quarry-pointer';
 import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
 import { hoverPointer, resetPointer } from './world-view-hover';
@@ -9,20 +11,23 @@ import type { Point } from '../shared/types';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
-type DragStart = { x: number; y: number; tx: number; ty: number };
+type DragStart = {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  turn: { rotation: number; elevation: number; center: Point } | null;
+};
 type Drag = { down: DragStart | null; dragged: boolean };
 
 export function attachPointerInput(ctx: WorldContext, camera: Camera) {
   const { app } = ctx;
-  const { view } = camera;
   const drag: Drag = { down: null, dragged: false };
-  app.canvas.addEventListener('pointerdown', (e: PointerEvent) => {
-    drag.down = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
-    drag.dragged = false;
-    app.canvas.setPointerCapture(e.pointerId);
-  });
+  app.canvas.addEventListener('pointerdown', (e: PointerEvent) =>
+    startDrag(ctx, camera, drag, e),
+  );
   app.canvas.addEventListener('pointermove', (e: PointerEvent) => {
-    dragCamera(drag, camera, e);
+    dragCamera(ctx, drag, camera, e);
     if (drag.dragged) app.canvas.style.cursor = 'grabbing';
     else hoverPointer(ctx, camera, e);
   });
@@ -41,16 +46,29 @@ export function attachPointerInput(ctx: WorldContext, camera: Camera) {
   app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-function dragCamera(drag: Drag, camera: Camera, e: PointerEvent) {
+function dragCamera(
+  ctx: WorldContext,
+  drag: Drag,
+  camera: Camera,
+  e: PointerEvent,
+) {
   const { down } = drag;
   if (!down) return;
   const dx = e.clientX - down.x,
     dy = e.clientY - down.y;
   if (Math.hypot(dx, dy) > 4) drag.dragged = true;
   if (!drag.dragged) return;
+  if (down.turn)
+    return turnView(
+      ctx,
+      camera,
+      down.turn.rotation + dx * 0.006,
+      down.turn.center,
+      down.turn.elevation + dy * 0.004,
+    );
   camera.follow.set(null);
   camera.view.tx = down.tx + dx;
-  camera.view.ty = down.ty + dy;
+  camera.view.ty = down.ty + dy / camera.view.squash;
   camera.apply();
 }
 
@@ -69,12 +87,8 @@ function attachWheelZoom({ app, element }: WorldContext, camera: Camera) {
 
 function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   const { view } = camera;
-  const { scale, tx, ty } = view;
-  const rect = ctx.element.getBoundingClientRect(),
-    p = {
-      x: (e.clientX - rect.left - tx) / scale,
-      y: (e.clientY - rect.top - ty) / scale,
-    };
+  const { scale } = view;
+  const p = eventToWorld(view, ctx.element, e);
   const props = ctx.props.current,
     s = props.state;
   if (props.mode === 'pick') return clickPick(ctx, p, scale);
@@ -120,9 +134,32 @@ function endDrag(
   event: PointerEvent,
 ) {
   if (!drag.down) return;
+  const { turn } = drag.down;
   drag.down = null;
   const moved = drag.dragged;
   drag.dragged = false;
+  if (turn) return void (moved && commitRotation(ctx, camera));
   if (!moved) click(ctx, camera, event);
   hoverPointer(ctx, camera, event);
+}
+
+function startDrag(
+  ctx: WorldContext,
+  camera: Camera,
+  drag: Drag,
+  e: PointerEvent,
+) {
+  const { app } = ctx;
+  const { view } = camera;
+  const turn =
+    e.button === 2
+      ? {
+          rotation: view.rotation,
+          elevation: view.elevation,
+          center: eventToWorld(view, ctx.element, e),
+        }
+      : null;
+  drag.down = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty, turn };
+  drag.dragged = false;
+  app.canvas.setPointerCapture(e.pointerId);
 }

@@ -1,3 +1,5 @@
+import { registerVegetationSites } from './vegetation-visibility';
+import { vegetationLayer } from './gpu/gpu-vegetation';
 import { cameraBounds } from './camera-bounds';
 import { vegetationExclusions } from './vegetation-exclusions';
 import { planVegetation, vegetationArea } from './vegetation-layout';
@@ -20,17 +22,25 @@ export function plantWoodland(ctx: WorldContext) {
     vegetationExclusions(ctx.network),
   );
   addWoodlandGround(ctx.layers.woodlandFloor, sites);
-  for (const site of sites) addVegetation(ctx, site);
-  ctx.layers.woodland.sortChildren();
+  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, sites)));
+  registerVegetationSites(ctx.layers.woodland, sites);
   publishWoodland(ctx, sites, started);
 }
-function addVegetation(ctx: WorldContext, site: VegetationSite) {
-  const sprite = ctx.vegetation.create(site.kind, site.pose);
-  sprite.position.set(site.x, site.y);
-  sprite.scale.set(site.scale);
-  sprite.zIndex = site.y + (site.kind === 'forest' ? 9 * site.scale : 0);
-  sprite.label = `vegetation:${site.kind}`;
-  ctx.layers.woodland.addChild(sprite);
+function groupSites(ctx: WorldContext, sites: VegetationSite[]) {
+  const groups = new Map<
+    string,
+    {
+      prototype: ReturnType<WorldContext['vegetation']['prototype']>;
+      sites: VegetationSite[];
+    }
+  >();
+  for (const site of sites) {
+    const prototype = ctx.vegetation.prototype(site.kind, site.pose);
+    const group = groups.get(prototype.key) ?? { prototype, sites: [] };
+    group.sites.push(site);
+    groups.set(prototype.key, group);
+  }
+  return groups;
 }
 function publishWoodland(
   ctx: WorldContext,

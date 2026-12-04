@@ -1,4 +1,16 @@
-import { Crosshair, Flag, Hand, Minus, Plus, Video, X } from 'lucide-react';
+import {
+  ChevronsDown,
+  ChevronsUp,
+  Crosshair,
+  Flag,
+  Hand,
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Video,
+  X,
+} from 'lucide-react';
 import type { AppCtx } from './derive';
 
 function MapBadge({ ctx }: { ctx: AppCtx }) {
@@ -56,7 +68,43 @@ function ZoomControls({ ctx }: { ctx: AppCtx }) {
       >
         <Crosshair size={17} />
       </button>
+      <span />
+      <ViewButtons ctx={ctx} />
     </div>
+  );
+}
+
+const VIEW_BUTTONS = [
+  {
+    label: 'Ansicht nach links drehen',
+    Icon: RotateCcw,
+    run: 'rotate',
+    step: -1,
+  },
+  {
+    label: 'Ansicht nach rechts drehen',
+    Icon: RotateCw,
+    run: 'rotate',
+    step: 1,
+  },
+  { label: 'Ansicht steiler', Icon: ChevronsUp, run: 'tilt', step: 1 },
+  { label: 'Ansicht flacher', Icon: ChevronsDown, run: 'tilt', step: -1 },
+] as const;
+
+function ViewButtons({ ctx }: { ctx: AppCtx }) {
+  return (
+    <>
+      {VIEW_BUTTONS.map(({ label, Icon, run, step }) => (
+        <button
+          key={label}
+          aria-label={label}
+          title={label}
+          onClick={() => ctx.controls.current?.[run](step)}
+        >
+          <Icon size={17} />
+        </button>
+      ))}
+    </>
   );
 }
 

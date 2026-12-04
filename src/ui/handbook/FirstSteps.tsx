@@ -44,8 +44,9 @@ export function FirstSteps({ children }: { children?: ReactNode }) {
       <h3>So startest du</h3>
       <StartList />
       <p className="subtle">
-        Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen.
-        Dieses Handbuch öffnest du jederzeit über das Buchsymbol rechts oben.
+        Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen, mit
+        gedrückter rechter Maustaste drehen und neigen. Dieses Handbuch öffnest
+        du jederzeit über das Buchsymbol rechts oben.
       </p>
     </>
   );

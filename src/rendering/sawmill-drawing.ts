@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { placedSawmillParts } from './sawmill-model';
 import type { SawmillVariant } from './sawmill-model';
@@ -64,7 +65,7 @@ function paintFacades(
         (p.id.includes(':opening:') ||
           p.id.includes(':hall:frame:') ||
           p.id.includes(':hall:end-frame:')) &&
-        Math.cos(p.angle) > 1e-6,
+        facesCamera(p.angle),
     ),
     materials,
   );

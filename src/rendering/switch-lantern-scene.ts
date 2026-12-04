@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import type { GameState, Switch } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 import { createSwitchLantern } from './switch-lantern-drawing';
@@ -93,10 +94,5 @@ function onScreen(
   ctx: WorldContext,
   v: CameraView,
 ) {
-  return (
-    (p.x + 3) * v.scale + v.tx >= 0 &&
-    (p.x - 3) * v.scale + v.tx <= ctx.element.clientWidth &&
-    (p.y + 3) * v.scale + v.ty >= 0 &&
-    (p.y - 3) * v.scale + v.ty <= ctx.element.clientHeight
-  );
+  return visibleNear(v, ctx.element, p, 4.5);
 }

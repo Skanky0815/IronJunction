@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import { waterGround } from './ground-fringe';
 import { CRANE_OVERHEAD_PARTS } from './water-crane-model';
 import { Container, Graphics } from 'pixi.js';
@@ -32,15 +33,7 @@ function createCrane(site: CraneSite, ctx: WorldContext) {
   return { site, base, head, water, below, above, key: '' };
 }
 function onScreen(site: CraneSite, view: CameraView, ctx: WorldContext) {
-  const x = site.ground.x * view.scale + view.tx,
-    y = site.ground.y * view.scale + view.ty;
-  const margin = 8 * view.scale;
-  return (
-    x > -margin &&
-    y > -margin &&
-    x < ctx.element.clientWidth + margin &&
-    y < ctx.element.clientHeight + margin
-  );
+  return visibleNear(view, ctx.element, site.ground, 8);
 }
 type Crane = ReturnType<typeof createCrane>;
 

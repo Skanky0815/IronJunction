@@ -6,7 +6,7 @@ import type { Network, StopMarker, TrackGeometry } from '../shared/types';
 import { offsetSample, sample } from '../simulation/geometry';
 import type { MaterialPalette } from './coal-materials';
 import { createStaticBoard } from './static-board-drawing';
-import { boardDisplayYaw } from './static-board-model';
+import { signalWorldYaw, signalTravelAngle } from './signal-placement';
 import type { BoardKind } from './static-board-model';
 
 const BOARD_SHIFT_AT_SIGNAL_METERS = 5;
@@ -26,8 +26,9 @@ export function stopMarkerPlacement(network: Network, marker: StopMarker) {
     id: marker.id,
     kind: (buffer ? 'halt' : marker.kind) as BoardKind,
     ground: { x: ground.x, y: ground.y },
-    yaw: boardDisplayYaw(axis.angle),
-    mirrored: direction === 1,
+    yaw: signalWorldYaw(signalTravelAngle(axis.angle, direction)),
+    mirrored: false,
+    facing: direction === 1,
     trackAngle: axis.angle,
     buffer,
   };
@@ -78,7 +79,7 @@ export function createStopMarkerObject(
 ) {
   if (placement.buffer) {
     const yaw =
-      placement.trackAngle + ((placement.mirrored ? 1 : -1) * Math.PI) / 2;
+      placement.trackAngle + ((placement.facing ? 1 : -1) * Math.PI) / 2;
     const buffer = createBufferStop(yaw, materials);
     buffer.label = placement.id;
     buffer.position.set(placement.ground.x, placement.ground.y);
@@ -91,7 +92,6 @@ export function createStopMarkerObject(
     materials,
     placement.mirrored,
   );
-  board.scale.x = placement.mirrored ? -1 : 1;
   object.addChild(board);
   object.label = placement.id;
   object.position.set(placement.ground.x, placement.ground.y);

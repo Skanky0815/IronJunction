@@ -1,3 +1,4 @@
+import { eventToWorld } from './camera-transform';
 import { Graphics } from 'pixi.js';
 import type { Consist, GameState, Point, Selection } from '../shared/types';
 import { cargoBusy } from '../simulation/cargo';
@@ -92,12 +93,8 @@ export function hoverCoupler(
   camera: Camera,
   e: PointerEvent,
 ) {
-  const { scale, tx, ty } = camera.view,
-    rect = ctx.element.getBoundingClientRect();
-  const p = {
-    x: (e.clientX - rect.left - tx) / scale,
-    y: (e.clientY - rect.top - ty) / scale,
-  };
+  const { scale } = camera.view;
+  const p = eventToWorld(camera.view, ctx.element, e);
   const hit = couplerAt(ctx, p, scale);
   ctx.element.dataset.hoveredCoupler = hit?.key ?? '';
   if (!hit) return false;

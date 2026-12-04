@@ -2,7 +2,7 @@ import { drawWorldWireRoutes } from './world-view-wires';
 import { interlockingBounds } from './scenery-layout';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
-import { createStationBuilding } from './station-drawing';
+import { createGpuStation } from './gpu/gpu-station';
 import { drawWorldBlockPost } from './world-view-block-posts';
 import { drawWorldSignalBox } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
@@ -224,16 +224,13 @@ function drawPlatformCrossings(ctx: WorldContext) {
 }
 
 function drawReceptionBuilding(ctx: WorldContext) {
-  const building = createStationBuilding(
+  const model = createGpuStation(
     'medium',
-    {
-      ...ctx.artwork.coal,
-      ...ctx.artwork.platform,
-    },
-    0,
-    { x: 0, y: 0, z: 0 },
+    { ...ctx.artwork.coal, ...ctx.artwork.platform },
     { porch: true },
   );
+  model.place(569, 322.5, 0);
+  const building = model.root;
   building.position.set(569, 322.5);
   ctx.layers.world.addChildAt(
     building,

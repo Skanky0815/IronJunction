@@ -15,6 +15,10 @@ export function addCoachLettering(
 ) {
   const face = Math.cos(angle) >= 0 ? 1 : -1;
   if (Math.abs(Math.cos(angle)) < 0.12) return;
+  for (const [value, x, z, h] of coachLegends(variant))
+    car.addChild(label([value, (x * length) / 12, z, h], angle, side, face));
+}
+export function coachLegends(variant: CoachLivery) {
   const legends: Legend[] = COACH_LIVERIES[variant].classes.map((c, i) => [
     c,
     coachDoorX(i) - 0.05,
@@ -31,8 +35,7 @@ export function addCoachLettering(
     ],
   );
   legends.push(['Abort', coachDoorX(1) + 0.91, 2.7, 0.075]);
-  for (const [value, x, z, h] of legends)
-    car.addChild(label([value, (x * length) / 12, z, h], angle, side, face));
+  return legends;
 }
 function label(
   [value, x, z, height]: Legend,
@@ -61,7 +64,7 @@ function label(
   );
   return text;
 }
-function coachText(value: string) {
+export function coachText(value: string) {
   return new Text({
     text: value,
     resolution: 2,

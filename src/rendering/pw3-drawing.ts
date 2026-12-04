@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { liveDecal, wallSpec } from './live-decals';
 import { pw3DoorLayers } from './pw3-moving-drawing';
 import { registerPw3Motion, updatePw3Motion } from './pw3-animation';
 import { Container, Text, Matrix } from 'pixi.js';
@@ -29,7 +31,9 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
   car.addChild(doors[1 - near], empty, loaded, doors[near]);
   registerPw3Motion(car, { angle, doors: [doors[near]], loaded, empty });
   updatePw3Motion(car, { door: 0, loaded: true });
-  if (Math.abs(Math.cos(angle)) > 0.12) car.addChild(lettering(angle, side));
+  if (gpuActive() && !side) addLiveLettering(car, angle);
+  else if (Math.abs(Math.cos(angle)) > 0.12)
+    car.addChild(lettering(angle, side));
   car.label = 'vehicle:pw3:lab-draft';
   return car;
 }
@@ -69,4 +73,14 @@ function pw3Text() {
       fontWeight: 'bold',
     },
   });
+}
+
+function addLiveLettering(car: Container, angle: number) {
+  for (const side of [-1, 1]) {
+    const text = pw3Text();
+    text.anchor.set(0.5, 1);
+    car.addChild(text);
+    const local = point(2.12, wagonDepthY(side * 1.53, WAGON_ART_DEPTH), 2.45);
+    liveDecal(text, wallSpec(local, angle, side, 0.12 / 32));
+  }
 }

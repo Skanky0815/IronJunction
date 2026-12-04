@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import { switchLanternParts } from './switch-lantern-model';
 import type { LanternSide } from './switch-lantern-symbols';
 import { frontFaces } from './handbook-signal-model';
@@ -18,7 +19,7 @@ export function switchLanternFront(
   );
   const body = parts.filter((p) => !p.id.startsWith('lantern-face'));
   const faces = parts.filter(
-    (p) => p.id.startsWith('lantern-face') && Math.cos(p.angle) > 1e-6,
+    (p) => p.id.startsWith('lantern-face') && facesCamera(p.angle),
   );
   return [
     ...frontFaces(body),

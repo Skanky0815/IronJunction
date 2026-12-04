@@ -22,7 +22,7 @@ export function createCompartmentCoach(
   return car;
 }
 
-function coachPalette(materials: MaterialPalette) {
+export function coachPalette(materials: MaterialPalette) {
   return {
     ...omkPalette(materials),
     coachPaint: materials.timber ?? materials.sawmillBoard,

@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Signal } from '../shared/types';
@@ -93,12 +94,7 @@ function onScreen(
   { view, viewport }: SignalOptions,
 ) {
   if (!view || !viewport) return true;
-  return (
-    (p.x + 1.2) * view.scale + view.tx >= 0 &&
-    (p.x - 1.2) * view.scale + view.tx <= viewport.clientWidth &&
-    (p.y + 0.6) * view.scale + view.ty >= 0 &&
-    (p.y - 3.4) * view.scale + view.ty <= viewport.clientHeight
-  );
+  return visibleNear(view, viewport, p, 4);
 }
 export function publishDistantSignals(
   element: HTMLElement,

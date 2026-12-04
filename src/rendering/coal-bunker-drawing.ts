@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { streamPart } from './stream-parts';
 import type { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { CoalFrame } from './coal-bunker-state';
@@ -15,11 +17,7 @@ export function paintCoalInstallation(
   materials: MaterialPalette,
   detailed = true,
 ) {
-  const parts = coalBunkerParts(frame, fill).map((p) => ({
-    ...p,
-    position: transform(p.position, point(), angle),
-    angle: p.angle + angle,
-  }));
+  const parts = turnedCoalParts(frame, fill, angle);
   const overhead = ['jib', 'rope', 'hunt'];
   paintCoalParts(
     base,
@@ -27,13 +25,14 @@ export function paintCoalInstallation(
     materials,
     detailed,
   );
+  const stream = gpuActive() ? coalStream(frame, parts, angle) : [];
   paintCoalParts(
     head,
-    parts.filter((p) => overhead.includes(p.id)),
+    [...parts.filter((p) => overhead.includes(p.id)), ...stream],
     materials,
     detailed,
   );
-  paintCoalStream(head, frame, parts, angle);
+  if (!gpuActive()) paintCoalStream(head, frame, parts, angle);
   return parts;
 }
 function paintCoalStream(
@@ -62,3 +61,21 @@ function paintCoalParts(
 ) {
   paintAssemblyParts(g, parts, detailed, materials, true);
 }
+
+function coalStream(frame: CoalFrame, parts: PlacedPart[], angle: number) {
+  const outlet = assemblyAnchor(parts, 'hunt', 'outlet');
+  if (!frame.pouring || !outlet || !frame.target) return [];
+  const target = transform(frame.target, point(), angle);
+  return [
+    streamPart('coal-stream', outlet, { ...outlet, z: target.z }, [
+      { radius: 0.07, color: 0x30362e },
+    ]),
+  ];
+}
+
+const turnedCoalParts = (frame: CoalFrame, fill: number, angle: number) =>
+  coalBunkerParts(frame, fill).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));

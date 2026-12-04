@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
@@ -23,12 +25,18 @@ export function createWorldOmk(materials: MaterialPalette) {
       selected: boolean,
       pose: ArtworkPose,
     ) {
-      const angle = g10Direction(pose.angle);
+      const gpu = gpuActive(),
+        angle = gpu ? 0 : g10Direction(pose.angle);
       const key = `omk:${v.brakeCab}:${v.length}:${omkVehicleVariant(v)}:${omkFill(v)}:${angle}`;
       const object = pool.take(v.id, key, () =>
         build(v, angle, materials, entries),
       );
       object.position.set(pose.x, pose.y);
+      if (gpu)
+        turnObject(object, pose.angle, {
+          label: 'omk-selection',
+          draw: (a) => selection(v, a),
+        });
       object.getChildByLabel('omk-selection')!.visible = selected;
     },
     update: (s: GameState) => tick(entries, s),

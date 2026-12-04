@@ -1,3 +1,4 @@
+import { centerOn } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { CameraView } from './world-view-types';
 
@@ -10,8 +11,10 @@ export function followStep(
   dt: number,
 ) {
   const blend = 1 - Math.exp(-FOLLOW_RATE * Math.max(0, dt));
-  const tx = size.width / 2 - target.x * view.scale,
-    ty = size.height / 2 - target.y * view.scale;
+  const { tx, ty } = centerOn(view, target, {
+    clientWidth: size.width,
+    clientHeight: size.height,
+  });
   view.tx += (tx - view.tx) * blend;
   view.ty += (ty - view.ty) * blend;
 }

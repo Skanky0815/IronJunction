@@ -1,3 +1,6 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { liveDecal, wallSpec } from './live-decals';
+import { cacheFlat } from './gpu/gpu-routing';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { g10DoorLayers } from './g10-moving-drawing';
 import {
@@ -58,7 +61,7 @@ function paintLayer(
   const g = new Graphics();
   if (sideView) paintG10Side(g, parts, materials);
   else paintAssemblyParts(g, parts, true, materials, true, false);
-  g.cacheAsTexture({ resolution: 64, antialias: true });
+  cacheFlat(g);
   object.addChild(g);
 }
 
@@ -69,6 +72,8 @@ function addLettering(
   offset: number,
   depth: number,
 ) {
+  if (gpuActive() && !sideView)
+    return addLiveG10Lettering(object, angle, offset, depth);
   if (Math.abs(Math.cos(angle)) < 0.25) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
   for (const [text, z, size] of [
@@ -211,4 +216,28 @@ function finishG10(
   updateG10Motion(object, restMotion(variant));
   object.label = `vehicle:g10-model:${variant}${motion.sideView ? ':side' : ''}`;
   return object;
+}
+
+const G10_LETTERING = [
+  ['K.P.E.V.', 2.45, 0.18],
+  ['Gm 41 204', 2.16, 0.15],
+  ['15 000 kg', 1.84, 0.1],
+] as const;
+function addLiveG10Lettering(
+  object: Container,
+  angle: number,
+  offset: number,
+  depth: number,
+) {
+  for (const side of [-1, 1])
+    for (const [text, z, size] of G10_LETTERING) {
+      const label = wagonLabel(text);
+      const local = point(
+        side * -2.96 + offset,
+        wagonDepthY(side * 1.47, depth),
+        z,
+      );
+      liveDecal(label, wallSpec(local, angle, side, size / 32));
+      object.addChild(label);
+    }
 }

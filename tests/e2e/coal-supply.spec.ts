@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, selectVehicle, T3 } from './helpers';
+import { loadScenario, selectVehicle, T3, mapXY } from './helpers';
 import { point, steadyCamera } from './helpers';
 import type { Page } from '@playwright/test';
 import { createWorld } from '../../src/simulation/world';
@@ -14,11 +14,7 @@ test('the Bw hand switch is operated directly at the track', async ({
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
     .click();
   const map = page.getByTestId('world-map');
-  const box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale'));
-  const tx = Number(await map.getAttribute('data-camera-x'));
-  const ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(box.x + tx - 320 * scale, box.y + ty + 470 * scale);
+  await page.mouse.click(...(await mapXY(page, -320, 470)));
   await expect(
     page.getByRole('heading', { name: 'Weiche W10', exact: true }),
   ).toBeVisible();
@@ -57,15 +53,9 @@ async function zoomHandLever(page: Page, target: { x: number; y: number }) {
   const map = page.getByTestId('world-map');
   await steadyCamera(page);
   for (let i = 0; i < 3; i++) {
-    const box = (await map.boundingBox())!;
     const scale = Number(await map.getAttribute('data-camera-scale'));
     if (scale >= 16) return;
-    const tx = Number(await map.getAttribute('data-camera-x'));
-    const ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.move(
-      box.x + tx + target.x * scale,
-      box.y + ty + target.y * scale,
-    );
+    await page.mouse.move(...(await mapXY(page, target.x, target.y)));
     await page.mouse.wheel(0, -900);
     await expect
       .poll(async () => Number(await map.getAttribute('data-camera-scale')))
@@ -84,12 +74,7 @@ test('coaling uses the precise drive command and consumes the visible bunker sto
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale'));
-  const tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.click(box.x + tx - 460 * scale, box.y + ty + 474.2 * scale);
+  await page.mouse.click(...(await mapXY(page, -460, 474.2)));
   await expect(page.locator('.order-status')).toContainText('Bekohlung');
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await expect(page.locator('.order-status')).toContainText(

@@ -151,6 +151,7 @@ function drawSignal(
         };
   car.addChild(createSignalPreview(signal, aspect, transition));
 }
+const FLAT_MARKER = { mirrored: false, facing: false };
 function drawMarker(
   car: Container,
   kind: string,
@@ -174,7 +175,7 @@ function drawMarker(
         ...stopMarkerPlacement(world.network, marker),
         ground: { x: 0, y: 0 },
         yaw: angle,
-        mirrored: false,
+        ...FLAT_MARKER,
         trackAngle: angle - Math.PI / 2,
       },
       view.coalMaterials,

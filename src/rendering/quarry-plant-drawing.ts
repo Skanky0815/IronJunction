@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
@@ -76,7 +77,7 @@ function paintOpenings(
   const openings = new Graphics();
   paintAssemblyInOrder(
     openings,
-    parts.filter((p) => p.id.includes(':opening:') && Math.cos(p.angle) > 1e-6),
+    parts.filter((p) => p.id.includes(':opening:') && facesCamera(p.angle)),
     materials,
   );
   object.addChild(openings);

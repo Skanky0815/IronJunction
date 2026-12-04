@@ -1,5 +1,6 @@
 import type { Network } from '../shared/types';
 import type { CameraView } from './world-view-types';
+import { centerOn, toWorld } from './camera-transform';
 import { hiddenLimits, portalEnds, sceneBox, siteBox } from './camera-scene';
 import type { SceneBounds } from './camera-scene';
 
@@ -57,6 +58,11 @@ export function clampView(
   height: number,
 ) {
   if (width <= 0 || height <= 0) return;
+  if (
+    Math.abs(Math.sin(view.rotation ?? 0)) > 1e-6 ||
+    Math.cos(view.rotation ?? 0) < 0
+  )
+    return clampTurned(view, bounds, width, height);
   view.scale = Math.min(
     MAX_SCALE,
     Math.max(minimumScale(bounds, width, height), view.scale),
@@ -94,6 +100,28 @@ export function clampToElement(
     view,
     cameraBounds(network),
     element.clientWidth,
-    element.clientHeight,
+    element.clientHeight / (view.squash ?? 1),
   );
+}
+
+function clampTurned(
+  view: CameraView,
+  bounds: CameraBounds,
+  width: number,
+  height: number,
+) {
+  const c = Math.abs(Math.cos(view.rotation ?? 0)),
+    s = Math.abs(Math.sin(view.rotation ?? 0)),
+    w = bounds.maxX - bounds.minX,
+    h = bounds.maxY - bounds.minY;
+  const min = Math.min(width / (w * c + h * s), height / (w * s + h * c));
+  view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
+  const size = { clientWidth: width, clientHeight: height };
+  const flat = { ...view, squash: 1 };
+  const center = toWorld(flat, { x: width / 2, y: height / 2 });
+  const clamped = {
+    x: Math.min(bounds.maxX, Math.max(bounds.minX, center.x)),
+    y: Math.min(bounds.maxY, Math.max(bounds.minY, center.y)),
+  };
+  Object.assign(view, centerOn(flat, clamped, size));
 }

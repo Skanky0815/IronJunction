@@ -1,14 +1,9 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready } from './helpers';
+import { ready, mapXY } from './helpers';
 
 async function hoverPoint(page: Page, x: number, y: number) {
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale'));
-  const tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
-  await page.mouse.move(box.x + tx + x * scale, box.y + ty + y * scale);
+  await page.mouse.move(...(await mapXY(page, x, y)));
 }
 
 test('interlocking cursor and click share the compact asset bounds', async ({

@@ -1,0 +1,69 @@
+import type { Point } from '../shared/types';
+import type { CameraView } from './world-view-types';
+
+type Viewport = { clientWidth: number; clientHeight: number };
+
+export function toScreen(view: CameraView, p: Point): Point {
+  const c = Math.cos(view.rotation ?? 0),
+    s = Math.sin(view.rotation ?? 0);
+  return {
+    x: (p.x * c - p.y * s) * view.scale + view.tx,
+    y: ((p.x * s + p.y * c) * view.scale + view.ty) * (view.squash ?? 1),
+  };
+}
+
+export function toWorld(view: CameraView, q: Point): Point {
+  const c = Math.cos(view.rotation ?? 0),
+    s = Math.sin(view.rotation ?? 0),
+    x = (q.x - view.tx) / view.scale,
+    y = (q.y / (view.squash ?? 1) - view.ty) / view.scale;
+  return { x: x * c + y * s, y: -x * s + y * c };
+}
+
+export function eventToWorld(
+  view: CameraView,
+  element: HTMLElement,
+  e: { clientX: number; clientY: number },
+) {
+  const rect = element.getBoundingClientRect();
+  return toWorld(view, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+}
+
+export function centerOn(view: CameraView, p: Point, size: Viewport) {
+  const q = toScreen({ ...view, tx: 0, ty: 0, squash: 1 }, p);
+  return {
+    tx: size.clientWidth / 2 - q.x,
+    ty: size.clientHeight / 2 / (view.squash ?? 1) - q.y,
+  };
+}
+
+export function visibleNear(
+  view: CameraView,
+  viewport: Viewport,
+  p: Point,
+  radius: number,
+) {
+  const q = toScreen(view, p),
+    r = radius * view.scale;
+  return (
+    q.x + r >= 0 &&
+    q.y + r >= 0 &&
+    q.x - r <= viewport.clientWidth &&
+    q.y - r <= viewport.clientHeight
+  );
+}
+
+export function visibleWorld(view: CameraView, viewport: Viewport) {
+  const corners = [
+    [0, 0],
+    [viewport.clientWidth, 0],
+    [0, viewport.clientHeight],
+    [viewport.clientWidth, viewport.clientHeight],
+  ].map(([x, y]) => toWorld(view, { x, y }));
+  return {
+    left: Math.min(...corners.map((p) => p.x)),
+    right: Math.max(...corners.map((p) => p.x)),
+    top: Math.min(...corners.map((p) => p.y)),
+    bottom: Math.max(...corners.map((p) => p.y)),
+  };
+}

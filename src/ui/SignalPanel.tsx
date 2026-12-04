@@ -1,8 +1,4 @@
-import {
-  groundSignalPlacement,
-  distantSignalPlacement,
-  mainSignalPlacement,
-} from '../rendering/signal-placement';
+import { signalDisplayYaw, signalPose } from '../rendering/signal-placement';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../shared/types';
@@ -30,6 +26,9 @@ import { useShortcut } from './keyboard/useShortcut';
 
 export { signalLabel };
 
+const readableYaw = (state: GameState, signal: Signal) =>
+  signalDisplayYaw(signalPose(state.network, signal).travel);
+
 function SignalGraphic({
   state,
   signal,
@@ -42,11 +41,15 @@ function SignalGraphic({
   if (signal.kind === 'semaphore')
     return <MainSignalGraphic state={state} signal={signal} aspect={aspect} />;
   if (signal.kind === 'distant') {
-    const p = distantSignalPlacement(state.network, signal);
-    return <DistantGraphic clear={clear} yaw={p.yaw} />;
+    return <DistantGraphic clear={clear} yaw={readableYaw(state, signal)} />;
   }
-  const { yaw } = groundSignalPlacement(state.network, signal);
-  return <GroundGraphic clear={clear} signal={signal} yaw={yaw} />;
+  return (
+    <GroundGraphic
+      clear={clear}
+      signal={signal}
+      yaw={readableYaw(state, signal)}
+    />
+  );
 }
 
 function MainSignalGraphic({
@@ -58,13 +61,12 @@ function MainSignalGraphic({
   signal: Signal;
   aspect: ReturnType<typeof signalAspect>;
 }) {
-  const placement = mainSignalPlacement(state.network, signal);
   return (
     <SemaphoreGraphic
       signal={signal}
       clear={aspect !== 'halt'}
       aspect={aspect}
-      yaw={placement.yaw}
+      yaw={readableYaw(state, signal)}
     />
   );
 }

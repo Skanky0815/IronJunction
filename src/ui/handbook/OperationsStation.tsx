@@ -30,6 +30,18 @@ export function StationSection() {
   );
 }
 
+function CameraTurning() {
+  return (
+    <li>
+      Mit gedrückter rechter Maustaste drehst du die Ansicht (seitwärts ziehen)
+      und neigst sie (auf- und abwärts ziehen). Die Pfeile unten rechts sowie ,
+      und . drehen in 45°-Schritten, Bild ↑ und Bild ↓ neigen. Signale und
+      Tafeln stehen wie an der Strecke: Ihre Vorderseite siehst du aus Richtung
+      des anfahrenden Zugs.
+    </li>
+  );
+}
+
 export function MapSection() {
   return (
     <Section title="Karte und Kopfzeile">
@@ -38,6 +50,7 @@ export function MapSection() {
           Karte ziehen, mit Mausrad oder +/− zoomen; das Fadenkreuz unten rechts
           zeigt wieder die ganze Anlage.
         </li>
+        <CameraTurning />
         <li>
           Ein angeklicktes Fahrzeug verfolgt die Kamera. Ziehen der Karte
           beendet das, „Verfolgen“ oben rechts startet es erneut. Die Markierung

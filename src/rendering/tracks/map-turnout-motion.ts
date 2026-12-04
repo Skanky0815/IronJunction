@@ -1,5 +1,5 @@
 import { createMechanicalDrive } from './mechanical-drive-drawing';
-import { point } from '../modular/assembly';
+import { heightOffset, point } from '../modular/assembly';
 import { TRACK_RAIL_HEIGHT } from '../track-style';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState, Switch } from '../../shared/types';
@@ -39,8 +39,10 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
       elapsed: TONGUE_DURATION,
       painted: '',
     };
-    e.rods.position.y = -STRETCHER_HEIGHT * 0.55;
-    e.tongues.position.y = -TRACK_RAIL_HEIGHT * 0.55;
+    const rods = heightOffset(STRETCHER_HEIGHT),
+      tongues = heightOffset(TRACK_RAIL_HEIGHT);
+    e.rods.position.set(rods.x, rods.y);
+    e.tongues.position.set(tongues.x, tongues.y);
     ctx.layers.trackRods.addChild(e.rods);
     ctx.layers.signalLayer.addChild(e.drive);
     ctx.layers.trackTongues.addChild(e.tongues);
@@ -142,4 +144,26 @@ function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: Entry) {
       { ...ctx.artwork.coal, ...ctx.artwork.platform },
     ),
   );
+}
+
+const lifted = new WeakMap<WorldContext, string>();
+export function liftTrackwork(
+  ctx: WorldContext,
+  rotation: number,
+  elevation: number,
+) {
+  const key = `${rotation}/${elevation}`;
+  if (lifted.get(ctx) === key) return false;
+  lifted.set(ctx, key);
+  const slant = Math.max(0, Math.cos(elevation) / Math.sin(elevation));
+  const lift = (h: number) => ({
+    x: -h * slant * Math.sin(rotation),
+    y: -h * slant * Math.cos(rotation),
+  });
+  ctx.layers.rails.position.copyFrom(lift(TRACK_RAIL_HEIGHT));
+  for (const e of scenes.get(ctx)?.values() ?? []) {
+    e.rods.position.copyFrom(lift(STRETCHER_HEIGHT));
+    e.tongues.position.copyFrom(lift(TRACK_RAIL_HEIGHT));
+  }
+  return true;
 }

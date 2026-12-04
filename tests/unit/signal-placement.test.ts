@@ -10,6 +10,7 @@ import {
   signalHeadPoint,
   signalPoint,
   signalPose,
+  signalWorldYaw,
 } from '../../src/rendering/signal-placement';
 import { drawSignals } from '../../src/rendering/signals';
 import type { SignalDrawing } from '../../src/rendering/ground-signal-scene';
@@ -61,7 +62,31 @@ it('keeps the displayed placement when the same edge is stored in reverse', () =
   }
 });
 
-it('turns every signal front towards the approaching train on straight, oblique and curved track', () => {
+it('stands every signal square to the track with its front towards the approaching train', () => {
+  for (let degrees = -180; degrees < 180; degrees += 5) {
+    const travel = (degrees * Math.PI) / 180,
+      yaw = signalWorldYaw(travel);
+    const front = { x: -Math.sin(yaw), y: Math.cos(yaw) };
+    expect(front.x * Math.cos(travel) + front.y * Math.sin(travel)).toBeCloseTo(
+      -1,
+    );
+  }
+  const { network } = createWorld();
+  for (const signal of network.signals) {
+    const pose = signalPose(network, signal);
+    expect(pose.yaw, signal.id).toBe(signalWorldYaw(pose.travel));
+  }
+  const yaw = (id: string) =>
+    signalPose(
+      network,
+      network.signals.find((s) => s.id === id)!,
+    ).yaw;
+  expect(Math.cos(yaw('Bkw1') - yaw('A'))).toBeCloseTo(1, 2);
+  expect(Math.cos(yaw('Bkw2') - yaw('N'))).toBeCloseTo(1, 2);
+  expect(Math.cos(yaw('V') - yaw('A'))).toBeCloseTo(1, 2);
+});
+
+it('keeps the readable inspector yaw bounded and leaning towards the approach', () => {
   for (let degrees = -180; degrees < 180; degrees += 5) {
     const travel = (degrees * Math.PI) / 180,
       yaw = signalDisplayYaw(travel);
@@ -69,22 +94,6 @@ it('turns every signal front towards the approaching train on straight, oblique 
     if (Math.abs(Math.cos(travel)) > 0.01)
       expect(-Math.sin(yaw) * Math.cos(travel)).toBeLessThanOrEqual(0);
   }
-  expect(signalDisplayYaw(0)).toBeCloseTo(Math.PI / 8);
-  expect(signalDisplayYaw(Math.PI)).toBeCloseTo(-Math.PI / 8);
-  expect(signalDisplayYaw(-Math.PI / 2)).toBe(0);
-  const { network } = createWorld();
-  for (const signal of network.signals) {
-    const pose = signalPose(network, signal);
-    expect(pose.yaw, signal.id).toBe(signalDisplayYaw(pose.travel));
-  }
-  const yaw = (id: string) =>
-    signalPose(
-      network,
-      network.signals.find((s) => s.id === id)!,
-    ).yaw;
-  expect(yaw('Bkw1')).toBeCloseTo(yaw('A'), 1);
-  expect(yaw('Bkw2')).toBeCloseTo(yaw('N'), 1);
-  expect(yaw('V')).toBeCloseTo(yaw('A'), 1);
 });
 
 it('separates opposed block signals graphically in their travel direction while keeping operational positions', () => {

@@ -1,7 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
-import { paintAssemblyParts } from './modular/drawing';
+import { paintAssemblyFaces, paintAssemblyParts } from './modular/drawing';
+import { gpuActive } from './gpu/gpu-routing';
+import { boardDetailParts } from './static-board-details';
+import { detailFaces } from './gpu/gpu-details';
 import type { MaterialPalette } from './coal-materials';
 import {
   boardOutline,
@@ -167,8 +170,13 @@ export function createStaticBoard(
     structure = new Graphics(),
     detail = new Graphics();
   paintAssemblyParts(structure, boardParts(kind, angle), true, materials, true);
-  if (boardFrontVisible(angle)) face(detail, kind, angle, mirrored);
+  if (gpuActive())
+    paintAssemblyFaces(detail, boardDetailFaces(kind, angle), materials);
+  else if (boardFrontVisible(angle)) face(detail, kind, angle, mirrored);
   else if (Math.cos(angle) < -1e-6) back(detail, kind, angle);
   root.addChild(structure, detail);
   return root;
 }
+
+const boardDetailFaces = (kind: BoardKind, angle: number) =>
+  detailFaces(boardDetailParts(kind), angle);

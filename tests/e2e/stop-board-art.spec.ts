@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createWorld } from '../../src/simulation/world';
 import { stopMarkerPlacement } from '../../src/rendering/stop-markers';
-import { ready, saveCurrent, loadSaved } from './helpers';
+import { ready, saveCurrent, loadSaved, mapXY } from './helpers';
 
 test('the game mounts shared metric boards and keeps them through zoom and reload', async ({
   page,
@@ -29,23 +29,16 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
     const box = (await map.boundingBox())!;
     for (let i = 0; i < 4; i++) {
       const scale = Number(await map.getAttribute('data-camera-scale'));
-      const tx = Number(await map.getAttribute('data-camera-x'));
-      const ty = Number(await map.getAttribute('data-camera-y'));
       await page.mouse.move(
-        box.x + tx + placement.ground.x * scale,
-        box.y + ty + placement.ground.y * scale,
+        ...(await mapXY(page, placement.ground.x, placement.ground.y)),
       );
       await page.mouse.wheel(0, -800);
       await expect
         .poll(async () => Number(await map.getAttribute('data-camera-scale')))
         .toBeGreaterThanOrEqual(Math.min(32, scale * 1.5));
     }
-    const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x'));
-    const ty = Number(await map.getAttribute('data-camera-y'));
     await page.mouse.move(
-      box.x + tx + placement.ground.x * scale,
-      box.y + ty + placement.ground.y * scale,
+      ...(await mapXY(page, placement.ground.x, placement.ground.y)),
     );
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {

@@ -1,3 +1,4 @@
+import { gpuScope } from './gpu/gpu-routing';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
 import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
@@ -7,6 +8,11 @@ import type { Network } from '../shared/types';
 import { createCamera, watchResize } from './world-view-camera';
 import { createFrameRenderer } from './world-view-frame';
 import { attachPointerInput } from './world-view-pointer';
+import {
+  DEFAULT_CAMERA_ROTATION,
+  rememberedCamera,
+} from './world-view-rotation';
+import { setViewAngle } from './modular/assembly';
 import {
   createApplication,
   createSceneLayers,
@@ -48,20 +54,28 @@ export async function mountWorld(
 
 function startWorld(ctx: WorldContext) {
   const { app, element, props } = ctx;
-  const runs = drawStaticLayout(ctx);
-  addRailMarkers(ctx);
+  if (!rememberedCamera().view) setViewAngle(DEFAULT_CAMERA_ROTATION);
+  const runs = gpuScope(() => {
+    const drawn = drawStaticLayout(ctx);
+    addRailMarkers(ctx);
+    return drawn;
+  });
   const camera = createCamera(ctx);
-  const { zoom, fit, focus, pan } = camera;
+  const { zoom, fit, focus, pan, rotate, tilt } = camera;
   const follow = (id: string | null) => camera.follow.set(id);
-  props.current.controls.current = { zoom, fit, focus, pan, follow };
+  const controls = { zoom, fit, focus, pan, follow, rotate, tilt };
+  props.current.controls.current = controls;
   const observer = watchResize(element, camera, () => app.resize());
+  camera.follow.set(rememberedCamera().follow);
   focusG10Preview(ctx, camera);
   attachPointerInput(ctx, camera);
   app.ticker.remove(app.render, app);
-  app.ticker.add(createFrameRenderer(ctx, camera, runs));
+  const frame = createFrameRenderer(ctx, camera, runs);
+  app.ticker.add(() => gpuScope(frame));
   return () => {
     observer.disconnect();
-    props.current.controls.current = null;
+    if (props.current.controls.current === controls)
+      props.current.controls.current = null;
     ctx.vegetation.destroy();
     disposeMapTrackwork(ctx);
     app.destroy(true, { children: true, context: true });

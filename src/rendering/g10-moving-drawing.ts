@@ -1,3 +1,4 @@
+import { cacheFlat } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
 import { point, transform } from './modular/assembly';
@@ -26,7 +27,7 @@ export function g10DoorLayers(
       else paintAssemblyParts(g, [p], true, materials, true, false);
     }
     door.addChild(g);
-    door.cacheAsTexture({ resolution: 64, antialias: true });
+    cacheFlat(door);
     return door;
   });
 }

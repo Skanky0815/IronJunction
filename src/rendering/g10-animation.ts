@@ -1,3 +1,7 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { detailFaces } from './gpu/gpu-details';
+import { paintAssemblyFaces } from './modular/drawing';
+import { spokePart } from './wheel-spokes';
 import { Container, Graphics } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
@@ -29,8 +33,18 @@ export function updateG10Motion(object: Container, motion: G10Motion) {
   for (const door of moving.doors) door.position.set(p.x, p.y);
   paintSpokes(moving, motion.wheelAngle);
 }
+function paintGpuSpokes(
+  g: Moving['spokes'],
+  angle: number,
+  cab: Moving['cab'],
+  phase: number,
+) {
+  const part = spokePart([-2.25, 2.25], phase, -wagonFrameCenter(cab));
+  paintAssemblyFaces(g, detailFaces([part], angle, 0.006), {});
+}
 function paintSpokes(moving: Moving, phase: number) {
   const { spokes: g, angle, sideView, cab } = moving;
+  if (gpuActive() && !sideView) return paintGpuSpokes(g, angle, cab, phase);
   const projection = sideView ? g10SideProject : project;
   const p = (x: number, y: number, z: number) =>
     projection(

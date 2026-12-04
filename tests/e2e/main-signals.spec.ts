@@ -1,8 +1,20 @@
+import { signalPose } from '../../src/rendering/signal-placement';
+import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, saveCurrent, loadSaved } from './helpers';
+import { ready, saveCurrent, loadSaved, mapXY, syncView } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
+const yawOf = (id: string) => {
+  const network = createWorld().network;
+  return signalYawLabel(
+    signalPose(
+      network,
+      network.signals.find((s) => s.id === id)!,
+    ).yaw,
+  );
+};
+
 test('approved main signals share the lab with both directions and the delayed two-arm timeline', async ({
   page,
 }) => {
@@ -41,21 +53,19 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
     network = createWorld().network;
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /A:semaphore:2:yaw23:halt:settled/,
+    new RegExp(`A:semaphore:2:${yawOf('A')}:halt:settled`),
   );
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /N:semaphore:1:yaw-23:halt:settled/,
+    new RegExp(`N:semaphore:1:${yawOf('N')}:halt:settled`),
   );
   for (const id of ['A', 'N', 'Bkw1', 'Bkw2']) {
+    await syncView(page);
     const signal = network.signals.find((s) => s.id === id)!,
       p = signalHeadPoint(network, signal);
     await focus(page, p);
-    const box = (await map.boundingBox())!,
-      scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.click(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.click(...(await mapXY(page, p.x, p.y)));
     await expect(
       page.getByRole('heading', {
         name: (id.startsWith('Bk') ? 'Blocksignal ' : 'Formhauptsignal ') + id,
@@ -72,7 +82,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /A:semaphore:2:yaw23:halt:settled/,
+    new RegExp(`A:semaphore:2:${yawOf('A')}:halt:settled`),
   );
   expect(errors).toEqual([]);
 });
@@ -97,13 +107,11 @@ async function focus(page: Page, p: { x: number; y: number }) {
   await page
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
     .click();
-  const map = page.getByTestId('world-map'),
-    box = (await map.boundingBox())!;
+  const map = page.getByTestId('world-map');
   for (let i = 0; i < 10; i++) {
     const scale = Number(await map.getAttribute('data-camera-scale'));
-    const tx = Number(await map.getAttribute('data-camera-x')),
-      ty = Number(await map.getAttribute('data-camera-y'));
-    await page.mouse.move(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+
+    await page.mouse.move(...(await mapXY(page, p.x, p.y)));
     await page.mouse.wheel(0, -800);
     await expect
       .poll(async () => Number(await map.getAttribute('data-camera-scale')))

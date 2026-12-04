@@ -1,3 +1,4 @@
+import { facesCamera } from './gpu/gpu-routing';
 import type { Part, PlacedPart } from './modular/assembly';
 
 const isOpening = (p: PlacedPart) =>
@@ -11,7 +12,7 @@ export function platformPaintLayers(parts: PlacedPart[]): PlacedPart[][] {
   if (!parts.some((p) => p.id === 'hut')) return [parts];
   return [
     parts.filter((p) => !isOpening(p) && !isRoof(p)),
-    parts.filter((p) => isOpening(p) && Math.cos(p.angle) > 1e-6),
+    parts.filter((p) => isOpening(p) && facesCamera(p.angle)),
     parts.filter(isRoof),
   ];
 }

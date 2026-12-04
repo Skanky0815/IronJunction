@@ -1,3 +1,6 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { cacheFlat } from './gpu/gpu-routing';
+import { facesViewer } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
 import { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -16,7 +19,9 @@ export function paintOmkLayer(
   else
     paintAssemblyFaces(
       g,
-      assemblyFaces(parts).filter((f) => f.normal.z + f.normal.y * 0.55 > 1e-7),
+      assemblyFaces(parts).filter(
+        (f) => gpuActive() || facesViewer(f.normal) > 1e-7,
+      ),
       palette,
     );
 }
@@ -27,7 +32,7 @@ export function omkLayer(
 ) {
   const g = new Graphics();
   paintOmkLayer(g, parts, palette, side);
-  if (parts.length) g.cacheAsTexture({ resolution: 64, antialias: true });
+  if (parts.length) cacheFlat(g);
   return g;
 }
 export function omkPalette(materials: MaterialPalette): MaterialPalette {

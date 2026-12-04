@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
@@ -22,7 +24,8 @@ export function createWorldT3(materials: MaterialPalette) {
       selected: boolean,
       pose: ArtworkPose,
     ) {
-      const angle = g10Direction(pose.angle),
+      const gpu = gpuActive(),
+        angle = gpu ? 0 : g10Direction(pose.angle),
         object = pool.take(v.id, `t3:${angle}`, () => {
           const object = createT3(materials, angle),
             motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
@@ -31,6 +34,11 @@ export function createWorldT3(materials: MaterialPalette) {
           return object;
         });
       object.position.set(pose.x, pose.y);
+      if (gpu)
+        turnObject(object, pose.angle, {
+          label: 't3-selection',
+          draw: (a) => selection(a),
+        });
       object.getChildByLabel('t3-selection')!.visible = selected;
     },
     update: (s: GameState) => animate(entries, s),

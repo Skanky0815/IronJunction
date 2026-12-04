@@ -8,7 +8,7 @@ const centre = (v: { scale: number; tx: number; ty: number }) => ({
 });
 
 it('zieht die Kamera weich zum Ziel, ohne den Zoom zu ändern', () => {
-  const view = { scale: 2, tx: 0, ty: 0 };
+  const view = { scale: 2, tx: 0, ty: 0, rotation: 0 };
   const target = { x: 500, y: 300 };
   followStep(view, target, size, 0.05);
   const first = centre(view);
@@ -22,13 +22,13 @@ it('zieht die Kamera weich zum Ziel, ohne den Zoom zu ändern', () => {
 
 it('folgt unabhängig von der Bildrate gleich weit', () => {
   const target = { x: 900, y: 100 };
-  const coarse = { scale: 1, tx: 0, ty: 0 },
-    fine = { scale: 1, tx: 0, ty: 0 };
+  const coarse = { scale: 1, tx: 0, ty: 0, rotation: 0 },
+    fine = { scale: 1, tx: 0, ty: 0, rotation: 0 };
   for (let i = 0; i < 10; i++) followStep(coarse, target, size, 0.1);
   for (let i = 0; i < 100; i++) followStep(fine, target, size, 0.01);
   expect(fine.tx).toBeCloseTo(coarse.tx, 6);
   expect(fine.ty).toBeCloseTo(coarse.ty, 6);
-  const still = { scale: 1, tx: 5, ty: 7 };
+  const still = { scale: 1, tx: 5, ty: 7, rotation: 0 };
   followStep(still, target, size, 0);
-  expect(still).toEqual({ scale: 1, tx: 5, ty: 7 });
+  expect(still).toEqual({ scale: 1, tx: 5, ty: 7, rotation: 0 });
 });

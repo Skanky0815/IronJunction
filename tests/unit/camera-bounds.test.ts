@@ -55,12 +55,12 @@ it('hält die Portalzone mit dem längsten zugelassenen Zug außerhalb jeder Kam
 });
 
 it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
-  const far = { scale: 0.05, tx: 5000, ty: -9000 };
+  const far = { scale: 0.05, tx: 5000, ty: -9000, rotation: 0 };
   clampView(far, bounds, 1200, 800);
   expect(far.scale).toBeCloseTo(1200 / (bounds.maxX - bounds.minX), 12);
   for (const scale of [far.scale, 1, 4])
     for (const ty of [1e7, -1e7]) {
-      const view = { scale, tx: 1e7, ty };
+      const view = { scale, tx: 1e7, ty, rotation: 0 };
       clampView(view, bounds, 1200, 800);
       const seen = visible(view);
       expect(seen.left).toBeGreaterThanOrEqual(bounds.minX - 1e-9);
@@ -71,13 +71,13 @@ it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
         overlap / Math.min(seen.bottom - seen.top, bounds.maxY - bounds.minY);
       expect(share).toBeGreaterThanOrEqual(0.5 - 1e-9);
     }
-  const max = { scale: 100, tx: 0, ty: 0 };
+  const max = { scale: 100, tx: 0, ty: 0, rotation: 0 };
   clampView(max, bounds, 1200, 800);
   expect(max.scale).toBe(MAX_SCALE);
 });
 
 it('versetzt die Kamera nicht, wenn die Karte niedriger wird', () => {
-  const view = { scale: 1.284, tx: -270, ty: 11.6 };
+  const view = { scale: 1.284, tx: -270, ty: 11.6, rotation: 0 };
   clampView(view, bounds, 1130, 922);
   const before = { ...view };
   clampView(view, bounds, 1440, 672);

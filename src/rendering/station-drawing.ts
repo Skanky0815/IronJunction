@@ -67,7 +67,7 @@ function addStationNames(
   }
 }
 
-function stationName() {
+export function stationName() {
   const name = new Text({
     text: 'FALKENRIED',
     style: {

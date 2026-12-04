@@ -1,4 +1,8 @@
 import { drawTrainTailSignals } from './world-view-tail-signals';
+import { updateDecals } from './live-decals';
+import { viewAngle, viewElevation } from './modular/assembly';
+import { liftTrackwork } from './tracks/map-turnout-motion';
+import { setGpuCamera, setGpuView } from './gpu/gpu-model';
 import { createWorldWagons } from './world-view-wagons';
 import type { G10Scene } from './world-view-g10';
 import { createQuarryAnimation } from './world-view-quarry-animation';
@@ -103,7 +107,8 @@ function createFramePainter(
   return (s: GameState, props: WorldViewProps) => {
     const scale = camera.view.scale;
     const visual = visualKey(s);
-    const key = { ...props, visual, overlays: overlayKey(props), scale };
+    const view = `${viewAngle()}/${viewElevation()}`;
+    const key = { ...props, visual, overlays: overlayKey(props) + view, scale };
     if (sameFrame(last, key)) return false;
     last = key;
     const frame = beginFrame(ctx, scene, { s, props, scale, runs });
@@ -202,6 +207,15 @@ function publishVehicleCounts(
   );
 }
 
+function applyLiveView(ctx: WorldContext, camera: Camera) {
+  const { rotation, elevation } = camera.view;
+  const turned = setGpuView(rotation, elevation);
+  setGpuCamera(camera.view, rotation);
+  const lifted = liftTrackwork(ctx, rotation, elevation);
+  const lettered = updateDecals();
+  return turned || lifted || lettered;
+}
+
 function createFrameExtras(ctx: WorldContext, camera: Camera) {
   const quarry = createQuarryAnimation(ctx),
     cranes = createWaterCranes(ctx),
@@ -213,6 +227,7 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
     follow(s, ctx.app.ticker.elapsedMS / 1000);
     publishOverlayFlags(ctx, props);
     return [
+      applyLiveView(ctx, camera),
       quarry(props.state, camera.view),
       coaling(props.state, camera.view),
       cranes(props.state, camera.view),

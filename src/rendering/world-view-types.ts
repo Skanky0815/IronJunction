@@ -19,6 +19,8 @@ export type MapControls = {
   focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
   follow: (vehicleId: string | null) => void;
+  rotate: (step: number) => void;
+  tilt: (step: number) => void;
 };
 export type WorldViewProps = {
   state: GameState;
@@ -42,6 +44,7 @@ export type WorldViewProps = {
   onPick?: (pick: MapPick) => void;
   consistId?: string;
   controls: { current: MapControls | null };
+  onViewCommitted?: (view: { rotation: number; elevation: number }) => void;
 };
 export type PropsRef = { current: WorldViewProps };
 export type MapPick =
@@ -69,7 +72,14 @@ export type WorldArtwork = {
   vehicles: VehicleArtwork | null;
   scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
 };
-export type CameraView = { scale: number; tx: number; ty: number };
+export type CameraView = {
+  scale: number;
+  tx: number;
+  ty: number;
+  rotation?: number;
+  squash?: number;
+  elevation?: number;
+};
 export type NameplateLayers = {
   buildings: { current: HTMLDivElement | null };
   tracks: { current: HTMLDivElement | null };

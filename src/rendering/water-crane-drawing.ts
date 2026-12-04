@@ -1,3 +1,7 @@
+import type { Vec3 } from './modular/assembly';
+import { paintAssemblyParts } from './modular/drawing';
+import { gpuActive } from './gpu/gpu-routing';
+import { streamPart } from './stream-parts';
 import type { Graphics } from 'pixi.js';
 import {
   assemblyAnchor,
@@ -68,6 +72,7 @@ export function paintCraneWater(
 ) {
   g.clear();
   const outlet = assemblyAnchor(parts, 'hose', 'water');
+  if (gpuActive()) return paintGpuWater(g, outlet, frame);
   if (!frame.water || !outlet || !frame.target) return;
   const a = project(outlet),
     b = project(frame.target);
@@ -77,4 +82,17 @@ export function paintCraneWater(
   g.moveTo(a.x + 0.02, a.y)
     .lineTo(b.x + 0.02, b.y)
     .stroke({ color: 0xf0f6e8, width: 0.022, alpha: 0.8 });
+}
+
+function paintGpuWater(g: Graphics, outlet: Vec3 | null, frame: CraneFrame) {
+  const parts =
+    frame.water && outlet && frame.target
+      ? [
+          streamPart('water-stream', outlet, frame.target, [
+            { radius: 0.0375, color: 0xb8dde0, alpha: 0.85 },
+            { radius: 0.011, color: 0xf0f6e8, alpha: 0.8, dx: 0.02 },
+          ]),
+        ]
+      : [];
+  paintAssemblyParts(g, parts, true, {}, true);
 }

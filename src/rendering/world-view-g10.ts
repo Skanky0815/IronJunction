@@ -1,3 +1,5 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
@@ -24,12 +26,18 @@ export function createWorldG10(materials: MaterialPalette) {
     selected: boolean,
     pose: ArtworkPose,
   ) => {
-    const angle = g10Direction(pose.angle),
+    const gpu = gpuActive(),
+      angle = gpu ? 0 : g10Direction(pose.angle),
       key = `g10:${v.brakeCab}:${angle}`;
     const object = pool.take(v.id, key, () =>
       buildG10(v, selected, angle, materials, entries),
     );
     object.position.set(pose.x, pose.y);
+    if (gpu)
+      turnObject(object, pose.angle, {
+        label: 'g10-selection',
+        draw: (a) => g10Selection(v, a),
+      });
     const marker = object.getChildByLabel('g10-selection');
     if (marker) marker.visible = selected;
   };

@@ -12,7 +12,6 @@ import {
   stopMarkerPlacement,
 } from '../../src/rendering/stop-markers';
 import {
-  BOARD_DISPLAY_YAW,
   boardDisplayYaw,
   boardFrontVisible,
 } from '../../src/rendering/static-board-model';
@@ -43,7 +42,7 @@ function fixture(curved = false): Network {
   };
 }
 
-it('keeps the approved oblique view in both directions and the mast ground anchor beside curves', () => {
+it('stands boards square to the track facing the approach and keeps the mast ground anchor beside curves', () => {
   for (const curved of [false, true]) {
     const network = fixture(curved),
       axis = sample(network.edges.lab.geometry, 10);
@@ -52,11 +51,12 @@ it('keeps the approved oblique view in both directions and the mast ground ancho
       expect(Math.hypot(p.ground.x - axis.x, p.ground.y - axis.y)).toBeCloseTo(
         2.2,
       );
-      expect(p.mirrored).toBe(direction === 1);
-      const relative = p.yaw - axis.angle;
-      expect(Math.cos(relative)).toBeCloseTo(Math.cos(BOARD_DISPLAY_YAW));
-      expect(Math.abs(Math.cos(relative))).toBeGreaterThan(0.9);
-      expect(Math.sin(relative)).toBeCloseTo(Math.sin(BOARD_DISPLAY_YAW));
+      expect(p.mirrored).toBe(false);
+      const travel = axis.angle + (direction === 1 ? 0 : Math.PI);
+      const front = { x: -Math.sin(p.yaw), y: Math.cos(p.yaw) };
+      expect(
+        front.x * Math.cos(travel) + front.y * Math.sin(travel),
+      ).toBeCloseTo(-1);
     }
   }
 });

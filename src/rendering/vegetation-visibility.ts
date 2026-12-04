@@ -3,19 +3,46 @@ import type { Container } from 'pixi.js';
 import type { VegetationBox } from './vegetation-space';
 import { overlapsVegetation } from './vegetation-space';
 
+type Site = { x: number; y: number; scale: number };
+const registered = new WeakMap<Container, Site[]>();
+export function registerVegetationSites(layer: Container, sites: Site[]) {
+  registered.set(layer, sites);
+}
+function countSites(sites: Site[], viewport: VegetationBox) {
+  return sites.filter((s) => {
+    const reach = 12 * s.scale;
+    return overlapsVegetation(
+      {
+        left: s.x - reach,
+        top: s.y - reach,
+        right: s.x + reach,
+        bottom: s.y + reach,
+      },
+      viewport,
+    );
+  }).length;
+}
+
 export function updateVegetationVisibility(
   layer: Container,
   viewport: VegetationBox,
 ) {
+  const sites = registered.get(layer);
+  if (sites) return countSites(sites, viewport);
   let visible = 0;
   for (const child of layer.children) {
     if (!(child instanceof Sprite)) continue;
-    const width = child.texture.width * child.scale.x;
-    const height = child.texture.height * child.scale.y;
-    const left = child.x - child.anchor.x * width;
-    const top = child.y - child.anchor.y * height;
+    const reach = Math.max(
+      child.texture.width * Math.abs(child.scale.x),
+      child.texture.height * Math.abs(child.scale.y),
+    );
     child.visible = overlapsVegetation(
-      { left, top, right: left + width, bottom: top + height },
+      {
+        left: child.x - reach,
+        top: child.y - reach,
+        right: child.x + reach,
+        bottom: child.y + reach,
+      },
       viewport,
     );
     if (child.visible) visible++;

@@ -120,4 +120,47 @@ export function assemblyAnchor(
   return part && local ? transform(local, part.position, part.angle) : null;
 }
 
-export const project = (p: Vec3) => ({ x: p.x, y: p.y - p.z * 0.55 });
+export const HEIGHT_SLANT = 0.55;
+export const DEFAULT_ELEVATION = Math.atan(1 / HEIGHT_SLANT);
+const view = {
+  angle: 0,
+  sin: 0,
+  cos: 1,
+  slant: HEIGHT_SLANT,
+  elevation: DEFAULT_ELEVATION,
+};
+export function setViewAngle(angle: number, elevation = DEFAULT_ELEVATION) {
+  const slant = Math.cos(elevation) / Math.sin(elevation);
+  Object.assign(view, {
+    angle,
+    elevation,
+    sin: Math.sin(angle),
+    cos: Math.cos(angle),
+    slant: Math.abs(slant) < 1e-9 ? 0 : slant,
+  });
+}
+export const viewAngle = () => view.angle;
+export function withDefaultView<T>(run: () => T): T {
+  const { angle, elevation } = view;
+  setViewAngle(0);
+  try {
+    return run();
+  } finally {
+    setViewAngle(angle, elevation);
+  }
+}
+export const viewElevation = () => view.elevation;
+export const groundSquash = (elevation: number) =>
+  Math.sin(elevation) / Math.sin(DEFAULT_ELEVATION);
+export const heightOffset = (z: number) => ({
+  x: -z * view.slant * view.sin,
+  y: -z * view.slant * view.cos,
+});
+export const viewDepth = (p: Vec3) =>
+  (p.x * view.sin + p.y * view.cos) * view.slant + p.z;
+export const facesViewer = (n: Vec3) =>
+  n.z + (n.x * view.sin + n.y * view.cos) * view.slant;
+export function project(p: Vec3) {
+  const h = heightOffset(p.z);
+  return { x: p.x + h.x, y: p.y + h.y };
+}

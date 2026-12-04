@@ -52,6 +52,14 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 - Neue und überarbeitete Wagen verwenden die abgenommene schmalere Aufbautiefe (`WAGON_ART_DEPTH = 0.85`) aus dem gemeinsamen Wagenbaukasten. Länge, Höhe, Radaufstand und Puffermitten bleiben maßhaltig; nur die äußeren Aufbauten werden quer zum Gleis nach innen gerückt. Bauteile, Türen, Ladung, Anschriften, Auswahlgrenzen und Anker folgen derselben Abbildung. Spiel, Lab und Seitenbilder verwenden denselben Stand. Keine pauschale Skalierung des gesamten Fahrzeugs und keine Änderung der Simulationsmaße dafür.
 
+## 3D-Modelle und drehbare Kamera
+
+- Die Karte hat eine drehbare und neigbare Kamera. Objekte mit Höhe werden als metrische 3D-Bauteilmodelle gebaut und über den GPU-Pfad gezeichnet, nicht als Rasterbild oder als 2D-Zeichnung mit fest eingebackener Schrägsicht. Details siehe `docs/MODULAR_GRAPHICS.md` (Abschnitt „Drehbare Kamera und GPU-Darstellung“).
+- Modelle sind unabhängig von der Blickrichtung: keine Auswahl oder Reihenfolge nach Kamerawinkel, kein Verwerfen von Rückflächen, keine Spiegelung per `scale.x = -1`, kein Zwischenspeichern als Textur. Verdeckung regelt der Tiefenpuffer.
+- Schrift, Symbole und Kleinteile gehören als Flächen ins Modell oder als mitgeführte Anschrift auf alle betroffenen Wände; Signale und Tafeln stehen in echter Ausrichtung zur Fahrtrichtung.
+- Bildschirm- und Weltkoordinaten nur über die gemeinsamen Kamerafunktionen umrechnen, nie über `tx + x * scale`; das gilt auch für Browsertests.
+- Neue oder geänderte Modelle im Testgleis und auf der Karte aus mehreren Kamerawinkeln prüfen, mindestens Startansicht und Gegenseite.
+
 ## Grafikprüfung im Testgleis
 
 - Verbindliche Stilreferenz für neue und überarbeitete Gebäude, Infrastruktur und Ausstattung ist das vorhandene Stellwerk. `docs/art/STYLE_GUIDE.md` vor Grafikänderungen lesen. Modularität bleibt erhalten; reine Farbflächen oder nachträglich aufgestreute Punkte ersetzen keine passende Materialtiefe. Vor Abschluss direkt neben der Referenz bei gleichem metrischem Maßstab und Zoom vergleichen; Perspektive, Licht, Dachdeckung, Stein, Holz und Metall gemeinsam prüfen.

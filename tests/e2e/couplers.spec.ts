@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { loadScenario, selectVehicle, T3 } from './helpers';
+import { loadScenario, selectVehicle, T3, mapXY } from './helpers';
 
 async function couplers(page: Page) {
   const raw = await page.getByTestId('world-map').getAttribute('data-couplers');
@@ -18,17 +18,14 @@ async function couplers(page: Page) {
 
 async function clickCoupler(page: Page, key: string) {
   const map = page.getByTestId('world-map');
-  const box = (await map.boundingBox())!;
-  const scale = Number(await map.getAttribute('data-camera-scale')),
-    tx = Number(await map.getAttribute('data-camera-x')),
-    ty = Number(await map.getAttribute('data-camera-y'));
+
   const p = (await couplers(page))[key];
-  await page.mouse.move(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+  await page.mouse.move(...(await mapXY(page, p.x, p.y)));
   await expect(map).toHaveAttribute(
     'data-hovered-coupler',
     new RegExp(`^${key.split(':')[0]}`),
   );
-  await page.mouse.click(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
+  await page.mouse.click(...(await mapXY(page, p.x, p.y)));
 }
 
 test('clicking the couplers of the selected locomotive couples and splits right there', async ({
