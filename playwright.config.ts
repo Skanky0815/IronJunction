@@ -8,7 +8,7 @@ const serve = `--host 127.0.0.1 --port ${port} --strictPort`;
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
-  workers: Number(env?.E2E_WORKERS ?? (ci ? 2 : 4)),
+  workers: Number(env?.E2E_WORKERS ?? (ci ? 1 : 4)),
   timeout: ci ? 90000 : 45000,
   expect: { timeout: 15000 },
   use: {
