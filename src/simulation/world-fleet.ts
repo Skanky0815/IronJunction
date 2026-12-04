@@ -13,7 +13,7 @@ const DEFAULT_SEED = 294691;
 const INITIAL_VEHICLE_COUNT = 7;
 const OPEN_MODEL = 'Om · Offener Verbandswagen';
 const COVERED_MODEL = 'G · Gedeckter Verbandswagen';
-const BRAKE_CAB_WAGONS = [3, 4, 5, 6];
+const BRAKE_CAB_WAGONS = [3, 4, 6];
 
 function identity(id: string, i: number) {
   const open = i <= 3;

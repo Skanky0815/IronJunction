@@ -1,3 +1,4 @@
+import { g10Setup, g10Zoom, describeG10Review } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
 import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
@@ -35,6 +36,7 @@ import { attachLabControls, publishLab } from './asset-lab-controls';
 import { attachLabPointer } from './asset-lab-input';
 import './asset-lab.css';
 async function start() {
+  describeG10Review();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -86,6 +88,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (g10Setup()) return g10Zoom();
   if (overheadSetup()) return overheadZoom();
   if (quarrySetup()) return quarryZoom();
   if (sawmillSetup()) return sawmillZoom();
@@ -120,7 +123,12 @@ function initialState(): LabState {
         : coalSetup()
           ? 130
           : 0,
-    snap: !coalSetup() && !groundSetup() && !bannerSetup() && !boardsSetup(),
+    snap:
+      !g10Setup() &&
+      !coalSetup() &&
+      !groundSetup() &&
+      !bannerSetup() &&
+      !boardsSetup(),
     anchors: !groundSetup() && !bannerSetup() && !boardsSetup(),
     grid: initialGrid(),
     elapsed: null,
@@ -180,6 +188,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !g10Setup() &&
     !groundSetup() &&
     !bannerSetup() &&
     !boardsSetup() &&

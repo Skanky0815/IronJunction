@@ -1,0 +1,95 @@
+import { g10CouplingTriggers } from './g10-coupling-triggers';
+import { g10AttachmentAnchors, g10LampSockets } from './g10-attachment-anchors';
+import { g10BodyLayout } from './g10-body-layout';
+import { point, placeAssembly, transform } from './modular/assembly';
+import type { Part } from './modular/assembly';
+import {
+  wagonFrame,
+  wagonFrameEnd,
+  wagonFrameCenter,
+} from './goods-wagon-frame';
+import { wagonRunningGear } from './goods-wagon-running-gear';
+import { g10Walls } from './g10-walls';
+import { g10Doors, g10Crates } from './g10-doors';
+import { g10Roof } from './g10-roof';
+import { g10BrakeCab } from './g10-brake-cab';
+
+export const G10_VARIANTS = {
+  closed: 'Bremserhaus · geschlossen',
+  open: 'Bremserhaus · offene Tür / Kisten',
+  chassis: 'Langer Rahmen / Puffer / Kupplungen',
+  plain: 'Ohne Bremserhaus · kurzer Rahmen',
+  plainOpen: 'Ohne Bremserhaus · offene Tür / kurzer Rahmen',
+  plainChassis: 'Kurzer Rahmen / Puffer / Kupplungen',
+};
+export type G10Variant = keyof typeof G10_VARIANTS;
+export const g10HasCab = (variant: G10Variant) => !variant.startsWith('plain');
+export const g10IsOpen = (variant: G10Variant) =>
+  variant === 'open' || variant === 'plainOpen';
+export const g10IsChassis = (variant: G10Variant) =>
+  variant === 'chassis' || variant === 'plainChassis';
+export function g10Parts(variant: G10Variant): Part[] {
+  const cab = g10HasCab(variant),
+    open = g10IsOpen(variant);
+  return [
+    g10Root(cab),
+    ...wagonFrame(cab),
+    ...wagonRunningGear(),
+    ...(g10IsChassis(variant)
+      ? []
+      : [
+          ...g10BodyLayout(g10Walls(cab), cab),
+          ...g10Doors(open),
+          ...g10LampSockets(cab),
+          ...g10BodyLayout(g10Roof(cab), cab),
+          ...(cab ? g10BrakeCab() : []),
+          ...g10Crates(),
+        ]),
+  ];
+}
+export function placedG10Parts(variant: G10Variant, angle = 0) {
+  return placeAssembly({ id: 'g10', parts: g10Parts(variant) }, {}).map(
+    (p) => ({
+      ...p,
+      position: transform(p.position, point(), angle),
+      angle: p.angle + angle,
+    }),
+  );
+}
+function g10Root(cab: boolean): Part {
+  const front = wagonFrameEnd(1, cab),
+    rear = wagonFrameEnd(-1, cab);
+  return {
+    id: 'g10',
+    origin: point(-wagonFrameCenter(cab)),
+    shapes: [],
+    anchors: {
+      center: point(wagonFrameCenter(cab)),
+      bufferFrontLeft: point(front + 0.65, -0.875, 1.04),
+      bufferFrontRight: point(front + 0.65, 0.875, 1.04),
+      bufferRearLeft: point(rear - 0.65, -0.875, 1.04),
+      bufferRearRight: point(rear - 0.65, 0.875, 1.04),
+      couplingFront: point(front + 0.45, 0, 1.03),
+      couplingRear: point(rear - 0.45, 0, 1.03),
+      ...g10AttachmentAnchors(cab),
+      ...Object.fromEntries(
+        g10CouplingTriggers(cab).map((t) => [t.id, t.position]),
+      ),
+      cargo: point(0, 0, 1.32),
+      doorLeft: point(0, -1.48, 1.32),
+      doorRight: point(0, 1.48, 1.32),
+      ...wheelContactAnchors(),
+    },
+  };
+}
+
+function wheelContactAnchors() {
+  return Object.fromEntries(
+    [-1, 1].flatMap((end) =>
+      [-1, 1].map((side) => [
+        `wheel:${end}:${side}`,
+        point(end * 2.25, side * 0.7175, 0),
+      ]),
+    ),
+  );
+}

@@ -1,3 +1,4 @@
+import { g10Catalogue } from './asset-lab-g10';
 import { STATION_VARIANTS } from '../rendering/station-model';
 import { quarryCatalogue } from './asset-lab-quarry';
 import { sawmillCatalogue } from './asset-lab-sawmill';
@@ -17,6 +18,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'g10'
       | 'signal'
       | 'marker'
       | 'track'
@@ -41,6 +43,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...g10Catalogue(),
   ...quarryCatalogue(),
   ...sawmillCatalogue(),
   ...signalBoxCatalogue(),
@@ -131,7 +134,14 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     category: 'vehicle',
     vehicle: () => serviceLocomotive(base, serviceLines.freight),
   },
+  g10Legacy: {
+    label: 'G10 · bisheriges Bild · Vergleich',
+    prefix: 'VG',
+    category: 'vehicle',
+    vehicle: () => base['wagen-04'],
+  },
   g10: {
+    object: { type: 'g10', variant: 'closed' },
     label: 'G-Wagen',
     prefix: 'G',
     category: 'vehicle',

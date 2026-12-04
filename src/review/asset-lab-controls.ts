@@ -1,3 +1,4 @@
+import { g10Setup, g10Zoom } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
 import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
@@ -140,6 +141,7 @@ function resetLab(state: LabState) {
     elapsed: null,
     playing: false,
   });
+  if (g10Setup()) state.zoom = g10Zoom();
 }
 
 function attachSwing(state: LabState, change: () => void, update: () => void) {

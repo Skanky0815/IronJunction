@@ -1,3 +1,5 @@
+import { G10Portrait } from './G10Portrait';
+import { isG10Vehicle } from '../rendering/g10-vehicle-layout';
 import { useState } from 'react';
 import type { Vehicle } from '../shared/types';
 import {
@@ -58,7 +60,9 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      {src && failedSource !== src ? (
+      {isG10Vehicle(vehicle) ? (
+        <G10Portrait cab={vehicle.brakeCab ?? false} />
+      ) : src && failedSource !== src ? (
         <img
           className="vehicle-side-image"
           src={src}

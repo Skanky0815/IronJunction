@@ -1,3 +1,6 @@
+import { drawG10Anchors } from './asset-lab-g10-anchors';
+import { g10Setup } from './asset-lab-g10';
+import { drawLabG10 } from './asset-lab-g10-drawing';
 import {
   drawLabOverhead,
   isOverheadSilo,
@@ -132,6 +135,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
   if (!state.anchors) return;
+  if (definition(a.kind).object?.type === 'g10') drawG10Anchors(view, a);
   g.moveTo(-0.2, 0)
     .lineTo(0.2, 0)
     .moveTo(0, -0.2)
@@ -209,9 +213,7 @@ function markLength(g: Graphics, length: number, angle: number) {
   }
 }
 function drawAsset(view: LabView, a: LabAsset, state: LabState) {
-  if (isOverheadSilo(a.kind)) return drawLabOverhead(view, a, state);
-  if (a.kind === 'coal') return drawLabCoal(view, a, state);
-  if (isWaterCrane(a.kind)) return drawCrane(view, a, state);
+  if (drawSpecialAsset(view, a, state)) return;
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = overheadVehicle(assetVehicle(a.kind), a, state);
   const art =
@@ -271,7 +273,8 @@ export function drawLab(view: LabView, state: LabState) {
   prepareNatureCache(view, state.assets);
   view.hits.clear();
   clearLabLayers([view.below, view.cars, view.above, view.marks]);
-  if (groundSetup() || boardsSetup() || treeStudySetup()) view.bed.clear();
+  if (g10Setup() || groundSetup() || boardsSetup() || treeStudySetup())
+    view.bed.clear();
   else drawBed(view.bed, state.grid);
   state.assets.forEach((a) => drawAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
@@ -357,4 +360,13 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   view.below.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
+}
+
+function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
+  if (definition(a.kind).object?.type === 'g10') drawLabG10(view, a, state);
+  else if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
+  else if (a.kind === 'coal') drawLabCoal(view, a, state);
+  else if (isWaterCrane(a.kind)) drawCrane(view, a, state);
+  else return false;
+  return true;
 }

@@ -5,7 +5,8 @@
 }
 .vehicle-preview {
   position: relative;
-  height: 112px;
+  height: 154px;
+  padding: 8px 0 25px;
   flex-shrink: 0;
   margin: 6px 21px 0;
   border-bottom: 1px solid var(--line);
@@ -148,11 +149,6 @@
   border-radius: var(--radius-round);
   background: var(--green-400);
 }
-@media (min-width: 1600px) {
-  .vehicle-preview {
-    height: 135px;
-  }
-}
 .css-train.locomotive {
   width: 125px;
   height: 24px;
@@ -283,10 +279,6 @@
   background: var(--green-600);
   width: 140px;
   border-radius: var(--radius-md);
-}
-.vehicle-preview:has(.vehicle-side-image) {
-  height: 154px;
-  padding: 8px 0 25px;
 }
 .vehicle-side-image {
   display: block;

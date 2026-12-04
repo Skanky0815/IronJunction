@@ -1,3 +1,4 @@
+import { g10Setup, g10Defaults, g10SideSetup } from './asset-lab-g10';
 import { bufferStopSetup, bufferStopDefaults } from './asset-lab-buffer-stops';
 import { treeStudySetup, treeStudyDefaults } from './asset-lab-tree-study';
 import {
@@ -67,17 +68,21 @@ export const coalSetup = () =>
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'ground';
-const BUILDING_KEY = overheadSetup()
-  ? 'ironjunction.assetLab.quarryLoading.v3'
-  : quarrySetup()
-    ? 'ironjunction.assetLab.quarry.v1'
-    : sawmillSetup()
-      ? 'ironjunction.assetLab.sawmill.v1'
-      : signalBoxSetup()
-        ? 'ironjunction.assetLab.signalBox.v1'
-        : blockPostSetup()
-          ? 'ironjunction.assetLab.blockPost.v2'
-          : null;
+const BUILDING_KEY = g10Setup()
+  ? g10SideSetup()
+    ? 'ironjunction.assetLab.g10Side.v2'
+    : 'ironjunction.assetLab.g10.v2'
+  : overheadSetup()
+    ? 'ironjunction.assetLab.quarryLoading.v3'
+    : quarrySetup()
+      ? 'ironjunction.assetLab.quarry.v1'
+      : sawmillSetup()
+        ? 'ironjunction.assetLab.sawmill.v1'
+        : signalBoxSetup()
+          ? 'ironjunction.assetLab.signalBox.v1'
+          : blockPostSetup()
+            ? 'ironjunction.assetLab.blockPost.v2'
+            : null;
 const KEY =
   BUILDING_KEY ??
   (bufferStopSetup()
@@ -106,6 +111,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v1'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (g10Setup()) return g10Defaults();
   if (bufferStopSetup()) return bufferStopDefaults();
   if (overheadSetup()) return overheadDefaults();
   if (quarrySetup()) return quarryDefaults();

@@ -36,6 +36,10 @@ Die zusätzliche G8.1 orientiert sich an einer preußischen Schlepptender-Güter
 
 Es werden keine späteren UIC-Nummern oder modernen Eanos/Rns-Wagen mehr verwendet.
 
+## Räumlicher G10-Entwurf im Lab
+
+Der in Lab und Spielwelt verwendete G10-Baukasten orientiert sich an 9,60 m Länge über Puffer und 4,50 m Achsstand nach dem [VVM-Datensatz](https://vvm-museumsbahn.de/?id=vv-C321). Die [Almetalbahn](https://www.almetalbahn-online.de/?page_id=777) beschreibt A2-Wagen ab 1910 und die erst 1938 hinzugefügten Diagonalverstärkungen; diese fehlen am Entwurf. Die erhaltenen Referenzwagen stammen von 1922 und belegen keine konkrete KPEV-Beschriftung. Die Lab-Varianten verwenden 9,60 m mit und 9,30 m ohne Bremserhaus. Kastenabschluss und Aufstiegsgeometrie bleiben angenähert; die kompakte Bremserhausvariante bildet die belegte Laderaumlänge noch nicht maßstäblich ab. Maße, Quellen, angenommene Details und die Abweichung zur bisherigen Kataloglänge sind in [G10-Baukasten](art/G10_BAUKASTEN.md) dokumentiert.
+
 ## Signalbilder
 
 Die Tagsignale orientieren sich an der [Eisenbahn-Signalordnung von 1907 als digitalisiertem Primärtext](https://de.wikisource.org/wiki/Bekanntmachung,_betreffend_die_Eisenbahn-Signalordnung): Signal 7 zeigt Halt, Signal 8a freie Fahrt im durchgehenden Gleis und 8b Fahrt in einen Abzweig mit zwei gehobenen Flügeln. Die Wegesignalisierung ist keine moderne pauschale Geschwindigkeitsanzeige. Die zeitgenössische Darstellung von [Hoogen in Rölls Enzyklopädie des Eisenbahnwesens, Ausgabe 1912–1923](https://eisenbahnwesens.de-academic.com/2390/Signalwesen) beschreibt außerdem Gleissperrsignale 14/14a. Die hier verwendete weiße Scheibe mit beweglichem schwarzem Balken ist eine vereinfachte Darstellung der späteren preußisch geprägten Form.

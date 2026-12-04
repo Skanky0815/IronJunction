@@ -1,0 +1,99 @@
+import { placedG10Parts } from './g10-model';
+import { assemblyFaces, litColor } from './modular/mesh';
+import { paintedLight } from './modular/painted-finish';
+import type { Face } from './modular/mesh';
+
+const urls = {
+  wood: new URL('./assets/coal-materials/timber@0.25x.webp', import.meta.url)
+    .href,
+  roof: new URL(
+    './assets/platform-materials/stone@0.125x.webp',
+    import.meta.url,
+  ).href,
+};
+let materials: Promise<HTMLImageElement[]> | undefined;
+function portraitMaterials() {
+  materials ??= Promise.all(
+    Object.values(urls).map(
+      (src) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = src;
+        }),
+    ),
+  );
+  return materials;
+}
+export function mountG10Portrait(
+  host: HTMLElement,
+  cab: boolean,
+  onError: () => void,
+) {
+  let disposed = false;
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 280;
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.objectFit = 'contain';
+  host.appendChild(canvas);
+  void portraitMaterials()
+    .then((images) => {
+      if (!disposed) paintPortrait(canvas, cab, images);
+    })
+    .catch(() => {
+      if (!disposed) onError();
+    });
+  return () => {
+    disposed = true;
+    canvas.remove();
+  };
+}
+function paintPortrait(
+  canvas: HTMLCanvasElement,
+  cab: boolean,
+  images: HTMLImageElement[],
+) {
+  const ctx = canvas.getContext('2d')!;
+  ctx.translate(320, 255);
+  ctx.scale(55, -55);
+  const faces = assemblyFaces(placedG10Parts(cab ? 'closed' : 'plain'))
+    .filter((f) => f.normal.y > 1e-7)
+    .sort((a, b) => depth(a) - depth(b));
+  for (const face of faces) paintFace(ctx, face, images);
+  ctx.scale(1, -1);
+  ctx.fillStyle = '#ded1af';
+  ctx.font = '.17px Arial';
+  ctx.fillText('K.P.E.V.', -2.96 - (cab ? 0.15 : 0), -2.45);
+  ctx.font = '.14px Arial';
+  ctx.fillText('Gm 41 204', -2.96 - (cab ? 0.15 : 0), -2.16);
+}
+const depth = (f: Face) =>
+  f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;
+function paintFace(
+  ctx: CanvasRenderingContext2D,
+  face: Face,
+  images: HTMLImageElement[],
+) {
+  ctx.beginPath();
+  face.points.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.z);
+    else ctx.lineTo(p.x, p.z);
+  });
+  ctx.closePath();
+  ctx.fillStyle = `#${litColor(face.color, paintedLight(face)).toString(16).padStart(6, '0')}`;
+  ctx.fill();
+  if (!['wagonWood', 'wagonCabWood', 'wagonRoof'].includes(face.material ?? ''))
+    return;
+  const image = images[face.material === 'wagonRoof' ? 1 : 0],
+    pattern = ctx.createPattern(image, 'repeat')!;
+  const matrix = new DOMMatrix().scale(2 / image.width, 2 / image.height);
+  if (face.material === 'wagonCabWood') matrix.rotateSelf(90);
+  pattern.setTransform(matrix);
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = pattern;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}

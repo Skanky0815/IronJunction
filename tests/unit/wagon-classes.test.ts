@@ -61,9 +61,9 @@ describe('Wagenkatalog 1880–1920', () => {
     });
     const g = wagonClasses.find((c) => c.key === 'g')!;
     expect(cabVariant(g)).toEqual({
-      length: 10.3,
+      length: 9.6,
       weight: 10.1,
-      assumed: ['Länge über Puffer', 'Eigengewicht'],
+      assumed: ['Eigengewicht'],
     });
     for (const key of ['ssml', 'ot', 'sml', 'x'])
       expect(cabVariant(wagonClasses.find((c) => c.key === key)!)).toBeNull();
@@ -74,10 +74,14 @@ describe('Wagenkatalog 1880–1920', () => {
     const cabs = Object.values(vehicles)
       .filter((v) => v.brakeCab)
       .map((v) => v.id);
-    expect(cabs).toEqual(['wagen-03', 'wagen-04', 'wagen-05', 'wagen-06']);
+    expect(cabs).toEqual(['wagen-03', 'wagen-04', 'wagen-06']);
     expect(vehicles['wagen-01']).toMatchObject({ length: 8.8, weight: 8.5 });
     expect(vehicles['wagen-03']).toMatchObject({ length: 9.5, weight: 9.3 });
-    expect(vehicles['wagen-06']).toMatchObject({ length: 10.3, weight: 10.1 });
+    expect(vehicles['wagen-05']).toMatchObject({
+      length: 9.3,
+      brakeCab: false,
+    });
+    expect(vehicles['wagen-06']).toMatchObject({ length: 9.6, weight: 10.1 });
     expect(visitingFleet(vehicles)['zug-wagen-6'].brakeCab).toBe(true);
     const { 'bahnpostwagen-1': post, ...coaches } = passengerFleet(vehicles);
     for (const coach of Object.values(coaches))

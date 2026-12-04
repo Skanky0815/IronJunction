@@ -1,3 +1,5 @@
+import { createWorldG10 } from './world-view-g10';
+import type { G10Scene } from './world-view-g10';
 import { createQuarryAnimation } from './world-view-quarry-animation';
 import { drawWorldSwitchLanterns } from './switch-lantern-scene';
 import { publishDistantSignals } from './distant-signal-scene';
@@ -72,27 +74,19 @@ export function createFrameRenderer(
 ) {
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
-  const paint = createFramePainter(ctx, camera, runs);
-  const quarry = createQuarryAnimation(ctx);
-  const cranes = createWaterCranes(ctx);
-  const coaling = createCoaling(ctx);
-  const couplers = createCouplers(ctx);
-  const render = createRenderGate(ctx, camera);
-  const follow = createFollower(ctx, camera);
+  const g10 = createWorldG10(ctx.artwork.platform);
+  const paint = createFramePainter(ctx, camera, runs, g10);
+  const extras = createFrameExtras(ctx, camera),
+    render = createRenderGate(ctx, camera);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
-    follow(s, seconds);
-    publishOverlayFlags(ctx, props);
-    const quarryChanged = quarry(props.state, camera.view);
-    const coal = coaling(props.state, camera.view);
-    const crane = cranes(props.state, camera.view);
-    const coupling = couplers(s, camera.view);
-    const signals = paintFrameSignals(ctx, s, seconds, camera);
+    const animated = extras(s, seconds);
     const painted = paint(s, props);
-    render(quarryChanged || coal || crane || coupling || signals || painted);
+    const wagons = g10.update(s, seconds);
+    render(animated || painted || wagons);
   };
 }
 
@@ -100,6 +94,7 @@ function createFramePainter(
   ctx: WorldContext,
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
+  g10: G10Scene,
 ) {
   const scene = createDynamicScene(ctx.layers.dynamic);
   let last: FrameKey | null = null;
@@ -110,7 +105,7 @@ function createFramePainter(
     if (sameFrame(last, key)) return false;
     last = key;
     const frame = beginFrame(ctx, scene, { s, props, scale, runs });
-    drawDynamicLayer(ctx, scene, frame);
+    drawDynamicLayer(ctx, scene, frame, g10);
     return true;
   };
 }
@@ -131,6 +126,7 @@ function drawDynamicLayer(
   ctx: WorldContext,
   scene: DynamicScene,
   frame: FrameDraw,
+  g10: G10Scene,
 ) {
   const { element } = ctx;
   element.dataset.renderInterpolated = String(frame.s !== frame.props.state);
@@ -139,7 +135,7 @@ function drawDynamicLayer(
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
-  const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork });
+  const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork, g10 });
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
@@ -148,6 +144,7 @@ function drawDynamicLayer(
   drawJourneyTarget({ ...frame, g: scene.targets });
   scene.vehicles.sweep();
   scene.plates.sweep();
+  publishG10Count(element, frame.s, vehicles.poses);
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
 }
 
@@ -176,4 +173,37 @@ function paintFrameSignals(
   publishMainSignals(ctx.element, ctx.layers.signalDrawing);
   publishDistantSignals(ctx.element, ctx.layers.signalDrawing);
   return drawWorldSwitchLanterns(ctx, s, dt, camera.view) || changed;
+}
+
+function publishG10Count(
+  element: HTMLElement,
+  s: GameState,
+  poses: { id: string; offstage: boolean }[],
+) {
+  element.dataset.spatialG10Count = String(
+    poses.filter(
+      (p) =>
+        !p.offstage && s.vehicles[p.id].model === 'G · Gedeckter Verbandswagen',
+    ).length,
+  );
+}
+
+function createFrameExtras(ctx: WorldContext, camera: Camera) {
+  const quarry = createQuarryAnimation(ctx),
+    cranes = createWaterCranes(ctx),
+    coaling = createCoaling(ctx),
+    couplers = createCouplers(ctx),
+    follow = createFollower(ctx, camera);
+  return (s: GameState, seconds: number) => {
+    const props = ctx.props.current;
+    follow(s, seconds);
+    publishOverlayFlags(ctx, props);
+    return [
+      quarry(props.state, camera.view),
+      coaling(props.state, camera.view),
+      cranes(props.state, camera.view),
+      couplers(s, camera.view),
+      paintFrameSignals(ctx, s, seconds, camera),
+    ].some(Boolean);
+  };
 }

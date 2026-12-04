@@ -1,9 +1,13 @@
+import { g10PreviewSpec } from './asset-lab-g10-preview';
 import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
 import { QUARRY_LOADING_DURATION } from '../rendering/quarry-overhead-state';
 import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
+  | 'rolling'
+  | 'doorOpen'
+  | 'doorClosed'
   | 'on'
   | 'off'
   | 'halt'
@@ -17,6 +21,7 @@ export type PreviewValue =
 type Choice = { value: PreviewValue; label: string };
 export type PreviewSpec = {
   kind:
+    | 'vehicle'
     | 'coal'
     | 'crane'
     | 'signal'
@@ -34,6 +39,7 @@ export function previewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'g10') return g10PreviewSpec(object.variant);
   if (
     object?.type === 'station' &&
     !['porch', 'annex'].includes(object.variant)

@@ -140,6 +140,14 @@ describe('top-down vehicle artwork placement', () => {
       x: 23 + c * p.x - s * p.y,
       y: -11 + s * p.x + c * p.y,
     });
+    const endpoints = state.consists.flatMap((group) =>
+      group.vehicleIds
+        .slice(1)
+        .map((id, i) => ({
+          from: state.vehicles[group.vehicleIds[i]],
+          to: state.vehicles[id],
+        })),
+    );
     const original = vehicleCouplingLinks(state, poses);
     const turned = vehicleCouplingLinks(
       state,
@@ -147,7 +155,15 @@ describe('top-down vehicle artwork placement', () => {
     );
     for (let i = 0; i < original.length; i++)
       for (const end of ['from', 'to'] as const) {
-        const expected = transform(original[i][end]);
+        const height =
+          endpoints[i][end].model === 'G · Gedeckter Verbandswagen'
+            ? 0.55 * 1.04
+            : 0;
+        const ground = transform({
+          ...original[i][end],
+          y: original[i][end].y + height,
+        });
+        const expected = { ...ground, y: ground.y - height };
         expect(turned[i][end].x).toBeCloseTo(expected.x, 8);
         expect(turned[i][end].y).toBeCloseTo(expected.y, 8);
       }

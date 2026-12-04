@@ -1,0 +1,61 @@
+import { g10PreviewMotion } from './asset-lab-g10-preview';
+import { updateG10Motion } from '../rendering/g10-animation';
+import { Container, Graphics } from 'pixi.js';
+import { createG10 } from '../rendering/g10-drawing';
+import type { G10Variant } from '../rendering/g10-model';
+import { point, transform } from '../rendering/modular/assembly';
+import { definition } from './asset-lab-catalogue';
+import type { LabView } from './asset-lab-drawing';
+import type { LabAsset, LabState } from './asset-lab-state';
+import { restoreNature, retainNature } from './asset-lab-nature-cache';
+
+export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
+  if (restoreNature(view, asset)) {
+    updateG10Motion(
+      view.hits.get(asset.id)!.children[1] as Container,
+      g10PreviewMotion(asset, state),
+    );
+    return;
+  }
+  const car = new Container();
+  const side = asset.kind.startsWith('g10-side:');
+  const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
+  car.addChild(
+    comparisonTrack(angle, side),
+    createG10(
+      definition(asset.kind).object!.variant as G10Variant,
+      view.platformMaterials,
+      angle,
+      side,
+    ),
+  );
+  car.label = `vehicle:${asset.kind}:model`;
+  car.position.set(asset.x, asset.y);
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  updateG10Motion(car.children[1] as Container, g10PreviewMotion(asset, state));
+  retainNature(view, asset, car);
+}
+function comparisonTrack(angle: number, side: boolean) {
+  const g = new Graphics();
+  if (side)
+    return g
+      .moveTo(-6, 0)
+      .lineTo(6, 0)
+      .stroke({ color: 0x596153, width: 0.045 });
+  for (let x = -5.8; x <= 5.8; x += 0.65) {
+    const a = transform(point(x, -1.15), point(), angle),
+      b = transform(point(x, 1.15), point(), angle);
+    g.moveTo(a.x, a.y)
+      .lineTo(b.x, b.y)
+      .stroke({ color: 0x918871, width: 0.16 });
+  }
+  for (const y of [-0.7175, 0.7175]) {
+    const a = transform(point(-6, y), point(), angle),
+      b = transform(point(6, y), point(), angle);
+    g.moveTo(a.x, a.y)
+      .lineTo(b.x, b.y)
+      .stroke({ color: 0x596153, width: 0.065 });
+  }
+  return g;
+}

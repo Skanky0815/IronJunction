@@ -17,6 +17,7 @@ export type MaterialFrame = {
 export function materialFrame(
   local: Vec3[],
   part: PlacedPart,
+  projection = project,
 ): MaterialFrame | null {
   const n = unit(
     cross(subtract(local[1], local[0]), subtract(local[2], local[0])),
@@ -24,10 +25,10 @@ export function materialFrame(
   const axis = Math.abs(n.z) < 0.1 ? point(0, 0, 1) : point(0, 1, 0);
   const u = unit(cross(axis, n)),
     v = unit(cross(n, u));
-  const a = project(transform(u, point(), part.angle)),
-    b = project(transform(v, point(), part.angle));
+  const a = projection(transform(u, point(), part.angle)),
+    b = projection(transform(v, point(), part.angle));
   if (Math.abs(a.x * b.y - a.y * b.x) < 1e-8) return null;
-  const p = project(transform(local[0], part.position, part.angle));
+  const p = projection(transform(local[0], part.position, part.angle));
   const du = dot(local[0], u),
     dv = dot(local[0], v);
   return {

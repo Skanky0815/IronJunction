@@ -76,7 +76,7 @@ it('begrenzt Fahrzeugbilder auf 70 Pixel pro Meter der kürzesten verwendeten Va
     g8: locomotiveClass('Preußische G 8.1')!.length,
     t11: locomotiveClass('Preußische T 11')!.length,
     open: wagonSpec('Om · Offener Verbandswagen', false).length,
-    g10: wagonSpec('G · Gedeckter Verbandswagen', false).length,
+    g10: wagonSpec('G · Gedeckter Verbandswagen', true).length,
     b3: wagonSpec('Preußischer Abteilwagen · II. Klasse', true).length,
     c3: wagonSpec('Preußischer Abteilwagen · III. Klasse', true).length,
     d3: wagonSpec('Preußischer Abteilwagen · IV. Klasse', true).length,

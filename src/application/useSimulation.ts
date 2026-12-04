@@ -51,17 +51,19 @@ function loadPreview(
   active: () => boolean,
   onError: (message: string) => void,
 ) {
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(location.search).get('aufstellung') === 'schotter'
-  )
-    void import('../review/quarry-game-setup')
-      .then(({ quarryGameSetup }) => {
+  if (!import.meta.env.DEV) return;
+  const setup = new URLSearchParams(location.search).get('aufstellung');
+  const preview =
+    setup === 'g10'
+      ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())
+      : setup === 'schotter'
+        ? import('../review/quarry-game-setup').then((m) => m.quarryGameSetup())
+        : null;
+  if (preview)
+    void preview
+      .then((state) => {
         if (active())
-          w.postMessage({
-            type: 'load',
-            state: quarryGameSetup(),
-          } satisfies WorkerRequest);
+          w.postMessage({ type: 'load', state } satisfies WorkerRequest);
       })
       .catch((error: unknown) => onError(String(error)));
 }

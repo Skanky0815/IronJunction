@@ -1,3 +1,4 @@
+import { createWorldG10 } from '../../src/rendering/world-view-g10';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { DisplayPool } from '../../src/rendering/display-pool';
 import type { FrameDraw } from '../../src/rendering/world-view-overlays';
@@ -21,7 +22,7 @@ function drawnSprites(state: ReturnType<typeof createWorld>) {
     s: state,
     props: { showSelectionFrames: false, selection: null },
   } as unknown as FrameDraw;
-  drawVehicles(frame, { pool, artwork });
+  drawVehicles(frame, { pool, artwork, g10: createWorldG10({}) });
   return pool.layer.children.map((car) => {
     const sprite = car.children.find((c) => c instanceof Sprite) as Sprite;
     return { car, sprite };

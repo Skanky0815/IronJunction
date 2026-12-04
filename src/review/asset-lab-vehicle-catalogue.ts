@@ -35,6 +35,14 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
     label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? ' · mit Bremserhaus' : ''}`,
     prefix: 'V',
     category: 'vehicle',
+    ...(c.key === 'g'
+      ? {
+          object: {
+            type: 'g10' as const,
+            variant: brakeCab ? 'closed' : 'plain',
+          },
+        }
+      : {}),
     vehicle: () =>
       wagonVehicle(
         c,

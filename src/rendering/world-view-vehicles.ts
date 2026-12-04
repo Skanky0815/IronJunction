@@ -1,3 +1,5 @@
+import { isG10Vehicle } from './g10-vehicle-layout';
+import type { G10Scene } from './world-view-g10';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { drawVehiclePartArtwork } from './vehicle-part-art';
 import { serviceHatches } from './service-hatches';
@@ -22,6 +24,7 @@ type Pose = ReturnType<typeof vehiclePoses>[number];
 type VehicleLayer = {
   pool: DisplayPool<Container>;
   artwork: VehicleArtwork | null;
+  g10: G10Scene;
 };
 
 export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
@@ -45,10 +48,7 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
         props.selection?.kind === 'vehicle' &&
         props.selection.id === v.id;
     if (selected) selectionFrameCount++;
-    if (v.model === 'Preußische G 8.1' && layer.artwork) {
-      placeG81(layer, v, selected, s);
-      artworkCount++;
-    } else if (placeVehicle(layer, v, selected, pose)) artworkCount++;
+    artworkCount += Number(placeModel(layer, v, selected, pose, s));
   }
   return { poses, artworkCount, selectionFrameCount };
 }
@@ -175,4 +175,18 @@ function lampPosition(pose: Pose, point: Point, offset: number): Point {
       Math.sin(pose.angle) * point.x +
       Math.cos(pose.angle) * point.y,
   };
+}
+
+function placeModel(
+  layer: VehicleLayer,
+  v: Vehicle,
+  selected: boolean,
+  pose: Pose,
+  s: GameState,
+) {
+  if (isG10Vehicle(v)) layer.g10.place(layer.pool, v, selected, pose);
+  else if (v.model === 'Preußische G 8.1' && layer.artwork)
+    placeG81(layer, v, selected, s);
+  else return placeVehicle(layer, v, selected, pose);
+  return true;
 }

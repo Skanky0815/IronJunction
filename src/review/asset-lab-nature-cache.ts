@@ -5,6 +5,7 @@ import type { LabAsset } from './asset-lab-state';
 
 type Entry = {
   key: string;
+  vehicle?: boolean;
   drawing: Container;
   front?: Container;
   foreground?: Container;
@@ -48,7 +49,7 @@ export function restoreNature(view: LabView, asset: LabAsset): boolean {
     return false;
   }
   entry.drawing.position.set(asset.x, asset.y);
-  view.below.addChild(entry.drawing);
+  (entry.vehicle ? view.cars : view.below).addChild(entry.drawing);
   if (entry.front) {
     entry.front.position.set(asset.x, asset.y);
     view.above.addChild(entry.front);
@@ -69,18 +70,23 @@ export function retainNature(
   foreground?: Container,
 ) {
   const d = definition(asset.kind);
-  const building = ['blockPost', 'signalBox', 'sawmill', 'quarry'].includes(
-    d.object?.type ?? '',
-  );
+  const building = cacheableModel(d.object?.type);
   if (d.category !== 'nature' && !building) return;
-  if (building) drawing.cacheAsTexture({ resolution: 64, antialias: true });
+  if (building && d.object?.type !== 'g10')
+    drawing.cacheAsTexture({ resolution: 64, antialias: true });
   if (d.object?.variant.endsWith('-model')) {
     drawing.cacheAsTexture({ resolution: 64, antialias: false });
   }
   front?.cacheAsTexture({ resolution: 64, antialias: true });
   foreground?.cacheAsTexture({ resolution: 64, antialias: true });
   const cache = natureCache(view);
-  cache.entries.set(asset.id, { key: key(asset), drawing, front, foreground });
+  cache.entries.set(asset.id, {
+    key: key(asset),
+    drawing,
+    front,
+    foreground,
+    vehicle: d.category === 'vehicle',
+  });
   cache.built++;
 }
 export function publishNatureCache(view: LabView) {
@@ -94,4 +100,10 @@ export function publishNatureCache(view: LabView) {
 export function raiseNatureForeground(view: LabView, id: string) {
   const foreground = natureCache(view).entries.get(id)?.foreground;
   if (foreground) view.above.addChild(foreground);
+}
+
+function cacheableModel(type?: string) {
+  return ['g10', 'blockPost', 'signalBox', 'sawmill', 'quarry'].includes(
+    type ?? '',
+  );
 }

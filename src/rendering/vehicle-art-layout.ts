@@ -1,3 +1,4 @@
+import { isG10Vehicle, containsG10Vehicle } from './g10-vehicle-layout';
 import type { GameState, Vehicle } from '../shared/types';
 
 export type VehicleArtKey =
@@ -207,6 +208,8 @@ export function containsVehicleArtwork(
   padding: number,
 ): boolean {
   if (pose.offstage) return false;
+  if (isG10Vehicle(vehicle))
+    return containsG10Vehicle(vehicle, pose, point, padding);
   const key = vehicleArtKey(vehicle);
   if (!key) return false;
   const layout = VEHICLE_ART_LAYOUTS[key];
@@ -252,7 +255,8 @@ function couplerEnd(
   const key = vehicleArtKey(vehicle);
   const sign = (towardsHead ? 1 : -1) * vehicle.facing;
   let distance = (sign * vehicle.length) / 2;
-  if (key) {
+  if (isG10Vehicle(vehicle)) distance = sign * (vehicle.length / 2 - 0.2);
+  else if (key) {
     const layout = VEHICLE_ART_LAYOUTS[key];
     distance = artPlacement(layout, vehicle.length).toLocal({
       x: sign === 1 ? layout.frontCouplerX : layout.rearCouplerX,
@@ -261,7 +265,10 @@ function couplerEnd(
   }
   return {
     x: pose.x + Math.cos(pose.angle) * distance,
-    y: pose.y + Math.sin(pose.angle) * distance,
+    y:
+      pose.y +
+      Math.sin(pose.angle) * distance -
+      (isG10Vehicle(vehicle) ? 0.55 * 1.04 : 0),
   };
 }
 

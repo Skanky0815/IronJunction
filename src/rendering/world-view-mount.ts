@@ -1,3 +1,4 @@
+import { sample } from '../simulation/geometry';
 import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
@@ -57,6 +58,7 @@ function startWorld(ctx: WorldContext) {
   const follow = (id: string | null) => camera.follow.set(id);
   props.current.controls.current = { zoom, fit, focus, pan, follow };
   const observer = watchResize(element, camera, () => app.resize());
+  focusG10Preview(ctx, camera);
   attachPointerInput(ctx, camera);
   app.ticker.remove(app.render, app);
   app.ticker.add(createFrameRenderer(ctx, camera, runs));
@@ -94,4 +96,18 @@ export function layoutKey(network: Network) {
     boxes: network.interlockings,
     stopMarkers: network.stopMarkers,
   });
+}
+
+function focusG10Preview(
+  ctx: WorldContext,
+  camera: ReturnType<typeof createCamera>,
+) {
+  if (
+    !import.meta.env.DEV ||
+    new URLSearchParams(location.search).get('aufstellung') !== 'g10'
+  )
+    return;
+  const curve = ctx.network.edges.g3.geometry;
+  const p = sample(curve, 171.5);
+  camera.focus(p, Math.min(16, (ctx.element.clientWidth - 35) / 40));
 }

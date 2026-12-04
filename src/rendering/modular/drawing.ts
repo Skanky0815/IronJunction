@@ -24,9 +24,7 @@ export function paintAssemblyParts(
           ...p,
           shapes: p.shapes.filter((s) => s.kind !== 'tube' || s.radius >= 0.05),
         }));
-  for (const face of assemblyFaces(geometry)) {
-    paintFace(g, face, materials, painted, rims);
-  }
+  paintAssemblyFaces(g, assemblyFaces(geometry), materials, painted, rims);
 }
 
 function fillFace(
@@ -45,7 +43,7 @@ function fillFace(
     color: litColor(textureTint(face.material), light),
     textureSpace: 'global',
     matrix: materialMatrix(
-      face.material === 'sawmillBoard'
+      face.material === 'sawmillBoard' || face.material === 'wagonCabWood'
         ? { ...face.mapping, u: face.mapping.v, v: face.mapping.u }
         : face.mapping,
       texture.source.width / textureRepeatScale(face.material),
@@ -55,6 +53,8 @@ function fillFace(
 }
 
 function textureTint(material?: MaterialKind) {
+  if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;
+  if (material === 'wagonRoof') return 0x89857b;
   if (material === 'quarryChimney') return 0x7d6a62;
   if (material === 'quarryBallast') return 0xbfd3ff;
   if (material === 'sawmillBoard') return 0xe7d6b7;
@@ -74,6 +74,8 @@ function paintMaterialFinish(
   flat: number[],
   materials: MaterialPalette,
 ) {
+  if (face.material === 'wagonRoof' && materials.wagonRoof)
+    g.poly(flat).fill({ color: 0x9ba5a2, alpha: 0.68 });
   if (face.material === 'quarryBallast' && materials.quarryBallast)
     g.poly(flat).fill({ color: 0x969899, alpha: 0.28 });
   if (face.material === 'stationOchreBrick' && materials.stationOchreBrick)
@@ -119,4 +121,15 @@ function paintFace(
 
 function textureRepeatScale(material?: MaterialKind) {
   return material === 'quarryBallast' ? 1.7 : 1;
+}
+
+export function paintAssemblyFaces(
+  g: Graphics,
+  faces: Face[],
+  materials: MaterialPalette,
+  painted = true,
+  rims = false,
+) {
+  g.clear();
+  for (const face of faces) paintFace(g, face, materials, painted, rims);
 }
