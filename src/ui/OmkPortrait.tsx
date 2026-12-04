@@ -28,7 +28,7 @@ function usePortrait(vehicle: PortraitSpec) {
     [failed, setFailed] = useState(false);
   const {
     brakeCab,
-    length = brakeCab ? 9.5 : 8.8,
+    length = 8.8,
     load = 0,
     capacity = 15,
     cargo = 'Leer',
@@ -55,7 +55,6 @@ function mountPortrait(
     0,
     0,
     spec.load / Math.max(1, spec.capacity),
-    spec.length,
   );
   return mountWagonPortrait(host, parts, [['Cöln 82208', -2, 1.8]], onError);
 }

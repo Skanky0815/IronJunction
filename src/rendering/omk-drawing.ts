@@ -4,7 +4,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { placedOmkParts } from './omk-model';
-import { OMK, omkIsFrame, omkDoorOpen } from './omk-geometry';
+import { omkIsFrame, omkDoorOpen } from './omk-geometry';
 import type { OmkVariant } from './omk-geometry';
 import { registerOmkMotion, updateOmkMotion } from './omk-motion';
 import { omkLayer, omkPalette } from './omk-paint';
@@ -15,16 +15,14 @@ export function createOmk(
   angle = 0,
   side = false,
   fill = 1,
-  length = OMK.length,
   depth = WAGON_ART_DEPTH,
 ) {
   const door = Number(omkDoorOpen(variant));
   const object = new Container(),
-    parts = placedOmkParts(variant, angle, door, fill, length, depth),
+    parts = placedOmkParts(variant, angle, door, fill, depth),
     palette = omkPalette(materials);
   const motion = {
     ...motionLayers(variant, palette, angle, side),
-    length,
     depth,
   };
   object.addChild(
@@ -33,7 +31,7 @@ export function createOmk(
     staticLayers(parts, palette, angle, side),
     motion.near,
   );
-  if (!omkIsFrame(variant)) addOmkLettering(object, angle, side, length, depth);
+  if (!omkIsFrame(variant)) addOmkLettering(object, angle, side, depth);
   addRoof(object, parts, palette, side);
   return finishOmk(object, motion, variant, side);
 }
@@ -52,11 +50,17 @@ function staticLayers(
   );
   layer.addChild(
     omkLayer(parts.filter(staticPart), palette, side),
+    omkLayer(
+      parts.filter((p) => p.id.startsWith('omk:cargo:')),
+      palette,
+      side,
+    ),
     omkLayer(walls, palette, side),
   );
   return layer;
 }
 const staticPart = (p: PlacedPart) =>
+  !p.id.startsWith('omk:cargo:') &&
   !p.id.includes(':wheel-spokes:') &&
   !p.id.startsWith('omk:door:') &&
   !['omk:brake-cab', 'omk:hand-brake-cover', 'omk:brake-cab-roof'].includes(

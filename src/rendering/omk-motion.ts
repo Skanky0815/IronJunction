@@ -19,7 +19,6 @@ type Moving = {
   palette: MaterialPalette;
   angle: number;
   side: boolean;
-  length?: number;
   depth?: number;
   door?: number;
   phase?: number;
@@ -38,7 +37,6 @@ export function updateOmkMotion(object: Container, motion: Motion) {
     const parts = doorParts(
         moving.angle,
         motion.door,
-        moving.length ?? OMK.length,
         moving.depth ?? WAGON_ART_DEPTH,
       ),
       near = Math.cos(moving.angle) >= 0 ? 1 : -1;
@@ -57,21 +55,12 @@ export function updateOmkMotion(object: Container, motion: Motion) {
     moving.door = motion.door;
   }
 }
-function doorParts(
-  angle: number,
-  open: number,
-  length: number,
-  depth: number,
-): PlacedPart[] {
+function doorParts(angle: number, open: number, depth: number): PlacedPart[] {
   return wagonDepthLayout(omkDoors(Math.min(1, Math.max(0, open))), depth).map(
     (p) => ({
       ...p,
       position: transform(
-        point(
-          p.origin.x - OMK.center - (length - OMK.length) / 2,
-          p.origin.y,
-          p.origin.z,
-        ),
+        point(p.origin.x - OMK.center, p.origin.y, p.origin.z),
         point(),
         angle,
       ),
@@ -79,11 +68,8 @@ function doorParts(
     }),
   );
 }
-function paintSpokes(
-  { spokes: g, angle, side, length = OMK.length }: Moving,
-  phase: number,
-) {
-  const p = spokeProjection(angle, side, length);
+function paintSpokes({ spokes: g, angle, side }: Moving, phase: number) {
+  const p = spokeProjection(angle, side);
   g.clear();
   for (const x of [-2, 2])
     for (const side of [-1, 1])
@@ -104,14 +90,8 @@ function paintSpokes(
   g.stroke({ color: 0x343b34, width: 0.054 });
 }
 
-function spokeProjection(angle: number, side: boolean, length: number) {
+function spokeProjection(angle: number, side: boolean) {
   const projection = side ? g10SideProject : project;
   return (x: number, y: number, z: number) =>
-    projection(
-      transform(
-        point(x - OMK.center - (length - OMK.length) / 2, y, z),
-        point(),
-        angle,
-      ),
-    );
+    projection(transform(point(x - OMK.center, y, z), point(), angle));
 }

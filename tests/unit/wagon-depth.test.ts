@@ -12,7 +12,7 @@ it('reduziert äußere Aufbauten und lässt Radaufstand und Puffermitten unverä
   expect(wagonDepthY(1.3, WAGON_ART_DEPTH)).toBeCloseTo(1.3 * 0.85, 10);
   const pairs = [
     ['g10', placedG10Parts('closed', 0, 1), placedG10Parts('closed')],
-    ['omk', placedOmkParts('cab', 0, 0, 1, 8.8, 1), placedOmkParts('cab')],
+    ['omk', placedOmkParts('cab', 0, 0, 1, 1), placedOmkParts('cab')],
   ] as const;
   for (const [id, original, approved] of pairs) {
     for (const anchor of [

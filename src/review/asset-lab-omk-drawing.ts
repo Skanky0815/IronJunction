@@ -1,3 +1,4 @@
+import { omkCurveSetup, omkCurveTrack } from './asset-lab-omk-curve';
 import { labWagonDepth } from './asset-lab-wagon-depth';
 import { Container } from 'pixi.js';
 import { createOmk } from '../rendering/omk-drawing';
@@ -18,25 +19,31 @@ export function drawLabOmk(view: LabView, asset: LabAsset, state: LabState) {
     );
     return;
   }
-  const car = new Container(),
-    side = asset.kind.startsWith('omk-side:');
-  const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
-  car.addChild(
-    comparisonTrack(angle, side),
-    createOmk(
-      definition(asset.kind).object!.variant as OmkVariant,
-      { ...view.coalMaterials, ...view.platformMaterials },
-      angle,
-      side,
-      1,
-      undefined,
-      labWagonDepth(asset.kind),
-    ),
-  );
+  const car = createLabOmk(view, asset);
   car.label = `vehicle:${asset.kind}:model`;
   car.position.set(asset.x, asset.y);
   view.cars.addChild(car);
   view.hits.set(asset.id, car);
   updateOmkMotion(car.children[1] as Container, omkPreviewMotion(asset, state));
   retainNature(view, asset, car);
+}
+
+function createLabOmk(view: LabView, asset: LabAsset) {
+  const car = new Container(),
+    side = asset.kind.startsWith('omk-side:');
+  const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
+  car.addChild(
+    omkCurveSetup() && /^W\d+$/.test(asset.id)
+      ? omkCurveTrack(asset)
+      : comparisonTrack(angle, side),
+    createOmk(
+      definition(asset.kind).object!.variant as OmkVariant,
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      1,
+      labWagonDepth(asset.kind),
+    ),
+  );
+  return car;
 }

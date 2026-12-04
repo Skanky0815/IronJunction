@@ -47,7 +47,6 @@ function build(
     angle,
     false,
     omkFill(v),
-    v.length,
   );
   object.addChild(selection(v, angle));
   updateOmkMotion(object, { door: 0, wheelAngle: phase });

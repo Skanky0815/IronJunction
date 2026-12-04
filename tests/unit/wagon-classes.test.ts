@@ -76,7 +76,7 @@ describe('Wagenkatalog 1880–1920', () => {
       .map((v) => v.id);
     expect(cabs).toEqual(['wagen-03', 'wagen-04', 'wagen-06']);
     expect(vehicles['wagen-01']).toMatchObject({ length: 8.8, weight: 8.5 });
-    expect(vehicles['wagen-03']).toMatchObject({ length: 9.5, weight: 9.3 });
+    expect(vehicles['wagen-03']).toMatchObject({ length: 8.8, weight: 9.3 });
     expect(vehicles['wagen-05']).toMatchObject({
       length: 9.3,
       brakeCab: false,

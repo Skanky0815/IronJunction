@@ -14,14 +14,13 @@ export function addOmkLettering(
   object: Container,
   angle: number,
   sideView: boolean,
-  length: number,
   depth: number,
 ) {
   if (Math.abs(Math.cos(angle)) < 0.25) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
   for (const [text, x, z, size] of LETTERING) {
     const label = wagonLabel(text);
-    const p = labelPosition(side * x, side, z, angle, sideView, length, depth),
+    const p = labelPosition(side * x, side, z, angle, sideView, depth),
       k = size / 32;
     label.setFromMatrix(
       new Matrix(
@@ -55,13 +54,8 @@ function labelPosition(
   z: number,
   angle: number,
   sideView: boolean,
-  length: number,
   depth: number,
 ) {
-  const p = point(
-    x - OMK.center - (length - OMK.length) / 2,
-    wagonDepthY(side * 1.38, depth),
-    z,
-  );
+  const p = point(x - OMK.center, wagonDepthY(side * 1.38, depth), z);
   return (sideView ? g10SideProject : project)(transform(p, point(), angle));
 }

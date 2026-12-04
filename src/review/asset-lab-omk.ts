@@ -1,3 +1,4 @@
+import { omkCurveSetup, omkCurveDefaults } from './asset-lab-omk-curve';
 import { wagonDepthSetup, wagonDepthDefaults } from './asset-lab-wagon-depth';
 import { depthCatalogue } from './asset-lab-wagon-depth';
 import { OMK, OMK_VARIANTS, omkHasCab } from '../rendering/omk-geometry';
@@ -8,24 +9,26 @@ import type { LabAsset } from './asset-lab-state';
 
 export const omkSetup = () =>
   typeof location !== 'undefined' &&
-  ['omk', 'omk-side', 'wagen-tiefe'].includes(
+  ['omk', 'omk-side', 'wagen-tiefe', 'omk-kurve20'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const omkSideSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'omk-side';
 export const omkZoom = () =>
-  Math.min(
-    42,
-    Math.max(
-      12,
-      Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 40) /
-          (wagonDepthSetup() ? 42 : 28),
-        (document.querySelector('#viewport')!.clientHeight - 60) / 40,
-      ),
-    ),
-  );
+  omkCurveSetup()
+    ? Math.max(1, (document.querySelector('#viewport')!.clientWidth - 40) / 180)
+    : Math.min(
+        42,
+        Math.max(
+          12,
+          Math.min(
+            (document.querySelector('#viewport')!.clientWidth - 40) /
+              (wagonDepthSetup() ? 42 : 28),
+            (document.querySelector('#viewport')!.clientHeight - 60) / 40,
+          ),
+        ),
+      );
 export function omkCatalogue(): Record<string, Definition> {
   return depthCatalogue(
     Object.fromEntries(
@@ -60,6 +63,7 @@ function prototypeVehicle(cab: boolean) {
   };
 }
 export function omkDefaults(): LabAsset[] {
+  if (omkCurveSetup()) return omkCurveDefaults();
   if (wagonDepthSetup()) return wagonDepthDefaults();
   const side = omkSideSetup(),
     prefix = side ? 'omk-side' : 'omk-model',
@@ -88,6 +92,13 @@ export function omkDefaults(): LabAsset[] {
 }
 export function describeOmkReview() {
   if (!omkSetup()) return;
+  if (omkCurveSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      '20 Omk · Gerade in den Bogen · 8,80 m je Wagen';
+    document.querySelector('footer')!.textContent =
+      'W01–W20: Bremserhaus/offene Bühne · leer, Kohle, Schotter, Rüben und Rundholz · beide Ausrichtungen. Gleisbogen des Sägewerkanschlusses. Mausrad zum Zoomen, Ziehen zum Verschieben. Nur Grafikprüfung, kein Spielstand.';
+    return;
+  }
   if (wagonDepthSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'A Baukasten · B Tiefe 85 % · C alte Bildgrafik';

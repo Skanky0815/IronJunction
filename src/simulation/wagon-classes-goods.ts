@@ -42,6 +42,7 @@ export const goodsWagons: WagonClass[] = [
     since: 1910,
     axles: 2,
     length: 8.8,
+    withCab: { length: 8.8, weight: 9.3, assumed: ['Eigengewicht'] },
     weight: 8.5,
     capacity: 15,
     loads: ['Schotter', 'Steine', 'Ziegel', 'Kohle'],

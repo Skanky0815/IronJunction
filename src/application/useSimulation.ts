@@ -53,16 +53,15 @@ function loadPreview(
 ) {
   if (!import.meta.env.DEV) return;
   const setup = new URLSearchParams(location.search).get('aufstellung');
-  const preview =
-    setup === 'omk'
-      ? import('../review/omk-game-setup').then((m) => m.omkGameSetup())
-      : setup === 'g10'
-        ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())
-        : setup === 'schotter'
-          ? import('../review/quarry-game-setup').then((m) =>
-              m.quarryGameSetup(),
-            )
-          : null;
+  const preview = ['omk', 'omk-kurve'].includes(setup ?? '')
+    ? import('../review/omk-game-setup').then((m) =>
+        m.omkGameSetup(setup === 'omk-kurve'),
+      )
+    : setup === 'g10'
+      ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())
+      : setup === 'schotter'
+        ? import('../review/quarry-game-setup').then((m) => m.quarryGameSetup())
+        : null;
   if (preview)
     void preview
       .then((state) => {

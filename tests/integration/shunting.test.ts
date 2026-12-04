@@ -75,7 +75,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     ]);
     samePositions(before, poses(s));
     expect(consistLength(s, s.consists[0])).toBeCloseTo(
-      8.591 + 3 * 8.8 + 0.7 + 3 * COUPLER_GAP,
+      8.591 + 3 * 8.8 + 3 * COUPLER_GAP,
     );
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     samePositions(before, poses(s));

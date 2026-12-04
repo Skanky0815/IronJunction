@@ -104,12 +104,14 @@ function focusG10Preview(
 ) {
   if (
     !import.meta.env.DEV ||
-    !['g10', 'omk'].includes(
+    !['g10', 'omk', 'omk-kurve'].includes(
       new URLSearchParams(location.search).get('aufstellung') ?? '',
     )
   )
     return;
-  const curve = ctx.network.edges.g3.geometry;
-  const p = sample(curve, 171.5);
+  const bent =
+    new URLSearchParams(location.search).get('aufstellung') === 'omk-kurve';
+  const curve = ctx.network.edges[bent ? 'saw' : 'g3'].geometry;
+  const p = sample(curve, bent ? 35 : 171.5);
   camera.focus(p, Math.min(16, (ctx.element.clientWidth - 35) / 40));
 }

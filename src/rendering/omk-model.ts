@@ -1,5 +1,4 @@
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
-import { omkLengthLayout } from './omk-length-layout';
 import { omkAttachmentAnchors } from './omk-attachment-anchors';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -23,41 +22,32 @@ export function omkParts(
   variant: OmkVariant,
   door = Number(omkDoorOpen(variant)),
   fill = 1,
-  length = OMK.length,
 ): Part[] {
-  return omkLengthLayout(
-    [
-      omkRoot(),
-      ...omkFrame(),
-      ...wagonRunningGear(OMK.axleBase).map((p) => ({
-        ...p,
-        id: p.id.replace('g10:', 'omk:'),
-        parent: 'omk',
-      })),
-      ...(omkIsFrame(variant)
-        ? []
-        : [
-            ...omkBody(),
-            ...omkDoors(door),
-            ...omkCargo(omkLoad(variant), fill),
-          ]),
-      ...omkBrakePlatform(omkHasCab(variant)),
-    ],
-    length,
-  );
+  return [
+    omkRoot(),
+    ...omkFrame(),
+    ...wagonRunningGear(OMK.axleBase).map((p) => ({
+      ...p,
+      id: p.id.replace('g10:', 'omk:'),
+      parent: 'omk',
+    })),
+    ...(omkIsFrame(variant)
+      ? []
+      : [...omkBody(), ...omkDoors(door), ...omkCargo(omkLoad(variant), fill)]),
+    ...omkBrakePlatform(omkHasCab(variant)),
+  ];
 }
 export function placedOmkParts(
   variant: OmkVariant,
   angle = 0,
   door = Number(omkDoorOpen(variant)),
   fill = 1,
-  length = OMK.length,
   depth = WAGON_ART_DEPTH,
 ) {
   return placeAssembly(
     {
       id: 'omk',
-      parts: wagonDepthLayout(omkParts(variant, door, fill, length), depth),
+      parts: wagonDepthLayout(omkParts(variant, door, fill), depth),
     },
     {},
   ).map((p) => ({
