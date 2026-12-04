@@ -3,7 +3,7 @@ import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
 import { wagonSpec } from './wagon-classes';
-import { PASSENGER_POST, postWagon } from './passenger-post';
+import { PASSENGER_BAGGAGE, baggageWagon } from './passenger-baggage';
 import { STANDARD_LIVERY } from './vehicle-variants';
 import { OWN_FLEET, costFields } from './prices';
 
@@ -160,10 +160,10 @@ export function passengerFleet(
   seed = DEFAULT_SEED,
 ): Record<string, Vehicle> {
   const fleet: Record<string, Vehicle> = {};
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 4; i++) {
     const coach = passengerCoach(base, i, seed);
     fleet[coach.id] = coach;
   }
-  fleet[PASSENGER_POST] = postWagon();
+  fleet[PASSENGER_BAGGAGE] = baggageWagon();
   return fleet;
 }

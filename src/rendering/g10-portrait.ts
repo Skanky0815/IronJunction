@@ -107,24 +107,25 @@ function paintFace(
   ctx.fill();
   paintPattern(ctx, face, images);
 }
+const PATTERN_MATERIALS = [
+  'wagonWood',
+  'wagonCabWood',
+  'wagonRoof',
+  'coachPaint',
+  'coachRoof',
+  'pw3Roof',
+];
 function paintPattern(
   ctx: CanvasRenderingContext2D,
   face: Face,
   images: HTMLImageElement[],
 ) {
-  if (
-    ![
-      'wagonWood',
-      'wagonCabWood',
-      'wagonRoof',
-      'coachPaint',
-      'coachRoof',
-    ].includes(face.material ?? '')
-  )
-    return;
+  if (!PATTERN_MATERIALS.includes(face.material ?? '')) return;
   const image =
       images[
-        face.material === 'wagonRoof' || face.material === 'coachRoof' ? 1 : 0
+        ['wagonRoof', 'coachRoof', 'pw3Roof'].includes(face.material ?? '')
+          ? 1
+          : 0
       ],
     pattern = ctx.createPattern(image, 'repeat')!;
   const matrix = new DOMMatrix().scale(2 / image.width, 2 / image.height);

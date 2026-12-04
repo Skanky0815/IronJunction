@@ -1,3 +1,4 @@
+import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
   compartmentCoachSetup,
   compartmentCoachZoom,
@@ -46,6 +47,7 @@ async function start() {
   describeG10Review();
   describeOmkReview();
   describeCompartmentCoach();
+  describePw3();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -97,6 +99,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (pw3Setup()) return pw3Zoom();
   if (compartmentCoachSetup()) return compartmentCoachZoom();
   if (omkSetup()) return omkZoom();
   if (g10Setup()) return g10Zoom();
@@ -121,6 +124,7 @@ function labZoom() {
 }
 function initialSnap() {
   return ![
+    pw3Setup,
     compartmentCoachSetup,
     omkSetup,
     g10Setup,
@@ -148,12 +152,7 @@ function initialState(): LabState {
           ? 130
           : 0,
     snap: initialSnap(),
-    anchors:
-      !compartmentCoachSetup() &&
-      !omkSetup() &&
-      !groundSetup() &&
-      !bannerSetup() &&
-      !boardsSetup(),
+    anchors: initialAnchors(),
     grid: initialGrid(),
     elapsed: null,
     playing: false,
@@ -212,6 +211,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !pw3Setup() &&
     !omkSetup() &&
     !g10Setup() &&
     !groundSetup() &&
@@ -239,5 +239,16 @@ function turnoutZoom() {
         ((document.querySelector('#viewport')?.clientWidth ?? 1000) - 60) / 48,
       ),
     ),
+  );
+}
+
+function initialAnchors() {
+  return (
+    !pw3Setup() &&
+    !compartmentCoachSetup() &&
+    !omkSetup() &&
+    !groundSetup() &&
+    !bannerSetup() &&
+    !boardsSetup()
   );
 }

@@ -86,8 +86,9 @@ export function PassengerSection() {
     <Section title="Personen- und Durchgangsverkehr">
       <ul>
         <li>
-          Der Personenzug (T 11 mit drei Abteilwagen und Bahnpostwagen) hält
-          zwei Minuten an Gleis 1 und tauscht Post aus.
+          Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier
+          Abteilwagen) hält zwei Minuten an Gleis 1 und tauscht Gepäck aus. Das
+          hohe Zugführerabteil des Pw3 zeigt zur Lok.
         </li>
         <li>
           Schnell- und Durchgangsgüterzug halten nicht. Naht ein Schnellzug,

@@ -44,10 +44,13 @@ export function CashbookSection() {
       <p>
         Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
         Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und die
-        fünf dreiachsigen Abteilwagen sowie Güterwagen; sie kommen mit der
-        nächsten Übergabe aus Lindenau. Eigene Abteilwagen werden leer geliefert
-        und lassen sich rangieren und kuppeln. Sie ersetzen keine Wagen des
-        fahrplanmäßigen Personenzugs und nehmen derzeit keine Fahrgäste auf.
+        fünf dreiachsigen Abteilwagen, den Pw3-Gepäckwagen sowie Güterwagen; sie
+        kommen mit der nächsten Übergabe aus Lindenau. Eigene Abteil- und
+        Gepäckwagen werden leer geliefert und lassen sich rangieren und kuppeln.
+        Sie ersetzen keine Wagen des fahrplanmäßigen Personenzugs. Eigene
+        Abteilwagen nehmen derzeit keine Fahrgäste auf; eigene Pw3 erhalten noch
+        keine Gepäckaufträge. Im fahrplanmäßigen Personenzug fährt der Pw3
+        direkt hinter der Lok und tauscht am Bahnsteig Gepäck aus.
       </p>
     </Section>
   );

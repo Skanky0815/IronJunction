@@ -37,6 +37,8 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  pw3OnTrack: () => compartmentCoachGameSetup(),
+  pw3InCurve: () => compartmentCoachGameSetup(true),
   compartmentCoaches: () => compartmentCoachGameSetup(),
   compartmentCoachesCurve: () => compartmentCoachGameSetup(true),
   g10OnTrack: g10GameSetup,

@@ -1,0 +1,77 @@
+import { Graphics } from 'pixi.js';
+import type { Container } from 'pixi.js';
+import type { GameState, Vehicle } from '../shared/types';
+import type { MaterialPalette } from './coal-materials';
+import type { DisplayPool } from './display-pool';
+import type { ArtworkPose } from './vehicle-art-layout';
+import { createPw3 } from './pw3-drawing';
+import { updatePw3Motion } from './pw3-animation';
+import { pw3VehicleBounds } from './pw3-vehicle';
+import { g10Direction } from './g10-vehicle-layout';
+import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+
+type Entry = { object: Container; door: number };
+export function createWorldPw3(materials: MaterialPalette) {
+  const entries = new Map<string, Entry>();
+  return {
+    place(
+      pool: DisplayPool<Container>,
+      v: Vehicle,
+      selected: boolean,
+      pose: ArtworkPose,
+    ) {
+      const angle = g10Direction(pose.angle);
+      const car = pool.take(v.id, `pw3:${angle}`, () => {
+        const object = createPw3(materials, angle);
+        object.addChild(selection(angle));
+        entries.set(v.id, { object, door: entries.get(v.id)?.door ?? 0 });
+        return object;
+      });
+      car.position.set(pose.x, pose.y);
+      car.getChildByLabel('pw3-selection')!.visible = selected;
+      updatePw3Motion(car, {
+        door: entries.get(v.id)!.door,
+        loaded: v.load > 0,
+      });
+    },
+    update: (s: GameState, seconds: number) => animate(entries, s, seconds),
+  };
+}
+function animate(entries: Map<string, Entry>, s: GameState, seconds: number) {
+  let changed = false;
+  for (const [id, e] of entries) {
+    const v = s.vehicles[id];
+    if (e.object.destroyed || !v) {
+      entries.delete(id);
+      continue;
+    }
+    const c = s.consists.find((c) => c.vehicleIds.includes(id));
+    const opening =
+      c?.id === s.passenger?.consistId && s.passenger?.phase === 'boarding';
+    const target = opening ? 1 : 0,
+      step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
+    const door = c?.speed
+      ? 0
+      : e.door +
+        Math.sign(target - e.door) * Math.min(step, Math.abs(target - e.door));
+    if (door === e.door) continue;
+    e.door = door;
+    updatePw3Motion(e.object, { door, loaded: v.load > 0 });
+    changed = true;
+  }
+  return changed;
+}
+function selection(angle: number) {
+  const b = pw3VehicleBounds(angle);
+  const marker = new Graphics()
+    .roundRect(
+      b.left - 0.1,
+      b.top - 0.1,
+      b.right - b.left + 0.2,
+      b.bottom - b.top + 0.2,
+      0.15,
+    )
+    .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
+  marker.label = 'pw3-selection';
+  return marker;
+}

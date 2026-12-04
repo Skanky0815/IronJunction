@@ -2,21 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { configurePassenger } from '../../src/simulation/passenger';
-import { PASSENGER_POST } from '../../src/simulation/passenger-post';
+import { PASSENGER_BAGGAGE } from '../../src/simulation/passenger-baggage';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
-describe('Bahnpost im Personenzug', () => {
-  it('tauscht Post im planmäßigen Halt aus', () => {
+describe('Gepäckwagen im Personenzug', () => {
+  it('tauscht Gepäck im planmäßigen Halt aus', () => {
     const s = createWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     configurePassenger(s, true, 900);
     const c = s.consists.find((c) => c.id === s.passenger!.consistId)!;
-    expect(c.vehicleIds.at(-1)).toBe(PASSENGER_POST);
-    const before = s.vehicles[PASSENGER_POST].load;
+    expect(c.vehicleIds[1]).toBe(PASSENGER_BAGGAGE);
+    const before = s.vehicles[PASSENGER_BAGGAGE].load;
     runUntil(s, (s) => s.passenger!.phase === 'boarding', 40000);
-    const post = s.vehicles[PASSENGER_POST];
-    expect(s.events.some((e) => e.message.includes('Bahnpost:'))).toBe(true);
+    const post = s.vehicles[PASSENGER_BAGGAGE];
+    expect(s.events.some((e) => e.message.includes('Gepäck:'))).toBe(true);
     expect(post.load).toBeGreaterThan(0);
     expect(post.load).toBeLessThanOrEqual(post.capacity);
     expect(post.load).not.toBeNaN();
@@ -25,7 +25,7 @@ describe('Bahnpost im Personenzug', () => {
     expect(entry.plannedDeparture! - entry.plannedArrival!).toBe(120);
     expect(validateSave(structuredClone(s))).toEqual(s);
     const tampered = structuredClone(s);
-    tampered.vehicles[PASSENGER_POST].cargo = 'Kohle';
-    expect(() => validateSave(tampered)).toThrow('Ungültiger Bahnpostwagen.');
+    tampered.vehicles[PASSENGER_BAGGAGE].cargo = 'Kohle';
+    expect(() => validateSave(tampered)).toThrow('Ungültiger Gepäckwagen.');
   });
 });

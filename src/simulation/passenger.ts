@@ -17,7 +17,7 @@ import {
   type LocomotiveAssignment,
 } from './train-services';
 import { locate } from './track';
-import { exchangeMail, PASSENGER_POST } from './passenger-post';
+import { exchangeBaggage, PASSENGER_BAGGAGE } from './passenger-baggage';
 import { atExit, exitGoal, offstageAt, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
 import { platformStop } from './station-stops';
@@ -40,12 +40,13 @@ export const passengerLabels = {
   approaching: 'Fährt bis zum Einfahrsignal',
   atSignal: 'Wartet auf Einfahrt',
   arriving: 'Fährt zum Bahnsteig',
-  boarding: 'Fahrgastwechsel und Postaustausch am Bahnsteig',
+  boarding: 'Fahrgastwechsel und Gepäckwechsel am Bahnsteig',
   departing: 'Fährt ab',
 };
 export const PASSENGER_COACHES = [
   'personenwagen-1',
   'personenwagen-2',
+  'personenwagen-4',
   'personenwagen-3',
 ];
 type Passenger = NonNullable<GameState['passenger']>;
@@ -68,7 +69,7 @@ function createPassengerTrain(
     id: 'personenzug',
     ...offstageAt(serviceEntry(s.network, 'passenger', 'west')),
     movementMode: 'train',
-    vehicleIds: [locomotive.id, ...PASSENGER_COACHES, PASSENGER_POST],
+    vehicleIds: [locomotive.id, PASSENGER_BAGGAGE, ...PASSENGER_COACHES],
     target: null,
     speed: 0,
     acceleration: 0,
@@ -173,7 +174,7 @@ function beginPassengerVisit(
   c: Consist,
   side: string,
 ) {
-  c.vehicleIds = [p.locomotiveId, ...PASSENGER_COACHES, PASSENGER_POST];
+  c.vehicleIds = [p.locomotiveId, PASSENGER_BAGGAGE, ...PASSENGER_COACHES];
   replenish(s.vehicles[p.locomotiveId]);
   for (const id of c.vehicleIds)
     s.vehicles[id].destination = destinationOf(s, p);
@@ -211,8 +212,8 @@ function arriveAtPlatform(
   recordArrival(s, 'passenger', c);
   p.dwellRemaining = PASSENGER_DWELL;
   setPhase(s, p, 'boarding');
-  c.status = 'Fahrgastwechsel und Postaustausch';
-  emit(s, `${who(s, p)}: ${exchangeMail(s, p)}`);
+  c.status = 'Fahrgastwechsel und Gepäckwechsel';
+  emit(s, `${who(s, p)}: ${exchangeBaggage(s, p)}`);
 }
 function approachHomeSignal(
   s: GameState,

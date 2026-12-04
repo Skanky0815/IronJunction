@@ -1,3 +1,5 @@
+import { Pw3Portrait } from './Pw3Portrait';
+import { isPw3Vehicle } from '../rendering/pw3-vehicle';
 import { CompartmentCoachPortrait } from './CompartmentCoachPortrait';
 import { isCompartmentCoach } from '../rendering/compartment-coach-vehicle';
 import { OmkPortrait } from './OmkPortrait';
@@ -68,7 +70,9 @@ export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      {isCompartmentCoach(vehicle) ? (
+      {isPw3Vehicle(vehicle) ? (
+        <Pw3Portrait load={vehicle.load} />
+      ) : isCompartmentCoach(vehicle) ? (
         <CompartmentCoachPortrait vehicle={vehicle} />
       ) : isOmkVehicle(vehicle) ? (
         <OmkPortrait

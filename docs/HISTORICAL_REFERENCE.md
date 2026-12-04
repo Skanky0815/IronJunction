@@ -329,3 +329,7 @@ Der modulare Handstellbock folgt dem zeitgenössischen Grundprinzip aus Handhebe
 ## Gleisoberbau und Bettung
 
 Schienen, Doppelschwellen, einfache Weichen und zugehörige Ausstattung verwenden gemeinsame metrische Bauteile. Eigene Entwurfsmaße, Profil- und Schwellenanordnung sowie bewusst vereinfachte Zungenbewegungen stehen unter [Holzschwellen und einfache Weichen](art/SLEEPERS.md). Sand im Bahnhof und leicht rostiger Schotter außerhalb, die Texturskalierung und die Materialentstehung sind unter [Sand- und Schotterbett](art/TRACK_BEDS.md) dokumentiert. Die Materialwahl und gestalterischen Maße sind keine Rekonstruktion einer bestimmten preußischen Oberbauvorschrift.
+
+## Pw3-Spielausführung
+
+Der Pw3-Baukasten folgt den vom Nutzer freigegebenen Modellfotos; sein 13,2-m-Spielmaß ist aus einem TT-Modellmaß abgeleitet und keine vermessene Musterblattrekonstruktion. Die für die Spielbauart weiterverwendeten 14,4 t Eigengewicht und 6 t Gepäckkapazität sind als Annahmen gekennzeichnet. Die ältere Katalogbeschreibung nach Musterblatt II a 1 wird für diese Form nicht als nachgewiesene Zuordnung weitergeführt. Details und Abgrenzung der Bildreferenzen stehen in [PW3_BAUKASTEN.md](art/PW3_BAUKASTEN.md). Der Austausch des bisherigen Bahnpostwagens gegen einen Pw3 hinter der Lok sowie der deterministische Gepäckwechsel sind bewusste Spielentscheidungen. Die Modellreferenz in späterer grüner Lackierung liefert Formdetails, keine KPEV-Farbbelege.

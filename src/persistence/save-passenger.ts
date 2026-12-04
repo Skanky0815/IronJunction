@@ -6,7 +6,10 @@ import {
   PASSENGER_COACHES as coachIds,
   PASSENGER_DWELL,
 } from '../simulation/passenger';
-import { PASSENGER_POST, POST_CARGO } from '../simulation/passenger-post';
+import {
+  PASSENGER_BAGGAGE,
+  BAGGAGE_CARGO,
+} from '../simulation/passenger-baggage';
 
 const passengerTemplate = {
   enabled: true,
@@ -66,7 +69,7 @@ function invalidSchedule(
     !c ||
     !locomotiveAllowed(s.vehicles[p.locomotiveId], 'P') ||
     JSON.stringify(c.vehicleIds) !==
-      JSON.stringify([p.locomotiveId, ...coachIds, PASSENGER_POST])
+      JSON.stringify([p.locomotiveId, PASSENGER_BAGGAGE, ...coachIds])
   );
 }
 
@@ -96,7 +99,11 @@ export function validatePassenger(s: GameState) {
       s.vehicles[id].load !== 3
     )
       throw Error('Ungültiger Personenwagen.');
-  const post = s.vehicles[PASSENGER_POST];
-  if (post.orderId !== null || post.cargo !== POST_CARGO)
-    throw Error('Ungültiger Bahnpostwagen.');
+  const post = s.vehicles[PASSENGER_BAGGAGE];
+  if (
+    post.orderId !== null ||
+    post.cargo !== BAGGAGE_CARGO ||
+    post.facing !== -1
+  )
+    throw Error('Ungültiger Gepäckwagen.');
 }

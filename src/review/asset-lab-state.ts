@@ -1,3 +1,4 @@
+import { pw3Setup, pw3Defaults } from './asset-lab-pw3';
 import { coachCurveSetup } from './asset-lab-coach-curve';
 import {
   compartmentCoachSetup,
@@ -119,6 +120,7 @@ const TRACK_KEY = bedSetup()
       ? 'ironjunction.assetLab.sleepers.v1'
       : null;
 const KEY =
+  (pw3Setup() ? 'ironjunction.assetLab.pw3.v1' : null) ??
   TRACK_KEY ??
   BUILDING_KEY ??
   (bufferStopSetup()
@@ -147,6 +149,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v1'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (pw3Setup()) return pw3Defaults();
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
   if (omkSetup()) return omkDefaults();
   if (g10Setup()) return g10Defaults();

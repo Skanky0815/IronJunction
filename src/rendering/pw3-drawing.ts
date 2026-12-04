@@ -1,0 +1,72 @@
+import { pw3DoorLayers } from './pw3-moving-drawing';
+import { registerPw3Motion, updatePw3Motion } from './pw3-animation';
+import { Container, Text, Matrix } from 'pixi.js';
+import type { MaterialPalette } from './coal-materials';
+import { coachLayer } from './compartment-coach-paint';
+import { placedPw3Parts } from './pw3-model';
+import { omkPalette } from './omk-paint';
+import { point, transform, project } from './modular/assembly';
+import { g10SideProject } from './g10-side-view';
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
+
+export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
+  const car = new Container();
+  const palette = {
+    ...omkPalette(materials),
+    coachPaint: materials.timber ?? materials.sawmillBoard,
+    pw3Roof: materials.roofingFelt ?? materials.stone,
+  };
+  const parts = placedPw3Parts(angle),
+    near = Math.cos(angle) >= 0 ? 1 : 0;
+  const doors = pw3DoorLayers(parts, palette, side);
+  const fixed = parts.filter((p) => !p.id.includes(':sliding-door:'));
+  const loaded = coachLayer(fixed, palette, side);
+  const empty = coachLayer(
+    fixed.filter((p) => !p.id.startsWith('pw3:parcel:')),
+    palette,
+    side,
+  );
+  car.addChild(doors[1 - near], empty, loaded, doors[near]);
+  registerPw3Motion(car, { angle, doors: [doors[near]], loaded, empty });
+  updatePw3Motion(car, { door: 0, loaded: true });
+  if (Math.abs(Math.cos(angle)) > 0.12) car.addChild(lettering(angle, side));
+  car.label = 'vehicle:pw3:lab-draft';
+  return car;
+}
+function lettering(angle: number, side: boolean) {
+  const face = Math.cos(angle) >= 0 ? 1 : -1;
+  const p = transform(
+    point(2.12, wagonDepthY(face * 1.53, WAGON_ART_DEPTH), 2.45),
+    point(),
+    angle,
+  );
+  const q = (side ? g10SideProject : project)(p),
+    k = 0.12 / 32;
+  const text = pw3Text();
+  text.anchor.set(0.5, 1);
+  text.setFromMatrix(
+    new Matrix(
+      face * Math.cos(angle) * k,
+      face * Math.sin(angle) * k,
+      0,
+      k * (side ? 1 : 0.55),
+      q.x,
+      q.y,
+    ),
+  );
+  return text;
+}
+
+function pw3Text() {
+  return new Text({
+    text: 'K.P.E.V.\nEssen 3786\nPw3',
+    resolution: 2,
+    style: {
+      fontFamily: 'Arial',
+      fontSize: 32,
+      fill: 0xe7dcb6,
+      align: 'center',
+      fontWeight: 'bold',
+    },
+  });
+}

@@ -61,6 +61,7 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
 function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(key))
     return { object: { type: 'coach', variant: key } };
+  if (key === 'pw3') return { object: { type: 'pw3', variant: 'model' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
   if (key === 'omk')

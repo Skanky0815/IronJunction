@@ -67,6 +67,7 @@ describe('Kassenbuch', () => {
     ['bc3', '18.300 M', 18300],
     ['c3', '18.700 M', 18700],
     ['d3', '18.700 M', 18700],
+    ['pw3', '15.800 M', 15800],
   ] as const)(
     'offers %s in the coach group and sends the purchase command',
     (key, price, amount) => {
@@ -74,8 +75,10 @@ describe('Kassenbuch', () => {
         <CashbookPanel ctx={ctx} />
       ));
       tab('Beschaffung');
-      const table = screen.getByRole('table', { name: 'Abteilwagen' });
-      expect(within(table).getAllByRole('row')).toHaveLength(6);
+      const table = screen.getByRole('table', {
+        name: 'Personen- und Gepäckwagen',
+      });
+      expect(within(table).getAllByRole('row')).toHaveLength(7);
       const c = wagonClasses.find((c) => c.key === key)!;
       const button = within(table).getByRole('button', {
         name: `${c.mark} · ${c.name} kaufen`,

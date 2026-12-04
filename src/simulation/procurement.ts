@@ -32,7 +32,7 @@ export function offers(): Offer[] {
       .filter(
         (c) =>
           (c.group === 'Güter' && c.goods?.length) ||
-          ['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(c.key),
+          ['ab3', 'b3', 'bc3', 'c3', 'd3', 'pw3'].includes(c.key),
       )
       .map((c) =>
         offer(

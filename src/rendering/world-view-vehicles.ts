@@ -1,3 +1,4 @@
+import { isPw3Vehicle } from './pw3-vehicle';
 import { isCompartmentCoach } from './compartment-coach-vehicle';
 import { isOmkVehicle } from './omk-vehicle-layout';
 import { isG10Vehicle } from './g10-vehicle-layout';
@@ -186,7 +187,12 @@ function placeModel(
   pose: Pose,
   s: GameState,
 ) {
-  if (isG10Vehicle(v) || isOmkVehicle(v) || isCompartmentCoach(v))
+  if (
+    isG10Vehicle(v) ||
+    isOmkVehicle(v) ||
+    isCompartmentCoach(v) ||
+    isPw3Vehicle(v)
+  )
     layer.g10.place(layer.pool, v, selected, pose);
   else if (v.model === 'Preußische G 8.1' && layer.artwork)
     placeG81(layer, v, selected, s);

@@ -46,6 +46,12 @@ export function useSimulation() {
   };
 }
 
+const PASSENGER_PREVIEWS = [
+  'abteilwagen',
+  'abteilwagen-kurve',
+  'pw3',
+  'pw3-kurve',
+];
 function loadPreview(
   w: Worker,
   active: () => boolean,
@@ -57,9 +63,9 @@ function loadPreview(
     ? import('../review/omk-game-setup').then((m) =>
         m.omkGameSetup(setup === 'omk-kurve'),
       )
-    : ['abteilwagen', 'abteilwagen-kurve'].includes(setup ?? '')
+    : PASSENGER_PREVIEWS.includes(setup ?? '')
       ? import('../review/compartment-coach-game-setup').then((m) =>
-          m.compartmentCoachGameSetup(setup === 'abteilwagen-kurve'),
+          m.compartmentCoachGameSetup(setup?.endsWith('-kurve')),
         )
       : setup === 'g10'
         ? import('../review/g10-game-setup').then((m) => m.g10GameSetup())

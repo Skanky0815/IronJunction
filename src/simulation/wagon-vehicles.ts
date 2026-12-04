@@ -22,7 +22,7 @@ function wagonBase(c: WagonClass) {
     kind: c.group === 'Person' ? ('coach' as const) : ('wagon' as const),
     model: c.model,
     load: 0,
-    capacity: c.group === 'Person' ? 0 : c.capacity,
+    capacity: c.capacity,
     cargo: 'Leer',
     condition: 100,
     mileage: 0,

@@ -95,7 +95,7 @@ export function ProcurementPanel(props: Props) {
       {(
         [
           ['Lokomotiven', 'locomotive'],
-          ['Abteilwagen', 'coach'],
+          ['Personen- und Gepäckwagen', 'coach'],
           ['Güterwagen', 'wagon'],
         ] as const
       ).map(([title, kind]) => (

@@ -12,10 +12,10 @@ export function isCompartmentCoach(v: Pick<Vehicle, 'model' | 'kind'>) {
   const key = wagonClass(v.model)?.key;
   return v.kind === 'coach' && key !== undefined && key in COACH_LIVERIES;
 }
-export function coachVehicleBounds(angle: number, length = 12) {
+export function coachVehicleBounds(angle: number, length = 12, height = 4.19) {
   const corners = [-length / 2, length / 2].flatMap((x) =>
     [-1.7, 1.7].flatMap((y) =>
-      [0, 4.19].map((z) =>
+      [0, height].map((z) =>
         project(
           transform(
             point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),
@@ -38,8 +38,9 @@ export function containsCompartmentCoach(
   p: Point,
   padding: number,
   length = 12,
+  height = 4.19,
 ) {
-  const b = coachVehicleBounds(pose.angle, length);
+  const b = coachVehicleBounds(pose.angle, length, height);
   return (
     p.x >= pose.x + b.left - padding &&
     p.x <= pose.x + b.right + padding &&

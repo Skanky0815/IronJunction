@@ -1,3 +1,5 @@
+import { drawLabPw3 } from './asset-lab-pw3';
+import { drawPw3Anchors } from './asset-lab-pw3-anchors';
 import { drawLabBed } from './asset-lab-bed';
 import { drawCoachAnchors } from './asset-lab-coach-anchors';
 import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
@@ -122,6 +124,8 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
   if (!state.anchors && !omkSetup()) return;
+  if (state.anchors && definition(a.kind).object?.type === 'pw3')
+    drawPw3Anchors(view, a);
   if (state.anchors && definition(a.kind).object?.type === 'coach')
     drawCoachAnchors(view, a);
   if (state.anchors && definition(a.kind).object?.type === 'omk')
@@ -364,7 +368,8 @@ function projectedObject(a: LabAsset) {
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 'coach')
+  if (definition(a.kind).object?.type === 'pw3') drawLabPw3(view, a, state);
+  else if (definition(a.kind).object?.type === 'coach')
     drawLabCompartmentCoach(view, a);
   else if (definition(a.kind).object?.type === 'omk')
     drawLabOmk(view, a, state);

@@ -1,3 +1,4 @@
+import { pw3PreviewSpec } from './asset-lab-pw3-preview';
 import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
 import { TONGUE_DURATION } from '../rendering/tracks/tongue-motion';
@@ -41,6 +42,7 @@ export function previewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'pw3') return pw3PreviewSpec();
   if (object?.type === 'omk') return omkPreviewSpec(object.variant);
   if (object?.type === 'g10') return g10PreviewSpec(object.variant);
   if (

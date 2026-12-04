@@ -38,14 +38,14 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
   updateG10Motion(car.children[1] as Container, g10PreviewMotion(asset, state));
   retainNature(view, asset, car);
 }
-export function comparisonTrack(angle: number, side: boolean) {
+export function comparisonTrack(angle: number, side: boolean, halfLength = 6) {
   const g = new Graphics();
   if (side)
     return g
-      .moveTo(-6, 0)
-      .lineTo(6, 0)
+      .moveTo(-halfLength, 0)
+      .lineTo(halfLength, 0)
       .stroke({ color: 0x596153, width: 0.045 });
-  for (let x = -5.8; x <= 5.8; x += 0.65) {
+  for (let x = -halfLength + 0.2; x <= halfLength - 0.2; x += 0.65) {
     const a = transform(point(x, -1.15), point(), angle),
       b = transform(point(x, 1.15), point(), angle);
     g.moveTo(a.x, a.y)
@@ -53,8 +53,8 @@ export function comparisonTrack(angle: number, side: boolean) {
       .stroke({ color: 0x918871, width: 0.16 });
   }
   for (const y of [-0.7175, 0.7175]) {
-    const a = transform(point(-6, y), point(), angle),
-      b = transform(point(6, y), point(), angle);
+    const a = transform(point(-halfLength, y), point(), angle),
+      b = transform(point(halfLength, y), point(), angle);
     g.moveTo(a.x, a.y)
       .lineTo(b.x, b.y)
       .stroke({ color: 0x596153, width: 0.065 });

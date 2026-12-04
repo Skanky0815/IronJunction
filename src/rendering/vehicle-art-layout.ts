@@ -1,3 +1,4 @@
+import { isPw3Vehicle, containsPw3Vehicle } from './pw3-vehicle';
 import {
   isCompartmentCoach,
   containsCompartmentCoach,
@@ -213,6 +214,7 @@ export function containsVehicleArtwork(
   padding: number,
 ): boolean {
   if (pose.offstage) return false;
+  if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
   if (isCompartmentCoach(vehicle))
     return containsCompartmentCoach(pose, point, padding, vehicle.length);
   if (isG10Vehicle(vehicle))
@@ -221,6 +223,15 @@ export function containsVehicleArtwork(
     return containsOmkVehicle(vehicle, pose, point, padding);
   const key = vehicleArtKey(vehicle);
   if (!key) return false;
+  return containsSprite(vehicle, pose, point, padding, key);
+}
+function containsSprite(
+  vehicle: Vehicle,
+  pose: ArtworkPose,
+  point: PixelPoint,
+  padding: number,
+  key: keyof typeof VEHICLE_ART_LAYOUTS,
+) {
   const layout = VEHICLE_ART_LAYOUTS[key];
   const placement = artPlacement(layout, vehicle.length);
   const first = placement.toLocal(layout.frame);
@@ -302,6 +313,7 @@ function isModularWagon(vehicle: Vehicle) {
   return (
     isG10Vehicle(vehicle) ||
     isOmkVehicle(vehicle) ||
-    isCompartmentCoach(vehicle)
+    isCompartmentCoach(vehicle) ||
+    isPw3Vehicle(vehicle)
   );
 }

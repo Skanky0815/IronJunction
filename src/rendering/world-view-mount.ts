@@ -102,19 +102,25 @@ function focusG10Preview(
 ) {
   if (
     !import.meta.env.DEV ||
-    !['g10', 'omk', 'omk-kurve', 'abteilwagen', 'abteilwagen-kurve'].includes(
-      new URLSearchParams(location.search).get('aufstellung') ?? '',
-    )
+    ![
+      'g10',
+      'omk',
+      'omk-kurve',
+      'abteilwagen',
+      'abteilwagen-kurve',
+      'pw3',
+      'pw3-kurve',
+    ].includes(new URLSearchParams(location.search).get('aufstellung') ?? '')
   )
     return;
   const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
-  const coach = setup.startsWith('abteilwagen');
+  const coach = setup.startsWith('abteilwagen') || setup.startsWith('pw3');
   const bent = setup.endsWith('kurve');
   const curve = ctx.network.edges[bent ? 'saw' : coach ? 'g1' : 'g3'].geometry;
-  const p = sample(curve, bent ? (coach ? 10 : 35) : coach ? 320 : 171.5);
+  const p = sample(curve, bent ? (coach ? 10 : 35) : coach ? 314 : 171.5);
   camera.focus(
     p,
-    Math.min(16, (ctx.element.clientWidth - 35) / (coach ? 70 : 40)),
+    Math.min(16, (ctx.element.clientWidth - 35) / (coach ? 82 : 40)),
   );
 }
 

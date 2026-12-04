@@ -60,6 +60,7 @@ function fillFace(
 function textureTint(material?: MaterialKind) {
   if (material === 'wagonInteriorWood') return 0xb9cbd8;
   if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;
+  if (material === 'pw3Roof') return 0xc6cdc9;
   if (material === 'coachRoof') return 0xe7d6b2;
   if (material === 'wagonRoof') return 0x89857b;
   if (material === 'quarryChimney') return 0x7d6a62;
@@ -157,6 +158,11 @@ function paintCoachFinish(
     g.poly(flat).fill({
       color: litColor(face.color, paintedLight(face)),
       alpha: 0.62,
+    });
+  if (face.material === 'pw3Roof' && materials.pw3Roof)
+    g.poly(flat).fill({
+      color: litColor(0xd1d2c3, paintedLight(face)),
+      alpha: 0.68,
     });
   if (face.material === 'coachRoof' && materials.coachRoof)
     g.poly(flat).fill({

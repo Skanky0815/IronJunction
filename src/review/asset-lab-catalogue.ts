@@ -1,3 +1,4 @@
+import { pw3Catalogue } from './asset-lab-pw3';
 import { compartmentCoachCatalogue } from './asset-lab-compartment-coach';
 import { omkCatalogue } from './asset-lab-omk';
 import { g10Catalogue } from './asset-lab-g10';
@@ -20,6 +21,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'pw3'
       | 'coach'
       | 'omk'
       | 'g10'
@@ -49,6 +51,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...pw3Catalogue(),
   ...compartmentCoachCatalogue(),
   ...omkCatalogue(),
   ...g10Catalogue(),

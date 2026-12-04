@@ -140,10 +140,11 @@ it('hält die T11 vollständig am Bahnsteig, fährt weiter und kehrt aus der Geg
   expect(c.offstage).toBe('east');
   expect(c.vehicleIds).toEqual([
     't11-01',
+    'gepaeckwagen-1',
     'personenwagen-1',
     'personenwagen-2',
+    'personenwagen-4',
     'personenwagen-3',
-    'bahnpostwagen-1',
   ]);
   expect(validateSave(s)).toEqual(s);
   noOverlap(s);
