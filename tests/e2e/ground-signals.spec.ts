@@ -4,7 +4,7 @@ import { ready, saveCurrent, loadSaved } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
-test('both forms share the lab, mirror correctly and animate the blade through its settling phase', async ({
+test('both forms share the lab, turn with the travel direction and animate the blade through its settling phase', async ({
   page,
 }) => {
   await page.goto('/asset-lab.html?setup=signals');
@@ -12,11 +12,11 @@ test('both forms share the lab, mirror correctly and animate the blade through i
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-ground-signal-objects',
-    /ground-signal:low:mirrored/,
+    /ground-signal:low:yaw23/,
   );
   await expect(html).toHaveAttribute(
     'data-ground-signal-objects',
-    /ground-signal:mast:normal/,
+    /ground-signal:mast:yaw-23/,
   );
   const selected = page.getByLabel('Platziertes Objekt auswählen', {
     exact: true,
@@ -89,18 +89,18 @@ test('the game uses both forms, picks their real head anchors and restores confi
   }
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpM:ground-signal:low:mirrored/,
+    /SpM:ground-signal:low:yaw-6/,
   );
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpD:ground-signal:low:mirrored/,
+    /SpD:ground-signal:low:yaw1/,
   );
   await saveCurrent(page);
   await page.reload();
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    /SpS:ground-signal:low:normal:halt:settled/,
+    /SpS:ground-signal:low:yaw-40:halt:settled/,
   );
   expect(errors).toEqual([]);
 });
@@ -130,7 +130,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-ground-signals',
-    /SpI:ground-signal:low:mirrored:clear:settled/,
+    /SpI:ground-signal:low:yaw23:clear:settled/,
   );
 });
 
@@ -180,11 +180,11 @@ test('both forms keep their full geometry when shared material textures are unav
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute(
     'data-ground-signal-objects',
-    /ground-signal:low:normal/,
+    /ground-signal:low:yaw-23/,
   );
   await expect(page.locator('html')).toHaveAttribute(
     'data-ground-signal-objects',
-    /ground-signal:mast:mirrored/,
+    /ground-signal:mast:yaw23/,
   );
   expect(blocked).toBeGreaterThan(0);
   expect(errors).toEqual([]);

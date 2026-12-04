@@ -6,12 +6,8 @@ import { distantLayers, distantLayerOrdered } from './distant-signal-parts';
 import { distantFold } from './distant-signal-disc';
 import { DISTANT_CENTER, DISTANT_DISC_Y } from './distant-signal-model';
 
-export function distantHead(yaw: number, mirrored = false) {
-  const p = project(
-    transform(point(0, DISTANT_DISC_Y, DISTANT_CENTER), point(), yaw),
-  );
-  return { x: mirrored ? -p.x : p.x, y: p.y };
-}
+export const distantHead = (yaw: number) =>
+  project(transform(point(0, DISTANT_DISC_Y, DISTANT_CENTER), point(), yaw));
 
 export function distantPolygons(clear: boolean, yaw: number) {
   return distantLayers(distantFold(clear, null)).flatMap((layer) => {

@@ -1,18 +1,14 @@
 import { useMemo } from 'react';
 import { distantPolygons } from '../../rendering/distant-signal-projection';
 
-type Props = { clear: boolean; yaw?: number; mirrored?: boolean };
-export function DistantSignalArtwork({
-  clear,
-  yaw = -Math.PI / 8,
-  mirrored = false,
-}: Props) {
+type Props = { clear: boolean; yaw?: number };
+export function DistantSignalArtwork({ clear, yaw = -Math.PI / 8 }: Props) {
   return (
     <g
-      transform={`translate(82 143) scale(${mirrored ? -44 : 44} 44)`}
+      transform="translate(82 143) scale(44)"
       data-testid="distant-signal-art"
       data-aspect={clear ? 'proceed' : 'halt'}
-      data-mirrored={mirrored}
+      data-yaw={yaw.toFixed(3)}
     >
       <Polygons clear={clear} yaw={yaw} />
     </g>

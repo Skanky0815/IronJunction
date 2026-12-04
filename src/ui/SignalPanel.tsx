@@ -43,10 +43,10 @@ function SignalGraphic({
     return <MainSignalGraphic state={state} signal={signal} aspect={aspect} />;
   if (signal.kind === 'distant') {
     const p = distantSignalPlacement(state.network, signal);
-    return <DistantGraphic clear={clear} yaw={p.yaw} mirrored={p.mirrored} />;
+    return <DistantGraphic clear={clear} yaw={p.yaw} />;
   }
-  const { mirrored } = groundSignalPlacement(state.network, signal);
-  return <GroundGraphic clear={clear} signal={signal} mirrored={mirrored} />;
+  const { yaw } = groundSignalPlacement(state.network, signal);
+  return <GroundGraphic clear={clear} signal={signal} yaw={yaw} />;
 }
 
 function MainSignalGraphic({
@@ -65,8 +65,6 @@ function MainSignalGraphic({
       clear={aspect !== 'halt'}
       aspect={aspect}
       yaw={placement.yaw}
-      wingSide={placement.wingSide}
-      mirrored={placement.mirrored}
     />
   );
 }

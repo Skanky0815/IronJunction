@@ -46,6 +46,7 @@ function paintSwitch(
   const p = switchLanternPlacement(s.network, sw);
   const e = entry(ctx, scene, sw.id, p, sw.hand ? p.handSide : false);
   e.drawable.root.position.set(p.ground.x, p.ground.y);
+  e.drawable.root.zIndex = p.ground.y;
   const visible = onScreen(p.ground, ctx, view),
     changed = e.drawable.root.visible !== visible;
   e.drawable.root.visible = visible;

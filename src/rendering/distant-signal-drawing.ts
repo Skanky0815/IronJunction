@@ -1,17 +1,13 @@
 import { distantLayers, distantLayerOrdered } from './distant-signal-parts';
 import { Container, Graphics } from 'pixi.js';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
-import { turnSignalParts } from './semaphore-model';
+import { signalYawLabel, turnSignalParts } from './semaphore-model';
 import { distantStructure } from './distant-signal-model';
 import { distantFold } from './distant-signal-disc';
 import type { MaterialPalette } from './coal-materials';
 import type { Part } from './modular/assembly';
 
-export function createDistant(
-  yaw: number,
-  mirrored: boolean,
-  materials: MaterialPalette = {},
-) {
+export function createDistant(yaw: number, materials: MaterialPalette = {}) {
   const root = new Container(),
     fixed = distantStructure();
   const graphics = distantLayers(0, fixed).map((parts) => {
@@ -25,18 +21,16 @@ export function createDistant(
     for (const i of [0, 2, 3])
       paintLayer(graphics[i], layers[i], yaw, materials);
   };
-  root.scale.x = mirrored ? -1 : 1;
-  root.label = `distant:${mirrored ? 'mirrored' : 'normal'}`;
+  root.label = `distant:${signalYawLabel(yaw)}`;
   return { root, paint };
 }
 export function createDistantPreview(
   clear: boolean,
   elapsed: number | null,
   yaw: number,
-  mirrored: boolean,
   materials: MaterialPalette,
 ) {
-  const drawing = createDistant(yaw, mirrored, materials);
+  const drawing = createDistant(yaw, materials);
   drawing.paint(distantFold(clear, elapsed));
   drawing.root.label += ':' + (clear ? 'proceed' : 'halt');
   return drawing.root;

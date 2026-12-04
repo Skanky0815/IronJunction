@@ -14,7 +14,6 @@ export function FrontSignalArtwork(s: HandbookSignal) {
       data-testid={frontTestId(s)}
       data-view="front"
       data-arms={arms}
-      data-mirrored="false"
       data-aspect={aspect ?? (clear ? 'proceed' : 'halt')}
     >
       <ArtworkPolygons polygons={polygons} />

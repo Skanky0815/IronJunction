@@ -115,11 +115,10 @@ export function groundSignalFace(
   variant: GroundSignalVariant,
   angle: number,
   yaw: number,
-  mirrored = false,
   front = false,
 ): SignalPolygon[] {
   const z = GROUND_SIGNAL_SPECS[variant].center;
-  const blade = groundSignalBlade(variant, angle, mirrored);
+  const blade = groundSignalBlade(variant, angle);
   return [
     faceCircle(0.3, 0x171f1a, z, yaw, front),
     faceCircle(0.268, 0xeee9d9, z, yaw, front),
@@ -150,11 +149,7 @@ function faceCircle(
     color,
   };
 }
-export function groundSignalBlade(
-  variant: GroundSignalVariant,
-  angle: number,
-  mirrored = false,
-) {
+export function groundSignalBlade(variant: GroundSignalVariant, angle: number) {
   const z = GROUND_SIGNAL_SPECS[variant].center;
   const points = [
     [-0.263, -0.046],
@@ -164,7 +159,7 @@ export function groundSignalBlade(
   ].map(([x, h]) => {
     const a = x * Math.cos(angle) - h * Math.sin(angle),
       b = x * Math.sin(angle) + h * Math.cos(angle);
-    return point(mirrored ? -a : a, 0.147, z + b);
+    return point(a, 0.147, z + b);
   });
   return {
     id: 'blade',
@@ -173,13 +168,9 @@ export function groundSignalBlade(
     shapes: [{ kind: 'surface' as const, points, color: 0x18211b }],
   };
 }
-export function groundSignalHead(
-  variant: GroundSignalVariant,
-  yaw: number,
-  mirrored = false,
-) {
+export function groundSignalHead(variant: GroundSignalVariant, yaw: number) {
   const [x, y] = facePoint(0, GROUND_SIGNAL_SPECS[variant].center, yaw);
-  return { x: mirrored ? -x : x, y };
+  return { x, y };
 }
 function facePoint(x: number, z: number, yaw: number, front = false) {
   if (front) return [x, -z];
@@ -190,7 +181,6 @@ export function groundSignalPolygons(
   variant: GroundSignalVariant,
   angle: number,
   yaw = -Math.PI / 8,
-  mirrored = false,
 ): SignalPolygon[] {
   return [
     ...assemblyFaces(groundSignalParts(variant, yaw)).map((f) => ({
@@ -201,7 +191,7 @@ export function groundSignalPolygons(
       color: litColor(f.color, f.light),
       alpha: f.alpha,
     })),
-    ...groundSignalFace(variant, angle, yaw, mirrored),
+    ...groundSignalFace(variant, angle, yaw),
   ];
 }
 

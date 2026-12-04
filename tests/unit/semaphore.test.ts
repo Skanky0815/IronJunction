@@ -27,40 +27,17 @@ import { createWorld } from '../../src/simulation/world';
 import { groundSignalPlacement } from '../../src/rendering/signal-placement';
 import * as signalling from '../../src/simulation/signalling';
 import type { SignalDrawing } from '../../src/rendering/ground-signal-scene';
-it('richtet die Signalfront wie Rangiersignale aus und hält waagerechte und angehobene Flügel auf der Gleisaußenseite', () => {
+it('richtet Hauptsignale wie Rangiersignale aus und zeigt den Flügel von vorn gesehen rechts, also auf der Gleisaußenseite', () => {
   const n = createWorld().network;
   for (const signal of n.signals.filter((s) => s.kind === 'semaphore')) {
     const p = mainSignalPlacement(n, signal);
-    const ground = groundSignalPlacement(n, signal);
-    expect(p.yaw).toBe(ground.yaw);
-    if (Math.cos(p.ground.angle) * signal.position.direction > 0)
-      expect(p.mirrored).toBe(true);
+    expect(p.yaw).toBe(groundSignalPlacement(n, signal).yaw);
     for (const angle of [0, Math.PI / 4]) {
-      const parts = turnSignalParts(
-        semaphoreMovingParts([angle]),
-        p.yaw,
-        p.wingSide,
-      );
+      const parts = turnSignalParts(semaphoreMovingParts([angle]), p.yaw);
       const pivot = assemblyAnchor(parts, 'arm-1', 'pivot')!;
       const tip = assemblyAnchor(parts, 'arm-1', 'tip')!;
-      const dx = (tip.x - pivot.x) * (p.mirrored ? -1 : 1),
-        dy = tip.y - pivot.y;
-      const outside =
-        signal.position.direction *
-        (-Math.sin(p.ground.angle) * dx + Math.cos(p.ground.angle) * dy);
-      expect(outside, signal.id).toBeGreaterThan(0);
+      expect(tip.x - pivot.x, signal.id).toBeGreaterThan(0);
     }
-  }
-});
-it('zeigt Bkw1 auf der umgekehrt angelegten Weststrecke wie A mit dem Flügel nach Osten', () => {
-  const n = createWorld().network;
-  for (const id of ['A', 'Bkw1', 'V']) {
-    const signal = n.signals.find((s) => s.id === id)!;
-    const p = mainSignalPlacement(n, signal);
-    const parts = turnSignalParts(semaphoreMovingParts([0]), p.yaw, p.wingSide);
-    const pivot = assemblyAnchor(parts, 'arm-1', 'pivot')!;
-    const tip = assemblyAnchor(parts, 'arm-1', 'tip')!;
-    expect((tip.x - pivot.x) * (p.mirrored ? -1 : 1), id).toBeGreaterThan(0);
   }
 });
 it('keeps the approved metric mast height, tapered white cap and shared pivots for both forms and directions', () => {
@@ -143,7 +120,7 @@ it('uses the exact projected main signal pivot for selection on all map directio
   const { network } = createWorld();
   for (const signal of network.signals.filter((s) => s.kind === 'semaphore')) {
     const p = mainSignalPlacement(network, signal),
-      head = semaphoreHead(p.yaw, p.mirrored);
+      head = semaphoreHead(p.yaw);
     expect(signalHeadPoint(network, signal)).toEqual({
       x: p.ground.x + head.x,
       y: p.ground.y + head.y,

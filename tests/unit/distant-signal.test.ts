@@ -70,7 +70,7 @@ describe('abgenommenes Formvorsignal', () => {
     const n = createWorld().network;
     for (const signal of n.signals.filter((s) => s.kind === 'distant')) {
       const p = distantSignalPlacement(n, signal);
-      const face = distantHead(p.yaw, p.mirrored);
+      const face = distantHead(p.yaw);
       const travelX = Math.cos(p.ground.angle) * signal.position.direction;
       expect(face.x * travelX, signal.id).toBeLessThan(0);
     }
@@ -79,7 +79,7 @@ describe('abgenommenes Formvorsignal', () => {
     const n = createWorld().network;
     for (const signal of n.signals.filter((s) => s.kind === 'distant')) {
       const p = distantSignalPlacement(n, signal),
-        head = distantHead(p.yaw, p.mirrored);
+        head = distantHead(p.yaw);
       expect(signalHeadPoint(n, signal)).toEqual({
         x: p.ground.x + head.x,
         y: p.ground.y + head.y,

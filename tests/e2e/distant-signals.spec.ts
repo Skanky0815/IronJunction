@@ -15,11 +15,11 @@ test('approved distant signals share the lab and finish the folding animation', 
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:normal:halt/,
+    /distant:yaw-23:halt/,
   );
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:mirrored:proceed/,
+    /distant:yaw23:proceed/,
   );
   await page.locator('#placed-assets').selectOption('V02');
   await page.locator('#preview-state').selectOption('proceed');
@@ -29,7 +29,7 @@ test('approved distant signals share the lab and finish the folding animation', 
   ).toBeVisible();
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:normal:proceed/,
+    /distant:yaw23:proceed/,
   );
 });
 
@@ -47,7 +47,7 @@ test('map and inspector use the approved signals with shared picking anchors and
     network = createWorld().network;
   await expect(map).toHaveAttribute(
     'data-distant-signals',
-    /Vn:distant:normal:halt:settled/,
+    /Vn:distant:yaw-23:halt:settled/,
   );
   for (const id of ['Vn', 'Vbkw2']) {
     const signal = network.signals.find((s) => s.id === id)!;
@@ -62,8 +62,8 @@ test('map and inspector use the approved signals with shared picking anchors and
       page.getByRole('heading', { name: 'Formvorsignal ' + id, exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('distant-signal-art')).toHaveAttribute(
-      'data-mirrored',
-      String(distantSignalPlacement(network, signal).mirrored),
+      'data-yaw',
+      distantSignalPlacement(network, signal).yaw.toFixed(3),
     );
   }
   await saveCurrent(page);
@@ -71,7 +71,7 @@ test('map and inspector use the approved signals with shared picking anchors and
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-distant-signals',
-    /Vn:distant:normal:halt:settled/,
+    /Vn:distant:yaw-23:halt:settled/,
   );
   expect(errors).toEqual([]);
 });

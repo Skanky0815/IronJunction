@@ -63,24 +63,23 @@ for (const variant of ['low', 'mast'] as const)
     });
     it('projects the aperture and rotating blade in the same vertical plane as the housing', () => {
       const z = GROUND_SIGNAL_SPECS[variant].center;
-      for (const yaw of [-Math.PI / 3, -Math.PI / 8, 0, Math.PI / 3])
-        for (const mirrored of [false, true]) {
-          const projected = (x: number, height: number) => {
-            const p = project(transform(point(x, 0.147, height), point(), yaw));
-            return [p.x, p.y];
-          };
-          for (const angle of [0, GROUND_SIGNAL_CLEAR, 0.3]) {
-            const face = groundSignalFace(variant, angle, yaw, mirrored);
-            expect(face[0].points.slice(0, 2)).toEqual(projected(0.3, z));
-            expect(face[0].points[24]).toBeCloseTo(projected(0, z + 0.3)[0]);
-            expect(face[0].points[25]).toBeCloseTo(projected(0, z + 0.3)[1]);
-            const a = -0.263 * Math.cos(angle) + 0.046 * Math.sin(angle);
-            const h = -0.263 * Math.sin(angle) - 0.046 * Math.cos(angle);
-            const expected = projected(mirrored ? -a : a, z + h);
-            expect(face[2].points[0]).toBeCloseTo(expected[0]);
-            expect(face[2].points[1]).toBeCloseTo(expected[1]);
-          }
+      for (const yaw of [-Math.PI / 3, -Math.PI / 8, 0, Math.PI / 3]) {
+        const projected = (x: number, height: number) => {
+          const p = project(transform(point(x, 0.147, height), point(), yaw));
+          return [p.x, p.y];
+        };
+        for (const angle of [0, GROUND_SIGNAL_CLEAR, 0.3]) {
+          const face = groundSignalFace(variant, angle, yaw);
+          expect(face[0].points.slice(0, 2)).toEqual(projected(0.3, z));
+          expect(face[0].points[24]).toBeCloseTo(projected(0, z + 0.3)[0]);
+          expect(face[0].points[25]).toBeCloseTo(projected(0, z + 0.3)[1]);
+          const a = -0.263 * Math.cos(angle) + 0.046 * Math.sin(angle);
+          const h = -0.263 * Math.sin(angle) - 0.046 * Math.cos(angle);
+          const expected = projected(a, z + h);
+          expect(face[2].points[0]).toBeCloseTo(expected[0]);
+          expect(face[2].points[1]).toBeCloseTo(expected[1]);
         }
+      }
     });
   });
 it('settles exactly, wobbles only slightly, and carries a reversal continuously from the current blade angle', () => {
@@ -162,7 +161,7 @@ it('uses the exact projected lamp anchor for picking in either direction and on 
     (s) => s.kind === 'ground',
   )) {
     const p = groundSignalPlacement(state.network, signal);
-    const head = groundSignalHead(p.variant, p.yaw, p.mirrored);
+    const head = groundSignalHead(p.variant, p.yaw);
     const pick = signalHeadPoint(state.network, signal);
     expect(pick).toEqual({ x: p.ground.x + head.x, y: p.ground.y + head.y });
   }
@@ -185,24 +184,6 @@ it('places ground signal feet at the ballast edge on either side while keeping t
       ).toBeCloseTo(offset * direction);
       expect(groundSignalPlacement(network, placed).ground).toEqual(p);
     }
-});
-
-it('mirrors dwarf signals at southern turnout branches while retaining the northern branch and mast orientations', () => {
-  const { network } = createWorld();
-  for (const id of ['SpD', 'SpM', 'SpS', 'SpI']) {
-    const signal = network.signals.find((s) => s.id === id)!;
-    const placement = groundSignalPlacement(network, signal);
-    expect(placement.mirrored).toBe(id !== 'SpS');
-    const opposite = {
-      ...signal,
-      position: { ...signal.position, direction: 1 as const },
-    };
-    expect(groundSignalPlacement(network, opposite).mirrored).toBe(
-      signal.position.direction === 1
-        ? placement.mirrored
-        : !placement.mirrored,
-    );
-  }
 });
 
 it('shows linked shunting signals one metre before their main signal without changing operational positions', () => {

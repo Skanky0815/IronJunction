@@ -25,7 +25,7 @@ import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
 import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
-import { boardDisplayYaw } from '../rendering/static-board-model';
+import { signalDisplayYaw } from '../rendering/signal-placement';
 import { createPlatformObject } from '../rendering/platform-drawing';
 import type { PlatformKind } from '../rendering/platform-model';
 import { point } from '../rendering/modular/assembly';
@@ -274,8 +274,7 @@ function drawGroundPreview(
     variant === 'groundLow' ? 'low' : 'mast',
     preview.value !== 'halt',
     preview.elapsed,
-    boardDisplayYaw(angle),
-    Math.cos(angle) >= 0,
+    signalDisplayYaw(angle),
     view.coalMaterials,
   );
   car.label = drawing.label;
@@ -344,8 +343,7 @@ function drawSemaphoreDraft(
       ? preview.value
       : 'halt',
     preview.elapsed,
-    boardDisplayYaw(angle),
-    Math.cos(angle) >= 0,
+    signalDisplayYaw(angle),
     view.coalMaterials,
   );
   car.label = drawing.label;
@@ -361,8 +359,7 @@ function drawDistantDraft(
   const drawing = createDistantPreview(
     preview.value !== 'halt',
     preview.elapsed,
-    boardDisplayYaw(angle),
-    Math.cos(angle) >= 0,
+    signalDisplayYaw(angle),
     view.coalMaterials,
   );
   car.label = drawing.label;

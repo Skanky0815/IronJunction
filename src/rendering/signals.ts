@@ -48,7 +48,6 @@ export function createSignalPreview(
       aspect,
       transition?.progress ?? null,
       -Math.PI / 8,
-      false,
       {},
     );
   if (signal.kind === 'ground')
@@ -61,7 +60,6 @@ export function createSignalPreview(
     aspect !== 'halt',
     transition?.progress ?? null,
     -Math.PI / 8,
-    false,
     {},
   );
 }

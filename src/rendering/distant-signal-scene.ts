@@ -53,6 +53,7 @@ function paintDistant(
   const changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
   cached.graphic.position.set(p.x, p.y);
+  cached.graphic.zIndex = p.y;
   const distant = cached.distant!;
   advanceDistant(
     distant.motion,
@@ -75,11 +76,7 @@ function distantEntry(
 ): SignalGraphic {
   let cached = drawing.get(id);
   if (!cached) {
-    const drawable = createDistant(
-      placement.yaw,
-      placement.mirrored,
-      options.materials,
-    );
+    const drawable = createDistant(placement.yaw, options.materials);
     cached = {
       graphic: new Graphics(),
       angles: [],

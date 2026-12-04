@@ -61,7 +61,7 @@ function newSceneLayers(): SceneLayers {
     wireHighlights: new Graphics(),
     dynamic: new Container(),
     labels: new Container(),
-    signalLayer: new Container(),
+    signalLayer: new Container({ sortableChildren: true }),
     signalDrawing: new Map() as SignalDrawing,
   };
 }

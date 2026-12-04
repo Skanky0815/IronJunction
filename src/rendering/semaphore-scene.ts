@@ -56,6 +56,7 @@ function paintSemaphore(
   options: SignalOptions,
 ) {
   cached.graphic.position.set(p.x, p.y);
+  cached.graphic.zIndex = p.y;
   const visible = onScreen(p, options),
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
@@ -80,16 +81,14 @@ function semaphoreEntry(
   aspect: 'halt' | 'proceed' | 'diverging',
   options: SignalOptions,
 ): SignalGraphic {
-  const key = `${placement.arms}/${placement.yaw}/${placement.mirrored}/${placement.wingSide}`;
+  const key = `${placement.arms}/${placement.yaw}`;
   let cached = semaphoreCache(drawing, signal.id, key);
   if (!cached) {
     const drawable = createSemaphore(
       placement.arms,
       placement.yaw,
-      placement.mirrored,
       options.materials,
       signal.id,
-      placement.wingSide,
     );
     cached = {
       graphic: new Graphics(),

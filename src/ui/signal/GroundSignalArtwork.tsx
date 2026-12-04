@@ -9,20 +9,20 @@ type Props = {
   clear: boolean;
   variant?: GroundSignalVariant;
   signal?: Signal;
-  mirrored?: boolean;
+  yaw?: number;
 };
 export function GroundSignalArtwork({
   clear,
   variant = 'mast',
   signal,
-  mirrored,
+  yaw = -Math.PI / 8,
 }: Props) {
   const kind = signal ? groundSignalVariant(signal) : variant;
   return (
     <GroundView
       variant={kind}
       clear={clear}
-      mirrored={mirrored ?? signal?.position.direction === 1}
+      yaw={yaw}
       id={signal?.id ?? 'Hs'}
     />
   );
@@ -30,25 +30,20 @@ export function GroundSignalArtwork({
 type ViewProps = {
   variant: GroundSignalVariant;
   clear: boolean;
-  mirrored: boolean;
+  yaw: number;
   id: string;
 };
-function GroundView({ variant, clear, mirrored, id }: ViewProps) {
+function GroundView({ variant, clear, yaw, id }: ViewProps) {
   const scale = variant === 'low' ? 125 : 45;
-  const polygons = groundSignalPolygons(
-    variant,
-    clear ? Math.PI / 4 : 0,
-    -Math.PI / 8,
-    mirrored,
-  );
+  const polygons = groundSignalPolygons(variant, clear ? Math.PI / 4 : 0, yaw);
   return (
     <g
-      transform={`translate(82 143) scale(${mirrored ? -scale : scale} ${scale})`}
+      transform={`translate(82 143) scale(${scale})`}
       data-testid={`ground-art-${variant}`}
-      data-mirrored={mirrored}
+      data-yaw={yaw.toFixed(3)}
     >
       <SignalPolygons polygons={polygons} />
-      <SignalNumber variant={variant} mirrored={mirrored} id={id} />
+      <SignalNumber variant={variant} yaw={yaw} id={id} />
     </g>
   );
 }
@@ -70,13 +65,12 @@ function SignalPolygons({
     </>
   );
 }
-function SignalNumber({ variant, mirrored, id }: Omit<ViewProps, 'clear'>) {
-  const number = groundSignalNumberAnchor(variant, -Math.PI / 8);
+function SignalNumber({ variant, yaw, id }: Omit<ViewProps, 'clear'>) {
+  const number = groundSignalNumberAnchor(variant, yaw);
   return (
     <text
-      x={mirrored ? -number.x : number.x}
+      x={number.x}
       y={number.y}
-      transform={mirrored ? 'scale(-1 1)' : undefined}
       fontSize="0.09"
       textAnchor="middle"
       dominantBaseline="central"

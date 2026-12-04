@@ -7,10 +7,9 @@ export function createGroundSignalPreview(
   clear: boolean,
   elapsed: number | null = null,
   yaw = -Math.PI / 8,
-  mirrored = false,
   materials: MaterialPalette = {},
 ) {
-  const drawing = createGroundSignal(variant, yaw, mirrored, materials);
+  const drawing = createGroundSignal(variant, yaw, materials);
   const target = clear ? GROUND_SIGNAL_CLEAR : 0;
   const angle =
     elapsed === null

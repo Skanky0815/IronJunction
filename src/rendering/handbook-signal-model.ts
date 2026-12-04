@@ -30,7 +30,7 @@ export function handbookSignalPolygons(s: HandbookSignal) {
   const variant = s.variant ?? 'mast';
   return [
     ...frontLayers([groundSignalAssembly(variant).parts]),
-    ...groundSignalFace(variant, s.clear ? Math.PI / 4 : 0, 0, false, true),
+    ...groundSignalFace(variant, s.clear ? Math.PI / 4 : 0, 0, true),
   ];
 }
 function frontLayers(layers: Part[][]) {

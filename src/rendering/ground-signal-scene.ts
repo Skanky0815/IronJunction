@@ -73,6 +73,7 @@ function paintGround(
 ) {
   const ground = cached.ground!;
   cached.graphic.position.set(p.x, p.y);
+  cached.graphic.zIndex = p.y;
   const visible = onScreen(p, options),
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
@@ -101,7 +102,6 @@ function groundEntry(
     const drawable = createGroundSignal(
       placement.variant,
       placement.yaw,
-      placement.mirrored,
       options.materials,
       signal.id,
     );

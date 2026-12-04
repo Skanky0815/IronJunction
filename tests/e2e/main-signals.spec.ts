@@ -11,11 +11,11 @@ test('approved main signals share the lab with both directions and the delayed t
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-main-signal-objects',
-    /semaphore:1:normal:halt/,
+    /semaphore:1:yaw-23:halt/,
   );
   await expect(html).toHaveAttribute(
     'data-main-signal-objects',
-    /semaphore:2:mirrored:diverging/,
+    /semaphore:2:yaw23:diverging/,
   );
   await page
     .getByLabel('Platziertes Objekt auswählen', { exact: true })
@@ -41,13 +41,13 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
     network = createWorld().network;
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /A:semaphore:2:mirrored:halt:settled/,
+    /A:semaphore:2:yaw23:halt:settled/,
   );
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /N:semaphore:1:normal:halt:settled/,
+    /N:semaphore:1:yaw-23:halt:settled/,
   );
-  for (const id of ['A', 'N']) {
+  for (const id of ['A', 'N', 'Bkw1', 'Bkw2']) {
     const signal = network.signals.find((s) => s.id === id)!,
       p = signalHeadPoint(network, signal);
     await focus(page, p);
@@ -57,7 +57,10 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
       ty = Number(await map.getAttribute('data-camera-y'));
     await page.mouse.click(box.x + tx + p.x * scale, box.y + ty + p.y * scale);
     await expect(
-      page.getByRole('heading', { name: 'Formhauptsignal ' + id, exact: true }),
+      page.getByRole('heading', {
+        name: (id.startsWith('Bk') ? 'Blocksignal ' : 'Formhauptsignal ') + id,
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByTestId('main-signal-art')).toHaveAttribute(
       'data-arms',
@@ -69,7 +72,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
   await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    /A:semaphore:2:mirrored:halt:settled/,
+    /A:semaphore:2:yaw23:halt:settled/,
   );
   expect(errors).toEqual([]);
 });
