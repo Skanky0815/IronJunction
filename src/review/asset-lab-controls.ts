@@ -1,3 +1,4 @@
+import { attachT11MotionLabels } from './asset-lab-t11-motion-labels';
 import { attachT3MotionLabels } from './asset-lab-t3-motion-labels';
 import { g10Setup, g10Zoom } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
@@ -84,6 +85,7 @@ export function attachLabControls(state: LabState, update: () => void) {
   attachLabSelection(state, change, update);
   attachView(state, update);
   attachT3MotionLabels(update);
+  attachT11MotionLabels(update);
   attachActions(state, change);
   attachPreview(state, update);
   attachSwing(state, change, update);

@@ -359,3 +359,7 @@ Der aktuelle T3-Entwurf verwendet den [gemeinsamen Baukasten](art/T3_BAUKASTEN.m
 ## Südliches Bahnsteiggleis und Kreuzungsfahrplan
 
 Der Inselbahnsteig mit 8 m Gleisabstand, den Rechts-/Gegenweichen hinter den Bahnhofseinfahrten und den Halten zweier Personenzüge gegen 10:20 und 16:20 Uhr gehört zum fiktiven Spielbahnhof Falkenried. Gleisnummern, Zugnummern P 1901/P 1903 und Wartebindungen sind Spielplanung, kein rekonstruierter historischer Fahrplan. Haupt- und Sperrsignale verwenden die vorhandenen, dokumentierten Bauformen und Betriebsvereinfachungen. Geometrie, Bahnsteigbreite und Halttafelstandorte dienen dem maßstäblichen Zusammenspiel vorhandener Assets und sind kein Nachweis einer konkreten preußischen Bahnhofsnorm.
+
+## T11-Baukastenentwurf
+
+Der [T11-Entwurf im gemeinsamen Lab](art/T11_BAUKASTEN.md) orientiert sich an der preußischen BRAWA-Referenz 7502 und den ergänzenden Nutzerfotos. Achsfolge und Hauptmaße folgen der recherchierten Bauartübersicht; Detailmaße und sichtbare Gelenkstellungen bleiben vorläufig. Er besitzt eigene Vorlauf-, Kuppelrad-, Zylinder-, Heusinger-, Wasser- und Kohlenkastenbauteile. Die T3-Konstruktion wird nicht gestreckt. Der animierte Lab-Entwurf zeigt vorläufige Fahrwerkskinematik und Wasser-, Kohle- sowie Sanddeckel. Die modulare T11 ersetzt lokal die Spielgrafik und die Seitenansichten; neue Wasser- und Kohleanker folgen den sichtbaren Öffnungen. Maße und Gelenkstellungen bleiben vorläufig. Tests und Veröffentlichung stehen für den Abschluss aus.

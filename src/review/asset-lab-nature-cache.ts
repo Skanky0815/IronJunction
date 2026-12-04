@@ -74,7 +74,7 @@ export function retainNature(
   if (d.category !== 'nature' && !building) return;
   if (
     building &&
-    !['t3', 'pw3', 'g10', 'omk', 'coach'].includes(d.object?.type ?? '')
+    !['t11', 't3', 'pw3', 'g10', 'omk', 'coach'].includes(d.object?.type ?? '')
   )
     drawing.cacheAsTexture({ resolution: 64, antialias: true });
   if (d.object?.variant.endsWith('-model')) {
@@ -107,6 +107,7 @@ export function raiseNatureForeground(view: LabView, id: string) {
 
 function cacheableModel(type?: string) {
   return [
+    't11',
     't3',
     'pw3',
     'coach',

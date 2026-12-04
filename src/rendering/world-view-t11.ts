@@ -1,0 +1,91 @@
+import { gpuActive } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
+import { Graphics } from 'pixi.js';
+import type { Container } from 'pixi.js';
+import type { GameState, Vehicle } from '../shared/types';
+import type { MaterialPalette } from './coal-materials';
+import type { DisplayPool } from './display-pool';
+import type { ArtworkPose } from './vehicle-art-layout';
+import { createT11 } from './t11-drawing';
+import { updateT11Animation } from './t11-animation';
+import { t11VehicleBounds } from './t11-vehicle';
+import { g10Direction } from './g10-vehicle-layout';
+import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import { initialT11Motion, t11GameMotion } from './t11-game-motion';
+import type { T11GameMotion } from './t11-game-motion';
+type Entry = { object: Container; motion: T11GameMotion; key: string };
+export function createWorldT11(materials: MaterialPalette) {
+  const entries = new Map<string, Entry>();
+  return {
+    place(
+      pool: DisplayPool<Container>,
+      v: Vehicle,
+      selected: boolean,
+      pose: ArtworkPose,
+    ) {
+      const gpu = gpuActive(),
+        angle = gpu ? 0 : g10Direction(pose.angle),
+        object = pool.take(v.id, `t11:${angle}`, () => {
+          const object = createT11(materials, angle),
+            motion = entries.get(v.id)?.motion ?? initialT11Motion(v);
+          object.addChild(selection(angle));
+          entries.set(v.id, { object, motion, key: '' });
+          return object;
+        });
+      object.position.set(pose.x, pose.y);
+      if (gpu)
+        turnObject(object, pose.angle, {
+          label: 't11-selection',
+          draw: selection,
+        });
+      object.getChildByLabel('t11-selection')!.visible = selected;
+    },
+    update: (s: GameState) => animate(entries, s),
+  };
+}
+function animate(entries: Map<string, Entry>, s: GameState) {
+  let changed = false;
+  for (const [id, e] of entries) {
+    const v = s.vehicles[id];
+    if (e.object.destroyed || !v) {
+      entries.delete(id);
+      continue;
+    }
+    changed = advance(e, v, s) || changed;
+  }
+
+  return changed;
+}
+function advance(e: Entry, v: Vehicle, s: GameState) {
+  const m = t11GameMotion(e.motion, v, s);
+  const settled =
+    (s.paused || !m.speed) &&
+    m.water === e.motion.water &&
+    m.coal === e.motion.coal;
+  e.motion = m;
+  const key = [Math.round((m.phase * 180) / Math.PI), m.coal, m.water].join(
+    ':',
+  );
+  const changed = key !== e.key;
+  e.key = key;
+  updateT11Animation(
+    e.object,
+    { rotation: m.phase, coal: m.coal, water: m.water, sand: 0 },
+    settled,
+  );
+  return changed;
+}
+function selection(angle: number) {
+  const b = t11VehicleBounds(angle),
+    marker = new Graphics()
+      .roundRect(
+        b.left - 0.1,
+        b.top - 0.1,
+        b.right - b.left + 0.2,
+        b.bottom - b.top + 0.2,
+        0.15,
+      )
+      .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
+  marker.label = 't11-selection';
+  return marker;
+}

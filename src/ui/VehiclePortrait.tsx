@@ -1,3 +1,5 @@
+import { T11Portrait } from './T11Portrait';
+import { isT11Vehicle } from '../rendering/t11-vehicle';
 import { T3Portrait } from './T3Portrait';
 import { isT3Vehicle } from '../rendering/t3-vehicle';
 import { Pw3Portrait } from './Pw3Portrait';
@@ -95,6 +97,7 @@ function PortraitImage({
   failedSource,
   onError,
 }: PortraitImageProps) {
+  if (isT11Vehicle(vehicle)) return <T11Portrait />;
   return isT3Vehicle(vehicle) ? (
     <T3Portrait />
   ) : isPw3Vehicle(vehicle) ? (

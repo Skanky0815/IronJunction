@@ -1,3 +1,4 @@
+import { t11Setup, t11Zoom, describeT11 } from './asset-lab-t11';
 import { t3Setup, t3Zoom, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
@@ -50,6 +51,7 @@ async function start() {
   describeCompartmentCoach();
   describePw3();
   describeT3();
+  describeT11();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -103,6 +105,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (t11Setup()) return t11Zoom();
   if (t3Setup()) return t3Zoom();
   if (pw3Setup()) return pw3Zoom();
   if (compartmentCoachSetup()) return compartmentCoachZoom();
@@ -129,6 +132,7 @@ function labZoom() {
 }
 function initialSnap() {
   return ![
+    t11Setup,
     t3Setup,
     pw3Setup,
     compartmentCoachSetup,
@@ -217,6 +221,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !t11Setup() &&
     !t3Setup() &&
     !pw3Setup() &&
     !omkSetup() &&
@@ -251,6 +256,7 @@ function turnoutZoom() {
 
 function initialAnchors() {
   return (
+    !t11Setup() &&
     !t3Setup() &&
     !pw3Setup() &&
     !compartmentCoachSetup() &&

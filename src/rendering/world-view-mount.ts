@@ -116,19 +116,16 @@ function focusG10Preview(
 ) {
   if (
     !import.meta.env.DEV ||
-    ![
-      'g10',
-      'omk',
-      'omk-kurve',
-      'abteilwagen',
-      'abteilwagen-kurve',
-      'pw3',
-      'pw3-kurve',
-    ].includes(new URLSearchParams(location.search).get('aufstellung') ?? '')
+    !isVehiclePreview(
+      new URLSearchParams(location.search).get('aufstellung') ?? '',
+    )
   )
     return;
   const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
-  const coach = setup.startsWith('abteilwagen') || setup.startsWith('pw3');
+  const coach =
+    setup.startsWith('abteilwagen') ||
+    setup.startsWith('pw3') ||
+    setup.startsWith('t11');
   const bent = setup.endsWith('kurve');
   const curve = ctx.network.edges[bent ? 'saw' : coach ? 'g1' : 'g3'].geometry;
   const p = sample(curve, bent ? (coach ? 10 : 35) : coach ? 314 : 171.5);
@@ -151,4 +148,18 @@ function addRailMarkers(ctx: WorldContext) {
     ctx.layers.world.getChildIndex(ctx.layers.dynamic),
   );
   ctx.element.dataset.clearanceMarkerCount = String(markers.children.length);
+}
+
+function isVehiclePreview(setup: string) {
+  return [
+    't11',
+    't11-kurve',
+    'g10',
+    'omk',
+    'omk-kurve',
+    'abteilwagen',
+    'abteilwagen-kurve',
+    'pw3',
+    'pw3-kurve',
+  ].includes(setup);
 }

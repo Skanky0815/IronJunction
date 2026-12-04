@@ -1,3 +1,4 @@
+import { t11Setup } from './asset-lab-t11';
 import { t3Setup } from './asset-lab-t3';
 import { pw3Setup } from './asset-lab-pw3';
 import { compartmentCoachSetup } from './asset-lab-compartment-coach';
@@ -36,6 +37,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    t11Setup() ||
     t3Setup() ||
     pw3Setup() ||
     compartmentCoachSetup() ||

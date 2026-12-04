@@ -76,6 +76,10 @@ function loadPreview(
 }
 
 function gamePreview(setup: string | null) {
+  if (['t11', 't11-kurve'].includes(setup ?? ''))
+    return import('../review/t11-game-setup').then((m) =>
+      m.t11GameSetup(setup === 't11-kurve'),
+    );
   return ['omk', 'omk-kurve'].includes(setup ?? '')
     ? import('../review/omk-game-setup').then((m) =>
         m.omkGameSetup(setup === 'omk-kurve'),

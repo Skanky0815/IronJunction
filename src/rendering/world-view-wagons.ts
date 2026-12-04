@@ -1,3 +1,6 @@
+import type { GameState } from '../shared/types';
+import { createWorldT11 } from './world-view-t11';
+import { isT11Vehicle } from './t11-vehicle';
 import { createWorldT3 } from './world-view-t3';
 import { isT3Vehicle } from './t3-vehicle';
 import { createWorldPw3 } from './world-view-pw3';
@@ -14,26 +17,46 @@ export function createWorldWagons(materials: MaterialPalette) {
     omk = createWorldOmk(materials),
     coach = createWorldCompartmentCoaches(materials),
     pw3 = createWorldPw3(materials),
-    t3 = createWorldT3(materials);
+    t3 = createWorldT3(materials),
+    t11 = createWorldT11(materials);
+  const models = wagonModels(t11, t3, pw3, coach, omk);
   return {
     place: ((pool, v, selected, pose) =>
-      (isT3Vehicle(v)
-        ? t3
-        : isPw3Vehicle(v)
-          ? pw3
-          : isCompartmentCoach(v)
-            ? coach
-            : isOmkVehicle(v)
-              ? omk
-              : g10
-      ).place(pool, v, selected, pose)) as typeof g10.place,
-    update: ((s, seconds) => {
-      const covered = g10.update(s, seconds),
-        open = omk.update(s),
-        baggage = pw3.update(s, seconds),
-        locomotive = t3.update(s),
-        passenger = coach.update(s);
-      return covered || open || baggage || locomotive || passenger;
-    }) as typeof g10.update,
+      (models.find(([matches]) => matches(v))?.[1] ?? g10).place(
+        pool,
+        v,
+        selected,
+        pose,
+      )) as typeof g10.place,
+    update: ((s, seconds) =>
+      updateModels(
+        [g10, omk, pw3, t3, coach, t11],
+        s,
+        seconds,
+      )) as typeof g10.update,
   };
+}
+
+function wagonModels(
+  t11: ReturnType<typeof createWorldT11>,
+  t3: ReturnType<typeof createWorldT3>,
+  pw3: ReturnType<typeof createWorldPw3>,
+  coach: ReturnType<typeof createWorldCompartmentCoaches>,
+  omk: ReturnType<typeof createWorldOmk>,
+) {
+  return [
+    [isT11Vehicle, t11],
+    [isT3Vehicle, t3],
+    [isPw3Vehicle, pw3],
+    [isCompartmentCoach, coach],
+    [isOmkVehicle, omk],
+  ] as const;
+}
+
+function updateModels(
+  models: { update: (s: GameState, seconds: number) => boolean }[],
+  s: GameState,
+  seconds: number,
+) {
+  return models.map((model) => model.update(s, seconds)).some(Boolean);
 }

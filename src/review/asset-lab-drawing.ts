@@ -1,3 +1,4 @@
+import { drawLabT11 } from './asset-lab-t11';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
 import { drawLabT3 } from './asset-lab-t3';
 import { drawLabPw3 } from './asset-lab-pw3';
@@ -138,7 +139,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   else if (
     state.anchors &&
     isRailVehicle(a.kind) &&
-    definition(a.kind).object?.type !== 't3'
+    !['t3', 't11'].includes(definition(a.kind).object?.type ?? '')
   ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);
@@ -378,7 +379,8 @@ function projectedObject(a: LabAsset) {
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
+  if (definition(a.kind).object?.type === 't11') drawLabT11(view, a, state);
+  else if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
   else if (definition(a.kind).object?.type === 'pw3')
     drawLabPw3(view, a, state);
   else if (definition(a.kind).object?.type === 'coach')

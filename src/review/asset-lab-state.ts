@@ -1,3 +1,4 @@
+import { t11Setup, t11Defaults } from './asset-lab-t11';
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
 import { T3_GEOMETRY, T3_COAL_INLET } from '../shared/t3-geometry';
 import { t3Setup, t3Defaults } from './asset-lab-t3';
@@ -126,6 +127,7 @@ const TRACK_KEY = wireSetup()
         ? 'ironjunction.assetLab.sleepers.v1'
         : null;
 const KEY =
+  (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
   (t3Setup() ? 'ironjunction.assetLab.t3.v3' : null) ??
   (pw3Setup() ? 'ironjunction.assetLab.pw3.v1' : null) ??
@@ -157,6 +159,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v3'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (t11Setup()) return t11Defaults();
   if (tailSignalSetup()) return tailSignalDefaults();
   if (t3Setup()) return t3Defaults();
   if (pw3Setup()) return pw3Defaults();

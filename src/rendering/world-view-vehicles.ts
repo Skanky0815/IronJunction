@@ -1,3 +1,5 @@
+import { isT11Vehicle } from './t11-vehicle';
+import { drawT11Lamps } from './t11-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
 import { drawT3Lamps } from './t3-game-lamps';
 import { isPw3Vehicle } from './pw3-vehicle';
@@ -138,10 +140,7 @@ export function drawLamps(
     if (pose.offstage || vehicle.kind !== 'locomotive') continue;
     const consist = s.consists.find((c) => c.id === pose.consistId);
     if (!consist) continue;
-    if (isT3Vehicle(vehicle)) {
-      drawT3Lamps(lamps, vehicle, consist.movementMode, pose);
-      continue;
-    }
+    if (drawModularLamps(lamps, vehicle, consist.movementMode, pose)) continue;
     const key = vehicleArtKey(vehicle);
     const offset =
       artwork && key
@@ -194,6 +193,7 @@ function placeModel(
   s: GameState,
 ) {
   if (
+    isT11Vehicle(v) ||
     isT3Vehicle(v) ||
     isG10Vehicle(v) ||
     isOmkVehicle(v) ||
@@ -204,5 +204,11 @@ function placeModel(
   else if (v.model === 'Preußische G 8.1' && layer.artwork)
     placeG81(layer, v, selected, s);
   else return placeVehicle(layer, v, selected, pose);
+  return true;
+}
+
+function drawModularLamps(g: Graphics, v: Vehicle, mode: string, pose: Pose) {
+  if (!isT11Vehicle(v) && !isT3Vehicle(v)) return false;
+  (isT11Vehicle(v) ? drawT11Lamps : drawT3Lamps)(g, v, mode, pose);
   return true;
 }
