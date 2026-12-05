@@ -3,7 +3,7 @@ import { point } from './modular/assembly';
 import { PW } from './pw-spec';
 
 export function pwEndAccess() {
-  const shared = coachRearAccess(PW.iron, -PW.end, PW.paint);
+  const shared = coachRearAccess(PW.iron, -PW.end, PW.paint, PW.step);
   return [-1, 1].map((end) => ({
     ...shared,
     id: end < 0 ? 'pw:front-access' : 'pw:rear-access',

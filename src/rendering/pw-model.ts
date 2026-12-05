@@ -4,7 +4,7 @@ import { pwTaperBody, pwBodyPoint } from './pw-body-taper';
 import { pwLuggage } from './pw-luggage';
 import { pwFittings } from './pw-fittings';
 import { placeAssembly, point, transform } from './modular/assembly';
-import { wagonDepthLayout } from './wagon-depth-layout';
+import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { pwChassis } from './pw-chassis';
 import { pwBody } from './pw-body';
 import { pwDoors } from './pw-doors';
@@ -26,8 +26,8 @@ export function pwParts(door = 0) {
 }
 let closedParts: Part[] | undefined;
 function modelParts(door: number) {
-  if (door !== 0) return wagonDepthLayout(pwParts(door), PW.artDepth);
-  return (closedParts ??= wagonDepthLayout(pwParts(), PW.artDepth));
+  if (door !== 0) return wagonDepthLayout(pwParts(door), WAGON_ART_DEPTH);
+  return (closedParts ??= wagonDepthLayout(pwParts(), WAGON_ART_DEPTH));
 }
 export function placedPwParts(angle = 0, door = 0) {
   return placeAssembly({ id: 'pw', parts: modelParts(door) }, {}).map((p) => ({

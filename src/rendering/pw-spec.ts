@@ -3,7 +3,6 @@ import type { Part } from './modular/assembly';
 
 export const PW = {
   length: 8.5,
-  artDepth: 0.85,
   end: 3.6,
   taperStart: 2.6,
   endInset: 0.28,
@@ -16,6 +15,7 @@ export const PW = {
   paint: 0x80503b,
   trim: 0x573d30,
   iron: 0x343b34,
+  step: 0x242623,
   roof: 0x858d83,
 };
 export const pwPart = (

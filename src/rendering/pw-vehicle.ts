@@ -1,7 +1,7 @@
 import type { Vehicle, Point } from '../shared/types';
 import { wagonClass } from '../simulation/wagon-classes';
 import { point, transform, project } from './modular/assembly';
-import { wagonDepthY } from './wagon-depth-layout';
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { PW } from './pw-spec';
 
 export const isPwVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
@@ -11,7 +11,11 @@ export function pwBounds(angle: number) {
     [-1.66, 1.66].flatMap((y) =>
       [0, 4.14].map((z) =>
         project(
-          transform(point(x, wagonDepthY(y, PW.artDepth), z), point(), angle),
+          transform(
+            point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),
+            point(),
+            angle,
+          ),
         ),
       ),
     ),

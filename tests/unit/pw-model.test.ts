@@ -6,7 +6,10 @@ import {
 } from '../../src/rendering/modular/assembly';
 import { placedPwParts } from '../../src/rendering/pw-model';
 import { PW } from '../../src/rendering/pw-spec';
-import { wagonDepthY } from '../../src/rendering/wagon-depth-layout';
+import {
+  wagonDepthY,
+  WAGON_ART_DEPTH,
+} from '../../src/rendering/wagon-depth-layout';
 
 describe('Pw: gemeinsame metrische Bauteile', () => {
   it.each([0, Math.PI / 2, Math.PI, -Math.PI / 2])(
@@ -43,7 +46,7 @@ describe('Pw: gemeinsame metrische Bauteile', () => {
         expect(shape.from.z + shape.size.z).toBeLessThanOrEqual(1.23);
     }
     expect(assemblyAnchor(parts, 'pw', 'door:1')!.y).toBeCloseTo(
-      wagonDepthY(1.4, PW.artDepth),
+      wagonDepthY(1.4, WAGON_ART_DEPTH),
     );
     expect(Math.abs(assemblyAnchor(parts, 'pw', 'tail:-1:-1')!.y)).toBeLessThan(
       Math.abs(assemblyAnchor(parts, 'pw', 'tail:1:-1')!.y),
@@ -130,7 +133,12 @@ describe('Pw: Stirnwände und Abteilwagen-Stirntritte', () => {
     const { pwEndAccess } = await import('../../src/rendering/pw-end-access');
     const { coachRearAccess } =
       await import('../../src/rendering/compartment-coach-rear-access');
-    const reference = coachRearAccess(PW.iron, -PW.end, PW.paint).shapes;
+    const reference = coachRearAccess(
+      PW.iron,
+      -PW.end,
+      PW.paint,
+      PW.step,
+    ).shapes;
     for (const part of pwEndAccess()) expect(part.shapes).toEqual(reference);
     const plate = reference[0];
     expect(plate.kind === 'box' && plate.size.y).toBe(1.16);

@@ -54,7 +54,7 @@ function steps(x: number, side: number, width = 0.96) {
       width,
       0.36,
       0.06,
-      PW.paint,
+      PW.step,
       'coachPaint',
     ),
     ...[-width / 2 + 0.13, width / 2 - 0.13].map((at) =>

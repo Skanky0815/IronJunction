@@ -38,7 +38,7 @@ function frame() {
         PW.end * 2,
         0.2,
         0.04,
-        PW.paint,
+        PW.step,
         'coachPaint',
       ),
     ]),

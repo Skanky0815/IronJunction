@@ -2,7 +2,12 @@ import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { coachPart } from './compartment-coach-spec';
 
-export function coachRearAccess(color: number, x = -5.25, treadColor?: number) {
+export function coachRearAccess(
+  color: number,
+  x = -5.25,
+  treadColor?: number,
+  lowerColor = treadColor,
+) {
   return coachPart('rear-access', [
     box(
       x - 0.34,
@@ -17,7 +22,7 @@ export function coachRearAccess(color: number, x = -5.25, treadColor?: number) {
     ...[-0.43, 0.43].map((y) =>
       tube(point(x, y, 1.48), point(x - 0.29, y, 1.76), 0.022, 0x252a27),
     ),
-    ...[1.13, 1.44].flatMap((z) => lowerStep(x, z, treadColor)),
+    ...[1.13, 1.44].flatMap((z) => lowerStep(x, z, lowerColor)),
   ]);
 }
 function lowerStep(x: number, z: number, color?: number) {

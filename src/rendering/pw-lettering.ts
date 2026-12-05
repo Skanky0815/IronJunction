@@ -1,11 +1,10 @@
-import { PW } from './pw-spec';
 import { Text, Matrix } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import { gpuActive } from './gpu/gpu-routing';
 import { liveDecal, wallSpec } from './live-decals';
 import { point, transform, project } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
-import { wagonDepthY } from './wagon-depth-layout';
+import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 
 export function addPwLettering(
   object: Container,
@@ -18,7 +17,7 @@ export function addPwLettering(
   const text = pwText();
   text.anchor.set(0.5, 1);
   object.addChild(text);
-  const local = point(0.1, wagonDepthY(side * 1.52, PW.artDepth), 1.95),
+  const local = point(0.1, wagonDepthY(side * 1.52, WAGON_ART_DEPTH), 1.95),
     k = 0.11 / 32;
   if (gpuActive() && !sideView)
     liveDecal(text, wallSpec(local, angle, side, k));
