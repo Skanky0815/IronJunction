@@ -227,7 +227,7 @@ describe('T11 und G8.1 am Bw-Wasserkran', () => {
     s.vehicles[v.id] = v;
     c.vehicleIds = [v.id];
     c.path = [{ edgeId: 'coal', direction: 1 }];
-    c.head = 105;
+    c.head = 96;
     const parts = vehiclePartPoses(s, v.id);
     expect(parts.map((p) => p.partId)).toEqual(['engine', 'tender']);
     expect(Math.abs(parts[0].angle - parts[1].angle)).toBeGreaterThan(0.005);

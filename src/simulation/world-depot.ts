@@ -17,10 +17,11 @@ import {
 } from './world-harp';
 
 export const EKW_SPACING = 5.5;
-export const SHED_Y = 365;
-export const COAL_Y = 379;
+export const SHED_TWO_Y = 365;
+export const SHED_Y = SHED_TWO_Y + 4.5;
+export const COAL_Y = 383.5;
+export const DWW_STAGGER = 7.4;
 const COAL_RADIUS = 140;
-const COAL_SLOPE = Math.atan(1 / 5);
 const COAL_END_X = 60;
 const SHED_END_X = 60;
 const SLOPE = Math.tan(HARP_THETA);
@@ -44,8 +45,12 @@ export function depotPoints() {
     },
     rise,
     g2West: { x: rise.x + HARP_DX, y: outerLevel },
-    depot: diagonal(SHED_Y - HARP_DY),
+    depot: diagonal(SHED_TWO_Y - HARP_DY),
+    depotRight: diagonal(
+      SHED_TWO_Y - HARP_DY + DWW_STAGGER * Math.sin(HARP_THETA),
+    ),
     shed: { x: SHED_END_X, y: SHED_Y },
+    shedTwo: { x: SHED_END_X, y: SHED_TWO_Y },
     coal: { x: COAL_END_X, y: COAL_Y },
   };
 }
@@ -113,9 +118,16 @@ function crossingEdges(n: Network) {
 
 type Heading = { at: Point; angle: number };
 
-function turn(from: Heading, sweep: number): [Cubic[], Heading] {
-  const r = COAL_RADIUS,
-    side = sweep > 0 ? 1 : -1,
+function harpTurn(from: Heading, sweep: number): [Cubic[], Heading] {
+  return turn(from, sweep, HARP_RADIUS);
+}
+
+function turn(
+  from: Heading,
+  sweep: number,
+  r = COAL_RADIUS,
+): [Cubic[], Heading] {
+  const side = sweep > 0 ? 1 : -1,
     centre = {
       x: from.at.x - side * r * Math.sin(from.angle),
       y: from.at.y + side * r * Math.cos(from.angle),
@@ -131,19 +143,13 @@ function turn(from: Heading, sweep: number): [Cubic[], Heading] {
   ];
 }
 
-const COAL_LEAD = 18;
-
-function coalTrack(depot: Point) {
-  const lead = {
-      x: depot.x - COAL_LEAD * Math.cos(HARP_THETA),
-      y: depot.y + COAL_LEAD * Math.sin(HARP_THETA),
-    },
-    [steep, a] = turn(
-      { at: lead, angle: Math.PI - HARP_THETA },
-      HARP_THETA - COAL_SLOPE,
+function coalTrack(from: Point) {
+  const [diverge, a] = harpTurn(
+      { at: from, angle: Math.PI - HARP_THETA },
+      -HARP_THETA,
     ),
-    rest = COAL_RADIUS * (1 - Math.cos(COAL_SLOPE)),
-    run = (COAL_Y - a.at.y - rest) / Math.sin(COAL_SLOPE),
+    rest = COAL_RADIUS * (1 - Math.cos(2 * HARP_THETA)),
+    run = (COAL_Y - a.at.y - rest) / Math.sin(2 * HARP_THETA),
     b = {
       at: {
         x: a.at.x + run * Math.cos(a.angle),
@@ -151,37 +157,66 @@ function coalTrack(depot: Point) {
       },
       angle: a.angle,
     },
-    [level, c] = turn(b, COAL_SLOPE);
+    [level, c] = turn(b, 2 * HARP_THETA);
   return composite([
-    line(depot, lead),
-    ...steep,
+    ...diverge,
     line(a.at, b.at),
     ...level,
     line(c.at, { x: COAL_END_X, y: COAL_Y }),
   ]);
 }
 
-function yardEdges(n: Network) {
+function shedTwoTrack(from: Point) {
+  const turnAt = diagonal(SHED_Y - HARP_DY),
+    level = { x: turnAt.x - HARP_DX, y: SHED_Y };
+  return composite([
+    line(from, turnAt),
+    ...westwardLevel(turnAt.x, turnAt.y),
+    line(level, { x: SHED_END_X, y: SHED_Y }),
+  ]);
+}
+
+function shedEdges(n: Network) {
   const p = depotPoints(),
-    shedLevel = { x: p.depot.x - HARP_DX, y: SHED_Y };
+    shedLevel = { x: p.depot.x - HARP_DX, y: SHED_TWO_Y };
   edge(n, [
-    'shed',
-    'Bw · Lokschuppen und Bekohlung',
+    'shedTwo',
+    'Bw · Lokschuppen Gleis 2',
     'depot',
-    'shed',
+    'shedTwo',
     composite([
       ...westwardLevel(p.depot.x, p.depot.y),
-      line(shedLevel, p.shed),
+      line(shedLevel, p.shedTwo),
     ]),
+  ]);
+  edge(n, [
+    'shed',
+    'Bw · Lokschuppen Gleis 1 und Bekohlung',
+    'depotRight',
+    'shed',
+    shedTwoTrack(p.depotRight),
+  ]);
+}
+
+function yardEdges(n: Network) {
+  const p = depotPoints();
+  shedEdges(n);
+  edge(n, [
+    'dwwMid',
+    'Bw · Dreiwegweiche',
+    'depot',
+    'depotRight',
+    composite([line(p.depot, p.depotRight)]),
   ]);
   edge(n, [
     'coal',
     'Bw · Kohle-Nachfüllgleis',
-    'depot',
+    'depotRight',
     'coal',
-    coalTrack(p.depot),
+    coalTrack(p.depotRight),
   ]);
-  for (const id of ['coal', 'shed']) n.edges[id].speedLimit = 2;
+  for (const id of ['coal', 'shed', 'shedTwo', 'dwwMid'])
+    n.edges[id].speedLimit = 2;
   n.edges.bwLead.speedLimit = 15 / 3.6;
 }
 
@@ -206,7 +241,9 @@ export function addDepotTracks(n: Network) {
     'ekwNorth',
     'g2West',
     'depot',
+    'depotRight',
     'shed',
+    'shedTwo',
     'coal',
   ] as const)
     n.nodes[id] = { id, point: p[id] };

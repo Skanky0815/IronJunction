@@ -16,6 +16,7 @@ const SIDINGS: [string, string, number][] = [
   ['saw', 'Ladezone Sägewerk', 10],
   ['mine', 'Ladezone Schotterwerk', 10],
   ['shed', 'Lokschuppen', 20],
+  ['shedTwo', 'Lokschuppen Gleis 2', 20],
 ];
 
 function place(id: string, label: string, edgeId: string, distance: number) {

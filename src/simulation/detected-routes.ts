@@ -64,6 +64,7 @@ const ROUTE_END_TRACKS = [
   'g4',
   'bwLead',
   'shed',
+  'shedTwo',
   'coal',
   'saw',
   'mine',

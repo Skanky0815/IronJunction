@@ -74,6 +74,8 @@ const EASTERN_EDGES: EdgeSpec[] = [
 const SHUNTING_ONLY = [
   'bwLead',
   'shed',
+  'dwwMid',
+  'shedTwo',
   'coal',
   'saw',
   'mine',

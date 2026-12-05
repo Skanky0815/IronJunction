@@ -77,6 +77,8 @@ function annexGables() {
   );
 }
 
+const ANNEX_MID = (A.inner + A.outer) / 2;
+
 function annexOpenings(): Part[] {
   const { from, to, outer } = A;
   return [
@@ -90,11 +92,11 @@ function annexOpenings(): Part[] {
     ),
     annexOpening(
       'window:west',
-      point(from, -6.3),
+      point(from, ANNEX_MID),
       Math.PI / 2,
       shedWindow(0.9, 1.5, 1.05),
     ),
-    annexOpening('door', point(to, -6.3), -Math.PI / 2, [
+    annexOpening('door', point(to, ANNEX_MID), -Math.PI / 2, [
       ...buildingDoor().map((s) =>
         s.kind === 'box'
           ? { ...s, from: { ...s.from, z: s.from.z + 0.03 } }
@@ -180,7 +182,7 @@ function annexGutter(edge: number) {
 
 function annexChimney() {
   const x = -13.4,
-    y = -6.1,
+    y = ANNEX_MID + 0.2,
     base = annexRoofZ(y + 0.25) - 0.1,
     top = A.high + 1.4;
   return [

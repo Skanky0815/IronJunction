@@ -80,10 +80,12 @@ export function shedRoof(): Part[] {
     shedPart('roof', [...roofSheets(), ...roofBattens(), ...vergeBoards()]),
     shedPart('roof-drainage', roofDrainage(r)),
     shedPart('roof-lantern', lantern()),
-    ...[-13, 13].map((x, i) => ({
-      ...shedPart(`roof-smoke:${i}`, smokeStack()),
-      origin: point(x, 0, shedRidge() - 0.3),
-    })),
+    ...ENGINE_SHED.gates.flatMap((y, k) =>
+      [-9, 9].map((x, i) => ({
+        ...shedPart(`roof-smoke:${k}:${i}`, smokeStack()),
+        origin: point(x, y, roofZ(y) - 0.3),
+      })),
+    ),
   ];
 }
 

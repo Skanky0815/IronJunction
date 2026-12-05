@@ -27,6 +27,8 @@ const STATION_EDGES = new Set([
   'ekwLead',
   'bwLead',
   'shed',
+  'shedTwo',
+  'dwwMid',
   'coal',
 ]);
 export const BED_COLORS = { sand: 0xb5a185, ballast: 0x8e7c68 };

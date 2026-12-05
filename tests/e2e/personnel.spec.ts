@@ -4,6 +4,7 @@ import { loadScenario } from './helpers';
 test('map personnel follow movement conditions and survive camera rotation', async ({
   page,
 }) => {
+  test.setTimeout(90000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');

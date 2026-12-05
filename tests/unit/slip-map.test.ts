@@ -28,10 +28,15 @@ const axis = (p: { x: number; y: number }) =>
 
 describe('EKW Westkopf auf der Karte', () => {
   it('ordnet die Studie den Weichen W15 und W17 an der Kreuzung zu', () => {
-    expect(mapSlips(network)).toHaveLength(1);
+    expect(mapSlips(network).filter((m) => m.crossing)).toHaveLength(1);
     expect([slip.s1.id, slip.s2.id]).toEqual(['W15', 'W17']);
     expect(slip.center).toEqual(network.crossings[0].point);
-    expect([...slipSwitchIds(network)].sort()).toEqual(['W15', 'W17']);
+    expect([...slipSwitchIds(network)].sort()).toEqual([
+      'W10',
+      'W14',
+      'W15',
+      'W17',
+    ]);
   });
 
   it('legt alle festen Profile an die Gleisachsen der EKW', () => {
@@ -52,7 +57,9 @@ describe('EKW Westkopf auf der Karte', () => {
   });
 
   it('legt Langschwellen quer über beide Gleise', () => {
-    const sleepers = slipSleeperParts(network);
+    const sleepers = slipSleeperParts(network).filter((s) =>
+      s.id.startsWith('slip:K01'),
+    );
     expect(sleepers.length).toBeGreaterThan(50);
     for (const s of sleepers) expect(axis(s.origin)).toBeLessThan(5);
   });

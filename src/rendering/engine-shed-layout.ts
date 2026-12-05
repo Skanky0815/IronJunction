@@ -3,15 +3,16 @@ import { box } from './platform-primitives';
 
 export const ENGINE_SHED = {
   length: 32,
-  width: 8,
+  width: 12.5,
   plinth: 0.45,
   eave: 6.2,
-  rise: 2.6,
+  rise: 3.4,
   overhang: 0.45,
   wall: 0.38,
   bay: 4,
-  gateWidth: 4,
+  gateWidth: 3.8,
   gateHeight: 5,
+  gates: [-2.25, 2.25],
 };
 export const SHED_HALF_LENGTH = ENGINE_SHED.length / 2;
 export const SHED_HALF_WIDTH = ENGINE_SHED.width / 2;
@@ -49,3 +50,16 @@ export const shedGateWood = (d: BoxDims) =>
   box(...d, SHED_GATE, 'platformGreenWood');
 export const shedIron = (d: BoxDims) => box(...d, SHED_IRON, 'platformIron');
 export const shedTimber = (d: BoxDims) => box(...d, SHED_BATTEN, 'hutTimber');
+
+export function shedFrontSegments(inner: number): [number, number][] {
+  const g = ENGINE_SHED.gateWidth / 2,
+    edges = [
+      -inner,
+      ...ENGINE_SHED.gates.flatMap((o) => [o - g, o + g]),
+      inner,
+    ];
+  return Array.from({ length: edges.length / 2 }, (_, i) => [
+    edges[2 * i],
+    edges[2 * i + 1],
+  ]);
+}

@@ -30,15 +30,21 @@ it('requires the local Bw hand switch and locks it once a route is reserved', ()
   applyCommand(s, drive);
   expect(c.journey).toBeUndefined();
   expect(s.reservations).toHaveLength(0);
-  expect(sw.active).toBe('shed');
-  applyCommand(s, { type: 'switch', switchId: sw.id });
-  expect(sw.active).toBe('coal');
+  const right = s.network.switches.find((x) => x.id === 'W14')!;
+  expect(right.hand).toBe(true);
+  expect(sw.active).toBe('dwwMid');
+  expect(right.active).toBe('shed');
+  applyCommand(s, { type: 'switch', switchId: right.id });
+  expect(right.active).toBe('coal');
   applyCommand(s, drive);
   expect(c.journey?.edgeId).toBe('coal');
-  expect(s.reservations[0].switches).toContainEqual(
-    expect.objectContaining({ switchId: sw.id, branch: 'coal' }),
+  expect(s.reservations[0].switches).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ switchId: sw.id, branch: 'dwwMid' }),
+      expect.objectContaining({ switchId: right.id, branch: 'coal' }),
+    ]),
   );
-  applyCommand(s, { type: 'switch', switchId: sw.id });
-  expect(sw.active).toBe('coal');
+  applyCommand(s, { type: 'switch', switchId: right.id });
+  expect(right.active).toBe('coal');
   expect(s.events.at(-1)?.kind).toBe('warning');
 });

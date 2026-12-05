@@ -23,13 +23,20 @@ const network = createWorld().network;
 const shed = network.edges.shed.geometry;
 
 describe('Lokschuppen im Bw', () => {
-  it('überdeckt das Gleisende und öffnet das Tor zum Vorfeld', () => {
-    const end = sample(shed, shed.length);
-    expect(insideEngineShed(end)).toBe(true);
+  it('überdeckt beide Gleisenden und öffnet je ein Tor zum Vorfeld', () => {
     const parts = placedEngineShedParts('complete');
     const gate = assemblyAnchor(parts, 'engine-shed', 'gate')!;
-    expect(ENGINE_SHED_SITE.x + gate.x).toBeGreaterThan(end.x);
-    expect(Math.abs(ENGINE_SHED_SITE.y - end.y)).toBeLessThan(0.01);
+    const ends = ['shedTwo', 'shed'].map((id) => {
+      const g = network.edges[id].geometry;
+      return sample(g, g.length);
+    });
+    for (const end of ends) {
+      expect(insideEngineShed(end)).toBe(true);
+      expect(ENGINE_SHED_SITE.x + gate.x).toBeGreaterThan(end.x);
+    }
+    expect(ends.map((e) => e.y - ENGINE_SHED_SITE.y)).toEqual(
+      ENGINE_SHED.gates.map((o) => expect.closeTo(o, 2)),
+    );
   });
 
   it('nimmt die geparkte Rangierlok auf und lässt Wasserkran und Bekohlung frei', () => {
@@ -64,7 +71,9 @@ describe('Lokschuppen im Bw', () => {
       f.points.some(
         (p) =>
           p.x > ENGINE_SHED.length / 2 - 0.5 &&
-          Math.abs(p.y) < ENGINE_SHED.gateWidth / 2 - 0.01 &&
+          ENGINE_SHED.gates.some(
+            (o) => Math.abs(p.y - o) < ENGINE_SHED.gateWidth / 2 - 0.01,
+          ) &&
           p.z < ENGINE_SHED.gateHeight - 0.1,
       ),
     );

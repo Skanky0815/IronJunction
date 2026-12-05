@@ -33,10 +33,10 @@ function DepotItem() {
       Das Bw liegt südlich des Westkopfs. Aus Gleis 3 führt W16 zur einfachen
       Kreuzungsweiche (EKW, W15/W17): geradeaus über das Durchfahrtsgleis ins
       Bw, im Bogen auf die Strecke nach Westen. Wer vom Bahnhof ins Bw will,
-      wendet dafür; Fahraufträge planen die Wendepunkte selbst. W10 trennt
-      Schuppen- und Kohlegleis. Bekohlung und Wasserkran stehen vor dem
-      Lokschuppen, dessen Dach ausgeblendet wird, solange deine gewählte Lok
-      darin steht.
+      wendet dafür; Fahraufträge planen die Wendepunkte selbst. Die
+      Dreiwegweiche W10/W14 verteilt auf zwei Schuppengleise und das Kohlegleis.
+      Bekohlung und Wasserkran stehen vor dem Lokschuppen, dessen Dach
+      ausgeblendet wird, solange deine gewählte Lok darin steht.
     </li>
   );
 }

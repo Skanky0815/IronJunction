@@ -31,6 +31,7 @@ const materials = (ctx: WorldContext) => ({
 function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: SlipEntry) {
   for (const child of e.drive.removeChildren())
     child.destroy({ children: true });
+  if (sw.hand) return;
   const model = slipDriveModel(s.network, sw, e.elapsed),
     g = new Graphics();
   gpuLift(bedHeight(s.network, model.origin), () =>

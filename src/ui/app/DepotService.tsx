@@ -95,8 +95,8 @@ export function DepotService({ ctx, consist }: VehicleProps) {
       <CoalDriveButton ctx={ctx} consist={consist} />
       <p className="subtle">
         Ins Bw geht es über Gleis 3 und die EKW am Westkopf; Fahrten zum Kran
-        planen nötige Richtungswechsel selbst. Die Handweiche W10 trennt das
-        Schuppen- vom Kohle-Nachfüllgleis.
+        planen nötige Richtungswechsel selbst. Die Dreiwegweiche W10/W14 führt
+        in die beiden Schuppengleise und ins Kohle-Nachfüllgleis.
       </p>
       <ServiceStatus ctx={ctx} consist={consist} />
       <WorkshopInfo state={ctx.state} consist={consist} />

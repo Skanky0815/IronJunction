@@ -8,13 +8,15 @@ import { offsetSample } from '../../../simulation/geometry';
 import { networkMemo } from '../track3d/track3d-network-memo';
 import { slipModel } from './slip-profiles';
 import type { JunctionModel } from './slip-profiles';
+import { junctionModel } from './junction-model';
+import { DWW } from './dww-routes';
 import { SLIP } from './slip-routes';
 import type { RouteId } from './slip-routes';
 
 type Model = JunctionModel;
 export type MapSlip = {
   id: string;
-  crossing: TrackCrossing;
+  crossing?: TrackCrossing;
   s1: Switch;
   s2: Switch;
   center: Point;
@@ -57,9 +59,35 @@ function build(n: Network, c: TrackCrossing): MapSlip[] {
   ];
 }
 
-export const mapSlips = networkMemo((n: Network) =>
-  n.crossings.flatMap((c) => build(n, c)),
-);
+function dwwOf(n: Network, s1: Switch): MapSlip[] {
+  const mid = n.edges[s1.branches[0]],
+    s2 = n.switches.find((sw) => sw.stem === mid.id && sw.hand && s1.hand);
+  if (!s2 || mid.geometry.length > 9) return [];
+  const p1 = n.nodes[s1.nodeId].point,
+    p2 = n.nodes[s2.nodeId].point,
+    a = unit({ x: p2.x - p1.x, y: p2.y - p1.y }),
+    normal = { x: -a.y, y: a.x },
+    curve = n.edges[s1.branches[1]],
+    far = curve.from === s1.nodeId ? n.nodes[curve.to] : n.nodes[curve.from],
+    lateral = (far.point.x - p1.x) * normal.x + (far.point.y - p1.y) * normal.y;
+  return [
+    {
+      id: `dww:${s1.id}`,
+      s1,
+      s2,
+      center: p1,
+      a,
+      normal,
+      mirror: lateral >= 0 ? 1 : -1,
+      model: junctionModel('dww'),
+    },
+  ];
+}
+
+export const mapSlips = networkMemo((n: Network) => [
+  ...n.crossings.flatMap((c) => build(n, c)),
+  ...n.switches.filter((sw) => sw.hand).flatMap((sw) => dwwOf(n, sw)),
+]);
 
 export const slipSwitchIds = (n: Network) =>
   new Set(mapSlips(n).flatMap((m) => [m.s1.id, m.s2.id]));
@@ -77,9 +105,30 @@ export function slipToWorld(m: MapSlip, p: Point): Point {
 export const slipYaw = (m: MapSlip, yaw: number) =>
   Math.atan2(m.a.y, m.a.x) + m.mirror * yaw;
 
-export function slipRoute(m: MapSlip, sw: Switch): RouteId {
-  if (sw.active !== sw.branches[0]) return 'C1';
-  return sw.id === m.s1.id ? 'A' : 'B';
+export function slipRoute(m: MapSlip, sw: Switch, curved?: boolean): RouteId {
+  const index = sw.id === m.s1.id ? 0 : 1;
+  if (curved ?? sw.active !== sw.branches[0])
+    return m.model.switches[index].curve.route;
+  return m.crossing && index === 1 ? 'B' : 'A';
+}
+
+function toLocal(m: MapSlip, p: Point) {
+  const dx = p.x - m.center.x,
+    dy = p.y - m.center.y;
+  return {
+    x: dx * m.a.x + dy * m.a.y,
+    y: m.mirror * (dx * m.normal.x + dy * m.normal.y),
+  };
+}
+
+function covers(m: MapSlip, p: Point) {
+  if (m.crossing)
+    return Math.hypot(p.x - m.center.x, p.y - m.center.y) <= SLIP.reach;
+  const q = toLocal(m, p),
+    main = m.model.routes[0];
+  return (
+    q.x >= -DWW.lead && q.x <= main.start + main.length && Math.abs(q.y) < 5
+  );
 }
 
 function boundary(
@@ -88,10 +137,7 @@ function boundary(
   lo: number,
   hi: number,
 ) {
-  const inside = (d: number) => {
-    const p = offsetSample(e.geometry, d, 0);
-    return Math.hypot(p.x - m.center.x, p.y - m.center.y) <= SLIP.reach;
-  };
+  const inside = (d: number) => covers(m, offsetSample(e.geometry, d, 0));
   const target = inside(lo);
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2;
@@ -108,8 +154,7 @@ function edgeFootprint(e: Network['edges'][string], m: MapSlip) {
   let from: number | null = null,
     last = 0;
   for (let d = 0; d <= length + 1e-9; d = Math.min(length, d + step)) {
-    const p = offsetSample(e.geometry, d, 0),
-      inside = Math.hypot(p.x - m.center.x, p.y - m.center.y) <= SLIP.reach;
+    const inside = covers(m, offsetSample(e.geometry, d, 0));
     if (inside && from === null) from = d ? boundary(e, m, last, d) : 0;
     if (!inside && from !== null) {
       ranges.push([from, boundary(e, m, last, d)]);
@@ -125,7 +170,7 @@ function edgeFootprint(e: Network['edges'][string], m: MapSlip) {
 function slipEdges(n: Network, m: MapSlip) {
   const nodes = [m.s1.nodeId, m.s2.nodeId];
   return new Set([
-    ...m.crossing.members.map((x) => x.edgeId),
+    ...(m.crossing?.members.map((x) => x.edgeId) ?? []),
     ...Object.values(n.edges)
       .filter((e) => nodes.includes(e.from) || nodes.includes(e.to))
       .map((e) => e.id),

@@ -9,7 +9,7 @@ import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { placedSignalBoxParts } from './signal-box-model';
 import { signalBoxLayout } from './signal-box-layout';
 import type { SignalBoxVariant } from './signal-box-layout';
-import { createGroundBase } from './ground-fringe';
+import { sandRects } from './sand-ground';
 
 const roofPart = (p: PlacedPart) => /:(roof|ridge|chimney)$/.test(p.id);
 const stairPart = (p: PlacedPart) => p.id.endsWith(':stairs');
@@ -51,7 +51,7 @@ function paintBody(
   angle: number,
   name: string,
 ) {
-  addGround(object, variant, angle);
+  addGround(object, variant, angle, materials);
   const stairs = parts.filter(stairPart);
   const frontStair = Math.sin(angle) > 1e-6;
   if (!frontStair) paint(object, stairs, materials);
@@ -88,17 +88,19 @@ function addGround(
   object: Container,
   variant: SignalBoxVariant,
   angle: number,
+  materials: MaterialPalette,
 ) {
   const d = signalBoxLayout(variant);
-  const base = createGroundBase(
-    [
-      { x: -d.width / 2 - 0.4, y: -2.7, w: d.width + 2.4, h: 5.5 },
-      { x: d.upperWidth / 2, y: 1.7, w: 1.5, h: 3.2 },
-    ],
-    'building',
+  object.addChild(
+    sandRects(
+      [
+        { x: -d.width / 2 - 0.4, y: -2.7, w: d.width + 2.4, h: 5.5 },
+        { x: d.upperWidth / 2, y: 1.7, w: 1.5, h: 3.2 },
+      ],
+      angle,
+      materials,
+    ),
   );
-  base.rotation = angle;
-  object.addChild(base);
 }
 
 function addName(

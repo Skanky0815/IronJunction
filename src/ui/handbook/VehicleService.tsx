@@ -24,10 +24,10 @@ function ServiceApproach() {
       </p>
       <p>
         Signale, belegte Gleise und Weichensperren gelten auch für diese
-        Anfahrt. Im Handbetrieb den Fahrweg freigeben; die örtliche Handweiche
-        W10 auf das Schuppengleis stellen. „Anhalten“ oder ein neues Fahrziel
-        bricht den vorgemerkten Versorgungsauftrag ab. Während des Lokdienstes
-        sind Fahren, Richtungswechsel und Kuppeln gesperrt.
+        Anfahrt. Im Handbetrieb den Fahrweg freigeben; die Dreiwegweiche W10/W14
+        auf das gewünschte Schuppengleis stellen. „Anhalten“ oder ein neues
+        Fahrziel bricht den vorgemerkten Versorgungsauftrag ab. Während des
+        Lokdienstes sind Fahren, Richtungswechsel und Kuppeln gesperrt.
       </p>
     </>
   );

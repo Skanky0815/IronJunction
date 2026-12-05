@@ -11,7 +11,7 @@ import { shedGables, shedRoof } from './engine-shed-roof';
 import { shedAnnex } from './engine-shed-annex';
 
 export const ENGINE_SHED_VARIANTS = {
-  complete: 'Lokschuppen · einständig',
+  complete: 'Lokschuppen · zweiständig',
   open: 'Lokschuppen · Dach ausgeblendet',
   roof: 'Modul · Pappdach mit Rauchlaterne',
 } as const;

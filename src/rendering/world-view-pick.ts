@@ -133,13 +133,16 @@ const pickCrossing: Picker = (s, p, scale) => {
 };
 
 const pickSwitch: Picker = (s, p, scale) => {
-  const sw = s.network.switches.find((sw) => {
-    const n = s.network.nodes[sw.nodeId],
-      head = switchLanternHead(s.network, sw);
-    return (
-      Math.hypot(head.x - p.x, head.y - p.y) < 10 / scale ||
-      Math.hypot(n.point.x - p.x, n.point.y - p.y) < 5 / scale
-    );
-  });
-  return sw ? { kind: 'switch', id: sw.id } : null;
+  let best: { id: string; d: number } | null = null;
+  for (const sw of s.network.switches) {
+    const n = s.network.nodes[sw.nodeId].point,
+      head = switchLanternHead(s.network, sw),
+      d =
+        Math.min(
+          Math.hypot(head.x - p.x, head.y - p.y) / 10,
+          Math.hypot(n.x - p.x, n.y - p.y) / 5,
+        ) * scale;
+    if (d < 1 && (!best || d < best.d)) best = { id: sw.id, d };
+  }
+  return best ? { kind: 'switch', id: best.id } : null;
 };

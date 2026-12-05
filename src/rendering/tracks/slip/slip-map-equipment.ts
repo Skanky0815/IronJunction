@@ -5,7 +5,6 @@ import { driveParts } from '../mechanical-drive-model';
 import { TONGUE_DURATION } from '../tongue-motion';
 import type { StretcherSide } from '../stretcher-model';
 import { slipEquipment } from './slip-equipment';
-import { tongueClosed } from './slip-profiles';
 import { slipRods } from './slip-rods';
 import { tongueOutline } from './slip-tongues';
 import type { RouteId } from './slip-routes';
@@ -22,9 +21,13 @@ type State = { m: MapSlip; index: number; target: RouteId; other: RouteId };
 function state(n: Network, sw: Switch): State {
   const m = slipOfSwitch(n, sw.id)!,
     index = sw.id === m.s1.id ? 0 : 1,
-    target = slipRoute(m, sw),
-    straight: RouteId = index === 0 ? 'A' : 'B';
-  return { m, index, target, other: target === 'C1' ? straight : 'C1' };
+    curved = sw.active !== sw.branches[0];
+  return {
+    m,
+    index,
+    target: slipRoute(m, sw, curved),
+    other: slipRoute(m, sw, !curved),
+  };
 }
 
 const progress = (elapsed: number | null) =>
@@ -48,8 +51,8 @@ export function slipTongueOutlines(
     outlines: s.m.model.tongues
       .filter((x) => x.switchId === id)
       .map((tongue) => {
-        const to = tongueOutline(tongue, tongueClosed(tongue, s.target)),
-          from = tongueOutline(tongue, tongueClosed(tongue, s.other));
+        const to = tongueOutline(tongue, s.m.model.closed(tongue, s.target)),
+          from = tongueOutline(tongue, s.m.model.closed(tongue, s.other));
         return to.map((p, i) => mix(from[i], p, t));
       }),
   };

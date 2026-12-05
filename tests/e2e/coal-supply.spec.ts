@@ -16,10 +16,10 @@ test('the Bw hand switch is operated directly at the track', async ({
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
     .click();
   const map = page.getByTestId('world-map');
-  const node = createWorld().network.nodes.depot.point;
+  const node = createWorld().network.nodes.depotRight.point;
   await page.mouse.click(...(await mapXY(page, node.x, node.y)));
   await expect(
-    page.getByRole('heading', { name: 'Weiche W10', exact: true }),
+    page.getByRole('heading', { name: 'Weiche W14', exact: true }),
   ).toBeVisible();
   await expect(page.locator('.type-pill')).toContainText('HANDWEICHE');
   await page
@@ -29,9 +29,14 @@ test('the Bw hand switch is operated directly at the track', async ({
     'Kohle-Nachfüllgleis',
   );
   const n = createWorld().network;
-  const sw = n.switches.find((s) => s.id === 'W10')!;
+  const sw = n.switches.find((s) => s.id === 'W14')!;
   const p = switchLanternPlacement(n, { ...sw, active: 'coal' });
-  const weight = handSwitchHandles(p.side, 0, p.yaw, p.handSide).weight;
+  const weight = handSwitchHandles(
+    p.side,
+    p.branch ? (p.side * Math.PI) / 2 : 0,
+    p.yaw,
+    p.handSide,
+  ).weight;
   const target = { x: p.ground.x + weight.x, y: p.ground.y + weight.y };
   await page
     .getByRole('button', { name: 'Weiche im Detail', exact: true })
@@ -40,10 +45,10 @@ test('the Bw hand switch is operated directly at the track', async ({
   await point(page, target.x, target.y);
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
-    /W10:branch:settled/,
+    /W14:straight:settled/,
   );
   await expect(page.locator('.switch-diagram')).toContainText(
-    'Lokschuppen und Bekohlung',
+    'Lokschuppen Gleis 1 und Bekohlung',
   );
 });
 

@@ -1,5 +1,4 @@
 import { LANDSCAPE_ROADS, LANDSCAPE_RIVER } from './landscape-layout';
-import { createGroundBase } from './ground-fringe';
 import { Container, Graphics } from 'pixi.js';
 
 const RIVER_STROKES = [
@@ -56,10 +55,7 @@ export function drawBuilding(
 
 export function drawEngineShed(layer: Container) {
   const terrain = new Graphics();
-  layer.addChild(
-    createGroundBase([{ x: 48, y: 355, w: 62, h: 43 }], 'building'),
-    terrain,
-  );
+  layer.addChild(terrain);
   const offset = -240;
   terrain.setTransform(1, 0, 0, 1, offset, 0);
   terrain.rect(-338, 482, 65, 7).fill(0x945f43);

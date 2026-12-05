@@ -7,7 +7,7 @@ import { point, project, transform } from './modular/assembly';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { placedBlockPostParts } from './block-post-model';
 import type { BlockPostVariant } from './block-post-model';
-import { createGroundBase } from './ground-fringe';
+import { sandRects } from './sand-ground';
 
 const roofPart = (id: string) =>
   ['roof-base', 'gable', 'roof', 'ridge', 'chimney'].some(
@@ -48,7 +48,7 @@ function paintBody(
   angle: number,
   name: string,
 ) {
-  addGround(object, angle);
+  addGround(object, angle, materials);
   const body = parts.filter(bodyPart);
   const openings = parts.filter(
     (p) => p.id.includes(':opening:') && facesCamera(p.angle),
@@ -106,13 +106,14 @@ function paintLayer(
   object.addChild(g);
 }
 
-function addGround(object: Container, angle: number) {
-  const base = createGroundBase(
-    [{ x: -2.35, y: -2.1, w: 4.7, h: 4.8 }],
-    'building',
+function addGround(
+  object: Container,
+  angle: number,
+  materials: MaterialPalette,
+) {
+  object.addChild(
+    sandRects([{ x: -2.35, y: -2.1, w: 4.7, h: 4.8 }], angle, materials),
   );
-  base.rotation = angle;
-  object.addChild(base);
 }
 
 function addName(object: Container, angle: number, text: string) {

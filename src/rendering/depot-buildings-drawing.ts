@@ -37,10 +37,11 @@ export function createWaterTower(
   variant: WaterTowerVariant,
   materials: MaterialPalette,
   angle = 0,
+  ground = true,
 ) {
   const object = new Container({ label: `scenery:water-tower:${variant}` }),
     reach = cornerRadius(WATER_TOWER.shaftApothem) + 1.2;
-  if (variant !== 'housing')
+  if (ground && variant !== 'housing')
     object.addChild(rotated(groundBase(reach, reach), angle));
   paint(object, placedWaterTowerParts(variant, angle), materials);
   return object;
