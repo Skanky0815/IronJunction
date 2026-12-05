@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
-export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u';
+export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'b4u';
 export const EXPRESS = {
   length: 19.775,
   bodyEnd: 9.18,
@@ -23,11 +23,11 @@ export const expressPart = (
   parent = 'express',
 ): Part => ({ id: 'express:' + id, parent, origin, shapes });
 export const expressColor = (variant: ExpressVariant, x: number) =>
-  variant === 'ab4u' || (variant === 'bc4u' && x < -1.35)
+  ['ab4u', 'b4u'].includes(variant) || (variant === 'bc4u' && x < -1.35)
     ? EXPRESS.green
     : EXPRESS.brown;
 export const expressWindows = (variant: ExpressVariant) =>
-  variant === 'ab4u'
+  ['ab4u', 'b4u'].includes(variant)
     ? Array.from({ length: 7 }, (_, i) => ({
         x: -5.8 + i * 2.08,
         width: 1.04,
@@ -47,10 +47,11 @@ export const expressVariantLabel = (variant: ExpressVariant) =>
     c4u: 'C4ü · III. Klasse',
     bc4u: 'BC4ü · II./III. Klasse',
     ab4u: 'AB4ü · I./II. Klasse',
+    b4u: 'B4ü · II. Klasse',
   })[variant];
 
 export const expressSmallWindows = (variant: ExpressVariant) =>
-  variant === 'ab4u'
+  ['ab4u', 'b4u'].includes(variant)
     ? [
         { x: -7.85, width: 0.32, frosted: false },
         { x: -7.15, width: 0.52, frosted: true },

@@ -28,7 +28,7 @@ function panelPositions(variant: ExpressVariant) {
   const edge = (index: number, direction: number) =>
     windows[index - 1].x + (direction * windows[index - 1].width) / 2;
   const gap = (left: number) => (edge(left, 1) + edge(left + 1, -1)) / 2;
-  return variant === 'ab4u'
+  return ['ab4u', 'b4u'].includes(variant)
     ? [gap(4), gap(7)]
     : variant === 'c4u'
       ? [edge(3, 1), edge(6, -1), edge(8, 1)]

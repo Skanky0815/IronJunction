@@ -7,7 +7,7 @@ test('express Lab retains models and saved positions while opening either side',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/asset-lab.html?setup=express');
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-asset-count', '16');
+  await expect(page.locator('html')).toHaveAttribute('data-asset-count', '18');
   await page.locator('#placed-assets').selectOption('C01');
   await page.locator('#x').fill('0');
   await page.locator('#x').press('Tab');

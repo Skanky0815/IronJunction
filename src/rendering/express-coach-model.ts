@@ -12,6 +12,7 @@ import { expressRoof } from './express-coach-roof';
 import type { ExpressVariant } from './express-coach-spec';
 const cache = new Map<ExpressVariant, Part[]>();
 export function expressCoachParts(variant: ExpressVariant) {
+  if (variant === 'b4u') return expressCoachParts('ab4u');
   let parts = cache.get(variant);
   if (!parts) {
     parts = [

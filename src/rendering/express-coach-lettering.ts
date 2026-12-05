@@ -33,20 +33,28 @@ export function expressLettering(
 function labels(
   v: ExpressVariant,
 ): [string, number, number, number, number, number?][] {
-  const number = { c4u: '02583', bc4u: '02857', ab4u: '04282' }[v];
+  const number = { c4u: '02583', bc4u: '02857', ab4u: '04282', b4u: '04056' }[
+    v
+  ];
   return [
     [number, PLATE.x, PLATE.z, 0.16, 0xe2c77e, 0.5],
-    [{ c4u: '3', bc4u: '2', ab4u: '1' }[v], -5.8, 1.93, 0.21, 0xe1e1d4],
-    [v === 'ab4u' ? '2' : '3', 6.1, 1.93, 0.21, 0xe1e1d4],
     [
-      `${v === 'ab4u' ? 'Stettin' : 'Halle'} ${number}`,
+      { c4u: '3', bc4u: '2', ab4u: '1', b4u: '2' }[v],
+      -5.8,
+      1.93,
+      0.21,
+      0xe1e1d4,
+    ],
+    [['ab4u', 'b4u'].includes(v) ? '2' : '3', 6.1, 1.93, 0.21, 0xe1e1d4],
+    [
+      `${v === 'ab4u' ? 'Stettin' : v === 'b4u' ? 'Hannover' : 'Halle'} ${number}`,
       0.65,
       1.18,
       0.08,
       0xd7c18e,
     ],
-    ['K.P.E.V.', -3.6, 1.62, 0.09, 0xd7c18e],
-    ['K.P.E.V.', 4.7, 1.62, 0.09, 0xd7c18e],
+    [v === 'b4u' ? 'P.St.E.V.' : 'K.P.E.V.', -3.6, 1.62, 0.09, 0xd7c18e],
+    [v === 'b4u' ? 'P.St.E.V.' : 'K.P.E.V.', 4.7, 1.62, 0.09, 0xd7c18e],
   ];
 }
 

@@ -17,7 +17,7 @@ export const expressSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'express';
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    (['c4u', 'bc4u', 'ab4u'] as const).flatMap((variant) =>
+    (['c4u', 'bc4u', 'ab4u', 'b4u'] as const).flatMap((variant) =>
       [
         'model',
         'side',
@@ -51,8 +51,19 @@ const AB_ASSETS: LabAsset[] = [
   },
   { id: 'A02', kind: 'express:ab4u:side', x: 12, y: -29, angle: 0 },
 ];
+const B4_ASSETS: LabAsset[] = [
+  {
+    id: 'B4-01',
+    kind: 'express:b4u:model',
+    x: -12,
+    y: -37,
+    angle: Math.PI / 12,
+  },
+  { id: 'B4-02', kind: 'express:b4u:side', x: 12, y: -37, angle: 0 },
+];
 const DEFAULT_ASSETS: LabAsset[] = [
   ...AB_ASSETS,
+  ...B4_ASSETS,
   {
     id: 'C01',
     kind: 'express:c4u:model',
@@ -105,14 +116,16 @@ const DEFAULT_ASSETS: LabAsset[] = [
   { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
 ];
 export function expressComparisons(assets: LabAsset[]) {
-  if (
-    !expressSetup() ||
-    assets.some((a) => a.kind.startsWith('express:ab4u:')) ||
-    assets.length > 22 ||
-    AB_ASSETS.some((a) => assets.some((b) => b.id === a.id))
-  )
-    return assets;
-  return [...assets, ...AB_ASSETS.map((a) => ({ ...a }))];
+  if (!expressSetup()) return assets;
+  const additions = [AB_ASSETS, B4_ASSETS].flatMap((group) => {
+    const variant = group[0].kind.split(':')[1];
+    return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
+      ? []
+      : group.filter((a) => !assets.some((b) => b.id === a.id));
+  });
+  return assets.length + additions.length > 24
+    ? assets
+    : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
@@ -163,14 +176,14 @@ function labCar(view: LabView, asset: LabAsset) {
 }
 export function expressZoom() {
   const host = document.querySelector('#viewport')!;
-  return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 65);
+  return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 73);
 }
 export function describeExpress() {
   if (!expressSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
-    'Preußische D-Zugwagen · C4ü / BC4ü / AB4ü · Baukastenentwurf';
+    'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
-    'A01/A02: grüner AB4ü · Schräg-/Seitenansicht · C06/B06: Drehgestelle einzeln · C05: Rangierer und Schlusszeichen · B05: offene Sitzprobe · C01/B01: beide Ausrichtungen · C02/B02: Seiten · C03/B03: Übergänge · C04/B04: ausgeschwenkte Drehgestelle · Animationstest: Türen beider Seiten · Katalog: fittings (Rangierer/Schlusszeichen), passengers (offene Sitzprobe) · Anker und Maße einschalten · REF Stellwerk und C3 im selben Maßstab · 19,775 m Arbeitslänge, weitere Maße als Annahmen dokumentiert. Nur Entwurf; keine Tests und kein Push vor Abnahme.';
+    'B4-01/B4-02: B4ü · II. Klasse · A01/A02: grüner AB4ü · Schräg-/Seitenansicht · C06/B06: Drehgestelle einzeln · C05: Rangierer und Schlusszeichen · B05: offene Sitzprobe · C01/B01: beide Ausrichtungen · C02/B02: Seiten · C03/B03: Übergänge · C04/B04: ausgeschwenkte Drehgestelle · Animationstest: Türen beider Seiten · Katalog: fittings (Rangierer/Schlusszeichen), passengers (offene Sitzprobe) · Anker und Maße einschalten · REF Stellwerk und C3 im selben Maßstab · 19,775 m Arbeitslänge, weitere Maße als Annahmen dokumentiert. Nur Entwurf; keine Tests und kein Push vor Abnahme.';
 }
 
 function animate(view: LabView, asset: LabAsset, state: LabState) {
