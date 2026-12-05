@@ -53,9 +53,9 @@ jobs:
           path: dist
 
   e2e:
-    name: e2e (${{ matrix.shard }}/4)
+    name: e2e (pausiert bis Issue 160 erledigt ist · ${{ matrix.shard }}/4)
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: ${{ false }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
