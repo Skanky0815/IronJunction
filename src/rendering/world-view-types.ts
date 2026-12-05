@@ -10,8 +10,6 @@ import type {
   Selection,
 } from '../shared/types';
 import type { SignalDrawing } from './signals';
-import type { loadSceneryArtwork } from './scenery-art';
-import type { VehicleArtwork } from './vehicle-art';
 
 export type MapControls = {
   zoom: (factor: number) => void;
@@ -69,8 +67,6 @@ export type SceneLayers = {
 export type WorldArtwork = {
   platform: MaterialPalette;
   coal: MaterialPalette;
-  vehicles: VehicleArtwork | null;
-  scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
 };
 export type CameraView = {
   scale: number;

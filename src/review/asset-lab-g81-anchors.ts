@@ -1,3 +1,4 @@
+import { definition } from './asset-lab-catalogue';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { G81Variant } from '../rendering/g81-model';
 import { g81Anchors, g81DisplayOffset } from '../rendering/g81-model';
@@ -9,7 +10,7 @@ import type { LabAsset } from './asset-lab-state';
 
 export function drawG81Anchors(view: LabView, asset: LabAsset) {
   const { side, angle } = labG81View(asset),
-    variant = asset.kind.split(':')[1] as G81Variant,
+    variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant,
     layer = new Container();
   layer.position.set(asset.x, asset.y);
   for (const [id, anchor] of Object.entries(g81Anchors(variant))) {

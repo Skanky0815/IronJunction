@@ -9,7 +9,7 @@ import { isSmlVehicle } from './sml-vehicle';
 import { createWorldG81 } from './world-view-g81';
 import { isG81Vehicle } from './g81-vehicle';
 import type { Vehicle } from '../shared/types';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import type { Container } from 'pixi.js';
 import type { DisplayPool } from './display-pool';
 import type { GameState } from '../shared/types';
@@ -33,7 +33,7 @@ export function createWorldWagons(materials: MaterialPalette) {
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
-      pose: ArtworkPose,
+      pose: VehiclePose,
       s?: GameState,
     ) {
       if (isCcVehicle(v) && s) return cc.place(pool, v, selected, s);

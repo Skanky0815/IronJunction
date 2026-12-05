@@ -9,7 +9,7 @@ import { serviceLocomotive, serviceLines } from '../simulation/train-services';
 import { initialFleet } from '../simulation/world-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
-import type { Definition } from './asset-lab-catalogue';
+import { definition, type Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
@@ -65,7 +65,7 @@ export function g81Defaults(): LabAsset[] {
   ];
 }
 export function labG81View(asset: LabAsset) {
-  const variant = asset.kind.split(':')[1],
+  const variant = definition(asset.kind).object?.variant ?? 'model',
     end = ['front', 'rear'].includes(variant);
   const side = end || ['side', 'chassis', 'engine'].includes(variant);
   const angle = end
@@ -86,7 +86,7 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
     return;
   }
   const { side, angle } = labG81View(asset),
-    variant = asset.kind.split(':')[1] as G81Variant;
+    variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant;
   const object = new Container();
   object.addChild(
     comparisonTrack(

@@ -24,7 +24,7 @@ Abnahme über `/water-crane-review.html`, auch im Produktionsbuild. A01 Ruhe, A0
 
 ## Dev-Seite mit Testgleis
 
-`/asset-lab.html` ist eine separate, auch im Build verfügbare Arbeitsfläche mit 50 m geradem Gleis, 1,435 m Spurweite und Meterraster. Der zentrale Objektkatalog stellt alle 69 Lokbauarten und alle Wagenbauarten einschließlich zulässiger Bremserhausvarianten bereit. Die Autocomplete-Suche lässt sich nach Fahrzeugen, Gleisassets, Gebäuden, Natur und Versorgung filtern. Bilder und vereinfachte Fahrzeugdarstellungen werden wie im Spiel gewählt; unbekannte Bildbauarten erhalten keinen fremden Sprite. Gleis-/Weichenstücke, die vorhandenen Signal- und Tafelbauformen, Gebäude sowie Baum-/Waldassets lassen sich ebenso platzieren, auswählen, verschieben, drehen und entfernen. Fahrzeuge rasten optional auf die Gleismitte; Wasserkräne bleiben frei platzierbar. Der Metermaßstab ist für alle Objekte derselbe. Zoom, Verschieben der Ansicht, Ankeranzeige und ein Zeitregler dienen der Sichtprüfung.
+`/asset-lab.html` ist eine separate, auch im Build verfügbare Arbeitsfläche mit 50 m geradem Gleis, 1,435 m Spurweite und Meterraster. Der zentrale Objektkatalog stellt alle 69 Lokbauarten und alle Wagenbauarten einschließlich zulässiger Bremserhausvarianten bereit. Die Autocomplete-Suche lässt sich nach Fahrzeugen, Gleisassets, Gebäuden, Natur und Versorgung filtern. Modellbauarten verwenden denselben Baukasten wie im Spiel; noch nicht modellierte Fahrzeuge behalten eine vereinfachte prozedurale Darstellung. Gleis-/Weichenstücke, die vorhandenen Signal- und Tafelbauformen, Gebäude sowie Baum-/Waldassets lassen sich ebenso platzieren, auswählen, verschieben, drehen und entfernen. Fahrzeuge rasten optional auf die Gleismitte; Wasserkräne bleiben frei platzierbar. Der Metermaßstab ist für alle Objekte derselbe. Zoom, Verschieben der Ansicht, Ankeranzeige und ein Zeitregler dienen der Sichtprüfung.
 
 Die Kräne verwenden dieselbe Bauart, Projektion, Animation und T3-Füllankerfunktion wie die Karte. Nur die Vorschauquelle unterscheidet sich: Im Testgleis steuert der Zeitregler den Ablauf und zeigt die geometrische Erreichbarkeit zur nächsten Lok mit Füllanker, im Spiel ausschließlich ein bestätigter Lokdienst. Die Aufstellung wird unter einem eigenen lokalen Schlüssel `ironjunction.assetLab.v1` gespeichert; Daten werden beim Einlesen geprüft. Maximal 24 Objekte, keine Berührung des Spielstandes oder Simulations-Commands. Die Seite läuft nur bei Eingaben oder aktiver Vorschauanimation; bewegte Fahrzeuge, Kupplungssimulation, Kurvengleis sind noch nicht Bestandteil der Arbeitsfläche.
 
@@ -119,7 +119,7 @@ Anforderungen an 3D-Modelle für die Karte:
 - Höhenversätze flacher Ebenen (Schienen, Zungen, Stellstangen) setzt der Bildtakt live; im Code nur `heightOffset` verwenden, keine festen `0.55`.
 - Fahrzeuge mit glatter Bewegung bauen ihr Modell einmal und setzen Lage und Gierwinkel über `createGpuModel().place`.
 - Bäume sind GPU-Bildkarten je Vorlage, die sich zur Kamera aufrichten; sie werden immer in der Grundansicht gebacken.
-- Neue Objekte mit Höhe werden als Modelle gebaut, nicht als Rasterbild. Vorhandene Rasterbilder (Lok-Draufsichten, einige Industrieflächen) drehen nur flach mit.
+- Neue Objekte mit Höhe werden als Modelle gebaut, nicht als Rasterbild. Alte Gebäude- und Fahrzeugsprites sind entfernt. Wiederverwendbare Material-, Boden- und Vegetationstexturen bleiben erhalten.
 
 ### Bewegliche Abteilwagen im GPU-Pfad
 

@@ -8,7 +8,7 @@ import type { MaterialPalette } from './coal-materials';
 import { createG10 } from './g10-drawing';
 import { updateG10Motion } from './g10-animation';
 import { g10Direction, g10VehicleBounds } from './g10-vehicle-layout';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 
 type Entry = {
   object: Container;
@@ -24,7 +24,7 @@ export function createWorldG10(materials: MaterialPalette) {
     pool: DisplayPool<Container>,
     v: Vehicle,
     selected: boolean,
-    pose: ArtworkPose,
+    pose: VehiclePose,
   ) => {
     const gpu = gpuActive(),
       angle = gpu ? 0 : g10Direction(pose.angle),

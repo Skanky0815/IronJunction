@@ -1,6 +1,6 @@
 # Bekohlung: Materialgrafik
 
-Erstellt mit dem integrierten Bildgenerator `image_gen` am 03.12.2026. Stilverweise: die vorhandenen Gebäude `src/rendering/assets/interlocking-top@0.61x.webp` und `src/rendering/assets/sawmill-top.webp`. Ihre Abbildungen dienen ausschließlich der gemalten Materialtiefe, Lichtkanten und Farbwirkung; die bewährte Baukastenkonstruktion wird nicht aus einem neuen Bild rekonstruiert.
+Erstellt mit dem integrierten Bildgenerator `image_gen` am 03.12.2026. Stilverweise: die damaligen 2D-Studien von Stellwerk und Sägewerk (nur noch in der Git-Historie). Ihre Abbildungen dienen ausschließlich der gemalten Materialtiefe, Lichtkanten und Farbwirkung; die bewährte Baukastenkonstruktion wird nicht aus einem neuen Bild rekonstruiert.
 
 Die erzeugte Atlasdatei ist lokal unter `outputs/coal-art/material-atlas-v2.png` abgelegt. Runtime: sechs WebP-Kacheln unter `src/rendering/assets/coal-materials/`, jeweils 128 × 128 px für eine physische Fläche von 2 × 2 m (64 px/m), Faktor `@0.25x` gegenüber der 512-px-Quelle. Umwandlung mit `cwebp -q 86 -alpha_q 100 -m 6 -sharp_yuv`, geteilte Texturen, Wiederholmodus, lineare Filterung und Mipmaps. Der Generatoratlas und Abnahmescreens sind Arbeitsartefakte, keine zusätzlichen Runtime-Downloads.
 

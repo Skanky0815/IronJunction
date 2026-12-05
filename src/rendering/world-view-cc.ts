@@ -1,5 +1,5 @@
 import { coachPlatformDoors } from './compartment-coach-platform';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
@@ -15,7 +15,7 @@ import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 type Entry = {
   object: Container;
-  pose: ArtworkPose;
+  pose: VehiclePose;
   mileage: number;
   phase: number;
 };

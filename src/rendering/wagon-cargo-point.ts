@@ -1,26 +1,19 @@
 import type { Vehicle } from '../shared/types';
-import {
-  VEHICLE_ART_LAYOUTS,
-  artPlacement,
-  uprightArtworkTransform,
-} from './vehicle-art-layout';
-import { point, transform } from './modular/assembly';
+import { omkRoot } from './omk-model';
+import { point, project, transform } from './modular/assembly';
 
 export function wagonCargoPoint(
   v: Vehicle,
   pose: { x: number; y: number; angle: number },
 ) {
-  const layout = VEHICLE_ART_LAYOUTS.open,
-    inside = layout.interior!;
-  const p = artPlacement(layout, v.length),
-    t = uprightArtworkTransform(pose.angle);
-  const center = p.toLocal({
-    x: inside.x + inside.width / 2,
-    y: inside.y + inside.height / 2,
-  });
-  return transform(
-    point(center.x * t.scaleX, center.y + p.visualOffsetY),
-    point(pose.x, pose.y),
-    t.rotation,
+  const root = omkRoot(),
+    local = root.anchors!.cargo;
+  const angle = pose.angle + (v.facing < 0 ? Math.PI : 0);
+  return project(
+    transform(
+      point(local.x + root.origin.x, local.y, local.z),
+      point(pose.x, pose.y),
+      angle,
+    ),
   );
 }

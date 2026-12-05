@@ -324,9 +324,10 @@ test('coaling keeps a procedural fallback when material images are unavailable',
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-test('legacy building references use shared artwork and fall back to a plain block', async ({
+test('building entries use their shared models even without material textures', async ({
   page,
 }) => {
+  await page.route('**/*-materials/*.webp*', (route) => route.abort());
   await page.goto('/asset-lab.html');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
@@ -338,22 +339,22 @@ test('legacy building references use shared artwork and fall back to a plain blo
   }
   await expect(html).toHaveAttribute(
     'data-scenery',
-    'scenery:interlocking:art,scenery:quarry:art,scenery:sawmill:art',
+    /scenery:signal-box:standard/,
   );
-  await page.route(/(?:interlocking|sawmill|quarry).*\.webp(?:\?|$)/, (route) =>
-    route.abort(),
-  );
-  await page.reload();
-  await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-scenery',
-    'scenery:interlocking:fallback,scenery:quarry:fallback,scenery:sawmill:fallback',
+    /scenery:sawmill:complete/,
   );
+  await expect(html).toHaveAttribute('data-scenery', /scenery:quarry:complete/);
 });
 
-test('vehicles use the shared vehicle artwork and fall back to the procedural shape', async ({
+test('vehicle catalogue entries use shared models without requesting legacy images', async ({
   page,
 }) => {
+  const legacy: string[] = [];
+  page.on('request', (request) => {
+    if (/-(top|side)[@.].*webp/.test(request.url())) legacy.push(request.url());
+  });
   await page.goto('/asset-lab.html');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
@@ -363,16 +364,9 @@ test('vehicles use the shared vehicle artwork and fall back to the procedural sh
       .getByRole('button', { name: 'Objekt platzieren', exact: true })
       .click();
   }
-  const drawn = (mode: string) =>
-    ['g10', 'g10', 'g8', 'open', 't11', 't3']
-      .map(
-        (kind) =>
-          `vehicle:${kind}:${kind === 't3' ? 'draft' : ['g10', 'open'].includes(kind) ? 'model' : mode}`,
-      )
-      .join(',');
-  await expect(html).toHaveAttribute('data-vehicles', drawn('art'));
-  await page.route('**/*-top*.webp*', (route) => route.abort());
-  await page.reload();
-  await expect(html).toHaveAttribute('data-lab-ready', 'true');
-  await expect(html).toHaveAttribute('data-vehicles', drawn('fallback'));
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:g8:draft/);
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:t11:draft/);
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:g10:model/);
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:open:model/);
+  expect(legacy).toEqual([]);
 });

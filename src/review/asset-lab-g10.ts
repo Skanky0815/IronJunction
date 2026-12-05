@@ -83,7 +83,6 @@ export function g10Defaults(): LabAsset[] {
       y: 5,
       angle: Math.PI / 9,
     },
-    { id: 'V01', kind: 'g10Legacy', x: -7, y: 13, angle: 0 },
     { id: 'S01', kind: 'interlocking', x: 7, y: 14, angle: 0 },
   ];
 }
@@ -94,7 +93,7 @@ export function describeG10Review() {
     'G10 · mit Bremserhaus 9,60 m / ohne 9,30 m · Achsstand 4,50 m';
   document.querySelector('footer')!.textContent = g10SideSetup()
     ? 'Links mit Bremserhaus, rechts ohne: S01/S02 geschlossen · S03/S04 offen · S05/S06 Rahmen. Echte Seitenansicht desselben Baukastens. 180° zeigt die andere Seite.'
-    : 'G01/G02 mit Bremserhaus · P01/P02 ohne · F01 langer / F02 kurzer Rahmen · V01 bisherige Grafik · S01 Stilreferenz. Nur Entwurf im Lab, noch keine Spielintegration.';
+    : 'G01/G02 mit Bremserhaus · P01/P02 ohne · F01 langer / F02 kurzer Rahmen · S01 Stilreferenz. Nur Entwurf im Lab, noch keine Spielintegration.';
 }
 
 function g10SideDefaults(): LabAsset[] {

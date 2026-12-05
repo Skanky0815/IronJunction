@@ -2,7 +2,7 @@ import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 import type { Consist } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import { trainLabel } from '../simulation/train-numbers';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import type { FrameDraw } from './world-view-overlays';
 
 const PLATE_FILL = 0xf3ead2;
@@ -43,7 +43,7 @@ function trainPlate(label: string, fontSize = 11) {
 
 export function drawTrainNumbers(
   frame: FrameDraw,
-  poses: ArtworkPose[],
+  poses: VehiclePose[],
   pool: DisplayPool<Container>,
 ) {
   const labels: string[] = [];
@@ -66,7 +66,7 @@ function vehicleNumber(number: string) {
 
 export function drawVehicleNumbers(
   frame: FrameDraw,
-  poses: ArtworkPose[],
+  poses: VehiclePose[],
   pool: DisplayPool<Container>,
 ) {
   const labels: string[] = [];

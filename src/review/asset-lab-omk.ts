@@ -113,8 +113,6 @@ export function describeOmkReview() {
 }
 
 export function omkCaption(asset: LabAsset) {
-  if (wagonDepthSetup() && asset.id.startsWith('C'))
-    return `${asset.id} · ${asset.kind === 'openLegacy' ? 'O-Wagen' : 'G10'} · altes Bild`;
   if (wagonDepthSetup())
     return `${asset.id} · ${asset.kind.startsWith('g10') ? 'G10' : 'Omk'} · ${asset.kind.endsWith(':slim') ? 'Tiefe 85 %' : 'Original'}`;
   if (asset.id === 'G01') return 'G01 · G10 – Größenvergleich';

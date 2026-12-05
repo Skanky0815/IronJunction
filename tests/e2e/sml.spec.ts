@@ -33,11 +33,13 @@ test('Sml wheel playback reuses the stationary body for both directions', async 
   await page.goto('/asset-lab.html?setup=sml-views');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  const retained = await html.getAttribute('data-lab-nature-retained');
+  expect(Number(retained)).toBeGreaterThan(0);
   await page.locator('#placed-assets').selectOption('O1');
   await page.locator('#time').fill('0.4');
   await expect(page.locator('#phase')).toContainText('vorwärts');
   await expect(html).toHaveAttribute('data-lab-nature-built', '0');
-  await expect(html).toHaveAttribute('data-lab-nature-reused', '8');
+  await expect(html).toHaveAttribute('data-lab-nature-reused', retained!);
   await page.locator('#preview-state').selectOption('reverseRolling');
   await page.locator('#time').fill('0.8');
   await expect(page.locator('#phase')).toContainText('rückwärts');

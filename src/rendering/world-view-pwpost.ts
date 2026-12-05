@@ -3,7 +3,7 @@ import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import {
@@ -21,7 +21,7 @@ export function createWorldPwPost(materials: MaterialPalette) {
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
-      pose: ArtworkPose,
+      pose: VehiclePose,
     ) => place(materials, entries, pool, v, selected, pose),
     update: (s: GameState) => animate(entries, s),
   };
@@ -65,7 +65,7 @@ function place(
   pool: DisplayPool<Container>,
   v: Vehicle,
   selected: boolean,
-  pose: ArtworkPose,
+  pose: VehiclePose,
 ) {
   const gpu = gpuActive(),
     angle = gpu ? 0 : pose.angle;

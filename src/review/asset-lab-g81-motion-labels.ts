@@ -1,3 +1,4 @@
+import { definition } from './asset-lab-catalogue';
 import { g81PreviewMotion } from './asset-lab-g81-preview';
 import { Container, Graphics, Text } from 'pixi.js';
 import { g81DisplayOffset } from '../rendering/g81-model';
@@ -44,7 +45,9 @@ export function drawG81MotionLabels(
       rod,
       i,
       angle,
-      g81DisplayOffset(asset.kind.split(':')[1] as G81Variant),
+      g81DisplayOffset(
+        (definition(asset.kind).object?.variant ?? 'model') as G81Variant,
+      ),
     ),
   );
   const note = makeText(

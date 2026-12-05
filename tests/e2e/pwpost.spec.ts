@@ -46,6 +46,10 @@ test('PwPost Lab retains the vehicles while opening, emptying and rolling', asyn
   await page.goto('/asset-lab.html?setup=pwpost');
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-asset-count', '10');
+  const retained = await page
+    .locator('html')
+    .getAttribute('data-lab-nature-retained');
+  expect(Number(retained)).toBeGreaterThan(0);
   await page.locator('#placed-assets').selectOption('P01');
   for (const value of [
     'doorOpen',
@@ -63,7 +67,7 @@ test('PwPost Lab retains the vehicles while opening, emptying and rolling', asyn
     );
     await expect(page.locator('html')).toHaveAttribute(
       'data-lab-nature-reused',
-      '9',
+      retained!,
     );
   }
   expect(errors).toEqual([]);

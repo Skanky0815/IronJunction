@@ -5,7 +5,7 @@ import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import {
   createAnimatedCompartmentCoach,
   updateCoachMotion,
@@ -20,7 +20,7 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
 type Entry = {
   object: Container;
-  pose: ArtworkPose;
+  pose: VehiclePose;
   phase: number;
   last: number;
   door: number;
@@ -33,7 +33,7 @@ export function createWorldCompartmentCoaches(materials: MaterialPalette) {
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
-      pose: ArtworkPose,
+      pose: VehiclePose,
     ) {
       const angle = gpuActive() ? 0 : g10Direction(pose.angle),
         variant = coachVehicleLivery(v);
@@ -50,7 +50,7 @@ export function createWorldCompartmentCoaches(materials: MaterialPalette) {
 }
 function buildCoach(
   v: Vehicle,
-  pose: ArtworkPose,
+  pose: VehiclePose,
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
@@ -70,7 +70,7 @@ function buildCoach(
 function retainCoach(
   entries: Map<string, Entry>,
   v: Vehicle,
-  pose: ArtworkPose,
+  pose: VehiclePose,
   object: Container,
 ) {
   const old = entries.get(v.id);

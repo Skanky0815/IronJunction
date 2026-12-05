@@ -42,11 +42,7 @@ export function wagonDepthDefaults(): LabAsset[] {
       angle: 0,
     })),
   );
-  return [
-    ...current,
-    { id: 'C01', kind: 'openLegacy', x: 14, y: -12, angle: 0 },
-    { id: 'C02', kind: 'g10Legacy', x: 14, y: -4, angle: 0 },
-  ];
+  return current;
 }
 
 export function projectWagonAnchor(

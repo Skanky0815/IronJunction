@@ -9,6 +9,7 @@ import type { Definition } from './asset-lab-catalogue';
 function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
   return {
     label: `Lok · ${c.short}${c.afterPeriod ? ' · nach 1920' : ''}`,
+    ...locoObject(c.key),
     prefix: 'L',
     category: 'vehicle',
     vehicle: () => ({
@@ -79,5 +80,12 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
   if (key === 'omk')
     return { object: { type: 'omk', variant: cab ? 'cab' : 'platform' } };
+  return {};
+}
+
+function locoObject(key: string): Pick<Definition, 'object'> {
+  if (key === 't3') return { object: { type: 't3', variant: 'model' } };
+  if (key === 't11') return { object: { type: 't11', variant: 'model' } };
+  if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

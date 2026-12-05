@@ -1,4 +1,3 @@
-import { interlockingBounds } from './scenery-layout';
 import { leverMarkerRadius } from './map-markers';
 import {
   switchLanternPlacement,
@@ -170,8 +169,9 @@ export function drawInterlockingFrame({ g, s, props, scale }: FrameDraw) {
     return 0;
   const box = s.network.interlockings.find((b) => b.id === selection.id);
   if (!box) return 0;
-  const b = interlockingBuildingBounds(box) ?? interlockingBounds(box.point),
-    pad = Math.min(0.35, 1.5 / scale);
+  const b = interlockingBuildingBounds(box);
+  if (!b) return 0;
+  const pad = Math.min(0.35, 1.5 / scale);
   g.roundRect(
     b.x - pad,
     b.y - pad,

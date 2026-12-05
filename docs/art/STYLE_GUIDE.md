@@ -1,6 +1,6 @@
 # Grafikstil und gemeinsame Referenz
 
-Das vorhandene Stellwerk (`src/rendering/assets/interlocking-top@0.61x.webp`) ist die verbindliche optische Referenz für Gebäude, Infrastruktur und Ausstattung. Der gewünschte Eindruck ist eine sorgfältig ausgearbeitete historische Eisenbahnminiatur: warme, natürliche Materialien, plastische Details, weiches Tageslicht und zurückhaltende Gebrauchsspuren. Kein flächiger Cartoon- oder einfacher CAD-Stil. Die Referenz wird nicht auf die einfachere Darstellung neuer Objekte reduziert.
+Das vorhandene modulare Stellwerk (`src/rendering/signal-box-model.ts`, Lab-Eintrag „Stellwerk“) ist die verbindliche optische Referenz für Gebäude, Infrastruktur und Ausstattung. Der gewünschte Eindruck ist eine sorgfältig ausgearbeitete historische Eisenbahnminiatur: warme, natürliche Materialien, plastische Details, weiches Tageslicht und zurückhaltende Gebrauchsspuren. Kein flächiger Cartoon- oder einfacher CAD-Stil. Die Referenz wird nicht auf die einfachere Darstellung neuer Objekte reduziert.
 
 Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, nicht die Bauform. Ein Wärterhaus bleibt ein schlichtes Wärterhaus. Walmdach, Fachwerk oder Stellwerksproportionen werden nicht allein wegen der Referenz übernommen. Bei einer reinen Texturverbesserung bleiben Grundform und Architektur erhalten.
 

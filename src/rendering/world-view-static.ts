@@ -1,5 +1,4 @@
 import { drawWorldWireRoutes } from './world-view-wires';
-import { interlockingBounds } from './scenery-layout';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
 import { createGpuStation } from './gpu/gpu-station';
@@ -9,20 +8,14 @@ import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
 import { coalDeliveryZone } from '../simulation/coal-sites';
 import { waterCraneSites } from '../simulation/water-cranes';
-import { INDUSTRY_AREAS } from './industry-areas';
 import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
-import { addSceneryArtwork } from './scenery-art';
 import { drawMapTrackwork } from './tracks/map-trackwork';
 import { wireRuns } from './wires';
 import { addLabel } from './world-view-setup';
 import type { LabelStyle } from './world-view-setup';
-import {
-  drawBuilding,
-  drawEngineShed,
-  drawLandscape,
-} from './world-view-terrain';
+import { drawLandscape } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
@@ -53,10 +46,8 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawLandscape(layers.terrain);
   if (sceneryEnabled()) plantWoodland(ctx);
   drawPlatform(ctx);
-  drawEngineShed(layers.scenery);
   drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);
-  drawIndustryBuildings(ctx);
   drawWorldSawmill(ctx);
   drawWorldQuarry(ctx);
   for (const [text, x, y, style] of PLACE_LABELS)
@@ -75,17 +66,7 @@ export function drawStaticLayout(ctx: WorldContext) {
 
 function drawInterlockingBuildings(ctx: WorldContext) {
   for (const box of ctx.network.interlockings)
-    if (!drawWorldBlockPost(ctx, box) && !drawWorldSignalBox(ctx, box))
-      drawInterlockingBox(ctx, box.point);
-}
-
-function drawIndustryBuildings({ layers, artwork }: WorldContext) {
-  const { scenery, terrain } = layers;
-  for (const a of INDUSTRY_AREAS.filter(
-    (a) => a.id !== 'saw' && a.id !== 'mine',
-  ))
-    if (!addSceneryArtwork(scenery, artwork.scenery, a.art, a.x, a.y, a.w, a.h))
-      drawBuilding(terrain, a.x, a.y, [a.w, a.h], a.color);
+    if (!drawWorldBlockPost(ctx, box)) drawWorldSignalBox(ctx, box);
 }
 
 function drawLoadingZones(ctx: WorldContext) {
@@ -140,43 +121,6 @@ function drawTrackEnds(network: Network, rails: Graphics) {
     isTrackEnd(network, n.id),
   ))
     rails.rect(node.point.x - 2, node.point.y - 6, 4, 12).fill(0x6a4c39);
-}
-
-function drawInterlockingBox(
-  { layers, artwork }: WorldContext,
-  { x, y }: { x: number; y: number },
-) {
-  const { scenery } = layers;
-  if (
-    addSceneryArtwork(
-      scenery,
-      artwork.scenery,
-      'interlocking',
-      x - 6,
-      y - 4,
-      12,
-      8,
-    )
-  )
-    return;
-  drawInterlockingFallback(scenery, x, y);
-}
-
-function drawInterlockingFallback(scenery: Container, x: number, y: number) {
-  const boxGraphic = new Graphics();
-  scenery.addChild(boxGraphic);
-  boxGraphic
-    .rect(x - 16, y - 12, 32, 23)
-    .fill(0xc8bd98)
-    .stroke({ color: 0x67735f, width: 1 });
-  boxGraphic.poly([x - 20, y - 12, x, y - 21, x + 20, y - 12]).fill(0x865b43);
-  boxGraphic.rect(x - 12, y - 8, 10, 9).fill(0x68878a);
-  boxGraphic.rect(x + 2, y - 8, 10, 9).fill(0x68878a);
-  boxGraphic.rect(x - 11, y + 3, 4, 8).fill(0x6a705b);
-  const bounds = interlockingBounds({ x, y });
-  boxGraphic.pivot.set(x, y - 5);
-  boxGraphic.position.set(x, y);
-  boxGraphic.scale.set(bounds.width / 40, bounds.height / 32);
 }
 
 function labelBwWaterCrane({ layers, network }: WorldContext) {

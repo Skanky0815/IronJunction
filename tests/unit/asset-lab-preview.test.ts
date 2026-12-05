@@ -66,8 +66,10 @@ describe('isolated object previews', () => {
   });
 
   it('offers no invented animation for static objects', () => {
-    expect(previewSpec('t11').duration).toBeNull();
-    expect(previewSpec('t11').kind).toBe('none');
+    expect(previewSpec('interlocking').duration).toBeNull();
+    expect(previewSpec('interlocking').kind).toBe('none');
+    for (const kind of ['t11', 'g8'])
+      expect(previewSpec(kind).states.map((s) => s.value)).toContain('rolling');
     expect(previewSpec('crane').duration).toBe(45);
     expect(previewSpec('t3').states.map((s) => s.value)).toContain('rolling');
   });

@@ -1,10 +1,10 @@
 import type { GameState } from '../shared/types';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { stationPlatform } from './platform-station';
 import { PASSENGER_DWELL } from '../simulation/passenger';
 
 export const COACH_DOOR_SECONDS = 2.5;
-export function coachPlatformDoors(s: GameState, pose: ArtworkPose) {
+export function coachPlatformDoors(s: GameState, pose: VehiclePose) {
   const c = s.consists.find((c) => c.vehicleIds.includes(pose.id)),
     p =
       c?.id === s.counterPassenger?.consistId
@@ -31,7 +31,7 @@ export function coachPlatformDoors(s: GameState, pose: ArtworkPose) {
   );
   return { door: t * t * (3 - 2 * t), doorSide };
 }
-export function platformDoorSide(s: GameState, pose: ArtworkPose) {
+export function platformDoorSide(s: GameState, pose: VehiclePose) {
   if (pose.offstage) return 0;
   const deck = stationPlatform(s.network).find(
     (p) =>

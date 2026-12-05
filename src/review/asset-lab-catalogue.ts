@@ -20,7 +20,6 @@ import { junctionCatalogue } from './asset-lab-junctions';
 import { blockPostCatalogue } from './asset-lab-block-post';
 import { platformCatalogue } from './asset-lab-platform';
 import { groundCatalogue } from './asset-lab-ground';
-import { INDUSTRY_AREAS } from '../rendering/industry-areas';
 import { vehicleCatalogue } from './asset-lab-vehicle-catalogue';
 import { objectCatalogue } from './asset-lab-object-catalogue';
 import { createWorld } from '../simulation/world';
@@ -69,8 +68,6 @@ export type Definition = {
     variant: string;
   };
   vehicle?: () => Vehicle;
-  scenery?: 'interlocking' | 'sawmill' | 'quarry';
-  size?: [number, number];
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
@@ -169,22 +166,18 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     object: { type: 't3', variant: 'model' },
   },
   t11: {
+    object: { type: 't11', variant: 'model' },
     label: 'T11',
     prefix: 'T11-',
     category: 'vehicle',
     vehicle: () => serviceLocomotive(base, serviceLines.passenger),
   },
   g8: {
+    object: { type: 'g81', variant: 'model' },
     label: 'G8.1',
     prefix: 'G81-',
     category: 'vehicle',
     vehicle: () => serviceLocomotive(base, serviceLines.freight),
-  },
-  g10Legacy: {
-    label: 'G10 · bisheriges Bild · Vergleich',
-    prefix: 'VG',
-    category: 'vehicle',
-    vehicle: () => base['wagen-04'],
   },
   g10: {
     object: { type: 'g10', variant: 'closed' },
@@ -192,12 +185,6 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     prefix: 'G',
     category: 'vehicle',
     vehicle: () => base['wagen-04'],
-  },
-  openLegacy: {
-    label: 'O-Wagen · bisheriges Bild · Vergleich',
-    prefix: 'VO',
-    category: 'vehicle',
-    vehicle: () => base['wagen-01'],
   },
   open: {
     object: { type: 'omk', variant: 'platform' },
@@ -210,22 +197,19 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     label: 'Stellwerk',
     prefix: 'S',
     category: 'scenery',
-    scenery: 'interlocking',
-    size: [12, 8],
+    object: { type: 'signalBox', variant: 'standard' },
   },
   sawmill: {
     label: 'Sägewerk',
     prefix: 'W',
     category: 'scenery',
-    scenery: 'sawmill',
-    size: industrySize('sawmill'),
+    object: { type: 'sawmill', variant: 'complete' },
   },
   quarry: {
     label: 'Schotterwerk',
     prefix: 'Q',
     category: 'scenery',
-    scenery: 'quarry',
-    size: industrySize('quarry'),
+    object: { type: 'quarry', variant: 'complete' },
   },
 };
 export type AssetKind = keyof typeof LAB_CATALOGUE;
@@ -237,9 +221,4 @@ export function labVehicle(kind: AssetKind) {
   const factory = definition(kind).vehicle;
   if (!factory) throw Error('Dieses Objekt ist kein Fahrzeug.');
   return factory();
-}
-
-function industrySize(key: 'sawmill' | 'quarry'): [number, number] {
-  const area = INDUSTRY_AREAS.find((a) => a.art === key)!;
-  return [area.w, area.h];
 }

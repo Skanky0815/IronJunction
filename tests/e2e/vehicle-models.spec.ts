@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { loadSaved, mapXY, saveCurrent } from './helpers';
+import { loadSaved, mapXY, saveCurrent, ready } from './helpers';
 
 test.setTimeout(180000);
 
-test('vehicle artwork is clickable and survives a save reload', async ({
+test('vehicle models are clickable and survives a save reload', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-vehicle-art', 'ready');
-  await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
+  await ready(page);
+  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   const box = (await map.boundingBox())!;
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
@@ -34,16 +34,15 @@ test('vehicle artwork is clickable and survives a save reload', async ({
   await saveCurrent(page);
   await page.reload();
   await loadSaved(page);
-  await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
+  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
   expect(errors).toEqual([]);
 });
 
-test('scenery artwork loads and the interlocking building opens its box', async ({
+test('interlocking models load and the interlocking building opens its box', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
-  const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-scenery-art-count', '3');
+  await ready(page);
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   await page.mouse.click(...(await mapXY(page, 388, 356)));
@@ -52,14 +51,14 @@ test('scenery artwork loads and the interlocking building opens its box', async 
   );
 });
 
-test('missing artwork keeps the procedural game usable', async ({ page }) => {
+test('material fallback keeps the model scene usable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('**/*-top*.webp*', (route) => route.abort());
+  await page.route('**/*-materials/*.webp*', (route) => route.abort());
   await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-vehicle-art', 'fallback');
-  await expect(map).toHaveAttribute('data-vehicle-sprite-count', '7');
+  await ready(page);
+  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
   await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
   await expect(page.getByTestId('world-map').locator('canvas')).toBeVisible();
   await expect(

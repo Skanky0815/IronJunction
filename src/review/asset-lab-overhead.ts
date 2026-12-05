@@ -1,4 +1,4 @@
-import { vehicleArtKey } from '../rendering/vehicle-art-layout';
+import { isOmkVehicle } from '../rendering/omk-vehicle-layout';
 import { wagonCargoPoint } from '../rendering/wagon-cargo-point';
 import {
   createOverheadSiloLayers,
@@ -22,7 +22,7 @@ export function overheadTarget(a: LabAsset, state: LabState) {
   return state.assets.find(
     (v) =>
       isRailVehicle(v.kind) &&
-      vehicleArtKey(labVehicle(v.kind)) === 'open' &&
+      isOmkVehicle(labVehicle(v.kind)) &&
       Math.hypot(v.x - a.x, v.y - a.y) < 0.6 &&
       Math.abs(Math.sin(v.angle - a.angle)) < 0.08,
   );

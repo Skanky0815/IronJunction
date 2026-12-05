@@ -7,11 +7,9 @@ import {
 } from '../rendering/water-crane-drawing';
 import { craneTimeline } from '../rendering/water-crane-state';
 import type { CraneFrame } from '../rendering/water-crane-state';
-import {
-  drawVehicleArtwork,
-  loadVehicleArtwork,
-} from '../rendering/vehicle-art';
-import { createWorld } from '../simulation/world';
+import { createT3 } from '../rendering/t3-drawing';
+import { loadCoalMaterials } from '../rendering/coal-materials';
+import { loadPlatformMaterials } from '../rendering/platform-materials';
 import './water-crane.css';
 
 const target = point(0.45, 3.2, 2.35);
@@ -118,9 +116,11 @@ function scaleBar(view: View) {
   view.app.stage.addChild(g, text);
 }
 async function addLocomotive(view: View) {
-  const art = await loadVehicleArtwork();
-  const car = drawVehicleArtwork(createWorld().vehicles['lok-01'], false, art);
-  if (!car) throw Error('T3-Grafik konnte nicht geladen werden.');
+  const [coal, platform] = await Promise.all([
+    loadCoalMaterials(),
+    loadPlatformMaterials(),
+  ]);
+  const car = createT3({ ...coal, ...platform });
   car.position.set(0, 3.8);
   view.scene.addChildAt(car, 0);
   const rails = new Graphics();

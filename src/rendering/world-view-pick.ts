@@ -1,9 +1,5 @@
-import { isCcVehicle } from './cc-vehicle';
 import { containsQuarry } from './quarry-placement';
-import {
-  interlockingBuildingPlacement,
-  containsInterlockingBuilding,
-} from './interlocking-building-placement';
+import { containsInterlockingBuilding } from './interlocking-building-placement';
 import { switchLanternHead } from './switch-lantern-placement';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsG81Part } from './g81-vehicle';
@@ -12,8 +8,7 @@ import { nearest } from '../simulation/geometry';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { signalHeadPoint } from './signals';
 import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
-import { containsVehicleArtwork, vehicleArtKey } from './vehicle-art-layout';
-import { containsInterlocking } from './scenery-layout';
+import { containsVehicle, isModeledVehicle } from './vehicle-layout';
 
 type Picker = (s: GameState, p: Point, scale: number) => Selection;
 
@@ -49,9 +44,7 @@ function pickers(scale: number): Picker[] {
 
 const pickInterlocking: Picker = (s, p) => {
   const box = s.network.interlockings.find((b) =>
-    interlockingBuildingPlacement(b)
-      ? containsInterlockingBuilding(b, p)
-      : containsInterlocking(b.point, p),
+    containsInterlockingBuilding(b, p),
   );
   return box ? { kind: 'interlocking', id: box.id } : null;
 };
@@ -117,8 +110,7 @@ function vehicleContains(
         part.partId !== 'body' &&
         containsG81Part(part.partId, part, p, padding),
     );
-  if (isCcVehicle(v) || vehicleArtKey(v))
-    return containsVehicleArtwork(v, pose, p, padding);
+  if (isModeledVehicle(v)) return containsVehicle(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;
 }
 

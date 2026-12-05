@@ -2,7 +2,6 @@ import { drawLabVehicle } from './asset-lab-draw-vehicles';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
 import { placeLabInfrastructure } from './asset-lab-infrastructure';
 import { drawLabBed } from './asset-lab-bed';
-import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
 import { omkSetup, omkCaption } from './asset-lab-omk';
 import {
   drawLabOverhead,
@@ -31,11 +30,6 @@ import {
   isRailVehicle,
   labVehicle,
 } from './asset-lab-catalogue';
-import {
-  addSceneryArtwork,
-  loadSceneryArtwork,
-} from '../rendering/scenery-art';
-import { drawRigidG81 } from '../rendering/vehicle-part-art';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset, LabState } from './asset-lab-state';
@@ -52,9 +46,6 @@ import {
   paintCraneWater,
 } from '../rendering/water-crane-drawing';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
-import { drawVehicleArtwork } from '../rendering/vehicle-art';
-import type { VehicleArtwork } from '../rendering/vehicle-art';
-import { uprightArtworkTransform } from '../rendering/vehicle-art-layout';
 export const assetVehicle = labVehicle;
 export type LabView = {
   app: Application;
@@ -66,8 +57,6 @@ export type LabView = {
   cars: Container;
   above: Container;
   marks: Container;
-  art: VehicleArtwork | null;
-  scenery: Awaited<ReturnType<typeof loadSceneryArtwork>>;
   hits: Map<string, Container>;
   coalMaterials: MaterialPalette;
   platformMaterials: MaterialPalette;
@@ -211,25 +200,16 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawSpecialAsset(view, a, state)) return;
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = overheadVehicle(assetVehicle(a.kind), a, state);
-  const art =
-    v.model === 'Preußische G 8.1' && view.art
-      ? drawRigidG81(v, view.art)
-      : drawVehicleArtwork(v, false, view.art);
-  const car =
-    art ??
-    drawFallbackVehicle(v, false, {
-      id: v.id,
-      x: 0,
-      y: 0,
-      angle: 0,
-      offstage: false,
-    });
-  if (!car) return;
-  car.label = `vehicle:${a.kind}:${art ? 'art' : 'fallback'}`;
+  const car = drawFallbackVehicle(v, false, {
+    id: v.id,
+    x: 0,
+    y: 0,
+    angle: 0,
+    offstage: false,
+  });
+  car.label = `vehicle:${a.kind}:fallback`;
   car.position.set(a.x, a.y);
-  const t = uprightArtworkTransform(a.angle);
-  car.rotation = t.rotation;
-  car.scale.x = t.scaleX;
+  car.rotation = a.angle;
   view.cars.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
@@ -314,29 +294,11 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
     finishObject(view, a, car);
     return;
   }
-  if (!d.scenery || !d.size) return;
-  const [w, h] = d.size;
-  const art = addSceneryArtwork(
-    car,
-    view.scenery,
-    d.scenery,
-    -w / 2,
-    -h / 2,
-    w,
-    h,
-  );
-  if (!art)
-    car.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(0x7d896d));
-  car.label = `scenery:${d.scenery}:${art ? 'art' : 'fallback'}`;
-  finishObject(view, a, car);
 }
 function finishObject(view: LabView, a: LabAsset, car: Container) {
   car.position.set(a.x, a.y);
-  const t = uprightArtworkTransform(a.angle);
-  const ground = definition(a.kind).object?.type === 'ground';
   const board = projectedObject(a);
-  car.rotation = board ? 0 : ground ? a.angle : t.rotation;
-  car.scale.x = ground || board ? 1 : t.scaleX;
+  car.rotation = board ? 0 : a.angle;
   if (!placeLabInfrastructure(view, a, car)) view.below.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
@@ -370,7 +332,6 @@ function projectedObject(a: LabAsset) {
   );
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
-  if (drawDepthLegacy(view, a)) return true;
   if (drawLabVehicle(view, a, state)) return true;
   if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
   else if (a.kind === 'coal') drawLabCoal(view, a, state);

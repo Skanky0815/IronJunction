@@ -1,5 +1,5 @@
 import { LANDSCAPE_ROADS, LANDSCAPE_RIVER } from './landscape-layout';
-import { Container, Graphics } from 'pixi.js';
+import { Graphics } from 'pixi.js';
 
 const RIVER_STROKES = [
   { color: 0x899f7b, width: 39 },
@@ -36,28 +36,4 @@ function drawRoads(terrain: Graphics) {
     terrain.poly(p, false).stroke({ color: 0xc9c6ae, width: 12 });
   };
   for (const path of LANDSCAPE_ROADS) road(path);
-}
-
-export function drawBuilding(
-  terrain: Graphics,
-  x: number,
-  y: number,
-  [w, h]: [number, number],
-  color: number,
-) {
-  terrain.rect(x, y, w, h).fill(color);
-  terrain.rect(x + 3, y + 3, w - 6, h - 6).fill(0x90968b);
-  terrain
-    .moveTo(x + w / 2, y + 3)
-    .lineTo(x + w / 2, y + h - 3)
-    .stroke({ color: 0xc2c4b5, width: 0.7 });
-}
-
-export function drawEngineShed(layer: Container) {
-  const terrain = new Graphics();
-  layer.addChild(terrain);
-  const offset = -240;
-  terrain.setTransform(1, 0, 0, 1, offset, 0);
-  terrain.rect(-338, 482, 65, 7).fill(0x945f43);
-  terrain.resetTransform();
 }

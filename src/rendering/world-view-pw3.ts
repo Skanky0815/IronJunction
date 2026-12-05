@@ -7,7 +7,7 @@ import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { createPw3 } from './pw3-drawing';
 import { updatePw3Motion } from './pw3-animation';
 import { pw3VehicleBounds } from './pw3-vehicle';
@@ -26,7 +26,7 @@ export function createWorldPw3(materials: MaterialPalette) {
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
-      pose: ArtworkPose,
+      pose: VehiclePose,
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle);

@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { t3LightPosition } from './t3-lamps';
 import { T3 } from './t3-spec';
@@ -18,7 +18,7 @@ export function drawT3Lamps(
   g: Graphics,
   v: Vehicle,
   mode: string,
-  pose: ArtworkPose,
+  pose: VehiclePose,
 ) {
   for (const p of t3GameLightPoints(v.facing, mode, pose.angle)) {
     g.circle(pose.x + p.x, pose.y + p.y, 0.2).fill({

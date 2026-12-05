@@ -25,10 +25,10 @@ function trackPoints(edgeIds = Object.keys(network.edges), from = 0) {
 const buildings: [string, Rect][] = [
   ...INDUSTRY_AREAS.map(
     (a) =>
-      [a.art, { x: a.x - a.w / 2, y: a.y - a.h / 2, w: a.w, h: a.h }] as [
-        string,
-        Rect,
-      ],
+      [
+        a.id === 'saw' ? 'sawmill' : 'quarry',
+        { x: a.x - a.w / 2, y: a.y - a.h / 2, w: a.w, h: a.h },
+      ] as [string, Rect],
   ),
   ...network.interlockings.map(
     (box) =>

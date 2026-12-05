@@ -142,10 +142,7 @@ function drawDynamicLayer(
   frame: FrameDraw,
   g10: WorldVehicleScene,
 ) {
-  const {
-    element,
-    artwork: { vehicles: artwork },
-  } = ctx;
+  const { element } = ctx;
   element.dataset.renderInterpolated = String(frame.s !== frame.props.state);
   drawTrackOverlays(frame);
   let selectionFrameCount = drawInterlockingFrame(frame);
@@ -154,11 +151,11 @@ function drawDynamicLayer(
   const poses = vehiclePoses(frame.s);
   drawWorldPassengers(frame, scene.passengers, poses);
   const vehicles = gpuLift(RAIL_LEVEL, () =>
-    drawVehicles(frame, { pool: scene.vehicles, artwork, g10 }, poses),
+    drawVehicles(frame, { pool: scene.vehicles, g10 }, poses),
   );
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
-  drawRailEquipment(scene, frame, poses, artwork);
+  drawRailEquipment(scene, frame, poses);
   gpuLift(RAIL_LEVEL, () => drawWorldPersonnel(frame, scene.personnel, poses));
   updateEngineShedRoof(element, frame, poses);
   drawNumberPlates(frame, poses, scene);
@@ -170,10 +167,9 @@ function drawRailEquipment(
   scene: DynamicScene,
   frame: FrameDraw,
   poses: Parameters<typeof drawLamps>[2],
-  artwork: Parameters<typeof drawLamps>[3],
 ) {
   scene.lamps.position.copyFrom(heightOffset(RAIL_LEVEL));
-  drawLamps(scene.lamps, frame.s, poses, artwork);
+  drawLamps(scene.lamps, frame.s, poses);
   gpuLift(RAIL_LEVEL, () =>
     drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind),
   );
@@ -270,7 +266,7 @@ function finishDynamicLayer(
   scene.vehicles.sweep();
   scene.plates.sweep();
   publishVehicleCounts(element, state, vehicles.poses);
-  element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
+  element.dataset.vehicleModelCount = String(vehicles.modelCount);
 }
 
 function drawNumberPlates(

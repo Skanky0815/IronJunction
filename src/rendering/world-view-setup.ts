@@ -3,8 +3,7 @@ import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { loadVegetationMaterials } from './vegetation-model';
-import { loadSceneryArtwork } from './scenery-art';
-import { loadVehicleArtwork } from './vehicle-art';
+import { loadGroundTiles } from './ground-tiles';
 import type { SignalDrawing } from './signals';
 import type { SceneLayers, WorldArtwork } from './world-view-types';
 
@@ -21,23 +20,17 @@ export async function createApplication(element: HTMLDivElement) {
   return app;
 }
 
-const loadedCount = (artwork: object) =>
-  String(Object.values(artwork).filter(Boolean).length);
-
 export async function loadWorldArtwork(
   element: HTMLDivElement,
 ): Promise<WorldArtwork> {
-  const [vehicles, scenery, coal, platform] = await Promise.all([
-    loadVehicleArtwork(),
-    loadSceneryArtwork(),
+  const [coal, platform] = await Promise.all([
     loadCoalMaterials(),
     loadPlatformMaterials(),
+    loadGroundTiles(),
     sceneryEnabled() ? loadVegetationMaterials() : null,
   ]);
-  element.dataset.sceneryArtCount = loadedCount(scenery);
-  element.dataset.vehicleArt = vehicles ? 'ready' : 'fallback';
   element.dataset.vegetationModel = sceneryEnabled() ? 'spatial' : 'off';
-  return { vehicles, scenery, coal, platform };
+  return { coal, platform };
 }
 
 function newSceneLayers(): SceneLayers {

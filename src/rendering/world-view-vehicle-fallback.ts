@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
 import type { Vehicle } from '../shared/types';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { drawBrakeCab, hasDrawnBrakeCab } from './brake-cab';
 import { drawWagon } from './wagon-drawings';
@@ -11,7 +11,7 @@ const SELECTION_COLOR = 0xf6d67c;
 export function drawFallbackVehicle(
   v: Vehicle,
   selected: boolean,
-  pose: ArtworkPose,
+  pose: VehiclePose,
 ) {
   const car = new Graphics();
   car.position.set(pose.x, pose.y);

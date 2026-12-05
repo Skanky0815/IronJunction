@@ -10,9 +10,8 @@ const variants = {
   Bw: 'compact',
 } as const;
 export function signalBoxPlacement(box: Interlocking) {
-  if (!Object.hasOwn(variants, box.id)) return null;
   return {
-    variant: variants[box.id as keyof typeof variants],
+    variant: variants[box.id as keyof typeof variants] ?? 'compact',
     x: box.point.x,
     y: box.point.y - ({ Fw: 1.2, Fo: 1.2, Ai: 2.4, Bw: 4 }[box.id] ?? 0),
     angle: 0,

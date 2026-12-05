@@ -5,7 +5,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';
 import type { Vehicle } from '../shared/types';
-import type { ArtworkPose } from './vehicle-art-layout';
+import type { VehiclePose } from './vehicle-layout';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { createSml } from './sml-drawing';
@@ -22,7 +22,7 @@ export function createWorldSml(materials: MaterialPalette) {
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
-      pose: ArtworkPose,
+      pose: VehiclePose,
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle);

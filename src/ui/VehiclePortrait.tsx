@@ -22,26 +22,10 @@ import { OmkPortrait } from './OmkPortrait';
 import { isOmkVehicle } from '../rendering/omk-vehicle-layout';
 import { G10Portrait } from './G10Portrait';
 import { isG10Vehicle } from '../rendering/g10-vehicle-layout';
-import { useState } from 'react';
 import type { Vehicle } from '../shared/types';
-import {
-  artShowsBrakeCab,
-  vehicleArtKey,
-} from '../rendering/vehicle-art-layout';
 import { wagonClass } from '../simulation/wagon-classes';
 import { WagonSide } from './catalog/WagonSide';
 import { locomotiveClass } from '../simulation/locomotive-classes';
-
-const portraits: Record<string, string> = {
-  g8: new URL('../rendering/assets/g8-side.webp', import.meta.url).href,
-  t11: new URL('../rendering/assets/t11-side.webp', import.meta.url).href,
-  b3: new URL('../rendering/assets/b3-side.webp', import.meta.url).href,
-  d3: new URL('../rendering/assets/d3-side.webp', import.meta.url).href,
-  c3: new URL('../rendering/assets/c3-side.webp', import.meta.url).href,
-  t3: new URL('../rendering/assets/t3-side.webp', import.meta.url).href,
-  open: new URL('../rendering/assets/open-side.webp', import.meta.url).href,
-  g10: new URL('../rendering/assets/g10-side.webp', import.meta.url).href,
-};
 
 function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
   const tender = !!locomotiveClass(vehicle.model)?.tender;
@@ -68,43 +52,21 @@ type PortraitVehicle = Pick<Vehicle, 'model' | 'kind'> & {
   cargo?: string;
 };
 
-function portraitOf(vehicle: PortraitVehicle) {
-  const key = vehicleArtKey(vehicle);
+function Drawing({ vehicle }: { vehicle: PortraitVehicle }) {
   const c = vehicle.kind === 'locomotive' ? null : wagonClass(vehicle.model);
   const cab = vehicle.brakeCab ?? c?.cab === 'always';
-  const art = key && (!c || artShowsBrakeCab(key) === cab);
-  return { src: art ? portraits[key] : undefined, c, cab };
-}
-
-function Drawing({ vehicle }: { vehicle: PortraitVehicle }) {
-  const { c, cab } = portraitOf(vehicle);
   return c ? <WagonSide c={c} cab={cab} /> : <CssTrain vehicle={vehicle} />;
 }
 
 export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
-  const { src } = portraitOf(vehicle);
-  const [failedSource, setFailedSource] = useState('');
   return (
     <div className="vehicle-preview">
-      <PortraitImage
-        vehicle={vehicle}
-        src={src}
-        failedSource={failedSource}
-        onError={() => setFailedSource(src ?? '')}
-      />
+      <PortraitImage vehicle={vehicle} />
       <span>{portraitCaption(vehicle.model)}</span>
     </div>
   );
 }
-
-type PortraitImageProps = {
-  vehicle: PortraitVehicle;
-  src?: string;
-  failedSource: string;
-  onError: () => void;
-};
-function PortraitImage(props: PortraitImageProps) {
-  const { vehicle } = props;
+function PortraitImage({ vehicle }: { vehicle: PortraitVehicle }) {
   if (isExpressVehicle(vehicle)) return <ExpressPortrait vehicle={vehicle} />;
   if (isG81Vehicle(vehicle)) return <G81Portrait />;
   if (isPwPostVehicle(vehicle)) return <PwPostPortrait load={vehicle.load} />;
@@ -113,10 +75,9 @@ function PortraitImage(props: PortraitImageProps) {
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
   if (isCcVehicle(vehicle)) return <CcPortrait vehicle={vehicle} />;
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
-  return <StandardPortrait {...props} />;
+  return <StandardPortrait vehicle={vehicle} />;
 }
-function StandardPortrait(props: PortraitImageProps) {
-  const { vehicle, src, failedSource, onError } = props;
+function StandardPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   return isT3Vehicle(vehicle) ? (
     <T3Portrait />
   ) : isPw3Vehicle(vehicle) ? (
@@ -130,32 +91,9 @@ function StandardPortrait(props: PortraitImageProps) {
   ) : isG10Vehicle(vehicle) ? (
     <G10Portrait cab={vehicle.brakeCab ?? false} />
   ) : (
-    <FallbackPortrait
-      vehicle={vehicle}
-      src={src}
-      failedSource={failedSource}
-      onError={onError}
-    />
-  );
-}
-function FallbackPortrait({
-  vehicle,
-  src,
-  failedSource,
-  onError,
-}: PortraitImageProps) {
-  return src && failedSource !== src ? (
-    <img
-      className="vehicle-side-image"
-      src={src}
-      alt={`Seitenansicht: ${vehicle.model}`}
-      onError={onError}
-    />
-  ) : (
     <Drawing vehicle={vehicle} />
   );
 }
-
 function smlPortrait(vehicle: PortraitVehicle) {
   return (
     <SmlPortrait

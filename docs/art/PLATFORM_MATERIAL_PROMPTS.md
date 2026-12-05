@@ -1,6 +1,6 @@
 # Bahnsteigmaterialien – Herkunft und Prompts
 
-Erstellt am 03.12.2026 mit der eingebauten Bildgenerierung, nicht mit dem CLI/API-Fallback. Stilreferenz für beide Aufrufe: `src/rendering/assets/interlocking-top@0.61x.webp`. Die Referenz diente ausschließlich für Materialwirkung und Gestaltung; es wurden keine historischen Vorbildmaße daraus behauptet.
+Erstellt am 03.12.2026 mit der eingebauten Bildgenerierung, nicht mit dem CLI/API-Fallback. Stilreferenz für beide Aufrufe: die damalige 2D-Stellwerksstudie (nur noch in der Git-Historie). Die Referenz diente ausschließlich für Materialwirkung und Gestaltung; es wurden keine historischen Vorbildmaße daraus behauptet.
 
 Die unveränderten Ausgaben liegen lokal in `outputs/platform-style/hut-materials-source.png` und `outputs/platform-style/furnishing-materials-source.png`. Beide Ausgaben haben 1254 × 1254 Pixel. Für eine eindeutige Arbeitsauflösung wurden sie als 2048 × 2048 große Arbeitsatlanten normalisiert, dann in vier 1024-Pixel-Quadranten geteilt und mit `cwebp -q 86 -alpha_q 100 -m 6 -sharp_yuv` auf je 128 × 128 Pixel verkleinert. Die normalisierte Arbeitsauflösung erklärt den Dateifaktor `@0.125x`. Laufzeitmaterialien liegen unter `src/rendering/assets/platform-materials/`; jede Kachel entspricht 2 × 2 m bei 64 px/m. Die großen Quellen sind keine Laufzeitassets.
 

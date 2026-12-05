@@ -1,9 +1,5 @@
 /// <reference types="vite/client" />
-import { T3 } from '../../src/rendering/t3-spec';
 import { expect, it } from 'vitest';
-import { VEHICLE_ART_LAYOUTS } from '../../src/rendering/vehicle-art-layout';
-import { locomotiveClass } from '../../src/simulation/locomotive-classes';
-import { wagonSpec } from '../../src/simulation/wagon-classes';
 
 const scaled = import.meta.glob<string>(
   '../../src/rendering/assets/**/*@*x.webp',
@@ -23,28 +19,6 @@ function webpSize(dataUrl: string) {
   const u24 = (i: number) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
   return { width: 1 + u24(24), height: 1 + u24(27) };
 }
-
-function logicalSize(name: string) {
-  const [path, data] = Object.entries(scaled).find(([p]) =>
-    p.includes(`/${name}@`),
-  )!;
-  const scale = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
-  const { width, height } = webpSize(data);
-  return { width: width / scale, height: height / scale };
-}
-
-it('hält die Fahrzeugausschnitte im Originalpixelraum der verkleinerten Bilder', () => {
-  for (const [key, layout] of Object.entries(VEHICLE_ART_LAYOUTS)) {
-    const size = logicalSize(`${key}-top`);
-    expect(layout.frame.x + layout.frame.width, key).toBeLessThanOrEqual(
-      size.width + 2,
-    );
-    expect(layout.frame.y + layout.frame.height, key).toBeLessThanOrEqual(
-      size.height + 2,
-    );
-    expect(size.width, key).toBeGreaterThan(layout.frontBufferX);
-  }
-});
 
 it('verkleinert Kartenbilder höchstens auf den beim stärksten Zoom nötigen Maßstab', () => {
   expect(Object.keys(scaled).length).toBeGreaterThanOrEqual(12);
@@ -67,34 +41,6 @@ it('bemisst gemeinsam genutzte Bahnsteig- und Gleismaterialien bei 64 Pixeln pro
     const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
     expect(size.width / factor).toBe(1024);
     expect(size.height / factor).toBe(1024);
-  }
-});
-
-it('begrenzt Fahrzeugbilder auf 70 Pixel pro Meter der kürzesten verwendeten Variante', () => {
-  const lengths = {
-    t3: T3.referenceLength,
-    g8: locomotiveClass('Preußische G 8.1')!.length,
-    t11: locomotiveClass('Preußische T 11')!.length,
-    open: wagonSpec('Om · Offener Verbandswagen', false).length,
-    g10: wagonSpec('G · Gedeckter Verbandswagen', true).length,
-    b3: wagonSpec('Preußischer Abteilwagen · II. Klasse', true).length,
-    c3: wagonSpec('Preußischer Abteilwagen · III. Klasse', true).length,
-    d3: wagonSpec('Preußischer Abteilwagen · IV. Klasse', true).length,
-  };
-  for (const [key, layout] of Object.entries(VEHICLE_ART_LAYOUTS)) {
-    const [path, data] = Object.entries(scaled).find(([p]) =>
-      p.includes(`/${key}-top@`),
-    )!;
-    const factor = Number(/@([0-9.]+)x\.webp$/.exec(path)![1]);
-    const length = lengths[key as keyof typeof lengths];
-    const sourceWidth = key === 't3' ? 1775 : 2172;
-    expect(webpSize(data).width, key).toBeLessThanOrEqual(
-      Math.ceil(sourceWidth * factor),
-    );
-    expect(
-      ((layout.frontBufferX - layout.rearBufferX) * factor) / length,
-      key,
-    ).toBeLessThanOrEqual(70);
   }
 });
 

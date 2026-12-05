@@ -52,9 +52,8 @@ import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
-import { loadSceneryArtwork } from '../rendering/scenery-art';
+import { loadGroundTiles } from '../rendering/ground-tiles';
 import { Application, Container, Graphics } from 'pixi.js';
-import { loadVehicleArtwork } from '../rendering/vehicle-art';
 import { drawLab } from './asset-lab-drawing';
 import type { LabView } from './asset-lab-drawing';
 import { coalSetup, groundSetup, loadAssets } from './asset-lab-state';
@@ -86,17 +85,14 @@ async function start() {
 async function createView(app: Application): Promise<LabView> {
   const layers = labLayers(app);
   const platformMaterials = loadPlatformMaterials();
-  const [art, scenery, coalMaterials] = await Promise.all([
-    loadVehicleArtwork(),
-    loadSceneryArtwork(),
+  const [coalMaterials] = await Promise.all([
     loadCoalMaterials(),
+    loadGroundTiles(),
     loadVegetationMaterials(),
   ]);
   return {
     app,
     ...layers,
-    art,
-    scenery,
     coalMaterials,
     platformMaterials: await platformMaterials,
     hits: new Map(),
