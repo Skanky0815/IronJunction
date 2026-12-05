@@ -25,6 +25,7 @@ export function createSwitchLantern(
   yaw: number,
   materials: MaterialPalette,
   hand: false | LanternSide = false,
+  slip = false,
 ) {
   const root = new Container(),
     body = new Graphics(),
@@ -36,7 +37,7 @@ export function createSwitchLantern(
       paintLantern(
         body,
         symbols,
-        switchLanternParts(side, angle, yaw, hand),
+        switchLanternParts(side, angle, yaw, hand, slip),
         materials,
       ),
   };

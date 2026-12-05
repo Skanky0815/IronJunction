@@ -90,7 +90,7 @@ function drumShapes(): Part['shapes'] {
   ];
 }
 
-function driveParts(connection: Vec3, open: boolean) {
+export function driveParts(connection: Vec3, open: boolean) {
   const [bedplate, ...hood] = driveHousing(open);
   return [
     ...driveFoundation(),

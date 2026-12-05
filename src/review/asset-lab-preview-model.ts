@@ -11,6 +11,7 @@ import { LANTERN_DURATION } from '../rendering/switch-lantern-model';
 import { QUARRY_LOADING_DURATION } from '../rendering/quarry-overhead-state';
 import { SEMAPHORE_DURATION } from '../rendering/semaphore-arms';
 import { definition, isWaterCrane } from './asset-lab-catalogue';
+import { slipPreviewSpec } from './asset-lab-junctions';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
   | 'rolling'
@@ -26,7 +27,11 @@ export type PreviewValue =
   | 'branch'
   | 'full'
   | 'half'
-  | 'empty';
+  | 'empty'
+  | 'routeA'
+  | 'routeB'
+  | 'routeC1'
+  | 'routeC2';
 type Choice = { value: PreviewValue; label: string };
 export type PreviewSpec = {
   kind:
@@ -84,6 +89,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (kind === 'coal') return coalPreviewSpec();
   if (isWaterCrane(kind)) return cranePreviewSpec();
   if (object?.type === 'signal') return signalSpec(object.variant);
+  if (object?.type === 'turnout' && object.variant.startsWith('slip-'))
+    return slipPreviewSpec(object.variant);
   if (object?.type === 'turnout' || object?.type === 'switch')
     return switchPreviewSpec(
       object.type === 'switch',

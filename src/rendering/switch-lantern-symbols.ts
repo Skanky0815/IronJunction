@@ -3,13 +3,21 @@ import { signalPart } from './semaphore-model';
 import { surface } from './platform-primitives';
 
 export type LanternSide = -1 | 1;
-type Symbol = 'bar' | 'arrow' | 'circle';
+type Symbol = 'bar' | 'arrow' | 'circle' | 'diagonal' | 'arc';
 export function lanternSymbolParts(side: LanternSide) {
   return [
     symbolPart('front', 0, 'bar', side),
     symbolPart('back', Math.PI, 'bar', side),
     symbolPart('branch', (-side * Math.PI) / 2, 'arrow', side),
     symbolPart('trailing', (side * Math.PI) / 2, 'circle', side),
+  ];
+}
+export function slipLanternSymbolParts() {
+  return [
+    symbolPart('front', 0, 'diagonal', 1),
+    symbolPart('back', Math.PI, 'diagonal', -1),
+    symbolPart('branch', -Math.PI / 2, 'arc', 1),
+    symbolPart('trailing', Math.PI / 2, 'arc', -1),
   ];
 }
 function symbolPart(
@@ -46,6 +54,8 @@ function symbolShapes(symbol: Symbol, side: LanternSide) {
 }
 
 function symbolPoints(symbol: Symbol, side: LanternSide): number[][] {
+  if (symbol === 'diagonal') return diagonalPoints(side);
+  if (symbol === 'arc') return arcPoints(side);
   if (symbol === 'bar')
     return [
       [-0.032, -0.12],
@@ -69,4 +79,22 @@ function symbolPoints(symbol: Symbol, side: LanternSide): number[][] {
     [-0.03, 0.055],
     [0.03, 0.055],
   ].map(([x, z]) => [x * side, z]);
+}
+
+function diagonalPoints(side: LanternSide) {
+  return [
+    [-0.1, -0.12],
+    [-0.045, -0.12],
+    [0.1, 0.12],
+    [0.045, 0.12],
+  ].map(([x, z]) => [x * side, z]);
+}
+
+function arcPoints(side: LanternSide) {
+  const ring = (radius: number) =>
+    Array.from({ length: 13 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 12;
+      return [side * (radius * Math.cos(a) - 0.06), radius * Math.sin(a)];
+    });
+  return [...ring(0.12), ...ring(0.07).reverse()];
 }

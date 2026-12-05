@@ -1,3 +1,4 @@
+import type { Point } from '../../shared/types';
 import type { Graphics } from 'pixi.js';
 import type { Network } from '../../shared/types';
 import { stretcherModel } from './stretcher-model';
@@ -38,7 +39,10 @@ export function drawStudyStretcher(
   }
 }
 
-function drawStretcher(g: Graphics, model: ReturnType<typeof stretcherModel>) {
+export function drawStretcher(
+  g: Graphics,
+  model: { a: Point; b: Point; end: Point; driveAnchor: Point },
+) {
   const { a, b, end: connection, driveAnchor: end } = model;
   const other = connection === a ? b : a;
   g.moveTo(end.x, end.y)

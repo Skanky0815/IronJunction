@@ -29,6 +29,7 @@ import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
 import { drawDepotBuilding } from './asset-lab-depot';
+import { drawSlipStudy } from './asset-lab-junctions';
 import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { signalDisplayYaw } from '../rendering/signal-placement';
@@ -232,6 +233,8 @@ function drawTurnout(
     return drawWireStudy(car, id, preview, angle, view);
   if (id.startsWith('drive-'))
     return drawMechanicalDriveStudy(car, id, preview, angle, view);
+  if (id.startsWith('slip-'))
+    return drawSlipStudy(car, id, preview, angle, view);
   if (id.startsWith('study-'))
     return drawSimpleTurnoutStudy(car, id, preview, angle, view, driveSide);
   drawLegacyTurnout(car, id, branch);

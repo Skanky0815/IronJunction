@@ -11,6 +11,7 @@ import { quarryCatalogue } from './asset-lab-quarry';
 import { sawmillCatalogue } from './asset-lab-sawmill';
 import { signalBoxCatalogue } from './asset-lab-signal-box';
 import { depotCatalogue } from './asset-lab-depot';
+import { junctionCatalogue } from './asset-lab-junctions';
 import { blockPostCatalogue } from './asset-lab-block-post';
 import { platformCatalogue } from './asset-lab-platform';
 import { groundCatalogue } from './asset-lab-ground';
@@ -75,6 +76,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...sawmillCatalogue(),
   ...signalBoxCatalogue(),
   ...depotCatalogue(),
+  ...junctionCatalogue(),
   ...blockPostCatalogue(),
   ...vehicleCatalogue(base['lok-01']),
   ...objectCatalogue(),

@@ -2,6 +2,7 @@ import { mechanicalDriveLanternAnchor } from '../rendering/tracks/mechanical-dri
 import { Container, Graphics, Text } from 'pixi.js';
 import type { LabAsset } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
+import { markSlipAnchors } from './asset-lab-junctions';
 import { turnoutStudyNetwork } from '../rendering/tracks/turnout-study-network';
 import { turnoutEquipmentAnchors } from '../rendering/tracks/turnout-anchors';
 import type { Vec3 } from '../rendering/modular/assembly';
@@ -11,6 +12,8 @@ const LABELS = { drive: 'Antrieb', lantern: 'Laterne', handLever: 'Handhebel' };
 
 export function markTurnoutAnchors(layer: Container, asset: LabAsset) {
   const spec = definition(asset.kind).object;
+  if (spec?.type === 'turnout' && spec.variant.startsWith('slip-'))
+    return markSlipAnchors(layer, asset, spec.variant, drawAnchor);
   if (spec?.type !== 'turnout' || !spec.variant.startsWith('study-')) return;
   const side = spec.variant.endsWith('left') ? -1 : 1;
   const n = turnoutStudyNetwork(side);

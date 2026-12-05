@@ -16,6 +16,7 @@ import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
 import { bedSetup, turnoutSleeperSetup } from './asset-lab-sleepers';
 import { treeStudySetup } from './asset-lab-tree-study';
 import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
+import { junctionSetup } from './asset-lab-junctions';
 import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
 import { loadVegetationMaterials } from '../rendering/vegetation-model';
 import {
@@ -124,6 +125,7 @@ function labZoom() {
   if (signalBoxSetup()) return signalBoxZoom();
   if (blockPostSetup()) return blockPostZoom();
   if (turnoutSleeperSetup()) return turnoutZoom();
+  if (junctionSetup()) return 30;
   if (treeStudySetup()) return 10;
   if (switchLanternSetup()) return 80;
   return mainSignalsSetup() || distantSignalsSetup()
@@ -231,6 +233,7 @@ function initialGrid() {
   return (
     !g81Setup() &&
     !t11Setup() &&
+    !junctionSetup() &&
     !t3Setup() &&
     !pw3Setup() &&
     !omkSetup() &&

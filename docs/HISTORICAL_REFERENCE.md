@@ -100,6 +100,16 @@ Die [Stacja Muzeum: OKi1-28 / preußische T11](https://stacjamuzeum.pl/tabor/lok
 
 Die drei grünen Abteilwagen orientieren sich allgemein an [preußischen Abteilwagen der Bauarten 1905 bei Zander-Heba](https://zander-heba.de/Eisenbahnwagen/Preussen/Personenwagen/Abteilwagen/Abteilwagen-Bauarten-1905). 12 m Länge, 17 t Leermasse und 3 t Reisende sind stilisierte Spielwerte, keine Rekonstruktion einer konkreten Zeichnung. Die Standorte der rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Karte, Testgleis und Handbuch verwenden denselben runden Baustein mit gewölbtem Kopf. Maße, Quellenvergleich und gestalterische Vereinfachungen stehen unter [Grenzzeichen](art/GRENZZEICHEN.md). Die mechanische Sicherungslogik bleibt vereinfacht; kein vollständig rekonstruiertes Regelwerk von 1920.
 
+## EKW und DKW 49-190-1:9 (Studie, #155)
+
+Vorlage sind die Planungsbögen von Weinert „Mein Gleis“ 2022 und 2026 (H0, DKW 49-190-1:9, 6,3°, 470 mm Länge, Artikel 74942). Umgerechnet 1:87 ergeben sich rund 40,9 m Gesamtlänge, spitze Herzstücke etwa 13,5 m und Zungenspitzen etwa 9 m von der Mitte sowie innenliegende Zungen mit Wurzeln vor den stumpfen Doppelherzstücken. Moderne Modellzeichnungen, kein Nachweis einer preußischen Bauart um 1920.
+
+- Geometrie: zwei Geraden 1:9, Verbindungsbögen R = 190 m tangential an beide Gleismitten (Bogenanfang 10,52 m von der Mitte), theoretischer Kreuzungspunkt der spitzen Herzstücke 12,95 m.
+- Feste Profile werden nicht gezeichnet, sondern abgeleitet: Schienenkopf überall, wo kein freigegebener Fahrweg seine Spurkranzrille (45 mm) braucht. Herzstückspitzen, Flügelschienen, Radlenker und Doppelherzstücke entstehen so aus derselben Geometrie.
+- Zungen: Spitze dort, wo der Bogen 6 mm vom Stammgleis abweicht (rund 9 m von der Mitte); Wurzel so, dass eine offene Zunge (125 mm Aufschlag) nie in die Rille des Nachbarfahrwegs ragt. Daraus folgen rund 5,6 m Zungenlänge.
+- Prüfung: Für jeden Fahrweg werden beide Spurkranzwege und Laufflächen durch die Anlage verfolgt (`tests/unit/slip-junctions.test.ts`).
+- Bewusste Grenzen: An den stumpfen Doppelherzstücken bleibt für die geraden Fahrwege je eine ungeführte Strecke von rund 0,35 m, weil dort kein Radlenker ohne Sperrung des kreuzenden Fahrwegs möglich ist; das entspricht dem bekannten Grund, warum feste DKW kaum flacher als 1:9 gebaut werden. Schwellen sind vereinfachte durchgehende Langschwellen, die Darstellung ist eine flache Studie im Testgleis ohne Stellantrieb. Die Dreiwegweiche ist noch nicht ausgearbeitet; EKW und DKW sind nicht im Betriebsnetz.
+
 ## Lokschuppen und Wasserturm im Bw
 
 Für preußische einständige Rechteckschuppen und kleine Bw-Wassertürme wurden keine frei zugänglichen Normalmaße gefunden; Recherchen lieferten fast nur Modellbahnbausätze und Einzelangaben (Wasserturm Altona 1905, Bauart Intze, 150 m³, Modell 1:10 mit etwa 1,2 × 3,8 m; Hinweise auf Backstein-, Fachwerk- oder reine Holzausführung preußischer Türme um 1880). Die Maße sind daher plausibel gewählt:
