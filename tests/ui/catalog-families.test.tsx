@@ -110,3 +110,28 @@ it('finds a corridor coach by its historical building pattern', () => {
   });
   expect(scope.getByRole('article', { name: 'BC4ü' })).toBeTruthy();
 });
+
+it.each([
+  ['ab4u', 'AB4ü', 'I./II. Klasse'],
+  ['b4u', 'B4ü', 'II. Klasse'],
+  ['bc4u', 'BC4ü', 'II./III. Klasse'],
+  ['c4u', 'C4ü', 'III. Klasse'],
+])(
+  'uses the shared modular portrait for corridor family member %s',
+  (key, mark, classes) => {
+    const scope = openCatalog();
+    fireEvent.click(
+      scope.getByRole('button', { name: /Vierachsige Durchgangswagen/ }),
+    );
+    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+      target: { value: key },
+    });
+    const detail = scope.getByRole('article', { name: mark });
+    const portrait = within(detail).getByRole('img', {
+      name: `Seitenansicht: ${mark} · ${classes}`,
+    });
+    expect(portrait.querySelector('canvas')).not.toBeNull();
+    expect(portrait.tagName).toBe('DIV');
+    expect(scope.getAllByRole('option')).toHaveLength(4);
+  },
+);

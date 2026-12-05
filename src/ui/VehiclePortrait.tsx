@@ -1,3 +1,5 @@
+import { ExpressPortrait } from './ExpressPortrait';
+import { isExpressVehicle } from '../rendering/express-coach-vehicle';
 import { PwPostPortrait } from './PwPostPortrait';
 import { isPwPostVehicle } from '../rendering/pwpost-vehicle';
 import { CcPortrait } from './CcPortrait';
@@ -102,7 +104,8 @@ type PortraitImageProps = {
   onError: () => void;
 };
 function PortraitImage(props: PortraitImageProps) {
-  const { vehicle, src, failedSource, onError } = props;
+  const { vehicle } = props;
+  if (isExpressVehicle(vehicle)) return <ExpressPortrait vehicle={vehicle} />;
   if (isG81Vehicle(vehicle)) return <G81Portrait />;
   if (isPwPostVehicle(vehicle)) return <PwPostPortrait load={vehicle.load} />;
   if (isPwVehicle(vehicle))
@@ -110,6 +113,10 @@ function PortraitImage(props: PortraitImageProps) {
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
   if (isCcVehicle(vehicle)) return <CcPortrait vehicle={vehicle} />;
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
+  return <StandardPortrait {...props} />;
+}
+function StandardPortrait(props: PortraitImageProps) {
+  const { vehicle, src, failedSource, onError } = props;
   return isT3Vehicle(vehicle) ? (
     <T3Portrait />
   ) : isPw3Vehicle(vehicle) ? (

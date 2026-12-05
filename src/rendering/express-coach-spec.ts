@@ -58,3 +58,10 @@ export const expressSmallWindows = (variant: ExpressVariant) =>
         { x: 7.8, width: 0.52, frosted: true },
       ]
     : [-7.8, 7.8].map((x) => ({ x, width: 0.52, frosted: true }));
+
+export const EXPRESS_IDENTITIES = {
+  c4u: { number: '02583', city: 'Halle', leftClass: '3', rightClass: '3' },
+  bc4u: { number: '02857', city: 'Halle', leftClass: '2', rightClass: '3' },
+  ab4u: { number: '04282', city: 'Stettin', leftClass: '1', rightClass: '2' },
+  b4u: { number: '04056', city: 'Hannover', leftClass: '2', rightClass: '2' },
+};
