@@ -19,28 +19,37 @@ export function createSignalBox(
   materials: MaterialPalette,
   angle = 0,
   name = variant === 'compact' ? 'Ai' : 'Fw',
+  ground = true,
 ) {
   const object = new Container(),
     parts = placedSignalBoxParts(variant, angle);
+  if (ground && !['stairs', 'roof'].includes(variant))
+    addGround(object, variant, angle, materials);
   if (variant === 'stairs') paint(object, parts.filter(stairPart), materials);
   else {
     if (variant !== 'roof')
       paintBody(object, parts, materials, variant, angle, name);
-    if (variant !== 'body') {
-      paint(
-        object,
-        parts.filter((p) => roofPart(p) && !p.id.endsWith(':chimney')),
-        materials,
-      );
-      paint(
-        object,
-        parts.filter((p) => p.id.endsWith(':chimney')),
-        materials,
-      );
-    }
+    if (variant !== 'body') paintRoof(object, parts, materials);
   }
   object.label = `scenery:signal-box:${variant}`;
   return object;
+}
+
+function paintRoof(
+  object: Container,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  paint(
+    object,
+    parts.filter((p) => roofPart(p) && !p.id.endsWith(':chimney')),
+    materials,
+  );
+  paint(
+    object,
+    parts.filter((p) => p.id.endsWith(':chimney')),
+    materials,
+  );
 }
 
 function paintBody(
@@ -51,7 +60,6 @@ function paintBody(
   angle: number,
   name: string,
 ) {
-  addGround(object, variant, angle, materials);
   const stairs = parts.filter(stairPart);
   const frontStair = Math.sin(angle) > 1e-6;
   if (!frontStair) paint(object, stairs, materials);
@@ -90,17 +98,15 @@ function addGround(
   angle: number,
   materials: MaterialPalette,
 ) {
+  object.addChild(sandRects(signalBoxGroundRects(variant), angle, materials));
+}
+
+export function signalBoxGroundRects(variant: SignalBoxVariant) {
   const d = signalBoxLayout(variant);
-  object.addChild(
-    sandRects(
-      [
-        { x: -d.width / 2 - 0.4, y: -2.7, w: d.width + 2.4, h: 5.5 },
-        { x: d.upperWidth / 2, y: 1.7, w: 1.5, h: 3.2 },
-      ],
-      angle,
-      materials,
-    ),
-  );
+  return [
+    { x: -d.width / 2 - 0.4, y: -2.7, w: d.width + 2.4, h: 5.5 },
+    { x: d.upperWidth / 2, y: 1.7, w: 1.5, h: 3.2 },
+  ];
 }
 
 function addName(

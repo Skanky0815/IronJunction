@@ -51,6 +51,22 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
         checked={v.showTrackNames}
         onToggle={() => v.setShowTrackNames(!v.showTrackNames)}
       />
+      <MarkerToggles ctx={ctx} />
+      <DebugToggle ctx={ctx} />
+    </>
+  );
+}
+
+function MarkerToggles({ ctx }: { ctx: AppCtx }) {
+  const v = ctx.ui.view;
+  return (
+    <>
+      <ViewToggle
+        label="Ladezonen anzeigen"
+        text="Ladezonen"
+        checked={v.showLoadingZones}
+        onToggle={() => v.setShowLoadingZones(!v.showLoadingZones)}
+      />
       <ViewToggle
         label="Blockabschnitte und Signalmarker anzeigen"
         text="Blockabschnitte"
@@ -58,7 +74,6 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
         title="Blöcke, begrenzt durch Hauptsignale und Grenzzeichen: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
         onToggle={() => v.setShowBlocks(!v.showBlocks)}
       />
-      <DebugToggle ctx={ctx} />
     </>
   );
 }

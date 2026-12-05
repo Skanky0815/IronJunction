@@ -13,6 +13,7 @@ export function drawWorldSignalBox(ctx: WorldContext, box: Interlocking) {
     { ...ctx.artwork.coal, ...ctx.artwork.platform },
     p.angle,
     box.id,
+    false,
   );
   building.position.set(p.x, p.y);
   cacheFlat(building);

@@ -5,6 +5,7 @@ import type { Face } from './mesh';
 export function paintedLight(face: Face) {
   const diffuse = Math.max(0, (face.light - 0.72) / 0.28);
   if (face.material === 'coachFrostedGlass') return 0.9 + diffuse * 0.03;
+  if (face.material === 'trackSand') return 0.9 + diffuse * 0.2;
   if (
     face.material?.startsWith('wagon') ||
     face.material === 'flower' ||

@@ -5,10 +5,12 @@ import type { WorldContext } from './world-view-types';
 
 export function drawWorldSawmill(ctx: WorldContext) {
   const area = INDUSTRY_AREAS.find((a) => a.id === 'saw')!;
-  const building = createSawmill('complete', {
-    ...ctx.artwork.coal,
-    ...ctx.artwork.platform,
-  });
+  const building = createSawmill(
+    'complete',
+    { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    0,
+    false,
+  );
   building.position.set(area.x + area.w / 2, area.y + area.h / 2);
   cacheFlat(building);
   ctx.layers.world.addChildAt(

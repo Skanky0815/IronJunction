@@ -53,7 +53,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.hoveredBlock}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.showLoadingZones}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -78,6 +78,8 @@ function publishOverlayFlags(ctx: WorldContext, p: WorldViewProps) {
   element.dataset.numbersVisible = String(p.showNumbers);
   element.dataset.selectionFramesVisible = String(p.showSelectionFrames);
   element.dataset.blocksVisible = String(p.showBlocks);
+  ctx.layers.zones.visible = p.showLoadingZones;
+  element.dataset.loadingZonesVisible = String(p.showLoadingZones);
 }
 
 export function createFrameRenderer(

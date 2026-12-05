@@ -1,3 +1,4 @@
+import { BLOCK_POST_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
 import { gpuActive } from './gpu/gpu-routing';
 import { liveDecal, wallSpec } from './live-decals';
@@ -22,6 +23,7 @@ export function createBlockPost(
   materials: MaterialPalette,
   angle = 0,
   name = 'Bk',
+  ground = true,
 ) {
   const object = new Container();
   const steep = ['steep', 'steepRoof', 'gallery'].includes(variant);
@@ -34,6 +36,7 @@ export function createBlockPost(
       materials,
     );
   else {
+    if (!roofOnly && ground) addGround(object, angle, materials);
     if (!roofOnly) paintBody(object, parts, materials, angle, name);
     if (variant !== 'shell') paintRoof(object, parts, materials);
   }
@@ -48,7 +51,6 @@ function paintBody(
   angle: number,
   name: string,
 ) {
-  addGround(object, angle, materials);
   const body = parts.filter(bodyPart);
   const openings = parts.filter(
     (p) => p.id.includes(':opening:') && facesCamera(p.angle),
@@ -111,9 +113,7 @@ function addGround(
   angle: number,
   materials: MaterialPalette,
 ) {
-  object.addChild(
-    sandRects([{ x: -2.35, y: -2.1, w: 4.7, h: 4.8 }], angle, materials),
-  );
+  object.addChild(sandRects(BLOCK_POST_GROUND, angle, materials));
 }
 
 function addName(object: Container, angle: number, text: string) {

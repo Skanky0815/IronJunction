@@ -1,0 +1,17 @@
+export type GroundRect = { x: number; y: number; w: number; h: number };
+
+export const COAL_GROUND: GroundRect[] = [
+  { x: -8.3, y: -6.8, w: 7.6, h: 6.2 },
+  { x: -0.9, y: -5.1, w: 3.8, h: 1.8 },
+  { x: -0.7, y: -0.7, w: 1.4, h: 1.4 },
+];
+export const QUARRY_PLANT_GROUND: GroundRect[] = [
+  { x: -30.5, y: -19, w: 32.5, h: 14 },
+  { x: -9, y: -6, w: 18, h: 2 },
+];
+export const SAWMILL_GROUND: GroundRect[] = [
+  { x: -19, y: -7.7, w: 38, h: 14.5 },
+];
+export const BLOCK_POST_GROUND: GroundRect[] = [
+  { x: -2.35, y: -2.1, w: 4.7, h: 4.8 },
+];

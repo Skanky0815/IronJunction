@@ -5,6 +5,7 @@ import { trackBedPlan } from '../track-bed-model';
 import { BALLAST } from './track3d-profile';
 import { insideFill } from './track3d-station-fill';
 import { networkMemo } from './track3d-network-memo';
+import { plateauHeight, YARD_TOP } from '../../terrain/yard-plateaus';
 
 type Line = {
   points: Point[];
@@ -64,7 +65,10 @@ export function bedProfileHeight(lateral: number, crest: number) {
 }
 
 export function bedHeight(n: Network, p: Point) {
-  let height = insideFill(n, p) ? RAIL_LEVEL + BALLAST.surface : 0;
+  let height = Math.max(
+    insideFill(n, p) ? RAIL_LEVEL + BALLAST.surface : 0,
+    plateauHeight(n, p),
+  );
   for (const line of bedLines(n)) {
     const [x0, y0, x1, y1] = line.box;
     if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
@@ -74,7 +78,7 @@ export function bedHeight(n: Network, p: Point) {
 }
 
 export function onSandPlanum(n: Network, p: Point) {
-  if (insideFill(n, p)) return true;
+  if (insideFill(n, p) || plateauHeight(n, p) >= YARD_TOP) return true;
   return bedLines(n).some((line) => {
     const [x0, y0, x1, y1] = line.box;
     if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) return false;

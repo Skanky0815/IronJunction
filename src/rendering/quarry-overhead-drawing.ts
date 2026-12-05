@@ -18,6 +18,7 @@ export function createOverheadSiloLayers(
   materials: MaterialPalette,
   angle: number,
   withPlant = false,
+  ground = true,
 ) {
   const parts = placedOverheadSilo(angle),
     rear = new Container(),
@@ -29,6 +30,7 @@ export function createOverheadSiloLayers(
   const back = parts.filter(
     (p) => p.id.includes(':supports:') && p.position.y < 0,
   );
+  if (withPlant && ground) rear.addChild(quarryPlantGround(angle));
   if (withPlant) addPlantSite(rear, front, foreground, materials, angle);
   paint(rear, back, materials);
   paint(
@@ -140,7 +142,6 @@ function addPlantSite(
   materials: MaterialPalette,
   angle: number,
 ) {
-  rear.addChild(quarryPlantGround(angle));
   foreground.addChild(
     createQuarryHighFeed(materials, angle),
     createQuarryRoofOverlay(materials, angle),

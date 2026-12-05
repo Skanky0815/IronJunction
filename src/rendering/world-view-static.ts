@@ -18,6 +18,8 @@ import { addLabel } from './world-view-setup';
 import type { LabelStyle } from './world-view-setup';
 import { drawLandscape } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
+import { addMapTerrain } from './terrain/map-terrain';
+import { drawPathCrossings } from './world-view-path-crossings';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
 import { drawSignalSockets } from './world-view-signal-sockets';
@@ -45,7 +47,6 @@ export function drawStaticLayout(ctx: WorldContext) {
   const runs = wireRuns(network);
   drawWorldWireRoutes(ctx, runs);
   drawLandscape(layers.terrain);
-  if (sceneryEnabled()) drawResidentialScenery(ctx);
   drawPlatform(ctx);
   drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);
@@ -55,6 +56,8 @@ export function drawStaticLayout(ctx: WorldContext) {
     addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
   drawMapTrackwork(ctx);
+  drawGround(ctx);
+  drawPathCrossings(ctx);
   drawPlatformCrossings(ctx);
   drawCrossingLabels(ctx);
   drawTrackEnds(network, layers.rails);
@@ -65,9 +68,14 @@ export function drawStaticLayout(ctx: WorldContext) {
   return runs;
 }
 
-function drawResidentialScenery(ctx: WorldContext) {
-  plantWoodland(ctx);
-  drawWorldWorkerHouses(ctx);
+function drawGround(ctx: WorldContext) {
+  const scenery = sceneryEnabled();
+  addMapTerrain(
+    ctx.layers.ground,
+    scenery ? plantWoodland(ctx) : [],
+    ctx.network,
+  );
+  if (scenery) drawWorldWorkerHouses(ctx);
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {
@@ -79,7 +87,7 @@ function drawLoadingZones(ctx: WorldContext) {
   for (const id of ['saw', 'mine', 'coal']) drawLoadingZone(ctx, id);
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: string) {
-  const { terrain } = layers,
+  const terrain = layers.zones,
     edge = network.edges[id];
   const zone =
     id === 'coal'

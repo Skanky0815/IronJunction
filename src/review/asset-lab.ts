@@ -53,6 +53,7 @@ import {
 } from './asset-lab-main-signals';
 import { signalsSetup } from './asset-lab-ground-signals';
 import { loadPlatformMaterials } from '../rendering/platform-materials';
+import { loadTerrainMaterials } from '../rendering/terrain/terrain-materials';
 import { boardsSetup, attachBoardExport } from './asset-lab-boards';
 import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
@@ -62,6 +63,7 @@ import { Application, Container, Graphics } from 'pixi.js';
 import { drawLab } from './asset-lab-drawing';
 import type { LabView } from './asset-lab-drawing';
 import { coalSetup, groundSetup, loadAssets } from './asset-lab-state';
+import { terrainSetup } from './asset-lab-terrain';
 import type { LabState } from './asset-lab-state';
 import { attachLabControls, publishLab } from './asset-lab-controls';
 import { attachLabPointer } from './asset-lab-input';
@@ -94,6 +96,7 @@ async function createView(app: Application): Promise<LabView> {
     loadCoalMaterials(),
     loadGroundTiles(),
     loadVegetationMaterials(),
+    loadTerrainMaterials(),
   ]);
   return {
     app,
@@ -151,9 +154,11 @@ function infrastructureZoom() {
       ? 40
       : bannerSetup()
         ? 18
-        : groundSetup() || boardsSetup()
-          ? 32
-          : 24;
+        : terrainSetup()
+          ? 10
+          : groundSetup() || boardsSetup()
+            ? 32
+            : 24;
 }
 function initialSnap() {
   if (workerHouseSetup()) return false;

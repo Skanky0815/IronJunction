@@ -18,7 +18,8 @@ function useViewOptions() {
     [showTrackNames, setShowTrackNames] = useState(false),
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [showBlocks, setShowBlocks] = useState(false),
-    [showJourneyTargets, setShowJourneyTargets] = useState(true);
+    [showJourneyTargets, setShowJourneyTargets] = useState(true),
+    [showLoadingZones, setShowLoadingZones] = useState(true);
   const showNumbers = useHeldShift();
   return {
     showNumbers,
@@ -34,6 +35,8 @@ function useViewOptions() {
     setShowBlocks,
     showJourneyTargets,
     setShowJourneyTargets,
+    showLoadingZones,
+    setShowLoadingZones,
   };
 }
 

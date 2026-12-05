@@ -8,13 +8,10 @@ import {
   ENGINE_SHED_ROOF,
 } from './depot-buildings-drawing';
 import {
-  DEPOT_APRON,
   ENGINE_SHED_SITE,
   WATER_TOWER_SITE,
   insideEngineShed,
 } from './depot-sites';
-import type { MaterialPalette } from './coal-materials';
-import { createSandGround } from './sand-ground';
 
 const roofs = new WeakMap<HTMLElement, Container>();
 
@@ -27,7 +24,6 @@ export function drawDepotBuildings(ctx: WorldContext) {
     false,
   );
   shed.position.set(ENGINE_SHED_SITE.x, ENGINE_SHED_SITE.y);
-  drawDepotApron(ctx, materials);
   const tower = createWaterTower(
     'complete',
     materials,
@@ -60,11 +56,4 @@ export function updateEngineShedRoof(
   );
   roof.visible = !hidden;
   element.dataset.engineShedRoof = hidden ? 'hidden' : 'shown';
-}
-
-function drawDepotApron(ctx: WorldContext, materials: MaterialPalette) {
-  ctx.layers.world.addChildAt(
-    createSandGround([DEPOT_APRON], materials, 'depot-apron'),
-    ctx.layers.world.getChildIndex(ctx.layers.terrain) + 1,
-  );
 }

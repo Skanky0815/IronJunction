@@ -3,12 +3,16 @@ import { createGroundBase, groundPiece } from '../rendering/ground-fringe';
 import { GROUND_PIECES } from '../rendering/ground-plan';
 import type { GroundKind } from '../rendering/ground-plan';
 import type { Definition } from './asset-lab-catalogue';
+import { drawTerrainObject, terrainCatalogue } from './asset-lab-terrain';
 const names = {
   building: 'Werkshof · Sand/Kies',
   coal: 'Bekohlung · Kohlestaub',
   water: 'Wasserkran · feuchter Kies',
 };
 export function groundCatalogue(): Record<string, Definition> {
+  return { ...terrainCatalogue(), ...materialCatalogue() };
+}
+function materialCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     (Object.keys(names) as GroundKind[]).flatMap((kind) => [
       [
@@ -48,6 +52,7 @@ function label(
   layer.addChild(t);
 }
 export function drawGroundObject(layer: Container, variant: string) {
+  if (variant.startsWith('terrain:')) return drawTerrainObject(layer);
   const [material, id] = variant.split(':'),
     kind = material as GroundKind;
   if (id !== 'matrix') {

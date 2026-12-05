@@ -9,6 +9,7 @@ export function viewAids(ctx: AppCtx) {
     v.showSelectionFrames,
     v.showBlocks,
     v.showJourneyTargets,
+    v.showLoadingZones,
     ctx.ui.panels.debug,
   ];
 }
@@ -21,5 +22,6 @@ export function setViewAids(ctx: AppCtx, enabled: boolean) {
   v.setShowSelectionFrames(enabled);
   v.setShowBlocks(enabled);
   v.setShowJourneyTargets(enabled);
+  v.setShowLoadingZones(enabled);
   ctx.ui.panels.setDebug(enabled);
 }

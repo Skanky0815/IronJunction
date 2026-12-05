@@ -1,7 +1,6 @@
 import type { Point } from '../shared/types';
 import { interlockingNameplatePoint } from './interlocking-building-placement';
 import { updateVegetationVisibility } from './vegetation-visibility';
-import { updateWoodlandGround } from './woodland-floor-layer';
 import {
   MAX_SCALE,
   cameraBounds,
@@ -177,9 +176,6 @@ function updateNatureView({ element, layers }: WorldContext, view: CameraView) {
   const viewport = visibleWorld(view, element);
   element.dataset.visibleVegetationCount = String(
     updateVegetationVisibility(layers.woodland, viewport),
-  );
-  element.dataset.visibleWoodlandGround = String(
-    updateWoodlandGround(layers.woodlandFloor, viewport),
   );
 }
 

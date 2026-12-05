@@ -148,6 +148,7 @@ function paintFace(
 }
 
 export function textureRepeatScale(material?: MaterialKind) {
+  if (material === 'trackSand') return 4;
   return material === 'quarryBallast' ? 1.7 : 1;
 }
 

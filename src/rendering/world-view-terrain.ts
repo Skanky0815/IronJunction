@@ -1,4 +1,4 @@
-import { LANDSCAPE_ROADS, LANDSCAPE_RIVER } from './landscape-layout';
+import { LANDSCAPE_RIVER } from './landscape-layout';
 import { Graphics } from 'pixi.js';
 
 const RIVER_STROKES = [
@@ -7,33 +7,10 @@ const RIVER_STROKES = [
 ];
 
 export function drawLandscape(terrain: Graphics) {
-  terrain.rect(-2000, -2000, 5500, 5000).fill(0xa6b58c);
-  terrain.poly([15, 55, 390, 35, 410, 195, 32, 220]).fill(0xbbbf8c);
-  terrain.poly([50, 630, 400, 630, 455, 865, 0, 865]).fill(0xc0b78a);
-  terrain.poly([880, 640, 1380, 670, 1500, 880, 820, 880]).fill(0xb7bd8c);
-  for (let i = 0; i < 20; i++)
-    terrain
-      .moveTo(35, 65 + i * 7)
-      .lineTo(390, 45 + i * 7)
-      .stroke({ color: 0x9ca775, width: 1, alpha: 0.4 });
-  for (let i = 0; i < 23; i++)
-    terrain
-      .moveTo(45 + i * 15, 640)
-      .lineTo(95 + i * 15, 850)
-      .stroke({ color: 0xa69b70, width: 1.5, alpha: 0.4 });
   for (const stroke of RIVER_STROKES) {
     terrain.moveTo(LANDSCAPE_RIVER[0][0], LANDSCAPE_RIVER[0][1]);
     for (const p of LANDSCAPE_RIVER)
       terrain.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]);
     terrain.stroke(stroke);
   }
-  drawRoads(terrain);
-}
-
-function drawRoads(terrain: Graphics) {
-  const road = (p: number[]) => {
-    terrain.poly(p, false).stroke({ color: 0x8e977e, width: 17 });
-    terrain.poly(p, false).stroke({ color: 0xc9c6ae, width: 12 });
-  };
-  for (const path of LANDSCAPE_ROADS) road(path);
 }

@@ -3,7 +3,6 @@ import type { GameState } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import { coalCraneFrame } from './coal-crane-state';
-import { coalGround } from './ground-fringe';
 import { paintCoalInstallation } from './coal-bunker-drawing';
 import { coalingBounds, coalingOnScreen } from './coaling-visibility';
 
@@ -58,7 +57,7 @@ function createCoalingLayers(
     above = new Container({ eventMode: 'none' });
   const base = new Graphics(),
     head = new Graphics();
-  below.addChild(coalGround(site.restAngle), base);
+  below.addChild(base);
   above.addChild(head);
   below.position.set(site.ground.x, site.ground.y);
   above.position.copyFrom(below.position);

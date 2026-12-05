@@ -63,6 +63,7 @@ import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
 import { platformSetup, platformDefaults } from './asset-lab-platform';
 import { boardsSetup, boardDefaults } from './asset-lab-boards';
 import { bannerSetup, bannerAssets } from './asset-lab-banner';
+import { terrainDefaults, terrainSetup } from './asset-lab-terrain';
 import type { PreviewValue } from './asset-lab-preview-model';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
@@ -111,7 +112,9 @@ export const coalSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'coal';
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'ground';
+  ['ground', 'gelaende'].includes(
+    new URLSearchParams(location.search).get('setup') ?? '',
+  );
 const BUILDING_KEY = ab4Setup()
   ? 'ironjunction.assetLab.ab4.v1'
   : ccSetup()
@@ -195,11 +198,13 @@ const KEY =
                     ? 'ironjunction.assetLab.boards.v1'
                     : bannerSetup()
                       ? 'ironjunction.assetLab.banner.v1'
-                      : groundSetup()
-                        ? 'ironjunction.assetLab.ground.v1'
-                        : coalSetup()
-                          ? 'ironjunction.assetLab.coal.v3'
-                          : 'ironjunction.assetLab.v1');
+                      : terrainSetup()
+                        ? 'ironjunction.assetLab.terrain.v1'
+                        : groundSetup()
+                          ? 'ironjunction.assetLab.ground.v1'
+                          : coalSetup()
+                            ? 'ironjunction.assetLab.coal.v3'
+                            : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
@@ -334,6 +339,7 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
 }
 
 function groundDefaults(): LabAsset[] {
+  if (terrainSetup()) return terrainDefaults();
   return ['building', 'coal', 'water'].map((kind, i) => ({
     id: `M0${i + 1}`,
     kind: `ground-${kind}-matrix`,

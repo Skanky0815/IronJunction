@@ -1,6 +1,7 @@
 import { sceneryEnabled } from './scene-mode';
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
+import { loadTerrainMaterials } from './terrain/terrain-materials';
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { loadVegetationMaterials } from './vegetation-model';
 import { loadGroundTiles } from './ground-tiles';
@@ -28,6 +29,7 @@ export async function loadWorldArtwork(
     loadPlatformMaterials(),
     loadGroundTiles(),
     sceneryEnabled() ? loadVegetationMaterials() : null,
+    loadTerrainMaterials(),
   ]);
   element.dataset.vegetationModel = sceneryEnabled() ? 'spatial' : 'off';
   return { coal, platform };
@@ -43,10 +45,11 @@ function newSceneLayers(): SceneLayers {
       eventMode: 'none',
       interactiveChildren: false,
     }),
-    woodlandFloor: new Container({
+    ground: new Container({
       eventMode: 'none',
       interactiveChildren: false,
     }),
+    zones: new Graphics({ eventMode: 'none' }),
     rails: new Graphics(),
     trackRods: new Container({ eventMode: 'none' }),
     trackTongues: new Container({ eventMode: 'none' }),
@@ -62,8 +65,9 @@ function newSceneLayers(): SceneLayers {
 export function createSceneLayers(app: Application): SceneLayers {
   const layers = newSceneLayers();
   layers.world.addChild(
+    layers.ground,
     layers.terrain,
-    layers.woodlandFloor,
+    layers.zones,
     layers.woodland,
     layers.wires,
     layers.wireHighlights,

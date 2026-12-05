@@ -1,3 +1,4 @@
+import { SAWMILL_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { placedSawmillParts } from './sawmill-model';
@@ -11,10 +12,11 @@ export function createSawmill(
   variant: SawmillVariant,
   materials: MaterialPalette,
   angle = 0,
+  ground = true,
 ) {
   const object = new Container(),
     parts = placedSawmillParts(variant, angle);
-  if (variant === 'complete') addGround(object, angle);
+  if (variant === 'complete' && ground) addGround(object, angle);
   paint(
     object,
     parts.filter((p) => !p.id.includes(':opening:')),
@@ -35,10 +37,7 @@ export function createSawmill(
   return object;
 }
 function addGround(object: Container, angle: number) {
-  const ground = createGroundBase(
-    [{ x: -19, y: -7.7, w: 38, h: 14.5 }],
-    'building',
-  );
+  const ground = createGroundBase(SAWMILL_GROUND, 'building');
   ground.rotation = angle;
   object.addChild(ground);
 }

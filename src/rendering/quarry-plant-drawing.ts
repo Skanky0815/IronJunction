@@ -1,3 +1,4 @@
+import { QUARRY_PLANT_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { placeAssembly, point, transform } from './modular/assembly';
@@ -36,13 +37,7 @@ export function createQuarryPlantSite(
   return object;
 }
 export function quarryPlantGround(angle: number) {
-  const ground = createGroundBase(
-    [
-      { x: -30.5, y: -19, w: 32.5, h: 14 },
-      { x: -9, y: -6, w: 18, h: 2 },
-    ],
-    'building',
-  );
+  const ground = createGroundBase(QUARRY_PLANT_GROUND, 'building');
   ground.rotation = angle;
   return ground;
 }

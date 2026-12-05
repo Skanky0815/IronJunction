@@ -32,6 +32,7 @@ export type WorldViewProps = {
   showSelectionFrames: boolean;
   showBlocks: boolean;
   showJourneyTargets: boolean;
+  showLoadingZones: boolean;
   showNumbers: boolean;
   mode: 'select' | 'route' | 'pick';
   debug: boolean;
@@ -53,7 +54,8 @@ export type SceneLayers = {
   terrain: Graphics;
   scenery: Container;
   woodland: Container;
-  woodlandFloor: Container;
+  ground: Container;
+  zones: Graphics;
   rails: Graphics;
   trackRods: Container;
   trackTongues: Container;

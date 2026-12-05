@@ -37,6 +37,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showSelectionFrames={view.showSelectionFrames}
       showBlocks={view.showBlocks}
       showJourneyTargets={view.showJourneyTargets}
+      showLoadingZones={view.showLoadingZones}
       showNumbers={view.showNumbers}
       mode={nav.mode}
       debug={panels.debug}

@@ -8,6 +8,7 @@ import {
   LANDSCAPE_RIVER,
 } from './landscape-layout';
 import { VegetationSpace } from './vegetation-space';
+import { accessPaths } from './terrain/access-paths';
 import type { VegetationBox } from './vegetation-space';
 
 const YARDS: VegetationBox[] = [
@@ -35,6 +36,11 @@ export function vegetationExclusions(network: Network) {
   }
   for (const box of network.interlockings) protectPoint(space, box.point, 18);
   for (const road of LANDSCAPE_ROADS) protectRoad(space, road);
+  for (const path of accessPaths(network))
+    protectRoad(
+      space,
+      path.points.flatMap((p) => [p.x, p.y]),
+    );
   for (const river of LANDSCAPE_RIVER) protectRiver(space, river);
   return space;
 }

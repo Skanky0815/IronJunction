@@ -7,6 +7,7 @@ import { RAIL_LEVEL } from '../track-style';
 import { bedShapes, sandVeil } from './track3d/track3d-shapes';
 import { stationFillShapes } from './track3d/track3d-station-fill';
 import { BALLAST } from './track3d/track3d-profile';
+import { outsidePlateaus } from '../terrain/yard-plateaus';
 import { paintAssemblyParts } from '../modular/drawing';
 import type { Part } from '../modular/assembly';
 import type { MaterialPalette } from '../coal-materials';
@@ -89,19 +90,20 @@ function paintParts(parts: Part[], materials: MaterialPalette, id: string) {
 }
 
 function drawBed(ctx: WorldContext, materials: MaterialPalette) {
+  const visible = outsidePlateaus(ctx.network);
   const parts = [
     ...trackBedPlan(ctx.network).map((strip, i) => ({
       id: `bed:${i}`,
       origin: point(),
-      shapes:
-        strip.alpha >= 1
-          ? bedShapes(strip, strip.kind)
-          : transitionShapes(strip),
+      shapes: (strip.alpha >= 1
+        ? bedShapes(strip, strip.kind)
+        : transitionShapes(strip)
+      ).filter(visible),
     })),
     {
       id: 'bed:station-fill',
       origin: point(),
-      shapes: stationFillShapes(ctx.network),
+      shapes: stationFillShapes(ctx.network).filter(visible),
     },
   ];
   ctx.layers.world.addChildAt(

@@ -1,3 +1,4 @@
+import { COAL_GROUND } from './yard-grounds';
 import { Container, Graphics, Sprite, TilingSprite } from 'pixi.js';
 import { groundPlan } from './ground-plan';
 import type { GroundCell, GroundKind, GroundRect } from './ground-plan';
@@ -82,14 +83,7 @@ export function createGroundBase(rects: GroundRect[], kind: GroundKind) {
   return layer;
 }
 export function coalGround(angle: number) {
-  const ground = createGroundBase(
-    [
-      { x: -8.3, y: -6.8, w: 7.6, h: 6.2 },
-      { x: -0.9, y: -5.1, w: 3.8, h: 1.8 },
-      { x: -0.7, y: -0.7, w: 1.4, h: 1.4 },
-    ],
-    'coal',
-  );
+  const ground = createGroundBase(COAL_GROUND, 'coal');
   ground.rotation = angle;
   return ground;
 }

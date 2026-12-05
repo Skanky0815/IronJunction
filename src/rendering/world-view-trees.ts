@@ -4,13 +4,14 @@ import { cameraBounds } from './camera-bounds';
 import { vegetationExclusions } from './vegetation-exclusions';
 import { planVegetation, vegetationArea } from './vegetation-layout';
 import type { VegetationSite } from './vegetation-layout';
+import { expandForests } from './vegetation-forest';
 import type { WorldContext } from './world-view-types';
 import {
   FOREST_TREE_COUNT,
   FOREST_UNDERSTORY_COUNT,
 } from './tree-study-forest';
-import { addWoodlandGround } from './woodland-floor-layer';
-import { forestFloorReady } from './woodland-floor';
+import { terrainTextures } from './terrain/terrain-materials';
+import { woodlandFloorSites } from './terrain/map-terrain';
 
 export function plantWoodland(ctx: WorldContext) {
   const started = performance.now(),
@@ -21,10 +22,11 @@ export function plantWoodland(ctx: WorldContext) {
     area,
     vegetationExclusions(ctx.network),
   );
-  addWoodlandGround(ctx.layers.woodlandFloor, sites);
-  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, sites)));
-  registerVegetationSites(ctx.layers.woodland, sites);
+  const trees = expandForests(sites);
+  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, trees)));
+  registerVegetationSites(ctx.layers.woodland, trees);
   publishWoodland(ctx, sites, started);
+  return sites;
 }
 function groupSites(ctx: WorldContext, sites: VegetationSite[]) {
   const groups = new Map<
@@ -58,12 +60,12 @@ function publishWoodland(
     forestCount * FOREST_TREE_COUNT + sites.length - forestCount - shrubs,
   );
   data.shrubModelCount = String(forestCount * FOREST_UNDERSTORY_COUNT + shrubs);
-  data.woodlandFloorCount = String(
-    sites.filter((s) => s.kind === 'forest' || s.woodland).length,
-  );
+  data.woodlandFloorCount = String(woodlandFloorSites(sites).length);
   data.vegetationPrototypeCount = String(ctx.vegetation.size);
   data.vegetationTextureBytes = String(ctx.vegetation.bytes);
   data.vegetationBuildMs = (performance.now() - started).toFixed(1);
   data.legacyTreeSpriteCount = '0';
-  data.woodlandFloorMaterial = forestFloorReady() ? 'textured' : 'fallback';
+  data.woodlandFloorMaterial = terrainTextures().forest
+    ? 'textured'
+    : 'fallback';
 }
