@@ -1,0 +1,61 @@
+import type { Part } from './modular/assembly';
+import { pwEndStepAnchor } from './pw-end-access';
+import { pwTaperBody, pwBodyPoint } from './pw-body-taper';
+import { pwLuggage } from './pw-luggage';
+import { pwFittings } from './pw-fittings';
+import { placeAssembly, point, transform } from './modular/assembly';
+import { wagonDepthLayout } from './wagon-depth-layout';
+import { pwChassis } from './pw-chassis';
+import { pwBody } from './pw-body';
+import { pwDoors } from './pw-doors';
+import { pwRoofs } from './pw-roof';
+import { PW, pwTailMount } from './pw-spec';
+
+export function pwParts(door = 0) {
+  return [
+    { id: 'pw', origin: point(), shapes: [], anchors: pwAnchors() },
+    ...pwChassis(),
+    ...pwTaperBody([
+      ...pwBody(),
+      ...pwDoors(door),
+      ...pwRoofs(),
+      ...pwFittings(),
+      ...pwLuggage(),
+    ]),
+  ];
+}
+let closedParts: Part[] | undefined;
+function modelParts(door: number) {
+  if (door !== 0) return wagonDepthLayout(pwParts(door), PW.artDepth);
+  return (closedParts ??= wagonDepthLayout(pwParts(), PW.artDepth));
+}
+export function placedPwParts(angle = 0, door = 0) {
+  return placeAssembly({ id: 'pw', parts: modelParts(door) }, {}).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
+}
+export function pwAnchors() {
+  return Object.fromEntries(
+    [-1, 1]
+      .flatMap((end) => [
+        ['coupling:' + end, point((end * PW.length) / 2, 0, 1.04)],
+        ['couplingTrigger:' + end, point((end * PW.length) / 2, 0, 1.04)],
+        ['door:' + end, point(0.1, end * 1.4, 1.3)],
+        ['shunter:' + end, pwEndStepAnchor(end)],
+        ...[-1, 1].flatMap((side) => [
+          [
+            'buffer:' + end + ':' + side,
+            point((end * PW.length) / 2, side * 0.875, 1.04),
+          ],
+          [
+            'wheel:' + end + ':' + side,
+            point((end * PW.axleBase) / 2, side * 0.7175, 0),
+          ],
+          ['tail:' + end + ':' + side, pwBodyPoint(pwTailMount(end, side))],
+        ]),
+      ])
+      .concat([['cargo', point(0.1, 0, 1.3)]]),
+  );
+}

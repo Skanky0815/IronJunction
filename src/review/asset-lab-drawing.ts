@@ -1,16 +1,9 @@
-import { drawLabSml } from './asset-lab-sml';
-import { drawLabG81 } from './asset-lab-g81';
-import { drawLabT11 } from './asset-lab-t11';
+import { drawLabVehicle } from './asset-lab-draw-vehicles';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
-import { drawLabT3 } from './asset-lab-t3';
-import { drawLabPw3 } from './asset-lab-pw3';
 import { placeLabInfrastructure } from './asset-lab-infrastructure';
 import { drawLabBed } from './asset-lab-bed';
-import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
 import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
-import { drawLabOmk } from './asset-lab-omk-drawing';
 import { omkSetup, omkCaption } from './asset-lab-omk';
-import { drawLabG10 } from './asset-lab-g10-drawing';
 import {
   drawLabOverhead,
   isOverheadSilo,
@@ -378,21 +371,8 @@ function projectedObject(a: LabAsset) {
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 'sml') drawLabSml(view, a, state);
-  else if (definition(a.kind).object?.type === 'g81')
-    drawLabG81(view, a, state);
-  else if (definition(a.kind).object?.type === 't11')
-    drawLabT11(view, a, state);
-  else if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
-  else if (definition(a.kind).object?.type === 'pw3')
-    drawLabPw3(view, a, state);
-  else if (definition(a.kind).object?.type === 'coach')
-    drawLabCompartmentCoach(view, a, state);
-  else if (definition(a.kind).object?.type === 'omk')
-    drawLabOmk(view, a, state);
-  else if (definition(a.kind).object?.type === 'g10')
-    drawLabG10(view, a, state);
-  else if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
+  if (drawLabVehicle(view, a, state)) return true;
+  if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
   else if (a.kind === 'coal') drawLabCoal(view, a, state);
   else if (isWaterCrane(a.kind)) drawCrane(view, a, state);
   else return false;

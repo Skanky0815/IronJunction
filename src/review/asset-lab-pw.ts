@@ -1,0 +1,177 @@
+import { updatePwMotion } from '../rendering/pw-motion';
+import { pwPreviewMotion } from './asset-lab-pw-preview';
+import { coachLayer } from '../rendering/compartment-coach-paint';
+import { omkPalette } from '../rendering/omk-paint';
+import { placedLuggageCrate } from '../rendering/luggage-crate';
+import type { CrateSize } from '../rendering/luggage-crate';
+import { Container } from 'pixi.js';
+import { createPw } from '../rendering/pw-drawing';
+import { comparisonTrack } from './asset-lab-g10-drawing';
+import { restoreNature, retainNature } from './asset-lab-nature-cache';
+import type { Definition } from './asset-lab-catalogue';
+import type { LabAsset, LabState } from './asset-lab-state';
+import type { LabView } from './asset-lab-drawing';
+import { wagonClasses } from '../simulation/wagon-classes';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+
+export function pwSetup() {
+  return (
+    typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'pw'
+  );
+}
+function pwViews() {
+  return {
+    model: 'Schrägansicht',
+    side: 'Seite rechts',
+    opposite: 'Seite links',
+    front: 'Stirnseite Dienstabteil',
+    rear: 'Stirnseite Gepäckabteil',
+    open: 'Tür offen',
+  };
+}
+export function pwCatalogue(): Record<string, Definition> {
+  return {
+    ...crateCatalogue(),
+    ...Object.fromEntries(
+      Object.entries(pwViews()).map(([variant, label]) => [
+        'pw:' + variant,
+        {
+          label: 'Pw · Gepäckwagen · ' + label,
+          prefix: 'PW',
+          category: 'vehicle',
+          object: { type: 'pw', variant },
+          vehicle: () =>
+            wagonVehicle(
+              wagonClasses.find((c) => c.key === 'pw')!,
+              {
+                id: 'lab-pw',
+                number: 'K.P.E.V. Halle 4095',
+                owner: 'Grafikvorschau',
+              },
+            ),
+        },
+      ]),
+    ),
+  };
+}
+export function pwDefaults(): LabAsset[] {
+  return [
+    { id: 'P1', kind: 'pw:model', x: -8, y: -10, angle: Math.PI / 9 },
+    { id: 'P2', kind: 'pw:model', x: 8, y: -10, angle: (Math.PI * 10) / 9 },
+    { id: 'P3', kind: 'pw:side', x: -8, y: -2, angle: 0 },
+    { id: 'P4', kind: 'pw:opposite', x: 8, y: -2, angle: 0 },
+    { id: 'P5', kind: 'pw:front', x: -8, y: 5, angle: 0 },
+    { id: 'P6', kind: 'pw:rear', x: 0, y: 5, angle: 0 },
+    { id: 'REF', kind: 'interlocking', x: 8, y: 9, angle: 0 },
+    { id: 'P7', kind: 'pw:open', x: -8, y: 13, angle: Math.PI / 12 },
+    ...(['small', 'medium', 'large'] as const).map((size, i) => ({
+      id: 'K' + i,
+      kind: 'pw:crate:' + size,
+      x: -2 + i * 1.7,
+      y: 13,
+      angle: Math.PI / 12,
+    })),
+  ];
+}
+export function pwZoom() {
+  const host = document.querySelector('#viewport')!;
+  return Math.min((host.clientWidth - 60) / 34, (host.clientHeight - 70) / 32);
+}
+export function drawLabPw(view: LabView, asset: LabAsset, state: LabState) {
+  if (restoreNature(view, asset)) {
+    animatePw(view, asset, state);
+    return;
+  }
+  if (asset.kind.includes('crate:')) {
+    drawCrate(view, asset);
+    return;
+  }
+  const car = pwLabCar(view, asset);
+  car.position.set(asset.x, asset.y);
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  retainNature(view, asset, car);
+  animatePw(view, asset, state);
+}
+export function describePw() {
+  if (!pwSetup()) return;
+  document.querySelector('.toolbar > span')!.textContent =
+    'Pw · Gepäckwagen · 2 Achsen · Entwurf nach deinen Referenzen';
+  document.querySelector('footer')!.textContent =
+    'Beide Fahrtrichtungen, beide Seiten und Stirnseiten · unten Schiebetür offen · Stellwerk zum Materialvergleich · 8,50 m über Puffer · 4,70 m Achsstand.';
+}
+
+function animatePw(view: LabView, asset: LabAsset, state: LabState) {
+  if (asset.kind.includes('crate:')) return;
+  const car = view.hits.get(asset.id)!;
+  const motion = pwPreviewMotion(asset, state);
+  if (asset.id !== state.previewId && !state.previews[asset.id])
+    motion.door = asset.kind === 'pw:open' ? 1 : 0;
+  updatePwMotion(car.children[1] as Container, motion);
+}
+function crateCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    (['small', 'medium', 'large'] as const).map((size) => [
+      'pw:crate:' + size,
+      {
+        label:
+          'Gepäckkiste · ' +
+          { small: 'klein', medium: 'mittel', large: 'groß' }[size],
+        prefix: 'K',
+        category: 'scenery',
+        object: { type: 'pw', variant: 'crate:' + size },
+      },
+    ]),
+  );
+}
+function drawCrate(view: LabView, asset: LabAsset) {
+  const size = asset.kind.split(':').at(-1) as CrateSize;
+  const parts = placedLuggageCrate(size).map((p) => ({
+    ...p,
+    angle: asset.angle,
+  }));
+  const crate = coachLayer(
+    parts,
+    { ...omkPalette(view.coalMaterials), ...view.platformMaterials },
+    false,
+  );
+  crate.position.set(asset.x, asset.y);
+  view.below.addChild(crate);
+  view.hits.set(asset.id, crate);
+  retainNature(view, asset, crate);
+}
+
+export function pwViewAngle(variant: string, angle: number) {
+  return (
+    {
+      open: 0,
+      side: 0,
+      opposite: Math.PI,
+      front: -Math.PI / 2,
+      rear: Math.PI / 2,
+    }[variant] ?? angle
+  );
+}
+
+function pwLabCar(view: LabView, asset: LabAsset) {
+  const variant = asset.kind.split(':').at(-1)!,
+    side = variant !== 'model';
+  const angle = pwViewAngle(variant, asset.angle);
+  const car = new Container({ label: 'vehicle:pw:lab' });
+  car.addChild(
+    comparisonTrack(
+      angle,
+      side,
+      variant === 'front' || variant === 'rear' ? 1.7 : 6.5,
+    ),
+    createPw(
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      variant === 'open' ? 1 : 0,
+      true,
+    ),
+  );
+  return car;
+}

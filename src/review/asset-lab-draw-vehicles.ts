@@ -1,0 +1,37 @@
+import { drawLabPw } from './asset-lab-pw';
+import { drawLabSml } from './asset-lab-sml';
+import { drawLabG81 } from './asset-lab-g81';
+import { drawLabT11 } from './asset-lab-t11';
+import { drawLabT3 } from './asset-lab-t3';
+import { drawLabPw3 } from './asset-lab-pw3';
+import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
+import { drawLabOmk } from './asset-lab-omk-drawing';
+import { drawLabG10 } from './asset-lab-g10-drawing';
+import { definition } from './asset-lab-catalogue';
+import type { LabView } from './asset-lab-drawing';
+import type { LabAsset, LabState } from './asset-lab-state';
+
+const DRAW: Record<
+  string,
+  (view: LabView, asset: LabAsset, state: LabState) => void
+> = {
+  pw: drawLabPw,
+  sml: drawLabSml,
+  g81: drawLabG81,
+  t11: drawLabT11,
+  t3: drawLabT3,
+  pw3: drawLabPw3,
+  coach: drawLabCompartmentCoach,
+  omk: drawLabOmk,
+  g10: drawLabG10,
+};
+export function drawLabVehicle(
+  view: LabView,
+  asset: LabAsset,
+  state: LabState,
+) {
+  const draw = DRAW[definition(asset.kind).object?.type ?? ''];
+  if (!draw) return false;
+  draw(view, asset, state);
+  return true;
+}

@@ -1,3 +1,4 @@
+import { isPwVehicle } from './pw-vehicle';
 import { isSmlVehicle } from './sml-vehicle';
 import { isG81Vehicle } from './g81-vehicle';
 import { drawG81Lamps } from './g81-game-lamps';
@@ -173,6 +174,7 @@ function placeModel(
     isG81Vehicle(v) ||
     isT11Vehicle(v) ||
     isT3Vehicle(v) ||
+    isPwVehicle(v) ||
     isSmlVehicle(v) ||
     isG10Vehicle(v) ||
     isOmkVehicle(v) ||

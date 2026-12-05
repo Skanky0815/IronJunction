@@ -1,3 +1,4 @@
+import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
@@ -63,6 +64,8 @@ export function previewSpec(kind: string): PreviewSpec {
       duration: null,
       states: [],
     };
+  if (definition(kind).object?.type === 'pw' && !kind.includes('crate:'))
+    return pwPreviewSpec();
   return animatedPreviewSpec(kind);
 }
 

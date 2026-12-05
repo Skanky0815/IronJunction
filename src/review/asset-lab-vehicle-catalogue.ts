@@ -65,6 +65,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'sml', variant: (cab ? 'cab:' : 'plain:') + 'empty' },
     };
+  if (key === 'pw') return { object: { type: 'pw', variant: 'model' } };
   if (key === 'pw3') return { object: { type: 'pw3', variant: 'model' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };

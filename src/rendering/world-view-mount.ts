@@ -127,7 +127,8 @@ function focusG10Preview(
     setup.startsWith('pw3') ||
     setup.startsWith('t11');
   const bent = setup.endsWith('kurve');
-  const curve = ctx.network.edges[bent ? 'saw' : coach ? 'g1' : 'g3'].geometry;
+  const edge = bent ? 'saw' : setup === 'pw' ? 'g4' : coach ? 'g1' : 'g3';
+  const curve = ctx.network.edges[edge].geometry;
   const p = sample(curve, previewDistance(setup, coach, bent));
   camera.focus(
     p,
@@ -136,6 +137,13 @@ function focusG10Preview(
 }
 
 function addRailMarkers(ctx: WorldContext) {
+  if (
+    import.meta.env.DEV &&
+    new URLSearchParams(location.search).get('aufstellung') === 'pw'
+  )
+    void import('../review/pw-map-review').then((m) =>
+      gpuScope(() => m.mountPwMapReview(ctx)),
+    );
   const boards = createStopMarkerArtwork(ctx.network, ctx.artwork.coal);
   ctx.layers.world.addChildAt(
     boards,
@@ -157,6 +165,7 @@ function isVehiclePreview(setup: string) {
     't11',
     't11-kurve',
     'g10',
+    'pw',
     'sml',
     'omk',
     'omk-kurve',
