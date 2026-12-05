@@ -1,3 +1,5 @@
+import { PwPostPortrait } from './PwPostPortrait';
+import { isPwPostVehicle } from '../rendering/pwpost-vehicle';
 import { G81Portrait } from './G81Portrait';
 import { isG81Vehicle } from '../rendering/g81-vehicle';
 import { PwPortrait } from './PwPortrait';
@@ -100,6 +102,7 @@ type PortraitImageProps = {
 function PortraitImage(props: PortraitImageProps) {
   const { vehicle, src, failedSource, onError } = props;
   if (isG81Vehicle(vehicle)) return <G81Portrait />;
+  if (isPwPostVehicle(vehicle)) return <PwPostPortrait load={vehicle.load} />;
   if (isPwVehicle(vehicle))
     return <PwPortrait load={vehicle.load} mark={pwVehicleMark(vehicle)} />;
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);

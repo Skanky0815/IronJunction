@@ -1,3 +1,5 @@
+import { isPwPostVehicle } from './pwpost-vehicle';
+import { placedPwPostParts } from './pwpost-model';
 import { isPwVehicle } from './pw-vehicle';
 import { placedPwParts } from './pw-model';
 import { assemblyAnchor } from './modular/assembly';
@@ -39,7 +41,7 @@ function personnelAnchor(
   end: 1 | -1,
 ) {
   const name =
-    isSmlVehicle(v) || isPw3Vehicle(v) || isPwVehicle(v)
+    isSmlVehicle(v) || isPw3Vehicle(v) || isPwVehicle(v) || isPwPostVehicle(v)
       ? `shunter:${end}`
       : end > 0
         ? 'shunterFrontRight'
@@ -52,6 +54,7 @@ function wagonPersonnelModel(v: Vehicle) {
   if (isSmlVehicle(v)) return placedSmlParts(v.brakeCab, 'empty');
   if (isPw3Vehicle(v)) return placedPw3Parts();
   if (isPwVehicle(v)) return placedPwParts();
+  if (isPwPostVehicle(v)) return placedPwPostParts();
   if (isCompartmentCoach(v))
     return placedCoachParts(coachVehicleLivery(v), 0, v.length);
   return null;
@@ -64,6 +67,7 @@ export function hasWagonPersonnel(v: Vehicle) {
     isSmlVehicle(v) ||
     isPw3Vehicle(v) ||
     isPwVehicle(v) ||
+    isPwPostVehicle(v) ||
     isCompartmentCoach(v)
   );
 }

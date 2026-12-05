@@ -1,3 +1,4 @@
+import { isPwPostVehicle, containsPwPost } from './pwpost-vehicle';
 import { isPwVehicle, containsPw } from './pw-vehicle';
 import { isSmlVehicle, containsSml } from './sml-vehicle';
 import { isG81Vehicle, g81CouplerPoint } from './g81-vehicle';
@@ -221,6 +222,7 @@ export function containsVehicleArtwork(
   if (pose.offstage) return false;
   if (isT11Vehicle(vehicle)) return containsT11Vehicle(pose, point, padding);
   if (isT3Vehicle(vehicle)) return containsT3Vehicle(pose, point, padding);
+  if (isPwPostVehicle(vehicle)) return containsPwPost(pose, point, padding);
   if (isPwVehicle(vehicle)) return containsPw(pose, point, padding);
   if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
   if (isCompartmentCoach(vehicle))
@@ -326,6 +328,7 @@ function isModularWagon(vehicle: Vehicle) {
     isT11Vehicle(vehicle) ||
     isT3Vehicle(vehicle) ||
     isPwVehicle(vehicle) ||
+    isPwPostVehicle(vehicle) ||
     isSmlVehicle(vehicle) ||
     isG10Vehicle(vehicle) ||
     isOmkVehicle(vehicle) ||

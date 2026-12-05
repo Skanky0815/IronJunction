@@ -13,6 +13,8 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.key === 'pwpost')
+    return 'Kaufbar · Rangieren und Kuppeln; noch kein eigener Postdienst';
   if (c.key === 'pwg')
     return 'Zugbegleitung · Durchgangs- und Militärsonderzug';
   if (c.group === 'Person')

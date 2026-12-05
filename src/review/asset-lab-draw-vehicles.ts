@@ -1,3 +1,4 @@
+import { drawLabPwPost } from './asset-lab-pwpost';
 import { drawLabPersonnel } from './asset-lab-personnel';
 import { drawLabPw } from './asset-lab-pw';
 import { drawLabSml } from './asset-lab-sml';
@@ -17,6 +18,7 @@ const DRAW: Record<
   (view: LabView, asset: LabAsset, state: LabState) => void
 > = {
   personnel: drawLabPersonnel,
+  pwpost: drawLabPwPost,
   pw: drawLabPw,
   sml: drawLabSml,
   g81: drawLabG81,

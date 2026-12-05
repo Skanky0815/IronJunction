@@ -1,0 +1,109 @@
+import { point, transform, placeAssembly } from './modular/assembly';
+import type { Part } from './modular/assembly';
+import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
+import { placedLuggageCrate } from './luggage-crate';
+import { pwpostChassis } from './pwpost-chassis';
+import { pwpostBody } from './pwpost-body';
+import { pwpostDoors } from './pwpost-doors';
+import { pwpostRoof } from './pwpost-roof';
+import { pwpostCab } from './pwpost-cab';
+import { pwpostFittings, postTailAnchor } from './pwpost-fittings';
+import { PWPOST as P, PWPOST_DOORS } from './pwpost-spec';
+export function pwpostParts(open = 0, cabOpen = 0): Part[] {
+  return [
+    { id: 'pwpost', origin: point(), shapes: [], anchors: pwpostAnchors() },
+    ...pwpostChassis(),
+    ...pwpostBody(),
+    ...pwpostDoors(open),
+    ...pwpostRoof(),
+    ...pwpostCab(cabOpen),
+    ...pwpostFittings(),
+  ];
+}
+const cache = new Map<string, Part[]>();
+export function placedPwPostParts(
+  angle = 0,
+  open = 0,
+  loaded = false,
+  cabOpen = 0,
+) {
+  const key = `${open}/${cabOpen}`;
+  let parts = cache.get(key);
+  if (!parts) {
+    parts = wagonDepthLayout(pwpostParts(open, cabOpen), WAGON_ART_DEPTH);
+    if (cache.size >= 4) cache.delete(cache.keys().next().value!);
+    cache.set(key, parts);
+  }
+  const placed = placeAssembly({ id: 'pwpost', parts }, {});
+  return [...placed, ...(loaded ? packages() : [])].map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
+}
+export function pwpostAnchors() {
+  return Object.fromEntries([
+    ...[-1, 1].flatMap((end) => [
+      [`coupling:${end}`, point((end * P.length) / 2, 0, 1.04)],
+      [`couplingTrigger:${end}`, point((end * P.length) / 2, 0, 1.04)],
+      [`shunter:${end}`, point(end * (P.end - 0.27), end * 1.47, 0.8)],
+      ...[-1, 1].flatMap((side) => [
+        [
+          `buffer:${end}:${side}`,
+          point((end * P.length) / 2, side * 0.875, 1.04),
+        ],
+        [`tail:${end}:${side}`, postTailAnchor(end, side)],
+        [
+          `wheel:${end}:${side}`,
+          point((end * P.axleBase) / 2, side * 0.7175, 0),
+        ],
+      ]),
+    ]),
+    ...PWPOST_DOORS.flatMap((x, i) =>
+      [-1, 1].map((side) => [
+        `loading:${i}:${side}`,
+        point(x, side * 1.4, P.floor),
+      ]),
+    ),
+    ['cab:threshold:-1', point(-4.9, -0.64, P.cabFloor)],
+    ['cab:threshold:1', point(-4.9, 0.64, P.cabFloor)],
+    ['cargo:post', point(2.15, 0, P.floor)],
+    ['cargo:luggage', point(-2.05, 0, P.floor)],
+  ]);
+}
+let packageCache: ReturnType<typeof buildPackages> | undefined;
+function packages() {
+  return (packageCache ??= buildPackages());
+}
+function buildPackages() {
+  return PWPOST_DOORS.flatMap((x, bay) =>
+    [-0.95, 0.35].flatMap((y, row) =>
+      [0, 0.66].flatMap((z, stack) =>
+        placedLuggageCrate(stack ? 'small' : 'medium').map((p) => ({
+          ...p,
+          id: `post-parcel:${bay}:${row}:${stack}:${p.id}`,
+          parent: undefined,
+          position: point(
+            p.position.x + x - 0.42,
+            p.position.y + y,
+            p.position.z + P.floor + z,
+          ),
+        })),
+      ),
+    ),
+  );
+}
+
+export function placedPwPostDoors(angle: number, open: number) {
+  const parts = wagonDepthLayout(
+    [{ id: 'pwpost', origin: point(), shapes: [] }, ...pwpostDoors(open)],
+    WAGON_ART_DEPTH,
+  );
+  return placeAssembly({ id: 'pwpost', parts }, {})
+    .slice(1)
+    .map((p) => ({
+      ...p,
+      position: transform(p.position, point(), angle),
+      angle: p.angle + angle,
+    }));
+}

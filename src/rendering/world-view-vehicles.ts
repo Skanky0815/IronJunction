@@ -1,3 +1,4 @@
+import { isPwPostVehicle } from './pwpost-vehicle';
 import { isPwVehicle } from './pw-vehicle';
 import { isSmlVehicle } from './sml-vehicle';
 import { isG81Vehicle } from './g81-vehicle';
@@ -178,6 +179,7 @@ function placeModel(
     isT11Vehicle(v) ||
     isT3Vehicle(v) ||
     isPwVehicle(v) ||
+    isPwPostVehicle(v) ||
     isSmlVehicle(v) ||
     isG10Vehicle(v) ||
     isOmkVehicle(v) ||

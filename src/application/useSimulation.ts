@@ -117,6 +117,10 @@ function locomotivePreview(setup: string | null) {
     return import('../review/g81-game-setup').then((m) =>
       m.g81GameSetup(setup === 'g81-kurve'),
     );
+  if (setup === 'pwpost-spiel')
+    return import('../review/pwpost-game-setup').then((m) =>
+      m.pwPostGameSetup(),
+    );
   if (setup === 'sml')
     return import('../review/sml-game-setup').then((m) => m.smlGameSetup());
   if (['t11', 't11-kurve'].includes(setup ?? ''))

@@ -1,3 +1,4 @@
+import { pwPostPreviewSpec } from './asset-lab-pwpost-preview';
 import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
@@ -78,6 +79,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);
   if (object?.type === 't3') return t3PreviewSpec(object.variant);
+  if (object?.type === 'pwpost' && object.variant === 'model')
+    return pwPostPreviewSpec();
   if (object?.type === 'pw3') return pw3PreviewSpec();
   if (object?.type === 'coach') return coachPreviewSpec();
   if (object?.type === 'omk') return omkPreviewSpec(object.variant);

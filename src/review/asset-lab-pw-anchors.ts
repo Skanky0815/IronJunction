@@ -1,6 +1,7 @@
 import { pwViewAngle } from './asset-lab-pw';
 import { Container, Graphics, Text } from 'pixi.js';
 import { placedPwParts } from '../rendering/pw-model';
+import { placedPwPostParts } from '../rendering/pwpost-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
 import type { LabView } from './asset-lab-drawing';
@@ -9,12 +10,12 @@ import type { LabAsset } from './asset-lab-state';
 export function drawPwAnchors(view: LabView, asset: LabAsset) {
   if (asset.kind.includes('crate:')) return;
   const { side, angle } = anchorView(asset);
-  const parts = placedPwParts(angle),
+  const parts = anchorParts(asset, angle),
     layer = new Container();
   layer.position.set(asset.x, asset.y);
-  const root = parts.find((p) => p.id === 'pw')!;
+  const root = parts[0];
   for (const id of Object.keys(root.anchors!)) {
-    const p = assemblyAnchor(parts, 'pw', id)!;
+    const p = assemblyAnchor(parts, parts[0].id, id)!;
     if (side && p.y < 0) continue;
     const q = (side ? g10SideProject : project)(p);
     const marker = new Container();
@@ -39,7 +40,15 @@ export function drawPwAnchors(view: LabView, asset: LabAsset) {
 function anchorView(asset: LabAsset) {
   const variant = asset.kind.split(':').at(-1)!;
   return {
-    side: variant !== 'model',
-    angle: pwViewAngle(variant, asset.angle),
+    side: !['model', 'open', 'cab-open'].includes(variant),
+    angle: ['open', 'cab-open'].includes(variant)
+      ? asset.angle
+      : pwViewAngle(variant, asset.angle),
   };
+}
+
+function anchorParts(asset: LabAsset, angle: number) {
+  return asset.kind.startsWith('pwpost:')
+    ? placedPwPostParts(angle)
+    : placedPwParts(angle);
 }

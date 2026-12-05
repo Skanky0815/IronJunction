@@ -1,3 +1,4 @@
+import { pwPostGameSetup } from '../../src/review/pwpost-game-setup';
 import { personnelGameSetup } from '../../src/review/personnel-game-setup';
 import { g81GameSetup } from '../../src/review/g81-game-setup';
 import { smlGameSetup } from '../../src/review/sml-game-setup';
@@ -41,6 +42,7 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  pwPostOnTrack: pwPostGameSetup,
   personnelPushed: personnelGameSetup,
   personnelPulled: () => personnelGameSetup(false, 'g10', 'gezogen'),
   personnelStopped: () => personnelGameSetup(false, 'g10', 'halt'),

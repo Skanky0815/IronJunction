@@ -26,7 +26,9 @@ function richWorld() {
 describe('Beschaffung der fünf Abteilwagen', () => {
   it('offers exactly the five supported coach types at coach prices', () => {
     const list = offers().filter(
-      (o) => o.kind === 'coach' && !o.label.startsWith('Pw3'),
+      (o) =>
+        o.kind === 'coach' &&
+        wagonClasses.find((c) => c.model === o.model)?.shape === 'compartment',
     );
     expect(
       list.map((o) => wagonClasses.find((c) => c.model === o.model)!.key),

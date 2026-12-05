@@ -125,7 +125,7 @@ function focusG10Preview(
   const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
   const coach = coachPreview(setup);
   const bent = setup.endsWith('kurve');
-  const edge = bent ? 'saw' : setup === 'pw' ? 'g4' : coach ? 'g1' : 'g3';
+  const edge = previewEdge(setup, coach, bent);
   const curve = ctx.network.edges[edge].geometry;
   const p =
     setup === 'fahrgaeste'
@@ -135,19 +135,14 @@ function focusG10Preview(
     p,
     Math.min(
       16,
-      (ctx.element.clientWidth - 35) / (coach ? 82 : setup === 'pw' ? 75 : 40),
+      (ctx.element.clientWidth - 35) /
+        (coach ? 82 : ['pw', 'pwpost'].includes(setup) ? 75 : 40),
     ),
   );
 }
 
 function addRailMarkers(ctx: WorldContext) {
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(location.search).get('aufstellung') === 'pw'
-  )
-    void import('../review/pw-map-review').then((m) =>
-      gpuScope(() => m.mountPwMapReview(ctx)),
-    );
+  mountVehicleReview(ctx);
   const boards = createStopMarkerArtwork(ctx.network, ctx.artwork.coal);
   ctx.layers.world.addChildAt(
     boards,
@@ -171,6 +166,8 @@ function isVehiclePreview(setup: string) {
     't11',
     't11-kurve',
     'g10',
+    'pwpost',
+    'pwpost-spiel',
     'pw',
     'sml',
     'omk',
@@ -184,7 +181,8 @@ function isVehiclePreview(setup: string) {
 }
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
-  if (!bent) return coach ? 314 : setup === 'pw' ? 190 : 171.5;
+  if (!bent)
+    return coach ? 314 : ['pw', 'pwpost'].includes(setup) ? 190 : 171.5;
   return coach
     ? 10
     : setup.startsWith('g81') || setup.startsWith('personal')
@@ -207,4 +205,27 @@ function coachPreview(setup: string) {
     setup.startsWith('pw3') ||
     setup.startsWith('t11')
   );
+}
+
+function mountVehicleReview(ctx: WorldContext) {
+  if (!import.meta.env.DEV) return;
+  const setup = new URLSearchParams(location.search).get('aufstellung');
+  if (setup === 'pw')
+    void import('../review/pw-map-review').then((m) =>
+      gpuScope(() => m.mountPwMapReview(ctx)),
+    );
+  if (setup === 'pwpost')
+    void import('../review/pwpost-map-review').then((m) =>
+      gpuScope(() => m.mountPwPostMapReview(ctx)),
+    );
+}
+
+function previewEdge(setup: string, coach: boolean, bent: boolean) {
+  return bent
+    ? 'saw'
+    : ['pw', 'pwpost'].includes(setup)
+      ? 'g4'
+      : coach
+        ? 'g1'
+        : 'g3';
 }

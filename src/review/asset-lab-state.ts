@@ -1,3 +1,4 @@
+import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
 import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
@@ -145,6 +146,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
   (personnelSetup() ? 'ironjunction.assetLab.personnel.v2' : null) ??
@@ -181,6 +183,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v3'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (pwPostSetup()) return pwPostDefaults();
   if (pwSetup()) return pwDefaults();
   if (personnelSetup()) return personnelDefaults();
   const latest = smlSetup() ? smlDefaults() : g81Setup() ? g81Defaults() : null;

@@ -1,3 +1,5 @@
+import { isPwPostVehicle } from './pwpost-vehicle';
+import { placedPwPostParts } from './pwpost-model';
 import { isPwVehicle } from './pw-vehicle';
 import { placedPwParts } from './pw-model';
 import { smlAnchors } from './sml-anchors';
@@ -45,6 +47,7 @@ export function vehicleTailModelParts(v: Vehicle): PlacedPart[] | null {
   if (isSmlVehicle(v)) return placedSmlParts(v.brakeCab, 'empty');
   if (isG10Vehicle(v)) return placedG10Parts(v.brakeCab ? 'closed' : 'plain');
   if (isOmkVehicle(v)) return placedOmkParts(v.brakeCab ? 'cab' : 'platform');
+  if (isPwPostVehicle(v)) return placedPwPostParts();
   if (isPwVehicle(v)) return placedPwParts();
   if (isPw3Vehicle(v)) return placedPw3Parts();
   if (isCompartmentCoach(v))

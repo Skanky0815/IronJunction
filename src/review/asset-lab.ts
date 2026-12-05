@@ -1,3 +1,4 @@
+import { pwPostSetup, pwPostZoom, describePwPost } from './asset-lab-pwpost';
 import { pwSetup, pwZoom, describePw } from './asset-lab-pw';
 import {
   personnelSetup,
@@ -56,16 +57,7 @@ import { attachLabControls, publishLab } from './asset-lab-controls';
 import { attachLabPointer } from './asset-lab-input';
 import './asset-lab.css';
 async function start() {
-  describePw();
-  describeG10Review();
-  describeOmkReview();
-  describeCompartmentCoach();
-  describePw3();
-  describeT3();
-  describeT11();
-  describeSml();
-  describeG81();
-  describePersonnel();
+  describeStudies();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -119,6 +111,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (pwPostSetup()) return pwPostZoom();
   if (pwSetup()) return pwZoom();
   if (personnelSetup()) return personnelZoom();
   if (smlSetup()) return smlZoom();
@@ -154,6 +147,7 @@ function infrastructureZoom() {
 }
 function initialSnap() {
   return ![
+    pwPostSetup,
     pwSetup,
     personnelSetup,
     smlSetup,
@@ -247,6 +241,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
     !g81Setup() &&
@@ -287,6 +282,7 @@ function turnoutZoom() {
 
 function initialAnchors() {
   return (
+    !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
     !g81Setup() &&
@@ -299,4 +295,18 @@ function initialAnchors() {
     !bannerSetup() &&
     !boardsSetup()
   );
+}
+
+function describeStudies() {
+  describePwPost();
+  describePw();
+  describeG10Review();
+  describeOmkReview();
+  describeCompartmentCoach();
+  describePw3();
+  describeT3();
+  describeT11();
+  describeSml();
+  describeG81();
+  describePersonnel();
 }

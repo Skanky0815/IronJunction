@@ -68,6 +68,7 @@ describe('Kassenbuch', () => {
     ['c3', '18.700 M', 18700],
     ['d3', '18.700 M', 18700],
     ['pw3', '15.800 M', 15800],
+    ['pwpost', '17.400 M', 17400],
   ] as const)(
     'offers %s in the coach group and sends the purchase command',
     (key, price, amount) => {
@@ -78,7 +79,7 @@ describe('Kassenbuch', () => {
       const table = screen.getByRole('table', {
         name: 'Personen- und Gepäckwagen',
       });
-      expect(within(table).getAllByRole('row')).toHaveLength(7);
+      expect(within(table).getAllByRole('row')).toHaveLength(8);
       const c = wagonClasses.find((c) => c.key === key)!;
       const button = within(table).getByRole('button', {
         name: `${c.mark} · ${c.name} kaufen`,
