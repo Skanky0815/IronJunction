@@ -4,22 +4,20 @@ import { box, tube } from '../platform-primitives';
 
 export type WireChannelKind = 'channel' | 'duct';
 
-export function wireChannelModel(kind: WireChannelKind, length = 4) {
+export function wireChannelModel(
+  kind: WireChannelKind,
+  length = 4,
+  mouths: [boolean, boolean] = [true, true],
+) {
   const top = kind === 'duct' ? 0.035 : 0.105;
   const bottom = top - 0.19;
-  const sections = Math.ceil(length / 0.8);
-  const step = length / sections;
   const parts: Part[] = [
     {
       id: 'channel-trough',
       origin: point(),
-      shapes: trough(length, bottom, top),
+      shapes: trough(length, bottom, top, mouths),
     },
-    ...Array.from({ length: sections }, (_, i): Part => ({
-      id: `channel-lid:${i}`,
-      origin: point(-length / 2 + i * step),
-      shapes: lid(step, top),
-    })),
+    ...lids(length, top),
   ];
   return {
     kind,
@@ -34,7 +32,22 @@ export function wireChannelModel(kind: WireChannelKind, length = 4) {
   };
 }
 
-function trough(length: number, bottom: number, top: number): Part['shapes'] {
+function lids(length: number, top: number): Part[] {
+  const sections = Math.ceil(length / 0.8),
+    step = length / sections;
+  return Array.from({ length: sections }, (_, i): Part => ({
+    id: `channel-lid:${i}`,
+    origin: point(-length / 2 + i * step),
+    shapes: lid(step, top),
+  }));
+}
+
+function trough(
+  length: number,
+  bottom: number,
+  top: number,
+  mouths: [boolean, boolean],
+): Part['shapes'] {
   return [
     box(-length / 2, -0.17, bottom, length, 0.34, 0.025, 0x363e39),
     ...[-1, 1].map((s) =>
@@ -48,7 +61,9 @@ function trough(length: number, bottom: number, top: number): Part['shapes'] {
         0x59645b,
       ),
     ),
-    ...[-1, 1].flatMap((side) => mouth((side * length) / 2, bottom)),
+    ...[-1, 1]
+      .filter((_, i) => mouths[i])
+      .flatMap((side) => mouth((side * length) / 2, bottom)),
   ];
 }
 

@@ -12,12 +12,8 @@ import { g10SideProject } from './g10-side-view';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 
 export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
-  const car = new Container();
-  const palette = {
-    ...omkPalette(materials),
-    coachPaint: materials.timber ?? materials.sawmillBoard,
-    pw3Roof: materials.roofingFelt ?? materials.stone,
-  };
+  const car = new Container(),
+    palette = pw3Palette(materials);
   const parts = placedPw3Parts(angle),
     near = Math.cos(angle) >= 0 ? 1 : 0;
   const doors = pw3DoorLayers(parts, palette, side);
@@ -29,7 +25,13 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
     side,
   );
   car.addChild(doors[1 - near], empty, loaded, doors[near]);
-  registerPw3Motion(car, { angle, doors: [doors[near]], loaded, empty });
+  registerPw3Motion(car, {
+    angle,
+    doors: [doors[0], doors[1]],
+    side: near ? 1 : -1,
+    loaded,
+    empty,
+  });
   updatePw3Motion(car, { door: 0, loaded: true });
   if (gpuActive() && !side) addLiveLettering(car, angle);
   else if (Math.abs(Math.cos(angle)) > 0.12)
@@ -37,6 +39,11 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
   car.label = 'vehicle:pw3:lab-draft';
   return car;
 }
+const pw3Palette = (materials: MaterialPalette) => ({
+  ...omkPalette(materials),
+  coachPaint: materials.timber ?? materials.sawmillBoard,
+  pw3Roof: materials.roofingFelt ?? materials.stone,
+});
 function lettering(angle: number, side: boolean) {
   const face = Math.cos(angle) >= 0 ? 1 : -1;
   const p = transform(

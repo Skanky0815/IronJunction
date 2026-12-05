@@ -1,10 +1,11 @@
 import type { Container } from 'pixi.js';
 import { point, transform } from './modular/assembly';
 
-export type Pw3Motion = { door: number; loaded: boolean };
+export type Pw3Motion = { door: number; loaded: boolean; side?: 1 | -1 };
 type Moving = {
   angle: number;
   doors: Container[];
+  side: 1 | -1;
   loaded: Container;
   empty: Container;
 };
@@ -20,7 +21,11 @@ export function updatePw3Motion(object: Container, motion: Pw3Motion) {
     point(),
     moving.angle,
   );
-  for (const door of moving.doors) door.position.set(p.x, p.y);
+  const side = motion.side ?? moving.side,
+    open = moving.doors[side === -1 ? 0 : 1] ?? moving.doors[0];
+  for (const door of moving.doors)
+    if (door === open) door.position.set(p.x, p.y);
+    else door.position.set(0, 0);
   moving.loaded.visible = motion.loaded;
   moving.empty.visible = !motion.loaded;
 }

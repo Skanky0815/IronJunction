@@ -240,27 +240,28 @@ function drivePart(center: number): Part {
   ]);
 }
 
+const FACE_LAYER = 0.012;
 export function groundFacePart(variant: GroundSignalVariant, angle: number) {
   const z = GROUND_SIGNAL_SPECS[variant].center;
-  const disc = (radius: number, color: number) => ({
+  const disc = (radius: number, color: number, layer: number) => ({
     kind: 'surface' as const,
     color,
     points: Array.from({ length: 48 }, (_, i) =>
       point(
         radius * Math.cos((i * Math.PI) / 24),
-        0.147,
+        0.147 + layer * FACE_LAYER,
         z + radius * Math.sin((i * Math.PI) / 24),
       ),
     ),
   });
+  const blade = groundSignalBlade(variant, angle).shapes.map((shape) => ({
+    ...shape,
+    points: shape.points.map((p) => point(p.x, p.y + 2 * FACE_LAYER, p.z)),
+  }));
   return {
     id: 'face',
     origin: point(),
-    shapes: [
-      disc(0.3, 0x171f1a),
-      disc(0.268, 0xeee9d9),
-      ...groundSignalBlade(variant, angle).shapes,
-    ],
+    shapes: [disc(0.3, 0x171f1a, 0), disc(0.268, 0xeee9d9, 1), ...blade],
   };
 }
 export const groundSignalNumberPoint = (variant: GroundSignalVariant) =>

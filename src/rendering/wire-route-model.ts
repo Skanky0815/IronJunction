@@ -29,6 +29,7 @@ export type WireRun = {
 };
 type Target = Pick<WireRun, 'kind' | 'id' | 'ports'> & { approach: Point };
 
+const LANE_CLEARANCE = 3.6;
 type Bounds = { x: number; y: number; width: number; height: number };
 
 export function wireRuns(network: Network): WireRun[] {
@@ -156,8 +157,8 @@ function corridorY(source: Point, bounds: Bounds, tracks: Point[][]) {
   let lane = bounds.y - 1;
   for (const track of tracks)
     for (const p of track)
-      if (Math.abs(p.x - source.x) < 3 && Math.abs(p.y - lane) < 2.8)
-        lane = p.y + 2.8;
+      if (Math.abs(p.x - source.x) < 3 && Math.abs(p.y - lane) < LANE_CLEARANCE)
+        lane = p.y + LANE_CLEARANCE;
   return lane;
 }
 

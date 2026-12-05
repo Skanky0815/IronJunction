@@ -1,6 +1,5 @@
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { BALLAST } from './tracks/track3d/track3d-profile';
-import { RAIL_LEVEL } from './track-style';
+import { shearPart } from './wire-drape';
 import { Container, Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
 import type { WireRun } from './wire-route-model';
@@ -26,41 +25,49 @@ export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
     label: 'wire-route-infrastructure',
     eventMode: 'none',
   });
-  root.addChild(
-    paintParts(
-      [
-        ...bundles.flatMap((b, i) => wireBundleParts(b, i)),
-        ...wireCornerParts(runs),
-      ],
-      ctx,
-    ),
-  );
+  root.addChild(paintParts(infrastructure(ctx, runs, bundles), ctx));
   ctx.layers.world.addChildAt(
     root,
     ctx.layers.world.getChildIndex(ctx.layers.wires) + 1,
   );
   ctx.layers.signalLayer.addChild(
-    paintParts(runs.flatMap(wireTensionerParts), ctx),
+    paintParts(
+      runs.flatMap(wireTensionerParts).map((p) => drape(ctx, p)),
+      ctx,
+    ),
   );
   publishRoutes(ctx, runs, bundles);
 }
 
+function infrastructure(
+  ctx: WorldContext,
+  runs: WireRun[],
+  bundles: WireBundle[],
+) {
+  return [
+    ...bundles.flatMap((b, i) =>
+      wireBundleParts(b, i).map((p) =>
+        b.kind === 'open'
+          ? drape(ctx, p)
+          : shearPart(p, (q) => wireLift(ctx, q)),
+      ),
+    ),
+    ...wireCornerParts(runs).map((p) => drape(ctx, p)),
+  ];
+}
+
 function paintParts(parts: PlacedPart[], ctx: WorldContext) {
   const g = new Graphics();
-  paintAssemblyInOrder(
-    g,
-    parts.map((p) => drape(ctx, p)),
-    {
-      ...ctx.artwork.coal,
-      ...ctx.artwork.platform,
-    },
-  );
+  paintAssemblyInOrder(g, parts, {
+    ...ctx.artwork.coal,
+    ...ctx.artwork.platform,
+  });
   return g;
 }
 
 function drawStrands(ctx: WorldContext, g: Graphics, strands: Vec3[][]) {
   for (const strand of strands) {
-    const points = strand.map((p) =>
+    const points = densify(strand).map((p) =>
       project({ ...p, z: p.z + wireLift(ctx, p) }),
     );
     for (const [width, color] of [
@@ -88,10 +95,26 @@ function publishRoutes(
   });
 }
 
-const CREST = RAIL_LEVEL + BALLAST.surface;
+const BURY = 0.03;
 function wireLift(ctx: WorldContext, p: { x: number; y: number }) {
   const h = bedHeight(ctx.network, p);
-  return h >= CREST - 1e-6 ? h - 0.1 : h;
+  return h > BURY ? h - BURY : h;
+}
+
+function densify(strand: Vec3[]) {
+  return strand.flatMap((b, i) => {
+    if (!i) return [b];
+    const a = strand[i - 1],
+      count = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+    return Array.from({ length: count }, (_, j) => {
+      const t = (j + 1) / count;
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+      };
+    });
+  });
 }
 
 function drape(ctx: WorldContext, part: PlacedPart): PlacedPart {

@@ -5,6 +5,7 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wireChannelModel } from './tracks/wire-channel-model';
+import type { WireChannelKind } from './tracks/wire-channel-model';
 import { verticalPulley } from './tracks/wire-transmission-parts';
 import { component } from './wire-route-parts';
 
@@ -65,29 +66,38 @@ export function bundleStrands(bundle: WireBundle, run: WireRun, slot: number) {
         : point(
             p.x - Math.sin(bundle.yaw) * offset,
             p.y + Math.cos(bundle.yaw) * offset,
-            0.16 + strand * 0.06,
+            bundle.kind === 'duct'
+              ? -0.09 + strand * 0.04
+              : 0.16 + strand * 0.06,
           ),
     ),
   );
 }
 
+const PIECE = 0.4;
 function channelParts(bundle: WireBundle, id: number) {
-  if (bundle.kind === 'open') return [];
-  const parts = wireChannelModel(bundle.kind, bundle.length).parts.map((p) => ({
-    ...p,
-    shapes: p.shapes.map((shape) =>
-      channelShape(
-        shape,
-        (bundle.kind === 'duct' ? 0.26 : bundle.width) / 0.38,
+  const count = Math.max(1, Math.ceil(bundle.length / PIECE)),
+    step = bundle.length / count,
+    scale = (bundle.kind === 'duct' ? 0.26 : bundle.width) / 0.38;
+  return Array.from({ length: count }, (_, i) => {
+    const d = (i + 0.5) * step,
+      model = wireChannelModel(bundle.kind as WireChannelKind, step, [
+        i === 0,
+        i === count - 1,
+      ]);
+    return component(
+      model.parts.map((p) => ({
+        ...p,
+        shapes: p.shapes.map((shape) => channelShape(shape, scale)),
+      })),
+      point(
+        bundle.a.x + Math.cos(bundle.yaw) * d,
+        bundle.a.y + Math.sin(bundle.yaw) * d,
       ),
-    ),
-  }));
-  return component(
-    parts,
-    point((bundle.a.x + bundle.b.x) / 2, (bundle.a.y + bundle.b.y) / 2),
-    bundle.yaw,
-    `bundle:${id}`,
-  );
+      bundle.yaw,
+      `bundle:${id}:${i}`,
+    );
+  }).flat();
 }
 
 function guideFrame(width: number): Part['shapes'] {

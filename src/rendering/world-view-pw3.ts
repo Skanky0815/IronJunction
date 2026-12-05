@@ -1,3 +1,5 @@
+import { vehiclePoses } from '../simulation/track';
+import { stationPlatform } from './platform-station';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { Graphics } from 'pixi.js';
@@ -54,13 +56,7 @@ function animate(entries: Map<string, Entry>, s: GameState, seconds: number) {
       continue;
     }
     const c = s.consists.find((c) => c.vehicleIds.includes(id));
-    const opening = [s.passenger, s.counterPassenger].some(
-      (p) =>
-        p?.consistId === c?.id &&
-        p?.phase === 'boarding' &&
-        p.dwellRemaining > 3,
-    );
-    const target = opening ? 1 : 0,
+    const target = boarding(s, c?.id) ? 1 : 0,
       step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
     const door = c?.speed
       ? 0
@@ -68,11 +64,22 @@ function animate(entries: Map<string, Entry>, s: GameState, seconds: number) {
         Math.sign(target - e.door) * Math.min(step, Math.abs(target - e.door));
     if (door === e.door) continue;
     e.door = door;
-    updatePw3Motion(e.object, { door, loaded: v.load > 0 });
+    updatePw3Motion(e.object, {
+      door,
+      loaded: v.load > 0,
+      side: platformSide(s, id),
+    });
     changed = true;
   }
   return changed;
 }
+const boarding = (s: GameState, consistId?: string) =>
+  [s.passenger, s.counterPassenger].some(
+    (p) =>
+      p?.consistId === consistId &&
+      p?.phase === 'boarding' &&
+      p.dwellRemaining > 3,
+  );
 function selection(angle: number) {
   const b = pw3VehicleBounds(angle);
   const marker = new Graphics()
@@ -86,4 +93,19 @@ function selection(angle: number) {
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
   marker.label = 'pw3-selection';
   return marker;
+}
+
+function platformSide(s: GameState, id: string): 1 | -1 {
+  const pose = vehiclePoses(s).find((p) => p.id === id);
+  if (!pose) return 1;
+  const far = (p: { x: number; y: number }) =>
+    Math.hypot(p.x - pose.x, p.y - pose.y);
+  const nearest = stationPlatform(s.network)
+    .filter((p) => p.kind.startsWith('gravel'))
+    .map((p) => p.origin)
+    .reduce((best, p) => (far(p) < far(best) ? p : best));
+  const lateral =
+    -Math.sin(pose.angle) * (nearest.x - pose.x) +
+    Math.cos(pose.angle) * (nearest.y - pose.y);
+  return lateral >= 0 ? 1 : -1;
 }
