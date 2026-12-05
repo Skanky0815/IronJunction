@@ -362,7 +362,7 @@ function projectedObject(a: LabAsset) {
       'forest',
     ].includes(object?.type ?? '') ||
     (object?.type === 'turnout' &&
-      /^(study|drive|wire)-/.test(object.variant)) ||
+      /^(study|drive|wire|slip)-/.test(object.variant)) ||
     (object?.type === 'signal' &&
       (object.variant.startsWith('ground') ||
         object.variant.startsWith('semaphore') ||

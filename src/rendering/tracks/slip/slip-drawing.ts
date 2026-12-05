@@ -36,11 +36,16 @@ export function createSlipStudy(
   const model = junctionModel(variant),
     root = new Container({ label: `slip-study:${variant}:${route}` }),
     equipment = slipEquipment(model, route),
-    body = trackBody(model, route, materials, guides),
-    yaw = angle - model.axis;
+    yaw = angle - model.axis,
+    turn = turnBy(yaw),
+    body = trackBody(model, route, materials, guides, yaw);
   for (const e of equipment)
-    drawStretcher(body.getChildAt(1) as Graphics, e.stretcher);
-  body.rotation = yaw;
+    drawStretcher(body.getChildAt(1) as Graphics, {
+      a: turn(e.stretcher.a),
+      b: turn(e.stretcher.b),
+      end: turn(e.stretcher.end),
+      driveAnchor: turn(e.stretcher.driveAnchor),
+    });
   root.addChild(
     body,
     ...equipment.flatMap((e) => equipmentViews(e, yaw, materials)),
@@ -48,32 +53,51 @@ export function createSlipStudy(
   return root;
 }
 
+const turnBy = (yaw: number) => (p: Point) => {
+  const q = transform(point(p.x, p.y), point(), yaw);
+  return { x: q.x, y: q.y };
+};
+
 function trackBody(
   model: JunctionModel,
   route: RouteId,
   materials: MaterialPalette,
   guides: boolean,
+  yaw: number,
 ) {
   const body = new Container(),
     wood = new Graphics(),
     rods = new Graphics(),
     rails = new Graphics(),
-    paths = new Graphics();
-  paintAssemblyInOrder(wood, slipSleepers(junctionTimbers(model)), materials);
+    paths = new Graphics(),
+    turn = turnBy(yaw);
+  paintAssemblyInOrder(wood, turnedSleepers(model, yaw), materials);
   drawRods(
     rods,
-    slipRods(model, route).filter((r) => !r.drive),
+    slipRods(model, route)
+      .filter((r) => !r.drive)
+      .map((r) => ({ ...r, from: turn(r.from), to: turn(r.to) })),
   );
-  for (const p of model.profiles) railShape(rails, p.outline);
-  for (const t of model.tongues)
-    railShape(rails, tongueOutline(t, model.closed(t, route)));
+  drawRails(rails, model, route, turn);
   if (guides)
     drawRoute(
       paths,
       model.routes.find((r) => r.id === route)!,
+      turn,
     );
   body.addChild(wood, rods, rails, paths);
   return body;
+}
+
+function drawRails(
+  rails: Graphics,
+  model: JunctionModel,
+  route: RouteId,
+  turn: (p: Point) => Point,
+) {
+  for (const p of model.profiles) railShape(rails, p.outline.map(turn));
+  for (const t of model.tongues)
+    railShape(rails, tongueOutline(t, model.closed(t, route)).map(turn));
 }
 
 function equipmentViews(
@@ -110,9 +134,17 @@ function railShape(g: Graphics, outline: Point[]) {
     .stroke({ color: STUDY_RAIL_COLORS.side, width: 0.018, alignment: 0 });
 }
 
-function drawRoute(g: Graphics, r: SlipRoute) {
+function turnedSleepers(model: JunctionModel, yaw: number) {
+  return slipSleepers(junctionTimbers(model)).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), yaw),
+    angle: p.angle + yaw,
+  }));
+}
+
+function drawRoute(g: Graphics, r: SlipRoute, turn: (p: Point) => Point) {
   const count = Math.ceil(r.length / 0.5);
-  const at = (i: number) => r.point(r.start + (r.length * i) / count);
+  const at = (i: number) => turn(r.point(r.start + (r.length * i) / count));
   g.moveTo(at(0).x, at(0).y);
   for (let i = 1; i <= count; i++) g.lineTo(at(i).x, at(i).y);
   g.stroke({ color: ROUTE_COLOR[r.id], width: 0.06, alpha: 0.85 });
