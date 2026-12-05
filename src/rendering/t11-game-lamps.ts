@@ -3,32 +3,31 @@ import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { t11LampPosition } from './t11-lamps';
+import { locoLampSpots, paintLamp } from './loco-lamps';
+import type { LampSpot } from './loco-lamps';
+export function t11SpotPoints(spots: LampSpot[], angle: number) {
+  return spots.map(({ end, side }) => {
+    const lamp = t11LampPosition(end, side);
+    const p = { ...lamp, x: lamp.x + end * 0.11 };
+    return project(transform(point(p.x, p.y, p.z), point(), angle));
+  });
+}
 export function t11GameLightPoints(
   facing: number,
   mode: string,
   angle: number,
 ) {
-  const lamps =
-    mode === 'train'
-      ? [-1, 1].map((side) => [facing, side])
-      : [-1, 1].map((end) => [end, facing]);
-  return lamps.map(([end, side]) => {
-    const lamp = t11LampPosition(end, side);
-    const p = { ...lamp, x: lamp.x + end * 0.11 };
-    return project(transform(point(p.x, p.y, p.z), point(), angle));
-  });
+  return t11SpotPoints(locoLampSpots(facing, mode), angle);
 }
 export function drawT11Lamps(
   g: Graphics,
   v: Vehicle,
   mode: string,
   pose: VehiclePose,
+  tail = false,
 ) {
-  for (const p of t11GameLightPoints(v.facing, mode, pose.angle)) {
-    g.circle(pose.x + p.x, pose.y + p.y, 0.2).fill({
-      color: 0xffd484,
-      alpha: 0.22,
-    });
-    g.circle(pose.x + p.x, pose.y + p.y, 0.085).fill(0xffedb5);
-  }
+  const spots = locoLampSpots(v.facing, mode, tail);
+  t11SpotPoints(spots, pose.angle).forEach((p, i) =>
+    paintLamp(g, pose.x + p.x, pose.y + p.y, spots[i].red),
+  );
 }

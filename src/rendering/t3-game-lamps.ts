@@ -4,27 +4,26 @@ import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { t3LightPosition } from './t3-lamps';
 import { T3 } from './t3-spec';
-export function t3GameLightPoints(facing: number, mode: string, angle: number) {
-  const lamps =
-    mode === 'train'
-      ? [-1, 1].map((side) => [facing, side])
-      : [-1, 1].map((end) => [end, facing]);
-  return lamps.map(([end, side]) => {
+import { locoLampSpots, paintLamp } from './loco-lamps';
+import type { LampSpot } from './loco-lamps';
+export function t3SpotPoints(spots: LampSpot[], angle: number) {
+  return spots.map(({ end, side }) => {
     const p = t3LightPosition(end, side);
     return project(transform(point(p.x + T3.center, p.y, p.z), point(), angle));
   });
+}
+export function t3GameLightPoints(facing: number, mode: string, angle: number) {
+  return t3SpotPoints(locoLampSpots(facing, mode), angle);
 }
 export function drawT3Lamps(
   g: Graphics,
   v: Vehicle,
   mode: string,
   pose: VehiclePose,
+  tail = false,
 ) {
-  for (const p of t3GameLightPoints(v.facing, mode, pose.angle)) {
-    g.circle(pose.x + p.x, pose.y + p.y, 0.2).fill({
-      color: 0xffd484,
-      alpha: 0.22,
-    });
-    g.circle(pose.x + p.x, pose.y + p.y, 0.085).fill(0xffedb5);
-  }
+  const spots = locoLampSpots(v.facing, mode, tail);
+  t3SpotPoints(spots, pose.angle).forEach((p, i) =>
+    paintLamp(g, pose.x + p.x, pose.y + p.y, spots[i].red),
+  );
 }

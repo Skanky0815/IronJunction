@@ -1,0 +1,36 @@
+import type { Graphics } from 'pixi.js';
+import type { Consist } from '../shared/types';
+
+export type LampSpot = { end: number; side: number; red: boolean };
+
+export const isTailLocomotive = (consist: Consist, vehicleId: string) =>
+  consist.movementMode === 'train' && consist.vehicleIds.at(-1) === vehicleId;
+
+export function locoLampSpots(
+  facing: number,
+  mode: string,
+  tail = false,
+): LampSpot[] {
+  const white =
+    mode === 'train'
+      ? [-1, 1].map((side) => ({ end: facing, side, red: false }))
+      : [-1, 1].map((end) => ({ end, side: facing, red: false }));
+  const red = tail
+    ? [-1, 1].map((side) => ({ end: -facing, side, red: true }))
+    : [];
+  return [...white, ...red];
+}
+
+export function paintLamp(
+  g: Graphics,
+  x: number,
+  y: number,
+  red: boolean,
+  size = 1,
+) {
+  g.circle(x, y, 0.2 * size).fill({
+    color: red ? 0xff5a3c : 0xffd484,
+    alpha: 0.22,
+  });
+  g.circle(x, y, 0.085 * size).fill(red ? 0xe0412a : 0xffedb5);
+}

@@ -1,5 +1,7 @@
 import { isG81Vehicle } from './g81-vehicle';
 import { drawG81Lamps } from './g81-game-lamps';
+import { isTailLocomotive, locoLampSpots, paintLamp } from './loco-lamps';
+import type { LampSpot } from './loco-lamps';
 import { heightOffset } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import { isT11Vehicle } from './t11-vehicle';
@@ -80,29 +82,22 @@ export function drawLamps(lamps: Graphics, s: GameState, poses: Pose[]) {
     if (pose.offstage || vehicle.kind !== 'locomotive') continue;
     const consist = s.consists.find((c) => c.id === pose.consistId);
     if (!consist) continue;
-    if (drawModularLamps(lamps, vehicle, consist.movementMode, pose, s))
+    const tail = isTailLocomotive(consist, vehicle.id);
+    if (drawModularLamps(lamps, vehicle, consist.movementMode, pose, s, tail))
       continue;
-    for (const point of lampPoints(vehicle, consist.movementMode)) {
-      const p = lampPosition(pose, point);
-      lamps.circle(p.x, p.y, 0.28).fill({ color: 0xffd484, alpha: 0.22 });
-      lamps.circle(p.x, p.y, 0.12).fill(0xffedb5);
+    for (const spot of locoLampSpots(
+      vehicle.facing,
+      consist.movementMode,
+      tail,
+    )) {
+      const p = lampPosition(pose, lampPoint(vehicle, spot));
+      paintLamp(lamps, p.x, p.y, spot.red, 1.4);
     }
   }
 }
 
-function lampPoints(vehicle: Vehicle, mode: string): Point[] {
-  const front = vehicle.length / 2 - 0.18;
-  const rear = -front;
-  const leading = vehicle.facing === 1 ? front : rear;
-  return mode === 'train'
-    ? [
-        { x: leading, y: -0.8 },
-        { x: leading, y: 0.8 },
-      ]
-    : [
-        { x: rear, y: 0.8 * vehicle.facing },
-        { x: front, y: 0.8 * vehicle.facing },
-      ];
+function lampPoint(vehicle: Vehicle, spot: LampSpot): Point {
+  return { x: spot.end * (vehicle.length / 2 - 0.18), y: spot.side * 0.8 };
 }
 
 function lampPosition(pose: Pose, point: Point): Point {
@@ -130,13 +125,14 @@ function drawModularLamps(
   mode: string,
   pose: Pose,
   s: GameState,
+  tail: boolean,
 ) {
   if (isG81Vehicle(v)) {
-    drawG81Lamps(g, v, mode, s);
+    drawG81Lamps(g, v, mode, s, tail);
     return true;
   }
   if (!isT11Vehicle(v) && !isT3Vehicle(v)) return false;
-  (isT11Vehicle(v) ? drawT11Lamps : drawT3Lamps)(g, v, mode, pose);
+  (isT11Vehicle(v) ? drawT11Lamps : drawT3Lamps)(g, v, mode, pose, tail);
   return true;
 }
 
