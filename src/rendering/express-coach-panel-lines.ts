@@ -1,20 +1,13 @@
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { EXPRESS as E, expressWindows } from './express-coach-spec';
+import {
+  EXPRESS as E,
+  expressWindows,
+  expressSmallWindows,
+} from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressPanelLines(variant: ExpressVariant, side: number) {
-  const windows = [
-    { x: -7.8, width: 0.52 },
-    ...expressWindows(variant),
-    { x: 7.8, width: 0.52 },
-  ];
-  const edge = (index: number, direction: number) =>
-    windows[index - 1].x + (direction * windows[index - 1].width) / 2;
-  const positions =
-    variant === 'c4u'
-      ? [edge(3, 1), edge(6, -1), edge(8, 1)]
-      : [edge(3, -1), -1.35, edge(7, 1)];
-  return positions.map((x) =>
+  return panelPositions(variant).map((x) =>
     box(
       x - 0.016,
       side * 1.515 - 0.008,
@@ -25,6 +18,21 @@ export function expressPanelLines(variant: ExpressVariant, side: number) {
       E.black,
     ),
   );
+}
+
+function panelPositions(variant: ExpressVariant) {
+  const windows = [
+    ...expressSmallWindows(variant),
+    ...expressWindows(variant),
+  ].sort((a, b) => a.x - b.x);
+  const edge = (index: number, direction: number) =>
+    windows[index - 1].x + (direction * windows[index - 1].width) / 2;
+  const gap = (left: number) => (edge(left, 1) + edge(left + 1, -1)) / 2;
+  return variant === 'ab4u'
+    ? [gap(4), gap(7)]
+    : variant === 'c4u'
+      ? [edge(3, 1), edge(6, -1), edge(8, 1)]
+      : [edge(3, -1), -1.35, edge(7, 1)];
 }
 
 export function expressWaistLine(side: number) {

@@ -1,3 +1,4 @@
+import { EXPRESS_NUMBER_PLATE as PLATE } from './express-coach-badges';
 import { Text, Matrix } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
@@ -13,11 +14,15 @@ export function expressLettering(
 ) {
   for (const side of [-1, 1]) {
     if (!gpuActive() && side !== (Math.cos(angle) >= 0 ? 1 : -1)) continue;
-    for (const [value, x, z, height, color] of labels(variant)) {
+    for (const [value, x, z, height, color, anchor = 1] of labels(variant)) {
       const text = labelText(value, color);
-      text.anchor.set(0.5, 1);
+      text.anchor.set(0.5, anchor);
       object.addChild(text);
-      const local = point(x, side * 1.59, z),
+      const local = point(
+          x,
+          side * (anchor === 0.5 ? PLATE.y + 0.015 : 1.59),
+          z,
+        ),
         k = height / 32;
       if (gpuActive() && !sideView)
         liveDecal(text, wallSpec(local, angle, side, k));
@@ -25,13 +30,21 @@ export function expressLettering(
     }
   }
 }
-function labels(v: ExpressVariant): [string, number, number, number, number][] {
-  const number = v === 'c4u' ? '02583' : '02857';
+function labels(
+  v: ExpressVariant,
+): [string, number, number, number, number, number?][] {
+  const number = { c4u: '02583', bc4u: '02857', ab4u: '04282' }[v];
   return [
-    [number, 0.65, 3.34, 0.18, 0xe2c77e],
-    [v === 'c4u' ? '3' : '2', -5.8, 1.93, 0.21, 0xe1e1d4],
-    ['3', 6.1, 1.93, 0.21, 0xe1e1d4],
-    [`Halle ${number}`, 0.65, 1.18, 0.08, 0xd7c18e],
+    [number, PLATE.x, PLATE.z, 0.16, 0xe2c77e, 0.5],
+    [{ c4u: '3', bc4u: '2', ab4u: '1' }[v], -5.8, 1.93, 0.21, 0xe1e1d4],
+    [v === 'ab4u' ? '2' : '3', 6.1, 1.93, 0.21, 0xe1e1d4],
+    [
+      `${v === 'ab4u' ? 'Stettin' : 'Halle'} ${number}`,
+      0.65,
+      1.18,
+      0.08,
+      0xd7c18e,
+    ],
     ['K.P.E.V.', -3.6, 1.62, 0.09, 0xd7c18e],
     ['K.P.E.V.', 4.7, 1.62, 0.09, 0xd7c18e],
   ];

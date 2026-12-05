@@ -1,13 +1,22 @@
 import type { TrackGeometry } from '../shared/types';
 import { sample } from '../simulation/geometry';
+import type { ExpressVariant } from '../rendering/express-coach-spec';
 import { EXPRESS as E } from '../rendering/express-coach-spec';
+export const EXPRESS_REVIEW_COACHES: {
+  variant: ExpressVariant;
+  facing: number;
+}[] = [
+  { variant: 'bc4u', facing: 1 },
+  { variant: 'ab4u', facing: -1 },
+  { variant: 'bc4u', facing: -1 },
+];
 export function expressReviewPoses(
   geometry: TrackGeometry,
   head: number,
-  locomotiveLength: number,
+  leadingLength: number,
 ) {
-  return [1, -1, 1, -1].map((facing, i) => {
-    const distance = head - locomotiveLength - E.length * (i + 0.5);
+  return EXPRESS_REVIEW_COACHES.map(({ facing }, i) => {
+    const distance = head - leadingLength - E.length * (i + 0.5);
     const back = sample(geometry, distance - E.bogieCenter);
     const front = sample(geometry, distance + E.bogieCenter);
     const yaw = Math.atan2(front.y - back.y, front.x - back.x);

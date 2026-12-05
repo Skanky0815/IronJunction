@@ -1,4 +1,8 @@
-import { expressSetup, expressDefaults } from './asset-lab-express';
+import {
+  expressSetup,
+  expressDefaults,
+  expressComparisons,
+} from './asset-lab-express';
 import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
 import { ccSetup, ab4Setup, ccDefaults, ccComparisons } from './asset-lab-cc';
 import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
@@ -271,7 +275,7 @@ export function loadAssets() {
       data.every(valid) &&
       new Set(data.map((a) => a.id)).size === data.length
     )
-      return ccComparisons(pwComparisons(data));
+      return expressComparisons(ccComparisons(pwComparisons(data)));
   } catch {
     return defaults();
   }

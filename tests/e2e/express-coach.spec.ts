@@ -7,7 +7,7 @@ test('express Lab retains models and saved positions while opening either side',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/asset-lab.html?setup=express');
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-asset-count', '14');
+  await expect(page.locator('html')).toHaveAttribute('data-asset-count', '16');
   await page.locator('#placed-assets').selectOption('C01');
   await page.locator('#x').fill('0');
   await page.locator('#x').press('Tab');
@@ -33,7 +33,7 @@ test('express Lab retains models and saved positions while opening either side',
   expect(errors).toEqual([]);
 });
 for (const setup of ['express', 'express-kurve'])
-  test(`${setup} renders all three coupled gangways from both camera sides`, async ({
+  test(`${setup} renders both coupled gangways from both camera sides`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -41,7 +41,7 @@ for (const setup of ['express', 'express-kurve'])
     await page.goto(`/?aufstellung=${setup}&fahrplan=aus&kulisse=aus`);
     await ready(page);
     const map = page.getByTestId('world-map');
-    await expect(map).toHaveAttribute('data-express-gangway-pairs', '3');
+    await expect(map).toHaveAttribute('data-express-gangway-pairs', '2');
     await expect(map).toHaveAttribute(
       'data-express-coach-review',
       setup === 'express' ? 'station-open-doors' : 'curve-train',

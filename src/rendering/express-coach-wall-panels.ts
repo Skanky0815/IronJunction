@@ -3,13 +3,13 @@ import {
   EXPRESS as E,
   expressColor,
   expressWindows,
+  expressSmallWindows,
 } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressWallPanels(variant: ExpressVariant, side: number) {
   const holes = [
     ...expressWindows(variant),
-    { x: -7.8, width: 0.52 },
-    { x: 7.8, width: 0.52 },
+    ...expressSmallWindows(variant),
   ].sort((a, b) => a.x - b.x);
   const starts = [-E.doorBayStart, ...holes.map((h) => h.x + h.width / 2)];
   const ends = [...holes.map((h) => h.x - h.width / 2), E.doorBayStart];

@@ -23,7 +23,7 @@ import {
 } from '../../src/rendering/express-coach-spec';
 import { createWorld } from '../../src/simulation/world';
 import { expressReviewPoses } from '../../src/review/express-coach-train-poses';
-it.each(['c4u', 'bc4u'] as const)(
+it.each(['c4u', 'bc4u', 'ab4u'] as const)(
   'preserves metric buffers and wheel contact for %s at every orientation',
   (variant) => {
     for (const yaw of [0, Math.PI / 3, Math.PI, 1.7 * Math.PI]) {
@@ -131,7 +131,7 @@ it('closes every seam in the actual curved review train and leaves separated end
     ),
   ).toBe(true);
 });
-it.each(['c4u', 'bc4u'] as const)(
+it.each(['c4u', 'bc4u', 'ab4u'] as const)(
   'keeps %s window sizes and opens only real compartment apertures',
   (variant) => {
     const parts = placedExpressCoach(variant);

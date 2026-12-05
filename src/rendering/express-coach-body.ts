@@ -6,7 +6,11 @@ import { expressWallPanels } from './express-coach-wall-panels';
 import { expressWindow } from './express-coach-windows';
 import { expressEntrances } from './express-coach-entrances';
 import { expressBadges } from './express-coach-badges';
-import { expressPart, expressWindows } from './express-coach-spec';
+import {
+  expressPart,
+  expressWindows,
+  expressSmallWindows,
+} from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBody(variant: ExpressVariant) {
   return [
@@ -19,7 +23,9 @@ export function expressBody(variant: ExpressVariant) {
           expressWindow(x, width, side),
         ),
         ...expressWaistLine(side),
-        ...[-7.8, 7.8].flatMap((x) => expressWindow(x, 0.52, side, true)),
+        ...expressSmallWindows(variant).flatMap(({ x, width, frosted }) =>
+          expressWindow(x, width, side, frosted),
+        ),
       ]),
     ),
     ...expressEntrances(variant),
