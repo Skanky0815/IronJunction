@@ -1,5 +1,10 @@
 import { wireBankSites } from './wire-bank-placement';
-import { fitWireDrop } from './wire-crossing-placement';
+import { planRouteCrossings } from './wire-crossings';
+import { trunkRoutes } from './wire-trunks';
+import { trackReaches, trackScan } from './wire-track-scan';
+import type { Scan } from './wire-track-scan';
+import { laneProfile } from './wire-lane';
+import type { Lane } from './wire-lane';
 import { wireSleeperFootprints } from './wire-sleeper-clearance';
 import type { SleeperFootprint } from './wire-sleeper-clearance';
 import { outdoorTensionerRequired } from './wire-rules';
@@ -31,12 +36,18 @@ export type WireRun = {
 };
 type Target = Pick<WireRun, 'kind' | 'id' | 'ports'> & { approach: Point };
 
-const LANE_CLEARANCE = 3.6;
+type Env = {
+  tracks: Point[][];
+  sleepers: SleeperFootprint[];
+  scan: Scan;
+};
 type Bounds = { x: number; y: number; width: number; height: number };
 
 export function wireRuns(network: Network): WireRun[] {
   const tracks = trackWireSamples(network),
-    sleepers = wireSleeperFootprints(network);
+    sleepers = wireSleeperFootprints(network),
+    reaches = trackReaches(network),
+    scan = trackScan(tracks, reaches);
   return network.interlockings.flatMap((box) => {
     const source = interlockingWirePoint(box) ?? box.point;
     const bounds = interlockingBuildingBounds(box) ?? {
@@ -45,46 +56,91 @@ export function wireRuns(network: Network): WireRun[] {
       width: 8,
       height: 8,
     };
-    const lane = corridorY(source, bounds, tracks);
+    const lane = laneProfile(
+      source,
+      corridorY(source, bounds, tracks, reaches),
+      scan,
+    );
     return boxRoutes(
       source,
       lane,
       box.id,
       wireTargets(network, box.id, box.switchIds),
-      tracks,
-      sleepers,
+      { tracks, sleepers, scan },
     );
   });
 }
 
 function boxRoutes(
   source: Point,
-  lane: number,
+  lane: Lane,
   boxId: string,
   targets: Target[],
-  tracks: Point[][],
-  sleepers: SleeperFootprint[],
+  env: Env,
 ): WireRun[] {
-  const drafts = targets.map((target) =>
-    draftRoute(source, lane, target, tracks, sleepers),
-  );
-  const banks = wireBankSites(
+  const banked = attachBanks(
     source,
     lane,
+    draftRoutes(source, lane, targets, env.scan),
+    env.tracks,
+  );
+  const routes = planRouteCrossings(
+    banked.map((d) => d.points),
+    env.tracks,
+    env.sleepers,
+    (route, index, count) =>
+      index === count - 1 || index <= (banked[route].bank ? 4 : 0),
+  );
+  return banked.map((d, i) =>
+    makeRun(d.target, routes[i], d.bank, d.direction, boxId),
+  );
+}
+
+function attachBanks(
+  source: Point,
+  lane: Lane,
+  drafts: ReturnType<typeof draftRoutes>,
+  tracks: Point[][],
+) {
+  const banks = wireBankSites(
+    source,
+    lane.at(source.x),
     drafts.filter((d) => d.outdoor).map((d) => d.direction),
     tracks,
   );
   let slot = 0;
-  return drafts.map((d) =>
-    makeRun(
-      d.target,
-      d.points,
-      d.outdoor ? banks[slot++] : null,
-      d.direction,
-      boxId,
-      d.length,
-    ),
+  return drafts.map((d) => {
+    const bank = d.outdoor ? banks[slot++] : null;
+    return {
+      ...d,
+      bank,
+      points: bank ? bankPoints(d.points, bank, d.direction) : d.points,
+    };
+  });
+}
+
+function portCenter(target: Target) {
+  return point(
+    (target.ports[0].x + target.ports[1].x) / 2,
+    (target.ports[0].y + target.ports[1].y) / 2,
   );
+}
+
+function draftRoutes(source: Point, lane: Lane, targets: Target[], scan: Scan) {
+  const trunks = trunkRoutes(
+    source,
+    lane,
+    targets.map((t) => ({ approach: t.approach, end: portCenter(t) })),
+    scan,
+  );
+  return targets.map((target, i) => ({
+    ...draftRoute(
+      target,
+      straighten(trunks[i] ?? directPoints(source, lane, target)),
+      source,
+    ),
+    ...(trunks[i] ? { outdoor: false } : {}),
+  }));
 }
 
 function makeRun(
@@ -93,7 +149,6 @@ function makeRun(
   bank: Point | null,
   direction: number,
   boxId: string,
-  length: number,
 ): WireRun {
   return {
     kind: target.kind,
@@ -101,32 +156,28 @@ function makeRun(
     boxId,
     bank,
     bankYaw: (-direction * Math.PI) / 2,
-    length,
+    length: pathLength(points),
     baySegment: bank ? 3 : -1,
     ports: target.ports,
-    points: bank ? bankPoints(points, bank, direction) : points,
+    points,
   };
 }
 
-function directPoints(
-  source: Point,
-  lane: number,
-  target: Target,
-  tracks: Point[][],
-  sleepers: SleeperFootprint[],
-): Point[] {
-  const dropX = Math.round(target.approach.x / 4) * 4;
-  const drop = fitWireDrop(
-    point(dropX, lane),
-    point(dropX, target.approach.y),
-    tracks,
-    sleepers,
-  );
-  const end = point(
-    (target.ports[0].x + target.ports[1].x) / 2,
-    (target.ports[0].y + target.ports[1].y) / 2,
-  );
-  return [source, point(source.x, lane), ...drop, target.approach, end].filter(
+function directPoints(source: Point, lane: Lane, target: Target) {
+  const x = Math.round(target.approach.x / 4) * 4,
+    end = point(
+      (target.ports[0].x + target.ports[1].x) / 2,
+      (target.ports[0].y + target.ports[1].y) / 2,
+    );
+  return [
+    source,
+    lane.point(source.x),
+    ...lane.leg(source.x, x),
+    lane.point(x),
+    point(x, target.approach.y),
+    target.approach,
+    end,
+  ].filter(
     (p, i, all) =>
       i === 0 || Math.hypot(p.x - all[i - 1].x, p.y - all[i - 1].y) > 1e-6,
   );
@@ -142,8 +193,24 @@ function bankPoints(points: Point[], bank: Point, direction: number): Point[] {
     point(inlet, bank.y),
     point(outlet, bank.y),
     point(outlet, points[1].y),
-    ...points.slice(2),
+    ...points
+      .slice(2)
+      .filter(
+        (p, i, rest) =>
+          i >= rest.length - 2 || direction * (p.x - outlet) > 0.5,
+      ),
   ];
+}
+
+function straighten(points: Point[]) {
+  return points.filter((p, i) => {
+    const a = points[i - 1],
+      b = points[i + 1];
+    if (i < 2 || !b) return true;
+    const cross = (p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x),
+      dot = (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y);
+    return dot <= 0 || Math.abs(cross) > 1e-6 * Math.max(1, dot);
+  });
 }
 
 export function pathLength(points: Point[]) {
@@ -155,12 +222,18 @@ export function pathLength(points: Point[]) {
     );
 }
 
-function corridorY(source: Point, bounds: Bounds, tracks: Point[][]) {
+function corridorY(
+  source: Point,
+  bounds: Bounds,
+  tracks: Point[][],
+  reaches: number[],
+) {
   let lane = bounds.y - 1;
-  for (const track of tracks)
+  tracks.forEach((track, k) => {
     for (const p of track)
-      if (Math.abs(p.x - source.x) < 3 && Math.abs(p.y - lane) < LANE_CLEARANCE)
-        lane = p.y + LANE_CLEARANCE;
+      if (Math.abs(p.x - source.x) < 3 && Math.abs(p.y - lane) < reaches[k])
+        lane = p.y + reaches[k];
+  });
   return lane;
 }
 
@@ -205,14 +278,7 @@ export function trackWireSamples(n: Network): Point[][] {
   });
 }
 
-function draftRoute(
-  source: Point,
-  lane: number,
-  target: Target,
-  tracks: Point[][],
-  sleepers: SleeperFootprint[],
-) {
-  const points = directPoints(source, lane, target, tracks, sleepers);
+function draftRoute(target: Target, points: Point[], source: Point) {
   const length = pathLength(points);
   return {
     target,

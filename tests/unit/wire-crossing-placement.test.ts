@@ -1,43 +1,110 @@
 import { describe, expect, it } from 'vitest';
-import { fitWireDrop } from '../../src/rendering/wire-crossing-placement';
+import { planRouteCrossings } from '../../src/rendering/wire-crossings';
 import { wireBankSites } from '../../src/rendering/wire-bank-placement';
 import { point } from '../../src/rendering/modular/assembly';
+import { createWorld } from '../../src/simulation/world';
+import {
+  trackWireSamples,
+  wireRuns,
+} from '../../src/rendering/wire-route-model';
+import { wireBundles } from '../../src/rendering/wire-bundles';
+import { wireLineIntersection } from '../../src/rendering/wire-route-segments';
+import type { SleeperFootprint } from '../../src/rendering/wire-sleeper-clearance';
 
-describe('Lage der Drahtzugausstattung', () => {
-  it('findet bei gegeneinander versetzten Schwellen getrennte freie Querungen', () => {
-    const tracks = [
-      [point(-8, 0), point(8, 0)],
-      [point(-8, -5), point(8, -5)],
-    ];
-    const sleepers = [0, -5].flatMap((y, row) =>
-      Array.from({ length: 21 }, (_, i) => ({
-        point: point((i - 10) * 0.65 + row * 0.325, y),
-        yaw: 0,
-        half: 0.12,
-        low: -1.3,
-        high: 1.3,
-      })),
-    );
-    const route = fitWireDrop(point(0, 3), point(0, -8), tracks, sleepers);
-    const crossingX = [0, -5].map((y) => {
-      const end = route.find(
-        (p, i) =>
-          i > 0 &&
-          Math.abs(p.x - route[i - 1].x) < 1e-8 &&
-          Math.min(p.y, route[i - 1].y) <= y &&
-          Math.max(p.y, route[i - 1].y) >= y,
-      )!;
-      const clearance = Math.min(
-        ...sleepers
-          .filter((s) => s.point.y === y)
-          .map((s) => Math.abs(end.x - s.point.x)),
+const slant = Math.atan(1 / 9);
+const slanted = (offset: number) => [
+  point(-20, offset + 20 * Math.tan(slant)),
+  point(20, offset - 20 * Math.tan(slant)),
+];
+const sleepersOf = (offset: number): SleeperFootprint[] =>
+  Array.from({ length: 61 }, (_, i) => {
+    const d = (i - 30) * 0.65;
+    return {
+      point: point(d * Math.cos(slant), offset - d * Math.sin(slant)),
+      yaw: -slant,
+      half: 0.13,
+      low: -1.3,
+      high: 1.3,
+    };
+  });
+
+describe('Drahtzugunterführungen', () => {
+  it('quert ein schräges Gleis rechtwinklig zwischen zwei Schwellen', () => {
+    const tracks = [slanted(0)],
+      [route] = planRouteCrossings(
+        [[point(0.3, 6), point(0.3, -6)]],
+        tracks,
+        sleepersOf(0),
+        () => false,
       );
-      expect(clearance).toBeGreaterThan(0.25);
-      return end.x;
+    expect(route[0]).toEqual(point(0.3, 6));
+    expect(route.at(-1)).toEqual(point(0.3, -6));
+    const crossing = route.findIndex((p, i) => {
+      const q = route[i + 1];
+      return q && wireLineIntersection(p, q, tracks[0][0], tracks[0][1]);
     });
-    expect(Math.abs(crossingX[0] - crossingX[1])).toBeGreaterThan(0.2);
-    expect(route[0]).toEqual(point(0, 3));
-    expect(route.at(-1)).toEqual(point(0, -8));
+    const a = route[crossing],
+      b = route[crossing + 1],
+      hit = wireLineIntersection(a, b, tracks[0][0], tracks[0][1])!;
+    expect(hit.sine).toBeGreaterThan(0.9999);
+    const middle = point(a.x + (b.x - a.x) * hit.t, a.y + (b.y - a.y) * hit.t);
+    const station = middle.x * Math.cos(slant) - middle.y * Math.sin(slant);
+    const gap = Math.abs(((station / 0.65) % 1) - 0.5) * 0.65;
+    expect(gap).toBeLessThan(0.1);
+  });
+
+  it('führt nahe Querungen verschiedener Leitungen in eine gemeinsame Unterführung', () => {
+    const tracks = [slanted(0)];
+    const routes = planRouteCrossings(
+      [
+        [point(0, 6), point(0, -6)],
+        [point(1.6, 6), point(1.6, -6)],
+      ],
+      tracks,
+      sleepersOf(0),
+      () => false,
+    );
+    const lines = routes.map((r) => {
+      const i = r.findIndex((p, k) => {
+        const q = r[k + 1];
+        return q && wireLineIntersection(p, q, tracks[0][0], tracks[0][1]);
+      });
+      return [r[i], r[i + 1]];
+    });
+    const offset = ([a, b]: (typeof lines)[number]) =>
+      ((b.x - a.x) * a.y - (b.y - a.y) * a.x) /
+      Math.hypot(b.x - a.x, b.y - a.y);
+    expect(offset(lines[0])).toBeCloseTo(offset(lines[1]), 6);
+  });
+
+  it('legt im Netz jede Unterführung rechtwinklig und keine zwei verschiedenen dichter als 3 m', () => {
+    const n = createWorld().network,
+      tracks = trackWireSamples(n),
+      ducts = wireBundles(wireRuns(n), tracks).filter((b) => b.kind === 'duct');
+    const seen = new Map<number, { along: number; line: string }[]>();
+    for (const b of ducts)
+      tracks.forEach((t, index) => {
+        let walked = 0;
+        for (let i = 1; i < t.length; i++) {
+          const length = Math.hypot(t[i].x - t[i - 1].x, t[i].y - t[i - 1].y),
+            hit = wireLineIntersection(b.a, b.b, t[i - 1], t[i]);
+          if (hit) {
+            expect(hit.sine).toBeGreaterThan(0.99);
+            const line = `${b.yaw.toFixed(3)}:${(-b.a.x * Math.sin(b.yaw) + b.a.y * Math.cos(b.yaw)).toFixed(2)}`;
+            seen.set(index, [
+              ...(seen.get(index) ?? []),
+              { along: walked + length * hit.u, line },
+            ]);
+          }
+          walked += length;
+        }
+      });
+    for (const list of seen.values()) {
+      list.sort((a, b) => a.along - b.along);
+      for (let i = 1; i < list.length; i++)
+        if (list[i].line !== list[i - 1].line)
+          expect(list[i].along - list[i - 1].along).toBeGreaterThan(3);
+    }
   });
 
   it('ordnet Spannwerke in gemeinsamen Reihen an und rückt bei Gleisnähe die ganze Reihe ab', () => {

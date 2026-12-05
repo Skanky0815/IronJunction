@@ -26,8 +26,8 @@ const INTERLOCKINGS: InterlockingSpec[] = [
   [
     'Fw',
     'Falkenried West',
-    334,
-    366,
+    392,
+    362,
     ['W01', 'W12', 'W02', 'W08', 'W15', 'W16', 'W17'],
   ],
   ['Fo', 'Falkenried Ost', 1105, 360, ['W03', 'W04', 'W13', 'W09']],

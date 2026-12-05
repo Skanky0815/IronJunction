@@ -31,11 +31,14 @@ const STATION_EDGES = new Set([
 ]);
 export const BED_COLORS = { sand: 0xb5a185, ballast: 0x8e7c68 };
 
+export const edgeBedKind = (edgeId: string): BedKind =>
+  STATION_EDGES.has(edgeId) ? 'sand' : 'ballast';
+
 export function trackBedPlan(n: Network): BedStrip[] {
   return Object.values(n.edges).flatMap((edge): BedStrip[] => {
     const base: BedStrip = {
       geometry: edge.geometry,
-      kind: STATION_EDGES.has(edge.id) ? 'sand' : 'ballast',
+      kind: edgeBedKind(edge.id),
       low: 0,
       high: edge.geometry.length,
       alpha: 1,

@@ -173,7 +173,7 @@ it('uses the exact projected lamp anchor for picking in either direction and on 
   }
 });
 
-it('places ground signal feet at the ballast edge on either side while keeping the distant offset', () => {
+it('places ground signal feet at the ballast edge on either side', () => {
   const { network } = createWorld();
   for (const signal of network.signals)
     for (const direction of [-1, 1] as const) {
@@ -183,7 +183,7 @@ it('places ground signal feet at the ballast edge on either side while keeping t
       const p = signalPoint(network, placed);
       const dx = p.x - axis.x,
         dy = p.y - axis.y;
-      const offset = signal.kind === 'distant' ? 4 : TRACK_BED_WIDTH / 2;
+      const offset = TRACK_BED_WIDTH / 2;
       expect(Math.hypot(dx, dy)).toBeCloseTo(offset);
       expect(
         dx * -Math.sin(axis.angle) + dy * Math.cos(axis.angle),

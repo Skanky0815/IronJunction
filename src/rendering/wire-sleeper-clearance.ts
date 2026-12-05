@@ -5,6 +5,14 @@ import { mapTurnoutSleepers } from './tracks/map-turnout-sleepers';
 import { sleeperBandBoundaries } from './tracks/map-sleeper-boundaries';
 import { ordinarySleeperRuns } from './tracks/map-sleeper-runs';
 import { SLEEPER } from './tracks/sleeper-model';
+import {
+  mapSlips,
+  slipFootprint,
+  slipSwitchIds,
+  slipToWorld,
+  slipYaw,
+} from './tracks/slip/slip-map-frame';
+import { slipTimbers } from './tracks/slip/slip-sleepers';
 
 export type SleeperFootprint = {
   point: Point;
@@ -14,30 +22,65 @@ export type SleeperFootprint = {
   high: number;
 };
 
+function slipFootprints(n: Network): SleeperFootprint[] {
+  return mapSlips(n).flatMap((m) =>
+    slipTimbers(m.model.routes).map((t) => {
+      const [low, high] = [m.mirror * t.low, m.mirror * t.high].sort(
+        (a, b) => a - b,
+      );
+      return {
+        point: slipToWorld(m, t.origin),
+        yaw: slipYaw(m, t.yaw),
+        half: SLEEPER.width / 2,
+        low,
+        high,
+      };
+    }),
+  );
+}
+
 export function wireSleeperFootprints(n: Network): SleeperFootprint[] {
+  const slips = slipSwitchIds(n);
   const plans = new Map(
-    n.switches.map((sw) => [sw.id, mapTurnoutSleepers(n, sw)]),
+    n.switches
+      .filter((sw) => !slips.has(sw.id))
+      .map((sw) => [sw.id, mapTurnoutSleepers(n, sw)]),
   );
   const limits = sleeperBandBoundaries(n, plans);
-  const result = [...plans.values()].flat().map((s) => ({
-    point: s.point,
-    yaw: s.yaw,
-    half: SLEEPER.width / 2,
-    low: s.low,
-    high: s.high,
-  }));
-  for (const edge of Object.values(n.edges)) {
-    const layout = ordinarySleeperRuns(edge.geometry.length, limits[edge.id]);
-    for (const run of layout.runs)
-      result.push(...runFootprints(edge.geometry, run));
-    const shift = (SLEEPER.width + SLEEPER.pairGap) / 2;
-    for (const d of layout.joints)
-      for (const delta of [-shift, shift])
-        result.push(
-          ordinaryFootprint(edge.geometry, d + delta, SLEEPER.width / 2),
-        );
-  }
+  const result = [
+    ...[...plans.values()].flat().map((s) => ({
+      point: s.point,
+      yaw: s.yaw,
+      half: SLEEPER.width / 2,
+      low: s.low,
+      high: s.high,
+    })),
+    ...slipFootprints(n),
+  ];
+  for (const edge of Object.values(n.edges))
+    result.push(...edgeFootprints(n, edge, limits[edge.id]));
   return result;
+}
+
+function edgeFootprints(
+  n: Network,
+  edge: Network['edges'][string],
+  limits: { low: number; high: number }[],
+) {
+  const excluded = [
+    ...limits,
+    ...slipFootprint(n, edge.id).map(([low, high]) => ({ low, high })),
+  ];
+  const layout = ordinarySleeperRuns(edge.geometry.length, excluded),
+    shift = (SLEEPER.width + SLEEPER.pairGap) / 2;
+  return [
+    ...layout.runs.flatMap((run) => runFootprints(edge.geometry, run)),
+    ...layout.joints.flatMap((d) =>
+      [-shift, shift].map((delta) =>
+        ordinaryFootprint(edge.geometry, d + delta, SLEEPER.width / 2),
+      ),
+    ),
+  ];
 }
 
 function ordinaryFootprint(
@@ -74,6 +117,21 @@ export function sleeperBlocksCrossing(
     [s.low - 0.15, s.high + 0.15],
   ];
   return clipSleeper(a, b, bounds);
+}
+
+const DUCT_HALF = 0.13;
+
+export function sleeperBlocksSegment(s: SleeperFootprint, p: Point, q: Point) {
+  const c = Math.cos(s.yaw),
+    d = Math.sin(s.yaw);
+  const at = (v: Point) => [
+    (v.x - s.point.x) * c + (v.y - s.point.y) * d,
+    -(v.x - s.point.x) * d + (v.y - s.point.y) * c,
+  ];
+  return clipSleeper(at(p), at(q), [
+    [-s.half - DUCT_HALF, s.half + DUCT_HALF],
+    [s.low - 0.15, s.high + 0.15],
+  ]);
 }
 
 function clipSleeper(a: number[], b: number[], bounds: number[][]) {

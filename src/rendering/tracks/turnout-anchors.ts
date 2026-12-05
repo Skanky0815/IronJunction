@@ -1,3 +1,5 @@
+import { networkMemo } from './track3d/track3d-network-memo';
+import { sample } from '../../simulation/geometry';
 import { turnoutTrackAnchors } from './turnout-track-anchors';
 import type { Network, Switch } from '../../shared/types';
 import { outward } from '../../simulation/trackwork';
@@ -5,9 +7,39 @@ import { point, transform } from '../modular/assembly';
 import { stretcherModel } from './stretcher-model';
 import type { StretcherSide } from './stretcher-model';
 
+const DRIVE_CLEARANCE = 2.6;
+
+function clearanceAt(n: Network, sw: Switch, side: StretcherSide) {
+  const p = stretcherModel(n, sw, 0, side).driveAnchor,
+    own = new Set([sw.stem, ...sw.branches]);
+  let best = Infinity;
+  for (const e of Object.values(n.edges)) {
+    if (own.has(e.id)) continue;
+    const g = e.geometry;
+    for (let d = 0; d <= g.length; d += 1) {
+      const q = sample(g, d);
+      best = Math.min(best, Math.hypot(q.x - p.x, q.y - p.y));
+    }
+  }
+  return best;
+}
+
+function chooseSide(n: Network, sw: Switch): StretcherSide {
+  const angle = outward(n.edges[sw.branches[0]], sw.nodeId, 0).angle,
+    preferred: StretcherSide = Math.cos(angle) >= 0 ? 'left' : 'right',
+    other: StretcherSide = preferred === 'left' ? 'right' : 'left',
+    near = clearanceAt(n, sw, preferred);
+  return near >= DRIVE_CLEARANCE || near >= clearanceAt(n, sw, other)
+    ? preferred
+    : other;
+}
+
+const sides = networkMemo(() => new Map<string, StretcherSide>());
+
 export function turnoutDriveSide(n: Network, sw: Switch): StretcherSide {
-  const angle = outward(n.edges[sw.branches[0]], sw.nodeId, 0).angle;
-  return Math.cos(angle) >= 0 ? 'left' : 'right';
+  const known = sides(n);
+  if (!known.has(sw.id)) known.set(sw.id, chooseSide(n, sw));
+  return known.get(sw.id)!;
 }
 
 export function turnoutEquipmentAnchors(

@@ -72,3 +72,12 @@ export function bedHeight(n: Network, p: Point) {
   }
   return height;
 }
+
+export function onSandPlanum(n: Network, p: Point) {
+  if (insideFill(n, p)) return true;
+  return bedLines(n).some((line) => {
+    const [x0, y0, x1, y1] = line.box;
+    if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) return false;
+    return line.crest === BALLAST.crest.sand && distance(line, p) <= line.crest;
+  });
+}

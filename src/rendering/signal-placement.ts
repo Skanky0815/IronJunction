@@ -72,7 +72,7 @@ export function signalPose(n: Network, s: Signal): SignalPose {
   const ground = offsetSample(
     n.edges[s.position.edgeId].geometry,
     signalDisplayDistance(n, s),
-    (s.kind === 'distant' ? 4 : TRACK_BED_WIDTH / 2) * s.position.direction,
+    (TRACK_BED_WIDTH / 2) * s.position.direction,
   );
   const travel = signalTravelAngle(ground.angle, s.position.direction);
   pose = { ground, travel, yaw: signalWorldYaw(travel) };

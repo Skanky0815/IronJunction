@@ -3,37 +3,49 @@ import type { Point } from '../shared/types';
 import { point } from './modular/assembly';
 import type { WireRun } from './wire-route-model';
 import { wireRouteSpans } from './wire-route-segments';
+import type { Covered } from './wire-route-segments';
 import type { WireSpan } from './wire-route-segments';
 
 export type WireBundle = WireSpan & { members: WireRun[]; width: number };
 type Member = { run: WireRun; span: WireSpan; low: number; high: number };
 
-export function wireBundles(runs: WireRun[], tracks: Point[][]): WireBundle[] {
+function lineOf(span: WireSpan) {
+  let angle = Math.atan2(span.b.y - span.a.y, span.b.x - span.a.x);
+  if (angle < -1e-9) angle += Math.PI;
+  if (angle >= Math.PI - 1e-9) angle -= Math.PI;
+  const c = Math.cos(angle),
+    s = Math.sin(angle),
+    offset = -span.a.x * s + span.a.y * c;
+  return {
+    key: `${angle.toFixed(4)}:${offset.toFixed(3)}`,
+    angle,
+    offset,
+    along: (p: Point) => p.x * c + p.y * s,
+  };
+}
+
+export function wireBundles(
+  runs: WireRun[],
+  tracks: Point[][],
+  covered?: Covered,
+): WireBundle[] {
   const groups = new Map<string, Member[]>();
   for (const run of runs)
-    for (const span of wireRouteSpans(run, tracks)) {
-      const vertical = Math.abs(span.a.x - span.b.x) < 1e-5;
-      const horizontal = Math.abs(span.a.y - span.b.y) < 1e-5;
-      const key = vertical
-        ? `v:${span.a.x.toFixed(4)}`
-        : horizontal
-          ? `h:${span.a.y.toFixed(4)}`
-          : `own:${run.id}`;
-      const values = vertical ? [span.a.y, span.b.y] : [span.a.x, span.b.x];
+    for (const span of wireRouteSpans(run, tracks, covered)) {
+      const line = lineOf(span),
+        values = [line.along(span.a), line.along(span.b)];
       const member = {
         run,
         span,
         low: Math.min(...values),
         high: Math.max(...values),
       };
-      groups.set(key, [...(groups.get(key) ?? []), member]);
+      groups.set(line.key, [...(groups.get(line.key) ?? []), member]);
     }
-  return [...groups].flatMap(([key, members]) => splitBundle(key, members));
+  return [...groups.values()].flatMap(splitBundle);
 }
 
-function splitBundle(key: string, members: Member[]): WireBundle[] {
-  if (key.startsWith('own:'))
-    return members.map((m) => ({ ...m.span, members: [m.run], width: 0.38 }));
+function splitBundle(members: Member[]): WireBundle[] {
   const cuts = [...new Set(members.flatMap((m) => [m.low, m.high]))].sort(
     (a, b) => a - b,
   );
@@ -43,20 +55,17 @@ function splitBundle(key: string, members: Member[]): WireBundle[] {
     if (high - low < 0.01) return [];
     const active = members.filter((m) => middle >= m.low && middle <= m.high);
     if (!active.length) return [];
-    return [makeBundle(key, active, low, high)];
+    return [makeBundle(active, low, high)];
   });
 }
 
-function makeBundle(
-  key: string,
-  active: Member[],
-  low: number,
-  high: number,
-): WireBundle {
+function makeBundle(active: Member[], low: number, high: number): WireBundle {
   const runs = [...new Map(active.map((m) => [m.run.id, m.run])).values()];
-  const reference = active[0].span.a;
+  const line = lineOf(active[0].span),
+    c = Math.cos(line.angle),
+    s = Math.sin(line.angle);
   const at = (d: number) =>
-    key[0] === 'v' ? point(reference.x, d) : point(d, reference.y);
+    point(d * c - line.offset * s, d * s + line.offset * c);
   const kind = active.some((m) => m.span.kind === 'duct')
     ? 'duct'
     : active.some((m) => m.span.kind === 'channel')
@@ -65,7 +74,7 @@ function makeBundle(
   return {
     a: at(low),
     b: at(high),
-    yaw: key[0] === 'v' ? Math.PI / 2 : 0,
+    yaw: line.angle,
     length: high - low,
     kind,
     members: runs,

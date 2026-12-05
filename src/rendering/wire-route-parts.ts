@@ -1,7 +1,7 @@
 import { point, placeAssembly } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
 import type { WireRun } from './wire-route-model';
-import { wireCornerCover } from './tracks/wire-transmission-parts';
+import { wireCornerCover, wireGuideAt } from './tracks/wire-transmission-parts';
 import { tensionerAssembly } from './tracks/wire-tensioner-kit';
 import { wireTensionerSite } from './wire-route-strands';
 
@@ -18,21 +18,66 @@ export function wireTensionerParts(run: WireRun) {
     : [];
 }
 
+type Corner = { point: Vec3; yaw: number; turn: number };
+const MIN_TURN = (4 * Math.PI) / 180;
+const SMALL_TURN = (25 * Math.PI) / 180;
+const MIN_SPACING = 5;
+const SQUARE_TURN = (60 * Math.PI) / 180;
+
+function cornerAt(
+  points: { x: number; y: number }[],
+  i: number,
+): Corner | null {
+  const [a, p, b] = [points[i - 1], points[i], points[i + 1]],
+    u = Math.atan2(p.y - a.y, p.x - a.x),
+    v = Math.atan2(b.y - p.y, b.x - p.x),
+    turn = Math.abs(Math.atan2(Math.sin(v - u), Math.cos(v - u)));
+  if (turn < MIN_TURN) return null;
+  return {
+    point: point(p.x, p.y),
+    yaw:
+      turn >= SQUARE_TURN
+        ? u
+        : Math.atan2(Math.sin(u) + Math.sin(v), Math.cos(u) + Math.cos(v)),
+    turn,
+  };
+}
+
+function spaced(corners: [string, Corner][]) {
+  const kept: [string, Corner][] = [];
+  for (const entry of corners.sort((a, b) => b[1].turn - a[1].turn)) {
+    const p = entry[1].point;
+    if (
+      !kept.some(
+        ([, k]) => Math.hypot(k.point.x - p.x, k.point.y - p.y) < MIN_SPACING,
+      )
+    )
+      kept.push(entry);
+  }
+  return kept;
+}
+
 export function wireCornerParts(runs: WireRun[]) {
-  const corners = new Map<string, { point: Vec3; count: number }>();
-  for (const run of runs)
-    for (const p of run.points.slice(1, run.kind === 'signal' ? -2 : -1)) {
-      const key = `${p.x.toFixed(3)}:${p.y.toFixed(3)}`;
-      const previous = corners.get(key);
-      corners.set(key, {
-        point: point(p.x, p.y),
-        count: (previous?.count ?? 0) + 1,
-      });
+  const corners = new Map<string, Corner>();
+  for (const run of runs) {
+    const last = run.points.length - (run.kind === 'signal' ? 2 : 1);
+    for (let i = 1; i < last; i++) {
+      const c = cornerAt(run.points, i),
+        key = `${run.points[i].x.toFixed(3)}:${run.points[i].y.toFixed(3)}`;
+      if (c && !corners.has(key)) corners.set(key, c);
     }
-  return [...corners].flatMap(([key, c]) => {
-    const cover = wireCornerCover();
-    return component([cover], c.point, 0, `corner:${key}`);
-  });
+  }
+  const kept = spaced([...corners]);
+  return kept.flatMap(([key, c]) =>
+    c.turn < SMALL_TURN
+      ? component(
+          wireGuideAt(0, point(), 0, 0),
+          c.point,
+          c.yaw,
+          `deflect:${key}`,
+        )
+      : component([wireCornerCover()], c.point, c.yaw, `corner:${key}`),
+  );
 }
 
 export function component(

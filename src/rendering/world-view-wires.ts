@@ -1,4 +1,4 @@
-import { bedHeight } from './tracks/track3d/track3d-bed-height';
+import { bedHeight, onSandPlanum } from './tracks/track3d/track3d-bed-height';
 import { shearPart } from './wire-drape';
 import { Container, Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
@@ -14,9 +14,11 @@ import { project } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 
 export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
-  const bundles = wireBundles(runs, trackWireSamples(ctx.network));
+  const bundles = wireBundles(runs, trackWireSamples(ctx.network), (p) =>
+    onSandPlanum(ctx.network, p),
+  );
   for (const run of runs) run.display = wireBayStrands(run);
-  for (const bundle of bundles)
+  for (const bundle of bundles.filter((b) => b.kind === 'open'))
     bundle.members.forEach((run, i) =>
       run.display!.push(...bundleStrands(bundle, run, i)),
     );

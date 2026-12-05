@@ -11,33 +11,78 @@ export type WireSpan = {
 };
 type Interval = { low: number; high: number };
 
-export function wireRouteSpans(run: WireRun, tracks: Point[][]): WireSpan[] {
+export type Covered = (p: Point) => boolean;
+
+function coveredIntervals(a: Point, b: Point, covered: Covered): Interval[] {
+  const length = Math.hypot(b.x - a.x, b.y - a.y),
+    count = Math.max(1, Math.ceil(length / 0.5)),
+    out: Interval[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count;
+    if (!covered(point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t))) continue;
+    const low = (i * length) / count,
+      high = ((i + 1) * length) / count,
+      last = out.at(-1);
+    if (last && Math.abs(last.high - low) < 1e-6) last.high = high;
+    else out.push({ low, high });
+  }
+  return out;
+}
+
+export function wireRouteSpans(
+  run: WireRun,
+  tracks: Point[][],
+  covered: Covered = () => false,
+): WireSpan[] {
   return run.points.slice(1).flatMap((b, i) => {
     if (i === run.baySegment) return [];
-    const a = run.points[i],
-      length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (length < 0.01) return [];
-    const yaw = Math.atan2(b.y - a.y, b.x - a.x);
-    const ducts = crossingIntervals(a, b, tracks);
-    const cuts = [
-      ...new Set([0, length, ...ducts.flatMap((d) => [d.low, d.high])]),
-    ].sort((a, b) => a - b);
-    return cuts
-      .slice(1)
-      .map((high, j): WireSpan => {
-        const low = cuts[j],
-          middle = (low + high) / 2;
-        const kind = ducts.some((d) => middle >= d.low && middle <= d.high)
-          ? 'duct'
-          : i === 0 || i === run.points.length - 2 || length < 5
-            ? 'channel'
-            : 'open';
-        const at = (d: number) =>
-          point(a.x + Math.cos(yaw) * d, a.y + Math.sin(yaw) * d);
-        return { a: at(low), b: at(high), kind, length: high - low, yaw };
-      })
-      .filter((span) => span.length > 0.01);
+    const a = run.points[i];
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 0.01) return [];
+    const end = i === 0 || i === run.points.length - 2;
+    return segmentSpans(a, b, tracks, covered, end);
   });
+}
+
+function spanKind(
+  middle: number,
+  ducts: Interval[],
+  sand: Interval[],
+  end: boolean,
+): WireSpan['kind'] {
+  const inside = (list: Interval[]) =>
+    list.some((d) => middle >= d.low && middle <= d.high);
+  if (inside(ducts)) return 'duct';
+  return end || inside(sand) ? 'channel' : 'open';
+}
+
+function segmentSpans(
+  a: Point,
+  b: Point,
+  tracks: Point[][],
+  covered: Covered,
+  end: boolean,
+): WireSpan[] {
+  const length = Math.hypot(b.x - a.x, b.y - a.y),
+    yaw = Math.atan2(b.y - a.y, b.x - a.x),
+    ducts = crossingIntervals(a, b, tracks),
+    sand = coveredIntervals(a, b, covered);
+  const cuts = [
+    ...new Set([
+      0,
+      length,
+      ...[...ducts, ...sand].flatMap((d) => [d.low, d.high]),
+    ]),
+  ].sort((p, q) => p - q);
+  const at = (d: number) =>
+    point(a.x + Math.cos(yaw) * d, a.y + Math.sin(yaw) * d);
+  return cuts
+    .slice(1)
+    .map((high, j): WireSpan => {
+      const low = cuts[j],
+        kind = spanKind((low + high) / 2, ducts, sand, end);
+      return { a: at(low), b: at(high), kind, length: high - low, yaw };
+    })
+    .filter((span) => span.length > 0.01);
 }
 
 function crossingIntervals(a: Point, b: Point, tracks: Point[][]): Interval[] {
@@ -77,6 +122,7 @@ export function wireLineIntersection(a: Point, b: Point, c: Point, d: Point) {
   if (t < 0 || t > 1 || s < 0 || s > 1) return null;
   return {
     t,
+    u: s,
     sine: Math.abs(determinant) / (Math.hypot(x, y) * Math.hypot(u, v)),
   };
 }

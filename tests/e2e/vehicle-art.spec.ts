@@ -46,7 +46,7 @@ test('scenery artwork loads and the interlocking building opens its box', async 
   await expect(map).toHaveAttribute('data-scenery-art-count', '3');
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  await page.mouse.click(...(await mapXY(page, 330, 360)));
+  await page.mouse.click(...(await mapXY(page, 388, 356)));
   await expect(page.locator('.interlocking-panel')).toContainText(
     'Falkenried West',
   );

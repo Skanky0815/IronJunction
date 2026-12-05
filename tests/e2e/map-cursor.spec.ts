@@ -12,14 +12,14 @@ test('interlocking cursor and click share the compact asset bounds', async ({
   await page.goto('/?kulisse=aus&fahrplan=aus');
   await ready(page);
   const canvas = page.getByTestId('world-map').locator('canvas');
-  await hoverPoint(page, 330, 360);
+  await hoverPoint(page, 388, 356);
   await expect(canvas).toHaveCSS('cursor', 'pointer');
   await page.mouse.down();
   await page.mouse.up();
   await expect(
     page.getByRole('heading', { name: 'Falkenried West', exact: true }),
   ).toBeVisible();
-  await hoverPoint(page, 349, 380);
+  await hoverPoint(page, 407, 376);
   await expect(canvas).not.toHaveCSS('cursor', 'pointer');
   await page.mouse.down();
   await page.mouse.up();
