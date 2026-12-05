@@ -1,4 +1,5 @@
 import { isSmlVehicle, containsSml } from './sml-vehicle';
+import { isG81Vehicle, g81CouplerPoint } from './g81-vehicle';
 import { isT11Vehicle, containsT11Vehicle } from './t11-vehicle';
 import { isT3Vehicle, containsT3Vehicle } from './t3-vehicle';
 import { isPw3Vehicle, containsPw3Vehicle } from './pw3-vehicle';
@@ -304,7 +305,9 @@ export function vehicleCouplingLinks(state: GameState, poses: ArtworkPose[]) {
     const pose = byId.get(id),
       vehicle = state.vehicles[id];
     if (!pose || !vehicle) return null;
-    return couplerEnd(vehicle, pose, towardsHead);
+    return isG81Vehicle(vehicle)
+      ? g81CouplerPoint(state, vehicle, towardsHead)
+      : couplerEnd(vehicle, pose, towardsHead);
   };
   return state.consists.flatMap((consist) =>
     consist.vehicleIds.slice(1).flatMap((id, i) => {
@@ -317,6 +320,7 @@ export function vehicleCouplingLinks(state: GameState, poses: ArtworkPose[]) {
 
 function isModularWagon(vehicle: Vehicle) {
   return (
+    isG81Vehicle(vehicle) ||
     isT11Vehicle(vehicle) ||
     isT3Vehicle(vehicle) ||
     isSmlVehicle(vehicle) ||

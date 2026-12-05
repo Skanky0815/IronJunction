@@ -1,5 +1,11 @@
 import { createWorldSml } from './world-view-sml';
 import { isSmlVehicle } from './sml-vehicle';
+import { createWorldG81 } from './world-view-g81';
+import { isG81Vehicle } from './g81-vehicle';
+import type { Vehicle } from '../shared/types';
+import type { ArtworkPose } from './vehicle-art-layout';
+import type { Container } from 'pixi.js';
+import type { DisplayPool } from './display-pool';
 import type { GameState } from '../shared/types';
 import { createWorldT11 } from './world-view-t11';
 import { isT11Vehicle } from './t11-vehicle';
@@ -21,19 +27,24 @@ export function createWorldWagons(materials: MaterialPalette) {
     coach = createWorldCompartmentCoaches(materials),
     pw3 = createWorldPw3(materials),
     t3 = createWorldT3(materials),
-    t11 = createWorldT11(materials);
+    t11 = createWorldT11(materials),
+    g81 = createWorldG81(materials);
   const models = wagonModels(t11, t3, pw3, coach, omk, sml);
   return {
-    place: ((pool, v, selected, pose) =>
-      (models.find(([matches]) => matches(v))?.[1] ?? g10).place(
-        pool,
-        v,
-        selected,
-        pose,
-      )) as typeof g10.place,
+    place(
+      pool: DisplayPool<Container>,
+      v: Vehicle,
+      selected: boolean,
+      pose: ArtworkPose,
+      s?: GameState,
+    ) {
+      if (isG81Vehicle(v) && s) return g81.place(pool, v, selected, s);
+      const model = models.find(([matches]) => matches(v))?.[1] ?? g10;
+      model.place(pool, v, selected, pose);
+    },
     update: ((s, seconds) =>
       updateModels(
-        [g10, omk, pw3, t3, coach, t11, sml],
+        [g10, omk, pw3, t3, coach, t11, sml, g81],
         s,
         seconds,
       )) as typeof g10.update,
@@ -65,3 +76,5 @@ function updateModels(
 ) {
   return models.map((model) => model.update(s, seconds)).some(Boolean);
 }
+
+export type WorldVehicleScene = ReturnType<typeof createWorldWagons>;

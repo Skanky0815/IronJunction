@@ -1,3 +1,4 @@
+import { g81ServicePoints } from './g81-geometry';
 import { t11ServicePoints } from './t11-geometry';
 import { t3ServicePoints } from './t3-geometry';
 import { vehicleParts } from './vehicle-parts';
@@ -12,20 +13,7 @@ export type ServiceAnchor = {
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 11': t11ServicePoints('water'),
-  'Preußische G 8.1': [
-    {
-      id: 'tender-water-left',
-      part: 'tender',
-      position: { x: -2.65, y: -0.7, z: 2.6 },
-      evidence: 'provisional',
-    },
-    {
-      id: 'tender-water-right',
-      part: 'tender',
-      position: { x: -2.65, y: 0.7, z: 2.6 },
-      evidence: 'provisional',
-    },
-  ],
+  'Preußische G 8.1': g81ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
 };
 

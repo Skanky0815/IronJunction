@@ -1,4 +1,5 @@
 import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
+import { g81Setup, g81Zoom, describeG81 } from './asset-lab-g81';
 import { t11Setup, t11Zoom, describeT11 } from './asset-lab-t11';
 import { t3Setup, t3Zoom, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
@@ -54,6 +55,7 @@ async function start() {
   describeT3();
   describeT11();
   describeSml();
+  describeG81();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -108,6 +110,7 @@ function labLayers(app: Application) {
 
 function labZoom() {
   if (smlSetup()) return smlZoom();
+  if (g81Setup()) return g81Zoom();
   if (t11Setup()) return t11Zoom();
   if (t3Setup()) return t3Zoom();
   if (pw3Setup()) return pw3Zoom();
@@ -136,6 +139,7 @@ function labZoom() {
 function initialSnap() {
   return ![
     smlSetup,
+    g81Setup,
     t11Setup,
     t3Setup,
     pw3Setup,
@@ -225,6 +229,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !g81Setup() &&
     !t11Setup() &&
     !t3Setup() &&
     !pw3Setup() &&
@@ -260,6 +265,7 @@ function turnoutZoom() {
 
 function initialAnchors() {
   return (
+    !g81Setup() &&
     !t11Setup() &&
     !t3Setup() &&
     !pw3Setup() &&

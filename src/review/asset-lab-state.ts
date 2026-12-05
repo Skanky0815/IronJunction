@@ -1,4 +1,5 @@
 import { smlSetup, smlDefaults } from './asset-lab-sml';
+import { g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
 import { T3_GEOMETRY, T3_COAL_INLET } from '../shared/t3-geometry';
@@ -132,6 +133,7 @@ const TRACK_KEY = wireSetup()
         ? 'ironjunction.assetLab.sleepers.v1'
         : null;
 const KEY =
+  (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
   (t3Setup() ? 'ironjunction.assetLab.t3.v3' : null) ??
@@ -164,7 +166,8 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v3'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
-  if (smlSetup()) return smlDefaults();
+  const latest = smlSetup() ? smlDefaults() : g81Setup() ? g81Defaults() : null;
+  if (latest) return latest;
   if (t11Setup()) return t11Defaults();
   if (tailSignalSetup()) return tailSignalDefaults();
   if (t3Setup()) return t3Defaults();
@@ -172,6 +175,9 @@ export function defaults(): LabAsset[] {
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
   if (omkSetup()) return omkDefaults();
   if (g10Setup()) return g10Defaults();
+  return sceneryDefaults();
+}
+function sceneryDefaults(): LabAsset[] {
   if (bedSetup()) return bedDefaults();
   if (turnoutSleeperSetup()) return turnoutSleeperDefaults();
   if (sleeperSetup()) return sleeperDefaults();
@@ -189,9 +195,11 @@ export function defaults(): LabAsset[] {
   if (platformSetup()) return platformDefaults();
   if (boardsSetup()) return boardDefaults();
   if (bannerSetup()) return bannerAssets();
-  if (groundSetup()) return groundDefaults();
-  if (coalSetup()) return coalDefaults();
-  return initialAssets();
+  return groundSetup()
+    ? groundDefaults()
+    : coalSetup()
+      ? coalDefaults()
+      : initialAssets();
 }
 function initialAssets(): LabAsset[] {
   return [

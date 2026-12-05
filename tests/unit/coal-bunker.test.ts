@@ -1,3 +1,7 @@
+import {
+  G81_COAL_INLET,
+  G81_TENDER_CENTER,
+} from '../../src/shared/g81-geometry';
 import { describe, it, expect } from 'vitest';
 import { coalTimeline } from '../../src/rendering/coal-bunker-state';
 import { coalBunkerParts } from '../../src/rendering/coal-bunker-model';
@@ -94,7 +98,10 @@ describe('coaling prototype geometry', () => {
     )[0];
     expect(anchor.part).toBe('tender');
     expect(anchor.position.x).toBeCloseTo(50, 8);
-    expect(anchor.position.y).toBeCloseTo(61.65, 8);
+    expect(anchor.position.y).toBeCloseTo(
+      60 + G81_COAL_INLET.x - G81_TENDER_CENTER,
+      8,
+    );
     expect(coalFillingAnchors('unknown', { x: 0, y: 0, angle: 0 })).toEqual([]);
   });
 });

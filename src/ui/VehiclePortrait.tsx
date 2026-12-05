@@ -1,3 +1,5 @@
+import { G81Portrait } from './G81Portrait';
+import { isG81Vehicle } from '../rendering/g81-vehicle';
 import { SmlPortrait } from './SmlPortrait';
 import { isSmlVehicle, smlLoad } from '../rendering/sml-vehicle';
 import { T11Portrait } from './T11Portrait';
@@ -99,6 +101,7 @@ function PortraitImage({
   failedSource,
   onError,
 }: PortraitImageProps) {
+  if (isG81Vehicle(vehicle)) return <G81Portrait />;
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
   return isT3Vehicle(vehicle) ? (

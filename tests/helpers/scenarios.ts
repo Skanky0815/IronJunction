@@ -1,3 +1,4 @@
+import { g81GameSetup } from '../../src/review/g81-game-setup';
 import { smlGameSetup } from '../../src/review/sml-game-setup';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
@@ -39,6 +40,8 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  g81OnTrack: g81GameSetup,
+  g81InCurve: () => g81GameSetup(true),
   smlOnTrack: smlGameSetup,
   pw3OnTrack: () => compartmentCoachGameSetup(),
   pw3InCurve: () => compartmentCoachGameSetup(true),

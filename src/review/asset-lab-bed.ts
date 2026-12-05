@@ -1,3 +1,4 @@
+import { g81Setup } from './asset-lab-g81';
 import { t11Setup } from './asset-lab-t11';
 import { t3Setup } from './asset-lab-t3';
 import { pw3Setup } from './asset-lab-pw3';
@@ -37,6 +38,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    g81Setup() ||
     t11Setup() ||
     t3Setup() ||
     pw3Setup() ||

@@ -105,6 +105,7 @@ export function raiseNatureForeground(view: LabView, id: string) {
 function cacheableModel(type?: string) {
   return [
     'sml',
+    'g81',
     't11',
     't3',
     'pw3',
@@ -119,7 +120,7 @@ function cacheableModel(type?: string) {
 }
 
 function animatedVehicle(type?: string) {
-  return ['sml', 't11', 't3', 'pw3', 'g10', 'omk', 'coach'].includes(
+  return ['sml', 'g81', 't11', 't3', 'pw3', 'g10', 'omk', 'coach'].includes(
     type ?? '',
   );
 }

@@ -1,4 +1,5 @@
 import { smlCatalogue } from './asset-lab-sml';
+import { g81Catalogue } from './asset-lab-g81';
 import { t11Catalogue } from './asset-lab-t11';
 import { t3Catalogue } from './asset-lab-t3';
 import { pw3Catalogue } from './asset-lab-pw3';
@@ -27,6 +28,7 @@ export type Definition = {
     type:
       | 'sml'
       | 'tail'
+      | 'g81'
       | 't11'
       | 't3'
       | 'pw3'
@@ -62,6 +64,7 @@ export type Definition = {
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...smlCatalogue(),
+  ...g81Catalogue(),
   ...t11Catalogue(),
   ...t3Catalogue(),
   ...pw3Catalogue(),

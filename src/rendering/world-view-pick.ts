@@ -5,7 +5,7 @@ import {
 } from './interlocking-building-placement';
 import { switchLanternHead } from './switch-lantern-placement';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
-import { containsPartArtwork } from './vehicle-part-art';
+import { containsG81Part } from './g81-vehicle';
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
 import { vehiclePoses } from '../simulation/track';
@@ -101,8 +101,10 @@ function vehicleContains(
 ) {
   const v = s.vehicles[pose.id];
   if (v.model === 'Preußische G 8.1')
-    return vehiclePartPoses(s, v.id).some((part) =>
-      containsPartArtwork(v, part.partId, part, p, padding),
+    return vehiclePartPoses(s, v.id).some(
+      (part) =>
+        part.partId !== 'body' &&
+        containsG81Part(part.partId, part, p, padding),
     );
   if (vehicleArtKey(v)) return containsVehicleArtwork(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;

@@ -128,7 +128,7 @@ function focusG10Preview(
     setup.startsWith('t11');
   const bent = setup.endsWith('kurve');
   const curve = ctx.network.edges[bent ? 'saw' : coach ? 'g1' : 'g3'].geometry;
-  const p = sample(curve, bent ? (coach ? 10 : 35) : coach ? 314 : 171.5);
+  const p = sample(curve, previewDistance(setup, coach, bent));
   camera.focus(
     p,
     Math.min(16, (ctx.element.clientWidth - 35) / (coach ? 82 : 40)),
@@ -152,6 +152,8 @@ function addRailMarkers(ctx: WorldContext) {
 
 function isVehiclePreview(setup: string) {
   return [
+    'g81',
+    'g81-kurve',
     't11',
     't11-kurve',
     'g10',
@@ -163,4 +165,9 @@ function isVehiclePreview(setup: string) {
     'pw3',
     'pw3-kurve',
   ].includes(setup);
+}
+
+function previewDistance(setup: string, coach: boolean, bent: boolean) {
+  if (!bent) return coach ? 314 : 171.5;
+  return coach ? 10 : setup.startsWith('g81') ? 45 : 35;
 }

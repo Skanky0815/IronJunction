@@ -5,7 +5,7 @@ import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
 import { setGpuCamera, setGpuView } from './gpu/gpu-model';
 import { createWorldWagons } from './world-view-wagons';
-import type { G10Scene } from './world-view-g10';
+import type { WorldVehicleScene } from './world-view-wagons';
 import { createQuarryAnimation } from './world-view-quarry-animation';
 import { paintWorldTurnouts } from './tracks/map-turnout-motion';
 import { drawWorldSwitchLanterns } from './switch-lantern-scene';
@@ -101,7 +101,7 @@ function createFramePainter(
   ctx: WorldContext,
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
-  g10: G10Scene,
+  g10: WorldVehicleScene,
 ) {
   const scene = createDynamicScene(ctx.layers.dynamic);
   let last: FrameKey | null = null;
@@ -134,7 +134,7 @@ function drawDynamicLayer(
   ctx: WorldContext,
   scene: DynamicScene,
   frame: FrameDraw,
-  g10: G10Scene,
+  g10: WorldVehicleScene,
 ) {
   const { element } = ctx;
   element.dataset.renderInterpolated = String(frame.s !== frame.props.state);

@@ -1,4 +1,5 @@
 import { drawSmlAnchors } from './asset-lab-sml-anchors';
+import { drawG81Anchors } from './asset-lab-g81-anchors';
 import { drawT11Anchors } from './asset-lab-t11-anchors';
 import { drawT3Anchors } from './asset-lab-t3-anchors';
 import { drawPw3Anchors } from './asset-lab-pw3-anchors';
@@ -7,7 +8,7 @@ import { drawOmkAnchors } from './asset-lab-omk-anchors';
 import { drawG10Anchors } from './asset-lab-g10-anchors';
 import { definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
-import type { LabAsset } from './asset-lab-state';
+import type { LabAsset, LabState } from './asset-lab-state';
 
 const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
   sml: drawSmlAnchors,
@@ -18,6 +19,15 @@ const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
   omk: drawOmkAnchors,
   g10: drawG10Anchors,
 };
-export function drawModularAnchors(view: LabView, asset: LabAsset) {
-  DRAW[definition(asset.kind).object?.type ?? '']?.(view, asset);
+export function drawModularAnchors(
+  view: LabView,
+  asset: LabAsset,
+  state: LabState,
+) {
+  const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'g81') {
+    if (asset.id === state.selected) drawG81Anchors(view, asset);
+    return;
+  }
+  DRAW[type]?.(view, asset);
 }

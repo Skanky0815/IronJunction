@@ -1,3 +1,4 @@
+import { g81ServicePoints } from './g81-geometry';
 import { t11ServicePoints } from './t11-geometry';
 import { t3ServicePoints } from './t3-geometry';
 import { serviceAnchors } from './vehicle-service-anchors';
@@ -7,14 +8,7 @@ type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 3': t3ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
-  'Preußische G 8.1': [
-    {
-      id: 'tender-coal',
-      part: 'tender',
-      position: { x: 1.65, y: 0, z: 2.95 },
-      evidence: 'provisional',
-    },
-  ],
+  'Preußische G 8.1': g81ServicePoints('coal'),
 };
 export function coalFillingAnchors(
   model: string,

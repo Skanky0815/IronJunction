@@ -1,4 +1,6 @@
 import { isSmlVehicle } from './sml-vehicle';
+import { isG81Vehicle } from './g81-vehicle';
+import { drawG81Lamps } from './g81-game-lamps';
 import { isT11Vehicle } from './t11-vehicle';
 import { drawT11Lamps } from './t11-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
@@ -7,10 +9,7 @@ import { isPw3Vehicle } from './pw3-vehicle';
 import { isCompartmentCoach } from './compartment-coach-vehicle';
 import { isOmkVehicle } from './omk-vehicle-layout';
 import { isG10Vehicle } from './g10-vehicle-layout';
-import type { G10Scene } from './world-view-g10';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
-import { drawVehiclePartArtwork } from './vehicle-part-art';
-import { serviceHatches } from './service-hatches';
+import type { WorldVehicleScene } from './world-view-wagons';
 import type { Container, Graphics } from 'pixi.js';
 import type { GameState, Point, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -32,7 +31,7 @@ type Pose = ReturnType<typeof vehiclePoses>[number];
 type VehicleLayer = {
   pool: DisplayPool<Container>;
   artwork: VehicleArtwork | null;
-  g10: G10Scene;
+  g10: WorldVehicleScene;
 };
 
 export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
@@ -59,34 +58,6 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
     artworkCount += Number(placeModel(layer, v, selected, pose, s));
   }
   return { poses, artworkCount, selectionFrameCount };
-}
-
-function placeG81(
-  { pool, artwork }: VehicleLayer,
-  v: Vehicle,
-  selected: boolean,
-  s: GameState,
-) {
-  for (const pose of vehiclePartPoses(s, v.id)) {
-    const car = pool.take(
-      `${v.id}/${pose.partId}`,
-      appearanceKey(v, selected),
-      () => {
-        const drawing = drawVehiclePartArtwork(
-          v,
-          pose.partId,
-          artwork!,
-          selected,
-        );
-        drawing.addChild(serviceHatches(v, pose.partId));
-        return drawing;
-      },
-    );
-    car.position.set(pose.x, pose.y);
-    const t = uprightArtworkTransform(pose.angle);
-    car.rotation = t.rotation;
-    car.scale.x = t.scaleX;
-  }
 }
 
 function appearanceKey(v: Vehicle, selected: boolean) {
@@ -141,7 +112,8 @@ export function drawLamps(
     if (pose.offstage || vehicle.kind !== 'locomotive') continue;
     const consist = s.consists.find((c) => c.id === pose.consistId);
     if (!consist) continue;
-    if (drawModularLamps(lamps, vehicle, consist.movementMode, pose)) continue;
+    if (drawModularLamps(lamps, vehicle, consist.movementMode, pose, s))
+      continue;
     const key = vehicleArtKey(vehicle);
     const offset =
       artwork && key
@@ -194,6 +166,7 @@ function placeModel(
   s: GameState,
 ) {
   if (
+    isG81Vehicle(v) ||
     isT11Vehicle(v) ||
     isT3Vehicle(v) ||
     isSmlVehicle(v) ||
@@ -202,14 +175,22 @@ function placeModel(
     isCompartmentCoach(v) ||
     isPw3Vehicle(v)
   )
-    layer.g10.place(layer.pool, v, selected, pose);
-  else if (v.model === 'Preußische G 8.1' && layer.artwork)
-    placeG81(layer, v, selected, s);
+    layer.g10.place(layer.pool, v, selected, pose, s);
   else return placeVehicle(layer, v, selected, pose);
   return true;
 }
 
-function drawModularLamps(g: Graphics, v: Vehicle, mode: string, pose: Pose) {
+function drawModularLamps(
+  g: Graphics,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  s: GameState,
+) {
+  if (isG81Vehicle(v)) {
+    drawG81Lamps(g, v, mode, s);
+    return true;
+  }
   if (!isT11Vehicle(v) && !isT3Vehicle(v)) return false;
   (isT11Vehicle(v) ? drawT11Lamps : drawT3Lamps)(g, v, mode, pose);
   return true;

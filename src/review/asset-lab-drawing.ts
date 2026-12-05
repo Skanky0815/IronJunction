@@ -1,10 +1,10 @@
 import { drawLabSml } from './asset-lab-sml';
+import { drawLabG81 } from './asset-lab-g81';
 import { drawLabT11 } from './asset-lab-t11';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
 import { drawLabT3 } from './asset-lab-t3';
 import { drawLabPw3 } from './asset-lab-pw3';
 import { placeLabInfrastructure } from './asset-lab-infrastructure';
-
 import { drawLabBed } from './asset-lab-bed';
 import { drawLabCompartmentCoach } from './asset-lab-compartment-coach';
 import { drawDepthLegacy } from './asset-lab-wagon-depth-legacy';
@@ -62,7 +62,6 @@ import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { drawVehicleArtwork } from '../rendering/vehicle-art';
 import type { VehicleArtwork } from '../rendering/vehicle-art';
 import { uprightArtworkTransform } from '../rendering/vehicle-art-layout';
-
 export const assetVehicle = labVehicle;
 export type LabView = {
   app: Application;
@@ -128,7 +127,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
   if (!state.anchors && !omkSetup()) return;
-  if (state.anchors) drawModularAnchors(view, a);
+  if (state.anchors) drawModularAnchors(view, a, state);
   if (state.anchors) markTurnoutAnchors(marker, a);
   g.moveTo(-0.2, 0)
     .lineTo(0.2, 0)
@@ -140,7 +139,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   else if (
     state.anchors &&
     isRailVehicle(a.kind) &&
-    !['t3', 't11'].includes(definition(a.kind).object?.type ?? '')
+    !['t3', 't11', 'g81'].includes(definition(a.kind).object?.type ?? '')
   ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);
@@ -349,7 +348,6 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   view.hits.set(a.id, car);
   retainNature(view, a, car);
 }
-
 function projectedObject(a: LabAsset) {
   const object = definition(a.kind).object;
   return (
@@ -381,6 +379,8 @@ function projectedObject(a: LabAsset) {
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
   if (definition(a.kind).object?.type === 'sml') drawLabSml(view, a, state);
+  else if (definition(a.kind).object?.type === 'g81')
+    drawLabG81(view, a, state);
   else if (definition(a.kind).object?.type === 't11')
     drawLabT11(view, a, state);
   else if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
