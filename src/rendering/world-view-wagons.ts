@@ -1,3 +1,5 @@
+import { createWorldExpress } from './world-view-express';
+import { isExpressVehicle } from './express-coach-vehicle';
 import { createWorldPwPost } from './world-view-pwpost';
 import { isPwPostVehicle } from './pwpost-vehicle';
 import { createWorldCc } from './world-view-cc';
@@ -27,7 +29,7 @@ import { isOmkVehicle } from './omk-vehicle-layout';
 import type { MaterialPalette } from './coal-materials';
 
 export function createWorldWagons(materials: MaterialPalette) {
-  const { g10, g81, cc, models, all } = worldModels(materials);
+  const { g10, g81, cc, express, models, all } = worldModels(materials);
   return {
     place(
       pool: DisplayPool<Container>,
@@ -36,6 +38,7 @@ export function createWorldWagons(materials: MaterialPalette) {
       pose: VehiclePose,
       s?: GameState,
     ) {
+      if (isExpressVehicle(v) && s) return express.place(pool, v, selected, s);
       if (isCcVehicle(v) && s) return cc.place(pool, v, selected, s);
       if (isG81Vehicle(v) && s) return g81.place(pool, v, selected, s);
       const model = models.find(([matches]) => matches(v))?.[1] ?? g10;
@@ -47,7 +50,8 @@ export function createWorldWagons(materials: MaterialPalette) {
 }
 
 function worldModels(materials: MaterialPalette) {
-  const cc = createWorldCc(materials),
+  const express = createWorldExpress(materials),
+    cc = createWorldCc(materials),
     g10 = createWorldG10(materials),
     omk = createWorldOmk(materials),
     sml = createWorldSml(materials),
@@ -59,8 +63,8 @@ function worldModels(materials: MaterialPalette) {
     t11 = createWorldT11(materials),
     g81 = createWorldG81(materials);
   const models = wagonModels(t11, t3, pw3, coach, omk, sml, pw, pwpost);
-  const all = [g10, g81, cc, ...models.map(([, model]) => model)];
-  return { g10, g81, cc, models, all };
+  const all = [g10, g81, cc, express, ...models.map(([, model]) => model)];
+  return { g10, g81, cc, express, models, all };
 }
 
 function wagonModels(

@@ -6,9 +6,9 @@ import { book } from '../simulation/ledger';
 import { deliverPurchases } from '../simulation/procurement';
 import { platformStop } from '../simulation/station-stops';
 import { validateSave } from '../persistence/save';
-export function ccGameSetup(curve = false) {
+export function ccGameSetup(curve = false, keys?: string[]) {
   const s = createWorld();
-  const ids = comparisonWagons(s, curve);
+  const ids = comparisonWagons(s, curve, keys);
   const train = previewTrain(s, ids, curve);
   train.path = curve
     ? [
@@ -27,11 +27,13 @@ export function ccGameSetup(curve = false) {
   return validateSave(s);
 }
 
-function comparisonWagons(s: GameState, curve: boolean) {
+function comparisonWagons(s: GameState, curve: boolean, requested?: string[]) {
   book(s, 'Zugleistung', 250000, 'Guthaben für lokale Grafikprobe');
-  const keys = curve
-    ? ['pw3', 'cc', 'abc4', 'ab4', 'cc']
-    : ['cc', 'abc4', 'ab4', 'b3', 'c3', 'd3', 'pw3', 'pw'];
+  const keys =
+    requested ??
+    (curve
+      ? ['pw3', 'cc', 'abc4', 'ab4', 'cc']
+      : ['cc', 'abc4', 'ab4', 'b3', 'c3', 'd3', 'pw3', 'pw']);
   for (const key of keys)
     applyCommand(s, {
       type: 'buyVehicle',

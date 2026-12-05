@@ -73,11 +73,15 @@ describe('Kassenbuch', () => {
     ['cc', '37.400 M', 37400],
     ['abc4', '37.400 M', 37400],
     ['ab4', '37.400 M', 37400],
+    ['ab4u', '46.200 M', 46200],
+    ['b4u', '46.200 M', 46200],
+    ['bc4u', '44.000 M', 44000],
+    ['c4u', '44.000 M', 44000],
   ] as const)(
     'offers %s in the coach group and sends the purchase command',
     (key, price, amount) => {
       const state = createWorld();
-      if (amount > 25000) book(state, 'Fracht', 20000, 'Testguthaben');
+      if (amount > 25000) book(state, 'Fracht', 200000, 'Testguthaben');
       const initialBalance = state.ledger.balance;
       const { commands, latest } = renderWithGame(
         (ctx) => <CashbookPanel ctx={ctx} />,
@@ -87,7 +91,7 @@ describe('Kassenbuch', () => {
       const table = screen.getByRole('table', {
         name: 'Personen- und Gepäckwagen',
       });
-      expect(within(table).getAllByRole('row')).toHaveLength(6);
+      expect(within(table).getAllByRole('row')).toHaveLength(7);
       const c = wagonClasses.find((c) => c.key === key)!;
       if (c.shape === 'compartment') {
         const family = c.axles === 4 ? 'Vierachsige' : 'Dreiachsige';
@@ -98,6 +102,13 @@ describe('Kassenbuch', () => {
           { target: { value: c.model } },
         );
       }
+      if (c.shape === 'corridor')
+        fireEvent.change(
+          within(table).getByRole('combobox', {
+            name: 'Bauart für Vierachsige Durchgangswagen',
+          }),
+          { target: { value: c.model } },
+        );
       const button = within(table).getByRole('button', {
         name: `${c.mark} · ${c.name} kaufen`,
       });

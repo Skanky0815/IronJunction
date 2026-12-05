@@ -1,3 +1,5 @@
+import { expressLength } from './express-coach-layout';
+import type { ExpressVariant } from './express-coach-spec';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { box, surface } from './platform-primitives';
@@ -6,8 +8,14 @@ export type GangwayConnection = { seam: Vec3; angle: number };
 export type ExpressGangways = Partial<Record<number, GangwayConnection>>;
 export const expressIsGangway = (p: { id: string }) =>
   p.id.startsWith('express:gangway:');
-export function expressGangway(end: number, connection?: GangwayConnection) {
-  const rings = Array.from({ length: 9 }, (_, i) => ring(end, i, connection));
+export function expressGangway(
+  end: number,
+  connection?: GangwayConnection,
+  variant: ExpressVariant = 'c4u',
+) {
+  const rings = Array.from({ length: 9 }, (_, i) =>
+    ring(end, i, connection, variant),
+  );
   return [
     ...rings
       .slice(1)
@@ -20,24 +28,19 @@ export function expressGangway(end: number, connection?: GangwayConnection) {
         ),
       ),
     ...(connection
-      ? bridge(end, connection)
-      : [
-          box(
-            end * (E.bodyEnd + 0.1) - 0.02,
-            -0.54,
-            E.floor + 0.04,
-            0.04,
-            1.08,
-            0.68,
-            E.black,
-          ),
-        ]),
+      ? bridge(end, connection, variant)
+      : closedBridge(end, variant)),
   ];
 }
-function ring(end: number, i: number, connection?: GangwayConnection) {
+function ring(
+  end: number,
+  i: number,
+  connection: GangwayConnection | undefined,
+  variant: ExpressVariant,
+) {
   const t = i / 8,
-    start = end * (E.bodyEnd + 0.03);
-  const seam = connection?.seam ?? point(end * (E.bodyEnd + 0.43));
+    start = end * (bodyEnd(variant) + 0.03);
+  const seam = connection?.seam ?? point(end * (bodyEnd(variant) + 0.43));
   const angle = (connection?.angle ?? 0) * t;
   const x = start + (seam.x - start) * t,
     y = seam.y * t;
@@ -51,8 +54,12 @@ function ring(end: number, i: number, connection?: GangwayConnection) {
     point(x - Math.sin(angle) * side, y + Math.cos(angle) * side, z),
   );
 }
-function bridge(end: number, connection: GangwayConnection) {
-  const start = end * (E.bodyEnd + 0.03),
+function bridge(
+  end: number,
+  connection: GangwayConnection,
+  variant: ExpressVariant,
+) {
+  const start = end * (bodyEnd(variant) + 0.03),
     { seam, angle } = connection;
   const a = point(start, -0.54, 1.345),
     b = point(start, 0.54, 1.345);
@@ -79,17 +86,21 @@ export type ExpressConsistPose = {
   y: number;
   angle: number;
   facing: number;
+  length?: number;
 };
-export function connectedExpressGangways(poses: ExpressConsistPose[]) {
+export function connectedExpressGangways(
+  poses: ExpressConsistPose[],
+  maxGap = 0.65,
+) {
   const result: ExpressGangways[] = poses.map(() => ({}));
   for (let i = 1; i < poses.length; i++) {
     const a = poses[i - 1],
       b = poses[i];
     const ea = -a.facing,
       eb = b.facing;
-    const ap = transform(point((ea * E.length) / 2), point(a.x, a.y), a.angle);
-    const bp = transform(point((eb * E.length) / 2), point(b.x, b.y), b.angle);
-    if (Math.hypot(ap.x - bp.x, ap.y - bp.y) > 0.65) continue;
+    const ap = couplingPoint(a, ea),
+      bp = couplingPoint(b, eb);
+    if (Math.hypot(ap.x - bp.x, ap.y - bp.y) > maxGap) continue;
     const seam = point((ap.x + bp.x) / 2, (ap.y + bp.y) / 2);
     const yaw = Math.atan2(
       Math.sin(a.angle) * a.facing + Math.sin(b.angle) * b.facing,
@@ -111,4 +122,28 @@ function localConnection(
     seam: transform(point(seam.x - p.x, seam.y - p.y), point(), -p.angle),
     angle,
   };
+}
+
+const bodyEnd = (variant: ExpressVariant) =>
+  E.bodyEnd + (expressLength(variant) - E.length) / 2;
+
+function closedBridge(end: number, variant: ExpressVariant) {
+  return [
+    box(
+      end * (bodyEnd(variant) + 0.1) - 0.02,
+      -0.54,
+      E.floor + 0.04,
+      0.04,
+      1.08,
+      0.68,
+      E.black,
+    ),
+  ];
+}
+function couplingPoint(p: ExpressConsistPose, end: number) {
+  return transform(
+    point((end * (p.length ?? E.length)) / 2),
+    point(p.x, p.y),
+    p.angle,
+  );
 }

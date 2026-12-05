@@ -1,3 +1,4 @@
+import { expressLength } from '../rendering/express-coach-layout';
 import type { TrackGeometry } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import type { ExpressVariant } from '../rendering/express-coach-spec';
@@ -15,8 +16,11 @@ export function expressReviewPoses(
   head: number,
   leadingLength: number,
 ) {
-  return EXPRESS_REVIEW_COACHES.map(({ facing }, i) => {
-    const distance = head - leadingLength - E.length * (i + 0.5);
+  let offset = leadingLength;
+  return EXPRESS_REVIEW_COACHES.map(({ facing, variant }) => {
+    const length = expressLength(variant);
+    const distance = head - offset - length / 2;
+    offset += length;
     const back = sample(geometry, distance - E.bogieCenter);
     const front = sample(geometry, distance + E.bogieCenter);
     const yaw = Math.atan2(front.y - back.y, front.x - back.x);
@@ -25,6 +29,7 @@ export function expressReviewPoses(
       y: (front.y + back.y) / 2,
       angle: yaw + (facing < 0 ? Math.PI : 0),
       facing,
+      length,
       bogies:
         facing > 0
           ? [back.angle - yaw, front.angle - yaw]

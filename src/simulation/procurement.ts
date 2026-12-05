@@ -35,6 +35,10 @@ const PERSON_OFFERS = [
   'cc',
   'abc4',
   'ab4',
+  'ab4u',
+  'b4u',
+  'bc4u',
+  'c4u',
 ];
 
 export function offers(): Offer[] {

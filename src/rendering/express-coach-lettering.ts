@@ -1,3 +1,4 @@
+import { expressModelX } from './express-coach-layout';
 import { EXPRESS_IDENTITIES } from './express-coach-spec';
 import { EXPRESS_NUMBER_PLATE as PLATE } from './express-coach-badges';
 import { Text, Matrix } from 'pixi.js';
@@ -20,7 +21,7 @@ export function expressLettering(
       text.anchor.set(0.5, anchor);
       object.addChild(text);
       const local = point(
-          x,
+          expressModelX(variant, x),
           side * (anchor === 0.5 ? PLATE.y + 0.015 : 1.59),
           z,
         ),

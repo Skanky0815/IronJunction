@@ -13,7 +13,8 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
-  if (c.key === 'ab4u') return 'Schnellzugdienst';
+  if (['b4u', 'bc4u', 'c4u'].includes(c.key)) return 'Beschaffbar';
+  if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwpost')
     return 'Kaufbar · Rangieren und Kuppeln; noch kein eigener Postdienst';
   if (c.key === 'pwg')

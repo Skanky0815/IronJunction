@@ -1,3 +1,5 @@
+import { expressModelX } from './express-coach-layout';
+import type { ExpressVariant } from './express-coach-spec';
 import { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
@@ -11,6 +13,7 @@ export function paintExpressLayer(
   parts: PlacedPart[],
   palette: MaterialPalette,
   side: boolean,
+  variant: ExpressVariant = 'c4u',
 ) {
   if (side) return paintG10Side(g, parts, palette);
   const faces = assemblyFaces(parts);
@@ -23,8 +26,10 @@ export function paintExpressLayer(
         shapes: p.shapes.filter(
           (s) =>
             s.kind === 'surface' &&
-            Math.min(...s.points.map((v) => v.x)) === -8.14 &&
-            Math.max(...s.points.map((v) => v.x)) === -1.35,
+            Math.min(...s.points.map((v) => v.x)) ===
+              expressModelX(variant, -8.14) &&
+            Math.max(...s.points.map((v) => v.x)) ===
+              expressModelX(variant, -1.35),
         ),
       })),
   );

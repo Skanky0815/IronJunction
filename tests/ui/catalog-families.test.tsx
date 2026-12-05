@@ -100,7 +100,7 @@ it('groups the corridor coaches and identifies provisional B4ü reference values
   const detail = scope.getByRole('article', { name: 'B4ü' });
   expect(detail.textContent).toContain('B4ü Pr 20');
   expect(detail.textContent).toContain('20,4 m (Annahme)');
-  expect(detail.textContent).toContain('nur im Katalog');
+  expect(detail.textContent).toContain('Beschaffbar');
 });
 
 it('finds a corridor coach by its historical building pattern', () => {

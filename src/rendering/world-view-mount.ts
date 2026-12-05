@@ -161,6 +161,8 @@ function isVehiclePreview(setup: string) {
     'g10',
     'express',
     'express-kurve',
+    'express-spiel',
+    'express-spiel-kurve',
     'pwpost',
     'pwpost-spiel',
     'pw',
@@ -176,6 +178,8 @@ function isVehiclePreview(setup: string) {
 }
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
+  if (setup === 'express-spiel-kurve') return 75;
+  if (setup === 'express-spiel') return 235;
   if (setup.startsWith('express')) return bent ? 65 : 235;
   if (!bent)
     return coach
@@ -214,7 +218,7 @@ function mountVehicleReview(ctx: WorldContext) {
     void import('../review/pw-map-review').then((m) =>
       gpuScope(() => m.mountPwMapReview(ctx)),
     );
-  if (setup?.startsWith('express'))
+  if (setup === 'express' || setup === 'express-kurve')
     void import('../review/express-coach-map-review').then((m) =>
       gpuScope(() => m.mountExpressCoachReview(ctx)),
     );
@@ -225,6 +229,7 @@ function mountVehicleReview(ctx: WorldContext) {
 }
 
 function previewEdge(setup: string, coach: boolean, bent: boolean) {
+  if (setup === 'express-spiel-kurve') return 'saw';
   if (setup.startsWith('express')) return 'g0';
   return bent
     ? 'saw'

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ready } from './helpers';
+import { ready, loadScenario } from './helpers';
 test('express Lab retains models and saved positions while opening either side', async ({
   page,
 }) => {
@@ -80,5 +80,36 @@ test('catalogue uses the shared Lab side renderer for all four corridor coaches'
     await expect(canvas).toHaveAttribute('width', '1152');
     await expect(canvas).toHaveAttribute('height', '280');
   }
+  expect(errors).toEqual([]);
+});
+
+test('regular corridor coaches stay selectable through camera rotation', async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await loadScenario(page, 'expressOnTrack');
+  await expect(
+    page.getByRole('button', { name: /02 C4ü 43101/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /02 C4ü 43101/ }).click();
+  for (let i = 0; i < 7; i++)
+    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  const before = await page
+    .getByTestId('world-map')
+    .locator('canvas')
+    .screenshot();
+  for (let i = 0; i < 8; i++)
+    await page
+      .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
+      .click();
+  await expect(
+    page.getByRole('heading', { name: 'C4ü', exact: true }),
+  ).toBeVisible();
+  const after = await page
+    .getByTestId('world-map')
+    .locator('canvas')
+    .screenshot({ path: testInfo.outputPath('runtime-map.png') });
+  expect(after.equals(before)).toBe(false);
   expect(errors).toEqual([]);
 });

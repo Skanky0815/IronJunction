@@ -1,3 +1,4 @@
+import { isExpressVehicle } from './express-coach-vehicle';
 import { isPwPostVehicle, containsPwPost } from './pwpost-vehicle';
 import { isCcVehicle } from './cc-vehicle';
 import { isPwVehicle, containsPw } from './pw-vehicle';
@@ -34,7 +35,7 @@ export function containsVehicle(
   if (isPwPostVehicle(vehicle)) return containsPwPost(pose, point, padding);
   if (isPwVehicle(vehicle)) return containsPw(pose, point, padding);
   if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
-  if (isCompartmentCoach(vehicle) || isCcVehicle(vehicle))
+  if (isSeatedCoach(vehicle))
     return containsCompartmentCoach(pose, point, padding, vehicle.length);
   if (isSmlVehicle(vehicle)) return containsSml(vehicle, pose, point, padding);
   if (isG10Vehicle(vehicle))
@@ -92,8 +93,17 @@ export function isModeledVehicle(vehicle: Vehicle) {
     isSmlVehicle(vehicle) ||
     isG10Vehicle(vehicle) ||
     isOmkVehicle(vehicle) ||
+    isExpressVehicle(vehicle) ||
     isCcVehicle(vehicle) ||
     isCompartmentCoach(vehicle) ||
     isPw3Vehicle(vehicle)
+  );
+}
+
+function isSeatedCoach(vehicle: Vehicle) {
+  return (
+    isCompartmentCoach(vehicle) ||
+    isCcVehicle(vehicle) ||
+    isExpressVehicle(vehicle)
   );
 }

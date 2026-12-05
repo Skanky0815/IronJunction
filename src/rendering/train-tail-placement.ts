@@ -1,3 +1,5 @@
+import { bogieTrackPose } from './cc-track-pose';
+import { isExpressVehicle } from './express-coach-vehicle';
 import { isCcVehicle } from './cc-vehicle';
 import { ccTrackPose } from './cc-track-pose';
 import type { GameState } from '../shared/types';
@@ -20,8 +22,7 @@ export function trainTailPlacements(s: GameState) {
     const end = -v.facing as 1 | -1;
     const poses = vehiclePartPoses(s, v.id).sort((a, b) => a.center - b.center);
     const base = end < 0 ? poses[0] : poses.at(-1)!;
-    const pose =
-      base && isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
+    const pose = tailPose(s, v, base);
     if (!pose) return [];
     return [
       {
@@ -63,4 +64,14 @@ export function mountedTailParts(
       yaw: end < 0 ? Math.PI : 0,
     },
   ];
+}
+
+function tailPose(
+  s: GameState,
+  v: GameState['vehicles'][string],
+  base: ReturnType<typeof vehiclePartPoses>[number] | undefined,
+) {
+  if (!base) return base;
+  if (isExpressVehicle(v)) return { ...base, ...bogieTrackPose(s, v, 6.5) };
+  return isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
 }

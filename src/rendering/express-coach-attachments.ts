@@ -14,7 +14,6 @@ export function expressStudyParts(
   study: ExpressStudy,
   angle: number,
 ) {
-  if (variant === 'b4u') variant = 'ab4u';
   const key = `${variant}/${study}`;
   let parts = cache.get(key);
   if (!parts) {

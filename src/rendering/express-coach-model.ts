@@ -1,3 +1,4 @@
+import { expressLayoutParts } from './express-coach-layout';
 import { expressGangway } from './express-coach-gangway';
 import type { ExpressGangways } from './express-coach-gangway';
 import { expressAnchors } from './express-coach-anchors';
@@ -12,7 +13,6 @@ import { expressRoof } from './express-coach-roof';
 import type { ExpressVariant } from './express-coach-spec';
 const cache = new Map<ExpressVariant, Part[]>();
 export function expressCoachParts(variant: ExpressVariant) {
-  if (variant === 'b4u') return expressCoachParts('ab4u');
   let parts = cache.get(variant);
   if (!parts) {
     parts = [
@@ -28,6 +28,7 @@ export function expressCoachParts(variant: ExpressVariant) {
       ...expressEnds(variant),
       ...expressRoof(variant),
     ];
+    parts = expressLayoutParts(variant, parts);
     cache.set(variant, parts);
   }
   return parts;
@@ -60,7 +61,7 @@ function connectedParts(variant: ExpressVariant, connections: ExpressGangways) {
     if (!p.id.startsWith('express:gangway:')) return p;
     const end = Number(p.id.split(':')[2]);
     return connections[end]
-      ? { ...p, shapes: expressGangway(end, connections[end]) }
+      ? { ...p, shapes: expressGangway(end, connections[end], variant) }
       : p;
   });
 }

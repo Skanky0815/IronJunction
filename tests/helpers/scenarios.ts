@@ -1,3 +1,4 @@
+import { expressGameSetup } from '../../src/review/express-game-setup';
 import { pwPostGameSetup } from '../../src/review/pwpost-game-setup';
 import { personnelGameSetup } from '../../src/review/personnel-game-setup';
 import { g81GameSetup } from '../../src/review/g81-game-setup';
@@ -45,6 +46,8 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  expressOnTrack: expressGameSetup,
+  expressInCurve: () => expressGameSetup(true),
   pwPostOnTrack: pwPostGameSetup,
   passengerPeople: passengerPeopleGameSetup,
   personnelPushed: personnelGameSetup,

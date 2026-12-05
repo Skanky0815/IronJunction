@@ -129,10 +129,7 @@ function clearMeshes(root: Container) {
 
 export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   const root = new Container(),
-    place = new UniformGroup({
-      uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
-      uLift: { value: lift, type: 'f32' },
-    }),
+    place = modelPlacement(lift),
     shaderFor = shaderCache(place);
   const setFaces = (faces: GpuFace[], palette = materials) => {
     clearMeshes(root);
@@ -146,8 +143,18 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
         shader: shaderFor(slots, palette),
       });
   };
+  const placeAt = placementUpdater(place);
+  return {
+    root,
+    setFaces,
+    place: placeAt,
+    roll: (angle: number, x: number, z: number) =>
+      rollModel(place, angle, x, z),
+  };
+}
+function placementUpdater(place: UniformGroup) {
   let placed = '';
-  const placeAt = (x: number, y: number, yaw: number) => {
+  return (x: number, y: number, yaw: number) => {
     const key = `${x}/${y}/${yaw}`;
     if (key === placed) return false;
     placed = key;
@@ -155,5 +162,22 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
     place.update();
     return true;
   };
-  return { root, setFaces, place: placeAt };
+}
+
+function rollModel(place: UniformGroup, angle: number, x: number, z: number) {
+  (place.uniforms.uRoll as Float32Array).set([
+    Math.cos(angle),
+    Math.sin(angle),
+    x,
+    z,
+  ]);
+  place.update();
+}
+
+function modelPlacement(lift: number) {
+  return new UniformGroup({
+    uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
+    uLift: { value: lift, type: 'f32' },
+    uRoll: { value: new Float32Array([1, 0, 0, 0]), type: 'vec4<f32>' },
+  });
 }

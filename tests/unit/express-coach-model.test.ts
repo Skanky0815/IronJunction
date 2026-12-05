@@ -1,3 +1,7 @@
+import {
+  expressLength,
+  expressModelX,
+} from '../../src/rendering/express-coach-layout';
 import { expect, it } from 'vitest';
 import {
   assemblyAnchor,
@@ -30,7 +34,9 @@ it.each(['c4u', 'bc4u', 'ab4u', 'b4u'] as const)(
       const parts = placedExpressCoach(variant, yaw, [-0.12, 0.13]);
       const a = assemblyAnchor(parts, 'express', 'buffer:-1:1')!;
       const b = assemblyAnchor(parts, 'express', 'buffer:1:1')!;
-      expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(E.length);
+      expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(
+        expressLength(variant),
+      );
       for (const end of [-1, 1]) {
         const bogie = `express:bogie:${end}`;
         expect(assemblyAnchor(parts, bogie, 'bolster')!.z).toBe(1.08);
@@ -138,7 +144,7 @@ it.each(['c4u', 'bc4u', 'ab4u', 'b4u'] as const)(
     for (const side of [-1, 1]) {
       const wall = parts.find((p) => p.id === `express:wall:${side}`)!;
       for (const { x, width } of expressWindows(variant)) {
-        const p = point(x, side * E.halfWidth, 2.6);
+        const p = point(expressModelX(variant, x), side * E.halfWidth, 2.6);
         expect(
           wall.shapes.some(
             (s) =>
@@ -158,7 +164,8 @@ it.each(['c4u', 'bc4u', 'ab4u', 'b4u'] as const)(
               s.kind === 'surface' &&
               s.alpha === 0.18 &&
               Math.abs(
-                Math.max(...s.points.map((p) => p.x)) - (x + width / 2),
+                Math.max(...s.points.map((p) => p.x)) -
+                  expressModelX(variant, x + width / 2),
               ) < 1e-8,
           ),
         ).toBe(true);

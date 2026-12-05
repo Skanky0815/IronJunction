@@ -1,3 +1,8 @@
+import {
+  isExpressVehicle,
+  expressVehicleVariant,
+} from './express-coach-vehicle';
+import { placedExpressCoach } from './express-coach-model';
 import { isPwPostVehicle } from './pwpost-vehicle';
 import { placedPwPostParts } from './pwpost-model';
 import { isCcVehicle, ccVehicleVariant } from './cc-vehicle';
@@ -46,6 +51,7 @@ export function vehicleTailAnchors(
 }
 
 export function vehicleTailModelParts(v: Vehicle): PlacedPart[] | null {
+  if (isExpressVehicle(v)) return placedExpressCoach(expressVehicleVariant(v)!);
   if (isCcVehicle(v)) return placedCcParts(ccVehicleVariant(v));
   if (isSmlVehicle(v)) return placedSmlParts(v.brakeCab, 'empty');
   if (isG10Vehicle(v)) return placedG10Parts(v.brakeCab ? 'closed' : 'plain');

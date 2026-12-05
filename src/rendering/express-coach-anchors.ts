@@ -1,9 +1,15 @@
+import { expressModelX } from './express-coach-layout';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressAnchors(variant: ExpressVariant) {
   return Object.fromEntries([
-    ...[-1, 1].flatMap((end) => endAnchors(end)),
+    ...[-1, 1].flatMap((end) =>
+      endAnchors(end).map(([id, p]) => [
+        id,
+        id.startsWith('bogie:') ? p : { ...p, x: expressModelX(variant, p.x) },
+      ]),
+    ),
     ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
   ]);
 }
@@ -39,7 +45,11 @@ export function expressSeatSlots(variant: ExpressVariant) {
     [-1, 1].flatMap((bench) =>
       [-1, 1].map((row) => ({
         id: `seat:${compartment}:${bench}:${row}`,
-        position: point(x + bench * 0.36, row * 1.08, E.floor + 0.475),
+        position: point(
+          expressModelX(variant, x + bench * 0.36),
+          row * 1.08,
+          E.floor + 0.475,
+        ),
         angle: bench > 0 ? Math.PI : 0,
       })),
     ),

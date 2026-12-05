@@ -4,6 +4,9 @@ import { sample } from '../simulation/geometry';
 import { ccDimensions } from './cc-spec';
 import { ccVehicleVariant } from './cc-vehicle';
 export function ccTrackPose(s: GameState, v: Vehicle) {
+  return bogieTrackPose(s, v, ccDimensions(ccVehicleVariant(v)).pivot);
+}
+export function bogieTrackPose(s: GameState, v: Vehicle, pivot: number) {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   const index = c.vehicleIds.indexOf(v.id);
   const offset = c.vehicleIds
@@ -18,10 +21,7 @@ export function ccTrackPose(s: GameState, v: Vehicle) {
       angle: q.angle + (p.direction * v.facing < 0 ? Math.PI : 0),
     };
   };
-  const { front, rear } = pivotSamples(
-    at,
-    ccDimensions(ccVehicleVariant(v)).pivot,
-  );
+  const { front, rear } = pivotSamples(at, pivot);
   return {
     x: (front.x + rear.x) / 2,
     y: (front.y + rear.y) / 2,

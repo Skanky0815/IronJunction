@@ -1,0 +1,45 @@
+import { expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand } from '../../src/simulation/engine';
+import { book, upkeepRate } from '../../src/simulation/ledger';
+import { offerFor } from '../../src/simulation/procurement';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
+import { validateSave } from '../../src/persistence/save';
+it.each([
+  ['ab4u', 46200, 14],
+  ['b4u', 46200, 14],
+  ['bc4u', 44000, 13],
+  ['c4u', 44000, 13],
+] as const)(
+  'purchases, delivers and restores %s with matching costs and dimensions',
+  (key, price, upkeep) => {
+    const s = createWorld(),
+      spec = wagonClasses.find((c) => c.key === key)!;
+    book(s, 'Fracht', 200000, 'Testguthaben');
+    expect(offerFor(spec.model)).toMatchObject({
+      price,
+      upkeep,
+      kind: 'coach',
+    });
+    applyCommand(s, { type: 'buyVehicle', model: spec.model });
+    expect(s.ledger.balance).toBe(225000 - price);
+    expect(validateSave(structuredClone(s))).toEqual(s);
+    const previous = upkeepRate(s);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.consists.find((c) => c.id === 'uebergabe')!.vehicleIds).toContain(
+      'kauf-1',
+    );
+    expect(s.vehicles['kauf-1']).toMatchObject({
+      model: spec.model,
+      length: spec.length,
+      weight: spec.weight,
+      load: 0,
+      owner: 'Rail & Freight',
+      purchaseCost: price,
+      operatingCost: upkeep,
+    });
+    expect(upkeepRate(s) - previous).toBe(upkeep);
+    expect(s.orders.some((o) => o.vehicleId === 'kauf-1')).toBe(false);
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  },
+);

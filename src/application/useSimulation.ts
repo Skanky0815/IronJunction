@@ -79,10 +79,9 @@ function loadPreview(
 }
 
 function gamePreview(setup: string | null) {
-  if (['cc', 'cc-kurve'].includes(setup ?? ''))
-    return import('../review/cc-game-setup').then((m) =>
-      m.ccGameSetup(setup === 'cc-kurve'),
-    );
+  const corridor = corridorPreview(setup);
+  if (corridor) return corridor;
+  if (['cc', 'cc-kurve'].includes(setup ?? '')) return ccPreview(setup);
   const locomotive = locomotivePreview(setup);
   if (locomotive) return locomotive;
   return ['omk', 'omk-kurve'].includes(setup ?? '')
@@ -133,4 +132,18 @@ function locomotivePreview(setup: string | null) {
       m.t11GameSetup(setup === 't11-kurve'),
     );
   return null;
+}
+
+function corridorPreview(setup: string | null) {
+  return setup?.startsWith('express-spiel')
+    ? import('../review/express-game-setup').then((m) =>
+        m.expressGameSetup(setup.endsWith('kurve')),
+      )
+    : null;
+}
+
+function ccPreview(setup: string | null) {
+  return import('../review/cc-game-setup').then((m) =>
+    m.ccGameSetup(setup === 'cc-kurve'),
+  );
 }

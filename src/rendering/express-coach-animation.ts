@@ -24,6 +24,7 @@ type Entry = {
   gpu: boolean;
   key: string;
   study: ExpressStudy;
+  articulated: boolean;
 };
 const entries = new WeakMap<Container, Entry>();
 export function createAnimatedExpress(
@@ -33,21 +34,21 @@ export function createAnimatedExpress(
   sideView = false,
   bogies = [0, 0],
   study: ExpressStudy = 'none',
+  articulated = false,
 ) {
   const object = new Container({ label: `vehicle:express:${variant}` });
-  const gpu = gpuActive() && !sideView,
-    palette = pwPostPalette(materials);
   const drawing = new Graphics({ label: 'express-moving-doors' });
   const e: Entry = {
     drawing,
-    palette,
+    palette: pwPostPalette(materials),
     variant,
     angle,
     sideView,
     bogies,
-    gpu,
+    gpu: gpuActive() && !sideView,
     key: '',
     study,
+    articulated,
   };
   addStaticBody(object, e);
   object.addChild(drawing);
@@ -65,7 +66,7 @@ export function updateExpressMotion(object: Container, motion: ExpressMotion) {
     ? placedExpressDoors(e.variant, e.angle, door, motion.side)
     : studyParts(e, door, motion.side);
   e.drawing.clear();
-  paintExpressLayer(e.drawing, parts, e.palette, e.sideView);
+  paintExpressLayer(e.drawing, parts, e.palette, e.sideView, e.variant);
   if (!e.gpu && e.key) e.drawing.updateCacheTexture();
   e.key = key;
   return true;
@@ -74,7 +75,11 @@ export function updateExpressMotion(object: Container, motion: ExpressMotion) {
 function studyParts(e: Entry, door: number, side: number) {
   return [
     ...placedExpressCoach(e.variant, e.angle, e.bogies, door, side).filter(
-      (p) => expressStudyVisible(p, e.study),
+      (p) =>
+        expressStudyVisible(p, e.study) &&
+        (!e.articulated ||
+          (!p.id.startsWith('express:bogie:') &&
+            !p.id.startsWith('express:gangway:'))),
     ),
     ...expressStudyParts(e.variant, e.study, e.angle),
   ];

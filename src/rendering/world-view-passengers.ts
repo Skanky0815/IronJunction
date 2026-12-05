@@ -1,3 +1,8 @@
+import {
+  isExpressVehicle,
+  expressVehicleVariant,
+} from './express-coach-vehicle';
+import { expressPassengerParts } from './express-coach-passengers';
 import type { Container } from 'pixi.js';
 import type { FrameDraw } from './world-view-overlays';
 import type { DisplayPool } from './display-pool';
@@ -25,10 +30,12 @@ export function drawWorldPassengers(
   let count = 0;
   for (const pose of poses) {
     const v = frame.s.vehicles[pose.id];
-    if (pose.offstage || (!isCompartmentCoach(v) && !isCcVehicle(v))) continue;
-    const guests = isCcVehicle(v)
-      ? ccPassengerCount(v)
-      : coachPassengerCount(v);
+    if (
+      pose.offstage ||
+      (!isCompartmentCoach(v) && !isCcVehicle(v) && !isExpressVehicle(v))
+    )
+      continue;
+    const guests = passengerCount(v);
     count += guests;
     const angle = gpuActive() ? 0 : pose.angle;
     const object = pool.take(
@@ -65,11 +72,19 @@ function coachDrawing(
 ) {
   return gpuLift(RAIL_LEVEL, () =>
     personnelDrawing(
-      isCcVehicle(v)
-        ? ccPassengerParts(ccVehicleVariant(v), guests, v.id)
-        : coachPassengerParts(v.length, guests, v.id),
+      isExpressVehicle(v)
+        ? expressPassengerParts(expressVehicleVariant(v)!, guests)
+        : isCcVehicle(v)
+          ? ccPassengerParts(ccVehicleVariant(v), guests, v.id)
+          : coachPassengerParts(v.length, guests, v.id),
       angle,
       v.id,
     ),
   );
+}
+
+function passengerCount(v: FrameDraw['s']['vehicles'][string]) {
+  return isCcVehicle(v) || isExpressVehicle(v)
+    ? ccPassengerCount(v)
+    : coachPassengerCount(v);
 }
