@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
 
@@ -180,7 +180,9 @@ describe('Handbuch', () => {
 
   it('opens on first start and can be turned off for later starts', () => {
     window.localStorage.removeItem('ironjunction.handbookOnStart');
-    renderShell();
+    const game = renderShell();
+    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+    act(() => game.latest.ctx!.ui.panels.openStartHandbook());
     const dialog = screen.getByRole('dialog', { name: 'Handbuch' });
     expect(dialog.textContent).toContain('So startest du');
     fireEvent.click(
