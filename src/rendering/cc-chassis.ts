@@ -3,21 +3,14 @@ import { point } from './modular/assembly';
 import { endFittings } from './goods-wagon-frame';
 import { COACH_CAB } from './compartment-coach-spec';
 import { coachGasTanks } from './compartment-coach-gas-tanks';
-import { ccPart, ccCells, CC } from './cc-spec';
+import { ccPart, ccCells, ccDimensions } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 
 export function ccChassis(variant: CcVariant) {
+  const spec = ccDimensions(variant),
+    extra = spec.extension;
   return [
-    ccPart('frame', [
-      box(-8.55, -1.32, 1.2, 17.1, 2.64, 0.1, 0x464e3f),
-      ...[-1, 1].map((s) =>
-        box(-8.65, s * 1.15 - 0.07, 1.0, 17.3, 0.14, 0.24, 0x30392f),
-      ),
-      ...[-8.5, -6.15, -3, 0, 3, 6.15, 8.5].map((x) =>
-        box(x - 0.045, -1.3, 1.02, 0.09, 2.6, 0.18, 0x454c3f),
-      ),
-      ...[-1, 1].flatMap((s) => truss(s)),
-    ]),
+    ccFrame(extra),
     ...coachGasTanks().map((p) => ({
       ...p,
       parent: 'cc',
@@ -27,20 +20,50 @@ export function ccChassis(variant: CcVariant) {
       ccPart(
         'end:' + end,
         endFittings(end, false, false),
-        point(end * (CC.length / 2 - 0.65)),
+        point(end * (spec.length / 2 - 0.65)),
       ),
     ),
     ...[-1, 1].map((s) =>
-      ccPart('running-board:' + s, boards(s, ccCells(variant))),
+      ccPart('running-board:' + s, boards(s, ccCells(variant), extra)),
     ),
   ];
 }
-function truss(side: number) {
+
+function ccFrame(extra: number) {
+  return ccPart('frame', [
+    box(-8.55 - extra, -1.32, 1.2, 17.1 + extra * 2, 2.64, 0.1, 0x464e3f),
+    ...[-1, 1].map((s) =>
+      box(
+        -8.65 - extra,
+        s * 1.15 - 0.07,
+        1.0,
+        17.3 + extra * 2,
+        0.14,
+        0.24,
+        0x30392f,
+      ),
+    ),
+    ...[-8.5, -6.15, -3, 0, 3, 6.15, 8.5].map((x) =>
+      box(
+        x + Math.sign(x) * extra - 0.045,
+        -1.3,
+        1.02,
+        0.09,
+        2.6,
+        0.18,
+        0x454c3f,
+      ),
+    ),
+    ...[-1, 1].flatMap((s) => truss(s, extra)),
+  ]);
+}
+
+function truss(side: number, extra: number) {
   const p = [
-    point(-6.15, side * 0.94, 1.05),
+    point(-6.15 - extra, side * 0.94, 1.05),
     point(-3.3, side * 0.94, 0.62),
     point(3.3, side * 0.94, 0.62),
-    point(6.15, side * 0.94, 1.05),
+    point(6.15 + extra, side * 0.94, 1.05),
   ];
   return [
     ...p.slice(1).map((b, i) => tube(p[i], b, 0.035, 0x343c32)),
@@ -54,11 +77,33 @@ function truss(side: number) {
     ),
   ];
 }
-function boards(side: number, cells: CcCell[]) {
+function boards(side: number, cells: CcCell[], extra: number) {
   return [
-    box(-8.82, side * 1.55 - 0.15, 0.88, 17.64, 0.3, 0.065, 0x252a27),
     box(
-      COACH_CAB.doorStart + CC.cabShift - 0.1,
+      -8.82 - extra,
+      side * 1.55 - 0.15,
+      0.88,
+      17.64 + extra * 2,
+      0.3,
+      0.065,
+      0x252a27,
+    ),
+    ...upperSteps(side, cells, extra),
+    ...Array.from({ length: 17 }, (_, i) =>
+      tube(
+        point(-8.4 + i * 1.05, side * 1.15, 1.2),
+        point(-8.4 + i * 1.05, side * 1.62, 0.87),
+        0.022,
+        0x252a27,
+      ),
+    ),
+  ];
+}
+
+function upperSteps(side: number, cells: CcCell[], extra: number) {
+  return [
+    box(
+      COACH_CAB.doorStart + 3.3 + extra - 0.1,
       side * 1.43 - 0.11,
       1.13,
       0.7,
@@ -71,13 +116,5 @@ function boards(side: number, cells: CcCell[]) {
       .map((c) =>
         box(c.x - 0.34, side * 1.43 - 0.11, 1.13, 0.68, 0.22, 0.05, 0x252a27),
       ),
-    ...Array.from({ length: 17 }, (_, i) =>
-      tube(
-        point(-8.4 + i * 1.05, side * 1.15, 1.2),
-        point(-8.4 + i * 1.05, side * 1.62, 0.87),
-        0.022,
-        0x252a27,
-      ),
-    ),
   ];
 }

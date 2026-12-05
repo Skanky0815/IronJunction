@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import type { WagonClass } from '../../simulation/wagon-classes';
 
 const SCALE = 10;
@@ -157,7 +157,7 @@ export function WagonSide({ c, cab }: { c: WagonClass; cab: boolean }) {
     >
       <line x1={0} x2={w + 20} y1={RAIL} y2={RAIL} stroke="#77736a" />
       {frame(side)}
-      {bodies[c.shape](side)}
+      {Children.toArray(bodies[c.shape](side))}
       {cab && brakeCab()}
       {wheels(side)}
     </svg>

@@ -17,6 +17,7 @@ export function CcPortrait({ vehicle }: { vehicle: Pick<Vehicle, 'model'> }) {
           .filter((c) => !c.abort)
           .map((c) => [c.class, c.x, 2.01]),
         () => setFailed(true),
+        20,
       ),
     [variant],
   );

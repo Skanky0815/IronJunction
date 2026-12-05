@@ -1,3 +1,4 @@
+import { coachAxleBase } from './compartment-coach-length';
 import { gpuActive } from './gpu/gpu-routing';
 import { detailFaces } from './gpu/gpu-details';
 import { paintAssemblyFaces } from './modular/drawing';
@@ -131,7 +132,7 @@ function paintDoors(m: Moving, motion: CoachMotion) {
 
 function paintSpokes(m: Moving, phase: number) {
   if (gpuActive() && !m.side) {
-    const axle = (3.5 * m.length) / 12;
+    const axle = coachAxleBase(m.variant, m.length) / 2;
     const part = spokePart([-axle, 0, axle], phase, 0);
     paintAssemblyFaces(m.spokes, detailFaces([part], m.angle, 0.006), {});
   } else

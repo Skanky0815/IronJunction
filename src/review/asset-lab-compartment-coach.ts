@@ -115,5 +115,5 @@ export function describeCompartmentCoach() {
     'Abteilwagen · gemeinsamer Baukasten · Längen nach Fahrzeugkatalog · 3 Achsen · Oberlichtdach';
   document.querySelector('footer')!.textContent = coachCurveSetup()
     ? 'K01 B3 · K02 C3 · K03 D3 · K04 AB3 · K05 BC3. Alle fünf Varianten in beiden Ausrichtungen vom geraden Gleis in den Bogen. Animationsregler: Radlauf oder Türen je Wagenseite; reine Lab-Vorschau.'
-    : 'A C3 braun · B B3 grün · C D3 grau · D AB3 grün mit Zierlinien · E BC3 grün/braun. 01 schräg · 02 Seite. Gemeinsame Form als Spielvereinfachung; noch keine Bauartvermessung. Animationsregler: Radlauf oder Türen je Wagenseite. Animationen vorerst nur im Lab.';
+    : 'A C3 braun · B B3 grün · C D3 grau · D AB3 grün mit Zierlinien · E BC3 grün/braun. 01 schräg · 02 Seite. Längen und Achsstände nach den zugeordneten Baumustern I 18, I 11a, Ib 11, I 5a und I 14. Fensteraufteilung vereinfacht; B3 ohne Abort. Animationsregler: Radlauf oder Türen je Wagenseite.';
 }

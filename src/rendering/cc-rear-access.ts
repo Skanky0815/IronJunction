@@ -1,9 +1,10 @@
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
-import { ccPart, CC } from './cc-spec';
+import { ccPart, ccDimensions } from './cc-spec';
 
-export function ccRearAccess() {
-  const x = -CC.halfBody,
+import type { CcVariant } from './cc-spec';
+export function ccRearAccess(variant: CcVariant = 'cc') {
+  const x = -ccDimensions(variant).halfBody,
     black = 0x252a27;
   return ccPart('rear-access', [
     box(x - 0.34, -0.58, 1.76, 0.36, 1.16, 0.06, black),

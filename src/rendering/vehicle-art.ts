@@ -28,7 +28,7 @@ export function loadVehicleArtwork(): Promise<VehicleArtwork | null> {
       g8: new URL('./assets/g8-top@0.647x.webp', import.meta.url).href,
       t11: new URL('./assets/t11-top@0.422x.webp', import.meta.url).href,
       b3: new URL('./assets/b3-top@0.421x.webp', import.meta.url).href,
-      c3: new URL('./assets/c3-top@0.423x.webp', import.meta.url).href,
+      c3: new URL('./assets/c3-top@0.398x.webp', import.meta.url).href,
       d3: new URL('./assets/d3-top@0.422x.webp', import.meta.url).href,
       t3: new URL('./assets/t3-top@0.391x.webp', import.meta.url).href,
       open: new URL('./assets/open-top@0.32x.webp', import.meta.url).href,

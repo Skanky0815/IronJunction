@@ -34,7 +34,7 @@ function compartment(variant: CoachLivery, side: number, i: number) {
     ...[-0.41, 0.4, 1.39].map((dx) =>
       box(x + dx, y, 2.09, 0.07, 0.09, 0.94, color, 'coachPaint'),
     ),
-    ...compartmentWindows(x, side, i, color),
+    ...compartmentWindows(x, side, i, color, variant),
     ...doorFrame(x, side),
     ...[x - 0.4, x + 1.4].map((sx) =>
       box(sx, side * 1.458 - 0.012, 1.46, 0.024, 0.024, 1.88, 0x343e31),
@@ -85,12 +85,18 @@ function doorLining(x: number, side: number) {
   ];
 }
 
-function compartmentWindows(x: number, side: number, i: number, color: number) {
-  if (i === 1) return abortWindow(x, side, color);
+function compartmentWindows(
+  x: number,
+  side: number,
+  i: number,
+  color: number,
+  variant: CoachLivery,
+) {
+  if (i === 1 && variant !== 'b3') return abortWindow(x, side, color);
   const y = side * 1.4 - 0.045;
   return [
     box(x + 0.4, y, 2.09, 0.05, 0.09, 0.94, color, 'coachPaint'),
-    ...coachWindow(x + 0.45, side, 0.28, i === 1),
+    ...coachWindow(x + 0.45, side, 0.28, false),
     box(
       x + 0.73,
       y,
@@ -101,7 +107,7 @@ function compartmentWindows(x: number, side: number, i: number, color: number) {
       color,
       'coachPaint',
     ),
-    ...(i === 4 ? [] : coachWindow(x + 1.12, side, 0.28, i === 1)),
+    ...(i === 4 ? [] : coachWindow(x + 1.12, side, 0.28, false)),
   ];
 }
 function coachRearPanel(variant: CoachLivery, side: number) {

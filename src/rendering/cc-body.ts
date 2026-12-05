@@ -4,17 +4,26 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { ccWindow } from './cc-window';
 import { ccDoor } from './cc-doors';
-import { ccPart, ccCells, ccColor } from './cc-spec';
+import { ccPart, ccCells, ccColor, ccDimensions } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 
 export function ccBody(variant: CcVariant) {
-  const cells = ccCells(variant);
+  const cells = ccCells(variant),
+    extra = ccDimensions(variant).extension;
   return [-1, 1].flatMap((side) => [
     ccPart('sill:' + side, [
-      box(-8.55, side * 1.4 - 0.045, 1.3, 17.1, 0.09, 0.17, 0x303d32),
+      box(
+        -8.55 - extra,
+        side * 1.4 - 0.045,
+        1.3,
+        17.1 + extra * 2,
+        0.09,
+        0.17,
+        0x303d32,
+      ),
     ]),
-    ...bodyEnds(cells, side),
-    ccHandrails(cells, side),
+    ...bodyEnds(cells, side, extra),
+    ccHandrails(cells, side, extra),
     ...abortSeparators(cells, side, variant),
     ...cells.flatMap((cell) => [
       cellWall(cell, side),
@@ -108,18 +117,24 @@ function lowerPanels(c: CcCell, side: number) {
   );
 }
 
-function bodyEnds(cells: CcCell[], side: number) {
+function bodyEnds(cells: CcCell[], side: number, extra: number) {
   const first = cells[0],
     last = cells.at(-1)!;
   return [
-    endPanel('rear', side, -8.55, first.start + 8.55, first.class),
-    ...(7.74 - last.start - last.width > 1e-6
+    endPanel(
+      'rear',
+      side,
+      -8.55 - extra,
+      first.start + 8.55 + extra,
+      first.class,
+    ),
+    ...(7.74 + extra - last.start - last.width > 1e-6
       ? [
           endPanel(
             'front',
             side,
             last.start + last.width,
-            7.74 - last.start - last.width,
+            7.74 + extra - last.start - last.width,
             last.class,
           ),
         ]

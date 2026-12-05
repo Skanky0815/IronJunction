@@ -3,13 +3,13 @@ import { tube } from './platform-primitives';
 import { ccPart } from './cc-spec';
 import type { CcCell } from './cc-spec';
 
-export function ccHandrails(cells: CcCell[], side: number) {
+export function ccHandrails(cells: CcCell[], side: number, extra = 0) {
   const doors = cells.filter((c) => !c.abort);
   const spans = [
-    [-8.49, doors[0].x - 0.425],
+    [-8.49 - extra, doors[0].x - 0.425],
     ...doors.map((c, i) => [
       c.x + 0.425,
-      doors[i + 1] ? doors[i + 1].x - 0.425 : 7.7,
+      doors[i + 1] ? doors[i + 1].x - 0.425 : 7.7 + extra,
     ]),
   ];
   return ccPart(

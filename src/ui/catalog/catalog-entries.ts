@@ -18,6 +18,7 @@ export type CatalogEntry = {
   facts: Fact[];
   variants?: { label: string; facts: Fact[]; brakeCab?: boolean }[];
   info: string;
+  members?: CatalogEntry[];
 };
 
 export type Fact = [string, string];

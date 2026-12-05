@@ -13,7 +13,7 @@ import { paintCoachLayer } from './compartment-coach-paint';
 import { coachPalette } from './compartment-coach-drawing';
 import { placedCcParts } from './cc-model';
 import { addCcLettering } from './cc-lettering';
-import { CC } from './cc-spec';
+import { ccDimensions } from './cc-spec';
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import type { ccTrackPose } from './cc-track-pose';
 import type { CcVariant } from './cc-spec';
@@ -84,16 +84,12 @@ export function placeCcTrackBogies(
     });
   for (const name of ['front', 'rear'] as const) {
     const p = pose[name],
-      pivot = name === 'front' ? CC.pivot : -CC.pivot;
+      pivot =
+        name === 'front'
+          ? ccDimensions(d.variant).pivot
+          : -ccDimensions(d.variant).pivot;
     const angle = gpu ? p.angle : d.angle;
-    if (gpu) {
-      gpuModelOf(d[name])?.place(0, 0, p.angle);
-      gpuModelOf(d[name === 'front' ? 'frontSpokes' : 'rearSpokes'])?.place(
-        0,
-        0,
-        p.angle,
-      );
-    }
+    if (gpu) turnBogie(d, name, p.angle);
     d[name].position.set(
       p.x - pose.x - Math.cos(angle) * pivot,
       p.y - pose.y - Math.sin(angle) * pivot,
@@ -143,8 +139,8 @@ function paintWheels(d: Drawing, bogieOnly: boolean) {
       for (const p of parts)
         p.position = {
           ...p.position,
-          x: p.position.x - Math.cos(d.angle) * CC.pivot,
-          y: p.position.y - Math.sin(d.angle) * CC.pivot,
+          x: p.position.x - Math.cos(d.angle) * ccDimensions(d.variant).pivot,
+          y: p.position.y - Math.sin(d.angle) * ccDimensions(d.variant).pivot,
         };
     paintCoachLayer(layer, parts, d.palette, d.side);
   }
@@ -189,8 +185,17 @@ function paintBogie(d: Drawing, name: 'front' | 'rear', bogieOnly: boolean) {
     for (const p of group)
       p.position = {
         ...p.position,
-        x: p.position.x - Math.cos(d.angle) * CC.pivot,
-        y: p.position.y - Math.sin(d.angle) * CC.pivot,
+        x: p.position.x - Math.cos(d.angle) * ccDimensions(d.variant).pivot,
+        y: p.position.y - Math.sin(d.angle) * ccDimensions(d.variant).pivot,
       };
   paintCoachLayer(layer, group, d.palette, d.side);
+}
+
+function turnBogie(d: Drawing, name: 'front' | 'rear', angle: number) {
+  gpuModelOf(d[name])?.place(0, 0, angle);
+  gpuModelOf(d[name === 'front' ? 'frontSpokes' : 'rearSpokes'])?.place(
+    0,
+    0,
+    angle,
+  );
 }

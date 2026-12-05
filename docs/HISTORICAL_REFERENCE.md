@@ -98,7 +98,7 @@ Festlegung für das Spiel:
 
 Die [Stacja Muzeum: OKi1-28 / preußische T11](https://stacjamuzeum.pl/tabor/lokomotywa-parowa-oki1-28-2/) nennt 1903–1910, 1’C, 80 km/h, 62,6 t und 11,190 m sowie 7,4 m³ Wasser und 2,5 t Kohle. Diese Eckdaten dienen der T11. Leistung 500 kW und Zugkraft 110 kN sind vereinfachte Spielparameter.
 
-Die drei grünen Abteilwagen orientieren sich allgemein an [preußischen Abteilwagen der Bauarten 1905 bei Zander-Heba](https://zander-heba.de/Eisenbahnwagen/Preussen/Personenwagen/Abteilwagen/Abteilwagen-Bauarten-1905). 12 m Länge, 17 t Leermasse und 3 t Reisende sind stilisierte Spielwerte, keine Rekonstruktion einer konkreten Zeichnung. Die Standorte der rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Karte, Testgleis und Handbuch verwenden denselben runden Baustein mit gewölbtem Kopf. Maße, Quellenvergleich und gestalterische Vereinfachungen stehen unter [Grenzzeichen](art/GRENZZEICHEN.md). Die mechanische Sicherungslogik bleibt vereinfacht; kein vollständig rekonstruiertes Regelwerk von 1920.
+Die Abteilwagen verwenden die im Abschnitt „Baumuster und Maße der Abteilwagen“ zugeordneten Vorbildlängen und Achsstände. Massen, Ladungsmenge und einzelne Kastenteilungen bleiben dokumentierte Spielvereinfachungen. Die Standorte der rot-weißen Grenzzeichen werden aus der spielinternen Lichtraumtrennung abgeleitet. Karte, Testgleis und Handbuch verwenden denselben runden Baustein mit gewölbtem Kopf. Maße, Quellenvergleich und gestalterische Vereinfachungen stehen unter [Grenzzeichen](art/GRENZZEICHEN.md). Die mechanische Sicherungslogik bleibt vereinfacht; kein vollständig rekonstruiertes Regelwerk von 1920.
 
 ## EKW und DKW 49-190-1:9 (Studie, #155)
 
@@ -264,7 +264,7 @@ Quellen: Röll Bd. VIII, „Personenwagen“ S. 17–33 und 61 f., „Postbeför
 - Ab 1883/84 baute Preußen dreiachsige Abteilwagen nach Normalien; zwei- und dreiachsige Wagen liefen um 1912 nur noch in Personenzügen und auf Nebenbahnen, Schnellzüge führten Drehgestellwagen (Röll Bd. VIII S. 21 f., **belegt**). D-Züge ab 1892, Eilzüge ab 1907 (**belegt**).
 - Klassenfarben: I gelb, später grün mit gelber Umrandung; II grün; III braun; IV grau; Packwagen braun (**wahrscheinlich**). Die IV. Klasse bestand in Preußen von 1852 bis 1928 (**belegt**).
 - Bahnpostwagen gehörten der Reichspost; die Bahn beförderte und rangierte sie unentgeltlich (**belegt**). Für Nebenbahnen gab es bahneigene Gepäck-/Postwagen (Röll Bd. V S. 305, **belegt**).
-- Die meisten Maße und Massen stammen aus dem MIST4-Vortrag (**wahrscheinlich**). Ohne Beleg: Masse des AB3, Sitzplätze des B3 und alle Zahlen des Bahnpostwagens (**Annahme**). Die drei Wagen des Spiel-Personenzugs behalten ihre einheitlichen 12 m und 17 t; das Vorbild des C3 hat 11,3 m und 16,9 t. Die fünf dreiachsigen Abteilwagen verwenden einen gemeinsamen modularen Formbaukasten nach Nutzerfotos von Modellbahnwagen; unterschiedliche historische Kastenteilungen werden damit bewusst vereinfacht. AB3 und BC3 behalten ihre Kataloglängen von 11,6 beziehungsweise 11,8 m. Aufbau, Anker und Anschriften werden längs angepasst, Radsätze bleiben unverzerrt. Bremserhaus, Oberlicht, Gasbehälter und Ausstattung folgen dem Fotovergleich ohne vermessene Musterzeichnung; Einzelheiten und Quellenabgrenzung stehen in [ABTEILWAGEN_BAUKASTEN.md](art/ABTEILWAGEN_BAUKASTEN.md).
+- Abteilwagenlängen und Laufwerksmaße folgen den zugeordneten Baumustern im Abschnitt „Baumuster und Maße der Abteilwagen“. Die gemeinsamen Formbaukästen vereinfachen historische Fenster-, Tür- und Abortteilungen; die Leermassen bleiben gekennzeichnete Annahmen. Einzelheiten des Baukastens stehen in [ABTEILWAGEN_BAUKASTEN.md](art/ABTEILWAGEN_BAUKASTEN.md).
 
 ## Lokomotivgattungen 1880–1920 (#15)
 
@@ -393,3 +393,40 @@ Die drei Nutzerbilder ergänzen den Formvergleich. Eine Aufnahme ist als Brawa 4
 ## PwPost-Formvorlage Erfurt 2678
 
 Für #132 wurde vom Nutzer die Form des Postwagens Erfurt 2678 als Grafikvorlage gewählt. [Osterthun](https://www.osterthun.com/0Laenderbahnen/Postwagen/2ax.post.preus.htm) listet ihn als Fleischmann 5811/4881, Post (b/8,5), und führt kombinierte Pw Posti Pr 84 getrennt. Die Modellreferenz belegt damit keine konkrete 11,85-m-PwPost-Bauart. Der Entwurf behält die vorhandenen Spielmaße und dokumentiert Achsstand, Höhen und Formübertragung als Annahmen im [Quellen- und Bauteilblatt](art/PWPOST_BAUKASTEN.md). Keine neue Vorbildvermessung, keine Übernahme fremder Bildtexturen und keine Änderung der Fahrzeugdaten. Recherche: 05.12.2026.
+
+### Baumuster und Maße der Abteilwagen
+
+`shared/coach-templates.ts` ordnet die spielbaren Abteilwagen festen Baumustern zu. Fahrzeugkatalog, Wagenbau, Animationen und Simulation lesen dieselben Längen und Laufwerksmaße. Alle Maße sind Meter, die Länge jeweils über Puffer.
+
+| Spielgattung | Baumuster                                 | Baujahr ab |   LüP | Äußerer Achsstand |
+| ------------ | ----------------------------------------- | ---------: | ----: | ----------------: |
+| AB3          | AB3 Pr 89, I 5a                           |       1889 | 11,60 |              6,50 |
+| B3           | I 11a, Vorortwagen                        |       1896 | 12,20 |              6,50 |
+| BC3          | I 14, Ausführung mit Vereinslenkachsen    |       1891 | 12,20 |              7,50 |
+| C3           | C3 Pr 91, I 18, Ausführung mit Lenkachsen |       1891 | 11,30 |              7,00 |
+| D3           | D3 Pr 04, Ib 11                           |       1904 | 12,20 |              7,50 |
+
+Die Normalienübersicht zu AB3 I 5a steht in der [Bauartentabelle](https://de.wikipedia.org/wiki/Abteilwagen#Übersicht_über_die_preußischen_Zwei-_und_Dreiachser). Für B3 I 11a und BC3 I 14 dient die [Zusammenstellung der preußischen Reisezugwagen, S. 1113 / PDF-Seite 66](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=66) als Maßquelle; sie unterscheidet beim BC3 feste Achsen und Vereinslenkachsen. Die 1896 eingeführte B3-Ausführung besitzt fünf Abteile und keinen Abort; das matte Abortfenster entfällt deshalb auch im Modell. Für den C3 belegt der [VVM am Original nach I 18/I 19](https://www.vvm-museumsbahn.de/fz/C2/C230C391/c3pr91.html?env=vv) 11,30 m und 7 m Achsstand. Für den D3 nennt der [VVM, Ib 11](https://vvm-museumsbahn.de/?id=vv-C234) 12,20 m, 7,50 m, 26 Sitzplätze und zwei Aborte.
+
+Die Vierachser verwenden gemeinsam die Serie D.I.21 (ABB / AB4), D.I.22 (ABCC / ABC4) und D.I.23 (CC): 18,55 m LüP, 12,25 m Drehzapfenabstand und 2,50 m Drehgestellachsstand. Der [VVM mit erhaltenem C4 Pr 02](https://vvm-museumsbahn.de/?id=vv-C221) nennt die einheitliche Serienlänge und die Laufwerksmaße. Die zuvor aus einer H0-Produktangabe hochgerechneten 19,58 m für AB4 sind verworfen; Modellmaße sind kein Nachweis der Originalmaße. Es werden keine Baujahre oder Maße der älteren 17,88-/18,15-/18,20-m-Serien mit dieser Serie vermischt.
+
+Die äußere AB4-Gestaltung orientiert sich am [BRAWA-Modell 45261, Essen 411](https://www.brawa.de/fanwelt/online-museum/h0-museum/personenwagen-h0/45261-abteilwagen-ab4-kpev). Sieben Türen, die Form der Abteile und das Dach bleiben eine grafische Vereinfachung nach Modellreferenz. Auch die gemeinsame fünfteilige Kastengliederung der Dreiachser sowie die Abortanordnung beim CC sind keine exakten Musterblattrekonstruktionen. Insbesondere D3-Großräume und C3-Abteilteilung sind vereinfacht. Der Vierachser CC zeigt zwei statt fünf getrennt dargestellter Abortfelder. Diese Grenzen ändern nicht die jetzt belegten Längen und Achsabstände. Massen bleiben Spielannahmen; BC3-Sitzplätze, B3-Sitzplätze und D3-Stehplätze bleiben ausdrücklich Annahmen.
+
+Länge und Achsstand werden getrennt abgebildet: Wagenkasten, Türen, Ladung, Anschriften und Anker folgen der Längenabbildung; die drei Radsätze, ihre Befestigungen und die animierten Speichen folgen dem Achsstand ohne veränderten Raddurchmesser. Beide Wagenorientierungen verwenden denselben Stand. Die geänderten Bestandsmaße verlangen Spielstandformat 53 ohne Migration; Modellkennungen bleiben erhalten.
+
+### Katalogfamilie der vierachsigen Durchgangswagen
+
+`shared/corridor-coach-templates.ts` definiert die vier Bauarten der eigenen Katalogfamilie. Die Schlüssel `ab4u`, `b4u`, `bc4u`, `c4u` sowie die Modellkennungen aus Gattungszeichen und Name sind die Anbindungsstellen für eigenständige 3D-Modelle. Die vorhandene Kennung des AB4ü bleibt erhalten. Die drei weiteren Typen werden zunächst ausschließlich im Katalog geführt; sie ergänzen keine Kaufangebote oder Zugreihungen. Die gemeinsame prozedurale Platzhalterdarstellung ist kein Vorbildmodell.
+
+| Schlüssel | Gewählte Bauart           | Klasse   | Seit wann |      LüP | Belegstatus                  |
+| --------- | ------------------------- | -------- | --------: | -------: | ---------------------------- |
+| ab4u      | AB4ü Pr 09a, I.a.2a       | I./II.   |      1909 |  19,95 m | Länge nach Musterzeichnung   |
+| b4u       | B4ü Pr 20, eiserne Bauart | II.      |      1920 |  20,40 m | Länge als Arbeitsannahme     |
+| bc4u      | BC4ü Pr 09, I.a.5b        | II./III. |      1909 | 19,775 m | Länge nach Bauartenvergleich |
+| c4u       | C4ü Pr 08, I.a.6a         | III.     |      1908 | 19,775 m | Länge nach Musterzeichnung   |
+
+[Zander-Heba, Schnellzugwagen](https://zander-heba.de/epages/17786094.sf/de_DE/?ObjectPath=/Shops/17786094/Categories/Personenwagen/Schnellzugwagen) nennt für I.a.2a 19 950 mm. [Die Übersicht zu III.-Klasse-Wagen](https://zander-heba.de/epages/17786094.sf/de_DE/?ObjectPath=/Shops/17786094/Categories/Preussische_Musterzeichnungen/Personenwagen/Gruppe_Ia_Durchgangwagen_vier_und_sechsachsig/Durchgangwagen_3_Klasse) trennt I.a.6 mit 19,390 m, I.a.6a mit 19,775 m und I.a.6b mit 20,350 m. Diese Maße gehören zu verschiedenen Ausführungen und dürfen nicht pauschal auf die ganze Familie übertragen werden. [DM-Toys, Bauartenvergleich der preußischen Schnellzugwagen](https://www.dm-toys.de/de/blogartikel/die-neuen-preussischen-schnellzugwagen-von-fleischmann.html) bestätigt 19,775 m für BC4ü und C4ü um 1910. Die [Bauartenübersicht](https://www.modellbau-wiki.de/wiki/Preu%C3%9Fischer_Schnellzugwagen) ordnet AB4ü Pr 09a I.a.2a, BC4ü Pr 09 I.a.5b und den reinen B4ü erst der Bauart Pr 20 zu.
+
+Der B4ü Pr 20 ist durch [BRAWA 45417](https://brawa-shop.de/products/h0-reisezugwagen-b4u-pr-20-p-st-e-v-hannover-04056) als eigene preußische Gattung belegt. Die [BRAWA-Anleitung zur eisernen Bauart](https://www.brawa.de/fileadmin/user_upload/produkte/downloads/bedienungsanleitungen/45422_BRAWA_BA.pdf) erläutert den Übergang von Holz- zu Stahlprofilen und die Weiterbeschaffung 1920–1922. Ihre H0-Längenangabe wird ausdrücklich nicht zum Originalmaß hochgerechnet. Bis ein vermaßtes B4ü-Pr-20-Originalblatt geprüft ist, bleiben seine 20,40 m sowie Leermasse und Sitzplatzzahl Annahmen im Katalog. Auch die Massen und Sitzplätze der anderen Durchgangswagen bleiben Arbeitswerte.
+
+Der frühere AB4ü-Katalogeintrag verband 1892 mit 19,78 m, 42 t und 8/33 Plätzen aus dem [MIST4-Vortrag, Seite 24](https://www.mist-4.de/archiv/2011-07-vortrag-preuss-personenwagen.pdf#page=24). Dort passen die Gattungs- und Musterblattangaben nicht eindeutig zusammen. Die korrigierte Zuordnung verwendet deshalb die belegte 19,95-m-Ausführung I.a.2a; die übernommenen 42 t und 8/33 Plätze sind bis zur genaueren Prüfung als Annahmen gekennzeichnet. Die aktive Schnellzugflotte liest die Länge derselben Bauartdefinition.

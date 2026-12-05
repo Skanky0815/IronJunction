@@ -35,6 +35,9 @@ export type WagonClass = {
   model: string;
   shape: WagonShape;
   since: number;
+  pattern?: string;
+  axleBase?: number;
+  bogieBase?: number;
   axles: number;
   length: number;
   weight: number;

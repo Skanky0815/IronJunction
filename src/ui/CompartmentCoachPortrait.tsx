@@ -24,6 +24,7 @@ export function CompartmentCoachPortrait({
       placedCoachParts(variant, 0, length),
       coachLabels(variant, length),
       () => setFailed(true),
+      20,
     );
   }, [variant, length]);
   return (

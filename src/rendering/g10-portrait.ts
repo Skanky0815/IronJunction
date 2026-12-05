@@ -47,6 +47,7 @@ export function mountWagonPortrait(
   parts: PlacedPart[],
   labels: [string, number, number][],
   onError: () => void,
+  referenceLength = 0,
 ) {
   let disposed = false;
   const canvas = document.createElement('canvas');
@@ -58,7 +59,8 @@ export function mountWagonPortrait(
   host.appendChild(canvas);
   void portraitMaterials()
     .then((images) => {
-      if (!disposed) paintPortrait(canvas, parts, labels, images);
+      if (!disposed)
+        paintPortrait(canvas, parts, labels, images, referenceLength);
     })
     .catch(() => {
       if (!disposed) onError();
@@ -73,6 +75,7 @@ function paintPortrait(
   parts: PlacedPart[],
   labels: [string, number, number][],
   images: HTMLImageElement[],
+  referenceLength: number,
 ) {
   const faces = assemblyFaces(parts)
     .filter((f) => f.normal.y > 1e-7)
@@ -80,7 +83,10 @@ function paintPortrait(
   const extent = Math.max(
     ...faces.flatMap((f) => f.points.map((p) => Math.abs(p.x))),
   );
-  canvas.width = Math.max(640, Math.ceil(extent * 110 + 40));
+  canvas.width = Math.max(
+    640,
+    Math.ceil(Math.max(extent * 2, referenceLength) * 55 + 40),
+  );
   const ctx = canvas.getContext('2d')!;
   ctx.translate(canvas.width / 2, 255);
   ctx.scale(55, -55);

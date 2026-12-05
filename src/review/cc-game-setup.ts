@@ -19,7 +19,7 @@ export function ccGameSetup(curve = false) {
   train.head = curve
     ? s.network.edges.de.geometry.length + 120
     : platformStop(s.network, 1).distance - 10;
-  train.status = 'CC und ABC4 · Wagenvergleich';
+  train.status = 'CC, ABC4 und AB4 · Wagenvergleich';
   if (curve) s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'saw';
   applyCommand(s, { type: 'movementMode', consistId: train.id, mode: 'train' });
   s.interlockingMode = 'automatic';
@@ -30,8 +30,8 @@ export function ccGameSetup(curve = false) {
 function comparisonWagons(s: GameState, curve: boolean) {
   book(s, 'Zugleistung', 250000, 'Guthaben für lokale Grafikprobe');
   const keys = curve
-    ? ['pw3', 'cc', 'abc4', 'cc', 'cc']
-    : ['cc', 'abc4', 'b3', 'c3', 'd3', 'pw3', 'pw'];
+    ? ['pw3', 'cc', 'abc4', 'ab4', 'cc']
+    : ['cc', 'abc4', 'ab4', 'b3', 'c3', 'd3', 'pw3', 'pw'];
   for (const key of keys)
     applyCommand(s, {
       type: 'buyVehicle',

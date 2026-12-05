@@ -72,7 +72,7 @@ describe('top-down vehicle artwork placement', () => {
       expect(vehicleArtKey(fleet[id])).toBeNull();
     }
     expect(vehicleArtKey({ model: 'Unbekannt', kind: 'coach' })).toBeNull();
-    expect(passengerFleet(state.vehicles)['personenwagen-1'].length).toBe(12);
+    expect(passengerFleet(state.vehicles)['personenwagen-1'].length).toBe(12.2);
     expect(passengerFleet(state.vehicles)['personenwagen-3'].id).toBe(
       'personenwagen-3',
     );

@@ -9,32 +9,36 @@ import { ccBody } from './cc-body';
 import { ccRoofs } from './cc-roof';
 import { ccChassis } from './cc-chassis';
 import { ccBogie } from './cc-bogie';
-import { CC } from './cc-spec';
+import { ccDimensions } from './cc-spec';
 import type { CcVariant } from './cc-spec';
 
 const cached = new Map<CcVariant, Part[]>();
 export function ccParts(variant: CcVariant) {
+  const spec = ccDimensions(variant);
   let parts = cached.get(variant);
   if (!parts) {
     parts = [
-      { id: 'cc', origin: point(), shapes: [], anchors: anchors() },
+      { id: 'cc', origin: point(), shapes: [], anchors: anchors(variant) },
       ...ccChassis(variant),
       ...ccBody(variant),
       ...ccInterior(variant),
-      ...ccTailHolders(),
-      ...ends(),
-      ccRearAccess(),
+      ...ccTailHolders(variant),
+      ...ends(variant),
+      ccRearAccess(variant),
       ...ccRoofs(variant),
-      ...ccBogie('rear', -CC.pivot),
-      ...ccBogie('front', CC.pivot),
+      ...ccBogie('rear', -spec.pivot),
+      ...ccBogie('front', spec.pivot),
     ];
     cached.set(variant, parts);
   }
   return parts;
 }
-function ends() {
+function ends(variant: CcVariant) {
+  const spec = ccDimensions(variant);
   return [
-    ...coachEnds('c3').filter((p) => p.id !== 'coach:rear-access'),
+    ...coachEnds(variant === 'ab4' ? 'b3' : 'c3').filter(
+      (p) => p.id !== 'coach:rear-access',
+    ),
     ...coachRoofs('c3').filter((p) => p.id === 'coach:brake-cab-roof'),
   ].map((p) => {
     const rear = p.id.includes('rear');
@@ -43,25 +47,33 @@ function ends() {
       id: p.id.replace('coach:', 'cc:'),
       parent: 'cc',
       origin: point(
-        p.origin.x + (rear ? -CC.cabShift : CC.cabShift),
+        p.origin.x + (rear ? -spec.cabShift : spec.cabShift),
         p.origin.y,
         p.origin.z,
       ),
     };
   });
 }
-function anchors() {
+function anchors(variant: CcVariant) {
+  const spec = ccDimensions(variant);
   return Object.fromEntries(
     [-1, 1].flatMap((end) => [
-      ['coupling:' + end, point(end * (CC.length / 2 - 0.2), 0, 1.03)],
-      ['couplingTrigger:' + end, point((end * CC.length) / 2, 0, 1.03)],
+      ['coupling:' + end, point(end * (spec.length / 2 - 0.2), 0, 1.03)],
+      ['couplingTrigger:' + end, point((end * spec.length) / 2, 0, 1.03)],
+      [
+        `shunter:${end}`,
+        point(end * (7.9 + spec.extension), end * 1.55, 0.945),
+      ],
       ...[-1, 1].flatMap((side) => [
         [
           'buffer:' + end + ':' + side,
-          point((end * CC.length) / 2, side * 0.875, 1.04),
+          point((end * spec.length) / 2, side * 0.875, 1.04),
         ],
-        ['tail:' + end + ':' + side, ccTailMount(end, side)],
-        ['shunter:' + end + ':' + side, point(end * 7.9, side * 1.55, 0.945)],
+        ['tail:' + end + ':' + side, ccTailMount(end, side, variant)],
+        [
+          'shunter:' + end + ':' + side,
+          point(end * (7.9 + spec.extension), side * 1.55, 0.945),
+        ],
       ]),
     ]),
   );

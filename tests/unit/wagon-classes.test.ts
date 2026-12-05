@@ -15,7 +15,7 @@ import {
 describe('Wagenkatalog 1880–1920', () => {
   it('führt Güter- und Personenzugwagen mit plausiblen Daten', () => {
     expect(wagonClasses.filter((c) => c.group === 'Güter')).toHaveLength(14);
-    expect(wagonClasses.filter((c) => c.group === 'Person')).toHaveLength(12);
+    expect(wagonClasses.filter((c) => c.group === 'Person')).toHaveLength(16);
     expect(new Set(wagonClasses.map((c) => c.key)).size).toBe(
       wagonClasses.length,
     );

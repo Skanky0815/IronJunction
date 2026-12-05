@@ -19,9 +19,14 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+export const ab4Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'ab4';
 export const ccSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'cc';
+  ['cc', 'ab4'].includes(
+    new URLSearchParams(location.search).get('setup') ?? '',
+  );
 export function ccCatalogue(): Record<string, Definition> {
   const entries = Object.entries(CC_VARIANTS).flatMap(([variant, v]) =>
     ['model', 'side', 'opposite'].map((view) => [
@@ -36,7 +41,7 @@ export function ccCatalogue(): Record<string, Definition> {
         prefix: 'CC',
         category: 'vehicle',
         object: { type: 'cc', variant: variant + ':' + view },
-        vehicle: ccPrototype,
+        vehicle: () => ccPrototype(variant as CcVariant),
       },
     ]),
   );
@@ -50,13 +55,16 @@ export function ccCatalogue(): Record<string, Definition> {
     },
   };
 }
-function ccPrototype() {
+function ccPrototype(variant: CcVariant) {
   return wagonVehicle(
-    wagonClasses.find((c) => c.key === 'cc')!,
+    wagonClasses.find(
+      (c) => c.key === (variant === 'abcc' ? 'abc4' : variant),
+    )!,
     { id: 'lab-cc', number: 'CC · Grafikprobe', owner: 'Grafikvorschau' },
   );
 }
 export function ccDefaults(): LabAsset[] {
+  if (ab4Setup()) return ab4Defaults();
   return [
     { id: 'CC1', kind: 'cc:cc:model', x: 0, y: -11, angle: Math.PI / 12 },
     { id: 'AB1', kind: 'cc:abcc:model', x: 0, y: -3, angle: Math.PI / 12 },
@@ -68,25 +76,35 @@ export function ccDefaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 12, y: 18, angle: 0 },
   ];
 }
+function ab4Defaults(): LabAsset[] {
+  return [
+    { id: 'AB4', kind: 'cc:ab4:model', x: 0, y: -11, angle: Math.PI / 12 },
+    { id: 'AB4-SIDE', kind: 'cc:ab4:side', x: 0, y: -3, angle: 0 },
+    { id: 'AB4-REVERSE', kind: 'cc:ab4:opposite', x: 0, y: 4, angle: 0 },
+    { id: 'CC', kind: 'cc:cc:model', x: 0, y: 12, angle: Math.PI / 12 },
+    { id: 'REF', kind: 'interlocking', x: 12, y: 18, angle: 0 },
+  ];
+}
 export const ccZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 50) / 38,
     (document.querySelector('#viewport')!.clientHeight - 60) / 40,
   );
 export function drawLabCc(view: LabView, asset: LabAsset, state: LabState) {
-  if (!restoreNature(view, asset)) {
-    const car = ccDrawing(view, asset);
-    car.position.set(asset.x, asset.y);
-    view.cars.addChild(car);
-    view.hits.set(asset.id, car);
-    retainNature(view, asset, car);
-  }
+  ensureCc(view, asset);
   const motion = ccPreviewMotion(asset, state);
   const track = view.hits.get(asset.id)!.children[0] as Graphics;
   const mode = asset.kind.split(':')[2],
     side = mode === 'side' || mode === 'opposite';
   const angle = mode === 'opposite' ? Math.PI : side ? 0 : asset.angle;
-  paintCcTrack(track, angle, motion, side, asset.kind === 'cc:bogie');
+  paintCcTrack(
+    track,
+    angle,
+    motion,
+    side,
+    asset.kind === 'cc:bogie',
+    asset.kind === 'cc:bogie' ? 'cc' : (asset.kind.split(':')[1] as CcVariant),
+  );
   updateCcBogies(
     view.hits.get(asset.id)!.children[1] as Container,
     motion,
@@ -103,9 +121,10 @@ export function drawLabCc(view: LabView, asset: LabAsset, state: LabState) {
 export function describeCc() {
   if (!ccSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
-    'CC und ABC4 · vierachsige Abteilwagen · getrennt drehbare Drehgestelle';
-  document.querySelector('footer')!.textContent =
-    '18,60 m über Puffer · Drehzapfenabstand 12,30 m · Drehgestellachsstand 2,50 m · CC mit 9 Abteilen und 2 Aborten, ABC4 mit I./II./III. Klasse und vier Aborten · C3 direkt neben CC2 auf gleicher Schienenhöhe · Stellwerk zum Materialvergleich. Drehgestelle über Animationstest prüfen; reine Grafikprobe.';
+    'CC, ABC4 und AB4 · vierachsige Abteilwagen · getrennt drehbare Drehgestelle';
+  document.querySelector('footer')!.textContent = ab4Setup()
+    ? 'AB4 nach D.I.21: 18,55 m über Puffer, sieben Abteile I./II. Klasse und drei Aborte. CC und Stellwerk zum Vergleich. Drehzapfenabstand 12,25 m, Achsstand 2,50 m. Reine Grafikprobe.'
+    : 'CC / ABC4: 18,55 m über Puffer · Drehzapfenabstand 12,25 m · Drehgestellachsstand 2,50 m · CC mit 9 Abteilen und 2 Aborten, ABC4 mit I./II./III. Klasse und vier Aborten · C3 direkt neben CC2 auf gleicher Schienenhöhe · Stellwerk zum Materialvergleich. Drehgestelle über Animationstest prüfen; reine Grafikprobe.';
 }
 
 function ccDrawing(view: LabView, asset: LabAsset) {
@@ -133,6 +152,7 @@ function ccSideComparison(): LabAsset {
 export function ccComparisons(assets: LabAsset[]) {
   if (
     !ccSetup() ||
+    ab4Setup() ||
     assets.some((a) => a.id === 'C3-SIDE') ||
     assets.length >= 24
   )
@@ -143,4 +163,14 @@ export function ccComparisons(assets: LabAsset[]) {
     ),
     ccSideComparison(),
   ];
+}
+
+function ensureCc(view: LabView, asset: LabAsset) {
+  if (!restoreNature(view, asset)) {
+    const car = ccDrawing(view, asset);
+    car.position.set(asset.x, asset.y);
+    view.cars.addChild(car);
+    view.hits.set(asset.id, car);
+    retainNature(view, asset, car);
+  }
 }

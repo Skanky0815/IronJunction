@@ -13,11 +13,12 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.key === 'ab4u') return 'Schnellzugdienst';
   if (c.key === 'pwpost')
     return 'Kaufbar · Rangieren und Kuppeln; noch kein eigener Postdienst';
   if (c.key === 'pwg')
     return 'Zugbegleitung · Durchgangs- und Militärsonderzug';
-  if (['cc', 'abc4'].includes(c.key)) return 'Personenzug · beschaffbar';
+  if (['cc', 'abc4', 'ab4'].includes(c.key)) return 'Personenzug · beschaffbar';
   if (c.group === 'Person')
     return c.model.startsWith('Preußischer Abteilwagen')
       ? 'Personenzug'
@@ -28,6 +29,22 @@ function gameUse(c: WagonClass) {
   return work.length ? work.join(', ') : 'nur im Katalog';
 }
 
+function templateFacts(c: WagonClass): Fact[] {
+  return [
+    ...(c.pattern ? [['Baumuster', c.pattern] as Fact] : []),
+    ...(c.bogieBase
+      ? [['Drehzapfenabstand', `${de(c.bogieBase, 2)} m`] as Fact]
+      : []),
+    ...(c.axleBase
+      ? [
+          [
+            c.bogieBase ? 'Drehgestellachsstand' : 'Achsstand',
+            `${de(c.axleBase, 2)} m`,
+          ] as Fact,
+        ]
+      : []),
+  ];
+}
 function cargoFact(c: WagonClass): Fact {
   if (c.seats) return ['Sitzplätze', mark(c.seats, 'Sitzplätze', c.assumed)];
   return ['Ladegewicht', mark(`${de(c.capacity)} t`, 'Ladegewicht', c.assumed)];
@@ -43,6 +60,7 @@ function facts(
   const assumed = [...c.assumed, ...extra];
   const rows: Fact[] = [
     ['Gattungszeichen', c.mark],
+    ...templateFacts(c),
     ['Gebaut ab', mark(String(c.since), 'Gebaut ab', assumed)],
     ['Achsen', String(c.axles)],
     [

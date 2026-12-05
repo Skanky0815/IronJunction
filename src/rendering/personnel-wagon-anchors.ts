@@ -1,3 +1,5 @@
+import { isCcVehicle, ccVehicleVariant } from './cc-vehicle';
+import { placedCcParts } from './cc-model';
 import { isPwPostVehicle } from './pwpost-vehicle';
 import { placedPwPostParts } from './pwpost-model';
 import { isPwVehicle } from './pw-vehicle';
@@ -41,7 +43,11 @@ function personnelAnchor(
   end: 1 | -1,
 ) {
   const name =
-    isSmlVehicle(v) || isPw3Vehicle(v) || isPwVehicle(v) || isPwPostVehicle(v)
+    isSmlVehicle(v) ||
+    isPw3Vehicle(v) ||
+    isPwVehicle(v) ||
+    isPwPostVehicle(v) ||
+    isCcVehicle(v)
       ? `shunter:${end}`
       : end > 0
         ? 'shunterFrontRight'
@@ -49,6 +55,7 @@ function personnelAnchor(
   return assemblyAnchor(parts, parts[0].id, name);
 }
 function wagonPersonnelModel(v: Vehicle) {
+  if (isCcVehicle(v)) return placedCcParts(ccVehicleVariant(v));
   if (isG10Vehicle(v)) return placedG10Parts(v.brakeCab ? 'closed' : 'plain');
   if (isOmkVehicle(v)) return placedOmkParts(v.brakeCab ? 'cab' : 'platform');
   if (isSmlVehicle(v)) return placedSmlParts(v.brakeCab, 'empty');
@@ -68,6 +75,7 @@ export function hasWagonPersonnel(v: Vehicle) {
     isPw3Vehicle(v) ||
     isPwVehicle(v) ||
     isPwPostVehicle(v) ||
-    isCompartmentCoach(v)
+    isCompartmentCoach(v) ||
+    isCcVehicle(v)
   );
 }

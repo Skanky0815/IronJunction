@@ -1,17 +1,28 @@
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { ccPart } from './cc-spec';
+import { ccPart, ccDimensions } from './cc-spec';
 
-export const ccTailAnchor = (end: number, side: number) =>
-  point(end < 0 ? -8.55 : 7.66, side * 1.35, 3.26);
-export function ccTailMount(end: number, side: number) {
-  const p = ccTailAnchor(end, side);
+import type { CcVariant } from './cc-spec';
+export function ccTailAnchor(
+  end: number,
+  side: number,
+  variant: CcVariant = 'cc',
+) {
+  const extra = ccDimensions(variant).extension;
+  return point(end < 0 ? -8.55 - extra : 7.66 + extra, side * 1.35, 3.26);
+}
+export function ccTailMount(
+  end: number,
+  side: number,
+  variant: CcVariant = 'cc',
+) {
+  const p = ccTailAnchor(end, side, variant);
   return point(p.x + end * 0.08, p.y, p.z);
 }
-export function ccTailHolders() {
+export function ccTailHolders(variant: CcVariant = 'cc') {
   return [-1, 1].flatMap((end) =>
     [-1, 1].map((side) => {
-      const p = ccTailAnchor(end, side);
+      const p = ccTailAnchor(end, side, variant);
       return {
         ...ccPart(
           'tail-holder:' + end + ':' + side,

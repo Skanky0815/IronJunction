@@ -14,7 +14,16 @@ export function addCcLettering(
 ) {
   const legends: [string, number, number, number][] = [
     ['K.P.E.V.', 0, 1.52, 0.09],
-    [variant === 'cc' ? 'Erfurt 252' : 'Erfurt 126', 0, 3.22, 0.12],
+    [
+      variant === 'cc'
+        ? 'Erfurt 252'
+        : variant === 'ab4'
+          ? 'Essen 411'
+          : 'Erfurt 126',
+      0,
+      3.22,
+      0.12,
+    ],
   ];
   for (const side of [-1, 1])
     for (const legend of legends) {

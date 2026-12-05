@@ -34,6 +34,7 @@ const PERSON_OFFERS = [
   'pwpost',
   'cc',
   'abc4',
+  'ab4',
 ];
 
 export function offers(): Offer[] {

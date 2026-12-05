@@ -70,7 +70,7 @@ it('keeps one opaque toilet pane per side and smaller glazing inside moving door
   expect(panes).toHaveLength(2);
   for (const pane of panes) {
     if (pane.kind !== 'box') throw Error('Scheibe fehlt');
-    expect(pane.size.x).toBeCloseTo(0.82);
+    expect(pane.size.x).toBeCloseTo((0.82 * 11.3) / 12);
     expect(pane.alpha).toBe(1);
   }
   const doors = parts.filter((p) => p.id.startsWith('coach:door:'));
@@ -79,7 +79,7 @@ it('keeps one opaque toilet pane per side and smaller glazing inside moving door
     const pane = door.shapes.find((s) => s.kind === 'box' && s.alpha === 0.18);
     expect(pane?.kind).toBe('box');
     if (pane?.kind !== 'box') throw Error('Türscheibe fehlt');
-    expect(pane.size.x).toBeCloseTo(0.62);
+    expect(pane.size.x).toBeCloseTo((0.62 * 11.3) / 12);
     expect(pane.size.z).toBeCloseTo(0.82);
     expect(door.drive).toBeTruthy();
   }

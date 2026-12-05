@@ -1,4 +1,5 @@
 import { coachLayer } from './compartment-coach-paint';
+import { COACH_TEMPLATES } from '../shared/coach-templates';
 import { Container } from 'pixi.js';
 import { placedCoachParts } from './compartment-coach-model';
 import type { CoachLivery } from './compartment-coach-spec';
@@ -11,7 +12,7 @@ export function createCompartmentCoach(
   materials: MaterialPalette,
   angle = 0,
   side = false,
-  length = 12,
+  length = COACH_TEMPLATES[variant].length,
 ) {
   const car = new Container(),
     parts = placedCoachParts(variant, angle, length);

@@ -72,6 +72,7 @@ describe('Kassenbuch', () => {
     ['pw', '11.900 M', 11900],
     ['cc', '37.400 M', 37400],
     ['abc4', '37.400 M', 37400],
+    ['ab4', '37.400 M', 37400],
   ] as const)(
     'offers %s in the coach group and sends the purchase command',
     (key, price, amount) => {
@@ -86,8 +87,17 @@ describe('Kassenbuch', () => {
       const table = screen.getByRole('table', {
         name: 'Personen- und Gepäckwagen',
       });
-      expect(within(table).getAllByRole('row')).toHaveLength(11);
+      expect(within(table).getAllByRole('row')).toHaveLength(6);
       const c = wagonClasses.find((c) => c.key === key)!;
+      if (c.shape === 'compartment') {
+        const family = c.axles === 4 ? 'Vierachsige' : 'Dreiachsige';
+        fireEvent.change(
+          within(table).getByRole('combobox', {
+            name: `Bauart für ${family} Abteilwagen`,
+          }),
+          { target: { value: c.model } },
+        );
+      }
       const button = within(table).getByRole('button', {
         name: `${c.mark} · ${c.name} kaufen`,
       });

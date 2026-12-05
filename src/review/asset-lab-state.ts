@@ -1,5 +1,5 @@
 import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
-import { ccSetup, ccDefaults, ccComparisons } from './asset-lab-cc';
+import { ccSetup, ab4Setup, ccDefaults, ccComparisons } from './asset-lab-cc';
 import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
@@ -102,39 +102,41 @@ export const coalSetup = () =>
 export const groundSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'ground';
-const BUILDING_KEY = ccSetup()
-  ? 'ironjunction.assetLab.cc.v1'
-  : pwSetup()
-    ? 'ironjunction.assetLab.pw.v1'
-    : smlSetup()
-      ? 'ironjunction.assetLab.' +
-        new URLSearchParams(location.search).get('setup') +
-        '.v1'
-      : compartmentCoachSetup()
-        ? coachCurveSetup()
-          ? 'ironjunction.assetLab.compartmentCoachCurve.v1'
-          : 'ironjunction.assetLab.compartmentCoach.v1'
-        : omkCurveSetup()
-          ? 'ironjunction.assetLab.omkCurve20.v2'
-          : wagonDepthSetup()
-            ? 'ironjunction.assetLab.wagonDepth.v3'
-            : omkSetup()
-              ? `ironjunction.assetLab.omk${omkSideSetup() ? 'Side' : ''}.v1`
-              : g10Setup()
-                ? g10SideSetup()
-                  ? 'ironjunction.assetLab.g10Side.v2'
-                  : 'ironjunction.assetLab.g10.v2'
-                : overheadSetup()
-                  ? 'ironjunction.assetLab.quarryLoading.v3'
-                  : quarrySetup()
-                    ? 'ironjunction.assetLab.quarry.v1'
-                    : sawmillSetup()
-                      ? 'ironjunction.assetLab.sawmill.v1'
-                      : signalBoxSetup()
-                        ? 'ironjunction.assetLab.signalBox.v1'
-                        : blockPostSetup()
-                          ? 'ironjunction.assetLab.blockPost.v2'
-                          : null;
+const BUILDING_KEY = ab4Setup()
+  ? 'ironjunction.assetLab.ab4.v1'
+  : ccSetup()
+    ? 'ironjunction.assetLab.cc.v1'
+    : pwSetup()
+      ? 'ironjunction.assetLab.pw.v1'
+      : smlSetup()
+        ? 'ironjunction.assetLab.' +
+          new URLSearchParams(location.search).get('setup') +
+          '.v1'
+        : compartmentCoachSetup()
+          ? coachCurveSetup()
+            ? 'ironjunction.assetLab.compartmentCoachCurve.v1'
+            : 'ironjunction.assetLab.compartmentCoach.v1'
+          : omkCurveSetup()
+            ? 'ironjunction.assetLab.omkCurve20.v2'
+            : wagonDepthSetup()
+              ? 'ironjunction.assetLab.wagonDepth.v3'
+              : omkSetup()
+                ? `ironjunction.assetLab.omk${omkSideSetup() ? 'Side' : ''}.v1`
+                : g10Setup()
+                  ? g10SideSetup()
+                    ? 'ironjunction.assetLab.g10Side.v2'
+                    : 'ironjunction.assetLab.g10.v2'
+                  : overheadSetup()
+                    ? 'ironjunction.assetLab.quarryLoading.v3'
+                    : quarrySetup()
+                      ? 'ironjunction.assetLab.quarry.v1'
+                      : sawmillSetup()
+                        ? 'ironjunction.assetLab.sawmill.v1'
+                        : signalBoxSetup()
+                          ? 'ironjunction.assetLab.signalBox.v1'
+                          : blockPostSetup()
+                            ? 'ironjunction.assetLab.blockPost.v2'
+                            : null;
 const TRACK_KEY = wireSetup()
   ? 'ironjunction.assetLab.wireTransmission.v1'
   : bedSetup()

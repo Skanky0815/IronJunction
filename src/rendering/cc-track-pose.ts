@@ -1,7 +1,8 @@
 import type { GameState, Vehicle } from '../shared/types';
 import { locate } from '../simulation/track';
 import { sample } from '../simulation/geometry';
-import { CC } from './cc-spec';
+import { ccDimensions } from './cc-spec';
+import { ccVehicleVariant } from './cc-vehicle';
 export function ccTrackPose(s: GameState, v: Vehicle) {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   const index = c.vehicleIds.indexOf(v.id);
@@ -17,7 +18,10 @@ export function ccTrackPose(s: GameState, v: Vehicle) {
       angle: q.angle + (p.direction * v.facing < 0 ? Math.PI : 0),
     };
   };
-  const { front, rear } = pivotSamples(at);
+  const { front, rear } = pivotSamples(
+    at,
+    ccDimensions(ccVehicleVariant(v)).pivot,
+  );
   return {
     x: (front.x + rear.x) / 2,
     y: (front.y + rear.y) / 2,
@@ -29,14 +33,15 @@ export function ccTrackPose(s: GameState, v: Vehicle) {
 
 function pivotSamples(
   at: (distance: number) => { x: number; y: number; angle: number },
+  pivot: number,
 ) {
-  let low = CC.pivot,
-    high = CC.pivot * 2;
+  let low = pivot,
+    high = pivot * 2;
   for (let i = 0; i < 20; i++) {
     const mid = (low + high) / 2,
       a = at(mid),
       b = at(-mid);
-    if (Math.hypot(a.x - b.x, a.y - b.y) < CC.pivot * 2) low = mid;
+    if (Math.hypot(a.x - b.x, a.y - b.y) < pivot * 2) low = mid;
     else high = mid;
   }
   return { front: at((low + high) / 2), rear: at(-(low + high) / 2) };

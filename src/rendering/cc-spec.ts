@@ -1,19 +1,37 @@
+import { COACH_TEMPLATES } from '../shared/coach-templates';
+import { ab4Cells } from './ab4-layout';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { COACH_LIVERIES } from './compartment-coach-spec';
 
-export type CcVariant = 'cc' | 'abcc';
+export type CcVariant = 'cc' | 'abcc' | 'ab4';
 export const CC = {
-  length: 18.6,
-  halfBody: 8.55,
-  pivot: 6.15,
+  length: COACH_TEMPLATES.cc.length,
+  halfBody: 8.525,
+  pivot: COACH_TEMPLATES.cc.bogieBase / 2,
   axleBase: 2.5,
-  cabShift: 3.3,
+  cabShift: 3.275,
 };
+export function ccDimensions(variant: CcVariant) {
+  const prototype = COACH_TEMPLATES[variant === 'abcc' ? 'abc4' : variant];
+  const extension = (prototype.length - 18.6) / 2;
+  return {
+    ...CC,
+    length: prototype.length,
+    halfBody: 8.55 + extension,
+    pivot: prototype.bogieBase / 2,
+    cabShift: 3.3 + extension,
+    extension,
+  };
+}
 export const CC_VARIANTS = {
   cc: {
     label: 'CC · III. Klasse',
     classes: Array.from({ length: 11 }, () => '3'),
+  },
+  ab4: {
+    label: 'AB4 · I./II. Klasse',
+    classes: ['2', '2', '2', '1', '1', '1', '2', '2', '2', '2'],
   },
   abcc: {
     label: 'ABC4 · I./II./III. Klasse',
@@ -32,9 +50,10 @@ const ABC4_LAYOUT = CC_VARIANTS.abcc.classes.map((klass, index) => ({
   weight: 1,
   abort: [1, 4, 7, 10].includes(index),
 }));
-const pitch = (16.29 - 2 * 0.275 - 1.26) / 10;
-const first = -8.55 + 0.275 + 0.63;
+const pitch = (16.24 - 2 * 0.275 - 1.26) / 10;
+const first = -CC.halfBody + 0.275 + 0.63;
 export function ccCells(variant: CcVariant) {
+  if (variant === 'ab4') return ab4Cells();
   const layout = variant === 'cc' ? CC_LAYOUT : ABC4_LAYOUT;
   const centers = layout.map((_, i) =>
     variant === 'cc' ? first + i * pitch : abc4Center(i, first, pitch),

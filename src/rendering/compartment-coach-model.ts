@@ -1,4 +1,5 @@
-import { coachLengthLayout } from './compartment-coach-length';
+import { COACH_TEMPLATES } from '../shared/coach-templates';
+import { coachLengthLayout, coachAxleBase } from './compartment-coach-length';
 import { coachAttachmentAnchors } from './compartment-coach-anchors';
 import { point, placeAssembly, transform } from './modular/assembly';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
@@ -20,14 +21,18 @@ export function coachParts(variant: CoachLivery) {
 export function placedCoachParts(
   variant: CoachLivery,
   angle = 0,
-  length = 12,
+  length = COACH_TEMPLATES[variant].length,
   drives: Record<string, number> = {},
 ) {
   return placeAssembly(
     {
       id: 'coach',
       parts: wagonDepthLayout(
-        coachLengthLayout(coachParts(variant), length),
+        coachLengthLayout(
+          coachParts(variant),
+          length,
+          coachAxleBase(variant, length),
+        ),
         WAGON_ART_DEPTH,
       ),
     },

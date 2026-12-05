@@ -42,10 +42,10 @@ describe('Vierachsiger Abteilwagen', () => {
     const cc = ccCells('cc');
     expect(cc).toHaveLength(11);
     for (const cell of cc)
-      expect(cell.width).toBeCloseTo((16.29 - 2 * 0.275 - 1.26) / 10);
+      expect(cell.width).toBeCloseTo((16.24 - 2 * 0.275 - 1.26) / 10);
     expect(cc.filter((c) => c.abort).map((c) => c.index)).toEqual([2, 8]);
-    expect(cc[0].x - 0.63 + 8.55).toBeCloseTo(0.275);
-    expect(7.74 - cc.at(-1)!.x - 0.63).toBeCloseTo(0.275);
+    expect(cc[0].x - 0.63 + 8.525).toBeCloseTo(0.275);
+    expect(7.715 - cc.at(-1)!.x - 0.63).toBeCloseTo(0.275);
     const mixed = ccCells('abcc');
     expect(mixed.reduce((sum, c) => sum + c.width, 0)).toBeCloseTo(
       cc.reduce((sum, c) => sum + c.width, 0),

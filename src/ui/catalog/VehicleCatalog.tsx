@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
 import type { CatalogEntry, CatalogGroup } from './catalog-entries';
 import { catalogEntries } from './catalog-source';
-import { CatalogDetail } from './CatalogDetail';
+import { FamilyCatalogDetail } from './FamilyCatalogDetail';
+import { groupCatalogFamilies, catalogMatches } from './catalog-families';
 
 const groups: (readonly [CatalogGroup, string])[] = [
   ['S', 'Loks · S'],
@@ -54,11 +55,6 @@ function SearchField({
 
 const groupTitle = Object.fromEntries(groups);
 
-function matches(entry: CatalogEntry, query: string) {
-  const q = query.trim().toLowerCase();
-  return `${entry.title} ${entry.subtitle}`.toLowerCase().includes(q);
-}
-
 function EntryList({
   entries,
   selected,
@@ -92,8 +88,9 @@ function useCatalogFilter() {
   const [group, setGroup] = useState<CatalogGroup>('S');
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
-  const entries = catalogEntries().filter((e) =>
-    searching ? matches(e, query) : e.group === group,
+  const catalog = useMemo(() => groupCatalogFamilies(catalogEntries()), []);
+  const entries = catalog.filter((e) =>
+    searching ? catalogMatches(e, query) : e.group === group,
   );
   const chooseGroup = (g: CatalogGroup) => {
     setGroup(g);
@@ -123,11 +120,7 @@ function CatalogBody() {
           showGroup={f.searching}
           onSelect={setSelectedId}
         />
-        {selected ? (
-          <CatalogDetail key={selected.id} entry={selected} />
-        ) : (
-          <p className="subtle">Keine passende Bauart gefunden.</p>
-        )}
+        <CatalogSelection entry={selected} query={f.query} />
       </div>
     </div>
   );
@@ -139,9 +132,24 @@ export function VehicleCatalog({ onClose }: { onClose: () => void }) {
       label="Fahrzeugkatalog"
       title="Fahrzeugkatalog"
       size="large"
+      className="vehicle-catalog-dialog"
       onClose={onClose}
     >
       <CatalogBody />
     </Dialog>
+  );
+}
+
+function CatalogSelection({
+  entry,
+  query,
+}: {
+  entry?: CatalogEntry;
+  query: string;
+}) {
+  return entry ? (
+    <FamilyCatalogDetail key={entry.id} entry={entry} query={query} />
+  ) : (
+    <p className="subtle">Keine passende Bauart gefunden.</p>
   );
 }

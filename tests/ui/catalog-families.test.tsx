@@ -1,0 +1,112 @@
+import { expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { renderShell } from './harness';
+
+function openCatalog() {
+  renderShell();
+  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
+  return scope;
+}
+
+it('groups the eight compartment coaches into two families and changes the complete detail', () => {
+  const scope = openCatalog();
+  const list = within(scope.getByRole('list', { name: 'Bauarten' }));
+  fireEvent.click(
+    list.getByRole('button', { name: /Vierachsige Abteilwagen/ }),
+  );
+  expect(scope.getByRole('article', { name: 'CC' })).toBeTruthy();
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'abc4' },
+  });
+  const detail = scope.getByRole('article', { name: 'ABC4' });
+  expect(
+    within(detail).getByRole('img', {
+      name: 'Seitenansicht: ABC4 · I./II./III. Klasse',
+    }),
+  ).toBeTruthy();
+  for (const text of [
+    'vier Aborten',
+    '18,55 m',
+    'ABCC · D.I.22',
+    '12,25 m',
+    '34 t (Annahme)',
+    '37.400 M',
+  ])
+    expect(detail.textContent).toContain(text);
+  expect(scope.queryByRole('article', { name: 'CC' })).toBeNull();
+  fireEvent.click(
+    list.getByRole('button', { name: /Dreiachsige Abteilwagen/ }),
+  );
+  expect(
+    scope.getAllByRole('option').map((o) => o.getAttribute('value')),
+  ).toEqual(['ab3', 'b3', 'bc3', 'c3', 'd3']);
+});
+
+it.each([
+  ['C3', 'c3'],
+  ['BC3', 'bc3'],
+  ['ABC4', 'abc4'],
+  ['CC', 'cc'],
+  ['AB4', 'ab4'],
+  ['AB4ü', 'ab4u'],
+  ['B4ü', 'b4u'],
+  ['BC4ü', 'bc4u'],
+  ['C4ü', 'c4u'],
+])('finds %s and selects its exact family member', (query, key) => {
+  const scope = openCatalog();
+  fireEvent.change(scope.getByRole('searchbox', { name: 'Bauart suchen' }), {
+    target: { value: query },
+  });
+  expect(
+    (
+      scope.getByRole('combobox', {
+        name: 'Bauart',
+      }) as HTMLSelectElement
+    ).value,
+  ).toBe(key);
+  expect(scope.getByRole('article', { name: query })).toBeTruthy();
+});
+
+it('keeps the existing portrait canvas when the query still selects the same model', () => {
+  const scope = openCatalog(),
+    search = scope.getByRole('searchbox', { name: 'Bauart suchen' });
+  fireEvent.change(search, { target: { value: 'ABC4' } });
+  const image = scope.getByRole('img', {
+    name: 'Seitenansicht: ABC4 · I./II./III. Klasse',
+  });
+  const canvas = image.querySelector('canvas');
+  expect(canvas).not.toBeNull();
+  fireEvent.change(search, { target: { value: 'abc4' } });
+  expect(
+    scope
+      .getByRole('img', { name: 'Seitenansicht: ABC4 · I./II./III. Klasse' })
+      .querySelector('canvas'),
+  ).toBe(canvas);
+});
+
+it('groups the corridor coaches and identifies provisional B4ü reference values', () => {
+  const scope = openCatalog();
+  fireEvent.click(
+    scope.getByRole('button', { name: /Vierachsige Durchgangswagen/ }),
+  );
+  expect(
+    scope.getAllByRole('option').map((o) => o.getAttribute('value')),
+  ).toEqual(['ab4u', 'b4u', 'bc4u', 'c4u']);
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'b4u' },
+  });
+  const detail = scope.getByRole('article', { name: 'B4ü' });
+  expect(detail.textContent).toContain('B4ü Pr 20');
+  expect(detail.textContent).toContain('20,4 m (Annahme)');
+  expect(detail.textContent).toContain('nur im Katalog');
+});
+
+it('finds a corridor coach by its historical building pattern', () => {
+  const scope = openCatalog();
+  fireEvent.change(scope.getByRole('searchbox', { name: 'Bauart suchen' }), {
+    target: { value: 'I.a.5b' },
+  });
+  expect(scope.getByRole('article', { name: 'BC4ü' })).toBeTruthy();
+});

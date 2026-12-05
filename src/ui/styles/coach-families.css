@@ -1,0 +1,36 @@
+.vehicle-catalog-dialog {
+  width: min(980px, calc(100vw - 50px));
+  min-width: 0;
+}
+.catalog-family {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.catalog-family .catalog-detail {
+  flex: 1;
+}
+.catalog-bauart {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+}
+.catalog-bauart select,
+.offer-bauart {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.offer-bauart {
+  display: block;
+  margin-top: 6px;
+}

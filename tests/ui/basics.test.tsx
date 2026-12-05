@@ -222,7 +222,12 @@ describe('Katalog', () => {
     fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
     expect(detail().textContent).toContain('10,8 t (Annahme)');
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
-    fireEvent.click(scope.getByRole('button', { name: /^C3/ }));
+    fireEvent.click(
+      scope.getByRole('button', { name: /Dreiachsige Abteilwagen/ }),
+    );
+    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+      target: { value: 'c3' },
+    });
     expect(
       within(detail() as HTMLElement).getByRole('img', {
         name: 'Seitenansicht: C3 · III. Klasse · braun',

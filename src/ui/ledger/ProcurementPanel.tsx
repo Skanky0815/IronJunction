@@ -2,35 +2,13 @@ import type { Command, GameState } from '../../shared/types';
 import {
   offers,
   pendingPurchases,
-  purchaseReason,
   purchasedVehicle,
   type Offer,
 } from '../../simulation/procurement';
-import { mark } from './format';
+import { OfferFamilyRow } from './OfferFamilyRow';
+import { groupOfferFamilies } from './offer-families';
 
 type Props = { state: GameState; command: (c: Command) => void };
-
-function OfferRow({ state, command, o }: Props & { o: Offer }) {
-  const reason = purchaseReason(state, o.model);
-  return (
-    <tr>
-      <th scope="row">{o.label}</th>
-      <td className="amount">{mark(o.price, 0)}</td>
-      <td className="amount">{mark(o.upkeep)}</td>
-      <td className="amount">
-        <button
-          className="secondary"
-          disabled={!!reason}
-          title={reason ?? undefined}
-          aria-label={`${o.label} kaufen`}
-          onClick={() => command({ type: 'buyVehicle', model: o.model })}
-        >
-          Kaufen
-        </button>
-      </td>
-    </tr>
-  );
-}
 
 function OfferTable({
   title,
@@ -53,8 +31,8 @@ function OfferTable({
         </tr>
       </thead>
       <tbody>
-        {list.map((o) => (
-          <OfferRow key={o.model} o={o} {...props} />
+        {groupOfferFamilies(list).map((family) => (
+          <OfferFamilyRow key={family.id} family={family} {...props} />
         ))}
       </tbody>
     </table>

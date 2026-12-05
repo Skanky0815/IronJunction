@@ -18,6 +18,7 @@ const variants = [
   ['d3', 18700, 5.5],
   ['cc', 37400, 11],
   ['abc4', 37400, 11],
+  ['ab4', 37400, 11],
 ] as const;
 
 function richWorld() {
@@ -27,7 +28,7 @@ function richWorld() {
 }
 
 describe('Beschaffung der Abteilwagen', () => {
-  it('offers all seven supported coach types at coach prices', () => {
+  it('offers all eight supported coach types at coach prices', () => {
     const list = offers().filter(
       (o) =>
         o.kind === 'coach' &&
