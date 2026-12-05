@@ -66,6 +66,7 @@ Die Ausrichtung der starren Fahrzeuggeometrie wird auf ein Grad gerundet; am Rad
 
 Inspektor, Katalog und Handbuch verwenden fuer den G10 dieselbe echte Seitengeometrie mit denselben WebP-Materialquellen. Die Vorschau verwendet denselben Bereich wie die T3: 154 CSS-Pixel im Inspektor und 170 im Katalog, jeweils mit den gemeinsamen Innenabstaenden. Das Bild passt sich proportional ein. Sie wird mit Canvas 2D gezeichnet und erzeugt keinen zusaetzlichen WebGL-Renderer neben der Karte. Auswahl- und Cursorpruefung benutzen fuer G10 die projizierten Fahrzeugabmessungen einschliesslich Dach und Bremserhaus; Kupplungsverbindungen treffen die Hakenhoehe.
 
-## Abgenommene Aufbautiefe
+## Aufbautiefe
 
-Omk und G10 verwenden gemeinsam `WAGON_ART_DEPTH = 0.85`. Außerhalb der Puffermitten bei ±0,875 m rücken die Bauteile quer zum Gleis nach innen; Länge, Höhe, Spurweite und Puffermitten bleiben erhalten. Türen, Anschriften, Anker, Auswahlgrenzen und Seitenbilder folgen derselben Abbildung. Die sichtbare Kastenbreite ist eine vom Nutzer abgenommene grafische Vereinfachung und die Vorgabe für künftig überarbeitete Wagen, keine Änderung von Simulationsmaßen. Im gemeinsamen Lab bleibt der Dreiervergleich mit ursprünglichem Baukasten, schmalerer Fassung und alten Bildgrafiken verfügbar.
+Seit dem 3D-Gleis auf Damm werden Omk und G10 wieder in voller Breite gezeichnet (`WAGON_ART_DEPTH = 1`). Die zuvor abgenommene schmalere Fassung mit 0,85 (`LEGACY_SLIM_DEPTH`; außerhalb der Puffermitten bei ±0,875 m rücken die Bauteile quer zum Gleis nach innen) bleibt im gemeinsamen Lab als Dreiervergleich mit ursprünglichem Baukasten und alten Bildgrafiken verfügbar. Länge, Höhe, Spurweite und Puffermitten bleiben erhalten.
+

@@ -50,7 +50,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 ## Wagentiefe
 
-- Neue und überarbeitete Wagen verwenden die abgenommene schmalere Aufbautiefe (`WAGON_ART_DEPTH = 0.85`) aus dem gemeinsamen Wagenbaukasten. Länge, Höhe, Radaufstand und Puffermitten bleiben maßhaltig; nur die äußeren Aufbauten werden quer zum Gleis nach innen gerückt. Bauteile, Türen, Ladung, Anschriften, Auswahlgrenzen und Anker folgen derselben Abbildung. Spiel, Lab und Seitenbilder verwenden denselben Stand. Keine pauschale Skalierung des gesamten Fahrzeugs und keine Änderung der Simulationsmaße dafür.
+- Wagen werden in voller, maßhaltiger Breite gezeichnet (`WAGON_ART_DEPTH = 1`). Die frühere schmalere Aufbautiefe 0,85 ist nur noch als Vergleichsfassung im Testgleis (`setup=wagen-tiefe`) erhalten (`LEGACY_SLIM_DEPTH`). Länge, Höhe, Radaufstand und Puffermitten bleiben maßhaltig; keine pauschale Skalierung des Fahrzeugs und keine Änderung der Simulationsmaße.
 
 ## 3D-Modelle und drehbare Kamera
 

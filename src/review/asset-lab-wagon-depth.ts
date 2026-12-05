@@ -1,6 +1,10 @@
 import { point, project, transform } from '../rendering/modular/assembly';
 import type { Vec3 } from '../rendering/modular/assembly';
-import { wagonDepthY, WAGON_ART_DEPTH } from '../rendering/wagon-depth-layout';
+import {
+  wagonDepthY,
+  WAGON_ART_DEPTH,
+  LEGACY_SLIM_DEPTH,
+} from '../rendering/wagon-depth-layout';
 import { g10SideProject } from '../rendering/g10-side-view';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
@@ -9,7 +13,9 @@ export const wagonDepthSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'wagen-tiefe';
 export const labWagonDepth = (kind: string) =>
-  wagonDepthSetup() && !kind.endsWith(':slim') ? 1 : WAGON_ART_DEPTH;
+  wagonDepthSetup() && kind.endsWith(':slim')
+    ? LEGACY_SLIM_DEPTH
+    : WAGON_ART_DEPTH;
 export function depthCatalogue(entries: Record<string, Definition>) {
   return {
     ...entries,

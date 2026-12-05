@@ -1,7 +1,8 @@
 import type { Part, Vec3 } from './modular/assembly';
 import { point } from './modular/assembly';
 
-export const WAGON_ART_DEPTH = 0.85;
+export const WAGON_ART_DEPTH = 1;
+export const LEGACY_SLIM_DEPTH = 0.85;
 
 export function wagonDepthY(y: number, depth = 1) {
   if (depth === 1) return y;
