@@ -1,3 +1,5 @@
+import { heightOffset } from '../../src/rendering/modular/assembly';
+import { signalLift } from '../../src/rendering/signal-placement';
 import { sample } from '../../src/simulation/geometry';
 import { TRACK_BED_WIDTH } from '../../src/rendering/track-style';
 import { describe, expect, it, vi } from 'vitest';
@@ -163,7 +165,11 @@ it('uses the exact projected lamp anchor for picking in either direction and on 
     const p = groundSignalPlacement(state.network, signal);
     const head = groundSignalHead(p.variant, p.yaw);
     const pick = signalHeadPoint(state.network, signal);
-    expect(pick).toEqual({ x: p.ground.x + head.x, y: p.ground.y + head.y });
+    const up = heightOffset(signalLift(state.network, signal));
+    expect(pick).toEqual({
+      x: p.ground.x + head.x + up.x,
+      y: p.ground.y + head.y + up.y,
+    });
   }
 });
 

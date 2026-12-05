@@ -38,7 +38,10 @@ export function ordinarySleeperRuns(length: number, excluded: TrackRange[]) {
   const half = (SLEEPER.width + SLEEPER.pairGap) / 2;
   const occupied = [
     ...excluded,
-    ...joints.map((d) => ({ low: d - half, high: d + half })),
+    ...joints.map((d) => ({
+      low: d - half - SLEEPER.spacing / 2,
+      high: d + half + SLEEPER.spacing / 2,
+    })),
   ];
   return { runs: freeRuns(length, occupied), joints };
 }

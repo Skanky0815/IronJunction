@@ -1,3 +1,5 @@
+import { heightOffset } from '../../src/rendering/modular/assembly';
+import { signalLift } from '../../src/rendering/signal-placement';
 import { describe, expect, it } from 'vitest';
 import { distantMovingParts } from '../../src/rendering/distant-signal-disc';
 import { distantGlassParts } from '../../src/rendering/distant-signal-glasses';
@@ -80,9 +82,10 @@ describe('abgenommenes Formvorsignal', () => {
     for (const signal of n.signals.filter((s) => s.kind === 'distant')) {
       const p = distantSignalPlacement(n, signal),
         head = distantHead(p.yaw);
+      const up = heightOffset(signalLift(n, signal));
       expect(signalHeadPoint(n, signal)).toEqual({
-        x: p.ground.x + head.x,
-        y: p.ground.y + head.y,
+        x: p.ground.x + head.x + up.x,
+        y: p.ground.y + head.y + up.y,
       });
     }
     for (const yaw of [-Math.PI / 3, 0, Math.PI / 3])

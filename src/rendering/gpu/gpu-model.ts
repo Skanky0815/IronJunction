@@ -127,10 +127,11 @@ function clearMeshes(root: Container) {
   }
 }
 
-export function createGpuModel(materials: MaterialPalette = {}) {
+export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   const root = new Container(),
     place = new UniformGroup({
       uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
+      uLift: { value: lift, type: 'f32' },
     }),
     shaderFor = shaderCache(place);
   const setFaces = (faces: GpuFace[], palette = materials) => {

@@ -1,3 +1,4 @@
+import { currentLift, gpuLift } from './gpu/gpu-routing';
 import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
@@ -29,16 +30,19 @@ export function createSwitchLantern(
 ) {
   const root = new Container(),
     body = new Graphics(),
-    symbols = new Graphics();
+    symbols = new Graphics(),
+    lift = currentLift();
   root.addChild(body, symbols);
   return {
     root,
     paint: (angle: number) =>
-      paintLantern(
-        body,
-        symbols,
-        switchLanternParts(side, angle, yaw, hand, slip),
-        materials,
+      gpuLift(lift, () =>
+        paintLantern(
+          body,
+          symbols,
+          switchLanternParts(side, angle, yaw, hand, slip),
+          materials,
+        ),
       ),
   };
 }

@@ -1,3 +1,6 @@
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
+import { BALLAST } from './tracks/track3d/track3d-profile';
+import { RAIL_LEVEL } from './track-style';
 import { Container, Graphics } from 'pixi.js';
 import type { WorldContext } from './world-view-types';
 import type { WireRun } from './wire-route-model';
@@ -18,7 +21,7 @@ export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
     bundle.members.forEach((run, i) =>
       run.display!.push(...bundleStrands(bundle, run, i)),
     );
-  for (const run of runs) drawStrands(ctx.layers.wires, run.display!);
+  for (const run of runs) drawStrands(ctx, ctx.layers.wires, run.display!);
   const root = new Container({
     label: 'wire-route-infrastructure',
     eventMode: 'none',
@@ -44,16 +47,22 @@ export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
 
 function paintParts(parts: PlacedPart[], ctx: WorldContext) {
   const g = new Graphics();
-  paintAssemblyInOrder(g, parts, {
-    ...ctx.artwork.coal,
-    ...ctx.artwork.platform,
-  });
+  paintAssemblyInOrder(
+    g,
+    parts.map((p) => drape(ctx, p)),
+    {
+      ...ctx.artwork.coal,
+      ...ctx.artwork.platform,
+    },
+  );
   return g;
 }
 
-function drawStrands(g: Graphics, strands: Vec3[][]) {
+function drawStrands(ctx: WorldContext, g: Graphics, strands: Vec3[][]) {
   for (const strand of strands) {
-    const points = strand.map(project);
+    const points = strand.map((p) =>
+      project({ ...p, z: p.z + wireLift(ctx, p) }),
+    );
     for (const [width, color] of [
       [0.018, 0x343d33],
       [0.008, 0x969a86],
@@ -77,4 +86,15 @@ function publishRoutes(
     wireUnderpasses: String(bundles.filter((b) => b.kind === 'duct').length),
     wireChannels: String(bundles.filter((b) => b.kind === 'channel').length),
   });
+}
+
+const CREST = RAIL_LEVEL + BALLAST.surface;
+function wireLift(ctx: WorldContext, p: { x: number; y: number }) {
+  const h = bedHeight(ctx.network, p);
+  return h >= CREST - 1e-6 ? h - 0.1 : h;
+}
+
+function drape(ctx: WorldContext, part: PlacedPart): PlacedPart {
+  const lift = wireLift(ctx, part.position);
+  return { ...part, position: { ...part.position, z: part.position.z + lift } };
 }

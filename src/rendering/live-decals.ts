@@ -3,6 +3,7 @@ import type { Text } from 'pixi.js';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { gpuView, liveProject } from './gpu/gpu-model';
+import { currentLift } from './gpu/gpu-routing';
 
 export type DecalSpec = {
   anchor: Vec3;
@@ -11,7 +12,7 @@ export type DecalSpec = {
   kx: number;
   kz: number;
 };
-type Decal = DecalSpec & { text: Text; yaw: number; key: string };
+type Decal = DecalSpec & { text: Text; yaw: number; key: string; lift: number };
 const decals = new Set<Decal>();
 const byText = new WeakMap<Text, Decal>();
 export const decalOf = (text: Text) => byText.get(text);
@@ -25,7 +26,8 @@ function place(d: Decal) {
     along = d.along + d.yaw;
   const facing = -Math.sin(normal) * sin + Math.cos(normal) * cos;
   d.text.visible = facing > 0.05;
-  const q = liveProject(transform(d.anchor, point(), d.yaw));
+  const p = transform(d.anchor, point(), d.yaw),
+    q = liveProject({ ...p, z: p.z + d.lift });
   d.text.setFromMatrix(
     new Matrix(
       Math.cos(along) * d.kx,
@@ -40,7 +42,7 @@ function place(d: Decal) {
 }
 
 export function liveDecal(text: Text, spec: DecalSpec, yaw = 0) {
-  const decal: Decal = { ...spec, text, yaw, key: '' };
+  const decal: Decal = { ...spec, text, yaw, key: '', lift: currentLift() };
   decals.add(decal);
   byText.set(text, decal);
   place(decal);

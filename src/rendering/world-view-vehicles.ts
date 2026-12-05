@@ -1,6 +1,8 @@
 import { isSmlVehicle } from './sml-vehicle';
 import { isG81Vehicle } from './g81-vehicle';
 import { drawG81Lamps } from './g81-game-lamps';
+import { heightOffset } from './modular/assembly';
+import { RAIL_LEVEL } from './track-style';
 import { isT11Vehicle } from './t11-vehicle';
 import { drawT11Lamps } from './t11-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
@@ -36,13 +38,14 @@ type VehicleLayer = {
 
 export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
   const { g, s, props } = frame;
-  const poses = vehiclePoses(s);
+  const poses = vehiclePoses(s),
+    up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
   for (const link of vehicleCouplingLinks(s, poses)) {
-    g.moveTo(link.from.x, link.from.y)
-      .lineTo(link.to.x, link.to.y)
+    g.moveTo(link.from.x + up.x, link.from.y + up.y)
+      .lineTo(link.to.x + up.x, link.to.y + up.y)
       .stroke({ color: 0x303b35, width: 0.14 });
-    g.moveTo(link.from.x, link.from.y)
-      .lineTo(link.to.x, link.to.y)
+    g.moveTo(link.from.x + up.x, link.from.y + up.y)
+      .lineTo(link.to.x + up.x, link.to.y + up.y)
       .stroke({ color: 0xa4a79a, width: 0.045 });
   }
   let artworkCount = 0,
@@ -57,6 +60,7 @@ export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
     if (selected) selectionFrameCount++;
     artworkCount += Number(placeModel(layer, v, selected, pose, s));
   }
+  liftSelections(layer.pool.layer);
   return { poses, artworkCount, selectionFrameCount };
 }
 
@@ -194,4 +198,12 @@ function drawModularLamps(
   if (!isT11Vehicle(v) && !isT3Vehicle(v)) return false;
   (isT11Vehicle(v) ? drawT11Lamps : drawT3Lamps)(g, v, mode, pose);
   return true;
+}
+
+const COUPLER_HEIGHT = 1.04;
+function liftSelections(root: Container) {
+  const up = heightOffset(RAIL_LEVEL);
+  for (const vehicle of root.children)
+    for (const child of vehicle.children)
+      if (child.label?.endsWith('selection')) child.position.set(up.x, up.y);
 }

@@ -2,6 +2,7 @@ import { Text } from 'pixi.js';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { liveProject } from './gpu/gpu-model';
+import { currentLift } from './gpu/gpu-routing';
 
 export function signalPlate(id: string, scale: number, fill: number) {
   const text = new Text({
@@ -27,7 +28,8 @@ export function placePlate(
 ) {
   const facing =
     -Math.sin(yaw) * Math.sin(rotation) + Math.cos(yaw) * Math.cos(rotation);
-  const p = liveProject(transform(anchor, point(), yaw));
+  const at = transform(anchor, point(), yaw),
+    p = liveProject({ ...at, z: at.z + currentLift() });
   text.position.set(p.x, p.y);
   text.rotation = -rotation;
   text.visible = facing > 0.15;

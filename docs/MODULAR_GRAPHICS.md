@@ -124,3 +124,11 @@ Anforderungen an 3D-Modelle für die Karte:
 ### Bewegliche Abteilwagen im GPU-Pfad
 
 Die festen Wagenflächen werden einmal ohne Türblätter und Speichen erzeugt. Türmodule und gemeinsame Speichen-Detailflächen erhalten nur bei geänderter Türstellung beziehungsweise Radphase neue Geometrie. `turnObject` versetzt die vorhandenen GPU-Modelle bei einer Fahrzeugdrehung; die Kamera verändert ausschließlich ihre gemeinsamen Ansichtsparameter. Beide Türseiten bleiben im Modell, ohne kameraseitige Rückflächenfilter oder Texturcache. Feste Anschriften und Türklassenzeichen sind `liveDecal`-Wandanschriften auf beiden Seiten. Bei einer Türbewegung ändern sich ihr lokaler Anker und ihre Wandnormale gemeinsam mit dem Türblatt.
+
+## Gleis in 3D
+
+- Bezug ist die Schienenoberkante. Das Gleismodell (`src/rendering/tracks/track3d/`) wird relativ dazu gebaut: Schienenprofil 134 mm auf Unterlagsplatten, preußische Regelschwelle 2,70 × 0,26 × 0,16 m mit Oberkante 150 mm unter Schienenoberkante, Schotter- bzw. Sandkrone knapp darunter und eine Böschung 1:1,5 bis zum Gelände.
+- Auf der Karte hebt der GPU-Hub (`gpuLift`, Uniform `uLift`) Gleis, Fahrzeuge, Zugschluss, Prellböcke und Bahnsteig-Überwege auf `RAIL_LEVEL` (0,5 m), Bahnsteige auf die Planumshöhe. Mitgeführte Anschriften und Signalschilder übernehmen den Hub. Im Testgleis liegt die Schienenoberkante weiterhin auf 0.
+- `bedHeight` liefert die Dammoberfläche an jedem Punkt (Krone, Böschung, Bahnhofsfüllung, Gelände). Signale stehen auf Sockeln bis 15 cm darüber, Antriebe, Laternen und Drahtzug folgen der Oberfläche; Querungen liegen eingesenkt im Schotter.
+- Zwischen Bahnhofsgleisen werden Lücken bis 12 m auf Planumshöhe mit Sand gefüllt; vor dem Bahnhof verjüngt sich die Krone über 12 m vom Sandplanum zur Schotterkrone, eine ausblendende Sandschicht überdeckt den Übergang.
+- Schwellen werden sparsam gebaut (Oberseite, sichtbare Flanken, Unterlagsplatten); neben Doppelschwellen folgt die nächste Schwelle in voller Teilung.

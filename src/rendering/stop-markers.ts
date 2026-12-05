@@ -1,3 +1,5 @@
+import { gpuLift } from './gpu/gpu-routing';
+import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { TRACK_BED_WIDTH } from './track-style';
 import { Container } from 'pixi.js';
 import { createBufferStop } from './buffer-stop-drawing';
@@ -80,17 +82,19 @@ export function createStopMarkerObject(
   if (placement.buffer) {
     const yaw =
       placement.trackAngle + ((placement.facing ? 1 : -1) * Math.PI) / 2;
-    const buffer = createBufferStop(yaw, materials);
+    const buffer = gpuLift(RAIL_LEVEL, () => createBufferStop(yaw, materials));
     buffer.label = placement.id;
     buffer.position.set(placement.ground.x, placement.ground.y);
     return buffer;
   }
   const object = new Container();
-  const board = createStaticBoard(
-    placement.kind,
-    placement.yaw,
-    materials,
-    placement.mirrored,
+  const board = gpuLift(BED_TOP, () =>
+    createStaticBoard(
+      placement.kind,
+      placement.yaw,
+      materials,
+      placement.mirrored,
+    ),
   );
   object.addChild(board);
   object.label = placement.id;

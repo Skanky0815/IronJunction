@@ -26,6 +26,9 @@ import {
 import { plantWoodland } from './world-view-trees';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
+import { drawSignalSockets } from './world-view-signal-sockets';
+import { gpuLift } from './gpu/gpu-routing';
+import { BED_TOP, RAIL_LEVEL } from './track-style';
 import type { WorldContext } from './world-view-types';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
@@ -66,6 +69,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   addLabel(layers.labels, 'WESTHAFEN ←', -1190, 327, DIRECTION_LABEL);
   addLabel(layers.labels, '→ LINDENAU', 2480, 327, DIRECTION_LABEL);
   drawInterlockingBuildings(ctx);
+  drawSignalSockets(ctx);
   return runs;
 }
 
@@ -193,13 +197,12 @@ function drawPlatform(ctx: WorldContext) {
     layer,
     ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
   );
-  addStationPlatform(
-    layer,
-    placements.filter((p) => p.kind !== 'crossing'),
-    {
-      ...ctx.artwork.coal,
-      ...ctx.artwork.platform,
-    },
+  gpuLift(BED_TOP, () =>
+    addStationPlatform(
+      layer,
+      placements.filter((p) => p.kind !== 'crossing'),
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    ),
   );
   ctx.element.dataset.platformObjects = String(placements.length);
   drawReceptionBuilding(ctx);
@@ -210,13 +213,12 @@ function drawPlatformCrossings(ctx: WorldContext) {
     eventMode: 'none',
     interactiveChildren: false,
   });
-  addStationPlatform(
-    layer,
-    stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),
-    {
-      ...ctx.artwork.coal,
-      ...ctx.artwork.platform,
-    },
+  gpuLift(RAIL_LEVEL - 0.075, () =>
+    addStationPlatform(
+      layer,
+      stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    ),
   );
   ctx.layers.world.addChildAt(
     layer,

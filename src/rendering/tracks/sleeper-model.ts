@@ -3,9 +3,9 @@ import type { Assembly, Box, Part } from '../modular/assembly';
 import { TRACK_GAUGE } from '../../simulation/trackwork';
 
 export const SLEEPER = {
-  length: 2.6,
-  width: 0.24,
-  height: 0.14,
+  length: 2.7,
+  width: 0.26,
+  height: 0.16,
   pairGap: 0.035,
   spacing: 0.65,
   gauge: TRACK_GAUGE,
@@ -69,7 +69,7 @@ export function sleeperTimber(
     origin: point(x),
     shapes: [
       box(
-        -0.12,
+        -SLEEPER.width / 2,
         low,
         0,
         SLEEPER.width,

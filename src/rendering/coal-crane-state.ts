@@ -5,6 +5,7 @@ import { COAL_STORE_CAPACITY } from '../simulation/industries';
 import { stock } from '../simulation/economy-state';
 import { HUNT_SECONDS } from '../simulation/coal-service';
 import { coalTimeline } from './coal-bunker-state';
+import { RAIL_LEVEL } from './track-style';
 
 export function coalCraneFrame(s: GameState, site: CoalCraneSite) {
   const amount = stock(s, 'bw', 'Kohle');
@@ -15,7 +16,8 @@ export function coalCraneFrame(s: GameState, site: CoalCraneSite) {
     if (!target) continue;
     const elapsed =
       (c.service.coal.duration - c.service.remaining) % HUNT_SECONDS;
-    return { fill, amount, frame: coalTimeline(elapsed, target, 1) };
+    const lifted = { ...target, z: target.z + RAIL_LEVEL };
+    return { fill, amount, frame: coalTimeline(elapsed, lifted, 1) };
   }
   return { fill, amount, frame: coalTimeline(null, null, fill) };
 }

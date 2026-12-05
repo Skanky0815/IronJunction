@@ -40,6 +40,7 @@ import { quarrySetup, quarryDefaults } from './asset-lab-quarry';
 import { sawmillSetup, sawmillDefaults } from './asset-lab-sawmill';
 import { signalBoxSetup, signalBoxDefaults } from './asset-lab-signal-box';
 import { junctionSetup, junctionDefaults } from './asset-lab-junctions';
+import { track3dSetup, track3dDefaults } from './asset-lab-track3d';
 import { blockPostSetup, blockPostDefaults } from './asset-lab-block-post';
 import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
@@ -132,9 +133,11 @@ const TRACK_KEY = wireSetup()
       ? 'ironjunction.assetLab.turnoutSleepers.v1'
       : junctionSetup()
         ? 'ironjunction.assetLab.junctions.v4'
-        : sleeperSetup()
-          ? 'ironjunction.assetLab.sleepers.v1'
-          : null;
+        : track3dSetup()
+          ? 'ironjunction.assetLab.track3d.v1'
+          : sleeperSetup()
+            ? 'ironjunction.assetLab.sleepers.v1'
+            : null;
 const KEY =
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
@@ -183,7 +186,9 @@ export function defaults(): LabAsset[] {
 function sceneryDefaults(): LabAsset[] {
   if (bedSetup()) return bedDefaults();
   if (turnoutSleeperSetup()) return turnoutSleeperDefaults();
-  if (junctionSetup()) return junctionDefaults();
+  return studyDefaults() ?? sceneryDefaults();
+}
+function sceneryDefaults(): LabAsset[] {
   if (sleeperSetup()) return sleeperDefaults();
   if (bufferStopSetup()) return bufferStopDefaults();
   if (overheadSetup()) return overheadDefaults();
@@ -204,6 +209,10 @@ function sceneryDefaults(): LabAsset[] {
     : coalSetup()
       ? coalDefaults()
       : initialAssets();
+}
+function studyDefaults(): LabAsset[] | null {
+  if (junctionSetup()) return junctionDefaults();
+  return track3dSetup() ? track3dDefaults() : null;
 }
 function initialAssets(): LabAsset[] {
   return [

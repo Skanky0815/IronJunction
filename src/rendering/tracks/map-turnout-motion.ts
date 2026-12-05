@@ -1,12 +1,14 @@
 import { createMechanicalDrive } from './mechanical-drive-drawing';
 import { heightOffset, point } from '../modular/assembly';
-import { TRACK_RAIL_HEIGHT } from '../track-style';
+import { BED_TOP, RAIL_LEVEL } from '../track-style';
+import { gpuLift } from '../gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import type { GameState, Switch } from '../../shared/types';
 import type { WorldContext } from '../world-view-types';
-import { turnoutDriveSide } from './turnout-anchors';
-import { drawStudyTongues, drawStudyStretcher } from './tongue-drawing';
-import { STUDY_RAIL_COLORS } from './trackwork';
+import { turnoutDriveSide, turnoutEquipmentAnchors } from './turnout-anchors';
+import { bedHeight } from './track3d/track3d-bed-height';
+import { drawStudyStretcher } from './tongue-drawing';
+import { paintTongues3d } from './track3d/track3d-tongues';
 import { TONGUE_DURATION } from './tongue-motion';
 import { STRETCHER_HEIGHT } from './stretcher-model';
 import type { StretcherSide } from './stretcher-model';
@@ -39,10 +41,8 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
       elapsed: TONGUE_DURATION,
       painted: '',
     };
-    const rods = heightOffset(STRETCHER_HEIGHT),
-      tongues = heightOffset(TRACK_RAIL_HEIGHT);
+    const rods = heightOffset(STRETCHER_HEIGHT + BED_TOP);
     e.rods.position.set(rods.x, rods.y);
-    e.tongues.position.set(tongues.x, tongues.y);
     ctx.layers.trackRods.addChild(e.rods);
     ctx.layers.signalLayer.addChild(e.drive);
     ctx.layers.trackTongues.addChild(e.tongues);
@@ -93,14 +93,14 @@ function redraw(
   e.rods.clear();
   e.tongues.clear();
   drawStudyStretcher(n, e.rods, e.elapsed, mapStretcherSide(ctx, sw));
-  drawStudyTongues(
-    n,
-    e.tongues,
-    {
-      ...STUDY_RAIL_COLORS,
-      head: highlighted ? 0xe1d6a5 : STUDY_RAIL_COLORS.head,
-    },
-    e.elapsed,
+  gpuLift(RAIL_LEVEL, () =>
+    paintTongues3d(
+      e.tongues,
+      n,
+      e.elapsed,
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+      highlighted,
+    ),
   );
   return true;
 }
@@ -132,16 +132,18 @@ function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: Entry) {
     child.destroy({ children: true });
   if (sw.hand) return;
   e.drive.addChild(
-    createMechanicalDrive(
-      s.network,
-      sw,
-      {
-        pivot: point(),
-        yaw: 0,
-        side: mapStretcherSide(ctx, sw),
-        elapsed: e.elapsed,
-      },
-      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    gpuLift(driveLift(ctx, sw), () =>
+      createMechanicalDrive(
+        s.network,
+        sw,
+        {
+          pivot: point(),
+          yaw: 0,
+          side: mapStretcherSide(ctx, sw),
+          elapsed: e.elapsed,
+        },
+        { ...ctx.artwork.coal, ...ctx.artwork.platform },
+      ),
     ),
   );
 }
@@ -160,10 +162,16 @@ export function liftTrackwork(
     x: -h * slant * Math.sin(rotation),
     y: -h * slant * Math.cos(rotation),
   });
-  ctx.layers.rails.position.copyFrom(lift(TRACK_RAIL_HEIGHT));
-  for (const e of scenes.get(ctx)?.values() ?? []) {
-    e.rods.position.copyFrom(lift(STRETCHER_HEIGHT));
-    e.tongues.position.copyFrom(lift(TRACK_RAIL_HEIGHT));
-  }
+  for (const e of scenes.get(ctx)?.values() ?? [])
+    e.rods.position.copyFrom(lift(STRETCHER_HEIGHT + BED_TOP));
   return true;
+}
+
+function driveLift(ctx: WorldContext, sw: Switch) {
+  const drive = turnoutEquipmentAnchors(
+    ctx.network,
+    sw,
+    mapStretcherSide(ctx, sw),
+  ).drive;
+  return bedHeight(ctx.network, drive);
 }

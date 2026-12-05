@@ -30,6 +30,7 @@ import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
 import { drawDepotBuilding } from './asset-lab-depot';
 import { drawSlipStudy } from './asset-lab-junctions';
+import { drawTrack } from './asset-lab-track3d';
 import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { signalDisplayYaw } from '../rendering/signal-placement';
@@ -43,8 +44,6 @@ import { Container, Graphics } from 'pixi.js';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import { createWorld } from '../simulation/world';
-import { emptyNetwork } from '../simulation/world-network';
-import { composite, line, circularArc, sample } from '../simulation/geometry';
 import { createSignalPreview } from '../rendering/signals';
 import {
   createStopMarkerObject,
@@ -83,7 +82,7 @@ export function drawLabObject(
   if (spec.type === 'signal')
     return drawSignal(car, spec.variant, preview, angle, view);
   if (spec.type === 'marker') return drawMarker(car, spec.variant, angle, view);
-  if (spec.type === 'track') return drawTrack(car, spec.variant);
+  if (spec.type === 'track') return drawTrack(car, spec.variant, angle, view);
   if (spec.type === 'turnout')
     return drawTurnout(car, spec, preview, angle, view, driveSide);
   if (spec.type === 'switch')
@@ -193,31 +192,6 @@ function drawMarker(
       view.coalMaterials,
     ),
   );
-}
-function drawTrack(car: Container, variant: string) {
-  const n = emptyNetwork(),
-    g = new Graphics();
-  const shape =
-    variant === 'straight'
-      ? [line({ x: -10, y: 0 }, { x: 10, y: 0 })]
-      : circularArc({ x: 0, y: 200 }, 200, -Math.PI / 2 - 0.075, 0.15);
-  n.edges.lab = {
-    id: 'lab',
-    name: 'Grafikvorschau',
-    from: 'a',
-    to: 'b',
-    geometry: composite(shape),
-    speedLimit: 2,
-  };
-  n.nodes = {
-    a: { id: 'a', point: sample(n.edges.lab.geometry, 0) },
-    b: {
-      id: 'b',
-      point: sample(n.edges.lab.geometry, n.edges.lab.geometry.length),
-    },
-  };
-  drawTrackwork(n, g);
-  car.addChild(g);
 }
 function drawTurnout(
   car: Container,

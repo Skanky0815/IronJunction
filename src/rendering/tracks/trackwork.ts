@@ -219,13 +219,23 @@ function drawRail(
   colors: RunningRailColors | undefined,
   detailedFrogs: boolean,
 ) {
+  const gaps = railGaps(n, e, offset, detailedFrogs, diamonds);
+  const skip = (d: number) => gaps.some((g) => d >= g.low && d <= g.high);
+  drawRunningRail(g, e.geometry, offset, skip, colors);
+}
+export function railGaps(
+  n: Network,
+  e: Edge,
+  offset: number,
+  detailedFrogs: boolean,
+  diamonds = corners(n),
+): Gap[] {
   const gaps = switchRailGaps(n, e, offset, detailedFrogs);
   for (const pair of diamonds)
     for (const p of [pair.a, pair.b])
       if (p.edgeId === e.id && p.offset === offset)
         gaps.push({ low: p.d - 0.25, high: p.d + 0.25 });
-  const skip = (d: number) => gaps.some((g) => d >= g.low && d <= g.high);
-  drawRunningRail(g, e.geometry, offset, skip, colors);
+  return gaps;
 }
 function drawFrog(n: Network, g: Graphics, sw: Switch) {
   const t = turnoutOf(n, sw);

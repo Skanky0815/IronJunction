@@ -1,3 +1,5 @@
+import { heightOffset } from '../../src/rendering/modular/assembly';
+import { signalLift } from '../../src/rendering/signal-placement';
 import { expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import {
@@ -128,9 +130,10 @@ it('uses the exact projected main signal pivot for selection on all map directio
   for (const signal of network.signals.filter((s) => s.kind === 'semaphore')) {
     const p = mainSignalPlacement(network, signal),
       head = semaphoreHead(p.yaw);
+    const up = heightOffset(signalLift(network, signal));
     expect(signalHeadPoint(network, signal)).toEqual({
-      x: p.ground.x + head.x,
-      y: p.ground.y + head.y,
+      x: p.ground.x + head.x + up.x,
+      y: p.ground.y + head.y + up.y,
     });
   }
 });

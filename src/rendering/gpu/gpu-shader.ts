@@ -26,13 +26,15 @@ uniform mat3 uTransformMatrix;
 uniform vec4 uView;
 uniform mat3 uStageToWorld;
 uniform vec4 uPlace;
+uniform float uLift;
 void main() {
+  float z = aPosition.z + uLift;
   float c = cos(uPlace.z);
   float s = sin(uPlace.z);
   vec2 g = vec2(aPosition.x * c - aPosition.y * s, aPosition.x * s + aPosition.y * c);
-  vec2 p = g - aPosition.z * uView.z * uView.xy;
+  vec2 p = g - z * uView.z * uView.xy;
   vec2 w = (uStageToWorld * uTransformMatrix * vec3(g, 1.0)).xy;
-  float depth = (w.x * uView.x + w.y * uView.y) * uView.z + aPosition.z + uPlace.w * aMaterial.w;
+  float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z + uPlace.w * aMaterial.w;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, clamp(-depth / 4000.0, -1.0, 1.0), 1.0);
   vec3 n = vec3(aNormal.x * c - aNormal.y * s, aNormal.x * s + aNormal.y * c, aNormal.z);

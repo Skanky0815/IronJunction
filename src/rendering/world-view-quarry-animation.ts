@@ -1,3 +1,5 @@
+import { heightOffset } from './modular/assembly';
+import { RAIL_LEVEL } from './track-style';
 import { visibleNear } from './camera-transform';
 import { wagonCargoPoint } from './wagon-cargo-point';
 import { vehiclePoses } from '../simulation/track';
@@ -77,9 +79,13 @@ function paintStream(
     c && s.orders.find((o) => o.id === c.quarry!.orderIds[c.quarry!.index]);
   const pose = o && vehiclePoses(s).find((p) => p.id === o.vehicleId);
   if (!pose || !o) return;
-  const p = wagonCargoPoint(s.vehicles[o.vehicleId], pose);
+  const p = wagonCargoPoint(s.vehicles[o.vehicleId], pose),
+    up = heightOffset(RAIL_LEVEL);
   stream.addChild(
-    createQuarryStream(frame, site.angle, { x: p.x - site.x, y: p.y - site.y }),
+    createQuarryStream(frame, site.angle, {
+      x: p.x + up.x - site.x,
+      y: p.y + up.y - site.y,
+    }),
   );
 }
 

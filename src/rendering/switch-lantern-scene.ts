@@ -1,3 +1,5 @@
+import { gpuLift } from './gpu/gpu-routing';
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { visibleNear } from './camera-transform';
 import type { GameState, Switch } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
@@ -75,11 +77,13 @@ function entry(
   let e = scene.get(id);
   if (!e) {
     e = {
-      drawable: createSwitchLantern(
-        p.side,
-        p.yaw,
-        { ...ctx.artwork.coal, ...ctx.artwork.platform },
-        hand,
+      drawable: gpuLift(bedHeight(ctx.network, p.ground), () =>
+        createSwitchLantern(
+          p.side,
+          p.yaw,
+          { ...ctx.artwork.coal, ...ctx.artwork.platform },
+          hand,
+        ),
       ),
       motion: lanternMotion(p.side, p.branch),
       painted: NaN,

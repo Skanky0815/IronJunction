@@ -1,5 +1,8 @@
+import { heightOffset } from './modular/assembly';
 import { drawTrainTailSignals } from './world-view-tail-signals';
 import { updateEngineShedRoof } from './world-view-depot';
+import { gpuLift } from './gpu/gpu-routing';
+import { RAIL_LEVEL } from './track-style';
 import { updateDecals } from './live-decals';
 import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
@@ -92,7 +95,7 @@ export function createFrameRenderer(
     const s = interpolator.frame(seconds) ?? props.state;
     const animated = extras(s, seconds);
     const painted = paint(s, props);
-    const wagons = g10.update(s, seconds);
+    const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
     render(animated || painted || wagons);
   };
 }
@@ -143,12 +146,13 @@ function drawDynamicLayer(
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
-  const vehicles = drawVehicles(frame, { pool: scene.vehicles, artwork, g10 });
+  const vehicles = gpuLift(RAIL_LEVEL, () =>
+    drawVehicles(frame, { pool: scene.vehicles, artwork, g10 }),
+  );
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
-  drawLamps(scene.lamps, frame.s, vehicles.poses, artwork);
+  drawRailEquipment(scene, frame, vehicles.poses, artwork);
   updateEngineShedRoof(element, frame, vehicles.poses);
-  drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind);
   drawTrainNumbers(frame, vehicles.poses, scene.plates);
   drawVehicleNumbers(frame, vehicles.poses, scene.plates);
   drawJourneyTarget({ ...frame, g: scene.targets });
@@ -156,6 +160,19 @@ function drawDynamicLayer(
   scene.plates.sweep();
   publishVehicleCounts(element, frame.s, vehicles.poses);
   element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
+}
+
+function drawRailEquipment(
+  scene: DynamicScene,
+  frame: FrameDraw,
+  poses: Parameters<typeof drawLamps>[2],
+  artwork: Parameters<typeof drawLamps>[3],
+) {
+  scene.lamps.position.copyFrom(heightOffset(RAIL_LEVEL));
+  drawLamps(scene.lamps, frame.s, poses, artwork);
+  gpuLift(RAIL_LEVEL, () =>
+    drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind),
+  );
 }
 
 function paintFrameSignals(

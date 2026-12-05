@@ -1,3 +1,4 @@
+import { RAIL_LEVEL } from './track-style';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { nearestWaterAnchor } from './vehicle-service-anchors';
 import type { GameState, Point } from '../shared/types';
@@ -99,7 +100,7 @@ function fillingTarget(s: GameState, site: CraneSite) {
       target: point(
         anchor.position.x - site.ground.x,
         anchor.position.y - site.ground.y,
-        anchor.position.z,
+        anchor.position.z + RAIL_LEVEL,
       ),
     };
   }

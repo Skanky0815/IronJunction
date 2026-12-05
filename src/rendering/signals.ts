@@ -1,3 +1,5 @@
+import { gpuLift } from './gpu/gpu-routing';
+import { signalLift } from './signal-placement';
 import { drawDistantScene } from './distant-signal-scene';
 import { createDistantPreview } from './distant-signal-drawing';
 import { drawSemaphoreSignal } from './semaphore-scene';
@@ -19,22 +21,27 @@ export function drawSignals(
   options: SignalOptions = {},
 ) {
   let changed = false;
-  for (const signal of s.network.signals) {
-    if (signal.kind === 'ground') {
-      changed =
-        drawGroundSignal(s, signal, container, drawing, dt, options) || changed;
-      continue;
-    }
-    if (signal.kind === 'semaphore') {
-      changed =
-        drawSemaphoreSignal(s, signal, container, drawing, dt, options) ||
-        changed;
-      continue;
-    }
+  for (const signal of s.network.signals)
     changed =
-      drawDistantScene(s, signal, container, drawing, dt, options) || changed;
-  }
+      gpuLift(signalLift(s.network, signal), () =>
+        drawOne(s, signal, container, drawing, dt, options),
+      ) || changed;
   return changed;
+}
+
+function drawOne(
+  s: GameState,
+  signal: Signal,
+  container: Container,
+  drawing: SignalDrawing,
+  dt: number,
+  options: SignalOptions,
+) {
+  if (signal.kind === 'ground')
+    return drawGroundSignal(s, signal, container, drawing, dt, options);
+  if (signal.kind === 'semaphore')
+    return drawSemaphoreSignal(s, signal, container, drawing, dt, options);
+  return drawDistantScene(s, signal, container, drawing, dt, options);
 }
 
 export function createSignalPreview(

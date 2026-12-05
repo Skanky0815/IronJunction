@@ -16,6 +16,12 @@ const markerRows = [
   ['bufferStop', 'Länderbahn-Prellbock · Haltscheibe'],
   ['bufferStopBare', 'Länderbahn-Prellbock · ohne Haltscheibe'],
 ];
+const TRACK_ROWS = [
+  ['straight', 'Gerade 20 m'],
+  ['curve', 'Bogen R 200 m'],
+  ['track3d-straight', '3D · Gerade 20 m'],
+  ['track3d-curve', '3D · Bogen R 200 m'],
+];
 function rows(
   prefix: string,
   type: Kind,
@@ -44,10 +50,7 @@ export function objectCatalogue(): Record<string, Definition> {
     ]),
     ...rows('signal', 'signal', signalRows),
     ...rows('marker', 'marker', markerRows),
-    ...rows('track', 'track', [
-      ['straight', 'Gerade 20 m'],
-      ['curve', 'Bogen R 200 m'],
-    ]),
+    ...rows('track', 'track', TRACK_ROWS),
     ...rows(
       'turnout',
       'turnout',

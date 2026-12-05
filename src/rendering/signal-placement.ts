@@ -1,3 +1,5 @@
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
+import { heightOffset } from './modular/assembly';
 import { distantHead } from './distant-signal-projection';
 import { semaphoreHead } from './semaphore-projection';
 import { TRACK_BED_WIDTH } from './track-style';
@@ -96,8 +98,12 @@ function headOffset(n: Network, s: Signal) {
   if (s.kind === 'semaphore') return semaphoreHead(yaw);
   return groundSignalHead(groundSignalVariant(s), yaw);
 }
+export const SIGNAL_SOCKET = 0.15;
+export const signalLift = (n: Network, s: Signal) =>
+  bedHeight(n, signalPoint(n, s)) + SIGNAL_SOCKET;
 export function signalHeadPoint(n: Network, s: Signal) {
   const p = signalPoint(n, s),
-    head = headOffset(n, s);
-  return { x: p.x + head.x, y: p.y + head.y };
+    head = headOffset(n, s),
+    up = heightOffset(signalLift(n, s));
+  return { x: p.x + head.x + up.x, y: p.y + head.y + up.y };
 }
