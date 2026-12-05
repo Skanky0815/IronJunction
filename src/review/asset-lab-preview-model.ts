@@ -1,4 +1,5 @@
 import { pwPostPreviewSpec } from './asset-lab-pwpost-preview';
+import { ccPreviewSpec } from './asset-lab-cc-preview';
 import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
@@ -75,6 +76,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);

@@ -1,0 +1,43 @@
+import type { GameState, Vehicle } from '../shared/types';
+import { locate } from '../simulation/track';
+import { sample } from '../simulation/geometry';
+import { CC } from './cc-spec';
+export function ccTrackPose(s: GameState, v: Vehicle) {
+  const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
+  const index = c.vehicleIds.indexOf(v.id);
+  const offset = c.vehicleIds
+    .slice(0, index)
+    .reduce((sum, id) => sum + s.vehicles[id].length, 0);
+  const center = c.head - offset - v.length / 2;
+  const at = (distance: number) => {
+    const p = locate(s.network, c.path, center + v.facing * distance);
+    const q = sample(s.network.edges[p.edgeId].geometry, p.distance);
+    return {
+      ...q,
+      angle: q.angle + (p.direction * v.facing < 0 ? Math.PI : 0),
+    };
+  };
+  const { front, rear } = pivotSamples(at);
+  return {
+    x: (front.x + rear.x) / 2,
+    y: (front.y + rear.y) / 2,
+    angle: Math.atan2(front.y - rear.y, front.x - rear.x),
+    front,
+    rear,
+  };
+}
+
+function pivotSamples(
+  at: (distance: number) => { x: number; y: number; angle: number },
+) {
+  let low = CC.pivot,
+    high = CC.pivot * 2;
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2,
+      a = at(mid),
+      b = at(-mid);
+    if (Math.hypot(a.x - b.x, a.y - b.y) < CC.pivot * 2) low = mid;
+    else high = mid;
+  }
+  return { front: at((low + high) / 2), rear: at(-(low + high) / 2) };
+}

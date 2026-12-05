@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loadScenario, point, selectVehicle } from './helpers';
-import { vehiclePoses } from '../../src/simulation/track';
+import { renderVehiclePoses as vehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 
 for (const curve of [false, true]) {
@@ -17,7 +17,8 @@ for (const curve of [false, true]) {
     const poses = vehiclePoses(compartmentCoachGameSetup(curve));
     for (const [id, label] of [
       ['personenwagen-1', 'B3 · II. Klasse · grün'],
-      ['personenwagen-2', 'C3 · III. Klasse · braun'],
+      ['personenwagen-2', 'CC · III. Klasse'],
+      ['personenwagen-4', 'ABC4 · I./II./III. Klasse'],
       ['personenwagen-3', 'D3 · IV. Klasse · grau'],
     ]) {
       const p = poses.find((p) => p.id === id)!;
@@ -84,5 +85,25 @@ test('compartment door and wheel controls redraw the shared model without saving
   expect(
     await page.evaluate(() => localStorage.getItem('rail-and-freight-save')),
   ).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('CC and ABC4 lab animations reuse fixed models during doors and curved wheel playback', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/asset-lab.html?setup=cc');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  for (const id of ['CC1', 'AB1']) {
+    await page.locator('#placed-assets').selectOption(id);
+    for (const value of ['doorOpen', 'on', 'rolling']) {
+      await page.locator('#preview-state').selectOption(value);
+      await page.locator('#time').fill('1.3');
+      await expect(html).toHaveAttribute('data-lab-nature-built', '0');
+      await expect(page.locator('#viewport canvas')).toBeVisible();
+    }
+  }
   expect(errors).toEqual([]);
 });

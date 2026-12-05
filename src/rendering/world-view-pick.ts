@@ -1,3 +1,4 @@
+import { isCcVehicle } from './cc-vehicle';
 import { containsQuarry } from './quarry-placement';
 import {
   interlockingBuildingPlacement,
@@ -8,7 +9,7 @@ import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsG81Part } from './g81-vehicle';
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
-import { vehiclePoses } from '../simulation/track';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { signalHeadPoint } from './signals';
 import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
 import { containsVehicleArtwork, vehicleArtKey } from './vehicle-art-layout';
@@ -116,7 +117,8 @@ function vehicleContains(
         part.partId !== 'body' &&
         containsG81Part(part.partId, part, p, padding),
     );
-  if (vehicleArtKey(v)) return containsVehicleArtwork(v, pose, p, padding);
+  if (isCcVehicle(v) || vehicleArtKey(v))
+    return containsVehicleArtwork(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;
 }
 

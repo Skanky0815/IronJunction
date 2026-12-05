@@ -15,7 +15,7 @@ import {
 describe('Wagenkatalog 1880–1920', () => {
   it('führt Güter- und Personenzugwagen mit plausiblen Daten', () => {
     expect(wagonClasses.filter((c) => c.group === 'Güter')).toHaveLength(14);
-    expect(wagonClasses.filter((c) => c.group === 'Person')).toHaveLength(11);
+    expect(wagonClasses.filter((c) => c.group === 'Person')).toHaveLength(12);
     expect(new Set(wagonClasses.map((c) => c.key)).size).toBe(
       wagonClasses.length,
     );
@@ -85,7 +85,7 @@ describe('Wagenkatalog 1880–1920', () => {
     expect(visitingFleet(vehicles)['zug-wagen-6'].brakeCab).toBe(true);
     const { 'gepaeckwagen-1': post, ...coaches } = passengerFleet(vehicles);
     for (const coach of Object.values(coaches))
-      expect(coach).toMatchObject({ brakeCab: true, length: 12, weight: 17 });
+      expect(coach).toMatchObject(wagonSpec(coach.model, true));
     expect(post).toMatchObject({
       model: wagonClasses.find((c) => c.key === 'pw3')!.model,
       cargo: 'Gepäck',

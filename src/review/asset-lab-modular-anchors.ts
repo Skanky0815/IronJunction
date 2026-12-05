@@ -1,3 +1,4 @@
+import { drawCcAnchors } from './asset-lab-cc-anchors';
 import { drawPwAnchors } from './asset-lab-pw-anchors';
 import { drawSmlAnchors } from './asset-lab-sml-anchors';
 import { drawG81Anchors } from './asset-lab-g81-anchors';
@@ -28,6 +29,10 @@ export function drawModularAnchors(
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'cc') {
+    drawCcAnchors(view, asset, state);
+    return;
+  }
   if (type === 'g81') {
     if (asset.id === state.selected) drawG81Anchors(view, asset);
     return;

@@ -1,4 +1,5 @@
 import { pwPostSetup, pwPostZoom, describePwPost } from './asset-lab-pwpost';
+import { ccSetup, ccZoom, describeCc } from './asset-lab-cc';
 import { pwSetup, pwZoom, describePw } from './asset-lab-pw';
 import {
   personnelSetup,
@@ -112,6 +113,7 @@ function labLayers(app: Application) {
 
 function labZoom() {
   if (pwPostSetup()) return pwPostZoom();
+  if (ccSetup()) return ccZoom();
   if (pwSetup()) return pwZoom();
   if (personnelSetup()) return personnelZoom();
   if (smlSetup()) return smlZoom();
@@ -148,6 +150,7 @@ function infrastructureZoom() {
 function initialSnap() {
   return ![
     pwPostSetup,
+    ccSetup,
     pwSetup,
     personnelSetup,
     smlSetup,
@@ -298,6 +301,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describeCc();
   describePwPost();
   describePw();
   describeG10Review();

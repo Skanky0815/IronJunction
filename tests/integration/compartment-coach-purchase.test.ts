@@ -15,6 +15,8 @@ const variants = [
   ['bc3', 18300, 5.5],
   ['c3', 18700, 5.5],
   ['d3', 18700, 5.5],
+  ['cc', 37400, 11],
+  ['abc4', 37400, 11],
 ] as const;
 
 function richWorld() {
@@ -23,8 +25,8 @@ function richWorld() {
   return s;
 }
 
-describe('Beschaffung der fünf Abteilwagen', () => {
-  it('offers exactly the five supported coach types at coach prices', () => {
+describe('Beschaffung der Abteilwagen', () => {
+  it('offers all seven supported coach types at coach prices', () => {
     const list = offers().filter(
       (o) =>
         o.kind === 'coach' &&
@@ -138,7 +140,7 @@ describe('Beschaffung der fünf Abteilwagen', () => {
     expect(s.ledger.totals.Beschaffung).toBe(-19800);
   });
 
-  it('keeps the regular passenger train at Pw3 behind the engine plus B3/C3/C3/D3', () => {
+  it('keeps the regular passenger train at Pw3 behind the engine plus B3/CC/ABC4/D3', () => {
     const s = compartmentCoachGameSetup();
     const train = s.consists.find((c) => c.id === 'personenzug')!;
     expect(
@@ -151,7 +153,7 @@ describe('Beschaffung der fünf Abteilwagen', () => {
             wagonClasses.find((c) => c.model === s.vehicles[id].model)?.key,
         )
         .filter(Boolean),
-    ).toEqual(['pw3', 'b3', 'c3', 'c3', 'd3']);
+    ).toEqual(['pw3', 'b3', 'cc', 'abc4', 'd3']);
     expect(validateSave(s)).toEqual(s);
   });
 });

@@ -17,6 +17,7 @@ function gameUse(c: WagonClass) {
     return 'Kaufbar · Rangieren und Kuppeln; noch kein eigener Postdienst';
   if (c.key === 'pwg')
     return 'Zugbegleitung · Durchgangs- und Militärsonderzug';
+  if (['cc', 'abc4'].includes(c.key)) return 'Personenzug · beschaffbar';
   if (c.group === 'Person')
     return c.model.startsWith('Preußischer Abteilwagen')
       ? 'Personenzug'

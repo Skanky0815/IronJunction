@@ -328,7 +328,7 @@ Der G10 benutzt denselben metrischen Baukasten in Spiel und Asset-Lab. Der Katal
 
 ## Pw3 und Gepäck im Personenzug
 
-Der fahrplanmäßige Personenzug besteht aus Lok, Pw3 und vier Abteilwagen. `passenger-baggage.ts` erzeugt den Pw3 unter `gepaeckwagen-1` mit `facing: -1`, sodass das erhöhte Ende in beiden Umläufen zur führenden Lok zeigt. Der bisherige Bahnpostwagen entfällt. Der feste Personenhalt tauscht deterministisch Gepäck statt Post aus. Spielstände ab Format 47 verlangen diese Wagenfolge und Bauart; ältere Stände werden ohne Migration abgewiesen. Die Abteilwagen folgen als B3, C3, C3 und D3.
+Der fahrplanmäßige Personenzug besteht aus Lok, Pw3 und vier Abteilwagen. `passenger-baggage.ts` erzeugt den Pw3 unter `gepaeckwagen-1` mit `facing: -1`, sodass das erhöhte Ende in beiden Umläufen zur führenden Lok zeigt. Der bisherige Bahnpostwagen entfällt. Der feste Personenhalt tauscht deterministisch Gepäck statt Post aus. Spielstände ab Format 47 verlangen diese Wagenfolge und Bauart; ältere Stände werden ohne Migration abgewiesen. Die Abteilwagen folgen als B3, CC, ABC4 und D3. Spielstandformat 51 verlangt diese Fahrzeugdaten; ältere Stände werden ohne Migration abgewiesen.
 
 Karte, Katalog, Inspektor und Lab verwenden den gemeinsamen Pw3-Baukasten mit 13,2 m Spielmaß. Kaufpreis und Unterhalt folgen dem Personenwagensatz. Die Darstellung öffnet die Schiebetür während des Gepäckwechsels und zeigt bei positiver Ladung die Paketbauteile; eine Fahrt stellt die geschlossene Tür dar. Pause friert die Türbewegung ein. Eigene gekaufte Pw3 haben noch keine Gepäckaufträge. Rangierer- und Zugschlussanker sind metrische Bestandteile desselben Modells und folgen Wagenkastenverjüngung, Wagentiefe und Ausrichtung.
 

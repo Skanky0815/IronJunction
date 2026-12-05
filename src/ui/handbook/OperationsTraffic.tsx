@@ -89,10 +89,10 @@ export function PassengerSection() {
       <ul>
         <li>
           Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier
-          Abteilwagen) hält zwei Minuten an Gleis 1 und tauscht Gepäck aus. Das
-          hohe Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel
-          öffnen sich die Abteiltüren zur Bahnsteigseite und schließen vor der
-          Abfahrt.
+          Abteilwagen: B3, CC, ABC4 und D3) hält zwei Minuten an Gleis 1 und
+          tauscht Gepäck aus. Das hohe Zugführerabteil des Pw3 zeigt zur Lok.
+          Beim Fahrgastwechsel öffnen sich die Abteiltüren zur Bahnsteigseite
+          und schließen vor der Abfahrt.
         </li>
         <li>
           Schnell- und Durchgangsgüterzug halten nicht. Der Durchgangsgüterzug

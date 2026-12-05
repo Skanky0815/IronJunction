@@ -1,3 +1,4 @@
+import { isCcVehicle } from '../../src/rendering/cc-vehicle';
 import type { Vehicle } from '../../src/shared/types';
 import {
   serviceLines,
@@ -63,10 +64,13 @@ describe('top-down vehicle artwork placement', () => {
       ['g8-01', 'g8'],
       ['t11-01', 't11'],
       ['personenwagen-1', 'b3'],
-      ['personenwagen-2', 'c3'],
       ['personenwagen-3', 'd3'],
     ])
       expect(vehicleArtKey(fleet[id])).toBe(key);
+    for (const id of ['personenwagen-2', 'personenwagen-4']) {
+      expect(isCcVehicle(fleet[id])).toBe(true);
+      expect(vehicleArtKey(fleet[id])).toBeNull();
+    }
     expect(vehicleArtKey({ model: 'Unbekannt', kind: 'coach' })).toBeNull();
     expect(passengerFleet(state.vehicles)['personenwagen-1'].length).toBe(12);
     expect(passengerFleet(state.vehicles)['personenwagen-3'].id).toBe(

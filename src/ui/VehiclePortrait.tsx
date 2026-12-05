@@ -1,5 +1,7 @@
 import { PwPostPortrait } from './PwPostPortrait';
 import { isPwPostVehicle } from '../rendering/pwpost-vehicle';
+import { CcPortrait } from './CcPortrait';
+import { isCcVehicle } from '../rendering/cc-vehicle';
 import { G81Portrait } from './G81Portrait';
 import { isG81Vehicle } from '../rendering/g81-vehicle';
 import { PwPortrait } from './PwPortrait';
@@ -106,6 +108,7 @@ function PortraitImage(props: PortraitImageProps) {
   if (isPwVehicle(vehicle))
     return <PwPortrait load={vehicle.load} mark={pwVehicleMark(vehicle)} />;
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
+  if (isCcVehicle(vehicle)) return <CcPortrait vehicle={vehicle} />;
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
   return isT3Vehicle(vehicle) ? (
     <T3Portrait />

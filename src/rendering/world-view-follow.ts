@@ -1,7 +1,7 @@
 import type { GameState, Point, Selection } from '../shared/types';
 
 type Size = { width: number; height: number };
-import { vehiclePoses } from '../simulation/track';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { clampToElement } from './camera-bounds';
 import { followStep } from './camera-follow';
 import type { Camera } from './world-view-camera';

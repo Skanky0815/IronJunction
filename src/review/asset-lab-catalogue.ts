@@ -1,4 +1,5 @@
 import { pwPostCatalogue } from './asset-lab-pwpost';
+import { ccCatalogue } from './asset-lab-cc';
 import { pwCatalogue } from './asset-lab-pw';
 import { personnelCatalogue } from './asset-lab-personnel';
 import { smlCatalogue } from './asset-lab-sml';
@@ -31,6 +32,7 @@ export type Definition = {
   object?: {
     type:
       | 'pwpost'
+      | 'cc'
       | 'pw'
       | 'personnel'
       | 'sml'
@@ -71,6 +73,7 @@ export type Definition = {
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...pwPostCatalogue(),
+  ...ccCatalogue(),
   ...pwCatalogue(),
   ...personnelCatalogue(),
   ...smlCatalogue(),

@@ -105,6 +105,7 @@ export function raiseNatureForeground(view: LabView, id: string) {
 function cacheableModel(type?: string) {
   return [
     'pwpost',
+    'cc',
     'pw',
     'personnel',
     'sml',
@@ -125,6 +126,7 @@ function cacheableModel(type?: string) {
 function uncachedModel(type?: string) {
   return [
     'pwpost',
+    'cc',
     'pw',
     'personnel',
     'sml',

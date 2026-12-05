@@ -1,4 +1,5 @@
 import { drawLabPwPost } from './asset-lab-pwpost';
+import { drawLabCc } from './asset-lab-cc';
 import { drawLabPersonnel } from './asset-lab-personnel';
 import { drawLabPw } from './asset-lab-pw';
 import { drawLabSml } from './asset-lab-sml';
@@ -19,6 +20,7 @@ const DRAW: Record<
 > = {
   personnel: drawLabPersonnel,
   pwpost: drawLabPwPost,
+  cc: drawLabCc,
   pw: drawLabPw,
   sml: drawLabSml,
   g81: drawLabG81,

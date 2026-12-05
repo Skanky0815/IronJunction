@@ -23,6 +23,19 @@ function offer(model: string, kind: Vehicle['kind'], label: string): Offer {
   return { model, kind, label, price: purchase, upkeep };
 }
 
+const PERSON_OFFERS = [
+  'ab3',
+  'b3',
+  'bc3',
+  'c3',
+  'd3',
+  'pw3',
+  'pw',
+  'pwpost',
+  'cc',
+  'abc4',
+];
+
 export function offers(): Offer[] {
   return [
     ...locomotiveClasses
@@ -32,7 +45,7 @@ export function offers(): Offer[] {
       .filter(
         (c) =>
           (c.group === 'Güter' && c.goods?.length) ||
-          ['ab3', 'b3', 'bc3', 'c3', 'd3', 'pw3', 'pwpost'].includes(c.key),
+          PERSON_OFFERS.includes(c.key),
       )
       .map((c) =>
         offer(

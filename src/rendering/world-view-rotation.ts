@@ -1,6 +1,6 @@
 import { centerOn, toWorld } from './camera-transform';
 import { groundSquash, setViewAngle } from './modular/assembly';
-import { vehiclePoses } from '../simulation/track';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import type { Camera } from './world-view-camera';
 import type { CameraView, WorldContext } from './world-view-types';
 

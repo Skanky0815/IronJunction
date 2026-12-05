@@ -7,6 +7,8 @@ import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { gpuLift } from './gpu/gpu-routing';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
+import { isCcVehicle, ccVehicleVariant } from './cc-vehicle';
+import { ccPassengerParts, ccPassengerCount } from './cc-passengers';
 import { isCompartmentCoach } from './compartment-coach-vehicle';
 import {
   stationPopulation,
@@ -23,14 +25,16 @@ export function drawWorldPassengers(
   let count = 0;
   for (const pose of poses) {
     const v = frame.s.vehicles[pose.id];
-    if (pose.offstage || !isCompartmentCoach(v)) continue;
-    const guests = coachPassengerCount(v);
+    if (pose.offstage || (!isCompartmentCoach(v) && !isCcVehicle(v))) continue;
+    const guests = isCcVehicle(v)
+      ? ccPassengerCount(v)
+      : coachPassengerCount(v);
     count += guests;
     const angle = gpuActive() ? 0 : pose.angle;
     const object = pool.take(
       v.id,
       `${v.model}/${v.length}/${guests}/${angle}`,
-      () => coachDrawing(v.length, guests, v.id, angle),
+      () => coachDrawing(v, guests, angle),
     );
     object.position.set(pose.x, pose.y);
     if (gpuActive()) turnObject(object, pose.angle);
@@ -55,12 +59,17 @@ function drawStationPassengers(frame: FrameDraw, pool: DisplayPool<Container>) {
 }
 
 function coachDrawing(
-  length: number,
+  v: FrameDraw['s']['vehicles'][string],
   guests: number,
-  id: string,
   angle: number,
 ) {
   return gpuLift(RAIL_LEVEL, () =>
-    personnelDrawing(coachPassengerParts(length, guests, id), angle, id),
+    personnelDrawing(
+      isCcVehicle(v)
+        ? ccPassengerParts(ccVehicleVariant(v), guests, v.id)
+        : coachPassengerParts(v.length, guests, v.id),
+      angle,
+      v.id,
+    ),
   );
 }

@@ -1,5 +1,7 @@
 import { createWorldPwPost } from './world-view-pwpost';
 import { isPwPostVehicle } from './pwpost-vehicle';
+import { createWorldCc } from './world-view-cc';
+import { isCcVehicle } from './cc-vehicle';
 import { createWorldPw } from './world-view-pw';
 import { isPwVehicle } from './pw-vehicle';
 import { createWorldSml } from './world-view-sml';
@@ -25,7 +27,28 @@ import { isOmkVehicle } from './omk-vehicle-layout';
 import type { MaterialPalette } from './coal-materials';
 
 export function createWorldWagons(materials: MaterialPalette) {
-  const g10 = createWorldG10(materials),
+  const { g10, g81, cc, models, all } = worldModels(materials);
+  return {
+    place(
+      pool: DisplayPool<Container>,
+      v: Vehicle,
+      selected: boolean,
+      pose: ArtworkPose,
+      s?: GameState,
+    ) {
+      if (isCcVehicle(v) && s) return cc.place(pool, v, selected, s);
+      if (isG81Vehicle(v) && s) return g81.place(pool, v, selected, s);
+      const model = models.find(([matches]) => matches(v))?.[1] ?? g10;
+      model.place(pool, v, selected, pose);
+    },
+    update: ((s, seconds) =>
+      updateModels(all, s, seconds)) as typeof g10.update,
+  };
+}
+
+function worldModels(materials: MaterialPalette) {
+  const cc = createWorldCc(materials),
+    g10 = createWorldG10(materials),
     omk = createWorldOmk(materials),
     sml = createWorldSml(materials),
     coach = createWorldCompartmentCoaches(materials),
@@ -36,22 +59,8 @@ export function createWorldWagons(materials: MaterialPalette) {
     t11 = createWorldT11(materials),
     g81 = createWorldG81(materials);
   const models = wagonModels(t11, t3, pw3, coach, omk, sml, pw, pwpost);
-  const all = [g10, g81, ...models.map(([, model]) => model)];
-  return {
-    place(
-      pool: DisplayPool<Container>,
-      v: Vehicle,
-      selected: boolean,
-      pose: ArtworkPose,
-      s?: GameState,
-    ) {
-      if (isG81Vehicle(v) && s) return g81.place(pool, v, selected, s);
-      const model = models.find(([matches]) => matches(v))?.[1] ?? g10;
-      model.place(pool, v, selected, pose);
-    },
-    update: ((s, seconds) =>
-      updateModels(all, s, seconds)) as typeof g10.update,
-  };
+  const all = [g10, g81, cc, ...models.map(([, model]) => model)];
+  return { g10, g81, cc, models, all };
 }
 
 function wagonModels(

@@ -1,0 +1,114 @@
+import { point } from './modular/assembly';
+import { box, surface, tube } from './platform-primitives';
+import { barrelRoofHeight, roofEndCap } from './compartment-coach-roof-profile';
+import { ccPart, ccCells, ccColor } from './cc-spec';
+import type { CcCell, CcVariant } from './cc-spec';
+
+export function ccRoofs(variant: CcVariant) {
+  const cells = ccCells(variant);
+  return [
+    ccPart('roof', barrel(-8.68, 7.74, 1.52, 3.36, 0.28)),
+    ccPart('clerestory-roof', barrel(-8.68, 7.74, 0.57, 3.92, 0.06)),
+    ccPart('clerestory', [
+      ...[-1, 1].flatMap((side) => upperSide(cells, side)),
+      ...cells.map((c) =>
+        tube(point(c.x, 0, 3.96), point(c.x, 0, 4.055), 0.045, 0xc8b994),
+      ),
+      ...upperEnd(-8.55, cells[0].class),
+      ...upperEnd(7.68, cells.at(-1)!.class),
+    ]),
+  ];
+}
+function upperSide(cells: CcCell[], side: number) {
+  const y = side * 0.51 - 0.025;
+  return [
+    ...cells.map((c) =>
+      box(c.start, y, 3.59, c.width, 0.05, 0.32, c.color, 'coachPaint'),
+    ),
+    ...upperGlazing(side),
+    box(
+      -8.55,
+      y,
+      3.59,
+      cells[0].start + 8.55,
+      0.05,
+      0.32,
+      cells[0].color,
+      'coachPaint',
+    ),
+    ...upperLastPanel(cells.at(-1)!, y),
+  ];
+}
+function upperGlazing(side: number) {
+  return [
+    ...Array.from({ length: 24 }, (_, i) =>
+      box(
+        -8.56 + i * 0.67,
+        side * 0.54 - 0.014,
+        3.65,
+        0.5,
+        0.028,
+        0.19,
+        0x78918f,
+      ),
+    ),
+    ...Array.from({ length: 9 }, (_, i) =>
+      tube(
+        point(-7.75 + i * 1.76, side * 0.58, 3.68),
+        point(-7.75 + i * 1.76, side * 0.66, 3.68),
+        0.06,
+        0x303b32,
+      ),
+    ),
+  ];
+}
+function upperEnd(x: number, klass: string) {
+  const color = ccColor(klass);
+  return [
+    ...roofEndCap(x, 0.06, 0.51, 3.92, 0.57, 0.06, color),
+    box(x, -0.51, 3.59, 0.06, 1.02, 0.33, color, 'coachPaint'),
+  ];
+}
+function barrel(
+  start: number,
+  end: number,
+  half: number,
+  z: number,
+  rise: number,
+) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const y = -half + (i * half) / 6,
+      next = y + half / 6;
+    const h = (v: number) => barrelRoofHeight(v, half, z, rise) + 0.02;
+    const top = [
+      point(start, y, h(y)),
+      point(end, y, h(y)),
+      point(end, next, h(next)),
+      point(start, next, h(next)),
+    ];
+    return roofTile(top);
+  }).flat();
+}
+
+function upperLastPanel(c: CcCell, y: number) {
+  const x = c.start + c.width,
+    width = 7.74 - x;
+  return width > 1e-6
+    ? [box(x, y, 3.59, width, 0.05, 0.32, c.color, 'coachPaint')]
+    : [];
+}
+
+function roofTile(top: ReturnType<typeof point>[]) {
+  const bottom = top.map((p) => point(p.x, p.y, p.z - 0.025));
+  return [
+    surface(top, 0xd9c7a2, 'coachRoof'),
+    surface(bottom.toReversed(), 0xd9c7a2, 'coachRoof'),
+    ...top.map((p, j) =>
+      surface(
+        [p, bottom[j], bottom[(j + 1) % 4], top[(j + 1) % 4]],
+        0xd9c7a2,
+        'coachRoof',
+      ),
+    ),
+  ];
+}

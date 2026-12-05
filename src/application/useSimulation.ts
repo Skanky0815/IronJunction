@@ -50,6 +50,7 @@ export function useSimulation() {
 
 const PASSENGER_PREVIEWS = [
   'fahrgaeste',
+  'cc-bahnsteig',
   'abteilwagen',
   'abteilwagen-kurve',
   'pw3',
@@ -78,6 +79,10 @@ function loadPreview(
 }
 
 function gamePreview(setup: string | null) {
+  if (['cc', 'cc-kurve'].includes(setup ?? ''))
+    return import('../review/cc-game-setup').then((m) =>
+      m.ccGameSetup(setup === 'cc-kurve'),
+    );
   const locomotive = locomotivePreview(setup);
   if (locomotive) return locomotive;
   return ['omk', 'omk-kurve'].includes(setup ?? '')

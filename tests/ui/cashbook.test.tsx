@@ -69,17 +69,24 @@ describe('Kassenbuch', () => {
     ['d3', '18.700 M', 18700],
     ['pw3', '15.800 M', 15800],
     ['pwpost', '17.400 M', 17400],
+    ['pw', '11.900 M', 11900],
+    ['cc', '37.400 M', 37400],
+    ['abc4', '37.400 M', 37400],
   ] as const)(
     'offers %s in the coach group and sends the purchase command',
     (key, price, amount) => {
-      const { commands, latest } = renderWithGame((ctx) => (
-        <CashbookPanel ctx={ctx} />
-      ));
+      const state = createWorld();
+      if (amount > 25000) book(state, 'Fracht', 20000, 'Testguthaben');
+      const initialBalance = state.ledger.balance;
+      const { commands, latest } = renderWithGame(
+        (ctx) => <CashbookPanel ctx={ctx} />,
+        state,
+      );
       tab('Beschaffung');
       const table = screen.getByRole('table', {
         name: 'Personen- und Gepäckwagen',
       });
-      expect(within(table).getAllByRole('row')).toHaveLength(8);
+      expect(within(table).getAllByRole('row')).toHaveLength(11);
       const c = wagonClasses.find((c) => c.key === key)!;
       const button = within(table).getByRole('button', {
         name: `${c.mark} · ${c.name} kaufen`,
@@ -87,9 +94,11 @@ describe('Kassenbuch', () => {
       expect(button.closest('tr')!.textContent).toContain(price);
       fireEvent.click(button);
       expect(commands.at(-1)).toEqual({ type: 'buyVehicle', model: c.model });
-      expect(latest.state.ledger.balance).toBe(25000 - amount);
+      expect(latest.state.ledger.balance).toBe(initialBalance - amount);
       expect(latest.state.purchases[0].model).toBe(c.model);
-      expect((button as HTMLButtonElement).disabled).toBe(true);
+      expect((button as HTMLButtonElement).disabled).toBe(
+        initialBalance - amount < amount,
+      );
       expect(
         screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
       ).toContain(c.mark);

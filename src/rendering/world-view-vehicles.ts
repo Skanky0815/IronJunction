@@ -1,4 +1,5 @@
 import { isPwPostVehicle } from './pwpost-vehicle';
+import { isCcVehicle } from './cc-vehicle';
 import { isPwVehicle } from './pw-vehicle';
 import { isSmlVehicle } from './sml-vehicle';
 import { isG81Vehicle } from './g81-vehicle';
@@ -29,7 +30,7 @@ import {
 import type { ArtworkPose } from './vehicle-art-layout';
 import { drawFallbackVehicle } from './world-view-vehicle-fallback';
 import type { FrameDraw } from './world-view-overlays';
-import { vehiclePoses } from '../simulation/track';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 
 type Pose = ReturnType<typeof vehiclePoses>[number];
 type VehicleLayer = {
@@ -44,15 +45,7 @@ export function drawVehicles(
   poses = vehiclePoses(frame.s),
 ) {
   const { g, s, props } = frame;
-  const up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
-  for (const link of vehicleCouplingLinks(s, poses)) {
-    g.moveTo(link.from.x + up.x, link.from.y + up.y)
-      .lineTo(link.to.x + up.x, link.to.y + up.y)
-      .stroke({ color: 0x303b35, width: 0.14 });
-    g.moveTo(link.from.x + up.x, link.from.y + up.y)
-      .lineTo(link.to.x + up.x, link.to.y + up.y)
-      .stroke({ color: 0xa4a79a, width: 0.045 });
-  }
+  drawCouplingLinks(g, s, poses);
   let artworkCount = 0,
     selectionFrameCount = 0;
   for (const pose of poses) {
@@ -175,6 +168,7 @@ function placeModel(
   s: GameState,
 ) {
   if (
+    isCcVehicle(v) ||
     isG81Vehicle(v) ||
     isT11Vehicle(v) ||
     isT3Vehicle(v) ||
@@ -213,4 +207,16 @@ function liftSelections(root: Container) {
   for (const vehicle of root.children)
     for (const child of vehicle.children)
       if (child.label?.endsWith('selection')) child.position.set(up.x, up.y);
+}
+
+function drawCouplingLinks(g: Graphics, s: GameState, poses: Pose[]) {
+  const up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
+  for (const link of vehicleCouplingLinks(s, poses)) {
+    g.moveTo(link.from.x + up.x, link.from.y + up.y)
+      .lineTo(link.to.x + up.x, link.to.y + up.y)
+      .stroke({ color: 0x303b35, width: 0.14 });
+    g.moveTo(link.from.x + up.x, link.from.y + up.y)
+      .lineTo(link.to.x + up.x, link.to.y + up.y)
+      .stroke({ color: 0xa4a79a, width: 0.045 });
+  }
 }

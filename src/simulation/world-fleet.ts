@@ -5,6 +5,7 @@ import { locomotiveClass } from './locomotive-classes';
 import { wagonSpec } from './wagon-classes';
 import { PASSENGER_BAGGAGE, baggageWagon } from './passenger-baggage';
 import { STANDARD_LIVERY } from './vehicle-variants';
+import { wagonClasses } from './wagon-classes';
 import { OWN_FLEET, costFields } from './prices';
 
 const T3 = locomotiveClass('Preußische T 3')!;
@@ -120,11 +121,8 @@ export function visitingFleet(
 }
 
 function coachClass(i: number) {
-  return i === 1
-    ? { code: 'B3', roman: 'II' }
-    : i === 3
-      ? { code: 'D3', roman: 'IV' }
-      : { code: 'C3', roman: 'III' };
+  const key = i === 1 ? 'b3' : i === 2 ? 'cc' : i === 3 ? 'd3' : 'abc4';
+  return wagonClasses.find((c) => c.key === key)!;
 }
 
 function passengerCoach(
@@ -133,8 +131,7 @@ function passengerCoach(
   seed: number,
 ): Vehicle {
   const id = `personenwagen-${i}`;
-  const { code, roman } = coachClass(i);
-  const model = `Preußischer Abteilwagen · ${roman}. Klasse`;
+  const { mark: code, model } = coachClass(i);
   return {
     ...base['wagen-04'],
     id,

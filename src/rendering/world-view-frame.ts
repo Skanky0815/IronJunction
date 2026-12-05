@@ -1,6 +1,6 @@
 import { heightOffset } from './modular/assembly';
 import { drawWorldPassengers } from './world-view-passengers';
-import { vehiclePoses } from '../simulation/track';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { drawWorldPersonnel } from './world-view-personnel';
 import { drawTrainTailSignals } from './world-view-tail-signals';
 import { updateEngineShedRoof } from './world-view-depot';

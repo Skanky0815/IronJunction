@@ -1,3 +1,5 @@
+import { isCcVehicle } from './cc-vehicle';
+import { ccTrackPose } from './cc-track-pose';
 import type { GameState } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { vehicleTailAnchors } from './vehicle-tail-anchors';
@@ -17,7 +19,9 @@ export function trainTailPlacements(s: GameState) {
     if (v.kind === 'locomotive') return [];
     const end = -v.facing as 1 | -1;
     const poses = vehiclePartPoses(s, v.id).sort((a, b) => a.center - b.center);
-    const pose = end < 0 ? poses[0] : poses.at(-1)!;
+    const base = end < 0 ? poses[0] : poses.at(-1)!;
+    const pose =
+      base && isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
     if (!pose) return [];
     return [
       {

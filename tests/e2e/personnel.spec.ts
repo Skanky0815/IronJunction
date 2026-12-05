@@ -51,6 +51,6 @@ test('passengers occupy station benches and coaches in the game world', async ({
   await expect(map).toHaveAttribute('data-waiting-passengers', '12');
   await expect(map).toHaveAttribute('data-seated-bench-passengers', '4');
   await expect(map).toHaveAttribute('data-station-masters', '1');
-  await expect(map).toHaveAttribute('data-coach-passengers', '16');
+  await expect(map).toHaveAttribute('data-coach-passengers', '26');
   await expect(map.locator('canvas')).toBeVisible();
 });
