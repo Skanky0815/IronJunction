@@ -1,3 +1,4 @@
+import { expressDoorWaistLine } from './express-coach-panel-lines';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
 import { relativePostShape } from './pwpost-doors';
@@ -42,6 +43,7 @@ function doorShapes(variant: ExpressVariant, end: number, side: number) {
       expressColor(variant, x),
       'coachPaint',
     ),
+    expressDoorWaistLine(x, 0.68, side),
     ...expressWindow(x, 0.41, side, false, E.entranceHalfWidth + 0.065),
     ...[-0.34, 0.34].map((dx) =>
       tube(

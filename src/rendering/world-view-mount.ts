@@ -116,7 +116,7 @@ function focusG10Preview(
   camera: ReturnType<typeof createCamera>,
 ) {
   if (
-    !import.meta.env.DEV ||
+    !(import.meta.env.DEV || import.meta.env.VITE_ASSET_REVIEW) ||
     !isVehiclePreview(
       new URLSearchParams(location.search).get('aufstellung') ?? '',
     )
@@ -208,7 +208,7 @@ function coachPreview(setup: string) {
 }
 
 function mountVehicleReview(ctx: WorldContext) {
-  if (!import.meta.env.DEV) return;
+  if (!(import.meta.env.DEV || import.meta.env.VITE_ASSET_REVIEW)) return;
   const setup = new URLSearchParams(location.search).get('aufstellung');
   if (setup === 'pw')
     void import('../review/pw-map-review').then((m) =>

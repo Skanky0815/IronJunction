@@ -4,6 +4,7 @@ const env = (globalThis as { process?: { env: Record<string, string> } })
   .process?.env;
 const e2e = env?.E2E_BUILD === '1';
 export default defineConfig({
+  define: { 'import.meta.env.VITE_ASSET_REVIEW': JSON.stringify(e2e) },
   plugins: [react()],
   build: {
     outDir: e2e ? 'dist-e2e' : 'dist',
