@@ -88,6 +88,9 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return lampPreviewSpec();
   if (kind === 'coal') return coalPreviewSpec();
   if (isWaterCrane(kind)) return cranePreviewSpec();
+  return trackPreviewSpec(object);
+}
+function trackPreviewSpec(object: ReturnType<typeof definition>['object']) {
   if (object?.type === 'signal') return signalSpec(object.variant);
   if (object?.type === 'turnout' && object.variant.startsWith('slip-'))
     return slipPreviewSpec(object.variant);
@@ -96,7 +99,13 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
       object.type === 'switch',
       /^(study|drive|wire)-/.test(object.variant),
     );
-  return { kind: 'none', title: 'Animationstest', duration: null, states: [] };
+  const none: PreviewSpec = {
+    kind: 'none',
+    title: 'Animationstest',
+    duration: null,
+    states: [],
+  };
+  return none;
 }
 function switchPreviewSpec(lantern: boolean, tongues = false): PreviewSpec {
   return {

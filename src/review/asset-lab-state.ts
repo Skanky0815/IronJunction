@@ -181,9 +181,9 @@ export function defaults(): LabAsset[] {
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
   if (omkSetup()) return omkDefaults();
   if (g10Setup()) return g10Defaults();
-  return sceneryDefaults();
+  return trackDefaults();
 }
-function sceneryDefaults(): LabAsset[] {
+function trackDefaults(): LabAsset[] {
   if (bedSetup()) return bedDefaults();
   if (turnoutSleeperSetup()) return turnoutSleeperDefaults();
   return studyDefaults() ?? sceneryDefaults();
