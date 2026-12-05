@@ -86,13 +86,6 @@
   border-bottom: 1px dashed var(--green-200);
   padding: 2px;
 }
-.event-light {
-  width: 4px;
-  height: 4px;
-  background: var(--green-400);
-  border-radius: var(--radius-round);
-  flex-shrink: 0;
-}
 @media (min-width: 1600px) {
   .vehicle-details .specs > div {
     margin-bottom: 16px;

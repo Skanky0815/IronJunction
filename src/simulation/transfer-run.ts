@@ -2,6 +2,7 @@ import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { deliverToNeighbour, loadAtNeighbour } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { emit } from './engine-events';
+import { driverCall, radio } from './radio';
 import { homeSignalOf, lineState } from './line-blocks';
 import { stationById, vehiclesAt } from './neighbour-stock';
 import { atExit, portalById } from './portals';
@@ -106,12 +107,14 @@ function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
     return;
   }
   recordArrival(s, 'freight', c);
+  const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
   delete c.train;
   c.status = `Wartet vor Signal ${signalId}`;
   s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
-  emit(
+  radio(
     s,
-    `${trainLabel(trip.train)} wartet vor Signal ${signalId}; die Fahrt übernimmst du.`,
+    call,
+    `Stehe vor Signal ${signalId} und warte auf deine Anweisungen.`,
     'success',
   );
 }

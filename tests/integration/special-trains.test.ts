@@ -43,7 +43,9 @@ describe('Sonderzüge', () => {
     expect(due - s.time).toBeLessThanOrEqual(SPECIAL_LEAD);
     expect(special(s).offstage).toBe('east');
     expect(special(s).train).toEqual({ category: 'Msdz', number: 30102 });
-    expect(s.events.at(-1)!.message).toContain('angekündigt');
+    expect(s.events.at(-1)!.message).toMatch(
+      /^Ich schicke Msdz 30102 .* Ankunft gegen/,
+    );
     expect(validateSave(structuredClone(s))).toEqual(s);
     let slowest = Infinity;
     runUntil(

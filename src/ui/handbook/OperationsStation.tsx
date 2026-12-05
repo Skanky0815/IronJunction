@@ -53,6 +53,32 @@ function CameraTurning() {
   );
 }
 
+function HeaderItem() {
+  return (
+    <li>
+      In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Betriebe</b>,{' '}
+      <b>Kasse</b> und <b>Übergaben</b> Dialoge, <b>Stellwerke</b> die
+      Hebelbank. Fahrzeuge wählst du auf der Karte oder mit der Taste N. Rechts
+      folgen Uhr und Tempo, Funk, Katalog, Handbuch und Optionen.
+    </li>
+  );
+}
+
+function RadioItem() {
+  return (
+    <li>
+      Lokführer, Fahrdienstleiter der Nachbarbahnhöfe und Betriebe melden sich
+      per <b>Funk</b> oben links auf der Karte: Halt vor einem Signal,
+      angekündigte Züge, erledigte Rangieraufträge und fertige Ladearbeiten.
+      „Zum Zug“ oder „Zur Lok“ springt zum Fahrzeug, „Stellwerk …“ öffnet das
+      Stellwerk des genannten Signals. Im Zeitraffer werden Meldungen desselben
+      Absenders zusammengefasst. Der Knopf <b>Funk</b> in der Kopfzeile zählt
+      ungelesene Meldungen und öffnet das Protokoll mit allen Betriebs- und
+      Warnmeldungen, filterbar nach Absender.
+    </li>
+  );
+}
+
 export function MapSection() {
   return (
     <Section title="Karte und Kopfzeile">
@@ -72,13 +98,8 @@ export function MapSection() {
           Stellwerksnamen sowie Zug- und Fahrzeugnummern. Das schließt die
           Gleise im Bw und die Anschlüsse von Sägewerk und Schotterwerk ein.
         </li>
-        <li>
-          In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>,{' '}
-          <b>Betriebe</b>, <b>Kasse</b> und <b>Übergaben</b> Dialoge,{' '}
-          <b>Stellwerke</b> die Hebelbank. Fahrzeuge wählst du auf der Karte
-          oder mit der Taste N. Rechts folgen Uhr und Tempo, Protokoll, Katalog,
-          Handbuch und Optionen.
-        </li>
+        <HeaderItem />
+        <RadioItem />
       </ul>
     </Section>
   );

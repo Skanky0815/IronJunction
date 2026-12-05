@@ -1,4 +1,5 @@
 import type { CargoOrder, Economy } from './economy-types';
+import type { RadioCall } from './radio-types';
 import type { Ledger } from './ledger-types';
 import type { ShuntingOrder } from './shunting-types';
 import type { Transfers } from './transfer-types';
@@ -240,6 +241,7 @@ export type DomainEvent = {
   time: number;
   message: string;
   kind: 'info' | 'success' | 'warning';
+  radio?: RadioCall;
 };
 export type FreightPhase =
   | 'scheduled'
@@ -367,7 +369,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 54;
+  version: 55;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -380,6 +382,7 @@ export type GameState = {
   events: DomainEvent[];
   nextId: number;
 };
+export type { RadioCall, RadioRole, RadioTarget } from './radio-types';
 export type {
   Command,
   WorkerRequest,

@@ -11,6 +11,7 @@ import {
   underQuarry,
 } from './quarry-site';
 import { emit } from './engine-events';
+import { reportCargoJob } from './cargo-radio';
 
 export function quarryOrders(s: GameState, c: Consist) {
   return c.vehicleIds.flatMap((id) =>
@@ -72,6 +73,9 @@ function close(c: Consist) {
   c.quarry!.elapsed = 0;
   c.quarry!.closeGate = 1;
 }
+function readyOrders(s: GameState, ids: string[]) {
+  return s.orders.filter((o) => ids.includes(o.id) && o.phase === 'ready');
+}
 function next(s: GameState, c: Consist) {
   const q = c.quarry!;
   if (q.stopped || ++q.index >= q.orderIds.length) {
@@ -79,7 +83,8 @@ function next(s: GameState, c: Consist) {
     c.status = q.stopped
       ? 'Schotterverladung unterbrochen'
       : 'Schotterverladung abgeschlossen';
-    emit(s, c.status, 'success');
+    if (q.stopped) emit(s, c.status, 'success');
+    else reportCargoJob(s, readyOrders(s, q.orderIds));
     return;
   }
   q.phase = 'position';

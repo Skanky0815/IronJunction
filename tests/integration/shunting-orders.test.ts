@@ -66,6 +66,15 @@ describe('Rangieraufträge als Kette', () => {
     run(copy, (s) => order(s).status !== 'running');
     expect(order(s)).toMatchObject({ status: 'done', current: 4 });
     expect(order(copy)).toEqual(order(s));
+    expect(s.events.findLast((e) => e.radio)).toMatchObject({
+      message:
+        'Rangierauftrag erledigt (Ziel: Gleis 4), warte auf Anweisungen.',
+      radio: {
+        role: 'driver',
+        from: expect.stringMatching(/^Lokführer · /),
+        targets: [{ kind: 'vehicle', id: 'lok-01' }],
+      },
+    });
     const wagons = s.consists.find((c) => c.vehicleIds.includes('wagen-01'))!;
     expect(wagons.vehicleIds).toEqual(WAGONS);
     for (const id of WAGONS) {

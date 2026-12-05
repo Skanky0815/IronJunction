@@ -1,7 +1,8 @@
-import { ChevronDown, Pause, Play } from 'lucide-react';
+import { Pause, Play, RadioTower } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { clock } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
+import { unreadRadio } from '../radio/radio-view';
 
 function PauseButton({ ctx }: { ctx: AppCtx }) {
   const { state, command } = ctx;
@@ -67,20 +68,24 @@ function TimeControl({ ctx }: { ctx: AppCtx }) {
 }
 
 export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
-  const latest = ctx.state.events.at(-1)!;
   const { panels } = ctx.ui;
+  const unread = unreadRadio(ctx.state, panels.radioRead);
   return (
     <div className="header-operations" aria-label="Betriebssteuerung">
       <TimeControl ctx={ctx} />
       <button
-        className={`event-summary ${latest.kind}`}
-        aria-label="Betriebsprotokoll öffnen"
-        title={latest.message}
+        className={`radio-button ${panels.logOpen ? 'active' : ''}`}
+        aria-label={
+          unread
+            ? `Funkprotokoll öffnen, ${unread} neue Meldungen`
+            : 'Funkprotokoll öffnen'
+        }
+        aria-pressed={panels.logOpen}
         onClick={() => panels.setLogOpen(!panels.logOpen)}
       >
-        <span className="event-light" />
-        <span>Log</span>
-        <ChevronDown size={14} />
+        <RadioTower size={16} />
+        <span>Funk</span>
+        {unread > 0 && <span className="radio-badge">{unread}</span>}
       </button>
     </div>
   );

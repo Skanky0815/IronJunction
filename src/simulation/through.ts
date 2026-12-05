@@ -6,6 +6,7 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { emit } from './engine-events';
+import { announceByRadio } from './radio';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
 import {
@@ -45,12 +46,7 @@ import {
 } from './through-routes';
 import { itinerary, moveConflict } from './station-conflicts';
 import { decideSiding, overtakeAwaited, overtaker } from './overtaking';
-import {
-  clock,
-  SPECIAL_LEAD,
-  specialAnnounceAt,
-  specialGap,
-} from './special-trains';
+import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 
 export const throughLabels: Record<ThroughPhase, string> = {
   scheduled: 'Wartet auf die nächste Fahrt',
@@ -178,13 +174,13 @@ function scheduleMessage(
 function announce(run: Run, c: Consist) {
   if (c.train) return;
   const { s, service, t } = run;
-  const entry = announceTrain(s, service, c, travelOf(t.direction), t.nextDue);
-  const to = throughDestination(s, service, t);
-  emit(
+  const direction = travelOf(t.direction);
+  const entry = announceTrain(s, service, c, direction, t.nextDue);
+  announceByRadio(
     s,
-    service === 'special'
-      ? `${who(run)} nach ${to} angekündigt: Durchfahrt gegen ${clock(entry.plannedArrival!)}.`
-      : `${who(run)} nach ${to} angeboten.`,
+    c,
+    { service, direction },
+    { to: throughDestination(s, service, t), arrival: entry.plannedArrival },
   );
 }
 

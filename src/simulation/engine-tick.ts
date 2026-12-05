@@ -14,6 +14,7 @@ import { tickPassenger } from './passenger';
 import { tickThrough } from './through';
 import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
+import { reportCargo } from './cargo-radio';
 import { tickEconomy } from './economy';
 import { automaticConsist, tickFreight } from './freight';
 import { supplyCapacity } from './locomotive-classes';
@@ -26,6 +27,7 @@ import {
   pruneReservation,
 } from './signalling';
 import { emit } from './engine-events';
+import { driverCall, radio } from './radio';
 import { signalEnabled } from './engine-guards';
 import { resumeAfterSignal } from './engine-signal-resume';
 import { arrivalMessage, arrivalStatus, motionStatus } from './engine-status';
@@ -106,12 +108,15 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
       distance: c.signalWait.distance,
     };
   c.status = arrivalStatus(c);
-  emit(
-    s,
-    arrivalMessage(c, continuous),
-    c.stopReason === 'occupied' ? 'info' : 'success',
-  );
+  reportArrival(s, c, continuous);
   if (continuous && c.stopReason !== 'signal') finishCraneJourney(s, c);
+}
+function reportArrival(s: GameState, c: Consist, continuous: boolean) {
+  const message = arrivalMessage(c, continuous);
+  const kind = c.stopReason === 'occupied' ? 'info' : 'success';
+  const signalId = c.stopReason === 'signal' ? c.signalWait?.signalId : null;
+  if (!signalId) return emit(s, message, kind);
+  radio(s, driverCall(s, c, [{ kind: 'signal', id: signalId }]), message);
 }
 function motionAllowed(s: GameState, c: Consist, motion: Motion) {
   const free = clearance(s, c);
@@ -166,7 +171,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
   for (const message of tickLineBlocks(s)) emit(s, message, 'success');
-  for (const message of tickCargo(s, dt)) emit(s, message, 'success');
+  reportCargo(s, tickCargo(s, dt));
   for (const c of s.consists) advanceConsist(s, c, dt);
   if (s.interlockingMode === 'automatic')
     for (const c of s.consists)

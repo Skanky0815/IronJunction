@@ -1,0 +1,72 @@
+import { X } from 'lucide-react';
+import type { AppCtx } from '../app/derive';
+import { RadioMessage } from './RadioMessage';
+import type { RadioToast } from './radio-feed';
+import { TOAST_LIMIT, TOAST_MS, useRadioFeed } from './radio-feed';
+
+function ToastCard({
+  ctx,
+  toast,
+  onClose,
+}: {
+  ctx: AppCtx;
+  toast: RadioToast;
+  onClose: () => void;
+}) {
+  return (
+    <article className="radio-toast">
+      <RadioMessage ctx={ctx} event={toast.event} count={toast.count} />
+      <button
+        type="button"
+        className="radio-close"
+        aria-label="Meldung schließen"
+        onClick={onClose}
+      >
+        <X size={16} />
+      </button>
+      <span
+        className="radio-timer"
+        style={{ animationDuration: `${TOAST_MS}ms` }}
+      />
+    </article>
+  );
+}
+
+function MoreButton({ more, onOpen }: { more: number; onOpen: () => void }) {
+  if (more <= 0) return null;
+  return (
+    <button type="button" className="radio-more" onClick={onOpen}>
+      +{more} weitere {more === 1 ? 'Meldung' : 'Meldungen'} · Protokoll öffnen
+    </button>
+  );
+}
+
+export function RadioToasts({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
+  const feed = useRadioFeed(ctx.state, panels.setRadioRead);
+  const visible = panels.logOpen ? [] : feed.toasts.slice(0, TOAST_LIMIT);
+  const more = feed.toasts.length - visible.length;
+  if (!visible.length) return null;
+  return (
+    <section
+      className="radio-toasts"
+      aria-label="Funkmeldungen"
+      aria-live="polite"
+      onMouseEnter={() => feed.hold(true)}
+      onMouseLeave={() => feed.hold(false)}
+    >
+      {visible.map((t) => (
+        <ToastCard
+          key={`${t.event.id}-${t.count}`}
+          ctx={ctx}
+          toast={t}
+          onClose={() => feed.dismiss(t)}
+        />
+      ))}
+      <MoreButton
+        more={more}
+        onOpen={() => (feed.clear(), panels.setLogOpen(true))}
+      />
+    </section>
+  );
+}

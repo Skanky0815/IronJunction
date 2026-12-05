@@ -1,11 +1,12 @@
 import type { Consist, GameState, TransferTrip } from '../shared/types';
-import { emit } from './engine-events';
+import { dispatcherCall, radio } from './radio';
 import { LINE_TRAVEL_TIME } from './line-blocks';
 import { consistsAt, stationById } from './neighbour-stock';
 import { offstageAt, portalById } from './portals';
 import { COUPLER_GAP } from './track';
 import { announce, nextTrain, openTrip } from './transfer-depart';
 import { trainLabel } from './train-numbers';
+import { clock } from './special-trains';
 
 function lengthOf(s: GameState, ids: string[]) {
   return ids.reduce(
@@ -87,5 +88,9 @@ export function returnTransfer(
     waitReason: '',
   });
   announce(s, c.train, trip!.returnAt);
-  emit(s, `${trainLabel(c.train)} nach Falkenried angemeldet.`);
+  radio(
+    s,
+    dispatcherCall(s, trip!.neighbourId, c),
+    `Ich schicke ${trainLabel(c.train)} in deine Richtung, Ankunft gegen ${clock(trip!.returnAt!)}.`,
+  );
 }

@@ -18,7 +18,7 @@ export function arrivalStatus(c: Consist) {
 export function arrivalMessage(c: Consist, continuous: boolean) {
   if (c.stopReason === 'signal')
     return c.signalWait
-      ? `Halt vor Signal ${c.signalWait.signalId}. Ziel bleibt vorgemerkt.`
+      ? `Stehe vor Signal ${c.signalWait.signalId}, Ziel bleibt vorgemerkt.`
       : 'Signalhalt. Fahrauftrag bleibt vorgemerkt.';
   if (c.stopReason === 'occupied')
     return 'Halt vor Fahrzeugen. Kuppeln ist jetzt möglich.';

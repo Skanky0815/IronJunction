@@ -10,6 +10,7 @@ import type { Stop } from './station-stops';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
+import { announceByRadio } from './radio';
 import { passengerFleet } from './world';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
@@ -168,7 +169,12 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
     entry.number = counterTrainNumber(p.nextDue);
     c.train!.number = entry.number;
   }
-  emit(s, `${who(s, p)} nach ${destinationOf(s, p)} angeboten.`);
+  announceByRadio(
+    s,
+    c,
+    { service: 'passenger', direction },
+    { to: destinationOf(s, p), arrival: entry.plannedArrival },
+  );
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;

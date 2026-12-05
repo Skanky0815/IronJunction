@@ -1,0 +1,50 @@
+import type { CargoOrder, GameState } from '../shared/types';
+import { industry, siteIndustry } from './industries';
+import { radio } from './radio';
+
+function sameJob(a: CargoOrder, b: CargoOrder) {
+  return (
+    a.transportId === b.transportId &&
+    a.operation === b.operation &&
+    a.site === b.site
+  );
+}
+
+function cargoMessage(s: GameState, orders: CargoOrder[]) {
+  const [o] = orders;
+  const one = orders.length === 1;
+  const wagons = one
+    ? `Wagen ${s.vehicles[o.vehicleId].number}`
+    : `${orders.length} Wagen`;
+  return o.operation === 'load'
+    ? `${wagons} beladen, ${one ? 'ist' : 'sind'} bereit für die Übergabe nach ${industry(o.to).name}.`
+    : `${wagons} entladen, ${one ? 'ist' : 'sind'} leer und frei.`;
+}
+
+export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
+  if (!orders.length) return;
+  const site = siteIndustry(orders[0].site);
+  const call = {
+    role: 'industry' as const,
+    from: site.name,
+    targets: [
+      { kind: 'vehicle' as const, id: orders[0].vehicleId },
+      { kind: 'industry' as const, id: site.id },
+    ],
+  };
+  radio(s, call, cargoMessage(s, orders), 'success');
+}
+
+export function reportCargo(s: GameState, finished: CargoOrder[]) {
+  const reported: CargoOrder[] = [];
+  for (const o of finished) {
+    if (o.site === 'mine' || reported.some((r) => sameJob(r, o))) continue;
+    const job = s.orders.filter((x) => sameJob(x, o));
+    if (job.some((x) => x.phase === 'working')) continue;
+    reported.push(o);
+    reportCargoJob(
+      s,
+      job.filter((x) => x.phase === 'ready'),
+    );
+  }
+}

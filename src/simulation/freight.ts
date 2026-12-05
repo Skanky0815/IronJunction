@@ -3,6 +3,7 @@ import { syncCargoVehicle } from './cargo';
 import { departureReady, loadAtNeighbour } from './economy-wagons';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
+import { announceByRadio } from './radio';
 import { consistLength, occupancy, COUPLER_GAP } from './track';
 import { visitingFleet } from './world';
 import { locomotiveShort, replenish } from './locomotive-classes';
@@ -24,7 +25,6 @@ import {
   advanceFreight,
   freightPhase,
   freightWaiting,
-  freightWho,
   OUTBOUND_TRACK_BLOCKED,
   transferPortal,
 } from './freight-phases';
@@ -279,8 +279,13 @@ function freightCooledDown(f: Freight, dt: number) {
 }
 function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   if (!c.train) {
-    announceTrain(s, 'freight', c, 'west', f.nextDue);
-    emit(s, `${freightWho(s)} aus Lindenau angeboten.`);
+    const entry = announceTrain(s, 'freight', c, 'west', f.nextDue);
+    announceByRadio(
+      s,
+      c,
+      { service: 'freight', direction: 'west' },
+      { arrival: entry.plannedArrival },
+    );
   }
   const reason = precedenceReason(s, 'freight');
   const side = transferPortal(s).id;

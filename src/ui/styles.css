@@ -17,6 +17,7 @@
 @import './styles/coach-families.css';
 @import './styles/handbook.css';
 @import './styles/overlays.css';
+@import './styles/radio.css';
 
 .legal-links {
   position: fixed;

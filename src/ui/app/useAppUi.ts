@@ -115,7 +115,13 @@ function usePanels() {
     logOpen,
     setLogOpen,
     ...useDialogs(),
+    ...useRadioPanel(),
   };
+}
+
+function useRadioPanel() {
+  const [radioRead, setRadioRead] = useState<number | null>(null);
+  return { radioRead, setRadioRead };
 }
 
 function useDialogs() {

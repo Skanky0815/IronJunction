@@ -4,7 +4,7 @@ import { coalDeliveryZone } from './coal-sites';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { syncCargoVehicle } from './economy-wagons';
-import { hoursLabel, industry, openAt, siteIndustry } from './industries';
+import { hoursLabel, openAt, siteIndustry } from './industries';
 import { occupancy } from './track';
 import { cargoSpec } from './wagon-classes';
 
@@ -121,13 +121,10 @@ function moveGoods(s: GameState, o: CargoOrder, remaining: number) {
 }
 
 function finishOrder(s: GameState, o: CargoOrder) {
-  const v = s.vehicles[o.vehicleId];
   o.remaining = 0;
   o.phase = 'ready';
   if (o.operation === 'unload') settleDelivery(s, o, o.amount);
-  return o.operation === 'load'
-    ? `${v.number}: Beladung abgeschlossen. Bereit für die Übergabe nach ${industry(o.to).name}.`
-    : `${v.number}: Entladung abgeschlossen. Wagen ist leer und frei.`;
+  return o;
 }
 
 function progressOrder(s: GameState, o: CargoOrder, dt: number) {
@@ -139,17 +136,17 @@ function progressOrder(s: GameState, o: CargoOrder, dt: number) {
   return remaining <= 1e-7 ? finishOrder(s, o) : null;
 }
 
-export function tickCargo(s: GameState, dt: number): string[] {
-  const messages: string[] = [];
+export function tickCargo(s: GameState, dt: number): CargoOrder[] {
+  const finished: CargoOrder[] = [];
   for (const o of s.orders) {
     if (o.phase !== 'working') continue;
-    const message = progressOrder(s, o, dt);
-    if (message) messages.push(message);
+    const done = progressOrder(s, o, dt);
+    if (done) finished.push(done);
     syncCargoVehicle(s.vehicles[o.vehicleId], o);
     const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId))!;
     if (!cargoBusy(s, c)) c.status = 'Ladearbeiten abgeschlossen';
   }
-  return messages;
+  return finished;
 }
 
 export function quarryPouring(s: GameState, o: CargoOrder) {

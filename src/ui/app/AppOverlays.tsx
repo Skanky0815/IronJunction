@@ -1,6 +1,5 @@
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { AppCtx } from './derive';
-import { clock } from './derive';
 import { HandbookDialog } from './Handbook';
 import { ViewOptions } from './ViewOptions';
 import { VehicleCatalog } from '../catalog/VehicleCatalog';
@@ -8,28 +7,7 @@ import { IndustryDialog } from '../economy/IndustryDialog';
 import { ServiceDialogs } from './ServiceDialogs';
 import { CashbookDialog } from '../ledger/CashbookDialog';
 import { TransfersDialog } from '../transfers/TransfersDialog';
-
-function EventLog({ ctx }: { ctx: AppCtx }) {
-  return (
-    <div className="event-log">
-      <div className="section-title">
-        BETRIEBSPROTOKOLL
-        <button
-          aria-label="Protokoll schließen"
-          onClick={() => ctx.ui.panels.setLogOpen(false)}
-        >
-          <X size={14} />
-        </button>
-      </div>
-      {ctx.state.events.toReversed().map((e) => (
-        <div key={e.id} className={e.kind}>
-          <time>{clock(e.time)}</time>
-          <span>{e.message}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { RadioLog } from '../radio/RadioLog';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -53,7 +31,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   const { panels } = ctx.ui;
   return (
     <>
-      {panels.logOpen && <EventLog ctx={ctx} />}
+      {panels.logOpen && <RadioLog ctx={ctx} />}
       <Toasts toast={panels.toast} error={error} />
       {panels.handbook && <HandbookDialog ctx={ctx} />}
       {panels.optionsOpen && <ViewOptions ctx={ctx} />}

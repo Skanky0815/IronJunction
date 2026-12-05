@@ -8,6 +8,7 @@ import type {
 import { couplerPoints } from './couplers';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
+import { driverCall, radio } from './radio';
 import { locomotiveConsist } from './shunting-plan';
 import { vehiclePoses } from './track';
 
@@ -117,7 +118,15 @@ function finishStep(s: GameState, o: ShuntingOrder) {
   if (o.current < o.steps.length) return;
   o.status = 'done';
   o.reason = 'Alle Schritte erledigt.';
-  emit(s, 'Rangierauftrag erledigt.', 'success');
+  reportDone(s, o);
+}
+
+function reportDone(s: GameState, o: ShuntingOrder) {
+  const c = locomotiveConsist(s, o.locomotiveId);
+  const goal = o.steps.findLast((step) => step.kind === 'drive')?.label;
+  const message = `Rangierauftrag erledigt${goal ? ` (Ziel: ${goal})` : ''}, warte auf Anweisungen.`;
+  if (!c) return emit(s, message, 'success');
+  radio(s, driverCall(s, c), message, 'success');
 }
 
 function interrupt(o: ShuntingOrder) {

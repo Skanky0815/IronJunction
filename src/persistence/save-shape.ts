@@ -1,5 +1,10 @@
 import { counterWagons } from '../simulation/passenger-crossings';
-import type { GameState, RouteReservation, Vehicle } from '../shared/types';
+import type {
+  DomainEvent,
+  GameState,
+  RouteReservation,
+  Vehicle,
+} from '../shared/types';
 import {
   createWorld,
   visitingFleet,
@@ -198,6 +203,29 @@ export function validateNetwork({ s, base }: SaveContext) {
     throw Error('Unbekannte Gleisnetzversion.');
 }
 
+function validRadio(radio: DomainEvent['radio']) {
+  return (
+    !radio ||
+    (['driver', 'dispatcher', 'industry'].includes(radio.role) &&
+      typeof radio.from === 'string' &&
+      Array.isArray(radio.targets) &&
+      radio.targets.every(
+        (t) =>
+          ['vehicle', 'signal', 'industry'].includes(t.kind) &&
+          typeof t.id === 'string',
+      ))
+  );
+}
+
+function validEvent(e: DomainEvent, nextId: number) {
+  return (
+    ['info', 'success', 'warning'].includes(e.kind) &&
+    Number.isInteger(e.id) &&
+    e.id < nextId &&
+    validRadio(e.radio)
+  );
+}
+
 export function validateParameters({ s }: SaveContext) {
   if (
     !['automatic', 'manual'].includes(s.interlockingMode) ||
@@ -214,12 +242,7 @@ export function validateParameters({ s }: SaveContext) {
       s.trainNumbers.special,
     ].every((n) => Number.isInteger(n) && n >= 0) ||
     !s.events.length ||
-    s.events.some(
-      (e) =>
-        !['info', 'success', 'warning'].includes(e.kind) ||
-        !Number.isInteger(e.id) ||
-        e.id >= s.nextId,
-    )
+    s.events.some((e) => !validEvent(e, s.nextId))
   )
     throw Error('Ungültige Simulationsparameter.');
 }
