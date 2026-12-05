@@ -14,7 +14,9 @@ import {
   reservationConflict,
 } from './signalling';
 import { emit } from './engine-events';
-import { needsReversal, reversedCopy } from './journey-reversal';
+import { needsReversal, reachable, reversedCopy } from './journey-reversal';
+import { directDirection, planTurn } from './journey-turns';
+import type { Arrival } from '../shared/types';
 import { reverseConsist } from './engine-coupling';
 import { stopConsist } from './engine-consist-commands';
 import { restorePoints } from './engine-rollback';
@@ -30,6 +32,7 @@ import {
 import type { CommandContext, CommandOf } from './engine-command-types';
 
 type SignalWait = NonNullable<Consist['signalWait']>;
+type Journey = NonNullable<Consist['journey']>;
 type SignalAuthority = RouteReservation['signals'][number];
 function locomotiveFor(s: GameState, consistId: string, automatic: boolean) {
   const c = s.consists.find((c) => c.id === consistId);
@@ -67,13 +70,50 @@ function scheduleReversal(s: GameState, c: Consist, goal: Goal) {
     'Ziel liegt hinter der Lok: Betriebsbremsung, danach Richtungswechsel.',
   );
 }
-function journeyGoal(s: GameState, c: Consist, goal: Goal) {
-  if (!needsReversal(s, c, goal)) return checkJourneyPath(s, c, goal);
-  const checked = checkJourneyPath(s, reversedCopy(s, c), goal);
+function turnAround(s: GameState, c: Consist) {
   cancelReservation(s, c);
   reverseConsist(s, c);
   emit(s, 'Ziel liegt hinter der Lok: Fahrtrichtung gewechselt.');
-  return checked;
+}
+type Target = Goal & { arrival?: Arrival };
+function arrivalAccept(s: GameState, c: Consist, arrival?: Arrival) {
+  const facing = s.vehicles[c.vehicleIds[0]].facing;
+  return (offset: number) => (direction: 1 | -1, turns: number) =>
+    !arrival ||
+    (direction === arrival.direction &&
+      (turns + offset) % 2 === (facing === arrival.facing ? 0 : 1));
+}
+function fits(s: GameState, c: Consist, goal: Target, flipped: number) {
+  if (!goal.arrival) return true;
+  const direction = directDirection(s, c, goal);
+  return (
+    !!direction && arrivalAccept(s, c, goal.arrival)(flipped)(direction, 0)
+  );
+}
+function journeyGoal(s: GameState, c: Consist, goal: Target): Journey {
+  if (c.movementMode === 'train' && s.network.edges[goal.edgeId]?.shuntOnly)
+    throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
+  if (needsReversal(s, c, goal) && fits(s, reversedCopy(s, c), goal, 1)) {
+    const checked = checkJourneyPath(s, reversedCopy(s, c), goal);
+    turnAround(s, c);
+    return checked;
+  }
+  if (reachable(s, c, goal) && fits(s, c, goal, 0))
+    return checkJourneyPath(s, c, goal);
+  return turnJourney(s, c, goal);
+}
+function turnJourney(s: GameState, c: Consist, goal: Target): Journey {
+  const final = { edgeId: goal.edgeId, distance: goal.distance },
+    accept = arrivalAccept(s, c, goal.arrival),
+    extra = goal.arrival ? { arrival: goal.arrival } : {};
+  const ahead = planTurn(s, c, goal, accept(0));
+  if (ahead) return { ...checkJourneyPath(s, c, ahead), final, ...extra };
+  const back = planTurn(s, reversedCopy(s, c), goal, accept(1));
+  if (!back) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
+  const checked = checkJourneyPath(s, reversedCopy(s, c), back);
+  turnAround(s, c);
+  emit(s, 'Fahrauftrag mit Richtungswechseln über Wendepunkte geplant.');
+  return { ...checked, final, ...extra };
 }
 export function driveTo(
   s: GameState,

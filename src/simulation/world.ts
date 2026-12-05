@@ -22,7 +22,11 @@ function createNetwork(): Network {
   network.switches = buildSwitches();
   network.interlockings = buildInterlockings();
   network.turnouts = buildTurnouts(network);
-  network.crossings = findCrossings(network);
+  network.crossings = findCrossings(network).map((c) =>
+    c.members.some((m) => m.edgeId === 'bwLead')
+      ? { ...c, name: 'EKW Westkopf', slip: 'ekwSlip' }
+      : c,
+  );
   const issues = geometryIssues(network);
   if (issues.length) throw Error(issues.join('; '));
   network.signals = buildSignals(network);
@@ -132,7 +136,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 51,
+    version: 52,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

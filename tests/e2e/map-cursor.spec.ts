@@ -36,7 +36,7 @@ test('Shift exposes Bw and industry track labels with the common track name styl
   await page.keyboard.down('Shift');
   await expect(page.locator('.track-nameplates')).toBeVisible();
   for (const [id, text] of [
-    ['depot', 'Bw · Zufahrt'],
+    ['bwLead', 'Bw · Zufahrt'],
     ['shed', 'Bw · Lokschuppen / Versorgung'],
     ['coal', 'Bw · Kohle-Nachfüllgleis'],
     ['saw', 'Anschluss · Sägewerk'],

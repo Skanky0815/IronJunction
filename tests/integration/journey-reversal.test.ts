@@ -154,8 +154,8 @@ it('dreht die Lok nicht, wenn das Ziel hinter ihr in dieser Betriebsart unzuläs
   applyCommand(s, {
     type: 'driveTo',
     consistId: 'c1',
-    edgeId: 'depot',
-    distance: 100,
+    edgeId: 'bwLead',
+    distance: 60,
   });
   expect(s.events.at(-1)?.message).toContain('nur als Rangierfahrt');
   expect(s.consists[0].path).toEqual(path);

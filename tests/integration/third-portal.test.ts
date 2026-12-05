@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { afterEach, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -17,16 +18,7 @@ afterEach(() => {
 });
 
 function parkT3(s: GameState) {
-  applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'depot',
-    distance: s.network.edges.depot.geometry.length - 20,
-  });
-  for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
 }
 
@@ -103,7 +95,7 @@ it('nimmt ein drittes Portal Nord allein über die Netzdaten auf', () => {
     stand: ['mineLead'],
   });
   expect(moves[1].passes).toEqual(['mineLead', 'ef', 'de', 'g1e', 'g0']);
-  expect(moves[2].passes).toEqual(['g0', 'g1w', 'west', 'lead']);
+  expect(moves[2].passes).toEqual(['g0', 'g1x', 'g1w', 'west', 'lead']);
 });
 
 it('fährt einen Personenzug von Nord nach Westhafen und zurück ohne Codeänderung', () => {

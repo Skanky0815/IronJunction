@@ -1,3 +1,4 @@
+import { slipFootprint, slipSwitchIds } from './slip/slip-map-frame';
 import { FROG_REACH } from './frog-model';
 import { drawDetailedFrog } from './frog-drawing';
 import { TRACK_BED_WIDTH } from '../track-style';
@@ -100,6 +101,7 @@ function diamondCorner(
 }
 function corners(n: Network) {
   return n.crossings.flatMap((c) => {
+    if (c.slip) return [];
     const result: { a: DiamondCorner; b: DiamondCorner }[] = [];
     for (const oa of [-HALF, HALF])
       for (const ob of [-HALF, HALF]) {
@@ -189,10 +191,11 @@ function switchRailGaps(
   offset: number,
   detailedFrogs: boolean,
 ): Gap[] {
-  const gaps: Gap[] = [];
+  const gaps: Gap[] = [],
+    slips = slipSwitchIds(n);
   for (const sw of n.switches) {
     const branch = sw.branches.indexOf(e.id);
-    if (branch < 0) continue;
+    if (branch < 0 || slips.has(sw.id)) continue;
     const t = turnoutOf(n, sw),
       forward = e.from === sw.nodeId,
       inner = (branch === 0 ? t.side : -t.side) * HALF * (forward ? 1 : -1);
@@ -230,7 +233,10 @@ export function railGaps(
   detailedFrogs: boolean,
   diamonds = corners(n),
 ): Gap[] {
-  const gaps = switchRailGaps(n, e, offset, detailedFrogs);
+  const gaps = [
+    ...switchRailGaps(n, e, offset, detailedFrogs),
+    ...slipFootprint(n, e.id).map(([low, high]) => ({ low, high })),
+  ];
   for (const pair of diamonds)
     for (const p of [pair.a, pair.b])
       if (p.edgeId === e.id && p.offset === offset)

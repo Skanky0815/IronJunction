@@ -60,7 +60,7 @@ it('spaces nearby track labels without shifting labels in unrelated station area
         ((trackNameplates[first].y + trackNameplates[last].y) * scale) / 2 + 40,
       );
     }
-    for (const id of ['depot', 'shed', 'coal', 'saw', 'mine'])
+    for (const id of ['bwLead', 'shed', 'coal', 'saw', 'mine'])
       expect(trackNameplates.some((p) => p.id === id)).toBe(true);
   }
 });

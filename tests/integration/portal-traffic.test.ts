@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { afterEach, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -13,16 +14,7 @@ afterEach(() => {
 
 function renamedPortals() {
   const s = createWorld();
-  applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'depot',
-    distance: s.network.edges.depot.geometry.length - 20,
-  });
-  for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   for (const portal of s.network.portals) portal.id = `portal-${portal.id}`;
   for (const line of Object.values(serviceLines))

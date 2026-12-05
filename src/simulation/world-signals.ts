@@ -186,17 +186,10 @@ function sidingSignals(network: Network): Signal[] {
 
 function shuntingSignals(network: Network): Signal[] {
   return [
-    signal(
-      'SpDw',
-      'Lokstation · Einfahrt',
-      'ground',
-      at('west', 60, -1),
-      'Bw',
-      {
-        trainControlledBy: 'B',
-      },
-    ),
-    signal('SpD', 'Lokstation · Ausfahrt', 'ground', at('depot', 80, -1), 'Bw'),
+    signal('SpDw', 'Westende · Rangieren', 'ground', at('west', 60, -1), 'Fw', {
+      trainControlledBy: 'B',
+    }),
+    signal('SpD', 'Bw · Ausfahrt', 'ground', at('bwLead', 55, -1), 'Fw'),
     signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw', {
       trainControlledBy: 'A',
     }),
@@ -215,10 +208,10 @@ function shuntingSignals(network: Network): Signal[] {
 
 function westernLineSignals(): Signal[] {
   return [
-    signal('B', 'Ausfahrt West', 'semaphore', at('west', 55, -1), 'Bw', {
+    signal('B', 'Ausfahrt West', 'semaphore', at('west', 55, -1), 'Fw', {
       arms: 1,
     }),
-    signal('V', 'Einfahrt Westhafen', 'semaphore', at('lead', 100, -1), 'Bw', {
+    signal('V', 'Einfahrt Westhafen', 'semaphore', at('lead', 100, -1), 'Fw', {
       arms: 1,
     }),
     signal(
@@ -226,7 +219,7 @@ function westernLineSignals(): Signal[] {
       'Vorsignal der Einfahrt V',
       'distant',
       at('lead', 300, -1),
-      'Bw',
+      'Fw',
       { distantFor: 'V' },
     ),
   ];

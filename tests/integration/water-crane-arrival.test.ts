@@ -41,7 +41,10 @@ function arrive(s: GameState) {
   let previous = vehiclePoses(s).find((p) => p.id === 'lok-01')!;
   for (
     let i = 0;
-    i < 10000 && (s.consists[0].journey || s.consists[0].target !== null);
+    i < 10000 &&
+    (s.consists[0].journey ||
+      s.consists[0].reverseGoal ||
+      s.consists[0].target !== null);
     i++
   ) {
     const speed = s.consists[0].speed;
@@ -108,16 +111,20 @@ describe('präzise Anfahrt zum Bw-Wasserkran', () => {
   it('wendet auf dem Weg aus dem Bahnhof dieselben Signalsperren an und behält das genaue Ziel', () => {
     const s = createWorld();
     s.interlockingMode = 'automatic';
-    applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: false });
+    applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
     command(s);
-    expect(s.consists[0].journey?.edgeId).toBe('shed');
+    expect(
+      (s.consists[0].journey?.final ?? s.consists[0].journey)?.edgeId,
+    ).toBe('shed');
     for (let i = 0; i < 8000 && s.consists[0].target !== null; i++) tick(s);
-    expect(s.consists[0].journey?.edgeId).toBe('shed');
+    expect(
+      (s.consists[0].journey?.final ?? s.consists[0].journey)?.edgeId,
+    ).toBe('shed');
     expect(s.consists[0].speed).toBe(0);
     expect(
       waterCraneConnection(s, 'lok-01', waterCraneSites(s.network)[0]),
     ).toBeNull();
-    applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: true });
+    applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
     for (let i = 0; i < 10; i++) tick(s);
     arrive(s);
     assertAligned(s);
@@ -192,7 +199,11 @@ describe('T11 und G8.1 am Bw-Wasserkran', () => {
         vehicleId: v.id,
         craneId: 'depot',
       });
-      for (let i = 0; i < 6000 && (c.journey || c.target !== null); i++)
+      for (
+        let i = 0;
+        i < 6000 && (c.journey || c.reverseGoal || c.target !== null);
+        i++
+      )
         tick(s);
       expect(c.journey).toBeUndefined();
       expect(c.target).toBeNull();
@@ -215,15 +226,20 @@ describe('T11 und G8.1 am Bw-Wasserkran', () => {
     delete s.vehicles['lok-01'];
     s.vehicles[v.id] = v;
     c.vehicleIds = [v.id];
-    c.path = [{ edgeId: 'depot', direction: 1 }];
-    c.head = 180;
+    c.path = [{ edgeId: 'coal', direction: 1 }];
+    c.head = 105;
     const parts = vehiclePartPoses(s, v.id);
     expect(parts.map((p) => p.partId)).toEqual(['engine', 'tender']);
     expect(Math.abs(parts[0].angle - parts[1].angle)).toBeGreaterThan(0.005);
     expect(parts.reduce((sum, p) => sum + p.length, 0)).toBeCloseTo(v.length);
     const pose = vehiclePoses(s)[0],
       map = Object.fromEntries(parts.map((p) => [p.partId, p]));
-    const p = nearestWaterAnchor(v.model, pose, { x: -200, y: 470 }, map)!;
+    const p = nearestWaterAnchor(
+      v.model,
+      pose,
+      { x: parts[1].x, y: parts[1].y - 3 },
+      map,
+    )!;
     expect(p.part).toBe('tender');
     expect(
       Math.hypot(p.position.x - parts[1].x, p.position.y - parts[1].y),

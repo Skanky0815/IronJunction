@@ -11,6 +11,8 @@ import { SLEEPER } from '../sleeper-model';
 import { railShapes } from './track3d-shapes';
 import { polygonPrism, polylinePrism } from './track3d-prism';
 import { compactSleeper } from './track3d-sleepers';
+import { slipSwitchIds } from '../slip/slip-map-frame';
+import { slipRailParts } from '../slip/slip-map-parts';
 
 const HALF = TRACK_GAUGE / 2;
 
@@ -38,25 +40,29 @@ function edgeRails(n: Network, e: TrackEdge): Part[] {
 }
 
 function frogParts(n: Network): Part[] {
-  return n.switches.map((sw) => {
-    const model = frogModel(n, sw);
-    return {
-      id: `frog:${sw.id}`,
-      origin: point(),
-      shapes: [
-        ...model.rails.flatMap((rail) =>
-          polylinePrism(rail.points, FROG_PROFILE[rail.kind].head),
-        ),
-        ...polygonPrism(model.nose),
-      ],
-    };
-  });
+  const slips = slipSwitchIds(n);
+  return n.switches
+    .filter((sw) => !slips.has(sw.id))
+    .map((sw) => {
+      const model = frogModel(n, sw);
+      return {
+        id: `frog:${sw.id}`,
+        origin: point(),
+        shapes: [
+          ...model.rails.flatMap((rail) =>
+            polylinePrism(rail.points, FROG_PROFILE[rail.kind].head),
+          ),
+          ...polygonPrism(model.nose),
+        ],
+      };
+    });
 }
 
 export function networkRailParts(n: Network): Part[] {
   return [
     ...Object.values(n.edges).flatMap((e) => edgeRails(n, e)),
     ...frogParts(n),
+    ...slipRailParts(n),
   ];
 }
 

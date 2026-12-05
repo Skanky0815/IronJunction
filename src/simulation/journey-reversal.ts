@@ -14,7 +14,7 @@ export function reversedCopy(s: GameState, c: Consist): Consist {
   };
 }
 
-function reachable(s: GameState, c: Consist, goal: Goal) {
+export function reachable(s: GameState, c: Consist, goal: Goal) {
   const front = locate(s.network, c.path, c.head);
   return !!routeTo(s.network, front, goal.edgeId, goal.distance, true);
 }
@@ -26,8 +26,9 @@ export function needsReversal(s: GameState, c: Consist, goal: Goal) {
 export function tickReversals(s: GameState) {
   for (const c of s.consists) {
     if (!c.reverseGoal || c.speed !== 0 || c.target !== null) continue;
-    const goal = c.reverseGoal;
+    const { service, ...goal } = c.reverseGoal;
     delete c.reverseGoal;
     applyCommand(s, { type: 'driveTo', consistId: c.id, ...goal });
+    if (service && c.journey) c.journey.service = service;
   }
 }

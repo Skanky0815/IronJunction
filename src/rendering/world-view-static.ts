@@ -245,7 +245,7 @@ function drawReceptionBuilding(ctx: WorldContext) {
 }
 
 function drawCrossingLabels({ network, layers }: WorldContext) {
-  for (const c of network.crossings)
+  for (const c of network.crossings.filter((x) => !x.slip))
     addLabel(
       layers.labels,
       `${c.id} · WERKSKREUZUNG`,

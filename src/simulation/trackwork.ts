@@ -18,6 +18,7 @@ import {
   sub,
 } from './trackwork-primitives';
 import { findCrossingsIn } from './trackwork-crossings';
+import { pathOutward, pathReach } from './trackwork-paths';
 
 export {
   FOULING_SEPARATION,
@@ -45,18 +46,15 @@ function turnoutSide(normal: TrackEdge, diverging: TrackEdge, nodeId: string) {
     : (-1 as const);
 }
 
-function divergingRail(
-  diverging: TrackEdge,
-  nodeId: string,
-  side: 1 | -1,
-  limit: number,
-) {
+type Leg = { n: Network; edge: TrackEdge; nodeId: string };
+
+const along = (leg: Leg, d: number, offset = 0) =>
+  pathOutward(leg.n, leg.edge, leg.nodeId, d, offset);
+
+function divergingRail(diverging: Leg, side: 1 | -1, limit: number) {
   const points: RailPoint[] = [];
   for (let d = 0; d <= limit; d += 0.5)
-    points.push({
-      d,
-      p: outward(diverging, nodeId, d, (-side * TRACK_GAUGE) / 2),
-    });
+    points.push({ d, p: along(diverging, d, (-side * TRACK_GAUGE) / 2) });
   return points;
 }
 
@@ -76,25 +74,19 @@ function locateFrog(
   }
 }
 
-function scanTurnout(
-  normal: TrackEdge,
-  diverging: TrackEdge,
-  nodeId: string,
-  side: 1 | -1,
-): TurnoutScan {
+function scanTurnout(normal: Leg, diverging: Leg, side: 1 | -1): TurnoutScan {
   const limit = Math.min(
-    normal.geometry.length,
-    diverging.geometry.length,
-    100,
+    pathReach(normal.n, normal.edge, normal.nodeId, 100),
+    pathReach(diverging.n, diverging.edge, diverging.nodeId, 100),
   );
   const scan: TurnoutScan = { frog: null, frogDistances: [0, 0], clear: 0 };
-  const rail = divergingRail(diverging, nodeId, side, limit);
-  let lastA: Point = outward(normal, nodeId, 0, (side * TRACK_GAUGE) / 2);
+  const rail = divergingRail(diverging, side, limit);
+  let lastA: Point = along(normal, 0, (side * TRACK_GAUGE) / 2);
   for (let d = 0.5; d <= limit; d += 0.5) {
-    const a = outward(normal, nodeId, d, (side * TRACK_GAUGE) / 2);
+    const a = along(normal, d, (side * TRACK_GAUGE) / 2);
     if (!scan.frog) locateFrog(scan, [lastA, a], rail, d);
-    const p = outward(normal, nodeId, d),
-      q = outward(diverging, nodeId, d);
+    const p = along(normal, d),
+      q = along(diverging, d);
     if (!scan.clear && Math.hypot(p.x - q.x, p.y - q.y) >= FOULING_SEPARATION)
       scan.clear = d;
     lastA = a;
@@ -107,9 +99,8 @@ function turnoutLayout(n: Network, sw: Switch): TurnoutLayout {
     diverging = n.edges[sw.branches[1]];
   const side = turnoutSide(normal, diverging, sw.nodeId);
   const { frog, frogDistances, clear } = scanTurnout(
-    normal,
-    diverging,
-    sw.nodeId,
+    { n, edge: normal, nodeId: sw.nodeId },
+    { n, edge: diverging, nodeId: sw.nodeId },
     side,
   );
   if (!frog || !clear)
@@ -120,6 +111,7 @@ function turnoutLayout(n: Network, sw: Switch): TurnoutLayout {
     frog,
     frogDistances,
     side,
+    fouling: clear,
     clearance: {
       [sw.stem]: SWITCH_MARGIN,
       [normal.id]: Math.min(normal.geometry.length, clear + SWITCH_MARGIN),
@@ -138,16 +130,8 @@ export function buildTurnouts(n: Network): TurnoutLayout[] {
 export function clearanceMarker(n: Network, switchId: string) {
   const sw = n.switches.find((sw) => sw.id === switchId)!;
   const layout = n.turnouts.find((t) => t.switchId === switchId)!;
-  const a = outward(
-    n.edges[sw.branches[0]],
-    sw.nodeId,
-    layout.clearance[sw.branches[0]] - SWITCH_MARGIN,
-  );
-  const b = outward(
-    n.edges[sw.branches[1]],
-    sw.nodeId,
-    layout.clearance[sw.branches[1]] - SWITCH_MARGIN,
-  );
+  const a = pathOutward(n, n.edges[sw.branches[0]], sw.nodeId, layout.fouling);
+  const b = pathOutward(n, n.edges[sw.branches[1]], sw.nodeId, layout.fouling);
   return {
     x: (a.x + b.x) / 2,
     y: (a.y + b.y) / 2,
@@ -171,7 +155,7 @@ function edgeIssues(n: Network, e: TrackEdge): string[] {
     Math.hypot(b.x - q.x, b.y - q.y) > 0.001
   )
     issues.push(`${e.id}: Geometrie passt nicht zur Topologie`);
-  const minimum = ['saw', 'mine', 'mineLead', 'works'].includes(e.id)
+  const minimum = ['saw', 'mine', 'mineLead', 'works', 'coal'].includes(e.id)
     ? 100
     : 190;
   if (g.minRadius !== null && g.minRadius < minimum - 0.5)

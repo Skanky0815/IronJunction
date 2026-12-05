@@ -1,4 +1,5 @@
 import type {
+  Arrival,
   GameState,
   ServiceId,
   ServiceKind,
@@ -11,7 +12,13 @@ export type Command =
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
   | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
-  | { type: 'driveTo'; consistId: string; edgeId: string; distance: number }
+  | {
+      type: 'driveTo';
+      consistId: string;
+      edgeId: string;
+      distance: number;
+      arrival?: Arrival;
+    }
   | { type: 'prepareRoute'; signalId: string; edgeId: string; distance: number }
   | { type: 'releasePreparedRoute'; routeId: string }
   | { type: 'speed'; speed: number }

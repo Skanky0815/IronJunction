@@ -115,9 +115,9 @@ describe('gemeinsamer Kreuzungsbereich', () => {
       ).size,
     ).toBe(2);
   });
-  it('entfernt die Werkskreuzung aus der vorbereiteten Betriebsstelle', () => {
+  it('führt in der vorbereiteten Betriebsstelle nur die Kreuzung der EKW', () => {
     const s = createWorld();
-    expect(s.network.crossings).toEqual([]);
+    expect(s.network.crossings.map((c) => c.name)).toEqual(['EKW Westkopf']);
     expect(s.network.edges.works).toBeUndefined();
   });
 });

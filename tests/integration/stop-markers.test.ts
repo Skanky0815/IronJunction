@@ -76,11 +76,11 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
     edgeId: 'g1',
     distance: stopBoard(s.network, 'g1', 1)!.position.distance,
   });
-  const sp = routeCatalog(s.network, 'Bw').find(
+  const sp = routeCatalog(s.network, 'Fw').find(
     (r) => r.signalId === 'SpDw' && r.edgeId === 'lead',
   )!;
   expect(sp.distance).toBe(100);
-  const train = routeCatalog(s.network, 'Bw').find(
+  const train = routeCatalog(s.network, 'Fw').find(
     (r) => r.signalId === 'B' && r.edgeId === 'lead',
   )!;
   const blockSignal = s.network.signals.find((x) => x.id === 'Bkw2')!;
@@ -129,8 +129,8 @@ it('lässt Rangierfahrten nicht über die Rangierhalttafel, Zugfahrten aber scho
 it('hält jede Fahrt vor der Prellbock-Haltscheibe', () => {
   const s = createWorld(),
     c = s.consists[0];
-  applyCommand(s, { type: 'reverse', consistId: c.id });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
+  c.path = [{ edgeId: 'shed', direction: 1 }];
+  c.head = 60;
   const marker = stopBoard(s.network, 'shed', 1, ['bufferStop'])!;
   applyCommand(s, {
     type: 'move',
@@ -170,8 +170,8 @@ it.each([3e-5, 5])(
     const s = createWorld(),
       c = s.consists[0];
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    applyCommand(s, { type: 'switch', switchId: 'W07' });
+    c.path = [{ edgeId: 'shed', direction: 1 }];
+    c.head = 60;
     const marker = stopBoard(s.network, 'shed', 1, ['bufferStop'])!;
     applyCommand(s, {
       type: 'driveTo',

@@ -12,7 +12,7 @@ export function buildLines(): TrackLine[] {
     {
       id: 'west',
       name: 'Strecke Westhafen',
-      interlockingId: 'Bw',
+      interlockingId: 'Fw',
       homeSignal: 'V',
       edges: ['lead'],
     },

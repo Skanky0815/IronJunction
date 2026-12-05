@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -10,22 +11,11 @@ import { locate, occupancy, vehiclePoses } from '../../src/simulation/track';
 import { OVERTAKING_TRACKS } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
-import { runCommands, runUntil } from '../helpers/scenario';
+import { runUntil } from '../helpers/scenario';
 
 function clearWest() {
   const s = createWorld();
-  runCommands(s, [
-    { type: 'reverse', consistId: 'c1' },
-    { type: 'switch', switchId: 'W07' },
-    {
-      type: 'move',
-      consistId: 'c1',
-      edgeId: 'depot',
-      distance: s.network.edges.depot.geometry.length - 20,
-    },
-  ]);
-  runUntil(s, (s) => s.consists[0].target === null);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   return s;
 }

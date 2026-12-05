@@ -2,8 +2,11 @@ import { mechanicalDriveLanternAnchor } from './tracks/mechanical-drive-model';
 import type { Network, Switch } from '../shared/types';
 import { turnoutEquipmentAnchors } from './tracks/turnout-anchors';
 import { project, point } from './modular/assembly';
+import { slipOfSwitch } from './tracks/slip/slip-map-frame';
+import { slipLanternPlacement } from './tracks/slip/slip-map-equipment';
 
 export function switchLanternPlacement(n: Network, sw: Switch) {
+  if (slipOfSwitch(n, sw.id)) return slipLanternPlacement(n, sw);
   const anchors = turnoutEquipmentAnchors(n, sw);
   const ground = sw.hand
     ? anchors.lantern
@@ -14,6 +17,7 @@ export function switchLanternPlacement(n: Network, sw: Switch) {
     side: n.turnouts.find((t) => t.switchId === sw.id)!.side,
     handSide: anchors.handSide,
     branch: sw.active === sw.branches[1],
+    slip: false,
   };
 }
 

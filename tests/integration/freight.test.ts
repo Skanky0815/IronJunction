@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -38,16 +39,7 @@ function reopen(s: GameState, o: CargoOrder) {
     o.site === 'mine' ? 'Schotterwerk' : 'Sägewerk';
 }
 function clearWest(s: GameState) {
-  applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'depot',
-    distance: s.network.edges.depot.geometry.length - 20,
-  });
-  until(s, () => s.consists[0].target === null);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
 }
 describe('automatische Übergabe mit G 8.1', () => {
   it('bringt sechs persistente Wagen, setzt um, kuppelt den gemeldeten Zug und fährt gesichert aus', () => {

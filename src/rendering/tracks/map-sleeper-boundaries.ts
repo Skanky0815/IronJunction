@@ -11,8 +11,7 @@ export function sleeperBandBoundaries(
   );
   for (const sw of n.switches)
     for (const id of [sw.stem, ...sw.branches]) {
-      const contacts = plans
-        .get(sw.id)!
+      const contacts = (plans.get(sw.id) ?? [])
         .map((s) => s.contacts[id])
         .filter((d): d is number => d !== undefined);
       if (!contacts.length) continue;

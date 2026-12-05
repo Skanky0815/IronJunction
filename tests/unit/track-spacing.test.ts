@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { pathOutward } from '../../src/simulation/trackwork-paths';
 import { createWorld } from '../../src/simulation/world';
 import { nearest, sample } from '../../src/simulation/geometry';
 import { FOULING_SEPARATION } from '../../src/simulation/trackwork';
@@ -33,20 +34,12 @@ it('setzt das Grenzzeichen dorthin, wo die Gleismitten 3,5 m auseinander liegen'
   for (const turnout of network.turnouts) {
     const sw = network.switches.find((s) => s.id === turnout.switchId)!;
     const [normal, diverging] = sw.branches.map((id) => network.edges[id]);
-    const clear = turnout.clearance[diverging.id] - 5;
-    if (clear >= diverging.geometry.length - 5) continue;
-    const at = (edge: typeof normal, d: number) =>
-      sample(
-        edge.geometry,
-        edge.from === sw.nodeId ? d : edge.geometry.length - d,
-      );
-    const p = at(normal, clear),
-      q = at(diverging, clear);
-    expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(3.5);
-    const before = Math.hypot(
-      at(normal, clear - 0.5).x - at(diverging, clear - 0.5).x,
-      at(normal, clear - 0.5).y - at(diverging, clear - 0.5).y,
-    );
-    expect(before).toBeLessThan(3.5);
+    const gap = (d: number) => {
+      const p = pathOutward(network, normal, sw.nodeId, d),
+        q = pathOutward(network, diverging, sw.nodeId, d);
+      return Math.hypot(p.x - q.x, p.y - q.y);
+    };
+    expect(gap(turnout.fouling), sw.id).toBeGreaterThanOrEqual(3.5);
+    expect(gap(turnout.fouling - 0.5), sw.id).toBeLessThan(3.5);
   }
 });

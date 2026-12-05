@@ -14,6 +14,8 @@ import type { WorldContext } from '../world-view-types';
 import { mapTurnoutSleepers } from './map-turnout-sleepers';
 import { sleeperBandBoundaries } from './map-sleeper-boundaries';
 import { ordinarySleeperRuns } from './map-sleeper-runs';
+import { slipFootprint, slipSwitchIds } from './slip/slip-map-frame';
+import { slipSleeperParts } from './slip/slip-map-parts';
 import {
   networkRailParts,
   runSleeperParts,
@@ -39,12 +41,22 @@ export function drawMapTrackwork(ctx: WorldContext) {
 
 function sleeperParts(ctx: WorldContext) {
   const plans = turnoutPlans(ctx),
-    parts = [...plans.values()].flat().map(turnoutSleeperPart),
+    parts = [
+      ...[...plans.values()].flat().map(turnoutSleeperPart),
+      ...slipSleeperParts(ctx.network),
+    ],
     ranges = sleeperBandBoundaries(ctx.network, plans);
   for (const edge of Object.values(ctx.network.edges)) {
+    const excluded = [
+      ...ranges[edge.id],
+      ...slipFootprint(ctx.network, edge.id).map(([low, high]) => ({
+        low,
+        high,
+      })),
+    ];
     const { runs, joints } = ordinarySleeperRuns(
       edge.geometry.length,
-      ranges[edge.id],
+      excluded,
     );
     parts.push(...runSleeperParts(edge, runs, joints));
   }
@@ -112,10 +124,10 @@ export function disposeMapTrackwork(ctx: WorldContext) {
 }
 
 function turnoutPlans(ctx: WorldContext) {
+  const slips = slipSwitchIds(ctx.network);
   return new Map(
-    ctx.network.switches.map((sw) => [
-      sw.id,
-      mapTurnoutSleepers(ctx.network, sw),
-    ]),
+    ctx.network.switches
+      .filter((sw) => !slips.has(sw.id))
+      .map((sw) => [sw.id, mapTurnoutSleepers(ctx.network, sw)]),
   );
 }

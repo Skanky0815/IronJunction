@@ -17,7 +17,7 @@ export const shortTrack = (id: string) =>
     : ({
         lead: 'West',
         approachEast: 'Ost',
-        depot: 'Bw',
+        bwLead: 'Bw',
         shed: 'Schuppen',
         coal: 'Kohle',
         saw: 'Säge',
@@ -32,7 +32,8 @@ export function routeStart(route: CatalogRoute) {
 }
 
 export function routeSwitchLabel(route: CatalogRoute) {
-  return `${routeStart(route)} – ${route.endSignalId ?? shortTrack(route.edgeId)}`;
+  const via = route.path.some((l) => l.edgeId === 'ekwSlip') ? ' über EKW' : '';
+  return `${routeStart(route)} – ${route.endSignalId ?? shortTrack(route.edgeId)}${via}`;
 }
 
 function matchesRoute(p: DetectedRoute, route: CatalogRoute) {

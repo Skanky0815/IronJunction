@@ -42,7 +42,10 @@ function arrive(s: GameState) {
   let previous = vehiclePoses(s).find((p) => p.id === 'lok-01')!;
   for (
     let i = 0;
-    i < 10000 && (s.consists[0].journey || s.consists[0].target !== null);
+    i < 10000 &&
+    (s.consists[0].journey ||
+      s.consists[0].reverseGoal ||
+      s.consists[0].target !== null);
     i++
   ) {
     const speed = s.consists[0].speed;
@@ -105,16 +108,18 @@ describe('präzise Anfahrt zum Bw-Bekohlungskran', () => {
   it('wendet auf dem Weg aus dem Bahnhof dieselben Signalsperren an und behält das genaue Ziel', () => {
     const s = createWorld();
     s.interlockingMode = 'automatic';
-    applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: false });
+    applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
     command(s);
-    expect(s.consists[0].journey?.edgeId).toBe('shed');
+    const target = () =>
+      (s.consists[0].journey?.final ?? s.consists[0].journey)?.edgeId;
+    expect(target()).toBe('shed');
     for (let i = 0; i < 8000 && s.consists[0].target !== null; i++) tick(s);
-    expect(s.consists[0].journey?.edgeId).toBe('shed');
+    expect(target()).toBe('shed');
     expect(s.consists[0].speed).toBe(0);
     expect(
       coalCraneConnection(s, 'lok-01', coalCraneSites(s.network)[0]),
     ).toBeNull();
-    applyCommand(s, { type: 'signal', signalId: 'SpDw', enabled: true });
+    applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
     for (let i = 0; i < 10; i++) tick(s);
     arrive(s);
     assertAligned(s);

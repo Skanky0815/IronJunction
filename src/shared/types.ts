@@ -26,6 +26,7 @@ export type TurnoutLayout = {
   frogDistances: [number, number];
   side: 1 | -1;
   clearance: Record<string, number>;
+  fouling: number;
 };
 export type CrossingMember = {
   edgeId: string;
@@ -39,6 +40,7 @@ export type TrackCrossing = {
   name: string;
   point: Point;
   members: [CrossingMember, CrossingMember];
+  slip?: string;
 };
 export type TrackEdge = {
   id: string;
@@ -81,6 +83,7 @@ export type Signal = {
   arms?: 1 | 2;
   blockPost?: string;
 };
+export type Arrival = { direction: 1 | -1; facing: 1 | -1 };
 export type Network = {
   nodes: Record<string, TrackNode>;
   edges: Record<string, TrackEdge>;
@@ -199,8 +202,19 @@ export type Consist = {
     closeGate: number;
   };
   train?: TrainRun;
-  journey?: { edgeId: string; distance: number; service?: 'water' | 'coal' };
-  reverseGoal?: { edgeId: string; distance: number };
+  journey?: {
+    edgeId: string;
+    distance: number;
+    service?: 'water' | 'coal';
+    final?: { edgeId: string; distance: number };
+    arrival?: Arrival;
+  };
+  reverseGoal?: {
+    edgeId: string;
+    distance: number;
+    service?: 'water' | 'coal';
+    arrival?: Arrival;
+  };
   offstage?: string;
   signalWait?: { signalId: string; edgeId: string; distance: number };
   movementMode: MovementMode;
@@ -353,7 +367,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 51;
+  version: 52;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

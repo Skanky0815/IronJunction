@@ -18,7 +18,7 @@ export function waterCraneSites(network: Network): WaterCraneSite[] {
     [
       'depot',
       network.edges.shed ? 'shed' : 'depot',
-      (network.edges.shed ?? network.edges.depot).geometry.length - 72,
+      (network.edges.shed ?? network.edges.depot).geometry.length - 48,
     ],
   ];
   return locations.map(([id, edgeId, distance]) => {
@@ -56,7 +56,7 @@ export function waterCraneConnection(
   const radius = Math.hypot(p.x - site.ground.x, p.y - site.ground.y);
   if (
     Math.abs(along) > WATER_CRANE_ALIGNMENT ||
-    Math.abs(radius - WATER_CRANE_REACH) > 0.6
+    Math.abs(radius - WATER_CRANE_REACH) > 0.6 + 1e-6
   )
     return null;
   return { x: p.x - site.ground.x, y: p.y - site.ground.y, z: p.z };

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { loadScenario, point, selectVehicle, T3 } from './helpers';
+import { waterCraneSites } from '../../src/simulation/water-cranes';
+import { createWorld as freshWorld } from '../../src/simulation/world';
+
+const CRANE = waterCraneSites(freshWorld().network)[0].ground;
 
 test('review shows six labeled views and a controllable assembly', async ({
   page,
@@ -78,7 +82,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
     page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
   ).toBeDisabled();
   await page.getByRole('button', { name: '1×', exact: true }).click();
-  await point(page, -488, 473.8);
+  await point(page, CRANE.x, CRANE.y);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
   await expect(map).toHaveAttribute(
     'data-water-cranes',
@@ -101,7 +105,7 @@ test('selected locomotive target remains highlighted above vehicles and can be t
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
   const map = page.getByTestId('world-map');
-  await point(page, -488, 473.8);
+  await point(page, CRANE.x, CRANE.y);
   await page
     .getByRole('button', { name: 'Simulation pausieren', exact: true })
     .click();

@@ -70,7 +70,7 @@ function FocusButtons({ ctx }: Pick<VehicleProps, 'ctx'>) {
     <>
       <button
         className="secondary full"
-        onClick={() => ctx.controls.current?.focus({ x: -460, y: 470 }, 6)}
+        onClick={() => ctx.controls.current?.focus({ x: 110, y: 368 }, 6)}
       >
         Lokstation zeigen
       </button>
@@ -94,8 +94,9 @@ export function DepotService({ ctx, consist }: VehicleProps) {
       <DepotDriveButton ctx={ctx} consist={consist} />
       <CoalDriveButton ctx={ctx} consist={consist} />
       <p className="subtle">
-        Von der Westzufahrt westwärts fahren; W07 auf Lokschuppen stellen. Die
-        Handweiche W10 trennt das Schuppen- vom Kohle-Nachfüllgleis.
+        Ins Bw geht es über Gleis 3 und die EKW am Westkopf; Fahrten zum Kran
+        planen nötige Richtungswechsel selbst. Die Handweiche W10 trennt das
+        Schuppen- vom Kohle-Nachfüllgleis.
       </p>
       <ServiceStatus ctx={ctx} consist={consist} />
       <WorkshopInfo state={ctx.state} consist={consist} />

@@ -7,12 +7,14 @@ import { stationForSignal } from '../../src/simulation/interlocking-system';
 import { sample } from '../../src/simulation/geometry';
 
 describe('Südliches Bahnsteiggleis', () => {
-  it('branches right behind W01 without a crossing or invalid rail geometry', () => {
+  it('branches behind the EKW without crossing the platform track or invalid rail geometry', () => {
     const n = createWorld().network;
     expect(geometryIssues(n)).toEqual([]);
-    expect(n.crossings).toEqual([]);
+    expect(
+      n.crossings.flatMap((c) => c.members.map((m) => m.edgeId)).sort(),
+    ).toEqual(['bwLead', 'g1x']);
     expect(n.switches.find((w) => w.id === 'W01')!.branches).toContain('g1w');
-    expect(n.switches.find((w) => w.id === 'W12')!.stem).toBe('g1w');
+    expect(n.switches.find((w) => w.id === 'W12')!.stem).toBe('g1x');
     const lower = sample(n.edges.g0.geometry, 150);
     expect(lower.y).toBeCloseTo(358);
     expect(sample(n.edges.g1.geometry, 150).y).toBeCloseTo(350);

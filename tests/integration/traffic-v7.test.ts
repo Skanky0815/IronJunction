@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -32,16 +33,7 @@ function until(s: GameState, done: () => boolean, max = 50000) {
   ).toBe(true);
 }
 function park(s: GameState) {
-  applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'depot',
-    distance: s.network.edges.depot.geometry.length - 20,
-  });
-  until(s, () => s.consists[0].target === null);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
 }
 function noOverlap(s: GameState) {

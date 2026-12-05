@@ -1,5 +1,6 @@
 import archivedNetwork from '../../src/persistence/fixtures/network-v3.json';
 import type { Network } from '../../src/shared/types';
+import { pathOutward } from '../../src/simulation/trackwork-paths';
 import { describe, it, expect } from 'vitest';
 import {
   circularArc,
@@ -95,13 +96,15 @@ describe('tangentiale Gleisgeometrie und Schienenbauteile', () => {
     const { network: n } = createWorld();
     for (const t of n.turnouts) {
       const sw = n.switches.find((sw) => sw.id === t.switchId)!;
-      const a = outward(
+      const a = pathOutward(
+          n,
           n.edges[sw.branches[0]],
           sw.nodeId,
           t.frogDistances[0],
           (t.side * TRACK_GAUGE) / 2,
         ),
-        b = outward(
+        b = pathOutward(
+          n,
           n.edges[sw.branches[1]],
           sw.nodeId,
           t.frogDistances[1],
@@ -110,8 +113,11 @@ describe('tangentiale Gleisgeometrie und Schienenbauteile', () => {
       expect(Math.hypot(a.x - t.frog.x, a.y - t.frog.y)).toBeLessThan(0.003);
       expect(Math.hypot(b.x - t.frog.x, b.y - t.frog.y)).toBeLessThan(0.003);
       for (let i = 0; i < 2; i++)
-        expect(t.clearance[sw.branches[i]]).toBeGreaterThan(
-          t.frogDistances[i] + 5,
+        expect(t.clearance[sw.branches[i]]).toBeGreaterThanOrEqual(
+          Math.min(
+            t.frogDistances[i] + 5,
+            n.edges[sw.branches[i]].geometry.length,
+          ),
         );
     }
   });

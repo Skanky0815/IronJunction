@@ -174,14 +174,14 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     applyCommand(s, { type: 'switch', switchId: 'W01' });
     expect([switchState(s, 'W01'), switchState(s, 'W02')]).toEqual([
       'ab',
-      'g2',
+      'g2w',
     ]);
     dispatch(s, c, 680, 342);
     expect(s.reservations.map((r) => r.id)).toEqual(['F-c1']);
     until(s, () => c.speed > 0);
     expect(switchLockReason(s, 'W02')).toContain('F-c1');
     applyCommand(s, { type: 'switch', switchId: 'W02' });
-    expect(switchState(s, 'W02')).toBe('g2');
+    expect(switchState(s, 'W02')).toBe('g2w');
     until(s, () => !c.journey);
     expect(c.status).toBe('Halt vor belegtem Gleis');
     expect(s.reservations).toEqual([]);
@@ -224,15 +224,12 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(lok.water).toBe(5000);
   });
 
-  it('erreicht die Bekohlung über W07/W10 per Fahrziel und bekohlt erst die stehende Lok', () => {
+  it('erreicht die Bekohlung über die EKW per Fahrziel und bekohlt erst die stehende Lok', () => {
     const s = createWorld(),
       c = s.consists[0],
       lok = s.vehicles['lok-01'];
     lok.fuel = 200;
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    applyCommand(s, { type: 'switch', switchId: 'W07' });
-    expect(switchState(s, 'W07')).toBe('depot');
     applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
     applyCommand(s, {
       type: 'driveToCoalCrane',
@@ -240,13 +237,13 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
       craneId: 'bw',
     });
     expect(s.reservations[0].switches).toContainEqual(
-      expect.objectContaining({ switchId: 'W07', branch: 'depot' }),
+      expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
     );
     until(s, () => c.speed > 0);
     expect(canService(s, c, 'coal')).not.toBeNull();
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'coal' });
     expect(c.service).toBeUndefined();
-    until(s, () => !c.journey);
+    until(s, () => !c.journey && !c.reverseGoal);
     expect(s.reservations).toEqual([]);
     expect(c.service?.kind).toBe('coal');
     expect(c.status).toBe('Bekohlung');
@@ -262,7 +259,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(switchState(s, 'W02')).toBe('ab2');
     dispatch(s, c, 680, 342);
     expect(switchState(s, 'W01')).toBe('ab');
-    expect(switchState(s, 'W02')).toBe('g2');
+    expect(switchState(s, 'W02')).toBe('g2w');
     until(s, () => !c.journey);
     expect(c.status).toBe('Halt vor belegtem Gleis');
     applyCommand(s, { type: 'couple', consistId: c.id });

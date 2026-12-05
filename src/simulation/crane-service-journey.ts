@@ -2,9 +2,19 @@ import type { Consist, GameState } from '../shared/types';
 import { startService } from './engine-consist-commands';
 import { emit } from './engine-events';
 export function finishCraneJourney(s: GameState, c: Consist) {
-  const kind = c.journey?.service;
+  const journey = c.journey,
+    kind = journey?.service;
   delete c.journey;
-  if (!kind || c.stopReason !== 'destination') return;
+  if (c.stopReason !== 'destination') return;
+  if (journey?.final) {
+    c.reverseGoal = {
+      ...journey.final,
+      ...(kind ? { service: kind } : {}),
+      ...(journey.arrival ? { arrival: journey.arrival } : {}),
+    };
+    return;
+  }
+  if (!kind) return;
   try {
     startService(s, c, { type: 'service', consistId: c.id, kind });
   } catch (error) {

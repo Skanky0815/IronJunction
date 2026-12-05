@@ -30,7 +30,7 @@ it('stellt automatisch nur erforderliche Weichen und rollt bei abgewiesener Fest
   applyCommand(s, { type: 'setRoute', consistId: 'c1' });
   expect(s.reservations[0].phase).toBe('set');
   expect(s.network.switches[0].active).toBe('ab');
-  expect(s.network.switches[1].active).toBe('g2');
+  expect(s.network.switches[1].active).toBe('g2w');
   expect(s.network.switches[3].active).toBe(points[3]);
   applyCommand(s, { type: 'interlockingMode', mode: 'manual' });
   expect(s.interlockingMode).toBe('automatic');

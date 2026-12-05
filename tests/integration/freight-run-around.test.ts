@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -7,16 +8,7 @@ import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 
 function clearWest(s: GameState) {
-  applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  applyCommand(s, { type: 'switch', switchId: 'W07' });
-  applyCommand(s, {
-    type: 'move',
-    consistId: 'c1',
-    edgeId: 'depot',
-    distance: s.network.edges.depot.geometry.length - 20,
-  });
-  for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
 }
 
 it('setzt die G 8.1 nach dem Abkuppeln als Rangierfahrt um und fährt erst ab Gleis 2 als Zugfahrt aus', () => {

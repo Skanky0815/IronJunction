@@ -1,10 +1,14 @@
 import { Section } from './Figure';
 
 const BOXES: [string, string, string, string][] = [
-  ['Fw', 'Falkenried West', 'W01, W02, W08', 'A/SpW, Q, Q1/Sp1w, Sp2w–Sp4w'],
+  [
+    'Fw',
+    'Falkenried West',
+    'W01, W02, W08, W12, W15–W17',
+    'V (mit Vv), B/SpDw, A/SpW, Q, Q1/Sp1w, Sp2w–Sp4w, SpD',
+  ],
   ['Fo', 'Falkenried Ost', 'W03, W04, W09', 'F/SpO, P, P1/Sp1o, Sp2o–Sp4o'],
   ['Ai', 'Anschlüsse Industrie', 'W05, W06', 'N (mit Vn), SpI, SpS, SpM'],
-  ['Bw', 'Lokstation West', 'W07', 'V (mit Vv), B/SpDw, SpD'],
 ];
 
 function BoxTable() {

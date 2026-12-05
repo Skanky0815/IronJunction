@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
@@ -5,7 +6,7 @@ import { requestFreight } from '../../src/simulation/freight';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { validateSave } from '../../src/persistence/save';
 import { occupancy } from '../../src/simulation/track';
-import { runCommands, runUntil } from '../helpers/scenario';
+import { runUntil } from '../helpers/scenario';
 import { assignTrain } from '../../src/simulation/train-numbers';
 
 const t11Freight = {
@@ -16,18 +17,7 @@ const t11Freight = {
 
 function clearWest() {
   const s = createWorld();
-  runCommands(s, [
-    { type: 'reverse', consistId: 'c1' },
-    { type: 'switch', switchId: 'W07' },
-    {
-      type: 'move',
-      consistId: 'c1',
-      edgeId: 'depot',
-      distance: s.network.edges.depot.geometry.length - 20,
-    },
-  ]);
-  runUntil(s, (s) => s.consists[0].target === null);
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+  parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   return s;
 }

@@ -1,3 +1,4 @@
+import { slipSwitchIds } from '../../src/rendering/tracks/slip/slip-map-frame';
 import { describe, expect, it } from 'vitest';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { createWorld } from '../../src/simulation/world';
@@ -16,8 +17,9 @@ import {
 
 describe('modulare Weichenlaterne', () => {
   it('richtet an jeder Kartenweiche die Vorderseite zur Spitze und den Pfeil zum wirklichen Abzweig aus', () => {
-    const n = createWorld().network;
-    for (const sw of n.switches) {
+    const n = createWorld().network,
+      slips = slipSwitchIds(n);
+    for (const sw of n.switches.filter((x) => !slips.has(x.id))) {
       const p = switchLanternPlacement(n, sw);
       const straight = outward(n.edges[sw.branches[0]], sw.nodeId, 10);
       const branch = outward(n.edges[sw.branches[1]], sw.nodeId, 10);

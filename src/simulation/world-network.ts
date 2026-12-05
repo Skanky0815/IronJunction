@@ -1,4 +1,5 @@
 import { addPlatformLoop } from './world-platform-loop';
+import { addDepotTracks } from './world-depot';
 import type { Cubic, Network } from '../shared/types';
 import {
   circularArc,
@@ -7,6 +8,23 @@ import {
   line,
   parallelOffset,
 } from './geometry';
+import {
+  HARP_DX,
+  HARP_DY,
+  HARP_INNER_X,
+  HARP_INNER_Y,
+  HARP_OUTER_X,
+  HARP_OUTER_Y,
+  HARP_RADIUS,
+  HARP_SPLIT,
+  HARP_THETA,
+  MAIN_Y,
+  MIRROR_X,
+  WEST_X,
+  mirrorEast,
+  reverseCurve,
+} from './world-harp';
+export { HARP_SPACING, MAIN_TO_HARP } from './world-harp';
 
 type ControlPoints = [number, number, number, number];
 type EdgeSpec = [string, string, string, string, ControlPoints?];
@@ -28,9 +46,6 @@ const NODE_POINTS: Record<string, [number, number]> = {
   mineSiding: [1810, 550],
   approach: [-1200, 350],
   eastBoundary: [2600, 350],
-  depot: [-320, 470],
-  shed: [-560, 470],
-  coal: [-500, 484],
 };
 
 const STATION_EDGES: EdgeSpec[] = [
@@ -57,7 +72,7 @@ const EASTERN_EDGES: EdgeSpec[] = [
 ];
 
 const SHUNTING_ONLY = [
-  'depot',
+  'bwLead',
   'shed',
   'coal',
   'saw',
@@ -65,23 +80,6 @@ const SHUNTING_ONLY = [
   'mineLead',
   'mineSiding',
 ];
-export const MAIN_TO_HARP = 8;
-export const HARP_SPACING = 5;
-const MAIN_Y = 350;
-const WEST_X = 300;
-const EAST_X = 1080;
-const HARP_THETA = Math.atan(1 / 9);
-const HARP_RADIUS = 190;
-const HARP_DX = HARP_RADIUS * Math.sin(HARP_THETA);
-const HARP_DY = HARP_RADIUS * (1 - Math.cos(HARP_THETA));
-const HARP_SPLIT = HARP_SPACING / Math.tan(HARP_THETA);
-const HARP_OUTER_X =
-  WEST_X + HARP_DX + (MAIN_TO_HARP - 2 * HARP_DY) / Math.tan(HARP_THETA);
-const HARP_INNER_X = HARP_OUTER_X + HARP_SPLIT;
-const HARP_OUTER_Y = MAIN_Y - MAIN_TO_HARP + HARP_DY;
-const HARP_INNER_Y = HARP_OUTER_Y - HARP_SPACING;
-const MIRROR_X = WEST_X + EAST_X;
-
 export function emptyNetwork(): Network {
   return {
     nodes: {},
@@ -152,37 +150,6 @@ function addWesternEdges(network: Network) {
     'west',
     'approach',
   ]);
-  addEdge(network, ['depot', 'Lokschuppen · Versorgung', 'west', 'depot']);
-  network.edges.depot.geometry = composite([
-    ...parallelOffset({ x: 70, y: 350 }, Math.PI, 300, -120),
-    line({ x: -230, y: 470 }, { x: -320, y: 470 }),
-  ]);
-  network.edges.depot.speedLimit = 2;
-  addEdge(network, ['shed', 'Bw · Lokschuppen und Bekohlung', 'depot', 'shed']);
-  addEdge(network, ['coal', 'Bw · Kohle-Nachfüllgleis', 'depot', 'coal']);
-  network.edges.coal.geometry = composite([
-    ...parallelOffset({ x: -320, y: 470 }, Math.PI, 110, -14),
-    line({ x: -430, y: 484 }, { x: -500, y: 484 }),
-  ]);
-  network.edges.shed.speedLimit = network.edges.coal.speedLimit = 2;
-}
-
-function reverseCurve(x: number, y: number) {
-  return circularArc(
-    { x: x + HARP_DX, y: y + HARP_RADIUS * Math.cos(HARP_THETA) },
-    HARP_RADIUS,
-    -Math.PI / 2 - HARP_THETA,
-    HARP_THETA,
-  );
-}
-
-function mirrorEast(segments: Cubic[]) {
-  return segments
-    .toReversed()
-    .map(
-      (c) =>
-        c.toReversed().map((p) => ({ x: MIRROR_X - p.x, y: p.y })) as Cubic,
-    );
 }
 
 function harpLeaf(x: number, y: number, run: number) {
@@ -262,5 +229,6 @@ export function buildTracks(network: Network) {
   addPlatformLoop(network);
   for (const spec of EASTERN_EDGES) addEdge(network, spec);
   shapeSidings(network);
+  addDepotTracks(network);
   for (const id of SHUNTING_ONLY) network.edges[id].shuntOnly = true;
 }

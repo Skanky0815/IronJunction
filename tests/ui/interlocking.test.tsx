@@ -87,7 +87,7 @@ describe('Hebelbank', () => {
       within(tabs)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Bkw', 'Bw', 'Fw', 'Fo', 'Ai', 'Bk']);
+    ).toEqual(['Bkw', 'Fw', 'Fo', 'Ai', 'Bk']);
     expect(
       within(tabs)
         .getByRole('button', { name: 'Bk Blockstelle Lindenau' })
@@ -108,8 +108,17 @@ describe('Hebelbank', () => {
       expect(
         within(routes())
           .getAllByRole('button')
-          .filter((b) => b.textContent?.includes(label)),
+          .filter(
+            (b) =>
+              b.textContent?.includes(label) &&
+              !b.textContent.includes('über EKW'),
+          ),
       ).toHaveLength(1);
+    expect(
+      within(routes())
+        .getAllByRole('button')
+        .filter((b) => b.textContent?.includes('A/SpW – Gl3 über EKW')),
+    ).toHaveLength(1);
     click('Hebel W01 umlegen');
     expect(route().textContent).toContain('A/SpW – Gl4');
     fireEvent.click(route());
@@ -243,9 +252,9 @@ describe('Freimeldung und Block', () => {
     expect(gl2.title).toMatch(/W01 − .*umlegen|W01 −, W02 − umlegen/);
   });
 
-  it('requests line permission from Westhafen in Bw', () => {
+  it('requests line permission from Westhafen in Fw', () => {
     openInterlocking();
-    click(/^Bw /);
+    click(/^Fw /);
     const field = screen.getByTestId('line-block-west');
     expect(field.getAttribute('data-state')).toBe('free');
     expect(field.getAttribute('data-direction')).toBe('inbound');

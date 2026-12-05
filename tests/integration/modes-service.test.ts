@@ -7,14 +7,9 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { signalAspect } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { canService, SERVICE_DURATION } from '../../src/simulation/service';
-import { occupancy } from '../../src/simulation/track';
-import type { GameState, ServiceKind } from '../../src/shared/types';
+import { locate, occupancy } from '../../src/simulation/track';
+import type { ServiceKind } from '../../src/shared/types';
 
-function finish(s: GameState) {
-  for (let i = 0; i < 20000 && s.consists[0].target !== null; i++) tick(s);
-  expect(s.consists[0].target).toBeNull();
-  applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
-}
 describe('Rangier- und Zugfahrten', () => {
   it('ignoriert Haltanforderung des Hauptsignals beim Rangieren und gibt nur den Sperrsignal-Fahrweg frei', () => {
     const s = createWorld();
@@ -134,35 +129,46 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
     expect(loaded.consists[0].service).toBeUndefined();
     expect(loaded.vehicles['lok-01'].water).toBe(5000);
   });
-  it('fährt mit gesichertem Rangierweg bis zum Schuppen ohne Überlappungen oder Identitätsverlust', () => {
-    const s = createWorld();
-    expect(canService(s, s.consists[0])).not.toBeNull();
-    applyCommand(s, { type: 'reverse', consistId: 'c1' });
-    applyCommand(s, { type: 'switch', switchId: 'W07' });
+  it('fährt mit gesichertem Rangierweg über die EKW bis zum Schuppen ohne Überlappungen oder Identitätsverlust', () => {
+    const s = createWorld(),
+      c = s.consists[0];
+    const settle = () => {
+      for (
+        let i = 0;
+        i < 40000 && (c.journey || c.reverseGoal || c.target !== null);
+        i++
+      )
+        tick(s);
+      expect(c.target).toBeNull();
+    };
+    expect(canService(s, c)).not.toBeNull();
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
-      type: 'move',
+      type: 'driveTo',
       consistId: 'c1',
       edgeId: 'shed',
       distance: s.network.edges.shed.geometry.length - 20,
     });
-    expect(s.reservations[0].switches.some((l) => l.switchId === 'W07')).toBe(
-      true,
+    expect(s.reservations[0].switches).toContainEqual(
+      expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
     );
-    expect(signalAspect(s, 'SpDw')).toBe('proceed');
-    finish(s);
-    expect(canService(s, s.consists[0], 'repair')).toBeNull();
+    settle();
+    expect(locate(s.network, c.path, c.head).edgeId).toBe('shed');
+    expect(canService(s, c, 'repair')).toBeNull();
     expect(occupancy(s)).toHaveLength(7);
     expect(validateSave(s)).toEqual(s);
-    applyCommand(s, { type: 'reverse', consistId: 'c1' });
     applyCommand(s, {
-      type: 'move',
+      type: 'driveTo',
       consistId: 'c1',
       edgeId: 'west',
       distance: 120,
     });
+    for (let i = 0; i < 400 && signalAspect(s, 'SpD') !== 'proceed'; i++)
+      tick(s);
     expect(signalAspect(s, 'SpD')).toBe('proceed');
-    finish(s);
-    expect(s.consists[0].status).toBe('Ziel erreicht');
+    settle();
+    expect(c.status).toBe('Ziel erreicht');
+    expect(locate(s.network, c.path, c.head).edgeId).toBe('west');
   });
   it('bietet Wasser im Lokschuppen ohne passenden Krananschluss nicht an', () => {
     const s = createWorld(),

@@ -160,7 +160,7 @@ describe('Handbuch', () => {
       }),
     ).toBeTruthy();
     expect(interlocking.querySelectorAll('.hb-route-state')).toHaveLength(9);
-    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(4);
+    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(3);
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
     const operations = screen.getByTestId('handbook-operations');

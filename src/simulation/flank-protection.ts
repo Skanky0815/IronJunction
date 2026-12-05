@@ -54,8 +54,13 @@ function continueAt(network: Network, walk: Walk, need: FlankNeed) {
   if (travelled > FLANK_SEARCH_DISTANCE) return [];
   const sw = network.switches.find((x) => x.nodeId === nodeId);
   if (sw && sw.branches.includes(walk.leg.edgeId)) {
-    const other = sw.branches.find((b) => b !== walk.leg.edgeId)!;
-    need.switches.push({ switchId: sw.id, branch: other });
+    const guard = protectingSignal(network, legAway(network, nodeId, sw.stem));
+    if (guard) need.signals.push(guard.id);
+    else
+      need.switches.push({
+        switchId: sw.id,
+        branch: sw.branches.find((b) => b !== walk.leg.edgeId)!,
+      });
     return [];
   }
   const next = Object.values(network.edges).filter(

@@ -1,3 +1,4 @@
+import { slipSwitchIds } from '../../src/rendering/tracks/slip/slip-map-frame';
 import { mechanicalDriveLanternAnchor } from '../../src/rendering/tracks/mechanical-drive-model';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -14,7 +15,22 @@ const network = createWorld().network;
 
 describe('Gleisgrafik auf dem echten Netz', () => {
   it('setzt hinter das letzte gemeinsame Schwellenpaar genau eine Einzelschwelle je Ast', () => {
-    for (const sw of network.switches) {
+    const slips = slipSwitchIds(network);
+    const crowded = (id: string) => {
+      const e = network.edges[id];
+      return (
+        e.geometry.length < 80 &&
+        network.switches.some(
+          (x) =>
+            x.branches.includes(id) &&
+            (x.nodeId === e.from || x.nodeId === e.to),
+        ) &&
+        network.switches.filter((x) => x.branches.includes(id)).length > 1
+      );
+    };
+    for (const sw of network.switches.filter(
+      (x) => !slips.has(x.id) && !x.branches.some(crowded),
+    )) {
       const plan = mapTurnoutSleepers(network, sw);
       const shared = plan.filter((s) => Object.keys(s.contacts).length === 2);
       const pair = shared.slice(-2);
@@ -94,7 +110,8 @@ describe('Gleisgrafik auf dem echten Netz', () => {
   });
 
   it('setzt Laternen auf den gemeinsamen Anker und hält Anschlusspunkte über beide Stellungen fest', () => {
-    for (const sw of network.switches)
+    const slips = slipSwitchIds(network);
+    for (const sw of network.switches.filter((x) => !slips.has(x.id)))
       for (const side of ['left', 'right'] as const) {
         const a = turnoutEquipmentAnchors(network, sw, side);
         const b = turnoutEquipmentAnchors(

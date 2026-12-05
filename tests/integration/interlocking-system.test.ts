@@ -15,11 +15,11 @@ import { signalHasRoute, signalAspect } from '../../src/simulation/signalling';
 import { locate } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 
-it('konfiguriert Fw, Fo, Ai und Bw vollständig mit beliebig vielen zugeordneten Stellteilen und dauerhaftem Fahrstraßenkatalog', () => {
+it('konfiguriert Fw, Fo und Ai vollständig mit beliebig vielen zugeordneten Stellteilen und dauerhaftem Fahrstraßenkatalog', () => {
   const s = createWorld();
   const switchIds: string[] = [],
     signalIds: string[] = [];
-  for (const id of ['Fw', 'Fo', 'Ai', 'Bw', 'Bk', 'Bkw']) {
+  for (const id of ['Fw', 'Fo', 'Ai', 'Bk', 'Bkw']) {
     const config = interlockingConfiguration(s.network, id)!;
     const blockPost = id === 'Bk' || id === 'Bkw';
     expect(config.box.id).toBe(id);

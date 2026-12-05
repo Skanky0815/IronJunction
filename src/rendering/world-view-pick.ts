@@ -125,8 +125,9 @@ function vehicleContains(
 const pickCrossing: Picker = (s, p, scale) => {
   const crossing = s.network.crossings.find(
     (c) =>
-      Math.hypot(c.point.x - p.x, c.point.y - p.y) < 10 / scale ||
-      Math.hypot(c.point.x - p.x, c.point.y - 12 - p.y) < 10 / scale,
+      !c.slip &&
+      (Math.hypot(c.point.x - p.x, c.point.y - p.y) < 10 / scale ||
+        Math.hypot(c.point.x - p.x, c.point.y - 12 - p.y) < 10 / scale),
   );
   return crossing ? { kind: 'crossing', id: crossing.id } : null;
 };

@@ -8,8 +8,8 @@ it('requires the local Bw hand switch and locks it once a route is reserved', ()
   const s = createWorld(),
     c = s.consists[0];
   s.interlockingMode = 'automatic';
-  c.path = [{ edgeId: 'depot', direction: 1 }];
-  c.head = s.network.edges.depot.geometry.length - 110;
+  c.path = [{ edgeId: 'bwLead', direction: 1 }];
+  c.head = s.network.edges.bwLead.geometry.length - 30;
   const sw = s.network.switches.find((sw) => sw.id === 'W10')!;
   expect(sw.hand).toBe(true);
   expect(

@@ -16,11 +16,7 @@ export function StationSection() {
           Verladegleis vom südlichen Abstellgleis. Beide Gleise enden am
           Prellbock; nur das Verladegleis dient der Beladung.
         </li>
-        <li>
-          Ins Bw führt W07 von der Westzufahrt; W10 trennt Schuppen- und
-          Kohlegleis. Bekohlung und Wasserkran stehen vor dem Lokschuppen,
-          dessen Dach ausgeblendet wird, solange deine gewählte Lok darin steht.
-        </li>
+        <DepotItem />
         <li>
           Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben
           Streckenblock und je eine Blockstelle. Züge erscheinen und
@@ -28,6 +24,20 @@ export function StationSection() {
         </li>
       </ul>
     </Section>
+  );
+}
+
+function DepotItem() {
+  return (
+    <li>
+      Das Bw liegt südlich des Westkopfs. Aus Gleis 3 führt W16 zur einfachen
+      Kreuzungsweiche (EKW, W15/W17): geradeaus über das Durchfahrtsgleis ins
+      Bw, im Bogen auf die Strecke nach Westen. Wer vom Bahnhof ins Bw will,
+      wendet dafür; Fahraufträge planen die Wendepunkte selbst. W10 trennt
+      Schuppen- und Kohlegleis. Bekohlung und Wasserkran stehen vor dem
+      Lokschuppen, dessen Dach ausgeblendet wird, solange deine gewählte Lok
+      darin steht.
+    </li>
   );
 }
 

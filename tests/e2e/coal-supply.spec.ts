@@ -3,6 +3,7 @@ import { loadScenario, selectVehicle, T3, mapXY } from './helpers';
 import { point, steadyCamera } from './helpers';
 import type { Page } from '@playwright/test';
 import { createWorld } from '../../src/simulation/world';
+import { coalCraneSites } from '../../src/simulation/coal-sites';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
 
@@ -15,7 +16,8 @@ test('the Bw hand switch is operated directly at the track', async ({
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
     .click();
   const map = page.getByTestId('world-map');
-  await page.mouse.click(...(await mapXY(page, -320, 470)));
+  const node = createWorld().network.nodes.depot.point;
+  await page.mouse.click(...(await mapXY(page, node.x, node.y)));
   await expect(
     page.getByRole('heading', { name: 'Weiche W10', exact: true }),
   ).toBeVisible();
@@ -28,13 +30,8 @@ test('the Bw hand switch is operated directly at the track', async ({
   );
   const n = createWorld().network;
   const sw = n.switches.find((s) => s.id === 'W10')!;
-  const p = switchLanternPlacement(n, { ...sw, active: sw.branches[1] });
-  const weight = handSwitchHandles(
-    p.side,
-    (p.side * Math.PI) / 2,
-    p.yaw,
-    p.handSide,
-  ).weight;
+  const p = switchLanternPlacement(n, { ...sw, active: 'coal' });
+  const weight = handSwitchHandles(p.side, 0, p.yaw, p.handSide).weight;
   const target = { x: p.ground.x + weight.x, y: p.ground.y + weight.y };
   await page
     .getByRole('button', { name: 'Weiche im Detail', exact: true })
@@ -43,7 +40,7 @@ test('the Bw hand switch is operated directly at the track', async ({
   await point(page, target.x, target.y);
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
-    /W10:straight:settled/,
+    /W10:branch:settled/,
   );
   await expect(page.locator('.switch-diagram')).toContainText(
     'Lokschuppen und Bekohlung',
@@ -75,7 +72,8 @@ test('coaling uses the precise drive command and consumes the visible bunker sto
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
-  await page.mouse.click(...(await mapXY(page, -460, 474.2)));
+  const crane = coalCraneSites(createWorld().network)[0].ground;
+  await page.mouse.click(...(await mapXY(page, crane.x, crane.y)));
   await expect(page.locator('.order-status')).toContainText('Bekohlung');
   await page.getByRole('button', { name: '8×', exact: true }).click();
   await expect(page.locator('.order-status')).toContainText(

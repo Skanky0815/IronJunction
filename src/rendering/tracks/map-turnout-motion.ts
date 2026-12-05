@@ -11,6 +11,8 @@ import { drawStudyStretcher } from './tongue-drawing';
 import { paintTongues3d } from './track3d/track3d-tongues';
 import { TONGUE_DURATION } from './tongue-motion';
 import { STRETCHER_HEIGHT } from './stretcher-model';
+import { slipOfSwitch } from './slip/slip-map-frame';
+import { redrawSlip } from './slip/slip-map-motion';
 import type { StretcherSide } from './stretcher-model';
 
 type Entry = {
@@ -88,6 +90,7 @@ function redraw(
   e: Entry,
   highlighted: boolean,
 ) {
+  if (slipOfSwitch(s.network, sw.id)) return redrawSlip(ctx, s, sw, e);
   paintDrive(ctx, s, sw, e);
   const n = { ...s.network, switches: [sw] };
   e.rods.clear();

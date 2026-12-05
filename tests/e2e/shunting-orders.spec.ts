@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { point, ready, selectVehicle, T3 } from './helpers';
+import { vehiclePoses } from '../../src/simulation/track';
+import { createWorld } from '../../src/simulation/world';
+
+const WAGON = vehiclePoses(createWorld()).find((p) => p.id === 'wagen-02')!;
 
 test('clicking a wagon and a track on the map adds coupling and drive steps', async ({
   page,
@@ -13,7 +17,7 @@ test('clicking a wagon and a track on the map adds coupling and drive steps', as
   await expect(page.locator('.map-instruction')).toContainText(
     'Rangierschritt wählen',
   );
-  await point(page, 593.8, 342);
+  await point(page, WAGON.x, WAGON.y);
   await point(page, 560, 350);
   const steps = panel.getByRole('list', { name: 'Geplante Schritte' });
   await expect(steps.locator('li')).toHaveCount(2);

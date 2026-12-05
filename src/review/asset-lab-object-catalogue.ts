@@ -54,7 +54,7 @@ export function objectCatalogue(): Record<string, Definition> {
     ...rows(
       'turnout',
       'turnout',
-      ['W01', 'W02', 'W03', 'W04', 'W05', 'W06', 'W07', 'W08', 'W09'].map(
+      ['W01', 'W02', 'W03', 'W04', 'W05', 'W06', 'W08', 'W09', 'W12'].map(
         (id) => [id, `Weiche ${id}`],
       ),
     ),

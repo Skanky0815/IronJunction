@@ -1,3 +1,5 @@
+import { slipOfSwitch } from '../../src/rendering/tracks/slip/slip-map-frame';
+import { slipDriveModel } from '../../src/rendering/tracks/slip/slip-map-equipment';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { signalWirePlacement } from '../../src/rendering/signal-wire-placement';
@@ -22,7 +24,9 @@ describe('Karten-Drahtzugwege', () => {
         continue;
       }
       expect(run).toBeDefined();
-      const model = mechanicalDriveModel(n, sw, turnoutDriveSide(n, sw), null);
+      const model = slipOfSwitch(n, sw.id)
+        ? slipDriveModel(n, sw, null)
+        : mechanicalDriveModel(n, sw, turnoutDriveSide(n, sw), null);
       const ends = [model.anchors.wireIn, model.anchors.wireOut].map((p) =>
         transform(p, model.origin, model.yaw),
       );

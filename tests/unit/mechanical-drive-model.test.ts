@@ -1,3 +1,4 @@
+import { slipSwitchIds } from '../../src/rendering/tracks/slip/slip-map-frame';
 import { createWorld } from '../../src/simulation/world';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import {
@@ -14,8 +15,9 @@ import { transform } from '../../src/rendering/modular/assembly';
 
 describe('mechanischer Antrieb an der vorhandenen Stellstange', () => {
   it('hält Kartenlaternen neben dem Antrieb frei und Handweichen am bisherigen Stellbock', () => {
-    const n = createWorld().network;
-    for (const sw of n.switches) {
+    const n = createWorld().network,
+      slips = slipSwitchIds(n);
+    for (const sw of n.switches.filter((x) => !slips.has(x.id))) {
       const ground = switchLanternPlacement(n, sw).ground;
       if (sw.hand) {
         expect(turnoutEquipmentAnchors(n, sw).lantern).toMatchObject(ground);

@@ -57,7 +57,7 @@ export function drawBuilding(
 export function drawEngineShed(layer: Container) {
   const terrain = new Graphics();
   layer.addChild(
-    createGroundBase([{ x: -580, y: 447, w: 85, h: 49 }], 'building'),
+    createGroundBase([{ x: 48, y: 355, w: 62, h: 43 }], 'building'),
     terrain,
   );
   const offset = -240;

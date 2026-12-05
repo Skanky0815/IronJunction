@@ -24,6 +24,7 @@ export function driveToWaterCrane(
     return;
   }
   driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
-  if (c.journey?.edgeId === goal.edgeId && c.journey.distance === goal.distance)
-    c.journey.service = 'water';
+  const target = c.journey?.final ?? c.journey;
+  if (target?.edgeId === goal.edgeId && target.distance === goal.distance)
+    c.journey!.service = 'water';
 }

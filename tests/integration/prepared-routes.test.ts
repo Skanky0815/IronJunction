@@ -156,8 +156,8 @@ it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranf
   expect(entryClear(outbound, 'west')).toBe(false);
   const s = createWorld(),
     shunter = s.consists[0];
-  shunter.path = [{ edgeId: 'depot', direction: 1 }];
-  shunter.head = s.network.edges.depot.geometry.length - 20;
+  shunter.path = [{ edgeId: 'shed', direction: 1 }];
+  shunter.head = s.network.edges.shed.geometry.length - 20;
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {
     type: 'prepareRoute',

@@ -1,3 +1,4 @@
+import { waterCraneSites } from '../../src/simulation/water-cranes';
 import { T3_GEOMETRY, T3_WATER_INLET } from '../../src/shared/t3-geometry';
 import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import {
@@ -35,8 +36,7 @@ function atCrane(edgeId = 'shed') {
   c.head =
     edgeId === 'g1'
       ? 300 + s.vehicles['lok-01'].length / 2
-      : s.network.edges.shed.geometry.length -
-        72 -
+      : waterCraneSites(s.network)[0].distance -
         (T3_WATER_INLET.x + T3_GEOMETRY.center) +
         s.vehicles['lok-01'].length / 2;
   applyCommand(s, { type: 'service', consistId: c.id, kind: 'water' });

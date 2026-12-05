@@ -117,7 +117,7 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     'Gleis · Länderbahn-Prellbock · ohne Haltscheibe',
     'Gleis · Gerade 20 m',
     'Gleis · Bogen R 200 m',
-    'Gleis · Weiche W07',
+    'Gleis · Weiche W12',
     'Gleis · Weichenlaterne links',
     'Stellwerk',
     'Natur · Eiche',
@@ -238,7 +238,7 @@ test('animation controls follow the selected object and preserve individual prev
   await expect(page.locator('#preview-state')).toHaveValue('diverging');
   await page
     .getByLabel('Objekt suchen', { exact: true })
-    .fill('Gleis · Weiche W07');
+    .fill('Gleis · Weiche W12');
   await page
     .getByRole('button', { name: 'Objekt platzieren', exact: true })
     .click();

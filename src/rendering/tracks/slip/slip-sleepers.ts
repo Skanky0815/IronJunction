@@ -24,10 +24,20 @@ const pairedIndices = () => {
   ];
 };
 
-export function slipSleepers(routes: SlipRoute[]) {
+export type SlipTimber = {
+  id: string;
+  origin: { x: number; y: number };
+  yaw: number;
+  low: number;
+  high: number;
+  seats: number[];
+  sliding: boolean;
+};
+
+export function slipTimbers(routes: SlipRoute[]): SlipTimber[] {
   const pairs = pairedIndices(),
     delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
-  const parts = Array.from(
+  return Array.from(
     { length: COUNT },
     (_, i) => ROD_GAP.start + i * ROD_GAP.spacing,
   ).flatMap((t, i) =>
@@ -35,23 +45,34 @@ export function slipSleepers(routes: SlipRoute[]) {
       timber(routes, t + shift, `${i}-${k}`),
     ),
   );
+}
+
+export function slipSleepers(routes: SlipRoute[]) {
+  const parts = slipTimbers(routes).map((t) => ({
+    ...sleeperTimber(
+      `slip-sleeper-${t.id}`,
+      0,
+      t.low,
+      t.high,
+      t.seats,
+      t.sliding,
+    ),
+    origin: point(t.origin.x, t.origin.y),
+    yaw: t.yaw,
+  }));
   return placeAssembly({ id: 'slip-sleepers', parts }, {});
 }
 
-function timber(routes: SlipRoute[], t: number, id: string) {
-  const seats = railSeats(routes, t),
-    sliding = Math.abs(t) >= SLIDING.from && Math.abs(t) <= SLIDING.to;
+function timber(routes: SlipRoute[], t: number, id: string): SlipTimber {
+  const seats = railSeats(routes, t);
   return {
-    ...sleeperTimber(
-      `slip-sleeper-${id}`,
-      0,
-      Math.min(...seats) - 0.55,
-      Math.max(...seats) + 0.55,
-      seats,
-      sliding,
-    ),
-    origin: point(t * Math.cos(BISECTOR), t * Math.sin(BISECTOR)),
+    id,
+    origin: { x: t * Math.cos(BISECTOR), y: t * Math.sin(BISECTOR) },
     yaw: BISECTOR,
+    low: Math.min(...seats) - 0.55,
+    high: Math.max(...seats) + 0.55,
+    seats,
+    sliding: Math.abs(t) >= SLIDING.from && Math.abs(t) <= SLIDING.to,
   };
 }
 

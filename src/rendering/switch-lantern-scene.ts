@@ -83,6 +83,7 @@ function entry(
           p.yaw,
           { ...ctx.artwork.coal, ...ctx.artwork.platform },
           hand,
+          p.slip,
         ),
       ),
       motion: lanternMotion(p.side, p.branch),

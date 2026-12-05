@@ -1,0 +1,217 @@
+import type { Cubic, Network, Point, TrackGeometry } from '../shared/types';
+import { circularArc, composite, line } from './geometry';
+import {
+  HARP_DX,
+  HARP_DY,
+  HARP_OUTER_X,
+  HARP_OUTER_Y,
+  HARP_RADIUS,
+  HARP_TANGENT,
+  HARP_THETA,
+  MAIN_Y,
+  MIRROR_X,
+  WEST_X,
+  mirrorEast,
+  reverseCurve,
+  westwardLevel,
+} from './world-harp';
+
+export const EKW_SPACING = 5.5;
+export const SHED_Y = 365;
+export const COAL_Y = 379;
+const COAL_RADIUS = 140;
+const COAL_SLOPE = Math.atan(1 / 5);
+const COAL_END_X = 60;
+const SHED_END_X = 60;
+const SLOPE = Math.tan(HARP_THETA);
+
+export const EKW_CROSSING_X =
+  WEST_X + HARP_TANGENT + EKW_SPACING / Math.sin(HARP_THETA);
+
+const diagonal = (y: number): Point => ({
+  x: EKW_CROSSING_X - (y - MAIN_Y) / SLOPE,
+  y,
+});
+
+export function depotPoints() {
+  const outerLevel = HARP_OUTER_Y - HARP_DY,
+    rise = diagonal(outerLevel + HARP_DY);
+  return {
+    ekwWest: { x: EKW_CROSSING_X - HARP_TANGENT, y: MAIN_Y },
+    ekwNorth: {
+      x: EKW_CROSSING_X + HARP_TANGENT * Math.cos(HARP_THETA),
+      y: MAIN_Y - HARP_TANGENT * Math.sin(HARP_THETA),
+    },
+    rise,
+    g2West: { x: rise.x + HARP_DX, y: outerLevel },
+    depot: diagonal(SHED_Y - HARP_DY),
+    shed: { x: SHED_END_X, y: SHED_Y },
+    coal: { x: COAL_END_X, y: COAL_Y },
+  };
+}
+
+type Spec = [string, string, string, string, TrackGeometry];
+
+function edge(n: Network, [id, name, from, to, geometry]: Spec) {
+  n.edges[id] = { id, name, from, to, speedLimit: 40 / 3.6, geometry };
+}
+
+function harpEdges(n: Network) {
+  const p = depotPoints(),
+    outer = { x: HARP_OUTER_X, y: HARP_OUTER_Y },
+    level = { x: HARP_OUTER_X + HARP_DX, y: p.g2West.y },
+    east = { x: MIRROR_X - level.x, y: level.y };
+  edge(n, [
+    'g2w',
+    'Gleis 3 · Westkopf',
+    'bw',
+    'g2West',
+    composite([...reverseCurve(outer.x, outer.y), line(level, p.g2West)]),
+  ]);
+  n.edges.g2.from = 'g2West';
+  n.edges.g2.geometry = composite([
+    line(p.g2West, east),
+    ...mirrorEast(reverseCurve(outer.x, outer.y)),
+  ]);
+}
+
+function slipArc(from: Point) {
+  return composite(
+    circularArc(
+      { x: from.x, y: MAIN_Y - HARP_RADIUS },
+      HARP_RADIUS,
+      Math.PI / 2,
+      -HARP_THETA,
+    ),
+  );
+}
+
+function crossingEdges(n: Network) {
+  const p = depotPoints();
+  edge(n, [
+    'ekwSlip',
+    'EKW · Verbindungsbogen',
+    'ekwWest',
+    'ekwNorth',
+    slipArc(p.ekwWest),
+  ]);
+  edge(n, [
+    'ekwLead',
+    'Übergabe I · EKW-Zufahrt',
+    'ekwNorth',
+    'g2West',
+    composite([line(p.ekwNorth, p.rise), ...reverseCurve(p.rise.x, p.rise.y)]),
+  ]);
+  edge(n, [
+    'bwLead',
+    'Bw · Zufahrt über EKW',
+    'ekwNorth',
+    'depot',
+    composite([line(p.ekwNorth, p.depot)]),
+  ]);
+}
+
+type Heading = { at: Point; angle: number };
+
+function turn(from: Heading, sweep: number): [Cubic[], Heading] {
+  const r = COAL_RADIUS,
+    side = sweep > 0 ? 1 : -1,
+    centre = {
+      x: from.at.x - side * r * Math.sin(from.angle),
+      y: from.at.y + side * r * Math.cos(from.angle),
+    },
+    start = from.angle - (side * Math.PI) / 2,
+    end = start + sweep;
+  return [
+    circularArc(centre, r, start, sweep),
+    {
+      at: { x: centre.x + r * Math.cos(end), y: centre.y + r * Math.sin(end) },
+      angle: from.angle + sweep,
+    },
+  ];
+}
+
+const COAL_LEAD = 18;
+
+function coalTrack(depot: Point) {
+  const lead = {
+      x: depot.x - COAL_LEAD * Math.cos(HARP_THETA),
+      y: depot.y + COAL_LEAD * Math.sin(HARP_THETA),
+    },
+    [steep, a] = turn(
+      { at: lead, angle: Math.PI - HARP_THETA },
+      HARP_THETA - COAL_SLOPE,
+    ),
+    rest = COAL_RADIUS * (1 - Math.cos(COAL_SLOPE)),
+    run = (COAL_Y - a.at.y - rest) / Math.sin(COAL_SLOPE),
+    b = {
+      at: {
+        x: a.at.x + run * Math.cos(a.angle),
+        y: a.at.y + run * Math.sin(a.angle),
+      },
+      angle: a.angle,
+    },
+    [level, c] = turn(b, COAL_SLOPE);
+  return composite([
+    line(depot, lead),
+    ...steep,
+    line(a.at, b.at),
+    ...level,
+    line(c.at, { x: COAL_END_X, y: COAL_Y }),
+  ]);
+}
+
+function yardEdges(n: Network) {
+  const p = depotPoints(),
+    shedLevel = { x: p.depot.x - HARP_DX, y: SHED_Y };
+  edge(n, [
+    'shed',
+    'Bw · Lokschuppen und Bekohlung',
+    'depot',
+    'shed',
+    composite([
+      ...westwardLevel(p.depot.x, p.depot.y),
+      line(shedLevel, p.shed),
+    ]),
+  ]);
+  edge(n, [
+    'coal',
+    'Bw · Kohle-Nachfüllgleis',
+    'depot',
+    'coal',
+    coalTrack(p.depot),
+  ]);
+  for (const id of ['coal', 'shed']) n.edges[id].speedLimit = 2;
+  n.edges.bwLead.speedLimit = 15 / 3.6;
+}
+
+function mainEdges(n: Network) {
+  const p = depotPoints();
+  n.edges.g1w.to = 'ekwWest';
+  n.edges.g1w.geometry = composite([line(n.nodes.a.point, p.ekwWest)]);
+  edge(n, [
+    'g1x',
+    'Westkopf · EKW-Durchfahrt',
+    'ekwWest',
+    'platformWest',
+    composite([line(p.ekwWest, n.nodes.platformWest.point)]),
+  ]);
+  n.edges.g1x.speedLimit = n.edges.g1w.speedLimit;
+}
+
+export function addDepotTracks(n: Network) {
+  const p = depotPoints();
+  for (const id of [
+    'ekwWest',
+    'ekwNorth',
+    'g2West',
+    'depot',
+    'shed',
+    'coal',
+  ] as const)
+    n.nodes[id] = { id, point: p[id] };
+  harpEdges(n);
+  mainEdges(n);
+  crossingEdges(n);
+  yardEdges(n);
+}

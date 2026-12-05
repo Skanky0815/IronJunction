@@ -20,13 +20,13 @@ describe('metrische Gleisgeometrie', () => {
     expect(transitions(n, { edgeId: 'ab', direction: 1 })).toEqual([
       { edgeId: 'ab2', direction: 1 },
     ]);
-    n.switches[1].active = 'g2';
+    n.switches[1].active = 'g2w';
     n.switches[0].active = 'ab';
     expect(transitions(n, { edgeId: 'ab', direction: 1 })).toEqual([
-      { edgeId: 'g2', direction: 1 },
+      { edgeId: 'g2w', direction: 1 },
     ]);
     expect(transitions(n, { edgeId: 'ab2', direction: -1 })).toEqual([]);
-    expect(transitions(n, { edgeId: 'g2', direction: -1 })).toEqual([
+    expect(transitions(n, { edgeId: 'g2w', direction: -1 })).toEqual([
       { edgeId: 'ab', direction: -1 },
     ]);
   });
@@ -34,11 +34,12 @@ describe('metrische Gleisgeometrie', () => {
     const { network: n } = createWorld();
     const start = { edgeId: 'west', distance: 160, direction: 1 as const };
     expect(routeTo(n, start, 'g2', 200)).toBeNull();
-    n.switches[1].active = 'g2';
+    n.switches[1].active = 'g2w';
     n.switches[0].active = 'ab';
     expect(routeTo(n, start, 'g2', 200)?.legs.map((l) => l.edgeId)).toEqual([
       'west',
       'ab',
+      'g2w',
       'g2',
     ]);
     expect(routeTo(n, start, 'west', 100)).toBeNull();

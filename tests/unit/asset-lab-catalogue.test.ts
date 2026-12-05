@@ -31,7 +31,7 @@ describe('gemeinsamer Objektkatalog der Dev-Seite', () => {
     for (const key of [
       'track:straight',
       'track:curve',
-      'turnout:W07',
+      'turnout:W12',
       'signal:semaphore1',
       'signal:semaphore2',
       'signal:ground',

@@ -11,6 +11,8 @@ import {
 import { signalWirePlacement } from './signal-wire-placement';
 import { mechanicalDriveModel } from './tracks/mechanical-drive-model';
 import { turnoutDriveSide } from './tracks/turnout-anchors';
+import { slipOfSwitch } from './tracks/slip/slip-map-frame';
+import { slipDriveModel } from './tracks/slip/slip-map-equipment';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { sample } from '../simulation/geometry';
@@ -179,7 +181,9 @@ function wireTargets(n: Network, boxId: string, ids: string[]): Target[] {
 function switchTarget(n: Network, id: string): Target[] {
   const sw = n.switches.find((s) => s.id === id);
   if (!sw || sw.hand) return [];
-  const model = mechanicalDriveModel(n, sw, turnoutDriveSide(n, sw), null);
+  const model = slipOfSwitch(n, id)
+    ? slipDriveModel(n, sw, null)
+    : mechanicalDriveModel(n, sw, turnoutDriveSide(n, sw), null);
   return [
     {
       kind: 'switch',

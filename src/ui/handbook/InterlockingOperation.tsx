@@ -12,8 +12,9 @@ export function RouteSection() {
       <p>
         Je Fahrweg gibt es einen Schalter, etwa A/SpW – Gl2. Nur das
         Gleissperrsignal ziehen ergibt eine Rangierfahrt, danach zusätzlich das
-        Hauptsignal eine Zugfahrt. Lokstation, Anschlüsse und Ra 10 haben eigene
-        Rangierschalter.
+        Hauptsignal eine Zugfahrt. Bw, Anschlüsse und Ra 10 haben eigene
+        Rangierschalter. Führen zwei Fahrwege zum selben Gleis, trägt der über
+        die EKW den Zusatz „über EKW“.
       </p>
       <RouteSwitchFigures />
     </Section>

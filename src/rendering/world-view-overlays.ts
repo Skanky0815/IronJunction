@@ -102,6 +102,7 @@ function drawLeverHighlight(
 
 function drawCrossingIndicators({ g, s, props }: FrameDraw) {
   for (const c of s.network.crossings) {
+    if (c.slip) continue;
     const locked = !!crossingLockReason(s, c.id),
       selected =
         props.selection?.kind === 'crossing' && props.selection.id === c.id;

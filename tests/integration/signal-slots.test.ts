@@ -109,15 +109,15 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
     expect.arrayContaining([
       'A/SpW>g1',
       'A/SpW>g4',
-      'Q2/Sp2w>B',
-      'Sp3w/Q>SpDw',
-      'Sp5w/Q>SpDw',
+      'V>g1',
+      'Q2>Bkw2',
+      'B>Bkw2',
+      'SpDw>lead',
+      'Sp3w/Q>lead',
+      'Sp5w/Q>lead',
     ]),
   );
-  expect(label('Fw').some((l) => /^(SpW|Q|Sp2w)>/.test(l))).toBe(false);
-  expect(label('Bw')).toEqual(
-    expect.arrayContaining(['B>Bkw2', 'SpDw>lead', 'SpDw>depot']),
-  );
+  expect(label('Fw').some((l) => /^(SpW|Q)>/.test(l))).toBe(false);
   expect(label('Fo')).toEqual(
     expect.arrayContaining(['F/SpO>g1', 'P2/Sp2o>SpI', 'Sp3o/P>SpI']),
   );
@@ -128,16 +128,21 @@ it('ordnet Hebel und Fahrstraßenschalter jedes Stellwerks von West nach Ost', (
   expect(
     interlockingConfiguration(s.network, 'Fw')!.signals.map((x) => x.id),
   ).toEqual([
+    'V',
+    'B',
+    'SpDw',
     'SpW',
     'A',
+    'SpD',
     'Q',
-    'Sp3w',
     'Q1',
     'Q2',
     'Sp1w',
     'Sp2w',
     'Sp5w',
     'Sp4w',
+    'Sp3w',
+    'Vv',
   ]);
   const starts = routeCatalog(s.network, 'Fw').map((r) => r.signalId);
   expect(starts.indexOf('A')).toBeLessThan(starts.indexOf('Q2'));

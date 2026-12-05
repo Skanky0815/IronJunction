@@ -7,6 +7,10 @@ import {
   point,
   ready,
 } from './helpers';
+import { vehiclePoses } from '../../src/simulation/track';
+import { createWorld } from '../../src/simulation/world';
+
+const WAGON = vehiclePoses(createWorld()).find((p) => p.id === 'wagen-02')!;
 
 test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
   page,
@@ -141,7 +145,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await toggle();
-  await point(page, 593.8, 342);
+  await point(page, WAGON.x, WAGON.y);
   await expect(
     page.getByRole('heading', { name: /^Om/, exact: false }),
   ).toBeVisible();

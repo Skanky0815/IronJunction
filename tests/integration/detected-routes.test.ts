@@ -216,10 +216,10 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .filter((r) => r.signalId === 'A')
       .map((r) => r.edgeId)
       .sort(),
-  ).toEqual(['g0', 'g1', 'g2', 'g3', 'g4']);
+  ).toEqual(['g0', 'g1', 'g2', 'g2', 'g3', 'g4']);
   expect(
     before.filter((r) => r.signalId === 'A').map((r) => r.partnerSignalId),
-  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW', 'SpW']);
+  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW', 'SpW', 'SpW']);
   expect(before.some((r) => r.signalId === 'SpW')).toBe(false);
   expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
   for (const row of before) {
@@ -243,10 +243,16 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
   expect(s.preparedRoutes).toHaveLength(1);
   expect(s.preparedRoutes[0].edgeId).toBe('g2');
   expect(
-    before.find((r) => r.signalId === 'A' && r.edgeId === 'g2')!.points,
+    before.find(
+      (r) =>
+        r.signalId === 'A' &&
+        r.edgeId === 'g2' &&
+        r.path.some((l) => l.edgeId === 'ab'),
+    )!.points,
   ).toEqual([
     { switchId: 'W01', branch: 'ab' },
-    { switchId: 'W02', branch: 'g2' },
+    { switchId: 'W02', branch: 'g2w' },
+    { switchId: 'W16', branch: 'g2w' },
   ]);
 });
 it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg zu sperren', () => {

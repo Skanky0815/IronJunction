@@ -1,3 +1,4 @@
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { runUntil } from '../helpers/scenario';
 import { finishOrders } from '../helpers/cargo';
 import { describe, expect, it } from 'vitest';
@@ -105,16 +106,7 @@ describe('Beschaffung der Abteilwagen', () => {
     const s = richWorld();
     const model = wagonClasses.find((c) => c.key === 'ab3')!.model;
     applyCommand(s, { type: 'buyVehicle', model });
-    applyCommand(s, { type: 'reverse', consistId: 'c1' });
-    applyCommand(s, { type: 'switch', switchId: 'W07' });
-    applyCommand(s, {
-      type: 'move',
-      consistId: 'c1',
-      edgeId: 'depot',
-      distance: s.network.edges.depot.geometry.length - 20,
-    });
-    runUntil(s, (s) => s.consists[0].target === null);
-    applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
+    parkShunterInShed(s);
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'requestFreight' });
     runUntil(s, (s) => s.freight?.phase === 'waiting');

@@ -8,7 +8,7 @@ export function OverviewSection() {
   return (
     <Section title="Ablauf auf einen Blick" open>
       <ol>
-        <li>Stellwerk öffnen (Fw, Fo, Ai oder Bw) und Weichen stellen.</li>
+        <li>Stellwerk öffnen (Fw, Fo oder Ai) und Weichen stellen.</li>
         <li>
           Fahrstraßenschalter des Startsignals anklicken: Die Fahrstraße wird
           gesperrt.
