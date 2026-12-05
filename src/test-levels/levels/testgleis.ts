@@ -106,7 +106,7 @@ function equip(network: Network) {
   return network;
 }
 
-function build() {
+export function testgleisState() {
   const fleet = falkenriedFleet();
   const wagons = ['wagen-01', 'wagen-02', 'wagen-03'];
   return levelState(
@@ -122,5 +122,5 @@ function build() {
 export const level: TestLevel = {
   id: 'testgleis',
   title: { name: 'Testgleis', kind: 'Weiche · Signale · Stellwerk' },
-  build,
+  build: testgleisState,
 };

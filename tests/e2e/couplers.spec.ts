@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { loadScenario, selectVehicle, T3, mapXY } from './helpers';
+import { openTestLevel, selectVehicle, T3, mapXY } from './helpers';
+import { level } from '../../src/test-levels/levels/testgleis-kuppeln';
+
+function couplerName(key: string) {
+  const [kind, ...rest] = key.split(':');
+  return kind === 'split' ? `split:${rest.at(-1)}` : kind;
+}
 
 async function couplers(page: Page) {
   const raw = await page.getByTestId('world-map').getAttribute('data-couplers');
@@ -11,7 +17,7 @@ async function couplers(page: Page) {
       .map((entry) => {
         const [key, at] = entry.split('@');
         const [x, y] = at.split(',').map(Number);
-        return [key.replace(/:c\d+/g, ''), { x, y }];
+        return [couplerName(key), { x, y }];
       }),
   );
 }
@@ -31,7 +37,7 @@ async function clickCoupler(page: Page, key: string) {
 test('clicking the couplers of the selected locomotive couples and splits right there', async ({
   page,
 }) => {
-  await loadScenario(page, 't3BeforeWagonsOnGl2');
+  await openTestLevel(page, level.id);
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-couplers', '');
