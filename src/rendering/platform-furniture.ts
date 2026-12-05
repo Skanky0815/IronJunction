@@ -4,12 +4,21 @@ import { box, tube, surface } from './platform-primitives';
 
 const IRON = 0x34483e;
 const WOOD = 0x71664a;
+export const BENCH_SEAT_HEIGHT = 0.475;
 
 export function benchPart(): Part {
   return {
     id: 'bench',
     origin: point(),
-    anchors: { seat: point(0, 0, 0.46) },
+    anchors: {
+      seat: point(0, 0, BENCH_SEAT_HEIGHT),
+      ...Object.fromEntries(
+        [-1, 0, 1].map((i) => [
+          `seat:${i}`,
+          point(i * 0.62, 0, BENCH_SEAT_HEIGHT),
+        ]),
+      ),
+    },
     shapes: [
       ...[-0.72, 0.72].flatMap(benchFrame),
       ...Array.from({ length: 4 }, (_, i) =>

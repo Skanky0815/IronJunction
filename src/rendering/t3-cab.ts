@@ -14,7 +14,7 @@ export function t3Cab() {
       box(
         CAB.rear + 0.07,
         -1.14,
-        1.39,
+        CAB.floorZ - 0.07,
         CAB.front - CAB.rear - 0.11,
         2.28,
         0.07,

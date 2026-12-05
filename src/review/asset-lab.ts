@@ -1,4 +1,9 @@
 import { pwSetup, pwZoom, describePw } from './asset-lab-pw';
+import {
+  personnelSetup,
+  personnelZoom,
+  describePersonnel,
+} from './asset-lab-personnel';
 import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
 import { g81Setup, g81Zoom, describeG81 } from './asset-lab-g81';
 import { t11Setup, t11Zoom, describeT11 } from './asset-lab-t11';
@@ -60,6 +65,7 @@ async function start() {
   describeT11();
   describeSml();
   describeG81();
+  describePersonnel();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -114,6 +120,7 @@ function labLayers(app: Application) {
 
 function labZoom() {
   if (pwSetup()) return pwZoom();
+  if (personnelSetup()) return personnelZoom();
   if (smlSetup()) return smlZoom();
   if (g81Setup()) return g81Zoom();
   if (t11Setup()) return t11Zoom();
@@ -132,6 +139,9 @@ function labZoom() {
   if (junctionSetup() || track3dSetup()) return track3dSetup() ? 48 : 30;
   if (treeStudySetup()) return 10;
   if (switchLanternSetup()) return 80;
+  return infrastructureZoom();
+}
+function infrastructureZoom() {
   return mainSignalsSetup() || distantSignalsSetup()
     ? mainSignalZoom()
     : signalsSetup()
@@ -145,6 +155,7 @@ function labZoom() {
 function initialSnap() {
   return ![
     pwSetup,
+    personnelSetup,
     smlSetup,
     g81Setup,
     t11Setup,
@@ -237,6 +248,7 @@ function initialPreviews() {
 function initialGrid() {
   return (
     !pwSetup() &&
+    !personnelSetup() &&
     !g81Setup() &&
     !t11Setup() &&
     !junctionSetup() &&
@@ -276,6 +288,7 @@ function turnoutZoom() {
 function initialAnchors() {
   return (
     !pwSetup() &&
+    !personnelSetup() &&
     !g81Setup() &&
     !t11Setup() &&
     !t3Setup() &&

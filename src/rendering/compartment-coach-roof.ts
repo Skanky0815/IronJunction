@@ -1,3 +1,4 @@
+import { barrelRoofHeight, roofEndCap } from './compartment-coach-roof-profile';
 import { box, surface, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import type { CoachLivery } from './compartment-coach-spec';
@@ -21,7 +22,7 @@ function barrel(
   return Array.from({ length: 12 }, (_, i) => {
     const y = -half + (i * half) / 6,
       next = y + half / 6;
-    const height = (v: number) => z + rise * (1 - (v / half) ** 2);
+    const height = (v: number) => barrelRoofHeight(v, half, z, rise);
     return surface(
       [
         point(start, y, height(y)),
@@ -110,7 +111,16 @@ function clerestoryPanels(side: number, variant: CoachLivery) {
 }
 
 function clerestoryEnds(variant: CoachLivery) {
-  return [-5.25, 4.38].map((x, i) =>
+  return [-5.25, 4.38].flatMap((x, i) => [
+    ...roofEndCap(
+      x,
+      0.06,
+      0.51,
+      3.92,
+      0.57,
+      0.06,
+      coachColor(variant, i === 0 ? 0 : 4),
+    ),
     box(
       x,
       -0.51,
@@ -121,5 +131,5 @@ function clerestoryEnds(variant: CoachLivery) {
       coachColor(variant, i === 0 ? 0 : 4),
       'coachPaint',
     ),
-  );
+  ]);
 }

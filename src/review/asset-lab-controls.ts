@@ -1,3 +1,7 @@
+import {
+  attachStationWaitingControls,
+  publishStationWaiting,
+} from './asset-lab-station-waiting';
 import { attachG81MotionLabels } from './asset-lab-g81-motion-labels';
 import { attachT11MotionLabels } from './asset-lab-t11-motion-labels';
 import { attachT3MotionLabels } from './asset-lab-t3-motion-labels';
@@ -49,6 +53,7 @@ function publishSelection(state: LabState) {
   button('side').disabled = !a || !isWaterCrane(a.kind);
 }
 export function publishLab(state: LabState) {
+  publishStationWaiting(state);
   publishStretcher(state);
   publishBoardExport(state);
   publishLabSearch(state);
@@ -80,6 +85,7 @@ export function attachLabControls(state: LabState, update: () => void) {
     saveAssets(state);
     update();
   };
+  attachStationWaitingControls(state, change);
   attachStretcher(state, change);
   attachPlacement(state, change);
   attachLabSearch(state, change);

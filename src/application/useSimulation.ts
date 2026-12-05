@@ -49,6 +49,7 @@ export function useSimulation() {
 }
 
 const PASSENGER_PREVIEWS = [
+  'fahrgaeste',
   'abteilwagen',
   'abteilwagen-kurve',
   'pw3',
@@ -85,7 +86,9 @@ function gamePreview(setup: string | null) {
       )
     : PASSENGER_PREVIEWS.includes(setup ?? '')
       ? import('../review/compartment-coach-game-setup').then((m) =>
-          m.compartmentCoachGameSetup(setup?.endsWith('-kurve')),
+          setup === 'fahrgaeste'
+            ? m.passengerPeopleGameSetup()
+            : m.compartmentCoachGameSetup(setup?.endsWith('-kurve')),
         )
       : ['t3', 't3-vergleich'].includes(setup ?? '')
         ? import('../review/t3-game-setup').then((m) =>
@@ -101,6 +104,15 @@ function gamePreview(setup: string | null) {
 }
 
 function locomotivePreview(setup: string | null) {
+  if (['personal', 'personal-kurve'].includes(setup ?? ''))
+    return import('../review/personnel-game-setup').then((m) =>
+      m.personnelGameSetup(
+        setup === 'personal-kurve',
+        new URLSearchParams(location.search).get('personal-wagen') ?? 'g10',
+        new URLSearchParams(location.search).get('personal-fahrt') ??
+          'geschoben',
+      ),
+    );
   if (['g81', 'g81-kurve'].includes(setup ?? ''))
     return import('../review/g81-game-setup').then((m) =>
       m.g81GameSetup(setup === 'g81-kurve'),

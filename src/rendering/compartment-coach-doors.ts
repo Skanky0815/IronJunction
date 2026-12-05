@@ -38,7 +38,7 @@ function doorShapes(x: number, side: number, color: number) {
       color,
       'coachPaint',
     ),
-    ...coachWindow(x - 0.3, side, 0.6, false),
+    ...doorWindow(x, side, color),
     doorPanel(x, side, color),
     box(x + 0.22, side * 1.51 - 0.015, 2.05, 0.14, 0.03, 0.027, 0xb8a375),
   ];
@@ -54,4 +54,20 @@ function doorPanel(x: number, side: number, color: number) {
     color,
     'coachPaint',
   );
+}
+
+function doorWindow(x: number, side: number, color: number) {
+  const y = side * 1.4 - 0.045;
+  return [
+    ...coachWindow(x - 0.24, side, 0.48, false).map((s) => ({
+      ...s,
+      from: point(s.from.x, s.from.y, s.from.z + 0.06),
+      size: point(s.size.x, s.size.y, s.size.z - 0.12),
+    })),
+    ...[-0.34, 0.24].map((dx) =>
+      box(x + dx, y, 2.15, 0.1, 0.09, 0.82, color, 'coachPaint'),
+    ),
+    box(x - 0.34, y, 2.09, 0.68, 0.09, 0.06, color, 'coachPaint'),
+    box(x - 0.34, y, 2.97, 0.68, 0.09, 0.1, color, 'coachPaint'),
+  ];
 }

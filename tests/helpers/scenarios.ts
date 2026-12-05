@@ -1,3 +1,4 @@
+import { personnelGameSetup } from '../../src/review/personnel-game-setup';
 import { g81GameSetup } from '../../src/review/g81-game-setup';
 import { smlGameSetup } from '../../src/review/sml-game-setup';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
@@ -40,6 +41,12 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  personnelPushed: personnelGameSetup,
+  personnelPulled: () => personnelGameSetup(false, 'g10', 'gezogen'),
+  personnelStopped: () => personnelGameSetup(false, 'g10', 'halt'),
+  personnelTrain: () => personnelGameSetup(false, 'g10', 'zug'),
+  personnelCoach: () => personnelGameSetup(true, 'c3'),
+  personnelPw3: () => personnelGameSetup(true, 'pw3'),
   g81OnTrack: g81GameSetup,
   g81InCurve: () => g81GameSetup(true),
   smlOnTrack: smlGameSetup,

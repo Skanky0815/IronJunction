@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 
-type Entry<T> = { key: string; item: T };
+type Entry<T> = { key: string; item: T; retained?: boolean };
 
 export class DisplayPool<T extends Container> {
   private readonly entries = new Map<string, Entry<T>>();
@@ -10,7 +10,11 @@ export class DisplayPool<T extends Container> {
   take(id: string, key: string, create: () => T): T {
     this.seen.add(id);
     const entry = this.entries.get(id);
-    if (entry?.key === key) return entry.item;
+    if (entry?.key === key) {
+      if (entry.retained) entry.item.visible = true;
+      entry.retained = false;
+      return entry.item;
+    }
     entry?.item.destroy({ children: true, context: true });
     const item = create();
     this.layer.addChild(item);
@@ -18,9 +22,14 @@ export class DisplayPool<T extends Container> {
     return item;
   }
 
-  sweep() {
+  sweep(retain?: (item: T) => boolean) {
     for (const [id, entry] of this.entries) {
       if (this.seen.has(id)) continue;
+      if (retain?.(entry.item)) {
+        entry.item.visible = false;
+        entry.retained = true;
+        continue;
+      }
       entry.item.destroy({ children: true, context: true });
       this.entries.delete(id);
     }
@@ -37,6 +46,8 @@ export type DynamicScene = {
   lamps: Graphics;
   targets: Graphics;
   vehicles: DisplayPool<Container>;
+  passengers: DisplayPool<Container>;
+  personnel: DisplayPool<Container>;
   plates: DisplayPool<Container>;
   tailSignals: DisplayPool<Container>;
   tailSignalsBehind: DisplayPool<Container>;
@@ -48,6 +59,8 @@ export function createDynamicScene(parent: Container): DynamicScene {
     lamps: new Graphics(),
     targets: new Graphics(),
     vehicles: new DisplayPool<Container>(),
+    passengers: new DisplayPool<Container>(),
+    personnel: new DisplayPool<Container>(),
     plates: new DisplayPool<Container>(),
     tailSignals: new DisplayPool<Container>(),
     tailSignalsBehind: new DisplayPool<Container>(),
@@ -55,7 +68,9 @@ export function createDynamicScene(parent: Container): DynamicScene {
   parent.addChild(
     scene.g,
     scene.tailSignalsBehind.layer,
+    scene.passengers.layer,
     scene.vehicles.layer,
+    scene.personnel.layer,
     scene.lamps,
     scene.tailSignals.layer,
     scene.plates.layer,

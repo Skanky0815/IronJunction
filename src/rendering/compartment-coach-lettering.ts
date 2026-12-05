@@ -36,7 +36,7 @@ export function coachLegends(variant: CoachLivery, classes = true) {
       0.14,
     ],
   );
-  legends.push(['Abort', coachDoorX(1) + 0.91, 2.7, 0.075]);
+  legends.push(['Abort', coachDoorX(1) + 0.925, 2.7, 0.075]);
   return legends;
 }
 function label(

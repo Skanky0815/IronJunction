@@ -17,6 +17,7 @@ export const T3 = {
   glass: 0x829c9e,
 };
 export const T3_CAB = {
+  floorZ: 1.46,
   stepY: 1.42,
   stepDepth: 0.12,
   rear: T3.frameRear,

@@ -1,4 +1,5 @@
 import { pwCatalogue } from './asset-lab-pw';
+import { personnelCatalogue } from './asset-lab-personnel';
 import { smlCatalogue } from './asset-lab-sml';
 import { g81Catalogue } from './asset-lab-g81';
 import { t11Catalogue } from './asset-lab-t11';
@@ -29,6 +30,7 @@ export type Definition = {
   object?: {
     type:
       | 'pw'
+      | 'personnel'
       | 'sml'
       | 'tail'
       | 'g81'
@@ -67,6 +69,7 @@ export type Definition = {
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...pwCatalogue(),
+  ...personnelCatalogue(),
   ...smlCatalogue(),
   ...g81Catalogue(),
   ...t11Catalogue(),

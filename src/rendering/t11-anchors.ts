@@ -11,6 +11,7 @@ export function t11Anchors() {
     'coal:fill': { ...T11_COAL_INLET },
     'hatch:coal': point(T11.cabRear, 0, T11.bunkerTopZ),
     'smoke:chimney': point(4, 0, 4.2 + T11.boilerLift),
+    ...cabPersonnelAnchors(),
     ...endAnchors(),
     ...wheelAnchors(),
     ...Object.fromEntries(
@@ -55,4 +56,20 @@ function wheelAnchors() {
       [-1, 1].map((s) => [`wheel:${i}:${s}`, point(x, s * 0.7175, 0)]),
     ),
   );
+}
+
+function cabPersonnelAnchors() {
+  return {
+    'crew:driver': point(
+      (T11.doorRear + T11.doorFront) / 2 - 0.23,
+      0.95,
+      T11.cabFloorZ,
+    ),
+    'crew:driver-rest': point(
+      (T11.doorRear + T11.doorFront) / 2 + 0.22,
+      1.31,
+      2.7,
+    ),
+    'crew:fireman': point(T11.cabFront - 1.75, -0.8, T11.cabFloorZ),
+  };
 }

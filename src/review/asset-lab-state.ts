@@ -1,4 +1,7 @@
 import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
+import { seatedPeopleSetup } from './asset-lab-seated-people';
+import { stationPeopleSetup } from './asset-lab-station-people';
+import { personnelSetup, personnelDefaults } from './asset-lab-personnel';
 import { smlSetup, smlDefaults } from './asset-lab-sml';
 import { g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
@@ -142,6 +145,9 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
+  (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
+  (personnelSetup() ? 'ironjunction.assetLab.personnel.v2' : null) ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
@@ -176,6 +182,7 @@ const KEY =
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
   if (pwSetup()) return pwDefaults();
+  if (personnelSetup()) return personnelDefaults();
   const latest = smlSetup() ? smlDefaults() : g81Setup() ? g81Defaults() : null;
   if (latest) return latest;
   if (t11Setup()) return t11Defaults();

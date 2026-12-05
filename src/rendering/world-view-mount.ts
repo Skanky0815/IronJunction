@@ -1,3 +1,4 @@
+import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
@@ -122,14 +123,14 @@ function focusG10Preview(
   )
     return;
   const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
-  const coach =
-    setup.startsWith('abteilwagen') ||
-    setup.startsWith('pw3') ||
-    setup.startsWith('t11');
+  const coach = coachPreview(setup);
   const bent = setup.endsWith('kurve');
   const edge = bent ? 'saw' : setup === 'pw' ? 'g4' : coach ? 'g1' : 'g3';
   const curve = ctx.network.edges[edge].geometry;
-  const p = sample(curve, previewDistance(setup, coach, bent));
+  const p =
+    setup === 'fahrgaeste'
+      ? stationPreviewCenter(ctx)
+      : sample(curve, previewDistance(setup, coach, bent));
   camera.focus(
     p,
     Math.min(
@@ -163,6 +164,8 @@ function addRailMarkers(ctx: WorldContext) {
 
 function isVehiclePreview(setup: string) {
   return [
+    'personal',
+    'personal-kurve',
     'g81',
     'g81-kurve',
     't11',
@@ -172,6 +175,7 @@ function isVehiclePreview(setup: string) {
     'sml',
     'omk',
     'omk-kurve',
+    'fahrgaeste',
     'abteilwagen',
     'abteilwagen-kurve',
     'pw3',
@@ -181,5 +185,26 @@ function isVehiclePreview(setup: string) {
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
   if (!bent) return coach ? 314 : setup === 'pw' ? 190 : 171.5;
-  return coach ? 10 : setup.startsWith('g81') ? 45 : 35;
+  return coach
+    ? 10
+    : setup.startsWith('g81') || setup.startsWith('personal')
+      ? 45
+      : 35;
+}
+
+function stationPreviewCenter(ctx: WorldContext) {
+  const decks = stationPlatform(ctx.network).filter((p) => p.kind === 'gravel');
+  return {
+    x: decks.reduce((x, p) => x + p.origin.x, 0) / decks.length,
+    y: decks[0].origin.y,
+  };
+}
+
+function coachPreview(setup: string) {
+  return (
+    setup === 'fahrgaeste' ||
+    setup.startsWith('abteilwagen') ||
+    setup.startsWith('pw3') ||
+    setup.startsWith('t11')
+  );
 }

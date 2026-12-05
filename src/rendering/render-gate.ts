@@ -1,3 +1,4 @@
+import { stationPopulation } from './station-passenger-plan';
 import type { GameState } from '../shared/types';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
@@ -9,6 +10,7 @@ export function visualKey(s: GameState) {
   let key = keys.get(s);
   if (key === undefined) {
     key = JSON.stringify([
+      stationPopulation(s).key,
       s.consists,
       s.vehicles,
       s.reservations,

@@ -1,3 +1,4 @@
+import { platformWaitingAnchors } from './platform-waiting-layout';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface } from './platform-primitives';
@@ -17,6 +18,11 @@ export function deckPart(paved: boolean): Part {
       start: point(-5, 0, PLATFORM_HEIGHT),
       end: point(5, 0, PLATFORM_HEIGHT),
       surface: point(0, 0, PLATFORM_HEIGHT),
+      ...platformWaitingAnchors(
+        PLATFORM_HEIGHT,
+        PLATFORM_WIDTH,
+        PLATFORM_SEGMENT,
+      ),
     },
     shapes: [
       box(

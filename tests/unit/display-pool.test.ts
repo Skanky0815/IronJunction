@@ -49,3 +49,35 @@ it('gibt Grafikkontexte bei wechselnden Ladungsbildern und beim Entfernen frei',
   expect(previous!.destroyed).toBe(true);
   expect(pool.size).toBe(0);
 });
+
+it('blendet erhaltenes Personal bei wiederholtem Halt ohne erneuten Aufbau ein und aus', () => {
+  const pool = new DisplayPool<Container>();
+  let created = 0;
+  const make = () => {
+    created++;
+    return new Container({ label: 'wagen-01' });
+  };
+  const first = pool.take('wagen-01:shunter:1', 'g10', make);
+  for (let stop = 0; stop < 120; stop++) {
+    pool.sweep((item) => item.label === 'wagen-01');
+    pool.sweep((item) => item.label === 'wagen-01');
+    expect(first.visible).toBe(false);
+    expect(first.destroyed).toBe(false);
+    expect(pool.take('wagen-01:shunter:1', 'g10', make)).toBe(first);
+    expect(first.visible).toBe(true);
+  }
+  expect(created).toBe(1);
+  pool.sweep();
+  pool.sweep((item) => item.label !== 'wagen-01');
+  expect(first.destroyed).toBe(true);
+  expect(pool.size).toBe(0);
+});
+
+it('verändert die Sichtbarkeit gewöhnlicher wiederverwendeter Objekte nicht', () => {
+  const pool = new DisplayPool<Container>();
+  const make = () => new Container({ visible: false });
+  const object = pool.take('tafel', 'rueckseite', make);
+  pool.sweep();
+  expect(pool.take('tafel', 'rueckseite', make)).toBe(object);
+  expect(object.visible).toBe(false);
+});

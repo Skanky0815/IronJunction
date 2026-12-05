@@ -37,10 +37,13 @@ type VehicleLayer = {
   g10: WorldVehicleScene;
 };
 
-export function drawVehicles(frame: FrameDraw, layer: VehicleLayer) {
+export function drawVehicles(
+  frame: FrameDraw,
+  layer: VehicleLayer,
+  poses = vehiclePoses(frame.s),
+) {
   const { g, s, props } = frame;
-  const poses = vehiclePoses(s),
-    up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
+  const up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
   for (const link of vehicleCouplingLinks(s, poses)) {
     g.moveTo(link.from.x + up.x, link.from.y + up.y)
       .lineTo(link.to.x + up.x, link.to.y + up.y)

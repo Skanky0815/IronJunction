@@ -31,3 +31,10 @@ export function compartmentCoachGameSetup(curve = false) {
   s.paused = true;
   return validateSave(s);
 }
+
+export function passengerPeopleGameSetup() {
+  const s = compartmentCoachGameSetup();
+  s.passenger!.enabled = true;
+  s.passenger!.dwellRemaining = PASSENGER_DWELL;
+  return s;
+}

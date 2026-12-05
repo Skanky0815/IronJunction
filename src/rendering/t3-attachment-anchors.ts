@@ -16,6 +16,7 @@ export function t3AttachmentAnchors() {
     'smoke:chimney': T3_CHIMNEY_OUTLET,
     'coal:left': t3CoalPosition(-1),
     'coal:right': t3CoalPosition(1),
+    ...cabPersonnelAnchors(),
     ...endAnchors(),
     ...Object.fromEntries(
       T3.axles.flatMap((x, i) =>
@@ -46,4 +47,20 @@ function endAnchors() {
       ];
     }),
   );
+}
+
+function cabPersonnelAnchors() {
+  return {
+    'crew:driver': point(
+      (CAB.doorRear + CAB.doorFront) / 2 - 0.23,
+      0.95,
+      CAB.floorZ,
+    ),
+    'crew:driver-rest': point(
+      (CAB.doorRear + CAB.doorFront) / 2 + 0.22,
+      1.31,
+      2.3,
+    ),
+    'crew:fireman': point(CAB.front - 1.72, -0.8, CAB.floorZ),
+  };
 }

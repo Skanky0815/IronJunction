@@ -9,16 +9,19 @@ export function coachWindow(
   const y = side * 1.418 - 0.015,
     padding = width > 0.8 ? 0.05 : 0.07;
   return [
-    box(
-      x - padding,
-      y,
-      2.09,
-      width + padding * 2,
-      0.03,
-      0.94,
-      frosted ? 0xf0f0e8 : 0x78918f,
-      frosted ? 'coachFrostedGlass' : undefined,
-    ),
+    {
+      ...box(
+        x - padding,
+        y,
+        2.09,
+        width + padding * 2,
+        0.03,
+        0.94,
+        frosted ? 0xf0f0e8 : 0x78918f,
+        frosted ? 'coachFrostedGlass' : undefined,
+      ),
+      alpha: frosted ? 1 : 0.18,
+    },
     windowReflection(x, side, frosted),
     ...(width > 0.8 ? [windowMullion(x, side, width)] : []),
   ];

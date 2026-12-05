@@ -1,4 +1,7 @@
 import { heightOffset } from './modular/assembly';
+import { drawWorldPassengers } from './world-view-passengers';
+import { vehiclePoses } from '../simulation/track';
+import { drawWorldPersonnel } from './world-view-personnel';
 import { drawTrainTailSignals } from './world-view-tail-signals';
 import { updateEngineShedRoof } from './world-view-depot';
 import { gpuLift } from './gpu/gpu-routing';
@@ -139,27 +142,28 @@ function drawDynamicLayer(
   frame: FrameDraw,
   g10: WorldVehicleScene,
 ) {
-  const { element } = ctx;
+  const {
+    element,
+    artwork: { vehicles: artwork },
+  } = ctx;
   element.dataset.renderInterpolated = String(frame.s !== frame.props.state);
-  const artwork = ctx.artwork.vehicles;
   drawTrackOverlays(frame);
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
+  const poses = vehiclePoses(frame.s);
+  drawWorldPassengers(frame, scene.passengers, poses);
   const vehicles = gpuLift(RAIL_LEVEL, () =>
-    drawVehicles(frame, { pool: scene.vehicles, artwork, g10 }),
+    drawVehicles(frame, { pool: scene.vehicles, artwork, g10 }, poses),
   );
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
-  drawRailEquipment(scene, frame, vehicles.poses, artwork);
-  updateEngineShedRoof(element, frame, vehicles.poses);
-  drawTrainNumbers(frame, vehicles.poses, scene.plates);
-  drawVehicleNumbers(frame, vehicles.poses, scene.plates);
+  drawRailEquipment(scene, frame, poses, artwork);
+  gpuLift(RAIL_LEVEL, () => drawWorldPersonnel(frame, scene.personnel, poses));
+  updateEngineShedRoof(element, frame, poses);
+  drawNumberPlates(frame, poses, scene);
   drawJourneyTarget({ ...frame, g: scene.targets });
-  scene.vehicles.sweep();
-  scene.plates.sweep();
-  publishVehicleCounts(element, frame.s, vehicles.poses);
-  element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
+  finishDynamicLayer(scene, element, frame.s, vehicles);
 }
 
 function drawRailEquipment(
@@ -255,4 +259,25 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
       paintWorldTurnouts(ctx, props.state, seconds),
     ].some(Boolean);
   };
+}
+
+function finishDynamicLayer(
+  scene: DynamicScene,
+  element: HTMLDivElement,
+  state: GameState,
+  vehicles: ReturnType<typeof drawVehicles>,
+) {
+  scene.vehicles.sweep();
+  scene.plates.sweep();
+  publishVehicleCounts(element, state, vehicles.poses);
+  element.dataset.vehicleSpriteCount = String(vehicles.artworkCount);
+}
+
+function drawNumberPlates(
+  frame: FrameDraw,
+  poses: ReturnType<typeof vehiclePoses>,
+  scene: DynamicScene,
+) {
+  drawTrainNumbers(frame, poses, scene.plates);
+  drawVehicleNumbers(frame, poses, scene.plates);
 }

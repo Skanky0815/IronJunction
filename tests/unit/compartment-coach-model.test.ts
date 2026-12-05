@@ -56,3 +56,41 @@ describe('Abteilwagenbaukasten', () => {
     ).toBe(true);
   });
 });
+
+it('keeps one opaque toilet pane per side and smaller glazing inside moving doors', () => {
+  const parts = placedCoachParts('c3');
+  const panes = parts
+    .flatMap((p) => p.shapes)
+    .filter(
+      (s) =>
+        s.kind === 'box' &&
+        s.material === 'coachFrostedGlass' &&
+        s.size.z === 0.94,
+    );
+  expect(panes).toHaveLength(2);
+  for (const pane of panes) {
+    if (pane.kind !== 'box') throw Error('Scheibe fehlt');
+    expect(pane.size.x).toBeCloseTo(0.82);
+    expect(pane.alpha).toBe(1);
+  }
+  const doors = parts.filter((p) => p.id.startsWith('coach:door:'));
+  expect(doors).toHaveLength(10);
+  for (const door of doors) {
+    const pane = door.shapes.find((s) => s.kind === 'box' && s.alpha === 0.18);
+    expect(pane?.kind).toBe('box');
+    if (pane?.kind !== 'box') throw Error('Türscheibe fehlt');
+    expect(pane.size.x).toBeCloseTo(0.62);
+    expect(pane.size.z).toBeCloseTo(0.82);
+    expect(door.drive).toBeTruthy();
+  }
+});
+it('fills both end walls up to the existing barrel roof', () => {
+  const parts = placedCoachParts('c3');
+  for (const end of ['rear', 'front']) {
+    const shapes = parts.find((p) => p.id === `coach:body-end:${end}`)!.shapes;
+    const caps = shapes.flatMap((s) => (s.kind === 'surface' ? s.points : []));
+    expect(caps.length).toBeGreaterThan(0);
+    expect(Math.max(...caps.map((p) => p.z))).toBeCloseTo(3.64);
+    expect(Math.min(...caps.map((p) => p.z))).toBeCloseTo(3.36);
+  }
+});

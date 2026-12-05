@@ -250,3 +250,12 @@ select {
 #board-handbook-export {
   flex-basis: 100%;
 }
+
+.station-occupancy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.station-occupancy select {
+  max-width: 180px;
+}
