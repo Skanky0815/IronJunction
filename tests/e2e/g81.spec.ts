@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { loadScenario, openTestLevel, point } from './helpers';
-import { g81GameSetup } from '../../src/review/g81-game-setup';
+import { openTestLevel, point } from './helpers';
+import { level as g81Straight } from '../../src/test-levels/levels/g81-gerade';
 import { level as g81Curve } from '../../src/test-levels/levels/g81-kurve';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import type { GameState } from '../../src/shared/types';
@@ -29,10 +29,8 @@ test('G8.1 engine and tender remain selectable with camera rotation on straight 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await loadScenario(page, 'g81OnTrack');
-  await page.getByRole('button', { name: 'Verkleinern', exact: true }).click();
-  await selectEngineAndTender(page, g81GameSetup());
+  await openTestLevel(page, 'g81-gerade');
+  await selectEngineAndTender(page, g81Straight.build());
   expect(errors).toEqual([]);
 });
 

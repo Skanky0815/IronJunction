@@ -1,15 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point, selectVehicle } from './helpers';
+import { openTestLevel, point, selectVehicle } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { g10GameSetup } from '../../src/review/g10-game-setup';
+import { level as t3G10 } from '../../src/test-levels/levels/t3-g10';
 
 test('G10 selection keeps the map alive and uses the shared portrait height', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await loadScenario(page, 'g10OnTrack');
+  await openTestLevel(page, 't3-g10');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
   await selectVehicle(page, 'K.P.E.V. T 3 · 6101');
@@ -26,7 +25,7 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
     'height',
     '154px',
   );
-  const pose = vehiclePoses(g10GameSetup()).find((p) => p.id === 'wagen-05')!;
+  const pose = vehiclePoses(t3G10.build()).find((p) => p.id === 'wagen-05')!;
   await point(page, pose.x, pose.y - 1);
   await expect(
     page.getByRole('img', {
@@ -83,8 +82,7 @@ test('the couple button reconnects G10 behind the locomotive after splitting', a
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await loadScenario(page, 'g10OnTrack');
+  await openTestLevel(page, 't3-g10');
   await selectVehicle(page, 'K.P.E.V. T 3 · 6101');
   await page
     .getByRole('button', { name: 'Nach Fahrzeug 1 trennen', exact: true })
