@@ -3,7 +3,10 @@ import { personnelGameSetup } from '../../src/review/personnel-game-setup';
 import { g81GameSetup } from '../../src/review/g81-game-setup';
 import { smlGameSetup } from '../../src/review/sml-game-setup';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
-import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
+import {
+  compartmentCoachGameSetup,
+  passengerPeopleGameSetup,
+} from '../../src/review/compartment-coach-game-setup';
 import { omkGameSetup } from '../../src/review/omk-game-setup';
 import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { finishOrders } from './cargo';
@@ -43,6 +46,7 @@ function gravelSetup() {
 
 export const scenarios = {
   pwPostOnTrack: pwPostGameSetup,
+  passengerPeople: passengerPeopleGameSetup,
   personnelPushed: personnelGameSetup,
   personnelPulled: () => personnelGameSetup(false, 'g10', 'gezogen'),
   personnelStopped: () => personnelGameSetup(false, 'g10', 'halt'),

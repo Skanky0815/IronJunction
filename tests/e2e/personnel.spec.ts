@@ -46,7 +46,7 @@ test('passenger and baggage vehicles receive the leading shunter in a curve', as
 test('passengers occupy station benches and coaches in the game world', async ({
   page,
 }) => {
-  await page.goto('/?aufstellung=fahrgaeste&kulisse=aus');
+  await loadScenario(page, 'passengerPeople');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-waiting-passengers', '12');
   await expect(map).toHaveAttribute('data-seated-bench-passengers', '4');
