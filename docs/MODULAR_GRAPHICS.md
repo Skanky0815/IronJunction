@@ -132,3 +132,7 @@ Die festen Wagenflächen werden einmal ohne Türblätter und Speichen erzeugt. T
 - `bedHeight` liefert die Dammoberfläche an jedem Punkt (Krone, Böschung, Bahnhofsfüllung, Gelände). Signale stehen auf Sockeln bis 15 cm darüber, Antriebe, Laternen und Grenzzeichen folgen der Oberfläche. Die Längstrasse des Drahtzugs liegt 3,6 m neben der Gleisachse und damit am Dammfuß; Seile werden in Abschnitten von höchstens 0,5 m auf die Oberfläche gelegt. Kanäle und Querungen bestehen aus Stücken von höchstens 0,4 m, deren Eckpunkte einzeln der Oberfläche folgen; die Deckel liegen knapp über dem Schotter, die Seile laufen in der Querung darunter.
 - Zwischen Bahnhofsgleisen werden Lücken bis 12 m auf Planumshöhe mit Sand gefüllt; vor dem Bahnhof verjüngt sich die Krone über 12 m vom Sandplanum zur Schotterkrone, eine ausblendende Sandschicht überdeckt den Übergang.
 - Schwellen werden sparsam gebaut (Oberseite, sichtbare Flanken, Unterlagsplatten); neben Doppelschwellen folgt die nächste Schwelle in voller Teilung.
+
+### Dachanschlüsse der Abteilwagen
+
+Stirnwandfüllungen und Oberlichtabschlüsse liegen 18 mm unter der Dachkurve. Ihre Teilung unterscheidet sich quer zum Wagen von der Dachhaut; der Abstand verhindert durchstoßende farbige Kanten zwischen den Dachfacetten. Der gemeinsame Baukasten verwendet diesen Anschluss bei allen fünf Lackierungen. Wagenmaße, Öffnungen und Anker bleiben erhalten.

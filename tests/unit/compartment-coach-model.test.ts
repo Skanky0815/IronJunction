@@ -90,7 +90,36 @@ it('fills both end walls up to the existing barrel roof', () => {
     const shapes = parts.find((p) => p.id === `coach:body-end:${end}`)!.shapes;
     const caps = shapes.flatMap((s) => (s.kind === 'surface' ? s.points : []));
     expect(caps.length).toBeGreaterThan(0);
-    expect(Math.max(...caps.map((p) => p.z))).toBeCloseTo(3.64);
-    expect(Math.min(...caps.map((p) => p.z))).toBeCloseTo(3.36);
+    expect(Math.max(...caps.map((p) => p.z))).toBeCloseTo(3.622);
+    expect(Math.min(...caps.map((p) => p.z))).toBeCloseTo(3.342);
   }
 });
+
+it.each(['ab3', 'b3', 'bc3', 'c3', 'd3'] as const)(
+  'keeps %s body and clerestory end caps below the faceted roof',
+  (variant) => {
+    const parts = placedCoachParts(variant);
+    for (const id of [
+      'coach:body-end:rear',
+      'coach:body-end:front',
+      'coach:clerestory',
+    ]) {
+      const upper = id === 'coach:clerestory';
+      const half = upper ? 0.57 : 1.52,
+        base = upper ? 3.92 : 3.36,
+        rise = upper ? 0.06 : 0.28;
+      const caps = parts
+        .find((p) => p.id === id)!
+        .shapes.filter((s) => s.kind === 'surface');
+      expect(caps.length).toBeGreaterThan(0);
+      for (const p of caps.flatMap((s) => s.points)) {
+        const sample = (p.y + half) / (half / 6),
+          i = Math.floor(sample),
+          t = sample - i;
+        const at = (n: number) => base + rise * (1 - (-1 + n / 6) ** 2);
+        const top = at(i) * (1 - t) + at(i + 1) * t;
+        expect(p.z).toBeLessThan(top - 0.015);
+      }
+    }
+  },
+);

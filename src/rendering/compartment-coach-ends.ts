@@ -133,6 +133,6 @@ function cabGables(color: number) {
 function endWall(x: number, color: number) {
   return [
     box(x, -1.4, 1.3, 0.08, 2.8, 2.06, color, 'coachPaint'),
-    ...roofEndCap(x, 0.08, 1.4, 3.36, 1.52, 0.28, color),
+    ...roofEndCap(x, 0.08, 1.4, 3.342, 1.52, 0.28, color),
   ];
 }

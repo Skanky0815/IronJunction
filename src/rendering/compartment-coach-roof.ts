@@ -116,7 +116,7 @@ function clerestoryEnds(variant: CoachLivery) {
       x,
       0.06,
       0.51,
-      3.92,
+      3.902,
       0.57,
       0.06,
       coachColor(variant, i === 0 ? 0 : 4),
