@@ -11,6 +11,8 @@ import type {
   TrackGeometry,
 } from '../../shared/types';
 import { offsetSample } from '../../simulation/geometry';
+import { turnoutJunction } from './turnout-junction';
+import { drawJunctionRails, junctionRailGaps } from './turnout-junction-parts';
 import { intersection, outward, TRACK_GAUGE } from '../../simulation/trackwork';
 const HALF = TRACK_GAUGE / 2;
 type Edge = Network['edges'][string];
@@ -135,9 +137,11 @@ export function drawTrackRails(
     for (const offset of [-HALF, HALF])
       drawRail(n, g, e, offset, diamonds, colors, detailedFrogs);
   for (const sw of n.switches) {
+    if (detailedFrogs && turnoutJunction(n, sw)) continue;
     if (detailedFrogs && colors) drawDetailedFrog(n, g, sw, colors);
     else drawFrog(n, g, sw);
   }
+  if (detailedFrogs && colors) drawJunctionRails(n, g, colors);
   if (markers && !detailedFrogs)
     for (const sw of n.switches) drawClearanceMarker(n, g, sw);
   for (const c of n.crossings)
@@ -196,6 +200,7 @@ function switchRailGaps(
   for (const sw of n.switches) {
     const branch = sw.branches.indexOf(e.id);
     if (branch < 0 || slips.has(sw.id)) continue;
+    if (detailedFrogs && turnoutJunction(n, sw)) continue;
     const t = turnoutOf(n, sw),
       forward = e.from === sw.nodeId,
       inner = (branch === 0 ? t.side : -t.side) * HALF * (forward ? 1 : -1);
@@ -235,6 +240,7 @@ export function railGaps(
 ): Gap[] {
   const gaps = [
     ...switchRailGaps(n, e, offset, detailedFrogs),
+    ...(detailedFrogs ? junctionRailGaps(n, e) : []),
     ...slipFootprint(n, e.id).map(([low, high]) => ({ low, high })),
   ];
   for (const pair of diamonds)

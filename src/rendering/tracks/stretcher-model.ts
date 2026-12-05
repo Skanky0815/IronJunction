@@ -1,6 +1,7 @@
 import type { Network, Switch } from '../../shared/types';
 import { outward } from '../../simulation/trackwork';
 import { tongueAttachment } from './tongue-model';
+import { junctionAttachment } from './turnout-junction-parts';
 
 export const STRETCHER_HEIGHT = 0.08;
 export const STRETCHER_EXTENSION = 1.4;
@@ -38,8 +39,8 @@ export function stretcherModel(
 }
 
 function attachment(n: Network, sw: Switch, branch: number, travel: number) {
-  return {
-    ...tongueAttachment(n, sw, branch, travel),
-    z: STRETCHER_HEIGHT,
-  };
+  const p =
+    junctionAttachment(n, sw, branch, travel) ??
+    tongueAttachment(n, sw, branch, travel);
+  return { x: p.x, y: p.y, z: STRETCHER_HEIGHT };
 }

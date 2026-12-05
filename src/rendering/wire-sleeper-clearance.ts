@@ -12,7 +12,7 @@ import {
   slipToWorld,
   slipYaw,
 } from './tracks/slip/slip-map-frame';
-import { slipTimbers } from './tracks/slip/slip-sleepers';
+import { junctionTimbers } from './tracks/slip/junction-model';
 
 export type SleeperFootprint = {
   point: Point;
@@ -24,7 +24,7 @@ export type SleeperFootprint = {
 
 function slipFootprints(n: Network): SleeperFootprint[] {
   return mapSlips(n).flatMap((m) =>
-    slipTimbers(m.model.routes).map((t) => {
+    junctionTimbers(m.model).map((t) => {
       const [low, high] = [m.mirror * t.low, m.mirror * t.high].sort(
         (a, b) => a - b,
       );

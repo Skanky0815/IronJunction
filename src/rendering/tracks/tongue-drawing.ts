@@ -5,6 +5,8 @@ import { stretcherModel } from './stretcher-model';
 import type { StretcherSide } from './stretcher-model';
 import { tongueBranchTravel } from './tongue-motion';
 import { tongueModel } from './tongue-model';
+import { turnoutJunction } from './turnout-junction';
+import { drawJunctionTongues } from './turnout-junction-parts';
 import type { RunningRailColors } from './trackwork';
 
 export function drawStudyTongues(
@@ -13,7 +15,8 @@ export function drawStudyTongues(
   colors: RunningRailColors,
   elapsed: number | null = null,
 ) {
-  for (const sw of n.switches) {
+  drawJunctionTongues(n, g, colors, elapsed);
+  for (const sw of n.switches.filter((x) => !turnoutJunction(n, x))) {
     const models = [0, 1].map((branch) =>
       tongueModel(n, sw, branch, tongueBranchTravel(sw, elapsed, branch)),
     );

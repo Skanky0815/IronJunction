@@ -6,10 +6,9 @@ import { STUDY_RAIL_COLORS } from '../trackwork';
 import { SLIP, routePoint } from './slip-routes';
 import type { RouteId, SlipRoute, SlipVariant } from './slip-routes';
 import type { JunctionModel } from './slip-profiles';
-import { junctionModel } from './junction-model';
-import { dwwTimbers } from './dww-sleepers';
+import { junctionModel, junctionTimbers } from './junction-model';
 import { tongueOutline } from './slip-tongues';
-import { slipSleepers, slipTimbers } from './slip-sleepers';
+import { slipSleepers } from './slip-sleepers';
 import { slipRods } from './slip-rods';
 import { slipEquipment } from './slip-equipment';
 import type { SlipEquipment } from './slip-equipment';
@@ -49,9 +48,6 @@ export function createSlipStudy(
   return root;
 }
 
-const timbersOf = (model: JunctionModel) =>
-  model.variant === 'dww' ? dwwTimbers(model) : slipTimbers(model.routes);
-
 function trackBody(
   model: JunctionModel,
   route: RouteId,
@@ -63,7 +59,7 @@ function trackBody(
     rods = new Graphics(),
     rails = new Graphics(),
     paths = new Graphics();
-  paintAssemblyInOrder(wood, slipSleepers(timbersOf(model)), materials);
+  paintAssemblyInOrder(wood, slipSleepers(junctionTimbers(model)), materials);
   drawRods(
     rods,
     slipRods(model, route).filter((r) => !r.drive),

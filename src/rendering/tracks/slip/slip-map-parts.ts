@@ -10,7 +10,7 @@ import {
 import { compactSleeper } from '../track3d/track3d-sleepers';
 import { mapSlips, slipToWorld, slipYaw } from './slip-map-frame';
 import type { MapSlip } from './slip-map-frame';
-import { slipTimbers } from './slip-sleepers';
+import { junctionTimbers } from './junction-model';
 
 type Colors = { top: number; side: number; material?: MaterialKind };
 const RAIL: Colors = {
@@ -19,14 +19,17 @@ const RAIL: Colors = {
   material: 'platformIron',
 };
 
-function rows(m: MapSlip, outline: Point[], every: number) {
+type ToWorld = (p: Point) => Point;
+const identity: ToWorld = (p) => p;
+
+function rows(toWorld: ToWorld, outline: Point[], every: number) {
   const k = outline.length / 2,
     pick = Array.from({ length: k }, (_, i) => i).filter(
       (i) => i % every === 0 || i === k - 1,
     );
   return pick.map((i) => ({
-    left: slipToWorld(m, outline[i]),
-    right: slipToWorld(m, outline[outline.length - 1 - i]),
+    left: toWorld(outline[i]),
+    right: toWorld(outline[outline.length - 1 - i]),
   }));
 }
 
@@ -61,6 +64,16 @@ function stripFaces(
   ];
 }
 
+export function outlineStrip(
+  outline: Point[],
+  colors = RAIL,
+  depth = RAIL_PROFILE.height,
+  every = 4,
+  toWorld = identity,
+): Surface[] {
+  return stripFaces(rows(toWorld, outline, every), colors, depth);
+}
+
 export function slipStrip(
   m: MapSlip,
   outline: Point[],
@@ -68,7 +81,7 @@ export function slipStrip(
   depth = RAIL_PROFILE.height,
   every = 4,
 ): Surface[] {
-  return stripFaces(rows(m, outline, every), colors, depth);
+  return outlineStrip(outline, colors, depth, every, (p) => slipToWorld(m, p));
 }
 
 function profileParts(m: MapSlip): Part[] {
@@ -80,7 +93,7 @@ function profileParts(m: MapSlip): Part[] {
 }
 
 function sleeperParts(m: MapSlip): Part[] {
-  return slipTimbers(m.model.routes).map((t) => {
+  return junctionTimbers(m.model).map((t) => {
     const at = slipToWorld(m, t.origin),
       flip = (v: number) => m.mirror * v,
       seats = t.seats.map(flip),

@@ -13,6 +13,8 @@ import { polygonPrism, polylinePrism } from './track3d-prism';
 import { compactSleeper } from './track3d-sleepers';
 import { slipSwitchIds } from '../slip/slip-map-frame';
 import { slipRailParts } from '../slip/slip-map-parts';
+import { turnoutJunction } from '../turnout-junction';
+import { junctionRailParts } from '../turnout-junction-parts';
 
 const HALF = TRACK_GAUGE / 2;
 
@@ -42,7 +44,7 @@ function edgeRails(n: Network, e: TrackEdge): Part[] {
 function frogParts(n: Network): Part[] {
   const slips = slipSwitchIds(n);
   return n.switches
-    .filter((sw) => !slips.has(sw.id))
+    .filter((sw) => !slips.has(sw.id) && !turnoutJunction(n, sw))
     .map((sw) => {
       const model = frogModel(n, sw);
       return {
@@ -62,6 +64,7 @@ export function networkRailParts(n: Network): Part[] {
   return [
     ...Object.values(n.edges).flatMap((e) => edgeRails(n, e)),
     ...frogParts(n),
+    ...junctionRailParts(n),
     ...slipRailParts(n),
   ];
 }

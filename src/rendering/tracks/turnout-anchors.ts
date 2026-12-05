@@ -1,4 +1,4 @@
-import { networkMemo } from './track3d/track3d-network-memo';
+import { networkMemo, switchGeometryKey } from './track3d/track3d-network-memo';
 import { sample } from '../../simulation/geometry';
 import { turnoutTrackAnchors } from './turnout-track-anchors';
 import type { Network, Switch } from '../../shared/types';
@@ -37,9 +37,10 @@ function chooseSide(n: Network, sw: Switch): StretcherSide {
 const sides = networkMemo(() => new Map<string, StretcherSide>());
 
 export function turnoutDriveSide(n: Network, sw: Switch): StretcherSide {
-  const known = sides(n);
-  if (!known.has(sw.id)) known.set(sw.id, chooseSide(n, sw));
-  return known.get(sw.id)!;
+  const known = sides(n),
+    key = switchGeometryKey(n, sw);
+  if (!known.has(key)) known.set(key, chooseSide(n, sw));
+  return known.get(key)!;
 }
 
 export function turnoutEquipmentAnchors(
