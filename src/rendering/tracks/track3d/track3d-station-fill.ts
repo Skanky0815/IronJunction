@@ -6,10 +6,10 @@ import { surface } from '../../platform-primitives';
 import { trackBedPlan } from '../track-bed-model';
 import type { BedStrip } from '../track-bed-model';
 import { BALLAST, BED_FILL } from './track3d-profile';
+import { networkMemo } from './track3d-network-memo';
 
 const REACH = 12;
 const STEP = 2;
-const cache = new WeakMap<Network, Point[][]>();
 
 type Track = {
   strip: BedStrip;
@@ -78,17 +78,14 @@ function stripFills(tracks: Track[], own: BedStrip): Point[][] {
   });
 }
 
-export function stationFills(n: Network): Point[][] {
-  const known = cache.get(n);
-  if (known) return known;
+export const stationFills = networkMemo((n: Network): Point[][] => {
   const strips = trackBedPlan(n).filter(
       (s) => s.alpha >= 1 && s.kind === 'sand',
     ),
     tracks = tracksOf(strips),
     fills = strips.flatMap((own) => stripFills(tracks, own));
-  cache.set(n, fills);
   return fills;
-}
+});
 
 const upward = (quad: Point[]) => {
   const area = quad.reduce((sum, p, i) => {
@@ -109,19 +106,31 @@ export function stationFillShapes(n: Network): Surface[] {
   );
 }
 
-const boxes = new WeakMap<Point[][], [number, number, number, number][]>();
+const CELL = 8;
+type Box = [number, number, number, number];
+const indexes = new WeakMap<Point[][], Map<string, number[]>>();
+const cellKey = (x: number, y: number) =>
+  `${Math.floor(x / CELL)}:${Math.floor(y / CELL)}`;
 
-function fillBoxes(fills: Point[][]) {
-  let known = boxes.get(fills);
-  if (!known) {
-    known = fills.map((q) => [
-      Math.min(...q.map((p) => p.x)),
-      Math.min(...q.map((p) => p.y)),
-      Math.max(...q.map((p) => p.x)),
-      Math.max(...q.map((p) => p.y)),
-    ]);
-    boxes.set(fills, known);
-  }
+function boxOf(quad: Point[]): Box {
+  const xs = quad.map((p) => p.x),
+    ys = quad.map((p) => p.y);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+function fillIndex(fills: Point[][]) {
+  let known = indexes.get(fills);
+  if (known) return known;
+  known = new Map();
+  fills.forEach((quad, i) => {
+    const [x0, y0, x1, y1] = boxOf(quad);
+    for (let x = Math.floor(x0 / CELL); x <= Math.floor(x1 / CELL); x++)
+      for (let y = Math.floor(y0 / CELL); y <= Math.floor(y1 / CELL); y++) {
+        const key = `${x}:${y}`;
+        known.set(key, [...(known.get(key) ?? []), i]);
+      }
+  });
+  indexes.set(fills, known);
   return known;
 }
 
@@ -141,9 +150,6 @@ function inQuad(quad: Point[], p: Point) {
 
 export function insideFill(n: Network, p: Point) {
   const fills = stationFills(n),
-    box = fillBoxes(fills);
-  return fills.some((quad, i) => {
-    const [x0, y0, x1, y1] = box[i];
-    return p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && inQuad(quad, p);
-  });
+    candidates = fillIndex(fills).get(cellKey(p.x, p.y)) ?? [];
+  return candidates.some((i) => inQuad(fills[i], p));
 }

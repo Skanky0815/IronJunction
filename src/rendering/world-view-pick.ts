@@ -88,7 +88,17 @@ export function pickVehicle(
 ): Selection {
   const poses = vehiclePoses(s).filter((v) => !v.offstage);
   const hit = (padding: number) =>
-    poses.findLast((v) => vehicleContains(s, v, p, padding));
+    poses
+      .filter((v) => vehicleContains(s, v, p, padding))
+      .reduce<(typeof poses)[number] | undefined>(
+        (best, v) =>
+          best &&
+          Math.hypot(best.x - p.x, best.y - p.y) <
+            Math.hypot(v.x - p.x, v.y - p.y)
+            ? best
+            : v,
+        undefined,
+      );
   const vehicle = hit(0) ?? hit(pad / scale);
   return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;
 }

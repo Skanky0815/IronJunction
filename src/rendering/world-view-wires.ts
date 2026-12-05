@@ -45,13 +45,12 @@ function infrastructure(
   bundles: WireBundle[],
 ) {
   return [
-    ...bundles.flatMap((b, i) =>
-      wireBundleParts(b, i).map((p) =>
-        b.kind === 'open'
-          ? drape(ctx, p)
-          : shearPart(p, (q) => wireLift(ctx, q)),
-      ),
-    ),
+    ...bundles.flatMap((b, i) => {
+      const parts = wireBundleParts(b, i);
+      if (b.kind === 'open') return parts.map((p) => drape(ctx, p));
+      const lift = axisLift(ctx, b);
+      return parts.map((p) => shearPart(p, lift));
+    }),
     ...wireCornerParts(runs).map((p) => drape(ctx, p)),
   ];
 }
@@ -99,6 +98,22 @@ const BURY = 0.03;
 function wireLift(ctx: WorldContext, p: { x: number; y: number }) {
   const h = bedHeight(ctx.network, p);
   return h > BURY ? h - BURY : h;
+}
+
+function axisLift(ctx: WorldContext, b: WireBundle) {
+  const n = Math.max(1, Math.ceil(b.length / 0.4)),
+    dx = Math.cos(b.yaw),
+    dy = Math.sin(b.yaw);
+  const samples = Array.from({ length: n + 1 }, (_, i) => {
+    const d = (b.length * i) / n;
+    return wireLift(ctx, { x: b.a.x + dx * d, y: b.a.y + dy * d });
+  });
+  return (p: { x: number; y: number }) => {
+    const along = (p.x - b.a.x) * dx + (p.y - b.a.y) * dy,
+      t = Math.max(0, Math.min(1, along / b.length)) * n,
+      i = Math.min(n - 1, Math.floor(t));
+    return samples[i] + (samples[i + 1] - samples[i]) * (t - i);
+  };
 }
 
 function densify(strand: Vec3[]) {

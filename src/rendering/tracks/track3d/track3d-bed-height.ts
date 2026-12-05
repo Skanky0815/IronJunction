@@ -4,18 +4,16 @@ import { RAIL_LEVEL } from '../../track-style';
 import { trackBedPlan } from '../track-bed-model';
 import { BALLAST } from './track3d-profile';
 import { insideFill } from './track3d-station-fill';
+import { networkMemo } from './track3d-network-memo';
 
 type Line = {
   points: Point[];
   crest: number;
   box: [number, number, number, number];
 };
-const lines = new WeakMap<Network, Line[]>();
 const REACH = 4;
 
-function bedLines(n: Network): Line[] {
-  const known = lines.get(n);
-  if (known) return known;
+const bedLines = networkMemo((n: Network): Line[] => {
   const built = trackBedPlan(n)
     .filter((s) => s.alpha >= 1)
     .map((s) => {
@@ -36,9 +34,8 @@ function bedLines(n: Network): Line[] {
         ] as Line['box'],
       };
     });
-  lines.set(n, built);
   return built;
-}
+});
 
 function distance(line: Line, p: Point) {
   let best = Infinity;
