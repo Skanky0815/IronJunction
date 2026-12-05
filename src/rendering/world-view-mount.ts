@@ -70,7 +70,7 @@ function startWorld(ctx: WorldContext) {
   const observer = watchResize(element, camera, () => app.resize());
   camera.follow.set(rememberedCamera().follow);
   focusG10Preview(ctx, camera);
-  focusWorkerHouses(camera);
+  focusArtworkPreview(ctx, camera);
   attachPointerInput(ctx, camera);
   app.ticker.remove(app.render, app);
   const frame = createFrameRenderer(ctx, camera, runs);
@@ -251,4 +251,15 @@ function previewZoom(ctx: WorldContext, setup: string, coach: boolean) {
         ? 75
         : 40;
   return Math.min(16, (ctx.element.clientWidth - 35) / width);
+}
+
+function focusArtworkPreview(
+  ctx: WorldContext,
+  camera: ReturnType<typeof createCamera>,
+) {
+  focusWorkerHouses(camera);
+  if (import.meta.env.DEV)
+    void import('../review/promotion').then((m) =>
+      m.mountPromotion(ctx, camera),
+    );
 }

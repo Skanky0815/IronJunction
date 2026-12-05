@@ -1,5 +1,7 @@
 # IronJunction · Rail & Freight
 
+[![Rail & Freight: Personenzug am Bahnhof Falkenried](public/social-preview.png)](https://skanky0815.github.io/IronJunction/)
+
 [![Prüfung und Pages-Deployment auf main](https://github.com/Skanky0815/IronJunction/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/Skanky0815/IronJunction/actions/workflows/pages.yml)
 [![Veröffentlichte Spielversion](https://img.shields.io/github/v/release/Skanky0815/IronJunction?label=Release&color=58b879)](https://github.com/Skanky0815/IronJunction/releases)
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /IronJunction/
+Disallow: /IronJunction/asset-lab.html
+Disallow: /IronJunction/water-crane-review.html
+Sitemap: https://skanky0815.github.io/IronJunction/sitemap.xml

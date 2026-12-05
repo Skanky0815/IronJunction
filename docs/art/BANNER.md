@@ -1,9 +1,11 @@
-# GitHub-Banner
+# GitHub-Banner und Linkvorschau
 
-[PNG öffnen](github-banner.png)
+[PNG öffnen](../../public/social-preview.png)
 
-1000 × 500 Pixel (2:1), als Vorschau oder Banner verwendbar. Die Aufnahme stammt aus dem gemeinsamen Testgleis `asset-lab.html?setup=banner`. „Aufstellung zurücksetzen“ stellt die Vorlage wieder her. Ohne Raster, Anker und Auswahlmarkierung den Bildbereich aufnehmen; die separate Aufstellung verändert keine Spielstände.
+1200 × 630 Pixel. Die Szene verwendet den normalen GPU-Kartenrenderer mit Gelände, Gleisen, Bahnhof, T11-Personenzug und vorhandenen Gebäuden, Bäumen, Güterwagen, Formsignal und Wasserkran. Es wurden keine neuen Bildassets erzeugt. Die zusätzliche Beschriftung verwendet Systemschriften.
 
-Verwendet werden ausschließlich vorhandene Assets: T3, G-Wagen, offener Kohlewagen, Wasserkran, Bekohlung, Stellwerk, Eiche, Linde und Fichte. Gleis und Boden stammen aus denselben Spielrenderern. Titel und Unterzeile sind Systemschrift; es wurden keine neuen Fahrzeug-, Gebäude- oder Baumgrafiken erzeugt.
+Lokale Reproduktion: `/?aufstellung=t11&fahrplan=aus&banner=1`. Der ausschließlich im Dev-Modus verfügbare Bannerparameter setzt die Kamera, blendet Bedienflächen aus und ergänzt dekorative vorhandene Modelle. Die Simulation bleibt pausiert; die Inszenierung ändert weder Spielstände noch Betriebsfreigaben. Der Wasserkran und das zusätzliche Signal sind reine Kulisse für das Bild. Die Quelle der exportierten Szene liegt in `src/review/promotion.ts`.
 
-Der Banner ist eine zusammengestellte Grafikszene. Er zeigt keinen betriebsfähigen Gleisplan und keine gleichzeitige Versorgung aller Fahrzeuge.
+Die PNG-Datei unter `public/` wird als Open-Graph- und Twitter-Vorschaubild verwendet. README und GitHub-Social-Preview können dasselbe Motiv verwenden. GitHub übernimmt das Social-Preview-Bild nicht automatisch aus dem Repository; der Upload erfolgt separat in den Repository-Einstellungen nach Grafikabnahme.
+
+Die lokale Vorschau muss vor Veröffentlichung ausdrücklich abgenommen werden. Der frühere Lab-Banner bleibt als ältere Testaufstellung verfügbar.

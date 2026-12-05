@@ -1,4 +1,11 @@
 :root {
+  --legal-paper: #f3efe4;
+  --legal-ink: #233b34;
+  --legal-border: #c9c6b8;
+  --legal-link: #23594b;
+  --promotion-ink: #fff4db;
+  --promotion-shade: #132b24;
+
   --white: #ffffff;
   --surface-1: #f8f7f1;
   --surface-2: #f4f4eb;

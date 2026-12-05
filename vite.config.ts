@@ -12,12 +12,16 @@ export default defineConfig({
       input: e2e
         ? {
             index: 'index.html',
+            impressum: 'impressum.html',
+            datenschutz: 'datenschutz.html',
             review: 'water-crane-review.html',
             lab: 'asset-lab.html',
             scenarios: 'tests/helpers/scenarios.ts',
           }
         : {
             index: 'index.html',
+            impressum: 'impressum.html',
+            datenschutz: 'datenschutz.html',
             review: 'water-crane-review.html',
             lab: 'asset-lab.html',
           },

@@ -1,6 +1,11 @@
 const KEY = 'ironjunction.handbookOnStart';
 
 export function handbookOnStart() {
+  if (
+    import.meta.env.DEV &&
+    new URLSearchParams(location.search).get('banner') === '1'
+  )
+    return false;
   try {
     return window.localStorage.getItem(KEY) !== 'false';
   } catch {

@@ -1,0 +1,61 @@
+@import './styles/tokens.css';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--legal-paper);
+  color: var(--legal-ink);
+  font:
+    17px/1.7 system-ui,
+    sans-serif;
+}
+header,
+main,
+footer {
+  max-width: 860px;
+  padding: 28px;
+  margin: auto;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--legal-border);
+}
+nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+a {
+  color: var(--legal-link);
+  text-underline-offset: 4px;
+}
+header > a {
+  font:
+    bold 23px Georgia,
+    serif;
+}
+h1 {
+  font:
+    48px Georgia,
+    serif;
+}
+h2 {
+  font:
+    27px Georgia,
+    serif;
+  margin-top: 40px;
+}
+address {
+  font-style: normal;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+footer {
+  border-top: 1px solid var(--legal-border);
+}

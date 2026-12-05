@@ -17,3 +17,72 @@
 @import './styles/coach-families.css';
 @import './styles/handbook.css';
 @import './styles/overlays.css';
+
+.legal-links {
+  position: fixed;
+  bottom: 4px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  padding: 3px 9px;
+  background: var(--surface-1);
+  border-radius: 4px;
+  font-size: 11px;
+}
+.legal-links a {
+  color: var(--ink);
+}
+
+.promotion .topbar,
+.promotion .inspector,
+.promotion .legal-links,
+.promotion .map-badge,
+.promotion .follow-control,
+.promotion .map-legend,
+.promotion .map-help,
+.promotion .building-nameplates,
+.promotion .track-nameplates {
+  display: none;
+}
+.promotion .app-shell {
+  width: 1200px;
+  height: 630px;
+  min-height: 630px;
+}
+.promotion-export,
+.promotion-download {
+  position: fixed;
+  top: 650px;
+  left: 20px;
+  padding: 8px;
+  background: var(--surface-1);
+}
+
+.promotion .zoom-controls,
+.promotion .map-instruction {
+  display: none;
+}
+
+.promotion-title {
+  position: absolute;
+  top: 430px;
+  left: 0;
+  width: 1200px;
+  height: 200px;
+  padding: 90px 38px 20px;
+  color: var(--promotion-ink);
+  background: linear-gradient(transparent, var(--promotion-shade));
+  pointer-events: none;
+}
+.promotion-title strong {
+  display: block;
+  font:
+    bold 43px Georgia,
+    serif;
+}
+.promotion-title span {
+  display: block;
+  margin-top: 15px;
+  font: 21px system-ui;
+}
