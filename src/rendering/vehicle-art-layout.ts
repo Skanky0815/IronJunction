@@ -1,3 +1,4 @@
+import { isSmlVehicle, containsSml } from './sml-vehicle';
 import { isT11Vehicle, containsT11Vehicle } from './t11-vehicle';
 import { isT3Vehicle, containsT3Vehicle } from './t3-vehicle';
 import { isPw3Vehicle, containsPw3Vehicle } from './pw3-vehicle';
@@ -221,6 +222,7 @@ export function containsVehicleArtwork(
   if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
   if (isCompartmentCoach(vehicle))
     return containsCompartmentCoach(pose, point, padding, vehicle.length);
+  if (isSmlVehicle(vehicle)) return containsSml(vehicle, pose, point, padding);
   if (isG10Vehicle(vehicle))
     return containsG10Vehicle(vehicle, pose, point, padding);
   if (isOmkVehicle(vehicle))
@@ -317,6 +319,7 @@ function isModularWagon(vehicle: Vehicle) {
   return (
     isT11Vehicle(vehicle) ||
     isT3Vehicle(vehicle) ||
+    isSmlVehicle(vehicle) ||
     isG10Vehicle(vehicle) ||
     isOmkVehicle(vehicle) ||
     isCompartmentCoach(vehicle) ||

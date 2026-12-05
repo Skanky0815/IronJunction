@@ -1,3 +1,4 @@
+import { smlGameSetup } from '../../src/review/sml-game-setup';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { omkGameSetup } from '../../src/review/omk-game-setup';
@@ -38,6 +39,7 @@ function gravelSetup() {
 }
 
 export const scenarios = {
+  smlOnTrack: smlGameSetup,
   pw3OnTrack: () => compartmentCoachGameSetup(),
   pw3InCurve: () => compartmentCoachGameSetup(true),
   compartmentCoaches: () => compartmentCoachGameSetup(),

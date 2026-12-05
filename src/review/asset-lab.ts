@@ -1,3 +1,4 @@
+import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
 import { t11Setup, t11Zoom, describeT11 } from './asset-lab-t11';
 import { t3Setup, t3Zoom, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
@@ -52,6 +53,7 @@ async function start() {
   describePw3();
   describeT3();
   describeT11();
+  describeSml();
   const host = document.querySelector<HTMLDivElement>('#viewport')!,
     app = new Application();
   await app.init({
@@ -105,6 +107,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (smlSetup()) return smlZoom();
   if (t11Setup()) return t11Zoom();
   if (t3Setup()) return t3Zoom();
   if (pw3Setup()) return pw3Zoom();
@@ -132,6 +135,7 @@ function labZoom() {
 }
 function initialSnap() {
   return ![
+    smlSetup,
     t11Setup,
     t3Setup,
     pw3Setup,

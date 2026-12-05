@@ -1,3 +1,4 @@
+import { drawLabG10End } from './asset-lab-g10-end';
 import { labWagonDepth } from './asset-lab-wagon-depth';
 import { g10PreviewMotion } from './asset-lab-g10-preview';
 import { updateG10Motion } from '../rendering/g10-animation';
@@ -11,6 +12,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 
 export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
+  if (asset.kind.startsWith('g10-end:')) return drawLabG10End(view, asset);
   if (restoreNature(view, asset)) {
     updateG10Motion(
       view.hits.get(asset.id)!.children[1] as Container,
@@ -18,6 +20,15 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
     );
     return;
   }
+  const car = g10LabCar(view, asset);
+  car.label = `vehicle:${asset.kind}:model`;
+  car.position.set(asset.x, asset.y);
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  updateG10Motion(car.children[1] as Container, g10PreviewMotion(asset, state));
+  retainNature(view, asset, car);
+}
+function g10LabCar(view: LabView, asset: LabAsset) {
   const car = new Container();
   const side = asset.kind.startsWith('g10-side:');
   const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
@@ -31,12 +42,7 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
       labWagonDepth(asset.kind),
     ),
   );
-  car.label = `vehicle:${asset.kind}:model`;
-  car.position.set(asset.x, asset.y);
-  view.cars.addChild(car);
-  view.hits.set(asset.id, car);
-  updateG10Motion(car.children[1] as Container, g10PreviewMotion(asset, state));
-  retainNature(view, asset, car);
+  return car;
 }
 export function comparisonTrack(angle: number, side: boolean, halfLength = 6) {
   const g = new Graphics();

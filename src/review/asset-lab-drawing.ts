@@ -1,3 +1,4 @@
+import { drawLabSml } from './asset-lab-sml';
 import { drawLabT11 } from './asset-lab-t11';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
 import { drawLabT3 } from './asset-lab-t3';
@@ -379,7 +380,9 @@ function projectedObject(a: LabAsset) {
 }
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawDepthLegacy(view, a)) return true;
-  if (definition(a.kind).object?.type === 't11') drawLabT11(view, a, state);
+  if (definition(a.kind).object?.type === 'sml') drawLabSml(view, a, state);
+  else if (definition(a.kind).object?.type === 't11')
+    drawLabT11(view, a, state);
   else if (definition(a.kind).object?.type === 't3') drawLabT3(view, a, state);
   else if (definition(a.kind).object?.type === 'pw3')
     drawLabPw3(view, a, state);

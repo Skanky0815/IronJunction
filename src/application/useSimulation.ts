@@ -77,6 +77,8 @@ function loadPreview(
 }
 
 function gamePreview(setup: string | null) {
+  if (setup === 'sml')
+    return import('../review/sml-game-setup').then((m) => m.smlGameSetup());
   if (['t11', 't11-kurve'].includes(setup ?? ''))
     return import('../review/t11-game-setup').then((m) =>
       m.t11GameSetup(setup === 't11-kurve'),

@@ -155,6 +155,7 @@ function isVehiclePreview(setup: string) {
     't11',
     't11-kurve',
     'g10',
+    'sml',
     'omk',
     'omk-kurve',
     'abteilwagen',

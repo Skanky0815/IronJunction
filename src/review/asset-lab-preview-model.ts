@@ -1,3 +1,4 @@
+import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
 import { t3PreviewSpec } from './asset-lab-t3-preview';
 import { pw3PreviewSpec } from './asset-lab-pw3-preview';
@@ -64,6 +65,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'sml') return smlPreviewSpec();
   if (object?.type === 't11') return t11PreviewSpec(object.variant);
   if (object?.type === 't3') return t3PreviewSpec(object.variant);
   if (object?.type === 'pw3') return pw3PreviewSpec();

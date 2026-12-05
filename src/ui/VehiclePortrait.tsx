@@ -1,3 +1,5 @@
+import { SmlPortrait } from './SmlPortrait';
+import { isSmlVehicle, smlLoad } from '../rendering/sml-vehicle';
 import { T11Portrait } from './T11Portrait';
 import { isT11Vehicle } from '../rendering/t11-vehicle';
 import { T3Portrait } from './T3Portrait';
@@ -97,6 +99,7 @@ function PortraitImage({
   failedSource,
   onError,
 }: PortraitImageProps) {
+  if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
   return isT3Vehicle(vehicle) ? (
     <T3Portrait />
@@ -110,7 +113,22 @@ function PortraitImage({
     />
   ) : isG10Vehicle(vehicle) ? (
     <G10Portrait cab={vehicle.brakeCab ?? false} />
-  ) : src && failedSource !== src ? (
+  ) : (
+    <FallbackPortrait
+      vehicle={vehicle}
+      src={src}
+      failedSource={failedSource}
+      onError={onError}
+    />
+  );
+}
+function FallbackPortrait({
+  vehicle,
+  src,
+  failedSource,
+  onError,
+}: PortraitImageProps) {
+  return src && failedSource !== src ? (
     <img
       className="vehicle-side-image"
       src={src}
@@ -119,6 +137,15 @@ function PortraitImage({
     />
   ) : (
     <Drawing vehicle={vehicle} />
+  );
+}
+
+function smlPortrait(vehicle: PortraitVehicle) {
+  return (
+    <SmlPortrait
+      cab={vehicle.brakeCab ?? false}
+      load={smlLoad({ load: vehicle.load ?? 0, cargo: vehicle.cargo ?? '' })}
+    />
   );
 }
 

@@ -1,3 +1,5 @@
+import { createWorldSml } from './world-view-sml';
+import { isSmlVehicle } from './sml-vehicle';
 import type { GameState } from '../shared/types';
 import { createWorldT11 } from './world-view-t11';
 import { isT11Vehicle } from './t11-vehicle';
@@ -15,11 +17,12 @@ import type { MaterialPalette } from './coal-materials';
 export function createWorldWagons(materials: MaterialPalette) {
   const g10 = createWorldG10(materials),
     omk = createWorldOmk(materials),
+    sml = createWorldSml(materials),
     coach = createWorldCompartmentCoaches(materials),
     pw3 = createWorldPw3(materials),
     t3 = createWorldT3(materials),
     t11 = createWorldT11(materials);
-  const models = wagonModels(t11, t3, pw3, coach, omk);
+  const models = wagonModels(t11, t3, pw3, coach, omk, sml);
   return {
     place: ((pool, v, selected, pose) =>
       (models.find(([matches]) => matches(v))?.[1] ?? g10).place(
@@ -30,7 +33,7 @@ export function createWorldWagons(materials: MaterialPalette) {
       )) as typeof g10.place,
     update: ((s, seconds) =>
       updateModels(
-        [g10, omk, pw3, t3, coach, t11],
+        [g10, omk, pw3, t3, coach, t11, sml],
         s,
         seconds,
       )) as typeof g10.update,
@@ -43,6 +46,7 @@ function wagonModels(
   pw3: ReturnType<typeof createWorldPw3>,
   coach: ReturnType<typeof createWorldCompartmentCoaches>,
   omk: ReturnType<typeof createWorldOmk>,
+  sml: ReturnType<typeof createWorldSml>,
 ) {
   return [
     [isT11Vehicle, t11],
@@ -50,6 +54,7 @@ function wagonModels(
     [isPw3Vehicle, pw3],
     [isCompartmentCoach, coach],
     [isOmkVehicle, omk],
+    [isSmlVehicle, sml],
   ] as const;
 }
 

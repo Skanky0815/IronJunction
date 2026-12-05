@@ -1,3 +1,6 @@
+import { smlAnchors } from './sml-anchors';
+import { isSmlVehicle } from './sml-vehicle';
+import { placedSmlParts } from './sml-model';
 import type { Vehicle } from '../shared/types';
 import { point, assemblyAnchor } from './modular/assembly';
 import type { Vec3, PlacedPart } from './modular/assembly';
@@ -28,13 +31,16 @@ export function vehicleTailAnchors(
   const key = `${v.model}/${v.length}/${v.brakeCab}/${end}`;
   let anchors = cache.get(key);
   if (!anchors) {
-    anchors = modelAnchors(v, end) ?? provisionalAnchors(v, end);
+    anchors = isSmlVehicle(v)
+      ? smlTailAnchors(v, end)
+      : (modelAnchors(v, end) ?? provisionalAnchors(v, end));
     cache.set(key, anchors);
   }
   return anchors;
 }
 
 export function vehicleTailModelParts(v: Vehicle): PlacedPart[] | null {
+  if (isSmlVehicle(v)) return placedSmlParts(v.brakeCab, 'empty');
   if (isG10Vehicle(v)) return placedG10Parts(v.brakeCab ? 'closed' : 'plain');
   if (isOmkVehicle(v)) return placedOmkParts(v.brakeCab ? 'cab' : 'platform');
   if (isPw3Vehicle(v)) return placedPw3Parts();
@@ -83,5 +89,15 @@ function provisionalAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
     ),
     disc: point(end * (v.length / 2 - BUFFER_LENGTH), -end * 0.875, 1.04),
     evidence: 'provisional',
+  };
+}
+
+function smlTailAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
+  const anchors = smlAnchors(v.brakeCab);
+  const buffer = anchors[`buffer:${end}:${-end}`];
+  return {
+    upper: [-1, 1].map((side) => anchors[`tail:${end}:${side}`]),
+    disc: point(buffer.x - end * BUFFER_LENGTH, buffer.y, buffer.z),
+    evidence: 'model',
   };
 }

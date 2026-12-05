@@ -1,3 +1,4 @@
+import { isSmlVehicle } from './sml-vehicle';
 import { isT11Vehicle } from './t11-vehicle';
 import { drawT11Lamps } from './t11-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
@@ -195,6 +196,7 @@ function placeModel(
   if (
     isT11Vehicle(v) ||
     isT3Vehicle(v) ||
+    isSmlVehicle(v) ||
     isG10Vehicle(v) ||
     isOmkVehicle(v) ||
     isCompartmentCoach(v) ||

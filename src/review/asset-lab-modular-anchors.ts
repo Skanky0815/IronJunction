@@ -1,3 +1,4 @@
+import { drawSmlAnchors } from './asset-lab-sml-anchors';
 import { drawT11Anchors } from './asset-lab-t11-anchors';
 import { drawT3Anchors } from './asset-lab-t3-anchors';
 import { drawPw3Anchors } from './asset-lab-pw3-anchors';
@@ -9,6 +10,7 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
 const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
+  sml: drawSmlAnchors,
   t11: drawT11Anchors,
   t3: drawT3Anchors,
   pw3: drawPw3Anchors,

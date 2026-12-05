@@ -1,3 +1,4 @@
+import { g10EndCatalogue } from './asset-lab-g10-end';
 import { depthCatalogue } from './asset-lab-wagon-depth';
 import { wagonFrameLength } from '../rendering/goods-wagon-frame';
 import { G10_VARIANTS, g10HasCab } from '../rendering/g10-model';
@@ -28,14 +29,17 @@ export const g10Zoom = () =>
     ),
   );
 export function g10Catalogue(): Record<string, Definition> {
-  return depthCatalogue(
-    Object.fromEntries(
-      Object.entries(G10_VARIANTS).flatMap(([variant, label]) => [
-        definitionFor(variant, label, false),
-        definitionFor(variant, label, true),
-      ]),
+  return {
+    ...g10EndCatalogue(),
+    ...depthCatalogue(
+      Object.fromEntries(
+        Object.entries(G10_VARIANTS).flatMap(([variant, label]) => [
+          definitionFor(variant, label, false),
+          definitionFor(variant, label, true),
+        ]),
+      ),
     ),
-  );
+  };
 }
 function definitionFor(
   variant: string,
@@ -53,7 +57,7 @@ function definitionFor(
     },
   ];
 }
-function prototypeVehicle(brakeCab: boolean) {
+export function prototypeVehicle(brakeCab: boolean) {
   const c = wagonClasses.find((c) => c.mark === 'G')!;
   return {
     ...wagonVehicle(
