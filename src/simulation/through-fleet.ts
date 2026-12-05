@@ -30,6 +30,7 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     owner: 'Militärverwaltung',
     serial: 71400,
     cars: [
+      { mark: 'Pwg', cargo: 'Leer', load: 0 },
       { mark: 'CC', ...reisende(6) },
       { mark: 'G', cargo: 'Truppen', load: 4 },
       { mark: 'G', cargo: 'Truppen', load: 4 },
@@ -37,7 +38,6 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'G', cargo: 'Pferde', load: 5 },
       { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
       { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
-      { mark: 'Pwg', cargo: 'Leer', load: 0 },
     ],
   },
   goods: {
@@ -45,6 +45,7 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     owner: 'Durchgangsgüterverkehr',
     serial: 61300,
     cars: [
+      { mark: 'Pwg', cargo: 'Leer', load: 0 },
       { mark: 'G', cargo: 'Stückgut', load: 10 },
       { mark: 'G', cargo: 'Stückgut', load: 8 },
       { mark: 'Ommk', cargo: 'Kohle', load: 20 },
@@ -52,7 +53,6 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'Omk', cargo: 'Schotter', load: 15 },
       { mark: 'V', cargo: 'Vieh', load: 6 },
       { mark: 'Kr', cargo: 'Kalk', load: 12 },
-      { mark: 'Pwg', cargo: 'Leer', load: 0 },
     ],
   },
 };
@@ -71,6 +71,7 @@ function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
   });
   return {
     ...v,
+    facing: car.mark === 'Pwg' ? -1 : v.facing,
     cargo: car.cargo,
     load: car.load,
     capacity: Math.max(v.capacity, car.load),

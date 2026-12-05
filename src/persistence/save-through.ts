@@ -1,3 +1,4 @@
+import { wagonClass } from '../simulation/wagon-classes';
 import type {
   Consist,
   GameState,
@@ -77,6 +78,7 @@ function invalidTrain(
 ) {
   return (
     !c ||
+    (service !== 'express' && invalidPackWagon(s, c)) ||
     t.consistId !== THROUGH_CONSISTS[service] ||
     !locomotiveAllowed(
       s.vehicles[t.locomotiveId],
@@ -126,4 +128,11 @@ export function validateThrough(s: GameState) {
     if (t.phase === 'overtaking' && outsideSiding(s, c!, t.siding!))
       throw Error('Überholung außerhalb des Überholgleises.');
   }
+}
+
+function invalidPackWagon(s: GameState, c: Consist) {
+  const wagon = s.vehicles[c.vehicleIds[1]];
+  return (
+    !wagon || wagonClass(wagon.model)?.key !== 'pwg' || wagon.facing !== -1
+  );
 }

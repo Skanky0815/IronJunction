@@ -81,9 +81,9 @@ export const serviceLines = {
     owner: 'Durchgangsgüterverkehr',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',
     locomotive: {
-      id: 'g10-01',
-      model: 'Preußische G 10',
-      number: 'K.P.E.V. G 10 · 5401',
+      id: 'g8-02',
+      model: 'Preußische G 8.1',
+      number: 'K.P.E.V. G 8.1 · 5160',
     },
   },
   special: {

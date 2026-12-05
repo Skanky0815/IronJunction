@@ -7,7 +7,7 @@ import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { createPw } from './pw-drawing';
 import { updatePwMotion, orientPwMotion } from './pw-motion';
-import { pwBounds } from './pw-vehicle';
+import { pwBounds, pwVehicleMark } from './pw-vehicle';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
 export function createWorldPw(materials: MaterialPalette) {
@@ -30,7 +30,9 @@ function placePw(
 ) {
   const gpu = gpuActive(),
     angle = gpu ? 0 : pose.angle;
-  const object = pool.take(v.id, 'pw:' + angle, () => build(materials, angle));
+  const object = pool.take(v.id, 'pw:' + v.model + ':' + angle, () =>
+    build(materials, angle, pwVehicleMark(v)),
+  );
   object.position.set(pose.x, pose.y);
   if (gpu)
     turnObject(object, pose.angle, { label: 'pw-selection', draw: selection });
@@ -38,8 +40,8 @@ function placePw(
   object.getChildByLabel('pw-selection')!.visible = selected;
   updatePwMotion(object, { door: 0, loaded: v.load > 0 });
 }
-function build(materials: MaterialPalette, angle: number) {
-  const object = createPw(materials, angle);
+function build(materials: MaterialPalette, angle: number, mark: string) {
+  const object = createPw(materials, angle, false, 0, false, mark);
   object.addChild(selection(angle));
   return object;
 }

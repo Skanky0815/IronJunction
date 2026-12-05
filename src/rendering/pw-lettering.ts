@@ -10,11 +10,11 @@ export function addPwLettering(
   object: Container,
   angle: number,
   sideView: boolean,
-  face: number,
+  side: number,
+  mark = 'Pw',
 ) {
-  const side = face;
   if (!gpuActive() && side !== (Math.cos(angle) >= 0 ? 1 : -1)) return;
-  const text = pwText();
+  const text = pwText(mark);
   text.anchor.set(0.5, 1);
   object.addChild(text);
   const local = point(0.1, wagonDepthY(side * 1.52, WAGON_ART_DEPTH), 1.95),
@@ -37,9 +37,9 @@ export function addPwLettering(
   }
 }
 
-function pwText() {
+function pwText(mark: string) {
   return new Text({
-    text: 'K.P.E.V.\nHalle 4095\nPw',
+    text: 'K.P.E.V.\nHalle 4095\n' + mark,
     resolution: 2,
     style: {
       fontFamily: 'Arial',

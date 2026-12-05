@@ -15,6 +15,7 @@ export function createPw(
   side = false,
   door = 0,
   loaded = false,
+  mark = 'Pw',
 ) {
   const object = new Container({ label: 'vehicle:pw:model' });
   const palette = {
@@ -22,7 +23,7 @@ export function createPw(
     coachPaint: materials.timber ?? materials.sawmillBoard,
     pw3Roof: materials.roofingFelt ?? materials.stone,
   };
-  const layers = pwLayers(placedPwParts(angle), palette, angle, side);
+  const layers = pwLayers(placedPwParts(angle), palette, angle, side, mark);
   const { empty, cargo, body, doors } = layers,
     gpu = gpuActive() && !side;
   if (gpu) object.addChild(empty, cargo, ...doors);
@@ -39,6 +40,7 @@ function pwLayers(
   palette: MaterialPalette,
   angle: number,
   side: boolean,
+  mark: string,
 ) {
   const fixed = parts.filter((p) => !p.id.includes('sliding-door:'));
   const gpu = gpuActive() && !side;
@@ -57,9 +59,10 @@ function pwLayers(
       side,
       'empty',
     ),
-    body:
-      gpuActive() && !side ? new Container() : coachLayer(fixed, palette, side),
-    doors: [-1, 1].map((s) => pwDoorLayer(parts, palette, angle, side, s)),
+    body: gpu ? new Container() : coachLayer(fixed, palette, side),
+    doors: [-1, 1].map((s) =>
+      pwDoorLayer(parts, palette, angle, side, s, mark),
+    ),
   };
 }
 function pwDoorLayer(
@@ -68,6 +71,7 @@ function pwDoorLayer(
   angle: number,
   sideView: boolean,
   side: number,
+  mark: string,
 ) {
   const door = new Container();
   door.addChild(
@@ -77,6 +81,6 @@ function pwDoorLayer(
       sideView,
     ),
   );
-  addPwLettering(door, angle, sideView, side);
+  addPwLettering(door, angle, sideView, side, mark);
   return door;
 }

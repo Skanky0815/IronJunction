@@ -3,9 +3,10 @@ import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
+import { wagonClass } from '../../src/simulation/wagon-classes';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { requestFreight } from '../../src/simulation/freight';
-import { locate, occupancy } from '../../src/simulation/track';
+import { locate, occupancy, vehiclePoses } from '../../src/simulation/track';
 import { OVERTAKING_TRACKS } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
@@ -29,7 +30,7 @@ function clearWest() {
   return s;
 }
 
-function consist(s: GameState, service: 'express' | 'goods') {
+function consist(s: GameState, service: 'express' | 'goods' | 'special') {
   return s.consists.find((c) => c.id === s[service]!.consistId)!;
 }
 
@@ -81,12 +82,24 @@ describe('Durchfahrende Züge', () => {
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
-  it('lässt den Dg ohne nahenden Schnellzug ebenfalls durchfahren', () => {
+  it('führt die G8.1 und den zur Lok ausgerichteten Pwg bei beiden Durchfahrten', () => {
     const s = clearWest();
     configureThrough(s, 'goods', true, 1800);
-    runUntil(s, (s) => s.goods!.phase === 'passing');
-    expect(s.goods!.siding).toBeNull();
-    runUntil(s, (s) => s.goods!.completedVisits === 1, 40000);
+    const directions = new Set<string>();
+    for (let visit = 1; visit <= 2; visit++) {
+      runUntil(s, (s) => s.goods!.phase === 'passing', 40000);
+      directions.add(s.goods!.direction);
+      expect(s.goods!.siding).toBeNull();
+      assertPackWagon(s);
+      expect(validateSave(structuredClone(s))).toEqual(s);
+      const tampered = structuredClone(s);
+      tampered.vehicles[consist(s, 'goods').vehicleIds[1]].facing = 1;
+      expect(() => validateSave(tampered)).toThrow(
+        'Ungültiger Durchgangsfahrplan.',
+      );
+      runUntil(s, (s) => s.goods!.completedVisits === visit, 40000);
+    }
+    expect([...directions].sort()).toEqual(['eastbound', 'westbound']);
     expect(s.goods!.overtakes).toBe(0);
   });
 
@@ -145,6 +158,7 @@ describe('Durchfahrende Züge', () => {
       configureThrough(s, 'goods', true, 1800);
       configureThrough(s, 'express', true, 1800);
       configureThrough(s, 'special', true, 3600);
+      assertPackWagon(s, 'special');
       const fleet = Object.keys(s.vehicles).length;
       for (let i = 0; i < 3 * 3600 * 20; i++) {
         tick(s);
@@ -176,3 +190,19 @@ describe('Durchfahrende Züge', () => {
     );
   });
 });
+
+function assertPackWagon(s: GameState, service: 'goods' | 'special' = 'goods') {
+  const c = consist(s, service),
+    [locoId, wagonId] = c.vehicleIds;
+  expect(s.vehicles[locoId].model).toBe('Preußische G 8.1');
+  expect(wagonClass(s.vehicles[wagonId].model)?.key).toBe('pwg');
+  expect(s.vehicles[wagonId].facing).toBe(-1);
+  const poses = vehiclePoses(s),
+    loco = poses.find((p) => p.id === locoId)!,
+    wagon = poses.find((p) => p.id === wagonId)!;
+  const dx = loco.x - wagon.x,
+    dy = loco.y - wagon.y;
+  expect(
+    -Math.cos(wagon.angle) * dx - Math.sin(wagon.angle) * dy,
+  ).toBeGreaterThan(0);
+}

@@ -1,7 +1,7 @@
 import { G81Portrait } from './G81Portrait';
 import { isG81Vehicle } from '../rendering/g81-vehicle';
 import { PwPortrait } from './PwPortrait';
-import { isPwVehicle } from '../rendering/pw-vehicle';
+import { isPwVehicle, pwVehicleMark } from '../rendering/pw-vehicle';
 import { SmlPortrait } from './SmlPortrait';
 import { isSmlVehicle, smlLoad } from '../rendering/sml-vehicle';
 import { T11Portrait } from './T11Portrait';
@@ -100,7 +100,8 @@ type PortraitImageProps = {
 function PortraitImage(props: PortraitImageProps) {
   const { vehicle, src, failedSource, onError } = props;
   if (isG81Vehicle(vehicle)) return <G81Portrait />;
-  if (isPwVehicle(vehicle)) return <PwPortrait load={vehicle.load} />;
+  if (isPwVehicle(vehicle))
+    return <PwPortrait load={vehicle.load} mark={pwVehicleMark(vehicle)} />;
   if (isSmlVehicle(vehicle)) return smlPortrait(vehicle);
   if (isT11Vehicle(vehicle)) return <T11Portrait />;
   return isT3Vehicle(vehicle) ? (
