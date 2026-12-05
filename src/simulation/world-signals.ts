@@ -146,20 +146,27 @@ function entrySignals(network: Network): Signal[] {
   ];
 }
 
+const HARP_SIGNAL_OFFSET = 80;
+
+function harpWestDistance(network: Network, edgeId: string) {
+  const start = (id: string) => network.nodes[network.edges[id].from].point.x;
+  return HARP_SIGNAL_OFFSET + start('g3') - start(edgeId);
+}
+
 function harpTrackSignals(network: Network): Signal[] {
   return (['g2', 'g3', 'g4'] as const).flatMap((edgeId, i) => [
     signal(
       `Sp${i + 3}w`,
       `Gleis ${i + 3} · West`,
       'ground',
-      at(edgeId, 80, -1),
+      at(edgeId, harpWestDistance(network, edgeId), -1),
       'Fw',
     ),
     signal(
       `Sp${i + 3}o`,
       `Gleis ${i + 3} · Ost`,
       'ground',
-      at(edgeId, network.edges[edgeId].geometry.length - 80, 1),
+      at(edgeId, network.edges[edgeId].geometry.length - HARP_SIGNAL_OFFSET, 1),
       'Fo',
     ),
   ]);
