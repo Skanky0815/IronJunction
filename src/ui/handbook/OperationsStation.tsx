@@ -89,8 +89,9 @@ export function SaveSection() {
     <Section title="Zeit, Optionen und Spielstände">
       <ul>
         <li>
-          Pause und Tempo 1×–8× stehen oben rechts. Alle Abläufe rechnen in
-          Betriebszeit, in der Pause steht alles still.
+          Pause und Tempo 1×–8× stehen oben rechts. Ein neues Spiel startet
+          pausiert. Alle Abläufe rechnen in Betriebszeit, in der Pause steht
+          alles still.
         </li>
         <li>
           Unter <b>Optionen</b> speicherst und lädst du den Spielstand im

@@ -1,5 +1,5 @@
 import type { MapPick } from '../../rendering/world-view-types';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { handbookOnStart } from './handbook-start';
 import { useHeldShift } from '../keyboard/useHeldShift';
 import type { IndustryId, Selection } from '../../shared/types';
@@ -77,13 +77,25 @@ function useNavigation() {
   };
 }
 
+function useHandbook() {
+  const [handbook, setHandbook] = useState(false),
+    startHandbook = useRef(handbookOnStart());
+  return {
+    handbook,
+    setHandbook,
+    openStartHandbook: () => {
+      if (startHandbook.current) setHandbook(true);
+      startHandbook.current = false;
+    },
+  };
+}
+
 function usePanels() {
   const [optionsOpen, setOptionsOpen] = useState(false),
     [debug, setDebug] = useState(false),
     [mapScale, setMapScale] = useState(100),
     [following, setFollowing] = useState<string | null>(null),
     [toast, setToast] = useState(''),
-    [handbook, setHandbook] = useState(handbookOnStart),
     [catalog, setCatalog] = useState(false),
     [logOpen, setLogOpen] = useState(false);
   return {
@@ -97,8 +109,7 @@ function usePanels() {
     setFollowing,
     toast,
     setToast,
-    handbook,
-    setHandbook,
+    ...useHandbook(),
     catalog,
     setCatalog,
     logOpen,

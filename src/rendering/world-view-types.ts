@@ -37,6 +37,7 @@ export type WorldViewProps = {
   mode: 'select' | 'route' | 'pick';
   debug: boolean;
   onScale: (meters: number) => void;
+  onLoaded?: () => void;
   onFollow?: (vehicleId: string | null) => void;
   onSelect: (s: Selection) => void;
   onCommand: (c: Command) => void;

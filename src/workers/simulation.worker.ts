@@ -4,7 +4,12 @@ import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 import { snapshotGate } from './snapshot-gate';
-let state = createWorld();
+function newGame(fixedTimetable: boolean) {
+  const game = fixedTimetable ? createGame() : createWorld();
+  game.paused = true;
+  return game;
+}
+let state = newGame(false);
 const gate = snapshotGate((requestId) =>
   self.postMessage({
     type: 'snapshot',
@@ -20,8 +25,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   try {
     if (request.type === 'command') applyCommand(state, request.command);
     if (request.type === 'load') state = validateSave(request.state);
-    if (request.type === 'start')
-      state = request.fixedTimetable ? createGame() : createWorld();
+    if (request.type === 'start') state = newGame(request.fixedTimetable);
     publish(requestId);
   } catch (e) {
     self.postMessage({

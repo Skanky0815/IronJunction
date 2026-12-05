@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 
 function click(name: string) {
@@ -9,6 +9,8 @@ function click(name: string) {
 it('offers beginner aids on first start and switches all options and the real interlocking mode', () => {
   window.localStorage.removeItem('ironjunction.handbookOnStart');
   const game = renderShell();
+  expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+  act(() => game.latest.ctx!.ui.panels.openStartHandbook());
   const book = screen.getByRole('dialog', { name: 'Handbuch' });
   const scope = within(book);
   expect(

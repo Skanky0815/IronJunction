@@ -69,7 +69,9 @@ test('the game uses both forms, picks their real head anchors and restores confi
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const map = page.getByTestId('world-map'),
     network = createWorld().network;
   await expect(map).toHaveAttribute(

@@ -4,6 +4,7 @@ function StartList() {
   return (
     <ol>
       <li>
+        Das Spiel startet pausiert; oben rechts setzt du die Simulation fort.
         Die T 3 ist bereits ausgewählt: Rechts im Inspektor siehst du ihren
         Zustand und den Fahrauftrag. Fahrzeuge, Signale, Weichen und Stellwerke
         wählst du direkt auf der Karte aus.

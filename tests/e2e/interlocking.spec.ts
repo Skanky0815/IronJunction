@@ -66,6 +66,9 @@ test('interlocking levers and route switches keep their full height while a trai
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page
+    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
+    .click();
   await ready(page);
   const heights = () =>
     page.evaluate(() => {

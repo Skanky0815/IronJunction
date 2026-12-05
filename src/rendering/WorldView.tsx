@@ -15,6 +15,16 @@ const RENDER_ERROR =
 const afterFirstFrame = (run: () => void) =>
   requestAnimationFrame(() => requestAnimationFrame(run));
 
+function reveal(
+  setLoading: (loading: boolean) => void,
+  props: RefObject<WorldViewProps>,
+) {
+  afterFirstFrame(() => {
+    setLoading(false);
+    props.current.onLoaded?.();
+  });
+}
+
 function useWorldScene(props: WorldViewProps) {
   const [renderError, setRenderError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -34,7 +44,7 @@ function useWorldScene(props: WorldViewProps) {
         if (disposed) return release();
         shown.current();
         shown.current = release;
-        afterFirstFrame(() => setLoading(false));
+        reveal(setLoading, current);
       })
       .catch(() => {
         if (!disposed) setRenderError(RENDER_ERROR);

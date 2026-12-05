@@ -17,7 +17,9 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
     'data-stop-board-count',
     String(markers.length),
   );
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const views = [
     markers.find((m) => m.kind === 'stop')!,
     markers.find((m) => m.kind === 'shuntLimit')!,

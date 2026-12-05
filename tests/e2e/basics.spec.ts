@@ -46,6 +46,11 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   expect(await map.getAttribute('data-camera-scale')).not.toBe(scale);
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  await expect(
+    page.getByText('Simulation pausiert', { exact: false }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
+  await expect(page.getByText('Betrieb läuft', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await expect(
     page.getByText('Simulation pausiert', { exact: false }),
@@ -119,9 +124,9 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
-  await page
-    .getByRole('button', { name: 'Simulation pausieren', exact: true })
-    .click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const camera = await map.getAttribute('data-camera-scale');
   const toggle = async () => {
     await openOptions(page);

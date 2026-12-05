@@ -42,6 +42,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}
+      onLoaded={panels.openStartHandbook}
       onFollow={panels.setFollowing}
       {...mapHandlers(ctx)}
       consistId={ctx.sel.consist?.id}

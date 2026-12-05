@@ -13,7 +13,9 @@ test('the map draws only on change and at most once per second while idle', asyn
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   await page.waitForTimeout(1200);
   const idleStart = await frames(page);
   await page.waitForTimeout(3000);

@@ -35,9 +35,9 @@ test('map lanterns follow real switch commands in both positions', async ({
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page
-    .getByRole('button', { name: 'Simulation pausieren', exact: true })
-    .click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const map = page.getByTestId('world-map');
   await openSwitchW01(page);
   await page
