@@ -20,8 +20,8 @@ export function legacyPlatformWaterService(s: GameState, c: Consist) {
   return pose?.edgeId === 'g1' && Math.abs(pose.distance - 300) <= 6;
 }
 function atDepotWaterCrane(s: GameState, c: Consist) {
-  const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
-  return !!waterCraneConnection(s, c.vehicleIds[0], site);
+  const site = waterCraneSites(s.network).find((site) => site.id === 'depot');
+  return !!site && !!waterCraneConnection(s, c.vehicleIds[0], site);
 }
 export function inDepot(s: GameState, c: Consist) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
@@ -64,7 +64,8 @@ export function canService(
 }
 
 function coalServiceReason(s: GameState, c: Consist, continuing: boolean) {
-  if (!coalCraneConnection(s, c.vehicleIds[0], coalCraneSites(s.network)[0]))
+  const [site] = coalCraneSites(s.network);
+  if (!site || !coalCraneConnection(s, c.vehicleIds[0], site))
     return 'Lok passend am Bekohlungskran abstellen.';
   if (continuing) return null;
   if (stock(s, 'bw', 'Kohle') <= 1e-7)

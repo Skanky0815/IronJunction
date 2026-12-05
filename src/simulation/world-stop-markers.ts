@@ -103,7 +103,11 @@ function lineLimits(network: Network): StopMarker[] {
   ];
 }
 
-function bufferStop(network: Network, id: string, name: string): StopMarker {
+export function bufferStop(
+  network: Network,
+  id: string,
+  name: string,
+): StopMarker {
   const edge = network.edges[id],
     deadEnd = Object.values(network.edges).some(
       (e) => e.id !== id && (e.from === edge.to || e.to === edge.to),

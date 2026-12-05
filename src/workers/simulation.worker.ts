@@ -4,6 +4,7 @@ import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 import { snapshotGate } from './snapshot-gate';
+import { buildTestLevel } from '../test-levels/levels';
 function newGame(fixedTimetable: boolean) {
   const game = fixedTimetable ? createGame() : createWorld();
   game.paused = true;
@@ -18,6 +19,10 @@ const gate = snapshotGate((requestId) =>
   } satisfies WorkerResponse),
 );
 const publish = (requestId?: number) => gate.publish(requestId);
+function startState(request: Extract<WorkerRequest, { type: 'start' }>) {
+  if (__TEST_LEVELS__ && request.level) return buildTestLevel(request.level);
+  return newGame(request.fixedTimetable);
+}
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
   if (request.type === 'ack') return gate.acknowledge();
@@ -25,7 +30,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   try {
     if (request.type === 'command') applyCommand(state, request.command);
     if (request.type === 'load') state = validateSave(request.state);
-    if (request.type === 'start') state = newGame(request.fixedTimetable);
+    if (request.type === 'start') state = startState(request);
     publish(requestId);
   } catch (e) {
     self.postMessage({
@@ -40,4 +45,3 @@ setInterval(() => {
   for (let i = 0; i < state.speed; i++) tick(state, FIXED_DT);
   publish();
 }, FIXED_DT * 1000);
-publish();

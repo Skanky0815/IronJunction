@@ -7,6 +7,7 @@ import { hoverHandSwitch } from './world-view-hand-switch-pointer';
 import { hoverWaterCrane } from './world-view-crane-pointer';
 import { hoverCoaling } from './world-view-coal-pointer';
 import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
+import { falkenriedFacilities } from './world-view-level';
 
 export function resetPointer(ctx: WorldContext) {
   ctx.app.canvas.title = '';
@@ -23,13 +24,15 @@ export function hoverPointer(
   const { scale } = camera.view;
   const p = eventToWorld(camera.view, ctx.element, event);
   const { state, mode } = ctx.props.current;
+  const facilities = falkenriedFacilities();
   if (
     mode !== 'pick' &&
-    (hoverQuarry(ctx, camera, event) ||
+    ((facilities && hoverQuarry(ctx, camera, event)) ||
       hoverCoupler(ctx, camera, event) ||
       hoverHandSwitch(ctx, camera, event) ||
-      hoverWaterCrane(ctx, camera, event) ||
-      hoverCoaling(ctx, camera, event))
+      (facilities &&
+        (hoverWaterCrane(ctx, camera, event) ||
+          hoverCoaling(ctx, camera, event))))
   )
     return;
   if (mode !== 'select') {

@@ -128,8 +128,16 @@ function sawmillPoints(n: Network) {
   ];
 }
 
+const YARDS: [string, (n: Network) => Point[]][] = [
+  ['shed', depotPoints],
+  ['mine', quarryPoints],
+  ['saw', sawmillPoints],
+];
+
 export const yardPlateaus = networkMemo((n: Network): Plateau[] =>
-  [depotPoints(n), quarryPoints(n), sawmillPoints(n)].map(plateau),
+  YARDS.filter(([edgeId]) => n.edges[edgeId]).map(([, points]) =>
+    plateau(points(n)),
+  ),
 );
 
 function edgeDistance(outline: Point[], p: Point) {

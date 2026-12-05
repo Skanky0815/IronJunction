@@ -57,7 +57,6 @@ export const scenarios = {
   personnelCoach: () => personnelGameSetup(true, 'c3'),
   personnelPw3: () => personnelGameSetup(true, 'pw3'),
   g81OnTrack: g81GameSetup,
-  g81InCurve: () => g81GameSetup(true),
   smlOnTrack: smlGameSetup,
   pw3OnTrack: () => compartmentCoachGameSetup(),
   pw3InCurve: () => compartmentCoachGameSetup(true),

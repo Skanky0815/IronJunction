@@ -23,6 +23,7 @@ import {
   seededRandom,
 } from './world-view-setup';
 import { drawStaticLayout } from './world-view-static';
+import { focusTestLevel } from './world-view-level';
 import type {
   NameplateLayers,
   PropsRef,
@@ -85,8 +86,7 @@ function startWorld(ctx: WorldContext) {
   props.current.controls.current = controls;
   const observer = watchResize(element, camera, () => app.resize());
   camera.follow.set(rememberedCamera().follow);
-  focusG10Preview(ctx, camera);
-  focusArtworkPreview(ctx, camera);
+  focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
   attachWorldTicker(ctx, camera, runs);
   return () => {
@@ -113,6 +113,15 @@ function attachWorldTicker(
       frame();
     }),
   );
+}
+
+function focusStart(
+  ctx: WorldContext,
+  camera: ReturnType<typeof createCamera>,
+) {
+  if (focusTestLevel(ctx, camera)) return;
+  focusG10Preview(ctx, camera);
+  focusArtworkPreview(ctx, camera);
 }
 
 export function layoutKey(network: Network) {

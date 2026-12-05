@@ -13,9 +13,10 @@ import {
 import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
 import { HeaderOperations } from './HeaderOperations';
-import { SCENE } from './scene';
+import { SceneName } from './SceneName';
 import { useShortcut } from '../keyboard/useShortcut';
 import { mark } from '../ledger/format';
+import { mainInterlocking } from '../../simulation/interlocking-order';
 
 function Brand({ ctx }: { ctx: AppCtx }) {
   return (
@@ -35,15 +36,6 @@ function Brand({ ctx }: { ctx: AppCtx }) {
         RAIL <i>&</i> FREIGHT<small>RAILWAY OPERATIONS SIMULATOR</small>
       </span>
     </a>
-  );
-}
-
-function SceneName() {
-  return (
-    <div className="scene-name" aria-label={`Betriebsstelle ${SCENE.name}`}>
-      <b>{SCENE.name}</b>
-      <small>{SCENE.kind}</small>
-    </div>
   );
 }
 
@@ -243,7 +235,12 @@ function InterlockingTab({ ctx }: { ctx: AppCtx }) {
       title={shortcut.title}
       className={active ? 'active' : ''}
       aria-current={active ? 'page' : undefined}
-      onClick={() => ctx.ui.select({ kind: 'interlocking', id: 'Fw' })}
+      onClick={() =>
+        ctx.ui.select({
+          kind: 'interlocking',
+          id: mainInterlocking(ctx.state.network).id,
+        })
+      }
     >
       <Building2 size={15} />
       Stellwerke

@@ -30,6 +30,7 @@ import { drawSignalSockets } from './world-view-signal-sockets';
 import { gpuLift } from './gpu/gpu-routing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import type { WorldContext } from './world-view-types';
+import { requestedTestLevel } from '../test-levels/requested';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
 const DIRECTION_LABEL = { size: 10, color: '#496343', bold: true };
@@ -47,6 +48,7 @@ const PLACE_LABELS: [string, number, number, LabelStyle][] = [
 ];
 
 export function drawStaticLayout(ctx: WorldContext) {
+  if (requestedTestLevel()) return drawLevelLayout(ctx);
   const { layers, network } = ctx;
   const runs = wireRuns(network);
   drawWorldWireRoutes(ctx, runs);
@@ -82,6 +84,16 @@ function drawGround(ctx: WorldContext) {
   drawGoodsShed(ctx);
   if (scenery) drawWorldWorkerHouses(ctx);
   if (scenery) drawTelegraphLines(ctx);
+}
+
+function drawLevelLayout(ctx: WorldContext) {
+  const runs = wireRuns(ctx.network);
+  drawWorldWireRoutes(ctx, runs);
+  drawMapTrackwork(ctx);
+  drawTrackEnds(ctx.network, ctx.layers.rails);
+  drawInterlockingBuildings(ctx);
+  drawSignalSockets(ctx);
+  return runs;
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {

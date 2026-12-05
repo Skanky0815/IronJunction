@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildTestLevel,
+  isTestLevel,
+  testLevels,
+} from '../../src/test-levels/levels';
+import { geometryIssues } from '../../src/simulation/trackwork';
+import { testLevelTitles } from '../../src/test-levels/catalog';
+import { vehiclePoses } from '../../src/simulation/track';
+import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
+import { applyCommand } from '../../src/simulation/engine';
+import { runUntil } from '../helpers/scenario';
+
+const ids = testLevels().map((level) => level.id);
+
+describe('test levels', () => {
+  it.each(ids)('%s has consistent track geometry', (id) => {
+    const network = buildTestLevel(id).network;
+    expect(
+      geometryIssues(network).filter((issue) => !issue.includes('Radius')),
+    ).toEqual([]);
+    for (const edge of Object.values(network.edges))
+      expect(edge.geometry.minRadius ?? Infinity).toBeGreaterThan(99.5);
+  });
+
+  it.each(ids)('%s places every vehicle exactly once on track', (id) => {
+    const s = buildTestLevel(id);
+    const placed = s.consists.flatMap((c) => c.vehicleIds);
+    expect(placed.toSorted()).toEqual(Object.keys(s.vehicles).toSorted());
+    for (const pose of vehiclePoses(s)) {
+      const edge = s.network.edges[pose.edgeId],
+        half = s.vehicles[pose.id].length / 2;
+      expect(pose.offstage).toBeFalsy();
+      expect(pose.distance - half).toBeGreaterThanOrEqual(0);
+      expect(pose.distance + half).toBeLessThanOrEqual(edge.geometry.length);
+    }
+  });
+
+  it('starts the G8.1 with tender inside the curve', () => {
+    const s = buildTestLevel('g81-kurve');
+    const edge = s.network.edges.bogen;
+    expect(edge.geometry.minRadius).toBeCloseTo(127, 0);
+    const parts = vehiclePartPoses(s, 'g8-01');
+    expect(parts.map((p) => p.partId)).toEqual(['engine', 'tender']);
+    expect(Math.abs(parts[0].angle - parts[1].angle)).toBeGreaterThan(0.01);
+  });
+
+  it('runs the G8.1 level with the real simulation', () => {
+    const s = buildTestLevel('g81-kurve');
+    s.paused = false;
+    const before = vehiclePoses(s)[0].distance;
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: 'g81',
+      edgeId: 'bogen',
+      distance: before + 40,
+    });
+    runUntil(s, (s) => s.consists[0].target === null && !s.consists[0].speed);
+    expect(vehiclePoses(s)[0].distance).toBeGreaterThan(before + 30);
+  });
+
+  it('names every level in the header catalogue', () => {
+    const titles = testLevelTitles();
+    expect(titles.map(([id]) => id).toSorted()).toEqual(ids.toSorted());
+    for (const [, title] of titles) {
+      expect(title.name).not.toBe('');
+      expect(title.kind).not.toBe('');
+    }
+  });
+
+  it('rejects unknown levels', () => {
+    expect(isTestLevel('falkenried')).toBe(false);
+    expect(() => buildTestLevel('falkenried')).toThrow('Unbekannte Testebene');
+  });
+});

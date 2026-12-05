@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { restoreWorker } from './worker-restore';
+import { requestedTestLevel } from '../test-levels/requested';
 import type {
   Command,
   GameState,
@@ -32,8 +33,13 @@ export function useSimulation() {
     worker.current = w;
     const fixedTimetable =
       new URLSearchParams(window.location.search).get('fahrplan') !== 'aus';
-    w.postMessage({ type: 'start', fixedTimetable } satisfies WorkerRequest);
-    loadPreview(w, () => worker.current === w, setError);
+    const level = requestedTestLevel() ?? undefined;
+    w.postMessage({
+      type: 'start',
+      fixedTimetable,
+      level,
+    } satisfies WorkerRequest);
+    if (!level) loadPreview(w, () => worker.current === w, setError);
     return () => {
       w.terminate();
       worker.current = null;

@@ -14,12 +14,10 @@ export type WaterCraneSite = {
   restAngle: number;
 };
 export function waterCraneSites(network: Network): WaterCraneSite[] {
+  const edge = network.edges.shed ?? network.edges.depot;
+  if (!edge) return [];
   const locations: [WaterCraneSite['id'], string, number][] = [
-    [
-      'depot',
-      network.edges.shed ? 'shed' : 'depot',
-      (network.edges.shed ?? network.edges.depot).geometry.length - 48,
-    ],
+    ['depot', edge.id, edge.geometry.length - 48],
   ];
   return locations.map(([id, edgeId, distance]) => {
     const p = sample(network.edges[edgeId].geometry, distance);

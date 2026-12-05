@@ -7,8 +7,9 @@ import { vehiclePartPoses } from './vehicle-part-poses';
 export const COAL_CRANE_REACH = 4.2;
 export type CoalCraneSite = ReturnType<typeof coalCraneSites>[number];
 export function coalCraneSites(network: Network) {
-  const edgeId = 'shed',
-    distance = network.edges[edgeId].geometry.length - 63;
+  const edgeId = 'shed';
+  if (!network.edges[edgeId]) return [];
+  const distance = network.edges[edgeId].geometry.length - 63;
   const p = sample(network.edges[edgeId].geometry, distance);
   return [
     {

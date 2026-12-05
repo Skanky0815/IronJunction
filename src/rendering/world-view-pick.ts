@@ -10,6 +10,7 @@ import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { signalHeadPoint } from './signals';
 import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
 import { containsVehicle, isModeledVehicle } from './vehicle-layout';
+import { falkenriedFacilities } from './world-view-level';
 
 type Picker = (s: GameState, p: Point, scale: number) => Selection;
 
@@ -51,6 +52,7 @@ const pickInterlocking: Picker = (s, p) => {
 };
 
 const pickIndustry: Picker = (s, p) => {
+  if (!falkenriedFacilities()) return null;
   if (containsQuarry(s.network, p)) return { kind: 'industry', id: 'mine' };
   const area = INDUSTRY_AREAS.find(
     (a) =>

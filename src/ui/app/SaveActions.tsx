@@ -1,9 +1,12 @@
 import { Download, Save } from 'lucide-react';
 import { loadGame, saveGame } from '../../persistence/save';
 import type { AppCtx } from './derive';
+import { requestedTestLevel } from '../../test-levels/requested';
 
 function useSaveActions(ctx: AppCtx) {
   const save = async () => {
+    if (__TEST_LEVELS__ && requestedTestLevel())
+      return ctx.ui.notify('Testebenen werden nicht gespeichert.');
     try {
       await saveGame(ctx.state);
       ctx.ui.notify('Spielstand lokal gespeichert.');

@@ -16,3 +16,13 @@ export function sortWestToEast<T>(items: T[], point: (item: T) => Point) {
     .sort((a, b) => a.p.x - b.p.x || a.p.y - b.p.y)
     .map(({ item }) => item);
 }
+
+export function mainInterlocking(network: Network) {
+  const boxes = network.interlockings;
+  return (
+    sortWestToEast(
+      boxes.filter((b) => b.switchIds.length),
+      (b) => b.point,
+    )[0] ?? boxes[0]
+  );
+}
