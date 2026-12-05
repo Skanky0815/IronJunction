@@ -1,3 +1,4 @@
+import { expressCatalogue } from './asset-lab-express';
 import { pwPostCatalogue } from './asset-lab-pwpost';
 import { ccCatalogue } from './asset-lab-cc';
 import { pwCatalogue } from './asset-lab-pw';
@@ -31,6 +32,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'expressCoach'
       | 'pwpost'
       | 'cc'
       | 'pw'
@@ -72,6 +74,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...expressCatalogue(),
   ...pwPostCatalogue(),
   ...ccCatalogue(),
   ...pwCatalogue(),

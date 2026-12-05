@@ -1,0 +1,83 @@
+import { expressGangway } from './express-coach-gangway';
+import type { ExpressGangways } from './express-coach-gangway';
+import { expressAnchors } from './express-coach-anchors';
+import { expressIsDoor, expressDoorDrives } from './express-coach-motion';
+import { point, placeAssembly, transform } from './modular/assembly';
+import type { Part } from './modular/assembly';
+import { expressBody } from './express-coach-body';
+import { expressFrame } from './express-coach-frame';
+import { expressBogies } from './express-coach-bogies';
+import { expressEnds } from './express-coach-ends';
+import { expressRoof } from './express-coach-roof';
+import type { ExpressVariant } from './express-coach-spec';
+const cache = new Map<ExpressVariant, Part[]>();
+export function expressCoachParts(variant: ExpressVariant) {
+  let parts = cache.get(variant);
+  if (!parts) {
+    parts = [
+      {
+        id: 'express',
+        origin: point(),
+        shapes: [],
+        anchors: expressAnchors(variant),
+      },
+      ...expressFrame(),
+      ...expressBogies(variant),
+      ...expressBody(variant),
+      ...expressEnds(variant),
+      ...expressRoof(variant),
+    ];
+    cache.set(variant, parts);
+  }
+  return parts;
+}
+export function placedExpressCoach(
+  variant: ExpressVariant,
+  angle = 0,
+  bogies = [0, 0],
+  door = 0,
+  doorSide = 1,
+  gangways: ExpressGangways = {},
+) {
+  return placeAssembly(
+    { id: 'express', parts: connectedParts(variant, gangways) },
+    {
+      ...expressDoorDrives(door, doorSide),
+      'bogie:-1': bogies[0],
+      'bogie:1': bogies[1],
+    },
+  ).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
+}
+
+function connectedParts(variant: ExpressVariant, connections: ExpressGangways) {
+  if (!Object.keys(connections).length) return expressCoachParts(variant);
+  return expressCoachParts(variant).map((p) => {
+    if (!p.id.startsWith('express:gangway:')) return p;
+    const end = Number(p.id.split(':')[2]);
+    return connections[end]
+      ? { ...p, shapes: expressGangway(end, connections[end]) }
+      : p;
+  });
+}
+
+export function placedExpressDoors(
+  variant: ExpressVariant,
+  angle: number,
+  door: number,
+  side: number,
+) {
+  const parts = expressCoachParts(variant).filter(
+    (p) => p.id === 'express' || expressIsDoor(p),
+  );
+  return placeAssembly({ id: 'express', parts }, expressDoorDrives(door, side))
+    .filter(expressIsDoor)
+    .map((p) => ({
+      ...p,
+      position: transform(p.position, point(), angle),
+      angle: p.angle + angle,
+    }));
+}

@@ -1,0 +1,160 @@
+import { labExpressBogie } from './asset-lab-express-bogie';
+import { Container } from 'pixi.js';
+import {
+  createAnimatedExpress,
+  updateExpressMotion,
+} from '../rendering/express-coach-animation';
+import { expressPreviewMotion } from './asset-lab-express-preview';
+import { comparisonTrack } from './asset-lab-g10-drawing';
+import { restoreNature, retainNature } from './asset-lab-nature-cache';
+import type { Definition } from './asset-lab-catalogue';
+import type { LabAsset, LabState } from './asset-lab-state';
+import type { LabView } from './asset-lab-drawing';
+import type { ExpressVariant } from '../rendering/express-coach-spec';
+export const expressSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'express';
+export function expressCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    (['c4u', 'bc4u'] as const).flatMap((variant) =>
+      [
+        'model',
+        'side',
+        'opposite',
+        'front',
+        'rear',
+        'turned',
+        'fittings',
+        'passengers',
+        'bogie',
+        'bogie-side',
+      ].map((view) => [
+        `express:${variant}:${view}`,
+        {
+          label: `${variant === 'c4u' ? 'C4ü · III. Klasse' : 'BC4ü · II./III. Klasse'} · ${view}`,
+          prefix: 'DZ',
+          category: 'vehicle',
+          object: { type: 'expressCoach', variant: variant + ':' + view },
+        },
+      ]),
+    ),
+  );
+}
+const DEFAULT_ASSETS: LabAsset[] = [
+  {
+    id: 'C01',
+    kind: 'express:c4u:model',
+    x: -12,
+    y: -12,
+    angle: Math.PI / 12,
+  },
+  {
+    id: 'B01',
+    kind: 'express:bc4u:model',
+    x: 12,
+    y: -12,
+    angle: (Math.PI * 13) / 12,
+  },
+  { id: 'C02', kind: 'express:c4u:side', x: -12, y: -3, angle: 0 },
+  { id: 'B02', kind: 'express:bc4u:side', x: 12, y: -3, angle: 0 },
+  { id: 'C03', kind: 'express:c4u:front', x: -8, y: 7, angle: 0 },
+  { id: 'B03', kind: 'express:bc4u:rear', x: 0, y: 7, angle: 0 },
+  {
+    id: 'C04',
+    kind: 'express:c4u:turned',
+    x: -12,
+    y: 17,
+    angle: Math.PI / 12,
+  },
+  {
+    id: 'B04',
+    kind: 'express:bc4u:turned',
+    x: 12,
+    y: 17,
+    angle: Math.PI / 12,
+  },
+  {
+    id: 'C05',
+    kind: 'express:c4u:fittings',
+    x: -12,
+    y: -20,
+    angle: Math.PI / 12,
+  },
+  {
+    id: 'B05',
+    kind: 'express:bc4u:passengers',
+    x: 12,
+    y: -20,
+    angle: Math.PI / 12,
+  },
+  { id: 'C06', kind: 'express:c4u:bogie-side', x: -4, y: -6, angle: 0 },
+  { id: 'B06', kind: 'express:bc4u:bogie', x: 4, y: -6, angle: Math.PI / 6 },
+  { id: 'REF', kind: 'interlocking', x: 12, y: 7, angle: 0 },
+  { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
+];
+export function expressDefaults() {
+  return DEFAULT_ASSETS.map((a) => ({ ...a }));
+}
+
+export function drawLabExpress(
+  view: LabView,
+  asset: LabAsset,
+  state: LabState,
+) {
+  if (restoreNature(view, asset)) {
+    animate(view, asset, state);
+    return;
+  }
+  const car = labCar(view, asset);
+  car.position.set(asset.x, asset.y);
+  view.cars.addChild(car);
+  view.hits.set(asset.id, car);
+  retainNature(view, asset, car);
+  animate(view, asset, state);
+}
+function labCar(view: LabView, asset: LabAsset) {
+  const [, variant, mode] = asset.kind.split(':');
+  if (mode.startsWith('bogie')) return labExpressBogie(view, asset);
+  const side = ['side', 'opposite', 'front', 'rear'].includes(mode);
+  const angle =
+    (
+      {
+        side: 0,
+        opposite: Math.PI,
+        front: -Math.PI / 2,
+        rear: Math.PI / 2,
+      } as Record<string, number>
+    )[mode] ?? asset.angle;
+  const car = new Container({ label: 'express-coach-lab' });
+  car.addChild(
+    comparisonTrack(angle, side, ['front', 'rear'].includes(mode) ? 1.8 : 10.6),
+    createAnimatedExpress(
+      variant as ExpressVariant,
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      mode === 'turned' ? [-0.12, 0.12] : [0, 0],
+      mode === 'fittings' || mode === 'passengers' ? mode : 'none',
+    ),
+  );
+  return car;
+}
+export function expressZoom() {
+  const host = document.querySelector('#viewport')!;
+  return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 49);
+}
+export function describeExpress() {
+  if (!expressSetup()) return;
+  document.querySelector('.toolbar > span')!.textContent =
+    'Preußische D-Zugwagen · C4ü / BC4ü · Baukastenentwurf';
+  document.querySelector('footer')!.textContent =
+    'C06/B06: Drehgestelle einzeln · C05: Rangierer und Schlusszeichen · B05: offene Sitzprobe · C01/B01: beide Ausrichtungen · C02/B02: Seiten · C03/B03: Übergänge · C04/B04: ausgeschwenkte Drehgestelle · Animationstest: Türen beider Seiten · Katalog: fittings (Rangierer/Schlusszeichen), passengers (offene Sitzprobe) · Anker und Maße einschalten · REF Stellwerk und C3 im selben Maßstab · 19,775 m Arbeitslänge, weitere Maße als Annahmen dokumentiert. Nur Entwurf; keine Tests und kein Push vor Abnahme.';
+}
+
+function animate(view: LabView, asset: LabAsset, state: LabState) {
+  const car = view.hits.get(asset.id)!;
+  updateExpressMotion(
+    car.children[1] as Container,
+    expressPreviewMotion(asset, state),
+  );
+}

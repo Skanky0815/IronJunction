@@ -1,3 +1,8 @@
+import {
+  expressSetup,
+  expressZoom,
+  describeExpress,
+} from './asset-lab-express';
 import { pwPostSetup, pwPostZoom, describePwPost } from './asset-lab-pwpost';
 import { ccSetup, ccZoom, describeCc } from './asset-lab-cc';
 import { pwSetup, pwZoom, describePw } from './asset-lab-pw';
@@ -112,6 +117,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (expressSetup()) return expressZoom();
   if (pwPostSetup()) return pwPostZoom();
   if (ccSetup()) return ccZoom();
   if (pwSetup()) return pwZoom();
@@ -149,6 +155,7 @@ function infrastructureZoom() {
 }
 function initialSnap() {
   return ![
+    expressSetup,
     pwPostSetup,
     ccSetup,
     pwSetup,
@@ -244,6 +251,7 @@ function initialPreviews() {
 
 function initialGrid() {
   return (
+    !expressSetup() &&
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
@@ -285,6 +293,7 @@ function turnoutZoom() {
 
 function initialAnchors() {
   return (
+    !expressSetup() &&
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
@@ -301,6 +310,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describeExpress();
   describeCc();
   describePwPost();
   describePw();

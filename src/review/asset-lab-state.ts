@@ -1,3 +1,4 @@
+import { expressSetup, expressDefaults } from './asset-lab-express';
 import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
 import { ccSetup, ab4Setup, ccDefaults, ccComparisons } from './asset-lab-cc';
 import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
@@ -151,6 +152,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
@@ -188,6 +190,7 @@ const KEY =
                           ? 'ironjunction.assetLab.coal.v3'
                           : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (expressSetup()) return expressDefaults();
   if (pwPostSetup()) return pwPostDefaults();
   if (ccSetup()) return ccDefaults();
   if (pwSetup()) return pwDefaults();
@@ -255,7 +258,7 @@ function valid(value: unknown): value is LabAsset {
       (k) => typeof a[k] === 'number' && Number.isFinite(a[k]),
     ) &&
     Math.abs(Number(a.x)) <= 80 &&
-    Math.abs(Number(a.y)) <= 20 &&
+    Math.abs(Number(a.y)) <= (expressSetup() ? 40 : 20) &&
     Math.abs(Number(a.angle)) <= Math.PI * 2
   );
 }

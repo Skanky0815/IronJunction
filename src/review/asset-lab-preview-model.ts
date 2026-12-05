@@ -1,3 +1,4 @@
+import { expressPreviewSpec } from './asset-lab-express-preview';
 import { pwPostPreviewSpec } from './asset-lab-pwpost-preview';
 import { ccPreviewSpec } from './asset-lab-cc-preview';
 import { pwPreviewSpec } from './asset-lab-pw-preview';
@@ -76,6 +77,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return overheadSpec();
   const d = definition(kind),
     object = d.object;
+  if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
+    return expressPreviewSpec();
   if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);

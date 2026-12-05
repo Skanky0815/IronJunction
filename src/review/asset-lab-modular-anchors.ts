@@ -13,6 +13,7 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 
 const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
+  expressCoach: drawPwAnchors,
   pwpost: drawPwAnchors,
   pw: drawPwAnchors,
   sml: drawSmlAnchors,

@@ -1,3 +1,6 @@
+import { placedExpressBogie } from '../rendering/express-coach-bogie-study';
+import { placedExpressCoach } from '../rendering/express-coach-model';
+import type { ExpressVariant } from '../rendering/express-coach-spec';
 import { pwViewAngle } from './asset-lab-pw';
 import { Container, Graphics, Text } from 'pixi.js';
 import { placedPwParts } from '../rendering/pw-model';
@@ -40,7 +43,15 @@ export function drawPwAnchors(view: LabView, asset: LabAsset) {
 function anchorView(asset: LabAsset) {
   const variant = asset.kind.split(':').at(-1)!;
   return {
-    side: !['model', 'open', 'cab-open'].includes(variant),
+    side: ![
+      'model',
+      'open',
+      'cab-open',
+      'turned',
+      'fittings',
+      'passengers',
+      'bogie',
+    ].includes(variant),
     angle: ['open', 'cab-open'].includes(variant)
       ? asset.angle
       : pwViewAngle(variant, asset.angle),
@@ -48,6 +59,17 @@ function anchorView(asset: LabAsset) {
 }
 
 function anchorParts(asset: LabAsset, angle: number) {
+  if (asset.kind.startsWith('express:') && asset.kind.includes(':bogie'))
+    return placedExpressBogie(
+      asset.kind.split(':')[1] as ExpressVariant,
+      asset.kind.endsWith('bogie-side') ? 0 : angle,
+    );
+  if (asset.kind.startsWith('express:'))
+    return placedExpressCoach(
+      asset.kind.split(':')[1] as ExpressVariant,
+      angle,
+      asset.kind.endsWith(':turned') ? [-0.12, 0.12] : [0, 0],
+    );
   return asset.kind.startsWith('pwpost:')
     ? placedPwPostParts(angle)
     : placedPwParts(angle);

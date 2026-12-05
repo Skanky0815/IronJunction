@@ -131,14 +131,7 @@ function focusG10Preview(
     setup === 'fahrgaeste'
       ? stationPreviewCenter(ctx)
       : sample(curve, previewDistance(setup, coach, bent));
-  camera.focus(
-    p,
-    Math.min(
-      16,
-      (ctx.element.clientWidth - 35) /
-        (coach ? 82 : ['pw', 'pwpost'].includes(setup) ? 75 : 40),
-    ),
-  );
+  camera.focus(p, previewZoom(ctx, setup, coach));
 }
 
 function addRailMarkers(ctx: WorldContext) {
@@ -166,6 +159,8 @@ function isVehiclePreview(setup: string) {
     't11',
     't11-kurve',
     'g10',
+    'express',
+    'express-kurve',
     'pwpost',
     'pwpost-spiel',
     'pw',
@@ -181,8 +176,13 @@ function isVehiclePreview(setup: string) {
 }
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
+  if (setup.startsWith('express')) return bent ? 65 : 235;
   if (!bent)
-    return coach ? 314 : ['pw', 'pwpost'].includes(setup) ? 190 : 171.5;
+    return coach
+      ? 314
+      : ['pw', 'pwpost', 'express'].includes(setup)
+        ? 190
+        : 171.5;
   return coach
     ? 10
     : setup.startsWith('g81') || setup.startsWith('personal')
@@ -214,6 +214,10 @@ function mountVehicleReview(ctx: WorldContext) {
     void import('../review/pw-map-review').then((m) =>
       gpuScope(() => m.mountPwMapReview(ctx)),
     );
+  if (setup?.startsWith('express'))
+    void import('../review/express-coach-map-review').then((m) =>
+      gpuScope(() => m.mountExpressCoachReview(ctx)),
+    );
   if (setup === 'pwpost')
     void import('../review/pwpost-map-review').then((m) =>
       gpuScope(() => m.mountPwPostMapReview(ctx)),
@@ -221,11 +225,23 @@ function mountVehicleReview(ctx: WorldContext) {
 }
 
 function previewEdge(setup: string, coach: boolean, bent: boolean) {
+  if (setup.startsWith('express')) return 'g0';
   return bent
     ? 'saw'
-    : ['pw', 'pwpost'].includes(setup)
+    : ['pw', 'pwpost', 'express'].includes(setup)
       ? 'g4'
       : coach
         ? 'g1'
         : 'g3';
+}
+
+function previewZoom(ctx: WorldContext, setup: string, coach: boolean) {
+  const width = setup.startsWith('express')
+    ? 110
+    : coach
+      ? 82
+      : ['pw', 'pwpost'].includes(setup)
+        ? 75
+        : 40;
+  return Math.min(16, (ctx.element.clientWidth - 35) / width);
 }

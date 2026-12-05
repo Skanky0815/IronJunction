@@ -1,3 +1,4 @@
+import { expressSetup } from './asset-lab-express';
 import { ccSetup } from './asset-lab-cc';
 import { personnelSetup } from './asset-lab-personnel';
 import { g81Setup } from './asset-lab-g81';
@@ -40,6 +41,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    expressSetup() ||
     ccSetup() ||
     personnelSetup() ||
     g81Setup() ||

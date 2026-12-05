@@ -1,0 +1,47 @@
+import { point } from './modular/assembly';
+import { EXPRESS as E, expressWindows } from './express-coach-spec';
+import type { ExpressVariant } from './express-coach-spec';
+export function expressAnchors(variant: ExpressVariant) {
+  return Object.fromEntries([
+    ...[-1, 1].flatMap((end) => endAnchors(end)),
+    ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
+  ]);
+}
+function endAnchors(end: number): [string, ReturnType<typeof point>][] {
+  return [
+    [`coupling:${end}`, point((end * E.length) / 2, 0, 1.04)],
+    [`couplingTrigger:${end}`, point((end * E.length) / 2, 0, 1.04)],
+    [`gangway:${end}`, point(end * E.bodyEnd, 0, E.floor)],
+    [`bogie:${end}`, point(end * E.bogieCenter, 0, 0.95)],
+    [
+      `shunter:${end}`,
+      point(end * 8.79, end * (E.entranceHalfWidth + 0.23), 0.855),
+    ],
+    ...[-1, 1].flatMap((side): [string, ReturnType<typeof point>][] => [
+      [
+        `tail:${end}:${side}`,
+        point(end * 9.25, side * (E.entranceHalfWidth - 0.06), 3.27),
+      ],
+      [
+        `buffer:${end}:${side}`,
+        point((end * E.length) / 2, side * 0.875, 1.04),
+      ],
+      [
+        `boarding:${end}:${side}`,
+        point(end * 8.82, side * (E.entranceHalfWidth + 0.05), E.floor),
+      ],
+    ]),
+    [`tailDisc:${end}`, point((end * E.length) / 2, end * 0.875, 1.04)],
+  ];
+}
+export function expressSeatSlots(variant: ExpressVariant) {
+  return expressWindows(variant).flatMap(({ x }, compartment) =>
+    [-1, 1].flatMap((bench) =>
+      [-1, 1].map((row) => ({
+        id: `seat:${compartment}:${bench}:${row}`,
+        position: point(x + bench * 0.36, row * 1.08, E.floor + 0.475),
+        angle: bench > 0 ? Math.PI : 0,
+      })),
+    ),
+  );
+}

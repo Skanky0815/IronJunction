@@ -1,0 +1,56 @@
+import { box } from './platform-primitives';
+import {
+  EXPRESS as E,
+  expressColor,
+  expressWindows,
+} from './express-coach-spec';
+import type { ExpressVariant } from './express-coach-spec';
+export function expressWallPanels(variant: ExpressVariant, side: number) {
+  const holes = [
+    ...expressWindows(variant),
+    { x: -7.8, width: 0.52 },
+    { x: 7.8, width: 0.52 },
+  ].sort((a, b) => a.x - b.x);
+  const starts = [-E.doorBayStart, ...holes.map((h) => h.x + h.width / 2)];
+  const ends = [...holes.map((h) => h.x - h.width / 2), E.doorBayStart];
+  return [
+    ...band(variant, side, -E.doorBayStart, E.doorBayStart, E.floor, 2.18),
+    ...band(variant, side, -E.doorBayStart, E.doorBayStart, 3.11, E.eaves),
+    ...starts.flatMap((a, i) => band(variant, side, a, ends[i], 2.18, 3.11)),
+    box(
+      -E.doorBayStart,
+      side * 1.455 - 0.018,
+      1.35,
+      E.doorBayStart * 2,
+      0.036,
+      0.055,
+      E.black,
+    ),
+  ];
+}
+function band(
+  variant: ExpressVariant,
+  side: number,
+  a: number,
+  b: number,
+  bottom: number,
+  top: number,
+) {
+  const cuts =
+    variant === 'bc4u' && a < -1.35 && b > -1.35 ? [a, -1.35, b] : [a, b];
+  return cuts
+    .slice(1)
+    .filter((end, i) => end > cuts[i])
+    .map((end, i) =>
+      box(
+        cuts[i],
+        side * E.halfWidth - 0.05,
+        bottom,
+        end - cuts[i],
+        0.1,
+        top - bottom,
+        expressColor(variant, (cuts[i] + end) / 2),
+        'coachPaint',
+      ),
+    );
+}
