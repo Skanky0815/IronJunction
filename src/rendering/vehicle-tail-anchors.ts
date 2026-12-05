@@ -32,7 +32,10 @@ export type VehicleTailAnchors = {
   disc: Vec3;
   evidence: 'model' | 'provisional';
 };
-const BUFFER_LENGTH = 0.62;
+const STEM_BEHIND_PLATE = 0.12;
+const STEM_TOP = 0.06;
+const stemHook = (buffer: Vec3, end: 1 | -1) =>
+  point(buffer.x - end * STEM_BEHIND_PLATE, buffer.y, buffer.z + STEM_TOP);
 const cache = new Map<string, VehicleTailAnchors>();
 
 export function vehicleTailAnchors(
@@ -88,7 +91,7 @@ function modelAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors | null {
   )!;
   return {
     upper,
-    disc: point(buffer.x - end * BUFFER_LENGTH, buffer.y, buffer.z),
+    disc: stemHook(buffer, end),
     evidence: 'model',
   };
 }
@@ -102,7 +105,11 @@ function provisionalAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
         v.kind === 'wagon' ? 2.45 : 3.4,
       ),
     ),
-    disc: point(end * (v.length / 2 - BUFFER_LENGTH), -end * 0.875, 1.04),
+    disc: point(
+      end * (v.length / 2 - STEM_BEHIND_PLATE),
+      -end * 0.875,
+      1.04 + STEM_TOP,
+    ),
     evidence: 'provisional',
   };
 }
@@ -112,7 +119,7 @@ function smlTailAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
   const buffer = anchors[`buffer:${end}:${-end}`];
   return {
     upper: [-1, 1].map((side) => anchors[`tail:${end}:${side}`]),
-    disc: point(buffer.x - end * BUFFER_LENGTH, buffer.y, buffer.z),
+    disc: stemHook(buffer, end),
     evidence: 'model',
   };
 }

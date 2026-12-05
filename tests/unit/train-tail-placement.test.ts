@@ -8,6 +8,8 @@ import { trainTailPlacements } from '../../src/rendering/train-tail-placement';
 import { vehicleTailAnchors } from '../../src/rendering/vehicle-tail-anchors';
 import { placedG10Parts } from '../../src/rendering/g10-model';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
+import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 
 function train() {
   const s = createWorld();
@@ -88,7 +90,29 @@ describe('Tageszeichen am wirklichen Zugschluss', () => {
       assemblyAnchor(parts, 'g10', 'tailRearLeft'),
       assemblyAnchor(parts, 'g10', 'tailRearRight'),
     ]);
-    expect(anchors.disc.y).toBe(0.875);
-    expect(anchors.disc.z).toBe(1.04);
+    const buffer = assemblyAnchor(parts, 'g10', 'bufferRearRight')!;
+    expect(anchors.disc.y).toBe(buffer.y);
+    expect(anchors.disc.x).toBeCloseTo(buffer.x + 0.12, 6);
+    expect(anchors.disc.z).toBeCloseTo(buffer.z + 0.06, 6);
+  });
+
+  it('setzt die runde Scheibe bei allen Katalogwagen an beiden Enden auf den rechten Puffer', () => {
+    for (const c of wagonClasses)
+      for (const brakeCab of [false, true]) {
+        const v = {
+          ...wagonVehicle(c, { id: 'probe', number: 'Probe', owner: 'Test' }),
+          brakeCab,
+        };
+        for (const end of [1, -1] as const) {
+          const a = vehicleTailAnchors(v, end),
+            label = `${c.key} ${brakeCab} ${end}`;
+          expect(Math.sign(a.disc.y), label).toBe(-end);
+          expect(Math.abs(end * a.disc.x - v.length / 2), label).toBeLessThan(
+            0.4,
+          );
+          expect(end * a.disc.x, label).toBeGreaterThan(v.length / 2 - 1);
+          expect(Math.abs(a.disc.y), label).toBeGreaterThan(0.7);
+        }
+      }
   });
 });

@@ -4,9 +4,9 @@ import { box, surface, tube } from './platform-primitives';
 
 export type TailSignalKind = 'upper' | 'disc';
 export const TAIL_SIGNAL = { width: 0.4, height: 0.35, radius: 0.18 };
-const DISC_RISE = 0.02,
-  DISC_SHIFT = 0.4,
-  HOOK = 0.3;
+const DISC_RISE = -0.45,
+  DISC_SHIFT = 0,
+  DISC_FACE = 0.03;
 const WHITE = 0xeee9da,
   RED = 0xac352c,
   METAL = 0x394237;
@@ -20,7 +20,7 @@ export function tailSignalPart(kind: TailSignalKind, origin = point()): Part {
       face:
         kind === 'upper'
           ? point(0.05, 0, 0.22)
-          : point(0.06, DISC_SHIFT, DISC_RISE),
+          : point(DISC_FACE + 0.02, DISC_SHIFT, DISC_RISE),
     },
     shapes: kind === 'upper' ? upperShapes() : discShapes(),
   };
@@ -53,15 +53,15 @@ function upperFace(side: number, w: number, h: number): Part['shapes'] {
 
 function discShapes(): Part['shapes'] {
   const y = DISC_SHIFT,
-    hangs = DISC_RISE + TAIL_SIGNAL.radius;
+    top = DISC_RISE + TAIL_SIGNAL.radius;
   return [
-    box(-0.02, y - 0.04, HOOK - 0.1, 0.04, 0.08, 0.14, METAL),
-    tube(point(0, y, HOOK), point(0.06, y, HOOK), 0.012, METAL),
-    tube(point(0.06, y, HOOK), point(0.06, y, hangs + 0.01), 0.01, METAL),
-    circle(0.045, TAIL_SIGNAL.radius, METAL),
-    circle(0.056, TAIL_SIGNAL.radius, WHITE),
-    circle(0.064, TAIL_SIGNAL.radius - 0.025, RED),
-    box(0.04, y - 0.02, hangs - 0.04, 0.03, 0.04, 0.07, METAL),
+    tube(point(-0.03, y, 0.015), point(0.02, y, 0.015), 0.012, METAL),
+    tube(point(-0.03, y, 0.015), point(-0.03, y, -0.03), 0.01, METAL),
+    tube(point(0.02, y, 0.015), point(0.02, y, top - 0.02), 0.01, METAL),
+    box(0.015, y - 0.03, top - 0.05, 0.03, 0.06, 0.06, METAL),
+    circle(DISC_FACE, TAIL_SIGNAL.radius, METAL),
+    circle(DISC_FACE + 0.011, TAIL_SIGNAL.radius, WHITE),
+    circle(DISC_FACE + 0.019, TAIL_SIGNAL.radius - 0.025, RED),
   ];
 }
 
