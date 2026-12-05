@@ -1,8 +1,7 @@
 import type { Container } from 'pixi.js';
 import { createSlipStudy } from '../rendering/tracks/slip/slip-drawing';
-import { slipModel } from '../rendering/tracks/slip/slip-profiles';
+import { junctionModel } from '../rendering/tracks/slip/junction-model';
 import { slipEquipment } from '../rendering/tracks/slip/slip-equipment';
-import { SLIP_ANGLE } from '../rendering/tracks/slip/slip-routes';
 import { STRETCHER_HEIGHT } from '../rendering/tracks/stretcher-model';
 import { point, project, transform } from '../rendering/modular/assembly';
 import type {
@@ -32,6 +31,12 @@ export function junctionCatalogue(): Record<string, Definition> {
       category: 'track',
       object: { type: 'turnout', variant: 'slip-dkw' },
     },
+    'turnout:slip-dww': {
+      label: 'Gleis · DWW 190-1:9 · Studie',
+      prefix: 'DWW',
+      category: 'track',
+      object: { type: 'turnout', variant: 'slip-dww' },
+    },
   };
 }
 
@@ -39,7 +44,8 @@ export function junctionDefaults(): LabAsset[] {
   return [
     { id: 'EKW01', kind: 'turnout:slip-ekw', x: 0, y: -9, angle: 0 },
     { id: 'DKW01', kind: 'turnout:slip-dkw', x: 0, y: 5, angle: 0 },
-    { id: 'WEICHE', kind: 'turnout:study-right', x: 4, y: 19, angle: 0 },
+    { id: 'WEICHE', kind: 'turnout:study-right', x: 50, y: 19, angle: 0 },
+    { id: 'DWW01', kind: 'turnout:slip-dww', x: -16, y: 17, angle: 0 },
   ];
 }
 
@@ -51,14 +57,21 @@ const ROUTES: Record<PreviewValue & string, RouteId> = {
 } as Record<string, RouteId>;
 
 export function slipPreviewSpec(variant: string): PreviewSpec {
-  const states: PreviewSpec['states'] = [
-    { value: 'routeA', label: 'Gerade A' },
-    { value: 'routeB', label: 'Gerade B' },
-    { value: 'routeC1', label: 'Bogen links' },
-    ...(variant === 'slip-dkw'
-      ? [{ value: 'routeC2' as const, label: 'Bogen rechts' }]
-      : []),
-  ];
+  const states: PreviewSpec['states'] =
+    variant === 'slip-dww'
+      ? [
+          { value: 'routeA', label: 'Gerade' },
+          { value: 'routeC1', label: 'Links' },
+          { value: 'routeC2', label: 'Rechts' },
+        ]
+      : [
+          { value: 'routeA', label: 'Gerade A' },
+          { value: 'routeB', label: 'Gerade B' },
+          { value: 'routeC1', label: 'Bogen links' },
+          ...(variant === 'slip-dkw'
+            ? [{ value: 'routeC2' as const, label: 'Bogen rechts' }]
+            : []),
+        ];
   return {
     kind: 'switch',
     title: 'Fahrweg einstellen',
@@ -99,11 +112,9 @@ export function markSlipAnchors(
   variant: string,
   draw: AnchorDraw,
 ) {
-  const model = slipModel(variant.replace('slip-', '') as SlipVariant),
+  const model = junctionModel(variant.replace('slip-', '') as SlipVariant),
     at = (p: { x: number; y: number }, z: number) =>
-      project(
-        transform(point(p.x, p.y, z), point(), asset.angle - SLIP_ANGLE / 2),
-      );
+      project(transform(point(p.x, p.y, z), point(), asset.angle - model.axis));
   const marks = slipEquipment(model, 'A').flatMap((e) => [
     {
       label: `Antrieb ${e.switchId}`,

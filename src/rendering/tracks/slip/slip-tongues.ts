@@ -1,6 +1,6 @@
 import type { Point } from '../../../shared/types';
 import { SLIP, SLIP_TOE, routePoint } from './slip-routes';
-import type { RouteId, SlipRoute, SlipVariant } from './slip-routes';
+import type { RouteId, SlipKind, SlipRoute } from './slip-routes';
 import { gaugeLine, routeById } from './slip-bands';
 import type { Side } from './slip-bands';
 
@@ -34,7 +34,7 @@ const slip = (
 ): SlipSwitch => ({ id, stock, curve, side });
 
 export function slipSwitches(
-  variant: SlipVariant,
+  variant: SlipKind,
   curveLength: number,
 ): SlipSwitch[] {
   const T = SLIP_TOE,

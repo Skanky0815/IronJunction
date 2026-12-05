@@ -3,10 +3,11 @@ import {
   HALF_GAUGE,
   SLIP,
   SLIP_ANGLE,
+  SLIP_GRID,
   routePoint,
   slipRoutes,
 } from './slip-routes';
-import type { RouteId, SlipRoute, SlipVariant } from './slip-routes';
+import type { RouteId, SlipKind, SlipRoute, SlipVariant } from './slip-routes';
 import {
   crossing,
   flangeBands,
@@ -17,7 +18,7 @@ import {
 } from './slip-bands';
 import type { Band, Interval, Side } from './slip-bands';
 import { slipSwitches, switchTongues, tongueZone } from './slip-tongues';
-import type { TongueSpec } from './slip-tongues';
+import type { SlipSwitch, TongueSpec } from './slip-tongues';
 
 export type ProfileKind = 'rail' | 'check' | 'wing';
 export type Profile = {
@@ -27,28 +28,60 @@ export type Profile = {
   outline: Point[];
 };
 type Zone = ReturnType<typeof tongueZone>;
+
 const STEP = 0.025;
-const CHECK = { width: 0.07, reach: 2.4, flare: 0.05, run: 0.6 };
-const WING = { nose: 1.9, throat: 0.5 };
+export const CHECK = { width: 0.07, reach: 2.4, flare: 0.05, run: 0.6 };
+export const WING = { nose: 1.9, throat: 0.5 };
 
 export const FROG_DISTANCE =
   (HALF_GAUGE * (1 + Math.cos(SLIP_ANGLE))) / Math.sin(SLIP_ANGLE);
 
-export function slipModel(variant: SlipVariant) {
+export type Guides = { check: Band[]; wing: Band[] };
+export type JunctionModel = {
+  variant: SlipVariant;
+  routes: SlipRoute[];
+  switches: SlipSwitch[];
+  tongues: TongueSpec[];
+  profiles: Profile[];
+  axis: number;
+  grid: { start: number; spacing: number };
+  curved: (switchId: string, route: RouteId) => boolean;
+  closed: (t: TongueSpec, route: RouteId) => boolean;
+};
+
+export function buildProfiles(
+  routes: SlipRoute[],
+  tongues: TongueSpec[],
+  guides: Guides,
+): Profile[] {
+  const zones = tongues.map(tongueZone),
+    cuts = flangeBands(routes);
+  return [
+    ...routes.flatMap((r) =>
+      ([1, -1] as Side[]).flatMap((side) => railProfiles(r, side, zones, cuts)),
+    ),
+    ...guides.check.flatMap((band) => bandProfiles(band, 'check', cuts)),
+    ...guides.wing.flatMap((band) => bandProfiles(band, 'wing', cuts)),
+  ];
+}
+
+export function slipModel(variant: SlipKind): JunctionModel {
   const routes = slipRoutes(variant),
     curve = routes.find((r) => r.id === 'C1')!.length,
     switches = slipSwitches(variant, curve),
     tongues = switches.flatMap((sw) => switchTongues(sw, routes)),
-    zones = tongues.map(tongueZone),
-    cuts = flangeBands(routes);
-  const profiles = [
-    ...routes.flatMap((r) =>
-      ([1, -1] as Side[]).flatMap((side) => railProfiles(r, side, zones, cuts)),
-    ),
-    ...checkRails(routes).flatMap((band) => bandProfiles(band, 'check', cuts)),
-    ...wingRails(routes).flatMap((band) => bandProfiles(band, 'wing', cuts)),
-  ];
-  return { variant, routes, switches, tongues, profiles };
+    guides = { check: checkRails(routes), wing: wingRails(routes) };
+  return {
+    variant,
+    routes,
+    switches,
+    tongues,
+    profiles: buildProfiles(routes, tongues, guides),
+    axis: SLIP_ANGLE / 2,
+    grid: SLIP_GRID,
+    curved: (_, route) => !straight(route),
+    closed: tongueClosed,
+  };
 }
 
 function railProfiles(
@@ -157,7 +190,7 @@ function wingRails(routes: SlipRoute[]): Band[] {
   ];
 }
 
-function guideBand(
+export function guideBand(
   route: SlipRoute,
   side: Side,
   from: number,

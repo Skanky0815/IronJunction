@@ -3,11 +3,13 @@ import type { Point } from '../../../shared/types';
 import type { MaterialPalette } from '../../coal-materials';
 import { paintAssemblyInOrder } from '../../modular/drawing';
 import { STUDY_RAIL_COLORS } from '../trackwork';
-import { SLIP, SLIP_ANGLE, routePoint } from './slip-routes';
+import { SLIP, routePoint } from './slip-routes';
 import type { RouteId, SlipRoute, SlipVariant } from './slip-routes';
-import { slipModel, tongueClosed } from './slip-profiles';
+import type { JunctionModel } from './slip-profiles';
+import { junctionModel } from './junction-model';
+import { dwwTimbers } from './dww-sleepers';
 import { tongueOutline } from './slip-tongues';
-import { slipSleepers } from './slip-sleepers';
+import { slipSleepers, slipTimbers } from './slip-sleepers';
 import { slipRods } from './slip-rods';
 import { slipEquipment } from './slip-equipment';
 import type { SlipEquipment } from './slip-equipment';
@@ -18,17 +20,11 @@ import { createSwitchLantern } from '../../switch-lantern-drawing';
 import { point, project, transform } from '../../modular/assembly';
 import type { SlipRod } from './slip-rods';
 
-const BISECTOR = SLIP_ANGLE / 2;
 const ROUTE_COLOR: Record<RouteId, number> = {
   A: 0x3f7fbf,
   B: 0x4f9a52,
   C1: 0xc9862f,
   C2: 0xb14a7a,
-};
-const models = new Map<SlipVariant, ReturnType<typeof slipModel>>();
-const modelOf = (v: SlipVariant) => {
-  if (!models.has(v)) models.set(v, slipModel(v));
-  return models.get(v)!;
 };
 
 export function createSlipStudy(
@@ -38,11 +34,11 @@ export function createSlipStudy(
   angle = 0,
   guides = true,
 ) {
-  const model = modelOf(variant),
+  const model = junctionModel(variant),
     root = new Container({ label: `slip-study:${variant}:${route}` }),
     equipment = slipEquipment(model, route),
     body = trackBody(model, route, materials, guides),
-    yaw = angle - BISECTOR;
+    yaw = angle - model.axis;
   for (const e of equipment)
     drawStretcher(body.getChildAt(1) as Graphics, e.stretcher);
   body.rotation = yaw;
@@ -53,8 +49,11 @@ export function createSlipStudy(
   return root;
 }
 
+const timbersOf = (model: JunctionModel) =>
+  model.variant === 'dww' ? dwwTimbers(model) : slipTimbers(model.routes);
+
 function trackBody(
-  model: ReturnType<typeof slipModel>,
+  model: JunctionModel,
   route: RouteId,
   materials: MaterialPalette,
   guides: boolean,
@@ -64,14 +63,14 @@ function trackBody(
     rods = new Graphics(),
     rails = new Graphics(),
     paths = new Graphics();
-  paintAssemblyInOrder(wood, slipSleepers(model.routes), materials);
+  paintAssemblyInOrder(wood, slipSleepers(timbersOf(model)), materials);
   drawRods(
     rods,
     slipRods(model, route).filter((r) => !r.drive),
   );
   for (const p of model.profiles) railShape(rails, p.outline);
   for (const t of model.tongues)
-    railShape(rails, tongueOutline(t, tongueClosed(t, route)));
+    railShape(rails, tongueOutline(t, model.closed(t, route)));
   if (guides)
     drawRoute(
       paths,

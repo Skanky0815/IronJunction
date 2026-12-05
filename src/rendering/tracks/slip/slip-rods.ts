@@ -1,14 +1,13 @@
 import type { Point } from '../../../shared/types';
-import { tongueClosed } from './slip-profiles';
-import type { slipModel } from './slip-profiles';
+import type { JunctionModel } from './slip-profiles';
+import { SLIP_GRID } from './slip-routes';
 import { tongueHeel, tonguePoint, tongueToe } from './slip-tongues';
 import type { TongueSpec } from './slip-tongues';
 import type { RouteId } from './slip-routes';
 
-type Model = ReturnType<typeof slipModel>;
+type Model = JunctionModel;
 export type SlipRod = { from: Point; to: Point; drive: boolean };
-export const ROD_GAP = { start: -17.55, spacing: 0.65 };
-const BISECTOR_COS = Math.cos(Math.atan(1 / 9) / 2);
+export const ROD_GAP = SLIP_GRID;
 
 const rodCache = new WeakMap<Model, Map<RouteId, SlipRod[]>>();
 
@@ -25,26 +24,26 @@ function buildRods(model: Model, route: RouteId): SlipRod[] {
       curved = pair.find((t) => t.route.id === sw.curve.route)!,
       straight = pair.find((t) => t !== curved)!,
       toe = tongueToe(curved),
-      stretcher = gapStation(curved, toe + 0.45),
-      tie = gapStation(curved, (toe + tongueHeel(curved, toe)) / 2);
+      stretcher = gapStation(model, curved, toe + 0.45),
+      tie = gapStation(model, curved, (toe + tongueHeel(curved, toe)) / 2);
     return [
-      rod(curved, straight, stretcher, route, true),
-      rod(curved, straight, tie, route, false),
+      rod(model, [curved, straight], stretcher, route, true),
+      rod(model, [curved, straight], tie, route, false),
     ];
   });
 }
 
 function rod(
-  curved: TongueSpec,
-  straight: TongueSpec,
+  model: Model,
+  [curved, straight]: [TongueSpec, TongueSpec],
   u: number,
   route: RouteId,
   drive: boolean,
 ): SlipRod {
-  const a = tonguePoint(curved, tongueClosed(curved, route), u),
+  const a = tonguePoint(curved, model.closed(curved, route), u),
     b = tonguePoint(
       straight,
-      tongueClosed(straight, route),
+      model.closed(straight, route),
       matching(curved, straight, u),
     );
   return { from: a, to: b, drive };
@@ -61,12 +60,13 @@ function matching(curved: TongueSpec, straight: TongueSpec, u: number) {
   return best;
 }
 
-function gapStation(t: TongueSpec, u: number) {
-  const along = (v: number) => {
-    const p = tonguePoint(t, true, v);
-    return p.x * BISECTOR_COS + p.y * Math.sin(Math.atan(1 / 9) / 2);
-  };
-  const k = Math.round((along(u) - ROD_GAP.start) / ROD_GAP.spacing - 0.5),
-    target = ROD_GAP.start + (k + 0.5) * ROD_GAP.spacing;
+function gapStation(model: Model, t: TongueSpec, u: number) {
+  const { axis, grid } = model,
+    along = (v: number) => {
+      const p = tonguePoint(t, true, v);
+      return p.x * Math.cos(axis) + p.y * Math.sin(axis);
+    };
+  const k = Math.round((along(u) - grid.start) / grid.spacing - 0.5),
+    target = grid.start + (k + 0.5) * grid.spacing;
   return u + (target - along(u)) * t.dir;
 }

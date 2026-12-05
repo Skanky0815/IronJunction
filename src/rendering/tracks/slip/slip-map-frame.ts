@@ -7,10 +7,11 @@ import type {
 import { offsetSample } from '../../../simulation/geometry';
 import { networkMemo } from '../track3d/track3d-network-memo';
 import { slipModel } from './slip-profiles';
+import type { JunctionModel } from './slip-profiles';
 import { SLIP } from './slip-routes';
 import type { RouteId } from './slip-routes';
 
-type Model = ReturnType<typeof slipModel>;
+type Model = JunctionModel;
 export type MapSlip = {
   id: string;
   crossing: TrackCrossing;

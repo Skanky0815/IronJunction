@@ -3,11 +3,10 @@ import { SLIP, routePoint } from './slip-routes';
 import type { RouteId } from './slip-routes';
 import { gaugeLine } from './slip-bands';
 import type { Side } from './slip-bands';
-import { tongueClosed } from './slip-profiles';
-import type { slipModel } from './slip-profiles';
+import type { JunctionModel } from './slip-profiles';
 import { tongueOutline } from './slip-tongues';
 
-type Model = ReturnType<typeof slipModel>;
+type Model = JunctionModel;
 type Shape = {
   id: string;
   outline: Point[];
@@ -34,7 +33,7 @@ export function slipMaterial(model: Model, route: RouteId): Shape[] {
     })),
     ...model.tongues.map((t) => ({
       id: `tongue:${t.switchId}:${t.route.id}`,
-      outline: tongueOutline(t, tongueClosed(t, route)),
+      outline: tongueOutline(t, model.closed(t, route)),
     })),
   ].map((s) => ({ ...s, box: boxOf(s.outline) }));
 }

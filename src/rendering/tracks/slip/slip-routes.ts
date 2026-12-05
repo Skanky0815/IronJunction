@@ -15,7 +15,9 @@ export const SLIP_ANGLE = Math.atan(1 / SLIP.ratio);
 export const SLIP_TOE = SLIP.radius * Math.tan(SLIP_ANGLE / 2);
 
 export type RouteId = 'A' | 'B' | 'C1' | 'C2';
-export type SlipVariant = 'ekw' | 'dkw';
+export type SlipKind = 'ekw' | 'dkw';
+export type SlipVariant = SlipKind | 'dww';
+export const SLIP_GRID = { start: -17.55, spacing: 0.65 };
 export type Frame = { s: number; offset: number };
 export type SlipRoute = {
   id: RouteId;
@@ -72,7 +74,7 @@ function arcFrame(p: Point, centre: Point, start: number, turn: 1 | -1) {
   };
 }
 
-export function slipRoutes(variant: SlipVariant): SlipRoute[] {
+export function slipRoutes(variant: SlipKind): SlipRoute[] {
   return [
     lineRoute('A', 0),
     lineRoute('B', SLIP_ANGLE),

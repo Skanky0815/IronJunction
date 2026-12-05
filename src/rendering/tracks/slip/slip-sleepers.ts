@@ -42,13 +42,13 @@ export function slipTimbers(routes: SlipRoute[]): SlipTimber[] {
     (_, i) => ROD_GAP.start + i * ROD_GAP.spacing,
   ).flatMap((t, i) =>
     (pairs.includes(i) ? [-delta, delta] : [0]).map((shift, k) =>
-      timber(routes, t + shift, `${i}-${k}`),
+      timber(routes, t + shift, `${i}-${k}`, BISECTOR, slipSliding),
     ),
   );
 }
 
-export function slipSleepers(routes: SlipRoute[]) {
-  const parts = slipTimbers(routes).map((t) => ({
+export function slipSleepers(timbers: SlipTimber[]) {
+  const parts = timbers.map((t) => ({
     ...sleeperTimber(
       `slip-sleeper-${t.id}`,
       0,
@@ -63,28 +63,37 @@ export function slipSleepers(routes: SlipRoute[]) {
   return placeAssembly({ id: 'slip-sleepers', parts }, {});
 }
 
-function timber(routes: SlipRoute[], t: number, id: string): SlipTimber {
-  const seats = railSeats(routes, t);
+const slipSliding = (t: number) =>
+  Math.abs(t) >= SLIDING.from && Math.abs(t) <= SLIDING.to;
+
+export function timber(
+  routes: SlipRoute[],
+  t: number,
+  id: string,
+  axis: number,
+  sliding: (t: number) => boolean,
+): SlipTimber {
+  const seats = railSeats(routes, t, axis);
   return {
     id,
-    origin: { x: t * Math.cos(BISECTOR), y: t * Math.sin(BISECTOR) },
-    yaw: BISECTOR,
+    origin: { x: t * Math.cos(axis), y: t * Math.sin(axis) },
+    yaw: axis,
     low: Math.min(...seats) - 0.55,
     high: Math.max(...seats) + 0.55,
     seats,
-    sliding: Math.abs(t) >= SLIDING.from && Math.abs(t) <= SLIDING.to,
+    sliding: sliding(t),
   };
 }
 
-function railSeats(routes: SlipRoute[], t: number) {
-  const origin = { x: t * Math.cos(BISECTOR), y: t * Math.sin(BISECTOR) },
-    n = { x: -Math.sin(BISECTOR), y: Math.cos(BISECTOR) },
+function railSeats(routes: SlipRoute[], t: number, axis: number) {
+  const origin = { x: t * Math.cos(axis), y: t * Math.sin(axis) },
+    n = { x: -Math.sin(axis), y: Math.cos(axis) },
     seats: number[] = [];
   for (const r of routes)
     for (const offset of [-HALF_GAUGE, HALF_GAUGE]) {
       const at = (l: number) =>
         r.frame({ x: origin.x + n.x * l, y: origin.y + n.y * l });
-      for (let l = -4; l < 4; l += 0.05) {
+      for (let l = -5; l < 5; l += 0.05) {
         const a = at(l),
           b = at(l + 0.05);
         if (

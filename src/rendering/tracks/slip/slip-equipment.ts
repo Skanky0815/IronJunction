@@ -4,11 +4,11 @@ import type { Vec3 } from '../../modular/assembly';
 import { STRETCHER_EXTENSION, STRETCHER_HEIGHT } from '../stretcher-model';
 import type { StretcherSide } from '../stretcher-model';
 import { slipRods } from './slip-rods';
-import type { slipModel } from './slip-profiles';
+import type { JunctionModel } from './slip-profiles';
 import type { RouteId } from './slip-routes';
 import type { SlipSwitch } from './slip-tongues';
 
-type Model = ReturnType<typeof slipModel>;
+type Model = JunctionModel;
 export type SlipEquipment = {
   switchId: string;
   stretcher: { a: Vec3; b: Vec3; end: Vec3; driveAnchor: Vec3 };
@@ -17,7 +17,6 @@ export type SlipEquipment = {
 };
 
 const lift = (p: Point) => point(p.x, p.y, STRETCHER_HEIGHT);
-const curveRoute = (id: RouteId) => id === 'C1' || id === 'C2';
 
 function stretcher(model: Model, route: RouteId, index: number) {
   const rod = slipRods(model, route).filter((r) => r.drive)[index],
@@ -43,7 +42,7 @@ function travelAngle(model: Model, sw: SlipSwitch) {
 
 function driveOf(model: Model, sw: SlipSwitch, i: number, route: RouteId) {
   const angle = travelAngle(model, sw),
-    rest = [stretcher(model, 'A', i), stretcher(model, 'C1', i)].map(
+    rest = [stretcher(model, 'A', i), stretcher(model, sw.curve.route, i)].map(
       (x) => x.driveAnchor,
     ),
     current = stretcher(model, route, i),
@@ -89,7 +88,7 @@ function buildEquipment(model: Model, route: RouteId): SlipEquipment[] {
         point: point(drive.origin.x - offset.x, drive.origin.y - offset.y),
         yaw: trackYaw,
         side: sw.side,
-        branch: curveRoute(route),
+        branch: model.curved(sw.id, route),
       },
     };
   });
