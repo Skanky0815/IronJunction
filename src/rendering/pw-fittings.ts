@@ -1,3 +1,4 @@
+import { pw3SideHandrails } from './pw3-details';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { pw3Porthole } from './pw3-porthole';
@@ -78,11 +79,17 @@ function sideDetails(side: number) {
         );
       }),
     ),
+    ...pw3SideHandrails(
+      side,
+      [
+        [-2.55, -0.9],
+        [1.05, 3.38],
+      ],
+      PW.step,
+    ),
     ...[-3.44, -2.5].map((x) =>
       tube(point(x, y, 1.5), point(x, y, 2.25), 0.018, PW.iron),
     ),
-    box(-2.45, y - 0.035, 1.65, 0.52, 0.07, 0.4, 0x5c4332),
-    box(-2.4, y + side * 0.044 - 0.012, 1.7, 0.42, 0.024, 0.3, 0x2d3129),
     ...[-1, 1].map((e) =>
       box(e * 3.4 - 0.1, y - 0.02, 1.05, 0.2, 0.04, 0.14, 0x535447),
     ),

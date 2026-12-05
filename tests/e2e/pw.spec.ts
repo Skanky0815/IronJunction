@@ -13,7 +13,7 @@ test('Pw-Schiebetüren verwenden das gezeichnete Modell beim Öffnen, Schließen
   await page.locator('#time').fill('4');
   await expect(page.locator('#phase')).toContainText('Gepäckkisten');
   await expect(html).toHaveAttribute('data-lab-nature-built', '0');
-  await expect(html).toHaveAttribute('data-lab-nature-reused', '10');
+  await expect(html).toHaveAttribute('data-lab-nature-reused', '12');
   await page.locator('#preview-state').selectOption('doorClosed');
   await page.locator('#time').fill('4');
   await expect(page.locator('#phase')).toContainText('Schließen');

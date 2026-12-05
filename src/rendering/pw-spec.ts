@@ -3,9 +3,10 @@ import type { Part } from './modular/assembly';
 
 export const PW = {
   length: 8.5,
+  doorTravel: 1.85,
   end: 3.6,
   taperStart: 2.6,
-  endInset: 0.28,
+  endInset: 0.18,
   halfWidth: 1.35,
   floor: 1.3,
   eaves: 3.25,

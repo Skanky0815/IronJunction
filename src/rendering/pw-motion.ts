@@ -1,3 +1,4 @@
+import { PW } from './pw-spec';
 import type { Container } from 'pixi.js';
 import { point, transform } from './modular/assembly';
 
@@ -39,7 +40,7 @@ export function updatePwMotion(object: Container, motion: PwMotion) {
     m.lastAngle === m.angle
   )
     return false;
-  const p = transform(point(door * 1.85), point(), m.angle);
+  const p = transform(point(door * PW.doorTravel), point(), m.angle);
   for (const door of m.doors) door.position.set(p.x, p.y);
   m.cargo.visible = motion.loaded;
   m.loaded.visible = motion.loaded;

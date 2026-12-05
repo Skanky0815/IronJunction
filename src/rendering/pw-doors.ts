@@ -1,7 +1,7 @@
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { PW, pwPart } from './pw-spec';
-import { planks, windowShapes, PW_ENTRY } from './pw-body';
+import { planks, windowShapes, PW_ENTRY, PW_SLIDE } from './pw-body';
 
 export function pwDoors(open = 0) {
   return [-1, 1].flatMap((side) => [
@@ -9,14 +9,9 @@ export function pwDoors(open = 0) {
     pwPart(
       'sliding-door:' + side,
       sliding(side),
-      point(open * 1.85, side * 0.065),
+      point(open * PW.doorTravel, side * 0.065),
     ),
-    pwPart('door-rails:' + side, [
-      box(-0.95, side * 1.45 - 0.025, 3.16, 3.8, 0.05, 0.05, PW.iron),
-      box(-0.95, side * 1.45 - 0.025, 1.29, 3.8, 0.05, 0.04, PW.iron),
-      ...steps(PW_ENTRY.x + PW_ENTRY.width / 2, side, PW_ENTRY.width),
-      ...steps(0.1, side),
-    ]),
+    doorRails(side),
   ]);
 }
 function sliding(side: number) {
@@ -104,4 +99,17 @@ function doorGrilles(side: number) {
       ),
     ),
   ];
+}
+
+function doorRails(side: number) {
+  const entryX = PW_ENTRY.x + PW_ENTRY.width / 2;
+  return {
+    ...pwPart('door-rails:' + side, [
+      box(-0.95, side * 1.45 - 0.025, 3.16, 3.8, 0.05, 0.05, PW.iron),
+      box(-0.95, side * 1.45 - 0.025, 1.29, 3.8, 0.05, 0.04, PW.iron),
+      ...steps(entryX, side, PW_ENTRY.width),
+      ...steps(PW_SLIDE.x + PW_SLIDE.width / 2, side, PW_SLIDE.width),
+    ]),
+    anchors: { shunter: point(entryX, side * 1.48, 0.72) },
+  };
 }

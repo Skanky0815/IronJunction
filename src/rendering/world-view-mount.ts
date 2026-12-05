@@ -132,7 +132,10 @@ function focusG10Preview(
   const p = sample(curve, previewDistance(setup, coach, bent));
   camera.focus(
     p,
-    Math.min(16, (ctx.element.clientWidth - 35) / (coach ? 82 : 40)),
+    Math.min(
+      16,
+      (ctx.element.clientWidth - 35) / (coach ? 82 : setup === 'pw' ? 75 : 40),
+    ),
   );
 }
 
@@ -177,6 +180,6 @@ function isVehiclePreview(setup: string) {
 }
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
-  if (!bent) return coach ? 314 : 171.5;
+  if (!bent) return coach ? 314 : setup === 'pw' ? 190 : 171.5;
   return coach ? 10 : setup.startsWith('g81') ? 45 : 35;
 }

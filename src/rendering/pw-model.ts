@@ -1,5 +1,5 @@
 import type { Part } from './modular/assembly';
-import { pwEndStepAnchor } from './pw-end-access';
+import { pwShunterAnchor } from './pw-end-access';
 import { pwTaperBody, pwBodyPoint } from './pw-body-taper';
 import { pwLuggage } from './pw-luggage';
 import { pwFittings } from './pw-fittings';
@@ -43,8 +43,9 @@ export function pwAnchors() {
         ['coupling:' + end, point((end * PW.length) / 2, 0, 1.04)],
         ['couplingTrigger:' + end, point((end * PW.length) / 2, 0, 1.04)],
         ['door:' + end, point(0.1, end * 1.4, 1.3)],
-        ['shunter:' + end, pwEndStepAnchor(end)],
+        ['shunter:' + end, pwShunterAnchor(end)],
         ...[-1, 1].flatMap((side) => [
+          ['shunter:' + end + ':' + side, pwShunterAnchor(end, side)],
           [
             'buffer:' + end + ':' + side,
             point((end * PW.length) / 2, side * 0.875, 1.04),

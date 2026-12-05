@@ -65,6 +65,7 @@ export function pwDefaults(): LabAsset[] {
     { id: 'P6', kind: 'pw:rear', x: 0, y: 5, angle: 0 },
     { id: 'REF', kind: 'interlocking', x: 8, y: 9, angle: 0 },
     { id: 'P7', kind: 'pw:open', x: -8, y: 13, angle: Math.PI / 12 },
+    ...pwComparisonAssets(),
     ...(['small', 'medium', 'large'] as const).map((size, i) => ({
       id: 'K' + i,
       kind: 'pw:crate:' + size,
@@ -76,7 +77,7 @@ export function pwDefaults(): LabAsset[] {
 }
 export function pwZoom() {
   const host = document.querySelector('#viewport')!;
-  return Math.min((host.clientWidth - 60) / 34, (host.clientHeight - 70) / 32);
+  return Math.min((host.clientWidth - 60) / 34, (host.clientHeight - 70) / 44);
 }
 export function drawLabPw(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) {
@@ -99,7 +100,7 @@ export function describePw() {
   document.querySelector('.toolbar > span')!.textContent =
     'Pw · Gepäckwagen · 2 Achsen · Entwurf nach deinen Referenzen';
   document.querySelector('footer')!.textContent =
-    'Beide Fahrtrichtungen, beide Seiten und Stirnseiten · unten Schiebetür offen · Stellwerk zum Materialvergleich · 8,50 m über Puffer · 4,70 m Achsstand.';
+    'Beide Fahrtrichtungen, beide Seiten und Stirnseiten · unten Schiebetür offen · Pw3 und G10 zum Größenvergleich · Stellwerk zum Materialvergleich · 8,50 m über Puffer · 4,70 m Achsstand.';
 }
 
 function animatePw(view: LabView, asset: LabAsset, state: LabState) {
@@ -174,4 +175,18 @@ function pwLabCar(view: LabView, asset: LabAsset) {
     ),
   );
   return car;
+}
+
+export function pwComparisonAssets(): LabAsset[] {
+  return [
+    { id: 'REF-PW3', kind: 'pw3:model', x: -8, y: 20, angle: Math.PI / 9 },
+    { id: 'REF-G', kind: 'g10-model:closed', x: 8, y: 20, angle: Math.PI / 9 },
+  ];
+}
+export function pwComparisons(assets: LabAsset[]) {
+  if (!pwSetup()) return assets;
+  const missing = pwComparisonAssets().filter(
+    (a) => !assets.some((b) => b.id === a.id),
+  );
+  return [...assets, ...missing.slice(0, Math.max(0, 24 - assets.length))];
 }

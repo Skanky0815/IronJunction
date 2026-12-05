@@ -1,4 +1,4 @@
-import { pwSetup, pwDefaults } from './asset-lab-pw';
+import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
 import { smlSetup, smlDefaults } from './asset-lab-sml';
 import { g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
@@ -252,7 +252,7 @@ export function loadAssets() {
       data.every(valid) &&
       new Set(data.map((a) => a.id)).size === data.length
     )
-      return data;
+      return pwComparisons(data);
   } catch {
     return defaults();
   }

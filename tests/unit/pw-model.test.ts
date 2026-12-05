@@ -58,7 +58,7 @@ describe('Pw: gemeinsame metrische Bauteile', () => {
     for (const part of closed) {
       const next = open.find((p) => p.id === part.id)!;
       expect(next.position.x - part.position.x).toBeCloseTo(
-        part.id.includes('sliding-door:') ? 1.85 : 0,
+        part.id.includes('sliding-door:') ? PW.doorTravel : 0,
       );
       expect(next.position.y).toBe(part.position.y);
       expect(metricShapes(next.shapes)).toEqual(metricShapes(part.shapes));
@@ -129,20 +129,18 @@ describe('Pw: Stirnwände und Abteilwagen-Stirntritte', () => {
       ).toBe(true);
     }
   });
-  it('verwendet den größeren Stirntritt des Abteilwagens an beiden Enden', async () => {
+  it('hat den braunen Stirnauftritt ausschließlich am Gepäckende', async () => {
     const { pwEndAccess } = await import('../../src/rendering/pw-end-access');
-    const { coachRearAccess } =
-      await import('../../src/rendering/compartment-coach-rear-access');
-    const reference = coachRearAccess(
-      PW.iron,
-      -PW.end,
-      PW.paint,
-      PW.step,
-    ).shapes;
-    for (const part of pwEndAccess()) expect(part.shapes).toEqual(reference);
-    const plate = reference[0];
-    expect(plate.kind === 'box' && plate.size.y).toBe(1.16);
-    expect(plate.kind === 'box' && plate.size.x).toBe(0.36);
+    expect(pwEndAccess().some((p) => p.id === 'pw:front-access')).toBe(false);
+    for (const part of pwEndAccess().filter((p) => p.id.endsWith('-access'))) {
+      const plates = part.shapes.filter((shape) => shape.kind === 'box');
+      expect(plates).toHaveLength(3);
+      for (const plate of plates) {
+        expect(plate.color).toBe(PW.paint);
+        if (plate.kind === 'box')
+          expect(plate.from.z + plate.size.z).toBeGreaterThanOrEqual(1.7);
+      }
+    }
   });
 });
 
@@ -167,9 +165,13 @@ describe('Pw: Einstiegstritt und gemeinsame Modellteile', () => {
     (angle) => {
       const parts = placedPwParts(angle);
       for (const end of [-1, 1]) {
-        const part = end < 0 ? 'pw:front-access' : 'pw:rear-access';
+        const part = end < 0 ? 'pw:door-rails:1' : 'pw:rear-shunter-step:-1';
         const root = assemblyAnchor(parts, 'pw', 'shunter:' + end)!;
-        const step = assemblyAnchor(parts, part, 'shunter')!;
+        const step = assemblyAnchor(
+          parts,
+          part,
+          end < 0 ? 'shunter' : 'stand',
+        )!;
         expect(root.x).toBeCloseTo(step.x);
         expect(root.y).toBeCloseTo(step.y);
         expect(root.z).toBeCloseTo(step.z);

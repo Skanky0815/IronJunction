@@ -68,7 +68,7 @@ export function pw3SideDetails(side: number) {
     ),
 
     ...slidingRails(side),
-    ...sideHandrails(side),
+    ...pw3SideHandrails(side),
     ...[-4.55, -2.5, -0.4, 1.8, 3.65, 4.55].map((x) =>
       box(x - 0.025, y - 0.035, 2.04, 0.05, 0.07, 0.08, PW3.iron),
     ),
@@ -120,17 +120,21 @@ function slidingRails(side: number) {
   ];
 }
 
-function sideHandrails(side: number) {
+export function pw3SideHandrails(
+  side: number,
+  ranges = [
+    [-4.68, -0.22],
+    [1.72, 4.62],
+  ],
+  color = PW3.iron,
+) {
   return [
-    ...[
-      [-4.68, -0.22],
-      [1.72, 4.62],
-    ].map(([a, b]) =>
+    ...ranges.map(([a, b]) =>
       tube(
         point(a, side * 1.52, 2.08),
         point(b, side * 1.52, 2.08),
         0.018,
-        PW3.iron,
+        color,
       ),
     ),
   ];
