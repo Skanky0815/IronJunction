@@ -105,6 +105,7 @@ export function raiseNatureForeground(view: LabView, id: string) {
 function cacheableModel(type?: string) {
   return [
     'expressCoach',
+    'workerHouse',
     'pwpost',
     'cc',
     'pw',
@@ -127,6 +128,7 @@ function cacheableModel(type?: string) {
 function uncachedModel(type?: string) {
   return [
     'expressCoach',
+    'workerHouse',
     'pwpost',
     'cc',
     'pw',

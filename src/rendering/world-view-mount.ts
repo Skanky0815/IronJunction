@@ -1,3 +1,4 @@
+import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
 import { sample } from '../simulation/geometry';
@@ -69,6 +70,7 @@ function startWorld(ctx: WorldContext) {
   const observer = watchResize(element, camera, () => app.resize());
   camera.follow.set(rememberedCamera().follow);
   focusG10Preview(ctx, camera);
+  focusWorkerHouses(camera);
   attachPointerInput(ctx, camera);
   app.ticker.remove(app.render, app);
   const frame = createFrameRenderer(ctx, camera, runs);

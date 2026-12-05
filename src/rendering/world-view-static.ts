@@ -1,3 +1,4 @@
+import { drawWorldWorkerHouses } from './world-view-worker-houses';
 import { drawWorldWireRoutes } from './world-view-wires';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
@@ -44,7 +45,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   const runs = wireRuns(network);
   drawWorldWireRoutes(ctx, runs);
   drawLandscape(layers.terrain);
-  if (sceneryEnabled()) plantWoodland(ctx);
+  if (sceneryEnabled()) drawResidentialScenery(ctx);
   drawPlatform(ctx);
   drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);
@@ -62,6 +63,11 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawInterlockingBuildings(ctx);
   drawSignalSockets(ctx);
   return runs;
+}
+
+function drawResidentialScenery(ctx: WorldContext) {
+  plantWoodland(ctx);
+  drawWorldWorkerHouses(ctx);
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {

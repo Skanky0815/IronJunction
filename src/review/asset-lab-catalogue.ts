@@ -1,3 +1,4 @@
+import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
 import { pwPostCatalogue } from './asset-lab-pwpost';
 import { ccCatalogue } from './asset-lab-cc';
@@ -57,6 +58,7 @@ export type Definition = {
       | 'ground'
       | 'board'
       | 'platform'
+      | 'workerHouse'
       | 'station'
       | 'blockPost'
       | 'signalBox'
@@ -72,6 +74,7 @@ export type Definition = {
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
   ...expressCatalogue(),
+  ...workerHouseCatalogue(),
   ...pwPostCatalogue(),
   ...ccCatalogue(),
   ...pwCatalogue(),

@@ -1,4 +1,9 @@
 import {
+  workerHouseSetup,
+  workerHouseZoom,
+  describeWorkerHouses,
+} from './asset-lab-worker-houses';
+import {
   expressSetup,
   expressZoom,
   describeExpress,
@@ -113,6 +118,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (workerHouseSetup()) return workerHouseZoom();
   if (expressSetup()) return expressZoom();
   if (pwPostSetup()) return pwPostZoom();
   if (ccSetup()) return ccZoom();
@@ -150,6 +156,7 @@ function infrastructureZoom() {
           : 24;
 }
 function initialSnap() {
+  if (workerHouseSetup()) return false;
   return ![
     expressSetup,
     pwPostSetup,
@@ -246,6 +253,7 @@ function initialPreviews() {
 }
 
 function initialGrid() {
+  if (workerHouseSetup()) return false;
   return (
     !expressSetup() &&
     !pwPostSetup() &&
@@ -288,6 +296,7 @@ function turnoutZoom() {
 }
 
 function initialAnchors() {
+  if (workerHouseSetup()) return false;
   return (
     !expressSetup() &&
     !pwPostSetup() &&
@@ -306,6 +315,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describeWorkerHouses();
   describeExpress();
   describeCc();
   describePwPost();

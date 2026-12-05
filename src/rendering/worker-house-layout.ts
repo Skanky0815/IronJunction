@@ -1,0 +1,79 @@
+import { point } from './modular/assembly';
+
+export const WORKER_HOUSE = {
+  unit: 5.6,
+  depth: 7.2,
+  base: 0.24,
+  eave: 3.75,
+  rise: 2.65,
+};
+export const WORKER_HOUSE_VARIANTS = {
+  estate: 'Zweigeschossiges Putzhaus mit Gärten',
+  'estate-house': 'Modul · Zweigeschossiges Putzhaus',
+  single: 'Kleines Wohnhaus mit Garten',
+  double: 'Doppelhaus mit zwei Gärten',
+  house: 'Modul · Doppelhaus ohne Garten',
+  cottage: 'Modul · Kleines Wohnhaus',
+  garden: 'Modul · Nutzgarten 5,6 × 10 m',
+  shed: 'Modul · Holzschuppen',
+  fence: 'Modul · Lattenzaun 2 m',
+  gate: 'Modul · Gartentor',
+  bed: 'Modul · Gemüsebeet',
+  laundry: 'Modul · Wäscheleine',
+  bench: 'Modul · Gartenbank',
+} as const;
+export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
+export type HouseOpening = {
+  x: number;
+  z: number;
+  width: number;
+  height: number;
+  door?: boolean;
+};
+export function houseWidth(units: number) {
+  return WORKER_HOUSE.unit * units;
+}
+export function houseUnitCenters(units: number) {
+  return Array.from(
+    { length: units },
+    (_, i) => (i - (units - 1) / 2) * WORKER_HOUSE.unit,
+  );
+}
+export function houseOpenings(units: number, front: boolean): HouseOpening[] {
+  return houseUnitCenters(units).flatMap((x) =>
+    front
+      ? [
+          houseWindow(x - 1.65),
+          { x, z: 0.24, width: 0.98, height: 2.35, door: true },
+          houseWindow(x + 1.65),
+        ]
+      : [houseWindow(x - 1.3), houseWindow(x + 1.3)],
+  );
+}
+export function houseWindow(
+  x: number,
+  z = 1.05,
+  width = 1.12,
+  height = 1.65,
+): HouseOpening {
+  return { x, z, width, height };
+}
+const houseWall = (
+  id: string,
+  width: number,
+  x: number,
+  y: number,
+  yaw: number,
+  openings: HouseOpening[],
+) => ({ id, width, origin: point(x, y), yaw, openings });
+export function houseWalls(units: number) {
+  const w = houseWidth(units),
+    d = WORKER_HOUSE.depth;
+  const ends = () => [houseWindow(-1.65), houseWindow(1.65)];
+  return [
+    houseWall('front', w, 0, d / 2, 0, houseOpenings(units, true)),
+    houseWall('back', w, 0, -d / 2, Math.PI, houseOpenings(units, false)),
+    houseWall('east', d, w / 2, 0, -Math.PI / 2, ends()),
+    houseWall('west', d, -w / 2, 0, Math.PI / 2, ends()),
+  ];
+}

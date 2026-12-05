@@ -1,0 +1,29 @@
+# Bahnarbeiterhäuser und Nutzgärten
+
+## Gestaltung und Maße
+
+Freier Gebäudeentwurf im Materialstil des vorhandenen Stellwerks, keine Rekonstruktion einer bestimmten preußischen Normalzeichnung. Maße, Wohnungsaufteilung und Gartenabmessungen sind gestalterische Annahmen. Der Typ kombiniert einen schlichten Backsteinbau mit ausgebautem Dachraum und Nutzgarten; er erhebt keinen Anspruch auf eine belegte Siedlung oder Bauordnung um 1920.
+
+Ein Wohnmodul ist 5,60 m breit und 7,20 m tief. Das Doppelhaus verbindet zwei Module unter einem durchgehenden Satteldach. Sockeloberkante 0,24 m, Traufe 3,75 m, First 6,40 m, Schornsteinaustritt 7,06 m. Der Garten schließt an die Eingangsseite an und belegt je Wohnung 5,60 × 10 m. Er bleibt unabhängig vom Haus platzierbar. Der Holzschuppen misst 2,20 × 1,80 m, Gemüsebeete 1,25 × 2,40 m. Zäune lassen sich an ihren Anfangs- und Endankern fortsetzen; Tor, Wäscheleine und Schuppen haben eigene Anker. Die Bank am Haus verwendet dieselben Bauteile und Sitzanker wie die Bahnsteigbank.
+
+## Bauteilstruktur
+
+`worker-house-layout.ts` hält Maße, Varianten und Öffnungsraster. `worker-house-model.ts` setzt Haus- und Gartenmodule zusammen; `placedWorkerHouseParts` liefert dieselben metrischen Assembly-Bauteile für jede Ausrichtung und spätere Kartenverwendung. Wände bestehen aus Segmenten um die Fenster- und Türöffnungen. Fensterrahmen, zurückgesetzte Verglasung, Gardinen, gemauerte Stürze und Blumen folgen dem jeweiligen Wandteil. Giebelöffnungen werden aus der Giebelfläche ausgespart. Ein zurückhaltendes Ziegelgesims mit vorstehenden Bindern liegt direkt unter der Traufe. Dachüberdeckungen haben eigene Flächen und Abschlusskanten; Dachrinne, Fallrohre und Schornsteine bleiben separate Bauteile.
+
+Gartenboden, Wege und Beeterde sind als Unterlagen markiert. Die feste Lab-Projektion zeichnet diese zuerst und die Schornsteine zuletzt, um die Grenzen der mittleren Flächentiefensortierung zu umgehen. Dabei werden weder Rückseiten entfernt noch Modellteile kamerabhängig verändert. Der bestehende Assembly-GPU-Pfad kann dieselbe Geometrie mit Tiefenpuffer zeichnen. Es gibt keinen Rasterexport und keinen Texturcache des Gesamtmodells. Der Lab-Objektcache hält die unveränderte Geometrie bis zum Wechsel von Variante oder Objektwinkel; Positionsänderungen verschieben den bestehenden Container.
+
+Materialkacheln für Ziegel, Dach, Holz, Eisen, Stein und Kies kommen aus dem bestehenden gemeinsamen Bestand. Es werden keine neuen Bilddateien erzeugt. Pflanzen, Wäsche und Gartenboden sind einfache metrische Geometrie; Gemüse wächst nicht und Wäsche bewegt sich nicht. Es gibt keine Innenräume, Bewohnerlogik, Baukosten oder Betriebswirkung. Bei einer späteren Kartenintegration hängen diese reinen Kulissenobjekte an `sceneryEnabled()`.
+
+## Sichtprüfung
+
+Die gemeinsame Lab-Aufstellung `setup=worker-houses` stellt Einzelhaus und Doppelhaus, das modulare Stellwerk als Materialreferenz sowie einzelne Gartenteile bei gleichem Metermaßstab nebeneinander. Die normale Objektsuche, Auswahl, Platzierung, Drehung und Ankeranzeige gelten auch für diese Bauteile. Die Aufstellung benutzt einen eigenen Lab-Speicherschlüssel und verändert keinen Spielstand. Modellprüfungen sichern endliche Geometrie, vollständige Bauteilketten, starre Ankertransformationen und die Zuordnung der Gartenwege zu den Türen. Browsertests prüfen Platzierung und gespeicherte Drehung im Lab sowie das Ein- und Ausblenden der Hausgruppe über die Kulisseneinstellung.
+
+## Zweigeschossiger Fotoentwurf
+
+Die zusätzliche Variante `estate` folgt dem vom Nutzer beigesteuerten Foto eines hell verputzten Hauses mit Backsteinsockel, grünen Fensterläden, Walmdach und drei giebelständigen Dachgauben. Das Foto enthält keine verifizierbare Orts- oder Datumsangabe; der Entwurf behauptet keine bestimmte preußische Bauart. Breite 19 m, Tiefe 8,80 m, Sockel 0,95 m, Traufe 7,25 m und First 10,40 m sind aus den Proportionen angenommene Modellmaße. Die Aufteilung in zwei Haushälften mit je drei Fensterachsen und je einem Eingang vorne und hinten ist frei gestaltet. Die mittlere Fensterachse entfällt; sechs Achsen verteilen sich gleichmäßig über die Fassade.
+
+Die Variante `estate-house` liefert nur das Gebäude. Zwei rückwärtige Nutzgärten verwenden die vorhandenen Gartenmodule mit je 9,50 m Breite und 10 m Tiefe. Zusammen schließen sie über die vollen 19 m an die Hausbreite an; die Wege folgen den beiden rückwärtigen Türen. Fenster, Läden, Eingang, Dachgauben, Dach, Entwässerung und Kamine bleiben eigene Bauteile. Die Dachflächen sind an den Gauben ausgespart; Gaubendächer schneiden die Hauptdachfläche am tatsächlichen Anschluss. Kleine Wand- und Dachflächen begrenzen die Verdeckungsfehler der festen Lab-Projektion, ohne Kamerawinkel auszuwerten oder Rückseiten zu entfernen. Die gemeinsame Aufstellung `setup=worker-estate` hat einen getrennten Speicherschlüssel und enthält das kleine Backsteinhaus sowie das Stellwerk zum Maßstabsvergleich.
+
+## Kartenaufstellung
+
+`worker-house-sites.ts` legt die kleine Hausgruppe nördlich der Bahnhofstraße fest: das zweigeschossige Haus bei (550, 208), ein Backsteindoppelhaus bei (578, 204) und ein kleines Backsteinhaus bei (596, 204). Die Gärten und kurzen Wege schließen an die Straße bei y = 225 an. Die Grundstücke liegen im bereits von Vegetation freigehaltenen Ortsbereich. `world-view-worker-houses.ts` baut dieselben Assembly-Modelle einmalig als GPU-Geometrie auf. Verdeckung und Drehung folgen dem gemeinsamen Tiefenpuffer; es gibt keine Neuzeichnung oder Texturkopie pro Kamerawinkel. Die gesamte Gruppe hängt an `sceneryEnabled()` und wird mit `?kulisse=aus` ausgeblendet.

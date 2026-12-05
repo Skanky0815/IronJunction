@@ -1,0 +1,87 @@
+import { workerEstateParts } from './worker-estate-model';
+import { benchPart } from './platform-furniture';
+import { placeAssembly, point, transform } from './modular/assembly';
+import type { Part, Vec3 } from './modular/assembly';
+import { box } from './platform-primitives';
+import {
+  WORKER_HOUSE as H,
+  houseUnitCenters,
+  houseWidth,
+} from './worker-house-layout';
+import type { WorkerHouseVariant } from './worker-house-layout';
+import { workerHouseShell } from './worker-house-shell';
+import { workerHouseRoof } from './worker-house-roof';
+import { workerGarden } from './worker-garden-model';
+import { workerFence, workerGate } from './worker-garden-fence';
+import { workerVegetableBed } from './worker-garden-plants';
+import { workerShed, workerLaundry } from './worker-garden-furnishings';
+
+export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
+  if (variant === 'estate' || variant === 'estate-house')
+    return workerEstateParts(variant === 'estate');
+  const units = variant === 'single' || variant === 'cottage' ? 1 : 2;
+  const root: Part = {
+    id: 'house',
+    origin: point(),
+    shapes: [],
+    anchors: {
+      west: point(-houseWidth(units) / 2),
+      east: point(houseWidth(units) / 2),
+      ridge: point(0, 0, H.eave + H.rise),
+    },
+  };
+  const module = individualModule(variant);
+  if (module) return [root, ...module];
+  return [
+    root,
+    ...workerHouseShell(units),
+    ...workerHouseRoof(units),
+    ...houseSteps(units),
+    ...houseGardens(variant, units),
+  ];
+}
+function houseSteps(units: number): Part[] {
+  return houseUnitCenters(units).map((x, i) => ({
+    id: `house:entrance:${i}`,
+    parent: 'house',
+    origin: point(x, H.depth / 2),
+    anchors: { entrance: point(0, 0.55, 0.12) },
+    shapes: [
+      box(-0.65, 0, 0, 1.3, 0.55, 0.12, 0xb5a180, 'platformStone'),
+      box(-0.56, 0, 0.12, 1.12, 0.26, 0.12, 0xb5a180, 'platformStone'),
+    ],
+  }));
+}
+function houseGardens(variant: WorkerHouseVariant, units: number) {
+  return variant === 'single' || variant === 'double'
+    ? houseUnitCenters(units).flatMap((x, i) =>
+        workerGarden(`garden:${i}`, x, H.depth / 2).filter(
+          (p) => i === 0 || !p.id.endsWith(':fence:west'),
+        ),
+      )
+    : [];
+}
+function individualModule(variant: WorkerHouseVariant): Part[] | null {
+  if (variant === 'garden') return workerGarden();
+  if (variant === 'bench') return [{ ...benchPart(), parent: 'house' }];
+  if (variant === 'shed') return workerShed('shed', 'house');
+  if (variant === 'fence') return [workerFence('fence', 'house', -1, 0, 2)];
+  if (variant === 'gate') return [workerGate('gate', 'house')];
+  if (variant === 'bed') return [workerVegetableBed('bed', 'house')];
+  if (variant === 'laundry') return [workerLaundry('laundry', 'house')];
+  return null;
+}
+export function placedWorkerHouseParts(
+  variant: WorkerHouseVariant,
+  angle = 0,
+  origin: Vec3 = point(),
+) {
+  return placeAssembly(
+    { id: `worker-house:${variant}`, parts: workerHouseParts(variant) },
+    {},
+  ).map((p) => ({
+    ...p,
+    position: transform(p.position, origin, angle),
+    angle: p.angle + angle,
+  }));
+}

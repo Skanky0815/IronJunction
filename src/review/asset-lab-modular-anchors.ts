@@ -1,3 +1,4 @@
+import { drawWorkerHouseAnchors } from './asset-lab-worker-houses';
 import { drawCcAnchors } from './asset-lab-cc-anchors';
 import { drawPwAnchors } from './asset-lab-pw-anchors';
 import { drawSmlAnchors } from './asset-lab-sml-anchors';
@@ -30,6 +31,10 @@ export function drawModularAnchors(
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'workerHouse') {
+    if (asset.id === state.selected) drawWorkerHouseAnchors(view, asset);
+    return;
+  }
   if (type === 'cc') {
     drawCcAnchors(view, asset, state);
     return;

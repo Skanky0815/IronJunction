@@ -1,3 +1,5 @@
+import { createWorkerHouse } from '../rendering/worker-house-drawing';
+import type { WorkerHouseVariant } from '../rendering/worker-house-layout';
 import { drawTailStudy } from './asset-lab-tail-signals';
 import { drawWireStudy } from './asset-lab-wire-study';
 import {
@@ -53,6 +55,7 @@ import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
 const MODULAR_TYPES: ObjectSpec['type'][] = [
+  'workerHouse',
   'blockPost',
   'signalBox',
   'sawmill',
@@ -112,6 +115,8 @@ function drawModularBuilding(
   angle: number,
   view: LabView,
 ) {
+  if (spec.type === 'workerHouse')
+    return drawWorkerHouse(car, spec.variant, angle, view);
   const materials = { ...view.coalMaterials, ...view.platformMaterials };
   if (spec.type === 'engineShed' || spec.type === 'waterTower')
     return drawDepotBuilding(car, spec, angle, materials);
@@ -367,4 +372,19 @@ function drawSleeper(
       ...view.platformMaterials,
     }),
   );
+}
+
+function drawWorkerHouse(
+  car: Container,
+  variant: string,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createWorkerHouse(
+    variant as WorkerHouseVariant,
+    { ...view.coalMaterials, ...view.platformMaterials },
+    angle,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
 }

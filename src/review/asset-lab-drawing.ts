@@ -313,6 +313,7 @@ function projectedObject(a: LabAsset) {
       'marker',
       'platform',
       'station',
+      'workerHouse',
       'blockPost',
       'signalBox',
       'sawmill',
