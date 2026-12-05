@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';
-import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import { expressVehicleVariant } from '../rendering/express-coach-vehicle';
-import { placedExpressCoach } from '../rendering/express-coach-model';
-import {
-  EXPRESS_IDENTITIES,
-  expressVariantLabel,
-} from '../rendering/express-coach-spec';
-import { EXPRESS_NUMBER_PLATE as PLATE } from '../rendering/express-coach-badges';
-import type { ExpressVariant } from '../rendering/express-coach-spec';
-import { mountWagonPortrait } from '../rendering/g10-portrait';
+import { expressVariantLabel } from '../rendering/express-coach-spec';
+import { mountExpressPortrait } from '../rendering/express-coach-portrait';
 export function ExpressPortrait({
   vehicle,
 }: {
@@ -31,25 +24,5 @@ export function ExpressPortrait({
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
-  );
-}
-
-function mountExpressPortrait(
-  host: HTMLElement,
-  variant: ExpressVariant,
-  onError: () => void,
-) {
-  const spec = EXPRESS_IDENTITIES[variant];
-  return mountWagonPortrait(
-    host,
-    placedExpressCoach(variant),
-    [
-      [spec.number, PLATE.x - 0.21, PLATE.z - 0.055],
-      [spec.leftClass, -5.85, 1.79],
-      [spec.rightClass, 6.05, 1.79],
-      [`${spec.city} ${spec.number}`, -0.5, 1.13],
-    ],
-    onError,
-    CORRIDOR_COACH_TEMPLATES[variant].length,
   );
 }

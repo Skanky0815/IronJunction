@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
-import { point } from './modular/assembly';
+import { point, withDefaultView } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
 import type { Face } from './modular/mesh';
@@ -15,7 +15,9 @@ export function paintG10Side(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  paintAssemblyFaces(g, g10SideFaces(assemblyFaces(parts)), materials);
+  withDefaultView(() =>
+    paintAssemblyFaces(g, g10SideFaces(assemblyFaces(parts)), materials),
+  );
 }
 export function g10SideFaces(faces: Face[]) {
   const identity: PlacedPart = {

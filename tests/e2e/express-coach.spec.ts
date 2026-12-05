@@ -59,3 +59,26 @@ for (const setup of ['express', 'express-kurve'])
     );
     expect(errors).toEqual([]);
   });
+
+test('catalogue uses the shared Lab side renderer for all four corridor coaches', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await ready(page);
+  await page.getByRole('button', { name: 'Katalog', exact: true }).click();
+  await page.getByRole('tab', { name: 'Wagen · Person', exact: true }).click();
+  await page
+    .getByRole('button', { name: /Vierachsige Durchgangswagen/ })
+    .click();
+  const family = page.getByRole('combobox', { name: 'Bauart', exact: true });
+  for (const variant of ['ab4u', 'b4u', 'bc4u', 'c4u']) {
+    await family.selectOption(variant);
+    const canvas = page.locator('.catalog-detail .vehicle-side-image canvas');
+    await expect(canvas).toHaveAttribute('data-portrait-ready', 'true');
+    await expect(canvas).toHaveAttribute('width', '1152');
+    await expect(canvas).toHaveAttribute('height', '280');
+  }
+  expect(errors).toEqual([]);
+});
