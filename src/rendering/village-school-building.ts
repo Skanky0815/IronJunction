@@ -168,13 +168,37 @@ function facadeWindows(): Shape[] {
     ]),
     ...[-2.3, 0, 2.3]
       .filter((x) => floor > 0 || x !== 0)
-      .flatMap((x) => schoolWindow(risalit, x, floor)),
+      .flatMap((x) => [
+        ...schoolWindow(risalit, x, floor),
+        ...schoolWindow(back, x, floor),
+      ]),
     ...[-1, 1].flatMap((s) =>
       [-3, 0, 3].flatMap((y) =>
         schoolWindow(face(s * H.x, 0, [0, s], [s, 0]), y, floor),
       ),
     ),
   ]);
+}
+
+export const SCHOOL_BACK_DOOR = { width: 1.4, height: 2.6, step: 0.16 };
+
+function backDoor(): Shape[] {
+  const { width, height, step } = SCHOOL_BACK_DOOR,
+    back = face(0, -H.y, [-1, 0], [0, -1]);
+  return [
+    box(-1.2, -H.y - 1, 0, 2.4, 1, step, 0xb5a180, 'platformStone'),
+    ...archDoor(back, 0, [width, height]),
+    box(
+      -1.3,
+      -H.y - 1.1,
+      height + 0.55,
+      2.6,
+      1.1,
+      0.12,
+      0x5d4532,
+      'platformWood',
+    ),
+  ];
 }
 
 function mainRoof(): Shape[] {
@@ -252,6 +276,7 @@ export function schoolBuildingShapes(): Shape[] {
     ...pilasters(),
     ...facadeWindows(),
     ...archDoor(face(0, RISALIT_Y, [1, 0], [0, 1]), 0, [1.6, 2.9]),
+    ...backDoor(),
     ...mainRoof(),
     ...pediment(),
     ...chimneys(),

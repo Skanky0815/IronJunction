@@ -1,6 +1,7 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
+import { whiteWall } from './village-wall';
 import {
   SCHOOL_BUILDING,
   schoolBuildingShapes,
@@ -15,6 +16,25 @@ export const SCHOOL_SIGN = {
   width: 5.2,
 };
 const TIMBER = 0x5d4532;
+export const SCHOOL_GROUNDS = {
+  west: -17,
+  east: 17,
+  north: -25.5,
+  joint: 4.6,
+  wall: { height: 1.5, thickness: 0.4 },
+};
+
+function groundsWall(): Shape[] {
+  const { west: w, east: e, north: n, joint: j, wall } = SCHOOL_GROUNDS,
+    side = SCHOOL_BUILDING.half.x;
+  return [
+    ...whiteWall(w, n, e, n, wall),
+    ...whiteWall(w, n, w, j, wall),
+    ...whiteWall(e, n, e, j, wall),
+    ...whiteWall(w, j, -side, j, wall),
+    ...whiteWall(side, j, e, j, wall),
+  ];
+}
 
 function schoolSign(): Shape {
   const { y, z, height, width } = SCHOOL_SIGN;
@@ -50,6 +70,12 @@ export function villageSchoolParts(): Part[] {
       parent: 'house',
       origin: point(),
       shapes: [...schoolBuildingShapes(), schoolSign()],
+    },
+    {
+      id: 'house:school-grounds',
+      parent: 'house',
+      origin: point(),
+      shapes: groundsWall(),
     },
   ];
 }
