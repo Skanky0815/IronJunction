@@ -129,7 +129,7 @@ async function clearSpI(page: Page) {
 test('saving, reloading and loading restores speed, pause, the set route and its confirmed signal image', async ({
   page,
 }) => {
-  test.setTimeout(90000);
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
