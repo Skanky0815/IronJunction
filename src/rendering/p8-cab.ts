@@ -5,6 +5,7 @@ import { box, tube } from './platform-primitives';
 import { p8Component } from './p8-components';
 import { p8CabFront } from './p8-cab-front';
 import { P8, p8Part } from './p8-spec';
+import { tenderFallPlate } from './tender-fall-plate';
 function cabPoint(p: ReturnType<typeof point>) {
   const x =
     p.x >= -1.74
@@ -18,6 +19,17 @@ function cabPoint(p: ReturnType<typeof point>) {
     p.z + 0.2,
   );
 }
+const fallPlate = () =>
+  p8Part(
+    'fall-plate',
+    tenderFallPlate({
+      hinge: -2.0,
+      tip: -2.5,
+      hingeZ: 1.405,
+      tipZ: 1.398,
+      half: 0.5,
+    }),
+  );
 export function p8Cab() {
   return [
     ...p8Component(cabParts(), cabPoint),
@@ -32,6 +44,7 @@ export function p8Cab() {
         P8.black,
       ),
     ]),
+    fallPlate(),
     ...p8Component([p8Part('cab-front', p8CabFront())], cabPoint),
     ...p8Component([p8Part('cab-lining', g81CabLining())], (p) =>
       cabPoint({ ...p, z: p.z < 1.71 ? p.z - 0.38 : p.z }),
@@ -47,7 +60,12 @@ function cabParts() {
   return g81Cab()
     .filter(
       (p) =>
-        !['g81:cab-lining', 'g81:cab-front', 'g81:cab-floor'].includes(p.id),
+        ![
+          'g81:cab-lining',
+          'g81:cab-front',
+          'g81:cab-floor',
+          'g81:fall-plate',
+        ].includes(p.id),
     )
     .map((p) => ({
       ...p,

@@ -3,6 +3,7 @@ import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 import { archedCabFront } from './p8-cab-front';
+import { tenderFallPlate } from './tender-fall-plate';
 const cabBottom = G81.cabFloorZ;
 const roofRear = -3.05;
 export function g81Cab() {
@@ -10,6 +11,16 @@ export function g81Cab() {
     g81Part('cab-floor', [
       box(-2.3, -1.3, G81.cabFloorZ - 0.035, 2.12, 2.6, 0.035, G81.black),
     ]),
+    g81Part(
+      'fall-plate',
+      tenderFallPlate({
+        hinge: -2.24,
+        tip: -2.78,
+        hingeZ: G81.cabFloorZ,
+        tipZ: 1.27,
+        half: 0.6,
+      }),
+    ),
     ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s))),
     g81Part('cab-front', frontWall()),
     g81Part('cab-roof', roof()),
