@@ -8,6 +8,7 @@ import {
   horizontalBarPart,
   villageSchoolParts,
 } from './village-school';
+import { abortParts, milkStandParts } from './village-outbuildings';
 import { benchPart } from './platform-furniture';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -36,19 +37,22 @@ function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'firehouse') return firehouseParts();
   if (variant === 'pond') return pondParts();
   if (variant === 'school') return villageSchoolParts();
+  if (variant === 'abort') return abortParts();
+  if (variant === 'milk') return milkStandParts();
+  return villageFixture(variant);
+}
+
+const ROOT: Part = { id: 'house', origin: point(), shapes: [] };
+function villageFixture(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'flag-reich' || variant === 'flag-prussia')
     return [
-      { id: 'house', origin: point(), shapes: [] },
+      ROOT,
       flagPolePart('house', variant === 'flag-reich' ? 'reich' : 'prussia'),
     ];
-  if (variant === 'bar')
-    return [
-      { id: 'house', origin: point(), shapes: [] },
-      horizontalBarPart('house'),
-    ];
+  if (variant === 'bar') return [ROOT, horizontalBarPart('house')];
   if (variant === 'telegraph')
     return [
-      { id: 'house', origin: point(), shapes: [] },
+      ROOT,
       ...telegraphParts([{ x: 0, y: 0, angle: 0 }]).map((p) => ({
         ...p,
         parent: 'house',

@@ -99,6 +99,8 @@ describe('settlement layout', () => {
       ])
         expect(nearestSample(network, p).gap).toBeGreaterThan(8);
     }
+    const abort = SETTLEMENT_FURNITURE.find((f) => f.variant === 'abort')!;
+    expect(nearestSample(network, abort).gap).toBeGreaterThan(8);
     for (const outline of settlementStreets())
       for (const p of outline)
         expect(nearestSample(network, p).gap).toBeGreaterThan(5);
@@ -118,10 +120,16 @@ describe('settlement layout', () => {
       SETTLEMENT_PLAZAS.some(
         (q) => p.x > q.left && p.x < q.right && p.y > q.top && p.y < q.bottom,
       );
+    const beside = (f: { variant: string; x: number; y: number }) =>
+      f.variant === 'abort'
+        ? f.y > SETTLEMENT_PLAZAS[1].bottom
+        : f.variant === 'milk'
+          ? insideArea(f) && f.y - SETTLEMENT.road < SETTLEMENT.yard + 0.5
+          : insideArea(f);
     for (const f of SETTLEMENT_FURNITURE)
       expect(
-        f.variant === 'pond'
-          ? insideArea(f)
+        ['pond', 'abort', 'milk'].includes(f.variant)
+          ? beside(f)
           : ['bar', 'flag-reich', 'flag-prussia'].includes(f.variant)
             ? inSchoolArea(f)
             : onPlaza(f),
@@ -149,6 +157,8 @@ describe('settlement layout', () => {
       'bar',
       'flag-reich',
       'flag-prussia',
+      'abort',
+      'milk',
     ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);

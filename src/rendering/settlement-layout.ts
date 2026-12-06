@@ -1,5 +1,6 @@
 import type { Point } from '../shared/types';
 import { ESTATE, ESTATE_ENTRANCES } from './worker-estate-layout';
+import { ABORT, ABORT_DOORS } from './village-outbuildings';
 import { WORKER_HOUSE, houseUnitCenters } from './worker-house-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
 
@@ -154,11 +155,13 @@ export const SETTLEMENT_TREES = [
   { kind: 'maple' as const, x: 597, y: 297, scale: 0.95, pose: 0 },
 ];
 
+const plazaSouth = SETTLEMENT_PLAZAS[1].bottom;
 export const SETTLEMENT_FURNITURE: {
   variant: WorkerHouseVariant;
   x: number;
   y: number;
   angle: number;
+  front?: Pick<SettlementHouse, 'doors' | 'yard' | 'depth'>;
 }[] = [
   { variant: 'memorial', x: 575.5, y: 266.5, angle: Math.PI * 0.75 },
   { variant: 'pump', x: 552, y: 309, angle: Math.PI },
@@ -167,6 +170,14 @@ export const SETTLEMENT_FURNITURE: {
   { variant: 'bar', x: 513, y: 196, angle: 0 },
   { variant: 'flag-reich', x: 501.5, y: 217.6, angle: 0 },
   { variant: 'flag-prussia', x: 510.5, y: 217.6, angle: 0 },
+  { variant: 'milk', x: 594.5, y: 233.6, angle: Math.PI },
+  {
+    variant: 'abort',
+    x: 541,
+    y: plazaSouth + SETTLEMENT.yard + ABORT.depth / 2,
+    angle: Math.PI,
+    front: { doors: ABORT_DOORS, yard: SETTLEMENT.yard, depth: ABORT.depth },
+  },
 ];
 
 const LAMP_OFFSET = SETTLEMENT.street.width / 2 + 0.9;

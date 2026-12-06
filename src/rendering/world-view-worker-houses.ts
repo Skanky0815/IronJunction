@@ -15,7 +15,7 @@ import { lampPart } from './platform-furniture';
 import { telegraphLines, telegraphParts } from './telegraph-line';
 import { Text } from 'pixi.js';
 import { liveDecal, wallSpec } from './live-decals';
-import { villageSign } from './village-signs';
+import { villageSigns } from './village-signs';
 import type { VillageSign } from './village-signs';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
@@ -37,8 +37,8 @@ function addHouse(
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
   model.root.eventMode = 'none';
-  const sign = villageSign(site.variant);
-  if (sign) model.root.addChild(signLettering(sign, site.angle));
+  for (const sign of villageSigns(site.variant))
+    model.root.addChild(signLettering(sign, site.angle));
   ctx.layers.scenery.addChild(model.root);
 }
 
@@ -53,8 +53,9 @@ function signLettering(sign: VillageSign, angle: number) {
     },
   });
   text.anchor.set(0.5);
-  const local = point(0, sign.y, sign.z);
-  liveDecal(text, wallSpec(local, 0, 1, 0.0115, 0.0115 / 0.55), angle);
+  const local = point(sign.x ?? 0, sign.y, sign.z),
+    size = sign.size ?? 0.0115;
+  liveDecal(text, wallSpec(local, 0, 1, size, size / 0.55), angle);
   return text;
 }
 
@@ -65,7 +66,12 @@ export function drawWorldWorkerHouses(ctx: WorldContext) {
   for (const site of SETTLEMENT_HOUSES)
     addHouse(ctx, materials, site, frontPaths(site));
   for (const site of SETTLEMENT_FURNITURE)
-    addHouse(ctx, materials, site, NO_PATHS);
+    addHouse(
+      ctx,
+      materials,
+      site,
+      site.front ? frontPaths(site.front) : NO_PATHS,
+    );
   addLamps(ctx, materials);
   ctx.element.dataset.workerHouseBuildings = String(
     WORKER_HOUSE_SITES.length + SETTLEMENT_HOUSES.length,
@@ -96,7 +102,9 @@ function addLamps(ctx: WorldContext, materials: HouseMaterials) {
   }
 }
 
-function frontPaths(site: SettlementHouse): PlacedPart {
+function frontPaths(
+  site: Pick<SettlementHouse, 'doors' | 'yard' | 'depth'>,
+): PlacedPart {
   const length = site.yard + 0.4;
   return {
     id: 'house:front-paths',
