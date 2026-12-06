@@ -42,7 +42,6 @@ test('approved main signals share the lab with both directions and the delayed t
 test('one- and two-arm main signals are drawn, clickable at their projected head and settle at halt', async ({
   page,
 }) => {
-  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);

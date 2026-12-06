@@ -11,12 +11,18 @@ import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { applyCommand } from '../../src/simulation/engine';
 import { runUntil } from '../helpers/scenario';
 import { cargoReason } from '../../src/simulation/cargo';
+import type { GameState } from '../../src/shared/types';
 
 const ids = testLevels().map((level) => level.id);
+const built = new Map<string, GameState>();
+const levelState = (id: string) => {
+  if (!built.has(id)) built.set(id, buildTestLevel(id));
+  return built.get(id)!;
+};
 
 describe('test levels', () => {
   it.each(ids)('%s has consistent track geometry', (id) => {
-    const network = buildTestLevel(id).network;
+    const network = levelState(id).network;
     expect(
       geometryIssues(network).filter((issue) => !issue.includes('Radius')),
     ).toEqual([]);
@@ -25,7 +31,7 @@ describe('test levels', () => {
   });
 
   it.each(ids)('%s places every vehicle exactly once on track', (id) => {
-    const s = buildTestLevel(id);
+    const s = levelState(id);
     const placed = s.consists.flatMap((c) => c.vehicleIds);
     expect(placed.toSorted()).toEqual(Object.keys(s.vehicles).toSorted());
     for (const pose of vehiclePoses(s)) {
@@ -38,7 +44,7 @@ describe('test levels', () => {
   });
 
   it('starts the G8.1 with tender inside the curve', () => {
-    const s = buildTestLevel('g81-kurve');
+    const s = levelState('g81-kurve');
     const edge = s.network.edges.bogen;
     expect(edge.geometry.minRadius).toBeCloseTo(127, 0);
     const parts = vehiclePartPoses(s, 'g8-01');
@@ -63,7 +69,7 @@ describe('test levels', () => {
   it.each(ids)(
     '%s answers cargo questions without Falkenried sidings',
     (id) => {
-      const s = buildTestLevel(id);
+      const s = levelState(id);
       for (const order of s.orders) {
         expect(s.vehicles[order.vehicleId], order.id).toBeDefined();
         expect(() => cargoReason(s, order)).not.toThrow();

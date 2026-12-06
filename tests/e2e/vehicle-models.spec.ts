@@ -14,8 +14,6 @@ import { heightOffset } from '../../src/rendering/modular/assembly';
 import { RAIL_LEVEL } from '../../src/rendering/track-style';
 import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
 
-test.setTimeout(180000);
-
 test('vehicle models are drawn and clickable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

@@ -86,7 +86,6 @@ test('catalogue uses the shared Lab side renderer for all four corridor coaches'
 test('regular corridor coaches stay selectable through camera rotation', async ({
   page,
 }, testInfo) => {
-  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, 'd-zugwagen');
