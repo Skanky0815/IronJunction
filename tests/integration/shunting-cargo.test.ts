@@ -127,7 +127,8 @@ it('uses the same station path for unloading at a second data-defined facility',
   expect(
     orders.every((o) => o.operation === 'unload' && o.site === 'saw'),
   ).toBe(true);
-  const before = storeState(s, 'saw', 'Stückgut')!.amount;
+  const store = storeState(s, 'saw', 'Stückgut')!;
+  const before = store.amount + store.consumed - store.produced;
   const carried = orders.reduce(
     (sum, o) => sum + s.vehicles[o.vehicleId].load,
     0,
@@ -139,7 +140,7 @@ it('uses the same station path for unloading at a second data-defined facility',
     label: 'Testanlage',
   });
   until(s, () => s.shunting[0].status === 'done');
-  expect(storeState(s, 'saw', 'Stückgut')!.amount).toBeCloseTo(
+  expect(store.amount + store.consumed - store.produced).toBeCloseTo(
     before + carried,
   );
   expect(
