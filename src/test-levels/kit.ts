@@ -1,5 +1,5 @@
 import { createWorld } from '../simulation/world';
-import { composite, line } from '../simulation/geometry';
+import { circularArc, composite, line } from '../simulation/geometry';
 import { emptyNetwork } from '../simulation/world-network';
 import { buildTurnouts } from '../simulation/trackwork';
 import type {
@@ -94,3 +94,28 @@ export function levelState(
 }
 
 export const falkenriedFleet = () => createWorld().vehicles;
+
+export const CURVE_RADIUS = 127;
+
+export function curvedSiding(run: number, sweep: number): Network {
+  const start: Point = { x: 0, y: 0 },
+    bend: Point = { x: run, y: 0 };
+  const centre = { x: run, y: -CURVE_RADIUS };
+  const arc = circularArc(centre, CURVE_RADIUS, Math.PI / 2, -sweep);
+  const exit = arc[arc.length - 1][3];
+  const end: Point = {
+    x: exit.x + run * Math.cos(-sweep),
+    y: exit.y + run * Math.sin(-sweep),
+  };
+  return levelNetwork({ start, end }, [
+    {
+      id: 'bogen',
+      name: 'Testgleis · Bogen',
+      from: 'start',
+      to: 'end',
+      speed: 25,
+      shuntOnly: true,
+      segments: [line(start, bend), ...arc, line(exit, end)],
+    },
+  ]);
+}

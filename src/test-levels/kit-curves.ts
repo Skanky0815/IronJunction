@@ -1,39 +1,22 @@
-import { circularArc, line } from '../simulation/geometry';
 import { applyCommand, tick } from '../simulation/engine';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { visitingFleet } from '../simulation/world-fleet';
-import { falkenriedFleet, levelNetwork, levelState, parked } from './kit';
+import {
+  CURVE_RADIUS,
+  curvedSiding,
+  falkenriedFleet,
+  levelState,
+  parked,
+} from './kit';
 import { delivered, fleetVehicles } from './kit-vehicles-b';
-import type { Point } from '../shared/types';
 
 export const CURVE = 'bogen';
-export const CURVE_RADIUS = 127;
 export const CURVE_RUN = 80;
 const SWEEP = Math.PI / 3;
+export { CURVE_RADIUS };
 export const CURVE_ARC = CURVE_RADIUS * SWEEP;
 
-export function curveTrack() {
-  const start: Point = { x: 0, y: 0 },
-    bend: Point = { x: CURVE_RUN, y: 0 };
-  const centre = { x: CURVE_RUN, y: -CURVE_RADIUS };
-  const arc = circularArc(centre, CURVE_RADIUS, Math.PI / 2, -SWEEP);
-  const exit = arc[arc.length - 1][3];
-  const end: Point = {
-    x: exit.x + CURVE_RUN * Math.cos(-SWEEP),
-    y: exit.y + CURVE_RUN * Math.sin(-SWEEP),
-  };
-  return levelNetwork({ start, end }, [
-    {
-      id: CURVE,
-      name: 'Testgleis · Bogen',
-      from: 'start',
-      to: 'end',
-      speed: 25,
-      shuntOnly: true,
-      segments: [line(start, bend), ...arc, line(exit, end)],
-    },
-  ]);
-}
+export const curveTrack = () => curvedSiding(CURVE_RUN, SWEEP);
 
 export function personnelCurveState(wagon: 'c3' | 'pw3') {
   const fleet = falkenriedFleet();

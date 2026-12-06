@@ -1,9 +1,4 @@
-import { expressGameSetup } from '../../src/review/express-game-setup';
-import { personnelGameSetup } from '../../src/review/personnel-game-setup';
-import {
-  compartmentCoachGameSetup,
-  passengerPeopleGameSetup,
-} from '../../src/review/compartment-coach-game-setup';
+import { passengerPeopleGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { finishOrders } from './cargo';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { coalSupplySetup } from './coal-supply';
@@ -39,15 +34,7 @@ function gravelSetup() {
 }
 
 export const scenarios = {
-  expressOnTrack: expressGameSetup,
-  expressInCurve: () => expressGameSetup(true),
   passengerPeople: passengerPeopleGameSetup,
-  personnelCoach: () => personnelGameSetup(true, 'c3'),
-  personnelPw3: () => personnelGameSetup(true, 'pw3'),
-  pw3OnTrack: () => compartmentCoachGameSetup(),
-  pw3InCurve: () => compartmentCoachGameSetup(true),
-  compartmentCoaches: () => compartmentCoachGameSetup(),
-  compartmentCoachesCurve: () => compartmentCoachGameSetup(true),
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {
     const { s, wagon, order } = coalSupplySetup();
