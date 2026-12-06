@@ -53,14 +53,23 @@ function face(
   };
 }
 
+export function tubeSides(radius: number) {
+  if (radius < 0.015) return 6;
+  if (radius < 0.04) return 8;
+  if (radius < 0.08) return 12;
+  if (radius < 0.3) return 16;
+  return 32;
+}
+
 function ring(shape: Tube, center: Vec3) {
   const axis = unit(subtract(shape.to, shape.from));
   const u = unit(
     cross(axis, Math.abs(axis.z) < 0.9 ? point(0, 0, 1) : point(1, 0, 0)),
   );
   const v = cross(axis, u);
-  return Array.from({ length: 16 }, (_, i) => {
-    const a = (i * Math.PI) / 8,
+  const sides = tubeSides(shape.radius);
+  return Array.from({ length: sides }, (_, i) => {
+    const a = (i * 2 * Math.PI) / sides,
       r = shape.radius;
     return point(
       center.x + r * (u.x * Math.cos(a) + v.x * Math.sin(a)),
@@ -75,7 +84,7 @@ function tubeFaces(shape: Tube, part: PlacedPart) {
     b = ring(shape, shape.to);
   const sides = a.map((p, i) =>
     face(
-      [p, a[(i + 1) % 16], b[(i + 1) % 16], b[i]],
+      [p, a[(i + 1) % a.length], b[(i + 1) % b.length], b[i]],
       part,
       shape.color,
       shape.material,
