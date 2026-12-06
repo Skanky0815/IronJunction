@@ -1,4 +1,5 @@
-import type { GameState, PassengerTraffic, Vehicle } from '../shared/types';
+import { passengerShare } from './seat-passengers';
+import type { GameState, PassengerTraffic } from '../shared/types';
 import { PASSENGER_DWELL } from '../simulation/passenger';
 export function stationPopulation(s: GameState) {
   const services = [s.passenger, s.counterPassenger].filter(
@@ -24,7 +25,4 @@ function waitingCount(p: PassengerTraffic) {
     );
   return 16;
 }
-export function coachPassengerCount(v: Vehicle) {
-  if (!v.capacity || !Number.isFinite(v.load)) return 0;
-  return Math.ceil(Math.max(0, Math.min(1, v.load / v.capacity)) * 8);
-}
+export const coachPassengerCount = passengerShare(8);

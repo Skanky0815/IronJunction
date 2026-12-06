@@ -1,8 +1,3 @@
-import {
-  isExpressVehicle,
-  expressVehicleVariant,
-} from './express-coach-vehicle';
-import { expressPassengerParts } from './express-coach-passengers';
 import type { Container } from 'pixi.js';
 import type { FrameDraw } from './world-view-overlays';
 import type { DisplayPool } from './display-pool';
@@ -12,15 +7,10 @@ import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { gpuLift } from './gpu/gpu-routing';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
-import { isCcVehicle, ccVehicleVariant } from './cc-vehicle';
-import { ccPassengerParts, ccPassengerCount } from './cc-passengers';
-import { isCompartmentCoach } from './compartment-coach-vehicle';
-import {
-  stationPopulation,
-  coachPassengerCount,
-} from './station-passenger-plan';
+import { stationPopulation } from './station-passenger-plan';
 import { stationPassengerParts } from './station-passenger-model';
-import { coachPassengerParts } from './coach-passenger-model';
+import { vehicleEntry } from './vehicle-catalog';
+import type { Seating } from './seat-passengers';
 export function drawWorldPassengers(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
@@ -30,18 +20,15 @@ export function drawWorldPassengers(
   let count = 0;
   for (const pose of poses) {
     const v = frame.s.vehicles[pose.id];
-    if (
-      pose.offstage ||
-      (!isCompartmentCoach(v) && !isCcVehicle(v) && !isExpressVehicle(v))
-    )
-      continue;
-    const guests = passengerCount(v);
+    const seating = vehicleEntry(v)?.seating;
+    if (pose.offstage || !seating) continue;
+    const guests = seating.count(v);
     count += guests;
     const angle = gpuActive() ? 0 : pose.angle;
     const object = pool.take(
       v.id,
       `${v.model}/${v.length}/${guests}/${angle}`,
-      () => coachDrawing(v, guests, angle),
+      () => coachDrawing(v, seating, guests, angle),
     );
     object.position.set(pose.x, pose.y);
     if (gpuActive()) turnObject(object, pose.angle);
@@ -67,24 +54,11 @@ function drawStationPassengers(frame: FrameDraw, pool: DisplayPool<Container>) {
 
 function coachDrawing(
   v: FrameDraw['s']['vehicles'][string],
+  seating: Seating,
   guests: number,
   angle: number,
 ) {
   return gpuLift(RAIL_LEVEL, () =>
-    personnelDrawing(
-      isExpressVehicle(v)
-        ? expressPassengerParts(expressVehicleVariant(v)!, guests)
-        : isCcVehicle(v)
-          ? ccPassengerParts(ccVehicleVariant(v), guests, v.id)
-          : coachPassengerParts(v.length, guests, v.id),
-      angle,
-      v.id,
-    ),
+    personnelDrawing(seating.parts(v, guests), angle, v.id),
   );
-}
-
-function passengerCount(v: FrameDraw['s']['vehicles'][string]) {
-  return isCcVehicle(v) || isExpressVehicle(v)
-    ? ccPassengerCount(v)
-    : coachPassengerCount(v);
 }

@@ -30,6 +30,10 @@ import { placedCoachParts } from './compartment-coach-model';
 import { containsT11Vehicle } from './t11-vehicle';
 import { containsT3Vehicle } from './t3-vehicle';
 import { vehicleKind } from './vehicle-kinds';
+import type { Seating } from './seat-passengers';
+import { COACH_SEATING } from './coach-passenger-model';
+import { CC_SEATING } from './cc-passengers';
+import { EXPRESS_SEATING } from './express-coach-passengers';
 import type { VehicleKind } from './vehicle-kinds';
 
 type Point = { x: number; y: number };
@@ -44,6 +48,7 @@ export type VehicleEntry = {
   parts?: (v: Vehicle) => PlacedPart[];
   anchors?: AnchorNames;
   contains?: VehicleHit;
+  seating?: Seating;
 };
 
 const seatedHit: VehicleHit = (v, pose, p, padding) =>
@@ -61,11 +66,13 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     parts: (v) => placedExpressCoach(expressVehicleVariant(v)!),
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
+    seating: EXPRESS_SEATING,
   },
   cc: {
     parts: (v) => placedCcParts(ccVehicleVariant(v)),
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
+    seating: CC_SEATING,
   },
   sml: {
     parts: (v) => placedSmlParts(v.brakeCab, 'empty'),
@@ -101,6 +108,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     parts: (v) => placedCoachParts(coachVehicleLivery(v), 0, v.length),
     anchors: COACH_ANCHORS,
     contains: seatedHit,
+    seating: COACH_SEATING,
   },
 };
 

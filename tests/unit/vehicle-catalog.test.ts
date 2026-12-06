@@ -60,4 +60,24 @@ describe('Fahrzeugkatalog', () => {
         expect(wheeled, kind).toContain(kind);
     }
   });
+
+  it('setzt Fahrgäste nur über die Sitzplatzliste der Bauart', () => {
+    const seated = fleet().filter(
+      (v) => VEHICLE_CATALOG[vehicleKind(v)!].seating,
+    );
+    expect(new Set(seated.map((v) => vehicleKind(v)))).toEqual(
+      new Set(['express', 'cc', 'compartment-coach']),
+    );
+    for (const v of seated) {
+      const seating = VEHICLE_CATALOG[vehicleKind(v)!].seating!;
+      const full = { ...v, capacity: 100, load: 100 };
+      const empty = { ...full, load: 0 };
+      expect(seating.count(empty)).toBe(0);
+      expect(seating.parts(empty, 0)).toEqual([]);
+      expect(seating.count(full), v.model).toBeGreaterThan(0);
+      expect(seating.parts(full, seating.count(full)).length).toBeGreaterThan(
+        0,
+      );
+    }
+  });
 });
