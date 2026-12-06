@@ -28,6 +28,8 @@ export const WORKER_HOUSE_VARIANTS = {
   memorial: 'Ortsausstattung · Kriegerdenkmal 1870/71',
   grocer: 'Kolonialwarenhandlung mit Wohnung',
   bakery: 'Bäckerei mit Backstube',
+  inn: 'Bahnhofswirtschaft „Zum Bahnhof“',
+  post: 'Kaiserliches Postamt',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {

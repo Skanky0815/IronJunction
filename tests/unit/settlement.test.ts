@@ -62,11 +62,18 @@ describe('settlement layout', () => {
 
   it('turns every front door towards a street edge', () => {
     const laneSouth = SETTLEMENT.lane.y + SETTLEMENT.lane.width / 2;
+    const streetEdges = [-1, 1].map(
+      (s) => SETTLEMENT.street.x + (s * SETTLEMENT.street.width) / 2,
+    );
     for (const h of SETTLEMENT_HOUSES) {
-      const frontY = h.y + Math.cos(h.angle) * (h.depth / 2 + h.yard);
-      expect(
-        [SETTLEMENT.road, laneSouth].some((y) => Math.abs(frontY - y) < 0.01),
-      ).toBe(true);
+      const off = h.depth / 2 + h.yard,
+        frontX = h.x - Math.sin(h.angle) * off,
+        frontY = h.y + Math.cos(h.angle) * off;
+      const onRow = [SETTLEMENT.road, laneSouth].some(
+          (y) => Math.abs(frontY - y) < 0.01,
+        ),
+        onStreet = streetEdges.some((x) => Math.abs(frontX - x) < 0.01);
+      expect(onRow || onStreet).toBe(true);
     }
   });
 
@@ -114,6 +121,8 @@ describe('settlement layout', () => {
       'memorial',
       'grocer',
       'bakery',
+      'post',
+      'inn',
     ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);

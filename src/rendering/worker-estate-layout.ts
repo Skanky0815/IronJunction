@@ -50,7 +50,7 @@ export function estateOpenings(front: boolean): EstateOpening[] {
     })),
   ];
 }
-const wall = (
+export const estateWall = (
   id: string,
   width: number,
   x: number,
@@ -64,8 +64,15 @@ export function estateWalls() {
     estateWindow(x, 4.65),
   ]);
   return [
-    wall('front', ESTATE.width, 0, ESTATE.depth / 2, 0, estateOpenings(true)),
-    wall(
+    estateWall(
+      'front',
+      ESTATE.width,
+      0,
+      ESTATE.depth / 2,
+      0,
+      estateOpenings(true),
+    ),
+    estateWall(
       'back',
       ESTATE.width,
       0,
@@ -73,7 +80,7 @@ export function estateWalls() {
       Math.PI,
       estateOpenings(false),
     ),
-    wall('east', ESTATE.depth, ESTATE.width / 2, 0, -Math.PI / 2, side),
-    wall('west', ESTATE.depth, -ESTATE.width / 2, 0, Math.PI / 2, side),
+    estateWall('east', ESTATE.depth, ESTATE.width / 2, 0, -Math.PI / 2, side),
+    estateWall('west', ESTATE.depth, -ESTATE.width / 2, 0, Math.PI / 2, side),
   ];
 }

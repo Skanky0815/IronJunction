@@ -33,7 +33,7 @@ export type SettlementHouse = {
   depth: number;
 };
 
-const SHOPS: WorkerHouseVariant[] = ['grocer', 'bakery'];
+const SHOPS: WorkerHouseVariant[] = ['grocer', 'bakery', 'post', 'inn'];
 type Side = 'n' | 's' | 'w' | 'e';
 const ANGLES: Record<Side, number> = {
   n: 0,
@@ -48,14 +48,14 @@ function facing(
   edge: number,
   along: number,
 ): SettlementHouse {
-  const estate = variant === 'estate',
+  const estate = variant === 'estate' || variant === 'inn',
     depth = estate ? ESTATE.depth : WORKER_HOUSE.depth,
     yard = estate ? SETTLEMENT.estateYard : SETTLEMENT.yard,
     off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2),
-    doors = estate
-      ? ESTATE_ENTRANCES
-      : SHOPS.includes(variant)
-        ? [0]
+    doors = SHOPS.includes(variant)
+      ? [0]
+      : estate
+        ? ESTATE_ENTRANCES
         : houseUnitCenters(variant === 'single-rear' ? 1 : 2);
   const vertical = side === 'w' || side === 'e';
   return {
@@ -94,6 +94,8 @@ const LANE_ROW: [WorkerHouseVariant, number][] = [
 export const SETTLEMENT_HOUSES: SettlementHouse[] = [
   ...ROAD_ROW.map(([v, x]) => facing(v, 's', SETTLEMENT.road, x)),
   ...LANE_ROW.map(([v, x]) => facing(v, 's', laneSouth, x)),
+  facing('inn', 'w', SETTLEMENT.street.x - SETTLEMENT.street.width / 2, 279),
+  facing('post', 'e', SETTLEMENT.street.x + SETTLEMENT.street.width / 2, 279),
 ];
 
 export function settlementStreets(): Point[][] {

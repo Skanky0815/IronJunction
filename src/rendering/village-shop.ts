@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
-import { box, surface } from './platform-primitives';
+import { box, surface, tube } from './platform-primitives';
 import {
   WORKER_HOUSE as H,
   houseOpenings,
@@ -12,10 +12,11 @@ import type { HouseOpening } from './worker-house-layout';
 import { workerHouseShell } from './worker-house-shell';
 import { workerHouseRoof } from './worker-house-roof';
 
-export type ShopKind = 'grocer' | 'bakery';
+export type ShopKind = 'grocer' | 'bakery' | 'post';
 export const SHOP_SIGNS: Record<ShopKind, string> = {
   grocer: 'KOLONIALWAREN',
   bakery: 'BÄCKEREI',
+  post: 'KAISERLICHES POSTAMT',
 };
 export const SHOP_SIGN = { z: 2.84, height: 0.42, width: 8.6 };
 
@@ -37,17 +38,19 @@ const shopDoor = (x: number): HouseOpening => ({
   door: true,
 });
 
+function frontOpenings(kind: ShopKind) {
+  const side = (x: number) =>
+    kind === 'post' ? houseWindow(x, 0.95, 1.3, 1.8) : shopWindow(x);
+  return [side(-3.1), shopDoor(0), side(3.1)];
+}
+
 function shopWalls(kind: ShopKind) {
   const w = houseWidth(UNITS),
     d = H.depth,
     ends = () => [houseWindow(-1.65), houseWindow(1.65)],
     street = [shopWindow(0, 2.0)];
   return [
-    houseWall('front', w, 0, d / 2, 0, [
-      shopWindow(-3.1),
-      shopDoor(0),
-      shopWindow(3.1),
-    ]),
+    houseWall('front', w, 0, d / 2, 0, frontOpenings(kind)),
     houseWall('back', w, 0, -d / 2, Math.PI, houseOpenings(UNITS, false)),
     houseWall(
       'east',
@@ -139,6 +142,56 @@ function bakehouse(): Part {
   };
 }
 
+const IRON = 0x34483e;
+const POST_BLUE = 0x2d4f86;
+
+function roofStand(): Part['shapes'] {
+  const ridge = H.eave + H.rise,
+    mast = (x: number) =>
+      tube(
+        point(x, 0, ridge - 0.2),
+        point(x, 0, ridge + 2.2),
+        0.05,
+        IRON,
+        'platformIron',
+      ),
+    arm = (z: number) =>
+      tube(point(-2.4, 0, z), point(2.4, 0, z), 0.035, IRON, 'platformIron'),
+    insulators = (z: number) =>
+      [-2.1, -1.3, -0.5, 0.5, 1.3, 2.1].map((x) =>
+        box(x - 0.04, -0.04, z + 0.03, 0.08, 0.08, 0.12, 0xece8dc),
+      );
+  return [
+    mast(-1.9),
+    mast(1.9),
+    arm(ridge + 1.6),
+    arm(ridge + 2.05),
+    ...insulators(ridge + 1.6),
+    ...insulators(ridge + 2.05),
+  ];
+}
+
+function postFittings(): Part[] {
+  return [
+    {
+      id: 'house:post-box',
+      parent: 'house',
+      origin: point(1.25, H.depth / 2),
+      shapes: [
+        box(-0.2, 0, 1.0, 0.4, 0.22, 0.5, POST_BLUE, 'stationPaint'),
+        box(-0.22, 0, 1.5, 0.44, 0.24, 0.05, POST_BLUE, 'stationPaint'),
+        box(-0.12, 0.22, 1.36, 0.24, 0.01, 0.03, 0x1d1f1f),
+      ],
+    },
+    {
+      id: 'house:telegraph',
+      parent: 'house',
+      origin: point(),
+      shapes: roofStand(),
+    },
+  ];
+}
+
 export function villageShopParts(kind: ShopKind): Part[] {
   const root: Part = {
     id: 'house',
@@ -156,5 +209,6 @@ export function villageShopParts(kind: ShopKind): Part[] {
     ...workerHouseRoof(UNITS),
     ...shopFront(),
     ...(kind === 'bakery' ? [bakehouse()] : []),
+    ...(kind === 'post' ? postFittings() : []),
   ];
 }

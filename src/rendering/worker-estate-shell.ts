@@ -7,8 +7,11 @@ import type { EstateOpening } from './worker-estate-layout';
 import { estateShutters, estateWindowSurround } from './worker-estate-shutters';
 import { estateEntrance } from './worker-estate-entrance';
 
-export function estateShell(): Part[] {
-  return estateWalls().flatMap((wall) => {
+export function estateShell(
+  walls = estateWalls(),
+  entrances = ESTATE_ENTRANCES,
+): Part[] {
+  return walls.flatMap((wall) => {
     const id = `house:estate:${wall.id}`;
     return [
       {
@@ -25,7 +28,7 @@ export function estateShell(): Part[] {
         .filter((o) => !o.door || wall.id !== 'front')
         .flatMap((o, i) => estateOpening(id, i, o)),
       ...(wall.id === 'front'
-        ? ESTATE_ENTRANCES.flatMap((x) => estateEntrance(id, x))
+        ? entrances.flatMap((x) => estateEntrance(id, x))
         : []),
     ];
   });
