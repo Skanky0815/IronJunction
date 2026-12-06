@@ -1,3 +1,4 @@
+import { hrmzVehicleParts, hrmzVehicleAnchors } from './hrmz-vehicle';
 import { PW4_ENTRY } from './pw4-catalog';
 import { placedOmmkParts } from './ommk-model';
 import {
@@ -83,6 +84,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
     seating: CC_SEATING,
+  },
+  hrmz: {
+    parts: hrmzVehicleParts,
+    anchors: MODULAR_ANCHORS,
+    tailPoints: hrmzVehicleAnchors,
+    contains: containsSml,
   },
   sml: {
     parts: (v) => placedSmlParts(v.brakeCab, 'empty'),

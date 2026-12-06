@@ -1,3 +1,4 @@
+import { HrmzPortrait } from './HrmzPortrait';
 import { Pw4Portrait } from './Pw4Portrait';
 import { OmmkPortrait } from './OmmkPortrait';
 import { P8Portrait } from './P8Portrait';
@@ -70,6 +71,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   p8: () => <P8Portrait />,
   pwpost: (v) => <PwPostPortrait load={v.load} />,
   pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
+  hrmz: (v) => (
+    <HrmzPortrait cab={v.brakeCab ?? wagonClass(v.model)?.cab === 'always'} />
+  ),
   sml: (v) => smlPortrait(v),
   cc: (v) => <CcPortrait vehicle={v} />,
   t11: () => <T11Portrait />,

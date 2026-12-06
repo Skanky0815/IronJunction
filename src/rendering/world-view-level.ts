@@ -27,10 +27,10 @@ function levelZoom(
   x: number,
   y: number,
 ) {
-  if (poses.length <= 10)
-    return Math.min(16, (ctx.element.clientWidth - 35) / 40);
   const span =
     20 + 2 * Math.max(...poses.map((p) => Math.hypot(p.x - x, p.y - y)));
+  if (poses.length <= 10 && span <= 60)
+    return Math.min(16, (ctx.element.clientWidth - 35) / 40);
   return Math.min(
     16,
     (ctx.element.clientWidth - 50) / span,

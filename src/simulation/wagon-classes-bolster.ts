@@ -1,0 +1,20 @@
+import type { WagonClass } from './wagon-classes';
+export const bolsterWagons: WagonClass[] = [false, true].map((cab) => ({
+  key: cab ? 'hhcab' : 'hh',
+  shape: 'bolster',
+  mark: 'HH',
+  name: `Langholzwagen (Drehschemelpaar${cab ? ' mit Bremserhaus' : ''})`,
+  model: `HH · Langholzwagen (Drehschemelpaar${cab ? ' mit Bremserhaus' : ''})`,
+  group: 'Güter',
+  since: 1913,
+  axles: 4,
+  length: cab ? 19.33 : 18.6,
+  weight: cab ? 19.5 : 19,
+  capacity: 30,
+  loads: ['Langholz'],
+  cab: cab ? 'always' : 'none',
+  pattern: 'A5',
+  assumed: [],
+  info: `Zwei Drehschemelwagen als unteilbare HH-Einheit für gemeinsame Langholzladung. ${cab ? 'Ein Bremserhaus am äußeren Ende.' : 'Ohne Bremserhaus.'} Einzelwagen: 9,30 m und 4,50 m Achsstand, mit Bremserhaus 10,03 m. H erst ab 1924.`,
+  goods: [{ commodity: 'Rundholz', amount: 30, duration: 180 }],
+}));

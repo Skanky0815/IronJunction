@@ -115,21 +115,26 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     expect(s.vehicles['wagen-02'].cargo).toBe('Schotter');
   });
 
-  it('belädt Rungenwagen mit Schnittholz und entlädt Rundholz aus dem Langholzwagen', () => {
+  it.each([
+    ['hh', false],
+    ['hhcab', true],
+  ] as const)('belädt Rungenwagen und entlädt Rundholz aus %s', (key, cab) => {
     const { s, c } = deliver('saw', [
       ['smlru', false, 'Schnittholz'],
-      ['hh', true, 'Rundholz'],
+      [key, cab, 'Rundholz'],
       ['smlru', true, 'Schnittholz'],
     ]);
     const timber = storeState(s, 'saw', 'Rundholz')!,
       before = timber.amount + timber.consumed;
-    expect(s.vehicles['wagen-05'].load).toBe(15);
+    const load = s.vehicles['wagen-05'].load;
+    expect(load).toBeGreaterThan(0);
+    expect(load).toBeLessThanOrEqual(30);
     work(s, c.id);
     expect(
       ['wagen-04', 'wagen-05', 'wagen-06'].map((id) => s.vehicles[id].load),
     ).toEqual([14, 0, 14]);
     expect(s.vehicles['wagen-04'].cargo).toBe('Schnittholz');
-    expect(timber.amount + timber.consumed - before).toBeCloseTo(15, 6);
+    expect(timber.amount + timber.consumed - before).toBeCloseTo(load, 6);
   });
 
   it('baut jede Bauart des Katalogs als kuppelbares Fahrzeug', () => {

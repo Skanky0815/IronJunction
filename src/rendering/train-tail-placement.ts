@@ -1,3 +1,5 @@
+import { isHrmzVehicle } from './hrmz-vehicle';
+import { hrmzEndPose } from './hrmz-track-pair';
 import { bogieTrackPose } from './cc-track-pose';
 import { isExpressVehicle } from './express-coach-vehicle';
 import { isCcVehicle } from './cc-vehicle';
@@ -72,6 +74,8 @@ function tailPose(
   base: ReturnType<typeof vehiclePartPoses>[number] | undefined,
 ) {
   if (!base) return base;
+  if (isHrmzVehicle(v))
+    return { ...base, ...hrmzEndPose(s, v, -v.facing as 1 | -1) };
   if (isExpressVehicle(v)) return { ...base, ...bogieTrackPose(s, v, 6.5) };
   return isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
 }

@@ -93,7 +93,9 @@ export function CouplingSection({ state }: { state: GameState }) {
         den Kupplungen: rot trennt dort, grün kuppelt den berührenden Verband,
         auch hinter der Lok. Auch die Schaltfläche „Ankuppeln“ erkennt
         berührende Wagen an beiden Enden. Fahrzeugnummern bleiben beim Kuppeln
-        und Trennen erhalten.
+        und Trennen erhalten. Das HH-Drehschemelpaar wird gemeinsam gekauft und
+        bewegt; zwischen seinen beiden Wagen gibt es keine Trennstelle. Seine
+        gemeinsame Langholzladung fasst bis zu 30 t.
       </p>
     </Section>
   );

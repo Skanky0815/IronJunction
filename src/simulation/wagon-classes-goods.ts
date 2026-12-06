@@ -1,3 +1,4 @@
+import { bolsterWagons } from './wagon-classes-bolster';
 import type { WagonClass } from './wagon-classes';
 
 type Spec = Omit<WagonClass, 'group' | 'assumed' | 'model'> & {
@@ -159,22 +160,7 @@ export const goodsWagons: WagonClass[] = [
     cab: 'always',
     info: 'Verbandsbauart A3 auf zwei Drehgestellen für schwere, lange Eisenteile. Stets mit Bremserhaus.',
   }),
-  goods({
-    key: 'hh',
-    shape: 'bolster',
-    mark: 'HH',
-    name: 'Langholzwagen (Drehschemelpaar)',
-    since: 1910,
-    axles: 2,
-    length: 9.3,
-    weight: 9.5,
-    capacity: 15,
-    loads: ['Baumstämme', 'Bauholz', 'Stahlträger'],
-    cab: 'optional',
-    withCab: { length: 10.03, weight: 10, assumed: [] },
-    info: 'Verbandsbauart A5. Zwei Wagen mit Drehschemeln tragen gemeinsam lange Stämme; als Paar mit HH bezeichnet, H erst ab 1924.',
-    goods: [{ commodity: 'Rundholz', amount: 15, duration: 180 }],
-  }),
+  ...bolsterWagons,
   goods({
     key: 'v',
     shape: 'slatted',

@@ -1,3 +1,5 @@
+import { isHrmzVehicle } from './hrmz-vehicle';
+import { hrmzEndPose } from './hrmz-track-pair';
 import type { Container } from 'pixi.js';
 import { personnelDrawing } from './personnel-drawing';
 import type { FrameDraw } from './world-view-overlays';
@@ -34,7 +36,8 @@ export function drawWorldPersonnel(
       v = mark && s.vehicles[mark.vehicleId];
     const pose = mark && poses.get(mark.vehicleId);
     if (!mark || !v || !pose || !hasWagonPersonnel(v)) continue;
-    placePersonnel(pool, v, pose, `shunter:${mark.end}`, () =>
+    const mount = isHrmzVehicle(v) ? hrmzEndPose(s, v, mark.end) : pose;
+    placePersonnel(pool, v, mount, `shunter:${mark.end}`, () =>
       shunterParts(v, mark.end),
     );
     visible.push(`${c.id}:${v.id}:${mark.end}`);

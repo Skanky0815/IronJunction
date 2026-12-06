@@ -99,6 +99,8 @@ describe('Tageszeichen am wirklichen Zugschluss', () => {
   it('setzt die runde Scheibe bei allen Katalogwagen an beiden Enden auf den rechten Puffer', () => {
     for (const c of wagonClasses)
       for (const brakeCab of [false, true]) {
+        if ((c.cab === 'none' && brakeCab) || (c.cab === 'always' && !brakeCab))
+          continue;
         const v = {
           ...wagonVehicle(c, { id: 'probe', number: 'Probe', owner: 'Test' }),
           brakeCab,

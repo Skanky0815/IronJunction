@@ -1,3 +1,9 @@
+import {
+  hrmzSetup,
+  hrmzDefaults,
+  hrmzCabSetup,
+  hrmzCabDefaults,
+} from './asset-lab-hrmz';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail, p8Comparisons } from './asset-lab-p8';
@@ -167,6 +173,8 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (hrmzCabSetup() ? 'ironjunction.assetLab.hrmzCab.v1' : null) ??
+  (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   (p8Setup()
@@ -214,6 +222,8 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (hrmzCabSetup()) return hrmzCabDefaults();
+  if (hrmzSetup()) return hrmzDefaults();
   if (pw4Setup()) return pw4Defaults();
   if (ommkSetup()) return ommkDefaults();
   if (p8Setup()) return p8Defaults();

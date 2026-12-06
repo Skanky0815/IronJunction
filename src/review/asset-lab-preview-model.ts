@@ -1,3 +1,4 @@
+import { hrmzPreviewSpec } from './asset-lab-hrmz-preview';
 import { pw4PreviewSpec } from './asset-lab-pw4-preview';
 import { ommkPreviewSpec } from './asset-lab-ommk-preview';
 import { expressPreviewSpec } from './asset-lab-express-preview';
@@ -56,6 +57,7 @@ export type PreviewSpec = {
   states: Choice[];
 };
 export function previewSpec(kind: string): PreviewSpec {
+  if (definition(kind).object?.type === 'hrmz') return hrmzPreviewSpec(kind);
   if (definition(kind).object?.type === 'pw4') return pw4PreviewSpec();
   if (
     [

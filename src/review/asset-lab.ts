@@ -1,3 +1,4 @@
+import { hrmzSetup, hrmzZoom, describeHrmz } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
 import { p8Setup, p8Zoom, describeP8 } from './asset-lab-p8';
@@ -124,7 +125,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
-  if (pw4Setup()) return pw4Zoom();
+  if (hrmzSetup() || pw4Setup()) return hrmzSetup() ? hrmzZoom() : pw4Zoom();
   if (ommkSetup()) return ommkZoom();
   if (workerHouseSetup()) return workerHouseZoom();
   if (expressSetup()) return expressZoom();
@@ -168,8 +169,8 @@ function infrastructureZoom() {
 }
 function initialSnap() {
   if (
-    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup].some((setup) =>
-      setup(),
+    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup, hrmzSetup].some(
+      (setup) => setup(),
     )
   )
     return false;
@@ -275,6 +276,7 @@ const GRID_FREE_SETUPS = [
   expressSetup,
   ommkSetup,
   pw4Setup,
+  hrmzSetup,
   pwPostSetup,
   pwSetup,
   personnelSetup,
@@ -319,8 +321,8 @@ function turnoutZoom() {
 
 function initialAnchors() {
   if (
-    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup].some((setup) =>
-      setup(),
+    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup, hrmzSetup].some(
+      (setup) => setup(),
     )
   )
     return false;
@@ -337,6 +339,7 @@ function initialAnchors() {
     !omkSetup() &&
     !ommkSetup() &&
     !pw4Setup() &&
+    !hrmzSetup() &&
     !groundSetup() &&
     !bannerSetup() &&
     !boardsSetup()
@@ -345,6 +348,7 @@ function initialAnchors() {
 
 function describeStudies() {
   describePw4();
+  describeHrmz();
   describeOmmk();
   describeWorkerHouses();
   describeExpress();

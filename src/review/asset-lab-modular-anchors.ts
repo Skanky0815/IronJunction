@@ -1,3 +1,4 @@
+import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
 import { drawPw4Anchors } from './asset-lab-pw4-anchors';
 import { drawOmmkAnchors } from './asset-lab-ommk-anchors';
 import { drawP8Anchors } from './asset-lab-p8-anchors';
@@ -34,6 +35,7 @@ export function drawModularAnchors(
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'hrmz') return drawHrmzAnchors(view, asset, state);
   if (type === 'pw4') return drawPw4Anchors(view, asset, state);
   if (type === 'ommk') {
     drawOmmkAnchors(view, asset, state);

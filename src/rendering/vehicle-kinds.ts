@@ -1,3 +1,4 @@
+import { isHrmzVehicle } from './hrmz-vehicle';
 import { isPw4Vehicle } from './pw4-vehicle';
 import { isOmmkVehicle } from './ommk-vehicle';
 import type { Vehicle } from '../shared/types';
@@ -24,6 +25,7 @@ export const VEHICLE_KINDS = [
   ['p8', isP8Vehicle],
   ['express', isExpressVehicle],
   ['cc', isCcVehicle],
+  ['hrmz', isHrmzVehicle],
   ['sml', isSmlVehicle],
   ['g10', isG10Vehicle],
   ['omk', isOmkVehicle],

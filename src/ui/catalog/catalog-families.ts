@@ -3,7 +3,13 @@ import { coachFamily } from './coach-families';
 export function groupCatalogFamilies(entries: CatalogEntry[]) {
   const seen = new Set<string>();
   return entries.flatMap((entry) => {
-    const family = coachFamily(entry.id);
+    const family = ['hh', 'hhcab'].includes(entry.id)
+      ? {
+          id: 'bolster-pairs',
+          title: 'Drehschemelpaare',
+          keys: ['hh', 'hhcab'],
+        }
+      : coachFamily(entry.id);
     if (!family) return [entry];
     if (seen.has(family.id)) return [];
     seen.add(family.id);
@@ -15,7 +21,7 @@ export function groupCatalogFamilies(entries: CatalogEntry[]) {
         ...entry,
         id: family.id,
         title: family.title,
-        subtitle: members.map((m) => m.title).join(' · '),
+        subtitle: [...new Set(members.map((m) => m.title))].join(' · '),
         members,
       },
     ];

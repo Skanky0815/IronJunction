@@ -1,3 +1,4 @@
+import { createWorldHrmz } from './world-view-hrmz';
 import { createWorldPw4 } from './world-view-pw4';
 import { createWorldOmmk } from './world-view-ommk';
 import { createWorldExpress } from './world-view-express';
@@ -55,6 +56,7 @@ type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
 type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
+  hrmz: (m, w) => stateScene(createWorldHrmz(m, w)),
   pw4: (m, w) => stateScene(createWorldPw4(m, w)),
   express: (m, w) => stateScene(createWorldExpress(m, w)),
   cc: (m, w) => stateScene(createWorldCc(m, w)),

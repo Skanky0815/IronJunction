@@ -1,3 +1,4 @@
+import { hrmzCatalogue } from './asset-lab-hrmz';
 import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
 import { p8Catalogue } from './asset-lab-p8';
@@ -37,6 +38,7 @@ export type Definition = {
     type:
       | 'expressCoach'
       | 'pw4'
+      | 'hrmz'
       | 'pwpost'
       | 'cc'
       | 'pw'
@@ -94,6 +96,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...compartmentCoachCatalogue(),
   ...omkCatalogue(),
   ...pw4Catalogue(),
+  ...hrmzCatalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),

@@ -1,0 +1,129 @@
+import { Container } from 'pixi.js';
+import type { Graphics } from 'pixi.js';
+import type { MaterialPalette } from './coal-materials';
+import type { PlacedPart } from './modular/assembly';
+import { point, transform } from './modular/assembly';
+import { project } from './modular/assembly';
+import { g10SideProject } from './g10-side-view';
+import { placedHrmz } from './hrmz-model';
+import { coachLayer, paintCoachLayer } from './compartment-coach-paint';
+import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
+import type { HrmzPose } from './hrmz-spec';
+export function hrmzMovingWagon(
+  cab: boolean,
+  stowed: boolean,
+  palette: MaterialPalette,
+  side: boolean,
+) {
+  const object = new Container(),
+    parts = placedHrmz(0, 0, stowed, cab),
+    gpu = gpuActive() && !side;
+  const bodyParts = parts.filter((p) => p.id !== 'hrmz:bolster' && !spokes(p));
+  const bolsterParts = parts.filter((p) => p.id === 'hrmz:bolster');
+  const body = coachLayer(bodyParts, palette, side),
+    bolster = coachLayer(bolsterParts, palette, side);
+  const wheels = parts
+    .filter(spokes)
+    .map((part) => ({ part, layer: coachLayer([part], palette, side) }));
+  object.addChild(body, bolster, ...wheels.map((w) => w.layer));
+  return movingHandle({
+    object,
+    body,
+    bolster,
+    wheels,
+    bodyParts,
+    bolsterParts,
+    palette,
+    side,
+    gpu,
+  });
+}
+type MovingLayers = {
+  object: Container;
+  body: Graphics;
+  bolster: Graphics;
+  wheels: { part: PlacedPart; layer: Graphics }[];
+  bodyParts: PlacedPart[];
+  bolsterParts: PlacedPart[];
+  palette: MaterialPalette;
+  side: boolean;
+  gpu: boolean;
+};
+function movingHandle(layers: MovingLayers) {
+  let last = '';
+  return {
+    object: layers.object,
+    update(pose: HrmzPose, phase: number, relative: number) {
+      const key = `${pose.x}/${pose.y}/${pose.angle}/${phase}/${relative}`;
+      if (key === last) return false;
+      last = key;
+      moveWagon(layers, pose, phase, relative);
+      return true;
+    },
+  };
+}
+function moveWagon(
+  layers: MovingLayers,
+  pose: HrmzPose,
+  phase: number,
+  relative: number,
+) {
+  const { object, bolster, wheels, side, gpu } = layers;
+  const p = (side ? g10SideProject : project)(point(pose.x, pose.y));
+  object.position.set(p.x, p.y);
+  if (gpu) {
+    turnObject(object, pose.angle);
+    gpuModelOf(bolster)?.place(0, 0, pose.angle + relative);
+    for (const w of wheels)
+      gpuModelOf(w.layer)?.roll(phase, w.part.position.x, 0.5);
+  } else paintMoving(layers, pose.angle, relative, phase);
+}
+const spokes = (p: { id: string }) => p.id.startsWith('hrmz:wheel-spokes:');
+function orient(parts: PlacedPart[], angle: number, phase = 0) {
+  return parts.map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+    shapes: phase
+      ? p.shapes.map((s) =>
+          s.kind === 'tube'
+            ? { ...s, from: roll(s.from, phase), to: roll(s.to, phase) }
+            : s,
+        )
+      : p.shapes,
+  }));
+}
+function roll(p: ReturnType<typeof point>, phase: number) {
+  return point(
+    p.x * Math.cos(phase) - (p.z - 0.5) * Math.sin(phase),
+    p.y,
+    0.5 + p.x * Math.sin(phase) + (p.z - 0.5) * Math.cos(phase),
+  );
+}
+function paintMoving(
+  layers: MovingLayers,
+  angle: number,
+  relative: number,
+  phase: number,
+) {
+  const { body, bolster, wheels, bodyParts, bolsterParts, palette, side } =
+    layers;
+  paintStatic(body, bodyParts, palette, angle, side);
+  paintStatic(bolster, bolsterParts, palette, angle + relative, side);
+  for (const w of wheels)
+    paintCoachLayer(w.layer, orient([w.part], angle, phase), palette, side);
+}
+
+const painted = new WeakMap<Graphics, number>();
+function paintStatic(
+  layer: Graphics,
+  parts: PlacedPart[],
+  palette: MaterialPalette,
+  angle: number,
+  side: boolean,
+) {
+  if (painted.get(layer) === angle) return;
+  painted.set(layer, angle);
+  paintCoachLayer(layer, orient(parts, angle), palette, side);
+}

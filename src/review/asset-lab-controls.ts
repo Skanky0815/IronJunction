@@ -1,3 +1,4 @@
+import { hrmzSetup, hrmzZoom } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom } from './asset-lab-ommk';
 import {
@@ -167,6 +168,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (hrmzSetup()) return hrmzZoom();
   if (pw4Setup()) return pw4Zoom();
   if (ommkSetup()) return ommkZoom();
   return overheadSetup()
