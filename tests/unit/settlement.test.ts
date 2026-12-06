@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
   SETTLEMENT,
+  SCHOOL_AREA,
   SETTLEMENT_AREA,
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
@@ -18,6 +19,11 @@ import { ESTATE } from '../../src/rendering/worker-estate-layout';
 import { houseWidth } from '../../src/rendering/worker-house-layout';
 
 const GARDEN = 10;
+const inSchoolArea = (p: { x: number; y: number }) =>
+  p.x > SCHOOL_AREA.left &&
+  p.x < SCHOOL_AREA.right &&
+  p.y > SCHOOL_AREA.top &&
+  p.y < SCHOOL_AREA.bottom;
 const insideArea = (p: { x: number; y: number }) =>
   p.x > SETTLEMENT_AREA.left &&
   p.x < SETTLEMENT_AREA.right &&
@@ -75,7 +81,7 @@ describe('settlement layout', () => {
       const off = h.depth / 2 + h.yard,
         frontX = h.x - Math.sin(h.angle) * off,
         frontY = h.y + Math.cos(h.angle) * off;
-      const onRow = [SETTLEMENT.road, laneSouth].some(
+      const onRow = [SETTLEMENT.road, SETTLEMENT.roadNorth, laneSouth].some(
           (y) => Math.abs(frontY - y) < 0.01,
         ),
         onStreet = streetEdges.some((x) => Math.abs(frontX - x) < 0.01);
@@ -113,7 +119,13 @@ describe('settlement layout', () => {
         (q) => p.x > q.left && p.x < q.right && p.y > q.top && p.y < q.bottom,
       );
     for (const f of SETTLEMENT_FURNITURE)
-      expect(f.variant === 'pond' ? insideArea(f) : onPlaza(f)).toBe(true);
+      expect(
+        f.variant === 'pond'
+          ? insideArea(f)
+          : ['bar', 'flag-reich', 'flag-prussia'].includes(f.variant)
+            ? inSchoolArea(f)
+            : onPlaza(f),
+      ).toBe(true);
     const half = SETTLEMENT.street.width / 2;
     for (const lamp of SETTLEMENT_LAMPS)
       expect(
@@ -133,6 +145,10 @@ describe('settlement layout', () => {
       'smithy',
       'firehouse',
       'pond',
+      'school',
+      'bar',
+      'flag-reich',
+      'flag-prussia',
     ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);

@@ -5,6 +5,7 @@ import type { WorkerHouseVariant } from './worker-house-layout';
 
 export const SETTLEMENT = {
   road: 231,
+  roadNorth: 219,
   street: { x: 569, width: 7, from: 231, to: 292 },
   lane: { y: 262, width: 5, from: 470, to: 668 },
   yard: 2.5,
@@ -16,6 +17,18 @@ export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
   { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
   { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
 ];
+export const SCHOOL_YARD: Rect = {
+  left: 493,
+  top: 189,
+  right: 520,
+  bottom: 207,
+};
+export const SCHOOL_AREA: Rect = {
+  left: 486,
+  top: 184,
+  right: 526,
+  bottom: 219,
+};
 export const SETTLEMENT_AREA: Rect = {
   left: 465,
   top: 231,
@@ -40,6 +53,7 @@ const SHOPS: WorkerHouseVariant[] = [
   'inn',
   'smithy',
   'firehouse',
+  'school',
 ];
 type Side = 'n' | 's' | 'w' | 'e';
 const ANGLES: Record<Side, number> = {
@@ -55,7 +69,7 @@ function facing(
   edge: number,
   along: number,
 ): SettlementHouse {
-  const estate = variant === 'estate' || variant === 'inn',
+  const estate = ['estate', 'inn', 'school'].includes(variant),
     depth = estate ? ESTATE.depth : WORKER_HOUSE.depth,
     yard = estate ? SETTLEMENT.estateYard : SETTLEMENT.yard,
     off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2),
@@ -105,6 +119,7 @@ export const SETTLEMENT_HOUSES: SettlementHouse[] = [
   ...LANE_ROW.map(([v, x]) => facing(v, 's', laneSouth, x)),
   facing('inn', 'w', SETTLEMENT.street.x - SETTLEMENT.street.width / 2, 279),
   facing('post', 'e', SETTLEMENT.street.x + SETTLEMENT.street.width / 2, 279),
+  facing('school', 'n', SETTLEMENT.roadNorth, 506),
 ];
 
 export function settlementStreets(): Point[][] {
@@ -124,7 +139,7 @@ export function settlementStreets(): Point[][] {
       { x: l.to, y: l.y + hl },
       { x: l.from, y: l.y + hl },
     ],
-    ...SETTLEMENT_PLAZAS.map((p) => [
+    ...[...SETTLEMENT_PLAZAS, SCHOOL_YARD].map((p) => [
       { x: p.left, y: p.top },
       { x: p.right, y: p.top },
       { x: p.right, y: p.bottom },
@@ -149,6 +164,9 @@ export const SETTLEMENT_FURNITURE: {
   { variant: 'pump', x: 552, y: 309, angle: Math.PI },
   { variant: 'advert', x: 600, y: 309, angle: 0 },
   { variant: 'pond', x: 663, y: 284, angle: 0 },
+  { variant: 'bar', x: 513, y: 196, angle: 0 },
+  { variant: 'flag-reich', x: 501.5, y: 217.6, angle: 0 },
+  { variant: 'flag-prussia', x: 510.5, y: 217.6, angle: 0 },
 ];
 
 const LAMP_OFFSET = SETTLEMENT.street.width / 2 + 0.9;

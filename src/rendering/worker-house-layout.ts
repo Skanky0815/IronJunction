@@ -34,6 +34,10 @@ export const WORKER_HOUSE_VARIANTS = {
   firehouse: 'Spritzenhaus mit Schlauchturm',
   pond: 'Ortsausstattung · Löschteich',
   telegraph: 'Ortsausstattung · Telegrafenmast',
+  school: 'Volksschule mit Lehrerwohnung',
+  bar: 'Ortsausstattung · Reck auf dem Schulhof',
+  'flag-reich': 'Ortsausstattung · Fahnenmast mit Reichsflagge',
+  'flag-prussia': 'Ortsausstattung · Fahnenmast mit preußischer Flagge',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {

@@ -1,5 +1,5 @@
 import { WORKER_HOUSE_AREA } from './worker-house-sites';
-import { SETTLEMENT_AREA } from './settlement-layout';
+import { SCHOOL_AREA, SETTLEMENT_AREA } from './settlement-layout';
 import { sample } from '../simulation/geometry';
 import type { Network, Point } from '../shared/types';
 import {
@@ -10,6 +10,7 @@ import {
 } from './landscape-layout';
 import { VegetationSpace } from './vegetation-space';
 import { accessPaths } from './terrain/access-paths';
+import { telegraphLines } from './telegraph-line';
 import type { VegetationBox } from './vegetation-space';
 
 const YARDS: VegetationBox[] = [
@@ -33,6 +34,7 @@ export function vegetationExclusions(network: Network) {
     TOWN_AREA,
     WORKER_HOUSE_AREA,
     SETTLEMENT_AREA,
+    SCHOOL_AREA,
     ...YARDS,
   ])
     space.add(box);
@@ -42,14 +44,16 @@ export function vegetationExclusions(network: Network) {
     protectPoint(space, sample(edge.geometry, edge.geometry.length), 9);
   }
   for (const box of network.interlockings) protectPoint(space, box.point, 18);
-  for (const road of LANDSCAPE_ROADS) protectRoad(space, road);
-  for (const path of accessPaths(network))
-    protectRoad(
-      space,
-      path.points.flatMap((p) => [p.x, p.y]),
-    );
+  protectLines(space, network);
   for (const river of LANDSCAPE_RIVER) protectRiver(space, river);
   return space;
+}
+function protectLines(space: VegetationSpace, network: Network) {
+  const flat = (points: Point[]) => points.flatMap((p) => [p.x, p.y]);
+  for (const road of LANDSCAPE_ROADS) protectRoad(space, road);
+  for (const line of telegraphLines(network)) protectRoad(space, flat(line));
+  for (const path of accessPaths(network))
+    protectRoad(space, flat(path.points));
 }
 function protectRoad(space: VegetationSpace, road: number[]) {
   for (let i = 0; i < road.length - 2; i += 2) {

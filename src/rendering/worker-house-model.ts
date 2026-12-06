@@ -3,6 +3,11 @@ import { villageShopParts } from './village-shop';
 import { villageInnParts } from './village-inn';
 import { firehouseParts, pondParts, smithyParts } from './village-trades';
 import { telegraphParts } from './telegraph-line';
+import {
+  flagPolePart,
+  horizontalBarPart,
+  villageSchoolParts,
+} from './village-school';
 import { benchPart } from './platform-furniture';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -30,6 +35,17 @@ function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'smithy') return smithyParts();
   if (variant === 'firehouse') return firehouseParts();
   if (variant === 'pond') return pondParts();
+  if (variant === 'school') return villageSchoolParts();
+  if (variant === 'flag-reich' || variant === 'flag-prussia')
+    return [
+      { id: 'house', origin: point(), shapes: [] },
+      flagPolePart('house', variant === 'flag-reich' ? 'reich' : 'prussia'),
+    ];
+  if (variant === 'bar')
+    return [
+      { id: 'house', origin: point(), shapes: [] },
+      horizontalBarPart('house'),
+    ];
   if (variant === 'telegraph')
     return [
       { id: 'house', origin: point(), shapes: [] },

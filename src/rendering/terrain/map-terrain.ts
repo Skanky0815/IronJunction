@@ -4,7 +4,11 @@ import { mapYards, pathDetails, yardDetails } from './map-yards';
 import { accessPaths } from './access-paths';
 import { createReliefMesh } from './terrain-relief';
 import { createRiver } from './river-mesh';
-import { SETTLEMENT_AREA, settlementStreets } from '../settlement-layout';
+import {
+  SCHOOL_AREA,
+  SETTLEMENT_AREA,
+  settlementStreets,
+} from '../settlement-layout';
 import { plateauHeight } from './yard-plateaus';
 import { LANDSCAPE_ROADS } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
@@ -90,7 +94,7 @@ function settlementDetail() {
   const a = SETTLEMENT_AREA;
   return {
     left: a.left - 10,
-    top: a.top - 6,
+    top: SCHOOL_AREA.top - 6,
     right: a.right + 10,
     bottom: a.bottom + 4,
   };
