@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { WORKER_HOUSE_SITES } from '../../src/rendering/worker-house-sites';
+import { SETTLEMENT_HOUSES } from '../../src/rendering/settlement-layout';
+
+const HOUSES = String(WORKER_HOUSE_SITES.length + SETTLEMENT_HOUSES.length);
 
 test('worker houses rotate in the common lab and preserve their saved placement', async ({
   page,
@@ -29,7 +33,7 @@ test('residential scenery is present on the map and disabled with the scenery sw
   await page.goto('/?ansicht=bahnarbeiter&fahrplan=aus');
   await expect(page.locator('[data-worker-house-buildings]')).toHaveAttribute(
     'data-worker-house-buildings',
-    '3',
+    HOUSES,
   );
   await page
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
