@@ -160,7 +160,12 @@ export function assemblyFaces(parts: PlacedPart[]) {
 export function litColor(color: number, light: number) {
   return [16, 8, 0].reduce(
     (sum, shift) =>
-      sum | (Math.round(((color >> shift) & 255) * light) << shift),
+      sum |
+      (Math.max(
+        0,
+        Math.min(255, Math.round(((color >> shift) & 255) * light)),
+      ) <<
+        shift),
     0,
   );
 }
