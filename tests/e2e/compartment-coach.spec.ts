@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { loadScenario, point, selectVehicle } from './helpers';
+import { RAIL_LEVEL } from '../../src/rendering/track-style';
+import {
+  point as vec3,
+  project,
+  transform,
+} from '../../src/rendering/modular/assembly';
+import { loadScenario, point, selectVehicle, syncView } from './helpers';
 import { renderVehiclePoses as vehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 
@@ -22,7 +28,11 @@ for (const curve of [false, true]) {
       ['personenwagen-3', 'D3 · IV. Klasse · grau'],
     ]) {
       const p = poses.find((p) => p.id === id)!;
-      await point(page, p.x, p.y);
+      await syncView(page);
+      const body = project(
+        transform(vec3(1.5, 0, RAIL_LEVEL + 3.2), vec3(p.x, p.y), p.angle),
+      );
+      await point(page, body.x, body.y);
       const portrait = page.getByRole('img', {
         name: `Seitenansicht: ${label}`,
         exact: true,

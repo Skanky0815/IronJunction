@@ -16,7 +16,7 @@ export function compartmentCoachGameSetup(curve = false) {
       ]
     : [{ edgeId: 'g0', direction: 1 }];
   train.head = curve
-    ? s.network.edges.de.geometry.length + 42
+    ? s.network.edges.de.geometry.length + 60
     : platformStop(s.network, 1).distance - 10;
   train.status = 'Abteilwagen-Grafikabnahme';
   p.phase = curve ? 'arriving' : 'boarding';
