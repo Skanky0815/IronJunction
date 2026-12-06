@@ -1,3 +1,5 @@
+import { cargoStep, stationOrders } from './station-loading';
+import { validCargoStep } from './shunting-cargo';
 import type {
   Consist,
   GameState,
@@ -36,6 +38,7 @@ function wagonsValid(s: GameState, ids: unknown) {
 export function validStep(s: GameState, step: ShuntStep) {
   if (typeof step?.label !== 'string' || step.label.length > MAX_LABEL)
     return false;
+  if (cargoStep(step)) return validCargoStep(step);
   if (step.kind !== 'drive') return wagonsValid(s, step.wagonIds);
   const edge = s.network.edges[step.edgeId];
   return (
@@ -53,7 +56,7 @@ export function validSteps(s: GameState, steps: unknown): steps is ShuntStep[] {
     steps.length <= MAX_SHUNT_STEPS &&
     steps.every(
       (step) =>
-        ['drive', 'couple', 'detach'].includes(step?.kind) &&
+        ['drive', 'couple', 'detach', 'load', 'unload'].includes(step?.kind) &&
         validStep(s, step),
     )
   );
@@ -66,6 +69,7 @@ function ownLocomotive(s: GameState, id: string) {
 }
 
 function stepCopy(step: ShuntStep): ShuntStep {
+  if (cargoStep(step)) return { ...step, orderIds: [...step.orderIds] };
   return step.kind === 'drive'
     ? { ...step }
     : { ...step, wagonIds: [...step.wagonIds] };
@@ -80,6 +84,7 @@ export function planShunting(
   if (shuntingOrder(s, locomotiveId)?.status === 'running')
     throw Error('Laufenden Rangierauftrag zuerst anhalten.');
   if (!validSteps(s, steps)) throw Error('Ungültige Auftragskette.');
+  for (const step of steps) if (cargoStep(step)) stationOrders(s, step);
   const order: ShuntingOrder = {
     locomotiveId,
     steps: steps.map(stepCopy),
@@ -117,7 +122,16 @@ export function startShunting(s: GameState, locomotiveId: string) {
 }
 
 function halt(s: GameState, c: Consist | null) {
-  if (c && (c.journey || c.target !== null || c.reverseGoal))
+  if (
+    c &&
+    (c.journey ||
+      c.target !== null ||
+      c.reverseGoal ||
+      c.quarry ||
+      s.orders.some(
+        (o) => o.phase === 'working' && c.vehicleIds.includes(o.vehicleId),
+      ))
+  )
     applyCommand(s, { type: 'stop', consistId: c.id });
 }
 

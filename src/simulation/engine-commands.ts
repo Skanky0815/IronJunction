@@ -1,3 +1,4 @@
+import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
 import { returnTransfer } from './transfer-return';
 import { cancelTransfer, departTransfer } from './transfer-depart';
@@ -142,6 +143,7 @@ function transferHandlers(): Pick<
 }
 function createGlobalHandlers(): GlobalHandlers {
   return {
+    stationCargo: startStationCargo,
     loadQuarry,
     lockDetectedRoute,
     prepareRoute,

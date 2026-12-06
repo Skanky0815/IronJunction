@@ -7,7 +7,9 @@ import type {
   MovementMode,
   ThroughServiceId,
 } from './types';
+import type { CargoStep } from './shunting-types';
 export type Command =
+  | { type: 'stationCargo'; consistId: string; step: CargoStep }
   | { type: 'loadQuarry'; consistId: string }
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }

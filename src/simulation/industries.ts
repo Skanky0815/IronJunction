@@ -20,6 +20,11 @@ export type IndustryConfig = {
   name: string;
   external: boolean;
   siding: LoadingSite | null;
+  loadingFacility?: {
+    operations: ('load' | 'unload')[];
+    requiresLocomotive: boolean;
+    handling: 'zone' | 'quarry';
+  };
   stores: StoreConfig[];
   recipes: RecipeConfig[];
   hours: Hours;
@@ -80,6 +85,11 @@ export const INDUSTRIES: IndustryConfig[] = [
     name: 'Schotterwerk',
     external: false,
     siding: 'mine',
+    loadingFacility: {
+      operations: ['load'],
+      requiresLocomotive: true,
+      handling: 'quarry',
+    },
     stores: [store('Schotter', 'output', [120, 45, 0, 40])],
     recipes: [
       {

@@ -1,3 +1,4 @@
+import { stopShuntingCargo } from './station-loading';
 import {
   startQuarryLoading,
   stopQuarryLoading,
@@ -96,6 +97,7 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
   } else holdReservation(s, c);
 }
 export function stopConsist(s: GameState, c: Consist) {
+  stopShuntingCargo(s, c);
   stopQuarryLoading(s, c);
   const continuous = !!c.journey;
   delete c.reverseGoal;

@@ -106,6 +106,8 @@ export function detachGroups(
 }
 
 export function stepTitle(step: ShuntStep) {
+  if (step.kind === 'load') return `Beladen ${step.label}`;
+  if (step.kind === 'unload') return `Entladen ${step.label}`;
   if (step.kind === 'drive') return `Fahren zu ${step.label}`;
   if (step.kind === 'couple') return `Ankuppeln ${step.label}`;
   return `Abstellen ${step.label}`;

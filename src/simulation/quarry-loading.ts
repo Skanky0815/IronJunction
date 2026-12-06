@@ -1,3 +1,4 @@
+import { shuntingOwnsLoading } from './shunting-cargo';
 import { ownVehicle } from './prices';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { stopped, powered } from './engine-guards';
@@ -29,13 +30,13 @@ export function quarryOrders(s: GameState, c: Consist) {
 function current(s: GameState, c: Consist) {
   return s.orders.find((o) => o.id === c.quarry!.orderIds[c.quarry!.index])!;
 }
-export function startQuarryLoading(s: GameState, c: Consist) {
-  checkStart(s, c);
-  const orders = quarryOrders(s, c);
-  if (!orders.length)
-    throw Error(
-      'Kein offener Wagen mit unerledigtem Schotterauftrag im Verband.',
-    );
+export function startQuarryLoading(
+  s: GameState,
+  c: Consist,
+  selected?: string[],
+) {
+  checkStart(s, c, selected);
+  const orders = selectedOrders(s, c, selected);
   const goal = quarryGoal(s, c, orders[0].vehicleId);
   driveTo(
     s,
@@ -147,7 +148,7 @@ export function tickQuarryLoading(s: GameState, dt: number) {
   }
 }
 
-function checkStart(s: GameState, c: Consist) {
+function checkStart(s: GameState, c: Consist, selected?: string[]) {
   stopped(s, c);
   if (
     !powered(s, c) ||
@@ -162,9 +163,23 @@ function checkStart(s: GameState, c: Consist) {
   if (s.consists.some((x) => x.quarry))
     throw Error('Die Schotterverladung ist bereits belegt.');
   if (
+    !(selected && shuntingOwnsLoading(s, c, selected)) &&
     s.shunting.some(
       (o) => o.status === 'running' && c.vehicleIds.includes(o.locomotiveId),
     )
   )
     throw Error('Rangierauftrag zuerst anhalten.');
+}
+
+function selectedOrders(s: GameState, c: Consist, selected?: string[]) {
+  const orders = quarryOrders(s, c).filter(
+    (o) => !selected || selected.includes(o.id),
+  );
+  if (selected && orders.length !== selected.length)
+    throw Error('Wagenaufträge passen nicht zur Einzelverladung.');
+  if (!orders.length)
+    throw Error(
+      'Kein offener Wagen mit unerledigtem Schotterauftrag im Verband.',
+    );
+  return orders;
 }

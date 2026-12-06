@@ -1,4 +1,13 @@
+import type { LoadingSite } from './economy-types';
+
+export type CargoStep = {
+  kind: 'load' | 'unload';
+  site: LoadingSite;
+  orderIds: string[];
+  label: string;
+};
 export type ShuntStep =
+  | CargoStep
   | { kind: 'drive'; edgeId: string; distance: number; label: string }
   | { kind: 'couple'; wagonIds: string[]; label: string }
   | { kind: 'detach'; wagonIds: string[]; label: string };

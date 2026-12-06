@@ -1,3 +1,5 @@
+import { cargoStep } from './station-loading';
+import { checkShuntingCargo } from './shunting-cargo';
 import type {
   Command,
   Consist,
@@ -85,6 +87,10 @@ function detach(s: GameState, c: Consist, wagonIds: string[]) {
 }
 
 function begin(s: GameState, c: Consist, step: ShuntStep) {
+  if (cargoStep(step))
+    return (
+      shunt(s, c) ?? attempt(s, { type: 'stationCargo', consistId: c.id, step })
+    );
   if (step.kind === 'drive') return drive(s, c, step.edgeId, step.distance);
   if (step.kind === 'couple') return approach(s, c, step.wagonIds);
   return detach(s, c, step.wagonIds);
@@ -100,6 +106,7 @@ function arrived(c: Consist): Check {
 }
 
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
+  if (cargoStep(step)) return checkShuntingCargo(s, c, step);
   if (step.kind === 'drive') return arrived(c);
   if (step.kind === 'detach')
     return step.wagonIds.some((id) => c.vehicleIds.includes(id))

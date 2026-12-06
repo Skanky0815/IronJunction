@@ -1,3 +1,4 @@
+import { loadingOptions } from './loading-options';
 import { PickToggle } from './PickToggle';
 import { useState } from 'react';
 import type { GameState, ShuntStep } from '../../shared/types';
@@ -14,6 +15,8 @@ const KINDS: [Kind, string][] = [
   ['couple', 'Wagen ankuppeln'],
   ['drive', 'Fahren zu'],
   ['detach', 'Wagen abstellen'],
+  ['load', 'Beladen'],
+  ['unload', 'Entladen'],
 ];
 type DraftProps = {
   state: GameState;
@@ -23,6 +26,8 @@ type DraftProps = {
 };
 
 function choices({ state, loco, draft }: DraftProps, kind: Kind) {
+  if (kind === 'load' || kind === 'unload')
+    return loadingOptions(state, loco, draft, kind);
   if (kind === 'drive') return destinations(state);
   if (kind === 'couple') return parkedGroups(state);
   return detachGroups(state, loco, draft);
@@ -31,10 +36,11 @@ function choices({ state, loco, draft }: DraftProps, kind: Kind) {
 function build(props: DraftProps, kind: Kind, id: string): ShuntStep | null {
   const found = choices(props, kind).find((x) => x.id === id);
   if (!found) return null;
+  if ('step' in found) return found.step;
   if ('wagonIds' in found)
-    return kind === 'drive'
-      ? null
-      : { kind, wagonIds: found.wagonIds, label: found.label };
+    return kind === 'couple' || kind === 'detach'
+      ? { kind, wagonIds: found.wagonIds, label: found.label }
+      : null;
   const { edgeId, distance, label } = found;
   return { kind: 'drive', edgeId, distance, label };
 }
@@ -42,9 +48,11 @@ function build(props: DraftProps, kind: Kind, id: string): ShuntStep | null {
 function KindSelect({
   kind,
   onKind,
+  kinds,
 }: {
   kind: Kind;
   onKind: (k: Kind) => void;
+  kinds: typeof KINDS;
 }) {
   return (
     <select
@@ -52,7 +60,7 @@ function KindSelect({
       value={kind}
       onChange={(e) => onKind(e.target.value as Kind)}
     >
-      {KINDS.map(([id, label]) => (
+      {kinds.map(([id, label]) => (
         <option key={id} value={id}>
           {label}
         </option>
@@ -93,23 +101,21 @@ function AddStep(props: DraftProps) {
     const step = build(props, kind, choice);
     if (step) props.onDraft([...props.draft, step]);
     setChoice('');
+    if (kind === 'load' || kind === 'unload') setKind('drive');
   };
   return (
     <div className="shunting-add">
-      <KindSelect kind={kind} onKind={(k) => (setKind(k), setChoice(''))} />
+      <KindSelect
+        kind={kind}
+        kinds={availableKinds(props)}
+        onKind={(k) => (setKind(k), setChoice(''))}
+      />
       <ChoiceSelect
         options={choices(props, kind)}
         value={choice}
         onValue={setChoice}
       />
-      <button
-        type="button"
-        className="secondary"
-        disabled={!choice}
-        onClick={add}
-      >
-        Hinzufügen
-      </button>
+      <AddButton disabled={!build(props, kind, choice)} onClick={add} />
     </div>
   );
 }
@@ -175,7 +181,8 @@ function DraftList({ draft, onDraft }: Pick<DraftProps, 'draft' | 'onDraft'>) {
   if (!draft.length)
     return (
       <p className="subtle">
-        Noch keine Schritte. Wagen ankuppeln, fahren, abstellen.
+        Noch keine Schritte. Wagen ankuppeln, fahren, be- oder entladen und
+        abstellen.
       </p>
     );
   return (
@@ -224,5 +231,31 @@ export function ShuntingEditor({ ctx, loco, initial, onClose }: EditorProps) {
         </button>
       </div>
     </div>
+  );
+}
+
+function availableKinds(props: DraftProps) {
+  return KINDS.filter(
+    ([kind]) =>
+      (kind !== 'load' && kind !== 'unload') || choices(props, kind).length > 0,
+  );
+}
+
+function AddButton({
+  disabled,
+  onClick,
+}: {
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="secondary"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      Hinzufügen
+    </button>
   );
 }
