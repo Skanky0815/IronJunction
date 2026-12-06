@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
-import { box, surface, tube } from './platform-primitives';
+import { box, tube } from './platform-primitives';
 import {
   WORKER_HOUSE as H,
   houseOpenings,
@@ -12,17 +12,15 @@ import type { HouseOpening } from './worker-house-layout';
 import { workerHouseShell } from './worker-house-shell';
 import { workerHouseRoof } from './worker-house-roof';
 
-export type ShopKind = 'grocer' | 'bakery' | 'post';
+export type ShopKind = 'grocer' | 'post';
 export const SHOP_SIGNS: Record<ShopKind, string> = {
   grocer: 'KOLONIALWAREN',
-  bakery: 'BÄCKEREI',
   post: 'KAISERLICHES POSTAMT',
 };
 export const SHOP_SIGN = { z: 2.84, height: 0.42, width: 8.6 };
 
 const UNITS = 2;
 const BOARD = 0x2f4a3c;
-const BRICK = 0xa2654b;
 
 const shopWindow = (x: number, width = 2.3): HouseOpening => ({
   x,
@@ -52,14 +50,7 @@ function shopWalls(kind: ShopKind) {
   return [
     houseWall('front', w, 0, d / 2, 0, frontOpenings(kind)),
     houseWall('back', w, 0, -d / 2, Math.PI, houseOpenings(UNITS, false)),
-    houseWall(
-      'east',
-      d,
-      w / 2,
-      0,
-      -Math.PI / 2,
-      kind === 'bakery' ? street : ends(),
-    ),
+    houseWall('east', d, w / 2, 0, -Math.PI / 2, ends()),
     houseWall(
       'west',
       d,
@@ -110,36 +101,6 @@ function shopFront(): Part[] {
       ],
     },
   ];
-}
-
-function bakehouse(): Part {
-  const y0 = -H.depth / 2 - 4.2,
-    y1 = -H.depth / 2,
-    low = 2.6,
-    high = 3.3;
-  return {
-    id: 'house:bakehouse',
-    parent: 'house',
-    origin: point(),
-    anchors: { chimney: point(1.6, y0 + 0.8, 8.4) },
-    shapes: [
-      box(-2.6, y0, 0, 5.2, y1 - y0, low, BRICK, 'hutBrick'),
-      box(-2.6, y1 - 1.2, low, 5.2, 1.2, high - low, BRICK, 'hutBrick'),
-      surface(
-        [
-          point(-2.8, y0 - 0.25, low),
-          point(2.8, y0 - 0.25, low),
-          point(2.8, y1, high),
-          point(-2.8, y1, high),
-        ],
-        0x59677f,
-        'roofingFelt',
-      ),
-      box(1.2, y0 + 0.4, 0, 0.8, 0.8, 8.2, BRICK, 'hutBrick'),
-      box(1.1, y0 + 0.3, 8.2, 1.0, 1.0, 0.18, 0x6d4636, 'hutBrick'),
-      box(-1.4, y0 - 0.02, 0.24, 1.0, 0.04, 2.1, 0x38564a, 'stationPaint'),
-    ],
-  };
 }
 
 const IRON = 0x34483e;
@@ -208,7 +169,6 @@ export function villageShopParts(kind: ShopKind): Part[] {
     ...workerHouseShell(UNITS, shopWalls(kind)),
     ...workerHouseRoof(UNITS),
     ...shopFront(),
-    ...(kind === 'bakery' ? [bakehouse()] : []),
     ...(kind === 'post' ? postFittings() : []),
   ];
 }

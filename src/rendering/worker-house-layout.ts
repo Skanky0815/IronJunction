@@ -40,6 +40,9 @@ export const WORKER_HOUSE_VARIANTS = {
   'flag-prussia': 'Ortsausstattung · Fahnenmast mit preußischer Flagge',
   abort: 'Abortgebäude am Bahnhof',
   milk: 'Ortsausstattung · Milchbank mit Kannen',
+  'goods-shed': 'Güterschuppen mit Lade- und Straßenrampe',
+  church: 'Dorfkirche mit Westturm und Querschiff',
+  churchyard: 'Kirchhof mit Dorfkirche, Gräbern und weißer Mauer',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {

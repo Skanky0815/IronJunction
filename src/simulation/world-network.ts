@@ -1,5 +1,6 @@
 import { addPlatformLoop } from './world-platform-loop';
 import { addDepotTracks } from './world-depot';
+import { addGoodsShedTracks } from './world-goods-shed';
 import type { Cubic, Network } from '../shared/types';
 import {
   circularArc,
@@ -22,7 +23,7 @@ import {
   MIRROR_X,
   WEST_X,
   mirrorEast,
-  reverseCurve,
+  harpEntry,
 } from './world-harp';
 export { HARP_SPACING, MAIN_TO_HARP } from './world-harp';
 
@@ -81,6 +82,7 @@ const SHUNTING_ONLY = [
   'mine',
   'mineLead',
   'mineSiding',
+  'goodsShed',
 ];
 export function emptyNetwork(): Network {
   return {
@@ -155,12 +157,9 @@ function addWesternEdges(network: Network) {
 }
 
 function harpLeaf(x: number, y: number, run: number) {
-  const bendX = x + run,
+  const { entry } = harpEntry(x, y, run),
+    bendX = x + run,
     bendY = y - run * Math.tan(HARP_THETA);
-  const entry = [
-    ...(run ? [line({ x, y }, { x: bendX, y: bendY })] : []),
-    ...reverseCurve(bendX, bendY),
-  ];
   return composite([
     ...entry,
     line(
@@ -228,6 +227,7 @@ export function buildTracks(network: Network) {
   addWesternEdges(network);
   for (const spec of STATION_EDGES) addEdge(network, spec);
   shapeTrackHarp(network);
+  addGoodsShedTracks(network);
   addPlatformLoop(network);
   for (const spec of EASTERN_EDGES) addEdge(network, spec);
   shapeSidings(network);

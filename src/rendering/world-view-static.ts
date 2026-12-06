@@ -1,5 +1,8 @@
+import { loadingZone } from '../simulation/loading-zones';
+import type { LoadingSite } from '../shared/types';
 import {
   drawTelegraphLines,
+  drawGoodsShed,
   drawWorldWorkerHouses,
 } from './world-view-worker-houses';
 import { drawWorldWireRoutes } from './world-view-wires';
@@ -10,7 +13,6 @@ import { drawWorldBlockPost } from './world-view-block-posts';
 import { drawWorldSignalBox } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
-import { coalDeliveryZone } from '../simulation/coal-sites';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
@@ -77,6 +79,7 @@ function drawGround(ctx: WorldContext) {
     ctx.network,
     scenery,
   );
+  drawGoodsShed(ctx);
   if (scenery) drawWorldWorkerHouses(ctx);
   if (scenery) drawTelegraphLines(ctx);
 }
@@ -87,15 +90,13 @@ function drawInterlockingBuildings(ctx: WorldContext) {
 }
 
 function drawLoadingZones(ctx: WorldContext) {
-  for (const id of ['saw', 'mine', 'coal']) drawLoadingZone(ctx, id);
+  for (const id of ['saw', 'mine', 'goodsShed', 'coal'] as const)
+    drawLoadingZone(ctx, id);
 }
-function drawLoadingZone({ layers, network }: WorldContext, id: string) {
+function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
   const terrain = layers.zones,
     edge = network.edges[id];
-  const zone =
-    id === 'coal'
-      ? coalDeliveryZone(network)
-      : { low: edge.geometry.length - 120, high: edge.geometry.length - 2 };
+  const zone = loadingZone(network, id);
   for (let d = zone.low; d <= zone.high; d += 2) {
     const p = sample(edge.geometry, d);
     if (d === zone.low) terrain.moveTo(p.x, p.y);

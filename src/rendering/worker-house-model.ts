@@ -9,6 +9,10 @@ import {
   villageSchoolParts,
 } from './village-school';
 import { abortParts, milkStandParts } from './village-outbuildings';
+import { goodsShedParts } from './village-goods-shed';
+import { villageBakeryParts } from './village-bakery';
+import { villageChurchParts } from './village-church';
+import { churchyardParts } from './village-churchyard';
 import { benchPart } from './platform-furniture';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -30,7 +34,8 @@ import { advertColumnPart, memorialPart, pumpPart } from './village-furniture';
 function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'estate' || variant === 'estate-house')
     return workerEstateParts(variant === 'estate');
-  if (variant === 'grocer' || variant === 'bakery' || variant === 'post')
+  if (variant === 'bakery') return villageBakeryParts();
+  if (variant === 'grocer' || variant === 'post')
     return villageShopParts(variant);
   if (variant === 'inn') return villageInnParts();
   if (variant === 'smithy') return smithyParts();
@@ -39,6 +44,9 @@ function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'school') return villageSchoolParts();
   if (variant === 'abort') return abortParts();
   if (variant === 'milk') return milkStandParts();
+  if (variant === 'goods-shed') return goodsShedParts();
+  if (variant === 'church') return villageChurchParts();
+  if (variant === 'churchyard') return churchyardParts();
   return villageFixture(variant);
 }
 

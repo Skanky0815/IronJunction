@@ -15,6 +15,7 @@ const TRACKS = ['g0', 'g1', 'g2', 'g3', 'g4'];
 const SIDINGS: [string, string, number][] = [
   ['saw', 'Ladezone Sägewerk', 10],
   ['mine', 'Ladezone Schotterwerk', 10],
+  ['goodsShed', 'Ladezone Güterschuppen', 40],
   ['shed', 'Lokschuppen', 20],
   ['shedTwo', 'Lokschuppen Gleis 2', 20],
 ];

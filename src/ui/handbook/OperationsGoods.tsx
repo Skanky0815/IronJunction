@@ -8,7 +8,9 @@ export function GoodsSection() {
           Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr), das{' '}
           <b>Schotterwerk</b> bricht Schotter (06–22 Uhr). <b>Lindenau</b>{' '}
           liefert Rundholz, Stückgut und Kohle, <b>Westhafen</b> nimmt
-          Schnittholz und Schotter ab.
+          Schnittholz und Schotter ab. Der <b>Güterschuppen</b> verteilt
+          Stückgut an den Ort (07–19 Uhr); gedeckte Wagen entladen es am
+          Ladegleis.
         </li>
         <li>
           Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen

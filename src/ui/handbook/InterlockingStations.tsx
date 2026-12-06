@@ -10,8 +10,8 @@ const BOXES: [string, string, string, string][] = [
   [
     'Fo',
     'Falkenried Ost',
-    'W03, W04, W09, W13',
-    'F/SpO, P, P1/Sp1o, P2, Sp2o–Sp5o',
+    'W03, W04, W09, W13, W18',
+    'F/SpO, P, P1/Sp1o, P2, Sp2o–Sp5o, SpG',
   ],
   ['Ai', 'Anschlüsse Industrie', 'W05, W06', 'N (mit Vn), SpI, SpS, SpM'],
 ];

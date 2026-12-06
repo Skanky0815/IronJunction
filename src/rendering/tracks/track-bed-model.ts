@@ -17,6 +17,8 @@ const STATION_EDGES = new Set([
   'g2',
   'g3',
   'g4',
+  'g4o',
+  'goodsShed',
   'ab',
   'ab2',
   'cd',

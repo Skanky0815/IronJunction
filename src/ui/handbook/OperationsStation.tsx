@@ -11,10 +11,13 @@ export function StationSection() {
           Enden über Gleisharfen angebunden.
         </li>
         <li>
-          Sägewerk und Schotterwerk besitzen Ladezonen am Gleisende. Am
-          Schotterwerk trennt die örtliche Handweiche W11 das 190 m lange
-          Verladegleis vom südlichen Abstellgleis. Beide Gleise enden am
-          Prellbock; nur das Verladegleis dient der Beladung.
+          Sägewerk, Schotterwerk und <b>Güterschuppen</b> besitzen Ladezonen am
+          Gleisende. Das Ladegleis am Güterschuppen zweigt am Ostende von Gleis
+          5 mit W18 (Stellwerk Fo) ab und ist nur für Rangierfahrten von Osten
+          erreichbar; SpG sichert seine Ausfahrt. Am Schotterwerk trennt die
+          örtliche Handweiche W11 das 190 m lange Verladegleis vom südlichen
+          Abstellgleis. Beide Gleise enden am Prellbock; nur das Verladegleis
+          dient der Beladung.
         </li>
         <DepotItem />
         <li>

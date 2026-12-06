@@ -16,6 +16,7 @@ import { telegraphLines, telegraphParts } from './telegraph-line';
 import { Text } from 'pixi.js';
 import { liveDecal, wallSpec } from './live-decals';
 import { villageSigns } from './village-signs';
+import { GOODS_SHED_SITE } from './village-goods-shed';
 import type { VillageSign } from './village-signs';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
@@ -23,7 +24,7 @@ import { box } from './platform-primitives';
 
 type HouseMaterials = WorldContext['artwork']['coal'];
 
-function addHouse(
+export function addHouse(
   ctx: WorldContext,
   materials: HouseMaterials,
   site: { variant: WorkerHouseVariant; x: number; y: number; angle: number },
@@ -48,14 +49,14 @@ function signLettering(sign: VillageSign, angle: number) {
     style: {
       fontFamily: 'Georgia, serif',
       fontSize: 32,
-      fill: 0xe6dcbf,
+      fill: sign.fill ?? 0xe6dcbf,
       letterSpacing: 2,
     },
   });
   text.anchor.set(0.5);
   const local = point(sign.x ?? 0, sign.y, sign.z),
     size = sign.size ?? 0.0115;
-  liveDecal(text, wallSpec(local, 0, 1, size, size / 0.55), angle);
+  liveDecal(text, wallSpec(local, 0, sign.side ?? 1, size, size / 0.55), angle);
   return text;
 }
 
@@ -171,4 +172,15 @@ export function drawTelegraphLines(ctx: WorldContext) {
   ctx.element.dataset.telegraphPoles = String(
     lines.reduce((sum, line) => sum + line.length, 0),
   );
+}
+
+export function drawGoodsShed(ctx: WorldContext) {
+  const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
+  addHouse(
+    ctx,
+    materials,
+    { variant: 'goods-shed', ...GOODS_SHED_SITE },
+    NO_PATHS,
+  );
+  ctx.element.dataset.goodsShedBuilding = 'complete';
 }

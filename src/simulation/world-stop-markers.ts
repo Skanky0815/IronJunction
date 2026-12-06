@@ -129,5 +129,6 @@ export function buildStopMarkers(network: Network): StopMarker[] {
     bufferStop(network, 'saw', 'Prellbock Sägewerk'),
     bufferStop(network, 'mine', 'Prellbock Schotterwerk'),
     bufferStop(network, 'mineSiding', 'Prellbock Schotterwerk Abstellgleis'),
+    bufferStop(network, 'goodsShed', 'Prellbock Güterschuppen'),
   ];
 }

@@ -166,7 +166,13 @@ function harpTrackSignals(network: Network): Signal[] {
       `Sp${i + 3}o`,
       `Gleis ${i + 3} · Ost`,
       'ground',
-      at(edgeId, network.edges[edgeId].geometry.length - HARP_SIGNAL_OFFSET, 1),
+      edgeId === 'g4'
+        ? beforeTurnoutAtEnd(network, 'g4', 'W18')
+        : at(
+            edgeId,
+            network.edges[edgeId].geometry.length - HARP_SIGNAL_OFFSET,
+            1,
+          ),
       'Fo',
     ),
   ]);
@@ -180,6 +186,13 @@ function sidingSignals(network: Network): Signal[] {
       'ground',
       beyondTurnoutAtStart(network, 'saw', 'W05'),
       'Ai',
+    ),
+    signal(
+      'SpG',
+      'Ladegleis Güterschuppen',
+      'ground',
+      beyondTurnoutAtStart(network, 'goodsShed', 'W18'),
+      'Fo',
     ),
     signal(
       'SpM',

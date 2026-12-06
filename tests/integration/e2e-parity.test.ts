@@ -348,7 +348,7 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     applyCommand(s, { type: 'switch', switchId: 'W09' });
     expect([switchState(s, 'W04'), switchState(s, 'W09')]).toEqual([
       'cd2',
-      'g4',
+      'g4o',
     ]);
     expect(detectRoute(s, 'F')?.edgeId).toBe('g4');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });

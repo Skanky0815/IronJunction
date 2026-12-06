@@ -17,6 +17,7 @@ export const INDUSTRY_AREAS: {
     color: 0x8a8271,
   },
   { id: 'mine', x: 1662, y: 515, w: 40, h: 17, color: 0x7a8178 },
+  { id: 'goodsShed', x: 610, y: 316, w: 20, h: 5, color: 0x8a6f4c },
 ];
 
 export const NEIGHBOUR_LABELS: { id: IndustryId; x: number; y: number }[] = [

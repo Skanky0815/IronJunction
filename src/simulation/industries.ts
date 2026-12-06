@@ -96,6 +96,23 @@ export const INDUSTRIES: IndustryConfig[] = [
     loading: [[6, 22]],
   },
   {
+    id: 'goodsShed',
+    name: 'Güterschuppen',
+    external: false,
+    siding: 'goodsShed',
+    stores: [store('Stückgut', 'input', [40, 8, 10, 30])],
+    recipes: [
+      {
+        name: 'Ortsversorgung',
+        inputs: [flow('Stückgut', 1)],
+        outputs: [],
+        duration: HOUR,
+      },
+    ],
+    hours: [[7, 19]],
+    loading: [[6, 20]],
+  },
+  {
     id: 'lindenau',
     name: 'Lindenau',
     external: true,
@@ -116,7 +133,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       {
         name: 'Stückgutaufkommen',
         inputs: [],
-        outputs: [flow('Stückgut', 1)],
+        outputs: [flow('Stückgut', 2)],
         duration: HOUR,
       },
       {

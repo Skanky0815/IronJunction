@@ -1,6 +1,6 @@
 import { underQuarry } from './quarry-site';
 import { settleDelivery } from './settlement';
-import { coalDeliveryZone } from './coal-sites';
+import { loadingZone, loadingZoneHint } from './loading-zones';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { syncCargoVehicle } from './economy-wagons';
@@ -30,12 +30,8 @@ function stationary(s: GameState, c: Consist | undefined) {
 }
 
 function inZone(s: GameState, o: CargoOrder) {
-  const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId),
-    length = s.network.edges[o.site].geometry.length;
-  const zone =
-    o.site === 'coal'
-      ? coalDeliveryZone(s.network)
-      : { low: length - 120, high: length - 2 };
+  const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId);
+  const zone = loadingZone(s.network, o.site);
   return (
     !!parts.length &&
     parts.every(
@@ -64,7 +60,7 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (!inZone(s, o) && o.site === 'coal')
     return 'Kohlewagen vollständig in der Entladezone neben dem Bansen abstellen.';
   if (!inZone(s, o))
-    return `Wagen vollständig am ${siteIndustry(o.site).name} in der Ladezone abstellen (letzte 120 m, 2 m vor Gleisende frei).`;
+    return `Wagen vollständig am ${siteIndustry(o.site).name} in der Ladezone abstellen (${loadingZoneHint(o.site)}).`;
   return null;
 }
 

@@ -1,5 +1,5 @@
 import { WORKER_HOUSE_AREA } from './worker-house-sites';
-import { SCHOOL_AREA, SETTLEMENT_AREA } from './settlement-layout';
+import { CHURCH_AREA, SCHOOL_AREA, SETTLEMENT_AREA } from './settlement-layout';
 import { sample } from '../simulation/geometry';
 import type { Network, Point } from '../shared/types';
 import {
@@ -35,6 +35,7 @@ export function vegetationExclusions(network: Network) {
     WORKER_HOUSE_AREA,
     SETTLEMENT_AREA,
     SCHOOL_AREA,
+    CHURCH_AREA,
     ...YARDS,
   ])
     space.add(box);

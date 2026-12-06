@@ -3,6 +3,7 @@ import { createWorld } from '../../src/simulation/world';
 import {
   SETTLEMENT,
   SCHOOL_AREA,
+  CHURCH_AREA,
   SETTLEMENT_AREA,
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
@@ -24,6 +25,11 @@ const inSchoolArea = (p: { x: number; y: number }) =>
   p.x < SCHOOL_AREA.right &&
   p.y > SCHOOL_AREA.top &&
   p.y < SCHOOL_AREA.bottom;
+const inChurchArea = (p: { x: number; y: number }) =>
+  p.x > CHURCH_AREA.left &&
+  p.x < CHURCH_AREA.right &&
+  p.y > CHURCH_AREA.top &&
+  p.y < CHURCH_AREA.bottom;
 const insideArea = (p: { x: number; y: number }) =>
   p.x > SETTLEMENT_AREA.left &&
   p.x < SETTLEMENT_AREA.right &&
@@ -101,7 +107,10 @@ describe('settlement layout', () => {
     }
     const abort = SETTLEMENT_FURNITURE.find((f) => f.variant === 'abort')!;
     expect(nearestSample(network, abort).gap).toBeGreaterThan(8);
-    for (const outline of settlementStreets())
+    const yard = SETTLEMENT_PLAZAS.find((p) => p.id === 'bahnhofshof')!;
+    for (const outline of settlementStreets().filter(
+      (o) => o[0].x !== yard.left || o[0].y !== yard.top,
+    ))
       for (const p of outline)
         expect(nearestSample(network, p).gap).toBeGreaterThan(5);
   });
@@ -109,9 +118,11 @@ describe('settlement layout', () => {
   it('plants the plaza trees on the plazas', () => {
     for (const t of SETTLEMENT_TREES)
       expect(
-        SETTLEMENT_PLAZAS.some(
-          (p) => t.x > p.left && t.x < p.right && t.y > p.top && t.y < p.bottom,
-        ),
+        inChurchArea(t) ||
+          SETTLEMENT_PLAZAS.some(
+            (p) =>
+              t.x > p.left && t.x < p.right && t.y > p.top && t.y < p.bottom,
+          ),
       ).toBe(true);
   });
 
@@ -128,11 +139,13 @@ describe('settlement layout', () => {
           : insideArea(f);
     for (const f of SETTLEMENT_FURNITURE)
       expect(
-        ['pond', 'abort', 'milk'].includes(f.variant)
-          ? beside(f)
-          : ['bar', 'flag-reich', 'flag-prussia'].includes(f.variant)
-            ? inSchoolArea(f)
-            : onPlaza(f),
+        f.variant === 'churchyard'
+          ? inChurchArea(f)
+          : ['pond', 'abort', 'milk'].includes(f.variant)
+            ? beside(f)
+            : ['bar', 'flag-reich', 'flag-prussia'].includes(f.variant)
+              ? inSchoolArea(f)
+              : onPlaza(f),
       ).toBe(true);
     const half = SETTLEMENT.street.width / 2;
     for (const lamp of SETTLEMENT_LAMPS)
@@ -159,6 +172,9 @@ describe('settlement layout', () => {
       'flag-prussia',
       'abort',
       'milk',
+      'goods-shed',
+      'church',
+      'churchyard',
     ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);

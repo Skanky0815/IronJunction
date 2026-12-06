@@ -1,5 +1,5 @@
 import type { Cubic } from '../shared/types';
-import { circularArc } from './geometry';
+import { circularArc, line } from './geometry';
 
 export const MAIN_TO_HARP = 8;
 export const HARP_SPACING = 5;
@@ -44,4 +44,16 @@ export function mirrorEast(segments: Cubic[]) {
       (c) =>
         c.toReversed().map((p) => ({ x: MIRROR_X - p.x, y: p.y })) as Cubic,
     );
+}
+
+export function harpEntry(x: number, y: number, run: number) {
+  const bendX = x + run,
+    bendY = y - run * Math.tan(HARP_THETA);
+  return {
+    entry: [
+      ...(run ? [line({ x, y }, { x: bendX, y: bendY })] : []),
+      ...reverseCurve(bendX, bendY),
+    ],
+    level: { x: bendX + HARP_DX, y: bendY - HARP_DY },
+  };
 }

@@ -81,7 +81,13 @@ it('trennt Ai und Fo mit einflügeligem N und innerer Einfahrt F; Vn folgt autom
   ).toEqual(['W05', 'W06']);
   const fo = interlockingConfiguration(s.network, 'Fo')!;
   expect(fo.box.point).toEqual({ x: 1105, y: 360 });
-  expect(fo.switches.map((sw) => sw.id)).toEqual(['W09', 'W13', 'W03', 'W04']);
+  expect(fo.switches.map((sw) => sw.id)).toEqual([
+    'W18',
+    'W09',
+    'W13',
+    'W03',
+    'W04',
+  ]);
   expect(
     interlockingConfiguration(s.network, 'Ai')!.signals.map((sig) => sig.id),
   ).toEqual(expect.arrayContaining(['N', 'Vn', 'SpS', 'SpM']));

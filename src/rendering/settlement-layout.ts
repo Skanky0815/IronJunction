@@ -1,6 +1,8 @@
 import type { Point } from '../shared/types';
 import { ESTATE, ESTATE_ENTRANCES } from './worker-estate-layout';
 import { ABORT, ABORT_DOORS } from './village-outbuildings';
+import { BAKERY } from './village-bakery';
+import { SCHOOL_BUILDING } from './village-school-building';
 import { WORKER_HOUSE, houseUnitCenters } from './worker-house-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
 
@@ -17,17 +19,25 @@ type Rect = { left: number; top: number; right: number; bottom: number };
 export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
   { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
   { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
+  { id: 'ladestrasse', left: 603, top: 300, right: 672, bottom: 317 },
+  { id: 'bahnhofshof', left: 535, top: 314, right: 666, bottom: 329.5 },
 ];
 export const SCHOOL_YARD: Rect = {
   left: 493,
-  top: 189,
+  top: 187,
   right: 520,
-  bottom: 207,
+  bottom: 204,
 };
 export const SCHOOL_AREA: Rect = {
   left: 486,
   top: 184,
   right: 526,
+  bottom: 219,
+};
+export const CHURCH_AREA: Rect = {
+  left: 612,
+  top: 182,
+  right: 660,
   bottom: 219,
 };
 export const SETTLEMENT_AREA: Rect = {
@@ -64,28 +74,38 @@ const ANGLES: Record<Side, number> = {
   e: Math.PI / 2,
 };
 
+const ESTATE_LIKE = ['estate', 'inn', 'school'];
+
+function houseDepth(variant: WorkerHouseVariant) {
+  if (variant === 'school') return 2 * SCHOOL_BUILDING.half.y;
+  return ESTATE_LIKE.includes(variant) ? ESTATE.depth : WORKER_HOUSE.depth;
+}
+
+function houseDoors(variant: WorkerHouseVariant) {
+  if (variant === 'bakery') return [BAKERY.door];
+  if (SHOPS.includes(variant)) return [0];
+  if (ESTATE_LIKE.includes(variant)) return ESTATE_ENTRANCES;
+  return houseUnitCenters(variant === 'single-rear' ? 1 : 2);
+}
+
 function facing(
   variant: WorkerHouseVariant,
   side: Side,
   edge: number,
   along: number,
 ): SettlementHouse {
-  const estate = ['estate', 'inn', 'school'].includes(variant),
-    depth = estate ? ESTATE.depth : WORKER_HOUSE.depth,
-    yard = estate ? SETTLEMENT.estateYard : SETTLEMENT.yard,
-    off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2),
-    doors = SHOPS.includes(variant)
-      ? [0]
-      : estate
-        ? ESTATE_ENTRANCES
-        : houseUnitCenters(variant === 'single-rear' ? 1 : 2);
+  const depth = houseDepth(variant),
+    yard = ESTATE_LIKE.includes(variant)
+      ? SETTLEMENT.estateYard
+      : SETTLEMENT.yard,
+    off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2);
   const vertical = side === 'w' || side === 'e';
   return {
     variant,
     x: vertical ? edge + off : along,
     y: vertical ? along : edge + off,
     angle: ANGLES[side],
-    doors,
+    doors: houseDoors(variant),
     yard,
     depth,
   };
@@ -153,6 +173,8 @@ export const SETTLEMENT_TREES = [
   { kind: 'oak' as const, x: 562.5, y: 257.5, scale: 1.15, pose: 1 },
   { kind: 'maple' as const, x: 541, y: 297, scale: 0.95, pose: 2 },
   { kind: 'maple' as const, x: 597, y: 297, scale: 0.95, pose: 0 },
+  { kind: 'oak' as const, x: 617.5, y: 187.5, scale: 1.05, pose: 2 },
+  { kind: 'oak' as const, x: 655, y: 213, scale: 1.1, pose: 0 },
 ];
 
 const plazaSouth = SETTLEMENT_PLAZAS[1].bottom;
@@ -171,6 +193,7 @@ export const SETTLEMENT_FURNITURE: {
   { variant: 'flag-reich', x: 501.5, y: 217.6, angle: 0 },
   { variant: 'flag-prussia', x: 510.5, y: 217.6, angle: 0 },
   { variant: 'milk', x: 594.5, y: 233.6, angle: Math.PI },
+  { variant: 'churchyard', x: 636, y: 202.4, angle: 0 },
   {
     variant: 'abort',
     x: 541,

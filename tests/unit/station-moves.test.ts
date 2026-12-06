@@ -13,7 +13,8 @@ const EAST_LINE = ['approachEast', 'east'];
 const EAST_HEAD = ['east', 'ef', 'de'];
 const WEST_HEAD = ['west', 'lead'];
 const TO_EAST = ['g1', 'de', 'ef', 'east', 'approachEast'];
-const harpEast = (t: string) => (t === 'g2' ? ['cd2'] : ['cd2', 'cd']);
+const harpEast = (t: string) =>
+  t === 'g2' ? ['cd2'] : t === 'g4' ? ['cd2', 'cd', 'g4o'] : ['cd2', 'cd'];
 const harpWest = (t: string) => (t === 'g2' ? ['ab', 'g2w'] : ['ab', 'ab2']);
 const harpWestIn = (t: string) =>
   t === 'g2' ? ['g1w', 'ekwSlip', 'ekwLead'] : ['ab', 'ab2'];
@@ -31,14 +32,14 @@ const legacy: Record<string, Move[]> = {
   ],
   freightInbound: [
     { passes: EAST_LINE, stand: ['east'] },
-    { passes: ['east', 'ef', 'de', 'cd2', 'cd', 'g4'], stand: ['g4'] },
+    { passes: ['east', 'ef', 'de', 'cd2', 'cd', 'g4o', 'g4'], stand: ['g4'] },
     { passes: ['g4', 'ab2', 'ab', 'west'], stand: ['west'] },
     { passes: ['west', 'g1'], stand: ['g1'] },
     { passes: TO_EAST, stand: [] },
   ],
 };
 for (const track of ['g2', 'g3', 'g4']) {
-  const harp = ['de', 'cd2', 'cd'];
+  const harp = ['de', 'cd2', 'cd', ...(track === 'g4' ? ['g4o'] : [])];
   legacy[`collect-${track}`] = [
     { passes: [...EAST_LINE, 'ef', ...harp, track], stand: [track] },
     { passes: [track, ...harp, 'ef', ...EAST_LINE], stand: [] },
