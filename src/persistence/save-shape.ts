@@ -5,18 +5,17 @@ import type {
   RouteReservation,
   Vehicle,
 } from '../shared/types';
-import {
-  createWorld,
-  visitingFleet,
-  passengerFleet,
-} from '../simulation/world';
+import { createWorld, passengerFleet } from '../simulation/world';
 import {
   assignedLocomotive,
   serviceLines,
   THROUGH_SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
-import { throughFleet } from '../simulation/through-fleet';
+import {
+  savedThroughFleet,
+  savedVisitingFleet,
+} from './save-v62-freight-fleet';
 import { offerFor, purchasedVehicle } from '../simulation/procurement';
 
 export type SaveContext = {
@@ -80,13 +79,13 @@ function knownFleet(s: GameState, base: GameState) {
     )
       throw Error('Ungültiger Übergabeumlauf.');
     for (let i = 1; i <= s.freight.visit; i++)
-      Object.assign(knownVehicles, visitingFleet(base.vehicles, i));
+      Object.assign(knownVehicles, savedVisitingFleet(s, base.vehicles, i));
     addLocomotive(knownVehicles, s, base, s.freight, serviceLines.freight);
   }
   knownPassengerFleet(knownVehicles, s, base);
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
-    Object.assign(knownVehicles, throughFleet(service));
+    Object.assign(knownVehicles, savedThroughFleet(s, service));
     addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
