@@ -29,11 +29,19 @@ test('keyboard moves the camera, pauses and changes the speed', async ({
   await expect
     .poll(async () => Number(await map.getAttribute('data-camera-scale')))
     .toBeGreaterThan(scale);
+  const resume = page.getByRole('button', {
+      name: 'Simulation fortsetzen',
+      exact: true,
+    }),
+    pause = page.getByRole('button', {
+      name: 'Simulation pausieren',
+      exact: true,
+    });
+  await expect(resume).toBeVisible();
   await page.keyboard.press(' ');
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await expect(pause).toBeVisible();
   await page.keyboard.press(' ');
+  await expect(resume).toBeVisible();
   await page.keyboard.press('3');
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),

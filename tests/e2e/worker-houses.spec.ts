@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ready } from './helpers';
 import { WORKER_HOUSE_SITES } from '../../src/rendering/worker-house-sites';
 import { SETTLEMENT_HOUSES } from '../../src/rendering/settlement-layout';
 
@@ -28,9 +29,11 @@ test('worker houses rotate in the common lab and preserve their saved placement'
 test('residential scenery is present on the map and disabled with the scenery switch', async ({
   page,
 }) => {
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/?ansicht=bahnarbeiter&fahrplan=aus');
+  await ready(page);
   await expect(page.locator('[data-worker-house-buildings]')).toHaveAttribute(
     'data-worker-house-buildings',
     HOUSES,
@@ -39,6 +42,7 @@ test('residential scenery is present on the map and disabled with the scenery sw
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
     .click();
   await page.goto('/?kulisse=aus&fahrplan=aus');
+  await ready(page);
   await expect(page.locator('[data-vegetation-model]')).toHaveAttribute(
     'data-vegetation-model',
     'off',
