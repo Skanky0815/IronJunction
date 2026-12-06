@@ -1,3 +1,5 @@
+import type { FreightTraffic } from './freight-types';
+export type * from './freight-types';
 import type { CargoOrder, Economy } from './economy-types';
 import type { RadioCall } from './radio-types';
 import type { PassengerStop } from './passenger-types';
@@ -86,7 +88,14 @@ export type Signal = {
   blockPost?: string;
 };
 export type Arrival = { direction: 1 | -1; facing: 1 | -1 };
+export type Station = {
+  id: string;
+  name: string;
+  trackIds: string[];
+  freightTrackIds: string[];
+};
 export type Network = {
+  stations?: Station[];
   nodes: Record<string, TrackNode>;
   edges: Record<string, TrackEdge>;
   switches: Switch[];
@@ -246,40 +255,6 @@ export type DomainEvent = {
   kind: 'info' | 'success' | 'warning';
   radio?: RadioCall;
 };
-export type FreightPhase =
-  | 'scheduled'
-  | 'requested'
-  | 'approaching'
-  | 'atSignal'
-  | 'arriving'
-  | 'clearingWest'
-  | 'returnEast'
-  | 'waiting'
-  | 'collecting'
-  | 'departing'
-  | 'complete';
-export type FreightTraffic = {
-  enabled: boolean;
-  interval: number;
-  nextDue: number;
-  availableAt: number;
-  visit: number;
-  history: {
-    visit: number;
-    incomingIds: string[];
-    outboundIds: string[];
-    departedAt: number;
-  }[];
-  phase: FreightPhase;
-  consistId: string;
-  locomotiveId: string;
-  incomingIds: string[];
-  cooldown: number;
-  waitReason: string;
-  outboundConsistId?: string;
-  outboundIds?: string[];
-  outboundEdge?: string;
-};
 export type PassengerTraffic = {
   crossingPartnerVisit?: number;
   stop?: PassengerStop;
@@ -374,7 +349,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 62;
+  version: 64;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

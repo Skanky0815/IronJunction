@@ -1,8 +1,15 @@
+import { freightBrakeReason, freightBrakeRule } from './freight-brakes';
+import { stationArrival, stationOf, stationApproach } from './station-arrival';
+import { preparePwTurn, pwHeadSignal } from './freight-pw-route';
+import { parkFreightPw, turnFreightPw, PW_TURN_PHASES } from './freight-pw';
+import { freightBaggage } from './freight-fleet';
+import { hasFreightCollection } from './freight-ready';
+import { needsReversal, reversedCopy } from './journey-reversal';
 import { deliverToNeighbour } from './economy-wagons';
 import { BEYOND_SHUNT_LIMIT, hasShuntPermit } from './shunt-permits';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
-import { consistLength, locate, occupancy } from './track';
+import { COUPLER_GAP, consistLength, locate, occupancy } from './track';
 import { atExit, exitGoal } from './portals';
 import * as stops from './station-stops';
 import { serviceEntry } from './service-portals';
@@ -25,7 +32,14 @@ export const freightLabels = {
   atSignal: 'Übergabezug wartet am Einfahrsignal',
   arriving: 'Übergabezug fährt ein',
   clearingWest: 'Lok räumt den Westkopf',
-  returnEast: 'Lok setzt über Gleis 2 um',
+  returnEast: 'Lok stellt den Pw zum Umfahren ab',
+  pwArriving: 'Übergabelok mit Pw fährt zum Umsetzen ein',
+  pwClearingWest: 'Lok räumt den Westkopf zum Umfahren des Pw',
+  pwBypass: 'Lok umfährt den Pw über das freie Nachbargleis',
+  pwClearingEast: 'Lok räumt den Ostkopf',
+  pwCoupling: 'Lok kuppelt den Pw von der Ostseite an',
+  pwLeaving: 'Lok zieht den Pw nach Lindenau',
+  pwReturnForPickup: 'Lok bringt den Pw an das Ende zum Wagenzug',
   waiting: 'Wagen zugestellt · wartet auf fertigen Zug',
   collecting: 'Lok holt den Zug ab',
   departing: 'Güterzug fährt nach Lindenau',
@@ -35,9 +49,6 @@ type Freight = NonNullable<GameState['freight']>;
 type Front = ReturnType<typeof locate>;
 export const OUTBOUND_TRACK_BLOCKED =
   'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.';
-function deliveryStop(s: GameState): number {
-  return stops.deliveryStop(s.network).distance;
-}
 export function transferPortal(s: GameState) {
   return serviceEntry(s.network, 'freight', 'west');
 }
@@ -78,22 +89,76 @@ function dispatch(
   distance: number,
   mode: 'train' | 'shunt',
 ) {
+  const goal = { edgeId, distance };
+  const reverse = needsReversal(s, c, goal);
+  const proposed = reverse ? reversedCopy(s, c) : c;
+  const brakeReason =
+    mode === 'train' &&
+    freightBrakeReason(
+      proposed.vehicleIds.map((id) => s.vehicles[id]),
+      freightBrakeRule(s),
+    );
+  if (brakeReason) return freightWaiting(s, brakeReason);
+  if (mode === 'train' && proposed.vehicleIds[0] !== s.freight!.locomotiveId)
+    return freightWaiting(
+      s,
+      'Zugfahrt nur mit der Übergabelok an der Spitze. Pw zunächst als Rangierfahrt umsetzen.',
+    );
+  if (reverse) {
+    const error = quiet(s, { type: 'reverse', consistId: c.id });
+    if (error) return freightWaiting(s, error);
+  }
   dispatchTraffic(s, c, s.freight!, freightWho(s), edgeId, distance, mode);
 }
+function updateArrivalGoal(c: Consist, edgeId: string, distance: number) {
+  if (
+    c.target === null &&
+    c.journey &&
+    (c.journey.edgeId !== edgeId || c.journey.distance !== distance)
+  ) {
+    delete c.journey;
+    delete c.plan;
+  }
+}
 function enterStation(s: GameState, c: Consist) {
-  dispatch(s, c, 'g4', deliveryStop(s), 'train');
+  const f = s.freight!;
+  const marker = stationArrival(s, c, stationOf(s.network, f.stationId));
+  if (!marker && s.interlockingMode === 'manual') {
+    const approach = stationApproach(s, c);
+    if (approach)
+      return dispatch(s, c, approach.edgeId, approach.distance, 'train');
+  }
+  if (!marker)
+    return freightWaiting(
+      s,
+      s.interlockingMode === 'manual'
+        ? 'Einfahrfahrstraße in den Bahnhof vorbereiten.'
+        : 'Kein freies geeignetes Bahnhofsgleis.',
+    );
+  const { edgeId, distance } = marker.position;
+  updateArrivalGoal(c, edgeId, distance);
+  f.stop = { edgeId, distance };
+  dispatch(s, c, edgeId, distance, 'train');
   if (
     c.target !== null &&
     s.reservations.find((r) => r.consistId === c.id)?.phase === 'active'
-  )
+  ) {
     freightPhase(s, 'arriving');
+  }
 }
 function deliverWagons(s: GameState, c: Consist, p: Front) {
-  if (p.edgeId !== 'g4' || Math.abs(p.distance - deliveryStop(s)) > 0.1) {
+  if (
+    !s.freight!.stop ||
+    p.edgeId !== s.freight!.stop!.edgeId ||
+    Math.abs(p.distance - s.freight!.stop!.distance) > 0.1
+  ) {
     freightWaiting(s, 'Einfahrt wurde angehalten. Fahrweg prüfen.');
     return;
   }
-  quiet(s, { type: 'split', consistId: c.id, after: 1 });
+  if (s.freight!.incomingIds.length) {
+    const error = quiet(s, { type: 'split', consistId: c.id, after: 2 });
+    if (error) return freightWaiting(s, error);
+  }
   recordArrival(s, 'freight', c);
   delete c.train;
   freightPhase(s, 'clearingWest');
@@ -101,17 +166,19 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
 function westClearStop(s: GameState, c: Consist) {
   return stops.clearBeyondSignal(
     s.network,
-    stops.WEST_HEAD_SIGNAL,
+    pwHeadSignal(s.network, s.freight!, 'west'),
     consistLength(s, c),
   );
-}
-function runAroundStop(s: GameState) {
-  return stops.runAroundStop(s.network).distance;
 }
 function atStop(p: Front, edgeId: string, distance: number) {
   return p.edgeId === edgeId && Math.abs(p.distance - distance) < 0.1;
 }
 function clearWestHead(s: GameState, c: Consist, p: Front) {
+  if (!preparePwTurn(s, c))
+    return freightWaiting(
+      s,
+      'Zwei freie Bahnhofsgleise zum Umfahren des Pw benötigt.',
+    );
   const stop = westClearStop(s, c);
   if (atStop(p, stop.edgeId, stop.distance)) {
     quiet(s, { type: 'reverse', consistId: c.id });
@@ -123,20 +190,26 @@ function clearWestHead(s: GameState, c: Consist, p: Front) {
   if (blocked) return freightWaiting(s, BEYOND_SHUNT_LIMIT);
   dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
 }
-function runAround(s: GameState, c: Consist, p: Front) {
-  const stop = runAroundStop(s);
-  if (c.movementMode === 'shunt' && !atStop(p, 'g1', stop))
-    dispatch(s, c, 'g1', stop, 'shunt');
-  else leaveTransfer(s, c, 'train');
+function returnEast(s: GameState, c: Consist) {
+  parkFreightPw(s, c, dispatch);
 }
-function returnEast(s: GameState, c: Consist, p: Front) {
-  if (!atLineEnd(s, p)) {
-    runAround(s, c, p);
-    return;
-  }
-  if (!clearLine(s, c, 'Lok')) return;
+function leaveWithPw(s: GameState, c: Consist, p: Front) {
+  if (!atLineEnd(s, p)) return leaveTransfer(s, c, 'train');
+  if (!clearLine(s, c, 'Lok mit Pw')) return;
+  delete s.freight!.pwTurnPurpose;
+  delete s.freight!.pwTurnTracks;
+  const serviceLength =
+    s.vehicles[s.freight!.locomotiveId].length +
+    freightBaggage().length +
+    COUPLER_GAP;
+  if (
+    !s.freight!.wagons.length &&
+    s.freight!.incomingIds.length &&
+    !hasFreightCollection(s, serviceLength)
+  )
+    return completeVisit(s, s.freight!, c);
   freightPhase(s, 'waiting');
-  c.status = 'Wartet · Lindenau';
+  c.status = 'Wartet mit Pw · Lindenau';
 }
 function outboundTrackBlocked(s: GameState, f: Freight, c: Consist) {
   return occupancy(s).some(
@@ -170,15 +243,27 @@ function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
     quiet(s, { type: 'reverse', consistId: c.id });
   if (c.stopReason === 'occupied' && p.edgeId === f.outboundEdge)
     coupleOutbound(s, f, c);
-  else dispatch(s, c, f.outboundEdge!, 20, 'shunt');
+  else {
+    const outbound = s.consists.find(
+      (other) => other.id === f.outboundConsistId,
+    )!;
+    const target = locate(
+      s.network,
+      outbound.path,
+      outbound.head - consistLength(s, outbound) / 2,
+    );
+    dispatch(s, c, target.edgeId, target.distance, 'shunt');
+  }
 }
 function completeVisit(s: GameState, f: Freight, c: Consist) {
+  delete f.pwTurnTracks;
   freightPhase(s, 'complete');
   delete c.train;
   f.history.push({
     visit: f.visit,
+    wagons: structuredClone(f.wagons),
     incomingIds: [...f.incomingIds],
-    outboundIds: [...f.outboundIds!],
+    outboundIds: [...(f.outboundIds ?? [])],
     departedAt: s.time,
   });
   f.availableAt = s.time + TRAFFIC_TURNAROUND;
@@ -214,13 +299,15 @@ function startInbound(s: GameState, f: Freight, c: Consist) {
 }
 export function advanceFreight(s: GameState, f: Freight, c: Consist) {
   const p = locate(s.network, c.path, c.head);
+  if (f.phase === 'pwLeaving') return leaveWithPw(s, c, p);
+  if (PW_TURN_PHASES.includes(f.phase)) return turnFreightPw(s, c, dispatch);
   if (f.phase === 'arriving' && c.signalWait) freightPhase(s, 'atSignal');
   if (f.phase === 'requested') startInbound(s, f, c);
   else if (f.phase === 'approaching') freightPhase(s, 'atSignal');
   else if (f.phase === 'atSignal') enterStation(s, c);
   else if (f.phase === 'arriving') deliverWagons(s, c, p);
   else if (f.phase === 'clearingWest') clearWestHead(s, c, p);
-  else if (f.phase === 'returnEast') returnEast(s, c, p);
+  else if (f.phase === 'returnEast') returnEast(s, c);
   else if (f.phase === 'collecting') collectTrain(s, f, c, p);
   else if (f.phase === 'departing') depart(s, f, c, p);
 }

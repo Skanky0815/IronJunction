@@ -11,6 +11,34 @@ import { smlGameSetup } from '../../src/review/sml-game-setup';
 import { isSmlVehicle, smlLoad } from '../../src/rendering/sml-vehicle';
 
 describe('Sml-Geometrie und Kartenanschlüsse', () => {
+  it('hält beide Stirnfenster des Bremserhauses frei und verglast sie', () => {
+    const cab = placedSmlParts(true, 'empty').find(
+      (part) => part.id === 'sml:brake-cab',
+    )!;
+    for (const x of [0, 1.03]) {
+      expect(
+        cab.shapes.some(
+          (shape) =>
+            shape.kind === 'surface' &&
+            shape.alpha === 0.18 &&
+            shape.points.every((p) => Math.abs(p.x - x - 0.035) < 1e-8),
+        ),
+      ).toBe(true);
+      expect(
+        cab.shapes.some(
+          (shape) =>
+            shape.kind === 'box' &&
+            shape.from.x <= x + 0.035 &&
+            shape.from.x + shape.size.x >= x + 0.035 &&
+            shape.from.y < 0 &&
+            shape.from.y + shape.size.y > 0 &&
+            shape.from.z < 2.7 &&
+            shape.from.z + shape.size.z > 2.7,
+        ),
+      ).toBe(false);
+    }
+  });
+
   it.each([false, true])(
     'hält den Rahmen unter dem Boden, Bremserhaus %s',
     (cab) => {
@@ -53,8 +81,9 @@ describe('Sml-Geometrie und Kartenanschlüsse', () => {
 
   it('stellt gültige Sml-Wagen ohne Änderung des Grundbestands bereit', () => {
     const s = smlGameSetup();
-    const wagons = Object.values(s.vehicles).filter(isSmlVehicle);
+    const wagons = s.purchases.map((purchase) => s.vehicles[purchase.id]);
     expect(wagons).toHaveLength(3);
+    expect(wagons.every(isSmlVehicle)).toBe(true);
     expect(s.vehicles['wagen-04'].model).toBe('G · Gedeckter Verbandswagen');
     for (const v of wagons) {
       for (const end of [-1, 1] as const) {

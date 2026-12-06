@@ -1,3 +1,4 @@
+import { freightBrakeRule } from './freight-brakes';
 import type {
   Consist,
   GameState,
@@ -75,6 +76,9 @@ function maxSpeed(v: Vehicle) {
 export function vehicleLimit(s: GameState, c: Consist) {
   return Math.min(
     c.movementMode === 'shunt' ? SHUNTING_LIMIT : Infinity,
+    c.movementMode === 'train' && c.id === s.freight?.consistId
+      ? freightBrakeRule(s).speedKmh * KMH
+      : Infinity,
     ...c.vehicleIds.map((id) => maxSpeed(s.vehicles[id])),
   );
 }

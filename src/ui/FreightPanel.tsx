@@ -1,3 +1,4 @@
+import { FreightBrakes } from './freight/FreightBrakes';
 import { ReleaseRoute } from './RouteOperations';
 import type {
   Command,
@@ -119,6 +120,7 @@ function ActiveFreight({
     <>
       <FreightSchedule state={state} f={f} command={command} />
       <FreightStatus state={state} f={f} />
+      <FreightBrakes state={state} />
       {state.interlockingMode === 'manual' && driver && (
         <DriverRoute state={state} driver={driver} command={command} />
       )}
@@ -155,9 +157,10 @@ function RequestFreight({ command }: Pick<PanelProps, 'command'>) {
         Übergabezug {loco} anfordern
       </button>
       <p className="subtle">
-        Übergabe III freihalten. Zum Umsetzen braucht die {loco} die Westzufahrt
-        und Gleis 2. Die T3 kann währenddessen im Lokschuppen warten.
-        Wagenaufträge findest du unter „Aufträge“.
+        Für die Einfahrt ein geeignetes Bahnhofsgleis freihalten, zum Umfahren
+        des Pw zwei weitere Gleise und beide Bahnhofsköpfe. Die T3 kann
+        währenddessen im Lokschuppen warten. Wagenaufträge findest du unter
+        „Aufträge“.
       </p>
     </>
   );
@@ -171,10 +174,11 @@ function FreightIntro({ state }: { state: GameState }) {
       <span className="type-pill">STRECKENDIENST · LINDENAU</span>
       <h2>Übergabe mit {loco}</h2>
       <p className="panel-description">
-        Die Übergabe kommt auf Anforderung aus Lindenau. Sie bringt sechs Wagen
-        auf Übergabe III, beladen für Transporte aus Lindenau oder leer. Deine
-        T3 verteilt die Wagen und stellt den Abholzug zusammen. Hinfahrt und
-        Rückfahrt laufen als eigene Züge mit gerader bzw. ungerader Nummer.
+        Die Übergabe bringt auf Anforderung die für offene Transporte benötigten
+        Wagen sowie gekaufte Fahrzeuge. Die Bremsprüfung bestimmt geeignete
+        Bremsvarianten. Deine T3 verteilt die Wagen und stellt den Abholzug
+        zusammen. Hinfahrt und Rückfahrt laufen als eigene Züge mit gerader bzw.
+        ungerader Nummer.
       </p>
       <p className="subtle">
         {manual

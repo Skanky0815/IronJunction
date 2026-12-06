@@ -48,7 +48,15 @@ it('runs both models in goods services and preserves the cab restrictions', () =
   for (const key of ['ommk', 'otmmk']) {
     expect(dg.some((v) => wagonClass(v.model)?.key === key)).toBe(true);
   }
-  const visiting = Object.values(visitingFleet(createWorld().vehicles, 2));
+  const visiting = Object.values(
+    visitingFleet(
+      [
+        { classKey: 'ommk', brakeCab: false },
+        { classKey: 'otmmk', brakeCab: true },
+      ],
+      2,
+    ),
+  );
   expect(visiting.some((v) => wagonClass(v.model)?.key === 'ommk')).toBe(true);
   expect(visiting.some((v) => wagonClass(v.model)?.key === 'otmmk')).toBe(true);
   const ot = wagonClasses.find((c) => c.key === 'otmmk')!;

@@ -1,0 +1,22 @@
+import type { Vehicle } from '../shared/types';
+import { brakeCabMount, openBrakemanMount } from './brake-cab-interior';
+import { mountedBrakeman } from './brake-cab-personnel';
+import { vehicleEntry } from './vehicle-catalog';
+import type { PlacedPart } from './modular/assembly';
+
+const crews = new Map<string, PlacedPart[]>();
+
+export function vehicleBrakemanParts(v: Vehicle, toward: 1 | -1) {
+  const key = `${v.model}/${v.length}/${v.brakeCab}/${toward}`;
+  let parts = crews.get(key);
+  if (!parts) {
+    const model = vehicleEntry(v)?.parts?.(v) ?? [];
+    const cabin = brakeCabMount(model);
+    const mount = cabin ?? openBrakemanMount(model);
+    const angle = model.find((part) => !part.parent)?.angle ?? 0;
+    parts = mount ? mountedBrakeman(mount, toward, angle, !cabin) : [];
+    if (crews.size >= 64) crews.delete(crews.keys().next().value!);
+    crews.set(key, parts);
+  }
+  return parts;
+}

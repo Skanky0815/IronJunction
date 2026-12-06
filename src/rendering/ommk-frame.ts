@@ -40,10 +40,7 @@ function brakeCab(spec: ReturnType<typeof ommkSpec>) {
         origin: point(
           part.origin.x + 0.57 - (spec.high ? 0.7 : 0),
           part.origin.y,
-          part.origin.z +
-            (part.id.endsWith('hand-brake')
-              ? OMMK.cabAccessShift
-              : -0.45 + (spec.high ? 0.3 : 0)),
+          part.origin.z - 0.45 + (spec.high ? 0.3 : 0),
         ),
         shapes: cabShapes(part, spec.high ? -0.15 : -0.45),
       })),

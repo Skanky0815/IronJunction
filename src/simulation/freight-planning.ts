@@ -1,0 +1,135 @@
+import type {
+  FreightWagonSpec,
+  GameState,
+  TransportOrder,
+} from '../shared/types';
+import { assignWagons, unassigned } from './economy-assign';
+import { MIN_WAGON_LOAD } from './economy-wagons';
+import { EPSILON, stock, storeState } from './economy-state';
+import { industry } from './industries';
+import { finishedWagon } from './finished-vehicles';
+import { cabVariant, wagonClasses, wagonSpec } from './wagon-classes';
+import {
+  rollVariant,
+  variantHash,
+  wagonVariantOptions,
+} from './vehicle-variants';
+import { MAX_FREIGHT_WAGONS } from './freight-fleet';
+import { COUPLER_GAP } from './track';
+
+export type PlannedFreightWagon = {
+  spec: FreightWagonSpec;
+  transportId: string;
+  amount: number;
+  operation: 'load' | 'unload';
+};
+type Planning = {
+  s: GameState;
+  visit: number;
+  length: number;
+  limit: number;
+  wagons: PlannedFreightWagon[];
+};
+type Candidate = { spec: FreightWagonSpec; capacity: number; length: number };
+
+function candidates(p: Planning, t: TransportOrder): Candidate[] {
+  return wagonClasses
+    .filter((c) => finishedWagon(c) && c.goods)
+    .flatMap((c) => {
+      const cargo = c.goods!.find((cargo) => cargo.commodity === t.commodity);
+      if (!cargo) return [];
+      const key = `${p.visit}-${p.wagons.length}-${c.key}`;
+      const variant = rollVariant(wagonVariantOptions(c), key, p.s.seed);
+      const dimensions = wagonSpec(c.model, variant.brakeCab);
+      return Math.max(
+        dimensions.length,
+        cabVariant(c)?.length ?? dimensions.length,
+      ) +
+        COUPLER_GAP +
+        p.length <=
+        p.limit + EPSILON
+        ? [
+            {
+              spec: { classKey: c.key, brakeCab: variant.brakeCab },
+              capacity: Math.min(c.capacity, cargo.amount),
+              length: Math.max(
+                dimensions.length,
+                cabVariant(c)?.length ?? dimensions.length,
+              ),
+            },
+          ]
+        : [];
+    });
+}
+
+function canServe(t: TransportOrder) {
+  const site = industry(t.from).external ? industry(t.to) : industry(t.from);
+  const operation = industry(t.from).external ? 'unload' : 'load';
+  return (
+    !!site.siding &&
+    (!site.loadingFacility ||
+      site.loadingFacility.operations.includes(operation))
+  );
+}
+
+function planTransport(p: Planning, t: TransportOrder) {
+  if (t.cancelled || !canServe(t)) return;
+  let remaining = Math.min(unassigned(t), stock(p.s, t.from, t.commodity));
+  while (
+    remaining >= MIN_WAGON_LOAD - EPSILON &&
+    p.wagons.length < MAX_FREIGHT_WAGONS
+  ) {
+    const eligible = candidates(p, t);
+    if (!eligible.length) return;
+    const roll = variantHash(
+      `${p.visit}-${p.wagons.length}`,
+      p.s.seed,
+      'freight-wagon',
+    );
+    const selected = eligible[Math.floor(roll * eligible.length)];
+    const amount = Math.min(remaining, selected.capacity);
+    p.wagons.push({
+      spec: selected.spec,
+      transportId: t.id,
+      amount,
+      operation: industry(t.from).external ? 'unload' : 'load',
+    });
+    p.length += selected.length + COUPLER_GAP;
+    remaining -= amount;
+    const store = p.s.economy.industries
+      .find((i) => i.id === t.from)!
+      .stores.find((store) => store.commodity === t.commodity)!;
+    store.amount -= amount;
+  }
+}
+
+export function planFreightWagons(
+  s: GameState,
+  visit: number,
+  length: number,
+  limit: number,
+) {
+  const copy = structuredClone(s);
+  assignWagons(copy);
+  reserveAssignedStock(copy);
+  const p: Planning = { s: copy, visit, length, limit, wagons: [] };
+  const incoming = copy.economy.transports.filter(
+    (t) => industry(t.from).external,
+  );
+  const outgoing = copy.economy.transports.filter(
+    (t) => !industry(t.from).external,
+  );
+  for (const t of [...incoming, ...outgoing]) planTransport(p, t);
+  return p.wagons;
+}
+
+function reserveAssignedStock(s: GameState) {
+  for (const t of s.economy.transports) {
+    const store = storeState(s, t.from, t.commodity);
+    if (store)
+      store.amount = Math.max(
+        0,
+        store.amount - Math.max(0, t.assigned - t.loaded),
+      );
+  }
+}

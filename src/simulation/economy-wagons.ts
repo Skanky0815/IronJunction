@@ -79,13 +79,7 @@ export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
     if (from && t.from !== from) continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
-    const order = createWagonOrder(s, v, t, amount);
-    transfer(storeState(s, t.from, t.commodity)!, -amount);
-    t.loaded += amount;
-    v.load = amount;
-    syncCargoVehicle(v, order);
-    chargeCoalPurchase(s, order);
-    return order;
+    return loadNeighbourOrder(s, v, t, amount);
   }
   return null;
 }
@@ -106,4 +100,19 @@ export function deliverToNeighbour(s: GameState, o: CargoOrder) {
 export function departureReady(s: GameState, vehicleId: string) {
   const o = s.orders.find((x) => x.vehicleId === vehicleId);
   return o ? o.phase === 'ready' : s.vehicles[vehicleId].load <= EPSILON;
+}
+
+export function loadNeighbourOrder(
+  s: GameState,
+  v: Vehicle,
+  t: TransportOrder,
+  amount: number,
+) {
+  const order = createWagonOrder(s, v, t, amount);
+  transfer(storeState(s, t.from, t.commodity)!, -amount);
+  t.loaded += amount;
+  v.load = amount;
+  syncCargoVehicle(v, order);
+  chargeCoalPurchase(s, order);
+  return order;
 }

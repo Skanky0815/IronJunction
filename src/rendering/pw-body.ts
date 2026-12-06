@@ -1,3 +1,4 @@
+import { brakeCabGlass } from './brake-cab-interior';
 import { pwSidePlanks, pwEndPlanks } from './pw-wall-planks';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -77,7 +78,7 @@ export function windowShapes(w: PwOpening, side: number): Part['shapes'] {
     z = w.bottom,
     h = w.top - z;
   return [
-    box(w.x, y - side * 0.025 - 0.012, z, w.width, 0.024, h, 0x82928a),
+    ...brakeCabGlass(point(w.x, y - side * 0.025, z), w.width, h, 'y'),
     ...[w.x - 0.04, w.x + w.width].map((x) =>
       box(x, y + side * 0.052 - 0.025, z - 0.04, 0.04, 0.05, h + 0.08, PW.trim),
     ),

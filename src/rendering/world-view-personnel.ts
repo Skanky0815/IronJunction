@@ -1,5 +1,8 @@
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
+import { trainBrakemen } from '../simulation/freight-brakes';
+import { vehicleBrakemanParts } from './vehicle-brakeman';
+import { RAIL_LEVEL } from './track-style';
 import type { Container } from 'pixi.js';
 import { personnelDrawing } from './personnel-drawing';
 import type { FrameDraw } from './world-view-overlays';
@@ -7,7 +10,7 @@ import type { Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { vehiclePoses } from '../simulation/track';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
-import { gpuActive } from './gpu/gpu-routing';
+import { gpuActive, gpuLift } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import type { PlacedPart } from './modular/assembly';
 import { pushedShunter } from './personnel-rules';
@@ -27,10 +30,21 @@ export function drawWorldPersonnel(
     poses = new Map(
       vehiclePositions.filter((p) => !p.offstage).map((p) => [p.id, p]),
     );
-  const visible: string[] = [];
   frame.element.dataset.crewedLocomotives = drawCrews(frame, pool, poses).join(
     ',',
   );
+  frame.element.dataset.shunters = drawShunters(frame, pool, poses).join(',');
+  frame.element.dataset.brakemen = drawBrakemen(frame, pool, poses).join(',');
+  pool.sweep((object) => !!s.vehicles[object.label]);
+}
+
+function drawShunters(
+  frame: FrameDraw,
+  pool: DisplayPool<Container>,
+  poses: Map<string, Pose>,
+) {
+  const s = frame.s,
+    visible: string[] = [];
   for (const c of s.consists) {
     const mark = pushedShunter(s, c),
       v = mark && s.vehicles[mark.vehicleId];
@@ -42,9 +56,28 @@ export function drawWorldPersonnel(
     );
     visible.push(`${c.id}:${v.id}:${mark.end}`);
   }
-  pool.sweep((object) => !!s.vehicles[object.label]);
-  frame.element.dataset.shunters = visible.join(',');
+  return visible;
 }
+
+function drawBrakemen(
+  frame: FrameDraw,
+  pool: DisplayPool<Container>,
+  poses: Map<string, Pose>,
+) {
+  const visible: string[] = [];
+  for (const c of frame.s.consists)
+    for (const { vehicleId: id, toward } of trainBrakemen(frame.s, c)) {
+      const pose = poses.get(id),
+        vehicle = frame.s.vehicles[id];
+      if (!pose || !vehicleBrakemanParts(vehicle, toward).length) continue;
+      placePersonnel(pool, vehicle, pose, `brakeman:${toward}`, () =>
+        vehicleBrakemanParts(vehicle, toward),
+      );
+      visible.push(id);
+    }
+  return visible;
+}
+
 function shunterParts(v: Vehicle, end: 1 | -1) {
   const stand = wagonPersonnelAnchor(v, end);
   return stand ? mountedShunter(stand, end) : [];
@@ -61,7 +94,7 @@ function placePersonnel(
   const object = pool.take(
     `${v.id}:${mode}`,
     `${v.model}:${v.length}:${v.brakeCab}:${angle}`,
-    () => personnelDrawing(parts(), angle, v.id),
+    () => gpuLift(RAIL_LEVEL, () => personnelDrawing(parts(), angle, v.id)),
   );
   object.position.set(pose.x, pose.y);
   if (gpu) turnObject(object, pose.angle);

@@ -44,36 +44,7 @@ export function passengerMoves(
   });
 }
 
-const RUN_AROUND_LENGTH = 20;
-
-export function freightInboundMoves(network: Network) {
-  return cachedMoves(network, 'freight:inbound', () => {
-    const entry = serviceEntry(network, 'freight', 'west'),
-      exit = serviceExit(network, 'freight', 'east');
-    return movesAlong(network, portalStart(entry), [
-      { stop: stops.homeStop(network, entry), stand: true },
-      { stop: stops.deliveryStop(network), stand: true },
-      {
-        stop: stops.clearBeyondSignal(
-          network,
-          stops.WEST_HEAD_SIGNAL,
-          RUN_AROUND_LENGTH,
-        ),
-        stand: true,
-      },
-      { stop: stops.runAroundStop(network), stand: true },
-      { stop: exitGoal(network, exit), stand: false },
-    ]);
-  });
-}
-
-export function freightCollectMoves(network: Network, track: string) {
-  return cachedMoves(network, `freight:collect:${track}`, () => {
-    const entry = serviceEntry(network, 'freight', 'west'),
-      exit = serviceExit(network, 'freight', 'east');
-    return movesAlong(network, portalStart(entry), [
-      { stop: { edgeId: track, distance: 20 }, stand: true },
-      { stop: exitGoal(network, exit), stand: false },
-    ]);
-  });
-}
+export {
+  freightInboundMoves,
+  freightCollectMoves,
+} from './freight-station-moves';

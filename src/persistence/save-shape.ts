@@ -12,10 +12,12 @@ import {
   THROUGH_SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
+import { throughFleet } from '../simulation/through-fleet';
 import {
-  savedThroughFleet,
-  savedVisitingFleet,
-} from './save-v62-freight-fleet';
+  freightBaggage,
+  visitingFleet,
+  freightSpecsAt,
+} from '../simulation/freight-fleet';
 import { offerFor, purchasedVehicle } from '../simulation/procurement';
 
 export type SaveContext = {
@@ -70,6 +72,26 @@ function addLocomotive(
 
 function knownFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
+  knownFreightFleet(knownVehicles, s, base);
+  knownPassengerFleet(knownVehicles, s, base);
+  for (const service of THROUGH_SERVICES) {
+    if (!s[service]) continue;
+    Object.assign(knownVehicles, throughFleet(service));
+    addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
+  }
+  for (const p of Array.isArray(s.purchases) ? s.purchases : [])
+    if (p?.visit !== null && offerFor(p?.model)) {
+      const v = purchasedVehicle(p);
+      knownVehicles[v.id] = v;
+    }
+  return knownVehicles;
+}
+
+function knownFreightFleet(
+  knownVehicles: Record<string, Vehicle>,
+  s: GameState,
+  base: GameState,
+) {
   if (s.freight) {
     if (
       !Number.isInteger(s.freight.visit) ||
@@ -79,21 +101,14 @@ function knownFleet(s: GameState, base: GameState) {
     )
       throw Error('Ungültiger Übergabeumlauf.');
     for (let i = 1; i <= s.freight.visit; i++)
-      Object.assign(knownVehicles, savedVisitingFleet(s, base.vehicles, i));
+      Object.assign(
+        knownVehicles,
+        visitingFleet(freightSpecsAt(s, i), i, s.seed),
+      );
+    const baggage = freightBaggage();
+    knownVehicles[baggage.id] = baggage;
     addLocomotive(knownVehicles, s, base, s.freight, serviceLines.freight);
   }
-  knownPassengerFleet(knownVehicles, s, base);
-  for (const service of THROUGH_SERVICES) {
-    if (!s[service]) continue;
-    Object.assign(knownVehicles, savedThroughFleet(s, service));
-    addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
-  }
-  for (const p of Array.isArray(s.purchases) ? s.purchases : [])
-    if (p?.visit !== null && offerFor(p?.model)) {
-      const v = purchasedVehicle(p);
-      knownVehicles[v.id] = v;
-    }
-  return knownVehicles;
 }
 
 function knownPassengerFleet(

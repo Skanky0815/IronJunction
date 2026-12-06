@@ -115,7 +115,12 @@ describe('Pw: Stirnwände und Abteilwagen-Stirntritte', () => {
     const parts = pwFittings(),
       window = parts.find((p) => p.id === 'pw:end-porthole')!;
     expect(parts.some((p) => p.id === 'pw:front-door')).toBe(false);
-    expect(window.shapes).toEqual(pw3Porthole().shapes);
+    expect(
+      window.shapes.map((shape) => ({ ...shape, alpha: undefined })),
+    ).toEqual(
+      pw3Porthole().shapes.map((shape) => ({ ...shape, alpha: undefined })),
+    );
+    expect(window.shapes.some((shape) => shape.alpha === 0.18)).toBe(true);
     expect(window.origin.z).toBe(3.64);
     for (const end of [-1, 1]) {
       const braces = parts.find(

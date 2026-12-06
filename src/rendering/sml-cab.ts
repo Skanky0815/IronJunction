@@ -1,30 +1,32 @@
+import { brakeCabGlass, brakeCabInterior } from './brake-cab-interior';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { smlPart, SML_CAB_START } from './sml-spec';
 
 export function smlCab() {
   return [
-    smlPart('brake-platform', [
-      box(
-        SML_CAB_START - 0.03,
-        -0.84,
-        1.23,
-        1.13,
-        1.68,
-        0.07,
-        0x776a51,
-        'timber',
-      ),
-    ]),
+    ...smlCabPlatform(),
     smlPart('brake-cab', walls(), point(SML_CAB_START)),
     smlPart('brake-roof', roof(), point(SML_CAB_START)),
     ...[-1, 1].map((side) =>
       smlPart('brake-door:' + side, doorSide(side), point(SML_CAB_START + 0.2)),
     ),
-    ...[-1, 1].map((side) =>
+    smlPart('hand-brake', handBrake(), point(SML_CAB_START + 0.2)),
+    brakeCabInterior(
+      'sml:brake-cab-interior',
+      'sml',
+      point(SML_CAB_START + 0.4, 0, 1.3),
+      0,
+      point(0.17, 0, 0.98),
+    ),
+  ];
+}
+
+export function smlCabPlatform(shelter = false) {
+  return [
+    ...(shelter ? [-1] : [-1, 1]).map((side) =>
       smlPart('brake-access:' + side, access(side), point(SML_CAB_START + 0.2)),
     ),
-    smlPart('hand-brake', handBrake(), point(SML_CAB_START + 0.2)),
   ];
 }
 
@@ -54,25 +56,50 @@ function roofPanel(side: number, x: number, y: number) {
 }
 
 function walls() {
+  return [...[-1, 1].flatMap(sideInfill), ...[0, 1.03].flatMap(endWall)];
+}
+
+function endWall(x: number) {
+  const panel = (y: number, z: number, width: number, height: number) =>
+    box(x, y, z, 0.07, width, height, 0x80503b, 'wagonCabWood');
   return [
-    ...[-1, 1].flatMap(sideInfill),
-    ...[0, 1.03].flatMap((x) => [
-      box(x, -0.66, 1.3, 0.07, 1.32, 1.8, 0x80503b, 'wagonCabWood'),
-      surface(
-        [point(x, -0.66, 3.1), point(x, 0.66, 3.1), point(x, 0, 3.245)],
-        0x80503b,
-        'wagonCabWood',
-      ),
-      surface(
-        [
-          point(x + 0.07, 0.66, 3.1),
-          point(x + 0.07, -0.66, 3.1),
-          point(x + 0.07, 0, 3.245),
-        ],
-        0x80503b,
-        'wagonCabWood',
-      ),
-    ]),
+    panel(-0.66, 1.3, 1.32, 1.12),
+    panel(-0.66, 2.98, 1.32, 0.12),
+    ...[-0.66, 0.26].map((y) => panel(y, 2.42, 0.4, 0.56)),
+    ...brakeCabGlass(point(x + 0.035, -0.26, 2.42), 0.52, 0.56, 'x'),
+    ...endWindowFrame(x),
+    ...endGable(x),
+  ];
+}
+
+function endWindowFrame(x: number) {
+  const face = x < 0.5 ? x - 0.02 : x + 0.065;
+  return [
+    ...[-0.295, 0.26].map((y) =>
+      box(face, y, 2.385, 0.025, 0.035, 0.63, 0x71442f, 'wagonCabWood'),
+    ),
+    ...[2.385, 2.98].map((z) =>
+      box(face, -0.295, z, 0.025, 0.59, 0.035, 0x71442f, 'wagonCabWood'),
+    ),
+  ];
+}
+
+function endGable(x: number) {
+  return [
+    surface(
+      [point(x, -0.66, 3.1), point(x, 0.66, 3.1), point(x, 0, 3.245)],
+      0x80503b,
+      'wagonCabWood',
+    ),
+    surface(
+      [
+        point(x + 0.07, 0.66, 3.1),
+        point(x + 0.07, -0.66, 3.1),
+        point(x + 0.07, 0, 3.245),
+      ],
+      0x80503b,
+      'wagonCabWood',
+    ),
   ];
 }
 
@@ -102,7 +129,7 @@ function doorSide(side: number) {
     ...[2.34, 2.98].map((z) =>
       box(0.065, y - 0.055, z, 0.57, 0.11, 0.08, 0x71442f, 'wagonCabWood'),
     ),
-    box(0.13, y - 0.018, 2.42, 0.44, 0.036, 0.56, 0x9ca99e),
+    ...brakeCabGlass(point(0.13, y, 2.42), 0.44, 0.56, 'y'),
     ...doorHardware(side, y),
   ];
 }

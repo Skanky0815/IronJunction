@@ -1,3 +1,5 @@
+import { brakeCabStudy } from './brake-cab-studies';
+import { brakemanStudyParts } from './personnel-brakeman';
 import { placedSeatedPerson } from './station-seated-model';
 import { seatedBenchStudy, seatedCoachStudy } from './station-seated-scenes';
 import { stationPersonPalette } from './station-people-palette';
@@ -28,6 +30,8 @@ import { box } from './platform-primitives';
 export function personnelStudyParts(variant: string, angle: number) {
   const roles: PersonnelRole[] = ['shunter', 'driver', 'fireman'];
   const parts =
+    brakeCabStudy(variant) ??
+    (variant === 'brakeman-omk' ? brakemanStudyParts() : undefined) ??
     seatedStudy(variant) ??
     stationStudy(variant) ??
     (roles.includes(variant as PersonnelRole)

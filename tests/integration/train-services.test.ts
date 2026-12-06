@@ -37,7 +37,7 @@ describe('Zugleistungen mit zugeordneter Lok', () => {
     const delivered = s.consists.find((c) =>
       c.vehicleIds.includes('zug-wagen-1'),
     )!;
-    expect(delivered.vehicleIds).toHaveLength(6);
+    expect(delivered.vehicleIds).toEqual(s.freight!.incomingIds);
     expect(
       occupancy(s)
         .filter((o) => delivered.vehicleIds.includes(o.vehicleId))

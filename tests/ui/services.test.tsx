@@ -59,7 +59,9 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const game = renderShell();
     openTimetable();
     click('Übergabezug G 8.1 anfordern');
-    expect(Object.keys(game.latest.state.vehicles)).toHaveLength(14);
+    expect(Object.keys(game.latest.state.vehicles)).toHaveLength(
+      9 + game.latest.state.freight!.incomingIds.length,
+    );
     expect(
       screen.queryByRole('button', { name: 'Übergabezug G 8.1 anfordern' }),
     ).toBeNull();

@@ -5,6 +5,7 @@ export function buildLines(): TrackLine[] {
     {
       id: 'east',
       name: 'Strecke Lindenau',
+      freightBraking: { speedKmh: 30, gradientPermille: 0 },
       interlockingId: 'Ai',
       homeSignal: 'N',
       edges: ['east', 'approachEast'],
@@ -12,6 +13,7 @@ export function buildLines(): TrackLine[] {
     {
       id: 'west',
       name: 'Strecke Westhafen',
+      freightBraking: { speedKmh: 30, gradientPermille: 0 },
       interlockingId: 'Fw',
       homeSignal: 'A',
       edges: ['lead'],
@@ -26,6 +28,14 @@ export function lineIssues(network: Network) {
       issues.push(`Strecke ${line.id}: Einfahrsignal fehlt.`);
     if (!network.interlockings.some((box) => box.id === line.interlockingId))
       issues.push(`Strecke ${line.id}: Stellwerk fehlt.`);
+    if (
+      line.freightBraking &&
+      (!Number.isFinite(line.freightBraking.speedKmh) ||
+        line.freightBraking.speedKmh <= 0 ||
+        !Number.isFinite(line.freightBraking.gradientPermille) ||
+        line.freightBraking.gradientPermille < 0)
+    )
+      issues.push(`Strecke ${line.id}: ungültige Bremsanforderungen.`);
     if (!line.edges.length || line.edges.some((id) => !network.edges[id]))
       issues.push(`Strecke ${line.id}: unbekanntes Gleis.`);
   }

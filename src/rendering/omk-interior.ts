@@ -1,7 +1,11 @@
 import type { Box, BoxFace } from './modular/assembly';
 import { box } from './platform-primitives';
+import {
+  WAGON_INNER_GRAY as OMK_INNER_GRAY,
+  wagonInteriorPlank as interiorPlank,
+} from './wagon-interior-style';
 
-export const OMK_INNER_GRAY = 0x929891;
+export { OMK_INNER_GRAY };
 export function omkSidePlanks(x: number, side: number, length: number) {
   const y = side * 1.265 - 0.035;
   return Array.from({ length: 5 }, (_, i) =>
@@ -28,14 +32,6 @@ export function omkEndPlanks(end: number) {
       end > 0 ? 'xMin' : 'xMax',
     ),
   );
-}
-function interiorPlank(shape: Box, inside: BoxFace): Box {
-  return {
-    ...shape,
-    faceStyles: {
-      [inside]: { color: OMK_INNER_GRAY, material: 'wagonInteriorWood' },
-    },
-  };
 }
 export function omkDoorPanel(x: number, side: number): Box {
   return {

@@ -51,7 +51,7 @@ it('führt Personenzug und Übergabe allein über die Portaldaten, auch mit ande
   expect(s.freight!.phase).toBe('waiting');
   expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(1);
   expect([...seen].sort()).toEqual(['portal-east', 'portal-west']);
-  expect(s.consists.find((c) => c.id === 'uebergabe')!.offstage).toBe(
+  expect(s.consists.find((c) => c.id === s.freight!.consistId)!.offstage).toBe(
     'portal-east',
   );
 });

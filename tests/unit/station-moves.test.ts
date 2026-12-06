@@ -30,20 +30,8 @@ const legacy: Record<string, Move[]> = {
     { passes: ['lead', 'west', 'g1'], stand: ['g1'] },
     { passes: TO_EAST, stand: [] },
   ],
-  freightInbound: [
-    { passes: EAST_LINE, stand: ['east'] },
-    { passes: ['east', 'ef', 'de', 'cd2', 'cd', 'g4o', 'g4'], stand: ['g4'] },
-    { passes: ['g4', 'ab2', 'ab', 'west'], stand: ['west'] },
-    { passes: ['west', 'g1'], stand: ['g1'] },
-    { passes: TO_EAST, stand: [] },
-  ],
 };
 for (const track of ['g2', 'g3', 'g4']) {
-  const harp = ['de', 'cd2', 'cd', ...(track === 'g4' ? ['g4o'] : [])];
-  legacy[`collect-${track}`] = [
-    { passes: [...EAST_LINE, 'ef', ...harp, track], stand: [track] },
-    { passes: [track, ...harp, 'ef', ...EAST_LINE], stand: [] },
-  ];
   legacy[`west-${track}`] = [
     { passes: EAST_LINE, stand: ['east'] },
     { passes: [...EAST_HEAD, ...harpEast(track), track], stand: [track] },
@@ -129,5 +117,23 @@ it('lässt nur bisher zu weit gefasste Harfengleise weg', () => {
         if (!moves[key][i].passes.includes(edge))
           dropped.push(`${key}/${i}/${edge}`);
     });
-  expect(dropped.sort()).toEqual(['collect-g2/0/cd', 'collect-g2/1/cd']);
+  expect(dropped).toEqual([]);
+});
+
+it('berücksichtigt den abgestellten Pw während der gesamten Umfahrung im Bahnhof', () => {
+  const selected = {
+    stationId: 'falkenried',
+    stop: { edgeId: 'g4', distance: 100 },
+    pwTurnTracks: { holding: 'g1', bypass: 'g0' },
+  };
+  const inbound = freightInboundMoves(network, selected);
+  expect(inbound).toHaveLength(9);
+  expect(inbound[1].stand).toEqual(['g4']);
+  expect(inbound[5].passes).toContain('g0');
+  for (const move of inbound.slice(3, 8)) expect(move.stand).toContain('g1');
+  expect(inbound.at(-1)!.stand).toEqual([]);
+  const collect = freightCollectMoves(network, 'g3', selected);
+  expect(collect).toHaveLength(8);
+  expect(collect[6].stand).toEqual(['g3']);
+  for (const move of collect.slice(0, 5)) expect(move.stand).toContain('g1');
 });

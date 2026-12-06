@@ -39,7 +39,8 @@ function run(s: GameState, done: () => boolean, seen: { both: boolean }) {
   for (let i = 0; i < 400000 && !done(); i++) {
     tick(s);
     if (i % 20 === 0) noOverlap(s);
-    if (inside(s, 'personenzug') && inside(s, 'uebergabe')) seen.both = true;
+    if (inside(s, 'personenzug') && inside(s, s.freight!.consistId))
+      seen.both = true;
   }
   expect(done(), JSON.stringify([s.passenger, s.freight])).toBe(true);
 }
@@ -90,7 +91,7 @@ describe('parallele Streckendienste ohne Festfahren', () => {
     expect(deadlockRisk(freightInbound, passengerEastAtPlatform)).toBeNull();
   });
 
-  it('lässt die Übergabe neben dem Personenzug auf dem separaten Bahnsteiggleis umsetzen', () => {
+  it('wartet mit dem Umfahren auf die Abfahrt des Personenzugs vom Umfahrgleis', () => {
     const s = clearWest();
     configurePassenger(s, true, 1800);
     requestFreight(s);
@@ -98,9 +99,11 @@ describe('parallele Streckendienste ohne Festfahren', () => {
     const freight = s.consists.find((c) => c.id === 'uebergabe')!;
     expect(entryConflict(s, freight)).toBeNull();
     s.passenger!.dwellRemaining = 100000;
-    runUntil(s, (state) => state.freight!.phase === 'waiting');
+    for (let i = 0; i < 20000; i++) tick(s);
     expect(s.passenger!.phase).toBe('boarding');
-    expect(s.freight!.waitReason).toBe('');
+    expect(s.freight!.phase).not.toBe('waiting');
+    s.passenger!.dwellRemaining = 0;
+    runUntil(s, (state) => state.freight!.phase === 'waiting');
   });
 
   it.each([300, 420, 660])(
@@ -129,7 +132,7 @@ describe('parallele Streckendienste ohne Festfahren', () => {
         seen,
       );
       expect(seen.both).toBe(true);
-      expect(s.freight!.history[0].outboundIds).toHaveLength(6);
+      expect(s.freight!.history[0].outboundIds).toEqual(s.freight!.incomingIds);
       expect(validateSave(structuredClone(s))).toEqual(s);
     },
   );

@@ -1,3 +1,4 @@
+import { stationOf } from './station-arrival';
 import { PLATFORM_TRACK } from './world-platform-loop';
 import type { Network, Portal } from '../shared/types';
 import { homeSignalOf } from './line-blocks';
@@ -31,8 +32,11 @@ export function platformStop(
   return board(network, edgeId, direction);
 }
 
-export function deliveryStop(network: Network) {
-  return board(network, 'g4', -1);
+export function deliveryStop(
+  network: Network,
+  edgeId = stationOf(network).freightTrackIds[0],
+) {
+  return board(network, edgeId, -1);
 }
 
 export const CLEAR_GAP = 5;

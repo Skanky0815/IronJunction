@@ -91,15 +91,16 @@ describe('Beschaffung der Abteilwagen', () => {
   it('keeps unshipped coaches pending without losing or charging them twice', () => {
     const s = richWorld(),
       model = wagonClasses.find((c) => c.key === 'c3')!.model;
-    for (let i = 0; i < 10; i++) applyCommand(s, { type: 'buyVehicle', model });
+    book(s, 'Fracht', 200000, 'Guthaben für überlangen Bestellzug');
+    for (let i = 0; i < 20; i++) applyCommand(s, { type: 'buyVehicle', model });
     applyCommand(s, { type: 'requestFreight' });
     const delivered = s.purchases.filter((p) => p.visit === 1);
     expect(delivered.length).toBeGreaterThan(0);
-    expect(delivered.length).toBeLessThan(10);
+    expect(delivered.length).toBeLessThan(20);
     expect(
       Object.values(s.vehicles).filter((v) => v.id.startsWith('kauf-')),
     ).toHaveLength(delivered.length);
-    expect(s.ledger.totals.Beschaffung).toBe(-187000);
+    expect(s.ledger.totals.Beschaffung).toBe(-374000);
     expect(validateSave(s)).toEqual(s);
   });
 
@@ -127,9 +128,9 @@ describe('Beschaffung der Abteilwagen', () => {
     expect(
       s.consists.filter((c) => c.vehicleIds.includes('kauf-1')),
     ).toHaveLength(1);
-    expect(s.consists.find((c) => c.id === 'lindenau-1')!.vehicleIds).toContain(
-      'kauf-1',
-    );
+    expect(
+      s.consists.find((c) => c.vehicleIds.includes('kauf-1'))!.offstage,
+    ).toBeDefined();
     expect(s.ledger.totals.Beschaffung).toBe(-19800);
   });
 

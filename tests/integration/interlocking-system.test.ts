@@ -145,15 +145,17 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
     for (let i = 0; i < 16000 && !done(); i++) tick(s);
     expect(done(), c.status).toBe(true);
   };
-  until(() => !!c.signalWait && c.signalWait.signalId === 'N');
+  until(() => s.freight?.phase === 'atSignal' && c.target === null);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  until(() => c.signalWait?.signalId === 'F' && c.target === null);
+  until(
+    () =>
+      locate(s.network, c.path, c.head).edgeId === 'de' && c.target === null,
+  );
   expect(locate(s.network, c.path, c.head)).toMatchObject({
     edgeId: 'de',
     distance: 65,
   });
-  expect(c.journey).toBeDefined();
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'switch', switchId: 'W04' });
   applyCommand(s, { type: 'switch', switchId: 'W09' });

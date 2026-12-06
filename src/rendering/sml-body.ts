@@ -1,6 +1,7 @@
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
-import { smlPart, smlDeck } from './sml-spec';
+import { smlPart, smlDeck, smlLength } from './sml-spec';
+import { wagonInteriorPlank } from './wagon-interior-style';
 
 export function smlBody(cab = false) {
   const { rear, front } = smlDeck(cab);
@@ -10,14 +11,14 @@ export function smlBody(cab = false) {
   );
   const ends = [rear + 0.06, front - 0.06];
   return [
-    floor(rear, front),
+    floor(rear, smlLength(cab) / 2 - 0.65),
     ...[-1, 1].flatMap((side) =>
       stakes.map((x, i) => stake(x, side * 1.29, 'side:' + side + ':' + i)),
     ),
     ...ends.flatMap((end) =>
       [-0.67, 0.67].map((y, i) => stake(end, y, 'end:' + end + ':' + i)),
     ),
-    ...ends.map((end) => smlPart('end-wall:' + end, endWall(), point(end))),
+    ...ends.map((end) => smlPart('end-wall:' + end, endWall(end), point(end))),
     sideFittings(stakes),
   ];
 }
@@ -32,15 +33,18 @@ function floor(rear: number, front: number) {
         [-0.875, 1.75],
         [0.875, 0.425],
       ].map(([y, width]) =>
-        box(
-          rear + i * pitch,
-          y,
-          1.23,
-          pitch - 0.006,
-          width,
-          0.065,
-          0x8c8067,
-          'platformWood',
+        wagonInteriorPlank(
+          box(
+            rear + i * pitch,
+            y,
+            1.23,
+            pitch - 0.006,
+            width,
+            0.065,
+            0x8c8067,
+            'platformWood',
+          ),
+          'zMax',
         ),
       ),
     ).flat(),
@@ -73,18 +77,21 @@ function stake(x: number, y: number, id: string) {
     point(x, y),
   );
 }
-function endWall() {
+function endWall(end: number) {
   return [
     ...[0, 1, 2].map((i) =>
-      box(
-        -0.045,
-        -1.29,
-        1.3 + i * 0.13,
-        0.09,
-        2.58,
-        0.124,
-        0x80563f,
-        'wagonWood',
+      wagonInteriorPlank(
+        box(
+          -0.045,
+          -1.29,
+          1.3 + i * 0.13,
+          0.09,
+          2.58,
+          0.124,
+          0x80563f,
+          'wagonWood',
+        ),
+        end < 0 ? 'xMax' : 'xMin',
       ),
     ),
     ...[-1.12, 0, 1.12].map((y) =>

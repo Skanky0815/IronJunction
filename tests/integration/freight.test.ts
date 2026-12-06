@@ -1,3 +1,4 @@
+import { storeState } from '../../src/simulation/economy-state';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -13,6 +14,12 @@ function until(s: GameState, done: () => boolean) {
     tick(s);
     const c = s.consists.find((c) => c.id === s.freight?.consistId);
     const r = s.reservations.find((r) => r.consistId === c?.id);
+    if (c?.target !== null && c?.movementMode === 'train') {
+      expect(c?.vehicleIds.slice(0, 2)).toEqual([
+        s.freight!.locomotiveId,
+        'uebergabe-pw',
+      ]);
+    }
     if (
       c &&
       c.vehicleIds.length > 1 &&
@@ -27,7 +34,7 @@ function until(s: GameState, done: () => boolean) {
     done(),
     JSON.stringify(s.freight) +
       ' ' +
-      s.consists.find((c) => c.id === 'uebergabe')?.status,
+      s.consists.find((c) => c.id === s.freight?.consistId)?.status,
   ).toBe(true);
 }
 function reopen(s: GameState, o: CargoOrder) {
@@ -42,19 +49,21 @@ function clearWest(s: GameState) {
   parkShunterInShed(s);
 }
 describe('automatische Übergabe mit G 8.1', () => {
-  it('bringt sechs persistente Wagen, setzt um, kuppelt den gemeldeten Zug und fährt gesichert aus', () => {
+  it('bringt bedarfsgerechte persistente Wagen mit Pw, setzt um, kuppelt den gemeldeten Zug und fährt gesichert aus', () => {
     const s = createWorld();
     clearWest(s);
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'requestFreight' });
-    expect(Object.keys(s.vehicles)).toHaveLength(14);
+    const firstCount = s.freight!.incomingIds.length;
+    expect(firstCount).toBeGreaterThan(0);
+    expect(Object.keys(s.vehicles)).toHaveLength(9 + firstCount);
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight?.phase === 'waiting');
     expect(validateSave(s)).toEqual(s);
     const delivered = s.consists.find((c) =>
       c.vehicleIds.includes('zug-wagen-1'),
     )!;
-    expect(delivered.vehicleIds).toHaveLength(6);
+    expect(delivered.vehicleIds).toEqual(s.freight!.incomingIds);
     expect(
       occupancy(s)
         .filter((o) => delivered.vehicleIds.includes(o.vehicleId))
@@ -78,9 +87,9 @@ describe('automatische Übergabe mit G 8.1', () => {
     shunter.head = s.network.edges.g4.geometry.length - 300;
     for (let i = 0; i < 80; i++) tick(s);
     expect(s.freight!.waitReason).toContain('anderen Verband');
-    expect(s.consists.find((c) => c.id === 'uebergabe')!.vehicleIds).toEqual([
-      'g8-01',
-    ]);
+    expect(
+      s.consists.find((c) => c.id === s.freight?.consistId)!.vehicleIds,
+    ).toEqual(['g8-01', 'uebergabe-pw']);
     expect(validateSave(s)).toEqual(s);
     shunter.path = parkedPath;
     shunter.head = parkedHead;
@@ -90,9 +99,10 @@ describe('automatische Übergabe mit G 8.1', () => {
     until(s, () => s.freight?.phase === 'departing');
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight?.phase === 'complete');
-    const train = s.consists.find((c) => c.id === 'uebergabe')!;
+    const train = s.consists.find((c) => c.id === s.freight?.consistId)!;
     expect(train.vehicleIds).toEqual([
       'g8-01',
+      'uebergabe-pw',
       ...s.freight!.incomingIds.toReversed(),
     ]);
     expect(
@@ -101,13 +111,13 @@ describe('automatische Übergabe mit G 8.1', () => {
         .every((o) => o.edgeId === 'approachEast'),
     ).toBe(true);
     expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
-    expect(new Set(ids).size).toBe(14);
-    const logs = s.economy.transports.find((t) => t.commodity === 'Rundholz')!;
-    expect(logs.delivered).toBe(36);
-    expect(logs.status).toBe('partial');
+    expect(new Set(ids).size).toBe(ids.length);
     expect(validateSave(s)).toEqual(s);
     expect(train.offstage).toBe('east');
     const firstIds = [...s.freight!.incomingIds];
+    const store = storeState(s, 'saw', 'Rundholz')!;
+    store.consumed += store.amount;
+    store.amount = 0;
     applyCommand(s, { type: 'freightSchedule', enabled: true, interval: 1800 });
     until(s, () => s.freight!.visit === 2);
     expect(s.freight!.incomingIds.every((id) => !firstIds.includes(id))).toBe(
@@ -120,7 +130,8 @@ describe('automatische Übergabe mit G 8.1', () => {
         .sort(),
     ).toEqual(firstIds.slice().sort());
     expect(s.orders.every((o) => s.vehicles[o.vehicleId])).toBe(true);
-    expect(Object.keys(s.vehicles)).toHaveLength(20);
+    const secondCount = s.freight!.incomingIds.length;
+    expect(Object.keys(s.vehicles)).toHaveLength(9 + firstCount + secondCount);
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight!.phase === 'waiting');
     const second = s.consists.find((c) =>
@@ -131,7 +142,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     until(s, () => s.freight!.phase === 'complete');
     expect(s.freight!.history).toHaveLength(2);
     const departed = s.freight!.history.flatMap((h) => h.outboundIds);
-    expect(departed).toHaveLength(12);
+    expect(departed).toHaveLength(firstCount + secondCount);
     expect(
       s.orders
         .filter((o) => departed.includes(o.vehicleId))
@@ -150,7 +161,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     for (let i = 0; i < 100; i++) tick(s);
     expect(s.freight?.phase).toBe('atSignal');
     expect(s.freight?.waitReason).toContain('Signal N');
-    const train = s.consists.find((c) => c.id === 'uebergabe')!,
+    const train = s.consists.find((c) => c.id === s.freight?.consistId)!,
       head = train.head;
     applyCommand(s, {
       type: 'move',

@@ -1,4 +1,5 @@
 import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
+import { drawBrakeCabAnchors } from './asset-lab-brake-cab-anchors';
 import { drawPw4Anchors } from './asset-lab-pw4-anchors';
 import { drawOmmkAnchors } from './asset-lab-ommk-anchors';
 import { drawP8Anchors } from './asset-lab-p8-anchors';
@@ -18,6 +19,7 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 
 const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
+  personnel: drawBrakeCabAnchors,
   expressCoach: drawPwAnchors,
   pwpost: drawPwAnchors,
   pw: drawPwAnchors,

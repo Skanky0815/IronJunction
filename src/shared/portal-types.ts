@@ -16,6 +16,7 @@ export type Portal = {
 };
 
 export type TrackLine = {
+  freightBraking?: { speedKmh: number; gradientPermille: number };
   id: string;
   name: string;
   interlockingId: string;

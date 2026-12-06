@@ -206,7 +206,9 @@ it(
       JSON.stringify({ f: s.freight, p: s.passenger }),
     ).toBe('waiting');
     expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(1);
-    expect(s.consists.find((c) => c.id === 'uebergabe')!.offstage).toBe('east');
+    expect(
+      s.consists.find((c) => c.id === s.freight!.consistId)!.offstage,
+    ).toBe('east');
   },
 );
 it('löst nach der letzten geräumten Weiche während der Fahrt auf und schützt den Restfahrweg bis zum Halt', () => {

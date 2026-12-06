@@ -82,7 +82,10 @@ describe('Wagenkatalog 1880–1920', () => {
       brakeCab: false,
     });
     expect(vehicles['wagen-06']).toMatchObject({ length: 9.6, weight: 10.1 });
-    expect(visitingFleet(vehicles)['zug-wagen-6'].brakeCab).toBe(true);
+    expect(
+      visitingFleet([{ classKey: 'g', brakeCab: true }])['zug-wagen-1']
+        .brakeCab,
+    ).toBe(true);
     const { 'gepaeckwagen-1': post, ...coaches } = passengerFleet(vehicles);
     for (const coach of Object.values(coaches))
       expect(coach).toMatchObject(wagonSpec(coach.model, true));

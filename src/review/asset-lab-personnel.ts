@@ -1,4 +1,13 @@
 import {
+  brakeCabSetup,
+  brakeCabDetail,
+  brakeCabComparison,
+  brakeShelterSetup,
+  brakeCabLabels,
+  brakeCabDefaults,
+  describeBrakeCabs,
+} from './asset-lab-brake-cabs';
+import {
   seatedPeopleSetup,
   seatedPeopleDefaults,
   seatedPeopleLabels,
@@ -29,32 +38,29 @@ import type { LabAsset } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
-  ['personnel', 'station-people', 'seated-people'].includes(
-    new URLSearchParams(location.search).get('setup') ?? '',
-  );
+  [
+    'personnel',
+    'brakeman',
+    'brake-cabs',
+    'station-people',
+    'seated-people',
+  ].includes(new URLSearchParams(location.search).get('setup') ?? '');
 export const personnelZoom = () =>
   Math.min(
     stationPeopleSetup() ? 18 : Infinity,
-    (document.querySelector('#viewport')!.clientWidth - 60) / 30,
-    (document.querySelector('#viewport')!.clientHeight - 55) / 21,
+    (document.querySelector('#viewport')!.clientWidth - 60) /
+      (brakeShelterSetup()
+        ? 36
+        : brakeCabComparison()
+          ? 38
+          : brakeCabSetup() && !brakeCabDetail()
+            ? 52
+            : 30),
+    (document.querySelector('#viewport')!.clientHeight - 55) /
+      (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),
   );
 export function personnelCatalogue(): Record<string, Definition> {
-  const variants = {
-    ...stationPeopleLabels,
-    ...seatedPeopleLabels,
-    shunter: 'A · Rangierer',
-    driver: 'B · Lokführer',
-    fireman: 'C · Heizer',
-    wagon: 'D · Rangierer am G10',
-    'wagon-omk': 'D · Rangierer am Omk',
-    'wagon-sml': 'D · Rangierer am Sml',
-    'wagon-coach': 'D · Rangierer am Abteilwagen',
-    'wagon-pw3': 'D · Rangierer am Pw3',
-    t3: 'E · T3 mit Personal',
-    t11: 'E · T11 mit Personal',
-    cab: 'E · G8.1 mit Personal',
-    'cab-cutaway': 'F · Führerstand · Einblick',
-  };
+  const variants = personnelVariants();
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
       `personnel:${variant}`,
@@ -68,6 +74,12 @@ export function personnelCatalogue(): Record<string, Definition> {
   );
 }
 export function personnelDefaults(): LabAsset[] {
+  if (brakeCabSetup()) return brakeCabDefaults();
+  if (new URLSearchParams(location.search).get('setup') === 'brakeman')
+    return [
+      { id: 'B01', kind: 'personnel:brakeman-omk', x: -3, y: 1, angle: 0.3 },
+      { id: 'S01', kind: 'interlocking', x: 7, y: 0, angle: 0 },
+    ];
   if (seatedPeopleSetup()) return seatedPeopleDefaults();
   if (stationPeopleSetup()) return stationPeopleDefaults();
   return [
@@ -115,6 +127,9 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
 }
 export function describePersonnel() {
   if (!personnelSetup()) return;
+  if (brakeCabSetup()) return describeBrakeCabs();
+  if (new URLSearchParams(location.search).get('setup') === 'brakeman')
+    return describeBrakeman();
   if (seatedPeopleSetup()) return describeSeatedPeople();
   if (stationPeopleSetup()) return describeStationPeople();
   document.querySelector('.toolbar > span')!.textContent =
@@ -157,4 +172,32 @@ function stationBackdrop(view: LabView, variant: string, angle: number) {
     angle,
     transform(point(0, -6), point(), angle),
   );
+}
+
+function describeBrakeman() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'Bremser · offene Omk-Bühne · Baukastenentwurf';
+  document.querySelector('footer')!.textContent =
+    'B01 Bremser am Handrad der offenen Omk-Bühne · S01 Stellwerk als Maßstabsreferenz. Figur und Bühnenanker werden im Übergabezug unverändert verwendet. Zum Prüfen den Wagen drehen und zoomen; der Bremser steht auf der vorhandenen Bühne, nicht auf der Ladung.';
+}
+
+function personnelVariants() {
+  return {
+    ...brakeCabLabels,
+    ...stationPeopleLabels,
+    ...seatedPeopleLabels,
+    shunter: 'A · Rangierer',
+    driver: 'B · Lokführer',
+    fireman: 'C · Heizer',
+    wagon: 'D · Rangierer am G10',
+    'wagon-omk': 'D · Rangierer am Omk',
+    'brakeman-omk': 'D · Bremser auf offener Omk-Bühne',
+    'wagon-sml': 'D · Rangierer am Sml',
+    'wagon-coach': 'D · Rangierer am Abteilwagen',
+    'wagon-pw3': 'D · Rangierer am Pw3',
+    t3: 'E · T3 mit Personal',
+    t11: 'E · T11 mit Personal',
+    cab: 'E · G8.1 mit Personal',
+    'cab-cutaway': 'F · Führerstand · Einblick',
+  };
 }

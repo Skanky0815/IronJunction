@@ -1,3 +1,6 @@
+import { brakeCabInterior } from './brake-cab-interior';
+import { box } from './platform-primitives';
+import { pwPart } from './pw-spec';
 import type { Part } from './modular/assembly';
 import { pwShunterAnchor } from './pw-end-access';
 import { pwTaperBody, pwBodyPoint } from './pw-body-taper';
@@ -21,6 +24,7 @@ export function pwParts(door = 0) {
       ...pwRoofs(),
       ...pwFittings(),
       ...pwLuggage(),
+      ...pwCabInterior(),
     ]),
   ];
 }
@@ -59,4 +63,27 @@ export function pwAnchors() {
       ])
       .concat([['cargo', point(0.1, 0, 1.3)]]),
   );
+}
+
+function pwCabInterior(): Part[] {
+  return [
+    brakeCabInterior(
+      'pw:brake-cab-interior',
+      'pw',
+      point(-2, 0, 1.45),
+      Math.PI,
+    ),
+    pwPart('service-partition', [
+      box(
+        PW.cabEnd - 0.1,
+        -1.25,
+        PW.floor,
+        0.04,
+        2.5,
+        1.95,
+        0x776b53,
+        'wagonInteriorWood',
+      ),
+    ]),
+  ];
 }

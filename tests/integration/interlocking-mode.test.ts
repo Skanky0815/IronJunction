@@ -5,6 +5,8 @@ import { requiredPoints } from '../../src/simulation/interlocking';
 import { locate } from '../../src/simulation/track';
 import { signalAspect } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
+import { stationHalt } from '../../src/simulation/station-arrival';
+import { FREIGHT_BAGGAGE } from '../../src/simulation/freight-fleet';
 
 it('stellt automatisch nur erforderliche Weichen und rollt bei abgewiesener Festlegung alle Stelländerungen zurück', () => {
   const s = createWorld();
@@ -53,22 +55,22 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   expect(signalAspect(s, 'N')).toBe('halt');
   for (let i = 0; i < 100; i++) tick(s);
   expect(s.network.switches.map((sw) => sw.active)).toEqual(originalPoints);
-  expect(driver.plan?.edgeId).toBe('g4');
+  expect(driver.plan).toBeUndefined();
+  const goal = stationHalt(s.network, 'g4', -1);
   expect(s.reservations).toHaveLength(0);
   expect(validateSave(s)).toEqual(s);
   for (const [id, branch] of requiredPoints(
     s,
     driver,
-    driver.plan!.edgeId,
-    driver.plan!.distance,
+    goal.edgeId,
+    goal.distance,
   ))
     if (s.network.switches.find((sw) => sw.id === id)!.active !== branch)
       applyCommand(s, { type: 'switch', switchId: id });
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'N',
-    edgeId: 'g4',
-    distance: 100,
+    ...goal,
   });
   expect(s.preparedRoutes).toHaveLength(1);
   const head = driver.head;
@@ -78,8 +80,9 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   for (let i = 0; i < 100; i++) tick(s);
   expect(driver.head).toBeGreaterThan(head);
   expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([driver.id]);
-  for (let i = 0; i < 30000 && driver.vehicleIds.length !== 1; i++) tick(s);
-  expect(driver.vehicleIds).toEqual(['g8-01']);
+  for (let i = 0; i < 30000 && s.freight!.phase !== 'clearingWest'; i++)
+    tick(s);
+  expect(driver.vehicleIds).toEqual(['g8-01', FREIGHT_BAGGAGE]);
   expect(s.freight!.phase).toBe('clearingWest');
   expect(validateSave(s)).toEqual(s);
 });

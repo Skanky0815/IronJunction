@@ -24,7 +24,14 @@ describe('persistent mixed wagon orientations', () => {
   it('assigns newly created freight and passenger wagons their own direction', () => {
     const state = createWorld();
     const fleet = {
-      ...visitingFleet(state.vehicles, 2, state.seed),
+      ...visitingFleet(
+        [
+          { classKey: 'omk', brakeCab: false },
+          { classKey: 'g', brakeCab: true },
+        ],
+        2,
+        state.seed,
+      ),
       ...passengerFleet(state.vehicles, state.seed),
     };
     for (const vehicle of Object.values(fleet)) {

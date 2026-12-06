@@ -1,10 +1,11 @@
-import { OMK_CAB_STEP } from './omk-grounded-cab';
+import { OMK_CAB_DECK, OMK_CAB_STEP } from './omk-grounded-cab';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { OMK } from './omk-geometry';
 
 export const OMK_ATTACHMENT_LABELS: Record<string, string> = {
+  brakemanStand: 'Bremserstand · offene Bühne',
   tailFrontLeft: 'Schluss vorn links',
   tailFrontRight: 'Schluss vorn rechts',
   tailRearLeft: 'Schluss hinten links',
@@ -15,6 +16,7 @@ export const OMK_ATTACHMENT_LABELS: Record<string, string> = {
 };
 export function omkAttachmentAnchors() {
   return {
+    brakemanStand: point(3.66, 0, OMK_CAB_DECK),
     tailFrontLeft: point(3.31, -1.19, 2.42),
     tailFrontRight: point(3.31, 1.19, 2.42),
     tailRearLeft: point(-3.31, -1.19, 2.42),

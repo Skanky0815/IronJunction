@@ -14,10 +14,11 @@ import {
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { cancelNeighbourSupply } from '../helpers/cargo';
 
-it('fährt auf der Strecke mit vMax, im Bahnhof mit Gleis- und Weichengeschwindigkeit und rangiert höchstens mit 25 km/h', () => {
+it('begrenzt die Übergabe auf 30 km/h und Rangierfahrten auf 25 km/h', () => {
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   cancelNeighbourSupply(s);
+  applyCommand(s, { type: 'buyVehicle', model: 'G · Gedeckter Verbandswagen' });
   applyCommand(s, { type: 'requestFreight' });
   const max: Record<string, number> = {};
   for (let i = 0; i < 40000 && s.freight!.phase !== 'clearingWest'; i++) {
@@ -31,8 +32,8 @@ it('fährt auf der Strecke mit vMax, im Bahnhof mit Gleis- und Weichengeschwindi
         expect(c.speed).toBeLessThanOrEqual(SHUNTING_LIMIT + 1e-9);
     }
   }
-  expect(max['train:approachEast']).toBeGreaterThan(54.5 * KMH);
-  expect(max['train:approachEast']).toBeLessThanOrEqual(55 * KMH + 1e-9);
+  expect(max['train:approachEast']).toBeGreaterThan(29.5 * KMH);
+  expect(max['train:approachEast']).toBeLessThanOrEqual(30 * KMH + 1e-9);
   expect(max['train:g4']).toBeLessThanOrEqual(40 * KMH + 1e-9);
 });
 

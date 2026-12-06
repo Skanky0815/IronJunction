@@ -4,6 +4,7 @@ import type {
   FreightTraffic,
   GameState,
 } from '../../shared/types';
+import { FREIGHT_BAGGAGE } from '../../simulation/freight-fleet';
 import { readyReason } from '../../simulation/freight';
 import { occupancy } from '../../simulation/track';
 
@@ -21,11 +22,17 @@ export function IncomingWagons({
       <div className="section-title">
         GEBRACHTE WAGEN<span>{f.incomingIds.length}</span>
       </div>
+      <p className="subtle">
+        Pw direkt hinter der Lok · gehört zum Streckendienst.
+      </p>
+      {!f.incomingIds.length && (
+        <p className="subtle">Reine Abholung · keine Wagen zur Zustellung.</p>
+      )}
       <ul className="freight-wagons">
         {f.incomingIds.map((id) => (
           <li key={id}>
             <b>{state.vehicles[id].number}</b>
-            <span>{state.vehicles[id].destination}</span>
+            <span>{state.vehicles[id].destination ?? 'Fahrzeuglieferung'}</span>
           </li>
         ))}
       </ul>
@@ -73,6 +80,7 @@ export function ReadyTrainCandidates({
   const candidates = state.consists.filter(
     (c) =>
       !c.offstage &&
+      !c.vehicleIds.includes(FREIGHT_BAGGAGE) &&
       c.vehicleIds.every((id) => state.vehicles[id].kind === 'wagon'),
   );
   return (

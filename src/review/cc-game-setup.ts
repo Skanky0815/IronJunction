@@ -6,6 +6,7 @@ import { book } from '../simulation/ledger';
 import { deliverPurchases } from '../simulation/procurement';
 import { platformStop } from '../simulation/station-stops';
 import { validateSave } from '../persistence/save';
+import { FREIGHT_BAGGAGE } from '../simulation/freight-fleet';
 export function ccGameSetup(curve = false, keys?: string[]) {
   const s = createWorld();
   const ids = comparisonWagons(s, curve, keys);
@@ -57,13 +58,13 @@ function previewTrain(s: GameState, ids: string[], curve: boolean) {
       ...train,
       id: 'cc-vergleich-reserve',
       vehicleIds: train.vehicleIds.filter(
-        (id) => id !== s.freight!.locomotiveId,
+        (id) => id !== s.freight!.locomotiveId && id !== FREIGHT_BAGGAGE,
       ),
       path: [{ edgeId: 'g4', direction: 1 }],
       head: 300,
       offstage: undefined,
     });
-    train.vehicleIds = [s.freight!.locomotiveId, ...ids];
+    train.vehicleIds = [s.freight!.locomotiveId, FREIGHT_BAGGAGE, ...ids];
     delete train.offstage;
     s.vehicles[ids[0]].facing = -1;
   } else train.vehicleIds = ['lok-01', ...ids];

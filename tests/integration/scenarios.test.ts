@@ -38,7 +38,9 @@ describe('Playwright-Ausgangsszenarien', () => {
     expect(s.interlockingMode).toBe('automatic');
     expect(s.freight?.phase).toBe('atSignal');
     expect(s.freight?.waitReason).toContain('Signal N');
-    expect(Object.keys(s.vehicles)).toHaveLength(14);
+    expect(Object.keys(s.vehicles)).toHaveLength(
+      9 + s.freight!.incomingIds.length,
+    );
     const train = s.consists.find((c) => c.vehicleIds.includes('g8-01'))!;
     expect(train.movementMode).toBe('train');
     expect(validateSave(structuredClone(s))).toEqual(s);

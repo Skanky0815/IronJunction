@@ -312,7 +312,9 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
     applyCommand(s, { type: 'requestFreight' });
-    expect(Object.keys(s.vehicles)).toHaveLength(14);
+    expect(Object.keys(s.vehicles)).toHaveLength(
+      9 + s.freight!.incomingIds.length,
+    );
     until(s, () => !!s.freight?.waitReason.includes('Signal N'));
     expect(s.freight!.phase).toBe('atSignal');
     const train = s.consists.find((c) => c.id === 'uebergabe')!;
@@ -341,7 +343,7 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     const s = createWorld();
     expect(s.interlockingMode).toBe('manual');
     applyCommand(s, { type: 'requestFreight' });
-    until(s, () => !!s.freight?.waitReason.includes('Fahrweg'));
+    until(s, () => !!s.freight?.waitReason.includes('Bahnhof'));
     expect(s.freight!.phase).toBe('atSignal');
     const train = s.consists.find((c) => c.id === 'uebergabe')!;
     expect(switchState(s, 'W04')).toBe('g1e');

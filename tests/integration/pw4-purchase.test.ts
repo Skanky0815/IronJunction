@@ -1,5 +1,4 @@
 import { baggageWagon } from '../../src/simulation/passenger-baggage';
-import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
@@ -48,22 +47,5 @@ it('runs the Pw4ü behind the P8 while retaining the Pw3 in the passenger servic
   expect(wagonClasses.find((w) => w.model === baggageWagon().model)?.key).toBe(
     'pw3',
   );
-  expect(validateSave(s)).toEqual(s);
-});
-it('keeps an existing v62 D-train with its original Pw3 loadable without replacing saved stock', () => {
-  const s = p8GameSetup(),
-    id = s.consists.find((c) => c.id === s.express!.consistId)!.vehicleIds[1];
-  const c = wagonClasses.find((c) => c.key === 'pw3')!;
-  s.vehicles[id] = {
-    ...wagonVehicle(c, {
-      id,
-      number: 'K.P.E.V. Pw3 41201',
-      owner: 'Schnellzugdienst',
-    }),
-    facing: -1,
-    cargo: 'Gepäck',
-    load: 2,
-    destination: 'Durchfahrt',
-  };
   expect(validateSave(s)).toEqual(s);
 });

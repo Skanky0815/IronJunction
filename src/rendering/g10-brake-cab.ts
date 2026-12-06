@@ -1,3 +1,4 @@
+import { brakeCabGlass, brakeCabInterior } from './brake-cab-interior';
 import { g10CabAccess } from './g10-cab-access';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -22,6 +23,7 @@ function cabParts() {
       ...[3.07, 4.19].map(cabGable),
     ]),
     wagonPart('brake-cab-roof', cabRoof()),
+    brakeCabInterior('g10:brake-cab-interior', 'g10', point(3.6, 0, 2.22)),
   ];
 }
 function cabSide(side: number) {
@@ -32,7 +34,7 @@ function cabSide(side: number) {
     ...[3.08, 3.91].map((x) =>
       box(x, y, 3.45, 0.25, 0.08, 0.57, 0x86523e, 'wagonCabWood'),
     ),
-    box(3.33, y + 0.02, 3.46, 0.58, 0.04, 0.55, 0x54605a),
+    ...brakeCabGlass(point(3.33, side * 0.66, 3.46), 0.58, 0.55, 'y'),
     ...doorDetails(side),
     ...[3.29, 3.88].map((x) =>
       box(x, y + side * 0.04, 3.42, 0.04, 0.04, 0.64, 0x4b4734),
@@ -47,7 +49,7 @@ function cabEnd(x: number) {
     ...[-0.66, 0.28].map((y) =>
       box(x, y, 3.35, 0.06, 0.38, 0.59, 0x86523e, 'wagonCabWood'),
     ),
-    box(x + 0.015, -0.26, 3.38, 0.03, 0.52, 0.53, 0x394b48),
+    ...brakeCabGlass(point(x + 0.03, -0.26, 3.38), 0.52, 0.53, 'x'),
     ...[-0.29, 0.26].map((y) =>
       box(frame, y, 3.35, 0.045, 0.035, 0.59, 0x734937),
     ),

@@ -1,3 +1,4 @@
+import { brakeCabGlass } from './brake-cab-interior';
 import { pw3SideHandrails } from './pw3-details';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -17,18 +18,9 @@ export function pwFittings() {
 }
 function bulkhead() {
   return [
-    box(
-      PW.cabEnd - 0.045,
-      -1.35,
-      3.25,
-      0.09,
-      2.7,
-      0.57,
-      PW.paint,
-      'coachPaint',
-    ),
+    ...bulkheadPanels(),
     ...[-0.8, 0.25].flatMap((y) => [
-      box(PW.cabEnd + 0.052, y, 3.55, 0.018, 0.55, 0.19, 0x263e39),
+      ...brakeCabGlass(point(PW.cabEnd, y, 3.55), 0.55, 0.19, 'x'),
       ...[y - 0.025, y + 0.55].map((at) =>
         box(PW.cabEnd + 0.06, at, 3.52, 0.035, 0.025, 0.25, PW.trim),
       ),
@@ -47,7 +39,12 @@ function observationWindow() {
     ...shared,
     id: 'pw:end-porthole',
     parent: 'pw',
-    origin: point(-PW.end - 0.1, -0.8, 3.64),
+    origin: point(-PW.end - 0.043, -0.8, 3.64),
+    shapes: shared.shapes.map((shape) =>
+      shape.kind === 'surface'
+        ? { ...shape, alpha: shape.color === 0x728c92 ? 0.18 : 0.35 }
+        : shape,
+    ),
   };
 }
 function endBracing(end: number) {
@@ -113,5 +110,19 @@ function flue() {
   return [
     tube(point(-0.4, 0.5, 3.5), point(-0.4, 0.5, 3.87), 0.047, PW.iron),
     tube(point(-0.4, 0.5, 3.85), point(-0.4, 0.5, 3.91), 0.085, 0x4e5148),
+  ];
+}
+
+function bulkheadPanels() {
+  const panel = (y: number, width: number, z: number, height: number) =>
+    box(PW.cabEnd - 0.045, y, z, 0.09, width, height, PW.paint, 'coachPaint');
+  return [
+    ...[
+      [-1.35, 0.55],
+      [-0.25, 0.5],
+      [0.8, 0.55],
+    ].map(([y, width]) => panel(y, width, 3.25, 0.57)),
+    panel(-0.8, 1.6, 3.25, 0.3),
+    panel(-0.8, 1.6, 3.74, 0.08),
   ];
 }

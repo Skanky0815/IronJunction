@@ -4,14 +4,21 @@ import type { Part } from './modular/assembly';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { smlFrame } from './sml-frame';
 import { smlBody } from './sml-body';
-import { smlCab } from './sml-cab';
+import { smlCab, smlCabPlatform } from './sml-cab';
+import { brakeShelter } from './brake-shelter';
+import type { BrakeCabStyle } from './brake-shelter';
+import { SML_CAB_START } from './sml-spec';
 import { smlCargo } from './sml-cargo';
 
 import type { SmlLoad } from './sml-spec';
 export { smlPart, smlLength } from './sml-spec';
 export type { SmlLoad } from './sml-spec';
 
-export function smlParts(cab: boolean, load: SmlLoad = 'empty'): Part[] {
+export function smlParts(
+  cab: boolean,
+  load: SmlLoad = 'empty',
+  style: BrakeCabStyle = 'closed',
+): Part[] {
   return [
     smlRoot(cab),
     ...smlFrame(cab),
@@ -21,17 +28,22 @@ export function smlParts(cab: boolean, load: SmlLoad = 'empty'): Part[] {
       parent: 'sml',
     })),
     ...smlBody(cab),
-    ...(cab ? smlCab() : []),
+    ...(cab ? (style === 'shelter' ? smlShelterParts() : smlCab()) : []),
     ...smlCargo(load),
     ...smlTailSockets(cab),
   ];
 }
 
-export function placedSmlParts(cab: boolean, load: SmlLoad, angle = 0) {
+export function placedSmlParts(
+  cab: boolean,
+  load: SmlLoad,
+  angle = 0,
+  style: BrakeCabStyle = 'closed',
+) {
   return placeAssembly(
     {
       id: 'sml',
-      parts: smlParts(cab, load),
+      parts: smlParts(cab, load, style),
     },
     {},
   ).map((p) => ({
@@ -39,6 +51,17 @@ export function placedSmlParts(cab: boolean, load: SmlLoad, angle = 0) {
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
+}
+
+function smlShelterParts() {
+  return [
+    ...smlCabPlatform(true),
+    ...brakeShelter({
+      wagon: 'sml',
+      origin: point(SML_CAB_START, 0, 1.3),
+      length: 1.1,
+    }),
+  ];
 }
 
 function smlRoot(cab: boolean): Part {

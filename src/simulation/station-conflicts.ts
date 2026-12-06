@@ -1,3 +1,5 @@
+import { stationArrival, stationOf } from './station-arrival';
+import { PW_DETACHED_PHASES } from './freight-pw';
 import { passengerTrack } from './passenger-crossings';
 import type { Consist, GameState, ThroughServiceId } from '../shared/types';
 import { occupancy } from './track';
@@ -47,36 +49,71 @@ function passengerItinerary(s: GameState, c: Consist): Itinerary {
   };
 }
 
-function freightInboundIndex(
-  toEast: string[],
-  phase: string,
-  current: string[],
-) {
-  if (['scheduled', 'requested', 'approaching'].includes(phase)) return 0;
-  if (['atSignal', 'arriving'].includes(phase)) return 1;
-  if (phase === 'clearingWest') return 2;
-  if (current.includes('west')) return 3;
-  return current.some((edge) => toEast.includes(edge)) ? 4 : 3;
+const freightInboundIndex: Record<string, number> = {
+  scheduled: 0,
+  requested: 0,
+  approaching: 0,
+  atSignal: 1,
+  arriving: 1,
+  clearingWest: 2,
+  returnEast: 3,
+  pwClearingWest: 4,
+  pwBypass: 5,
+  pwClearingEast: 6,
+  pwCoupling: 7,
+  pwLeaving: 8,
+};
+const freightCollectIndex: Record<string, number> = {
+  pwArriving: 0,
+  pwClearingWest: 1,
+  pwBypass: 2,
+  pwClearingEast: 3,
+  pwCoupling: 4,
+  pwReturnForPickup: 5,
+  collecting: 6,
+  departing: 7,
+};
+
+function freightRoute(s: GameState, c: Consist) {
+  const f = s.freight!;
+  const station = stationOf(s.network, f.stationId);
+  const marker = f.stop ? undefined : stationArrival(s, c, station);
+  const route = {
+    ...f,
+    stop:
+      f.stop ??
+      (marker && {
+        edgeId: marker.position.edgeId,
+        distance: marker.position.distance,
+      }),
+  };
+  const collecting =
+    f.pwTurnPurpose === 'collecting' ||
+    ['collecting', 'departing'].includes(f.phase);
+  const moves = collecting
+    ? freightCollectMoves(
+        s.network,
+        f.outboundEdge ?? station.freightTrackIds[0],
+        route,
+      )
+    : freightInboundMoves(s.network, route);
+  const index = collecting
+    ? c.offstage
+      ? 0
+      : freightCollectIndex[f.phase]
+    : freightInboundIndex[f.phase];
+  return { moves, index };
 }
 
 function freightItinerary(s: GameState, c: Consist): Itinerary | null {
   const f = s.freight!;
-  const current = standing(s, c);
-  if (['collecting', 'departing'].includes(f.phase))
-    return {
-      moves: freightCollectMoves(s.network, f.outboundEdge ?? 'g4'),
-      index: f.phase === 'collecting' ? 0 : 1,
-      current,
-    };
   if (['waiting', 'complete'].includes(f.phase)) return null;
+  const held = PW_DETACHED_PHASES.includes(f.phase)
+    ? [f.pwTurnTracks!.holding]
+    : [];
   return {
-    moves: freightInboundMoves(s.network),
-    index: freightInboundIndex(
-      freightInboundMoves(s.network).at(-1)!.passes,
-      f.phase,
-      current,
-    ),
-    current,
+    ...freightRoute(s, c),
+    current: [...new Set([...standing(s, c), ...held])],
   };
 }
 

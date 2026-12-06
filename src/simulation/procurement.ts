@@ -167,10 +167,11 @@ export function deliverPurchases(
   visit: number,
   trainLength: number,
   limit: number,
+  count = Infinity,
 ) {
   const delivered: string[] = [];
   let length = trainLength;
-  for (const p of pendingPurchases(s)) {
+  for (const p of pendingPurchases(s).slice(0, count)) {
     const v = purchasedVehicle(p);
     if (
       length + COUPLER_GAP + v.length >

@@ -108,8 +108,7 @@ function serviceHandlers(): Pick<
         newAssignment(s, 'passenger', c.locomotiveModel),
       ),
     throughSchedule,
-    requestFreight: (s, c) =>
-      requestFreight(s, newAssignment(s, 'freight', c.locomotiveModel)),
+    requestFreight: requestFreightCommand,
     assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
     givePrecedence: (s, c) => givePrecedence(s, c.service),
     stampTrain: (s, c) => stampTrain(s, c.service, c.number),
@@ -218,4 +217,15 @@ export function dispatchCommand(
   )[command.type];
   if (handler) handler(s, command, context);
   else runConsistCommand(s, command as ConsistCommand, context);
+}
+
+function requestFreightCommand(
+  s: GameState,
+  c: Extract<Command, { type: 'requestFreight' }>,
+) {
+  requestFreight(
+    s,
+    newAssignment(s, 'freight', c.locomotiveModel),
+    c.stationId,
+  );
 }

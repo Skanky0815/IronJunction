@@ -102,6 +102,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   g10: 38_500,
   omk: 31_500,
   ommk: 41_000,
+  pw: 44_000,
   pw3: 44_000,
   pw4: 44_000,
   pwpost: 38_500,

@@ -4,6 +4,7 @@ import {
   hrmzCabSetup,
   hrmzCabDefaults,
 } from './asset-lab-hrmz';
+import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail, p8Comparisons } from './asset-lab-p8';
@@ -186,6 +187,7 @@ const KEY =
   (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
+  (brakeCabSetup() ? brakeCabStorageKey() : null) ??
   (personnelSetup() ? 'ironjunction.assetLab.personnel.v2' : null) ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??

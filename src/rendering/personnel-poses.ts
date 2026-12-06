@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
-export type PersonnelRole = 'shunter' | 'driver' | 'fireman';
+export type PersonnelRole = 'shunter' | 'driver' | 'fireman' | 'brakeman';
 export type PersonnelPose = {
   hip: Vec3;
   shoulder: Vec3;
@@ -11,6 +11,7 @@ export type PersonnelPose = {
   hands: [Vec3, Vec3];
 };
 export function personnelPose(role: PersonnelRole): PersonnelPose {
+  if (role === 'brakeman') return brakemanPose();
   if (role === 'shunter') return shunterPose();
   if (role === 'fireman') return firemanPose();
   return {
@@ -43,5 +44,17 @@ function firemanPose(): PersonnelPose {
     knees: [point(-0.08, -0.12, 0.45), point(0.27, 0.15, 0.43)],
     elbows: [point(0.1, -0.12, 1.09), point(0.6, 0.4, 1.06)],
     hands: [point(0.338, 0.2475, 1.0195), point(0.753, 0.4575, 0.7815)],
+  };
+}
+
+export function brakemanPose(): PersonnelPose {
+  return {
+    hip: point(0, 0, 0.88),
+    shoulder: point(0.06, 0, 1.37),
+    head: point(0.13, 0, 1.62),
+    feet: [point(-0.08, -0.13), point(0.08, 0.13)],
+    knees: [point(-0.04, -0.13, 0.47), point(0.08, 0.13, 0.47)],
+    elbows: [point(0.18, -0.25, 1.03), point(0.18, 0.25, 1.03)],
+    hands: [point(0.36, -0.14, 0.895), point(0.36, 0.14, 0.895)],
   };
 }

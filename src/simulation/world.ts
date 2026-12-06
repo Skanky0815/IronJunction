@@ -10,6 +10,7 @@ import { buildStopMarkers } from './world-stop-markers';
 import { buildPortals } from './world-portals';
 import { portalIssues } from './portals';
 import { buildLines, lineIssues } from './world-lines';
+import { buildStations } from './world-stations';
 import { initialFleet } from './world-fleet';
 
 export { passengerFleet, visitingFleet } from './world-fleet';
@@ -33,6 +34,7 @@ function createNetwork(): Network {
   network.stopMarkers = buildStopMarkers(network);
   network.lines = buildLines();
   network.portals = buildPortals(network);
+  network.stations = buildStations();
   const linked = [
     ...lineIssues(network),
     ...portalIssues(
@@ -137,7 +139,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 62,
+    version: 64,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

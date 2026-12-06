@@ -1,3 +1,4 @@
+import { brakeCabGlass, brakeCabInterior } from './brake-cab-interior';
 import { omkBrakeCover, omkCabLowerEnd } from './omk-brake-cover';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -12,6 +13,11 @@ export function omkBrakePlatform(cab: boolean) {
           omkPart('brake-cab', cabin()),
           omkBrakeCover(),
           omkPart('brake-cab-roof', roof()),
+          brakeCabInterior(
+            'omk:brake-cab-interior',
+            'omk',
+            point(3.66, 0, 1.755),
+          ),
         ]
       : []),
   ];
@@ -122,7 +128,7 @@ function cabinSide(side: number) {
     ...[3.29, 3.91].map((x) =>
       box(x, y, 2.85, 0.17, 0.06, 0.6, 0x925c45, 'wagonCabWood'),
     ),
-    box(3.46, y + 0.015, 2.85, 0.45, 0.03, 0.6, 0x293d39),
+    ...brakeCabGlass(point(3.46, side * 0.58, 2.85), 0.45, 0.6, 'y'),
     ...[2.85, 3.425].map((z) =>
       box(3.44, side * 0.615 - 0.0125, z, 0.49, 0.025, 0.025, 0x6e4532),
     ),
@@ -145,7 +151,7 @@ function cabinEnd(x: number) {
     ...[-0.58, 0.23].map((y) =>
       box(x, y, 2.87, 0.055, 0.35, 0.58, 0x925c45, 'wagonCabWood'),
     ),
-    box(x + 0.015, -0.23, 2.87, 0.025, 0.46, 0.58, 0x293d39),
+    ...brakeCabGlass(point(x + 0.025, -0.23, 2.87), 0.46, 0.58, 'x'),
     box(x - 0.01, -0.25, 3.13, 0.075, 0.5, 0.035, 0x6e4532),
   ];
 }

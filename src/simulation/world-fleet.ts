@@ -2,7 +2,6 @@ import { MAINTENANCE } from './maintenance';
 import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
-import { wagonVehicle } from './wagon-vehicles';
 import { wagonSpec } from './wagon-classes';
 import { PASSENGER_BAGGAGE, baggageWagon } from './passenger-baggage';
 import { STANDARD_LIVERY } from './vehicle-variants';
@@ -88,51 +87,7 @@ export function initialFleet(): Record<string, Vehicle> {
   return vehicles;
 }
 
-function visitingWagon(
-  base: Record<string, Vehicle>,
-  i: number,
-  visit: number,
-  seed: number,
-): Vehicle {
-  const id = visit === 1 ? `zug-wagen-${i}` : `zug-${visit}-wagen-${i}`;
-  return {
-    ...visitingBase(base, i, id, visit),
-    id,
-    facing: initialWagonFacing(id, seed),
-    load: 0,
-    cargo: 'Leer',
-    orderId: null,
-    owner: 'Streckendienst Lindenau',
-    destination: i <= 3 ? 'Schotterwerk' : 'Sägewerk',
-  };
-}
-
-function visitingBase(
-  base: Record<string, Vehicle>,
-  i: number,
-  id: string,
-  visit: number,
-): Vehicle {
-  const key = visit % 2 ? null : i === 2 ? 'ommk' : i === 3 ? 'otmmk' : null;
-  const c = key ? wagonClasses.find((c) => c.key === key)! : null;
-  const number = `K.P.E.V. ${c?.mark ?? (i <= 3 ? 'Om' : 'G')} ${52100 + (visit - 1) * 6 + i}`;
-  return c
-    ? wagonVehicle(c, { id, number, owner: 'Streckendienst Lindenau' })
-    : { ...base[`wagen-0${i}`], number };
-}
-
-export function visitingFleet(
-  base: Record<string, Vehicle>,
-  visit = 1,
-  seed = DEFAULT_SEED,
-): Record<string, Vehicle> {
-  const fleet: Record<string, Vehicle> = {};
-  for (let i = 1; i <= 6; i++) {
-    const wagon = visitingWagon(base, i, visit, seed);
-    fleet[wagon.id] = wagon;
-  }
-  return fleet;
-}
+export { visitingFleet } from './freight-fleet';
 
 function coachClass(i: number) {
   const key = i === 1 ? 'b3' : i === 3 ? 'd3' : 'c3';

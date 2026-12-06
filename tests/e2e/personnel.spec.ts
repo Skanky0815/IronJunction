@@ -60,3 +60,21 @@ test('passengers occupy station benches and coaches in the game world', async ({
   await expect(map).toHaveAttribute('data-coach-passengers', String(seated));
   await expect(map.locator('canvas')).toBeVisible();
 });
+
+test('train hand-brake crews are wired to production models and survive camera rotation', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await openTestLevel(page, 'zug-bremser');
+  const map = page.getByTestId('world-map');
+  const expected =
+    'uebergabe-pw,bremser-g-haus,bremser-omk-haus,bremser-ommk-haus,bremser-otmmk-haus,bremser-smlru-haus,bremser-omk';
+  await expect(map).toHaveAttribute('data-brakemen', expected);
+  await page
+    .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
+    .click();
+  await expect(map).toHaveAttribute('data-brakemen', expected);
+  await expect(map.locator('canvas')).toBeVisible();
+  expect(errors).toEqual([]);
+});

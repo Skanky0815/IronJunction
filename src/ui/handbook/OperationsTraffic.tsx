@@ -60,26 +60,40 @@ export function TransferSection() {
     <Section title="Übergabe aus Lindenau">
       <ol>
         <li>
-          <b>Fahrplan → Übergabe</b> anfordern. Die Übergabelok bringt sechs
-          Wagen (und gekaufte Fahrzeuge) und hält vor dem Einfahrsignal N.
+          <b>Fahrplan → Übergabe</b> anfordern. Die Übergabelok bringt nur für
+          offene Aufträge benötigte Wagen sowie gekaufte Fahrzeuge. Beladene
+          Wagen setzen verfügbare Ware voraus. Ohne Bedarf, Kauf oder
+          abholbereiten Zug bleibt sie in Lindenau.
         </li>
         <li>
-          Nach gesicherter Einfahrt stellt sie die Wagen auf Übergabe III ab,
-          setzt über den Westkopf und Gleis 2 um und fährt über P2 wieder aus.
+          Automatisch wählt sie ein freies geeignetes Bahnhofsgleis; manuell
+          folgt sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem
+          Abstellen umfährt sie ihren Pw über zwei freie Bahnhofsgleise. Gleise
+          und Bahnhofsköpfe freihalten; hinter Ra 10 ist eine Rangierfreigabe
+          nötig. Danach zieht sie den Pw nach Lindenau.
         </li>
         <li>
           Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
-          Wagen allein auf Gleis 3–5 ab (mindestens 90 m von den Gleisenden,
-          höchstens 200 m mit Lok), kuppelst die Rangierlok ab und meldest ihn
-          auf der Übergabeseite <b>zur Abholung</b>.
+          Wagen allein auf einem Bahnhofsgleis ab (mindestens 90 m von den
+          Gleisenden, höchstens 200 m mit Lok und Pw), kuppelst die Rangierlok
+          ab und meldest ihn auf der Übergabeseite <b>zur Abholung</b>.
         </li>
-        <li>
-          Die Übergabelok kuppelt, wechselt die Richtung und zieht den Zug nach
-          Lindenau. Die Ladung wird dort gebucht und bezahlt.
-        </li>
+        <TransferPickupItem />
       </ol>
+      <TransferBrakeText />
       <OwnTransferText />
     </Section>
+  );
+}
+
+function TransferPickupItem() {
+  return (
+    <li>
+      Bei einer reinen Abholung meldest du den Zug direkt nach der Anforderung.
+      Die Übergabelok setzt ihren Pw vor dem Ankuppeln erneut um und zieht den
+      Zug mit dem Pw direkt hinter der Lok nach Lindenau. Die Ladung wird dort
+      gebucht und bezahlt.
+    </li>
   );
 }
 
@@ -122,5 +136,22 @@ export function PassengerSection() {
         </li>
       </ul>
     </Section>
+  );
+}
+
+function TransferBrakeText() {
+  return (
+    <p>
+      Die Übergabe fährt höchstens 30 km/h. Ihre Bremsprüfung berücksichtigt
+      Zugmasse und Streckenanforderung; Handbremsen gelten automatisch als
+      besetzt. Bei Zugfahrten stehen Bremser an diesen Bremsen und blicken zur
+      Lok; beim Rangieren und an abgestellten Wagen erscheinen sie nicht. Die
+      Zugbildung wählt nötigenfalls Bremsvarianten der benötigten Wagen. Auch
+      der Abholzug muss genügend Bremsgewicht und verteilte Bremsen haben:
+      höchstens acht ungebremste Wagenachsen hintereinander. Bei Ablehnung Wagen
+      mit Handbremse einreihen oder den Zug verkürzen. Eine offene
+      Omk-Bremserbühne zählt ebenso wie eine Handbremse im Bremserhaus. Die
+      Anzeige im Übergabefenster zeigt den aktuellen Lokverband.
+    </p>
   );
 }
