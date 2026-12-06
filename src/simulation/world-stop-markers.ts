@@ -10,7 +10,7 @@ function marker(
   board: boolean,
   position: TrackPosition,
 ): StopMarker {
-  return { id, kind, name, board, position };
+  return { id, kind, name, board, position, platform: false };
 }
 
 function edgeLength(network: Network, edgeId: string) {
@@ -22,15 +22,16 @@ function platformBoards(network: Network): StopMarker[] {
     ['g0', 1],
     ['g1', 2],
   ].flatMap(([edge, number]) =>
-    ([1, -1] as const).map((direction) =>
-      marker(
+    ([1, -1] as const).map((direction) => ({
+      ...marker(
         `H-Gl${number}-${direction === 1 ? 'O' : 'W'}`,
         'stop',
         `Halttafel Bahnsteig Gleis ${number} · Richtung ${direction === 1 ? 'Ost' : 'West'}`,
         true,
         platformBoardPosition(network, String(edge), direction),
       ),
-    ),
+      platform: true,
+    })),
   );
 }
 

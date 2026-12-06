@@ -23,6 +23,7 @@ const marker = (
   direction: 1 | -1 = 1,
 ): StopMarker => ({
   id: 'test',
+  platform: false,
   name: 'Test',
   kind,
   board: true,

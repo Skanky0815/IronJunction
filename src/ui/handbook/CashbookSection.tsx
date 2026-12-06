@@ -1,6 +1,7 @@
 import {
   COAL_PRICE,
   FREIGHT_TARIFF,
+  MISSED_STOP_PENALTY,
   START_BALANCE,
   TRAIN_FEE,
   WATER_PRICE,
@@ -20,7 +21,8 @@ function CashbookRules() {
       <li>
         Ausgaben: Wasser ({mark(WATER_PRICE)} je m³) und Reparatur beim Start
         des Lokdienstes, Unterhalt der eigenen Fahrzeuge stündlich nach
-        Betriebszeit. Pause kostet nichts.
+        Betriebszeit. Ein verfehlter Personenhalt kostet{' '}
+        {mark(MISSED_STOP_PENALTY, 0)} Strafe. Pause kostet nichts.
       </li>
       <li>
         Kohle: Direktlieferung frei Bw für {mark(COAL_PRICE.delivered, 0)} je t

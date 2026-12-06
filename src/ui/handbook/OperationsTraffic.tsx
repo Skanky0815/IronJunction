@@ -83,18 +83,28 @@ export function TransferSection() {
   );
 }
 
+function PassengerTrainItem() {
+  return (
+    <li>
+      Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier Abteilwagen:
+      B3, CC, ABC4 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck
+      aus. Er hält an dem Bahnsteiggleis, auf das du ihn mit der
+      Einfahrfahrstraße schickst, Gleis 1 oder 2; im Automatikbetrieb nimmt er
+      Gleis 1, der Gegenzug Gleis 2. Führt die Fahrstraße auf ein Gleis ohne
+      Bahnsteig, entfällt der Halt und das Kassenbuch bucht eine Strafe. Das
+      hohe Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel öffnen
+      sich Abteil- und Gepäcktüren zur Bahnsteigseite und bleiben offen, bis die
+      Ausfahrt gestellt ist; dann schließen sie, und der Zug fährt einige
+      Sekunden später an.
+    </li>
+  );
+}
+
 export function PassengerSection() {
   return (
     <Section title="Personen- und Durchgangsverkehr">
       <ul>
-        <li>
-          Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier
-          Abteilwagen: B3, CC, ABC4 und D3) hält zwei Minuten an Gleis 1 und
-          tauscht Gepäck aus. Das hohe Zugführerabteil des Pw3 zeigt zur Lok.
-          Beim Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur
-          Bahnsteigseite und bleiben offen, bis die Ausfahrt gestellt ist; dann
-          schließen sie, und der Zug fährt einige Sekunden später an.
-        </li>
+        <PassengerTrainItem />
         <li>
           Schnell- und Durchgangsgüterzug halten nicht. Der Durchgangsgüterzug
           fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht direkt hinter dem

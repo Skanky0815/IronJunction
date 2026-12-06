@@ -50,6 +50,7 @@ function withNorthPortal() {
   network.stopMarkers.push({
     id: 'H-north',
     kind: 'stop',
+    platform: false,
     name: 'Streckengrenze Nordbahn',
     board: false,
     position: {

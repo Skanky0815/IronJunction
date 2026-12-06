@@ -2,13 +2,11 @@ import {
   configureCounterPassenger,
   recordCrossingPartner,
   nextCrossingDue,
-  passengerTrack,
   crossingWait,
   counterTrainNumber,
 } from './passenger-crossings';
-import type { Stop } from './station-stops';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
-import type { Consist, GameState } from '../shared/types';
+import type { Consist, GameState, PassengerStop } from '../shared/types';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
 import { announceByRadio } from './radio';
@@ -31,7 +29,7 @@ import { locate } from './track';
 import { exchangeBaggage, PASSENGER_BAGGAGE } from './passenger-baggage';
 import { atExit, exitGoal, offstageAt, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
-import { platformStop } from './station-stops';
+import { missStop, passengerStop, retarget } from './passenger-stop';
 import { serviceEntry, serviceExit } from './service-portals';
 import { neighbourOf } from './neighbours';
 import {
@@ -203,7 +201,7 @@ function beginPassengerVisit(
       ? nextCrossingDue(s.time)
       : nextSlot(p.nextDue, p.interval, s.time);
   setPhase(s, p, 'atSignal');
-  enterPlatform(s, p, c, platformStopFor(s, p));
+  enterPlatform(s, p, c, passengerStop(s, p));
   if (c.target !== null) return;
   setPhase(s, p, 'approaching');
   approachSignal(
@@ -223,19 +221,12 @@ function preparePassengerVehicles(s: GameState, p: Passenger, c: Consist) {
   for (const id of c.vehicleIds)
     s.vehicles[id].destination = destinationOf(s, p);
 }
-function platformStopFor(s: GameState, p: Passenger) {
-  return platformStop(
-    s.network,
-    p.direction === 'westbound' ? -1 : 1,
-    passengerTrack(s, p),
-  );
-}
 function arriveAtPlatform(
   s: GameState,
   p: Passenger,
   c: Consist,
   front: Front,
-  platformStop: Stop,
+  platformStop: PassengerStop,
 ) {
   if (
     p.phase !== 'arriving' ||
@@ -243,13 +234,19 @@ function arriveAtPlatform(
     Math.abs(front.distance - platformStop.distance) >= 0.1
   )
     return;
-  p.stops++;
   recordArrival(s, 'passenger', c);
+  if (!platformStop.platform) return passStop(s, p, c);
+  p.stops++;
   p.dwellRemaining = PASSENGER_DWELL;
   openDoors(c);
   setPhase(s, p, 'boarding');
   c.status = 'Fahrgastwechsel und Gepäckwechsel';
   emit(s, `${who(s, p)}: ${exchangeBaggage(s, p)}`);
+}
+function passStop(s: GameState, p: Passenger, c: Consist) {
+  missStop(s, p, c);
+  setPhase(s, p, 'departing');
+  c.status = 'Abfahrbereit · Halt entfallen';
 }
 function approachHomeSignal(
   s: GameState,
@@ -277,8 +274,10 @@ function enterPlatform(
   s: GameState,
   p: Passenger,
   c: Consist,
-  platformStop: Stop,
+  platformStop: PassengerStop,
 ) {
+  retarget(c, platformStop);
+  p.stop = platformStop;
   dispatchTraffic(
     s,
     c,
@@ -304,6 +303,7 @@ function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
         ? 'eastbound'
         : 'westbound';
   delete c.train;
+  delete p.stop;
   openDoors(c);
   setPhase(s, p, 'scheduled');
   c.status = 'Außerhalb · nächste Personenzugfahrt';
@@ -333,7 +333,7 @@ function advancePassenger(
   p: Passenger,
   c: Consist,
   front: Front,
-  platformStop: Stop,
+  platformStop: PassengerStop,
 ) {
   if (p.phase === 'arriving' && c.signalWait) setPhase(s, p, 'atSignal');
   if (p.phase === 'approaching') approachHomeSignal(s, p, c, front);
@@ -357,7 +357,7 @@ function tickPassengerTrain(s: GameState, p: Passenger, dt: number) {
     setPhase(s, p, 'arriving');
   if (c.target !== null) return;
   const front = locate(s.network, c.path, c.head);
-  const platformStop = platformStopFor(s, p);
+  const platformStop = passengerStop(s, p);
   arriveAtPlatform(s, p, c, front, platformStop);
   if (!releaseTraffic(s, c)) return;
   advancePassenger(s, p, c, front, platformStop);

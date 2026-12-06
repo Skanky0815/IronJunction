@@ -103,6 +103,7 @@ export type StopMarker = {
   name: string;
   board: boolean;
   position: TrackPosition;
+  platform: boolean;
 };
 export type Leg = { edgeId: string; direction: 1 | -1 };
 export type Vehicle = {
@@ -278,8 +279,14 @@ export type FreightTraffic = {
   outboundIds?: string[];
   outboundEdge?: string;
 };
+export type PassengerStop = {
+  edgeId: string;
+  distance: number;
+  platform: boolean;
+};
 export type PassengerTraffic = {
   crossingPartnerVisit?: number;
+  stop?: PassengerStop;
   enabled: boolean;
   interval: number;
   nextDue: number;
@@ -370,7 +377,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 58;
+  version: 59;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

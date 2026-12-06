@@ -5,7 +5,8 @@ export type LedgerCategory =
   | 'Wasser'
   | 'Reparatur'
   | 'Unterhalt'
-  | 'Beschaffung';
+  | 'Beschaffung'
+  | 'Strafen';
 export type LedgerEntry = {
   id: number;
   time: number;

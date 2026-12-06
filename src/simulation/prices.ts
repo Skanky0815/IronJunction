@@ -25,6 +25,8 @@ export const FREIGHT_TARIFF: Record<Commodity, number> = {
 export const COAL_PRICE = { pit: 24, delivered: 42 };
 export const WATER_PRICE = 1.2;
 export const REPAIR_RATE = 0.002;
+export const MISSED_STOP_PENALTY = 18;
+
 export const TRAIN_FEE: Record<ServiceId, number> = {
   passenger: 18,
   freight: 30,
@@ -40,6 +42,7 @@ export const EXPENSES: LedgerCategory[] = [
   'Reparatur',
   'Unterhalt',
   'Beschaffung',
+  'Strafen',
 ];
 export const CATEGORIES: LedgerCategory[] = [...INCOME, ...EXPENSES];
 
