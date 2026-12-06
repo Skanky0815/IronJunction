@@ -5,6 +5,8 @@ import { vegetationExclusions } from './vegetation-exclusions';
 import { planVegetation, vegetationArea } from './vegetation-layout';
 import type { VegetationSite } from './vegetation-layout';
 import { expandForests } from './vegetation-forest';
+import { SETTLEMENT_TREES } from './settlement-layout';
+import { vegetationFootprint } from './vegetation-layout';
 import type { WorldContext } from './world-view-types';
 import {
   FOREST_TREE_COUNT,
@@ -22,11 +24,17 @@ export function plantWoodland(ctx: WorldContext) {
     area,
     vegetationExclusions(ctx.network),
   );
-  const trees = expandForests(sites);
+  const trees = [...expandForests(sites), ...settlementTrees()];
   ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, trees)));
   registerVegetationSites(ctx.layers.woodland, trees);
   publishWoodland(ctx, sites, started);
   return sites;
+}
+function settlementTrees(): VegetationSite[] {
+  return SETTLEMENT_TREES.map((t) => ({
+    ...t,
+    bounds: vegetationFootprint(t.kind, t.x, t.y, t.scale),
+  }));
 }
 function groupSites(ctx: WorldContext, sites: VegetationSite[]) {
   const groups = new Map<

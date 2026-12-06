@@ -1,0 +1,124 @@
+import type { Point } from '../shared/types';
+import { ESTATE, ESTATE_ENTRANCES } from './worker-estate-layout';
+import { WORKER_HOUSE, houseUnitCenters } from './worker-house-layout';
+import type { WorkerHouseVariant } from './worker-house-layout';
+
+export const SETTLEMENT = {
+  road: 231,
+  street: { x: 569, width: 7, from: 231, to: 292 },
+  lane: { y: 262, width: 5, from: 470, to: 668 },
+  yard: 2.5,
+  estateYard: 3,
+};
+
+type Rect = { left: number; top: number; right: number; bottom: number };
+export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
+  { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
+  { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
+];
+export const SETTLEMENT_AREA: Rect = {
+  left: 465,
+  top: 231,
+  right: 672,
+  bottom: 316,
+};
+
+export type SettlementHouse = {
+  variant: WorkerHouseVariant;
+  x: number;
+  y: number;
+  angle: number;
+  doors: number[];
+  yard: number;
+  depth: number;
+};
+
+type Side = 'n' | 's' | 'w' | 'e';
+const ANGLES: Record<Side, number> = {
+  n: 0,
+  s: Math.PI,
+  w: -Math.PI / 2,
+  e: Math.PI / 2,
+};
+
+function facing(
+  variant: WorkerHouseVariant,
+  side: Side,
+  edge: number,
+  along: number,
+): SettlementHouse {
+  const estate = variant === 'estate',
+    depth = estate ? ESTATE.depth : WORKER_HOUSE.depth,
+    yard = estate ? SETTLEMENT.estateYard : SETTLEMENT.yard,
+    off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2),
+    doors = estate
+      ? ESTATE_ENTRANCES
+      : houseUnitCenters(variant === 'single-rear' ? 1 : 2);
+  const vertical = side === 'w' || side === 'e';
+  return {
+    variant,
+    x: vertical ? edge + off : along,
+    y: vertical ? along : edge + off,
+    angle: ANGLES[side],
+    doors,
+    yard,
+    depth,
+  };
+}
+
+const laneSouth = SETTLEMENT.lane.y + SETTLEMENT.lane.width / 2;
+const ROAD_ROW: [WorkerHouseVariant, number][] = [
+  ['estate', 486],
+  ['single-rear', 504],
+  ['double-rear', 518],
+  ['double-rear', 534],
+  ['double-rear', 604],
+  ['single-rear', 619],
+  ['double-rear', 634],
+  ['estate', 656],
+];
+const LANE_ROW: [WorkerHouseVariant, number][] = [
+  ['single-rear', 504],
+  ['double-rear', 520],
+  ['double-rear', 534],
+  ['single-rear', 600],
+  ['double-rear', 615],
+  ['double-rear', 631],
+];
+
+export const SETTLEMENT_HOUSES: SettlementHouse[] = [
+  ...ROAD_ROW.map(([v, x]) => facing(v, 's', SETTLEMENT.road, x)),
+  ...LANE_ROW.map(([v, x]) => facing(v, 's', laneSouth, x)),
+];
+
+export function settlementStreets(): Point[][] {
+  const { street: s, lane: l } = SETTLEMENT,
+    hs = s.width / 2,
+    hl = l.width / 2;
+  return [
+    [
+      { x: s.x - hs, y: s.from - 2 },
+      { x: s.x + hs, y: s.from - 2 },
+      { x: s.x + hs, y: s.to },
+      { x: s.x - hs, y: s.to },
+    ],
+    [
+      { x: l.from, y: l.y - hl },
+      { x: l.to, y: l.y - hl },
+      { x: l.to, y: l.y + hl },
+      { x: l.from, y: l.y + hl },
+    ],
+    ...SETTLEMENT_PLAZAS.map((p) => [
+      { x: p.left, y: p.top },
+      { x: p.right, y: p.top },
+      { x: p.right, y: p.bottom },
+      { x: p.left, y: p.bottom },
+    ]),
+  ];
+}
+
+export const SETTLEMENT_TREES = [
+  { kind: 'oak' as const, x: 569, y: 262, scale: 1.15, pose: 1 },
+  { kind: 'maple' as const, x: 541, y: 297, scale: 0.95, pose: 2 },
+  { kind: 'maple' as const, x: 597, y: 297, scale: 0.95, pose: 0 },
+];

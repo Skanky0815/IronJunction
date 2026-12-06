@@ -19,7 +19,7 @@ import { workerShed, workerLaundry } from './worker-garden-furnishings';
 export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
   if (variant === 'estate' || variant === 'estate-house')
     return workerEstateParts(variant === 'estate');
-  const units = variant === 'single' || variant === 'cottage' ? 1 : 2;
+  const units = ['single', 'single-rear', 'cottage'].includes(variant) ? 1 : 2;
   const root: Part = {
     id: 'house',
     origin: point(),
@@ -53,6 +53,8 @@ function houseSteps(units: number): Part[] {
   }));
 }
 function houseGardens(variant: WorkerHouseVariant, units: number) {
+  if (variant === 'single-rear' || variant === 'double-rear')
+    return rearGardens(units);
   return variant === 'single' || variant === 'double'
     ? houseUnitCenters(units).flatMap((x, i) =>
         workerGarden(`garden:${i}`, x, H.depth / 2).filter(
@@ -60,6 +62,13 @@ function houseGardens(variant: WorkerHouseVariant, units: number) {
         ),
       )
     : [];
+}
+function rearGardens(units: number) {
+  return houseUnitCenters(units).flatMap((x, i) =>
+    workerGarden(`garden:${i}`, x, -H.depth / 2)
+      .filter((p) => i === 0 || !p.id.endsWith(':fence:east'))
+      .map((p) => (p.id === `garden:${i}` ? { ...p, yaw: Math.PI } : p)),
+  );
 }
 function individualModule(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'garden') return workerGarden();

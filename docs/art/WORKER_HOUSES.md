@@ -27,3 +27,13 @@ Die Variante `estate-house` liefert nur das Gebäude. Zwei rückwärtige Nutzgä
 ## Kartenaufstellung
 
 `worker-house-sites.ts` legt die kleine Hausgruppe nördlich der Bahnhofstraße fest: das zweigeschossige Haus bei (550, 208), ein Backsteindoppelhaus bei (578, 204) und ein kleines Backsteinhaus bei (596, 204). Die Gärten und kurzen Wege schließen an die Straße bei y = 225 an. Die Grundstücke liegen im bereits von Vegetation freigehaltenen Ortsbereich. `world-view-worker-houses.ts` baut dieselben Assembly-Modelle einmalig als GPU-Geometrie auf. Verdeckung und Drehung folgen dem gemeinsamen Tiefenpuffer; es gibt keine Neuzeichnung oder Texturkopie pro Kamerawinkel. Die gesamte Gruppe hängt an `sceneryEnabled()` und wird mit `?kulisse=aus` ausgeblendet.
+
+## Bahnhofsviertel
+
+`settlement-layout.ts` legt nach dem Bebauungsplan „Bahnhofsviertel Falkenried, Stand 1915“ das Viertel zwischen Landstraße und Empfangsgebäude fest:
+
+- **Straßen:** Eine 7 m breite Bahnhofstraße führt von der Landstraße auf die Achse des Empfangsgebäudes (x = 569) bis zum Bahnhofsvorplatz (68 × 22 m). Der 5 m breite Lindenweg kreuzt sie parallel zur Landstraße; an der Kreuzung liegt ein Platz von 24 × 20 m. Straßen und Plätze sind Sandflächen der Geländegewichtskarte mit eigener Detailfläche.
+- **Häuser:** 14 Häuser aus den vorhandenen Typen säumen die Südseite der Landstraße und des Lindenwegs. Sie stehen mit der Front zur Straße hinter einem 2,5 m breiten Vorgarten (beim Putzhaus 3 m), ein Kiesweg führt von jeder Tür zur Straße. Die Nutzgärten liegen hinter dem Haus: Die Varianten `single-rear` und `double-rear` hängen die Gärten wie beim Putzhaus an die Rückwand und drehen sie um 180°.
+- **Bäume:** Auf dem Kreuzungsplatz steht eine Friedenseiche, am Vorplatz stehen zwei Bäume (Ahorn als Ersatz, bis es Linden gibt). Der Siedlungsbereich ist von der zufälligen Bepflanzung ausgenommen.
+
+Häuser, Straßen, Plätze und Bäume sind Ortsbebauung und hängen an `sceneryEnabled()`. Die im Plan schraffierten Gebäude (Bahnhofswirtschaft, Postamt, Kolonialwarenhandlung, Bäckerei, Schmiede, Spritzenhaus, Volksschule, Güterschuppen, Abort, Milchbank) sowie Denkmal, Pumpe, Litfaßsäule und Laternen haben noch keine Modelle; ihre Grundstücke bleiben frei.

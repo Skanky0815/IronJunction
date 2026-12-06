@@ -1,4 +1,5 @@
 import { WORKER_HOUSE_AREA } from './worker-house-sites';
+import { SETTLEMENT_AREA } from './settlement-layout';
 import { sample } from '../simulation/geometry';
 import type { Network, Point } from '../shared/types';
 import {
@@ -27,7 +28,13 @@ function protectPoint(space: VegetationSpace, p: Point, radius: number) {
 }
 export function vegetationExclusions(network: Network) {
   const space = new VegetationSpace();
-  for (const box of [...FIELD_AREAS, TOWN_AREA, WORKER_HOUSE_AREA, ...YARDS])
+  for (const box of [
+    ...FIELD_AREAS,
+    TOWN_AREA,
+    WORKER_HOUSE_AREA,
+    SETTLEMENT_AREA,
+    ...YARDS,
+  ])
     space.add(box);
   for (const edge of Object.values(network.edges)) {
     for (let d = 0; d < edge.geometry.length; d += 6)

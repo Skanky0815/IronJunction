@@ -12,6 +12,8 @@ export const WORKER_HOUSE_VARIANTS = {
   'estate-house': 'Modul · Zweigeschossiges Putzhaus',
   single: 'Kleines Wohnhaus mit Garten',
   double: 'Doppelhaus mit zwei Gärten',
+  'single-rear': 'Kleines Wohnhaus mit Garten hinter dem Haus',
+  'double-rear': 'Doppelhaus mit Gärten hinter dem Haus',
   house: 'Modul · Doppelhaus ohne Garten',
   cottage: 'Modul · Kleines Wohnhaus',
   garden: 'Modul · Nutzgarten 5,6 × 10 m',

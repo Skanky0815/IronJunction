@@ -72,6 +72,7 @@ function drawGround(ctx: WorldContext) {
     ctx.layers.ground,
     scenery ? plantWoodland(ctx) : [],
     ctx.network,
+    scenery,
   );
   if (scenery) drawWorldWorkerHouses(ctx);
 }

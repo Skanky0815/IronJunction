@@ -4,6 +4,7 @@ import { mapYards, pathDetails, yardDetails } from './map-yards';
 import { accessPaths } from './access-paths';
 import { createReliefMesh } from './terrain-relief';
 import { createRiver } from './river-mesh';
+import { SETTLEMENT_AREA, settlementStreets } from '../settlement-layout';
 import { plateauHeight } from './yard-plateaus';
 import { LANDSCAPE_ROADS } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
@@ -41,9 +42,13 @@ function floorScale(site: VegetationSite) {
 export const woodlandFloorSites = (sites: VegetationSite[]) =>
   sites.filter((s) => s.kind === 'forest' || s.woodland);
 
+const settlementAreas = () =>
+  settlementStreets().map((outline) => ({ kind: 'track' as const, outline }));
+
 export function mapTerrainLayout(
   sites: VegetationSite[],
   network: Network,
+  scenery = sites.length > 0,
 ): TerrainLayout {
   const yards = mapYards(network);
   return {
@@ -53,6 +58,7 @@ export function mapTerrainLayout(
     areas: [
       ...FIELDS.map((f) => ({ kind: 'field' as const, outline: points(f) })),
       ...yards.areas,
+      ...(scenery ? settlementAreas() : []),
     ],
     spots: [...woodlandSpots(sites), ...yards.spots],
     paths: [
@@ -80,18 +86,30 @@ function roadPaths() {
   }));
 }
 
+function settlementDetail() {
+  const a = SETTLEMENT_AREA;
+  return {
+    left: a.left - 10,
+    top: a.top - 6,
+    right: a.right + 10,
+    bottom: a.bottom + 4,
+  };
+}
+
 export function addMapTerrain(
   layer: Container,
   sites: VegetationSite[],
   network: Network,
+  scenery: boolean,
 ) {
-  const layout = mapTerrainLayout(sites, network),
+  const layout = mapTerrainLayout(sites, network, scenery),
     textures = terrainTextures(),
     heightAt = (p: Point) => plateauHeight(network, p);
   layer.addChild(createTerrainMesh(rasterizeTerrain(layout), textures));
   for (const bounds of [
     ...yardDetails(mapYards(network)),
     ...pathDetails(accessPaths(network)),
+    ...(scenery ? [settlementDetail()] : []),
   ])
     layer.addChild(
       createReliefMesh(
