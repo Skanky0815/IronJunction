@@ -9,7 +9,7 @@ Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, 
 - Dieselbe orthografische Kartenansicht und Höhenprojektion verwenden. Masten und Wände bleiben bei Drehung aufrecht. Ein kleineres Haus darf weniger groß, aber nicht wie aus einer anderen Grafikserie wirken.
 - Warmes, leicht gealtertes Ziegelrot, mineralischer heller Putz, warmgrauer Stein, braunes Holz und dunkles gedämpftes Grün/Grau für Metall. Keine regelmäßigen Schachbrettfarben, harten schwarzen Konturen oder zufälligen starken Farbflecken.
 - Dachdeckung braucht erkennbare Reihen, Überdeckung, First-/Gratabschluss und weiche Materialtiefe. Große glatte Dachflächen mit aufgemaltem Raster genügen nicht. Bei einer Dachpappendeckung treten feine mineralische Struktur und dezente Bahnüberlappungen an die Stelle von Dachziegeln; das Material folgt dem jeweiligen Gebäude.
-- Fenster und Türen mit vertieften dunkleren Flächen, profilierten Rahmen, Sprossen und passenden Fensterbänken; keine aufgeklebten flachen Rechtecke.
+- Fenster und Türen mit vertieften dunkleren Flächen, profilierten Rahmen und passenden Fensterbänken; keine aufgeklebten flachen Rechtecke. Sprossen, Fensterkreuz und Gardinen dürfen Textur auf der vertieften Scheibe sein (siehe „Geometrie sparsam bauen“).
 - Holzplanken besitzen gerichtete Maserung und dezente Abnutzung. Stein zeigt feines mineralisches Korn, leichte Kantenabnutzung und maßstäbliche Fugen. Metall bekommt kontrollierte Rundungshelligkeit und sparsame Alterung. Dies gilt auch für Bänke, Lampen, Bahnsteigkanten und die übrige Ausstattung.
 - Richtungslicht aus einer gemeinsamen Lichtseite ableiten, nicht je Objekt unterschiedlich malen. Kleine materialgebundene Kontaktschattierung ist zulässig; keine eingebrannten Bodenschatten. Glanz und Verschleiß bleiben zurückhaltend.
 
@@ -18,6 +18,20 @@ Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, 
 Der Stil ist unabhängig von der Bauweise. Wände, Dach, Fenster, Türen, Entwässerung und andere Ausstattung bleiben echte Bauteile mit lokalen metrischen Ankern und stabilen Kennungen. Materialbilder werden auf diese Geometrie gelegt und gemeinsam wiederverwendet; ein einziges gedrehtes Gesamtbild ersetzt den Baukasten nicht. Spiel und Testgleis verwenden dieselben Definitionen.
 
 Materialkacheln sind diffuse WebP-Flächen mit prozeduralen Grundfarben als Ersatz, Repeat und Mipmaps. Für eine 2-m-Kachel reichen 128 × 128 Laufzeitpixel, entsprechend 64 px/m. Materialauflösung und Schatten dürfen nicht mit dem Zoom wachsen. Statische Objekte werden beim Aufbau erzeugt und bei Zustandsänderung gezielt aktualisiert.
+
+## Geometrie sparsam bauen
+
+Jede Fläche kostet GPU-Speicher, egal ob man sie sieht. Detail entsteht durch Material und Licht, Körper nur dort, wo Relief bei stärkstem Zoom (64 px/m) sichtbar ist.
+
+- **Wand als Fläche:** Eine Wand gleichen Materials ist ein Körper und wird nur an Öffnungen, Sockel, Gesims oder Materialwechsel geteilt. Keine Raster aus Streifen, Feldern oder Einzelsteinen; Materialbilder liegen in Weltkoordinaten, Zerschneiden ändert am Bild nichts.
+- **Material statt Einzelteile:** Mauerwerk, Fugen, Sturz- und Bogenziegel, Bretter, Schindeln und Ziegelreihen sind Textur auf einem Körper, keine einzelnen Quader.
+- **Teile ansetzen:** Türen, Fensterrahmen, Fensterbänke, Gesimse, Erker, Gauben, Läden, Blumenkästen und Schilder sind eigene Bauteile mit Anker auf der Wand. Ein Erker oder Vorbau ist ein eigener Wandkörper, keine Treppe aus Streifen.
+- **Kleinteile flach:** Was weniger als etwa 3 cm vorsteht oder schmaler als etwa 3 cm ist (Sprossen, Fensterkreuz, Gardinen, Leisten, Beschläge, Fugenbänder), wird Textur oder Detailfläche (`detailFaces`), kein Quader. Ausnahmen nur für Teile, die man auch von der Seite deutlich sieht, etwa Geländer, Masten oder Dachrinnen.
+- **Nichts Verdecktes:** Keine Körper hinter Wänden, unter Dächern oder im Boden, keine Innenwände ohne Sicht. Böden und Unterseiten nur, wenn die Kamera sie erreicht.
+- **Rundungen:** Röhren bekommen ihre Seitenzahl automatisch nach Radius (`tubeSides`). Eigene Ringe oder Lofts mit vielen Segmenten nur für große, prägende Rundungen.
+- **Wiederholung:** Gleiche Baugruppen (Fenster, Läden, Zaunfelder, Bänke) einmal definieren und platzieren, nicht je Exemplar abwandeln.
+- **Ersatz ohne Bild:** Was als Textur entsteht, braucht einen prozeduralen Ersatz in Flächenfarbe, der Form und Lesbarkeit hält (z. B. Scheibe dunkel, Gardinen heller Streifen).
+- **Budget:** Richtwerte je Modell: Wohnhaus bis 30 000 Eckpunkte, großes Gebäude (Gutshaus, Gasthof, Bahnhof) bis 60 000, Figur bis 8 000, Wagen bis 50 000. `tests/unit/render-budget.test.ts` wacht über die Karte; schlägt er an, zuerst nach den Regeln oben prüfen und das Budget nur bewusst erhöhen.
 
 ## Abnahme
 

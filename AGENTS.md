@@ -59,6 +59,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Schrift, Symbole und Kleinteile gehören als Flächen ins Modell oder als mitgeführte Anschrift auf alle betroffenen Wände; Signale und Tafeln stehen in echter Ausrichtung zur Fahrtrichtung.
 - Bildschirm- und Weltkoordinaten nur über die gemeinsamen Kamerafunktionen umrechnen, nie über `tx + x * scale`; das gilt auch für Browsertests.
 - Neue oder geänderte Modelle im Testgleis und auf der Karte aus mehreren Kamerawinkeln prüfen, mindestens Startansicht und Gegenseite.
+- Geometrie sparsam bauen: Wände als wenige Körper mit Materialtextur, Fenster, Türen und Erker als angesetzte Bauteile, Kleinteile unter etwa 3 cm als Textur oder Detailfläche, nichts Verdecktes. Regeln und Richtwerte in `docs/art/STYLE_GUIDE.md` („Geometrie sparsam bauen“); `tests/unit/render-budget.test.ts` wacht darüber.
 
 ## Grafikprüfung im Testgleis
 
