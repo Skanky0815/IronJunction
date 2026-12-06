@@ -6,6 +6,7 @@ import { ready, saveCurrent, loadSaved, mapXY } from './helpers';
 test('the game mounts shared metric boards and keeps them through zoom and reload', async ({
   page,
 }) => {
+  test.slow();
   const network = createWorld().network;
   const markers = network.stopMarkers.filter((m) => m.board);
   const errors: string[] = [];

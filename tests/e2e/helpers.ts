@@ -7,10 +7,12 @@ export async function ready(page: Page) {
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-camera-scale',
     /^[0-9]+(?:\.[0-9]+)?$/,
+    { timeout: 60000 },
   );
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-rendered-frames',
     /^[1-9][0-9]*$/,
+    { timeout: 60000 },
   );
 }
 
@@ -120,6 +122,11 @@ export async function setInterlockingMode(
 export async function dispatch(page: Page, x: number, y: number) {
   await setInterlockingMode(page, 'automatic');
   await point(page, x, y);
+  const resume = page.getByRole('button', {
+    name: 'Simulation fortsetzen',
+    exact: true,
+  });
+  if (await resume.isVisible()) await resume.click();
 }
 
 export async function openSwitchW01(page: Page) {

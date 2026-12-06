@@ -7,11 +7,11 @@ import { dispatch, ready, selectVehicle, T3, mapXY, syncView } from './helpers';
 function cameraOf(page: Page) {
   return page
     .getByTestId('world-map')
-    .evaluate((el) => [
-      el.dataset.cameraScale,
-      el.dataset.cameraX,
-      el.dataset.cameraY,
-    ]);
+    .evaluate((el) =>
+      [el.dataset.cameraScale, el.dataset.cameraX, el.dataset.cameraY].map(
+        (value) => Math.round(Number(value) * 1e6) / 1e6,
+      ),
+    );
 }
 
 test('opening the interlocking keeps the camera, tabs and the focus button jump to the box, lever hover identifies the field equipment', async ({

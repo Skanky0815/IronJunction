@@ -9,7 +9,7 @@ test('platform modules share the catalogue, retain orientation and switch lamp l
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute('data-asset-count', '12');
-  await expect(html).toHaveAttribute('data-platform-material-count', '10');
+  await expect(html).toHaveAttribute('data-platform-material-count', '11');
   const stored = () =>
     page.evaluate(() =>
       JSON.stringify(
@@ -68,7 +68,7 @@ test('platform buildings keep their procedural fallback when material images are
   page,
 }) => {
   await page.route(
-    /\/(?:timber|brick|iron|coal|stone|paving|wood|plaster|roof|gravel|ballast-rust)@0\.(?:125|25)x(?:-[\w-]+)?\.webp(?:\?|$)/,
+    /\/(?:timber|brick|iron|coal|stone|paving|wood|plaster|roof|gravel|ballast-rust)@0\.(?:125|25)x(?:-[\w-]+)?\.webp(?:\?|$)|\/(?:terrain\/)?track(?:-[\w-]+)?\.webp(?:\?|$)/,
     (route) => route.abort(),
   );
   await page.goto('/asset-lab.html?setup=platform');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point } from './helpers';
+import { loadScenario, point, selectVehicle } from './helpers';
 import { g81GameSetup } from '../../src/review/g81-game-setup';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 
@@ -9,8 +9,10 @@ for (const curve of [false, true]) {
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?fahrplan=aus&kulisse=aus');
     await loadScenario(page, curve ? 'g81InCurve' : 'g81OnTrack');
+    await selectVehicle(page, g81GameSetup(curve).vehicles['g8-01'].number, {
+      follow: false,
+    });
     await page
       .getByRole('button', { name: 'Verkleinern', exact: true })
       .click();

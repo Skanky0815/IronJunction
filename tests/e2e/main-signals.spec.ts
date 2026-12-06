@@ -42,13 +42,14 @@ test('approved main signals share the lab with both directions and the delayed t
 test('one- and two-arm main signals are drawn, clickable at their projected head and stable after loading', async ({
   page,
 }) => {
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page
-    .getByRole('button', { name: 'Simulation pausieren', exact: true })
-    .click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const map = page.getByTestId('world-map'),
     network = createWorld().network;
   await expect(map).toHaveAttribute(

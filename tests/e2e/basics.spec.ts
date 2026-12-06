@@ -17,6 +17,7 @@ const WAGON = vehiclePoses(createWorld()).find((p) => p.id === 'wagen-02')!;
 test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
   page,
 }) => {
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');

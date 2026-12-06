@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { loadSaved, mapXY, saveCurrent, ready } from './helpers';
+import {
+  loadSaved,
+  mapXY,
+  saveCurrent,
+  ready,
+  selectVehicle,
+  T3,
+} from './helpers';
 
 test.setTimeout(180000);
 
@@ -12,7 +19,9 @@ test('vehicle models are clickable and survives a save reload', async ({
   const map = page.getByTestId('world-map');
   await ready(page);
   await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   const box = (await map.boundingBox())!;
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   for (let i = 0; i < 3; i++)
@@ -43,7 +52,9 @@ test('interlocking models load and the interlocking building opens its box', asy
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   await page.mouse.click(...(await mapXY(page, 388, 356)));
   await expect(page.locator('.interlocking-panel')).toContainText(
@@ -61,12 +72,12 @@ test('material fallback keeps the model scene usable', async ({ page }) => {
   await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
   await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
   await expect(page.getByTestId('world-map').locator('canvas')).toBeVisible();
+  await selectVehicle(page, T3, { follow: false });
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Simulation pausieren' }).click();
   await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen' }),
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loadScenario } from './helpers';
+import { loadScenario, selectVehicle, T3 } from './helpers';
 
 test('gemeinsames Testgleis zeigt und dreht Zugschlusstafeln am Wagen', async ({
   page,
@@ -23,6 +23,7 @@ test('Betriebsart zeigt Tafeln nur am hintersten Wagen und entfernt sie bei eine
   page,
 }) => {
   await loadScenario(page, 'g10OnTrack');
+  await selectVehicle(page, T3, { follow: false });
   const map = page.getByTestId('world-map');
   await expect(
     page.getByRole('button', { name: '04 G 41206 9.6 m', exact: true }),

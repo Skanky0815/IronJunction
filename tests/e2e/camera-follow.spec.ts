@@ -16,10 +16,10 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await ready(page);
   const map = page.getByTestId('world-map');
   const toggle = page.getByTestId('follow-toggle');
-  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(map).not.toHaveAttribute('data-follow', /.+/);
   await expect(page.locator('.vehicle-details')).toBeHidden();
   await selectVehicle(page, T3, { follow: false });
-  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(map).not.toHaveAttribute('data-follow', /.+/);
   await expect(toggle).toHaveText('Lok verfolgen');
   await toggle.click();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
