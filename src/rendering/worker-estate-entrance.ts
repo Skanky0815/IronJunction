@@ -2,6 +2,7 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { ESTATE } from './worker-estate-layout';
+import type { EstateOpening } from './worker-estate-layout';
 
 export function estateEntrance(parent: string, x: number): Part[] {
   return [
@@ -105,4 +106,58 @@ function stairRails() {
     tube(point(x, 1.7, 0.19), point(x, 1.7, 1.05), 0.025, 0x4f5650),
     tube(point(x, 0.12, 1.85), point(x, 1.7, 1.05), 0.028, 0x4f5650),
   ]);
+}
+
+const RAIL = 0x4f5650;
+type Flight = { half: number; rise: number; steps: number; top: number };
+const LANDING = 0.9;
+const RUN = 0.28;
+
+function flight(door: EstateOpening): Flight {
+  const steps = Math.round(door.z / 0.19);
+  return {
+    half: door.width / 2 + 0.2,
+    rise: door.z / steps,
+    steps,
+    top: door.z,
+  };
+}
+
+function rearSteps({ half, rise, steps }: Flight) {
+  return Array.from({ length: steps }, (_, i) =>
+    box(
+      -half,
+      0.02,
+      0,
+      2 * half,
+      LANDING + (steps - 1 - i) * RUN,
+      (i + 1) * rise,
+      0xa57c65,
+      'hutBrick',
+    ),
+  );
+}
+
+function rearRails({ half, rise, steps, top }: Flight) {
+  const foot = LANDING + (steps - 1) * RUN,
+    post = (x: number, y: number, z: number) =>
+      tube(point(x, y, z), point(x, y, z + 0.9), 0.022, RAIL),
+    rail = (x: number, y0: number, z0: number, y1: number, z1: number) =>
+      tube(point(x, y0, z0 + 0.9), point(x, y1, z1 + 0.9), 0.025, RAIL);
+  return [-half + 0.05, half - 0.05].flatMap((x) => [
+    post(x, LANDING, top),
+    post(x, foot, rise),
+    rail(x, 0.12, top, LANDING, top),
+    rail(x, LANDING, top, foot, rise),
+  ]);
+}
+
+export function rearStairs(parent: string, door: EstateOpening): Part {
+  const f = flight(door);
+  return {
+    id: `${parent}:rear-stairs:${door.x}`,
+    parent,
+    origin: point(door.x),
+    shapes: [...rearSteps(f), ...rearRails(f)],
+  };
 }
