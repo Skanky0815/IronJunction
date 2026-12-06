@@ -7,6 +7,7 @@ import {
 } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { t3BeforeA } from '../helpers/west-entry';
+import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 function prepared() {
   const s = createWorld();
   applyCommand(s, {
@@ -150,11 +151,12 @@ it('speichert Vorbereitungen deterministisch und verwirft manipulierte Ressource
 import { entryClear } from '../../src/simulation/traffic';
 it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranfahren und den Weg übernehmen', () => {
   const outbound = createWorld();
+  parkShunterInShed(outbound);
   applyCommand(outbound, {
     type: 'prepareRoute',
-    signalId: 'B',
+    signalId: 'Q2',
     edgeId: 'lead',
-    distance: 395,
+    distance: 390,
   });
   expect(outbound.preparedRoutes).toHaveLength(1);
   expect(entryClear(outbound, 'west')).toBe(false);

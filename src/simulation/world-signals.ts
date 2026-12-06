@@ -205,9 +205,6 @@ function sidingSignals(network: Network): Signal[] {
 
 function shuntingSignals(network: Network): Signal[] {
   return [
-    signal('SpDw', 'Westende · Rangieren', 'ground', at('west', 60, -1), 'Fw', {
-      trainControlledBy: 'B',
-    }),
     signal('SpD', 'Bw · Ausfahrt', 'ground', at('bwLead', 55, -1), 'Fw'),
     signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
     signal(
@@ -225,9 +222,6 @@ function shuntingSignals(network: Network): Signal[] {
 
 function westernLineSignals(): Signal[] {
   return [
-    signal('B', 'Ausfahrt West', 'semaphore', at('west', 55, -1), 'Fw', {
-      arms: 1,
-    }),
     signal('A', 'Einfahrt West', 'semaphore', at('lead', 100, -1), 'Fw'),
     signal(
       'Va',

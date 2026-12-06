@@ -104,8 +104,7 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
       'A>g4',
       'SpW>g1',
       'Q2>Bkw2',
-      'B>Bkw2',
-      'SpDw>lead',
+      'Sp2w>lead',
       'Sp3w/Q>lead',
       'Sp5w/Q>lead',
     ]),
@@ -122,8 +121,6 @@ it('ordnet Hebel und Fahrstraßenschalter jedes Stellwerks von West nach Ost', (
     interlockingConfiguration(s.network, 'Fw')!.signals.map((x) => x.id),
   ).toEqual([
     'A',
-    'B',
-    'SpDw',
     'SpW',
     'SpD',
     'Q',

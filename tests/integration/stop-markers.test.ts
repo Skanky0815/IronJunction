@@ -79,11 +79,11 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
     distance: stopBoard(s.network, 'g1', 1)!.position.distance,
   });
   const sp = routeCatalog(s.network, 'Fw').find(
-    (r) => r.signalId === 'SpDw' && r.edgeId === 'lead',
+    (r) => r.signalId === 'Sp1w' && r.edgeId === 'lead',
   )!;
   expect(sp.distance).toBe(100);
   const train = routeCatalog(s.network, 'Fw').find(
-    (r) => r.signalId === 'B' && r.edgeId === 'lead',
+    (r) => r.signalId === 'Q1' && r.edgeId === 'lead',
   )!;
   const blockSignal = s.network.signals.find((x) => x.id === 'Bkw2')!;
   expect(train.distance).toBe(

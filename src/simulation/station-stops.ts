@@ -35,8 +35,62 @@ export function deliveryStop(network: Network) {
   return board(network, 'g4', -1);
 }
 
-export function westClearStop(network: Network) {
-  return beforeSignal(network, 'SpDw');
+export const CLEAR_GAP = 5;
+export const WEST_HEAD_SIGNAL = 'SpW';
+
+export type ClearStop = Stop & { direction: 1 | -1; beyondLimit: boolean };
+
+function continueOver(network: Network, edgeId: string, overshoot: number) {
+  const edge = network.edges[edgeId],
+    node = overshoot < 0 ? edge.from : edge.to,
+    over = overshoot < 0 ? -overshoot : overshoot - edge.geometry.length;
+  if (network.switches.some((sw) => sw.nodeId === node)) return null;
+  const next = Object.values(network.edges).find(
+    (e) => e.id !== edgeId && (e.from === node || e.to === node),
+  );
+  if (!next) return null;
+  const outward = next.from === node;
+  return {
+    edgeId: next.id,
+    distance: outward ? over : next.geometry.length - over,
+    direction: (outward ? 1 : -1) as 1 | -1,
+  };
+}
+
+function beyondShuntLimit(
+  network: Network,
+  stop: Omit<ClearStop, 'beyondLimit'>,
+) {
+  return network.stopMarkers.some(
+    (m) =>
+      m.kind === 'shuntLimit' &&
+      m.position.edgeId === stop.edgeId &&
+      m.position.direction === stop.direction &&
+      (stop.distance - m.position.distance) * stop.direction > 1e-6,
+  );
+}
+
+export function clearBeyondSignal(
+  network: Network,
+  signalId: string,
+  length: number,
+): ClearStop {
+  const signal = network.signals.find((sig) => sig.id === signalId);
+  if (!signal) throw Error(`Signal ${signalId} fehlt.`);
+  const { edgeId, distance, direction } = signal.position;
+  const raw = distance - direction * (length + CLEAR_GAP);
+  const inside = raw >= 0 && raw <= network.edges[edgeId].geometry.length;
+  const stop = inside
+    ? { edgeId, distance: raw, direction: -direction as 1 | -1 }
+    : continueOver(network, edgeId, raw);
+  if (!stop)
+    return {
+      edgeId,
+      distance: raw,
+      direction: -direction as 1 | -1,
+      beyondLimit: true,
+    };
+  return { ...stop, beyondLimit: beyondShuntLimit(network, stop) };
 }
 
 export function runAroundStop(network: Network) {

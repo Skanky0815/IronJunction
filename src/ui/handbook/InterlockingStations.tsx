@@ -5,7 +5,7 @@ const BOXES: [string, string, string, string][] = [
     'Fw',
     'Falkenried West',
     'W01, W02, W08, W12, W15–W17',
-    'A (mit Va), SpW, B/SpDw, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
+    'A (mit Va), SpW, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
   ],
   [
     'Fo',

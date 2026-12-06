@@ -29,7 +29,6 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
     expect.arrayContaining(['block-de-5', 'block-de-55']),
   );
   expect(ids('Fw')).not.toContain('block-west-5');
-  expect(ids('Fw')).toEqual(expect.arrayContaining(['block-west-55']));
   expect(ids('Fw')).toEqual(
     expect.arrayContaining([
       'block-lead-100',
