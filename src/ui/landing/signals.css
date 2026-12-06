@@ -1,0 +1,92 @@
+.landing-signals {
+  border-top: 1px solid var(--legal-border);
+  padding-block: 70px;
+  scroll-margin-top: 40px;
+}
+.landing-signal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 42px;
+}
+.landing-signal-card {
+  min-width: 0;
+  border-top: 1px solid var(--legal-border);
+  padding-top: 20px;
+}
+.landing-signal-card > svg {
+  display: block;
+  width: 100%;
+  height: 245px;
+  background: var(--surface-4);
+}
+.landing-signal-card h3 {
+  font:
+    normal 26px Georgia,
+    serif;
+  margin: 22px 0 8px;
+}
+.landing-signal-aspect {
+  font-size: 11px;
+  color: var(--gold-800);
+  min-height: 18px;
+  margin: 0 0 16px;
+}
+.landing-signal-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 34px;
+}
+.landing-signal-switch button {
+  font:
+    11px system-ui,
+    sans-serif;
+  color: var(--green-800);
+  border: 1px solid var(--border-2);
+  background: transparent;
+  padding: 8px 11px;
+  cursor: pointer;
+}
+.landing-signal-switch button[aria-pressed='true'] {
+  background: var(--green-800);
+  color: var(--white);
+  border-color: var(--green-800);
+}
+.landing-signal-switch button:hover {
+  border-color: var(--green-800);
+}
+.landing-signal-switch button:focus-visible {
+  outline: 3px solid var(--gold-600);
+  outline-offset: 3px;
+}
+.landing-signal-description {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  margin: 20px 0 0;
+}
+@media (max-width: 1000px) {
+  .landing-signal-grid {
+    gap: 24px;
+  }
+  .landing-signal-switch button {
+    font-size: 10px;
+    padding: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-signals {
+    padding-block: 42px;
+  }
+  .landing-signal-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .landing-signal-card > svg {
+    height: 270px;
+  }
+  .landing-signal-switch button {
+    font-size: 12px;
+    padding: 10px 14px;
+  }
+}

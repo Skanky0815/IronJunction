@@ -1,0 +1,142 @@
+.landing-fleet {
+  border-top: 1px solid var(--legal-border);
+  padding-block: 70px;
+  scroll-margin-top: 40px;
+}
+.landing-fleet-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  border-bottom: 1px solid var(--legal-border);
+  margin-bottom: 28px;
+}
+.landing-fleet-filters button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 0 16px;
+  margin-bottom: -1px;
+  background: transparent;
+  font:
+    600 12px system-ui,
+    sans-serif;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.landing-fleet-filters button[aria-pressed='true'] {
+  color: var(--green-800);
+  border-bottom-color: var(--green-800);
+}
+.landing-fleet-filters button:hover {
+  color: var(--gold-700);
+}
+.landing-fleet button:focus-visible,
+.landing-fleet select:focus-visible {
+  outline: 3px solid var(--gold-600);
+  outline-offset: 4px;
+}
+.landing-fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.landing-fleet-card {
+  min-width: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--legal-border);
+}
+.landing-fleet-portrait {
+  height: 170px;
+  background: var(--surface-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.landing-fleet-portrait .vehicle-preview {
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+}
+.landing-fleet-portrait .vehicle-preview > span {
+  display: none;
+}
+.landing-fleet-portrait .vehicle-side-image {
+  height: 100%;
+  width: 100%;
+  display: block;
+}
+.landing-fleet-portrait > span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.landing-fleet-description {
+  padding-top: 19px;
+}
+.landing-fleet-description h3 {
+  font:
+    normal 24px/1.25 Georgia,
+    serif;
+  margin: 0 0 9px;
+}
+.landing-fleet-description p {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+.landing-fleet-variant {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.landing-fleet-variant select {
+  border: 1px solid var(--border-2);
+  background: var(--surface-1);
+  padding: 7px 10px;
+  color: var(--legal-ink);
+  font: inherit;
+  cursor: pointer;
+  min-width: 90px;
+}
+.landing-fleet-note {
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 28px 0 0;
+  color: var(--text-muted);
+}
+@media (max-width: 1000px) {
+  .landing-fleet-grid {
+    gap: 22px;
+  }
+  .landing-fleet-portrait {
+    height: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-fleet {
+    padding-block: 42px;
+  }
+  .landing-fleet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-fleet-description h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 500px) {
+  .landing-fleet-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .landing-fleet-portrait {
+    height: 185px;
+  }
+  .landing-fleet-filters {
+    gap: 20px;
+  }
+  .landing-fleet-filters button {
+    font-size: 11px;
+  }
+}

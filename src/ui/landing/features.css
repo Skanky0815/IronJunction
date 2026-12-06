@@ -1,0 +1,124 @@
+.landing-features {
+  padding-top: 86px;
+  padding-bottom: 72px;
+  scroll-margin-top: 40px;
+}
+.landing-section-heading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 100px;
+  align-items: end;
+  margin-bottom: 48px;
+}
+.landing-section-heading .landing-kicker {
+  grid-column: 1 / -1;
+  color: var(--gold-800);
+  margin: 0 0 16px;
+}
+.landing-section-heading h2 {
+  font:
+    normal clamp(32px, 3.2vw, 46px)/1.16 Georgia,
+    serif;
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+.landing-section-heading h2 em {
+  color: var(--gold-700);
+}
+.landing-section-heading > p:last-child {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 0;
+  max-width: 420px;
+}
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 42px;
+}
+.landing-feature {
+  border-top: 1px solid var(--legal-border);
+  padding-top: 25px;
+  padding-bottom: 36px;
+}
+.landing-feature-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--green-800);
+  margin-bottom: 27px;
+}
+.landing-feature-top span {
+  font:
+    italic 16px Georgia,
+    serif;
+  color: var(--sand-600);
+}
+.landing-feature .landing-kicker {
+  color: var(--gold-800);
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  margin: 0 0 11px;
+}
+.landing-feature h3 {
+  font:
+    normal 24px/1.24 Georgia,
+    serif;
+  letter-spacing: -0.3px;
+  margin: 0 0 14px;
+}
+.landing-feature > p:last-child {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-muted);
+  margin: 0;
+}
+@media (max-width: 1000px) {
+  .landing-section-heading {
+    column-gap: 40px;
+  }
+  .landing-feature-grid {
+    column-gap: 30px;
+  }
+  .landing-feature h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-feature-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .landing-features {
+    padding-block: 56px 30px;
+  }
+  .landing-section-heading {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+    margin-bottom: 36px;
+  }
+  .landing-section-heading .landing-kicker {
+    font-size: 8px;
+    margin-bottom: 0;
+  }
+  .landing-section-heading > p:last-child {
+    font-size: 13px;
+  }
+  .landing-feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .landing-feature {
+    padding-block: 22px 30px;
+  }
+  .landing-feature-top {
+    margin-bottom: 18px;
+  }
+  .landing-feature h3 {
+    font-size: 26px;
+  }
+  .landing-feature > p:last-child {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,236 @@
+.landing-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  column-gap: 48px;
+  padding-top: 84px;
+}
+.landing-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 60px;
+}
+.landing-hero-copy .landing-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 26px;
+  color: var(--gold-800);
+}
+.landing-hero-copy .landing-kicker span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-600);
+}
+.landing-hero h1 {
+  font:
+    normal clamp(46px, 4.65vw, 70px)/1.08 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -2px;
+  margin: 0;
+}
+.landing-hero h1 em {
+  color: var(--gold-700);
+  font-weight: normal;
+  white-space: nowrap;
+}
+.landing-lead {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 355px;
+  margin: 28px 0;
+}
+.landing-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.landing-hero-actions > span {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.landing-discover {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 38px;
+  font-size: 11px;
+}
+.landing-discover:hover {
+  color: var(--gold-700);
+}
+.landing-scene {
+  position: relative;
+  margin: 0 -56px 0 0;
+  align-self: stretch;
+  background: var(--green-900);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.landing-scene-image {
+  min-height: 350px;
+  flex: 1;
+  overflow: hidden;
+}
+.landing-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  object-fit: cover;
+  object-position: right center;
+}
+.landing-scene figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  color: var(--green-200);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.landing-scene figcaption b {
+  display: block;
+  color: var(--legal-paper);
+  font:
+    normal 24px/1.5 Georgia,
+    serif;
+}
+.landing-scene-note {
+  text-align: right;
+  align-self: end;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+.landing-scene-tag {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  background: var(--legal-paper);
+  color: var(--green-900);
+  padding: 8px 11px;
+  font-size: 8px;
+  letter-spacing: 1.4px;
+}
+.landing-hero-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--legal-border);
+  border-bottom: 1px solid var(--legal-border);
+  padding: 21px 0;
+  margin-top: 34px;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+}
+@media (min-width: 1550px) {
+  .landing-scene {
+    margin-right: calc((1320px - 100vw) / 2);
+  }
+}
+@media (max-width: 1000px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 52px;
+  }
+  .landing-hero-copy {
+    padding-bottom: 42px;
+  }
+  .landing-hero h1 {
+    font-size: clamp(44px, 7vw, 64px);
+  }
+  .landing-lead {
+    max-width: 470px;
+  }
+  .landing-scene {
+    margin: 0;
+  }
+  .landing-scene-image {
+    height: 380px;
+  }
+  .landing-scene img {
+    height: 380px;
+    object-position: center;
+  }
+  .landing-hero-foot {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+}
+@media (max-width: 600px) {
+  .landing-hero {
+    padding-top: 38px;
+  }
+  .landing-hero h1 {
+    font-size: clamp(35px, 10.5vw, 56px);
+    letter-spacing: -1.5px;
+  }
+  .landing-hero-copy .landing-kicker {
+    font-size: 8px;
+    margin-bottom: 20px;
+  }
+  .landing-lead {
+    font-size: 14px;
+    margin-block: 22px;
+  }
+  .landing-hero-actions {
+    gap: 16px;
+  }
+  .landing-hero-actions .landing-play {
+    padding: 18px 22px;
+    gap: 24px;
+  }
+  .landing-hero-actions > span {
+    font-size: 10px;
+  }
+  .landing-discover {
+    margin-top: 28px;
+  }
+  .landing-scene-image,
+  .landing-scene img {
+    height: 290px;
+    min-height: 290px;
+  }
+  .landing-scene img {
+    object-position: right center;
+  }
+  .landing-scene figcaption {
+    padding: 20px;
+  }
+  .landing-scene-note {
+    display: none;
+  }
+  .landing-hero-foot {
+    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .landing-hero-foot > span:nth-child(2) {
+    display: none;
+  }
+}
+
+.landing-development {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--gold-700);
+  background: var(--legal-paper);
+  color: var(--green-900);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.landing-development strong {
+  display: block;
+  font-size: 13px;
+}
+.landing-development p {
+  margin: 6px 0 0;
+}

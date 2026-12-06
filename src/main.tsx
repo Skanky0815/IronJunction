@@ -1,11 +1,11 @@
-import { preparePromotion } from './review/promotion-mode';
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { App } from './ui/App';
-import './ui/styles.css';
-preparePromotion();
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const params = new URLSearchParams(location.search);
+const gameParameters = [
+  'fahrplan',
+  'kulisse',
+  'aufstellung',
+  'ansicht',
+  'banner',
+];
+
+if (gameParameters.some((key) => params.has(key))) void import('./game');
+else void import('./ui/landing/entry');

@@ -1,0 +1,80 @@
+.landing-scenes {
+  border-top: 1px solid var(--legal-border);
+  padding-block: 70px;
+  scroll-margin-top: 40px;
+}
+.landing-scenes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 42px 32px;
+}
+.landing-scene-card {
+  margin: 0;
+  min-width: 0;
+}
+.landing-scene-card > a {
+  display: block;
+  position: relative;
+}
+.landing-scene-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+}
+.landing-scene-expand {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 10px;
+  background: var(--legal-paper);
+  color: var(--green-900);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+}
+.landing-scene-card > a:hover .landing-scene-expand {
+  background: var(--green-800);
+  color: var(--white);
+}
+.landing-scene-card figcaption {
+  display: flex;
+  gap: 18px;
+  padding-top: 20px;
+}
+.landing-scene-number {
+  font:
+    italic 16px Georgia,
+    serif;
+  color: var(--sand-600);
+  padding-top: 3px;
+}
+.landing-scene-card h3 {
+  font:
+    normal 24px/1.2 Georgia,
+    serif;
+  margin: 0 0 10px;
+}
+.landing-scene-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.8;
+  max-width: 450px;
+}
+@media (max-width: 760px) {
+  .landing-scenes {
+    padding-block: 42px;
+  }
+  .landing-scenes-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .landing-scene-card h3 {
+    font-size: 23px;
+  }
+  .landing-header .landing-nav-link {
+    display: none;
+  }
+}

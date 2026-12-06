@@ -1,0 +1,210 @@
+.landing-operation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  border-top: 1px solid var(--legal-border);
+  padding-block: 70px;
+}
+.landing-operation-copy .landing-kicker {
+  color: var(--gold-800);
+}
+.landing-operation h2 {
+  font:
+    normal clamp(32px, 3.2vw, 46px)/1.16 Georgia,
+    serif;
+  letter-spacing: -0.7px;
+  margin: 18px 0 25px;
+}
+.landing-operation h2 em {
+  color: var(--gold-700);
+}
+.landing-operation-copy > p:not(.landing-kicker) {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-muted);
+  max-width: 470px;
+}
+.landing-radio-examples,
+.landing-economy-example {
+  padding: 28px;
+  background: var(--surface-1);
+  border: 1px solid var(--legal-border);
+}
+.landing-radio-examples > .landing-kicker,
+.landing-economy-example > .landing-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 8px;
+  margin: 0 0 24px;
+  color: var(--gold-800);
+}
+.landing-radio-message {
+  display: flex;
+  gap: 14px;
+  padding-block: 18px;
+  border-top: 1px solid var(--border-1);
+}
+.landing-radio-message:last-child {
+  padding-bottom: 0;
+}
+.landing-radio-message .radio-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--green-200);
+  color: var(--green-800);
+  border-radius: 50%;
+}
+.landing-radio-message .radio-avatar.dispatcher {
+  background: var(--blue-100);
+  color: var(--blue-700);
+}
+.landing-radio-message .radio-avatar.industry {
+  background: var(--gold-200);
+  color: var(--gold-800);
+}
+.landing-radio-message h3 {
+  margin: 0 0 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.landing-radio-message p {
+  font:
+    normal 14px/1.6 Georgia,
+    serif;
+  margin: 0;
+}
+.landing-operation-economy .landing-operation-copy {
+  grid-column: 2;
+  grid-row: 1;
+}
+.landing-operation-economy .landing-economy-example {
+  grid-column: 1;
+  grid-row: 1;
+}
+.landing-supply-chain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font:
+    normal 20px Georgia,
+    serif;
+  padding-top: 12px;
+}
+.landing-supply-chain svg {
+  color: var(--gold-600);
+  flex-shrink: 0;
+}
+.landing-supply-destination {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin: 18px 0 28px;
+}
+.landing-ledger {
+  margin: 0;
+  font-size: 11px;
+}
+.landing-ledger > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--border-1);
+}
+.landing-ledger dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+.landing-ledger > div:first-child dd {
+  color: var(--green-700);
+}
+.landing-ledger-result {
+  border-top: 1px solid var(--legal-border);
+  padding-top: 20px;
+  margin-bottom: 0;
+  font:
+    italic 19px Georgia,
+    serif;
+  color: var(--gold-700);
+}
+@media (max-width: 1000px) {
+  .landing-operation {
+    gap: 36px;
+  }
+  .landing-radio-examples,
+  .landing-economy-example {
+    padding: 20px;
+  }
+  .landing-supply-chain {
+    font-size: 16px;
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-operation {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-block: 42px;
+  }
+  .landing-operation-copy > p:not(.landing-kicker) {
+    max-width: none;
+  }
+  .landing-operation-economy .landing-operation-copy,
+  .landing-operation-economy .landing-economy-example {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+@media (max-width: 400px) {
+  .landing-supply-chain {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .landing-ledger {
+    font-size: 10px;
+  }
+  .landing-radio-examples > .landing-kicker,
+  .landing-economy-example > .landing-kicker {
+    letter-spacing: 1px;
+  }
+}
+
+.landing-sawmill-picture {
+  margin: 0 0 28px;
+}
+.landing-sawmill-image {
+  aspect-ratio: 1000 / 460;
+  background: var(--surface-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.landing-sawmill-drawing {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.landing-sawmill-drawing canvas {
+  display: block;
+}
+.landing-sawmill-picture figcaption {
+  padding-top: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.landing-sawmill-picture figcaption b {
+  display: block;
+  color: var(--legal-ink);
+  font-weight: 600;
+}

@@ -2,9 +2,9 @@
 
 [PNG öffnen](../../public/social-preview.png)
 
-1200 × 630 Pixel. Die Szene verwendet den normalen GPU-Kartenrenderer mit Gelände, Gleisen, Bahnhof, T11-Personenzug und vorhandenen Gebäuden, Bäumen, Güterwagen, Formsignal und Wasserkran. Es wurden keine neuen Bildassets erzeugt. Die zusätzliche Beschriftung verwendet Systemschriften.
+1200 × 630 Pixel. Die Aufnahme zeigt die aktuelle Bahnhofsszene mit Empfangsgebäude, Güterschuppen, Bahnsteigen und T11-Personenzug aus dem normalen GPU-Kartenrenderer. Es werden keine zusätzlichen Kulissenobjekte eingesetzt. Die Beschriftung verwendet Systemschriften. Das Titelbild der Landingpage zeigt dieselbe Szene ohne Beschriftung.
 
-Lokale Reproduktion: `/?aufstellung=t11&fahrplan=aus&banner=1`. Der ausschließlich im Dev-Modus verfügbare Bannerparameter setzt die Kamera, blendet Bedienflächen aus und ergänzt dekorative vorhandene Modelle. Die Simulation bleibt pausiert; die Inszenierung ändert weder Spielstände noch Betriebsfreigaben. Der Wasserkran und das zusätzliche Signal sind reine Kulisse für das Bild. Die Quelle der exportierten Szene liegt in `src/review/promotion.ts`.
+Lokale Reproduktion: `/spiel.html?aufstellung=t11&fahrplan=aus&banner=1`. Der ausschließlich im Dev-Modus verfügbare Bannerparameter setzt die Kamera und blendet Bedienflächen aus. Ohne Schrift wird dasselbe Motiv über `aufnahme=titel` eingerahmt. Die Aufstellung ändert weder Spielstände noch Betriebsfreigaben. Die Bildquelle liegt in `src/review/landing-capture.ts`, die Beschriftung in `src/review/promotion-export.ts`.
 
 Die PNG-Datei unter `public/` wird als Open-Graph- und Twitter-Vorschaubild verwendet. README und GitHub-Social-Preview können dasselbe Motiv verwenden. GitHub übernimmt das Social-Preview-Bild nicht automatisch aus dem Repository; der Upload erfolgt separat in den Repository-Einstellungen nach Grafikabnahme.
 

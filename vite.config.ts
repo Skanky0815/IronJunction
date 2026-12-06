@@ -12,6 +12,7 @@ export default defineConfig({
       input: e2e
         ? {
             index: 'index.html',
+            spiel: 'spiel.html',
             impressum: 'impressum.html',
             datenschutz: 'datenschutz.html',
             review: 'water-crane-review.html',
@@ -20,6 +21,7 @@ export default defineConfig({
           }
         : {
             index: 'index.html',
+            spiel: 'spiel.html',
             impressum: 'impressum.html',
             datenschutz: 'datenschutz.html',
             review: 'water-crane-review.html',

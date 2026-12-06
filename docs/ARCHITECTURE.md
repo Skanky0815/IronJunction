@@ -1,5 +1,9 @@
 # Technische Architektur
 
+## Seiteneinstiege
+
+Die Startseite lädt nur die Landingpage unter `ui/landing`. `spiel.html` startet über `game.tsx` die Spieloberfläche und den Worker. Vorhandene Direktlinks mit `fahrplan`, `kulisse`, `aufstellung`, `ansicht` oder `banner` starten weiterhin das Spiel über den bisherigen Einstieg. Landingpage und Spiel verwenden getrennte Styles; die Bahnhofsvorschau ist eine statische WebP-Aufnahme der Spielwelt. Die Fahrzeuggalerie leitet verfügbare Bauarten aus denselben Freigaben und Wagenfamilien wie der Spielkatalog ab; gemeinsame Fahrzeugportraits werden erst in der Nähe des sichtbaren Bereichs geladen. Das Sägewerk im Wirtschaftsbereich verwendet dieselben metrischen Bauteile und Materialpaletten wie die Karte, wird bei Sichtbarkeit einmalig über den GPU-Pfad gezeichnet und startet keine Simulation. Auch die übrigen Vorschauen bleiben ohne Worker. Die Galerie verwendet lokale WebP-Bildschirmaufnahmen des Spiels; die Motive sind im Dev-Modus unter `spiel.html?aufnahme=titel|stellwerk|schotter|weichenstrasse|bahnhof|signale` eingerahmt. Die Aufstellung `schotter` bzw. `fahrgaeste` ergänzt für die beiden Betriebsbilder die vorhandenen Dev-Fahrzeugaufstellungen. Der Aufnahmemodus ändert weder Spielstände noch Betriebsfreigaben.
+
 ## Datenfluss
 
 React → typisierter Command → Web Worker → reine Simulation → serialisierbarer Snapshot → React/PixiJS.
