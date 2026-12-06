@@ -17,6 +17,8 @@ import { createWorldOmk } from './world-view-omk';
 import type { MaterialPalette } from './coal-materials';
 import { vehicleKind } from './vehicle-kinds';
 import type { VehicleKind } from './vehicle-kinds';
+import { createWheelPhases } from './wheel-motion';
+import type { WheelPhases } from './wheel-motion';
 
 type Place = (
   pool: DisplayPool<Container>,
@@ -46,26 +48,48 @@ function stateScene(scene: {
   };
 }
 
-function worldScenes(materials: MaterialPalette): Record<VehicleKind, Scene> {
-  const g10 = createWorldG10(materials);
-  return {
-    express: stateScene(createWorldExpress(materials)),
-    cc: stateScene(createWorldCc(materials)),
-    g81: stateScene(createWorldG81(materials)),
-    t11: createWorldT11(materials),
-    t3: createWorldT3(materials),
-    pw3: createWorldPw3(materials),
-    'compartment-coach': createWorldCompartmentCoaches(materials),
-    omk: createWorldOmk(materials),
-    sml: createWorldSml(materials),
-    pw: createWorldPw(materials),
-    pwpost: createWorldPwPost(materials),
-    g10,
-  };
+type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
+type PlainScene = (materials: MaterialPalette) => Scene;
+
+export const WHEELED_SCENES = {
+  express: (m, w) => stateScene(createWorldExpress(m, w)),
+  cc: (m, w) => stateScene(createWorldCc(m, w)),
+  pw3: createWorldPw3,
+  'compartment-coach': createWorldCompartmentCoaches,
+  omk: createWorldOmk,
+  sml: createWorldSml,
+  pwpost: createWorldPwPost,
+  g10: createWorldG10,
+} satisfies Partial<Record<VehicleKind, WheeledScene>>;
+
+export const PLAIN_SCENES = {
+  g81: (m) => stateScene(createWorldG81(m)),
+  t11: createWorldT11,
+  t3: createWorldT3,
+  pw: createWorldPw,
+} satisfies Partial<Record<VehicleKind, PlainScene>>;
+
+function worldScenes(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+): Record<VehicleKind, Scene> {
+  const wheeled = Object.entries(WHEELED_SCENES).map(([kind, make]) => [
+    kind,
+    (make as WheeledScene)(materials, wheels),
+  ]);
+  const plain = Object.entries(PLAIN_SCENES).map(([kind, make]) => [
+    kind,
+    (make as PlainScene)(materials),
+  ]);
+  return Object.fromEntries([...wheeled, ...plain]) as Record<
+    VehicleKind,
+    Scene
+  >;
 }
 
 export function createWorldWagons(materials: MaterialPalette) {
-  const scenes = worldScenes(materials);
+  const wheels = createWheelPhases();
+  const scenes = worldScenes(materials, wheels);
   const all = [...new Set(Object.values(scenes))];
   return {
     place(
@@ -78,8 +102,10 @@ export function createWorldWagons(materials: MaterialPalette) {
       const kind = vehicleKind(v);
       (kind ? scenes[kind] : scenes.g10).place(pool, v, selected, pose, s);
     },
-    update: (s: GameState, seconds: number) =>
-      all.map((scene) => scene.update(s, seconds)).some(Boolean),
+    update: (s: GameState, seconds: number) => {
+      wheels.advance(s);
+      return all.map((scene) => scene.update(s, seconds)).some(Boolean);
+    },
   };
 }
 

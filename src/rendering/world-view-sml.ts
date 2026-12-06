@@ -1,4 +1,3 @@
-import { smlWheelPhase } from './sml-wheel-phase';
 import { updateSmlMotion } from './sml-motion';
 import type { GameState } from '../shared/types';
 import { Container, Graphics } from 'pixi.js';
@@ -12,10 +11,14 @@ import { createSml } from './sml-drawing';
 import { smlLoad, smlBounds } from './sml-vehicle';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import type { WheelPhases } from './wheel-motion';
 
-type Entry = { object: Container; phase: number; last: number };
+type Entry = { object: Container };
 
-export function createWorldSml(materials: MaterialPalette) {
+export function createWorldSml(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
   const entries = new Map<string, Entry>();
   return {
     place(
@@ -29,7 +32,7 @@ export function createWorldSml(materials: MaterialPalette) {
       const object = pool.take(
         v.id,
         `sml:${v.brakeCab}:${smlLoad(v)}:${angle}`,
-        () => buildSml(v, angle, materials, entries),
+        () => buildSml(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
       if (gpu)
@@ -39,7 +42,7 @@ export function createWorldSml(materials: MaterialPalette) {
         });
       object.getChildByLabel('sml-selection')!.visible = selected;
     },
-    update: (s: GameState) => tickSml(entries, s),
+    update: (s: GameState) => tickSml(entries, s, wheels),
   };
 }
 
@@ -48,16 +51,20 @@ function buildSml(
   angle: number,
   materials: MaterialPalette,
   entries: Map<string, Entry>,
+  wheels: WheelPhases,
 ) {
   const car = createSml(v.brakeCab, smlLoad(v), materials, angle);
-  const phase = entries.get(v.id)?.phase ?? 0;
-  updateSmlMotion(car, phase);
-  entries.set(v.id, { object: car, phase, last: v.mileage });
+  updateSmlMotion(car, wheels.phase(v.id));
+  entries.set(v.id, { object: car });
   car.addChild(selection(v, angle));
   return car;
 }
 
-function tickSml(entries: Map<string, Entry>, s: GameState) {
+function tickSml(
+  entries: Map<string, Entry>,
+  s: GameState,
+  wheels: WheelPhases,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -65,11 +72,8 @@ function tickSml(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
-    const distance = Math.max(0, v.mileage - e.last) * 1000;
-    e.last = v.mileage;
-    if (s.paused || !distance) continue;
-    e.phase = smlWheelPhase(e.phase, distance, v.facing);
-    changed = updateSmlMotion(e.object, e.phase) || changed;
+    if (!wheels.moved(id)) continue;
+    changed = updateSmlMotion(e.object, wheels.phase(id)) || changed;
   }
   return changed;
 }

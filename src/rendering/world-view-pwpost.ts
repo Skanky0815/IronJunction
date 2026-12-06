@@ -13,20 +13,29 @@ import {
 } from './pwpost-animation';
 import { pwPostBounds } from './pwpost-vehicle';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
-type Entry = { object: Container; phase: number; mileage: number };
-export function createWorldPwPost(materials: MaterialPalette) {
-  const entries = new Map<string, Entry>();
+import type { WheelPhases } from './wheel-motion';
+type Entry = { object: Container };
+type Scene = {
+  materials: MaterialPalette;
+  entries: Map<string, Entry>;
+  wheels: WheelPhases;
+};
+export function createWorldPwPost(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
+  const scene = { materials, entries: new Map<string, Entry>(), wheels };
   return {
     place: (
       pool: DisplayPool<Container>,
       v: Vehicle,
       selected: boolean,
       pose: VehiclePose,
-    ) => place(materials, entries, pool, v, selected, pose),
-    update: (s: GameState) => animate(entries, s),
+    ) => place(scene, pool, v, selected, pose),
+    update: (s: GameState) => animate(scene, s),
   };
 }
-function animate(entries: Map<string, Entry>, s: GameState) {
+function animate({ entries, wheels }: Scene, s: GameState) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -34,14 +43,11 @@ function animate(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
-    const distance = Math.max(0, v.mileage - e.mileage) * 1000;
-    e.mileage = v.mileage;
-    e.phase = (e.phase - (distance * v.facing) / 0.5) % (2 * Math.PI);
     changed =
       updatePwPostMotion(e.object, {
         door: 0,
         loaded: v.load > 0,
-        wheelAngle: e.phase,
+        wheelAngle: wheels.phase(id),
       }) || changed;
   }
   return changed;
@@ -60,8 +66,7 @@ function selection(angle: number) {
 }
 
 function place(
-  materials: MaterialPalette,
-  entries: Map<string, Entry>,
+  scene: Scene,
   pool: DisplayPool<Container>,
   v: Vehicle,
   selected: boolean,
@@ -69,9 +74,7 @@ function place(
 ) {
   const gpu = gpuActive(),
     angle = gpu ? 0 : pose.angle;
-  const car = pool.take(v.id, `pwpost:${angle}`, () =>
-    build(materials, entries, v, angle),
-  );
+  const car = pool.take(v.id, `pwpost:${angle}`, () => build(scene, v, angle));
   car.position.set(pose.x, pose.y);
   if (gpu)
     turnObject(car, pose.angle, {
@@ -83,21 +86,12 @@ function place(
   updatePwPostMotion(car, {
     door: 0,
     loaded: v.load > 0,
-    wheelAngle: entries.get(v.id)!.phase,
+    wheelAngle: scene.wheels.phase(v.id),
   });
 }
-function build(
-  materials: MaterialPalette,
-  entries: Map<string, Entry>,
-  v: Vehicle,
-  angle: number,
-) {
+function build({ materials, entries }: Scene, v: Vehicle, angle: number) {
   const object = createAnimatedPwPost(materials, angle);
   object.addChild(selection(angle));
-  entries.set(v.id, {
-    object,
-    phase: entries.get(v.id)?.phase ?? 0,
-    mileage: v.mileage,
-  });
+  entries.set(v.id, { object });
   return object;
 }

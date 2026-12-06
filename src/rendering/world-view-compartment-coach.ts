@@ -17,16 +17,18 @@ import {
 } from './compartment-coach-vehicle';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import type { WheelPhases } from './wheel-motion';
 
 type Entry = {
   object: Container;
   pose: VehiclePose;
-  phase: number;
-  last: number;
   door: number;
   doorSide: number;
 };
-export function createWorldCompartmentCoaches(materials: MaterialPalette) {
+export function createWorldCompartmentCoaches(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
   const entries = new Map<string, Entry>();
   return {
     place(
@@ -38,14 +40,14 @@ export function createWorldCompartmentCoaches(materials: MaterialPalette) {
       const angle = gpuActive() ? 0 : g10Direction(pose.angle),
         variant = coachVehicleLivery(v);
       const car = pool.take(v.id, `coach:${variant}:${angle}:${v.length}`, () =>
-        buildCoach(v, pose, materials, entries),
+        buildCoach(v, pose, materials, entries, wheels),
       );
       entries.get(v.id)!.pose = pose;
       car.position.set(pose.x, pose.y);
       if (gpuActive()) turnObject(car, pose.angle, coachMarker(v.length));
       car.getChildByLabel('coach-selection')!.visible = selected;
     },
-    update: (s: GameState) => animate(entries, s),
+    update: (s: GameState) => animate(entries, s, wheels),
   };
 }
 function buildCoach(
@@ -53,6 +55,7 @@ function buildCoach(
   pose: VehiclePose,
   materials: MaterialPalette,
   entries: Map<string, Entry>,
+  wheels: WheelPhases,
 ) {
   const angle = gpuActive() ? 0 : g10Direction(pose.angle),
     variant = coachVehicleLivery(v);
@@ -64,7 +67,7 @@ function buildCoach(
     v.length,
   );
   object.addChild(selection(angle, v.length));
-  retainCoach(entries, v, pose, object);
+  retainCoach(entries, v, pose, object, wheels.phase(v.id));
   return object;
 }
 function retainCoach(
@@ -72,13 +75,12 @@ function retainCoach(
   v: Vehicle,
   pose: VehiclePose,
   object: Container,
+  phase: number,
 ) {
   const old = entries.get(v.id);
   const entry: Entry = {
     object,
     pose,
-    phase: old?.phase ?? 0,
-    last: old?.last ?? v.mileage,
     door: old?.door ?? 0,
     doorSide: old?.doorSide ?? 0,
   };
@@ -86,10 +88,14 @@ function retainCoach(
   updateCoachMotion(object, {
     door: entry.door,
     doorSide: entry.doorSide,
-    wheelAngle: entry.phase,
+    wheelAngle: phase,
   });
 }
-function animate(entries: Map<string, Entry>, s: GameState) {
+function animate(
+  entries: Map<string, Entry>,
+  s: GameState,
+  wheels: WheelPhases,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -97,20 +103,17 @@ function animate(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
-    changed = animateCoach(e, v, s) || changed;
+    changed = animateCoach(e, s, wheels.moved(id), wheels.phase(id)) || changed;
   }
   return changed;
 }
-function animateCoach(e: Entry, v: Vehicle, s: GameState) {
+function animateCoach(e: Entry, s: GameState, moved: boolean, phase: number) {
   const doors = coachPlatformDoors(s, e.pose);
-  const distance = Math.max(0, v.mileage - e.last) * 1000;
-  e.last = v.mileage;
-  if (doors.door === e.door && doors.doorSide === e.doorSide && distance === 0)
+  if (doors.door === e.door && doors.doorSide === e.doorSide && !moved)
     return false;
   e.door = doors.door;
   e.doorSide = doors.doorSide;
-  e.phase = (e.phase - (distance / 0.5) * v.facing) % (Math.PI * 2);
-  updateCoachMotion(e.object, { ...doors, wheelAngle: e.phase });
+  updateCoachMotion(e.object, { ...doors, wheelAngle: phase });
   return true;
 }
 function selection(angle: number, length: number) {

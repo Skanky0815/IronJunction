@@ -6,6 +6,10 @@ import { VEHICLE_KINDS, vehicleKind } from '../../src/rendering/vehicle-kinds';
 import { VEHICLE_CATALOG } from '../../src/rendering/vehicle-catalog';
 import { vehicleTailAnchors } from '../../src/rendering/vehicle-tail-anchors';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
+import {
+  PLAIN_SCENES,
+  WHEELED_SCENES,
+} from '../../src/rendering/world-view-wagons';
 
 function fleet(): Vehicle[] {
   const bought = offers().flatMap((o) =>
@@ -42,6 +46,18 @@ describe('Fahrzeugkatalog', () => {
         expect(vehicleTailAnchors(v, end).evidence, v.model).toBe('model');
         expect(wagonPersonnelAnchor(v, end), v.model).not.toBeNull();
       }
+    }
+  });
+
+  it('gibt jeder Bauart eine Kartenszene und Wagen mit Speichenrädern die gemeinsame Radphase', () => {
+    const wheeled = Object.keys(WHEELED_SCENES);
+    const kinds = [...wheeled, ...Object.keys(PLAIN_SCENES)].sort();
+    expect(kinds).toEqual(VEHICLE_KINDS.map(([kind]) => kind).sort());
+    for (const v of fleet()) {
+      const kind = vehicleKind(v)!;
+      const parts = VEHICLE_CATALOG[kind].parts?.(v) ?? [];
+      if (parts.some((p) => p.id.includes('spokes')))
+        expect(wheeled, kind).toContain(kind);
     }
   });
 });

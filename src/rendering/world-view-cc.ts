@@ -13,13 +13,12 @@ import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import type { WheelPhases } from './wheel-motion';
 type Entry = {
   object: Container;
   pose: VehiclePose;
-  mileage: number;
-  phase: number;
 };
-export function createWorldCc(materials: MaterialPalette) {
+export function createWorldCc(materials: MaterialPalette, wheels: WheelPhases) {
   const entries = new Map<string, Entry>();
   return {
     place(
@@ -45,7 +44,7 @@ export function createWorldCc(materials: MaterialPalette) {
       placeCcTrackBogies(object, pose);
       object.getChildByLabel('cc-selection')!.visible = selected;
     },
-    update: (s: GameState) => updateEntries(entries, s),
+    update: (s: GameState) => updateEntries(entries, s, wheels),
   };
 }
 function selection(angle: number, length: number) {
@@ -61,7 +60,11 @@ function selection(angle: number, length: number) {
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
 }
 
-function updateEntries(entries: Map<string, Entry>, s: GameState) {
+function updateEntries(
+  entries: Map<string, Entry>,
+  s: GameState,
+  wheels: WheelPhases,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -69,14 +72,10 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
-    const distance = Math.max(0, v.mileage - e.mileage) * 1000;
-    e.mileage = v.mileage;
-    if (!s.paused)
-      e.phase = (e.phase - (distance * v.facing) / 0.5) % (Math.PI * 2);
     changed =
       updateCcMotion(e.object, {
         ...coachPlatformDoors(s, e.pose),
-        wheelAngle: e.phase,
+        wheelAngle: wheels.phase(id),
       }) || changed;
   }
   return changed;
@@ -94,8 +93,6 @@ function buildCc(
   entries.set(v.id, {
     object: car,
     pose: { ...pose, id: v.id, offstage: false },
-    mileage: v.mileage,
-    phase: entries.get(v.id)?.phase ?? 0,
   });
   return car;
 }

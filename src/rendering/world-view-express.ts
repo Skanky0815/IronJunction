@@ -16,14 +16,16 @@ import { coachVehicleBounds } from './compartment-coach-vehicle';
 import { gpuModelOf } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import type { WheelPhases } from './wheel-motion';
 type Entry = {
   object: Container;
-  mileage: number;
-  phase: number;
   pose: ReturnType<typeof expressTrackPose>;
   articulate: ReturnType<typeof expressArticulation>;
 };
-export function createWorldExpress(materials: MaterialPalette) {
+export function createWorldExpress(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
   const entries = new Map<string, Entry>();
   return {
     place(
@@ -44,10 +46,10 @@ export function createWorldExpress(materials: MaterialPalette) {
         label: 'express-selection',
         draw: (a) => selection(a, v.length),
       });
-      e.articulate(pose, expressTrackGangways(s, v), e.phase);
+      e.articulate(pose, expressTrackGangways(s, v), wheels.phase(v.id));
       object.getChildByLabel('express-selection')!.visible = selected;
     },
-    update: (s: GameState) => updateEntries(entries, s),
+    update: (s: GameState) => updateEntries(entries, s, wheels),
   };
 }
 function selection(angle: number, length: number) {
@@ -62,7 +64,11 @@ function selection(angle: number, length: number) {
     )
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
 }
-function updateEntries(entries: Map<string, Entry>, s: GameState) {
+function updateEntries(
+  entries: Map<string, Entry>,
+  s: GameState,
+  wheels: WheelPhases,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     if (!s.vehicles[id] || e.object.destroyed) {
@@ -70,11 +76,8 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       continue;
     }
     const vehicle = s.vehicles[id];
-    const distance = Math.max(0, vehicle.mileage - e.mileage) * 1000;
-    e.mileage = vehicle.mileage;
-    e.phase = (e.phase - (distance * vehicle.facing) / 0.5) % (2 * Math.PI);
-    if (distance) {
-      e.articulate(e.pose, expressTrackGangways(s, vehicle), e.phase);
+    if (wheels.moved(id)) {
+      e.articulate(e.pose, expressTrackGangways(s, vehicle), wheels.phase(id));
       changed = true;
     }
     const motion = coachPlatformDoors(s, { ...e.pose, id, offstage: false });
@@ -101,8 +104,6 @@ function buildExpress(
   const object = animatedVehicle(variant, materials);
   entries.set(v.id, {
     object,
-    mileage: v.mileage,
-    phase: 0,
     pose,
     articulate: expressArticulation(
       object,

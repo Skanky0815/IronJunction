@@ -14,9 +14,13 @@ import {
 } from './omk-vehicle-layout';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import type { WheelPhases } from './wheel-motion';
 
-type Entry = { object: Container; phase: number; last: number };
-export function createWorldOmk(materials: MaterialPalette) {
+type Entry = { object: Container };
+export function createWorldOmk(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
   const entries = new Map<string, Entry>();
   return {
     place(
@@ -29,7 +33,7 @@ export function createWorldOmk(materials: MaterialPalette) {
         angle = gpu ? 0 : g10Direction(pose.angle);
       const key = `omk:${v.brakeCab}:${v.length}:${omkVehicleVariant(v)}:${omkFill(v)}:${angle}`;
       const object = pool.take(v.id, key, () =>
-        build(v, angle, materials, entries),
+        build(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
       if (gpu)
@@ -39,7 +43,7 @@ export function createWorldOmk(materials: MaterialPalette) {
         });
       object.getChildByLabel('omk-selection')!.visible = selected;
     },
-    update: (s: GameState) => tick(entries, s),
+    update: (s: GameState) => tick(entries, s, wheels),
   };
 }
 function build(
@@ -47,8 +51,9 @@ function build(
   angle: number,
   materials: MaterialPalette,
   entries: Map<string, Entry>,
+  wheels: WheelPhases,
 ) {
-  const phase = entries.get(v.id)?.phase ?? 0;
+  const phase = wheels.phase(v.id);
   const object = createOmk(
     omkVehicleVariant(v),
     materials,
@@ -58,10 +63,10 @@ function build(
   );
   object.addChild(selection(v, angle));
   updateOmkMotion(object, { door: 0, wheelAngle: phase });
-  entries.set(v.id, { object, phase, last: v.mileage });
+  entries.set(v.id, { object });
   return object;
 }
-function tick(entries: Map<string, Entry>, s: GameState) {
+function tick(entries: Map<string, Entry>, s: GameState, wheels: WheelPhases) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -69,11 +74,8 @@ function tick(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
-    const distance = Math.max(0, v.mileage - e.last) * 1000;
-    e.last = v.mileage;
-    if (!distance) continue;
-    e.phase -= (distance / 0.5) * v.facing;
-    updateOmkMotion(e.object, { door: 0, wheelAngle: e.phase });
+    if (!wheels.moved(id)) continue;
+    updateOmkMotion(e.object, { door: 0, wheelAngle: wheels.phase(id) });
     changed = true;
   }
   return changed;

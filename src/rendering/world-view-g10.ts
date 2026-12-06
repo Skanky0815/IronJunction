@@ -9,16 +9,18 @@ import { createG10 } from './g10-drawing';
 import { updateG10Motion } from './g10-animation';
 import { g10Direction, g10VehicleBounds } from './g10-vehicle-layout';
 import type { VehiclePose } from './vehicle-layout';
+import type { WheelPhases } from './wheel-motion';
 
 type Entry = {
   object: Container;
   door: number;
-  phase: number;
-  last: number;
   vehicleId: string;
 };
 export type G10Scene = ReturnType<typeof createWorldG10>;
-export function createWorldG10(materials: MaterialPalette) {
+export function createWorldG10(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
   const entries = new Map<string, Entry>();
   const place = (
     pool: DisplayPool<Container>,
@@ -27,10 +29,9 @@ export function createWorldG10(materials: MaterialPalette) {
     pose: VehiclePose,
   ) => {
     const gpu = gpuActive(),
-      angle = gpu ? 0 : g10Direction(pose.angle),
-      key = `g10:${v.brakeCab}:${angle}`;
-    const object = pool.take(v.id, key, () =>
-      buildG10(v, selected, angle, materials, entries),
+      angle = gpu ? 0 : g10Direction(pose.angle);
+    const object = pool.take(v.id, `g10:${v.brakeCab}:${angle}`, () =>
+      buildG10(v, selected, angle, materials, entries, wheels),
     );
     object.position.set(pose.x, pose.y);
     if (gpu)
@@ -38,13 +39,17 @@ export function createWorldG10(materials: MaterialPalette) {
         label: 'g10-selection',
         draw: (a) => g10Selection(v, a),
       });
-    const marker = object.getChildByLabel('g10-selection');
-    if (marker) marker.visible = selected;
+    showMarker(object, selected);
   };
   return {
     place,
-    update: (s: GameState, seconds: number) => tickG10(entries, s, seconds),
+    update: (s: GameState, seconds: number) =>
+      tickG10(entries, s, seconds, wheels),
   };
+}
+function showMarker(object: Container, selected: boolean) {
+  const marker = object.getChildByLabel('g10-selection');
+  if (marker) marker.visible = selected;
 }
 function buildG10(
   v: Vehicle,
@@ -52,6 +57,7 @@ function buildG10(
   angle: number,
   materials: MaterialPalette,
   entries: Map<string, Entry>,
+  wheels: WheelPhases,
 ) {
   const object = createG10(v.brakeCab ? 'closed' : 'plain', materials, angle),
     old = entries.get(v.id);
@@ -62,18 +68,21 @@ function buildG10(
   object.addChild(marker);
   updateG10Motion(object, {
     door: old?.door ?? 0,
-    wheelAngle: old?.phase ?? 0,
+    wheelAngle: wheels.phase(v.id),
   });
   entries.set(v.id, {
     object,
     door: old?.door ?? 0,
-    phase: old?.phase ?? 0,
-    last: v.mileage,
     vehicleId: v.id,
   });
   return object;
 }
-function tickG10(entries: Map<string, Entry>, s: GameState, seconds: number) {
+function tickG10(
+  entries: Map<string, Entry>,
+  s: GameState,
+  seconds: number,
+  wheels: WheelPhases,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -81,26 +90,22 @@ function tickG10(entries: Map<string, Entry>, s: GameState, seconds: number) {
       entries.delete(id);
       continue;
     }
-    const c = s.consists.find((c) => c.vehicleIds.includes(id)),
-      working =
-        c?.speed === 0 &&
-        s.orders.some((o) => o.vehicleId === id && o.phase === 'working');
-    const door = c?.speed
-      ? 0
-      : approach(
-          e.door,
-          working ? 1 : 0,
-          s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3,
-        );
-    const distance = Math.max(0, v.mileage - e.last) * 1000;
-    e.last = v.mileage;
-    if (door === e.door && distance === 0) continue;
+    const door = doorTarget(s, id, e.door, seconds);
+    if (door === e.door && !wheels.moved(id)) continue;
     e.door = door;
-    e.phase -= (distance / 0.5) * v.facing;
-    updateG10Motion(e.object, { door: e.door, wheelAngle: e.phase });
+    updateG10Motion(e.object, { door, wheelAngle: wheels.phase(id) });
     changed = true;
   }
   return changed;
+}
+function doorTarget(s: GameState, id: string, door: number, seconds: number) {
+  const c = s.consists.find((c) => c.vehicleIds.includes(id)),
+    working =
+      c?.speed === 0 &&
+      s.orders.some((o) => o.vehicleId === id && o.phase === 'working');
+  if (c?.speed) return 0;
+  const step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
+  return approach(door, working ? 1 : 0, step);
 }
 const approach = (value: number, target: number, step: number) =>
   value < target

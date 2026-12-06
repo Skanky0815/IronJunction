@@ -1,11 +1,9 @@
+import { wheelStep } from './wheel-motion';
 export const SML_WHEEL_RADIUS = 0.5;
 export const SML_AXLES = [-3.25, 3.25];
 
 export function smlWheelPhase(phase: number, distance: number, facing: number) {
-  return (
-    (phase - (Math.max(0, distance) * facing) / SML_WHEEL_RADIUS) %
-    (2 * Math.PI)
-  );
+  return wheelStep(phase, distance, facing, SML_WHEEL_RADIUS);
 }
 
 export function rotateSmlSpokes(
