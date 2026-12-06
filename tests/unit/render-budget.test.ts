@@ -91,7 +91,7 @@ function vehicles() {
 }
 
 const BUDGET = {
-  settlement: 640_000,
+  settlement: 485_000,
   wires: 860_000,
   rails: 560_000,
   figure: 8_100,

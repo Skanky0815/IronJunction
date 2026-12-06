@@ -49,21 +49,13 @@ function fencePosts(length: number) {
 }
 function fencePicket(x: number) {
   return [
-    box(
-      x - 0.055,
-      0.03,
-      0.12,
-      0.11,
-      0.025,
-      0.83,
-      0x998874,
-      'platformWeatheredWood',
-    ),
     surface(
       [
-        point(x - 0.055, 0.057, 0.95),
-        point(x + 0.055, 0.057, 0.95),
-        point(x, 0.057, 1.03),
+        point(x, 0.055, 1.03),
+        point(x + 0.055, 0.055, 0.95),
+        point(x + 0.055, 0.055, 0.12),
+        point(x - 0.055, 0.055, 0.12),
+        point(x - 0.055, 0.055, 0.95),
       ],
       0x998874,
       'platformWeatheredWood',

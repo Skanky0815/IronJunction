@@ -61,7 +61,7 @@ function roofRow(a: number, b: number, side: number) {
     .flatMap((right, i) =>
       holes && i % 2 === 1
         ? []
-        : roofTiles(
+        : roofStrip(
             Math.max(lower[i], -roofHalfX(a)),
             Math.min(right, roofHalfX(a)),
             Math.max(upper[i], -roofHalfX(b)),
@@ -73,26 +73,6 @@ function roofRow(a: number, b: number, side: number) {
 }
 const holeWidth = (y: number) =>
   Math.min(0.82, Math.max(0, ((y - 0.5223) * 0.82) / (1.4921 - 0.5223)));
-function roofTiles(
-  l1: number,
-  r1: number,
-  l2: number,
-  r2: number,
-  a: number,
-  b: number,
-) {
-  const n = Math.ceil(Math.max(r1 - l1, r2 - l2) / 0.4);
-  return Array.from({ length: n }, (_, i) =>
-    roofStrip(
-      l1 + ((r1 - l1) * i) / n,
-      l1 + ((r1 - l1) * (i + 1)) / n,
-      l2 + ((r2 - l2) * i) / n,
-      l2 + ((r2 - l2) * (i + 1)) / n,
-      a,
-      b,
-    ),
-  ).flat();
-}
 function roofStrip(
   l1: number,
   r1: number,
