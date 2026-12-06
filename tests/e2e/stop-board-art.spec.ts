@@ -1,26 +1,21 @@
 import { expect, test } from '@playwright/test';
-import { createWorld } from '../../src/simulation/world';
 import { stopMarkerPlacement } from '../../src/rendering/stop-markers';
-import { ready, mapXY } from './helpers';
+import { mapXY, openTestLevel } from './helpers';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 
 test('the game mounts shared metric boards and keeps them through zoom', async ({
   page,
 }) => {
-  test.slow();
-  const network = createWorld().network;
+  const network = testgleisState().network;
   const markers = network.stopMarkers.filter((m) => m.board);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute(
     'data-stop-board-count',
     String(markers.length),
   );
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
   const views = [
     markers.find((m) => m.kind === 'stop')!,
     markers.find((m) => m.kind === 'shuntLimit')!,

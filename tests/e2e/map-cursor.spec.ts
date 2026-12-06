@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, mapXY } from './helpers';
+import { mapXY, openTestLevel, ready } from './helpers';
+import {
+  interlockingBuildingBounds,
+  interlockingFocusPoint,
+} from '../../src/rendering/interlocking-building-placement';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 
 async function hoverPoint(page: Page, x: number, y: number) {
   await page.mouse.move(...(await mapXY(page, x, y)));
@@ -9,22 +14,24 @@ async function hoverPoint(page: Page, x: number, y: number) {
 test('interlocking cursor and click share the compact asset bounds', async ({
   page,
 }) => {
-  await page.goto('/?kulisse=aus&fahrplan=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
+  const box = testgleisState().network.interlockings[0];
+  const hit = interlockingFocusPoint(box),
+    bounds = interlockingBuildingBounds(box)!;
   const canvas = page.getByTestId('world-map').locator('canvas');
-  await hoverPoint(page, 388, 356);
+  await hoverPoint(page, hit.x, hit.y);
   await expect(canvas).toHaveCSS('cursor', 'pointer');
   await page.mouse.down();
   await page.mouse.up();
   await expect(
-    page.getByRole('heading', { name: 'Falkenried West', exact: true }),
+    page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();
-  await hoverPoint(page, 407, 376);
+  await hoverPoint(page, bounds.x + bounds.width + 4, bounds.y - 4);
   await expect(canvas).not.toHaveCSS('cursor', 'pointer');
   await page.mouse.down();
   await page.mouse.up();
   await expect(
-    page.getByRole('heading', { name: 'Falkenried West', exact: true }),
+    page.getByRole('heading', { name: /Testgleis West$/ }),
   ).not.toBeVisible();
 });
 

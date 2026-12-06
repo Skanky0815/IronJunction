@@ -1,108 +1,87 @@
-import { line, parallelOffset } from '../../simulation/geometry';
 import { bufferStop } from '../../simulation/world-stop-markers';
-import {
-  falkenriedFleet,
-  levelNetwork,
-  levelState,
-  parked,
-  straight,
-  withTurnouts,
-} from '../kit';
-import type { EdgePlan, TestLevel } from '../kit';
-import type { Network, Signal } from '../../shared/types';
+import { falkenriedFleet, levelState, parked } from '../kit';
+import { TOE, testgleisTracks } from '../testgleis-track';
+import type { TestLevel } from '../kit';
+import type {
+  Network,
+  Signal,
+  StopMarker,
+  TrackPosition,
+} from '../../shared/types';
 
-const TOE = 150;
-const END = 450;
-const SPACING = 4.5;
-const LEAD = 70;
-
-const NODES = {
-  west: { x: 0, y: 0 },
-  weiche: { x: TOE, y: 0 },
-  ost1: { x: END, y: 0 },
-  ost2: { x: END, y: SPACING },
-};
-
-const EDGES: EdgePlan[] = [
-  {
-    id: 'zufahrt',
-    name: 'Testgleis · Zufahrt',
-    from: 'west',
-    to: 'weiche',
-    segments: straight(NODES.west, NODES.weiche),
-  },
-  {
-    id: 'gleis1',
-    name: 'Testgleis · Gleis 1',
-    from: 'weiche',
-    to: 'ost1',
-    segments: straight(NODES.weiche, NODES.ost1),
-  },
-  {
-    id: 'gleis2',
-    name: 'Testgleis · Gleis 2',
-    from: 'weiche',
-    to: 'ost2',
-    segments: [
-      ...parallelOffset(NODES.weiche, 0, LEAD, SPACING),
-      line({ x: TOE + LEAD, y: SPACING }, NODES.ost2),
-    ],
-  },
-];
-
-function tracks() {
-  const network = levelNetwork(NODES, EDGES);
-  network.switches = [
-    {
-      id: 'W1',
-      nodeId: 'weiche',
-      stem: 'zufahrt',
-      branches: ['gleis1', 'gleis2'],
-      active: 'gleis1',
-    },
-  ];
-  network.interlockings = [
-    {
-      id: 'Tw',
-      name: 'Testgleis West',
-      point: { x: 120, y: -16 },
-      switchIds: ['W1'],
-    },
-  ];
-  return withTurnouts(network);
-}
+const at = (
+  edgeId: string,
+  distance: number,
+  direction: 1 | -1,
+): TrackPosition => ({ edgeId, distance, direction });
 
 function signal(
   id: string,
   name: string,
   kind: Signal['kind'],
-  edgeId: string,
-  distance: number,
-  direction: 1 | -1,
+  position: TrackPosition,
+  extras: Partial<Signal> = {},
 ): Signal {
   return {
     id,
     name,
     kind,
-    position: { edgeId, distance, direction },
+    position,
     interlockingId: 'Tw',
     enabled: true,
-    ...(kind === 'semaphore' ? { arms: 2 as const } : {}),
+    ...extras,
   };
 }
 
-function equip(network: Network) {
+function signals(network: Network): Signal[] {
   const fouling = network.turnouts[0].fouling + 3;
-  network.signals = [
-    signal('A', 'Einfahrt Testgleis', 'semaphore', 'zufahrt', TOE - 40, 1),
-    signal('Sp1', 'Gleis 1 · Rangieren West', 'ground', 'gleis1', fouling, -1),
-    signal('Sp2', 'Gleis 2 · Rangieren West', 'ground', 'gleis2', fouling, -1),
+  return [
+    signal('Va', 'Vorsignal zu A', 'distant', at('zufahrt', 20, 1), {
+      distantFor: 'A',
+    }),
+    signal('A', 'Einfahrt Testgleis', 'semaphore', at('zufahrt', TOE - 40, 1), {
+      arms: 2,
+    }),
+    signal('N1', 'Ausfahrt Gleis 1', 'semaphore', at('gleis1', fouling, -1), {
+      arms: 1,
+    }),
+    signal(
+      'Sp2',
+      'Gleis 2 · Rangieren West',
+      'ground',
+      at('gleis2', fouling, -1),
+    ),
   ];
-  network.stopMarkers = [
+}
+
+function board(
+  id: string,
+  kind: StopMarker['kind'],
+  name: string,
+  position: TrackPosition,
+): StopMarker {
+  return { id, kind, name, board: true, position };
+}
+
+function markers(network: Network): StopMarker[] {
+  return [
+    board('H-Gl1', 'stop', 'Halttafel Gleis 1 Ost', at('gleis1ost', 60, 1)),
+    board(
+      'Ra',
+      'shuntLimit',
+      'Rangierhalttafel Zufahrt',
+      at('zufahrt', 40, -1),
+    ),
     bufferStop(network, 'zufahrt', 'Prellbock Zufahrt'),
-    bufferStop(network, 'gleis1', 'Prellbock Gleis 1'),
+    bufferStop(network, 'gleis1ost', 'Prellbock Gleis 1'),
     bufferStop(network, 'gleis2', 'Prellbock Gleis 2'),
+    bufferStop(network, 'gleis3', 'Prellbock Gleis 3'),
   ];
+}
+
+function equip(network: Network) {
+  network.signals = signals(network);
+  network.stopMarkers = markers(network);
   return network;
 }
 
@@ -110,7 +89,7 @@ export function testgleisState() {
   const fleet = falkenriedFleet();
   const wagons = ['wagen-01', 'wagen-02', 'wagen-03'];
   return levelState(
-    equip(tracks()),
+    equip(testgleisTracks()),
     [fleet['lok-01'], ...wagons.map((id) => fleet[id])],
     [
       parked('t3', ['lok-01'], 'zufahrt', 60, 'Bereit'),

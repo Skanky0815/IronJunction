@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { ready, openSwitchW01 } from './helpers';
+import { openTestLevel, point } from './helpers';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 
 test('switch lantern catalogue supports both hands and the quarter-turn preview', async ({
   page,
@@ -33,26 +34,23 @@ test('switch lantern catalogue supports both hands and the quarter-turn preview'
 test('map lanterns follow real switch commands in both positions', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  await openSwitchW01(page);
-  await page
-    .getByRole('button', { name: 'W02 Westliche Gleisharfe', exact: true })
-    .click();
+  const node = testgleisState().network.nodes.weiche.point;
+  await point(page, node.x, node.y);
+  await expect(
+    page.getByRole('heading', { name: 'Weiche W1', exact: true }),
+  ).toBeVisible();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
-    /W02:straight:settled/,
+    /W1:straight:settled/,
   );
   await page
     .getByRole('button', { name: 'Weiche umstellen', exact: true })
     .click();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
-    /W02:branch:settled/,
+    /W1:branch:settled/,
   );
   await expect(
     page
@@ -67,6 +65,6 @@ test('map lanterns follow real switch commands in both positions', async ({
     .click();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
-    /W02:straight:settled/,
+    /W1:straight:settled/,
   );
 });

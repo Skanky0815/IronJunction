@@ -31,16 +31,26 @@ const arrived = (s: GameState) =>
   !s.consists.find((c) => c.id === 't3')!.speed;
 
 describe('Testgleis', () => {
-  it('builds one turnout with signals and an interlocking', () => {
+  it('builds a lever turnout, a hand turnout, signals, boards and an interlocking', () => {
     const { network } = buildTestLevel('testgleis');
-    expect(network.switches.map((sw) => sw.id)).toEqual(['W1']);
-    expect(network.turnouts).toHaveLength(1);
-    expect(network.interlockings[0].switchIds).toEqual(['W1']);
-    expect(network.signals.map((s) => s.kind).toSorted()).toEqual([
-      'ground',
-      'ground',
-      'semaphore',
+    expect(network.switches.map((sw) => [sw.id, !!sw.hand])).toEqual([
+      ['W1', false],
+      ['W2', true],
     ]);
+    expect(network.turnouts).toHaveLength(2);
+    expect(network.interlockings[0].switchIds).toEqual(['W1']);
+    expect(
+      network.signals.map((s) => `${s.id}:${s.kind}:${s.arms ?? ''}`),
+    ).toEqual([
+      'Va:distant:',
+      'A:semaphore:2',
+      'N1:semaphore:1',
+      'Sp2:ground:',
+    ]);
+    expect(network.signals[0].distantFor).toBe('A');
+    expect(
+      network.stopMarkers.filter((m) => m.board).map((m) => m.kind),
+    ).toEqual(expect.arrayContaining(['stop', 'shuntLimit', 'bufferStop']));
   });
 
   it('keeps signals clear of the turnout like in Falkenried', () => {

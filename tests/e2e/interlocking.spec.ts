@@ -2,7 +2,16 @@ import { interlockingFocusPoint } from '../../src/rendering/interlocking-buildin
 import { createWorld } from '../../src/simulation/world';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { dispatch, ready, selectVehicle, T3, mapXY, syncView } from './helpers';
+import {
+  dispatch,
+  openTestLevel,
+  ready,
+  selectVehicle,
+  T3,
+  mapXY,
+  syncView,
+} from './helpers';
+import { level } from '../../src/test-levels/levels/testgleis';
 
 function cameraOf(page: Page) {
   return page
@@ -121,8 +130,7 @@ test('interlocking levers and route switches keep their full height while a trai
 test('the map canvas follows the layout when the interlocking dock opens and closes', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
   const sizes = () =>
     page.evaluate(() =>
       ['.map-area', '.world-view canvas'].map((selector) => {

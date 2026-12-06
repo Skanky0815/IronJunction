@@ -2,15 +2,15 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, mapXY, syncView } from './helpers';
-import { createWorld } from '../../src/simulation/world';
+import { mapXY, openTestLevel, syncView } from './helpers';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 import {
   signalHeadPoint,
   signalDisplayYaw,
 } from '../../src/rendering/signal-placement';
 
 const yawOf = (id: string) => {
-  const network = createWorld().network;
+  const network = testgleisState().network;
   return signalYawLabel(
     signalPose(
       network,
@@ -50,18 +50,14 @@ test('map and inspector use the approved signals with shared picking anchors', a
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map'),
-    network = createWorld().network;
+    network = testgleisState().network;
   await expect(map).toHaveAttribute(
     'data-distant-signals',
-    new RegExp(`Vn:distant:${yawOf('Vn')}:halt:settled`),
+    new RegExp(`Va:distant:${yawOf('Va')}:halt:settled`),
   );
-  for (const id of ['Vn', 'Vbkw2']) {
+  for (const id of ['Va']) {
     const signal = network.signals.find((s) => s.id === id)!;
     await syncView(page);
     const p = signalHeadPoint(network, signal);

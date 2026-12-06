@@ -2,7 +2,8 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, mapXY, syncView } from './helpers';
+import { ready, mapXY, openTestLevel, syncView } from './helpers';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
@@ -62,55 +63,45 @@ test('both forms share the lab, turn with the travel direction and animate the b
   await expect(html).toHaveAttribute('data-asset-count', '4');
 });
 
-test('the game uses both forms, picks their real head anchors and shows confirmed aspects', async ({
+test('the game draws the low form at its sidings in the travel direction', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
-  const map = page.getByTestId('world-map'),
-    network = createWorld().network;
-  await expect(map).toHaveAttribute(
-    'data-ground-signals',
-    /SpS:ground-signal:low/,
-  );
-  await expect(map).toHaveAttribute(
-    'data-ground-signals',
-    /SpI:ground-signal:low/,
-  );
-  for (const id of ['SpS', 'Sp3o']) {
-    const signal = network.signals.find((s) => s.id === id)!;
-    await syncView(page);
-    const p = signalHeadPoint(network, signal);
-    await focus(page, p);
+  const map = page.getByTestId('world-map');
+  for (const id of ['SpS', 'SpI', 'SpM', 'SpD'])
+    await expect(map).toHaveAttribute(
+      'data-ground-signals',
+      new RegExp(`${id}:ground-signal:low:${yawOf(id)}:halt:settled`),
+    );
+  expect(errors).toEqual([]);
+});
 
-    await page.mouse.click(...(await mapXY(page, p.x, p.y)));
-    await expect(
-      page.getByRole('heading', {
-        name: 'Gleissperrsignal ' + id,
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId(id === 'Sp3o' ? 'ground-art-mast' : 'ground-art-low'),
-    ).toBeVisible();
-  }
+test('the mast form is picked at its real head anchor and shows the confirmed aspect', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openTestLevel(page, level.id);
+  const map = page.getByTestId('world-map'),
+    network = testgleisState().network;
+  const signal = network.signals.find((s) => s.id === 'Sp2')!;
   await expect(map).toHaveAttribute(
     'data-ground-signals',
-    new RegExp(`SpM:ground-signal:low:${yawOf('SpM')}:`),
+    new RegExp(
+      `Sp2:ground-signal:mast:${signalYawLabel(signalPose(network, signal).yaw)}:halt:settled`,
+    ),
   );
-  await expect(map).toHaveAttribute(
-    'data-ground-signals',
-    new RegExp(`SpD:ground-signal:low:${yawOf('SpD')}:`),
-  );
-  await expect(map).toHaveAttribute(
-    'data-ground-signals',
-    new RegExp(`SpS:ground-signal:low:${yawOf('SpS')}:halt:settled`),
-  );
+  await syncView(page);
+  const p = signalHeadPoint(network, signal);
+  await focus(page, p);
+  await page.mouse.click(...(await mapXY(page, p.x, p.y)));
+  await expect(
+    page.getByRole('heading', { name: 'Gleissperrsignal Sp2', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTestId('ground-art-mast')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -118,28 +109,30 @@ test('a real interlocking command drives the shared blade and reduced motion sna
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page
-    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
-    .click();
-  await page
-    .getByRole('button', { name: 'Hebel W05 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel W1 umlegen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Hebel W05 umlegen', exact: true }),
+    page.getByRole('button', { name: 'Hebel W1 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
-    .getByRole('button', { name: 'Fahrstraße ab SpI sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab Sp2 sperren', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
+  await expect(page.getByTestId('prepared-route')).toContainText(
+    'Sp2 – zufahrt',
+  );
   await page
-    .getByRole('button', { name: 'Signalhebel SpI umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Sp2 umlegen', exact: true })
     .click();
+  const network = testgleisState().network;
+  const sp2 = network.signals.find((s) => s.id === 'Sp2')!;
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-ground-signals',
-    new RegExp(`SpI:ground-signal:low:${yawOf('SpI')}:clear:settled`),
+    new RegExp(
+      `Sp2:ground-signal:mast:${signalYawLabel(signalPose(network, sp2).yaw)}:clear:settled`,
+    ),
   );
 });
 

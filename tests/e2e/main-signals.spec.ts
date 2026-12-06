@@ -2,11 +2,11 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, mapXY, syncView } from './helpers';
-import { createWorld } from '../../src/simulation/world';
+import { mapXY, openTestLevel, syncView } from './helpers';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 const yawOf = (id: string) => {
-  const network = createWorld().network;
+  const network = testgleisState().network;
   return signalYawLabel(
     signalPose(
       network,
@@ -45,22 +45,18 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map'),
-    network = createWorld().network;
+    network = testgleisState().network;
   await expect(map).toHaveAttribute(
     'data-main-signals',
     new RegExp(`A:semaphore:2:${yawOf('A')}:halt:settled`),
   );
   await expect(map).toHaveAttribute(
     'data-main-signals',
-    new RegExp(`N:semaphore:1:${yawOf('N')}:halt:settled`),
+    new RegExp(`N1:semaphore:1:${yawOf('N1')}:halt:settled`),
   );
-  for (const id of ['A', 'N', 'Bkw1', 'Bkw2']) {
+  for (const id of ['A', 'N1']) {
     await syncView(page);
     const signal = network.signals.find((s) => s.id === id)!,
       p = signalHeadPoint(network, signal);
@@ -69,7 +65,7 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
     await page.mouse.click(...(await mapXY(page, p.x, p.y)));
     await expect(
       page.getByRole('heading', {
-        name: (id.startsWith('Bk') ? 'Blocksignal ' : 'Formhauptsignal ') + id,
+        name: 'Formhauptsignal ' + id,
         exact: true,
       }),
     ).toBeVisible();
