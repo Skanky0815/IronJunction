@@ -16,7 +16,7 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { platformDoorOpening } from './compartment-coach-platform';
 import type { WheelPhases } from './wheel-motion';
 
-type Entry = { object: Container; door: number };
+type Entry = { object: Container; door: number; side?: 1 | -1 };
 const PW3_MARKER = {
   label: 'pw3-selection',
   draw: (a: number) => selection(a),
@@ -41,15 +41,17 @@ export function createWorldPw3(
       car.position.set(pose.x, pose.y);
       if (gpu) turnObject(car, pose.angle, PW3_MARKER);
       car.getChildByLabel('pw3-selection')!.visible = selected;
-      updatePw3Motion(car, {
-        door: entries.get(v.id)!.door,
-        loaded: v.load > 0,
-        wheelAngle: wheels.phase(v.id),
-      });
+      updatePw3Motion(car, motion(entries.get(v.id)!, v, wheels));
     },
     update: (s: GameState) => animate(entries, s, wheels),
   };
 }
+const motion = (e: Entry, v: Vehicle, wheels: WheelPhases) => ({
+  door: e.door,
+  loaded: v.load > 0,
+  wheelAngle: wheels.phase(v.id),
+  side: e.side,
+});
 function build(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
@@ -59,7 +61,7 @@ function build(
   const object = createPw3(materials, angle);
   object.addChild(selection(angle));
   const old = entries.get(v.id);
-  entries.set(v.id, { object, door: old?.door ?? 0 });
+  entries.set(v.id, { object, door: old?.door ?? 0, side: old?.side });
   return object;
 }
 function animate(
@@ -77,14 +79,9 @@ function animate(
     const c = s.consists.find((c) => c.vehicleIds.includes(id));
     const door = platformDoorOpening(s, c?.id);
     if (door === e.door && !wheels.moved(id)) continue;
-    const opened = door !== e.door;
+    if (door !== e.door && e.door === 0) e.side = platformSide(s, id);
     e.door = door;
-    updatePw3Motion(e.object, {
-      door,
-      loaded: v.load > 0,
-      wheelAngle: wheels.phase(id),
-      ...(opened && { side: platformSide(s, id) }),
-    });
+    updatePw3Motion(e.object, motion(e, v, wheels));
     changed = true;
   }
   return changed;
