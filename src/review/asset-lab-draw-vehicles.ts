@@ -1,3 +1,4 @@
+import { drawLabP8 } from './asset-lab-p8';
 import { drawLabExpress } from './asset-lab-express';
 import { drawLabPwPost } from './asset-lab-pwpost';
 import { drawLabCc } from './asset-lab-cc';
@@ -26,6 +27,7 @@ const DRAW: Record<
   pw: drawLabPw,
   sml: drawLabSml,
   g81: drawLabG81,
+  p8: drawLabP8,
   t11: drawLabT11,
   t3: drawLabT3,
   pw3: drawLabPw3,

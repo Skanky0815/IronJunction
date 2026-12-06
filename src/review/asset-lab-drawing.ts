@@ -121,7 +121,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   else if (
     state.anchors &&
     isRailVehicle(a.kind) &&
-    !['t3', 't11', 'g81'].includes(definition(a.kind).object?.type ?? '')
+    !['t3', 't11', 'g81', 'p8'].includes(definition(a.kind).object?.type ?? '')
   ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);

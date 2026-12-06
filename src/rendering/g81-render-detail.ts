@@ -1,8 +1,11 @@
 import { point } from './modular/assembly';
 import type { Part, Surface, Tube, Vec3 } from './modular/assembly';
-export function optimizeG81Parts(parts: Part[]): Part[] {
+export function optimizeG81Parts(
+  parts: Part[],
+  engineParent = 'g81:engine',
+): Part[] {
   return parts.map((p) =>
-    p.parent !== 'g81:engine'
+    p.parent !== engineParent
       ? p
       : {
           ...p,

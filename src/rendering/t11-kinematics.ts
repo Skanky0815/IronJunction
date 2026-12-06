@@ -2,62 +2,109 @@ import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { T11 } from './t11-spec';
 
+export const T11_MOTION = {
+  axles: T11.axles,
+  radius: T11.radius,
+  pivotX: T11.valvePivotX,
+  pivotZ: T11.valvePivotZ,
+  connectingLength: 2.2,
+  pistonZ: 0.94,
+  unionZ: 0.9,
+  slideZ: 1.49,
+  eccentricLength: 1.2,
+  combinationLength: 1.3,
+};
+export type HeusingerProfile = typeof T11_MOTION;
 export const t11Phase = (side: number, rotation = 0) =>
   0.6 + (side < 0 ? Math.PI / 2 : 0) + rotation;
-export function t11CrankPin(x: number, side: number, rotation = 0) {
+export function t11CrankPin(
+  x: number,
+  side: number,
+  rotation = 0,
+  spec = T11_MOTION,
+) {
   const a = t11Phase(side, rotation);
   return point(
     x + 0.315 * Math.cos(a),
     side * 1.04,
-    T11.radius + 0.315 * Math.sin(a),
+    spec.radius + 0.315 * Math.sin(a),
   );
 }
-export function t11Crosshead(side: number, rotation: number) {
-  const p = t11CrankPin(T11.axles[1], side, rotation);
-  const length = 2.2;
+export function t11Crosshead(
+  side: number,
+  rotation: number,
+  spec = T11_MOTION,
+) {
+  const p = t11CrankPin(spec.axles[1], side, rotation, spec);
+  const length = spec.connectingLength;
   return point(
-    p.x + Math.sqrt(length ** 2 - (0.94 - p.z) ** 2),
+    p.x + Math.sqrt(length ** 2 - (spec.pistonZ - p.z) ** 2),
     side * 1.14,
-    0.94,
+    spec.pistonZ,
   );
 }
-export function t11ValveLink(side: number, rotation: number) {
-  const a = t11Phase(side, rotation) + Math.PI / 2,
-    y = side * 1.2;
-  const eccentric = point(
-    T11.axles[1] + 0.18 * Math.cos(a),
-    y,
-    T11.radius + 0.18 * Math.sin(a),
+export function t11ValveLink(
+  side: number,
+  rotation: number,
+  spec = T11_MOTION,
+) {
+  const { eccentric, pivot, bottom, joint } = valveOscillator(
+    side,
+    rotation,
+    spec,
   );
-  const pivot = point(T11.valvePivotX, y, T11.valvePivotZ);
-  const bottom = circleJoint(pivot, 0.4, eccentric, 1.2, false);
-  const joint = point(
-    pivot.x - (bottom.x - pivot.x) * 0.6,
-    y,
-    pivot.z - (bottom.z - pivot.z) * 0.6,
-  );
-  const cross = t11Crosshead(side, rotation);
-  const union = point(cross.x - 0.26, y, 0.9);
+  const y = side * 1.2;
+  const cross = t11Crosshead(side, rotation, spec);
+  const union = point(cross.x - 0.26, y, spec.unionZ);
   return {
     eccentric,
     pivot,
     bottom,
     joint,
     union,
-    ...combination(joint, union),
+    ...combination(joint, union, spec),
   };
 }
-function combination(joint: Vec3, union: Vec3) {
+function valveOscillator(
+  side: number,
+  rotation: number,
+  spec: HeusingerProfile,
+) {
+  const a = t11Phase(side, rotation) + Math.PI / 2,
+    y = side * 1.2;
+  const eccentric = point(
+    spec.axles[1] + 0.18 * Math.cos(a),
+    y,
+    spec.radius + 0.18 * Math.sin(a),
+  );
+  const pivot = point(spec.pivotX, y, spec.pivotZ);
+  const bottom = circleJoint(
+    pivot,
+    0.4,
+    eccentric,
+    spec.eccentricLength,
+    false,
+  );
+  const joint = point(
+    pivot.x - (bottom.x - pivot.x) * 0.6,
+    y,
+    pivot.z - (bottom.z - pivot.z) * 0.6,
+  );
+  return { eccentric, pivot, bottom, joint };
+}
+function combination(joint: Vec3, union: Vec3, spec: HeusingerProfile) {
   const pose = (a: number) => {
-    const upperZ = 1.49 + 0.12 * Math.cos(a);
-    const x = joint.x + Math.sqrt(1.3 ** 2 - (upperZ - joint.z) ** 2);
-    const slide = point(x - 0.12 * Math.sin(a), joint.y, 1.49);
+    const upperZ = spec.slideZ + 0.12 * Math.cos(a);
+    const x =
+      joint.x +
+      Math.sqrt(spec.combinationLength ** 2 - (upperZ - joint.z) ** 2);
+    const slide = point(x - 0.12 * Math.sin(a), joint.y, spec.slideZ);
     return {
       upper: point(x, joint.y, upperZ),
       lower: point(
         slide.x - 0.52 * Math.sin(a),
         joint.y,
-        1.49 - 0.52 * Math.cos(a),
+        spec.slideZ - 0.52 * Math.cos(a),
       ),
       slide,
     };

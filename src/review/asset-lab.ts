@@ -1,3 +1,4 @@
+import { p8Setup, p8Zoom, describeP8 } from './asset-lab-p8';
 import {
   workerHouseSetup,
   workerHouseZoom,
@@ -128,6 +129,7 @@ function labZoom() {
   if (pwSetup()) return pwZoom();
   if (personnelSetup()) return personnelZoom();
   if (smlSetup()) return smlZoom();
+  if (p8Setup()) return p8Zoom();
   if (g81Setup()) return g81Zoom();
   if (t11Setup()) return t11Zoom();
   if (t3Setup()) return t3Zoom();
@@ -169,6 +171,7 @@ function initialSnap() {
     pwSetup,
     personnelSetup,
     smlSetup,
+    p8Setup,
     g81Setup,
     t11Setup,
     t3Setup,
@@ -264,6 +267,7 @@ function initialGrid() {
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
+    !p8Setup() &&
     !g81Setup() &&
     !t11Setup() &&
     !junctionSetup() &&
@@ -307,6 +311,7 @@ function initialAnchors() {
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
+    !p8Setup() &&
     !g81Setup() &&
     !t11Setup() &&
     !t3Setup() &&
@@ -332,6 +337,7 @@ function describeStudies() {
   describeT3();
   describeT11();
   describeSml();
+  describeP8();
   describeG81();
   describePersonnel();
 }

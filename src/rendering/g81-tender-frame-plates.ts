@@ -14,7 +14,7 @@ export function g81TenderFramePlates(y: number) {
     ...piercedPlate(center, b, y),
   ];
 }
-function piercedPlate(a: number, b: number, y: number) {
+export function piercedPlate(a: number, b: number, y: number) {
   const center = (a + b) / 2;
   const outer = outline(a, b, 0.38, 1.04, 0.015);
   const inner = outline(center - 0.18, center + 0.18, 0.52, 0.8, 0.045);

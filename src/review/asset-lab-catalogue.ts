@@ -1,3 +1,4 @@
+import { p8Catalogue } from './asset-lab-p8';
 import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
 import { pwPostCatalogue } from './asset-lab-pwpost';
@@ -39,6 +40,7 @@ export type Definition = {
       | 'personnel'
       | 'sml'
       | 'tail'
+      | 'p8'
       | 'g81'
       | 't11'
       | 't3'
@@ -81,6 +83,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...personnelCatalogue(),
   ...smlCatalogue(),
   ...g81Catalogue(),
+  ...p8Catalogue(),
   ...t11Catalogue(),
   ...t3Catalogue(),
   ...pw3Catalogue(),

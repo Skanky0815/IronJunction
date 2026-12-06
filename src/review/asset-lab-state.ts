@@ -1,3 +1,4 @@
+import { p8Setup, p8Defaults, p8Detail, p8Comparisons } from './asset-lab-p8';
 import {
   workerHouseSetup,
   workerEstateSetup,
@@ -164,6 +165,9 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (p8Setup()
+    ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
+    : null) ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
@@ -206,6 +210,7 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (p8Setup()) return p8Defaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
   if (pwPostSetup()) return pwPostDefaults();
@@ -288,7 +293,9 @@ export function loadAssets() {
       data.every(valid) &&
       new Set(data.map((a) => a.id)).size === data.length
     )
-      return expressComparisons(ccComparisons(pwComparisons(data)));
+      return p8Comparisons(
+        expressComparisons(ccComparisons(pwComparisons(data))),
+      );
   } catch {
     return defaults();
   }
