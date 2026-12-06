@@ -1,6 +1,7 @@
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Assembly, Box, Part, Surface, Vec3 } from './modular/assembly';
 import { boardAssembly } from './static-board-model';
+import { RAIL_COLORS } from './tracks/track3d/track3d-profile';
 
 export const BUFFER_STOP = {
   gauge: 1.435,
@@ -41,6 +42,13 @@ function curve(a: Vec3, b: Vec3, c: Vec3, d: Vec3) {
 function profileSurface(points: Vec3[], color: number): Surface {
   return { kind: 'surface', points, color };
 }
+const FRAME = {
+  web: RAIL_COLORS.web,
+  foot: RAIL_COLORS.foot,
+  plate: RAIL_COLORS.foot,
+};
+const railFace = (offset: number, flange: boolean) =>
+  flange && offset < 0 ? FRAME.foot : FRAME.web;
 function quad(
   at: (p: Vec3, side: number, offset: number) => Vec3,
   a: Vec3,
@@ -66,7 +74,7 @@ function quad(
       at(b, ...(v as [number, number])),
       at(a, ...(v as [number, number])),
     ],
-    flange ? 0x80563c : 0x614737,
+    railFace(offset, flange),
   );
 }
 function segment(a: Vec3, b: Vec3, x: number): Surface[] {
@@ -139,7 +147,7 @@ function bolts(x: number): Part['shapes'] {
     from: point(x, 0.022, z),
     to: point(x, 0.04, z),
     radius: 0.026,
-    color: 0x5c5143,
+    color: FRAME.plate,
   }));
 }
 function plates(x: number): Part['shapes'] {
@@ -147,14 +155,14 @@ function plates(x: number): Part['shapes'] {
     box(
       point(x - 0.085, 0.004, 0.88),
       point(0.17, 0.018, 0.34),
-      0x594b3d,
+      FRAME.plate,
       'iron',
     ),
     ...[0.85, -2.4].map((y) =>
       box(
         point(x - 0.13, y - 0.15, 0.065),
         point(0.26, 0.3, 0.025),
-        0x635044,
+        FRAME.plate,
         'iron',
       ),
     ),
