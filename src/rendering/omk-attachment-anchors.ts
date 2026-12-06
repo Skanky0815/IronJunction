@@ -1,7 +1,5 @@
-import {
-  wagonStepAnchor,
-  WAGON_PLATFORM_STEP_INSET,
-} from './goods-wagon-steps';
+import { OMK_CAB_STEP } from './omk-grounded-cab';
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { OMK } from './omk-geometry';
@@ -21,18 +19,8 @@ export function omkAttachmentAnchors() {
     tailFrontRight: point(3.31, 1.19, 2.42),
     tailRearLeft: point(-3.31, -1.19, 2.42),
     tailRearRight: point(-3.31, 1.19, 2.42),
-    shunterFrontRight: wagonStepAnchor(
-      1,
-      OMK.frameEnd,
-      1,
-      WAGON_PLATFORM_STEP_INSET,
-    ),
-    shunterFrontLeft: wagonStepAnchor(
-      1,
-      OMK.frameEnd,
-      -1,
-      WAGON_PLATFORM_STEP_INSET,
-    ),
+    shunterFrontRight: point(3.8, 1.3, OMK_CAB_STEP),
+    shunterFrontLeft: point(3.8, -1.3, OMK_CAB_STEP),
     shunterRearRight: wagonStepAnchor(-1, OMK.frameStart),
   };
 }

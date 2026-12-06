@@ -10,7 +10,7 @@ export function omkFrame() {
     ...[-1, 1].map((end) =>
       omkPart(
         `end:${end}`,
-        endFittings(end, end > 0),
+        endFittings(end, end > 0, end < 0),
         point(end < 0 ? OMK.frameStart : OMK.frameEnd),
       ),
     ),

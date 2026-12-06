@@ -30,7 +30,7 @@ for (const variant of ['cab', 'platform'] as const)
         const b = assemblyAnchor(parts, 'omk', 'wheel:1:1')!;
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(4, 8);
         expect(a.z).toBe(0);
-        expect(assemblyAnchor(parts, 'omk', 'shunterFrontLeft')?.z).toBe(0.8);
+        expect(assemblyAnchor(parts, 'omk', 'shunterFrontLeft')?.z).toBe(0.685);
       },
     );
   });
@@ -72,3 +72,32 @@ it('behält den abgenommenen Kastenanschluss am Bremserhaus', () => {
     floor.kind === 'box' && floor.from.x + floor.size.x >= cabinStart,
   ).toBe(true);
 });
+
+it.each(['cab', 'platform'] as const)(
+  'supports the lowered %s deck on the frame and aligns the shunter step',
+  (variant) => {
+    const parts = omkParts(variant);
+    const deck = parts.find((p) => p.id === 'omk:brake-platform')!.shapes[0];
+    expect(deck.kind).toBe('box');
+    if (deck.kind !== 'box') throw Error('Deck missing');
+    expect(deck.from.z).toBeCloseTo(1.225);
+    expect(deck.from.z + deck.size.z).toBeCloseTo(1.305);
+    expect(deck.size.y).toBeCloseTo(2.5);
+    if (variant === 'cab') {
+      const cab = parts.find((p) => p.id === 'omk:brake-cab')!;
+      const walls = cab.shapes.filter(
+        (s) => s.kind === 'box' && s.material === 'wagonCabWood',
+      );
+      const bottom = Math.min(
+        ...walls.map((s) =>
+          s.kind === 'box' ? s.from.z + cab.origin.z : Infinity,
+        ),
+      );
+      expect(bottom).toBeCloseTo(deck.from.z + deck.size.z);
+    }
+    const placed = placedOmkParts(variant);
+    expect(assemblyAnchor(placed, 'omk', 'shunterFrontRight')?.z).toBeCloseTo(
+      0.685,
+    );
+  },
+);

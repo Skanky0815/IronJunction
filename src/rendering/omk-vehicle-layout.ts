@@ -22,7 +22,7 @@ export function omkVehicleVariant(
 export function omkVehicleBounds(length: number, cab: boolean, angle: number) {
   const corners = [-length / 2, length / 2].flatMap((x) =>
     [-1.6, 1.6].flatMap((y) =>
-      [0, cab ? 3.81 : 2.7].map((z) =>
+      [0, cab ? 3.36 : 2.7].map((z) =>
         project(
           transform(
             point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),

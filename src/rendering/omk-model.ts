@@ -15,7 +15,7 @@ import type { OmkVariant } from './omk-geometry';
 import { omkFrame } from './omk-frame';
 import { omkBody } from './omk-body';
 import { omkDoors } from './omk-doors';
-import { omkBrakePlatform } from './omk-brake-platform';
+import { omkGroundedCab } from './omk-grounded-cab';
 import { omkCargo } from './omk-loads';
 
 export function omkParts(
@@ -34,7 +34,7 @@ export function omkParts(
     ...(omkIsFrame(variant)
       ? []
       : [...omkBody(), ...omkDoors(door), ...omkCargo(omkLoad(variant), fill)]),
-    ...omkBrakePlatform(omkHasCab(variant)),
+    ...omkGroundedCab(omkHasCab(variant)),
   ];
 }
 export function placedOmkParts(
