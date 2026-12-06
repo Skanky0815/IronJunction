@@ -1,7 +1,7 @@
 import type { Network } from '../shared/types';
 import { stationPlatform, placedPlatformParts } from './platform-model';
 import { point, assemblyAnchor } from './modular/assembly';
-import type { Vec3 } from './modular/assembly';
+import type { PlacedPart, Vec3 } from './modular/assembly';
 import { platformWaitingSlots, waitingPeople } from './platform-waiting-slots';
 import type { WaitingSlot } from './platform-waiting-slots';
 import { placedStationPerson } from './station-people-model';
@@ -31,42 +31,65 @@ function createLayout(network: Network) {
 function clearOfMaster(p: Vec3, master: Vec3) {
   return Math.hypot(p.x - master.x, p.y - master.y) > 1.4;
 }
-export function stationPassengerParts(
-  network: Network,
-  count: number,
-  seed: string,
-) {
+export type StationFigure = { id: string; parts: () => PlacedPart[] };
+function layoutOf(network: Network) {
   let layout = layouts.get(network);
   if (!layout) {
     layout = createLayout(network);
     layouts.set(network, layout);
   }
+  return layout;
+}
+export function stationPeople(network: Network, count: number, seed: string) {
+  const layout = layoutOf(network);
   const seated = Math.min(layout.seats.length, Math.ceil(count / 4));
   const standing = waitingPeople(layout.slots, count - seated, seed);
+  const master: StationFigure = {
+    id: 'master',
+    parts: () =>
+      placedStationPerson('stationmaster', layout.master, Math.PI / 2, false),
+  };
   return {
     standing: standing.length,
     seated,
-    parts: [
-      ...placedStationPerson(
-        'stationmaster',
-        layout.master,
-        Math.PI / 2,
-        false,
-      ),
-      ...standing.flatMap((p) =>
-        placedStationPerson(p.kind, p.position, p.angle, p.luggage, p.palette),
-      ),
+    people: [
+      master,
+      ...standing.map((p) => ({
+        id: `stand:${p.id}`,
+        parts: () =>
+          placedStationPerson(
+            p.kind,
+            p.position,
+            p.angle,
+            p.luggage,
+            p.palette,
+          ),
+      })),
       ...seatedPeople(layout.seats, seated, seed),
     ],
   };
 }
-function seatedPeople(slots: WaitingSlot[], count: number, seed: string) {
-  return waitingPeople(slots, count, seed).flatMap((p) =>
-    placedSeatedPerson(
-      p.kind,
-      p.position,
-      slots.find((s) => s.id === p.id)!.angle,
-      p.palette,
-    ),
-  );
+export function stationPassengerParts(
+  network: Network,
+  count: number,
+  seed: string,
+) {
+  const { standing, seated, people } = stationPeople(network, count, seed);
+  return { standing, seated, parts: people.flatMap((p) => p.parts()) };
+}
+function seatedPeople(
+  slots: WaitingSlot[],
+  count: number,
+  seed: string,
+): StationFigure[] {
+  return waitingPeople(slots, count, seed).map((p) => ({
+    id: `seat:${p.id}`,
+    parts: () =>
+      placedSeatedPerson(
+        p.kind,
+        p.position,
+        slots.find((s) => s.id === p.id)!.angle,
+        p.palette,
+      ),
+  }));
 }

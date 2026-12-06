@@ -8,7 +8,7 @@ import { gpuLift } from './gpu/gpu-routing';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { stationPopulation } from './station-passenger-plan';
-import { stationPassengerParts } from './station-passenger-model';
+import { stationPeople } from './station-passenger-model';
 import { vehicleEntry } from './vehicle-catalog';
 import type { Seating } from './seat-passengers';
 export function drawWorldPassengers(
@@ -37,19 +37,35 @@ export function drawWorldPassengers(
   pool.sweep((object) => !!frame.s.vehicles[object.label]);
 }
 
+const stationModels = new WeakMap<
+  FrameDraw['s']['network'],
+  { key: string; model: ReturnType<typeof stationPeople> }
+>();
+function stationModel(s: FrameDraw['s']) {
+  const population = stationPopulation(s);
+  let entry = stationModels.get(s.network);
+  if (entry?.key !== population.key) {
+    const { count, seed } = population;
+    entry = {
+      key: population.key,
+      model: stationPeople(s.network, count, seed),
+    };
+    stationModels.set(s.network, entry);
+  }
+  return { seed: population.seed, model: entry.model };
+}
+
 function drawStationPassengers(frame: FrameDraw, pool: DisplayPool<Container>) {
-  const population = stationPopulation(frame.s);
-  pool.take('station', population.key, () => {
-    const model = stationPassengerParts(
-      frame.s.network,
-      population.count,
-      population.seed,
+  const { seed, model } = stationModel(frame.s);
+  for (const person of model.people)
+    pool.take(`station:${person.id}`, `${seed}/${person.id}`, () =>
+      gpuLift(BED_TOP, () =>
+        personnelDrawing(person.parts(), 0, `station:${person.id}`),
+      ),
     );
-    frame.element.dataset.waitingPassengers = String(model.standing);
-    frame.element.dataset.seatedBenchPassengers = String(model.seated);
-    frame.element.dataset.stationMasters = '1';
-    return gpuLift(BED_TOP, () => personnelDrawing(model.parts, 0, 'station'));
-  });
+  frame.element.dataset.waitingPassengers = String(model.standing);
+  frame.element.dataset.seatedBenchPassengers = String(model.seated);
+  frame.element.dataset.stationMasters = '1';
 }
 
 function coachDrawing(
