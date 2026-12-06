@@ -9,6 +9,7 @@ import {
 import type { Stop } from './station-stops';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
+import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
 import { announceByRadio } from './radio';
 import { passengerFleet } from './world';
@@ -245,6 +246,7 @@ function arriveAtPlatform(
   p.stops++;
   recordArrival(s, 'passenger', c);
   p.dwellRemaining = PASSENGER_DWELL;
+  openDoors(c);
   setPhase(s, p, 'boarding');
   c.status = 'Fahrgastwechsel und Gepäckwechsel';
   emit(s, `${who(s, p)}: ${exchangeBaggage(s, p)}`);
@@ -302,6 +304,7 @@ function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
         ? 'eastbound'
         : 'westbound';
   delete c.train;
+  openDoors(c);
   setPhase(s, p, 'scheduled');
   c.status = 'Außerhalb · nächste Personenzugfahrt';
 }
@@ -310,6 +313,7 @@ function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
   const goal = exitGoal(s.network, portal);
   if (!atExit(s.network, portal, front)) {
     dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train');
+    holdForDoors(s, c);
     if (c.target !== null) recordDeparture(s, 'passenger', c);
     return;
   }

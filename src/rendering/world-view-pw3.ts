@@ -13,6 +13,7 @@ import { updatePw3Motion } from './pw3-animation';
 import { pw3VehicleBounds } from './pw3-vehicle';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
+import { platformDoorOpening } from './compartment-coach-platform';
 import type { WheelPhases } from './wheel-motion';
 
 type Entry = { object: Container; door: number };
@@ -46,8 +47,7 @@ export function createWorldPw3(
         wheelAngle: wheels.phase(v.id),
       });
     },
-    update: (s: GameState, seconds: number) =>
-      animate(entries, s, seconds, wheels),
+    update: (s: GameState) => animate(entries, s, wheels),
   };
 }
 function build(
@@ -65,7 +65,6 @@ function build(
 function animate(
   entries: Map<string, Entry>,
   s: GameState,
-  seconds: number,
   wheels: WheelPhases,
 ) {
   let changed = false;
@@ -75,7 +74,8 @@ function animate(
       entries.delete(id);
       continue;
     }
-    const door = doorStep(s, id, e.door, seconds);
+    const c = s.consists.find((c) => c.vehicleIds.includes(id));
+    const door = platformDoorOpening(s, c?.id);
     if (door === e.door && !wheels.moved(id)) continue;
     const opened = door !== e.door;
     e.door = door;
@@ -89,22 +89,6 @@ function animate(
   }
   return changed;
 }
-function doorStep(s: GameState, id: string, door: number, seconds: number) {
-  const c = s.consists.find((c) => c.vehicleIds.includes(id));
-  if (c?.speed) return 0;
-  const target = boarding(s, c?.id) ? 1 : 0,
-    step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
-  return (
-    door + Math.sign(target - door) * Math.min(step, Math.abs(target - door))
-  );
-}
-const boarding = (s: GameState, consistId?: string) =>
-  [s.passenger, s.counterPassenger].some(
-    (p) =>
-      p?.consistId === consistId &&
-      p?.phase === 'boarding' &&
-      p.dwellRemaining > 3,
-  );
 function selection(angle: number) {
   const b = pw3VehicleBounds(angle);
   const marker = new Graphics()

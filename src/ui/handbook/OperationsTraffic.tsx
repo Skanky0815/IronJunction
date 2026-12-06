@@ -91,8 +91,9 @@ export function PassengerSection() {
           Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier
           Abteilwagen: B3, CC, ABC4 und D3) hält zwei Minuten an Gleis 1 und
           tauscht Gepäck aus. Das hohe Zugführerabteil des Pw3 zeigt zur Lok.
-          Beim Fahrgastwechsel öffnen sich die Abteiltüren zur Bahnsteigseite
-          und schließen vor der Abfahrt.
+          Beim Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur
+          Bahnsteigseite und bleiben offen, bis die Ausfahrt gestellt ist; dann
+          schließen sie, und der Zug fährt einige Sekunden später an.
         </li>
         <li>
           Schnell- und Durchgangsgüterzug halten nicht. Der Durchgangsgüterzug

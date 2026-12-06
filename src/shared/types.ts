@@ -235,6 +235,7 @@ export type Consist = {
   acceleration: number;
   stopReason: StopReason;
   plan?: { edgeId: string; distance: number };
+  doorHold?: number;
 };
 export type DomainEvent = {
   id: number;
@@ -369,7 +370,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 57;
+  version: 58;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

@@ -26,6 +26,7 @@ import {
   holdReservation,
   pruneReservation,
 } from './signalling';
+import { doorsHold } from './passenger-doors';
 import { emit } from './engine-events';
 import { driverCall, radio } from './radio';
 import { signalEnabled } from './engine-guards';
@@ -139,6 +140,7 @@ function applyMotion(s: GameState, c: Consist, motion: Motion, dt: number) {
 function runningOrder(s: GameState, c: Consist) {
   return (
     c.target !== null &&
+    !doorsHold(s, c) &&
     s.reservations.some((r) => r.consistId === c.id && r.phase === 'active')
   );
 }
