@@ -32,7 +32,7 @@ export function OccupancySection() {
         Rangierfahrten dürfen bis an Wagen heranfahren.
       </p>
       <p>
-        Das Streckenblockfeld in Bw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
+        Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
         Ausfahrt), Zustand und Zug. ⇄ fragt die Erlaubnis beim Nachbarbahnhof
         an. Nach einer Ausfahrt bleibt die Strecke bis zum Rückblock (3
         Betriebsminuten) gesperrt.

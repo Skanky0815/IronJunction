@@ -5,9 +5,14 @@ const BOXES: [string, string, string, string][] = [
     'Fw',
     'Falkenried West',
     'W01, W02, W08, W12, W15–W17',
-    'V (mit Vv), B/SpDw, A/SpW, Q, Q1/Sp1w, Sp2w–Sp4w, SpD',
+    'V (mit Vv), B/SpDw, A/SpW, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
   ],
-  ['Fo', 'Falkenried Ost', 'W03, W04, W09', 'F/SpO, P, P1/Sp1o, Sp2o–Sp4o'],
+  [
+    'Fo',
+    'Falkenried Ost',
+    'W03, W04, W09, W13',
+    'F/SpO, P, P1/Sp1o, P2, Sp2o–Sp5o',
+  ],
   ['Ai', 'Anschlüsse Industrie', 'W05, W06', 'N (mit Vn), SpI, SpS, SpM'],
 ];
 
@@ -38,13 +43,14 @@ function BoxTable() {
 
 export function StationsSection() {
   return (
-    <Section title="Die vier Stellwerke">
+    <Section title="Die drei Stellwerke">
       <BoxTable />
       <p>
-        Bw und Ai führen zusätzlich den Streckenblock nach Westhafen bzw.
-        Lindenau. Die Blockstellen Bkw und Bk arbeiten selbsttätig, lassen sich
-        aber auch von Hand bedienen. Die örtlichen Handweichen W10/W14 im Bw und
-        W11 am Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
+        Fw und Ai führen zusätzlich den Streckenblock nach Westhafen bzw.
+        Lindenau. Auf den Strecken liegen die Blockstellen Bkw (Westhafen) und
+        Bk (Lindenau); sie arbeiten selbsttätig, lassen sich aber auch von Hand
+        bedienen. Die örtlichen Handweichen W10/W14 im Bw und W11 am
+        Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
         Automatikbetrieb direkt am Gleis gestellt; Belegung und Reservierungen
         sperren das Umstellen.
       </p>
