@@ -1,4 +1,6 @@
-import type { Vehicle } from '../shared/types';
+import { isHrmzVehicle } from './hrmz-vehicle';
+import { hrmzEndPose } from './hrmz-track-pair';
+import type { GameState, Vehicle } from '../shared/types';
 import { brakeCabMount, openBrakemanMount } from './brake-cab-interior';
 import { mountedBrakeman } from './brake-cab-personnel';
 import { vehicleEntry } from './vehicle-catalog';
@@ -19,4 +21,12 @@ export function vehicleBrakemanParts(v: Vehicle, toward: 1 | -1) {
     crews.set(key, parts);
   }
   return parts;
+}
+
+export function vehicleBrakemanPose(
+  s: GameState,
+  v: Vehicle,
+  pose: { x: number; y: number; angle: number },
+) {
+  return isHrmzVehicle(v) ? hrmzEndPose(s, v, -1) : pose;
 }

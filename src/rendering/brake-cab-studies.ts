@@ -1,3 +1,4 @@
+import { hrmzUnitParts } from './hrmz-unit';
 import { placedG10Parts } from './g10-model';
 import { placedOmkParts } from './omk-model';
 import { placedOmmkParts } from './ommk-model';
@@ -13,6 +14,7 @@ export const BRAKE_CAB_MODELS = {
   otmmk: () => placedOmmkParts('highCab'),
   sml: () => placedSmlParts(true, 'empty'),
   pwg: () => placedPwParts(),
+  hh: () => hrmzUnitParts(true),
 };
 export type BrakeCabKind = keyof typeof BRAKE_CAB_MODELS;
 const studies = new Map<string, PlacedPart[]>();

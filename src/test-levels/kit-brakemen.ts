@@ -6,20 +6,22 @@ import { standardVariant } from '../simulation/vehicle-variants';
 export function trainBrakemenState() {
   const s = freightBrakemanState();
   const c = s.consists[0];
-  const cabs = ['g', 'omk', 'ommk', 'otmmk', 'smlru'].map((key, index) => {
-    const wagon = wagonVehicle(
-      wagonClasses.find((spec) => spec.key === key)!,
-      {
-        id: `bremser-${key}-haus`,
-        number: `Bremserprobe ${key}`,
-        owner: 'Testgleis',
-      },
-      { ...standardVariant, brakeCab: true },
-    );
-    wagon.facing = index % 2 === 0 ? -1 : 1;
-    s.vehicles[wagon.id] = wagon;
-    return wagon.id;
-  });
+  const cabs = ['g', 'omk', 'ommk', 'otmmk', 'smlru', 'hhcab'].map(
+    (key, index) => {
+      const wagon = wagonVehicle(
+        wagonClasses.find((spec) => spec.key === key)!,
+        {
+          id: `bremser-${key}-haus`,
+          number: `Bremserprobe ${key}`,
+          owner: 'Testgleis',
+        },
+        { ...standardVariant, brakeCab: true },
+      );
+      wagon.facing = index % 2 === 0 ? -1 : 1;
+      s.vehicles[wagon.id] = wagon;
+      return wagon.id;
+    },
+  );
   c.vehicleIds.splice(2, 0, ...cabs);
   c.id = 'bremsprobe';
   delete s.freight;

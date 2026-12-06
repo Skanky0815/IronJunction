@@ -1,3 +1,4 @@
+import { brakeCabInterior } from './brake-cab-interior';
 import { point, type Part, type Vec3 } from './modular/assembly';
 import { box } from './platform-primitives';
 import { omkGroundedCab } from './omk-grounded-cab';
@@ -21,7 +22,20 @@ export function hrmzCab() {
       box(4, -0.2, 0.98, HRMZ.cabExtension, 0.4, 0.15, HRMZ.black),
       box(4, -1.25, 1.225, HRMZ.cabExtension, 2.5, 0.08, 0x252a26),
     ]),
-    ...omkGroundedCab(true).map((p) => ({
+    ...fittedCab(),
+    brakeCabInterior(
+      'hrmz:brake-cab-interior',
+      'hrmz',
+      fit(point(3.66, 0, 1.305)),
+      0,
+      point(0.36 * scale, 0, 0.895),
+    ),
+  ];
+}
+function fittedCab() {
+  return omkGroundedCab(true)
+    .filter((p) => !p.id.endsWith('brake-cab-interior'))
+    .map((p) => ({
       ...p,
       id: p.id.replace('omk:', 'hrmz:'),
       parent: 'hrmz',
@@ -30,8 +44,7 @@ export function hrmzCab() {
         ? p.shapes.slice(1)
         : p.shapes
       ).map(fitShape),
-    })),
-  ];
+    }));
 }
 function fitShape(shape: Part['shapes'][number]): Part['shapes'][number] {
   if (shape.kind === 'box')

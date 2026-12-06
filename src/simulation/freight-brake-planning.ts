@@ -36,15 +36,23 @@ function length(f: Formation) {
   return all.reduce((sum, v, i) => sum + v.length + (i ? COUPLER_GAP : 0), 0);
 }
 
+function brakedSpec(plan: PlannedFreightWagon) {
+  const c = wagonClasses.find((c) => c.key === plan.spec.classKey)!;
+  if (c.brakeAlternative)
+    return { classKey: c.brakeAlternative, brakeCab: true };
+  if (plan.spec.brakeCab || !wagonVariantOptions(c).brakeCab.includes(true))
+    return null;
+  return { ...plan.spec, brakeCab: true };
+}
+
 function upgrade(f: Formation, run: string[]) {
   for (let i = f.plans.length - 1; i >= 0; i--) {
     const plan = f.plans[i];
-    const c = wagonClasses.find((c) => c.key === plan.spec.classKey)!;
     if (run.length && !run.includes(`brake-plan-${i}`)) continue;
-    if (plan.spec.brakeCab || !wagonVariantOptions(c).brakeCab.includes(true))
-      continue;
+    const spec = brakedSpec(plan);
+    if (!spec) continue;
     const old = plannedVehicle(plan, i);
-    const improved = { ...plan, spec: { ...plan.spec, brakeCab: true } };
+    const improved = { ...plan, spec };
     const next = plannedVehicle(improved, i);
     if (brakeEquipment(next).handWeight <= brakeEquipment(old).handWeight)
       continue;

@@ -13,6 +13,7 @@ export const bolsterWagons: WagonClass[] = [false, true].map((cab) => ({
   capacity: 30,
   loads: ['Langholz'],
   cab: cab ? 'always' : 'none',
+  ...(cab ? {} : { brakeAlternative: 'hhcab' }),
   pattern: 'A5',
   assumed: [],
   info: `Zwei Drehschemelwagen als unteilbare HH-Einheit für gemeinsame Langholzladung. ${cab ? 'Ein Bremserhaus am äußeren Ende.' : 'Ohne Bremserhaus.'} Einzelwagen: 9,30 m und 4,50 m Achsstand, mit Bremserhaus 10,03 m. H erst ab 1924.`,

@@ -1,7 +1,7 @@
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
 import { trainBrakemen } from '../simulation/freight-brakes';
-import { vehicleBrakemanParts } from './vehicle-brakeman';
+import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
 import { RAIL_LEVEL } from './track-style';
 import type { Container } from 'pixi.js';
 import { personnelDrawing } from './personnel-drawing';
@@ -70,7 +70,8 @@ function drawBrakemen(
       const pose = poses.get(id),
         vehicle = frame.s.vehicles[id];
       if (!pose || !vehicleBrakemanParts(vehicle, toward).length) continue;
-      placePersonnel(pool, vehicle, pose, `brakeman:${toward}`, () =>
+      const mount = vehicleBrakemanPose(frame.s, vehicle, pose);
+      placePersonnel(pool, vehicle, mount, `brakeman:${toward}`, () =>
         vehicleBrakemanParts(vehicle, toward),
       );
       visible.push(id);

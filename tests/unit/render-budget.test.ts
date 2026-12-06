@@ -100,6 +100,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   'compartment-coach': 49_500,
   express: 53_500,
   g10: 38_500,
+  hrmz: 48_000,
   omk: 31_500,
   ommk: 41_000,
   pw: 44_000,

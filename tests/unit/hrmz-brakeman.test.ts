@@ -1,0 +1,53 @@
+import { expect, it } from 'vitest';
+import { level } from '../../src/test-levels/levels/hrmz-kurve';
+import { reverseConsist } from '../../src/simulation/engine-coupling';
+import { trainBrakemen } from '../../src/simulation/freight-brakes';
+import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
+import {
+  vehicleBrakemanParts,
+  vehicleBrakemanPose,
+} from '../../src/rendering/vehicle-brakeman';
+import { placedHrmz } from '../../src/rendering/hrmz-model';
+import { hrmzTrackPair } from '../../src/rendering/hrmz-track-pair';
+import { brakeCabMount } from '../../src/rendering/brake-cab-interior';
+import {
+  assemblyAnchor,
+  point,
+  transform,
+} from '../../src/rendering/modular/assembly';
+
+it('hält den Bremser im Haus des einzelnen Fahrwerks im Bogen und beim Richtungswechsel', () => {
+  const s = level.build(),
+    c = s.consists[0];
+  c.movementMode = 'train';
+  const local = brakeCabMount(placedHrmz(0, 0, false, true))!;
+  const before = new Map<string, ReturnType<typeof point>>();
+  for (const reversed of [false, true]) {
+    if (reversed) reverseConsist(s, c);
+    const poses = renderVehiclePoses(s);
+    const crews = trainBrakemen(s, c);
+    expect(crews).toHaveLength(3);
+    for (const { vehicleId, toward } of crews) {
+      const v = s.vehicles[vehicleId];
+      const pose = vehicleBrakemanPose(
+        s,
+        v,
+        poses.find((p) => p.id === vehicleId)!,
+      );
+      const head = assemblyAnchor(
+        vehicleBrakemanParts(v, toward),
+        'personnel:brakeman',
+        'head',
+      )!;
+      const actual = transform(head, point(pose.x, pose.y), pose.angle);
+      const rear = hrmzTrackPair(s, v).rear;
+      const expected = transform(local.eye, point(rear.x, rear.y), rear.angle);
+      for (const axis of ['x', 'y', 'z'] as const) {
+        expect(actual[axis]).toBeCloseTo(expected[axis], 7);
+        if (reversed)
+          expect(actual[axis]).toBeCloseTo(before.get(vehicleId)![axis], 7);
+      }
+      before.set(vehicleId, actual);
+    }
+  }
+});

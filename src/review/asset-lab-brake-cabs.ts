@@ -7,6 +7,7 @@ const NAMES = {
   otmmk: 'Otmmk',
   sml: 'Sml',
   pwg: 'Pwg · Dienstabteil',
+  hh: 'HH · Drehschemelpaar',
 };
 export const brakeCabSetup = () =>
   typeof location !== 'undefined' &&
@@ -60,7 +61,7 @@ export function brakeCabDefaults(): LabAsset[] {
 export function describeBrakeCabs() {
   document.querySelector('.toolbar > span')!.textContent = brakeShelterSetup()
     ? 'Offener Unterstand · Sml · Vergleich mit geschlossenem Haus'
-    : 'Bremserhäuser · G10, Omk, Ommk, Otmmk, Sml und Pwg';
+    : 'Bremserhäuser · G10, Omk, Ommk, Otmmk, Sml, Pwg und HH';
   document.querySelector('footer')!.textContent =
     (brakeShelterSetup()
       ? 'Sml mit vollständigem Bremser, Sitz und Bremskurbel. Ohne Einzelbauart: links geschlossenes Haus, rechts offener Unterstand. Dieselbe Unterstands-Baugruppe ist für den späteren kleinen Stahl-Om vorgesehen. '
@@ -68,7 +69,7 @@ export function describeBrakeCabs() {
     (brakeCabComparison()
       ? 'Oben Lok links, unten Lok rechts. Die Wagen bleiben gleich ausgerichtet; die T3 zeigt jeweils die Lokseite. '
       : '') +
-    'Kopf und Oberkörper blicken zur Lok, die Hände bleiben an der Bremse. Im Katalog gibt es beide Blickrichtungen mit und ohne Dacheinblick für alle sechs Bauarten. S01 dient als Maßstabs- und Materialreferenz.';
+    'Kopf und Oberkörper blicken zur Lok, die Hände bleiben an der Bremse. Im Katalog gibt es beide Blickrichtungen mit und ohne Dacheinblick für alle Bauarten. S01 dient als Maßstabs- und Materialreferenz.';
 }
 
 export function brakeCabDetail() {
@@ -82,7 +83,7 @@ export const brakeCabCutaway = () =>
   new URLSearchParams(location.search).get('einblick') === '1';
 
 export const brakeCabStorageKey = () =>
-  `ironjunction.assetLab.brakeCabs.v2.${brakeShelterSetup() ? 'sml-shelter' : brakeCabComparison() ? 'pair' : 'single'}.${brakeCabDetail() ?? 'all'}.${brakeCabCutaway() ? 'open' : 'closed'}`;
+  `ironjunction.assetLab.brakeCabs.v3.${brakeShelterSetup() ? 'sml-shelter' : brakeCabComparison() ? 'pair' : 'single'}.${brakeCabDetail() ?? 'all'}.${brakeCabCutaway() ? 'open' : 'closed'}`;
 
 export const brakeShelterSetup = () =>
   typeof location !== 'undefined' &&
@@ -125,6 +126,7 @@ export const brakeCabComparison = () =>
 function brakeCabPair(): LabAsset[] {
   const kind = brakeCabDetail() ?? 'g10';
   const suffix = brakeCabCutaway() ? '-cutaway' : '';
+  const locomotiveX = kind === 'hh' ? 17 : 12;
   return [
     ...[-1, 1].map((side) => ({
       id: side < 0 ? 'BL' : 'BR',
@@ -133,8 +135,14 @@ function brakeCabPair(): LabAsset[] {
       y: side * 4,
       angle: 0,
     })),
-    { id: 'LokL', kind: 'personnel:t3', x: -12, y: -4, angle: Math.PI },
-    { id: 'LokR', kind: 'personnel:t3', x: 12, y: 4, angle: 0 },
+    {
+      id: 'LokL',
+      kind: 'personnel:t3',
+      x: -locomotiveX,
+      y: -4,
+      angle: Math.PI,
+    },
+    { id: 'LokR', kind: 'personnel:t3', x: locomotiveX, y: 4, angle: 0 },
     { id: 'S01', kind: 'interlocking', x: -12, y: 10, angle: 0 },
   ];
 }

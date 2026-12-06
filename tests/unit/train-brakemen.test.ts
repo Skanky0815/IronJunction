@@ -31,7 +31,7 @@ describe('Bremser im tatsächlichen Fahrzeugverband', () => {
         (id) => brakeEquipment(s.vehicles[id]).handWeight > 0,
       ),
     );
-    expect(crew).toHaveLength(7);
+    expect(crew).toHaveLength(8);
     for (const mark of crew)
       expect(mark.toward).toBe(s.vehicles[mark.vehicleId].facing);
   });

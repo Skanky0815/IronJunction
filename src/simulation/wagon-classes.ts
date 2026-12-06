@@ -45,6 +45,7 @@ export type WagonClass = {
   seats?: string;
   loads: string[];
   cab?: 'none' | 'always' | 'optional';
+  brakeAlternative?: string;
   liveries?: string[];
   withCab?: { length: number; weight: number; assumed: string[] };
   info: string;

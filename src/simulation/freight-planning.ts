@@ -32,6 +32,13 @@ type Planning = {
 };
 type Candidate = { spec: FreightWagonSpec; capacity: number; length: number };
 
+function brakeLength(c: (typeof wagonClasses)[number], fallback: number) {
+  const alternative = wagonClasses.find(
+    (other) => other.key === c.brakeAlternative,
+  );
+  return alternative?.length ?? cabVariant(c)?.length ?? fallback;
+}
+
 function candidates(p: Planning, t: TransportOrder): Candidate[] {
   return wagonClasses
     .filter((c) => finishedWagon(c) && c.goods)
@@ -41,10 +48,7 @@ function candidates(p: Planning, t: TransportOrder): Candidate[] {
       const key = `${p.visit}-${p.wagons.length}-${c.key}`;
       const variant = rollVariant(wagonVariantOptions(c), key, p.s.seed);
       const dimensions = wagonSpec(c.model, variant.brakeCab);
-      return Math.max(
-        dimensions.length,
-        cabVariant(c)?.length ?? dimensions.length,
-      ) +
+      return Math.max(dimensions.length, brakeLength(c, dimensions.length)) +
         COUPLER_GAP +
         p.length <=
         p.limit + EPSILON
@@ -54,7 +58,7 @@ function candidates(p: Planning, t: TransportOrder): Candidate[] {
               capacity: Math.min(c.capacity, cargo.amount),
               length: Math.max(
                 dimensions.length,
-                cabVariant(c)?.length ?? dimensions.length,
+                brakeLength(c, dimensions.length),
               ),
             },
           ]
