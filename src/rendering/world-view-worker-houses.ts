@@ -3,10 +3,15 @@ import { createGpuModel } from './gpu/gpu-model';
 import { assemblyFaces } from './modular/mesh';
 import type { PlacedPart } from './modular/assembly';
 import type { Camera } from './world-view-camera';
-import { point } from './modular/assembly';
+import { placeAssembly, point } from './modular/assembly';
 import { placedWorkerHouseParts } from './worker-house-model';
 import { WORKER_HOUSE_SITES } from './worker-house-sites';
-import { SETTLEMENT_HOUSES } from './settlement-layout';
+import {
+  SETTLEMENT_FURNITURE,
+  SETTLEMENT_HOUSES,
+  SETTLEMENT_LAMPS,
+} from './settlement-layout';
+import { lampPart } from './platform-furniture';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
 import { box } from './platform-primitives';
@@ -36,9 +41,36 @@ export function drawWorldWorkerHouses(ctx: WorldContext) {
     addHouse(ctx, materials, site, streetPaths(site));
   for (const site of SETTLEMENT_HOUSES)
     addHouse(ctx, materials, site, frontPaths(site));
+  for (const site of SETTLEMENT_FURNITURE)
+    addHouse(ctx, materials, site, NO_PATHS);
+  addLamps(ctx, materials);
   ctx.element.dataset.workerHouseBuildings = String(
     WORKER_HOUSE_SITES.length + SETTLEMENT_HOUSES.length,
   );
+}
+
+const NO_PATHS: PlacedPart = {
+  id: 'house:no-paths',
+  origin: point(),
+  position: point(),
+  angle: 0,
+  shapes: [],
+};
+
+function addLamps(ctx: WorldContext, materials: HouseMaterials) {
+  for (const p of SETTLEMENT_LAMPS) {
+    const model = createGpuModel(materials);
+    model.setFaces(
+      assemblyFaces(
+        placeAssembly({ id: 'street-lamp', parts: [lampPart(false)] }, {}),
+      ),
+    );
+    model.place(p.x, p.y, 0);
+    model.root.position.set(p.x, p.y);
+    model.root.label = 'scenery:street-lamp:gpu';
+    model.root.eventMode = 'none';
+    ctx.layers.scenery.addChild(model.root);
+  }
 }
 
 function frontPaths(site: SettlementHouse): PlacedPart {

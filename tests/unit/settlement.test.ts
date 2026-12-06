@@ -5,8 +5,12 @@ import {
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
   SETTLEMENT_TREES,
+  SETTLEMENT_FURNITURE,
+  SETTLEMENT_LAMPS,
   settlementStreets,
 } from '../../src/rendering/settlement-layout';
+import { placedWorkerHouseParts } from '../../src/rendering/worker-house-model';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import type { SettlementHouse } from '../../src/rendering/settlement-layout';
 import { nearestSample } from '../../src/rendering/terrain/track-index';
 import { ESTATE } from '../../src/rendering/worker-estate-layout';
@@ -88,5 +92,28 @@ describe('settlement layout', () => {
           (p) => t.x > p.left && t.x < p.right && t.y > p.top && t.y < p.bottom,
         ),
       ).toBe(true);
+  });
+
+  it('stands the furniture on the plazas and the lamps beside the street', () => {
+    const onPlaza = (p: { x: number; y: number }) =>
+      SETTLEMENT_PLAZAS.some(
+        (q) => p.x > q.left && p.x < q.right && p.y > q.top && p.y < q.bottom,
+      );
+    for (const f of SETTLEMENT_FURNITURE) expect(onPlaza(f)).toBe(true);
+    const half = SETTLEMENT.street.width / 2;
+    for (const lamp of SETTLEMENT_LAMPS)
+      expect(
+        Math.abs(lamp.x - SETTLEMENT.street.x) > half || onPlaza(lamp),
+      ).toBe(true);
+  });
+
+  it('builds finite geometry for the village furniture', () => {
+    for (const variant of ['pump', 'advert', 'memorial'] as const) {
+      const faces = assemblyFaces(placedWorkerHouseParts(variant));
+      expect(faces.length).toBeGreaterThan(10);
+      for (const f of faces)
+        for (const p of f.points)
+          expect(Number.isFinite(p.x + p.y + p.z)).toBe(true);
+    }
   });
 });

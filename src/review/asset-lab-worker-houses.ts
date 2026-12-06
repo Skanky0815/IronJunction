@@ -66,6 +66,9 @@ export function workerHouseDefaults(): LabAsset[] {
     houseAsset('BH06', 'fence', 9, 14, 0),
     houseAsset('BH07', 'gate', 13, 14, 0),
     houseAsset('BH08', 'bench', 18, 14, 0),
+    houseAsset('BH09', 'pump', -2.5, 5.5, 0),
+    houseAsset('BH10', 'advert', 1, 5.5, 0),
+    houseAsset('BH11', 'memorial', 5.5, 5.5, 0),
   ];
 }
 function estateDefaults(): LabAsset[] {

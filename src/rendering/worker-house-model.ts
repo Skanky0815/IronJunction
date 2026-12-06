@@ -15,6 +15,7 @@ import { workerGarden } from './worker-garden-model';
 import { workerFence, workerGate } from './worker-garden-fence';
 import { workerVegetableBed } from './worker-garden-plants';
 import { workerShed, workerLaundry } from './worker-garden-furnishings';
+import { advertColumnPart, memorialPart, pumpPart } from './village-furniture';
 
 export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
   if (variant === 'estate' || variant === 'estate-house')
@@ -78,6 +79,9 @@ function individualModule(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'gate') return [workerGate('gate', 'house')];
   if (variant === 'bed') return [workerVegetableBed('bed', 'house')];
   if (variant === 'laundry') return [workerLaundry('laundry', 'house')];
+  if (variant === 'pump') return [pumpPart('house')];
+  if (variant === 'advert') return [advertColumnPart('house')];
+  if (variant === 'memorial') return [memorialPart('house')];
   return null;
 }
 export function placedWorkerHouseParts(

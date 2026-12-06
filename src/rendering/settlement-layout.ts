@@ -118,7 +118,30 @@ export function settlementStreets(): Point[][] {
 }
 
 export const SETTLEMENT_TREES = [
-  { kind: 'oak' as const, x: 569, y: 262, scale: 1.15, pose: 1 },
+  { kind: 'oak' as const, x: 562.5, y: 257.5, scale: 1.15, pose: 1 },
   { kind: 'maple' as const, x: 541, y: 297, scale: 0.95, pose: 2 },
   { kind: 'maple' as const, x: 597, y: 297, scale: 0.95, pose: 0 },
+];
+
+export const SETTLEMENT_FURNITURE: {
+  variant: WorkerHouseVariant;
+  x: number;
+  y: number;
+  angle: number;
+}[] = [
+  { variant: 'memorial', x: 575.5, y: 266.5, angle: Math.PI * 0.75 },
+  { variant: 'pump', x: 552, y: 309, angle: Math.PI },
+  { variant: 'advert', x: 600, y: 309, angle: 0 },
+];
+
+const LAMP_OFFSET = SETTLEMENT.street.width / 2 + 0.9;
+export const SETTLEMENT_LAMPS: Point[] = [
+  { x: SETTLEMENT.street.x - LAMP_OFFSET, y: 240 },
+  { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 248 },
+  { x: SETTLEMENT.street.x - LAMP_OFFSET, y: 278 },
+  { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 286 },
+  { x: 537, y: 312 },
+  { x: 601, y: 312 },
+  { x: 560, y: 294 },
+  { x: 578, y: 294 },
 ];

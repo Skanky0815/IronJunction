@@ -23,6 +23,9 @@ export const WORKER_HOUSE_VARIANTS = {
   bed: 'Modul · Gemüsebeet',
   laundry: 'Modul · Wäscheleine',
   bench: 'Modul · Gartenbank',
+  pump: 'Ortsausstattung · Schwengelpumpe mit Steintrog',
+  advert: 'Ortsausstattung · Litfaßsäule',
+  memorial: 'Ortsausstattung · Kriegerdenkmal 1870/71',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {

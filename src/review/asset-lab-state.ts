@@ -166,7 +166,7 @@ const TRACK_KEY = wireSetup()
 const KEY =
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v1' : null) ??
-  (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v1' : null) ??
+  (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
   (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
