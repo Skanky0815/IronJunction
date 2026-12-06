@@ -1,33 +1,44 @@
 import { expect, test } from '@playwright/test';
-import { mapXY, ready, selectVehicle, T3 } from './helpers';
+import {
+  mapXY,
+  openTestLevel,
+  point,
+  ready,
+  selectVehicle,
+  syncView,
+  T3,
+} from './helpers';
+import { level } from '../../src/test-levels/levels/testgleis-zug';
+import { vehiclePoses } from '../../src/simulation/track';
+import { heightOffset } from '../../src/rendering/modular/assembly';
+import { RAIL_LEVEL } from '../../src/rendering/track-style';
+import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
 
 test.setTimeout(180000);
 
 test('vehicle models are drawn and clickable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  const s = level.build();
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  await ready(page);
-  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
-  const box = (await map.boundingBox())!;
+  await expect(map).toHaveAttribute(
+    'data-vehicle-model-count',
+    String(Object.keys(s.vehicles).length),
+  );
+  const t3 = vehiclePoses(s).find((p) => p.id === 'lok-01')!;
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  for (let i = 0; i < 3; i++)
-    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  await page.mouse.move(...(await mapXY(page, 225.7, 350)));
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
-    steps: 8,
-  });
-  await page.mouse.up();
-  for (let i = 0; i < 9; i++)
-    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  await page.keyboard.press('n');
-  await expect(page.locator('.inspector')).toBeVisible();
-  await page.mouse.click(...(await mapXY(page, 228.5, 349.3)));
+  for (let i = 0; i < 4; i++) {
+    const scale = Number(await map.getAttribute('data-camera-scale'));
+    await page.mouse.move(...(await mapXY(page, t3.x, t3.y)));
+    await page.mouse.wheel(0, -800);
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-camera-scale')))
+      .toBeGreaterThan(scale);
+  }
+  await syncView(page);
+  const lift = heightOffset(RAIL_LEVEL + 2);
+  await point(page, t3.x + lift.x, t3.y + lift.y);
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
   ).toBeVisible();
@@ -37,15 +48,11 @@ test('vehicle models are drawn and clickable', async ({ page }) => {
 test('interlocking models load and the interlocking building opens its box', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  await page.mouse.click(...(await mapXY(page, 388, 356)));
+  await openTestLevel(page, level.id);
+  const target = interlockingFocusPoint(level.build().network.interlockings[0]);
+  await point(page, target.x, target.y);
   await expect(page.locator('.interlocking-panel')).toContainText(
-    'Falkenried West',
+    'Testgleis West',
   );
 });
 

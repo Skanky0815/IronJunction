@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { mapXY, openTestLevel, point, steadyCamera, syncView } from './helpers';
+import {
+  clickAtPointer,
+  mapXY,
+  openTestLevel,
+  point,
+  steadyCamera,
+  syncView,
+} from './helpers';
 import { testgleisState } from '../../src/test-levels/levels/testgleis';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
@@ -60,15 +67,7 @@ test('the hand switch is operated directly at the track', async ({ page }) => {
   await zoomHandLever(page, target);
   await steadyCamera(page);
   await syncView(page);
-  const canvas = map.locator('canvas');
-  await expect
-    .poll(async () => {
-      await page.mouse.move(...(await mapXY(page, target.x, target.y)));
-      return canvas.evaluate((el) => getComputedStyle(el).cursor);
-    })
-    .toBe('pointer');
-  await page.mouse.down();
-  await page.mouse.up();
+  await clickAtPointer(page, target.x, target.y);
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W2:straight:settled/,

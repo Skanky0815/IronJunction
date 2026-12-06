@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
+  clickAtPointer,
   loadSaved,
   saveCurrent,
   openOptions,
   openSwitchW01,
+  openTestLevel,
   point,
   ready,
   selectVehicle,
@@ -12,8 +14,9 @@ import {
 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
+import { testgleisState } from '../../src/test-levels/levels/testgleis';
 
-const WAGON = vehiclePoses(createWorld()).find((p) => p.id === 'wagen-02')!;
+const WAGON = vehiclePoses(testgleisState()).find((p) => p.id === 'wagen-02')!;
 const BOARDS = String(
   createWorld().network.stopMarkers.filter((m) => m.board).length,
 );
@@ -184,9 +187,8 @@ test('route switches stay compact and stack in two rows', async ({ page }) => {
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await openTestLevel(page, 'testgleis');
   const map = page.getByTestId('world-map');
-  await ready(page);
   await selectVehicle(page, T3, { follow: false });
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await expect(
@@ -210,12 +212,15 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
   await expect(
-    page.getByRole('heading', { name: 'Falkenried West', exact: true }),
+    page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await toggle();
-  await point(page, WAGON.x, WAGON.y);
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await clickAtPointer(page, WAGON.x, WAGON.y);
   await expect(
     page.getByRole('heading', { name: /^Om/, exact: false }),
   ).toBeVisible();

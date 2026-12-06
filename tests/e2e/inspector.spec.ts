@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import {
   T3,
   closeOptions,
-  loadScenario,
+  openTestLevel,
   openOptions,
   point,
   ready,
@@ -62,7 +62,7 @@ test('the side bar disappears without a selection and the map takes its place (#
 test('holding Shift shows train, track and vehicle numbers until release or focus loss (#29)', async ({
   page,
 }) => {
-  await loadScenario(page, 'g81WaitingAtSignalN');
+  await openTestLevel(page, 'testgleis-zug');
   const map = page.getByTestId('world-map'),
     plates = page.locator('.track-nameplates');
   const boxes = page.locator('.building-nameplates');

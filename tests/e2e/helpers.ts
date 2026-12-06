@@ -75,6 +75,19 @@ export async function syncView(page: Page) {
   setViewAngle(turn, tilt);
 }
 
+export async function clickAtPointer(page: Page, x: number, y: number) {
+  const canvas = page.getByTestId('world-map').locator('canvas');
+  await steadyCamera(page);
+  await expect
+    .poll(async () => {
+      await page.mouse.move(...(await mapXY(page, x, y)));
+      return canvas.evaluate((el) => getComputedStyle(el).cursor);
+    })
+    .toBe('pointer');
+  await page.mouse.down();
+  await page.mouse.up();
+}
+
 export async function point(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
   await ready(page);
