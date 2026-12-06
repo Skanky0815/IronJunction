@@ -30,6 +30,10 @@ export const WORKER_HOUSE_VARIANTS = {
   bakery: 'Bäckerei mit Backstube',
   inn: 'Bahnhofswirtschaft „Zum Bahnhof“',
   post: 'Kaiserliches Postamt',
+  smithy: 'Schmiede mit Remise und Beschlagstand',
+  firehouse: 'Spritzenhaus mit Schlauchturm',
+  pond: 'Ortsausstattung · Löschteich',
+  telegraph: 'Ortsausstattung · Telegrafenmast',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {

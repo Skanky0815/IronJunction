@@ -1,4 +1,7 @@
-import { drawWorldWorkerHouses } from './world-view-worker-houses';
+import {
+  drawTelegraphLines,
+  drawWorldWorkerHouses,
+} from './world-view-worker-houses';
 import { drawWorldWireRoutes } from './world-view-wires';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
@@ -75,6 +78,7 @@ function drawGround(ctx: WorldContext) {
     scenery,
   );
   if (scenery) drawWorldWorkerHouses(ctx);
+  if (scenery) drawTelegraphLines(ctx);
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {

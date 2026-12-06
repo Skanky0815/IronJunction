@@ -1,6 +1,8 @@
 import { workerEstateParts } from './worker-estate-model';
 import { villageShopParts } from './village-shop';
 import { villageInnParts } from './village-inn';
+import { firehouseParts, pondParts, smithyParts } from './village-trades';
+import { telegraphParts } from './telegraph-line';
 import { benchPart } from './platform-furniture';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -19,12 +21,29 @@ import { workerVegetableBed } from './worker-garden-plants';
 import { workerShed, workerLaundry } from './worker-garden-furnishings';
 import { advertColumnPart, memorialPart, pumpPart } from './village-furniture';
 
-export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
+function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'estate' || variant === 'estate-house')
     return workerEstateParts(variant === 'estate');
   if (variant === 'grocer' || variant === 'bakery' || variant === 'post')
     return villageShopParts(variant);
   if (variant === 'inn') return villageInnParts();
+  if (variant === 'smithy') return smithyParts();
+  if (variant === 'firehouse') return firehouseParts();
+  if (variant === 'pond') return pondParts();
+  if (variant === 'telegraph')
+    return [
+      { id: 'house', origin: point(), shapes: [] },
+      ...telegraphParts([{ x: 0, y: 0, angle: 0 }]).map((p) => ({
+        ...p,
+        parent: 'house',
+      })),
+    ];
+  return null;
+}
+
+export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
+  const building = villageBuilding(variant);
+  if (building) return building;
   const units = ['single', 'single-rear', 'cottage'].includes(variant) ? 1 : 2;
   const root: Part = {
     id: 'house',

@@ -12,6 +12,7 @@ import {
   SETTLEMENT_LAMPS,
 } from './settlement-layout';
 import { lampPart } from './platform-furniture';
+import { telegraphLines, telegraphParts } from './telegraph-line';
 import { Text } from 'pixi.js';
 import { liveDecal, wallSpec } from './live-decals';
 import { villageSign } from './village-signs';
@@ -143,4 +144,23 @@ function streetPaths(site: (typeof WORKER_HOUSE_SITES)[number]): PlacedPart {
 export function focusWorkerHouses(camera: Camera) {
   if (new URLSearchParams(location.search).get('ansicht') === 'bahnarbeiter')
     camera.focus({ x: 568, y: 210 }, 8);
+}
+
+export function drawTelegraphLines(ctx: WorldContext) {
+  const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform },
+    lines = telegraphLines(ctx.network);
+  for (const line of lines) {
+    const model = createGpuModel(materials);
+    model.setFaces(
+      assemblyFaces(
+        placeAssembly({ id: 'telegraph', parts: telegraphParts(line) }, {}),
+      ),
+    );
+    model.root.label = 'scenery:telegraph-line:gpu';
+    model.root.eventMode = 'none';
+    ctx.layers.scenery.addChild(model.root);
+  }
+  ctx.element.dataset.telegraphPoles = String(
+    lines.reduce((sum, line) => sum + line.length, 0),
+  );
 }

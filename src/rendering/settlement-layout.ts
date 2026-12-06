@@ -33,7 +33,14 @@ export type SettlementHouse = {
   depth: number;
 };
 
-const SHOPS: WorkerHouseVariant[] = ['grocer', 'bakery', 'post', 'inn'];
+const SHOPS: WorkerHouseVariant[] = [
+  'grocer',
+  'bakery',
+  'post',
+  'inn',
+  'smithy',
+  'firehouse',
+];
 type Side = 'n' | 's' | 'w' | 'e';
 const ANGLES: Record<Side, number> = {
   n: 0,
@@ -83,12 +90,14 @@ const ROAD_ROW: [WorkerHouseVariant, number][] = [
   ['estate', 656],
 ];
 const LANE_ROW: [WorkerHouseVariant, number][] = [
+  ['smithy', 483],
   ['single-rear', 504],
   ['double-rear', 520],
   ['double-rear', 534],
   ['single-rear', 600],
   ['double-rear', 615],
   ['double-rear', 631],
+  ['firehouse', 654],
 ];
 
 export const SETTLEMENT_HOUSES: SettlementHouse[] = [
@@ -139,6 +148,7 @@ export const SETTLEMENT_FURNITURE: {
   { variant: 'memorial', x: 575.5, y: 266.5, angle: Math.PI * 0.75 },
   { variant: 'pump', x: 552, y: 309, angle: Math.PI },
   { variant: 'advert', x: 600, y: 309, angle: 0 },
+  { variant: 'pond', x: 663, y: 284, angle: 0 },
 ];
 
 const LAMP_OFFSET = SETTLEMENT.street.width / 2 + 0.9;

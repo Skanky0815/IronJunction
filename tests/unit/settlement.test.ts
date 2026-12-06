@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
   SETTLEMENT,
+  SETTLEMENT_AREA,
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
   SETTLEMENT_TREES,
@@ -17,12 +18,17 @@ import { ESTATE } from '../../src/rendering/worker-estate-layout';
 import { houseWidth } from '../../src/rendering/worker-house-layout';
 
 const GARDEN = 10;
+const insideArea = (p: { x: number; y: number }) =>
+  p.x > SETTLEMENT_AREA.left &&
+  p.x < SETTLEMENT_AREA.right &&
+  p.y > SETTLEMENT_AREA.top &&
+  p.y < SETTLEMENT_AREA.bottom;
 
 function footprint(h: SettlementHouse) {
   const width =
     h.variant === 'estate'
       ? ESTATE.width
-      : houseWidth(h.variant === 'single-rear' ? 1 : 2);
+      : houseWidth(['single-rear', 'firehouse'].includes(h.variant) ? 1 : 2);
   const local = [
     [-width / 2, -h.depth / 2 - GARDEN],
     [width / 2, h.depth / 2 + h.yard],
@@ -106,7 +112,8 @@ describe('settlement layout', () => {
       SETTLEMENT_PLAZAS.some(
         (q) => p.x > q.left && p.x < q.right && p.y > q.top && p.y < q.bottom,
       );
-    for (const f of SETTLEMENT_FURNITURE) expect(onPlaza(f)).toBe(true);
+    for (const f of SETTLEMENT_FURNITURE)
+      expect(f.variant === 'pond' ? insideArea(f) : onPlaza(f)).toBe(true);
     const half = SETTLEMENT.street.width / 2;
     for (const lamp of SETTLEMENT_LAMPS)
       expect(
@@ -123,6 +130,9 @@ describe('settlement layout', () => {
       'bakery',
       'post',
       'inn',
+      'smithy',
+      'firehouse',
+      'pond',
     ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);
