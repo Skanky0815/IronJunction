@@ -47,7 +47,7 @@ it('beschreibt die Streckenblöcke im Netz und prüft ihre Bezüge', () => {
   const s = createWorld();
   expect(s.network.lines.map((l) => [l.id, l.homeSignal, l.edges])).toEqual([
     ['east', 'N', ['east', 'approachEast']],
-    ['west', 'V', ['lead']],
+    ['west', 'A', ['lead']],
   ]);
   expect(lineIssues(s.network)).toEqual([]);
   const broken = structuredClone(s.network);

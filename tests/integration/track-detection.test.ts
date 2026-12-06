@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
@@ -65,6 +66,7 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
 
 it('nennt Verband und Gegenfahrstraße als Wartegrund, ohne dass die Anzeige etwas auflöst', () => {
   const s = createWorld();
+  t3BeforeA(s);
   yard(s, 'g2');
   const train = detectRoute(s, 'A')!;
   expect(admissionConflict(s, train.reservation)).toContain(

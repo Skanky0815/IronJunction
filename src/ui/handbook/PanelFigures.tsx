@@ -21,7 +21,7 @@ const ROUTE_STATES: [string, string, string][] = [
   ],
   [
     'FLANKE',
-    'A/SpW – Gl4',
+    'A – Gl4',
     'Ein Flankenschutz-Element passt nicht oder ist anderweitig gebunden.',
   ],
   [
@@ -31,13 +31,13 @@ const ROUTE_STATES: [string, string, string][] = [
   ],
   [
     'GESPERRT',
-    'A/SpW – Gl1',
+    'A – Gl1',
     'Fahrstraße verriegelt; Signal kann freigegeben werden. Klick löst sie auf.',
   ],
-  ['IN FAHRT', 'A/SpW – Gl1', 'Ein Zug hat die Fahrstraße übernommen.'],
+  ['IN FAHRT', 'A – Gl1', 'Ein Zug hat die Fahrstraße übernommen.'],
   [
     'BEFAHREN',
-    'A/SpW – Gl1',
+    'A – Gl1',
     'Manuell: nach der Durchfahrt weiter gesperrt, bis du sie auflöst.',
   ],
 ];

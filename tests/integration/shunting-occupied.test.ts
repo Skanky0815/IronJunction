@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { COUPLER_GAP, locate, occupancy } from '../../src/simulation/track';
@@ -36,6 +37,7 @@ function couplingPosition(s: GameState) {
 
 it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelpunkt, Zugfahrstraßen bleiben gesperrt', () => {
   const s = createWorld();
+  t3BeforeA(s);
   yard(s, 'g2');
   const block = blockAt(s.network, 'g2', 300)!;
   expect(blockState(s, block)).toBe('occupied');

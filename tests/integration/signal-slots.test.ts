@@ -7,6 +7,7 @@ import { interlockingConfiguration } from '../../src/simulation/interlocking-sys
 import { signalAspect, signalHasRoute } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { yard } from '../helpers/yard';
+import { t3BeforeA } from '../helpers/west-entry';
 import type { GameState } from '../../src/shared/types';
 
 const sig = (s: GameState, id: string) =>
@@ -20,31 +21,23 @@ function until(s: GameState, done: () => boolean, limit = 20000) {
   expect(done()).toBe(true);
 }
 
-it('lässt A erst nach SpW ziehen und verschließt SpW, solange A Fahrt zeigt', () => {
+it('stellt die Einfahrt A ohne Gleissperrsignal und führt SpW als eigenes Rangiersignal', () => {
   const s = createWorld();
+  t3BeforeA(s);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   pull(s, 'A');
-  expect(sig(s, 'A').enabled).toBe(false);
-  expect(lastMessage(s)).toContain('Erst Gleissperrsignal SpW auf Fahrt');
-  pull(s, 'SpW');
-  pull(s, 'A');
   expect(signalAspect(s, 'A')).toBe('proceed');
-  expect(signalAspect(s, 'SpW')).toBe('proceed');
-  pull(s, 'SpW', false);
-  expect(sig(s, 'SpW').enabled).toBe(true);
-  expect(lastMessage(s)).toContain('Durch Hauptsignal A verschlossen');
+  expect(sig(s, 'SpW').trainControlledBy).toBeUndefined();
   pull(s, 'A', false);
-  pull(s, 'SpW', false);
-  expect(sig(s, 'SpW').enabled).toBe(false);
+  expect(signalAspect(s, 'A')).toBe('halt');
   expect(validateSave(s)).toEqual(s);
 });
 
-it('fährt eine Zugfahrt über A/SpW nach Gl2 ohne Halt vor SpW', () => {
+it('fährt eine Zugfahrt über A nach Gl2 ohne Halt vor SpW', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  pull(s, 'SpW');
   pull(s, 'A');
   applyCommand(s, {
     type: 'driveTo',
@@ -107,9 +100,9 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
     );
   expect(label('Fw')).toEqual(
     expect.arrayContaining([
-      'A/SpW>g1',
-      'A/SpW>g4',
-      'V>g1',
+      'A>g1',
+      'A>g4',
+      'SpW>g1',
       'Q2>Bkw2',
       'B>Bkw2',
       'SpDw>lead',
@@ -117,7 +110,7 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
       'Sp5w/Q>lead',
     ]),
   );
-  expect(label('Fw').some((l) => /^(SpW|Q)>/.test(l))).toBe(false);
+  expect(label('Fw').some((l) => /^(V|Q)>|^A\//.test(l))).toBe(false);
   expect(label('Fo')).toEqual(
     expect.arrayContaining(['F/SpO>g1', 'P2/Sp2o>SpI', 'Sp3o/P>SpI']),
   );
@@ -128,11 +121,10 @@ it('ordnet Hebel und Fahrstraßenschalter jedes Stellwerks von West nach Ost', (
   expect(
     interlockingConfiguration(s.network, 'Fw')!.signals.map((x) => x.id),
   ).toEqual([
-    'V',
+    'A',
     'B',
     'SpDw',
     'SpW',
-    'A',
     'SpD',
     'Q',
     'Q1',
@@ -142,7 +134,7 @@ it('ordnet Hebel und Fahrstraßenschalter jedes Stellwerks von West nach Ost', (
     'Sp5w',
     'Sp4w',
     'Sp3w',
-    'Vv',
+    'Va',
   ]);
   const starts = routeCatalog(s.network, 'Fw').map((r) => r.signalId);
   expect(starts.indexOf('A')).toBeLessThan(starts.indexOf('Q2'));

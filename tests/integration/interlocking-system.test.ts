@@ -49,16 +49,17 @@ it('konfiguriert Fw, Fo und Ai vollständig mit beliebig vielen zugeordneten Ste
       .sort(),
   ).toEqual(signalIds.sort());
 });
-it('verknüpft A/SpW und F/SpO ausdrücklich statt über räumliche Nähe und hält fremde Signale unabhängig', () => {
+it('verknüpft F/SpO ausdrücklich statt über räumliche Nähe und führt SpW und A unabhängig', () => {
   const s = createWorld();
-  expect(stationForSignal(s.network, 'SpW')?.mainSignalId).toBe('A');
+  expect(stationForSignal(s.network, 'SpW')?.mainSignalId).toBeUndefined();
+  expect(stationGroundSignals(s.network, 'A')).toEqual([]);
   expect(stationGroundSignals(s.network, 'F').map((sig) => sig.id)).toEqual([
     'SpO',
   ]);
   expect(stationGroundSignals(s.network, 'P')).toEqual([]);
-  s.network.signals.find((sig) => sig.id === 'SpW')!.position.distance -= 10;
-  expect(stationGroundSignals(s.network, 'A').map((sig) => sig.id)).toEqual([
-    'SpW',
+  s.network.signals.find((sig) => sig.id === 'SpO')!.position.distance -= 10;
+  expect(stationGroundSignals(s.network, 'F').map((sig) => sig.id)).toEqual([
+    'SpO',
   ]);
 });
 it('bereitet auch das östliche kombinierte Signal F/SpO auf dieselbe Weise für Rangierfreigaben vor', () => {

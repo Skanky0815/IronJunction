@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { nearest } from '../../src/simulation/geometry';
@@ -88,7 +89,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
 
   it('hält eine Zugfahrt bei gesperrtem A, stellt A nach Freigabe auf Hp1 und lässt es nach Vorbeifahrt auf Halt fallen', () => {
     const s = createWorld(),
-      c = s.consists[0];
+      c = t3BeforeA(s, 200);
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     expect(signalAspect(s, 'A')).toBe('halt');
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
@@ -142,7 +143,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(220, 3);
   });
 
-  it('übernimmt nach Umstellen nur von W01 und W08 die Fahrstraße A–Gl5 beim Rangieren und lässt A auf Hp0', () => {
+  it('übernimmt nach Umstellen nur von W01 und W08 die Fahrstraße SpW–Gl5 beim Rangieren und lässt A auf Hp0', () => {
     const s = createWorld(),
       c = s.consists[0];
     applyCommand(s, { type: 'switch', switchId: 'W01' });
@@ -155,7 +156,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(c.journey?.edgeId).toBe('g4');
     until(s, () => c.target === null);
     expect(c.status).toBe('Wartet vor Signal SpW');
-    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
     expect(s.preparedRoutes.map((p) => p.edgeId)).toEqual(['g4']);
     applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
     tick(s);

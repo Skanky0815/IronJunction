@@ -5,7 +5,7 @@ const BOXES: [string, string, string, string][] = [
     'Fw',
     'Falkenried West',
     'W01, W02, W08, W12, W15–W17',
-    'V (mit Vv), B/SpDw, A/SpW, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
+    'A (mit Va), SpW, B/SpDw, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
   ],
   [
     'Fo',
@@ -67,10 +67,10 @@ export function StationsSection() {
 }
 
 const EXAMPLE = [
-  'T 3 wählen, Zugfahrt einstellen und als Fahrziel Gleis 1 am Bahnsteig anklicken. Sie wartet vor A.',
-  'Stellwerke → Fw: W01 führt in den geraden Strang und W12 zweigt nach Gleis 1 ab, der Schalter A/SpW – Gl1 zeigt FREI.',
+  'T 3 im Westkopf wählen, Zugfahrt einstellen und als Fahrziel Gleis 1 am Bahnsteig anklicken. Sie wartet vor SpW.',
+  'Stellwerke → Fw: W01 führt in den geraden Strang und W12 zweigt nach Gleis 1 ab, der Schalter SpW – Gl1 zeigt FREI.',
   'Schalter anklicken: Die Fahrstraße ist gesperrt, W01 verriegelt, die Nachbargleise sind als Flanke geschützt.',
-  'Erst SpW, dann A ziehen. Die Lok fährt los und hält an der Halttafel.',
+  'SpW ziehen. Die Lok fährt los und hält an der Halttafel. Züge aus Westhafen fahren genauso über A ein; dort genügt das Hauptsignal A.',
   'Der Schalter zeigt BEFAHREN; nach dem Halt erneut anklicken, um die Fahrstraße aufzulösen.',
 ];
 

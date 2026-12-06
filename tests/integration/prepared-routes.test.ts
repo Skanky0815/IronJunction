@@ -6,6 +6,7 @@ import {
   switchLockReason,
 } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
+import { t3BeforeA } from '../helpers/west-entry';
 function prepared() {
   const s = createWorld();
   applyCommand(s, {
@@ -58,6 +59,7 @@ it('übernimmt die vorbereitete Fahrstraße atomar in eine passende spätere Fah
 });
 it('blockiert widersprüchliche Vorbereitungen und übernimmt eine Fahrstraße bei Ablehnung nicht', () => {
   const s = prepared();
+  t3BeforeA(s);
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',
@@ -81,6 +83,7 @@ it('blockiert widersprüchliche Vorbereitungen und übernimmt eine Fahrstraße b
 });
 it('prüft den ganzen später verlängerten Fahrweg und behält die Vorbereitung bei Fremdbelegung', () => {
   const s = createWorld();
+  t3BeforeA(s);
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',
@@ -104,6 +107,7 @@ it('prüft den ganzen später verlängerten Fahrweg und behält die Vorbereitung
 });
 it('stellt automatisch unter Sperrprüfung, rollt bei belegtem Ziel alle Weichen zurück und erlaubt manuelles Signalstellen', () => {
   const s = createWorld();
+  t3BeforeA(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const points = s.network.switches.map((sw) => sw.active);
   applyCommand(s, {
@@ -161,7 +165,7 @@ it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranf
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {
     type: 'prepareRoute',
-    signalId: 'V',
+    signalId: 'A',
     edgeId: 'g0',
     distance: 300,
   });

@@ -196,7 +196,6 @@ it('shows linked shunting signals one metre before their main signal without cha
   const { network } = createWorld();
   const before = JSON.stringify(network.signals);
   const pairs = [
-    ['SpW', 'A'],
     ['SpO', 'F'],
     ['SpDw', 'B'],
     ['Sp2o', 'P2'],

@@ -1,4 +1,5 @@
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
+import { t3BeforeA, westEntry } from '../helpers/west-entry';
 import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import { yard } from '../helpers/yard';
 import { describe, expect, it } from 'vitest';
@@ -41,6 +42,7 @@ describe('Rangier- und Zugfahrten', () => {
   });
   it('fordert für Zugfahrten Hauptsignalfreigabe und einen vollständig freien Fahrweg', () => {
     const s = createWorld();
+    t3BeforeA(s);
     s.interlockingMode = 'automatic';
     applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
@@ -50,7 +52,7 @@ describe('Rangier- und Zugfahrten', () => {
       edgeId: 'g1',
       distance: 200,
     });
-    expect(s.consists[0].target).toBe(175);
+    expect(s.consists[0].target).toBeCloseTo(westEntry(s).stop, 6);
     for (let i = 0; i < 10000 && s.consists[0].target !== null; i++) tick(s);
     applyCommand(s, { type: 'releaseRoute', routeId: 'F-c1' });
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });

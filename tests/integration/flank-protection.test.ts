@@ -7,9 +7,11 @@ import {
 } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { yard } from '../helpers/yard';
+import { t3BeforeA } from '../helpers/west-entry';
 
 it('sichert eine Fahrstraße mit Flankenschutz-Signalen und sperrt deren Fahrtstellung', () => {
   const s = createWorld();
+  t3BeforeA(s);
   yard(s, 'g4');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   const route = s.preparedRoutes[0];
@@ -60,6 +62,7 @@ it('gibt den Flankenschutz erst nach Räumung der geschützten Weiche frei', () 
 
 it('weist eine Fahrstraße ab, deren Signal anderswo Flankenschutz leistet, ohne Weichen zu verstellen', () => {
   const s = createWorld();
+  t3BeforeA(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {
     type: 'prepareRoute',

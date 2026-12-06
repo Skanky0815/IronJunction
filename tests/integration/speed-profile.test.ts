@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { locate } from '../../src/simulation/track';
@@ -69,7 +70,7 @@ it('begrenzt abzweigende Weichen auf 40 km/h und bremst vorausschauend davor', (
 
 it('hält Zugfahrten mit Abstand vor dem Signal an', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, {
     type: 'driveTo',
@@ -81,7 +82,7 @@ it('hält Zugfahrten mit Abstand vor dem Signal an', () => {
   const a = s.network.signals.find((sig) => sig.id === 'A')!;
   expect(c.signalWait?.signalId).toBe('A');
   expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(
-    a.position.distance - SIGNAL_STOP_DISTANCE,
+    a.position.distance - a.position.direction * SIGNAL_STOP_DISTANCE,
     9,
   );
 });

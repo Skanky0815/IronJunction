@@ -101,7 +101,7 @@ describe('Optionen', () => {
   it('switch map overlays without releasing a prepared route', () => {
     const game = renderShell();
     click('Stellwerke');
-    click('Fahrstraße ab A/SpW sperren');
+    click('Fahrstraße ab SpW sperren');
     click('Optionen');
     fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
     for (const name of [
@@ -115,7 +115,7 @@ describe('Optionen', () => {
       fireEvent.click(toggle);
       expect(toggle.getAttribute('aria-checked')).not.toBe(before);
       expect(screen.getByTestId('prepared-route').textContent).toContain(
-        'A/SpW – Gl2',
+        'SpW – Gl2',
       );
       fireEvent.click(toggle);
     }

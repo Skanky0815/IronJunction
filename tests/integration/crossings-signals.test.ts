@@ -1,6 +1,7 @@
 import removedWorks from '../../src/persistence/fixtures/works-v4.json';
 import { findCrossings } from '../../src/simulation/trackwork';
 import { yard } from '../helpers/yard';
+import { t3BeforeA, westEntry } from '../helpers/west-entry';
 import { describe, it, expect } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -124,6 +125,8 @@ describe('gemeinsamer Kreuzungsbereich', () => {
 describe('Formhaupt- und Gleissperrsignale um 1920', () => {
   it('zeigt ohne Fahrstraße Halt, verweigert Haltanforderungen und stellt erst nach Reservierung auf Fahrt', () => {
     const s = createWorld();
+    const entry = westEntry(s);
+    t3BeforeA(s);
     s.interlockingMode = 'automatic';
     s.consists[0].movementMode = 'train';
     expect(signalAspect(s, 'A')).toBe('halt');
@@ -134,10 +137,10 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
       edgeId: 'g1',
       distance: 200,
     });
-    expect(s.consists[0].target).toBe(175);
+    expect(s.consists[0].target).toBeCloseTo(entry.stop, 6);
     expect(s.reservations).toHaveLength(1);
     run(s);
-    expect(s.consists[0].head).toBe(175);
+    expect(s.consists[0].head).toBeCloseTo(entry.stop, 6);
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
     expect(signalAspect(s, 'A')).toBe('halt');
     applyCommand(s, {
@@ -150,10 +153,13 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
     expect(signalLocked(s, 'A')).toBe(true);
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
     expect(s.network.signals.find((x) => x.id === 'A')!.enabled).toBe(true);
-    while (s.consists[0].head <= 185.1) tick(s);
+    while (s.consists[0].head <= entry.signal + 0.1) tick(s);
     expect(signalAspect(s, 'A')).toBe('halt');
     expect(signalLocked(s, 'A')).toBe(true);
-    while (s.consists[0].head - consistLength(s, s.consists[0]) < 186.1)
+    while (
+      s.consists[0].head - consistLength(s, s.consists[0]) <
+      entry.signal + 1.1
+    )
       tick(s);
     expect(signalLocked(s, 'A')).toBe(false);
     expect(switchReservationPresent(s)).toBe(true);
@@ -162,6 +168,7 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
   });
   it('bildet den Abzweig am zweiflügeligen Hauptsignal und 14a an einem freigegebenen Gleissperrsignal ab', () => {
     const train = createWorld();
+    t3BeforeA(train);
     train.consists[0].movementMode = 'train';
     yard(train, 'g4');
     applyCommand(train, {
@@ -194,6 +201,7 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
   });
   it('erhält Signal-Haltanforderung beim Speichern und verhindert manipulierte Durchfahrterlaubnisse', () => {
     const s = createWorld();
+    t3BeforeA(s);
     s.interlockingMode = 'automatic';
     s.consists[0].movementMode = 'train';
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });

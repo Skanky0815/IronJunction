@@ -1,4 +1,5 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
+import { t3BeforeA, westEntry } from '../helpers/west-entry';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -235,7 +236,7 @@ it('löst nach der letzten geräumten Weiche während der Fahrt auf und schützt
 });
 it('wählt bei mehreren Halt zeigenden Signalen das erste in Fahrtrichtung', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
@@ -247,7 +248,7 @@ it('wählt bei mehreren Halt zeigenden Signalen das erste in Fahrtrichtung', () 
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
   applyCommand(s, { type: 'startRoute', routeId: 'F-c1' });
-  expect(c.target).toBe(175);
+  expect(c.target).toBeCloseTo(westEntry(s).stop, 6);
   until(s, () => c.target === null);
   expect(c.signalWait?.signalId).toBe('A');
   expect(validateSave(s)).toEqual(s);

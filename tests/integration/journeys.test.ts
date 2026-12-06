@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { t3BeforeA, westEntry } from '../helpers/west-entry';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
 import { locate, occupancy } from '../../src/simulation/track';
@@ -125,7 +126,8 @@ it('behält Haltanforderungen und Gegenfahrtsperren trotz vorbereiteter Fahrstra
 });
 it('beachtet für Zugfahrten Hauptsignale, ignoriert Hp0 beim Rangieren und bricht einen Warteauftrag ab', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s),
+    entry = westEntry(s);
   s.interlockingMode = 'automatic';
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
@@ -136,12 +138,12 @@ it('beachtet für Zugfahrten Hauptsignale, ignoriert Hp0 beim Rangieren und bric
     distance: 300,
   });
   until(s, () => c.target === null);
-  expect(c.head).toBe(175);
+  expect(c.head).toBeCloseTo(entry.stop, 6);
   applyCommand(s, { type: 'stop', consistId: c.id });
   expect(c.journey).toBeUndefined();
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   for (let i = 0; i < 100; i++) tick(s);
-  expect(c.head).toBe(175);
+  expect(c.head).toBeCloseTo(entry.stop, 6);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, {

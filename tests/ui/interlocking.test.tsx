@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
+import { createWorld } from '../../src/simulation/world';
+import { t3BeforeA } from '../helpers/west-entry';
 
 function button(name: string | RegExp) {
   return screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -22,8 +24,10 @@ function routes() {
   return screen.getByRole('region', { name: 'Fahrstraße sperren' });
 }
 
-function openInterlocking() {
-  const game = renderShell();
+function openInterlocking(beforeA = true) {
+  const state = createWorld();
+  if (beforeA) t3BeforeA(state);
+  const game = renderShell(state);
   click('Stellwerke');
   return game;
 }
@@ -46,8 +50,8 @@ describe('Hebelbank', () => {
     click('Hebel W01 umlegen');
     expect(w01.querySelector('.lever-position')?.textContent).toBe('−');
     expect(screen.getByRole('img', { name: 'W01: − Abzweig' })).toBeTruthy();
-    click('Fahrstraße ab A/SpW sperren');
-    expect(prepared()).toContain('A/SpW – Gl4');
+    click('Fahrstraße ab A sperren');
+    expect(prepared()).toContain('A – Gl4');
     expect(button('Hebel W02 umlegen').disabled).toBe(true);
     expect(button('Hebel W02 umlegen').title).toMatch(/Fahrstraße V-A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
@@ -94,17 +98,11 @@ describe('Hebelbank', () => {
         .getAttribute('data-automatic'),
     ).toBe('true');
     expect(within(routes()).queryAllByRole('combobox')).toHaveLength(0);
-    const route = () => button('Fahrstraße ab A/SpW sperren');
-    const ground = () => button('Signalhebel SpW umlegen');
+    const route = () => button('Fahrstraße ab A sperren');
     const main = () => button('Signalhebel A umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl2');
-    expect(ground().disabled).toBe(true);
-    for (const label of [
-      'A/SpW – Gl2',
-      'A/SpW – Gl3',
-      'A/SpW – Gl4',
-      'A/SpW – Gl5',
-    ])
+    expect(route().textContent).toContain('A – Gl2');
+    expect(main().disabled).toBe(true);
+    for (const label of ['A – Gl2', 'A – Gl3', 'A – Gl4', 'A – Gl5'])
       expect(
         within(routes())
           .getAllByRole('button')
@@ -117,21 +115,17 @@ describe('Hebelbank', () => {
     expect(
       within(routes())
         .getAllByRole('button')
-        .filter((b) => b.textContent?.includes('A/SpW – Gl3 über EKW')),
+        .filter((b) => b.textContent?.includes('A – Gl3 über EKW')),
     ).toHaveLength(1);
     click('Hebel W01 umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl4');
+    expect(route().textContent).toContain('A – Gl4');
     fireEvent.click(route());
-    expect(ground().disabled).toBe(false);
+    expect(main().disabled).toBe(false);
     click('Vorbereitete Fahrstraße V-A auflösen');
     click('Hebel W08 umlegen');
-    expect(route().textContent).toContain('A/SpW – Gl5');
+    expect(route().textContent).toContain('A – Gl5');
     fireEvent.click(route());
-    expect(prepared()).toContain('A/SpW – Gl5');
-    expect(main().disabled).toBe(true);
-    expect(main().textContent).toContain('VERSCHL.');
-    fireEvent.click(ground());
-    expect(ground().getAttribute('aria-pressed')).toBe('true');
+    expect(prepared()).toContain('A – Gl5');
     expect(button('Signalhebel Sp4w umlegen').disabled).toBe(true);
     fireEvent.click(main());
     expect(main().getAttribute('aria-pressed')).toBe('true');
@@ -145,7 +139,7 @@ describe('Fahrstraßen und Signale', () => {
     const game = openInterlocking();
     fireEvent.click(
       within(routes()).getByRole('button', {
-        name: 'Fahrstraße ab A/SpW sperren',
+        name: 'Fahrstraße ab A sperren',
       }),
     );
     expect(button('Hebel W01 umlegen').disabled).toBe(true);
@@ -173,7 +167,9 @@ describe('Fahrstraßen und Signale', () => {
   });
 
   it('keeps A at stop until its route is reserved and locks it while clear', () => {
-    const game = renderShell();
+    const state = createWorld();
+    t3BeforeA(state);
+    const game = renderShell(state);
     game.send({ type: 'interlockingMode', mode: 'automatic' });
     game.select({ kind: 'signal', id: 'A' });
     expect(
@@ -206,16 +202,17 @@ describe('Fahrstraßen und Signale', () => {
   it('prepares a route without an order and hands it to a later trip', () => {
     const game = openInterlocking();
     expect(screen.getByTestId('detected-route-A').textContent).toContain(
-      'A/SpW – Gl2',
+      'A – Gl2',
     );
     fireEvent.click(
       within(routes()).getByRole('button', {
-        name: 'Fahrstraße ab A/SpW sperren',
+        name: 'Fahrstraße ab A sperren',
       }),
     );
-    expect(prepared()).toContain('A/SpW – Gl2');
+    expect(prepared()).toContain('A – Gl2');
     expect(button('Hebel W01 umlegen').disabled).toBe(true);
-    click('Signalhebel SpW umlegen');
+    click('Signalhebel A umlegen');
+    game.send({ type: 'movementMode', consistId: 'c1', mode: 'train' });
     game.send({
       type: 'driveTo',
       consistId: 'c1',
@@ -248,12 +245,12 @@ describe('Freimeldung und Block', () => {
     expect(game.latest.ctx!.ui.hover.hoveredBlock).toMatch(/block-g2/);
     const gl2 = within(routes())
       .getAllByRole('button')
-      .find((b) => b.textContent?.includes('A/SpW – Gl3'))!;
+      .find((b) => b.textContent?.includes('A – Gl3'))!;
     expect(gl2.title).toMatch(/W01 − .*umlegen|W01 −, W02 − umlegen/);
   });
 
   it('requests line permission from Westhafen in Fw', () => {
-    openInterlocking();
+    openInterlocking(false);
     click(/^Fw /);
     const field = screen.getByTestId('line-block-west');
     expect(field.getAttribute('data-state')).toBe('free');

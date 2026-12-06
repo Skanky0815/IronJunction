@@ -10,7 +10,7 @@ export function RouteSection() {
         Weichenlage; die Beschriftung zeigt die Signalstelle und das Ziel.
       </p>
       <p>
-        Je Fahrweg gibt es einen Schalter, etwa A/SpW – Gl2. Nur das
+        Je Fahrweg gibt es einen Schalter, etwa A – Gl2. Nur das
         Gleissperrsignal ziehen ergibt eine Rangierfahrt, danach zusätzlich das
         Hauptsignal eine Zugfahrt. Bw, Anschlüsse und Ra 10 haben eigene
         Rangierschalter. Führen zwei Fahrwege zum selben Gleis, trägt der über

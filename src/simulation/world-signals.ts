@@ -130,7 +130,6 @@ function entrySignals(network: Network): Signal[] {
       'Fw',
       { arms: 1 },
     ),
-    signal('A', 'Einfahrt West', 'semaphore', at('west', 185, 1), 'Fw'),
     signal('F', 'Innere Einfahrt vor W04', 'semaphore', at('de', 55, -1), 'Fo'),
     signal('N', 'Einfahrt Ost', 'semaphore', at('east', 90, -1), 'Ai', {
       arms: 1,
@@ -210,9 +209,7 @@ function shuntingSignals(network: Network): Signal[] {
       trainControlledBy: 'B',
     }),
     signal('SpD', 'Bw · Ausfahrt', 'ground', at('bwLead', 55, -1), 'Fw'),
-    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw', {
-      trainControlledBy: 'A',
-    }),
+    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
     signal(
       'SpI',
       'Industrie · Einfahrt',
@@ -231,16 +228,14 @@ function westernLineSignals(): Signal[] {
     signal('B', 'Ausfahrt West', 'semaphore', at('west', 55, -1), 'Fw', {
       arms: 1,
     }),
-    signal('V', 'Einfahrt Westhafen', 'semaphore', at('lead', 100, -1), 'Fw', {
-      arms: 1,
-    }),
+    signal('A', 'Einfahrt West', 'semaphore', at('lead', 100, -1), 'Fw'),
     signal(
-      'Vv',
-      'Vorsignal der Einfahrt V',
+      'Va',
+      'Vorsignal der Einfahrt A',
       'distant',
-      at('lead', 300, -1),
+      at('lead', 390, -1),
       'Fw',
-      { distantFor: 'V' },
+      { distantFor: 'A' },
     ),
   ];
 }

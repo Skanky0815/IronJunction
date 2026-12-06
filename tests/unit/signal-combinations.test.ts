@@ -9,15 +9,7 @@ describe('Signalkombinationen und Gleissperrsignale', () => {
     const combined = network.signals.filter((s) => s.trainControlledBy);
     expect(
       combined.map((s) => `${s.id}>${s.trainControlledBy}`).sort(),
-    ).toEqual([
-      'Sp1o>P1',
-      'Sp1w>Q1',
-      'Sp2o>P2',
-      'Sp2w>Q2',
-      'SpDw>B',
-      'SpO>F',
-      'SpW>A',
-    ]);
+    ).toEqual(['Sp1o>P1', 'Sp1w>Q1', 'Sp2o>P2', 'Sp2w>Q2', 'SpDw>B', 'SpO>F']);
     for (const ground of combined) {
       const main = byId(ground.trainControlledBy!);
       expect(main.kind).toBe('semaphore');

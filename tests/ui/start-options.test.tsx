@@ -62,7 +62,7 @@ it('offers beginner aids on first start and switches all options and the real in
 it('blocks changing the startup interlocking mode while a route is prepared and keeps aid controls available', () => {
   const game = renderShell();
   click('Stellwerke');
-  click('Fahrstraße ab A/SpW sperren');
+  click('Fahrstraße ab SpW sperren');
   expect(game.latest.state.preparedRoutes).toHaveLength(1);
   click('Handbuch');
   const book = within(screen.getByRole('dialog', { name: 'Handbuch' }));

@@ -83,7 +83,6 @@ it('stands every signal square to the track with its front towards the approachi
     ).yaw;
   expect(Math.cos(yaw('Bkw1') - yaw('A'))).toBeCloseTo(1, 2);
   expect(Math.cos(yaw('Bkw2') - yaw('N'))).toBeCloseTo(1, 2);
-  expect(Math.cos(yaw('V') - yaw('A'))).toBeCloseTo(1, 2);
 });
 
 it('keeps the readable inspector yaw bounded and leaning towards the approach', () => {

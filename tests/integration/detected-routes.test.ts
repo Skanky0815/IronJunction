@@ -14,6 +14,7 @@ import {
 } from '../../src/simulation/signalling';
 import { validateSave } from '../../src/persistence/save';
 import { yard } from '../helpers/yard';
+import { t3BeforeA } from '../helpers/west-entry';
 import type { GameState } from '../../src/shared/types';
 function until(s: GameState, done: () => boolean) {
   for (let i = 0; i < 30000 && !done(); i++) tick(s);
@@ -87,10 +88,9 @@ it('wartet trotz Freigabeanforderung vor dem Signal bis der erkannte Fahrweg ges
 });
 it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Einfahrt erneut', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   applyCommand(s, {
     type: 'driveTo',
@@ -128,27 +128,23 @@ it('weist unterbrochene oder belegte Fahrwege atomar ab und verstellt auch im Au
   expect(s.preparedRoutes[0].edgeId).toBe('g1');
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
 });
-it('gibt bei gesperrtem A–Gl5 auch den zugehörigen Signalhebel SpW frei und leitet das Fahrtbild ab', () => {
+it('stellt A–Gl5 ohne Gleissperrsignal und leitet das Abzweigbild ab', () => {
   const s = createWorld();
+  t3BeforeA(s);
   yard(s, 'g4');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   expect(s.preparedRoutes[0].edgeId).toBe('g4');
-  expect(signalHasRoute(s, 'SpW')).toBe(true);
-  expect(signalAspect(s, 'SpW')).toBe('halt');
   expect(signalHasRoute(s, 'Sp4w')).toBe(false);
   expect(signalHasRoute(s, 'Q2')).toBe(false);
-  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
-  expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(signalAspect(s, 'A')).toBe('halt');
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   expect(signalAspect(s, 'A')).toBe('diverging');
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
-  expect(signalHasRoute(s, 'SpW')).toBe(false);
-  expect(signalAspect(s, 'SpW')).toBe('halt');
+  expect(signalAspect(s, 'A')).toBe('halt');
 });
 
-it('übernimmt A–Gl5 beim Rangieren nach SpW-Freigabe automatisch und lässt A auf Hp0', () => {
+it('übernimmt SpW–Gl5 beim Rangieren aus dem Westkopf und lässt A auf Hp0', () => {
   const s = createWorld(),
     c = s.consists[0];
   yard(s, 'g4');
@@ -160,7 +156,7 @@ it('übernimmt A–Gl5 beim Rangieren nach SpW-Freigabe automatisch und lässt A
   });
   until(s, () => c.target === null);
   expect(c.signalWait?.signalId).toBe('SpW');
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   for (let i = 0; i < 100; i++) tick(s);
   expect(c.target).toBeNull();
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
@@ -168,13 +164,6 @@ it('übernimmt A–Gl5 beim Rangieren nach SpW-Freigabe automatisch und lässt A
   expect(c.target).not.toBeNull();
   expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([c.id]);
   expect(s.reservations[0].mode).toBe('shunt');
-  expect(
-    s.reservations[0].signals.every(
-      (a) =>
-        s.network.signals.find((sig) => sig.id === a.signalId)!.kind ===
-        'ground',
-    ),
-  ).toBe(true);
   expect(signalAspect(s, 'A')).toBe('halt');
   expect(validateSave(s)).toEqual(s);
   until(s, () => !c.journey);
@@ -183,9 +172,9 @@ it('übernimmt A–Gl5 beim Rangieren nach SpW-Freigabe automatisch und lässt A
     distance: 160,
   });
 });
-it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an', () => {
+it('hält eine Zugfahrt bis zur Hauptsignalfreigabe vor A an', () => {
   const s = createWorld(),
-    c = s.consists[0];
+    c = t3BeforeA(s);
   yard(s, 'g4');
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, {
@@ -196,20 +185,19 @@ it('hält eine Zugfahrt trotz SpW-Freigabe bis zur Hauptsignalfreigabe vor A an'
   });
   until(s, () => c.target === null);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
-  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   until(s, () => c.signalWait?.signalId === 'A' && c.target === null);
   expect(s.preparedRoutes).toHaveLength(1);
   expect(signalAspect(s, 'A')).toBe('halt');
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   until(s, () => !c.journey);
-  expect(locate(s.network, c.path, c.head)).toMatchObject({
-    edgeId: 'g4',
-    distance: 160,
-  });
+  const at = locate(s.network, c.path, c.head);
+  expect(at.edgeId).toBe('g4');
+  expect(at.distance).toBeCloseTo(160, 6);
 });
 
 it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig von Weichen, Aufträgen und Belegung auf', () => {
   const s = createWorld();
+  t3BeforeA(s);
   const before = routeCatalog(s.network, 'Fw');
   expect(
     before
@@ -218,9 +206,14 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .sort(),
   ).toEqual(['g0', 'g1', 'g2', 'g2', 'g3', 'g4']);
   expect(
-    before.filter((r) => r.signalId === 'A').map((r) => r.partnerSignalId),
-  ).toEqual(['SpW', 'SpW', 'SpW', 'SpW', 'SpW', 'SpW']);
-  expect(before.some((r) => r.signalId === 'SpW')).toBe(false);
+    before.filter((r) => r.signalId === 'A').every((r) => !r.partnerSignalId),
+  ).toBe(true);
+  expect(
+    before
+      .filter((r) => r.signalId === 'SpW')
+      .map((r) => r.edgeId)
+      .sort(),
+  ).toEqual(['g0', 'g1', 'g2', 'g2', 'g3', 'g4']);
   expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
   for (const row of before) {
     expect(
@@ -257,6 +250,7 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
 });
 it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg zu sperren', () => {
   const s = createWorld();
+  t3BeforeA(s);
   yard(s, 'g4');
   const before = s.network.switches.map((sw) => sw.active);
   applyCommand(s, {
