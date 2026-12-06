@@ -1,5 +1,3 @@
-import { smlAnchors } from './sml-anchors';
-import { isSmlVehicle } from './sml-vehicle';
 import type { Vehicle } from '../shared/types';
 import { point, assemblyAnchor } from './modular/assembly';
 import type { Vec3, PlacedPart } from './modular/assembly';
@@ -23,9 +21,7 @@ export function vehicleTailAnchors(
   const key = `${v.model}/${v.length}/${v.brakeCab}/${end}`;
   let anchors = cache.get(key);
   if (!anchors) {
-    anchors = isSmlVehicle(v)
-      ? smlTailAnchors(v, end)
-      : (modelAnchors(v, end) ?? provisionalAnchors(v, end));
+    anchors = modelAnchors(v, end) ?? provisionalAnchors(v, end);
     cache.set(key, anchors);
   }
   return anchors;
@@ -38,13 +34,12 @@ export function vehicleTailModelParts(v: Vehicle): PlacedPart[] | null {
 function modelAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors | null {
   const model = modeledWagon(v);
   if (!model) return null;
-  const { parts, anchors } = model;
-  const root = parts[0].id;
+  const { parts, anchors, tailPoints } = model;
+  const at = (name: string) =>
+    tailPoints ? tailPoints[name] : assemblyAnchor(parts, parts[0].id, name)!;
   return {
-    upper: [-1, 1].map((side) =>
-      assemblyAnchor(parts, root, anchors.tail(end, side))!,
-    ),
-    disc: stemHook(assemblyAnchor(parts, root, anchors.buffer(end))!, end),
+    upper: [-1, 1].map((side) => at(anchors.tail(end, side))),
+    disc: stemHook(at(anchors.buffer(end)), end),
     evidence: 'model',
   };
 }
@@ -64,15 +59,5 @@ function provisionalAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
       1.04 + STEM_TOP,
     ),
     evidence: 'provisional',
-  };
-}
-
-function smlTailAnchors(v: Vehicle, end: 1 | -1): VehicleTailAnchors {
-  const anchors = smlAnchors(v.brakeCab);
-  const buffer = anchors[`buffer:${end}:${-end}`];
-  return {
-    upper: [-1, 1].map((side) => anchors[`tail:${end}:${side}`]),
-    disc: stemHook(buffer, end),
-    evidence: 'model',
   };
 }

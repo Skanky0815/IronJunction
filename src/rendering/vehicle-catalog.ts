@@ -1,5 +1,6 @@
 import type { Vehicle } from '../shared/types';
-import type { PlacedPart } from './modular/assembly';
+import type { PlacedPart, Vec3 } from './modular/assembly';
+import { smlAnchors } from './sml-anchors';
 import type { AnchorNames } from './vehicle-catalog-anchors';
 import {
   COACH_ANCHORS,
@@ -49,6 +50,7 @@ export type VehicleEntry = {
   anchors?: AnchorNames;
   contains?: VehicleHit;
   seating?: Seating;
+  tailPoints?: (v: Vehicle) => Record<string, Vec3>;
 };
 
 const seatedHit: VehicleHit = (v, pose, p, padding) =>
@@ -77,6 +79,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   sml: {
     parts: (v) => placedSmlParts(v.brakeCab, 'empty'),
     anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => smlAnchors(v.brakeCab),
     contains: containsSml,
   },
   g10: {
@@ -120,6 +123,10 @@ export function vehicleEntry(v: Vehicle) {
 export function modeledWagon(v: Vehicle) {
   const entry = vehicleEntry(v);
   return entry?.parts && entry.anchors
-    ? { parts: entry.parts(v), anchors: entry.anchors }
+    ? {
+        parts: entry.parts(v),
+        anchors: entry.anchors,
+        tailPoints: entry.tailPoints?.(v),
+      }
     : null;
 }
