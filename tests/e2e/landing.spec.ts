@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ready } from './helpers';
 
 test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', async ({
   page,
@@ -14,6 +15,7 @@ test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', 
   expect(workers).toEqual([]);
   await page.getByRole('link', { name: 'Spielen', exact: true }).click();
   await expect(page).toHaveURL(/\/spiel.html$/);
+  await ready(page);
   await expect(page.getByTestId('world-map').locator('canvas')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Simulation fortsetzen' }),
