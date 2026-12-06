@@ -1,9 +1,9 @@
 import { point } from './modular/assembly';
 import { surface } from './platform-primitives';
 import { P8, p8Part } from './p8-spec';
-export function p8Counterweight(x: number, side: number) {
-  const phase = 0.3 + (side < 0 ? Math.PI / 2 : 0),
-    sweep = P8.axles.indexOf(x) === 1 ? 1.35 : 0.72;
+export function p8Counterweight(x: number, side: number, rotation = 0) {
+  const phase = 0.3 + rotation + (side < 0 ? Math.PI / 2 : 0),
+    sweep = 0.72;
   const outer = Array.from({ length: 17 }, (_, i) => {
     const a = phase + Math.PI - sweep + (i * sweep) / 8;
     return point(

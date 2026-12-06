@@ -3,6 +3,7 @@ import { pwPostPreviewSpec } from './asset-lab-pwpost-preview';
 import { ccPreviewSpec } from './asset-lab-cc-preview';
 import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
+import { p8PreviewSpec } from './asset-lab-p8-preview';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
 import { t3PreviewSpec } from './asset-lab-t3-preview';
@@ -81,6 +82,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return expressPreviewSpec();
   if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
+  if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);
   if (object?.type === 't3') return t3PreviewSpec(object.variant);

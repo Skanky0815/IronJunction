@@ -67,9 +67,9 @@ export const serviceLines = {
     owner: 'Schnellzugdienst',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',
     locomotive: {
-      id: 't11-02',
-      model: 'Preußische T 11',
-      number: 'K.P.E.V. T 11 · 7511',
+      id: 'p8-01',
+      model: 'Preußische P 8',
+      number: 'K.P.E.V. P 8 · 2424',
     },
   },
   goods: {

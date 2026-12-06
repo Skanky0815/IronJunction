@@ -21,9 +21,10 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     serial: 41200,
     cars: [
       { mark: 'Pw3', cargo: 'Gepäck', load: 2 },
+      { mark: 'C4ü', ...reisende(5) },
+      { mark: 'BC4ü', ...reisende(4) },
       { mark: 'AB4ü', ...reisende(3) },
-      { mark: 'AB4ü', ...reisende(3) },
-      { mark: 'CC', ...reisende(5) },
+      { mark: 'B4ü', ...reisende(4) },
       { mark: 'PwPost', cargo: 'Post', load: 2 },
     ],
   },
@@ -93,7 +94,7 @@ function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
   );
   return {
     ...v,
-    facing: car.mark === 'Pwg' ? -1 : v.facing,
+    facing: ['Pwg', 'Pw3'].includes(car.mark) ? -1 : v.facing,
     cargo: car.cargo,
     load: car.load,
     capacity: Math.max(v.capacity, car.load),

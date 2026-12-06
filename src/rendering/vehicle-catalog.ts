@@ -64,6 +64,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   t11: { contains: poseHit(containsT11Vehicle) },
   t3: { contains: poseHit(containsT3Vehicle) },
   g81: {},
+  p8: {},
   express: {
     parts: (v) => placedExpressCoach(expressVehicleVariant(v)!),
     anchors: MODULAR_ANCHORS,

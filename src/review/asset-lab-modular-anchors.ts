@@ -41,7 +41,7 @@ export function drawModularAnchors(
     return;
   }
   if (type === 'p8') {
-    if (asset.id === state.selected) drawP8Anchors(view, asset);
+    if (asset.id === state.selected) drawP8Anchors(view, asset, state);
     return;
   }
   if (type === 'g81') {

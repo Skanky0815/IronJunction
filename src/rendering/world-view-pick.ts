@@ -1,3 +1,4 @@
+import { containsP8Part } from './p8-vehicle';
 import { containsQuarry } from './quarry-placement';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
 import { switchLanternHead } from './switch-lantern-placement';
@@ -104,11 +105,16 @@ function vehicleContains(
   padding: number,
 ) {
   const v = s.vehicles[pose.id];
-  if (v.model === 'Preußische G 8.1')
+  if (['Preußische G 8.1', 'Preußische P 8'].includes(v.model))
     return vehiclePartPoses(s, v.id).some(
       (part) =>
         part.partId !== 'body' &&
-        containsG81Part(part.partId, part, p, padding),
+        (v.model === 'Preußische P 8' ? containsP8Part : containsG81Part)(
+          part.partId,
+          part,
+          p,
+          padding,
+        ),
     );
   if (isModeledVehicle(v)) return containsVehicle(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;

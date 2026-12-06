@@ -1,3 +1,4 @@
+import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { g81ServicePoints } from './g81-geometry';
 import { t11ServicePoints } from './t11-geometry';
 import { t3ServicePoints } from './t3-geometry';
@@ -14,6 +15,7 @@ export type ServiceAnchor = {
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 11': t11ServicePoints('water'),
   'Preußische G 8.1': g81ServicePoints('water'),
+  'Preußische P 8': p8ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
 };
 
@@ -28,7 +30,11 @@ function anchorPose(
   if (parts?.[id]) return parts[id]!;
   const part = vehicleParts(
     model,
-    model === 'Preußische G 8.1' ? 18.29 : 0,
+    model === 'Preußische G 8.1'
+      ? 18.29
+      : model === 'Preußische P 8'
+        ? P8_LENGTH
+        : 0,
   ).find((p) => p.id === id);
   const offset = part?.center ?? 0;
   return {

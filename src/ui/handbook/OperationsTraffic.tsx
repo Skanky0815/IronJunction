@@ -106,11 +106,12 @@ export function PassengerSection() {
       <ul>
         <PassengerTrainItem />
         <li>
-          Schnell- und Durchgangsgüterzug halten nicht. Der Durchgangsgüterzug
-          fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht direkt hinter dem
-          Tender; sein erhöhtes Dienstabteil zeigt zur Lok. Naht ein Schnellzug,
-          wartet der Güterzug auf einem freien Gleis 3–5 und wird überholt;
-          halte dafür ein Harfengleis frei.
+          Der Schnellzug fährt mit P 8, Gepäckwagen, Durchgangswagen der ersten
+          bis dritten Klasse und Bahnpostwagen ohne Halt durch. Der
+          Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
+          direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
+          Naht ein Schnellzug, wartet der Güterzug auf einem freien Gleis 3–5
+          und wird überholt; halte dafür ein Harfengleis frei.
         </li>
         <li>
           Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet

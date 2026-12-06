@@ -3,6 +3,7 @@ import { g81CabLining } from './g81-tender-lining';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { p8Component } from './p8-components';
+import { p8CabFront } from './p8-cab-front';
 import { P8, p8Part } from './p8-spec';
 function cabPoint(p: ReturnType<typeof point>) {
   const x =
@@ -18,35 +19,55 @@ function cabPoint(p: ReturnType<typeof point>) {
   );
 }
 export function p8Cab() {
-  const parts = g81Cab().filter((p) => p.id !== 'g81:cab-lining');
   return [
-    ...p8Component(parts, cabPoint),
-    ...p8Component([p8Part('cab-lining', g81CabLining())], cabPoint),
-    p8Part('cab-roof-vent', [
+    ...p8Component(cabParts(), cabPoint),
+    p8Part('cab-floor', [
       box(
-        -1.59 - P8.cabShortening / 2,
-        -0.37,
-        3.955,
-        0.64,
-        0.74,
-        0.085,
+        P8.cabRear - 0.02,
+        -1.3,
+        P8.cabFloorZ - 0.04,
+        P8.cabFront - P8.cabRear + 0.02,
+        2.6,
+        0.04,
         P8.black,
       ),
     ]),
-    ...p8Component([p8Part('cab-steps', steps())], entrancePoint),
+    ...p8Component([p8Part('cab-front', p8CabFront())], cabPoint),
+    ...p8Component([p8Part('cab-lining', g81CabLining())], (p) =>
+      cabPoint({ ...p, z: p.z < 1.71 ? p.z - 0.38 : p.z }),
+    ),
+    roofVent(),
     ...p8Component([p8Part('cab-access', access())], entrancePoint),
     ...p8Component([p8Part('cab-controls', controls())], (p) =>
       point(p.x - P8.cabShortening, p.y, p.z),
     ),
   ];
 }
-function steps() {
-  return [-1, 1].flatMap((s) => [
-    ...[0.52, 0.85, 1.18].map((z) =>
-      box(-2.18, s * 1.3 - 0.16, z, 0.45, 0.32, 0.045, P8.red),
-    ),
-    ...[-2.13, -1.79].map((x) =>
-      tube(point(x, s * 1.3, 0.47), point(x, s * 1.3, 1.46), 0.022, P8.red),
+function cabParts() {
+  return g81Cab()
+    .filter(
+      (p) =>
+        !['g81:cab-lining', 'g81:cab-front', 'g81:cab-floor'].includes(p.id),
+    )
+    .map((p) => ({
+      ...p,
+      shapes: p.shapes.map((s) =>
+        s.kind === 'box' && s.color === P8.glass
+          ? { ...s, from: { ...s.from, z: 2.5 }, size: { ...s.size, z: 0.77 } }
+          : s,
+      ),
+    }));
+}
+function roofVent() {
+  return p8Part('cab-roof-vent', [
+    box(
+      -1.59 - P8.cabShortening / 2,
+      -0.37,
+      3.955,
+      0.64,
+      0.74,
+      0.085,
+      P8.black,
     ),
   ]);
 }

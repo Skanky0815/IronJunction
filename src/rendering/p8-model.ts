@@ -1,6 +1,15 @@
+import {
+  P8_ART_CENTER,
+  P8_ENGINE_CENTER,
+  P8_TENDER_CENTER,
+} from '../shared/p8-geometry';
+import { p8Articulate } from './p8-articulation';
+import { p8BogieDrives } from './p8-bogie-drives';
+import { p8Hatches } from './p8-hatches';
+import { P8_REST, type P8Motion } from './p8-motion';
 import { optimizeG81Parts } from './g81-render-detail';
 import type { Part } from './modular/assembly';
-import { p8Anchors } from './p8-anchors';
+import { p8LampPosition, p8Anchors } from './p8-anchors';
 import { p8Equipment } from './p8-equipment';
 import { point, placeAssembly, transform } from './modular/assembly';
 import { p8Frame } from './p8-frame';
@@ -21,36 +30,51 @@ export type P8Variant =
   | 'chassis'
   | 'bogie-left'
   | 'bogie-right';
-export function p8Parts(variant: P8Variant = 'model') {
+export function p8Parts(
+  variant: P8Variant = 'model',
+  motion: P8Motion = P8_REST,
+) {
   const parts: Part[] = [
-    { id: 'p8', origin: point(), shapes: [], anchors: p8Anchors(variant) },
+    {
+      id: 'p8',
+      origin: point(),
+      shapes: [],
+      anchors: p8Anchors(variant, motion),
+    },
     { id: 'p8:engine', parent: 'p8', origin: point(), shapes: [] },
     { id: 'p8:tender', parent: 'p8', origin: point(), shapes: [] },
-    ...p8Frame(),
-    ...p8Gear(),
-    ...(variant === 'chassis'
-      ? []
-      : [
-          ...p8Boiler(),
-          ...p8Cab(),
-          ...p8Tender(),
-          ...p8Equipment(),
-          ...[-1, 1].map((end) =>
-            p8Part(`lamps:${end}`, lamps(end), end > 0 ? 'engine' : 'tender'),
-          ),
-        ]),
+    ...p8Frame(motion.rotation),
+    ...p8Gear(motion.rotation),
+    ...bodyParts(variant),
   ];
-  return optimizeG81Parts(parts, 'p8:engine').filter((p) =>
+  return optimizeG81Parts(
+    p8Hatches(p8Articulate(parts, motion), motion),
+    'p8:engine',
+  ).filter((p) =>
     variant === 'engine'
-      ? p.parent !== 'p8:tender'
+      ? !p.parent?.startsWith('p8:tender')
       : variant === 'tender'
         ? p.parent !== 'p8:engine' && p.parent !== 'p8:leading'
         : true,
   );
 }
+function bodyParts(variant: P8Variant) {
+  return variant === 'chassis'
+    ? []
+    : [
+        ...p8Boiler(),
+        ...p8Cab(),
+        ...p8Tender(),
+        ...p8Equipment(),
+        ...[-1, 1].map((end) =>
+          p8Part(`lamps:${end}`, lamps(end), end > 0 ? 'engine' : 'tender'),
+        ),
+      ];
+}
 function lamps(end: number) {
-  return [end > 0 ? 8.44 + P8.frontExtension : -8.48].flatMap((x) =>
-    [-1, 1].flatMap((s) => [
+  return [-1, 1].flatMap((s) => {
+    const x = p8LampPosition(end, s).x;
+    return [
       box(x - 0.06, s * 0.99 - 0.06, 1.18, 0.12, 0.12, 0.22, P8.black),
       tube(
         point(x - 0.09, s * 0.99, 1.55),
@@ -64,17 +88,18 @@ function lamps(end: number) {
         0.105,
         0xe7eadf,
       ),
-    ]),
-  );
+    ];
+  });
 }
-export function placedP8Parts(angle = 0, variant: P8Variant = 'model') {
+export function placedP8Parts(
+  angle = 0,
+  variant: P8Variant = 'model',
+  motion: P8Motion = P8_REST,
+) {
   const offset = p8DisplayOffset(variant);
   return placeAssembly(
-    { id: 'p8', parts: p8Parts(variant) },
-    {
-      leadingYaw:
-        variant === 'bogie-left' ? -0.12 : variant === 'bogie-right' ? 0.12 : 0,
-    },
+    { id: 'p8', parts: p8Parts(variant, motion) },
+    p8BogieDrives(motion, variant),
   ).map((p) => ({
     ...p,
     position: transform(
@@ -88,7 +113,7 @@ export function placedP8Parts(angle = 0, variant: P8Variant = 'model') {
 
 export const p8DisplayOffset = (variant: P8Variant) =>
   variant === 'engine'
-    ? -3.2 - P8.frontExtension / 2
+    ? -P8_ART_CENTER - P8_ENGINE_CENTER
     : variant === 'tender'
-      ? 5.7
+      ? -P8_ART_CENTER - P8_TENDER_CENTER
       : 0;

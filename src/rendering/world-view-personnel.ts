@@ -73,12 +73,15 @@ function drawCrews(
   for (const [id, pose] of poses) {
     const v = frame.s.vehicles[id];
     if (
-      !['Preußische T 3', 'Preußische T 11', 'Preußische G 8.1'].includes(
-        v.model,
-      )
+      ![
+        'Preußische T 3',
+        'Preußische T 11',
+        'Preußische G 8.1',
+        'Preußische P 8',
+      ].includes(v.model)
     )
       continue;
-    const component = v.model === 'Preußische G 8.1';
+    const component = ['Preußische G 8.1', 'Preußische P 8'].includes(v.model);
     const engine = component
       ? vehiclePartPoses(frame.s, id).find((p) => p.partId === 'engine')!
       : pose;

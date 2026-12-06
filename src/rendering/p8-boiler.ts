@@ -3,7 +3,26 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { P8, p8Part } from './p8-spec';
 export function p8Boiler() {
-  return [...p8BoilerSection0(), ...p8BoilerSection1(), ...p8BoilerSection2()];
+  return [
+    ...p8BoilerSection0(),
+    ...p8BoilerSection1(),
+    ...p8BoilerSection2(),
+    p8Part('firebox', firebox()),
+    p8Part('sand-lid', [box(2.76, -0.36, 3.82, 0.68, 0.72, 0.04, P8.green)]),
+  ];
+}
+function firebox() {
+  return [
+    box(
+      P8.cabFront - 0.02,
+      -0.7,
+      1.69,
+      P8.axles[1] - P8.cabFront + 0.02,
+      1.4,
+      P8.boilerZ - 1.69,
+      P8.green,
+    ),
+  ];
 }
 function p8BoilerSection0() {
   return [
@@ -35,10 +54,9 @@ function p8BoilerSection1() {
       tube(point(7.43, 0, 4.1), point(7.43, 0, 4.16), 0.235, P8.black),
     ]),
     p8Part('steam-dome', dome(4.75)),
-    ...[1.05, 3.1].map((x, i) =>
+    ...[3.1].map((x, i) =>
       p8Part(`sand-box:${i}`, [
         box(x - 0.31, -0.33, 3.39, 0.62, 0.66, 0.43, P8.green),
-        box(x - 0.34, -0.36, 3.82, 0.68, 0.72, 0.04, P8.green),
       ]),
     ),
     p8Part('boiler-bands', bands()),
@@ -50,7 +68,7 @@ function p8BoilerSection2() {
       'boiler-handrails',
       [-1, 1].flatMap((s) => [
         tube(
-          point(-0.1, s * 0.8, 3.15),
+          point(P8.cabFront - 0.02, s * 0.8, 3.15),
           point(7.8, s * 0.8, 3.15),
           0.023,
           P8.green,
@@ -133,6 +151,31 @@ function bands() {
       point(x + 0.01, 0, P8.boilerZ),
       point(x + 0.024, 0, P8.boilerZ),
       P8.boilerRadius + 0.016,
+      P8.lining,
+    ),
+    ...(x <= P8.axles[1] ? fireboxBands(x) : []),
+  ]);
+}
+function fireboxBands(x: number) {
+  const bottom = P8.deckZ + 0.07;
+  const top = P8.boilerZ - Math.sqrt(P8.boilerRadius ** 2 - 0.7 ** 2) + 0.02;
+  return [-1, 1].flatMap((s) => [
+    box(
+      x,
+      s * 0.706 - 0.006,
+      bottom,
+      0.035,
+      0.012,
+      top - bottom,
+      P8.greenLight,
+    ),
+    box(
+      x + 0.01,
+      s * 0.714 - 0.003,
+      bottom,
+      0.014,
+      0.006,
+      top - bottom,
       P8.lining,
     ),
   ]);

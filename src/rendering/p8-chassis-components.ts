@@ -9,14 +9,16 @@ export function p8Wheels(
   radius: number,
   driven: boolean,
   tender = false,
+  rotation = 0,
+  includeRim = true,
 ) {
   return xs.flatMap((x) =>
     [-1, 1].flatMap((side) =>
       [
-        ...g81Wheel(x, radius, side, driven, -0.3).filter(
-          (p) => !p.id.endsWith(':counterweight'),
-        ),
-        ...(driven ? [p8Counterweight(x, side)] : []),
+        ...spokedWheel(x, radius, side, driven, rotation, includeRim),
+        ...(driven && x === P8.axles[1]
+          ? [p8Counterweight(x, side, rotation)]
+          : []),
       ].map((p) => ({
         ...p,
         id: p.id.replace('g81:', 'p8:'),
@@ -24,6 +26,24 @@ export function p8Wheels(
       })),
     ),
   );
+}
+function spokedWheel(
+  x: number,
+  radius: number,
+  side: number,
+  driven: boolean,
+  rotation: number,
+  includeRim: boolean,
+) {
+  return g81Wheel(
+    x,
+    radius,
+    side,
+    driven,
+    rotation - 0.3,
+    includeRim,
+    driven ? P8.drivingSpokePairs * 2 : 10,
+  ).filter((p) => !p.id.endsWith(':counterweight'));
 }
 export function p8Bogie(center: number, spacing: number) {
   return [-1, 1].flatMap((s) => [

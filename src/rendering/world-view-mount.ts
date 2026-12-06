@@ -1,3 +1,4 @@
+import { deferredP8Focus } from './p8-preview-focus';
 import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
@@ -35,6 +36,21 @@ export async function mountWorld(
   isDisposed: () => boolean,
 ): Promise<() => void> {
   const app = await createApplication(element);
+  try {
+    return await mountInitializedWorld(element, props, plates, isDisposed, app);
+  } catch (error) {
+    app.destroy(true, { children: true, context: true });
+    throw error;
+  }
+}
+
+async function mountInitializedWorld(
+  element: HTMLDivElement,
+  props: PropsRef,
+  plates: NameplateLayers,
+  isDisposed: () => boolean,
+  app: Awaited<ReturnType<typeof createApplication>>,
+): Promise<() => void> {
   const artwork = await loadWorldArtwork(element);
   if (isDisposed()) {
     app.destroy(true);
@@ -72,9 +88,7 @@ function startWorld(ctx: WorldContext) {
   focusG10Preview(ctx, camera);
   focusArtworkPreview(ctx, camera);
   attachPointerInput(ctx, camera);
-  app.ticker.remove(app.render, app);
-  const frame = createFrameRenderer(ctx, camera, runs);
-  app.ticker.add(() => gpuScope(frame));
+  attachWorldTicker(ctx, camera, runs);
   return () => {
     observer.disconnect();
     if (props.current.controls.current === controls)
@@ -83,6 +97,22 @@ function startWorld(ctx: WorldContext) {
     disposeMapTrackwork(ctx);
     app.destroy(true, { children: true, context: true });
   };
+}
+
+function attachWorldTicker(
+  ctx: WorldContext,
+  camera: ReturnType<typeof createCamera>,
+  runs: ReturnType<typeof drawStaticLayout>,
+) {
+  const frame = createFrameRenderer(ctx, camera, runs);
+  const focus = deferredP8Focus(ctx, camera);
+  ctx.app.ticker.remove(ctx.app.render, ctx.app);
+  ctx.app.ticker.add(() =>
+    gpuScope(() => {
+      focus();
+      frame();
+    }),
+  );
 }
 
 export function layoutKey(network: Network) {
@@ -125,6 +155,7 @@ function focusG10Preview(
   )
     return;
   const setup = new URLSearchParams(location.search).get('aufstellung') ?? '';
+  if (setup.startsWith('p8')) return;
   const coach = coachPreview(setup);
   const bent = setup.endsWith('kurve');
   const edge = previewEdge(setup, coach, bent);
@@ -156,6 +187,8 @@ function isVehiclePreview(setup: string) {
   return [
     'personal',
     'personal-kurve',
+    'p8',
+    'p8-kurve',
     'g81',
     'g81-kurve',
     't11',
@@ -180,6 +213,8 @@ function isVehiclePreview(setup: string) {
 }
 
 function previewDistance(setup: string, coach: boolean, bent: boolean) {
+  if (setup === 'p8-kurve') return 70;
+  if (setup === 'p8') return 240;
   if (setup === 'express-spiel-kurve') return 75;
   if (setup === 'express-spiel') return 235;
   if (setup.startsWith('express')) return bent ? 65 : 235;
@@ -231,6 +266,7 @@ function mountVehicleReview(ctx: WorldContext) {
 }
 
 function previewEdge(setup: string, coach: boolean, bent: boolean) {
+  if (setup === 'p8') return 'g0';
   if (setup === 'express-spiel-kurve') return 'saw';
   if (setup.startsWith('express')) return 'g0';
   return bent
@@ -243,13 +279,15 @@ function previewEdge(setup: string, coach: boolean, bent: boolean) {
 }
 
 function previewZoom(ctx: WorldContext, setup: string, coach: boolean) {
-  const width = setup.startsWith('express')
-    ? 110
-    : coach
-      ? 82
-      : ['pw', 'pwpost'].includes(setup)
-        ? 75
-        : 40;
+  const width = setup.startsWith('p8')
+    ? 150
+    : setup.startsWith('express')
+      ? 110
+      : coach
+        ? 82
+        : ['pw', 'pwpost'].includes(setup)
+          ? 75
+          : 40;
   return Math.min(16, (ctx.element.clientWidth - 35) / width);
 }
 

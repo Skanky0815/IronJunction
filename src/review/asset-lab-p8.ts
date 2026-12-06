@@ -1,3 +1,6 @@
+import { updateP8Animation } from '../rendering/p8-animation';
+import { p8PreviewMotion } from './asset-lab-p8-preview';
+import { drawP8MotionLabels } from './asset-lab-p8-motion-labels';
 import { Container } from 'pixi.js';
 import { createP8 } from '../rendering/p8-drawing';
 import type { P8Variant } from '../rendering/p8-model';
@@ -7,7 +10,7 @@ import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
-import type { LabAsset } from './asset-lab-state';
+import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 export const p8Setup = () =>
   typeof location !== 'undefined' &&
@@ -78,8 +81,12 @@ export function p8Defaults(): LabAsset[] {
     { id: 'S01', kind: 'interlocking', x: 19, y: 11, angle: 0 },
   ];
 }
-export function drawLabP8(view: LabView, asset: LabAsset) {
-  if (restoreNature(view, asset)) return;
+export function drawLabP8(view: LabView, asset: LabAsset, state: LabState) {
+  drawP8MotionLabels(view, asset, state);
+  if (restoreNature(view, asset)) {
+    animateP8(view, asset, state);
+    return;
+  }
   const { variant, side, angle } = labP8View(asset);
   const object = new Container({ label: `vehicle:${asset.kind}:draft` });
   object.addChild(
@@ -100,6 +107,7 @@ export function drawLabP8(view: LabView, asset: LabAsset) {
   view.cars.addChild(object);
   view.hits.set(asset.id, object);
   retainNature(view, asset, object);
+  animateP8(view, asset, state);
 }
 export function describeP8() {
   if (!p8Setup()) return;
@@ -109,7 +117,7 @@ export function describeP8() {
     (p8Detail()
       ? 'A01: Schrägansicht · A02: bisherige Seite · B01: Gegenseite · F01/R01: Front/Heck oben. '
       : 'A01/B01: beide schrägen Ansichten · A02/B02: beide Seiten · E01: Lok · T01: Tender · F01/R01: Front/Heck · S01: Stellwerk. ') +
-    'Stehender Entwurf zur Abnahme. Konstruktionen von G8.1 und T11 mit P8-Maßen. Anker und Detailmaße vorläufig; noch keine Spielfreigabe.';
+    'Entwurf zur Abnahme. Fahrwerk vorwärts/rückwärts, Sand- und Wasserdeckel im Animationstest. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Anker und Detailmaße vorläufig; noch keine Spielfreigabe.';
 }
 
 export function labP8View(asset: LabAsset) {
@@ -137,4 +145,11 @@ export function p8Comparisons(assets: LabAsset[]) {
     ...assets,
     ...p8DetailComparisons().filter((a) => !assets.some((b) => b.id === a.id)),
   ];
+}
+
+function animateP8(view: LabView, asset: LabAsset, state: LabState) {
+  updateP8Animation(
+    view.hits.get(asset.id)!.children[1] as Container,
+    p8PreviewMotion(asset, state),
+  );
 }

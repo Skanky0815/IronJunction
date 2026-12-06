@@ -1,3 +1,6 @@
+import { P8_TENDER_GAP } from '../shared/p8-geometry';
+import { isP8MovingPart } from './p8-moving-parts';
+import { attachP8Animation } from './p8-animation';
 import { P8 } from './p8-spec';
 import { gpuActive } from './gpu/gpu-routing';
 import { liveDecal, wallSpec } from './live-decals';
@@ -22,12 +25,13 @@ export function createP8(
     parts = placedP8Parts(angle, variant);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
-    parts,
+    gpu ? parts.filter((p) => !isP8MovingPart(p)) : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  attachP8Animation(object, body, parts, materials, angle, side, variant);
   if (variant !== 'chassis' && gpu)
     addLiveLettering(object, angle, variant, number);
   else if (variant !== 'chassis' && Math.abs(Math.cos(angle)) > 0.15)
@@ -74,7 +78,7 @@ function plaqueText(text: string) {
 const PLAQUES = [
   ['2424', 7.3, 0.851, 2.91, 0.13],
   ['P 8', -1.105 - P8.cabShortening, 1.33, 2.015, 0.09],
-  ['K.P.E.V.\n2424', -5.8, 1.335, 1.93, 0.105],
+  ['K.P.E.V.\n2424', -5.8 - P8_TENDER_GAP, 1.335, 1.93, 0.105],
 ] as const;
 function addLiveLettering(
   object: Container,

@@ -163,7 +163,7 @@ function infrastructureZoom() {
             : 24;
 }
 function initialSnap() {
-  if (workerHouseSetup()) return false;
+  if (workerHouseSetup() || expressSetup()) return false;
   return ![
     expressSetup,
     pwPostSetup,
@@ -261,9 +261,8 @@ function initialPreviews() {
 }
 
 function initialGrid() {
-  if (workerHouseSetup()) return false;
+  if (workerHouseSetup() || expressSetup()) return false;
   return (
-    !expressSetup() &&
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&
@@ -305,9 +304,8 @@ function turnoutZoom() {
 }
 
 function initialAnchors() {
-  if (workerHouseSetup()) return false;
+  if (workerHouseSetup() || expressSetup()) return false;
   return (
-    !expressSetup() &&
     !pwPostSetup() &&
     !pwSetup() &&
     !personnelSetup() &&

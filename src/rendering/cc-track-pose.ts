@@ -6,13 +6,18 @@ import { ccVehicleVariant } from './cc-vehicle';
 export function ccTrackPose(s: GameState, v: Vehicle) {
   return bogieTrackPose(s, v, ccDimensions(ccVehicleVariant(v)).pivot);
 }
-export function bogieTrackPose(s: GameState, v: Vehicle, pivot: number) {
+export function bogieTrackPose(
+  s: GameState,
+  v: Vehicle,
+  pivot: number,
+  centerOffset = 0,
+) {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   const index = c.vehicleIds.indexOf(v.id);
   const offset = c.vehicleIds
     .slice(0, index)
     .reduce((sum, id) => sum + s.vehicles[id].length, 0);
-  const center = c.head - offset - v.length / 2;
+  const center = c.head - offset - v.length / 2 + v.facing * centerOffset;
   const at = (distance: number) => {
     const p = locate(s.network, c.path, center + v.facing * distance);
     const q = sample(s.network.edges[p.edgeId].geometry, p.distance);

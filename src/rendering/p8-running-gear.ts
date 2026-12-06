@@ -10,32 +10,32 @@ import {
   p8Pin,
   p8ValveLink,
 } from './p8-motion';
-export function p8RunningGear() {
+export function p8RunningGear(rotation = 0) {
   return [-1, 1].flatMap((s) => [
-    p8Part(`coupling-rods:${s}`, coupling(s)),
+    p8Part(`coupling-rods:${s}`, coupling(s, rotation)),
     p8Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, P8_CROSSHEAD)),
-    p8Part(`connecting-rod:${s}`, connecting(s)),
-    p8Part(`heusinger:${s}`, valveGear(s)),
+    p8Part(`connecting-rod:${s}`, connecting(s, rotation)),
+    p8Part(`heusinger:${s}`, valveGear(s, rotation)),
     p8Part(`motion-bracket:${s}`, bracket(s)),
-    ...(s > 0 ? [p8Part('reverser', reverser())] : []),
+    ...(s > 0 ? [p8Part('reverser', reverser(rotation))] : []),
   ]);
 }
-function coupling(s: number) {
-  const pins = P8.axles.map((x) => p8Pin(x, s));
-  return pins.slice(1).flatMap((p, i) => flutedRod(pins[i], p, s, 0.047));
+function coupling(s: number, rotation: number) {
+  const pins = P8.axles.map((x) => p8Pin(x, s, rotation));
+  return pins.slice(1).flatMap((p, i) => flutedRod(pins[i], p, s, 0.065));
 }
-function connecting(s: number) {
-  const pin = p8Pin(P8.axles[1], s),
-    cross = p8Crosshead(s);
+function connecting(s: number, rotation: number) {
+  const pin = p8Pin(P8.axles[1], s, rotation),
+    cross = p8Crosshead(s, rotation);
   return [
-    ...flutedRod({ ...pin, y: cross.y }, cross, s, 0.055),
+    ...flutedRod({ ...pin, y: cross.y }, cross, s, 0.075),
     ...t11CrossheadShoe(cross, P8_CROSSHEAD),
     tube(cross, point(P8.cylinderRear, cross.y, 1.02), 0.045, P8.gearSteel),
   ];
 }
-function valveGear(s: number) {
-  const v = p8ValveLink(s),
-    p = p8Pin(P8.axles[1], s),
+function valveGear(s: number, rotation: number) {
+  const v = p8ValveLink(s, rotation),
+    p = p8Pin(P8.axles[1], s, rotation),
     y = s * 1.24;
   const rods = [
     [point(p.x, y, p.z), v.eccentric],
@@ -43,7 +43,7 @@ function valveGear(s: number) {
     [v.joint, v.upper],
     [v.upper, v.lower],
     [v.lower, v.union],
-    [point(p8Crosshead(s).x, y, 1.02), v.union],
+    [point(p8Crosshead(s, rotation).x, y, 1.02), v.union],
     [v.slide, point(P8.cylinderRear + 0.1, y, v.slide.z)],
   ];
   return [
@@ -104,8 +104,8 @@ function bracket(s: number) {
     box(P8_MOTION.pivotX - 0.18, s * 1.2 - 0.1, 1.73, 0.36, 0.2, 0.055, P8.red),
   ];
 }
-function reverser() {
-  const v = p8ValveLink(1);
+function reverser(rotation: number) {
+  const v = p8ValveLink(1, rotation);
   return [
     tube(
       point(P8.cabFront + 0.05, 0.93, 2.55),

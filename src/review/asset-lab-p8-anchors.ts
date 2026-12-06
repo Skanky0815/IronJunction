@@ -1,3 +1,4 @@
+import { p8PreviewMotion } from './asset-lab-p8-preview';
 import { definition } from './asset-lab-catalogue';
 import { Container, Graphics, Text } from 'pixi.js';
 import type { P8Variant } from '../rendering/p8-model';
@@ -7,14 +8,16 @@ import { point, transform, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
 import { labP8View } from './asset-lab-p8';
 import type { LabView } from './asset-lab-drawing';
-import type { LabAsset } from './asset-lab-state';
+import type { LabAsset, LabState } from './asset-lab-state';
 
-export function drawP8Anchors(view: LabView, asset: LabAsset) {
+export function drawP8Anchors(view: LabView, asset: LabAsset, state: LabState) {
   const { side, angle } = labP8View(asset),
     variant = (definition(asset.kind).object?.variant ?? 'model') as P8Variant,
     layer = new Container();
   layer.position.set(asset.x, asset.y);
-  for (const [id, anchor] of Object.entries(p8Anchors(variant))) {
+  for (const [id, anchor] of Object.entries(
+    p8Anchors(variant, p8PreviewMotion(asset, state)),
+  )) {
     const p = transform(
       point(anchor.x + p8DisplayOffset(variant), anchor.y, anchor.z),
       point(),

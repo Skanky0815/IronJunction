@@ -2,6 +2,7 @@ import {
   attachStationWaitingControls,
   publishStationWaiting,
 } from './asset-lab-station-waiting';
+import { attachP8MotionLabels } from './asset-lab-p8-motion-labels';
 import { attachG81MotionLabels } from './asset-lab-g81-motion-labels';
 import { attachT11MotionLabels } from './asset-lab-t11-motion-labels';
 import { attachT3MotionLabels } from './asset-lab-t3-motion-labels';
@@ -94,6 +95,7 @@ export function attachLabControls(state: LabState, update: () => void) {
   attachT3MotionLabels(update);
   attachT11MotionLabels(update);
   attachG81MotionLabels(update);
+  attachP8MotionLabels(update);
   attachActions(state, change);
   attachPreview(state, update);
   attachSwing(state, change, update);

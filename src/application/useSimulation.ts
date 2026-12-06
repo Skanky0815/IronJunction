@@ -61,7 +61,7 @@ function loadPreview(
   active: () => boolean,
   onError: (message: string) => void,
 ) {
-  if (!import.meta.env.DEV) return;
+  if (!import.meta.env.DEV && !import.meta.env.VITE_ASSET_REVIEW) return;
   const setup = new URLSearchParams(location.search).get('aufstellung');
   const preview =
     setup === 'zugkreuzung'
@@ -108,14 +108,15 @@ function gamePreview(setup: string | null) {
 }
 
 function locomotivePreview(setup: string | null) {
-  if (['personal', 'personal-kurve'].includes(setup ?? ''))
-    return import('../review/personnel-game-setup').then((m) =>
-      m.personnelGameSetup(
-        setup === 'personal-kurve',
-        new URLSearchParams(location.search).get('personal-wagen') ?? 'g10',
-        new URLSearchParams(location.search).get('personal-fahrt') ??
-          'geschoben',
-      ),
+  const people = personnelPreview(setup);
+  if (people) return people;
+  if (setup === 'loks-bahnhof')
+    return import('../review/locomotive-comparison-game-setup').then((m) =>
+      m.locomotiveComparisonGameSetup(),
+    );
+  if (['p8', 'p8-kurve'].includes(setup ?? ''))
+    return import('../review/p8-game-setup').then((m) =>
+      m.p8GameSetup(setup === 'p8-kurve'),
     );
   if (['g81', 'g81-kurve'].includes(setup ?? ''))
     return import('../review/g81-game-setup').then((m) =>
@@ -154,4 +155,17 @@ function dgPreview(setup: string | null) {
         m.dgGameSetup(setup === 'dg-gegenrichtung'),
       )
     : null;
+}
+
+function personnelPreview(setup: string | null) {
+  if (['personal', 'personal-kurve'].includes(setup ?? ''))
+    return import('../review/personnel-game-setup').then((m) =>
+      m.personnelGameSetup(
+        setup === 'personal-kurve',
+        new URLSearchParams(location.search).get('personal-wagen') ?? 'g10',
+        new URLSearchParams(location.search).get('personal-fahrt') ??
+          'geschoben',
+      ),
+    );
+  return null;
 }

@@ -23,9 +23,22 @@ export const P8_CROSSHEAD = {
   green: P8.green,
   steel: P8.gearSteel,
 };
-export const p8Pin = (x: number, side: number) =>
-  t11CrankPin(x, side, -0.3, P8_MOTION);
-export const p8Crosshead = (side: number) =>
-  t11Crosshead(side, -0.3, P8_MOTION);
-export const p8ValveLink = (side: number) =>
-  t11ValveLink(side, -0.3, P8_MOTION);
+export const p8Pin = (x: number, side: number, rotation = 0) =>
+  t11CrankPin(x, side, rotation - 0.3, P8_MOTION);
+export const p8Crosshead = (side: number, rotation = 0) =>
+  t11Crosshead(side, rotation - 0.3, P8_MOTION);
+export const p8ValveLink = (side: number, rotation = 0) =>
+  t11ValveLink(side, rotation - 0.3, P8_MOTION);
+
+export type P8Motion = {
+  rotation: number;
+  sand: number;
+  water: number;
+  leadingYaw?: number;
+  leadingShift?: { x: number; y: number };
+  tenderRearShift?: { x: number; y: number };
+  tenderFrontShift?: { x: number; y: number };
+  tenderRearYaw?: number;
+  tenderFrontYaw?: number;
+};
+export const P8_REST: P8Motion = { rotation: 0, sand: 0, water: 0 };

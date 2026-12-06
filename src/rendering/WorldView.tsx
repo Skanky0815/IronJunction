@@ -1,3 +1,4 @@
+import { worldRenderError } from './world-render-error';
 import { MapLoading } from './MapLoading';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -8,9 +9,6 @@ import { trackNameplates } from './world-view-types';
 import type { WorldViewProps } from './world-view-types';
 
 export type { MapControls } from './world-view-types';
-
-const RENDER_ERROR =
-  'WebGL konnte nicht gestartet werden. Bitte Hardwarebeschleunigung aktivieren oder einen aktuellen Browser verwenden.';
 
 const afterFirstFrame = (run: () => void) =>
   requestAnimationFrame(() => requestAnimationFrame(run));
@@ -46,8 +44,8 @@ function useWorldScene(props: WorldViewProps) {
         shown.current = release;
         reveal(setLoading, current);
       })
-      .catch(() => {
-        if (!disposed) setRenderError(RENDER_ERROR);
+      .catch((error: unknown) => {
+        if (!disposed) setRenderError(worldRenderError(error));
       });
     return () => {
       disposed = true;

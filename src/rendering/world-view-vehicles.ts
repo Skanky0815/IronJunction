@@ -1,3 +1,5 @@
+import { isP8Vehicle } from './p8-vehicle';
+import { drawP8Lamps } from './p8-game-lamps';
 import { isG81Vehicle } from './g81-vehicle';
 import { drawG81Lamps } from './g81-game-lamps';
 import { isTailLocomotive, locoLampSpots, paintLamp } from './loco-lamps';
@@ -127,8 +129,8 @@ function drawModularLamps(
   s: GameState,
   tail: boolean,
 ) {
-  if (isG81Vehicle(v)) {
-    drawG81Lamps(g, v, mode, s, tail);
+  if (isG81Vehicle(v) || isP8Vehicle(v)) {
+    (isP8Vehicle(v) ? drawP8Lamps : drawG81Lamps)(g, v, mode, s, tail);
     return true;
   }
   if (!isT11Vehicle(v) && !isT3Vehicle(v)) return false;

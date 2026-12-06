@@ -1,3 +1,4 @@
+import { isP8Vehicle, p8CouplerPoint } from './p8-vehicle';
 import { isG81Vehicle, g81CouplerPoint } from './g81-vehicle';
 import { vehicleEntry } from './vehicle-catalog';
 import type { GameState, Vehicle } from '../shared/types';
@@ -47,6 +48,8 @@ export function vehicleCouplingLinks(state: GameState, poses: VehiclePose[]) {
     const pose = byId.get(id),
       vehicle = state.vehicles[id];
     if (!pose || !vehicle) return null;
+    if (isP8Vehicle(vehicle))
+      return p8CouplerPoint(state, vehicle, towardsHead);
     return isG81Vehicle(vehicle)
       ? g81CouplerPoint(state, vehicle, towardsHead)
       : couplerEnd(vehicle, pose, towardsHead);

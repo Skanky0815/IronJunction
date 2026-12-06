@@ -1,3 +1,4 @@
+import { RendererStartError } from './world-render-error';
 import { sceneryEnabled } from './scene-mode';
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
@@ -10,14 +11,20 @@ import type { SceneLayers, WorldArtwork } from './world-view-types';
 
 export async function createApplication(element: HTMLDivElement) {
   const app = new Application();
-  await app.init({
-    resizeTo: element,
-    background: '#9bac82',
-    antialias: true,
-    resolution: Math.min(devicePixelRatio, 2),
-    autoDensity: true,
-    preference: 'webgl',
-  });
+  try {
+    await app.init({
+      resizeTo: element,
+      background: '#9bac82',
+      antialias: true,
+      resolution: Math.min(devicePixelRatio, 2),
+      autoDensity: true,
+      preference: 'webgl',
+    });
+  } catch (error) {
+    throw new RendererStartError('WebGL renderer initialization failed', {
+      cause: error,
+    });
+  }
   return app;
 }
 

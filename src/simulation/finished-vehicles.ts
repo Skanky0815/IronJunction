@@ -1,4 +1,4 @@
-const LOCOMOTIVES = new Set(['t3', 't11', 'g8']);
+const LOCOMOTIVES = new Set(['t3', 't11', 'g8', 'p8']);
 const WAGONS = new Set([
   'g',
   'omk',

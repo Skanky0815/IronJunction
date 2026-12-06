@@ -9,7 +9,7 @@ export function p8Equipment() {
       [p8Part('right-air-pump', pump(P8.axles[1] + P8.radius, 1))],
       (p) => point(p.x, p.y, p.z - 0.485),
     ),
-    p8Part('left-feed-pump', pump(1.5, -1)),
+    p8Part('left-feed-pump', pump(P8.axles[1], -1)),
     p8Part('reservoirs', reservoirs()),
     p8Part('under-running-board-tank', redTank()),
     p8Part('pipework', pipes()),
@@ -21,7 +21,16 @@ export function p8Equipment() {
 }
 function apron() {
   return [
-    box(8.12 + P8.frontExtension, -1.25, 1.21, 0.025, 2.5, 0.38, P8.black),
+    box(8.12 + P8.frontExtension, -1.35, 1.18, 0.025, 2.7, 0.41, P8.black),
+    box(
+      7.87 + P8.frontExtension,
+      -1.35,
+      1.18,
+      P8.front + 0.08 - (7.87 + P8.frontExtension),
+      2.7,
+      0.025,
+      P8.black,
+    ),
     box(7.87 + P8.frontExtension, -1.25, 1.59, 0.27, 2.5, 0.025, P8.black),
     box(7.87 + P8.frontExtension, -1.25, 1.61, 0.025, 2.5, 0.2, P8.black),
     ...[-1, 1].map((s) =>
@@ -35,30 +44,33 @@ function apron() {
         P8.black,
       ),
     ),
-    ...[-1, 1].flatMap((s) => [
-      box(
-        8.33 + P8.frontExtension,
-        s * 1.28 - 0.16,
-        0.58,
-        0.33,
-        0.32,
-        0.035,
-        P8.black,
-      ),
-      tube(
-        point(8.5 + P8.frontExtension, s * 1.25, 0.58),
-        point(8.5 + P8.frontExtension, s * 1.25, 1.12),
-        0.022,
-        P8.black,
-      ),
-      tube(
-        point(8.31 + P8.frontExtension, s * 1.13, 1.22),
-        point(8.31 + P8.frontExtension, s * 1.13, 1.91),
-        0.022,
-        P8.green,
-      ),
-    ]),
+    ...frontSteps(),
   ];
+}
+function frontSteps() {
+  return [-1, 1].flatMap((s) => [
+    box(
+      8.33 + P8.frontExtension,
+      s * 1.28 - 0.16,
+      0.58,
+      0.33,
+      0.32,
+      0.035,
+      P8.red,
+    ),
+    tube(
+      point(8.5 + P8.frontExtension, s * 1.25, 0.58),
+      point(8.5 + P8.frontExtension, s * 1.25, 1.12),
+      0.022,
+      P8.red,
+    ),
+    tube(
+      point(8.31 + P8.frontExtension, s * 1.13, 1.22),
+      point(8.31 + P8.frontExtension, s * 1.13, 1.91),
+      0.022,
+      P8.green,
+    ),
+  ]);
 }
 function pump(x: number, s: number) {
   return [
@@ -77,9 +89,11 @@ function pump(x: number, s: number) {
   ];
 }
 function reservoirs() {
+  const front = P8.smokeboxRear - 0.18,
+    rear = front - 2.1;
   return [
-    tube(point(2.4, -0.99, 2.04), point(4.5, -0.99, 2.04), 0.16, P8.green),
-    ...[2.62, 4.25].map((x) =>
+    tube(point(rear, -0.99, 2.04), point(front, -0.99, 2.04), 0.16, P8.green),
+    ...[rear + 0.22, front - 0.25].map((x) =>
       tube(
         point(x, -0.99, 2.04),
         point(x + 0.05, -0.99, 2.04),
@@ -99,7 +113,7 @@ function reservoirs() {
 }
 function pipes() {
   return [-1, 1].flatMap((s) => [
-    ...[1.05, 3.1].flatMap((x) => sandPipe(x, s)),
+    ...sandPipe(3.1, s),
     tube(
       point(-0.21, s * 0.91, 2.53),
       point(5.1, s * 0.91, 2.53),
@@ -110,12 +124,6 @@ function pipes() {
       point(5.1, s * 0.91, 2.53),
       point(5.45, s * 0.86, 2.8),
       0.029,
-      P8.green,
-    ),
-    tube(
-      point(-0.21, s * 0.83, 3.39),
-      point(4.7, s * 0.25, 3.46),
-      0.025,
       P8.green,
     ),
   ]);
@@ -144,7 +152,7 @@ function sandPipe(x: number, s: number) {
 }
 function supports() {
   return [-1, 1].flatMap((s) =>
-    [0.2, 1.8, 3.8, 5.7, 7.6].map((x) =>
+    [P8.cabFront + 0.12, 0.2, 1.8, 3.8, 5.7, 7.6].map((x) =>
       tube(point(x, s * 0.71, 3.12), point(x, s * 0.8, 3.15), 0.024, P8.green),
     ),
   );

@@ -1,23 +1,24 @@
+import { P8_TENDER_GAP } from '../shared/p8-geometry';
 import { p8LeadingBogie } from './p8-leading-bogie';
-import { p8Wheels, p8Bogie } from './p8-chassis-components';
+import { p8Wheels } from './p8-chassis-components';
+import { p8TenderBogies } from './p8-tender-bogies';
 import { p8FrameStructure } from './p8-frame-cheeks';
+import { p8Brakes } from './p8-brakes';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { P8, p8Part } from './p8-spec';
-export function p8Frame() {
-  return [...p8FrameSection0(), ...p8FrameSection1()];
+export function p8Frame(rotation = 0) {
+  return [...p8FrameSection0(rotation), ...p8FrameSection1()];
 }
-function p8FrameSection0() {
+function p8FrameSection0(rotation: number) {
   return [
     p8Part('engine-frame', engineFrame()),
     ...p8FrameStructure(),
-    ...p8Wheels(P8.axles, P8.radius, true),
-    ...p8LeadingBogie(),
-    ...p8Wheels(P8.tenderAxles, 0.5, false, true),
-    ...[-7.05, -3.85].map((x) =>
-      p8Part(`tender-bogie:${x}`, p8Bogie(x, 1.8), 'tender'),
-    ),
+    ...p8Brakes(),
+    ...p8Wheels(P8.axles, P8.radius, true, false, rotation),
+    ...p8LeadingBogie((rotation * P8.radius) / 0.5),
+    ...p8TenderBogies((rotation * P8.radius) / 0.5),
     p8Part(
       'tender-frame',
       [
@@ -42,17 +43,27 @@ function p8FrameSection1() {
       ),
     ),
     p8Part('drawbar', [
-      tube(point(-2.8, 0, 1.04), point(-1.95, 0, 1.04), 0.06, P8.black),
+      tube(
+        point(-2.8 - P8_TENDER_GAP, 0, 1.04),
+        point(-1.95, 0, 1.04),
+        0.06,
+        P8.black,
+      ),
     ]),
   ];
 }
 function engineFrame() {
   return [
-    ...[-1, 1].flatMap((s) => [
-      box(-0.3, s * 1.2 - 0.13, P8.deckZ, 8.4, 0.26, 0.045, P8.red),
-      box(-0.3, s * 1.2 - 0.13, P8.deckZ + 0.045, 8.4, 0.26, 0.025, P8.black),
-    ]),
-    box(-2.06, -1.3, 1.35, 1.85, 2.6, 0.08, P8.red),
+    box(
+      P8.cabFront,
+      -1.33,
+      P8.deckZ - 0.04,
+      8.1 - P8.cabFront,
+      2.66,
+      0.11,
+      P8.black,
+    ),
+    box(-2.06, -1.3, 1.35, 1.85, 2.6, 0.055, P8.red),
     box(8.05, -1.25, 1.16, 0.52 + P8.frontExtension, 2.5, 0.045, P8.black),
   ];
 }

@@ -92,6 +92,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 't3') return { object: { type: 't3', variant: 'model' } };
   if (key === 't11') return { object: { type: 't11', variant: 'model' } };
+  if (key === 'p8') return { object: { type: 'p8', variant: 'model' } };
   if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

@@ -5,7 +5,6 @@ export function p8FrameStructure() {
   return [
     ...[-1, 1].map((s) => p8Part(`frame-cheek:${s}`, cheek(s))),
     p8Part('engine-axles', axleShafts(P8.axles, P8.radius)),
-    p8Part('tender-axles', axleShafts(P8.tenderAxles, 0.5), 'tender'),
     p8Part('frame-crossmembers', crossmembers()),
     p8Part(
       'driving-axle-bearings',

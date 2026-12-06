@@ -1,3 +1,4 @@
+import { P8Portrait } from './P8Portrait';
 import { ExpressPortrait } from './ExpressPortrait';
 import { PwPostPortrait } from './PwPostPortrait';
 import { CcPortrait } from './CcPortrait';
@@ -63,6 +64,7 @@ type Portrait = (vehicle: PortraitVehicle) => ReactNode;
 const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   express: (v) => <ExpressPortrait vehicle={v} />,
   g81: () => <G81Portrait />,
+  p8: () => <P8Portrait />,
   pwpost: (v) => <PwPostPortrait load={v.load} />,
   pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
   sml: (v) => smlPortrait(v),
