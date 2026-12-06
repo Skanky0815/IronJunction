@@ -9,7 +9,7 @@ test('clicking a wagon and a track on the map adds coupling and drive steps', as
   page,
 }) => {
   await openTestLevel(page, level.id);
-  await selectVehicle(page, T3);
+  await selectVehicle(page, T3, { follow: false });
   const panel = page.getByTestId('shunting-panel');
   await panel.getByText('Rangierauftrag', { exact: true }).click();
   await panel.getByRole('button', { name: 'Auf der Karte wählen' }).click();

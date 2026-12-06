@@ -60,7 +60,7 @@ function board(
   name: string,
   position: TrackPosition,
 ): StopMarker {
-  return { id, kind, name, board: true, position };
+  return { id, kind, name, board: true, position, platform: false };
 }
 
 function markers(network: Network): StopMarker[] {

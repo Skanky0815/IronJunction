@@ -53,6 +53,7 @@ function createFollow(ctx: WorldContext): Follow {
       ctx.props.current.onFollow?.(id);
     },
   };
+  ctx.element.dataset.follow = '';
   return follow;
 }
 

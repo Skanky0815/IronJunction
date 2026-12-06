@@ -18,7 +18,7 @@ for (const curve of [false, true]) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await openTestLevel(page, level.id);
-    await selectVehicle(page, 'T 11');
+    await selectVehicle(page, 'T 11', { follow: false });
     const poses = vehiclePoses(level.build());
     for (const [id, label] of [
       ['personenwagen-1', 'B3 · II. Klasse · grün'],

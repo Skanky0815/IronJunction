@@ -36,7 +36,7 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
-  await dispatch(page, 400, 0);
+  await dispatch(page, 250, 0);
   for (let i = 0; i < 2; i++)
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await steadyCamera(page);

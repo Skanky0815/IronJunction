@@ -1,5 +1,6 @@
 import { passengerPeopleGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { finishOrders } from './cargo';
+import { t3GameSetup } from '../../src/review/t3-game-setup';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { coalSupplySetup } from './coal-supply';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -35,6 +36,7 @@ function gravelSetup() {
 
 export const scenarios = {
   passengerPeople: passengerPeopleGameSetup,
+  t3OnTrack: t3GameSetup,
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {
     const { s, wagon, order } = coalSupplySetup();
