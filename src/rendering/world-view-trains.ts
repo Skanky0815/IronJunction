@@ -4,6 +4,23 @@ import type { DisplayPool } from './display-pool';
 import { trainLabel } from '../simulation/train-numbers';
 import type { VehiclePose } from './vehicle-layout';
 import type { FrameDraw } from './world-view-overlays';
+import { liftedGround } from './camera-transform';
+import { RAIL_LEVEL } from './track-style';
+
+const TRAIN_PLATE_HEIGHT = RAIL_LEVEL + 4.6;
+const VEHICLE_PLATE_HEIGHT = RAIL_LEVEL + 2.4;
+
+function faceCamera(
+  plate: Container,
+  frame: FrameDraw,
+  at: { x: number; y: number; z: number },
+) {
+  const view = frame.view ?? { scale: frame.scale, tx: 0, ty: 0 },
+    p = liftedGround(view, at);
+  plate.position.set(p.x, p.y);
+  plate.rotation = -(view.rotation ?? 0);
+  plate.scale.set(1 / frame.scale, 1 / (frame.scale * (view.squash ?? 1)));
+}
 
 const PLATE_FILL = 0xf3ead2;
 const PLATE_RIM = 0x2f3a31;
@@ -53,8 +70,8 @@ export function drawTrainNumbers(
       if (!head) continue;
       const label = trainLabel(c.train);
       const plate = pool.take(c.id, label, () => trainPlate(label));
-      plate.scale.set(1 / frame.scale);
-      plate.position.set(head.x, head.y - 14 / frame.scale);
+      faceCamera(plate, frame, { ...head, z: TRAIN_PLATE_HEIGHT });
+      plate.pivot.set(0, 14);
       labels.push(label);
     }
   frame.element.dataset.trainNumbers = labels.join(',');
@@ -78,8 +95,7 @@ export function drawVehicleNumbers(
       const plate = pool.take(`vehicle:${pose.id}`, label, () =>
         trainPlate(label, 9),
       );
-      plate.scale.set(1 / frame.scale);
-      plate.position.set(pose.x, pose.y);
+      faceCamera(plate, frame, { ...pose, z: VEHICLE_PLATE_HEIGHT });
       labels.push(label);
     }
   frame.element.dataset.vehicleNumbers = labels.join(',');

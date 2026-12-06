@@ -124,7 +124,13 @@ function createFramePainter(
     const key = { ...props, visual, overlays: overlayKey(props) + view, scale };
     if (sameFrame(last, key)) return false;
     last = key;
-    const frame = beginFrame(ctx, scene, { s, props, scale, runs });
+    const frame = beginFrame(ctx, scene, {
+      s,
+      props,
+      scale,
+      runs,
+      view: { ...camera.view },
+    });
     drawDynamicLayer(ctx, scene, frame, g10);
     return true;
   };

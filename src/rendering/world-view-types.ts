@@ -82,6 +82,7 @@ export type CameraView = {
 export type NameplateLayers = {
   buildings: { current: HTMLDivElement | null };
   tracks: { current: HTMLDivElement | null };
+  equipment: { current: HTMLDivElement | null };
 };
 export type WorldContext = {
   element: HTMLDivElement;

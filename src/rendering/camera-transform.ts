@@ -1,5 +1,6 @@
 import type { Point } from '../shared/types';
 import type { CameraView } from './world-view-types';
+import { DEFAULT_ELEVATION } from './modular/assembly';
 
 type Viewport = { clientWidth: number; clientHeight: number };
 
@@ -67,3 +68,21 @@ export function visibleWorld(view: CameraView, viewport: Viewport) {
     bottom: Math.max(...corners.map((p) => p.y)),
   };
 }
+
+export function liftedGround(
+  view: CameraView,
+  p: { x: number; y: number; z: number },
+): Point {
+  const elevation = view.elevation ?? DEFAULT_ELEVATION,
+    slant = Math.max(0, Math.cos(elevation) / Math.sin(elevation)),
+    rotation = view.rotation ?? 0;
+  return {
+    x: p.x - p.z * slant * Math.sin(rotation),
+    y: p.y - p.z * slant * Math.cos(rotation),
+  };
+}
+
+export const toScreenAt = (
+  view: CameraView,
+  p: { x: number; y: number; z: number },
+) => toScreen(view, liftedGround(view, p));

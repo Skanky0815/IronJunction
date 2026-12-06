@@ -1,5 +1,6 @@
 import { worldRenderError } from './world-render-error';
 import { MapLoading } from './MapLoading';
+import { EquipmentNameplates } from './EquipmentNameplates';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { GameState } from '../shared/types';
@@ -65,20 +66,32 @@ function useWorldScene(props: WorldViewProps) {
   const [loading, setLoading] = useState(true);
   const plateLayer = useRef<HTMLDivElement>(null);
   const trackPlateLayer = useRef<HTMLDivElement>(null);
+  const equipmentLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
     current = useRef(props);
   current.current = props;
-  const plates = { buildings: plateLayer, tracks: trackPlateLayer };
+  const plates = {
+    buildings: plateLayer,
+    tracks: trackPlateLayer,
+    equipment: equipmentLayer,
+  };
   useMountedWorld(
     { host, current, plates, setLoading, setRenderError },
     layoutKey(props.state.network),
   );
-  return { host, plateLayer, trackPlateLayer, renderError, loading };
+  return {
+    host,
+    plateLayer,
+    trackPlateLayer,
+    equipmentLayer,
+    renderError,
+    loading,
+  };
 }
 
 export function WorldView(props: WorldViewProps) {
-  const { host, plateLayer, trackPlateLayer, renderError, loading } =
-    useWorldScene(props);
+  const scene = useWorldScene(props);
+  const { host, renderError, loading } = scene;
   return (
     <div
       ref={host}
@@ -86,15 +99,7 @@ export function WorldView(props: WorldViewProps) {
       data-testid="world-map"
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
-      <BuildingNameplates
-        state={props.state}
-        layer={plateLayer}
-        visible={props.showNumbers}
-      />
-      <TrackNameplates
-        visible={props.showTrackNames || props.showNumbers}
-        layer={trackPlateLayer}
-      />
+      <MapNameplates props={props} scene={scene} />
       {loading && !renderError && <MapLoading />}
       {renderError && (
         <p className="render-error" role="alert">
@@ -102,6 +107,33 @@ export function WorldView(props: WorldViewProps) {
         </p>
       )}
     </div>
+  );
+}
+
+function MapNameplates({
+  props,
+  scene,
+}: {
+  props: WorldViewProps;
+  scene: ReturnType<typeof useWorldScene>;
+}) {
+  return (
+    <>
+      <BuildingNameplates
+        state={props.state}
+        layer={scene.plateLayer}
+        visible={props.showNumbers}
+      />
+      <TrackNameplates
+        visible={props.showTrackNames || props.showNumbers}
+        layer={scene.trackPlateLayer}
+      />
+      <EquipmentNameplates
+        network={props.state.network}
+        visible={props.showNumbers}
+        layer={scene.equipmentLayer}
+      />
+    </>
   );
 }
 

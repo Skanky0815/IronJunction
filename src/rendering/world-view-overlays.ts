@@ -1,3 +1,4 @@
+import type { CameraView } from './world-view-types';
 import { leverMarkerRadius } from './map-markers';
 import {
   switchLanternPlacement,
@@ -23,6 +24,7 @@ export type FrameDraw = {
   s: GameState;
   props: WorldViewProps;
   scale: number;
+  view?: CameraView;
   element: HTMLDivElement;
   wireHighlights: Graphics;
   runs: ReturnType<typeof wireRuns>;

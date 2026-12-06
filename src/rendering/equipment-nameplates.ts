@@ -1,0 +1,111 @@
+import type { LoadingSite, Network } from '../shared/types';
+import { loadingZone } from '../simulation/loading-zones';
+import { sample } from '../simulation/geometry';
+import { switchPoint } from '../simulation/interlocking-order';
+import { toScreenAt } from './camera-transform';
+import { signalLift, signalPoint } from './signal-placement';
+import { RAIL_LEVEL } from './track-style';
+import type { CameraView, WorldContext } from './world-view-types';
+
+export type EquipmentPlate = {
+  id: string;
+  kind: 'signal' | 'switch' | 'loading';
+  text: string;
+  anchor: { x: number; y: number; z: number };
+};
+
+const LOADING_SITES: Record<LoadingSite, string> = {
+  saw: 'Ladestelle · Sägewerk',
+  mine: 'Ladestelle · Schotterwerk',
+  goodsShed: 'Ladestelle · Güterschuppen',
+  coal: 'Entladestelle · Bw-Kohle',
+};
+
+function loadingPlates(n: Network): EquipmentPlate[] {
+  return (Object.keys(LOADING_SITES) as LoadingSite[])
+    .filter((site) => n.edges[site])
+    .map((site) => {
+      const zone = loadingZone(n, site),
+        p = sample(n.edges[site].geometry, (zone.low + zone.high) / 2);
+      return {
+        id: site,
+        kind: 'loading' as const,
+        text: LOADING_SITES[site],
+        anchor: { x: p.x, y: p.y, z: RAIL_LEVEL },
+      };
+    });
+}
+
+const MAST_TOP = { semaphore: 7.2, ground: 1.4, distant: 3.2 };
+const SWITCH_LIFT = 1.2;
+
+export function equipmentNameplates(n: Network): EquipmentPlate[] {
+  return [
+    ...n.signals
+      .filter((s) => s.kind !== 'distant')
+      .map((s) => ({
+        id: s.id,
+        kind: 'signal' as const,
+        text: s.id,
+        anchor: {
+          ...signalPoint(n, s),
+          z: signalLift(n, s) + MAST_TOP[s.kind],
+        },
+      })),
+    ...n.switches.map((sw) => ({
+      id: sw.id,
+      kind: 'switch' as const,
+      text: sw.id,
+      anchor: { ...switchPoint(n, sw), z: RAIL_LEVEL + SWITCH_LIFT },
+    })),
+    ...loadingPlates(n),
+  ];
+}
+
+const cache = new WeakMap<Network, EquipmentPlate[]>();
+function platesOf(n: Network) {
+  let plates = cache.get(n);
+  if (!plates) cache.set(n, (plates = equipmentNameplates(n)));
+  return plates;
+}
+
+type Placed = { x: number; y: number; w: number };
+const ROW = 14;
+
+function clear(spot: Placed, taken: Placed[]) {
+  return taken.every(
+    (t) =>
+      Math.abs(t.x - spot.x) * 2 >= t.w + spot.w ||
+      Math.abs(t.y - spot.y) >= ROW,
+  );
+}
+
+export function declutter(spots: Placed[]) {
+  const order = spots.map((_, i) => i).sort((a, b) => spots[a].y - spots[b].y);
+  const taken: Placed[] = [];
+  const result = spots.map((s) => ({ ...s }));
+  for (const i of order) {
+    const spot = result[i];
+    while (!clear(spot, taken)) spot.y += ROW;
+    taken.push(spot);
+  }
+  return result;
+}
+
+export function placeEquipmentPlates(ctx: WorldContext, view: CameraView) {
+  const layer = ctx.plates.equipment.current;
+  if (!layer) return;
+  const plates = platesOf(ctx.network),
+    elements = Array.from(layer.children) as HTMLElement[];
+  const spots = elements.map((element) => {
+    const plate = plates.find(
+      (p) => p.kind === element.dataset.kind && p.id === element.dataset.id,
+    );
+    const q = plate ? toScreenAt(view, plate.anchor) : { x: -999, y: -999 };
+    return { ...q, w: element.offsetWidth + 2 };
+  });
+  declutter(spots).forEach((q, i) => {
+    elements[i].style.transform =
+      `translate(${q.x}px,${q.y}px) translate(-50%,-100%)`;
+  });
+}

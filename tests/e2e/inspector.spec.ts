@@ -66,7 +66,9 @@ test('holding Shift shows train, track and vehicle numbers until release or focu
   const map = page.getByTestId('world-map'),
     plates = page.locator('.track-nameplates');
   const boxes = page.locator('.building-nameplates');
+  const equipment = page.locator('.equipment-nameplates');
   await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await expect(equipment).toBeHidden();
   await expect(map).toHaveAttribute('data-numbers-visible', 'false');
   await expect(map).toHaveAttribute('data-vehicle-numbers', '');
   await expect(map).toHaveAttribute('data-train-numbers', '');
@@ -80,7 +82,13 @@ test('holding Shift shows train, track and vehicle numbers until release or focu
   await expect(map).toHaveAttribute('data-train-numbers', 'Üb 44002');
   await expect(map).toHaveAttribute('data-vehicle-numbers', /T 3 · 6101/);
   await expect(map).toHaveAttribute('data-vehicle-numbers', /G 8\.1 · 5159/);
+  await expect(equipment).toBeVisible();
+  for (const kind of ['signal', 'switch'])
+    await expect(
+      equipment.locator(`span[data-kind="${kind}"]`).first(),
+    ).toBeVisible();
   await page.keyboard.up('Shift');
+  await expect(equipment).toBeHidden();
   await expect(map).toHaveAttribute('data-numbers-visible', 'false');
   await expect(map).toHaveAttribute('data-vehicle-numbers', '');
   await expect(map).toHaveAttribute('data-train-numbers', '');

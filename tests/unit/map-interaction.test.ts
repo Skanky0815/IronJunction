@@ -45,7 +45,9 @@ it('keeps target and signal markers compact in screen pixels at every camera zoo
 
 it('spaces nearby track labels without shifting labels in unrelated station areas', () => {
   for (const scale of [0.1, 1, 8, 32]) {
-    const rows = trackPlateRows(scale, 40);
+    const rows = trackPlateRows(
+      trackNameplates.map((p) => ({ x: p.x * scale, y: p.y * scale + 40 })),
+    );
     for (const group of new Set(trackNameplates.map((p) => p.group))) {
       const indices = trackNameplates.flatMap((p, i) =>
         p.group === group ? [i] : [],
@@ -60,7 +62,7 @@ it('spaces nearby track labels without shifting labels in unrelated station area
         ((trackNameplates[first].y + trackNameplates[last].y) * scale) / 2 + 40,
       );
     }
-    for (const id of ['bwLead', 'shed', 'coal', 'saw', 'mine'])
+    for (const id of ['bwLead', 'shed', 'coal'])
       expect(trackNameplates.some((p) => p.id === id)).toBe(true);
   }
 });

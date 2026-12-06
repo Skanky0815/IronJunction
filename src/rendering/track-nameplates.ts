@@ -19,22 +19,14 @@ export const trackNameplates = [
     y: 385,
     group: 'bw',
   },
-  { id: 'saw', text: 'Anschluss · Sägewerk', x: 1540, y: 186, group: 'saw' },
-  {
-    id: 'mine',
-    text: 'Anschluss · Schotterwerk',
-    x: 1660,
-    y: 546,
-    group: 'mine',
-  },
 ];
 
-export function trackPlateRows(scale: number, ty: number) {
-  const result = trackNameplates.map((p) => p.y * scale + ty);
+export function trackPlateRows(screen: { x: number; y: number }[]) {
+  const result = screen.map((p) => p.y);
   for (const group of new Set(trackNameplates.map((p) => p.group))) {
-    const indices = trackNameplates.flatMap((p, i) =>
-      p.group === group ? [i] : [],
-    );
+    const indices = trackNameplates
+      .flatMap((p, i) => (p.group === group ? [i] : []))
+      .sort((i, j) => screen[i].y - screen[j].y);
     const rows: number[] = [];
     for (const i of indices)
       rows.push(Math.max(result[i], (rows.at(-1) ?? -Infinity) + 17));

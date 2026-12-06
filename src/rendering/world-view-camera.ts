@@ -10,7 +10,14 @@ import {
 } from './camera-bounds';
 import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
-import { centerOn, toScreen, visibleWorld } from './camera-transform';
+import {
+  centerOn,
+  toScreen,
+  toScreenAt,
+  visibleWorld,
+} from './camera-transform';
+import { RAIL_LEVEL } from './track-style';
+import { placeEquipmentPlates } from './equipment-nameplates';
 import { groundSquash, viewAngle, viewElevation } from './modular/assembly';
 import { createRotation, rememberedCamera } from './world-view-rotation';
 
@@ -164,6 +171,7 @@ function applyCamera(ctx: WorldContext, view: Required<CameraView>) {
   layers.labels.visible = scale <= 2;
   placeBuildingPlates(ctx, view);
   placeTrackPlates(ctx, view);
+  placeEquipmentPlates(ctx, view);
   const meters =
     [1, 2, 5, 10, 20, 50, 100].filter((m) => m * scale <= 120).at(-1) ?? 1;
   ctx.props.current.onScale(meters);
@@ -192,13 +200,15 @@ function placeBuildingPlates(ctx: WorldContext, view: CameraView) {
 }
 
 function placeTrackPlates(ctx: WorldContext, view: CameraView) {
-  const { scale, tx, ty } = view;
-  const rows = trackPlateRows(scale, ty);
+  const screen = trackNameplates.map((p) =>
+    toScreenAt(view, { x: p.x, y: p.y, z: RAIL_LEVEL }),
+  );
+  const rows = trackPlateRows(screen);
   for (const [i, plate] of Array.from(
     ctx.plates.tracks.current?.children ?? [],
   ).entries())
     (plate as HTMLElement).style.transform =
-      `translate(${trackNameplates[i].x * scale + tx}px,${rows[i]}px) translate(-50%,-50%)`;
+      `translate(${screen[i].x}px,${rows[i]}px) translate(-50%,-50%)`;
 }
 
 export function watchResize(

@@ -127,14 +127,6 @@ function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
     width: id === 'coal' ? 3.4 : 8,
     alpha: 0.6,
   });
-  const p = sample(edge.geometry, (zone.low + zone.high) / 2);
-  addLabel(
-    layers.labels,
-    id === 'coal' ? 'KOHLE ENTLADEN' : 'LADEZONE',
-    p.x,
-    p.y + 15,
-    { size: 7, color: '#6d6747' },
-  );
 }
 
 function isTrackEnd(network: Network, id: string) {

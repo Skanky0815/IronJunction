@@ -83,9 +83,10 @@ export function MapSection() {
           Die Markierung des Fahrziels kannst du in den Optionen abschalten.
         </li>
         <li>
-          Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts- und
-          Stellwerksnamen sowie Zug- und Fahrzeugnummern. Das schließt die
-          Gleise im Bw und die Anschlüsse von Sägewerk und Schotterwerk ein.
+          Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts-, Signal-,
+          Weichen- und Stellwerksnamen sowie Zug- und Fahrzeugnummern, auch bei
+          gedrehter Kamera aufrecht. Dazu kommen die Gleise im Bw und die
+          markierten Ladestellen.
         </li>
         <HeaderItem />
       </ul>

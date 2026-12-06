@@ -259,6 +259,40 @@
   white-space: nowrap;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--green-900) 13%, transparent);
 }
+.equipment-nameplates {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.equipment-nameplates > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 3px;
+  border-radius: var(--radius-xs);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.equipment-nameplates > span[data-kind='signal'] {
+  background: var(--ink-dark);
+  color: var(--warm-1);
+}
+.equipment-nameplates > span[data-kind='switch'] {
+  background: var(--warm-1);
+  color: var(--ink-dark);
+  border: 1px solid var(--text-strong);
+}
+.equipment-nameplates > span[data-kind='loading'] {
+  background: var(--gold-200);
+  color: var(--gold-800);
+  border: 1px solid var(--gold-600);
+  font-weight: 400;
+}
 .track-nameplates {
   position: absolute;
   inset: 0;

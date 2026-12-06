@@ -46,11 +46,19 @@ test('Shift exposes Bw and industry track labels with the common track name styl
     ['bwLead', 'Bw · Zufahrt'],
     ['shed', 'Bw · Lokschuppen / Versorgung'],
     ['coal', 'Bw · Kohle-Nachfüllgleis'],
-    ['saw', 'Anschluss · Sägewerk'],
-    ['mine', 'Anschluss · Schotterwerk'],
   ])
     await expect(
       page.locator(`.track-nameplates [data-track-id="${id}"]`),
+    ).toHaveText(text);
+  for (const [id, text] of [
+    ['saw', 'Ladestelle · Sägewerk'],
+    ['mine', 'Ladestelle · Schotterwerk'],
+    ['goodsShed', 'Ladestelle · Güterschuppen'],
+  ])
+    await expect(
+      page.locator(
+        `.equipment-nameplates [data-kind="loading"][data-id="${id}"]`,
+      ),
     ).toHaveText(text);
   await page.keyboard.up('Shift');
   await expect(page.locator('.track-nameplates')).toBeHidden();
