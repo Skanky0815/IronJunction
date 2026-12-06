@@ -1,13 +1,22 @@
 import type { Container } from 'pixi.js';
 import { point, transform } from './modular/assembly';
+import type { Pw3Wheels } from './pw3-wheels';
+import { paintPw3Wheels } from './pw3-wheels';
 
-export type Pw3Motion = { door: number; loaded: boolean; side?: 1 | -1 };
+export type Pw3Motion = {
+  door: number;
+  loaded: boolean;
+  side?: 1 | -1;
+  wheelAngle?: number;
+};
 type Moving = {
   angle: number;
   doors: Container[];
   side: 1 | -1;
   loaded: Container;
   empty: Container;
+  wheels: Pw3Wheels;
+  wheelAngle: number;
 };
 const motions = new WeakMap<Container, Moving>();
 export function registerPw3Motion(object: Container, moving: Moving) {
@@ -28,4 +37,9 @@ export function updatePw3Motion(object: Container, motion: Pw3Motion) {
     else door.position.set(0, 0);
   moving.loaded.visible = motion.loaded;
   moving.empty.visible = !motion.loaded;
+  const wheelAngle = motion.wheelAngle ?? moving.wheelAngle;
+  if (wheelAngle !== moving.wheelAngle) {
+    moving.wheelAngle = wheelAngle;
+    paintPw3Wheels(moving.wheels, wheelAngle);
+  }
 }

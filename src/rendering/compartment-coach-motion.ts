@@ -25,6 +25,7 @@ export function coachDoorDrives(motion: CoachMotion) {
 export function coachRotatedSpokes(
   parts: PlacedPart[],
   phase: number,
+  spokes: (p: PlacedPart) => boolean = coachSpokesPart,
 ): PlacedPart[] {
   const rotate = (p: Vec3) =>
     point(
@@ -32,7 +33,7 @@ export function coachRotatedSpokes(
       p.y,
       0.5 + p.x * Math.sin(phase) + (p.z - 0.5) * Math.cos(phase),
     );
-  return parts.filter(coachSpokesPart).map((p) => ({
+  return parts.filter(spokes).map((p) => ({
     ...p,
     shapes: p.shapes.map((s) =>
       s.kind === 'tube' ? { ...s, from: rotate(s.from), to: rotate(s.to) } : s,
