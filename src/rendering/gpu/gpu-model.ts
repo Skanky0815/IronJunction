@@ -16,6 +16,7 @@ import { layerCoplanar, materialGroups, modelBuffers } from './gpu-faces';
 import type { GpuFace } from './gpu-faces';
 import { MODEL_FRAGMENT, MODEL_VERTEX, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
+import { packNormals, packUnit } from './gpu-pack';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
 export const view = new UniformGroup({
@@ -63,14 +64,14 @@ function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
           buffer: new Float32Array(b.position),
           format: 'float32x3',
         },
-        aNormal: { buffer: new Float32Array(b.normal), format: 'float32x3' },
-        aColor: { buffer: new Float32Array(b.color), format: 'float32x3' },
+        aNormal: { buffer: packNormals(b.normal), format: 'snorm8x4' },
+        aColor: { buffer: packUnit(b.color, 3), format: 'unorm8x4' },
         aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
         aMaterial: {
           buffer: new Float32Array(b.material),
           format: 'float32x4',
         },
-        aOverlay: { buffer: new Float32Array(b.overlay), format: 'float32x4' },
+        aOverlay: { buffer: packUnit(b.overlay, 4), format: 'unorm8x4' },
       },
       indexBuffer: new Uint32Array(b.index),
     }),
