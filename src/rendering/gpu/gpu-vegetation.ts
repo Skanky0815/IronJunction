@@ -1,6 +1,7 @@
 import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
 import type { Rectangle, Texture } from 'pixi.js';
 import { view } from './gpu-model';
+import { releaseAfterUpload } from './gpu-release';
 
 const vertex = `
 in vec2 aBase;
@@ -59,14 +60,16 @@ export function vegetationMesh(
   sites: VegetationInstance[],
 ) {
   const b = buffers(sites, prototype);
-  const geometry = new Geometry({
-    attributes: {
-      aBase: { buffer: new Float32Array(b.base), format: 'float32x2' },
-      aCorner: { buffer: new Float32Array(b.corner), format: 'float32x2' },
-      aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
-    },
-    indexBuffer: new Uint32Array(b.index),
-  });
+  const geometry = releaseAfterUpload(
+    new Geometry({
+      attributes: {
+        aBase: { buffer: new Float32Array(b.base), format: 'float32x2' },
+        aCorner: { buffer: new Float32Array(b.corner), format: 'float32x2' },
+        aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
+      },
+      indexBuffer: new Uint32Array(b.index),
+    }),
+  );
   const shader = Shader.from({
     gl: { vertex, fragment },
     resources: { view, uTexture: prototype.texture.source },

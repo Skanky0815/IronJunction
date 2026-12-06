@@ -15,6 +15,7 @@ import { HEIGHT_SLANT } from '../modular/assembly';
 import { layerCoplanar, materialGroups, modelBuffers } from './gpu-faces';
 import type { GpuFace } from './gpu-faces';
 import { MODEL_FRAGMENT, MODEL_VERTEX, SAMPLERS } from './gpu-shader';
+import { releaseAfterUpload } from './gpu-release';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
 export const view = new UniformGroup({
@@ -55,17 +56,25 @@ export const liveProject = (p: { x: number; y: number; z: number }) => ({
 
 function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
   const b = modelBuffers(faces, slots);
-  return new Geometry({
-    attributes: {
-      aPosition: { buffer: new Float32Array(b.position), format: 'float32x3' },
-      aNormal: { buffer: new Float32Array(b.normal), format: 'float32x3' },
-      aColor: { buffer: new Float32Array(b.color), format: 'float32x3' },
-      aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
-      aMaterial: { buffer: new Float32Array(b.material), format: 'float32x4' },
-      aOverlay: { buffer: new Float32Array(b.overlay), format: 'float32x4' },
-    },
-    indexBuffer: new Uint32Array(b.index),
-  });
+  return releaseAfterUpload(
+    new Geometry({
+      attributes: {
+        aPosition: {
+          buffer: new Float32Array(b.position),
+          format: 'float32x3',
+        },
+        aNormal: { buffer: new Float32Array(b.normal), format: 'float32x3' },
+        aColor: { buffer: new Float32Array(b.color), format: 'float32x3' },
+        aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
+        aMaterial: {
+          buffer: new Float32Array(b.material),
+          format: 'float32x4',
+        },
+        aOverlay: { buffer: new Float32Array(b.overlay), format: 'float32x4' },
+      },
+      indexBuffer: new Uint32Array(b.index),
+    }),
+  );
 }
 
 function textures(slots: MaterialKind[], materials: MaterialPalette) {

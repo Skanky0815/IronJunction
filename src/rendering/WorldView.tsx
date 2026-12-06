@@ -6,7 +6,7 @@ import type { GameState } from '../shared/types';
 import { automaticBox } from '../ui/interlocking/automatic';
 import { layoutKey, mountWorld } from './world-view-mount';
 import { trackNameplates } from './world-view-types';
-import type { WorldViewProps } from './world-view-types';
+import type { NameplateLayers, WorldViewProps } from './world-view-types';
 
 export type { MapControls } from './world-view-types';
 
@@ -23,34 +23,56 @@ function reveal(
   });
 }
 
+function remountOnRestore(host: HTMLDivElement | null, remount: () => void) {
+  host
+    ?.querySelector('canvas')
+    ?.addEventListener('webglcontextrestored', remount, { once: true });
+}
+
+type WorldMount = {
+  host: RefObject<HTMLDivElement | null>;
+  current: RefObject<WorldViewProps>;
+  plates: NameplateLayers;
+  setLoading: (loading: boolean) => void;
+  setRenderError: (error: string) => void;
+};
+
+function useMountedWorld(m: WorldMount, key: string) {
+  const shown = useRef<() => void>(() => {});
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => () => shown.current(), []);
+  useEffect(() => {
+    let disposed = false;
+    mountWorld(m.host.current!, m.current, m.plates, () => disposed)
+      .then((release) => {
+        if (disposed) return release();
+        shown.current();
+        shown.current = release;
+        remountOnRestore(m.host.current, () => setEpoch((n) => n + 1));
+        reveal(m.setLoading, m.current);
+      })
+      .catch((error: unknown) => {
+        if (!disposed) m.setRenderError(worldRenderError(error));
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [key, epoch]);
+}
+
 function useWorldScene(props: WorldViewProps) {
   const [renderError, setRenderError] = useState('');
   const [loading, setLoading] = useState(true);
   const plateLayer = useRef<HTMLDivElement>(null);
   const trackPlateLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
-    current = useRef(props),
-    shown = useRef<() => void>(() => {});
+    current = useRef(props);
   current.current = props;
-  const key = layoutKey(props.state.network);
-  useEffect(() => () => shown.current(), []);
-  useEffect(() => {
-    let disposed = false;
-    const plates = { buildings: plateLayer, tracks: trackPlateLayer };
-    mountWorld(host.current!, current, plates, () => disposed)
-      .then((release) => {
-        if (disposed) return release();
-        shown.current();
-        shown.current = release;
-        reveal(setLoading, current);
-      })
-      .catch((error: unknown) => {
-        if (!disposed) setRenderError(worldRenderError(error));
-      });
-    return () => {
-      disposed = true;
-    };
-  }, [key]);
+  const plates = { buildings: plateLayer, tracks: trackPlateLayer };
+  useMountedWorld(
+    { host, current, plates, setLoading, setRenderError },
+    layoutKey(props.state.network),
+  );
   return { host, plateLayer, trackPlateLayer, renderError, loading };
 }
 

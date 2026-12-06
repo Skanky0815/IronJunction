@@ -134,6 +134,7 @@ Anforderungen an 3D-Modelle für die Karte:
 - Höhenversätze flacher Ebenen (Schienen, Zungen, Stellstangen) setzt der Bildtakt live; im Code nur `heightOffset` verwenden, keine festen `0.55`.
 - Fahrzeuge mit glatter Bewegung bauen ihr Modell einmal und setzen Lage und Gierwinkel über `createGpuModel().place`.
 - Bäume sind GPU-Bildkarten je Vorlage, die sich zur Kamera aufrichten; sie werden immer in der Grundansicht gebacken.
+- Eckpunktdaten liegen nach dem Hochladen nur noch auf der Grafikkarte: `releaseAfterUpload` (`gpu/gpu-release.ts`) verwirft nach dem ersten Bild die JS-Kopie der Eckpunktpuffer von Bauteilmodellen, Wald und Geländerelief, nimmt sie aus der Pixi-Speicherbereinigung und zerstört die Puffer mit der Geometrie. Geometrie, die ihre Eckpunkte selbst fortschreibt (Sml-Speichen), meldet sich mit `keepVertexData` ab; wer neue Geometrie mit veränderlichen Eckpunkten baut, muss das ebenso tun. Nach einem wiederhergestellten WebGL-Kontext wird die Karte neu aufgebaut.
 - Neue Objekte mit Höhe werden als Modelle gebaut, nicht als Rasterbild. Alte Gebäude- und Fahrzeugsprites sind entfernt. Wiederverwendbare Material-, Boden- und Vegetationstexturen bleiben erhalten.
 
 ### Bewegliche Abteilwagen im GPU-Pfad

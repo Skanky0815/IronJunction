@@ -1,6 +1,7 @@
 import { Mesh } from 'pixi.js';
 import type { Graphics } from 'pixi.js';
 import { gpuTarget } from './gpu/gpu-routing';
+import { keepVertexData } from './gpu/gpu-release';
 import { detailFaces } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
 import { rotateSmlSpokes, SML_AXLES } from './sml-wheel-phase';
@@ -11,6 +12,7 @@ export function createSmlGpuWheels(g: Graphics) {
   const buffers = model.root.children
     .filter((c) => c instanceof Mesh)
     .map((mesh) => {
+      keepVertexData(mesh.geometry);
       const buffer = mesh.geometry.getBuffer('aPosition');
       const target = buffer.data as Float32Array;
       return { buffer, target, base: target.slice() };

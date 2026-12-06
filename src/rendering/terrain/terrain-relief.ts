@@ -4,6 +4,7 @@ import { TERRAIN_RELIEF_VERTEX } from './terrain-shader';
 import { terrainShader } from './terrain-mesh';
 import type { TerrainTextures } from './terrain-materials';
 import type { TerrainWeights } from './terrain-weights';
+import { releaseAfterUpload } from '../gpu/gpu-release';
 
 const STEP = 0.5;
 const SINK = 0.01;
@@ -42,10 +43,12 @@ export function createReliefMesh(
   fade: number,
 ) {
   const g = grid(weights, heightAt);
-  const geometry = new Geometry({
-    attributes: { aPosition: { buffer: g.position, format: 'float32x3' } },
-    indexBuffer: indices(g.columns, g.rows),
-  });
+  const geometry = releaseAfterUpload(
+    new Geometry({
+      attributes: { aPosition: { buffer: g.position, format: 'float32x3' } },
+      indexBuffer: indices(g.columns, g.rows),
+    }),
+  );
   const shader = terrainShader(weights, textures, {
     fade,
     vertex: TERRAIN_RELIEF_VERTEX,

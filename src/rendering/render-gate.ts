@@ -1,4 +1,5 @@
 import { stationPopulation } from './station-passenger-plan';
+import { releaseUploaded } from './gpu/gpu-release';
 import type { GameState } from '../shared/types';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
@@ -49,5 +50,6 @@ export function createRenderGate(
 function renderWorldFrame(app: WorldContext['app'], element: HTMLDivElement) {
   const started = performance.now();
   app.render();
+  releaseUploaded(app.renderer.uid);
   element.dataset.renderCpuMs = (performance.now() - started).toFixed(1);
 }
