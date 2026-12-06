@@ -12,13 +12,7 @@ export function GoodsSection() {
           Stückgut an den Ort (07–19 Uhr); gedeckte Wagen entladen es am
           Ladegleis.
         </li>
-        <li>
-          Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen
-          bekommen automatisch einen Wagenauftrag. <b>Aufträge</b> zeigt
-          Transporte und Wagen, <b>Betriebe</b> Lager, Arbeitszeiten und
-          Bedarfe. Ommk und Otmmk tragen bis zu 20 t Kohle oder Schotter; der
-          Otmmk besitzt immer ein Bremserhaus.
-        </li>
+        <WagonAssignments />
         <li>
           Wagen vollständig in der Ladezone abstellen und{' '}
           <b>Ladearbeiten starten</b>; verladen wird nur in den Verladezeiten.
@@ -56,6 +50,22 @@ function QuarryInstructions() {
       Vorrat, Verladezeiten und Fahrweg begrenzen den Ablauf. „Anhalten“
       unterbricht und schließt den Schieber; die Teilbeladung bleibt erhalten.
       Erneut auf das Werk klicken setzt die offenen Aufträge fort.
+    </li>
+  );
+}
+
+function WagonAssignments() {
+  return (
+    <li>
+      Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen bekommen
+      automatisch einen passenden Wagenauftrag. Nach vollständigem Entladen ist
+      jeder Wagen wieder frei: Im Inspektor steht „Leer · frei für neuen
+      Auftrag“ oder bereits der Folgeauftrag. Beladene Ausgangswagen behalten
+      ihren Auftrag bis zur Übergabe. Erledigte Lieferungen bleiben unter{' '}
+      <b>Aufträge</b> und ihre Erlöse im <b>Kassenbuch</b> nachvollziehbar.{' '}
+      <b>Betriebe</b> zeigt Lager, Arbeitszeiten und Bedarfe. Ommk und Otmmk
+      tragen bis zu 20 t Kohle oder Schotter; der Otmmk besitzt immer ein
+      Bremserhaus.
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { reuseUnloadedWagons } from './economy-assign';
 import { tickQuarryLoading } from './quarry-loading';
 import { tickShuntPermits } from './shunt-permits';
 import { tickTransfers } from './transfer-run';
@@ -190,5 +191,6 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickWorkshop(s);
   tickQuarryLoading(s, dt);
   tickShunting(s);
+  reuseUnloadedWagons(s);
   tickTransfers(s);
 }

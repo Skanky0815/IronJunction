@@ -1,3 +1,5 @@
+import { updateTransports } from './economy-transport';
+import { releaseUnloadedWagons } from './cargo-release';
 import type {
   Consist,
   GameState,
@@ -18,7 +20,7 @@ import { cargoSpec, wagonClass } from './wagon-classes';
 
 function freeOrder(s: GameState, v: Vehicle) {
   const o = s.orders.find((x) => x.vehicleId === v.id);
-  return !o || (o.phase === 'ready' && o.operation === 'unload');
+  return !o;
 }
 
 export function idleWagon(s: GameState, v: Vehicle, c: Consist | undefined) {
@@ -62,6 +64,7 @@ function assignTransport(s: GameState, t: TransportOrder) {
 }
 
 export function assignWagons(s: GameState) {
+  releaseUnloadedWagons(s);
   for (const t of s.economy.transports)
     if (needsWagons(t)) assignTransport(s, t);
 }
@@ -82,4 +85,10 @@ export function missingWagons(s: GameState, t: TransportOrder) {
     count: Math.ceil(open / fits[0].spec!.amount - EPSILON),
     marks: [...new Set(fits.map((f) => f.mark!))],
   };
+}
+
+export function reuseUnloadedWagons(s: GameState) {
+  if (!releaseUnloadedWagons(s)) return;
+  assignWagons(s);
+  updateTransports(s);
 }

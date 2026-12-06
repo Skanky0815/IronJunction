@@ -65,16 +65,17 @@ describe('Funkmeldungen', () => {
     );
   });
 
-  it('meldet Ladearbeiten erst, wenn der ganze Auftrag fertig ist, und bündelt die Wagen', () => {
+  it('meldet fertig entladene Wagen einzeln und bündelt nur gleichzeitig abgeschlossene Entladungen', () => {
     const s = createWorld();
     const orders = sawJob(s, ['ready', 'working', 'ready']);
     reportCargo(s, [orders[0]]);
-    expect(radioEvents(s)).toHaveLength(0);
+    expect(radioEvents(s)).toHaveLength(1);
+    expect(s.events.at(-1)?.message).toContain('ist leer und frei');
     orders[1].phase = 'ready';
     reportCargo(s, [orders[1], orders[2]]);
-    expect(radioEvents(s)).toHaveLength(1);
+    expect(radioEvents(s)).toHaveLength(2);
     expect(s.events.at(-1)).toMatchObject({
-      message: '3 Wagen entladen, sind leer und frei.',
+      message: '2 Wagen entladen, sind leer und frei.',
       radio: { role: 'industry', from: 'Sägewerk' },
     });
   });
