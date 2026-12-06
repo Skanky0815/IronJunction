@@ -1,3 +1,4 @@
+import { createWorldOmmk } from './world-view-ommk';
 import { createWorldExpress } from './world-view-express';
 import { createWorldPwPost } from './world-view-pwpost';
 import { createWorldCc } from './world-view-cc';
@@ -58,6 +59,7 @@ export const WHEELED_SCENES = {
   pw3: createWorldPw3,
   'compartment-coach': createWorldCompartmentCoaches,
   omk: createWorldOmk,
+  ommk: createWorldOmmk,
   sml: createWorldSml,
   pwpost: createWorldPwPost,
   g10: createWorldG10,

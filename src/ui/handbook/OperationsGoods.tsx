@@ -16,7 +16,8 @@ export function GoodsSection() {
           Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen
           bekommen automatisch einen Wagenauftrag. <b>Aufträge</b> zeigt
           Transporte und Wagen, <b>Betriebe</b> Lager, Arbeitszeiten und
-          Bedarfe.
+          Bedarfe. Ommk und Otmmk tragen bis zu 20 t Kohle oder Schotter; der
+          Otmmk besitzt immer ein Bremserhaus.
         </li>
         <li>
           Wagen vollständig in der Ladezone abstellen und{' '}

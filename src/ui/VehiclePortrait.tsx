@@ -1,3 +1,4 @@
+import { OmmkPortrait } from './OmmkPortrait';
 import { P8Portrait } from './P8Portrait';
 import { ExpressPortrait } from './ExpressPortrait';
 import { PwPostPortrait } from './PwPostPortrait';
@@ -44,6 +45,7 @@ type PortraitVehicle = Pick<Vehicle, 'model' | 'kind'> & {
   load?: number;
   capacity?: number;
   cargo?: string;
+  livery?: string;
 };
 
 function Drawing({ vehicle }: { vehicle: PortraitVehicle }) {
@@ -73,6 +75,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   t3: () => <T3Portrait />,
   pw3: (v) => <Pw3Portrait load={v.load} />,
   'compartment-coach': (v) => <CompartmentCoachPortrait vehicle={v} />,
+  ommk: (v) => <OmmkPortrait vehicle={v} />,
   omk: (v) => <OmkPortrait vehicle={{ ...v, brakeCab: v.brakeCab ?? false }} />,
   g10: (v) => <G10Portrait cab={v.brakeCab ?? false} />,
 };

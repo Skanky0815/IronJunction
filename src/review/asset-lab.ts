@@ -1,3 +1,4 @@
+import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
 import { p8Setup, p8Zoom, describeP8 } from './asset-lab-p8';
 import {
   workerHouseSetup,
@@ -122,6 +123,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (ommkSetup()) return ommkZoom();
   if (workerHouseSetup()) return workerHouseZoom();
   if (expressSetup()) return expressZoom();
   if (pwPostSetup()) return pwPostZoom();
@@ -163,7 +165,7 @@ function infrastructureZoom() {
             : 24;
 }
 function initialSnap() {
-  if (workerHouseSetup() || expressSetup()) return false;
+  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
   return ![
     expressSetup,
     pwPostSetup,
@@ -178,6 +180,7 @@ function initialSnap() {
     pw3Setup,
     compartmentCoachSetup,
     omkSetup,
+    ommkSetup,
     g10Setup,
     coalSetup,
     groundSetup,
@@ -261,7 +264,7 @@ function initialPreviews() {
 }
 
 function initialGrid() {
-  if (workerHouseSetup() || expressSetup()) return false;
+  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
   return (
     !pwPostSetup() &&
     !pwSetup() &&
@@ -304,7 +307,7 @@ function turnoutZoom() {
 }
 
 function initialAnchors() {
-  if (workerHouseSetup() || expressSetup()) return false;
+  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
   return (
     !pwPostSetup() &&
     !pwSetup() &&
@@ -316,6 +319,7 @@ function initialAnchors() {
     !pw3Setup() &&
     !compartmentCoachSetup() &&
     !omkSetup() &&
+    !ommkSetup() &&
     !groundSetup() &&
     !bannerSetup() &&
     !boardsSetup()
@@ -323,6 +327,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describeOmmk();
   describeWorkerHouses();
   describeExpress();
   describeCc();

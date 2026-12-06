@@ -50,6 +50,8 @@ describe('Personal bei geschobenen Rangierfahrten', () => {
   it.each([
     'g',
     'omk',
+    'ommk',
+    'otmmk',
     'smlru',
     'pw',
     'pwg',

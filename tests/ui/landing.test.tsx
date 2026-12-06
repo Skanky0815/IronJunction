@@ -72,5 +72,7 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   expect(screen.queryByRole('heading', { name: 'G 8.1' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   expect(screen.getByRole('heading', { name: 'Pwg' })).toBeTruthy();
+  for (const name of ['Ommk', 'Otmmk'])
+    expect(screen.getByRole('heading', { name })).toBeTruthy();
   expect(screen.queryByRole('combobox')).toBeNull();
 });

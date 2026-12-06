@@ -1,3 +1,9 @@
+import { placedOmmkParts } from './ommk-model';
+import {
+  ommkVehicleVariant,
+  containsOmmkVehicle,
+  OMMK_ANCHORS,
+} from './ommk-vehicle';
 import type { Vehicle } from '../shared/types';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import { smlAnchors } from './sml-anchors';
@@ -92,6 +98,11 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     parts: (v) => placedOmkParts(v.brakeCab ? 'cab' : 'platform'),
     anchors: LEGACY_ANCHORS,
     contains: containsOmkVehicle,
+  },
+  ommk: {
+    parts: (v) => placedOmmkParts(ommkVehicleVariant({ ...v, load: 0 })),
+    anchors: OMMK_ANCHORS,
+    contains: containsOmmkVehicle,
   },
   pwpost: {
     parts: () => placedPwPostParts(),

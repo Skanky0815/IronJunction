@@ -44,7 +44,6 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     'Preußische G 10',
     'Preußische G 7.1',
     'Preußische T 9.3',
-    'Ommk · Hochbordwagen',
     'Post · Bahnpostwagen der Reichspost',
   ])('does not offer unfinished %s', (model) => {
     expect(offerFor(model)).toBeNull();

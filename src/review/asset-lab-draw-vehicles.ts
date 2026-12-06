@@ -1,3 +1,4 @@
+import { drawLabOmmk } from './asset-lab-ommk-drawing';
 import { drawLabP8 } from './asset-lab-p8';
 import { drawLabExpress } from './asset-lab-express';
 import { drawLabPwPost } from './asset-lab-pwpost';
@@ -33,6 +34,7 @@ const DRAW: Record<
   pw3: drawLabPw3,
   coach: drawLabCompartmentCoach,
   omk: drawLabOmk,
+  ommk: drawLabOmmk,
   g10: drawLabG10,
 };
 export function drawLabVehicle(

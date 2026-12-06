@@ -118,6 +118,7 @@ function cacheableModel(type?: string) {
     'pw3',
     'coach',
     'omk',
+    'ommk',
     'g10',
     'blockPost',
     'signalBox',
@@ -142,6 +143,7 @@ function uncachedModel(type?: string) {
     'pw3',
     'g10',
     'omk',
+    'ommk',
     'coach',
   ].includes(type ?? '');
 }

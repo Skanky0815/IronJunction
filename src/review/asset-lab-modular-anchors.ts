@@ -1,3 +1,4 @@
+import { drawOmmkAnchors } from './asset-lab-ommk-anchors';
 import { drawP8Anchors } from './asset-lab-p8-anchors';
 import { drawWorkerHouseAnchors } from './asset-lab-worker-houses';
 import { drawCcAnchors } from './asset-lab-cc-anchors';
@@ -32,6 +33,10 @@ export function drawModularAnchors(
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'ommk') {
+    drawOmmkAnchors(view, asset, state);
+    return;
+  }
   if (type === 'workerHouse') {
     if (asset.id === state.selected) drawWorkerHouseAnchors(view, asset);
     return;

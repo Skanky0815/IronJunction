@@ -1,3 +1,4 @@
+import { isOmmkVehicle } from './ommk-vehicle';
 import type { Vehicle } from '../shared/types';
 import { isExpressVehicle } from './express-coach-vehicle';
 import { isCcVehicle } from './cc-vehicle';
@@ -25,6 +26,7 @@ export const VEHICLE_KINDS = [
   ['sml', isSmlVehicle],
   ['g10', isG10Vehicle],
   ['omk', isOmkVehicle],
+  ['ommk', isOmmkVehicle],
   ['pwpost', isPwPostVehicle],
   ['pw', isPwVehicle],
   ['pw3', isPw3Vehicle],

@@ -1,3 +1,4 @@
+import { ommkPreviewSpec } from './asset-lab-ommk-preview';
 import { expressPreviewSpec } from './asset-lab-express-preview';
 import { pwPostPreviewSpec } from './asset-lab-pwpost-preview';
 import { ccPreviewSpec } from './asset-lab-cc-preview';
@@ -70,6 +71,8 @@ export function previewSpec(kind: string): PreviewSpec {
     };
   if (definition(kind).object?.type === 'pw' && !kind.includes('crate:'))
     return pwPreviewSpec();
+  if (definition(kind).object?.type === 'ommk')
+    return ommkPreviewSpec(definition(kind).object!.variant);
   return animatedPreviewSpec(kind);
 }
 

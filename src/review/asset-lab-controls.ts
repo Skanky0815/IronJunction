@@ -1,3 +1,4 @@
+import { ommkSetup, ommkZoom } from './asset-lab-ommk';
 import {
   attachStationWaitingControls,
   publishStationWaiting,
@@ -165,6 +166,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (ommkSetup()) return ommkZoom();
   return overheadSetup()
     ? overheadZoom()
     : quarrySetup()

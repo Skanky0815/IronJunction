@@ -1,3 +1,4 @@
+import { ommkCatalogue } from './asset-lab-ommk';
 import { p8Catalogue } from './asset-lab-p8';
 import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
@@ -47,6 +48,7 @@ export type Definition = {
       | 'pw3'
       | 'coach'
       | 'omk'
+      | 'ommk'
       | 'g10'
       | 'sleeper'
       | 'bed'
@@ -89,6 +91,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...pw3Catalogue(),
   ...compartmentCoachCatalogue(),
   ...omkCatalogue(),
+  ...ommkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),
   ...sawmillCatalogue(),

@@ -26,7 +26,7 @@ describe('langer planmäßiger Durchgangsgüterzug', () => {
     const c = s.consists.find((c) => c.id === s.goods!.consistId)!;
     const length = consistLength(s, c);
     expect(c.vehicleIds).toHaveLength(21);
-    expect(length).toBeCloseTo(209.29, 6);
+    expect(length).toBeCloseTo(208.09, 6);
     expect(c.vehicleIds[1]).toBe('dg-wagen-1');
     expect(s.vehicles['dg-wagen-1'].facing).toBe(-1);
     for (const edge of OVERTAKING_TRACKS)
