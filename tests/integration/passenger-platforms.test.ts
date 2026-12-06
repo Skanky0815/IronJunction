@@ -6,6 +6,7 @@ import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { locate } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
+import { passengerTrack } from '../../src/simulation/passenger-crossings';
 
 function waitingAtN() {
   const s = createWorld();
@@ -61,10 +62,33 @@ describe('Personenhalt am Bahnsteig der gestellten Fahrstraße', () => {
     expect(penalties(copy)).toHaveLength(1);
   });
 
-  it('wählt im Automatikbetrieb weiter das planmäßige Gleis', () => {
+  it('führt im Automatikbetrieb aufs rechte Bahnsteiggleis Richtung Westhafen', () => {
+    const s = createWorld();
+    parkShunterInShed(s);
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    applyCommand(s, {
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 600,
+    });
+    runUntil(s, (s) => s.passenger!.phase === 'boarding', 60000);
+    expect(s.passenger!.direction).toBe('westbound');
+    expect(front(s).edgeId).toBe('g1');
+    expect(penalties(s)).toHaveLength(0);
+  });
+
+  it('weicht im Automatikbetrieb aufs andere Bahnsteiggleis aus, solange die Übergabe Gleis 2 braucht', () => {
     const s = waitingAtN();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-    runUntil(s, (s) => s.passenger!.phase === 'boarding', 20000);
-    expect(front(s).edgeId).toBe('g0');
+    expect(passengerTrack(s, s.passenger!)).toBe('g1');
+    s.freight = { phase: 'requested' } as GameState['freight'];
+    expect(passengerTrack(s, s.passenger!)).toBe('g0');
+  });
+
+  it('bevorzugt Gleis 1 für einen Personenzug Richtung Lindenau', () => {
+    const s = waitingAtN();
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    s.passenger!.direction = 'eastbound';
+    expect(passengerTrack(s, s.passenger!)).toBe('g0');
   });
 });

@@ -115,7 +115,7 @@ it('hält die T11 vollständig am Bahnsteig, fährt weiter und kehrt aus der Geg
   expect(
     occupancy(s)
       .filter((o) => o.consistId === c.id)
-      .every((o) => o.edgeId === 'g0' && o.low >= 140 && o.high <= 360),
+      .every((o) => o.edgeId === 'g1' && o.low >= 140 && o.high <= 360),
   ).toBe(true);
   expect(validateSave(s)).toEqual(s);
   const loaded = validateSave(s);

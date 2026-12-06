@@ -8,7 +8,7 @@ const entry = (
   number: number,
   times: Partial<TimetableEntry>,
 ): TimetableEntry => ({
-  service: 't11',
+  service: 'passenger',
   number,
   category: 'P',
   plannedArrival: null,

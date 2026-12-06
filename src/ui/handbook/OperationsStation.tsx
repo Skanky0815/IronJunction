@@ -6,9 +6,10 @@ export function StationSection() {
       <ul>
         <li>
           <b>Gleis 1</b> ist das südliche Bahnsteiggleis. <b>Gleis 2</b> ist die
-          gerade Durchfahrt; der Bahnsteig liegt zwischen beiden Gleisen.{' '}
-          <b>Gleis 3–5</b> (Übergabe I–III) liegen daneben und sind an beiden
-          Enden über Gleisharfen angebunden.
+          gerade Durchfahrt. Die Automatik führt Personenzüge nach Lindenau auf
+          Gleis 1, nach Westhafen auf Gleis 2, ist es frei. <b>Gleis 3–5</b>{' '}
+          (Übergabe I–III) liegen daneben und sind an beiden Enden über
+          Gleisharfen angebunden.
         </li>
         <li>
           Sägewerk, Schotterwerk und <b>Güterschuppen</b> besitzen Ladezonen am

@@ -2,6 +2,7 @@ import type { GameState, PassengerTraffic, Vehicle } from '../shared/types';
 import { passengerFleet } from './world-fleet';
 import { offstageAt } from './portals';
 import { serviceEntry } from './service-portals';
+import { occupancy } from './track';
 
 export const CROSSING_TIMES = [10.25 * 3600, 16.25 * 3600];
 export const counterId = (id: string) => `${id}-kreuzung`;
@@ -65,8 +66,38 @@ export function configureCounterPassenger(s: GameState) {
     status: 'Bereit · Kreuzungspersonenzug',
   });
 }
+const PLATFORM_TRACKS = { eastbound: 'g0', westbound: 'g1' } as const;
+
 export function passengerTrack(s: GameState, p: PassengerTraffic) {
-  return p.consistId === s.counterPassenger?.consistId ? 'g1' : 'g0';
+  if (s.interlockingMode !== 'automatic')
+    return p.consistId === s.counterPassenger?.consistId ? 'g1' : 'g0';
+  return automaticTrack(s, p);
+}
+
+const RUN_AROUND = [
+  'scheduled',
+  'requested',
+  'approaching',
+  'atSignal',
+  'arriving',
+  'clearingWest',
+  'returnEast',
+];
+
+function automaticTrack(s: GameState, p: PassengerTraffic) {
+  const right = PLATFORM_TRACKS[p.direction],
+    left = p.direction === 'eastbound' ? 'g1' : 'g0',
+    on = occupancy(s),
+    runAround = RUN_AROUND.includes(s.freight?.phase ?? ''),
+    held = (edgeId: string, own: boolean) =>
+      (!own && runAround && edgeId === 'g1') ||
+      on.some(
+        (o) => o.edgeId === edgeId && (o.consistId === p.consistId) === own,
+      );
+  if (held(left, true) && !held(right, true)) return left;
+  if (held(right, true) || !held(right, false) || held(left, false))
+    return right;
+  return left;
 }
 export function recordCrossingPartner(s: GameState, p: PassengerTraffic) {
   const other =

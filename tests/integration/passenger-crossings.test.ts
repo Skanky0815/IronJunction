@@ -48,16 +48,15 @@ it.each([36900, 58500])(
       20000,
     );
     const positions = occupancy(s);
-    expect(
-      positions
-        .filter((o) => o.consistId === s.passenger!.consistId)
-        .every((o) => o.edgeId === 'g0'),
-    ).toBe(true);
-    expect(
-      positions
-        .filter((o) => o.consistId === s.counterPassenger!.consistId)
-        .every((o) => o.edgeId === 'g1'),
-    ).toBe(true);
+    for (const p of [s.passenger!, s.counterPassenger!])
+      expect(
+        positions
+          .filter((o) => o.consistId === p.consistId)
+          .every(
+            (o) => o.edgeId === (p.direction === 'eastbound' ? 'g0' : 'g1'),
+          ),
+      ).toBe(true);
+    expect(s.passenger!.direction).not.toBe(s.counterPassenger!.direction);
     expect(validateSave(s)).toEqual(s);
     runUntil(
       s,
