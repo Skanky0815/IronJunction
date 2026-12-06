@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { placedOmkParts, omkParts } from '../../src/rendering/omk-model';
 import { omkSidePlanks, omkInnerMetal } from '../../src/rendering/omk-interior';
-import { loadHeight } from '../../src/rendering/omk-load-bed';
+import { heapHeight } from '../../src/rendering/cargo-bed';
+import { OMK_LOAD_BED } from '../../src/rendering/omk-loads';
+
+const loadHeight = (x: number, y: number) => heapHeight(OMK_LOAD_BED, x, y);
 import { OMK } from '../../src/rendering/omk-geometry';
 import {
   omkFill,
