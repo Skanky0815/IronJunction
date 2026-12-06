@@ -1,11 +1,5 @@
 import { wagonClasses } from '../../simulation/wagon-classes';
-import {
-  delivered,
-  fleetVehicles,
-  siding,
-  SIDING,
-  withLocalOrders,
-} from '../kit-vehicles-b';
+import { delivered, fleetVehicles, siding, SIDING } from '../kit-vehicles-b';
 import { falkenriedFleet, levelState, parked } from '../kit';
 import type { TestLevel } from '../kit';
 
@@ -22,7 +16,7 @@ function build() {
   s.vehicles[id].facing = -1;
   const train = ['lok-01', id, ...FLEET.slice(1)];
   s.consists = [parked('c3', train, SIDING, 190, 'Bereit')];
-  return withLocalOrders(s);
+  return s;
 }
 
 export const level: TestLevel = {

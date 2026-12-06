@@ -85,6 +85,7 @@ export function levelState(
   s.network = network;
   s.vehicles = Object.fromEntries(vehicles.map((v) => [v.id, v]));
   s.consists = consists;
+  s.orders = s.orders.filter((o) => o.vehicleId in s.vehicles);
   s.blockPosts = [];
   s.lineBlocks = [];
   s.interlockingMode = 'automatic';

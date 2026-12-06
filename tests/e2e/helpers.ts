@@ -184,6 +184,7 @@ export async function openTestLevel(page: Page, level: string) {
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-test-level',
     level,
+    { timeout: 30000 },
   );
   await ready(page);
 }

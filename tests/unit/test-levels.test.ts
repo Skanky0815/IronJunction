@@ -10,6 +10,7 @@ import { vehiclePoses } from '../../src/simulation/track';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { applyCommand } from '../../src/simulation/engine';
 import { runUntil } from '../helpers/scenario';
+import { cargoReason } from '../../src/simulation/cargo';
 
 const ids = testLevels().map((level) => level.id);
 
@@ -58,6 +59,17 @@ describe('test levels', () => {
     runUntil(s, (s) => s.consists[0].target === null && !s.consists[0].speed);
     expect(vehiclePoses(s)[0].distance).toBeGreaterThan(before + 30);
   });
+
+  it.each(ids)(
+    '%s answers cargo questions without Falkenried sidings',
+    (id) => {
+      const s = buildTestLevel(id);
+      for (const order of s.orders) {
+        expect(s.vehicles[order.vehicleId], order.id).toBeDefined();
+        expect(() => cargoReason(s, order)).not.toThrow();
+      }
+    },
+  );
 
   it('names every level in the header catalogue', () => {
     const titles = testLevelTitles();

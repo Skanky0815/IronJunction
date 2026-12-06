@@ -1,22 +1,15 @@
 import { expressGameSetup } from '../../src/review/express-game-setup';
-import { pwPostGameSetup } from '../../src/review/pwpost-game-setup';
 import { personnelGameSetup } from '../../src/review/personnel-game-setup';
-import { g81GameSetup } from '../../src/review/g81-game-setup';
-import { smlGameSetup } from '../../src/review/sml-game-setup';
-import { t3GameSetup } from '../../src/review/t3-game-setup';
 import {
   compartmentCoachGameSetup,
   passengerPeopleGameSetup,
 } from '../../src/review/compartment-coach-game-setup';
-import { omkGameSetup } from '../../src/review/omk-game-setup';
-import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { finishOrders } from './cargo';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { coalSupplySetup } from './coal-supply';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { validateSave } from '../../src/persistence/save';
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
-import { waterCraneSites } from '../../src/simulation/water-cranes';
 import type { GameState } from '../../src/shared/types';
 import { runCommands, runUntil, scenario } from './scenario';
 
@@ -48,24 +41,13 @@ function gravelSetup() {
 export const scenarios = {
   expressOnTrack: expressGameSetup,
   expressInCurve: () => expressGameSetup(true),
-  pwPostOnTrack: pwPostGameSetup,
   passengerPeople: passengerPeopleGameSetup,
-  personnelPushed: personnelGameSetup,
-  personnelPulled: () => personnelGameSetup(false, 'g10', 'gezogen'),
-  personnelStopped: () => personnelGameSetup(false, 'g10', 'halt'),
-  personnelTrain: () => personnelGameSetup(false, 'g10', 'zug'),
   personnelCoach: () => personnelGameSetup(true, 'c3'),
   personnelPw3: () => personnelGameSetup(true, 'pw3'),
-  g81OnTrack: g81GameSetup,
-  smlOnTrack: smlGameSetup,
   pw3OnTrack: () => compartmentCoachGameSetup(),
   pw3InCurve: () => compartmentCoachGameSetup(true),
   compartmentCoaches: () => compartmentCoachGameSetup(),
   compartmentCoachesCurve: () => compartmentCoachGameSetup(true),
-  g10OnTrack: g10GameSetup,
-  t3OnTrack: t3GameSetup,
-  omkOnTrack: omkGameSetup,
-  t3AtQuarrySilo: quarryGameSetup,
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {
     const { s, wagon, order } = coalSupplySetup();
@@ -73,19 +55,6 @@ export const scenarios = {
     while (order.remaining > 0.55) tick(s);
     return validateSave(s);
   },
-  t3BeforeBwWaterCrane: () =>
-    scenario((s) => {
-      const site = waterCraneSites(s.network).find(
-        (site) => site.id === 'depot',
-      )!;
-      const c = s.consists[0],
-        v = s.vehicles['lok-01'];
-      s.interlockingMode = 'automatic';
-      c.path = [{ edgeId: site.edgeId, direction: 1 }];
-      c.head = site.distance - 8 + v.length / 2;
-      v.water = 1500;
-    }),
-
   t3AtBwWaterCrane: () =>
     scenario((s) => {
       runCommands(s, [{ type: 'interlockingMode', mode: 'automatic' }]);

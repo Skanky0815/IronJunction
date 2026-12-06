@@ -39,7 +39,6 @@ function build() {
   const s = levelState(track(), vehicles, [
     parked('t3', ids, 'strecke', (LENGTH + length) / 2, 'T 3 mit G10-Wagen'),
   ]);
-  s.orders = s.orders.filter((o) => o.site in s.network.edges);
   return s;
 }
 

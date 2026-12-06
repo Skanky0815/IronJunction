@@ -1,10 +1,5 @@
 import { seedOmkPreviewCargo } from '../../review/omk-game-cargo';
-import {
-  fleetVehicles,
-  siding,
-  SIDING,
-  withLocalOrders,
-} from '../kit-vehicles-b';
+import { fleetVehicles, siding, SIDING } from '../kit-vehicles-b';
 import { falkenriedFleet, levelState, parked } from '../kit';
 import type { TestLevel } from '../kit';
 
@@ -19,7 +14,7 @@ function build() {
   s.vehicles['wagen-03'].facing = 1;
   seedOmkPreviewCargo(s, s.vehicles['wagen-02'], 'Schotter');
   seedOmkPreviewCargo(s, s.vehicles['wagen-03'], 'Kohle');
-  return withLocalOrders(s);
+  return s;
 }
 
 export const level: TestLevel = {

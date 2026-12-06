@@ -48,7 +48,7 @@ export function personnelState(motion: Motion) {
   const train = [...CREW, sml, 'wagen-04'];
   s.consists = [parked('c1', train, SIDING, 195, 'Bereit')];
   move(s, motion);
-  return withLocalOrders(s);
+  return s;
 }
 
 function move(s: GameState, motion: Motion) {
@@ -62,14 +62,6 @@ function move(s: GameState, motion: Motion) {
   s.paused = false;
   for (let i = 0; i < 20; i++) tick(s);
   s.paused = true;
-}
-
-export function withLocalOrders(s: GameState) {
-  s.orders = s.orders.filter(
-    (o) =>
-      o.phase === 'ready' || o.phase === 'collected' || s.network.edges[o.site],
-  );
-  return s;
 }
 
 export function fleetVehicles(fleet: Record<string, Vehicle>, ids: string[]) {
