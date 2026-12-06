@@ -106,9 +106,12 @@ test('autocomplete places any catalog vehicle and existing track, building and n
     .locator('#asset-options option')
     .evaluateAll((nodes) => nodes.map((n) => (n as HTMLOptionElement).value));
   expect(options.length).toBeGreaterThan(120);
+  expect(options).not.toContain('Lok · S 1');
+  expect(options).not.toContain('Lok · P 10 · nach 1920');
   for (const name of [
-    'Lok · S 1',
-    'Lok · P 10 · nach 1920',
+    'Lok · T 3',
+    'Lok · T 11',
+    'Lok · G 8.1',
     'T11',
     'G8.1',
     'Gleis · Hauptsignal · zweiflügelig',

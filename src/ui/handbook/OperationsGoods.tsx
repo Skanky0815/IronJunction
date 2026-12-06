@@ -31,13 +31,13 @@ export function CatalogSection() {
   return (
     <Section title="Fahrzeugkatalog">
       <p>
-        Das Bücherreihen-Symbol oben rechts öffnet den Katalog aller preußischen
-        Lok- und Wagenbauarten von 1880 bis 1920 mit Ansicht, technischen Daten,
-        Kaufpreis und Unterhalt. Abteilwagen sind nach drei und vier Achsen
-        gruppiert, Durchgangswagen bilden eine eigene Familie. Unter „Bauart“
-        wählst du die gewünschte Ausführung. Die Suche findet weiterhin einzelne
-        Gattungen wie C3 oder ABC4. Einsetzen lassen sich T 3, T 9.3, T 11, G
-        7.1, G 8.1, G 10 und P 8; Werte ohne Beleg sind als „Annahme“ markiert.
+        Das Bücherreihen-Symbol oben rechts öffnet den Katalog der verfügbaren
+        preußischen Lok- und Wagenbauarten von 1880 bis 1920 mit Ansicht,
+        technischen Daten, Kaufpreis und Unterhalt. Abteilwagen sind nach drei
+        und vier Achsen gruppiert, Durchgangswagen bilden eine eigene Familie.
+        Unter „Bauart“ wählst du die gewünschte Ausführung. Die Suche findet
+        weiterhin einzelne Gattungen wie C3 oder ABC4. Einsetzen lassen sich T
+        3, T 11 und G 8.1; Werte ohne Beleg sind als „Annahme“ markiert.
       </p>
     </Section>
   );

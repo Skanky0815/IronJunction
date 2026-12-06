@@ -258,6 +258,10 @@ function focusArtworkPreview(
   camera: ReturnType<typeof createCamera>,
 ) {
   focusWorkerHouses(camera);
+  if (import.meta.env.DEV || import.meta.env.VITE_ASSET_REVIEW)
+    void import('../review/dg-preview-camera').then((m) =>
+      m.focusDgPreview(ctx, camera),
+    );
   if (import.meta.env.DEV)
     void import('../review/promotion').then((m) =>
       m.mountPromotion(ctx, camera),

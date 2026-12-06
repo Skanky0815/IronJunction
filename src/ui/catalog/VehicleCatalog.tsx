@@ -27,7 +27,9 @@ function GroupTabs({
   return (
     <Tabs
       label="Fahrzeuggruppe"
-      items={groups}
+      items={groups.filter(([group]) =>
+        catalogEntries().some((e) => e.group === group),
+      )}
       value={active ? value : null}
       onChange={onChange}
     />
@@ -85,7 +87,7 @@ function EntryList({
 }
 
 function useCatalogFilter() {
-  const [group, setGroup] = useState<CatalogGroup>('S');
+  const [group, setGroup] = useState<CatalogGroup>('T');
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
   const catalog = useMemo(() => groupCatalogFamilies(catalogEntries()), []);

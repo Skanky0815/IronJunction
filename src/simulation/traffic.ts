@@ -3,7 +3,7 @@ import type { Command, Consist, GameState } from '../shared/types';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import { driveJourney } from './journeys';
-import { occupancy } from './track';
+import { consistLength, occupancy } from './track';
 import { offstageAt, portalById, withinZone } from './portals';
 import { lineDef } from './line-blocks';
 import {
@@ -85,7 +85,7 @@ export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   if (permission) emit(s, permission);
   delete c.offstage;
   delete c.plan;
-  const start = offstageAt(portal);
+  const start = offstageAt(portal, consistLength(s, c));
   c.path = start.path;
   c.head = start.head;
   c.target = null;

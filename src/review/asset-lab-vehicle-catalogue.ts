@@ -1,3 +1,7 @@
+import {
+  finishedLocomotive,
+  finishedWagon,
+} from '../simulation/finished-vehicles';
 import { locomotiveClasses } from '../simulation/locomotive-classes';
 import type { LocomotiveClass } from '../simulation/locomotive-classes';
 import { wagonClasses } from '../simulation/wagon-classes';
@@ -47,9 +51,9 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
 }
 export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
   const result: Record<string, Definition> = {};
-  for (const c of locomotiveClasses)
+  for (const c of locomotiveClasses.filter(finishedLocomotive))
     result[`loco:${c.key}`] = locoDefinition(base, c);
-  for (const c of wagonClasses)
+  for (const c of wagonClasses.filter(finishedWagon))
     for (const brakeCab of wagonVariantOptions(c).brakeCab) {
       result[`wagon:${c.key}:${brakeCab ? 'cab' : 'plain'}`] = wagonDefinition(
         c,

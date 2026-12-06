@@ -1,3 +1,4 @@
+import { finishedLocomotive } from './finished-vehicles';
 import type { Vehicle } from '../shared/types';
 import type { TrainCategory } from './train-categories';
 import type { LocomotiveRow } from './locomotive-rows';
@@ -80,10 +81,9 @@ export function locomotiveAllowed(
   vehicle: Pick<Vehicle, 'kind' | 'model'> | undefined,
   category: TrainCategory,
 ) {
-  return (
-    vehicle?.kind === 'locomotive' &&
-    !!locomotiveClass(vehicle.model)?.categories.includes(category)
-  );
+  const c =
+    vehicle?.kind === 'locomotive' ? locomotiveClass(vehicle.model) : null;
+  return !!c && finishedLocomotive(c) && c.categories.includes(category);
 }
 
 export function supplyCapacity(vehicle: Pick<Vehicle, 'model'>) {
@@ -99,7 +99,9 @@ export function replenish(vehicle: Vehicle) {
 }
 
 export function classesFor(category: TrainCategory) {
-  return locomotiveClasses.filter((c) => c.categories.includes(category));
+  return locomotiveClasses.filter(
+    (c) => finishedLocomotive(c) && c.categories.includes(category),
+  );
 }
 
 export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';

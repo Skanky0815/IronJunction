@@ -1,3 +1,4 @@
+import { finishedLocomotive } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
 import type { Vehicle } from '../../shared/types';
 import {
@@ -78,7 +79,7 @@ function locomotiveFacts(c: LocomotiveClass): Fact[] {
 }
 
 export function locomotiveEntries(): CatalogEntry[] {
-  return locomotiveClasses.map((c) => ({
+  return locomotiveClasses.filter(finishedLocomotive).map((c) => ({
     id: c.key,
     group: locomotiveGroup(c),
     title: c.short,

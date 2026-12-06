@@ -82,11 +82,13 @@ export function travelOf(
   return direction === 'westbound' ? 'west' : 'east';
 }
 
-export function offstageAt(portal: Portal) {
+export function offstageAt(portal: Portal, trainLength = 0) {
+  if (trainLength > portal.zone)
+    throw Error(`Zug passt nicht in Portal ${portal.id}.`);
   return {
     offstage: portal.id,
     path: [{ edgeId: portal.position.edgeId, direction: inward(portal) }],
-    head: Math.min(ENTRY_HEAD, portal.zone),
+    head: Math.min(Math.max(ENTRY_HEAD, trainLength), portal.zone),
   };
 }
 

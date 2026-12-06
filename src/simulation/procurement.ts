@@ -1,3 +1,4 @@
+import { finishedLocomotive, finishedWagon } from './finished-vehicles';
 import type { GameState, Purchase, Vehicle } from '../shared/types';
 import { emit } from './engine-events';
 import { book } from './ledger';
@@ -44,13 +45,14 @@ const PERSON_OFFERS = [
 export function offers(): Offer[] {
   return [
     ...locomotiveClasses
-      .filter((c) => c.categories.length)
+      .filter((c) => finishedLocomotive(c) && c.categories.length)
       .map((c) => offer(c.model, 'locomotive', `${c.short} · ${c.name}`)),
     ...wagonClasses
       .filter(
         (c) =>
-          (c.group === 'Güter' && c.goods?.length) ||
-          PERSON_OFFERS.includes(c.key),
+          finishedWagon(c) &&
+          ((c.group === 'Güter' && c.goods?.length) ||
+            PERSON_OFFERS.includes(c.key)),
       )
       .map((c) =>
         offer(

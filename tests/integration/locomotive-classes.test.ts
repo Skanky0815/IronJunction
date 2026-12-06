@@ -42,33 +42,35 @@ describe('Lokbauarten', () => {
       expect(c.since).toBeGreaterThanOrEqual(1870);
       if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
     }
-    expect(shorts('P')).toEqual(['P 8', 'T 9.3', 'T 11']);
-    expect(shorts('Üb')).toEqual(['G 7.1', 'G 8.1', 'G 10', 'T 9.3', 'T 11']);
+    expect(shorts('P')).toEqual(['T 11']);
+    expect(shorts('Üb')).toEqual(['G 8.1', 'T 11']);
   });
 
-  it('setzt eine P 8 für Personenzüge ein', () => {
-    const s = clearWest();
-    applyCommand(s, {
-      type: 'passengerSchedule',
-      enabled: true,
-      interval: 1800,
-      locomotiveModel: 'Preußische P 8',
-    });
-    expect(s.passenger!.locomotiveId).toBe('p8-01');
-    expect(s.vehicles['p8-01'].number).toBe('K.P.E.V. P 8 · 2401');
-    runUntil(s, (s) => s.passenger!.phase === 'boarding');
-    expect(validateSave(structuredClone(s))).toEqual(s);
-  });
+  it.each(['Preußische P 8', 'Preußische T 9.3'])(
+    'weist %s ohne fertiges Modell für Personenzüge ab',
+    (model) => {
+      const s = clearWest();
+      const fleet = Object.keys(s.vehicles);
+      applyCommand(s, {
+        type: 'passengerSchedule',
+        enabled: true,
+        interval: 1800,
+        locomotiveModel: model,
+      });
+      expect(s.passenger).toBeUndefined();
+      expect(Object.keys(s.vehicles)).toEqual(fleet);
+      expect(s.events.at(-1)?.message).toContain('nicht freigegeben');
+    },
+  );
 
-  it('fährt die Übergabe mit einer G 10', () => {
+  it('weist die unfertige Lok G 10 für Übergaben ab', () => {
     const s = clearWest();
     applyCommand(s, {
       type: 'requestFreight',
       locomotiveModel: 'Preußische G 10',
     });
-    expect(s.freight!.locomotiveId).toBe('g10-01');
-    runUntil(s, (s) => s.freight!.phase === 'waiting');
-    expect(validateSave(structuredClone(s))).toEqual(s);
+    expect(s.freight).toBeUndefined();
+    expect(s.events.at(-1)?.message).toContain('nicht freigegeben');
   });
 
   it('vergibt eigene Nummern, wenn zwei Leistungen dieselbe Bauart fahren', () => {
@@ -112,11 +114,13 @@ describe('Lokbauarten', () => {
     );
     runUntil(s, (s) => s.passenger!.completedVisits === 1);
     const count = Object.keys(s.vehicles).length;
-    assignLocomotive(s, 'passenger', 'Preußische T 9.3');
-    expect(s.vehicles['t11-01']).toBeUndefined();
+    expect(() => assignLocomotive(s, 'passenger', 'Preußische T 9.3')).toThrow(
+      'nicht freigegeben',
+    );
+    expect(s.vehicles['t11-01']).toBeDefined();
     expect(Object.keys(s.vehicles)).toHaveLength(count);
     const train = s.consists.find((c) => c.id === 'personenzug')!;
-    expect(train.vehicleIds[0]).toBe('t93-01');
+    expect(train.vehicleIds[0]).toBe('t11-01');
     expect(validateSave(structuredClone(s))).toEqual(s);
     runUntil(s, (s) => s.passenger!.phase === 'boarding');
     expect(s.passenger!.stops).toBe(2);

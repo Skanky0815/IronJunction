@@ -1,3 +1,4 @@
+import { finishedWagon } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
 import {
   cabVariant,
@@ -96,7 +97,7 @@ function variants(c: WagonClass) {
 }
 
 export function wagonEntries(): CatalogEntry[] {
-  return wagonClasses.map((c) => ({
+  return wagonClasses.filter(finishedWagon).map((c) => ({
     id: c.key,
     group: c.group,
     title: c.mark,

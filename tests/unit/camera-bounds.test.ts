@@ -1,3 +1,5 @@
+import { createGame } from '../../src/simulation/fixed-timetable';
+import { consistLength } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
 import type { Network, Point } from '../../src/shared/types';
 import {
@@ -12,7 +14,10 @@ import { createWorld } from '../../src/simulation/world';
 
 const { network } = createWorld();
 const bounds = cameraBounds(network);
-const LONGEST_SCHEDULED_TRAIN = 108.19;
+const scheduled = createGame();
+const LONGEST_SCHEDULED_TRAIN = Math.max(
+  ...scheduled.consists.map((c) => consistLength(scheduled, c)),
+);
 
 function visible(view: { scale: number; tx: number; ty: number }) {
   return {

@@ -204,25 +204,21 @@ describe('Katalog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
     expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'Loks · S',
-      'Loks · P',
       'Loks · G',
       'Loks · T',
       'Wagen · Güter',
       'Wagen · Person',
     ]);
     const detail = () => dialog.querySelector('.catalog-detail')!;
-    fireEvent.click(scope.getByRole('tab', { name: 'Loks · P' }));
-    fireEvent.click(scope.getByRole('button', { name: /^P 8/ }));
-    expect(detail().textContent).toContain('100 km/h');
-    fireEvent.click(scope.getByRole('button', { name: /^P 10/ }));
-    expect(detail().textContent).toContain('1922 (nach 1920)');
+    fireEvent.click(scope.getByRole('tab', { name: 'Loks · G' }));
+    fireEvent.click(scope.getByRole('button', { name: /^G 8.1/ }));
+    expect(detail().textContent).toContain('55 km/h');
     expect(detail().textContent).toContain('Kaufpreis');
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-    fireEvent.click(scope.getByRole('button', { name: /^Ommk/ }));
-    expect(detail().textContent).toContain('9,1 m');
+    fireEvent.click(scope.getByRole('button', { name: /^Omk/ }));
+    expect(detail().textContent).toContain('8,8 m');
     fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
-    expect(detail().textContent).toContain('10,8 t (Annahme)');
+    expect(detail().textContent).toContain('9,3 t (Annahme)');
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
     fireEvent.click(
       scope.getByRole('button', { name: /Dreiachsige Abteilwagen/ }),
@@ -238,8 +234,8 @@ describe('Katalog', () => {
     fireEvent.change(scope.getByLabelText('Bauart suchen'), {
       target: { value: 'kühl' },
     });
-    expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(1);
-    expect(detail().querySelector('h3, h2')?.textContent).toBe('Nm');
+    expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(0);
+    expect(scope.getByText('Keine passende Bauart gefunden.')).toBeTruthy();
   });
 });
 

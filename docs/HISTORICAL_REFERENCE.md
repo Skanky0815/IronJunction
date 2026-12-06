@@ -446,3 +446,5 @@ Die zusätzliche grüne I./II.-Klasse-Variante folgt der Nutzerabbildung des BRA
 ### Bahnarbeiterwohnhäuser mit Nutzgarten
 
 Der modulare Backsteinbau ist ein freier Milieu-Entwurf mit Materialien des Stellwerks, keine belegte preußische Normalbauart. Einzel-/Doppelhaus, Grundriss, Dachneigung und Gartengröße sind gestalterische Annahmen. Gemüsebeete, Holzschuppen, Lattenzaun, Regentonne und Wäscheleine dienen der historischen Atmosphäre; eine bestimmte Siedlung oder Hausnummer wird nicht nachgebildet. Maßannahmen, Bauteilstruktur und Grenzen stehen in [WORKER_HOUSES.md](art/WORKER_HOUSES.md).
+
+Der Schnellzug fährt vorläufig mit einer T11 statt der noch nicht fertig modellierten P8. Die Freigabe für D-/E-Leistungen ist eine bewusste Spielvereinfachung; die T11 behält ihre eigene Höchstgeschwindigkeit und Leistungsdaten. Als Postwagen dient der fertig modellierte PwPost. Die gemischte Dg-Reihung mit 20 Wagen ist ein Spielwert, keine historische Sollzahl.

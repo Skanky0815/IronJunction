@@ -93,11 +93,13 @@ function createThroughTrain(
 ) {
   const loco = serviceLocomotive(s.vehicles, serviceLines[service], assignment);
   Object.assign(s.vehicles, throughFleet(service), { [loco.id]: loco });
+  const vehicleIds = [loco.id, ...throughWagonIds(service)];
+  const length = vehicleIds.reduce((sum, id) => sum + s.vehicles[id].length, 0);
   s.consists.push({
     id: THROUGH_CONSISTS[service],
-    ...offstageAt(serviceEntry(s.network, service, 'west')),
+    ...offstageAt(serviceEntry(s.network, service, 'west'), length),
     movementMode: 'train',
-    vehicleIds: [loco.id, ...throughWagonIds(service)],
+    vehicleIds,
     target: null,
     speed: 0,
     acceleration: 0,

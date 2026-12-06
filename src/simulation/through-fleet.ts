@@ -1,8 +1,10 @@
+import { finishedWagon } from './finished-vehicles';
+import { standardVariant } from './vehicle-variants';
 import type { ThroughServiceId, Vehicle } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 
-type Car = { mark: string; cargo: string; load: number };
+type Car = { mark: string; cargo: string; load: number; brakeCab?: boolean };
 type ThroughTrain = {
   prefix: string;
   owner: string;
@@ -22,7 +24,7 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'AB4ü', ...reisende(3) },
       { mark: 'AB4ü', ...reisende(3) },
       { mark: 'CC', ...reisende(5) },
-      { mark: 'Post', cargo: 'Post', load: 2 },
+      { mark: 'PwPost', cargo: 'Post', load: 2 },
     ],
   },
   special: {
@@ -46,13 +48,25 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     serial: 61300,
     cars: [
       { mark: 'Pwg', cargo: 'Leer', load: 0 },
-      { mark: 'G', cargo: 'Stückgut', load: 10 },
+      { mark: 'G', cargo: 'Stückgut', load: 10, brakeCab: true },
       { mark: 'G', cargo: 'Stückgut', load: 8 },
-      { mark: 'Ommk', cargo: 'Kohle', load: 20 },
-      { mark: 'Ommk', cargo: 'Kohle', load: 20 },
+      { mark: 'Omk', cargo: 'Kohle', load: 15, brakeCab: true },
+      { mark: 'Omk', cargo: 'Kohle', load: 14 },
+      { mark: 'Sml (Ru)', cargo: 'Rundholz', load: 14 },
+      { mark: 'G', cargo: 'Schnittholz', load: 12, brakeCab: true },
       { mark: 'Omk', cargo: 'Schotter', load: 15 },
-      { mark: 'V', cargo: 'Vieh', load: 6 },
-      { mark: 'Kr', cargo: 'Kalk', load: 12 },
+      { mark: 'Omk', cargo: 'Rüben', load: 12, brakeCab: true },
+      { mark: 'G', cargo: 'Getreide', load: 12 },
+      { mark: 'Sml (Ru)', cargo: 'Schnittholz', load: 14, brakeCab: true },
+      { mark: 'Omk', cargo: 'Kohle', load: 15 },
+      { mark: 'G', cargo: 'Stückgut', load: 9, brakeCab: true },
+      { mark: 'Omk', cargo: 'Schotter', load: 13, brakeCab: true },
+      { mark: 'G', cargo: 'Schnittholz', load: 12 },
+      { mark: 'Omk', cargo: 'Rüben', load: 12 },
+      { mark: 'Sml (Ru)', cargo: 'Rundholz', load: 14 },
+      { mark: 'G', cargo: 'Stückgut', load: 11 },
+      { mark: 'Omk', cargo: 'Kohle', load: 15, brakeCab: true },
+      { mark: 'Omk', cargo: 'Schotter', load: 15 },
     ],
   },
 };
@@ -63,12 +77,20 @@ export function throughWagonIds(service: ThroughServiceId) {
 }
 
 function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
-  const c = wagonClasses.find((c) => c.mark === car.mark)!;
-  const v = wagonVehicle(c, {
-    id: `${t.prefix}-${i + 1}`,
-    number: `K.P.E.V. ${c.mark} ${t.serial + i + 1}`,
-    owner: t.owner,
-  });
+  const c = wagonClasses.find((c) => c.mark === car.mark);
+  if (!c || !finishedWagon(c))
+    throw Error(`Kein fertiges Modell für ${car.mark}.`);
+  const v = wagonVehicle(
+    c,
+    {
+      id: `${t.prefix}-${i + 1}`,
+      number: `K.P.E.V. ${c.mark} ${t.serial + i + 1}`,
+      owner: t.owner,
+    },
+    car.brakeCab === undefined
+      ? undefined
+      : { ...standardVariant, brakeCab: car.brakeCab },
+  );
   return {
     ...v,
     facing: car.mark === 'Pwg' ? -1 : v.facing,

@@ -11,7 +11,7 @@ import {
 } from '../../src/simulation/maintenance';
 import { WORKSHOP_PLACES, workshopInUse } from '../../src/simulation/workshop';
 
-const T93 = 'Preußische T 9.3';
+const T11 = 'Preußische T 11';
 const OM = 'Om · Offener Verbandswagen';
 
 function rich() {
@@ -44,7 +44,7 @@ function shedConsist(s: GameState, id: string, back: number): Consist {
 }
 
 function deliveredLocomotives(s: GameState, count: number) {
-  for (let i = 0; i < count; i++) buy(s, T93);
+  for (let i = 0; i < count; i++) buy(s, T11);
   applyCommand(s, { type: 'requestFreight' });
   const train = s.consists.find((c) => c.id === 'uebergabe')!;
   const ids = s.purchases.map((p) => p.id);
@@ -74,7 +74,7 @@ describe('Fahrzeugbeschaffung', () => {
 
   it('refuses unknown models and missing money and keeps long orders for later transfers', () => {
     const s = createWorld();
-    applyCommand(s, { type: 'buyVehicle', model: T93 });
+    applyCommand(s, { type: 'buyVehicle', model: T11 });
     expect(s.purchases).toHaveLength(0);
     expect(s.events.at(-1)?.message).toContain('Kassenbestand');
     applyCommand(s, { type: 'buyVehicle', model: 'Preußische S 10' });

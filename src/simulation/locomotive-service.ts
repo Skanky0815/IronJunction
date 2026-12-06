@@ -18,7 +18,7 @@ export const serviceClasses: Record<string, ServiceClass> = {
     info: 'Kräftige Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse fährt sie in beiden Richtungen gleich gut und braucht keine Drehscheibe.',
   },
   'T 11': {
-    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    categories: ['D', 'E', 'P', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 110,
     info: 'Tenderlok für den Personenverkehr, ursprünglich für die Berliner Stadtbahn gebaut. Schnell beschleunigend und für Wendezüge ohne Drehen geeignet.',
   },

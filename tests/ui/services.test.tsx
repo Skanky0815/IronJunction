@@ -84,30 +84,28 @@ describe('Fahrplan und Zugmeldebuch', () => {
     expect(log.textContent).toContain('44002');
   });
 
-  it('chooses and changes the passenger locomotive', () => {
+  it('offers only the completed passenger locomotive', () => {
     const game = renderShell();
     openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
     const choice = () =>
       screen.getByLabelText('Lok für Personenzüge') as HTMLSelectElement;
-    fireEvent.change(choice(), { target: { value: 'Preußische P 8' } });
-    click('Personenzug P 8 einsetzen');
-    expect(choice().value).toBe('Preußische P 8');
-    fireEvent.change(choice(), { target: { value: 'Preußische T 9.3' } });
-    click('Lok übernehmen');
-    expect(choice().value).toBe('Preußische T 9.3');
+    expect(Array.from(choice().options).map((option) => option.value)).toEqual([
+      'Preußische T 11',
+    ]);
+    click('Personenzug T 11 einsetzen');
+    expect(choice().value).toBe('Preußische T 11');
     expect(
-      Object.values(game.latest.state.vehicles).some((v) =>
-        /T 9\.3 · 7201/.test(v.number),
-      ),
-    ).toBe(true);
+      game.latest.state.vehicles[game.latest.state.passenger!.locomotiveId]
+        .model,
+    ).toBe('Preußische T 11');
   });
 
   it('sets up express, through goods and military trains', () => {
     const game = renderShell();
     const log = openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Durchgang' }));
-    click('Schnellzug P 8 einsetzen');
+    click('Schnellzug T 11 einsetzen');
     const express = screen.getByLabelText(
       'Takt Schnellzug',
     ) as HTMLSelectElement;

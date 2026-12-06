@@ -79,7 +79,7 @@ function loadPreview(
 }
 
 function gamePreview(setup: string | null) {
-  const corridor = corridorPreview(setup);
+  const corridor = dgPreview(setup) ?? corridorPreview(setup);
   if (corridor) return corridor;
   if (['cc', 'cc-kurve'].includes(setup ?? '')) return ccPreview(setup);
   const locomotive = locomotivePreview(setup);
@@ -146,4 +146,12 @@ function ccPreview(setup: string | null) {
   return import('../review/cc-game-setup').then((m) =>
     m.ccGameSetup(setup === 'cc-kurve'),
   );
+}
+
+function dgPreview(setup: string | null) {
+  return ['dg', 'dg-gegenrichtung'].includes(setup ?? '')
+    ? import('../review/dg-game-setup').then((m) =>
+        m.dgGameSetup(setup === 'dg-gegenrichtung'),
+      )
+    : null;
 }

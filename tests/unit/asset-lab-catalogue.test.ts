@@ -1,25 +1,32 @@
+import {
+  finishedLocomotive,
+  finishedWagon,
+} from '../../src/simulation/finished-vehicles';
 import { describe, it, expect } from 'vitest';
 import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
 import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVariantOptions } from '../../src/simulation/vehicle-variants';
 describe('gemeinsamer Objektkatalog der Dev-Seite', () => {
-  it('enthält alle 69 Lokbauarten und alle Wagenbauarten einschließlich zulässiger Bremserhausvarianten', () => {
+  it('enthält nur fertig modellierte Fahrzeuge einschließlich zulässiger Bremserhausvarianten', () => {
     const models = new Set(
       Object.values(LAB_CATALOGUE)
         .filter((d) => d.vehicle)
         .map((d) => d.vehicle!().model),
     );
     expect(locomotiveClasses).toHaveLength(69);
-    for (const c of [...locomotiveClasses, ...wagonClasses])
+    for (const c of [
+      ...locomotiveClasses.filter(finishedLocomotive),
+      ...wagonClasses.filter(finishedWagon),
+    ])
       expect(models.has(c.model), c.model).toBe(true);
-    for (const c of wagonClasses)
+    for (const c of wagonClasses.filter(finishedWagon))
       for (const cab of wagonVariantOptions(c).brakeCab) {
         const d = LAB_CATALOGUE[`wagon:${c.key}:${cab ? 'cab' : 'plain'}`];
         expect(d.vehicle!().brakeCab).toBe(cab || c.cab === 'always');
       }
   });
-  it('baut auch bislang nicht bebilderte Fahrzeuge mit ihren eigenen metrischen Maßen', () => {
+  it('baut alle angebotenen Fahrzeuge mit ihren eigenen metrischen Maßen', () => {
     for (const d of Object.values(LAB_CATALOGUE))
       if (d.vehicle) {
         const v = d.vehicle();
