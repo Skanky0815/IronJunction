@@ -16,7 +16,7 @@ export function ommkParts(v: OmmkVariant, fill = 1): Part[] {
       anchors: ommkAnchors(v),
     },
     ...ommkFrame(v),
-    ...wagonRunningGear(OMMK.axleBase).map((p) => ({
+    ...wagonRunningGear(OMMK.axleBase, spec.cab).map((p) => ({
       ...p,
       id: p.id.replace('g10:', 'ommk:'),
       parent: 'ommk',

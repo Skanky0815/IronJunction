@@ -35,7 +35,7 @@ export function g10Parts(variant: G10Variant): Part[] {
   return [
     g10Root(cab),
     ...wagonFrame(cab),
-    ...wagonRunningGear(),
+    ...wagonRunningGear(4.5, cab),
     ...(g10IsChassis(variant)
       ? []
       : [

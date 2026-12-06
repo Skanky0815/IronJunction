@@ -2,7 +2,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonPart, wheelRing } from './goods-wagon-primitives';
 
-export function wagonRunningGear(axleBase = 4.5) {
+export function wagonRunningGear(axleBase = 4.5, brakeShoes = true) {
   return [-axleBase / 2, axleBase / 2].flatMap((x, i) => [
     wagonPart(
       `axle:${i}`,
@@ -18,7 +18,7 @@ export function wagonRunningGear(axleBase = 4.5) {
     ...[-1, 1].map((side) =>
       wagonPart(`suspension:${i}:${side}`, suspension(side), point(x)),
     ),
-    ...[-1, 1].map((side) =>
+    ...(brakeShoes ? [-1, 1] : []).map((side) =>
       wagonPart(`brakes:${i}:${side}`, brakes(side), point(x)),
     ),
   ]);

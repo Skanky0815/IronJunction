@@ -15,7 +15,7 @@ export function smlParts(cab: boolean, load: SmlLoad = 'empty'): Part[] {
   return [
     smlRoot(cab),
     ...smlFrame(cab),
-    ...wagonRunningGear(6.5).map((p) => ({
+    ...wagonRunningGear(6.5, cab).map((p) => ({
       ...p,
       id: p.id.replace('g10:', 'sml:'),
       parent: 'sml',
