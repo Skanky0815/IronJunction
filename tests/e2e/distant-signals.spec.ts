@@ -2,7 +2,7 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, saveCurrent, loadSaved, mapXY, syncView } from './helpers';
+import { ready, mapXY, syncView } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import {
   signalHeadPoint,
@@ -45,7 +45,7 @@ test('approved distant signals share the lab and finish the folding animation', 
   );
 });
 
-test('map and inspector use the approved signals with shared picking anchors and survive loading', async ({
+test('map and inspector use the approved signals with shared picking anchors', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -76,13 +76,6 @@ test('map and inspector use the approved signals with shared picking anchors and
       signalDisplayYaw(signalPose(network, signal).travel).toFixed(3),
     );
   }
-  await saveCurrent(page);
-  await page.reload();
-  await loadSaved(page);
-  await expect(map).toHaveAttribute(
-    'data-distant-signals',
-    new RegExp(`Vn:distant:${yawOf('Vn')}:halt:settled`),
-  );
   expect(errors).toEqual([]);
 });
 

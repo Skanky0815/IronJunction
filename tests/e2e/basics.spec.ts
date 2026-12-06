@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   loadSaved,
   saveCurrent,
@@ -13,8 +14,13 @@ import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
 
 const WAGON = vehiclePoses(createWorld()).find((p) => p.id === 'wagen-02')!;
+const BOARDS = String(
+  createWorld().network.stopMarkers.filter((m) => m.board).length,
+);
+const SPI_CLEAR = /SpI:ground-signal:low:[^:,]+:clear:settled/;
+const SPI_HALT = /SpI:ground-signal:low:[^:,]+:halt:settled/;
 
-test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save round trip', async ({
+test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and speed controls', async ({
   page,
 }) => {
   test.slow();
@@ -64,18 +70,6 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass('active');
-  await saveCurrent(page);
-  await page.reload();
-  await expect(
-    page.getByRole('button', { name: '1×', exact: true }),
-  ).toHaveClass('active');
-  await loadSaved(page);
-  await expect(
-    page.getByRole('button', { name: '4×', exact: true }),
-  ).toHaveClass('active');
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen' }),
-  ).toBeVisible();
   await openSwitchW01(page);
   await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
   await expect(
@@ -106,6 +100,70 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   await expect(
     page.getByRole('button', { name: 'Kreuzungen anzeigen' }),
   ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+async function clearSpI(page: Page) {
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Hebel W05 umlegen', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Hebel W05 umlegen', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByRole('button', { name: 'Fahrstraße ab SpI sperren', exact: true })
+    .click();
+  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
+  await page
+    .getByRole('button', { name: 'Signalhebel SpI umlegen', exact: true })
+    .click();
+}
+
+test('saving, reloading and loading restores speed, pause, the set route and its confirmed signal image', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '4×', exact: true }).click();
+  await clearSpI(page);
+  await expect(map).toHaveAttribute('data-ground-signals', SPI_CLEAR);
+  await saveCurrent(page);
+  await page.reload();
+  await ready(page);
+  await expect(map).toHaveAttribute('data-ground-signals', SPI_HALT);
+  await expect(
+    page.getByRole('button', { name: '1×', exact: true }),
+  ).toHaveClass('active');
+  await loadSaved(page);
+  await expect(map).toHaveAttribute('data-ground-signals', SPI_CLEAR);
+  await expect(map).toHaveAttribute(
+    'data-main-signals',
+    /A:semaphore:2:[^:,]+:halt:settled/,
+  );
+  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
+  await expect(map).toHaveAttribute('data-stop-board-count', BOARDS);
+  await expect(
+    page.getByRole('button', { name: '4×', exact: true }),
+  ).toHaveClass('active');
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .click();
+  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
   expect(errors).toEqual([]);
 });
 

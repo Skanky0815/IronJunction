@@ -2,7 +2,7 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, saveCurrent, loadSaved, mapXY, syncView } from './helpers';
+import { ready, mapXY, syncView } from './helpers';
 import { createWorld } from '../../src/simulation/world';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
@@ -62,7 +62,7 @@ test('both forms share the lab, turn with the travel direction and animate the b
   await expect(html).toHaveAttribute('data-asset-count', '4');
 });
 
-test('the game uses both forms, picks their real head anchors and restores confirmed aspects after loading', async ({
+test('the game uses both forms, picks their real head anchors and shows confirmed aspects', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -107,9 +107,6 @@ test('the game uses both forms, picks their real head anchors and restores confi
     'data-ground-signals',
     new RegExp(`SpD:ground-signal:low:${yawOf('SpD')}:`),
   );
-  await saveCurrent(page);
-  await page.reload();
-  await loadSaved(page);
   await expect(map).toHaveAttribute(
     'data-ground-signals',
     new RegExp(`SpS:ground-signal:low:${yawOf('SpS')}:halt:settled`),

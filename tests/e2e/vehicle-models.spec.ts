@@ -1,18 +1,9 @@
 import { expect, test } from '@playwright/test';
-import {
-  loadSaved,
-  mapXY,
-  saveCurrent,
-  ready,
-  selectVehicle,
-  T3,
-} from './helpers';
+import { mapXY, ready, selectVehicle, T3 } from './helpers';
 
 test.setTimeout(180000);
 
-test('vehicle models are clickable and survives a save reload', async ({
-  page,
-}) => {
+test('vehicle models are drawn and clickable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
@@ -40,10 +31,6 @@ test('vehicle models are clickable and survives a save reload', async ({
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
   ).toBeVisible();
-  await saveCurrent(page);
-  await page.reload();
-  await loadSaved(page);
-  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
   expect(errors).toEqual([]);
 });
 

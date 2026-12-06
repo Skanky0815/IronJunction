@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { createWorld } from '../../src/simulation/world';
 import { stopMarkerPlacement } from '../../src/rendering/stop-markers';
-import { ready, saveCurrent, loadSaved, mapXY } from './helpers';
+import { ready, mapXY } from './helpers';
 
-test('the game mounts shared metric boards and keeps them through zoom and reload', async ({
+test('the game mounts shared metric boards and keeps them through zoom', async ({
   page,
 }) => {
   test.slow();
@@ -53,12 +53,5 @@ test('the game mounts shared metric boards and keeps them through zoom and reloa
       String(markers.length),
     );
   }
-  await saveCurrent(page);
-  await page.reload();
-  await loadSaved(page);
-  await expect(map).toHaveAttribute(
-    'data-stop-board-count',
-    String(markers.length),
-  );
   expect(errors).toEqual([]);
 });
