@@ -60,7 +60,15 @@ test('the hand switch is operated directly at the track', async ({ page }) => {
   await zoomHandLever(page, target);
   await steadyCamera(page);
   await syncView(page);
-  await point(page, target.x, target.y);
+  const canvas = map.locator('canvas');
+  await expect
+    .poll(async () => {
+      await page.mouse.move(...(await mapXY(page, target.x, target.y)));
+      return canvas.evaluate((el) => getComputedStyle(el).cursor);
+    })
+    .toBe('pointer');
+  await page.mouse.down();
+  await page.mouse.up();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W2:straight:settled/,
