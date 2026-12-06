@@ -32,7 +32,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     for (const model of models) expect(ready(model), model).toBe(true);
     expect(s.version).toBe(SAVE_VERSION);
     expect(validateSave(s)).toEqual(s);
-    expect(s.vehicles[s.express!.locomotiveId].model).toBe('Preußische T 11');
+    expect(s.vehicles[s.express!.locomotiveId].model).toBe('Preußische P 8');
     expect(
       Object.values(s.vehicles).some(
         (v) => v.model === 'PwPost · Gepäck- und Postwagen',
@@ -42,7 +42,6 @@ describe('fertig modellierte Fahrzeugflotte', () => {
 
   it.each([
     'Preußische G 10',
-    'Preußische P 8',
     'Preußische G 7.1',
     'Preußische T 9.3',
     'Ommk · Hochbordwagen',
@@ -56,7 +55,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
 
   it('retains the finished covered wagon and constrains locomotive choices', () => {
     expect(offerFor('G · Gedeckter Verbandswagen')).toBeDefined();
-    expect(classesFor('D').map((c) => c.short)).toEqual(['T 11']);
+    expect(classesFor('D').map((c) => c.short)).toEqual(['P 8', 'T 11']);
     expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1']);
   });
 });

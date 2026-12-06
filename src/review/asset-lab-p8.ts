@@ -42,7 +42,7 @@ export function p8Catalogue(): Record<string, Definition> {
     Object.entries(variants).map(([variant, label]) => [
       `p8-model:${variant}`,
       {
-        label: `P8 · Baukastenentwurf · ${label}`,
+        label: `P8 · Baukasten · ${label}`,
         prefix: 'P8-',
         category: 'vehicle',
         object: { type: 'p8', variant },
@@ -112,12 +112,12 @@ export function drawLabP8(view: LabView, asset: LabAsset, state: LabState) {
 export function describeP8() {
   if (!p8Setup()) return;
   document.querySelector('.toolbar > span')!.textContent =
-    `P8 · Baukastenentwurf · ${P8.length.toLocaleString('de-DE')} m · 2’C h2 + 2’2’ T21,5`;
+    `P8 · Baukasten · ${P8.length.toLocaleString('de-DE')} m · 2’C h2 + 2’2’ T21,5`;
   document.querySelector('footer')!.textContent =
     (p8Detail()
       ? 'A01: Schrägansicht · A02: bisherige Seite · B01: Gegenseite · F01/R01: Front/Heck oben. '
       : 'A01/B01: beide schrägen Ansichten · A02/B02: beide Seiten · E01: Lok · T01: Tender · F01/R01: Front/Heck · S01: Stellwerk. ') +
-    'Entwurf zur Abnahme. Fahrwerk vorwärts/rückwärts, Sand- und Wasserdeckel im Animationstest. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Anker und Detailmaße vorläufig; noch keine Spielfreigabe.';
+    'Abgenommenes P8-Modell. Fahrwerk vorwärts/rückwärts, Sand- und Wasserdeckel im Animationstest. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Lok, Tender und Anker werden gemeinsam mit dem Spielmodell verwendet.';
 }
 
 export function labP8View(asset: LabAsset) {

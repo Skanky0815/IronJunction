@@ -84,13 +84,14 @@ describe('Fahrplan und Zugmeldebuch', () => {
     expect(log.textContent).toContain('44002');
   });
 
-  it('offers only the completed passenger locomotive', () => {
+  it('offers the completed passenger locomotives', () => {
     const game = renderShell();
     openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
     const choice = () =>
       screen.getByLabelText('Lok für Personenzüge') as HTMLSelectElement;
     expect(Array.from(choice().options).map((option) => option.value)).toEqual([
+      'Preußische P 8',
       'Preußische T 11',
     ]);
     click('Personenzug T 11 einsetzen');
@@ -105,7 +106,7 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const game = renderShell();
     const log = openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Durchgang' }));
-    click('Schnellzug T 11 einsetzen');
+    click('Schnellzug P 8 einsetzen');
     const express = screen.getByLabelText(
       'Takt Schnellzug',
     ) as HTMLSelectElement;

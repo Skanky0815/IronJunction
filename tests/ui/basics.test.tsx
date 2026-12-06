@@ -204,6 +204,7 @@ describe('Katalog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
     expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Loks · P',
       'Loks · G',
       'Loks · T',
       'Wagen · Güter',

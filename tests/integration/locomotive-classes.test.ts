@@ -42,11 +42,11 @@ describe('Lokbauarten', () => {
       expect(c.since).toBeGreaterThanOrEqual(1870);
       if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
     }
-    expect(shorts('P')).toEqual(['T 11']);
+    expect(shorts('P')).toEqual(['P 8', 'T 11']);
     expect(shorts('Üb')).toEqual(['G 8.1', 'T 11']);
   });
 
-  it.each(['Preußische P 8', 'Preußische T 9.3'])(
+  it.each(['Preußische T 9.3'])(
     'weist %s ohne fertiges Modell für Personenzüge ab',
     (model) => {
       const s = clearWest();
@@ -62,6 +62,18 @@ describe('Lokbauarten', () => {
       expect(s.events.at(-1)?.message).toContain('nicht freigegeben');
     },
   );
+
+  it('gibt die fertig modellierte P8 für Personenzüge frei', () => {
+    const s = clearWest();
+    applyCommand(s, {
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 1800,
+      locomotiveModel: 'Preußische P 8',
+    });
+    expect(s.vehicles[s.passenger!.locomotiveId].model).toBe('Preußische P 8');
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
 
   it('weist die unfertige Lok G 10 für Übergaben ab', () => {
     const s = clearWest();
