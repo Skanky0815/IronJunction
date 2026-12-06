@@ -1,12 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import {
-  T3,
-  dispatch,
-  openTestLevel,
-  selectVehicle,
-  steadyCamera,
-} from './helpers';
+import { T3, dispatch, openTestLevel, selectVehicle } from './helpers';
 import { level as testgleis } from '../../src/test-levels/levels/testgleis';
 import { level as kuppeln } from '../../src/test-levels/levels/testgleis-kuppeln';
 
@@ -37,16 +31,11 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
   await dispatch(page, 250, 0);
-  for (let i = 0; i < 2; i++)
-    await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  await steadyCamera(page);
-  const before = await cameraX(page);
-  await page
-    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
-    .click();
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
-  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  const before = await cameraX(page);
   await expect.poll(() => cameraX(page)).not.toBe(before);
+  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
   const box = (await map.boundingBox())!;
   await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.down();
