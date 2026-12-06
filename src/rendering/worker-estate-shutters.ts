@@ -1,4 +1,4 @@
-import { box } from './platform-primitives';
+import { box, frontFace } from './platform-primitives';
 import type { Part } from './modular/assembly';
 
 export function estateShutters(width: number, height: number): Part['shapes'] {
@@ -8,13 +8,13 @@ function shutterLeaf(x: number, h: number) {
   return [
     box(x - 0.235, 0.06, 0, 0.47, 0.055, h, 0x3d6754, 'platformGreenWood'),
     ...[0.1, h / 2 + 0.035].map((z) =>
-      box(x - 0.175, 0.118, z, 0.35, 0.012, h / 2 - 0.135, 0x466956),
+      frontFace(x - 0.175, 0.118, z, 0.35, 0.012, h / 2 - 0.135, 0x466956),
     ),
     ...[-0.06, 0.06].map((dx) =>
-      box(x + dx - 0.008, 0.133, 0.08, 0.016, 0.013, h - 0.16, 0x3d5e4d),
+      frontFace(x + dx - 0.008, 0.133, 0.08, 0.016, 0.013, h - 0.16, 0x3d5e4d),
     ),
     ...[0.17, h - 0.22].map((z) =>
-      box(x - 0.235, 0.134, z, 0.1, 0.016, 0.025, 0x35463c),
+      frontFace(x - 0.235, 0.134, z, 0.1, 0.016, 0.025, 0x35463c),
     ),
   ];
 }

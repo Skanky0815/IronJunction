@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
-import { box } from './platform-primitives';
+import { box, frontFace } from './platform-primitives';
 import { flowerBoxShapes } from './flower-box-model';
 import type { HouseOpening } from './worker-house-layout';
 
@@ -59,42 +59,29 @@ function openingSill(w: number) {
   );
 }
 function lintelBricks(w: number, h: number) {
-  const count = Math.ceil((w + 0.16) / 0.13),
-    pitch = (w + 0.16) / count;
-  return Array.from({ length: count }, (_, i) =>
-    box(
-      -w / 2 - 0.08 + i * pitch,
-      -0.02,
-      h,
-      pitch - 0.008,
-      0.055,
-      0.22,
-      i % 3 === 0 ? 0xa96a50 : 0x99583e,
-      'hutBrick',
-    ),
-  );
+  return [
+    box(-w / 2 - 0.08, -0.02, h, w + 0.16, 0.055, 0.22, 0x99583e, 'hutBrick'),
+  ];
 }
 function windowPanes(o: HouseOpening, flowers: boolean) {
-  const w = o.width,
-    h = o.height;
   return [
-    box(-w / 2 + 0.075, -0.055, 0.075, w - 0.15, 0.018, h - 0.15, 0x667c78),
-    ...[-1, 1].map((s) =>
-      box(
-        s < 0 ? -w / 2 + 0.09 : w / 2 - 0.25,
-        -0.031,
-        0.1,
-        0.16,
-        0.005,
-        h - 0.22,
-        0xf3eee1,
-      ),
-    ),
-    box(-0.027, -0.015, 0.06, 0.054, 0.045, h - 0.12, 0xf1eddf),
-    box(-w / 2 + 0.06, -0.015, h * 0.65, w - 0.12, 0.045, 0.055, 0xf1eddf),
-    ...(flowers && h > 1
-      ? flowerBoxShapes(w + 0.02, point(0, 0.09, -0.02), 'mixed')
+    ...glazing(o.width, o.height),
+    ...(flowers && o.height > 1
+      ? flowerBoxShapes(o.width + 0.02, point(0, 0.09, -0.02), 'mixed')
       : []),
+  ];
+}
+function glazing(w: number, h: number) {
+  const pane = 0x667c78,
+    curtain = 0xf3eee1,
+    bar = 0xf1eddf;
+  return [
+    frontFace(-w / 2 + 0.075, -0.055, 0.075, w - 0.15, 0.018, h - 0.15, pane),
+    ...[-w / 2 + 0.09, w / 2 - 0.25].map((x) =>
+      frontFace(x, -0.031, 0.1, 0.16, 0.005, h - 0.22, curtain),
+    ),
+    box(-0.027, -0.015, 0.06, 0.054, 0.045, h - 0.12, bar),
+    box(-w / 2 + 0.06, -0.015, h * 0.65, w - 0.12, 0.045, 0.055, bar),
   ];
 }
 function doorPanels(o: HouseOpening) {

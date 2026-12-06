@@ -42,3 +42,24 @@ export const surface = (
   color,
   material,
 });
+
+export const frontFace = (
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  color: number,
+  material?: MaterialKind,
+): Surface =>
+  surface(
+    [
+      point(x, y + d, z + h),
+      point(x + w, y + d, z + h),
+      point(x + w, y + d, z),
+      point(x, y + d, z),
+    ],
+    color,
+    material,
+  );
