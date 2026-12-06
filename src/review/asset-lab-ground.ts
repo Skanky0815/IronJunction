@@ -52,7 +52,7 @@ function label(
   layer.addChild(t);
 }
 export function drawGroundObject(layer: Container, variant: string) {
-  if (variant.startsWith('terrain:')) return drawTerrainObject(layer);
+  if (variant.startsWith('terrain:')) return drawTerrainObject(layer, variant);
   const [material, id] = variant.split(':'),
     kind = material as GroundKind;
   if (id !== 'matrix') {

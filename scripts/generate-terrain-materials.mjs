@@ -433,6 +433,51 @@ function coal() {
   return shade(s, 1.1);
 }
 
+function mud() {
+  const s = surface(),
+    r = rng(67);
+  fillBase(
+    s,
+    (x, y) => {
+      const n = fbm(x, y, 4, 5, 51),
+        wet = fbm(x, y, 4, 3, 53),
+        silt = Math.max(0, fbm(x, y, 8, 3, 57) - 0.6) * 2;
+      return [
+        82 + 22 * n - 18 * wet + 40 * silt,
+        74 + 18 * n - 14 * wet + 34 * silt,
+        58 + 12 * n - 8 * wet + 22 * silt,
+      ];
+    },
+    (x, y) => 3 * fbm(x, y, 16, 4, 55),
+  );
+  for (let k = 0; k < 40000; k++)
+    plot(s, r() * SIZE, r() * SIZE, jitter([70, 62, 50], r, 0.4), 0.3, 0.4);
+  pebbles(
+    s,
+    r,
+    900,
+    [0.8, 2.4],
+    [
+      [118, 110, 96],
+      [96, 90, 78],
+      [136, 128, 112],
+    ],
+    1,
+  );
+  for (let k = 0; k < 500; k++)
+    stroke(
+      s,
+      r() * SIZE,
+      r() * SIZE,
+      r() * Math.PI * 2,
+      3 + r() * 5,
+      0.9,
+      jitter([88, 104, 58], r, 0.2),
+      1,
+    );
+  return shade(s, 0.55);
+}
+
 function crc32(data) {
   let crc = 0xffffffff;
   for (const byte of data) {
@@ -469,7 +514,7 @@ function png(path, data, w = SIZE, h = SIZE) {
   );
 }
 
-const materials = { meadow, field, track, forest, coal };
+const materials = { meadow, field, track, forest, coal, mud };
 const only = process.argv.slice(2);
 mkdirSync(output, { recursive: true });
 mkdirSync('outputs/terrain', { recursive: true });

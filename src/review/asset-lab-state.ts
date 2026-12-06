@@ -199,7 +199,7 @@ const KEY =
                     : bannerSetup()
                       ? 'ironjunction.assetLab.banner.v1'
                       : terrainSetup()
-                        ? 'ironjunction.assetLab.terrain.v1'
+                        ? 'ironjunction.assetLab.terrain.v2'
                         : groundSetup()
                           ? 'ironjunction.assetLab.ground.v1'
                           : coalSetup()

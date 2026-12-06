@@ -3,6 +3,7 @@ import type { Network, Point } from '../../shared/types';
 import { mapYards, pathDetails, yardDetails } from './map-yards';
 import { accessPaths } from './access-paths';
 import { createReliefMesh } from './terrain-relief';
+import { createRiver } from './river-mesh';
 import { plateauHeight } from './yard-plateaus';
 import { LANDSCAPE_ROADS } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
@@ -100,4 +101,5 @@ export function addMapTerrain(
         DETAIL_FADE,
       ),
     );
+  layer.addChild(createRiver(textures));
 }

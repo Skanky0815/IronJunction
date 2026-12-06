@@ -16,7 +16,6 @@ import { drawMapTrackwork } from './tracks/map-trackwork';
 import { wireRuns } from './wires';
 import { addLabel } from './world-view-setup';
 import type { LabelStyle } from './world-view-setup';
-import { drawLandscape } from './world-view-terrain';
 import { plantWoodland } from './world-view-trees';
 import { addMapTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
@@ -46,7 +45,6 @@ export function drawStaticLayout(ctx: WorldContext) {
   const { layers, network } = ctx;
   const runs = wireRuns(network);
   drawWorldWireRoutes(ctx, runs);
-  drawLandscape(layers.terrain);
   drawPlatform(ctx);
   drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);

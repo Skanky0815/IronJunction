@@ -1,6 +1,8 @@
 import type { Container } from 'pixi.js';
 import { createTerrainMesh } from '../rendering/terrain/terrain-mesh';
 import { terrainTextures } from '../rendering/terrain/terrain-materials';
+import { createRiver } from '../rendering/terrain/river-mesh';
+import { riverSamples } from '../rendering/terrain/river-layout';
 import { rasterizeTerrain } from '../rendering/terrain/terrain-weights';
 import type { TerrainLayout } from '../rendering/terrain/terrain-weights';
 import type { Definition } from './asset-lab-catalogue';
@@ -43,16 +45,39 @@ export function terrainCatalogue(): Record<string, Definition> {
       category: 'scenery',
       object: { type: 'ground', variant: 'terrain:pilot' },
     },
+    'terrain-river': {
+      label: 'Gelände · Flussabschnitt mit Ufer und Wasser',
+      prefix: 'G',
+      category: 'scenery',
+      object: { type: 'ground', variant: 'terrain:river' },
+    },
   };
 }
 
-export function drawTerrainObject(layer: Container) {
-  layer.addChild(createTerrainMesh(rasterizeTerrain(PILOT), terrainTextures()));
+const RIVER_PATCH: TerrainLayout = {
+  ...PILOT,
+  areas: [],
+  spots: [],
+  paths: [],
+};
+const RIVER_CURVE = [[-40, 6, -14, -18, 12, 26, 40, -4]];
+
+export function drawTerrainObject(layer: Container, variant: string) {
+  const textures = terrainTextures();
+  if (variant !== 'terrain:river') {
+    layer.addChild(createTerrainMesh(rasterizeTerrain(PILOT), textures));
+    return;
+  }
+  layer.addChild(
+    createTerrainMesh(rasterizeTerrain(RIVER_PATCH), textures),
+    createRiver(textures, riverSamples(RIVER_CURVE)),
+  );
 }
 
 export function terrainDefaults(): LabAsset[] {
   return [
     { id: 'G01', kind: 'terrain-pilot', x: 0, y: 0, angle: 0 },
     { id: 'S01', kind: 'interlocking', x: 2, y: -12, angle: 0 },
+    { id: 'G02', kind: 'terrain-river', x: 0, y: 64, angle: 0 },
   ];
 }

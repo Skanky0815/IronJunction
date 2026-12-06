@@ -2,7 +2,7 @@
 
 Das Gelände mischt fünf kachelbare Materialien über eine Gewichtskarte (`src/rendering/terrain/`). Jede Kachel deckt 8 × 8 m ab und liegt zur Laufzeit mit 512 × 512 px vor (64 px/m) unter `src/rendering/assets/terrain/`.
 
-Acker, Sand (Feldweg, zugleich Höfe und Gleisbett) und Kohleschmutz erzeugt `node scripts/generate-terrain-materials.mjs` deterministisch, ohne Bildgenerator. Das Skript legt zusätzlich einen 2 × 2 gekachelten Prüfbogen in `outputs/terrain/sheet.png` ab. Wiese und Waldboden sind dort nur Platzhalter. Sie sollen durch gemalte Kacheln aus dem Bildgenerator ersetzt werden.
+Acker, Sand (Feldweg, zugleich Höfe und Gleisbett), Kohleschmutz und Uferschlick erzeugt `node scripts/generate-terrain-materials.mjs` deterministisch, ohne Bildgenerator. Das Skript legt zusätzlich einen 2 × 2 gekachelten Prüfbogen in `outputs/terrain/sheet.png` ab. Wiese und Waldboden sind dort nur Platzhalter. Sie sollen durch gemalte Kacheln aus dem Bildgenerator ersetzt werden.
 
 ## Aufbereitung gemalter Kacheln
 
