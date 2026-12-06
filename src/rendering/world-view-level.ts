@@ -3,7 +3,7 @@ import { requestedTestLevel } from '../test-levels/requested';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
-export const falkenriedFacilities = () => !requestedTestLevel();
+export const falkenriedLayout = () => !requestedTestLevel();
 
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();

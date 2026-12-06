@@ -7,7 +7,7 @@ import { hoverHandSwitch } from './world-view-hand-switch-pointer';
 import { hoverWaterCrane } from './world-view-crane-pointer';
 import { hoverCoaling } from './world-view-coal-pointer';
 import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
-import { falkenriedFacilities } from './world-view-level';
+import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 
 export function resetPointer(ctx: WorldContext) {
   ctx.app.canvas.title = '';
@@ -24,17 +24,7 @@ export function hoverPointer(
   const { scale } = camera.view;
   const p = eventToWorld(camera.view, ctx.element, event);
   const { state, mode } = ctx.props.current;
-  const facilities = falkenriedFacilities();
-  if (
-    mode !== 'pick' &&
-    ((facilities && hoverQuarry(ctx, camera, event)) ||
-      hoverCoupler(ctx, camera, event) ||
-      hoverHandSwitch(ctx, camera, event) ||
-      (facilities &&
-        (hoverWaterCrane(ctx, camera, event) ||
-          hoverCoaling(ctx, camera, event))))
-  )
-    return;
+  if (mode !== 'pick' && hoverObject(ctx, camera, event)) return;
   if (mode !== 'select') {
     const track = trackHit(state, p);
     const hit = mode === 'pick' && pickVehicle(state, p, scale, 9);
@@ -42,4 +32,15 @@ export function hoverPointer(
       hit || (track && track.separation < 18 / scale) ? 'pointer' : 'crosshair';
   } else if (pickSelection(state, p, scale))
     ctx.app.canvas.style.cursor = 'pointer';
+}
+
+function hoverObject(ctx: WorldContext, camera: Camera, event: PointerEvent) {
+  const { network } = ctx;
+  return (
+    (hasQuarry(network) && hoverQuarry(ctx, camera, event)) ||
+    hoverCoupler(ctx, camera, event) ||
+    hoverHandSwitch(ctx, camera, event) ||
+    (hasWaterCrane(network) && hoverWaterCrane(ctx, camera, event)) ||
+    (hasCoaling(network) && hoverCoaling(ctx, camera, event))
+  );
 }

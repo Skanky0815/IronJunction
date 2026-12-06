@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, mapXY, point, selectVehicle, T3 } from './helpers';
+import { mapXY, openTestLevel, point, selectVehicle, T3 } from './helpers';
+import { level as quarry } from '../../src/test-levels/levels/schotterwerk';
 
 test('clicking the quarry with the locomotive selected starts the shared worker loading process', async ({
   page,
 }) => {
-  await loadScenario(page, 't3AtQuarrySilo');
+  await openTestLevel(page, quarry.id);
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-quarry-building', 'overheadPlant');

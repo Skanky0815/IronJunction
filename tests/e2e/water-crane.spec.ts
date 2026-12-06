@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { loadScenario, point, selectVehicle, T3 } from './helpers';
+import { openTestLevel, point, selectVehicle, T3 } from './helpers';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
-import { createWorld as freshWorld } from '../../src/simulation/world';
+import { level as beforeCrane } from '../../src/test-levels/levels/bw-wasserkran';
+import { level as atCrane } from '../../src/test-levels/levels/bw-wasserkran-am-kran';
 
-const CRANE = waterCraneSites(freshWorld().network)[0].ground;
+const CRANE = waterCraneSites(beforeCrane.build().network)[0].ground;
 
 test('review shows six labeled views and a controllable assembly', async ({
   page,
@@ -38,7 +39,7 @@ test('review shows six labeled views and a controllable assembly', async ({
 test('the Bw crane follows a started water service and freezes with pause', async ({
   page,
 }) => {
-  await loadScenario(page, 't3AtBwWaterCrane');
+  await openTestLevel(page, atCrane.id);
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
@@ -69,7 +70,7 @@ test('the Bw crane follows a started water service and freezes with pause', asyn
 test('clicking the crane in front of the shed drives the selected T3 to its filling anchor', async ({
   page,
 }) => {
-  await loadScenario(page, 't3BeforeBwWaterCrane');
+  await openTestLevel(page, beforeCrane.id);
   await selectVehicle(page, T3);
   await page
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
@@ -96,7 +97,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
 test('selected locomotive target remains highlighted above vehicles and can be toggled while paused', async ({
   page,
 }) => {
-  await loadScenario(page, 't3BeforeBwWaterCrane');
+  await openTestLevel(page, beforeCrane.id);
   await selectVehicle(page, T3);
   await page
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })

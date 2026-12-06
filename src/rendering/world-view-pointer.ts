@@ -7,7 +7,7 @@ import { clickHandSwitch } from './world-view-hand-switch-pointer';
 import { clickCoaling } from './world-view-coal-pointer';
 import { clickCoupler } from './world-view-couplers';
 import { clickWaterCrane } from './world-view-crane-pointer';
-import { falkenriedFacilities } from './world-view-level';
+import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 import type { Point } from '../shared/types';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
@@ -93,7 +93,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   const props = ctx.props.current,
     s = props.state;
   if (props.mode === 'pick') return clickPick(ctx, p, scale);
-  if (falkenriedFacilities() && clickQuarry(ctx, p)) return;
+  if (hasQuarry(ctx.network) && clickQuarry(ctx, p)) return;
   if (clickCoupler(ctx, p, scale)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);
@@ -104,8 +104,8 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
 
 function clickService(ctx: WorldContext, p: Point, scale: number) {
   return (
-    falkenriedFacilities() &&
-    (clickWaterCrane(ctx, p, scale) || clickCoaling(ctx, p))
+    (hasWaterCrane(ctx.network) && clickWaterCrane(ctx, p, scale)) ||
+    (hasCoaling(ctx.network) && clickCoaling(ctx, p))
   );
 }
 

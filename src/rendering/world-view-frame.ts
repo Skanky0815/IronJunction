@@ -41,7 +41,7 @@ import { drawJourneyTarget } from './world-view-journey';
 import { drawLamps, drawVehicles } from './world-view-vehicles';
 import { drawTrainNumbers, drawVehicleNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
-import { requestedTestLevel } from '../test-levels/requested';
+import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 
 type FrameKey = {
   visual: string;
@@ -241,12 +241,11 @@ function applyLiveView(ctx: WorldContext, camera: Camera) {
 const idle = () => false;
 
 function createFacilities(ctx: WorldContext) {
-  if (requestedTestLevel())
-    return { quarry: idle, cranes: idle, coaling: idle };
+  const { network } = ctx;
   return {
-    quarry: createQuarryAnimation(ctx),
-    cranes: createWaterCranes(ctx),
-    coaling: createCoaling(ctx),
+    quarry: hasQuarry(network) ? createQuarryAnimation(ctx) : idle,
+    cranes: hasWaterCrane(network) ? createWaterCranes(ctx) : idle,
+    coaling: hasCoaling(network) ? createCoaling(ctx) : idle,
   };
 }
 

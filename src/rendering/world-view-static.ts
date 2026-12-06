@@ -31,6 +31,7 @@ import { gpuLift } from './gpu/gpu-routing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
+import { hasQuarry } from './world-view-facilities';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
 const DIRECTION_LABEL = { size: 10, color: '#496343', bold: true };
@@ -56,7 +57,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawDepotBuildings(ctx);
   labelBwWaterCrane(ctx);
   drawWorldSawmill(ctx);
-  drawWorldQuarry(ctx);
+  drawFacilities(ctx);
   for (const [text, x, y, style] of PLACE_LABELS)
     addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
@@ -89,11 +90,16 @@ function drawGround(ctx: WorldContext) {
 function drawLevelLayout(ctx: WorldContext) {
   const runs = wireRuns(ctx.network);
   drawWorldWireRoutes(ctx, runs);
+  drawFacilities(ctx);
   drawMapTrackwork(ctx);
   drawTrackEnds(ctx.network, ctx.layers.rails);
   drawInterlockingBuildings(ctx);
   drawSignalSockets(ctx);
   return runs;
+}
+
+function drawFacilities(ctx: WorldContext) {
+  if (hasQuarry(ctx.network)) drawWorldQuarry(ctx);
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {

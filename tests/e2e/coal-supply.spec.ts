@@ -1,8 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, selectVehicle, T3, mapXY } from './helpers';
+import {
+  loadScenario,
+  openTestLevel,
+  selectVehicle,
+  T3,
+  mapXY,
+} from './helpers';
 import { point, steadyCamera } from './helpers';
 import type { Page } from '@playwright/test';
 import { createWorld } from '../../src/simulation/world';
+import { level as coaling } from '../../src/test-levels/levels/bw-bekohlung';
 import { coalCraneSites } from '../../src/simulation/coal-sites';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
@@ -69,7 +76,7 @@ async function zoomHandLever(page: Page, target: { x: number; y: number }) {
 test('coaling uses the precise drive command and consumes the visible bunker stock', async ({
   page,
 }) => {
-  await loadScenario(page, 't3AtCoaling');
+  await openTestLevel(page, coaling.id);
   await selectVehicle(page, T3);
   await page
     .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
@@ -77,7 +84,7 @@ test('coaling uses the precise drive command and consumes the visible bunker sto
   await page
     .getByRole('button', { name: 'Lokstation zeigen', exact: true })
     .click();
-  const crane = coalCraneSites(createWorld().network)[0].ground;
+  const crane = coalCraneSites(coaling.build().network)[0].ground;
   await page.mouse.click(...(await mapXY(page, crane.x, crane.y)));
   await expect(page.locator('.order-status')).toContainText('Bekohlung');
   await page.getByRole('button', { name: '8×', exact: true }).click();
