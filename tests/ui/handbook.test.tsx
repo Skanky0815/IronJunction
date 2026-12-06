@@ -8,6 +8,22 @@ function section(book: HTMLElement, title: string) {
 }
 
 describe('Handbuch', () => {
+  it('explains radio messages with the in-game radio avatars', () => {
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
+    const book = screen.getByRole('dialog', { name: 'Handbuch' });
+    fireEvent.click(within(book).getByRole('tab', { name: 'Betrieb' }));
+    const radio = section(book, 'Funkmeldungen');
+    expect(
+      within(radio).getByRole('img', { name: 'Beispiele für Funkmeldungen' }),
+    ).toBeTruthy();
+    expect(radio.querySelectorAll('.radio-avatar')).toHaveLength(3);
+    expect(radio.textContent).toContain(
+      'Lade- oder Entladeauftrag ganz fertig',
+    );
+    expect(radio.textContent).toContain('Stellwerk des genannten Signals');
+  });
+
   it('shows front-facing equipment in the interlocking sections', () => {
     renderShell();
     fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));

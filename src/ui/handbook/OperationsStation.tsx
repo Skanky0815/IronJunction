@@ -64,21 +64,6 @@ function HeaderItem() {
   );
 }
 
-function RadioItem() {
-  return (
-    <li>
-      Lokführer, Fahrdienstleiter der Nachbarbahnhöfe und Betriebe melden sich
-      per <b>Funk</b> oben links auf der Karte: Halt vor einem Signal,
-      angekündigte Züge, erledigte Rangieraufträge und fertige Ladearbeiten.
-      „Zum Zug“ oder „Zur Lok“ springt zum Fahrzeug, „Stellwerk …“ öffnet das
-      Stellwerk des genannten Signals. Im Zeitraffer werden Meldungen desselben
-      Absenders zusammengefasst. Der Knopf <b>Funk</b> in der Kopfzeile zählt
-      ungelesene Meldungen und öffnet das Protokoll mit allen Betriebs- und
-      Warnmeldungen, filterbar nach Absender.
-    </li>
-  );
-}
-
 export function MapSection() {
   return (
     <Section title="Karte und Kopfzeile">
@@ -99,7 +84,6 @@ export function MapSection() {
           Gleise im Bw und die Anschlüsse von Sägewerk und Schotterwerk ein.
         </li>
         <HeaderItem />
-        <RadioItem />
       </ul>
     </Section>
   );

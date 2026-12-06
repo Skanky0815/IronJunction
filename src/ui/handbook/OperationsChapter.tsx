@@ -1,4 +1,5 @@
 import { CashbookSection } from './CashbookSection';
+import { RadioSection } from './RadioSection';
 import { CatalogSection, GoodsSection } from './OperationsGoods';
 import { MapSection, SaveSection, StationSection } from './OperationsStation';
 import {
@@ -12,6 +13,7 @@ export function OperationsChapter() {
     <div className="hb-chapter" data-testid="handbook-operations">
       <StationSection />
       <MapSection />
+      <RadioSection />
       <TimetableSection />
       <TransferSection />
       <PassengerSection />
