@@ -1,0 +1,36 @@
+import type { Vehicle } from '../shared/types';
+import { isExpressVehicle } from './express-coach-vehicle';
+import { isCcVehicle } from './cc-vehicle';
+import { isSmlVehicle } from './sml-vehicle';
+import { isG10Vehicle } from './g10-vehicle-layout';
+import { isOmkVehicle } from './omk-vehicle-layout';
+import { isPwPostVehicle } from './pwpost-vehicle';
+import { isPwVehicle } from './pw-vehicle';
+import { isPw3Vehicle } from './pw3-vehicle';
+import { isCompartmentCoach } from './compartment-coach-vehicle';
+import { isT11Vehicle } from './t11-vehicle';
+import { isT3Vehicle } from './t3-vehicle';
+import { isG81Vehicle } from './g81-vehicle';
+
+type Kind = Pick<Vehicle, 'model' | 'kind'>;
+
+export const VEHICLE_KINDS = [
+  ['t11', isT11Vehicle],
+  ['t3', isT3Vehicle],
+  ['g81', isG81Vehicle],
+  ['express', isExpressVehicle],
+  ['cc', isCcVehicle],
+  ['sml', isSmlVehicle],
+  ['g10', isG10Vehicle],
+  ['omk', isOmkVehicle],
+  ['pwpost', isPwPostVehicle],
+  ['pw', isPwVehicle],
+  ['pw3', isPw3Vehicle],
+  ['compartment-coach', isCompartmentCoach],
+] as const satisfies readonly (readonly [string, (v: Kind) => boolean])[];
+
+export type VehicleKind = (typeof VEHICLE_KINDS)[number][0];
+
+export function vehicleKind(v: Kind): VehicleKind | null {
+  return VEHICLE_KINDS.find(([, matches]) => matches(v))?.[0] ?? null;
+}

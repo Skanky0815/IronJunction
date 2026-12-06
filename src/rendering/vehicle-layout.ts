@@ -1,18 +1,5 @@
-import { isExpressVehicle } from './express-coach-vehicle';
-import { isPwPostVehicle, containsPwPost } from './pwpost-vehicle';
-import { isCcVehicle } from './cc-vehicle';
-import { isPwVehicle, containsPw } from './pw-vehicle';
-import { isSmlVehicle, containsSml } from './sml-vehicle';
 import { isG81Vehicle, g81CouplerPoint } from './g81-vehicle';
-import { isT11Vehicle, containsT11Vehicle } from './t11-vehicle';
-import { isT3Vehicle, containsT3Vehicle } from './t3-vehicle';
-import { isPw3Vehicle, containsPw3Vehicle } from './pw3-vehicle';
-import {
-  isCompartmentCoach,
-  containsCompartmentCoach,
-} from './compartment-coach-vehicle';
-import { isOmkVehicle, containsOmkVehicle } from './omk-vehicle-layout';
-import { isG10Vehicle, containsG10Vehicle } from './g10-vehicle-layout';
+import { vehicleEntry } from './vehicle-catalog';
 import type { GameState, Vehicle } from '../shared/types';
 
 type PixelPoint = { x: number; y: number };
@@ -30,18 +17,8 @@ export function containsVehicle(
   padding: number,
 ): boolean {
   if (pose.offstage) return false;
-  if (isT11Vehicle(vehicle)) return containsT11Vehicle(pose, point, padding);
-  if (isT3Vehicle(vehicle)) return containsT3Vehicle(pose, point, padding);
-  if (isPwPostVehicle(vehicle)) return containsPwPost(pose, point, padding);
-  if (isPwVehicle(vehicle)) return containsPw(pose, point, padding);
-  if (isPw3Vehicle(vehicle)) return containsPw3Vehicle(pose, point, padding);
-  if (isSeatedCoach(vehicle))
-    return containsCompartmentCoach(pose, point, padding, vehicle.length);
-  if (isSmlVehicle(vehicle)) return containsSml(vehicle, pose, point, padding);
-  if (isG10Vehicle(vehicle))
-    return containsG10Vehicle(vehicle, pose, point, padding);
-  if (isOmkVehicle(vehicle))
-    return containsOmkVehicle(vehicle, pose, point, padding);
+  const hit = vehicleEntry(vehicle)?.contains;
+  if (hit) return hit(vehicle, pose, point, padding);
   const dx = point.x - pose.x,
     dy = point.y - pose.y;
   return (
@@ -84,26 +61,5 @@ export function vehicleCouplingLinks(state: GameState, poses: VehiclePose[]) {
 }
 
 export function isModeledVehicle(vehicle: Vehicle) {
-  return (
-    isG81Vehicle(vehicle) ||
-    isT11Vehicle(vehicle) ||
-    isT3Vehicle(vehicle) ||
-    isPwVehicle(vehicle) ||
-    isPwPostVehicle(vehicle) ||
-    isSmlVehicle(vehicle) ||
-    isG10Vehicle(vehicle) ||
-    isOmkVehicle(vehicle) ||
-    isExpressVehicle(vehicle) ||
-    isCcVehicle(vehicle) ||
-    isCompartmentCoach(vehicle) ||
-    isPw3Vehicle(vehicle)
-  );
-}
-
-function isSeatedCoach(vehicle: Vehicle) {
-  return (
-    isCompartmentCoach(vehicle) ||
-    isCcVehicle(vehicle) ||
-    isExpressVehicle(vehicle)
-  );
+  return !!vehicleEntry(vehicle);
 }

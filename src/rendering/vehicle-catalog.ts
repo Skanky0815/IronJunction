@@ -1,0 +1,117 @@
+import type { Vehicle } from '../shared/types';
+import type { PlacedPart } from './modular/assembly';
+import type { AnchorNames } from './vehicle-catalog-anchors';
+import {
+  COACH_ANCHORS,
+  LEGACY_ANCHORS,
+  MODULAR_ANCHORS,
+} from './vehicle-catalog-anchors';
+import { expressVehicleVariant } from './express-coach-vehicle';
+import { placedExpressCoach } from './express-coach-model';
+import { ccVehicleVariant } from './cc-vehicle';
+import { placedCcParts } from './cc-model';
+import { containsSml } from './sml-vehicle';
+import { placedSmlParts } from './sml-model';
+import { containsG10Vehicle } from './g10-vehicle-layout';
+import { placedG10Parts } from './g10-model';
+import { containsOmkVehicle } from './omk-vehicle-layout';
+import { placedOmkParts } from './omk-model';
+import { containsPwPost } from './pwpost-vehicle';
+import { placedPwPostParts } from './pwpost-model';
+import { containsPw } from './pw-vehicle';
+import { placedPwParts } from './pw-model';
+import { containsPw3Vehicle } from './pw3-vehicle';
+import { placedPw3Parts } from './pw3-model';
+import {
+  coachVehicleLivery,
+  containsCompartmentCoach,
+} from './compartment-coach-vehicle';
+import { placedCoachParts } from './compartment-coach-model';
+import { containsT11Vehicle } from './t11-vehicle';
+import { containsT3Vehicle } from './t3-vehicle';
+import { vehicleKind } from './vehicle-kinds';
+import type { VehicleKind } from './vehicle-kinds';
+
+type Point = { x: number; y: number };
+type Pose = Point & { angle: number };
+export type VehicleHit = (
+  v: Vehicle,
+  pose: Pose,
+  p: Point,
+  padding: number,
+) => boolean;
+export type VehicleEntry = {
+  parts?: (v: Vehicle) => PlacedPart[];
+  anchors?: AnchorNames;
+  contains?: VehicleHit;
+};
+
+const seatedHit: VehicleHit = (v, pose, p, padding) =>
+  containsCompartmentCoach(pose, p, padding, v.length);
+const poseHit =
+  (hit: (pose: Pose, p: Point, padding: number) => boolean): VehicleHit =>
+  (_v, pose, p, padding) =>
+    hit(pose, p, padding);
+
+export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  t11: { contains: poseHit(containsT11Vehicle) },
+  t3: { contains: poseHit(containsT3Vehicle) },
+  g81: {},
+  express: {
+    parts: (v) => placedExpressCoach(expressVehicleVariant(v)!),
+    anchors: MODULAR_ANCHORS,
+    contains: seatedHit,
+  },
+  cc: {
+    parts: (v) => placedCcParts(ccVehicleVariant(v)),
+    anchors: MODULAR_ANCHORS,
+    contains: seatedHit,
+  },
+  sml: {
+    parts: (v) => placedSmlParts(v.brakeCab, 'empty'),
+    anchors: MODULAR_ANCHORS,
+    contains: containsSml,
+  },
+  g10: {
+    parts: (v) => placedG10Parts(v.brakeCab ? 'closed' : 'plain'),
+    anchors: LEGACY_ANCHORS,
+    contains: containsG10Vehicle,
+  },
+  omk: {
+    parts: (v) => placedOmkParts(v.brakeCab ? 'cab' : 'platform'),
+    anchors: LEGACY_ANCHORS,
+    contains: containsOmkVehicle,
+  },
+  pwpost: {
+    parts: () => placedPwPostParts(),
+    anchors: MODULAR_ANCHORS,
+    contains: poseHit(containsPwPost),
+  },
+  pw: {
+    parts: () => placedPwParts(),
+    anchors: MODULAR_ANCHORS,
+    contains: poseHit(containsPw),
+  },
+  pw3: {
+    parts: () => placedPw3Parts(),
+    anchors: MODULAR_ANCHORS,
+    contains: poseHit(containsPw3Vehicle),
+  },
+  'compartment-coach': {
+    parts: (v) => placedCoachParts(coachVehicleLivery(v), 0, v.length),
+    anchors: COACH_ANCHORS,
+    contains: seatedHit,
+  },
+};
+
+export function vehicleEntry(v: Vehicle) {
+  const kind = vehicleKind(v);
+  return kind ? VEHICLE_CATALOG[kind] : null;
+}
+
+export function modeledWagon(v: Vehicle) {
+  const entry = vehicleEntry(v);
+  return entry?.parts && entry.anchors
+    ? { parts: entry.parts(v), anchors: entry.anchors }
+    : null;
+}
