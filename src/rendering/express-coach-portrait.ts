@@ -34,7 +34,7 @@ function lifetime(app: Application, canvas: HTMLCanvasElement) {
   const release = () => {
     canvas.remove();
     if (initialized) {
-      app.destroy(true, { children: true, context: true });
+      app.destroy({ removeView: true }, { children: true, context: true });
       initialized = false;
     }
   };

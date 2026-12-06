@@ -54,7 +54,7 @@ async function mountInitializedWorld(
 ): Promise<() => void> {
   const artwork = await loadWorldArtwork(element);
   if (isDisposed()) {
-    app.destroy(true);
+    app.destroy({ removeView: true });
     return () => {};
   }
   element.appendChild(app.canvas);
@@ -95,7 +95,7 @@ function startWorld(ctx: WorldContext) {
       props.current.controls.current = null;
     ctx.vegetation.destroy();
     disposeMapTrackwork(ctx);
-    app.destroy(true, { children: true, context: true });
+    app.destroy({ removeView: true }, { children: true, context: true });
   };
 }
 
