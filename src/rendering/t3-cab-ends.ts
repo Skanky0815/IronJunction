@@ -3,6 +3,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { t3OvalWindow } from './t3-oval-window';
 import { T3, t3Part } from './t3-spec';
+import { ovalSunshade } from './cab-sunshade';
 
 export function t3CabEnds() {
   return [T3.frameRear, -1.8].map((x, i) =>
@@ -12,6 +13,9 @@ export function t3CabEnds() {
       ...[-1, 1].flatMap((side) => [
         box(x, side * 1.17 - 0.06, 2.46, 0.07, 0.12, 0.9, T3.green),
         ...t3OvalWindow(x + 0.035, side * 0.75, 2.91),
+        ...(i === 1
+          ? ovalSunshade(x + 0.075, side * 0.75, 2.91, T3.green)
+          : []),
       ]),
       ...center(x, i === 0),
       ...t3CabGables(x),

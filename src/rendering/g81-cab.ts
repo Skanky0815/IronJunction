@@ -2,6 +2,7 @@ import { g81CabLining } from './g81-tender-lining';
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
+import { archedCabFront } from './p8-cab-front';
 const cabBottom = G81.cabFloorZ;
 const roofRear = -3.05;
 export function g81Cab() {
@@ -46,15 +47,7 @@ function windowTrim(x: number, y: number, width: number, open: boolean) {
   ];
 }
 function frontWall() {
-  return [
-    box(-0.25, -1.3, cabBottom, 0.07, 2.6, 2.5 - cabBottom, G81.green),
-    box(-0.25, -1.3, 3.27, 0.07, 2.6, 0.25, G81.green),
-    box(-0.25, -0.39, 2.5, 0.07, 0.78, 0.77, G81.green),
-    ...[-1, 1].flatMap((s) => [
-      box(-0.25, s * 1.22 - 0.08, 2.5, 0.07, 0.16, 0.77, G81.green),
-      box(-0.235, s * 0.79 - 0.32, 2.55, 0.025, 0.64, 0.67, G81.glass),
-    ]),
-  ];
+  return archedCabFront({ ...G81, bottom: cabBottom });
 }
 function roof() {
   return Array.from({ length: 20 }, (_, i) => {
