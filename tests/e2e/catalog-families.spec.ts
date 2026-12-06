@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ready } from './helpers';
+import { openTestLevel } from './helpers';
 
 test('coach family choice displays a shared portrait inside the catalogue layout', async ({
   page,
@@ -7,8 +7,7 @@ test('coach family choice displays a shared portrait inside the catalogue layout
   await page.setViewportSize({ width: 737, height: 854 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, 'testgleis');
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
   const bounds = await dialog.boundingBox();

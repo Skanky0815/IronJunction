@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 async function ready(page: Page) {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?testebene=testgleis');
   await page.evaluate(() =>
     window.localStorage.removeItem('ironjunction.keybindings'),
   );

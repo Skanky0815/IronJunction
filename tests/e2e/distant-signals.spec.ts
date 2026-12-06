@@ -78,7 +78,7 @@ test('map and inspector use the approved signals with shared picking anchors', a
 test('handbook replaces both distant signal figures with the shared geometry', async ({
   page,
 }) => {
-  await page.goto('/?kulisse=aus');
+  await page.goto('/spiel.html?testebene=testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

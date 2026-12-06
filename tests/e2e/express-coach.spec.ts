@@ -65,8 +65,7 @@ test('catalogue uses the shared Lab side renderer for all four corridor coaches'
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, 'testgleis');
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   await page.getByRole('tab', { name: 'Wagen · Person', exact: true }).click();
   await page

@@ -139,7 +139,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
 test('the handbook shows both new forms with both confirmed signal images', async ({
   page,
 }) => {
-  await page.goto('/?kulisse=aus');
+  await page.goto('/spiel.html?testebene=testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

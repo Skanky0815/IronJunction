@@ -6,14 +6,14 @@ import {
   openTestLevel,
   openOptions,
   point,
-  ready,
   selectVehicle,
 } from './helpers';
 
 async function start(page: Page) {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, 'testgleis');
 }
+
+const EMPTY = { x: 220, y: 40 };
 
 async function widths(page: Page) {
   return page.evaluate(() =>
@@ -34,7 +34,7 @@ test('the side bar disappears without a selection and the map takes its place (#
   await selectVehicle(page, T3, { follow: false });
   await expect(inspector).toBeVisible();
   const [, narrow] = await widths(page);
-  await point(page, 560, 350);
+  await point(page, EMPTY.x, EMPTY.y);
   await expect(inspector).toHaveCount(0);
   await expect
     .poll(async () => {
@@ -53,7 +53,7 @@ test('the side bar disappears without a selection and the map takes its place (#
       return area === canvas && area === narrow;
     })
     .toBe(true);
-  await point(page, 560, 350);
+  await point(page, EMPTY.x, EMPTY.y);
   await expect(inspector).toHaveCount(0);
   await page.keyboard.press('n');
   await expect(inspector).toBeVisible();
