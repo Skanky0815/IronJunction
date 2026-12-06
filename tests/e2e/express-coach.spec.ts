@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ready, loadScenario, selectVehicle, T3 } from './helpers';
+import { openTestLevel, ready, selectVehicle } from './helpers';
 test('express Lab retains models and saved positions while opening either side', async ({
   page,
 }) => {
@@ -89,8 +89,8 @@ test('regular corridor coaches stay selectable through camera rotation', async (
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await loadScenario(page, 'expressOnTrack');
-  await selectVehicle(page, T3, { follow: false });
+  await openTestLevel(page, 'd-zugwagen');
+  await selectVehicle(page, 'C4ü 43101');
   await expect(
     page.getByRole('button', { name: /02 C4ü 43101/ }),
   ).toBeVisible();

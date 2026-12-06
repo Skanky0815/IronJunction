@@ -27,9 +27,8 @@ test('map personnel follow movement conditions and survive camera rotation', asy
 test('passenger and baggage vehicles receive the leading shunter in a curve', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  for (const name of ['personnelCoach', 'personnelPw3'] as const) {
-    await loadScenario(page, name);
+  for (const level of ['personal-bogen-c3', 'personal-bogen-pw3']) {
+    await openTestLevel(page, level);
     await expect(page.getByTestId('world-map')).toHaveAttribute(
       'data-shunters',
       /c1:kauf-2:-?1/,
