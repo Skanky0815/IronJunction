@@ -17,7 +17,7 @@ export function smlAnchors(cab: boolean): Record<string, Vec3> {
           `shunter:${end}`,
           end > 0 && cab
             ? point(SML_CAB_START + 0.545, 0.9, 0.915)
-            : wagonStepAnchor(end, end * (half - 0.65)),
+            : wagonStepAnchor(end, end * (half - 0.65), end),
         ],
         ...[-1, 1].flatMap((side) => [
           [`buffer:${end}:${side}`, point(end * half, side * 0.875, 1.04)],

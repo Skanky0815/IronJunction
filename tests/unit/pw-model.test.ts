@@ -165,7 +165,7 @@ describe('Pw: Einstiegstritt und gemeinsame Modellteile', () => {
     (angle) => {
       const parts = placedPwParts(angle);
       for (const end of [-1, 1]) {
-        const part = end < 0 ? 'pw:door-rails:1' : 'pw:rear-shunter-step:-1';
+        const part = end < 0 ? 'pw:door-rails:-1' : 'pw:rear-shunter-step:1';
         const root = assemblyAnchor(parts, 'pw', 'shunter:' + end)!;
         const step = assemblyAnchor(
           parts,

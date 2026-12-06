@@ -16,7 +16,7 @@ export function ommkAnchors(v: OmmkVariant): Record<string, Vec3> {
           `shunter:${name}:right`,
           spec.cab && e > 0
             ? point(spec.end - 0.3, 1.3, OMMK.cabStep + OMMK.cabStepThickness)
-            : wagonStepAnchor(e, x),
+            : wagonStepAnchor(e, x, e),
         ],
         ...[-1, 1].flatMap((s) => [
           [`buffer:${name}:${s}`, point(x + e * 0.65, s * 0.875, 1.04)],

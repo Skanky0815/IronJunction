@@ -35,7 +35,7 @@ export function g10AttachmentAnchors(cab: boolean): G10AttachmentAnchors {
       1,
       cab ? WAGON_PLATFORM_STEP_INSET : undefined,
     ),
-    shunterRearRight: wagonStepAnchor(-1, wagonFrameEnd(-1, cab)),
+    shunterRearRight: wagonStepAnchor(-1, wagonFrameEnd(-1, cab), -1),
     ...(cab
       ? {
           shunterFrontLeft: wagonStepAnchor(

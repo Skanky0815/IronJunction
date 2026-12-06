@@ -47,7 +47,7 @@ export function endFittings(end: number, bilateralSteps = false, steps = true) {
   return [
     box(-0.075, -1.27, 0.9, 0.15, 2.54, 0.27, 0x363d31),
     ...[-1, 1].flatMap((side) => buffer(end, side)),
-    ...(steps ? (bilateralSteps ? [-1, 1] : [1]) : []).flatMap((side) =>
+    ...(steps ? (bilateralSteps ? [-1, 1] : [end]) : []).flatMap((side) =>
       wagonEndStep(
         end,
         side,

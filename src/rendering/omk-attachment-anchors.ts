@@ -21,7 +21,7 @@ export function omkAttachmentAnchors() {
     tailRearRight: point(-3.31, 1.19, 2.42),
     shunterFrontRight: point(3.8, 1.3, OMK_CAB_STEP),
     shunterFrontLeft: point(3.8, -1.3, OMK_CAB_STEP),
-    shunterRearRight: wagonStepAnchor(-1, OMK.frameStart),
+    shunterRearRight: wagonStepAnchor(-1, OMK.frameStart, -1),
   };
 }
 export function omkLampSockets() {

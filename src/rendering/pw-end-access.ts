@@ -60,7 +60,7 @@ function endBoard(end: number) {
     ),
   ];
 }
-export function pwShunterAnchor(end: number, side = -end) {
+export function pwShunterAnchor(end: number, side = end) {
   return end > 0
     ? pwRearShunterAnchor(side)
     : point(PW_ENTRY.x + PW_ENTRY.width / 2, side * 1.48, 0.72);
