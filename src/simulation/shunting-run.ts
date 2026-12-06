@@ -121,12 +121,26 @@ function finishStep(s: GameState, o: ShuntingOrder) {
   reportDone(s, o);
 }
 
+const finalGoal = (o: ShuntingOrder) =>
+  o.steps.findLast((step) => step.kind === 'drive')?.label;
+
 function reportDone(s: GameState, o: ShuntingOrder) {
   const c = locomotiveConsist(s, o.locomotiveId);
-  const goal = o.steps.findLast((step) => step.kind === 'drive')?.label;
+  const goal = finalGoal(o);
   const message = `Rangierauftrag erledigt${goal ? ` (Ziel: ${goal})` : ''}, warte auf Anweisungen.`;
   if (!c) return emit(s, message, 'success');
   radio(s, driverCall(s, c), message, 'success');
+}
+
+function reportStart(s: GameState, o: ShuntingOrder, c: Consist) {
+  if (o.reported) return;
+  o.reported = true;
+  const goal = finalGoal(o);
+  radio(
+    s,
+    driverCall(s, c),
+    `Beginne mit dem Rangierauftrag, ${o.steps.length} Schritte${goal ? `, Ziel: ${goal}` : ''}.`,
+  );
 }
 
 function interrupt(o: ShuntingOrder) {
@@ -144,6 +158,7 @@ function runOrder(s: GameState, o: ShuntingOrder) {
     const error = begin(s, c, step);
     o.reason = error ?? '';
     o.started = !error;
+    if (o.started) reportStart(s, o, c);
     return;
   }
   const state = check(s, c, step);

@@ -124,6 +124,34 @@ describe('Rangieraufträge als Kette', () => {
     expect(order(s).current).toBe(1);
   });
 
+  it('meldet den tatsächlichen Beginn eines Rangierauftrags genau einmal per Funk', () => {
+    const starts = (s: GameState) =>
+      s.events.filter((e) =>
+        e.message.startsWith('Beginne mit dem Rangierauftrag'),
+      );
+    const s = planned();
+    run(s, () => false, 400);
+    expect(starts(s)).toHaveLength(0);
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => s.consists[0].speed > 3);
+    expect(starts(s)).toHaveLength(1);
+    expect(starts(s)[0]).toMatchObject({
+      message: 'Beginne mit dem Rangierauftrag, 4 Schritte, Ziel: Gleis 4.',
+      radio: {
+        role: 'driver',
+        targets: [{ kind: 'vehicle', id: 'lok-01' }],
+      },
+    });
+    applyCommand(s, { type: 'pauseShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => s.consists[0].speed === 0, 4000);
+    const copy = validateSave(structuredClone(s));
+    for (const game of [s, copy]) {
+      applyCommand(game, { type: 'startShunting', locomotiveId: 'lok-01' });
+      run(game, (g) => order(g).current >= 2);
+      expect(starts(game)).toHaveLength(1);
+    }
+  });
+
   it('cancels, refuses foreign or broken plans and rejects tampered saves', () => {
     const s = planned();
     applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });

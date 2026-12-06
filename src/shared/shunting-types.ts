@@ -9,6 +9,7 @@ export type ShuntingOrder = {
   steps: ShuntStep[];
   current: number;
   started: boolean;
+  reported: boolean;
   status: ShuntingStatus;
   reason: string;
 };

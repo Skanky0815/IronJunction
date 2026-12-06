@@ -59,9 +59,10 @@ function RadioSenders() {
   return (
     <ul>
       <li>
-        <b>Lokführer</b> melden den Halt vor einem Signal und einen erledigten
-        Rangierauftrag mit dem letzten Fahrziel. Dann wartet die Lok auf dich:
-        Fahrstraße stellen oder einen neuen Fahrauftrag geben.
+        <b>Lokführer</b> melden den Beginn eines Rangierauftrags, den Halt vor
+        einem Signal und den erledigten Auftrag mit dem letzten Fahrziel. Nach
+        Halt oder Abschluss wartet die Lok auf dich: Fahrstraße stellen oder
+        einen neuen Fahrauftrag geben.
       </li>
       <li>
         <b>Fahrdienstleiter</b> in Lindenau und Westhafen kündigen Züge mit der

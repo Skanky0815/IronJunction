@@ -8,6 +8,7 @@ const template = {
   locomotiveId: '',
   current: 0,
   started: false,
+  reported: false,
   status: '',
   reason: '',
 };

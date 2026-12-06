@@ -85,6 +85,7 @@ export function planShunting(
     steps: steps.map(stepCopy),
     current: 0,
     started: false,
+    reported: false,
     status: 'ready',
     reason: '',
   };
