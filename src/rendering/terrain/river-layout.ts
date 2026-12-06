@@ -32,7 +32,7 @@ function bezier(c: number[], t: number): Point {
 function densePoints(curves: number[][]) {
   const points: Point[] = [];
   curves.forEach((c, k) => {
-    for (let i = k ? 1 : 0; i <= 400; i++) points.push(bezier(c, i / 400));
+    for (let i = k ? 1 : 0; i <= 2000; i++) points.push(bezier(c, i / 2000));
   });
   return points;
 }

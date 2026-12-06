@@ -45,9 +45,21 @@ function runPoles(n: Network, run: (typeof RUNS)[number]): TelegraphPole[] {
   return poles;
 }
 
+function continuation(n: Network, run: (typeof RUNS)[number], after: number) {
+  const length = n.edges[run.edge]?.geometry.length ?? 0,
+    last =
+      run.from +
+      Math.floor((length - run.trim - run.from) / TELEGRAPH.spacing) *
+        TELEGRAPH.spacing;
+  return { ...RUNS[after], from: last + TELEGRAPH.spacing - length };
+}
+
 export function telegraphLines(n: Network): TelegraphPole[][] {
   const west = runPoles(n, RUNS[0]),
-    east = [...runPoles(n, RUNS[1]), ...runPoles(n, RUNS[2])];
+    east = [
+      ...runPoles(n, RUNS[1]),
+      ...runPoles(n, continuation(n, RUNS[1], 2)),
+    ];
   return [west, east].filter((line) => line.length > 1);
 }
 
