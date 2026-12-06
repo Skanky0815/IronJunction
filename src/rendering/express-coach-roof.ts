@@ -1,3 +1,4 @@
+import { solidPanel } from './profile-solids';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressPart, expressColor } from './express-coach-spec';
@@ -62,16 +63,18 @@ function shell(upper: boolean) {
 }
 function clerestory(variant: ExpressVariant, side: number) {
   return [
-    ...expressRoofStations.slice(1).map((b, i) => {
+    ...expressRoofStations.slice(1).flatMap((b, i) => {
       const a = expressRoofStations[i],
         y = side * 0.58;
-      return surface(
-        [
-          point(a, y, expressRoofZ(a, y)),
-          point(b, y, expressRoofZ(b, y)),
-          point(b, y, expressClerestoryZ(b, y) - 0.012),
-          point(a, y, expressClerestoryZ(a, y) - 0.012),
-        ],
+      const points = [
+        point(a, y, expressRoofZ(a, y)),
+        point(b, y, expressRoofZ(b, y)),
+        point(b, y, clerestoryWallTop(b, y)),
+        point(a, y, clerestoryWallTop(a, y)),
+      ];
+      return solidPanel(
+        side > 0 ? points.toReversed() : points,
+        point(0, -side * 0.045, 0),
         expressColor(variant, (a + b) / 2),
         'coachPaint',
       );
@@ -151,3 +154,6 @@ function fascia(variant: ExpressVariant, side: number) {
     );
   });
 }
+
+const clerestoryWallTop = (x: number, y: number) =>
+  Math.max(expressRoofZ(x, y) + 0.004, expressClerestoryZ(x, y) - 0.012);

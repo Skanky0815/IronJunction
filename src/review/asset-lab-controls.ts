@@ -1,3 +1,4 @@
+import { pw4Setup, pw4Zoom } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom } from './asset-lab-ommk';
 import {
   attachStationWaitingControls,
@@ -166,6 +167,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (pw4Setup()) return pw4Zoom();
   if (ommkSetup()) return ommkZoom();
   return overheadSetup()
     ? overheadZoom()

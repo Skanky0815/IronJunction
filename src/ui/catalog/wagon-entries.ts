@@ -14,6 +14,8 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
+  if (c.key === 'pw4') return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (['b4u', 'bc4u', 'c4u'].includes(c.key)) return 'Beschaffbar';
   if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwpost')
@@ -33,9 +35,16 @@ function gameUse(c: WagonClass) {
 
 function templateFacts(c: WagonClass): Fact[] {
   return [
-    ...(c.pattern ? [['Baumuster', c.pattern] as Fact] : []),
+    ...(c.pattern
+      ? [['Baumuster', mark(c.pattern, 'Baumuster', c.assumed)] as Fact]
+      : []),
     ...(c.bogieBase
-      ? [['Drehzapfenabstand', `${de(c.bogieBase, 2)} m`] as Fact]
+      ? [
+          [
+            'Drehzapfenabstand',
+            mark(`${de(c.bogieBase, 2)} m`, 'Drehzapfenabstand', c.assumed),
+          ] as Fact,
+        ]
       : []),
     ...(c.axleBase
       ? [

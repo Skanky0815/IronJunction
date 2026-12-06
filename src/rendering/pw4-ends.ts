@@ -1,0 +1,156 @@
+import { solidPanel } from './profile-solids';
+import type { Vec3 } from './modular/assembly';
+import { pw4Eave } from './pw4-roof-profile';
+import { point } from './modular/assembly';
+import { box, tube } from './platform-primitives';
+import {
+  expressEndLadders,
+  gangwayRoofStep,
+} from './express-coach-end-ladders';
+import { EXPRESS } from './express-coach-spec';
+import { pw4WindowBay } from './pw4-windows';
+import { PW4 as P, pw4Part, type Pw4Variant } from './pw4-spec';
+export function pw4Ends(variant: Pw4Variant) {
+  return [-1, 1].flatMap((e) => [
+    endWall(e, variant),
+    ...[-1, 1].map((s) => entrance(e, s)),
+    pw4Part(
+      'end-fittings:' + e,
+      [
+        ...expressEndLadders(e, -1),
+        ...expressEndLadders(e, 1),
+        ...gangwayRoofStep(e),
+      ],
+      point(e * (P.end - EXPRESS.bodyEnd - 0.12)),
+    ),
+  ]);
+}
+function entrance(e: number, s: number) {
+  const a = e > 0 ? P.taperEnd : -P.end,
+    b = e > 0 ? P.end : -P.taperEnd;
+  const shapes = pw4WindowBay(a, b, s, (a + b) / 2, 0.42, false);
+  return pw4Part(`entry:${e}:${s}`, [
+    ...entryShapes(shapes, a, b, s),
+    ...entryTaper(e, s),
+    ...entryFittings(e, s),
+  ]);
+}
+function endDoor(e: number, v: Pw4Variant) {
+  return v === 'gangway'
+    ? [
+        box(e * (P.end + 0.055) - 0.02, -0.46, 1.32, 0.04, 0.92, 1.96, P.trim),
+        box(e * (P.end + 0.08) - 0.015, -0.31, 2.25, 0.03, 0.62, 0.78, P.glass),
+      ]
+    : [
+        box(
+          e * (P.end + 0.055) - 0.018,
+          -0.46,
+          1.34,
+          0.036,
+          0.92,
+          1.88,
+          P.paint,
+          'coachPaint',
+        ),
+        ...[1.65, 2.05].map((z) =>
+          tube(
+            point(e * (P.end + 0.11), -0.72, z),
+            point(e * (P.end + 0.11), 0.72, z),
+            0.021,
+            P.black,
+          ),
+        ),
+        box(e * (P.end + 0.22) - 0.13, -0.7, 1.33, 0.26, 1.4, 0.045, P.black),
+      ];
+}
+
+function endWall(e: number, variant: Pw4Variant) {
+  return pw4Part('end-wall:' + e, [
+    box(
+      e * P.end - 0.045,
+      -P.endHalfWidth,
+      P.floor,
+      0.09,
+      P.endHalfWidth * 2,
+      pw4Eave() - P.floor,
+      P.paint,
+      'coachPaint',
+    ),
+    ...endDoor(e, variant),
+  ]);
+}
+
+function entryTaper(e: number, s: number) {
+  return sidePanel(
+    [
+      point(e * P.taperStart, s * 1.445, P.floor),
+      point(e * P.taperEnd, s * (P.endHalfWidth + 0.045), P.floor),
+      point(e * P.taperEnd, s * (P.endHalfWidth + 0.045), pw4Eave()),
+      point(e * P.taperStart, s * 1.445, P.eaves),
+    ],
+    s,
+  );
+}
+
+function entryFittings(e: number, s: number) {
+  return [
+    ...[0.65, 0.94].map((z) =>
+      box(e * 8.15 - 0.44, s * 1.1 - 0.16, z, 0.88, 0.32, 0.055, P.black),
+    ),
+    ...[-0.3, 0.3].map((dx) =>
+      tube(
+        point(e * 8.15 + dx, s * 0.91, 1.3),
+        point(e * 8.15 + dx, s * 1.12, 0.68),
+        0.022,
+        P.black,
+      ),
+    ),
+    tube(
+      point(e * 7.95, s * 1.02, 1.54),
+      point(e * 7.95, s * 1.02, 2.25),
+      0.021,
+      P.black,
+    ),
+    box(e * 8.15, s * 1.0 - 0.02, 1.98, 0.12, 0.04, 0.025, 0xb9a367),
+  ];
+}
+
+function entryShapes(
+  shapes: ReturnType<typeof pw4WindowBay>,
+  a: number,
+  b: number,
+  s: number,
+) {
+  const shift = P.halfWidth - P.endHalfWidth;
+  return [
+    ...shapes
+      .filter((shape) => shape.kind !== 'box' || shape.from.z !== 3.08)
+      .map((shape) =>
+        shape.kind === 'box'
+          ? { ...shape, from: { ...shape.from, y: shape.from.y - s * shift } }
+          : shape,
+      ),
+    ...sidePanel(
+      [
+        point(a, s * (P.endHalfWidth + 0.045), 3.08),
+        point(b, s * (P.endHalfWidth + 0.045), 3.08),
+        point(b, s * (P.endHalfWidth + 0.045), pw4Eave()),
+        point(a, s * (P.endHalfWidth + 0.045), pw4Eave()),
+      ],
+      s,
+    ),
+  ];
+}
+
+function sidePanel(points: Vec3[], side: number) {
+  const a = points[0],
+    b = points[1],
+    c = points[2];
+  const normal = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+  return solidPanel(
+    normal * side > 0 ? points : points.toReversed(),
+    point(0, -side * 0.06, 0),
+    P.paint,
+    'coachPaint',
+  );
+}

@@ -1,5 +1,10 @@
 export const COACH_FAMILIES = [
   {
+    id: 'baggage-four-axle',
+    title: 'Vierachsige Gepäckwagen',
+    keys: ['pw4u', 'pw4'],
+  },
+  {
     id: 'corridor-four-axle',
     title: 'Vierachsige Durchgangswagen',
     keys: ['ab4u', 'b4u', 'bc4u', 'c4u'],

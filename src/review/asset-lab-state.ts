@@ -1,3 +1,4 @@
+import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail, p8Comparisons } from './asset-lab-p8';
 import {
@@ -166,6 +167,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   (p8Setup()
     ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
@@ -212,6 +214,7 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (pw4Setup()) return pw4Defaults();
   if (ommkSetup()) return ommkDefaults();
   if (p8Setup()) return p8Defaults();
   if (workerHouseSetup()) return workerHouseDefaults();

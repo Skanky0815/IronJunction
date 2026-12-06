@@ -106,8 +106,8 @@ export function PassengerSection() {
       <ul>
         <PassengerTrainItem />
         <li>
-          Der Schnellzug fährt mit P 8, Gepäckwagen, fünf Durchgangswagen der
-          ersten bis dritten Klasse und Gepäck-/Postwagen ohne Halt durch. Der
+          Der Schnellzug fährt mit P 8, Pw4ü, fünf Durchgangswagen der ersten
+          bis dritten Klasse und Gepäck-/Postwagen ohne Halt durch. Der
           Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
           direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
           Naht ein Schnellzug, wartet der Güterzug auf einem freien Gleis 3–5

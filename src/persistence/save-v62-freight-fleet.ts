@@ -1,3 +1,4 @@
+import { savedExpressBaggage } from './save-v62-express-fleet';
 import type { GameState, ThroughServiceId, Vehicle } from '../shared/types';
 import { throughFleet } from '../simulation/through-fleet';
 import { standardVariant } from '../simulation/vehicle-variants';
@@ -47,6 +48,7 @@ function withLegacyGroup(
 
 export function savedThroughFleet(s: GameState, service: ThroughServiceId) {
   const current = throughFleet(service);
+  if (service === 'express') return savedExpressBaggage(s, current);
   return service === 'goods'
     ? withLegacyGroup(s, current, legacyDgSlots.map(legacyDgWagon))
     : current;

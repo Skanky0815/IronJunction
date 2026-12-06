@@ -1,3 +1,4 @@
+import { pw4Setup } from './asset-lab-pw4';
 import { ommkSetup, ommkCaption } from './asset-lab-ommk';
 import { drawLabVehicle } from './asset-lab-draw-vehicles';
 import { drawModularAnchors } from './asset-lab-modular-anchors';
@@ -109,7 +110,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   view.marks.addChild(marker);
   if (a.id === state.selected)
     g.circle(0, 0, 0.42).stroke({ color: 0xb18a3d, width: 0.07 });
-  if (!state.anchors && !omkSetup() && !ommkSetup()) return;
+  if (!state.anchors && !omkSetup() && !ommkSetup() && !pw4Setup()) return;
   if (state.anchors) drawModularAnchors(view, a, state);
   if (state.anchors) markTurnoutAnchors(marker, a);
   g.moveTo(-0.2, 0)

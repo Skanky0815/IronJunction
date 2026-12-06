@@ -68,6 +68,8 @@ describe('Kassenbuch', () => {
     ['c3', '18.700 M', 18700],
     ['d3', '18.700 M', 18700],
     ['pw3', '15.800 M', 15800],
+    ['pw4u', '35.800 M', 35800],
+    ['pw4', '35.800 M', 35800],
     ['pwpost', '17.400 M', 17400],
     ['pw', '11.900 M', 11900],
     ['cc', '37.400 M', 37400],
@@ -91,7 +93,7 @@ describe('Kassenbuch', () => {
       const table = screen.getByRole('table', {
         name: 'Personen- und Gepäckwagen',
       });
-      expect(within(table).getAllByRole('row')).toHaveLength(7);
+      expect(within(table).getAllByRole('row')).toHaveLength(8);
       const c = wagonClasses.find((c) => c.key === key)!;
       if (c.shape === 'compartment') {
         const family = c.axles === 4 ? 'Vierachsige' : 'Dreiachsige';
@@ -102,6 +104,13 @@ describe('Kassenbuch', () => {
           { target: { value: c.model } },
         );
       }
+      if (['pw4u', 'pw4'].includes(c.key))
+        fireEvent.change(
+          within(table).getByRole('combobox', {
+            name: 'Bauart für Vierachsige Gepäckwagen',
+          }),
+          { target: { value: c.model } },
+        );
       if (c.shape === 'corridor')
         fireEvent.change(
           within(table).getByRole('combobox', {

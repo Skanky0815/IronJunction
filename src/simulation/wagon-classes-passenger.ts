@@ -1,3 +1,4 @@
+import { pw4Wagons } from './wagon-classes-pw4';
 import { corridorWagons } from './wagon-classes-corridor';
 import { COACH_TEMPLATES } from '../shared/coach-templates';
 import type { WagonClass } from './wagon-classes';
@@ -133,6 +134,7 @@ export const passengerWagons: WagonClass[] = [
     assumed: ['Eigengewicht'],
   }),
   ...corridorWagons,
+  ...pw4Wagons,
   coach({
     key: 'pw3',
     shape: 'van',

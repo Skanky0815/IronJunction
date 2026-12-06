@@ -13,8 +13,15 @@ export function expressGangway(
   connection?: GangwayConnection,
   variant: ExpressVariant = 'c4u',
 ) {
+  return gangwayAt(end, bodyEnd(variant), connection);
+}
+export function gangwayAt(
+  end: number,
+  bodyEnd: number,
+  connection?: GangwayConnection,
+) {
   const rings = Array.from({ length: 9 }, (_, i) =>
-    ring(end, i, connection, variant),
+    ring(end, i, connection, bodyEnd),
   );
   return [
     ...rings
@@ -28,19 +35,19 @@ export function expressGangway(
         ),
       ),
     ...(connection
-      ? bridge(end, connection, variant)
-      : closedBridge(end, variant)),
+      ? bridge(end, connection, bodyEnd)
+      : closedBridge(end, bodyEnd)),
   ];
 }
 function ring(
   end: number,
   i: number,
   connection: GangwayConnection | undefined,
-  variant: ExpressVariant,
+  bodyEnd: number,
 ) {
   const t = i / 8,
-    start = end * (bodyEnd(variant) + 0.03);
-  const seam = connection?.seam ?? point(end * (bodyEnd(variant) + 0.43));
+    start = end * (bodyEnd + 0.03);
+  const seam = connection?.seam ?? point(end * (bodyEnd + 0.43));
   const angle = (connection?.angle ?? 0) * t;
   const x = start + (seam.x - start) * t,
     y = seam.y * t;
@@ -54,12 +61,8 @@ function ring(
     point(x - Math.sin(angle) * side, y + Math.cos(angle) * side, z),
   );
 }
-function bridge(
-  end: number,
-  connection: GangwayConnection,
-  variant: ExpressVariant,
-) {
-  const start = end * (bodyEnd(variant) + 0.03),
+function bridge(end: number, connection: GangwayConnection, bodyEnd: number) {
+  const start = end * (bodyEnd + 0.03),
     { seam, angle } = connection;
   const a = point(start, -0.54, 1.345),
     b = point(start, 0.54, 1.345);
@@ -127,10 +130,10 @@ function localConnection(
 const bodyEnd = (variant: ExpressVariant) =>
   E.bodyEnd + (expressLength(variant) - E.length) / 2;
 
-function closedBridge(end: number, variant: ExpressVariant) {
+function closedBridge(end: number, bodyEnd: number) {
   return [
     box(
-      end * (bodyEnd(variant) + 0.1) - 0.02,
+      end * (bodyEnd + 0.1) - 0.02,
       -0.54,
       E.floor + 0.04,
       0.04,

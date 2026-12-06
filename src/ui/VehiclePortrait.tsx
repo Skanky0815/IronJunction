@@ -1,3 +1,4 @@
+import { Pw4Portrait } from './Pw4Portrait';
 import { OmmkPortrait } from './OmmkPortrait';
 import { P8Portrait } from './P8Portrait';
 import { ExpressPortrait } from './ExpressPortrait';
@@ -73,6 +74,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   cc: (v) => <CcPortrait vehicle={v} />,
   t11: () => <T11Portrait />,
   t3: () => <T3Portrait />,
+  pw4: (v) => <Pw4Portrait vehicle={v} />,
   pw3: (v) => <Pw3Portrait load={v.load} />,
   'compartment-coach': (v) => <CompartmentCoachPortrait vehicle={v} />,
   ommk: (v) => <OmmkPortrait vehicle={v} />,

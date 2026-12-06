@@ -31,6 +31,8 @@ const PERSON_OFFERS = [
   'c3',
   'd3',
   'pw3',
+  'pw4u',
+  'pw4',
   'pw',
   'pwpost',
   'cc',

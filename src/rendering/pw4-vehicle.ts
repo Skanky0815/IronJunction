@@ -1,0 +1,12 @@
+import type { Vehicle } from '../shared/types';
+import { PW4_TEMPLATES } from '../shared/pw4-templates';
+import type { Pw4Variant } from './pw4-spec';
+export function pw4VehicleVariant(
+  v: Pick<Vehicle, 'model'>,
+): Pw4Variant | undefined {
+  return Object.values(PW4_TEMPLATES).find(
+    (s) => v.model === `${s.mark} · ${s.name}`,
+  )?.variant;
+}
+export const isPw4Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
+  v.kind === 'coach' && pw4VehicleVariant(v) !== undefined;

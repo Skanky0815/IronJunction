@@ -1,3 +1,4 @@
+import { PW4_ENTRY } from './pw4-catalog';
 import { placedOmmkParts } from './ommk-model';
 import {
   ommkVehicleVariant,
@@ -114,6 +115,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: poseHit(containsPw),
   },
+  pw4: PW4_ENTRY,
   pw3: {
     parts: () => placedPw3Parts(),
     anchors: MODULAR_ANCHORS,

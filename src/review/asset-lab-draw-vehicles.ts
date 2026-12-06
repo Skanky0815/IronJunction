@@ -1,3 +1,4 @@
+import { drawLabPw4 } from './asset-lab-pw4-drawing';
 import { drawLabOmmk } from './asset-lab-ommk-drawing';
 import { drawLabP8 } from './asset-lab-p8';
 import { drawLabExpress } from './asset-lab-express';
@@ -34,6 +35,7 @@ const DRAW: Record<
   pw3: drawLabPw3,
   coach: drawLabCompartmentCoach,
   omk: drawLabOmk,
+  pw4: drawLabPw4,
   ommk: drawLabOmmk,
   g10: drawLabG10,
 };

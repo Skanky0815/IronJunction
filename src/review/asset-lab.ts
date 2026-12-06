@@ -1,3 +1,4 @@
+import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
 import { p8Setup, p8Zoom, describeP8 } from './asset-lab-p8';
 import {
@@ -123,6 +124,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
+  if (pw4Setup()) return pw4Zoom();
   if (ommkSetup()) return ommkZoom();
   if (workerHouseSetup()) return workerHouseZoom();
   if (expressSetup()) return expressZoom();
@@ -165,7 +167,12 @@ function infrastructureZoom() {
             : 24;
 }
 function initialSnap() {
-  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
+  if (
+    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup].some((setup) =>
+      setup(),
+    )
+  )
+    return false;
   return ![
     expressSetup,
     pwPostSetup,
@@ -263,35 +270,39 @@ function initialPreviews() {
   return mainSignalsSetup() ? mainSignalPreviews() : {};
 }
 
+const GRID_FREE_SETUPS = [
+  workerHouseSetup,
+  expressSetup,
+  ommkSetup,
+  pw4Setup,
+  pwPostSetup,
+  pwSetup,
+  personnelSetup,
+  p8Setup,
+  g81Setup,
+  t11Setup,
+  junctionSetup,
+  track3dSetup,
+  t3Setup,
+  pw3Setup,
+  omkSetup,
+  g10Setup,
+  groundSetup,
+  bannerSetup,
+  boardsSetup,
+  signalsSetup,
+  mainSignalsSetup,
+  treeStudySetup,
+  distantSignalsSetup,
+  switchLanternSetup,
+  blockPostSetup,
+  signalBoxSetup,
+  sawmillSetup,
+  quarrySetup,
+  overheadSetup,
+];
 function initialGrid() {
-  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
-  return (
-    !pwPostSetup() &&
-    !pwSetup() &&
-    !personnelSetup() &&
-    !p8Setup() &&
-    !g81Setup() &&
-    !t11Setup() &&
-    !junctionSetup() &&
-    !track3dSetup() &&
-    !t3Setup() &&
-    !pw3Setup() &&
-    !omkSetup() &&
-    !g10Setup() &&
-    !groundSetup() &&
-    !bannerSetup() &&
-    !boardsSetup() &&
-    !signalsSetup() &&
-    !mainSignalsSetup() &&
-    !treeStudySetup() &&
-    !distantSignalsSetup() &&
-    !switchLanternSetup() &&
-    !blockPostSetup() &&
-    !signalBoxSetup() &&
-    !sawmillSetup() &&
-    !quarrySetup() &&
-    !overheadSetup()
-  );
+  return !GRID_FREE_SETUPS.some((setup) => setup());
 }
 
 function turnoutZoom() {
@@ -307,7 +318,12 @@ function turnoutZoom() {
 }
 
 function initialAnchors() {
-  if (workerHouseSetup() || expressSetup() || ommkSetup()) return false;
+  if (
+    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup].some((setup) =>
+      setup(),
+    )
+  )
+    return false;
   return (
     !pwPostSetup() &&
     !pwSetup() &&
@@ -320,6 +336,7 @@ function initialAnchors() {
     !compartmentCoachSetup() &&
     !omkSetup() &&
     !ommkSetup() &&
+    !pw4Setup() &&
     !groundSetup() &&
     !bannerSetup() &&
     !boardsSetup()
@@ -327,6 +344,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describePw4();
   describeOmmk();
   describeWorkerHouses();
   describeExpress();

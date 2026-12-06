@@ -1,6 +1,7 @@
+import { profileRibbon, profileEndFittings } from './profile-solids';
+import { expressEndProgress } from './express-coach-roof-profile';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
-import { endFittings } from './goods-wagon-frame';
 import { EXPRESS as E, expressPart } from './express-coach-spec';
 export function expressFrame() {
   return [
@@ -8,15 +9,7 @@ export function expressFrame() {
     expressPart(
       'frame',
       [-1, 1].flatMap((side) => [
-        box(
-          -E.frameEnd,
-          side * 1.33 - 0.065,
-          1.03,
-          E.frameEnd * 2,
-          0.13,
-          0.24,
-          E.black,
-        ),
+        ...frameBeam(side),
         ...[-1, 1].flatMap((end) => steps(end, side)),
         ...truss(side),
       ]),
@@ -25,7 +18,7 @@ export function expressFrame() {
     ...[-1, 1].map((end) =>
       expressPart(
         `buffer-beam:${end}`,
-        endFittings(end, false, false),
+        profileEndFittings(end, E.entranceHalfWidth + 0.14),
         point(end * E.frameEnd),
       ),
     ),
@@ -76,7 +69,35 @@ function gasTanks() {
 }
 
 function floor() {
-  return expressPart('floor', [
-    box(-E.bodyEnd, -1.4, 1.22, E.bodyEnd * 2, 2.8, 0.08, E.black),
-  ]);
+  return expressPart(
+    'floor',
+    profileRibbon(
+      stations(E.bodyEnd),
+      (x) => -bodyHalf(x) + 0.05,
+      (x) => bodyHalf(x) - 0.05,
+      1.3,
+      0.08,
+      E.black,
+    ),
+  );
+}
+const bodyHalf = (x: number) =>
+  E.halfWidth - (E.halfWidth - E.entranceHalfWidth) * expressEndProgress(x);
+const stations = (end: number) => [
+  -end,
+  -8.48,
+  -E.doorBayStart,
+  E.doorBayStart,
+  8.48,
+  end,
+];
+function frameBeam(side: number) {
+  return profileRibbon(
+    stations(E.frameEnd),
+    (x) => side * (bodyHalf(x) - 0.12) - 0.065,
+    (x) => side * (bodyHalf(x) - 0.12) + 0.065,
+    1.27,
+    0.24,
+    E.black,
+  );
 }

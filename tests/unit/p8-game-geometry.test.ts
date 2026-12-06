@@ -27,7 +27,7 @@ describe('P8 im Spiel', () => {
     expect(vehicles[0].model).toBe('Preußische P 8');
     expect(vehicles).toHaveLength(8);
     expect(vehicles.slice(1).map((v) => v.model.split(' · ')[0])).toEqual([
-      'Pw3',
+      'Pw4ü',
       'C4ü',
       'BC4ü',
       'AB4ü',

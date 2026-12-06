@@ -1,3 +1,4 @@
+import { isPw4Vehicle } from './pw4-vehicle';
 import { isOmmkVehicle } from './ommk-vehicle';
 import type { Vehicle } from '../shared/types';
 import { isExpressVehicle } from './express-coach-vehicle';
@@ -30,6 +31,7 @@ export const VEHICLE_KINDS = [
   ['pwpost', isPwPostVehicle],
   ['pw', isPwVehicle],
   ['pw3', isPw3Vehicle],
+  ['pw4', isPw4Vehicle],
   ['compartment-coach', isCompartmentCoach],
 ] as const satisfies readonly (readonly [string, (v: Kind) => boolean])[];
 
