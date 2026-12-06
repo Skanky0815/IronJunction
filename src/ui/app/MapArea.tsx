@@ -19,6 +19,10 @@ function mapHandlers(ctx: AppCtx) {
       nav.setMode('select');
     },
     onPick: (pick: MapPick) => nav.picker?.pick(pick),
+    onLoaded: () => {
+      ctx.ui.panels.openStartHandbook();
+      ctx.ui.panels.mapLoaded(ctx.state.paused);
+    },
   };
 }
 
@@ -42,7 +46,6 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}
-      onLoaded={panels.openStartHandbook}
       onFollow={panels.setFollowing}
       {...mapHandlers(ctx)}
       consistId={ctx.sel.consist?.id}

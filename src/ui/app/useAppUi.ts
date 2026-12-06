@@ -1,6 +1,7 @@
 import type { MapPick } from '../../rendering/world-view-types';
 import { useRef, useState } from 'react';
 import { handbookOnStart } from './handbook-start';
+import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
 import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
@@ -113,7 +114,18 @@ function usePanels() {
     setLogOpen,
     ...useDialogs(),
     ...useRadioPanel(),
+    ...usePauseHint(),
   };
+}
+
+function usePauseHint() {
+  const [pauseHint, setPauseHint] = useState<PauseReason | null>(null),
+    [mapReady, setMapReady] = useState(false);
+  const mapLoaded = (paused: boolean) => {
+    if (!mapReady && paused) setPauseHint('start');
+    setMapReady(true);
+  };
+  return { pauseHint, setPauseHint, mapReady, mapLoaded };
 }
 
 function useRadioPanel() {

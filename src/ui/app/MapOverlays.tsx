@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { RadioToasts } from '../radio/RadioToasts';
+import { PauseHint } from './PauseHint';
 
 function MapBadge({ ctx }: { ctx: AppCtx }) {
   const { state } = ctx;
@@ -185,6 +186,7 @@ export function MapOverlays({ ctx }: { ctx: AppCtx }) {
     <>
       <MapBadge ctx={ctx} />
       <RadioToasts ctx={ctx} />
+      <PauseHint ctx={ctx} />
       <FollowControl ctx={ctx} />
       <MapLegend />
       <ZoomControls ctx={ctx} />

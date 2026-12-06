@@ -95,8 +95,10 @@ export function SaveSection() {
       <ul>
         <li>
           Pause und Tempo 1×–8× stehen oben rechts. Ein neues Spiel startet
-          pausiert. Alle Abläufe rechnen in Betriebszeit, in der Pause steht
-          alles still.
+          pausiert. Solange pausiert ist, zeigt ein Hinweis auf der Karte, wie
+          es weitergeht. Wechselst du den Tab oder öffnest die Optionen, hält
+          das Spiel ebenfalls an und läuft erst nach ▶ weiter. Alle Abläufe
+          rechnen in Betriebszeit, in der Pause steht alles still.
         </li>
         <li>
           Unter <b>Optionen</b> speicherst und lädst du den Spielstand im
