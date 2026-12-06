@@ -40,11 +40,41 @@ function delayMinutes(entry: TimetableEntry, now: number) {
   return Math.floor(delay / 60);
 }
 
-function lage(entry: TimetableEntry, now: number, waiting?: WaitingTrain) {
-  if (waiting?.preferred) return 'vorgelassen';
+function lageText(late: number, waiting?: WaitingTrain) {
+  if (waiting) return late ? `wartet · +${late} Min.` : 'wartet';
+  return late ? `+${late} Min.` : 'pünktlich';
+}
+
+function Lage({
+  entry,
+  now,
+  waiting,
+}: {
+  entry: TimetableEntry;
+  now: number;
+  waiting?: WaitingTrain;
+}) {
+  if (waiting?.preferred) return <td>vorgelassen</td>;
   const late = delayMinutes(entry, now);
-  if (waiting) return late ? `wartet · +${late} min` : 'wartet';
-  return late ? `+${late} min` : 'pünktlich';
+  return (
+    <td className={late ? 'late' : undefined}>{lageText(late, waiting)}</td>
+  );
+}
+
+function ActualCell({
+  at,
+  delay,
+}: {
+  at: number | null;
+  delay: number | null;
+}) {
+  const late = at === null ? 0 : Math.floor((delay ?? 0) / 60);
+  if (!late) return <td>{time(at)}</td>;
+  return (
+    <td className="late">
+      {time(at)} <small>+{late} Min.</small>
+    </td>
+  );
 }
 
 export function Stamp({ at }: { at: number | null }) {
@@ -130,10 +160,13 @@ export function EntryRow(props: EntryProps) {
       <th scope="row">{entry.number}</th>
       <CategoryCell category={entry.category} />
       <td>{time(entry.plannedArrival)}</td>
-      <td>{time(entry.arrival)}</td>
+      <ActualCell at={entry.arrival} delay={arrivalDelay(entry, state.time)} />
       <td>{time(entry.plannedDeparture)}</td>
-      <td>{time(entry.departure)}</td>
-      <td>{lage(entry, state.time, waiting)}</td>
+      <ActualCell
+        at={entry.departure}
+        delay={departureDelay(entry, state.time)}
+      />
+      <Lage entry={entry} now={state.time} waiting={waiting} />
       <td>
         {canPrecede ? (
           <PrecedeButton waiting={waiting} command={command} />

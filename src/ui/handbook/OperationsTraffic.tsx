@@ -11,8 +11,8 @@ export function TimetableSection() {
           Bei Verspätung wartet der erste Zug auf seinen Gegenzug.
         </li>
         <li>
-          Das <b>Zugmeldebuch</b> oben im Fahrplan zeigt Soll- und Ist-Zeiten,
-          Verspätung und die nächsten geplanten Züge. Hat ein Zug die
+          Das <b>Zugmeldebuch</b> zeigt Soll- und Ist-Zeiten, Verspätung (rot,
+          etwa <b>+3 Min.</b>) und die nächsten geplanten Züge. Hat ein Zug die
           Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>; erst
           dann wird die Zugleistung bezahlt.
         </li>
