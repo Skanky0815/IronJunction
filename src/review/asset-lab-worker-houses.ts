@@ -82,6 +82,8 @@ function estateDefaults(): LabAsset[] {
       y: -8,
       angle: Math.PI / 12,
     },
+    houseAsset('BH03', 'grocer', -10, 17, Math.PI / 12),
+    houseAsset('BH04', 'bakery', 8, 19, Math.PI / 12),
   ];
 }
 export function describeWorkerHouses() {

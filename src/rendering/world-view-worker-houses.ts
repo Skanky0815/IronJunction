@@ -12,6 +12,11 @@ import {
   SETTLEMENT_LAMPS,
 } from './settlement-layout';
 import { lampPart } from './platform-furniture';
+import { Text } from 'pixi.js';
+import { liveDecal, wallSpec } from './live-decals';
+import { SHOP_SIGN, SHOP_SIGNS } from './village-shop';
+import type { ShopKind } from './village-shop';
+import { WORKER_HOUSE } from './worker-house-layout';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
 import { box } from './platform-primitives';
@@ -32,7 +37,25 @@ function addHouse(
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
   model.root.eventMode = 'none';
+  if (site.variant === 'grocer' || site.variant === 'bakery')
+    model.root.addChild(shopLettering(site.variant, site.angle));
   ctx.layers.scenery.addChild(model.root);
+}
+
+function shopLettering(kind: ShopKind, angle: number) {
+  const text = new Text({
+    text: SHOP_SIGNS[kind],
+    style: {
+      fontFamily: 'Georgia, serif',
+      fontSize: 32,
+      fill: 0xe6dcbf,
+      letterSpacing: 2,
+    },
+  });
+  text.anchor.set(0.5);
+  const local = point(0, WORKER_HOUSE.depth / 2 + 0.08, SHOP_SIGN.z);
+  liveDecal(text, wallSpec(local, 0, 1, 0.0115, 0.0115 / 0.55), angle);
+  return text;
 }
 
 export function drawWorldWorkerHouses(ctx: WorldContext) {

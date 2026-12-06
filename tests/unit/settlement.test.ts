@@ -108,7 +108,13 @@ describe('settlement layout', () => {
   });
 
   it('builds finite geometry for the village furniture', () => {
-    for (const variant of ['pump', 'advert', 'memorial'] as const) {
+    for (const variant of [
+      'pump',
+      'advert',
+      'memorial',
+      'grocer',
+      'bakery',
+    ] as const) {
       const faces = assemblyFaces(placedWorkerHouseParts(variant));
       expect(faces.length).toBeGreaterThan(10);
       for (const f of faces)

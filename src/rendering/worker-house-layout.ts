@@ -26,6 +26,8 @@ export const WORKER_HOUSE_VARIANTS = {
   pump: 'Ortsausstattung · Schwengelpumpe mit Steintrog',
   advert: 'Ortsausstattung · Litfaßsäule',
   memorial: 'Ortsausstattung · Kriegerdenkmal 1870/71',
+  grocer: 'Kolonialwarenhandlung mit Wohnung',
+  bakery: 'Bäckerei mit Backstube',
 } as const;
 export type WorkerHouseVariant = keyof typeof WORKER_HOUSE_VARIANTS;
 export type HouseOpening = {
@@ -63,7 +65,7 @@ export function houseWindow(
 ): HouseOpening {
   return { x, z, width, height };
 }
-const houseWall = (
+export const houseWall = (
   id: string,
   width: number,
   x: number,

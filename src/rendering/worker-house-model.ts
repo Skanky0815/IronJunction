@@ -1,4 +1,5 @@
 import { workerEstateParts } from './worker-estate-model';
+import { villageShopParts } from './village-shop';
 import { benchPart } from './platform-furniture';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -20,6 +21,8 @@ import { advertColumnPart, memorialPart, pumpPart } from './village-furniture';
 export function workerHouseParts(variant: WorkerHouseVariant): Part[] {
   if (variant === 'estate' || variant === 'estate-house')
     return workerEstateParts(variant === 'estate');
+  if (variant === 'grocer' || variant === 'bakery')
+    return villageShopParts(variant);
   const units = ['single', 'single-rear', 'cottage'].includes(variant) ? 1 : 2;
   const root: Part = {
     id: 'house',

@@ -11,7 +11,10 @@ import {
 import type { HouseOpening } from './worker-house-layout';
 import { workerOpening } from './worker-house-openings';
 
-export function workerHouseShell(units: number): Part[] {
+export function workerHouseShell(
+  units: number,
+  walls = houseWalls(units),
+): Part[] {
   const w = houseWidth(units);
   return [
     {
@@ -22,7 +25,7 @@ export function workerHouseShell(units: number): Part[] {
         box(-w / 2, -H.depth / 2, 0, w, H.depth, H.base, 0x855840, 'hutBrick'),
       ],
     },
-    ...houseWalls(units).flatMap(wallParts),
+    ...walls.flatMap(wallParts),
     ...gableParts(units),
   ];
 }

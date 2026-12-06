@@ -33,6 +33,7 @@ export type SettlementHouse = {
   depth: number;
 };
 
+const SHOPS: WorkerHouseVariant[] = ['grocer', 'bakery'];
 type Side = 'n' | 's' | 'w' | 'e';
 const ANGLES: Record<Side, number> = {
   n: 0,
@@ -53,7 +54,9 @@ function facing(
     off = (side === 'n' || side === 'w' ? -1 : 1) * (yard + depth / 2),
     doors = estate
       ? ESTATE_ENTRANCES
-      : houseUnitCenters(variant === 'single-rear' ? 1 : 2);
+      : SHOPS.includes(variant)
+        ? [0]
+        : houseUnitCenters(variant === 'single-rear' ? 1 : 2);
   const vertical = side === 'w' || side === 'e';
   return {
     variant,
@@ -72,6 +75,8 @@ const ROAD_ROW: [WorkerHouseVariant, number][] = [
   ['single-rear', 504],
   ['double-rear', 518],
   ['double-rear', 534],
+  ['grocer', 553],
+  ['bakery', 585],
   ['double-rear', 604],
   ['single-rear', 619],
   ['double-rear', 634],
