@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point } from './helpers';
-import { omkGameSetup } from '../../src/review/omk-game-setup';
+import { openTestLevel, point } from './helpers';
+import { level } from '../../src/test-levels/levels/omk';
 import { vehiclePoses } from '../../src/simulation/track';
 
 test('Omk shares map picking and a matching inspector portrait in both orientations', async ({
@@ -8,11 +8,10 @@ test('Omk shares map picking and a matching inspector portrait in both orientati
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await loadScenario(page, 'omkOnTrack');
+  await openTestLevel(page, 'omk');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-spatial-omk-count', '3');
-  const poses = vehiclePoses(omkGameSetup());
+  const poses = vehiclePoses(level.build());
   for (const [id, name] of [
     ['wagen-02', 'Omk Seitenansicht mit offener Bremserbühne'],
     ['wagen-03', 'Omk Seitenansicht mit Bremserhaus'],

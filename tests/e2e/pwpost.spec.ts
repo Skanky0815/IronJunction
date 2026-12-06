@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point, syncView, selectVehicle, T3 } from './helpers';
-import { pwPostGameSetup } from '../../src/review/pwpost-game-setup';
+import { openTestLevel, point, selectVehicle, syncView, T3 } from './helpers';
+import { level } from '../../src/test-levels/levels/pwpost';
 import { vehiclePoses } from '../../src/simulation/track';
 import { heightOffset } from '../../src/rendering/modular/assembly';
 import { RAIL_LEVEL } from '../../src/rendering/track-style';
@@ -10,9 +10,9 @@ test('PwPost stays selectable on the map from both camera sides and uses its mod
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await loadScenario(page, 'pwPostOnTrack');
+  await openTestLevel(page, 'pwpost');
   await selectVehicle(page, T3, { follow: false });
-  const pose = vehiclePoses(pwPostGameSetup()).find((p) => p.id === 'kauf-1')!;
+  const pose = vehiclePoses(level.build()).find((p) => p.id === 'kauf-1')!;
   for (const opposite of [false, true]) {
     await page.getByRole('button', { name: /^01 T 3 · 6101/ }).click();
     if (opposite)

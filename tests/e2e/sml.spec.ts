@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, point } from './helpers';
-import { smlGameSetup } from '../../src/review/sml-game-setup';
+import { openTestLevel, point } from './helpers';
+import { level } from '../../src/test-levels/levels/sml';
 import { vehiclePoses } from '../../src/simulation/track';
 
 test('Sml map picking and camera rotation retain the shared vehicle model', async ({
@@ -8,9 +8,8 @@ test('Sml map picking and camera rotation retain the shared vehicle model', asyn
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await loadScenario(page, 'smlOnTrack');
-  const pose = vehiclePoses(smlGameSetup()).find((p) => p.id === 'kauf-2')!;
+  await openTestLevel(page, 'sml');
+  const pose = vehiclePoses(level.build()).find((p) => p.id === 'kauf-2')!;
   await point(page, pose.x, pose.y - 1);
   const portrait = page.getByRole('img', {
     name: 'Seitenansicht: Sml · Rungenwagen',
