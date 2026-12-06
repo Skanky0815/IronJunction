@@ -25,16 +25,27 @@ export function omkGroundedCab(cab: boolean) {
       })),
   ];
 }
+const END_WALL_OUTSIDE = 3.405;
+function clearOfEndWall(s: Part['shapes'][number]): Part['shapes'][number] {
+  if (s.kind !== 'box' || s.from.x >= END_WALL_OUTSIDE) return s;
+  const far = s.from.x + s.size.x,
+    end = far > END_WALL_OUTSIDE + 0.1 ? far : END_WALL_OUTSIDE + s.size.x;
+  return {
+    ...s,
+    from: point(END_WALL_OUTSIDE, s.from.y, s.from.z),
+    size: point(end - END_WALL_OUTSIDE, s.size.y, s.size.z),
+  };
+}
 function lowerCab(part: Part): Part['shapes'] {
+  if (!part.id.endsWith('brake-cab')) return part.shapes;
   return part.shapes.map((s) => {
-    if (!part.id.endsWith('brake-cab') || s.kind !== 'box' || s.from.z >= 1.8)
-      return s;
+    if (s.kind !== 'box' || s.from.z >= 1.8) return clearOfEndWall(s);
     const bottom = OMK_CAB_DECK + 0.45;
-    return {
+    return clearOfEndWall({
       ...s,
       from: point(s.from.x, s.from.y, bottom),
       size: point(s.size.x, s.size.y, s.size.z + s.from.z - bottom),
-    };
+    });
   });
 }
 function steps(side: number) {
