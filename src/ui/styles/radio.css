@@ -217,7 +217,7 @@
   color: var(--ink);
   font-size: var(--fs-md);
 }
-.radio-filters button[aria-selected='true'] {
+.radio-filters button[aria-pressed='true'] {
   background: var(--green-800);
   border-color: var(--green-800);
   color: var(--white);

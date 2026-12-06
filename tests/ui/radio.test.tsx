@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell } from './harness';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
+
+beforeEach(() =>
+  window.localStorage.removeItem('ironjunction.radioCategories'),
+);
 
 function renderRadio() {
   return renderWithGame((ctx) => (
@@ -61,15 +65,44 @@ describe('Funk', () => {
     const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
     expect(within(log).getByRole('region', { name: 'Neu · 1' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
-    fireEvent.click(within(log).getByRole('tab', { name: 'Nachbarbahnhöfe' }));
-    expect(within(log).getByText('Keine Meldungen.')).toBeTruthy();
-    fireEvent.click(within(log).getByRole('tab', { name: 'Lokführer' }));
     expect(log.textContent).toContain('Stehe vor Signal SpW');
+    fireEvent.click(within(log).getByRole('button', { name: 'Lokführer' }));
+    expect(log.textContent).not.toContain('Stehe vor Signal SpW');
     fireEvent.click(
       within(log).getByRole('button', { name: 'Protokoll schließen' }),
     );
     expect(
       screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
     ).toBeTruthy();
+  });
+
+  it('blendet allgemeine Betriebsmeldungen zunächst aus und merkt sich die Auswahl', () => {
+    const game = renderRadio();
+    haltAtSpW(game);
+    const open = () =>
+      fireEvent.click(
+        screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+      );
+    const close = () =>
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Protokoll schließen' }),
+      );
+    open();
+    const log = () =>
+      screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    const system = () => within(log()).getByRole('button', { name: 'Betrieb' });
+    expect(system().getAttribute('aria-pressed')).toBe('false');
+    expect(log().textContent).not.toContain('Fahrstraße');
+    expect(game.latest.state.events.some((e) => !e.radio)).toBe(true);
+    fireEvent.click(system());
+    expect(log().textContent).toContain('Betrieb');
+    expect(
+      log().querySelectorAll('.radio-avatar.system').length,
+    ).toBeGreaterThan(0);
+    close();
+    open();
+    expect(system().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(system());
+    expect(log().querySelectorAll('.radio-avatar.system')).toHaveLength(0);
   });
 });

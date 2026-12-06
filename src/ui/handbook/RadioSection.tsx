@@ -93,8 +93,9 @@ export function RadioSection() {
         <li>
           Im Zeitraffer fasst eine Karte die Meldungen desselben Absenders
           zusammen. Der Knopf <b>Funk</b> in der Kopfzeile zählt ungelesene
-          Meldungen und öffnet das Protokoll mit allen Betriebs- und
-          Warnmeldungen, filterbar nach Absender.
+          Meldungen und öffnet das Protokoll. Dort schaltest du Kategorien ein
+          und aus; allgemeine Betriebsmeldungen (<b>Betrieb</b>) sind zunächst
+          ausgeblendet, deine Auswahl bleibt erhalten.
         </li>
       </ul>
     </Section>

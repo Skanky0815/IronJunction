@@ -7,30 +7,25 @@ import type {
 import type { AppCtx } from '../app/derive';
 import { chooseVehicle } from '../app/derive';
 
-export type RadioFilter =
-  'all' | 'driver' | 'dispatcher' | 'industry' | 'warning';
-export type AvatarKind =
+export type RadioCategory =
   'driver' | 'dispatcher' | 'industry' | 'warning' | 'system';
+export type AvatarKind = RadioCategory;
 export type Jump = { label: string; run: () => void };
 
-export const RADIO_FILTERS: [RadioFilter, string][] = [
-  ['all', 'Alle'],
+export const RADIO_CATEGORIES: [RadioCategory, string][] = [
   ['driver', 'Lokführer'],
   ['dispatcher', 'Nachbarbahnhöfe'],
-  ['industry', 'Betriebe'],
+  ['industry', 'Ladestellen'],
   ['warning', 'Warnungen'],
+  ['system', 'Betrieb'],
 ];
 
-export function matchesFilter(e: DomainEvent, filter: RadioFilter) {
-  if (filter === 'all') return true;
-  if (filter === 'warning') return e.kind === 'warning';
-  return e.radio?.role === filter;
-}
-
-export function avatarOf(e: DomainEvent): AvatarKind {
+export function categoryOf(e: DomainEvent): RadioCategory {
   if (e.radio) return e.radio.role;
   return e.kind === 'warning' ? 'warning' : 'system';
 }
+
+export const avatarOf = categoryOf;
 
 export function senderOf(e: DomainEvent) {
   return e.radio?.from ?? (e.kind === 'warning' ? 'Warnung' : 'Betrieb');

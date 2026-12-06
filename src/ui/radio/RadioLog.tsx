@@ -3,29 +3,32 @@ import { X } from 'lucide-react';
 import type { DomainEvent } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import { RadioMessage } from './RadioMessage';
-import type { RadioFilter } from './radio-view';
-import { matchesFilter, RADIO_FILTERS } from './radio-view';
+import type { RadioCategory } from './radio-view';
+import { categoryOf, RADIO_CATEGORIES } from './radio-view';
+import {
+  storedRadioCategories,
+  storeRadioCategories,
+} from './radio-filter-store';
 
-function FilterTabs({
-  filter,
+function CategoryToggles({
+  shown,
   onChange,
 }: {
-  filter: RadioFilter;
-  onChange: (f: RadioFilter) => void;
+  shown: RadioCategory[];
+  onChange: (categories: RadioCategory[]) => void;
 }) {
+  const toggle = (id: RadioCategory) =>
+    onChange(
+      shown.includes(id) ? shown.filter((c) => c !== id) : [...shown, id],
+    );
   return (
-    <div
-      className="radio-filters"
-      role="tablist"
-      aria-label="Meldungen filtern"
-    >
-      {RADIO_FILTERS.map(([id, label]) => (
+    <div className="radio-filters" role="group" aria-label="Kategorien">
+      {RADIO_CATEGORIES.map(([id, label]) => (
         <button
           key={id}
           type="button"
-          role="tab"
-          aria-selected={filter === id}
-          onClick={() => onChange(id)}
+          aria-pressed={shown.includes(id)}
+          onClick={() => toggle(id)}
         >
           {label}
         </button>
@@ -90,25 +93,30 @@ function LogList({
         events={shown.filter((e) => !fresh.includes(e))}
         title="Früher"
       />
-      {!shown.length && <p className="radio-empty">Keine Meldungen.</p>}
+      {!shown.length && (
+        <p className="radio-empty">Keine Meldungen in diesen Kategorien.</p>
+      )}
     </div>
   );
 }
 
 export function RadioLog({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
-  const [filter, setFilter] = useState<RadioFilter>('all');
+  const [categories, setCategories] = useState(storedRadioCategories);
   const [readAt] = useState(panels.radioRead ?? -1);
   const lastId = ctx.state.events.at(-1)?.id ?? -1;
   const { setRadioRead } = panels;
   useEffect(() => setRadioRead(lastId), [lastId, setRadioRead]);
   const shown = ctx.state.events
-    .filter((e) => matchesFilter(e, filter))
+    .filter((e) => categories.includes(categoryOf(e)))
     .toReversed();
   return (
     <aside className="radio-log" aria-label="Funkprotokoll">
       <LogHead onClose={() => panels.setLogOpen(false)} />
-      <FilterTabs filter={filter} onChange={setFilter} />
+      <CategoryToggles
+        shown={categories}
+        onChange={(next) => (setCategories(next), storeRadioCategories(next))}
+      />
       <LogList ctx={ctx} shown={shown} readAt={readAt} />
     </aside>
   );
