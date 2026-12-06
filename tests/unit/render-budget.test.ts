@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { testLevels } from '../../src/test-levels/levels';
+import { gpuScope } from '../../src/rendering/gpu/gpu-routing';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { placeAssembly } from '../../src/rendering/modular/assembly';
 import type { PlacedPart } from '../../src/rendering/modular/assembly';
@@ -42,7 +43,10 @@ function settlement() {
   const cache = new Map<string, number>();
   return variants.reduce((total, variant) => {
     if (!cache.has(variant))
-      cache.set(variant, vertices(placedWorkerHouseParts(variant)));
+      cache.set(
+        variant,
+        gpuScope(() => vertices(placedWorkerHouseParts(variant))),
+      );
     return total + cache.get(variant)!;
   }, 0);
 }
@@ -87,7 +91,7 @@ function vehicles() {
 }
 
 const BUDGET = {
-  settlement: 1_330_000,
+  settlement: 790_000,
   wires: 860_000,
   rails: 560_000,
   figure: 8_100,

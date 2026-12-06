@@ -37,44 +37,57 @@ export function estateShell(
   });
 }
 function wallGrid(width: number, holes: EstateOpening[]) {
-  const xs = [
-    ...new Set([
-      -width / 2,
-      width / 2,
-      ...holes.flatMap((o) => [o.x - o.width / 2, o.x + o.width / 2]),
-    ]),
-  ].sort((a, b) => a - b);
-  return xs.slice(1).flatMap((right, i) => wallColumn(xs[i], right, holes));
-}
-function wallColumn(left: number, right: number, holes: EstateOpening[]) {
-  const windows = holes.filter(
-    (o) => Math.abs((left + right) / 2 - o.x) < o.width / 2,
-  );
   const levels = [
     ...new Set([
+      0,
       ESTATE.base,
-      ...Array.from({ length: 25 }, (_, i) => (ESTATE.eave * i) / 24),
-      ...windows.flatMap((o) => [o.z, o.z + o.height]),
+      ESTATE.eave,
+      ...holes.flatMap((o) => [o.z, o.z + o.height]),
     ]),
   ].sort((a, b) => a - b);
-  return levels.slice(1).flatMap((z, i) => {
-    const low = levels[i],
-      mid = (z + low) / 2;
-    if (windows.some((o) => mid > o.z && mid < o.z + o.height)) return [];
-    return [
-      box(
-        left,
-        -0.26,
-        low,
-        right - left,
-        0.26,
-        z - low,
-        mid < ESTATE.base ? 0x9f6047 : 0xf0e8d2,
-        mid < ESTATE.base ? 'hutBrick' : 'hutPlaster',
-      ),
-    ];
-  });
+  return levels.slice(1).flatMap((z, i) => wallRow(width, levels[i], z, holes));
 }
+function wallRow(
+  width: number,
+  low: number,
+  z: number,
+  holes: EstateOpening[],
+) {
+  const mid = (z + low) / 2;
+  const edges = [
+    -width / 2,
+    ...holes
+      .filter((o) => mid > o.z && mid < o.z + o.height)
+      .sort((a, b) => a.x - b.x)
+      .flatMap((o) => [o.x - o.width / 2, o.x + o.width / 2]),
+    width / 2,
+  ];
+  return pairs(edges).map(([left, right]) =>
+    wallBox(left, right, low, z, mid < ESTATE.base),
+  );
+}
+const pairs = (edges: number[]) =>
+  Array.from({ length: edges.length / 2 }, (_, k) => [
+    edges[k * 2],
+    edges[k * 2 + 1],
+  ]).filter(([left, right]) => right - left > 1e-6);
+const wallBox = (
+  left: number,
+  right: number,
+  low: number,
+  z: number,
+  brick: boolean,
+) =>
+  box(
+    left,
+    -0.26,
+    low,
+    right - left,
+    0.26,
+    z - low,
+    brick ? 0x9f6047 : 0xf0e8d2,
+    brick ? 'hutBrick' : 'hutPlaster',
+  );
 function estateOpening(parent: string, i: number, o: EstateOpening): Part[] {
   const opening = workerOpening(parent, String(i), o, {
     flowers: o.flowers ?? false,

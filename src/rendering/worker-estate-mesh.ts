@@ -1,14 +1,16 @@
+import { gpuActive } from './gpu/gpu-routing';
 import { point } from './modular/assembly';
 import type { Box, Part, Surface, Vec3 } from './modular/assembly';
 
 export function estateMesh(parts: Part[]): Part[] {
+  const split = !gpuActive();
   return parts.map((p) => ({
     ...p,
     shapes: p.shapes.flatMap<Part['shapes'][number]>((s) =>
-      s.kind === 'box'
+      s.kind === 'box' && split
         ? splitBox(s)
         : s.kind === 'surface'
-          ? cleanSurfaces(s)
+          ? cleanSurfaces(s, split)
           : [s],
     ),
   }));
@@ -58,8 +60,8 @@ function splitSurface(s: Surface): Surface[] {
   });
 }
 
-function cleanSurfaces(s: Surface): Surface[] {
-  const pieces = s.points.length === 4 ? splitSurface(s) : [s];
+function cleanSurfaces(s: Surface, split: boolean): Surface[] {
+  const pieces = split && s.points.length === 4 ? splitSurface(s) : [s];
   return pieces.flatMap((piece) => {
     const points = piece.points.filter(
       (p, i, all) => all.findIndex((q) => distance(p, q) < 1e-8) === i,
