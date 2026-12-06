@@ -17,12 +17,12 @@ for (const curve of [false, true]) {
     const poses = vehiclePoses(compartmentCoachGameSetup(curve));
     for (const [id, label] of [
       ['personenwagen-1', 'B3 · II. Klasse · grün'],
-      ['personenwagen-2', 'CC · III. Klasse'],
-      ['personenwagen-4', 'ABC4 · I./II./III. Klasse'],
+      ['personenwagen-2', 'C3 · III. Klasse · braun'],
+      ['personenwagen-4', 'C3 · III. Klasse · braun'],
       ['personenwagen-3', 'D3 · IV. Klasse · grau'],
     ]) {
       const p = poses.find((p) => p.id === id)!;
-      await point(page, p.x, p.y - 0.8);
+      await point(page, p.x, p.y);
       const portrait = page.getByRole('img', {
         name: `Seitenansicht: ${label}`,
         exact: true,

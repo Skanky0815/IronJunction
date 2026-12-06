@@ -33,7 +33,7 @@ describe('P8-Vorschau beim asynchronen Kartenstart', () => {
     const current = { state: createWorld() };
     const ctx = {
       props: { current },
-      element: { clientWidth: 1000 },
+      element: { clientWidth: 1000, clientHeight: 800 },
     } as unknown as WorldContext;
     const focus = vi.fn();
     const run = deferredP8Focus(ctx, { focus } as unknown as ReturnType<

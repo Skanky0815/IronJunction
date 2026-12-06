@@ -121,7 +121,7 @@ export function visitingFleet(
 }
 
 function coachClass(i: number) {
-  const key = i === 1 ? 'b3' : i === 2 ? 'cc' : i === 3 ? 'd3' : 'abc4';
+  const key = i === 1 ? 'b3' : i === 3 ? 'd3' : 'c3';
   return wagonClasses.find((c) => c.key === key)!;
 }
 

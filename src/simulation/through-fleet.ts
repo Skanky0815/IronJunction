@@ -4,7 +4,13 @@ import type { ThroughServiceId, Vehicle } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 
-type Car = { mark: string; cargo: string; load: number; brakeCab?: boolean };
+type Car = {
+  mark: string;
+  cargo: string;
+  load: number;
+  brakeCab?: boolean;
+  facing?: Vehicle['facing'];
+};
 type ThroughTrain = {
   prefix: string;
   owner: string;
@@ -22,9 +28,10 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     cars: [
       { mark: 'Pw3', cargo: 'Gepäck', load: 2 },
       { mark: 'C4ü', ...reisende(5) },
-      { mark: 'BC4ü', ...reisende(4) },
-      { mark: 'AB4ü', ...reisende(3) },
-      { mark: 'B4ü', ...reisende(4) },
+      { mark: 'BC4ü', ...reisende(4), facing: 1 },
+      { mark: 'AB4ü', ...reisende(3), facing: -1 },
+      { mark: 'BC4ü', ...reisende(4), facing: -1 },
+      { mark: 'C4ü', ...reisende(5) },
       { mark: 'PwPost', cargo: 'Post', load: 2 },
     ],
   },
@@ -94,7 +101,7 @@ function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
   );
   return {
     ...v,
-    facing: ['Pwg', 'Pw3'].includes(car.mark) ? -1 : v.facing,
+    facing: car.facing ?? (['Pwg', 'Pw3'].includes(car.mark) ? -1 : v.facing),
     cargo: car.cargo,
     load: car.load,
     capacity: Math.max(v.capacity, car.load),

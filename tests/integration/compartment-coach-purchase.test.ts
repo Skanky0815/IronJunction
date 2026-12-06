@@ -133,7 +133,7 @@ describe('Beschaffung der Abteilwagen', () => {
     expect(s.ledger.totals.Beschaffung).toBe(-19800);
   });
 
-  it('keeps the regular passenger train at Pw3 behind the engine plus B3/CC/ABC4/D3', () => {
+  it('keeps the regular passenger train at Pw3 behind the engine plus B3/C3/C3/D3', () => {
     const s = compartmentCoachGameSetup();
     const train = s.consists.find((c) => c.id === 'personenzug')!;
     expect(
@@ -146,7 +146,7 @@ describe('Beschaffung der Abteilwagen', () => {
             wagonClasses.find((c) => c.model === s.vehicles[id].model)?.key,
         )
         .filter(Boolean),
-    ).toEqual(['pw3', 'b3', 'cc', 'abc4', 'd3']);
+    ).toEqual(['pw3', 'b3', 'c3', 'c3', 'd3']);
     expect(validateSave(s)).toEqual(s);
   });
 });

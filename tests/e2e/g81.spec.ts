@@ -10,9 +10,7 @@ for (const curve of [false, true]) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await loadScenario(page, curve ? 'g81InCurve' : 'g81OnTrack');
-    await selectVehicle(page, g81GameSetup(curve).vehicles['g8-01'].number, {
-      follow: false,
-    });
+    await selectVehicle(page, g81GameSetup(curve).vehicles['g8-01'].number);
     await page
       .getByRole('button', { name: 'Verkleinern', exact: true })
       .click();

@@ -87,13 +87,13 @@ function PassengerTrainItem() {
   return (
     <li>
       Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier Abteilwagen:
-      B3, CC, ABC4 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck
-      aus. Er hält an dem Bahnsteiggleis, auf das du ihn mit der
-      Einfahrfahrstraße schickst, Gleis 1 oder 2; im Automatikbetrieb nimmt er
-      Gleis 1, der Gegenzug Gleis 2. Führt die Fahrstraße auf ein Gleis ohne
-      Bahnsteig, entfällt der Halt und das Kassenbuch bucht eine Strafe. Das
-      hohe Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel öffnen
-      sich Abteil- und Gepäcktüren zur Bahnsteigseite und bleiben offen, bis die
+      B3, zwei C3 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck aus.
+      Er hält an dem Bahnsteiggleis, auf das du ihn mit der Einfahrfahrstraße
+      schickst, Gleis 1 oder 2; im Automatikbetrieb nimmt er Gleis 1, der
+      Gegenzug Gleis 2. Führt die Fahrstraße auf ein Gleis ohne Bahnsteig,
+      entfällt der Halt und das Kassenbuch bucht eine Strafe. Das hohe
+      Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel öffnen sich
+      Abteil- und Gepäcktüren zur Bahnsteigseite und bleiben offen, bis die
       Ausfahrt gestellt ist; dann schließen sie, und der Zug fährt einige
       Sekunden später an.
     </li>
@@ -106,8 +106,8 @@ export function PassengerSection() {
       <ul>
         <PassengerTrainItem />
         <li>
-          Der Schnellzug fährt mit P 8, Gepäckwagen, Durchgangswagen der ersten
-          bis dritten Klasse und Bahnpostwagen ohne Halt durch. Der
+          Der Schnellzug fährt mit P 8, Gepäckwagen, fünf Durchgangswagen der
+          ersten bis dritten Klasse und Gepäck-/Postwagen ohne Halt durch. Der
           Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
           direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
           Naht ein Schnellzug, wartet der Güterzug auf einem freien Gleis 3–5

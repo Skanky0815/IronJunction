@@ -1,3 +1,5 @@
+import { wagonClass } from '../../src/simulation/wagon-classes';
+import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { locomotiveComparisonGameSetup } from '../../src/review/locomotive-comparison-game-setup';
 import { occupancy } from '../../src/simulation/track';
 import { sample } from '../../src/simulation/geometry';
@@ -23,7 +25,19 @@ describe('P8 im Spiel', () => {
       c = s.consists.find((c) => c.id === s.express!.consistId)!;
     const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
     expect(vehicles[0].model).toBe('Preußische P 8');
-    expect(vehicles).toHaveLength(7);
+    expect(vehicles).toHaveLength(8);
+    expect(vehicles.slice(1).map((v) => v.model.split(' · ')[0])).toEqual([
+      'Pw3',
+      'C4ü',
+      'BC4ü',
+      'AB4ü',
+      'BC4ü',
+      'C4ü',
+      'PwPost',
+    ]);
+    expect(vehicles[3].facing).toBe(1);
+    expect(vehicles[4].facing).toBe(-1);
+    expect(vehicles[5].facing).toBe(-1);
     expect(vehicles[1].facing).toBe(-1);
     expect(finishedLocomotive(locomotiveClass(vehicles[0].model)!)).toBe(true);
     expect(locomotiveAllowed(vehicles[0], 'D')).toBe(true);
@@ -97,4 +111,14 @@ it('stellt alle vier fertigen Loks vollständig und auf gleicher Höhe im Bahnho
   const seen = s.consists.flatMap((c) => c.vehicleIds);
   expect(new Set(seen).size).toBe(Object.keys(s.vehicles).length);
   expect(occupancy(s).every((o) => Number.isFinite(o.low + o.high))).toBe(true);
+});
+
+it('verwendet im P-Dienst ausschließlich dreiachsige Abteil- und Gepäckwagen', () => {
+  const s = compartmentCoachGameSetup();
+  const train = s.consists.find((c) => c.id === s.passenger!.consistId)!;
+  expect(
+    train.vehicleIds
+      .slice(1)
+      .map((id) => wagonClass(s.vehicles[id].model)!.mark),
+  ).toEqual(['Pw3', 'B3', 'C3', 'C3', 'D3']);
 });

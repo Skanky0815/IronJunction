@@ -30,7 +30,11 @@ export function deferredP8Focus(
     focused = true;
     camera.focus(
       point,
-      Math.min(16, (ctx.element.clientWidth - 35) / (comparison ? 55 : 150)),
+      Math.min(
+        16,
+        Math.min(ctx.element.clientWidth - 35, ctx.element.clientHeight - 100) /
+          (comparison ? 55 : 170),
+      ),
     );
   };
 }
