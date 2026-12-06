@@ -58,6 +58,7 @@ test('the hand switch is operated directly at the track', async ({ page }) => {
     .getByRole('button', { name: 'Weiche im Detail', exact: true })
     .click();
   await zoomHandLever(page, target);
+  await steadyCamera(page);
   await point(page, target.x, target.y);
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
