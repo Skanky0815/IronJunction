@@ -6,6 +6,8 @@ import {
   openSwitchW01,
   point,
   ready,
+  selectVehicle,
+  T3,
 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
@@ -19,6 +21,8 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and save
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
+  await expect(page.locator('.inspector')).toHaveCount(0);
+  await selectVehicle(page, T3, { follow: false });
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3' }),
   ).toBeVisible();
@@ -123,6 +127,8 @@ test('selection frame option hides vehicle and interlocking frames while keeping
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
+  await ready(page);
+  await selectVehicle(page, T3, { follow: false });
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
   await expect(
     page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),

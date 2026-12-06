@@ -30,6 +30,8 @@ test('the side bar disappears without a selection and the map takes its place (#
 }) => {
   await start(page);
   const inspector = page.locator('.inspector');
+  await expect(inspector).toHaveCount(0);
+  await selectVehicle(page, T3, { follow: false });
   await expect(inspector).toBeVisible();
   const [, narrow] = await widths(page);
   await point(page, 560, 350);

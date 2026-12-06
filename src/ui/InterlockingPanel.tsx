@@ -64,7 +64,7 @@ function DockHeader(props: Props) {
         data-shortcut="close"
         aria-keyshortcuts="Escape"
         aria-label="Stellwerkleiste schließen"
-        onClick={() => select({ kind: 'vehicle', id: 'lok-01' })}
+        onClick={() => select(null)}
       >
         ×
       </button>

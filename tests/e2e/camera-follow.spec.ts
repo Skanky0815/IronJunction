@@ -9,15 +9,19 @@ function cameraX(page: Page) {
     .then(Number);
 }
 
-test('selecting a locomotive follows it until the map is dragged', async ({
+test('only the follow button follows a locomotive, dragging the map ends it', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   const toggle = page.getByTestId('follow-toggle');
-  await expect(map).not.toHaveAttribute('data-follow', 'lok-01');
-  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(page.locator('.vehicle-details')).toBeHidden();
+  await selectVehicle(page, T3, { follow: false });
+  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(toggle).toHaveText('Lok verfolgen');
+  await toggle.click();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(toggle).toContainText('Folgt T 3');
@@ -38,7 +42,9 @@ test('selecting a locomotive follows it until the map is dragged', async ({
   await page.mouse.up();
   await expect(map).toHaveAttribute('data-follow', '');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await expect(toggle).toHaveText('Verfolgen');
+  await expect(toggle).toHaveText('Lok verfolgen');
+  await selectVehicle(page, T3, { follow: false });
+  await expect(map).toHaveAttribute('data-follow', '');
   await toggle.click();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await toggle.click();
@@ -64,7 +70,7 @@ test('coupling, reversing and splitting keep following the locomotive', async ({
   await expect(map).toHaveAttribute('data-follow', '');
 });
 
-test('deselecting or choosing an interlocking ends following, N restarts it', async ({
+test('deselecting or choosing an interlocking ends following, N does not restart it', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
@@ -77,6 +83,9 @@ test('deselecting or choosing an interlocking ends following, N restarts it', as
   await expect(page.locator('.vehicle-details')).toBeHidden();
   await expect(map).toHaveAttribute('data-follow', '');
   await page.keyboard.press('n');
+  await expect(page.locator('.vehicle-details')).toBeVisible();
+  await expect(map).toHaveAttribute('data-follow', '');
+  await page.getByTestId('follow-toggle').click();
   await expect(map).toHaveAttribute('data-follow', /^lok-/);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page

@@ -141,7 +141,20 @@ export async function openSignalA(page: Page) {
     .click();
 }
 
-export async function selectVehicle(page: Page, number: string) {
+export async function selectVehicle(
+  page: Page,
+  number: string,
+  { follow = true }: { follow?: boolean } = {},
+) {
+  await pickVehicle(page, number);
+  if (!follow) return;
+  const toggle = page.getByTestId('follow-toggle');
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true')
+    await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+}
+
+async function pickVehicle(page: Page, number: string) {
   const inspector = page.locator('.inspector');
   const text = async () =>
     (await inspector.count()) ? ((await inspector.textContent()) ?? '') : '';

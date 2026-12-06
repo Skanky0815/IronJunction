@@ -136,7 +136,7 @@ describe('Hebelbank', () => {
     fireEvent.click(main());
     expect(main().getAttribute('aria-pressed')).toBe('true');
     click('Stellwerkleiste schließen');
-    expect(screen.getByRole('heading', { name: 'Tenderlok T 3' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Tenderlok T 3' })).toBeNull();
   });
 });
 

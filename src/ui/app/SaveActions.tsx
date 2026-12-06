@@ -14,7 +14,8 @@ function useSaveActions(ctx: AppCtx) {
   const load = async () => {
     try {
       await ctx.restore(await loadGame());
-      ctx.ui.nav.setMode('select');
+      ctx.ui.select(null);
+      ctx.controls.current?.follow(null);
       ctx.ui.notify('Spielstand geladen.');
     } catch (e) {
       ctx.ui.notify(e instanceof Error ? e.message : String(e));

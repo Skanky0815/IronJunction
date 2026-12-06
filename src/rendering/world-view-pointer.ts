@@ -98,9 +98,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
     return camera.follow.set(null);
   if (clickWaterCrane(ctx, p, scale) || clickCoaling(ctx, p)) return;
   if (clickDriveGoal(ctx, p, scale)) return;
-  const selection = pickSelection(s, p, scale);
-  camera.follow.set(selection?.kind === 'vehicle' ? selection.id : null);
-  props.onSelect(selection);
+  props.onSelect(pickSelection(s, p, scale));
 }
 
 function clickDriveGoal(ctx: WorldContext, p: Point, scale: number) {

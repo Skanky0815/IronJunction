@@ -131,7 +131,7 @@ function FollowControl({ ctx }: { ctx: AppCtx }) {
       onClick={() => ctx.controls.current?.follow(following ? null : target)}
     >
       <Video size={14} />
-      {following ? `Folgt ${vehicleLabel(ctx, following)}` : 'Verfolgen'}
+      {following ? `Folgt ${vehicleLabel(ctx, following)}` : 'Lok verfolgen'}
       {following && <X size={13} />}
     </button>
   );

@@ -74,9 +74,9 @@ export function MapSection() {
         </li>
         <CameraTurning />
         <li>
-          Ein angeklicktes Fahrzeug verfolgt die Kamera. Ziehen der Karte
-          beendet das, „Verfolgen“ oben rechts startet es erneut. Die Markierung
-          des Fahrziels kannst du in den Optionen abschalten.
+          Auswählen bewegt die Kamera nicht. „Lok verfolgen“ oben rechts lässt
+          die Kamera der ausgewählten Lok folgen; Ziehen der Karte beendet das.
+          Die Markierung des Fahrziels kannst du in den Optionen abschalten.
         </li>
         <li>
           Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts- und

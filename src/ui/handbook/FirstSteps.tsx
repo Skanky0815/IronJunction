@@ -5,9 +5,9 @@ function StartList() {
     <ol>
       <li>
         Das Spiel startet pausiert; oben rechts setzt du die Simulation fort.
-        Die T 3 ist bereits ausgewählt: Rechts im Inspektor siehst du ihren
-        Zustand und den Fahrauftrag. Fahrzeuge, Signale, Weichen und Stellwerke
-        wählst du direkt auf der Karte aus.
+        Wähle die T 3 auf der Karte oder mit der Taste N aus: Rechts im
+        Inspektor siehst du ihren Zustand und den Fahrauftrag. Fahrzeuge,
+        Signale, Weichen und Stellwerke wählst du direkt auf der Karte aus.
       </li>
       <li>
         <b>Stellwerke</b> öffnet die Hebelbank: Weichen stellen, Fahrstraße

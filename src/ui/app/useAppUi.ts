@@ -55,10 +55,7 @@ function useHover() {
 }
 
 function useNavigation() {
-  const [selection, setSelection] = useState<Selection>({
-      kind: 'vehicle',
-      id: 'lok-01',
-    }),
+  const [selection, setSelection] = useState<Selection>(null),
     [mode, setMode] = useState<MapMode>('select'),
     [picker, setPicker] = useState<MapPicker>(null),
     [trafficTab, setTrafficTab] = useState<TrafficTab>('freight'),

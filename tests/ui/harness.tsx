@@ -40,6 +40,7 @@ function step(state: GameState, command: Command) {
 export function renderWithGame(
   view: (ctx: AppCtx) => ReactNode,
   initial: GameState = createWorld(),
+  selected: string | null = 'lok-01',
 ) {
   const commands: Command[] = [];
   const latest: Live = { state: initial, ctx: null, set: () => {} };
@@ -66,6 +67,7 @@ export function renderWithGame(
   const result = render(<Harness />);
   const select = (selection: Selection) =>
     act(() => latest.ctx!.ui.select(selection));
+  if (selected) select({ kind: 'vehicle', id: selected });
   const run = (seconds: number) =>
     act(() =>
       latest.set((prev) => {
@@ -88,6 +90,6 @@ export function Shell({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-export function renderShell(initial?: GameState) {
-  return renderWithGame((ctx) => <Shell ctx={ctx} />, initial);
+export function renderShell(initial?: GameState, selected?: string | null) {
+  return renderWithGame((ctx) => <Shell ctx={ctx} />, initial, selected);
 }

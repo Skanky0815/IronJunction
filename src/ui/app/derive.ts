@@ -7,6 +7,7 @@ import type {
 } from '../../shared/types';
 import type { MapControls } from '../../rendering/WorldView';
 import { cargoBusy } from '../../simulation/cargo';
+import { vehiclePoses } from '../../simulation/track';
 import { routeOperator } from '../../simulation/interlocking';
 import { automaticConsist } from '../../simulation/freight';
 import { locomotiveClass } from '../../simulation/locomotive-classes';
@@ -98,5 +99,10 @@ export type VehicleProps = { ctx: AppCtx; vehicle: Vehicle; consist: Consist };
 
 export function chooseVehicle(ctx: AppCtx, id: string) {
   ctx.ui.select({ kind: 'vehicle', id });
-  ctx.controls.current?.follow(id);
+}
+
+export function showVehicle(ctx: AppCtx, id: string) {
+  chooseVehicle(ctx, id);
+  const pose = vehiclePoses(ctx.state).find((p) => p.id === id);
+  if (pose && !pose.offstage) ctx.controls.current?.focus(pose);
 }

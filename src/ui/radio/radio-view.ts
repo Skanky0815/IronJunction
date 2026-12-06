@@ -5,7 +5,7 @@ import type {
   RadioTarget,
 } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
-import { chooseVehicle } from '../app/derive';
+import { showVehicle } from '../app/derive';
 
 export type RadioCategory =
   'driver' | 'dispatcher' | 'industry' | 'warning' | 'system';
@@ -50,7 +50,7 @@ function vehicleJump(ctx: AppCtx, id: string, role?: string): Jump | null {
       : c.train && role !== 'industry'
         ? 'Zum Zug'
         : 'Zur Lok';
-  return { label, run: () => chooseVehicle(ctx, id) };
+  return { label, run: () => showVehicle(ctx, id) };
 }
 
 function signalJump(ctx: AppCtx, id: string): Jump | null {
