@@ -78,6 +78,7 @@ export const PLAIN_SCENES = {
 function worldScenes(
   materials: MaterialPalette,
   wheels: WheelPhases,
+  locomotive: MaterialPalette,
 ): Record<VehicleKind, Scene> {
   const wheeled = Object.entries(WHEELED_SCENES).map(([kind, make]) => [
     kind,
@@ -85,7 +86,7 @@ function worldScenes(
   ]);
   const plain = Object.entries(PLAIN_SCENES).map(([kind, make]) => [
     kind,
-    (make as PlainScene)(materials),
+    (make as PlainScene)(kind === 'pw' ? materials : locomotive),
   ]);
   return Object.fromEntries([...wheeled, ...plain]) as Record<
     VehicleKind,
@@ -93,9 +94,12 @@ function worldScenes(
   >;
 }
 
-export function createWorldWagons(materials: MaterialPalette) {
+export function createWorldWagons(
+  materials: MaterialPalette,
+  locomotive = materials,
+) {
   const wheels = createWheelPhases();
-  const scenes = worldScenes(materials, wheels);
+  const scenes = worldScenes(materials, wheels, locomotive);
   const all = [...new Set(Object.values(scenes))];
   return {
     place(

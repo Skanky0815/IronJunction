@@ -90,7 +90,10 @@ export function createFrameRenderer(
 ) {
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
-  const g10 = createWorldWagons(ctx.artwork.platform);
+  const g10 = createWorldWagons(ctx.artwork.platform, {
+    ...ctx.artwork.platform,
+    coal: ctx.artwork.coal.coal,
+  });
   const paint = createFramePainter(ctx, camera, runs, g10);
   const extras = createFrameExtras(ctx, camera),
     render = createRenderGate(ctx, camera);
