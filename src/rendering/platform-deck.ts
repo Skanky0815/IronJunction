@@ -9,6 +9,7 @@ export const PLATFORM_SEGMENT = 10;
 export const PLATFORM_RAMP = 4;
 const STONE = 0xb9b39d;
 const WEATHERED = 'platformWeatheredWood';
+const TIMBER_INNER = 1.865;
 
 export function deckPart(paved: boolean): Part {
   return {
@@ -25,22 +26,26 @@ export function deckPart(paved: boolean): Part {
       ),
     },
     shapes: [
-      box(
-        -5,
-        -2,
-        0,
-        10,
-        4,
-        0.3,
-        0x9d947e,
-        paved ? 'platformStone' : 'platformGravel',
-      ),
+      deckBody(paved),
       deckSurface(paved),
       ...(paved ? [...edgeStones(-1.85), ...edgeStones(1.85)] : timberEdges()),
     ],
   };
 }
 
+function deckBody(paved: boolean) {
+  const width = paved ? PLATFORM_WIDTH : TIMBER_INNER * 2;
+  return box(
+    -5,
+    -width / 2,
+    0,
+    10,
+    width,
+    0.3,
+    0x9d947e,
+    paved ? 'platformStone' : 'platformGravel',
+  );
+}
 function deckSurface(paved: boolean) {
   const width = paved ? 3.4 : 3.7;
   return box(
