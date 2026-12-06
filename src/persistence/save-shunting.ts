@@ -29,6 +29,20 @@ function invalidOrder(s: GameState, o: ShuntingOrder) {
   );
 }
 
+function invalidPermits(s: GameState) {
+  const keys = s.shuntPermits.map((p) => `${p.consistId}/${p.markerId}`);
+  return (
+    new Set(keys).size !== keys.length ||
+    s.shuntPermits.some(
+      (p) =>
+        !s.consists.some((c) => c.id === p.consistId) ||
+        !s.network.stopMarkers.some(
+          (m) => m.id === p.markerId && m.kind === 'shuntLimit',
+        ),
+    )
+  );
+}
+
 export function validateShunting(s: GameState) {
   const ids = s.shunting.map((o) => o?.locomotiveId);
   if (
@@ -36,4 +50,5 @@ export function validateShunting(s: GameState) {
     s.shunting.some((o) => invalidOrder(s, o))
   )
     throw Error('Ungültiger Rangierauftrag.');
+  if (invalidPermits(s)) throw Error('Ungültige Rangierfreigabe.');
 }

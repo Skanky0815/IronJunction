@@ -1,4 +1,5 @@
 import { tickQuarryLoading } from './quarry-loading';
+import { tickShuntPermits } from './shunt-permits';
 import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
@@ -175,6 +176,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const message of tickLineBlocks(s)) emit(s, message, 'success');
   reportCargo(s, tickCargo(s, dt));
   for (const c of s.consists) advanceConsist(s, c, dt);
+  tickShuntPermits(s);
   if (s.interlockingMode === 'automatic')
     for (const c of s.consists)
       if (waitsForSignal(s, c)) resumeAfterSignal(s, c);

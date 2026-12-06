@@ -2,6 +2,7 @@ import { interlockingConfiguration } from '../simulation/interlocking-system';
 import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
 import { TrackDetection } from './TrackDetection';
+import { ShuntLimitPermits } from './interlocking/ShuntLimitPermits';
 import type {
   Command,
   GameState,
@@ -107,6 +108,7 @@ function LeverStrip(props: Props) {
         onHover={onRouteHover}
         onNotice={onNotice}
       />
+      <ShuntLimitPermits state={state} boxId={box.id} command={command} />
     </div>
   );
 }

@@ -22,3 +22,8 @@ export type ShuntingOrder = {
   status: ShuntingStatus;
   reason: string;
 };
+export type ShuntPermit = {
+  consistId: string;
+  markerId: string;
+  passed: boolean;
+};

@@ -99,12 +99,8 @@ function extensionProposal(
   destination: Goal,
   blocked: SignalStop | null,
 ) {
-  const route = routeTo(
-    s.network,
-    front,
-    destination.edgeId,
-    destination.distance,
-  );
+  const { edgeId, distance } = destination;
+  const route = routeTo(s.network, front, edgeId, distance);
   if (!route) throw Error('Kein Fahrweg.');
   if (trainOnShuntingTrack(s, c, route.legs))
     throw Error('Nur als Rangierfahrt.');
@@ -113,7 +109,8 @@ function extensionProposal(
     path: [...c.path.slice(0, front.index), ...route.legs],
     target: c.head + route.distance,
   };
-  if (limitAhead(s, proposed.path, c.head, proposed.target!, c.movementMode))
+  const end = proposed.target!;
+  if (limitAhead(s, proposed.path, c.head, end, c.movementMode, c.id))
     throw Error('Haltetafel oder Prellbock.');
   const free = clearance(s, proposed);
   if (c.movementMode === 'train' && free < route.distance - 1e-7)

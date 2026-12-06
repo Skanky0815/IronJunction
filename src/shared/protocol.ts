@@ -23,6 +23,12 @@ export type Command =
     }
   | { type: 'prepareRoute'; signalId: string; edgeId: string; distance: number }
   | { type: 'releasePreparedRoute'; routeId: string }
+  | {
+      type: 'shuntPermit';
+      consistId: string;
+      markerId: string;
+      granted: boolean;
+    }
   | { type: 'speed'; speed: number }
   | { type: 'pause' }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }

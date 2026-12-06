@@ -38,7 +38,11 @@ export function deliveryStop(network: Network) {
 export const CLEAR_GAP = 5;
 export const WEST_HEAD_SIGNAL = 'SpW';
 
-export type ClearStop = Stop & { direction: 1 | -1; beyondLimit: boolean };
+export type ClearStop = Stop & {
+  direction: 1 | -1;
+  beyondLimit: boolean;
+  limitMarkerId?: string;
+};
 
 function continueOver(network: Network, edgeId: string, overshoot: number) {
   const edge = network.edges[edgeId],
@@ -61,7 +65,7 @@ function beyondShuntLimit(
   network: Network,
   stop: Omit<ClearStop, 'beyondLimit'>,
 ) {
-  return network.stopMarkers.some(
+  return network.stopMarkers.find(
     (m) =>
       m.kind === 'shuntLimit' &&
       m.position.edgeId === stop.edgeId &&
@@ -90,7 +94,8 @@ export function clearBeyondSignal(
       direction: -direction as 1 | -1,
       beyondLimit: true,
     };
-  return { ...stop, beyondLimit: beyondShuntLimit(network, stop) };
+  const limit = beyondShuntLimit(network, stop);
+  return { ...stop, beyondLimit: !!limit, limitMarkerId: limit?.id };
 }
 
 export function runAroundStop(network: Network) {

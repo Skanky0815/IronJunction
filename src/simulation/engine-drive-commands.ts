@@ -53,7 +53,7 @@ function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const legs = [...c.path.slice(0, front.index), ...path.legs];
   const end = c.head + path.distance;
-  const limit = limitAhead(s, legs, c.head, end, c.movementMode);
+  const limit = limitAhead(s, legs, c.head, end, c.movementMode, c.id);
   if (!limit) return { edgeId: goal.edgeId, distance: goal.distance };
   if (limit.at <= c.head + 0.05) throw Error(limitMessage(limit.marker));
   const stop = locate(s.network, legs, limit.at);

@@ -1,4 +1,5 @@
 import { deliverToNeighbour } from './economy-wagons';
+import { BEYOND_SHUNT_LIMIT, hasShuntPermit } from './shunt-permits';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { consistLength, locate, occupancy } from './track';
@@ -97,8 +98,6 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   delete c.train;
   freightPhase(s, 'clearingWest');
 }
-export const BEYOND_SHUNT_LIMIT =
-  'FDL-Freigabe zum Rangieren über den Rangierhalt nötig.';
 function westClearStop(s: GameState, c: Consist) {
   return stops.clearBeyondSignal(
     s.network,
@@ -114,11 +113,15 @@ function atStop(p: Front, edgeId: string, distance: number) {
 }
 function clearWestHead(s: GameState, c: Consist, p: Front) {
   const stop = westClearStop(s, c);
-  if (stop.beyondLimit) return freightWaiting(s, BEYOND_SHUNT_LIMIT);
   if (atStop(p, stop.edgeId, stop.distance)) {
     quiet(s, { type: 'reverse', consistId: c.id });
-    freightPhase(s, 'returnEast');
-  } else dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
+    return freightPhase(s, 'returnEast');
+  }
+  const blocked =
+    stop.beyondLimit &&
+    !(stop.limitMarkerId && hasShuntPermit(s, c.id, stop.limitMarkerId));
+  if (blocked) return freightWaiting(s, BEYOND_SHUNT_LIMIT);
+  dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
 }
 function runAround(s: GameState, c: Consist, p: Front) {
   const stop = runAroundStop(s);

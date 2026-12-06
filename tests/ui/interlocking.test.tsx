@@ -228,6 +228,28 @@ describe('Fahrstraßen und Signale', () => {
   });
 });
 
+describe('Rangierhalt', () => {
+  it('gibt einem Verband im Westkopf das Rangieren über Ra-W frei und nimmt es zurück', () => {
+    const game = openInterlocking(false);
+    const area = screen.getByRole('region', {
+      name: 'Rangieren über Rangierhalttafel West',
+    });
+    const grant = () =>
+      within(area).getByRole('button', {
+        name: /^Rangieren freigeben: T 3.* über Rangierhalttafel West$/,
+      });
+    fireEvent.click(grant());
+    expect(game.latest.state.shuntPermits).toEqual([
+      { consistId: 'c1', markerId: 'Ra-W', passed: false },
+    ]);
+    fireEvent.click(
+      within(area).getByRole('button', { name: /^Freigabe zurücknehmen/ }),
+    );
+    expect(game.latest.state.shuntPermits).toEqual([]);
+    expect(grant()).toBeTruthy();
+  });
+});
+
 describe('Freimeldung und Block', () => {
   it('shows occupancy lamps with occupants and reports the hovered block', () => {
     const game = openInterlocking();

@@ -1,5 +1,6 @@
 import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
+import { setShuntPermit } from './shunt-permits';
 import { returnTransfer } from './transfer-return';
 import { cancelTransfer, departTransfer } from './transfer-depart';
 import {
@@ -148,6 +149,7 @@ function createGlobalHandlers(): GlobalHandlers {
     lockDetectedRoute,
     prepareRoute,
     releasePreparedRoute,
+    shuntPermit: setShuntPermit,
     pause: togglePause,
     speed: setSimulationSpeed,
     requestLinePermission: requestLine,

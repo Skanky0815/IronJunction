@@ -63,6 +63,7 @@ function limitProposal(
     c.head,
     proposed.target!,
     c.movementMode,
+    c.id,
   );
   if (limit) throw Error(limitMessage(limit.marker));
   const free = clearance(s, proposed);

@@ -180,6 +180,7 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     purchases: [{ id: '', model: '', serial: 0, time: 0 }],
     workshop: { queue: [''] },
     shunting: [{}],
+    shuntPermits: [{ consistId: '', markerId: '', passed: false }],
     transfers: { serial: 0, trips: [{}] },
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');

@@ -84,7 +84,11 @@ export function MarkerSection() {
       <p>
         Halttafeln stehen an beiden Bahnsteiggleisen je Fahrtrichtung; dort
         halten Zugfahrstraßen und die T11. Rangierhalttafeln vor den
-        Streckenblöcken (an A und N) begrenzen Rangierfahrten. Der Prellbock mit
+        Streckenblöcken (an A und N) begrenzen Rangierfahrten. Darüber hinaus
+        rangiert ein Verband nur mit FDL-Freigabe: In der Hebelleiste unter
+        „Rangierhalt“ gibst du sie für genau diesen Verband frei. Sie gilt für
+        eine Fahrt über die Tafel und verfällt beim Richtungswechsel;
+        Streckenblock, Belegung und Fahrstraßen gelten weiter. Der Prellbock mit
         Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht
         zwischen zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge
         stehen dürfen, ohne das Nachbargleis zu behindern. Beim Abstellen muss

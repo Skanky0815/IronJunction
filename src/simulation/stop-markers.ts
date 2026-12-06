@@ -30,12 +30,23 @@ function markerAlongLeg(marker: StopMarker, leg: Leg, length: number) {
     ? marker.position.distance
     : length - marker.position.distance;
 }
-function limitsOnLeg(s: GameState, leg: Leg, mode: MovementMode) {
+export function permitted(s: GameState, consistId: string, markerId: string) {
+  return (s.shuntPermits ?? []).some(
+    (p) => p.consistId === consistId && p.markerId === markerId,
+  );
+}
+function limitsOnLeg(
+  s: GameState,
+  leg: Leg,
+  mode: MovementMode,
+  consistId?: string,
+) {
   return (s.network.stopMarkers ?? []).filter(
     (marker) =>
       marker.position.edgeId === leg.edgeId &&
       marker.position.direction === leg.direction &&
-      limitsMovement(marker, mode),
+      limitsMovement(marker, mode) &&
+      !(consistId && permitted(s, consistId, marker.id)),
   );
 }
 export function limitAhead(
@@ -44,12 +55,13 @@ export function limitAhead(
   from: number,
   to: number,
   mode: MovementMode,
+  consistId?: string,
 ) {
   let start = 0;
   let found: { marker: StopMarker; at: number } | null = null;
   for (const leg of path) {
     const length = s.network.edges[leg.edgeId].geometry.length;
-    for (const marker of limitsOnLeg(s, leg, mode)) {
+    for (const marker of limitsOnLeg(s, leg, mode, consistId)) {
       const at = start + markerAlongLeg(marker, leg, length);
       if (at < from - 1e-7 || at >= to - 1e-7) continue;
       if (!found || at < found.at) found = { marker, at };

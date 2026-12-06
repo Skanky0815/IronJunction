@@ -1,7 +1,8 @@
 import type { CargoOrder, Economy } from './economy-types';
 import type { RadioCall } from './radio-types';
+import type { PassengerStop } from './passenger-types';
 import type { Ledger } from './ledger-types';
-import type { ShuntingOrder } from './shunting-types';
+import type { ShuntingOrder, ShuntPermit } from './shunting-types';
 import type { Transfers } from './transfer-types';
 
 export type * from './economy-types';
@@ -279,11 +280,6 @@ export type FreightTraffic = {
   outboundIds?: string[];
   outboundEdge?: string;
 };
-export type PassengerStop = {
-  edgeId: string;
-  distance: number;
-  platform: boolean;
-};
 export type PassengerTraffic = {
   crossingPartnerVisit?: number;
   stop?: PassengerStop;
@@ -370,6 +366,7 @@ export type GameState = {
   purchases: Purchase[];
   workshop: { queue: string[] };
   shunting: ShuntingOrder[];
+  shuntPermits: ShuntPermit[];
   transfers: Transfers;
   freight?: FreightTraffic;
   express?: ThroughTraffic;
@@ -377,7 +374,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 61;
+  version: 62;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -391,6 +388,8 @@ export type GameState = {
   nextId: number;
 };
 export type { RadioCall, RadioRole, RadioTarget } from './radio-types';
+export type { ShuntPermit } from './shunting-types';
+export type { PassengerStop } from './passenger-types';
 export type {
   Command,
   WorkerRequest,

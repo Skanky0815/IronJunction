@@ -100,7 +100,7 @@ function legRoute(s: GameState, c: Consist, goal: Goal, strict = true) {
     return null;
   const legs = [...c.path.slice(0, front.index), ...route.legs];
   const end = c.head + route.distance;
-  return strict && limitAhead(s, legs, c.head, end, c.movementMode)
+  return strict && limitAhead(s, legs, c.head, end, c.movementMode, c.id)
     ? null
     : { legs, end };
 }

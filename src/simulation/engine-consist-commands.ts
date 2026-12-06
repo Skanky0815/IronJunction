@@ -1,4 +1,5 @@
 import { stopShuntingCargo } from './station-loading';
+import { dropShuntPermits } from './shunt-permits';
 import {
   startQuarryLoading,
   stopQuarryLoading,
@@ -125,6 +126,7 @@ export function reverseDirection(s: GameState, c: Consist) {
   delete c.journey;
   delete c.reverseGoal;
   reverseConsist(s, c);
+  dropShuntPermits(s, c.id);
   c.status = 'Richtung gewechselt';
   emit(s, 'Fahrtrichtung gewechselt.');
 }
