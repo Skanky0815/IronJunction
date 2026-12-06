@@ -192,7 +192,7 @@ async function pickVehicle(page: Page, number: string) {
 export const T3 = 'K.P.E.V. T 3 · 6101';
 
 export async function openTestLevel(page: Page, level: string) {
-  await page.goto(`/?testebene=${level}`);
+  await page.goto(`/spiel.html?testebene=${level}`);
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-test-level',
     level,

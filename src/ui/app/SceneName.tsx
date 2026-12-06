@@ -8,7 +8,7 @@ function openScene(level: string) {
   if (level) params.set('testebene', level);
   else params.delete('testebene');
   const query = params.toString();
-  window.location.search = query ? `?${query}` : '';
+  window.location.assign(`spiel.html${query ? `?${query}` : ''}`);
 }
 
 function SceneSwitch() {
