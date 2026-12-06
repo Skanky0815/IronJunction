@@ -5,22 +5,21 @@ import {
   project,
   transform,
 } from '../../src/rendering/modular/assembly';
-import { loadScenario, point, selectVehicle, syncView } from './helpers';
+import { openTestLevel, point, selectVehicle, syncView } from './helpers';
 import { renderVehiclePoses as vehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
+import { level as straight } from '../../src/test-levels/levels/personenzug-gerade';
+import { level as curved } from '../../src/test-levels/levels/personenzug-bogen';
 
 for (const curve of [false, true]) {
+  const level = curve ? curved : straight;
   test(`compartment coaches share selectable map models and full-height portraits ${curve ? 'in a curve' : 'on straight track'}`, async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await loadScenario(
-      page,
-      curve ? 'compartmentCoachesCurve' : 'compartmentCoaches',
-    );
+    await openTestLevel(page, level.id);
     await selectVehicle(page, 'T 11');
-    const poses = vehiclePoses(compartmentCoachGameSetup(curve));
+    const poses = vehiclePoses(level.build());
     for (const [id, label] of [
       ['personenwagen-1', 'B3 · II. Klasse · grün'],
       ['personenwagen-2', 'C3 · III. Klasse · braun'],
