@@ -31,7 +31,7 @@ import { gpuLift } from './gpu/gpu-routing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
-import { hasQuarry } from './world-view-facilities';
+import { hasQuarry, hasStation } from './world-view-facilities';
 
 const AREA_LABEL = { color: '#3d5140', bold: true };
 const DIRECTION_LABEL = { size: 10, color: '#496343', bold: true };
@@ -91,7 +91,9 @@ function drawLevelLayout(ctx: WorldContext) {
   const runs = wireRuns(ctx.network);
   drawWorldWireRoutes(ctx, runs);
   drawFacilities(ctx);
+  if (hasStation(ctx.network)) drawPlatform(ctx);
   drawMapTrackwork(ctx);
+  if (hasStation(ctx.network)) drawPlatformCrossings(ctx);
   drawTrackEnds(ctx.network, ctx.layers.rails);
   drawInterlockingBuildings(ctx);
   drawSignalSockets(ctx);

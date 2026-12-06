@@ -1,7 +1,6 @@
 import { setViewAngle } from '../../src/rendering/modular/assembly';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { ScenarioName } from '../helpers/scenarios';
 
 export async function ready(page: Page) {
   await expect(page.getByTestId('world-map')).toHaveAttribute(
@@ -200,43 +199,6 @@ export async function openTestLevel(page: Page, level: string) {
     { timeout: 30000 },
   );
   await ready(page);
-}
-
-const scenarioModuleUrl = (
-  globalThis as { process?: { env: Record<string, string> } }
-).process?.env.CI
-  ? '/e2e-scenarios.js'
-  : '/tests/helpers/scenarios.ts';
-
-export async function loadScenario(page: Page, name: ScenarioName) {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  await page.evaluate(
-    async ({ scenario, url }) => {
-      const module = (await import(
-        url
-      )) as typeof import('../helpers/scenarios');
-      const snapshot = module.scenarios[scenario as ScenarioName]();
-      await new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('rail-freight', 1);
-        request.onupgradeneeded = () =>
-          request.result.createObjectStore('saves');
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => {
-          const database = request.result;
-          const transaction = database.transaction('saves', 'readwrite');
-          transaction.objectStore('saves').put(snapshot, 'slot-1');
-          transaction.oncomplete = () => {
-            database.close();
-            resolve();
-          };
-          transaction.onerror = () => reject(transaction.error);
-        };
-      });
-    },
-    { scenario: name, url: scenarioModuleUrl },
-  );
-  await loadSaved(page);
 }
 
 export async function saveCurrent(page: Page) {

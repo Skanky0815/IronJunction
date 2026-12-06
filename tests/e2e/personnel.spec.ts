@@ -1,5 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { loadScenario, openTestLevel } from './helpers';
+import { openTestLevel } from './helpers';
+import { level as station } from '../../src/test-levels/levels/bahnhof';
+import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
+
+function seatedInCoaches() {
+  const s = station.build();
+  return Object.values(s.vehicles).reduce(
+    (sum, v) => sum + (vehicleEntry(v)?.seating?.count(v) ?? 0),
+    0,
+  );
+}
 
 test('map personnel follow movement conditions and survive camera rotation', async ({
   page,
@@ -40,11 +50,13 @@ test('passenger and baggage vehicles receive the leading shunter in a curve', as
 test('passengers occupy station benches and coaches in the game world', async ({
   page,
 }) => {
-  await loadScenario(page, 'passengerPeople');
+  await openTestLevel(page, station.id);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-waiting-passengers', '12');
   await expect(map).toHaveAttribute('data-seated-bench-passengers', '4');
   await expect(map).toHaveAttribute('data-station-masters', '1');
-  await expect(map).toHaveAttribute('data-coach-passengers', '26');
+  const seated = seatedInCoaches();
+  expect(seated).toBeGreaterThan(0);
+  await expect(map).toHaveAttribute('data-coach-passengers', String(seated));
   await expect(map.locator('canvas')).toBeVisible();
 });

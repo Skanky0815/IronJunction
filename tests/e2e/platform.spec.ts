@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openTestLevel } from './helpers';
 
 test('platform modules share the catalogue, retain orientation and switch lamp light without changing game storage', async ({
   page,
@@ -53,7 +54,7 @@ test('platform modules share the catalogue, retain orientation and switch lamp l
 test('the station draws the assembled platform from the same object definitions', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await openTestLevel(page, 'bahnhof');
   await expect(page.locator('[data-platform-objects]')).toHaveAttribute(
     'data-platform-objects',
     '22',

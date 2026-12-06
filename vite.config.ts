@@ -39,14 +39,10 @@ export default defineConfig(({ command }) => ({
         datenschutz: 'datenschutz.html',
         review: 'water-crane-review.html',
         lab: 'asset-lab.html',
-        ...(e2e ? { scenarios: 'tests/helpers/scenarios.ts' } : {}),
       },
-      preserveEntrySignatures: e2e ? 'exports-only' : false,
+      preserveEntrySignatures: false,
       output: {
-        entryFileNames: (chunk) =>
-          chunk.name === 'scenarios'
-            ? 'e2e-scenarios.js'
-            : 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
         manualChunks(id) {
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id))
             return 'react';

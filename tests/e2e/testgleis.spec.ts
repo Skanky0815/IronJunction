@@ -54,20 +54,19 @@ test('the hand switch is operated directly at the track', async ({ page }) => {
   );
   const sw = network.switches.find((s) => s.id === 'W2')!;
   const p = switchLanternPlacement(network, { ...sw, active: 'gleis3' });
+  await page
+    .getByRole('button', { name: 'Weiche im Detail', exact: true })
+    .click();
+  await zoomHandLever(page, p.ground);
+  await steadyCamera(page);
+  await syncView(page);
   const weight = handSwitchHandles(
     p.side,
     p.branch ? (p.side * Math.PI) / 2 : 0,
     p.yaw,
     p.handSide,
   ).weight;
-  const target = { x: p.ground.x + weight.x, y: p.ground.y + weight.y };
-  await page
-    .getByRole('button', { name: 'Weiche im Detail', exact: true })
-    .click();
-  await zoomHandLever(page, target);
-  await steadyCamera(page);
-  await syncView(page);
-  await clickAtPointer(page, target.x, target.y);
+  await clickAtPointer(page, p.ground.x + weight.x, p.ground.y + weight.y);
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W2:straight:settled/,
