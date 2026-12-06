@@ -2,10 +2,10 @@ import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { CHURCH, villageChurchParts } from './village-church';
+import { wallPier, whiteWall } from './village-wall';
+import type { Outward } from './village-wall';
 
 type Shape = Part['shapes'][number];
-const WALL = 0xece8dc;
-const COPING = 0xd8d2c2;
 const GRANITE = 0x8f8b82;
 const MOUND = 0x56683f;
 const IRON = 0x34483e;
@@ -22,41 +22,32 @@ export const CHURCHYARD = {
 };
 const Y = CHURCHYARD;
 
-function wallRun(x0: number, y0: number, x1: number, y1: number): Shape[] {
-  const t = Y.wall.thickness,
-    h = Y.wall.height,
-    w = Math.abs(x1 - x0) || t,
-    d = Math.abs(y1 - y0) || t,
-    x = Math.min(x0, x1) - (x0 === x1 ? t / 2 : 0),
-    y = Math.min(y0, y1) - (y0 === y1 ? t / 2 : 0);
-  return [
-    box(x, y, 0, w, d, h, WALL, 'hutPlaster'),
-    box(x - 0.06, y - 0.06, h, w + 0.12, d + 0.12, 0.12, COPING, 'hutPlaster'),
-  ];
-}
+const wallRun = (
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  outward: Outward,
+) => whiteWall(x0, y0, x1, y1, { ...Y.wall, outward });
 
 function enclosure(): Shape[] {
   const { west: w, east: e, north: n, south: s, gate, gateWidth } = Y,
     left = gate - gateWidth / 2 - 0.35,
     right = gate + gateWidth / 2 + 0.35;
   return [
-    ...wallRun(w, n, e, n),
-    ...wallRun(w, n, w, s),
-    ...wallRun(e, n, e, s),
-    ...wallRun(w, s, left, s),
-    ...wallRun(right, s, e, s),
+    ...wallRun(w, n, e, n, [0, -1]),
+    ...wallRun(w, n, w, s, [-1, 0]),
+    ...wallRun(e, n, e, s, [1, 0]),
+    ...wallRun(w, s, left, s, [0, 1]),
+    ...wallRun(right, s, e, s, [0, 1]),
   ];
 }
 
 function gatePiers(): Shape[] {
   const { gate, gateWidth, south } = Y;
-  return [-1, 1].flatMap((side) => {
-    const x = gate + side * (gateWidth / 2 + 0.35);
-    return [
-      box(x - 0.35, south - 0.35, 0, 0.7, 0.7, 2.2, WALL, 'hutPlaster'),
-      box(x - 0.42, south - 0.42, 2.2, 0.84, 0.84, 0.14, COPING, 'hutPlaster'),
-    ];
-  });
+  return [-1, 1].flatMap((side) =>
+    wallPier(gate + side * (gateWidth / 2 + 0.35), south, 2.2, 0.7, [0, 1]),
+  );
 }
 
 const iron = (a: Vec3, b: Vec3, r: number) =>
