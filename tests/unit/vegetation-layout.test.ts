@@ -9,6 +9,7 @@ import {
   vegetationFootprint,
 } from '../../src/rendering/vegetation-layout';
 import { floorOutline } from '../../src/rendering/woodland-floor';
+import { woodlandFloorSites } from '../../src/rendering/terrain/map-terrain';
 import { vegetationYaw } from '../../src/rendering/vegetation-model';
 import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
 import {
@@ -44,6 +45,7 @@ describe('räumliche Bepflanzung der gesamten Karte', () => {
     expect(sites.filter((s) => s.kind === 'forest').length).toBeGreaterThan(
       500,
     );
+    expect(woodlandFloorSites(sites).length).toBeGreaterThan(500);
     expect(new Set(sites.map((s) => s.kind))).toEqual(
       new Set([
         'forest',

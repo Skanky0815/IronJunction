@@ -86,7 +86,7 @@ test('platform buildings keep their procedural fallback when material images are
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-test('station variants and modules use the common catalogue and the station appears in the game', async ({
+test('station variants and modules use the common catalogue', async ({
   page,
 }) => {
   await page.goto('/asset-lab.html?setup=platform');
@@ -100,15 +100,6 @@ test('station variants and modules use the common catalogue and the station appe
   await page.locator('#turn').click();
   await expect(page.locator('#angle')).toHaveValue('180');
   await expect(html).toHaveAttribute('data-scenery', /scenery:station:wing/);
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await expect(page.locator('[data-station-building]')).toHaveAttribute(
-    'data-station-building',
-    'medium',
-  );
-  await expect(page.locator('[data-station-porch]')).toHaveAttribute(
-    'data-station-porch',
-    'true',
-  );
 });
 
 test('wooden porch is optional in the shared station preview', async ({

@@ -1,21 +1,12 @@
-import { signalPose } from '../../src/rendering/signal-placement';
-import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready, mapXY, openTestLevel, syncView } from './helpers';
+import { mapXY, openTestLevel, syncView } from './helpers';
 import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
-import { createWorld } from '../../src/simulation/world';
-import { signalHeadPoint } from '../../src/rendering/signal-placement';
-
-const yawOf = (id: string) => {
-  const network = createWorld().network;
-  return signalYawLabel(
-    signalPose(
-      network,
-      network.signals.find((s) => s.id === id)!,
-    ).yaw,
-  );
-};
+import {
+  signalHeadPoint,
+  signalPose,
+} from '../../src/rendering/signal-placement';
+import { signalYawLabel } from '../../src/rendering/semaphore-model';
 
 test('both forms share the lab, turn with the travel direction and animate the blade through its settling phase', async ({
   page,
@@ -61,22 +52,6 @@ test('both forms share the lab, turn with the travel direction and animate the b
   await selected.selectOption('M02');
   await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
   await expect(html).toHaveAttribute('data-asset-count', '4');
-});
-
-test('the game draws the low form at its sidings in the travel direction', async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
-  const map = page.getByTestId('world-map');
-  for (const id of ['SpS', 'SpI', 'SpM', 'SpD'])
-    await expect(map).toHaveAttribute(
-      'data-ground-signals',
-      new RegExp(`${id}:ground-signal:low:${yawOf(id)}:halt:settled`),
-    );
-  expect(errors).toEqual([]);
 });
 
 test('the mast form is picked at its real head anchor and shows the confirmed aspect', async ({

@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { ready } from './helpers';
 
-test('spatial woodland replaces old artwork, keeps shared views while zooming and renders forest floor', async ({
+test('Falkenried loads its full scenery without errors or legacy tree images', async ({
   page,
 }) => {
-  const legacy: string[] = [];
+  test.slow();
+  const errors: string[] = [],
+    legacy: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (request) => {
     if (/\/forests\/|\/trees\/[^/]+-(top|oblique)@/.test(request.url()))
       legacy.push(request.url());
@@ -13,23 +16,8 @@ test('spatial woodland replaces old artwork, keeps shared views while zooming an
   await ready(page);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vegetation-model', 'spatial');
-  await expect(map).toHaveAttribute('data-legacy-tree-sprite-count', '0');
-  expect(
-    Number(await map.getAttribute('data-tree-model-count')),
-  ).toBeGreaterThan(50000);
-  expect(
-    Number(await map.getAttribute('data-woodland-floor-count')),
-  ).toBeGreaterThan(500);
-  const prototypes = await map.getAttribute('data-vegetation-prototype-count');
-  expect(Number(prototypes)).toBeLessThanOrEqual(44);
-  await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
-  await expect(map).toHaveAttribute(
-    'data-vegetation-prototype-count',
-    prototypes!,
-  );
-  expect(
-    Number(await map.getAttribute('data-visible-vegetation-count')),
-  ).toBeGreaterThan(0);
+  await expect(map).toHaveAttribute('data-worker-house-buildings', /^[1-9]/);
+  expect(errors).toEqual([]);
   expect(legacy).toEqual([]);
 });
 

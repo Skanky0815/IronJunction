@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { openSwitchW01, ready } from './helpers';
+import { openTestLevel, point } from './helpers';
+import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 
 function frames(page: import('@playwright/test').Page) {
   return page
@@ -11,8 +12,7 @@ function frames(page: import('@playwright/test').Page) {
 test('the map draws only on change and at most once per second while idle', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
   await expect(
     page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
   ).toBeVisible();
@@ -20,7 +20,11 @@ test('the map draws only on change and at most once per second while idle', asyn
   const idleStart = await frames(page);
   await page.waitForTimeout(3000);
   expect((await frames(page)) - idleStart).toBeLessThanOrEqual(4);
-  await openSwitchW01(page);
+  const node = testgleisState().network.nodes.weiche.point;
+  await point(page, node.x, node.y);
+  await expect(
+    page.getByRole('heading', { name: 'Weiche W1', exact: true }),
+  ).toBeVisible();
   const before = await frames(page);
   await page
     .getByRole('button', { name: 'Weiche umstellen', exact: true })

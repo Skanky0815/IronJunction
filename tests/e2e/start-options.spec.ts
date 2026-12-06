@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { ready } from './helpers';
+import { openTestLevel } from './helpers';
+import { level } from '../../src/test-levels/levels/testgleis';
 
 test('swiping the startup aid switch updates the real map overlays without toggling twice', async ({
   page,
@@ -7,8 +8,7 @@ test('swiping the startup aid switch updates the real map overlays without toggl
   await page.addInitScript(() =>
     localStorage.setItem('ironjunction.handbookOnStart', 'true'),
   );
-  await page.goto('/?kulisse=aus&fahrplan=aus');
-  await ready(page);
+  await openTestLevel(page, level.id);
   const aids = page.getByRole('switch', {
     name: 'Alle Hilfsmarkierungen',
     exact: true,
