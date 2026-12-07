@@ -33,6 +33,14 @@ export function nightFee(s: GameState) {
   return { count, amount: count * NIGHT_FEE };
 }
 
+export function daySummary(s: GameState) {
+  const day = s.ledger.days.find((d) => d.period === dayOf(s.time)),
+    income = day?.income ?? 0,
+    expenses = day?.expenses ?? 0,
+    fee = nightFee(s).amount;
+  return { income, expenses, fee, result: income - expenses - fee };
+}
+
 export function dayEndReason(s: GameState) {
   if (inServiceHours(s.time)) return 'Dienstende erst ab 21:00 Uhr.';
   const trains = dayEndBlockers(s);

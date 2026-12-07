@@ -10,6 +10,7 @@ import { TransfersDialog } from '../transfers/TransfersDialog';
 import { RadioLog } from '../radio/RadioLog';
 import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
+import { useDayEndAutosave } from './useDayEndAutosave';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -33,6 +34,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   const { panels } = ctx.ui;
   usePauseGuard(ctx);
   useDayEndPrompt(ctx);
+  useDayEndAutosave(ctx);
   return (
     <>
       {panels.logOpen && <RadioLog ctx={ctx} />}

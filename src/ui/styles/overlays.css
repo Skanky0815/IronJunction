@@ -68,6 +68,27 @@
   font-size: var(--fs-md);
   line-height: 1.6;
 }
+.day-end-summary {
+  width: 100%;
+  margin: 0 0 14px;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+.day-end-summary th {
+  text-align: left;
+  font-weight: 400;
+  padding: 3px 0;
+}
+.day-end-summary td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.day-end-result th,
+.day-end-result td {
+  border-top: 1px solid var(--border-2);
+  padding-top: 6px;
+  font-weight: 600;
+}
 .day-end-waiting {
   color: var(--rust-700);
 }

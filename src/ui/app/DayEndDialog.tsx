@@ -4,7 +4,7 @@ import type { AppCtx } from './derive';
 import type { GameState } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import { mark } from '../ledger/format';
-import { dayEndBlockers, nightFee } from '../../simulation/day-end';
+import { dayEndBlockers, daySummary, nightFee } from '../../simulation/day-end';
 import {
   dayOf,
   inServiceHours,
@@ -49,11 +49,47 @@ function DayEndText({ state }: { state: GameState }) {
         Fahrplan. Abgestellte Fahrzeuge, Weichen und Ladungen bleiben, wie sie
         sind; Fahraufträge, Fahrstraßen und Streckenblöcke werden aufgelöst.
       </p>
-      <p>
-        Nachtpauschale: {mark(fee.amount, 0)} für {fee.count}{' '}
-        {fee.count === 1 ? 'eigene Lok' : 'eigene Loks'}.
-      </p>
+      <DaySummary state={state} locomotives={fee.count} />
     </>
+  );
+}
+
+function summaryRows(
+  sum: ReturnType<typeof daySummary>,
+  locomotives: number,
+): [string, number][] {
+  const locos = `${locomotives} ${locomotives === 1 ? 'Lok' : 'Loks'}`;
+  return [
+    ['Einnahmen heute', sum.income],
+    ['Ausgaben heute', 0 - sum.expenses],
+    [`Nachtpauschale (${locos})`, 0 - sum.fee],
+  ];
+}
+
+function DaySummary({
+  state,
+  locomotives,
+}: {
+  state: GameState;
+  locomotives: number;
+}) {
+  const sum = daySummary(state),
+    rows = summaryRows(sum, locomotives);
+  return (
+    <table className="day-end-summary" aria-label="Tagesbilanz">
+      <tbody>
+        {rows.map(([label, value]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            <td>{mark(value, 0)}</td>
+          </tr>
+        ))}
+        <tr className="day-end-result">
+          <th scope="row">Tagesergebnis</th>
+          <td>{mark(sum.result, 0)}</td>
+        </tr>
+      </tbody>
+    </table>
   );
 }
 

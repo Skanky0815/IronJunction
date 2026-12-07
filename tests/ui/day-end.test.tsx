@@ -39,6 +39,19 @@ describe('Dienstende', () => {
     expect(headerButton()).toBeNull();
   });
 
+  it('zeigt die Tagesbilanz mit Nachtpauschale', () => {
+    const s = beforeNine();
+    s.time = 21 * 3600;
+    s.ledger.days = [{ period: 0, income: 300, expenses: 120 }];
+    renderShell(s, null);
+    const table = within(dialog()!).getByRole('table', {
+      name: 'Tagesbilanz',
+    });
+    expect(table.textContent).toContain('Einnahmen heute');
+    expect(table.textContent).toContain('Nachtpauschale');
+    expect(table.textContent).toContain('Tagesergebnis');
+  });
+
   it('nennt die Züge, auf die noch gewartet wird, und sperrt das Beenden', () => {
     const s = createGame();
     s.time = 21 * 3600;

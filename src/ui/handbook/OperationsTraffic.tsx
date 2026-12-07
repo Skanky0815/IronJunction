@@ -45,9 +45,10 @@ export function DayEndSection() {
         </li>
         <li>
           Beenden geht erst, wenn kein Zug mehr auf der Strecke oder in der
-          Einfahrt ist; die Meldung nennt, auf welche Züge du noch wartest.
-          Danach beginnt der nächste Tag um 08:00 Uhr mit dem gewohnten
-          Fahrplan.
+          Einfahrt ist; die Meldung nennt, auf welche Züge du noch wartest, und
+          zeigt die Tagesbilanz. Danach beginnt der nächste Tag um 08:00 Uhr mit
+          dem gewohnten Fahrplan, und der Spielstand wird automatisch
+          gespeichert.
         </li>
         <li>
           Abgestellte Fahrzeuge, Lokstandorte, Weichen und Ladungen bleiben.
