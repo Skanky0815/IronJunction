@@ -40,8 +40,7 @@ function cylinder(s: number) {
     ...[G81.cylinderRear, 7.78].map((x) =>
       tube(point(x, y, 0.95), point(x + 0.06, y, 0.95), 0.39, G81.black),
     ),
-    box(6.83, y - 0.29, 1.18, 0.95, 0.58, 0.53, G81.green),
-    box(6.805, y - 0.315, 1.71, 1.0, 0.63, 0.025, G81.black),
+    box(6.83, y - 0.29, 1.18, 0.95, 0.58, 0.35, G81.green),
     tube(point(7.83, y, 0.95), point(8.45, y, 0.95), 0.07, G81.black),
   ];
 }

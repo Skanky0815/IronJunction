@@ -4,6 +4,11 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 import { g81Wheel } from './g81-wheel';
+
+export const DECK_FRONT = G81.front + 0.08;
+const DECK_HALF = 1.36;
+const DECK_STEP = 7.85;
+export const PLATFORM_TOP = 1.18;
 export function g81Frame(rotation = 0) {
   return [
     g81Part('engine-frame', engineFrame()),
@@ -30,14 +35,30 @@ function engineFrame() {
   return [
     ...[-1, 1].flatMap((s) => [
       ...frameCheek(s),
-      box(-0.18, s * 1.14 - 0.16, G81.deckZ, 8.03, 0.32, 0.055, G81.red),
+      box(
+        -0.18,
+        s > 0 ? DECK_HALF - 0.32 : -DECK_HALF,
+        G81.deckZ,
+        DECK_STEP + 0.18,
+        0.32,
+        0.055,
+        G81.red,
+      ),
       ...G81.axles.map((x) =>
         box(x - 0.44, s > 0 ? 0.5 : -0.68, 1.05, 0.88, 0.18, 0.12, G81.darkRed),
       ),
     ]),
-    box(-0.18, -1.3, G81.deckZ + 0.055, 8.03, 2.6, 0.015, G81.black),
+    box(
+      -0.18,
+      -DECK_HALF,
+      G81.deckZ + 0.055,
+      DECK_STEP + 0.18,
+      2 * DECK_HALF,
+      0.015,
+      G81.black,
+    ),
     box(-2.45, -1.23, G81.cabFloorZ - 0.125, 2.27, 2.46, 0.09, G81.red),
-    box(7.85, -1.24, 1.11, 0.66, 2.48, 0.06, G81.black),
+    ...frontPlatform(),
   ];
 }
 function endBeam(x: number, end: number) {
@@ -101,7 +122,42 @@ function tenderWheels(rotation: number) {
 function frontLampSheet() {
   const top = G81.deckZ + 0.07;
   return [
-    box(8.12, -1.24, 1.17, 0.025, 2.48, top - 1.17, G81.black),
-    box(7.85, -1.24, top - 0.025, 0.295, 2.48, 0.025, G81.black),
+    box(
+      DECK_STEP,
+      -DECK_HALF,
+      PLATFORM_TOP,
+      0.025,
+      2 * DECK_HALF,
+      top - PLATFORM_TOP,
+      G81.black,
+    ),
+  ];
+}
+function frontPlatform() {
+  const length = DECK_FRONT - DECK_STEP;
+  return [
+    {
+      ...box(
+        DECK_STEP,
+        -DECK_HALF,
+        PLATFORM_TOP - 0.06,
+        length,
+        2 * DECK_HALF,
+        0.06,
+        G81.black,
+      ),
+      faceStyles: { xMax: { color: G81.red } },
+    },
+    ...[-1, 1].map((s) =>
+      box(
+        DECK_STEP,
+        s > 0 ? DECK_HALF - 0.03 : -DECK_HALF,
+        PLATFORM_TOP - 0.07,
+        length,
+        0.03,
+        0.07,
+        G81.red,
+      ),
+    ),
   ];
 }

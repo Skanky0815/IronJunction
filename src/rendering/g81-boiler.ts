@@ -2,14 +2,33 @@ import { g81SandLids, G81_SAND_BOXES } from './g81-sand-lids';
 import { g81RightTank } from './g81-right-tank';
 import { g81FireboxUnderbody } from './g81-firebox-underbody';
 import { point } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { box, surface, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
+
+const CAB_WALL = -0.25;
+
+function cabBackhead() {
+  return [
+    g81Part('boiler-backhead', [
+      tube(
+        point(-0.8, 0, G81.boilerZ),
+        point(CAB_WALL, 0, G81.boilerZ),
+        G81.boilerRadius,
+        G81.black,
+      ),
+    ]),
+    g81Part('firebox', [
+      box(CAB_WALL, -0.68, 1.68, 0.9 - CAB_WALL, 1.36, 0.65, G81.green),
+      box(-0.95, -0.68, 1.68, 0.95 + CAB_WALL, 1.36, 0.65, G81.black),
+    ]),
+  ];
+}
 export function g81Boiler(sand = 0) {
   return [
     boilerBody(),
     g81Part('firebox-underbody', g81FireboxUnderbody(), 'engine', point(-0.25)),
     g81Part('cab-right-tank', g81RightTank()),
-    g81Part('firebox', [box(-0.95, -0.68, 1.68, 1.85, 1.36, 0.65, G81.green)]),
+    ...cabBackhead(),
     g81Part('smokebox', [
       tube(
         point(6.74, 0, G81.boilerZ),
@@ -20,6 +39,7 @@ export function g81Boiler(sand = 0) {
       box(6.85, -0.34, 1.53, 1.1, 0.68, 0.64, G81.black),
       box(7.89, -0.54, 1.17, 0.09, 1.08, 1.33, G81.black),
       ...smokeboxDoor(),
+      ...[-1, 1].flatMap(saddleWing),
     ]),
     g81Part('chimney', chimney()),
     g81Part('steam-dome', dome(3.35, 0.38)),
@@ -60,6 +80,18 @@ function dome(x: number, r: number) {
 function sandBox(x: number) {
   return [box(x - 0.36, -0.36, 3.27, 0.72, 0.72, 0.49, G81.green)];
 }
+function saddleWing(side: number) {
+  const [rear, front] = [6.85, 7.3],
+    top = (x: number) => point(x, side * 0.5, 2.0),
+    foot = (x: number) => point(x, side * 1.0, G81.deckZ + 0.07),
+    inner = (x: number) => point(x, side * 0.5, G81.deckZ + 0.07);
+  return [
+    surface([top(rear), top(front), foot(front), foot(rear)], G81.black),
+    ...[rear, front].map((x) =>
+      surface([top(x), foot(x), inner(x)], G81.black),
+    ),
+  ];
+}
 function smokeboxDoor() {
   return [
     tube(
@@ -94,18 +126,6 @@ function boilerPipes() {
   return [-1, 1].flatMap((side) => [
     ...sandPipes(side),
     tube(
-      point(6.9, side * 0.44, 2.05),
-      point(6.9, side * 1.05, 1.49),
-      0.065,
-      G81.black,
-    ),
-    tube(
-      point(6.9, side * 1.05, 1.49),
-      point(6.8, side * 1.1, 1.49),
-      0.065,
-      G81.black,
-    ),
-    tube(
       point(0.1, side * 0.86, 2.3),
       point(5.8, side * 0.86, 2.3),
       0.028,
@@ -117,7 +137,7 @@ function boilerPipes() {
 function boilerBody() {
   return g81Part('boiler', [
     tube(
-      point(-0.8, 0, G81.boilerZ),
+      point(CAB_WALL, 0, G81.boilerZ),
       point(6.75, 0, G81.boilerZ),
       G81.boilerRadius,
       G81.green,
@@ -154,20 +174,19 @@ function doorRivets() {
 }
 
 function sandPipes(side: number) {
-  return [2.05, 4.7].flatMap((x) => [
-    tube(
-      point(x, side * 0.35, 3.51),
-      point(x + 0.16, side * 0.96, 2.05),
-      0.025,
-      G81.green,
-    ),
-    tube(
-      point(x + 0.16, side * 0.96, 2.05),
-      point(x + 0.42, side * 0.75, 0.55),
-      0.024,
-      G81.green,
-    ),
-  ]);
+  return [
+    [2.05, G81.axles[1]],
+    [4.7, G81.axles[2]],
+  ].flatMap(([x, axle]) => {
+    const drop = axle + G81.radius + 0.1,
+      y = side * 0.96;
+    return [
+      [point(x, side * 0.35, 3.51), point(x + 0.16, y, 2.05)],
+      [point(x + 0.16, y, 2.05), point(drop, y, 1.45)],
+      [point(drop, y, 1.45), point(drop, y, 0.35)],
+      [point(drop, y, 0.35), point(drop - 0.12, side * 0.75, 0.15)],
+    ].map(([a, b]) => tube(a, b, 0.024, G81.green));
+  });
 }
 
 function boilerLining() {
