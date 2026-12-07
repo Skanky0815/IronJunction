@@ -1,0 +1,63 @@
+import { Crosshair } from 'lucide-react';
+import { PointerActionIcon } from '../../rendering/PointerActionBadge';
+import type { PointerActionKind } from '../../rendering/world-view-types';
+import './shunting-icons.css';
+
+const ACTIONS: [PointerActionKind, string, string][] = [
+  ['drive', 'Fahrziel', 'Zum gewählten Punkt im Gleis fahren.'],
+  ['couple', 'Ankuppeln', 'Die angeklickte Wagengruppe aufnehmen.'],
+  [
+    'detach',
+    'Abstellen',
+    'Die gewählte Wagengruppe abkuppeln und stehen lassen.',
+  ],
+  [
+    'pullOut',
+    'Ausziehen',
+    'Hinter das Rangiersignal bzw. die Rangiergrenze ausziehen.',
+  ],
+  ['load', 'Beladen', 'Die vorgesehenen Wagen an der Ladestelle beladen.'],
+  ['unload', 'Entladen', 'Die vorgesehenen Wagen an der Ladestelle entladen.'],
+  ['water', 'Wasser nehmen', 'Die Lok am Wasserkran versorgen.'],
+  ['coal', 'Bekohlen', 'Den Kohlevorrat an der Bekohlung ergänzen.'],
+  ['repair', 'Reparieren', 'Die Lok zur Wartung in den Lokschuppen schicken.'],
+];
+
+export function ShuntingIconLegend() {
+  return (
+    <>
+      <h3>Symbole am Mauszeiger</h3>
+      <LegendIntroduction />
+      <ul
+        className="hb-shunting-icons"
+        aria-label="Symbole der Rangieraufträge"
+      >
+        {ACTIONS.map(([kind, title, description]) => (
+          <li key={kind}>
+            <span className="hb-shunting-icon">
+              <PointerActionIcon kind={kind} size={19} />
+            </span>
+            <div>
+              <b>{title}</b>
+              <span>{description}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p>
+        In der Schrittliste verschieben <b>↑</b> und <b>↓</b> einen Schritt;{' '}
+        <b>✕</b> entfernt ihn.
+      </p>
+    </>
+  );
+}
+
+function LegendIntroduction() {
+  return (
+    <p>
+      <Crosshair size={16} aria-hidden="true" /> <b>Auf der Karte wählen</b>{' '}
+      aktiviert die Schrittauswahl. Beim Überfahren eines gültigen Ziels zeigt
+      das Symbol, welcher Schritt beim Klick entsteht.
+    </p>
+  );
+}

@@ -1,3 +1,4 @@
+import { ShuntingIconLegend } from './ShuntingIconLegend';
 import { Section } from './Figure';
 
 export function ShuntingSection() {
@@ -26,6 +27,7 @@ export function ShuntingSection() {
         bestimmst du über die Reihenfolge; umgesetzt wird nicht automatisch.
         „Fahrziel setzen“ führt dieselben Aktionen sofort aus.
       </p>
+      <ShuntingIconLegend />
     </Section>
   );
 }

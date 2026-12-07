@@ -32,7 +32,6 @@ export function PointerActionBadge({ register }: Props) {
   const [action, setAction] = useState<PointerActionView | null>(null);
   useEffect(() => register(setAction), [register]);
   if (!action) return null;
-  const Icon = ICONS[action.kind];
   return (
     <div
       className="pointer-action"
@@ -41,9 +40,20 @@ export function PointerActionBadge({ register }: Props) {
       style={{ transform: `translate(${action.x + 16}px, ${action.y + 14}px)` }}
       aria-hidden="true"
     >
-      <Icon size={14} />
+      <PointerActionIcon kind={action.kind} />
       <span>{action.title}</span>
       {action.detail && <small>{action.detail}</small>}
     </div>
   );
+}
+
+export function PointerActionIcon({
+  kind,
+  size = 14,
+}: {
+  kind: PointerActionKind;
+  size?: number;
+}) {
+  const Icon = ICONS[kind];
+  return <Icon size={size} aria-hidden="true" />;
 }

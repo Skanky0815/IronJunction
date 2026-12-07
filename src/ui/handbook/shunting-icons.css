@@ -1,0 +1,35 @@
+.handbook .hb-shunting-icons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.handbook .hb-shunting-icons li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.hb-shunting-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--green-700);
+}
+.hb-shunting-icons li div > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+@media (max-width: 600px) {
+  .handbook .hb-shunting-icons {
+    grid-template-columns: 1fr;
+  }
+}
