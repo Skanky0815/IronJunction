@@ -1,3 +1,4 @@
+import { flatWagonsSetup } from './asset-lab-flat-wagons';
 import { p8Setup } from './asset-lab-p8';
 import { expressSetup } from './asset-lab-express';
 import { ccSetup } from './asset-lab-cc';
@@ -42,6 +43,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    flatWagonsSetup() ||
     expressSetup() ||
     ccSetup() ||
     personnelSetup() ||

@@ -1,3 +1,4 @@
+import { flatWagons, railWagon } from './wagon-classes-flat';
 import { bolsterWagons } from './wagon-classes-bolster';
 import type { WagonClass } from './wagon-classes';
 
@@ -131,21 +132,8 @@ export const goodsWagons: WagonClass[] = [
       { commodity: 'Rundholz', amount: 14, duration: 150 },
     ],
   }),
-  goods({
-    key: 'sml',
-    shape: 'flat',
-    mark: 'Sml',
-    name: 'Schienenwagen, zweiachsig',
-    since: 1910,
-    axles: 2,
-    length: 14.4,
-    weight: 9.5,
-    capacity: 15,
-    loads: ['Schienen', 'lange Güter'],
-    cab: 'none',
-    info: 'Verbandsbauart A11 für lange Ladung, die nicht auf einen Rungenwagen passt. Nie mit Bremserhaus gebaut.',
-    assumed: ['Eigengewicht'],
-  }),
+  ...flatWagons,
+  railWagon,
   goods({
     key: 'ssml',
     shape: 'flat',

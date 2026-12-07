@@ -1,0 +1,53 @@
+import { point, project, transform } from './modular/assembly';
+import { flatWagonSpec } from './flat-wagon-spec';
+import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
+import type { Vehicle } from '../shared/types';
+import type { FlatWagonVariant, FlatWagonLoad } from './flat-wagon-spec';
+export function flatWagonVariant(v: Pick<Vehicle, 'model'>) {
+  return (
+    (Object.keys(FLAT_WAGON_VARIANTS) as FlatWagonVariant[]).find(
+      (key) => FLAT_WAGON_VARIANTS[key].model === v.model,
+    ) ?? null
+  );
+}
+export const isFlatWagonVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
+  v.kind === 'wagon' && flatWagonVariant(v) !== null;
+export function flatWagonLoad(
+  v: Pick<Vehicle, 'load' | 'cargo'>,
+): FlatWagonLoad {
+  if (v.load <= 0) return 'empty';
+  if (/rundholz/i.test(v.cargo)) return 'logs';
+  return /schnittholz|bretter/i.test(v.cargo) ? 'boards' : 'empty';
+}
+
+export function flatWagonBounds(
+  v: Pick<Vehicle, 'model' | 'length'>,
+  angle: number,
+) {
+  const halfWidth = flatWagonSpec(flatWagonVariant(v)!).halfWidth + 0.17;
+  const corners = [-v.length / 2, v.length / 2].flatMap((x) =>
+    [-halfWidth, halfWidth].flatMap((y) =>
+      [0, 3.15].map((z) => project(transform(point(x, y, z), point(), angle))),
+    ),
+  );
+  return {
+    left: Math.min(...corners.map((p) => p.x)),
+    right: Math.max(...corners.map((p) => p.x)),
+    top: Math.min(...corners.map((p) => p.y)),
+    bottom: Math.max(...corners.map((p) => p.y)),
+  };
+}
+export function containsFlatWagon(
+  v: Vehicle,
+  pose: { x: number; y: number; angle: number },
+  p: { x: number; y: number },
+  padding: number,
+) {
+  const b = flatWagonBounds(v, pose.angle);
+  return (
+    p.x >= pose.x + b.left - padding &&
+    p.x <= pose.x + b.right + padding &&
+    p.y >= pose.y + b.top - padding &&
+    p.y <= pose.y + b.bottom + padding
+  );
+}

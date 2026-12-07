@@ -1,0 +1,27 @@
+import { expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { renderShell } from './harness';
+import { FLAT_WAGON_VARIANTS } from '../../src/shared/flat-wagon-variants';
+it('shows both Prussian variants together with their own prices and actual portraits', () => {
+  renderShell();
+  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+  fireEvent.click(
+    scope.getByRole('button', { name: /Preußische Rungenwagen II d 5/ }),
+  );
+  for (const [key, variant, price] of [
+    ['smlpr', 'iid5', '5.200 M'],
+    ['smlprcab', 'iid5-cab', '5.700 M'],
+  ] as const) {
+    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+      target: { value: key },
+    });
+    expect(scope.getByRole('article').textContent).toContain(price);
+    expect(
+      scope.getByRole('img', {
+        name: 'Seitenansicht: ' + FLAT_WAGON_VARIANTS[variant].model,
+      }),
+    ).toBeTruthy();
+  }
+});

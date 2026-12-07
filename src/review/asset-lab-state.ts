@@ -1,3 +1,4 @@
+import { flatWagonsSetup, flatWagonsDefaults } from './asset-lab-flat-wagons';
 import {
   hrmzSetup,
   hrmzDefaults,
@@ -174,6 +175,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
   (hrmzCabSetup() ? 'ironjunction.assetLab.hrmzCab.v1' : null) ??
   (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
@@ -224,6 +226,7 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (flatWagonsSetup()) return flatWagonsDefaults();
   if (hrmzCabSetup()) return hrmzCabDefaults();
   if (hrmzSetup()) return hrmzDefaults();
   if (pw4Setup()) return pw4Defaults();

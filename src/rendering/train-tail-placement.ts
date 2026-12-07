@@ -1,3 +1,5 @@
+import { isFlatWagonVehicle } from './flat-wagon-vehicle';
+import { flatWagonTrackPose } from './flat-wagon-track-pose';
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
 import { bogieTrackPose } from './cc-track-pose';
@@ -74,6 +76,7 @@ function tailPose(
   base: ReturnType<typeof vehiclePartPoses>[number] | undefined,
 ) {
   if (!base) return base;
+  if (isFlatWagonVehicle(v)) return { ...base, ...flatWagonTrackPose(s, v) };
   if (isHrmzVehicle(v))
     return { ...base, ...hrmzEndPose(s, v, -v.facing as 1 | -1) };
   if (isExpressVehicle(v)) return { ...base, ...bogieTrackPose(s, v, 6.5) };

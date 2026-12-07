@@ -1,3 +1,5 @@
+import { flatWagonVariant, containsFlatWagon } from './flat-wagon-vehicle';
+import { placedFlatWagon, flatWagonAnchors } from './flat-wagon-model';
 import { hrmzVehicleParts, hrmzVehicleAnchors } from './hrmz-vehicle';
 import { PW4_ENTRY } from './pw4-catalog';
 import { placedOmmkParts } from './ommk-model';
@@ -90,6 +92,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: hrmzVehicleAnchors,
     contains: containsSml,
+  },
+  'flat-wagon': {
+    parts: (v) => placedFlatWagon(flatWagonVariant(v)!, 'empty'),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => flatWagonAnchors(flatWagonVariant(v)!),
+    contains: containsFlatWagon,
   },
   sml: {
     parts: (v) => placedSmlParts(v.brakeCab, 'empty'),

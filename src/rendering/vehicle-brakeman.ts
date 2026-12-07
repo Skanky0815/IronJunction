@@ -1,3 +1,5 @@
+import { isFlatWagonVehicle } from './flat-wagon-vehicle';
+import { flatWagonTrackPose } from './flat-wagon-track-pose';
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
 import type { GameState, Vehicle } from '../shared/types';
@@ -28,5 +30,6 @@ export function vehicleBrakemanPose(
   v: Vehicle,
   pose: { x: number; y: number; angle: number },
 ) {
+  if (isFlatWagonVehicle(v)) return flatWagonTrackPose(s, v);
   return isHrmzVehicle(v) ? hrmzEndPose(s, v, -1) : pose;
 }

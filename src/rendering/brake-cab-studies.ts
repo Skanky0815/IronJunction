@@ -1,3 +1,4 @@
+import { placedFlatWagon } from './flat-wagon-model';
 import { hrmzUnitParts } from './hrmz-unit';
 import { placedG10Parts } from './g10-model';
 import { placedOmkParts } from './omk-model';
@@ -8,6 +9,7 @@ import { brakeCabPersonnel } from './brake-cab-personnel';
 import type { PlacedPart } from './modular/assembly';
 
 export const BRAKE_CAB_MODELS = {
+  smlpr: () => placedFlatWagon('iid5-cab', 'empty'),
   g10: () => placedG10Parts('closed'),
   omk: () => placedOmkParts('cab'),
   ommk: () => placedOmmkParts('normalCab'),
@@ -54,6 +56,7 @@ function cabRoof(part: PlacedPart, kind: BrakeCabKind) {
     ['brake-cab-roof', 'brake-roof', 'brake-shelter-roof'].some((suffix) =>
       part.id.endsWith(suffix),
     ) ||
-    (kind === 'pwg' && part.id === 'pw:cab-roof')
+    (kind === 'pwg' && part.id === 'pw:cab-roof') ||
+    (kind === 'smlpr' && part.id.startsWith('flat:cab-roof'))
   );
 }

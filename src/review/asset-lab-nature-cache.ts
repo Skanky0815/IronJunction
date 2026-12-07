@@ -30,10 +30,8 @@ export function prepareNatureCache(view: LabView, assets: LabAsset[]) {
     entry.drawing.parent?.removeChild(entry.drawing);
     entry.front?.parent?.removeChild(entry.front);
     entry.foreground?.parent?.removeChild(entry.foreground);
-    if (alive.get(id) === entry.key) continue;
-    entry.drawing.destroy({ children: true, context: true });
-    entry.front?.destroy({ children: true, context: true });
-    entry.foreground?.destroy({ children: true, context: true });
+    if (alive.get(id) === entry.key && !destroyedEntry(entry)) continue;
+    destroyEntry(entry);
     cache.entries.delete(id);
   }
 }
@@ -41,10 +39,8 @@ export function restoreNature(view: LabView, asset: LabAsset): boolean {
   const cache = natureCache(view),
     entry = cache.entries.get(asset.id);
   if (!entry) return false;
-  if (entry.key !== key(asset)) {
-    entry.drawing.destroy({ children: true, context: true });
-    entry.front?.destroy({ children: true, context: true });
-    entry.foreground?.destroy({ children: true, context: true });
+  if (entry.key !== key(asset) || destroyedEntry(entry)) {
+    destroyEntry(entry);
     cache.entries.delete(asset.id);
     return false;
   }
@@ -120,6 +116,7 @@ function cacheableModel(type?: string) {
     'omk',
     'pw4',
     'hrmz',
+    'flatWagon',
     'ommk',
     'g10',
     'blockPost',
@@ -147,7 +144,21 @@ function uncachedModel(type?: string) {
     'omk',
     'pw4',
     'hrmz',
+    'flatWagon',
     'ommk',
     'coach',
   ].includes(type ?? '');
+}
+
+function destroyedEntry(entry: Entry) {
+  return (
+    entry.drawing.destroyed ||
+    entry.front?.destroyed ||
+    entry.foreground?.destroyed
+  );
+}
+function destroyEntry(entry: Entry) {
+  for (const drawing of [entry.drawing, entry.front, entry.foreground])
+    if (drawing && !drawing.destroyed)
+      drawing.destroy({ children: true, context: true });
 }

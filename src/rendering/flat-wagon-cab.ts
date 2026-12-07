@@ -1,0 +1,109 @@
+import { flatWagonCabDoors } from './flat-wagon-cab-doors';
+import { flatWagonCabCap } from './flat-wagon-cab-cap';
+import { brakeCabGlass, brakeCabInterior } from './brake-cab-interior';
+import { point } from './modular/assembly';
+import { box, tube, surface } from './platform-primitives';
+import {
+  flatWagonPart as part,
+  flatDeckEnd,
+  FLAT_RED as red,
+  FLAT_BLACK as black,
+  type FlatWagonSpec,
+} from './flat-wagon-spec';
+export function flatWagonCab(s: FlatWagonSpec) {
+  const x = flatDeckEnd(s, 1);
+  return [
+    part('cab-deck', [
+      box(x, -s.halfWidth, 1.24, 0.75, s.halfWidth * 2, 0.065, black),
+    ]),
+    part('cab-walls', walls(), point(x)),
+    part('cab-roof', roof(), point(x)),
+    part('cab-roof-infill', flatWagonCabCap(), point(x)),
+    brakeCabInterior(
+      'flat:brake-cab-interior',
+      'flat',
+      point(x + 0.3, 0, 1.305),
+      0,
+      point(0.18, 0, 0.895),
+    ),
+    ...flatWagonCabDoors(x),
+    ...[-1, 1].map((side) =>
+      part('cab-access:' + side, access(side), point(x)),
+    ),
+  ];
+}
+function walls() {
+  return [
+    box(0.04, -0.6, 1.305, 0.065, 1.2, 1.62, red, 'coachPaint'),
+    ...[-1, 1].flatMap((side) => sideFrame(side)),
+    ...endWindow(),
+    tube(point(0.32, 0, 1.32), point(0.32, 0, 2.15), 0.025, black),
+  ];
+}
+function sideFrame(side: number) {
+  const y = side * 0.6 - 0.035;
+  return [
+    box(0.04, y, 1.305, 0.1, 0.07, 1.62, red, 'coachPaint'),
+    box(0.6, y, 1.305, 0.08, 0.07, 1.62, red, 'coachPaint'),
+    box(0.14, y, 2.89, 0.46, 0.07, 0.035, red, 'coachPaint'),
+  ];
+}
+function endWindow() {
+  return [
+    box(0.615, -0.6, 1.305, 0.065, 1.2, 1.05, red, 'coachPaint'),
+    ...[-0.6, 0.37].map((y) => box(0.615, y, 2.355, 0.065, 0.23, 0.57, red)),
+    box(0.615, -0.6, 2.85, 0.065, 1.2, 0.075, red),
+    ...brakeCabGlass(point(0.647, -0.37, 2.355), 0.74, 0.495, 'x'),
+  ];
+}
+function roof() {
+  return Array.from({ length: 8 }, (_, i) => {
+    const p = (x: number, n: number) =>
+      point(x, -0.68 + n * 0.17, 2.94 + Math.sin((n * Math.PI) / 8) * 0.12);
+    return surface(
+      [p(-0.04, i), p(0.75, i), p(0.75, i + 1), p(-0.04, i + 1)],
+      0x44483f,
+      'wagonRoof',
+    );
+  });
+}
+function access(side: number) {
+  return [
+    ...[0, 1].map((i) =>
+      box(
+        0.05,
+        side * (1.3 - i * 0.25) - 0.16,
+        0.68 + i * 0.3,
+        0.55,
+        0.32,
+        0.045,
+        black,
+      ),
+    ),
+    ...[0.1, 0.57].map((x) =>
+      tube(
+        point(x, side * 1.18, 0.7),
+        point(x, side * 1.18, 1.3),
+        0.022,
+        black,
+      ),
+    ),
+    ...handrails(side),
+  ];
+}
+function handrails(side: number) {
+  return [
+    tube(
+      point(0.72, side * 0.65, 2.18),
+      point(0.72, side * 1.18, 1.8),
+      0.022,
+      black,
+    ),
+    tube(
+      point(0.72, side * 1.18, 1.8),
+      point(0.72, side * 1.18, 1.3),
+      0.022,
+      black,
+    ),
+  ];
+}

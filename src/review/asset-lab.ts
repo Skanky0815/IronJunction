@@ -1,3 +1,8 @@
+import {
+  flatWagonsSetup,
+  flatWagonsZoom,
+  describeFlatWagons,
+} from './asset-lab-flat-wagons';
 import { hrmzSetup, hrmzZoom, describeHrmz } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
@@ -125,7 +130,7 @@ function labLayers(app: Application) {
 }
 
 function labZoom() {
-  if (hrmzSetup() || pw4Setup()) return hrmzSetup() ? hrmzZoom() : pw4Zoom();
+  if (flatWagonsSetup() || hrmzSetup() || pw4Setup()) return newWagonZoom();
   if (ommkSetup()) return ommkZoom();
   if (workerHouseSetup()) return workerHouseZoom();
   if (expressSetup()) return expressZoom();
@@ -167,34 +172,42 @@ function infrastructureZoom() {
             ? 32
             : 24;
 }
-function initialSnap() {
-  if (
-    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup, hrmzSetup].some(
-      (setup) => setup(),
-    )
-  )
-    return false;
-  return ![
+const newWagonZoom = () =>
+  flatWagonsSetup() ? flatWagonsZoom() : hrmzSetup() ? hrmzZoom() : pw4Zoom();
+const customStudy = () =>
+  [
+    workerHouseSetup,
     expressSetup,
-    pwPostSetup,
-    ccSetup,
-    pwSetup,
-    personnelSetup,
-    smlSetup,
-    p8Setup,
-    g81Setup,
-    t11Setup,
-    t3Setup,
-    pw3Setup,
-    compartmentCoachSetup,
-    omkSetup,
     ommkSetup,
-    g10Setup,
-    coalSetup,
-    groundSetup,
-    bannerSetup,
-    boardsSetup,
+    pw4Setup,
+    hrmzSetup,
+    flatWagonsSetup,
   ].some((setup) => setup());
+function initialSnap() {
+  return (
+    !customStudy() &&
+    ![
+      expressSetup,
+      pwPostSetup,
+      ccSetup,
+      pwSetup,
+      personnelSetup,
+      smlSetup,
+      p8Setup,
+      g81Setup,
+      t11Setup,
+      t3Setup,
+      pw3Setup,
+      compartmentCoachSetup,
+      omkSetup,
+      ommkSetup,
+      g10Setup,
+      coalSetup,
+      groundSetup,
+      bannerSetup,
+      boardsSetup,
+    ].some((setup) => setup())
+  );
 }
 function initialState(): LabState {
   const assets = loadAssets();
@@ -272,6 +285,7 @@ function initialPreviews() {
 }
 
 const GRID_FREE_SETUPS = [
+  flatWagonsSetup,
   workerHouseSetup,
   expressSetup,
   ommkSetup,
@@ -320,33 +334,31 @@ function turnoutZoom() {
 }
 
 function initialAnchors() {
-  if (
-    [workerHouseSetup, expressSetup, ommkSetup, pw4Setup, hrmzSetup].some(
-      (setup) => setup(),
-    )
-  )
-    return false;
   return (
-    !pwPostSetup() &&
-    !pwSetup() &&
-    !personnelSetup() &&
-    !p8Setup() &&
-    !g81Setup() &&
-    !t11Setup() &&
-    !t3Setup() &&
-    !pw3Setup() &&
-    !compartmentCoachSetup() &&
-    !omkSetup() &&
-    !ommkSetup() &&
-    !pw4Setup() &&
-    !hrmzSetup() &&
-    !groundSetup() &&
-    !bannerSetup() &&
-    !boardsSetup()
+    !customStudy() &&
+    ![
+      pwPostSetup,
+      pwSetup,
+      personnelSetup,
+      p8Setup,
+      g81Setup,
+      t11Setup,
+      t3Setup,
+      pw3Setup,
+      compartmentCoachSetup,
+      omkSetup,
+      ommkSetup,
+      pw4Setup,
+      hrmzSetup,
+      groundSetup,
+      bannerSetup,
+      boardsSetup,
+    ].some((setup) => setup())
   );
 }
 
 function describeStudies() {
+  describeFlatWagons();
   describePw4();
   describeHrmz();
   describeOmmk();

@@ -1,0 +1,85 @@
+import { flatWagonSpokes } from './flat-wagon-wheels';
+import { point, placeAssembly, transform, type Part } from './modular/assembly';
+import { wagonRunningGear } from './goods-wagon-running-gear';
+import {
+  flatWagonSpec,
+  flatFrameEnd,
+  flatDeckEnd,
+  type FlatWagonVariant,
+  type FlatWagonLoad,
+  type FlatWagonSpec,
+} from './flat-wagon-spec';
+import { flatWagonFrame } from './flat-wagon-frame';
+import { flatWagonBody } from './flat-wagon-body';
+import { flatWagonCab } from './flat-wagon-cab';
+import { flatWagonCargo } from './flat-wagon-cargo';
+import { flatWagonSockets } from './flat-wagon-sockets';
+export function flatWagonParts(
+  v: FlatWagonVariant,
+  load: FlatWagonLoad = 'empty',
+): Part[] {
+  const s = flatWagonSpec(v);
+  return [
+    { id: 'flat', origin: point(), shapes: [], anchors: flatWagonAnchors(v) },
+    ...flatWagonFrame(s),
+    ...runningGear(s),
+    ...flatWagonBody(s),
+    ...(s.cab ? flatWagonCab(s) : []),
+    ...flatWagonCargo(s, load),
+    ...flatWagonSockets(s),
+  ];
+}
+function runningGear(s: FlatWagonSpec) {
+  return wagonRunningGear(s.axleBase, s.cab).map((p) => ({
+    ...p,
+    id: p.id.replace('g10:', 'flat:'),
+    parent: 'flat',
+    origin: point(p.origin.x - s.shift, p.origin.y, p.origin.z),
+    shapes:
+      !s.rail && p.id.includes('wheel-spokes:')
+        ? flatWagonSpokes(Number(p.id.split(':').at(-1)))
+        : p.shapes,
+  }));
+}
+export function placedFlatWagon(
+  v: FlatWagonVariant,
+  load: FlatWagonLoad,
+  angle = 0,
+  door = 0,
+) {
+  return placeAssembly(
+    { id: 'flat', parts: flatWagonParts(v, load) },
+    { 'cabDoor:1': (door * Math.PI) / 2, 'cabDoor:-1': (-door * Math.PI) / 2 },
+  ).map((p) => ({
+    ...p,
+    position: transform(p.position, point(), angle),
+    angle: p.angle + angle,
+  }));
+}
+export function flatWagonAnchors(
+  v: FlatWagonVariant,
+): Record<string, ReturnType<typeof point>> {
+  const s = flatWagonSpec(v);
+  return Object.fromEntries(
+    [-1, 1].flatMap((e) => {
+      const x = flatFrameEnd(s, e);
+      return [
+        [`coupling:${e}`, point(x + e * 0.45, 0, 1.04)],
+        [`couplingTrigger:${e}`, point(x + e * 0.65, 0, 1.04)],
+        [
+          `shunter:${e}`,
+          s.cab && e > 0
+            ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)
+            : point(x - e * 0.2, e * 1.27, 0.8),
+        ],
+        [`tail:round:${e}`, point(x + e * 0.53, -e * 0.875, 1.1)],
+        ...[-1, 1].flatMap((y) => [
+          [`buffer:${e}:${y}`, point(x + e * 0.65, y * 0.875, 1.04)],
+          [`tail:${e}:${y}`, point(x - e * 0.08, y * 1.2, 1.41)],
+        ]),
+        [`axle:${e}`, point((e * s.axleBase) / 2 - s.shift, 0, 0.5)],
+        [`load:${e}`, point(e * (s.halfDeck - 0.4) - s.shift, 0, 1.4)],
+      ];
+    }),
+  );
+}

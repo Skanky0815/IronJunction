@@ -1,3 +1,4 @@
+import { createWorldFlatWagon } from './world-view-flat-wagon';
 import { cargoDoorStates } from '../simulation/cargo-doors';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { createWorldHrmz } from './world-view-hrmz';
@@ -66,6 +67,7 @@ type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
 type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
+  'flat-wagon': (m, w) => stateScene(createWorldFlatWagon(m, w)),
   hrmz: (m, w) => stateScene(createWorldHrmz(m, w)),
   pw4: (m, w) => stateScene(createWorldPw4(m, w)),
   express: (m, w) => stateScene(createWorldExpress(m, w)),

@@ -1,3 +1,4 @@
+import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
 import { hrmzCatalogue } from './asset-lab-hrmz';
 import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
@@ -39,6 +40,7 @@ export type Definition = {
       | 'expressCoach'
       | 'pw4'
       | 'hrmz'
+      | 'flatWagon'
       | 'pwpost'
       | 'cc'
       | 'pw'
@@ -97,6 +99,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...omkCatalogue(),
   ...pw4Catalogue(),
   ...hrmzCatalogue(),
+  ...flatWagonsCatalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),
