@@ -1,3 +1,4 @@
+import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
 import { hrmzSetup } from './asset-lab-hrmz';
@@ -352,6 +353,7 @@ function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
 }
 
 const wagonLabels = () =>
+  gmlSetup() ||
   ssmlSetup() ||
   omkSetup() ||
   ommkSetup() ||

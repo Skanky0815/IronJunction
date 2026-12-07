@@ -1,3 +1,5 @@
+import { groundDefaults } from './asset-lab-ground-defaults';
+import { gmlSetup, gmlDefaults } from './asset-lab-gml';
 import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import { flatWagonsSetup, flatWagonsDefaults } from './asset-lab-flat-wagons';
 import {
@@ -76,7 +78,7 @@ import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
 import { platformSetup, platformDefaults } from './asset-lab-platform';
 import { boardsSetup, boardDefaults } from './asset-lab-boards';
 import { bannerSetup, bannerAssets } from './asset-lab-banner';
-import { terrainDefaults, terrainSetup } from './asset-lab-terrain';
+import { terrainSetup } from './asset-lab-terrain';
 import type { PreviewValue } from './asset-lab-preview-model';
 import type { CraneSwingDirection } from '../rendering/water-crane-state';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
@@ -177,6 +179,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (gmlSetup() ? 'ironjunction.assetLab.gml.v1' : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
@@ -230,6 +233,7 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (gmlSetup()) return gmlDefaults();
   if (ssmlSetup()) return ssmlDefaults();
   if (flatWagonsSetup()) return flatWagonsDefaults();
   if (hrmzCabSetup()) return hrmzCabDefaults();
@@ -372,16 +376,6 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
     : null;
 }
 
-function groundDefaults(): LabAsset[] {
-  if (terrainSetup()) return terrainDefaults();
-  return ['building', 'coal', 'water'].map((kind, i) => ({
-    id: `M0${i + 1}`,
-    kind: `ground-${kind}-matrix`,
-    x: -12 + i * 9,
-    y: -6,
-    angle: 0,
-  }));
-}
 function coalDefaults(): LabAsset[] {
   return [
     { id: 'B01', kind: 'coal', x: 0, y: -5.12, angle: 0 },

@@ -1,0 +1,78 @@
+import { wagonClasses } from '../simulation/wagon-classes';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+import type { Definition } from './asset-lab-catalogue';
+import type { LabAsset } from './asset-lab-state';
+export const gmlSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'gml';
+const VIEWS = {
+  model: 'Schrägansicht',
+  side: 'Seitenansicht',
+  opposite: 'Gegenseite',
+  front: 'Bremserende',
+  rear: 'Andere Stirnseite',
+  loaded: 'Schiebetür offen · Kisten',
+};
+export function gmlCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    [false, true].flatMap((cab) =>
+      Object.entries(VIEWS).map(([view, label]) => [
+        'gml:' + (cab ? 'cab:' : 'plain:') + view,
+        {
+          label: 'Gml · ' + (cab ? 'mit' : 'ohne') + ' Bremserhaus · ' + label,
+          prefix: 'GM',
+          category: 'vehicle',
+          object: { type: 'gml', variant: (cab ? 'cab:' : 'plain:') + view },
+          vehicle: () => labVehicle(cab),
+        },
+      ]),
+    ),
+  );
+}
+function labVehicle(cab: boolean) {
+  return wagonVehicle(
+    wagonClasses.find((c) => c.key === (cab ? 'gmlcab' : 'gml'))!,
+    {
+      id: 'lab-gml',
+      number: cab ? 'Erfurt 8751' : 'Erfurt 8835',
+      owner: 'Baukasten',
+    },
+  );
+}
+export function gmlDefaults(): LabAsset[] {
+  return [false, true]
+    .flatMap((cab, column) =>
+      Object.keys(VIEWS).map((view, row) => ({
+        id: String.fromCharCode(65 + column) + String(row + 1).padStart(2, '0'),
+        kind: 'gml:' + (cab ? 'cab:' : 'plain:') + view,
+        x: (column ? 1 : -1) * 9,
+        y: -17 + row * 7,
+        angle:
+          view === 'side'
+            ? 0
+            : view === 'opposite'
+              ? Math.PI
+              : view === 'front'
+                ? Math.PI / 2
+                : view === 'rear'
+                  ? -Math.PI / 2
+                  : Math.PI / 10,
+      })),
+    )
+    .concat([
+      { id: 'REF', kind: 'interlocking', x: -9, y: 29, angle: 0 },
+      { id: 'REF2', kind: 'ssml:model', x: 9, y: 29, angle: Math.PI / 10 },
+    ]);
+}
+export const gmlZoom = () =>
+  Math.min(
+    (document.querySelector('#viewport')!.clientWidth - 60) / 39,
+    (document.querySelector('#viewport')!.clientHeight - 60) / 55,
+  );
+export function describeGml() {
+  if (!gmlSetup()) return;
+  document.querySelector('.toolbar > span')!.textContent =
+    'Gml · Großräumiger gedeckter Wagen · Tonnendach';
+  document.querySelector('footer')!.textContent =
+    'A01–A06 ohne Haus · B01–B06 mit Haus · schräg, Seite, Gegenseite, beide Stirnseiten und offene Schiebetür mit Kisten. REF Stellwerk, REF2 SSml als Hausvergleich. Maßstudie A9: 12,10/12,80 m LüP, 7 m Achsstand. Bremserhaus und seitliche Handläufe wie SSml. Im Spiel, Katalog und Kaufangebot verfügbar.';
+}

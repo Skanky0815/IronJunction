@@ -1,3 +1,4 @@
+import { gmlWagons } from './wagon-classes-gml';
 import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import { flatWagons, railWagon } from './wagon-classes-flat';
 import { bolsterWagons } from './wagon-classes-bolster';
@@ -16,6 +17,7 @@ const goods = (spec: Spec): WagonClass => ({
 });
 
 export const goodsWagons: WagonClass[] = [
+  ...gmlWagons,
   goods({
     key: 'g',
     shape: 'covered',

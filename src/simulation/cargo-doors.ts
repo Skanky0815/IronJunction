@@ -21,7 +21,10 @@ function opening(o: CargoOrder) {
 
 function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
   const key = wagonClass(v.model)?.key;
-  return key === 'g' || (key === 'omk' && o.operation === 'unload');
+  return (
+    ['g', 'gml', 'gmlcab'].includes(key ?? '') ||
+    (key === 'omk' && o.operation === 'unload')
+  );
 }
 
 function stationary(s: GameState, vehicleId: string) {

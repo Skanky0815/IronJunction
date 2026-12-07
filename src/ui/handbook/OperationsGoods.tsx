@@ -40,7 +40,9 @@ export function CatalogSection() {
         der lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
         Ladearbeit. Für die Bremsprüfung zählt beim II d 5 nur die Ausführung
         mit Bremserhaus als Handbremswagen. Der vierachsige SSml transportiert
-        bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus.
+        bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus. Der Gml fasst
+        bis zu 14 t Stückgut oder Schnittholz; nur seine Ausführung mit
+        Bremserhaus zählt als Handbremswagen.
       </p>
     </Section>
   );

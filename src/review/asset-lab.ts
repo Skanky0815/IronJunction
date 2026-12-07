@@ -1,3 +1,4 @@
+import { gmlSetup, gmlZoom, describeGml } from './asset-lab-gml';
 import { ssmlSetup, ssmlZoom, describeSsml } from './asset-lab-ssml';
 import {
   flatWagonsSetup,
@@ -164,6 +165,7 @@ function labZoom() {
 function infrastructureZoom() {
   if (crossingSetup()) return crossingZoom();
 
+  if (gmlSetup()) return gmlZoom();
   if (ssmlSetup()) return ssmlZoom();
   return mainSignalsSetup() || distantSignalsSetup()
     ? mainSignalZoom()
@@ -187,6 +189,7 @@ const customStudy = () =>
     pw4Setup,
     hrmzSetup,
     flatWagonsSetup,
+    gmlSetup,
     ssmlSetup,
   ].some((setup) => setup());
 function initialSnap() {
@@ -291,6 +294,7 @@ function initialPreviews() {
 }
 
 const GRID_FREE_SETUPS = [
+  gmlSetup,
   ssmlSetup,
   flatWagonsSetup,
   workerHouseSetup,
@@ -366,6 +370,7 @@ function initialAnchors() {
 }
 
 function describeStudies() {
+  describeGml();
   describeSsml();
   describeFlatWagons();
   describePw4();

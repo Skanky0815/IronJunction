@@ -1,3 +1,5 @@
+import { containsGml } from './gml-vehicle';
+import { placedGml, gmlAnchors } from './gml-model';
 import { containsSsml } from './ssml-vehicle';
 import { placedSsml, ssmlAnchors } from './ssml-model';
 import { flatWagonVariant, containsFlatWagon } from './flat-wagon-vehicle';
@@ -94,6 +96,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: hrmzVehicleAnchors,
     contains: containsSml,
+  },
+  gml: {
+    parts: (v) => placedGml(v.brakeCab, v.load > 0),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => gmlAnchors(v.brakeCab),
+    contains: containsGml,
   },
   ssml: {
     parts: () => placedSsml(),

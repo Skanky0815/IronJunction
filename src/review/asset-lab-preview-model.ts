@@ -1,3 +1,4 @@
+import { gmlPreviewSpec } from './asset-lab-gml-preview';
 import { ssmlPreviewSpec } from './asset-lab-ssml-preview';
 import { flatWagonPreviewSpec } from './asset-lab-flat-wagon-preview';
 import { crossingPreviewSpec } from './asset-lab-crossing';
@@ -89,6 +90,7 @@ export function previewSpec(kind: string): PreviewSpec {
 }
 
 function vehiclePreviewSpec(kind: string): PreviewSpec | null {
+  if (definition(kind).object?.type === 'gml') return gmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'ssml') return ssmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'flatWagon')
     return flatWagonPreviewSpec(kind);

@@ -1,0 +1,76 @@
+import { expect, it } from 'vitest';
+import { GML_GEOMETRY as G } from '../../src/shared/gml-geometry';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand } from '../../src/simulation/engine';
+import { offerFor } from '../../src/simulation/procurement';
+import {
+  brakeEquipment,
+  trainBrakemen,
+} from '../../src/simulation/freight-brakes';
+import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
+import { validateSave } from '../../src/persistence/save';
+import { storeState } from '../../src/simulation/economy-state';
+it.each([false, true])(
+  'buys and delivers the Gml variant with cab=%s',
+  (cab) => {
+    const model = cab ? G.cabModel : G.model,
+      s = createWorld();
+    expect(offerFor(model)).toMatchObject({
+      price: cab ? 7300 : 6900,
+      upkeep: 2,
+    });
+    applyCommand(s, { type: 'buyVehicle', model });
+    applyCommand(s, { type: 'requestFreight' });
+    const v = s.vehicles['kauf-1'];
+    expect(v).toMatchObject({
+      model,
+      length: cab ? 12.8 : 12.1,
+      weight: cab ? 13.3 : 12.5,
+      capacity: 15,
+      brakeCab: cab,
+    });
+    expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(brakeEquipment(v)).toMatchObject({
+      axles: 2,
+      handWeight: cab ? 10 : 0,
+    });
+    const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
+    c.offstage = undefined;
+    c.movementMode = 'train';
+    expect(trainBrakemen(s, c).some((m) => m.vehicleId === v.id)).toBe(cab);
+    expect(
+      vehicleBrakemanParts(v, 1).some(
+        (p) => p.id === 'personnel:brakeman:head',
+      ),
+    ).toBe(cab);
+  },
+);
+it('supplies Gml wagons through real goods transfers', () => {
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = createWorld();
+    s.seed = seed;
+    s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
+    s.economy.transports = [
+      {
+        id: 'timber',
+        demandId: 'timber',
+        from: 'saw',
+        to: 'lindenau',
+        commodity: 'Schnittholz',
+        amount: 140,
+        assigned: 0,
+        loaded: 0,
+        delivered: 0,
+        createdAt: s.time,
+        cancelled: false,
+        status: 'open',
+        closedAt: null,
+      },
+    ];
+    storeState(s, 'saw', 'Schnittholz')!.amount = 140;
+    applyCommand(s, { type: 'requestFreight' });
+    for (const w of s.freight!.wagons) seen.add(w.classKey);
+  }
+  expect(seen.has('gml') || seen.has('gmlcab')).toBe(true);
+});

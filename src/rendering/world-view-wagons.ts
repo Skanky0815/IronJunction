@@ -1,3 +1,4 @@
+import { createWorldGml } from './world-view-gml';
 import { createWorldSsml } from './world-view-ssml';
 import { createWorldFlatWagon } from './world-view-flat-wagon';
 import { cargoDoorStates } from '../simulation/cargo-doors';
@@ -60,7 +61,7 @@ function stateScene(scene: {
   return {
     place: (pool, v, selected, _pose, s) =>
       s && scene.place(pool, v, selected, s),
-    update: (s, seconds) => scene.update(s, seconds),
+    update: (s, seconds, doors) => scene.update(s, seconds, doors),
   };
 }
 
@@ -68,6 +69,7 @@ type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
 type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
+  gml: (m, w) => stateScene(createWorldGml(m, w)),
   ssml: (m, w) => stateScene(createWorldSsml(m, w)),
   'flat-wagon': (m, w) => stateScene(createWorldFlatWagon(m, w)),
   hrmz: (m, w) => stateScene(createWorldHrmz(m, w)),

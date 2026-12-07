@@ -1,3 +1,4 @@
+import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
@@ -31,6 +32,7 @@ export function vehicleBrakemanPose(
   v: Vehicle,
   pose: { x: number; y: number; angle: number },
 ) {
+  if (isGmlVehicle(v)) return gmlTrackPose(s, v);
   if (isSsmlVehicle(v)) return ssmlTrackPose(s, v);
   if (isFlatWagonVehicle(v)) return flatWagonTrackPose(s, v);
   return isHrmzVehicle(v) ? hrmzEndPose(s, v, -1) : pose;

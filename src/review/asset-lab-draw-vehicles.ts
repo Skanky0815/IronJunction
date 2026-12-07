@@ -1,3 +1,4 @@
+import { drawLabGml } from './asset-lab-gml-drawing';
 import { drawLabSsml } from './asset-lab-ssml-drawing';
 import { drawLabFlatWagon } from './asset-lab-flat-wagon-drawing';
 import { drawLabHrmz } from './asset-lab-hrmz-drawing';
@@ -42,6 +43,7 @@ const DRAW: Record<
   hrmz: drawLabHrmz,
   flatWagon: drawLabFlatWagon,
   ssml: drawLabSsml,
+  gml: drawLabGml,
   ommk: drawLabOmmk,
   g10: drawLabG10,
 };

@@ -41,9 +41,12 @@ describe('Bedarf der Übergabe', () => {
   it('bildet einen passenden Wagen für eine kleine Sendung ohne Füllwagen', () => {
     const s = demand('Stückgut', 3);
     const before = structuredClone(s);
-    expect(plan(s)).toMatchObject([
-      { spec: { classKey: 'g' }, amount: 3, operation: 'unload' },
-    ]);
+    const wagons = plan(s);
+    expect(wagons).toHaveLength(1);
+    expect(wagons[0]).toMatchObject({ amount: 3, operation: 'unload' });
+    expect(['g', 'gml', 'gmlcab']).toContain(wagons[0].spec.classKey);
+    const c = wagonClasses.find((c) => c.key === wagons[0].spec.classKey)!;
+    expect(c.goods?.some((g) => g.commodity === 'Stückgut')).toBe(true);
     expect(s).toEqual(before);
   });
 
