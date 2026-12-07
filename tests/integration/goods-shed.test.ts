@@ -87,7 +87,12 @@ describe('Güterschuppen mit Ladegleis', () => {
     const store = storeState(s, 'goodsShed', 'Stückgut')!,
       before = store.amount + store.consumed;
     applyCommand(s, { type: 'cargo', consistId: c.id });
-    for (let i = 0; i < 1201; i++) tick(s);
+    for (
+      let i = 0;
+      i < 60000 && s.orders.some((o) => o.phase === 'working');
+      i++
+    )
+      tick(s);
     expect(totalLoad(s, c.vehicleIds)).toBe(0);
     expect(store.amount + store.consumed).toBeCloseTo(before + 24, 6);
     expect(validateSave(s)).toEqual(s);

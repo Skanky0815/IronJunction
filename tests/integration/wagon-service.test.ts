@@ -93,7 +93,7 @@ function work(s: GameState, consistId: string) {
   expect(!!c.quarry || s.orders.some((o) => o.phase === 'working')).toBe(true);
   for (
     let i = 0;
-    i < 15000 && (c.quarry || s.orders.some((o) => o.phase === 'working'));
+    i < 60000 && (c.quarry || s.orders.some((o) => o.phase === 'working'));
     i++
   )
     tick(s);

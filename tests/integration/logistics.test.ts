@@ -41,7 +41,12 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
       store = storeState(s, 'saw', 'Stückgut')!,
       stockBefore = store.amount + 24 + store.consumed;
     applyCommand(s, { type: 'cargo', consistId: c.id });
-    for (let i = 0; i < 1201; i++) tick(s);
+    for (
+      let i = 0;
+      i < 60000 && s.orders.some((o) => o.phase === 'working');
+      i++
+    )
+      tick(s);
     expect(totalLoad(s, c.vehicleIds)).toBe(0);
     expect(store.amount + store.consumed).toBeCloseTo(stockBefore, 6);
     expect(vehiclePoses(s)).toEqual(before);

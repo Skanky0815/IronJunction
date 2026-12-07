@@ -8,6 +8,7 @@ import type {
 } from '../shared/types';
 import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
 import { industry, industrySite, siteLabel } from './industries';
+import { handlingDuration } from './cargo-handling';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
 
@@ -23,8 +24,10 @@ export function localSite(
 
 export function orderDuration(
   model: string,
-  o: Pick<CargoOrder, 'commodity' | 'amount'>,
+  o: Pick<CargoOrder, 'commodity' | 'amount' | 'operation'>,
 ) {
+  const handled = handlingDuration(o);
+  if (handled !== null) return handled;
   const spec = cargoSpec(model, o.commodity)!;
   return Math.max(1, Math.round((spec.duration * o.amount) / spec.amount));
 }
@@ -57,7 +60,7 @@ export function createWagonOrder(
 ) {
   const operation = industry(t.from).external ? 'unload' : 'load';
   const base = { commodity: t.commodity, amount };
-  const duration = orderDuration(v.model, base);
+  const duration = orderDuration(v.model, { ...base, operation });
   const order: CargoOrder = {
     id: nextEconomyId(s, 'W'),
     vehicleId: v.id,
