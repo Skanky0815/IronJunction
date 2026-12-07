@@ -1,5 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import type { Consist } from '../shared/types';
+import { facesViewer } from './modular/assembly';
 
 export type LampSpot = { end: number; side: number; red: boolean };
 
@@ -34,3 +35,7 @@ export function paintLamp(
   });
   g.circle(x, y, 0.085 * size).fill(red ? 0xe0412a : 0xffedb5);
 }
+
+export const lampFacesViewer = (end: number, angle: number) =>
+  facesViewer({ x: end * Math.cos(angle), y: end * Math.sin(angle), z: 0 }) >
+  -0.05;

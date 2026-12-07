@@ -4,7 +4,7 @@ import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { p8LampPosition } from './p8-anchors';
 import { point, project, transform } from './modular/assembly';
-import { locoLampSpots, paintLamp } from './loco-lamps';
+import { lampFacesViewer, locoLampSpots, paintLamp } from './loco-lamps';
 export function drawP8Lamps(
   g: Graphics,
   v: Vehicle,
@@ -17,7 +17,7 @@ export function drawP8Lamps(
     const pose = poses.find(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
-    if (!pose) continue;
+    if (!pose || !lampFacesViewer(end, pose.angle)) continue;
     const p = lampPoint(end, side, pose.center, pose.angle);
     paintLamp(g, pose.x + p.x, pose.y + p.y, red);
   }

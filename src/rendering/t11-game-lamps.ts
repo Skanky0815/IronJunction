@@ -3,7 +3,7 @@ import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { t11LampPosition } from './t11-lamps';
-import { locoLampSpots, paintLamp } from './loco-lamps';
+import { lampFacesViewer, locoLampSpots, paintLamp } from './loco-lamps';
 import type { LampSpot } from './loco-lamps';
 export function t11SpotPoints(spots: LampSpot[], angle: number) {
   return spots.map(({ end, side }) => {
@@ -26,7 +26,9 @@ export function drawT11Lamps(
   pose: VehiclePose,
   tail = false,
 ) {
-  const spots = locoLampSpots(v.facing, mode, tail);
+  const spots = locoLampSpots(v.facing, mode, tail).filter((spot) =>
+    lampFacesViewer(spot.end, pose.angle),
+  );
   t11SpotPoints(spots, pose.angle).forEach((p, i) =>
     paintLamp(g, pose.x + p.x, pose.y + p.y, spots[i].red),
   );
