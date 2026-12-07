@@ -20,7 +20,8 @@ function natureCache(view: LabView): Cache {
   }
   return cache;
 }
-const key = (asset: LabAsset) => `${asset.kind}:${asset.angle}`;
+const key = (asset: LabAsset) =>
+  `${asset.kind}:${asset.angle}:${asset.signText ?? ''}`;
 export function prepareNatureCache(view: LabView, assets: LabAsset[]) {
   const cache = natureCache(view),
     alive = new Map(assets.map((a) => [a.id, key(a)]));
@@ -101,6 +102,7 @@ export function raiseNatureForeground(view: LabView, id: string) {
 function cacheableModel(type?: string) {
   return [
     'expressCoach',
+    'townHouse',
     'workerHouse',
     'pwpost',
     'cc',
@@ -131,6 +133,7 @@ function cacheableModel(type?: string) {
 function uncachedModel(type?: string) {
   return [
     'expressCoach',
+    'townHouse',
     'workerHouse',
     'pwpost',
     'cc',

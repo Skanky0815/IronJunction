@@ -1,3 +1,8 @@
+import {
+  attachTownControls,
+  publishTownControls,
+} from './asset-lab-town-controls';
+import { townSetup, townZoom } from './asset-lab-town';
 import { gmlSetup, gmlZoom } from './asset-lab-gml';
 import { ssmlSetup, ssmlZoom } from './asset-lab-ssml';
 import { flatWagonsSetup, flatWagonsZoom } from './asset-lab-flat-wagons';
@@ -60,6 +65,7 @@ function publishSelection(state: LabState) {
   button('side').disabled = !a || !isWaterCrane(a.kind);
 }
 export function publishLab(state: LabState) {
+  publishTownControls(state);
   publishStationWaiting(state);
   publishStretcher(state);
   publishBoardExport(state);
@@ -83,7 +89,10 @@ function editSelected(state: LabState, id: 'x' | 'y' | 'angle') {
   a[id] =
     id === 'angle'
       ? (Math.max(-360, Math.min(360, n)) * Math.PI) / 180
-      : Math.max(id === 'x' ? -80 : -20, Math.min(id === 'x' ? 80 : 20, n));
+      : Math.max(
+          id === 'x' ? -80 : -20,
+          Math.min(id === 'x' || townSetup() ? 80 : 20, n),
+        );
   if (state.snap && isRailVehicle(a.kind) && id === 'y') a.y = 0;
 }
 
@@ -92,6 +101,7 @@ export function attachLabControls(state: LabState, update: () => void) {
     saveAssets(state);
     update();
   };
+  attachTownControls(state, change);
   attachStationWaitingControls(state, change);
   attachStretcher(state, change);
   attachPlacement(state, change);
@@ -171,6 +181,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (townSetup()) return townZoom();
   if (gmlSetup()) return gmlZoom();
   if (ssmlSetup()) return ssmlZoom();
   if (flatWagonsSetup()) return flatWagonsZoom();

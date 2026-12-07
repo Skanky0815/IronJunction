@@ -1,3 +1,4 @@
+import { drawTownStreet } from './world-view-town-street';
 import { loadingZone } from '../simulation/loading-zones';
 import type { LoadingSite } from '../shared/types';
 import {
@@ -63,6 +64,7 @@ function drawGround(ctx: WorldContext) {
 }
 
 function drawLevelLayout(ctx: WorldContext) {
+  drawTownStreet(ctx);
   const runs = wireRuns(ctx.network);
   drawWorldWireRoutes(ctx, runs);
   drawFacilities(ctx);

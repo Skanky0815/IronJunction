@@ -41,10 +41,7 @@ function fillFace(
   return g.fill({
     texture,
     alpha: face.alpha,
-    color: litColor(
-      face.material === 'coachPaint' ? face.color : textureTint(face.material),
-      light,
-    ),
+    color: litColor(faceTint(face), light),
     textureSpace: 'global',
     matrix: materialMatrix(
       face.material === 'sawmillBoard' ||
@@ -83,6 +80,7 @@ function paintMaterialFinish(
   flat: number[],
   materials: MaterialPalette,
 ) {
+  paintTownFinish(g, face, flat, materials);
   paintCoachFinish(g, face, flat, materials);
   paintLocomotiveFinish(g, face, flat, materials);
   if (face.material === 'wagonInteriorWood' && materials.wagonInteriorWood)
@@ -212,4 +210,31 @@ function paintLocomotiveFinish(
       texture.source.height * 2,
     ),
   });
+}
+
+function faceTint(face: Face) {
+  return face.material === 'coachPaint' ||
+    face.material === 'townPlaster' ||
+    face.material === 'townDoor' ||
+    face.material === 'townPaving'
+    ? face.color
+    : textureTint(face.material);
+}
+
+function paintTownFinish(
+  g: Graphics,
+  face: Face,
+  flat: number[],
+  materials: MaterialPalette,
+) {
+  if (
+    (face.material === 'townPlaster' ||
+      face.material === 'townDoor' ||
+      face.material === 'townPaving') &&
+    materials[face.material]
+  )
+    g.poly(flat).fill({
+      color: litColor(face.color, paintedLight(face)),
+      alpha: 0.72,
+    });
 }

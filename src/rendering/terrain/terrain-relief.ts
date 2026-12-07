@@ -48,6 +48,7 @@ export function createReliefMesh(
       attributes: { aPosition: { buffer: g.position, format: 'float32x3' } },
       indexBuffer: indices(g.columns, g.rows),
     }),
+    'terrain-relief',
   );
   const shader = terrainShader(weights, textures, {
     fade,

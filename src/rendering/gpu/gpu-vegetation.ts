@@ -69,6 +69,7 @@ export function vegetationMesh(
       },
       indexBuffer: new Uint32Array(b.index),
     }),
+    'vegetation',
   );
   const shader = Shader.from({
     gl: { vertex, fragment },

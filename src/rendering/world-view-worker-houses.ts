@@ -1,3 +1,8 @@
+import { townModelsEnabled } from './town-house-profile';
+import { URBAN_LAMPS } from './town-house-urban-blocks';
+import { createGpuStaticTemplate } from './gpu/gpu-static-template';
+import { drawSettlementTownHouses } from './world-view-town-settlement';
+import { townSettlementHouse } from './town-house-settlement';
 import type { WorldContext } from './world-view-types';
 import { createGpuModel } from './gpu/gpu-model';
 import { assemblyFaces } from './modular/mesh';
@@ -27,10 +32,16 @@ type HouseMaterials = WorldContext['artwork']['coal'];
 export function addHouse(
   ctx: WorldContext,
   materials: HouseMaterials,
-  site: { variant: WorkerHouseVariant; x: number; y: number; angle: number },
+  site: {
+    variant: WorkerHouseVariant;
+    x: number;
+    y: number;
+    angle: number;
+    z?: number;
+  },
   paths: PlacedPart,
 ) {
-  const model = createGpuModel(materials);
+  const model = createGpuModel(materials, site.z ?? 0);
   const parts = placedWorkerHouseParts(site.variant);
   parts.push(paths);
   model.setFaces(assemblyFaces(parts));
@@ -39,7 +50,9 @@ export function addHouse(
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
   model.root.eventMode = 'none';
   for (const sign of villageSigns(site.variant))
-    model.root.addChild(signLettering(sign, site.angle));
+    model.root.addChild(
+      signLettering({ ...sign, z: sign.z + (site.z ?? 0) }, site.angle),
+    );
   ctx.layers.scenery.addChild(model.root);
 }
 
@@ -64,8 +77,11 @@ export function drawWorldWorkerHouses(ctx: WorldContext) {
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   for (const site of WORKER_HOUSE_SITES)
     addHouse(ctx, materials, site, streetPaths(site));
-  for (const site of SETTLEMENT_HOUSES)
+  for (const site of SETTLEMENT_HOUSES.filter(
+    (site) => !townSettlementHouse(site),
+  ))
     addHouse(ctx, materials, site, frontPaths(site));
+  drawSettlementTownHouses(ctx);
   for (const site of SETTLEMENT_FURNITURE)
     addHouse(
       ctx,
@@ -88,13 +104,17 @@ const NO_PATHS: PlacedPart = {
 };
 
 function addLamps(ctx: WorldContext, materials: HouseMaterials) {
-  for (const p of SETTLEMENT_LAMPS) {
-    const model = createGpuModel(materials);
-    model.setFaces(
-      assemblyFaces(
-        placeAssembly({ id: 'street-lamp', parts: [lampPart(false)] }, {}),
-      ),
-    );
+  const create = createGpuStaticTemplate(
+    assemblyFaces(
+      placeAssembly({ id: 'street-lamp', parts: [lampPart(false)] }, {}),
+    ),
+    materials,
+  );
+  for (const p of [
+    ...SETTLEMENT_LAMPS,
+    ...(townModelsEnabled() ? URBAN_LAMPS : []),
+  ]) {
+    const model = create();
     model.place(p.x, p.y, 0);
     model.root.position.set(p.x, p.y);
     model.root.label = 'scenery:street-lamp:gpu';
@@ -151,6 +171,10 @@ function streetPaths(site: (typeof WORKER_HOUSE_SITES)[number]): PlacedPart {
 }
 
 export function focusWorkerHouses(camera: Camera) {
+  if (new URLSearchParams(location.search).get('ansicht') === 'bahnhofsplatz')
+    camera.focus({ x: 569, y: 280 }, 6);
+  if (new URLSearchParams(location.search).get('ansicht') === 'stadt')
+    camera.focus({ x: 569, y: 210 }, 3.2);
   if (new URLSearchParams(location.search).get('ansicht') === 'bahnarbeiter')
     camera.focus({ x: 568, y: 210 }, 8);
 }

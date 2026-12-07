@@ -1,3 +1,4 @@
+import { trackGeometry } from './gpu-memory';
 import type { Buffer, Geometry } from 'pixi.js';
 
 type Uploadable = Buffer & {
@@ -6,8 +7,11 @@ type Uploadable = Buffer & {
 };
 
 const pending = new Set<Geometry>();
+const EMPTY_16 = new Uint16Array(0);
+const EMPTY_32 = new Uint32Array(0);
 
-export function releaseAfterUpload(geometry: Geometry) {
+export function releaseAfterUpload(geometry: Geometry, kind = 'model') {
+  trackGeometry(geometry, kind);
   pending.add(geometry);
   geometry.once('destroy', () => {
     pending.delete(geometry);
@@ -37,11 +41,25 @@ function dropData(buffer: Uploadable) {
 export function releaseUploaded(renderer: number) {
   for (const geometry of pending) {
     const buffers = vertexBuffers(geometry);
-    if (!buffers.every((b) => uploaded(b, renderer))) continue;
+    if (!geometry.buffers.every((b) => uploaded(b as Uploadable, renderer)))
+      continue;
     void geometry.bounds;
     buffers.forEach(dropData);
+    releaseIndices(geometry);
     pending.delete(geometry);
   }
 }
 
 export const pendingReleases = () => pending.size;
+
+function releaseIndices(geometry: Geometry) {
+  const buffer = geometry.indexBuffer;
+  if (!buffer) return;
+  geometry.indexCount ||= buffer.data.length;
+  buffer.autoGarbageCollect = false;
+  Reflect.set(
+    buffer,
+    '_data',
+    buffer.data.BYTES_PER_ELEMENT === 2 ? EMPTY_16 : EMPTY_32,
+  );
+}

@@ -28,8 +28,8 @@ function upload(geometry: Geometry) {
     } as never;
 }
 
-describe('gpu vertex release', () => {
-  it('keeps vertex data until every vertex buffer is uploaded', () => {
+describe('gpu buffer release', () => {
+  it('keeps CPU data until every buffer is uploaded', () => {
     const geometry = releaseAfterUpload(quad());
     releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
@@ -37,8 +37,33 @@ describe('gpu vertex release', () => {
     releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toBeNull();
     expect(geometry.getBuffer('aPosition').autoGarbageCollect).toBe(false);
-    expect(geometry.indexBuffer.data).toHaveLength(6);
+    expect(geometry.indexBuffer.data).toHaveLength(0);
+    expect(geometry.indexCount).toBe(6);
+    expect(geometry.indexBuffer.data.BYTES_PER_ELEMENT).toBe(4);
     expect(geometry.bounds.maxX).toBe(quad().bounds.maxX);
+  });
+
+  it('waits for the index upload before releasing vertices', () => {
+    const geometry = releaseAfterUpload(quad());
+    upload(geometry);
+    delete geometry.indexBuffer._gpuData[RENDERER];
+    releaseUploaded(RENDERER);
+    expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
+    upload(geometry);
+    releaseUploaded(RENDERER);
+    expect(geometry.indexCount).toBe(6);
+  });
+
+  it('preserves a partial draw count and 16-bit index format', () => {
+    const geometry = quad();
+    geometry.indexBuffer.data = new Uint16Array([0, 1, 2, 0, 2, 3]);
+    geometry.indexCount = 3;
+    releaseAfterUpload(geometry);
+    upload(geometry);
+    releaseUploaded(RENDERER);
+    expect(geometry.indexCount).toBe(3);
+    expect(geometry.indexBuffer.data).toHaveLength(0);
+    expect(geometry.indexBuffer.data.BYTES_PER_ELEMENT).toBe(2);
   });
 
   it('leaves geometry alone that animates its own vertices', () => {
@@ -47,6 +72,7 @@ describe('gpu vertex release', () => {
     upload(geometry);
     releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
+    expect(geometry.indexBuffer.data).toHaveLength(6);
   });
 
   it('destroys the buffers together with the geometry', () => {

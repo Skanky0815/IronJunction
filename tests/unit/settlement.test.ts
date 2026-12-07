@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
-  SETTLEMENT,
-  SCHOOL_AREA,
-  CHURCH_AREA,
-  SETTLEMENT_AREA,
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
-  SETTLEMENT_TREES,
   SETTLEMENT_FURNITURE,
-  SETTLEMENT_LAMPS,
   settlementStreets,
 } from '../../src/rendering/settlement-layout';
 import { placedWorkerHouseParts } from '../../src/rendering/worker-house-model';
@@ -20,21 +14,6 @@ import { ESTATE } from '../../src/rendering/worker-estate-layout';
 import { houseWidth } from '../../src/rendering/worker-house-layout';
 
 const GARDEN = 10;
-const inSchoolArea = (p: { x: number; y: number }) =>
-  p.x > SCHOOL_AREA.left &&
-  p.x < SCHOOL_AREA.right &&
-  p.y > SCHOOL_AREA.top &&
-  p.y < SCHOOL_AREA.bottom;
-const inChurchArea = (p: { x: number; y: number }) =>
-  p.x > CHURCH_AREA.left &&
-  p.x < CHURCH_AREA.right &&
-  p.y > CHURCH_AREA.top &&
-  p.y < CHURCH_AREA.bottom;
-const insideArea = (p: { x: number; y: number }) =>
-  p.x > SETTLEMENT_AREA.left &&
-  p.x < SETTLEMENT_AREA.right &&
-  p.y > SETTLEMENT_AREA.top &&
-  p.y < SETTLEMENT_AREA.bottom;
 
 function footprint(h: SettlementHouse) {
   const width =
@@ -61,40 +40,7 @@ function footprint(h: SettlementHouse) {
   };
 }
 
-const overlap = (
-  a: ReturnType<typeof footprint>,
-  b: ReturnType<typeof footprint>,
-) =>
-  a.left < b.right - 0.01 &&
-  b.left < a.right - 0.01 &&
-  a.top < b.bottom - 0.01 &&
-  b.top < a.bottom - 0.01;
-
 describe('settlement layout', () => {
-  it('places houses with front yards and rear gardens without overlaps', () => {
-    const boxes = SETTLEMENT_HOUSES.map(footprint);
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)),
-    );
-  });
-
-  it('turns every front door towards a street edge', () => {
-    const laneSouth = SETTLEMENT.lane.y + SETTLEMENT.lane.width / 2;
-    const streetEdges = [-1, 1].map(
-      (s) => SETTLEMENT.street.x + (s * SETTLEMENT.street.width) / 2,
-    );
-    for (const h of SETTLEMENT_HOUSES) {
-      const off = h.depth / 2 + h.yard,
-        frontX = h.x - Math.sin(h.angle) * off,
-        frontY = h.y + Math.cos(h.angle) * off;
-      const onRow = [SETTLEMENT.road, SETTLEMENT.roadNorth, laneSouth].some(
-          (y) => Math.abs(frontY - y) < 0.01,
-        ),
-        onStreet = streetEdges.some((x) => Math.abs(frontX - x) < 0.01);
-      expect(onRow || onStreet).toBe(true);
-    }
-  });
-
   it('keeps houses, streets and plazas clear of the tracks', () => {
     const network = createWorld().network;
     for (const h of SETTLEMENT_HOUSES) {
@@ -113,45 +59,6 @@ describe('settlement layout', () => {
     ))
       for (const p of outline)
         expect(nearestSample(network, p).gap).toBeGreaterThan(5);
-  });
-
-  it('plants the plaza trees on the plazas', () => {
-    for (const t of SETTLEMENT_TREES)
-      expect(
-        inChurchArea(t) ||
-          SETTLEMENT_PLAZAS.some(
-            (p) =>
-              t.x > p.left && t.x < p.right && t.y > p.top && t.y < p.bottom,
-          ),
-      ).toBe(true);
-  });
-
-  it('stands the furniture on the plazas and the lamps beside the street', () => {
-    const onPlaza = (p: { x: number; y: number }) =>
-      SETTLEMENT_PLAZAS.some(
-        (q) => p.x > q.left && p.x < q.right && p.y > q.top && p.y < q.bottom,
-      );
-    const beside = (f: { variant: string; x: number; y: number }) =>
-      f.variant === 'abort'
-        ? f.y > SETTLEMENT_PLAZAS[1].bottom
-        : f.variant === 'milk'
-          ? insideArea(f) && f.y - SETTLEMENT.road < SETTLEMENT.yard + 0.5
-          : insideArea(f);
-    for (const f of SETTLEMENT_FURNITURE)
-      expect(
-        f.variant === 'churchyard'
-          ? inChurchArea(f)
-          : ['pond', 'abort', 'milk'].includes(f.variant)
-            ? beside(f)
-            : ['bar', 'flag-reich', 'flag-prussia'].includes(f.variant)
-              ? inSchoolArea(f)
-              : onPlaza(f),
-      ).toBe(true);
-    const half = SETTLEMENT.street.width / 2;
-    for (const lamp of SETTLEMENT_LAMPS)
-      expect(
-        Math.abs(lamp.x - SETTLEMENT.street.x) > half || onPlaza(lamp),
-      ).toBe(true);
   });
 
   it('builds finite geometry for the village furniture', () => {

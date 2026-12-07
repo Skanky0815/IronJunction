@@ -66,6 +66,9 @@ function convexQuad(face: Face) {
 const SWAPPED = ['sawmillBoard', 'wagonCabWood', 'coachPaint'];
 const LIT_OVERLAY: Partial<Record<MaterialKind | string, number>> = {
   coachPaint: 0.62,
+  townPlaster: 0.72,
+  townDoor: 0.62,
+  townPaving: 0.72,
 };
 const OVERLAYS: Partial<Record<string, [number, number]>> = {
   coachRoof: [0xe4d3ad, 0.68],
@@ -123,7 +126,10 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
   const slot = face.material ? slots.indexOf(face.material) + 1 : 0,
     textured = slot > 0;
   const base = textured
-    ? face.material === 'coachPaint'
+    ? face.material === 'coachPaint' ||
+      face.material === 'townPlaster' ||
+      face.material === 'townDoor' ||
+      face.material === 'townPaving'
       ? face.color
       : textureTint(face.material)
     : face.color;

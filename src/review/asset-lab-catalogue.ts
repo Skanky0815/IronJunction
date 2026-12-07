@@ -1,3 +1,4 @@
+import { townCatalogue, townDefinition } from './asset-lab-town';
 import { gmlCatalogue } from './asset-lab-gml';
 import { ssmlCatalogue } from './asset-lab-ssml';
 import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
@@ -75,6 +76,7 @@ export type Definition = {
       | 'board'
       | 'platform'
       | 'workerHouse'
+      | 'townHouse'
       | 'station'
       | 'blockPost'
       | 'signalBox'
@@ -89,6 +91,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...townCatalogue(),
   ...crossingCatalogue(),
   ...expressCatalogue(),
   ...workerHouseCatalogue(),
@@ -240,7 +243,11 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   },
 };
 export type AssetKind = keyof typeof LAB_CATALOGUE;
-export const definition = (kind: AssetKind): Definition => LAB_CATALOGUE[kind];
+export function definition(kind: AssetKind): Definition {
+  const entry = LAB_CATALOGUE[kind] ?? townDefinition(kind);
+  if (!entry) throw Error('Unbekanntes Lab-Objekt: ' + kind);
+  return (LAB_CATALOGUE[kind] ??= entry);
+}
 export const isWaterCrane = (kind: AssetKind) => kind === 'crane';
 export const isRailVehicle = (kind: AssetKind) =>
   definition(kind).category === 'vehicle';

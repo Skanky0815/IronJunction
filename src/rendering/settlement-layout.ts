@@ -1,3 +1,4 @@
+import { PLAZA_OVAL } from './town-house-oval-layout';
 import type { Point } from '../shared/types';
 import { ESTATE, ESTATE_ENTRANCES } from './worker-estate-layout';
 import { ABORT, ABORT_DOORS } from './village-outbuildings';
@@ -19,7 +20,7 @@ type Rect = { left: number; top: number; right: number; bottom: number };
 export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
   { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
   { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
-  { id: 'ladestrasse', left: 603, top: 300, right: 672, bottom: 317 },
+  { id: 'ladestrasse', left: 603, top: 300, right: 806, bottom: 317 },
   { id: 'bahnhofshof', left: 535, top: 314, right: 666, bottom: 329.5 },
 ];
 export const SCHOOL_YARD: Rect = {
@@ -43,7 +44,7 @@ export const CHURCH_AREA: Rect = {
 export const SETTLEMENT_AREA: Rect = {
   left: 465,
   top: 231,
-  right: 672,
+  right: 806,
   bottom: 316,
 };
 
@@ -125,22 +126,24 @@ const ROAD_ROW: [WorkerHouseVariant, number][] = [
   ['estate', 656],
 ];
 const LANE_ROW: [WorkerHouseVariant, number][] = [
-  ['smithy', 483],
+  ['smithy', 472],
   ['single-rear', 504],
   ['double-rear', 520],
   ['double-rear', 534],
   ['single-rear', 600],
   ['double-rear', 615],
   ['double-rear', 631],
-  ['firehouse', 654],
 ];
+
+export const INN_SITE = facing('inn', 'w', 535, 306.5);
 
 export const SETTLEMENT_HOUSES: SettlementHouse[] = [
   ...ROAD_ROW.map(([v, x]) => facing(v, 's', SETTLEMENT.road, x)),
   ...LANE_ROW.map(([v, x]) => facing(v, 's', laneSouth, x)),
-  facing('inn', 'w', SETTLEMENT.street.x - SETTLEMENT.street.width / 2, 279),
-  facing('post', 'e', SETTLEMENT.street.x + SETTLEMENT.street.width / 2, 279),
+  INN_SITE,
+  facing('post', 'n', SETTLEMENT.lane.y - SETTLEMENT.lane.width / 2, 620),
   facing('school', 'n', SETTLEMENT.roadNorth, 506),
+  facing('firehouse', 'n', SETTLEMENT.lane.y - SETTLEMENT.lane.width / 2, 661),
 ];
 
 export function settlementStreets(): Point[][] {
@@ -170,34 +173,70 @@ export function settlementStreets(): Point[][] {
 }
 
 export const SETTLEMENT_TREES = [
-  { kind: 'oak' as const, x: 562.5, y: 257.5, scale: 1.15, pose: 1 },
-  { kind: 'maple' as const, x: 541, y: 297, scale: 0.95, pose: 2 },
-  { kind: 'maple' as const, x: 597, y: 297, scale: 0.95, pose: 0 },
+  {
+    kind: 'maple' as const,
+    x: PLAZA_OVAL.x - 8,
+    y: PLAZA_OVAL.y,
+    scale: 0.8,
+    pose: 1,
+  },
+  ...Array.from({ length: 17 }, (_, i) => ({
+    kind: 'maple' as const,
+    x: 586 + i * 13,
+    y: 297.25,
+    scale: 0.75,
+    pose: i % 3,
+  })),
+  { kind: 'oak' as const, x: 547, y: 254, scale: 1.15, pose: 1 },
   { kind: 'oak' as const, x: 617.5, y: 187.5, scale: 1.05, pose: 2 },
   { kind: 'oak' as const, x: 655, y: 213, scale: 1.1, pose: 0 },
 ];
 
 const plazaSouth = SETTLEMENT_PLAZAS[1].bottom;
+export const TOILET_SITE = {
+  x: 541,
+  y: plazaSouth + SETTLEMENT.yard + ABORT.depth / 2 + 5,
+};
 export const SETTLEMENT_FURNITURE: {
   variant: WorkerHouseVariant;
   x: number;
   y: number;
   angle: number;
+  z?: number;
   front?: Pick<SettlementHouse, 'doors' | 'yard' | 'depth'>;
 }[] = [
-  { variant: 'memorial', x: 575.5, y: 266.5, angle: Math.PI * 0.75 },
-  { variant: 'pump', x: 552, y: 309, angle: Math.PI },
-  { variant: 'advert', x: 600, y: 309, angle: 0 },
-  { variant: 'pond', x: 663, y: 284, angle: 0 },
+  {
+    variant: 'memorial',
+    z: 0.12,
+    x: PLAZA_OVAL.x + 0.5,
+    y: PLAZA_OVAL.y,
+    angle: 0,
+  },
+  {
+    variant: 'pump',
+    z: 0.12,
+    x: PLAZA_OVAL.x - 4,
+    y: PLAZA_OVAL.y + 2,
+    angle: Math.PI,
+  },
+  {
+    variant: 'advert',
+    z: 0.12,
+    x: PLAZA_OVAL.x + 6.5,
+    y: PLAZA_OVAL.y + 0.5,
+    angle: 0,
+  },
+  { variant: 'pond', x: 814, y: 251, angle: 0 },
   { variant: 'bar', x: 513, y: 196, angle: 0 },
   { variant: 'flag-reich', x: 501.5, y: 217.6, angle: 0 },
   { variant: 'flag-prussia', x: 510.5, y: 217.6, angle: 0 },
+  { variant: 'flag-prussia', x: 580.5, y: 322, angle: 0 },
+  { variant: 'flag-prussia', x: 585.5, y: 322, angle: 0 },
   { variant: 'milk', x: 594.5, y: 233.6, angle: Math.PI },
   { variant: 'churchyard', x: 636, y: 202.4, angle: 0 },
   {
     variant: 'abort',
-    x: 541,
-    y: plazaSouth + SETTLEMENT.yard + ABORT.depth / 2,
+    ...TOILET_SITE,
     angle: Math.PI,
     front: { doors: ABORT_DOORS, yard: SETTLEMENT.yard, depth: ABORT.depth },
   },
@@ -209,8 +248,7 @@ export const SETTLEMENT_LAMPS: Point[] = [
   { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 248 },
   { x: SETTLEMENT.street.x - LAMP_OFFSET, y: 278 },
   { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 286 },
-  { x: 537, y: 312 },
+  { x: 533.7, y: 313 },
+  { x: 533.7, y: 300 },
   { x: 601, y: 312 },
-  { x: 560, y: 294 },
-  { x: 578, y: 294 },
 ];

@@ -1,3 +1,4 @@
+import { createTownProfile } from './town-house-profile';
 import { stationPopulation } from './station-passenger-plan';
 import { releaseUploaded } from './gpu/gpu-release';
 import type { GameState } from '../shared/types';
@@ -32,14 +33,23 @@ export function createRenderGate(
   { app, element }: WorldContext,
   camera: Camera,
 ) {
+  const profile = createTownProfile(element);
   let last = -Infinity,
     view = '',
     frames = 0;
   return (changed: boolean, now = performance.now()) => {
     const { scale, tx, ty } = camera.view;
     const next = `${scale}|${tx}|${ty}|${app.renderer.width}|${app.renderer.height}`;
-    if (!changed && next === view && now - last < HEARTBEAT_MS) return false;
+    if (
+      !profile.active() &&
+      !changed &&
+      next === view &&
+      now - last < HEARTBEAT_MS
+    )
+      return false;
+    const started = performance.now();
     renderWorldFrame(app, element);
+    profile.record(performance.now() - started);
     last = now;
     view = next;
     element.dataset.renderedFrames = String(++frames);

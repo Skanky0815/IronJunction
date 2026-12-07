@@ -55,7 +55,7 @@ export const liveProject = (p: { x: number; y: number; z: number }) => ({
   y: p.y - p.z * live.slant * live.cos,
 });
 
-function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
+export function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
   const b = modelBuffers(faces, slots);
   return releaseAfterUpload(
     new Geometry({
@@ -94,7 +94,7 @@ function depthState(write: boolean) {
   return state;
 }
 
-function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
+export function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
   const mesh = new Mesh({ geometry, shader });
   mesh.state = depthState(write);
   return mesh;
@@ -114,7 +114,7 @@ function addGroup(root: Container, { faces, slots, shader }: Group) {
     root.addChild(layerMesh(geometryOf(glass, slots), shader, false));
 }
 
-function shaderCache(place: UniformGroup) {
+export function shaderCache(place: UniformGroup) {
   const shaders = new Map<string, Shader>();
   return (slots: MaterialKind[], palette: MaterialPalette) => {
     const key = slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',');
@@ -162,7 +162,7 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
       rollModel(place, angle, x, z),
   };
 }
-function placementUpdater(place: UniformGroup) {
+export function placementUpdater(place: UniformGroup) {
   let placed = '';
   return (x: number, y: number, yaw: number) => {
     const key = `${x}/${y}/${yaw}`;
@@ -184,7 +184,7 @@ function rollModel(place: UniformGroup, angle: number, x: number, z: number) {
   place.update();
 }
 
-function modelPlacement(lift: number) {
+export function modelPlacement(lift: number) {
   return new UniformGroup({
     uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
     uLift: { value: lift, type: 'f32' },

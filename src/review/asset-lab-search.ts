@@ -1,3 +1,6 @@
+import { townRandomForm, townRandomKey } from '../rendering/town-house-random';
+import { definition } from './asset-lab-catalogue';
+import { LABELS } from './asset-lab-state';
 import { LAB_CATALOGUE } from './asset-lab-catalogue';
 import { nextAsset } from './asset-lab-state';
 import type { LabState } from './asset-lab-state';
@@ -40,7 +43,12 @@ export function attachLabSearch(state: LabState, change: () => void) {
   button().onclick = () => {
     const found = match();
     if (!found || state.assets.length >= 24) return;
-    const a = nextAsset(state, found[0]);
+    const form = townRandomForm(found[0]);
+    const key = form
+      ? townRandomKey(form, crypto.getRandomValues(new Uint32Array(1))[0])
+      : found[0];
+    const a = nextAsset(state, key);
+    LABELS[key] = definition(key).label;
     state.assets.push(a);
     state.selected = a.id;
     change();

@@ -1,3 +1,5 @@
+import { restoredAssets } from './asset-lab-restore';
+import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
 import { gmlSetup, gmlDefaults } from './asset-lab-gml';
 import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
@@ -11,20 +13,16 @@ import {
 import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
-import { p8Setup, p8Defaults, p8Detail, p8Comparisons } from './asset-lab-p8';
+import { p8Setup, p8Defaults, p8Detail } from './asset-lab-p8';
 import {
   workerHouseSetup,
   workerEstateSetup,
   workerHouseDefaults,
 } from './asset-lab-worker-houses';
-import {
-  expressSetup,
-  expressDefaults,
-  expressComparisons,
-} from './asset-lab-express';
+import { expressSetup, expressDefaults } from './asset-lab-express';
 import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
-import { ccSetup, ab4Setup, ccDefaults, ccComparisons } from './asset-lab-cc';
-import { pwSetup, pwDefaults, pwComparisons } from './asset-lab-pw';
+import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
+import { pwSetup, pwDefaults } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
 import { personnelSetup, personnelDefaults } from './asset-lab-personnel';
@@ -92,6 +90,7 @@ import type { AssetKind } from './asset-lab-catalogue';
 export type { AssetKind } from './asset-lab-catalogue';
 export type LabAsset = {
   stretcherSide?: StretcherSide;
+  signText?: string;
   id: string;
   kind: AssetKind;
   x: number;
@@ -179,6 +178,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
   (gmlSetup() ? 'ironjunction.assetLab.gml.v1' : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
@@ -233,6 +233,7 @@ const KEY =
                             ? 'ironjunction.assetLab.coal.v3'
                             : 'ironjunction.assetLab.v1');
 export function defaults(): LabAsset[] {
+  if (townSetup()) return townDefaults();
   if (gmlSetup()) return gmlDefaults();
   if (ssmlSetup()) return ssmlDefaults();
   if (flatWagonsSetup()) return flatWagonsDefaults();
@@ -304,14 +305,17 @@ function valid(value: unknown): value is LabAsset {
     (a.stretcherSide === undefined ||
       a.stretcherSide === 'left' ||
       a.stretcherSide === 'right') &&
+    (a.signText === undefined ||
+      (typeof a.signText === 'string' && a.signText.length <= 48)) &&
     typeof a.id === 'string' &&
     /^[A-Z0-9-]{1,16}$/.test(a.id) &&
-    Object.hasOwn(LAB_CATALOGUE, String(a.kind)) &&
+    (Object.hasOwn(LAB_CATALOGUE, String(a.kind)) ||
+      validTownKey(String(a.kind))) &&
     ['x', 'y', 'angle'].every(
       (k) => typeof a[k] === 'number' && Number.isFinite(a[k]),
     ) &&
     Math.abs(Number(a.x)) <= 80 &&
-    Math.abs(Number(a.y)) <= (expressSetup() ? 40 : 20) &&
+    Math.abs(Number(a.y)) <= (townSetup() ? 80 : expressSetup() ? 40 : 20) &&
     Math.abs(Number(a.angle)) <= Math.PI * 2
   );
 }
@@ -324,9 +328,7 @@ export function loadAssets() {
       data.every(valid) &&
       new Set(data.map((a) => a.id)).size === data.length
     )
-      return p8Comparisons(
-        expressComparisons(ccComparisons(pwComparisons(data))),
-      );
+      return restoredAssets(data, LABELS);
   } catch {
     return defaults();
   }
@@ -375,7 +377,6 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
       }
     : null;
 }
-
 function coalDefaults(): LabAsset[] {
   return [
     { id: 'B01', kind: 'coal', x: 0, y: -5.12, angle: 0 },

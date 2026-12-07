@@ -1,3 +1,4 @@
+import { createTownHouse } from '../rendering/town-house-drawing';
 import { point } from '../rendering/modular/assembly';
 import { drawLabSiteObject as drawSiteObject } from './asset-lab-crossing';
 import { createWorkerHouse } from '../rendering/worker-house-drawing';
@@ -54,6 +55,7 @@ import { drawTrackwork, drawTongues } from '../rendering/tracks/trackwork';
 const world = createWorld();
 type ObjectSpec = NonNullable<Definition['object']>;
 const MODULAR_TYPES: ObjectSpec['type'][] = [
+  'townHouse',
   'workerHouse',
   'blockPost',
   'signalBox',
@@ -114,6 +116,8 @@ function drawModularBuilding(
   angle: number,
   view: LabView,
 ) {
+  if (spec.type === 'townHouse')
+    return drawTownHouse(car, spec.variant, angle, view);
   if (spec.type === 'workerHouse')
     return drawWorkerHouse(car, spec.variant, angle, view);
   const materials = { ...view.coalMaterials, ...view.platformMaterials };
@@ -374,4 +378,19 @@ function drawWorkerHouse(
 function drawNatureObject(car: Container, spec: ObjectSpec, angle: number) {
   if (spec.type === 'tree' || spec.type === 'forest')
     drawNature(car, spec.variant, angle);
+}
+
+function drawTownHouse(
+  car: Container,
+  variant: string,
+  angle: number,
+  view: LabView,
+) {
+  const drawing = createTownHouse(
+    variant,
+    { ...view.coalMaterials, ...view.platformMaterials },
+    angle,
+  );
+  car.label = drawing.label;
+  car.addChild(drawing);
 }

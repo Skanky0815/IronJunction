@@ -1,3 +1,4 @@
+import { townSetup, townZoom, describeTown } from './asset-lab-town';
 import { gmlSetup, gmlZoom, describeGml } from './asset-lab-gml';
 import { ssmlSetup, ssmlZoom, describeSsml } from './asset-lab-ssml';
 import {
@@ -131,7 +132,6 @@ function labLayers(app: Application) {
   app.stage.addChild(world);
   return { world, bed, bedding, channels, below, cars, above, marks };
 }
-
 function labZoom() {
   if (flatWagonsSetup() || hrmzSetup() || pw4Setup()) return newWagonZoom();
   if (ommkSetup()) return ommkZoom();
@@ -163,6 +163,7 @@ function labZoom() {
   return infrastructureZoom();
 }
 function infrastructureZoom() {
+  if (townSetup()) return townZoom();
   if (crossingSetup()) return crossingZoom();
 
   if (gmlSetup()) return gmlZoom();
@@ -183,6 +184,7 @@ const newWagonZoom = () =>
   flatWagonsSetup() ? flatWagonsZoom() : hrmzSetup() ? hrmzZoom() : pw4Zoom();
 const customStudy = () =>
   [
+    townSetup,
     workerHouseSetup,
     expressSetup,
     ommkSetup,
@@ -228,13 +230,15 @@ function initialState(): LabState {
     selected: bannerSetup() ? null : (assets[0]?.id ?? null),
     zoom: labZoom(),
     panX: overheadSetup() ? 5 * labZoom() : treeStudySetup() ? -20 : 0,
-    panY: overheadSetup()
-      ? 8 * labZoom()
-      : treeStudySetup()
-        ? -20
-        : coalSetup()
-          ? 130
-          : 0,
+    panY: townSetup()
+      ? -17 * townZoom()
+      : overheadSetup()
+        ? 8 * labZoom()
+        : treeStudySetup()
+          ? -20
+          : coalSetup()
+            ? 130
+            : 0,
     snap: initialSnap(),
     anchors: initialAnchors(),
     grid: initialGrid(),
@@ -276,7 +280,6 @@ start().catch((error: unknown) => {
   document.querySelector('#phase')!.textContent =
     `Vorschau konnte nicht geladen werden: ${String(error)}`;
 });
-
 function publishReady(view: LabView) {
   document.documentElement.dataset.platformMaterialCount = String(
     new Set(Object.values(view.platformMaterials).filter(Boolean)).size,
@@ -286,7 +289,6 @@ function publishReady(view: LabView) {
   );
   document.documentElement.dataset.labReady = 'true';
 }
-
 function initialPreviews() {
   if (switchLanternSetup()) return switchLanternPreviews();
   if (distantSignalsSetup()) return distantSignalPreviews();
@@ -294,6 +296,7 @@ function initialPreviews() {
 }
 
 const GRID_FREE_SETUPS = [
+  townSetup,
   gmlSetup,
   ssmlSetup,
   flatWagonsSetup,
@@ -332,7 +335,6 @@ const GRID_FREE_SETUPS = [
 function initialGrid() {
   return !GRID_FREE_SETUPS.some((setup) => setup());
 }
-
 function turnoutZoom() {
   return Math.min(
     20,
@@ -344,7 +346,6 @@ function turnoutZoom() {
     ),
   );
 }
-
 function initialAnchors() {
   return (
     !customStudy() &&
@@ -368,8 +369,8 @@ function initialAnchors() {
     ].some((setup) => setup())
   );
 }
-
 function describeStudies() {
+  describeTown();
   describeGml();
   describeSsml();
   describeFlatWagons();

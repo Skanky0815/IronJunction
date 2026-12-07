@@ -1,3 +1,4 @@
+import { TOWN_MEADOW_AREAS } from '../town-house-green-layout';
 import { addRoadCrossingRamps } from './road-crossing-ramps';
 import type { Container } from 'pixi.js';
 import type { Network, Point } from '../../shared/types';
@@ -62,7 +63,7 @@ export function mapTerrainLayout(
     areas: [
       ...FIELDS.map((f) => ({ kind: 'field' as const, outline: points(f) })),
       ...yards.areas,
-      ...(scenery ? settlementAreas() : []),
+      ...(scenery ? [...settlementAreas(), ...TOWN_MEADOW_AREAS] : []),
     ],
     spots: [...woodlandSpots(sites), ...yards.spots],
     paths: [
@@ -96,7 +97,11 @@ function settlementDetail() {
     left: a.left - 10,
     top: SCHOOL_AREA.top - 6,
     right: a.right + 10,
-    bottom: a.bottom + 4,
+    bottom:
+      Math.max(
+        a.bottom,
+        ...TOWN_MEADOW_AREAS.flatMap((area) => area.outline.map((p) => p.y)),
+      ) + 4,
   };
 }
 

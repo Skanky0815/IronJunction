@@ -1,3 +1,4 @@
+import { focusTownStreet } from './world-view-town-street';
 import type { VehiclePose } from './vehicle-layout';
 import { vehiclePoses } from '../simulation/track';
 import { requestedTestLevel } from '../test-levels/requested';
@@ -9,6 +10,7 @@ export const falkenriedLayout = () => !requestedTestLevel();
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();
   if (!level) return false;
+  if (focusTownStreet(ctx, camera)) return true;
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,
   );

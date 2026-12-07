@@ -1,7 +1,7 @@
 import type { Point } from '../../shared/types';
 
 export const TERRAIN_CHANNELS = ['field', 'track', 'forest', 'coal'] as const;
-export type TerrainKind = (typeof TERRAIN_CHANNELS)[number];
+export type TerrainKind = (typeof TERRAIN_CHANNELS)[number] | 'meadow';
 export type TerrainBounds = {
   left: number;
   top: number;
@@ -50,7 +50,7 @@ function createGrid(layout: TerrainLayout): Grid {
 }
 
 function paint(grid: Grid, index: number, { kind, strength = 1 }: Paint) {
-  const channel = TERRAIN_CHANNELS.indexOf(kind);
+  const channel = kind === 'meadow' ? -1 : TERRAIN_CHANNELS.indexOf(kind);
   grid.channels.forEach((c, i) => {
     c[index] =
       i === channel ? Math.max(c[index], strength) : c[index] * (1 - strength);
@@ -195,19 +195,25 @@ function pack(grid: Grid, blurred: Float32Array[]) {
 export function rasterizeTerrain(layout: TerrainLayout): TerrainWeights {
   const grid = createGrid(layout);
   paintLayout(grid);
-  const r = Math.round(layout.blur),
-    { width, height } = grid,
-    temp = new Float32Array(width * height),
-    scratch = new Float32Array(width * height);
-  for (const c of grid.channels) {
-    boxBlur(c, width, height, r, temp, scratch);
-    boxBlur(scratch, width, height, r, temp, c);
-  }
-  const blurred = grid.channels;
+  blurChannels(grid, Math.round(layout.blur));
+  const { width, height } = grid;
   return {
     bounds: layout.bounds,
     width,
     height,
-    layers: pack(grid, blurred),
+    layers: pack(grid, grid.channels),
   };
+}
+
+function blurChannels(grid: Grid, radius: number) {
+  if (radius < 1) return;
+  const { width, height, channels } = grid,
+    scratch = new Float32Array(width * height);
+  for (const channel of channels)
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < height; y++)
+        blurLine(channel, scratch, width, (x) => y * width + x, radius);
+      for (let x = 0; x < width; x++)
+        blurLine(scratch, channel, height, (y) => y * width + x, radius);
+    }
 }

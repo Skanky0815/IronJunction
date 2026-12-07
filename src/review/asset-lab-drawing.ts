@@ -1,3 +1,5 @@
+import { drawTownAsset } from './asset-lab-town-drawing';
+import { townSetup } from './asset-lab-town';
 import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
@@ -122,7 +124,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
     .moveTo(0, -0.2)
     .lineTo(0, 0.2)
     .stroke({ color: 0xa36f38, width: 0.035 });
-  marker.addChild(assetLabel(a));
+  marker.addChild(assetLabel(a, state.zoom));
   if (isWaterCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
   else if (
     state.anchors &&
@@ -133,19 +135,21 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
     markFillingAnchors(g, a);
   }
 }
-function assetLabel(a: LabAsset) {
+function assetLabel(a: LabAsset, zoom: number) {
   const label = new Text({
-    text: ommkSetup()
-      ? ommkCaption(a)
-      : omkSetup()
-        ? omkCaption(a)
-        : `${a.id} · ${LABELS[a.kind]}`,
+    text: townSetup()
+      ? a.id
+      : ommkSetup()
+        ? ommkCaption(a)
+        : omkSetup()
+          ? omkCaption(a)
+          : `${a.id} · ${LABELS[a.kind]}`,
     style: { fontSize: 12, fill: 0x405744 },
   });
-  label.scale.set(coalSetup() ? 0.035 : 0.025);
+  label.scale.set(townSetup() ? 1 / zoom : coalSetup() ? 0.035 : 0.025);
   label.position.set(
     ommkSetup() || omkSetup() ? -4.4 : -0.4,
-    a.kind === 'coal-track' ? 3 : 1.6,
+    townSetup() ? 6.8 : a.kind === 'coal-track' ? 3 : 1.6,
   );
   return label;
 }
@@ -298,6 +302,7 @@ function drawScenery(view: LabView, a: LabAsset, state: LabState) {
   if (restoreNature(view, a)) return;
   const d = definition(a.kind),
     car = new Container();
+  if (drawTownAsset(view, a, car)) return finishObject(view, a, car);
   if (d.object) {
     const preview = objectPreview(state, a);
     drawLabObject(car, view, d.object, preview, a.angle, a.stretcherSide);
@@ -316,25 +321,8 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
 function projectedObject(a: LabAsset) {
   const object = definition(a.kind).object;
   return (
-    [
-      'crossing',
-      'sleeper',
-      'bed',
-      'board',
-      'marker',
-      'platform',
-      'station',
-      'workerHouse',
-      'blockPost',
-      'signalBox',
-      'sawmill',
-      'quarry',
-      'flowers',
-      'switch',
-      'tail',
-      'tree',
-      'forest',
-    ].includes(object?.type ?? '') ||
+    PROJECTED_TYPES.includes(object?.type ?? '') ||
+    object?.type === 'townHouse' ||
     (object?.type === 'turnout' &&
       /^(study|drive|wire|slip)-/.test(object.variant)) ||
     (object?.type === 'signal' &&
@@ -353,6 +341,7 @@ function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
 }
 
 const wagonLabels = () =>
+  townSetup() ||
   gmlSetup() ||
   ssmlSetup() ||
   omkSetup() ||
@@ -360,3 +349,23 @@ const wagonLabels = () =>
   pw4Setup() ||
   hrmzSetup() ||
   flatWagonsSetup();
+
+const PROJECTED_TYPES = [
+  'crossing',
+  'sleeper',
+  'bed',
+  'board',
+  'marker',
+  'platform',
+  'station',
+  'workerHouse',
+  'blockPost',
+  'signalBox',
+  'sawmill',
+  'quarry',
+  'flowers',
+  'switch',
+  'tail',
+  'tree',
+  'forest',
+];

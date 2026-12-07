@@ -1,3 +1,4 @@
+import { townSetup } from './asset-lab-town';
 import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
@@ -45,6 +46,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    townSetup() ||
     gmlSetup() ||
     ssmlSetup() ||
     flatWagonsSetup() ||

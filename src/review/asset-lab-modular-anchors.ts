@@ -1,3 +1,4 @@
+import { drawTownAnchors } from './asset-lab-town-anchors';
 import { drawGmlAnchors } from './asset-lab-gml-anchors';
 import { drawSsmlAnchors } from './asset-lab-ssml-anchors';
 import { drawFlatWagonAnchors } from './asset-lab-flat-wagon-anchors';
@@ -22,6 +23,7 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 
 const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
+  townHouse: drawTownAnchors,
   personnel: drawBrakeCabAnchors,
   expressCoach: drawPwAnchors,
   pwpost: drawPwAnchors,
