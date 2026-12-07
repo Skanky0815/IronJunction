@@ -9,6 +9,7 @@ import {
   setGpuCamera,
   setGpuView,
 } from './gpu/gpu-model';
+import { withNoonDaylight } from './gpu/gpu-daylight';
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
 import type { MaterialPalette } from './coal-materials';
@@ -54,11 +55,13 @@ async function prepare(
     loadPlatformMaterials(),
   ]);
   if (lifecycle.disposed) return;
-  drawPortrait(app, { ...coal, ...platform });
   app.canvas.style.width = '100%';
   app.canvas.style.height = '100%';
   host.appendChild(app.canvas);
-  app.render();
+  withNoonDaylight(() => {
+    drawPortrait(app, { ...coal, ...platform });
+    app.render();
+  });
 }
 
 function portraitCamera(faces: ReturnType<typeof assemblyFaces>): CameraView {

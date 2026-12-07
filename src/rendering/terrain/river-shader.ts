@@ -41,6 +41,7 @@ uniform sampler2D uMeadow;
 uniform sampler2D uMud;
 uniform vec3 uMeadowTint;
 uniform vec3 uMudTint;
+uniform vec4 uDay;
 ${TERRAIN_GLSL}
 void main() {
   float ragged = fbm(vWorld / 3.0) - 0.5;
@@ -50,7 +51,7 @@ void main() {
   vec3 color = mix(grass, mud, wet);
   color *= mix(0.62, 1.0, smoothstep(-3.0, 0.0, vEdge));
   float a = 1.0 - smoothstep(uShore.y + ragged * 2.5, uShore.z, vEdge);
-  finalColor = vec4(finish(color, vWorld) * a, a);
+  finalColor = vec4(finish(color, vWorld) * uDay.rgb * a, a);
 }`;
 
 export const RIVER_WATER_FRAGMENT = `
@@ -60,6 +61,7 @@ in vec2 vFlow;
 in float vSky;
 out vec4 finalColor;
 uniform vec4 uLook;
+uniform vec4 uDay;
 ${TERRAIN_GLSL}
 void main() {
   vec2 f = normalize(vFlow);
@@ -73,5 +75,5 @@ void main() {
   color += vec3(0.06) * glint * (0.5 + sky);
   color = mix(color, vec3(0.55, 0.58, 0.5), (1.0 - smoothstep(0.0, 0.7, -vEdge)) * 0.25);
   float a = mix(0.5, 0.9, depth);
-  finalColor = vec4(color * a, a);
+  finalColor = vec4(color * uDay.rgb * a, a);
 }`;

@@ -23,6 +23,7 @@ import { createCouplers } from './world-view-couplers';
 import { createWaterCranes } from './world-view-water-cranes';
 import type { GameState } from '../shared/types';
 import { createDynamicScene } from './display-pool';
+import { createDaylight } from './world-view-daylight';
 import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { createRenderGate, visualKey } from './render-gate';
@@ -96,8 +97,9 @@ export function createFrameRenderer(
     ...ctx.artwork.platform,
     coal: ctx.artwork.coal.coal,
   });
-  const paint = createFramePainter(ctx, camera, runs, g10);
-  const extras = createFrameExtras(ctx, camera),
+  const scene = createDynamicScene(ctx.layers.dynamic);
+  const paint = createFramePainter(ctx, camera, runs, { scene, g10 });
+  const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
     render = createRenderGate(ctx, camera);
   return () => {
     const props = ctx.props.current,
@@ -115,9 +117,8 @@ function createFramePainter(
   ctx: WorldContext,
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
-  g10: WorldVehicleScene,
+  { scene, g10 }: { scene: DynamicScene; g10: WorldVehicleScene },
 ) {
-  const scene = createDynamicScene(ctx.layers.dynamic);
   let last: FrameKey | null = null;
   return (s: GameState, props: WorldViewProps) => {
     const scale = camera.view.scale;
@@ -260,7 +261,11 @@ function createFacilities(ctx: WorldContext) {
   };
 }
 
-function createFrameExtras(ctx: WorldContext, camera: Camera) {
+function createFrameExtras(
+  ctx: WorldContext,
+  camera: Camera,
+  daylight: (time: number) => boolean,
+) {
   const { quarry, cranes, coaling, crossing } = createFacilities(ctx),
     couplers = createCouplers(ctx),
     follow = createFollower(ctx, camera);
@@ -269,6 +274,7 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
     follow(s, ctx.app.ticker.elapsedMS / 1000);
     publishOverlayFlags(ctx, props);
     return [
+      daylight(s.time),
       applyLiveView(ctx, camera),
       quarry(props.state, camera.view),
       coaling(props.state, camera.view),

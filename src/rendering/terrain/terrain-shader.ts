@@ -49,6 +49,7 @@ uniform vec4 uExtra;
 uniform vec4 uLook;
 uniform vec4 uTurn;
 uniform vec4 uEdge;
+uniform vec4 uDay;
 ${materials}
 ${TERRAIN_GLSL}
 float lum(vec3 c) {
@@ -80,7 +81,7 @@ vec3 blend(vec2 uv) {
 }
 void main() {
   vec3 color = blend((vWorld - uBounds.xy) / uBounds.zw);
-  color = finish(color, vWorld);
+  color = finish(color, vWorld) * uDay.rgb;
   float a = fade();
   finalColor = vec4(color * a, a);
 }`;

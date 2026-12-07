@@ -27,10 +27,11 @@ const fragment = `
 in vec2 vUv;
 out vec4 finalColor;
 uniform sampler2D uTexture;
+uniform vec4 uDay;
 void main() {
   vec4 color = texture(uTexture, vUv);
   if (color.a < 0.45) discard;
-  finalColor = color;
+  finalColor = vec4(color.rgb * uDay.rgb, color.a);
 }`;
 
 export type VegetationInstance = { x: number; y: number; scale: number };

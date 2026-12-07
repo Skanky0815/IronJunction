@@ -24,6 +24,8 @@ export const view = new UniformGroup({
     type: 'vec4<f32>',
   },
   uStageToWorld: { value: new Matrix(), type: 'mat3x3<f32>' },
+  uSun: { value: new Float32Array([-0.4, -0.5, 0.76, 1]), type: 'vec4<f32>' },
+  uDay: { value: new Float32Array([1, 1, 1, 0.45]), type: 'vec4<f32>' },
 });
 type Camera = { scale: number; tx: number; ty: number };
 export function setGpuCamera({ scale, tx, ty }: Camera, rotation: number) {

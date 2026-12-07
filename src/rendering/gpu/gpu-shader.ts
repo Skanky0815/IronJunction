@@ -29,6 +29,8 @@ uniform mat3 uStageToWorld;
 uniform vec4 uPlace;
 uniform vec4 uRoll;
 uniform float uLift;
+uniform vec4 uSun;
+uniform vec4 uDay;
 ${WORLD_DEPTH_GLSL}
 void main() {
   vec3 local = aPosition;
@@ -45,8 +47,8 @@ void main() {
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vec3 normal = vec3(aNormal.x * uRoll.x - aNormal.z * uRoll.y, aNormal.y, aNormal.x * uRoll.y + aNormal.z * uRoll.x);
   vec3 n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z);
-  float diffuse = max(0.0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
-  float light = aMaterial.y + aMaterial.z * diffuse;
+  float diffuse = max(0.0, dot(n, uSun.xyz));
+  vec3 light = (aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb;
   vColor = aColor * light;
   vOverlay = vec4(aOverlay.rgb * light, aOverlay.a);
   vUv = aUv;
