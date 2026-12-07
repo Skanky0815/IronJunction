@@ -212,13 +212,6 @@
   background: var(--green-800);
   color: var(--surface-1);
 }
-.workshop-info p {
-  margin: 4px 0;
-}
-.workshop-info .warning {
-  color: var(--rust-700);
-  font-weight: 600;
-}
 .procurement .ledger-table {
   margin-top: 14px;
 }

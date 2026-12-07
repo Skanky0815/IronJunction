@@ -34,7 +34,7 @@ test('PwPost stays selectable on the map from both camera sides and uses its mod
     await expect(portrait.locator('canvas')).toBeVisible();
     await expect(page.locator('.inspector .vehicle-preview')).toHaveCSS(
       'height',
-      '154px',
+      '137px',
     );
   }
   expect(errors).toEqual([]);

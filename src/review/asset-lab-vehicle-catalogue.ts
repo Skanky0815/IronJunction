@@ -27,6 +27,7 @@ function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
       maxSpeed: c.maxSpeed,
       fuel: c.fuel,
       water: c.water,
+      sand: c.sand,
     }),
   };
 }

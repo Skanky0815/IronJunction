@@ -5,6 +5,7 @@ export const T11_GEOMETRY = {
   bunkerTopZ: 2.7,
   tankTopZ: 2.625,
   tankLowerStepX: 0.3,
+  sandBoxShiftX: 0.3,
 };
 export const T11_WATER_INLET = {
   x: T11_GEOMETRY.tankLowerStepX - 0.25 - 0.06,
@@ -29,3 +30,9 @@ export function t11ServicePoints(kind: 'water' | 'coal') {
     position: { ...inlet, y: inlet.y * side },
   }));
 }
+
+export const T11_SAND_INLET = {
+  x: T11_GEOMETRY.sandBoxShiftX - 0.075,
+  y: 0,
+  z: 3.535,
+};

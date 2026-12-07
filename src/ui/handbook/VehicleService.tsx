@@ -71,15 +71,16 @@ function ServiceNotes() {
   return (
     <>
       <p>
-        Die T3 startet mit halb gefüllten Wasser- und Kohlevorräten. Die
-        manuellen Versorgungsbuttons im Lokdienst bleiben für bereits passend
-        abgestellte Loks verfügbar. „Reparieren · 120 s“ erfordert eine einzelne
-        Lok vollständig im hinteren Bereich des Lokschuppens. Ist Wartung fällig
-        (nach 4 h Fahrt, 80 km oder unter 70 % Zustand), wird daraus „Wartung
-        und Reparatur · 10 min“. Die Werkstatt hat zwei Plätze; weitere Loks am
-        Stand warten in Reihenfolge und beginnen automatisch, wer den Stand
-        verlässt, verliert seinen Platz. Bei Spielpause pausieren auch
-        Versorgung und Animation.
+        Die T3 startet mit halb gefüllten Wasser- und Kohlevorräten. Die nächste
+        Wartung steht im Lokstatus unter den Vorräten. Der Sandvorrat wird
+        ebenfalls angezeigt; er wird derzeit nicht verbraucht und muss noch
+        nicht nachgefüllt werden. „Reparieren · 120 s“ erscheint dort, sobald
+        die einzelne Lok vollständig im hinteren Bereich des Lokschuppens steht.
+        Ist Wartung fällig (nach 4 h Fahrt, 80 km oder unter 70 % Zustand), wird
+        daraus „Wartung und Reparatur · 10 min“. Die Werkstatt hat zwei Plätze;
+        weitere Loks am Stand warten in Reihenfolge und beginnen automatisch,
+        wer den Stand verlässt, verliert seinen Platz. Bei Spielpause pausieren
+        auch Versorgung und Animation.
       </p>
     </>
   );

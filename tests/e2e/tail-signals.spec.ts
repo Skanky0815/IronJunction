@@ -44,8 +44,6 @@ test('Betriebsart zeigt Tafeln nur am hintersten Wagen und entfernt sie bei eine
     'data-train-tail-signals',
     /:wagen-06:body:1/,
   );
-  await page
-    .getByRole('button', { name: 'Richtung wechseln', exact: true })
-    .click();
+  await page.keyboard.press('r');
   await expect(map).toHaveAttribute('data-train-tail-signals', '');
 });

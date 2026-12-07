@@ -83,6 +83,7 @@ function traction(c: LocomotiveClass) {
     weight: c.weight,
     fuel: c.fuel,
     water: c.water,
+    sand: c.sand,
     power: c.power,
     tractiveEffort: c.tractiveEffort ?? 0,
     maxSpeed: c.maxSpeed,

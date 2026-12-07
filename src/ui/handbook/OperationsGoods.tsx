@@ -66,14 +66,17 @@ function WagonAssignments() {
   return (
     <li>
       Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen bekommen
-      automatisch einen passenden Wagenauftrag. Nach vollständigem Entladen ist
-      jeder Wagen wieder frei: Im Inspektor steht „Leer · frei für neuen
-      Auftrag“ oder bereits der Folgeauftrag. Beladene Ausgangswagen behalten
-      ihren Auftrag bis zur Übergabe. Erledigte Lieferungen bleiben unter{' '}
-      <b>Aufträge</b> und ihre Erlöse im <b>Kassenbuch</b> nachvollziehbar.{' '}
-      <b>Betriebe</b> zeigt Lager, Arbeitszeiten und Bedarfe. Ommk und Otmmk
-      tragen bis zu 20 t Kohle oder Schotter; der Otmmk besitzt immer ein
-      Bremserhaus.
+      automatisch einen passenden Wagenauftrag. Unterwegs zeigt der Inspektor
+      gleiche Transportaufträge zusammengefasst mit Wagenzahl und Ziel. Darunter
+      stehen die Wagennummern in Verbandsreihenfolge; die Positionsnummern
+      entsprechen der Verbandsliste zum Trennen. Am Zielgleis erscheinen
+      Ladefortschritt und Ladearbeiten. Nach vollständigem Entladen ist jeder
+      Wagen wieder frei: Im Inspektor steht „Leer · frei für neuen Auftrag“ oder
+      bereits der Folgeauftrag. Beladene Ausgangswagen behalten ihren Auftrag
+      bis zur Übergabe. Erledigte Lieferungen bleiben unter <b>Aufträge</b> und
+      ihre Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt
+      Lager, Arbeitszeiten und Bedarfe. Ommk und Otmmk tragen bis zu 20 t Kohle
+      oder Schotter; der Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }

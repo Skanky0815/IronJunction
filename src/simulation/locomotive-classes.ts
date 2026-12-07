@@ -23,6 +23,7 @@ export type LocomotiveClass = {
   maxSpeed: number;
   fuel: number;
   water: number;
+  sand: number;
   axles: string;
   since: number;
   afterPeriod: boolean;
@@ -32,6 +33,24 @@ export type LocomotiveClass = {
   assumed: string[];
   source: string;
 };
+
+function sandCapacity(key: string) {
+  const capacities: Record<string, number> = {
+    t3: 100,
+    t11: 150,
+    g8: 300,
+    p8: 250,
+  };
+  return capacities[key] ?? 200;
+}
+
+function assumptions(row: LocomotiveRow, estimated: boolean) {
+  return [
+    ...row.assumed,
+    'Sandvorrat (Spielwert)',
+    ...(estimated ? ['Anfahrzugkraft'] : []),
+  ];
+}
 
 function fromRow(row: LocomotiveRow): LocomotiveClass {
   const service = serviceClasses[row.short];
@@ -51,13 +70,14 @@ function fromRow(row: LocomotiveRow): LocomotiveClass {
     maxSpeed: row.maxSpeed,
     fuel: row.coal * 1000,
     water: row.water * 1000,
+    sand: sandCapacity(row.key),
     axles: row.axles,
     since: row.since,
     afterPeriod: row.afterPeriod,
     built: row.built,
     use: row.use,
     info: service?.info ?? row.info,
-    assumed: estimated ? [...row.assumed, 'Anfahrzugkraft'] : row.assumed,
+    assumed: assumptions(row, !!estimated),
     source: row.source,
   };
 }
@@ -88,7 +108,7 @@ export function locomotiveAllowed(
 
 export function supplyCapacity(vehicle: Pick<Vehicle, 'model'>) {
   const c = locomotiveClass(vehicle.model);
-  return { fuel: c?.fuel ?? 0, water: c?.water ?? 0 };
+  return { fuel: c?.fuel ?? 0, water: c?.water ?? 0, sand: c?.sand ?? 0 };
 }
 
 export function replenish(vehicle: Vehicle) {
@@ -96,6 +116,7 @@ export function replenish(vehicle: Vehicle) {
   if (!c) return;
   vehicle.fuel = c.fuel;
   vehicle.water = c.water;
+  vehicle.sand = c.sand;
 }
 
 export function classesFor(category: TrainCategory) {

@@ -40,7 +40,7 @@ for (const curve of [false, true]) {
       await expect(portrait.locator('canvas')).toBeVisible();
       await expect(page.locator('.inspector .vehicle-preview')).toHaveCSS(
         'height',
-        '154px',
+        '137px',
       );
     }
     expect(errors).toEqual([]);

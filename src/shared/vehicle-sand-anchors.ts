@@ -1,0 +1,42 @@
+import { T3_GEOMETRY, T3_SAND_INLET } from './t3-geometry';
+import { T11_SAND_INLET } from './t11-geometry';
+import { G81_ENGINE_CENTER, G81_SAND_BOXES, g81SandFill } from './g81-geometry';
+import { P8_ART_CENTER, P8_ENGINE_CENTER, P8_SAND_INLET } from './p8-geometry';
+import { serviceAnchors, type ServiceAnchor } from './vehicle-service-anchors';
+import type { VehiclePartId } from './vehicle-parts';
+import type { Point } from './types';
+
+const anchor = (
+  id: string,
+  part: VehiclePartId,
+  position: ServiceAnchor['position'],
+): ServiceAnchor => ({ id, part, position, evidence: 'provisional' });
+const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  'Preußische T 3': [
+    anchor('sand:fill', 'body', {
+      ...T3_SAND_INLET,
+      x: T3_SAND_INLET.x + T3_GEOMETRY.center,
+    }),
+  ],
+  'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
+  'Preußische G 8.1': G81_SAND_BOXES.map((_, i) =>
+    anchor(`sand:${i === 0 ? 'rear' : 'front'}`, 'engine', {
+      ...g81SandFill(i),
+      x: g81SandFill(i).x - G81_ENGINE_CENTER,
+    }),
+  ),
+  'Preußische P 8': [
+    anchor('sand:front', 'engine', {
+      ...P8_SAND_INLET,
+      x: P8_SAND_INLET.x - P8_ART_CENTER - P8_ENGINE_CENTER,
+    }),
+  ],
+};
+
+export function sandFillingAnchors(
+  model: string,
+  pose: Point & { angle: number },
+  parts?: Partial<Record<VehiclePartId, Point & { angle: number }>>,
+) {
+  return serviceAnchors(SAND_ANCHORS[model] ?? [], model, pose, parts);
+}

@@ -55,9 +55,10 @@ describe('Bestand im Nachbarbahnhof', () => {
   });
 });
 
-describe('Übergabe im Lokinspektor', () => {
+describe('Eigene Übergabe im Übergabefenster', () => {
   it('orders a light engine run to Westhafen, shows it and can cancel it', () => {
     const game = renderShell();
+    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
     const section = () => screen.getByRole('region', { name: 'Übergabe' });
     fireEvent.click(
       within(section()).getByRole('button', {
@@ -71,14 +72,10 @@ describe('Übergabe im Lokinspektor', () => {
     expect(within(section()).getByRole('status').textContent).toMatch(
       /^Lz \d+ nach Westhafen angemeldet/,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Westhafen' }));
     expect(
       screen.getByRole('region', { name: 'Eigene Übergaben' }).textContent,
     ).toContain('angemeldet');
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Übergaben schließen' }),
-    );
     fireEvent.click(
       within(section()).getByRole('button', { name: 'Übergabe abmelden' }),
     );
@@ -87,6 +84,7 @@ describe('Übergabe im Lokinspektor', () => {
 
   it('explains why wagons with open work cannot leave', () => {
     renderShell(scenarios.t3WithOpenWagonsAtGravelWorks());
+    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
     const button = within(
       screen.getByRole('region', { name: 'Übergabe' }),
     ).getByRole('button', {

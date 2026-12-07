@@ -22,8 +22,8 @@ function HandbookSteps() {
         fährt bei freiem Fahrweg los und hält vor der Wagengruppe.
       </li>
       <li>
-        Nach dem Halt „Ankuppeln“ und anschließend „Richtung wechseln“ wählen.
-        Nun zieht die Lok die Wagen zurück.
+        Nach dem Halt mit K ankuppeln und ein Ziel in der westlichen Zufahrt
+        setzen. Die Lok wechselt die Richtung und zieht die Wagen zurück.
       </li>
       <li>
         Über W02 und W01 hinaus bis in die westliche Zufahrt fahren. Der letzte

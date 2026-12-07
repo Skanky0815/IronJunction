@@ -28,3 +28,10 @@ export function g81ServicePoints(kind: 'water' | 'coal') {
     },
   ];
 }
+
+export const G81_SAND_BOXES = [2.05, 4.7];
+export const g81SandFill = (index: number) => ({
+  x: G81_SAND_BOXES[index],
+  y: 0,
+  z: 3.765,
+});

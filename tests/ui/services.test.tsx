@@ -11,10 +11,6 @@ function click(name: string | RegExp) {
   fireEvent.click(button(name));
 }
 
-function openDepot() {
-  fireEvent.click(screen.getByText('Lokdienst · Reparatur und Versorgung'));
-}
-
 function openTimetable() {
   click('Fahrplan');
   return screen.getByRole('region', { name: 'Zugmeldebuch' });
@@ -23,31 +19,46 @@ function openTimetable() {
 describe('Lokdienst im Inspektor', () => {
   it('fills water at the crane and locks direction changes meanwhile', () => {
     const game = renderShell(scenarios.t3AtBwWaterCrane());
-    openDepot();
-    expect(button('Bekohlen').disabled).toBe(true);
-    click('Wasser fassen · 45 s');
+    game.send({ type: 'service', consistId: 'c1', kind: 'water' });
     expect(game.commands.at(-1)).toMatchObject({
       type: 'service',
       kind: 'water',
     });
-    expect(button('Richtung wechseln').disabled).toBe(true);
+    expect(button('Fahrziel setzen').disabled).toBe(true);
     expect(document.querySelector('.order-status')?.textContent).toContain(
       'Wasser',
     );
   });
 
-  it('offers the engine shed as a goal and keeps coaling locked away from the crane', () => {
+  it('shows maintenance below water without the depot accordion', () => {
     renderShell();
-    openDepot();
-    expect(button('Fahrziel Lokschuppen').disabled).toBe(false);
-    expect(button('Bekohlen').disabled).toBe(true);
+    expect(
+      screen.queryByText('Lokdienst · Reparatur und Versorgung'),
+    ).toBeNull();
+    const labels = [...document.querySelectorAll('.specs dt')].map(
+      (e) => e.textContent,
+    );
+    expect(
+      labels.slice(
+        labels.indexOf('Wasservorrat') + 1,
+        labels.indexOf('Wasservorrat') + 3,
+      ),
+    ).toEqual(['Sandvorrat', 'Nächste Wartung']);
+    expect(screen.getByTestId('workshop-info').textContent).toMatch(
+      /In .* h Fahrt oder .* km/,
+    );
+    expect(screen.queryByRole('button', { name: /Reparieren/ })).toBeNull();
+  });
+
+  it('offers repair at the engine shed beside maintenance', () => {
+    const game = renderShell(scenarios.t3InEngineShed());
+    click('Reparieren · 120 s');
+    expect(game.latest.state.consists[0].service?.kind).toBe('repair');
   });
 
   it('coals a locomotive standing at the coaling crane', () => {
-    renderShell(scenarios.t3AtCoaling());
-    openDepot();
-    expect(button('Wasser fassen · 45 s').disabled).toBe(true);
-    click('Bekohlen');
+    const game = renderShell(scenarios.t3AtCoaling());
+    game.send({ type: 'service', consistId: 'c1', kind: 'coal' });
     expect(document.querySelector('.order-status')?.textContent).toContain(
       'Bekohlung',
     );
@@ -178,7 +189,7 @@ describe('Ladearbeiten', () => {
     expect(document.querySelector('.cargo-details')?.textContent).toContain(
       'Ladearbeiten',
     );
-    expect(button('Richtung wechseln').disabled).toBe(true);
+    expect(button('Fahrziel setzen').disabled).toBe(true);
   });
 
   it('shows loaded wagons as ready for pickup', () => {

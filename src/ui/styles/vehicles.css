@@ -1,5 +1,5 @@
 .vehicle-title {
-  padding: 22px 22px 0;
+  padding: 12px 22px 0;
 }
 .vehicle-title h2,
 .panel-content h2 {
@@ -25,7 +25,7 @@
   border-radius: var(--radius-xs);
 }
 .vehicle-details {
-  padding-top: 18px;
+  padding-top: 10px;
 }
 .condition-dot {
   width: 4px;
@@ -38,11 +38,15 @@
   color: var(--text-soft);
   display: flex;
 }
-.action-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 7px;
-  margin-top: 9px;
+.stop-button {
+  margin-top: 11px;
+  color: var(--warm-1);
+  background: var(--rust-700);
+  border-color: var(--rust-700);
+}
+.stop-button:hover {
+  background: var(--rust-800);
+  border-color: var(--rust-800);
 }
 .consist-heading {
   margin-top: 24px;
@@ -93,13 +97,10 @@
 }
 @media (max-width: 800px) {
   .vehicle-title {
-    padding: 20px 18px 0;
+    padding: 12px 18px 0;
   }
   .vehicle-title h2 {
     font-size: 20px;
-  }
-  .action-grid {
-    grid-template-columns: 1fr;
   }
 }
 .geometry-focus {
@@ -139,7 +140,7 @@
   background: var(--surface-4);
   border-radius: var(--radius-md);
   padding: 4px;
-  margin-top: 18px;
+  margin: 0 0 11px;
 }
 .movement-mode button {
   flex: 1;
@@ -219,4 +220,71 @@
 .pick-toggle.active {
   background: var(--green-800);
   color: var(--white);
+}
+
+.shunting-panel button {
+  min-height: 33px;
+  min-width: 33px;
+  padding: 7px;
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-sm);
+}
+
+.transfer-departure > label {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin-bottom: 12px;
+}
+
+.specs > .maintenance-spec {
+  align-items: flex-start;
+  gap: 12px;
+}
+.maintenance-spec dd {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1.5;
+}
+.maintenance-spec .warning {
+  color: var(--rust-700);
+}
+
+.shunting-panel + .stop-button {
+  margin-top: 0;
+}
+
+.vehicle-details > .shunting-panel {
+  margin: 11px 0;
+}
+
+.inspector .vehicle-preview {
+  height: 137px;
+  padding-bottom: 8px;
+}
+
+.vehicle-title-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vehicle-title-heading h2 {
+  flex: 1;
+  min-width: 0;
+}
+.vehicle-follow {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 5px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  color: var(--green-600);
+}
+.vehicle-follow.active {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: var(--surface-1);
 }

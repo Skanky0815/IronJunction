@@ -1,73 +1,11 @@
+import { MovementControls } from './MovementControls';
 import { QuarryProgress } from '../QuarryProgress';
-import {
-  ArrowRight,
-  Check,
-  LockKeyhole,
-  MapPin,
-  Navigation,
-  Settings2,
-} from 'lucide-react';
-import { ReleaseRoute } from '../RouteOperations';
+import { ArrowRight, MapPin, Settings2 } from 'lucide-react';
 import type { VehicleProps } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
 import { JourneyTargetInfo } from './JourneyTargetInfo';
 
 type Props = Omit<VehicleProps, 'vehicle'>;
-
-function orderHint({ ctx, consist }: Props) {
-  if (consist.quarry)
-    return 'Schotterwerk fertigt die Wagen einzeln ab · Anhalten unterbricht sicher.';
-  const phase = ctx.sel.reservation?.phase;
-  return consist.target !== null
-    ? phase === 'set'
-      ? 'Fahrstraße verriegelt · wartet auf Signalfreigabe'
-      : 'Fahrt entlang des Gleisnetzes'
-    : phase === 'held'
-      ? 'Fahrstraße vor dem nächsten Manöver auflösen'
-      : 'Warte auf nächsten Auftrag';
-}
-
-function OrderStatus({ ctx, consist }: Props) {
-  const running = consist.target !== null;
-  return (
-    <div className={`order-status ${running ? 'running' : ''}`}>
-      <span className="status-symbol">
-        {running ? <Navigation size={16} /> : <Check size={16} />}
-      </span>
-      <span>
-        <b>{consist.status}</b>
-        <small>{orderHint({ ctx, consist })}</small>
-      </span>
-    </div>
-  );
-}
-
-function RouteHandling({ ctx, consist }: Props) {
-  const { reservation, automatic, operator } = ctx.sel;
-  return (
-    <>
-      {consist.plan && !consist.journey && (
-        <button
-          className="primary full set-route"
-          disabled={!!reservation}
-          onClick={() =>
-            ctx.command({ type: 'setRoute', consistId: consist.id })
-          }
-        >
-          <LockKeyhole size={15} />
-          Fahrstraße festlegen
-        </button>
-      )}
-      {reservation && (!automatic || operator) && (
-        <ReleaseRoute
-          autoStart={!!consist.journey}
-          route={reservation}
-          command={ctx.command}
-        />
-      )}
-    </>
-  );
-}
 
 function TargetButton({ ctx, consist }: Props) {
   const { powered, automatic, handling, reservation } = ctx.sel;
@@ -95,17 +33,17 @@ function TargetButton({ ctx, consist }: Props) {
   );
 }
 
-export function VehicleOrder({ ctx, consist }: VehicleProps) {
+export function VehicleOrder(props: VehicleProps) {
+  const { ctx, consist } = props;
   return (
     <>
       <div className="section-title">
         {ctx.sel.automatic ? 'AUTOMATISCHER STRECKENDIENST' : 'FAHRAUFTRAG'}
         <Settings2 size={13} />
       </div>
-      <OrderStatus ctx={ctx} consist={consist} />
+      <MovementControls {...props} />
       <QuarryProgress state={ctx.state} consist={consist} />
       <JourneyTargetInfo ctx={ctx} consist={consist} />
-      <RouteHandling ctx={ctx} consist={consist} />
       <TargetButton ctx={ctx} consist={consist} />
     </>
   );

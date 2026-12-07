@@ -130,6 +130,7 @@ export type Vehicle = {
   mileage: number;
   fuel: number;
   water: number;
+  sand: number;
   power: number;
   tractiveEffort: number;
   maxSpeed: number;
@@ -349,7 +350,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 64;
+  version: 65;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

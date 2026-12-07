@@ -28,6 +28,7 @@ function wagonBase(c: WagonClass) {
     mileage: 0,
     fuel: 0,
     water: 0,
+    sand: 0,
     power: 0,
     tractiveEffort: 0,
     maxSpeed: WAGON_SPEED,

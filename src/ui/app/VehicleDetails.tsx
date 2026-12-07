@@ -1,14 +1,11 @@
-import { TransferActions } from '../transfers/TransferActions';
+import { FollowControl } from './FollowControl';
 import { ShuntingPanel } from '../shunting/ShuntingPanel';
 import { ownVehicle } from '../../simulation/prices';
-import { Navigation } from 'lucide-react';
 import { VehiclePortrait } from '../VehiclePortrait';
 import { CargoDetails } from '../CargoPanel';
 import type { VehicleProps } from './derive';
 import { locomotiveName, wagonVariant } from './derive';
 import { VehicleSpecs } from './VehicleSpecs';
-import { MovementControls } from './MovementControls';
-import { DepotService } from './DepotService';
 import { VehicleOrder } from './VehicleOrder';
 import { VehicleActions } from './VehicleActions';
 import { ConsistList } from './ConsistList';
@@ -27,21 +24,17 @@ function TrainTag({ consist }: Pick<VehicleProps, 'consist'>) {
   );
 }
 
-function VehicleTitle({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
+function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <div className="vehicle-title">
-      <span className="type-pill">
-        {vehicle.kind === 'locomotive'
-          ? 'DAMPFLOKOMOTIVE · UM 1920'
-          : vehicle.kind === 'coach'
-            ? 'PERSONENWAGEN · UM 1920'
-            : 'GÜTERWAGEN'}
-      </span>
-      <h2>
-        {vehicle.kind === 'locomotive'
-          ? locomotiveName(vehicle)
-          : vehicle.model.split(' · ')[0] + wagonVariant(vehicle)}
-      </h2>
+      <div className="vehicle-title-heading">
+        <FollowControl ctx={ctx} vehicle={vehicle} consist={consist} />
+        <h2>
+          {vehicle.kind === 'locomotive'
+            ? locomotiveName(vehicle)
+            : vehicle.model.split(' · ')[0] + wagonVariant(vehicle)}
+        </h2>
+      </div>
       <p>
         {vehicle.number}
         <TrainTag consist={consist} />
@@ -62,22 +55,18 @@ function VehicleBody(props: VehicleProps) {
   return (
     <div className="panel-content vehicle-details">
       <VehicleSpecs {...props} />
-      <CargoDetails state={ctx.state} consist={consist} command={ctx.command} />
-      <MovementControls {...props} />
-      {vehicle.kind === 'locomotive' && !ctx.sel.automatic && (
-        <DepotService {...props} />
-      )}
+      <CargoDetails
+        state={ctx.state}
+        consist={consist}
+        command={ctx.command}
+        compactAway
+      />
       {vehicle.kind === 'locomotive' && <VehicleOrder {...props} />}
       {vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
         <ShuntingPanel ctx={ctx} loco={vehicle.id} />
       )}
-      <TransferActions {...props} />
       <VehicleActions {...props} />
       <ConsistList {...props} />
-      <div className="quiet-note">
-        <Navigation size={13} />
-        Spitze oben · Fahrtrichtung vorwärts
-      </div>
     </div>
   );
 }
@@ -85,8 +74,8 @@ function VehicleBody(props: VehicleProps) {
 export function VehicleDetails(props: VehicleProps) {
   return (
     <>
-      <VehicleTitle vehicle={props.vehicle} consist={props.consist} />
-      <VehiclePortrait vehicle={props.vehicle} />
+      <VehicleTitle {...props} />
+      <VehiclePortrait vehicle={props.vehicle} caption={false} />
       <VehicleBody {...props} />
     </>
   );

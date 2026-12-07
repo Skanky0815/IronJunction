@@ -63,32 +63,6 @@
   color: var(--text-faint);
   line-height: 1.6;
 }
-.route-summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface-4);
-  border: 1px solid var(--green-200);
-  border-radius: var(--radius-sm);
-  padding: 10px;
-  margin-top: 15px;
-  color: var(--text-soft);
-}
-.route-summary span {
-  min-width: 0;
-}
-.route-summary b {
-  display: block;
-  font-weight: 500;
-  font-size: var(--fs-sm);
-}
-.route-summary small {
-  display: block;
-  font-size: var(--fs-xs);
-  color: var(--text-faint);
-  margin-top: 4px;
-  line-height: 1.5;
-}
 .interlocking-mode {
   display: flex;
   align-items: center;

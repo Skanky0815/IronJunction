@@ -3,6 +3,7 @@ import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
 import type { AppCtx } from '../app/derive';
 import { neighbourStations } from '../../simulation/neighbour-stock';
+import { TransferDeparture } from './TransferDeparture';
 import { NeighbourPanel } from './NeighbourPanel';
 
 function TransfersPanel({ ctx }: { ctx: AppCtx }) {
@@ -36,6 +37,7 @@ export function TransfersDialog({ ctx }: { ctx: AppCtx }) {
       className="service-dialog transfers-dialog"
       onClose={() => setServiceDialog(null)}
     >
+      <TransferDeparture ctx={ctx} />
       <TransfersPanel ctx={ctx} />
     </Dialog>
   );

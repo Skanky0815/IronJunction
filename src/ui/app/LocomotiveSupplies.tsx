@@ -45,6 +45,12 @@ export function LocomotiveSupplies({ vehicle }: { vehicle: Vehicle }) {
         capacity={capacity?.water}
         unit="l"
       />
+      <SupplyGauge
+        label="Sandvorrat"
+        value={vehicle.sand}
+        capacity={capacity?.sand}
+        unit="kg"
+      />
     </>
   );
 }

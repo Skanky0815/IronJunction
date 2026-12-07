@@ -17,15 +17,15 @@ function text(selector: string) {
 
 describe('Fahrzeuginspektor', () => {
   it('couples, reverses and splits a consist', () => {
-    renderShell(scenarios.t3BeforeWagonsOnGl2());
+    const game = renderShell(scenarios.t3BeforeWagonsOnGl2());
     expect(text('.order-status')).toContain('Halt vor belegtem Gleis');
-    click('Ankuppeln');
+    game.send({ type: 'couple', consistId: 'c1' });
     expect(text('.consist-heading')).toContain('4 Fzg.');
-    click('Richtung wechseln');
+    game.send({ type: 'reverse', consistId: 'c1' });
     const list = document.querySelector('.consist-list') as HTMLElement;
     expect(within(list).getAllByRole('button')[0].textContent).toContain('T 3');
     click('Nach Fahrzeug 1 trennen');
-    expect(text('.consist-heading')).toContain('1 Fzg.');
+    expect(document.querySelector('.consist-heading')).toBeNull();
   });
 
   it('shows the journey target and brakes regularly on stop', () => {
@@ -49,9 +49,7 @@ describe('Fahrzeuginspektor', () => {
     game.run(30);
     expect(screen.getByTestId('speed').textContent).toBe('0 km/h');
     expect(text('.order-status')).toContain('Angehalten');
-    expect(screen.getByTestId('reservation-status').textContent).toContain(
-      'Keine Fahrstraße',
-    );
+    expect(screen.queryByTestId('reservation-status')).toBeNull();
     expect(target().textContent).toContain('Kein Fahrtziel');
   });
 

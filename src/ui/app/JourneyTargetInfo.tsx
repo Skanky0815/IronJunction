@@ -12,7 +12,7 @@ export function JourneyTargetInfo({ ctx, consist }: Props) {
   const target = journeyTarget(ctx.state, consist);
   return (
     <div
-      className={`journey-target ${target ? 'active' : ''}`}
+      className={`order-status journey-target ${target ? 'active' : ''}`}
       data-testid="journey-target"
       data-target-kind={target?.kind ?? 'none'}
     >
@@ -22,14 +22,18 @@ export function JourneyTargetInfo({ ctx, consist }: Props) {
       <span>
         <b>{journeyTargetTitle(target)}</b>
         {target && <small>{journeyTargetDetail(target)}</small>}
-        {target?.waitingSignal && (
-          <small className="journey-wait" data-testid="journey-wait">
-            <Hand size={11} />
-            Zwischenhalt vor Signal {target.waitingSignal} · Fahrtziel bleibt
-            bestehen
-          </small>
-        )}
+        {!target?.waitingSignal && <small>{consist.status}</small>}
+        {target?.waitingSignal && <SignalWait signal={target.waitingSignal} />}
       </span>
     </div>
+  );
+}
+
+function SignalWait({ signal }: { signal: string }) {
+  return (
+    <small className="journey-wait" data-testid="journey-wait">
+      <Hand size={11} />
+      Wartet vor Signal {signal} · Fahrtziel bleibt bestehen
+    </small>
   );
 }

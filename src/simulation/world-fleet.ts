@@ -50,6 +50,7 @@ function traction(i: number) {
   return {
     fuel: i === 0 ? T3.fuel / 2 : 0,
     water: i === 0 ? T3.water / 2 : 0,
+    sand: i === 0 ? T3.sand / 2 : 0,
     power: i === 0 ? 213 : 0,
     tractiveEffort: i === 0 ? 70 : 0,
     maxSpeed: i === 0 ? 40 : 65,
@@ -115,6 +116,7 @@ function passengerCoach(
     cargo: 'Reisende',
     fuel: 0,
     water: 0,
+    sand: 0,
     owner: 'Personenverkehr',
     destination: 'Westhafen',
     orderId: null,

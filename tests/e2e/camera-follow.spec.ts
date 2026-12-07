@@ -21,7 +21,7 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await expect(page.locator('.vehicle-details')).toBeHidden();
   await selectVehicle(page, T3, { follow: false });
   await expect(map).not.toHaveAttribute('data-follow', /.+/);
-  await expect(toggle).toHaveText('Lok verfolgen');
+  await expect(toggle).toHaveAttribute('aria-label', 'Lok verfolgen');
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
@@ -31,7 +31,10 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await toggle.click();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle).toContainText('Folgt T 3');
+  await expect(toggle).toHaveAttribute(
+    'aria-label',
+    'Kameraverfolgung beenden',
+  );
   const before = await cameraX(page);
   await expect.poll(() => cameraX(page)).not.toBe(before);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
@@ -43,7 +46,7 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await page.mouse.up();
   await expect(map).toHaveAttribute('data-follow', '');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await expect(toggle).toHaveText('Lok verfolgen');
+  await expect(toggle).toHaveAttribute('aria-label', 'Lok verfolgen');
   await selectVehicle(page, T3, { follow: false });
   await expect(map).toHaveAttribute('data-follow', '');
   await toggle.click();
@@ -59,13 +62,11 @@ test('coupling, reversing and splitting keep following the locomotive', async ({
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
-  await page.getByRole('button', { name: 'Ankuppeln', exact: true }).click();
+  await page.keyboard.press('k');
   await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
-  await page
-    .getByRole('button', { name: 'Richtung wechseln', exact: true })
-    .click();
+  await page.keyboard.press('r');
   await page.getByRole('button', { name: 'Nach Fahrzeug 1 trennen' }).click();
-  await expect(page.locator('.consist-heading')).toContainText('1 Fzg.');
+  await expect(page.locator('.consist-heading')).toHaveCount(0);
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   await expect(map).toHaveAttribute('data-follow', '');

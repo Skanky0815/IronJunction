@@ -22,14 +22,17 @@ export function SelectSection({ state }: { state: GameState }) {
       <Portraits state={state} ids={['lok-01']} />
       <ol>
         <li>Lok auf der Karte anklicken oder mit der Taste N wählen.</li>
-        <li>„Fahrziel setzen“ und auf das Zielgleis klicken.</li>
+        <li>
+          Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und
+          auf das Zielgleis klicken.
+        </li>
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt
           zeigenden Signalen wartet sie mit vorgemerktem Ziel.
         </li>
         <li>
-          Die Statuszeile nennt den Wartegrund, etwa ein belegtes Gleis oder
-          eine fehlende Fahrstraße.
+          Die Zielanzeige nennt zugleich den Fahrzustand oder Wartegrund, etwa
+          ein belegtes Gleis oder ein Halt zeigendes Signal.
         </li>
         <li>
           Das Feld „Fahrtziel“ nennt Zielgleis, Haltetafel oder Kuppelziel; die
@@ -48,9 +51,11 @@ function DrivingNotes() {
     <p>
       „Anhalten“ löst eine Betriebsbremsung aus. Liegt ein Ziel hinter der Lok,
       wechselt sie selbst die Fahrtrichtung; eine fahrende Lok hält dafür vorher
-      mit Betriebsbremsung an. „Richtung wechseln“ bleibt für das Umsetzen von
-      Hand im Stillstand verfügbar. Zugmasse und Ladung bestimmen Beschleunigung
-      und Bremsweg; plane mit schweren Verbänden mehr Abstand ein.
+      mit Betriebsbremsung an. Für einen Richtungswechsel im Stillstand gibt es
+      zusätzlich die Taste R; die Belegung kannst du in den Optionen ändern.
+      Fahrstraßen stellst und löst du im Stellwerk. Zugmasse und Ladung
+      bestimmen Beschleunigung und Bremsweg; plane mit schweren Verbänden mehr
+      Abstand ein.
     </p>
   );
 }
@@ -86,16 +91,16 @@ export function CouplingSection({ state }: { state: GameState }) {
     <Section title="Kuppeln und Trennen">
       <Portraits state={state} ids={['wagen-01', 'wagen-04']} />
       <p>
-        Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis
-        „Ankuppeln“. In der Verbandsliste trennt „Hier trennen“ hinter dem
+        Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis mit K
+        ankuppeln. In der Verbandsliste trennt „Hier trennen“ hinter dem
         gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen. Bei
         gewähltem, stehendem Verband zeigt die Karte vergrößert runde Marken an
         den Kupplungen: rot trennt dort, grün kuppelt den berührenden Verband,
-        auch hinter der Lok. Auch die Schaltfläche „Ankuppeln“ erkennt
-        berührende Wagen an beiden Enden. Fahrzeugnummern bleiben beim Kuppeln
-        und Trennen erhalten. Das HH-Drehschemelpaar wird gemeinsam gekauft und
-        bewegt; zwischen seinen beiden Wagen gibt es keine Trennstelle. Seine
-        gemeinsame Langholzladung fasst bis zu 30 t.
+        auch hinter der Lok. Auch die Taste K erkennt berührende Wagen an beiden
+        Enden. Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten. Das
+        HH-Drehschemelpaar wird gemeinsam gekauft und bewegt; zwischen seinen
+        beiden Wagen gibt es keine Trennstelle. Seine gemeinsame Langholzladung
+        fasst bis zu 30 t.
       </p>
     </Section>
   );

@@ -273,3 +273,12 @@
   padding: 3px 8px;
   font-size: var(--fs-md);
 }
+
+.cargo-summary .cargo-wagon-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.cargo-wagon-numbers span {
+  white-space: nowrap;
+}

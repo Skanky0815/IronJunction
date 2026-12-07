@@ -1,40 +1,9 @@
+import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
-import { cargoBusy, cargoReason, cargoWaitReason } from '../simulation/cargo';
-import { industry } from '../simulation/industries';
+import { cargoBusy, cargoReason } from '../simulation/cargo';
 import { vehiclePoses } from '../simulation/track';
 import type { MapControls } from '../rendering/WorldView';
-
-const labels = {
-  pending: 'Zustellen',
-  working: 'Ladearbeiten',
-  ready: 'Abholbereit',
-  collected: 'Abgeholt',
-};
-
-function CargoSummary({ state, o }: { state: GameState; o: CargoOrder }) {
-  return (
-    <div className="cargo-summary">
-      <b>{state.vehicles[o.vehicleId].number}</b>
-      <span>
-        {o.operation === 'load' ? 'Beladen' : 'Entladen'} · {o.commodity} ·{' '}
-        {industry(o.from).name} → {industry(o.to).name}
-      </span>
-      <small>
-        {labels[o.phase]} · {state.vehicles[o.vehicleId].load.toFixed(1)} /{' '}
-        {o.amount} t
-        {o.phase === 'working'
-          ? ` · ${cargoWaitReason(state, o) ?? `${Math.ceil(o.remaining)} s`}`
-          : ''}
-      </small>
-      <progress
-        max={o.duration}
-        value={o.duration - o.remaining}
-        aria-label={`Auftrag ${o.vehicleId}`}
-      />
-    </div>
-  );
-}
 
 function cargoHint(state: GameState, orders: CargoOrder[]) {
   return orders.every((o) => ['ready', 'collected'].includes(o.phase))
@@ -45,30 +14,53 @@ function cargoHint(state: GameState, orders: CargoOrder[]) {
         .find(Boolean);
 }
 
-export function CargoDetails({
-  state,
-  consist,
-  command,
-  onSelect,
-}: {
+type CargoDetailsProps = {
   state: GameState;
   consist: Consist;
   command: (c: Command) => void;
   onSelect?: () => void;
-}) {
+  compactAway?: boolean;
+};
+
+function detailedOrders(
+  state: GameState,
+  orders: CargoOrder[],
+  compactAway?: boolean,
+) {
+  if (!compactAway) return new Set(orders.map((o) => o.id));
+  const edges = new Map(
+    vehiclePoses(state)
+      .filter((p) => !p.offstage)
+      .map((p) => [p.id, p.edgeId]),
+  );
+  return new Set(
+    orders
+      .filter((o) => o.phase === 'working' || edges.get(o.vehicleId) === o.site)
+      .map((o) => o.id),
+  );
+}
+
+export function CargoDetails(props: CargoDetailsProps) {
+  const { state, consist, compactAway } = props;
   const orders = state.orders.filter((o) =>
     consist.vehicleIds.includes(o.vehicleId),
   );
   if (!orders.length) return null;
+  const detailed = detailedOrders(state, orders, compactAway);
   return (
     <section className="cargo-details" aria-label="Wagenaufträge im Verband">
       <div className="section-title">
         WAGENAUFTRÄGE<span>{orders.length}</span>
       </div>
-      {orders.map((o) => (
-        <CargoSummary key={o.id} state={state} o={o} />
-      ))}
-      <CargoActions {...{ state, consist, command, orders, onSelect }} />
+      <CargoSummaries
+        state={state}
+        consist={consist}
+        orders={orders}
+        detailed={detailed}
+      />
+      {(detailed.size > 0 || !!consist.quarry) && (
+        <CargoActions {...props} orders={orders} />
+      )}
     </section>
   );
 }

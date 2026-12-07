@@ -43,12 +43,7 @@ test('the Bw crane follows a started water service and freezes with pause', asyn
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-water-cranes', 'depot:rest');
-  await page
-    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
-    .click();
-  await page
-    .getByRole('button', { name: 'Wasser fassen · 45 s', exact: true })
-    .click();
+  await point(page, CRANE.x, CRANE.y);
   await expect(map).toHaveAttribute(
     'data-water-cranes',
     /^depot:(swing|fill)$/,
@@ -72,16 +67,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
 }) => {
   await openTestLevel(page, beforeCrane.id);
   await selectVehicle(page, T3);
-  await page
-    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
-    .click();
-  await page
-    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
-    .click();
   const map = page.getByTestId('world-map');
-  await expect(
-    page.getByRole('button', { name: 'Wasser fassen · 45 s', exact: true }),
-  ).toBeDisabled();
   await page.getByRole('button', { name: '1×', exact: true }).click();
   await point(page, CRANE.x, CRANE.y);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
@@ -90,7 +76,7 @@ test('clicking the crane in front of the shed drives the selected T3 to its fill
     /^depot:(swing|fill)$/,
   );
   await expect(
-    page.getByRole('button', { name: 'Richtung wechseln', exact: true }),
+    page.getByRole('button', { name: 'Fahrziel setzen', exact: true }),
   ).toBeDisabled();
 });
 
@@ -99,12 +85,6 @@ test('selected locomotive target remains highlighted above vehicles and can be t
 }) => {
   await openTestLevel(page, beforeCrane.id);
   await selectVehicle(page, T3);
-  await page
-    .getByText('Lokdienst · Reparatur und Versorgung', { exact: true })
-    .click();
-  await page
-    .getByRole('button', { name: 'Lokstation zeigen', exact: true })
-    .click();
   const map = page.getByTestId('world-map');
   await point(page, CRANE.x, CRANE.y);
   await page

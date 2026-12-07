@@ -39,15 +39,15 @@ function OwnTransferText() {
         Fahrzeuge dort stehen und welche Ware auf Abholung wartet.
       </p>
       <p>
-        Eigene Übergaben fährst du selbst: Im Inspektor einer eigenen Lok{' '}
-        <b>Übergabe nach Lindenau</b> oder <b>Westhafen</b> wählen. Die Lok
-        bekommt eine Zugnummer (Üb mit Wagen, Lz allein), steht im Zugmeldebuch
-        und fährt als Zugfahrt bis zum Streckenende; Signale und Streckenblock
-        stellst du wie sonst. Mitfahren dürfen nur abholbereite oder leere
-        Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt, danach
-        steht der Zug im Nachbarbahnhof. Leere Wagen werden dort mit wartender
-        Ware beladen. Unter <b>Übergaben</b> wählst du die Wagen für die
-        Rückfahrt und meldest sie an; der Rest bleibt stehen. Nach der
+        Eigene Übergaben fährst du selbst: Unter <b>Übergaben</b> eine eigene
+        Lok auswählen und <b>Übergabe nach Lindenau</b> oder <b>Westhafen</b>{' '}
+        wählen. Die Lok bekommt eine Zugnummer (Üb mit Wagen, Lz allein), steht
+        im Zugmeldebuch und fährt als Zugfahrt bis zum Streckenende; Signale und
+        Streckenblock stellst du wie sonst. Mitfahren dürfen nur abholbereite
+        oder leere Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt,
+        danach steht der Zug im Nachbarbahnhof. Leere Wagen werden dort mit
+        wartender Ware beladen. Unter <b>Übergaben</b> wählst du die Wagen für
+        die Rückfahrt und meldest sie an; der Rest bleibt stehen. Nach der
         Streckenfahrzeit fährt der Zug ein, hält vor dem Einfahrsignal, und ab
         dort fährst du.
       </p>

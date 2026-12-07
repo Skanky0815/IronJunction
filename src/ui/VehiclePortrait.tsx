@@ -59,11 +59,17 @@ function Drawing({ vehicle }: { vehicle: PortraitVehicle }) {
   return c ? <WagonSide c={c} cab={cab} /> : <CssTrain vehicle={vehicle} />;
 }
 
-export function VehiclePortrait({ vehicle }: { vehicle: PortraitVehicle }) {
+export function VehiclePortrait({
+  vehicle,
+  caption = true,
+}: {
+  vehicle: PortraitVehicle;
+  caption?: boolean;
+}) {
   return (
     <div className="vehicle-preview">
       <PortraitImage vehicle={vehicle} />
-      <span>{portraitCaption(vehicle.model)}</span>
+      {caption && <span>{portraitCaption(vehicle.model)}</span>}
     </div>
   );
 }

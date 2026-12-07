@@ -187,9 +187,10 @@ describe('Fahrstraßen und Signale', () => {
       distance: 400,
     });
     game.select({ kind: 'vehicle', id: 'lok-01' });
-    expect(screen.getByTestId('reservation-status').textContent).toContain(
-      'F-c1 festgelegt',
+    expect(game.latest.state.reservations.some((r) => r.id === 'F-c1')).toBe(
+      true,
     );
+    expect(screen.queryByTestId('reservation-status')).toBeNull();
     game.select({ kind: 'signal', id: 'A' });
     click('Signal freigeben');
     game.run(1);

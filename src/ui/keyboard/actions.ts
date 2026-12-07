@@ -9,6 +9,8 @@ import {
   switchInterlocking,
   escape,
   trigger,
+  reverse,
+  couple,
 } from './commands';
 
 export type ShortcutContext =
@@ -193,14 +195,14 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Richtung wechseln',
     context: 'vehicle',
     keys: ['R'],
-    run: ui('reverse'),
+    run: reverse,
   },
   {
     id: 'couple',
     label: 'Ankuppeln',
     context: 'vehicle',
     keys: ['K'],
-    run: ui('couple'),
+    run: couple,
   },
   {
     id: 'mode',

@@ -75,6 +75,9 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
     v.livery !== b.livery ||
     v.weathering !== b.weathering ||
     ![1, -1].includes(v.facing) ||
+    !Number.isFinite(v.sand) ||
+    v.sand < 0 ||
+    v.sand > supplyCapacity(v).sand ||
     v.water < 0 ||
     v.water > Math.max(supplyCapacity(v).water, b.water) ||
     v.fuel < 0 ||

@@ -61,11 +61,6 @@ export function MovementControls({ ctx, consist }: VehicleProps) {
           />
         </div>
       )}
-      <p className="subtle">
-        {consist.movementMode === 'shunt'
-          ? 'Gleissperrsignale geben den gesicherten Rangierweg frei. Hauptsignale bleiben auf Hp 0.'
-          : 'Hauptsignale geben die Zugfahrstraße frei. Der gesamte Fahrweg muss frei von Fahrzeugen sein.'}
-      </p>
     </>
   );
 }

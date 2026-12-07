@@ -25,7 +25,7 @@ export const T11 = {
   boilerLift,
   boilerRadius,
   boilerBottomZ,
-  sandBoxShiftX: 0.3,
+  sandBoxShiftX: T11_GEOMETRY.sandBoxShiftX,
   whistleShiftX: 0.35,
   smokeboxFootRearX: 3.12,
   smokeboxFootFrontX: 4.43,

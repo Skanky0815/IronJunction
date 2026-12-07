@@ -4,6 +4,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { AppCtx } from '../../src/ui/app/derive';
 import { useKeyboardShortcuts } from '../../src/ui/keyboard/useKeyboardShortcuts';
 import { renderWithGame, Shell } from './harness';
+import { scenarios } from '../helpers/scenarios';
 
 const offsetParent = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
@@ -78,6 +79,25 @@ describe('Tastatur', () => {
     );
   });
 
+  it('reverses the selected locomotive without an inspector button', () => {
+    const game = renderKeys();
+    press('r');
+    expect(game.commands.at(-1)).toEqual({ type: 'reverse', consistId: 'c1' });
+    expect(document.querySelector('[data-shortcut="reverse"]')).toBeNull();
+  });
+
+  it('couples at the touching end without an inspector button', () => {
+    const game = renderWithGame(
+      (ctx) => <KeyShell ctx={ctx} />,
+      scenarios.t3BeforeWagonsOnGl2(),
+    );
+    press('k');
+    expect(
+      game.latest.state.consists.find((c) => c.id === 'c1')?.vehicleIds,
+    ).toHaveLength(4);
+    expect(document.querySelector('[data-shortcut="couple"]')).toBeNull();
+  });
+
   it('keeps blocked actions blocked via keyboard', () => {
     const game = renderKeys();
     game.send({ type: 'interlockingMode', mode: 'automatic' });
@@ -91,13 +111,11 @@ describe('Tastatur', () => {
       edgeId: 'g1',
       distance: 400,
     });
-    const reverse = document.querySelector<HTMLButtonElement>(
-      '[data-shortcut="reverse"]',
-    )!;
-    expect(reverse.disabled).toBe(true);
+    expect(document.querySelector('[data-shortcut="reverse"]')).toBeNull();
     const events = game.latest.state.events.length;
     press('r');
-    expect(reverse.disabled).toBe(true);
+    press('k');
+    expect(game.commands.some((c) => c.type === 'couple')).toBe(false);
     expect(game.latest.state.events.length).toBe(events);
     expect(game.commands.some((c) => c.type === 'reverse')).toBe(false);
     press('h');

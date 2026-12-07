@@ -36,7 +36,10 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3' }),
   ).toBeVisible();
-  await expect(page.locator('.type-pill')).toContainText('DAMPFLOKOMOTIVE');
+  await expect(
+    page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.vehicle-title .type-pill')).toHaveCount(0);
   await expect(page.locator('.specs')).toContainText('Kohlevorrat');
   for (const label of ['Kohlevorrat', 'Wasservorrat']) {
     const gauge = page.getByRole('meter', { name: label, exact: true });

@@ -1,4 +1,4 @@
-import { T11_COAL_INLET } from '../shared/t11-geometry';
+import { T11_COAL_INLET, T11_SAND_INLET } from '../shared/t11-geometry';
 import { t11BunkerRear } from './t11-bunker-profile';
 import { t11WaterAnchors } from './t11-water-lid';
 import { point } from './modular/assembly';
@@ -8,7 +8,8 @@ import { t11LampPosition } from './t11-lamps';
 export function t11Anchors() {
   return {
     ...t11WaterAnchors(),
-    'coal:fill': { ...T11_COAL_INLET },
+    'sand:fill': { ...T11_SAND_INLET },
+    'coal:fill': { ...T11_COAL_INLET, T11_SAND_INLET },
     'hatch:coal': point(T11.cabRear, 0, T11.bunkerTopZ),
     'smoke:chimney': point(4, 0, 4.2 + T11.boilerLift),
     ...cabPersonnelAnchors(),

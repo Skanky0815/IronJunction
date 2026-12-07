@@ -6,13 +6,9 @@ import { renderShell } from './harness';
 describe('Wasser wird gebucht', () => {
   it('shows maintenance and workshop state, books water and lowers the cash in the header', () => {
     const game = renderShell(scenarios.t3AtBwWaterCrane());
-    fireEvent.click(screen.getByText('Lokdienst · Reparatur und Versorgung'));
     const info = screen.getByTestId('workshop-info').textContent;
-    expect(info).toMatch(/Nächste Wartung in [0-9,]+ h Fahrt oder [0-9,]+ km/);
-    expect(info).toContain('Werkstatt: 0 von 2 Plätzen belegt');
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Wasser fassen · 45 s' }),
-    );
+    expect(info).toMatch(/In [0-9,]+ h Fahrt oder [0-9,]+ km/);
+    game.send({ type: 'service', consistId: 'c1', kind: 'water' });
     expect(game.latest.state.ledger.balance).toBeLessThan(25000);
     const cash = screen.getByRole('button', {
       name: /^Kassenbuch · Kassenbestand/,

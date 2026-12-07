@@ -2,11 +2,10 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 import { tiltT11Part } from './t11-hinge';
-export const G81_SAND_BOXES = [2.05, 4.7];
+import { G81_SAND_BOXES, g81SandFill } from '../shared/g81-geometry';
+export { G81_SAND_BOXES, g81SandFill };
 export const g81SandHinge = (index: number) =>
   point(G81_SAND_BOXES[index] + 0.39, 0, 3.76);
-export const g81SandFill = (index: number) =>
-  point(G81_SAND_BOXES[index], 0, 3.765);
 export function g81SandLids(opening = 0) {
   return G81_SAND_BOXES.map((_, i) =>
     tiltT11Part(

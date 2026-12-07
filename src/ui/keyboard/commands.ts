@@ -74,3 +74,35 @@ export function escape(ctx: AppCtx) {
   }
   return trigger('close');
 }
+
+export function reverse(ctx: AppCtx) {
+  const { vehicle, consist, automatic, handling, reservation } = ctx.sel;
+  if (
+    vehicle?.kind !== 'locomotive' ||
+    !consist ||
+    automatic ||
+    handling ||
+    consist.target !== null ||
+    reservation ||
+    consist.service
+  )
+    return false;
+  ctx.command({ type: 'reverse', consistId: consist.id });
+  return true;
+}
+
+export function couple(ctx: AppCtx) {
+  const { consist, powered, automatic, handling, reservation } = ctx.sel;
+  if (
+    !consist ||
+    !powered ||
+    automatic ||
+    handling ||
+    consist.target !== null ||
+    reservation ||
+    consist.service
+  )
+    return false;
+  ctx.command({ type: 'couple', consistId: consist.id });
+  return true;
+}

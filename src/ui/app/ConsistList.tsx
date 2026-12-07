@@ -76,6 +76,7 @@ function ConsistEntry({
 
 export function ConsistList(props: VehicleProps) {
   const { ctx, consist } = props;
+  if (consist.vehicleIds.length < 2) return null;
   return (
     <>
       <div className="section-title consist-heading">

@@ -1,7 +1,7 @@
 import { wagonClass } from '../../simulation/wagon-classes';
 import { automaticConsist } from '../../simulation/freight';
-import { vehiclePoses } from '../../simulation/track';
 import type { VehicleProps } from './derive';
+import { WorkshopInfo } from './WorkshopInfo';
 import { Spec } from './Spec';
 import { LocomotiveSupplies } from './LocomotiveSupplies';
 
@@ -43,8 +43,6 @@ function WagonAvailability({ ctx, vehicle, consist }: VehicleProps) {
 }
 
 export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
-  const { state } = ctx;
-  const pose = vehiclePoses(state).find((p) => p.id === vehicle.id)!;
   return (
     <>
       <div className="section-title">
@@ -54,11 +52,8 @@ export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
       <dl className="specs">
         <MotionSpecs vehicle={vehicle} consist={consist} />
         <SupplySpecs vehicle={vehicle} />
+        <WorkshopInfo ctx={ctx} vehicle={vehicle} consist={consist} />
         <WagonAvailability ctx={ctx} vehicle={vehicle} consist={consist} />
-        <div>
-          <dt>Standort</dt>
-          <dd>{state.network.edges[pose.edgeId].name.split(' · ')[0]}</dd>
-        </div>
       </dl>
     </>
   );

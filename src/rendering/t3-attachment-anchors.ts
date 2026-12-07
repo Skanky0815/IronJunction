@@ -1,4 +1,4 @@
-import { T3_WATER_INLET } from '../shared/t3-geometry';
+import { T3_SAND_INLET, T3_WATER_INLET } from '../shared/t3-geometry';
 import { T3_CHIMNEY_OUTLET } from '../shared/t3-geometry';
 import { point } from './modular/assembly';
 import { T3, T3_CAB as CAB } from './t3-spec';
@@ -13,6 +13,7 @@ export function t3AttachmentAnchors() {
     'hatch:water:right': point(0.37, 1.09, 1.6),
     'water:left': point(T3_WATER_INLET.x, -T3_WATER_INLET.y, T3_WATER_INLET.z),
     'water:right': point(T3_WATER_INLET.x, T3_WATER_INLET.y, T3_WATER_INLET.z),
+    'sand:fill': { ...T3_SAND_INLET },
     'smoke:chimney': T3_CHIMNEY_OUTLET,
     'coal:left': t3CoalPosition(-1),
     'coal:right': t3CoalPosition(1),

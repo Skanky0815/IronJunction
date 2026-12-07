@@ -21,3 +21,5 @@ export function t3ServicePoints(kind: 'water' | 'coal') {
 }
 
 export const T3_CHIMNEY_OUTLET = { x: 2.46, y: 0, z: 4.008 };
+
+export const T3_SAND_INLET = { x: -0.23, y: 0, z: 2.985 };

@@ -153,6 +153,7 @@ export function serviceLocomotive(
     maxSpeed: c.maxSpeed,
     fuel: c.fuel,
     water: c.water,
+    sand: c.sand,
     owner: line.owner,
     destination: line.destination,
     orderId: null,

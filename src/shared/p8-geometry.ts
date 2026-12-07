@@ -37,3 +37,5 @@ export function p8ServicePoints(kind: 'water' | 'coal') {
     },
   ];
 }
+
+export const P8_SAND_INLET = { x: 3.1, y: 0, z: 3.86 };

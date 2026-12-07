@@ -23,7 +23,7 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
   ).toBeVisible();
   await expect(page.locator('.inspector .vehicle-preview')).toHaveCSS(
     'height',
-    '154px',
+    '137px',
   );
   const pose = vehiclePoses(t3G10.build()).find((p) => p.id === 'wagen-05')!;
   await point(page, pose.x, pose.y - 1);
@@ -35,7 +35,7 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
   ).toBeVisible();
   await expect(page.locator('.inspector .vehicle-preview')).toHaveCSS(
     'height',
-    '154px',
+    '137px',
   );
   await expect(map.locator('canvas')).toBeVisible();
   expect(errors).toEqual([]);
@@ -77,7 +77,7 @@ test('G10 lab exposes contextual wheel and door playback without changing a save
   expect(errors).toEqual([]);
 });
 
-test('the couple button reconnects G10 behind the locomotive after splitting', async ({
+test('the couple shortcut reconnects G10 behind the locomotive after splitting', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -87,8 +87,8 @@ test('the couple button reconnects G10 behind the locomotive after splitting', a
   await page
     .getByRole('button', { name: 'Nach Fahrzeug 1 trennen', exact: true })
     .click();
-  await expect(page.locator('.consist-heading')).toContainText('1 Fzg.');
-  await page.getByRole('button', { name: 'Ankuppeln', exact: true }).click();
+  await expect(page.locator('.consist-heading')).toHaveCount(0);
+  await page.keyboard.press('k');
   await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
   expect(errors).toEqual([]);
 });
