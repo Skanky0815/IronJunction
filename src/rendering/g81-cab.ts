@@ -1,4 +1,4 @@
-import { g81CabLining } from './g81-tender-lining';
+import { G81_CAB_LINING_LOW, g81CabLining } from './g81-tender-lining';
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
@@ -41,7 +41,7 @@ function sideWall(side: number) {
     box(-0.38, y, 2.5, 0.2, 0.07, 0.77, G81.green),
     ...windowTrim(-1.74, y, 0.63, true),
     ...windowTrim(-1.01, y, 0.63, false),
-    ...[1.62, 2.42].map((z) =>
+    ...[G81_CAB_LINING_LOW - 0.045, 2.42].map((z) =>
       box(-2.27, y - 0.01, z, 2.07, 0.09, 0.035, G81.greenLight),
     ),
   ];

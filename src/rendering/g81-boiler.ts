@@ -127,7 +127,7 @@ function boilerBody() {
         point(x, 0, G81.boilerZ),
         point(x + 0.035, 0, G81.boilerZ),
         G81.boilerRadius + 0.018,
-        G81.greenLight,
+        G81.lining,
       ),
     ),
     ...[-1, 1].map((s) =>

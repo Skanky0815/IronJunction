@@ -46,7 +46,7 @@ export function p8Cab() {
     ]),
     fallPlate(),
     ...p8Component([p8Part('cab-front', p8CabFront())], cabPoint),
-    ...p8Component([p8Part('cab-lining', g81CabLining())], (p) =>
+    ...p8Component([p8Part('cab-lining', g81CabLining(1.67))], (p) =>
       cabPoint({ ...p, z: p.z < 1.71 ? p.z - 0.38 : p.z }),
     ),
     roofVent(),
