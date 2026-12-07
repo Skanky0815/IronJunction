@@ -5,7 +5,9 @@ export function GoodsSection() {
     <Section title="Waren, Betriebe und Aufträge">
       <ul>
         <li>
-          Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr), das{' '}
+          Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr).
+          Rundholz kommt am <b>Rundholzgleis</b> an, Schnittholz und Stückgut am{' '}
+          <b>Schnittholzgleis</b> neben Halle und Schuppen. Das{' '}
           <b>Schotterwerk</b> bricht Schotter (06–22 Uhr). <b>Lindenau</b>{' '}
           liefert Rundholz, Stückgut und Kohle, <b>Westhafen</b> nimmt
           Schnittholz und Schotter ab. Der <b>Güterschuppen</b> verteilt
@@ -17,7 +19,10 @@ export function GoodsSection() {
           Wagen vollständig in der Ladezone abstellen und{' '}
           <b>Ladearbeiten starten</b>; verladen wird nur in den Verladezeiten.
           Gedeckte Wagen öffnen nur zur Ladezone, Omk beim Entladen ebenfalls.
-          Während der Arbeiten sind Bewegung und Kuppeln gesperrt.
+          Ladearbeiten dauern von Hand lange: ein voller Kohlewagen gut eine
+          Stunde, ein voller Rundholzwagen knapp zwei. Während der Arbeiten
+          stehen die Wagen fest; die Lok kannst du abkuppeln und andere Aufträge
+          fahren. Am falschen Gleis nennt der Hinweis das richtige.
         </li>
         <QuarryInstructions />
       </ul>

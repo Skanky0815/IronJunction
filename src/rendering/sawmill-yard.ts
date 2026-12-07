@@ -87,11 +87,11 @@ function boards() {
     ),
   ]).flat();
 }
-function logs() {
-  return [0, 1, 2]
+export function logs(rows = 3) {
+  return Array.from({ length: rows }, (_, row) => row)
     .flatMap((row) =>
-      Array.from({ length: 4 - row }, (_, i) =>
-        log((i - (3 - row) / 2) * 0.63, 0.36 + row * 0.55),
+      Array.from({ length: rows + 1 - row }, (_, i) =>
+        log((i - (rows - row) / 2) * 0.63, 0.36 + row * 0.55),
       ),
     )
     .flat();

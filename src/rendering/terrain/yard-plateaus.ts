@@ -125,6 +125,7 @@ function sawmillPoints(n: Network) {
   return [
     ...corners(SAWMILL_GROUND, saw.x + saw.w / 2, saw.y + saw.h / 2, 0),
     ...trackSides(n, 'saw', length - 130, length),
+    ...trackSides(n, 'sawLogs', 0, Infinity),
   ];
 }
 

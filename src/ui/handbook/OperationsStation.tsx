@@ -18,7 +18,9 @@ export function StationSection() {
           erreichbar; SpG sichert seine Ausfahrt. Am Schotterwerk trennt die
           örtliche Handweiche W11 das 190 m lange Verladegleis vom südlichen
           Abstellgleis. Beide Gleise enden am Prellbock; nur das Verladegleis
-          dient der Beladung.
+          dient der Beladung. Vor dem Sägewerk teilt die örtliche Handweiche W19
+          den Anschluss: geradeaus ins Rundholzgleis am Holzplatz, rechts ins
+          Schnittholzgleis an Halle und Schuppen.
         </li>
         <DepotItem />
         <LineItem />
