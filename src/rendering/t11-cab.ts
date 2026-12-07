@@ -3,6 +3,7 @@ import { box, tube } from './platform-primitives';
 import { t11CabDoor } from './t11-cab-door';
 import { t11CabEnds, t11CabRoof } from './t11-cab-roof';
 import { T11, t11Part } from './t11-spec';
+import { CAB_GLASS_ALPHA } from './p8-cab-front';
 
 export function t11Cab() {
   return [
@@ -56,15 +57,18 @@ function windowTrim(s: number, y: number) {
     front = T11.windowFront,
     outside = y + s * 0.043;
   return [
-    box(
-      rear + 0.02,
-      y - 0.022,
-      2.69,
-      front - rear - 0.04,
-      0.044,
-      0.72,
-      T11.glass,
-    ),
+    {
+      ...box(
+        rear + 0.02,
+        y - 0.022,
+        2.69,
+        front - rear - 0.04,
+        0.044,
+        0.72,
+        T11.glass,
+      ),
+      alpha: CAB_GLASS_ALPHA,
+    },
     ...[rear, front].map((x) =>
       tube(point(x, outside, 2.67), point(x, outside, 3.44), 0.018, T11.green),
     ),

@@ -1,6 +1,7 @@
 import { point } from './modular/assembly';
 import { surface, tube } from './platform-primitives';
 import { T11 } from './t11-spec';
+import { CAB_GLASS_ALPHA } from './p8-cab-front';
 
 const CORNER = Math.atan2(0.45, 0.36);
 const ANGLES = [
@@ -33,7 +34,7 @@ export function t11OvalWindow(x: number, y: number, z: number) {
         ),
         T11.glass,
       ),
-      alpha: 0.38,
+      alpha: CAB_GLASS_ALPHA,
     })),
   ];
 }

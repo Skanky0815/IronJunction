@@ -2,6 +2,8 @@ import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { P8 } from './p8-spec';
 
+export const CAB_GLASS_ALPHA = 0.18;
+
 export type CabFrontStyle = {
   boilerRadius: number;
   bottom: number;
@@ -65,7 +67,7 @@ function profile(f: Frame, y: number) {
 function window(f: Frame, style: CabFrontStyle, y: number) {
   const points = profile(f, y);
   return [
-    surface(points, style.glass),
+    { ...surface(points, style.glass), alpha: CAB_GLASS_ALPHA },
     ...points.map((p, i) =>
       tube(p, points[(i + 1) % points.length], 0.019, style.greenLight),
     ),
