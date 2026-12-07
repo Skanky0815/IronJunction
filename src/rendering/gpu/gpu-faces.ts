@@ -5,17 +5,9 @@ import { paintedLight } from '../modular/painted-finish';
 import { textureRepeatScale, textureTint } from '../modular/drawing';
 import type { MaterialKind, Vec3 } from '../modular/assembly';
 import { SAMPLERS } from './gpu-shader';
+import { packedValue } from './gpu-pack';
 
 export type GpuFace = Face & { bias?: number; unlit?: boolean };
-export type ModelBuffers = {
-  position: number[];
-  normal: number[];
-  color: number[];
-  uv: number[];
-  material: number[];
-  overlay: number[];
-  index: number[];
-};
 const rgb = (c: number) => [16, 8, 0].map((s) => ((c >> s) & 255) / 255);
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
 const unit = (a: Vec3) => {
@@ -141,36 +133,79 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
   };
 }
 
-export function modelBuffers(faces: GpuFace[], slots: MaterialKind[]) {
-  const out: ModelBuffers = {
-    position: [],
-    normal: [],
-    color: [],
-    uv: [],
-    material: [],
-    overlay: [],
-    index: [],
+export type ModelArrays = {
+  position: Float32Array;
+  normal: Int8Array;
+  color: Uint8Array;
+  uv: Float32Array;
+  material: Float32Array;
+  overlay: Uint8Array;
+  index: Uint32Array;
+};
+
+function allocate(faces: GpuFace[], triangles: number[][]): ModelArrays {
+  let vertices = 0,
+    indices = 0;
+  faces.forEach((face, i) => {
+    vertices += face.points.length;
+    indices += triangles[i].length;
+  });
+  return {
+    position: new Float32Array(vertices * 3),
+    normal: new Int8Array(vertices * 4),
+    color: new Uint8Array(vertices * 4),
+    uv: new Float32Array(vertices * 2),
+    material: new Float32Array(vertices * 4),
+    overlay: new Uint8Array(vertices * 4),
+    index: new Uint32Array(indices),
   };
-  for (const face of faces) appendFace(out, face, slots);
+}
+
+export function modelArrays(faces: GpuFace[], slots: MaterialKind[]) {
+  const triangles = faces.map(triangulate),
+    out = allocate(faces, triangles),
+    cursor = { vertex: 0, index: 0 };
+  faces.forEach((face, i) => writeFace(out, cursor, face, slots, triangles[i]));
   return out;
 }
 
-function appendFace(out: ModelBuffers, face: GpuFace, slots: MaterialKind[]) {
-  const start = out.position.length / 3,
-    { color, material, overlay } = faceStyle(face, slots),
-    { u, v, scale, swap } = uvBasis(face),
-    n = face.normal;
-  for (const p of face.points) {
-    const a = dot(p, u) / scale,
-      b = dot(p, v) / scale;
-    out.position.push(p.x, p.y, p.z);
-    out.normal.push(n.x, n.y, n.z);
-    out.color.push(color[0], color[1], color[2]);
-    out.uv.push(swap ? b : a, swap ? a : b);
-    out.material.push(material[0], material[1], material[2], material[3]);
-    out.overlay.push(overlay[0], overlay[1], overlay[2], overlay[3]);
+function writeStyle(
+  out: ModelArrays,
+  v: number,
+  { color, material, overlay }: ReturnType<typeof faceStyle>,
+) {
+  for (let k = 0; k < 3; k++) out.color[v * 4 + k] = packedValue(color[k], 255);
+  for (let k = 0; k < 4; k++) {
+    out.material[v * 4 + k] = material[k];
+    out.overlay[v * 4 + k] = packedValue(overlay[k], 255);
   }
-  for (const i of triangulate(face)) out.index.push(start + i);
+}
+
+function writeFace(
+  out: ModelArrays,
+  cursor: { vertex: number; index: number },
+  face: GpuFace,
+  slots: MaterialKind[],
+  triangles: number[],
+) {
+  const start = cursor.vertex,
+    style = faceStyle(face, slots),
+    { u, v, scale, swap } = uvBasis(face),
+    n = face.normal,
+    normal = [n.x, n.y, n.z].map((c) => packedValue(c, 127));
+  for (const p of face.points) {
+    const at = cursor.vertex++,
+      a = dot(p, u) / scale,
+      b = dot(p, v) / scale;
+    out.position[at * 3] = p.x;
+    out.position[at * 3 + 1] = p.y;
+    out.position[at * 3 + 2] = p.z;
+    for (let k = 0; k < 3; k++) out.normal[at * 4 + k] = normal[k];
+    out.uv[at * 2] = swap ? b : a;
+    out.uv[at * 2 + 1] = swap ? a : b;
+    writeStyle(out, at, style);
+  }
+  for (const i of triangles) out.index[cursor.index++] = start + i;
 }
 
 const PLANE_STEP = 0.002,

@@ -12,11 +12,10 @@ import {
 import type { MaterialPalette } from '../coal-materials';
 import type { MaterialKind } from '../modular/assembly';
 import { HEIGHT_SLANT } from '../modular/assembly';
-import { layerCoplanar, materialGroups, modelBuffers } from './gpu-faces';
+import { layerCoplanar, materialGroups, modelArrays } from './gpu-faces';
 import type { GpuFace } from './gpu-faces';
 import { MODEL_FRAGMENT, MODEL_VERTEX, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
-import { packNormals, packUnit } from './gpu-pack';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
 export const view = new UniformGroup({
@@ -56,24 +55,18 @@ export const liveProject = (p: { x: number; y: number; z: number }) => ({
 });
 
 export function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
-  const b = modelBuffers(faces, slots);
+  const b = modelArrays(faces, slots);
   return releaseAfterUpload(
     new Geometry({
       attributes: {
-        aPosition: {
-          buffer: new Float32Array(b.position),
-          format: 'float32x3',
-        },
-        aNormal: { buffer: packNormals(b.normal), format: 'snorm8x4' },
-        aColor: { buffer: packUnit(b.color, 3), format: 'unorm8x4' },
-        aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
-        aMaterial: {
-          buffer: new Float32Array(b.material),
-          format: 'float32x4',
-        },
-        aOverlay: { buffer: packUnit(b.overlay, 4), format: 'unorm8x4' },
+        aPosition: { buffer: b.position, format: 'float32x3' },
+        aNormal: { buffer: b.normal, format: 'snorm8x4' },
+        aColor: { buffer: b.color, format: 'unorm8x4' },
+        aUv: { buffer: b.uv, format: 'float32x2' },
+        aMaterial: { buffer: b.material, format: 'float32x4' },
+        aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
       },
-      indexBuffer: new Uint32Array(b.index),
+      indexBuffer: b.index,
     }),
   );
 }

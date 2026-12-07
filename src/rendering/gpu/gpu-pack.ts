@@ -1,5 +1,8 @@
 type Packed = Int8Array | Uint8Array;
 
+export const packedValue = (value: number, scale: number) =>
+  Math.round(Math.max(-1, Math.min(1, value)) * scale);
+
 function pack<T extends Packed>(
   values: number[],
   size: number,
@@ -8,7 +11,7 @@ function pack<T extends Packed>(
 ) {
   for (let i = 0, v = 0; i < values.length; i += size, v += 4)
     for (let k = 0; k < size; k++)
-      out[v + k] = Math.round(Math.max(-1, Math.min(1, values[i + k])) * scale);
+      out[v + k] = packedValue(values[i + k], scale);
   return out;
 }
 
