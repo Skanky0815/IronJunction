@@ -36,13 +36,19 @@ test('shows both finished Gml portraits on the landing page', async ({
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Güterwagen', exact: true }).click();
+  const card = page
+    .locator('.landing-fleet-card')
+    .filter({ has: page.getByRole('heading', { name: 'Gml', exact: true }) });
+  await expect(card).toHaveCount(1);
+  await card.scrollIntoViewIfNeeded();
   for (const [index, model] of [G.model, G.cabModel].entries()) {
-    const card = page
-      .locator('.landing-fleet-card')
-      .filter({ has: page.getByRole('heading', { name: 'Gml', exact: true }) })
-      .nth(index);
-    await card.scrollIntoViewIfNeeded();
-    const portrait = page.getByRole('img', {
+    await card
+      .getByRole('radio', {
+        name: index ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+        exact: true,
+      })
+      .click();
+    const portrait = card.getByRole('img', {
       name: 'Seitenansicht: ' + model,
       exact: true,
     });
