@@ -39,9 +39,10 @@ export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
     label: 'wire-route-infrastructure',
     eventMode: 'none',
   });
-  timed('wirePosts', () =>
-    root.addChild(paintParts(infrastructure(ctx, runs, bundles), ctx)),
+  const posts = timed('wirePostParts', () =>
+    infrastructure(ctx, runs, bundles),
   );
+  timed('wirePostPaint', () => root.addChild(paintParts(posts, ctx)));
   ctx.layers.world.addChildAt(
     root,
     ctx.layers.world.getChildIndex(ctx.layers.wires) + 1,

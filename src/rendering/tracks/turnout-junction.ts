@@ -53,7 +53,7 @@ function edgeRoute(
       const { i } = at(s);
       return Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
     },
-    frame: (p) => polylineFrame(pts, step, p),
+    frame: polylineFrame(pts, step),
   };
 }
 
@@ -62,34 +62,47 @@ const lerp = (a: Point, b: Point, t: number) => ({
   y: a.y + (b.y - a.y) * t,
 });
 
-function polylineFrame(pts: Point[], step: number, p: Point) {
-  const a = pts[0],
-    b = pts[1],
-    dir = Math.atan2(b.y - a.y, b.x - a.x),
-    guess = (p.x - a.x) * Math.cos(dir) + (p.y - a.y) * Math.sin(dir),
-    centre = Math.round(guess / step),
-    span = 16;
-  let best = { s: guess, offset: 0, d: Infinity };
-  const from = Math.max(0, Math.min(pts.length - 2, centre - span)),
-    to = Math.max(0, Math.min(pts.length - 2, centre + span));
-  for (let i = from; i <= to; i++) {
-    const q = pts[i],
-      r = pts[i + 1],
-      dx = r.x - q.x,
-      dy = r.y - q.y,
-      l = Math.hypot(dx, dy) || 1,
-      u = ((p.x - q.x) * dx + (p.y - q.y) * dy) / l,
-      offset = (-(p.x - q.x) * dy + (p.y - q.y) * dx) / l,
-      clamped = Math.max(0, Math.min(l, u)),
-      d = Math.hypot(clamped - u, offset);
-    if (d < best.d)
-      best = {
-        s: i * step + u,
-        offset,
-        d: i === 0 || i === pts.length - 2 ? Math.abs(offset) : d,
-      };
+function segments(pts: Point[]) {
+  const count = pts.length - 1,
+    dx = new Float64Array(count),
+    dy = new Float64Array(count),
+    length = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    dx[i] = pts[i + 1].x - pts[i].x;
+    dy[i] = pts[i + 1].y - pts[i].y;
+    length[i] = Math.hypot(dx[i], dy[i]) || 1;
   }
-  return { s: best.s, offset: best.offset };
+  return { dx, dy, length };
+}
+
+function polylineFrame(pts: Point[], step: number) {
+  const { dx, dy, length } = segments(pts),
+    a = pts[0],
+    dir = Math.atan2(pts[1].y - a.y, pts[1].x - a.x),
+    [cos, sin, last] = [Math.cos(dir), Math.sin(dir), pts.length - 2];
+  return (p: Point) => {
+    const guess = (p.x - a.x) * cos + (p.y - a.y) * sin,
+      centre = Math.round(guess / step),
+      from = Math.max(0, Math.min(last, centre - 16)),
+      to = Math.max(0, Math.min(last, centre + 16));
+    let s = guess,
+      offset = 0,
+      best = Infinity;
+    for (let i = from; i <= to; i++) {
+      const qx = p.x - pts[i].x,
+        qy = p.y - pts[i].y,
+        l = length[i],
+        u = (qx * dx[i] + qy * dy[i]) / l,
+        o = (-qx * dy[i] + qy * dx[i]) / l,
+        d = Math.hypot(Math.max(0, Math.min(l, u)) - u, o);
+      if (d < best) {
+        s = i * step + u;
+        offset = o;
+        best = i === 0 || i === last ? Math.abs(o) : d;
+      }
+    }
+    return { s, offset };
+  };
 }
 
 function routes(n: Network, sw: Switch, ends: [number, number]) {
