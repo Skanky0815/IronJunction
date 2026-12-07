@@ -50,7 +50,11 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   for (let i = 0; i < 40; i++) tick(s);
   expect(lineStatus(s, 'west').returning).toBeNull();
   expect(
-    s.events.some((e) => e.message.includes('Rückblock von Westhafen')),
+    s.events.some(
+      (e) =>
+        e.radio?.from === 'Fdl Westhafen' &&
+        e.message.includes('Strecke Westhafen–Falkenried wieder frei'),
+    ),
   ).toBe(true);
   until(s, () => s.passenger!.stops === 2);
   expect(lineStatus(s, 'west').direction).toBe('inbound');

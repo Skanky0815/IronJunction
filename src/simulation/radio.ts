@@ -5,10 +5,11 @@ import type {
   RadioTarget,
   ServiceId,
   TravelDirection,
+  TrackLine,
 } from '../shared/types';
 import type { Portal } from '../shared/portal-types';
 import { emit } from './engine-events';
-import { NEIGHBOURS } from './neighbours';
+import { NEIGHBOURS, neighbourOf } from './neighbours';
 import { serviceEntry } from './service-portals';
 import { clock } from './special-trains';
 import { trainLabel } from './train-numbers';
@@ -55,6 +56,22 @@ export function dispatcherCall(
     from: `Fdl ${NEIGHBOURS[neighbourId]?.name ?? neighbourId}`,
     targets: [{ kind: 'vehicle', id: leadVehicle(s, c) }],
   };
+}
+
+export function reportReturnBlock(s: GameState, line: TrackLine) {
+  const neighbour = neighbourOf(s.network, line.id).name;
+  const station = s.network.stations?.[0]?.name;
+  const route = station ? `Strecke ${neighbour}–${station}` : line.name;
+  radio(
+    s,
+    {
+      role: 'dispatcher',
+      from: `Fdl ${neighbour}`,
+      targets: [{ kind: 'signal', id: line.homeSignal }],
+    },
+    `Hier ${neighbour}, ${route} wieder frei.`,
+    'success',
+  );
 }
 
 function portalNeighbour(portal: Portal) {

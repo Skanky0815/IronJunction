@@ -11,6 +11,7 @@ import { blockAt, blockTouches, trackBlocks } from './blocks';
 import type { TrackBlock } from './blocks';
 import { occupantsLabel } from './labels';
 import { occupancy } from './track';
+import { reportReturnBlock } from './radio';
 import {
   neighbourOf,
   acceptTrain,
@@ -251,11 +252,9 @@ export function tickLineBlocks(s: GameState) {
   const messages: string[] = [];
   for (const state of s.lineBlocks ?? []) {
     if (state.returning && s.time >= state.returning.releaseAt - 1e-9) {
-      messages.push(
-        `Rückblock von ${neighbourName(s, state.id)}: ${lineDef(s.network, state.id).name} frei.`,
-        arriveAtNeighbour(s, state, state.returning.consistId),
-      );
+      messages.push(arriveAtNeighbour(s, state, state.returning.consistId));
       state.returning = null;
+      reportReturnBlock(s, lineDef(s.network, state.id));
     }
     tidyNeighbour(s, state, lineDef(s.network, state.id).edges);
   }

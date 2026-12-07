@@ -35,7 +35,10 @@ export function OccupancySection() {
         Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
         Ausfahrt), Zustand und Zug. ⇄ fragt die Erlaubnis beim Nachbarbahnhof
         an. Nach einer Ausfahrt bleibt die Strecke bis zum Rückblock (3
-        Betriebsminuten) gesperrt.
+        Betriebsminuten) gesperrt. Sobald der Rückblock erfolgt, meldet sich der
+        Nachbar-Fdl im Funk mit der wieder freien Strecke. Das ist keine
+        Fahrterlaubnis; Erlaubnisrichtung, Fahrstraße und Signale bleiben
+        maßgebend.
       </p>
       <p>
         Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
