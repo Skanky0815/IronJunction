@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
+import { VariantButtons } from '../common/VariantButtons';
 import {
   fleetCounts,
   fleetEntries,
@@ -24,20 +25,13 @@ function VariantPicker({
 }) {
   if (entry.variants.length < 2) return null;
   return (
-    <label className="landing-fleet-variant">
-      Bauart
-      <select
-        value={index}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={`Bauart · ${entry.title}`}
-      >
-        {entry.variants.map((v, i) => (
-          <option key={v.model} value={i}>
-            {v.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <VariantButtons
+      className="landing-fleet-variant"
+      label={`Variante · ${entry.title}`}
+      labels={entry.variants.map((v) => v.label)}
+      value={index}
+      onChange={onChange}
+    />
   );
 }
 
@@ -68,7 +62,7 @@ function FleetHeading() {
         Aktuell verfügbar: {fleetCounts.locomotives} Dampfloks und{' '}
         {fleetCounts.wagons} Wagenbauarten. Entdecke die vorhandenen Fahrzeuge
         mit ihren Ansichten aus dem Spielkatalog. Bei den Wagenfamilien kannst
-        du die Bauart wechseln.
+        du Bauart und Ausführung direkt über die beschrifteten Buttons wechseln.
       </p>
     </div>
   );

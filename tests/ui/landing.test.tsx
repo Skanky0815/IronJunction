@@ -7,10 +7,19 @@ import {
   within,
 } from '@testing-library/react';
 import { LandingPage } from '../../src/ui/landing/LandingPage';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
 
 vi.mock('../../src/ui/landing/FleetPortrait', () => ({
-  FleetPortrait: ({ vehicle }: { vehicle: { model: string } }) => (
-    <span role="img" aria-label={vehicle.model} />
+  FleetPortrait: ({
+    vehicle,
+  }: {
+    vehicle: { model: string; brakeCab?: boolean };
+  }) => (
+    <span
+      role="img"
+      aria-label={vehicle.model}
+      data-brake-cab={String(vehicle.brakeCab)}
+    />
   ),
 }));
 vi.mock('../../src/ui/landing/SawmillPicture', () => ({
@@ -29,6 +38,63 @@ it('kennzeichnet den Entwicklungsstand und führt von allen Spielaufrufen zum Sp
   expect(links).toHaveLength(3);
   for (const link of links)
     expect(link.getAttribute('href')).toBe('./spiel.html');
+});
+
+it.each([
+  ['G', 'g', 'g'],
+  ['Gml', 'gml', 'gmlcab'],
+  ['Sml (Ru)', 'smlru', 'smlru'],
+  ['Sml · II d 5', 'smlpr', 'smlprcab'],
+])(
+  'behält Modell und Bremserhaus beim Variantenwechsel von %s',
+  (title, plain, cab) => {
+    render(<LandingPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+    const heading = screen.getByRole('heading', { name: title });
+    const card = within(heading.closest('article')!);
+    const group = card.getByRole('radiogroup');
+    for (const [withCab, key] of [
+      [false, plain],
+      [true, cab],
+    ] as const) {
+      fireEvent.click(
+        card.getByRole('radio', {
+          name: withCab ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+        }),
+      );
+      expect(card.getByRole('img').getAttribute('aria-label')).toBe(
+        wagonClasses.find((c) => c.key === key)!.model,
+      );
+      expect(card.getByRole('img').getAttribute('data-brake-cab')).toBe(
+        String(withCab),
+      );
+    }
+    fireEvent.keyDown(group, { key: 'Home' });
+    expect(
+      card
+        .getByRole('radio', { name: 'ohne Bremserhaus' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.keyDown(group, { key: 'ArrowRight' });
+    expect(
+      card
+        .getByRole('radio', { name: 'mit Bremserhaus' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(screen.getAllByRole('heading', { name: title })).toHaveLength(1);
+  },
+);
+
+it('belässt den A11 als eigene Bauart ohne zusätzliche Bremserhausvariante', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Sml · A11' }).closest('article')!,
+  );
+  expect(card.queryByRole('radiogroup')).toBeNull();
+  expect(card.getByRole('img').getAttribute('aria-label')).toBe(
+    wagonClasses.find((c) => c.key === 'sml')!.model,
+  );
 });
 
 it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => {
@@ -59,13 +125,11 @@ it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => 
 it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
-  const variants = screen.getAllByRole('combobox')[0];
-  const options = within(variants).getAllByRole(
-    'option',
-  ) as HTMLOptionElement[];
+  const variants = screen.getAllByRole('radiogroup')[0];
+  const options = within(variants).getAllByRole('radio');
   const card = within(variants.closest('article')!);
   const previousModel = card.getByRole('img').getAttribute('aria-label');
-  fireEvent.change(variants, { target: { value: options[1].value } });
+  fireEvent.click(options[1]);
   expect(card.getByRole('img').getAttribute('aria-label')).not.toBe(
     previousModel,
   );

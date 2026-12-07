@@ -13,7 +13,13 @@ it.each([false, true])(
     );
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
     const buttons = scope.getAllByRole('button', { name: /Gml/ });
-    fireEvent.click(buttons[cab ? 1 : 0]);
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    fireEvent.click(
+      scope.getByRole('radio', {
+        name: cab ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+      }),
+    );
     expect(scope.getByRole('article').textContent).toContain(
       cab ? '7.300 M' : '6.900 M',
     );

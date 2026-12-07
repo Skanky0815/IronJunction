@@ -7,16 +7,16 @@ it('shows both Prussian variants together with their own prices and actual portr
   fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-  fireEvent.click(
-    scope.getByRole('button', { name: /Preußische Rungenwagen II d 5/ }),
-  );
+  fireEvent.click(scope.getByRole('button', { name: /II d 5/ }));
   for (const [key, variant, price] of [
     ['smlpr', 'iid5', '5.200 M'],
     ['smlprcab', 'iid5-cab', '5.700 M'],
   ] as const) {
-    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
-      target: { value: key },
-    });
+    fireEvent.click(
+      scope.getByRole('radio', {
+        name: key === 'smlpr' ? 'ohne Bremserhaus' : 'mit Bremserhaus',
+      }),
+    );
     expect(scope.getByRole('article').textContent).toContain(price);
     expect(
       scope.getByRole('img', {

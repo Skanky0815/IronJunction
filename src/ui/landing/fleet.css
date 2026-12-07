@@ -84,21 +84,8 @@
   margin: 0;
 }
 .landing-fleet-variant {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   margin-top: 18px;
   font-size: 10px;
-  color: var(--text-muted);
-}
-.landing-fleet-variant select {
-  border: 1px solid var(--border-2);
-  background: var(--surface-1);
-  padding: 7px 10px;
-  color: var(--legal-ink);
-  font: inherit;
-  cursor: pointer;
-  min-width: 90px;
 }
 .landing-fleet-note {
   font-size: 11px;

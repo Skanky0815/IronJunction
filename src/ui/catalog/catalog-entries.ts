@@ -17,7 +17,14 @@ export type CatalogEntry = {
   subtitle: string;
   portrait: Pick<Vehicle, 'model' | 'kind'>;
   facts: Fact[];
-  variants?: { label: string; facts: Fact[]; brakeCab?: boolean }[];
+  variants?: {
+    id: string;
+    label: string;
+    portrait: CatalogEntry['portrait'];
+    facts: Fact[];
+    brakeCab?: boolean;
+    info: string;
+  }[];
   info: string;
   members?: CatalogEntry[];
 };

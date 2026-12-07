@@ -25,7 +25,7 @@ export function FamilyCatalogDetail({
           onChange={setId}
         />
       )}
-      <CatalogDetail key={chosen.id} entry={chosen} />
+      <CatalogDetail key={chosen.id} entry={chosen} query={query} />
     </div>
   );
 }

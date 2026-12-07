@@ -366,25 +366,6 @@
     grid-template-columns: 1fr;
   }
 }
-.catalog-variants {
-  display: inline-flex;
-  margin-top: 6px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.catalog-variants button {
-  padding: 6px 12px;
-  border: none;
-  background: var(--surface-2);
-  color: var(--green-600);
-  font-size: var(--fs-lg);
-  cursor: pointer;
-}
-.catalog-variants button[aria-checked='true'] {
-  background: var(--green-700);
-  color: var(--white);
-}
 .catalog-list li {
   flex-shrink: 0;
 }

@@ -89,34 +89,67 @@ function facts(
 }
 
 function variants(c: WagonClass) {
+  const alternative = wagonClasses.find(
+    (other) => other.key === c.brakeAlternative && finishedWagon(other),
+  );
+  if (alternative)
+    return [c, alternative].map((other) => ({
+      id: other.key,
+      label: other.cab === 'always' ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+      portrait: portrait(other),
+      brakeCab: other.cab === 'always',
+      facts: facts(other, other.length, other.weight, []),
+      info: other.info,
+    }));
+  return optionalVariants(c);
+}
+
+function portrait(c: WagonClass): CatalogEntry['portrait'] {
+  return { model: c.model, kind: c.group === 'Person' ? 'coach' : 'wagon' };
+}
+
+function optionalVariants(c: WagonClass) {
   const cab = cabVariant(c);
   if (!cab) return undefined;
   return [
     {
+      id: `${c.key}-plain`,
       label: 'ohne Bremserhaus',
+      portrait: portrait(c),
       brakeCab: false,
       facts: facts(c, c.length, c.weight, [], 'ohne'),
+      info: c.info,
     },
     {
+      id: `${c.key}-cab`,
       label: 'mit Bremserhaus',
+      portrait: portrait(c),
       brakeCab: true,
       facts: facts(c, cab.length, cab.weight, cab.assumed, 'mit'),
+      info: c.info,
     },
   ];
 }
 
+function title(c: WagonClass) {
+  if (c.key === 'smlpr') return 'Sml · II d 5';
+  if (c.key === 'sml') return 'Sml · A11';
+  return c.mark;
+}
+
 export function wagonEntries(): CatalogEntry[] {
-  return wagonClasses.filter(finishedWagon).map((c) => ({
-    id: c.key,
-    group: c.group,
-    title: c.mark,
-    subtitle: c.name,
-    portrait: {
-      model: c.model,
-      kind: c.group === 'Person' ? 'coach' : 'wagon',
-    },
-    facts: facts(c, c.length, c.weight, []),
-    variants: variants(c),
-    info: c.info,
-  }));
+  const finished = wagonClasses.filter(finishedWagon);
+  const alternatives = new Set(finished.map((c) => c.brakeAlternative));
+  return finished
+    .filter((c) => !alternatives.has(c.key))
+    .map((c) => ({
+      id: c.key,
+      group: c.group,
+      title: title(c),
+      subtitle: c.name,
+      portrait: portrait(c),
+      facts: facts(c, c.length, c.weight, []),
+      variants: variants(c),
+      info: c.info,
+    }));
 }

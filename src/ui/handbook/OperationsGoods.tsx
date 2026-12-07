@@ -38,11 +38,13 @@ export function CatalogSection() {
         preußischen Lok- und Wagenbauarten von 1880 bis 1920 mit Ansicht,
         technischen Daten, Kaufpreis und Unterhalt. Abteilwagen sind nach drei
         und vier Achsen gruppiert, Durchgangswagen bilden eine eigene Familie.
-        Unter „Bauart“ wählst du die gewünschte Ausführung. Die Suche findet
-        weiterhin einzelne Gattungen wie C3 oder ABC4. Einsetzen lassen sich T
-        3, T 11, G 8.1 und P 8; Werte ohne Beleg sind als „Annahme“ markiert.{' '}
-        Die preußischen Rungenwagen II d 5 nehmen Rundholz und Schnittholz auf,
-        der lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
+        Unter „Bauart“ wählst du eine Bauart der Familie; Varianten wie mit oder
+        ohne Bremserhaus schaltest du mit den beschrifteten Buttons um. Ansicht
+        und Daten folgen der gewählten Ausführung. Die Suche findet weiterhin
+        einzelne Gattungen wie C3 oder ABC4. Einsetzen lassen sich T 3, T 11, G
+        8.1 und P 8; Werte ohne Beleg sind als „Annahme“ markiert. Die
+        preußischen Rungenwagen II d 5 nehmen Rundholz und Schnittholz auf, der
+        lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
         Ladearbeit. Für die Bremsprüfung zählt beim II d 5 nur die Ausführung
         mit Bremserhaus als Handbremswagen. Der vierachsige SSml transportiert
         bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus. Der Gml fasst
