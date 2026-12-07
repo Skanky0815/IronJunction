@@ -79,7 +79,7 @@ describe('Güterschuppen mit Ladegleis', () => {
       edgeId: 'goodsShed',
       distance: end.position.distance - 10,
     });
-    for (let i = 0; i < 60000 && c.journey; i++) tick(s);
+    for (let i = 0; i < 200000 && c.journey; i++) tick(s);
     expect(c.journey, s.events.at(-1)?.message).toBeFalsy();
     expect(locate(s.network, c.path, c.head).edgeId).toBe('goodsShed');
     expect(validateSave(s)).toEqual(s);
@@ -89,7 +89,7 @@ describe('Güterschuppen mit Ladegleis', () => {
     applyCommand(s, { type: 'cargo', consistId: c.id });
     for (
       let i = 0;
-      i < 60000 && s.orders.some((o) => o.phase === 'working');
+      i < 200000 && s.orders.some((o) => o.phase === 'working');
       i++
     )
       tick(s);

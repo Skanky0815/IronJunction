@@ -10,7 +10,7 @@ it('lässt einen vollen Rundholzwagen deutlich länger entladen als eine Schicht
     amount: 30,
     operation: 'unload',
   });
-  expect(logs).toBe(40 * 60);
+  expect(logs).toBe(115 * 60);
   expect(logs).toBeLessThan(2 * 3600);
 });
 
@@ -21,7 +21,7 @@ it('trennt Laden und Entladen nach Grundzeit und Tonnage', () => {
       amount,
       operation: 'load',
     });
-  expect(load(14) - load(7)).toBe(7 * 40);
+  expect(load(14) - load(7)).toBe(7 * 5 * 60);
   expect(load(0)).toBe(6 * 60);
   expect(
     orderDuration(model('g'), {
@@ -29,7 +29,7 @@ it('trennt Laden und Entladen nach Grundzeit und Tonnage', () => {
       amount: 10,
       operation: 'unload',
     }),
-  ).toBe(4 * 60 + 300);
+  ).toBe(85 * 60);
 });
 
 it('behält für Schotter die bisherige Wagenzeit', () => {
@@ -40,4 +40,14 @@ it('behält für Schotter die bisherige Wagenzeit', () => {
       operation: 'load',
     }),
   ).toBe(90);
+});
+
+it('lässt Kohle am Bansen wie von Hand geschippt entladen', () => {
+  expect(
+    orderDuration(model('omk'), {
+      commodity: 'Kohle',
+      amount: 15,
+      operation: 'unload',
+    }),
+  ).toBe(70 * 60);
 });

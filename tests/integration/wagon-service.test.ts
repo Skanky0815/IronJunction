@@ -106,7 +106,7 @@ function work(s: GameState, consistId: string) {
   expect(!!c.quarry || s.orders.some((o) => o.phase === 'working')).toBe(true);
   for (
     let i = 0;
-    i < 60000 && (c.quarry || s.orders.some((o) => o.phase === 'working'));
+    i < 200000 && (c.quarry || s.orders.some((o) => o.phase === 'working'));
     i++
   )
     tick(s);
@@ -186,7 +186,7 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     expect(shunter.vehicleIds).toContain('wagen-04');
     expect(logs.phase).toBe('working');
     expect(logs.remaining).toBeGreaterThan(0);
-    for (let i = 0; i < 60000 && logs.phase === 'working'; i++) tick(s);
+    for (let i = 0; i < 200000 && logs.phase === 'working'; i++) tick(s);
     expect(s.vehicles['wagen-05'].load).toBe(0);
   });
 

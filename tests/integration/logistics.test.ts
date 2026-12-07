@@ -65,7 +65,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     applyCommand(s, { type: 'cargo', consistId: c.id });
     for (
       let i = 0;
-      i < 60000 && s.orders.some((o) => o.phase === 'working');
+      i < 200000 && s.orders.some((o) => o.phase === 'working');
       i++
     )
       tick(s);

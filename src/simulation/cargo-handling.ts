@@ -8,11 +8,12 @@ const MINUTE = 60;
 export const CARGO_HANDLING: Partial<
   Record<Commodity, Partial<Record<Operation, Rate>>>
 > = {
-  Rundholz: { unload: { base: 10 * MINUTE, perTonne: MINUTE } },
-  Schnittholz: { load: { base: 6 * MINUTE, perTonne: 40 } },
+  Rundholz: { unload: { base: 10 * MINUTE, perTonne: 3.5 * MINUTE } },
+  Kohle: { unload: { base: 10 * MINUTE, perTonne: 4 * MINUTE } },
+  Schnittholz: { load: { base: 6 * MINUTE, perTonne: 5 * MINUTE } },
   Stückgut: {
-    load: { base: 4 * MINUTE, perTonne: 30 },
-    unload: { base: 4 * MINUTE, perTonne: 30 },
+    load: { base: 10 * MINUTE, perTonne: 7.5 * MINUTE },
+    unload: { base: 10 * MINUTE, perTonne: 7.5 * MINUTE },
   },
 };
 

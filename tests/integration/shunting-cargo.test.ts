@@ -139,7 +139,7 @@ it('uses the same station path for unloading at a second data-defined facility',
     orderIds: orders.map((o) => o.id),
     label: 'Testanlage',
   });
-  until(s, () => s.shunting[0].status === 'done');
+  until(s, () => s.shunting[0].status === 'done', 200000);
   expect(store.amount + store.consumed - store.produced).toBeCloseTo(
     before + carried,
   );

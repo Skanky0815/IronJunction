@@ -16,7 +16,7 @@ describe('coal wagon, bunker and locomotive supply chain', () => {
     expect(v.load).toBeLessThan(load);
     expect(stock(s, 'bw', 'Kohle') + v.load).toBeCloseTo(initial + load, 7);
     const loaded = validateSave(s);
-    for (let i = 0; i < 10000 && order.phase !== 'ready'; i++) {
+    for (let i = 0; i < 200000 && order.phase !== 'ready'; i++) {
       tick(s);
       tick(loaded);
     }
