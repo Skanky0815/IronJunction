@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import { FormationExamples } from './FormationExamples';
+import { Section } from './Figure';
+
+export function TransferFormationSection() {
+  const [illustrated, setIllustrated] = useState(false);
+  return (
+    <Section
+      id="zugbildung"
+      title="Eigene Übergaben: Zugbildung und Bremser"
+      onToggle={(event) => setIllustrated(event.currentTarget.open)}
+    >
+      <p>
+        Unter <b>Übergabe vorbereiten</b> im Lokinspektor prüfst du den
+        tatsächlichen Lokverband. Bei Güterwagen gehört der{' '}
+        <b>Pwg unmittelbar hinter die Lok beziehungsweise den Tender</b>.
+        Beispiel: Lok → Pwg → Güterwagen. Lok → Güterwagen → Pwg ist falsch.
+        Eine Lok allein benötigt keinen Pwg und keine Wagenbremser.
+      </p>
+      {illustrated && <FormationExamples kind="position" />}
+      <FormationBrakes />
+      <p>
+        Besetzte Bremswagen verteilst du über den ganzen Zug: höchstens acht
+        ungebremste Wagenachsen hintereinander. Am Zugschluss gilt zusätzlich
+        eine streckenabhängige Grenze; die Prüfung nennt die zulässige
+        Achsenzahl. Auf Strecken mit mehr als 5 ‰ Gefälle verlangt das Spiel
+        eine bediente Bremse am letzten Wagen. Eine ausreichende Bremssumme
+        allein genügt deshalb nicht.
+      </p>
+      {illustrated && <FormationExamples kind="brakes" />}
+      <FormationDecision />
+    </Section>
+  );
+}
+
+function FormationBrakes() {
+  return (
+    <>
+      <FormationCrew />
+      <p>
+        Die nötige Bremserzahl hängt von{' '}
+        <b>Gesamtgewicht einschließlich Lok und Ladung</b>,
+        Streckengeschwindigkeit, Gefälle und Bremsausrüstung ab. Im Spiel
+        beträgt das erforderliche Bremsgewicht bei 30 km/h in der Ebene 30 % der
+        Zugmasse. Beispiel: 100 t Zugmasse benötigen 30 t Bremsgewicht. Liefert
+        die Lok 18 t, fehlen 12 t: Dafür sind mindestens zwei besetzte
+        Handbremsen mit jeweils 10 t nötig. Für eine günstige Verteilung können
+        weitere Bremser erforderlich sein.
+      </p>
+      <p>
+        Diese Bremsgewichte und die Acht-Achsen-Grenze sind vereinfachte
+        Spielregeln. Bremserzahl und Wagenzahl sind nicht gleichzusetzen: Ein
+        schwer beladener Zug kann mehr besetzte Bremsen brauchen als derselbe
+        leere Zug.
+      </p>
+    </>
+  );
+}
+
+function FormationDecision() {
+  return (
+    <>
+      <p>
+        <b>Zug korrigieren</b> beendet die Anmeldung ohne Kosten; anschließend
+        umrangieren, Bremsen besetzen oder Wagen absetzen.{' '}
+        <b>Übergabe trotz Verstößen starten</b> akzeptiert die vorher angezeigte
+        Summe: Pwg-Stellung 100 M, fehlendes Bremsgewicht 150 M, Bremsverteilung
+        100 M und Zugschluss 100 M. Die Beträge sind Spielwerte. Gebucht wird
+        einmalig beim tatsächlichen Verlassen des Bahnhofs, nicht beim Anmelden.
+        Bei einer Strafbuchung meldet sich der Beamte der Bahnaufsicht mit
+        Zugnummer, Verstößen und Betrag; die Meldung findest du im Funkprotokoll
+        unter Warnungen. Abbrechen und Abmelden kosten nichts; sind die Verstöße
+        bis zur Ausfahrt behoben, entfällt die Strafe.
+      </p>
+      <p>
+        Ändern sich Reihung, Ladung, Bremserbesetzung oder
+        Streckenanforderungen, gilt eine alte Zustimmung nicht für neue
+        Verstöße. Der Zug hält zur erneuten Prüfung an. Nach dem Halt{' '}
+        <b>Zugbildung erneut prüfen</b> wählen. Freie Fahrwege, gültige
+        Wagenaufträge und Signale bleiben unabhängig davon erforderlich.
+      </p>
+    </>
+  );
+}
+
+function FormationCrew() {
+  return (
+    <p>
+      Unter <b>Handbremsen besetzen</b> beginnt eine neue Anmeldung ohne
+      Vorauswahl. Jedes Häkchen weist einer bedienbaren Handbremse einen Bremser
+      zu. Jeder eingeteilte Bremser kostet 5 M pro eigener ausgehender Übergabe
+      (Spielwert), unabhängig von Wagenzahl und Beladung. Personal, mögliche
+      Strafe und Gesamtkosten stehen vor dem Start im Dialog. Gebucht wird erst
+      bei tatsächlicher Ausfahrt unter Personal im Kassenbuch. Nur diese
+      Handbremsen zählen; ein Bremserhaus ohne Besetzung bringt kein
+      Bremsgewicht. Eine offene Bremserbühne zählt genauso. Die Anzeige nennt je
+      Fahrzeug den Beitrag sowie die erforderliche und vorhandene Summe.
+    </p>
+  );
+}

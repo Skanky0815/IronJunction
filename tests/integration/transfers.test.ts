@@ -1,3 +1,4 @@
+import { transferFormation } from '../../src/simulation/transfer-formation';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -67,9 +68,26 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       type: 'departTransfer',
       consistId: lok(s).id,
       neighbourId: 'lindenau',
+      formation: {
+        ...transferFormation(s, lok(s), 'lindenau'),
+        acceptViolations: true,
+      },
     });
     expect(trip(s)?.train.category).toBe('Üb');
+    expect(
+      s.ledger.entries.filter((e) => e.ref === `zugbildung:${trip(s).id}`),
+    ).toHaveLength(0);
     run(s, (s) => trip(s).phase === 'departed');
+    const fee = transferFormation(
+      s,
+      lok(s),
+      'lindenau',
+      trip(s).formation.brakemen,
+    ).fine;
+    expect(
+      s.ledger.entries.filter((e) => e.ref === `zugbildung:${trip(s).id}`),
+    ).toMatchObject([{ amount: -fee }]);
+    expect(validateSave(s)).toEqual(s);
     expect(stock(s, 'lindenau', 'Schotter')).toBe(before);
     run(s, (s) => trip(s).phase === 'arrived');
     expect(stock(s, 'lindenau', 'Schotter')).toBeGreaterThan(before + 40);
@@ -147,6 +165,10 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       type: 'departTransfer',
       consistId: lok(s).id,
       neighbourId: 'lindenau',
+      formation: {
+        ...transferFormation(s, lok(s), 'lindenau'),
+        acceptViolations: true,
+      },
     });
     run(s, (s) => trip(s).phase === 'arrived');
     const loaded = vehiclesAt(s, 'lindenau').filter((v) => v.load > 0);

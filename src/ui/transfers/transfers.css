@@ -1,0 +1,286 @@
+.app-dialog.transfers-dialog {
+  width: min(860px, calc(100vw - 50px));
+  max-width: calc(100vw - 50px);
+  min-width: 0;
+  height: auto;
+  max-height: calc(100dvh - var(--topbar-height) - 50px);
+}
+.transfer-dialog-title,
+.transfer-consist-heading,
+.transfer-metric > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.transfer-dialog-title > svg {
+  color: var(--green-700);
+}
+.transfer-consist-card {
+  padding: 16px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.transfer-consist-heading {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.transfer-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  color: var(--green-700);
+  background: var(--green-100);
+}
+.transfer-consist-heading h3 {
+  margin: 3px 0 0;
+  font-size: var(--fs-lg);
+}
+.transfer-consist-size {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+}
+.transfer-portraits {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(135px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+.transfer-portrait {
+  min-width: 0;
+  padding: 4px 8px 8px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.transfer-portrait .vehicle-preview {
+  height: 76px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.transfer-portrait > span {
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+.transfer-actions fieldset {
+  min-inline-size: 0;
+}
+.transfer-destination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 20px 0;
+  border: 0;
+}
+.transfer-destination legend {
+  margin-bottom: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.transfer-destination label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
+.transfer-destination label.is-selected {
+  color: var(--green-700);
+  border-color: var(--green-400);
+  background: var(--green-100);
+}
+.transfer-actions input {
+  accent-color: var(--green-700);
+}
+.transfer-review {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.transfer-review > legend {
+  padding: 0;
+  font-weight: 600;
+  font-size: var(--fs-lg);
+}
+.transfer-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+.transfer-metric {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.transfer-metric > span,
+.transfer-metric > small {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.transfer-metric > b {
+  font-size: 22px;
+  font-weight: 600;
+}
+.transfer-metric.is-ready > b {
+  color: var(--green-700);
+}
+.transfer-metric.is-short > b,
+.transfer-cost {
+  color: var(--rust-700);
+}
+.transfer-brakes {
+  display: grid;
+  gap: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+}
+.transfer-brakes legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.transfer-brakes label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.transfer-brakes label + label {
+  border-top: 1px solid var(--border-1);
+}
+.transfer-brakes label small {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.transfer-result {
+  padding: 14px 16px;
+  margin-top: 18px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  background: var(--green-100);
+}
+.transfer-result.has-issues {
+  border-color: color-mix(in srgb, var(--rust-700) 25%, transparent);
+  background: var(--rust-100);
+}
+.transfer-result h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.transfer-result h4 > span {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.transfer-result ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.transfer-result li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.65;
+}
+.transfer-result li + li {
+  margin-top: 8px;
+}
+.transfer-cost {
+  white-space: nowrap;
+}
+.transfer-review-footer {
+  position: sticky;
+  bottom: -26px;
+  margin-top: 20px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-1);
+  background: var(--paper);
+}
+.transfer-cost-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.transfer-cost-summary b {
+  font-size: 22px;
+}
+.transfer-cost-summary small {
+  color: var(--text-muted);
+}
+.transfer-review-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 16px 0 10px;
+  gap: 8px;
+}
+.transfer-handbook-link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  gap: 6px;
+}
+@media (max-width: 600px) {
+  .transfer-metrics {
+    grid-template-columns: 1fr;
+  }
+  .transfer-metric {
+    gap: 4px;
+    padding: 10px 12px;
+  }
+  .transfer-consist-size {
+    margin-left: 52px;
+  }
+  .transfer-brakes label {
+    flex-wrap: wrap;
+  }
+  .transfer-review-buttons > button {
+    flex: 1 1 auto;
+  }
+}
+
+.transfer-cost-line {
+  padding: 3px 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.transfer-cost-total {
+  padding-top: 8px;
+  margin-top: 5px;
+  border-top: 1px solid var(--border-1);
+}
+
+.transfer-actions .transfer-cancel {
+  color: var(--warm-1);
+  background: var(--rust-700);
+  border-color: var(--rust-700);
+}
+.transfer-actions .transfer-cancel:hover {
+  background: var(--rust-800);
+  border-color: var(--rust-800);
+}

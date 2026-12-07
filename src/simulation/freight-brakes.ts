@@ -46,6 +46,12 @@ export function brakeEquipment(v: BrakeVehicle) {
   };
 }
 
+export function servedBrake(v: BrakeVehicle, brakemen?: string[]) {
+  const equipment = brakeEquipment(v);
+  const served = brakemen === undefined || brakemen.includes(v.id);
+  return equipment.automaticWeight + (served ? equipment.handWeight : 0);
+}
+
 export function freightBrakeRule(s: GameState): FreightBrakeRule {
   const portal = serviceEntry(s.network, 'freight', 'west');
   return (
@@ -54,12 +60,12 @@ export function freightBrakeRule(s: GameState): FreightBrakeRule {
   );
 }
 
-function unbrakedRun(vehicles: BrakeVehicle[]) {
+function unbrakedRun(vehicles: BrakeVehicle[], brakemen?: string[]) {
   let run: string[] = [],
     axles = 0;
   for (const v of vehicles) {
     const brake = brakeEquipment(v);
-    if (brake.handWeight + brake.automaticWeight > 0) {
+    if (servedBrake(v, brakemen) > 0) {
       run = [];
       axles = 0;
     } else {
@@ -74,17 +80,18 @@ function unbrakedRun(vehicles: BrakeVehicle[]) {
 export function freightBrakeReport(
   vehicles: BrakeVehicle[],
   rule: FreightBrakeRule = DEFAULT_FREIGHT_BRAKES,
+  brakemen?: string[],
 ) {
   const mass = vehicles.reduce((sum, v) => sum + v.weight + v.load, 0);
-  const brakeWeight = vehicles.reduce((sum, v) => {
-    const equipment = brakeEquipment(v);
-    return sum + equipment.handWeight + equipment.automaticWeight;
-  }, 0);
+  const brakeWeight = vehicles.reduce(
+    (sum, v) => sum + servedBrake(v, brakemen),
+    0,
+  );
   const minimumPercent = Math.ceil(
     15 + rule.speedKmh * 0.5 + rule.gradientPermille * 2,
   );
   const requiredWeight = (mass * minimumPercent) / 100;
-  const unbrakedIds = unbrakedRun(vehicles);
+  const unbrakedIds = unbrakedRun(vehicles, brakemen);
   return {
     mass,
     brakeWeight,
@@ -119,9 +126,16 @@ export function trainBrakemen(s: GameState, c: Consist) {
     s.vehicles[id].kind === 'locomotive' ? [i] : [],
   );
   if (!locomotives.length) return [];
+  const trip = s.transfers.trips.find(
+    (t) => t.consistId === c.id && t.phase === 'ordered',
+  );
   return c.vehicleIds.flatMap((id, i) => {
     const vehicle = s.vehicles[id];
-    if (brakeEquipment(vehicle).handWeight <= 0) return [];
+    if (
+      brakeEquipment(vehicle).handWeight <= 0 ||
+      (trip && !trip.formation.brakemen.includes(id))
+    )
+      return [];
     const engine = locomotives.reduce((nearest, candidate) =>
       Math.abs(candidate - i) < Math.abs(nearest - i) ? candidate : nearest,
     );

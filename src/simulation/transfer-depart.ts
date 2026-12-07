@@ -1,3 +1,5 @@
+import { approveTransferFormation } from './transfer-formation';
+import type { TransferFormationApproval } from '../shared/types';
 import type {
   Consist,
   GameState,
@@ -45,12 +47,16 @@ export function transferReason(s: GameState, c: Consist, neighbourId: string) {
   const loco = ownLocomotive(s, c);
   if (!loco) return 'Übergaben fahren nur mit einer eigenen Lok.';
   if (openTrip(s, loco)) return 'Diese Lok fährt bereits eine Übergabe.';
+  return wagonReason(s, c) ?? stateReason(s, c);
+}
+
+export function wagonReason(s: GameState, c: Consist) {
   const wagons = c.vehicleIds.filter(
     (id) => s.vehicles[id].kind !== 'locomotive',
   );
   if (wagons.some((id) => !departureReady(s, id)))
     return 'Wagenaufträge zuerst abschließen; nur abholbereite oder leere Wagen.';
-  return stateReason(s, c);
+  return null;
 }
 
 export function directionOf(s: GameState, portalId: string): TravelDirection {
@@ -93,25 +99,20 @@ export function departTransfer(
   s: GameState,
   consistId: string,
   neighbourId: string,
+  approval?: TransferFormationApproval,
 ) {
   const c = s.consists.find((x) => x.id === consistId);
   if (!c) throw Error('Unbekannter Verband.');
   const reason = transferReason(s, c, neighbourId);
   if (reason) throw Error(reason);
-  const portalId = stationById(s.network, neighbourId)!.portalIds[0];
-  const goal = exitGoal(s.network, portalById(s.network, portalId));
-  const mode = c.movementMode;
-  c.movementMode = 'train';
-  try {
-    driveTo(s, { type: 'driveTo', consistId, ...goal }, CONTEXT);
-  } catch (error) {
-    c.movementMode = mode;
-    throw error;
-  }
+  const formation = approveTransferFormation(s, c, neighbourId, approval);
+  const portalId = driveTransfer(s, c, neighbourId);
   const direction = directionOf(s, portalId);
   c.train = nextTrain(s, c, direction);
   announce(s, c.train);
-  s.transfers.trips.push(newTrip(s, c, neighbourId, portalId, direction));
+  s.transfers.trips.push(
+    newTrip(s, c, neighbourId, portalId, direction, formation),
+  );
   emit(
     s,
     `${trainLabel(c.train)} nach ${stationById(s.network, neighbourId)!.name} angemeldet.`,
@@ -124,8 +125,10 @@ function newTrip(
   neighbourId: string,
   portalId: string,
   direction: TravelDirection,
+  formation: TransferTrip['formation'],
 ): TransferTrip {
   return {
+    formation,
     id: `uebergabe-${s.transfers.serial}`,
     consistId: c.id,
     locomotiveId: ownLocomotive(s, c)!,
@@ -159,4 +162,36 @@ export function cancelTransfer(s: GameState, locomotiveId: string) {
       applyCommand(s, { type: 'stop', consistId: c.id });
   }
   emit(s, `${trainLabel(trip.train)} abgemeldet.`);
+}
+
+function driveTransfer(s: GameState, c: Consist, neighbourId: string) {
+  const consistId = c.id;
+  const portalId = stationById(s.network, neighbourId)!.portalIds[0];
+  const goal = exitGoal(s.network, portalById(s.network, portalId));
+  const mode = c.movementMode;
+  c.movementMode = 'train';
+  try {
+    driveTo(s, { type: 'driveTo', consistId, ...goal }, CONTEXT);
+  } catch (error) {
+    c.movementMode = mode;
+    throw error;
+  }
+  return portalId;
+}
+
+export function confirmTransferFormation(
+  s: GameState,
+  locomotiveId: string,
+  approval: TransferFormationApproval,
+) {
+  const trip = openTrip(s, locomotiveId);
+  if (trip?.phase !== 'ordered')
+    throw Error('Nur angemeldete Übergaben erneut prüfen.');
+  const c = s.consists.find((x) => x.id === trip.consistId)!;
+  const reason = wagonReason(s, c) ?? stateReason(s, c);
+  if (reason) throw Error(reason);
+  const formation = approveTransferFormation(s, c, trip.neighbourId, approval);
+  driveTransfer(s, c, trip.neighbourId);
+  trip.formation = formation;
+  trip.waitReason = '';
 }

@@ -2,7 +2,17 @@ import type { TrainRun, TravelDirection } from './types';
 
 export type TransferPhase =
   'ordered' | 'departed' | 'arrived' | 'returning' | 'entering';
+export type TransferFormationApproval = {
+  key: string;
+  brakemen: string[];
+  acceptViolations: boolean;
+};
+export type TransferFormationReview = TransferFormationApproval & {
+  crewCost: number;
+  settled: boolean;
+};
 export type TransferTrip = {
+  formation: TransferFormationReview;
   id: string;
   consistId: string;
   locomotiveId: string;

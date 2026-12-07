@@ -66,23 +66,24 @@ function OwnTransferText() {
   return (
     <>
       <p>
-        <b>Übergaben</b> in der Kopfzeile zeigt je Nachbarbahnhof, welche
-        Fahrzeuge dort stehen und welche Ware auf Abholung wartet.
-      </p>
-      <p>
-        Eigene Übergaben fährst du selbst: Unter <b>Übergaben</b> eine eigene
-        Lok auswählen und <b>Übergabe nach Lindenau</b> oder <b>Westhafen</b>{' '}
-        wählen. Die Lok bekommt eine Zugnummer (Üb mit Wagen, Lz allein), steht
-        im Zugmeldebuch und fährt als Zugfahrt bis zum Streckenende; Signale und
-        Streckenblock stellst du wie sonst. Mitfahren dürfen nur abholbereite
-        oder leere Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt,
-        danach steht der Zug im Nachbarbahnhof. Leere Wagen werden dort mit
-        wartender Ware beladen. Unter <b>Übergaben</b> wählst du die Wagen für
-        die Rückfahrt und meldest sie an; der Rest bleibt stehen. Nach der
-        Streckenfahrzeit fährt der Zug ein. Im manuellen Stellwerk hält er vor
-        dem Einfahrsignal, und ab dort fährst du. Im automatischen Stellwerk
-        fährt er selbst auf ein freies Übergabegleis und meldet sich dort. Ist
-        keines frei, wartet er vor dem Einfahrsignal.
+        Eigene Übergaben fährst du selbst: Den vollständigen Verband auf einem
+        Übergabegleis anhalten, Rangierfahrt einstellen und die eigene Lok
+        auswählen. Im Inspektor <b>Übergabe vorbereiten</b> öffnen, Lindenau
+        oder Westhafen als Ziel wählen, die Zugbildungsprüfung ansehen und{' '}
+        <b>Übergabe starten</b> bestätigen. Bei Verstößen kannst du korrigieren
+        oder die angezeigte Strafzahlung akzeptieren. Die Lok bekommt eine
+        Zugnummer (Üb mit Wagen, Lz allein), steht im Zugmeldebuch und fährt als
+        Zugfahrt bis zum Streckenende; Signale und Streckenblock stellst du wie
+        sonst. Mitfahren dürfen nur abholbereite oder leere Wagen. Die Ladung
+        wird erst bei Ankunft gebucht und bezahlt, danach steht der Zug im
+        Nachbarbahnhof. Leere Wagen werden dort mit wartender Ware beladen.
+        Unter <b>Fahrplan → Übergabe → Eigene Übergaben</b> öffnest du den
+        konkreten Zug, wählst die Wagen für die Rückfahrt und meldest sie an;
+        der Rest bleibt stehen. Nach der Streckenfahrzeit fährt der Zug ein. Im
+        manuellen Stellwerk hält er vor dem Einfahrsignal, und ab dort fährst
+        du. Im automatischen Stellwerk fährt er selbst auf ein freies
+        Übergabegleis und meldet sich dort. Ist keines frei, wartet er vor dem
+        Einfahrsignal.
       </p>
     </>
   );
@@ -176,15 +177,17 @@ function TransferBrakeText() {
   return (
     <p>
       Die Übergabe fährt höchstens 30 km/h. Ihre Bremsprüfung berücksichtigt
-      Zugmasse und Streckenanforderung; Handbremsen gelten automatisch als
-      besetzt. Bei Zugfahrten stehen Bremser an diesen Bremsen und blicken zur
-      Lok; beim Rangieren und an abgestellten Wagen erscheinen sie nicht. Die
-      Zugbildung wählt nötigenfalls Bremsvarianten der benötigten Wagen. Auch
-      der Abholzug muss genügend Bremsgewicht und verteilte Bremsen haben:
-      höchstens acht ungebremste Wagenachsen hintereinander. Bei Ablehnung Wagen
-      mit Handbremse einreihen oder den Zug verkürzen. Eine offene
-      Omk-Bremserbühne zählt ebenso wie eine Handbremse im Bremserhaus. Die
-      Anzeige im Übergabefenster zeigt den aktuellen Lokverband.
+      Zugmasse und Streckenanforderung; bei automatisch gebildeten Zügen gelten
+      Handbremsen als besetzt. Bei eigenen Übergaben teilst du die Bremser in
+      der Zugbildungsprüfung ein. Bei Zugfahrten stehen Bremser an diesen
+      Bremsen und blicken zur Lok; beim Rangieren und an abgestellten Wagen
+      erscheinen sie nicht. Die Zugbildung wählt nötigenfalls Bremsvarianten der
+      benötigten Wagen. Auch der Abholzug muss genügend Bremsgewicht und
+      verteilte Bremsen haben: höchstens acht ungebremste Wagenachsen
+      hintereinander. Bei Ablehnung Wagen mit Handbremse einreihen oder den Zug
+      verkürzen. Eine offene Omk-Bremserbühne zählt ebenso wie eine Handbremse
+      im Bremserhaus. Die Anzeige im Übergabefenster zeigt den aktuellen
+      Lokverband.
     </p>
   );
 }

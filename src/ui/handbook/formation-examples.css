@@ -1,0 +1,40 @@
+.hb-formation-examples {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.hb-formation-example {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--surface-5);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.hb-formation-scroll {
+  overflow-x: auto;
+}
+.hb-formation-train {
+  min-width: 290px;
+}
+.hb-formation-long {
+  min-width: 720px;
+}
+.hb-formation-image {
+  height: 125px;
+}
+.hb-formation-long .hb-formation-image {
+  height: 80px;
+}
+.hb-formation-labels {
+  display: flex;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.hb-formation-labels strong {
+  display: block;
+  color: var(--green-700);
+}
+.hb-formation-example figcaption {
+  margin-top: 8px;
+  color: var(--text-muted);
+}

@@ -1,4 +1,4 @@
-export type RadioRole = 'driver' | 'dispatcher' | 'industry';
+export type RadioRole = 'driver' | 'dispatcher' | 'industry' | 'inspector';
 export type RadioTarget = {
   kind: 'vehicle' | 'signal' | 'industry';
   id: string;

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, ReactEventHandler } from 'react';
 
 export function Figure({
   caption,
@@ -28,16 +28,26 @@ export function FigureRow({ children }: { children: ReactNode }) {
 }
 
 export function Section({
+  onToggle,
+  id,
   title,
   open = false,
   children,
 }: {
   title: string;
+  id?: string;
+  onToggle?: ReactEventHandler<HTMLDetailsElement>;
   open?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details className="hb-section" name="handbook-sections" open={open}>
+    <details
+      onToggle={onToggle}
+      id={id}
+      className="hb-section"
+      name="handbook-sections"
+      open={open}
+    >
       <summary>{title}</summary>
       {children}
     </details>

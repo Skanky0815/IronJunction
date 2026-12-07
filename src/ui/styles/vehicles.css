@@ -288,3 +288,15 @@
   border-color: var(--green-700);
   color: var(--surface-1);
 }
+
+.vehicle-action-buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 11px;
+}
+.vehicle-action-buttons .stop-button {
+  margin-top: 0;
+}
+.vehicle-details > .shunting-panel + .vehicle-action-buttons {
+  margin-top: 0;
+}

@@ -8,7 +8,6 @@ import {
   Truck,
   Factory,
   Wallet,
-  ArrowLeftRight,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
@@ -39,14 +38,13 @@ function Brand({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-type NavItem =
-  'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe' | 'uebergaben';
+type NavItem = 'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe';
 
 const DIALOG_NAV = {
   timetable: 'fahrplan',
   orders: 'auftraege',
   cashbook: 'kasse',
-  transfers: 'uebergaben',
+  transfers: null,
 } as const;
 
 function activeNav(ctx: AppCtx): NavItem | null {
@@ -66,7 +64,6 @@ function navClass(ctx: AppCtx, item: NavItem, primary = false) {
 const DIALOG_OF = {
   fahrplan: 'timetable',
   auftraege: 'orders',
-  uebergaben: 'transfers',
 } as const;
 
 function DialogButton({
@@ -75,14 +72,14 @@ function DialogButton({
   children,
 }: {
   ctx: AppCtx;
-  item: 'fahrplan' | 'auftraege' | 'uebergaben';
+  item: 'fahrplan' | 'auftraege';
   children: ReactNode;
 }) {
   const dialog = DIALOG_OF[item];
   const open = ctx.ui.panels.serviceDialog === dialog;
   return (
     <button
-      className={navClass(ctx, item, item !== 'uebergaben')}
+      className={navClass(ctx, item, true)}
       aria-current={open ? 'page' : undefined}
       aria-haspopup="dialog"
       onClick={() => {
@@ -154,10 +151,6 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
       <InterlockingTab ctx={ctx} />
       <IndustriesTab ctx={ctx} />
       <CashbookButton ctx={ctx} />
-      <DialogButton ctx={ctx} item="uebergaben">
-        <ArrowLeftRight size={15} />
-        Übergaben
-      </DialogButton>
     </nav>
   );
 }

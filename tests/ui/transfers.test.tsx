@@ -1,103 +1,112 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { scenarios } from '../helpers/scenarios';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
+import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
+import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
 
-describe('Übergaben', () => {
-  it('opens from the header with one tab per neighbour station', () => {
+function lightEngine() {
+  const state = createWorld();
+  const c = state.consists.find((c) => c.id === 'c1')!;
+  c.path = [{ edgeId: 'g4', direction: 1 }];
+  c.head = 300;
+  return state;
+}
+
+describe('Übergabe über die gewählte Lok', () => {
+  it('bietet die Vorbereitung nur am stehenden Rangierverband auf Übergabegleisen an', () => {
     renderShell();
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    const dialog = screen.getByRole('dialog', { name: 'Übergaben' });
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    expect(within(nav).queryByRole('button', { name: 'Übergaben' })).toBeNull();
     expect(
-      within(dialog)
-        .getAllByRole('tab')
-        .map((t) => t.textContent),
-    ).toEqual(['Westhafen', 'Lindenau']);
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Lindenau' }));
-    const panel = screen.getByTestId('neighbour-lindenau');
-    expect(panel.textContent).toContain('In Lindenau stehen keine Fahrzeuge.');
-    const goods = within(panel).getByRole('list', { name: 'Ware in Lindenau' });
-    expect(goods.textContent).toMatch(/Rundholz für Sägewerk/);
+      screen.queryByRole('button', { name: 'Übergabe vorbereiten' }),
+    ).toBeNull();
   });
 
-  it('leaves the transfer train under way out of the station stock', () => {
-    const game = renderShell();
-    game.send({ type: 'requestFreight' });
-    const train = game.latest.state.consists.find((c) => c.id === 'uebergabe')!;
-    game.select({ kind: 'vehicle', id: train.vehicleIds[1] });
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Lindenau' }));
-    expect(screen.getByTestId('neighbour-lindenau').textContent).toContain(
-      'In Lindenau stehen keine Fahrzeuge.',
-    );
-  });
-});
-
-describe('Bestand im Nachbarbahnhof', () => {
-  it('lists wagons parked at the neighbour outside any service', () => {
-    const state = scenarios.t3BeforeWagonsOnGl2();
-    const parked = state.consists.find((c) =>
-      c.vehicleIds.includes('wagen-04'),
-    )!;
-    Object.assign(parked, {
-      offstage: 'east',
-      path: [{ edgeId: 'approachEast', direction: -1 }],
-      head: 60,
-    });
-    renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Lindenau' }));
-    const table = screen.getByRole('table', { name: 'Fahrzeuge in Lindenau' });
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
-    expect(table.textContent).toContain('G 41204');
-  });
-});
-
-describe('Eigene Übergabe im Übergabefenster', () => {
-  it('orders a light engine run to Westhafen, shows it and can cancel it', () => {
-    const game = renderShell();
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    const section = () => screen.getByRole('region', { name: 'Übergabe' });
+  it('öffnet ohne Lok-Dropdown und Bestands-Tabs die Prüfung des gewählten Zuges', () => {
+    renderShell(formationReviewState());
     fireEvent.click(
-      within(section()).getByRole('button', {
-        name: 'Übergabe nach Westhafen',
-      }),
+      screen.getByRole('button', { name: 'Übergabe vorbereiten' }),
     );
+    const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
+    expect(within(dialog).queryByRole('tab')).toBeNull();
+    expect(dialog.textContent).toContain('G 41204');
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Lindenau' }));
+    expect(dialog.textContent).toContain('Zugbildung nach Lindenau');
+    const fee = within(
+      within(dialog).getByRole('group', { name: 'Übergabekosten' }),
+    ).getByText('−100 M', { selector: 'b' });
+    expect(fee.className).toBe('transfer-cost');
+  });
+
+  it('startet eine Lz erst nach Bestätigung und kann sie über die Lok abmelden', () => {
+    const game = renderShell(lightEngine());
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Übergabe vorbereiten' }),
+    );
+    expect(game.latest.state.transfers.trips).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Übergabe starten' }));
     expect(game.commands.at(-1)).toMatchObject({
       type: 'departTransfer',
       neighbourId: 'westhafen',
+      consistId: 'c1',
     });
-    expect(within(section()).getByRole('status').textContent).toMatch(
-      /^Lz \d+ nach Westhafen angemeldet/,
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Westhafen' }));
-    expect(
-      screen.getByRole('region', { name: 'Eigene Übergaben' }).textContent,
-    ).toContain('angemeldet');
-    fireEvent.click(
-      within(section()).getByRole('button', { name: 'Übergabe abmelden' }),
-    );
+    expect(screen.queryByRole('dialog', { name: 'Übergabe' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Übergabe öffnen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Übergabe abmelden' }));
     expect(game.latest.state.transfers.trips).toHaveLength(0);
   });
 
-  it('explains why wagons with open work cannot leave', () => {
-    renderShell(scenarios.t3WithOpenWagonsAtGravelWorks());
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    const button = within(
-      screen.getByRole('region', { name: 'Übergabe' }),
-    ).getByRole('button', {
-      name: 'Übergabe nach Lindenau',
+  it('erklärt offene Wagenarbeiten vor der Anmeldung', () => {
+    const state = scenarios.t3WithOpenWagonsAtGravelWorks();
+    const train = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    train.path = [{ edgeId: 'g3', direction: 1 }];
+    train.head = 300;
+    renderShell(state);
+    const button = screen.getByRole('button', {
+      name: 'Übergabe vorbereiten',
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(button.title).toContain('Wagenaufträge zuerst abschließen');
   });
+
+  it('öffnet die ausgewählte eigene Lok statt der ersten Lok im Bestand', () => {
+    const state = formationReviewState();
+    const c = structuredClone(state.consists.find((c) => c.id === 'c1')!);
+    state.vehicles['lok-zwei'] = {
+      ...state.vehicles['lok-01'],
+      id: 'lok-zwei',
+      number: 'Zweite Lok',
+    };
+    Object.assign(c, {
+      id: 'c-zwei',
+      vehicleIds: ['lok-zwei'],
+      path: [{ edgeId: 'g4', direction: 1 }],
+      head: 200,
+    });
+    state.consists.push(c);
+    const game = renderShell(state, 'lok-zwei');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Übergabe vorbereiten' }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
+    expect(dialog.textContent).toContain('Zweite Lok');
+    expect(dialog.textContent).not.toContain('G 41204');
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Übergabe starten' }),
+    );
+    expect(game.commands.at(-1)).toMatchObject({
+      type: 'departTransfer',
+      consistId: 'c-zwei',
+    });
+  });
 });
 
-describe('Rückfahrt anmelden', () => {
-  it('offers the arrived engine a return and shows it coming back', () => {
-    const state = createWorld();
+describe('Rückfahrt der konkreten Übergabe', () => {
+  it('öffnet den angekommenen Zug im Fahrplan und bietet seine Rückfahrt an', () => {
+    const state = lightEngine();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(state, {
       type: 'departTransfer',
@@ -111,20 +120,22 @@ describe('Rückfahrt anmelden', () => {
     )
       tick(state);
     const game = renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Übergaben' }));
-    const trips = screen.getByRole('region', { name: 'Eigene Übergaben' });
-    expect(trips.textContent).toContain('in Westhafen angekommen');
+    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
     fireEvent.click(
-      within(trips).getByRole('button', {
+      screen.getByRole('button', { name: 'Übergabe T 3 · 6101 öffnen' }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
+    expect(dialog.textContent).toContain('in Westhafen angekommen');
+    fireEvent.click(
+      within(dialog).getByRole('button', {
         name: 'Rückfahrt nach Falkenried anmelden · Lz',
       }),
     );
     expect(game.commands.at(-1)).toMatchObject({
       type: 'returnTransfer',
+      locomotiveId: 'lok-01',
       wagonIds: [],
     });
-    expect(
-      screen.getByRole('region', { name: 'Eigene Übergaben' }).textContent,
-    ).toMatch(/Lz \d+ kommt aus Westhafen/);
+    expect(dialog.textContent).toContain('kommt aus Westhafen');
   });
 });

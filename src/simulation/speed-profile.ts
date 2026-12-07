@@ -1,3 +1,4 @@
+import { transferBrakeRule } from './transfer-formation';
 import { freightBrakeRule } from './freight-brakes';
 import type {
   Consist,
@@ -74,10 +75,14 @@ function maxSpeed(v: Vehicle) {
 }
 
 export function vehicleLimit(s: GameState, c: Consist) {
+  const trip = s.transfers.trips.find((t) => t.consistId === c.id);
   return Math.min(
     c.movementMode === 'shunt' ? SHUNTING_LIMIT : Infinity,
     c.movementMode === 'train' && c.id === s.freight?.consistId
       ? freightBrakeRule(s).speedKmh * KMH
+      : Infinity,
+    trip && c.train?.category === 'Üb'
+      ? transferBrakeRule(s, trip.neighbourId).speedKmh * KMH
       : Infinity,
     ...c.vehicleIds.map((id) => maxSpeed(s.vehicles[id])),
   );

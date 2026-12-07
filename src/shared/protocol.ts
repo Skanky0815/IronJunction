@@ -6,6 +6,7 @@ import type {
   ShuntStep,
   MovementMode,
   ThroughServiceId,
+  TransferFormationApproval,
 } from './types';
 import type { CargoStep } from './shunting-types';
 export type Command =
@@ -53,7 +54,17 @@ export type Command =
   | { type: 'startShunting'; locomotiveId: string }
   | { type: 'pauseShunting'; locomotiveId: string }
   | { type: 'cancelShunting'; locomotiveId: string }
-  | { type: 'departTransfer'; consistId: string; neighbourId: string }
+  | {
+      type: 'departTransfer';
+      consistId: string;
+      neighbourId: string;
+      formation?: TransferFormationApproval;
+    }
+  | {
+      type: 'confirmTransferFormation';
+      locomotiveId: string;
+      formation: TransferFormationApproval;
+    }
   | { type: 'cancelTransfer'; locomotiveId: string }
   | { type: 'returnTransfer'; locomotiveId: string; wagonIds: string[] }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }

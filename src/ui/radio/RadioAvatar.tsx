@@ -1,7 +1,15 @@
-import { Building2, Factory, HardHat, Info, TriangleAlert } from 'lucide-react';
+import {
+  BadgeCheck,
+  Building2,
+  Factory,
+  HardHat,
+  Info,
+  TriangleAlert,
+} from 'lucide-react';
 import type { AvatarKind } from './radio-view';
 
 const AVATARS = {
+  inspector: [BadgeCheck, 'Bahnaufsicht'],
   driver: [HardHat, 'Lokführer'],
   dispatcher: [Building2, 'Fahrdienstleiter'],
   industry: [Factory, 'Betrieb'],

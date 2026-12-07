@@ -82,11 +82,14 @@ function useNavigation() {
 }
 
 function useHandbook() {
+  const [handbookSection, setHandbookSection] = useState<string | null>(null);
   const [handbook, setHandbook] = useState(false),
     startHandbook = useRef(handbookOnStart());
   return {
     handbook,
     setHandbook,
+    handbookSection,
+    setHandbookSection,
     openStartHandbook: () => {
       if (startHandbook.current) setHandbook(true);
       startHandbook.current = false;
@@ -140,6 +143,9 @@ function useRadioPanel() {
 }
 
 function useDialogs() {
+  const [transferLocomotiveId, setTransferLocomotiveId] = useState<
+    string | null
+  >(null);
   const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
     [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null),
     [dayEnd, setDayEnd] = useState(false);
@@ -150,6 +156,8 @@ function useDialogs() {
     setServiceDialog,
     dayEnd,
     setDayEnd,
+    transferLocomotiveId,
+    setTransferLocomotiveId,
   };
 }
 

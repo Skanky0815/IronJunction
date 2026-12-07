@@ -1,3 +1,4 @@
+import { validTransferFormation } from './save-transfer-formation';
 import type { GameState, TransferTrip } from '../shared/types';
 import { stationById } from '../simulation/neighbour-stock';
 import { ownVehicle } from '../simulation/prices';
@@ -61,7 +62,8 @@ function invalidTrip(s: GameState, t: TransferTrip) {
     loco?.kind !== 'locomotive' ||
     !ownVehicle(loco) ||
     invalidPlace(s, t) ||
-    invalidTimes(s, t)
+    invalidTimes(s, t) ||
+    !validTransferFormation(s, t)
   );
 }
 

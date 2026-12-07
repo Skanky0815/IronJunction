@@ -59,9 +59,9 @@ function HeaderItem() {
   return (
     <li>
       In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Betriebe</b>,{' '}
-      <b>Kasse</b> und <b>Übergaben</b> Dialoge, <b>Stellwerke</b> die
-      Hebelbank. Fahrzeuge wählst du auf der Karte oder mit der Taste N. Rechts
-      folgen Uhr und Tempo, Funk, Katalog, Handbuch und Optionen.
+      <b>Kasse</b> Dialoge, <b>Stellwerke</b> die Hebelbank. Fahrzeuge wählst du
+      auf der Karte oder mit der Taste N. Rechts folgen Uhr und Tempo, Funk,
+      Katalog, Handbuch und Optionen.
     </li>
   );
 }

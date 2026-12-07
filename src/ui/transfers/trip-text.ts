@@ -6,7 +6,7 @@ export function tripText(state: GameState, trip: TransferTrip) {
   const name = stationById(state.network, trip.neighbourId)?.name ?? '';
   const label = trainLabel(trip.train);
   if (trip.phase === 'ordered')
-    return `${label} nach ${name} angemeldet · Zugfahrt bis zum Streckenende`;
+    return `${label} nach ${name} angemeldet · ${trip.waitReason || 'Zugfahrt bis zum Streckenende'}`;
   if (trip.phase === 'departed') return `${label} unterwegs nach ${name}`;
   if (trip.phase === 'arrived') return `${label} in ${name} angekommen`;
   if (trip.phase === 'returning')

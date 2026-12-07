@@ -249,7 +249,6 @@ describe('Hauptnavigation', () => {
       'Stellwerke',
       'Betriebe',
       'Kasse 25.000 M',
-      'Übergaben',
     ]);
     expect(
       screen.getByLabelText('Betriebsstelle Falkenried').textContent,
@@ -260,7 +259,6 @@ describe('Hauptnavigation', () => {
       ['Stellwerke', 'Stellwerke'],
       ['Aufträge', 'Aufträge'],
       ['Fahrplan', 'Fahrplan'],
-      ['Übergaben', 'Übergaben'],
     ]) {
       fireEvent.click(within(nav).getByRole('button', { name }));
       expect(current()).toHaveLength(1);

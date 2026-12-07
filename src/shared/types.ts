@@ -355,7 +355,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 67;
+  version: 70;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

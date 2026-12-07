@@ -1,3 +1,7 @@
+import {
+  checkTransferFormation,
+  settleTransferFormation,
+} from './transfer-formation-departure';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { deliverToNeighbour, loadAtNeighbour } from './economy-wagons';
 import { updateTransports } from './economy-transport';
@@ -48,7 +52,9 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
   if (c.journey || c.target !== null || c.speed !== 0) return;
   const portal = portalById(s.network, trip.portalId);
   if (!atExit(s.network, portal, locate(s.network, c.path, c.head))) return;
+  if (!checkTransferFormation(s, trip, c)) return;
   if (!archiveTraffic(s, c, trip.portalId)) return;
+  settleTransferFormation(s, trip, c);
   recordDeparture(s, 'freight', c);
   trip.phase = 'departed';
   trip.departedAt = s.time;
@@ -159,6 +165,7 @@ const STEPS = {
 export function tickTransfers(s: GameState) {
   for (const trip of [...s.transfers.trips]) {
     const c = s.consists.find((x) => x.id === trip.consistId);
-    if (c) STEPS[trip.phase](s, trip, c);
+    if (c && (trip.phase !== 'ordered' || checkTransferFormation(s, trip, c)))
+      STEPS[trip.phase](s, trip, c);
   }
 }

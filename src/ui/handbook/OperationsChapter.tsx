@@ -1,3 +1,4 @@
+import { TransferFormationSection } from './TransferFormationSection';
 import { CashbookSection } from './CashbookSection';
 import { RadioSection } from './RadioSection';
 import { TrackAreasSection } from './TrackAreasSection';
@@ -20,6 +21,7 @@ export function OperationsChapter() {
       <TimetableSection />
       <DayEndSection />
       <TransferSection />
+      <TransferFormationSection />
       <PassengerSection />
       <GoodsSection />
       <CashbookSection />

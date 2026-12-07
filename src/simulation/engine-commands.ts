@@ -2,7 +2,11 @@ import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
 import { setShuntPermit } from './shunt-permits';
 import { returnTransfer } from './transfer-return';
-import { cancelTransfer, departTransfer } from './transfer-depart';
+import {
+  cancelTransfer,
+  departTransfer,
+  confirmTransferFormation,
+} from './transfer-depart';
 import {
   cancelShunting,
   pauseShunting,
@@ -136,10 +140,16 @@ function loadQuarry(s: GameState, command: { consistId: string }) {
 }
 function transferHandlers(): Pick<
   GlobalHandlers,
-  'departTransfer' | 'cancelTransfer' | 'returnTransfer'
+  | 'departTransfer'
+  | 'cancelTransfer'
+  | 'returnTransfer'
+  | 'confirmTransferFormation'
 > {
   return {
-    departTransfer: (s, c) => departTransfer(s, c.consistId, c.neighbourId),
+    departTransfer: (s, c) =>
+      departTransfer(s, c.consistId, c.neighbourId, c.formation),
+    confirmTransferFormation: (s, c) =>
+      confirmTransferFormation(s, c.locomotiveId, c.formation),
     cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
     returnTransfer: (s, c) => returnTransfer(s, c.locomotiveId, c.wagonIds),
   };

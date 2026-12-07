@@ -221,7 +221,7 @@ export function validateNetwork({ s, base }: SaveContext) {
 function validRadio(radio: DomainEvent['radio']) {
   return (
     !radio ||
-    (['driver', 'dispatcher', 'industry'].includes(radio.role) &&
+    (['driver', 'dispatcher', 'industry', 'inspector'].includes(radio.role) &&
       typeof radio.from === 'string' &&
       Array.isArray(radio.targets) &&
       radio.targets.every(

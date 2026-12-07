@@ -9,7 +9,7 @@ import { showVehicle } from '../app/derive';
 
 export type RadioCategory =
   'driver' | 'dispatcher' | 'industry' | 'warning' | 'system';
-export type AvatarKind = RadioCategory;
+export type AvatarKind = RadioCategory | 'inspector';
 export type Jump = { label: string; run: () => void };
 
 export const RADIO_CATEGORIES: [RadioCategory, string][] = [
@@ -21,11 +21,13 @@ export const RADIO_CATEGORIES: [RadioCategory, string][] = [
 ];
 
 export function categoryOf(e: DomainEvent): RadioCategory {
+  if (e.radio?.role === 'inspector') return 'warning';
   if (e.radio) return e.radio.role;
   return e.kind === 'warning' ? 'warning' : 'system';
 }
 
-export const avatarOf = categoryOf;
+export const avatarOf = (e: DomainEvent): AvatarKind =>
+  e.radio?.role === 'inspector' ? 'inspector' : categoryOf(e);
 
 export function senderOf(e: DomainEvent) {
   return e.radio?.from ?? (e.kind === 'warning' ? 'Warnung' : 'Betrieb');

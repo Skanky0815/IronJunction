@@ -6,6 +6,7 @@ export type LedgerCategory =
   | 'Reparatur'
   | 'Unterhalt'
   | 'Beschaffung'
+  | 'Personal'
   | 'Strafen';
 export type LedgerEntry = {
   id: number;

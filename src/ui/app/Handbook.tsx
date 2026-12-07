@@ -1,5 +1,5 @@
 import { StartOptions } from './StartOptions';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { Dialog } from '../common/Dialog';
 import { handbookOnStart, setHandbookOnStart } from './handbook-start';
@@ -105,14 +105,14 @@ function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
 }
 
 export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
-  const [chapter, setChapter] = useState<Chapter>('start');
+  const { chapter, setChapter, close } = useHandbookChapter(ctx);
   return (
     <Dialog
       label="Handbuch"
       title="Betriebshandbuch"
       className="handbook-dialog"
       size="large"
-      onClose={() => ctx.ui.panels.setHandbook(false)}
+      onClose={close}
       toolbar={
         <Tabs
           label="Kapitel des Handbuchs"
@@ -127,4 +127,24 @@ export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
       </div>
     </Dialog>
   );
+}
+
+function useHandbookChapter(ctx: AppCtx) {
+  const target = ctx.ui.panels.handbookSection;
+  const [chapter, setChapter] = useState<Chapter>(target ? 'betrieb' : 'start');
+  useEffect(() => {
+    if (!target || chapter !== 'betrieb') return;
+    const section = document.getElementById(
+      target,
+    ) as HTMLDetailsElement | null;
+    if (section) {
+      section.open = true;
+      section.scrollIntoView?.({ block: 'start' });
+    }
+  }, [target, chapter]);
+  const close = () => {
+    ctx.ui.panels.setHandbookSection(null);
+    ctx.ui.panels.setHandbook(false);
+  };
+  return { chapter, setChapter, close };
 }

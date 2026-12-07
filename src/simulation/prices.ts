@@ -43,6 +43,7 @@ export const EXPENSES: LedgerCategory[] = [
   'Reparatur',
   'Unterhalt',
   'Beschaffung',
+  'Personal',
   'Strafen',
 ];
 export const CATEGORIES: LedgerCategory[] = [...INCOME, ...EXPENSES];
