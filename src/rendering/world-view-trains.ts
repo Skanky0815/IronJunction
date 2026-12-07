@@ -5,21 +5,31 @@ import { trainLabel } from '../simulation/train-numbers';
 import type { VehiclePose } from './vehicle-layout';
 import type { FrameDraw } from './world-view-overlays';
 import { liftedGround } from './camera-transform';
+import type { CameraView } from './world-view-types';
 import { RAIL_LEVEL } from './track-style';
 
 const TRAIN_PLATE_HEIGHT = RAIL_LEVEL + 4.6;
 const VEHICLE_PLATE_HEIGHT = RAIL_LEVEL + 2.4;
 
-function faceCamera(
-  plate: Container,
-  frame: FrameDraw,
-  at: { x: number; y: number; z: number },
-) {
-  const view = frame.view ?? { scale: frame.scale, tx: 0, ty: 0 },
-    p = liftedGround(view, at);
+type Anchor = { x: number; y: number; z: number };
+const anchored = new Map<Container, Anchor>();
+
+function orient(plate: Container, view: CameraView, at: Anchor) {
+  const p = liftedGround(view, at);
   plate.position.set(p.x, p.y);
   plate.rotation = -(view.rotation ?? 0);
-  plate.scale.set(1 / frame.scale, 1 / (frame.scale * (view.squash ?? 1)));
+  plate.scale.set(1 / view.scale, 1 / (view.scale * (view.squash ?? 1)));
+}
+
+function faceCamera(plate: Container, frame: FrameDraw, at: Anchor) {
+  anchored.set(plate, at);
+  orient(plate, frame.view ?? { scale: frame.scale, tx: 0, ty: 0 }, at);
+}
+
+export function orientNumberPlates(view: CameraView) {
+  for (const [plate, at] of anchored)
+    if (plate.destroyed) anchored.delete(plate);
+    else orient(plate, view, at);
 }
 
 const PLATE_FILL = 0xf3ead2;

@@ -19,6 +19,7 @@ import {
 } from './camera-transform';
 import { RAIL_LEVEL } from './track-style';
 import { placeEquipmentPlates } from './equipment-nameplates';
+import { orientNumberPlates } from './world-view-trains';
 import { groundSquash, viewAngle, viewElevation } from './modular/assembly';
 import { createRotation, rememberedCamera } from './world-view-rotation';
 
@@ -174,6 +175,7 @@ function applyCamera(ctx: WorldContext, view: Required<CameraView>) {
   placeBuildingPlates(ctx, view);
   placeTrackPlates(ctx, view);
   placeEquipmentPlates(ctx, view);
+  orientNumberPlates(view);
   const meters =
     [1, 2, 5, 10, 20, 50, 100].filter((m) => m * scale <= 120).at(-1) ?? 1;
   ctx.props.current.onScale(meters);
