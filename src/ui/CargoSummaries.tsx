@@ -71,19 +71,19 @@ export function CargoSummaries({ state, consist, orders, detailed }: Props) {
 }
 
 function CargoProgress({ state, o }: { state: GameState; o: CargoOrder }) {
+  const vehicle = state.vehicles[o.vehicleId];
   return (
     <>
       <small>
-        {labels[o.phase]} · {state.vehicles[o.vehicleId].load.toFixed(1)} /{' '}
-        {o.amount} t
+        {labels[o.phase]} · {vehicle.load.toFixed(1)} / {vehicle.capacity} t
         {o.phase === 'working'
           ? ` · ${cargoWaitReason(state, o) ?? `${Math.ceil(o.remaining)} s`}`
           : ''}
       </small>
       <progress
-        max={o.duration}
-        value={o.duration - o.remaining}
-        aria-label={`Auftrag ${o.vehicleId}`}
+        max={vehicle.capacity || 1}
+        value={vehicle.load}
+        aria-label={`Füllstand ${vehicle.number}`}
       />
     </>
   );
