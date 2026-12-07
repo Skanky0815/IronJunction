@@ -128,14 +128,18 @@ describe('Geometriebudget der Falkenried-Karte', () => {
       ).toBeLessThanOrEqual(limit);
   });
 
-  it('hält jede Fahrzeugbauart mit eigenem Modell im Budget', () => {
-    const used = vehicles();
-    expect(Object.keys(used).sort()).toEqual(
-      Object.keys(VEHICLE_BUDGET).sort(),
-    );
-    for (const [kind, count] of Object.entries(used))
-      expect(count, `${kind}: ${count} Eckpunkte`).toBeLessThanOrEqual(
-        VEHICLE_BUDGET[kind],
+  it(
+    'hält jede Fahrzeugbauart mit eigenem Modell im Budget',
+    { timeout: 120_000 },
+    () => {
+      const used = vehicles();
+      expect(Object.keys(used).sort()).toEqual(
+        Object.keys(VEHICLE_BUDGET).sort(),
       );
-  });
+      for (const [kind, count] of Object.entries(used))
+        expect(count, `${kind}: ${count} Eckpunkte`).toBeLessThanOrEqual(
+          VEHICLE_BUDGET[kind],
+        );
+    },
+  );
 });

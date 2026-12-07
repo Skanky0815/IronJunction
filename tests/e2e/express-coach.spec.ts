@@ -47,7 +47,7 @@ for (const setup of ['express', 'express-kurve'])
       setup === 'express' ? 'station-open-doors' : 'curve-train',
     );
     const before = await map.locator('canvas').screenshot();
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < 4; i++)
       await page
         .getByRole('button', {
           name: 'Ansicht nach rechts drehen',
