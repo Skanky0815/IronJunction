@@ -1,5 +1,4 @@
 import { createRoadCrossing } from './world-view-road-crossing';
-import { heightOffset } from './modular/assembly';
 import { drawWorldPassengers } from './world-view-passengers';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { drawWorldPersonnel } from './world-view-personnel';
@@ -39,7 +38,7 @@ import {
 } from './world-view-overlays';
 import type { FrameDraw } from './world-view-overlays';
 import { drawJourneyTarget } from './world-view-journey';
-import { drawLamps, drawVehicles } from './world-view-vehicles';
+import { drawVehicles, paintLampLayer } from './world-view-vehicles';
 import { drawTrainNumbers, drawVehicleNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
@@ -179,10 +178,9 @@ function drawDynamicLayer(
 function drawRailEquipment(
   scene: DynamicScene,
   frame: FrameDraw,
-  poses: Parameters<typeof drawLamps>[2],
+  poses: Parameters<typeof paintLampLayer>[2],
 ) {
-  scene.lamps.position.copyFrom(heightOffset(RAIL_LEVEL));
-  drawLamps(scene.lamps, frame.s, poses);
+  paintLampLayer(scene.lamps, frame.s, poses);
   gpuLift(RAIL_LEVEL, () =>
     drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind),
   );

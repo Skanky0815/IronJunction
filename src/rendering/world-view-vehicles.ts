@@ -4,7 +4,12 @@ import { isG81Vehicle } from './g81-vehicle';
 import { drawG81Lamps } from './g81-game-lamps';
 import { isTailLocomotive, locoLampSpots, paintLamp } from './loco-lamps';
 import type { LampSpot } from './loco-lamps';
-import { heightOffset } from './modular/assembly';
+import {
+  heightOffset,
+  setViewAngle,
+  viewAngle,
+  viewElevation,
+} from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import { isT11Vehicle } from './t11-vehicle';
 import { drawT11Lamps } from './t11-game-lamps';
@@ -76,6 +81,23 @@ function placeVehicle(
   car.position.set(pose.x, pose.y);
   car.rotation = pose.angle;
   return false;
+}
+
+let lastLamps: { lamps: Graphics; s: GameState; poses: Pose[] } | null = null;
+
+export function paintLampLayer(lamps: Graphics, s: GameState, poses: Pose[]) {
+  lastLamps = { lamps, s, poses };
+  lamps.clear();
+  lamps.position.copyFrom(heightOffset(RAIL_LEVEL));
+  drawLamps(lamps, s, poses);
+}
+
+export function redrawLamps(view: { rotation: number; elevation: number }) {
+  if (!lastLamps || lastLamps.lamps.destroyed) return;
+  const [rotation, elevation] = [viewAngle(), viewElevation()];
+  setViewAngle(view.rotation, view.elevation);
+  paintLampLayer(lastLamps.lamps, lastLamps.s, lastLamps.poses);
+  setViewAngle(rotation, elevation);
 }
 
 export function drawLamps(lamps: Graphics, s: GameState, poses: Pose[]) {
