@@ -1,4 +1,5 @@
 import { setViewAngle } from '../../src/rendering/modular/assembly';
+import { createWorld } from '../../src/simulation/world';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -91,16 +92,18 @@ function panKey(
   [sx, sy]: [number, number],
   box: { x: number; y: number; width: number; height: number },
 ) {
-  const margin = 80;
-  if (sx < box.x + margin) return 'ArrowLeft';
-  if (sx > box.x + box.width - margin) return 'ArrowRight';
-  if (sy < box.y + margin) return 'ArrowUp';
-  if (sy > box.y + box.height - margin) return 'ArrowDown';
+  const mx = box.width / 4,
+    my = box.height / 4;
+  if (sx < box.x + mx) return 'ArrowLeft';
+  if (sx > box.x + box.width - mx) return 'ArrowRight';
+  if (sy < box.y + my) return 'ArrowUp';
+  if (sy > box.y + box.height - my) return 'ArrowDown';
   return null;
 }
 
 export async function reveal(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
   for (let i = 0; i < 60; i++) {
     await steadyCamera(page);
     const key = panKey(await mapXY(page, x, y), (await map.boundingBox())!);
@@ -165,7 +168,10 @@ export async function dispatch(page: Page, x: number, y: number) {
 }
 
 export async function openSwitchW01(page: Page) {
-  await point(page, 300, 345);
+  const { network } = createWorld();
+  const w01 = network.switches.find((s) => s.id === 'W01')!;
+  const node = network.nodes[w01.nodeId].point;
+  await point(page, node.x, node.y);
   await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
 }
 
