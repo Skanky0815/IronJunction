@@ -33,12 +33,12 @@ test('test track places, drags, turns, saves and removes assets without touching
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 48, box.y + box.height / 2, {
+  await page.mouse.move(box.x + box.width / 2 + 72, box.y + box.height / 2, {
     steps: 5,
   });
   await page.mouse.up();
   await expect(page.locator('html')).toHaveAttribute('data-selected', 'T01');
-  await expect(page.locator('#x')).toHaveValue('2');
+  await expect(page.locator('#x')).toHaveValue('3');
   await expect(page.locator('#y')).toHaveValue('0');
   const selected = page.getByLabel('Platziertes Objekt auswählen', {
     exact: true,
