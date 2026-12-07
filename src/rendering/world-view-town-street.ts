@@ -1,4 +1,4 @@
-import { addLightPools, SIDEWALK } from './world-view-light-pools';
+import { addStreetLamps } from './world-view-lamps';
 import { drawTownHouses, townMaterials } from './world-view-town-houses';
 import { requestedTestLevel } from '../test-levels/requested';
 import { sceneryEnabled } from './scene-mode';
@@ -10,7 +10,7 @@ import {
   townStreetSites,
   attachTownStreetMix,
 } from './town-house-street-random';
-import { lampPart, benchPart } from './platform-furniture';
+import { benchPart } from './platform-furniture';
 import type { WorldContext } from './world-view-types';
 import type { Camera } from './world-view-camera';
 export const townStreetLevel = () => requestedTestLevel() === 'stadt-strasse';
@@ -62,40 +62,34 @@ function streetPolygon(points: number[][], sidewalk: boolean) {
     sidewalk ? 'townPaving' : 'paving',
   );
 }
-function addStreetLampPools(ctx: WorldContext) {
-  addLightPools(
-    ctx,
-    FURNITURE.filter(([, , bench]) => !bench).map(([x, y]) => ({
-      x: Number(x),
-      y: Number(y),
-      z: SIDEWALK,
-    })),
+const benchFaces = () =>
+  assemblyFaces(
+    placeAssembly(
+      {
+        id: 'street-furniture',
+        parts: [{ ...benchPart(), parent: undefined }],
+      },
+      {},
+    ),
   );
-}
 
 function drawStreetFurniture(
   ctx: WorldContext,
   materials: WorldContext['artwork']['coal'],
 ) {
-  addStreetLampPools(ctx);
-  for (const [x, y, bench] of FURNITURE) {
+  addStreetLamps(
+    ctx,
+    materials,
+    FURNITURE.filter(([, , bench]) => !bench).map(([x, y]) => ({
+      x: Number(x),
+      y: Number(y),
+    })),
+  );
+  for (const [x, y] of FURNITURE.filter(([, , bench]) => bench)) {
     const model = createGpuModel(materials);
-    model.setFaces(
-      assemblyFaces(
-        placeAssembly(
-          {
-            id: 'street-furniture',
-            parts: [
-              { ...(bench ? benchPart() : lampPart(false)), parent: undefined },
-            ],
-          },
-          {},
-        ),
-      ),
-    );
+    model.setFaces(benchFaces());
     model.place(Number(x), Number(y), 0);
     model.root.position.set(Number(x), Number(y));
-
     ctx.layers.scenery.addChild(model.root);
   }
 }

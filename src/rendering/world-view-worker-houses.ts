@@ -1,7 +1,6 @@
-import { addLightPools, SIDEWALK } from './world-view-light-pools';
+import { addStreetLamps } from './world-view-lamps';
 import { townModelsEnabled } from './town-house-profile';
 import { URBAN_LAMPS } from './town-house-urban-blocks';
-import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { drawSettlementTownHouses } from './world-view-town-settlement';
 import { townSettlementHouse } from './town-house-settlement';
 import type { WorldContext } from './world-view-types';
@@ -17,7 +16,6 @@ import {
   SETTLEMENT_HOUSES,
   SETTLEMENT_LAMPS,
 } from './settlement-layout';
-import { lampPart } from './platform-furniture';
 import { telegraphLines, telegraphParts } from './telegraph-line';
 import { Text } from 'pixi.js';
 import { liveDecal, wallSpec } from './live-decals';
@@ -105,28 +103,10 @@ const NO_PATHS: PlacedPart = {
 };
 
 function addLamps(ctx: WorldContext, materials: HouseMaterials) {
-  const create = createGpuStaticTemplate(
-    assemblyFaces(
-      placeAssembly({ id: 'street-lamp', parts: [lampPart(false)] }, {}),
-    ),
-    materials,
-  );
-  const sites = [
+  addStreetLamps(ctx, materials, [
     ...SETTLEMENT_LAMPS,
     ...(townModelsEnabled() ? URBAN_LAMPS : []),
-  ];
-  addLightPools(
-    ctx,
-    sites.map((p) => ({ ...p, z: SIDEWALK })),
-  );
-  for (const p of sites) {
-    const model = create();
-    model.place(p.x, p.y, 0);
-    model.root.position.set(p.x, p.y);
-    model.root.label = 'scenery:street-lamp:gpu';
-    model.root.eventMode = 'none';
-    ctx.layers.scenery.addChild(model.root);
-  }
+  ]);
 }
 
 function frontPaths(
