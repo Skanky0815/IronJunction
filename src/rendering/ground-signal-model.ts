@@ -260,7 +260,11 @@ export function groundFacePart(variant: GroundSignalVariant, angle: number) {
   return {
     id: 'face',
     origin: point(),
-    shapes: [disc(0.3, 0x171f1a, 0), disc(0.268, 0xeee9d9, 1), ...blade],
+    shapes: [
+      disc(0.3, 0x171f1a, 0),
+      { ...disc(0.268, 0xeee9d9, 1), material: 'lampGlass' as const },
+      ...blade,
+    ],
   };
 }
 export const groundSignalNumberPoint = (variant: GroundSignalVariant) =>

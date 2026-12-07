@@ -195,11 +195,27 @@ function spectacleShapes(
     lensLink(height, angle, clear, [0, 0]),
     disc(height, angle, ...red, 0.134, 0x353d33, 0.325),
     disc(height, angle, ...red, 0.101, 0x99977d, 0.328),
-    disc(height, angle, ...red, 0.087, index === 0 ? 0xa64b3a : 0x303a30, 0.33),
+    lens(height, angle, red, index === 0 ? 0xa64b3a : 0x303a30, index === 0),
     disc(height, angle, ...clear, 0.134, 0x353d33, 0.325),
     disc(height, angle, ...clear, 0.101, 0x99977d, 0.328),
-    disc(height, angle, ...clear, 0.087, 0x567b54, 0.33),
+    lens(height, angle, clear, index === 0 ? 0x567b54 : 0xd2a03c, true),
   ];
+}
+function lens(
+  height: number,
+  angle: number,
+  at: [number, number],
+  color: number,
+  glass: boolean,
+): Part['shapes'][number] {
+  const p = rotated(at[0], at[1], 0, angle),
+    lit =
+      glass &&
+      Math.hypot(p.x - SEMAPHORE_LAMP.x, p.z - SEMAPHORE_LAMP.z) < 0.04;
+  return {
+    ...disc(height, angle, ...at, 0.087, color, 0.33),
+    material: lit ? ('lampGlass' as const) : undefined,
+  };
 }
 function lensLink(
   height: number,

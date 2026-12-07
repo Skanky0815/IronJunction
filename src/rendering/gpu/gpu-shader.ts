@@ -20,7 +20,8 @@ const GLOW_VERTEX = `
   float lantern = lit + shed;
   vGlow = (pane * step(pick, uNight.x) * (0.7 + 0.3 * shade) + lamp + lit + shed * uNight.z) * uNight.y;
   vec3 warm = mix(vec3(1.0, 0.76, 0.42), vec3(1.0, 0.88, 0.6), lantern);
-  vGlowColor = mix(warm, aColor * vec3(1.0, 0.94, 0.78), lamp);
+  vec3 own = aColor / max(max(aColor.r, aColor.g), max(aColor.b, 0.01));
+  vGlowColor = mix(warm, mix(own, vec3(1.0), 0.25), lamp);
   vAlpha = max(vAlpha, 0.9 * vGlow);`;
 
 const VERTEX_HEAD = `
