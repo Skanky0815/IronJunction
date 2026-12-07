@@ -92,7 +92,9 @@ export function CargoSection() {
       <p>
         Jeder Wagen hat einen Auftrag (Reiter „Aufträge“). Wagen vollständig in
         die passende Ladezone am Sägewerk, Schotterwerk oder Kohlenbansen
-        stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten starten“.
+        stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten starten“. Am
+        Kohlenbansen liegt die Markierung auf der Entladeseite; ein- und
+        ausblenden lässt sie sich unter „Optionen → Ansicht → Ladezonen“.
         Während der Ladearbeit sind Bewegen, Kuppeln und Trennen gesperrt.
       </p>
       <p>

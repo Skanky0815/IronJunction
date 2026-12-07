@@ -66,6 +66,7 @@ function drawLevelLayout(ctx: WorldContext) {
   const runs = wireRuns(ctx.network);
   drawWorldWireRoutes(ctx, runs);
   drawFacilities(ctx);
+  drawLoadingZones(ctx);
   if (hasStation(ctx.network)) drawPlatform(ctx);
   drawMapTrackwork(ctx);
   if (hasStation(ctx.network)) drawPlatformCrossings(ctx);
@@ -87,16 +88,19 @@ function drawInterlockingBuildings(ctx: WorldContext) {
 
 function drawLoadingZones(ctx: WorldContext) {
   for (const id of ['saw', 'mine', 'goodsShed', 'coal'] as const)
-    drawLoadingZone(ctx, id);
+    if (ctx.network.edges[id]) drawLoadingZone(ctx, id);
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
   const terrain = layers.zones,
     edge = network.edges[id];
   const zone = loadingZone(network, id);
+  const offset = id === 'coal' ? zone.side * 3 : 0;
   for (let d = zone.low; d <= zone.high; d += 2) {
     const p = sample(edge.geometry, d);
-    if (d === zone.low) terrain.moveTo(p.x, p.y);
-    else terrain.lineTo(p.x, p.y);
+    const x = p.x - Math.sin(p.angle) * offset;
+    const y = p.y + Math.cos(p.angle) * offset;
+    if (d === zone.low) terrain.moveTo(x, y);
+    else terrain.lineTo(x, y);
   }
   terrain.stroke({
     color: 0xd9bf78,
