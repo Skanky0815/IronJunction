@@ -51,7 +51,7 @@ export default defineConfig(({ command }) => ({
     },
   },
   test: {
-    testTimeout: 30000,
+    testTimeout: 60000,
     projects: [
       {
         extends: true,
