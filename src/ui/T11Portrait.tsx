@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { placedT11Parts } from '../rendering/t11-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
+import { portraitPlates } from '../rendering/loco-plates';
+import { T11_PLAQUES } from '../rendering/t11-drawing';
 export function T11Portrait() {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
@@ -9,10 +11,7 @@ export function T11Portrait() {
       mountWagonPortrait(
         host.current!,
         placedT11Parts(),
-        [
-          ['7502', 0.3, 2.34],
-          ['T 11', -2.02, 2],
-        ],
+        portraitPlates(T11_PLAQUES, 'T 11 · 7510'),
         () => setFailed(true),
       ),
     [],

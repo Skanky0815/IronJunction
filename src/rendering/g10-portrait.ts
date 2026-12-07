@@ -3,6 +3,10 @@ import { placedG10Parts } from './g10-model';
 import { assemblyFaces, litColor } from './modular/mesh';
 import { paintedLight } from './modular/painted-finish';
 import type { Face } from './modular/mesh';
+import { paintPortraitPlate } from './loco-plates';
+import type { PortraitPlate } from './loco-plates';
+
+export type PortraitLabel = [string, number, number] | PortraitPlate;
 
 const urls = {
   wood: new URL('./assets/coal-materials/timber@0.25x.webp', import.meta.url)
@@ -42,7 +46,7 @@ export function mountG10Portrait(
 export function mountWagonPortrait(
   host: HTMLElement,
   parts: PlacedPart[],
-  labels: [string, number, number][],
+  labels: PortraitLabel[],
   onError: () => void,
   referenceLength = 0,
 ) {
@@ -70,7 +74,7 @@ export function mountWagonPortrait(
 function paintPortrait(
   canvas: HTMLCanvasElement,
   parts: PlacedPart[],
-  labels: [string, number, number][],
+  labels: PortraitLabel[],
   images: HTMLImageElement[],
   referenceLength: number,
 ) {
@@ -91,7 +95,9 @@ function paintPortrait(
   ctx.scale(1, -1);
   ctx.fillStyle = '#ded1af';
   ctx.font = '.15px Arial';
-  for (const [label, x, z] of labels) ctx.fillText(label, x, -z);
+  for (const label of labels)
+    if (Array.isArray(label)) ctx.fillText(label[0], label[1], -label[2]);
+    else paintPortraitPlate(ctx, label);
 }
 const depth = (f: Face) =>
   f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;

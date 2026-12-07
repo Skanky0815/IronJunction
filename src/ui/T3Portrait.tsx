@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { placedT3Parts } from '../rendering/t3-model';
 import { T3 } from '../rendering/t3-spec';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
+import { portraitPlates } from '../rendering/loco-plates';
+import { T3_PLAQUES } from '../rendering/t3-drawing';
 export function T3Portrait() {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
@@ -10,10 +12,7 @@ export function T3Portrait() {
       mountWagonPortrait(
         host.current!,
         placedT3Parts(),
-        [
-          ['6101', 2.18 + T3.center, 2.25],
-          ['T 3', -1.3 + T3.center, 1.93],
-        ],
+        portraitPlates(T3_PLAQUES, 'T 3 · 6101', T3.center),
         () => setFailed(true),
       ),
     [],

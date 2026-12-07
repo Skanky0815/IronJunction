@@ -64,7 +64,7 @@ function lettering(
   return group;
 }
 
-const PLAQUES: [PlateKind, number, number, number][] = [
+export const P8_PLAQUES: [PlateKind, number, number, number][] = [
   ['front', 7.3, 0.851, 2.91],
   ['emblem', -1.105 - P8.cabShortening, 1.33, 2.14],
   ['cab', -1.105 - P8.cabShortening, 1.33, 1.72],
@@ -95,7 +95,7 @@ function addLiveLettering(
 }
 
 function plaques(variant: P8Variant) {
-  return PLAQUES.filter((p) =>
+  return P8_PLAQUES.filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63
       : variant === 'tender'

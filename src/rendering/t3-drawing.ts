@@ -41,14 +41,14 @@ export function createT3(
   object.label = 'vehicle:t3:modular-draft';
   return object;
 }
-const PLAQUES: [PlateKind, number, number, number][] = [
+export const T3_PLAQUES: [PlateKind, number, number, number][] = [
   ['front', 2.42, 0.69, 2.25],
   ['emblem', -2.21, 1.275, 2.05],
   ['cab', -2.21, 1.275, 1.62],
 ];
 function addLiveLettering(object: Container, angle: number, number: string) {
   for (const sign of [-1, 1])
-    for (const [kind, x, y, z] of PLAQUES) {
+    for (const [kind, x, y, z] of T3_PLAQUES) {
       const t = plateSign(kind, number),
         size = PLATE_SIZE[kind];
       object.addChild(t);
@@ -59,7 +59,7 @@ function addLiveLettering(object: Container, angle: number, number: string) {
 function lettering(angle: number, side: boolean, number: string) {
   const group = new Container(),
     sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [kind, x, y, z] of PLAQUES) {
+  for (const [kind, x, y, z] of T3_PLAQUES) {
     const p = transform(point(x + T3.center, sign * y, z), point(), angle),
       q = (side ? g10SideProject : project)(p);
     const t = plateSign(kind, number);

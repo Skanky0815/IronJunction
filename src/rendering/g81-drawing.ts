@@ -62,7 +62,7 @@ function lettering(
   return group;
 }
 
-const PLAQUES: [PlateKind, number, number, number][] = [
+export const G81_PLAQUES: [PlateKind, number, number, number][] = [
   ['front', 7.32, 0.86, 2.67],
   ['emblem', -1.15, 1.315, 2.12],
   ['cab', -1.15, 1.315, 1.68],
@@ -93,7 +93,7 @@ function addLiveLettering(
 }
 
 function plaques(variant: G81Variant) {
-  return PLAQUES.filter((p) =>
+  return G81_PLAQUES.filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63
       : variant === 'tender'

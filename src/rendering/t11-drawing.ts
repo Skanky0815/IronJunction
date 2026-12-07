@@ -39,7 +39,7 @@ export function createT11(
 function lettering(angle: number, side: boolean, number: string) {
   const group = new Container(),
     sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [kind, x, y, z] of PLAQUES) {
+  for (const [kind, x, y, z] of T11_PLAQUES) {
     const p = transform(point(x, sign * y, z), point(), angle),
       q = (side ? g10SideProject : project)(p),
       k = PLATE_SIZE[kind] / 32;
@@ -59,14 +59,14 @@ function lettering(angle: number, side: boolean, number: string) {
   return group;
 }
 
-const PLAQUES: [PlateKind, number, number, number][] = [
+export const T11_PLAQUES: [PlateKind, number, number, number][] = [
   ['front', -0.6, 1.3, 2.1],
   ['emblem', T11.cabFront - 0.52, 1.3, 2.2],
   ['cab', T11.cabFront - 0.52, 1.3, 1.8],
 ];
 function addLiveLettering(object: Container, angle: number, number: string) {
   for (const sign of [-1, 1])
-    for (const [kind, x, y, z] of PLAQUES) {
+    for (const [kind, x, y, z] of T11_PLAQUES) {
       const t = plateSign(kind, number),
         size = PLATE_SIZE[kind];
       object.addChild(t);
