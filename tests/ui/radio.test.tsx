@@ -36,7 +36,10 @@ describe('Funk', () => {
     haltAtSpW(game);
     const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
     expect(toasts.textContent).toContain('„Stehe vor Signal SpW');
-    expect(toasts.textContent).toMatch(/Lokführer · /);
+    expect(toasts.textContent).toContain('Otto Krüger · Lok T 3');
+    expect(
+      within(toasts).getAllByRole('img', { name: 'Otto Krüger' }).length,
+    ).toBeGreaterThan(0);
     fireEvent.click(within(toasts).getByRole('button', { name: 'Zur Lok' }));
     expect(game.latest.ctx!.ui.nav.selection).toEqual({
       kind: 'vehicle',

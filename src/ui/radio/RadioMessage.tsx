@@ -35,7 +35,7 @@ export function RadioMessage({
 }) {
   return (
     <>
-      <RadioAvatar kind={avatarOf(event)} />
+      <RadioAvatar kind={avatarOf(event)} speaker={event.radio?.speaker} />
       <div className="radio-body">
         <div className="radio-head">
           <b>{senderOf(event)}</b>

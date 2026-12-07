@@ -11,8 +11,15 @@ import type { Portal } from '../shared/portal-types';
 import { emit } from './engine-events';
 import { NEIGHBOURS, neighbourOf } from './neighbours';
 import { serviceEntry } from './service-portals';
+import { portalOfLine } from './portals';
 import { clock } from './special-trains';
 import { trainLabel } from './train-numbers';
+import {
+  CHARACTERS,
+  dispatcherOf,
+  driverOf,
+  speakerLabel,
+} from '../shared/characters';
 
 type Kind = 'info' | 'success' | 'warning';
 
@@ -39,10 +46,12 @@ export function driverCall(
 ): RadioCall {
   const id = leadVehicle(s, c);
   const name = trainLabel(c.train) || `Lok ${s.vehicles[id].number}`;
+  const speaker = driverOf(id);
   return {
     role: 'driver',
-    from: `Lokführer · ${name}`,
+    from: speakerLabel(speaker, name),
     targets: [{ kind: 'vehicle', id }, ...extra],
+    speaker,
   };
 }
 
@@ -52,8 +61,10 @@ export function dispatcherCall(
   c: Consist,
 ): RadioCall {
   return {
-    role: 'dispatcher',
-    from: `Fdl ${NEIGHBOURS[neighbourId]?.name ?? neighbourId}`,
+    ...neighbourVoice(
+      NEIGHBOURS[neighbourId]?.name ?? neighbourId,
+      neighbourId,
+    ),
     targets: [{ kind: 'vehicle', id: leadVehicle(s, c) }],
   };
 }
@@ -62,16 +73,26 @@ export function reportReturnBlock(s: GameState, line: TrackLine) {
   const neighbour = neighbourOf(s.network, line.id).name;
   const station = s.network.stations?.[0]?.name;
   const route = station ? `Strecke ${neighbour}–${station}` : line.name;
+  const link = portalOfLine(s.network, line.id).link;
+  const neighbourId = link.kind === 'virtual' ? link.neighbourId : '';
   radio(
     s,
     {
-      role: 'dispatcher',
-      from: `Fdl ${neighbour}`,
+      ...neighbourVoice(neighbour, neighbourId),
       targets: [{ kind: 'signal', id: line.homeSignal }],
     },
     `Hier ${neighbour}, ${route} wieder frei.`,
     'success',
   );
+}
+
+function neighbourVoice(name: string, neighbourId: string) {
+  const speaker = dispatcherOf(neighbourId);
+  return {
+    role: 'dispatcher' as const,
+    from: speaker ? `${CHARACTERS[speaker].name} · Fdl ${name}` : `Fdl ${name}`,
+    ...(speaker ? { speaker } : {}),
+  };
 }
 
 function portalNeighbour(portal: Portal) {

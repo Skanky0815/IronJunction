@@ -1,32 +1,37 @@
 import { RadioAvatar } from '../radio/RadioAvatar';
 import type { AvatarKind } from '../radio/radio-view';
 import { Section } from './Figure';
+import type { CharacterId } from '../../shared/characters';
 
-const SAMPLES: [AvatarKind, string, string, string[]][] = [
+type Sample = [AvatarKind, CharacterId, string, string, string[]];
+const SAMPLES: Sample[] = [
   [
     'driver',
-    'Lokführer · Ng 6702',
+    'otto-krueger',
+    'Otto Krüger · Lok T 3 · 6101',
     'Stehe vor Signal A, Ziel bleibt vorgemerkt.',
     ['Zum Zug', 'Stellwerk Fw'],
   ],
   [
     'dispatcher',
-    'Fdl Lindenau',
+    'friedrich-lehmann',
+    'Friedrich Lehmann · Fdl Lindenau',
     'Ich schicke Üg 6705 in deine Richtung, Ankunft gegen 08:31.',
     ['Zum Zug'],
   ],
   [
     'industry',
-    'Sägewerk',
+    'willi-boettcher',
+    'Willi Böttcher · Sägewerk',
     '3 Wagen entladen, sind leer und frei.',
     ['Zum Wagen', 'Betrieb öffnen'],
   ],
 ];
 
-function SampleCard([kind, from, text, jumps]: (typeof SAMPLES)[number]) {
+function SampleCard([kind, speaker, from, text, jumps]: Sample) {
   return (
     <div key={from} className="radio-toast hb-radio-card">
-      <RadioAvatar kind={kind} />
+      <RadioAvatar kind={kind} speaker={speaker} />
       <div className="radio-body">
         <div className="radio-head">
           <b>{from}</b>
@@ -52,6 +57,20 @@ function RadioFigure() {
         Funkmeldungen von Lokführer, Nachbarbahnhof und Betrieb
       </figcaption>
     </figure>
+  );
+}
+
+function RadioPeople() {
+  return (
+    <p>
+      Jede persönliche Meldung kommt von einer festen Person mit Name und
+      Porträt: Otto Krüger fährt die Falkenrieder T 3, Friedrich Lehmann und
+      Gustav Martens sind die Fahrdienstleiter in Lindenau und Westhafen. Für
+      die Betriebe sprechen Willi Böttcher (Sägewerk), Emil Kroll
+      (Schotterwerk), Paul Ebert (Güterschuppen) und Männe Schulze (Bekohlung),
+      für die Bahnaufsicht Albrecht von Hagen. Allgemeine Betriebsmeldungen
+      bleiben ohne Gesicht.
+    </p>
   );
 }
 
@@ -82,6 +101,7 @@ export function RadioSection() {
   return (
     <Section title="Funkmeldungen">
       <RadioFigure />
+      <RadioPeople />
       <RadioSenders />
       <ul>
         <li>

@@ -105,7 +105,10 @@ describe('Bestätigte Zugbildung beim Abfahren', () => {
     const notice = s.events.find((e) => e.radio?.role === 'inspector');
     expect(notice).toMatchObject({
       kind: 'warning',
-      radio: { from: 'Beamter der Bahnaufsicht' },
+      radio: {
+        from: 'Albrecht von Hagen · Bahnaufsicht',
+        speaker: 'albrecht-von-hagen',
+      },
     });
     expect(notice?.message).toContain('100 M Strafe');
     expect(notice?.message).toContain('Pwg unmittelbar');

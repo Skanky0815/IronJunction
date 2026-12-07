@@ -28,7 +28,8 @@ export function settleTransferFine(
     s,
     {
       role: 'inspector',
-      from: 'Beamter der Bahnaufsicht',
+      from: 'Albrecht von Hagen · Bahnaufsicht',
+      speaker: 'albrecht-von-hagen',
       targets: [{ kind: 'vehicle', id: trip.locomotiveId }],
     },
     `Bei ${train} nach ${destination} wurde eine fehlerhafte Zugbildung festgestellt. Beanstandungen: ${reasons} Dafür wurden ${report.fine} M Strafe im Kassenbuch gebucht.`,

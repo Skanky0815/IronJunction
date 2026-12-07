@@ -52,7 +52,7 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   expect(
     s.events.some(
       (e) =>
-        e.radio?.from === 'Fdl Westhafen' &&
+        e.radio?.from === 'Gustav Martens · Fdl Westhafen' &&
         e.message.includes('Strecke Westhafen–Falkenried wieder frei'),
     ),
   ).toBe(true);

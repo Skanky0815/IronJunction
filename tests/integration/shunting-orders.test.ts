@@ -71,7 +71,8 @@ describe('Rangieraufträge als Kette', () => {
         'Rangierauftrag erledigt (Ziel: Gleis 4), warte auf Anweisungen.',
       radio: {
         role: 'driver',
-        from: expect.stringMatching(/^Lokführer · /),
+        from: expect.stringMatching(/^Otto Krüger · Lok /),
+        speaker: 'otto-krueger',
         targets: [{ kind: 'vehicle', id: 'lok-01' }],
       },
     });

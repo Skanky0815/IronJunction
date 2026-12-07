@@ -40,7 +40,8 @@ it.each([
       message: `Hier ${name}, Strecke ${name}–Falkenried wieder frei.`,
       radio: {
         role: 'dispatcher',
-        from: `Fdl ${name}`,
+        from: expect.stringMatching(new RegExp(` · Fdl ${name}$`)),
+        speaker: expect.any(String),
         targets: [{ kind: 'signal', id: signalId }],
       },
     });

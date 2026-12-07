@@ -58,7 +58,10 @@ describe('Funkmeldungen', () => {
     const [call] = radioEvents(s);
     expect(call.radio).toMatchObject({
       role: 'dispatcher',
-      from: expect.stringMatching(/^Fdl (Lindenau|Westhafen)$/),
+      from: expect.stringMatching(
+        /^(Friedrich Lehmann · Fdl Lindenau|Gustav Martens · Fdl Westhafen)$/,
+      ),
+      speaker: expect.stringMatching(/^(friedrich-lehmann|gustav-martens)$/),
     });
     expect(call.message).toMatch(
       /^Ich schicke \S+ \d+ in deine Richtung, Ankunft gegen \d\d:\d\d\.$/,
@@ -76,7 +79,11 @@ describe('Funkmeldungen', () => {
     expect(radioEvents(s)).toHaveLength(2);
     expect(s.events.at(-1)).toMatchObject({
       message: '2 Wagen entladen, sind leer und frei.',
-      radio: { role: 'industry', from: 'Sägewerk · Schnittholzgleis' },
+      radio: {
+        role: 'industry',
+        from: 'Willi Böttcher · Sägewerk · Schnittholzgleis',
+        speaker: 'willi-boettcher',
+      },
     });
   });
 
