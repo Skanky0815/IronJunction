@@ -1,3 +1,4 @@
+import { addLightPools, SIDEWALK } from './world-view-light-pools';
 import { drawTownHouses, townMaterials } from './world-view-town-houses';
 import { requestedTestLevel } from '../test-levels/requested';
 import { sceneryEnabled } from './scene-mode';
@@ -61,10 +62,22 @@ function streetPolygon(points: number[][], sidewalk: boolean) {
     sidewalk ? 'townPaving' : 'paving',
   );
 }
+function addStreetLampPools(ctx: WorldContext) {
+  addLightPools(
+    ctx,
+    FURNITURE.filter(([, , bench]) => !bench).map(([x, y]) => ({
+      x: Number(x),
+      y: Number(y),
+      z: SIDEWALK,
+    })),
+  );
+}
+
 function drawStreetFurniture(
   ctx: WorldContext,
   materials: WorldContext['artwork']['coal'],
 ) {
+  addStreetLampPools(ctx);
   for (const [x, y, bench] of FURNITURE) {
     const model = createGpuModel(materials);
     model.setFaces(

@@ -3,6 +3,7 @@ import { daylightTime, gpuDaylight, setGpuDaylight } from './gpu/gpu-daylight';
 import { hourOfDay } from './daylight';
 import type { DynamicScene } from './display-pool';
 import type { WorldContext } from './world-view-types';
+import { isLightPools, lightPools } from './world-view-light-pools';
 
 const channel = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 
@@ -20,7 +21,7 @@ function daylitLayers(ctx: WorldContext, scene: DynamicScene): Container[] {
       l.dynamic,
     ]);
   return [
-    ...l.world.children.filter((c) => !overlays.has(c)),
+    ...l.world.children.filter((c) => !overlays.has(c) && !isLightPools(c)),
     scene.tailSignalsBehind.layer,
     scene.passengers.layer,
     scene.vehicles.layer,
@@ -31,6 +32,7 @@ function daylitLayers(ctx: WorldContext, scene: DynamicScene): Container[] {
 export function createDaylight(ctx: WorldContext, scene: DynamicScene) {
   let applied = '';
   return (time: number) => {
+    lightPools(ctx).update();
     const changed = setGpuDaylight(time),
       tint = hex(gpuDaylight().tint),
       key = `${tint}/${ctx.layers.world.children.length}`;

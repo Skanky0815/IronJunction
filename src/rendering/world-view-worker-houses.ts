@@ -1,3 +1,4 @@
+import { addLightPools, SIDEWALK } from './world-view-light-pools';
 import { townModelsEnabled } from './town-house-profile';
 import { URBAN_LAMPS } from './town-house-urban-blocks';
 import { createGpuStaticTemplate } from './gpu/gpu-static-template';
@@ -110,10 +111,15 @@ function addLamps(ctx: WorldContext, materials: HouseMaterials) {
     ),
     materials,
   );
-  for (const p of [
+  const sites = [
     ...SETTLEMENT_LAMPS,
     ...(townModelsEnabled() ? URBAN_LAMPS : []),
-  ]) {
+  ];
+  addLightPools(
+    ctx,
+    sites.map((p) => ({ ...p, z: SIDEWALK })),
+  );
+  for (const p of sites) {
     const model = create();
     model.place(p.x, p.y, 0);
     model.root.position.set(p.x, p.y);

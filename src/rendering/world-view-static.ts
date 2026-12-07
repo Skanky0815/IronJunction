@@ -1,3 +1,4 @@
+import { addLightPools } from './world-view-light-pools';
 import { drawTownStreet } from './world-view-town-street';
 import { timed } from './build-profile';
 import { loadingZone } from '../simulation/loading-zones';
@@ -154,6 +155,12 @@ function drawPlatform(ctx: WorldContext) {
       placements.filter((p) => p.kind !== 'crossing'),
       { ...ctx.artwork.coal, ...ctx.artwork.platform },
     ),
+  );
+  addLightPools(
+    ctx,
+    placements
+      .filter((p) => p.kind === 'lamp')
+      .map((p) => ({ ...p.origin, z: BED_TOP + p.origin.z })),
   );
   ctx.element.dataset.platformObjects = String(placements.length);
   drawReceptionBuilding(ctx);
