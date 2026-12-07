@@ -1,4 +1,5 @@
 import { drawTownStreet } from './world-view-town-street';
+import { timed } from './build-profile';
 import { loadingZone } from '../simulation/loading-zones';
 import { drawTrackAreas } from './world-view-track-areas';
 import { TRACK_AREA_COLORS } from './track-area-colors';
@@ -36,34 +37,36 @@ import { hasQuarry, hasStation } from './world-view-facilities';
 export function drawStaticLayout(ctx: WorldContext) {
   if (requestedTestLevel()) return drawLevelLayout(ctx);
   const { layers, network } = ctx;
-  const runs = wireRuns(network);
+  const runs = timed('wireRuns', () => wireRuns(network));
   drawWorldWireRoutes(ctx, runs);
-  drawPlatform(ctx);
-  drawDepotBuildings(ctx);
-  drawFacilities(ctx);
-  drawLoadingZones(ctx);
-  drawTrackAreas(ctx);
-  drawMapTrackwork(ctx);
+  timed('platform', () => drawPlatform(ctx));
+  timed('depot', () => drawDepotBuildings(ctx));
+  timed('facilities', () => drawFacilities(ctx));
+  timed('trackAreas', () => {
+    drawLoadingZones(ctx);
+    drawTrackAreas(ctx);
+  });
+  timed('trackwork', () => drawMapTrackwork(ctx));
   drawGround(ctx);
-  drawPathCrossings(ctx);
-  drawPlatformCrossings(ctx);
-  drawTrackEnds(network, layers.rails);
-  drawInterlockingBuildings(ctx);
-  drawSignalSockets(ctx);
+  timed('crossings', () => {
+    drawPathCrossings(ctx);
+    drawPlatformCrossings(ctx);
+    drawTrackEnds(network, layers.rails);
+  });
+  timed('signalBoxes', () => drawInterlockingBuildings(ctx));
+  timed('signalSockets', () => drawSignalSockets(ctx));
   return runs;
 }
 
 function drawGround(ctx: WorldContext) {
   const scenery = sceneryEnabled();
-  addMapTerrain(
-    ctx.layers.ground,
-    scenery ? plantWoodland(ctx) : [],
-    ctx.network,
-    scenery,
+  const woodland = timed('woodland', () => (scenery ? plantWoodland(ctx) : []));
+  timed('terrain', () =>
+    addMapTerrain(ctx.layers.ground, woodland, ctx.network, scenery),
   );
-  drawGoodsShed(ctx);
-  if (scenery) drawWorldWorkerHouses(ctx);
-  if (scenery) drawTelegraphLines(ctx);
+  timed('goodsShed', () => drawGoodsShed(ctx));
+  if (scenery) timed('workerHouses', () => drawWorldWorkerHouses(ctx));
+  if (scenery) timed('telegraph', () => drawTelegraphLines(ctx));
 }
 
 function drawLevelLayout(ctx: WorldContext) {

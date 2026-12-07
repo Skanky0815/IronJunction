@@ -49,29 +49,37 @@ function createGrid(layout: TerrainLayout): Grid {
   };
 }
 
-function paint(grid: Grid, index: number, { kind, strength = 1 }: Paint) {
-  const channel = kind === 'meadow' ? -1 : TERRAIN_CHANNELS.indexOf(kind);
-  grid.channels.forEach((c, i) => {
+function paint(
+  channels: Float32Array[],
+  index: number,
+  channel: number,
+  strength: number,
+) {
+  for (let i = 0; i < channels.length; i++) {
+    const c = channels[i];
     c[index] =
       i === channel ? Math.max(c[index], strength) : c[index] * (1 - strength);
-  });
+  }
 }
 
 function cover(
   grid: Grid,
   box: TerrainBounds,
-  kind: Paint,
-  inside: (p: Point) => boolean,
+  { kind, strength = 1 }: Paint,
+  inside: (x: number, y: number) => boolean,
 ) {
-  const { bounds: b, metersPerPixel: m } = grid.layout;
+  const { bounds: b, metersPerPixel: m } = grid.layout,
+    channel = kind === 'meadow' ? -1 : TERRAIN_CHANNELS.indexOf(kind);
   const x0 = Math.max(0, Math.floor((box.left - b.left) / m)),
     x1 = Math.min(grid.width - 1, Math.ceil((box.right - b.left) / m)),
     y0 = Math.max(0, Math.floor((box.top - b.top) / m)),
     y1 = Math.min(grid.height - 1, Math.ceil((box.bottom - b.top) / m));
-  for (let y = y0; y <= y1; y++)
+  for (let y = y0; y <= y1; y++) {
+    const py = b.top + (y + 0.5) * m;
     for (let x = x0; x <= x1; x++)
-      if (inside({ x: b.left + (x + 0.5) * m, y: b.top + (y + 0.5) * m }))
-        paint(grid, y * grid.width + x, kind);
+      if (inside(b.left + (x + 0.5) * m, py))
+        paint(grid.channels, y * grid.width + x, channel, strength);
+  }
 }
 
 function boxOf(points: Point[], margin = 0): TerrainBounds {
@@ -85,21 +93,25 @@ function boxOf(points: Point[], margin = 0): TerrainBounds {
   };
 }
 
-export function insidePolygon(p: Point, outline: Point[]) {
+function insideAt(px: number, py: number, outline: Point[]) {
   let inside = false;
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
     const a = outline[i],
       b = outline[j];
     if (
-      a.y > p.y !== b.y > p.y &&
-      p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+      a.y > py !== b.y > py &&
+      px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x
     )
       inside = !inside;
   }
   return inside;
 }
 
-export function segmentDistance(p: Point, a: Point, b: Point) {
+export function insidePolygon(p: Point, outline: Point[]) {
+  return insideAt(p.x, p.y, outline);
+}
+
+function distanceAt(px: number, py: number, a: Point, b: Point) {
   const dx = b.x - a.x,
     dy = b.y - a.y,
     length = dx * dx + dy * dy,
@@ -108,9 +120,13 @@ export function segmentDistance(p: Point, a: Point, b: Point) {
         ? 0
         : Math.max(
             0,
-            Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length),
+            Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / length),
           );
-  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  return Math.hypot(px - a.x - t * dx, py - a.y - t * dy);
+}
+
+export function segmentDistance(p: Point, a: Point, b: Point) {
+  return distanceAt(p.x, p.y, a, b);
 }
 
 function paintPath(grid: Grid, path: TerrainLayout['paths'][number]) {
@@ -122,7 +138,7 @@ function paintPath(grid: Grid, path: TerrainLayout['paths'][number]) {
       grid,
       boxOf([a, b], half),
       path,
-      (p) => segmentDistance(p, a, b) <= half,
+      (x, y) => distanceAt(x, y, a, b) <= half,
     );
   }
 }
@@ -130,15 +146,15 @@ function paintPath(grid: Grid, path: TerrainLayout['paths'][number]) {
 function paintLayout(grid: Grid) {
   const { areas, spots, paths } = grid.layout;
   for (const area of areas)
-    cover(grid, boxOf(area.outline), area, (p) =>
-      insidePolygon(p, area.outline),
+    cover(grid, boxOf(area.outline), area, (x, y) =>
+      insideAt(x, y, area.outline),
     );
   for (const s of spots)
     cover(
       grid,
       boxOf([s], s.radius),
       s,
-      (p) => Math.hypot(p.x - s.x, p.y - s.y) <= s.radius,
+      (x, y) => Math.hypot(x - s.x, y - s.y) <= s.radius,
     );
   for (const path of paths) paintPath(grid, path);
 }
@@ -146,16 +162,40 @@ function paintLayout(grid: Grid) {
 function blurLine(
   source: Float32Array,
   target: Float32Array,
-  count: number,
-  at: (i: number) => number,
+  [offset, stride, count]: [number, number, number],
   radius: number,
 ) {
   let sum = 0;
-  const value = (i: number) => source[at(Math.max(0, Math.min(count - 1, i)))];
-  for (let i = -radius; i <= radius; i++) sum += value(i);
+  const last = count - 1,
+    at = (i: number) =>
+      source[offset + (i < 0 ? 0 : i > last ? last : i) * stride];
+  for (let i = -radius; i <= radius; i++) sum += at(i);
   for (let i = 0; i < count; i++) {
-    target[at(i)] = sum / (radius * 2 + 1);
-    sum += value(i + radius + 1) - value(i - radius);
+    target[offset + i * stride] = sum / (radius * 2 + 1);
+    sum += at(i + radius + 1) - at(i - radius);
+  }
+}
+
+function blurColumns(
+  source: Float32Array,
+  target: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const sums = new Float64Array(width),
+    last = height - 1,
+    row = (y: number) => (y < 0 ? 0 : y > last ? last : y) * width;
+  for (let i = -radius; i <= radius; i++)
+    for (let x = 0, r = row(i); x < width; x++) sums[x] += source[r + x];
+  for (let y = 0; y < height; y++) {
+    const out = y * width,
+      next = row(y + radius + 1),
+      prev = row(y - radius);
+    for (let x = 0; x < width; x++) {
+      target[out + x] = sums[x] / (radius * 2 + 1);
+      sums[x] += source[next + x] - source[prev + x];
+    }
   }
 }
 
@@ -169,9 +209,8 @@ export function boxBlur(
 ) {
   if (radius < 1) return channel;
   for (let y = 0; y < height; y++)
-    blurLine(channel, temp, width, (x) => y * width + x, radius);
-  for (let x = 0; x < width; x++)
-    blurLine(temp, out, height, (y) => y * width + x, radius);
+    blurLine(channel, temp, [y * width, 1, width], radius);
+  blurColumns(temp, out, width, height, radius);
   return out;
 }
 
@@ -182,12 +221,11 @@ function pack(grid: Grid, blurred: Float32Array[]) {
       () => new Uint8Array(count * 4),
     );
   for (let i = 0; i < count; i++) {
-    const sum = blurred.reduce((t, c) => t + c[i], 0),
-      scale = sum > 1 ? 1 / sum : 1;
-    blurred.forEach(
-      (c, k) =>
-        (layers[k >> 2][i * 4 + (k & 3)] = Math.round(c[i] * scale * 255)),
-    );
+    let sum = 0;
+    for (let k = 0; k < blurred.length; k++) sum += blurred[k][i];
+    const scale = sum > 1 ? 1 / sum : 1;
+    for (let k = 0; k < blurred.length; k++)
+      layers[k >> 2][i * 4 + (k & 3)] = Math.round(blurred[k][i] * scale * 255);
   }
   return layers;
 }
@@ -212,8 +250,7 @@ function blurChannels(grid: Grid, radius: number) {
   for (const channel of channels)
     for (let pass = 0; pass < 2; pass++) {
       for (let y = 0; y < height; y++)
-        blurLine(channel, scratch, width, (x) => y * width + x, radius);
-      for (let x = 0; x < width; x++)
-        blurLine(scratch, channel, height, (y) => y * width + x, radius);
+        blurLine(channel, scratch, [y * width, 1, width], radius);
+      blurColumns(scratch, channel, width, height, radius);
     }
 }

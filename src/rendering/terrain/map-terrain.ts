@@ -1,3 +1,4 @@
+import { timed } from '../build-profile';
 import { TOWN_MEADOW_AREAS } from '../town-house-green-layout';
 import { addRoadCrossingRamps } from './road-crossing-ramps';
 import type { Container } from 'pixi.js';
@@ -17,7 +18,7 @@ import type { VegetationSite } from '../vegetation-layout';
 import { createTerrainMesh } from './terrain-mesh';
 import { terrainTextures } from './terrain-materials';
 import { rasterizeTerrain } from './terrain-weights';
-import type { TerrainLayout } from './terrain-weights';
+import type { TerrainBounds, TerrainLayout } from './terrain-weights';
 
 export const MAP_TERRAIN_BOUNDS = {
   left: -3200,
@@ -111,23 +112,40 @@ export function addMapTerrain(
   network: Network,
   scenery: boolean,
 ) {
-  const layout = mapTerrainLayout(sites, network, scenery),
+  const layout = timed('t:layout', () =>
+      mapTerrainLayout(sites, network, scenery),
+    ),
     textures = terrainTextures(),
     heightAt = (p: Point) => plateauHeight(network, p);
-  layer.addChild(createTerrainMesh(rasterizeTerrain(layout), textures));
-  for (const bounds of [
+  const base = timed('t:baseRaster', () => rasterizeTerrain(layout));
+  layer.addChild(timed('t:baseMesh', () => createTerrainMesh(base, textures)));
+  const details = timed('t:detailBounds', () => [
     ...yardDetails(mapYards(network)),
     ...pathDetails(accessPaths(network)),
     ...(scenery ? [settlementDetail()] : []),
-  ])
+  ]);
+  addDetails(layer, layout, details, textures, heightAt);
+  timed('t:ramps', () =>
+    addRoadCrossingRamps(layer, network, layout, textures),
+  );
+  layer.addChild(timed('t:river', () => createRiver(textures)));
+}
+
+function addDetails(
+  layer: Container,
+  layout: TerrainLayout,
+  details: TerrainBounds[],
+  textures: ReturnType<typeof terrainTextures>,
+  heightAt: (p: Point) => number,
+) {
+  for (const bounds of details) {
+    const raster = timed('t:detailRaster', () =>
+      rasterizeTerrain({ ...layout, bounds, metersPerPixel: 0.5, blur: 2 }),
+    );
     layer.addChild(
-      createReliefMesh(
-        rasterizeTerrain({ ...layout, bounds, metersPerPixel: 0.5, blur: 2 }),
-        textures,
-        heightAt,
-        DETAIL_FADE,
+      timed('t:detailMesh', () =>
+        createReliefMesh(raster, textures, heightAt, DETAIL_FADE),
       ),
     );
-  addRoadCrossingRamps(layer, network, layout, textures);
-  layer.addChild(createRiver(textures));
+  }
 }

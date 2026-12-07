@@ -1,3 +1,4 @@
+import { timed } from './build-profile';
 import { bedHeight, onSandPlanum } from './tracks/track3d/track3d-bed-height';
 import { shearPart } from './wire-drape';
 import { Container, Graphics } from 'pixi.js';
@@ -13,21 +14,34 @@ import { paintAssemblyInOrder } from './modular/drawing';
 import { project } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 
-export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
-  const bundles = wireBundles(runs, trackWireSamples(ctx.network), (p) =>
-    onSandPlanum(ctx.network, p),
+function prepareStrands(ctx: WorldContext, runs: WireRun[]) {
+  const bundles = timed('wireBundles', () =>
+    wireBundles(runs, trackWireSamples(ctx.network), (p) =>
+      onSandPlanum(ctx.network, p),
+    ),
   );
-  for (const run of runs) run.display = wireBayStrands(run);
-  for (const bundle of bundles.filter((b) => b.kind === 'open'))
-    bundle.members.forEach((run, i) =>
-      run.display!.push(...bundleStrands(bundle, run, i)),
-    );
-  for (const run of runs) drawStrands(ctx, ctx.layers.wires, run.display!);
+  timed('wireStrands', () => {
+    for (const run of runs) run.display = wireBayStrands(run);
+    for (const bundle of bundles.filter((b) => b.kind === 'open'))
+      bundle.members.forEach((run, i) =>
+        run.display!.push(...bundleStrands(bundle, run, i)),
+      );
+  });
+  return bundles;
+}
+
+export function drawWorldWireRoutes(ctx: WorldContext, runs: WireRun[]) {
+  const bundles = prepareStrands(ctx, runs);
+  timed('wireDraw', () => {
+    for (const run of runs) drawStrands(ctx, ctx.layers.wires, run.display!);
+  });
   const root = new Container({
     label: 'wire-route-infrastructure',
     eventMode: 'none',
   });
-  root.addChild(paintParts(infrastructure(ctx, runs, bundles), ctx));
+  timed('wirePosts', () =>
+    root.addChild(paintParts(infrastructure(ctx, runs, bundles), ctx)),
+  );
   ctx.layers.world.addChildAt(
     root,
     ctx.layers.world.getChildIndex(ctx.layers.wires) + 1,

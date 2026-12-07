@@ -1,3 +1,9 @@
+import {
+  publishBuildProfile,
+  startBuildProfile,
+  timed,
+  timedAsync,
+} from './build-profile';
 import { roadCrossingSite } from './road-crossing-site';
 import { deferredP8Focus } from './p8-preview-focus';
 import { focusWorkerHouses } from './world-view-worker-houses';
@@ -53,7 +59,8 @@ async function mountInitializedWorld(
   isDisposed: () => boolean,
   app: Awaited<ReturnType<typeof createApplication>>,
 ): Promise<() => void> {
-  const artwork = await loadWorldArtwork(element);
+  startBuildProfile();
+  const artwork = await timedAsync('artwork', () => loadWorldArtwork(element));
   if (isDisposed()) {
     app.destroy({ removeView: true });
     return () => {};
@@ -77,7 +84,7 @@ function startWorld(ctx: WorldContext) {
   if (!rememberedCamera().view) setViewAngle(DEFAULT_CAMERA_ROTATION);
   const runs = gpuScope(() => {
     const drawn = drawStaticLayout(ctx);
-    addRailMarkers(ctx);
+    timed('railMarkers', () => addRailMarkers(ctx));
     return drawn;
   });
   const camera = createCamera(ctx);
@@ -108,10 +115,14 @@ function attachWorldTicker(
   const frame = createFrameRenderer(ctx, camera, runs);
   const focus = deferredP8Focus(ctx, camera);
   ctx.app.ticker.remove(ctx.app.render, ctx.app);
+  let first = true;
   ctx.app.ticker.add(() =>
     gpuScope(() => {
       focus();
-      frame();
+      if (!first) return frame();
+      timed('firstFrame', frame);
+      publishBuildProfile(ctx.element, 'total');
+      first = false;
     }),
   );
 }
