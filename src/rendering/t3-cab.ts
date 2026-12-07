@@ -58,7 +58,6 @@ function cabInterior() {
       shoulder: T3.boilerZ,
       top: T3.boilerZ + 0.5,
     }),
-    tube(point(-2.15, -0.24, 2.1), point(-2.15, -0.24, 2.7), 0.035, T3.brass),
   ]);
 }
 function sideWallBoxes(y: number) {

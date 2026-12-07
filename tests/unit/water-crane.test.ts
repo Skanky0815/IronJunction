@@ -191,7 +191,7 @@ describe('bauartspezifische Füllanker', () => {
       10 - T3_WATER_INLET.x - T3_GEOMETRY.center,
     );
     expect(anchors[0].position.y).toBeCloseTo(20.92);
-    expect(anchors[0].position.z).toBe(1.6);
+    expect(anchors[0].position.z).toBe(T3_WATER_INLET.z);
     expect(anchors.every((a) => a.evidence === 'provisional')).toBe(true);
   });
   it('wählt auf beiden Gleisseiten den krannahen Kandidaten', () => {

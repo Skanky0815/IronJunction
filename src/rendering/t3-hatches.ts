@@ -2,6 +2,9 @@ import { point, placeAssembly, transform } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { tiltT3Hatch } from './t3-hatch-geometry';
 import { T3, t3Part } from './t3-spec';
+import { T3_WATER_INLET } from '../shared/t3-geometry';
+
+const COAL_LID = 1.45;
 export type T3HatchMotion = { coal: number; water: number };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export function t3HatchParts(motion: T3HatchMotion = { coal: 0, water: 0 }) {
@@ -14,8 +17,8 @@ export function t3HatchParts(motion: T3HatchMotion = { coal: 0, water: 0 }) {
             box(
               -1.75,
               side * 0.92 - 0.19,
-              2.1,
-              1.82,
+              2.306,
+              COAL_LID - 0.13,
               0.38,
               0.035,
               0x30352b,
@@ -30,17 +33,17 @@ function coalLid(side: number) {
   return t3Part(
     `hatch:coal:${side}`,
     [
-      box(0, Math.min(0, -side * 0.62), 0, 1.98, 0.62, 0.045, T3.green),
-      ...[0.35, 1.6].map((x) =>
+      box(0, Math.min(0, -side * 0.62), 0, COAL_LID, 0.62, 0.045, T3.green),
+      ...[0.3, COAL_LID - 0.3].map((x) =>
         tube(point(x, -0.035, 0.025), point(x, 0.035, 0.025), 0.034, T3.black),
       ),
       tube(
-        point(0.88, -side * 0.43, 0.085),
-        point(1.11, -side * 0.43, 0.085),
+        point(0.6, -side * 0.43, 0.085),
+        point(0.83, -side * 0.43, 0.085),
         0.018,
         T3.black,
       ),
-      ...[0.88, 1.11].map((x) =>
+      ...[0.6, 0.83].map((x) =>
         tube(
           point(x, -side * 0.43, 0.045),
           point(x, -side * 0.43, 0.085),
@@ -49,7 +52,7 @@ function coalLid(side: number) {
         ),
       ),
     ],
-    point(-1.83, side * 1.23, 2.32),
+    point(-1.8, side * 1.23, 2.32),
   );
 }
 function waterLid(side: number) {
@@ -60,7 +63,7 @@ function waterLid(side: number) {
         point(0, -side * 0.17, 0),
         point(0, -side * 0.17, 0.045),
         0.174,
-        T3.green,
+        T3.black,
       ),
       tube(point(-0.07, 0, 0.02), point(0.07, 0, 0.02), 0.026, T3.black),
       tube(
@@ -70,7 +73,7 @@ function waterLid(side: number) {
         T3.brass,
       ),
     ],
-    point(0.37, side * 1.09, 1.6),
+    point(T3_WATER_INLET.x, side * 1.09, 2.32),
   );
 }
 export function placedT3Hatches(angle: number, motion: T3HatchMotion) {

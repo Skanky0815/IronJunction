@@ -8,7 +8,7 @@ export const T3_GEOMETRY = {
   axles: [-1.6, -0.15, 1.4],
   radius: 0.55,
 };
-export const T3_WATER_INLET = { x: 0.37, y: 0.92, z: 1.6 };
+export const T3_WATER_INLET = { x: -0.1, y: 0.92, z: 2.36 };
 export const T3_COAL_INLET = { x: -0.84, y: 0.92, z: 2.32 };
 export function t3ServicePoints(kind: 'water' | 'coal') {
   const inlet = kind === 'water' ? T3_WATER_INLET : T3_COAL_INLET;
