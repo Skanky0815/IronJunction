@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { planFreightWagons } from '../../src/simulation/freight-planning';
+import { consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
@@ -7,6 +7,7 @@ import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses, cargoSpec } from '../../src/simulation/wagon-classes';
 import {
   brakeEquipment,
+  freightBrakeReport,
   trainBrakemen,
 } from '../../src/simulation/freight-brakes';
 import { validateSave } from '../../src/persistence/save';
@@ -54,7 +55,7 @@ it.each([
   },
 );
 
-it('includes all three variants in demand-driven timber freight', () => {
+it('dispatches all three variants in safe demand-driven timber transfers', () => {
   const s = createWorld();
   s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
   s.economy.transports = [
@@ -77,9 +78,18 @@ it('includes all three variants in demand-driven timber freight', () => {
   storeState(s, 'saw', 'Schnittholz')!.amount = 140;
   const classes = new Set<string>();
   for (let seed = 1; seed <= 30; seed++) {
-    s.seed = seed;
-    for (const p of planFreightWagons(s, 1, 28, 130))
-      classes.add(p.spec.classKey);
+    const world = structuredClone(s);
+    world.seed = seed;
+    applyCommand(world, { type: 'requestFreight' });
+    const freight = world.freight!;
+    expect(freight).not.toBeNull();
+    const consist = world.consists.find((c) => c.id === freight.consistId)!;
+    expect(consistLength(world, consist)).toBeLessThanOrEqual(200);
+    expect(
+      freightBrakeReport(consist.vehicleIds.map((id) => world.vehicles[id]))
+        .safe,
+    ).toBe(true);
+    for (const wagon of freight.wagons) classes.add(wagon.classKey);
   }
   for (const key of ['smlpr', 'smlprcab', 'sml'])
     expect(classes.has(key)).toBe(true);
