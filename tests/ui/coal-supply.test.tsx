@@ -17,6 +17,7 @@ describe('Kohlewagen am Bansen', () => {
     const cargo = document.querySelector('.cargo-details')?.textContent;
     expect(cargo).toContain('Ladearbeiten');
     expect(cargo).toContain('Bw · Bekohlung');
+    expect(cargo).toMatch(/noch \d+ min/);
     game.run(20);
     expect(stock(game.latest.state, 'bw', 'Kohle')).toBeGreaterThan(8);
   });

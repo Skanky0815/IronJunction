@@ -70,6 +70,11 @@ export function CargoSummaries({ state, consist, orders, detailed }: Props) {
   });
 }
 
+const restLabel = (seconds: number) =>
+  seconds >= 60
+    ? `noch ${Math.ceil(seconds / 60)} min`
+    : `noch ${Math.ceil(seconds)} s`;
+
 function CargoProgress({ state, o }: { state: GameState; o: CargoOrder }) {
   const vehicle = state.vehicles[o.vehicleId];
   return (
@@ -77,7 +82,7 @@ function CargoProgress({ state, o }: { state: GameState; o: CargoOrder }) {
       <small>
         {labels[o.phase]} · {vehicle.load.toFixed(1)} / {vehicle.capacity} t
         {o.phase === 'working'
-          ? ` · ${cargoWaitReason(state, o) ?? `${Math.ceil(o.remaining)} s`}`
+          ? ` · ${cargoWaitReason(state, o) ?? restLabel(o.remaining)}`
           : ''}
       </small>
       <progress

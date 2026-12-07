@@ -31,6 +31,28 @@ function consist(site: 'mine' | 'saw') {
   return s;
 }
 describe('Wagenaufträge mit tatsächlicher Ladung', () => {
+  it('lässt die Lok während der Ladearbeiten abkuppeln und gültig speichern', () => {
+    const s = consist('saw'),
+      c = s.consists[0];
+    drive(s, 'saw', s.network.edges.saw.geometry.length - 10);
+    applyCommand(s, { type: 'cargo', consistId: c.id });
+    const wagons = c.vehicleIds.length - 1;
+    applyCommand(s, { type: 'split', consistId: c.id, after: wagons });
+    const loco = s.consists.at(-1)!;
+    expect(c.status).toBe('Ladearbeiten');
+    expect(loco.vehicleIds).toHaveLength(1);
+    expect(validateSave(s)).toEqual(s);
+    applyCommand(s, { type: 'reverse', consistId: loco.id });
+    applyCommand(s, {
+      type: 'planMove',
+      consistId: loco.id,
+      edgeId: 'sawLead',
+      distance: 30,
+    });
+    expect(loco.plan, s.events.at(-1)?.message).toBeDefined();
+    expect(s.orders.some((o) => o.phase === 'working')).toBe(true);
+  });
+
   it('entlädt Stückgut ins Lager des Sägewerks und setzt die leeren Wagen für Schnittholz ein', () => {
     const s = consist('saw'),
       c = s.consists[0],

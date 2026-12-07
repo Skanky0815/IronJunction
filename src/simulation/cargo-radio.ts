@@ -1,5 +1,5 @@
 import type { CargoOrder, GameState } from '../shared/types';
-import { industry, siteIndustry } from './industries';
+import { industry, siteIndustry, siteLabel } from './industries';
 import { radio } from './radio';
 
 function sameJob(a: CargoOrder, b: CargoOrder) {
@@ -26,7 +26,7 @@ export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
   const site = siteIndustry(orders[0].site);
   const call = {
     role: 'industry' as const,
-    from: site.name,
+    from: siteLabel(orders[0].site),
     targets: [
       { kind: 'vehicle' as const, id: orders[0].vehicleId },
       { kind: 'industry' as const, id: site.id },

@@ -120,7 +120,7 @@ export function splitConsist(
   c: Consist,
   command: CommandOf<'split'>,
 ) {
-  stopped(s, c);
+  stopped(s, c, !c.quarry);
   delete c.signalWait;
   delete c.plan;
   checkSplitPoint(c, command.after);
@@ -130,6 +130,8 @@ export function splitConsist(
   parkTrailing(s, c, leading, trailing);
   c.vehicleIds = leading;
   c.status = 'Geteilt';
+  for (const part of [c, s.consists.at(-1)!])
+    if (cargoBusy(s, part)) part.status = 'Ladearbeiten';
   emit(
     s,
     `${trailing.length} Fahrzeug(e) abgekuppelt und abgestellt.`,

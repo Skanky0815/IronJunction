@@ -5,7 +5,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { standardVariant } from '../../src/simulation/vehicle-variants';
-import { consistLength, COUPLER_GAP } from '../../src/simulation/track';
+import { consistLength, COUPLER_GAP, locate } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
 import { planEconomy } from '../../src/simulation/economy';
 import {
@@ -87,6 +87,19 @@ function moveTo(s: GameState, c: Consist, site: string, distance?: number) {
   applyCommand(s, { type: 'releaseRoute', routeId: `F-${c.id}` });
 }
 
+function switchTrack(
+  s: GameState,
+  c: Consist,
+  site: string,
+  distance?: number,
+) {
+  applyCommand(s, { type: 'reverse', consistId: c.id });
+  moveTo(s, c, 'sawLead', 30);
+  applyCommand(s, { type: 'switch', switchId: 'W19' });
+  applyCommand(s, { type: 'reverse', consistId: c.id });
+  moveTo(s, c, site, distance);
+}
+
 function work(s: GameState, consistId: string) {
   applyCommand(s, { type: 'cargo', consistId });
   const c = s.consists.find((c) => c.id === consistId)!;
@@ -140,14 +153,41 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     expect(s.vehicles['wagen-04'].cargo).toBe('Schnittholz');
     const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
     expect(cargoReason(s, logs)).toContain('Rundholzgleis');
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    moveTo(s, c, 'sawLead', 30);
-    applyCommand(s, { type: 'switch', switchId: 'W19' });
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    moveTo(s, c, 'sawLogs');
+    switchTrack(s, c, 'sawLogs');
     work(s, c.id);
     expect(s.vehicles['wagen-05'].load).toBe(0);
     expect(timber.amount + timber.consumed - before).toBeCloseTo(load, 6);
+  });
+
+  it('entlädt Rundholz am Rundholzgleis, während die Lok am Schnittholzgleis Wagen abholt', () => {
+    const { s, c } = deliver('saw', [
+      ['smlru', false, 'Schnittholz'],
+      ['hh', false, 'Rundholz'],
+      ['smlru', true, 'Schnittholz'],
+    ]);
+    work(s, c.id);
+    applyCommand(s, { type: 'split', consistId: c.id, after: 1 });
+    const loco = s.consists.at(-1)!;
+    switchTrack(s, loco, 'sawLogs');
+    applyCommand(s, { type: 'cargo', consistId: loco.id });
+    applyCommand(s, { type: 'split', consistId: loco.id, after: 1 });
+    const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
+    expect(logs.phase).toBe('working');
+    const shunter = s.consists.at(-1)!;
+    switchTrack(
+      s,
+      shunter,
+      'saw',
+      locate(s.network, c.path, c.head).distance -
+        consistLength(s, c) -
+        COUPLER_GAP,
+    );
+    applyCommand(s, { type: 'couple', consistId: shunter.id });
+    expect(shunter.vehicleIds).toContain('wagen-04');
+    expect(logs.phase).toBe('working');
+    expect(logs.remaining).toBeGreaterThan(0);
+    for (let i = 0; i < 60000 && logs.phase === 'working'; i++) tick(s);
+    expect(s.vehicles['wagen-05'].load).toBe(0);
   });
 
   it('baut jede Bauart des Katalogs als kuppelbares Fahrzeug', () => {

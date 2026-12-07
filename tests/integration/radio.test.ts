@@ -76,7 +76,7 @@ describe('Funkmeldungen', () => {
     expect(radioEvents(s)).toHaveLength(2);
     expect(s.events.at(-1)).toMatchObject({
       message: '2 Wagen entladen, sind leer und frei.',
-      radio: { role: 'industry', from: 'Sägewerk' },
+      radio: { role: 'industry', from: 'Sägewerk · Schnittholzgleis' },
     });
   });
 

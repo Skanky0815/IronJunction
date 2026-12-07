@@ -11,10 +11,11 @@ export function trainOnShuntingTrack(s: GameState, c: Consist, legs: Leg[]) {
 export function powered(s: GameState, c: Consist) {
   return c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive');
 }
-export function stopped(s: GameState, c: Consist) {
+export function stopped(s: GameState, c: Consist, duringCargo = false) {
   if (c.offstage)
     throw Error('Dieser Verband steht außerhalb der Betriebsstelle.');
-  if (cargoBusy(s, c)) throw Error('Ladearbeiten zuerst abschließen.');
+  if (!duringCargo && cargoBusy(s, c))
+    throw Error('Ladearbeiten zuerst abschließen.');
   if (c.service) throw Error('Versorgung oder Reparatur zuerst abschließen.');
   if (c.speed !== 0 || c.target !== null)
     throw Error('Verband zuerst anhalten.');
