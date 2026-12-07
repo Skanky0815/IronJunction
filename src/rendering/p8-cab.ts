@@ -53,9 +53,6 @@ export function p8Cab() {
     ),
     roofVent(),
     ...p8Component([p8Part('cab-access', access())], entrancePoint),
-    ...p8Component([p8Part('cab-controls', controls())], (p) =>
-      point(p.x - P8.cabShortening, p.y, p.z),
-    ),
   ];
 }
 function cabParts() {
@@ -67,6 +64,7 @@ function cabParts() {
           'g81:cab-front',
           'g81:cab-floor',
           'g81:fall-plate',
+          'g81:cab-interior',
         ].includes(p.id),
     )
     .map((p) => ({
@@ -111,15 +109,4 @@ function access() {
     box(-2.035, s * 1.26 - 0.035, 1.48, 0.55, 0.07, 1.18, P8.green),
   ]);
 }
-function controls() {
-  return [
-    tube(point(-0.59, 0.54, 2.4), point(-0.59, 0.54, 2.72), 0.04, P8.brass),
-    tube(point(-0.62, -0.44, 2.61), point(-0.62, -0.44, 2.83), 0.11, P8.black),
-    box(-0.6, -0.35, 1.65, 0.07, 0.7, 0.39, P8.darkRed),
-    ...[-1, 1].map((s) =>
-      box(-1.56, s * 0.93 - 0.12, 1.94, 0.34, 0.24, 0.07, P8.black),
-    ),
-  ];
-}
-
 const entrancePoint = (p: ReturnType<typeof point>) => point(p.x, p.y, p.z);

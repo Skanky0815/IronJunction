@@ -16,7 +16,6 @@ export function p8Equipment() {
     p8Part('handrail-supports', supports()),
     p8Part('valves-whistle', valves()),
     p8Part('cab-roof-rivets', roofRivets()),
-    p8Part('boiler-plates', plaques()),
   ];
 }
 function apron() {
@@ -129,26 +128,14 @@ function pipes() {
   ]);
 }
 function sandPipe(x: number, s: number) {
+  const drop = (P8.axles[1] + P8.radius + P8.axles[2] - P8.radius) / 2,
+    y = s * 0.87;
   return [
-    tube(
-      point(x, s * 0.34, 3.6),
-      point(x + 0.12, s * 0.87, 2.65),
-      0.022,
-      P8.green,
-    ),
-    tube(
-      point(x + 0.12, s * 0.87, 2.65),
-      point(x + 0.3, s * 0.87, 1.84),
-      0.022,
-      P8.green,
-    ),
-    tube(
-      point(x + 0.3, s * 0.87, 1.84),
-      point(x + 0.47, s * 0.72, 0.55),
-      0.019,
-      P8.green,
-    ),
-  ];
+    [point(x, s * 0.34, 3.6), point(x + 0.12, y, 2.65)],
+    [point(x + 0.12, y, 2.65), point(drop, y, 1.84)],
+    [point(drop, y, 1.84), point(drop, y, 0.4)],
+    [point(drop, y, 0.4), point(drop + 0.1, s * 0.74, 0.2)],
+  ].map(([a, b]) => tube(a, b, 0.021, P8.green));
 }
 function supports() {
   return [-1, 1].flatMap((s) =>
@@ -178,14 +165,6 @@ function roofRivets() {
     ),
   );
 }
-function plaques() {
-  return [-1, 1].flatMap((s) => [
-    box(7.03, s * 0.815 - 0.008, 2.79, 0.54, 0.016, 0.23, P8.brass),
-    box(7.055, s * 0.83 - 0.008, 2.812, 0.49, 0.016, 0.185, P8.black),
-    box(-1.28, s * 1.31 - 0.008, 1.95, 0.35, 0.016, 0.13, P8.black),
-  ]);
-}
-
 function redTank() {
   return [
     tube(point(0.05, 1.04, 1.43), point(0.75, 1.04, 1.43), 0.18, P8.red),

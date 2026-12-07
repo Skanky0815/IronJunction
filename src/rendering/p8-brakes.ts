@@ -11,7 +11,6 @@ function brakeSide(s: number) {
   const rear = P8.axles[0] + P8.radius + 0.12;
   const front = P8.axles[1] - P8.radius - 0.12;
   return [
-    ...brakeWeb(y),
     ...brakeShoe(P8.axles[0], 1, y),
     ...brakeShoe(P8.axles[1], -1, y),
     ...[rear, front].flatMap((x) => [
@@ -45,42 +44,19 @@ function brakeShoe(axle: number, direction: number, y: number) {
       at(b, P8.radius + 0.13, y - 0.09),
       at(a, P8.radius + 0.13, y - 0.09),
     ];
-    return extrude(face, 0.18);
+    return extrude(face, 0.18, P8.red);
   }).flat();
 }
 
-function brakeWeb(y: number) {
-  const radius = P8.radius + 0.13;
-  const edge = (axle: number, direction: number, angle: number) =>
-    point(
-      axle + direction * radius * Math.cos(angle),
-      y - 0.06,
-      P8.radius + radius * Math.sin(angle),
-    );
-  return Array.from({ length: 12 }, (_, i) => {
-    const a = -0.6 + i * 0.1,
-      b = a + 0.1;
-    return extrude(
-      [
-        edge(P8.axles[0], 1, a),
-        edge(P8.axles[1], -1, a),
-        edge(P8.axles[1], -1, b),
-        edge(P8.axles[0], 1, b),
-      ],
-      0.12,
-    );
-  }).flat();
-}
-
-function extrude(face: Vec3[], thickness: number) {
+function extrude(face: Vec3[], thickness: number, color: number) {
   const back = face.map((p) => ({ ...p, y: p.y + thickness }));
   return [
-    surface(face, P8.red),
-    surface([...back].reverse(), P8.red),
+    surface(face, color),
+    surface([...back].reverse(), color),
     ...face.map((p, j) =>
       surface(
         [p, face[(j + 1) % face.length], back[(j + 1) % face.length], back[j]],
-        P8.red,
+        color,
       ),
     ),
   ];

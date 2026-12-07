@@ -54,17 +54,21 @@ function p8FrameSection1() {
 }
 function engineFrame() {
   return [
-    box(
-      P8.cabFront,
-      -1.33,
-      P8.deckZ - 0.04,
-      8.1 - P8.cabFront,
-      2.66,
-      0.11,
-      P8.black,
+    blackTop(
+      box(
+        P8.cabFront,
+        -1.33,
+        P8.deckZ - 0.04,
+        8.1 - P8.cabFront,
+        2.66,
+        0.11,
+        P8.red,
+      ),
     ),
     box(-2.06, -1.3, 1.35, 1.85, 2.6, 0.055, P8.red),
-    box(8.05, -1.25, 1.16, 0.52 + P8.frontExtension, 2.5, 0.045, P8.black),
+    blackTop(
+      box(8.05, -1.25, 1.16, 0.52 + P8.frontExtension, 2.5, 0.045, P8.red),
+    ),
   ];
 }
 function endBeam(end: number) {
@@ -93,3 +97,8 @@ function endBeam(end: number) {
     ]),
   ];
 }
+
+const blackTop = (shape: ReturnType<typeof box>) => ({
+  ...shape,
+  faceStyles: { zMax: { color: P8.black } },
+});
