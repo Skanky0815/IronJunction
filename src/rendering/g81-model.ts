@@ -12,6 +12,8 @@ import { g81Cab } from './g81-cab';
 import { g81Tender } from './g81-tender';
 import { g81Details } from './g81-details';
 import { g81MotionGear } from './g81-motion-gear';
+
+export const G81_CAB_REAR = -2.45;
 export type G81Variant =
   'model' | 'side' | 'front' | 'rear' | 'engine' | 'tender' | 'chassis';
 export function g81Parts(
@@ -28,7 +30,7 @@ export function g81Parts(
       ? []
       : [
           ...g81Boiler(motion.sand),
-          ...g81Cab(),
+          ...g81Cab(G81_CAB_REAR, false),
           ...g81Tender(),
           ...g81Details(),
         ]),

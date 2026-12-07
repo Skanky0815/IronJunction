@@ -4,45 +4,71 @@ import { box, surface } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 import { archedCabFront, CAB_GLASS_ALPHA } from './p8-cab-front';
 import { tenderFallPlate } from './tender-fall-plate';
+import { CAB_FLOOR, fireboxBackhead, paintedInside } from './cab-interior';
 const cabBottom = G81.cabFloorZ;
 const roofRear = -3.05;
-export function g81Cab() {
+const fallPlate = () =>
+  g81Part(
+    'fall-plate',
+    tenderFallPlate({
+      hinge: -2.24,
+      tip: -2.78,
+      hingeZ: G81.cabFloorZ,
+      tipZ: 1.27,
+      half: 0.6,
+    }),
+  );
+const backhead = () =>
+  g81Part('cab-interior', [
+    fireboxBackhead({
+      x: -0.255,
+      half: 0.8,
+      bottom: G81.cabFloorZ,
+      shoulder: G81.boilerZ,
+      top: G81.boilerZ + 0.7,
+    }),
+  ]);
+export function g81Cab(rear = -2.3, withBackhead = true) {
   return [
     g81Part('cab-floor', [
-      box(-2.3, -1.3, G81.cabFloorZ - 0.035, 2.12, 2.6, 0.035, G81.black),
+      box(
+        rear,
+        -1.3,
+        G81.cabFloorZ - 0.035,
+        -0.18 - rear,
+        2.6,
+        0.035,
+        CAB_FLOOR,
+        'platformWood',
+      ),
     ]),
-    g81Part(
-      'fall-plate',
-      tenderFallPlate({
-        hinge: -2.24,
-        tip: -2.78,
-        hingeZ: G81.cabFloorZ,
-        tipZ: 1.27,
-        half: 0.6,
-      }),
-    ),
-    ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s))),
+    fallPlate(),
+    ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s, rear))),
     g81Part('cab-front', frontWall()),
     g81Part('cab-roof', roof()),
-    g81Part('cab-lining', g81CabLining()),
-    g81Part('cab-interior', [
-      box(-0.4, -0.6, G81.cabFloorZ, 0.3, 1.2, 2.59 - G81.cabFloorZ, G81.black),
-    ]),
-    g81Part('cab-rear', [box(-2.3, -1.3, 3.34, 0.07, 2.6, 0.18, G81.green)]),
+    g81Part('cab-lining', g81CabLining(undefined, rear + 0.1)),
+    ...(withBackhead ? [backhead()] : []),
+    g81Part('cab-rear', [box(rear, -1.3, 3.34, 0.07, 2.6, 0.18, G81.green)]),
   ];
 }
-function sideWall(side: number) {
-  const y = side * 1.265 - 0.035;
+function sideWall(side: number, rear: number) {
+  const y = side * 1.265 - 0.035,
+    long = -0.18 - rear;
   return [
-    box(-2.3, y, cabBottom, 2.12, 0.07, 2.5 - cabBottom, G81.green),
-    box(-2.3, y, 3.27, 2.12, 0.07, 0.25, G81.green),
-    box(-2.3, y, 2.5, 0.56, 0.07, 0.77, G81.green),
-    box(-1.11, y, 2.5, 0.1, 0.07, 0.77, G81.green),
-    box(-0.38, y, 2.5, 0.2, 0.07, 0.77, G81.green),
+    ...paintedInside(
+      [
+        box(rear, y, cabBottom, long, 0.07, 2.5 - cabBottom, G81.green),
+        box(rear, y, 3.27, long, 0.07, 0.25, G81.green),
+        box(rear, y, 2.5, -1.74 - rear, 0.07, 0.77, G81.green),
+        box(-1.11, y, 2.5, 0.1, 0.07, 0.77, G81.green),
+        box(-0.38, y, 2.5, 0.2, 0.07, 0.77, G81.green),
+      ],
+      side > 0 ? 'yMin' : 'yMax',
+    ),
     ...windowTrim(-1.74, y, 0.63, true),
     ...windowTrim(-1.01, y, 0.63, false),
     ...[G81_CAB_LINING_LOW - 0.045, 2.42].map((z) =>
-      box(-2.27, y - 0.01, z, 2.07, 0.09, 0.035, G81.greenLight),
+      box(rear + 0.03, y - 0.01, z, long - 0.05, 0.09, 0.035, G81.greenLight),
     ),
   ];
 }

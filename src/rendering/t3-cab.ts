@@ -5,25 +5,13 @@ import { t3CabArches } from './t3-cab-arches';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T3, T3_CAB as CAB, t3Part } from './t3-spec';
+import { fireboxBackhead, paintedInside } from './cab-interior';
 
 export function t3Cab() {
   return [
     ...[-1, 1].map((side) => t3Part(`cab-side:${side}`, cabSide(side))),
     ...t3CabEnds(),
-    t3Part('cab-interior', [
-      box(
-        CAB.rear + 0.07,
-        -1.14,
-        CAB.floorZ - 0.07,
-        CAB.front - CAB.rear - 0.11,
-        2.28,
-        0.07,
-        0x4c4231,
-      ),
-      box(-2.03, -0.57, 1.43, 0.25, 1.14, 1.18, T3.black),
-      box(-1.83, -0.39, 2.61, 0.02, 0.78, 0.66, 0x30372e),
-      tube(point(-2.15, -0.24, 2.1), point(-2.15, -0.24, 2.7), 0.035, T3.brass),
-    ]),
+    cabInterior(),
     t3Part('cab-roof', roof(CAB.rear - 0.19, -1.61, 1.39, 3.44, 0.26)),
     t3Part(
       'roof-vent-roof',
@@ -38,12 +26,7 @@ export function t3Cab() {
 function cabSide(side: number) {
   const y = side * 1.235;
   return [
-    box(CAB.rear, y - 0.035, 1.38, CAB.front - CAB.rear, 0.07, 0.9, T3.green),
-    ...[
-      [CAB.rear, CAB.doorRear - CAB.rear],
-      [CAB.doorFront, CAB.front - CAB.doorFront],
-    ].map(([x, w]) => box(x, y - 0.035, 2.28, w, 0.07, 1.05, T3.green)),
-    box(CAB.rear, y - 0.035, 3.23, CAB.front - CAB.rear, 0.07, 0.2, T3.green),
+    ...paintedInside(sideWallBoxes(y), side > 0 ? 'yMin' : 'yMax'),
     box(CAB.doorRear - 0.05, y - 0.065, 2.23, 0.88, 0.13, 0.055, T3.brass),
     ...t3CabArches(y),
     ...Array.from({ length: 9 }, (_, i) =>
@@ -54,5 +37,38 @@ function cabSide(side: number) {
         T3.greenLight,
       ),
     ),
+  ];
+}
+
+function cabInterior() {
+  return t3Part('cab-interior', [
+    box(
+      CAB.rear + 0.07,
+      -1.14,
+      CAB.floorZ - 0.07,
+      CAB.front - CAB.rear - 0.11,
+      2.28,
+      0.07,
+      0x4c4231,
+    ),
+    fireboxBackhead({
+      x: CAB.front - 0.005,
+      half: 0.6,
+      bottom: CAB.floorZ,
+      shoulder: T3.boilerZ,
+      top: T3.boilerZ + 0.5,
+    }),
+    tube(point(-2.15, -0.24, 2.1), point(-2.15, -0.24, 2.7), 0.035, T3.brass),
+  ]);
+}
+function sideWallBoxes(y: number) {
+  const length = CAB.front - CAB.rear;
+  return [
+    box(CAB.rear, y - 0.035, 1.38, length, 0.07, 0.9, T3.green),
+    ...[
+      [CAB.rear, CAB.doorRear - CAB.rear],
+      [CAB.doorFront, CAB.front - CAB.doorFront],
+    ].map(([x, w]) => box(x, y - 0.035, 2.28, w, 0.07, 1.05, T3.green)),
+    box(CAB.rear, y - 0.035, 3.23, length, 0.07, 0.2, T3.green),
   ];
 }

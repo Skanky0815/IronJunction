@@ -11,8 +11,10 @@ export function g81TenderLining() {
   ]);
 }
 export const G81_CAB_LINING_LOW = G81.cabFloorZ + 0.07;
-export function g81CabLining(low = G81_CAB_LINING_LOW) {
-  return [-1, 1].flatMap((side) => panel(-2.2, -0.29, side * 1.319, low, 2.37));
+export function g81CabLining(low = G81_CAB_LINING_LOW, start = -2.2) {
+  return [-1, 1].flatMap((side) =>
+    panel(start, -0.29, side * 1.319, low, 2.37),
+  );
 }
 function panel(a: number, b: number, y: number, lo: number, hi: number) {
   return [0, 0.035].flatMap((d) =>

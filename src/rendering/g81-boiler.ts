@@ -9,7 +9,7 @@ export function g81Boiler(sand = 0) {
     boilerBody(),
     g81Part('firebox-underbody', g81FireboxUnderbody(), 'engine', point(-0.25)),
     g81Part('cab-right-tank', g81RightTank()),
-    g81Part('firebox', [box(-0.6, -0.68, 1.68, 1.5, 1.36, 0.65, G81.green)]),
+    g81Part('firebox', [box(-0.95, -0.68, 1.68, 1.85, 1.36, 0.65, G81.green)]),
     g81Part('smokebox', [
       tube(
         point(6.74, 0, G81.boilerZ),
@@ -117,7 +117,7 @@ function boilerPipes() {
 function boilerBody() {
   return g81Part('boiler', [
     tube(
-      point(-0.45, 0, G81.boilerZ),
+      point(-0.8, 0, G81.boilerZ),
       point(6.75, 0, G81.boilerZ),
       G81.boilerRadius,
       G81.green,

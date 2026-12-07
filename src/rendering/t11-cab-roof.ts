@@ -2,6 +2,7 @@ import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { t11OvalWindow } from './t11-oval-window';
 import { T11, t11Part } from './t11-spec';
+import { paintedInside } from './cab-interior';
 import { ovalSunshade } from './cab-sunshade';
 
 export function t11CabRoof(
@@ -31,14 +32,21 @@ export function t11CabRoof(
 }
 const T11_WINDOW_Z = 3.055;
 const BAND = T11_WINDOW_Z - 0.45;
+function endWall(x: number) {
+  return [
+    box(x, -1.23, T11.cabFloorZ, 0.07, 2.46, BAND - T11.cabFloorZ, T11.green),
+    box(x, -1.23, BAND + 0.9, 0.07, 2.46, 3.65 - BAND - 0.9, T11.green),
+    box(x, -0.39, BAND, 0.07, 0.78, 0.9, T11.green),
+    ...[-1, 1].map((s) =>
+      box(x, s * 1.17 - 0.06, BAND, 0.07, 0.12, 0.9, T11.green),
+    ),
+  ];
+}
 export function t11CabEnds() {
   return [T11.cabRear, T11.cabFront].map((x, i) =>
     t11Part(`cab-wall:${i}`, [
-      box(x, -1.23, T11.cabFloorZ, 0.07, 2.46, BAND - T11.cabFloorZ, T11.green),
-      box(x, -1.23, BAND + 0.9, 0.07, 2.46, 3.65 - BAND - 0.9, T11.green),
-      box(x, -0.39, BAND, 0.07, 0.78, 0.9, T11.green),
+      ...paintedInside(endWall(x), i === 0 ? 'xMax' : 'xMin'),
       ...[-1, 1].flatMap((s) => [
-        box(x, s * 1.17 - 0.06, BAND, 0.07, 0.12, 0.9, T11.green),
         ...t11OvalWindow(x + 0.035, s * 0.75, T11_WINDOW_Z),
         ...(i === 1
           ? ovalSunshade(x + 0.075, s * 0.75, T11_WINDOW_Z, T11.green)

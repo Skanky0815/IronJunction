@@ -1,6 +1,7 @@
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { P8 } from './p8-spec';
+import { paintedInside } from './cab-interior';
 
 export const CAB_GLASS_ALPHA = 0.18;
 
@@ -20,13 +21,18 @@ export function archedCabFront(style: CabFrontStyle) {
   const f = frame(style),
     { green, bottom } = style;
   return [
-    box(-0.25, -1.3, bottom, 0.07, 2.6, 2.5 - bottom, green),
-    box(-0.25, -1.3, 3.27, 0.07, 2.6, 0.25, green),
-    box(-0.25, -f.inner, 2.5, 0.07, f.inner * 2, 0.77, green),
-    ...[-1, 1].flatMap((s) => [
-      box(-0.25, s > 0 ? 1.12 : -1.3, 2.5, 0.07, 0.18, 0.77, green),
-      ...window(f, style, s * f.center),
-    ]),
+    ...paintedInside(
+      [
+        box(-0.25, -1.3, bottom, 0.07, 2.6, 2.5 - bottom, green),
+        box(-0.25, -1.3, 3.27, 0.07, 2.6, 0.25, green),
+        box(-0.25, -f.inner, 2.5, 0.07, f.inner * 2, 0.77, green),
+        ...[-1, 1].map((s) =>
+          box(-0.25, s > 0 ? 1.12 : -1.3, 2.5, 0.07, 0.18, 0.77, green),
+        ),
+      ],
+      'xMin',
+    ),
+    ...[-1, 1].flatMap((s) => window(f, style, s * f.center)),
   ];
 }
 

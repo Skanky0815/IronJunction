@@ -3,25 +3,33 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { t3OvalWindow } from './t3-oval-window';
 import { T3, t3Part } from './t3-spec';
+import { paintedInside } from './cab-interior';
 import { ovalSunshade } from './cab-sunshade';
 
 export function t3CabEnds() {
   return [T3.frameRear, -1.8].map((x, i) =>
     t3Part(`cab-wall:${i}`, [
-      box(x, -1.23, 1.39, 0.07, 2.46, 1.07, T3.green),
-      box(x, -1.23, 3.36, 0.07, 2.46, 0.08, T3.green),
+      ...paintedInside(wallBoxes(x, i === 0), i === 0 ? 'xMax' : 'xMin'),
       ...[-1, 1].flatMap((side) => [
-        box(x, side * 1.17 - 0.06, 2.46, 0.07, 0.12, 0.9, T3.green),
         ...t3OvalWindow(x + 0.035, side * 0.75, 2.91),
         ...(i === 1
           ? ovalSunshade(x + 0.075, side * 0.75, 2.91, T3.green)
           : []),
       ]),
-      ...center(x, i === 0),
       ...t3CabGables(x),
       ...(i === 0 ? rearDetails(x) : []),
     ]),
   );
+}
+function wallBoxes(x: number, rear: boolean) {
+  return [
+    box(x, -1.23, 1.39, 0.07, 2.46, 1.07, T3.green),
+    box(x, -1.23, 3.36, 0.07, 2.46, 0.08, T3.green),
+    ...[-1, 1].map((side) =>
+      box(x, side * 1.17 - 0.06, 2.46, 0.07, 0.12, 0.9, T3.green),
+    ),
+    ...center(x, rear),
+  ];
 }
 function center(x: number, rear: boolean) {
   if (!rear) return [box(x, -0.39, 2.46, 0.07, 0.78, 0.9, T3.green)];

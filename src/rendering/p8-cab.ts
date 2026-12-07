@@ -6,6 +6,7 @@ import { p8Component } from './p8-components';
 import { p8CabFront } from './p8-cab-front';
 import { P8, p8Part } from './p8-spec';
 import { tenderFallPlate } from './tender-fall-plate';
+import { CAB_FLOOR } from './cab-interior';
 function cabPoint(p: ReturnType<typeof point>) {
   const x =
     p.x >= -1.74
@@ -41,7 +42,8 @@ export function p8Cab() {
         P8.cabFront - P8.cabRear + 0.02,
         2.6,
         0.04,
-        P8.black,
+        CAB_FLOOR,
+        'platformWood',
       ),
     ]),
     fallPlate(),

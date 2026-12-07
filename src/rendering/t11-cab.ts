@@ -4,6 +4,7 @@ import { t11CabDoor } from './t11-cab-door';
 import { t11CabEnds, t11CabRoof } from './t11-cab-roof';
 import { T11, t11Part } from './t11-spec';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
+import { fireboxBackhead, paintedInside } from './cab-interior';
 
 export function t11Cab() {
   return [
@@ -17,7 +18,13 @@ export function t11Cab() {
     ),
     ...cabVentilator(),
     t11Part('cab-interior', [
-      box(T11.cabFront - 0.26, -0.6, T11.cabFloorZ, 0.25, 1.2, 1.13, T11.black),
+      fireboxBackhead({
+        x: T11.cabFront - 0.005,
+        half: 0.65,
+        bottom: T11.cabFloorZ,
+        shoulder: T11.boilerZ,
+        top: T11.boilerZ + 0.6,
+      }),
       tube(
         point(T11.cabFront - 0.5, -0.26, 2.1),
         point(T11.cabFront - 0.5, -0.26, 2.8),
@@ -30,8 +37,11 @@ export function t11Cab() {
 function side(s: number) {
   const y = s * 1.235;
   return [
-    ...sideWallSegments().map(([x, z, w, h]) =>
-      box(x, y - 0.035, z, w, 0.07, h, T11.green),
+    ...paintedInside(
+      sideWallSegments().map(([x, z, w, h]) =>
+        box(x, y - 0.035, z, w, 0.07, h, T11.green),
+      ),
+      s > 0 ? 'yMin' : 'yMax',
     ),
     ...windowTrim(s, y),
     ...entryDetails(s, y),
