@@ -6,6 +6,7 @@ import {
   counterTrainNumber,
 } from './passenger-crossings';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
+import { inServiceHours } from './service-day';
 import type { Consist, GameState, PassengerStop } from '../shared/types';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
@@ -177,6 +178,7 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
+  if (!inServiceHours(s.time)) return;
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
   const reason = precedenceReason(s, 'passenger');

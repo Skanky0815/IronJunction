@@ -114,7 +114,7 @@ export function upkeepRate(s: GameState) {
     .reduce((sum, v) => sum + v.operatingCost, 0);
 }
 
-function settleUpkeep(s: GameState) {
+export function settleUpkeep(s: GameState) {
   const l = s.ledger,
     count = Object.values(s.vehicles).filter(ownVehicle).length;
   book(

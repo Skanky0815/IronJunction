@@ -8,7 +8,7 @@ import type {
 import { occupancy } from '../simulation/track';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
 import { serviceLines, THROUGH_SERVICES } from '../simulation/train-services';
-import { throughWagonIds } from '../simulation/through-fleet';
+import { sameWagons } from '../simulation/through-fleet';
 import { OVERTAKING_TRACKS } from '../simulation/through-routes';
 import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
 import { shape } from './save-shape';
@@ -84,8 +84,8 @@ function invalidTrain(
       s.vehicles[t.locomotiveId],
       serviceLines[service].category,
     ) ||
-    JSON.stringify(c.vehicleIds) !==
-      JSON.stringify([t.locomotiveId, ...throughWagonIds(service)])
+    c.vehicleIds[0] !== t.locomotiveId ||
+    !sameWagons(c.vehicleIds.slice(1), service)
   );
 }
 

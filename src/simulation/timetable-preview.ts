@@ -10,6 +10,7 @@ import type {
 import { serviceExit } from './service-portals';
 import { neighbourOf } from './neighbours';
 import { serviceLines } from './train-services';
+import { inServiceHours } from './service-day';
 
 export type PlannedTrain = {
   service: ServiceId;
@@ -58,7 +59,7 @@ function regularRuns(s: GameState, service: RegularService, until: number) {
   const runs: PlannedTrain[] = [];
   const west = westFirst(t);
   for (let k = 0, due = t.nextDue; due <= until; k++, due += t.interval)
-    if (due > s.time)
+    if (due > s.time && inServiceHours(due))
       runs.push(
         plannedRun(s, service, due, west === (k % 2 === 0) ? 'west' : 'east'),
       );

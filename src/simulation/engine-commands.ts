@@ -16,6 +16,7 @@ import { driveToWaterCrane } from './engine-water-crane';
 import { clearPullOut, startPullOut } from './engine-pull-out';
 import { driveToWorkshop } from './engine-workshop';
 import { setBlockPostMode } from './engine-block-commands';
+import { endServiceDay } from './day-end';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
@@ -163,6 +164,7 @@ function createGlobalHandlers(): GlobalHandlers {
     releasePreparedRoute,
     shuntPermit: setShuntPermit,
     pause: togglePause,
+    endDay: endServiceDay,
     speed: setSimulationSpeed,
     requestLinePermission: requestLine,
     blockPostMode: setBlockPostMode,

@@ -2,6 +2,7 @@ import type { GameState, PassengerTraffic, Vehicle } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 import { variantHash } from './vehicle-variants';
+import { dailySeed } from './service-day';
 
 export const PASSENGER_BAGGAGE = 'gepaeckwagen-1';
 export const BAGGAGE_CARGO = 'Gepäck';
@@ -27,7 +28,11 @@ export function baggageWagon(): Vehicle {
 export function exchangeBaggage(s: GameState, p: PassengerTraffic) {
   const c = s.consists.find((c) => c.id === p.consistId)!;
   const wagon = s.vehicles[c.vehicleIds[1]];
-  const h = variantHash(`baggage-${p.visit}-${p.direction}`, s.seed, 'baggage');
+  const h = variantHash(
+    `baggage-${p.visit}-${p.direction}`,
+    dailySeed(s.seed, s.time),
+    'baggage',
+  );
   const unloaded = Math.min(wagon.load, 1 + Math.round(h * 2));
   const loaded = Math.min(
     wagon.capacity - (wagon.load - unloaded),

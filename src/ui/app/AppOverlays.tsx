@@ -9,6 +9,7 @@ import { CashbookDialog } from '../ledger/CashbookDialog';
 import { TransfersDialog } from '../transfers/TransfersDialog';
 import { RadioLog } from '../radio/RadioLog';
 import { usePauseGuard } from './pause-guard';
+import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -31,6 +32,7 @@ function Toasts({ toast, error }: { toast: string; error: string }) {
 export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   const { panels } = ctx.ui;
   usePauseGuard(ctx);
+  useDayEndPrompt(ctx);
   return (
     <>
       {panels.logOpen && <RadioLog ctx={ctx} />}
@@ -40,6 +42,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <ServiceDialogs ctx={ctx} />
       <CashbookDialog ctx={ctx} />
       <TransfersDialog ctx={ctx} />
+      <DayEndDialog ctx={ctx} />
       {panels.industryDialog && (
         <IndustryDialog
           state={ctx.state}

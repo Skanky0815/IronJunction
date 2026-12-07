@@ -1,4 +1,6 @@
 import { Section } from './Figure';
+import { NIGHT_FEE } from '../../simulation/prices';
+import { mark } from '../ledger/format';
 
 export function TimetableSection() {
   return (
@@ -25,6 +27,34 @@ export function TimetableSection() {
         <li>
           Je Leistung wählst du die Lok aus den freigegebenen Bauarten; ein
           Wechsel ist möglich, solange der Zug außerhalb wartet.
+        </li>
+      </ul>
+    </Section>
+  );
+}
+
+export function DayEndSection() {
+  return (
+    <Section title="Dienstende">
+      <ul>
+        <li>
+          Der Betriebstag geht von 08:00 bis 21:00 Uhr; nachts beginnen keine
+          planmäßigen Fahrten. Um 21:00 Uhr fragt die Meldung <b>Dienstende</b>,
+          ob du den Tag beendest. Mit <b>Weiterspielen</b> bleibt der Knopf{' '}
+          <b>Dienst beenden</b> neben der Uhr, bis du den Tag abschließt.
+        </li>
+        <li>
+          Beenden geht erst, wenn kein Zug mehr auf der Strecke oder in der
+          Einfahrt ist; die Meldung nennt, auf welche Züge du noch wartest.
+          Danach beginnt der nächste Tag um 08:00 Uhr mit dem gewohnten
+          Fahrplan.
+        </li>
+        <li>
+          Abgestellte Fahrzeuge, Lokstandorte, Weichen und Ladungen bleiben.
+          Fahraufträge, Rangieraufträge, Fahrstraßen, Streckenblöcke und offene
+          Zugmeldungen werden aufgelöst. Die Betriebe arbeiten über Nacht in
+          ihren Arbeitszeiten weiter, soweit Lager und Rohstoffe reichen. Je
+          eigener Lok kostet die Nacht {mark(NIGHT_FEE, 0)} Pauschale.
         </li>
       </ul>
     </Section>

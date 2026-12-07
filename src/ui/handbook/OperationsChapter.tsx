@@ -4,6 +4,7 @@ import { TrackAreasSection } from './TrackAreasSection';
 import { CatalogSection, GoodsSection } from './OperationsGoods';
 import { MapSection, SaveSection, StationSection } from './OperationsStation';
 import {
+  DayEndSection,
   PassengerSection,
   TimetableSection,
   TransferSection,
@@ -17,6 +18,7 @@ export function OperationsChapter() {
       <TrackAreasSection />
       <RadioSection />
       <TimetableSection />
+      <DayEndSection />
       <TransferSection />
       <PassengerSection />
       <GoodsSection />

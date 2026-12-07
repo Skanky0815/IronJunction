@@ -59,3 +59,28 @@
     bottom: 90px;
   }
 }
+.app-dialog.day-end-dialog {
+  height: auto;
+  width: 520px;
+}
+.day-end-dialog p {
+  margin: 0 0 14px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+.day-end-waiting {
+  color: var(--rust-700);
+}
+.day-end-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.day-end-actions .secondary {
+  padding: 7px 14px;
+}
+.day-end-actions .primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -2,6 +2,7 @@ import type { GameState, ThroughServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
 import { createWorld } from './world';
+import { DAY, dayOf } from './service-day';
 
 const HOUR = 3600;
 
@@ -15,13 +16,14 @@ export const FIXED_TIMETABLE = {
 const THROUGH: ThroughServiceId[] = ['express', 'goods', 'special'];
 
 export function startTimetable(s: GameState) {
+  const day = dayOf(s.time) * DAY;
   const p = FIXED_TIMETABLE.passenger;
   configurePassenger(s, true, p.interval);
-  s.passenger!.nextDue = p.first;
+  s.passenger!.nextDue = day + p.first;
   for (const service of THROUGH) {
     const plan = FIXED_TIMETABLE[service];
     configureThrough(s, service, true, plan.interval);
-    if (plan.first !== null) s[service]!.nextDue = plan.first;
+    if (plan.first !== null) s[service]!.nextDue = day + plan.first;
   }
 }
 

@@ -1,5 +1,6 @@
 import { finishedWagon } from './finished-vehicles';
-import { standardVariant } from './vehicle-variants';
+import { standardVariant, variantHash } from './vehicle-variants';
+import { dayOf } from './service-day';
 import type { ThroughServiceId, Vehicle } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
@@ -82,6 +83,28 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
 export function throughWagonIds(service: ThroughServiceId) {
   const t = throughTrains[service];
   return t.cars.map((_, i) => `${t.prefix}-${i + 1}`);
+}
+
+export function throughOrder(
+  service: ThroughServiceId,
+  seed: number,
+  time: number,
+) {
+  const [lead, ...rest] = throughWagonIds(service);
+  const day = dayOf(time);
+  if (service !== 'goods' || day === 0) return [lead, ...rest];
+  const roll = (id: string) => variantHash(`dg-${day}-${id}`, seed, 'reihung');
+  return [lead, ...rest.sort((a, b) => roll(a) - roll(b))];
+}
+
+export function sameWagons(ids: string[], service: ThroughServiceId) {
+  const expected = throughWagonIds(service);
+  if (service !== 'goods')
+    return JSON.stringify(ids) === JSON.stringify(expected);
+  return (
+    ids[0] === expected[0] &&
+    JSON.stringify([...ids].sort()) === JSON.stringify([...expected].sort())
+  );
 }
 
 function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {

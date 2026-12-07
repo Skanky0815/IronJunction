@@ -33,6 +33,7 @@ export type Command =
     }
   | { type: 'speed'; speed: number }
   | { type: 'pause' }
+  | { type: 'endDay' }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
   | { type: 'blockPostMode'; postId: string; automatic: boolean }
   | {

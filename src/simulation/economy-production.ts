@@ -11,7 +11,7 @@ function storeOf(state: IndustryState, commodity: string) {
   return state.stores.find((x) => x.commodity === commodity)!;
 }
 
-function blocked(
+export function blocked(
   state: IndustryState,
   recipe: RecipeConfig,
 ): ProductionStatus | null {
@@ -31,7 +31,7 @@ function blocked(
   return full ? 'full' : null;
 }
 
-function startBatch(
+export function startBatch(
   state: IndustryState,
   recipe: RecipeConfig,
   r: RecipeState,
@@ -46,7 +46,7 @@ function startBatch(
   r.status = 'active';
 }
 
-function finishBatch(
+export function finishBatch(
   state: IndustryState,
   recipe: RecipeConfig,
   r: RecipeState,

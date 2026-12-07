@@ -32,7 +32,7 @@ import {
   trafficWait,
   TRAFFIC_TURNAROUND,
 } from './traffic';
-import { throughFleet, throughWagonIds } from './through-fleet';
+import { throughFleet, throughWagonIds, throughOrder } from './through-fleet';
 import { offstageAt, travelOf } from './portals';
 import { serviceEntry } from './service-portals';
 import {
@@ -47,6 +47,7 @@ import {
 import { itinerary, moveConflict } from './station-conflicts';
 import { decideSiding, overtakeAwaited, overtaker } from './overtaking';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
+import { inServiceHours } from './service-day';
 
 export const throughLabels: Record<ThroughPhase, string> = {
   scheduled: 'Wartet auf die nächste Fahrt',
@@ -189,7 +190,7 @@ function announce(run: Run, c: Consist) {
 function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   admitted(s, service);
-  c.vehicleIds = [t.locomotiveId, ...throughWagonIds(service)];
+  c.vehicleIds = [t.locomotiveId, ...throughOrder(service, s.seed, s.time)];
   replenish(s.vehicles[t.locomotiveId]);
   for (const id of c.vehicleIds)
     s.vehicles[id].destination = throughDestination(s, service, t);
@@ -203,6 +204,7 @@ function beginVisit(run: Run, c: Consist) {
 
 function startVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
+  if (!inServiceHours(s.time)) return;
   if (service === 'special' && t.enabled && s.time >= specialAnnounceAt(t))
     announce(run, c);
   if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;

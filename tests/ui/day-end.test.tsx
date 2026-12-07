@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { renderShell } from './harness';
+import { createGame } from '../../src/simulation/fixed-timetable';
+import { createWorld } from '../../src/simulation/world';
+
+const dialog = () => screen.queryByRole('dialog', { name: 'Dienstende' });
+const headerButton = () =>
+  within(screen.getByRole('banner')).queryByRole('button', {
+    name: 'Dienst beenden',
+  });
+
+function beforeNine(s = createWorld()) {
+  s.time = 21 * 3600 - 1;
+  s.paused = false;
+  return s;
+}
+
+describe('Dienstende', () => {
+  it('meldet um 21 Uhr das Dienstende, lässt weiterspielen und beendet den Tag über den Knopf', () => {
+    const game = renderShell(beforeNine(), null);
+    expect(dialog()).toBeNull();
+    expect(headerButton()).toBeNull();
+    game.run(2);
+    expect(dialog()).not.toBeNull();
+    fireEvent.click(
+      within(dialog()!).getByRole('button', { name: 'Weiterspielen' }),
+    );
+    expect(dialog()).toBeNull();
+    game.run(2);
+    expect(dialog()).toBeNull();
+    fireEvent.click(headerButton()!);
+    fireEvent.click(
+      within(dialog()!).getByRole('button', { name: 'Dienst beenden' }),
+    );
+    expect(game.commands).toContainEqual({ type: 'endDay' });
+    expect(game.latest.state.time).toBe(86400 + 8 * 3600);
+    expect(screen.getByText(/TAG 02/)).toBeTruthy();
+    expect(headerButton()).toBeNull();
+  });
+
+  it('nennt die Züge, auf die noch gewartet wird, und sperrt das Beenden', () => {
+    const s = createGame();
+    s.time = 21 * 3600;
+    s.passenger!.phase = 'arriving';
+    renderShell(s, null);
+    const open = dialog()!;
+    expect(open.textContent).toContain('Warten auf: Personenzug');
+    const end = within(open).getByRole('button', { name: 'Dienst beenden' });
+    expect((end as HTMLButtonElement).disabled).toBe(true);
+  });
+});

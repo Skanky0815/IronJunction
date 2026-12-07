@@ -1,0 +1,118 @@
+import { useEffect, useRef } from 'react';
+import { Moon } from 'lucide-react';
+import type { AppCtx } from './derive';
+import type { GameState } from '../../shared/types';
+import { Dialog } from '../common/Dialog';
+import { mark } from '../ledger/format';
+import { dayEndBlockers, nightFee } from '../../simulation/day-end';
+import {
+  dayOf,
+  inServiceHours,
+  nextServiceStart,
+} from '../../simulation/service-day';
+
+export function useDayEndPrompt(ctx: AppCtx) {
+  const { time } = ctx.state;
+  const night = !inServiceHours(time);
+  const morning = nextServiceStart(time);
+  const prompted = useRef<number | null>(null);
+  const { setDayEnd } = ctx.ui.panels;
+  useEffect(() => {
+    if (!night || prompted.current === morning) return;
+    prompted.current = morning;
+    setDayEnd(true);
+  }, [night, morning, setDayEnd]);
+}
+
+export function DayEndButton({ ctx }: { ctx: AppCtx }) {
+  if (inServiceHours(ctx.state.time)) return null;
+  return (
+    <button
+      className="day-end-button"
+      aria-haspopup="dialog"
+      onClick={() => ctx.ui.panels.setDayEnd(true)}
+    >
+      <Moon size={15} />
+      <span>Dienst beenden</span>
+    </button>
+  );
+}
+
+function DayEndText({ state }: { state: GameState }) {
+  const fee = nightFee(state);
+  const day = dayOf(nextServiceStart(state.time)) + 1;
+  return (
+    <>
+      <p>
+        Um 21:00 Uhr endet der Dienst. Die Nacht wird nicht gespielt: Tag{' '}
+        {String(day).padStart(2, '0')} beginnt um 08:00 Uhr mit dem gewohnten
+        Fahrplan. Abgestellte Fahrzeuge, Weichen und Ladungen bleiben, wie sie
+        sind; Fahraufträge, Fahrstraßen und Streckenblöcke werden aufgelöst.
+      </p>
+      <p>
+        Nachtpauschale: {mark(fee.amount, 0)} für {fee.count}{' '}
+        {fee.count === 1 ? 'eigene Lok' : 'eigene Loks'}.
+      </p>
+    </>
+  );
+}
+
+function Waiting({ trains }: { trains: string[] }) {
+  if (!trains.length) return null;
+  return (
+    <p className="day-end-waiting" role="status">
+      Warten auf: {trains.join(', ')}. Der Dienst endet erst, wenn kein Zug mehr
+      auf der Strecke oder in der Einfahrt ist.
+    </p>
+  );
+}
+
+function Actions({
+  blocked,
+  onClose,
+  onEnd,
+}: {
+  blocked: boolean;
+  onClose: () => void;
+  onEnd: () => void;
+}) {
+  return (
+    <div className="day-end-actions">
+      <button className="secondary" onClick={onClose}>
+        Weiterspielen
+      </button>
+      <button className="primary" disabled={blocked} onClick={onEnd}>
+        <Moon size={15} />
+        Dienst beenden
+      </button>
+    </div>
+  );
+}
+
+export function DayEndDialog({ ctx }: { ctx: AppCtx }) {
+  const { panels } = ctx.ui;
+  if (!panels.dayEnd) return null;
+  const close = () => panels.setDayEnd(false);
+  const trains = dayEndBlockers(ctx.state);
+  const end = () => {
+    ctx.command({ type: 'endDay' });
+    close();
+  };
+  return (
+    <Dialog
+      label="Dienstende"
+      title="Dienstende"
+      size="medium"
+      className="day-end-dialog"
+      onClose={close}
+    >
+      <DayEndText state={ctx.state} />
+      <Waiting trains={trains} />
+      <Actions
+        blocked={trains.length > 0 || inServiceHours(ctx.state.time)}
+        onClose={close}
+        onEnd={end}
+      />
+    </Dialog>
+  );
+}

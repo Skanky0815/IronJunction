@@ -141,8 +141,16 @@ function useRadioPanel() {
 
 function useDialogs() {
   const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
-    [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null);
-  return { industryDialog, setIndustryDialog, serviceDialog, setServiceDialog };
+    [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null),
+    [dayEnd, setDayEnd] = useState(false);
+  return {
+    industryDialog,
+    setIndustryDialog,
+    serviceDialog,
+    setServiceDialog,
+    dayEnd,
+    setDayEnd,
+  };
 }
 
 export function useAppUi() {
