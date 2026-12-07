@@ -77,7 +77,6 @@ function addLettering(
   if (Math.abs(Math.cos(angle)) < 0.25) return;
   const side = Math.cos(angle) >= 0 ? 1 : -1;
   for (const [text, z, size] of [
-    ['K.P.E.V.', 2.45, 0.18],
     ['Gm 41 204', 2.16, 0.15],
     ['15 000 kg', 1.84, 0.1],
   ] as const) {
@@ -219,7 +218,6 @@ function finishG10(
 }
 
 const G10_LETTERING = [
-  ['K.P.E.V.', 2.45, 0.18],
   ['Gm 41 204', 2.16, 0.15],
   ['15 000 kg', 1.84, 0.1],
 ] as const;

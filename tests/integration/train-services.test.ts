@@ -12,7 +12,7 @@ import { assignTrain } from '../../src/simulation/train-numbers';
 const t11Freight = {
   id: 't11-90',
   model: 'Preußische T 11',
-  number: 'K.P.E.V. T 11 · 7590',
+  number: 'T 11 · 7590',
 };
 
 function clearWest() {
@@ -55,7 +55,7 @@ describe('Zugleistungen mit zugeordneter Lok', () => {
       configurePassenger(s, true, 1800, {
         id: 'g8-90',
         model: 'Preußische G 8.1',
-        number: 'K.P.E.V. G 8.1 · 5190',
+        number: 'G 8.1 · 5190',
       }),
     ).toThrow('G 8.1 ist für P-Leistungen nicht freigegeben.');
     expect(s.freight).toBeUndefined();

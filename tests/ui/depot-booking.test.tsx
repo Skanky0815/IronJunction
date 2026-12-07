@@ -19,6 +19,6 @@ describe('Wasser wird gebucht', () => {
     const journal = within(dialog).getByRole('table', { name: 'Buchungen' });
     const first = within(journal).getAllByRole('row')[1].textContent;
     expect(first).toContain('Wasser');
-    expect(first).toContain('K.P.E.V. T 3');
+    expect(first).toContain('T 3');
   });
 });

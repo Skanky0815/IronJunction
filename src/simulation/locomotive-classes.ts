@@ -60,7 +60,7 @@ function fromRow(row: LocomotiveRow): LocomotiveClass {
     model: `Preußische ${row.short}`,
     short: row.short,
     name: `${row.tender ? 'Schlepptenderlok' : 'Tenderlok'} ${row.short}`,
-    number: `K.P.E.V. ${row.short} · ${row.serial}`,
+    number: `${row.short} · ${row.serial}`,
     tender: row.tender,
     categories: service?.categories ?? [],
     length: row.length,

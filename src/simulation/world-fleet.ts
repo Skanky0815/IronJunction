@@ -20,10 +20,7 @@ function identity(id: string, i: number) {
   const open = i <= 3;
   return {
     id,
-    number:
-      i === 0
-        ? 'K.P.E.V. T 3 · 6101'
-        : `K.P.E.V. ${open ? 'Om' : 'G'} ${41200 + i}`,
+    number: i === 0 ? 'T 3 · 6101' : `${open ? 'Om' : 'G'} ${41200 + i}`,
     kind: i === 0 ? ('locomotive' as const) : ('wagon' as const),
     model: i === 0 ? 'Preußische T 3' : open ? OPEN_MODEL : COVERED_MODEL,
   };
@@ -106,7 +103,7 @@ function passengerCoach(
     ...base['wagen-04'],
     id,
     facing: initialWagonFacing(id, seed),
-    number: `K.P.E.V. ${code} ${32100 + i}`,
+    number: `${code} ${32100 + i}`,
     kind: 'coach',
     model,
     ...wagonSpec(model, true),

@@ -41,7 +41,7 @@ export const serviceLines = {
     locomotive: {
       id: 't11-01',
       model: 'Preußische T 11',
-      number: 'K.P.E.V. T 11 · 7510',
+      number: 'T 11 · 7510',
     },
   },
   freight: {
@@ -55,7 +55,7 @@ export const serviceLines = {
     locomotive: {
       id: 'g8-01',
       model: 'Preußische G 8.1',
-      number: 'K.P.E.V. G 8.1 · 5159',
+      number: 'G 8.1 · 5159',
     },
   },
   express: {
@@ -69,7 +69,7 @@ export const serviceLines = {
     locomotive: {
       id: 'p8-01',
       model: 'Preußische P 8',
-      number: 'K.P.E.V. P 8 · 2424',
+      number: 'P 8 · 2424',
     },
   },
   goods: {
@@ -83,7 +83,7 @@ export const serviceLines = {
     locomotive: {
       id: 'g8-02',
       model: 'Preußische G 8.1',
-      number: 'K.P.E.V. G 8.1 · 5160',
+      number: 'G 8.1 · 5160',
     },
   },
   special: {
@@ -97,7 +97,7 @@ export const serviceLines = {
     locomotive: {
       id: 'g8-90',
       model: 'Preußische G 8.1',
-      number: 'K.P.E.V. G 8.1 · 5249',
+      number: 'G 8.1 · 5249',
     },
   },
 } satisfies Record<ServiceId, ServiceLine>;

@@ -26,8 +26,8 @@ export function createWorldT3(materials: MaterialPalette) {
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle),
-        object = pool.take(v.id, `t3:${angle}`, () => {
-          const object = createT3(materials, angle),
+        object = pool.take(v.id, `t3:${angle}:${v.number}`, () => {
+          const object = createT3(materials, angle, false, false, v.number),
             motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
           object.addChild(selection(angle));
           entries.set(v.id, { object, motion, key: '' });

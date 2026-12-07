@@ -12,7 +12,7 @@ export function T3Portrait() {
         placedT3Parts(),
         [
           ['6101', 2.18 + T3.center, 2.25],
-          ['K.P.E.V. · T 3', -1.3 + T3.center, 1.93],
+          ['T 3', -1.3 + T3.center, 1.93],
         ],
         () => setFailed(true),
       ),

@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { placedPwParts } from '../rendering/pw-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 
-const labels: [string, number, number][] = [
-  ['K.P.E.V.', -0.42, 1.85],
-  ['Halle 4095', -0.42, 1.62],
-];
+const labels: [string, number, number][] = [['Halle 4095', -0.42, 1.62]];
 
 export function PwPortrait({
   load = 0,

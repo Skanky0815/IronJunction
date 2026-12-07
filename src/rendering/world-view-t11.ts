@@ -25,8 +25,8 @@ export function createWorldT11(materials: MaterialPalette) {
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle),
-        object = pool.take(v.id, `t11:${angle}`, () => {
-          const object = createT11(materials, angle),
+        object = pool.take(v.id, `t11:${angle}:${v.number}`, () => {
+          const object = createT11(materials, angle, false, false, v.number),
             motion = entries.get(v.id)?.motion ?? initialT11Motion(v);
           object.addChild(selection(angle));
           entries.set(v.id, { object, motion, key: '' });

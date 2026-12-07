@@ -46,7 +46,7 @@ export function pwCatalogue(): Record<string, Definition> {
               wagonClasses.find((c) => c.key === 'pw')!,
               {
                 id: 'lab-pw',
-                number: 'K.P.E.V. Halle 4095',
+                number: 'Halle 4095',
                 owner: 'Grafikvorschau',
               },
             ),

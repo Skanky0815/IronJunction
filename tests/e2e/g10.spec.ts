@@ -11,7 +11,7 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
   await openTestLevel(page, 't3-g10');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
-  await selectVehicle(page, 'K.P.E.V. T 3 · 6101');
+  await selectVehicle(page, 'T 3 · 6101');
   await page
     .getByRole('button', { name: '02 G 41204 9.6 m', exact: true })
     .click();
@@ -83,7 +83,7 @@ test('the couple shortcut reconnects G10 behind the locomotive after splitting',
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, 't3-g10');
-  await selectVehicle(page, 'K.P.E.V. T 3 · 6101');
+  await selectVehicle(page, 'T 3 · 6101');
   await page
     .getByRole('button', { name: 'Nach Fahrzeug 1 trennen', exact: true })
     .click();

@@ -96,7 +96,7 @@ describe('Lokbauarten', () => {
     expect(classAssignment(s, 'Preußische T 11')).toEqual({
       id: 't11-02',
       model: 'Preußische T 11',
-      number: 'K.P.E.V. T 11 · 7511',
+      number: 'T 11 · 7511',
     });
     applyCommand(s, {
       type: 'requestFreight',

@@ -92,7 +92,7 @@ function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
     c,
     {
       id: `${t.prefix}-${i + 1}`,
-      number: `K.P.E.V. ${c.mark} ${t.serial + i + 1}`,
+      number: `${c.mark} ${t.serial + i + 1}`,
       owner: t.owner,
     },
     car.brakeCab === undefined

@@ -35,10 +35,7 @@ export function mountG10Portrait(
   return mountWagonPortrait(
     host,
     placedG10Parts(cab ? 'closed' : 'plain'),
-    [
-      ['K.P.E.V.', -2.96 - (cab ? 0.15 : 0), 2.45],
-      ['Gm 41 204', -2.96 - (cab ? 0.15 : 0), 2.16],
-    ],
+    [['Gm 41 204', -2.96 - (cab ? 0.15 : 0), 2.16]],
     onError,
   );
 }

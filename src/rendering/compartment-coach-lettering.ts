@@ -27,15 +27,12 @@ export function coachLegends(variant: CoachLivery, classes = true) {
   const legends: Legend[] = (
     classes ? COACH_LIVERIES[variant].classes : []
   ).map((c, i) => [c, coachDoorX(i) - 0.05, 2.01, 0.16]);
-  legends.push(
-    ['K.P.E.V.', -0.2, 1.52, 0.085],
-    [
-      variant === 'ab3' ? '764' : variant === 'd3' ? '2525' : '32202',
-      -0.2,
-      3.2,
-      0.14,
-    ],
-  );
+  legends.push([
+    variant === 'ab3' ? '764' : variant === 'd3' ? '2525' : '32202',
+    -0.2,
+    3.2,
+    0.14,
+  ]);
   legends.push(['Abort', coachDoorX(1) + 0.925, 2.7, 0.075]);
   return legends;
 }

@@ -11,7 +11,7 @@ export function T11Portrait() {
         placedT11Parts(),
         [
           ['7502', 0.3, 2.34],
-          ['K.P.E.V. · T 11', -2.02, 2],
+          ['T 11', -2.02, 2],
         ],
         () => setFailed(true),
       ),

@@ -3,7 +3,7 @@ import { attachG81Animation } from './g81-animation';
 import { gpuActive } from './gpu/gpu-routing';
 import { liveDecal, wallSpec } from './live-decals';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container, Text, Matrix } from 'pixi.js';
+import { Container, Matrix } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import type { G81Variant } from './g81-model';
@@ -11,13 +11,15 @@ import { g81DisplayOffset } from './g81-model';
 import { placedG81Parts } from './g81-model';
 import { point, project, transform } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
+import { PLATE_SIZE, plaqueText, plateText } from './loco-plates';
+import type { PlateKind } from './loco-plates';
 
 export function createG81(
   materials: MaterialPalette,
   angle = 0,
   side = false,
   variant: G81Variant = 'model',
-  number = '5174',
+  number = 'G 8.1 · 5174',
 ) {
   const object = new Container({ label: 'vehicle:g81:modular-draft' }),
     parts = placedG81Parts(angle, variant);
@@ -44,7 +46,8 @@ function lettering(
 ) {
   const group = new Container(),
     sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [text, x, y, z, size] of plaques(variant)) {
+  for (const [kind, x, y, z] of plaques(variant)) {
+    const size = PLATE_SIZE[kind];
     const p = transform(
         point(x + g81DisplayOffset(variant), sign * y, z),
         point(),
@@ -52,32 +55,18 @@ function lettering(
       ),
       q = (side ? g10SideProject : project)(p),
       k = size / 32;
-    const t = centeredPlaque(text.replaceAll('5174', number));
+    const t = centeredPlaque(plateText(kind, number));
     t.setFromMatrix(plaqueMatrix(sign, angle, k, side, q));
     group.addChild(t);
   }
   return group;
 }
 
-function plaqueText(text: string) {
-  return new Text({
-    text,
-    resolution: 2,
-    style: {
-      fontFamily: 'Arial',
-      fontSize: 32,
-      fill: 0xd9c38b,
-      align: 'center',
-      fontWeight: 'bold',
-    },
-  });
-}
-
-const PLAQUES = [
-  ['5174', 7.32, 0.86, 2.67, 0.13],
-  ['K.P.E.V.\nG 8.1', -1.15, 1.315, 2.0, 0.1],
-  ['K.P.E.V.\n5174', -5.8, 1.35, 1.7, 0.11],
-] as const;
+const PLAQUES: [PlateKind, number, number, number][] = [
+  ['front', 7.32, 0.86, 2.67],
+  ['cab', -1.15, 1.315, 2.0],
+  ['tender', -5.8, 1.35, 1.7],
+];
 function addLiveLettering(
   object: Container,
   angle: number,
@@ -85,8 +74,9 @@ function addLiveLettering(
   number: string,
 ) {
   for (const sign of [-1, 1])
-    for (const [text, x, y, z, size] of plaques(variant)) {
-      const t = plaqueText(text.replaceAll('5174', number));
+    for (const [kind, x, y, z] of plaques(variant)) {
+      const size = PLATE_SIZE[kind];
+      const t = plaqueText(plateText(kind, number));
       t.anchor.set(0.5);
       object.addChild(t);
       liveDecal(

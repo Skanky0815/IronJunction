@@ -218,7 +218,7 @@ async function pickVehicle(page: Page, number: string) {
   await expect(inspector).toContainText(number);
 }
 
-export const T3 = 'K.P.E.V. T 3 · 6101';
+export const T3 = 'T 3 · 6101';
 
 export async function openTestLevel(page: Page, level: string) {
   await page.goto(`/spiel.html?testebene=${level}`);

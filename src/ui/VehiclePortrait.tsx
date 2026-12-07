@@ -112,7 +112,5 @@ function smlPortrait(vehicle: PortraitVehicle) {
 }
 
 function portraitCaption(model: string) {
-  return model
-    .replace('Preußische ', 'K.P.E.V. · ')
-    .replace('Preußischer ', '');
+  return model.replace('Preußische ', '').replace('Preußischer ', '');
 }

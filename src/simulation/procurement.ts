@@ -93,7 +93,7 @@ function traction(c: LocomotiveClass) {
 function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
   return {
     id: p.id,
-    number: `K.P.E.V. ${c.short} · ${7100 + p.serial}`,
+    number: `${c.short} · ${7100 + p.serial}`,
     kind: 'locomotive',
     model: c.model,
     ...traction(c),
@@ -119,7 +119,7 @@ function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
 function wagon(c: WagonClass, p: Purchase): Vehicle {
   return wagonVehicle(c, {
     id: p.id,
-    number: `K.P.E.V. ${c.mark} ${43100 + p.serial}`,
+    number: `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
   });
 }

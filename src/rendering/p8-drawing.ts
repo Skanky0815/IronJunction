@@ -5,7 +5,7 @@ import { P8 } from './p8-spec';
 import { gpuActive } from './gpu/gpu-routing';
 import { liveDecal, wallSpec } from './live-decals';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container, Text, Matrix } from 'pixi.js';
+import { Container, Matrix } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import type { P8Variant } from './p8-model';
@@ -13,13 +13,15 @@ import { p8DisplayOffset } from './p8-model';
 import { placedP8Parts } from './p8-model';
 import { point, project, transform } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
+import { PLATE_SIZE, plaqueText, plateText } from './loco-plates';
+import type { PlateKind } from './loco-plates';
 
 export function createP8(
   materials: MaterialPalette,
   angle = 0,
   side = false,
   variant: P8Variant = 'model',
-  number = '2424',
+  number = 'P 8 · 2424',
 ) {
   const object = new Container({ label: 'vehicle:p8:modular-draft' }),
     parts = placedP8Parts(angle, variant);
@@ -46,7 +48,8 @@ function lettering(
 ) {
   const group = new Container(),
     sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [text, x, y, z, size] of plaques(variant)) {
+  for (const [kind, x, y, z] of plaques(variant)) {
+    const size = PLATE_SIZE[kind];
     const p = transform(
         point(x + p8DisplayOffset(variant), sign * y, z),
         point(),
@@ -54,32 +57,18 @@ function lettering(
       ),
       q = (side ? g10SideProject : project)(p),
       k = size / 32;
-    const t = centeredPlaque(text.replaceAll('2424', number));
+    const t = centeredPlaque(plateText(kind, number));
     t.setFromMatrix(plaqueMatrix(sign, angle, k, side, q));
     group.addChild(t);
   }
   return group;
 }
 
-function plaqueText(text: string) {
-  return new Text({
-    text,
-    resolution: 2,
-    style: {
-      fontFamily: 'Arial',
-      fontSize: 32,
-      fill: 0xd9c38b,
-      align: 'center',
-      fontWeight: 'bold',
-    },
-  });
-}
-
-const PLAQUES = [
-  ['2424', 7.3, 0.851, 2.91, 0.13],
-  ['P 8', -1.105 - P8.cabShortening, 1.33, 2.015, 0.09],
-  ['K.P.E.V.\n2424', -5.8 - P8_TENDER_GAP, 1.335, 1.93, 0.105],
-] as const;
+const PLAQUES: [PlateKind, number, number, number][] = [
+  ['front', 7.3, 0.851, 2.91],
+  ['cab', -1.105 - P8.cabShortening, 1.33, 2.015],
+  ['tender', -5.8 - P8_TENDER_GAP, 1.335, 1.93],
+];
 function addLiveLettering(
   object: Container,
   angle: number,
@@ -87,8 +76,9 @@ function addLiveLettering(
   number: string,
 ) {
   for (const sign of [-1, 1])
-    for (const [text, x, y, z, size] of plaques(variant)) {
-      const t = plaqueText(text.replaceAll('2424', number));
+    for (const [kind, x, y, z] of plaques(variant)) {
+      const size = PLATE_SIZE[kind];
+      const t = plaqueText(plateText(kind, number));
       t.anchor.set(0.5);
       object.addChild(t);
       liveDecal(

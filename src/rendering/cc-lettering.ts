@@ -13,7 +13,6 @@ export function addCcLettering(
   sideView: boolean,
 ) {
   const legends: [string, number, number, number][] = [
-    ['K.P.E.V.', 0, 1.52, 0.09],
     [
       variant === 'cc'
         ? 'Erfurt 252'

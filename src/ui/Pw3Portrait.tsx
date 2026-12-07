@@ -12,10 +12,7 @@ export function Pw3Portrait({ load = 0 }: { load?: number }) {
         placedPw3Parts().filter(
           (p) => load > 0 || !p.id.startsWith('pw3:parcel:'),
         ),
-        [
-          ['K.P.E.V.', 2.12, 2.45],
-          ['Pw3 · Essen 3786', 2.12, 2.2],
-        ],
+        [['Pw3 · Essen 3786', 2.12, 2.2]],
         () => setFailed(true),
       ),
     [load],

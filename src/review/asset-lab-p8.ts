@@ -50,7 +50,7 @@ export function p8Catalogue(): Record<string, Definition> {
           ...initialFleet()['lok-01'],
           model: 'Preußische P 8',
           length: P8.length,
-          number: 'K.P.E.V. P 8 · 2424',
+          number: 'P 8 · 2424',
         }),
       },
     ]),

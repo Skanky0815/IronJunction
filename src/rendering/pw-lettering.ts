@@ -39,7 +39,7 @@ export function addPwLettering(
 
 function pwText(mark: string) {
   return new Text({
-    text: 'K.P.E.V.\nHalle 4095\n' + mark,
+    text: 'Halle 4095\n' + mark,
     resolution: 2,
     style: {
       fontFamily: 'Arial',

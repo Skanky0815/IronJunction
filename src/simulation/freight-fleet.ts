@@ -14,7 +14,7 @@ export function freightBaggage(): Vehicle {
   return {
     ...wagonVehicle(c, {
       id: FREIGHT_BAGGAGE,
-      number: 'K.P.E.V. Pw · Halle 4095',
+      number: 'Pw · Halle 4095',
       owner: FREIGHT_OWNER,
     }),
     facing: -1,

@@ -9,7 +9,7 @@ test('T3 verwendet Baukasten und Seitenansicht im Spiel', async ({ page }) => {
     'data-spatial-t3-count',
     '1',
   );
-  await selectVehicle(page, 'K.P.E.V. T 3 · 6101');
+  await selectVehicle(page, 'T 3 · 6101');
   await expect(
     page.getByRole('img', {
       name: 'Seitenansicht: Preußische T 3',

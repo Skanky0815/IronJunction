@@ -34,7 +34,7 @@ describe('Kassenbuch', () => {
       name: 'Kosten eigener Fahrzeuge',
     });
     expect(within(table).getAllByRole('row')).toHaveLength(1 + 7 + 1);
-    expect(table.textContent).toContain('K.P.E.V. T 3 · 6101');
+    expect(table.textContent).toContain('T 3 · 6101');
     expect(table.textContent).toContain('32.000 M');
   });
 
@@ -53,7 +53,7 @@ describe('Kassenbuch', () => {
     expect(commands.at(-1)).toMatchObject({ type: 'buyVehicle' });
     expect(latest.state.ledger.balance).toBe(20300);
     const pending = screen.getByRole('region', { name: 'Bestellte Fahrzeuge' });
-    expect(pending.textContent).toContain('K.P.E.V. Omk 43101');
+    expect(pending.textContent).toContain('Omk 43101');
     tab('Kassenbuch');
     const journal = screen.getByRole('table', { name: 'Buchungen' });
     expect(within(journal).getAllByRole('row')[1].textContent).toContain(

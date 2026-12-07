@@ -8,7 +8,7 @@ it('parks the four corridor coaches as a paused train', () => {
   expect(train.movementMode).toBe('train');
   expect(train.vehicleIds.map((id) => s.vehicles[id].number)).toEqual([
     expect.stringContaining('T 3'),
-    'K.P.E.V. C4ü 43101',
+    'C4ü 43101',
     expect.stringContaining('BC4ü'),
     expect.stringContaining('AB4ü'),
     expect.stringContaining('B4ü'),

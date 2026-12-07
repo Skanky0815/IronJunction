@@ -11,7 +11,7 @@ export function baggageWagon(): Vehicle {
   const c = wagonClasses.find((c) => c.key === 'pw3')!;
   const v = wagonVehicle(c, {
     id: PASSENGER_BAGGAGE,
-    number: 'K.P.E.V. Pw3 · Essen 3786',
+    number: 'Pw3 · Essen 3786',
     owner: 'Personenverkehr',
   });
   return {

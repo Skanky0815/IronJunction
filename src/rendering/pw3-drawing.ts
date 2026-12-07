@@ -86,7 +86,7 @@ function lettering(angle: number, side: boolean) {
 
 function pw3Text() {
   return new Text({
-    text: 'K.P.E.V.\nEssen 3786\nPw3',
+    text: 'Essen 3786\nPw3',
     resolution: 2,
     style: {
       fontFamily: 'Arial',
