@@ -1,11 +1,15 @@
 import { eventToWorld } from './camera-transform';
-import type { Point } from '../shared/types';
+import type { Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import type { WorldContext } from './world-view-types';
 import type { Camera } from './world-view-camera';
 
 function hitCoaling(ctx: WorldContext, p: Point) {
-  const site = coalCraneSites(ctx.network)[0];
+  return coalingHit(ctx.network, p);
+}
+
+export function coalingHit(network: Network, p: Point) {
+  const site = coalCraneSites(network)[0];
   const dx = p.x - site.ground.x,
     dy = p.y - site.ground.y;
   const x = dx * Math.cos(site.restAngle) + dy * Math.sin(site.restAngle);

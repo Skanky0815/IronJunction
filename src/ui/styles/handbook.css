@@ -46,3 +46,22 @@
   margin-bottom: 0;
   font-size: var(--fs-sm);
 }
+
+.hb-areas {
+  list-style: none;
+  padding-left: 0;
+}
+
+.hb-areas li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.hb-swatch {
+  flex: none;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  opacity: 0.8;
+}

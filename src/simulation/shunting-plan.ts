@@ -1,5 +1,6 @@
 import { cargoStep, stationOrders } from './station-loading';
 import { validCargoStep } from './shunting-cargo';
+import { serviceStep, validServiceStep } from './shunting-service';
 import type {
   Consist,
   GameState,
@@ -9,8 +10,20 @@ import type {
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import { ownVehicle } from './prices';
+import { pullOutZones } from './pull-out-zones';
 
 export const MAX_SHUNT_STEPS = 20;
+const STEP_KINDS = [
+  'drive',
+  'couple',
+  'detach',
+  'load',
+  'unload',
+  'water',
+  'coal',
+  'pullOut',
+  'repair',
+];
 const MAX_LABEL = 80;
 
 export function shuntingOrder(s: GameState, locomotiveId: string) {
@@ -39,6 +52,9 @@ export function validStep(s: GameState, step: ShuntStep) {
   if (typeof step?.label !== 'string' || step.label.length > MAX_LABEL)
     return false;
   if (cargoStep(step)) return validCargoStep(step);
+  if (serviceStep(step)) return validServiceStep(s, step);
+  if (step.kind === 'pullOut')
+    return pullOutZones(s.network).some((z) => z.signalId === step.signalId);
   if (step.kind !== 'drive') return wagonsValid(s, step.wagonIds);
   const edge = s.network.edges[step.edgeId];
   return (
@@ -54,11 +70,7 @@ export function validSteps(s: GameState, steps: unknown): steps is ShuntStep[] {
     Array.isArray(steps) &&
     steps.length > 0 &&
     steps.length <= MAX_SHUNT_STEPS &&
-    steps.every(
-      (step) =>
-        ['drive', 'couple', 'detach', 'load', 'unload'].includes(step?.kind) &&
-        validStep(s, step),
-    )
+    steps.every((step) => STEP_KINDS.includes(step?.kind) && validStep(s, step))
   );
 }
 
@@ -70,7 +82,7 @@ function ownLocomotive(s: GameState, id: string) {
 
 function stepCopy(step: ShuntStep): ShuntStep {
   if (cargoStep(step)) return { ...step, orderIds: [...step.orderIds] };
-  return step.kind === 'drive'
+  return step.kind === 'drive' || step.kind === 'pullOut' || serviceStep(step)
     ? { ...step }
     : { ...step, wagonIds: [...step.wagonIds] };
 }
@@ -98,7 +110,10 @@ export function planShunting(
     ...s.shunting.filter((o) => o !== shuntingOrder(s, locomotiveId)),
     order,
   ];
-  emit(s, `Rangierauftrag mit ${steps.length} Schritten geplant.`);
+  emit(
+    s,
+    `Rangierauftrag mit ${steps.length === 1 ? 'einem Schritt' : `${steps.length} Schritten`} geplant.`,
+  );
 }
 
 function existing(s: GameState, locomotiveId: string) {

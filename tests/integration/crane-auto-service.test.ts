@@ -91,7 +91,7 @@ for (const kind of ['water', 'coal'] as const)
     it('rejects unknown persisted follow-up services', () => {
       const { s, c, command } = setup(kind);
       applyCommand(s, command);
-      Object.assign(c.journey!, { service: 'repair' });
+      Object.assign(c.journey!, { service: 'wash' });
       expect(() => validateSave(s)).toThrow('Versorgungsauftrag');
     });
   });

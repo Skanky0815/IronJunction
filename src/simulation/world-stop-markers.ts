@@ -108,6 +108,7 @@ function shuntLimits(network: Network): StopMarker[] {
         westLine(LINE_LAYOUT.shuntLimit, false),
       ),
       interlockingId: 'Fw',
+      pullOutSignal: 'SpW',
     },
     {
       ...marker('Ra-O', 'shuntLimit', 'Rangierhalttafel Ost', true, {
@@ -117,6 +118,7 @@ function shuntLimits(network: Network): StopMarker[] {
       }),
       interlockingId: 'Ai',
       branches: ['saw', 'mineLead'],
+      pullOutSignal: 'SpO',
     },
   ];
 }

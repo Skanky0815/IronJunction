@@ -4,6 +4,7 @@
 @import './styles/header.css';
 @import './styles/map.css';
 @import './styles/map-loading.css';
+@import './styles/pointer-action.css';
 @import './styles/inspector.css';
 @import './styles/vehicles.css';
 @import './styles/vehicle-art.css';

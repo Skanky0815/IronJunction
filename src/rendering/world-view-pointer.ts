@@ -1,7 +1,7 @@
 import { commitRotation, turnView } from './world-view-rotation';
 import { eventToWorld } from './camera-transform';
 import { clickQuarry } from './world-view-quarry-pointer';
-import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
+import { pickSelection } from './world-view-pick';
 import { hoverPointer, resetPointer } from './world-view-hover';
 import { clickHandSwitch } from './world-view-hand-switch-pointer';
 import { clickCoaling } from './world-view-coal-pointer';
@@ -10,6 +10,7 @@ import { clickWaterCrane } from './world-view-crane-pointer';
 import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 import type { Point } from '../shared/types';
 import type { Camera } from './world-view-camera';
+import { mapPickAt } from './map-pick-target';
 import type { WorldContext } from './world-view-types';
 
 type DragStart = {
@@ -92,13 +93,18 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   const p = eventToWorld(view, ctx.element, e);
   const props = ctx.props.current,
     s = props.state;
-  if (props.mode === 'pick') return clickPick(ctx, p, scale);
+  if (
+    props.mode === 'route' &&
+    e.button === 0 &&
+    clickHandSwitch(ctx, p, scale)
+  )
+    return camera.follow.set(null);
+  if (props.mode !== 'select') return clickPick(ctx, p, scale);
   if (hasQuarry(ctx.network) && clickQuarry(ctx, p)) return;
   if (clickCoupler(ctx, p, scale)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);
   if (clickService(ctx, p, scale)) return;
-  if (clickDriveGoal(ctx, p, scale)) return;
   props.onSelect(pickSelection(s, p, scale));
 }
 
@@ -109,28 +115,10 @@ function clickService(ctx: WorldContext, p: Point, scale: number) {
   );
 }
 
-function clickDriveGoal(ctx: WorldContext, p: Point, scale: number) {
-  const props = ctx.props.current;
-  if (props.mode !== 'route' || !props.consistId) return false;
-  const hit = trackHit(props.state, p);
-  if (hit && hit.separation < 18 / scale)
-    props.onCommand({
-      type: 'driveTo',
-      consistId: props.consistId,
-      edgeId: hit.edge.id,
-      distance: hit.distance,
-    });
-  return true;
-}
-
 function clickPick(ctx: WorldContext, p: Point, scale: number) {
   const { state, onPick } = ctx.props.current;
-  const vehicle = pickVehicle(state, p, scale, 9);
-  if (vehicle?.kind === 'vehicle')
-    return onPick?.({ kind: 'vehicle', id: vehicle.id });
-  const hit = trackHit(state, p);
-  if (hit && hit.separation < 18 / scale)
-    onPick?.({ kind: 'track', edgeId: hit.edge.id, distance: hit.distance });
+  const pick = mapPickAt(state, p, scale);
+  if (pick) onPick?.(pick);
 }
 
 function endDrag(

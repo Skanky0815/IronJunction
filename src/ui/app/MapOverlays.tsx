@@ -117,7 +117,7 @@ const INSTRUCTIONS = {
   ],
   pick: [
     'Rangierschritt wählen',
-    'Wagen zum Ankuppeln oder Abstellen, Gleis zum Hinfahren',
+    'Wagen, Gleis, Ladegleis, Wasserkran oder Bekohlung · der Hinweis am Zeiger zeigt die Aktion',
     'Kartenwahl beenden',
   ],
 } as const;

@@ -29,7 +29,7 @@ function stationary(s: GameState, c: Consist | undefined) {
   );
 }
 
-function inZone(s: GameState, o: CargoOrder) {
+export function inZone(s: GameState, o: CargoOrder) {
   if (!s.network.edges[o.site]) return false;
   const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId);
   const zone = loadingZone(s.network, o.site);

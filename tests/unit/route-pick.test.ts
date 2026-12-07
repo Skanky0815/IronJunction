@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { routeAction, routeCommands } from '../../src/ui/shunting/route-pick';
+import { pickAction } from '../../src/ui/shunting/pick-action';
+import type { MapPick } from '../../src/rendering/world-view-types';
+
+const picks: MapPick[] = [
+  { kind: 'track', edgeId: 'g3', distance: 40 },
+  { kind: 'track', edgeId: 'de', distance: 120 },
+  { kind: 'vehicle', id: 'wagen-02' },
+  { kind: 'waterCrane', craneId: 'depot' },
+  { kind: 'coaling', craneId: 'bw' },
+];
+
+function shedEnd(s: ReturnType<typeof createWorld>): MapPick {
+  const length = s.network.edges.shed.geometry.length;
+  return { kind: 'track', edgeId: 'shed', distance: length - 20 };
+}
+
+describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
+  it('shows the same actions as picking on the map for a shunting move', () => {
+    const s = createWorld(),
+      c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    for (const pick of picks)
+      expect(routeAction(s, c.id, pick)).toEqual(
+        pickAction(s, 'lok-01', [], pick),
+      );
+  });
+
+  it('turns each action into the matching commands', () => {
+    const s = createWorld(),
+      c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    expect(routeCommands(s, c.id, picks[0])).toEqual([
+      { type: 'driveTo', consistId: c.id, edgeId: 'g3', distance: 40 },
+    ]);
+    expect(routeCommands(s, c.id, picks[1])).toEqual([
+      { type: 'pullOut', consistId: c.id, signalId: 'SpO' },
+    ]);
+    expect(routeCommands(s, c.id, picks[2]).map((x) => x.type)).toEqual([
+      'planShunting',
+      'startShunting',
+    ]);
+    expect(routeCommands(s, c.id, picks[3])).toEqual([
+      { type: 'driveToWaterCrane', vehicleId: 'lok-01', craneId: 'depot' },
+    ]);
+    expect(routeCommands(s, undefined, picks[0])).toEqual([]);
+  });
+
+  it('drives instead of pulling out as a train', () => {
+    const s = createWorld(),
+      c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    c.movementMode = 'train';
+    expect(routeAction(s, c.id, picks[1])?.kind).toBe('drive');
+    expect(routeCommands(s, c.id, picks[1])).toEqual([
+      { type: 'driveTo', consistId: c.id, edgeId: 'de', distance: 120 },
+    ]);
+  });
+
+  it('offers a repair on the workshop end of the locomotive shed', () => {
+    const s = createWorld(),
+      c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    expect(routeAction(s, c.id, shedEnd(s))).toEqual({
+      kind: 'repair',
+      title: 'Reparieren',
+      detail: 'Lokschuppen',
+    });
+    expect(routeCommands(s, c.id, shedEnd(s))).toEqual([
+      { type: 'driveToWorkshop', vehicleId: 'lok-01' },
+    ]);
+    expect(
+      routeAction(s, c.id, { kind: 'track', edgeId: 'shed', distance: 5 })
+        ?.kind,
+    ).toBe('drive');
+  });
+
+  it('explains on a loading track why nothing would be loaded', () => {
+    const s = createWorld(),
+      c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    const saw = { kind: 'track' as const, edgeId: 'saw', distance: 100 };
+    expect(routeAction(s, c.id, saw)).toEqual({
+      kind: 'drive',
+      title: 'Hierhin fahren',
+      detail: 'Sägewerk: erst Wagen ankuppeln, dann be- oder entladen',
+    });
+    c.vehicleIds.push('wagen-01');
+    expect(routeAction(s, c.id, saw)?.detail).toContain('kein offener Auftrag');
+  });
+});

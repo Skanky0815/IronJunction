@@ -6,8 +6,23 @@ export type CargoStep = {
   orderIds: string[];
   label: string;
 };
+export type ServiceStep = {
+  kind: 'water' | 'coal' | 'repair';
+  craneId: string;
+  label: string;
+};
+export type PullOutStep = { kind: 'pullOut'; signalId: string; label: string };
+export type PullOut = {
+  signalId: string;
+  markerId: string;
+  edgeId: string;
+  distance: number;
+  requested: boolean;
+};
 export type ShuntStep =
   | CargoStep
+  | ServiceStep
+  | PullOutStep
   | { kind: 'drive'; edgeId: string; distance: number; label: string }
   | { kind: 'couple'; wagonIds: string[]; label: string }
   | { kind: 'detach'; wagonIds: string[]; label: string };

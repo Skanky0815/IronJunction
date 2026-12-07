@@ -1,0 +1,31 @@
+import type { GameState, Point } from '../shared/types';
+import type { MapPick } from './world-view-types';
+import { craneHit } from './world-view-crane-pointer';
+import { coalingHit } from './world-view-coal-pointer';
+import { hasCoaling, hasWaterCrane } from './world-view-facilities';
+import { pickVehicle, trackHit } from './world-view-pick';
+
+export const TRACK_PICK_PIXELS = 18;
+
+export function trackPickAt(state: GameState, p: Point, scale: number) {
+  const hit = trackHit(state, p);
+  return hit && hit.separation < TRACK_PICK_PIXELS / scale ? hit : null;
+}
+
+export function mapPickAt(
+  state: GameState,
+  p: Point,
+  scale: number,
+): MapPick | null {
+  const { network } = state;
+  const crane = hasWaterCrane(network) && craneHit(state, p, scale);
+  if (crane) return { kind: 'waterCrane', craneId: crane.id };
+  const coaling = hasCoaling(network) && coalingHit(network, p);
+  if (coaling) return { kind: 'coaling', craneId: coaling.id };
+  const vehicle = pickVehicle(state, p, scale, 9);
+  if (vehicle?.kind === 'vehicle') return { kind: 'vehicle', id: vehicle.id };
+  const track = trackPickAt(state, p, scale);
+  return track
+    ? { kind: 'track', edgeId: track.edge.id, distance: track.distance }
+    : null;
+}

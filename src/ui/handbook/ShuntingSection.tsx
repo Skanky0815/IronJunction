@@ -4,20 +4,27 @@ export function ShuntingSection() {
   return (
     <Section title="Rangieraufträge">
       <p>
-        Eigene Loks arbeiten unter <b>Rangierauftrag</b> eine Kette ab: Wagen
-        ankuppeln, zu einem Gleis oder einer Ladezone fahren, be- oder entladen
-        und Wagen abstellen. Die Schritte „Beladen“ und „Entladen“ bieten nur
-        Anlagen mit Lokbedarf und passende Aufträge der vorgesehenen Wagen an.
-        Am Schotterwerk werden die Wagen einzeln unter den Auslauf gestellt;
-        erst nach dem Laden und Schließen geht es mit dem nächsten Schritt
-        weiter. Fehlender Vorrat oder geschlossene Ladezeiten lassen den Auftrag
-        warten. Mit „Auf der Karte wählen“ genügt ein Klick: Wagen werden
-        angekuppelt oder abgestellt, ein Gleispunkt wird zum Fahrziel. Schritte
-        lassen sich sortieren und entfernen. Am Signal oder bei belegtem Weg
-        wartet die Kette und fährt nach der Freigabe weiter. Anhalten bremst
-        regulär, Fortsetzen beginnt den Schritt neu. Ob die Lok schiebt oder
-        zieht, bestimmst du über die Reihenfolge; umgesetzt wird nicht
-        automatisch.
+        Eigene Loks arbeiten unter <b>Rangierauftrag</b> eine Kette ab. Mit „Auf
+        der Karte wählen“ setzt jeder Klick einen Schritt: Wagen werden
+        angekuppelt oder abgestellt, ein Gleispunkt wird zum Fahrziel, das
+        Ausziehgleis zieht hinter das Rangiersignal, Wasserkran, Bekohlung und
+        hinterer Lokschuppen versorgen und reparieren. Ladegleise setzen
+        „Beladen“ oder „Entladen“, wenn Anlage und Aufträge der vorgesehenen
+        Wagen dazu passen. Ein Hinweis am Mauszeiger zeigt vorher den Schritt;
+        ohne Hinweis passiert nichts. Abzustellende Wagengruppen, auch erst
+        geplante, wählst du zusätzlich unter „Wagen abstellen“.
+      </p>
+      <p>
+        An Sägewerk, Güterschuppen und Kohlenbansen schiebt die Lok die Wagen
+        bis ans Ende der Ladezone, startet die Ladearbeiten und wartet, bis sie
+        fertig sind; die Wagen müssen dafür vor der Lok laufen. Am Schotterwerk
+        werden die Wagen einzeln unter den Auslauf gestellt; erst nach dem Laden
+        und Schließen geht es weiter. Fehlender Vorrat, geschlossene Ladezeiten,
+        ein Halt zeigendes Signal oder ein belegter Weg lassen die Kette warten.
+        Schritte lassen sich sortieren und entfernen. Anhalten bremst regulär,
+        Fortsetzen beginnt den Schritt neu. Ob die Lok schiebt oder zieht,
+        bestimmst du über die Reihenfolge; umgesetzt wird nicht automatisch.
+        „Fahrziel setzen“ führt dieselben Aktionen sofort aus.
       </p>
     </Section>
   );

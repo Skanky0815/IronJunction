@@ -1,23 +1,9 @@
-import { loadingOptions } from './loading-options';
 import { PickToggle } from './PickToggle';
 import { useState } from 'react';
 import type { GameState, ShuntStep } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
-import {
-  destinations,
-  detachGroups,
-  parkedGroups,
-  stepTitle,
-} from './shunting-options';
+import { detachGroups, stepTitle } from './shunting-options';
 
-type Kind = ShuntStep['kind'];
-const KINDS: [Kind, string][] = [
-  ['couple', 'Wagen ankuppeln'],
-  ['drive', 'Fahren zu'],
-  ['detach', 'Wagen abstellen'],
-  ['load', 'Beladen'],
-  ['unload', 'Entladen'],
-];
 type DraftProps = {
   state: GameState;
   loco: string;
@@ -25,67 +11,32 @@ type DraftProps = {
   onDraft: (d: ShuntStep[]) => void;
 };
 
-function choices({ state, loco, draft }: DraftProps, kind: Kind) {
-  if (kind === 'load' || kind === 'unload')
-    return loadingOptions(state, loco, draft, kind);
-  if (kind === 'drive') return destinations(state);
-  if (kind === 'couple') return parkedGroups(state);
-  return detachGroups(state, loco, draft);
-}
-
-function build(props: DraftProps, kind: Kind, id: string): ShuntStep | null {
-  const found = choices(props, kind).find((x) => x.id === id);
-  if (!found) return null;
-  if ('step' in found) return found.step;
-  if ('wagonIds' in found)
-    return kind === 'couple' || kind === 'detach'
-      ? { kind, wagonIds: found.wagonIds, label: found.label }
-      : null;
-  const { edgeId, distance, label } = found;
-  return { kind: 'drive', edgeId, distance, label };
-}
-
-function KindSelect({
-  kind,
-  onKind,
-  kinds,
-}: {
-  kind: Kind;
-  onKind: (k: Kind) => void;
-  kinds: typeof KINDS;
-}) {
-  return (
-    <select
-      aria-label="Schrittart"
-      value={kind}
-      onChange={(e) => onKind(e.target.value as Kind)}
-    >
-      {kinds.map(([id, label]) => (
-        <option key={id} value={id}>
-          {label}
-        </option>
-      ))}
-    </select>
+function detachStep(props: DraftProps, id: string): ShuntStep | null {
+  const found = detachGroups(props.state, props.loco, props.draft).find(
+    (x) => x.id === id,
   );
+  return found
+    ? { kind: 'detach', wagonIds: found.wagonIds, label: found.label }
+    : null;
 }
 
-function ChoiceSelect({
-  options,
+function GroupSelect({
+  groups,
   value,
   onValue,
 }: {
-  options: { id: string; label: string }[];
+  groups: { id: string; label: string }[];
   value: string;
   onValue: (v: string) => void;
 }) {
   return (
     <select
-      aria-label="Ziel des Schritts"
+      aria-label="Wagen abstellen"
       value={value}
       onChange={(e) => onValue(e.target.value)}
     >
-      <option value="">Bitte wählen</option>
-      {options.map((o) => (
+      <option value="">Wagen abstellen …</option>
+      {groups.map((o) => (
         <option key={o.id} value={o.id}>
           {o.label}
         </option>
@@ -94,28 +45,26 @@ function ChoiceSelect({
   );
 }
 
-function AddStep(props: DraftProps) {
-  const [kind, setKind] = useState<Kind>('couple');
+function DetachStep(props: DraftProps) {
   const [choice, setChoice] = useState('');
+  const groups = detachGroups(props.state, props.loco, props.draft);
+  const step = detachStep(props, choice);
+  if (!groups.length) return null;
   const add = () => {
-    const step = build(props, kind, choice);
     if (step) props.onDraft([...props.draft, step]);
     setChoice('');
-    if (kind === 'load' || kind === 'unload') setKind('drive');
   };
   return (
     <div className="shunting-add">
-      <KindSelect
-        kind={kind}
-        kinds={availableKinds(props)}
-        onKind={(k) => (setKind(k), setChoice(''))}
-      />
-      <ChoiceSelect
-        options={choices(props, kind)}
-        value={choice}
-        onValue={setChoice}
-      />
-      <AddButton disabled={!build(props, kind, choice)} onClick={add} />
+      <GroupSelect groups={groups} value={choice} onValue={setChoice} />
+      <button
+        type="button"
+        className="secondary"
+        disabled={!step}
+        onClick={add}
+      >
+        Abstellen hinzufügen
+      </button>
     </div>
   );
 }
@@ -181,8 +130,9 @@ function DraftList({ draft, onDraft }: Pick<DraftProps, 'draft' | 'onDraft'>) {
   if (!draft.length)
     return (
       <p className="subtle">
-        Noch keine Schritte. Wagen ankuppeln, fahren, be- oder entladen und
-        abstellen.
+        Noch keine Schritte. Mit „Auf der Karte wählen“ Wagen, Gleise,
+        Ladegleise, Ausziehgleise, Wasserkran, Bekohlung oder Lokschuppen
+        anklicken; der Hinweis am Zeiger zeigt den Schritt.
       </p>
     );
   return (
@@ -215,47 +165,40 @@ export function ShuntingEditor({ ctx, loco, initial, onClose }: EditorProps) {
   return (
     <div className="shunting-editor">
       <DraftList draft={draft} onDraft={setDraft} />
-      <AddStep state={ctx.state} loco={loco} draft={draft} onDraft={setDraft} />
-      <PickToggle ctx={ctx} loco={loco} onPicked={setDraft} />
-      <div className="button-row">
-        <button
-          type="button"
-          className="primary"
-          disabled={!draft.length}
-          onClick={apply}
-        >
-          Auftrag übernehmen
-        </button>
-        <button type="button" className="secondary" onClick={onClose}>
-          Verwerfen
-        </button>
-      </div>
+      <PickToggle ctx={ctx} loco={loco} draft={draft} onPicked={setDraft} />
+      <DetachStep
+        state={ctx.state}
+        loco={loco}
+        draft={draft}
+        onDraft={setDraft}
+      />
+      <EditorButtons ready={!!draft.length} onApply={apply} onClose={onClose} />
     </div>
   );
 }
 
-function availableKinds(props: DraftProps) {
-  return KINDS.filter(
-    ([kind]) =>
-      (kind !== 'load' && kind !== 'unload') || choices(props, kind).length > 0,
-  );
-}
-
-function AddButton({
-  disabled,
-  onClick,
+function EditorButtons({
+  ready,
+  onApply,
+  onClose,
 }: {
-  disabled: boolean;
-  onClick: () => void;
+  ready: boolean;
+  onApply: () => void;
+  onClose: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className="secondary"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      Hinzufügen
-    </button>
+    <div className="button-row">
+      <button
+        type="button"
+        className="primary"
+        disabled={!ready}
+        onClick={onApply}
+      >
+        Auftrag übernehmen
+      </button>
+      <button type="button" className="secondary" onClick={onClose}>
+        Verwerfen
+      </button>
+    </div>
   );
 }

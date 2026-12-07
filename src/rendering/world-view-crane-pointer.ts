@@ -15,7 +15,7 @@ function segmentDistance(p: Point, a: Point, b: Point) {
   );
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
-function craneHit(s: GameState, p: Point, scale: number) {
+export function craneHit(s: GameState, p: Point, scale: number) {
   const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
   const radius = Math.max(0.55, 7 / scale),
     frame = craneFrame(s, site);

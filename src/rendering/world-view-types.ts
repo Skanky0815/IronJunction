@@ -33,6 +33,7 @@ export type WorldViewProps = {
   showBlocks: boolean;
   showJourneyTargets: boolean;
   showLoadingZones: boolean;
+  showTrackAreas: boolean;
   showNumbers: boolean;
   mode: 'select' | 'route' | 'pick';
   debug: boolean;
@@ -42,14 +43,34 @@ export type WorldViewProps = {
   onSelect: (s: Selection) => void;
   onCommand: (c: Command) => void;
   onPick?: (pick: MapPick) => void;
+  previewPick?: (pick: MapPick) => PointerAction | null;
+  onPointerAction?: (action: PointerActionView | null) => void;
   consistId?: string;
   controls: { current: MapControls | null };
   onViewCommitted?: (view: { rotation: number; elevation: number }) => void;
 };
 export type PropsRef = { current: WorldViewProps };
+export type PointerActionKind =
+  | 'couple'
+  | 'detach'
+  | 'drive'
+  | 'load'
+  | 'unload'
+  | 'water'
+  | 'coal'
+  | 'pullOut'
+  | 'repair';
+export type PointerAction = {
+  kind: PointerActionKind;
+  title: string;
+  detail?: string;
+};
+export type PointerActionView = PointerAction & { x: number; y: number };
 export type MapPick =
   | { kind: 'vehicle'; id: string }
-  | { kind: 'track'; edgeId: string; distance: number };
+  | { kind: 'track'; edgeId: string; distance: number }
+  | { kind: 'waterCrane'; craneId: string }
+  | { kind: 'coaling'; craneId: string };
 export type SceneLayers = {
   world: Container;
   terrain: Graphics;
@@ -57,6 +78,7 @@ export type SceneLayers = {
   woodland: Container;
   ground: Container;
   zones: Graphics;
+  trackAreas: Graphics;
   rails: Graphics;
   trackRods: Container;
   trackTongues: Container;

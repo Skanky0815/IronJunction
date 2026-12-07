@@ -24,7 +24,8 @@ export function SelectSection({ state }: { state: GameState }) {
         <li>Lok auf der Karte anklicken oder mit der Taste N wählen.</li>
         <li>
           Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und
-          auf das Zielgleis klicken.
+          das Ziel anklicken; der Hinweis am Zeiger nennt die Aktion: fahren,
+          ankuppeln, laden, ausziehen, versorgen oder reparieren.
         </li>
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt

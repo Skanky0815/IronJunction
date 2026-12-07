@@ -1,22 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import type { MapPick } from '../../src/rendering/world-view-types';
 import { renderShell } from './harness';
 
 function panel() {
   return screen.getByTestId('shunting-panel');
 }
 
-function addStep(kind: string, target: string | RegExp) {
-  const scope = within(panel());
-  const kindSelect = scope.getByLabelText('Schrittart') as HTMLSelectElement;
-  const kindOption = [...kindSelect.options].find((o) => o.text === kind)!;
-  fireEvent.change(kindSelect, { target: { value: kindOption.value } });
-  const select = scope.getByLabelText('Ziel des Schritts') as HTMLSelectElement;
-  const option = [...select.options].find((o) =>
-    typeof target === 'string' ? o.text === target : target.test(o.text),
-  )!;
+function pick(game: ReturnType<typeof renderShell>, target: MapPick) {
+  act(() => game.latest.ctx!.ui.nav.picker!.pick(target));
+}
+
+function detach(target: RegExp) {
+  const select = within(panel()).getByLabelText(
+    'Wagen abstellen',
+  ) as HTMLSelectElement;
+  const option = [...select.options].find((o) => target.test(o.text))!;
   fireEvent.change(select, { target: { value: option.value } });
-  fireEvent.click(scope.getByRole('button', { name: 'Hinzufügen' }));
+  fireEvent.click(
+    within(panel()).getByRole('button', { name: 'Abstellen hinzufügen' }),
+  );
 }
 
 function summary() {
@@ -26,9 +29,13 @@ function summary() {
 describe('Rangierauftrag im Lokinspektor', () => {
   it('plans, reorders, starts, pauses and cancels a chain for the T3', () => {
     const game = renderShell();
-    addStep('Fahren zu', 'Ladezone Schotterwerk');
-    addStep('Wagen ankuppeln', /Om 41201/);
-    addStep('Wagen abstellen', /Om 41201/);
+    fireEvent.click(
+      within(panel()).getByRole('button', { name: 'Auf der Karte wählen' }),
+    );
+    expect(game.latest.ctx!.ui.nav.mode).toBe('pick');
+    pick(game, { kind: 'track', edgeId: 'mine', distance: 150 });
+    pick(game, { kind: 'vehicle', id: 'wagen-01' });
+    detach(/Om 41201/);
     const steps = within(panel()).getByRole('list', {
       name: 'Geplante Schritte',
     });
@@ -50,7 +57,7 @@ describe('Rangierauftrag im Lokinspektor', () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent);
     expect(items[0]).toMatch(/^Ankuppeln Om 41201/);
-    expect(items[1]).toBe('Fahren zu Ladezone Schotterwerk');
+    expect(items[1]).toMatch(/^Fahren zu .* 150 m$/);
     expect(items[2]).toMatch(/^Abstellen Om 41201/);
     fireEvent.click(
       within(panel()).getByRole('button', { name: 'Auftrag starten' }),

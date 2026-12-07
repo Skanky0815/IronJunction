@@ -3,6 +3,7 @@ import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
+import { pullOutZones } from '../simulation/pull-out-zones';
 import { transferConsists } from './save-transfers';
 import { portalById, withinZone } from '../simulation/portals';
 import { validTrainRun } from '../simulation/train-numbers';
@@ -60,7 +61,7 @@ function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
 function validateJourney(s: GameState, c: Consist) {
   if (
     c.journey?.service !== undefined &&
-    (!['water', 'coal'].includes(c.journey.service) ||
+    (!['water', 'coal', 'repair'].includes(c.journey.service) ||
       c.vehicleIds.length !== 1 ||
       c.service ||
       (c.journey.final ?? c.journey).edgeId !== 'shed')
@@ -129,11 +130,36 @@ function validateTrain(s: GameState, c: Consist) {
     throw Error('Ungültige Zugnummer.');
 }
 
+function validatePullOut(s: GameState, c: Consist) {
+  const p = c.pullOut;
+  if (p === undefined) return;
+  const zone = pullOutZones(s.network).find((z) => z.signalId === p.signalId);
+  const edge = shape(p, PULL_OUT) && s.network.edges[p.edgeId];
+  if (
+    !zone ||
+    !edge ||
+    zone.markerId !== p.markerId ||
+    p.distance < 0 ||
+    p.distance > edge.geometry.length ||
+    c.movementMode !== 'shunt'
+  )
+    throw Error('Ungültiger Ausziehauftrag.');
+}
+
+const PULL_OUT = {
+  signalId: '',
+  markerId: '',
+  edgeId: '',
+  distance: 0,
+  requested: false,
+};
+
 export function validateConsistStates(s: GameState) {
   for (const c of s.consists) {
     validateTrain(s, c);
     validateOffstage(s, c);
     validateJourney(s, c);
     validateSignalWait(s, c);
+    validatePullOut(s, c);
   }
 }

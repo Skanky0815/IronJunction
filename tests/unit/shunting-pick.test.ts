@@ -3,6 +3,8 @@ import { applyCommand } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
 import { detachGroups, pickStep } from '../../src/ui/shunting/shunting-options';
 import { scenarios } from '../helpers/scenarios';
+import { pickAction } from '../../src/ui/shunting/pick-action';
+import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 
 describe('Rangierschritte per Kartenklick', () => {
   it('turns a track click into a drive step to that point', () => {
@@ -79,5 +81,71 @@ describe('Abstellen nur aus dem Verband', () => {
       expect(
         g.wagonIds.every((id) => s.vehicles[id].kind !== 'locomotive'),
       ).toBe(true);
+  });
+});
+
+describe('Aktionsvorschau und Kartenklick an Ladegleis, Wasserkran und Bekohlung', () => {
+  it('loads on the loading siding when coupled wagons have open orders there and drives elsewhere', () => {
+    const s = quarryGameSetup();
+    const pick = { kind: 'track' as const, edgeId: 'mine', distance: 60 };
+    const step = pickStep(s, 'lok-01', [], pick);
+    expect(step).toMatchObject({ kind: 'load', site: 'mine' });
+    expect(pickAction(s, 'lok-01', [], pick)).toMatchObject({
+      kind: 'load',
+      title: 'Beladen',
+    });
+    expect(
+      pickStep(s, 'lok-01', [], { kind: 'track', edgeId: 'g3', distance: 50 }),
+    ).toMatchObject({ kind: 'drive' });
+    expect(pickStep(s, 'lok-01', step ? [step] : [], pick)).toMatchObject({
+      kind: 'drive',
+    });
+  });
+
+  it('turns the water crane and the coaling crane into service steps', () => {
+    const s = createWorld();
+    expect(
+      pickStep(s, 'lok-01', [], { kind: 'waterCrane', craneId: 'depot' }),
+    ).toEqual({ kind: 'water', craneId: 'depot', label: 'Wasserkran Bw' });
+    expect(
+      pickAction(s, 'lok-01', [], { kind: 'coaling', craneId: 'bw' }),
+    ).toEqual({ kind: 'coal', title: 'Bekohlen', detail: 'Bekohlung Bw' });
+  });
+
+  it('shows exactly the action the click would add and nothing on a locomotive', () => {
+    const s = createWorld();
+    for (const pick of [
+      { kind: 'vehicle' as const, id: 'wagen-02' },
+      { kind: 'track' as const, edgeId: 'g3', distance: 40 },
+    ])
+      expect(pickAction(s, 'lok-01', [], pick)?.kind).toBe(
+        pickStep(s, 'lok-01', [], pick)?.kind,
+      );
+    expect(
+      pickAction(s, 'lok-01', [], { kind: 'vehicle', id: 'lok-01' }),
+    ).toBeNull();
+  });
+
+  it('turns a click between shunting signal and limit board into a pull-out', () => {
+    const s = createWorld();
+    for (const [edgeId, distance, signalId] of [
+      ['lead', 30, 'SpW'],
+      ['west', 100, 'SpW'],
+      ['de', 120, 'SpO'],
+    ] as const) {
+      const pick = { kind: 'track' as const, edgeId, distance };
+      expect(pickStep(s, 'lok-01', [], pick)).toEqual({
+        kind: 'pullOut',
+        signalId,
+        label: `hinter ${signalId}`,
+      });
+      expect(pickAction(s, 'lok-01', [], pick)).toMatchObject({
+        kind: 'pullOut',
+        title: 'Ausziehen',
+      });
+    }
+    expect(
+      pickStep(s, 'lok-01', [], { kind: 'track', edgeId: 'de', distance: 30 }),
+    ).toMatchObject({ kind: 'drive' });
   });
 });

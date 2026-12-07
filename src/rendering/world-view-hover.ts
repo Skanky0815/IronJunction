@@ -1,18 +1,22 @@
 import { eventToWorld } from './camera-transform';
 import { hoverQuarry } from './world-view-quarry-pointer';
 import type { Camera } from './world-view-camera';
-import type { WorldContext } from './world-view-types';
+import type { PointerAction, WorldContext } from './world-view-types';
 import { hoverCoupler } from './world-view-couplers';
 import { hoverHandSwitch } from './world-view-hand-switch-pointer';
 import { hoverWaterCrane } from './world-view-crane-pointer';
 import { hoverCoaling } from './world-view-coal-pointer';
-import { pickSelection, pickVehicle, trackHit } from './world-view-pick';
+import { pickSelection } from './world-view-pick';
+import { mapPickAt } from './map-pick-target';
+import type { Point } from '../shared/types';
 import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 
 export function resetPointer(ctx: WorldContext) {
   ctx.app.canvas.title = '';
   ctx.app.canvas.style.cursor = '';
   ctx.element.dataset.hoveredCoupler = '';
+  ctx.element.dataset.pointerAction = '';
+  ctx.props.current.onPointerAction?.(null);
 }
 
 export function hoverPointer(
@@ -24,14 +28,56 @@ export function hoverPointer(
   const { scale } = camera.view;
   const p = eventToWorld(camera.view, ctx.element, event);
   const { state, mode } = ctx.props.current;
-  if (mode !== 'pick' && hoverObject(ctx, camera, event)) return;
+  if (mode === 'route' && hoverHandSwitch(ctx, camera, event)) return;
+  if (mode === 'select' && hoverObject(ctx, camera, event))
+    return showAction(ctx, serviceAction(ctx, p, scale), event);
   if (mode !== 'select') {
-    const track = trackHit(state, p);
-    const hit = mode === 'pick' && pickVehicle(state, p, scale, 9);
-    ctx.app.canvas.style.cursor =
-      hit || (track && track.separation < 18 / scale) ? 'pointer' : 'crosshair';
+    const action = targetAction(ctx, p, scale);
+    ctx.app.canvas.style.cursor = action ? 'pointer' : 'crosshair';
+    showAction(ctx, action, event);
   } else if (pickSelection(state, p, scale))
     ctx.app.canvas.style.cursor = 'pointer';
+}
+
+export function targetAction(
+  ctx: WorldContext,
+  p: Point,
+  scale: number,
+): PointerAction | null {
+  const { state, previewPick } = ctx.props.current;
+  const pick = mapPickAt(state, p, scale);
+  return pick ? (previewPick?.(pick) ?? null) : null;
+}
+
+const SERVICE: Record<string, PointerAction> = {
+  waterCrane: { kind: 'water', title: 'Wasser nehmen' },
+  coaling: { kind: 'coal', title: 'Bekohlen' },
+};
+
+function serviceAction(ctx: WorldContext, p: Point, scale: number) {
+  const { state, selection } = ctx.props.current;
+  if (
+    selection?.kind !== 'vehicle' ||
+    state.vehicles[selection.id]?.kind !== 'locomotive'
+  )
+    return null;
+  const pick = mapPickAt(state, p, scale);
+  return (pick && SERVICE[pick.kind]) ?? null;
+}
+
+function showAction(
+  ctx: WorldContext,
+  action: PointerAction | null,
+  event: PointerEvent,
+) {
+  ctx.element.dataset.pointerAction = action?.kind ?? '';
+  if (!action) return ctx.props.current.onPointerAction?.(null);
+  const rect = ctx.element.getBoundingClientRect();
+  ctx.props.current.onPointerAction?.({
+    ...action,
+    x: event.clientX - rect.left,
+    y: event.clientY - rect.top,
+  });
 }
 
 function hoverObject(ctx: WorldContext, camera: Camera, event: PointerEvent) {

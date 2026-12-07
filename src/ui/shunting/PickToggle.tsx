@@ -4,19 +4,23 @@ import type { GameState, ShuntStep } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import type { MapPick } from '../../rendering/world-view-types';
 import { pickStep } from './shunting-options';
+import { pickAction } from './pick-action';
 
 type Props = {
   ctx: AppCtx;
   loco: string;
+  draft: ShuntStep[];
   onPicked: (update: (draft: ShuntStep[]) => ShuntStep[]) => void;
 };
 
-function useMapPicker({ ctx, loco, onPicked }: Props) {
+function useMapPicker({ ctx, loco, draft, onPicked }: Props) {
   const { setMode, setPicker } = ctx.ui.nav;
   const active = ctx.ui.nav.mode === 'pick';
   const latest = useRef<GameState>(ctx.state);
+  const plan = useRef(draft);
   useEffect(() => {
     latest.current = ctx.state;
+    plan.current = draft;
   });
   useEffect(
     () => () => {
@@ -31,7 +35,9 @@ function useMapPicker({ ctx, loco, onPicked }: Props) {
       return step ? [...d, step] : d;
     });
   const toggle = () => {
-    setPicker(active ? null : { pick: add });
+    const preview = (p: MapPick) =>
+      pickAction(latest.current, loco, plan.current, p);
+    setPicker(active ? null : { pick: add, preview });
     setMode(active ? 'select' : 'pick');
   };
   return { active, toggle };

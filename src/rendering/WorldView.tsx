@@ -1,13 +1,18 @@
 import { worldRenderError } from './world-render-error';
 import { MapLoading } from './MapLoading';
 import { EquipmentNameplates } from './EquipmentNameplates';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { PointerActionBadge } from './PointerActionBadge';
 import type { RefObject } from 'react';
 import type { GameState } from '../shared/types';
 import { automaticBox } from '../ui/interlocking/automatic';
 import { layoutKey, mountWorld } from './world-view-mount';
 import { trackNameplates } from './world-view-types';
-import type { NameplateLayers, WorldViewProps } from './world-view-types';
+import type {
+  NameplateLayers,
+  PointerActionView,
+  WorldViewProps,
+} from './world-view-types';
 
 export type { MapControls } from './world-view-types';
 
@@ -89,8 +94,29 @@ function useWorldScene(props: WorldViewProps) {
   };
 }
 
+function usePointerAction() {
+  const show = useRef<(action: PointerActionView | null) => void>(() => {});
+  const register = useCallback(
+    (fn: (action: PointerActionView | null) => void) => {
+      show.current = fn;
+    },
+    [],
+  );
+  const onPointerAction = useCallback(
+    (action: PointerActionView | null) => show.current(action),
+    [],
+  );
+  return { register, onPointerAction };
+}
+
 export function WorldView(props: WorldViewProps) {
-  const scene = useWorldScene(props);
+  const pointer = usePointerAction();
+  const clearAction = pointer.onPointerAction;
+  useEffect(() => clearAction(null), [props.mode, clearAction]);
+  const scene = useWorldScene({
+    ...props,
+    onPointerAction: pointer.onPointerAction,
+  });
   const { host, renderError, loading } = scene;
   return (
     <div
@@ -100,6 +126,7 @@ export function WorldView(props: WorldViewProps) {
       aria-label="Interaktive Eisenbahnkarte: ziehen zum Verschieben, Mausrad zum Zoomen"
     >
       <MapNameplates props={props} scene={scene} />
+      <PointerActionBadge register={pointer.register} />
       {loading && !renderError && <MapLoading />}
       {renderError && (
         <p className="render-error" role="alert">

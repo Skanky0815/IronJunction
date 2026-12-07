@@ -12,6 +12,22 @@ function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
   }
   return ids;
 }
+export function cargoHint(
+  state: GameState,
+  loco: string,
+  draft: ShuntStep[],
+  edgeId: string,
+) {
+  const site = INDUSTRIES.find((i) => i.siding === edgeId);
+  if (!site) return null;
+  const wagons = [...plannedWagons(state, loco, draft)].filter(
+    (id) => state.vehicles[id]?.kind !== 'locomotive',
+  );
+  return wagons.length
+    ? `${site.name}: kein offener Auftrag der Wagen für diese Anlage`
+    : `${site.name}: erst Wagen ankuppeln, dann be- oder entladen`;
+}
+
 export function loadingOptions(
   state: GameState,
   loco: string,
@@ -23,10 +39,10 @@ export function loadingOptions(
     draft.flatMap((step) => ('orderIds' in step ? step.orderIds : [])),
   );
   return INDUSTRIES.flatMap((site) => {
+    const facility = site.loadingFacility;
     if (
       !site.siding ||
-      !site.loadingFacility?.requiresLocomotive ||
-      !site.loadingFacility.operations.includes(kind)
+      (facility?.requiresLocomotive && !facility.operations.includes(kind))
     )
       return [];
     const orders = matchingOrders(state, site.siding, kind, ids, used);

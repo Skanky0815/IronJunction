@@ -89,16 +89,20 @@ export function MarkerSection() {
         Osten schon vor der Weiche zum Sägewerk. Rangierfahrten über SpI in
         Sägewerk und Schotterwerk gehen ohne Freigabe; längere Verbände ziehst
         du sonst über West aus. Die automatische Übergabe holt sich die Freigabe
-        selbst. Darüber hinaus rangiert ein Verband nur mit FDL-Freigabe: In der
-        Hebelleiste unter „Rangierhalt“ gibst du sie für genau diesen Verband
-        frei. Sie gilt für eine Fahrt über die Tafel und verfällt beim
-        Richtungswechsel; Streckenblock, Belegung und Fahrstraßen gelten weiter.
-        Der Prellbock mit Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße
-        Grenzzeichen steht zwischen zusammenlaufenden Gleisen. Es markiert, bis
-        wohin Fahrzeuge stehen dürfen, ohne das Nachbargleis zu behindern. Beim
-        Abstellen muss der gesamte Fahrzeugverband hinter dem Grenzzeichen
-        bleiben; auch Puffer und das letzte Wagenende dürfen nicht darüber
-        hinausragen.
+        selbst. Zwischen SpW und Ra-W sowie zwischen SpO und Ra-O liegt je ein
+        Ausziehgleis, blau als Betriebsbereich markiert. Ein Klick darauf als
+        Rangierfahrt zieht den ganzen Verband knapp hinter das Rangiersignal.
+        Passt er nicht vor die Tafel, hält die Lok davor und bittet per Funk um
+        Freigabe; nach der Freigabe fährt sie weiter. Darüber hinaus rangiert
+        ein Verband nur mit FDL-Freigabe: In der Hebelleiste unter „Rangierhalt“
+        gibst du sie für genau diesen Verband frei. Sie gilt für eine Fahrt über
+        die Tafel und verfällt beim Richtungswechsel; Streckenblock, Belegung
+        und Fahrstraßen gelten weiter. Der Prellbock mit Haltscheibe beendet
+        jedes Stumpfgleis. Das rot-weiße Grenzzeichen steht zwischen
+        zusammenlaufenden Gleisen. Es markiert, bis wohin Fahrzeuge stehen
+        dürfen, ohne das Nachbargleis zu behindern. Beim Abstellen muss der
+        gesamte Fahrzeugverband hinter dem Grenzzeichen bleiben; auch Puffer und
+        das letzte Wagenende dürfen nicht darüber hinausragen.
       </p>
     </Section>
   );

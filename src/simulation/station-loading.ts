@@ -13,9 +13,15 @@ export const cargoStep = (step: { kind: string }): step is CargoStep =>
 export const loadingFacility = (site: string) =>
   INDUSTRIES.find((i) => i.siding === site)?.loadingFacility;
 
-export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
+export function supportsStep(step: CargoStep) {
   const facility = loadingFacility(step.site);
-  if (!facility?.requiresLocomotive || !facility.operations.includes(step.kind))
+  if (facility?.requiresLocomotive)
+    return facility.operations.includes(step.kind);
+  return INDUSTRIES.some((i) => i.siding === step.site);
+}
+
+export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
+  if (!supportsStep(step))
     throw Error(
       'Diese Ladeanlage unterstützt die gewählte Aktion mit Lok nicht.',
     );

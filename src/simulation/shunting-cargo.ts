@@ -4,14 +4,13 @@ import {
   loadingFacility,
   stationConsist,
   stationOrders,
+  supportsStep,
 } from './station-loading';
 import { cargoWaitReason } from './cargo';
 
 export function validCargoStep(step: CargoStep) {
-  const facility = loadingFacility(step.site);
   return (
-    !!facility?.requiresLocomotive &&
-    facility.operations.includes(step.kind) &&
+    supportsStep(step) &&
     Array.isArray(step.orderIds) &&
     step.orderIds.length > 0 &&
     step.orderIds.every((id) => typeof id === 'string' && id.length > 0) &&

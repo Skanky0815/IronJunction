@@ -11,8 +11,10 @@ import type { CargoStep } from './shunting-types';
 export type Command =
   | { type: 'stationCargo'; consistId: string; step: CargoStep }
   | { type: 'loadQuarry'; consistId: string }
+  | { type: 'pullOut'; consistId: string; signalId: string }
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
+  | { type: 'driveToWorkshop'; vehicleId: string }
   | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
   | {
       type: 'driveTo';

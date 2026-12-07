@@ -68,6 +68,13 @@ function MarkerToggles({ ctx }: { ctx: AppCtx }) {
         onToggle={() => v.setShowLoadingZones(!v.showLoadingZones)}
       />
       <ViewToggle
+        label="Betriebs- und Wartungsbereiche anzeigen"
+        text="Betrieb und Wartung"
+        checked={v.showTrackAreas}
+        title="Blau: Ausziehgleise zwischen Rangiersignal und Rangierhalttafel. Violett: Wasserkran, Bekohlung und Werkstatt im Lokschuppen."
+        onToggle={() => v.setShowTrackAreas(!v.showTrackAreas)}
+      />
+      <ViewToggle
         label="Blockabschnitte und Signalmarker anzeigen"
         text="Blockabschnitte"
         checked={v.showBlocks}

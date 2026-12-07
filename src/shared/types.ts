@@ -4,7 +4,7 @@ import type { CargoOrder, Economy } from './economy-types';
 import type { RadioCall } from './radio-types';
 import type { PassengerStop } from './passenger-types';
 import type { Ledger } from './ledger-types';
-import type { ShuntingOrder, ShuntPermit } from './shunting-types';
+import type { PullOut, ShuntingOrder, ShuntPermit } from './shunting-types';
 import type { Transfers } from './transfer-types';
 
 export type * from './economy-types';
@@ -117,6 +117,7 @@ export type StopMarker = {
   platform: boolean;
   interlockingId?: string;
   branches?: string[];
+  pullOutSignal?: string;
 };
 export type Leg = { edgeId: string; direction: 1 | -1 };
 export type Vehicle = {
@@ -221,17 +222,18 @@ export type Consist = {
   journey?: {
     edgeId: string;
     distance: number;
-    service?: 'water' | 'coal';
+    service?: 'water' | 'coal' | 'repair';
     final?: { edgeId: string; distance: number };
     arrival?: Arrival;
   };
   reverseGoal?: {
     edgeId: string;
     distance: number;
-    service?: 'water' | 'coal';
+    service?: 'water' | 'coal' | 'repair';
     arrival?: Arrival;
   };
   offstage?: string;
+  pullOut?: PullOut;
   signalWait?: { signalId: string; edgeId: string; distance: number };
   movementMode: MovementMode;
   service?: {
@@ -353,7 +355,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 66;
+  version: 67;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

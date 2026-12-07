@@ -166,7 +166,7 @@ describe('Handbuch', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }));
     const vehicles = screen.getByTestId('handbook-vehicles');
     expect(vehicles.textContent).toContain(
-      '„Fahrziel setzen“ und auf das Zielgleis klicken.',
+      '„Fahrziel setzen“ und das Ziel anklicken',
     );
     expect(vehicles.querySelectorAll('.vehicle-preview')).toHaveLength(3);
     expect(vehicles.textContent).toContain(

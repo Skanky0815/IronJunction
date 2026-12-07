@@ -1,44 +1,12 @@
 import type { MapPick } from '../../rendering/world-view-types';
 import type { GameState, ShuntStep } from '../../shared/types';
 import { automaticConsist } from '../../simulation/freight';
-import { coalDeliveryZone } from '../../simulation/coal-sites';
+import { loadingOptions } from './loading-options';
+import { serviceStepFor } from './service-options';
+import { pullOutZoneAt } from '../../simulation/pull-out-zones';
+import { inWorkshopSpan, WORKSHOP_EDGE } from '../../simulation/workshop-goal';
 
-export type Destination = {
-  id: string;
-  label: string;
-  edgeId: string;
-  distance: number;
-};
 export type WagonGroup = { id: string; label: string; wagonIds: string[] };
-
-const TRACKS = ['g0', 'g1', 'g2', 'g3', 'g4'];
-const SIDINGS: [string, string, number][] = [
-  ['saw', 'Ladezone Sägewerk', 10],
-  ['mine', 'Ladezone Schotterwerk', 10],
-  ['goodsShed', 'Ladezone Güterschuppen', 40],
-  ['shed', 'Lokschuppen', 20],
-  ['shedTwo', 'Lokschuppen Gleis 2', 20],
-];
-
-function place(id: string, label: string, edgeId: string, distance: number) {
-  return { id, label, edgeId, distance };
-}
-
-export function destinations(state: GameState): Destination[] {
-  const { edges } = state.network,
-    end = (id: string) => edges[id].geometry.length;
-  return [
-    ...TRACKS.map((id) => place(id, edges[id].name, id, end(id) / 2)),
-    ...SIDINGS.map(([id, label, back]) => place(id, label, id, end(id) - back)),
-    place(
-      'coal',
-      'Entladezone Bw-Bansen',
-      'coal',
-      coalDeliveryZone(state.network).high,
-    ),
-    place('west', edges.west.name, 'west', 160),
-  ];
-}
 
 function shortNumber(state: GameState, id: string) {
   return state.vehicles[id].number.replace(/^K\.P\.E\.V\.\s*/, '');
@@ -106,11 +74,30 @@ export function detachGroups(
 }
 
 export function stepTitle(step: ShuntStep) {
+  if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
+  if (step.kind === 'coal') return `Bekohlen an der ${step.label}`;
+  if (step.kind === 'repair') return `Reparieren im ${step.label}`;
   if (step.kind === 'load') return `Beladen ${step.label}`;
   if (step.kind === 'unload') return `Entladen ${step.label}`;
   if (step.kind === 'drive') return `Fahren zu ${step.label}`;
+  if (step.kind === 'pullOut') return `Ausziehen ${step.label}`;
   if (step.kind === 'couple') return `Ankuppeln ${step.label}`;
   return `Abstellen ${step.label}`;
+}
+
+function cargoStepOn(
+  state: GameState,
+  loco: string,
+  draft: ShuntStep[],
+  edgeId: string,
+) {
+  for (const kind of ['unload', 'load'] as const) {
+    const option = loadingOptions(state, loco, draft, kind).find(
+      (o) => o.id === edgeId,
+    );
+    if (option) return option.step;
+  }
+  return null;
 }
 
 function trackStep(
@@ -125,6 +112,27 @@ function trackStep(
     distance,
     label: `${edge.name} · ${Math.round(distance)} m`,
   };
+}
+
+function workshopStep(state: GameState, edgeId: string, distance: number) {
+  return inWorkshopSpan(state.network, edgeId, distance)
+    ? serviceStepFor('repair', WORKSHOP_EDGE)
+    : null;
+}
+
+function pullOutStep(
+  state: GameState,
+  edgeId: string,
+  distance: number,
+): ShuntStep | null {
+  const zone = pullOutZoneAt(state.network, edgeId, distance);
+  return zone
+    ? {
+        kind: 'pullOut',
+        signalId: zone.signalId,
+        label: `hinter ${zone.signalId}`,
+      }
+    : null;
 }
 
 function ownDetach(state: GameState, loco: string, id: string) {
@@ -161,8 +169,15 @@ export function pickStep(
   draft: ShuntStep[],
   pick: MapPick,
 ): ShuntStep | null {
+  if (pick.kind === 'waterCrane') return serviceStepFor('water', pick.craneId);
+  if (pick.kind === 'coaling') return serviceStepFor('coal', pick.craneId);
   if (pick.kind === 'track')
-    return trackStep(state, pick.edgeId, pick.distance);
+    return (
+      cargoStepOn(state, loco, draft, pick.edgeId) ??
+      workshopStep(state, pick.edgeId, pick.distance) ??
+      pullOutStep(state, pick.edgeId, pick.distance) ??
+      trackStep(state, pick.edgeId, pick.distance)
+    );
   if (state.vehicles[pick.id]?.kind === 'locomotive') return null;
   return wagonStep(state, loco, draft, pick.id);
 }

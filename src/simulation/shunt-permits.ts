@@ -89,8 +89,14 @@ function nearEdges(s: GameState, edgeId: string) {
 export function shuntLimitCandidates(s: GameState, markerId: string) {
   const marker = limitMarker(s, markerId);
   const edges = nearEdges(s, marker.position.edgeId);
-  const waiting =
-    s.freight?.waitReason === BEYOND_SHUNT_LIMIT ? [s.freight.consistId] : [];
+  const waiting = [
+    ...(s.freight?.waitReason === BEYOND_SHUNT_LIMIT
+      ? [s.freight.consistId]
+      : []),
+    ...s.consists
+      .filter((c) => c.pullOut?.requested && c.pullOut.markerId === markerId)
+      .map((c) => c.id),
+  ];
   const near = s.consists
     .filter(
       (c) =>

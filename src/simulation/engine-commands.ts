@@ -13,6 +13,8 @@ import { buyVehicle } from './procurement';
 import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
+import { clearPullOut, startPullOut } from './engine-pull-out';
+import { driveToWorkshop } from './engine-workshop';
 import { setBlockPostMode } from './engine-block-commands';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
@@ -141,6 +143,17 @@ function transferHandlers(): Pick<
     returnTransfer: (s, c) => returnTransfer(s, c.locomotiveId, c.wagonIds),
   };
 }
+function depotHandlers(): Pick<
+  GlobalHandlers,
+  'driveToWaterCrane' | 'driveToCoalCrane' | 'driveToWorkshop' | 'pullOut'
+> {
+  return {
+    driveToWaterCrane,
+    driveToCoalCrane,
+    driveToWorkshop,
+    pullOut: startPullOut,
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     stationCargo: startStationCargo,
@@ -157,8 +170,7 @@ function createGlobalHandlers(): GlobalHandlers {
     ...serviceHandlers(),
     releaseRoute,
     driveTo,
-    driveToWaterCrane,
-    driveToCoalCrane,
+    ...depotHandlers(),
     planMove,
     setRoute,
     startRoute,
@@ -210,6 +222,7 @@ export function dispatchCommand(
       : undefined;
   if (!context.automatic && own?.quarry && command.type !== 'stop')
     throw Error('Schotterverladung zuerst anhalten.');
+  clearPullOut(s, command);
   const handler = (
     (globalTable ??= createGlobalHandlers()) as Partial<
       Record<Command['type'], AnyGlobalHandler>

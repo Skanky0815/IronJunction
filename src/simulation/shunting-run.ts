@@ -1,5 +1,17 @@
 import { cargoStep } from './station-loading';
 import { checkShuntingCargo } from './shunting-cargo';
+import {
+  checkZoneCargo,
+  zoneCargoSite,
+  zoneGoal,
+  zoneOrdersPlaced,
+} from './shunting-zone-cargo';
+import type { CargoStep } from '../shared/shunting-types';
+import {
+  serviceCommand,
+  serviceProgress,
+  serviceStep,
+} from './shunting-service';
 import type {
   Command,
   Consist,
@@ -33,7 +45,13 @@ function attempt(s: GameState, command: Command) {
 }
 
 function moving(c: Consist) {
-  return !!c.journey || c.target !== null || c.speed > 0 || !!c.reverseGoal;
+  return (
+    !!c.journey ||
+    c.target !== null ||
+    c.speed > 0 ||
+    !!c.reverseGoal ||
+    !!c.pullOut
+  );
 }
 
 function shunt(s: GameState, c: Consist) {
@@ -86,14 +104,38 @@ function detach(s: GameState, c: Consist, wagonIds: string[]) {
   return attempt(s, { type: 'split', consistId: c.id, after });
 }
 
-function begin(s: GameState, c: Consist, step: ShuntStep) {
+function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
+  if (serviceStep(step))
+    return shunt(s, c) ?? attempt(s, serviceCommand(step, loco));
+  if (cargoStep(step) && zoneCargoSite(step.site))
+    return shunt(s, c) ?? beginZoneCargo(s, c, step);
   if (cargoStep(step))
     return (
       shunt(s, c) ?? attempt(s, { type: 'stationCargo', consistId: c.id, step })
     );
   if (step.kind === 'drive') return drive(s, c, step.edgeId, step.distance);
+  if (step.kind === 'pullOut')
+    return (
+      shunt(s, c) ??
+      attempt(s, { type: 'pullOut', consistId: c.id, signalId: step.signalId })
+    );
   if (step.kind === 'couple') return approach(s, c, step.wagonIds);
   return detach(s, c, step.wagonIds);
+}
+
+function startZoneCargo(s: GameState, c: Consist) {
+  return attempt(s, { type: 'cargo', consistId: c.id });
+}
+
+function beginZoneCargo(s: GameState, c: Consist, step: CargoStep) {
+  try {
+    if (zoneOrdersPlaced(s, c, step)) return startZoneCargo(s, c);
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Ladeschritt offen.';
+  }
+  const goal = zoneGoal(s, c, step.site);
+  if (!goal) return 'Ladezone in dieser Lage nicht erreichbar.';
+  return drive(s, c, goal.edgeId, goal.distance);
 }
 
 function holds(c: Consist, wagonIds: string[]) {
@@ -106,8 +148,11 @@ function arrived(c: Consist): Check {
 }
 
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
+  if (serviceStep(step)) return serviceProgress(s, c, moving(c));
+  if (cargoStep(step) && zoneCargoSite(step.site))
+    return checkZoneCargo(s, c, step, () => startZoneCargo(s, c));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
-  if (step.kind === 'drive') return arrived(c);
+  if (step.kind === 'drive' || step.kind === 'pullOut') return arrived(c);
   if (step.kind === 'detach')
     return step.wagonIds.some((id) => c.vehicleIds.includes(id))
       ? { wait: 'Abkuppeln nicht möglich.' }
@@ -139,6 +184,8 @@ function reportDone(s: GameState, o: ShuntingOrder) {
   radio(s, driverCall(s, c), message, 'success');
 }
 
+const steps = (n: number) => (n === 1 ? '1 Schritt' : `${n} Schritte`);
+
 function reportStart(s: GameState, o: ShuntingOrder, c: Consist) {
   if (o.reported) return;
   o.reported = true;
@@ -146,7 +193,7 @@ function reportStart(s: GameState, o: ShuntingOrder, c: Consist) {
   radio(
     s,
     driverCall(s, c),
-    `Beginne mit dem Rangierauftrag, ${o.steps.length} Schritte${goal ? `, Ziel: ${goal}` : ''}.`,
+    `Beginne mit dem Rangierauftrag, ${steps(o.steps.length)}${goal ? `, Ziel: ${goal}` : ''}.`,
   );
 }
 
@@ -162,7 +209,7 @@ function runOrder(s: GameState, o: ShuntingOrder) {
   const step = o.steps[o.current];
   if (!o.started) {
     if (moving(c) || c.service) return void (o.reason = c.status);
-    const error = begin(s, c, step);
+    const error = begin(s, c, step, o.locomotiveId);
     o.reason = error ?? '';
     o.started = !error;
     if (o.started) reportStart(s, o, c);

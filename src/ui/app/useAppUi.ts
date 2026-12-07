@@ -1,4 +1,4 @@
-import type { MapPick } from '../../rendering/world-view-types';
+import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useRef, useState } from 'react';
 import { handbookOnStart } from './handbook-start';
 import type { PauseReason } from './pause-guard';
@@ -9,7 +9,10 @@ import type { RouteOption } from '../../simulation/detected-routes';
 export type ServiceDialog =
   'timetable' | 'orders' | 'cashbook' | 'transfers' | null;
 export type MapMode = 'select' | 'route' | 'pick';
-export type MapPicker = { pick: (p: MapPick) => void } | null;
+export type MapPicker = {
+  pick: (p: MapPick) => void;
+  preview?: (p: MapPick) => PointerAction | null;
+} | null;
 export type TrafficTab = 'freight' | 'passenger' | 'through';
 export type OrdersTab = 'transports' | 'wagons';
 
@@ -20,7 +23,8 @@ function useViewOptions() {
     [showSelectionFrames, setShowSelectionFrames] = useState(true),
     [showBlocks, setShowBlocks] = useState(false),
     [showJourneyTargets, setShowJourneyTargets] = useState(true),
-    [showLoadingZones, setShowLoadingZones] = useState(true);
+    [showLoadingZones, setShowLoadingZones] = useState(true),
+    [showTrackAreas, setShowTrackAreas] = useState(true);
   const showNumbers = useHeldShift();
   return {
     showNumbers,
@@ -38,6 +42,8 @@ function useViewOptions() {
     setShowJourneyTargets,
     showLoadingZones,
     setShowLoadingZones,
+    showTrackAreas,
+    setShowTrackAreas,
   };
 }
 

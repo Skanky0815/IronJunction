@@ -29,6 +29,7 @@ it('offers beginner aids on first start and switches all options and the real in
       showBlocks: enabled,
       showJourneyTargets: enabled,
       showLoadingZones: enabled,
+      showTrackAreas: enabled,
     });
     expect(game.latest.ctx!.ui.panels.debug).toBe(enabled);
   }

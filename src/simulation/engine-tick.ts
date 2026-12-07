@@ -1,6 +1,7 @@
 import { reuseUnloadedWagons } from './economy-assign';
 import { tickQuarryLoading } from './quarry-loading';
 import { tickShuntPermits } from './shunt-permits';
+import { tickPullOuts } from './engine-pull-out';
 import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
@@ -183,6 +184,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
       if (waitsForSignal(s, c)) resumeAfterSignal(s, c);
   tickReversals(s);
   tickJourneys(s);
+  tickPullOuts(s);
   tickFreight(s, dt);
   tickPassenger(s, dt);
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);

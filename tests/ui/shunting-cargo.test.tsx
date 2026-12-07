@@ -1,19 +1,16 @@
 import { expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 
 it('offers only supported actions for planned wagons and sends explicit loading steps', () => {
   const game = renderShell(quarryGameSetup());
   const panel = within(screen.getByTestId('shunting-panel'));
-  const kinds = panel.getByLabelText('Schrittart') as HTMLSelectElement;
-  expect([...kinds.options].map((o) => o.value)).toContain('load');
-  expect([...kinds.options].map((o) => o.value)).not.toContain('unload');
-  fireEvent.change(kinds, { target: { value: 'load' } });
-  fireEvent.change(panel.getByLabelText('Ziel des Schritts'), {
-    target: { value: 'mine' },
-  });
-  fireEvent.click(panel.getByRole('button', { name: 'Hinzufügen' }));
+  fireEvent.click(panel.getByRole('button', { name: 'Auf der Karte wählen' }));
+  const picker = game.latest.ctx!.ui.nav.picker!;
+  const track = { kind: 'track' as const, edgeId: 'mine', distance: 100 };
+  expect(picker.preview?.(track)).toMatchObject({ kind: 'load' });
+  act(() => picker.pick(track));
   expect(
     panel.getByRole('list', { name: 'Geplante Schritte' }).textContent,
   ).toContain('Beladen Schotterwerk');

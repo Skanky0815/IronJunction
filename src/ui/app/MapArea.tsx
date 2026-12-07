@@ -3,6 +3,7 @@ import type { MapPick } from '../../rendering/world-view-types';
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
 import { MapOverlays } from './MapOverlays';
+import { routeAction, routeCommands } from '../shunting/route-pick';
 
 function selectOnMap(ctx: AppCtx, selection: Selection) {
   ctx.ui.select(selection);
@@ -18,7 +19,17 @@ function mapHandlers(ctx: AppCtx) {
       ctx.command(c);
       nav.setMode('select');
     },
-    onPick: (pick: MapPick) => nav.picker?.pick(pick),
+    onPick: (pick: MapPick) => {
+      if (nav.picker) return nav.picker.pick(pick);
+      const list = routeCommands(ctx.state, ctx.sel.consist?.id, pick);
+      if (!list.length) return;
+      for (const c of list) ctx.command(c);
+      nav.setMode('select');
+    },
+    previewPick: (pick: MapPick) =>
+      nav.picker
+        ? (nav.picker.preview?.(pick) ?? null)
+        : routeAction(ctx.state, ctx.sel.consist?.id, pick),
     onLoaded: () => {
       ctx.ui.panels.openStartHandbook();
       ctx.ui.panels.mapLoaded(ctx.state.paused);
@@ -42,6 +53,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showBlocks={view.showBlocks}
       showJourneyTargets={view.showJourneyTargets}
       showLoadingZones={view.showLoadingZones}
+      showTrackAreas={view.showTrackAreas}
       showNumbers={view.showNumbers}
       mode={nav.mode}
       debug={panels.debug}

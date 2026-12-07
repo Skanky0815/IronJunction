@@ -1,0 +1,28 @@
+.pointer-action {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--surface-4) 40%, transparent);
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  color: var(--green-700);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+.pointer-action span {
+  font-weight: 600;
+}
+.pointer-action small {
+  flex-basis: 100%;
+  white-space: normal;
+  color: var(--text-muted);
+}

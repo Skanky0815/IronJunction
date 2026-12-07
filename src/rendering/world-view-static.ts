@@ -1,5 +1,7 @@
 import { drawTownStreet } from './world-view-town-street';
 import { loadingZone } from '../simulation/loading-zones';
+import { drawTrackAreas } from './world-view-track-areas';
+import { TRACK_AREA_COLORS } from './track-area-colors';
 import type { LoadingSite } from '../shared/types';
 import {
   drawTelegraphLines,
@@ -40,6 +42,7 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawDepotBuildings(ctx);
   drawFacilities(ctx);
   drawLoadingZones(ctx);
+  drawTrackAreas(ctx);
   drawMapTrackwork(ctx);
   drawGround(ctx);
   drawPathCrossings(ctx);
@@ -105,7 +108,7 @@ function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
     else terrain.lineTo(x, y);
   }
   terrain.stroke({
-    color: 0xd9bf78,
+    color: TRACK_AREA_COLORS.connection,
     width: id === 'coal' ? 3.4 : 8,
     alpha: 0.6,
   });
