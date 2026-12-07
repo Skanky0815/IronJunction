@@ -26,7 +26,7 @@ function chimney() {
       ),
     ),
     tube(point(2.46, 0, 3.94), point(2.46, 0, 4.0), 0.231, T3.black),
-    tube(point(2.46, 0, 4.001), T3_CHIMNEY_OUTLET, 0.18, 0x111814),
+    tube(point(2.46, 0, 4.001), T3_CHIMNEY_OUTLET, 0.18, T3.black),
   ];
 }
 function dome(x: number, radius: number, height: number) {
@@ -77,7 +77,7 @@ function boiler() {
         point(x, 0, T3.boilerZ),
         point(x + 0.035, 0, T3.boilerZ),
         0.631,
-        0x787b5e,
+        T3.greenLight,
       ),
     ),
     ...boilerHandrails(),

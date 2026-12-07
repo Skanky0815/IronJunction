@@ -61,7 +61,7 @@ function chimney() {
       ),
     ),
     tube(point(7.34, 0, 3.96), point(7.34, 0, 4.05), 0.24, G81.black),
-    tube(point(7.34, 0, 4.049), point(7.34, 0, 4.055), 0.18, 0x151b16),
+    tube(point(7.34, 0, 4.049), point(7.34, 0, 4.055), 0.18, G81.black),
   ];
 }
 function dome(x: number, r: number) {
@@ -104,7 +104,7 @@ function smokeboxDoor() {
       point(8.04, 0, G81.boilerZ),
       point(8.08, 0, G81.boilerZ),
       0.66,
-      0x42483d,
+      G81.black,
     ),
     ...doorRivets(),
     tube(

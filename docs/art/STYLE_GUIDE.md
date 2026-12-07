@@ -13,6 +13,10 @@ Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, 
 - Holzplanken besitzen gerichtete Maserung und dezente Abnutzung. Stein zeigt feines mineralisches Korn, leichte Kantenabnutzung und maßstäbliche Fugen. Metall bekommt kontrollierte Rundungshelligkeit und sparsame Alterung. Dies gilt auch für Bänke, Lampen, Bahnsteigkanten und die übrige Ausstattung.
 - Richtungslicht aus einer gemeinsamen Lichtseite ableiten, nicht je Objekt unterschiedlich malen. Kleine materialgebundene Kontaktschattierung ist zulässig; keine eingebrannten Bodenschatten. Glanz und Verschleiß bleiben zurückhaltend.
 
+## Lokomotivanstrich
+
+Alle Lokomotiven teilen den Anstrich aus `src/rendering/loco-paint.ts`: Kessel und Aufbau `#39352A`, Fahrwerk und Rahmen `#66332B`, Rauchkammer, Dach und alle übrigen schwarzen Teile `#0E0E10`. Hellere und dunklere Abstufungen werden dort abgeleitet. Neue Loks übernehmen diese Werte über ihre Spec, statt eigene Farbtöne einzutragen.
+
 ## Modularität und Performance
 
 Der Stil ist unabhängig von der Bauweise. Wände, Dach, Fenster, Türen, Entwässerung und andere Ausstattung bleiben echte Bauteile mit lokalen metrischen Ankern und stabilen Kennungen. Materialbilder werden auf diese Geometrie gelegt und gemeinsam wiederverwendet; ein einziges gedrehtes Gesamtbild ersetzt den Baukasten nicht. Spiel und Testgleis verwenden dieselben Definitionen.

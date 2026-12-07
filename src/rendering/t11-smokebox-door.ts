@@ -14,7 +14,7 @@ export function t11SmokeboxDoor() {
       point(4.555, 0, T11.boilerZ),
       point(4.59, 0, T11.boilerZ),
       0.59,
-      0x42483d,
+      T11.black,
     ),
     ...Array.from({ length: 24 }, (_, i) => {
       const a = (i * Math.PI) / 12,

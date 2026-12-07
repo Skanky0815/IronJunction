@@ -1,16 +1,13 @@
+import { LOCO_PAINT } from './loco-paint';
 import { T3_GEOMETRY } from '../shared/t3-geometry';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 
 export const T3 = {
+  ...LOCO_PAINT,
   ...T3_GEOMETRY,
   referenceLength: 8.591,
   boilerZ: 2.12,
-  green: 0x62694e,
-  greenLight: 0x7d8261,
-  red: 0xb15b43,
-  darkRed: 0x824035,
-  black: 0x353a34,
   steel: 0xb1b5a4,
   gearSteel: 0xc4c8c9,
   brass: 0xbba46a,

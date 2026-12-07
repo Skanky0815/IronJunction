@@ -64,7 +64,7 @@ function wheelHub(id: string, y: number, origin: ReturnType<typeof point>) {
         point(0, y + side * 0.1, 0.55),
         point(0, y + side * 0.115, 0.55),
         0.053,
-        0x88503d,
+        T3.darkRed,
       ),
     ],
     origin,

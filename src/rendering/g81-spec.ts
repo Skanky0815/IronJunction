@@ -1,3 +1,4 @@
+import { LOCO_PAINT } from './loco-paint';
 import { G81_LENGTH } from '../shared/g81-geometry';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -15,6 +16,7 @@ const tenderAxles = [-4.005, -2.1, 0].map(
   (offset) => tenderDoorEdge - tenderRadius + offset,
 );
 export const G81 = {
+  ...LOCO_PAINT,
   length: G81_LENGTH,
   front: 8.495,
   rear: -8.495,
@@ -33,16 +35,10 @@ export const G81 = {
   cabRear: -2.3,
   cabFront: -0.25,
   cabFloorZ: 1.23,
-  green: 0x62694e,
-  greenLight: 0x7d8261,
-  red: 0xb15b43,
-  darkRed: 0x824035,
-  black: 0x353a34,
   steel: 0xb1b5a4,
   gearSteel: 0xc4c8c9,
   brass: 0xbba46a,
   glass: 0x829c9e,
-  roof: 0x474b44,
   lining: 0x975e53,
 };
 export const g81Part = (

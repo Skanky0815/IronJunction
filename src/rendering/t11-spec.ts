@@ -1,3 +1,4 @@
+import { LOCO_PAINT } from './loco-paint';
 import { T11_GEOMETRY } from '../shared/t11-geometry';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
@@ -11,6 +12,7 @@ const boilerLift = (2.18 + 0.065 + boilerRadius - boilerZ) / 2;
 const boilerBottomZ = boilerZ + boilerLift - boilerRadius;
 
 export const T11 = {
+  ...LOCO_PAINT,
   length: 11.19,
   frameRear: T11_GEOMETRY.frameRear,
   rearFrameHalfWidth: 1.29,
@@ -52,11 +54,6 @@ export const T11 = {
   entryTopFront: -2.32,
   cabRear: T11_GEOMETRY.cabRear,
   cabFront: -1.5,
-  green: 0x62694e,
-  greenLight: 0x7d8261,
-  red: 0xb15b43,
-  darkRed: 0x824035,
-  black: 0x353a34,
   steel: 0xb1b5a4,
   gearSteel: 0xc4c8c9,
   brass: 0xbba46a,

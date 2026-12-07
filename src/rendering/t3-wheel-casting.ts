@@ -49,5 +49,5 @@ export function t3Counterweight(side: number, phase: number) {
     const a = phase + Math.PI - 1.08 + i * 0.12;
     return [0.444 * Math.cos(a), 0.444 * Math.sin(a)];
   });
-  return wheelCasting(outline, side * 0.87, 0.055, 0xa54e3b);
+  return wheelCasting(outline, side * 0.87, 0.055, T3.red);
 }

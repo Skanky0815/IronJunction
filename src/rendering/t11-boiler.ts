@@ -37,7 +37,7 @@ function chimney() {
       ),
     ),
     tube(point(4, 0, 4.12), point(4, 0, 4.19), 0.23, T11.black),
-    tube(point(4, 0, 4.191), point(4, 0, 4.2), 0.176, 0x141b16),
+    tube(point(4, 0, 4.191), point(4, 0, 4.2), 0.176, T11.black),
   ];
 }
 function dome() {

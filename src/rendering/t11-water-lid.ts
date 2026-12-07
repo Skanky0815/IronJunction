@@ -35,7 +35,7 @@ export function t11WaterNeck(side: number) {
     `water-neck:${side}`,
     [
       ...roundedDeck(0.04, 0.08, T11.green),
-      ...roundedDeck(0.079, 0.081, 0x232e29).map((s) => ({
+      ...roundedDeck(0.079, 0.081, T11.black).map((s) => ({
         ...s,
         points: s.points.map((q) => point(q.x * 0.88, q.y * 0.8, q.z)),
       })),
