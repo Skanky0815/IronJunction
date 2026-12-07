@@ -11,6 +11,12 @@ import {
 import { stopBoard } from '../../src/simulation/stop-markers';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
+import {
+  LINE_LAYOUT as L,
+  WEST_ACCESS_LENGTH,
+} from '../../src/simulation/world-line-layout';
+
+const RA_WEST = L.shuntLimit - WEST_ACCESS_LENGTH;
 
 function run(s: GameState) {
   for (let i = 0; i < 20000 && s.consists.some((c) => c.target !== null); i++)
@@ -65,10 +71,15 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
     ).x,
   ).toBeCloseTo(560, 3);
   expect(stopBoard(network, 'lead', 1, ['shuntLimit'])!.position.distance).toBe(
-    100,
+    RA_WEST,
   );
-  expect(stopBoard(network, 'east', 1, ['shuntLimit'])!.position.distance).toBe(
-    90,
+  const east = stopBoard(network, 'de', 1, ['shuntLimit'])!;
+  const spi = network.signals.find((x) => x.id === 'SpI')!;
+  expect(east.id).toBe('Ra-O');
+  expect(east.position.distance).toBeGreaterThan(spi.position.distance);
+  expect(east.position.distance).toBeLessThan(
+    network.edges.de.geometry.length -
+      network.turnouts.find((t) => t.switchId === 'W05')!.clearance.de,
   );
 });
 
@@ -81,7 +92,7 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
   const sp = routeCatalog(s.network, 'Fw').find(
     (r) => r.signalId === 'Sp1w' && r.edgeId === 'lead',
   )!;
-  expect(sp.distance).toBe(100);
+  expect(sp.distance).toBe(RA_WEST);
   const train = routeCatalog(s.network, 'Fw').find(
     (r) => r.signalId === 'Q1' && r.edgeId === 'lead',
   )!;
@@ -107,13 +118,13 @@ it('lässt Rangierfahrten nicht über die Rangierhalttafel, Zugfahrten aber scho
     type: 'move',
     consistId: c.id,
     edgeId: 'lead',
-    distance: 100,
+    distance: RA_WEST,
   });
   expect(c.target).not.toBeNull();
   run(s);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
     edgeId: 'lead',
-    distance: 100,
+    distance: RA_WEST,
   });
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, {

@@ -126,7 +126,7 @@ Für preußische einständige Rechteckschuppen und kleine Bw-Wassertürme wurden
 
 ## Formvorsignal Vn
 
-Vn verwendet für die Darstellung um 1920 eine zweibegriffige, klappbare gelbe Scheibe mit schwarz-weißem Rand, schräg angeordneten gelben/grünen Laternen und weißer Kennzeichnungstafel mit schwarzem Kreuz. Die waagerecht geklappte Scheibe kündigt Fahrt an, auch bei Hp 2 am Hauptsignal; ein späterer dreibegriffiger Zusatzflügel wird nicht dargestellt. Es folgt automatisch N und hat keinen Bedienhebel. Der Abstand von 250 m ist eine Vereinfachung des kompakten Spielplans.
+Vn verwendet für die Darstellung um 1920 eine zweibegriffige, klappbare gelbe Scheibe mit schwarz-weißem Rand, schräg angeordneten gelben/grünen Laternen und weißer Kennzeichnungstafel mit schwarzem Kreuz. Die waagerecht geklappte Scheibe kündigt Fahrt an, auch bei Hp 2 am Hauptsignal; ein späterer dreibegriffiger Zusatzflügel wird nicht dargestellt. Es folgt automatisch N und hat keinen Bedienhebel. Es steht 700 m vor N (siehe „Signalabstände auf den Strecken“).
 
 Zeitgenössische Quelle: P. Wücke, Organ für die Fortschritte des Eisenbahnwesens, Heft 4, 15. Februar 1920, Beschreibung bestehender Vorsignale und davon zu unterscheidende Änderungsvorschläge: https://ekeving.se/ext/Organ/1920/04.pdf.
 
@@ -170,7 +170,7 @@ Der eingleisige Streckenblock mit Erlaubnisfeld und Rückblock ist dem Felderblo
 
 ## Blockstelle und selbsttätige Blocksignale (#13)
 
-Preußische Strecken um 1920 wurden mit Felderblock und besetzten Blockstellen in Raumabschnitte geteilt; selbsttätige Blocksignale mit Gleisstromkreisen setzten sich in Deutschland erst später durch. Der Selbstblock der Blockstelle Bk ist daher eine bewusste spielerische Vereinfachung. Die Bedienung von Hand entspricht eher der historischen Blockstelle, jedoch ohne Blockfelder und Zugmeldungen. Die Blocksignale sind einflügelige Formsignale mit Formvorsignal im gleichen verkürzten Abstand wie Vn (250 m statt des Regelbremswegs).
+Preußische Strecken um 1920 wurden mit Felderblock und besetzten Blockstellen in Raumabschnitte geteilt; selbsttätige Blocksignale mit Gleisstromkreisen setzten sich in Deutschland erst später durch. Der Selbstblock der Blockstelle Bk ist daher eine bewusste spielerische Vereinfachung. Die Bedienung von Hand entspricht eher der historischen Blockstelle, jedoch ohne Blockfelder und Zugmeldungen. Die Blocksignale sind einflügelige Formsignale mit Formvorsignal im selben Abstand von 700 m wie Vn.
 
 ## Flankenschutz und Zustimmung (#3)
 
@@ -583,3 +583,24 @@ Beide Varianten sind getrennt beschaffbar: `gml` ohne Haus (12,5 t Arbeitsmasse,
 ## Sandvorräte als vorbereitete Fahrzeugdaten
 
 Sandbehälter und ihre Füllpunkte gehören zur Lok, bei G8.1 und P8 ausdrücklich nicht zum Tender. Die Anker folgen den vorhandenen metrischen Modellen; sie sind keine unabhängig vermessenen Vorbildpunkte. G8.1 verwendet beide vorhandenen Sandkästen. Die vorbereiteten Kapazitäten sind reine Spielannahmen: T3 100 kg, T11 150 kg, G8.1 300 kg, P8 250 kg, andere Katalogloks vorläufig 200 kg. Sie sind im Katalog als angenommener Sandvorrat gekennzeichnet. Die T3 startet wie bei Kohle und Wasser halb gefüllt, neu beschaffte und von außen eingesetzte Loks voll. Noch kein Sandverbrauch, keine Haftungswirkung und keine Befüllung im Bahnhof; die Besandungsanlage folgt in GitHub-Issue #214.
+
+## Signalabstände auf den Strecken (#193)
+
+Beide Strecken folgen demselben Schema, gemessen entlang des Gleises von der letzten Weiche (West W01, Ost W06). Die Werte stehen zentral in `src/simulation/world-line-layout.ts`.
+
+| Element                                | Ist vor #193 West       | Ist vor #193 Ost       | Soll beide Seiten                  |
+| -------------------------------------- | ----------------------- | ---------------------- | ---------------------------------- |
+| Rangierhalttafel Ra                    | 330 m, am Einfahrsignal | 90 m, am Einfahrsignal | West 300 m; Ost vor W05 hinter SpI |
+| Einfahrsignal A bzw. N                 | 330 m                   | 90 m                   | 400 m                              |
+| Vorsignal Vbkw2 bzw. Vbk2 (ausfahrend) | 380 m                   | 580 m                  | 700 m                              |
+| Vorsignal Va bzw. Vn                   | 620 m, 10 m hinter Bkw1 | 340 m                  | 1 100 m                            |
+| Blockstelle Bkw bzw. Bk                | 630 m                   | 830 m                  | 1 400 m                            |
+| Vorsignal Vbkw1 bzw. Vbk1 (einfahrend) | 880 m                   | 1 080 m                | 2 100 m                            |
+| Streckenende                           | 1 500 m                 | 1 240 m                | 2 750 m                            |
+
+Fahrtrichtung zum Bahnhof: Vbkw1/Vbk1 → Bkw1/Bk1 (700 m) → Va/Vn (300 m) → A/N (700 m) → Ra (100 m) → letzte Weiche (300 m). Aus dem Bahnhof: Ausfahrsignal → Ra → Vbkw2/Vbk2 → Bkw2/Bk2 (700 m dahinter).
+
+- **Vorsignalabstand 700 m.** Das Vorsignal steht im Bremswegabstand vor dem Hauptsignal ([ESO 1959](https://www.gesetze-im-internet.de/eso_1959/BJNR210220959.html), [EBO § 14](https://www.gesetze-im-internet.de/ebo/__14.html)). Ein Wert aus der preußischen Signalordnung 1907 wurde nicht gefunden; 700 m sind deshalb eine **Annahme** in der Größenordnung des späteren Regelbremswegs. Mit der Betriebsbremsung des Spiels (0,65 m/s²) und 10 m Halteabstand deckt das Züge mit Wagen (höchstens 65 km/h) und Fahrten bis etwa 105 km/h. Leerfahrten von S-Loks mit 110–120 km/h bräuchten 730–865 m; die Fahrlogik des Spiels bremst ohnehin auf jedes Haltsignal und nicht erst ab dem Vorsignal, der Abstand ist also Ankündigung und Vorbildnähe, keine Sicherung der Simulation. Warnabstand (Vorsignal → Hauptsignal) und Blocklänge (Blocksignal → Einfahrsignal, 1 000 m) sind getrennte Größen.
+- **Rangierhalttafel hinter dem Einfahrsignal.** Ra 10 markiert den Gefahrpunkt hinter dem Einfahrsignal; der Raum dazwischen bleibt frei, damit ein Zug, der das Halt zeigende Einfahrsignal überfährt, nicht in Rangierfahrten gerät ([OpenRailwayMap, Ra-Signale](https://wiki.OpenStreetMap.org/wiki/OpenRailwayMap/Tagging_in_Germany/Ra_and_Sh_Signals), [Deine Bahn 11/2020](https://www.system-bahn.net/wp-content/uploads/sites/2/2021/09/deine-bahn_2020-11-050-SB.pdf)). Der Schutzabstand von 100 m ist eine **Spielannahme**, ebenso die 300 m bis zur letzten Weiche im Westen: Sie reichen, damit der längste Gastzug (200 m) hinter SpW freifahren kann, ohne die Tafel zu überfahren. Im Osten steht Ra-O bewusst schon auf der östlichen Zufahrt vor W05, hinter SpI (**Spielentscheidung**): Rangierfahrten über SpI in Sägewerk und Schotterwerk bleiben frei (`branches`), wer nach Osten Richtung Strecke ausziehen will, braucht die FDL-Freigabe oder zieht über West aus. Die automatische Übergabe holt sich diese Freigabe mit demselben Befehl wie der Spieler.
+- **Vorher:** Ra stand jeweils genau am Einfahrsignal, im Osten nur 90 m hinter W06; Va stand 10 m hinter Bkw1; alle Vorsignale lagen pauschal 250 m vor ihrem Hauptsignal. Für die längeren Abstände sind beide Strecken um rund 1,25 km (West) bzw. 1,5 km (Ost) verlängert.
+- **Bauform der Gleissperrsignale.** Gleissperrsignale, die unmittelbar vor einem Hauptsignal stehen (`trainControlledBy`) oder zu einer Gruppenausfahrt gehören (Gleise in `groupEdges`), stehen am Mast; alle übrigen sind Zwergsignale am Boden. Die Bauform wird beim Aufbau des Netzes abgeleitet (`withGroundForms`).

@@ -35,7 +35,7 @@ function two() {
     a = s.consists[0],
     b = s.consists[2];
   a.path = [{ edgeId: 'east', direction: 1 }];
-  a.head = 300;
+  a.head = 310;
   b.path = [{ edgeId: 'works', direction: 1 }];
   b.head = 250;
   const v = s.vehicles[b.vehicleIds[0]];

@@ -6,7 +6,7 @@ import { freightBaggage } from './freight-fleet';
 import { hasFreightCollection } from './freight-ready';
 import { needsReversal, reversedCopy } from './journey-reversal';
 import { deliverToNeighbour } from './economy-wagons';
-import { BEYOND_SHUNT_LIMIT, hasShuntPermit } from './shunt-permits';
+import { passShuntLimit } from './freight-shunt-limit';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { COUPLER_GAP, consistLength, locate, occupancy } from './track';
@@ -184,10 +184,8 @@ function clearWestHead(s: GameState, c: Consist, p: Front) {
     quiet(s, { type: 'reverse', consistId: c.id });
     return freightPhase(s, 'returnEast');
   }
-  const blocked =
-    stop.beyondLimit &&
-    !(stop.limitMarkerId && hasShuntPermit(s, c.id, stop.limitMarkerId));
-  if (blocked) return freightWaiting(s, BEYOND_SHUNT_LIMIT);
+  const blocked = passShuntLimit(s, c, stop);
+  if (blocked) return freightWaiting(s, blocked);
   dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
 }
 function returnEast(s: GameState, c: Consist) {

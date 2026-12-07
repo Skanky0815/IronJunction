@@ -151,11 +151,20 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
   expect(drawing.get('SpI')!.graphic.visible).toBe(false);
   expect(drawGroundSignal(state, signal, root, drawing, 0, options)).toBe(true);
   expect(drawing.get('SpI')!.ground!.motion.angle).toBe(0);
-  expect(groundSignalVariant({ id: 'SpS' })).toBe('low');
-  expect(groundSignalVariant({ id: 'SpI' })).toBe('low');
-  expect(groundSignalVariant({ id: 'Sp3w' })).toBe('mast');
   root.destroy({ children: true, context: true });
   aspect.mockRestore();
+});
+it('builds lone shunting signals as dwarfs and keeps masts before main signals and at group exits', () => {
+  const signals = createWorld().network.signals.filter(
+    (s) => s.kind === 'ground',
+  );
+  const form = (id: string) =>
+    groundSignalVariant(signals.find((s) => s.id === id)!);
+  for (const id of ['SpS', 'SpI', 'SpM', 'SpD', 'SpW', 'SpG'])
+    expect(form(id), id).toBe('low');
+  for (const id of ['Sp1w', 'Sp1o', 'Sp2w', 'Sp2o', 'SpO', 'Sp3w', 'Sp5o'])
+    expect(form(id), id).toBe('mast');
+  expect(groundSignalVariant({})).toBe('mast');
 });
 it('uses the exact projected lamp anchor for picking in either direction and on curves', () => {
   const state = createWorld();

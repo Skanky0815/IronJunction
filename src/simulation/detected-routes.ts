@@ -4,7 +4,7 @@ import {
   signalControlsMovement,
 } from './interlocking-system';
 import type { GameState, Leg, MovementMode, Signal } from '../shared/types';
-import { stopBoard } from './stop-markers';
+import { intoBranch, stopBoard } from './stop-markers';
 import { transitions } from './track';
 import { buildPreparedRoute } from './prepared-routes';
 import { signalPoint } from './interlocking-order';
@@ -137,8 +137,24 @@ function collectOptions(
     }
     if (signal.kind === 'semaphore' && network.edges[leg.edgeId].shuntOnly)
       continue;
+    if (crossesStartLimit(network, signal, next)) continue;
     options.push(routeOption(network, signal, next, destination));
   }
+}
+
+function crossesStartLimit(
+  network: GameState['network'],
+  signal: Signal,
+  path: Leg[],
+) {
+  if (signal.kind !== 'ground') return false;
+  const { edgeId, direction, distance } = signal.position;
+  const limit = stopBoard(network, edgeId, direction, ['shuntLimit']);
+  return (
+    !!limit &&
+    (limit.position.distance - distance) * direction > 0 &&
+    !intoBranch(limit, path.slice(1))
+  );
 }
 
 export function routeCatalog(

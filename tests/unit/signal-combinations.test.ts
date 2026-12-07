@@ -1,3 +1,7 @@
+import {
+  LINE_LAYOUT as L,
+  WEST_ACCESS_LENGTH,
+} from '../../src/simulation/world-line-layout';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 
@@ -35,10 +39,13 @@ describe('Signalkombinationen und Gleissperrsignale', () => {
   it('teilt die Strecke nach Westhafen mit der Blockstelle Bkw', () => {
     const { blockPosts } = createWorld();
     expect(blockPosts.map((p) => p.id)).toEqual(['Bk', 'Bkw']);
-    expect(network.edges.lead.geometry.length).toBeCloseTo(1270, 0);
+    expect(WEST_ACCESS_LENGTH + network.edges.lead.geometry.length).toBeCloseTo(
+      L.end,
+      0,
+    );
     expect(byId('Bkw1').position).toEqual({
       edgeId: 'lead',
-      distance: 400,
+      distance: L.block - WEST_ACCESS_LENGTH,
       direction: -1,
     });
     expect(byId('Bkw2').position.direction).toBe(1);

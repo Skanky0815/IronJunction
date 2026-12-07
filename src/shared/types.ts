@@ -86,6 +86,7 @@ export type Signal = {
   groupEdges?: string[];
   arms?: 1 | 2;
   blockPost?: string;
+  form?: 'low' | 'mast';
 };
 export type Arrival = { direction: 1 | -1; facing: 1 | -1 };
 export type Station = {
@@ -114,6 +115,8 @@ export type StopMarker = {
   board: boolean;
   position: TrackPosition;
   platform: boolean;
+  interlockingId?: string;
+  branches?: string[];
 };
 export type Leg = { edgeId: string; direction: 1 | -1 };
 export type Vehicle = {
@@ -350,7 +353,7 @@ export type GameState = {
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 65;
+  version: 66;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

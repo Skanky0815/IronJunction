@@ -59,17 +59,21 @@ export function limitAhead(
 ) {
   let start = 0;
   let found: { marker: StopMarker; at: number } | null = null;
-  for (const leg of path) {
+  for (const [i, leg] of path.entries()) {
     const length = s.network.edges[leg.edgeId].geometry.length;
     for (const marker of limitsOnLeg(s, leg, mode, consistId)) {
       const at = start + markerAlongLeg(marker, leg, length);
       if (at < from - 1e-7 || at >= to - 1e-7) continue;
+      if (intoBranch(marker, path.slice(i + 1))) continue;
       if (!found || at < found.at) found = { marker, at };
     }
     start += length;
   }
   return found;
 }
+export const intoBranch = (marker: StopMarker, beyond: Leg[]) =>
+  !!marker.branches?.length &&
+  beyond.some((leg) => marker.branches!.includes(leg.edgeId));
 export function limitMessage(marker: StopMarker) {
   return marker.kind === 'bufferStop'
     ? `${marker.name}: Ziel liegt hinter der Haltscheibe.`

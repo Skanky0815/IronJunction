@@ -1,3 +1,5 @@
+import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -48,7 +50,7 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   for (let i = 0; i < 30000 && s.freight!.phase !== 'atSignal'; i++) tick(s);
   expect(s.freight!.phase).toBe('atSignal');
   expect(locate(s.network, driver.path, driver.head).distance).toBeCloseTo(
-    100,
+    LINE_LAYOUT.entry + SIGNAL_STOP_DISTANCE,
     5,
   );
   expect(driver.speed).toBe(0);

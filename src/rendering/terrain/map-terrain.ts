@@ -19,9 +19,9 @@ import { rasterizeTerrain } from './terrain-weights';
 import type { TerrainLayout } from './terrain-weights';
 
 export const MAP_TERRAIN_BOUNDS = {
-  left: -2000,
+  left: -3200,
   top: -2000,
-  right: 3500,
+  right: 4800,
   bottom: 3000,
 };
 const FLOOR_RADIUS = 13.5;

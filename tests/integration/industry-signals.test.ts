@@ -25,12 +25,7 @@ it.each(['saw', 'mine'])(
         .filter((route) => route.signalId === 'SpI')
         .map((route) => route.edgeId)
         .sort(),
-    ).toEqual(['east', 'mine', 'mineSiding', 'saw']);
-    expect(
-      routeCatalog(s.network, 'Ai').find(
-        (route) => route.signalId === 'SpI' && route.edgeId === 'east',
-      )!.distance,
-    ).toBe(90);
+    ).toEqual(['mine', 'mineSiding', 'saw']);
     c.path = [{ edgeId: 'de', direction: 1 }];
     c.head = signal.position.distance - 20;
     applyCommand(s, {

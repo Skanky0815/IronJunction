@@ -74,11 +74,8 @@ export function hasShuntPermit(
 }
 
 export function boxShuntLimits(s: GameState, boxId: string) {
-  const edges = s.network.lines
-    .filter((l) => l.interlockingId === boxId)
-    .flatMap((l) => l.edges);
   return s.network.stopMarkers.filter(
-    (m) => m.kind === 'shuntLimit' && edges.includes(m.position.edgeId),
+    (m) => m.kind === 'shuntLimit' && m.interlockingId === boxId,
   );
 }
 

@@ -7,6 +7,14 @@ import { blockState } from '../../src/simulation/blocks';
 import { validateSave } from '../../src/persistence/save';
 import { yard } from '../helpers/yard';
 import type { GameState } from '../../src/shared/types';
+import {
+  LINE_LAYOUT as L,
+  WEST_ACCESS_LENGTH,
+} from '../../src/simulation/world-line-layout';
+
+const RA = L.shuntLimit - WEST_ACCESS_LENGTH,
+  A_LEAD = L.entry - WEST_ACCESS_LENGTH,
+  BKW = L.block - WEST_ACCESS_LENGTH;
 
 function run(s: GameState) {
   for (let i = 0; i < 20000 && s.consists.some((c) => c.target !== null); i++)
@@ -38,11 +46,11 @@ function composedTrainOnLead(s: GameState, distance: number) {
   expect(train.vehicleIds).toContain('lok-01');
   expect(train.vehicleIds.length).toBeGreaterThan(1);
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
-  if (distance > 100)
+  if (distance > RA)
     applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
   applyCommand(s, { type: 'move', consistId: 'c1', edgeId: 'lead', distance });
   run(s);
-  if (distance > 100)
+  if (distance > RA)
     applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'shunt' });
   return train;
 }
@@ -58,12 +66,14 @@ function eastboundPassenger(s: GameState) {
 
 it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal einfahren', () => {
   const s = createWorld(),
-    train = composedTrainOnLead(s, 90);
+    train = composedTrainOnLead(s, RA - 10);
   const parts = occupancy(s).filter((o) => o.consistId === train.id);
   const block = entryBlock(s, 'west')!;
   expect(block.signalIds.sort()).toEqual(['Bkw1', 'Bkw2']);
   expect(parts.some((o) => o.edgeId === 'lead')).toBe(true);
-  expect(parts.every((o) => o.edgeId !== 'lead' || o.high <= 100)).toBe(true);
+  expect(parts.every((o) => o.edgeId !== 'lead' || o.high <= A_LEAD)).toBe(
+    true,
+  );
   expect(blockState(s, block)).toBe('free');
   expect(entryClear(s, 'west')).toBe(true);
   const c = eastboundPassenger(s);
@@ -96,10 +106,10 @@ it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal 
 
 it('hält die T11 bei belegtem Einfahrbereich zurück und setzt nach Räumung fort', () => {
   const s = createWorld(),
-    train = composedTrainOnLead(s, 500);
+    train = composedTrainOnLead(s, BKW + 100);
   expect(
     occupancy(s).some(
-      (o) => o.consistId === train.id && o.edgeId === 'lead' && o.high > 400,
+      (o) => o.consistId === train.id && o.edgeId === 'lead' && o.high > BKW,
     ),
   ).toBe(true);
   expect(blockState(s, entryBlock(s, 'west')!)).toBe('occupied');
@@ -143,7 +153,7 @@ it('sperrt den Spawn weiterhin bei Fahrstraßen in den Einfahrbereich', () => {
     type: 'move',
     consistId: 'c1',
     edgeId: 'lead',
-    distance: 600,
+    distance: BKW + 200,
   });
   expect(blockState(s, entryBlock(s, 'west')!)).toBe('reserved');
   expect(entryClear(s, 'west')).toBe(false);

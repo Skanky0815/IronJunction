@@ -12,6 +12,9 @@ import { OVERTAKING_TRACKS } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
 import { runUntil } from '../helpers/scenario';
+import { LINE_LAYOUT, eastLine } from '../../src/simulation/world-line-layout';
+
+const VN = eastLine(LINE_LAYOUT.entryDistant, true);
 
 function clearWest() {
   const s = createWorld();
@@ -50,7 +53,7 @@ describe('Durchfahrende Züge', () => {
       (s) => {
         const c = consist(s, 'express');
         const f = c.offstage ? null : locate(s.network, c.path, c.head);
-        if (f?.edgeId === 'east' && Math.abs(f.distance - 340) < 30)
+        if (f?.edgeId === VN.edgeId && Math.abs(f.distance - VN.distance) < 30)
           distant.add(signalAspect(s, 'Vn'));
         if (
           !c.offstage &&
@@ -159,7 +162,7 @@ describe('Durchfahrende Züge', () => {
       expect(s.passenger!.stops).toBeGreaterThanOrEqual(
         s.passenger!.completedVisits,
       );
-      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(8);
+      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(6);
       expect(s.express!.completedVisits).toBeGreaterThanOrEqual(5);
       expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(4);
       expect(s.freight!.phase).toBe('waiting');

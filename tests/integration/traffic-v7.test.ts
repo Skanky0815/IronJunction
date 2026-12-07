@@ -1,3 +1,5 @@
+import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
+import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { t3BeforeA, westEntry } from '../helpers/west-entry';
 import { expect, it } from 'vitest';
@@ -151,7 +153,9 @@ it('wartet mit der T11 vor Hp0 und lässt im manuellen Stellwerk erst nach Freig
   until(s, () => s.passenger?.phase === 'atSignal');
   const c = s.consists.find((c) => c.id === 'personenzug')!;
   until(s, () => !!c.plan);
-  expect(locate(s.network, c.path, c.head).distance).toBe(100);
+  expect(locate(s.network, c.path, c.head).distance).toBe(
+    LINE_LAYOUT.entry + SIGNAL_STOP_DISTANCE,
+  );
   for (const [id, branch] of requiredPoints(
     s,
     c,

@@ -45,8 +45,8 @@ const NODE_POINTS: Record<string, [number, number]> = {
   mineJunction: [1620, 540],
   mine: [1810, 540],
   mineSiding: [1810, 550],
-  approach: [-1200, 350],
-  eastBoundary: [2600, 350],
+  approach: [-2450, 350],
+  eastBoundary: [4110, 350],
 };
 
 const STATION_EDGES: EdgeSpec[] = [

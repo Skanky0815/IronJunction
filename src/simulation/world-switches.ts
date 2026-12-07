@@ -1,3 +1,4 @@
+import { EAST_SWITCH_X, LINE_LAYOUT, WEST_SWITCH_X } from './world-line-layout';
 import type { Network } from '../shared/types';
 
 type SwitchSpec = [string, string, string, [string, string], string];
@@ -34,8 +35,8 @@ const INTERLOCKINGS: InterlockingSpec[] = [
   ],
   ['Fo', 'Falkenried Ost', 1105, 360, ['W03', 'W04', 'W13', 'W09', 'W18']],
   ['Ai', 'Anschlüsse Industrie', 1300, 362, ['W05', 'W06']],
-  ['Bk', 'Blockstelle Lindenau', 2190, 362, []],
-  ['Bkw', 'Blockstelle Westhafen', -330, 362, []],
+  ['Bk', 'Blockstelle Lindenau', EAST_SWITCH_X + LINE_LAYOUT.block, 362, []],
+  ['Bkw', 'Blockstelle Westhafen', WEST_SWITCH_X - LINE_LAYOUT.block, 362, []],
 ];
 
 export function buildSwitches(): Network['switches'] {

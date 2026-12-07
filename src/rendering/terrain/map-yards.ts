@@ -142,27 +142,45 @@ export function mergeBounds(boxes: TerrainBounds[]): TerrainBounds[] {
 const PATH_STEP = 30;
 
 export function pathDetails(paths: { points: Point[] }[]) {
-  return paths.flatMap(({ points }) =>
-    points.slice(1).flatMap((b, i) => {
-      const a = points[i],
-        count = Math.max(
-          1,
-          Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / PATH_STEP),
-        );
-      return Array.from({ length: count }, (_, k) =>
-        boundsOf([
-          {
-            x: a.x + ((b.x - a.x) * k) / count,
-            y: a.y + ((b.y - a.y) * k) / count,
-          },
-          {
-            x: a.x + ((b.x - a.x) * (k + 1)) / count,
-            y: a.y + ((b.y - a.y) * (k + 1)) / count,
-          },
-        ]),
+  return paths.flatMap(({ points }) => joinStrips(pathSegments(points)));
+}
+
+function pathSegments(points: Point[]) {
+  return points.slice(1).flatMap((b, i) => {
+    const a = points[i],
+      count = Math.max(
+        1,
+        Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / PATH_STEP),
       );
-    }),
-  );
+    const at = (k: number) => ({
+      x: a.x + ((b.x - a.x) * k) / count,
+      y: a.y + ((b.y - a.y) * k) / count,
+    });
+    return Array.from({ length: count }, (_, k) =>
+      boundsOf([at(k), at(k + 1)]),
+    );
+  });
+}
+
+const PATH_STRIP = 40;
+function joinStrips(boxes: TerrainBounds[]) {
+  const joined: TerrainBounds[] = [];
+  for (const box of boxes) {
+    const last = joined.at(-1);
+    const union = last && {
+      left: Math.min(last.left, box.left),
+      top: Math.min(last.top, box.top),
+      right: Math.max(last.right, box.right),
+      bottom: Math.max(last.bottom, box.bottom),
+    };
+    if (
+      union &&
+      Math.min(union.right - union.left, union.bottom - union.top) <= PATH_STRIP
+    )
+      joined[joined.length - 1] = union;
+    else joined.push(box);
+  }
+  return joined;
 }
 
 export function yardDetails(yards: Yards) {

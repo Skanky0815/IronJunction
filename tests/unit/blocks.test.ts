@@ -1,3 +1,8 @@
+import {
+  EAST_ACCESS_LENGTH,
+  LINE_LAYOUT as L,
+  WEST_ACCESS_LENGTH,
+} from '../../src/simulation/world-line-layout';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { blockAt, trackBlocks } from '../../src/simulation/blocks';
@@ -73,16 +78,26 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
   expect(new Set(tracks.map((b) => b.id)).size).toBe(4);
   for (const [i, block] of tracks.entries())
     expect(block.ranges.every((r) => r.edgeId === `g${i + 1}`)).toBe(true);
+  const westBlock = L.block - WEST_ACCESS_LENGTH,
+    eastBlock = L.block - EAST_ACCESS_LENGTH;
   expect(entryBlock(s, 'west')!.ranges).toEqual([
-    { edgeId: 'lead', low: 400, high: s.network.edges.lead.geometry.length },
+    {
+      edgeId: 'lead',
+      low: westBlock,
+      high: s.network.edges.lead.geometry.length,
+    },
   ]);
   expect(entryBlock(s, 'west')!.signalIds.sort()).toEqual(['Bkw1', 'Bkw2']);
   expect(blockAt(s.network, 'lead', 200)!.ranges).toEqual([
-    { edgeId: 'lead', low: 100, high: 400 },
+    { edgeId: 'lead', low: L.entry - WEST_ACCESS_LENGTH, high: westBlock },
   ]);
   const east = entryBlock(s, 'east')!;
   expect(east.ranges).toEqual([
-    { edgeId: 'approachEast', low: 400, high: 810 },
+    {
+      edgeId: 'approachEast',
+      low: eastBlock,
+      high: s.network.edges.approachEast.geometry.length,
+    },
   ]);
   expect(east.signalIds.sort()).toEqual(['Bk1', 'Bk2']);
   const inner = blockAt(s.network, 'approachEast', 100)!;
@@ -90,7 +105,7 @@ it('zerlegt das Netz lückenlos und überlappungsfrei an Hauptsignalen und Grenz
     'approachEast',
     'east',
   ]);
-  expect(inner.ranges.find((r) => r.edgeId === 'east')!.low).toBe(90);
+  expect(inner.ranges.find((r) => r.edgeId === 'east')!.low).toBe(L.entry);
 });
 
 it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () => {
@@ -100,7 +115,7 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
     id: 'Blk',
     name: 'Blocksignal',
     kind: 'semaphore',
-    position: { edgeId: 'approachEast', distance: 600, direction: -1 },
+    position: { edgeId: 'approachEast', distance: 1500, direction: -1 },
     interlockingId: 'Ai',
     enabled: true,
     arms: 1,
@@ -108,11 +123,15 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
   const after = entryBlock(s, 'east')!;
   expect(after.id).not.toBe(before.id);
   expect(after.ranges).toEqual([
-    { edgeId: 'approachEast', low: 600, high: 810 },
+    {
+      edgeId: 'approachEast',
+      low: 1500,
+      high: s.network.edges.approachEast.geometry.length,
+    },
   ]);
-  const middle = blockAt(s.network, 'approachEast', 500)!;
+  const middle = blockAt(s.network, 'approachEast', 1200)!;
   expect(middle.ranges).toEqual([
-    { edgeId: 'approachEast', low: 400, high: 600 },
+    { edgeId: 'approachEast', low: L.block - EAST_ACCESS_LENGTH, high: 1500 },
   ]);
   expect(middle.signalIds.sort()).toEqual(['Bk1', 'Bk2', 'Blk']);
   expect(trackBlocks(s.network)).toHaveLength(

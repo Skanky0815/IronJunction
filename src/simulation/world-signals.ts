@@ -1,4 +1,5 @@
 import type { Network, Signal, TrackPosition } from '../shared/types';
+import { LINE_LAYOUT as L, eastLine, westLine } from './world-line-layout';
 
 type SignalExtras = Pick<
   Signal,
@@ -49,9 +50,10 @@ function beforeTurnoutAtEnd(
   network: Network,
   edgeId: string,
   switchId: string,
+  gap = 3,
 ) {
   const length = network.edges[edgeId].geometry.length;
-  return at(edgeId, length - clearance(network, switchId, edgeId) - 3, 1);
+  return at(edgeId, length - clearance(network, switchId, edgeId) - gap, 1);
 }
 
 function beyondTurnoutAtStart(
@@ -131,14 +133,14 @@ function entrySignals(network: Network): Signal[] {
       { arms: 1 },
     ),
     signal('F', 'Innere Einfahrt vor W04', 'semaphore', at('de', 55, -1), 'Fo'),
-    signal('N', 'Einfahrt Ost', 'semaphore', at('east', 90, -1), 'Ai', {
+    signal('N', 'Einfahrt Ost', 'semaphore', eastLine(L.entry, true), 'Ai', {
       arms: 1,
     }),
     signal(
       'Vn',
       'Vorsignal der Einfahrt N',
       'distant',
-      at('east', 340, -1),
+      eastLine(L.entryDistant, true),
       'Ai',
       { distantFor: 'N' },
     ),
@@ -211,7 +213,7 @@ function shuntingSignals(network: Network): Signal[] {
       'SpI',
       'Industrie · Einfahrt',
       'ground',
-      beforeTurnoutAtEnd(network, 'de', 'W05'),
+      beforeTurnoutAtEnd(network, 'de', 'W05', 15),
       'Ai',
     ),
     signal('SpO', 'Ostkopf · Rangieren', 'ground', at('de', 60, -1), 'Fo', {
@@ -222,12 +224,12 @@ function shuntingSignals(network: Network): Signal[] {
 
 function westernLineSignals(): Signal[] {
   return [
-    signal('A', 'Einfahrt West', 'semaphore', at('lead', 100, -1), 'Fw'),
+    signal('A', 'Einfahrt West', 'semaphore', westLine(L.entry, true), 'Fw'),
     signal(
       'Va',
       'Vorsignal der Einfahrt A',
       'distant',
-      at('lead', 390, -1),
+      westLine(L.entryDistant, true),
       'Fw',
       { distantFor: 'A' },
     ),
@@ -235,7 +237,7 @@ function westernLineSignals(): Signal[] {
 }
 
 export function buildSignals(network: Network): Signal[] {
-  return [
+  return withGroundForms([
     ...stationExitSignals(network),
     ...newPlatformSignals(network),
     ...entrySignals(network),
@@ -244,7 +246,22 @@ export function buildSignals(network: Network): Signal[] {
     ...shuntingSignals(network),
     ...westernLineSignals(),
     ...blockSignals(),
-  ];
+  ]);
+}
+
+function withGroundForms(signals: Signal[]): Signal[] {
+  const grouped = new Set(signals.flatMap((s) => s.groupEdges ?? []));
+  return signals.map((s) =>
+    s.kind !== 'ground'
+      ? s
+      : {
+          ...s,
+          form:
+            s.trainControlledBy || grouped.has(s.position.edgeId)
+              ? 'mast'
+              : 'low',
+        },
+  );
 }
 
 function blockSignals(): Signal[] {
@@ -258,7 +275,7 @@ function westBlockSignals(): Signal[] {
       'Bkw1',
       'Blocksignal Westhafen · Einfahrt',
       'semaphore',
-      at('lead', 400, -1),
+      westLine(L.block, true),
       'Bkw',
       extras,
     ),
@@ -266,12 +283,12 @@ function westBlockSignals(): Signal[] {
       'Bkw2',
       'Blocksignal Westhafen · Ausfahrt',
       'semaphore',
-      at('lead', 400, 1),
+      westLine(L.block, false),
       'Bkw',
       extras,
     ),
-    blockDistant('Vbkw1', 'Bkw1', 'lead', 650, -1, 'Bkw'),
-    blockDistant('Vbkw2', 'Bkw2', 'lead', 150, 1, 'Bkw'),
+    blockDistant('Vbkw1', 'Bkw1', westLine(L.blockDistant, true), 'Bkw'),
+    blockDistant('Vbkw2', 'Bkw2', westLine(L.exitDistant, false), 'Bkw'),
   ];
 }
 
@@ -282,7 +299,7 @@ function eastBlockSignals(): Signal[] {
       'Bk1',
       'Blocksignal Lindenau · Einfahrt',
       'semaphore',
-      at('approachEast', 400, -1),
+      eastLine(L.block, true),
       'Bk',
       extras,
     ),
@@ -290,28 +307,26 @@ function eastBlockSignals(): Signal[] {
       'Bk2',
       'Blocksignal Lindenau · Ausfahrt',
       'semaphore',
-      at('approachEast', 400, 1),
+      eastLine(L.block, false),
       'Bk',
       extras,
     ),
-    blockDistant('Vbk1', 'Bk1', 'approachEast', 650, -1, 'Bk'),
-    blockDistant('Vbk2', 'Bk2', 'approachEast', 150, 1, 'Bk'),
+    blockDistant('Vbk1', 'Bk1', eastLine(L.blockDistant, true), 'Bk'),
+    blockDistant('Vbk2', 'Bk2', eastLine(L.exitDistant, false), 'Bk'),
   ];
 }
 
 function blockDistant(
   id: string,
   main: string,
-  edgeId: string,
-  distance: number,
-  dir: 1 | -1,
+  position: TrackPosition,
   post: string,
 ) {
   return signal(
     id,
     `Vorsignal des Blocksignals ${main}`,
     'distant',
-    at(edgeId, distance, dir),
+    position,
     post,
     { distantFor: main },
   );

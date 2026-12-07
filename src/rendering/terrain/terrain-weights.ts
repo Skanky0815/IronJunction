@@ -164,10 +164,10 @@ export function boxBlur(
   width: number,
   height: number,
   radius: number,
+  temp: Float32Array = new Float32Array(channel.length),
+  out: Float32Array = new Float32Array(channel.length),
 ) {
   if (radius < 1) return channel;
-  const temp = new Float32Array(channel.length),
-    out = new Float32Array(channel.length);
   for (let y = 0; y < height; y++)
     blurLine(channel, temp, width, (x) => y * width + x, radius);
   for (let x = 0; x < width; x++)
@@ -197,9 +197,13 @@ export function rasterizeTerrain(layout: TerrainLayout): TerrainWeights {
   paintLayout(grid);
   const r = Math.round(layout.blur),
     { width, height } = grid,
-    blurred = grid.channels.map((c) =>
-      boxBlur(boxBlur(c, width, height, r), width, height, r),
-    );
+    temp = new Float32Array(width * height),
+    scratch = new Float32Array(width * height);
+  for (const c of grid.channels) {
+    boxBlur(c, width, height, r, temp, scratch);
+    boxBlur(scratch, width, height, r, temp, c);
+  }
+  const blurred = grid.channels;
   return {
     bounds: layout.bounds,
     width,

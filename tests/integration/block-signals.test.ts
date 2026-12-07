@@ -7,6 +7,12 @@ import { blockSignalReason } from '../../src/simulation/block-signals';
 import { lineStatus } from '../../src/simulation/line-blocks';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
+import {
+  EAST_ACCESS_LENGTH,
+  LINE_LAYOUT,
+} from '../../src/simulation/world-line-layout';
+
+const BK = LINE_LAYOUT.block - EAST_ACCESS_LENGTH;
 
 const signal = (s: GameState, id: string) =>
   s.network.signals.find((x) => x.id === id)!;
@@ -20,7 +26,7 @@ function eastboundTrain() {
     type: 'driveTo',
     consistId: c.id,
     edgeId: 'approachEast',
-    distance: 700,
+    distance: BK + 300,
   });
   return { s, c };
 }
@@ -32,7 +38,7 @@ it('zeigt am Blocksignal Haltfall hinter dem Zug und gibt erst nach Räumung wie
   for (let i = 0; i < 20000 && c.journey; i++) {
     tick(s);
     const front = locate(s.network, c.path, c.head);
-    const beyond = front.edgeId === 'approachEast' && front.distance > 400.5;
+    const beyond = front.edgeId === 'approachEast' && front.distance > BK + 0.5;
     if (
       !beyond &&
       s.reservations.some((r) => r.signals.some((a) => a.signalId === 'Bk2'))
@@ -57,7 +63,7 @@ it('zeigt am Blocksignal Haltfall hinter dem Zug und gibt erst nach Räumung wie
   expect(refusedModeChange).toBe(true);
   expect(locate(s.network, c.path, c.head)).toMatchObject({
     edgeId: 'approachEast',
-    distance: 700,
+    distance: BK + 300,
   });
   expect(blockSignalReason(s, signal(s, 'Bk2'))).toContain(
     'Block belegt durch T 3',
@@ -71,7 +77,7 @@ it('zeigt am Blocksignal Haltfall hinter dem Zug und gibt erst nach Räumung wie
   expect(lineStatus(s, 'east').direction).toBe('outbound');
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   const parts = occupancy(s).filter((o) => o.consistId === c.id);
-  expect(parts.every((o) => o.edgeId === 'approachEast' && o.low > 400)).toBe(
+  expect(parts.every((o) => o.edgeId === 'approachEast' && o.low > BK)).toBe(
     true,
   );
 });
@@ -80,11 +86,11 @@ it('gibt das Blocksignal erst frei, wenn der vorausfahrende Verband den Abschnit
   const s = createWorld();
   const wagons = s.consists[1];
   wagons.path = [{ edgeId: 'approachEast', direction: 1 }];
-  wagons.head = 405;
+  wagons.head = BK + 5;
   expect(blockSignalReason(s, signal(s, 'Bk2'))).toContain('Block belegt');
-  wagons.head = 395;
+  wagons.head = BK - 5;
   expect(
-    occupancy(s).some((o) => o.consistId === wagons.id && o.high > 400),
+    occupancy(s).some((o) => o.consistId === wagons.id && o.high > BK),
   ).toBe(false);
   expect(blockSignalReason(s, signal(s, 'Bk2'))).toBeNull();
 });
@@ -107,7 +113,7 @@ it('bedient die Blockstelle von Hand nur bei freiem Block und speichert den Modu
   expect(signalAspect(s, 'Bk1')).toBe('halt');
   const wagons = s.consists[1];
   wagons.path = [{ edgeId: 'approachEast', direction: 1 }];
-  wagons.head = 600;
+  wagons.head = BK + 200;
   expect(signalAspect(s, 'Bk2')).toBe('halt');
   wagons.path = [{ edgeId: 'g2', direction: 1 }];
   wagons.head = 235;
@@ -145,7 +151,7 @@ it('führt die Vorsignale Vbk1 und Vbk2 mit dem Bild ihres Blocksignals', () => 
   expect(signalAspect(s, 'Vbk1')).toBe('halt');
   const wagons = s.consists[1];
   wagons.path = [{ edgeId: 'approachEast', direction: 1 }];
-  wagons.head = 600;
+  wagons.head = BK + 200;
   expect(signalAspect(s, 'Bk2')).toBe('halt');
   expect(signalAspect(s, 'Vbk2')).toBe('halt');
 });

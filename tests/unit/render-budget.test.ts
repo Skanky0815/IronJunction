@@ -92,8 +92,8 @@ function vehicles() {
 
 const BUDGET = {
   settlement: 485_000,
-  wires: 860_000,
-  rails: 560_000,
+  wires: 1_130_000,
+  rails: 665_000,
   figure: 8_100,
 };
 const VEHICLE_BUDGET: Record<string, number> = {

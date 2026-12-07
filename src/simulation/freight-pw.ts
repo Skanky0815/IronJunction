@@ -6,7 +6,7 @@ import { trafficQuiet } from './traffic';
 import { clearBeyondSignal } from './station-stops';
 import { consistLength, locate } from './track';
 import { couplerPoints } from './couplers';
-import { hasShuntPermit, BEYOND_SHUNT_LIMIT } from './shunt-permits';
+import { passShuntLimit } from './freight-shunt-limit';
 import { freightPhase, freightWaiting } from './freight-phases';
 
 type Stop = { edgeId: string; distance: number };
@@ -90,11 +90,8 @@ function clearHead(
     if (next === 'collecting') delete s.freight!.pwTurnPurpose;
     return freightPhase(s, next);
   }
-  if (
-    stop.beyondLimit &&
-    !(stop.limitMarkerId && hasShuntPermit(s, c.id, stop.limitMarkerId))
-  )
-    return freightWaiting(s, BEYOND_SHUNT_LIMIT);
+  const blocked = passShuntLimit(s, c, stop);
+  if (blocked) return freightWaiting(s, blocked);
   dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
 }
 

@@ -17,7 +17,7 @@ it('zeigt im Stellwerk Ai nur den Abschnitt der östlichen Zufahrt vor W05', () 
       'block-W06',
       'block-ef-35',
       'block-east-36',
-      'block-east-90',
+      'block-east-400',
       'block-saw-35',
       'block-mineLead-36',
     ]),
@@ -31,7 +31,7 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
   expect(ids('Fw')).not.toContain('block-west-5');
   expect(ids('Fw')).toEqual(
     expect.arrayContaining([
-      'block-lead-100',
+      'block-lead-170',
       'block-bwLead-48',
       'block-W17',
       'block-W16',
@@ -44,9 +44,9 @@ it('sortiert die Freimeldung jedes Stellwerks von West nach Ost', () => {
     ids('Ai').indexOf('block-W05'),
   );
   expect(ids('Ai').indexOf('block-W05')).toBeLessThan(
-    ids('Ai').indexOf('block-east-90'),
+    ids('Ai').indexOf('block-east-400'),
   );
-  expect(ids('Fw')[0]).toBe('block-lead-100');
+  expect(ids('Fw')[0]).toBe('block-lead-170');
   expect(ids('Fo').indexOf('block-W04')).toBeLessThan(
     ids('Fo').indexOf('block-de-5'),
   );

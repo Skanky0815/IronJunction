@@ -88,7 +88,7 @@ describe('FDL-Freigabe über den Rangierhalt', () => {
     expect(locate(s.network, c.path, c.head).distance).toBeLessThan(260);
   });
 
-  it('lässt den Übergabezug ohne Freigabe warten und setzt mit Freigabe fort', () => {
+  it('lässt den Übergabezug die Freigabe über den Rangierhalt selbst einholen', () => {
     const s = createWorld();
     parkShunterInShed(s);
     s.network.stopMarkers.find((m) => m.id === 'Ra-W')!.position = {
@@ -100,26 +100,14 @@ describe('FDL-Freigabe über den Rangierhalt', () => {
     applyCommand(s, { type: 'requestFreight' });
     for (let i = 0; i < 60000 && s.freight!.phase !== 'clearingWest'; i++)
       tick(s);
-    for (let i = 0; i < 4000; i++) tick(s);
-    expect(s.freight!.phase).toBe('clearingWest');
-    expect(s.freight!.waitReason).toContain(BEYOND_SHUNT_LIMIT);
-    const loco = s.consists.find((c) => c.id === 'uebergabe')!;
-    applyCommand(s, {
-      type: 'shuntPermit',
-      consistId: loco.id,
-      markerId: 'Ra-W',
-      granted: true,
-    });
-    for (let i = 0; i < 20000 && s.freight!.phase === 'clearingWest'; i++)
+    let granted = false;
+    for (let i = 0; i < 20000 && s.freight!.phase === 'clearingWest'; i++) {
       tick(s);
-    const at = locate(s.network, loco.path, loco.head);
-    expect(
-      s.freight!.phase,
-      `${s.freight!.waitReason} | ${loco.status} | ${at.edgeId} ${at.distance} | ${s.events
-        .slice(-3)
-        .map((e) => e.message)
-        .join(' / ')}`,
-    ).not.toBe('clearingWest');
+      granted ||= s.shuntPermits.some((p) => p.markerId === 'Ra-W');
+      expect(s.freight!.waitReason ?? '').not.toContain(BEYOND_SHUNT_LIMIT);
+    }
+    expect(granted).toBe(true);
+    expect(s.freight!.phase).not.toBe('clearingWest');
     expect(s.shuntPermits).toEqual([]);
   });
 });
