@@ -1,0 +1,46 @@
+import type { Consist, GameState, TransferTrip } from '../shared/types';
+import { stationArrival, stationOf } from './station-arrival';
+import { locate } from './track';
+import { trafficQuiet, trafficWait } from './traffic';
+import { trainLabel } from './train-numbers';
+
+export const NO_ENTRY_TRACK = 'Kein freies Übergabegleis.';
+
+export function stationHaltReached(s: GameState, c: Consist) {
+  const station = stationOf(s.network);
+  const front = locate(s.network, c.path, c.head);
+  if (!station.trackIds.includes(front.edgeId) || c.journey) return null;
+  return (
+    s.network.stopMarkers.find(
+      (m) =>
+        m.kind === 'stop' &&
+        m.position.edgeId === front.edgeId &&
+        m.position.direction === front.direction &&
+        Math.abs(m.position.distance - front.distance) < 1,
+    ) ?? null
+  );
+}
+
+function entryStop(s: GameState, c: Consist) {
+  return stationArrival(s, c, stationOf(s.network));
+}
+
+export function enterAutomatically(
+  s: GameState,
+  trip: TransferTrip,
+  c: Consist,
+) {
+  if (c.journey) return true;
+  const stop = entryStop(s, c);
+  if (!stop) return false;
+  const { edgeId, distance } = stop.position;
+  const error = trafficQuiet(s, {
+    type: 'driveTo',
+    consistId: c.id,
+    edgeId,
+    distance,
+  });
+  if (error) trafficWait(s, trip, trainLabel(trip.train), error);
+  else trip.waitReason = '';
+  return !error;
+}

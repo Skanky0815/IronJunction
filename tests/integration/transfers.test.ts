@@ -97,7 +97,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
-  it('brings the engine back from Westhafen to the home signal and hands it over', () => {
+  it('brings the engine back from Westhafen into a station track and hands it over', () => {
     const s = createWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
@@ -123,7 +123,8 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     expect(validateSave(s)).toEqual(s);
     run(s, (s) => !s.transfers.trips.length);
     expect(lok(s).train).toBeUndefined();
-    expect(lok(s).status).toMatch(/^Wartet vor Signal/);
+    expect(lok(s).status).toBe('Ziel erreicht');
+    expect(s.events.at(-1)?.message).toMatch(/^Bin auf .* eingefahren/);
     const entry = s.timetable.entries.find((e) => e.number === number)!;
     expect(entry.arrival).not.toBeNull();
     expect(stampable(s, entry)).toBe(true);

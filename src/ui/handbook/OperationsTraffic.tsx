@@ -48,8 +48,10 @@ function OwnTransferText() {
         danach steht der Zug im Nachbarbahnhof. Leere Wagen werden dort mit
         wartender Ware beladen. Unter <b>Übergaben</b> wählst du die Wagen für
         die Rückfahrt und meldest sie an; der Rest bleibt stehen. Nach der
-        Streckenfahrzeit fährt der Zug ein, hält vor dem Einfahrsignal, und ab
-        dort fährst du.
+        Streckenfahrzeit fährt der Zug ein. Im manuellen Stellwerk hält er vor
+        dem Einfahrsignal, und ab dort fährst du. Im automatischen Stellwerk
+        fährt er selbst auf ein freies Übergabegleis und meldet sich dort. Ist
+        keines frei, wartet er vor dem Einfahrsignal.
       </p>
     </>
   );

@@ -19,6 +19,12 @@ import { entryConflict } from './station-conflicts';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
+import type { RadioTarget } from '../shared/types';
+import {
+  enterAutomatically,
+  NO_ENTRY_TRACK,
+  stationHaltReached,
+} from './transfer-entry';
 
 function forwarded(neighbourId: string, to: string) {
   return (
@@ -96,27 +102,50 @@ function atHomeSignal(s: GameState, c: Consist, signalId: string) {
   );
 }
 
+function handOver(
+  s: GameState,
+  trip: TransferTrip,
+  c: Consist,
+  [extra, status, message]: [RadioTarget[], string, string],
+) {
+  recordArrival(s, 'freight', c);
+  const call = driverCall(s, c, extra);
+  delete c.train;
+  c.status = status;
+  s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
+  radio(s, call, message, 'success');
+}
+
+function handOverAtTrack(s: GameState, trip: TransferTrip, c: Consist) {
+  const halt = stationHaltReached(s, c);
+  if (!halt) return false;
+  const track = s.network.edges[halt.position.edgeId].name;
+  handOver(s, trip, c, [
+    [],
+    'Ziel erreicht',
+    `Bin auf ${track} eingefahren und warte auf deine Anweisungen.`,
+  ]);
+  return true;
+}
+
 function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
   if (c.target !== null || c.speed !== 0) return;
+  if (handOverAtTrack(s, trip, c)) return;
+  const automatic = s.interlockingMode === 'automatic';
+  if (automatic && enterAutomatically(s, trip, c)) return;
   const signalId = homeSignalOf(
     s.network,
     portalById(s.network, trip.portalId),
   );
-  if (!atHomeSignal(s, c, signalId)) {
-    approachSignal(s, c, trip, trainLabel(trip.train), signalId);
-    return;
-  }
-  recordArrival(s, 'freight', c);
-  const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
-  delete c.train;
-  c.status = `Wartet vor Signal ${signalId}`;
-  s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
-  radio(
-    s,
-    call,
+  if (!atHomeSignal(s, c, signalId))
+    return void approachSignal(s, c, trip, trainLabel(trip.train), signalId);
+  if (automatic)
+    return trafficWait(s, trip, trainLabel(trip.train), NO_ENTRY_TRACK);
+  handOver(s, trip, c, [
+    [{ kind: 'signal', id: signalId }],
+    `Wartet vor Signal ${signalId}`,
     `Stehe vor Signal ${signalId} und warte auf deine Anweisungen.`,
-    'success',
-  );
+  ]);
 }
 
 const STEPS = {
