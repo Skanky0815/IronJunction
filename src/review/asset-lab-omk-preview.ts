@@ -14,6 +14,11 @@ export const omkPreviewSpec = (variant: string): PreviewSpec => ({
       ? []
       : [
           { value: 'doorOpen' as const, label: 'Seitentüren öffnen' },
+          { value: 'doorLeft' as const, label: 'Nur linke Wagenseite öffnen' },
+          {
+            value: 'doorRight' as const,
+            label: 'Nur rechte Wagenseite öffnen',
+          },
           { value: 'doorClosed' as const, label: 'Seitentüren schließen' },
         ]),
   ],
@@ -24,12 +29,13 @@ export function omkPreviewMotion(asset: LabAsset, state: LabState) {
   const progress = Math.min(1, (preview.elapsed ?? 3) / 3),
     eased = progress * progress * (3 - 2 * progress);
   return {
-    door:
-      preview.value === 'doorOpen'
-        ? eased
-        : preview.value === 'doorClosed'
-          ? 1 - eased
-          : Number(omkDoorOpen(variant)),
+    door: ['doorOpen', 'doorLeft', 'doorRight'].includes(preview.value)
+      ? eased
+      : preview.value === 'doorClosed'
+        ? 1 - eased
+        : Number(omkDoorOpen(variant)),
+    doorSide:
+      preview.value === 'doorLeft' ? -1 : preview.value === 'doorRight' ? 1 : 0,
     wheelAngle:
       preview.value === 'rolling' ? -((preview.elapsed ?? 0) * 0.65) / 0.5 : 0,
   };

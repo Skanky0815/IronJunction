@@ -1,0 +1,75 @@
+import type { CargoOrder, GameState, Vehicle } from '../shared/types';
+import { loadingZone } from './loading-zones';
+import { occupancy, vehiclePoses } from './track';
+import { wagonClass } from './wagon-classes';
+
+export type CargoDoors = { door: number; doorSide: number };
+export const CARGO_DOOR_SECONDS = 3;
+export const CLOSED_CARGO_DOORS: CargoDoors = { door: 0, doorSide: 0 };
+
+function opening(o: CargoOrder) {
+  const t = Math.max(
+    0,
+    Math.min(
+      1,
+      (o.duration - o.remaining) / CARGO_DOOR_SECONDS,
+      o.remaining / CARGO_DOOR_SECONDS,
+    ),
+  );
+  return t * t * (3 - 2 * t);
+}
+
+function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
+  const key = wagonClass(v.model)?.key;
+  return key === 'g' || (key === 'omk' && o.operation === 'unload');
+}
+
+function stationary(s: GameState, vehicleId: string) {
+  const c = s.consists.find((c) => c.vehicleIds.includes(vehicleId));
+  return (
+    c &&
+    !c.offstage &&
+    c.speed === 0 &&
+    c.target === null &&
+    !c.service &&
+    !s.reservations.some((r) => r.consistId === c.id)
+  );
+}
+
+function doorForOrder(
+  s: GameState,
+  o: CargoOrder,
+  poses: ReturnType<typeof vehiclePoses>,
+  occupied: ReturnType<typeof occupancy>,
+) {
+  const pose = poses.find((p) => p.id === o.vehicleId);
+  if (!pose || !stationary(s, o.vehicleId) || !s.network.edges[o.site])
+    return null;
+  const zone = loadingZone(s.network, o.site);
+  const parts = occupied.filter((p) => p.vehicleId === o.vehicleId);
+  if (
+    !zone.side ||
+    !parts.length ||
+    parts.some(
+      (p) => p.edgeId !== o.site || p.low < zone.low || p.high > zone.high,
+    )
+  )
+    return null;
+  const doorSide = zone.side * pose.direction * s.vehicles[o.vehicleId].facing;
+  return { door: opening(o), doorSide };
+}
+
+export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
+  const states = new Map<string, CargoDoors>();
+  const working = s.orders.filter(
+    (o) => o.phase === 'working' && hasLoadingDoors(s.vehicles[o.vehicleId], o),
+  );
+  if (!working.length) return states;
+  const poses = vehiclePoses(s),
+    occupied = occupancy(s);
+  for (const o of working) {
+    const doors = doorForOrder(s, o, poses, occupied);
+    if (doors) states.set(o.vehicleId, doors);
+  }
+  return states;
+}

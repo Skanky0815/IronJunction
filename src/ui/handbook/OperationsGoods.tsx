@@ -16,6 +16,7 @@ export function GoodsSection() {
         <li>
           Wagen vollständig in der Ladezone abstellen und{' '}
           <b>Ladearbeiten starten</b>; verladen wird nur in den Verladezeiten.
+          Gedeckte Wagen öffnen nur zur Ladezone, Omk beim Entladen ebenfalls.
           Während der Arbeiten sind Bewegung und Kuppeln gesperrt.
         </li>
         <QuarryInstructions />

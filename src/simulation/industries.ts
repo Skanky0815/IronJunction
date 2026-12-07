@@ -20,6 +20,7 @@ export type IndustryConfig = {
   name: string;
   external: boolean;
   siding: LoadingSite | null;
+  loadingSide?: -1 | 1;
   loadingFacility?: {
     operations: ('load' | 'unload')[];
     requiresLocomotive: boolean;
@@ -58,6 +59,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     name: 'Sägewerk',
     external: false,
     siding: 'saw',
+    loadingSide: -1,
     stores: [
       store('Rundholz', 'input', [80, 20, 30, 70]),
       store('Stückgut', 'input', [30, 4, 6, 24]),
@@ -110,6 +112,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     name: 'Güterschuppen',
     external: false,
     siding: 'goodsShed',
+    loadingSide: 1,
     stores: [store('Stückgut', 'input', [40, 8, 10, 30])],
     recipes: [
       {
@@ -187,6 +190,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     name: 'Bw · Bekohlung',
     external: false,
     siding: 'coal',
+    loadingSide: 1,
     stores: [store('Kohle', 'input', [COAL_STORE_CAPACITY, 8, 10, 18])],
     recipes: [],
     hours: ALL_DAY,

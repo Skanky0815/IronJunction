@@ -1,3 +1,5 @@
+import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
@@ -6,7 +8,7 @@ import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';
 import { createG10 } from './g10-drawing';
-import { updateG10Motion } from './g10-animation';
+import { updateG10Motion, orientG10Motion } from './g10-animation';
 import { g10Direction, g10VehicleBounds } from './g10-vehicle-layout';
 import type { VehiclePose } from './vehicle-layout';
 import type { WheelPhases } from './wheel-motion';
@@ -14,7 +16,7 @@ import type { WheelPhases } from './wheel-motion';
 type Entry = {
   object: Container;
   door: number;
-  vehicleId: string;
+  doorSide: number;
 };
 export type G10Scene = ReturnType<typeof createWorldG10>;
 export function createWorldG10(
@@ -34,17 +36,13 @@ export function createWorldG10(
       buildG10(v, selected, angle, materials, entries, wheels),
     );
     object.position.set(pose.x, pose.y);
-    if (gpu)
-      turnObject(object, pose.angle, {
-        label: 'g10-selection',
-        draw: (a) => g10Selection(v, a),
-      });
+    if (gpu) orientG10(object, v, pose);
     showMarker(object, selected);
   };
   return {
     place,
-    update: (s: GameState, seconds: number) =>
-      tickG10(entries, s, seconds, wheels),
+    update: (s: GameState, _seconds: number, doors = cargoDoorStates(s)) =>
+      tickG10(entries, s, wheels, doors),
   };
 }
 function showMarker(object: Container, selected: boolean) {
@@ -68,20 +66,21 @@ function buildG10(
   object.addChild(marker);
   updateG10Motion(object, {
     door: old?.door ?? 0,
+    doorSide: old?.doorSide ?? 0,
     wheelAngle: wheels.phase(v.id),
   });
   entries.set(v.id, {
     object,
     door: old?.door ?? 0,
-    vehicleId: v.id,
+    doorSide: old?.doorSide ?? 0,
   });
   return object;
 }
 function tickG10(
   entries: Map<string, Entry>,
   s: GameState,
-  seconds: number,
   wheels: WheelPhases,
+  doors: Map<string, CargoDoors>,
 ) {
   let changed = false;
   for (const [id, e] of entries) {
@@ -90,28 +89,19 @@ function tickG10(
       entries.delete(id);
       continue;
     }
-    const door = doorTarget(s, id, e.door, seconds);
-    if (door === e.door && !wheels.moved(id)) continue;
-    e.door = door;
-    updateG10Motion(e.object, { door, wheelAngle: wheels.phase(id) });
+    const motion = doors.get(id) ?? CLOSED_CARGO_DOORS;
+    if (
+      motion.door === e.door &&
+      motion.doorSide === e.doorSide &&
+      !wheels.moved(id)
+    )
+      continue;
+    Object.assign(e, motion);
+    updateG10Motion(e.object, { ...motion, wheelAngle: wheels.phase(id) });
     changed = true;
   }
   return changed;
 }
-function doorTarget(s: GameState, id: string, door: number, seconds: number) {
-  const c = s.consists.find((c) => c.vehicleIds.includes(id)),
-    working =
-      c?.speed === 0 &&
-      s.orders.some((o) => o.vehicleId === id && o.phase === 'working');
-  if (c?.speed) return 0;
-  const step = s.paused ? 0 : (Math.min(0.1, seconds) * s.speed) / 3;
-  return approach(door, working ? 1 : 0, step);
-}
-const approach = (value: number, target: number, step: number) =>
-  value < target
-    ? Math.min(target, value + step)
-    : Math.max(target, value - step);
-
 function g10Selection(v: Vehicle, angle: number) {
   const b = g10VehicleBounds(v.length, v.brakeCab, angle);
   return new Graphics()
@@ -128,4 +118,12 @@ function g10Selection(v: Vehicle, angle: number) {
 function uncacheG10(object: Container) {
   object.cacheAsTexture(false);
   for (const child of object.children) uncacheG10(child as Container);
+}
+
+function orientG10(object: Container, v: Vehicle, pose: VehiclePose) {
+  turnObject(object, pose.angle, {
+    label: 'g10-selection',
+    draw: (angle) => g10Selection(v, angle),
+  });
+  orientG10Motion(object, pose.angle);
 }

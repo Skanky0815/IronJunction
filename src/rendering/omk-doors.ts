@@ -3,7 +3,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { omkPart } from './omk-geometry';
 
-export function omkDoors(open = 0) {
+export function omkDoors(open = 0, doorSide = 0) {
   return [-1, 1].flatMap((side) =>
     [-1, 1].map((leaf) => ({
       ...omkPart(
@@ -11,7 +11,10 @@ export function omkDoors(open = 0) {
         leafShapes(leaf, side),
         point(leaf * 0.75, side * 1.3, 1.32),
       ),
-      yaw: -leaf * side * open * Math.PI * 0.48,
+      yaw:
+        !doorSide || doorSide === side
+          ? -leaf * side * open * Math.PI * 0.48
+          : 0,
       anchors: {
         hinge: point(),
         handle: point(-leaf * 0.66, side * 0.04, 0.48),

@@ -1,3 +1,4 @@
+import { omkGpuDoors } from './omk-door-motion';
 import { gpuActive } from './gpu/gpu-routing';
 import { detailFaces } from './gpu/gpu-details';
 import { paintAssemblyFaces } from './modular/drawing';
@@ -14,7 +15,7 @@ import { OMK, omkIsFrame } from './omk-geometry';
 import type { OmkVariant } from './omk-geometry';
 import { paintOmkLayer } from './omk-paint';
 
-type Motion = { door: number; wheelAngle: number };
+type Motion = { door: number; wheelAngle: number; doorSide?: number };
 type Moving = {
   spokes: Graphics;
   near: Graphics;
@@ -26,6 +27,9 @@ type Moving = {
   depth?: number;
   door?: number;
   phase?: number;
+  doorSide?: number;
+  yaw?: number;
+  moveDoors?: ReturnType<typeof omkGpuDoors>;
 };
 const motions = new WeakMap<Container, Moving>();
 export const registerOmkMotion = (object: Container, moving: Moving) =>
@@ -37,40 +41,74 @@ export function updateOmkMotion(object: Container, motion: Motion) {
     paintSpokes(moving, motion.wheelAngle);
     moving.phase = motion.wheelAngle;
   }
-  if (moving.door !== motion.door && !omkIsFrame(moving.variant)) {
-    const parts = doorParts(
-        moving.angle,
-        motion.door,
-        moving.depth ?? WAGON_ART_DEPTH,
-      ),
-      near = Math.cos(moving.angle) >= 0 ? 1 : -1;
-    paintOmkLayer(
-      moving.far,
-      parts.filter((p) => p.id.startsWith(`omk:door:${-near}:`)),
-      moving.palette,
-      moving.side,
-    );
-    paintOmkLayer(
-      moving.near,
-      parts.filter((p) => p.id.startsWith(`omk:door:${near}:`)),
-      moving.palette,
-      moving.side,
-    );
+  if (
+    (moving.door !== motion.door || moving.doorSide !== motion.doorSide) &&
+    !omkIsFrame(moving.variant)
+  ) {
+    paintDoors(moving, motion.door, motion.doorSide ?? 0);
     moving.door = motion.door;
+    moving.doorSide = motion.doorSide;
   }
 }
-function doorParts(angle: number, open: number, depth: number): PlacedPart[] {
-  return wagonDepthLayout(omkDoors(Math.min(1, Math.max(0, open))), depth).map(
-    (p) => ({
-      ...p,
-      position: transform(
-        point(p.origin.x - OMK.center, p.origin.y, p.origin.z),
-        point(),
-        angle,
-      ),
-      angle: angle + (p.yaw ?? 0),
-    }),
+export function orientOmkMotion(object: Container, yaw: number) {
+  const moving = motions.get(object);
+  if (!moving || moving.yaw === yaw) return;
+  moving.yaw = yaw;
+  moving.moveDoors?.(moving.door ?? 0, moving.doorSide ?? 0, yaw);
+}
+function paintDoors(moving: Moving, open: number, side: number) {
+  if (gpuActive() && !moving.side) {
+    moving.moveDoors ??= omkGpuDoors(
+      moving.near,
+      moving.far,
+      moving.palette,
+      moving.angle,
+      moving.depth ?? WAGON_ART_DEPTH,
+    );
+    moving.moveDoors(open, side, moving.yaw ?? 0);
+    return;
+  }
+  paintCpuDoors(moving, open, side);
+}
+function paintCpuDoors(moving: Moving, open: number, side: number) {
+  const parts = doorParts(
+    moving.angle,
+    open,
+    moving.depth ?? WAGON_ART_DEPTH,
+    side,
   );
+  const near = Math.cos(moving.angle) >= 0 ? 1 : -1;
+  paintOmkLayer(
+    moving.far,
+    parts.filter((p) => p.id.startsWith(`omk:door:${-near}:`)),
+    moving.palette,
+    moving.side,
+  );
+  paintOmkLayer(
+    moving.near,
+    parts.filter((p) => p.id.startsWith(`omk:door:${near}:`)),
+    moving.palette,
+    moving.side,
+  );
+}
+function doorParts(
+  angle: number,
+  open: number,
+  depth: number,
+  side: number,
+): PlacedPart[] {
+  return wagonDepthLayout(
+    omkDoors(Math.min(1, Math.max(0, open)), side),
+    depth,
+  ).map((p) => ({
+    ...p,
+    position: transform(
+      point(p.origin.x - OMK.center, p.origin.y, p.origin.z),
+      point(),
+      angle,
+    ),
+    angle: angle + (p.yaw ?? 0),
+  }));
 }
 function paintSpokes({ spokes: g, angle, side }: Moving, phase: number) {
   if (gpuActive() && !side)

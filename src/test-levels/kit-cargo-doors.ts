@@ -1,0 +1,109 @@
+import { createWorld } from '../simulation/world';
+import { wagonClasses } from '../simulation/wagon-classes';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+import {
+  createWagonOrder,
+  loadNeighbourOrder,
+  syncCargoVehicle,
+} from '../simulation/economy-wagons';
+import { nextEconomyId } from '../simulation/economy-state';
+import { updateTransports } from '../simulation/economy-transport';
+import { applyCommand } from '../simulation/engine';
+import { tickCargo } from '../simulation/cargo';
+import { levelNetwork, levelState, parked, straight } from './kit';
+import type { GameState, TransportOrder, Vehicle } from '../shared/types';
+
+function wagon(index: number) {
+  const key = index < 4 ? 'g' : 'omk';
+  const v = wagonVehicle(
+    wagonClasses.find((c) => c.key === key)!,
+    {
+      id: `ladeprobe-${index + 1}`,
+      number: `${key === 'g' ? 'G10' : 'Omk'} · ${index + 1}`,
+      owner: 'Testebene',
+    },
+    { brakeCab: index % 4 >= 2, livery: 'standard', weathering: 0 },
+  );
+  v.facing = index % 2 === 0 ? 1 : -1;
+  return v;
+}
+
+function addDemand(
+  s: GameState,
+  demandId: string,
+  commodity: TransportOrder['commodity'],
+  outgoing: boolean,
+) {
+  s.economy.demands.push({
+    id: demandId,
+    industryId: 'saw',
+    commodity,
+    kind: outgoing ? 'dispatch' : 'receive',
+    amount: 6,
+    createdAt: s.time,
+    status: 'open',
+    closedAt: null,
+  });
+}
+
+function transport(s: GameState, index: number): TransportOrder {
+  const outgoing = index < 4 && index % 2 === 0;
+  const commodity =
+    index < 4 ? (outgoing ? 'Schnittholz' : 'Stückgut') : 'Rundholz';
+  const demandId = nextEconomyId(s, 'D');
+  addDemand(s, demandId, commodity, outgoing);
+  const t: TransportOrder = {
+    id: nextEconomyId(s, 'T'),
+    demandId,
+    from: outgoing ? 'saw' : 'lindenau',
+    to: outgoing ? 'westhafen' : 'saw',
+    commodity,
+    amount: 6,
+    assigned: 0,
+    loaded: 0,
+    delivered: 0,
+    createdAt: s.time,
+    cancelled: false,
+    status: 'open',
+    closedAt: null,
+  };
+  s.economy.transports.push(t);
+  return t;
+}
+
+function start(s: GameState, v: Vehicle, index: number) {
+  const t = transport(s, index);
+  const o =
+    t.from === 'lindenau'
+      ? loadNeighbourOrder(s, v, t, 6)
+      : createWagonOrder(s, v, t, 6);
+  syncCargoVehicle(v, o);
+  applyCommand(s, { type: 'cargo', consistId: v.id });
+}
+
+export function cargoDoorState() {
+  const vehicles = Array.from({ length: 8 }, (_, i) => wagon(i));
+  const source = createWorld();
+  const network = levelNetwork(
+    { a: { x: 1490, y: 180 }, b: { x: 1640, y: 180 } },
+    [
+      {
+        id: 'saw',
+        name: 'Sägewerk · Ladeprobe',
+        from: 'a',
+        to: 'b',
+        segments: straight({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
+      },
+    ],
+  );
+  const consists = vehicles.map((v, i) =>
+    parked(v.id, [v.id], 'saw', 40 + i * 14, 'Ladeprobe'),
+  );
+  const s = levelState(network, vehicles, consists);
+  s.economy = source.economy;
+  s.orders = [];
+  for (const [i, v] of vehicles.entries()) start(s, v, i);
+  tickCargo(s, 6);
+  updateTransports(s);
+  return s;
+}

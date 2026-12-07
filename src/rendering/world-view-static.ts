@@ -37,7 +37,6 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawWorldWireRoutes(ctx, runs);
   drawPlatform(ctx);
   drawDepotBuildings(ctx);
-  drawWorldSawmill(ctx);
   drawFacilities(ctx);
   drawLoadingZones(ctx);
   drawMapTrackwork(ctx);
@@ -77,6 +76,7 @@ function drawLevelLayout(ctx: WorldContext) {
 }
 
 function drawFacilities(ctx: WorldContext) {
+  if (ctx.network.edges.saw) drawWorldSawmill(ctx);
   if (hasQuarry(ctx.network)) drawWorldQuarry(ctx);
 }
 

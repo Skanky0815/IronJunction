@@ -1,8 +1,13 @@
+import { siteIndustry } from './industries';
 import type { LoadingSite, Network } from '../shared/types';
 import { coalDeliveryZone } from './coal-sites';
 import { GOODS_SHED_TRACK } from './world-goods-shed';
 
 export function loadingZone(n: Network, site: LoadingSite) {
+  return { ...zoneBounds(n, site), side: siteIndustry(site)?.loadingSide ?? 0 };
+}
+
+function zoneBounds(n: Network, site: LoadingSite) {
   const length = n.edges[site].geometry.length;
   if (site === 'coal') return coalDeliveryZone(n);
   if (site === 'goodsShed')

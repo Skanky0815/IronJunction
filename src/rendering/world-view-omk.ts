@@ -1,3 +1,5 @@
+import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { Container, Graphics } from 'pixi.js';
@@ -6,7 +8,7 @@ import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
 import type { VehiclePose } from './vehicle-layout';
 import { createOmk } from './omk-drawing';
-import { updateOmkMotion } from './omk-motion';
+import { updateOmkMotion, orientOmkMotion } from './omk-motion';
 import {
   omkFill,
   omkVehicleBounds,
@@ -16,7 +18,7 @@ import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import type { WheelPhases } from './wheel-motion';
 
-type Entry = { object: Container };
+type Entry = { object: Container; door: number; doorSide: number };
 export function createWorldOmk(
   materials: MaterialPalette,
   wheels: WheelPhases,
@@ -36,14 +38,11 @@ export function createWorldOmk(
         build(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
-      if (gpu)
-        turnObject(object, pose.angle, {
-          label: 'omk-selection',
-          draw: (a) => selection(v, a),
-        });
+      if (gpu) orientOmk(object, v, pose);
       object.getChildByLabel('omk-selection')!.visible = selected;
     },
-    update: (s: GameState) => tick(entries, s, wheels),
+    update: (s: GameState, _seconds: number, doors = cargoDoorStates(s)) =>
+      tick(entries, s, wheels, doors),
   };
 }
 function build(
@@ -54,6 +53,8 @@ function build(
   wheels: WheelPhases,
 ) {
   const phase = wheels.phase(v.id);
+  const old = entries.get(v.id);
+  const doors = { door: old?.door ?? 0, doorSide: old?.doorSide ?? 0 };
   const object = createOmk(
     omkVehicleVariant(v),
     materials,
@@ -62,11 +63,16 @@ function build(
     omkFill(v),
   );
   object.addChild(selection(v, angle));
-  updateOmkMotion(object, { door: 0, wheelAngle: phase });
-  entries.set(v.id, { object });
+  updateOmkMotion(object, { ...doors, wheelAngle: phase });
+  entries.set(v.id, { object, ...doors });
   return object;
 }
-function tick(entries: Map<string, Entry>, s: GameState, wheels: WheelPhases) {
+function tick(
+  entries: Map<string, Entry>,
+  s: GameState,
+  wheels: WheelPhases,
+  doors: Map<string, CargoDoors>,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -74,8 +80,15 @@ function tick(entries: Map<string, Entry>, s: GameState, wheels: WheelPhases) {
       entries.delete(id);
       continue;
     }
-    if (!wheels.moved(id)) continue;
-    updateOmkMotion(e.object, { door: 0, wheelAngle: wheels.phase(id) });
+    const motion = doors.get(id) ?? CLOSED_CARGO_DOORS;
+    if (
+      motion.door === e.door &&
+      motion.doorSide === e.doorSide &&
+      !wheels.moved(id)
+    )
+      continue;
+    Object.assign(e, motion);
+    updateOmkMotion(e.object, { ...motion, wheelAngle: wheels.phase(id) });
     changed = true;
   }
   return changed;
@@ -93,4 +106,12 @@ function selection(v: Vehicle, angle: number) {
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
   marker.label = 'omk-selection';
   return marker;
+}
+
+function orientOmk(object: Container, v: Vehicle, pose: VehiclePose) {
+  turnObject(object, pose.angle, {
+    label: 'omk-selection',
+    draw: (angle) => selection(v, angle),
+  });
+  orientOmkMotion(object, pose.angle);
 }

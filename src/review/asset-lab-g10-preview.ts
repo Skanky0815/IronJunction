@@ -18,6 +18,8 @@ export const g10PreviewSpec = (variant: string): PreviewSpec => ({
 function doorChoices(): PreviewSpec['states'] {
   return [
     { value: 'doorOpen', label: 'Tür öffnen' },
+    { value: 'doorLeft', label: 'Nur linke Wagenseite öffnen' },
+    { value: 'doorRight', label: 'Nur rechte Wagenseite öffnen' },
     { value: 'doorClosed', label: 'Tür schließen' },
   ];
 }
@@ -28,14 +30,15 @@ export function g10PreviewMotion(asset: LabAsset, state: LabState): G10Motion {
     progress = Math.min(1, (t ?? 3) / 3),
     eased = progress * progress * (3 - 2 * progress);
   return {
-    door:
-      preview.value === 'doorOpen'
-        ? eased
-        : preview.value === 'doorClosed'
-          ? 1 - eased
-          : g10IsOpen(variant)
-            ? 1
-            : 0,
+    door: ['doorOpen', 'doorLeft', 'doorRight'].includes(preview.value)
+      ? eased
+      : preview.value === 'doorClosed'
+        ? 1 - eased
+        : g10IsOpen(variant)
+          ? 1
+          : 0,
+    doorSide:
+      preview.value === 'doorLeft' ? -1 : preview.value === 'doorRight' ? 1 : 0,
     wheelAngle: preview.value === 'rolling' ? -((t ?? 0) * 0.65) / 0.5 : 0,
   };
 }

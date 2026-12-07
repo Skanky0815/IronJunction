@@ -1,3 +1,5 @@
+import { cargoDoorStates } from '../simulation/cargo-doors';
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { createWorldHrmz } from './world-view-hrmz';
 import { createWorldPw4 } from './world-view-pw4';
 import { createWorldOmmk } from './world-view-ommk';
@@ -33,7 +35,11 @@ type Place = (
 ) => void;
 type Scene = {
   place: Place;
-  update: (s: GameState, seconds: number) => boolean;
+  update: (
+    s: GameState,
+    seconds: number,
+    doors?: Map<string, CargoDoors>,
+  ) => boolean;
 };
 
 function stateScene(scene: {
@@ -43,7 +49,11 @@ function stateScene(scene: {
     selected: boolean,
     s: GameState,
   ) => void;
-  update: (s: GameState, seconds: number) => boolean;
+  update: (
+    s: GameState,
+    seconds: number,
+    doors?: Map<string, CargoDoors>,
+  ) => boolean;
 }): Scene {
   return {
     place: (pool, v, selected, _pose, s) =>
@@ -116,7 +126,8 @@ export function createWorldWagons(
     },
     update: (s: GameState, seconds: number) => {
       wheels.advance(s);
-      return all.map((scene) => scene.update(s, seconds)).some(Boolean);
+      const doors = cargoDoorStates(s);
+      return all.map((scene) => scene.update(s, seconds, doors)).some(Boolean);
     },
   };
 }
