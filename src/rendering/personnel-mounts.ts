@@ -22,8 +22,8 @@ export function wagonPersonnel(kind: PersonnelWagon, cab: boolean) {
   )!;
   return mountedShunter(stand, -1);
 }
-export function g81Personnel(component: boolean) {
-  return locomotivePersonnel({ model: 'Preußische G 8.1' }, component);
+export function g81Personnel(component: boolean, toward: 1 | -1 = 1) {
+  return locomotivePersonnel({ model: 'Preußische G 8.1' }, component, toward);
 }
 export function mountedShunter(stand: Vec3, end: 1 | -1) {
   const angle = stand.y < 0 ? Math.PI : 0;

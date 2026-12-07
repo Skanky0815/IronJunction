@@ -2,8 +2,10 @@ import { p8Anchors } from './p8-anchors';
 import { p8DisplayOffset } from './p8-model';
 import type { Vehicle } from '../shared/types';
 import { point } from './modular/assembly';
+import type { Vec3 } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
 import { personnelPose } from './personnel-poses';
+import type { PersonnelPose } from './personnel-poses';
 import { g81Anchors } from './g81-anchors';
 import { g81DisplayOffset } from './g81-model';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
@@ -11,28 +13,62 @@ import { t11Anchors } from './t11-anchors';
 export function locomotivePersonnel(
   v: Pick<Vehicle, 'model'>,
   component = false,
+  toward: 1 | -1 = 1,
 ) {
   const anchors = engineAnchors(v.model);
   if (!anchors) return [];
   const driver = anchors['crew:driver'],
-    fireman = anchors['crew:fireman'];
-  const pose = personnelPose('driver'),
+    fireman = anchors['crew:fireman'],
     rest = anchors['crew:driver-rest'];
+  const offset = component
+    ? v.model === 'Preußische P 8'
+      ? p8DisplayOffset('engine')
+      : g81DisplayOffset('engine')
+    : 0;
+  const at = { ...driver, x: driver.x + offset };
+  return [
+    ...(toward === 1
+      ? placedPersonnel('driver', at, 0, forwardPose(driver, rest))
+      : placedPersonnel(
+          'driver',
+          turnedSpot(v.model, at),
+          Math.PI,
+          lookingBack(personnelPose('driver')),
+        )),
+    ...placedPersonnel('fireman', { ...fireman, x: fireman.x + offset }),
+  ];
+}
+function forwardPose(driver: Vec3, rest: Vec3) {
+  const pose = personnelPose('driver');
   pose.elbows[1].z = rest.z - driver.z;
   pose.hands[1] = point(
     rest.x - driver.x,
     rest.y - driver.y,
     rest.z - driver.z,
   );
-  const offset = component
-    ? v.model === 'Preußische P 8'
-      ? p8DisplayOffset('engine')
-      : g81DisplayOffset('engine')
-    : 0;
-  return [
-    ...placedPersonnel('driver', { ...driver, x: driver.x + offset }, 0, pose),
-    ...placedPersonnel('fireman', { ...fireman, x: fireman.x + offset }),
-  ];
+  return pose;
+}
+const TURNED: Record<string, [number, number]> = {
+  'Preußische T 3': [0.85, 0.08],
+  'Preußische T 11': [0.85, 0.08],
+  'Preußische G 8.1': [0.65, 0],
+  'Preußische P 8': [0.5, 0.08],
+};
+function turnedSpot(model: string, at: Vec3) {
+  const [step, drop] = TURNED[model] ?? [0, 0];
+  return { ...at, x: at.x + step, z: at.z - drop };
+}
+const mirrored = (p: Vec3) => point(p.x, -p.y, p.z);
+function lookingBack(pose: PersonnelPose): PersonnelPose {
+  return {
+    hip: mirrored(pose.hip),
+    shoulder: mirrored(pose.shoulder),
+    head: mirrored(pose.head),
+    feet: [mirrored(pose.feet[0]), mirrored(pose.feet[1])],
+    knees: [mirrored(pose.knees[0]), mirrored(pose.knees[1])],
+    elbows: [mirrored(pose.elbows[0]), mirrored(pose.elbows[1])],
+    hands: [mirrored(pose.hands[0]), mirrored(pose.hands[1])],
+  };
 }
 function engineAnchors(model: string) {
   if (model === 'Preußische P 8') return p8Anchors('engine');

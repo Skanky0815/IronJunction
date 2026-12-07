@@ -35,6 +35,12 @@ import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
+import {
+  describeLocoCrew,
+  locoCrewDefaults,
+  locoCrewLabels,
+  locoCrewSetup,
+} from './asset-lab-loco-crew';
 import type { LabView } from './asset-lab-drawing';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
@@ -44,6 +50,7 @@ export const personnelSetup = () =>
     'brake-cabs',
     'station-people',
     'seated-people',
+    'loco-crew',
   ].includes(new URLSearchParams(location.search).get('setup') ?? '');
 export const personnelZoom = () =>
   Math.min(
@@ -55,7 +62,9 @@ export const personnelZoom = () =>
           ? 38
           : brakeCabSetup() && !brakeCabDetail()
             ? 52
-            : 30),
+            : locoCrewSetup()
+              ? 80
+              : 30),
     (document.querySelector('#viewport')!.clientHeight - 55) /
       (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),
   );
@@ -82,6 +91,10 @@ export function personnelDefaults(): LabAsset[] {
     ];
   if (seatedPeopleSetup()) return seatedPeopleDefaults();
   if (stationPeopleSetup()) return stationPeopleDefaults();
+  if (locoCrewSetup()) return locoCrewDefaults();
+  return crewDefaults();
+}
+function crewDefaults(): LabAsset[] {
   return [
     { id: 'A01', kind: 'personnel:shunter', x: -7, y: -7, angle: 0.45 },
     { id: 'B01', kind: 'personnel:driver', x: -3, y: -7, angle: 0.45 },
@@ -95,6 +108,13 @@ export function personnelDefaults(): LabAsset[] {
     },
     { id: 'D01', kind: 'personnel:wagon', x: -6, y: 1, angle: 0.22 },
     { id: 'F01', kind: 'personnel:cab-cutaway', x: 6, y: 0, angle: 0.32 },
+    {
+      id: 'F02',
+      kind: 'personnel:cab-cutaway-reverse',
+      x: 13,
+      y: 0,
+      angle: 0.32,
+    },
     { id: 'E01', kind: 'personnel:cab', x: -1, y: 6, angle: 0.18 },
     { id: 'S01', kind: 'interlocking', x: 11, y: -9, angle: 0 },
   ];
@@ -132,28 +152,29 @@ export function describePersonnel() {
     return describeBrakeman();
   if (seatedPeopleSetup()) return describeSeatedPeople();
   if (stationPeopleSetup()) return describeStationPeople();
+  if (locoCrewSetup()) return describeLocoCrew();
   document.querySelector('.toolbar > span')!.textContent =
     'Personal · Rangierer, Lokführer und Heizer · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
-    'A01/A02 Rangierer · B01 Lokführer · C01 Heizer · D01 am G10-Tritt · E01 komplette G8.1 · F01 Führerstand ohne Dach und vordere Seitenwand zur Einsicht · S01 Stellwerk als Maßstabsreferenz. Alle Figuren in echten Metern, etwa 1,75 m hoch. Zum Prüfen auswählen, drehen und zoomen. Lok und Wagen bleiben unverändert; Griffstange am Wagen ist ein Entwurfsteil dieser Aufstellprobe. Die Katalogsuche bietet außerdem Omk, Sml, Abteilwagen, Pw3, T3 und T11 mit Personal. Im Spiel erscheint der Rangierer nur auf dem führenden Wagen einer bewegten, geschobenen Rangierfahrt. Lokale Spielprobe über die Links oben; noch nicht veröffentlicht.';
+    'A01/A02 Rangierer · B01 Lokführer · C01 Heizer · D01 am G10-Tritt · E01 komplette G8.1 · F01 Führerstand ohne Dach und vordere Seitenwand zur Einsicht · F02 dasselbe bei Rückwärtsfahrt, Lokführer zum Tender gedreht · S01 Stellwerk als Maßstabsreferenz. Alle Figuren in echten Metern, etwa 1,75 m hoch. Zum Prüfen auswählen, drehen und zoomen. Lok und Wagen bleiben unverändert; Griffstange am Wagen ist ein Entwurfsteil dieser Aufstellprobe. Die Katalogsuche bietet außerdem Omk, Sml, Abteilwagen, Pw3, T3 und T11 mit Personal. Im Spiel erscheint der Rangierer nur auf dem führenden Wagen einer bewegten, geschobenen Rangierfahrt. Lokale Spielprobe über die Links oben; noch nicht veröffentlicht.';
 }
 
 function personnelFaces(parts: PlacedPart[], variant: string) {
   const faces = assemblyFaces(parts);
-  const planes =
-    variant === 'cab-cutaway'
-      ? faces.filter(
-          (f) =>
-            f.normal.z > 0.99 &&
-            f.points.every((p) => Math.abs(p.z - 1.23) < 1e-7),
-        )
-      : [];
+  const planes = variant.startsWith('cab-cutaway')
+    ? faces.filter(
+        (f) =>
+          f.normal.z > 0.99 &&
+          f.points.every((p) => Math.abs(p.z - 1.23) < 1e-7),
+      )
+    : [];
   return orderCoachFaces(faces, planes);
 }
 
 function personnelTrack(variant: string, angle: number) {
   if (
-    ['cab-cutaway', 'shunter', 'driver', 'fireman'].includes(variant) ||
+    variant.startsWith('cab-cutaway') ||
+    ['shunter', 'driver', 'fireman'].includes(variant) ||
     stationPersonKind(variant) !== null ||
     (variant.startsWith('seated-') && !variant.startsWith('seated-coach'))
   )
@@ -186,6 +207,7 @@ function personnelVariants() {
     ...brakeCabLabels,
     ...stationPeopleLabels,
     ...seatedPeopleLabels,
+    ...locoCrewLabels,
     shunter: 'A · Rangierer',
     driver: 'B · Lokführer',
     fireman: 'C · Heizer',
@@ -199,5 +221,6 @@ function personnelVariants() {
     t11: 'E · T11 mit Personal',
     cab: 'E · G8.1 mit Personal',
     'cab-cutaway': 'F · Führerstand · Einblick',
+    'cab-cutaway-reverse': 'F · Führerstand · Einblick bei Rückwärtsfahrt',
   };
 }

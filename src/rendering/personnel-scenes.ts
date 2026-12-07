@@ -26,6 +26,7 @@ import { placedPersonnel } from './personnel-model';
 import type { PersonnelRole } from './personnel-poses';
 import { placedG10Parts } from './g10-model';
 import { placedG81Parts } from './g81-model';
+import { placedP8Parts } from './p8-model';
 import { box } from './platform-primitives';
 export function personnelStudyParts(variant: string, angle: number) {
   const roles: PersonnelRole[] = ['shunter', 'driver', 'fireman'];
@@ -46,9 +47,7 @@ export function personnelStudyParts(variant: string, angle: number) {
                   ? 'sml'
                   : 'g10',
             )
-          : variant === 't3' || variant === 't11'
-            ? tankEngineStudy(variant)
-            : cabStudy(variant === 'cab-cutaway'));
+          : (crewStudy(variant) ?? cabVariant(variant)));
   return parts.map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
@@ -64,7 +63,13 @@ function wagonStudy(kind: PersonnelWagon) {
         : placedSmlParts(false, 'empty');
   return [...body, ...wagonPersonnel(kind, kind === 'g10')];
 }
-function cabStudy(cutaway: boolean) {
+function cabVariant(variant: string) {
+  return cabStudy(
+    variant.startsWith('cab-cutaway'),
+    variant.endsWith('-reverse') ? -1 : 1,
+  );
+}
+function cabStudy(cutaway: boolean, toward: 1 | -1) {
   let body = placedG81Parts();
   if (cutaway)
     body = body.filter(
@@ -76,7 +81,7 @@ function cabStudy(cutaway: boolean) {
           'g81:cab-rear',
         ].includes(p.id),
     );
-  const parts = [...body, ...g81Personnel(false)];
+  const parts = [...body, ...g81Personnel(false, toward)];
   if (!cutaway) return parts;
   return personnelCabCutaway(parts);
 }
@@ -90,11 +95,23 @@ export function personnelReferencePlinth(): PlacedPart {
   };
 }
 
-function tankEngineStudy(kind: 't3' | 't11') {
-  const model = kind === 't3' ? 'Preußische T 3' : 'Preußische T 11';
+const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
+  t3: ['Preußische T 3', () => placedT3Parts()],
+  t11: ['Preußische T 11', () => placedT11Parts()],
+  g81: ['Preußische G 8.1', () => placedG81Parts()],
+  p8: ['Preußische P 8', () => placedP8Parts()],
+};
+const OPEN_CAB = /roof|vent|:cab-side:1$|:cab-door:1$/;
+function crewStudy(variant: string) {
+  const [kind, ...rest] = variant.split('-');
+  const study = CREW_STUDIES[kind];
+  const open = rest.includes('open'),
+    reverse = rest.includes('reverse');
+  if (!study || rest.some((r) => r !== 'open' && r !== 'reverse')) return null;
+  const [model, body] = study;
   return [
-    ...(kind === 't3' ? placedT3Parts() : placedT11Parts()),
-    ...locomotivePersonnel({ model }),
+    ...body().filter((p) => !open || !OPEN_CAB.test(p.id)),
+    ...locomotivePersonnel({ model }, false, reverse ? -1 : 1),
   ];
 }
 function passengerStudy(kind: string) {

@@ -24,6 +24,7 @@ import {
 } from './personnel-wagon-anchors';
 import { locomotivePersonnel } from './personnel-engine-mounts';
 import { mountedShunter } from './personnel-mounts';
+import { crewToward, forgetCrews } from './crew-direction';
 type Pose = { x: number; y: number; angle: number };
 export function drawWorldPersonnel(
   frame: FrameDraw,
@@ -40,6 +41,7 @@ export function drawWorldPersonnel(
   frame.element.dataset.shunters = drawShunters(frame, pool, poses).join(',');
   frame.element.dataset.brakemen = drawBrakemen(frame, pool, poses).join(',');
   pool.sweep((object) => !!s.vehicles[object.label]);
+  forgetCrews(s);
 }
 
 function drawShunters(
@@ -101,43 +103,48 @@ function placePersonnel(
   pose: Pose,
   mode: string,
   parts: () => PlacedPart[],
+  variant: number = 1,
 ) {
   const gpu = gpuActive(),
     angle = gpu ? 0 : pose.angle;
   const object = pool.take(
     `${v.id}:${mode}`,
-    `${v.model}:${v.length}:${v.brakeCab}:${angle}`,
+    `${v.model}:${v.length}:${v.brakeCab}:${angle}:${variant}`,
     () => gpuLift(RAIL_LEVEL, () => personnelDrawing(parts(), angle, v.id)),
   );
   object.position.set(pose.x, pose.y);
   if (gpu) turnObject(object, pose.angle);
 }
 
+const COMPONENT_CREW = ['Preußische G 8.1', 'Preußische P 8'];
+const CREWED = ['Preußische T 3', 'Preußische T 11', ...COMPONENT_CREW];
+
 function drawCrews(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
   poses: Map<string, Pose>,
 ) {
-  const visible: string[] = [];
+  const visible: string[] = [],
+    facing: string[] = [];
   for (const [id, pose] of poses) {
     const v = frame.s.vehicles[id];
-    if (
-      ![
-        'Preußische T 3',
-        'Preußische T 11',
-        'Preußische G 8.1',
-        'Preußische P 8',
-      ].includes(v.model)
-    )
-      continue;
-    const component = ['Preußische G 8.1', 'Preußische P 8'].includes(v.model);
+    if (!CREWED.includes(v.model)) continue;
+    const component = COMPONENT_CREW.includes(v.model);
     const engine = component
       ? vehiclePartPoses(frame.s, id).find((p) => p.partId === 'engine')!
       : pose;
-    placePersonnel(pool, v, engine, 'crew', () =>
-      locomotivePersonnel(v, component),
+    const toward = crewToward(frame.s, id);
+    facing.push(`${id}:${toward}`);
+    placePersonnel(
+      pool,
+      v,
+      engine,
+      'crew',
+      () => locomotivePersonnel(v, component, toward),
+      toward,
     );
     visible.push(id);
   }
+  frame.element.dataset.crewFacing = facing.join(',');
   return visible;
 }
