@@ -1,3 +1,4 @@
+import { WORLD_DEPTH_GLSL } from '../gpu/gpu-depth';
 import { TERRAIN_GLSL } from './terrain-glsl';
 
 export const RIVER_VERTEX = `
@@ -13,6 +14,7 @@ uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
 uniform vec4 uView;
 uniform mat3 uStageToWorld;
+${WORLD_DEPTH_GLSL}
 void main() {
   vec2 g = aPosition.xy;
   float z = aPosition.z;
@@ -20,7 +22,7 @@ void main() {
   vec2 w = (uStageToWorld * uTransformMatrix * vec3(g, 1.0)).xy;
   float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-  gl_Position = vec4((mvp * vec3(p, 1.0)).xy, clamp(-depth / 4000.0, -1.0, 1.0), 1.0);
+  gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
   vEdge = aEdge;
   vFlow = aFlow;

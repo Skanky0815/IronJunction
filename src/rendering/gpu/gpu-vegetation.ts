@@ -1,3 +1,4 @@
+import { WORLD_DEPTH_GLSL } from './gpu-depth';
 import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
 import type { Rectangle, Texture } from 'pixi.js';
 import { view } from './gpu-model';
@@ -12,12 +13,14 @@ uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
 uniform vec4 uView;
+uniform mat3 uStageToWorld;
+${WORLD_DEPTH_GLSL}
 void main() {
   vec2 c = vec2(aCorner.x, aCorner.y * uView.w);
   vec2 offset = vec2(c.x * uView.y + c.y * uView.x, -c.x * uView.x + c.y * uView.y);
-  float depth = (aBase.x * uView.x + aBase.y * uView.y) * max(uView.z, 0.05);
+  float depth = (aBase.x * uView.x + aBase.y * uView.y) * uView.z;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-  gl_Position = vec4((mvp * vec3(aBase + offset, 1.0)).xy, clamp(-depth / 4000.0, -1.0, 1.0), 1.0);
+  gl_Position = vec4((mvp * vec3(aBase + offset, 1.0)).xy, worldDepth(depth), 1.0);
   vUv = aUv;
 }`;
 const fragment = `

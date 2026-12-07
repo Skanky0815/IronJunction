@@ -1,3 +1,4 @@
+import { WORLD_DEPTH_GLSL } from './gpu-depth';
 export const SAMPLERS = 8;
 const samplers = Array.from(
   { length: SAMPLERS },
@@ -28,6 +29,7 @@ uniform mat3 uStageToWorld;
 uniform vec4 uPlace;
 uniform vec4 uRoll;
 uniform float uLift;
+${WORLD_DEPTH_GLSL}
 void main() {
   vec3 local = aPosition;
   vec2 axle = local.xz - uRoll.zw;
@@ -40,7 +42,7 @@ void main() {
   vec2 w = (uStageToWorld * uTransformMatrix * vec3(g, 1.0)).xy;
   float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z + uPlace.w * aMaterial.w;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-  gl_Position = vec4((mvp * vec3(p, 1.0)).xy, clamp(-depth / 4000.0, -1.0, 1.0), 1.0);
+  gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vec3 normal = vec3(aNormal.x * uRoll.x - aNormal.z * uRoll.y, aNormal.y, aNormal.x * uRoll.y + aNormal.z * uRoll.x);
   vec3 n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z);
   float diffuse = max(0.0, -n.x * 0.4 - n.y * 0.5 + n.z * 0.76);
