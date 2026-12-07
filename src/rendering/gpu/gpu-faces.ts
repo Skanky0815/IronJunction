@@ -220,12 +220,13 @@ function planeKey(face: Face) {
           : Math.sign(raw.z) || 1;
   const n = { x: raw.x * sign, y: raw.y * sign, z: raw.z * sign },
     d = dot(n, face.points[0]);
-  const r = (v: number, s: number) => Math.round(v / s);
-  return `${r(n.x, 0.01)}/${r(n.y, 0.01)}/${r(n.z, 0.01)}/${r(d, 0.002)}`;
+  const r = (v: number, s: number) => Math.round(v / s) + 0;
+  const axis = (r(n.x, 0.01) * 203 + r(n.y, 0.01)) * 203 + r(n.z, 0.01);
+  return axis * 1e8 + r(d, 0.002);
 }
 
 export function layerCoplanar(faces: GpuFace[]): GpuFace[] {
-  const ranks = new Map<string, number>();
+  const ranks = new Map<number, number>();
   return faces.map((face) => {
     const key = planeKey(face),
       rank = ranks.get(key) ?? 0;
