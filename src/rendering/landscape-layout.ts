@@ -1,3 +1,4 @@
+export const ROAD_WIDTH = 12;
 export const FIELD_AREAS = [
   { left: 0, top: 30, right: 420, bottom: 220 },
   { left: -20, top: 620, right: 470, bottom: 900 },

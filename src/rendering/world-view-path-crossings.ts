@@ -9,7 +9,7 @@ import { pathCrossings } from './terrain/path-crossings';
 import type { PathCrossing } from './terrain/path-crossings';
 import type { WorldContext } from './world-view-types';
 
-const HALF_SPAN = 1.9;
+import { CROSSING_HALF_SPAN as HALF_SPAN } from './road-crossing-ramps';
 const RAIL_OFFSET = 1.435 / 2;
 const CLEARANCE = 0.095;
 const BOARD = 0.2;

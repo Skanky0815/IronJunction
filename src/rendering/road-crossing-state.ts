@@ -1,0 +1,51 @@
+import type { GameState } from '../shared/types';
+import { occupancy } from '../simulation/track';
+import { blockAt, blockState } from '../simulation/blocks';
+import type { RoadCrossingSite } from './road-crossing-site';
+
+export type RoadCrossingMotion = { open: number; time: number };
+
+export function roadCrossingDemand(s: GameState, site: RoadCrossingSite) {
+  const block = blockAt(s.network, site.edgeId, site.distance);
+  const status = block ? blockState(s, block) : 'reserved';
+  const margin = site.width / 2 + 1;
+  const crossingOccupied =
+    status === 'occupied' &&
+    occupancy(s).some(
+      (p) =>
+        p.edgeId === site.edgeId &&
+        p.high >= site.distance - margin &&
+        p.low <= site.distance + margin,
+    );
+  return {
+    occupied: status === 'occupied',
+    close: status !== 'free',
+    crossingOccupied,
+    blockId: block?.id ?? null,
+  };
+}
+
+export function roadCrossingMotion(
+  s: GameState,
+  site: RoadCrossingSite,
+  previous?: RoadCrossingMotion,
+) {
+  const demand = roadCrossingDemand(s, site);
+  const dt = previous && s.time >= previous.time ? s.time - previous.time : 0;
+  const initial = demand.close ? 0 : 1;
+  const before = previous && s.time >= previous.time ? previous.open : initial;
+  const open = demand.crossingOccupied
+    ? 0
+    : Math.max(0, Math.min(1, before + ((demand.close ? -1 : 1) * dt) / 12));
+  const working = open !== before || (open > 0 && open < 1);
+  return {
+    open,
+    time: s.time,
+    occupied: demand.occupied,
+    attendant: {
+      visible: working || demand.close,
+      working,
+      crank: open * Math.PI * 12,
+    },
+  };
+}

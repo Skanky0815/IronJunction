@@ -15,7 +15,12 @@ async function attribute(page: Page, name: string) {
 async function tiltToLimit(page: Page) {
   for (let i = 0; i < 20; i++) {
     await steadyCamera(page);
+    const before = await attribute(page, 'data-camera-tilt');
+    const target = Math.max(Math.PI / 9, before - Math.PI / 36);
     await page.keyboard.press('PageDown');
+    await expect
+      .poll(() => attribute(page, 'data-camera-tilt'))
+      .toBeCloseTo(target, 8);
   }
   await steadyCamera(page);
   return attribute(page, 'data-camera-elevation');

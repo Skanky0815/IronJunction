@@ -1,3 +1,4 @@
+import { addRoadCrossingRamps } from './road-crossing-ramps';
 import type { Container } from 'pixi.js';
 import type { Network, Point } from '../../shared/types';
 import { mapYards, pathDetails, yardDetails } from './map-yards';
@@ -10,7 +11,7 @@ import {
   settlementStreets,
 } from '../settlement-layout';
 import { plateauHeight } from './yard-plateaus';
-import { LANDSCAPE_ROADS } from '../landscape-layout';
+import { LANDSCAPE_ROADS, ROAD_WIDTH } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
 import { createTerrainMesh } from './terrain-mesh';
 import { terrainTextures } from './terrain-materials';
@@ -23,7 +24,6 @@ export const MAP_TERRAIN_BOUNDS = {
   right: 3500,
   bottom: 3000,
 };
-const ROAD_WIDTH = 12;
 const FLOOR_RADIUS = 13.5;
 const DETAIL_FADE = 8;
 const FIELDS = [
@@ -123,5 +123,6 @@ export function addMapTerrain(
         DETAIL_FADE,
       ),
     );
+  addRoadCrossingRamps(layer, network, layout, textures);
   layer.addChild(createRiver(textures));
 }

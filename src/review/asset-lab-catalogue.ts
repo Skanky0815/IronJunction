@@ -1,4 +1,5 @@
 import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
+import { crossingCatalogue } from './asset-lab-crossing';
 import { hrmzCatalogue } from './asset-lab-hrmz';
 import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
@@ -37,6 +38,7 @@ export type Definition = {
   category: 'vehicle' | 'crane' | 'scenery' | 'track' | 'nature';
   object?: {
     type:
+      | 'crossing'
       | 'expressCoach'
       | 'pw4'
       | 'hrmz'
@@ -83,6 +85,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...crossingCatalogue(),
   ...expressCatalogue(),
   ...workerHouseCatalogue(),
   ...pwPostCatalogue(),

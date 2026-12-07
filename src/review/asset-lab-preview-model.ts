@@ -1,4 +1,5 @@
 import { flatWagonPreviewSpec } from './asset-lab-flat-wagon-preview';
+import { crossingPreviewSpec } from './asset-lab-crossing';
 import { hrmzPreviewSpec } from './asset-lab-hrmz-preview';
 import { pw4PreviewSpec } from './asset-lab-pw4-preview';
 import { ommkPreviewSpec } from './asset-lab-ommk-preview';
@@ -23,6 +24,9 @@ import { definition, isWaterCrane } from './asset-lab-catalogue';
 import { slipPreviewSpec } from './asset-lab-junctions';
 import type { LabAsset, LabState, LabPreviewState } from './asset-lab-state';
 export type PreviewValue =
+  | 'occupied'
+  | 'opening'
+  | 'closing'
   | 'rolling'
   | 'reverseRolling'
   | 'doorLeft'
@@ -62,6 +66,11 @@ export type PreviewSpec = {
 export function previewSpec(kind: string): PreviewSpec {
   if (definition(kind).object?.type === 'flatWagon')
     return flatWagonPreviewSpec(kind);
+  if (
+    definition(kind).object?.type === 'crossing' &&
+    !/(keeper|warning|ramps)$/.test(kind)
+  )
+    return crossingPreviewSpec();
   if (definition(kind).object?.type === 'hrmz') return hrmzPreviewSpec(kind);
   if (definition(kind).object?.type === 'pw4') return pw4PreviewSpec();
   if (

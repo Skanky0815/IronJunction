@@ -1,3 +1,4 @@
+import { roadCrossingSite } from './road-crossing-site';
 import { deferredP8Focus } from './p8-preview-focus';
 import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
@@ -119,6 +120,14 @@ function focusStart(
   ctx: WorldContext,
   camera: ReturnType<typeof createCamera>,
 ) {
+  if (
+    import.meta.env.DEV &&
+    new URLSearchParams(location.search).get('ansicht') === 'schranke'
+  ) {
+    const site = roadCrossingSite(ctx.network);
+    if (site) camera.focus({ x: site.x - 2, y: site.y - 2 }, 14);
+    return;
+  }
   if (focusTestLevel(ctx, camera)) return;
   focusG10Preview(ctx, camera);
   focusArtworkPreview(ctx, camera);

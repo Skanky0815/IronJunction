@@ -1,3 +1,4 @@
+import { roadCrossingSite } from './road-crossing-site';
 import { WORKER_HOUSE_AREA } from './worker-house-sites';
 import { CHURCH_AREA, SCHOOL_AREA, SETTLEMENT_AREA } from './settlement-layout';
 import { sample } from '../simulation/geometry';
@@ -29,6 +30,8 @@ function protectPoint(space: VegetationSpace, p: Point, radius: number) {
 }
 export function vegetationExclusions(network: Network) {
   const space = new VegetationSpace();
+  const crossing = roadCrossingSite(network);
+  if (crossing) protectPoint(space, crossing, 16);
   for (const box of [
     ...FIELD_AREAS,
     TOWN_AREA,

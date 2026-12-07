@@ -1,10 +1,11 @@
+import { createRoadCrossing } from './world-view-road-crossing';
 import { heightOffset } from './modular/assembly';
 import { drawWorldPassengers } from './world-view-passengers';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { drawWorldPersonnel } from './world-view-personnel';
 import { drawTrainTailSignals } from './world-view-tail-signals';
 import { updateEngineShedRoof } from './world-view-depot';
-import { gpuLift } from './gpu/gpu-routing';
+import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { RAIL_LEVEL } from './track-style';
 import { updateDecals } from './live-decals';
 import { viewAngle, viewElevation } from './modular/assembly';
@@ -252,6 +253,7 @@ const idle = () => false;
 function createFacilities(ctx: WorldContext) {
   const { network } = ctx;
   return {
+    crossing: gpuScope(() => createRoadCrossing(ctx)),
     quarry: hasQuarry(network) ? createQuarryAnimation(ctx) : idle,
     cranes: hasWaterCrane(network) ? createWaterCranes(ctx) : idle,
     coaling: hasCoaling(network) ? createCoaling(ctx) : idle,
@@ -259,7 +261,7 @@ function createFacilities(ctx: WorldContext) {
 }
 
 function createFrameExtras(ctx: WorldContext, camera: Camera) {
-  const { quarry, cranes, coaling } = createFacilities(ctx),
+  const { quarry, cranes, coaling, crossing } = createFacilities(ctx),
     couplers = createCouplers(ctx),
     follow = createFollower(ctx, camera);
   return (s: GameState, seconds: number) => {
@@ -271,6 +273,7 @@ function createFrameExtras(ctx: WorldContext, camera: Camera) {
       quarry(props.state, camera.view),
       coaling(props.state, camera.view),
       cranes(props.state, camera.view),
+      crossing(props.state, camera.view),
       couplers(s, camera.view),
       paintFrameSignals(ctx, s, seconds, camera),
       paintWorldTurnouts(ctx, props.state, seconds),

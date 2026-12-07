@@ -45,6 +45,7 @@ import { treeStudySetup } from './asset-lab-tree-study';
 import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
 import { junctionSetup } from './asset-lab-junctions';
 import { track3dSetup } from './asset-lab-track3d';
+import { crossingSetup, crossingZoom } from './asset-lab-crossing';
 import { blockPostSetup, blockPostZoom } from './asset-lab-block-post';
 import { loadVegetationMaterials } from '../rendering/vegetation-model';
 import {
@@ -160,6 +161,7 @@ function labZoom() {
   return infrastructureZoom();
 }
 function infrastructureZoom() {
+  if (crossingSetup()) return crossingZoom();
   return mainSignalsSetup() || distantSignalsSetup()
     ? mainSignalZoom()
     : signalsSetup()
@@ -311,6 +313,7 @@ const GRID_FREE_SETUPS = [
   treeStudySetup,
   distantSignalsSetup,
   switchLanternSetup,
+  crossingSetup,
   blockPostSetup,
   signalBoxSetup,
   sawmillSetup,

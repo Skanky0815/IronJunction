@@ -84,7 +84,11 @@ describe('access paths', () => {
           ),
       0,
     );
-    expect(pathCrossings(network)).toHaveLength(hits);
+    const crossings = pathCrossings(network);
+    expect(crossings).toHaveLength(hits + 1);
+    expect(crossings).toContainEqual(
+      expect.objectContaining({ x: 1160, width: 12 }),
+    );
   });
 });
 

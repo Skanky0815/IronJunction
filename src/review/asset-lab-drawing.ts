@@ -315,6 +315,7 @@ function projectedObject(a: LabAsset) {
   const object = definition(a.kind).object;
   return (
     [
+      'crossing',
       'sleeper',
       'bed',
       'board',

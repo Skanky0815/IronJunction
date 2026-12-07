@@ -1,3 +1,5 @@
+import { point } from '../rendering/modular/assembly';
+import { drawLabSiteObject as drawSiteObject } from './asset-lab-crossing';
 import { createWorkerHouse } from '../rendering/worker-house-drawing';
 import type { WorkerHouseVariant } from '../rendering/worker-house-layout';
 import { drawTailStudy } from './asset-lab-tail-signals';
@@ -36,9 +38,6 @@ import { drawTrack } from './asset-lab-track3d';
 import type { StationVariant } from '../rendering/station-model';
 import { createGroundSignalPreview } from '../rendering/ground-signal-preview';
 import { signalDisplayYaw } from '../rendering/signal-placement';
-import { createPlatformObject } from '../rendering/platform-drawing';
-import type { PlatformKind } from '../rendering/platform-model';
-import { point } from '../rendering/modular/assembly';
 import { drawBoardObject } from './asset-lab-boards';
 import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
@@ -71,14 +70,13 @@ export function drawLabObject(
   angle = 0,
   driveSide: StretcherSide = 'left',
 ) {
+  if (['crossing', 'platform'].includes(spec.type))
+    return drawSiteObject(car, view, spec, preview, angle);
   if (MODULAR_TYPES.includes(spec.type))
     return drawModularBuilding(car, spec, angle, view);
-  if (['sleeper', 'flowers', 'bed', 'tail'].includes(spec.type))
-    return drawFurnishing(car, spec, angle, view);
   if (spec.type === 'station')
     return drawStation(car, spec.variant, angle, view, preview);
-  if (spec.type === 'platform')
-    return drawPlatform(car, spec.variant, preview, angle, view);
+
   if (spec.type === 'board')
     return drawBoardObject(car, spec.variant, angle, view.coalMaterials);
   if (spec.type === 'ground') return drawGroundObject(car, spec.variant);
@@ -86,12 +84,13 @@ export function drawLabObject(
     return drawSignal(car, spec.variant, preview, angle, view);
   if (spec.type === 'marker') return drawMarker(car, spec.variant, angle, view);
   if (spec.type === 'track') return drawTrack(car, spec.variant, angle, view);
+  if (['sleeper', 'flowers', 'bed', 'tail'].includes(spec.type))
+    return drawFurnishing(car, spec, angle, view);
   if (spec.type === 'turnout')
     return drawTurnout(car, spec, preview, angle, view, driveSide);
   if (spec.type === 'switch')
     return drawLantern(car, spec.variant, preview, angle, view);
-  if (spec.type === 'tree' || spec.type === 'forest')
-    drawNature(car, spec.variant, angle);
+  drawNatureObject(car, spec, angle);
 }
 function drawFurnishing(
   car: Container,
@@ -275,23 +274,6 @@ function drawGroundPreview(
   car.addChild(drawing);
 }
 
-function drawPlatform(
-  car: Container,
-  variant: string,
-  preview: LabPreviewState,
-  angle: number,
-  view: LabView,
-) {
-  const kind = variant as PlatformKind;
-  const z = ['bench', 'lamp', 'hut'].includes(kind) ? 0.38 : 0;
-  const object = createPlatformObject(
-    { kind, origin: point(0, 0, z), angle, lit: preview.value === 'on' },
-    { ...view.coalMaterials, ...view.platformMaterials },
-  );
-  car.label = object.label;
-  car.addChild(object);
-}
-
 function drawStation(
   car: Container,
   variant: string,
@@ -387,4 +369,9 @@ function drawWorkerHouse(
   );
   car.label = drawing.label;
   car.addChild(drawing);
+}
+
+function drawNatureObject(car: Container, spec: ObjectSpec, angle: number) {
+  if (spec.type === 'tree' || spec.type === 'forest')
+    drawNature(car, spec.variant, angle);
 }

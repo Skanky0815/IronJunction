@@ -21,11 +21,7 @@ export function StationSection() {
           dient der Beladung.
         </li>
         <DepotItem />
-        <li>
-          Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben
-          Streckenblock und je eine Blockstelle. Züge erscheinen und
-          verschwinden außerhalb des sichtbaren Bereichs.
-        </li>
+        <LineItem />
       </ul>
     </Section>
   );
@@ -117,5 +113,17 @@ export function SaveSection() {
         </li>
       </ul>
     </Section>
+  );
+}
+
+function LineItem() {
+  return (
+    <li>
+      Die Strecken nach <b>Westhafen</b> und <b>Lindenau</b> haben Streckenblock
+      und je eine Blockstelle. Züge erscheinen und verschwinden außerhalb des
+      sichtbaren Bereichs. Die Straßenschranken schließen bei reserviertem Block
+      und öffnen erst, wenn dieser wieder frei ist. Für deine Zugfahrt gelten
+      weiterhin die Eisenbahnsignale.
+    </li>
   );
 }

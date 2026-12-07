@@ -68,6 +68,7 @@ import { sawmillSetup, sawmillDefaults } from './asset-lab-sawmill';
 import { signalBoxSetup, signalBoxDefaults } from './asset-lab-signal-box';
 import { junctionSetup, junctionDefaults } from './asset-lab-junctions';
 import { track3dSetup, track3dDefaults } from './asset-lab-track3d';
+import { crossingSetup, crossingDefaults } from './asset-lab-crossing';
 import { blockPostSetup, blockPostDefaults } from './asset-lab-block-post';
 import { mainSignalsSetup, mainSignalDefaults } from './asset-lab-main-signals';
 import { signalsSetup, signalDefaults } from './asset-lab-ground-signals';
@@ -176,6 +177,7 @@ const TRACK_KEY = wireSetup()
             : null;
 const KEY =
   (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
+  (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
   (hrmzCabSetup() ? 'ironjunction.assetLab.hrmzCab.v1' : null) ??
   (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
@@ -255,6 +257,7 @@ function trackDefaults(): LabAsset[] {
   return studyDefaults() ?? sceneryDefaults();
 }
 function sceneryDefaults(): LabAsset[] {
+  if (crossingSetup()) return crossingDefaults();
   if (sleeperSetup()) return sleeperDefaults();
   if (bufferStopSetup()) return bufferStopDefaults();
   if (overheadSetup()) return overheadDefaults();
