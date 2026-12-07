@@ -140,7 +140,7 @@ function counterweight(y: number, r: number, phase: number, main: boolean) {
     const a = phase + Math.PI - sweep + (i * sweep) / 9;
     return point((r - 0.11) * Math.cos(a), 0, r + (r - 0.11) * Math.sin(a));
   });
-  return casting(outline, y, 0.055, T11.darkRed);
+  return casting(outline, y, 0.055, T11.red);
 }
 
 function wheelWeight(

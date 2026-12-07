@@ -30,15 +30,17 @@ export function t11CabRoof(
     ];
   }).flat();
 }
-const T11_WINDOW_Z = 3.055;
-const BAND = T11_WINDOW_Z - 0.45;
+const T11_WINDOW_Z = 3.2;
+const T11_WINDOW_Y = 0.86;
+const BAND = T11_WINDOW_Z - 0.36;
+const OPENING = 0.72;
 function endWall(x: number) {
   return [
     box(x, -1.23, T11.cabFloorZ, 0.07, 2.46, BAND - T11.cabFloorZ, T11.green),
-    box(x, -1.23, BAND + 0.9, 0.07, 2.46, 3.65 - BAND - 0.9, T11.green),
-    box(x, -0.39, BAND, 0.07, 0.78, 0.9, T11.green),
+    box(x, -1.23, BAND + OPENING, 0.07, 2.46, 3.65 - BAND - OPENING, T11.green),
+    box(x, -0.572, BAND, 0.07, 1.144, OPENING, T11.green),
     ...[-1, 1].map((s) =>
-      box(x, s * 1.17 - 0.06, BAND, 0.07, 0.12, 0.9, T11.green),
+      box(x, s > 0 ? 1.148 : -1.23, BAND, 0.07, 0.082, OPENING, T11.green),
     ),
   ];
 }
@@ -47,9 +49,15 @@ export function t11CabEnds() {
     t11Part(`cab-wall:${i}`, [
       ...paintedInside(endWall(x), i === 0 ? 'xMax' : 'xMin'),
       ...[-1, 1].flatMap((s) => [
-        ...t11OvalWindow(x + 0.035, s * 0.75, T11_WINDOW_Z),
+        ...t11OvalWindow(x + 0.035, s * T11_WINDOW_Y, T11_WINDOW_Z),
         ...(i === 1
-          ? ovalSunshade(x + 0.075, s * 0.75, T11_WINDOW_Z, T11.green)
+          ? ovalSunshade(
+              x + 0.075,
+              s * T11_WINDOW_Y,
+              T11_WINDOW_Z,
+              T11.green,
+              [0.196, 0.3],
+            )
           : []),
       ]),
       ...gables(x),

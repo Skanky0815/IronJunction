@@ -11,6 +11,7 @@ export function t11Frame() {
     t11Part('frame', frameMembers()),
     t11FrontApron(),
     t11FrontBox(),
+    t11Part('rail-guards', railGuards()),
     ...t11RunningBoards(),
     ...[-1, 1].map(bufferBeam),
     ...[-1, 1].map((s) => t11Part(`steps:${s}`, steps(s))),
@@ -137,4 +138,12 @@ function rearCabBox() {
       ),
     ),
   );
+}
+
+function railGuards() {
+  const x = T11.leadingAxle + T11.leadingRadius + 0.13;
+  return [-1, 1].flatMap((s) => [
+    box(x - 0.035, s > 0 ? 0.67 : -0.83, 0.17, 0.07, 0.16, 0.73, T11.red),
+    box(x - 0.035, s > 0 ? 0.65 : -0.85, 0.17, 0.15, 0.2, 0.055, T11.red),
+  ]);
 }

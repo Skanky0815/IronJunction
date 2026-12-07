@@ -4,7 +4,7 @@ import { t11CabDoor } from './t11-cab-door';
 import { t11CabEnds, t11CabRoof } from './t11-cab-roof';
 import { T11, t11Part } from './t11-spec';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
-import { fireboxBackhead, paintedInside } from './cab-interior';
+import { paintedInside } from './cab-interior';
 
 export function t11Cab() {
   return [
@@ -18,13 +18,15 @@ export function t11Cab() {
     ),
     ...cabVentilator(),
     t11Part('cab-interior', [
-      fireboxBackhead({
-        x: T11.cabFront - 0.005,
-        half: 0.65,
-        bottom: T11.cabFloorZ,
-        shoulder: T11.boilerZ,
-        top: T11.boilerZ + 0.6,
-      }),
+      box(
+        -2.17,
+        -0.65,
+        T11.cabFloorZ,
+        T11.cabFront + 2.17,
+        1.3,
+        T11.boilerZ + T11.boilerLift - T11.cabFloorZ,
+        T11.black,
+      ),
       tube(
         point(T11.cabFront - 0.5, -0.26, 2.1),
         point(T11.cabFront - 0.5, -0.26, 2.8),

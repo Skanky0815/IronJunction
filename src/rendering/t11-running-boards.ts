@@ -4,9 +4,14 @@ import { T11, t11Part } from './t11-spec';
 const thickness = 0.035;
 export function t11RunningBoards() {
   const sections = [
-    [T11.frameRear, T11.tankLowerStepX, T11.tankBottomZ],
-    [T11.tankLowerStepX, 3.12, T11.cylinderDeckZ + 0.065],
-    [3.12, T11.smokeboxFootFrontX, T11.deckZ + 0.065],
+    [T11.frameRear, T11.cabFront, T11.tankBottomZ],
+    [T11.cabFront, T11.tankLowerStepX, T11.tankFloorZ],
+    [
+      T11.tankLowerStepX,
+      T11.smokeboxFootRearX - 0.025,
+      T11.cylinderDeckZ + 0.065,
+    ],
+    [T11.smokeboxFootRearX, T11.smokeboxFootFrontX - 0.025, T11.deckZ + 0.065],
   ];
   return [
     ...sections.flatMap(([start, end, top], i) =>
@@ -35,8 +40,12 @@ function board(start: number, end: number, top: number, side: number) {
 function risers(side: number) {
   const y = side > 0 ? 0.67 : -1.255;
   return [
-    [T11.tankLowerStepX, T11.tankBottomZ, T11.cylinderDeckZ + 0.065],
-    [3.12, T11.deckZ + 0.065, T11.cylinderDeckZ + 0.065],
+    [T11.tankLowerStepX, T11.tankFloorZ, T11.cylinderDeckZ + 0.065],
+    [
+      T11.smokeboxFootRearX - 0.045,
+      T11.deckZ + 0.065,
+      T11.cylinderDeckZ + 0.065,
+    ],
   ].flatMap(([x, lo, hi]) => [
     box(
       x - 0.015,

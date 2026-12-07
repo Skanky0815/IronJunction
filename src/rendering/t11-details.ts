@@ -12,14 +12,6 @@ export function t11Details() {
 function pipes(side: number) {
   return [
     ...cylinderSupply(side),
-    ...[1.05, 1.16, 1.27].map((yy) =>
-      tube(
-        point(T11.cabFront - 0.02, side * yy, T11.tankBottomZ - 0.055),
-        point(T11.tankLowerStepX, side * yy, T11.tankBottomZ - 0.055),
-        0.025,
-        T11.green,
-      ),
-    ),
     ...sandPipes(side),
     ...[-1.85, -0.43, 1.1, 2.99].map((x) =>
       tube(

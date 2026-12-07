@@ -3,7 +3,7 @@ import { surface, tube } from './platform-primitives';
 import { T11 } from './t11-spec';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 
-const CORNER = Math.atan2(0.45, 0.36);
+const CORNER = Math.atan2(0.36, 0.288);
 const ANGLES = [
   ...Array.from({ length: 32 }, (_, i) => (i * Math.PI) / 16),
   CORNER,
@@ -68,12 +68,12 @@ function windowSegment(
 function ovalPoint(x: number, y: number, z: number) {
   return (a: number, outer: boolean, dx = 0) => {
     const scale = outer
-      ? Math.min(0.36 / Math.abs(Math.cos(a)), 0.45 / Math.abs(Math.sin(a)))
+      ? Math.min(0.288 / Math.abs(Math.cos(a)), 0.36 / Math.abs(Math.sin(a)))
       : 1;
     return point(
       x + dx,
-      y + Math.cos(a) * (outer ? scale : 0.215),
-      z + Math.sin(a) * (outer ? scale : 0.345),
+      y + Math.cos(a) * (outer ? scale : 0.172),
+      z + Math.sin(a) * (outer ? scale : 0.276),
     );
   };
 }

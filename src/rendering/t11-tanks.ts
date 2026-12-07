@@ -22,7 +22,7 @@ function tank(side: number) {
 function verticalRivets(side: number) {
   return [T11.cabFront + 0.05, -1.05, 0.1, 1.43, T11.tankFront - 0.08].flatMap(
     (x) =>
-      Array.from({ length: 8 }, (_, i) => T11.tankBottomZ + 0.08 + i * 0.14)
+      Array.from({ length: 8 }, (_, i) => T11.tankFloorZ + 0.08 + i * 0.14)
         .filter(
           (z) =>
             z < t11TankTop(x) - 0.06 &&
@@ -46,7 +46,7 @@ function horizontalRivets(side: number) {
       return [
         x > T11.tankLowerStepX
           ? T11.cylinderDeckZ + 0.14
-          : T11.tankBottomZ + 0.09,
+          : T11.tankFloorZ + 0.09,
         t11TankTop(x) - 0.1,
       ].map((z) =>
         tube(

@@ -58,8 +58,8 @@ function tankProfile() {
   const front = T11.tankFront,
     highFloor = T11.cylinderDeckZ + 0.065;
   return [
-    [T11.cabFront - 0.03, T11.tankBottomZ],
-    [T11.tankLowerStepX, T11.tankBottomZ],
+    [T11.cabFront - 0.03, T11.tankFloorZ],
+    [T11.tankLowerStepX, T11.tankFloorZ],
     [T11.tankLowerStepX, highFloor],
     [front, highFloor],
     [front, t11TankTop(front)],

@@ -1,9 +1,4 @@
-import {
-  t11FrontApronX,
-  t11FrontStepX,
-  t11FrontSheetThickness,
-  t11FrontLampCenterZ,
-} from './t11-front-apron';
+import { t11FrontApronX, t11FrontSheetThickness } from './t11-front-apron';
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { T11 } from './t11-spec';
@@ -56,11 +51,9 @@ function archStrip(a: number, b: number, y: number) {
 
 function frontFrame(start: number, y: number) {
   const rear = t11FrontApronX - t11FrontSheetThickness;
-  const front = t11FrontStepX - t11FrontSheetThickness;
   return [
     [start, rear, T11.deckZ + 0.065],
-    [rear, front, t11FrontLampCenterZ - t11FrontSheetThickness],
-    [front, T11.frameFront, T11.frontBufferBeamTopZ],
+    [rear, T11.frameFront, T11.frontBufferBeamTopZ],
   ].map(([a, b, top]) =>
     box(a, y, frontBottom, b - a, 0.14, top - frontBottom, T11.red),
   );

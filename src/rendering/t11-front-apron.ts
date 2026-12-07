@@ -3,9 +3,7 @@ import { T11, t11Part } from './t11-spec';
 
 export const t11FrontApronX = T11.smokeboxFootFrontX;
 export const t11FrontSheetThickness = 0.025;
-export const t11FrontStepX = T11.frameFront - 0.145;
 const sheetThickness = t11FrontSheetThickness;
-const riserX = t11FrontStepX;
 export const t11FrontLampBaseZ = T11.frontBufferBeamTopZ + sheetThickness;
 export const t11FrontLampCenterZ = T11.frontBufferBeamTopZ + 0.2;
 export function t11FrontApron() {
@@ -18,15 +16,11 @@ export function t11FrontApron() {
 function steppedSheet() {
   const t = sheetThickness,
     base = T11.frontBufferBeamTopZ;
-  const middle = t11FrontLampCenterZ,
-    top = T11.deckZ + 0.065;
-  const rear = t11FrontApronX,
-    frontWidth = T11.frameFront + 0.08 - riserX + t;
+  const top = T11.deckZ + 0.065,
+    rear = t11FrontApronX;
   return [
-    [riserX - t, base, frontWidth, t],
-    [riserX - t, base, t, middle - base],
-    [rear - t, middle - t, riserX - rear + t, t],
-    [rear - t, middle - t, t, top - middle + 2 * t],
+    [rear - t, base, T11.frameFront + 0.08 - rear + t, t],
+    [rear - t, base, t, top - base + 2 * t],
   ].map(([x, z, width, height]) =>
     box(x, -1.27, z, width, 2.54, height, T11.black),
   );
@@ -34,10 +28,10 @@ function steppedSheet() {
 function sideEdges() {
   return [-1, 1].map((side) =>
     box(
-      3.12,
+      T11.smokeboxFootRearX,
       side * 1.245 - 0.01,
       T11.deckZ + 0.065 - 0.04,
-      t11FrontApronX - 3.12,
+      t11FrontApronX - sheetThickness - T11.smokeboxFootRearX,
       0.02,
       0.04,
       T11.red,
@@ -47,25 +41,21 @@ function sideEdges() {
 
 function upperSheet() {
   const t = sheetThickness,
-    top = T11.deckZ + 0.065;
+    top = T11.deckZ + 0.065,
+    r = T11.smokeboxFootRearX;
   return [
-    box(3.12, -1.27, top, t11FrontApronX - 3.12, 2.54, t, T11.black),
-    box(3.12 - t, -1.27, top, t, 2.54, T11.boilerBottomZ - top + t, T11.black),
-    box(
-      T11.tankFront,
-      -1.27,
-      T11.boilerBottomZ,
-      3.12 - T11.tankFront,
-      2.54,
-      t,
-      T11.black,
-    ),
-  ];
+    [r, top, t11FrontApronX - r, t],
+    [r - t, top, t, T11.boilerBottomZ - top + t],
+    [T11.tankFront, T11.boilerBottomZ, r - T11.tankFront, t],
+  ].map(([x, z, length, height]) =>
+    box(x, -1.27, z, length, 2.54, height, T11.black),
+  );
 }
 export function t11FrontBox() {
-  const z = t11FrontLampCenterZ;
-  return t11Part('front-box:left', [
-    box(4.46, -1.14, z, 0.24, 0.3, 0.22, T11.black),
-    box(4.45, -1.15, z + 0.22, 0.26, 0.32, 0.025, T11.black),
+  const z = t11FrontLampBaseZ,
+    top = t11FrontLampCenterZ + 0.22;
+  return t11Part('front-box', [
+    box(4.46, -0.82, z, 0.24, 1.64, top - z, T11.black),
+    box(4.45, -0.83, top, 0.26, 1.66, 0.025, T11.black),
   ]);
 }

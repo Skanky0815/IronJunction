@@ -57,13 +57,8 @@ function dome() {
 
 function boilerBody() {
   return t11Part('boiler', [
-    tube(
-      point(-2.17, 0, T11.boilerZ),
-      point(3.2, 0, T11.boilerZ),
-      T11.boilerRadius,
-      T11.green,
-    ),
-    ...[-1.85, -0.43, 1.1, 2.99].map((x) =>
+    ...boilerShell(),
+    ...[-0.43, 1.1, 2.99].map((x) =>
       tube(
         point(x, 0, T11.boilerZ),
         point(x + 0.035, 0, T11.boilerZ),
@@ -73,7 +68,7 @@ function boilerBody() {
     ),
     ...[-1, 1].map((s) =>
       tube(
-        point(-2.13, s * 0.61, 2.93),
+        point(T11.cabFront + 0.07, s * 0.61, 2.93),
         point(3.35, s * 0.61, 2.93),
         0.022,
         T11.green,
@@ -85,7 +80,7 @@ function boilerBody() {
 function smokebox() {
   return t11Part('smokebox', [
     tube(
-      point(3.18, 0, T11.boilerZ),
+      point(T11.smokeboxFootRearX + 0.06, 0, T11.boilerZ),
       point(4.5, 0, T11.boilerZ),
       T11.boilerRadius,
       T11.black,
@@ -111,5 +106,19 @@ function sandBox() {
       box(-0.33, -0.26, 3.531, 0.51, 0.52, 0.004, 0x30352b),
     ],
     point(T11.sandBoxShiftX),
+  );
+}
+
+function boilerShell() {
+  return [
+    [-2.17, T11.cabFront, T11.black],
+    [T11.cabFront, T11.smokeboxFootRearX + 0.08, T11.green],
+  ].map(([a, b, color]) =>
+    tube(
+      point(a, 0, T11.boilerZ),
+      point(b, 0, T11.boilerZ),
+      T11.boilerRadius,
+      color,
+    ),
   );
 }

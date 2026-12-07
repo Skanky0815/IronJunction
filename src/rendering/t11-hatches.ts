@@ -27,7 +27,7 @@ function coalLid(opening: number) {
           length,
           T11.rearFrameHalfWidth * 2,
           0.045,
-          T11.green,
+          T11.black,
         ),
       ],
       point(T11.cabRear, 0, T11.bunkerTopZ),
