@@ -12,6 +12,9 @@
   margin: 0;
   min-width: 0;
 }
+.landing-scene-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .landing-scene-card > a {
   display: block;
   position: relative;

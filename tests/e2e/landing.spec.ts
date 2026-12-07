@@ -23,7 +23,7 @@ test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', 
 });
 
 for (const width of [390, 1440]) {
-  test(`Landingpage passt mit Entwicklungskennzeichnung und vier unterschiedlichen Szenen bei ${width}px`, async ({
+  test(`Landingpage passt mit Entwicklungskennzeichnung und fünf unterschiedlichen Szenen bei ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
@@ -35,11 +35,11 @@ for (const width of [390, 1440]) {
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     const images = page.locator('.landing-scenes img');
     await page.locator('#einblicke').scrollIntoViewIfNeeded();
-    await expect(images).toHaveCount(4);
+    await expect(images).toHaveCount(5);
     const sources = await images.evaluateAll((items) =>
       items.map((item) => (item as HTMLImageElement).src),
     );
-    expect(new Set(sources).size).toBe(4);
+    expect(new Set(sources).size).toBe(5);
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded();
       await expect

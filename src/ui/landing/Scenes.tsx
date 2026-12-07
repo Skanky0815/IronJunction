@@ -3,6 +3,7 @@ import station from '../../rendering/assets/promotion/bahnhof.webp';
 import box from '../../rendering/assets/promotion/stellwerk.webp';
 import signals from '../../rendering/assets/promotion/signale.webp';
 import quarry from '../../rendering/assets/promotion/schotterwerk.webp';
+import evening from '../../rendering/assets/promotion/abend.webp';
 
 const scenes = [
   {
@@ -28,6 +29,12 @@ const scenes = [
     title: 'Arbeit für die Rangierlok',
     text: 'Die T 3 steht mit offenen Güterwagen unter der Verladeanlage am Schotterwerk.',
     alt: 'T 3 und drei offene Güterwagen an der Verladeanlage vor den Gebäuden des Schotterwerks.',
+  },
+  {
+    image: evening,
+    title: 'Feierabend in Falkenried',
+    text: 'Gegen 21 Uhr gehen die Lichter an: erleuchtete Fenster, Laternen am Bahnsteig. Dann heißt es Dienstende, und der nächste Tag beginnt im Herbstlicht.',
+    alt: 'Bahnhof Falkenried am Abend mit erleuchteten Fenstern im Empfangsgebäude und warmen Lichtkegeln der Bahnsteiglaternen.',
   },
 ];
 
