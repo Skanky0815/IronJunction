@@ -1,3 +1,4 @@
+import { ssmlSetup } from './asset-lab-ssml';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
 import { p8Setup } from './asset-lab-p8';
 import { expressSetup } from './asset-lab-express';
@@ -43,6 +44,7 @@ function drawDefaultTrack(g: Graphics) {
 
 function suppressTrack() {
   return (
+    ssmlSetup() ||
     flatWagonsSetup() ||
     expressSetup() ||
     ccSetup() ||

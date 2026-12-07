@@ -1,3 +1,4 @@
+import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import { flatWagons, railWagon } from './wagon-classes-flat';
 import { bolsterWagons } from './wagon-classes-bolster';
 import type { WagonClass } from './wagon-classes';
@@ -141,12 +142,17 @@ export const goodsWagons: WagonClass[] = [
     name: 'Schienenwagen, vierachsig',
     since: 1913,
     axles: 4,
-    length: 15.8,
+    length: SSML_GEOMETRY.length,
+    pattern: 'A3',
+    axleBase: SSML_GEOMETRY.axleBase,
+    bogieBase: SSML_GEOMETRY.pivot * 2,
     weight: 17.4,
     capacity: 35,
-    loads: ['Schienen', 'Brückenträger', 'Eisen'],
+    loads: ['Schnittholz', 'Schienen', 'Brückenträger', 'Eisen'],
+    goods: [{ commodity: 'Schnittholz', amount: 30, duration: 240 }],
+    assumed: ['Länge über Puffer', 'Eigengewicht'],
     cab: 'always',
-    info: 'Verbandsbauart A3 auf zwei Drehgestellen für schwere, lange Eisenteile. Stets mit Bremserhaus.',
+    info: 'Verbandsbauart A3 auf zwei Drehgestellen, stets mit Bremserhaus. Im Spiel für Schnittholz; Schienen und Träger haben noch keine Warenaufträge. Länge und Eigengewicht sind vorläufige Arbeitswerte.',
   }),
   ...bolsterWagons,
   goods({

@@ -39,7 +39,8 @@ export function CatalogSection() {
         Die preußischen Rungenwagen II d 5 nehmen Rundholz und Schnittholz auf,
         der lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
         Ladearbeit. Für die Bremsprüfung zählt beim II d 5 nur die Ausführung
-        mit Bremserhaus als Handbremswagen.
+        mit Bremserhaus als Handbremswagen. Der vierachsige SSml transportiert
+        bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus.
       </p>
     </Section>
   );

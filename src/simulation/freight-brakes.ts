@@ -19,6 +19,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   otmmk: [0, 10],
   smlru: [0, 10],
   smlprcab: [0, 10],
+  ssml: [0, 10],
   hh: [0, 0],
   hhcab: [0, 10],
   pwg: [10, 10],

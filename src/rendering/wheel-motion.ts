@@ -1,3 +1,4 @@
+import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 
 export const WAGON_WHEEL_RADIUS = 0.5;
@@ -22,7 +23,15 @@ function advance(track: Track, v: Vehicle) {
   const metres = Math.max(0, v.mileage - track.mileage) * 1000;
   track.mileage = v.mileage;
   track.moved = metres > 0;
-  if (track.moved) track.phase = wheelStep(track.phase, metres, v.facing);
+  if (track.moved)
+    track.phase = wheelStep(
+      track.phase,
+      metres,
+      v.facing,
+      v.model === SSML_GEOMETRY.model
+        ? SSML_GEOMETRY.wheelRadius
+        : WAGON_WHEEL_RADIUS,
+    );
 }
 
 export function createWheelPhases() {

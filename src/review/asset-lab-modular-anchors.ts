@@ -1,3 +1,4 @@
+import { drawSsmlAnchors } from './asset-lab-ssml-anchors';
 import { drawFlatWagonAnchors } from './asset-lab-flat-wagon-anchors';
 import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
 import { drawBrakeCabAnchors } from './asset-lab-brake-cab-anchors';
@@ -38,6 +39,7 @@ export function drawModularAnchors(
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
+  if (type === 'ssml') return drawSsmlAnchors(view, asset, state);
   if (type === 'flatWagon') return drawFlatWagonAnchors(view, asset, state);
   if (type === 'hrmz') return drawHrmzAnchors(view, asset, state);
   if (type === 'pw4') return drawPw4Anchors(view, asset, state);

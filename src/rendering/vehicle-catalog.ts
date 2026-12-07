@@ -1,3 +1,5 @@
+import { containsSsml } from './ssml-vehicle';
+import { placedSsml, ssmlAnchors } from './ssml-model';
 import { flatWagonVariant, containsFlatWagon } from './flat-wagon-vehicle';
 import { placedFlatWagon, flatWagonAnchors } from './flat-wagon-model';
 import { hrmzVehicleParts, hrmzVehicleAnchors } from './hrmz-vehicle';
@@ -92,6 +94,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: hrmzVehicleAnchors,
     contains: containsSml,
+  },
+  ssml: {
+    parts: () => placedSsml(),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: ssmlAnchors,
+    contains: containsSsml,
   },
   'flat-wagon': {
     parts: (v) => placedFlatWagon(flatWagonVariant(v)!, 'empty'),

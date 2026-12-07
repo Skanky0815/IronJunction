@@ -1,3 +1,4 @@
+import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
 import { isHrmzVehicle } from './hrmz-vehicle';
@@ -76,6 +77,7 @@ function tailPose(
   base: ReturnType<typeof vehiclePartPoses>[number] | undefined,
 ) {
   if (!base) return base;
+  if (isSsmlVehicle(v)) return { ...base, ...ssmlTrackPose(s, v) };
   if (isFlatWagonVehicle(v)) return { ...base, ...flatWagonTrackPose(s, v) };
   if (isHrmzVehicle(v))
     return { ...base, ...hrmzEndPose(s, v, -v.facing as 1 | -1) };

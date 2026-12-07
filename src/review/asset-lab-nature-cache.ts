@@ -117,6 +117,7 @@ function cacheableModel(type?: string) {
     'pw4',
     'hrmz',
     'flatWagon',
+    'ssml',
     'ommk',
     'g10',
     'blockPost',
@@ -145,6 +146,7 @@ function uncachedModel(type?: string) {
     'pw4',
     'hrmz',
     'flatWagon',
+    'ssml',
     'ommk',
     'coach',
   ].includes(type ?? '');

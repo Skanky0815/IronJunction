@@ -1,3 +1,4 @@
+import { ssmlSetup, ssmlZoom } from './asset-lab-ssml';
 import { flatWagonsSetup, flatWagonsZoom } from './asset-lab-flat-wagons';
 import { hrmzSetup, hrmzZoom } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom } from './asset-lab-pw4';
@@ -169,6 +170,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (ssmlSetup()) return ssmlZoom();
   if (flatWagonsSetup()) return flatWagonsZoom();
   if (hrmzSetup()) return hrmzZoom();
   if (pw4Setup()) return pw4Zoom();

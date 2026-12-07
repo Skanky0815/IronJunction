@@ -8,6 +8,7 @@ const WAGONS = new Set([
   'smlpr',
   'smlprcab',
   'sml',
+  'ssml',
   'hh',
   'hhcab',
   'pwg',

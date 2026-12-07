@@ -1,3 +1,4 @@
+import { ssmlPreviewSpec } from './asset-lab-ssml-preview';
 import { flatWagonPreviewSpec } from './asset-lab-flat-wagon-preview';
 import { crossingPreviewSpec } from './asset-lab-crossing';
 import { hrmzPreviewSpec } from './asset-lab-hrmz-preview';
@@ -64,15 +65,8 @@ export type PreviewSpec = {
   states: Choice[];
 };
 export function previewSpec(kind: string): PreviewSpec {
-  if (definition(kind).object?.type === 'flatWagon')
-    return flatWagonPreviewSpec(kind);
-  if (
-    definition(kind).object?.type === 'crossing' &&
-    !/(keeper|warning|ramps)$/.test(kind)
-  )
-    return crossingPreviewSpec();
-  if (definition(kind).object?.type === 'hrmz') return hrmzPreviewSpec(kind);
-  if (definition(kind).object?.type === 'pw4') return pw4PreviewSpec();
+  const vehicle = vehiclePreviewSpec(kind);
+  if (vehicle) return vehicle;
   if (
     [
       'turnout:wire-channel',
@@ -92,6 +86,20 @@ export function previewSpec(kind: string): PreviewSpec {
   if (definition(kind).object?.type === 'ommk')
     return ommkPreviewSpec(definition(kind).object!.variant);
   return animatedPreviewSpec(kind);
+}
+
+function vehiclePreviewSpec(kind: string): PreviewSpec | null {
+  if (definition(kind).object?.type === 'ssml') return ssmlPreviewSpec(kind);
+  if (definition(kind).object?.type === 'flatWagon')
+    return flatWagonPreviewSpec(kind);
+  if (definition(kind).object?.type === 'hrmz') return hrmzPreviewSpec(kind);
+  if (definition(kind).object?.type === 'pw4') return pw4PreviewSpec();
+  if (
+    definition(kind).object?.type === 'crossing' &&
+    !/(keeper|warning|ramps)$/.test(kind)
+  )
+    return crossingPreviewSpec();
+  return null;
 }
 
 function animatedPreviewSpec(kind: string): PreviewSpec {

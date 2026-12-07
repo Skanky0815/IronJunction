@@ -1,3 +1,4 @@
+import { ssmlCatalogue } from './asset-lab-ssml';
 import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
 import { crossingCatalogue } from './asset-lab-crossing';
 import { hrmzCatalogue } from './asset-lab-hrmz';
@@ -43,6 +44,7 @@ export type Definition = {
       | 'pw4'
       | 'hrmz'
       | 'flatWagon'
+      | 'ssml'
       | 'pwpost'
       | 'cc'
       | 'pw'
@@ -103,6 +105,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...pw4Catalogue(),
   ...hrmzCatalogue(),
   ...flatWagonsCatalogue(),
+  ...ssmlCatalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),
