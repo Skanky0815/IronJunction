@@ -13,14 +13,11 @@ import { drawWorldBlockPost } from './world-view-block-posts';
 import { drawWorldSignalBox } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
-import { waterCraneSites } from '../simulation/water-cranes';
 import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { drawMapTrackwork } from './tracks/map-trackwork';
 import { wireRuns } from './wires';
-import { addLabel } from './world-view-setup';
-import type { LabelStyle } from './world-view-setup';
 import { plantWoodland } from './world-view-trees';
 import { addMapTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
@@ -33,21 +30,6 @@ import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
 import { hasQuarry, hasStation } from './world-view-facilities';
 
-const AREA_LABEL = { color: '#3d5140', bold: true };
-const DIRECTION_LABEL = { size: 10, color: '#496343', bold: true };
-const PLACE_LABELS: [string, number, number, LabelStyle][] = [
-  ['F A L K E N R I E D', 455, 172, { size: 18, color: '#3e553e', bold: true }],
-  ['RANGIERBAHNHOF', 496, 198, { size: 9 }],
-  ['SÄGEWERK', 1510, 108, { size: 11, ...AREA_LABEL }],
-  ['SCHOTTERWERK', 1645, 477, { size: 11, ...AREA_LABEL }],
-  ['LOKSCHUPPEN', -560, 452, { size: 10, ...AREA_LABEL }],
-  ['WASSERTURM', -519, 444, { size: 7 }],
-  ['BEKOHLUNG · BW', -470, 512, { size: 7 }],
-  ['NACH WESTHAFEN', 60, 305, { size: 9 }],
-  ['NACH LINDENAU →', 1520, 305, { size: 9 }],
-  ['BAHNSTEIG', 545, 354, { size: 6 }],
-];
-
 export function drawStaticLayout(ctx: WorldContext) {
   if (requestedTestLevel()) return drawLevelLayout(ctx);
   const { layers, network } = ctx;
@@ -55,20 +37,14 @@ export function drawStaticLayout(ctx: WorldContext) {
   drawWorldWireRoutes(ctx, runs);
   drawPlatform(ctx);
   drawDepotBuildings(ctx);
-  labelBwWaterCrane(ctx);
   drawWorldSawmill(ctx);
   drawFacilities(ctx);
-  for (const [text, x, y, style] of PLACE_LABELS)
-    addLabel(layers.labels, text, x, y, style);
   drawLoadingZones(ctx);
   drawMapTrackwork(ctx);
   drawGround(ctx);
   drawPathCrossings(ctx);
   drawPlatformCrossings(ctx);
-  drawCrossingLabels(ctx);
   drawTrackEnds(network, layers.rails);
-  addLabel(layers.labels, 'WESTHAFEN ←', -1190, 327, DIRECTION_LABEL);
-  addLabel(layers.labels, '→ LINDENAU', 2480, 327, DIRECTION_LABEL);
   drawInterlockingBuildings(ctx);
   drawSignalSockets(ctx);
   return runs;
@@ -153,17 +129,6 @@ function drawTrackEnds(network: Network, rails: Graphics) {
     rails.rect(node.point.x - 2, node.point.y - 6, 4, 12).fill(0x6a4c39);
 }
 
-function labelBwWaterCrane({ layers, network }: WorldContext) {
-  const site = waterCraneSites(network).find((site) => site.id === 'depot')!;
-  addLabel(
-    layers.labels,
-    'WASSERKRAN · BW',
-    site.ground.x - 12,
-    site.ground.y + 7,
-    { size: 5 },
-  );
-}
-
 function drawPlatform(ctx: WorldContext) {
   const placements = stationPlatform(ctx.network);
   const layer = new Container();
@@ -216,15 +181,4 @@ function drawReceptionBuilding(ctx: WorldContext) {
   );
   ctx.element.dataset.stationBuilding = 'medium';
   ctx.element.dataset.stationPorch = 'true';
-}
-
-function drawCrossingLabels({ network, layers }: WorldContext) {
-  for (const c of network.crossings.filter((x) => !x.slip))
-    addLabel(
-      layers.labels,
-      `${c.id} · WERKSKREUZUNG`,
-      c.point.x - 65,
-      c.point.y - 26,
-      { size: 8 },
-    );
 }
