@@ -33,7 +33,7 @@ function tamperedOrder(v: Vehicle, o: CargoOrder) {
   const spec = cargoSpec(v.model, o.commodity);
   return (
     !spec ||
-    o.site !== localSite(o.from, o.to) ||
+    o.site !== localSite(o.from, o.to, o.commodity) ||
     o.operation !== (industry(o.from).external ? 'unload' : 'load') ||
     !(o.amount > 0) ||
     o.amount > spec.amount + 1e-9 ||

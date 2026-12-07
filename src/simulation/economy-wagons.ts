@@ -1,19 +1,24 @@
 import type {
   CargoOrder,
+  Commodity,
   GameState,
   IndustryId,
   TransportOrder,
   Vehicle,
 } from '../shared/types';
 import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
-import { industry } from './industries';
+import { industry, industrySite, siteLabel } from './industries';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
 
 export const MIN_WAGON_LOAD = 1;
 
-export function localSite(from: IndustryId, to: IndustryId) {
-  return (industry(from).siding ?? industry(to).siding)!;
+export function localSite(
+  from: IndustryId,
+  to: IndustryId,
+  commodity: Commodity,
+) {
+  return (industrySite(from, commodity) ?? industrySite(to, commodity))!;
 }
 
 export function orderDuration(
@@ -35,7 +40,7 @@ export function orderDestination(o: CargoOrder) {
     return o.operation === 'load' ? industry(o.to).name : 'Lindenau';
   if (o.phase === 'ready')
     return o.operation === 'load' ? `${industry(o.to).name} · Übergabe` : null;
-  return industry(o.site === 'coal' ? 'bw' : o.site).name;
+  return siteLabel(o.site);
 }
 
 export function syncCargoVehicle(v: Vehicle, o: CargoOrder | null) {
@@ -59,7 +64,7 @@ export function createWagonOrder(
     transportId: t.id,
     from: t.from,
     to: t.to,
-    site: localSite(t.from, t.to),
+    site: localSite(t.from, t.to, t.commodity),
     operation,
     ...base,
     duration,

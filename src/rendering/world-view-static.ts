@@ -92,7 +92,7 @@ function drawInterlockingBuildings(ctx: WorldContext) {
 }
 
 function drawLoadingZones(ctx: WorldContext) {
-  for (const id of ['saw', 'mine', 'goodsShed', 'coal'] as const)
+  for (const id of ['saw', 'sawLogs', 'mine', 'goodsShed', 'coal'] as const)
     if (ctx.network.edges[id]) drawLoadingZone(ctx, id);
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {

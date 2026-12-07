@@ -24,5 +24,7 @@ it('zeigt einen passenden Folgeauftrag mit neuer Ware und Ladestelle', () => {
   game.run(3);
   expect(screen.queryByText('Leer · frei für neuen Auftrag')).toBeNull();
   expect(screen.getByText(/Beladen · Schnittholz/)).toBeTruthy();
-  expect(game.latest.state.vehicles['wagen-04'].destination).toBe('Sägewerk');
+  expect(game.latest.state.vehicles['wagen-04'].destination).toBe(
+    'Sägewerk · Schnittholzgleis',
+  );
 });

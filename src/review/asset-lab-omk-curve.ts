@@ -6,7 +6,7 @@ import type { LabAsset } from './asset-lab-state';
 
 const network = emptyNetwork();
 buildTracks(network);
-const curve = network.edges.saw.geometry;
+const curve = network.edges.sawLead.geometry;
 export const omkCurveSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'omk-kurve20';

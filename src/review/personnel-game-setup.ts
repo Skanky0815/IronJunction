@@ -22,7 +22,7 @@ export function personnelGameSetup(
   for (const c of s.consists)
     c.vehicleIds = c.vehicleIds.filter((id) => !ids.includes(id));
   train.vehicleIds = [...ids.filter((id) => id !== leader), leader];
-  train.path = [{ edgeId: curve ? 'saw' : 'g3', direction: 1 }];
+  train.path = [{ edgeId: curve ? 'sawLead' : 'g3', direction: 1 }];
   train.head = curve ? 65 : 195;
   s.consists = s.consists.filter((c) => c.vehicleIds.length > 0);
   s.interlockingMode = 'automatic';
@@ -38,7 +38,7 @@ function prepareMotion(s: GameState, curve: boolean, motion: string) {
     applyCommand(s, {
       type: 'driveTo',
       consistId: id,
-      edgeId: curve ? 'saw' : 'g3',
+      edgeId: curve ? 'sawLead' : 'g3',
       distance: motion === 'gezogen' ? (curve ? 80 : 230) : curve ? 10 : 100,
     });
     s.paused = false;

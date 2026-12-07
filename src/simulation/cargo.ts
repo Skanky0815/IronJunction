@@ -4,7 +4,7 @@ import { loadingZone, loadingZoneHint } from './loading-zones';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { syncCargoVehicle } from './economy-wagons';
-import { hoursLabel, openAt, siteIndustry } from './industries';
+import { hoursLabel, openAt, siteIndustry, siteLabel } from './industries';
 import { occupancy } from './track';
 import { cargoSpec } from './wagon-classes';
 
@@ -61,7 +61,7 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (!inZone(s, o) && o.site === 'coal')
     return 'Kohlewagen vollständig in der Entladezone neben dem Bansen abstellen.';
   if (!inZone(s, o))
-    return `Wagen vollständig am ${siteIndustry(o.site).name} in der Ladezone abstellen (${loadingZoneHint(o.site)}).`;
+    return `Wagen vollständig am ${siteLabel(o.site)} in der Ladezone abstellen (${loadingZoneHint(o.site)}).`;
   return null;
 }
 

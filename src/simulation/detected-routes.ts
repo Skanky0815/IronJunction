@@ -67,6 +67,7 @@ const ROUTE_END_TRACKS = [
   'shedTwo',
   'coal',
   'saw',
+  'sawLogs',
   'mine',
   'mineSiding',
   'goodsShed',

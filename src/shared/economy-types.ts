@@ -2,7 +2,7 @@ export type Commodity =
   'Rundholz' | 'Schnittholz' | 'Schotter' | 'Stückgut' | 'Kohle';
 export type IndustryId =
   'saw' | 'mine' | 'goodsShed' | 'lindenau' | 'westhafen' | 'bw';
-export type LoadingSite = 'saw' | 'mine' | 'goodsShed' | 'coal';
+export type LoadingSite = 'saw' | 'sawLogs' | 'mine' | 'goodsShed' | 'coal';
 export type ProductionStatus =
   'active' | 'closed' | 'shortage' | 'full' | 'interrupted';
 export type StoreState = {

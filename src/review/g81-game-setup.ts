@@ -5,7 +5,7 @@ export function g81GameSetup(curve = false) {
   const s = createWorld();
   applyCommand(s, { type: 'requestFreight' });
   const train = s.consists.find((c) => c.id === 'uebergabe')!;
-  train.path = [{ edgeId: curve ? 'saw' : 'g3', direction: 1 }];
+  train.path = [{ edgeId: curve ? 'sawLead' : 'g3', direction: 1 }];
   train.head = curve ? 65 : 195;
   const spare = train.vehicleIds.splice(4);
   s.consists.push({

@@ -18,7 +18,7 @@ it('zeigt im Stellwerk Ai nur den Abschnitt der östlichen Zufahrt vor W05', () 
       'block-ef-35',
       'block-east-36',
       'block-east-400',
-      'block-saw-35',
+      'block-sawLead-35',
       'block-mineLead-36',
     ]),
   );

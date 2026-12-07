@@ -81,23 +81,43 @@ function start(s: GameState, v: Vehicle, index: number) {
   applyCommand(s, { type: 'cargo', consistId: v.id });
 }
 
+function track(id: string, name: string, from: string, to: string, y: number) {
+  return {
+    id,
+    name,
+    from,
+    to,
+    segments: straight({ x: 1490, y }, { x: 1640, y }),
+  };
+}
+
+function doorNetwork() {
+  return levelNetwork(
+    {
+      a: { x: 1490, y: 180 },
+      b: { x: 1640, y: 180 },
+      c: { x: 1490, y: 200 },
+      d: { x: 1640, y: 200 },
+    },
+    [
+      track('saw', 'Sägewerk · Ladeprobe Schnittholz', 'a', 'b', 180),
+      track('sawLogs', 'Sägewerk · Ladeprobe Rundholz', 'c', 'd', 200),
+    ],
+  );
+}
+
 export function cargoDoorState() {
   const vehicles = Array.from({ length: 8 }, (_, i) => wagon(i));
   const source = createWorld();
-  const network = levelNetwork(
-    { a: { x: 1490, y: 180 }, b: { x: 1640, y: 180 } },
-    [
-      {
-        id: 'saw',
-        name: 'Sägewerk · Ladeprobe',
-        from: 'a',
-        to: 'b',
-        segments: straight({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
-      },
-    ],
-  );
+  const network = doorNetwork();
   const consists = vehicles.map((v, i) =>
-    parked(v.id, [v.id], 'saw', 40 + i * 14, 'Ladeprobe'),
+    parked(
+      v.id,
+      [v.id],
+      i < 4 ? 'saw' : 'sawLogs',
+      40 + (i % 4) * 14,
+      'Ladeprobe',
+    ),
   );
   const s = levelState(network, vehicles, consists);
   s.economy = source.economy;

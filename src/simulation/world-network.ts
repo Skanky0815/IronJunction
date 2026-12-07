@@ -1,6 +1,7 @@
 import { addPlatformLoop } from './world-platform-loop';
 import { addDepotTracks } from './world-depot';
 import { addGoodsShedTracks } from './world-goods-shed';
+import { addSawmillTracks } from './world-sawmill';
 import type { Cubic, Network } from '../shared/types';
 import {
   circularArc,
@@ -41,7 +42,6 @@ const NODE_POINTS: Record<string, [number, number]> = {
   e: [1250, 350],
   east: [1790, 350],
   f: [1360, 350],
-  saw: [1640, 180],
   mineJunction: [1620, 540],
   mine: [1810, 540],
   mineSiding: [1810, 550],
@@ -66,7 +66,6 @@ const EASTERN_EDGES: EdgeSpec[] = [
   ['ef', 'Strecke · Nordweiche', 'e', 'f'],
   ['east', 'Strecke · Ost', 'f', 'east'],
   ['approachEast', 'Lindenau · Übergabestrecke', 'east', 'eastBoundary'],
-  ['saw', 'Anschluss · Sägewerk', 'e', 'saw', [1340, 350, 1360, 180]],
   ['mineLead', 'Anschluss · Schotterwerk', 'f', 'mineJunction'],
   ['mine', 'Schotterwerk · Verladegleis', 'mineJunction', 'mine'],
   ['mineSiding', 'Schotterwerk · Abstellgleis', 'mineJunction', 'mineSiding'],
@@ -78,7 +77,9 @@ const SHUNTING_ONLY = [
   'dwwMid',
   'shedTwo',
   'coal',
+  'sawLead',
   'saw',
+  'sawLogs',
   'mine',
   'mineLead',
   'mineSiding',
@@ -107,7 +108,6 @@ const TRACK_SPEEDS: Record<string, number> = {
   g1: 60,
   de: 60,
   ef: 60,
-  saw: 25,
   mine: 25,
   mineLead: 25,
   mineSiding: 25,
@@ -208,10 +208,6 @@ function shapeTrackHarp(network: Network) {
 }
 
 function shapeSidings(network: Network) {
-  network.edges.saw.geometry = composite([
-    ...parallelOffset({ x: 1250, y: 350 }, 0, 240, -170),
-    line({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
-  ]);
   network.edges.mineLead.geometry = composite([
     ...parallelOffset({ x: 1360, y: 350 }, 0, 260, 190),
   ]);
@@ -230,6 +226,7 @@ export function buildTracks(network: Network) {
   addGoodsShedTracks(network);
   addPlatformLoop(network);
   for (const spec of EASTERN_EDGES) addEdge(network, spec);
+  addSawmillTracks(network);
   shapeSidings(network);
   addDepotTracks(network);
   for (const id of SHUNTING_ONLY) network.edges[id].shuntOnly = true;

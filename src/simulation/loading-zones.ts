@@ -1,10 +1,10 @@
-import { siteIndustry } from './industries';
+import { siteSide } from './industries';
 import type { LoadingSite, Network } from '../shared/types';
 import { coalDeliveryZone } from './coal-sites';
 import { GOODS_SHED_TRACK } from './world-goods-shed';
 
 export function loadingZone(n: Network, site: LoadingSite) {
-  return { ...zoneBounds(n, site), side: siteIndustry(site)?.loadingSide ?? 0 };
+  return { ...zoneBounds(n, site), side: siteSide(site) };
 }
 
 function zoneBounds(n: Network, site: LoadingSite) {

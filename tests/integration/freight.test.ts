@@ -1,3 +1,4 @@
+import { orderDestination } from '../../src/simulation/economy-wagons';
 import { storeState } from '../../src/simulation/economy-state';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
@@ -42,8 +43,7 @@ function reopen(s: GameState, o: CargoOrder) {
   o.remaining = o.duration;
   s.vehicles[o.vehicleId].load = o.operation === 'load' ? 0 : o.amount;
   s.vehicles[o.vehicleId].cargo = o.operation === 'load' ? 'Leer' : o.commodity;
-  s.vehicles[o.vehicleId].destination =
-    o.site === 'mine' ? 'Schotterwerk' : 'Sägewerk';
+  s.vehicles[o.vehicleId].destination = orderDestination(o);
 }
 function clearWest(s: GameState) {
   parkShunterInShed(s);

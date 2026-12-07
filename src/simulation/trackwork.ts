@@ -155,7 +155,14 @@ function edgeIssues(n: Network, e: TrackEdge): string[] {
     Math.hypot(b.x - q.x, b.y - q.y) > 0.001
   )
     issues.push(`${e.id}: Geometrie passt nicht zur Topologie`);
-  const minimum = ['saw', 'mine', 'mineLead', 'works', 'coal'].includes(e.id)
+  const minimum = [
+    'sawLead',
+    'saw',
+    'mine',
+    'mineLead',
+    'works',
+    'coal',
+  ].includes(e.id)
     ? 100
     : 190;
   if (g.minRadius !== null && g.minRadius < minimum - 0.5)

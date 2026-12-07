@@ -15,7 +15,8 @@ export type EquipmentPlate = {
 };
 
 const LOADING_SITES: Record<LoadingSite, string> = {
-  saw: 'Ladestelle · Sägewerk',
+  saw: 'Ladestelle · Schnittholz',
+  sawLogs: 'Ladestelle · Rundholz',
   mine: 'Ladestelle · Schotterwerk',
   goodsShed: 'Ladestelle · Güterschuppen',
   coal: 'Entladestelle · Bw-Kohle',

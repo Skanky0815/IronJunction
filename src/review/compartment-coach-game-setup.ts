@@ -12,7 +12,7 @@ export function compartmentCoachGameSetup(curve = false) {
   train.path = curve
     ? [
         { edgeId: 'de', direction: 1 },
-        { edgeId: 'saw', direction: 1 },
+        { edgeId: 'sawLead', direction: 1 },
       ]
     : [{ edgeId: 'g0', direction: 1 }];
   train.head = curve
@@ -26,7 +26,8 @@ export function compartmentCoachGameSetup(curve = false) {
   s.vehicles['personenwagen-1'].facing = 1;
   s.vehicles['personenwagen-2'].facing = -1;
   s.vehicles['personenwagen-3'].facing = 1;
-  if (curve) s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'saw';
+  if (curve)
+    s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'sawLead';
   s.interlockingMode = 'automatic';
   s.paused = true;
   return validateSave(s);

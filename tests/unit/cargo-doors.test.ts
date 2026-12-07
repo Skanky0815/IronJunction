@@ -22,7 +22,10 @@ describe('Türen zur bestätigten Ladeseite', () => {
     for (const pose of vehiclePoses(s)) {
       const state = doors.get(pose.id)!;
       expect(state.door).toBe(1);
-      expect(Math.cos(pose.angle) * state.doorSide).toBeCloseTo(-1);
+      const site = s.orders.find((o) => o.vehicleId === pose.id)!.site;
+      expect(Math.cos(pose.angle) * state.doorSide).toBeCloseTo(
+        loadingZone(s.network, site).side,
+      );
     }
     expect(new Set(s.orders.map((o) => o.operation))).toEqual(
       new Set(['load', 'unload']),

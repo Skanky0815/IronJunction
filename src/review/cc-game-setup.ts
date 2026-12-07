@@ -14,14 +14,15 @@ export function ccGameSetup(curve = false, keys?: string[]) {
   train.path = curve
     ? [
         { edgeId: 'de', direction: 1 },
-        { edgeId: 'saw', direction: 1 },
+        { edgeId: 'sawLead', direction: 1 },
       ]
     : [{ edgeId: 'g0', direction: 1 }];
   train.head = curve
     ? s.network.edges.de.geometry.length + 120
     : platformStop(s.network, 1).distance - 10;
   train.status = 'CC, ABC4 und AB4 · Wagenvergleich';
-  if (curve) s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'saw';
+  if (curve)
+    s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'sawLead';
   applyCommand(s, { type: 'movementMode', consistId: train.id, mode: 'train' });
   s.interlockingMode = 'automatic';
   s.paused = true;

@@ -185,7 +185,7 @@ function sidingSignals(network: Network): Signal[] {
       'SpS',
       'Sägewerk',
       'ground',
-      beyondTurnoutAtStart(network, 'saw', 'W05'),
+      beyondTurnoutAtStart(network, 'sawLead', 'W05'),
       'Ai',
     ),
     signal(

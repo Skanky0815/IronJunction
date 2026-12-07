@@ -12,7 +12,12 @@ import {
 } from '../../simulation/economy-demand';
 import { EPSILON, available, stock } from '../../simulation/economy-state';
 import { finished } from '../../simulation/economy-transport';
-import { industry, storeConfig, type Hours } from '../../simulation/industries';
+import {
+  industry,
+  siteLabel,
+  storeConfig,
+  type Hours,
+} from '../../simulation/industries';
 
 export const tonnes = (n: number) =>
   `${(Math.round(n * 10) / 10).toLocaleString('de-DE')} t`;
@@ -34,7 +39,7 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   if (pending[0]?.site === 'mine')
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
   if (pending.length)
-    return `${pending.length} Wagen in die Ladezone am ${industry(pending[0].site === 'coal' ? 'bw' : pending[0].site).name} stellen und Ladearbeiten starten.`;
+    return `${pending.length} Wagen in die Ladezone am ${siteLabel(pending[0].site)} stellen und Ladearbeiten starten.`;
   if (orders.some((o) => o.phase === 'ready' && o.operation === 'load'))
     return 'Beladene Wagen der Übergabe nach Lindenau mitgeben.';
   return null;

@@ -14,7 +14,7 @@ export function p8GameSetup(curve = false) {
   c.path = curve
     ? [
         { edgeId: 'de', direction: 1 },
-        { edgeId: 'saw', direction: 1 },
+        { edgeId: 'sawLead', direction: 1 },
       ]
     : [{ edgeId: 'g0', direction: 1 }];
   c.head = curve
@@ -27,7 +27,8 @@ export function p8GameSetup(curve = false) {
   t.phase = 'passing';
   t.visit = 1;
   t.nextDue = s.time + t.interval;
-  if (curve) s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'saw';
+  if (curve)
+    s.network.switches.find((sw) => sw.nodeId === 'e')!.active = 'sawLead';
   announceTrain(s, 'express', c, 'east', s.time - 240);
   s.interlockingMode = 'automatic';
   s.paused = true;

@@ -51,6 +51,7 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
       'Sh-mine',
       'Sh-mineSiding',
       'Sh-saw',
+      'Sh-sawLogs',
     ].sort(),
   );
   for (const m of network.stopMarkers) {

@@ -21,6 +21,9 @@ export type IndustryConfig = {
   external: boolean;
   siding: LoadingSite | null;
   loadingSide?: -1 | 1;
+  tracks?: Partial<
+    Record<LoadingSite, { name: string; side: -1 | 1; goods: Commodity[] }>
+  >;
   loadingFacility?: {
     operations: ('load' | 'unload')[];
     requiresLocomotive: boolean;
@@ -60,6 +63,14 @@ export const INDUSTRIES: IndustryConfig[] = [
     external: false,
     siding: 'saw',
     loadingSide: -1,
+    tracks: {
+      saw: {
+        name: 'Schnittholzgleis',
+        side: -1,
+        goods: ['Schnittholz', 'Stückgut'],
+      },
+      sawLogs: { name: 'Rundholzgleis', side: 1, goods: ['Rundholz'] },
+    },
     stores: [
       store('Rundholz', 'input', [80, 20, 30, 70]),
       store('Stückgut', 'input', [30, 4, 6, 24]),
@@ -207,7 +218,30 @@ export function storeConfig(id: IndustryId, commodity: Commodity) {
 }
 
 export function siteIndustry(site: LoadingSite) {
-  return INDUSTRIES.find((i) => i.siding === site)!;
+  return INDUSTRIES.find((i) => i.siding === site || !!i.tracks?.[site])!;
+}
+
+export function industrySite(id: IndustryId, commodity: Commodity) {
+  const config = industry(id),
+    tracks = Object.entries(config.tracks ?? {}) as [
+      LoadingSite,
+      { goods: Commodity[] },
+    ][];
+  return (
+    tracks.find(([, track]) => track.goods.includes(commodity))?.[0] ??
+    config.siding
+  );
+}
+
+export function siteSide(site: LoadingSite) {
+  const config = siteIndustry(site);
+  return config?.tracks?.[site]?.side ?? config?.loadingSide ?? 0;
+}
+
+export function siteLabel(site: LoadingSite) {
+  const config = siteIndustry(site),
+    track = config.tracks?.[site];
+  return track ? `${config.name} · ${track.name}` : config.name;
 }
 
 export function openAt(hours: Hours, time: number) {

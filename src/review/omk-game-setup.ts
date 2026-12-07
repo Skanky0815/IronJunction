@@ -12,7 +12,7 @@ export function omkGameSetup(curve = false) {
     if (i > 0) seedOmkPreviewCargo(s, v, i === 1 ? 'Schotter' : 'Kohle');
   }
   train.vehicleIds = ['lok-01', ...ids, 'wagen-04'];
-  train.path = [{ edgeId: curve ? 'saw' : 'g3', direction: 1 }];
+  train.path = [{ edgeId: curve ? 'sawLead' : 'g3', direction: 1 }];
   train.head = curve ? 60 : 195;
   train.status = 'Omk-Grafikabnahme';
   s.consists = s.consists.filter((c) => c.id !== 'c1');

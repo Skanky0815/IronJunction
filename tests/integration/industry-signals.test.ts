@@ -25,7 +25,7 @@ it.each(['saw', 'mine'])(
         .filter((route) => route.signalId === 'SpI')
         .map((route) => route.edgeId)
         .sort(),
-    ).toEqual(['mine', 'mineSiding', 'saw']);
+    ).toEqual(['mine', 'mineSiding', 'saw', 'sawLogs']);
     c.path = [{ edgeId: 'de', direction: 1 }];
     c.head = signal.position.distance - 20;
     applyCommand(s, {

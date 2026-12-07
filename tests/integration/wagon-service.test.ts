@@ -14,7 +14,8 @@ import {
   syncCargoVehicle,
   wagonAmount,
 } from '../../src/simulation/economy-wagons';
-import type { Commodity, GameState } from '../../src/shared/types';
+import type { Commodity, Consist, GameState } from '../../src/shared/types';
+import { cargoReason } from '../../src/simulation/cargo';
 
 const byKey = (key: string) => wagonClasses.find((c) => c.key === key)!;
 
@@ -68,19 +69,22 @@ function deliver(site: 'mine' | 'saw', keys: [string, boolean, Commodity][]) {
   c.vehicleIds = [...group.vehicleIds, ...c.vehicleIds];
   s.consists = s.consists.filter((x) => x !== group);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  const edge = s.network.edges[site];
+  moveTo(s, c, site);
+  return { s, c };
+}
+
+function moveTo(s: GameState, c: Consist, site: string, distance?: number) {
   applyCommand(s, {
     type: 'planMove',
     consistId: c.id,
     edgeId: site,
-    distance: edge.geometry.length - 10,
+    distance: distance ?? s.network.edges[site].geometry.length - 10,
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
   applyCommand(s, { type: 'startRoute', routeId: `F-${c.id}` });
   for (let i = 0; i < 30000 && c.target !== null; i++) tick(s);
   expect(c.target, s.events.at(-1)?.message).toBeNull();
   applyCommand(s, { type: 'releaseRoute', routeId: `F-${c.id}` });
-  return { s, c };
 }
 
 function work(s: GameState, consistId: string) {
@@ -132,8 +136,17 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     work(s, c.id);
     expect(
       ['wagen-04', 'wagen-05', 'wagen-06'].map((id) => s.vehicles[id].load),
-    ).toEqual([14, 0, 14]);
+    ).toEqual([14, load, 14]);
     expect(s.vehicles['wagen-04'].cargo).toBe('Schnittholz');
+    const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
+    expect(cargoReason(s, logs)).toContain('Rundholzgleis');
+    applyCommand(s, { type: 'reverse', consistId: c.id });
+    moveTo(s, c, 'sawLead', 30);
+    applyCommand(s, { type: 'switch', switchId: 'W19' });
+    applyCommand(s, { type: 'reverse', consistId: c.id });
+    moveTo(s, c, 'sawLogs');
+    work(s, c.id);
+    expect(s.vehicles['wagen-05'].load).toBe(0);
     expect(timber.amount + timber.consumed - before).toBeCloseTo(load, 6);
   });
 

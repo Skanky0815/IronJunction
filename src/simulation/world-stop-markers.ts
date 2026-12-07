@@ -117,7 +117,7 @@ function shuntLimits(network: Network): StopMarker[] {
         direction: 1,
       }),
       interlockingId: 'Ai',
-      branches: ['saw', 'mineLead'],
+      branches: ['sawLead', 'mineLead'],
       pullOutSignal: 'SpO',
     },
   ];
@@ -150,7 +150,8 @@ export function buildStopMarkers(network: Network): StopMarker[] {
     bufferStop(network, 'shed', 'Prellbock Lokschuppen'),
     bufferStop(network, 'shedTwo', 'Prellbock Lokschuppen Gleis 2'),
     bufferStop(network, 'coal', 'Prellbock Kohlenanlieferung'),
-    bufferStop(network, 'saw', 'Prellbock Sägewerk'),
+    bufferStop(network, 'saw', 'Prellbock Schnittholzgleis'),
+    bufferStop(network, 'sawLogs', 'Prellbock Rundholzgleis'),
     bufferStop(network, 'mine', 'Prellbock Schotterwerk'),
     bufferStop(network, 'mineSiding', 'Prellbock Schotterwerk Abstellgleis'),
     bufferStop(network, 'goodsShed', 'Prellbock Güterschuppen'),

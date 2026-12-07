@@ -285,10 +285,10 @@ function mountVehicleReview(ctx: WorldContext) {
 
 function previewEdge(setup: string, coach: boolean, bent: boolean) {
   if (setup === 'p8') return 'g0';
-  if (setup === 'express-spiel-kurve') return 'saw';
+  if (setup === 'express-spiel-kurve') return 'sawLead';
   if (setup.startsWith('express')) return 'g0';
   return bent
-    ? 'saw'
+    ? 'sawLead'
     : ['pw', 'pwpost', 'express'].includes(setup)
       ? 'g4'
       : coach
