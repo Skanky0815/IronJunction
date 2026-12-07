@@ -38,9 +38,9 @@ test('clicking the couplers of the selected locomotive couples and splits right 
   page,
 }) => {
   await openTestLevel(page, level.id);
-  await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-couplers', '');
+  await selectVehicle(page, T3);
   for (let i = 0; i < 4; i++)
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await page.getByTestId('follow-toggle').click();

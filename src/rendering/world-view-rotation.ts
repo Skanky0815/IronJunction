@@ -7,7 +7,7 @@ import type { CameraView, WorldContext } from './world-view-types';
 export const ROTATION_STEP = Math.PI / 4;
 export const DEFAULT_CAMERA_ROTATION = Math.PI / 4;
 export const TILT_STEP = Math.PI / 36;
-const MIN_ELEVATION = Math.PI / 6,
+const MIN_ELEVATION = Math.PI / 9,
   MAX_ELEVATION = Math.PI / 2;
 export const clampElevation = (e: number) =>
   Math.min(MAX_ELEVATION, Math.max(MIN_ELEVATION, e));

@@ -22,16 +22,16 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await selectVehicle(page, T3, { follow: false });
   await expect(map).not.toHaveAttribute('data-follow', /.+/);
   await expect(toggle).toHaveText('Lok verfolgen');
-  await toggle.click();
-  await expect(map).toHaveAttribute('data-follow', 'lok-01');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle).toContainText('Folgt T 3');
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })
     .click();
   await dispatch(page, 250, 0);
   await expect(page.locator('.order-status')).toContainText('Beschleunigt');
+  await toggle.click();
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toContainText('Folgt T 3');
   const before = await cameraX(page);
   await expect.poll(() => cameraX(page)).not.toBe(before);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();

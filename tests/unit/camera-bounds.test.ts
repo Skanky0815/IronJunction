@@ -4,8 +4,10 @@ import { expect, it } from 'vitest';
 import type { Network, Point } from '../../src/shared/types';
 import {
   MAX_SCALE,
+  OVERVIEW_WIDTH,
   cameraBounds,
   clampView,
+  minimumScale,
 } from '../../src/rendering/camera-bounds';
 import { composite, line, sample } from '../../src/simulation/geometry';
 import { portalIssues } from '../../src/simulation/portals';
@@ -62,7 +64,7 @@ it('hält die Portalzone mit dem längsten zugelassenen Zug außerhalb jeder Kam
 it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
   const far = { scale: 0.05, tx: 5000, ty: -9000, rotation: 0 };
   clampView(far, bounds, 1200, 800);
-  expect(far.scale).toBeCloseTo(1200 / (bounds.maxX - bounds.minX), 12);
+  expect(far.scale).toBeCloseTo(1200 / OVERVIEW_WIDTH, 12);
   for (const scale of [far.scale, 1, 4])
     for (const ty of [1e7, -1e7]) {
       const view = { scale, tx: 1e7, ty, rotation: 0 };
@@ -81,8 +83,21 @@ it('begrenzt Herauszoomen und Verschieben auf den Kamerabereich', () => {
   expect(max.scale).toBe(MAX_SCALE);
 });
 
+it('zeigt beim Herauszoomen höchstens die Übersichtsbreite und bei flacher Neigung weniger', () => {
+  for (const width of [800, 1440, 2560])
+    expect(width / minimumScale(bounds, width, 922)).toBeCloseTo(
+      OVERVIEW_WIDTH,
+    );
+  expect(minimumScale(bounds, 1440, 922, 1.14)).toBeCloseTo(1440 / 500);
+  expect(minimumScale(bounds, 1440, 922, 0.25)).toBeCloseTo((1440 / 500) * 2);
+  const flat = { scale: 0.1, tx: 0, ty: 0, rotation: 0, squash: 0.25 };
+  clampView(flat, bounds, 1440, 922 / 0.25);
+  expect(flat.scale).toBeCloseTo((1440 / 500) * 2);
+  expect(MAX_SCALE).toBeGreaterThan(32);
+});
+
 it('versetzt die Kamera nicht, wenn die Karte niedriger wird', () => {
-  const view = { scale: 1.284, tx: -270, ty: 11.6, rotation: 0 };
+  const view = { scale: 3.284, tx: -1270, ty: -800, rotation: 0 };
   clampView(view, bounds, 1130, 922);
   const before = { ...view };
   clampView(view, bounds, 1440, 672);

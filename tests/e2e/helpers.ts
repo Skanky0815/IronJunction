@@ -87,10 +87,33 @@ export async function clickAtPointer(page: Page, x: number, y: number) {
   await page.mouse.up();
 }
 
+function panKey(
+  [sx, sy]: [number, number],
+  box: { x: number; y: number; width: number; height: number },
+) {
+  const margin = 80;
+  if (sx < box.x + margin) return 'ArrowLeft';
+  if (sx > box.x + box.width - margin) return 'ArrowRight';
+  if (sy < box.y + margin) return 'ArrowUp';
+  if (sy > box.y + box.height - margin) return 'ArrowDown';
+  return null;
+}
+
+export async function reveal(page: Page, x: number, y: number) {
+  const map = page.getByTestId('world-map');
+  for (let i = 0; i < 60; i++) {
+    await steadyCamera(page);
+    const key = panKey(await mapXY(page, x, y), (await map.boundingBox())!);
+    if (!key) return;
+    await page.keyboard.press(key);
+  }
+}
+
 export async function point(page: Page, x: number, y: number) {
   const map = page.getByTestId('world-map');
   await ready(page);
   await expect(map.locator('canvas')).toBeVisible();
+  await reveal(page, x, y);
   await steadyCamera(page);
   const box = (await map.boundingBox())!;
   const [screenX, screenY] = await mapXY(page, x, y);

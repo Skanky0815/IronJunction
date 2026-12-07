@@ -7,6 +7,7 @@ import {
   clampToElement,
   elementMinimumScale,
   minimumScale,
+  overviewScale,
 } from './camera-bounds';
 import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
@@ -65,7 +66,8 @@ function createFollow(ctx: WorldContext): Follow {
 }
 
 function focusOn(ctx: WorldContext, view: CameraView, point: Point, scale = 6) {
-  view.scale = scale;
+  const min = elementMinimumScale(ctx.network, ctx.element, view.squash);
+  view.scale = Math.max(min, scale);
   Object.assign(view, centerOn(view, point, ctx.element));
 }
 
@@ -114,7 +116,7 @@ export function createCamera(ctx: WorldContext): Camera {
     x = element.clientWidth / 2,
     y = element.clientHeight / 2,
   ) => {
-    const min = elementMinimumScale(ctx.network, element);
+    const min = elementMinimumScale(ctx.network, element, view.squash);
     zoomAt(view, factor, { x, y: y / view.squash, min });
     apply();
   };
@@ -135,7 +137,7 @@ function fitView({ element, network }: WorldContext, view: CameraView) {
   const bounds = cameraBounds(network);
   const width = element.clientWidth,
     height = element.clientHeight;
-  view.scale = minimumScale(bounds, width, height);
+  view.scale = minimumScale(bounds, width, height, view.squash);
   const center = {
     x: (bounds.minX + bounds.maxX) / 2,
     y: (bounds.minY + bounds.maxY) / 2,
@@ -211,6 +213,8 @@ function placeTrackPlates(ctx: WorldContext, view: CameraView) {
       `translate(${screen[i].x}px,${rows[i]}px) translate(-50%,-50%)`;
 }
 
+const START_CENTER = { x: 600, y: 345 };
+
 export function watchResize(
   element: HTMLDivElement,
   camera: Camera,
@@ -219,11 +223,8 @@ export function watchResize(
   let width = element.clientWidth,
     height = element.clientHeight;
   if (!rememberedCamera().view) {
-    camera.view.scale = Math.min(1.15, width / 1100, height / 550);
-    Object.assign(
-      camera.view,
-      centerOn(camera.view, { x: 650, y: 350 }, element),
-    );
+    camera.view.scale = overviewScale(width, camera.view.squash);
+    Object.assign(camera.view, centerOn(camera.view, START_CENTER, element));
   }
   camera.apply();
   const observer = new ResizeObserver(() => {

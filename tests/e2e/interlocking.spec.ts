@@ -99,7 +99,7 @@ test('interlocking levers and route switches keep their full height while a trai
   const rest = await heights();
   expect(rest.levers.length).toBeGreaterThan(0);
   expect(rest.routes.length).toBeGreaterThan(0);
-  await selectVehicle(page, T3);
+  await selectVehicle(page, T3, { follow: false });
   await page
     .locator('.vehicle-details')
     .getByRole('button', { name: 'Fahrziel setzen', exact: true })

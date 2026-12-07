@@ -6,7 +6,8 @@ import type { SceneBounds } from './camera-scene';
 
 export const PORTAL_MARGIN = 30;
 const SITE_MARGIN = 120;
-export const MAX_SCALE = 32;
+export const MAX_SCALE = 48;
+export const OVERVIEW_WIDTH = 500;
 
 export type CameraBounds = SceneBounds;
 
@@ -22,17 +23,21 @@ export function cameraBounds(network: Network): CameraBounds {
   return bounds;
 }
 
+export const overviewScale = (width: number, squash = 1) =>
+  width / OVERVIEW_WIDTH / Math.sqrt(Math.min(1, squash));
+
 export function minimumScale(
   bounds: CameraBounds,
   width: number,
   height: number,
+  squash = 1,
 ) {
   const x = width / (bounds.maxX - bounds.minX),
     y = height / (bounds.maxY - bounds.minY);
   let scale = Math.min(x, y);
   if (bounds.lockX) scale = Math.max(scale, x);
   if (bounds.lockY) scale = Math.max(scale, y);
-  return scale;
+  return Math.max(overviewScale(width, squash), scale);
 }
 
 type Axis = { size: number; min: number; max: number; locked: boolean };
@@ -65,7 +70,7 @@ export function clampView(
     return clampTurned(view, bounds, width, height);
   view.scale = Math.min(
     MAX_SCALE,
-    Math.max(minimumScale(bounds, width, height), view.scale),
+    Math.max(minimumScale(bounds, width, height, view.squash), view.scale),
   );
   view.tx = clampAxis(view.tx, view.scale, {
     size: width,
@@ -83,11 +88,16 @@ export function clampView(
 
 type Sized = { clientWidth: number; clientHeight: number };
 
-export function elementMinimumScale(network: Network, element: Sized) {
+export function elementMinimumScale(
+  network: Network,
+  element: Sized,
+  squash = 1,
+) {
   return minimumScale(
     cameraBounds(network),
     element.clientWidth,
     element.clientHeight,
+    squash,
   );
 }
 
@@ -114,7 +124,10 @@ function clampTurned(
     s = Math.abs(Math.sin(view.rotation ?? 0)),
     w = bounds.maxX - bounds.minX,
     h = bounds.maxY - bounds.minY;
-  const min = Math.min(width / (w * c + h * s), height / (w * s + h * c));
+  const min = Math.max(
+    overviewScale(width, view.squash),
+    Math.min(width / (w * c + h * s), height / (w * s + h * c)),
+  );
   view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
   const size = { clientWidth: width, clientHeight: height };
   const flat = { ...view, squash: 1 };
