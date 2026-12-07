@@ -1,5 +1,5 @@
 import { Matrix } from 'pixi.js';
-import type { Text } from 'pixi.js';
+import type { Container } from 'pixi.js';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { gpuView, liveProject } from './gpu/gpu-model';
@@ -12,10 +12,15 @@ export type DecalSpec = {
   kx: number;
   kz: number;
 };
-type Decal = DecalSpec & { text: Text; yaw: number; key: string; lift: number };
+type Decal = DecalSpec & {
+  text: Container;
+  yaw: number;
+  key: string;
+  lift: number;
+};
 const decals = new Set<Decal>();
-const byText = new WeakMap<Text, Decal>();
-export const decalOf = (text: Text) => byText.get(text);
+const byText = new WeakMap<Container, Decal>();
+export const decalOf = (text: Container) => byText.get(text);
 
 function place(d: Decal) {
   const { sin, cos, slant } = gpuView();
@@ -41,7 +46,7 @@ function place(d: Decal) {
   return true;
 }
 
-export function liveDecal(text: Text, spec: DecalSpec, yaw = 0) {
+export function liveDecal(text: Container, spec: DecalSpec, yaw = 0) {
   const decal: Decal = { ...spec, text, yaw, key: '', lift: currentLift() };
   decals.add(decal);
   byText.set(text, decal);

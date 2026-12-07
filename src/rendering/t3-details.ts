@@ -9,13 +9,6 @@ export function t3Details() {
     ...[-1, 1].flatMap((end) =>
       [-1, 1].map((side) => t3Part(`lamp:${end}:${side}`, t3Lamp(end, side))),
     ),
-    ...[-1, 1].map((side) =>
-      t3Part(`number-plate:${side}`, [
-        box(2.1, side * 0.645 - 0.016, 2.14, 0.64, 0.032, 0.3, T3.brass),
-        box(2.13, side * 0.668 - 0.014, 2.17, 0.58, 0.028, 0.24, T3.black),
-        box(-1.25, side * 1.216 - 0.012, 1.71, 0.54, 0.024, 0.3, T3.black),
-      ]),
-    ),
     t3Part('smokebox-rivets', rivets()),
   ];
 }

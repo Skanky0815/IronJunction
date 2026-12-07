@@ -1,12 +1,15 @@
-import { Text } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 
-export type PlateKind = 'front' | 'cab' | 'tender';
+export type PlateKind = 'front' | 'cab' | 'tender' | 'emblem';
 export const PLATE_SIZE: Record<PlateKind, number> = {
   front: 0.13,
   cab: 0.1,
   tender: 0.11,
+  emblem: 0.1,
 };
 export const PLATE_COLOR = 0xd9c38b;
+const PLATE_GROUND = 0x1b1d1a;
+const PLATE_RIM = 0xc9a95b;
 
 export function locoIdentity(number: string) {
   const plain = number.replace(/K\.?\s?P\.?\s?E\.?\s?V\.?/g, '').trim();
@@ -18,19 +21,90 @@ export function locoIdentity(number: string) {
 
 export function plateText(kind: PlateKind, number: string) {
   const { cls, serial } = locoIdentity(number);
-  return kind === 'cab' && cls ? `${cls}\n${serial}` : serial;
+  return kind === 'cab' && cls ? cls : serial;
 }
 
-export function plaqueText(text: string) {
-  return new Text({
+function lettering(text: string, fontSize = 32) {
+  const t = new Text({
     text,
     resolution: 2,
     style: {
       fontFamily: 'Arial',
-      fontSize: 32,
+      fontSize,
       fill: PLATE_COLOR,
       align: 'center',
       fontWeight: 'bold',
     },
   });
+  t.anchor.set(0.5);
+  return t;
+}
+
+const CLASS_PLATE = 84;
+export function classSign(cls: string) {
+  const [letters, figures = ''] = cls.split(' '),
+    half = CLASS_PLATE / 2,
+    big = lettering(letters, 52),
+    small = lettering(figures, 26);
+  big.anchor.set(figures ? 1 : 0.5, 0.5);
+  big.position.set(figures ? 6 : 0, -2);
+  small.anchor.set(0, 0.5);
+  small.position.set(8, 10);
+  const sign = new Container();
+  sign.addChild(
+    new Graphics()
+      .roundRect(-half, -half, CLASS_PLATE, CLASS_PLATE, 7)
+      .fill(PLATE_GROUND)
+      .stroke({ color: PLATE_RIM, width: 4 }),
+    big,
+    small,
+  );
+  return sign;
+}
+
+export function plaqueText(text: string) {
+  const sign = new Container(),
+    t = lettering(text),
+    lines = text.split('\n'),
+    w = Math.max(...lines.map((l) => l.length)) * 19 + 22,
+    h = lines.length * 37 + 10;
+  sign.addChild(
+    new Graphics()
+      .roundRect(-w / 2, -h / 2, w, h, 7)
+      .fill(PLATE_GROUND)
+      .stroke({ color: PLATE_RIM, width: 4 }),
+    t,
+  );
+  return sign;
+}
+
+const WING = [
+  [-6, -10],
+  [-36, -26],
+  [-40, -12],
+  [-36, 0],
+  [-32, 12],
+  [-8, 8],
+];
+
+export function emblemSign() {
+  const g = new Graphics()
+    .circle(0, 0, 52)
+    .fill(PLATE_GROUND)
+    .stroke({ color: PLATE_RIM, width: 6 });
+  for (const side of [-1, 1])
+    g.poly(WING.flatMap(([x, y]) => [side * x, y])).fill(PLATE_RIM);
+  g.ellipse(0, 4, 8, 17).fill(PLATE_RIM);
+  g.circle(0, -19, 6).fill(PLATE_RIM);
+  g.poly([-9, 18, 9, 18, 13, 34, -13, 34]).fill(PLATE_RIM);
+  const sign = new Container();
+  sign.addChild(g);
+  return sign;
+}
+
+export function plateSign(kind: PlateKind, number: string) {
+  if (kind === 'emblem') return emblemSign();
+  const { cls } = locoIdentity(number);
+  if (kind === 'cab' && cls) return classSign(cls);
+  return plaqueText(plateText(kind, number));
 }

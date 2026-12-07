@@ -4,7 +4,7 @@ import { liveDecal, wallSpec } from './live-decals';
 import { attachT11Animation } from './t11-animation';
 import { t3WheelPlanes } from './t3-wheel-planes';
 import { Container, Matrix } from 'pixi.js';
-import { PLATE_SIZE, plaqueText, plateText } from './loco-plates';
+import { PLATE_SIZE, plateSign } from './loco-plates';
 import type { PlateKind } from './loco-plates';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
@@ -43,8 +43,7 @@ function lettering(angle: number, side: boolean, number: string) {
     const p = transform(point(x, sign * y, z), point(), angle),
       q = (side ? g10SideProject : project)(p),
       k = PLATE_SIZE[kind] / 32;
-    const t = plaqueText(plateText(kind, number));
-    t.anchor.set(0.5);
+    const t = plateSign(kind, number);
     t.setFromMatrix(
       new Matrix(
         sign * Math.cos(angle) * k,
@@ -61,15 +60,15 @@ function lettering(angle: number, side: boolean, number: string) {
 }
 
 const PLAQUES: [PlateKind, number, number, number][] = [
-  ['front', 0.3, 1.3, 2.34],
-  ['cab', T11.cabFront - 0.52, 1.3, 2],
+  ['front', -0.6, 1.3, 2.1],
+  ['emblem', T11.cabFront - 0.52, 1.3, 2.2],
+  ['cab', T11.cabFront - 0.52, 1.3, 1.8],
 ];
 function addLiveLettering(object: Container, angle: number, number: string) {
   for (const sign of [-1, 1])
     for (const [kind, x, y, z] of PLAQUES) {
-      const t = plaqueText(plateText(kind, number)),
+      const t = plateSign(kind, number),
         size = PLATE_SIZE[kind];
-      t.anchor.set(0.5);
       object.addChild(t);
       liveDecal(t, wallSpec(point(x, sign * y, z), angle, sign, size / 32));
     }

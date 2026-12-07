@@ -13,7 +13,7 @@ import { p8DisplayOffset } from './p8-model';
 import { placedP8Parts } from './p8-model';
 import { point, project, transform } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
-import { PLATE_SIZE, plaqueText, plateText } from './loco-plates';
+import { PLATE_SIZE, plateSign } from './loco-plates';
 import type { PlateKind } from './loco-plates';
 
 export function createP8(
@@ -57,7 +57,7 @@ function lettering(
       ),
       q = (side ? g10SideProject : project)(p),
       k = size / 32;
-    const t = centeredPlaque(plateText(kind, number));
+    const t = plateSign(kind, number);
     t.setFromMatrix(plaqueMatrix(sign, angle, k, side, q));
     group.addChild(t);
   }
@@ -66,7 +66,9 @@ function lettering(
 
 const PLAQUES: [PlateKind, number, number, number][] = [
   ['front', 7.3, 0.851, 2.91],
-  ['cab', -1.105 - P8.cabShortening, 1.33, 2.015],
+  ['emblem', -1.105 - P8.cabShortening, 1.33, 2.14],
+  ['cab', -1.105 - P8.cabShortening, 1.33, 1.72],
+  ['emblem', -5.8 - P8_TENDER_GAP, 1.335, 2.34],
   ['tender', -5.8 - P8_TENDER_GAP, 1.335, 1.93],
 ];
 function addLiveLettering(
@@ -78,8 +80,7 @@ function addLiveLettering(
   for (const sign of [-1, 1])
     for (const [kind, x, y, z] of plaques(variant)) {
       const size = PLATE_SIZE[kind];
-      const t = plaqueText(plateText(kind, number));
-      t.anchor.set(0.5);
+      const t = plateSign(kind, number);
       object.addChild(t);
       liveDecal(
         t,
@@ -101,12 +102,6 @@ function plaques(variant: P8Variant) {
         ? p[1] < -2.63
         : true,
   );
-}
-
-function centeredPlaque(text: string) {
-  const t = plaqueText(text);
-  t.anchor.set(0.5);
-  return t;
 }
 
 function plaqueMatrix(

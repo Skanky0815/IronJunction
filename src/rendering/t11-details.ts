@@ -7,21 +7,6 @@ export function t11Details() {
     ...[-1, 1].map((s) => t11Part(`steam-pipes:${s}`, pipes(s))),
     t11Part('air-pump', pump(), point(0, 0, -0.06)),
     smokeboxSideBox(),
-    ...[-1, 1].map((s) =>
-      t11Part(`number-plate:${s}`, [
-        box(-0.02, s * 1.265 - 0.012, 2.2, 0.65, 0.024, 0.29, T11.brass),
-        box(0.01, s * 1.281 - 0.009, 2.225, 0.59, 0.018, 0.24, T11.black),
-        box(
-          T11.cabFront - 0.74,
-          s * 1.268 - 0.01,
-          1.84,
-          0.44,
-          0.02,
-          0.32,
-          T11.black,
-        ),
-      ]),
-    ),
   ];
 }
 function pipes(side: number) {

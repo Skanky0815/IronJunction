@@ -1,4 +1,4 @@
-import { Graphics, Text } from 'pixi.js';
+import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import { gpuModelOf } from './gpu-routing';
 import { decalOf, turnDecals } from '../live-decals';
@@ -8,10 +8,8 @@ const turned = new WeakMap<Container, number>();
 
 function turnTree(node: Container, yaw: number) {
   if (node instanceof Graphics) gpuModelOf(node)?.place(0, 0, yaw);
-  if (node instanceof Text) {
-    const decal = decalOf(node);
-    if (decal) turnDecals([decal], yaw);
-  }
+  const decal = decalOf(node);
+  if (decal) turnDecals([decal], yaw);
   for (const child of node.children) turnTree(child, yaw);
 }
 

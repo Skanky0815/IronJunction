@@ -11,7 +11,7 @@ import { g81DisplayOffset } from './g81-model';
 import { placedG81Parts } from './g81-model';
 import { point, project, transform } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
-import { PLATE_SIZE, plaqueText, plateText } from './loco-plates';
+import { PLATE_SIZE, plateSign } from './loco-plates';
 import type { PlateKind } from './loco-plates';
 
 export function createG81(
@@ -55,7 +55,7 @@ function lettering(
       ),
       q = (side ? g10SideProject : project)(p),
       k = size / 32;
-    const t = centeredPlaque(plateText(kind, number));
+    const t = plateSign(kind, number);
     t.setFromMatrix(plaqueMatrix(sign, angle, k, side, q));
     group.addChild(t);
   }
@@ -64,7 +64,9 @@ function lettering(
 
 const PLAQUES: [PlateKind, number, number, number][] = [
   ['front', 7.32, 0.86, 2.67],
-  ['cab', -1.15, 1.315, 2.0],
+  ['emblem', -1.15, 1.315, 2.12],
+  ['cab', -1.15, 1.315, 1.68],
+  ['emblem', -5.8, 1.35, 2.12],
   ['tender', -5.8, 1.35, 1.7],
 ];
 function addLiveLettering(
@@ -76,8 +78,7 @@ function addLiveLettering(
   for (const sign of [-1, 1])
     for (const [kind, x, y, z] of plaques(variant)) {
       const size = PLATE_SIZE[kind];
-      const t = plaqueText(plateText(kind, number));
-      t.anchor.set(0.5);
+      const t = plateSign(kind, number);
       object.addChild(t);
       liveDecal(
         t,
@@ -99,12 +100,6 @@ function plaques(variant: G81Variant) {
         ? p[1] < -2.63
         : true,
   );
-}
-
-function centeredPlaque(text: string) {
-  const t = plaqueText(text);
-  t.anchor.set(0.5);
-  return t;
 }
 
 function plaqueMatrix(
