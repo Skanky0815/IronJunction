@@ -1,6 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import type { Consist } from '../shared/types';
 import { facesViewer } from './modular/assembly';
+import { gpuDaylight } from './gpu/gpu-daylight';
 
 export type LampSpot = { end: number; side: number; red: boolean };
 
@@ -29,9 +30,15 @@ export function paintLamp(
   red: boolean,
   size = 1,
 ) {
+  const night = gpuDaylight().glow;
+  if (night > 0)
+    g.circle(x, y, 0.55 * size).fill({
+      color: red ? 0xff5a3c : 0xffd484,
+      alpha: 0.18 * night,
+    });
   g.circle(x, y, 0.2 * size).fill({
     color: red ? 0xff5a3c : 0xffd484,
-    alpha: 0.22,
+    alpha: 0.22 + 0.3 * night,
   });
   g.circle(x, y, 0.085 * size).fill(red ? 0xe0412a : 0xffedb5);
 }

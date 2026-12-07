@@ -47,6 +47,15 @@ describe('daylight', () => {
     expect(daylightAt(86400 + 17 * 3600)).toEqual(at(17));
   });
 
+  it('switches lights on only after dusk', () => {
+    expect(at(13).lamps).toBe(0);
+    expect(at(13).glow).toBe(0);
+    expect(at(17.5).lamps).toBe(0);
+    expect(at(20.5).lamps).toBeGreaterThan(0.3);
+    expect(at(21).lamps).toBeLessThan(0.7);
+    expect(at(21).glow).toBeGreaterThan(0.9);
+  });
+
   it('reads a fixed hour as clock time or decimal', () => {
     expect(parseHour('10:30')).toBe(10.5);
     expect(parseHour('17,5')).toBe(17.5);

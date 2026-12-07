@@ -12,9 +12,14 @@ import {
 import type { MaterialPalette } from '../coal-materials';
 import type { MaterialKind } from '../modular/assembly';
 import { HEIGHT_SLANT } from '../modular/assembly';
-import { layerCoplanar, materialGroups, modelArrays } from './gpu-faces';
+import {
+  layerCoplanar,
+  materialGroups,
+  meshLayers,
+  modelArrays,
+} from './gpu-faces';
 import type { GpuFace } from './gpu-faces';
-import { MODEL_FRAGMENT, MODEL_VERTEX, SAMPLERS } from './gpu-shader';
+import { modelFragment, modelVertex, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
@@ -26,6 +31,7 @@ export const view = new UniformGroup({
   uStageToWorld: { value: new Matrix(), type: 'mat3x3<f32>' },
   uSun: { value: new Float32Array([-0.4, -0.5, 0.76, 1]), type: 'vec4<f32>' },
   uDay: { value: new Float32Array([1, 1, 1, 0.45]), type: 'vec4<f32>' },
+  uNight: { value: new Float32Array([0, 0, 0, 0]), type: 'vec4<f32>' },
 });
 type Camera = { scale: number; tx: number; ty: number };
 export function setGpuCamera({ scale, tx, ty }: Camera, rotation: number) {
@@ -56,8 +62,12 @@ export const liveProject = (p: { x: number; y: number; z: number }) => ({
   y: p.y - p.z * live.slant * live.cos,
 });
 
-export function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
-  const b = modelArrays(faces, slots);
+export function geometryOf(
+  faces: GpuFace[],
+  slots: MaterialKind[],
+  glow = false,
+) {
+  const b = modelArrays(faces, slots, glow);
   return releaseAfterUpload(
     new Geometry({
       attributes: {
@@ -67,6 +77,7 @@ export function geometryOf(faces: GpuFace[], slots: MaterialKind[]) {
         aUv: { buffer: b.uv, format: 'float32x2' },
         aMaterial: { buffer: b.material, format: 'float32x4' },
         aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
+        ...(glow && { aGlow: { buffer: b.glow, format: 'float32x4' } }),
       },
       indexBuffer: b.index,
     }),
@@ -98,25 +109,28 @@ export function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
 type Group = {
   faces: GpuFace[];
   slots: MaterialKind[];
-  shader: Shader;
+  shader: (glow: boolean) => Shader;
 };
 function addGroup(root: Container, { faces, slots, shader }: Group) {
-  const solid = faces.filter((f) => f.alpha >= 1),
-    glass = faces.filter((f) => f.alpha < 1);
-  if (solid.length)
-    root.addChild(layerMesh(geometryOf(solid, slots), shader, true));
-  if (glass.length)
-    root.addChild(layerMesh(geometryOf(glass, slots), shader, false));
+  for (const layer of meshLayers(faces))
+    root.addChild(
+      layerMesh(
+        geometryOf(layer.faces, slots, layer.glow),
+        shader(layer.glow),
+        layer.write,
+      ),
+    );
 }
 
 export function shaderCache(place: UniformGroup) {
   const shaders = new Map<string, Shader>();
-  return (slots: MaterialKind[], palette: MaterialPalette) => {
-    const key = slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',');
+  return (slots: MaterialKind[], palette: MaterialPalette, glow = false) => {
+    const key =
+      slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',') + `/${glow}`;
     let shader = shaders.get(key);
     if (!shader) {
       shader = Shader.from({
-        gl: { vertex: MODEL_VERTEX, fragment: MODEL_FRAGMENT },
+        gl: { vertex: modelVertex(glow), fragment: modelFragment(glow) },
         resources: { view, place, ...textures(slots, palette) },
       });
       shaders.set(key, shader);
@@ -145,7 +159,7 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
       addGroup(root, {
         faces: group,
         slots,
-        shader: shaderFor(slots, palette),
+        shader: (glow) => shaderFor(slots, palette, glow),
       });
   };
   const placeAt = placementUpdater(place);

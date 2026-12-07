@@ -1,15 +1,26 @@
+import type { MaterialKind } from './modular/assembly';
 import { box } from './platform-primitives';
 
 const PAINT = 0xe7e2ce;
-export function buildingWindow(width: number, height: number, sill: number) {
+export function buildingWindow(
+  width: number,
+  height: number,
+  sill: number,
+  glass: MaterialKind = 'windowGlass',
+) {
   return [
-    ...windowRecess(width, height, sill),
+    ...windowRecess(width, height, sill, glass),
     ...windowFrame(width, height, sill),
     ...windowMasonry(width, height, sill),
   ];
 }
 
-function windowRecess(width: number, height: number, sill: number) {
+function windowRecess(
+  width: number,
+  height: number,
+  sill: number,
+  glass: MaterialKind,
+) {
   return [
     box(
       -width / 2 - 0.1,
@@ -20,7 +31,7 @@ function windowRecess(width: number, height: number, sill: number) {
       height + 0.17,
       0x4c4237,
     ),
-    box(-width / 2, 0.025, sill, width, 0.018, height, 0x526f6c),
+    box(-width / 2, 0.025, sill, width, 0.018, height, 0x526f6c, glass),
     box(
       -width / 2 + 0.04,
       0.05,

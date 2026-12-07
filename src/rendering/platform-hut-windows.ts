@@ -7,7 +7,7 @@ const GLASS = 0x899c91;
 function windowShapes() {
   return [
     box(-0.49, 0, 1.06, 0.98, 0.025, 1.08, 0x3e4038),
-    box(-0.4, 0.028, 1.15, 0.8, 0.015, 0.88, GLASS),
+    box(-0.4, 0.028, 1.15, 0.8, 0.015, 0.88, GLASS, 'litGlass'),
     ...curtainShapes(),
     ...[-0.48, 0.4].map((x) =>
       box(x, 0.025, 1.07, 0.08, 0.11, 1.06, WOOD, 'platformGreenWood'),

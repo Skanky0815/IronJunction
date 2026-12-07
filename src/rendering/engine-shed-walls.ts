@@ -150,7 +150,7 @@ export function shedWindow(width: number, height: number, sill: number) {
       height + 0.12,
       0x3f3a33,
     ),
-    box(left, 0.02, sill, width, 0.012, height, 0x5d7774),
+    box(left, 0.02, sill, width, 0.012, height, 0x5d7774, 'shedGlass'),
     ...Array.from({ length: cols + 1 }, (_, i) =>
       bar(left + (i * width) / cols - 0.02, sill, 0.04, height),
     ),

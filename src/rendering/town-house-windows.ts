@@ -47,7 +47,7 @@ function windowShapes(w: number, h: number, o: TownOptions): Part['shapes'] {
 }
 function glazing(w: number, h: number): Part['shapes'] {
   return [
-    box(-w / 2, -0.13, 0, w, 0.025, h, 0x3e5554),
+    box(-w / 2, -0.13, 0, w, 0.025, h, 0x3e5554, 'windowGlass'),
     ...[-1, 1].map((s) =>
       frontFace(
         s < 0 ? -w / 2 + 0.07 : w / 2 - 0.23,
@@ -186,10 +186,22 @@ function doorInfill(
         'townDoor',
       ),
     ),
-    frontFace(-w / 2 + 0.12, -0.025, h - 0.7, w - 0.24, 0.001, 0.52, 0x8a9a8b),
+    transom(w, h),
     ...(!double ? [box(0.1, 0.01, 1.1, 0.025, 0.07, 0.2, 0xa39a78)] : []),
   ];
 }
+
+const transom = (w: number, h: number) =>
+  frontFace(
+    -w / 2 + 0.12,
+    -0.025,
+    h - 0.7,
+    w - 0.24,
+    0.001,
+    0.52,
+    0x8a9a8b,
+    'windowGlass',
+  );
 
 function doubleDoorDetails(height: number): Part['shapes'] {
   return [

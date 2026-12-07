@@ -39,7 +39,11 @@ export type MaterialKind =
   | 'platformIron'
   | 'platformWood'
   | 'platformGreenWood'
-  | 'platformWeatheredWood';
+  | 'platformWeatheredWood'
+  | 'windowGlass'
+  | 'lampGlass'
+  | 'litGlass'
+  | 'shedGlass';
 export type Tube = {
   kind: 'tube';
   from: Vec3;

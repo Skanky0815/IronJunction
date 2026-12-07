@@ -76,7 +76,16 @@ function glazing(w: number, h: number) {
     curtain = 0xf3eee1,
     bar = 0xf1eddf;
   return [
-    frontFace(-w / 2 + 0.075, -0.055, 0.075, w - 0.15, 0.018, h - 0.15, pane),
+    frontFace(
+      -w / 2 + 0.075,
+      -0.055,
+      0.075,
+      w - 0.15,
+      0.018,
+      h - 0.15,
+      pane,
+      'windowGlass',
+    ),
     ...[-w / 2 + 0.09, w / 2 - 0.25].map((x) =>
       frontFace(x, -0.031, 0.1, 0.16, 0.005, h - 0.22, curtain),
     ),

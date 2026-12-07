@@ -76,7 +76,7 @@ function endFacade(side: number, steep: boolean): Part[] {
 
 function windowShapes(width: number, height: number, sill: number) {
   return [
-    ...buildingWindow(width, height, sill),
+    ...buildingWindow(width, height, sill, 'litGlass'),
     ...segmentArch(width, sill + height + 0.04),
   ];
 }

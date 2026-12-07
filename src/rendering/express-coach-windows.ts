@@ -20,6 +20,7 @@ export function expressWindow(
       ...surface(
         side > 0 ? glass.toReversed() : glass,
         frosted ? 0xb6bdb5 : 0x829694,
+        frosted ? undefined : 'litGlass',
       ),
       alpha: frosted || face !== 1.515 ? 1 : 0.18,
     },

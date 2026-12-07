@@ -10,6 +10,8 @@ export type Daylight = {
   tint: Rgb;
   direct: number;
   sun: Rgb;
+  lamps: number;
+  glow: number;
 };
 
 const NOON_SUN: Rgb = [-0.4, -0.5, 0.76];
@@ -129,16 +131,42 @@ function sunVector(elevation: number, turn: number): Rgb {
   ];
 }
 
+const LAMPS: [number, number][] = [
+  [0, 0.45],
+  [5.5, 0.4],
+  [7.5, 0],
+  [18.25, 0],
+  [19.25, 0.2],
+  [20.25, 0.45],
+  [21, 0.55],
+  [24, 0.45],
+];
+
+function lampsAt(hour: number) {
+  const after = LAMPS.findIndex(([h]) => h > hour),
+    [h0, a] = LAMPS[after - 1],
+    [h1, b] = LAMPS[after];
+  return mix(a, b, (hour - h0) / (h1 - h0));
+}
+
+function glowOf(tint: Rgb) {
+  const brightness = (tint[0] + tint[1] + tint[2]) / 3;
+  return Math.min(1, Math.max(0, (1 - brightness) / 0.45));
+}
+
 export function hourOfDay(seconds: number) {
   return (((seconds % 86400) + 86400) % 86400) / 3600;
 }
 
 export function daylightAt(seconds: number): Daylight {
-  const k = keyAt(hourOfDay(seconds));
+  const hour = hourOfDay(seconds),
+    k = keyAt(hour);
   return {
     tint: k.tint,
     direct: k.direct,
     sun: sunVector(k.elevation, k.turn),
+    lamps: lampsAt(hour),
+    glow: glowOf(k.tint),
   };
 }
 

@@ -43,7 +43,7 @@ function upperWindows(d: SignalBoxLayout, yaw: number, side: number): Part[] {
       `glass-${side}-${i}`,
       point(x, y),
       yaw,
-      buildingWindow(step - 0.36, 1.32, 3.65),
+      buildingWindow(step - 0.36, 1.32, 3.65, 'litGlass'),
     ),
   );
 }
@@ -64,7 +64,9 @@ function lowerFacade(d: SignalBoxLayout, yaw: number, side: number): Part[] {
       `lower-${side}-${i}`,
       point(x, y),
       yaw,
-      !side && i === 2 ? buildingDoor() : buildingWindow(0.88, 1.12, 0.72),
+      !side && i === 2
+        ? buildingDoor()
+        : buildingWindow(0.88, 1.12, 0.72, 'litGlass'),
     ),
   );
 }
@@ -77,7 +79,7 @@ function endFacade(d: SignalBoxLayout, side: number): Part[] {
       `end-glass-${side}`,
       point(x, side > 0 ? 1.1 : 0),
       yaw,
-      buildingWindow(1.1, 1.32, 3.65),
+      buildingWindow(1.1, 1.32, 3.65, 'litGlass'),
     ),
     ...(side > 0 ? [upperDoor(x, yaw)] : []),
     opening(
@@ -90,7 +92,7 @@ function endFacade(d: SignalBoxLayout, side: number): Part[] {
       `end-lower-${side}`,
       point(side * (d.width / 2 + 0.01), 0),
       yaw,
-      buildingWindow(0.88, 1.12, 0.72),
+      buildingWindow(0.88, 1.12, 0.72, 'litGlass'),
     ),
     ...(side > 0 ? [lowerSteps(d)] : []),
   ];

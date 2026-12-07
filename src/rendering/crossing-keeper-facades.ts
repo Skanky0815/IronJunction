@@ -1,5 +1,5 @@
 import { point } from './modular/assembly';
-import type { Part } from './modular/assembly';
+import type { MaterialKind, Part } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 
 const TIMBER = 0x433d32;
@@ -10,6 +10,7 @@ const face = (
   h: number,
   color = TIMBER,
   y = 0.012,
+  material?: MaterialKind,
 ) =>
   surface(
     [
@@ -19,6 +20,7 @@ const face = (
       point(x, y, z + h),
     ],
     color,
+    material,
   );
 const beam = (x: number, z: number, end: number, top: number) =>
   surface(
@@ -90,7 +92,7 @@ function endWall(door: boolean): Part['shapes'] {
 function windowShapes(): Part['shapes'] {
   return [
     face(-0.54, 1.01, 1.08, 1.42, 0x252f2c, 0.022),
-    face(-0.46, 1.1, 0.92, 1.24, 0x59726d, 0.025),
+    face(-0.46, 1.1, 0.92, 1.24, 0x59726d, 0.025, 'litGlass'),
     ...[-0.52, 0.46].map((x) =>
       box(x, 0.028, 1.04, 0.06, 0.055, 1.35, 0xe1dfcf, 'stationPaint'),
     ),
@@ -106,7 +108,7 @@ function windowShapes(): Part['shapes'] {
 function doorShapes(): Part['shapes'] {
   return [
     box(-0.46, 0.02, 0.19, 0.92, 0.055, 2.1, 0x66503b, 'hutTimber'),
-    face(-0.35, 1.42, 0.7, 0.72, 0x63756d, 0.08),
+    face(-0.35, 1.42, 0.7, 0.72, 0x63756d, 0.08, 'litGlass'),
     face(-0.015, 1.42, 0.03, 0.72, TIMBER, 0.09),
     face(-0.35, 1.9, 0.7, 0.03, TIMBER, 0.09),
     ...[-0.26, 0, 0.26].map((x) => face(x, 0.27, 0.012, 1.1, 0x443d32, 0.08)),

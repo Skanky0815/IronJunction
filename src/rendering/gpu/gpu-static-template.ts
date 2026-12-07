@@ -1,6 +1,11 @@
 import { Container } from 'pixi.js';
 import type { MaterialPalette } from '../coal-materials';
-import { layerCoplanar, materialGroups, type GpuFace } from './gpu-faces';
+import {
+  layerCoplanar,
+  materialGroups,
+  meshLayers,
+  type GpuFace,
+} from './gpu-faces';
 import {
   geometryOf,
   layerMesh,
@@ -20,9 +25,9 @@ export function createGpuStaticTemplate(
     const root = new Container(),
       place = modelPlacement(0),
       shaderFor = shaderCache(place);
-    for (const layer of layers)
+    for (const { geometry, slots, glow, write } of layers)
       root.addChild(
-        layerMesh(layer.geometry, shaderFor(layer.slots, palette), layer.write),
+        layerMesh(geometry, shaderFor(slots, palette, glow), write),
       );
     root.once('destroyed', () => {
       if (--users === 0) for (const layer of layers) layer.geometry.destroy();
@@ -40,17 +45,11 @@ export function createGpuStaticTemplate(
 
 function templateLayers(faces: GpuFace[], palette: MaterialPalette) {
   return materialGroups(layerCoplanar(faces), palette).flatMap((group) =>
-    [true, false].flatMap((write) => {
-      const selected = group.faces.filter((face) => face.alpha >= 1 === write);
-      return selected.length
-        ? [
-            {
-              geometry: geometryOf(selected, group.slots),
-              slots: group.slots,
-              write,
-            },
-          ]
-        : [];
-    }),
+    meshLayers(group.faces).map((layer) => ({
+      geometry: geometryOf(layer.faces, group.slots, layer.glow),
+      slots: group.slots,
+      write: layer.write,
+      glow: layer.glow,
+    })),
   );
 }

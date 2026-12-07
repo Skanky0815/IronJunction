@@ -48,7 +48,7 @@ function symbolShapes(symbol: Symbol, side: LanternSide) {
     surface(
       symbolPoints(symbol, side).map(([x, z]) => point(x, 0.146, 0.17 + z)),
       0xf0ead8,
-      'stationPaint',
+      'lampGlass',
     ),
   ];
 }

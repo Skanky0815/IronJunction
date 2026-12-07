@@ -18,7 +18,7 @@ export function coachWindow(
         0.03,
         0.94,
         frosted ? 0xf0f0e8 : 0x78918f,
-        frosted ? 'coachFrostedGlass' : undefined,
+        frosted ? 'coachFrostedGlass' : 'litGlass',
       ),
       alpha: frosted ? 1 : 0.18,
     },

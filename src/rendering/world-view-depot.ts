@@ -1,3 +1,4 @@
+import { setShedOccupied } from './gpu/gpu-daylight';
 import type { Container } from 'pixi.js';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
@@ -51,9 +52,9 @@ export function updateEngineShedRoof(
     selection?.kind === 'vehicle' ? selection.id : null,
     element.dataset.follow || null,
   ];
-  const hidden = poses.some(
-    (p) => watched.includes(p.id) && insideEngineShed(p),
-  );
+  const inside = poses.filter((p) => insideEngineShed(p));
+  setShedOccupied(inside.length > 0);
+  const hidden = inside.some((p) => watched.includes(p.id));
   roof.visible = !hidden;
   element.dataset.engineShedRoof = hidden ? 'hidden' : 'shown';
 }

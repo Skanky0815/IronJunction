@@ -26,7 +26,11 @@ export function stationWindow(
   return [
     surface(arch(width + 0.2, height + 0.08, z - 0.04, 0.015), 0x533d33),
     surface(arch(width, height, z, 0.04), 0xe7e2ce, 'stationPaint'),
-    surface(arch(width - 0.14, height - 0.13, z + 0.06, 0.05), 0x657d7b),
+    surface(
+      arch(width - 0.14, height - 0.13, z + 0.06, 0.05),
+      0x657d7b,
+      'litGlass',
+    ),
     ...windowCurtains(width, z, height),
     ...windowJoinery(width, z, height, door),
     ...brickArch(width, z + height - 0.24),

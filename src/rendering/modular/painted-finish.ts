@@ -13,6 +13,7 @@ export function paintedLight(face: Face) {
     face.material === 'quarryChimney' ||
     face.material?.startsWith('sawmill') ||
     face.material === 'roofingFelt' ||
+    face.material === 'lampGlass' ||
     face.material?.startsWith('station') ||
     face.material?.startsWith('hut') ||
     face.material?.startsWith('platform')

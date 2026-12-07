@@ -5,12 +5,14 @@ import { view } from './gpu-model';
 const FILL = 0.45;
 let shown = NOON,
   minute = Number.NaN,
-  shownTime = 13 * 3600;
+  shownTime = 13 * 3600,
+  shedLit = 0;
 
 function upload(d: Daylight) {
   const u = view.uniforms;
   (u.uSun as Float32Array).set([...d.sun, d.direct]);
   (u.uDay as Float32Array).set([...d.tint, FILL]);
+  (u.uNight as Float32Array).set([d.lamps, d.glow, shedLit, 0]);
   view.update();
 }
 
@@ -29,6 +31,13 @@ export function setGpuDaylight(seconds: number, hour = fixedHour()) {
   shown = daylightAt(time);
   upload(shown);
   return true;
+}
+
+export function setShedOccupied(occupied: boolean) {
+  const next = occupied ? 1 : 0;
+  if (next === shedLit) return;
+  shedLit = next;
+  upload(shown);
 }
 
 export const gpuDaylight = () => shown;

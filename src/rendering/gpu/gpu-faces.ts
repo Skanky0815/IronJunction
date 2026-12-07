@@ -140,10 +140,15 @@ export type ModelArrays = {
   uv: Float32Array;
   material: Float32Array;
   overlay: Uint8Array;
+  glow: Float32Array;
   index: Uint32Array;
 };
 
-function allocate(faces: GpuFace[], triangles: number[][]): ModelArrays {
+function allocate(
+  faces: GpuFace[],
+  triangles: number[][],
+  glow: boolean,
+): ModelArrays {
   let vertices = 0,
     indices = 0;
   faces.forEach((face, i) => {
@@ -157,13 +162,18 @@ function allocate(faces: GpuFace[], triangles: number[][]): ModelArrays {
     uv: new Float32Array(vertices * 2),
     material: new Float32Array(vertices * 4),
     overlay: new Uint8Array(vertices * 4),
+    glow: new Float32Array(glow ? vertices * 4 : 0),
     index: new Uint32Array(indices),
   };
 }
 
-export function modelArrays(faces: GpuFace[], slots: MaterialKind[]) {
+export function modelArrays(
+  faces: GpuFace[],
+  slots: MaterialKind[],
+  glow = false,
+) {
   const triangles = faces.map(triangulate),
-    out = allocate(faces, triangles),
+    out = allocate(faces, triangles, glow),
     cursor = { vertex: 0, index: 0 };
   faces.forEach((face, i) => writeFace(out, cursor, face, slots, triangles[i]));
   return out;
@@ -192,7 +202,8 @@ function writeFace(
     style = faceStyle(face, slots),
     { u, v, scale, swap } = uvBasis(face),
     n = face.normal,
-    normal = [n.x, n.y, n.z].map((c) => packedValue(c, 127));
+    normal = [n.x, n.y, n.z].map((c) => packedValue(c, 127)),
+    glow = out.glow.length ? glowAnchor(face) : null;
   for (const p of face.points) {
     const at = cursor.vertex++,
       a = dot(p, u) / scale,
@@ -204,8 +215,47 @@ function writeFace(
     out.uv[at * 2] = swap ? b : a;
     out.uv[at * 2 + 1] = swap ? a : b;
     writeStyle(out, at, style);
+    if (glow) out.glow.set(glow, at * 4);
   }
   for (const i of triangles) out.index[cursor.index++] = start + i;
+}
+
+const GLOW: Partial<Record<string, number>> = {
+  windowGlass: 1,
+  lampGlass: 2,
+  litGlass: 3,
+  shedGlass: 4,
+};
+export const glows = (face: Face) => !!GLOW[face.material ?? ''];
+
+function glowAnchor(face: Face) {
+  if (!glows(face)) return [0, 0, 0, 0];
+  const n = face.points.length,
+    sum = face.points.reduce(
+      (a, p) => ({ x: a.x + p.x, y: a.y + p.y, z: a.z + p.z }),
+      { x: 0, y: 0, z: 0 },
+    );
+  return [sum.x / n, sum.y / n, sum.z / n, GLOW[face.material ?? ''] ?? 0];
+}
+
+export function meshLayers(faces: GpuFace[]) {
+  return [
+    {
+      write: true,
+      glow: false,
+      pick: (f: GpuFace) => f.alpha >= 1 && !glows(f),
+    },
+    { write: true, glow: true, pick: (f: GpuFace) => f.alpha >= 1 && glows(f) },
+    {
+      write: false,
+      glow: false,
+      pick: (f: GpuFace) => f.alpha < 1 && !glows(f),
+    },
+    { write: false, glow: true, pick: (f: GpuFace) => f.alpha < 1 && glows(f) },
+  ].flatMap(({ write, glow, pick }) => {
+    const selected = faces.filter(pick);
+    return selected.length ? [{ faces: selected, write, glow }] : [];
+  });
 }
 
 const PLANE_STEP = 0.002,

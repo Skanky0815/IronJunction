@@ -9,7 +9,21 @@ const pick = Array.from(
   (_, i) => `  if (i < ${i + 1.5}) return texture(uT${i}, uv);`,
 ).join('\n');
 
-export const MODEL_VERTEX = `
+const GLOW_VERTEX = `
+  vec3 cell = floor((aGlow.xyz + vec3(uPlace.xy, 0.0)) * 4.0);
+  float pick = fract(sin(dot(cell, vec3(12.9898, 78.233, 45.164))) * 43758.5453);
+  float shade = fract(sin(dot(cell, vec3(39.3468, 11.135, 83.155))) * 24634.6345);
+  float pane = step(0.5, aGlow.w) - step(1.5, aGlow.w);
+  float lamp = step(1.5, aGlow.w) - step(2.5, aGlow.w);
+  float lit = step(2.5, aGlow.w) - step(3.5, aGlow.w);
+  float shed = step(3.5, aGlow.w);
+  float lantern = lit + shed;
+  vGlow = (pane * step(pick, uNight.x) * (0.7 + 0.3 * shade) + lamp + lit + shed * uNight.z) * uNight.y;
+  vec3 warm = mix(vec3(1.0, 0.76, 0.42), vec3(1.0, 0.88, 0.6), lantern);
+  vGlowColor = mix(warm, aColor * vec3(1.0, 0.94, 0.78), lamp);
+  vAlpha = max(vAlpha, 0.9 * vGlow);`;
+
+const VERTEX_HEAD = `
 in vec3 aPosition;
 in vec3 aNormal;
 in vec3 aColor;
@@ -32,14 +46,24 @@ uniform float uLift;
 uniform vec4 uSun;
 uniform vec4 uDay;
 ${WORLD_DEPTH_GLSL}
-void main() {
-  vec3 local = aPosition;
+vec3 placed(vec3 local) {
   vec2 axle = local.xz - uRoll.zw;
   local.xz = vec2(axle.x * uRoll.x - axle.y * uRoll.y, axle.x * uRoll.y + axle.y * uRoll.x) + uRoll.zw;
-  float z = local.z + uLift;
   float c = cos(uPlace.z);
   float s = sin(uPlace.z);
-  vec2 g = vec2(local.x * c - local.y * s, local.x * s + local.y * c);
+  return vec3(local.x * c - local.y * s, local.x * s + local.y * c, local.z + uLift);
+}`;
+const GLOW_HEAD = `
+in vec4 aGlow;
+out float vGlow;
+out vec3 vGlowColor;
+uniform vec4 uNight;`;
+const VERTEX_MAIN = `
+  vec3 placedPoint = placed(aPosition);
+  vec2 g = placedPoint.xy;
+  float z = placedPoint.z;
+  float c = cos(uPlace.z);
+  float s = sin(uPlace.z);
   vec2 p = g - z * uView.z * uView.xy;
   vec2 w = (uStageToWorld * uTransformMatrix * vec3(g, 1.0)).xy;
   float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z + uPlace.w * aMaterial.w;
@@ -53,15 +77,20 @@ void main() {
   vOverlay = vec4(aOverlay.rgb * light, aOverlay.a);
   vUv = aUv;
   vTex = floor(aMaterial.x + 0.5);
-  vAlpha = fract(aMaterial.x + 0.5) * 2.0;
+  vAlpha = fract(aMaterial.x + 0.5) * 2.0;`;
+
+export const modelVertex = (glow: boolean) =>
+  `${glow ? GLOW_HEAD : ''}${VERTEX_HEAD}
+void main() {${VERTEX_MAIN}${glow ? GLOW_VERTEX : ''}
 }`;
 
-export const MODEL_FRAGMENT = `
+export const modelFragment = (glow: boolean) => `
 in vec3 vColor;
 in vec2 vUv;
 in float vTex;
 in float vAlpha;
 in vec4 vOverlay;
+${glow ? 'in float vGlow;\nin vec3 vGlowColor;' : ''}
 out vec4 finalColor;
 ${samplers}
 vec4 sampleMaterial(float i, vec2 uv) {
@@ -71,6 +100,9 @@ ${pick}
 }
 void main() {
   vec4 t = sampleMaterial(vTex, vUv);
-  vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a);
+  vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a);${glow ? '\n  color = mix(color, vGlowColor, vGlow);' : ''}
   finalColor = vec4(color * vAlpha, vAlpha);
 }`;
+
+export const MODEL_VERTEX = modelVertex(false);
+export const MODEL_FRAGMENT = modelFragment(false);
