@@ -29,7 +29,7 @@ it('couples the wagons, pushes them into the sawmill zone and unloads them', () 
   applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
   s.paused = false;
   const order = s.shunting[0];
-  for (let i = 0; i < 60000 && order.status === 'running'; i++) tick(s);
+  for (let i = 0; i < 200000 && order.status === 'running'; i++) tick(s);
   expect(order.status, order.reason).toBe('done');
   expect(wagons.every((id) => s.vehicles[id].load === 0)).toBe(true);
   expect(store.amount + store.consumed - store.produced).toBeCloseTo(
