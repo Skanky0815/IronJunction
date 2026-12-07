@@ -1,8 +1,8 @@
-import type { LoadBed } from './cargo-bed';
+import type { BulkLoad, LoadBed } from './cargo-bed';
 import { bulkCargo, stackedLogs } from './cargo-loads';
 import { OMK, omkPart } from './omk-geometry';
 
-type CargoLoad = 'empty' | 'coal' | 'beets' | 'gravel' | 'timber';
+type CargoLoad = 'empty' | 'timber' | BulkLoad;
 
 export const OMK_LOAD_BED: LoadBed = {
   halfLength: 3.23,

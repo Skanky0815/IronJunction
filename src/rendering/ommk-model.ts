@@ -1,6 +1,7 @@
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { bulkCargo } from './cargo-loads';
+import { bulkOfVariant } from './cargo-bed';
 import { ommkBody } from './ommk-body';
 import { ommkDoors } from './ommk-doors';
 import { ommkFrame } from './ommk-frame';
@@ -28,11 +29,7 @@ export function ommkParts(v: OmmkVariant, fill = 1): Part[] {
   ];
 }
 function cargo(v: OmmkVariant, fill: number) {
-  const load = v.endsWith('Coal')
-    ? 'coal'
-    : v.endsWith('Gravel')
-      ? 'gravel'
-      : null;
+  const load = bulkOfVariant(v);
   if (!load) return [];
   const spec = ommkSpec(v),
     halfLength = (spec.bodyLength - 0.36) / 2;

@@ -1,5 +1,6 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
+import { bulkOfVariant, type BulkLoad, type BulkSuffix } from './cargo-bed';
 
 export const OMK = {
   axleBase: 4,
@@ -19,7 +20,10 @@ export const omkPart = (
   origin = point(),
 ): Part => ({ id: `omk:${id}`, parent: 'omk', origin, shapes });
 
-export const OMK_VARIANTS = {
+type OmkBody = 'cab' | 'platform';
+export type OmkVariant =
+  OmkBody | `${OmkBody}${BulkSuffix | 'Timber' | 'Open' | 'Frame'}`;
+export const OMK_VARIANTS: Partial<Record<OmkVariant, string>> = {
   cab: 'Bremserhaus · leer',
   platform: 'Offene Bremserbühne · leer',
   cabOpen: 'Bremserhaus · Türen offen',
@@ -35,20 +39,11 @@ export const OMK_VARIANTS = {
   cabFrame: 'Rahmen · Bühne und Bremserhaus',
   platformFrame: 'Rahmen · offene Bremserbühne',
 };
-export type OmkVariant = keyof typeof OMK_VARIANTS;
 export const omkHasCab = (v: string) => v.startsWith('cab');
 export const omkIsFrame = (v: string) => v.endsWith('Frame');
 export const omkDoorOpen = (v: string) => v.endsWith('Open');
-export const omkLoad = (v: string) =>
-  v.endsWith('Coal')
-    ? 'coal'
-    : v.endsWith('Timber')
-      ? 'timber'
-      : v.endsWith('Beets')
-        ? 'beets'
-        : v.endsWith('Gravel')
-          ? 'gravel'
-          : 'empty';
+export const omkLoad = (v: string): BulkLoad | 'timber' | 'empty' =>
+  v.endsWith('Timber') ? 'timber' : (bulkOfVariant(v) ?? 'empty');
 
 export const omkCouplingTriggers = () =>
   [-1, 1].map((end) => ({

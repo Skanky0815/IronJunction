@@ -4,11 +4,48 @@ import { box, surface, tube } from './platform-primitives';
 import type { BulkLoad, LoadBed, PartOf } from './cargo-bed';
 import { BED_DEPTH, bulkMaterial, heapHeight, heapSurface } from './cargo-bed';
 
-const BULK_COLORS = { coal: 0x363a36, beets: 0x8e845d, gravel: 0x8b8c85 };
-const PIECE_COLORS = {
-  coal: [0x303531, 0x40443e, 0x51534b],
-  beets: [0x9b9066, 0x817650, 0xa59a70],
-  gravel: [0x92948c, 0x747b76, 0xa1a198],
+type BulkStyle = {
+  color: number;
+  pieces: number[];
+  grid: [number, number];
+  size: [number, number];
+  lift: number;
+  jitter: [number, number];
+};
+const lumps = (color: number, pieces: number[]): BulkStyle => ({
+  color,
+  pieces,
+  grid: [30, 10],
+  size: [0.12, 0.11],
+  lift: 0.045,
+  jitter: [0.06, 0.06],
+});
+const grains = (color: number, pieces: number[]): BulkStyle => ({
+  ...lumps(color, pieces),
+  grid: [52, 18],
+  size: [0.045, 0.04],
+  lift: 0,
+});
+const BULK_STYLES: Record<BulkLoad, BulkStyle> = {
+  coal: lumps(0x363a36, [0x303531, 0x40443e, 0x51534b]),
+  coke: lumps(0x55534d, [0x4b4944, 0x6a675f, 0x7b776c]),
+  ore: {
+    ...lumps(0x4e3d38, [0x5b4038, 0x6e5247, 0x433733]),
+    size: [0.08, 0.07],
+  },
+  sand: { ...grains(0xbfa878, []), grid: [0, 0] },
+  beets: {
+    ...lumps(0x8e845d, [0x9b9066, 0x817650, 0xa59a70]),
+    grid: [30, 12],
+    size: [0.12, 0.09],
+    lift: 0.14,
+    jitter: [0.16, 0.1],
+  },
+  gravel: grains(0x8b8c85, [0x92948c, 0x747b76, 0xa1a198]),
+  limestone: {
+    ...lumps(0xb9b6a8, [0xc6c3b5, 0xa9a698, 0xd4d1c2]),
+    size: [0.1, 0.09],
+  },
 };
 const variation = (i: number) => {
   let n = Math.imul(i + 1, 0x45d9f3b);
@@ -22,7 +59,7 @@ export function bulkCargo(
   fill: number,
   part: PartOf,
 ) {
-  const color = BULK_COLORS[load];
+  const color = BULK_STYLES[load].color;
   const base = box(
     -bed.halfLength,
     -bed.halfWidth,
@@ -44,24 +81,22 @@ export function bulkCargo(
 }
 
 function pieces(bed: LoadBed, load: BulkLoad): Part['shapes'] {
-  const shapes: Part['shapes'] = [];
-  const nx = load === 'gravel' ? 52 : 30,
-    ny = load === 'gravel' ? 18 : load === 'beets' ? 12 : 10;
+  const style = BULK_STYLES[load],
+    [nx, ny] = style.grid;
   const ex = bed.halfLength - 0.15,
     ey = bed.halfWidth - 0.08;
+  const shapes: Part['shapes'] = [];
   for (let ix = 0; ix < nx; ix++)
     for (let iy = 0; iy < ny; iy++) {
-      const i = ix * ny + iy,
-        r = variation(i);
+      const i = ix * ny + iy;
       const x = -ex + (ix * 2 * ex) / (nx - 1),
         y = -ey + (iy * 2 * ey) / (ny - 1);
-      const jitter = load === 'beets' ? [0.16, 0.1] : [0.06, 0.06];
       shapes.push(
         ...piece(
           bed,
-          load,
-          x + (r - 0.5) * jitter[0],
-          y + (variation(i + 17) - 0.5) * jitter[1],
+          style,
+          x + (variation(i) - 0.5) * style.jitter[0],
+          y + (variation(i + 17) - 0.5) * style.jitter[1],
           i,
         ),
       );
@@ -71,22 +106,20 @@ function pieces(bed: LoadBed, load: BulkLoad): Part['shapes'] {
 
 function piece(
   bed: LoadBed,
-  load: BulkLoad,
+  style: BulkStyle,
   px: number,
   py: number,
   i: number,
 ): Part['shapes'] {
-  const beet = load === 'beets';
-  const rx = load === 'gravel' ? 0.045 : 0.12,
-    ry = load === 'gravel' ? 0.04 : beet ? 0.09 : 0.11;
-  const color = PIECE_COLORS[load][i % 3],
+  const [rx, ry] = style.size;
+  const color = style.pieces[i % 3],
     radius = Math.max(rx, ry);
   const x = bounded(px, bed.clamp.x - radius),
     y = bounded(py, bed.clamp.y - radius);
   const z = heapHeight(bed, x, y);
   const ring = pieceRing(x, y, z, rx, ry, variation(i + 41) * Math.PI);
-  if (load === 'gravel') return [surface(ring, color)];
-  const lift = (beet ? 0.14 : 0.045) + variation(i) * 0.025;
+  if (!style.lift) return [surface(ring, color)];
+  const lift = style.lift + variation(i) * 0.025;
   const top = ring.map((p) =>
     point(x + (p.x - x) * 0.5, y + (p.y - y) * 0.5, z + lift),
   );

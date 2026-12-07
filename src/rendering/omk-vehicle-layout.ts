@@ -1,3 +1,4 @@
+import { bulkLoadOf, bulkSuffix } from './cargo-bed';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import type { Point, Vehicle } from '../shared/types';
 import { point, project, transform } from './modular/assembly';
@@ -14,10 +15,8 @@ export function omkVehicleVariant(
 ): OmkVariant {
   const base = v.brakeCab ? 'cab' : 'platform';
   if (v.load <= 0) return base;
-  if (/kohle/i.test(v.cargo)) return `${base}Coal`;
-  if (/rüben/i.test(v.cargo)) return `${base}Beets`;
   if (/holz/i.test(v.cargo)) return `${base}Timber`;
-  return `${base}Gravel`;
+  return `${base}${bulkSuffix(bulkLoadOf(v.cargo) ?? 'gravel')}`;
 }
 export function omkVehicleBounds(length: number, cab: boolean, angle: number) {
   const corners = [-length / 2, length / 2].flatMap((x) =>

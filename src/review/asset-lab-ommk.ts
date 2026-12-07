@@ -52,6 +52,9 @@ export function ommkDefaults(): LabAsset[] {
     ...primary,
     asset('L01', 'normalCabCoal', 6, 6, false),
     asset('L02', 'highCabCoal', 18, 6, false),
+    ...(['Coke', 'Ore', 'Sand', 'Beets'] as const).map((load, i) =>
+      asset(`L0${i + 3}`, `normalCab${load}`, -18 + i * 12, 24, false),
+    ),
     asset('O01', 'normalCabOpen', -18, 15, false),
     asset('O02', 'normalPlainOpen', -6, 15, false),
     { id: 'R01', kind: 'omk-model:cab', x: 6, y: 15, angle: Math.PI / 9 },
@@ -76,14 +79,14 @@ function asset(
 export const ommkZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) / 55,
-    (document.querySelector('#viewport')!.clientHeight - 60) / 39,
+    (document.querySelector('#viewport')!.clientHeight - 60) / 48,
   );
 export function describeOmmk() {
   if (!ommkSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
     'Ommk A10 / Otmmk · 4,50 m Achsstand · Entwurf zur Abnahme';
   document.querySelector('footer')!.textContent =
-    'A/B: A10 mit/ohne Haus · C: Otmmk ausschließlich mit Bremserhaus · 01 schräg, 02 seitlich. L Kohle · O Türen offen · R vorhandener Omk · S Stellwerk. A10: 9,10/9,80 m LüP, 1,55 m Wände. Otmmk: 9,10 m LüP mit Haus nach Nutzerangabe; 2,15 m Wände vorläufig. Animationsprobe über Stellung/Abspielen; Anker und Maße zeigt Rangierer und Schlusszeichen. Entwurf; Gleisaufstellung im Entwicklungsszenario ommk-kurve.';
+    'A/B: A10 mit/ohne Haus · C: Otmmk ausschließlich mit Bremserhaus · 01 schräg, 02 seitlich. L Schüttgut · O Türen offen · R vorhandener Omk · S Stellwerk. A10: 9,10/9,80 m LüP, 1,55 m Wände. Otmmk: 9,10 m LüP mit Haus nach Nutzerangabe; 2,15 m Wände vorläufig. Animationsprobe über Stellung/Abspielen; Anker und Maße zeigt Rangierer und Schlusszeichen. Entwurf; Gleisaufstellung im Entwicklungsszenario ommk-kurve.';
 }
 export function ommkCaption(a: LabAsset) {
   if (a.id === 'R01') return 'R01 · vorhandener Omk';

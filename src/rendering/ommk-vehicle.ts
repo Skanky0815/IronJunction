@@ -2,6 +2,7 @@ import type { Point, Vehicle } from '../shared/types';
 import type { AnchorNames } from './vehicle-catalog-anchors';
 import { point, project, transform } from './modular/assembly';
 import { ommkSpec, type OmmkVariant } from './ommk-spec';
+import { bulkLoadOf, bulkSuffix } from './cargo-bed';
 export const OTMMK_MODEL = 'Otmmk · Hochbordwagen mit Seitenklappen';
 export const isOmmkVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' &&
@@ -13,8 +14,7 @@ export function ommkVehicleVariant(
     v.model === OTMMK_MODEL
       ? 'highCab'
       : `normal${v.brakeCab ? 'Cab' : 'Plain'}`;
-  const load =
-    v.load <= 0 ? '' : /kohle|koks/i.test(v.cargo) ? 'Coal' : 'Gravel';
+  const load = v.load <= 0 ? '' : bulkSuffix(bulkLoadOf(v.cargo) ?? 'gravel');
   return `${base}${load}` as OmmkVariant;
 }
 const endName = (end: number) => (end > 0 ? 'front' : 'rear');

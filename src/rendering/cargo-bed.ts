@@ -9,7 +9,36 @@ export type LoadBed = {
   heapBase: number;
   clamp: { x: number; y: number };
 };
-export type BulkLoad = 'coal' | 'beets' | 'gravel';
+export const BULK_LOADS = [
+  'coal',
+  'coke',
+  'ore',
+  'sand',
+  'beets',
+  'gravel',
+  'limestone',
+] as const;
+export type BulkLoad = (typeof BULK_LOADS)[number];
+export type BulkSuffix = Capitalize<BulkLoad>;
+
+const BULK_NAMES: [RegExp, BulkLoad][] = [
+  [/koks/i, 'coke'],
+  [/kohle/i, 'coal'],
+  [/erz/i, 'ore'],
+  [/sand/i, 'sand'],
+  [/rüben/i, 'beets'],
+  [/kalk/i, 'limestone'],
+  [/schotter|steine|kies/i, 'gravel'],
+];
+
+export const bulkLoadOf = (cargo: string): BulkLoad | null =>
+  BULK_NAMES.find(([name]) => name.test(cargo))?.[1] ?? null;
+
+export const bulkSuffix = (load: BulkLoad) =>
+  (load[0].toUpperCase() + load.slice(1)) as BulkSuffix;
+
+export const bulkOfVariant = (variant: string): BulkLoad | null =>
+  BULK_LOADS.find((load) => variant.endsWith(bulkSuffix(load))) ?? null;
 export type PartOf = (id: string, shapes: Part['shapes']) => Part;
 
 export const BED_DEPTH = 0.34;

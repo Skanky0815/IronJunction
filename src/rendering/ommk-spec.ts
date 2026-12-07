@@ -1,5 +1,9 @@
 import { point, type Part } from './modular/assembly';
-export const OMMK_VARIANTS = {
+import type { BulkSuffix } from './cargo-bed';
+type OmmkBody = 'normalCab' | 'normalPlain' | 'highCab';
+export type OmmkVariant =
+  OmmkBody | `${OmmkBody}${BulkSuffix}` | 'normalCabOpen' | 'normalPlainOpen';
+export const OMMK_VARIANTS: Partial<Record<OmmkVariant, string>> = {
   normalCab: 'A10 · mit Bremserhaus',
   normalPlain: 'A10 · ohne Bremserhaus',
   highCab: 'Otmmk · Seitenklappen · mit Bremserhaus',
@@ -9,10 +13,14 @@ export const OMMK_VARIANTS = {
   normalPlainGravel: 'A10 · ohne Haus · Schotter',
   highCabGravel: 'Otmmk · Bremserhaus · Schotter',
   highCabCoal: 'Otmmk · Bremserhaus · Kohle',
+  highCabCoke: 'Otmmk · Bremserhaus · Koks',
+  normalCabCoke: 'A10 · Bremserhaus · Koks',
+  normalCabOre: 'A10 · Bremserhaus · Erz',
+  normalCabSand: 'A10 · Bremserhaus · Sand',
+  normalCabBeets: 'A10 · Bremserhaus · Rüben',
   normalCabOpen: 'A10 · Bremserhaus · Seitentüren offen',
   normalPlainOpen: 'A10 · ohne Haus · Seitentüren offen',
 };
-export type OmmkVariant = keyof typeof OMMK_VARIANTS;
 export const OMMK = {
   halfBody: 3.86,
   innerHalfWidth: 1.36,

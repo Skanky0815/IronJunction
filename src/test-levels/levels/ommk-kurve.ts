@@ -2,6 +2,7 @@ import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { curvedSiding, falkenriedFleet, levelState, parked } from '../kit';
 import type { TestLevel } from '../kit';
+const CARGO = ['Kohle', 'Koks', 'Erz', 'Sand', 'Rüben', 'Schotter'];
 const OTMMK_MODEL = 'Otmmk · Hochbordwagen mit Seitenklappen';
 function wagon(i: number) {
   const high = i % 4 === 3,
@@ -21,9 +22,9 @@ function wagon(i: number) {
     v.length = 9.1;
   }
   v.facing = i % 2 ? -1 : 1;
-  if (i % 3 === 1) {
-    v.load = v.capacity;
-    v.cargo = 'Kohle';
+  if (i % 3 !== 2) {
+    v.cargo = CARGO[(i - Math.floor(i / 3)) % CARGO.length];
+    v.load = i % 5 === 4 ? v.capacity / 2 : v.capacity;
   }
   return v;
 }
