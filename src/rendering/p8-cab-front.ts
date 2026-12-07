@@ -1,7 +1,7 @@
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { P8 } from './p8-spec';
-import { paintedInside } from './cab-interior';
+import { CAB_INSIDE, paintedInside } from './cab-interior';
 
 export const CAB_GLASS_ALPHA = 0.18;
 
@@ -83,21 +83,26 @@ function window(f: Frame, style: CabFrontStyle, y: number) {
 }
 
 function corners(f: Frame, y: number, green: number) {
-  return [-1, 1].flatMap((s) =>
-    Array.from({ length: 8 }, (_, i) => {
-      const edge = (angle: number) =>
-        point(
-          -0.18,
-          y + s * (f.corner + 0.1 * Math.cos(angle)),
-          3.11 + 0.16 * Math.sin(angle),
+  return [
+    [-0.18, green],
+    [-0.245, CAB_INSIDE],
+  ].flatMap(([x, color]) =>
+    [-1, 1].flatMap((s) =>
+      Array.from({ length: 8 }, (_, i) => {
+        const edge = (angle: number) =>
+          point(
+            x,
+            y + s * (f.corner + 0.1 * Math.cos(angle)),
+            3.11 + 0.16 * Math.sin(angle),
+          );
+        const p = edge((i * Math.PI) / 16),
+          q = edge(((i + 1) * Math.PI) / 16);
+        return surface(
+          [p, q, point(q.x, q.y, 3.27), point(p.x, p.y, 3.27)],
+          color,
         );
-      const p = edge((i * Math.PI) / 16),
-        q = edge(((i + 1) * Math.PI) / 16);
-      return surface(
-        [p, q, point(q.x, q.y, 3.27), point(p.x, p.y, 3.27)],
-        green,
-      );
-    }),
+      }),
+    ),
   );
 }
 
