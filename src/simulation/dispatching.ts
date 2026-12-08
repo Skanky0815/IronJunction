@@ -1,5 +1,7 @@
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { inboundDirection } from './service-portals';
+import { entryClear } from './traffic';
+import { entryConflict } from './station-conflicts';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
 import { trainLabel } from './train-numbers';
@@ -8,6 +10,8 @@ import { currentEntry, LATE_THRESHOLD } from './timetable';
 
 export type WaitingTrain = {
   service: ServiceId;
+  portal: string;
+  consistId: string;
   label: string;
   rank: number;
   planned: number;
@@ -64,6 +68,8 @@ function waitingTrain(
   const runIn = line.runIn[inboundDirection(service, c.offstage!)];
   return {
     service,
+    portal: c.offstage!,
+    consistId: c.id,
     label: trainLabel(c.train) || fallbackLabel(s, service),
     rank: trainCategories[c.train?.category ?? line.category].rank,
     planned,
@@ -95,10 +101,22 @@ export function waitingTrains(s: GameState) {
     .sort(compare);
 }
 
-export function precedenceReason(s: GameState, service: ServiceId) {
-  const first = waitingTrains(s)[0];
-  if (!first || first.service === service) return null;
-  return `${first.label} hat Vorrang.`;
+function holdsBack(s: GameState, lead: WaitingTrain, portal: string) {
+  if (lead.portal === portal) return true;
+  const c = s.consists.find((x) => x.id === lead.consistId)!;
+  return entryClear(s, lead.portal) && !entryConflict(s, c);
+}
+
+export function precedenceReason(
+  s: GameState,
+  service: ServiceId,
+  portal: string,
+) {
+  for (const lead of waitingTrains(s)) {
+    if (lead.service === service) return null;
+    if (holdsBack(s, lead, portal)) return `${lead.label} hat Vorrang.`;
+  }
+  return null;
 }
 
 export function admitted(s: GameState, service: ServiceId) {

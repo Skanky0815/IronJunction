@@ -217,7 +217,7 @@ function startVisit(run: Run, c: Consist) {
   announce(run, c);
   decideSiding(s, service, t, c);
   const side = entrySide(s.network, service, t.direction);
-  const reason = precedenceReason(s, service);
+  const reason = precedenceReason(s, service, side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, t, who(run), reason ?? entryWaitReason(s, side, c));
     return;

@@ -181,7 +181,7 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!inServiceHours(s.time)) return;
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
-  const reason = precedenceReason(s, 'passenger');
+  const reason = precedenceReason(s, 'passenger', side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
     return;

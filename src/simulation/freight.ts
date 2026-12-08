@@ -103,8 +103,8 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
     return false;
   }
-  const reason = precedenceReason(s, 'freight');
   const side = transferPortal(s).id;
+  const reason = precedenceReason(s, 'freight', side);
   if (reason || !entryClear(s, side) || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return false;
@@ -135,8 +135,8 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
       { arrival: entry.plannedArrival },
     );
   }
-  const reason = precedenceReason(s, 'freight');
   const side = transferPortal(s).id;
+  const reason = precedenceReason(s, 'freight', side);
   if (reason || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return;
