@@ -1,6 +1,8 @@
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
+import { IndustryGreeting } from './IndustryGreeting';
+import type { Dialect } from '../../shared/voice-lines';
 import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
@@ -19,6 +21,11 @@ import {
 } from './economy-view';
 
 type Props = { state: GameState; id: IndustryId };
+type DialogProps = Props & {
+  dialect: Dialect;
+  onClose: () => void;
+  onChange: (id: IndustryId) => void;
+};
 
 function Tile({
   label,
@@ -196,9 +203,10 @@ function IndustryTabs({
 export function IndustryDialog({
   state,
   id,
+  dialect,
   onClose,
   onChange,
-}: Props & { onClose: () => void; onChange: (id: IndustryId) => void }) {
+}: DialogProps) {
   return (
     <Dialog
       label="Betriebsübersicht"
@@ -210,7 +218,10 @@ export function IndustryDialog({
       toolbar={<IndustryTabs id={id} onChange={onChange} />}
     >
       <DialogIntro id={id} />
-      <Kpis state={state} id={id} />
+      <div className="industry-head">
+        <IndustryGreeting state={state} id={id} dialect={dialect} />
+        <Kpis state={state} id={id} />
+      </div>
       <div className="section-title">TAGESABLAUF</div>
       <DayTimeline state={state} id={id} />
       <MaterialFlow state={state} id={id} />

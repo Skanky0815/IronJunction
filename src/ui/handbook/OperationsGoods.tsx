@@ -1,5 +1,15 @@
 import { Section } from './Figure';
 
+function GreetingNote() {
+  return (
+    <li>
+      Klickst du einen Betrieb an, begrüßt dich die zuständige Person und sagt
+      kurz, was dort gerade ansteht: abholbereite Wagen, geschlossene Verladung,
+      fehlendes Material oder ein volles Lager.
+    </li>
+  );
+}
+
 export function GoodsSection() {
   return (
     <Section title="Waren, Betriebe und Aufträge">
@@ -14,6 +24,7 @@ export function GoodsSection() {
           Stückgut an den Ort (07–19 Uhr); gedeckte Wagen entladen es am
           Ladegleis.
         </li>
+        <GreetingNote />
         <WagonAssignments />
         <li>
           Wagen vollständig in der Ladezone abstellen und{' '}

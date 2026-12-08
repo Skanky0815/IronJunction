@@ -11,6 +11,7 @@ import { RadioLog } from '../radio/RadioLog';
 import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
 import { useDayEndAutosave } from './useDayEndAutosave';
+import { dialectOf } from '../radio/voice-option';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -49,6 +50,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
         <IndustryDialog
           state={ctx.state}
           id={panels.industryDialog}
+          dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
           onClose={() => panels.setIndustryDialog(null)}
           onChange={panels.setIndustryDialog}
         />
