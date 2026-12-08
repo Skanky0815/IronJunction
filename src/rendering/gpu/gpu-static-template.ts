@@ -46,7 +46,7 @@ export function createGpuStaticTemplate(
 function templateLayers(faces: GpuFace[], palette: MaterialPalette) {
   return materialGroups(layerCoplanar(faces), palette).flatMap((group) =>
     meshLayers(group.faces).map((layer) => ({
-      geometry: geometryOf(layer.faces, group.slots, layer.glow),
+      geometry: geometryOf(layer.faces, group.slots, layer.glow, palette),
       slots: group.slots,
       write: layer.write,
       glow: layer.glow,

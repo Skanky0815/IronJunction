@@ -5,6 +5,7 @@ import { terrainShader } from './terrain-mesh';
 import type { TerrainTextures } from './terrain-materials';
 import type { TerrainWeights } from './terrain-weights';
 import { releaseAfterUpload } from '../gpu/gpu-release';
+import { spikeReliefs, threeEngine } from '../three-spike/registry';
 
 const STEP = 0.5;
 const SINK = 0.01;
@@ -42,11 +43,13 @@ export function createReliefMesh(
   heightAt: (p: Point) => number,
   fade: number,
 ) {
-  const g = grid(weights, heightAt);
+  const g = grid(weights, heightAt),
+    index = indices(g.columns, g.rows);
+  if (threeEngine) spikeReliefs.push({ position: g.position, index });
   const geometry = releaseAfterUpload(
     new Geometry({
       attributes: { aPosition: { buffer: g.position, format: 'float32x3' } },
-      indexBuffer: indices(g.columns, g.rows),
+      indexBuffer: index,
     }),
     'terrain-relief',
   );

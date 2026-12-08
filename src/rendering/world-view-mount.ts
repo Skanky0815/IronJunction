@@ -9,6 +9,7 @@ import { deferredP8Focus } from './p8-preview-focus';
 import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
+import { threeEngine } from './three-spike/registry';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
 import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
@@ -52,6 +53,8 @@ export async function mountWorld(
   }
 }
 
+let threeWorld: typeof import('./three-spike/three-world') | null = null;
+
 async function mountInitializedWorld(
   element: HTMLDivElement,
   props: PropsRef,
@@ -60,6 +63,11 @@ async function mountInitializedWorld(
   app: Awaited<ReturnType<typeof createApplication>>,
 ): Promise<() => void> {
   startBuildProfile();
+  if (threeEngine)
+    threeWorld = await timedAsync(
+      'threeImport',
+      () => import('./three-spike/three-world'),
+    );
   const artwork = await timedAsync('artwork', () => loadWorldArtwork(element));
   if (isDisposed()) {
     app.destroy({ removeView: true });
@@ -88,6 +96,8 @@ function startWorld(ctx: WorldContext) {
     return drawn;
   });
   const camera = createCamera(ctx);
+  if (threeWorld)
+    timed('threeSetup', () => threeWorld!.mountThreeWorld(ctx, camera));
   const { zoom, fit, focus, pan, rotate, tilt } = camera;
   const follow = (id: string | null) => camera.follow.set(id);
   const controls = { zoom, fit, focus, pan, follow, rotate, tilt };
@@ -96,6 +106,11 @@ function startWorld(ctx: WorldContext) {
   camera.follow.set(rememberedCamera().follow);
   focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
+  const spikeCam = new URLSearchParams(location.search).get('spikecam');
+  if (spikeCam) {
+    const [x, y, scale] = spikeCam.split(',').map(Number);
+    camera.focus({ x, y }, scale);
+  }
   attachWorldTicker(ctx, camera, runs);
   return () => {
     observer.disconnect();
