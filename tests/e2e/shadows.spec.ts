@@ -104,6 +104,33 @@ test('only darkens the map by day', async ({ page }) => {
   expect(day.brighter).toBeLessThan(0.002);
 });
 
+for (const [mode, engine] of [
+  ['an', 'three'],
+  ['aus', 'pixi'],
+])
+  test(`moves running gear by pose matrices with ${engine}`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await open(page, `testebene=triebwerke&uhrzeit=12&schatten=${mode}`);
+    await expect(map(page)).toHaveAttribute('data-engine', engine);
+    await page.keyboard.press('Space');
+    const poses = async () =>
+      JSON.parse((await map(page).getAttribute('data-pose-stats')) ?? '{}') as {
+        rebuilds?: number;
+        poses?: number;
+      };
+    await expect
+      .poll(async () => (await poses()).poses ?? 0)
+      .toBeGreaterThan(40);
+    expect((await poses()).rebuilds).toBeLessThanOrEqual(12);
+    expect(errors).toEqual([]);
+  });
+
 test('casts no shadows after sunset', async ({ page }) => {
   await open(page, 'uhrzeit=2&schatten=an');
   await expect(map(page)).toHaveAttribute('data-engine', 'three');

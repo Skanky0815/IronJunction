@@ -37,12 +37,6 @@ const GEARS: Record<string, Gear> = {
   p8: (angle, rotation) =>
     placedP8MovingParts(angle, { ...P8_REST, rotation }, 'model'),
 };
-const BONE_BUDGET: Record<string, number> = {
-  t3: 60,
-  t11: 160,
-  g81: 480,
-  p8: 1000,
-};
 const DIRECTIONS = [0, Math.PI, 0.7];
 const TURNS = [0.4, 1.9, 3.3, 5.1];
 
@@ -127,7 +121,6 @@ describe('Gelenkmatrizen der Lokomotivtriebwerke', () => {
           expect(result).toBe('posed');
           if (name !== 'p8' || turn === TURNS[0]) expectFollows(rest, now, out);
         }
-        expect(rest.bones).toBeLessThanOrEqual(BONE_BUDGET[name]);
       }
     });
 

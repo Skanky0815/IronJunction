@@ -29,6 +29,18 @@ import { STATION_PEOPLE } from '../../src/rendering/station-people-spec';
 import type { StationPerson } from '../../src/rendering/station-people-spec';
 import { placedStationPerson } from '../../src/rendering/station-people-model';
 import { placedSeatedPerson } from '../../src/rendering/station-seated-model';
+import { placedT3MovingParts } from '../../src/rendering/t3-moving-parts';
+import { placedT11MovingParts } from '../../src/rendering/t11-moving-parts';
+import { placedG81MovingParts } from '../../src/rendering/g81-moving-parts';
+import { placedP8MovingParts } from '../../src/rendering/p8-moving-parts';
+import { T11_REST } from '../../src/rendering/t11-motion';
+import { G81_REST } from '../../src/rendering/g81-motion';
+import { P8_REST } from '../../src/rendering/p8-motion';
+import {
+  POSE_FLOATS,
+  restPose,
+  writePose,
+} from '../../src/rendering/modular/shape-pose';
 
 const world = createWorld();
 const vertices = (parts: PlacedPart[]) =>
@@ -142,4 +154,51 @@ describe('Geometriebudget der Falkenried-Karte', () => {
         );
     },
   );
+});
+
+const GEARS: Record<string, (rotation: number) => PlacedPart[]> = {
+  t3: (rotation) => placedT3MovingParts(0, rotation),
+  t11: (rotation) => placedT11MovingParts(0, { ...T11_REST, rotation }, false),
+  g81: (rotation) =>
+    placedG81MovingParts(0, { ...G81_REST, rotation }, 'model'),
+  p8: (rotation) => placedP8MovingParts(0, { ...P8_REST, rotation }, 'model'),
+};
+const BONE_BUDGET: Record<string, number> = {
+  t3: 60,
+  t11: 160,
+  g81: 480,
+  p8: 1000,
+};
+
+function revolution(gear: (rotation: number) => PlacedPart[]) {
+  const rest = restPose(gear(0)),
+    bounds = new Float32Array(4),
+    results: string[] = [];
+  let out = new Float32Array(rest.bones * POSE_FLOATS);
+  for (let degree = 6; degree < 360; degree += 6) {
+    const result = writePose(rest, gear((degree * Math.PI) / 180), out, bounds);
+    if (result === 'regroup') out = new Float32Array(rest.bones * POSE_FLOATS);
+    results.push(result);
+  }
+  return { rest, results };
+}
+
+describe('Gelenkbudget der Lokomotivtriebwerke', () => {
+  it('bewegt jedes Triebwerk über wenige Matrizen ohne Neuaufbau', () => {
+    for (const [name, gear] of Object.entries(GEARS)) {
+      const { rest, results } = revolution(gear);
+      expect(
+        results.filter((r) => r === 'rebuild'),
+        name,
+      ).toHaveLength(0);
+      expect(
+        results.filter((r) => r === 'regroup').length,
+        name,
+      ).toBeLessThanOrEqual(1);
+      expect(rest.bones, `${name}: ${rest.bones} Gelenke`).toBeLessThanOrEqual(
+        BONE_BUDGET[name],
+      );
+      expect(rest.shapes.length, name).toBeGreaterThan(rest.bones * 4);
+    }
+  });
 });

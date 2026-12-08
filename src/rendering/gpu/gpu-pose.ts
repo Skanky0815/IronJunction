@@ -23,9 +23,21 @@ const tables = new WeakMap<TextureSource, PoseTable>();
 const counters = { rebuilds: 0, poses: 0 };
 let published = '';
 
+let supported: boolean | null = null;
+
+function floatTextures() {
+  if (typeof document === 'undefined') return true;
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return !!gl;
+}
+
 export function posesEnabled() {
   if (typeof window === 'undefined') return true;
-  return new URLSearchParams(window.location.search).get('gelenke') !== 'aus';
+  supported ??=
+    new URLSearchParams(window.location.search).get('gelenke') !== 'aus' &&
+    floatTextures();
+  return supported;
 }
 
 export function publishPoseStats(element: HTMLElement) {
@@ -120,7 +132,6 @@ export function createPosedModel(model: Model, options: PoseOptions = {}) {
 
 const posed = new WeakMap<Graphics, ReturnType<typeof createPosedModel>>();
 const painted = new WeakSet<Graphics>();
-const enabled = posesEnabled();
 
 export function poseAssembly(
   g: Graphics,
@@ -128,8 +139,8 @@ export function poseAssembly(
   materials: MaterialPalette,
   options: PoseOptions = {},
 ) {
-  const model = enabled ? gpuTarget(g, materials) : null;
-  if (!model) return false;
+  const model = gpuTarget(g, materials);
+  if (!model || !posesEnabled()) return false;
   let known = posed.get(g);
   if (!known) {
     known = createPosedModel(model, options);
