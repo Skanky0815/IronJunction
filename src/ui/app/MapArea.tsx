@@ -56,6 +56,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showTrackAreas={view.showTrackAreas}
       showNumbers={view.showNumbers}
       shadows={view.shadows}
+      steam={view.steam}
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}

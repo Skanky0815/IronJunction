@@ -36,6 +36,7 @@ export type WorldViewProps = {
   showTrackAreas: boolean;
   showNumbers: boolean;
   shadows?: boolean;
+  steam?: boolean;
   mode: 'select' | 'route' | 'pick';
   debug: boolean;
   onScale: (meters: number) => void;

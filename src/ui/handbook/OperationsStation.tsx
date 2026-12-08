@@ -109,8 +109,8 @@ export function SaveSection() {
           Browser, wechselst zwischen manuellem und automatischem Stellwerk und
           schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
           Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Ruckelt die Karte,
-          schalte unter „Ansicht“ die Schatten aus. Dort lassen sich auch alle
-          Tasten umbelegen.
+          schalte unter „Ansicht“ die Schatten oder Dampf und Rauch aus. Dort
+          lassen sich auch alle Tasten umbelegen.
         </li>
         <li>
           Geladen wird nur das aktuelle Spielstandformat; ältere Stände werden

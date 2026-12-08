@@ -17,11 +17,6 @@ import type { WorldContext } from './world-view-types';
 export const AMBIENT_FRAME_MS = 50;
 export const CULL_MARGIN = 45;
 
-export function steamEnabled() {
-  if (typeof window === 'undefined') return true;
-  return new URLSearchParams(window.location.search).get('dampf') !== 'aus';
-}
-
 export function locoSteam(
   s: GameState,
   v: Vehicle,
@@ -99,13 +94,25 @@ function prune(known: Set<string>, shown: LocoSteam[]) {
   for (const id of seen) known.add(id);
 }
 
+function switchSteam(
+  surface: SteamSurface,
+  field: SteamField,
+  on: boolean,
+  idle: () => void,
+) {
+  if (!on && surface.layer.visible) field.clear();
+  surface.layer.visible = on;
+  if (!on) idle();
+  return on;
+}
+
 export function createSteam(
   ctx: WorldContext,
   camera: Camera,
   layer: Container,
   surface: SteamSurface | null,
 ) {
-  if (!surface || !steamEnabled()) return () => false;
+  if (!surface) return () => false;
   layer.addChild(surface.layer);
   const field = createSteamField(),
     emitters = createEmitters(field),
@@ -114,9 +121,11 @@ export function createSteam(
     known = new Set<string>(),
     ambient = sceneryEnabled();
   let shown: LocoSteam[] = [];
-  return (s: GameState, clock: number | null) => {
+  return (s: GameState, clock: number | null, on = true) => {
     const time = clock ?? s.time,
       lod = detail(camera.view.scale);
+    if (!switchSteam(surface, field, on, () => publish(time, [], lod)))
+      return false;
     if (!s.paused) {
       shown = locos(ctx, camera, s, time);
       prune(known, shown);

@@ -5,6 +5,10 @@ import {
   setShadowsEnabled,
   shadowsEnabled,
 } from '../../rendering/three/shadow-option';
+import {
+  setSteamEnabled,
+  steamEnabled,
+} from '../../rendering/steam/steam-option';
 import { handbookOnStart } from './handbook-start';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
@@ -28,6 +32,17 @@ function useShadows() {
     setShadows: (enabled: boolean) => {
       setShadowsEnabled(enabled);
       setShadows(enabled);
+    },
+  };
+}
+
+function useSteam() {
+  const [steam, setSteam] = useState(steamEnabled);
+  return {
+    steam,
+    setSteam: (enabled: boolean) => {
+      setSteamEnabled(enabled);
+      setSteam(enabled);
     },
   };
 }
@@ -182,6 +197,7 @@ export function useAppUi() {
       ...useViewOptions(),
       ...useVoiceOption(),
       ...useShadows(),
+      ...useSteam(),
     },
     hover = useHover(),
     nav = useNavigation(),

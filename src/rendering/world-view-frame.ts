@@ -58,7 +58,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.showLoadingZones}/${p.showTrackAreas}/${p.hoveredBlock}`;
+  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.showLoadingZones}/${p.showTrackAreas}/${p.steam}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -114,7 +114,7 @@ export function createFrameRenderer(
     const animated = extras(s, seconds);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
-    const smoke = steam(s, interpolator.time);
+    const smoke = steam(s, interpolator.time, props.steam !== false);
     render(animated || painted || wagons || smoke);
   };
 }

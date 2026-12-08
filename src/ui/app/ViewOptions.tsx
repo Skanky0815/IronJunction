@@ -125,6 +125,13 @@ function GraphicsSection({ ctx }: { ctx: AppCtx }) {
           title="Sonnenschatten von Gebäuden, Fahrzeugen und Anlagen. Ausschalten entlastet schwächere Geräte; die Karte wird dabei neu aufgebaut."
           onToggle={() => v.setShadows(!v.shadows)}
         />
+        <ViewToggle
+          label="Dampf und Rauch anzeigen"
+          text="Dampf und Rauch"
+          checked={v.steam}
+          title="Dampf und Rauch der Lokomotiven. Ausschalten entlastet schwächere Geräte und lässt die Karte bei stehenden Loks ruhen."
+          onToggle={() => v.setSteam(!v.steam)}
+        />
       </div>
     </OptionsSection>
   );
