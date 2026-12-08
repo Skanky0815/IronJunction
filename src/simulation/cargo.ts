@@ -41,6 +41,10 @@ export function inZone(s: GameState, o: CargoOrder) {
   );
 }
 
+export function orderPositioned(s: GameState, o: CargoOrder) {
+  return o.site === 'mine' ? underQuarry(s, o.vehicleId) : inZone(s, o);
+}
+
 export function cargoReason(s: GameState, o: CargoOrder): string | null {
   const v = s.vehicles[o.vehicleId];
   if (
@@ -54,15 +58,12 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (o.phase === 'working') return 'Ladearbeiten laufen bereits.';
   const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId));
   if (!stationary(s, c)) return 'Anhalten und Fahrstraße auflösen.';
+  if (orderPositioned(s, o)) return null;
   if (o.site === 'mine')
-    return underQuarry(s, o.vehicleId)
-      ? null
-      : 'Wagen unter dem mittleren Auslauf des Schotterwerks aufstellen.';
-  if (!inZone(s, o) && o.site === 'coal')
+    return 'Wagen unter dem mittleren Auslauf des Schotterwerks aufstellen.';
+  if (o.site === 'coal')
     return 'Kohlewagen vollständig in der Entladezone neben dem Bansen abstellen.';
-  if (!inZone(s, o))
-    return `Wagen vollständig am ${siteLabel(o.site)} in der Ladezone abstellen (${loadingZoneHint(o.site)}).`;
-  return null;
+  return `Wagen vollständig am ${siteLabel(o.site)} in der Ladezone abstellen (${loadingZoneHint(o.site)}).`;
 }
 
 export function startCargo(s: GameState, c: Consist) {

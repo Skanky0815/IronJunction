@@ -1,7 +1,8 @@
 import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
-import { cargoBusy, cargoReason } from '../simulation/cargo';
+import { cargoBusy, cargoReason, orderPositioned } from '../simulation/cargo';
+import { loadingFacility } from '../simulation/station-loading';
 import { vehiclePoses } from '../simulation/track';
 import type { MapControls } from '../rendering/WorldView';
 
@@ -28,14 +29,9 @@ function detailedOrders(
   compactAway?: boolean,
 ) {
   if (!compactAway) return new Set(orders.map((o) => o.id));
-  const edges = new Map(
-    vehiclePoses(state)
-      .filter((p) => !p.offstage)
-      .map((p) => [p.id, p.edgeId]),
-  );
   return new Set(
     orders
-      .filter((o) => o.phase === 'working' || edges.get(o.vehicleId) === o.site)
+      .filter((o) => o.phase === 'working' || orderPositioned(state, o))
       .map((o) => o.id),
   );
 }
@@ -59,7 +55,10 @@ export function CargoDetails(props: CargoDetailsProps) {
         detailed={detailed}
       />
       {(detailed.size > 0 || !!consist.quarry) && (
-        <CargoActions {...props} orders={orders} />
+        <CargoActions
+          {...props}
+          orders={orders.filter((o) => detailed.has(o.id))}
+        />
       )}
     </section>
   );
@@ -88,6 +87,12 @@ function CargoButtons({
   );
 }
 
+const startable = (state: GameState, orders: CargoOrder[]) =>
+  orders.filter(
+    (o) =>
+      !loadingFacility(o.site)?.requiresLocomotive && !cargoReason(state, o),
+  );
+
 type CargoActionProps = {
   state: GameState;
   consist: Consist;
@@ -102,7 +107,7 @@ function CargoActions({
   orders,
   onSelect,
 }: CargoActionProps) {
-  const eligible = orders.filter((o) => !cargoReason(state, o));
+  const eligible = startable(state, orders);
   const busy = cargoBusy(state, consist) || !!consist.quarry;
   const quarry =
     quarryOrders(state, consist).length > 0 &&

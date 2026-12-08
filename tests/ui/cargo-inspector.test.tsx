@@ -65,3 +65,35 @@ describe('Wagenauftrag im Inspektor', () => {
     ).toBeTruthy();
   });
 });
+
+describe('Ladedetails nach der tatsächlichen Ladezone', () => {
+  function sawWagons(head: number) {
+    const state = createWorld();
+    const c = state.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
+    c.path = [{ edgeId: 'saw', direction: 1 }];
+    c.head = state.network.edges.saw.geometry.length - head;
+    renderShell(state, 'wagen-04');
+    return screen.getByRole('region', { name: 'Wagenaufträge im Verband' });
+  }
+
+  it('zeigt auf demselben Gleis vor der Zone keine Ladedetails', () => {
+    const panel = sawWagons(140);
+    expect(panel.querySelector('progress')).toBeNull();
+    expect(
+      within(panel).queryByRole('button', { name: 'Ladearbeiten starten' }),
+    ).toBeNull();
+  });
+
+  it('zeigt nur die Wagen, die vollständig in der Zone stehen', () => {
+    const panel = sawWagons(110);
+    expect(panel.querySelectorAll('progress')).toHaveLength(1);
+    expect(
+      within(panel).getByRole('button', { name: 'Ladearbeiten starten' }),
+    ).toBeTruthy();
+  });
+
+  it('zeigt alle Ladedetails, wenn der ganze Verband in der Zone steht', () => {
+    const panel = sawWagons(15);
+    expect(panel.querySelectorAll('progress')).toHaveLength(3);
+  });
+});
