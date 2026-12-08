@@ -14,19 +14,6 @@ import type { AppCtx } from './derive';
 import { RadioToasts } from '../radio/RadioToasts';
 import { PauseHint } from './PauseHint';
 
-function MapBadge({ ctx }: { ctx: AppCtx }) {
-  const { state } = ctx;
-  const moving = state.reservations.filter((r) => r.phase === 'active').length;
-  return (
-    <div className="map-badge">
-      <span className="live-dot" />
-      {state.paused ? 'Simulation pausiert' : 'Betrieb läuft'}
-      <span className="map-badge-line" />
-      {moving} {moving === 1 ? 'Fahrt' : 'Fahrten'} aktiv
-    </div>
-  );
-}
-
 function MapLegend() {
   return (
     <div className="map-legend">
@@ -170,7 +157,6 @@ function MapInstruction({ ctx }: { ctx: AppCtx }) {
 export function MapOverlays({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <MapBadge ctx={ctx} />
       <RadioToasts ctx={ctx} />
       <PauseHint ctx={ctx} />
       <MapLegend />

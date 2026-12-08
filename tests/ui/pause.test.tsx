@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { renderWithGame, Shell } from './harness';
 import { PauseHint } from '../../src/ui/app/PauseHint';
+import { MapOverlays } from '../../src/ui/app/MapOverlays';
 import { createWorld } from '../../src/simulation/world';
 
 function renderGame(paused: boolean, loaded = true) {
@@ -94,5 +95,19 @@ describe('Pause', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
     expect(game.latest.state.paused).toBe(true);
     expect(game.commands.filter((c) => c.type === 'pause')).toHaveLength(0);
+  });
+
+  it('zeigt im laufenden Betrieb keine Statuszeile und pausiert nur den Hinweis', () => {
+    for (const paused of [false, true]) {
+      const s = createWorld();
+      s.paused = paused;
+      const game = renderWithGame((ctx) => <MapOverlays ctx={ctx} />, s);
+      act(() => game.latest.ctx!.ui.panels.mapLoaded(paused));
+      expect(document.body.textContent).not.toMatch(
+        /Fahrten? aktiv|Betrieb läuft/,
+      );
+      expect(!!hint()).toBe(paused);
+      game.unmount();
+    }
   });
 });

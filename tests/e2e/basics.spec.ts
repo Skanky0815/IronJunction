@@ -63,15 +63,15 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   expect(await map.getAttribute('data-camera-scale')).not.toBe(scale);
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  await expect(
-    page.getByText('Simulation pausiert', { exact: false }),
-  ).toBeVisible();
+  const pauseHint = page.getByRole('status', { name: 'Spiel pausiert' });
+  await expect(pauseHint).toBeVisible();
   await page.getByRole('button', { name: 'Simulation fortsetzen' }).click();
-  await expect(page.getByText('Betrieb läuft', { exact: false })).toBeVisible();
+  await expect(pauseHint).toBeHidden();
+  await expect(page.getByText('Fahrten aktiv', { exact: false })).toHaveCount(
+    0,
+  );
   await page.getByRole('button', { name: 'Simulation pausieren' }).click();
-  await expect(
-    page.getByText('Simulation pausiert', { exact: false }),
-  ).toBeVisible();
+  await expect(pauseHint).toBeVisible();
   await page.getByRole('button', { name: '4×', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
