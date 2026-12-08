@@ -1,4 +1,5 @@
 import { registerVegetationSites } from './vegetation-visibility';
+import { registerClearingSites } from './world-view-clearing';
 import { siteBuffer, vegetationLayer } from './gpu/gpu-vegetation';
 import { addCanopy, addTreeCards, capturesModels } from './three/model-engine';
 import { canopySites, splitShadowTrees } from './vegetation-shadows';
@@ -30,6 +31,13 @@ export function plantWoodland(ctx: WorldContext) {
   const shown = capturesModels() ? handShadowTrees(ctx, trees, sites) : trees;
   ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, shown)));
   registerVegetationSites(ctx.layers.woodland, trees);
+  registerClearingSites(
+    ctx.layers.woodland,
+    trees.map((site) => ({
+      ...site,
+      box: ctx.vegetation.prototype(site.kind, site.pose).bounds,
+    })),
+  );
   publishWoodland(ctx, sites, started);
   return sites;
 }

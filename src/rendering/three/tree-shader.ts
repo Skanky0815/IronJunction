@@ -1,5 +1,6 @@
 import { CARD_ALPHA } from '../vegetation-orientation';
 import { CANOPY, CARD_HEIGHT } from './tree-cards';
+import { CLEARING_GRAIN, clearingGlsl } from '../vegetation-clearing';
 
 export const TREE_VERTEX = `
 attribute vec3 aSite;
@@ -7,6 +8,8 @@ uniform vec4 uView;
 uniform vec4 uToSun;
 uniform float uReach;
 varying vec2 vUv;
+varying float vFade;
+${clearingGlsl('(m * vec4(P, 0.0, 1.0)).xy', 'mat4 m')}
 #include <common>
 #include <shadowmap_pars_vertex>
 void main() {
@@ -16,6 +19,7 @@ void main() {
   gl_Position = projectionMatrix * vec4(aSite.xy + offset, 0.0, 1.0);
   gl_Position.z = (projectionMatrix * vec4(aSite.xy, 0.0, 1.0)).z;
   vUv = uv;
+  vFade = clearingFade(aSite.xy, aSite.z, uView, projectionMatrix);
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   vec3 p = vec3(aSite.xy + vec2(uView.y, -uView.x) * corner.x, max(0.0, -corner.y) * ${CARD_HEIGHT.toFixed(4)});
   p += uToSun.xyz * (uReach * aSite.z);
@@ -28,6 +32,7 @@ uniform sampler2D uMap;
 uniform vec4 uDay;
 uniform float uShade;
 varying vec2 vUv;
+varying float vFade;
 #include <common>
 #include <packing>
 #include <bsdfs>
@@ -37,6 +42,7 @@ varying vec2 vUv;
 void main() {
   vec4 color = texture2D(uMap, vUv);
   if (color.a < ${CARD_ALPHA}) discard;
+  ${CLEARING_GRAIN}
   float shade = 1.0 - uShade * (1.0 - getShadowMask());
   gl_FragColor = vec4(color.rgb * uDay.rgb * shade, color.a);
 }`;

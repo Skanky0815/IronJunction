@@ -1,21 +1,31 @@
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
-import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
+import {
+  Container,
+  Geometry,
+  Mesh,
+  Shader,
+  State,
+  UniformGroup,
+} from 'pixi.js';
 import type { Rectangle, Texture } from 'pixi.js';
 import { view } from './gpu-model';
 import { releaseAfterUpload } from './gpu-release';
 import { CARD_ALPHA } from '../vegetation-orientation';
+import { CLEARING_GRAIN, clearing, clearingGlsl } from '../vegetation-clearing';
 
 const vertex = `
 in vec3 aSite;
 in vec2 aCorner;
 in vec2 aUv;
 out vec2 vUv;
+out float vFade;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
 uniform vec4 uView;
 uniform mat3 uStageToWorld;
 ${WORLD_DEPTH_GLSL}
+${clearingGlsl('(mvp * vec3(P, 1.0)).xy', 'mat3 mvp')}
 void main() {
   vec2 aBase = aSite.xy;
   vec2 c = aCorner * aSite.z * vec2(1.0, uView.w);
@@ -24,15 +34,18 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aBase + offset, 1.0)).xy, worldDepth(depth), 1.0);
   vUv = aUv;
+  vFade = clearingFade(aBase, aSite.z, uView, mvp);
 }`;
 const fragment = `
 in vec2 vUv;
+in float vFade;
 out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform vec4 uDay;
 void main() {
   vec4 color = texture(uTexture, vUv);
   if (color.a < ${CARD_ALPHA}) discard;
+  ${CLEARING_GRAIN}
   finalColor = vec4(color.rgb * uDay.rgb, color.a);
 }`;
 
@@ -76,6 +89,15 @@ function vegetationGeometry(prototype: Prototype, sites: VegetationInstance[]) {
   });
 }
 
+function boxUniform({ bounds: b }: Prototype) {
+  return new UniformGroup({
+    uBox: {
+      value: new Float32Array([b.x, b.y, b.width, b.height]),
+      type: 'vec4<f32>',
+    },
+  });
+}
+
 export function vegetationMesh(
   prototype: Prototype,
   sites: VegetationInstance[],
@@ -86,7 +108,12 @@ export function vegetationMesh(
   );
   const shader = Shader.from({
     gl: { vertex, fragment },
-    resources: { view, uTexture: prototype.texture.source },
+    resources: {
+      view,
+      clearing,
+      box: boxUniform(prototype),
+      uTexture: prototype.texture.source,
+    },
   });
   const mesh = new Mesh({ geometry, shader });
   const state = State.for2d();

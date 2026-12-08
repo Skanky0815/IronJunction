@@ -1,3 +1,4 @@
+import { clearing } from '../vegetation-clearing';
 import {
   BufferAttribute,
   DoubleSide,
@@ -91,8 +92,15 @@ function frozen<T extends Object3D>(mesh: T) {
   return mesh;
 }
 
+const clearingUniforms = (b: CardBounds) => ({
+  uClearRect: { value: clearing.uniforms.uClearRect },
+  uClearMix: { value: clearing.uniforms.uClearMix },
+  uBox: { value: new Vector4(b.x, b.y, b.width, b.height) },
+});
+
 function cardMaterial(
   map: ExternalTexture,
+  bounds: CardBounds,
   reach: number,
   shared: SharedUniforms,
   light: Light,
@@ -108,6 +116,7 @@ function cardMaterial(
       uToSun: light.uToSun,
       uDay: shared.uDay,
       uShade: shared.uShade,
+      ...clearingUniforms(bounds),
     },
     lights: true,
     side: DoubleSide,
@@ -161,7 +170,7 @@ function buildGroup(env: Env, card: TreeCard): Group {
     { geometry, sites } = quad(card.bounds, CARD_STRIDE, room),
     map = env.texture(card.source),
     reach = cardReach(card.bounds) + SELF_CLEARANCE,
-    material = cardMaterial(map, reach, env.shared, env.light),
+    material = cardMaterial(map, card.bounds, reach, env.shared, env.light),
     mesh = frozen(new Mesh(geometry, material));
   geometry.boundingSphere = env.bounds;
   mesh.customDepthMaterial = cardDepth(map, env.light);

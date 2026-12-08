@@ -4,7 +4,10 @@ import type { VegetationBox } from './vegetation-space';
 import { overlapsVegetation } from './vegetation-space';
 
 type Site = { x: number; y: number; scale: number };
-type SiteGrid = { cells: Map<number, Site[]>; reach: number };
+type SiteGrid<T extends Site = Site> = {
+  cells: Map<number, T[]>;
+  reach: number;
+};
 const CELL = 64,
   SPAN = 1 << 15,
   REACH = 12;
@@ -12,8 +15,8 @@ const registered = new WeakMap<Container, SiteGrid>();
 const cellKey = (column: number, row: number) =>
   (column + SPAN) * 2 * SPAN + row + SPAN;
 
-export function siteGrid(sites: Site[]): SiteGrid {
-  const cells = new Map<number, Site[]>();
+export function siteGrid<T extends Site>(sites: T[]): SiteGrid<T> {
+  const cells = new Map<number, T[]>();
   let reach = 0;
   for (const site of sites) {
     const key = cellKey(Math.floor(site.x / CELL), Math.floor(site.y / CELL)),
@@ -92,4 +95,23 @@ export function updateVegetationVisibility(
     if (child.visible) visible++;
   }
   return visible;
+}
+
+export function sitesNear<T extends Site>(
+  { cells, reach }: SiteGrid<T>,
+  viewport: VegetationBox,
+) {
+  const found: T[] = [];
+  for (
+    let column = Math.floor((viewport.left - reach) / CELL);
+    column <= Math.floor((viewport.right + reach) / CELL);
+    column++
+  )
+    for (
+      let row = Math.floor((viewport.top - reach) / CELL);
+      row <= Math.floor((viewport.bottom + reach) / CELL);
+      row++
+    )
+      found.push(...(cells.get(cellKey(column, row)) ?? []));
+  return found;
 }

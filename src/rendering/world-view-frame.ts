@@ -29,6 +29,7 @@ import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { createRenderGate, visualKey } from './render-gate';
 import { createFollower } from './world-view-follow';
+import { createClearing } from './world-view-clearing';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
 import type { Camera } from './world-view-camera';
@@ -270,7 +271,8 @@ function createFrameExtras(
 ) {
   const { quarry, cranes, coaling, crossing } = createFacilities(ctx),
     couplers = createCouplers(ctx),
-    follow = createFollower(ctx, camera);
+    follow = createFollower(ctx, camera),
+    clear = createClearing(ctx, camera);
   return (s: GameState, seconds: number) => {
     const props = ctx.props.current;
     follow(s, ctx.app.ticker.elapsedMS / 1000);
@@ -278,6 +280,7 @@ function createFrameExtras(
     return [
       daylight(s.time),
       applyLiveView(ctx, camera),
+      clear(s),
       quarry(props.state, camera.view),
       coaling(props.state, camera.view),
       cranes(props.state, camera.view),
