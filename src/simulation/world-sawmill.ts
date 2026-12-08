@@ -12,6 +12,7 @@ export const SAWMILL_TRACK = {
   endX: 1640,
   switchHeading: (-35 * Math.PI) / 180,
   logsLength: 190,
+  zone: { from: 62, to: 105 },
 };
 
 const point = (center: Point, angle: number) => ({

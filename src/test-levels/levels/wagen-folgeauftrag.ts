@@ -1,5 +1,6 @@
 import { createWorld } from '../../simulation/world';
 import { tickCargo } from '../../simulation/cargo';
+import { loadingZone } from '../../simulation/loading-zones';
 import { updateTransports } from '../../simulation/economy-transport';
 import { stateSubset } from '../kit-subset';
 import type { TestLevel } from '../kit';
@@ -8,7 +9,7 @@ export function cargoReuseWorld() {
   const s = createWorld();
   const c = s.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
   c.path = [{ edgeId: 'saw', direction: 1 }];
-  c.head = s.network.edges.saw.geometry.length - 15;
+  c.head = loadingZone(s.network, 'saw').high - 2;
   const order = s.orders.find((o) => o.vehicleId === 'wagen-04')!;
   order.phase = 'working';
   tickCargo(s, order.duration - 2);

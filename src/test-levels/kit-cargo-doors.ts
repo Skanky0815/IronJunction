@@ -1,5 +1,6 @@
 import { createWorld } from '../simulation/world';
 import { wagonClasses } from '../simulation/wagon-classes';
+import { loadingZone } from '../simulation/loading-zones';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import {
   createWagonOrder,
@@ -106,16 +107,21 @@ function doorNetwork() {
   );
 }
 
+function before(vehicles: { length: number }[], index: number) {
+  return vehicles.slice(0, index).reduce((sum, v) => sum + v.length + 0.3, 0);
+}
+
 export function cargoDoorState() {
   const vehicles = Array.from({ length: 8 }, (_, i) => wagon(i));
   const source = createWorld();
   const network = doorNetwork();
+  const sawHigh = loadingZone(network, 'saw').high;
   const consists = vehicles.map((v, i) =>
     parked(
       v.id,
       [v.id],
       i < 4 ? 'saw' : 'sawLogs',
-      40 + (i % 4) * 14,
+      i < 4 ? sawHigh - 0.2 - before(vehicles, i) : 40 + (i % 4) * 14,
       'Ladeprobe',
     ),
   );

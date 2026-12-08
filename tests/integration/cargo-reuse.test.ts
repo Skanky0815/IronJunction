@@ -1,4 +1,5 @@
 import { createWorld } from '../../src/simulation/world';
+import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -93,7 +94,7 @@ describe('Wagen nach der Entladung', () => {
     expect(inbound.commodity).toBe('Rundholz');
     const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
     c.path = [{ edgeId: 'saw', direction: 1 }];
-    c.head = s.network.edges.saw.geometry.length - 15;
+    c.head = sawHead(s);
     inbound.phase = 'working';
     run(s, inbound.duration + 1);
     const outbound = s.orders.find((o) => o.vehicleId === v.id)!;

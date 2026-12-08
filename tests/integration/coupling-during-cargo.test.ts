@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import type { Commodity } from '../../src/shared/economy-types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -24,7 +25,7 @@ const ordersOf = (s: GameState, ids = WAGONS) =>
 function atSaw(s: GameState) {
   const wagons = consistOf(s, 'wagen-04');
   wagons.path = [{ edgeId: 'saw', direction: 1 }];
-  wagons.head = s.network.edges.saw.geometry.length - 15;
+  wagons.head = sawHead(s) - 2;
   return wagons;
 }
 

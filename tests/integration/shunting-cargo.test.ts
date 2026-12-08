@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import type { CargoStep } from '../../src/shared/shunting-types';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -122,7 +123,7 @@ it('uses the same station path for unloading at a second data-defined facility',
     (other) => other.id === c.id || !other.vehicleIds.includes('wagen-04'),
   );
   c.path = [{ edgeId: 'saw', direction: 1 }];
-  c.head = s.network.edges.saw.geometry.length - 15;
+  c.head = sawHead(s);
   const orders = s.orders.filter((o) => c.vehicleIds.includes(o.vehicleId));
   expect(
     orders.every((o) => o.operation === 'unload' && o.site === 'saw'),

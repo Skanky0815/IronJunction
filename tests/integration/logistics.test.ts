@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { cargoReason } from '../../src/simulation/cargo';
@@ -34,7 +35,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
   it('lässt die Lok während der Ladearbeiten abkuppeln und gültig speichern', () => {
     const s = consist('saw'),
       c = s.consists[0];
-    drive(s, 'saw', s.network.edges.saw.geometry.length - 10);
+    drive(s, 'saw', sawHead(s, 10));
     applyCommand(s, { type: 'cargo', consistId: c.id });
     const wagons = c.vehicleIds.length - 1;
     applyCommand(s, { type: 'split', consistId: c.id, after: wagons });
@@ -58,7 +59,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
       c = s.consists[0],
       parcels = s.economy.transports[0];
     expect(totalLoad(s, c.vehicleIds)).toBe(24);
-    drive(s, 'saw', s.network.edges.saw.geometry.length - 10);
+    drive(s, 'saw', sawHead(s, 10));
     const before = vehiclePoses(s),
       store = storeState(s, 'saw', 'Stückgut')!,
       stockBefore = store.amount + 24 + store.consumed;

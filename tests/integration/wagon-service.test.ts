@@ -1,4 +1,5 @@
 import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
+import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -78,7 +79,11 @@ function moveTo(s: GameState, c: Consist, site: string, distance?: number) {
     type: 'planMove',
     consistId: c.id,
     edgeId: site,
-    distance: distance ?? s.network.edges[site].geometry.length - 10,
+    distance:
+      distance ??
+      (site === 'saw'
+        ? sawHead(s, 10)
+        : s.network.edges[site].geometry.length - 10),
   });
   applyCommand(s, { type: 'setRoute', consistId: c.id });
   applyCommand(s, { type: 'startRoute', routeId: `F-${c.id}` });
@@ -149,7 +154,9 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     work(s, c.id);
     expect(
       ['wagen-04', 'wagen-05', 'wagen-06'].map((id) => s.vehicles[id].load),
-    ).toEqual([14, load, 14]);
+    ).toEqual([14, load, 0]);
+    const last = s.orders.find((o) => o.vehicleId === 'wagen-06')!;
+    expect(cargoReason(s, last)).toContain('Ladezone');
     expect(s.vehicles['wagen-04'].cargo).toBe('Schnittholz');
     const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
     expect(cargoReason(s, logs)).toContain('Rundholzgleis');

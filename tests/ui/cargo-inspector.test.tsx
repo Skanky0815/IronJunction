@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import { screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
@@ -71,7 +72,7 @@ describe('Ladedetails nach der tatsächlichen Ladezone', () => {
     const state = createWorld();
     const c = state.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
     c.path = [{ edgeId: 'saw', direction: 1 }];
-    c.head = state.network.edges.saw.geometry.length - head;
+    c.head = sawHead(state, head);
     renderShell(state, 'wagen-04');
     return screen.getByRole('region', { name: 'Wagenaufträge im Verband' });
   }

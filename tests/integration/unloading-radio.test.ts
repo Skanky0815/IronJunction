@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
@@ -16,7 +17,7 @@ const unloadingCalls = (s: GameState) =>
 function wagonsAtSaw(s = createWorld()) {
   const c = s.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
   c.path = [{ edgeId: 'saw', direction: 1 }];
-  c.head = s.network.edges.saw.geometry.length - 15;
+  c.head = sawHead(s);
   return { s, c };
 }
 

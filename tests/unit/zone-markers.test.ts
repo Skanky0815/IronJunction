@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { sample } from '../../src/simulation/geometry';
 import { loadingZone } from '../../src/simulation/loading-zones';
+import { quarrySite } from '../../src/simulation/quarry-site';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import {
   ZONE_EDGES,
@@ -45,7 +46,7 @@ describe('zone marker distances', () => {
 
 describe('zone markers in Falkenried', () => {
   it('follows every single loading zone', () => {
-    for (const site of ['saw', 'sawLogs', 'mine'] as const) {
+    for (const site of ['saw', 'sawLogs'] as const) {
       const zone = loadingZone(network, site),
         own = bySite(site);
       expect(own[0].distance).toBe(zone.low);
@@ -54,6 +55,7 @@ describe('zone markers in Falkenried', () => {
         Math.ceil((zone.high - zone.low - 1) / ZONE_MARKER_SPACING) + 1,
       );
     }
+    expect(bySite('mine')).toHaveLength(2);
     expect(bySite('goodsShed')).toHaveLength(2);
     expect(bySite('coal')).toHaveLength(2);
   });
@@ -65,7 +67,11 @@ describe('zone markers in Falkenried', () => {
         normal = { x: -Math.sin(p.angle), y: Math.cos(p.angle) },
         across = (m.x - p.x) * normal.x + (m.y - p.y) * normal.y,
         offset =
-          m.style === 'edge' ? ZONE_EDGES[m.site]!.offset : ZONE_MARKER_OFFSET;
+          m.style === 'edge'
+            ? ZONE_EDGES[m.site]!.offset
+            : m.site === 'mine'
+              ? 3.3
+              : ZONE_MARKER_OFFSET;
       expect(Math.sign(across)).toBe(zone.side || 1);
       expect(Math.abs(across)).toBeCloseTo(offset, 6);
     }
@@ -74,8 +80,8 @@ describe('zone markers in Falkenried', () => {
   it('can switch a zone to other markers without touching the rest', () => {
     const changed = zoneMarkerPlacements(network, { saw: 'none' });
     expect(changed.some((m) => m.site === 'saw')).toBe(false);
-    expect(changed.filter((m) => m.site === 'mine')).toHaveLength(
-      bySite('mine').length,
+    expect(changed.filter((m) => m.site === 'sawLogs')).toHaveLength(
+      bySite('sawLogs').length,
     );
   });
 });
@@ -101,5 +107,22 @@ describe('zone marker models', () => {
     const mark = extent(zoneEdgeMarkParts(0, 1.1));
     expect(mark.bottom).toBeCloseTo(0, 6);
     expect(mark.top).toBeCloseTo(1.112, 3);
+  });
+});
+
+describe('shortened zones', () => {
+  it('limits the sawmill zone to the hall and the shed', () => {
+    const length = network.edges.saw.geometry.length;
+    expect(loadingZone(network, 'saw')).toMatchObject({
+      low: length - 105,
+      high: length - 62,
+    });
+  });
+
+  it('limits the quarry zone to the chute', () => {
+    const zone = loadingZone(network, 'mine'),
+      chute = quarrySite(network).distance;
+    expect(zone.low).toBe(chute - 7);
+    expect(zone.high).toBe(chute + 7);
   });
 });

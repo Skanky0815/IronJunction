@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
@@ -24,7 +25,7 @@ const phases = (s: GameState, ids = WAGONS) =>
 function atSaw(s: GameState, fromEnd = 15) {
   const c = consistOf(s, 'wagen-04');
   c.path = [{ edgeId: 'saw', direction: 1 }];
-  c.head = s.network.edges.saw.geometry.length - fromEnd;
+  c.head = sawHead(s, fromEnd);
   return c;
 }
 

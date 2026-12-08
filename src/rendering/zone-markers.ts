@@ -22,10 +22,12 @@ export const ZONE_MARKER_SITES: LoadingSite[] = [
 export const ZONE_MARKER_STYLES: Record<LoadingSite, ZoneMarkerStyle> = {
   saw: 'stones',
   sawLogs: 'stones',
-  mine: 'stones',
+  mine: 'ends',
   goodsShed: 'edge',
   coal: 'ends',
 };
+
+const ZONE_OFFSETS: Partial<Record<LoadingSite, number>> = { mine: 3.3 };
 
 export const ZONE_EDGES: Partial<
   Record<LoadingSite, { offset: number; height: number }>
@@ -63,7 +65,7 @@ function siteMarkers(
     geometry = network.edges[site].geometry,
     side = zone.side || 1,
     edge = style === 'edge' ? ZONE_EDGES[site] : undefined,
-    offset = side * (edge?.offset ?? ZONE_MARKER_OFFSET);
+    offset = side * (edge?.offset ?? ZONE_OFFSETS[site] ?? ZONE_MARKER_OFFSET);
   return zoneMarkerDistances(zone.low, zone.high, style).map((distance) => {
     const p = sample(geometry, distance);
     return {
