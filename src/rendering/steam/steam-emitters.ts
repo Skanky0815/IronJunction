@@ -38,6 +38,7 @@ export type LocoSteam = {
   cylinders: Vec3[];
   valve: Vec3;
   coaling: boolean;
+  sheltered: boolean;
   visible: boolean;
 };
 export type SteamView = { lod: number; ambient: boolean };
@@ -201,11 +202,12 @@ function stream(
 
 function standing(run: Run) {
   const { track, loco, view } = run,
-    since = Math.max(track.stoppedAt ?? loco.time, track.seenAt);
+    since = Math.max(track.stoppedAt ?? loco.time, track.seenAt),
+    open = view.ambient && !loco.sheltered;
   if (loco.coaling) stream(run, 'firing', loco.chimney);
-  else if (view.ambient) stream(run, 'idle', loco.chimney);
+  else if (open) stream(run, 'idle', loco.chimney);
   if (
-    view.ambient &&
+    open &&
     loco.time - since >= VALVE_STAND &&
     valveOpen(track.seed, loco.time)
   )

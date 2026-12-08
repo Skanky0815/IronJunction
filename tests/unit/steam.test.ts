@@ -85,6 +85,7 @@ function loco(time: number, x: number, more: Partial<LocoSteam> = {}) {
     ],
     valve: { x: x - 6, y: 0, z: 4.4 },
     coaling: false,
+    sheltered: false,
     visible: true,
     ...more,
   } satisfies LocoSteam;
@@ -230,6 +231,13 @@ describe('Stehende Lok', () => {
     expect(quiet.puffs.length).toBeCloseTo(10 * RATES.idle, -1);
     expect(quiet.field.active(end.time)).toBe(true);
     expect(quiet.field.lively(end.time)).toBe(false);
+  });
+
+  it('bleibt im Lokschuppen ohne Fahne', () => {
+    const rec = recorder();
+    rec.emitters.step(0, [loco(0, 0, { sheltered: true })], FULL);
+    drive(rec, { seconds: 10, more: { sheltered: true } });
+    expect(rec.puffs).toHaveLength(0);
   });
 
   it('raucht beim Bekohlen dunkel, auch ohne Kulisse', () => {
