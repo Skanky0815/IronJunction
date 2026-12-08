@@ -27,6 +27,7 @@ function BindingRow({ action, editing, edit }: RowProps) {
       <kbd>{editing ? 'Taste drücken …' : keysLabel(keys)}</kbd>
       {!action.fixed && (
         <button
+          className="secondary compact"
           aria-label={`Taste für ${action.label} ändern`}
           onClick={() => edit(action)}
         >
@@ -35,6 +36,7 @@ function BindingRow({ action, editing, edit }: RowProps) {
       )}
       {changed && (
         <button
+          className="secondary compact"
           aria-label={`Standardtaste für ${action.label}`}
           onClick={() => resetBinding(action)}
         >

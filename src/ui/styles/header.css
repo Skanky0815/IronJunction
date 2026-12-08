@@ -51,16 +51,6 @@
   gap: 15px;
   flex-shrink: 0;
 }
-.pause-button {
-  width: 34px;
-  height: 34px;
-  color: var(--surface-4);
-  background: var(--green-700);
-  border-radius: var(--radius-md);
-}
-.pause-button:hover {
-  background: var(--green-700);
-}
 .clock > b {
   font-size: 17px;
   font-variant-numeric: tabular-nums;
@@ -76,26 +66,7 @@
   margin-top: 4px;
 }
 .speed-controls {
-  display: flex;
-  background: var(--surface-4);
-  border: 1px solid var(--green-200);
-  border-radius: var(--radius-sm);
-  padding: 3px;
-  gap: 2px;
   margin-left: 8px;
-}
-.speed-controls button {
-  width: 29px;
-  height: 25px;
-  border-radius: var(--radius-xs);
-  font-size: var(--fs-sm);
-  color: var(--text-soft);
-}
-.speed-controls button.active {
-  background: var(--surface-2);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--leaf-600) 10%, transparent);
-  color: var(--leaf-600);
-  font-weight: 600;
 }
 .engine-status {
   display: flex;
@@ -154,9 +125,6 @@
   .clock > span {
     font-size: 5px;
   }
-  .speed-controls button {
-    width: 23px;
-  }
 }
 .header-operations {
   display: flex;
@@ -168,9 +136,8 @@
 .header-operations .time-control {
   gap: 8px;
 }
-.header-operations .pause-button {
-  width: 28px;
-  height: 28px;
+.header-operations .speed-controls {
+  margin-left: 0;
 }
 .header-operations .clock > b {
   font-size: var(--fs-xl);
@@ -179,31 +146,6 @@
 .header-operations .clock > span {
   font-size: 5px;
   letter-spacing: 0.5px;
-}
-.day-end-button {
-  gap: 6px;
-  padding: 7px 10px;
-  border: 1px solid var(--green-800);
-  border-radius: var(--radius-md);
-  background: var(--green-800);
-  color: var(--warm-1);
-  font-size: var(--fs-md);
-  font-weight: 600;
-}
-.day-end-button:hover {
-  background: var(--green-900);
-}
-.header-operations .speed-controls {
-  gap: 0;
-  margin: 0;
-  padding: 2px;
-}
-.header-operations .speed-controls button {
-  min-width: 21px;
-  width: 21px;
-  height: 23px;
-  padding: 0;
-  font-size: var(--fs-sm);
 }
 @media (max-width: 1500px) {
   .brand > span:last-child {
@@ -317,10 +259,6 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-}
-.top-actions .icon-button.active {
-  background: var(--green-200);
-  color: var(--green);
 }
 @media (max-width: 1500px) {
   .topbar {

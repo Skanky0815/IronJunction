@@ -194,24 +194,6 @@
 .ledger-chart-head .ledger-legend {
   margin-bottom: 0;
 }
-.ledger-range {
-  display: inline-flex;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.ledger-range button {
-  padding: 3px 10px;
-  border: 0;
-  background: var(--surface-1);
-  font-size: var(--fs-base);
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.ledger-range button[aria-pressed='true'] {
-  background: var(--green-800);
-  color: var(--surface-1);
-}
 .procurement .ledger-table {
   margin-top: 14px;
 }

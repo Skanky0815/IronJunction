@@ -59,7 +59,7 @@ function DetachStep(props: DraftProps) {
       <GroupSelect groups={groups} value={choice} onValue={setChoice} />
       <button
         type="button"
-        className="secondary"
+        className="secondary compact"
         disabled={!step}
         onClick={add}
       >
@@ -89,6 +89,7 @@ function RowButton({
   return (
     <button
       type="button"
+      className="icon-button secondary compact"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
@@ -190,13 +191,13 @@ function EditorButtons({
     <div className="button-row">
       <button
         type="button"
-        className="primary"
+        className="primary compact"
         disabled={!ready}
         onClick={onApply}
       >
         Auftrag übernehmen
       </button>
-      <button type="button" className="secondary" onClick={onClose}>
+      <button type="button" className="secondary compact" onClick={onClose}>
         Verwerfen
       </button>
     </div>

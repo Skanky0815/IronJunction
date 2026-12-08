@@ -46,29 +46,42 @@ function MapLegend() {
   );
 }
 
+function MapButton({
+  label,
+  Icon,
+  run,
+}: {
+  label: string;
+  Icon: typeof Plus;
+  run: () => void;
+}) {
+  return (
+    <button className="icon-button" aria-label={label} onClick={run}>
+      <Icon size={17} />
+    </button>
+  );
+}
+
 function ZoomControls({ ctx }: { ctx: AppCtx }) {
   const { controls } = ctx;
   return (
     <div className="zoom-controls">
-      <button
-        aria-label="Vergrößern"
-        onClick={() => controls.current?.zoom(1.25)}
-      >
-        <Plus size={17} />
-      </button>
-      <button
-        aria-label="Verkleinern"
-        onClick={() => controls.current?.zoom(0.8)}
-      >
-        <Minus size={17} />
-      </button>
+      <MapButton
+        label="Vergrößern"
+        Icon={Plus}
+        run={() => controls.current?.zoom(1.25)}
+      />
+      <MapButton
+        label="Verkleinern"
+        Icon={Minus}
+        run={() => controls.current?.zoom(0.8)}
+      />
       <span />
-      <button
-        aria-label="Ansicht zurücksetzen"
-        onClick={() => controls.current?.fit()}
-      >
-        <Crosshair size={17} />
-      </button>
+      <MapButton
+        label="Ansicht zurücksetzen"
+        Icon={Crosshair}
+        run={() => controls.current?.fit()}
+      />
       <span />
       <ViewButtons ctx={ctx} />
     </div>
@@ -98,6 +111,7 @@ function ViewButtons({ ctx }: { ctx: AppCtx }) {
       {VIEW_BUTTONS.map(({ label, Icon, run, step }) => (
         <button
           key={label}
+          className="icon-button"
           aria-label={label}
           title={label}
           onClick={() => ctx.controls.current?.[run](step)}
@@ -143,6 +157,7 @@ function MapInstruction({ ctx }: { ctx: AppCtx }) {
       <b>{title}</b>
       <span>{text}</span>
       <button
+        className="icon-button compact"
         aria-label={cancel}
         onClick={() => (setMode('select'), setPicker(null))}
       >

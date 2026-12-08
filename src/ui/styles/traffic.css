@@ -267,11 +267,6 @@
 }
 .train-log td .stamp-button {
   min-width: 52px;
-  padding: 1px 6px;
-}
-.train-log td button {
-  padding: 3px 8px;
-  font-size: var(--fs-md);
 }
 
 .cargo-summary .cargo-wagon-numbers {

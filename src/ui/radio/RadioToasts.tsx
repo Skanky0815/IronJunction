@@ -18,7 +18,7 @@ function ToastCard({
       <RadioMessage ctx={ctx} event={toast.event} count={toast.count} />
       <button
         type="button"
-        className="radio-close"
+        className="radio-close icon-button compact"
         aria-label="Meldung schließen"
         onClick={onClose}
       >
@@ -35,7 +35,11 @@ function ToastCard({
 function MoreButton({ more, onOpen }: { more: number; onOpen: () => void }) {
   if (more <= 0) return null;
   return (
-    <button type="button" className="radio-more" onClick={onOpen}>
+    <button
+      type="button"
+      className="radio-more primary compact"
+      onClick={onOpen}
+    >
       +{more} weitere {more === 1 ? 'Meldung' : 'Meldungen'} · Protokoll öffnen
     </button>
   );

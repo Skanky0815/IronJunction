@@ -15,7 +15,7 @@ function PauseButton({ ctx }: { ctx: AppCtx }) {
       aria-label={
         state.paused ? 'Simulation fortsetzen' : 'Simulation pausieren'
       }
-      className="pause-button"
+      className="pause-button icon-button primary"
       onClick={() => command({ type: 'pause' })}
     >
       {state.paused ? (
@@ -43,7 +43,7 @@ function SpeedButton({ ctx, speed }: { ctx: AppCtx; speed: number }) {
 
 function SpeedControls({ ctx }: { ctx: AppCtx }) {
   return (
-    <div className="speed-controls">
+    <div className="speed-controls segmented">
       {[1, 2, 4, 8].map((n) => (
         <SpeedButton key={n} ctx={ctx} speed={n} />
       ))}
@@ -76,7 +76,7 @@ export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
       <TimeControl ctx={ctx} />
       <DayEndButton ctx={ctx} />
       <button
-        className={`radio-button ${panels.logOpen ? 'active' : ''}`}
+        className={`radio-button secondary ${panels.logOpen ? 'active' : ''}`}
         aria-label={
           unread
             ? `Funkprotokoll öffnen, ${unread} neue Meldungen`

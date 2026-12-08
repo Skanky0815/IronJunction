@@ -1,0 +1,147 @@
+:root {
+  --control-sm: 26px;
+  --control-md: 32px;
+  --control-lg: 38px;
+  --control-font: var(--fs-md);
+  --control-radius: var(--radius-md);
+}
+.primary,
+.secondary,
+.danger,
+.quiet,
+.icon-button,
+.segmented > button {
+  --control-height: var(--control-md);
+  --control-pad: 12px;
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding: 0 var(--control-pad);
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  font-size: var(--control-font);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.compact,
+.segmented > button {
+  --control-height: var(--control-sm);
+  --control-pad: 9px;
+}
+.large {
+  --control-height: var(--control-lg);
+  --control-pad: 14px;
+}
+.quiet,
+.icon-button {
+  background: transparent;
+  color: var(--text-muted);
+}
+.quiet:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  background: var(--surface-4);
+  color: var(--ink);
+}
+.primary {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: var(--warm-1);
+}
+.primary:hover:not(:disabled) {
+  background: var(--green-800);
+  border-color: var(--green-800);
+}
+.secondary {
+  background: var(--surface-1);
+  border-color: var(--border-2);
+  color: var(--ink);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--green-400);
+}
+.danger {
+  background: var(--rust-700);
+  border-color: var(--rust-700);
+  color: var(--warm-1);
+}
+.danger:hover:not(:disabled) {
+  background: var(--rust-800);
+  border-color: var(--rust-800);
+}
+.icon-button {
+  width: var(--control-height);
+  min-width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+}
+.segmented > button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled),
+.danger:active:not(:disabled),
+.quiet:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.segmented > button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.secondary.active,
+.secondary.selected,
+.secondary[aria-pressed='true'],
+.quiet.active,
+.icon-button.active,
+.segmented > button.active,
+.segmented > button.selected,
+.segmented > button[aria-pressed='true'],
+.segmented > button[aria-checked='true'],
+.secondary.active:hover,
+.secondary.selected:hover,
+.secondary[aria-pressed='true']:hover,
+.quiet.active:hover,
+.icon-button.active:hover,
+.segmented > button.active:hover,
+.segmented > button.selected:hover,
+.segmented > button[aria-pressed='true']:hover,
+.segmented > button[aria-checked='true']:hover {
+  background: var(--green-200);
+  border-color: var(--green-400);
+  color: var(--green-900);
+}
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled,
+.quiet:disabled,
+.icon-button:disabled,
+.segmented > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--control-radius);
+  background: var(--surface-4);
+}
+.segmented > button {
+  --control-height: calc(var(--control-md) - 6px);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+}
+.segmented.compact > button {
+  --control-height: calc(var(--control-sm) - 6px);
+  --control-pad: 7px;
+}
+.full {
+  width: 100%;
+}

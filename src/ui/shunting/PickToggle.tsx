@@ -48,7 +48,7 @@ export function PickToggle(props: Props) {
   return (
     <button
       type="button"
-      className={`secondary pick-toggle ${active ? 'active' : ''}`}
+      className={`secondary compact pick-toggle ${active ? 'active' : ''}`}
       aria-pressed={active}
       onClick={toggle}
     >

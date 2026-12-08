@@ -18,7 +18,7 @@ function TripStatus({ ctx, trip, review }: TripProps) {
             Zugbildung erneut prüfen
           </button>
           <button
-            className="secondary transfer-cancel"
+            className="danger transfer-cancel"
             onClick={() => cancel(ctx, trip)}
           >
             Übergabe abmelden

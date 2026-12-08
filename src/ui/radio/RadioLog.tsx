@@ -27,6 +27,7 @@ function CategoryToggles({
         <button
           key={id}
           type="button"
+          className="secondary compact"
           aria-pressed={shown.includes(id)}
           onClick={() => toggle(id)}
         >
@@ -68,7 +69,11 @@ function LogHead({ onClose }: { onClose: () => void }) {
   return (
     <div className="radio-log-head">
       <h2>FUNKPROTOKOLL</h2>
-      <button aria-label="Protokoll schließen" onClick={onClose}>
+      <button
+        className="icon-button"
+        aria-label="Protokoll schließen"
+        onClick={onClose}
+      >
         <X size={16} />
       </button>
     </div>

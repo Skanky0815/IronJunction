@@ -17,7 +17,12 @@ export function RadioJumps({
   return (
     <div className="radio-jumps">
       {jumps.map((j) => (
-        <button key={j.label} type="button" onClick={j.run}>
+        <button
+          key={j.label}
+          type="button"
+          className="secondary compact"
+          onClick={j.run}
+        >
           {j.label}
         </button>
       ))}

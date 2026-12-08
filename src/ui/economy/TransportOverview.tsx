@@ -36,7 +36,7 @@ function CancelButton({
   if (t.cancelled || finished(t)) return null;
   return (
     <button
-      className="secondary"
+      className="secondary compact"
       onClick={() => command({ type: 'cancelTransport', transportId: t.id })}
     >
       Auftrag abbrechen

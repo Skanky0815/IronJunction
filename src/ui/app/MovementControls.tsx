@@ -46,7 +46,11 @@ export function MovementControls({ ctx, consist }: VehicleProps) {
     <>
       {ctx.sel.automatic && <AutomaticMode consist={consist} />}
       {ctx.sel.powered && (
-        <div className="movement-mode" role="group" aria-label="Betriebsart">
+        <div
+          className="movement-mode segmented"
+          role="group"
+          aria-label="Betriebsart"
+        >
           <ModeButton
             ctx={ctx}
             consist={consist}

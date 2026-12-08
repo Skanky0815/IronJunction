@@ -21,6 +21,7 @@ function PermitRow({ row, marker, command }: RowProps) {
       </span>
       <button
         type="button"
+        className="secondary compact"
         aria-pressed={row.granted}
         aria-label={`${action}: ${row.name} über ${marker.name}`}
         onClick={() =>

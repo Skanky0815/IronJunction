@@ -103,7 +103,7 @@ function PrecedeButton({
 }: Pick<EntryProps, 'waiting' | 'command'>) {
   return (
     <button
-      className="secondary"
+      className="secondary compact"
       aria-label={`${waiting!.label} vorlassen`}
       onClick={() =>
         command({ type: 'givePrecedence', service: waiting!.service })
@@ -138,7 +138,7 @@ function EntryStamp({
     return <Stamp at={entry.stamped} />;
   return (
     <button
-      className="secondary stamp-button"
+      className="secondary compact stamp-button"
       aria-label={`${trainLabel(entry)} stempeln`}
       onClick={() =>
         command({

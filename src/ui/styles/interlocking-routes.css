@@ -162,16 +162,6 @@
 }
 .shunt-permits button {
   margin-left: auto;
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-sm);
-  background: var(--white);
-  font-size: var(--fs-md);
-}
-.shunt-permits button[aria-pressed='true'] {
-  background: var(--green-200);
-  border-color: var(--green-500);
 }
 .shunt-permit-empty {
   margin: 0;

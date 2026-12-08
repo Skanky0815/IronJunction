@@ -54,7 +54,7 @@ function ControlButton({
   return (
     <button
       type="button"
-      className={primary ? 'primary' : 'secondary'}
+      className={`${primary ? 'primary' : 'secondary'} compact`}
       onClick={onClick}
     >
       {label}

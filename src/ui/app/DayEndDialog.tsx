@@ -28,7 +28,7 @@ export function DayEndButton({ ctx }: { ctx: AppCtx }) {
   if (inServiceHours(ctx.state.time)) return null;
   return (
     <button
-      className="day-end-button"
+      className="day-end-button primary"
       aria-haspopup="dialog"
       onClick={() => ctx.ui.panels.setDayEnd(true)}
     >

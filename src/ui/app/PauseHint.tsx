@@ -33,7 +33,11 @@ export function PauseHint({ ctx }: { ctx: AppCtx }) {
           {keys.length ? ` oder der Taste ${keysLabel(keys)}` : ''}.
         </span>
       </div>
-      <button type="button" onClick={() => ctx.command({ type: 'pause' })}>
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => ctx.command({ type: 'pause' })}
+      >
         <Play size={14} fill="currentColor" aria-hidden="true" />
         Fortsetzen
       </button>

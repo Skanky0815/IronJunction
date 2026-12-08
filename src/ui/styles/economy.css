@@ -278,7 +278,6 @@
 }
 .transport-card button {
   justify-self: start;
-  padding: 5px 10px;
 }
 @media (max-width: 720px) {
   .service-dialog .transport-overview,

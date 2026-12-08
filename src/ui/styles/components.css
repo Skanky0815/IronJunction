@@ -23,19 +23,8 @@ button:disabled {
   opacity: 0.36;
   cursor: not-allowed;
 }
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--gold-600);
-  outline-offset: 3px;
-}
 button svg {
   flex-shrink: 0;
-}
-.icon-button {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  color: var(--text-muted);
 }
 .eyebrow {
   font-size: var(--fs-xs);
@@ -75,33 +64,8 @@ button svg {
   justify-content: space-between;
   margin-bottom: 14px;
 }
-.primary {
-  background: var(--green-700);
-  color: var(--warm-1);
-  min-height: 38px;
-  border: 1px solid var(--green-700);
-  border-radius: var(--radius-md);
-  font-size: var(--fs-md);
-  padding: 9px 11px;
-  font-weight: 500;
-  gap: 8px;
-}
-.primary:hover {
-  background: var(--green-800);
-}
 .primary svg:last-child:not(:first-child) {
   margin-left: auto;
-}
-.full {
-  width: 100%;
-}
-.secondary {
-  border: 1px solid var(--green-200);
-  border-radius: var(--radius-sm);
-  min-height: 33px;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  padding: 7px;
 }
 .panel-description {
   font-size: var(--fs-base);
@@ -143,10 +107,6 @@ button svg {
 @media (max-width: 800px) {
   .panel-status {
     font-size: 6px;
-  }
-  .primary,
-  .secondary {
-    font-size: var(--fs-sm);
   }
 }
 .app-dialog {
@@ -301,6 +261,7 @@ button svg {
   color: var(--text-soft);
 }
 button:focus-visible,
+a:focus-visible,
 [role='switch']:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--gold-500);

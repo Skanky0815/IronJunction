@@ -10,7 +10,7 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
     <button
       {...shortcut.props}
       title={shortcut.title}
-      className="secondary full stop-button"
+      className="danger full stop-button"
       disabled={
         automatic ||
         (!consist.quarry && !consist.journey && reservation?.phase !== 'active')

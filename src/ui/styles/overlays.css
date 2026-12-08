@@ -42,16 +42,6 @@
 }
 .pause-hint button {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 15px;
-  background: var(--white);
-  color: var(--green-800);
-  font-size: var(--fs-md);
-  font-weight: 600;
 }
 @media (max-width: 800px) {
   .pause-hint {
@@ -97,11 +87,4 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
-}
-.day-end-actions .secondary {
-  padding: 7px 14px;
-}
-.day-end-actions .primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

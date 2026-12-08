@@ -62,6 +62,7 @@ function DockHeader(props: Props) {
         <DockRoutes state={state} routes={routes} command={command} />
       )}
       <button
+        className="icon-button compact dock-close"
         data-shortcut="close"
         aria-keyshortcuts="Escape"
         aria-label="Stellwerkleiste schließen"

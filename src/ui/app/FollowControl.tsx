@@ -11,7 +11,7 @@ export function FollowControl({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <button
       type="button"
-      className={`vehicle-follow ${active ? 'active' : ''}`}
+      className={`vehicle-follow icon-button secondary compact ${active ? 'active' : ''}`}
       data-testid="follow-toggle"
       aria-label={label}
       aria-pressed={active}

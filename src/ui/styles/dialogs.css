@@ -245,14 +245,6 @@
   font-size: var(--fs-md);
   white-space: nowrap;
 }
-.hb-binding button {
-  padding: 2px 6px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-xs);
-  background: var(--surface-3);
-  color: var(--green-600);
-  font-size: var(--fs-sm);
-}
 .catalog-content {
   height: 100%;
   display: flex;

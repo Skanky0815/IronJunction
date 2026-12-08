@@ -274,13 +274,3 @@
   margin-top: 5px;
   border-top: 1px solid var(--border-1);
 }
-
-.transfer-actions .transfer-cancel {
-  color: var(--warm-1);
-  background: var(--rust-700);
-  border-color: var(--rust-700);
-}
-.transfer-actions .transfer-cancel:hover {
-  background: var(--rust-800);
-  border-color: var(--rust-800);
-}

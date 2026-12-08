@@ -32,7 +32,7 @@ function NavButton({
   const automatic = automaticBox(state, b);
   return (
     <button
-      className={`${b.id === box.id ? 'selected' : ''} ${automatic ? 'automatic' : ''}`}
+      className={`secondary compact ${b.id === box.id ? 'selected' : ''} ${automatic ? 'automatic' : ''}`}
       aria-label={`${b.id} ${b.name}`}
       title={automaticTitle(state, b)}
       data-automatic={automatic}
@@ -75,7 +75,7 @@ export function BoxTitle({ state, box, focus }: Omit<NavProps, 'select'>) {
         {box.name}
       </h2>
       <button
-        className="box-focus"
+        className="box-focus icon-button secondary compact"
         aria-label={`Zu Stellwerk ${box.id} springen`}
         title="Auf der Karte zum Stellwerk springen"
         onClick={() => focus(interlockingFocusPoint(box))}

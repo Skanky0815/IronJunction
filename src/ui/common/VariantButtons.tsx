@@ -30,7 +30,7 @@ export function VariantButtons(props: Props) {
   const { labels, value, onChange, label = 'Variante', className = '' } = props;
   return (
     <div
-      className={`vehicle-variants ${className}`}
+      className={`vehicle-variants segmented ${className}`}
       role="radiogroup"
       aria-label={label}
       onKeyDown={(event) => navigate(event, props)}

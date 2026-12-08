@@ -40,13 +40,6 @@
 }
 .stop-button {
   margin-top: 11px;
-  color: var(--warm-1);
-  background: var(--rust-700);
-  border-color: var(--rust-700);
-}
-.stop-button:hover {
-  background: var(--rust-800);
-  border-color: var(--rust-800);
 }
 .consist-heading {
   margin-top: 24px;
@@ -136,30 +129,10 @@
 }
 .movement-mode {
   display: flex;
-  gap: 4px;
-  background: var(--surface-4);
-  border-radius: var(--radius-md);
-  padding: 4px;
   margin: 0 0 11px;
 }
 .movement-mode button {
   flex: 1;
-  padding: 10px 6px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--fs-lg);
-  cursor: pointer;
-}
-.movement-mode button.active {
-  background: var(--green-800);
-  color: var(--white);
-}
-.movement-mode button:disabled {
-  cursor: default;
-  opacity: 0.65;
 }
 .depot-service {
   margin: 20px 0;
@@ -212,23 +185,6 @@
   gap: 6px;
   margin-top: 8px;
 }
-.pick-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.pick-toggle.active {
-  background: var(--green-800);
-  color: var(--white);
-}
-
-.shunting-panel button {
-  min-height: 33px;
-  min-width: 33px;
-  padding: 7px;
-  font-size: var(--fs-sm);
-  border-radius: var(--radius-sm);
-}
 
 .transfer-departure > label {
   display: grid;
@@ -275,18 +231,7 @@
   min-width: 0;
 }
 .vehicle-follow {
-  width: 28px;
-  height: 28px;
   flex-shrink: 0;
-  padding: 5px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-sm);
-  color: var(--green-600);
-}
-.vehicle-follow.active {
-  background: var(--green-700);
-  border-color: var(--green-700);
-  color: var(--surface-1);
 }
 
 .vehicle-action-buttons {

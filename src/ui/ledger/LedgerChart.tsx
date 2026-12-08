@@ -127,7 +127,7 @@ function RangeSwitch({
   onRange: (r: ChartRange) => void;
 }) {
   return (
-    <div className="ledger-range" role="group" aria-label="Zeitraum">
+    <div className="ledger-range segmented" role="group" aria-label="Zeitraum">
       {RANGES.map(([id, label]) => (
         <button
           key={id}

@@ -90,10 +90,7 @@
   border-radius: var(--radius-md);
 }
 .zoom-controls button {
-  width: 30px;
-  height: 29px;
   color: var(--green-600);
-  border-radius: var(--radius-xs);
 }
 .zoom-controls > span {
   height: 1px;
@@ -133,9 +130,6 @@
 .map-instruction.highlight {
   background: var(--gold-200);
   border-color: var(--gold-300);
-}
-.map-instruction button {
-  padding: 2px;
 }
 .scale {
   position: absolute;
