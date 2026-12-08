@@ -1,7 +1,7 @@
 import { Camera as Eye, Frustum, MathUtils } from 'three';
 import type { Object3D, Vector3 } from 'three';
 import { RenderContainer } from 'pixi.js';
-import type { WebGLRenderer } from 'pixi.js';
+import type { Container, WebGLRenderer } from 'pixi.js';
 import { view as gpuView } from '../gpu/gpu-model';
 import { pendingReleases } from '../gpu/gpu-release';
 import type { Camera } from '../world-view-camera';
@@ -23,6 +23,7 @@ import { createPass, createThreeRenderer } from './three-renderer';
 import { scanRuns } from './three-runs';
 import type { Runs } from './three-runs';
 import { aimSun, createSun } from './three-sun';
+import { createTrees } from './three-trees';
 
 type Host = Pick<WorldContext, 'app' | 'element' | 'layers'>;
 const SHADOW_LIMIT = 0.002;
@@ -61,7 +62,8 @@ function createStage({ app, element, layers }: Host) {
     three = createThreeRenderer(app),
     shared = sharedUniforms(),
     mapSize = shadowMapSize(pixi.resolution),
-    sun = createSun(mapSize);
+    sun = createSun(mapSize),
+    models = createModels(pixi, shared, app.stage);
   return {
     app,
     element,
@@ -72,7 +74,8 @@ function createStage({ app, element, layers }: Host) {
     shared,
     sun,
     pass: createPass(app, three),
-    models: createModels(pixi, shared, app.stage),
+    models,
+    trees: createTrees(models.texture, shared, models.shadowBounds, sun),
     receivers: createReceivers(),
     eye: fixedEye(),
     hidden: fixedEye(HIDDEN_PROJECTION),
@@ -140,6 +143,7 @@ function plan(stage: Stage, box: ShadowBox | null) {
     live.list = ends.has(order[i]) ? list : null;
     if (live.list) list = nextList(stage);
   }
+  if (box) stage.trees.cast(frame.casters, seen);
   models.instancer.finish();
 }
 
@@ -154,10 +158,10 @@ function aim(stage: Stage, fit: ShadowFit) {
   models.shadowBounds.radius = fit.far;
 }
 
-function castShadows(stage: Stage, fit: ShadowFit) {
+function castShadows(stage: Stage, key: string) {
   const { frame, cache } = stage;
   if (frame.shade <= SHADOW_LIMIT) return cache.forget();
-  frame.reused = !cache.stale(shadowFitKey(fit));
+  frame.reused = !cache.stale(key);
   if (frame.reused) return;
   stage.three.shadowMap.needsUpdate = true;
   stage.pass(frame.casters, stage.hidden);
@@ -174,12 +178,14 @@ function prepare(stage: Stage) {
   scanRuns(stage.app.stage.renderGroup.instructionSet, runs);
   models.refresh();
   const light = loadUniforms(stage),
-    fit = fitCameraShadow(stage.camera!.view, element, light, stage.mapSize);
+    fit = fitCameraShadow(stage.camera!.view, element, light, stage.mapSize),
+    key = shadowFitKey(fit);
   aim(stage, fit);
+  stage.trees.aim(fit, key, gpuView.uniforms.uView as Float32Array);
   frame.texel = fit.texel;
   frame.shade = shadowStrength(light);
   plan(stage, frame.shade > SHADOW_LIMIT ? shadowBox(fit) : null);
-  castShadows(stage, fit);
+  castShadows(stage, key);
 }
 
 function drawStray(stage: Stage, mesh: ModelMesh) {
@@ -210,7 +216,15 @@ function drawGround(stage: Stage) {
   frame.passes++;
 }
 
-function publish({ frame, element, three, models }: Stage) {
+function drawTrees(stage: Stage) {
+  const { frame, trees } = stage;
+  if (!frame.ready) prepare(stage);
+  if (trees.shown.length < 2) return;
+  stage.pass(trees.shown, stage.eye);
+  frame.passes++;
+}
+
+function publish({ frame, element, three, models, trees }: Stage) {
   const { render } = three.info;
   element.dataset.threeStats = JSON.stringify({
     frames: frame.id,
@@ -222,6 +236,7 @@ function publish({ frame, element, three, models }: Stage) {
     shadowReused: frame.reused,
     culled: frame.culled,
     ...models.counts(),
+    ...trees.counts(),
     unreleased: pendingReleases(),
   });
   three.info.reset();
@@ -247,20 +262,26 @@ function accepts(stage: Stage) {
   );
 }
 
-function groundBridge(stage: Stage) {
-  const { world, trackAreas } = stage.layers,
+function bridgeAfter(
+  stage: Stage,
+  layer: Container,
+  label: string,
+  draw: (stage: Stage) => void,
+) {
+  const { world } = stage.layers,
     bridge = new RenderContainer({
       render: () => {
-        if (accepts(stage)) drawGround(stage);
+        if (accepts(stage)) draw(stage);
       },
     });
-  bridge.label = 'three-ground';
-  world.addChildAt(bridge, world.getChildIndex(trackAreas) + 1);
+  bridge.label = label;
+  world.addChildAt(bridge, world.getChildIndex(layer) + 1);
   return bridge;
 }
 
 function release(stage: Stage) {
   stage.models.dispose();
+  stage.trees.dispose();
   stage.receivers.dispose();
   stage.sun.dispose();
   stage.three.dispose();
@@ -273,7 +294,11 @@ function connect(stage: Stage) {
       accepts: () => accepts(stage),
       draw: (mesh) => drawModel(stage, mesh),
     }),
-    bridge = groundBridge(stage),
+    { trackAreas, woodland } = stage.layers,
+    bridges = [
+      bridgeAfter(stage, trackAreas, 'three-ground', drawGround),
+      bridgeAfter(stage, woodland, 'three-trees', drawTrees),
+    ],
     hook = { postrender: () => endFrame(stage) },
     onLost = () => {
       stage.lost = true;
@@ -285,7 +310,7 @@ function connect(stage: Stage) {
     detach();
     app.canvas.removeEventListener('webglcontextlost', onLost);
     pixi.runners.postrender.remove(hook);
-    bridge.destroy();
+    for (const bridge of bridges) bridge.destroy();
   };
 }
 
@@ -294,6 +319,7 @@ export function mountThreeWorld(host: Host) {
     disconnect = connect(stage);
   return {
     receivers: stage.receivers.pending,
+    scenery: stage.trees.pending,
     attach(camera: Camera) {
       stage.camera = camera;
     },

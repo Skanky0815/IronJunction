@@ -143,6 +143,7 @@ export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
     { cache, cached } = createCache();
   return {
     refresh: externals.refresh,
+    texture: externals.of,
     count: () => cache.size,
     of(mesh: ModelMesh, look: ModelLook, batched = false) {
       const used = sources(mesh),

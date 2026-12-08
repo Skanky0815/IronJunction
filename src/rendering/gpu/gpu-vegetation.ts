@@ -3,6 +3,7 @@ import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
 import type { Rectangle, Texture } from 'pixi.js';
 import { view } from './gpu-model';
 import { releaseAfterUpload } from './gpu-release';
+import { CARD_ALPHA } from '../vegetation-orientation';
 
 const vertex = `
 in vec3 aSite;
@@ -31,7 +32,7 @@ uniform sampler2D uTexture;
 uniform vec4 uDay;
 void main() {
   vec4 color = texture(uTexture, vUv);
-  if (color.a < 0.45) discard;
+  if (color.a < ${CARD_ALPHA}) discard;
   finalColor = vec4(color.rgb * uDay.rgb, color.a);
 }`;
 

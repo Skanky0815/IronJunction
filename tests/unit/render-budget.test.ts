@@ -12,7 +12,21 @@ import { WORKER_HOUSE_SITES } from '../../src/rendering/worker-house-sites';
 import {
   SETTLEMENT_FURNITURE,
   SETTLEMENT_HOUSES,
+  SETTLEMENT_TREES,
 } from '../../src/rendering/settlement-layout';
+import { cameraBounds } from '../../src/rendering/camera-bounds';
+import { CANOPY } from '../../src/rendering/three/tree-cards';
+import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
+import { expandForests } from '../../src/rendering/vegetation-forest';
+import {
+  planVegetation,
+  vegetationArea,
+} from '../../src/rendering/vegetation-layout';
+import {
+  CANOPY_STRIDE,
+  canopySites,
+  splitShadowTrees,
+} from '../../src/rendering/vegetation-shadows';
 import {
   trackWireSamples,
   wireRuns,
@@ -232,5 +246,34 @@ describe('Kachelbudget der kartenweiten Modelle', () => {
       );
       expect(largest, `${group}: größte Kachel`).toBeLessThan(0.35);
     }
+  });
+});
+
+const SHADOW_TREE_BUDGET = { trees: 420, templates: 36, canopy: 36000 };
+
+describe('Schattenbudget der Bäume', () => {
+  it('lässt nur Einzelbäume werfen und den Wald als Kronendach', () => {
+    const planned = planVegetation(
+        world.seed,
+        vegetationArea(cameraBounds(world.network)),
+        vegetationExclusions(world.network),
+      ),
+      { single, woodland } = splitShadowTrees(expandForests(planned)),
+      templates = new Set(
+        single.map((tree) => `${tree.kind}:${tree.pose % 4}`),
+      ),
+      canopy = canopySites(planned).length / CANOPY_STRIDE,
+      used = {
+        trees: single.length + SETTLEMENT_TREES.length,
+        templates: templates.size,
+        canopy,
+      };
+    for (const [group, count] of Object.entries(used))
+      expect(count, `${group}: ${count}`).toBeLessThanOrEqual(
+        SHADOW_TREE_BUDGET[group as keyof typeof used],
+      );
+    expect(used.trees).toBeGreaterThan(100);
+    expect(woodland.length / used.trees).toBeGreaterThan(2000);
+    expect(canopy * CANOPY.levels.length * 4).toBeLessThan(450000);
   });
 });

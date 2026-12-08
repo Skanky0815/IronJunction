@@ -1,5 +1,7 @@
 import { registerVegetationSites } from './vegetation-visibility';
-import { vegetationLayer } from './gpu/gpu-vegetation';
+import { siteBuffer, vegetationLayer } from './gpu/gpu-vegetation';
+import { addCanopy, addTreeCards, capturesModels } from './three/model-engine';
+import { canopySites, splitShadowTrees } from './vegetation-shadows';
 import { cameraBounds } from './camera-bounds';
 import { vegetationExclusions } from './vegetation-exclusions';
 import { planVegetation, vegetationArea } from './vegetation-layout';
@@ -25,10 +27,28 @@ export function plantWoodland(ctx: WorldContext) {
     vegetationExclusions(ctx.network),
   );
   const trees = [...expandForests(sites), ...settlementTrees()];
-  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, trees)));
+  const shown = capturesModels() ? handShadowTrees(ctx, trees, sites) : trees;
+  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, shown)));
   registerVegetationSites(ctx.layers.woodland, trees);
   publishWoodland(ctx, sites, started);
   return sites;
+}
+function handShadowTrees(
+  ctx: WorldContext,
+  trees: VegetationSite[],
+  sites: VegetationSite[],
+) {
+  const { single, woodland } = splitShadowTrees(trees);
+  addTreeCards(
+    [...groupSites(ctx, single).values()].map(({ prototype, sites }) => ({
+      source: prototype.texture.source,
+      bounds: prototype.bounds,
+      sites: siteBuffer(sites),
+    })),
+  );
+  addCanopy(canopySites(sites));
+  ctx.element.dataset.shadowTreeCount = String(single.length);
+  return woodland;
 }
 function settlementTrees(): VegetationSite[] {
   return SETTLEMENT_TREES.map((t) => ({

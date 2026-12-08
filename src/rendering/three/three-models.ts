@@ -176,6 +176,7 @@ export function createModels(
     instancer,
     shadowBounds,
     refresh: parts.materials.refresh,
+    texture: parts.materials.texture,
     sync(source: ModelMesh, stamp: number) {
       const live = liveOf(source) ?? adopt(source);
       live.stamp = stamp;

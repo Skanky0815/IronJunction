@@ -1,5 +1,5 @@
 import { Mesh } from 'pixi.js';
-import type { Geometry, Renderer, Shader } from 'pixi.js';
+import type { Geometry, Renderer, Shader, TextureSource } from 'pixi.js';
 
 export type ModelSink = {
   lost: () => boolean;
@@ -12,9 +12,17 @@ export type ShadowReceiver = {
   rows: number;
 };
 
+export type TreeCard = {
+  source: TextureSource;
+  bounds: { x: number; y: number; width: number; height: number };
+  sites: Float32Array;
+};
+export type SceneryShadows = { cards: TreeCard[]; canopy: Float32Array[] };
+
 const sinks = new WeakMap<Renderer, ModelSink>();
 let owner: object | null = null,
-  target: ShadowReceiver[] = [];
+  target: ShadowReceiver[] = [],
+  scenery: SceneryShadows = { cards: [], canopy: [] };
 
 export class ModelMesh extends Mesh<Geometry, Shader> {
   override readonly renderPipeId: string = 'customRender';
@@ -31,10 +39,14 @@ export class ModelMesh extends Mesh<Geometry, Shader> {
 
 export const capturesModels = () => owner !== null;
 
-export function beginModelCapture(receivers: ShadowReceiver[]) {
+export function beginModelCapture(
+  receivers: ShadowReceiver[],
+  shadows: SceneryShadows = { cards: [], canopy: [] },
+) {
   const token = {};
   owner = token;
   target = receivers;
+  scenery = shadows;
   return () => {
     if (owner === token) owner = null;
   };
@@ -53,4 +65,12 @@ export function attachModelSink(renderer: Renderer, sink: ModelSink) {
 
 export function addShadowReceiver(receiver: ShadowReceiver) {
   if (owner) target.push(receiver);
+}
+
+export function addTreeCards(cards: TreeCard[]) {
+  if (owner) scenery.cards.push(...cards);
+}
+
+export function addCanopy(sites: Float32Array) {
+  if (owner && sites.length) scenery.canopy.push(sites);
 }

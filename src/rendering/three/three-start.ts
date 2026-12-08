@@ -38,7 +38,7 @@ export function startThreeModels(ctx: WorldContext) {
     stopModelCapture();
     return NONE;
   }
-  const endCapture = beginModelCapture(world.receivers);
+  const endCapture = beginModelCapture(world.receivers, world.scenery);
   return {
     attach: world.attach,
     dispose() {
