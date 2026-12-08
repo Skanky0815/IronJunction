@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Versionssprung; auto liest ihn aus den Conventional Commits seit dem letzten Tag
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      title:
+        description: Kurzer Titel, erscheint als „X.Y.Z – Titel“ (optional)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Require a green check of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion="$(gh run list --workflow pages.yml --commit "$GITHUB_SHA" --event push \
+            --json conclusion --jq 'map(select(.conclusion != "")) | .[0].conclusion // "missing"')"
+          if [ "$conclusion" != "success" ]; then
+            echo "Die Prüfung für $GITHUB_SHA ist nicht grün ($conclusion). Erst auf eine erfolgreiche Prüfung von main warten." >&2
+            exit 1
+          fi
+      - id: version
+        run: node scripts/release-version.mjs "${{ inputs.bump }}" notes.md
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build for repository subdirectory
+        run: pnpm build --base="/${{ github.event.repository.name }}/"
+        env:
+          VITE_APP_VERSION: ${{ steps.version.outputs.version }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          name="$VERSION${TITLE:+ – $TITLE}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$name" --notes-file notes.md
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -8,7 +8,7 @@ import { Fleet } from './Fleet';
 import { RadioFeature, EconomyFeature } from './Operations';
 import { People } from './People';
 
-import { PlayLink, REPOSITORY } from './links';
+import { APP_VERSION, PlayLink, REPOSITORY } from './links';
 
 function Header() {
   return (
@@ -67,6 +67,11 @@ function Footer() {
         <a href={REPOSITORY}>Quellcode auf GitHub</a>
         <a href="./impressum.html">Impressum</a>
         <a href="./datenschutz.html">Datenschutz</a>
+        {APP_VERSION && (
+          <a href={`${REPOSITORY}/releases/tag/v${APP_VERSION}`}>
+            Version {APP_VERSION}
+          </a>
+        )}
       </nav>
     </footer>
   );

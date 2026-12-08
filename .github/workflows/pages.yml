@@ -1,4 +1,4 @@
-name: Validate and deploy GitHub Pages
+name: Validate
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: validate-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -46,11 +46,6 @@ jobs:
       - run: pnpm test
       - name: Build for repository subdirectory
         run: pnpm build --base="/${{ github.event.repository.name }}/"
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
 
   e2e:
     name: e2e (${{ matrix.shard }}/4)
@@ -88,22 +83,3 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
-
-  deploy:
-    if: >-
-      github.event_name != 'pull_request' && !cancelled() &&
-      needs.validate.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
-    needs: [validate, e2e]
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v6
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v5

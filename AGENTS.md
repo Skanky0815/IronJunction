@@ -40,6 +40,11 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Keine Kommentare in Code, Tests und CSS. Ausnahme: Werkzeug-Direktiven (`eslint-…`, `@ts-…`, `prettier-ignore`). Erklärungen gehören in Commit-Nachrichten und `docs/`.
 - Produktivcode (`src/`): Funktionen höchstens 30 Zeilen, Dateien höchstens 400 Zeilen. Große Module thematisch aufteilen; der ursprüngliche Modulpfad exportiert weiter dieselben Namen. `pnpm lint` prüft das.
 
+## Commits und Releases
+
+- Commit-Titel folgen Conventional Commits, englisch: `feat:` für neue Spielfunktionen und sichtbare Neuerungen, `fix:` für Fehlerbehebungen, `perf:` für Leistung, außerdem `refactor:`, `docs:`, `test:`, `ci:`, `build:`, `chore:`. Optional mit Bereich (`feat(steam): …`). Brechende Änderungen, etwa ein neues Spielstandformat, das alte Stände abweist, mit `!` (`feat!: …`) oder `BREAKING CHANGE:` im Text.
+- Veröffentlicht wird nur über den manuellen Workflow „Release“; er leitet die Version und die Release-Notizen aus diesen Präfixen ab (`scripts/release-version.mjs`). `test:`, `ci:`, `build:`, `chore:` und `style:` erscheinen nicht in den Notizen.
+
 ## Tests
 
 - Simulationslogik und Invarianten (keine Überlappungen, keine Positionssprünge, gültige Übergänge, vollständiger Fahrzeugbestand) in Vitest prüfen (`tests/unit`, `tests/integration`).
