@@ -6,7 +6,11 @@ export type ModelSink = {
   accepts: () => boolean;
   draw: (mesh: ModelMesh) => void;
 };
-export type ShadowReceiver = { position: Float32Array; index: Uint32Array };
+export type ShadowReceiver = {
+  position: Float32Array;
+  columns: number;
+  rows: number;
+};
 
 const sinks = new WeakMap<Renderer, ModelSink>();
 let owner: object | null = null,
@@ -14,6 +18,7 @@ let owner: object | null = null,
 
 export class ModelMesh extends Mesh<Geometry, Shader> {
   override readonly renderPipeId: string = 'customRender';
+  drawn: unknown = null;
 
   render(renderer: Renderer) {
     const sink = sinks.get(renderer);

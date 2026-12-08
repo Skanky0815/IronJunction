@@ -45,7 +45,7 @@ export function createReliefMesh(
 ) {
   const g = grid(weights, heightAt),
     index = indices(g.columns, g.rows);
-  addShadowReceiver({ position: g.position, index });
+  addShadowReceiver(g);
   const geometry = releaseAfterUpload(
     new Geometry({
       attributes: { aPosition: { buffer: g.position, format: 'float32x3' } },

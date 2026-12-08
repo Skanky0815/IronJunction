@@ -12,6 +12,11 @@ import { boundingSphere } from './three-geometry';
 
 const PLANE_LEVEL = -0.03;
 const RELIEF_LIFT = 0.004;
+export const RELIEF_BLOCK = 192;
+
+function release(this: BufferAttribute) {
+  (this as { array: TypedArray | null }).array = null;
+}
 
 function freeze(mesh: Mesh) {
   mesh.updateMatrixWorld(true);
@@ -21,20 +26,82 @@ function freeze(mesh: Mesh) {
   return mesh;
 }
 
-function reliefMesh(relief: ShadowReceiver, material: ShadowMaterial) {
-  const geometry = new BufferGeometry(),
-    position = new BufferAttribute(relief.position, 3),
-    index = new BufferAttribute(relief.index, 1);
-  geometry.setAttribute('position', position);
-  geometry.setIndex(index);
-  geometry.boundingSphere = boundingSphere(relief.position);
-  for (const attribute of [position, index])
-    attribute.onUpload(function (this: BufferAttribute) {
-      (this as { array: TypedArray | null }).array = null;
-    });
-  const mesh = new Mesh(geometry, material);
-  mesh.position.z = RELIEF_LIFT;
-  return freeze(mesh);
+type Block = { left: number; right: number; top: number; bottom: number };
+
+export function reliefBlocks(columns: number, rows: number): Block[] {
+  const blocks: Block[] = [];
+  for (let top = 0; top < rows - 1; top += RELIEF_BLOCK)
+    for (let left = 0; left < columns - 1; left += RELIEF_BLOCK)
+      blocks.push({
+        left,
+        top,
+        right: Math.min(columns - 1, left + RELIEF_BLOCK),
+        bottom: Math.min(rows - 1, top + RELIEF_BLOCK),
+      });
+  return blocks;
+}
+
+export function blockIndex(columns: number, block: Block) {
+  const { left, right, top, bottom } = block,
+    index = new Uint32Array((right - left) * (bottom - top) * 6);
+  let n = 0;
+  for (let j = top; j < bottom; j++)
+    for (let i = left; i < right; i++) {
+      const a = j * columns + i,
+        b = a + columns;
+      index[n++] = a;
+      index[n++] = a + 1;
+      index[n++] = b + 1;
+      index[n++] = a;
+      index[n++] = b + 1;
+      index[n++] = b;
+    }
+  return index;
+}
+
+export function blockSphere(
+  position: ArrayLike<number>,
+  columns: number,
+  { left, right, top, bottom }: Block,
+) {
+  const from = (top * columns + left) * 3,
+    to = (bottom * columns + right) * 3;
+  let low = Infinity,
+    high = -Infinity;
+  for (let j = top; j <= bottom; j++)
+    for (let i = left; i <= right; i++) {
+      const z = position[(j * columns + i) * 3 + 2];
+      if (z < low) low = z;
+      if (z > high) high = z;
+    }
+  return boundingSphere([
+    position[from],
+    position[from + 1],
+    low,
+    position[to],
+    position[to + 1],
+    high,
+  ]);
+}
+
+function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
+  const position = new BufferAttribute(relief.position, 3);
+  position.onUpload(release);
+  return reliefBlocks(relief.columns, relief.rows).map((block) => {
+    const geometry = new BufferGeometry(),
+      index = new BufferAttribute(blockIndex(relief.columns, block), 1);
+    index.onUpload(release);
+    geometry.setAttribute('position', position);
+    geometry.setIndex(index);
+    geometry.boundingSphere = blockSphere(
+      relief.position,
+      relief.columns,
+      block,
+    );
+    const mesh = new Mesh(geometry, material);
+    mesh.position.z = RELIEF_LIFT;
+    return freeze(mesh);
+  });
 }
 
 export function createReceivers() {
@@ -51,7 +118,7 @@ export function createReceivers() {
     pending,
     adopt() {
       for (const relief of pending.splice(0))
-        meshes.push(reliefMesh(relief, material));
+        meshes.push(...reliefMeshes(relief, material));
     },
     cover(x: number, y: number, half: number) {
       plane.matrixWorld.makeScale(half, half, 1);

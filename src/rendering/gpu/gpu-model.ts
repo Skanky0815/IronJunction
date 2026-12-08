@@ -22,6 +22,7 @@ import {
 import type { GpuFace } from './gpu-faces';
 import { modelFragment, modelVertex, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
+import { tileFaces } from './gpu-tiles';
 import { capturesModels, ModelMesh } from '../three/model-engine';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
@@ -115,16 +116,20 @@ type Group = {
   faces: GpuFace[];
   slots: MaterialKind[];
   shader: (glow: boolean) => Shader;
+  split: boolean;
 };
-function addGroup(root: Container, { faces, slots, shader }: Group) {
+function addGroup(root: Container, { faces, slots, shader, split }: Group) {
   for (const layer of meshLayers(faces))
-    root.addChild(
-      layerMesh(
-        geometryOf(layer.faces, slots, layer.glow),
-        shader(layer.glow),
-        layer.write,
-      ),
-    );
+    for (const tile of split && layer.write
+      ? tileFaces(layer.faces)
+      : [layer.faces])
+      root.addChild(
+        layerMesh(
+          geometryOf(tile, slots, layer.glow),
+          shader(layer.glow),
+          layer.write,
+        ),
+      );
 }
 
 export function shaderCache(place: UniformGroup) {
@@ -185,6 +190,7 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
         faces: group,
         slots,
         shader: (glow) => shaderFor(slots, palette, glow, pose),
+        split: !pose && capturesModels(),
       });
   };
   return {
