@@ -175,7 +175,9 @@ export function PassengerSection() {
           Wagen. Der Pwg steht direkt hinter dem Tender; sein erhöhtes
           Dienstabteil zeigt zur Lok. Naht ein D oder S, wartet der Güterzug auf
           einem freien Gleis 3–5 und wird überholt; halte dafür ein Harfengleis
-          frei.
+          frei. Ist Gleis 2 belegt, lässt das automatische Stellwerk S, Dg und
+          Sonderzug auf ein freies Gleis 3–5 einfahren; dort warten sie auf ihre
+          Ausfahrt.
         </li>
         <ExpressGoodsItem />
         <li>

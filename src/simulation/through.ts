@@ -73,7 +73,8 @@ import {
   throughHomeStop,
 } from './through-routes';
 import { itinerary, moveConflict } from './station-conflicts';
-import { decideSiding, overtakeAwaited, overtaker } from './overtaking';
+import { overtakeAwaited, overtaker } from './overtaking';
+import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
 
@@ -211,7 +212,7 @@ function startVisit(run: Run, c: Consist) {
     announce(run, c);
   if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;
   announce(run, c);
-  decideSiding(s, service, t, c);
+  chooseThroughSiding(s, service, t, c);
   const side = entrySide(s.network, service, t.direction);
   const reason = precedenceReason(s, service, side);
   if (reason || !enterTraffic(s, c, side)) {
@@ -247,16 +248,6 @@ function drive(run: Run, c: Consist) {
   closeDoors(run, c);
 }
 
-function mergedEntry(s: GameState, c: Consist) {
-  const own = itinerary(s, c)!;
-  const [first, second, ...rest] = own.moves;
-  const merged = {
-    passes: [...first.passes, ...second.passes],
-    stand: second.stand,
-  };
-  return { ...own, moves: [merged, ...rest], index: 0 };
-}
-
 function runPhase(run: Run): ThroughPhase {
   if (haltsAtPlatform(run.service)) return 'arriving';
   return run.t.siding ? 'entering' : 'passing';
@@ -269,8 +260,9 @@ function startRun(run: Run, c: Consist) {
 
 function approach(run: Run, c: Consist, front: Front) {
   const { s, service, t } = run;
-  decideSiding(s, service, t, c);
-  if (!moveConflict(s, c, mergedEntry(s, c))) return startRun(run, c);
+  chooseThroughSiding(s, service, t, c);
+  if (!moveConflict(s, c, mergedEntry(itinerary(s, c)!)))
+    return startRun(run, c);
   if (at(front, throughHomeStop(s, service, t)))
     return setPhase(run, 'atSignal');
   approachSignal(
@@ -284,7 +276,7 @@ function approach(run: Run, c: Consist, front: Front) {
 
 function waitAtHome(run: Run, c: Consist) {
   const { s, service, t } = run;
-  decideSiding(s, service, t, c);
+  chooseThroughSiding(s, service, t, c);
   drive(run, c);
   const r = s.reservations.find((r) => r.consistId === c.id);
   if (c.target !== null && r?.phase === 'active') setPhase(run, runPhase(run));
@@ -319,9 +311,11 @@ function leaveStation(run: Run, c: Consist, front: Front) {
 
 function enterSiding(run: Run, c: Consist, front: Front) {
   if (!at(front, goal(run))) return drive(run, c);
-  run.t.overtakes++;
+  if (run.t.awaitService) run.t.overtakes++;
   setPhase(run, 'overtaking');
-  c.status = 'Wartet auf Überholung';
+  c.status = run.t.awaitService
+    ? 'Wartet auf Überholung'
+    : 'Wartet auf Ausfahrt';
 }
 
 function awaitOvertake(run: Run, c: Consist) {
