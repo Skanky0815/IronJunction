@@ -1,3 +1,4 @@
+import { announceExpressGoods } from './express-goods';
 import type { GameState, ThroughServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
@@ -39,5 +40,6 @@ export function createGame(): GameState {
   const s = createWorld();
   parkShunterInShed(s);
   startTimetable(s);
+  announceExpressGoods(s);
   return s;
 }

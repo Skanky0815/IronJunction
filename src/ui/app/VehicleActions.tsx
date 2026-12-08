@@ -1,4 +1,5 @@
 import { TransferButton } from '../transfers/TransferButton';
+import { ExpressGoodsButton } from './ExpressGoodsButton';
 import { Square } from 'lucide-react';
 import type { VehicleProps } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
@@ -27,6 +28,7 @@ export function VehicleActions(props: VehicleProps) {
   return props.vehicle.kind === 'locomotive' ? (
     <div className="vehicle-action-buttons">
       <TransferButton {...props} />
+      <ExpressGoodsButton {...props} />
       <StopButton ctx={props.ctx} consist={props.consist} />
     </div>
   ) : null;

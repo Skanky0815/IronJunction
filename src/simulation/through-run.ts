@@ -54,3 +54,17 @@ export function setPhase(run: Run, phase: ThroughPhase) {
   if (phase !== 'scheduled')
     emit(run.s, `${who(run)}: ${throughLabels[phase]}`);
 }
+
+export function cooledDown(t: ThroughTraffic, dt: number) {
+  t.cooldown = Math.max(0, t.cooldown - dt);
+  if (t.cooldown > 1e-7) return false;
+  t.cooldown = 2;
+  return true;
+}
+
+export function at(front: Front, target: { edgeId: string; distance: number }) {
+  return (
+    front.edgeId === target.edgeId &&
+    Math.abs(front.distance - target.distance) < 1
+  );
+}

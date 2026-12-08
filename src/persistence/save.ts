@@ -24,11 +24,12 @@ import { validateEconomy } from './save-economy';
 import { validatePassenger } from './save-passenger';
 import { validateTimetable } from './save-timetable';
 import { validateThrough } from './save-through';
+import { validateExpressGoods } from './save-express-goods';
 import { validateLedger } from './save-ledger';
 import { validateShunting } from './save-shunting';
 import { validateTransfers } from './save-transfers';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 73;
+export const SAVE_VERSION = 74;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -58,6 +59,7 @@ export function validateSave(value: unknown): GameState {
   validateEconomy(ctx);
   validatePassenger(s);
   validateThrough(s);
+  validateExpressGoods(s);
   validateTimetable(s);
   validateLedger(s);
   validatePurchases(s);

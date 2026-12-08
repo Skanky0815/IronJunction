@@ -317,6 +317,13 @@ export type ThroughTraffic = {
   brakemen: string[];
   departAt: number;
 };
+export type ExpressGoods = {
+  vehicleId: string;
+  day: number;
+  phase: 'announced' | 'aboard' | 'detached' | 'returning';
+  detachedVisit: number;
+  missed: boolean;
+};
 export type PreparedRoute = {
   id: string;
   signalId: string;
@@ -360,9 +367,10 @@ export type GameState = {
   rapid?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
+  expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 73;
+  version: 74;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

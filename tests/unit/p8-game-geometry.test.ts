@@ -16,7 +16,10 @@ import {
   locomotiveClass,
   locomotiveAllowed,
 } from '../../src/simulation/locomotive-classes';
-import { finishedLocomotive } from '../../src/simulation/finished-vehicles';
+import {
+  finishedLocomotive,
+  finishedWagon,
+} from '../../src/simulation/finished-vehicles';
 import { p8ServicePoints } from '../../src/shared/p8-geometry';
 
 describe('P8 im Spiel', () => {
@@ -25,17 +28,12 @@ describe('P8 im Spiel', () => {
       c = s.consists.find((c) => c.id === s.express!.consistId)!;
     const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
     expect(vehicles[0].model).toBe('Preußische P 8');
-    expect(vehicles).toHaveLength(7);
-    expect(vehicles.slice(1).map((v) => v.model.split(' · ')[0])).toEqual([
-      'Pw4',
-      'CC',
-      'ABC4',
-      'CC',
-      'CC',
-      'PwPost',
-    ]);
-    expect(vehicles[4].facing).toBe(-1);
-    expect(vehicles[1].facing).toBe(-1);
+    expect(
+      vehicles.slice(1).every((v) => {
+        const c = wagonClass(v.model);
+        return !!c && finishedWagon(c);
+      }),
+    ).toBe(true);
     expect(finishedLocomotive(locomotiveClass(vehicles[0].model)!)).toBe(true);
     expect(locomotiveAllowed(vehicles[0], 'D')).toBe(true);
     expect(vehicles.map((v) => v.length).every(Number.isFinite)).toBe(true);

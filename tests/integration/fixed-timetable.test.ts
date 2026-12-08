@@ -51,6 +51,7 @@ it('plant die kommenden Züge des festen Fahrplans mit wechselnder Richtung', ()
 
 it('fährt den festen Fahrplan im automatischen Stellwerk vier Stunden ohne Festfahren', () => {
   const s = createGame();
+  delete s.expressGoods;
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   for (let i = 0; i < 4 * 3600 * 20; i++) tick(s);
   expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(6);

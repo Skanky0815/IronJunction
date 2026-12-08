@@ -1,4 +1,8 @@
 import type { Consist } from '../shared/types';
+import {
+  expressGoodsAtHalt,
+  expressGoodsDeparture,
+} from './express-goods-halt';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { recordArrival } from './timetable';
 import { serviceLines } from './train-services';
@@ -28,10 +32,12 @@ export function stopAtPlatform(run: Run, c: Consist) {
   openDoors(c);
   setPhase(run, 'boarding');
   c.status = 'Halt am Bahnsteig · Reisende steigen ein und aus';
+  expressGoodsAtHalt(s, t, c);
 }
 
 export function boardingDone(run: Run, c: Consist) {
   if (run.s.time < run.t.departAt) return false;
+  expressGoodsDeparture(run.s, run.t);
   setPhase(run, 'departing');
   c.status = 'Abfahrbereit';
   return true;

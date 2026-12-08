@@ -1,3 +1,4 @@
+import { expressGoodsWagon } from '../simulation/express-goods';
 import { isCharacter } from '../shared/characters';
 import { isVoiceLine } from '../shared/voice-lines';
 import { counterWagons } from '../simulation/passenger-crossings';
@@ -86,6 +87,10 @@ function knownFleet(s: GameState, base: GameState) {
       knownVehicles,
       knownThroughFleet(s, base, service, knownVehicles),
     );
+  }
+  if (s.expressGoods && s.expressGoods.phase !== 'announced') {
+    const v = expressGoodsWagon();
+    knownVehicles[v.id] = v;
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
     if (p?.visit !== null && offerFor(p?.model)) {

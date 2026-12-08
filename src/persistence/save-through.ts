@@ -13,6 +13,7 @@ import { sameWagons } from '../simulation/through-fleet';
 import { OVERTAKING_TRACKS } from '../simulation/through-routes';
 import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
 import { shape } from './save-shape';
+import { expressGoodsTrail } from './save-express-goods';
 
 const throughTemplate = {
   enabled: true,
@@ -93,7 +94,7 @@ function invalidTrain(
       serviceLines[service].category,
     ) ||
     c.vehicleIds[0] !== t.locomotiveId ||
-    !sameWagons(c.vehicleIds.slice(1), service) ||
+    !sameWagons(expressGoodsTrail(s, c.vehicleIds.slice(1)), service) ||
     invalidBrakemen(s, service, t, c)
   );
 }

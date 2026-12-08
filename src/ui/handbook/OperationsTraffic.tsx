@@ -148,6 +148,19 @@ function PassengerTrainItem() {
   );
 }
 
+function ExpressGoodsItem() {
+  return (
+    <li>
+      An manchen Tagen kündigt die Disposition <b>Expressgut</b> an: Der
+      morgendliche D bringt einen Postwagen am Zugschluss, den sein Personal auf
+      Gleis 1 abkuppelt. Stelle ihn zügig zum Güterschuppen und entlade ihn. Zum
+      abendlichen D schiebst du denselben Wagen mit der Rangierlok an den
+      Zugschluss und wählst <b>Dem D beistellen</b>. Verpasst du den Halt, fährt
+      der D ohne ihn; der Wagen wartet auf den nächsten D.
+    </li>
+  );
+}
+
 export function PassengerSection() {
   return (
     <Section title="Personen- und Durchgangsverkehr">
@@ -164,6 +177,7 @@ export function PassengerSection() {
           einem freien Gleis 3–5 und wird überholt; halte dafür ein Harfengleis
           frei.
         </li>
+        <ExpressGoodsItem />
         <li>
           Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet
           der Zug am Ausfahrsignal.

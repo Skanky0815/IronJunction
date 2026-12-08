@@ -7,6 +7,12 @@ import type {
 } from '../shared/types';
 import { emit } from './engine-events';
 import {
+  bringExpressGoods,
+  EXPRESS_GOODS_WAGON,
+  keepExpressGoods,
+} from './express-goods';
+import { expressGoodsArchived } from './express-goods-halt';
+import {
   atHalt,
   boardingDone,
   closeDoors,
@@ -16,6 +22,8 @@ import {
 import {
   consistOf,
   FIRST_RUN,
+  at,
+  cooledDown,
   setPhase,
   THROUGH_CONSISTS,
   throughNames,
@@ -176,12 +184,18 @@ function beginVisit(run: Run, c: Consist) {
   admitted(s, service);
   const before = consistLength(s, c);
   const formation = formThroughTrain(s, service, t);
-  c.vehicleIds = [t.locomotiveId, ...formation.order];
+  c.vehicleIds = [
+    t.locomotiveId,
+    ...formation.order,
+    ...keepExpressGoods(s, c),
+    ...(service === 'express' ? bringExpressGoods(s, t) : []),
+  ];
   c.head += consistLength(s, c) - before;
   t.brakemen = formation.brakemen;
   replenish(s.vehicles[t.locomotiveId]);
   for (const id of c.vehicleIds)
-    s.vehicles[id].destination = throughDestination(s, service, t);
+    if (id !== EXPRESS_GOODS_WAGON)
+      s.vehicles[id].destination = throughDestination(s, service, t);
   t.visit++;
   t.nextDue =
     service === 'special'
@@ -217,13 +231,6 @@ function goal(run: Run) {
       distance: sidingStop(s, t.siding!, t.direction),
     };
   return exitGoal(s, run.service, t.direction);
-}
-
-function at(front: Front, target: { edgeId: string; distance: number }) {
-  return (
-    front.edgeId === target.edgeId &&
-    Math.abs(front.distance - target.distance) < 1
-  );
 }
 
 function drive(run: Run, c: Consist) {
@@ -291,6 +298,7 @@ function finishVisit(run: Run, c: Consist) {
   t.siding = null;
   t.awaitVisit = 0;
   t.awaitService = null;
+  expressGoodsArchived(s, c);
   delete c.train;
   setPhase(run, 'scheduled');
   c.status = 'Außerhalb · nächste Fahrt';
@@ -359,13 +367,6 @@ function recordPassage(run: Run, c: Consist, front: Front) {
     ['passing', 'leaving', 'departing'].includes(t.phase)
   )
     recordDeparture(s, service, c);
-}
-
-function cooledDown(t: ThroughTraffic, dt: number) {
-  t.cooldown = Math.max(0, t.cooldown - dt);
-  if (t.cooldown > 1e-7) return false;
-  t.cooldown = 2;
-  return true;
 }
 
 export function tickThrough(

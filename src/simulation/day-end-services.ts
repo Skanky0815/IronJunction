@@ -1,3 +1,4 @@
+import { announceExpressGoods } from './express-goods';
 import type {
   GameState,
   PassengerTraffic,
@@ -69,5 +70,6 @@ function fixedTimetable(s: GameState) {
 export function restartServices(s: GameState) {
   for (const key of REGULAR_SERVICES) if (s[key]) resetService(s, key);
   if (fixedTimetable(s)) quietly(s, () => startTimetable(s));
+  announceExpressGoods(s);
   if (s.counterPassenger) s.counterPassenger.nextDue = nextCrossingDue(s.time);
 }

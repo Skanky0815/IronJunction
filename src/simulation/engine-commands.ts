@@ -1,3 +1,4 @@
+import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
 import { setShuntPermit } from './shunt-permits';
@@ -167,6 +168,7 @@ function depotHandlers(): Pick<
 }
 function createGlobalHandlers(): GlobalHandlers {
   return {
+    attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
     stationCargo: startStationCargo,
     loadQuarry,
     lockDetectedRoute,

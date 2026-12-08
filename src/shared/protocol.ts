@@ -89,6 +89,7 @@ export type Command =
   | { type: 'reverse'; consistId: string }
   | { type: 'couple'; consistId: string; at?: 'rear' }
   | { type: 'split'; consistId: string; after: number }
+  | { type: 'attachExpressGoods'; consistId: string }
   | { type: 'switch'; switchId: string }
   | { type: 'signal'; signalId: string; enabled: boolean }
   | { type: 'releaseRoute'; routeId: string }
