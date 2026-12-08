@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import type { GameState } from '../../src/shared/types';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createWorld } from '../../src/simulation/world';
+import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
+import { storeState } from '../../src/simulation/economy-state';
+import { planEconomy } from '../../src/simulation/economy';
+import { PARKED_CARGO_DELAY } from '../../src/simulation/parked-cargo';
+import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
+import { validateSave } from '../../src/persistence/save';
+import { scenarios } from '../helpers/scenarios';
+
+const WAGONS = ['wagen-04', 'wagen-05', 'wagen-06'];
+
+function run(s: GameState, seconds: number) {
+  for (let i = 0; i < seconds * 20; i++) tick(s);
+}
+
+const consistOf = (s: GameState, id: string) =>
+  s.consists.find((c) => c.vehicleIds.includes(id))!;
+const phases = (s: GameState, ids = WAGONS) =>
+  s.orders.filter((o) => ids.includes(o.vehicleId)).map((o) => o.phase);
+
+function atSaw(s: GameState, fromEnd = 15) {
+  const c = consistOf(s, 'wagen-04');
+  c.path = [{ edgeId: 'saw', direction: 1 }];
+  c.head = s.network.edges.saw.geometry.length - fromEnd;
+  return c;
+}
+
+function locoAgainst(s: GameState) {
+  const wagons = consistOf(s, 'wagen-06');
+  const loco = consistOf(s, 'lok-01');
+  loco.path = [{ edgeId: 'saw', direction: 1 }];
+  loco.head = wagons.head - consistLength(s, wagons) - COUPLER_GAP;
+  loco.movementMode = 'shunt';
+  applyCommand(s, { type: 'couple', consistId: loco.id });
+  return consistOf(s, 'lok-01');
+}
+
+describe('Abgestellte Wagen an Anschlüssen', () => {
+  it('entlädt erst nach fünf Spielminuten ohne Lok in der Zone', () => {
+    const s = createWorld();
+    atSaw(s);
+    s.paused = true;
+    run(s, 600);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    s.paused = false;
+    run(s, PARKED_CARGO_DELAY - 1);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    run(s, 3);
+    expect(phases(s)).toEqual(['working', 'working', 'working']);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
+    ).toHaveLength(1);
+  });
+
+  it('belädt einen abgestellten Wagen mit passendem Ladeauftrag', () => {
+    const s = cargoReuseWorld();
+    const store = storeState(s, 'saw', 'Schnittholz')!;
+    store.amount += 6;
+    store.produced += 6;
+    planEconomy(s);
+    run(s, 3);
+    const [order] = s.orders.filter((o) => o.vehicleId === 'wagen-04');
+    expect(order).toMatchObject({ operation: 'load', phase: 'pending' });
+    run(s, PARKED_CARGO_DELAY + 2);
+    expect(order.phase).toBe('working');
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
+    ).toHaveLength(1);
+  });
+
+  it('startet nicht, solange eine Lok angekuppelt ist', () => {
+    const s = createWorld();
+    atSaw(s);
+    locoAgainst(s);
+    run(s, PARKED_CARGO_DELAY + 60);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+  });
+
+  it('startet nur Wagen, die vollständig in der Zone stehen', () => {
+    const s = createWorld();
+    atSaw(s, 110);
+    run(s, PARKED_CARGO_DELAY + 2);
+    expect(phases(s)).toEqual(['working', 'pending', 'pending']);
+  });
+
+  it('setzt die Wartezeit beim Ankuppeln vor Ablauf zurück', () => {
+    const s = createWorld();
+    atSaw(s);
+    run(s, 200);
+    const train = locoAgainst(s);
+    applyCommand(s, {
+      type: 'split',
+      consistId: train.id,
+      after: train.vehicleIds.indexOf('lok-01') === 0 ? 1 : 3,
+    });
+    run(s, PARKED_CARGO_DELAY - 10);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    run(s, 12);
+    expect(phases(s)).toEqual(['working', 'working', 'working']);
+  });
+
+  it('wartet bei vollem Lager und beginnt, sobald Platz ist', () => {
+    const s = createWorld();
+    atSaw(s);
+    const store = storeState(s, 'saw', 'Stückgut')!;
+    const free = store.amount;
+    store.amount = 1e9;
+    run(s, PARKED_CARGO_DELAY + 60);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    store.amount = free;
+    run(s, 2);
+    expect(phases(s)).toEqual(['working', 'working', 'working']);
+  });
+
+  it('behält die abgelaufene Wartezeit über Speichern und Laden', () => {
+    const s = createWorld();
+    atSaw(s);
+    run(s, 200);
+    const loaded = validateSave(structuredClone(s));
+    expect(loaded).toEqual(s);
+    run(loaded, PARKED_CARGO_DELAY - 200 + 2);
+    expect(phases(loaded)).toEqual(['working', 'working', 'working']);
+    const again = validateSave(structuredClone(loaded));
+    run(again, 30);
+    expect(
+      again.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
+    ).toHaveLength(1);
+  });
+
+  it('weist eine manipulierte Abstellzeit ab', () => {
+    const s = createWorld();
+    atSaw(s);
+    run(s, 10);
+    const future = structuredClone(s);
+    future.orders.find((o) => o.parkedAt !== undefined)!.parkedAt =
+      s.time + 100;
+    expect(() => validateSave(future)).toThrow('Abstellzeit');
+  });
+
+  it('lässt am Schotterwerk einen allein abgestellten Wagen stehen', () => {
+    const s = scenarios.t3WithOpenWagonsAtGravelWorks();
+    const train = consistOf(s, 'lok-01');
+    const at = train.vehicleIds.indexOf('lok-01');
+    applyCommand(s, {
+      type: 'split',
+      consistId: train.id,
+      after: at === 0 ? 1 : at,
+    });
+    run(s, PARKED_CARGO_DELAY + 60);
+    expect(phases(s, ['wagen-01', 'wagen-02', 'wagen-03'])).toEqual([
+      'pending',
+      'pending',
+      'pending',
+    ]);
+  });
+});

@@ -98,7 +98,11 @@ export function CargoSection() {
         ausblenden lässt sie sich unter „Optionen → Ansicht → Ladezonen“.
         Während der Ladearbeit sind Bewegen und Trennen gesperrt. Ankuppeln
         einer Lok unterbricht die Ladearbeit: Umgeschlagenes bleibt, der Rest
-        bleibt offen. Nach dem Nachdrücken erneut „Ladearbeiten starten“.
+        bleibt offen. Nach dem Nachdrücken erneut „Ladearbeiten starten“. Wagen
+        ohne Lok, die fünf Spielminuten still in ihrer Ladezone am Sägewerk,
+        Güterschuppen oder Bansen stehen, werden automatisch be- oder entladen,
+        sobald Lager und Verladezeit es zulassen. Am Schotterwerk braucht es
+        weiter die Lok.
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand

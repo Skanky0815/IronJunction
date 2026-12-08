@@ -83,6 +83,8 @@ function tryCouple(s: GameState, c: Consist, other: Consist, front: Front) {
   return false;
 }
 function interruptLoading(s: GameState, c: Consist) {
+  for (const o of s.orders)
+    if (c.vehicleIds.includes(o.vehicleId)) delete o.parkedAt;
   const working = s.orders.filter(
     (o) => o.phase === 'working' && c.vehicleIds.includes(o.vehicleId),
   );

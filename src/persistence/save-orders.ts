@@ -44,6 +44,17 @@ function tamperedOrder(v: Vehicle, o: CargoOrder) {
   );
 }
 
+function validateParked(s: GameState, o: CargoOrder) {
+  if (o.parkedAt === undefined) return;
+  if (
+    o.phase !== 'pending' ||
+    !Number.isFinite(o.parkedAt) ||
+    o.parkedAt < 0 ||
+    o.parkedAt > s.time
+  )
+    throw Error('Ungültige Abstellzeit im Wagenauftrag.');
+}
+
 function validateProgress(o: CargoOrder) {
   if (o.phase === 'pending' && !(o.remaining > 0))
     throw Error('Ungültiger Auftragsfortschritt.');
@@ -109,6 +120,7 @@ function validateOrder(s: GameState, o: CargoOrder, ordered: Set<string>) {
   ordered.add(v.id);
   if (tamperedOrder(v, o)) throw Error('Manipulierter Wagenauftrag.');
   validateProgress(o);
+  validateParked(s, o);
   validateLoad(v, o);
   if (v.destination !== orderDestination(o))
     throw Error('Wagenziel widerspricht Auftrag.');

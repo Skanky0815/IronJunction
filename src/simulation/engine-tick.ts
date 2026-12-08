@@ -18,6 +18,7 @@ import { tickPassenger } from './passenger';
 import { tickThrough } from './through';
 import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
+import { tickParkedCargo } from './parked-cargo';
 import { freshUnloads, reportCargo, reportUnloadStart } from './cargo-radio';
 import { tickEconomy } from './economy';
 import { automaticConsist, tickFreight } from './freight';
@@ -174,16 +175,20 @@ function waitsForSignal(s: GameState, c: Consist) {
     signalEnabled(s, c.signalWait.signalId)
   );
 }
-export function tick(s: GameState, dt = FIXED_DT) {
-  if (s.paused) return;
-  s.time += dt;
-  for (const message of tickLineBlocks(s)) emit(s, message, 'success');
+function tickCargoWork(s: GameState, dt: number) {
+  tickParkedCargo(s, dt);
   const fresh = freshUnloads(s);
   reportCargo(s, tickCargo(s, dt));
   reportUnloadStart(
     s,
     fresh.filter((o) => o.remaining < o.duration),
   );
+}
+export function tick(s: GameState, dt = FIXED_DT) {
+  if (s.paused) return;
+  s.time += dt;
+  for (const message of tickLineBlocks(s)) emit(s, message, 'success');
+  tickCargoWork(s, dt);
   for (const c of s.consists) advanceConsist(s, c, dt);
   tickShuntPermits(s);
   if (s.interlockingMode === 'automatic')
