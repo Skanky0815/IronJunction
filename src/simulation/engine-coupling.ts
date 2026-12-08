@@ -1,6 +1,7 @@
 import { preferredCouplingEnd } from './couplers';
 import type { Consist, GameState } from '../shared/types';
 import { cargoBusy } from './cargo';
+import { syncCargoVehicle } from './economy-wagons';
 import { automaticConsist } from './freight';
 import { COUPLER_GAP, consistLength, locate, pathLength } from './track';
 import { emit } from './engine-events';
@@ -33,7 +34,6 @@ function couplingCandidate(
     other === c ||
     !!other.service ||
     !!other.quarry ||
-    cargoBusy(s, other) ||
     (!automatic && automaticConsist(s, other)) ||
     other.speed !== 0 ||
     other.target !== null ||
@@ -82,13 +82,29 @@ function tryCouple(s: GameState, c: Consist, other: Consist, front: Front) {
   }
   return false;
 }
+function interruptLoading(s: GameState, c: Consist) {
+  const working = s.orders.filter(
+    (o) => o.phase === 'working' && c.vehicleIds.includes(o.vehicleId),
+  );
+  for (const o of working) {
+    o.phase = 'pending';
+    syncCargoVehicle(s.vehicles[o.vehicleId], o);
+  }
+  if (!working.length) return;
+  c.status = 'Ladearbeiten unterbrochen';
+  emit(
+    s,
+    `Ladearbeiten an ${working.length} Wagen unterbrochen. Umgeschlagene Mengen bleiben, der Rest bleibt offen.`,
+  );
+}
 function couple(s: GameState, c: Consist, automatic: boolean) {
-  stopped(s, c);
+  stopped(s, c, true);
+  if (c.quarry) throw Error('Ladearbeiten zuerst abschließen.');
   if (!powered(s, c)) throw Error('Zum Kuppeln eine Lokomotive auswählen.');
   const front = locate(s.network, c.path, c.head);
   for (const other of s.consists) {
     if (!couplingCandidate(s, c, other, automatic)) continue;
-    if (tryCouple(s, c, other, front)) return;
+    if (tryCouple(s, c, other, front)) return interruptLoading(s, c);
   }
   throw Error(
     'Kein kuppelbarer Verband vor der Verbandsspitze. Bis an die Wagen heranfahren (Puffer an Puffer).',

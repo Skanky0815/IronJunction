@@ -96,7 +96,9 @@ export function CargoSection() {
         stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten starten“. Am
         Kohlenbansen liegt die Markierung auf der Entladeseite; ein- und
         ausblenden lässt sie sich unter „Optionen → Ansicht → Ladezonen“.
-        Während der Ladearbeit sind Bewegen, Kuppeln und Trennen gesperrt.
+        Während der Ladearbeit sind Bewegen und Trennen gesperrt. Ankuppeln
+        einer Lok unterbricht die Ladearbeit: Umgeschlagenes bleibt, der Rest
+        bleibt offen. Nach dem Nachdrücken erneut „Ladearbeiten starten“.
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand
