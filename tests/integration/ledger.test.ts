@@ -50,16 +50,14 @@ function withoutCoalTransports() {
 }
 
 describe('Kassenbuch', () => {
-  it('starts with the opening balance and books upkeep only for own vehicles while running', () => {
+  it('starts with the opening balance and accrues upkeep only for own vehicles while running', () => {
     const s = createWorld();
     expect(s.ledger.balance).toBe(START_BALANCE);
     const rate = upkeepRate(s);
     expect(rate).toBeGreaterThan(0);
-    s.ledger.upkeepAt = s.time + 60;
-    for (let i = 0; i < 1200; i++) tick(s);
-    const [upkeep] = entries(s, 'Unterhalt');
-    expect(upkeep.amount).toBeCloseTo((-rate * 60) / 86400, 2);
-    expect(s.ledger.balance).toBeCloseTo(START_BALANCE + upkeep.amount, 6);
+    for (let i = 0; i < 20 * 3600 * 3; i++) tick(s);
+    expect(entries(s, 'Unterhalt')).toHaveLength(0);
+    expect(s.ledger.upkeepDue).toBeCloseTo((rate * 3 * 3600) / 86400, 2);
     s.paused = true;
     const due = s.ledger.upkeepDue;
     for (let i = 0; i < 2000; i++) tick(s);
@@ -138,7 +136,6 @@ describe('Kassenbuch', () => {
     expect(freeCapacity(s, 'bw', 'Kohle')).toBeCloseTo(free - 5, 6);
     expect(validateSave(s)).toEqual(s);
     s.time += COAL_DELIVERY_TIME - 1;
-    s.ledger.upkeepAt = s.time + 3600;
     for (let i = 0; i < 40; i++) tick(s);
     expect(stock(s, 'bw', 'Kohle')).toBeGreaterThanOrEqual(before + 5 - 1e-6);
     expect(s.ledger.coalDeliveries).toHaveLength(0);

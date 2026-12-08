@@ -10,7 +10,6 @@ import { wagonClass } from './wagon-classes';
 
 export const OWN_FLEET = 'Rail & Freight';
 export const START_BALANCE = 25000;
-export const UPKEEP_INTERVAL = HOUR;
 export const COAL_DELIVERY_TIME = 2 * HOUR;
 export const COAL_LOTS = [2, 5, 10] as const;
 export const LATE_FACTOR = 0.5;

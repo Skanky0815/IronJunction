@@ -13,7 +13,6 @@ import {
   COAL_LOTS,
   COAL_PRICE,
   START_BALANCE,
-  UPKEEP_INTERVAL,
   ownVehicle,
   roundMark,
 } from './prices';
@@ -29,18 +28,13 @@ function emptyTotals() {
   >;
 }
 
-export function nextUpkeepAt(time: number) {
-  return (Math.floor(time / UPKEEP_INTERVAL) + 1) * UPKEEP_INTERVAL;
-}
-
-export function initialLedger(time: number): Ledger {
+export function initialLedger(): Ledger {
   return {
     balance: START_BALANCE,
     totals: emptyTotals(),
     entries: [],
     nextId: 1,
     upkeepDue: 0,
-    upkeepAt: nextUpkeepAt(time),
     coalDeliveries: [],
     hours: [],
     days: [],
@@ -124,7 +118,6 @@ export function settleUpkeep(s: GameState) {
     `Fahrzeugunterhalt · ${count} eigene Fahrzeuge`,
   );
   l.upkeepDue = 0;
-  l.upkeepAt += UPKEEP_INTERVAL;
 }
 
 function receiveCoal(s: GameState) {
@@ -138,7 +131,6 @@ function receiveCoal(s: GameState) {
 
 export function tickLedger(s: GameState, dt: number) {
   s.ledger.upkeepDue += (upkeepRate(s) * dt) / 86400;
-  if (s.time + 1e-9 >= s.ledger.upkeepAt) settleUpkeep(s);
   receiveCoal(s);
 }
 

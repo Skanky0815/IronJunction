@@ -11,7 +11,7 @@ export function passengerCrossingGameSetup() {
   parkShunter(s);
   configurePassenger(s, false, 1800);
   s.time = 10 * 3600 + 20 * 60;
-  s.ledger = initialLedger(s.time);
+  s.ledger = initialLedger();
   for (const p of [s.passenger!, s.counterPassenger!]) {
     const edgeId = passengerTrack(s, p),
       c = s.consists.find((c) => c.id === p.consistId)!;

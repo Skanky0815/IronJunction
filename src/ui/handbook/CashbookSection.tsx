@@ -20,9 +20,10 @@ function CashbookRules() {
       </li>
       <li>
         Ausgaben: Wasser ({mark(WATER_PRICE)} je m³) und Reparatur beim Start
-        des Lokdienstes, Unterhalt der eigenen Fahrzeuge stündlich nach
-        Betriebszeit. Ein verfehlter Personenhalt kostet{' '}
-        {mark(MISSED_STOP_PENALTY, 0)} Strafe. Pause kostet nichts.
+        des Lokdienstes. Den Unterhalt der eigenen Fahrzeuge bucht das
+        Kassenbuch einmal beim Dienstende als Sammelbetrag, anteilig nach der
+        Zeit, in der die Fahrzeuge dir gehörten. Ein verfehlter Personenhalt
+        kostet {mark(MISSED_STOP_PENALTY, 0)} Strafe. Pause kostet nichts.
       </li>
       <li>
         Kohle: Direktlieferung frei Bw für {mark(COAL_PRICE.delivered, 0)} je t

@@ -10,7 +10,6 @@ import {
   COAL_LOTS,
   INCOME,
   START_BALANCE,
-  UPKEEP_INTERVAL,
 } from '../simulation/prices';
 import { shape } from './save-shape';
 
@@ -20,7 +19,6 @@ const ledgerTemplate = {
   entries: [{ id: 0, time: 0, amount: 0, category: '', text: '' }],
   nextId: 0,
   upkeepDue: 0,
-  upkeepAt: 0,
   coalDeliveries: [{ id: 0, amount: 0, dueAt: 0 }],
   hours: [{ period: 0, income: 0, expenses: 0 }],
   days: [{ period: 0, income: 0, expenses: 0 }],
@@ -87,11 +85,7 @@ function validHistory(s: GameState) {
 
 function validUpkeep(s: GameState) {
   const l = s.ledger;
-  return (
-    l.upkeepDue >= 0 &&
-    l.upkeepAt > s.time &&
-    l.upkeepAt <= s.time + UPKEEP_INTERVAL + 1e-6
-  );
+  return l.upkeepDue >= 0;
 }
 
 export function validateLedger(s: GameState) {

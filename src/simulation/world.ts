@@ -127,7 +127,7 @@ function initialTrainNumbers() {
 
 function operations() {
   return {
-    ledger: initialLedger(START_TIME),
+    ledger: initialLedger(),
     purchases: [],
     workshop: { queue: [] },
     shunting: [],
@@ -140,7 +140,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 74,
+    version: 75,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

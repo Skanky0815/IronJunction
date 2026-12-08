@@ -23,7 +23,6 @@ describe('Einnahmen und Ausgaben je Stunde', () => {
     });
     expect(second.income).toBe(60);
     expect(s.ledger.days.at(-1)).toMatchObject({ income: 78, expenses: 2.4 });
-    s.ledger.upkeepAt = Math.floor(s.time / 3600) * 3600 + 3600;
     expect(validateSave(s)).toEqual(s);
   });
 

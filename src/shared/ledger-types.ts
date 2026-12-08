@@ -28,7 +28,6 @@ export type Ledger = {
   entries: LedgerEntry[];
   nextId: number;
   upkeepDue: number;
-  upkeepAt: number;
   coalDeliveries: CoalDelivery[];
   hours: LedgerPeriod[];
   days: LedgerPeriod[];

@@ -9,7 +9,8 @@ import { validateSave } from '../../src/persistence/save';
 import { occupancy } from '../../src/simulation/track';
 import { tickProduction } from '../../src/simulation/economy-production';
 import { openSeconds } from '../../src/simulation/night-production';
-import { NIGHT_FEE } from '../../src/simulation/prices';
+import { NIGHT_FEE, ownVehicle } from '../../src/simulation/prices';
+import { upkeepRate } from '../../src/simulation/ledger';
 import { nightFee, dayEndBlockers } from '../../src/simulation/day-end';
 import { throughWagonIds } from '../../src/simulation/through-fleet';
 import { specialGap } from '../../src/simulation/special-trains';
@@ -24,6 +25,9 @@ function evening(s = createGame()) {
   s.time = 21 * HOUR;
   return s;
 }
+
+const upkeepEntries = (s: GameState) =>
+  s.ledger.entries.filter((e) => e.text.startsWith('Fahrzeugunterhalt'));
 
 function placedOnce(s: GameState) {
   const placed = s.consists.flatMap((c) => c.vehicleIds);
@@ -127,6 +131,38 @@ describe('Dienstende und nächster Tag', () => {
     expect(openSeconds([[0, 24]], 21 * HOUR, NEXT_MORNING)).toBe(11 * HOUR);
   });
 
+  it('settles the accrued upkeep once at the cut and keeps it over save and load', () => {
+    const s = evening();
+    s.ledger.upkeepDue = 0;
+    const rate = upkeepRate(s);
+    for (let i = 0; i < 20 * HOUR; i++) tick(s);
+    s.paused = true;
+    for (let i = 0; i < 20 * 60; i++) tick(s);
+    const due = s.ledger.upkeepDue;
+    expect(due).toBeCloseTo(rate / 24, 2);
+    expect(upkeepEntries(s)).toHaveLength(0);
+    expect(dayEndBlockers(s)).toEqual([]);
+    const loaded = validateSave(s);
+    loaded.paused = false;
+    applyCommand(loaded, { type: 'endDay' });
+    const [upkeep, ...more] = upkeepEntries(loaded);
+    expect(more).toHaveLength(0);
+    expect(upkeep.amount).toBeCloseTo(-due, 2);
+    expect(loaded.ledger.upkeepDue).toBe(0);
+    applyCommand(loaded, { type: 'endDay' });
+    expect(upkeepEntries(loaded)).toHaveLength(1);
+  });
+
+  it('charges a vehicle bought in the afternoon only for its own hours', () => {
+    const s = createGame();
+    const before = upkeepRate(s);
+    s.vehicles['bought'] = { ...Object.values(s.vehicles).find(ownVehicle)! };
+    s.vehicles['bought'].id = 'bought';
+    const added = upkeepRate(s) - before;
+    for (let i = 0; i < 20 * HOUR; i++) tick(s);
+    expect(s.ledger.upkeepDue).toBeCloseTo(((before + added) * HOUR) / DAY, 2);
+  });
+
   it('books one night fee per own locomotive', () => {
     const s = evening();
     s.ledger.upkeepDue = 0;
@@ -140,7 +176,7 @@ describe('Dienstende und nächster Tag', () => {
     expect(night).toHaveLength(1);
     expect(night[0].amount).toBe(-fee.count * NIGHT_FEE);
     expect(s.ledger.balance).toBe(balance - fee.count * NIGHT_FEE);
-    expect(s.ledger.upkeepAt).toBe(NEXT_MORNING + HOUR);
+    expect(s.ledger.upkeepDue).toBe(0);
   });
 
   it('varies the Dg order and the special train timing with the day', () => {

@@ -35,7 +35,7 @@ it.each([36900, 58500])(
     const s = createGame();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     s.time = due;
-    s.ledger = initialLedger(due);
+    s.ledger = initialLedger();
     s.passenger!.nextDue = due;
     s.counterPassenger!.nextDue = due;
     for (const id of ['express', 'rapid', 'goods', 'special'] as const)

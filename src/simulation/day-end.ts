@@ -1,6 +1,6 @@
 import type { GameState } from '../shared/types';
 import { emit } from './engine-events';
-import { book, nextUpkeepAt, settleUpkeep } from './ledger';
+import { book, settleUpkeep } from './ledger';
 import { NIGHT_FEE, ownVehicle } from './prices';
 import { freightWho } from './freight-phases';
 import { trainLabel } from './train-numbers';
@@ -62,7 +62,6 @@ function closeBooks(s: GameState) {
 
 function openBooks(s: GameState) {
   s.ledger.upkeepDue = 0;
-  s.ledger.upkeepAt = nextUpkeepAt(s.time);
   s.trainNumbers = {
     day: dayOf(s.time),
     passenger: 0,
