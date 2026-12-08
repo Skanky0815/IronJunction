@@ -13,6 +13,9 @@ type Stats = {
   groups: number;
   instances: number;
   geometries: number;
+  treeGroups: number;
+  treeCards: number;
+  canopies: number;
 };
 type Difference = { mean: number; darker: number; brighter: number };
 
@@ -23,8 +26,8 @@ async function stats(page: Page) {
   return raw ? (JSON.parse(raw) as Stats) : null;
 }
 
-async function open(page: Page, query: string) {
-  await page.goto(`/spiel.html?kulisse=aus&${query}`);
+async function open(page: Page, query: string, scenery = false) {
+  await page.goto(`/spiel.html?${scenery ? '' : 'kulisse=aus&'}${query}`);
   await ready(page);
 }
 
@@ -189,6 +192,22 @@ for (const [mode, engine] of [
     expect((await poses()).rebuilds).toBeLessThanOrEqual(12);
     expect(errors).toEqual([]);
   });
+
+test('casts tree and canopy shadows in the full scene and keeps them', async ({
+  page,
+}) => {
+  test.slow();
+  await open(page, 'uhrzeit=10&schatten=an', true);
+  const still = await settled(page);
+  expect(still.treeCards).toBeGreaterThan(10);
+  expect(still.treeGroups).toBeGreaterThan(0);
+  expect(still.treeGroups).toBeLessThanOrEqual(36);
+  expect(still.canopies).toBeGreaterThan(100);
+  await expect(map(page)).toHaveAttribute(
+    'data-shadow-tree-count',
+    /^[1-9]\d\d$/,
+  );
+});
 
 test('casts no shadows after sunset', async ({ page }) => {
   await open(page, 'uhrzeit=2&schatten=an');
