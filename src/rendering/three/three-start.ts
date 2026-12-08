@@ -1,0 +1,40 @@
+import { timed } from '../build-profile';
+import type { Camera } from '../world-view-camera';
+import type { WorldContext } from '../world-view-types';
+import { beginModelCapture } from './model-engine';
+import { shadowsEnabled } from './shadow-option';
+
+type ThreeWorld = typeof import('./three-world');
+let loaded: ThreeWorld | null = null;
+
+const NONE = {
+  attach: (camera: Camera) => void camera,
+  dispose: () => {},
+};
+
+export async function loadThreeModels() {
+  if (shadowsEnabled()) loaded ??= await import('./three-world');
+}
+
+function mount(ctx: WorldContext) {
+  if (!loaded || !shadowsEnabled()) return null;
+  try {
+    return timed('threeSetup', () => loaded!.mountThreeWorld(ctx));
+  } catch (error) {
+    console.warn('Three.js model rendering unavailable', error);
+    return null;
+  }
+}
+
+export function startThreeModels(ctx: WorldContext) {
+  const world = mount(ctx);
+  if (!world) return NONE;
+  const endCapture = beginModelCapture(world.receivers);
+  return {
+    attach: world.attach,
+    dispose() {
+      endCapture();
+      world.dispose();
+    },
+  };
+}

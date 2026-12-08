@@ -82,7 +82,7 @@ function useWorldScene(props: WorldViewProps) {
   };
   useMountedWorld(
     { host, current, plates, setLoading, setRenderError },
-    layoutKey(props.state.network),
+    `${layoutKey(props.state.network)}/${props.shadows !== false}`,
   );
   return {
     host,

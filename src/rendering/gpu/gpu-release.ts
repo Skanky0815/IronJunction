@@ -63,3 +63,13 @@ function releaseIndices(geometry: Geometry) {
     buffer.data.BYTES_PER_ELEMENT === 2 ? EMPTY_16 : EMPTY_32,
   );
 }
+
+export const releasable = (geometry: Geometry) => pending.has(geometry);
+
+export function releaseNow(geometry: Geometry) {
+  if (!pending.has(geometry)) return;
+  void geometry.bounds;
+  vertexBuffers(geometry).forEach(dropData);
+  releaseIndices(geometry);
+  pending.delete(geometry);
+}

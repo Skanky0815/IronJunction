@@ -21,11 +21,7 @@ import {
 import type { GpuFace } from './gpu-faces';
 import { modelFragment, modelVertex, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
-import {
-  captureArrays,
-  captureMesh,
-  threeEngine,
-} from '../three-spike/registry';
+import { capturesModels, ModelMesh } from '../three/model-engine';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
 export const view = new UniformGroup({
@@ -71,28 +67,22 @@ export function geometryOf(
   faces: GpuFace[],
   slots: MaterialKind[],
   glow = false,
-  palette: MaterialPalette = {},
 ) {
   const b = modelArrays(faces, slots, glow);
-  const geometry = new Geometry({
-    attributes: {
-      aPosition: { buffer: b.position, format: 'float32x3' },
-      aNormal: { buffer: b.normal, format: 'snorm8x4' },
-      aColor: { buffer: b.color, format: 'unorm8x4' },
-      aUv: { buffer: b.uv, format: 'float32x2' },
-      aMaterial: { buffer: b.material, format: 'float32x4' },
-      aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
-      ...(glow && { aGlow: { buffer: b.glow, format: 'float32x4' } }),
-    },
-    indexBuffer: b.index,
-  });
-  if (!threeEngine) return releaseAfterUpload(geometry);
-  captureArrays(
-    geometry,
-    b,
-    slots.map((kind) => palette[kind] ?? undefined),
+  return releaseAfterUpload(
+    new Geometry({
+      attributes: {
+        aPosition: { buffer: b.position, format: 'float32x3' },
+        aNormal: { buffer: b.normal, format: 'snorm8x4' },
+        aColor: { buffer: b.color, format: 'unorm8x4' },
+        aUv: { buffer: b.uv, format: 'float32x2' },
+        aMaterial: { buffer: b.material, format: 'float32x4' },
+        aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
+        ...(glow && { aGlow: { buffer: b.glow, format: 'float32x4' } }),
+      },
+      indexBuffer: b.index,
+    }),
   );
-  return geometry;
 }
 
 function textures(slots: MaterialKind[], materials: MaterialPalette) {
@@ -112,23 +102,23 @@ function depthState(write: boolean) {
 }
 
 export function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
-  const mesh = new Mesh({ geometry, shader });
+  const mesh = capturesModels()
+    ? new ModelMesh({ geometry, shader })
+    : new Mesh({ geometry, shader });
   mesh.state = depthState(write);
-  if (threeEngine) captureMesh(mesh, write);
   return mesh;
 }
 
 type Group = {
-  palette: MaterialPalette;
   faces: GpuFace[];
   slots: MaterialKind[];
   shader: (glow: boolean) => Shader;
 };
-function addGroup(root: Container, { faces, slots, shader, palette }: Group) {
+function addGroup(root: Container, { faces, slots, shader }: Group) {
   for (const layer of meshLayers(faces))
     root.addChild(
       layerMesh(
-        geometryOf(layer.faces, slots, layer.glow, palette),
+        geometryOf(layer.faces, slots, layer.glow),
         shader(layer.glow),
         layer.write,
       ),
@@ -170,7 +160,6 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
       palette,
     ))
       addGroup(root, {
-        palette,
         faces: group,
         slots,
         shader: (glow) => shaderFor(slots, palette, glow),

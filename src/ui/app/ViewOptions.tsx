@@ -113,9 +113,27 @@ function OptionsSection({
   );
 }
 
+function GraphicsSection({ ctx }: { ctx: AppCtx }) {
+  const v = ctx.ui.view;
+  return (
+    <OptionsSection title="Grafik">
+      <div className="view-options-toggles">
+        <ViewToggle
+          label="Schatten anzeigen"
+          text="Schatten"
+          checked={v.shadows}
+          title="Sonnenschatten von Gebäuden, Fahrzeugen und Anlagen. Ausschalten entlastet schwächere Geräte; die Karte wird dabei neu aufgebaut."
+          onToggle={() => v.setShadows(!v.shadows)}
+        />
+      </div>
+    </OptionsSection>
+  );
+}
+
 function DisplaySections({ ctx }: { ctx: AppCtx }) {
   return (
     <>
+      <GraphicsSection ctx={ctx} />
       <OptionsSection title="Karte">
         <AidsToggle ctx={ctx} />
         <div className="view-options-toggles">

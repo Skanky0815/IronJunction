@@ -1,6 +1,10 @@
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useRef, useState } from 'react';
+import {
+  setShadowsEnabled,
+  shadowsEnabled,
+} from '../../rendering/three/shadow-option';
 import { handbookOnStart } from './handbook-start';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
@@ -16,6 +20,17 @@ export type MapPicker = {
 } | null;
 export type TrafficTab = 'freight' | 'passenger' | 'through';
 export type OrdersTab = 'transports' | 'wagons';
+
+function useShadows() {
+  const [shadows, setShadows] = useState(shadowsEnabled);
+  return {
+    shadows,
+    setShadows: (enabled: boolean) => {
+      setShadowsEnabled(enabled);
+      setShadows(enabled);
+    },
+  };
+}
 
 function useViewOptions() {
   const [showRoutes, setShowRoutes] = useState(true),
@@ -163,7 +178,11 @@ function useDialogs() {
 }
 
 export function useAppUi() {
-  const view = { ...useViewOptions(), ...useVoiceOption() },
+  const view = {
+      ...useViewOptions(),
+      ...useVoiceOption(),
+      ...useShadows(),
+    },
     hover = useHover(),
     nav = useNavigation(),
     panels = usePanels();
