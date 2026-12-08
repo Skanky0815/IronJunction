@@ -258,11 +258,13 @@
   padding: 3px;
   font-size: var(--fs-base);
 }
+.interlocking-strip .lever-bank > div,
 .interlocking-strip .signal-lever-bank > div {
   height: 100%;
   display: flex;
   flex-direction: column;
 }
+.interlocking-strip .lever-bank > div > .mechanical-lever,
 .interlocking-strip .signal-lever-bank .mechanical-lever {
   flex: 1 1 auto;
   height: auto;

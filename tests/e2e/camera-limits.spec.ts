@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { openTestLevel, point, steadyCamera } from './helpers';
 import { level } from '../../src/test-levels/levels/g81-gerade';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
+import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
 import {
   level as testgleis,
   testgleisState,
@@ -64,15 +65,16 @@ test('the flattest tilt and the closest zoom keep vehicles selectable from both 
   expect(errors).toEqual([]);
 });
 
-test('the flattest tilt still opens switches at their real node', async ({
+test('the flattest tilt still opens the interlocking at its building', async ({
   page,
 }) => {
   await openTestLevel(page, testgleis.id);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   expect(await tiltToLimit(page)).toBe(20);
-  const node = testgleisState().network.nodes.weiche.point;
-  await point(page, node.x, node.y);
+  const box = testgleisState().network.interlockings[0];
+  const p = interlockingFocusPoint(box);
+  await point(page, p.x, p.y);
   await expect(
-    page.getByRole('heading', { name: 'Weiche W1', exact: true }),
+    page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();
 });

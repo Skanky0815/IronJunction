@@ -90,7 +90,7 @@ function LeverStrip(props: Props) {
   return (
     <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
       {switches.length > 0 && (
-        <PointsLeverBank {...{ state, command, onHover, switches }} />
+        <PointsLeverBank {...{ state, command, onHover, select, switches }} />
       )}
       <section className="signals-unit">
         <SignalLeverBank

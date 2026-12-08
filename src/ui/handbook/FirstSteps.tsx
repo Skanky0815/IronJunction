@@ -6,8 +6,8 @@ function StartList() {
       <li>
         „Jetzt spielen“ öffnet den pausierten Bahnhof. Oben rechts setzt du die
         Simulation fort. Wähle die T 3 auf der Karte oder mit N aus: Im
-        Inspektor siehst du Zustand und Fahrauftrag. Fahrzeuge, Signale, Weichen
-        und Stellwerke wählst du direkt auf der Karte aus.
+        Inspektor siehst du Zustand und Fahrauftrag. Signale und Weichen
+        bedienst du im Stellwerk, Handweichen direkt am Hebel.
       </li>
       <li>
         <b>Stellwerke</b> öffnet die Hebelbank: Weichen stellen, Fahrstraße

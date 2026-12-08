@@ -2,7 +2,7 @@ import { signalPose } from '../../src/rendering/signal-placement';
 import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { mapXY, openTestLevel, syncView } from './helpers';
+import { mapXY, openSignal, openTestLevel, syncView } from './helpers';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 const yawOf = (id: string) => {
@@ -39,7 +39,7 @@ test('approved main signals share the lab with both directions and the delayed t
     page.getByRole('button', { name: 'Abspielen', exact: true }),
   ).toBeVisible();
 });
-test('one- and two-arm main signals are drawn, clickable at their projected head and settle at halt', async ({
+test('one- and two-arm main signals are drawn, not selectable on the map, open from the interlocking and settle at halt', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -62,12 +62,15 @@ test('one- and two-arm main signals are drawn, clickable at their projected head
     await focus(page, p);
 
     await page.mouse.click(...(await mapXY(page, p.x, p.y)));
+    await expect(page.locator('.inspector')).toHaveCount(0);
+    await openSignal(page, id);
     await expect(
       page.getByRole('heading', {
         name: 'Formhauptsignal ' + id,
         exact: true,
       }),
     ).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('main-signal-art')).toHaveAttribute(
       'data-arms',
       id === 'A' ? '2' : '1',

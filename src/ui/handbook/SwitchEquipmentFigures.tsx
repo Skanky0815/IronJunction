@@ -19,11 +19,10 @@ export function SwitchEquipmentFigures() {
         Die Dreiwegweiche im Bw hat zwei Handhebel: W10 stellt links ins
         Schuppengleis 1, W14 rechts ins Kohlegleis; liegen beide gerade, geht es
         ins Schuppengleis 2. Klicke direkt auf den Handhebel oder das
-        Gegengewicht auf der Karte, um eine Hälfte umzustellen. Alternativ
-        wählst du die Weiche und nutzt „Weiche umstellen“ im Inspektor.
-        Gegengewicht und Laterne bewegen sich gemeinsam. Belegung und
-        Fahrstraßensperren gelten auch für die Handweiche; beim Überfahren des
-        Hebels mit der Maus wird ein Sperrgrund angezeigt.
+        Gegengewicht auf der Karte, um eine Hälfte umzustellen. Gegengewicht und
+        Laterne bewegen sich gemeinsam. Belegung und Fahrstraßensperren gelten
+        auch für die Handweiche; beim Überfahren des Hebels mit der Maus wird
+        ein Sperrgrund angezeigt.
       </p>
     </>
   );

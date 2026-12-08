@@ -1,5 +1,4 @@
 import { setViewAngle } from '../../src/rendering/modular/assembly';
-import { createWorld } from '../../src/simulation/world';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -167,26 +166,51 @@ export async function dispatch(page: Page, x: number, y: number) {
   if (await resume.isVisible()) await resume.click();
 }
 
+export async function openSwitch(page: Page, id: string) {
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const details = page.getByRole('button', {
+    name: `Weiche ${id}`,
+    exact: true,
+  });
+  const boxes = page
+    .getByRole('navigation', { name: 'Örtliche Stellwerke' })
+    .getByRole('button');
+  for (
+    let i = 0;
+    !(await details.isVisible()) && i < (await boxes.count());
+    i++
+  )
+    await boxes.nth(i).click();
+  await details.click();
+  await expect(
+    page.getByRole('heading', { name: `Weiche ${id}`, exact: true }),
+  ).toBeVisible();
+}
+
 export async function openSwitchW01(page: Page) {
-  const { network } = createWorld();
-  const w01 = network.switches.find((s) => s.id === 'W01')!;
-  const node = network.nodes[w01.nodeId].point;
-  await point(page, node.x, node.y);
-  await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
+  await openSwitch(page, 'W01');
+}
+
+export async function openSignal(page: Page, id: string) {
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const lever = page.getByRole('button', {
+    name: `Signalhebel ${id} umlegen`,
+    exact: true,
+  });
+  const boxes = page
+    .getByRole('navigation', { name: 'Örtliche Stellwerke' })
+    .getByRole('button');
+  for (let i = 0; !(await lever.isVisible()) && i < (await boxes.count()); i++)
+    await boxes.nth(i).click();
+  await page
+    .locator('.signal-lever-bank > div')
+    .filter({ has: lever })
+    .locator('.signal-details')
+    .click();
 }
 
 export async function openSignalA(page: Page) {
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
-  await page
-    .locator('.signal-lever-bank > div')
-    .filter({
-      has: page.getByRole('button', {
-        name: 'Signalhebel A umlegen',
-        exact: true,
-      }),
-    })
-    .locator('.signal-details')
-    .click();
+  await openSignal(page, 'A');
 }
 
 export async function selectVehicle(

@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { pickSelection } from '../../src/rendering/world-view-pick';
+import { signalHeadPoint } from '../../src/rendering/signals';
+import { switchLanternHead } from '../../src/rendering/switch-lantern-placement';
 import {
   containsInterlockingBuilding,
   interlockingBuildingBounds,
@@ -64,5 +66,23 @@ it('spaces nearby track labels without shifting labels in unrelated station area
     }
     for (const id of ['bwLead', 'shed', 'coal'])
       expect(trackNameplates.some((p) => p.id === id)).toBe(true);
+  }
+});
+
+it('never selects signals or switches on the map', () => {
+  const state = createWorld();
+  for (const scale of [1, 4, 16]) {
+    for (const signal of state.network.signals)
+      expect(
+        pickSelection(state, signalHeadPoint(state.network, signal), scale)
+          ?.kind,
+      ).not.toBe('signal');
+    for (const sw of state.network.switches) {
+      const p = state.network.nodes[sw.nodeId].point;
+      expect(pickSelection(state, p, scale)?.kind).not.toBe('switch');
+      expect(
+        pickSelection(state, switchLanternHead(state.network, sw), scale)?.kind,
+      ).not.toBe('switch');
+    }
   }
 });

@@ -8,6 +8,7 @@ type LeverProps = {
   state: GameState;
   command: (command: Command) => void;
   onHover: (selection: Selection) => void;
+  select: (selection: Selection) => void;
 };
 
 function leverStateText(reason: string | null | undefined, reversed: boolean) {
@@ -16,16 +17,12 @@ function leverStateText(reason: string | null | undefined, reversed: boolean) {
 }
 
 function PointsLever(props: LeverProps & { sw: Switch }) {
-  const { state, command, onHover, sw } = props;
+  const { state, command, sw } = props;
   const reversed = sw.active === sw.branches[1],
     reason = switchLockReason(state, sw.id);
   const side = state.network.turnouts.find((t) => t.switchId === sw.id)!.side;
   return (
     <button
-      {...hoverHandlers(
-        () => onHover({ kind: 'switch', id: sw.id }),
-        () => onHover(null),
-      )}
       className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
       disabled={!!reason}
       title={reason ? `Gesperrt: ${reason}` : `${sw.id} umlegen`}
@@ -44,6 +41,26 @@ function PointsLever(props: LeverProps & { sw: Switch }) {
   );
 }
 
+function PointsLeverSlot(props: LeverProps & { sw: Switch }) {
+  const { onHover, select, sw } = props;
+  return (
+    <div
+      {...hoverHandlers(
+        () => onHover({ kind: 'switch', id: sw.id }),
+        () => onHover(null),
+      )}
+    >
+      <PointsLever {...props} />
+      <button
+        className="signal-details"
+        onClick={() => select({ kind: 'switch', id: sw.id })}
+      >
+        Weiche {sw.id}
+      </button>
+    </div>
+  );
+}
+
 export function PointsLeverBank({
   switches,
   ...props
@@ -52,7 +69,7 @@ export function PointsLeverBank({
     <section className="points-unit">
       <div className="lever-bank">
         {switches.map((sw) => (
-          <PointsLever key={sw.id} {...props} sw={sw} />
+          <PointsLeverSlot key={sw.id} {...props} sw={sw} />
         ))}
       </div>
     </section>

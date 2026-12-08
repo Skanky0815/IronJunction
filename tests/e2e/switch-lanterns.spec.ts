@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { openTestLevel, point } from './helpers';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import { openSwitch, openTestLevel } from './helpers';
+import { level } from '../../src/test-levels/levels/testgleis';
 
 test('switch lantern catalogue supports both hands and the quarter-turn preview', async ({
   page,
@@ -36,11 +36,7 @@ test('map lanterns follow real switch commands in both positions', async ({
 }) => {
   await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  const node = testgleisState().network.nodes.weiche.point;
-  await point(page, node.x, node.y);
-  await expect(
-    page.getByRole('heading', { name: 'Weiche W1', exact: true }),
-  ).toBeVisible();
+  await openSwitch(page, 'W1');
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W1:straight:settled/,

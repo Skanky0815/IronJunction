@@ -4,7 +4,6 @@ import {
   clickAtPointer,
   mapXY,
   openTestLevel,
-  point,
   steadyCamera,
   syncView,
 } from './helpers';
@@ -35,28 +34,20 @@ test('the test track opens its own interlocking and throws the turnout by lever'
   expect(errors).toEqual([]);
 });
 
-test('the hand switch is operated directly at the track', async ({ page }) => {
+test('the hand switch is thrown at the track without opening an inspector', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTestLevel(page, 'testgleis');
   const map = page.getByTestId('world-map');
   const network = testgleisState().network;
-  const node = network.nodes.hand.point;
-  await point(page, node.x, node.y);
-  await expect(
-    page.getByRole('heading', { name: 'Weiche W2', exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('.type-pill')).toContainText('HANDWEICHE');
-  await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
-    .click();
-  await expect(page.locator('.switch-diagram')).toContainText(
-    'Testgleis · Gleis 3',
-  );
   const sw = network.switches.find((s) => s.id === 'W2')!;
-  const p = switchLanternPlacement(network, { ...sw, active: 'gleis3' });
-  await page
-    .getByRole('button', { name: 'Weiche im Detail', exact: true })
-    .click();
+  const lantern = async () =>
+    /W2:(\w+):settled/.exec(
+      (await map.getAttribute('data-switch-lanterns')) ?? '',
+    )?.[1];
+  const before = await lantern();
+  const p = switchLanternPlacement(network, sw);
   await zoomHandLever(page, p.ground);
   await steadyCamera(page);
   await syncView(page);
@@ -67,13 +58,11 @@ test('the hand switch is operated directly at the track', async ({ page }) => {
     p.handSide,
   ).weight;
   await clickAtPointer(page, p.ground.x + weight.x, p.ground.y + weight.y);
-  await expect(map).toHaveAttribute(
-    'data-switch-lanterns',
-    /W2:straight:settled/,
-  );
-  await expect(page.locator('.switch-diagram')).toContainText(
-    'Testgleis · Gleis 1 Ost',
-  );
+  await expect.poll(lantern).not.toBe(before);
+  await expect(page.locator('.inspector')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Weiche W2', exact: true }),
+  ).toHaveCount(0);
 });
 
 async function zoomHandLever(page: Page, target: { x: number; y: number }) {

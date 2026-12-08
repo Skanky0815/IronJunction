@@ -34,7 +34,6 @@ export function hitHandSwitch(ctx: WorldContext, p: Point, scale: number) {
 export function clickHandSwitch(ctx: WorldContext, p: Point, scale: number) {
   const sw = hitHandSwitch(ctx, p, scale);
   if (!sw) return false;
-  ctx.props.current.onSelect({ kind: 'switch', id: sw.id });
   ctx.props.current.onCommand({ type: 'switch', switchId: sw.id });
   return true;
 }
@@ -54,6 +53,6 @@ export function hoverHandSwitch(
   ctx.app.canvas.title = reason
     ? `${sw.id} · ${reason}`
     : `${sw.id} · Handhebel umlegen`;
-  ctx.app.canvas.style.cursor = 'pointer';
+  ctx.app.canvas.style.cursor = reason ? 'not-allowed' : 'pointer';
   return true;
 }
