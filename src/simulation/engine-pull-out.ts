@@ -6,7 +6,7 @@ import { pullOutZones } from './pull-out-zones';
 import { clearBeyondSignal } from './station-stops';
 import { consistLength } from './track';
 import { permitted } from './stop-markers';
-import { driverCall, radio } from './radio';
+import { driverCall, radio, voiced } from './radio';
 
 export function startPullOut(
   s: GameState,
@@ -45,7 +45,10 @@ function request(s: GameState, c: Consist) {
   c.status = `Wartet an ${name} auf Freigabe`;
   radio(
     s,
-    driverCall(s, c),
+    voiced(driverCall(s, c), 'pull-out-permit', {
+      signal: pull.signalId,
+      marker: name,
+    }),
     `Zum Ausziehen hinter ${pull.signalId}: Erbitte Freigabe über ${name}.`,
   );
 }

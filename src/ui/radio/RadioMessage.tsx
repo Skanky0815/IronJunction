@@ -2,6 +2,7 @@ import type { DomainEvent } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import { clock } from '../app/derive';
 import { RadioAvatar } from './RadioAvatar';
+import { dialectOf } from './voice-option';
 import { avatarOf, jumpsFor, senderOf, spokenText } from './radio-view';
 
 export function RadioJumps({
@@ -42,7 +43,9 @@ export function RadioMessage({
           {count > 1 && <span className="radio-count">{count} Meldungen</span>}
           <time>{clock(event.time)}</time>
         </div>
-        <p>{spokenText(event)}</p>
+        <p>
+          {spokenText(event, dialectOf(ctx.state, ctx.ui.view.regionalVoice))}
+        </p>
         <RadioJumps ctx={ctx} event={event} />
       </div>
     </>

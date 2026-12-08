@@ -3,9 +3,10 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell } from './harness';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
 
-beforeEach(() =>
-  window.localStorage.removeItem('ironjunction.radioCategories'),
-);
+beforeEach(() => {
+  window.localStorage.removeItem('ironjunction.radioCategories');
+  window.localStorage.removeItem('ironjunction.regionalVoice');
+});
 
 function renderRadio() {
   return renderWithGame((ctx) => (
@@ -35,7 +36,9 @@ describe('Funk', () => {
     const game = renderRadio();
     haltAtSpW(game);
     const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
-    expect(toasts.textContent).toContain('„Stehe vor Signal SpW');
+    expect(toasts.textContent).toContain(
+      '„Steh vor Signal SpW. Dit Ziel hab ick mir jemerkt.“',
+    );
     expect(toasts.textContent).toContain('Otto Krüger · Lok T 3');
     expect(
       within(toasts).getAllByRole('img', { name: 'Otto Krüger' }).length,
@@ -68,9 +71,9 @@ describe('Funk', () => {
     const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
     expect(within(log).getByRole('region', { name: 'Neu · 1' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
-    expect(log.textContent).toContain('Stehe vor Signal SpW');
+    expect(log.textContent).toContain('Steh vor Signal SpW');
     fireEvent.click(within(log).getByRole('button', { name: 'Lokführer' }));
-    expect(log.textContent).not.toContain('Stehe vor Signal SpW');
+    expect(log.textContent).not.toContain('Steh vor Signal SpW');
     fireEvent.click(
       within(log).getByRole('button', { name: 'Protokoll schließen' }),
     );
@@ -107,5 +110,35 @@ describe('Funk', () => {
     expect(system().getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(system());
     expect(log().querySelectorAll('.radio-avatar.system')).toHaveLength(0);
+  });
+
+  it('wechselt die Sprachfärbung, ohne Absender, Porträt oder Fakten zu ändern', () => {
+    const game = renderRadio();
+    game.send({
+      type: 'planShunting',
+      locomotiveId: 'lok-01',
+      steps: [{ kind: 'drive', edgeId: 'g4', distance: 200, label: 'Gleis 5' }],
+    });
+    game.send({ type: 'startShunting', locomotiveId: 'lok-01' });
+    game.run(1);
+    const toasts = () => screen.getByRole('region', { name: 'Funkmeldungen' });
+    expect(toasts().textContent).toContain(
+      '„Ick fang jetzt an, Ziel: Gleis 5.“',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Regionale Sprachfärbung im Funk' }),
+    );
+    expect(toasts().textContent).toContain(
+      '„Ich fange jetzt mit dem Rangierauftrag an, Ziel: Gleis 5.“',
+    );
+    expect(toasts().textContent).toContain('Otto Krüger · Lok T 3');
+    expect(
+      within(toasts()).getAllByRole('img', { name: 'Otto Krüger' }).length,
+    ).toBeGreaterThan(0);
+    expect(window.localStorage.getItem('ironjunction.regionalVoice')).toBe(
+      'false',
+    );
   });
 });

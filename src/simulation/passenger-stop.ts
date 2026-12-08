@@ -8,7 +8,7 @@ import type {
 import { book } from './ledger';
 import { passengerTrack } from './passenger-crossings';
 import { MISSED_STOP_PENALTY } from './prices';
-import { driverCall, radio } from './radio';
+import { driverCall, radio, voiced } from './radio';
 import { platformStop } from './station-stops';
 import { trainLabel } from './train-numbers';
 
@@ -45,7 +45,7 @@ export function missStop(s: GameState, p: PassengerTraffic, c: Consist) {
   const train = trainLabel(c.train) || 'Personenzug';
   radio(
     s,
-    driverCall(s, c),
+    voiced(driverCall(s, c), 'missed-stop', { track }),
     `Kein Bahnsteig an ${track}, planmäßiger Halt entfällt.`,
     'warning',
   );

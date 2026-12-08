@@ -8,6 +8,7 @@ import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
 import { SaveActions } from './SaveActions';
+import { VoiceOptions } from './VoiceOptions';
 
 function HoverToggles({ ctx }: { ctx: AppCtx }) {
   const v = ctx.ui.view;
@@ -130,6 +131,7 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
           jeweiligen Hebel und Fahrstraßenschalter.
         </p>
       </OptionsSection>
+      <VoiceOptions ctx={ctx} />
     </>
   );
 }

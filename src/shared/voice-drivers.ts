@@ -1,0 +1,97 @@
+import type { Dialect, LineTable, Vars } from './voice-types';
+import { countWord } from './voice-types';
+
+function group(v: Vars, d: Dialect) {
+  const n = Number(v.count);
+  const kind =
+    v.loaded === 'yes' ? 'vollen' : v.loaded === 'no' ? 'leeren' : '';
+  const adjective = d === 'standard' && kind === 'vollen' ? 'beladenen' : kind;
+  const label = adjective ? `${adjective} Wagen` : 'Wagen';
+  if (n === 1) return `den ${label}`;
+  const number = n === 2 && d === 'standard' ? 'beiden' : countWord(n, d);
+  return `die ${number} ${label}`;
+}
+
+function first(v: Vars, d: Dialect) {
+  if (v.first === 'drive')
+    return d === 'standard'
+      ? ` Zuerst fahre ich zu ${v.label}.`
+      : ` Erst fahr ick nach ${v.label}.`;
+  if (v.first !== 'couple' || !Number(v.count)) return '';
+  const wagons = group(v, d);
+  return d === 'standard'
+    ? ` Zuerst hole ich ${wagons}.`
+    : ` ${wagons[0].toUpperCase()}${wagons.slice(1)} hol ick zuerst.`;
+}
+
+const goal = (v: Vars) => (v.goal ? `, Ziel: ${v.goal}` : '');
+const permit = (v: Vars) =>
+  `Zum Ausziehen hinter ${v.signal}: Erbitte Freigabe über ${v.marker}.`;
+
+export const DRIVER_LINES: LineTable = {
+  'shunt-start': {
+    'otto-krueger': {
+      standard: (v) =>
+        `Ich fange jetzt mit dem Rangierauftrag an${v.plan}.${first(v, 'standard')}`,
+      falkenried: (v) => `Ick fang jetzt an${v.plan}.${first(v, 'falkenried')}`,
+    },
+    '*': {
+      standard: (v) => `Beginne mit dem Rangierauftrag${v.plan}.`,
+      falkenried: (v) => `Fang jetzt an${v.plan}.`,
+    },
+  },
+  'shunt-done': {
+    'otto-krueger': {
+      standard: (v) => `Alles erledigt${goal(v)}. Was steht als Nächstes an?`,
+      falkenried: (v) => `Allet erledigt${goal(v)}. Wat steht als Nächstet an?`,
+    },
+    '*': {
+      standard: (v) =>
+        `Rangierauftrag erledigt${v.goal ? ` (Ziel: ${v.goal})` : ''}, warte auf Anweisungen.`,
+      falkenried: (v) =>
+        `Rangierauftrag erledigt${v.goal ? ` (Ziel: ${v.goal})` : ''}, wart auf Anweisungen.`,
+    },
+  },
+  'signal-halt': {
+    'otto-krueger': {
+      standard: (v) =>
+        `Stehe vor Signal ${v.signal}. Das Ziel habe ich mir gemerkt.`,
+      falkenried: (v) =>
+        `Steh vor Signal ${v.signal}. Dit Ziel hab ick mir jemerkt.`,
+    },
+    '*': {
+      standard: (v) => `Stehe vor Signal ${v.signal}, Ziel bleibt vorgemerkt.`,
+      falkenried: (v) => `Steh vor Signal ${v.signal}, Ziel bleibt vorjemerkt.`,
+    },
+  },
+  'pull-out-permit': {
+    '*': {
+      standard: (v) => `${permit(v)} Ich warte so lange.`,
+      falkenried: (v) => `${permit(v)} Ick wart so lange.`,
+    },
+  },
+  'transfer-signal': {
+    '*': {
+      standard: (v) =>
+        `Stehe vor Signal ${v.signal} und warte auf deine Anweisungen.`,
+      falkenried: (v) =>
+        `Steh vor Signal ${v.signal} und wart auf deine Anweisungen.`,
+    },
+  },
+  'transfer-track': {
+    '*': {
+      standard: (v) =>
+        `Bin auf ${v.track} eingefahren und warte auf deine Anweisungen.`,
+      falkenried: (v) =>
+        `Bin auf ${v.track} einjefahren und wart auf deine Anweisungen.`,
+    },
+  },
+  'missed-stop': {
+    '*': {
+      standard: (v) =>
+        `Kein Bahnsteig an ${v.track}, planmäßiger Halt entfällt.`,
+      falkenried: (v) =>
+        `An ${v.track} is keen Bahnsteig, planmäßiger Halt entfällt. Tut ma leid.`,
+    },
+  },
+};

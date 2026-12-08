@@ -5,6 +5,8 @@ import type {
   RadioTarget,
 } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
+import { voiceText } from '../../shared/voice-lines';
+import type { Dialect } from '../../shared/voice-lines';
 import { showVehicle } from '../app/derive';
 
 export type RadioCategory =
@@ -33,8 +35,10 @@ export function senderOf(e: DomainEvent) {
   return e.radio?.from ?? (e.kind === 'warning' ? 'Warnung' : 'Betrieb');
 }
 
-export function spokenText(e: DomainEvent) {
-  return e.radio ? `„${e.message}“` : e.message;
+export function spokenText(e: DomainEvent, dialect: Dialect = 'standard') {
+  if (!e.radio) return e.message;
+  const voiced = voiceText(e.radio.line, e.radio.speaker, dialect);
+  return `„${voiced ?? e.message}“`;
 }
 
 export function unreadRadio(state: GameState, readId: number | null) {

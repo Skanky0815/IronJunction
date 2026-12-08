@@ -22,7 +22,8 @@ import type {
 import { couplerPoints } from './couplers';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
-import { driverCall, radio } from './radio';
+import { driverCall, radio, voiced } from './radio';
+import { finalGoal, reportShuntingStart } from './shunting-voice';
 import { locomotiveConsist } from './shunting-plan';
 import { vehiclePoses } from './track';
 
@@ -173,28 +174,19 @@ function finishStep(s: GameState, o: ShuntingOrder) {
   reportDone(s, o);
 }
 
-const finalGoal = (o: ShuntingOrder) =>
-  o.steps.findLast((step) => step.kind === 'drive')?.label;
-
 function reportDone(s: GameState, o: ShuntingOrder) {
   const c = locomotiveConsist(s, o.locomotiveId);
   const goal = finalGoal(o);
   const message = `Rangierauftrag erledigt${goal ? ` (Ziel: ${goal})` : ''}, warte auf Anweisungen.`;
   if (!c) return emit(s, message, 'success');
-  radio(s, driverCall(s, c), message, 'success');
+  const call = voiced(driverCall(s, c), 'shunt-done', { goal: goal ?? '' });
+  radio(s, call, message, 'success');
 }
-
-const steps = (n: number) => (n === 1 ? '1 Schritt' : `${n} Schritte`);
 
 function reportStart(s: GameState, o: ShuntingOrder, c: Consist) {
   if (o.reported) return;
   o.reported = true;
-  const goal = finalGoal(o);
-  radio(
-    s,
-    driverCall(s, c),
-    `Beginne mit dem Rangierauftrag, ${steps(o.steps.length)}${goal ? `, Ziel: ${goal}` : ''}.`,
-  );
+  reportShuntingStart(s, o, c);
 }
 
 function interrupt(o: ShuntingOrder) {

@@ -1,5 +1,5 @@
 import type { Consist, GameState, TransferTrip } from '../shared/types';
-import { dispatcherCall, radio } from './radio';
+import { dispatcherCall, radio, voiced } from './radio';
 import { LINE_TRAVEL_TIME } from './line-blocks';
 import { consistsAt, stationById } from './neighbour-stock';
 import { offstageAt, portalById } from './portals';
@@ -88,9 +88,15 @@ export function returnTransfer(
     waitReason: '',
   });
   announce(s, c.train, trip!.returnAt);
+  const train = trainLabel(c.train),
+    eta = `, Ankunft gegen ${clock(trip!.returnAt!)}`;
   radio(
     s,
-    dispatcherCall(s, trip!.neighbourId, c),
-    `Ich schicke ${trainLabel(c.train)} in deine Richtung, Ankunft gegen ${clock(trip!.returnAt!)}.`,
+    voiced(dispatcherCall(s, trip!.neighbourId, c), 'train-announce', {
+      train,
+      via: '',
+      eta,
+    }),
+    `Ich schicke ${train} in deine Richtung${eta}.`,
   );
 }

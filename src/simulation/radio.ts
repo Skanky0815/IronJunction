@@ -14,6 +14,7 @@ import { serviceEntry } from './service-portals';
 import { portalOfLine } from './portals';
 import { clock } from './special-trains';
 import { trainLabel } from './train-numbers';
+import type { VoiceLineId } from '../shared/voice-lines';
 import {
   CHARACTERS,
   dispatcherOf,
@@ -31,6 +32,12 @@ export function radio(
 ) {
   emit(s, message, kind, call);
 }
+
+export const voiced = (
+  call: RadioCall,
+  id: VoiceLineId,
+  vars: Record<string, string>,
+): RadioCall => ({ ...call, line: { id, vars } });
 
 function leadVehicle(s: GameState, c: Consist) {
   return (
@@ -80,6 +87,7 @@ export function reportReturnBlock(s: GameState, line: TrackLine) {
     {
       ...neighbourVoice(neighbour, neighbourId),
       targets: [{ kind: 'signal', id: line.homeSignal }],
+      line: { id: 'block-free', vars: { neighbour, route } },
     },
     `Hier ${neighbour}, ${route} wieder frei.`,
     'success',
@@ -112,5 +120,14 @@ export function announceByRadio(
     trip.arrival === null ? '' : `, Ankunft gegen ${clock(trip.arrival)}`;
   const message = `Ich schicke ${trainLabel(c.train)}${via} in deine Richtung${eta}.`;
   if (!neighbour) return emit(s, message);
-  radio(s, dispatcherCall(s, neighbour, c), message);
+  const train = trainLabel(c.train);
+  radio(
+    s,
+    voiced(dispatcherCall(s, neighbour, c), 'train-announce', {
+      train,
+      via,
+      eta,
+    }),
+    message,
+  );
 }

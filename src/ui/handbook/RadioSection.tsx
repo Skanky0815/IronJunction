@@ -69,7 +69,9 @@ function RadioPeople() {
       die Betriebe sprechen Willi Böttcher (Sägewerk), Emil Kroll
       (Schotterwerk), Paul Ebert (Güterschuppen) und Männe Schulze (Bekohlung),
       für die Bahnaufsicht Albrecht von Hagen. Allgemeine Betriebsmeldungen
-      bleiben ohne Gesicht.
+      bleiben ohne Gesicht. Persönliche Sätze klingen leicht
+      berlin-brandenburgisch; unter Optionen → Ansicht → Funk stellst du auf
+      Hochdeutsch um. Zug, Gleis, Zeit und Anzahl bleiben dabei gleich.
     </p>
   );
 }
@@ -91,7 +93,8 @@ function RadioSenders() {
       <li>
         <b>Betriebe</b> melden, wenn ein Lade- oder Entladeauftrag ganz fertig
         ist, mit allen Wagen in einer Meldung. Die Wagen können dann abgeholt
-        werden.
+        werden. Zum Schichtbeginn erinnert der Sägewerksmeister an Wagen, die
+        dort noch zur Abholung stehen.
       </li>
     </ul>
   );

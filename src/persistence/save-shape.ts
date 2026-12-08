@@ -1,4 +1,5 @@
 import { isCharacter } from '../shared/characters';
+import { isVoiceLine } from '../shared/voice-lines';
 import { counterWagons } from '../simulation/passenger-crossings';
 import type {
   DomainEvent,
@@ -225,6 +226,7 @@ function validRadio(radio: DomainEvent['radio']) {
     (['driver', 'dispatcher', 'industry', 'inspector'].includes(radio.role) &&
       typeof radio.from === 'string' &&
       (radio.speaker === undefined || isCharacter(radio.speaker)) &&
+      (radio.line === undefined || isVoiceLine(radio.line)) &&
       Array.isArray(radio.targets) &&
       radio.targets.every(
         (t) =>

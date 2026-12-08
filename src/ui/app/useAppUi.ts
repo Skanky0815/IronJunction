@@ -1,3 +1,4 @@
+import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useRef, useState } from 'react';
 import { handbookOnStart } from './handbook-start';
@@ -162,7 +163,7 @@ function useDialogs() {
 }
 
 export function useAppUi() {
-  const view = useViewOptions(),
+  const view = { ...useViewOptions(), ...useVoiceOption() },
     hover = useHover(),
     nav = useNavigation(),
     panels = usePanels();

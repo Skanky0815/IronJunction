@@ -137,7 +137,7 @@ describe('Rangieraufträge als Kette', () => {
     run(s, (s) => s.consists[0].speed > 3);
     expect(starts(s)).toHaveLength(1);
     expect(starts(s)[0]).toMatchObject({
-      message: 'Beginne mit dem Rangierauftrag, 4 Schritte, Ziel: Gleis 4.',
+      message: 'Beginne mit dem Rangierauftrag, Ziel: Gleis 4.',
       radio: {
         role: 'driver',
         targets: [{ kind: 'vehicle', id: 'lok-01' }],

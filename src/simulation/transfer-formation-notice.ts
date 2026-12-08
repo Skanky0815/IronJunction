@@ -24,15 +24,19 @@ export function settleTransferFine(
   );
   if (!entry) return;
   const destination = stationById(s.network, trip.neighbourId)!.name;
-  radio(
-    s,
-    {
-      role: 'inspector',
-      from: 'Albrecht von Hagen · Bahnaufsicht',
-      speaker: 'albrecht-von-hagen',
-      targets: [{ kind: 'vehicle', id: trip.locomotiveId }],
+  const facts = `Bei ${train} nach ${destination} wurde eine fehlerhafte Zugbildung festgestellt. Beanstandungen: ${reasons} Dafür wurden ${report.fine} M Strafe im Kassenbuch gebucht.`;
+  radio(s, inspectorCall(trip, facts, report), facts, 'warning');
+}
+
+function inspectorCall(trip: TransferTrip, facts: string, report: Report) {
+  return {
+    line: {
+      id: 'fine' as const,
+      vars: { facts, code: report.violations[0]?.code ?? '' },
     },
-    `Bei ${train} nach ${destination} wurde eine fehlerhafte Zugbildung festgestellt. Beanstandungen: ${reasons} Dafür wurden ${report.fine} M Strafe im Kassenbuch gebucht.`,
-    'warning',
-  );
+    role: 'inspector' as const,
+    from: 'Albrecht von Hagen · Bahnaufsicht',
+    speaker: 'albrecht-von-hagen' as const,
+    targets: [{ kind: 'vehicle' as const, id: trip.locomotiveId }],
+  };
 }

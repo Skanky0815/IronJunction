@@ -1,6 +1,7 @@
 import type { CargoOrder, GameState } from '../shared/types';
 import { industry, siteIndustry, siteLabel } from './industries';
 import { radio } from './radio';
+import type { VoiceLine } from '../shared/voice-lines';
 import { siteCharacter, speakerLabel } from '../shared/characters';
 
 function sameJob(a: CargoOrder, b: CargoOrder) {
@@ -22,6 +23,22 @@ function cargoMessage(s: GameState, orders: CargoOrder[]) {
     : `${wagons} entladen, ${one ? 'ist' : 'sind'} leer und frei.`;
 }
 
+function cargoLine(s: GameState, orders: CargoOrder[]): VoiceLine {
+  const [o] = orders;
+  const wagons =
+    orders.length === 1
+      ? `Wagen ${s.vehicles[o.vehicleId].number}`
+      : `${orders.length} Wagen`;
+  return {
+    id: o.operation === 'load' ? 'cargo-loaded' : 'cargo-unloaded',
+    vars: {
+      wagons,
+      count: String(orders.length),
+      to: o.operation === 'load' ? industry(o.to).name : '',
+    },
+  };
+}
+
 export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
   if (!orders.length) return;
   const site = siteIndustry(orders[0].site);
@@ -34,6 +51,7 @@ export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
       { kind: 'vehicle' as const, id: orders[0].vehicleId },
       { kind: 'industry' as const, id: site.id },
     ],
+    line: cargoLine(s, orders),
   };
   radio(s, call, cargoMessage(s, orders), 'success');
 }

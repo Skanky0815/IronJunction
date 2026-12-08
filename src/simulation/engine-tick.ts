@@ -2,6 +2,7 @@ import { reuseUnloadedWagons } from './economy-assign';
 import { tickQuarryLoading } from './quarry-loading';
 import { tickShuntPermits } from './shunt-permits';
 import { tickPullOuts } from './engine-pull-out';
+import { tickShiftVoices } from './shift-voices';
 import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
@@ -31,7 +32,7 @@ import {
 } from './signalling';
 import { doorsHold } from './passenger-doors';
 import { emit } from './engine-events';
-import { driverCall, radio } from './radio';
+import { driverCall, radio, voiced } from './radio';
 import { signalEnabled } from './engine-guards';
 import { resumeAfterSignal } from './engine-signal-resume';
 import { arrivalMessage, arrivalStatus, motionStatus } from './engine-status';
@@ -120,7 +121,8 @@ function reportArrival(s: GameState, c: Consist, continuous: boolean) {
   const kind = c.stopReason === 'occupied' ? 'info' : 'success';
   const signalId = c.stopReason === 'signal' ? c.signalWait?.signalId : null;
   if (!signalId) return emit(s, message, kind);
-  radio(s, driverCall(s, c, [{ kind: 'signal', id: signalId }]), message);
+  const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
+  radio(s, voiced(call, 'signal-halt', { signal: signalId }), message);
 }
 function motionAllowed(s: GameState, c: Consist, motion: Motion) {
   const free = clearance(s, c);
@@ -189,6 +191,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickPassenger(s, dt);
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
   tickEconomy(s, dt);
+  tickShiftVoices(s, dt);
   tickLedger(s, dt);
   tickWorkshop(s);
   tickQuarryLoading(s, dt);
