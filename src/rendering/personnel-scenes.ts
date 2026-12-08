@@ -27,6 +27,7 @@ import type { PersonnelRole } from './personnel-poses';
 import { placedG10Parts } from './g10-model';
 import { placedG81Parts } from './g81-model';
 import { placedP8Parts } from './p8-model';
+import { placedS9Parts } from './s9-model';
 import { box } from './platform-primitives';
 export function personnelStudyParts(variant: string, angle: number) {
   const roles: PersonnelRole[] = ['shunter', 'driver', 'fireman'];
@@ -100,6 +101,7 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   t11: ['Preußische T 11', () => placedT11Parts()],
   g81: ['Preußische G 8.1', () => placedG81Parts()],
   p8: ['Preußische P 8', () => placedP8Parts()],
+  s9: ['Preußische S 9', () => placedS9Parts()],
 };
 const OPEN_CAB = /roof|vent|:cab-side:1$|:cab-door:1$/;
 function crewStudy(variant: string) {

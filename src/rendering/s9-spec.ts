@@ -2,6 +2,7 @@ import {
   S9_FRONT,
   S9_JOINT,
   S9_LENGTH,
+  S9_SAND_INLET,
   S9_TENDER_FRONT,
 } from '../shared/s9-geometry';
 import { LOCO_PAINT } from './loco-paint';
@@ -48,7 +49,7 @@ export const S9 = {
   cylinderRear: 7.75,
   chimneyX: 8.1,
   domeX: (2.7 + 3.85 + 0.035) / 2,
-  sandX: 5.56,
+  sandX: S9_SAND_INLET.x,
   steel: 0xb1b5a4,
   gearSteel: LOCO_PAINT.motion,
   brass: 0xbba46a,

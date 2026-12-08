@@ -31,7 +31,7 @@ describe('Lokbauarten', () => {
     expect(new Set(locomotiveClasses.map((c) => c.key)).size).toBe(69);
     expect(
       locomotiveClasses.filter((c) => c.categories.length).map((c) => c.short),
-    ).toEqual(['P 8', 'G 7.1', 'G 8.1', 'G 10', 'T 3', 'T 9.3', 'T 11']);
+    ).toEqual(['S 9', 'P 8', 'G 7.1', 'G 8.1', 'G 10', 'T 3', 'T 9.3', 'T 11']);
     expect(
       locomotiveClasses.filter((c) => c.afterPeriod).map((c) => c.short),
     ).toEqual(['P 10', 'T 20']);

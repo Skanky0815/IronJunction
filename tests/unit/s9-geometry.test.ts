@@ -6,10 +6,18 @@ import {
 } from '../../src/rendering/s9-animation';
 import { s9Crosshead, s9Pin, S9_MOTION } from '../../src/rendering/s9-motion';
 import { S9 } from '../../src/rendering/s9-spec';
+import { s9Hatches } from '../../src/rendering/s9-hatches';
+import { s9Boiler } from '../../src/rendering/s9-boiler';
+import { s9Tender } from '../../src/rendering/s9-tender';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { S9_LENGTH } from '../../src/shared/s9-geometry';
 import { vehicleParts } from '../../src/shared/vehicle-parts';
 import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
+import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
+import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
+import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
+import { locomotivePersonnel } from '../../src/rendering/personnel-engine-mounts';
+import { s9CrewAnchors, s9LampPosition } from '../../src/rendering/s9-anchors';
 
 const variants: S9Variant[] = [
   'model',
@@ -76,5 +84,62 @@ describe('S 9: Baukasten nach Konstruktionszeichnung', () => {
     const moving = placedS9MovingParts(0, { rotation: 0.4 }, variant);
     expect(moving.length).toBeGreaterThan(0);
     expect(moving.every(isS9MovingPart)).toBe(true);
+  });
+
+  it('führt Wasser, Kohle und Sand an die gezeichneten Einfüllstellen', () => {
+    const pose = { x: 0, y: 0, angle: 0 };
+    const at = (anchors: { position: { x: number; z: number } }[]) => {
+      expect(anchors).toHaveLength(1);
+      return anchors[0].position;
+    };
+    const model = 'Preußische S 9';
+    expect(at(waterFillingAnchors(model, pose)).x).toBeCloseTo(-9.45, 6);
+    expect(at(coalFillingAnchors(model, pose)).x).toBeLessThan(S9.joint);
+    expect(at(sandFillingAnchors(model, pose)).x).toBeCloseTo(S9.sandX, 6);
+  });
+
+  it('stellt Lokführer rechts und Heizer links ins Führerhaus', () => {
+    const crew = s9CrewAnchors();
+    expect(crew['crew:driver'].y).toBeGreaterThan(0);
+    expect(crew['crew:fireman'].y).toBeLessThan(0);
+    for (const p of Object.values(crew)) {
+      expect(p.x).toBeGreaterThan(S9.cabRear);
+      expect(p.x).toBeLessThan(S9.cabFront);
+    }
+    for (const toward of [1, -1] as const)
+      expect(
+        locomotivePersonnel({ model: 'Preußische S 9' }, true, toward).length,
+      ).toBeGreaterThan(0);
+  });
+
+  it('setzt die Laternen auf die Pufferbohlen', () => {
+    expect(s9LampPosition(1, 1).x).toBe(S9.front);
+    expect(s9LampPosition(-1, -1).x).toBe(S9.rear);
+  });
+
+  it('klappt Sand- und Wasserdeckel nach oben auf', () => {
+    const lids = [...s9Boiler(), ...s9Tender()].filter((p) =>
+      /:(sand-lid|water-lid)$/.test(p.id),
+    );
+    expect(lids.map((p) => p.id).toSorted()).toEqual([
+      's9:sand-lid',
+      's9:water-lid',
+    ]);
+    const top = (parts: typeof lids, id: string) =>
+      Math.max(
+        ...parts
+          .find((p) => p.id === id)!
+          .shapes.flatMap((shape) =>
+            shape.kind === 'surface'
+              ? shape.points.map((p) => p.z)
+              : shape.kind === 'tube'
+                ? [shape.from.z, shape.to.z]
+                : [shape.from.z + shape.size.z],
+          ),
+      );
+    const open = s9Hatches(lids, { rotation: 0, sand: 1, water: 1 });
+    for (const id of ['s9:sand-lid', 's9:water-lid'])
+      expect(top(open, id)).toBeGreaterThan(top(lids, id) + 0.15);
+    expect(s9Hatches(lids, { rotation: 0 })).toEqual(lids);
   });
 });

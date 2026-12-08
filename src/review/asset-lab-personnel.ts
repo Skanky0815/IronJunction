@@ -63,7 +63,7 @@ export const personnelZoom = () =>
           : brakeCabSetup() && !brakeCabDetail()
             ? 52
             : locoCrewSetup()
-              ? 80
+              ? 100
               : 30),
     (document.querySelector('#viewport')!.clientHeight - 55) /
       (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),

@@ -127,6 +127,10 @@ export function s9PreviewSpec(): PreviewSpec {
       { value: 'routeB', label: 'Drehgestelle · Kurve rechts' },
       { value: 'rolling', label: 'Fahrwerk vorwärts · 6 km/h' },
       { value: 'reverseRolling', label: 'Fahrwerk rückwärts · 6 km/h' },
+      { value: 'half', label: 'Sanddeckel öffnen' },
+      { value: 'straight', label: 'Sanddeckel schließen' },
+      { value: 'doorOpen', label: 'Wasserdeckel öffnen' },
+      { value: 'doorClosed', label: 'Wasserdeckel schließen' },
     ],
   };
 }
@@ -134,7 +138,9 @@ export function s9PreviewSpec(): PreviewSpec {
 export function s9PreviewMotion(asset: LabAsset, state: LabState): S9Motion {
   const p = objectPreview(state, asset),
     time = Math.floor((p.elapsed ?? 0) * 24) / 24,
-    turn = p.value === 'routeA' ? 1 : p.value === 'routeB' ? -1 : 0;
+    turn = p.value === 'routeA' ? 1 : p.value === 'routeB' ? -1 : 0,
+    t = Math.max(0, Math.min(1, time / 2.5)),
+    eased = t * t * (3 - 2 * t);
   return {
     leadingYaw: turn ? turn * 0.14 : undefined,
     tenderRearYaw: -turn * 0.1,
@@ -142,6 +148,9 @@ export function s9PreviewMotion(asset: LabAsset, state: LabState): S9Motion {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
       ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) / S9.radius
       : 0,
+    sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
+    water:
+      p.value === 'doorOpen' ? eased : p.value === 'doorClosed' ? 1 - eased : 0,
   };
 }
 

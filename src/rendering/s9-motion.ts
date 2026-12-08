@@ -35,6 +35,8 @@ export const s9ValveLink = (side: number, rotation = 0) =>
 
 export type S9Motion = {
   rotation: number;
+  sand?: number;
+  water?: number;
   leadingYaw?: number;
   tenderRearYaw?: number;
   tenderFrontYaw?: number;

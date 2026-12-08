@@ -202,6 +202,7 @@ describe('Katalog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
     expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Loks · S',
       'Loks · P',
       'Loks · G',
       'Loks · T',
@@ -209,6 +210,14 @@ describe('Katalog', () => {
       'Wagen · Person',
     ]);
     const detail = () => dialog.querySelector('.catalog-detail')!;
+    fireEvent.click(scope.getByRole('tab', { name: 'Loks · S' }));
+    fireEvent.click(scope.getByRole('button', { name: /^S 9/ }));
+    expect(detail().textContent).toContain('110 km/h');
+    expect(
+      within(detail() as HTMLElement).getByRole('img', {
+        name: 'Seitenansicht: Preußische S 9 mit Tender',
+      }),
+    ).toBeTruthy();
     fireEvent.click(scope.getByRole('tab', { name: 'Loks · G' }));
     fireEvent.click(scope.getByRole('button', { name: /^G 8.1/ }));
     expect(detail().textContent).toContain('55 km/h');

@@ -97,7 +97,11 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       continue;
     }
     const m = p8GameMotion(e.motion, v, s, S9.radius);
-    const pose = { rotation: m.phase, ...s9TrackMotion(s, v, e.partId) };
+    const pose = {
+      rotation: m.phase,
+      water: m.water,
+      ...s9TrackMotion(s, v, e.partId),
+    };
     const key = JSON.stringify(pose);
     changed ||= key !== e.key;
     e.key = key;

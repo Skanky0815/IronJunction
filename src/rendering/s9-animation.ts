@@ -8,7 +8,10 @@ import { g10SideFaces } from './g10-side-view';
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { paintAssemblyFaces } from './modular/drawing';
-import type { PlacedPart } from './modular/assembly';
+import type { Part, PlacedPart } from './modular/assembly';
+import { s9Boiler } from './s9-boiler';
+import { s9Hatches } from './s9-hatches';
+import { s9Tender } from './s9-tender';
 import { assemblyFaces } from './modular/mesh';
 import type { Face } from './modular/mesh';
 import { S9_REST, type S9Motion } from './s9-motion';
@@ -20,14 +23,20 @@ import { t3WheelPlanes } from './t3-wheel-planes';
 export const isS9MovingPart = (p: { id: string }) =>
   /:(spokes|counterweight)$/.test(p.id) ||
   /^s9:(leading|tender-bogie:)/.test(p.id) ||
-  /^s9:(coupling-rods:|connecting-rod:|heusinger:|reverser$)/.test(p.id);
+  /^s9:(coupling-rods:|connecting-rod:|heusinger:|reverser$|sand-lid$|water-lid$)/.test(
+    p.id,
+  );
 
 export function placedS9MovingParts(
   angle: number,
   motion: S9Motion,
   variant: S9Variant,
 ) {
-  const moving = [...s9Frame(motion.rotation), ...s9Gear(motion.rotation)]
+  const moving = [
+    ...s9Frame(motion.rotation),
+    ...s9Gear(motion.rotation),
+    ...(variant === 'chassis' ? [] : s9Hatches(lids(), motion)),
+  ]
     .filter(isS9MovingPart)
     .filter((p) => variant !== 'chassis' || !p.id.startsWith('s9:reverser'));
   const parts = s9VariantFilter(
@@ -36,6 +45,12 @@ export function placedS9MovingParts(
   );
   return placeS9(parts, angle, variant, motion).filter((p) => p.shapes.length);
 }
+
+let lidParts: Part[] | undefined;
+const lids = () =>
+  (lidParts ??= [...s9Boiler(), ...s9Tender()].filter((p) =>
+    /:(sand-lid|water-lid)$/.test(p.id),
+  ));
 
 type Drawing = {
   gpu: boolean;
@@ -83,6 +98,8 @@ export function updateS9Animation(object: Container, motion: S9Motion) {
   const m = {
     ...motion,
     rotation: (Math.round((motion.rotation * 180) / Math.PI) * Math.PI) / 180,
+    sand: Math.round((motion.sand ?? 0) * 60) / 60,
+    water: Math.round((motion.water ?? 0) * 60) / 60,
   };
   const key = JSON.stringify(m);
   if (key === d.last) return;

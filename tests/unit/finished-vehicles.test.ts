@@ -54,7 +54,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
 
   it('retains the finished covered wagon and constrains locomotive choices', () => {
     expect(offerFor('G · Gedeckter Verbandswagen')).toBeDefined();
-    expect(classesFor('D').map((c) => c.short)).toEqual(['P 8', 'T 11']);
+    expect(classesFor('D').map((c) => c.short)).toEqual(['S 9', 'P 8', 'T 11']);
     expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1']);
   });
 });

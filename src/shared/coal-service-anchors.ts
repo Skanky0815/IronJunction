@@ -1,4 +1,5 @@
 import { p8ServicePoints } from './p8-geometry';
+import { s9ServicePoints } from './s9-geometry';
 import { g81ServicePoints } from './g81-geometry';
 import { t11ServicePoints } from './t11-geometry';
 import { t3ServicePoints } from './t3-geometry';
@@ -11,6 +12,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 11': t11ServicePoints('coal'),
   'Preußische G 8.1': g81ServicePoints('coal'),
   'Preußische P 8': p8ServicePoints('coal'),
+  'Preußische S 9': s9ServicePoints('coal'),
 };
 export function coalFillingAnchors(
   model: string,

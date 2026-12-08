@@ -53,7 +53,7 @@ export function CatalogSection() {
         ohne Bremserhaus schaltest du mit den beschrifteten Buttons um. Ansicht
         und Daten folgen der gewählten Ausführung. Die Suche findet weiterhin
         einzelne Gattungen wie C3 oder ABC4. Einsetzen lassen sich T 3, T 11, G
-        8.1 und P 8; Werte ohne Beleg sind als „Annahme“ markiert. Die
+        8.1, P 8 und S 9; Werte ohne Beleg sind als „Annahme“ markiert. Die
         preußischen Rungenwagen II d 5 nehmen Rundholz und Schnittholz auf, der
         lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
         Ladearbeit. Für die Bremsprüfung zählt beim II d 5 nur die Ausführung

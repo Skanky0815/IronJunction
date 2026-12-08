@@ -8,6 +8,7 @@ const FIREBOX_HALF = 0.84;
 const REAR_RADIUS = 0.9;
 const FIREBOX_CROWN = S9.boilerZ + REAR_RADIUS - FIREBOX_HALF;
 const TOP = S9.boilerZ + S9.boilerRadius;
+export const S9_SAND_LID_Z = TOP + 0.28;
 const SMOKEBOX_RADIUS = S9.boilerRadius + 0.025;
 const RINGS = [1.6, 2.7, 3.85, 5.0, 6.1, S9.smokeboxRear - 0.04];
 const barrelRadius = (x: number) =>
@@ -30,6 +31,7 @@ export function s9Boiler() {
     s9Part('chimney', chimney()),
     s9Part('steam-dome', dome(S9.domeX)),
     s9Part('sand-box', sandBox()),
+    s9Part('sand-lid', sandLid()),
     s9Part('boiler-bands', bands()),
     s9Part('boiler-handrails', handrails()),
     s9Part('safety-valves', valves()),
@@ -290,10 +292,14 @@ function dome(x: number) {
 
 function sandBox() {
   const x = S9.sandX;
+  return [box(x - 0.3, -0.3, TOP - 0.1, 0.6, 0.6, 0.38, S9.green)];
+}
+
+function sandLid() {
+  const x = S9.sandX;
   return [
-    box(x - 0.3, -0.3, TOP - 0.1, 0.6, 0.6, 0.38, S9.green),
-    box(x - 0.34, -0.34, TOP + 0.28, 0.68, 0.68, 0.04, S9.green),
-    box(x - 0.2, -0.2, TOP + 0.32, 0.4, 0.4, 0.05, S9.green),
+    box(x - 0.34, -0.34, S9_SAND_LID_Z, 0.68, 0.68, 0.04, S9.green),
+    box(x - 0.2, -0.2, S9_SAND_LID_Z + 0.04, 0.4, 0.4, 0.05, S9.green),
   ];
 }
 

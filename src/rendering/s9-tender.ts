@@ -1,18 +1,20 @@
+import { S9_COAL_BOX, S9_WATER_INLET } from '../shared/s9-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { S9, s9Part } from './s9-spec';
 
 const REAR = -9.95;
-const FRONT = S9.tenderFront - 0.6;
+const FRONT = S9_COAL_BOX.front;
 const HALF = 1.42;
 const BOTTOM = 1.0;
 const TOP = 2.67;
-const COAL_REAR = -8.13;
-const COAL_FRONT = FRONT;
+const COAL_REAR = S9_COAL_BOX.rear;
+const COAL_FRONT = S9_COAL_BOX.front;
 const COAL_HALF = 1.15;
-const COAL_TOP = 3.28;
+const COAL_TOP = S9_COAL_BOX.top;
 const WALL_TOP = TOP + 0.05;
 const DECK = WALL_TOP - 0.12;
+export const S9_DECK_Z = DECK;
 const COAMING = WALL_TOP - DECK;
 
 export function s9Tender() {
@@ -20,6 +22,7 @@ export function s9Tender() {
     s9Part('tender-tank', tank(), 'tender'),
     s9Part('tender-bunker', bunker(), 'tender'),
     s9Part('tender-deck', deck(), 'tender'),
+    s9Part('water-lid', waterLid(), 'tender'),
     s9Part('tender-front', frontEnd(), 'tender'),
     s9Part('tender-rear', rearEnd(), 'tender'),
     s9Part('tender-crates', crates(), 'tender'),
@@ -67,21 +70,23 @@ function bunker() {
 }
 
 function deck() {
-  const lid = Array.from({ length: 17 }, (_, i) => {
-    const a = (i * Math.PI) / 8;
-    return point(-9.45 + 0.25 * Math.cos(a), 0.75 * Math.sin(a), DECK + 0.04);
-  });
   return [
     ...curb(),
     box(COAL_REAR - 0.65, -0.75, DECK, 0.6, 1.5, 0.35, S9.green),
     box(COAL_REAR - 0.67, -0.77, DECK + 0.35, 0.64, 1.54, 0.03, S9.green),
+  ];
+}
+
+function waterLid() {
+  const z = DECK + 0.04,
+    hinge = S9_WATER_INLET.x + 0.25;
+  const lid = Array.from({ length: 17 }, (_, i) => {
+    const a = (i * Math.PI) / 8;
+    return point(S9_WATER_INLET.x + 0.25 * Math.cos(a), 0.75 * Math.sin(a), z);
+  });
+  return [
     surface(lid, S9.green),
-    tube(
-      point(-9.2, -0.2, DECK + 0.04),
-      point(-9.2, 0.2, DECK + 0.04),
-      0.025,
-      S9.black,
-    ),
+    tube(point(hinge, -0.2, z), point(hinge, 0.2, z), 0.025, S9.black),
   ];
 }
 

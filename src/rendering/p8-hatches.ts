@@ -35,7 +35,9 @@ function rotated(part: Part, pivot: Vec3, value: number, axis: 'x' | 'y') {
   )[0];
 }
 
-function boxFaces(shape: Extract<Part['shapes'][number], { kind: 'box' }>) {
+export function boxFaces(
+  shape: Extract<Part['shapes'][number], { kind: 'box' }>,
+) {
   const a = shape.from,
     b = point(a.x + shape.size.x, a.y + shape.size.y, a.z + shape.size.z);
   const vertices = [

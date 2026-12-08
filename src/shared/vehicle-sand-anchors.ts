@@ -2,6 +2,7 @@ import { T3_GEOMETRY, T3_SAND_INLET } from './t3-geometry';
 import { T11_SAND_INLET } from './t11-geometry';
 import { G81_ENGINE_CENTER, G81_SAND_BOXES, g81SandFill } from './g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER, P8_SAND_INLET } from './p8-geometry';
+import { s9ServicePoints } from './s9-geometry';
 import { serviceAnchors, type ServiceAnchor } from './vehicle-service-anchors';
 import type { VehiclePartId } from './vehicle-parts';
 import type { Point } from './types';
@@ -25,6 +26,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  'Preußische S 9': s9ServicePoints('sand'),
   'Preußische P 8': [
     anchor('sand:front', 'engine', {
       ...P8_SAND_INLET,

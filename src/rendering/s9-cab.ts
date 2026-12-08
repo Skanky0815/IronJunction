@@ -1,4 +1,5 @@
 import { CAB_FLOOR, CAB_INSIDE, paintedInside } from './cab-interior';
+import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { point, type Vec3 } from './modular/assembly';
 import { t3OvalWindow } from './t3-oval-window';
 import { ovalSunshade, SUNSHADE_REACH } from './cab-sunshade';
@@ -15,12 +16,12 @@ const WINDOWS = [
 
 export function s9Cab() {
   return [
-    s9Part('cab-sides', [-1, 1].flatMap(side)),
+    ...[-1, 1].map((s) => s9Part(`cab-side:${s}`, side(s))),
     s9Part('cab-front', [-1, 1].flatMap(front)),
     s9Part('cab-roof', roof()),
-    s9Part('cab-lantern', lantern()),
+    s9Part('cab-roof-vent', lantern()),
     s9Part('cab-floor', floor()),
-    s9Part('cab-doors', [-1, 1].flatMap(door)),
+    ...[-1, 1].map((s) => s9Part(`cab-door:${s}`, door(s))),
     s9Part('whistle', [
       tube(
         point(S9.cabFront + 0.15, 0.12, 3.55),
@@ -63,8 +64,12 @@ function side(s: number) {
     wall(S9.cabRear, S9.cabFront, BOTTOM, low),
     wall(S9.cabRear, S9.cabFront, high, EAVE),
     wall(S9.cabRear, a, low, high),
-    wall(b, S9.cabFront, low, high),
-    box(c, s * (HALF + 0.026) - 0.005, low, d - c, 0.01, high - low, S9.glass),
+    wall(b, c, low, high),
+    wall(d, S9.cabFront, low, high),
+    {
+      ...box(c, s * HALF - 0.005, low, d - c, 0.01, high - low, S9.glass),
+      alpha: CAB_GLASS_ALPHA,
+    },
     ...WINDOWS.flatMap(([e, f]) =>
       [e - 0.04, f].map((x) =>
         box(x, s * (HALF + 0.032) - 0.006, 2.7, 0.04, 0.012, 0.74, S9.black),
@@ -73,23 +78,14 @@ function side(s: number) {
   ];
 }
 
+const FRONT_WINDOW = { y: 0.85, z: 3.22, halfY: 0.36, halfZ: 0.45 };
+
 function front(s: number) {
-  const x = S9.cabFront;
-  const arc = Array.from({ length: 9 }, (_, i) => {
-    const y = (s * HALF * i) / 8;
-    return point(x, y, roofHeight(y));
-  });
-  const outline = [point(x, s * HALF, S9.deckZ), point(x, 0, S9.deckZ), ...arc];
+  const x = S9.cabFront,
+    w = FRONT_WINDOW;
   return [
-    surface(s < 0 ? outline : [...outline].reverse(), S9.green),
-    surface(
-      (s < 0 ? [...outline].reverse() : outline).map((p) => ({
-        ...p,
-        x: x - 0.01,
-      })),
-      CAB_INSIDE,
-    ),
-    ...frontWindow(point(x, s * 0.85, 3.3)),
+    ...frontWall(s, x),
+    ...frontWindow(point(x, s * w.y, w.z)),
     box(
       x - 0.02,
       s > 0 ? 0.84 : -HALF,
@@ -102,12 +98,48 @@ function front(s: number) {
   ];
 }
 
+function frontWall(s: number, x: number) {
+  const w = FRONT_WINDOW,
+    inner = w.y - w.halfY,
+    outer = w.y + w.halfY,
+    bottom = w.z - w.halfZ,
+    top = w.z + w.halfZ,
+    deck = S9.deckZ;
+  const arc = (from: number, to: number): [number, number][] =>
+    Array.from({ length: 5 }, (_, i) => {
+      const y = from + ((to - from) * i) / 4;
+      return [y, roofHeight(y)];
+    });
+  const pieces: [number, number][][] = [
+    [[inner, deck], [0, deck], ...arc(0, inner)],
+    [[HALF, deck], [outer, deck], ...arc(outer, HALF)],
+    [
+      [outer, deck],
+      [inner, deck],
+      [inner, bottom],
+      [outer, bottom],
+    ],
+    [[outer, top], [inner, top], ...arc(inner, outer)],
+  ];
+  return pieces.flatMap((piece) => wallPiece(piece, s, x));
+}
+
+function wallPiece(piece: [number, number][], s: number, x: number) {
+  const outline = piece.map(([y, z]) => point(x, s * y, z)),
+    out = s < 0 ? outline : [...outline].reverse();
+  return [
+    surface(out, S9.green),
+    surface(
+      [...out].reverse().map((p) => ({ ...p, x: x - 0.01 })),
+      CAB_INSIDE,
+    ),
+  ];
+}
+
 function frontWindow(center: Vec3) {
   return [
-    ...t3OvalWindow(center.x + 0.04, center.y, center.z).map((shape) =>
-      shape.kind === 'surface' ? { ...shape, alpha: undefined } : shape,
-    ),
-    ...sunshade(center.x + 0.08, center),
+    ...t3OvalWindow(center.x, center.y, center.z),
+    ...sunshade(center.x + 0.04, center),
   ];
 }
 

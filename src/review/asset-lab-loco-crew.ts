@@ -1,10 +1,11 @@
 import type { LabAsset } from './asset-lab-state';
 
 const LOCOS: [string, string, number][] = [
-  ['t3', 'T 3', -32],
-  ['t11', 'T 11', -16],
-  ['g81', 'G 8.1', 2],
-  ['p8', 'P 8', 25],
+  ['t3', 'T 3', -47],
+  ['t11', 'T 11', -31],
+  ['g81', 'G 8.1', -13],
+  ['p8', 'P 8', 10],
+  ['s9', 'S 9', 35],
 ];
 
 export const locoCrewSetup = () =>
@@ -41,5 +42,5 @@ export function describeLocoCrew() {
   document.querySelector('.toolbar > span')!.textContent =
     'Lokpersonal · Blickrichtung des Lokführers';
   document.querySelector('footer')!.textContent =
-    'Obere Reihe V01–V04 vorwärts, untere Reihe R01–R04 rückwärts: T 3, T 11, G 8.1, P 8. Dach und vordere Seitenwand sind zur Einsicht ausgeblendet. Rückwärts steht der Lokführer gespiegelt und je Lok etwas weiter vorn, damit er nicht in die Rückwand greift.';
+    'Obere Reihe V01–V05 vorwärts, untere Reihe R01–R05 rückwärts: T 3, T 11, G 8.1, P 8, S 9. Dach und vordere Seitenwand sind zur Einsicht ausgeblendet. Rückwärts steht der Lokführer gespiegelt und je Lok etwas weiter vorn, damit er nicht in die Rückwand greift.';
 }

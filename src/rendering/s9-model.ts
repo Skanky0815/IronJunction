@@ -3,6 +3,7 @@ import { optimizeG81Parts } from './g81-render-detail';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
+import { S9_LAMP_Z } from './s9-anchors';
 import { s9Boiler } from './s9-boiler';
 import { s9Cab } from './s9-cab';
 import { s9Frame } from './s9-frame';
@@ -63,8 +64,8 @@ function body() {
     ...s9Boiler(),
     ...s9Cab(),
     ...s9Tender(),
-    s9Part('lamps:1', lamps(S9.front, S9.bufferZ + 0.14)),
-    s9Part('lamps:-1', lamps(S9.rear, S9.bufferZ + 0.14), 'tender'),
+    s9Part('lamps:1', lamps(S9.front, S9_LAMP_Z - 0.37)),
+    s9Part('lamps:-1', lamps(S9.rear, S9_LAMP_Z - 0.37), 'tender'),
   ];
 }
 
