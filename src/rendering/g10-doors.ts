@@ -10,7 +10,7 @@ export function g10Doors(open: boolean) {
       box(-1.03, side * 1.48 - 0.025, 3.19, 3.93, 0.05, 0.06, 0x464a3b),
       box(-1.03, side * 1.46 - 0.035, 1.2, 3.93, 0.07, 0.055, 0x4b503d),
     ]),
-    ...(side > 0 ? [wagonPart(`door-step:${side}`, wagonDoorStep(1.48))] : []),
+    wagonPart(`door-step:${side}`, wagonDoorStep(1.48, side, 1.82)),
   ]);
 }
 function panel(side: number) {

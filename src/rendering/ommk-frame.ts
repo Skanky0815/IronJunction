@@ -1,6 +1,7 @@
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { endFittings } from './goods-wagon-frame';
+import { wagonDoorStep } from './goods-wagon-steps';
 import { omkBrakePlatform } from './omk-brake-platform';
 import { OMMK, ommkPart, ommkSpec, type OmmkVariant } from './ommk-spec';
 export function ommkFrame(v: OmmkVariant) {
@@ -24,7 +25,14 @@ export function ommkFrame(v: OmmkVariant) {
     ),
     brakeRod(spec.end),
     ...brakeCab(spec),
+    ...doorSteps(spec.high),
   ];
+}
+function doorSteps(high: boolean) {
+  if (high) return [];
+  return [-1, 1].map((side) =>
+    ommkPart(`door-step:${side}`, wagonDoorStep(1.4, side, 1.5)),
+  );
 }
 function brakeCab(spec: ReturnType<typeof ommkSpec>) {
   if (!spec.cab) return [];

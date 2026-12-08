@@ -14,7 +14,9 @@ export function omkFrame() {
         point(end < 0 ? OMK.frameStart : OMK.frameEnd),
       ),
     ),
-    omkPart('door-step:right', wagonDoorStep(1.3)),
+    ...[-1, 1].map((side) =>
+      omkPart(`door-step:${side}`, wagonDoorStep(1.3, side, 1.5)),
+    ),
     omkPart('brake-rigging', [
       tube(point(-2.5, 0.2, 0.72), point(3.9, 0.2, 0.72), 0.024, 0x55584b),
       box(-0.4, -0.06, 0.7, 0.8, 0.12, 0.08, 0x353d31),

@@ -33,15 +33,30 @@ export function wagonEndStep(
     ),
   ];
 }
-export function wagonDoorStep(bodyHalfWidth: number) {
-  const y = bodyHalfWidth - 0.02;
+export function wagonDoorStep(bodyHalfWidth: number, side = 1, width = 0.94) {
+  const y = bodyHalfWidth - 0.02,
+    { z, thickness } = WAGON_END_STEP,
+    top = z + thickness,
+    half = width / 2;
+  const at = (inner: number, outer: number) =>
+    side > 0 ? inner : -inner - outer;
   return [
-    box(-0.47, y - 0.12, 0.9, 0.94, 0.24, 0.045, 0x4b5040),
-    ...[-0.34, 0.34].flatMap((x) => [
-      box(x - 0.035, 1.12, 1.06, 0.07, 0.09, 0.15, 0x3c4436),
-      tube(point(x, 1.16, 1.16), point(x, y, 0.91), 0.025, 0x3c4436),
-      tube(point(x, y - 0.1, 0.9), point(x, y + 0.1, 0.9), 0.022, 0x3c4436),
-    ]),
+    box(-half, at(y - 0.12, 0.24), z, width, 0.24, thickness, 0x4b5040),
+    ...[-1, 1].flatMap((end) =>
+      doorStepHanger(end * (half - 0.13), side, y, top),
+    ),
+  ];
+}
+function doorStepHanger(x: number, side: number, y: number, top: number) {
+  return [
+    box(x - 0.035, side > 0 ? 1.12 : -1.21, 1.06, 0.07, 0.09, 0.15, 0x3c4436),
+    tube(point(x, side * 1.16, 1.16), point(x, side * y, top), 0.025, 0x3c4436),
+    tube(
+      point(x, side * (y - 0.1), top),
+      point(x, side * (y + 0.1), top),
+      0.022,
+      0x3c4436,
+    ),
   ];
 }
 
