@@ -9,7 +9,7 @@ export const T3 = {
   referenceLength: 8.591,
   boilerZ: 2.12,
   steel: 0xb1b5a4,
-  gearSteel: 0xc4c8c9,
+  gearSteel: LOCO_PAINT.motion,
   brass: 0xbba46a,
   glass: 0x829c9e,
 };

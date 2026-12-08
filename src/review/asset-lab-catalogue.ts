@@ -7,6 +7,7 @@ import { hrmzCatalogue } from './asset-lab-hrmz';
 import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
 import { p8Catalogue } from './asset-lab-p8';
+import { s9Catalogue } from './asset-lab-s9';
 import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
 import { pwPostCatalogue } from './asset-lab-pwpost';
@@ -55,6 +56,7 @@ export type Definition = {
       | 'sml'
       | 'tail'
       | 'p8'
+      | 's9'
       | 'g81'
       | 't11'
       | 't3'
@@ -102,6 +104,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...smlCatalogue(),
   ...g81Catalogue(),
   ...p8Catalogue(),
+  ...s9Catalogue(),
   ...t11Catalogue(),
   ...t3Catalogue(),
   ...pw3Catalogue(),

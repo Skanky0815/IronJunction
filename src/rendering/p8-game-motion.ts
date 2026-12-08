@@ -18,12 +18,13 @@ export function p8GameMotion(
   old: P8GameMotion,
   v: Vehicle,
   s: GameState,
+  radius = P8.radius,
 ): P8GameMotion {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id)),
     speed = (c?.speed ?? 0) * v.facing,
     phase =
       old.phase -
-      ((Math.max(0, v.mileage - old.mileage) * 1000) / P8.radius) * v.facing;
+      ((Math.max(0, v.mileage - old.mileage) * 1000) / radius) * v.facing;
   return {
     phase,
     water: speed

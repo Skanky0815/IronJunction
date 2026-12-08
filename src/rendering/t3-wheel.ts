@@ -12,7 +12,7 @@ export function t3Wheel(axle: number, side: number) {
     t3Part(
       `${id}:rim`,
       [
-        ...ring(y, 0.55, 0.475, 0.16, T3.steel),
+        ...ring(y, 0.55, 0.475, 0.16, T3.motion),
         ...ring(y + side * 0.025, 0.498, 0.432, 0.115, T3.red),
       ],
       origin,

@@ -3,6 +3,7 @@ import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
 import { p8Setup } from './asset-lab-p8';
+import { s9Setup } from './asset-lab-s9';
 import { expressSetup } from './asset-lab-express';
 import { ccSetup } from './asset-lab-cc';
 import { personnelSetup } from './asset-lab-personnel';
@@ -54,6 +55,7 @@ function suppressTrack() {
     ccSetup() ||
     personnelSetup() ||
     p8Setup() ||
+    s9Setup() ||
     g81Setup() ||
     t11Setup() ||
     t3Setup() ||

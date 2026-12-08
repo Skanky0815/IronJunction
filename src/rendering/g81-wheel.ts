@@ -12,11 +12,12 @@ export function g81Wheel(
   rotation = 0,
   includeRim = true,
   spokeCount = driven ? 16 : 10,
+  tyre = G81.motion,
 ) {
   const y = side * 0.78,
     phase = g81Phase(side, rotation);
   return [
-    ...(includeRim ? [wheelRim(x, radius, side, driven)] : []),
+    ...(includeRim ? [wheelRim(x, radius, side, driven, tyre)] : []),
     g81Part(
       `wheel:${x}:${side}:spokes`,
       spokes(y, radius, spokeCount, phase),
@@ -26,17 +27,29 @@ export function g81Wheel(
     ...(driven ? [weightPart(x, radius, phase, side)] : []),
   ];
 }
-function wheelRim(x: number, radius: number, side: number, driven: boolean) {
+function wheelRim(
+  x: number,
+  radius: number,
+  side: number,
+  driven: boolean,
+  tyre: number,
+) {
   return g81Part(
     `wheel:${x}:${side}:rim`,
-    rim(side * 0.78, radius, side, driven),
+    rim(side * 0.78, radius, side, driven, tyre),
     'engine',
     point(x),
   );
 }
-function rim(y: number, radius: number, side: number, driven: boolean) {
+function rim(
+  y: number,
+  radius: number,
+  side: number,
+  driven: boolean,
+  tyre: number,
+) {
   return [
-    ...ring(y, radius, radius - 0.075, 0.15, G81.steel, radius),
+    ...ring(y, radius, radius - 0.075, 0.15, tyre, radius),
     ...ring(
       y + side * 0.012,
       radius - 0.045,

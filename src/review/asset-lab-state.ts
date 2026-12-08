@@ -14,6 +14,7 @@ import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail } from './asset-lab-p8';
+import { s9Setup, s9Defaults } from './asset-lab-s9';
 import {
   workerHouseSetup,
   workerEstateSetup,
@@ -190,6 +191,7 @@ const KEY =
   (p8Setup()
     ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
     : null) ??
+  (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
@@ -242,6 +244,7 @@ export function defaults(): LabAsset[] {
   if (pw4Setup()) return pw4Defaults();
   if (ommkSetup()) return ommkDefaults();
   if (p8Setup()) return p8Defaults();
+  if (s9Setup()) return s9Defaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
   if (pwPostSetup()) return pwPostDefaults();

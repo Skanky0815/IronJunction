@@ -88,8 +88,18 @@ function lamps(end: number) {
         0.105,
         0xe7eadf,
       ),
+      ...squareHandle(x, s * 0.99, 1.55),
     ];
   });
+}
+function squareHandle(x: number, y: number, z: number) {
+  const low = z + 0.12,
+    high = z + 0.24;
+  return [
+    tube(point(x, y - 0.07, low), point(x, y - 0.07, high), 0.012, P8.black),
+    tube(point(x, y - 0.07, high), point(x, y + 0.07, high), 0.012, P8.black),
+    tube(point(x, y + 0.07, high), point(x, y + 0.07, low), 0.012, P8.black),
+  ];
 }
 export function placedP8Parts(
   angle = 0,

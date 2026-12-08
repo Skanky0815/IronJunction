@@ -28,7 +28,7 @@ export function p8LeadingBogie(rotation = 0, includeRim = true) {
   ];
 }
 
-function railGuards() {
+export function railGuards() {
   const x = 1.1 + 0.5 + 0.13;
   return [-1, 1].flatMap((s) => [
     box(x - 0.035, s * 0.78 - 0.08, 0.17, 0.07, 0.16, 0.82, P8.red),

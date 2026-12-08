@@ -11,6 +11,7 @@ import { ccPreviewSpec } from './asset-lab-cc-preview';
 import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { p8PreviewSpec } from './asset-lab-p8-preview';
+import { s9PreviewSpec } from './asset-lab-s9';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
 import { t3PreviewSpec } from './asset-lab-t3-preview';
@@ -113,10 +114,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return expressPreviewSpec();
   if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
-  if (object?.type === 'p8') return p8PreviewSpec(object.variant);
-  if (object?.type === 'g81') return g81PreviewSpec(object.variant);
-  if (object?.type === 't11') return t11PreviewSpec(object.variant);
-  if (object?.type === 't3') return t3PreviewSpec(object.variant);
+  const locomotive = locomotivePreviewSpec(object);
+  if (locomotive) return locomotive;
   if (object?.type === 'pwpost' && object.variant === 'model')
     return pwPostPreviewSpec();
   if (object?.type === 'pw3') return pw3PreviewSpec();
@@ -133,6 +132,16 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (kind === 'coal') return coalPreviewSpec();
   if (isWaterCrane(kind)) return cranePreviewSpec();
   return trackPreviewSpec(object);
+}
+function locomotivePreviewSpec(
+  object: ReturnType<typeof definition>['object'],
+) {
+  if (object?.type === 'p8') return p8PreviewSpec(object.variant);
+  if (object?.type === 's9') return s9PreviewSpec();
+  if (object?.type === 'g81') return g81PreviewSpec(object.variant);
+  if (object?.type === 't11') return t11PreviewSpec(object.variant);
+  if (object?.type === 't3') return t3PreviewSpec(object.variant);
+  return null;
 }
 function trackPreviewSpec(object: ReturnType<typeof definition>['object']) {
   if (object?.type === 'signal') return signalSpec(object.variant);

@@ -55,7 +55,7 @@ export const T11 = {
   cabRear: T11_GEOMETRY.cabRear,
   cabFront: -1.5,
   steel: 0xb1b5a4,
-  gearSteel: 0xc4c8c9,
+  gearSteel: LOCO_PAINT.motion,
   brass: 0xbba46a,
   glass: 0x829c9e,
   doorRear: -3.33,

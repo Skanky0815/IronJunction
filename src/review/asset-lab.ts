@@ -9,7 +9,9 @@ import {
 import { hrmzSetup, hrmzZoom, describeHrmz } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
-import { p8Setup, p8Zoom, describeP8 } from './asset-lab-p8';
+import { p8Setup, describeP8 } from './asset-lab-p8';
+import { s9Setup, describeS9 } from './asset-lab-s9';
+import { locomotiveZoom } from './asset-lab-loco-zoom';
 import {
   workerHouseSetup,
   workerHouseZoom,
@@ -29,9 +31,9 @@ import {
   describePersonnel,
 } from './asset-lab-personnel';
 import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
-import { g81Setup, g81Zoom, describeG81 } from './asset-lab-g81';
-import { t11Setup, t11Zoom, describeT11 } from './asset-lab-t11';
-import { t3Setup, t3Zoom, describeT3 } from './asset-lab-t3';
+import { g81Setup, describeG81 } from './asset-lab-g81';
+import { t11Setup, describeT11 } from './asset-lab-t11';
+import { t3Setup, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
   compartmentCoachSetup,
@@ -142,10 +144,8 @@ function labZoom() {
   if (pwSetup()) return pwZoom();
   if (personnelSetup()) return personnelZoom();
   if (smlSetup()) return smlZoom();
-  if (p8Setup()) return p8Zoom();
-  if (g81Setup()) return g81Zoom();
-  if (t11Setup()) return t11Zoom();
-  if (t3Setup()) return t3Zoom();
+  const locomotive = locomotiveZoom();
+  if (locomotive) return locomotive;
   if (pw3Setup()) return pw3Zoom();
   if (compartmentCoachSetup()) return compartmentCoachZoom();
   if (omkSetup()) return omkZoom();
@@ -205,6 +205,7 @@ function initialSnap() {
       personnelSetup,
       smlSetup,
       p8Setup,
+      s9Setup,
       g81Setup,
       t11Setup,
       t3Setup,
@@ -309,6 +310,7 @@ const GRID_FREE_SETUPS = [
   pwSetup,
   personnelSetup,
   p8Setup,
+  s9Setup,
   g81Setup,
   t11Setup,
   junctionSetup,
@@ -354,6 +356,7 @@ function initialAnchors() {
       pwSetup,
       personnelSetup,
       p8Setup,
+      s9Setup,
       g81Setup,
       t11Setup,
       t3Setup,
@@ -390,6 +393,7 @@ function describeStudies() {
   describeT11();
   describeSml();
   describeP8();
+  describeS9();
   describeG81();
   describePersonnel();
 }

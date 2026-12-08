@@ -36,7 +36,7 @@ export const G81 = {
   cabFront: -0.25,
   cabFloorZ: 1.23,
   steel: 0xb1b5a4,
-  gearSteel: 0xc4c8c9,
+  gearSteel: LOCO_PAINT.motion,
   brass: 0xbba46a,
   glass: 0x829c9e,
   lining: 0x975e53,

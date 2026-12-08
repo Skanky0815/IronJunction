@@ -17,6 +17,7 @@ import { isCompartmentCoach } from './compartment-coach-vehicle';
 import { isT11Vehicle } from './t11-vehicle';
 import { isT3Vehicle } from './t3-vehicle';
 import { isP8Vehicle } from './p8-vehicle';
+import { isS9Vehicle } from './s9-vehicle';
 import { isG81Vehicle } from './g81-vehicle';
 
 type Kind = Pick<Vehicle, 'model' | 'kind'>;
@@ -26,6 +27,7 @@ export const VEHICLE_KINDS = [
   ['t3', isT3Vehicle],
   ['g81', isG81Vehicle],
   ['p8', isP8Vehicle],
+  ['s9', isS9Vehicle],
   ['express', isExpressVehicle],
   ['cc', isCcVehicle],
   ['hrmz', isHrmzVehicle],

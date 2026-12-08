@@ -99,30 +99,35 @@ export function raiseNatureForeground(view: LabView, id: string) {
   if (foreground) view.above.addChild(foreground);
 }
 
+const MODEL_TYPES = [
+  'expressCoach',
+  'townHouse',
+  'workerHouse',
+  'pwpost',
+  'cc',
+  'pw',
+  'personnel',
+  'sml',
+  'p8',
+  's9',
+  'g81',
+  't11',
+  't3',
+  'pw3',
+  'coach',
+  'omk',
+  'pw4',
+  'hrmz',
+  'flatWagon',
+  'ssml',
+  'gml',
+  'ommk',
+  'g10',
+];
+
 function cacheableModel(type?: string) {
   return [
-    'expressCoach',
-    'townHouse',
-    'workerHouse',
-    'pwpost',
-    'cc',
-    'pw',
-    'personnel',
-    'sml',
-    'p8',
-    'g81',
-    't11',
-    't3',
-    'pw3',
-    'coach',
-    'omk',
-    'pw4',
-    'hrmz',
-    'flatWagon',
-    'ssml',
-    'gml',
-    'ommk',
-    'g10',
+    ...MODEL_TYPES,
     'blockPost',
     'signalBox',
     'sawmill',
@@ -131,30 +136,7 @@ function cacheableModel(type?: string) {
 }
 
 function uncachedModel(type?: string) {
-  return [
-    'expressCoach',
-    'townHouse',
-    'workerHouse',
-    'pwpost',
-    'cc',
-    'pw',
-    'personnel',
-    'sml',
-    'p8',
-    'g81',
-    't11',
-    't3',
-    'pw3',
-    'g10',
-    'omk',
-    'pw4',
-    'hrmz',
-    'flatWagon',
-    'ssml',
-    'gml',
-    'ommk',
-    'coach',
-  ].includes(type ?? '');
+  return MODEL_TYPES.includes(type ?? '');
 }
 
 function destroyedEntry(entry: Entry) {

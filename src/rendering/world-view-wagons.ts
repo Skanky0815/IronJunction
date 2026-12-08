@@ -12,6 +12,7 @@ import { createWorldCc } from './world-view-cc';
 import { createWorldPw } from './world-view-pw';
 import { createWorldSml } from './world-view-sml';
 import { createWorldP8 } from './world-view-p8';
+import { createWorldS9 } from './world-view-s9';
 import { createWorldG81 } from './world-view-g81';
 import type { GameState, Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
@@ -88,6 +89,7 @@ export const WHEELED_SCENES = {
 export const PLAIN_SCENES = {
   g81: (m) => stateScene(createWorldG81(m)),
   p8: (m) => stateScene(createWorldP8(m)),
+  s9: (m) => stateScene(createWorldS9(m)),
   t11: createWorldT11,
   t3: createWorldT3,
   pw: createWorldPw,

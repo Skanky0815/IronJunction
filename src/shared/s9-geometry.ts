@@ -1,0 +1,9 @@
+export const S9_TENDER_GAP = 0.1;
+export const S9_ENGINE_LENGTH = 13.11;
+export const S9_TENDER_LENGTH = 8.648;
+export const S9_LENGTH = S9_ENGINE_LENGTH + S9_TENDER_GAP + S9_TENDER_LENGTH;
+export const S9_FRONT = S9_LENGTH / 2;
+export const S9_JOINT = S9_FRONT - S9_ENGINE_LENGTH;
+export const S9_TENDER_FRONT = S9_JOINT - S9_TENDER_GAP;
+export const S9_ENGINE_CENTER = (S9_FRONT + S9_JOINT) / 2;
+export const S9_TENDER_CENTER = (S9_TENDER_FRONT - S9_FRONT) / 2;

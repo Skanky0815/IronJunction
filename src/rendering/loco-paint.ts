@@ -17,4 +17,5 @@ export const LOCO_PAINT = {
   darkRed: shade(chassis, 0.8),
   black,
   roof: black,
+  motion: 0x3a3123,
 };

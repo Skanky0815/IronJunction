@@ -5,6 +5,7 @@ import { drawLabHrmz } from './asset-lab-hrmz-drawing';
 import { drawLabPw4 } from './asset-lab-pw4-drawing';
 import { drawLabOmmk } from './asset-lab-ommk-drawing';
 import { drawLabP8 } from './asset-lab-p8';
+import { drawLabS9 } from './asset-lab-s9';
 import { drawLabExpress } from './asset-lab-express';
 import { drawLabPwPost } from './asset-lab-pwpost';
 import { drawLabCc } from './asset-lab-cc';
@@ -34,6 +35,7 @@ const DRAW: Record<
   sml: drawLabSml,
   g81: drawLabG81,
   p8: drawLabP8,
+  s9: drawLabS9,
   t11: drawLabT11,
   t3: drawLabT3,
   pw3: drawLabPw3,

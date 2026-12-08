@@ -59,7 +59,7 @@ function valveGear(s: number, rotation: number) {
     ),
   ];
 }
-function expansionLink(pivot: Vec3, bottom: Vec3) {
+export function expansionLink(pivot: Vec3, bottom: Vec3, steel = P8.gearSteel) {
   const dx = (bottom.x - pivot.x) / 0.4,
     dz = (bottom.z - pivot.z) / 0.4;
   return [-1, 1].flatMap((s) => {
@@ -72,20 +72,26 @@ function expansionLink(pivot: Vec3, bottom: Vec3) {
         pivot.z + dz * t + dx * offset,
       );
     });
-    return path.slice(1).map((p, i) => tube(path[i], p, 0.012, P8.gearSteel));
+    return path.slice(1).map((p, i) => tube(path[i], p, 0.012, steel));
   });
 }
-function flutedRod(a: Vec3, b: Vec3, s: number, r: number) {
+export function flutedRod(
+  a: Vec3,
+  b: Vec3,
+  s: number,
+  r: number,
+  steel = P8.gearSteel,
+) {
   const face = (p: Vec3) => ({ ...p, y: p.y + s * r * 0.9 });
   return [
-    tube(a, b, r, P8.gearSteel),
+    tube(a, b, r, steel),
     tube(face(a), face(b), r * 0.3, P8.darkRed),
     ...[a, b].map((p) =>
       tube(
         point(p.x, p.y - 0.065, p.z),
         point(p.x, p.y + 0.065, p.z),
         r * 1.8,
-        P8.gearSteel,
+        steel,
       ),
     ),
   ];

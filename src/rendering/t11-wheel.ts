@@ -34,7 +34,7 @@ export function t11Wheel(
 }
 function rim(y: number, radius: number, side: number, driven: boolean) {
   return [
-    ...ring(y, radius, radius - 0.075, 0.15, T11.steel, radius),
+    ...ring(y, radius, radius - 0.075, 0.15, T11.motion, radius),
     ...ring(
       y + side * 0.012,
       radius - 0.045,
