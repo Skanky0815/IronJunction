@@ -5,7 +5,7 @@ import { view } from './gpu-model';
 import { releaseAfterUpload } from './gpu-release';
 
 const vertex = `
-in vec2 aBase;
+in vec3 aSite;
 in vec2 aCorner;
 in vec2 aUv;
 out vec2 vUv;
@@ -16,7 +16,8 @@ uniform vec4 uView;
 uniform mat3 uStageToWorld;
 ${WORLD_DEPTH_GLSL}
 void main() {
-  vec2 c = vec2(aCorner.x, aCorner.y * uView.w);
+  vec2 aBase = aSite.xy;
+  vec2 c = aCorner * aSite.z * vec2(1.0, uView.w);
   vec2 offset = vec2(c.x * uView.y + c.y * uView.x, -c.x * uView.x + c.y * uView.y);
   float depth = (aBase.x * uView.x + aBase.y * uView.y) * uView.z;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
@@ -37,42 +38,49 @@ void main() {
 export type VegetationInstance = { x: number; y: number; scale: number };
 type Prototype = { texture: Texture; bounds: Rectangle };
 
-function buffers(sites: VegetationInstance[], { bounds: b }: Prototype) {
-  const base: number[] = [],
-    corner: number[] = [],
-    uv: number[] = [],
-    index: number[] = [];
-  const corners = [
-    [b.x, b.y, 0, 0],
-    [b.x + b.width, b.y, 1, 0],
-    [b.x + b.width, b.y + b.height, 1, 1],
-    [b.x, b.y + b.height, 0, 1],
-  ];
-  sites.forEach((site, i) => {
-    for (const [x, y, u, v] of corners) {
-      base.push(site.x, site.y);
-      corner.push(x * site.scale, y * site.scale);
-      uv.push(u, v);
-    }
-    index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+function corners({ bounds: b }: Prototype) {
+  return {
+    corner: new Float32Array([
+      b.x,
+      b.y,
+      b.x + b.width,
+      b.y,
+      b.x + b.width,
+      b.y + b.height,
+      b.x,
+      b.y + b.height,
+    ]),
+    uv: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]),
+    index: new Uint16Array([0, 1, 2, 0, 2, 3]),
+  };
+}
+
+export function siteBuffer(sites: VegetationInstance[]) {
+  const data = new Float32Array(sites.length * 3);
+  sites.forEach((site, i) => data.set([site.x, site.y, site.scale], i * 3));
+  return data;
+}
+
+function vegetationGeometry(prototype: Prototype, sites: VegetationInstance[]) {
+  const { corner, uv, index } = corners(prototype),
+    buffer = siteBuffer(sites);
+  return new Geometry({
+    attributes: {
+      aSite: { buffer, format: 'float32x3', instance: true },
+      aCorner: { buffer: corner, format: 'float32x2' },
+      aUv: { buffer: uv, format: 'float32x2' },
+    },
+    indexBuffer: index,
+    instanceCount: sites.length,
   });
-  return { base, corner, uv, index };
 }
 
 export function vegetationMesh(
   prototype: Prototype,
   sites: VegetationInstance[],
 ) {
-  const b = buffers(sites, prototype);
   const geometry = releaseAfterUpload(
-    new Geometry({
-      attributes: {
-        aBase: { buffer: new Float32Array(b.base), format: 'float32x2' },
-        aCorner: { buffer: new Float32Array(b.corner), format: 'float32x2' },
-        aUv: { buffer: new Float32Array(b.uv), format: 'float32x2' },
-      },
-      indexBuffer: new Uint32Array(b.index),
-    }),
+    vegetationGeometry(prototype, sites),
     'vegetation',
   );
   const shader = Shader.from({
