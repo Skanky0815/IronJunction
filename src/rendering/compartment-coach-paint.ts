@@ -1,3 +1,4 @@
+import { poseRepeated } from './gpu/gpu-pose';
 import { cacheFlat, gpuActive } from './gpu/gpu-routing';
 import { facesViewer, viewDepth } from './modular/assembly';
 import { roofOrder } from './compartment-coach-roof-order';
@@ -31,7 +32,8 @@ export function paintCoachLayer(
   occlusion: Face[] = [],
 ) {
   if (gpuActive() && !side) {
-    paintAssemblyFaces(g, assemblyFaces(parts), materials);
+    if (!poseRepeated(g, parts, materials))
+      paintAssemblyFaces(g, assemblyFaces(parts), materials);
     return;
   }
   if (side) paintG10Side(g, parts, materials);

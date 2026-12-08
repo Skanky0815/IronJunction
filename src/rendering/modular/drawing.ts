@@ -1,4 +1,5 @@
 import { gpuTarget } from '../gpu/gpu-routing';
+import { poseRepeated } from '../gpu/gpu-pose';
 import { paintedLight, paintFaceRim } from './painted-finish';
 import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
@@ -25,6 +26,7 @@ export function paintAssemblyParts(
           ...p,
           shapes: p.shapes.filter((s) => s.kind !== 'tube' || s.radius >= 0.05),
         }));
+  if (detailed && poseRepeated(g, parts, materials)) return;
   paintAssemblyFaces(g, assemblyFaces(geometry), materials, painted, rims);
 }
 
@@ -103,12 +105,14 @@ function paintMaterialFinish(
     g.poly(flat).fill({ color: 0xa29d94, alpha: 0.35 });
 }
 
+const ORDERED = { ordered: true, bias: 0.02 };
 export function paintAssemblyInOrder(
   g: Graphics,
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
   g.clear();
+  if (poseRepeated(g, parts, materials, ORDERED)) return;
   const model = gpuTarget(g, materials);
   if (model)
     return model.setFaces(
@@ -118,7 +122,7 @@ export function paintAssemblyInOrder(
             assemblyFaces([{ ...part, shapes: [shape] }]),
           ),
         )
-        .map((face) => ({ ...face, bias: 0.02 })),
+        .map((face) => ({ ...face, bias: ORDERED.bias })),
       materials,
     );
   for (const part of parts) {

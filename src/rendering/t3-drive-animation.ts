@@ -1,4 +1,5 @@
 import { gpuActive } from './gpu/gpu-routing';
+import { poseAssembly } from './gpu/gpu-pose';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -60,7 +61,8 @@ export function attachT3Drive(
 function paintGpuDrive(d: DriveDrawing, phase: number) {
   d.moving.visible = true;
   const parts = movingParts(d, (phase * Math.PI) / 180);
-  paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
+  if (!poseAssembly(d.moving, parts, d.materials))
+    paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
 export function updateT3Drive(object: Container, rotation: number) {
   const d = drawings.get(object),

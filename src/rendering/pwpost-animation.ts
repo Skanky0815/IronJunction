@@ -1,3 +1,4 @@
+import { poseRepeated } from './gpu/gpu-pose';
 import { createCpuPwPost, updateCpuPwPost } from './pwpost-cpu-animation';
 import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -11,7 +12,7 @@ import { placedPwPostParts, placedPwPostDoors } from './pwpost-model';
 import { pwPostPalette } from './pwpost-drawing';
 import { addPwPostLettering } from './pwpost-lettering';
 import { spokePart } from './wheel-spokes';
-import { detailFaces } from './gpu/gpu-details';
+import { paintDetails } from './gpu/gpu-details';
 import { PWPOST } from './pwpost-spec';
 export type PwPostMotion = {
   door: number;
@@ -99,7 +100,8 @@ export function updatePwPostMotion(object: Container, motion: PwPostMotion) {
 function paintDoors(m: Moving, door: number) {
   const parts = placedPwPostDoors(m.angle, door);
   if (m.gpu) {
-    paintAssemblyFaces(m.doors, assemblyFaces(parts), m.palette);
+    if (!poseRepeated(m.doors, parts, m.palette))
+      paintAssemblyFaces(m.doors, assemblyFaces(parts), m.palette);
     gpuModelOf(m.doors)?.place(0, 0, m.yaw);
   } else {
     m.doors.clear();
@@ -109,7 +111,7 @@ function paintDoors(m: Moving, door: number) {
 function paintWheels(m: Moving, phase: number) {
   const part = spokePart([-PWPOST.axleBase / 2, PWPOST.axleBase / 2], phase, 0);
   if (m.gpu) {
-    paintAssemblyFaces(m.wheels, detailFaces([part], 0, 0.006), {});
+    paintDetails(m.wheels, [part], 0, 0.006);
     gpuModelOf(m.wheels)?.place(0, 0, m.yaw);
   } else {
     m.wheels.clear();

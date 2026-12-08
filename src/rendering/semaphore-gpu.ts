@@ -6,6 +6,7 @@ import type { MaterialPalette as Palette } from './coal-materials';
 import { point } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
 import { createGpuModel } from './gpu/gpu-model';
+import { createPosedModel, posesEnabled } from './gpu/gpu-pose';
 import { placePlate, signalPlate } from './signal-plates';
 import { semaphoreStructure, turnSignalParts } from './semaphore-model';
 import { semaphoreMovingParts } from './semaphore-arms';
@@ -13,6 +14,18 @@ import type { MaterialPalette } from './coal-materials';
 
 const facesOf = (parts: Parameters<typeof turnSignalParts>[0]) =>
   assemblyFaces(turnSignalParts(parts, 0));
+
+function armPainter(
+  root: Container,
+  moving: ReturnType<typeof createGpuModel>,
+) {
+  const posed = posesEnabled() ? createPosedModel(moving) : null;
+  root.once('destroyed', () => posed?.destroy());
+  return (angles: number[]) =>
+    posed
+      ? posed.pose(turnSignalParts(semaphoreMovingParts(angles), 0))
+      : moving.setFaces(facesOf(semaphoreMovingParts(angles)));
+}
 
 export function createGpuSemaphore(
   arms: 1 | 2,
@@ -27,8 +40,7 @@ export function createGpuSemaphore(
   body.setFaces(facesOf(semaphoreStructure(arms)));
   root.addChild(body.root, moving.root, plate);
   root.label = `semaphore:${arms}:${signalYawLabel(yaw)}`;
-  const paint = (angles: number[]) =>
-    moving.setFaces(facesOf(semaphoreMovingParts(angles)));
+  const paint = armPainter(root, moving);
   const view = (
     ground: { x: number; y: number },
     yaw: number,

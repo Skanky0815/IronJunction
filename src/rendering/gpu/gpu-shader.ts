@@ -29,6 +29,16 @@ export const GLOW_VERTEX = `
   vGlowColor = mix(warm, mix(own, vec3(1.0), 0.25), lamp);
   vAlpha = max(vAlpha, 0.9 * vGlow);`;
 
+export const POSE_COLUMNS = 32;
+export const POSE_GLSL = `
+uniform highp sampler2D uPose;
+mat4 poseMatrix(float bone) {
+  int b = int(bone + 0.5);
+  ivec2 at = ivec2((b % ${POSE_COLUMNS}) * 3, b / ${POSE_COLUMNS});
+  return transpose(mat4(texelFetch(uPose, at, 0), texelFetch(uPose, at + ivec2(1, 0), 0), texelFetch(uPose, at + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0)));
+}`;
+const POSE_HEAD = `
+in float aBone;${POSE_GLSL}`;
 const VERTEX_HEAD = `
 in vec3 aPosition;
 in vec3 aNormal;
@@ -64,8 +74,15 @@ in vec4 aGlow;
 out float vGlow;
 out vec3 vGlowColor;
 uniform vec4 uNight;`;
+const POSED = `
+  mat4 pose = poseMatrix(aBone);
+  vec3 restPoint = (pose * vec4(aPosition, 1.0)).xyz;
+  vec3 restNormal = normalize(mat3(pose) * aNormal);`;
+const UNPOSED = `
+  vec3 restPoint = aPosition;
+  vec3 restNormal = aNormal;`;
 const VERTEX_MAIN = `
-  vec3 placedPoint = placed(aPosition);
+  vec3 placedPoint = placed(restPoint);
   vec2 g = placedPoint.xy;
   float z = placedPoint.z;
   float c = cos(uPlace.z);
@@ -75,7 +92,7 @@ const VERTEX_MAIN = `
   float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z + uPlace.w * aMaterial.w;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
-  vec3 normal = vec3(aNormal.x * uRoll.x - aNormal.z * uRoll.y, aNormal.y, aNormal.x * uRoll.y + aNormal.z * uRoll.x);
+  vec3 normal = vec3(restNormal.x * uRoll.x - restNormal.z * uRoll.y, restNormal.y, restNormal.x * uRoll.y + restNormal.z * uRoll.x);
   vec3 n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z);
   float diffuse = max(0.0, dot(n, uSun.xyz));
   vec3 light = (aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb;
@@ -85,12 +102,16 @@ const VERTEX_MAIN = `
   vTex = floor(aMaterial.x + 0.5);
   vAlpha = fract(aMaterial.x + 0.5) * 2.0;`;
 
-export const modelVertex = (glow: boolean) =>
-  `${glow ? GLOW_HEAD : ''}${VERTEX_HEAD}
-void main() {${VERTEX_MAIN}${glow ? GLOW_VERTEX : ''}
+const ES300 = '#version 300 es\n';
+export const modelVertex = (glow: boolean, posed = false) =>
+  `${posed ? ES300 : ''}${glow ? GLOW_HEAD : ''}${posed ? POSE_HEAD : ''}${VERTEX_HEAD}
+void main() {${posed ? POSED : UNPOSED}${VERTEX_MAIN}${glow ? GLOW_VERTEX : ''}
 }`;
 
-export const modelFragment = (glow: boolean) => `
+export const modelFragment = (
+  glow: boolean,
+  posed = false,
+) => `${posed ? ES300 : ''}
 in vec3 vColor;
 in vec2 vUv;
 in float vTex;

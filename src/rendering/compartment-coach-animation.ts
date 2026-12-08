@@ -1,7 +1,6 @@
 import { coachAxleBase } from './compartment-coach-length';
 import { gpuActive } from './gpu/gpu-routing';
-import { detailFaces } from './gpu/gpu-details';
-import { paintAssemblyFaces } from './modular/drawing';
+import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
 import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -134,7 +133,7 @@ function paintSpokes(m: Moving, phase: number) {
   if (gpuActive() && !m.side) {
     const axle = coachAxleBase(m.variant, m.length) / 2;
     const part = spokePart([-axle, 0, axle], phase, 0);
-    paintAssemblyFaces(m.spokes, detailFaces([part], m.angle, 0.006), {});
+    paintDetails(m.spokes, [part], m.angle, 0.006);
   } else
     paintCoachLayer(
       m.spokes,

@@ -1,3 +1,4 @@
+import { poseRepeated } from './gpu/gpu-pose';
 import { gpuActive } from './gpu/gpu-routing';
 import { cacheFlat } from './gpu/gpu-routing';
 import { facesViewer } from './modular/assembly';
@@ -16,6 +17,7 @@ export function paintOmkLayer(
 ) {
   g.clear();
   if (side) paintG10Side(g, parts, palette);
+  else if (gpuActive() && poseRepeated(g, parts, palette)) return;
   else
     paintAssemblyFaces(
       g,

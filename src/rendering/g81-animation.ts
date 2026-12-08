@@ -1,6 +1,7 @@
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { G81Variant } from './g81-model';
 import { gpuActive } from './gpu/gpu-routing';
+import { poseAssembly } from './gpu/gpu-pose';
 import { G81_REST } from './g81-motion';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -106,7 +107,8 @@ function setSettled(d: Drawing, settled: boolean) {
 function paintGpuPose(d: Drawing, motion: G81Motion) {
   d.moving.visible = true;
   const parts = placedG81MovingParts(d.angle, motion, d.variant);
-  paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
+  if (!poseAssembly(d.moving, parts, d.materials))
+    paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
 
 const drivePlanes = (parts: PlacedPart[]) => [

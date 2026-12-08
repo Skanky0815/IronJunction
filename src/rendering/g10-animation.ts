@@ -1,6 +1,5 @@
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
-import { detailFaces } from './gpu/gpu-details';
-import { paintAssemblyFaces } from './modular/drawing';
+import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
 import { Container, Graphics } from 'pixi.js';
 import { point, project, transform } from './modular/assembly';
@@ -59,7 +58,7 @@ function paintGpuSpokes(
   phase: number,
 ) {
   const part = spokePart([-2.25, 2.25], phase, -wagonFrameCenter(cab));
-  paintAssemblyFaces(g, detailFaces([part], angle, 0.006), {});
+  paintDetails(g, [part], angle, 0.006);
 }
 function paintSpokes(moving: Moving, phase: number) {
   const { spokes: g, angle, sideView, cab } = moving;

@@ -1,4 +1,7 @@
-import { createMechanicalDrive } from './mechanical-drive-drawing';
+import {
+  driveGraphics,
+  paintMechanicalDrive,
+} from './mechanical-drive-drawing';
 import { heightOffset, point } from '../modular/assembly';
 import { BED_TOP, RAIL_LEVEL } from '../track-style';
 import { gpuLift } from '../gpu/gpu-routing';
@@ -131,22 +134,19 @@ export function paintWorldTurnouts(
 }
 
 function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: Entry) {
-  for (const child of e.drive.removeChildren())
-    child.destroy({ children: true });
   if (sw.hand) return;
-  e.drive.addChild(
-    gpuLift(driveLift(ctx, sw), () =>
-      createMechanicalDrive(
-        s.network,
-        sw,
-        {
-          pivot: point(),
-          yaw: 0,
-          side: mapStretcherSide(ctx, sw),
-          elapsed: e.elapsed,
-        },
-        { ...ctx.artwork.coal, ...ctx.artwork.platform },
-      ),
+  gpuLift(driveLift(ctx, sw), () =>
+    paintMechanicalDrive(
+      driveGraphics(e.drive),
+      s.network,
+      sw,
+      {
+        pivot: point(),
+        yaw: 0,
+        side: mapStretcherSide(ctx, sw),
+        elapsed: e.elapsed,
+      },
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
     ),
   );
 }

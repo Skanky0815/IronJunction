@@ -1,6 +1,7 @@
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { P8Variant } from './p8-model';
 import { gpuActive } from './gpu/gpu-routing';
+import { poseAssembly } from './gpu/gpu-pose';
 import { P8_REST } from './p8-motion';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -94,7 +95,8 @@ function quantized(m: P8Motion): P8Motion {
 function paintGpuPose(d: Drawing, motion: P8Motion) {
   d.moving.visible = true;
   const parts = placedP8MovingParts(d.angle, motion, d.variant);
-  paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
+  if (!poseAssembly(d.moving, parts, d.materials))
+    paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
 
 const drivePlanes = (parts: PlacedPart[]) => [

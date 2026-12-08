@@ -7,10 +7,10 @@ import {
 } from './ground-signal-model';
 import type { GroundSignalVariant } from './ground-signal-model';
 import type { MaterialPalette } from './coal-materials';
-import { paintAssemblyFaces, paintAssemblyParts } from './modular/drawing';
+import { paintAssemblyParts } from './modular/drawing';
 import { signalYawLabel } from './semaphore-model';
 import { gpuActive } from './gpu/gpu-routing';
-import { detailFaces } from './gpu/gpu-details';
+import { paintDetails } from './gpu/gpu-details';
 import { placePlate, signalPlate } from './signal-plates';
 
 const PLATE_SCALE = 0.0038;
@@ -22,11 +22,7 @@ function paintFace(
   yaw: number,
 ) {
   if (gpuActive())
-    return paintAssemblyFaces(
-      face,
-      detailFaces([groundFacePart(variant, angle)], yaw, 0.01),
-      {},
-    );
+    return paintDetails(face, [groundFacePart(variant, angle)], yaw, 0.01);
   face.clear();
   for (const shape of groundSignalFace(variant, angle, yaw))
     face.poly(shape.points).fill(shape.color);

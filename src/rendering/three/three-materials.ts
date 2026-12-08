@@ -2,6 +2,7 @@ import {
   DoubleSide,
   ExternalTexture,
   LessDepth,
+  MeshDepthMaterial,
   ShaderMaterial,
   UniformsLib,
   UniformsUtils,
@@ -12,7 +13,12 @@ import { Texture } from 'pixi.js';
 import type { TextureSource, WebGLRenderer } from 'pixi.js';
 import { SAMPLERS } from '../gpu/gpu-shader';
 import type { ModelMesh } from './model-engine';
-import { THREE_MODEL_FRAGMENT, THREE_MODEL_VERTEX } from './three-shader';
+import {
+  POSE_DEPTH_HEAD,
+  POSE_POINT,
+  THREE_MODEL_FRAGMENT,
+  THREE_MODEL_VERTEX,
+} from './three-shader';
 
 export type ModelLook = { write: boolean; glow: boolean };
 export type SharedUniforms = Record<
@@ -58,19 +64,42 @@ function createExternals(pixi: WebGLRenderer) {
   };
 }
 
+export const poseSource = (mesh: ModelMesh) =>
+  (mesh.shader!.resources as Record<string, TextureSource | undefined>).uPose;
+
+function depthMaterial(pose: ExternalTexture) {
+  const material = new MeshDepthMaterial();
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPose = { value: pose };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `${POSE_DEPTH_HEAD}\n#include <common>`)
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>${POSE_POINT}`,
+      );
+  };
+  material.customProgramCacheKey = () => 'model-pose';
+  return material;
+}
+
 function build(
   textures: ExternalTexture[],
   look: ModelLook,
   shared: SharedUniforms,
+  pose?: ExternalTexture,
 ) {
   return new ShaderMaterial({
     vertexShader: THREE_MODEL_VERTEX,
     fragmentShader: THREE_MODEL_FRAGMENT,
-    defines: look.glow ? { MODEL_GLOW: 1 } : {},
+    defines: {
+      ...(look.glow && { MODEL_GLOW: 1 }),
+      ...(pose && { MODEL_POSE: 1 }),
+    },
     uniforms: {
       ...UniformsUtils.clone(UniformsLib.lights),
       ...Object.fromEntries(textures.map((t, i) => [`uT${i}`, { value: t }])),
       uPlace: { value: new Vector4() },
+      ...(pose && { uPose: { value: pose } }),
       ...shared,
     },
     lights: true,
@@ -82,22 +111,49 @@ function build(
   });
 }
 
+function createCache() {
+  const cache = new Map<string, ShaderMaterial | MeshDepthMaterial>();
+  const drop = (pose: TextureSource) => {
+    for (const [key, material] of cache) {
+      if (!key.endsWith(`/${pose.uid}`)) continue;
+      material.dispose();
+      cache.delete(key);
+    }
+  };
+  const cached = <T extends ShaderMaterial | MeshDepthMaterial>(
+    key: string,
+    pose: TextureSource | undefined,
+    make: () => T,
+  ) => {
+    let material = cache.get(key) as T | undefined;
+    if (!material) {
+      material = make();
+      cache.set(key, material);
+      if (pose) pose.once('destroy', () => drop(pose));
+    }
+    return material;
+  };
+  return { cache, cached };
+}
+
 export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
   const externals = createExternals(pixi),
-    cache = new Map<string, ShaderMaterial>();
+    { cache, cached } = createCache();
   return {
     refresh: externals.refresh,
     count: () => cache.size,
     of(mesh: ModelMesh, look: ModelLook) {
       const used = sources(mesh),
-        key = `${used.map((s) => s.uid).join(',')}/${look.write}/${look.glow}`;
-      let material = cache.get(key);
-      if (!material) {
-        material = build(used.map(externals.of), look, shared);
-        cache.set(key, material);
-      }
-      return material;
+        pose = poseSource(mesh),
+        looks = `${look.write}/${look.glow}/${pose?.uid ?? ''}`;
+      return cached(`${used.map((s) => s.uid).join(',')}/${looks}`, pose, () =>
+        build(used.map(externals.of), look, shared, pose && externals.of(pose)),
+      );
     },
+    depthOf: (pose: TextureSource) =>
+      cached(`depth/${pose.uid}`, pose, () =>
+        depthMaterial(externals.of(pose)),
+      ),
     dispose() {
       for (const material of cache.values()) material.dispose();
       cache.clear();

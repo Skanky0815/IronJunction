@@ -3,9 +3,8 @@ import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { coachRotatedSpokes } from './compartment-coach-motion';
 import { paintCoachLayer } from './compartment-coach-paint';
-import { detailFaces } from './gpu/gpu-details';
+import { paintDetails } from './gpu/gpu-details';
 import { gpuActive } from './gpu/gpu-routing';
-import { paintAssemblyFaces } from './modular/drawing';
 import { spokePart } from './wheel-spokes';
 import { placedPw3Parts } from './pw3-model';
 
@@ -31,7 +30,7 @@ export type Pw3Wheels = {
 export function paintPw3Wheels(w: Pw3Wheels, phase: number) {
   if (gpuActive() && !w.side) {
     const part = spokePart(PW3_AXLES, phase, 0);
-    paintAssemblyFaces(w.graphics, detailFaces([part], w.angle, 0.006), {});
+    paintDetails(w.graphics, [part], w.angle, 0.006);
     return;
   }
   w.graphics.clear();

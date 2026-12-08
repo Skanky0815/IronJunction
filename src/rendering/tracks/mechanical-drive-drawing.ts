@@ -21,15 +21,30 @@ export function createMechanicalDrive(
   view: DriveView,
   materials: MaterialPalette,
 ) {
-  const model = mechanicalDriveModel(n, sw, view.side, view.elapsed, view.open);
-  const placed = placeDriveParts(model, view);
   const root = new Container({
     label: `mechanical-drive:${view.open ? 'open' : 'covered'}`,
   });
   const g = new Graphics();
-  paintAssemblyInOrder(g, placed, materials);
+  paintMechanicalDrive(g, n, sw, view, materials);
   root.addChild(g);
   return root;
+}
+
+export function paintMechanicalDrive(
+  g: Graphics,
+  n: Network,
+  sw: Switch,
+  view: DriveView,
+  materials: MaterialPalette,
+) {
+  const model = mechanicalDriveModel(n, sw, view.side, view.elapsed, view.open);
+  paintAssemblyInOrder(g, placeDriveParts(model, view), materials);
+}
+
+export function driveGraphics(drive: Container) {
+  const known = drive.children[0];
+  if (known instanceof Graphics) return known;
+  return drive.addChild(new Graphics());
 }
 
 export function placeDriveParts(

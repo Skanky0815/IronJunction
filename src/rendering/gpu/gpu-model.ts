@@ -9,6 +9,7 @@ import {
   Texture,
   UniformGroup,
 } from 'pixi.js';
+import type { TextureSource } from 'pixi.js';
 import type { MaterialPalette } from '../coal-materials';
 import type { MaterialKind } from '../modular/assembly';
 import { HEIGHT_SLANT } from '../modular/assembly';
@@ -79,6 +80,7 @@ export function geometryOf(
         aMaterial: { buffer: b.material, format: 'float32x4' },
         aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
         ...(glow && { aGlow: { buffer: b.glow, format: 'float32x4' } }),
+        ...(b.bone.length && { aBone: { buffer: b.bone, format: 'float32' } }),
       },
       indexBuffer: b.index,
     }),
@@ -127,20 +129,37 @@ function addGroup(root: Container, { faces, slots, shader }: Group) {
 
 export function shaderCache(place: UniformGroup) {
   const shaders = new Map<string, Shader>();
-  return (slots: MaterialKind[], palette: MaterialPalette, glow = false) => {
+  return (
+    slots: MaterialKind[],
+    palette: MaterialPalette,
+    glow = false,
+    pose?: TextureSource,
+  ) => {
     const key =
-      slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',') + `/${glow}`;
+      slots.map((k) => `${k}:${palette[k]?.uid ?? 0}`).join(',') +
+      `/${glow}/${pose?.uid ?? ''}`;
     let shader = shaders.get(key);
     if (!shader) {
       shader = Shader.from({
-        gl: { vertex: modelVertex(glow), fragment: modelFragment(glow) },
-        resources: { view, place, ...textures(slots, palette) },
+        gl: {
+          vertex: modelVertex(glow, !!pose),
+          fragment: modelFragment(glow, !!pose),
+        },
+        resources: {
+          view,
+          place,
+          ...textures(slots, palette),
+          ...(pose && { uPose: pose }),
+        },
       });
       shaders.set(key, shader);
     }
     return shader;
   };
 }
+
+const grouped = (faces: GpuFace[], palette: MaterialPalette) =>
+  materialGroups(layerCoplanar(faces), palette);
 
 function clearMeshes(root: Container) {
   for (const child of root.removeChildren()) {
@@ -153,23 +172,26 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   const root = new Container(),
     place = modelPlacement(lift),
     shaderFor = shaderCache(place);
-  const setFaces = (faces: GpuFace[], palette = materials) => {
+  let version = 0;
+  const setFaces = (
+    faces: GpuFace[],
+    palette = materials,
+    pose?: TextureSource,
+  ) => {
     clearMeshes(root);
-    for (const { faces: group, slots } of materialGroups(
-      layerCoplanar(faces),
-      palette,
-    ))
+    version++;
+    for (const { faces: group, slots } of grouped(faces, palette))
       addGroup(root, {
         faces: group,
         slots,
-        shader: (glow) => shaderFor(slots, palette, glow),
+        shader: (glow) => shaderFor(slots, palette, glow, pose),
       });
   };
-  const placeAt = placementUpdater(place);
   return {
     root,
     setFaces,
-    place: placeAt,
+    version: () => version,
+    place: placementUpdater(place),
     roll: (angle: number, x: number, z: number) =>
       rollModel(place, angle, x, z),
   };

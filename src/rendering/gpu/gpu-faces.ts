@@ -7,7 +7,7 @@ import type { MaterialKind, Vec3 } from '../modular/assembly';
 import { SAMPLERS } from './gpu-shader';
 import { packedValue } from './gpu-pack';
 
-export type GpuFace = Face & { bias?: number; unlit?: boolean };
+export type GpuFace = Face & { bias?: number; unlit?: boolean; bone?: number };
 const rgb = (c: number) => [16, 8, 0].map((s) => ((c >> s) & 255) / 255);
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
 const unit = (a: Vec3) => {
@@ -141,6 +141,7 @@ export type ModelArrays = {
   material: Float32Array;
   overlay: Uint8Array;
   glow: Float32Array;
+  bone: Float32Array;
   index: Uint32Array;
 };
 
@@ -149,6 +150,7 @@ function allocate(
   triangles: number[][],
   glow: boolean,
 ): ModelArrays {
+  const posed = faces[0]?.bone !== undefined;
   let vertices = 0,
     indices = 0;
   faces.forEach((face, i) => {
@@ -163,6 +165,7 @@ function allocate(
     material: new Float32Array(vertices * 4),
     overlay: new Uint8Array(vertices * 4),
     glow: new Float32Array(glow ? vertices * 4 : 0),
+    bone: new Float32Array(posed ? vertices : 0),
     index: new Uint32Array(indices),
   };
 }
@@ -216,6 +219,7 @@ function writeFace(
     out.uv[at * 2 + 1] = swap ? a : b;
     writeStyle(out, at, style);
     if (glow) out.glow.set(glow, at * 4);
+    if (out.bone.length) out.bone[at] = face.bone ?? 0;
   }
   for (const i of triangles) out.index[cursor.index++] = start + i;
 }

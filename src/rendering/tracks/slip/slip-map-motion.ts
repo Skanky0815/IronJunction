@@ -7,7 +7,7 @@ import { placeAssembly, point } from '../../modular/assembly';
 import { paintAssemblyInOrder } from '../../modular/drawing';
 import { RAIL_LEVEL } from '../../track-style';
 import { bedHeight } from '../track3d/track3d-bed-height';
-import { placeDriveParts } from '../mechanical-drive-drawing';
+import { driveGraphics, placeDriveParts } from '../mechanical-drive-drawing';
 import { RAIL_PROFILE } from '../track3d/track3d-profile';
 import { slipStrip } from './slip-map-parts';
 import {
@@ -29,11 +29,9 @@ const materials = (ctx: WorldContext) => ({
 });
 
 function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: SlipEntry) {
-  for (const child of e.drive.removeChildren())
-    child.destroy({ children: true });
   if (sw.hand) return;
   const model = slipDriveModel(s.network, sw, e.elapsed),
-    g = new Graphics();
+    g = driveGraphics(e.drive);
   gpuLift(bedHeight(s.network, model.origin), () =>
     paintAssemblyInOrder(
       g,
@@ -46,7 +44,6 @@ function paintDrive(ctx: WorldContext, s: GameState, sw: Switch, e: SlipEntry) {
       materials(ctx),
     ),
   );
-  e.drive.addChild(g);
 }
 
 function paintRods(s: GameState, sw: Switch, e: SlipEntry) {

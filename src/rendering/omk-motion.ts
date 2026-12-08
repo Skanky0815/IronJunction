@@ -1,7 +1,6 @@
 import { omkGpuDoors } from './omk-door-motion';
 import { gpuActive } from './gpu/gpu-routing';
-import { detailFaces } from './gpu/gpu-details';
-import { paintAssemblyFaces } from './modular/drawing';
+import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import type { Container, Graphics } from 'pixi.js';
@@ -112,10 +111,11 @@ function doorParts(
 }
 function paintSpokes({ spokes: g, angle, side }: Moving, phase: number) {
   if (gpuActive() && !side)
-    return paintAssemblyFaces(
+    return paintDetails(
       g,
-      detailFaces([spokePart([-2, 2], phase, -OMK.center)], angle, 0.006),
-      {},
+      [spokePart([-2, 2], phase, -OMK.center)],
+      angle,
+      0.006,
     );
   const p = spokeProjection(angle, side);
   g.clear();

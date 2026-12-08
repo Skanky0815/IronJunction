@@ -1,6 +1,7 @@
 import {
   GLOW_VERTEX,
   MATERIAL_SAMPLERS,
+  POSE_GLSL,
   SAMPLE_MATERIAL,
 } from '../gpu/gpu-shader';
 import { DEPTH_RANGE } from './three-projection';
@@ -21,6 +22,23 @@ const GLOW_MAIN = `
 #ifdef MODEL_GLOW${GLOW_VERTEX}
 #endif`;
 
+const POSE_HEAD = `
+#ifdef MODEL_POSE
+attribute float aBone;${POSE_GLSL}
+#endif`;
+
+export const POSE_POINT = `
+#ifdef MODEL_POSE
+  transformed = (poseMatrix(aBone) * vec4(transformed, 1.0)).xyz;
+#endif`;
+
+const POSE_NORMAL = `
+#ifdef MODEL_POSE
+  objectNormal = normalize(mat3(poseMatrix(aBone)) * objectNormal);
+#endif`;
+
+export const POSE_DEPTH_HEAD = `#define MODEL_POSE 1${POSE_HEAD}`;
+
 export const THREE_MODEL_VERTEX = `
 attribute vec3 aColor;
 attribute vec4 aMaterial;
@@ -34,18 +52,18 @@ varying float vAlpha;
 varying float vDiffuse;
 varying float vFacing;
 varying vec4 vOverlay;
-${GLOW_HEAD}
+${GLOW_HEAD}${POSE_HEAD}
 #include <common>
 #include <shadowmap_pars_vertex>
 void main() {
-  #include <beginnormal_vertex>
+  #include <beginnormal_vertex>${POSE_NORMAL}
   #include <defaultnormal_vertex>
-  #include <begin_vertex>
+  #include <begin_vertex>${POSE_POINT}
   #include <project_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
   gl_Position.z -= aMaterial.w / ${DEPTH_RANGE.toFixed(1)};
-  vec3 n = normalize(mat3(modelMatrix) * normal);
+  vec3 n = normalize(mat3(modelMatrix) * objectNormal);
   vFacing = dot(n, uSun.xyz);
   vDiffuse = max(0.0, vFacing);
   vColor = aColor;

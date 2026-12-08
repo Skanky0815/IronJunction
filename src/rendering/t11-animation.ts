@@ -1,4 +1,5 @@
 import { gpuActive } from './gpu/gpu-routing';
+import { poseAssembly } from './gpu/gpu-pose';
 import { T11_REST } from './t11-motion';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -107,7 +108,8 @@ function setSettled(d: Drawing, settled: boolean) {
 function paintGpuPose(d: Drawing, motion: T11Motion) {
   d.moving.visible = true;
   const parts = placedT11MovingParts(d.angle, motion, d.chassis);
-  paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
+  if (!poseAssembly(d.moving, parts, d.materials))
+    paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
 
 const drivePlanes = (parts: PlacedPart[]) => [

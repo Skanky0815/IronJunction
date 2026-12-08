@@ -18,6 +18,7 @@ const ATTRIBUTES: Spec[] = [
   ['aMaterial', 'aMaterial', 4, false],
   ['aOverlay', 'aOverlay', 4, true],
   ['aGlow', 'aGlow', 4, false],
+  ['aBone', 'aBone', 1, false],
 ];
 
 export type ModelGeometry = {
