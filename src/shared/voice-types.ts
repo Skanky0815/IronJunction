@@ -14,6 +14,7 @@ export type VoiceLineId =
   | 'shift-start'
   | 'cargo-loaded'
   | 'cargo-unloaded'
+  | 'cargo-unloading'
   | 'fine';
 export type VoiceLine = { id: VoiceLineId; vars: Record<string, string> };
 export type Vars = Record<string, string>;

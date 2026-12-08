@@ -18,7 +18,7 @@ import { tickPassenger } from './passenger';
 import { tickThrough } from './through';
 import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
-import { reportCargo } from './cargo-radio';
+import { freshUnloads, reportCargo, reportUnloadStart } from './cargo-radio';
 import { tickEconomy } from './economy';
 import { automaticConsist, tickFreight } from './freight';
 import { supplyCapacity } from './locomotive-classes';
@@ -178,7 +178,12 @@ export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
   for (const message of tickLineBlocks(s)) emit(s, message, 'success');
+  const fresh = freshUnloads(s);
   reportCargo(s, tickCargo(s, dt));
+  reportUnloadStart(
+    s,
+    fresh.filter((o) => o.remaining < o.duration),
+  );
   for (const c of s.consists) advanceConsist(s, c, dt);
   tickShuntPermits(s);
   if (s.interlockingMode === 'automatic')

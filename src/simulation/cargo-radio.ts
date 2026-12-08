@@ -72,3 +72,47 @@ export function reportCargo(s: GameState, finished: CargoOrder[]) {
     );
   }
 }
+
+function unloadingCall(orders: CargoOrder[]) {
+  const [o] = orders;
+  const site = siteIndustry(o.site);
+  const speaker = siteCharacter(o.site);
+  return {
+    role: 'industry' as const,
+    from: speakerLabel(speaker, siteLabel(o.site)),
+    ...(speaker ? { speaker } : {}),
+    targets: [
+      { kind: 'vehicle' as const, id: o.vehicleId },
+      { kind: 'industry' as const, id: site.id },
+    ],
+    line: {
+      id: 'cargo-unloading' as const,
+      vars: { site: site.name, count: String(orders.length) },
+    },
+  };
+}
+
+export function reportUnloadStart(s: GameState, started: CargoOrder[]) {
+  const sites = [...new Set(started.map((o) => siteIndustry(o.site).id))];
+  for (const id of sites) {
+    const orders = started.filter((o) => siteIndustry(o.site).id === id);
+    const wagons =
+      orders.length === 1
+        ? `Wagen ${s.vehicles[orders[0].vehicleId].number}`
+        : `${orders.length} Wagen`;
+    radio(
+      s,
+      unloadingCall(orders),
+      `${industry(id).name}: Entladung von ${wagons} beginnt.`,
+    );
+  }
+}
+
+export function freshUnloads(s: GameState) {
+  return s.orders.filter(
+    (o) =>
+      o.phase === 'working' &&
+      o.operation === 'unload' &&
+      o.remaining === o.duration,
+  );
+}

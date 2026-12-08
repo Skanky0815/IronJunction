@@ -92,4 +92,28 @@ export const INDUSTRY_LINES: LineTable = {
         `${v.wagons} entladen, ${is(v, 'falkenried')} leer und frei.`,
     },
   },
+  'cargo-unloading': {
+    'willi-boettcher': {
+      standard: () =>
+        'Hier Willi vom Sägewerk. Wir fangen jetzt mit dem Abladen an.',
+      falkenried: () =>
+        'Hier Willi vom Sägewerk. Wir fang jetzt mit dem Abladen an.',
+    },
+    'paul-ebert': {
+      standard: () =>
+        'Hier Paul vom Güterschuppen. Wir fangen jetzt mit dem Abladen an.',
+      falkenried: () =>
+        'Hier Paul vom Jüterschuppen. Wir fang jetzt mit dem Abladen an.',
+    },
+    'maenne-schulze': {
+      standard: () =>
+        'Hier Männe am Bansen. Wir fangen jetzt mit dem Abladen an.',
+      falkenried: () =>
+        'Hier Männe am Bansen. Wir fang jetzt mit dem Abladen an.',
+    },
+    '*': {
+      standard: (v) => `Hier ${v.site}. Wir fangen jetzt mit dem Abladen an.`,
+      falkenried: (v) => `Hier ${v.site}. Wir fang jetzt mit dem Abladen an.`,
+    },
+  },
 };

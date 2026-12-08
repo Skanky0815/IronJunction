@@ -91,10 +91,11 @@ function RadioSenders() {
         freizuhalten.
       </li>
       <li>
-        <b>Betriebe</b> melden, wenn ein Lade- oder Entladeauftrag ganz fertig
-        ist, mit allen Wagen in einer Meldung. Die Wagen können dann abgeholt
-        werden. Zum Schichtbeginn erinnert der Sägewerksmeister an Wagen, die
-        dort noch zur Abholung stehen.
+        <b>Betriebe</b> melden, sobald die Entladung tatsächlich beginnt, und
+        wenn ein Lade- oder Entladeauftrag ganz fertig ist, jeweils mit allen
+        Wagen in einer Meldung. Die fertigen Wagen können dann abgeholt werden.
+        Zum Schichtbeginn erinnert der Sägewerksmeister an Wagen, die dort noch
+        zur Abholung stehen.
       </li>
     </ul>
   );
