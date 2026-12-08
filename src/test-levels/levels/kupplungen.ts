@@ -9,7 +9,7 @@ const MODELS = [
   'Sml (Ru) · Rungenwagen',
   'Gml · Großräumiger gedeckter Güterwagen',
   'Preußischer Abteilwagen · III. Klasse',
-  'CC · Vierachsiger Abteilwagen III. Klasse',
+  'Pw3 · Gepäckwagen, dreiachsig',
   'C4ü · Durchgangswagen III. Klasse (D-Zug)',
   'Pw · Gepäckwagen, zweiachsig',
 ];
