@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { testLevels } from '../../src/test-levels/levels';
+import type { GpuFace } from '../../src/rendering/gpu/gpu-faces';
 import { gpuScope } from '../../src/rendering/gpu/gpu-routing';
+import { tileFaces } from '../../src/rendering/gpu/gpu-tiles';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { placeAssembly } from '../../src/rendering/modular/assembly';
 import type { PlacedPart } from '../../src/rendering/modular/assembly';
@@ -63,17 +65,18 @@ function settlement() {
   }, 0);
 }
 
-function wires() {
+function wireParts() {
   const runs = wireRuns(world.network);
   const bundles = wireBundles(runs, trackWireSamples(world.network), (p) =>
     onSandPlanum(world.network, p),
   );
-  return vertices([
+  return [
     ...bundles.flatMap((b, i) => wireBundleParts(b, i)),
     ...wireCornerParts(runs),
     ...runs.flatMap(wireTensionerParts),
-  ]);
+  ];
 }
+const wires = () => vertices(wireParts());
 
 const rails = () =>
   vertices(
@@ -199,6 +202,35 @@ describe('Gelenkbudget der Lokomotivtriebwerke', () => {
         BONE_BUDGET[name],
       );
       expect(rest.shapes.length, name).toBeGreaterThan(rest.bones * 4);
+    }
+  });
+});
+
+function tiles(parts: PlacedPart[]) {
+  const faces = assemblyFaces(parts) as GpuFace[],
+    sizes = tileFaces(faces).map((tile) => tile.length);
+  return { count: sizes.length, largest: Math.max(...sizes) / faces.length };
+}
+
+const TILE_BUDGET = { rails: 36, wires: 24 };
+
+describe('Kachelbudget der kartenweiten Modelle', () => {
+  it('teilt Schienen und Drahtzüge in wenige, einzeln ausblendbare Kacheln', () => {
+    const used = {
+      rails: tiles(
+        placeAssembly(
+          { id: 'rails', parts: networkRailParts(world.network) },
+          {},
+        ),
+      ),
+      wires: tiles(wireParts()),
+    };
+    for (const [group, { count, largest }] of Object.entries(used)) {
+      expect(count, `${group}: ${count} Kacheln`).toBeGreaterThan(8);
+      expect(count, `${group}: ${count} Kacheln`).toBeLessThanOrEqual(
+        TILE_BUDGET[group as keyof typeof used],
+      );
+      expect(largest, `${group}: größte Kachel`).toBeLessThan(0.35);
     }
   });
 });
