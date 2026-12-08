@@ -108,8 +108,9 @@ export function SaveSection() {
           Unter <b>Optionen</b> speicherst und lädst du den Spielstand im
           Browser, wechselst zwischen manuellem und automatischem Stellwerk und
           schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
-          Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Dort lassen sich
-          auch alle Tasten umbelegen.
+          Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Ruckelt die Karte,
+          schalte unter „Ansicht“ die Schatten aus. Dort lassen sich auch alle
+          Tasten umbelegen.
         </li>
         <li>
           Geladen wird nur das aktuelle Spielstandformat; ältere Stände werden

@@ -6,6 +6,8 @@ export type Vec3 = { x: number; y: number; z: number };
 type Viewport = { clientWidth: number; clientHeight: number };
 
 export const SHADOW_MAP_SIZE = 4096;
+export const shadowMapSize = (pixelRatio: number) =>
+  pixelRatio > 1.25 ? SHADOW_MAP_SIZE : SHADOW_MAP_SIZE / 2;
 export const MODEL_CEILING = 40;
 export const MIN_SUN_HEIGHT = 0.12;
 const MARGIN = 4;

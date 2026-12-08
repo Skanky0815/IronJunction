@@ -50,6 +50,6 @@ export function createPass(app: Application, three: WebGLRenderer) {
     scene.children = objects;
     three.render(scene, camera);
     restorePixi(pixi);
-    pixi.renderTarget.bind(target, false);
+    pixi.renderTarget.bind({ target, clear: false });
   };
 }

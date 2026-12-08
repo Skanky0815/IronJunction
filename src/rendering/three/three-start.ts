@@ -28,6 +28,7 @@ function mount(ctx: WorldContext) {
 
 export function startThreeModels(ctx: WorldContext) {
   const world = mount(ctx);
+  ctx.element.dataset.engine = world ? 'three' : 'pixi';
   if (!world) return NONE;
   const endCapture = beginModelCapture(world.receivers);
   return {

@@ -1,6 +1,6 @@
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
 export const SAMPLERS = 8;
-const samplers = Array.from(
+export const MATERIAL_SAMPLERS = Array.from(
   { length: SAMPLERS },
   (_, i) => `uniform sampler2D uT${i};`,
 ).join('\n');
@@ -8,8 +8,13 @@ const pick = Array.from(
   { length: SAMPLERS },
   (_, i) => `  if (i < ${i + 1.5}) return texture(uT${i}, uv);`,
 ).join('\n');
+export const SAMPLE_MATERIAL = `vec4 sampleMaterial(float i, vec2 uv) {
+  if (i < 0.5) return vec4(1.0);
+${pick}
+  return vec4(1.0);
+}`;
 
-const GLOW_VERTEX = `
+export const GLOW_VERTEX = `
   vec3 cell = floor((aGlow.xyz + vec3(uPlace.xy, 0.0)) * 4.0);
   float pick = fract(sin(dot(cell, vec3(12.9898, 78.233, 45.164))) * 43758.5453);
   float shade = fract(sin(dot(cell, vec3(39.3468, 11.135, 83.155))) * 24634.6345);
@@ -93,12 +98,8 @@ in float vAlpha;
 in vec4 vOverlay;
 ${glow ? 'in float vGlow;\nin vec3 vGlowColor;' : ''}
 out vec4 finalColor;
-${samplers}
-vec4 sampleMaterial(float i, vec2 uv) {
-  if (i < 0.5) return vec4(1.0);
-${pick}
-  return vec4(1.0);
-}
+${MATERIAL_SAMPLERS}
+${SAMPLE_MATERIAL}
 void main() {
   vec4 t = sampleMaterial(vTex, vUv);
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a);${glow ? '\n  color = mix(color, vGlowColor, vGlow);' : ''}

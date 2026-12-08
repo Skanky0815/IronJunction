@@ -3,11 +3,12 @@ import type { Object3D } from 'three';
 import { RenderContainer } from 'pixi.js';
 import type { WebGLRenderer } from 'pixi.js';
 import { view as gpuView } from '../gpu/gpu-model';
+import { pendingReleases } from '../gpu/gpu-release';
 import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
 import { attachModelSink } from './model-engine';
 import type { ModelMesh } from './model-engine';
-import { fitCameraShadow } from './shadow-fit';
+import { fitCameraShadow, shadowMapSize } from './shadow-fit';
 import { sharedUniforms } from './three-materials';
 import { FACING_FADE, SHADOW_SHADE } from './three-shader';
 import { createModels } from './three-models';
@@ -51,13 +52,15 @@ function createStage({ app, element, layers }: Host) {
   const pixi = app.renderer as WebGLRenderer,
     three = createThreeRenderer(app),
     shared = sharedUniforms(),
-    sun = createSun();
+    mapSize = shadowMapSize(pixi.resolution),
+    sun = createSun(mapSize);
   return {
     app,
     element,
     layers,
     pixi,
     three,
+    mapSize,
     shared,
     sun,
     pass: createPass(app, three),
@@ -95,8 +98,9 @@ function prepare(stage: Stage) {
   casters.push(sun);
   for (const mesh of runs.order) casters.push(models.sync(mesh, frame.id));
   const light = loadUniforms(stage),
-    fit = fitCameraShadow(camera.view, element, light);
+    fit = fitCameraShadow(camera.view, element, light, stage.mapSize);
   aimSun(sun, fit);
+  stage.receivers.cover(fit.center.x, fit.center.y, fit.half);
   eye.projectionMatrix.fromArray(projectionRows(camera.view, element));
   eye.projectionMatrix.transpose();
   frame.texel = fit.texel;
@@ -143,6 +147,7 @@ function publish({ frame, element, three, models }: Stage) {
     shadowTexel: Math.round(frame.texel * 10000) / 10000,
     shadows: frame.shade > SHADOW_LIMIT,
     ...models.counts(),
+    unreleased: pendingReleases(),
   });
   three.info.reset();
   frame.passes = 0;
@@ -178,9 +183,17 @@ function groundBridge(stage: Stage) {
   return bridge;
 }
 
+function release(stage: Stage) {
+  stage.models.dispose();
+  stage.receivers.dispose();
+  stage.sun.dispose();
+  stage.three.dispose();
+}
+
 function connect(stage: Stage) {
   const { pixi, app } = stage,
     detach = attachModelSink(pixi, {
+      lost: () => stage.lost,
       accepts: () => accepts(stage),
       draw: (mesh) => drawModel(stage, mesh),
     }),
@@ -188,6 +201,7 @@ function connect(stage: Stage) {
     hook = { postrender: () => endFrame(stage) },
     onLost = () => {
       stage.lost = true;
+      release(stage);
     };
   pixi.runners.postrender.add(hook);
   app.canvas.addEventListener('webglcontextlost', onLost);
@@ -202,7 +216,6 @@ function connect(stage: Stage) {
 export function mountThreeWorld(host: Host) {
   const stage = createStage(host),
     disconnect = connect(stage);
-  host.element.dataset.engine = 'three';
   return {
     receivers: stage.receivers.pending,
     attach(camera: Camera) {
@@ -210,11 +223,7 @@ export function mountThreeWorld(host: Host) {
     },
     dispose() {
       disconnect();
-      delete host.element.dataset.engine;
-      stage.models.dispose();
-      stage.receivers.dispose();
-      stage.sun.dispose();
-      stage.three.dispose();
+      if (!stage.lost) release(stage);
     },
   };
 }

@@ -1,14 +1,13 @@
 import { DirectionalLight, Vector3 } from 'three';
-import { SHADOW_MAP_SIZE } from './shadow-fit';
 import type { ShadowFit } from './shadow-fit';
 
 const UP = new Vector3(0, 0, 1);
 const SOFTNESS = 1.6;
 
-export function createSun() {
+export function createSun(mapSize: number) {
   const sun = new DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+  sun.shadow.mapSize.set(mapSize, mapSize);
   sun.shadow.radius = SOFTNESS;
   sun.shadow.camera.near = 0.5;
   sun.shadow.camera.up.copy(UP);

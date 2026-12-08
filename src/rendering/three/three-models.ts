@@ -43,10 +43,9 @@ function createAdopter(pixi: WebGLRenderer, shared: SharedUniforms) {
       place = placementOf(source),
       mesh = modelMesh(entry, materials.of(source, look));
     if (entry.glow) glowPlacement(mesh, place);
-    const live = { mesh, entry, place, stamp: -1 };
-    lives.set(source, live);
+    lives.set(source, { mesh, entry, place, stamp: -1 });
     source.once('destroyed', () => lives.delete(source));
-    return live;
+    return lives.get(source)!;
   };
   return {
     refresh: materials.refresh,
@@ -79,6 +78,7 @@ export function createModels(
       const live = lives.get(source) ?? adopt(source),
         ground = groundTransform(source, root);
       live.stamp = stamp;
+      live.mesh.frustumCulled = live.entry.uploaded;
       placeModel(live.mesh.matrixWorld, ground, live.place);
       refreshMoving(live.entry);
       return live.mesh;

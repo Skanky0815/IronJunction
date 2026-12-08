@@ -1,6 +1,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  DoubleSide,
   Mesh,
   PlaneGeometry,
   ShadowMaterial,
@@ -9,7 +10,6 @@ import type { TypedArray } from 'three';
 import type { ShadowReceiver } from './model-engine';
 import { boundingSphere } from './three-geometry';
 
-const PLANE_SIZE = 40000;
 const PLANE_LEVEL = -0.03;
 const RELIEF_LIFT = 0.004;
 
@@ -41,9 +41,9 @@ export function createReceivers() {
   const material = new ShadowMaterial({
     opacity: 0,
     depthWrite: false,
+    side: DoubleSide,
   });
-  const plane = new Mesh(new PlaneGeometry(PLANE_SIZE, PLANE_SIZE), material);
-  plane.position.z = PLANE_LEVEL;
+  const plane = new Mesh(new PlaneGeometry(2, 2), material);
   const meshes = [freeze(plane)],
     pending: ShadowReceiver[] = [];
   return {
@@ -52,6 +52,10 @@ export function createReceivers() {
     adopt() {
       for (const relief of pending.splice(0))
         meshes.push(reliefMesh(relief, material));
+    },
+    cover(x: number, y: number, half: number) {
+      plane.matrixWorld.makeScale(half, half, 1);
+      plane.matrixWorld.setPosition(x, y, PLANE_LEVEL);
     },
     shade(strength: number) {
       material.opacity = strength;

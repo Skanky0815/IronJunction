@@ -25,6 +25,7 @@ export type ModelGeometry = {
   glow: boolean;
   moving: (Buffer & { _updateID: number }) | null;
   seen: number;
+  uploaded: boolean;
 };
 
 export function boundingSphere(position: ArrayLike<number>) {
@@ -48,12 +49,19 @@ export function boundingSphere(position: ArrayLike<number>) {
   );
 }
 
-function releaseOnUpload(source: Geometry, attributes: BufferAttribute[]) {
-  let waiting = attributes.length;
+function watchUpload(
+  entry: ModelGeometry,
+  source: Geometry,
+  attributes: BufferAttribute[],
+) {
+  const fixed = !entry.moving,
+    waiting = new Set(attributes);
   for (const attribute of attributes)
     attribute.onUpload(function (this: BufferAttribute) {
-      (this as { array: TypedArray | null }).array = null;
-      if (--waiting === 0) releaseNow(source);
+      if (fixed) (this as { array: TypedArray | null }).array = null;
+      if (!waiting.delete(this) || waiting.size) return;
+      entry.uploaded = true;
+      if (fixed) releaseNow(source);
     });
 }
 
@@ -71,16 +79,18 @@ function build(source: Geometry): ModelGeometry {
   const index = new BufferAttribute(source.indexBuffer.data, 1);
   geometry.setIndex(index);
   geometry.boundingSphere = boundingSphere(geometry.attributes.position.array);
-  if (fixed) releaseOnUpload(source, [...attributes, index]);
-  else
+  if (!fixed)
     (geometry.attributes.position as BufferAttribute).usage = DynamicDrawUsage;
   const moving = fixed ? null : source.getBuffer('aPosition');
-  return {
+  const entry = {
     geometry,
     glow: !!source.attributes.aGlow,
     moving: moving as ModelGeometry['moving'],
     seen: moving?._updateID ?? 0,
+    uploaded: false,
   };
+  watchUpload(entry, source, [...attributes, index]);
+  return entry;
 }
 
 export function createGeometries() {
