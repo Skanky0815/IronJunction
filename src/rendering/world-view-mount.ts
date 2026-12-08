@@ -14,6 +14,7 @@ import type { SteamSurface } from './steam/steam-surface';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
 import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
+import { createZoneMarkerArtwork } from './zone-markers';
 import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
@@ -217,6 +218,12 @@ function addRailMarkers(ctx: WorldContext) {
     ctx.layers.world.getChildIndex(ctx.layers.dynamic),
   );
   ctx.element.dataset.clearanceMarkerCount = String(markers.children.length);
+  const zones = createZoneMarkerArtwork(ctx.network);
+  ctx.layers.world.addChildAt(
+    zones,
+    ctx.layers.world.getChildIndex(ctx.layers.dynamic),
+  );
+  ctx.element.dataset.zoneMarkerCount = String(zones.children.length);
 }
 
 function isVehiclePreview(setup: string) {

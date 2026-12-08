@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { createWorld } from '../../src/simulation/world';
+import { sample } from '../../src/simulation/geometry';
+import { loadingZone } from '../../src/simulation/loading-zones';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
+import {
+  ZONE_EDGES,
+  ZONE_MARKER_OFFSET,
+  ZONE_MARKER_SPACING,
+  zoneMarkerDistances,
+  zoneMarkerPlacements,
+} from '../../src/rendering/zone-markers';
+import {
+  ZONE_STONE,
+  zoneEdgeMarkParts,
+  zoneMarkerParts,
+} from '../../src/rendering/zone-marker-model';
+
+const network = createWorld().network;
+const marks = zoneMarkerPlacements(network);
+const bySite = (site: string) => marks.filter((m) => m.site === site);
+
+describe('zone marker distances', () => {
+  it('sets a stone every 10 m and one at each end', () => {
+    expect(zoneMarkerDistances(100, 130, 'stones')).toEqual([
+      100, 110, 120, 130,
+    ]);
+    expect(zoneMarkerDistances(100, 125, 'stones')).toEqual([
+      100, 110, 120, 125,
+    ]);
+  });
+
+  it('does not crowd the end stone', () => {
+    expect(zoneMarkerDistances(100, 120.5, 'stones')).toEqual([
+      100, 110, 120.5,
+    ]);
+  });
+
+  it('marks only the ends for built edges and nothing when switched off', () => {
+    expect(zoneMarkerDistances(10, 40, 'ends')).toEqual([10, 40]);
+    expect(zoneMarkerDistances(10, 40, 'edge')).toEqual([10.1, 39.9]);
+    expect(zoneMarkerDistances(10, 40, 'none')).toEqual([]);
+  });
+});
+
+describe('zone markers in Falkenried', () => {
+  it('follows every single loading zone', () => {
+    for (const site of ['saw', 'sawLogs', 'mine'] as const) {
+      const zone = loadingZone(network, site),
+        own = bySite(site);
+      expect(own[0].distance).toBe(zone.low);
+      expect(own.at(-1)!.distance).toBe(zone.high);
+      expect(own.length).toBe(
+        Math.ceil((zone.high - zone.low - 1) / ZONE_MARKER_SPACING) + 1,
+      );
+    }
+    expect(bySite('goodsShed')).toHaveLength(2);
+    expect(bySite('coal')).toHaveLength(2);
+  });
+
+  it('stands on the service side at a fixed distance from the track', () => {
+    for (const m of marks) {
+      const zone = loadingZone(network, m.site),
+        p = sample(network.edges[m.site].geometry, m.distance),
+        normal = { x: -Math.sin(p.angle), y: Math.cos(p.angle) },
+        across = (m.x - p.x) * normal.x + (m.y - p.y) * normal.y,
+        offset =
+          m.style === 'edge' ? ZONE_EDGES[m.site]!.offset : ZONE_MARKER_OFFSET;
+      expect(Math.sign(across)).toBe(zone.side || 1);
+      expect(Math.abs(across)).toBeCloseTo(offset, 6);
+    }
+  });
+
+  it('can switch a zone to other markers without touching the rest', () => {
+    const changed = zoneMarkerPlacements(network, { saw: 'none' });
+    expect(changed.some((m) => m.site === 'saw')).toBe(false);
+    expect(changed.filter((m) => m.site === 'mine')).toHaveLength(
+      bySite('mine').length,
+    );
+  });
+});
+
+describe('zone marker models', () => {
+  const extent = (parts: ReturnType<typeof zoneMarkerParts>) => {
+    const points = assemblyFaces(parts).flatMap((f) => f.points);
+    return {
+      top: Math.max(...points.map((p) => p.z)),
+      bottom: Math.min(...points.map((p) => p.z)),
+      colors: new Set(assemblyFaces(parts).map((f) => f.color)),
+    };
+  };
+
+  it('is a low stone with a white top', () => {
+    const stone = extent(zoneMarkerParts(0.4));
+    expect(stone.top).toBeLessThan(0.25);
+    expect(stone.bottom).toBeLessThan(0);
+    expect(stone.colors.has(ZONE_STONE.white)).toBe(true);
+  });
+
+  it('paints the ramp edge up to the ramp top', () => {
+    const mark = extent(zoneEdgeMarkParts(0, 1.1));
+    expect(mark.bottom).toBeCloseTo(0, 6);
+    expect(mark.top).toBeCloseTo(1.112, 3);
+  });
+});

@@ -11,6 +11,7 @@ const signalRows = [
 ];
 const markerRows = [
   ['clearance', 'Grenzzeichen · rund'],
+  ['zoneStone', 'Ladezonenstein'],
   ['stop', 'Haltetafel'],
   ['shuntLimit', 'Rangierhalttafel'],
   ['bufferStop', 'Länderbahn-Prellbock · Haltscheibe'],

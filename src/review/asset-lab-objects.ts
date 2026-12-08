@@ -10,7 +10,7 @@ import {
   drawSimpleTurnoutStudy,
 } from './asset-lab-mechanical-drive';
 import { drawTrackStudy } from './asset-lab-track-study';
-import { createClearanceMarker } from '../rendering/clearance-marker-drawing';
+import { addRoundMarker } from './asset-lab-round-markers';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import { createSleeperStudy } from '../rendering/tracks/sleeper-drawing';
 import { createBufferStop } from '../rendering/buffer-stop-drawing';
@@ -177,10 +177,7 @@ function drawMarker(
   angle: number,
   view: LabView,
 ) {
-  if (kind === 'clearance') {
-    car.addChild(createClearanceMarker(angle));
-    return;
-  }
+  if (addRoundMarker(car, kind, angle)) return;
   if (kind.startsWith('bufferStop')) {
     car.addChild(
       createBufferStop(angle, view.coalMaterials, kind !== 'bufferStopBare'),
