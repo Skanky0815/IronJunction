@@ -212,7 +212,7 @@ function drawGround(stage: Stage) {
   if (!receivers.shade(frame.shade * groundFacing(stage))) return;
   if (stage.ground.length <= receivers.meshes.length)
     stage.ground = [stage.sun, ...receivers.meshes];
-  stage.pass(stage.ground, stage.eye);
+  stage.pass(stage.ground, stage.eye, true);
   frame.passes++;
 }
 

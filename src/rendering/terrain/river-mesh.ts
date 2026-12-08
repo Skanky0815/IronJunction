@@ -17,6 +17,7 @@ import {
   RIVER_WATER_FRAGMENT,
 } from './river-shader';
 import { RIVER, riverOuter, riverProfile, riverSamples } from './river-layout';
+import { addShadowReceiver } from '../three/model-engine';
 import type { RiverSample } from './river-layout';
 
 const WATER_OVERLAP = 0.8;
@@ -136,6 +137,18 @@ function depthMesh(
   return mesh;
 }
 
+export function riverBankGeometry(samples: RiverSample[]) {
+  const offsets = bankOffsets(),
+    geometry = ribbon(samples, offsets, riverProfile);
+  addShadowReceiver({
+    position: geometry.getBuffer('aPosition').data as Float32Array,
+    columns: offsets.length,
+    rows: samples.length,
+    curved: true,
+  });
+  return geometry;
+}
+
 export function createRiver(
   textures: TerrainTextures,
   samples: RiverSample[] = riverSamples(),
@@ -148,7 +161,7 @@ export function createRiver(
     });
   root.addChild(
     depthMesh(
-      ribbon(samples, bankOffsets(), riverProfile),
+      riverBankGeometry(samples),
       bankShader(textures),
       true,
       'river-bank',

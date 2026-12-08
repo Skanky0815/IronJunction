@@ -3,7 +3,9 @@ import {
   BufferGeometry,
   DoubleSide,
   Mesh,
+  NotEqualStencilFunc,
   PlaneGeometry,
+  ReplaceStencilOp,
   ShadowMaterial,
 } from 'three';
 import type { TypedArray } from 'three';
@@ -59,6 +61,20 @@ export function blockIndex(columns: number, block: Block) {
   return index;
 }
 
+export function ribbonSphere(
+  position: ArrayLike<number>,
+  columns: number,
+  { left, right, top, bottom }: Block,
+) {
+  const points: number[] = [];
+  for (let j = top; j <= bottom; j++)
+    for (let i = left; i <= right; i++) {
+      const at = (j * columns + i) * 3;
+      points.push(position[at], position[at + 1], position[at + 2]);
+    }
+  return boundingSphere(points);
+}
+
 export function blockSphere(
   position: ArrayLike<number>,
   columns: number,
@@ -93,7 +109,7 @@ function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
     index.onUpload(release);
     geometry.setAttribute('position', position);
     geometry.setIndex(index);
-    geometry.boundingSphere = blockSphere(
+    geometry.boundingSphere = (relief.curved ? ribbonSphere : blockSphere)(
       relief.position,
       relief.columns,
       block,
@@ -104,12 +120,20 @@ function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
   });
 }
 
-export function createReceivers() {
-  const material = new ShadowMaterial({
+export function receiverMaterial() {
+  return new ShadowMaterial({
     opacity: 0,
     depthWrite: false,
     side: DoubleSide,
+    stencilWrite: true,
+    stencilRef: 1,
+    stencilFunc: NotEqualStencilFunc,
+    stencilZPass: ReplaceStencilOp,
   });
+}
+
+export function createReceivers() {
+  const material = receiverMaterial();
   const plane = new Mesh(new PlaneGeometry(2, 2), material);
   const meshes = [freeze(plane)],
     pending: ShadowReceiver[] = [];
@@ -118,7 +142,7 @@ export function createReceivers() {
     pending,
     adopt() {
       for (const relief of pending.splice(0))
-        meshes.push(...reliefMeshes(relief, material));
+        meshes.splice(-1, 0, ...reliefMeshes(relief, material));
     },
     cover(x: number, y: number, half: number) {
       plane.matrixWorld.makeScale(half, half, 1);

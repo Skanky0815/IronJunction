@@ -10,6 +10,7 @@ export type ShadowReceiver = {
   position: Float32Array;
   columns: number;
   rows: number;
+  curved?: boolean;
 };
 
 export type TreeCard = {
