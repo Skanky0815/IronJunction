@@ -21,7 +21,7 @@ import {
   serviceLocomotive,
   type LocomotiveAssignment,
 } from './train-services';
-import { locate } from './track';
+import { consistLength, locate } from './track';
 import {
   approachSignal,
   archiveTraffic,
@@ -192,8 +192,10 @@ function announce(run: Run, c: Consist) {
 function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   admitted(s, service);
+  const before = consistLength(s, c);
   const formation = formThroughTrain(s, service, t);
   c.vehicleIds = [t.locomotiveId, ...formation.order];
+  c.head += consistLength(s, c) - before;
   t.brakemen = formation.brakemen;
   replenish(s.vehicles[t.locomotiveId]);
   for (const id of c.vehicleIds)

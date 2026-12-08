@@ -1,3 +1,4 @@
+import { capable } from '../simulation/brake-manning';
 import {
   freightBrakeReason,
   freightBrakeRule,
@@ -125,6 +126,7 @@ function invalidService(
     consistId: '',
     locomotiveId: '',
     incomingIds: [''],
+    brakemen: [''],
     cooldown: 0,
     waitReason: '',
   };
@@ -138,7 +140,16 @@ function invalidService(
       !c?.vehicleIds.includes(FREIGHT_BAGGAGE)) ||
     !locomotiveAllowed(ctx.s.vehicles[f.locomotiveId], 'Üb') ||
     JSON.stringify(f.incomingIds) !==
-      JSON.stringify(incomingFleet(ctx, f.visit))
+      JSON.stringify(incomingFleet(ctx, f.visit)) ||
+    invalidBrakemen(ctx, f)
+  );
+}
+
+function invalidBrakemen({ knownVehicles }: SaveContext, f: FreightTraffic) {
+  const train = [FREIGHT_BAGGAGE, ...f.incomingIds];
+  return (
+    new Set(f.brakemen).size !== f.brakemen.length ||
+    f.brakemen.some((id) => !train.includes(id) || !capable(knownVehicles[id]))
   );
 }
 

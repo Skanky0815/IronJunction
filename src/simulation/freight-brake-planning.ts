@@ -10,6 +10,7 @@ import {
   freightBrakeReason,
   type FreightBrakeRule,
 } from './freight-brakes';
+import { manBrakes } from './brake-manning';
 
 type Formation = {
   plans: PlannedFreightWagon[];
@@ -78,8 +79,8 @@ export function brakeFreightPlan(
     rule,
   };
   for (;;) {
+    if (manBrakes(vehicles(f), rule)) return f.plans;
     const report = freightBrakeReport(vehicles(f), rule);
-    if (report.safe) return f.plans;
     if (upgrade(f, report.unbrakedIds)) continue;
     if (f.plans.length) {
       f.plans.pop();

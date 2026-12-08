@@ -98,7 +98,7 @@ function invalidBrakemen(
   t: ThroughTraffic,
   c: Consist,
 ) {
-  if (service !== 'goods') return t.brakemen.length > 0;
+  if (service === 'express') return t.brakemen.length > 0;
   return (
     new Set(t.brakemen).size !== t.brakemen.length ||
     t.brakemen.some(

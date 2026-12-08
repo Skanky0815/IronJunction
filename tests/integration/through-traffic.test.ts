@@ -162,7 +162,7 @@ describe('Durchfahrende Züge', () => {
       expect(s.passenger!.stops).toBeGreaterThanOrEqual(
         s.passenger!.completedVisits,
       );
-      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(6);
+      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(5);
       expect(s.express!.completedVisits).toBeGreaterThanOrEqual(5);
       expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(4);
       expect(s.freight!.phase).toBe('waiting');

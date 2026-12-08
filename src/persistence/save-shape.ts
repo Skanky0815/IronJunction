@@ -4,6 +4,7 @@ import { counterWagons } from '../simulation/passenger-crossings';
 import type {
   DomainEvent,
   GameState,
+  ThroughServiceId,
   RouteReservation,
   Vehicle,
 } from '../shared/types';
@@ -15,6 +16,8 @@ import {
   type ServiceLine,
 } from '../simulation/train-services';
 import { throughFleet } from '../simulation/through-fleet';
+import { throughBrakeRule } from '../simulation/through-formation';
+import { goodsCars } from '../simulation/through-pool';
 import {
   freightBaggage,
   visitingFleet,
@@ -78,8 +81,11 @@ function knownFleet(s: GameState, base: GameState) {
   knownPassengerFleet(knownVehicles, s, base);
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
-    Object.assign(knownVehicles, throughFleet(service));
     addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
+    Object.assign(
+      knownVehicles,
+      knownThroughFleet(s, base, service, knownVehicles),
+    );
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
     if (p?.visit !== null && offerFor(p?.model)) {
@@ -87,6 +93,23 @@ function knownFleet(s: GameState, base: GameState) {
       knownVehicles[v.id] = v;
     }
   return knownVehicles;
+}
+
+function knownThroughFleet(
+  s: GameState,
+  base: GameState,
+  service: ThroughServiceId,
+  known: Record<string, Vehicle>,
+) {
+  if (service !== 'goods') return throughFleet(service);
+  const t = s.goods!;
+  const cars = goodsCars(
+    s.seed,
+    t.visit,
+    throughBrakeRule(base),
+    known[t.locomotiveId as string],
+  );
+  return throughFleet(service, cars);
 }
 
 function knownFreightFleet(

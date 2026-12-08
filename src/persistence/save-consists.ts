@@ -71,6 +71,7 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
   return (
     v.length !== b.length ||
     v.kind !== b.kind ||
+    v.model !== b.model ||
     v.brakeCab !== b.brakeCab ||
     v.livery !== b.livery ||
     v.weathering !== b.weathering ||

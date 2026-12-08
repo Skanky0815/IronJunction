@@ -5,8 +5,9 @@ import type { ThroughServiceId, Vehicle } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 
-type Car = {
+export type Car = {
   mark: string;
+  key?: string;
   cargo: string;
   load: number;
   brakeCab?: boolean;
@@ -44,11 +45,11 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'Pwg', cargo: 'Leer', load: 0 },
       { mark: 'CC', ...reisende(6) },
       { mark: 'G', cargo: 'Truppen', load: 4 },
-      { mark: 'G', cargo: 'Truppen', load: 4 },
+      { mark: 'G', cargo: 'Truppen', load: 4, brakeCab: true },
       { mark: 'G', cargo: 'Pferde', load: 5 },
       { mark: 'G', cargo: 'Pferde', load: 5 },
       { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
-      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
+      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8, brakeCab: true },
     ],
   },
   goods: {
@@ -116,7 +117,9 @@ export function sameWagons(ids: string[], service: ThroughServiceId) {
 }
 
 function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
-  const c = wagonClasses.find((c) => c.mark === car.mark);
+  const c = wagonClasses.find((c) =>
+    car.key ? c.key === car.key : c.mark === car.mark,
+  );
   if (!c || !finishedWagon(c))
     throw Error(`Kein fertiges Modell für ${car.mark}.`);
   const v = wagonVehicle(
@@ -140,10 +143,13 @@ function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
   };
 }
 
-export function throughFleet(service: ThroughServiceId) {
+export function throughFleet(
+  service: ThroughServiceId,
+  cars = throughTrains[service].cars,
+) {
   const t = throughTrains[service];
   return Object.fromEntries(
-    t.cars.map((car, i) => {
+    cars.map((car, i) => {
       const v = throughCar(t, car, i);
       return [v.id, v];
     }),

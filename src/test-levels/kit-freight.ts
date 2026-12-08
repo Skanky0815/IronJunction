@@ -51,6 +51,7 @@ function turnTraffic(locomotiveId: string): FreightTraffic {
     availableAt: 28800,
     visit: 1,
     incomingIds: [],
+    brakemen: [],
     wagons: [],
     history: [],
     cooldown: 0,
@@ -111,6 +112,7 @@ export function freightBrakemanState() {
     },
   ];
   f.phase = 'waiting';
+  f.brakemen = [freightBaggage().id, wagon.id];
   delete f.pwTurnPurpose;
   delete f.pwTurnTracks;
   return s;

@@ -32,6 +32,7 @@ it('buys and delivers the SSml with its accepted dimensions, brake cab and cargo
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   c.offstage = undefined;
   c.movementMode = 'train';
+  s.freight!.brakemen.push(v.id);
   expect(trainBrakemen(s, c).some((m) => m.vehicleId === v.id)).toBe(true);
   expect(
     vehicleBrakemanParts(v, 1).some((p) => p.id === 'personnel:brakeman:head'),

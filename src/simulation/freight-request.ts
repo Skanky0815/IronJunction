@@ -1,4 +1,5 @@
-import { freightBrakeReport, freightBrakeRule } from './freight-brakes';
+import { freightBrakeRule } from './freight-brakes';
+import { capable, manBrakes } from './brake-manning';
 import { brakeFreightPlan } from './freight-brake-planning';
 import { stationOf } from './station-arrival';
 import type { FreightTraffic, GameState } from '../shared/types';
@@ -93,7 +94,7 @@ function purchasePlan(
     const extra = v.length + COUPLER_GAP;
     if (
       length + extra > limit ||
-      !freightBrakeReport([...vehicles, v], freightBrakeRule(s)).safe
+      !manBrakes([...vehicles, v], freightBrakeRule(s))
     )
       break;
     vehicles.push(v);
@@ -164,6 +165,16 @@ function prepareService(
   s.vehicles[FREIGHT_BAGGAGE].facing = -1;
 }
 
+function inboundBrakemen(s: GameState, locomotiveId: string, ids: string[]) {
+  const train = [locomotiveId, FREIGHT_BAGGAGE, ...ids].map(
+    (id) => s.vehicles[id],
+  );
+  return (
+    manBrakes(train, freightBrakeRule(s)) ??
+    train.filter(capable).map((v) => v.id)
+  );
+}
+
 function newState(
   s: GameState,
   previous: Freight | undefined,
@@ -179,6 +190,7 @@ function newState(
     consistId: 'uebergabe',
     locomotiveId,
     incomingIds,
+    brakemen: inboundBrakemen(s, locomotiveId, incomingIds),
     wagons: plans.map((p) => p.spec),
     cooldown: 0,
     waitReason: '',

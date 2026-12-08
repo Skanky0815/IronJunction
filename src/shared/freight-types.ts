@@ -44,6 +44,7 @@ export type FreightTraffic = {
   consistId: string;
   locomotiveId: string;
   incomingIds: string[];
+  brakemen: string[];
   cooldown: number;
   waitReason: string;
   outboundConsistId?: string;

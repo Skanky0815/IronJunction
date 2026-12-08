@@ -46,6 +46,7 @@ it.each([
     const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
     c.movementMode = 'train';
     c.offstage = undefined;
+    s.freight!.brakemen.push(v.id);
     expect(trainBrakemen(s, c).some((m) => m.vehicleId === v.id)).toBe(true);
     expect(
       vehicleBrakemanParts(v, 1).some(

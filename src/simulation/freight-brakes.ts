@@ -131,7 +131,8 @@ export function trainBrakemen(s: GameState, c: Consist) {
   );
   const manned =
     trip?.formation.brakemen ??
-    (s.goods?.consistId === c.id ? s.goods.brakemen : undefined);
+    [s.goods, s.special, s.freight].find((t) => t?.consistId === c.id)
+      ?.brakemen;
   return c.vehicleIds.flatMap((id, i) => {
     const vehicle = s.vehicles[id];
     if (

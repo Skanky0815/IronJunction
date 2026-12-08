@@ -6,12 +6,17 @@ import { applyCommand } from '../../src/simulation/engine';
 import {
   brakeEquipment,
   freightBrakeReport,
+  freightBrakeRule,
   freightBrakemen,
 } from '../../src/simulation/freight-brakes';
 import {
   throughDrafts,
+  throughFleet,
+  throughTrains,
   throughWagonIds,
+  type Car,
 } from '../../src/simulation/through-fleet';
+import { goodsCars } from '../../src/simulation/through-pool';
 import {
   chooseFormation,
   formThroughTrain,
@@ -110,5 +115,103 @@ it('keeps order and manned brakes of a running Dg across save and load', () => {
   )!;
   const broken = structuredClone(s);
   broken.goods!.brakemen.push(bare);
+  expect(() => validateSave(broken)).toThrow();
+});
+
+it('varies Dg models per run within the length and braking limits', () => {
+  const s = createGame();
+  const rule = throughBrakeRule(s);
+  const locomotive = s.vehicles[s.goods!.locomotiveId];
+  const length = (cars: Car[]) =>
+    Object.values(throughFleet('goods', cars)).reduce(
+      (sum, v) => sum + v.length,
+      0,
+    );
+  const limit = length(throughTrains.goods.cars);
+  const kinds = new Set<string>();
+  for (const seed of [1, 7, 42])
+    for (let visit = 1; visit <= 8; visit++) {
+      const cars = goodsCars(seed, visit, rule, locomotive);
+      expect(goodsCars(seed, visit, rule, locomotive)).toEqual(cars);
+      expect(length(cars)).toBeLessThanOrEqual(limit + 1e-6);
+      const fleet = throughFleet('goods', cars);
+      const ids = throughWagonIds('goods');
+      expect(Object.keys(fleet)).toEqual(ids);
+      const formation = chooseFormation(
+        { ...s.vehicles, ...fleet },
+        locomotive.id,
+        throughDrafts('goods', seed, visit * DAY),
+        rule,
+      )!;
+      expect(formation).not.toBeNull();
+      for (const v of Object.values(fleet))
+        kinds.add(`${v.model}:${v.brakeCab}:${v.cargo}`);
+    }
+  const base = Object.values(throughFleet('goods')).map(
+    (v) => `${v.model}:${v.brakeCab}:${v.cargo}`,
+  );
+  expect(kinds.size).toBeGreaterThan(new Set(base).size + 8);
+});
+
+it('rejects a saved Dg whose wagon models do not match its run', () => {
+  const s = createGame();
+  s.time = 21 * 3600;
+  applyCommand(s, { type: 'endDay' });
+  s.goods!.nextDue = s.time;
+  runUntil(s, (s) => s.goods!.phase !== 'scheduled', 40000);
+  const loaded = validateSave(JSON.parse(JSON.stringify(s)));
+  for (const id of throughWagonIds('goods'))
+    expect(loaded.vehicles[id].model).toBe(s.vehicles[id].model);
+  const broken = structuredClone(s);
+  const g = Object.values(broken.vehicles).find(
+    (v) => v.id.startsWith('dg-wagen') && v.model.startsWith('G ·'),
+  )!;
+  const omk = Object.values(broken.vehicles).find((v) =>
+    v.model.startsWith('Om ·'),
+  )!;
+  g.model = omk.model;
+  expect(() => validateSave(broken)).toThrow();
+});
+
+it('forms the military special by the same rules', () => {
+  const s = createGame();
+  const formation = formThroughTrain(s, 'special', s.special!);
+  expect(formation.order).toEqual(throughWagonIds('special'));
+  expect(formation.brakemen.length).toBeGreaterThan(0);
+  const rule = throughBrakeRule(s, 'special');
+  const vehicles = [s.special!.locomotiveId, ...formation.order].map(
+    (id) => s.vehicles[id],
+  );
+  expect(
+    formationViolations(
+      vehicles,
+      formation.brakemen,
+      rule,
+      freightBrakeReport(vehicles, rule, formation.brakemen),
+    ),
+  ).toEqual([]);
+});
+
+it('mans the inbound transfer by the rules and keeps it across save and load', () => {
+  const s = createGame();
+  applyCommand(s, { type: 'requestFreight' });
+  const f = s.freight!;
+  const c = s.consists.find((c) => c.id === f.consistId)!;
+  const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
+  const rule = freightBrakeRule(s);
+  expect(f.brakemen.length).toBeGreaterThan(0);
+  expect(
+    formationViolations(
+      vehicles,
+      f.brakemen,
+      rule,
+      freightBrakeReport(vehicles, rule, f.brakemen),
+    ),
+  ).toEqual([]);
+  expect(validateSave(JSON.parse(JSON.stringify(s))).freight!.brakemen).toEqual(
+    f.brakemen,
+  );
+  const broken = structuredClone(s);
+  broken.freight!.brakemen.push(f.locomotiveId);
   expect(() => validateSave(broken)).toThrow();
 });
