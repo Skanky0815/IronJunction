@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { HEIGHT_SLANT, point, transform } from './modular/assembly';
-import { createLegends } from './lettering/lettering';
+import { SIGN_BIAS, createLegends } from './lettering/lettering';
 import type { LegendText } from './lettering/lettering';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
@@ -63,6 +63,7 @@ export function addStationNames(
         along: angle + (side < 0 ? Math.PI : 0),
         kx: 0.0135,
         kz: 0.0075 / HEIGHT_SLANT,
+        bias: 2 * SIGN_BIAS,
       });
     }
   legends.mount();

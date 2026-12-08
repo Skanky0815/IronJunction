@@ -15,7 +15,7 @@ import { packedValue } from './gpu-pack';
 import { releaseAfterUpload } from './gpu-release';
 
 export const LETTER_LIGHT = [0.78, 0.22];
-export const LETTER_DEPTH_BIAS = 0.004;
+export const LETTER_DEPTH_BIAS = 0.008;
 const CORNERS = [
   [0, 1],
   [2, 1],
@@ -52,7 +52,7 @@ function writeVertex(out: LetterArrays, at: number, q: LetterQuad, k: number) {
     at * 4,
   );
   out.uv.set([q.uv[CORNERS[k][0]], q.uv[CORNERS[k][1]]], at * 2);
-  out.material.set([0, ...LETTER_LIGHT, LETTER_DEPTH_BIAS], at * 4);
+  out.material.set([0, ...LETTER_LIGHT, q.bias ?? LETTER_DEPTH_BIAS], at * 4);
   out.glyph.set([q.slot ?? -1, em?.x ?? 0, em?.y ?? 0, em?.z ?? 0], at * 4);
 }
 

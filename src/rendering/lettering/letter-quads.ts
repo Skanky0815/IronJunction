@@ -13,7 +13,13 @@ import {
 } from './glyph-layout';
 import type { GlyphSprite, TextLayout } from './glyph-layout';
 
-export type DecalSpec = { anchor: Vec3; along: number; kx: number; kz: number };
+export type DecalSpec = {
+  anchor: Vec3;
+  along: number;
+  kx: number;
+  kz: number;
+  bias?: number;
+};
 export type LegendText = TextLayout & {
   text: string;
   fill: number;
@@ -27,10 +33,12 @@ export type LetterQuad = {
   color: number;
   slot?: number;
   em?: Vec3;
+  bias?: number;
 };
 export type Box = { left: number; top: number; right: number; bottom: number };
 
 export const LETTER_OFFSET = 0.012;
+export const SIGN_BIAS = 0.03;
 
 export function wallSpec(
   local: Vec3,
@@ -38,12 +46,14 @@ export function wallSpec(
   side: number,
   kx: number,
   kz = kx,
+  bias?: number,
 ): DecalSpec {
   return {
     anchor: transform(local, point(), angle),
     along: angle + (side < 0 ? Math.PI : 0),
     kx,
     kz,
+    bias,
   };
 }
 
@@ -78,6 +88,7 @@ function quad(spec: DecalSpec, box: Box, color: number): LetterQuad {
     uv: [0, 0, 0, 0],
     normal: wallNormal(spec),
     color,
+    bias: spec.bias,
   };
 }
 

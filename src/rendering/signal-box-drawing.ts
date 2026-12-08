@@ -1,5 +1,5 @@
 import { facesCamera } from './gpu/gpu-routing';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { SIGN_BIAS, createLegends, wallSpec } from './lettering/lettering';
 import { Container, Graphics } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
 import { point, HEIGHT_SLANT } from './modular/assembly';
@@ -125,6 +125,7 @@ function addName(
         side,
         0.014,
         0.006 / HEIGHT_SLANT,
+        SIGN_BIAS,
       ),
     );
   legends.mount();

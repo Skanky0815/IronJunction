@@ -1,6 +1,6 @@
 import { Matrix, Text } from 'pixi.js';
 import type { Container } from 'pixi.js';
-import { createLetterModel } from '../gpu/gpu-letters';
+import { createLetterModel, letterBuilds } from '../gpu/gpu-letters';
 import type { LetterModel } from '../gpu/gpu-letters';
 import { currentLift, gpuActive } from '../gpu/gpu-routing';
 import { g10SideProject } from '../g10-side-view';
@@ -9,9 +9,14 @@ import { glyphAtlas } from './glyph-atlas';
 import type { GlyphFont } from './glyph-layout';
 import { legendQuads } from './letter-quads';
 import type { DecalSpec, LegendText, LetterQuad } from './letter-quads';
-import { claimNumberRow, releaseNumberRow, writeNumber } from './number-table';
+import {
+  claimNumberRow,
+  numberWrites,
+  releaseNumberRow,
+  writeNumber,
+} from './number-table';
 
-export { wallSpec } from './letter-quads';
+export { SIGN_BIAS, wallSpec } from './letter-quads';
 export type { DecalSpec, LegendText, LetterQuad } from './letter-quads';
 
 type Mounted = {
@@ -136,4 +141,13 @@ export function createLegends(object: Container, sideView = false, limit = 0) {
     },
     mount: (yaw = 0) => live?.mount(object, yaw),
   };
+}
+
+let published = '';
+export function publishLetteringStats(element: HTMLElement) {
+  const stats = { builds: letterBuilds(), writes: numberWrites() },
+    key = JSON.stringify(stats);
+  if (key === published) return;
+  published = key;
+  element.dataset.letteringStats = key;
 }

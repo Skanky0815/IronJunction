@@ -1,6 +1,6 @@
 import { BLOCK_POST_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { SIGN_BIAS, createLegends, wallSpec } from './lettering/lettering';
 import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { point, HEIGHT_SLANT } from './modular/assembly';
@@ -133,6 +133,7 @@ function addName(object: Container, angle: number, text: string) {
         side,
         0.0095,
         0.008 / HEIGHT_SLANT,
+        SIGN_BIAS,
       ),
     );
   legends.mount();

@@ -18,7 +18,7 @@ import {
 } from './settlement-layout';
 import { telegraphLines, telegraphParts } from './telegraph-line';
 import type { Container } from 'pixi.js';
-import { createLettering, wallSpec } from './lettering/lettering';
+import { SIGN_BIAS, createLettering, wallSpec } from './lettering/lettering';
 import { villageSigns } from './village-signs';
 import { GOODS_SHED_SITE } from './village-goods-shed';
 import type { VillageSign } from './village-signs';
@@ -70,7 +70,7 @@ function addSigns(
         letterSpacing: 2,
         anchor: [0.5, 0.5],
       },
-      wallSpec(local, 0, sign.side ?? 1, size, size / HEIGHT_SLANT),
+      wallSpec(local, 0, sign.side ?? 1, size, size / HEIGHT_SLANT, SIGN_BIAS),
     );
   }
   lettering.mount(root, site.angle);

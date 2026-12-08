@@ -1,3 +1,4 @@
+import { publishLetteringStats } from './lettering/lettering';
 import { createTownProfile } from './town-house-profile';
 import { stationPopulation } from './station-passenger-plan';
 import { releaseUploaded } from './gpu/gpu-release';
@@ -64,4 +65,5 @@ function renderWorldFrame(app: WorldContext['app'], element: HTMLDivElement) {
   releaseUploaded(app.renderer.uid);
   element.dataset.renderCpuMs = (performance.now() - started).toFixed(1);
   publishPoseStats(element);
+  publishLetteringStats(element);
 }

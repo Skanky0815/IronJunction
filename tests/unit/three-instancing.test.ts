@@ -195,6 +195,25 @@ describe('instanced model batches', () => {
     );
     expect(THREE_MODEL_FRAGMENT).not.toContain('instanceMatrix');
   });
+
+  it('gives every lettered instance its own number row', () => {
+    const instancer = createInstancer(new Sphere()),
+      plates = [member(), member()],
+      lettered = { ...source(), letters: true },
+      list: Object3D[] = [];
+    for (const m of plates) instancer.join('plate', m, () => lettered);
+    instancer.begin();
+    instancer.show(plates[0].group!, list, at(0), PLACE, 3);
+    instancer.show(plates[1].group!, list, at(20), PLACE, 8);
+    instancer.finish();
+    const batch = list[0] as InstancedMesh,
+      place = batch.geometry.getAttribute('aPlace');
+    expect(list).toHaveLength(1);
+    expect(batch.count).toBe(2);
+    expect([place.getZ(0), place.getZ(1)]).toEqual([3, 8]);
+    expect(THREE_MODEL_VERTEX).toContain('#define uText aPlace.z');
+    expect(THREE_MODEL_VERTEX).toContain('numberSlot(aGlyph.x, uText)');
+  });
 });
 
 function pixiGeometry(shift = 0, glow = false) {

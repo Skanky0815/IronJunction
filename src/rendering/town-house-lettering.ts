@@ -2,7 +2,7 @@ import type { Container } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
 import { HEIGHT_SLANT, transform } from './modular/assembly';
 import { legendBox } from './lettering/letter-quads';
-import { createLegends } from './lettering/lettering';
+import { SIGN_BIAS, createLegends } from './lettering/lettering';
 import type { LegendText } from './lettering/lettering';
 
 const shopLegend = (title: string): LegendText => ({
@@ -34,6 +34,7 @@ export function addTownLettering(
       along: part.angle,
       kx: size,
       kz: size / HEIGHT_SLANT,
+      bias: SIGN_BIAS,
     });
   }
   legends.mount(angle);
