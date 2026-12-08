@@ -118,7 +118,7 @@ export function approveTransferFormation(
   };
 }
 
-function formationViolations(
+export function formationViolations(
   vehicles: Vehicle[],
   brakemen: string[],
   rule: ReturnType<typeof transferBrakeRule>,

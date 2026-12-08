@@ -1,4 +1,5 @@
 import { wagonClass } from '../simulation/wagon-classes';
+import { brakeEquipment } from '../simulation/freight-brakes';
 import type {
   Consist,
   GameState,
@@ -28,6 +29,7 @@ const throughTemplate = {
   locomotiveId: '',
   cooldown: 0,
   waitReason: '',
+  brakemen: [''],
 };
 
 const sidingPhases = ['entering', 'overtaking', 'leaving'];
@@ -85,7 +87,25 @@ function invalidTrain(
       serviceLines[service].category,
     ) ||
     c.vehicleIds[0] !== t.locomotiveId ||
-    !sameWagons(c.vehicleIds.slice(1), service)
+    !sameWagons(c.vehicleIds.slice(1), service) ||
+    invalidBrakemen(s, service, t, c)
+  );
+}
+
+function invalidBrakemen(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+  c: Consist,
+) {
+  if (service !== 'goods') return t.brakemen.length > 0;
+  return (
+    new Set(t.brakemen).size !== t.brakemen.length ||
+    t.brakemen.some(
+      (id) =>
+        !c.vehicleIds.includes(id) ||
+        brakeEquipment(s.vehicles[id]).handWeight <= 0,
+    )
   );
 }
 

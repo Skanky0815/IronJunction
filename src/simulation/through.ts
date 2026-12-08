@@ -32,7 +32,8 @@ import {
   trafficWait,
   TRAFFIC_TURNAROUND,
 } from './traffic';
-import { throughFleet, throughWagonIds, throughOrder } from './through-fleet';
+import { throughFleet, throughWagonIds } from './through-fleet';
+import { formThroughTrain } from './through-formation';
 import { offstageAt, travelOf } from './portals';
 import { serviceEntry } from './service-portals';
 import {
@@ -138,6 +139,7 @@ function initialThrough(
     locomotiveId,
     cooldown: 0,
     waitReason: '',
+    brakemen: [],
   };
 }
 
@@ -190,7 +192,9 @@ function announce(run: Run, c: Consist) {
 function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   admitted(s, service);
-  c.vehicleIds = [t.locomotiveId, ...throughOrder(service, s.seed, s.time)];
+  const formation = formThroughTrain(s, service, t);
+  c.vehicleIds = [t.locomotiveId, ...formation.order];
+  t.brakemen = formation.brakemen;
   replenish(s.vehicles[t.locomotiveId]);
   for (const id of c.vehicleIds)
     s.vehicles[id].destination = throughDestination(s, service, t);

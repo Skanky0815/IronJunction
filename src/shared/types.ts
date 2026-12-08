@@ -310,6 +310,7 @@ export type ThroughTraffic = {
   locomotiveId: string;
   cooldown: number;
   waitReason: string;
+  brakemen: string[];
 };
 export type PreparedRoute = {
   id: string;

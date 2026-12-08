@@ -85,16 +85,24 @@ export function throughWagonIds(service: ThroughServiceId) {
   return t.cars.map((_, i) => `${t.prefix}-${i + 1}`);
 }
 
-export function throughOrder(
+const DRAFTS = 12;
+
+export function throughDrafts(
   service: ThroughServiceId,
   seed: number,
   time: number,
 ) {
   const [lead, ...rest] = throughWagonIds(service);
   const day = dayOf(time);
-  if (service !== 'goods' || day === 0) return [lead, ...rest];
-  const roll = (id: string) => variantHash(`dg-${day}-${id}`, seed, 'reihung');
-  return [lead, ...rest.sort((a, b) => roll(a) - roll(b))];
+  if (service !== 'goods') return [[lead, ...rest]];
+  const shuffled = Array.from({ length: DRAFTS }, (_, attempt) => {
+    const roll = (id: string) =>
+      variantHash(`dg-${day}-${attempt}-${id}`, seed, 'reihung');
+    return [lead, ...rest.toSorted((a, b) => roll(a) - roll(b))];
+  });
+  return day === 0
+    ? [[lead, ...rest], ...shuffled]
+    : [...shuffled, [lead, ...rest]];
 }
 
 export function sameWagons(ids: string[], service: ThroughServiceId) {

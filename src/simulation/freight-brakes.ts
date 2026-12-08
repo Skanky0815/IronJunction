@@ -129,11 +129,14 @@ export function trainBrakemen(s: GameState, c: Consist) {
   const trip = s.transfers.trips.find(
     (t) => t.consistId === c.id && t.phase === 'ordered',
   );
+  const manned =
+    trip?.formation.brakemen ??
+    (s.goods?.consistId === c.id ? s.goods.brakemen : undefined);
   return c.vehicleIds.flatMap((id, i) => {
     const vehicle = s.vehicles[id];
     if (
       brakeEquipment(vehicle).handWeight <= 0 ||
-      (trip && !trip.formation.brakemen.includes(id))
+      (manned && !manned.includes(id))
     )
       return [];
     const engine = locomotives.reduce((nearest, candidate) =>
