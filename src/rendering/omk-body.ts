@@ -18,9 +18,17 @@ export function omkBody() {
     omkPart('lamp-sockets', omkLampSockets()),
   ];
 }
+function floorBoard() {
+  return {
+    ...box(-3.35, -1.26, 1.19, 6.7, 2.52, 0.09, 0x737b75, 'wagonInteriorWood'),
+    faceStyles: Object.fromEntries(
+      ['xMin', 'xMax', 'yMin', 'yMax'].map((face) => [face, { color: IRON }]),
+    ),
+  };
+}
 function floor() {
   return [
-    box(-3.35, -1.26, 1.19, 6.7, 2.52, 0.09, 0x737b75, 'wagonInteriorWood'),
+    floorBoard(),
     ...Array.from({ length: 34 }, (_, i) =>
       box(
         -3.35 + (i * 6.7) / 34,
