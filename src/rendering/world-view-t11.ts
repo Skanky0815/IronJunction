@@ -1,3 +1,4 @@
+import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -64,6 +65,7 @@ function advance(e: Entry, v: Vehicle, s: GameState) {
     m.water === e.motion.water &&
     m.coal === e.motion.coal;
   e.motion = m;
+  publishGearPhase(v.id, m.phase);
   const key = [Math.round((m.phase * 180) / Math.PI), m.coal, m.water].join(
     ':',
   );

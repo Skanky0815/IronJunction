@@ -1,0 +1,106 @@
+import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
+import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
+import { S9_ENGINE_CENTER } from '../../shared/s9-geometry';
+import { T3_CHIMNEY_OUTLET, T3_GEOMETRY } from '../../shared/t3-geometry';
+import type { GameState, Vehicle } from '../../shared/types';
+import type { VehiclePartId } from '../../shared/vehicle-parts';
+import { vehiclePartPoses } from '../../simulation/vehicle-part-poses';
+import { RAIL_LEVEL } from '../track-style';
+import type { Vec3 } from './steam-puffs';
+
+export type SteamPoints = {
+  part: VehiclePartId;
+  shift: number;
+  chimney: Vec3;
+  cylinder: Vec3;
+  valve: Vec3;
+  radius: number;
+};
+
+const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+
+const POINTS: Record<string, SteamPoints> = {
+  'Preußische T 3': {
+    part: 'body',
+    shift: T3_GEOMETRY.center,
+    chimney: T3_CHIMNEY_OUTLET,
+    cylinder: at(2.45, 1.09, 0.42),
+    valve: at(-1.15, 0, 3.22),
+    radius: T3_GEOMETRY.radius,
+  },
+  'Preußische T 11': {
+    part: 'body',
+    shift: 0,
+    chimney: at(4, 0, 4.26),
+    cylinder: at(2.4, 1.12, 0.9),
+    valve: at(-1.18, 0, 3.7),
+    radius: 0.75,
+  },
+  'Preußische G 8.1': {
+    part: 'engine',
+    shift: -G81_ENGINE_CENTER,
+    chimney: at(7.34, 0, 4.055),
+    cylinder: at(7.25, 1.2, 0.75),
+    valve: at(0.2, 0, 3.94),
+    radius: 0.675,
+  },
+  'Preußische P 8': {
+    part: 'engine',
+    shift: -P8_ART_CENTER - P8_ENGINE_CENTER,
+    chimney: at(7.43, 0, 4.16),
+    cylinder: at(6.55, 1.24, 0.85),
+    valve: at(0.45, 0, 4.0),
+    radius: 0.875,
+  },
+  'Preußische S 9': {
+    part: 'engine',
+    shift: -S9_ENGINE_CENTER,
+    chimney: at(8.1, 0, 4.46),
+    cylinder: at(8.3, 1.15, 0.9),
+    valve: at(0.55, 0, 3.8),
+    radius: 0.99,
+  },
+};
+
+export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
+  return (
+    POINTS[v.model] ?? {
+      part: 'body',
+      shift: 0,
+      chimney: at(v.length * 0.3, 0, 4),
+      cylinder: at(v.length * 0.3, 1.1, 0.8),
+      valve: at(-v.length * 0.1, 0, 3.6),
+      radius: 0.7,
+    }
+  );
+}
+
+type Pose = { x: number; y: number; angle: number };
+
+function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {
+  const c = Math.cos(pose.angle),
+    s = Math.sin(pose.angle),
+    x = p.x + shift,
+    y = p.y * side;
+  return {
+    x: pose.x + x * c - y * s,
+    y: pose.y + x * s + y * c,
+    z: p.z + RAIL_LEVEL,
+  };
+}
+
+export function steamPose(s: GameState, v: Vehicle) {
+  const points = steamPoints(v),
+    poses = vehiclePartPoses(s, v.id),
+    pose = poses.find((p) => p.partId === points.part) ?? poses[0];
+  if (!pose || pose.offstage) return null;
+  return {
+    axis: { x: Math.cos(pose.angle), y: Math.sin(pose.angle) },
+    chimney: placed(pose, points.shift, points.chimney),
+    cylinders: [-1, 1].map((side) =>
+      placed(pose, points.shift, points.cylinder, side),
+    ),
+    valve: placed(pose, points.shift, points.valve),
+    radius: points.radius,
+  };
+}

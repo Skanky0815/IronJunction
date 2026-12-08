@@ -45,6 +45,7 @@ export type DynamicScene = {
   g: Graphics;
   lamps: Graphics;
   targets: Graphics;
+  effects: Container;
   vehicles: DisplayPool<Container>;
   passengers: DisplayPool<Container>;
   personnel: DisplayPool<Container>;
@@ -59,6 +60,7 @@ export function createDynamicScene(parent: Container): DynamicScene {
     g: new Graphics(),
     lamps: new Graphics(),
     targets: new Graphics(),
+    effects: new Container(),
     vehicles: new DisplayPool<Container>(),
     passengers: new DisplayPool<Container>(),
     personnel: new DisplayPool<Container>(),
@@ -74,6 +76,7 @@ export function createDynamicScene(parent: Container): DynamicScene {
     scene.vehicles.layer,
     scene.couplings.layer,
     scene.personnel.layer,
+    scene.effects,
     scene.lamps,
     scene.tailSignals.layer,
     scene.plates.layer,

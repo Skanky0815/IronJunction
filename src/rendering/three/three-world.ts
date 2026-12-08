@@ -22,6 +22,8 @@ import { createReceivers } from './three-receivers';
 import { createPass, createThreeRenderer } from './three-renderer';
 import { scanRuns } from './three-runs';
 import type { Runs } from './three-runs';
+import type { SteamField } from '../steam/steam-field';
+import { createSteamCloud } from './three-steam';
 import { aimSun, createSun } from './three-sun';
 import { createTrees } from './three-trees';
 
@@ -57,6 +59,12 @@ function createFrame() {
   };
 }
 
+const unattached = () => ({
+  ground: [] as Object3D[],
+  camera: null as Camera | null,
+  lost: false,
+});
+
 function createStage({ app, element, layers }: Host) {
   const pixi = app.renderer as WebGLRenderer,
     three = createThreeRenderer(app),
@@ -77,14 +85,13 @@ function createStage({ app, element, layers }: Host) {
     models,
     trees: createTrees(models.texture, shared, models.shadowBounds, sun),
     receivers: createReceivers(),
+    steam: createSteamCloud(shared),
     eye: fixedEye(),
     hidden: fixedEye(HIDDEN_PROJECTION),
     frustum: new Frustum(),
     cache: createShadowCache(),
     frame: createFrame(),
-    ground: [] as Object3D[],
-    camera: null as Camera | null,
-    lost: false,
+    ...unattached(),
   };
 }
 type Stage = ReturnType<typeof createStage>;
@@ -225,6 +232,15 @@ function drawTrees(stage: Stage) {
   frame.passes++;
 }
 
+function drawSteam(stage: Stage) {
+  const mesh = stage.steam.drawable();
+  if (!mesh) return;
+  if (!stage.frame.ready) prepare(stage);
+  stage.steam.aim(stage.camera!.view, stage.element);
+  stage.pass([mesh], stage.eye);
+  stage.frame.passes++;
+}
+
 function publish({ frame, element, three, models, trees }: Stage) {
   const { render } = three.info;
   element.dataset.threeStats = JSON.stringify({
@@ -263,6 +279,16 @@ function accepts(stage: Stage) {
   );
 }
 
+function bridgeFor(stage: Stage, label: string, draw: (stage: Stage) => void) {
+  const bridge = new RenderContainer({
+    render: () => {
+      if (accepts(stage)) draw(stage);
+    },
+  });
+  bridge.label = label;
+  return bridge;
+}
+
 function bridgeAfter(
   stage: Stage,
   layer: Container,
@@ -270,12 +296,7 @@ function bridgeAfter(
   draw: (stage: Stage) => void,
 ) {
   const { world } = stage.layers,
-    bridge = new RenderContainer({
-      render: () => {
-        if (accepts(stage)) draw(stage);
-      },
-    });
-  bridge.label = label;
+    bridge = bridgeFor(stage, label, draw);
   world.addChildAt(bridge, world.getChildIndex(layer) + 1);
   return bridge;
 }
@@ -284,6 +305,7 @@ function release(stage: Stage) {
   stage.models.dispose();
   stage.trees.dispose();
   stage.receivers.dispose();
+  stage.steam.dispose();
   stage.sun.dispose();
   stage.three.dispose();
 }
@@ -317,8 +339,13 @@ function connect(stage: Stage) {
 
 export function mountThreeWorld(host: Host) {
   const stage = createStage(host),
-    disconnect = connect(stage);
+    disconnect = connect(stage),
+    layer: Container = bridgeFor(stage, 'three-steam', drawSteam);
   return {
+    steam: {
+      layer,
+      show: (field: SteamField, time: number) => stage.steam.show(field, time),
+    },
     receivers: stage.receivers.pending,
     scenery: stage.trees.pending,
     attach(camera: Camera) {

@@ -1,3 +1,4 @@
+import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
@@ -109,6 +110,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     changed ||= key !== e.key;
     e.key = key;
     e.motion = m;
+    publishGearPhase(e.vehicleId, m.phase);
     updateS9Animation(e.object, pose);
   }
   return changed;

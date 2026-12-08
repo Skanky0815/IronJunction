@@ -1,3 +1,4 @@
+import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -90,6 +91,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     changed ||= key !== e.key;
     e.key = key;
     e.motion = m;
+    publishGearPhase(e.vehicleId, m.phase);
     updateG81Animation(
       e.object,
       { rotation: m.phase, sand: 0 },

@@ -58,6 +58,17 @@ import {
   writePose,
 } from '../../src/rendering/modular/shape-pose';
 
+import {
+  GLOBAL_BUDGET,
+  PUFF_FLOATS,
+} from '../../src/rendering/steam/steam-field';
+import { RECIPES } from '../../src/rendering/steam/steam-puffs';
+import {
+  LOCO_BUDGET,
+  MAX_BEAT_RATE,
+  RATES,
+} from '../../src/rendering/steam/steam-rules';
+
 const world = createWorld();
 const vertices = (parts: PlacedPart[]) =>
   assemblyFaces(parts).reduce((n, f) => n + f.points.length, 0);
@@ -275,5 +286,23 @@ describe('Schattenbudget der Bäume', () => {
     expect(used.trees).toBeGreaterThan(100);
     expect(woodland.length / used.trees).toBeGreaterThan(2000);
     expect(canopy * CANOPY.levels.length * 4).toBeLessThan(450000);
+  });
+});
+
+describe('Partikelbudget für Dampf und Rauch', () => {
+  it('deckt die Dauerlast einer arbeitenden Lok und zehn Loks zugleich', () => {
+    const life = (kind: keyof typeof RECIPES) => RECIPES[kind].life[1],
+      working =
+        MAX_BEAT_RATE * (2 * life('steam') + life('smoke')) +
+        2 * RATES.drain * life('drain'),
+      standing =
+        RATES.idle * life('idle') +
+        RATES.valve * life('valve') +
+        RATES.firing * life('firing');
+    expect(working).toBeLessThanOrEqual(LOCO_BUDGET);
+    expect(standing).toBeLessThan(LOCO_BUDGET / 2);
+    expect(LOCO_BUDGET).toBeLessThanOrEqual(200);
+    expect(GLOBAL_BUDGET).toBeGreaterThanOrEqual(10 * LOCO_BUDGET);
+    expect(GLOBAL_BUDGET * PUFF_FLOATS * 4).toBeLessThanOrEqual(160 * 1024);
   });
 });

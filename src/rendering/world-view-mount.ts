@@ -10,6 +10,7 @@ import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
 import { loadThreeModels, startThreeModels } from './three/three-start';
+import type { SteamSurface } from './steam/steam-surface';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
 import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
@@ -100,7 +101,7 @@ function startWorld(ctx: WorldContext) {
   camera.follow.set(rememberedCamera().follow);
   focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
-  attachWorldTicker(ctx, camera, runs);
+  attachWorldTicker(ctx, camera, runs, three.steam);
   return () => {
     observer.disconnect();
     if (props.current.controls.current === controls)
@@ -116,8 +117,9 @@ function attachWorldTicker(
   ctx: WorldContext,
   camera: ReturnType<typeof createCamera>,
   runs: ReturnType<typeof drawStaticLayout>,
+  steam: SteamSurface | null,
 ) {
-  const frame = createFrameRenderer(ctx, camera, runs);
+  const frame = createFrameRenderer(ctx, camera, runs, steam);
   const focus = deferredP8Focus(ctx, camera);
   ctx.app.ticker.remove(ctx.app.render, ctx.app);
   let first = true;

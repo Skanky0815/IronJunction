@@ -1,3 +1,4 @@
+import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { p8TrackMotion } from './p8-track';
 import { gpuActive } from './gpu/gpu-routing';
@@ -106,6 +107,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     changed ||= key !== e.key;
     e.key = key;
     e.motion = m;
+    publishGearPhase(e.vehicleId, m.phase);
     updateP8Animation(e.object, pose);
   }
   return changed;

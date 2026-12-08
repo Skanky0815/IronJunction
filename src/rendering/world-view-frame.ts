@@ -28,6 +28,8 @@ import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
 import { createRenderGate, visualKey } from './render-gate';
 import { createFollower } from './world-view-follow';
+import { createSteam } from './world-view-steam';
+import type { SteamSurface } from './steam/steam-surface';
 import { createClearing } from './world-view-clearing';
 import { drawSignals } from './signals';
 import type { wireRuns } from './wires';
@@ -91,6 +93,7 @@ export function createFrameRenderer(
   ctx: WorldContext,
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
+  surface: SteamSurface | null = null,
 ) {
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
@@ -101,7 +104,8 @@ export function createFrameRenderer(
   const scene = createDynamicScene(ctx.layers.dynamic);
   const paint = createFramePainter(ctx, camera, runs, { scene, g10 });
   const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
-    render = createRenderGate(ctx, camera);
+    render = createRenderGate(ctx, camera),
+    steam = createSteam(ctx, camera, scene.effects, surface);
   return () => {
     const props = ctx.props.current,
       seconds = app.ticker.deltaMS / 1000;
@@ -110,7 +114,8 @@ export function createFrameRenderer(
     const animated = extras(s, seconds);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
-    render(animated || painted || wagons);
+    const smoke = steam(s, interpolator.time);
+    render(animated || painted || wagons || smoke);
   };
 }
 

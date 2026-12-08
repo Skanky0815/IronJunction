@@ -49,6 +49,10 @@ export class SnapshotInterpolator {
   private renderTime: number | null = null;
   private view: { key: string; state: GameState } | null = null;
 
+  get time() {
+    return this.renderTime;
+  }
+
   push(state: GameState) {
     const last = this.entries.at(-1);
     if (last?.state === state) return;

@@ -1,3 +1,4 @@
+import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -55,6 +56,7 @@ function animate(entries: Map<string, Entry>, s: GameState) {
     }
     const m = t3GameMotion(e.motion, v, s);
     e.motion = m;
+    publishGearPhase(id, m.phase);
     const key = [Math.round((m.phase * 180) / Math.PI), m.coal, m.water].join(
       ':',
     );

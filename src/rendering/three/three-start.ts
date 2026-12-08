@@ -1,6 +1,7 @@
 import { timed } from '../build-profile';
 import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
+import type { SteamSurface } from '../steam/steam-surface';
 import { beginModelCapture, stopModelCapture } from './model-engine';
 import { shadowsEnabled } from './shadow-option';
 
@@ -10,6 +11,7 @@ let loaded: ThreeWorld | null = null;
 const NONE = {
   attach: (camera: Camera) => void camera,
   dispose: () => {},
+  steam: null as SteamSurface | null,
 };
 
 export async function loadThreeModels() {
@@ -41,6 +43,7 @@ export function startThreeModels(ctx: WorldContext) {
   const endCapture = beginModelCapture(world.receivers, world.scenery);
   return {
     attach: world.attach,
+    steam: world.steam as SteamSurface | null,
     dispose() {
       endCapture();
       world.dispose();
