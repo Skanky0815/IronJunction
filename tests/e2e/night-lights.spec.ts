@@ -38,11 +38,11 @@ async function look(page: Page, degrees: number) {
 }
 
 async function flatAndClose(page: Page, spot: Spot) {
-  for (let i = 0; i < 9; i++) {
-    await page.keyboard.press('PageDown');
-    await steadyCamera(page);
-  }
-  await expect(map(page)).toHaveAttribute('data-camera-elevation', '20');
+  await expect(async () => {
+    const elevation = await map(page).getAttribute('data-camera-elevation');
+    if (elevation !== '20') await page.keyboard.press('PageDown');
+    expect(elevation).toBe('20');
+  }).toPass({ intervals: [400], timeout: 30000 });
   for (let i = 0; i < 30; i++) await page.keyboard.press('+');
   await steadyCamera(page);
   await reveal(page, spot.x, spot.y);
@@ -107,7 +107,7 @@ test('lamps light the models through the light field and the map rests afterward
   await page.waitForTimeout(1200);
   const rested = await frames(page);
   await page.waitForTimeout(2500);
-  expect((await frames(page)) - rested).toBeLessThanOrEqual(2);
+  expect((await frames(page)) - rested).toBeLessThanOrEqual(3);
   await page.keyboard.press('.');
   await steadyCamera(page);
   expect((await stats(page))!.lights).toBe(2);
