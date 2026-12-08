@@ -11,10 +11,27 @@ const brightness = (hour: number) =>
   at(hour).tint.reduce((sum, v) => sum + v, 0) / 3;
 
 describe('daylight', () => {
-  it('keeps the original fixed light at midday', () => {
+  it('keeps the full light from the south at midday', () => {
     expect(NOON.tint).toEqual([1, 1, 1]);
     expect(NOON.direct).toBe(1);
-    NOON.sun.forEach((v, i) => expect(v).toBeCloseTo([-0.4, -0.5, 0.76][i]));
+    NOON.sun.forEach((v, i) => expect(v).toBeCloseTo([0, 0.64, 0.76][i]));
+  });
+
+  it('lets the sun rise towards Lindenau and set towards Westhafen', () => {
+    const morning = at(8).sun,
+      evening = at(17.5).sun;
+    expect(at(8).direct).toBeGreaterThan(0);
+    expect(morning[0]).toBeGreaterThan(Math.abs(morning[1]));
+    expect(morning[2]).toBeGreaterThan(0);
+    expect(at(17.5).direct).toBeGreaterThan(0);
+    expect(-evening[0]).toBeGreaterThan(Math.abs(evening[1]));
+    expect(evening[2]).toBeGreaterThan(0);
+    expect(at(2).direct).toBe(0);
+  });
+
+  it('keeps the sun on the southern side of the sky during the day', () => {
+    for (let hour = 7; hour <= 19; hour += 0.25)
+      expect(at(hour).sun[1]).toBeGreaterThanOrEqual(0);
   });
 
   it('turns golden in the late afternoon and dark after sunset', () => {

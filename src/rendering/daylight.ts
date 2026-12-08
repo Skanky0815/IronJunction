@@ -14,7 +14,7 @@ export type Daylight = {
   glow: number;
 };
 
-const NOON_SUN: Rgb = [-0.4, -0.5, 0.76];
+const NOON_SUN: Rgb = [0, 0.64, 0.76];
 const NOON_ELEVATION = Math.atan2(
   NOON_SUN[2],
   Math.hypot(NOON_SUN[0], NOON_SUN[1]),
