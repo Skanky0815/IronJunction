@@ -8,6 +8,11 @@ type Stats = {
   drawCalls: number;
   meshes: number;
   shadows: boolean;
+  shadowReused: boolean;
+  culled: number;
+  groups: number;
+  instances: number;
+  geometries: number;
 };
 type Difference = { mean: number; darker: number; brighter: number };
 
@@ -28,6 +33,28 @@ async function drawn(page: Page) {
     .poll(async () => (await stats(page))?.passes ?? 0)
     .toBeGreaterThan(0);
   return (await stats(page))!;
+}
+
+async function settled(page: Page) {
+  await expect
+    .poll(async () => (await stats(page))?.shadowReused ?? false)
+    .toBe(true);
+  return (await stats(page))!;
+}
+
+function record(page: Page, frames: number) {
+  return map(page).evaluate(async (element, count) => {
+    const seen: Stats[] = [];
+    let last = '';
+    while (seen.length < count) {
+      await new Promise(requestAnimationFrame);
+      const raw = element.dataset.threeStats ?? '';
+      if (raw === last) continue;
+      last = raw;
+      seen.push(JSON.parse(raw) as Stats);
+    }
+    return seen;
+  }, frames);
 }
 
 async function picture(page: Page, query: string) {
@@ -82,6 +109,38 @@ test('draws the map models with Three.js and sun shadows by default', async ({
   expect(first.shadows).toBe(true);
   expect(first.meshes).toBeGreaterThan(50);
   expect(first.drawCalls).toBeGreaterThan(first.passes);
+});
+
+test('instances repeated models and skips what is out of view', async ({
+  page,
+}) => {
+  await page.goto('/spiel.html?uhrzeit=12&schatten=an');
+  await ready(page);
+  const still = await settled(page);
+  expect(still.groups).toBeGreaterThan(50);
+  expect(still.instances).toBeGreaterThan(200);
+  expect(still.culled).toBeGreaterThan(250);
+  expect(still.geometries).toBeLessThan(still.meshes - 250);
+  expect(still.drawCalls).toBeLessThan(430);
+  expect(still.passes).toBeLessThanOrEqual(42);
+});
+
+test('redraws the shadow map only while something in view changes', async ({
+  page,
+}) => {
+  await open(page, 'uhrzeit=12&schatten=an');
+  const still = await settled(page);
+  expect(still.shadows).toBe(true);
+  const turning = record(page, 6);
+  await page.keyboard.press('.');
+  const moved = await turning;
+  expect(moved.some((frame) => !frame.shadowReused)).toBe(true);
+  expect(Math.max(...moved.map((frame) => frame.drawCalls))).toBeGreaterThan(
+    still.drawCalls,
+  );
+  const again = await settled(page);
+  expect(again.drawCalls).toBeLessThan(220);
+  expect(again.passes).toBeLessThanOrEqual(30);
 });
 
 test('matches the Pixi models at night', async ({ page }) => {

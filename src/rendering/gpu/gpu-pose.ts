@@ -16,6 +16,7 @@ export type PoseTable = {
   data: Float32Array;
   bounds: Float32Array;
   source: TextureSource;
+  version: number;
 };
 export type PoseOptions = { bias?: number; ordered?: boolean; unlit?: boolean };
 
@@ -62,7 +63,7 @@ export function createPoseTable(count: number): PoseTable {
       scaleMode: 'nearest',
       autoGenerateMipmaps: false,
     }),
-    table = { count, data, bounds: new Float32Array(4), source };
+    table = { count, data, bounds: new Float32Array(4), source, version: 0 };
   tables.set(source, table);
   return table;
 }
@@ -124,6 +125,7 @@ export function createPosedModel(model: Model, options: PoseOptions = {}) {
         build(palette);
         write(parts);
       } else counters.poses++;
+      state.table!.version++;
       state.table!.source.update();
     },
     destroy: () => state.table?.source.destroy(),

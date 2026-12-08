@@ -82,6 +82,8 @@ function depthMaterial(pose: ExternalTexture) {
   return material;
 }
 
+const batchDepthMaterial = () => new MeshDepthMaterial();
+
 function build(
   textures: ExternalTexture[],
   look: ModelLook,
@@ -142,14 +144,15 @@ export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
   return {
     refresh: externals.refresh,
     count: () => cache.size,
-    of(mesh: ModelMesh, look: ModelLook) {
+    of(mesh: ModelMesh, look: ModelLook, batched = false) {
       const used = sources(mesh),
         pose = poseSource(mesh),
-        looks = `${look.write}/${look.glow}/${pose?.uid ?? ''}`;
+        looks = `${look.write}/${look.glow}/${batched}/${pose?.uid ?? ''}`;
       return cached(`${used.map((s) => s.uid).join(',')}/${looks}`, pose, () =>
         build(used.map(externals.of), look, shared, pose && externals.of(pose)),
       );
     },
+    batchDepth: () => cached('depth/batch', undefined, batchDepthMaterial),
     depthOf: (pose: TextureSource) =>
       cached(`depth/${pose.uid}`, pose, () =>
         depthMaterial(externals.of(pose)),

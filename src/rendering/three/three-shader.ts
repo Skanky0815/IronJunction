@@ -13,7 +13,12 @@ const GLOW_HEAD = `
 #ifdef MODEL_GLOW
 attribute vec4 aGlow;
 uniform vec4 uNight;
+#ifdef USE_INSTANCING
+attribute vec2 aPlace;
+#define uPlace vec4(aPlace, 0.0, 0.0)
+#else
 uniform vec4 uPlace;
+#endif
 varying float vGlow;
 varying vec3 vGlowColor;
 #endif`;
@@ -63,7 +68,11 @@ void main() {
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
   gl_Position.z -= aMaterial.w / ${DEPTH_RANGE.toFixed(1)};
+#ifdef USE_INSTANCING
+  vec3 n = normalize(mat3(modelMatrix) * (mat3(instanceMatrix) * objectNormal));
+#else
   vec3 n = normalize(mat3(modelMatrix) * objectNormal);
+#endif
   vFacing = dot(n, uSun.xyz);
   vDiffuse = max(0.0, vFacing);
   vColor = aColor;

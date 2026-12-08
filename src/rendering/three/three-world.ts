@@ -1,5 +1,5 @@
-import { Camera as Eye, MathUtils } from 'three';
-import type { Object3D } from 'three';
+import { Camera as Eye, Frustum, MathUtils } from 'three';
+import type { Object3D, Vector3 } from 'three';
 import { RenderContainer } from 'pixi.js';
 import type { WebGLRenderer } from 'pixi.js';
 import { view as gpuView } from '../gpu/gpu-model';
@@ -8,10 +8,15 @@ import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
 import { attachModelSink } from './model-engine';
 import type { ModelMesh } from './model-engine';
+import { createShadowCache, shadowFitKey } from './shadow-cache';
 import { fitCameraShadow, shadowMapSize } from './shadow-fit';
+import type { ShadowFit } from './shadow-fit';
+import { inShadowBox, shadowBox } from './three-cull';
+import type { ShadowBox } from './three-cull';
 import { sharedUniforms } from './three-materials';
 import { FACING_FADE, SHADOW_SHADE } from './three-shader';
-import { createModels } from './three-models';
+import { createModels, liveOf } from './three-models';
+import type { Live } from './three-models';
 import { HIDDEN_PROJECTION, projectionRows } from './three-projection';
 import { createReceivers } from './three-receivers';
 import { createPass, createThreeRenderer } from './three-renderer';
@@ -40,9 +45,12 @@ function createFrame() {
     id: 0,
     ready: false,
     runs,
-    queue: [] as Object3D[],
+    pool: [] as Object3D[][],
+    pooled: 0,
     casters: [] as Object3D[],
     passes: 0,
+    culled: 0,
+    reused: false,
     texel: 0,
     shade: 0,
   };
@@ -68,7 +76,10 @@ function createStage({ app, element, layers }: Host) {
     receivers: createReceivers(),
     eye: fixedEye(),
     hidden: fixedEye(HIDDEN_PROJECTION),
+    frustum: new Frustum(),
+    cache: createShadowCache(),
     frame: createFrame(),
+    ground: [] as Object3D[],
     camera: null as Camera | null,
     lost: false,
   };
@@ -84,48 +95,108 @@ function loadUniforms({ shared }: Stage) {
   return u.uSun as Float32Array;
 }
 
+function nextList({ frame, sun }: Stage) {
+  const list = (frame.pool[frame.pooled++] ??= []);
+  list.length = 0;
+  list.push(sun);
+  return list;
+}
+
+function show({ models, frame, frustum }: Stage, live: Live, list: Object3D[]) {
+  if (live.entry.uploaded && !frustum.intersectsSphere(live.sphere))
+    return void frame.culled++;
+  if (!live.group) return void list.push(live.mesh);
+  const { matrixWorld } = live.mesh;
+  models.instancer.show(live.group, list, matrixWorld, live.place.uPlace);
+}
+
+function cast({ models, frame }: Stage, live: Live, seen: number[]) {
+  seen.push(live.id, live.version);
+  if (!live.group) return void frame.casters.push(live.mesh);
+  const { matrixWorld } = live.mesh;
+  models.instancer.cast(
+    live.group,
+    frame.casters,
+    matrixWorld,
+    live.place.uPlace,
+  );
+}
+
+function plan(stage: Stage, box: ShadowBox | null) {
+  const { frame, models } = stage,
+    seen = stage.cache.casters();
+  frame.pooled = 0;
+  frame.casters.length = 0;
+  frame.casters.push(stage.sun);
+  models.instancer.begin();
+  const { order, ends } = frame.runs,
+    lives = order.map((source) => models.sync(source, frame.id));
+  let list = nextList(stage);
+  for (let i = 0; i < order.length; i++) {
+    const live = lives[i];
+    show(stage, live, list);
+    if (box && live.mesh.castShadow && inShadowBox(box, live.sphere))
+      cast(stage, live, seen);
+    live.list = ends.has(order[i]) ? list : null;
+    if (live.list) list = nextList(stage);
+  }
+  models.instancer.finish();
+}
+
+function aim(stage: Stage, fit: ShadowFit) {
+  const { eye, element, models } = stage;
+  aimSun(stage.sun, fit);
+  stage.receivers.cover(fit.center.x, fit.center.y, fit.half);
+  eye.projectionMatrix.fromArray(projectionRows(stage.camera!.view, element));
+  eye.projectionMatrix.transpose();
+  stage.frustum.setFromProjectionMatrix(eye.projectionMatrix);
+  models.shadowBounds.center.copy(fit.center as Vector3);
+  models.shadowBounds.radius = fit.far;
+}
+
+function castShadows(stage: Stage, fit: ShadowFit) {
+  const { frame, cache } = stage;
+  if (frame.shade <= SHADOW_LIMIT) return cache.forget();
+  frame.reused = !cache.stale(shadowFitKey(fit));
+  if (frame.reused) return;
+  stage.three.shadowMap.needsUpdate = true;
+  stage.pass(frame.casters, stage.hidden);
+  frame.passes++;
+}
+
 function prepare(stage: Stage) {
-  const { frame, models, sun, eye, element, three } = stage,
-    { runs, casters } = frame,
-    camera = stage.camera!;
+  const { frame, models, element } = stage,
+    { runs } = frame;
   frame.ready = true;
   frame.id++;
   runs.order.length = 0;
   runs.ends.clear();
   scanRuns(stage.app.stage.renderGroup.instructionSet, runs);
   models.refresh();
-  casters.length = 0;
-  casters.push(sun);
-  for (const mesh of runs.order) casters.push(models.sync(mesh, frame.id));
   const light = loadUniforms(stage),
-    fit = fitCameraShadow(camera.view, element, light, stage.mapSize);
-  aimSun(sun, fit);
-  stage.receivers.cover(fit.center.x, fit.center.y, fit.half);
-  eye.projectionMatrix.fromArray(projectionRows(camera.view, element));
-  eye.projectionMatrix.transpose();
+    fit = fitCameraShadow(stage.camera!.view, element, light, stage.mapSize);
+  aim(stage, fit);
   frame.texel = fit.texel;
   frame.shade = shadowStrength(light);
-  if (frame.shade <= SHADOW_LIMIT) return;
-  three.shadowMap.needsUpdate = true;
-  stage.pass(casters, stage.hidden);
-  frame.passes++;
+  plan(stage, frame.shade > SHADOW_LIMIT ? shadowBox(fit) : null);
+  castShadows(stage, fit);
 }
 
-function flush(stage: Stage) {
-  const { frame } = stage;
-  if (frame.queue.length < 2) return;
-  stage.pass(frame.queue, stage.eye);
-  frame.passes++;
-  frame.queue.length = 1;
+function drawStray(stage: Stage, mesh: ModelMesh) {
+  const live = stage.models.sync(mesh, stage.frame.id);
+  stage.pass([stage.sun, live.mesh], stage.eye);
+  stage.frame.passes++;
 }
 
 function drawModel(stage: Stage, mesh: ModelMesh) {
-  const { frame, models } = stage;
+  const { frame } = stage;
   if (!frame.ready) prepare(stage);
-  if (!frame.queue.length) frame.queue.push(stage.sun);
-  const known = models.current(mesh, frame.id);
-  frame.queue.push(known ? models.meshOf(mesh) : models.sync(mesh, frame.id));
-  if (!known || frame.runs.ends.has(mesh)) flush(stage);
+  const live = liveOf(mesh);
+  if (live?.stamp !== frame.id) return drawStray(stage, mesh);
+  const list = live.list;
+  if (!list || list.length < 2) return;
+  stage.pass(list, stage.eye);
+  frame.passes++;
 }
 
 function drawGround(stage: Stage) {
@@ -133,7 +204,9 @@ function drawGround(stage: Stage) {
   if (!frame.ready) prepare(stage);
   receivers.adopt();
   if (!receivers.shade(frame.shade * groundFacing(stage))) return;
-  stage.pass([stage.sun, ...receivers.meshes], stage.eye);
+  if (stage.ground.length <= receivers.meshes.length)
+    stage.ground = [stage.sun, ...receivers.meshes];
+  stage.pass(stage.ground, stage.eye);
   frame.passes++;
 }
 
@@ -146,18 +219,21 @@ function publish({ frame, element, three, models }: Stage) {
     triangles: render.triangles,
     shadowTexel: Math.round(frame.texel * 10000) / 10000,
     shadows: frame.shade > SHADOW_LIMIT,
+    shadowReused: frame.reused,
+    culled: frame.culled,
     ...models.counts(),
     unreleased: pendingReleases(),
   });
   three.info.reset();
   frame.passes = 0;
+  frame.culled = 0;
+  frame.reused = false;
 }
 
 function endFrame(stage: Stage) {
   const { frame } = stage;
   if (!frame.ready) return;
   frame.ready = false;
-  frame.queue.length = 0;
   publish(stage);
 }
 

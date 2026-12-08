@@ -8,6 +8,7 @@ import {
 import type { TypedArray } from 'three';
 import type { Buffer, Geometry } from 'pixi.js';
 import { releasable, releaseNow } from '../gpu/gpu-release';
+import { geometryKey } from './geometry-key';
 
 type Spec = [target: string, source: string, size: number, normalized: boolean];
 const ATTRIBUTES: Spec[] = [
@@ -27,6 +28,7 @@ export type ModelGeometry = {
   moving: (Buffer & { _updateID: number }) | null;
   seen: number;
   uploaded: boolean;
+  sources: Set<Geometry>;
 };
 
 export function boundingSphere(position: ArrayLike<number>) {
@@ -50,11 +52,7 @@ export function boundingSphere(position: ArrayLike<number>) {
   );
 }
 
-function watchUpload(
-  entry: ModelGeometry,
-  source: Geometry,
-  attributes: BufferAttribute[],
-) {
+function watchUpload(entry: ModelGeometry, attributes: BufferAttribute[]) {
   const fixed = !entry.moving,
     waiting = new Set(attributes);
   for (const attribute of attributes)
@@ -62,7 +60,7 @@ function watchUpload(
       if (fixed) (this as { array: TypedArray | null }).array = null;
       if (!waiting.delete(this) || waiting.size) return;
       entry.uploaded = true;
-      if (fixed) releaseNow(source);
+      if (fixed) entry.sources.forEach(releaseNow);
     });
 }
 
@@ -89,36 +87,51 @@ function build(source: Geometry): ModelGeometry {
     moving: moving as ModelGeometry['moving'],
     seen: moving?._updateID ?? 0,
     uploaded: false,
+    sources: new Set([source]),
   };
-  watchUpload(entry, source, [...attributes, index]);
+  watchUpload(entry, [...attributes, index]);
   return entry;
 }
 
+function share(shared: Map<string, ModelGeometry>, source: Geometry) {
+  const key = releasable(source) ? geometryKey(source) : null,
+    known = key ? shared.get(key) : undefined,
+    entry = known ?? build(source);
+  if (key && !known) shared.set(key, entry);
+  entry.sources.add(source);
+  if (known?.uploaded) releaseNow(source);
+  return { key, entry };
+}
+
 export function createGeometries() {
-  const cache = new Map<Geometry, ModelGeometry>();
+  const cache = new Map<Geometry, ModelGeometry>(),
+    shared = new Map<string, ModelGeometry>();
+  const adopt = (source: Geometry) => {
+    const { key, entry } = share(shared, source);
+    cache.set(source, entry);
+    source.once('destroy', () => {
+      cache.delete(source);
+      entry.sources.delete(source);
+      if (entry.sources.size) return;
+      if (key) shared.delete(key);
+      entry.geometry.dispose();
+    });
+    return entry;
+  };
   return {
-    count: () => cache.size,
-    of(source: Geometry) {
-      let entry = cache.get(source);
-      if (!entry) {
-        entry = build(source);
-        cache.set(source, entry);
-        source.once('destroy', () => {
-          cache.delete(source);
-          entry!.geometry.dispose();
-        });
-      }
-      return entry;
-    },
+    count: () => new Set(cache.values()).size,
+    of: (source: Geometry) => cache.get(source) ?? adopt(source),
     dispose() {
       for (const entry of cache.values()) entry.geometry.dispose();
       cache.clear();
+      shared.clear();
     },
   };
 }
 
 export function refreshMoving(entry: ModelGeometry) {
-  if (!entry.moving || entry.moving._updateID === entry.seen) return;
+  if (!entry.moving || entry.moving._updateID === entry.seen) return false;
   entry.seen = entry.moving._updateID;
   entry.geometry.attributes.position.needsUpdate = true;
+  return true;
 }
