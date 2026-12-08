@@ -13,7 +13,12 @@ const NONE = {
 };
 
 export async function loadThreeModels() {
-  if (shadowsEnabled()) loaded ??= await import('./three-world');
+  if (!shadowsEnabled() || loaded) return;
+  try {
+    loaded = await import('./three-world');
+  } catch (error) {
+    console.warn('Three.js model rendering unavailable', error);
+  }
 }
 
 function mount(ctx: WorldContext) {
