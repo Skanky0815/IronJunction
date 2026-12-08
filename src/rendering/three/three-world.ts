@@ -12,6 +12,7 @@ import { createShadowCache, shadowFitKey } from './shadow-cache';
 import { fitCameraShadow, shadowMapSize } from './shadow-fit';
 import type { ShadowFit } from './shadow-fit';
 import { inShadowBox, shadowBox } from './three-cull';
+import { createLighting } from './three-lights';
 import type { ShadowBox } from './three-cull';
 import { sharedUniforms } from './three-materials';
 import { FACING_FADE, SHADOW_SHADE } from './three-shader';
@@ -51,6 +52,7 @@ function createFrame() {
     pool: [] as Object3D[][],
     pooled: 0,
     casters: [] as Object3D[],
+    lives: [] as Live[],
     passes: 0,
     culled: 0,
     reused: false,
@@ -60,6 +62,9 @@ function createFrame() {
 }
 
 const unattached = () => ({
+  eye: fixedEye(),
+  hidden: fixedEye(HIDDEN_PROJECTION),
+  frustum: new Frustum(),
   ground: [] as Object3D[],
   camera: null as Camera | null,
   lost: false,
@@ -86,9 +91,7 @@ function createStage({ app, element, layers }: Host) {
     trees: createTrees(models.texture, shared, models.shadowBounds, sun),
     receivers: createReceivers(),
     steam: createSteamCloud(shared),
-    eye: fixedEye(),
-    hidden: fixedEye(HIDDEN_PROJECTION),
-    frustum: new Frustum(),
+    lighting: createLighting(three, shared, layers.world, pixi.resolution),
     cache: createShadowCache(),
     frame: createFrame(),
     ...unattached(),
@@ -101,6 +104,7 @@ function loadUniforms({ shared }: Stage) {
   shared.uSun.value.fromArray(u.uSun as Float32Array);
   shared.uDay.value.fromArray(u.uDay as Float32Array);
   shared.uNight.value.fromArray(u.uNight as Float32Array);
+  shared.uHaze.value.fromArray(u.uHaze as Float32Array);
   shared.uShade.value = shadowStrength(u.uSun as Float32Array);
   return u.uSun as Float32Array;
 }
@@ -142,6 +146,7 @@ function plan(stage: Stage, box: ShadowBox | null) {
   models.instancer.begin();
   const { order, ends } = frame.runs,
     lives = order.map((source) => models.sync(source, frame.id));
+  frame.lives = lives;
   let list = nextList(stage);
   for (let i = 0; i < order.length; i++) {
     const live = lives[i];
@@ -176,6 +181,14 @@ function castShadows(stage: Stage, key: string) {
   frame.passes++;
 }
 
+function castLamps(stage: Stage, fit: ShadowFit) {
+  const { lighting, frame } = stage,
+    night = gpuView.uniforms.uNight as Float32Array;
+  if (!lighting?.prepare(frame.lives, fit, night)) return;
+  stage.pass.into(lighting.field.target, [lighting.field.mesh], stage.hidden);
+  frame.passes++;
+}
+
 function prepare(stage: Stage) {
   const { frame, models, element } = stage,
     { runs } = frame;
@@ -194,6 +207,7 @@ function prepare(stage: Stage) {
   frame.shade = shadowStrength(light);
   plan(stage, frame.shade > SHADOW_LIMIT ? shadowBox(fit) : null);
   castShadows(stage, key);
+  castLamps(stage, fit);
 }
 
 function drawStray(stage: Stage, mesh: ModelMesh) {
@@ -217,11 +231,13 @@ function drawGround(stage: Stage) {
   const { frame, receivers } = stage;
   if (!frame.ready) prepare(stage);
   receivers.adopt();
-  if (!receivers.shade(frame.shade * groundFacing(stage))) return;
+  const shaded = receivers.shade(frame.shade * groundFacing(stage)),
+    lit = !!stage.lighting?.active();
   if (stage.ground.length <= receivers.meshes.length)
     stage.ground = [stage.sun, ...receivers.meshes];
-  stage.pass(stage.ground, stage.eye, true);
-  frame.passes++;
+  if (shaded) stage.pass(stage.ground, stage.eye, true);
+  if (lit) stage.pass(stage.ground, stage.eye, !shaded, stage.lighting!.ground);
+  frame.passes += Number(shaded) + Number(lit);
 }
 
 function drawTrees(stage: Stage) {
@@ -241,7 +257,8 @@ function drawSteam(stage: Stage) {
   stage.frame.passes++;
 }
 
-function publish({ frame, element, three, models, trees }: Stage) {
+function publish(stage: Stage) {
+  const { frame, element, three, models, trees } = stage;
   const { render } = three.info;
   element.dataset.threeStats = JSON.stringify({
     frames: frame.id,
@@ -252,6 +269,7 @@ function publish({ frame, element, three, models, trees }: Stage) {
     shadows: frame.shade > SHADOW_LIMIT,
     shadowReused: frame.reused,
     culled: frame.culled,
+    ...stage.lighting?.stats,
     ...models.counts(),
     ...trees.counts(),
     unreleased: pendingReleases(),
@@ -306,6 +324,7 @@ function release(stage: Stage) {
   stage.trees.dispose();
   stage.receivers.dispose();
   stage.steam.dispose();
+  stage.lighting?.dispose();
   stage.sun.dispose();
   stage.three.dispose();
 }
@@ -347,6 +366,7 @@ export function mountThreeWorld(host: Host) {
       show: (field: SteamField, time: number) => stage.steam.show(field, time),
     },
     receivers: stage.receivers.pending,
+    lights: !!stage.lighting,
     scenery: stage.trees.pending,
     attach(camera: Camera) {
       stage.camera = camera;

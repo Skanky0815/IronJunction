@@ -1,11 +1,13 @@
 import { WORLD_DEPTH_GLSL } from '../gpu/gpu-depth';
 import { TERRAIN_GLSL } from './terrain-glsl';
+import { HAZE_GLSL } from '../lights/light-shader';
 
 export const TERRAIN_LAYERS = 5;
 
 export const TERRAIN_VERTEX = `
 in vec2 aPosition;
 out vec2 vWorld;
+out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -13,11 +15,13 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
   vWorld = aPosition;
+  vFar = gl_Position.y * 0.5 + 0.5;
 }`;
 
 export const TERRAIN_RELIEF_VERTEX = `
 in vec3 aPosition;
 out vec2 vWorld;
+out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -33,6 +37,7 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
+  vFar = gl_Position.y * 0.5 + 0.5;
 }`;
 
 const materials = Array.from(
@@ -42,6 +47,7 @@ const materials = Array.from(
 
 export const TERRAIN_FRAGMENT = `
 in vec2 vWorld;
+in float vFar;
 out vec4 finalColor;
 uniform sampler2D uWeights;
 uniform vec4 uBounds;
@@ -52,6 +58,7 @@ uniform vec4 uEdge;
 uniform vec4 uDay;
 ${materials}
 ${TERRAIN_GLSL}
+${HAZE_GLSL}
 float lum(vec3 c) {
   return dot(c, vec3(0.3, 0.55, 0.15));
 }
@@ -81,7 +88,7 @@ vec3 blend(vec2 uv) {
 }
 void main() {
   vec3 color = blend((vWorld - uBounds.xy) / uBounds.zw);
-  color = finish(color, vWorld) * uDay.rgb;
+  color = hazed(finish(color, vWorld) * uDay.rgb, vFar);
   float a = fade();
   finalColor = vec4(color * a, a);
 }`;

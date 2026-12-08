@@ -8,6 +8,7 @@ import {
 import type { TypedArray } from 'three';
 import type { Buffer, Geometry } from 'pixi.js';
 import { releasable, releaseNow } from '../gpu/gpu-release';
+import { glowPanes } from '../lights/glow-panes';
 import { geometryKey } from './geometry-key';
 
 type Spec = [target: string, source: string, size: number, normalized: boolean];
@@ -26,6 +27,7 @@ const ATTRIBUTES: Spec[] = [
 export type ModelGeometry = {
   geometry: BufferGeometry;
   glow: boolean;
+  panes: Float32Array | null;
   letters: boolean;
   moving: (Buffer & { _updateID: number }) | null;
   seen: number;
@@ -66,6 +68,16 @@ function watchUpload(entry: ModelGeometry, attributes: BufferAttribute[]) {
     });
 }
 
+function panesOf({ attributes, index }: BufferGeometry) {
+  if (!attributes.aGlow || !index) return null;
+  return glowPanes(
+    attributes.position.array,
+    attributes.normal.array,
+    attributes.aGlow.array,
+    index.array,
+  );
+}
+
 function build(source: Geometry): ModelGeometry {
   const geometry = new BufferGeometry(),
     attributes: BufferAttribute[] = [],
@@ -86,6 +98,7 @@ function build(source: Geometry): ModelGeometry {
   const entry = {
     geometry,
     glow: !!source.attributes.aGlow,
+    panes: panesOf(geometry),
     letters: !!source.attributes.aGlyph,
     moving: moving as ModelGeometry['moving'],
     seen: moving?._updateID ?? 0,

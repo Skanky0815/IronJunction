@@ -1,7 +1,6 @@
-import type { Graphics } from 'pixi.js';
 import type { Consist } from '../shared/types';
-import { facesViewer } from './modular/assembly';
-import { gpuDaylight } from './gpu/gpu-daylight';
+import { point, transform } from './modular/assembly';
+import type { Vec3 } from './modular/assembly';
 
 export type LampSpot = { end: number; side: number; red: boolean };
 
@@ -23,26 +22,19 @@ export function locoLampSpots(
   return [...white, ...red];
 }
 
-export function paintLamp(
-  g: Graphics,
-  x: number,
-  y: number,
-  red: boolean,
-  size = 1,
-) {
-  const night = gpuDaylight().glow;
-  if (night > 0)
-    g.circle(x, y, 0.55 * size).fill({
-      color: red ? 0xff5a3c : 0xffd484,
-      alpha: 0.18 * night,
-    });
-  g.circle(x, y, 0.2 * size).fill({
-    color: red ? 0xff5a3c : 0xffd484,
-    alpha: 0.22 + 0.3 * night,
-  });
-  g.circle(x, y, 0.085 * size).fill(red ? 0xe0412a : 0xffedb5);
-}
+export type LampSink = (at: Vec3, aim: number, red: boolean) => void;
+type Placed = { x: number; y: number; angle: number };
 
-export const lampFacesViewer = (end: number, angle: number) =>
-  facesViewer({ x: end * Math.cos(angle), y: end * Math.sin(angle), z: 0 }) >
-  -0.05;
+export function lampLight(
+  sink: LampSink,
+  pose: Placed,
+  local: Vec3,
+  { end, red }: Pick<LampSpot, 'end' | 'red'>,
+) {
+  const p = transform(local, point(), pose.angle);
+  sink(
+    { x: pose.x + p.x, y: pose.y + p.y, z: p.z },
+    pose.angle + (end > 0 ? 0 : Math.PI),
+    red,
+  );
+}

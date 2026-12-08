@@ -161,6 +161,7 @@ function drawPlatform(ctx: WorldContext) {
     placements
       .filter((p) => p.kind === 'lamp')
       .map((p) => ({ ...p.origin, z: BED_TOP + p.origin.z })),
+    'electric',
   );
   ctx.element.dataset.platformObjects = String(placements.length);
   drawReceptionBuilding(ctx);

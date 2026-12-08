@@ -23,7 +23,14 @@ import {
 export type ModelLook = { write: boolean; glow: boolean; letters: boolean };
 type Extras = { pose?: ExternalTexture; letters?: ExternalTexture[] };
 export type SharedUniforms = Record<
-  'uSun' | 'uDay' | 'uNight' | 'uShade',
+  | 'uSun'
+  | 'uDay'
+  | 'uNight'
+  | 'uShade'
+  | 'uLightTone'
+  | 'uLightAim'
+  | 'uLightArea'
+  | 'uHaze',
   IUniform
 >;
 
@@ -32,6 +39,10 @@ export const sharedUniforms = (): SharedUniforms => ({
   uDay: { value: new Vector4() },
   uNight: { value: new Vector4() },
   uShade: { value: 0 },
+  uLightTone: { value: null },
+  uLightAim: { value: null },
+  uLightArea: { value: new Vector4() },
+  uHaze: { value: new Vector4() },
 });
 
 function sources(mesh: ModelMesh) {

@@ -5,6 +5,7 @@ import {
   SAMPLE_MATERIAL,
 } from '../gpu/gpu-shader';
 import { LETTER_BIAS, LETTER_SLOT_GLSL } from '../lettering/letter-shader';
+import { HAZE_GLSL, LAMP_GLSL, MODEL_LAMP_GAIN } from '../lights/light-shader';
 import { DEPTH_RANGE } from './three-projection';
 
 export const SHADOW_SHADE = 0.32;
@@ -79,6 +80,9 @@ varying float vAlpha;
 varying float vDiffuse;
 varying float vFacing;
 varying vec4 vOverlay;
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vPlace;
 ${GLOW_HEAD}${POSE_HEAD}${LETTER_HEAD}
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -92,9 +96,13 @@ void main() {
   gl_Position.z -= aMaterial.w / ${DEPTH_RANGE.toFixed(1)};
 #ifdef USE_INSTANCING
   vec3 n = normalize(mat3(modelMatrix) * (mat3(instanceMatrix) * objectNormal));
+  vWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 #else
   vec3 n = normalize(mat3(modelMatrix) * objectNormal);
+  vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
 #endif
+  vNormal = n;
+  vPlace = vec2(gl_Position.y * 0.5 + 0.5, transformed.z);
   vFacing = dot(n, uSun.xyz);
   vDiffuse = max(0.0, vFacing);
   vColor = aColor;
@@ -117,6 +125,9 @@ varying float vAlpha;
 varying float vDiffuse;
 varying float vFacing;
 varying vec4 vOverlay;
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vPlace;
 #ifdef MODEL_GLOW
 varying float vGlow;
 varying vec3 vGlowColor;
@@ -132,19 +143,22 @@ ${MATERIAL_SAMPLERS}
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${SAMPLE_MATERIAL}
+${LAMP_GLSL}
+${HAZE_GLSL}
 void main() {
   float facing = smoothstep(0.0, ${FACING_FADE.toFixed(2)}, vFacing) * step(0.0001, vLight.y);
   float shade = 1.0 - uShade * facing * (1.0 - getShadowMask());
   vec3 light = (vLight.x + vLight.y * mix(uDay.w, vDiffuse, uSun.w)) * uDay.rgb * shade;
+  light += lampLight(vWorld, normalize(vNormal)) * ${MODEL_LAMP_GAIN};
 #ifdef MODEL_LETTERS
   float cover = texture2D(uAtlas, vUv, ${LETTER_BIAS.toFixed(1)}).r;
-  gl_FragColor = vec4(vColor * light * cover, cover);
+  gl_FragColor = vec4(hazed(vColor * light, vPlace.x) * cover, cover);
 #else
   vec4 t = sampleMaterial(vTex, vUv);
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a) * light;
 #ifdef MODEL_GLOW
   color = mix(color, vGlowColor, vGlow);
 #endif
-  gl_FragColor = vec4(color * vAlpha, vAlpha);
+  gl_FragColor = vec4(hazed(color, vPlace.x) * vAlpha, vAlpha);
 #endif
 }`;

@@ -10,6 +10,7 @@ import { RAIL_LEVEL } from './track-style';
 import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
 import { setGpuCamera, setGpuView } from './gpu/gpu-model';
+import { setHazeView } from './gpu/gpu-daylight';
 import { createWorldWagons } from './world-view-wagons';
 import type { WorldVehicleScene } from './world-view-wagons';
 import { createQuarryAnimation } from './world-view-quarry-animation';
@@ -42,7 +43,9 @@ import {
 } from './world-view-overlays';
 import type { FrameDraw } from './world-view-overlays';
 import { drawJourneyTarget } from './world-view-journey';
-import { drawVehicles, paintLampLayer } from './world-view-vehicles';
+import { drawVehicles } from './world-view-vehicles';
+import { showLocoLamps } from './world-view-loco-lamps';
+import { lightPools } from './world-view-light-pools';
 import { drawTrainNumbers, drawVehicleNumbers } from './world-view-trains';
 import type { WorldContext, WorldViewProps } from './world-view-types';
 import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
@@ -147,12 +150,11 @@ function createFramePainter(
 
 function beginFrame(
   { element, layers }: WorldContext,
-  { g, lamps, targets }: DynamicScene,
+  { g, targets }: DynamicScene,
   frame: Omit<FrameDraw, 'g' | 'element' | 'wireHighlights'>,
 ): FrameDraw {
   layers.wireHighlights.clear();
   g.clear();
-  lamps.clear();
   targets.clear();
   return { ...frame, g, element, wireHighlights: layers.wireHighlights };
 }
@@ -176,7 +178,9 @@ function drawDynamicLayer(
   );
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
-  drawRailEquipment(scene, frame, poses);
+  if (showLocoLamps(lightPools(ctx).set, frame.s, poses))
+    lightPools(ctx).update();
+  drawRailEquipment(scene, frame);
   gpuLift(RAIL_LEVEL, () => drawWorldPersonnel(frame, scene.personnel, poses));
   updateEngineShedRoof(element, frame, poses);
   drawNumberPlates(frame, poses, scene);
@@ -184,12 +188,7 @@ function drawDynamicLayer(
   finishDynamicLayer(scene, element, frame.s, vehicles);
 }
 
-function drawRailEquipment(
-  scene: DynamicScene,
-  frame: FrameDraw,
-  poses: Parameters<typeof paintLampLayer>[2],
-) {
-  paintLampLayer(scene.lamps, frame.s, poses);
+function drawRailEquipment(scene: DynamicScene, frame: FrameDraw) {
   gpuLift(RAIL_LEVEL, () => drawCouplings(frame, scene.couplings));
   gpuLift(RAIL_LEVEL, () =>
     drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind),
@@ -251,6 +250,7 @@ function applyLiveView(ctx: WorldContext, camera: Camera) {
   const { rotation, elevation } = camera.view;
   const turned = setGpuView(rotation, elevation);
   setGpuCamera(camera.view, rotation);
+  setHazeView(camera.view, ctx.element.clientHeight);
   const lifted = liftTrackwork(ctx, rotation, elevation);
   return turned || lifted;
 }

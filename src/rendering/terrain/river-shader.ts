@@ -1,5 +1,6 @@
 import { WORLD_DEPTH_GLSL } from '../gpu/gpu-depth';
 import { TERRAIN_GLSL } from './terrain-glsl';
+import { HAZE_GLSL } from '../lights/light-shader';
 
 export const RIVER_VERTEX = `
 in vec3 aPosition;
@@ -9,6 +10,7 @@ out vec2 vWorld;
 out float vEdge;
 out vec2 vFlow;
 out float vSky;
+out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -24,6 +26,7 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
+  vFar = gl_Position.y * 0.5 + 0.5;
   vEdge = aEdge;
   vFlow = aFlow;
   vSky = clamp(0.22 + 0.22 * uView.z, 0.2, 0.55);
@@ -34,6 +37,7 @@ in vec2 vWorld;
 in float vEdge;
 in vec2 vFlow;
 in float vSky;
+in float vFar;
 out vec4 finalColor;
 uniform vec4 uLook;
 uniform vec4 uShore;
@@ -43,6 +47,7 @@ uniform vec3 uMeadowTint;
 uniform vec3 uMudTint;
 uniform vec4 uDay;
 ${TERRAIN_GLSL}
+${HAZE_GLSL}
 void main() {
   float ragged = fbm(vWorld / 3.0) - 0.5;
   vec3 grass = layer(uMeadow, uMeadowTint, vWorld, 0.0, 1.0);
@@ -51,7 +56,7 @@ void main() {
   vec3 color = mix(grass, mud, wet);
   color *= mix(0.62, 1.0, smoothstep(-3.0, 0.0, vEdge));
   float a = 1.0 - smoothstep(uShore.y + ragged * 2.5, uShore.z, vEdge);
-  finalColor = vec4(finish(color, vWorld) * uDay.rgb * a, a);
+  finalColor = vec4(hazed(finish(color, vWorld) * uDay.rgb, vFar) * a, a);
 }`;
 
 export const RIVER_WATER_FRAGMENT = `
@@ -59,10 +64,12 @@ in vec2 vWorld;
 in float vEdge;
 in vec2 vFlow;
 in float vSky;
+in float vFar;
 out vec4 finalColor;
 uniform vec4 uLook;
 uniform vec4 uDay;
 ${TERRAIN_GLSL}
+${HAZE_GLSL}
 void main() {
   vec2 f = normalize(vFlow);
   vec2 q = vec2(dot(vWorld, f), dot(vWorld, vec2(-f.y, f.x)));
@@ -75,5 +82,5 @@ void main() {
   color += vec3(0.06) * glint * (0.5 + sky);
   color = mix(color, vec3(0.55, 0.58, 0.5), (1.0 - smoothstep(0.0, 0.7, -vEdge)) * 0.25);
   float a = mix(0.5, 0.9, depth);
-  finalColor = vec4(color * uDay.rgb * a, a);
+  finalColor = vec4(hazed(color * uDay.rgb, vFar) * a, a);
 }`;

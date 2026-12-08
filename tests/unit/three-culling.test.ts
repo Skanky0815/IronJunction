@@ -57,6 +57,7 @@ function live(pose: PoseTable | null = null): Live {
   const entry: ModelGeometry = {
     geometry,
     glow: false,
+    panes: null,
     letters: false,
     moving: null,
     seen: 0,

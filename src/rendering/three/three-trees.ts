@@ -116,6 +116,7 @@ function cardMaterial(
       uToSun: light.uToSun,
       uDay: shared.uDay,
       uShade: shared.uShade,
+      uHaze: shared.uHaze,
       ...clearingUniforms(bounds),
     },
     lights: true,

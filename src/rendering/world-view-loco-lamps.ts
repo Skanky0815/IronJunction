@@ -1,0 +1,79 @@
+import type { GameState, Vehicle } from '../shared/types';
+import { g81Lamps } from './g81-game-lamps';
+import { isG81Vehicle } from './g81-vehicle';
+import type { LightSet, LightSource } from './lights/light-sources';
+import { isTailLocomotive, lampLight, locoLampSpots } from './loco-lamps';
+import type { LampSink } from './loco-lamps';
+import { point } from './modular/assembly';
+import { p8Lamps } from './p8-game-lamps';
+import { isP8Vehicle } from './p8-vehicle';
+import type { renderVehiclePoses } from './render-vehicle-poses';
+import { s9Lamps } from './s9-game-lamps';
+import { isS9Vehicle } from './s9-vehicle';
+import { t11Lamps } from './t11-game-lamps';
+import { isT11Vehicle } from './t11-vehicle';
+import { t3Lamps } from './t3-game-lamps';
+import { isT3Vehicle } from './t3-vehicle';
+import { RAIL_LEVEL } from './track-style';
+
+type Pose = ReturnType<typeof renderVehiclePoses>[number];
+const FALLBACK_HEIGHT = 1.3;
+
+function modularLamps(
+  sink: LampSink,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  s: GameState,
+  tail: boolean,
+) {
+  if (isS9Vehicle(v)) s9Lamps(sink, v, mode, s, tail);
+  else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
+  else if (isG81Vehicle(v)) g81Lamps(sink, v, mode, s, tail);
+  else if (isT11Vehicle(v)) t11Lamps(sink, v, mode, pose, tail);
+  else if (isT3Vehicle(v)) t3Lamps(sink, v, mode, pose, tail);
+  else return false;
+  return true;
+}
+
+function plainLamps(
+  sink: LampSink,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  tail: boolean,
+) {
+  for (const spot of locoLampSpots(v.facing, mode, tail))
+    lampLight(
+      sink,
+      pose,
+      point(spot.end * (v.length / 2 - 0.18), spot.side * 0.8, FALLBACK_HEIGHT),
+      spot,
+    );
+}
+
+export function locoLampLights(s: GameState, poses: Pose[]) {
+  const lights: LightSource[] = [];
+  const sink: LampSink = (at, aim, red) =>
+    lights.push({
+      x: at.x,
+      y: at.y,
+      z: at.z + RAIL_LEVEL,
+      tone: red ? 'tail' : 'oil',
+      aim: { x: Math.cos(aim), y: Math.sin(aim) },
+    });
+  for (const pose of poses) {
+    const v = s.vehicles[pose.id];
+    if (pose.offstage || v.kind !== 'locomotive') continue;
+    const consist = s.consists.find((c) => c.id === pose.consistId);
+    if (!consist) continue;
+    const mode = consist.movementMode,
+      tail = isTailLocomotive(consist, v.id);
+    if (!modularLamps(sink, v, mode, pose, s, tail))
+      plainLamps(sink, v, mode, pose, tail);
+  }
+  return lights;
+}
+
+export const showLocoLamps = (set: LightSet, s: GameState, poses: Pose[]) =>
+  set.move(locoLampLights(s, poses));

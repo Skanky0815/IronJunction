@@ -9,6 +9,7 @@ import {
 } from 'pixi.js';
 import type { Rectangle, Texture } from 'pixi.js';
 import { view } from './gpu-model';
+import { HAZE_GLSL } from '../lights/light-shader';
 import { releaseAfterUpload } from './gpu-release';
 import { CARD_ALPHA } from '../vegetation-orientation';
 import { CLEARING_GRAIN, clearing, clearingGlsl } from '../vegetation-clearing';
@@ -19,6 +20,7 @@ in vec2 aCorner;
 in vec2 aUv;
 out vec2 vUv;
 out float vFade;
+out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -35,18 +37,21 @@ void main() {
   gl_Position = vec4((mvp * vec3(aBase + offset, 1.0)).xy, worldDepth(depth), 1.0);
   vUv = aUv;
   vFade = clearingFade(aBase, aSite.z, uView, mvp);
+  vFar = (mvp * vec3(aBase, 1.0)).y * 0.5 + 0.5;
 }`;
 const fragment = `
 in vec2 vUv;
 in float vFade;
+in float vFar;
 out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform vec4 uDay;
+${HAZE_GLSL}
 void main() {
   vec4 color = texture(uTexture, vUv);
   if (color.a < ${CARD_ALPHA}) discard;
   ${CLEARING_GRAIN}
-  finalColor = vec4(color.rgb * uDay.rgb, color.a);
+  finalColor = vec4(hazed(color.rgb * uDay.rgb, vFar), color.a);
 }`;
 
 export type VegetationInstance = { x: number; y: number; scale: number };

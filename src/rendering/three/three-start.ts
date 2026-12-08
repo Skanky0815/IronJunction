@@ -4,6 +4,7 @@ import type { WorldContext } from '../world-view-types';
 import type { SteamSurface } from '../steam/steam-surface';
 import { beginModelCapture, stopModelCapture } from './model-engine';
 import { shadowsEnabled } from './shadow-option';
+import { setHaze } from '../gpu/gpu-daylight';
 
 type ThreeWorld = typeof import('./three-world');
 let loaded: ThreeWorld | null = null;
@@ -36,6 +37,8 @@ function mount(ctx: WorldContext) {
 export function startThreeModels(ctx: WorldContext) {
   const world = mount(ctx);
   ctx.element.dataset.engine = world ? 'three' : 'pixi';
+  ctx.element.dataset.localLights = world?.lights ? 'field' : 'pools';
+  setHaze(!!world);
   if (!world) {
     stopModelCapture();
     return NONE;
