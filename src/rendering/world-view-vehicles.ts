@@ -19,7 +19,7 @@ import type { WorldVehicleScene } from './world-view-wagons';
 import type { Container, Graphics } from 'pixi.js';
 import type { GameState, Point, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
-import { vehicleCouplingLinks, isModeledVehicle } from './vehicle-layout';
+import { isModeledVehicle } from './vehicle-layout';
 import type { VehiclePose } from './vehicle-layout';
 import { drawFallbackVehicle } from './world-view-vehicle-fallback';
 import type { FrameDraw } from './world-view-overlays';
@@ -36,8 +36,7 @@ export function drawVehicles(
   layer: VehicleLayer,
   poses = vehiclePoses(frame.s),
 ) {
-  const { g, s, props } = frame;
-  drawCouplingLinks(g, s, poses);
+  const { s, props } = frame;
   let modelCount = 0,
     selectionFrameCount = 0;
   for (const pose of poses) {
@@ -160,22 +159,9 @@ function drawModularLamps(
   return true;
 }
 
-const COUPLER_HEIGHT = 1.04;
 function liftSelections(root: Container) {
   const up = heightOffset(RAIL_LEVEL);
   for (const vehicle of root.children)
     for (const child of vehicle.children)
       if (child.label?.endsWith('selection')) child.position.set(up.x, up.y);
-}
-
-function drawCouplingLinks(g: Graphics, s: GameState, poses: Pose[]) {
-  const up = heightOffset(RAIL_LEVEL + COUPLER_HEIGHT);
-  for (const link of vehicleCouplingLinks(s, poses)) {
-    g.moveTo(link.from.x + up.x, link.from.y + up.y)
-      .lineTo(link.to.x + up.x, link.to.y + up.y)
-      .stroke({ color: 0x303b35, width: 0.14 });
-    g.moveTo(link.from.x + up.x, link.from.y + up.y)
-      .lineTo(link.to.x + up.x, link.to.y + up.y)
-      .stroke({ color: 0xa4a79a, width: 0.045 });
-  }
 }

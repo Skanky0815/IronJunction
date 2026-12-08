@@ -38,7 +38,7 @@ function bufferBeam(end: number) {
           ]
         : []),
       ...[-1, 1].flatMap((s) => buffer(end, s)),
-      ...wagonCoupling(end),
+      ...wagonCoupling(),
     ],
     point(x),
   );

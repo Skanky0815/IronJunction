@@ -25,6 +25,7 @@ function daylitLayers(ctx: WorldContext, scene: DynamicScene): Container[] {
     scene.tailSignalsBehind.layer,
     scene.passengers.layer,
     scene.vehicles.layer,
+    scene.couplings.layer,
     scene.personnel.layer,
   ];
 }

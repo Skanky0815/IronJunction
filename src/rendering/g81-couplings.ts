@@ -6,7 +6,7 @@ export function g81Couplings() {
   return [-1, 1].map((end) =>
     g81Part(
       `coupling:${end > 0 ? 'front' : 'rear'}`,
-      wagonCoupling(end),
+      wagonCoupling(),
       end > 0 ? 'engine' : 'tender',
       point(end > 0 ? G81.front : G81.rear),
     ),

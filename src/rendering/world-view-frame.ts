@@ -1,3 +1,4 @@
+import { drawCouplings } from './world-view-couplings';
 import { createRoadCrossing } from './world-view-road-crossing';
 import { drawWorldPassengers } from './world-view-passengers';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
@@ -184,6 +185,7 @@ function drawRailEquipment(
   poses: Parameters<typeof paintLampLayer>[2],
 ) {
   paintLampLayer(scene.lamps, frame.s, poses);
+  gpuLift(RAIL_LEVEL, () => drawCouplings(frame, scene.couplings));
   gpuLift(RAIL_LEVEL, () =>
     drawTrainTailSignals(frame, scene.tailSignals, scene.tailSignalsBehind),
   );

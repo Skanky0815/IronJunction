@@ -9,7 +9,7 @@ export function t3BufferBeam(end: number) {
     [
       box(-0.08, -1.27, 0.9, 0.16, 2.54, 0.28, T3.red),
       ...[-1, 1].flatMap((side) => buffer(end, side)),
-      ...wagonCoupling(end),
+      ...wagonCoupling(),
     ],
     point(end > 0 ? T3.frameFront : T3.frameRear),
   );

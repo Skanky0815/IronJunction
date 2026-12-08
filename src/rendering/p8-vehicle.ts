@@ -1,11 +1,9 @@
-import { P8_ART_CENTER, P8_TENDER_GAP } from '../shared/p8-geometry';
-import { p8Anchors } from './p8-anchors';
-import type { Point, Vehicle, GameState } from '../shared/types';
+import { P8_TENDER_GAP } from '../shared/p8-geometry';
+import type { Point, Vehicle } from '../shared/types';
 import type { P8Variant } from './p8-model';
 import { p8DisplayOffset } from './p8-model';
 import { point, project, transform } from './modular/assembly';
 import { g10Direction } from './g10-vehicle-layout';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 export const isP8Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' && v.model === 'Preußische P 8';
 export function p8VehicleBounds(angle: number, variant: P8Variant = 'model') {
@@ -44,19 +42,4 @@ export function containsP8Part(
     p.y >= pose.y + b.top - padding &&
     p.y <= pose.y + b.bottom + padding
   );
-}
-export function p8CouplerPoint(s: GameState, v: Vehicle, towardsHead: boolean) {
-  const end = (towardsHead ? 1 : -1) * v.facing;
-  const part = vehiclePartPoses(s, v.id).find(
-    (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
-  );
-  if (!part) return null;
-  const anchor = p8Anchors()[`coupling:${end > 0 ? 'front' : 'rear'}`];
-  const p = transform(
-      point(anchor.x - P8_ART_CENTER - part.center, 0, anchor.z),
-      point(),
-      part.angle,
-    ),
-    q = project(p);
-  return { x: part.x + q.x, y: part.y + q.y };
 }

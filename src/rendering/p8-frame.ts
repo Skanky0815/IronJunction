@@ -37,7 +37,7 @@ function p8FrameSection1() {
     ...[-1, 1].map((end) =>
       p8Part(
         `coupling:${end}`,
-        wagonCoupling(end),
+        wagonCoupling(),
         end > 0 ? 'engine' : 'tender',
         point(end > 0 ? P8.front : P8.rear),
       ),

@@ -54,7 +54,7 @@ export function endFittings(end: number, bilateralSteps = false, steps = true) {
         bilateralSteps ? WAGON_PLATFORM_STEP_INSET : WAGON_END_STEP.inset,
       ),
     ),
-    ...wagonCoupling(end),
+    ...wagonCoupling(),
   ];
 }
 function buffer(end: number, side: number) {
