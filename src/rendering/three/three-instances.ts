@@ -18,6 +18,7 @@ export type Group = {
   casting: boolean;
 };
 export type Member = { group: Group | null };
+type Spot = ArrayLike<number>;
 type Slot = { members: Set<Member>; group: Group | null };
 
 const newGroup = (source: BatchSource): Group => ({
@@ -116,16 +117,16 @@ export function createInstancer(shadowBounds: Sphere) {
     join,
     dispose: () => disposeSlots(slots),
     begin: () => void ((instances = 0), frame++),
-    show(group: Group, list: Object3D[], matrix: Matrix4, place: Float32Array) {
+    show(group: Group, list: Object3D[], matrix: Matrix4, at: Spot, row = 0) {
       enter(group);
       if (group.list !== list) open.main(group, list);
-      writeInstance(group.main[group.used - 1], matrix, place);
+      writeInstance(group.main[group.used - 1], matrix, at, row);
       instances++;
     },
-    cast(group: Group, list: Object3D[], matrix: Matrix4, place: Float32Array) {
+    cast(group: Group, list: Object3D[], matrix: Matrix4, at: Spot) {
       enter(group);
       if (!group.casting) open.shadow(group, list);
-      writeInstance(group.shadow!, matrix, place);
+      writeInstance(group.shadow!, matrix, at);
     },
     finish: open.close,
     counts: () => ({ groups: groupCount(slots), instances }),

@@ -1,3 +1,4 @@
+import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { Graphics } from 'pixi.js';
@@ -26,14 +27,14 @@ export function createWorldT3(materials: MaterialPalette) {
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle),
-        object = pool.take(v.id, `t3:${angle}:${v.number}`, () => {
+        object = pool.take(v.id, `t3:${angle}:${plateKey(v.number)}`, () => {
           const object = createT3(materials, angle, false, false, v.number),
             motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
           object.addChild(selection(angle));
           entries.set(v.id, { object, motion, key: '' });
           return object;
         });
-      object.position.set(pose.x, pose.y);
+      seatLoco(object, pose, v.number);
       if (gpu)
         turnObject(object, pose.angle, {
           label: 't3-selection',

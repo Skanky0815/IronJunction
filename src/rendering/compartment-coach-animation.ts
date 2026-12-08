@@ -14,12 +14,14 @@ import {
 } from './compartment-coach-motion';
 import type { CoachMotion } from './compartment-coach-motion';
 import type { PlacedPart } from './modular/assembly';
+import { COACH_LIVERIES } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
 import { addCoachLettering } from './compartment-coach-lettering';
 import {
-  coachDoorLabels,
-  updateCoachDoorLabels,
+  doorLabelLayer,
+  updateDoorLabels,
 } from './compartment-coach-door-labels';
+import type { DoorLabel } from './compartment-coach-door-labels';
 import { coachPalette } from './compartment-coach-drawing';
 
 type Moving = {
@@ -87,7 +89,14 @@ function movingLayers(
     far: new Graphics(),
     near: new Graphics(),
     spokes: new Graphics(),
-    labels: coachDoorLabels(variant),
+    labels: doorLabelLayer(
+      [-1, 1].flatMap((s) =>
+        COACH_LIVERIES[variant].classes.map((value, i): DoorLabel => [
+          `coach:door:${s}:${i}`,
+          value,
+        ]),
+      ),
+    ),
     lastDoor: '',
     lastWheel: NaN,
   };
@@ -126,7 +135,7 @@ function paintDoors(m: Moving, motion: CoachMotion) {
     m.palette,
     m.side,
   );
-  updateCoachDoorLabels(m.labels, parts, m.side, nearSide);
+  updateDoorLabels(m.labels, parts, m.side, nearSide);
 }
 
 function paintSpokes(m: Moving, phase: number) {

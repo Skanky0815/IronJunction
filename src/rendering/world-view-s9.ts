@@ -1,3 +1,4 @@
+import { plateKey, seatLoco } from './loco-plate-lettering';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -61,10 +62,12 @@ function placePart(
   const gpu = gpuActive(),
     angle = gpu ? 0 : g10Direction(pose.angle),
     id = `${v.id}/${pose.partId}`;
-  const object = pool.take(id, `s9:${pose.partId}:${angle}:${v.number}`, () =>
-    build(v, pose.partId, angle, materials, entries),
+  const object = pool.take(
+    id,
+    `s9:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    () => build(v, pose.partId, angle, materials, entries),
   );
-  object.position.set(pose.x, pose.y);
+  seatLoco(object, pose, v.number);
   if (gpu)
     turnObject(object, pose.angle, {
       label: 's9-selection',

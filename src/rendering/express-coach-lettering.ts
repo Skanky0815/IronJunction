@@ -1,36 +1,34 @@
 import { expressModelX } from './express-coach-layout';
 import { EXPRESS_IDENTITIES } from './express-coach-spec';
 import { EXPRESS_NUMBER_PLATE as PLATE } from './express-coach-badges';
-import { Text, Matrix } from 'pixi.js';
 import type { Container } from 'pixi.js';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
-import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
+import { point } from './modular/assembly';
+import { createLegends, wallSpec } from './lettering/lettering';
 import type { ExpressVariant } from './express-coach-spec';
+
 export function expressLettering(
   object: Container,
   variant: ExpressVariant,
   angle: number,
   sideView: boolean,
 ) {
-  for (const side of [-1, 1]) {
-    if (!gpuActive() && side !== (Math.cos(angle) >= 0 ? 1 : -1)) continue;
-    for (const [value, x, z, height, color, anchor = 1] of labels(variant)) {
-      const text = labelText(value, color);
-      text.anchor.set(0.5, anchor);
-      object.addChild(text);
-      const local = point(
-          expressModelX(variant, x),
-          side * (anchor === 0.5 ? PLATE.y + 0.015 : 1.59),
-          z,
+  const legends = createLegends(object, sideView);
+  for (const side of [-1, 1])
+    for (const [text, x, z, height, fill, anchor = 1] of labels(variant))
+      legends.add(
+        { text, fill, align: 'center', anchor: [0.5, anchor] },
+        wallSpec(
+          point(
+            expressModelX(variant, x),
+            side * (anchor === 0.5 ? PLATE.y + 0.015 : 1.59),
+            z,
+          ),
+          angle,
+          side,
+          height / 32,
         ),
-        k = height / 32;
-      if (gpuActive() && !sideView)
-        liveDecal(text, wallSpec(local, angle, side, k));
-      else placeLabel(text, local, angle, side, k, sideView);
-    }
-  }
+      );
+  legends.mount();
 }
 type Legend = [string, number, number, number, number, number?];
 function labels(v: ExpressVariant): Legend[] {
@@ -47,40 +45,4 @@ function labels(v: ExpressVariant): Legend[] {
         ]
       : []),
   ];
-}
-
-function labelText(value: string, color: number) {
-  return new Text({
-    text: value,
-    resolution: 2,
-    style: {
-      fontFamily: 'Arial',
-      fontSize: 32,
-      fill: color,
-      fontWeight: 'bold',
-      align: 'center',
-    },
-  });
-}
-function placeLabel(
-  text: Text,
-  local: ReturnType<typeof point>,
-  angle: number,
-  side: number,
-  k: number,
-  sideView: boolean,
-) {
-  const p = (sideView ? g10SideProject : project)(
-    transform(local, point(), angle),
-  );
-  text.setFromMatrix(
-    new Matrix(
-      side * Math.cos(angle) * k,
-      side * Math.sin(angle) * k,
-      0,
-      k * (sideView ? 1 : 0.55),
-      p.x,
-      p.y,
-    ),
-  );
 }

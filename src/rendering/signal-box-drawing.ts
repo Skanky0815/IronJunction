@@ -1,9 +1,8 @@
 import { facesCamera } from './gpu/gpu-routing';
-import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
-import { Container, Graphics, Text, Matrix } from 'pixi.js';
+import { createLegends, wallSpec } from './lettering/lettering';
+import { Container, Graphics } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
-import { point, transform, project } from './modular/assembly';
+import { point, HEIGHT_SLANT } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { placedSignalBoxParts } from './signal-box-model';
@@ -115,53 +114,18 @@ function addName(
   angle: number,
   text: string,
 ) {
-  if (gpuActive()) return addLiveName(object, variant, angle, text);
-  if (Math.abs(Math.cos(angle)) < 1e-6) return;
   const d = signalBoxLayout(variant),
-    side = Math.cos(angle) >= 0 ? 1 : -1;
-  const p = project(
-    transform(point(0, side * (d.depth / 2 + 0.14), 2.64), point(), angle),
-  );
-  const yaw = angle + (side < 0 ? Math.PI : 0);
-  const label = nameLabel(text);
-  label.anchor.set(0.5);
-  label.setFromMatrix(
-    new Matrix(
-      Math.cos(yaw) * 0.014,
-      Math.sin(yaw) * 0.014,
-      0,
-      0.006,
-      p.x,
-      p.y,
-    ),
-  );
-  object.addChild(label);
-}
-
-function nameLabel(text: string) {
-  return new Text({
-    text,
-    style: {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 32,
-      fontWeight: 'bold',
-      fill: 0x30382f,
-    },
-  });
-}
-
-function addLiveName(
-  object: Container,
-  variant: SignalBoxVariant,
-  angle: number,
-  text: string,
-) {
-  const d = signalBoxLayout(variant);
-  for (const side of [-1, 1]) {
-    const label = nameLabel(text);
-    label.anchor.set(0.5);
-    const local = point(0, side * (d.depth / 2 + 0.14), 2.64);
-    liveDecal(label, wallSpec(local, angle, side, 0.014, 0.006 / 0.55));
-    object.addChild(label);
-  }
+    legends = createLegends(object);
+  for (const side of [-1, 1])
+    legends.add(
+      { text, fill: 0x30382f, anchor: [0.5, 0.5] },
+      wallSpec(
+        point(0, side * (d.depth / 2 + 0.14), 2.64),
+        angle,
+        side,
+        0.014,
+        0.006 / HEIGHT_SLANT,
+      ),
+    );
+  legends.mount();
 }

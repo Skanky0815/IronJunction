@@ -1,3 +1,4 @@
+import { plateKey, seatLoco } from './loco-plate-lettering';
 import { p8TrackMotion } from './p8-track';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -57,14 +58,18 @@ function placePart(
   const gpu = gpuActive(),
     angle = gpu ? 0 : g10Direction(pose.angle),
     id = `${v.id}/${pose.partId}`;
-  const object = pool.take(id, `p8:${pose.partId}:${angle}:${v.number}`, () => {
-    const object = createP8(materials, angle, false, pose.partId, v.number),
-      motion = entries.get(id)?.motion ?? initialP8Motion(v);
-    object.addChild(selection(angle, pose.partId));
-    entries.set(id, makeEntry(object, motion, v.id, pose.partId));
-    return object;
-  });
-  object.position.set(pose.x, pose.y);
+  const object = pool.take(
+    id,
+    `p8:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    () => {
+      const object = createP8(materials, angle, false, pose.partId, v.number),
+        motion = entries.get(id)?.motion ?? initialP8Motion(v);
+      object.addChild(selection(angle, pose.partId));
+      entries.set(id, makeEntry(object, motion, v.id, pose.partId));
+      return object;
+    },
+  );
+  seatLoco(object, pose, v.number);
   if (gpu)
     turnObject(object, pose.angle, {
       label: 'p8-selection',

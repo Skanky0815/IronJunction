@@ -7,7 +7,6 @@ import { drawTrainTailSignals } from './world-view-tail-signals';
 import { updateEngineShedRoof } from './world-view-depot';
 import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { RAIL_LEVEL } from './track-style';
-import { updateDecals } from './live-decals';
 import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
 import { setGpuCamera, setGpuView } from './gpu/gpu-model';
@@ -248,8 +247,7 @@ function applyLiveView(ctx: WorldContext, camera: Camera) {
   const turned = setGpuView(rotation, elevation);
   setGpuCamera(camera.view, rotation);
   const lifted = liftTrackwork(ctx, rotation, elevation);
-  const lettered = updateDecals();
-  return turned || lifted || lettered;
+  return turned || lifted;
 }
 
 const idle = () => false;

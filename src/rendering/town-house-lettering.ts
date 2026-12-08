@@ -1,43 +1,40 @@
-import { Text, type Container } from 'pixi.js';
+import type { Container } from 'pixi.js';
 import type { PlacedPart } from './modular/assembly';
-import { point, transform } from './modular/assembly';
-import { liveDecal, wallSpec } from './live-decals';
+import { HEIGHT_SLANT, transform } from './modular/assembly';
+import { legendBox } from './lettering/letter-quads';
+import { createLegends } from './lettering/lettering';
+import type { LegendText } from './lettering/lettering';
+
+const shopLegend = (title: string): LegendText => ({
+  text: title.trim().slice(0, 48) || 'LADENGESCHÄFT',
+  font: 'serif',
+  fill: 0xf1dfb8,
+  letterSpacing: 1.2,
+  anchor: [0.5, 0.5],
+});
+
 export function addTownLettering(
   root: Container,
   parts: PlacedPart[],
   title = 'KOLONIALWAREN',
   angle = 0,
 ) {
+  const legends = createLegends(root),
+    legend = shopLegend(title),
+    span = legendBox(legend),
+    length = Math.max(1, span.right - span.left);
   for (const part of parts) {
     const local = part.anchors?.lettering;
     if (!local || !part.id.startsWith('town:shop-sign:')) continue;
-    const text = shopText(title);
-    text.anchor.set(0.5);
     const board = part.shapes[0],
-      available = board?.kind === 'box' ? board.size.x - 0.2 : 7.5;
-    const width = Math.min(available, Math.max(1.2, text.width * 0.009)),
-      size = width / Math.max(1, text.width);
-    const anchor = transform(local, part.position, part.angle);
-    const spec = wallSpec(
-      point(0, 0, anchor.z),
-      part.angle,
-      1,
-      size,
-      size / 0.55,
-    );
-    liveDecal(text, { ...spec, anchor }, angle);
-    root.addChild(text);
+      available = board?.kind === 'box' ? board.size.x - 0.2 : 7.5,
+      size = Math.min(available, Math.max(1.2, length * 0.009)) / length;
+    legends.add(legend, {
+      anchor: transform(local, part.position, part.angle),
+      along: part.angle,
+      kx: size,
+      kz: size / HEIGHT_SLANT,
+    });
   }
-}
-
-function shopText(title: string) {
-  return new Text({
-    text: title.trim().slice(0, 48) || 'LADENGESCHÄFT',
-    style: {
-      fontFamily: 'Georgia, serif',
-      fontSize: 32,
-      fill: 0xf1dfb8,
-      letterSpacing: 1.2,
-    },
-  });
+  legends.mount(angle);
 }

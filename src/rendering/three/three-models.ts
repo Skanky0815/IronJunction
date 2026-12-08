@@ -32,11 +32,12 @@ export type Live = {
 const scratch = new Matrix4();
 export const liveOf = (source: ModelMesh) => source.drawn as Live | null;
 
-function glowPlacement(mesh: Mesh, place: Placement) {
+function ownPlacement(mesh: Mesh, place: Placement) {
   mesh.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
-    const shader = material as ShaderMaterial;
-    shader.uniforms.uPlace.value.fromArray(place.uPlace);
-    shader.uniformsNeedUpdate = true;
+    const { uniforms } = material as ShaderMaterial;
+    uniforms.uPlace.value.fromArray(place.uPlace);
+    if (uniforms.uText) uniforms.uText.value = place.uText;
+    (material as ShaderMaterial).uniformsNeedUpdate = true;
   };
 }
 
@@ -46,7 +47,7 @@ function modelMesh(
   place: Placement,
 ) {
   const mesh = new Mesh(entry.geometry, material);
-  if (entry.glow) glowPlacement(mesh, place);
+  if (entry.glow || entry.letters) ownPlacement(mesh, place);
   mesh.matrixAutoUpdate = false;
   mesh.matrixWorldAutoUpdate = false;
   mesh.castShadow = material.depthWrite;
@@ -108,7 +109,7 @@ function createParts(pixi: WebGLRenderer, shared: SharedUniforms) {
   };
 }
 type Parts = ReturnType<typeof createParts>;
-type Look = { write: boolean; glow: boolean };
+type Look = { write: boolean; glow: boolean; letters: boolean };
 
 function joinBatch(parts: Parts, source: ModelMesh, live: Live, look: Look) {
   const { geometry } = live.entry;
@@ -119,6 +120,7 @@ function joinBatch(parts: Parts, source: ModelMesh, live: Live, look: Look) {
     material: parts.materials.of(source, look, true),
     depth: parts.materials.batchDepth(),
     glow: look.glow,
+    letters: look.letters,
     casts: look.write,
   }));
 }
@@ -128,7 +130,11 @@ function createAdopter(parts: Parts) {
   let ids = 0;
   return (source: ModelMesh) => {
     const entry = geometries.of(source.geometry),
-      look = { write: source.state.depthMask, glow: entry.glow },
+      look = {
+        write: source.state.depthMask,
+        glow: entry.glow,
+        letters: entry.letters,
+      },
       place = placementOf(source),
       mesh = modelMesh(entry, materials.of(source, look), place),
       pose = poseSource(source),

@@ -4,6 +4,7 @@ import {
   POSE_GLSL,
   SAMPLE_MATERIAL,
 } from '../gpu/gpu-shader';
+import { LETTER_BIAS, LETTER_SLOT_GLSL } from '../lettering/letter-shader';
 import { DEPTH_RANGE } from './three-projection';
 
 export const SHADOW_SHADE = 0.32;
@@ -14,13 +15,34 @@ const GLOW_HEAD = `
 attribute vec4 aGlow;
 uniform vec4 uNight;
 #ifdef USE_INSTANCING
-attribute vec2 aPlace;
-#define uPlace vec4(aPlace, 0.0, 0.0)
+attribute vec3 aPlace;
+#define uPlace vec4(aPlace.xy, 0.0, 0.0)
 #else
 uniform vec4 uPlace;
 #endif
 varying float vGlow;
 varying vec3 vGlowColor;
+#endif`;
+
+const LETTER_HEAD = `
+#ifdef MODEL_LETTERS
+attribute vec4 aGlyph;
+#ifdef USE_INSTANCING
+attribute vec3 aPlace;
+#define uText aPlace.z
+#else
+uniform float uText;
+#endif${LETTER_SLOT_GLSL}
+#endif`;
+
+const LETTER_POINT = `
+  vUv = uv;
+#ifdef MODEL_LETTERS
+  if (aGlyph.x > -0.5) {
+    vec4 slot = numberSlot(aGlyph.x, uText);
+    transformed += aGlyph.yzw * slot.y;
+    vUv += glyphCell(slot.x);
+  }
 #endif`;
 
 const GLOW_MAIN = `
@@ -57,13 +79,13 @@ varying float vAlpha;
 varying float vDiffuse;
 varying float vFacing;
 varying vec4 vOverlay;
-${GLOW_HEAD}${POSE_HEAD}
+${GLOW_HEAD}${POSE_HEAD}${LETTER_HEAD}
 #include <common>
 #include <shadowmap_pars_vertex>
 void main() {
   #include <beginnormal_vertex>${POSE_NORMAL}
   #include <defaultnormal_vertex>
-  #include <begin_vertex>${POSE_POINT}
+  #include <begin_vertex>${POSE_POINT}${LETTER_POINT}
   #include <project_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
@@ -77,7 +99,6 @@ void main() {
   vDiffuse = max(0.0, vFacing);
   vColor = aColor;
   vOverlay = aOverlay;
-  vUv = uv;
   vLight = aMaterial.yz;
   vTex = floor(aMaterial.x + 0.5);
   vAlpha = fract(aMaterial.x + 0.5) * 2.0;
@@ -100,6 +121,9 @@ varying vec4 vOverlay;
 varying float vGlow;
 varying vec3 vGlowColor;
 #endif
+#ifdef MODEL_LETTERS
+uniform sampler2D uAtlas;
+#endif
 ${MATERIAL_SAMPLERS}
 #include <common>
 #include <packing>
@@ -112,10 +136,15 @@ void main() {
   float facing = smoothstep(0.0, ${FACING_FADE.toFixed(2)}, vFacing) * step(0.0001, vLight.y);
   float shade = 1.0 - uShade * facing * (1.0 - getShadowMask());
   vec3 light = (vLight.x + vLight.y * mix(uDay.w, vDiffuse, uSun.w)) * uDay.rgb * shade;
+#ifdef MODEL_LETTERS
+  float cover = texture2D(uAtlas, vUv, ${LETTER_BIAS.toFixed(1)}).r;
+  gl_FragColor = vec4(vColor * light * cover, cover);
+#else
   vec4 t = sampleMaterial(vTex, vUv);
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a) * light;
 #ifdef MODEL_GLOW
   color = mix(color, vGlowColor, vGlow);
 #endif
   gl_FragColor = vec4(color * vAlpha, vAlpha);
+#endif
 }`;

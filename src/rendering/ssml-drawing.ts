@@ -1,10 +1,8 @@
-import { Container, Text, type Graphics } from 'pixi.js';
+import { Container, type Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
-import { liveDecal, wallSpec } from './live-decals';
-import { gpuActive } from './gpu/gpu-routing';
+import { point } from './modular/assembly';
+import { createLegends, wallSpec } from './lettering/lettering';
 import { placedSsml } from './ssml-model';
 import { SSML, stillSsml, type SsmlLoad, type SsmlMotion } from './ssml-spec';
 type Drawing = {
@@ -65,31 +63,18 @@ export function updateSsmlDrawing(root: Container, motion: SsmlMotion) {
   );
 }
 function addLettering(root: Container, angle: number, sideView: boolean) {
+  const legends = createLegends(root, sideView);
   for (const sign of [-1, 1])
     for (const [x, text] of [
       [-5.8, 'SSml   35000 kg'],
       [0, 'MAGDEBURG  88091'],
       [5.8, 'K.P.E.V.'],
-    ] as const) {
-      const at = point(x, sign * 1.395, 1.09);
-      const label = new Text({
-        text,
-        resolution: 2,
-        style: { fontFamily: 'Arial', fontSize: 32, fill: 0xe7e1d1 },
-      });
-      label.anchor.set(0.5);
-      root.addChild(label);
-      if (gpuActive() && !sideView)
-        liveDecal(label, wallSpec(at, angle, sign, 0.1 / 32));
-      else {
-        label.visible = sign * Math.cos(angle) > 0;
-        const p = (sideView ? g10SideProject : project)(
-          transform(at, point(), angle),
-        );
-        label.position.set(p.x, p.y);
-        label.scale.set(0.1 / 32, (sideView ? 0.1 : 0.07) / 32);
-      }
-    }
+    ] as const)
+      legends.add(
+        { text, font: 'plain', fill: 0xe7e1d1, anchor: [0.5, 0.5] },
+        wallSpec(point(x, sign * 1.395, 1.09), angle, sign, 0.1 / 32),
+      );
+  legends.mount();
 }
 
 export function ssmlDrawingParts(

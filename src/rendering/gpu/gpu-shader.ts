@@ -50,7 +50,8 @@ out vec3 vColor;
 out vec2 vUv;
 out float vTex;
 out float vAlpha;
-out vec4 vOverlay;
+out vec4 vOverlay;`;
+export const PLACED_GLSL = `
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -81,7 +82,7 @@ const POSED = `
 const UNPOSED = `
   vec3 restPoint = aPosition;
   vec3 restNormal = aNormal;`;
-const VERTEX_MAIN = `
+export const PROJECT_MAIN = `
   vec3 placedPoint = placed(restPoint);
   vec2 g = placedPoint.xy;
   float z = placedPoint.z;
@@ -95,17 +96,18 @@ const VERTEX_MAIN = `
   vec3 normal = vec3(restNormal.x * uRoll.x - restNormal.z * uRoll.y, restNormal.y, restNormal.x * uRoll.y + restNormal.z * uRoll.x);
   vec3 n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z);
   float diffuse = max(0.0, dot(n, uSun.xyz));
-  vec3 light = (aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb;
+  vec3 light = (aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb;`;
+const STYLE_MAIN = `
   vColor = aColor * light;
   vOverlay = vec4(aOverlay.rgb * light, aOverlay.a);
   vUv = aUv;
   vTex = floor(aMaterial.x + 0.5);
   vAlpha = fract(aMaterial.x + 0.5) * 2.0;`;
 
-const ES300 = '#version 300 es\n';
+export const ES300 = '#version 300 es\n';
 export const modelVertex = (glow: boolean, posed = false) =>
-  `${posed ? ES300 : ''}${glow ? GLOW_HEAD : ''}${posed ? POSE_HEAD : ''}${VERTEX_HEAD}
-void main() {${posed ? POSED : UNPOSED}${VERTEX_MAIN}${glow ? GLOW_VERTEX : ''}
+  `${posed ? ES300 : ''}${glow ? GLOW_HEAD : ''}${posed ? POSE_HEAD : ''}${VERTEX_HEAD}${PLACED_GLSL}
+void main() {${posed ? POSED : UNPOSED}${PROJECT_MAIN}${STYLE_MAIN}${glow ? GLOW_VERTEX : ''}
 }`;
 
 export const modelFragment = (

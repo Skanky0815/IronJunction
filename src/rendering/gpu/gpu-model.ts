@@ -166,7 +166,7 @@ export function shaderCache(place: UniformGroup) {
 const grouped = (faces: GpuFace[], palette: MaterialPalette) =>
   materialGroups(layerCoplanar(faces), palette);
 
-function clearMeshes(root: Container) {
+export function clearMeshes(root: Container) {
   for (const child of root.removeChildren()) {
     if (child instanceof Mesh) child.geometry.destroy();
     child.destroy();
@@ -229,5 +229,6 @@ export function modelPlacement(lift: number) {
     uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
     uLift: { value: lift, type: 'f32' },
     uRoll: { value: new Float32Array([1, 0, 0, 0]), type: 'vec4<f32>' },
+    uText: { value: 0, type: 'f32' },
   });
 }

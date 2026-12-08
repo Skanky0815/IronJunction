@@ -1,3 +1,4 @@
+import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import type { Container } from 'pixi.js';
@@ -57,7 +58,7 @@ function placePart(
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `g81:${pose.partId}:${angle}:${v.number}`,
+    `g81:${pose.partId}:${angle}:${plateKey(v.number)}`,
     () => {
       const object = createG81(materials, angle, false, pose.partId, v.number),
         motion = entries.get(id)?.motion ?? initialG81Motion(v);
@@ -66,7 +67,7 @@ function placePart(
       return object;
     },
   );
-  object.position.set(pose.x, pose.y);
+  seatLoco(object, pose, v.number);
   if (gpu)
     turnObject(object, pose.angle, {
       label: 'g81-selection',

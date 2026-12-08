@@ -20,7 +20,8 @@ import {
   THREE_MODEL_VERTEX,
 } from './three-shader';
 
-export type ModelLook = { write: boolean; glow: boolean };
+export type ModelLook = { write: boolean; glow: boolean; letters: boolean };
+type Extras = { pose?: ExternalTexture; letters?: ExternalTexture[] };
 export type SharedUniforms = Record<
   'uSun' | 'uDay' | 'uNight' | 'uShade',
   IUniform
@@ -39,6 +40,11 @@ function sources(mesh: ModelMesh) {
     { length: SAMPLERS },
     (_, i) => resources[`uT${i}`] ?? Texture.EMPTY.source,
   );
+}
+
+function letterSources(mesh: ModelMesh) {
+  const resources = mesh.shader!.resources as Record<string, TextureSource>;
+  return [resources.uAtlas, resources.uNumbers];
 }
 
 function createExternals(pixi: WebGLRenderer) {
@@ -84,11 +90,18 @@ function depthMaterial(pose: ExternalTexture) {
 
 const batchDepthMaterial = () => new MeshDepthMaterial();
 
+const letterUniforms = (letters?: ExternalTexture[]) =>
+  letters && {
+    uAtlas: { value: letters[0] },
+    uNumbers: { value: letters[1] },
+    uText: { value: 0 },
+  };
+
 function build(
   textures: ExternalTexture[],
   look: ModelLook,
   shared: SharedUniforms,
-  pose?: ExternalTexture,
+  { pose, letters }: Extras,
 ) {
   return new ShaderMaterial({
     vertexShader: THREE_MODEL_VERTEX,
@@ -96,12 +109,14 @@ function build(
     defines: {
       ...(look.glow && { MODEL_GLOW: 1 }),
       ...(pose && { MODEL_POSE: 1 }),
+      ...(letters && { MODEL_LETTERS: 1 }),
     },
     uniforms: {
       ...UniformsUtils.clone(UniformsLib.lights),
       ...Object.fromEntries(textures.map((t, i) => [`uT${i}`, { value: t }])),
       uPlace: { value: new Vector4() },
       ...(pose && { uPose: { value: pose } }),
+      ...letterUniforms(letters),
       ...shared,
     },
     lights: true,
@@ -148,9 +163,13 @@ export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
     of(mesh: ModelMesh, look: ModelLook, batched = false) {
       const used = sources(mesh),
         pose = poseSource(mesh),
-        looks = `${look.write}/${look.glow}/${batched}/${pose?.uid ?? ''}`;
+        letters = look.letters ? letterSources(mesh) : undefined,
+        looks = `${look.write}/${look.glow}/${look.letters}/${batched}/${pose?.uid ?? ''}`;
       return cached(`${used.map((s) => s.uid).join(',')}/${looks}`, pose, () =>
-        build(used.map(externals.of), look, shared, pose && externals.of(pose)),
+        build(used.map(externals.of), look, shared, {
+          pose: pose && externals.of(pose),
+          letters: letters?.map(externals.of),
+        }),
       );
     },
     batchDepth: () => cached('depth/batch', undefined, batchDepthMaterial),

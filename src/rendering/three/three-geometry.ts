@@ -20,11 +20,13 @@ const ATTRIBUTES: Spec[] = [
   ['aOverlay', 'aOverlay', 4, true],
   ['aGlow', 'aGlow', 4, false],
   ['aBone', 'aBone', 1, false],
+  ['aGlyph', 'aGlyph', 4, false],
 ];
 
 export type ModelGeometry = {
   geometry: BufferGeometry;
   glow: boolean;
+  letters: boolean;
   moving: (Buffer & { _updateID: number }) | null;
   seen: number;
   uploaded: boolean;
@@ -84,6 +86,7 @@ function build(source: Geometry): ModelGeometry {
   const entry = {
     geometry,
     glow: !!source.attributes.aGlow,
+    letters: !!source.attributes.aGlyph,
     moving: moving as ModelGeometry['moving'],
     seen: moving?._updateID ?? 0,
     uploaded: false,

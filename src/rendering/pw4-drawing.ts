@@ -1,14 +1,12 @@
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
 import { registerPw4Motion, updatePw4Motion } from './pw4-motion';
 import type { PlacedPart } from './modular/assembly';
-import { Container, Text } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { coachLayer } from './compartment-coach-paint';
 import { omkPalette } from './omk-paint';
 import { placedPw4 } from './pw4-model';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
-import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
+import { point } from './modular/assembly';
+import { createLegends, wallSpec } from './lettering/lettering';
 import type { MaterialPalette } from './coal-materials';
 import type { Pw4Variant } from './pw4-spec';
 export function createPw4(
@@ -65,22 +63,17 @@ function lettering(
   angle: number,
   side: boolean,
 ) {
-  const text = new Text({
-    text: v === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 PPü',
-    resolution: 2,
-    style: { fontFamily: 'Arial', fontSize: 32, fill: 0xd9c589 },
-  });
-  text.anchor.set(0.5);
-  root.addChild(text);
-  if (gpuActive() && !side)
-    liveDecal(text, wallSpec(point(x, s * 1.59, 2.55), angle, s, 0.12 / 32));
-  else {
-    const p = transform(point(x, s * 1.59, 2.55), point(), angle),
-      q = side ? g10SideProject(p) : project(p);
-    text.visible = s * Math.cos(angle) > 0;
-    text.position.set(q.x, q.y);
-    text.scale.set(0.12 / 32, ((side ? 1 : 0.7) * 0.12) / 32);
-  }
+  const legends = createLegends(root, side);
+  legends.add(
+    {
+      text: v === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 PPü',
+      font: 'plain',
+      fill: 0xd9c589,
+      anchor: [0.5, 0.5],
+    },
+    wallSpec(point(x, s * 1.59, 2.55), angle, s, 0.12 / 32),
+  );
+  legends.mount();
 }
 
 const parcel = (p: PlacedPart) => p.id.includes(':parcel:');

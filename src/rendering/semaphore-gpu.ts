@@ -3,15 +3,24 @@ import { Container } from 'pixi.js';
 import { gpuActive } from './gpu/gpu-routing';
 import { createSemaphore } from './semaphore-drawing';
 import type { MaterialPalette as Palette } from './coal-materials';
-import { point } from './modular/assembly';
+import { HEIGHT_SLANT } from './modular/assembly';
+import { SEMAPHORE_PLATE, SEMAPHORE_PLATE_SCALE } from './semaphore-drawing';
 import { assemblyFaces } from './modular/mesh';
 import { createGpuModel } from './gpu/gpu-model';
 import { createPosedModel, posesEnabled } from './gpu/gpu-pose';
-import { placePlate, signalPlate } from './signal-plates';
+import { plateLegend } from './signal-plates';
+import { createLettering, wallSpec } from './lettering/lettering';
 import { semaphoreStructure, turnSignalParts } from './semaphore-model';
 import { semaphoreMovingParts } from './semaphore-arms';
 import type { MaterialPalette } from './coal-materials';
 
+const PLATE_SPEC = wallSpec(
+  SEMAPHORE_PLATE,
+  0,
+  1,
+  SEMAPHORE_PLATE_SCALE,
+  SEMAPHORE_PLATE_SCALE / HEIGHT_SLANT,
+);
 const facesOf = (parts: Parameters<typeof turnSignalParts>[0]) =>
   assemblyFaces(turnSignalParts(parts, 0));
 
@@ -36,21 +45,19 @@ export function createGpuSemaphore(
   const root = new Container(),
     body = createGpuModel(materials),
     moving = createGpuModel(materials),
-    plate = signalPlate(id, 0.007, 0x292e28);
+    lettering = createLettering();
   body.setFaces(facesOf(semaphoreStructure(arms)));
-  root.addChild(body.root, moving.root, plate);
+  root.addChild(body.root, moving.root);
+  lettering.add(plateLegend(id, 0x292e28), PLATE_SPEC);
+  const plate = lettering.mount(root);
   root.label = `semaphore:${arms}:${signalYawLabel(yaw)}`;
   const paint = armPainter(root, moving);
-  const view = (
-    ground: { x: number; y: number },
-    yaw: number,
-    rotation: number,
-  ) => {
+  const view = (ground: { x: number; y: number }, yaw: number) => {
     const changed = [
       body.place(ground.x, ground.y, yaw),
       moving.place(ground.x, ground.y, yaw),
+      plate.place(ground.x, ground.y, yaw),
     ].some(Boolean);
-    placePlate(plate, point(0, 0.285, 1.48), yaw, rotation, 0.007);
     root.label = `semaphore:${arms}:${signalYawLabel(yaw)}`;
     return changed;
   };

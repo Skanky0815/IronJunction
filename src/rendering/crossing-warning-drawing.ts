@@ -1,14 +1,16 @@
-import { Text } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import { transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
-import { liveDecal } from './live-decals';
+import { legendBox } from './lettering/letter-quads';
+import { createLegends } from './lettering/lettering';
+import type { LegendText, Legends } from './lettering/lettering';
 
 export function addCrossingWarningText(root: Container, parts: PlacedPart[]) {
+  const legends = createLegends(root);
   for (const part of parts.filter((p) => p.id.endsWith('warning:face'))) {
-    addInscription(root, part, 'title', 'Halt!', 0.34, 0.15);
+    addInscription(legends, part, 'title', 'Halt!', 0.34, 0.15);
     addInscription(
-      root,
+      legends,
       part,
       'inscription',
       'wenn die Schranke\ngeschlossen ist, oder\ndie Glocke der\nSchranke ertönt.',
@@ -16,34 +18,29 @@ export function addCrossingWarningText(root: Container, parts: PlacedPart[]) {
       0.39,
     );
   }
+  legends.mount();
 }
 
 function addInscription(
-  root: Container,
+  legends: Legends,
   part: PlacedPart,
   anchor: string,
   value: string,
   width: number,
   height: number,
 ) {
-  const text = new Text({
-    text: value,
-    style: {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 32,
-      fontWeight: 'bold',
+  const legend: LegendText = {
+      text: value,
       fill: 0x242b24,
       align: 'center',
       lineHeight: 36,
+      anchor: [0.5, 0.5],
     },
-  });
-  text.anchor.set(0.5);
-  liveDecal(text, {
+    box = legendBox(legend);
+  legends.add(legend, {
     anchor: transform(part.anchors![anchor], part.position, part.angle),
     along: part.angle,
-    normal: part.angle,
-    kx: width / text.width,
-    kz: height / text.height,
+    kx: width / (box.right - box.left),
+    kz: height / (box.bottom - box.top),
   });
-  root.addChild(text);
 }

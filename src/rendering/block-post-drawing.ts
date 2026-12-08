@@ -1,10 +1,9 @@
 import { BLOCK_POST_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
-import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
-import { Container, Graphics, Text, Matrix } from 'pixi.js';
+import { createLegends, wallSpec } from './lettering/lettering';
+import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
-import { point, project, transform } from './modular/assembly';
+import { point, HEIGHT_SLANT } from './modular/assembly';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { placedBlockPostParts } from './block-post-model';
 import type { BlockPostVariant } from './block-post-model';
@@ -117,46 +116,24 @@ function addGround(
 }
 
 function addName(object: Container, angle: number, text: string) {
-  if (gpuActive()) return addLiveName(object, angle, text);
-  if (Math.abs(Math.cos(angle)) < 1e-6) return;
-  const side = Math.cos(angle) >= 0 ? 1 : -1;
-  const p = project(transform(point(0, side * 2.095, 5.605), point(), angle));
-  const yaw = angle + (side < 0 ? Math.PI : 0);
-  const name = blockPostName(text);
-  name.anchor.set(0.5);
-  name.setFromMatrix(
-    new Matrix(
-      Math.cos(yaw) * 0.0095,
-      Math.sin(yaw) * 0.0095,
-      0,
-      0.008,
-      p.x,
-      p.y,
-    ),
-  );
-  object.addChild(name);
-}
-
-function blockPostName(text: string) {
-  return new Text({
-    text: `Blockstelle\n${text}`,
-    style: {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 20,
-      lineHeight: 22,
-      align: 'center',
-      fontWeight: 'bold',
-      fill: 0x30382f,
-    },
-  });
-}
-
-function addLiveName(object: Container, angle: number, text: string) {
-  for (const side of [-1, 1]) {
-    const name = blockPostName(text);
-    name.anchor.set(0.5);
-    const local = point(0, side * 2.095, 5.605);
-    liveDecal(name, wallSpec(local, angle, side, 0.0095, 0.008 / 0.55));
-    object.addChild(name);
-  }
+  const legends = createLegends(object);
+  for (const side of [-1, 1])
+    legends.add(
+      {
+        text: `Blockstelle\n${text}`,
+        size: 20,
+        lineHeight: 22,
+        align: 'center',
+        fill: 0x30382f,
+        anchor: [0.5, 0.5],
+      },
+      wallSpec(
+        point(0, side * 2.095, 5.605),
+        angle,
+        side,
+        0.0095,
+        0.008 / HEIGHT_SLANT,
+      ),
+    );
+  legends.mount();
 }

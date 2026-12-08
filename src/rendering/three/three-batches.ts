@@ -11,6 +11,7 @@ export type BatchSource = {
   material: Material;
   depth: Material;
   glow: boolean;
+  letters?: boolean;
   casts: boolean;
 };
 export type Batch = {
@@ -34,7 +35,7 @@ function sharedGeometry(source: BufferGeometry) {
 }
 
 function placeAttribute(geometry: BufferGeometry, capacity: number) {
-  const place = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2);
+  const place = new InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
   place.setUsage(DynamicDrawUsage);
   geometry.setAttribute('aPlace', place);
   return place;
@@ -59,7 +60,8 @@ export function createBatch(
   mesh.count = 0;
   return {
     mesh,
-    place: source.glow ? placeAttribute(geometry, capacity) : null,
+    place:
+      source.glow || source.letters ? placeAttribute(geometry, capacity) : null,
     capacity,
     count: 0,
     dirty: false,
@@ -71,6 +73,7 @@ export function writeInstance(
   batch: Batch,
   matrix: Matrix4,
   place: ArrayLike<number>,
+  row = 0,
 ) {
   const at = batch.count++,
     target = batch.mesh.instanceMatrix.array,
@@ -81,11 +84,10 @@ export function writeInstance(
     target[at * 16 + i] = value;
     batch.dirty = true;
   }
-  const spot = batch.place?.array;
-  if (!spot || (spot[at * 2] === place[0] && spot[at * 2 + 1] === place[1]))
-    return;
-  spot[at * 2] = place[0];
-  spot[at * 2 + 1] = place[1];
+  const spot = batch.place?.array,
+    next = [place[0], place[1], row];
+  if (!spot || next.every((value, i) => spot[at * 3 + i] === value)) return;
+  spot.set(next, at * 3);
   batch.placed = true;
 }
 

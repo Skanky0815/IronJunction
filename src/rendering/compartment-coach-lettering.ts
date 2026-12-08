@@ -1,27 +1,41 @@
-import { gpuActive } from './gpu/gpu-routing';
-import { addGpuCoachLettering } from './compartment-coach-gpu-lettering';
-import { Container, Text, Matrix } from 'pixi.js';
 import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
+import type { Container } from 'pixi.js';
+import { createLegends, wallSpec } from './lettering/lettering';
+import { point } from './modular/assembly';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 
 type Legend = [string, number, number, number];
+export const COACH_TEXT = {
+  fill: 0xe7dcb6,
+  anchor: [0.5, 1] as [number, number],
+};
+
 export function addCoachLettering(
   car: Container,
   variant: CoachLivery,
   angle: number,
-  side: boolean,
+  sideView: boolean,
   length = 12,
   classes = true,
 ) {
-  if (gpuActive() && !side)
-    return addGpuCoachLettering(car, variant, length, classes);
-  const face = Math.cos(angle) >= 0 ? 1 : -1;
-  if (Math.abs(Math.cos(angle)) < 0.12) return;
-  for (const [value, x, z, h] of coachLegends(variant, classes))
-    car.addChild(label([value, (x * length) / 12, z, h], angle, side, face));
+  const legends = createLegends(car, sideView, 0.12);
+  for (const side of [-1, 1])
+    for (const [text, x, z, h] of coachLegends(variant, classes))
+      legends.add(
+        { ...COACH_TEXT, text },
+        wallSpec(
+          point(
+            (x * length) / 12,
+            wagonDepthY(side * 1.52, WAGON_ART_DEPTH),
+            z,
+          ),
+          angle,
+          side,
+          h / 32,
+        ),
+      );
+  legends.mount();
 }
 export function coachLegends(variant: CoachLivery, classes = true) {
   const legends: Legend[] = (
@@ -35,43 +49,4 @@ export function coachLegends(variant: CoachLivery, classes = true) {
   ]);
   legends.push(['Abort', coachDoorX(1) + 0.925, 2.7, 0.075]);
   return legends;
-}
-function label(
-  [value, x, z, height]: Legend,
-  angle: number,
-  side: boolean,
-  face: number,
-) {
-  const p = transform(
-    point(x, wagonDepthY(face * 1.52, WAGON_ART_DEPTH), z),
-    point(),
-    angle,
-  );
-  const q = (side ? g10SideProject : project)(p),
-    k = height / 32;
-  const text = coachText(value);
-  text.anchor.set(0.5, 1);
-  text.setFromMatrix(
-    new Matrix(
-      face * Math.cos(angle) * k,
-      face * Math.sin(angle) * k,
-      0,
-      k * (side ? 1 : 0.55),
-      q.x,
-      q.y,
-    ),
-  );
-  return text;
-}
-export function coachText(value: string) {
-  return new Text({
-    text: value,
-    resolution: 2,
-    style: {
-      fontFamily: 'Arial',
-      fontSize: 32,
-      fill: 0xe7dcb6,
-      fontWeight: 'bold',
-    },
-  });
 }

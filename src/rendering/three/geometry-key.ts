@@ -16,6 +16,7 @@ const NAMES = [
   'aMaterial',
   'aOverlay',
   'aGlow',
+  'aGlyph',
 ];
 
 function hashTail(data: Bytes, from: number, hash: Hash) {

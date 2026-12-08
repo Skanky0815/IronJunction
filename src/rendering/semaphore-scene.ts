@@ -47,18 +47,12 @@ export function drawSemaphoreSignal(
     s.paused,
     options,
   );
-  return liveView(s, signal, cached, options) || painted;
+  return liveView(s, signal, cached) || painted;
 }
-function liveView(
-  s: GameState,
-  signal: Signal,
-  cached: SignalGraphic,
-  options: SignalOptions,
-) {
+function liveView(s: GameState, signal: Signal, cached: SignalGraphic) {
   if (!cached.graphic.visible) return false;
-  const rotation = options.view?.rotation ?? 0;
   const pose = signalPose(s.network, signal);
-  return cached.semaphore!.drawable.view(pose.ground, pose.yaw, rotation);
+  return cached.semaphore!.drawable.view(pose.ground, pose.yaw);
 }
 function paintSemaphore(
   cached: SignalGraphic,

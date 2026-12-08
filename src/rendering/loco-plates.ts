@@ -8,8 +8,8 @@ export const PLATE_SIZE: Record<PlateKind, number> = {
   emblem: 0.1,
 };
 export const PLATE_COLOR = 0xd9c38b;
-const PLATE_GROUND = 0x1b1d1a;
-const PLATE_RIM = 0xc9a95b;
+export const PLATE_GROUND = 0x1b1d1a;
+export const PLATE_RIM = 0xc9a95b;
 
 export function locoIdentity(number: string) {
   const plain = number.replace(/K\.?\s?P\.?\s?E\.?\s?V\.?/g, '').trim();
@@ -40,7 +40,7 @@ function lettering(text: string, fontSize = 32) {
   return t;
 }
 
-const CLASS_PLATE = 84;
+export const CLASS_PLATE = 84;
 export function classSign(cls: string) {
   const [letters, figures = ''] = cls.split(' '),
     half = CLASS_PLATE / 2,

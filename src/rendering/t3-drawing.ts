@@ -1,18 +1,15 @@
 import { isT3MovingPart } from './t3-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
+import { addLocoPlates } from './loco-plate-lettering';
+import type { Plaque } from './loco-plate-lettering';
 import { attachT3Drive } from './t3-drive-animation';
 import { T3 } from './t3-spec';
 import { attachT3Hatches } from './t3-hatch-animation';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container, Matrix } from 'pixi.js';
-import { PLATE_SIZE, plateSign } from './loco-plates';
-import type { PlateKind } from './loco-plates';
+import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { placedT3Parts } from './t3-model';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
 
 export function createT3(
   materials: MaterialPalette,
@@ -35,46 +32,17 @@ export function createT3(
   object.addChild(body);
   attachT3Drive(object, body, parts, materials, angle, side);
   if (!chassis) attachT3Hatches(object, materials, angle, side);
-  if (!chassis && gpuActive() && !side) addLiveLettering(object, angle, number);
-  else if (!chassis && Math.abs(Math.cos(angle)) > 0.15)
-    object.addChild(lettering(angle, side, number));
+  if (!chassis)
+    addLocoPlates(object, T3_PLAQUES, number, {
+      angle,
+      side,
+      offset: T3.center,
+    });
   object.label = 'vehicle:t3:modular-draft';
   return object;
 }
-export const T3_PLAQUES: [PlateKind, number, number, number][] = [
+export const T3_PLAQUES: Plaque[] = [
   ['front', 2.42, 0.69, 2.25],
   ['emblem', -2.21, 1.275, 2.05],
   ['cab', -2.21, 1.275, 1.62],
 ];
-function addLiveLettering(object: Container, angle: number, number: string) {
-  for (const sign of [-1, 1])
-    for (const [kind, x, y, z] of T3_PLAQUES) {
-      const t = plateSign(kind, number),
-        size = PLATE_SIZE[kind];
-      object.addChild(t);
-      const local = point(x + T3.center, sign * y, z);
-      liveDecal(t, wallSpec(local, angle, sign, size / 32));
-    }
-}
-function lettering(angle: number, side: boolean, number: string) {
-  const group = new Container(),
-    sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [kind, x, y, z] of T3_PLAQUES) {
-    const p = transform(point(x + T3.center, sign * y, z), point(), angle),
-      q = (side ? g10SideProject : project)(p);
-    const t = plateSign(kind, number);
-    const k = PLATE_SIZE[kind] / 32;
-    t.setFromMatrix(
-      new Matrix(
-        sign * Math.cos(angle) * k,
-        side ? 0 : sign * Math.sin(angle) * k,
-        0,
-        k * (side ? 1 : 0.55),
-        q.x,
-        q.y,
-      ),
-    );
-    group.addChild(t);
-  }
-  return group;
-}

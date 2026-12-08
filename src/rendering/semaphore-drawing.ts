@@ -1,5 +1,7 @@
 import type { Part } from './modular/assembly';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
+import { flatText } from './lettering/lettering';
+import { plateLegend } from './signal-plates';
 import { project, point, transform } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
 import {
@@ -43,19 +45,12 @@ export function createSemaphorePreview(
   drawing.root.label += ':' + aspect;
   return drawing.root;
 }
+export const SEMAPHORE_PLATE = point(0, 0.285, 1.48);
+export const SEMAPHORE_PLATE_SCALE = 0.007;
 function numberPlate(id: string, yaw: number) {
-  const text = new Text({
-    text: id,
-    style: {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 24,
-      fontWeight: '600',
-      fill: 0x292e28,
-    },
-  });
-  const p = project(transform(point(0, 0.285, 1.48), point(), yaw));
-  text.anchor.set(0.5);
+  const text = flatText(plateLegend(id, 0x292e28)),
+    p = project(transform(SEMAPHORE_PLATE, point(), yaw));
   text.position.set(p.x, p.y);
-  text.scale.set(0.007);
+  text.scale.set(SEMAPHORE_PLATE_SCALE);
   return text;
 }

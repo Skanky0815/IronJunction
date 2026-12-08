@@ -9,6 +9,7 @@ export type Placement = {
   uPlace: Float32Array;
   uRoll: Float32Array;
   uLift: number;
+  uText: number;
 };
 
 const rollMatrix = new Matrix4(),
@@ -44,7 +45,8 @@ function roll(target: Matrix4, uRoll: Float32Array) {
   target.multiply(rollMatrix);
 }
 
-export function placeModel(target: Matrix4, parent: Flat, at: Placement) {
+type Pose = Omit<Placement, 'uText'>;
+export function placeModel(target: Matrix4, parent: Flat, at: Pose) {
   const yaw = at.uPlace[2],
     cy = Math.cos(yaw),
     sy = Math.sin(yaw),

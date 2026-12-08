@@ -11,7 +11,9 @@ import { paintAssemblyParts } from './modular/drawing';
 import { signalYawLabel } from './semaphore-model';
 import { gpuActive } from './gpu/gpu-routing';
 import { paintDetails } from './gpu/gpu-details';
-import { placePlate, signalPlate } from './signal-plates';
+import { plateLegend } from './signal-plates';
+import { createLegends, wallSpec } from './lettering/lettering';
+import { HEIGHT_SLANT } from './modular/assembly';
 
 const PLATE_SCALE = 0.0038;
 
@@ -52,20 +54,22 @@ export function createGroundSignal(
   const root = new Container({ eventMode: 'none' }),
     body = new Graphics(),
     face = new Graphics(),
-    plate = signalPlate(id, PLATE_SCALE, 0x273128);
+    legends = createLegends(root, false, 0.15);
   paintBody(body, variant, yaw, materials);
   root.label = ['ground-signal', variant, signalYawLabel(yaw)].join(':');
-  root.addChild(body, face, plate);
-  const paint = (angle: number) => paintFace(face, variant, angle, yaw);
-  const view = (rotation: number) =>
-    placePlate(
-      plate,
+  root.addChild(body, face);
+  legends.add(
+    plateLegend(id, 0x273128),
+    wallSpec(
       groundSignalNumberPoint(variant),
       yaw,
-      rotation,
+      1,
       PLATE_SCALE,
-    );
+      PLATE_SCALE / HEIGHT_SLANT,
+    ),
+  );
+  legends.mount();
+  const paint = (angle: number) => paintFace(face, variant, angle, yaw);
   paint(0);
-  view(0);
-  return { root, paint, view };
+  return { root, paint };
 }

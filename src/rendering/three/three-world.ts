@@ -110,7 +110,8 @@ function show({ models, frame, frustum }: Stage, live: Live, list: Object3D[]) {
     return void frame.culled++;
   if (!live.group) return void list.push(live.mesh);
   const { matrixWorld } = live.mesh;
-  models.instancer.show(live.group, list, matrixWorld, live.place.uPlace);
+  const { uPlace, uText } = live.place;
+  models.instancer.show(live.group, list, matrixWorld, uPlace, uText);
 }
 
 function cast({ models, frame }: Stage, live: Live, seen: number[]) {

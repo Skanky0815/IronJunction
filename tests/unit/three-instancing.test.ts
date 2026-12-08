@@ -191,7 +191,7 @@ describe('instanced model batches', () => {
       'mat3(modelMatrix) * (mat3(instanceMatrix) * objectNormal)',
     );
     expect(THREE_MODEL_VERTEX).toContain(
-      '#define uPlace vec4(aPlace, 0.0, 0.0)',
+      '#define uPlace vec4(aPlace.xy, 0.0, 0.0)',
     );
     expect(THREE_MODEL_FRAGMENT).not.toContain('instanceMatrix');
   });

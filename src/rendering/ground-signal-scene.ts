@@ -84,7 +84,6 @@ function paintGround(
     dt,
     paused || options.reducedMotion || !visible,
   );
-  if (visible) ground.drawable.view(options.view?.rotation ?? 0);
   if (!visible || ground.painted === ground.motion.angle) return changed;
   ground.drawable.paint(ground.motion.angle);
   ground.painted = ground.motion.angle;

@@ -8,7 +8,7 @@ import { createGpuModel } from './gpu/gpu-model';
 import { assemblyFaces } from './modular/mesh';
 import type { PlacedPart } from './modular/assembly';
 import type { Camera } from './world-view-camera';
-import { placeAssembly, point } from './modular/assembly';
+import { HEIGHT_SLANT, placeAssembly, point } from './modular/assembly';
 import { placedWorkerHouseParts } from './worker-house-model';
 import { WORKER_HOUSE_SITES } from './worker-house-sites';
 import {
@@ -17,8 +17,8 @@ import {
   SETTLEMENT_LAMPS,
 } from './settlement-layout';
 import { telegraphLines, telegraphParts } from './telegraph-line';
-import { Text } from 'pixi.js';
-import { liveDecal, wallSpec } from './live-decals';
+import type { Container } from 'pixi.js';
+import { createLettering, wallSpec } from './lettering/lettering';
 import { villageSigns } from './village-signs';
 import { GOODS_SHED_SITE } from './village-goods-shed';
 import type { VillageSign } from './village-signs';
@@ -48,28 +48,32 @@ export function addHouse(
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
   model.root.eventMode = 'none';
-  for (const sign of villageSigns(site.variant))
-    model.root.addChild(
-      signLettering({ ...sign, z: sign.z + (site.z ?? 0) }, site.angle),
-    );
+  addSigns(model.root, site, villageSigns(site.variant));
   ctx.layers.scenery.addChild(model.root);
 }
 
-function signLettering(sign: VillageSign, angle: number) {
-  const text = new Text({
-    text: sign.text,
-    style: {
-      fontFamily: 'Georgia, serif',
-      fontSize: 32,
-      fill: sign.fill ?? 0xe6dcbf,
-      letterSpacing: 2,
-    },
-  });
-  text.anchor.set(0.5);
-  const local = point(sign.x ?? 0, sign.y, sign.z),
-    size = sign.size ?? 0.0115;
-  liveDecal(text, wallSpec(local, 0, sign.side ?? 1, size, size / 0.55), angle);
-  return text;
+function addSigns(
+  root: Container,
+  site: { z?: number; angle: number },
+  signs: VillageSign[],
+) {
+  if (!signs.length) return;
+  const lettering = createLettering();
+  for (const sign of signs) {
+    const size = sign.size ?? 0.0115,
+      local = point(sign.x ?? 0, sign.y, sign.z + (site.z ?? 0));
+    lettering.add(
+      {
+        text: sign.text,
+        font: 'serif',
+        fill: sign.fill ?? 0xe6dcbf,
+        letterSpacing: 2,
+        anchor: [0.5, 0.5],
+      },
+      wallSpec(local, 0, sign.side ?? 1, size, size / HEIGHT_SLANT),
+    );
+  }
+  lettering.mount(root, site.angle);
 }
 
 export function drawWorldWorkerHouses(ctx: WorldContext) {

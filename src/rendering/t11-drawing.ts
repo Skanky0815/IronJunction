@@ -1,17 +1,14 @@
 import { isT11MovingPart } from './t11-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
-import { liveDecal, wallSpec } from './live-decals';
+import { addLocoPlates } from './loco-plate-lettering';
+import type { Plaque } from './loco-plate-lettering';
 import { attachT11Animation } from './t11-animation';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container, Matrix } from 'pixi.js';
-import { PLATE_SIZE, plateSign } from './loco-plates';
-import type { PlateKind } from './loco-plates';
+import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { T11 } from './t11-spec';
 import { placedT11Parts } from './t11-model';
-import { point, project, transform } from './modular/assembly';
-import { g10SideProject } from './g10-side-view';
 
 export function createT11(
   materials: MaterialPalette,
@@ -31,45 +28,12 @@ export function createT11(
   );
   object.addChild(body);
   attachT11Animation(object, body, parts, materials, angle, side, chassis);
-  if (!chassis && gpu) addLiveLettering(object, angle, number);
-  else if (!chassis && Math.abs(Math.cos(angle)) > 0.15)
-    object.addChild(lettering(angle, side, number));
+  if (!chassis) addLocoPlates(object, T11_PLAQUES, number, { angle, side });
   return object;
 }
-function lettering(angle: number, side: boolean, number: string) {
-  const group = new Container(),
-    sign = Math.cos(angle) >= 0 ? 1 : -1;
-  for (const [kind, x, y, z] of T11_PLAQUES) {
-    const p = transform(point(x, sign * y, z), point(), angle),
-      q = (side ? g10SideProject : project)(p),
-      k = PLATE_SIZE[kind] / 32;
-    const t = plateSign(kind, number);
-    t.setFromMatrix(
-      new Matrix(
-        sign * Math.cos(angle) * k,
-        side ? 0 : sign * Math.sin(angle) * k,
-        0,
-        k * (side ? 1 : 0.55),
-        q.x,
-        q.y,
-      ),
-    );
-    group.addChild(t);
-  }
-  return group;
-}
 
-export const T11_PLAQUES: [PlateKind, number, number, number][] = [
+export const T11_PLAQUES: Plaque[] = [
   ['front', -0.6, 1.3, 2.1],
   ['emblem', T11.cabFront - 0.52, 1.3, 2.2],
   ['cab', T11.cabFront - 0.52, 1.3, 1.8],
 ];
-function addLiveLettering(object: Container, angle: number, number: string) {
-  for (const sign of [-1, 1])
-    for (const [kind, x, y, z] of T11_PLAQUES) {
-      const t = plateSign(kind, number),
-        size = PLATE_SIZE[kind];
-      object.addChild(t);
-      liveDecal(t, wallSpec(point(x, sign * y, z), angle, sign, size / 32));
-    }
-}

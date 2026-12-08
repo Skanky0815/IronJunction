@@ -57,6 +57,7 @@ function live(pose: PoseTable | null = null): Live {
   const entry: ModelGeometry = {
     geometry,
     glow: false,
+    letters: false,
     moving: null,
     seen: 0,
     uploaded: true,
@@ -70,6 +71,7 @@ function live(pose: PoseTable | null = null): Live {
       uPlace: new Float32Array([520, 290, 0, 1]),
       uRoll: new Float32Array([1, 0, 0, 0]),
       uLift: 0,
+      uText: 0,
     },
     stamp: 0,
     version: 0,
