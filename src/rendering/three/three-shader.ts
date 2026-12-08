@@ -10,6 +10,14 @@ import { DEPTH_RANGE } from './three-projection';
 
 export const SHADOW_SHADE = 0.32;
 export const FACING_FADE = 0.12;
+export const FOOT_SHADE = { depth: 0.16, height: 0.5 };
+
+export function footShade(height: number, upward: number) {
+  if (height < -0.05) return 1;
+  const t = Math.min(1, Math.max(0, height / FOOT_SHADE.height)),
+    rise = t * t * (3 - 2 * t);
+  return 1 - FOOT_SHADE.depth * (1 - rise) * (1 - Math.abs(upward));
+}
 
 const GLOW_HEAD = `
 #ifdef MODEL_GLOW
@@ -148,8 +156,11 @@ ${HAZE_GLSL}
 void main() {
   float facing = smoothstep(0.0, ${FACING_FADE.toFixed(2)}, vFacing) * step(0.0001, vLight.y);
   float shade = 1.0 - uShade * facing * (1.0 - getShadowMask());
+  vec3 normal = normalize(vNormal);
+  float foot = (1.0 - smoothstep(0.0, ${FOOT_SHADE.height.toFixed(2)}, vPlace.y)) * step(-0.05, vPlace.y) * (1.0 - abs(normal.z));
+  shade *= 1.0 - ${FOOT_SHADE.depth.toFixed(2)} * foot;
   vec3 light = (vLight.x + vLight.y * mix(uDay.w, vDiffuse, uSun.w)) * uDay.rgb * shade;
-  light += lampLight(vWorld, normalize(vNormal)) * ${MODEL_LAMP_GAIN};
+  light += lampLight(vWorld, normal) * ${MODEL_LAMP_GAIN};
 #ifdef MODEL_LETTERS
   float cover = texture2D(uAtlas, vUv, ${LETTER_BIAS.toFixed(1)}).r;
   gl_FragColor = vec4(hazed(vColor * light, vPlace.x) * cover, cover);

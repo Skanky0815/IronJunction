@@ -1,3 +1,9 @@
+import { glowArrays } from '../../src/rendering/gpu/gpu-light-glows';
+import {
+  FIELD_FLOATS,
+  fieldSize,
+} from '../../src/rendering/lights/light-field';
+import { WINDOW_LIGHT } from '../../src/rendering/lights/light-sources';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { testLevels } from '../../src/test-levels/levels';
@@ -304,5 +310,24 @@ describe('Partikelbudget für Dampf und Rauch', () => {
     expect(LOCO_BUDGET).toBeLessThanOrEqual(200);
     expect(GLOBAL_BUDGET).toBeGreaterThanOrEqual(10 * LOCO_BUDGET);
     expect(GLOBAL_BUDGET * PUFF_FLOATS * 4).toBeLessThanOrEqual(160 * 1024);
+  });
+});
+
+describe('Lichtbudget der Nacht', () => {
+  it('hält Lichtfeld und Lampenschein unabhängig von der Lampenzahl klein', () => {
+    const texels = fieldSize(2) ** 2,
+      lamps = Array.from({ length: 200 }, (_, i) => ({
+        x: i,
+        y: 0,
+        z: 3.5,
+        tone: 'gas' as const,
+      })),
+      glow = glowArrays(lamps);
+    expect(texels * 2 * 8).toBeLessThanOrEqual(16 * 1024 * 1024);
+    expect(fieldSize(1) ** 2 * 2 * 8).toBeLessThanOrEqual(4 * 1024 * 1024);
+    expect(FIELD_FLOATS * 4 * 6000).toBeLessThan(512 * 1024);
+    expect(glow.position.length / 3).toBe(lamps.length * 4);
+    expect(glow.index.length / 3).toBe(lamps.length * 2);
+    expect(WINDOW_LIGHT.minArea).toBeGreaterThanOrEqual(0.15);
   });
 });

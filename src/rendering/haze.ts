@@ -3,7 +3,7 @@ import type { Daylight } from './daylight';
 type Rgb = [number, number, number];
 export type Haze = { color: Rgb; strength: number };
 
-export const HAZE_STRENGTH = { noon: 0.07, twilight: 0.17, night: 0.09 };
+export const HAZE_STRENGTH = { noon: 0.09, twilight: 0.2, night: 0.1 };
 export const HAZE_REACH = { near: 90, far: 450 };
 const DAY: Rgb = [0.8, 0.86, 0.93];
 const WARM: Rgb = [1, 0.76, 0.58];

@@ -13,7 +13,13 @@ const CORNERS = [
   [-1, 1],
 ];
 
-const vertex = `
+export const GLOW_STATE = {
+  depthTest: true,
+  depthMask: false,
+  blendMode: 'add' as const,
+};
+
+export const GLOW_VERTEX_SOURCE = `
 in vec3 aPosition;
 in vec2 aUv;
 in vec4 aLook;
@@ -100,14 +106,13 @@ function glowGeometry(sources: LightSource[]) {
 }
 
 function glowMesh(sources: LightSource[]) {
-  const shader = Shader.from({ gl: { vertex, fragment }, resources: { view } });
+  const shader = Shader.from({
+    gl: { vertex: GLOW_VERTEX_SOURCE, fragment },
+    resources: { view },
+  });
   const mesh = new Mesh({ geometry: glowGeometry(sources), shader });
-  const state = State.for2d();
-  state.depthTest = true;
-  state.depthMask = false;
-  state.blendMode = 'add';
-  mesh.state = state;
-  mesh.blendMode = 'add';
+  mesh.state = Object.assign(State.for2d(), GLOW_STATE);
+  mesh.blendMode = GLOW_STATE.blendMode;
   mesh.eventMode = 'none';
   return mesh;
 }

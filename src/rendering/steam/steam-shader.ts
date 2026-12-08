@@ -1,8 +1,11 @@
+import { LAMP_UNIFORMS } from '../lights/light-shader';
+
 export const STEAM_TONES = {
   steam: [0.97, 0.97, 0.98],
   smoke: [0.2, 0.19, 0.185],
 };
 export const STEAM_LIGHT = [0.6, 0.4];
+export const STEAM_LAMP = { steam: 0.75, smoke: 0.16, above: 4 };
 
 const vec3 = (v: number[]) => `vec3(${v.map((c) => c.toFixed(3)).join(', ')})`;
 
@@ -34,12 +37,23 @@ uniform float uDepth;
 varying vec2 vUv;
 varying vec4 vLook;
 varying float vAge;
+varying vec3 vLamp;
+${LAMP_UNIFORMS}
 ${STEAM_MOTION}
+vec3 steamLamp(vec3 p) {
+  if (uLightArea.w < 0.002) return vec3(0.0);
+  vec2 at = (p.xy - uLightArea.xy) * uLightArea.z;
+  vec4 tone = texture2D(uLightTone, at);
+  if (tone.a < 0.0005) return vec3(0.0);
+  float over = p.z - texture2D(uLightAim, at).z / tone.a;
+  return tone.rgb * uLightArea.w * (1.0 - smoothstep(0.0, ${STEAM_LAMP.above.toFixed(1)}, over));
+}
 void main() {
   float t = uTime - aSpot.w;
   float u = t / aPush.w;
   vUv = position.xy;
   vAge = t;
+  vLamp = vec3(0.0);
   if (t < 0.0 || u >= 1.0) {
     vLook = vec4(0.0);
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -48,6 +62,7 @@ void main() {
   float radius = steamRadius(aLook, u);
   vec3 p = steamPoint(aSpot, aPush, aMood, uWind, t, u);
   p.z = max(p.z, radius * 0.6);
+  vLamp = steamLamp(p);
   gl_Position = projectionMatrix * vec4(p, 1.0);
   gl_Position.xy += position.xy * radius * uPixel;
   vLook = vec4(aLook.z, aLook.w * steamFade(u), aMood.x, radius * uDepth);
@@ -85,12 +100,14 @@ uniform vec3 uToSun;
 varying vec2 vUv;
 varying vec4 vLook;
 varying float vAge;
+varying vec3 vLamp;
 ${STEAM_SHADE}
 void main() {
   if (dot(vUv, vUv) >= 1.0) discard;
   float bulge;
   vec4 color = steamColor(vUv, vLook, vAge, uToSun, uSun, uDay, bulge);
   if (color.a < 0.004) discard;
+  color.rgb += vLamp * color.a * mix(${STEAM_LAMP.steam.toFixed(2)}, ${STEAM_LAMP.smoke.toFixed(2)}, vLook.x);
   gl_FragColor = color;
   gl_FragDepth = gl_FragCoord.z - bulge * vLook.w;
 }`;

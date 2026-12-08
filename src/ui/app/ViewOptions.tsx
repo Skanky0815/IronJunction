@@ -122,7 +122,7 @@ function GraphicsSection({ ctx }: { ctx: AppCtx }) {
           label="Schatten anzeigen"
           text="Schatten"
           checked={v.shadows}
-          title="Sonnenschatten von Gebäuden, Fahrzeugen und Anlagen. Ausschalten entlastet schwächere Geräte; die Karte wird dabei neu aufgebaut."
+          title="Sonnenschatten von Gebäuden, Fahrzeugen und Anlagen, nachts Lampenlicht auf Fahrzeugen und Gebäuden, Dunst in der Ferne. Ausschalten entlastet schwächere Geräte; die Karte wird dabei neu aufgebaut."
           onToggle={() => v.setShadows(!v.shadows)}
         />
         <ViewToggle
