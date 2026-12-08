@@ -66,6 +66,13 @@ describe('Durchgangszüge auf Ausweichgleisen', () => {
     refugeVisit(s, 'rapid', 2);
   });
 
+  it('lässt den Militärsonderzug auf ein freies Übergabegleis einfahren', () => {
+    const s = station(BLOCKED);
+    configureThrough(s, 'special', true, 3600);
+    s.special!.nextDue = s.time;
+    refugeVisit(s, 'special', 1);
+  });
+
   it('weicht auch mit dem Dg auf ein freies Übergabegleis aus', () => {
     const s = station(BLOCKED);
     configureThrough(s, 'goods', true, 1800);
