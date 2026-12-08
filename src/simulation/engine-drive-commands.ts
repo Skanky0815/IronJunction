@@ -1,3 +1,4 @@
+import { UNREACHABLE } from './switch-radio';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { applyCommand } from './engine';
@@ -48,7 +49,7 @@ function guardOperator(s: GameState, c: Consist, automatic: boolean) {
 function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
   const front = locate(s.network, c.path, c.head);
   const path = routeTo(s.network, front, goal.edgeId, goal.distance, true);
-  if (!path) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
+  if (!path) throw Error(UNREACHABLE);
   if (c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, path.legs))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const legs = [...c.path.slice(0, front.index), ...path.legs];
@@ -109,7 +110,7 @@ function turnJourney(s: GameState, c: Consist, goal: Target): Journey {
   const ahead = planTurn(s, c, goal, accept(0));
   if (ahead) return { ...checkJourneyPath(s, c, ahead), final, ...extra };
   const back = planTurn(s, reversedCopy(s, c), goal, accept(1));
-  if (!back) throw Error('Ziel in dieser Fahrtrichtung nicht erreichbar.');
+  if (!back) throw Error(UNREACHABLE);
   const checked = checkJourneyPath(s, reversedCopy(s, c), back);
   turnAround(s, c);
   emit(s, 'Fahrauftrag mit Richtungswechseln über Wendepunkte geplant.');

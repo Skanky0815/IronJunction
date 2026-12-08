@@ -24,6 +24,13 @@ function first(v: Vars, d: Dialect) {
     : ` ${wagons[0].toUpperCase()}${wagons.slice(1)} hol ick zuerst.`;
 }
 
+const setTo = (v: Vars, d: Dialect) => {
+  const straight = v.position === 'straight';
+  return d === 'standard'
+    ? ` Bitte auf ${straight ? 'gerade' : 'Abzweig'} stellen.`
+    : ` Bitte uff ${straight ? 'jerade' : 'Abzweig'} stellen.`;
+};
+
 const goal = (v: Vars) => (v.goal ? `, Ziel: ${v.goal}` : '');
 const permit = (v: Vars) =>
   `Zum Ausziehen hinter ${v.signal}: Erbitte Freigabe über ${v.marker}.`;
@@ -84,6 +91,14 @@ export const DRIVER_LINES: LineTable = {
         `Bin auf ${v.track} eingefahren und warte auf deine Anweisungen.`,
       falkenried: (v) =>
         `Bin auf ${v.track} einjefahren und wart auf deine Anweisungen.`,
+    },
+  },
+  'switch-wrong': {
+    '*': {
+      standard: (v) =>
+        `Ich komme nicht weiter, Weiche ${v.switch} liegt falsch.${setTo(v, 'standard')}`,
+      falkenried: (v) =>
+        `Ick komm nich weiter, Weiche ${v.switch} liegt noch falsch.${setTo(v, 'falkenried')}`,
     },
   },
   'missed-stop': {

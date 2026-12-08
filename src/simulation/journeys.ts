@@ -20,6 +20,7 @@ import {
 } from './signalling';
 import { preparePoints } from './interlocking';
 import { nextClosedSignal } from './signal-stops';
+import { waitAfterError, waitForPoints } from './switch-radio';
 import { limitAhead } from './stop-markers';
 import {
   captureRollback,
@@ -220,7 +221,7 @@ function moveJourney(
   const error = attemptJourneyMove(s, c, blocked ?? goal);
   if (error) {
     restoreRollback(s, rollback);
-    wait(s, c, `Wartet: ${error}`);
+    waitAfterError(s, c, blocked ?? goal, error);
     return;
   }
   if (blocked && c.stopReason !== 'occupied') {
@@ -235,11 +236,7 @@ function driveStandingJourney(s: GameState, c: Consist, goal: Goal) {
   if (blocked && blocked.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
     return waitBeforeSignal(s, c, goal, blocked.signalId, !direct);
   if (!direct && s.interlockingMode === 'manual' && !blocked)
-    return wait(
-      s,
-      c,
-      'Wartet auf passenden Fahrweg · Weichen stellen oder Fahrstraße vorbereiten.',
-    );
+    return waitForPoints(s, c, goal);
   if (direct && direct.distance < 0.05) return finishJourney(s, c);
   moveJourney(s, c, goal, blocked);
 }

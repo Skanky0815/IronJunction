@@ -4,7 +4,10 @@ import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
 import { flankNeeds } from './flank-protection';
 
-function pointAt(s: GameState, a: Leg, b: Leg) {
+export const handSwitchError = (id: string) =>
+  `${id}: Handweiche vor Ort passend stellen.`;
+
+export function pointAt(s: GameState, a: Leg, b: Leg) {
   const edge = s.network.edges[a.edgeId];
   const sw = s.network.switches.find(
     (sw) => sw.nodeId === (a.direction === 1 ? edge.to : edge.from),
@@ -57,8 +60,7 @@ export function preparePoints(
   addFlankPoints(s, c, edgeId, distance, points);
   for (const [id, branch] of points) {
     const sw = s.network.switches.find((sw) => sw.id === id)!;
-    if (sw.hand && sw.active !== branch)
-      throw Error(`${id}: Handweiche vor Ort passend stellen.`);
+    if (sw.hand && sw.active !== branch) throw Error(handSwitchError(id));
     const reason = sw.active === branch ? null : switchLockReason(s, id);
     if (reason) throw Error(`${id} gesperrt: ${reason}.`);
   }

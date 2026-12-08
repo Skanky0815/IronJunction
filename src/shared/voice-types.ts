@@ -11,6 +11,7 @@ export type VoiceLineId =
   | 'transfer-signal'
   | 'transfer-track'
   | 'missed-stop'
+  | 'switch-wrong'
   | 'shift-start'
   | 'cargo-loaded'
   | 'cargo-unloaded'

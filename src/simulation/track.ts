@@ -136,7 +136,7 @@ function sameEdgeRoute(
 function initialCandidates(
   network: Network,
   start: TrackPosition,
-  planSwitches: boolean,
+  planSwitches: boolean | 'all',
 ): RouteCandidate[] {
   const first = network.edges[start.edgeId],
     remaining =
@@ -154,7 +154,7 @@ function searchRoute(
   network: Network,
   queue: RouteCandidate[],
   [edgeId, distance]: [string, number],
-  planSwitches: boolean,
+  planSwitches: boolean | 'all',
 ): TrackRoute | null {
   const visited = new Set<string>();
   while (queue.length) {
@@ -181,7 +181,7 @@ export function routeTo(
   start: TrackPosition,
   edgeId: string,
   distance: number,
-  planSwitches = false,
+  planSwitches: boolean | 'all' = false,
 ): TrackRoute | null {
   return (
     sameEdgeRoute(start, edgeId, distance) ??

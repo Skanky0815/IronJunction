@@ -26,6 +26,7 @@ import { driverCall, radio, voiced } from './radio';
 import { finalGoal, reportShuntingStart } from './shunting-voice';
 import { locomotiveConsist } from './shunting-plan';
 import { vehiclePoses } from './track';
+import { reportRefusedPoints } from './switch-radio';
 
 type Check = 'done' | 'interrupted' | { wait: string };
 
@@ -88,6 +89,12 @@ function approach(s: GameState, c: Consist, wagonIds: string[]) {
   if (point) return attempt(s, point.command);
   const pose = vehiclePoses(s).find((p) => p.id === wagonIds[0])!;
   return drive(s, c, pose.edgeId, pose.distance);
+}
+
+function stepGoal(s: GameState, step: ShuntStep) {
+  if (step.kind === 'drive') return step;
+  if (step.kind !== 'couple') return null;
+  return vehiclePoses(s).find((p) => p.id === step.wagonIds[0]) ?? null;
 }
 
 function splitAt(c: Consist, wagonIds: string[]) {
@@ -202,6 +209,8 @@ function runOrder(s: GameState, o: ShuntingOrder) {
   if (!o.started) {
     if (moving(c) || c.service) return void (o.reason = c.status);
     const error = begin(s, c, step, o.locomotiveId);
+    if (error && error !== o.reason)
+      reportRefusedPoints(s, c, stepGoal(s, step), error);
     o.reason = error ?? '';
     o.started = !error;
     if (o.started) reportStart(s, o, c);
