@@ -652,3 +652,7 @@ Hauptstraße, Seitenstraße, Kreuzungsplatz und Bahnhofsvorplatz bis zur Ladestr
 Der Grünstreifen zwischen Ladestraße und Häuserfront reicht westlich bis zur Flaggengruppe. Sieben gemeinsame Ahornvorlagen stehen darin im festen 13-m-Raster. Litfaßsäule und Denkmal sind auf dem Platz zusammengefasst; zwei frei im Platz stehende Laternen entfallen. Der Gehweg vor dem Empfangsgebäude ist mit dem Gasthof verbunden und umläuft das Empfangsgebäude. Das Toilettenhaus steht 5 m näher an der Bahn, mit je 5 m seitlicher befestigter Fläche; die übrigen rückwärtigen Randflächen bleiben Wiese.
 
 Denkmal, Wasserpumpe und Litfaßsäule bilden auf dem Bahnhofsvorplatz eine ovale, mit niedriger Steinkante gefasste befestigte Insel zwischen Häuserzeile, Gasthof und Toiletten. Ein Ahorn steht am westlichen Ende in einer kleinen runden Wiesenfläche. Nur diese Baumfläche verwendet die Gelände-Wiese; das Pflaster besitzt einen echten ausgesparten Umriss, keinen darübergelegten Grasbelag. Die Anordnung ist eine freie Gestaltung mit umlaufender gepflasterter Passage.
+
+## Nachtbeleuchtung: bewusste Vereinfachung
+
+Straßenlaternen leuchten als Gasglühlicht (warm mit leichtem Grünstich), Bahnsteiglaternen als elektrisches Glühlicht (etwas rötlicher), Loklaternen als Petroleumlicht. Die Farbtöne sind nach Augenmaß gewählt, nicht gemessen; welche Lichtart der Ort und der Bahnhof um 1920 tatsächlich hatten, ist nicht belegt. Loklaternen sind Zeichen und keine Scheinwerfer: Sie beleuchten nur wenige Meter. Reichweiten und Helligkeiten sind auf Lesbarkeit der Karte abgestimmt.

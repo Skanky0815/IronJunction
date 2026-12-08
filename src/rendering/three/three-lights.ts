@@ -13,10 +13,7 @@ import {
   fieldSize,
   packLamp,
   packPanes,
-  reaches,
 } from '../lights/light-field';
-import type { FieldArea } from '../lights/light-field';
-import { LIGHT_LOOKS, WINDOW_LIGHT } from '../lights/light-sources';
 import type { LightSet } from '../lights/light-sources';
 import { lightSetOf } from '../lights/world-lights';
 import {
@@ -30,7 +27,7 @@ import type { Live } from './three-models';
 const NIGHT_LIMIT = 0.004;
 type Fit = { center: { x: number; y: number }; half: number };
 type Night = ArrayLike<number>;
-type Cached = { version: number; data: Float32Array };
+type Cached = { matrix: Float32Array; moves: number; data: Float32Array };
 
 function groundMaterial(shared: SharedUniforms) {
   return new ShaderMaterial({
@@ -54,38 +51,37 @@ function groundMaterial(shared: SharedUniforms) {
 }
 
 const worlds = new WeakMap<Live, Cached>();
+const STILL = 0.002;
+
+function still(a: ArrayLike<number>, b: ArrayLike<number>) {
+  for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > STILL) return false;
+  return true;
+}
 
 function panesOf(live: Live) {
-  let cached = worlds.get(live);
-  if (cached?.version !== live.version) {
-    const { elements } = live.mesh.matrixWorld;
-    cached = {
-      version: live.version,
-      data: packPanes(live.entry.panes!, elements, live.place.uPlace),
-    };
-    worlds.set(live, cached);
-  }
-  return cached.data;
+  const { elements } = live.mesh.matrixWorld,
+    known = worlds.get(live);
+  if (known && still(known.matrix, elements)) return known;
+  const cached = {
+    matrix: Float32Array.from(elements),
+    moves: (known?.moves ?? 0) + 1,
+    data: packPanes(live.entry.panes!, elements, live.place.uPlace),
+  };
+  worlds.set(live, cached);
+  return cached;
 }
 
-function near(area: FieldArea, live: Live) {
-  const { center, radius } = live.sphere;
-  return reaches(area, center.x, center.y, radius + WINDOW_LIGHT.reach);
-}
-
-function collect(set: LightSet, lives: Live[], area: FieldArea) {
+function collect(set: LightSet, lives: Live[]) {
   const chunks: Float32Array[] = [],
-    lamps = [...set.fixed, ...set.moving()].filter((s) =>
-      reaches(area, s.x, s.y, LIGHT_LOOKS[s.tone].reach),
-    );
-  let mark = 0,
+    lamps = [...set.fixed, ...set.moving()];
+  let mark = set.version(),
     panes = 0;
   for (const live of lives) {
-    if (!live.entry.panes?.length || !near(area, live)) continue;
-    const chunk = panesOf(live);
-    chunks.push(chunk);
-    panes += chunk.length / FIELD_FLOATS;
-    mark = (mark * 31 + live.id * 131 + live.version) % 2147483647;
+    if (!live.entry.panes?.length) continue;
+    const { data, moves } = panesOf(live);
+    chunks.push(data);
+    panes += data.length / FIELD_FLOATS;
+    mark = (mark * 31 + live.id * 131 + moves) % 2147483647;
   }
   return { lamps, chunks, count: lamps.length + panes, mark };
 }
@@ -106,21 +102,29 @@ function write(out: Float32Array, { lamps, chunks }: Found) {
 function createField(shared: SharedUniforms, set: LightSet, size: number) {
   const field = createLightField(size, shared.uNight),
     stats = { lights: 0, fieldDrawn: false };
-  let drawn = '';
+  let loaded = '',
+    drawn = '';
   shared.uLightTone.value = field.target.textures[0];
   shared.uLightAim.value = field.target.textures[1];
+  const load = (lives: Live[]) => {
+    const found = collect(set, lives),
+      key = `${found.count}/${found.mark}`;
+    stats.lights = found.count;
+    if (key !== loaded) {
+      write(field.records(found.count), found);
+      field.load(found.count);
+    }
+    return (loaded = key);
+  };
   const prepare = (lives: Live[], fit: Fit, night: Night) => {
     const area = fieldArea(fit.center, fit.half, field.size);
     shared.uLightArea.value.set(area.x, area.y, 1 / area.span, night[1]);
     stats.fieldDrawn = false;
     if (night[1] <= NIGHT_LIMIT) return false;
-    const found = collect(set, lives, area),
-      key = `${area.x}/${area.y}/${area.span}/${set.version()}/${found.count}/${found.mark}/${night[0]}/${night[2]}`;
-    stats.lights = found.count;
+    const key = `${load(lives)}/${area.x}/${area.y}/${area.span}/${night[0]}/${night[2]}`;
     if (key === drawn) return false;
     drawn = key;
-    write(field.records(found.count), found);
-    field.load(found.count, area);
+    field.aim(area);
     return (stats.fieldDrawn = true);
   };
   return { field, stats, prepare };

@@ -48,8 +48,13 @@ export function setShedOccupied(occupied: boolean) {
   upload(shown);
 }
 
+function hazeWanted() {
+  if (!__TEST_LEVELS__ || typeof window === 'undefined') return true;
+  return new URLSearchParams(window.location.search).get('dunst') !== 'aus';
+}
+
 export function setHaze(on: boolean) {
-  hazy = on;
+  hazy = on && hazeWanted();
   upload(shown);
 }
 

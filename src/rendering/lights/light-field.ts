@@ -23,15 +23,6 @@ export function fieldArea(
   };
 }
 
-export function reaches(area: FieldArea, x: number, y: number, reach: number) {
-  return (
-    x + reach > area.x &&
-    y + reach > area.y &&
-    x - reach < area.x + area.span &&
-    y - reach < area.y + area.span
-  );
-}
-
 export function packLamp(out: Float32Array, at: number, s: LightSource) {
   const { color, reach, power } = LIGHT_LOOKS[s.tone];
   out.set([s.x, s.y, s.z, reach, ...color, power, 0, 0, 0, 0, 0, 0, 0, 0], at);

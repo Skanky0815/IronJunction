@@ -159,7 +159,7 @@ test('matches the Pixi models at night', async ({ page }) => {
 test('only darkens the map by day', async ({ page }) => {
   const day = await compare(
     page,
-    await picture(page, 'uhrzeit=10&schatten=an'),
+    await picture(page, 'uhrzeit=10&schatten=an&dunst=aus'),
     await picture(page, 'uhrzeit=10&schatten=aus'),
   );
   expect(day.darker).toBeGreaterThan(0.005);

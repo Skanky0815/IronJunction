@@ -102,12 +102,14 @@ export function createLightField(size: number, night: IUniform) {
     target,
     mesh,
     records: (count: number) => fit(count).records.array as Float32Array,
-    load(count: number, area: FieldArea) {
+    load(count: number) {
       const { geometry, records } = shape();
       geometry.instanceCount = count;
       records.clearUpdateRanges();
       records.addUpdateRange(0, count * FIELD_FLOATS);
       records.needsUpdate = true;
+    },
+    aim(area: FieldArea) {
       material.uniforms.uArea.value.set(area.x, area.y, 1 / area.span, 0);
     },
     dispose() {

@@ -22,7 +22,6 @@ import {
   fieldSize,
   packLamp,
   packPanes,
-  reaches,
 } from '../../src/rendering/lights/light-field';
 import {
   FIELD_VERTEX,
@@ -144,15 +143,6 @@ describe('Lichtfeld', () => {
     expect(a.x / texel).toBeCloseTo(Math.round(a.x / texel), 6);
     expect(a.x).toBeLessThanOrEqual(500.03 - 64);
     expect(a.x).toBeGreaterThan(500.03 - 64 - texel);
-  });
-
-  it('lässt Lampen außerhalb ihrer Reichweite weg', () => {
-    const area = { x: 100, y: 100, span: 50 };
-    expect(reaches(area, 125, 125, 9)).toBe(true);
-    expect(reaches(area, 95, 125, 9)).toBe(true);
-    expect(reaches(area, 90, 125, 9)).toBe(false);
-    expect(reaches(area, 125, 160, 9)).toBe(false);
-    expect(reaches(area, 158, 149, 9)).toBe(true);
   });
 
   it('schreibt Lampen und Fensterscheiben in gleich große Datensätze', () => {
