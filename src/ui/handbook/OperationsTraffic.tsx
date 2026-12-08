@@ -153,7 +153,7 @@ function ExpressGoodsItem() {
     <li>
       An manchen Tagen kündigt die Disposition <b>Expressgut</b> an: Der
       morgendliche D bringt einen Postwagen am Zugschluss, den sein Personal auf
-      Gleis 1 abkuppelt. Stelle ihn zügig zum Güterschuppen und entlade ihn. Zum
+      Gleis 2 abkuppelt. Stelle ihn zügig zum Güterschuppen und entlade ihn. Zum
       abendlichen D schiebst du denselben Wagen mit der Rangierlok an den
       Zugschluss und wählst <b>Dem D beistellen</b>. Verpasst du den Halt, fährt
       der D ohne ihn; der Wagen wartet auf den nächsten D.
@@ -168,7 +168,7 @@ export function PassengerSection() {
         <PassengerTrainItem />
         <li>
           Der D fährt mit P 8, Pw4, vier vierachsigen Abteilwagen (CC, ABC4) und
-          Gepäck-/Postwagen und hält drei Minuten am Bahnsteig von Gleis 1;
+          Gepäck-/Postwagen und hält drei Minuten am Bahnsteig von Gleis 2;
           halte das Gleis zu seiner Zeit frei. Der S fährt mit S 9, Pw4ü und
           fünf Durchgangswagen ohne planmäßigen Halt durch, beachtet aber Halt
           zeigende Signale. Der Durchgangsgüterzug fährt mit einer G 8.1 und 20

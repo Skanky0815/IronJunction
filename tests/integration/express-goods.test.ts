@@ -31,6 +31,9 @@ function morningWithGoods() {
   return s;
 }
 
+const setDowns = (s: GameState) =>
+  s.events.filter((e) => e.radio?.line?.id === 'wagons-set-down');
+
 const express = (s: GameState) =>
   s.consists.find((c) => c.id === s.express!.consistId)!;
 const wagonConsist = (s: GameState) =>
@@ -74,6 +77,11 @@ describe('Expressgut mit dem D', () => {
     expect(express(s).vehicleIds).not.toContain(EXPRESS_GOODS_WAGON);
     const w = wagonConsist(s);
     expect(locate(s.network, w.path, w.head).edgeId).toBe(HALT_TRACK);
+    expect(setDowns(s)).toHaveLength(1);
+    expect(setDowns(s)[0].radio!.line!.vars).toMatchObject({
+      kind: 'express',
+      track: 'Gleis 2',
+    });
     expect(s.orders.some((o) => o.vehicleId === EXPRESS_GOODS_WAGON)).toBe(
       true,
     );
@@ -96,6 +104,17 @@ describe('Expressgut mit dem D', () => {
     runUntil(s, (x) => x.express!.completedVisits === 2, 40000);
     expect(s.expressGoods).toBeUndefined();
     expect(s.vehicles[EXPRESS_GOODS_WAGON]).toBeUndefined();
+    expect(setDowns(s)).toHaveLength(1);
+  });
+
+  it('meldet an Tagen ohne Expressgut kein Absetzen', () => {
+    const s = createWorld();
+    parkShunterInShed(s);
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    configureThrough(s, 'express', true, 1800);
+    s.express!.nextDue = s.time;
+    runUntil(s, (x) => x.express!.completedVisits === 1, 40000);
+    expect(setDowns(s)).toHaveLength(0);
   });
 
   it('fährt bei verpasster Abholung ohne den Wagen und behält ihn', () => {

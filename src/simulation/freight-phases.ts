@@ -15,6 +15,7 @@ import * as stops from './station-stops';
 import { serviceEntry } from './service-portals';
 import { homeSignalOf } from './line-blocks';
 import { trainLabel } from './train-numbers';
+import { reportSetDown } from './set-down-radio';
 import { announceDeparture, recordArrival, recordDeparture } from './timetable';
 import {
   trafficQuiet as quiet,
@@ -158,6 +159,7 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   if (s.freight!.incomingIds.length) {
     const error = quiet(s, { type: 'split', consistId: c.id, after: 2 });
     if (error) return freightWaiting(s, error);
+    reportSetDown(s, c, s.freight!.incomingIds, 'wagons');
   }
   recordArrival(s, 'freight', c);
   delete c.train;

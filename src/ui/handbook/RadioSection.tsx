@@ -84,8 +84,9 @@ function RadioSenders() {
         einem Signal und den erledigten Auftrag mit dem letzten Fahrziel. Hält
         eine falsch liegende Weiche im Fahrweg die Lok auf, nennen sie die
         Weiche und die nötige Lage; stellst du sie um, fährt die Lok weiter.
-        Nach Halt oder Abschluss wartet die Lok auf dich: Fahrstraße stellen
-        oder einen neuen Fahrauftrag geben.
+        Übergabe und D melden abgesetzte Wagen mit Anzahl und Gleis. Nach Halt
+        oder Abschluss wartet die Lok auf dich: Fahrstraße stellen oder einen
+        neuen Fahrauftrag geben.
       </li>
       <li>
         <b>Fahrdienstleiter</b> in Lindenau und Westhafen kündigen Züge mit der

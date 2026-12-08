@@ -55,5 +55,8 @@ describe('D mit Halt und S ohne Halt', () => {
     expect(s.vehicles[s.rapid!.locomotiveId].model).toBe('Preußische S 9');
     expect(phases.has('boarding')).toBe(false);
     expect(phases.has('passing')).toBe(true);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'wagons-set-down'),
+    ).toHaveLength(0);
   });
 });

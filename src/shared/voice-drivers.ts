@@ -31,6 +31,20 @@ const setTo = (v: Vars, d: Dialect) => {
     : ` Bitte uff ${straight ? 'jerade' : 'Abzweig'} stellen.`;
 };
 
+function setDown(v: Vars, d: Dialect) {
+  const on = d === 'standard' ? 'auf' : 'uff';
+  const where = v.track ? ` ${on} ${v.track}` : '';
+  if (v.kind === 'express')
+    return d === 'standard'
+      ? `Hier ${v.train}. Der Expressgutwagen steht${where}.`
+      : `Hier ${v.train}. Der Expressjutwagen steht${where}.`;
+  const word = countWord(Number(v.count), d);
+  const count = `${word[0].toUpperCase()}${word.slice(1)}`;
+  return d === 'standard'
+    ? `Hier ${v.train}. ${count} Wagen${where} abgesetzt.`
+    : `Hier ${v.train}. ${count} Wagen${where} abjesetzt.`;
+}
+
 const goal = (v: Vars) => (v.goal ? `, Ziel: ${v.goal}` : '');
 const permit = (v: Vars) =>
   `Zum Ausziehen hinter ${v.signal}: Erbitte Freigabe über ${v.marker}.`;
@@ -99,6 +113,12 @@ export const DRIVER_LINES: LineTable = {
         `Ich komme nicht weiter, Weiche ${v.switch} liegt falsch.${setTo(v, 'standard')}`,
       falkenried: (v) =>
         `Ick komm nich weiter, Weiche ${v.switch} liegt noch falsch.${setTo(v, 'falkenried')}`,
+    },
+  },
+  'wagons-set-down': {
+    '*': {
+      standard: (v) => setDown(v, 'standard'),
+      falkenried: (v) => setDown(v, 'falkenried'),
     },
   },
   'missed-stop': {

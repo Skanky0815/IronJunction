@@ -3,6 +3,7 @@ import { emit } from './engine-events';
 import { expressGoodsAtTail } from './express-goods';
 import { clock } from './special-trains';
 import { trafficQuiet } from './traffic';
+import { reportSetDown } from './set-down-radio';
 
 const wagonConsist = (s: GameState) =>
   s.consists.find((x) => x.vehicleIds.includes(s.expressGoods!.vehicleId));
@@ -39,11 +40,7 @@ function detachExpressGoods(s: GameState, t: ThroughTraffic, c: Consist) {
   wagon.status = 'Expressgut · zum Güterschuppen zustellen';
   s.expressGoods!.phase = 'detached';
   s.expressGoods!.detachedVisit = t.visit;
-  emit(
-    s,
-    'D: Expressgutwagen am Zugschluss abgekuppelt. Zügig zum Güterschuppen zustellen, Gleis 1 wird gebraucht.',
-    'success',
-  );
+  reportSetDown(s, c, [s.expressGoods!.vehicleId], 'express');
 }
 
 export function expressGoodsDeparture(s: GameState, t: ThroughTraffic) {
