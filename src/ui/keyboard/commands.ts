@@ -1,9 +1,8 @@
 import { chooseVehicle, type AppCtx } from '../app/derive';
-
-const PAN_STEP = 60;
+import { TAP_DISTANCE } from './held-pan';
 
 export const pan = (x: number, y: number) => (ctx: AppCtx) => {
-  ctx.controls.current?.pan(x * PAN_STEP, y * PAN_STEP);
+  ctx.controls.current?.pan(x * TAP_DISTANCE, y * TAP_DISTANCE);
   return !!ctx.controls.current;
 };
 export const zoom = (factor: number) => (ctx: AppCtx) => {

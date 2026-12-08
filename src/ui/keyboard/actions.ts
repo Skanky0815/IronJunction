@@ -1,4 +1,5 @@
 import type { AppCtx } from '../app/derive';
+import type { PanDirection } from './held-pan';
 import {
   pan,
   zoom,
@@ -21,6 +22,7 @@ export type ShortcutAction = {
   context: ShortcutContext;
   keys: string[];
   repeat?: boolean;
+  hold?: PanDirection;
   fixed?: boolean;
   run: (ctx: AppCtx) => boolean;
 };
@@ -41,7 +43,7 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Karte nach oben',
     context: 'global',
     keys: ['W', 'ArrowUp'],
-    repeat: true,
+    hold: { x: 0, y: 1 },
     run: pan(0, 1),
   },
   {
@@ -49,7 +51,7 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Karte nach unten',
     context: 'global',
     keys: ['S', 'ArrowDown'],
-    repeat: true,
+    hold: { x: 0, y: -1 },
     run: pan(0, -1),
   },
   {
@@ -57,7 +59,7 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Karte nach links',
     context: 'global',
     keys: ['A', 'ArrowLeft'],
-    repeat: true,
+    hold: { x: 1, y: 0 },
     run: pan(1, 0),
   },
   {
@@ -65,7 +67,7 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Karte nach rechts',
     context: 'global',
     keys: ['D', 'ArrowRight'],
-    repeat: true,
+    hold: { x: -1, y: 0 },
     run: pan(-1, 0),
   },
   {
