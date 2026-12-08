@@ -90,14 +90,14 @@ export const ACTIONS: ShortcutAction[] = [
     id: 'rotate-left',
     label: 'Ansicht nach links drehen',
     context: 'global',
-    keys: [','],
+    keys: ['Q', ','],
     run: rotate(-1),
   },
   {
     id: 'rotate-right',
     label: 'Ansicht nach rechts drehen',
     context: 'global',
-    keys: ['.'],
+    keys: ['E', '.'],
     run: rotate(1),
   },
   {
@@ -217,14 +217,14 @@ export const ACTIONS: ShortcutAction[] = [
     id: 'box-prev',
     label: 'Vorheriges Stellwerk',
     context: 'interlocking',
-    keys: ['Q'],
+    keys: ['Y'],
     run: switchInterlocking(-1),
   },
   {
     id: 'box-next',
     label: 'Nächstes Stellwerk',
     context: 'interlocking',
-    keys: ['E'],
+    keys: ['X'],
     run: switchInterlocking(1),
   },
   {

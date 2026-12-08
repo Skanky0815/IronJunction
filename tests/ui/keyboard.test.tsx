@@ -128,7 +128,12 @@ describe('Tastatur', () => {
     expect(
       screen.getByRole('heading', { name: 'Falkenried West' }),
     ).toBeTruthy();
+    press('q');
     press('e');
+    expect(
+      screen.getByRole('heading', { name: 'Falkenried West' }),
+    ).toBeTruthy();
+    press('x');
     expect(
       screen.queryByRole('heading', { name: 'Falkenried West' }),
     ).toBeNull();

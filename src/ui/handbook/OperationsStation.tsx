@@ -47,10 +47,10 @@ function CameraTurning() {
   return (
     <li>
       Mit gedrückter rechter Maustaste drehst du die Ansicht (seitwärts ziehen)
-      und neigst sie (auf- und abwärts ziehen). Die Pfeile unten rechts sowie ,
-      und . drehen in 45°-Schritten, Bild ↑ und Bild ↓ neigen. Signale und
-      Tafeln stehen wie an der Strecke: Ihre Vorderseite siehst du aus Richtung
-      des anfahrenden Zugs.
+      und neigst sie (auf- und abwärts ziehen). Die Pfeile unten rechts sowie Q
+      und E (oder , und .) drehen in 45°-Schritten, Bild ↑ und Bild ↓ neigen.
+      Signale und Tafeln stehen wie an der Strecke: Ihre Vorderseite siehst du
+      aus Richtung des anfahrenden Zugs.
     </li>
   );
 }
