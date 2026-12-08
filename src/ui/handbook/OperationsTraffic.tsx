@@ -7,10 +7,10 @@ export function TimetableSection() {
     <Section title="Fahrplan und Zugmeldebuch">
       <ul>
         <li>
-          Personenzug alle 30 min, Schnellzug und Durchgangsgüterzug alle zwei
-          Stunden, Militärsonderzüge ohne festen Takt, Übergabe auf Anforderung.
-          Gegen 10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2.
-          Bei Verspätung wartet der erste Zug auf seinen Gegenzug.
+          Personenzug alle 30 min, D um 9:20 und 18:20 Uhr mit Halt, S und Dg
+          zweistündlich, Sonderzüge ohne Takt, Übergabe auf Anforderung. Um
+          10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2; bei
+          Verspätung wartet der erste auf seinen Gegenzug.
         </li>
         <li>
           Das <b>Zugmeldebuch</b> zeigt Soll- und Ist-Zeiten, Verspätung (rot,
@@ -154,12 +154,15 @@ export function PassengerSection() {
       <ul>
         <PassengerTrainItem />
         <li>
-          Der Schnellzug fährt mit P 8, Pw4ü, fünf Durchgangswagen der ersten
-          bis dritten Klasse und Gepäck-/Postwagen ohne Halt durch. Der
-          Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
-          direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
-          Naht ein Schnellzug, wartet der Güterzug auf einem freien Gleis 3–5
-          und wird überholt; halte dafür ein Harfengleis frei.
+          Der D fährt mit P 8, Pw4, vier vierachsigen Abteilwagen (CC, ABC4) und
+          Gepäck-/Postwagen und hält drei Minuten am Bahnsteig von Gleis 1;
+          halte das Gleis zu seiner Zeit frei. Der S fährt mit S 9, Pw4ü und
+          fünf Durchgangswagen ohne planmäßigen Halt durch, beachtet aber Halt
+          zeigende Signale. Der Durchgangsgüterzug fährt mit einer G 8.1 und 20
+          Wagen. Der Pwg steht direkt hinter dem Tender; sein erhöhtes
+          Dienstabteil zeigt zur Lok. Naht ein D oder S, wartet der Güterzug auf
+          einem freien Gleis 3–5 und wird überholt; halte dafür ein Harfengleis
+          frei.
         </li>
         <li>
           Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet

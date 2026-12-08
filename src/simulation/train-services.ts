@@ -63,13 +63,27 @@ export const serviceLines = {
     numberBase: 100,
     runIn: { west: 240, east: 240 },
     ends: { west: 'west', east: 'east' },
-    dwell: 0,
+    dwell: 180,
     owner: 'Schnellzugdienst',
-    destination: 'Westhafen ↔ Lindenau · ohne Halt',
+    destination: 'Westhafen ↔ Lindenau · Halt in Falkenried',
     locomotive: {
       id: 'p8-01',
       model: 'Preußische P 8',
       number: 'P 8 · 2424',
+    },
+  },
+  rapid: {
+    category: 'S',
+    numberBase: 10,
+    runIn: { west: 220, east: 220 },
+    ends: { west: 'west', east: 'east' },
+    dwell: 0,
+    owner: 'Schnellzugdienst',
+    destination: 'Westhafen ↔ Lindenau · ohne Halt',
+    locomotive: {
+      id: 's9-01',
+      model: 'Preußische S 9',
+      number: 'S 9 · 908',
     },
   },
   goods: {
@@ -104,6 +118,7 @@ export const serviceLines = {
 
 export const THROUGH_SERVICES: ThroughServiceId[] = [
   'express',
+  'rapid',
   'goods',
   'special',
 ];
@@ -115,7 +130,8 @@ export const SERVICES: ServiceId[] = [
 export const SERVICE_NAMES: Record<ServiceId, string> = {
   passenger: 'Personenzug',
   freight: 'Übergabezug',
-  express: 'Schnellzug',
+  express: 'Schnellzug (D)',
+  rapid: 'Schnellzug (S)',
   goods: 'Durchgangsgüterzug',
   special: 'Militärsonderzug',
 };

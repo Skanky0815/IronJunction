@@ -7,7 +7,8 @@ import { serviceLines } from '../../simulation/train-services';
 const serviceTitle = {
   passenger: 'Personenzüge',
   freight: 'Übergaben',
-  express: 'Schnellzüge',
+  express: 'D-Züge',
+  rapid: 'S-Züge',
   goods: 'Durchgangsgüterzüge',
   special: 'Militärsonderzüge',
 };

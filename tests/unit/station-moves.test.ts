@@ -80,11 +80,11 @@ function derived(): Record<string, Move[]> {
   };
   for (const siding of ['g2', 'g3', 'g4', null]) {
     const key = siding ?? 'none';
-    out[`west-${key}`] = throughMoves(network, 'express', {
+    out[`west-${key}`] = throughMoves(network, 'goods', {
       direction: 'westbound',
       siding,
     });
-    out[`east-${key}`] = throughMoves(network, 'express', {
+    out[`east-${key}`] = throughMoves(network, 'goods', {
       direction: 'eastbound',
       siding,
     });

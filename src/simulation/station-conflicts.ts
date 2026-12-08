@@ -133,7 +133,7 @@ function throughItinerary(
   };
 }
 
-const THROUGH: ThroughServiceId[] = ['express', 'goods', 'special'];
+const THROUGH: ThroughServiceId[] = ['express', 'rapid', 'goods', 'special'];
 
 function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
   if (c.id === s.passenger?.consistId || c.id === s.counterPassenger?.consistId)

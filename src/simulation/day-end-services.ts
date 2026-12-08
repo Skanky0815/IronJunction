@@ -22,6 +22,7 @@ const START_DIRECTION: Record<RegularService, PassengerTraffic['direction']> = {
   passenger: 'westbound',
   counterPassenger: 'eastbound',
   express: 'westbound',
+  rapid: 'westbound',
   goods: 'westbound',
   special: 'westbound',
 };

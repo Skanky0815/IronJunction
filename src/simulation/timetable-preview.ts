@@ -24,7 +24,7 @@ export type PlannedTrain = {
 };
 
 type Regular = PassengerTraffic | ThroughTraffic;
-type RegularService = 'passenger' | 'express' | 'goods';
+type RegularService = 'passenger' | 'express' | 'rapid' | 'goods';
 const PREVIEW_HORIZON = 3 * 3600;
 
 function westFirst(t: Regular) {
@@ -86,7 +86,7 @@ function numberRuns(
 
 export function upcomingTrains(s: GameState, limit = 6) {
   const until = s.time + PREVIEW_HORIZON;
-  return (['passenger', 'express', 'goods'] as const)
+  return (['passenger', 'express', 'rapid', 'goods'] as const)
     .flatMap((service) =>
       numberRuns(
         s,

@@ -40,7 +40,7 @@ export const serviceClasses: Record<string, ServiceClass> = {
     info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
   },
   'S 9': {
-    categories: ['D', 'E', 'Lz'],
+    categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 100,
     info: 'Vierzylinder-Verbundlok für schwere Schnellzüge im Flachland. Schnell, aber mit wenig Reibungsmasse; rückwärts nur langsam.',
   },

@@ -37,13 +37,13 @@ it.each(['pw4u', 'pw4'])(
     expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   },
 );
-it('runs the Pw4ü behind the P8 while retaining the Pw3 in the passenger service', () => {
+it('runs the Pw4 behind the P8 while retaining the Pw3 in the passenger service', () => {
   const s = p8GameSetup(),
     c = s.consists.find((c) => c.id === s.express!.consistId)!;
   expect(
     wagonClasses.find((w) => w.model === s.vehicles[c.vehicleIds[1]].model)
       ?.key,
-  ).toBe('pw4u');
+  ).toBe('pw4');
   expect(wagonClasses.find((w) => w.model === baggageWagon().model)?.key).toBe(
     'pw3',
   );

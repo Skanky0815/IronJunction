@@ -8,12 +8,13 @@ const HOUR = 3600;
 
 export const FIXED_TIMETABLE = {
   passenger: { interval: 1800, first: 8.25 * HOUR },
-  express: { interval: 2 * HOUR, first: 9.25 * HOUR },
+  express: { interval: 9 * HOUR, first: 9.25 * HOUR },
+  rapid: { interval: 2 * HOUR, first: 9.75 * HOUR },
   goods: { interval: 2 * HOUR, first: 8.75 * HOUR },
   special: { interval: 2 * HOUR, first: null },
 } as const;
 
-const THROUGH: ThroughServiceId[] = ['express', 'goods', 'special'];
+const THROUGH: ThroughServiceId[] = ['express', 'rapid', 'goods', 'special'];
 
 export function startTimetable(s: GameState) {
   const day = dayOf(s.time) * DAY;

@@ -23,7 +23,10 @@ function clearWest() {
   return s;
 }
 
-function consist(s: GameState, service: 'express' | 'goods' | 'special') {
+function consist(
+  s: GameState,
+  service: 'express' | 'rapid' | 'goods' | 'special',
+) {
   return s.consists.find((c) => c.id === s[service]!.consistId)!;
 }
 
@@ -43,15 +46,15 @@ function noOverlaps(s: GameState) {
 }
 
 describe('Durchfahrende Züge', () => {
-  it('lässt den Schnellzug ohne Halt durch Gleis 2 fahren', () => {
+  it('lässt den S ohne Halt durch Gleis 2 fahren', () => {
     const s = clearWest();
-    configureThrough(s, 'express', true, 1800);
+    configureThrough(s, 'rapid', true, 1800);
     let slowest = Infinity;
     const distant = new Set<string>();
     runUntil(
       s,
       (s) => {
-        const c = consist(s, 'express');
+        const c = consist(s, 'rapid');
         const f = c.offstage ? null : locate(s.network, c.path, c.head);
         if (f?.edgeId === VN.edgeId && Math.abs(f.distance - VN.distance) < 30)
           distant.add(signalAspect(s, 'Vn'));
@@ -60,18 +63,18 @@ describe('Durchfahrende Züge', () => {
           STATION.includes(locate(s.network, c.path, c.head).edgeId)
         )
           slowest = Math.min(slowest, c.speed);
-        return s.express!.completedVisits === 1;
+        return s.rapid!.completedVisits === 1;
       },
       40000,
     );
     expect(slowest).toBeGreaterThan(10);
     expect([...distant]).toEqual(['proceed']);
-    const entry = s.timetable.entries.find((e) => e.service === 'express')!;
-    expect(entry).toMatchObject({ category: 'D', number: 102 });
+    const entry = s.timetable.entries.find((e) => e.service === 'rapid')!;
+    expect(entry).toMatchObject({ category: 'S', number: 12 });
     expect(entry.plannedDeparture).toBe(entry.plannedArrival);
     expect(entry.arrival).not.toBeNull();
     expect(entry.departure).toBeGreaterThan(entry.arrival!);
-    expect(s.express!.direction).toBe('eastbound');
+    expect(s.rapid!.direction).toBe('eastbound');
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 

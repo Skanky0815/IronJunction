@@ -6,6 +6,24 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { emit } from './engine-events';
+import {
+  atHalt,
+  boardingDone,
+  closeDoors,
+  heading,
+  stopAtPlatform,
+} from './through-halt';
+import {
+  consistOf,
+  FIRST_RUN,
+  setPhase,
+  THROUGH_CONSISTS,
+  throughNames,
+  who,
+  type Front,
+  type Run,
+} from './through-run';
+export { throughLabels, throughNames, THROUGH_CONSISTS } from './through-run';
 import { announceByRadio } from './radio';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
@@ -41,6 +59,7 @@ import {
   exitGoal,
   exitSide,
   homeSignalId,
+  haltsAtPlatform,
   sidingStop,
   throughDestination,
   throughHomeStop,
@@ -49,44 +68,6 @@ import { itinerary, moveConflict } from './station-conflicts';
 import { decideSiding, overtakeAwaited, overtaker } from './overtaking';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
-
-export const throughLabels: Record<ThroughPhase, string> = {
-  scheduled: 'Wartet auf die nächste Fahrt',
-  approaching: 'Fährt auf das Einfahrsignal zu',
-  atSignal: 'Wartet vor dem Einfahrsignal',
-  passing: 'Durchfahrt ohne Halt',
-  entering: 'Fährt ins Überholgleis',
-  overtaking: 'Wartet im Überholgleis auf Überholung',
-  leaving: 'Fährt aus dem Überholgleis aus',
-};
-export const throughNames: Record<ThroughServiceId, string> = {
-  express: 'Schnellzug',
-  goods: 'Durchgangsgüterzug',
-  special: 'Militärsonderzug',
-};
-const FIRST_RUN = { express: 300, goods: 0 };
-export const THROUGH_CONSISTS: Record<ThroughServiceId, string> = {
-  express: 'schnellzug',
-  goods: 'durchgangsgueterzug',
-  special: 'sonderzug',
-};
-type Front = ReturnType<typeof locate>;
-type Run = { s: GameState; service: ThroughServiceId; t: ThroughTraffic };
-
-function consistOf(s: GameState, t: ThroughTraffic) {
-  return s.consists.find((c) => c.id === t.consistId)!;
-}
-
-function who({ s, service, t }: Run) {
-  return trainLabel(consistOf(s, t).train) || throughNames[service];
-}
-
-function setPhase(run: Run, phase: ThroughPhase) {
-  run.t.phase = phase;
-  run.t.waitReason = '';
-  if (phase !== 'scheduled')
-    emit(run.s, `${who(run)}: ${throughLabels[phase]}`);
-}
 
 function createThroughTrain(
   s: GameState,
@@ -140,6 +121,7 @@ function initialThrough(
     cooldown: 0,
     waitReason: '',
     brakemen: [],
+    departAt: 0,
   };
 }
 
@@ -150,7 +132,7 @@ export function configureThrough(
   interval: number,
   assignment: LocomotiveAssignment = serviceLines[service].locomotive,
 ) {
-  if (!Number.isInteger(interval) || interval < 600 || interval > 7200)
+  if (!Number.isInteger(interval) || interval < 600 || interval > 43200)
     throw Error(`Ungültiger Takt für ${throughNames[service]}e.`);
   let t = s[service];
   if (!t) {
@@ -227,6 +209,8 @@ function startVisit(run: Run, c: Consist) {
 
 function goal(run: Run) {
   const { s, t } = run;
+  const halt = heading(run);
+  if (halt) return halt;
   if (t.phase === 'entering' || (t.phase !== 'leaving' && t.siding))
     return {
       edgeId: t.siding!,
@@ -253,6 +237,7 @@ function drive(run: Run, c: Consist) {
     target.distance,
     'train',
   );
+  closeDoors(run, c);
 }
 
 function mergedEntry(s: GameState, c: Consist) {
@@ -265,12 +250,13 @@ function mergedEntry(s: GameState, c: Consist) {
   return { ...own, moves: [merged, ...rest], index: 0 };
 }
 
-function runPhase(t: ThroughTraffic): ThroughPhase {
-  return t.siding ? 'entering' : 'passing';
+function runPhase(run: Run): ThroughPhase {
+  if (haltsAtPlatform(run.service)) return 'arriving';
+  return run.t.siding ? 'entering' : 'passing';
 }
 
 function startRun(run: Run, c: Consist) {
-  setPhase(run, runPhase(run.t));
+  setPhase(run, runPhase(run));
   drive(run, c);
 }
 
@@ -294,7 +280,7 @@ function waitAtHome(run: Run, c: Consist) {
   decideSiding(s, service, t, c);
   drive(run, c);
   const r = s.reservations.find((r) => r.consistId === c.id);
-  if (c.target !== null && r?.phase === 'active') setPhase(run, runPhase(t));
+  if (c.target !== null && r?.phase === 'active') setPhase(run, runPhase(run));
 }
 
 function finishVisit(run: Run, c: Consist) {
@@ -348,7 +334,15 @@ function advance(run: Run, c: Consist, front: Front) {
   else if (phase === 'atSignal') waitAtHome(run, c);
   else if (phase === 'entering') enterSiding(run, c, front);
   else if (phase === 'overtaking') awaitOvertake(run, c);
-  else leaveStation(run, c, front);
+  else if (phase === 'arriving') arrive(run, c, front);
+  else if (phase === 'boarding') {
+    if (boardingDone(run, c)) drive(run, c);
+  } else leaveStation(run, c, front);
+}
+
+function arrive(run: Run, c: Consist, front: Front) {
+  if (atHalt(front, run)) stopAtPlatform(run, c);
+  else drive(run, c);
 }
 
 function stationEdge(run: Run, edgeId: string) {
@@ -357,9 +351,13 @@ function stationEdge(run: Run, edgeId: string) {
 
 function recordPassage(run: Run, c: Consist, front: Front) {
   const { s, service, t } = run;
-  if (stationEdge(run, front.edgeId)) recordArrival(s, service, c);
+  if (stationEdge(run, front.edgeId) && !haltsAtPlatform(service))
+    recordArrival(s, service, c);
   const exit = exitGoal(s, service, t.direction).edgeId;
-  if (front.edgeId === exit && ['passing', 'leaving'].includes(t.phase))
+  if (
+    front.edgeId === exit &&
+    ['passing', 'leaving', 'departing'].includes(t.phase)
+  )
     recordDeparture(s, service, c);
 }
 
@@ -384,7 +382,7 @@ export function tickThrough(
   recordPassage(run, c, front);
   const r = s.reservations.find((r) => r.consistId === c.id);
   if (t.phase === 'atSignal' && c.target !== null && r?.phase === 'active')
-    setPhase(run, runPhase(t));
+    setPhase(run, runPhase(run));
   if (c.target !== null) {
     t.waitReason = '';
     return;

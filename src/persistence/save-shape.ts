@@ -280,6 +280,7 @@ export function validateParameters({ s }: SaveContext) {
       s.trainNumbers.passenger,
       s.trainNumbers.freight,
       s.trainNumbers.express,
+      s.trainNumbers.rapid,
       s.trainNumbers.goods,
       s.trainNumbers.special,
     ].every((n) => Number.isInteger(n) && n >= 0) ||

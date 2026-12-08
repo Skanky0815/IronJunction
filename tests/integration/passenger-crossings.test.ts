@@ -38,7 +38,7 @@ it.each([36900, 58500])(
     s.ledger = initialLedger(due);
     s.passenger!.nextDue = due;
     s.counterPassenger!.nextDue = due;
-    for (const id of ['express', 'goods', 'special'] as const)
+    for (const id of ['express', 'rapid', 'goods', 'special'] as const)
       s[id]!.enabled = false;
     runUntil(
       s,

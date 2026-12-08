@@ -119,9 +119,9 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const game = renderShell();
     const log = openTimetable();
     fireEvent.click(screen.getByRole('tab', { name: 'Durchgang' }));
-    click('Schnellzug P 8 einsetzen');
+    click('Schnellzug (D) P 8 einsetzen');
     const express = screen.getByLabelText(
-      'Takt Schnellzug',
+      'Takt Schnellzug (D)',
     ) as HTMLSelectElement;
     expect(express.value).toBe('1800');
     fireEvent.change(screen.getByLabelText('Lok für Durchgangsgüterzüge'), {

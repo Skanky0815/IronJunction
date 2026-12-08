@@ -32,6 +32,7 @@ export const TRAIN_FEE: Record<ServiceId, number> = {
   passenger: 18,
   freight: 30,
   express: 25,
+  rapid: 25,
   goods: 22,
   special: 20,
 };

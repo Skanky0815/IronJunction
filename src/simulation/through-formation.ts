@@ -54,7 +54,8 @@ export function formThroughTrain(
   t: ThroughTraffic,
 ): ThroughFormation {
   const drafts = throughDrafts(service, s.seed, s.time);
-  if (service === 'express') return { order: drafts[0], brakemen: [] };
+  if (service === 'express' || service === 'rapid')
+    return { order: drafts[0], brakemen: [] };
   const rule = throughBrakeRule(s, service);
   if (service === 'goods')
     Object.assign(

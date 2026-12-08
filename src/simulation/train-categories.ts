@@ -10,6 +10,7 @@ export type TrainCategoryInfo = {
 };
 
 export const trainCategories: Record<TrainCategory, TrainCategoryInfo> = {
+  S: { name: 'Schnellzug ohne Halt', rank: 1, first: 1, last: 5000 },
   D: { name: 'Schnellzug', rank: 1, first: 1, last: 5000 },
   E: { name: 'Eilzug', rank: 1, first: 1, last: 5000 },
   P: { name: 'Personenzug', rank: 2, first: 1, last: 5000 },

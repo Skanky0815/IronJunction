@@ -153,17 +153,18 @@ export type Vehicle = {
 };
 export type MovementMode = 'shunt' | 'train';
 export type TrainCategory =
-  'D' | 'E' | 'P' | 'Msdz' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
+  'S' | 'D' | 'E' | 'P' | 'Msdz' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
 export type TrainRun = { number: number; category: TrainCategory };
 export type TrainNumbers = {
   day: number;
   passenger: number;
   freight: number;
   express: number;
+  rapid: number;
   goods: number;
   special: number;
 };
-export type ThroughServiceId = 'express' | 'goods' | 'special';
+export type ThroughServiceId = 'express' | 'rapid' | 'goods' | 'special';
 export type ServiceId = 'passenger' | 'freight' | ThroughServiceId;
 export type TimetableEntry = {
   service: ServiceId;
@@ -292,7 +293,10 @@ export type ThroughPhase =
   | 'passing'
   | 'entering'
   | 'overtaking'
-  | 'leaving';
+  | 'leaving'
+  | 'arriving'
+  | 'boarding'
+  | 'departing';
 export type ThroughTraffic = {
   enabled: boolean;
   interval: number;
@@ -311,6 +315,7 @@ export type ThroughTraffic = {
   cooldown: number;
   waitReason: string;
   brakemen: string[];
+  departAt: number;
 };
 export type PreparedRoute = {
   id: string;
@@ -352,11 +357,12 @@ export type GameState = {
   transfers: Transfers;
   freight?: FreightTraffic;
   express?: ThroughTraffic;
+  rapid?: ThroughTraffic;
   goods?: ThroughTraffic;
   special?: ThroughTraffic;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 71;
+  version: 72;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

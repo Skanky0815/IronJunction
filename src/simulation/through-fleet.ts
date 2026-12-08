@@ -28,13 +28,25 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     owner: 'Schnellzugdienst',
     serial: 41200,
     cars: [
+      { mark: 'Pw4', cargo: 'Gepäck', load: 2, facing: -1 },
+      { mark: 'CC', ...reisende(6) },
+      { mark: 'ABC4', ...reisende(5) },
+      { mark: 'CC', ...reisende(6), facing: -1 },
+      { mark: 'CC', ...reisende(6) },
+      { mark: 'PwPost', cargo: 'Post', load: 2 },
+    ],
+  },
+  rapid: {
+    prefix: 'szugwagen',
+    owner: 'Schnellzugdienst',
+    serial: 41300,
+    cars: [
       { mark: 'Pw4ü', cargo: 'Gepäck', load: 2, facing: -1 },
       { mark: 'C4ü', ...reisende(5) },
       { mark: 'BC4ü', ...reisende(4), facing: 1 },
       { mark: 'AB4ü', ...reisende(3), facing: -1 },
       { mark: 'BC4ü', ...reisende(4), facing: -1 },
       { mark: 'C4ü', ...reisende(5) },
-      { mark: 'PwPost', cargo: 'Post', load: 2 },
     ],
   },
   special: {

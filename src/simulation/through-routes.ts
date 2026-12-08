@@ -6,6 +6,7 @@ import type {
 } from '../shared/types';
 import { serviceEntry, serviceExit } from './service-portals';
 import {
+  platformStop,
   homeStop as stationHomeStop,
   sidingStop as stationSidingStop,
 } from './station-stops';
@@ -45,24 +46,24 @@ export function throughMoves(
     const travel = travelOf(t.direction);
     const entry = serviceEntry(network, service, travel),
       exit = serviceExit(network, service, travel);
-    const siding = t.siding
-      ? [
-          {
-            stop: stationSidingStop(
-              network,
-              t.siding,
-              t.direction === 'westbound' ? -1 : 1,
-            ),
-            stand: true,
-          },
-        ]
-      : [];
     return movesAlong(network, portalStart(entry), [
       { stop: stationHomeStop(network, entry), stand: true },
-      ...siding,
+      ...middleStops(network, service, t),
       { stop: portalExitGoal(network, exit), stand: false },
     ]);
   });
+}
+
+function middleStops(
+  network: Network,
+  service: Service,
+  t: Pick<ThroughTraffic, 'direction' | 'siding'>,
+) {
+  if (haltsAtPlatform(service))
+    return [{ stop: haltStop(network, t.direction), stand: true }];
+  if (!t.siding) return [];
+  const travel = t.direction === 'westbound' ? -1 : 1;
+  return [{ stop: stationSidingStop(network, t.siding, travel), stand: true }];
 }
 
 export const throughIndex: Record<ThroughTraffic['phase'], number> = {
@@ -73,7 +74,17 @@ export const throughIndex: Record<ThroughTraffic['phase'], number> = {
   entering: 1,
   overtaking: 2,
   leaving: 2,
+  arriving: 1,
+  boarding: 2,
+  departing: 2,
 };
+
+export const HALT_TRACK = 'g1';
+export const haltsAtPlatform = (service: Service) => service === 'express';
+
+export function haltStop(network: Network, d: Direction) {
+  return platformStop(network, d === 'westbound' ? -1 : 1, HALT_TRACK);
+}
 
 export function sidingStop(s: GameState, siding: string, direction: Direction) {
   const travel = direction === 'westbound' ? -1 : 1;

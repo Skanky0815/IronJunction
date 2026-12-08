@@ -10,7 +10,7 @@ import { OVERTAKING_TRACKS, sidingStop } from './through-routes';
 export const OVERTAKE_WINDOW = 600;
 const SIDING_MARGIN = 10;
 
-const OVERTAKERS: ThroughServiceId[] = ['express', 'special'];
+const OVERTAKERS: ThroughServiceId[] = ['express', 'rapid', 'special'];
 
 function serviceConsist(s: GameState, id: ThroughServiceId) {
   return s.consists.find((c) => c.id === s[id]?.consistId);

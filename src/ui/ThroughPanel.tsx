@@ -199,6 +199,12 @@ function ThroughService(props: ServiceProps) {
   );
 }
 
+function ThroughServices(props: { state: GameState; command: CommandFn }) {
+  return (['express', 'rapid', 'goods', 'special'] as const).map((service) => (
+    <ThroughService key={service} {...props} service={service} />
+  ));
+}
+
 export function ThroughPanel({
   state,
   command,
@@ -208,18 +214,16 @@ export function ThroughPanel({
 }) {
   return (
     <div className="panel-content">
-      <span className="type-pill">DURCHGANGSVERKEHR · OHNE HALT</span>
-      <h2>Durchfahrende Züge</h2>
+      <span className="type-pill">DURCHGANGSVERKEHR</span>
+      <h2>Durchgehende Züge</h2>
       <p className="panel-description">
-        Schnellzüge, Durchgangsgüterzüge und Militärsonderzüge fahren ohne Halt
-        durch Falkenried. Sonderzüge kommen außerplanmäßig und werden 15
-        Betriebsminuten vorher angekündigt. Naht ein Schnellzug oder Sonderzug,
-        fährt der Güterzug in ein freies Gleis der Gleisharfe und wartet dort,
-        bis er überholt wurde.
+        Der D hält morgens und abends an Gleis 1; S, Durchgangsgüterzüge und
+        Militärsonderzüge fahren ohne Halt durch Falkenried. Sonderzüge kommen
+        außerplanmäßig und werden 15 Betriebsminuten vorher angekündigt. Naht
+        ein Schnellzug oder Sonderzug, fährt der Güterzug in ein freies Gleis
+        der Gleisharfe und wartet dort, bis er überholt wurde.
       </p>
-      <ThroughService state={state} service="express" command={command} />
-      <ThroughService state={state} service="goods" command={command} />
-      <ThroughService state={state} service="special" command={command} />
+      <ThroughServices state={state} command={command} />
       <p className="subtle">
         Durchfahrten brauchen Fahrt zeigende Einfahr-, Ausfahr- und
         Blocksignale. Im manuellen Stellwerk stellst du die Fahrstraßen. Steht

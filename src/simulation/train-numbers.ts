@@ -14,6 +14,7 @@ function rollDay(s: GameState) {
       passenger: 0,
       freight: 0,
       express: 0,
+      rapid: 0,
       goods: 0,
       special: 0,
     };

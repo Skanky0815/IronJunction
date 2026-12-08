@@ -20,24 +20,21 @@ import { finishedLocomotive } from '../../src/simulation/finished-vehicles';
 import { p8ServicePoints } from '../../src/shared/p8-geometry';
 
 describe('P8 im Spiel', () => {
-  it('ist kaufbar und zieht einen Verband ausschließlich fertig modellierter D-Zugwagen', () => {
+  it('ist kaufbar und zieht einen D aus fertig modellierten Abteilwagen', () => {
     const s = p8GameSetup(),
       c = s.consists.find((c) => c.id === s.express!.consistId)!;
     const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
     expect(vehicles[0].model).toBe('Preußische P 8');
-    expect(vehicles).toHaveLength(8);
+    expect(vehicles).toHaveLength(7);
     expect(vehicles.slice(1).map((v) => v.model.split(' · ')[0])).toEqual([
-      'Pw4ü',
-      'C4ü',
-      'BC4ü',
-      'AB4ü',
-      'BC4ü',
-      'C4ü',
+      'Pw4',
+      'CC',
+      'ABC4',
+      'CC',
+      'CC',
       'PwPost',
     ]);
-    expect(vehicles[3].facing).toBe(1);
     expect(vehicles[4].facing).toBe(-1);
-    expect(vehicles[5].facing).toBe(-1);
     expect(vehicles[1].facing).toBe(-1);
     expect(finishedLocomotive(locomotiveClass(vehicles[0].model)!)).toBe(true);
     expect(locomotiveAllowed(vehicles[0], 'D')).toBe(true);

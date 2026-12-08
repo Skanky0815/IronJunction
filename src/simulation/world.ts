@@ -119,6 +119,7 @@ function initialTrainNumbers() {
     passenger: 0,
     freight: 0,
     express: 0,
+    rapid: 0,
     goods: 0,
     special: 0,
   };
@@ -139,7 +140,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 71,
+    version: 72,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

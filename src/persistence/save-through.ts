@@ -30,7 +30,11 @@ const throughTemplate = {
   cooldown: 0,
   waitReason: '',
   brakemen: [''],
+  departAt: 0,
 };
+
+const PASSENGER_SERVICES: ThroughServiceId[] = ['express', 'rapid'];
+const HALT_PHASES = ['arriving', 'boarding', 'departing'];
 
 const sidingPhases = ['entering', 'overtaking', 'leaving'];
 
@@ -48,7 +52,8 @@ function invalidTiming(t: ThroughTraffic) {
   return (
     !Number.isInteger(t.interval) ||
     t.interval < 600 ||
-    t.interval > 7200 ||
+    t.interval > 43200 ||
+    !(t.departAt >= 0) ||
     t.nextDue < 0 ||
     t.availableAt < 0 ||
     t.cooldown < 0 ||
@@ -58,7 +63,7 @@ function invalidTiming(t: ThroughTraffic) {
 
 function invalidAwait(t: ThroughTraffic) {
   if (t.siding === null) return t.awaitService !== null || t.awaitVisit !== 0;
-  return !['express', 'special'].includes(t.awaitService as string);
+  return !['express', 'rapid', 'special'].includes(t.awaitService as string);
 }
 
 function invalidSiding(service: ThroughServiceId, t: ThroughTraffic) {
@@ -80,7 +85,8 @@ function invalidTrain(
 ) {
   return (
     !c ||
-    (service !== 'express' && invalidPackWagon(s, c)) ||
+    (!PASSENGER_SERVICES.includes(service) && invalidPackWagon(s, c)) ||
+    (service !== 'express' && HALT_PHASES.includes(t.phase)) ||
     t.consistId !== THROUGH_CONSISTS[service] ||
     !locomotiveAllowed(
       s.vehicles[t.locomotiveId],
@@ -98,7 +104,7 @@ function invalidBrakemen(
   t: ThroughTraffic,
   c: Consist,
 ) {
-  if (service === 'express') return t.brakemen.length > 0;
+  if (PASSENGER_SERVICES.includes(service)) return t.brakemen.length > 0;
   return (
     new Set(t.brakemen).size !== t.brakemen.length ||
     t.brakemen.some(
