@@ -9,7 +9,7 @@ export type ModelSink = {
 export type ShadowReceiver = { position: Float32Array; index: Uint32Array };
 
 const sinks = new WeakMap<Renderer, ModelSink>();
-let captures = 0,
+let owner: object | null = null,
   target: ShadowReceiver[] = [];
 
 export class ModelMesh extends Mesh<Geometry, Shader> {
@@ -24,16 +24,19 @@ export class ModelMesh extends Mesh<Geometry, Shader> {
   }
 }
 
-export const capturesModels = () => captures > 0;
+export const capturesModels = () => owner !== null;
 
 export function beginModelCapture(receivers: ShadowReceiver[]) {
-  captures++;
+  const token = {};
+  owner = token;
   target = receivers;
-  let open = true;
   return () => {
-    if (open) captures--;
-    open = false;
+    if (owner === token) owner = null;
   };
+}
+
+export function stopModelCapture() {
+  owner = null;
 }
 
 export function attachModelSink(renderer: Renderer, sink: ModelSink) {
@@ -44,5 +47,5 @@ export function attachModelSink(renderer: Renderer, sink: ModelSink) {
 }
 
 export function addShadowReceiver(receiver: ShadowReceiver) {
-  if (captures) target.push(receiver);
+  if (owner) target.push(receiver);
 }

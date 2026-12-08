@@ -1,7 +1,7 @@
 import { timed } from '../build-profile';
 import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
-import { beginModelCapture } from './model-engine';
+import { beginModelCapture, stopModelCapture } from './model-engine';
 import { shadowsEnabled } from './shadow-option';
 
 type ThreeWorld = typeof import('./three-world');
@@ -34,7 +34,10 @@ function mount(ctx: WorldContext) {
 export function startThreeModels(ctx: WorldContext) {
   const world = mount(ctx);
   ctx.element.dataset.engine = world ? 'three' : 'pixi';
-  if (!world) return NONE;
+  if (!world) {
+    stopModelCapture();
+    return NONE;
+  }
   const endCapture = beginModelCapture(world.receivers);
   return {
     attach: world.attach,
