@@ -1,7 +1,8 @@
 import { HEIGHT_SLANT } from '../modular/assembly';
 import { CARD_DEPTH_SHARE, CARD_HEIGHT_SHARE } from '../vegetation-orientation';
 import { CANOPY_STRIDE } from '../vegetation-shadows';
-import type { Vec3 } from './shadow-fit';
+import type { ShadowFit, Vec3 } from './shadow-fit';
+import { shadowBox } from './three-cull';
 import type { ShadowBox } from './three-cull';
 
 export const CARD_STRIDE = 3;
@@ -51,18 +52,30 @@ export function sunCardPoint(
 export const cardReach = (bounds: CardBounds) =>
   Math.max(Math.abs(bounds.x), Math.abs(bounds.x + bounds.width));
 
-function inBox(box: ShadowBox, x: number, y: number, z: number, r: number) {
+export type TreeBox = ShadowBox & { center: Vec3; cot: number };
+
+export function treeBox(fit: ShadowFit): TreeBox {
+  const { x, y, z } = fit.direction;
+  return { ...shadowBox(fit), center: fit.center, cot: Math.hypot(x, y) / z };
+}
+
+function inBox(box: TreeBox, x: number, y: number, z: number, r: number) {
   const reach = box.half + r,
     u = x * box.x.x + y * box.x.y + z * box.x.z - box.u,
-    v = x * box.y.x + y * box.y.y + z * box.y.z - box.v;
-  return Math.abs(u) <= reach && Math.abs(v) <= reach;
+    v = x * box.y.x + y * box.y.y + z * box.y.z - box.v,
+    away = Math.hypot(x - box.center.x, y - box.center.y);
+  return (
+    Math.abs(u) <= reach &&
+    Math.abs(v) <= reach &&
+    away <= reach + (z + r) * box.cot
+  );
 }
 
 export function selectCards(
   sites: Float32Array,
   bounds: CardBounds,
   rise: number,
-  box: ShadowBox,
+  box: TreeBox,
   out: Float32Array,
 ) {
   const reach = cardReach(bounds),
@@ -115,7 +128,7 @@ export function canopyCells(sites: Float32Array, size = CANOPY_CELL) {
 
 export function selectCanopy(
   cells: CanopyCell[],
-  box: ShadowBox,
+  box: TreeBox,
   out: Float32Array,
 ) {
   let used = 0;

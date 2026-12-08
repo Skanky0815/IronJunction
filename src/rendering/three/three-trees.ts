@@ -17,8 +17,6 @@ import type { TextureSource } from 'pixi.js';
 import { CANOPY_STRIDE } from '../vegetation-shadows';
 import type { SceneryShadows, TreeCard } from './model-engine';
 import type { ShadowFit } from './shadow-fit';
-import { shadowBox } from './three-cull';
-import type { ShadowBox } from './three-cull';
 import type { SharedUniforms } from './three-materials';
 import {
   CANOPY,
@@ -28,8 +26,9 @@ import {
   selectCanopy,
   selectCards,
   sunCard,
+  treeBox,
 } from './tree-cards';
-import type { CanopyCell, CardBounds } from './tree-cards';
+import type { CanopyCell, CardBounds, TreeBox } from './tree-cards';
 import {
   CANOPY_FRAGMENT,
   CANOPY_VERTEX,
@@ -204,7 +203,7 @@ function aimLight(light: Light, fit: ShadowFit, view: ArrayLike<number>) {
 function selectAll(
   groups: Group[],
   canopies: Canopy[],
-  box: ShadowBox,
+  box: TreeBox,
   rise: number,
 ) {
   for (const group of groups) {
@@ -256,7 +255,7 @@ function aim(
   if (adopt(grove)) grove.aimed = '';
   if (key === grove.aimed) return;
   grove.aimed = key;
-  selectAll(groups, canopies, shadowBox(fit), rise);
+  selectAll(groups, canopies, treeBox(fit), rise);
   shown.length = 1;
   for (const group of groups) if (group.count) shown.push(group.mesh);
 }

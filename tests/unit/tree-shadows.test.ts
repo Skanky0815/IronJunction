@@ -13,7 +13,6 @@ import {
 } from '../../src/rendering/three/shadow-cache';
 import { fitCameraShadow } from '../../src/rendering/three/shadow-fit';
 import type { Vec3 } from '../../src/rendering/three/shadow-fit';
-import { shadowBox } from '../../src/rendering/three/three-cull';
 import { sharedUniforms } from '../../src/rendering/three/three-materials';
 import { createTrees } from '../../src/rendering/three/three-trees';
 import {
@@ -25,6 +24,7 @@ import {
   selectCards,
   sunCard,
   sunCardPoint,
+  treeBox,
 } from '../../src/rendering/three/tree-cards';
 import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
 import { expandForests } from '../../src/rendering/vegetation-forest';
@@ -203,7 +203,7 @@ describe('trees inside the shadow box', () => {
       sites,
       BOUNDS,
       sunCard(fit.direction).rise,
-      shadowBox(fit),
+      treeBox(fit),
       out,
     );
   };
@@ -217,7 +217,7 @@ describe('trees inside the shadow box', () => {
   it('copies position and size of each selected tree unchanged', () => {
     const fit = fitAt(640, 290),
       out = new Float32Array(sites.length),
-      count = selectCards(sites, BOUNDS, 1.5, shadowBox(fit), out);
+      count = selectCards(sites, BOUNDS, 1.5, treeBox(fit), out);
     for (let i = 0; i < count; i++) {
       const at = settlement.findIndex(
         (tree) =>
@@ -229,11 +229,34 @@ describe('trees inside the shadow box', () => {
     }
   });
 
+  it('drops trees toward the sun whose shadow cannot reach the view', () => {
+    const fit = fitAt(640, 290, 8),
+      { x, y } = fit.direction,
+      flat = Math.hypot(x, y),
+      at = (distance: number) =>
+        new Float32Array([
+          fit.center.x + (x / flat) * distance,
+          fit.center.y + (y / flat) * distance,
+          1,
+        ]),
+      picked = (distance: number) =>
+        selectCards(
+          at(distance),
+          BOUNDS,
+          sunCard(fit.direction).rise,
+          treeBox(fit),
+          new Float32Array(3),
+        );
+    expect(picked(fit.half + 20)).toBe(1);
+    expect(picked(fit.half + 400)).toBe(0);
+    expect(picked(-fit.half - 400)).toBe(0);
+  });
+
   it('selects canopy by cells and only those near the box', () => {
     const data = canopySites(planned),
       cells = canopyCells(data),
       out = new Float32Array(data.length),
-      near = selectCanopy(cells, shadowBox(fitAt(200, 560, 12, 6)), out),
+      near = selectCanopy(cells, treeBox(fitAt(200, 560, 12, 6)), out),
       total = data.length / CANOPY_STRIDE;
     expect(cells.reduce((sum, cell) => sum + cell.sites.length, 0)).toBe(
       data.length,
