@@ -60,6 +60,13 @@
   color: var(--green-800);
   border-radius: 50%;
 }
+.landing-radio-message .radio-avatar.portrait {
+  width: 48px;
+  height: 64px;
+  padding: 0;
+  border-radius: 3px;
+  object-fit: cover;
+}
 .landing-radio-message .radio-avatar.dispatcher {
   background: var(--blue-100);
   color: var(--blue-700);

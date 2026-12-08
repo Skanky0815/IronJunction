@@ -2,22 +2,31 @@ import { ArrowRight, Radio, TrendingUp } from 'lucide-react';
 import { RadioAvatar } from '../radio/RadioAvatar';
 import { SawmillPicture } from './SawmillPicture';
 import type { AvatarKind } from '../radio/radio-view';
+import type { CharacterId } from '../../shared/characters';
 
-const MESSAGES: { kind: AvatarKind; from: string; text: string }[] = [
+const MESSAGES: {
+  kind: AvatarKind;
+  speaker: CharacterId;
+  from: string;
+  text: string;
+}[] = [
   {
     kind: 'dispatcher',
-    from: 'Fdl Lindenau',
-    text: 'Ich schicke Üg 6705 in deine Richtung, Ankunft gegen 08:31.',
+    speaker: 'friedrich-lehmann',
+    from: 'Friedrich Lehmann · Fdl Lindenau',
+    text: 'Hier Lindenau. Ick schick dir Üg 6705 rüber, Ankunft gegen 08:31.',
   },
   {
     kind: 'driver',
-    from: 'Lokführer · Ng 6702',
-    text: 'Stehe vor Signal A, Ziel bleibt vorgemerkt.',
+    speaker: 'otto-krueger',
+    from: 'Otto Krüger · Lok T 3 · 6101',
+    text: 'Steh vor Signal A. Dit Ziel hab ick mir jemerkt.',
   },
   {
     kind: 'industry',
-    from: 'Sägewerk',
-    text: '3 Wagen entladen, sind leer und frei.',
+    speaker: 'willi-boettcher',
+    from: 'Willi Böttcher · Sägewerk',
+    text: '3 Wagen sind leer und frei. Könn wieder weg.',
   },
 ];
 
@@ -32,7 +41,7 @@ function RadioExamples() {
       </p>
       {MESSAGES.map((message) => (
         <article key={message.from} className="landing-radio-message">
-          <RadioAvatar kind={message.kind} />
+          <RadioAvatar kind={message.kind} speaker={message.speaker} />
           <div>
             <h3>{message.from}</h3>
             <p>„{message.text}“</p>

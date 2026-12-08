@@ -140,3 +140,26 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
     expect(screen.getByRole('heading', { name })).toBeTruthy();
   expect(screen.queryByRole('combobox')).toBeNull();
 });
+
+it('introduces every Falkenried person with portrait, name, role and a quote as text', () => {
+  render(<LandingPage />);
+  const section = screen.getByRole('region', {
+    name: 'Die Gesichter aus Falkenried.',
+  });
+  const cards = within(section).getAllByRole('article');
+  expect(cards).toHaveLength(8);
+  for (const [name, quote] of [
+    ['Otto Krüger', 'Ick hol erst die beiden Leeren.'],
+    ['Willi Böttcher', 'Erst muss hier was raus.'],
+    ['Emil Kroll', 'Ein Wagen unter den Auslauf.'],
+    ['Paul Ebert', 'Zwei Kisten für den Müller.'],
+    ['Männe Schulze', 'Kohle nehm ick gern.'],
+    ['Friedrich Lehmann', 'Hier Lindenau.'],
+    ['Gustav Martens', 'Westhafen.'],
+    ['Albrecht von Hagen', 'Der Begleitwagen hat seinen Platz.'],
+  ]) {
+    const card = cards.find((c) => c.textContent?.includes(name))!;
+    expect(card.textContent).toContain(quote);
+    expect(within(card).getByRole('img').getAttribute('alt')).toBeTruthy();
+  }
+});

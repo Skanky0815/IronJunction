@@ -6,6 +6,7 @@ import { Signals } from './Signals';
 import { Scenes } from './Scenes';
 import { Fleet } from './Fleet';
 import { RadioFeature, EconomyFeature } from './Operations';
+import { People } from './People';
 
 import { PlayLink, REPOSITORY } from './links';
 
@@ -93,6 +94,7 @@ export function LandingPage() {
         <Signals />
         <RadioFeature />
         <EconomyFeature />
+        <People />
         <Fleet />
         <Scenes />
         <Invitation />
