@@ -8,6 +8,7 @@ import {
 } from '../../src/rendering/hrmz-track-pair';
 import { wagonCurve } from '../helpers/wagon-levels';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
+import { LOG_BARK } from '../../src/rendering/round-log';
 it.each([false, true])(
   'keeps the outer couplers, buffers and crew anchors on the %s cab unit',
   (cab) => {
@@ -57,7 +58,9 @@ it('keeps both wheelsets on each rigid frame and the shared load axis valid thro
 });
 it('increases one common stack with its actual loading fraction', () => {
   const count = (fraction: number) =>
-    hrmzLongLogs(0, fraction)[0].shapes.filter((s) => s.kind === 'tube').length;
+    hrmzLongLogs(0, fraction)[0].shapes.filter(
+      (s) => s.kind === 'tube' && s.color === LOG_BARK,
+    ).length;
   expect([0, 0.25, 0.5, 1].map(count)).toEqual([0, 3, 6, 12]);
 });
 

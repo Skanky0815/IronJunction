@@ -5,6 +5,7 @@ import type { LoadBed } from '../../src/rendering/cargo-bed';
 import { bulkCargo, stackedLogs } from '../../src/rendering/cargo-loads';
 import type { FlatDeck } from '../../src/rendering/cargo-deck';
 import { deckBoards, deckLogs } from '../../src/rendering/cargo-deck';
+import { LOG_BARK } from '../../src/rendering/round-log';
 
 const part = (id: string, shapes: Part['shapes']): Part => ({
   id: `test:${id}`,
@@ -58,7 +59,11 @@ describe('Ladung nach Ladungsart', () => {
     const empty = points(bulkCargo(LONG_BED, 'coal', 0, part));
     expect(Math.max(...empty.map((p) => p.z))).toBeCloseTo(LONG_BED.floor, 9);
     expect(stackedLogs(LONG_BED, 0, part)[0].shapes).toHaveLength(0);
-    expect(stackedLogs(LONG_BED, 1, part)[0].shapes).toHaveLength(12);
+    expect(
+      stackedLogs(LONG_BED, 1, part)[0].shapes.filter(
+        (s) => s.kind === 'tube' && s.color === LOG_BARK,
+      ),
+    ).toHaveLength(11);
   });
 
   it('legt Holz auf einen Flachwagen innerhalb seiner Ladefläche', () => {
