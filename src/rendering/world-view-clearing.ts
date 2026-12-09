@@ -39,13 +39,30 @@ function screenOf(ctx: WorldContext) {
   };
 }
 
-function centre(ctx: WorldContext, camera: Camera, s: GameState) {
+function centres(ctx: WorldContext, camera: Camera, s: GameState) {
+  const { width, height } = screenOf(ctx);
+  const middle = { x: width / 2, y: height / 2 };
   const id = camera.follow.id;
   const pose = id ? vehiclePoses(s).find((p) => p.id === id) : undefined;
-  if (pose && !pose.offstage)
-    return stageToWorld().applyInverse({ x: pose.x, y: pose.y });
-  const { width, height } = screenOf(ctx);
-  return { x: width / 2, y: height / 2 };
+  if (!pose || pose.offstage) return [middle];
+  return [middle, stageToWorld().applyInverse({ x: pose.x, y: pose.y })];
+}
+
+function clearingArea(ctx: WorldContext, camera: Camera, s: GameState) {
+  const screen = screenOf(ctx);
+  const [first, ...rest] = centres(ctx, camera, s).map((p) =>
+    clearingTarget(p, camera.view.scale, screen),
+  );
+  return rest.reduce(
+    (a, b) => ({
+      left: Math.min(a.left, b.left),
+      top: Math.min(a.top, b.top),
+      right: Math.max(a.right, b.right),
+      bottom: Math.max(a.bottom, b.bottom),
+      strength: a.strength,
+    }),
+    first,
+  );
 }
 
 function nearSites(ctx: WorldContext, target: ClearingTarget) {
@@ -85,11 +102,7 @@ function fadedCount(ctx: WorldContext, target: ClearingTarget) {
 export function createClearing(ctx: WorldContext, camera: Camera) {
   return (s: GameState) => {
     const screen = screenOf(ctx);
-    const target = clearingTarget(
-      centre(ctx, camera, s),
-      camera.view.scale,
-      screen,
-    );
+    const target = clearingArea(ctx, camera, s);
     if (!setVegetationClearing(target, screen)) return false;
     const data = ctx.element.dataset;
     data.vegetationClearing = target.strength.toFixed(2);

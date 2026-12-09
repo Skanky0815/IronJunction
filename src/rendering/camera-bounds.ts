@@ -6,7 +6,7 @@ import type { SceneBounds } from './camera-scene';
 
 export const PORTAL_MARGIN = 30;
 const SITE_MARGIN = 120;
-export const MAX_SCALE = 48;
+export const MAX_SCALE = 96;
 export const OVERVIEW_WIDTH = 500;
 
 export type CameraBounds = SceneBounds;

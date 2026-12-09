@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { T3, dispatch, openTestLevel, selectVehicle } from './helpers';
+import {
+  T3,
+  dispatch,
+  mapXY,
+  openTestLevel,
+  selectVehicle,
+  steadyCamera,
+} from './helpers';
+import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
+import { testgleisState } from '../../src/test-levels/levels/testgleis';
 import { level as testgleis } from '../../src/test-levels/levels/testgleis';
 import { level as kuppeln } from '../../src/test-levels/levels/testgleis-kuppeln';
 
@@ -93,4 +102,36 @@ test('deselecting or choosing an interlocking ends following, N does not restart
     .getByRole('button', { name: 'Tw Testgleis West', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-follow', '');
+});
+
+test('the followed locomotive stays centred low in the map while turning and zooming', async ({
+  page,
+}) => {
+  await openTestLevel(page, testgleis.id);
+  const map = page.getByTestId('world-map');
+  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  const pose = renderVehiclePoses(testgleisState()).find(
+    (p) => p.id === 'lok-01',
+  )!;
+  const where = async () => {
+    await steadyCamera(page);
+    const box = (await map.boundingBox())!;
+    const [x, y] = await mapXY(page, pose.x, pose.y);
+    return { x: (x - box.x) / box.width, y: (y - box.y) / box.height };
+  };
+  for (const act of [
+    async () => {},
+    () => page.keyboard.press('e'),
+    () => page.getByRole('button', { name: 'Vergrößern', exact: true }).click(),
+    () => page.setViewportSize({ width: 1100, height: 760 }),
+  ]) {
+    await act();
+    await expect
+      .poll(async () => {
+        const p = await where();
+        return Math.abs(p.x - 0.5) < 0.03 && Math.abs(p.y - 2 / 3) < 0.03;
+      })
+      .toBe(true);
+  }
 });

@@ -1,3 +1,4 @@
+import { FOLLOW_ANCHOR } from './camera-follow';
 import type { Point } from '../shared/types';
 import { interlockingNameplatePoint } from './interlocking-building-placement';
 import { updateVegetationVisibility } from './vegetation-visibility';
@@ -37,6 +38,8 @@ export type Camera = {
   focus: (point: Point, scale?: number) => void;
   pan: (dx: number, dy: number) => void;
   rotate: (step: number) => void;
+  spin: (angle: number) => void;
+  settle: () => void;
   tilt: (step: number) => void;
 };
 
@@ -107,18 +110,28 @@ function initialView(): Required<CameraView> {
   };
 }
 
+function zoomPoint(
+  element: HTMLElement,
+  following: boolean,
+  x = element.clientWidth / 2,
+  y = element.clientHeight / 2,
+) {
+  if (!following) return { x, y };
+  return {
+    x: element.clientWidth * FOLLOW_ANCHOR.x,
+    y: element.clientHeight * FOLLOW_ANCHOR.y,
+  };
+}
+
 export function createCamera(ctx: WorldContext): Camera {
   const { element } = ctx;
   const view = initialView();
   const follow = createFollow(ctx);
   const apply = () => applyCamera(ctx, view);
-  const zoom = (
-    factor: number,
-    x = element.clientWidth / 2,
-    y = element.clientHeight / 2,
-  ) => {
+  const zoom = (factor: number, x?: number, y?: number) => {
     const min = elementMinimumScale(ctx.network, element, view.squash);
-    zoomAt(view, factor, { x, y: y / view.squash, min });
+    const at = zoomPoint(element, follow.id !== null, x, y);
+    zoomAt(view, factor, { x: at.x, y: at.y / view.squash, min });
     apply();
   };
   const camera: Camera = {
@@ -128,6 +141,8 @@ export function createCamera(ctx: WorldContext): Camera {
     zoom,
     ...manualMoves(ctx, view, { follow, apply }),
     rotate: (step) => turn.rotate(step),
+    spin: (angle) => turn.spin(angle),
+    settle: () => turn.settle(),
     tilt: (step) => turn.tilt(step),
   };
   const turn = createRotation(ctx, camera);

@@ -83,6 +83,12 @@ async function mountInitializedWorld(
   });
 }
 
+function mapControls(camera: ReturnType<typeof createCamera>) {
+  const { zoom, fit, focus, pan, rotate, spin, settle, tilt } = camera;
+  const follow = (id: string | null) => camera.follow.set(id);
+  return { zoom, fit, focus, pan, follow, rotate, spin, settle, tilt };
+}
+
 function startWorld(ctx: WorldContext) {
   const { app, element, props } = ctx;
   if (!rememberedCamera().view) setViewAngle(DEFAULT_CAMERA_ROTATION);
@@ -94,9 +100,7 @@ function startWorld(ctx: WorldContext) {
   });
   const camera = createCamera(ctx);
   three.attach(camera);
-  const { zoom, fit, focus, pan, rotate, tilt } = camera;
-  const follow = (id: string | null) => camera.follow.set(id);
-  const controls = { zoom, fit, focus, pan, follow, rotate, tilt };
+  const controls = mapControls(camera);
   props.current.controls.current = controls;
   const observer = watchResize(element, camera, () => app.resize());
   camera.follow.set(rememberedCamera().follow);

@@ -1,4 +1,5 @@
-import { centerOn, toWorld } from './camera-transform';
+import { centerOn, SCREEN_CENTER, toWorld } from './camera-transform';
+import { FOLLOW_ANCHOR } from './camera-follow';
 import { groundSquash, setViewAngle } from './modular/assembly';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import type { Camera } from './world-view-camera';
@@ -7,7 +8,7 @@ import type { CameraView, WorldContext } from './world-view-types';
 export const ROTATION_STEP = Math.PI / 4;
 export const DEFAULT_CAMERA_ROTATION = Math.PI / 4;
 export const TILT_STEP = Math.PI / 36;
-const MIN_ELEVATION = Math.PI / 9,
+const MIN_ELEVATION = Math.PI / 15,
   MAX_ELEVATION = Math.PI / 2;
 export const clampElevation = (e: number) =>
   Math.min(MAX_ELEVATION, Math.max(MIN_ELEVATION, e));
@@ -19,14 +20,20 @@ const memory: { view: CameraView | null; follow: string | null } = {
 export const rememberedCamera = () => memory;
 const normalized = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-function pivot(ctx: WorldContext, camera: Camera) {
+function followed(ctx: WorldContext, camera: Camera) {
   const id = camera.follow.id,
     pose = id && vehiclePoses(ctx.props.current.state).find((p) => p.id === id);
-  if (pose && !pose.offstage) return pose;
-  return toWorld(camera.view, {
-    x: ctx.element.clientWidth / 2,
-    y: ctx.element.clientHeight / 2,
-  });
+  return pose && !pose.offstage ? pose : null;
+}
+
+function pivot(ctx: WorldContext, camera: Camera) {
+  return (
+    followed(ctx, camera) ??
+    toWorld(camera.view, {
+      x: ctx.element.clientWidth / 2,
+      y: ctx.element.clientHeight / 2,
+    })
+  );
 }
 
 export function turnView(
@@ -39,7 +46,11 @@ export function turnView(
   camera.view.rotation = angle;
   camera.view.elevation = clampElevation(elevation);
   camera.view.squash = groundSquash(camera.view.elevation);
-  Object.assign(camera.view, centerOn(camera.view, center, ctx.element));
+  const anchor = followed(ctx, camera) ? FOLLOW_ANCHOR : SCREEN_CENTER;
+  Object.assign(
+    camera.view,
+    centerOn(camera.view, center, ctx.element, anchor),
+  );
   camera.apply();
 }
 
@@ -88,6 +99,13 @@ export function createRotation(ctx: WorldContext, camera: Camera) {
     animate(ctx, camera, target(camera.view), () => (busy = false));
   };
   return {
+    spin: (angle: number) => {
+      if (busy) return;
+      turnView(ctx, camera, camera.view.rotation + angle);
+    },
+    settle: () => {
+      if (!busy) commitRotation(ctx, camera);
+    },
     rotate: (step: number) =>
       move(({ rotation, elevation }) => ({
         rotation:

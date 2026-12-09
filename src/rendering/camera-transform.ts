@@ -30,11 +30,19 @@ export function eventToWorld(
   return toWorld(view, { x: e.clientX - rect.left, y: e.clientY - rect.top });
 }
 
-export function centerOn(view: CameraView, p: Point, size: Viewport) {
+export type ScreenAnchor = { x: number; y: number };
+export const SCREEN_CENTER: ScreenAnchor = { x: 0.5, y: 0.5 };
+
+export function centerOn(
+  view: CameraView,
+  p: Point,
+  size: Viewport,
+  anchor = SCREEN_CENTER,
+) {
   const q = toScreen({ ...view, tx: 0, ty: 0, squash: 1 }, p);
   return {
-    tx: size.clientWidth / 2 - q.x,
-    ty: size.clientHeight / 2 / (view.squash ?? 1) - q.y,
+    tx: size.clientWidth * anchor.x - q.x,
+    ty: (size.clientHeight * anchor.y) / (view.squash ?? 1) - q.y,
   };
 }
 

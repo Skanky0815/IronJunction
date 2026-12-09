@@ -3,7 +3,7 @@ const MAX_FRAME = 0.05;
 export const TAP_DISTANCE = 60;
 
 export type PanDirection = { x: number; y: number };
-type Clock = {
+export type Clock = {
   schedule: (frame: (time: number) => void) => number;
   cancel: (id: number) => void;
   now: () => number;
@@ -16,7 +16,7 @@ type State = {
   last: number;
 };
 
-const browserClock: Clock = {
+export const browserClock: Clock = {
   schedule: (frame) => requestAnimationFrame(frame),
   cancel: (id) => cancelAnimationFrame(id),
   now: () => performance.now(),

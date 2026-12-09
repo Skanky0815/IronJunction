@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { mapXY, openTestLevel, syncView } from './helpers';
+import { mapXY, openSignal, openTestLevel, syncView } from './helpers';
 import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
 import {
   signalHeadPoint,
@@ -54,7 +54,7 @@ test('both forms share the lab, turn with the travel direction and animate the b
   await expect(html).toHaveAttribute('data-asset-count', '4');
 });
 
-test('the mast form is picked at its real head anchor and shows the confirmed aspect', async ({
+test('the mast form is not selectable on the map and opens from the interlocking with the confirmed aspect', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -73,6 +73,8 @@ test('the mast form is picked at its real head anchor and shows the confirmed as
   const p = signalHeadPoint(network, signal);
   await focus(page, p);
   await page.mouse.click(...(await mapXY(page, p.x, p.y)));
+  await expect(page.locator('.inspector')).toHaveCount(0);
+  await openSignal(page, 'Sp2');
   await expect(
     page.getByRole('heading', { name: 'Gleissperrsignal Sp2', exact: true }),
   ).toBeVisible();

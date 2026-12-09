@@ -4,6 +4,7 @@ import {
   clearingFade,
   clearingTarget,
 } from '../../src/rendering/vegetation-clearing';
+import { MAX_SCALE } from '../../src/rendering/camera-bounds';
 import type { ClearingAxes } from '../../src/rendering/vegetation-clearing';
 
 const crown = { x: -2, y: -8, width: 4, height: 8 };
@@ -63,5 +64,10 @@ describe('Bäume vor dem Arbeitsbereich', () => {
     expect(
       clearingFade({ x: 50, y: 50, scale: 1 }, crown, overview, view(north)),
     ).toBe(0);
+  });
+
+  it('räumt beim stärksten Zoom das ganze Kartenbild frei', () => {
+    const near = clearingTarget({ x: 500, y: 700 }, MAX_SCALE, screen);
+    expect(near).toMatchObject({ left: 0, top: 0, right: 1000, bottom: 1000 });
   });
 });

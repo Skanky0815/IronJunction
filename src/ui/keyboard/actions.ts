@@ -23,6 +23,7 @@ export type ShortcutAction = {
   keys: string[];
   repeat?: boolean;
   hold?: PanDirection;
+  turn?: number;
   fixed?: boolean;
   run: (ctx: AppCtx) => boolean;
 };
@@ -87,17 +88,33 @@ export const ACTIONS: ShortcutAction[] = [
     run: zoom(0.8),
   },
   {
-    id: 'rotate-left',
-    label: 'Ansicht nach links drehen',
+    id: 'spin-left',
+    label: 'Ansicht flüssig nach links drehen',
     context: 'global',
-    keys: ['Q', ','],
+    keys: ['Q'],
+    turn: -1,
+    run: rotate(-1),
+  },
+  {
+    id: 'spin-right',
+    label: 'Ansicht flüssig nach rechts drehen',
+    context: 'global',
+    keys: ['E'],
+    turn: 1,
+    run: rotate(1),
+  },
+  {
+    id: 'rotate-left',
+    label: 'Ansicht 45° nach links drehen',
+    context: 'global',
+    keys: [','],
     run: rotate(-1),
   },
   {
     id: 'rotate-right',
-    label: 'Ansicht nach rechts drehen',
+    label: 'Ansicht 45° nach rechts drehen',
     context: 'global',
-    keys: ['E', '.'],
+    keys: ['.'],
     run: rotate(1),
   },
   {

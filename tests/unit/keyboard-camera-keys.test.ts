@@ -10,8 +10,8 @@ const selecting = (kind?: string) =>
 describe('Kameradrehung mit Q und E', () => {
   it('dreht mit Q und E in jeder Auswahl, auch bei geöffnetem Stellwerk', () => {
     for (const kind of [undefined, 'vehicle', 'interlocking', 'switch']) {
-      expect(resolveAction(selecting(kind), 'Q')?.id).toBe('rotate-left');
-      expect(resolveAction(selecting(kind), 'E')?.id).toBe('rotate-right');
+      expect(resolveAction(selecting(kind), 'Q')?.id).toBe('spin-left');
+      expect(resolveAction(selecting(kind), 'E')?.id).toBe('spin-right');
     }
   });
 

@@ -18,6 +18,8 @@ export type MapControls = {
   pan: (dx: number, dy: number) => void;
   follow: (vehicleId: string | null) => void;
   rotate: (step: number) => void;
+  spin: (angle: number) => void;
+  settle: () => void;
   tilt: (step: number) => void;
 };
 export type WorldViewProps = {

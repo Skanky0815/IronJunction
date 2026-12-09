@@ -1,4 +1,5 @@
 import { UniformGroup } from 'pixi.js';
+import { MAX_SCALE } from './camera-bounds';
 
 export type ClearingTarget = {
   left: number;
@@ -119,12 +120,15 @@ export function clearingTarget(
   scale: number,
   screen: Screen,
 ): ClearingTarget {
-  const { side, above, below } = CLEARING_AREA;
+  const grow = smooth(CLEARING_NEAR.to, MAX_SCALE, scale),
+    lerp = (a: number, b: number) => a + (b - a) * grow;
+  const { side, above, below } = CLEARING_AREA,
+    half = side * screen.width;
   return {
-    left: centre.x - side * screen.width,
-    right: centre.x + side * screen.width,
-    top: centre.y - above * screen.height,
-    bottom: centre.y + below * screen.height,
+    left: lerp(centre.x - half, 0),
+    right: lerp(centre.x + half, screen.width),
+    top: lerp(centre.y - above * screen.height, 0),
+    bottom: lerp(centre.y + below * screen.height, screen.height),
     strength: smooth(CLEARING_NEAR.from, CLEARING_NEAR.to, scale),
   };
 }

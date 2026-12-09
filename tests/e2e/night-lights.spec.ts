@@ -39,8 +39,8 @@ async function look(page: Page, degrees: number) {
 async function flatAndClose(page: Page, spot: Spot) {
   await expect(async () => {
     const elevation = await map(page).getAttribute('data-camera-elevation');
-    if (elevation !== '20') await page.keyboard.press('PageDown');
-    expect(elevation).toBe('20');
+    if (elevation !== '12') await page.keyboard.press('PageDown');
+    expect(elevation).toBe('12');
   }).toPass({ intervals: [400], timeout: 30000 });
   for (let i = 0; i < 30; i++) await page.keyboard.press('+');
   await steadyCamera(page);

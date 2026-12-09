@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
-import { followStep } from '../../src/rendering/camera-follow';
+import { FOLLOW_ANCHOR, followStep } from '../../src/rendering/camera-follow';
+import { centerOn } from '../../src/rendering/camera-transform';
 
 const size = { width: 800, height: 600 };
 const centre = (v: { scale: number; tx: number; ty: number }) => ({
-  x: (size.width / 2 - v.tx) / v.scale,
-  y: (size.height / 2 - v.ty) / v.scale,
+  x: (size.width * FOLLOW_ANCHOR.x - v.tx) / v.scale,
+  y: (size.height * FOLLOW_ANCHOR.y - v.ty) / v.scale,
 });
 
 it('zieht die Kamera weich zum Ziel, ohne den Zoom zu ändern', () => {
@@ -31,4 +32,21 @@ it('folgt unabhängig von der Bildrate gleich weit', () => {
   const still = { scale: 1, tx: 5, ty: 7, rotation: 0 };
   followStep(still, target, size, 0);
   expect(still).toEqual({ scale: 1, tx: 5, ty: 7, rotation: 0 });
+});
+
+it('hält das Ziel mittig und bei zwei Dritteln der Kartenhöhe', () => {
+  expect(FOLLOW_ANCHOR).toEqual({ x: 0.5, y: 2 / 3 });
+  const view = { scale: 3, tx: 0, ty: 0, rotation: 0 };
+  followStep(view, { x: 120, y: 80 }, size, Infinity);
+  expect(view.tx + 120 * 3).toBeCloseTo(400, 6);
+  expect(view.ty + 80 * 3).toBeCloseTo(400, 6);
+  const free = centerOn(
+    view,
+    { x: 120, y: 80 },
+    {
+      clientWidth: 800,
+      clientHeight: 600,
+    },
+  );
+  expect(free.ty + 80 * 3).toBeCloseTo(300, 6);
 });

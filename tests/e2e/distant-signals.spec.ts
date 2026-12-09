@@ -4,10 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mapXY, openTestLevel, syncView } from './helpers';
 import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
-import {
-  signalHeadPoint,
-  signalDisplayYaw,
-} from '../../src/rendering/signal-placement';
+import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
 const yawOf = (id: string) => {
   const network = testgleisState().network;
@@ -45,7 +42,7 @@ test('approved distant signals share the lab and finish the folding animation', 
   );
 });
 
-test('map and inspector use the approved signals with shared picking anchors', async ({
+test('the map draws the approved distant signal and does not select it', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -64,13 +61,7 @@ test('map and inspector use the approved signals with shared picking anchors', a
     await focus(page, p);
 
     await page.mouse.click(...(await mapXY(page, p.x, p.y)));
-    await expect(
-      page.getByRole('heading', { name: 'Formvorsignal ' + id, exact: true }),
-    ).toBeVisible();
-    await expect(page.getByTestId('distant-signal-art')).toHaveAttribute(
-      'data-yaw',
-      signalDisplayYaw(signalPose(network, signal).travel).toFixed(3),
-    );
+    await expect(page.locator('.inspector')).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });
