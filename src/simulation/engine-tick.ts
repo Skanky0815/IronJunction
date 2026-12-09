@@ -19,6 +19,7 @@ import { tickThrough } from './through';
 import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
 import { tickParkedCargo } from './parked-cargo';
+import { tickWaitingRadio } from './waiting-radio';
 import { freshUnloads, reportCargo, reportUnloadStart } from './cargo-radio';
 import { tickEconomy } from './economy';
 import { automaticConsist, tickFreight } from './freight';
@@ -207,6 +208,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
   tickEconomy(s, dt);
   tickShiftVoices(s, dt);
+  tickWaitingRadio(s, dt);
   tickLedger(s, dt);
   tickWorkshop(s);
   tickQuarryLoading(s, dt);

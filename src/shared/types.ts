@@ -236,6 +236,7 @@ export type Consist = {
   offstage?: string;
   pullOut?: PullOut;
   signalWait?: { signalId: string; edgeId: string; distance: number };
+  waitingFor?: string;
   movementMode: MovementMode;
   service?: {
     kind: ServiceKind;
@@ -370,7 +371,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 76;
+  version: 77;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

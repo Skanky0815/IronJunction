@@ -161,5 +161,17 @@ export function validateConsistStates(s: GameState) {
     validateJourney(s, c);
     validateSignalWait(s, c);
     validatePullOut(s, c);
+    validateWaitingFor(s, c);
   }
+}
+
+function validateWaitingFor(s: GameState, c: Consist) {
+  if (c.waitingFor === undefined) return;
+  if (
+    typeof c.waitingFor !== 'string' ||
+    !c.journey ||
+    c.waitingFor === c.id ||
+    !s.consists.some((x) => x.id === c.waitingFor)
+  )
+    throw Error('Ungültiger Wartegrund im Verband.');
 }

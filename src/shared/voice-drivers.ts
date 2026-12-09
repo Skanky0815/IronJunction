@@ -129,4 +129,18 @@ export const DRIVER_LINES: LineTable = {
         `An ${v.track} is keen Bahnsteig, planmäßiger Halt entfällt. Tut ma leid.`,
     },
   },
+  'waiting-for-train': {
+    'otto-krueger': {
+      standard: (v) =>
+        `Hier Otto auf der ${v.own}. Ich warte noch auf den ${v.train}, bis er das Gleis geräumt hat.`,
+      falkenried: (v) =>
+        `Hier Otto auf der ${v.own}. Ick warte noch auf den ${v.train}. Der muss erst raus.`,
+    },
+    '*': {
+      standard: (v) =>
+        `Hier ${v.own}. Ich warte noch auf den ${v.train}, bis er das Gleis geräumt hat.`,
+      falkenried: (v) =>
+        `Hier ${v.own}. Ick warte noch auf den ${v.train}. Der muss erst raus.`,
+    },
+  },
 };
