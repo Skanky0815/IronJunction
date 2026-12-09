@@ -9,6 +9,7 @@ import { gpuActive, gpuLift } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { personnelDrawing } from './personnel-drawing';
 import { gangParts } from './unload-gang-model';
+import { FILL_STEPS } from './unload-gang-model';
 import type { GangGoods } from './unload-gang-model';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { GOODS_SHED } from './village-goods-shed';
@@ -26,6 +27,7 @@ export type WorkerSpot = {
   ramp: boolean;
   role: 'fireman' | 'brakeman';
   goods: GangGoods;
+  fill: number;
 };
 
 export function unloadingOrders(s: GameState) {
@@ -36,6 +38,9 @@ export function unloadingOrders(s: GameState) {
       parksForCargo(o.site),
   );
 }
+
+const progress = (o: CargoOrder) =>
+  o.duration > 0 ? 1 - o.remaining / o.duration : 1;
 
 const goodsOf = (o: CargoOrder): GangGoods =>
   o.site === 'coal' ? 'coal' : o.commodity === 'Rundholz' ? 'logs' : 'crates';
@@ -63,13 +68,18 @@ export function workerSpot(
     ramp,
     role: o.site === 'coal' ? 'fireman' : 'brakeman',
     goods: goodsOf(o),
+    fill: Math.max(1, Math.ceil(progress(o) * FILL_STEPS)) / FILL_STEPS,
   };
 }
 
 function createGang(spot: WorkerSpot, id: string) {
   const angle = gpuActive() ? 0 : spot.yaw;
   return gpuLift(spot.z, () =>
-    personnelDrawing(gangParts(spot.role, spot.goods, spot.ramp), angle, id),
+    personnelDrawing(
+      gangParts(spot.role, spot.goods, spot.ramp, spot.fill),
+      angle,
+      id,
+    ),
   );
 }
 
@@ -85,7 +95,7 @@ export function drawUnloadWorkers(
     const pose = byId.get(o.vehicleId),
       spot = pose && workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
-    const key = `${spot.role}/${spot.goods}/${spot.ramp}/${spot.z.toFixed(2)}`;
+    const key = `${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.z.toFixed(2)}`;
     const worker = pool.take(o.id, key, () => createGang(spot, o.vehicleId));
     worker.position.set(spot.x, spot.y);
     if (gpuActive()) turnObject(worker, spot.yaw);
