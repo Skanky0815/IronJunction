@@ -1,6 +1,7 @@
+import { logJitter, logRadius, roundLog } from './round-log';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
-import { box, surface, tube } from './platform-primitives';
+import { box, surface } from './platform-primitives';
 import type { BulkLoad, LoadBed, PartOf } from './cargo-bed';
 import { BED_DEPTH, bulkMaterial, heapHeight, heapSurface } from './cargo-bed';
 
@@ -169,24 +170,35 @@ function fillShape(bed: LoadBed, shape: Part['shapes'][number], fill: number) {
   };
 }
 
+const LOG_SPACING = 0.52;
+const LOG_NEST = 0.4;
+
+function nestedSlots(count: number) {
+  const slots: { y: number; row: number }[] = [];
+  for (let row = 0; slots.length < count; row++) {
+    const n = row % 2 ? 3 : 4;
+    for (let k = 0; k < n && slots.length < count; k++)
+      slots.push({ y: (k - (n - 1) / 2) * LOG_SPACING, row });
+  }
+  return slots;
+}
+
 export function stackedLogs(bed: LoadBed, fill: number, part: PartOf) {
-  const count = Math.ceil(Math.max(0, Math.min(1, fill)) * 12),
+  const count = Math.ceil(Math.max(0, Math.min(1, fill)) * 11),
     end = bed.halfLength - 0.18;
   return [
     part(
       'cargo:timber',
-      Array.from({ length: count }, (_, i) => {
-        const row = Math.floor(i / 4),
-          y = -0.78 + (i % 4) * 0.52,
-          z = bed.floor + 0.24 + row * 0.43;
-        return tube(
-          point(-end, y, z),
-          point(end, y, z),
-          0.22,
-          0x746044,
-          'sawmillBeam',
-        );
-      }),
+      nestedSlots(count).flatMap(({ y, row }, i) =>
+        roundLog(
+          -end + 0.12 * (1 + logJitter(i, 1)),
+          end - 0.12 * (1 + logJitter(i, 2)),
+          y + 0.015 * logJitter(i, 3),
+          bed.floor + 0.24 + row * LOG_NEST + 0.008 * logJitter(i, 4),
+          logRadius(0.22, i),
+          0.07 * logJitter(i, 5),
+        ),
+      ),
     ),
   ];
 }

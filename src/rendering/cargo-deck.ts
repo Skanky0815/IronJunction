@@ -1,5 +1,5 @@
-import { point } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { logRadius, roundLog } from './round-log';
+import { box } from './platform-primitives';
 import type { PartOf } from './cargo-bed';
 
 export type FlatDeck = {
@@ -34,14 +34,14 @@ export function deckLogs(deck: FlatDeck, part: PartOf) {
       Array.from({ length: 5 - layer }, (_, i) => {
         const y = (i - (4 - layer) / 2) * 0.43,
           z = deck.floor + 0.23 + layer * 0.38;
-        return tube(
-          point(-deck.halfLength, y, z),
-          point(deck.halfLength - (i % 2) * 0.15, y, z),
-          0.22,
-          0x75614a,
-          'timber',
+        return roundLog(
+          -deck.halfLength + 0.02,
+          deck.halfLength - 0.02 - (i % 2) * 0.15,
+          y,
+          z,
+          logRadius(0.22, i + layer),
         );
-      }),
+      }).flat(),
     ),
   );
 }

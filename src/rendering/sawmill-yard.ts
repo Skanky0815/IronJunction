@@ -1,3 +1,4 @@
+import { roundLog } from './round-log';
 import { boardBundle, finishedBoards } from './sawmill-timber-stacks';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -97,18 +98,7 @@ export function logs(rows = 3) {
     .flat();
 }
 function log(y: number, z: number) {
-  return [
-    tube(point(-3.1, y, z), point(3.1, y, z), 0.29, 0x67543a, 'hutTimber'),
-    ...[-1, 1].map((side) =>
-      tube(
-        point(side * 3.105, y, z),
-        point(side * 3.12, y, z),
-        0.255,
-        0xc0a575,
-        'platformWood',
-      ),
-    ),
-  ];
+  return roundLog(-3.1, 3.1, y, z, 0.29);
 }
 function offcuts() {
   return Array.from({ length: 8 }, (_, i) =>
