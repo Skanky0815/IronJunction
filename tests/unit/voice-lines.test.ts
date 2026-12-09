@@ -48,16 +48,28 @@ const FACTS: [VoiceLine, string[]][] = [
   [
     {
       id: 'cargo-loaded',
-      vars: { wagons: '3 Wagen', count: '3', to: 'Lindenau' },
+      vars: {
+        wagons: '3 Wagen',
+        count: '3',
+        to: 'Lindenau',
+        goods: 'die Bretter',
+        goodsMany: '1',
+      },
     },
-    ['3 Wagen', 'Lindenau'],
+    ['3 Wagen', 'Lindenau', 'Bretter'],
   ],
   [
     {
       id: 'cargo-unloaded',
-      vars: { wagons: 'Wagen 12345', count: '1', to: '' },
+      vars: {
+        wagons: 'Wagen 12345',
+        count: '1',
+        to: '',
+        goods: 'die Stämme',
+        goodsMany: '1',
+      },
     },
-    ['Wagen 12345', 'leer und frei'],
+    ['Wagen 12345', 'Stämme', 'leer'],
   ],
   [
     {
@@ -89,5 +101,34 @@ it('lets the characters sound different in the regional variant', () => {
   expect(new Set(texts).size).toBe(3);
   expect(voiceText(line, 'willi-boettcher', 'falkenried')).not.toBe(
     voiceText(line, 'willi-boettcher', 'standard'),
+  );
+});
+
+it('names the freight that was handled in the completion call', () => {
+  const unloaded = {
+    id: 'cargo-unloaded' as const,
+    vars: {
+      wagons: '2 Wagen',
+      count: '2',
+      to: '',
+      goods: 'die Stämme',
+      goodsMany: '1',
+    },
+  };
+  expect(voiceText(unloaded, 'willi-boettcher', 'falkenried')).toBe(
+    'Wir ham die Stämme runterjeholt. 2 Wagen sind leer, kannste abholen.',
+  );
+  const coal = {
+    ...unloaded,
+    vars: {
+      ...unloaded.vars,
+      count: '1',
+      wagons: 'Wagen 7',
+      goods: 'die Kohle',
+      goodsMany: '0',
+    },
+  };
+  expect(voiceText(coal, 'maenne-schulze', 'standard')).toBe(
+    'Die Kohle ist im Bansen. Wagen 7 ist leer und kann wieder weg.',
   );
 });

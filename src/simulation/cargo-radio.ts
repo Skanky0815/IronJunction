@@ -1,8 +1,17 @@
 import type { CargoOrder, GameState } from '../shared/types';
+import type { Commodity } from '../shared/economy-types';
 import { industry, siteIndustry, siteLabel } from './industries';
 import { radio } from './radio';
 import type { VoiceLine } from '../shared/voice-lines';
 import { siteCharacter, speakerLabel } from '../shared/characters';
+
+const GOODS: Record<Commodity, [string, boolean]> = {
+  Rundholz: ['die Stämme', true],
+  Schnittholz: ['die Bretter', true],
+  Stückgut: ['die Kisten', true],
+  Schotter: ['der Schotter', false],
+  Kohle: ['die Kohle', false],
+};
 
 function sameJob(a: CargoOrder, b: CargoOrder) {
   return (
@@ -35,6 +44,8 @@ function cargoLine(s: GameState, orders: CargoOrder[]): VoiceLine {
       wagons,
       count: String(orders.length),
       to: o.operation === 'load' ? industry(o.to).name : '',
+      goods: GOODS[o.commodity][0],
+      goodsMany: GOODS[o.commodity][1] ? '1' : '0',
     },
   };
 }

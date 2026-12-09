@@ -26,6 +26,10 @@ const is = (v: Vars, d: Dialect) =>
   one(v) ? (d === 'standard' ? 'ist' : 'is') : 'sind';
 const can = (v: Vars) => (one(v) ? 'kann' : 'könn');
 const morning = (v: Vars) => Number(v.hour) < 11;
+const goods = (v: Vars, capital = true) =>
+  capital ? v.goods.charAt(0).toUpperCase() + v.goods.slice(1) : v.goods;
+const are = (v: Vars, d: Dialect = 'standard') =>
+  v.goodsMany === '1' ? 'sind' : d === 'standard' ? 'ist' : 'is';
 
 export const INDUSTRY_LINES: LineTable = {
   'shift-start': {
@@ -45,51 +49,53 @@ export const INDUSTRY_LINES: LineTable = {
   'cargo-loaded': {
     'willi-boettcher': {
       standard: (v) =>
-        `${v.wagons} beladen und bereit für ${v.to}. Hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
+        `${goods(v)} ${are(v)} drauf. ${v.wagons} ${one(v) ? 'kann' : 'können'} nach ${v.to}, hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
       falkenried: (v) =>
-        `${v.wagons} ${is(v, 'falkenried')} voll und ${can(v)} nach ${v.to}. Hol ${one(v) ? 'ihn' : 'se'} ab, wenn de Luft hast.`,
+        `${goods(v)} ${are(v)} drauf. ${v.wagons} ${can(v)} nach ${v.to}. Hol ${one(v) ? 'ihn' : 'se'} ab, wenn de Luft hast.`,
     },
     'emil-kroll': {
-      standard: (v) => `${v.wagons} beladen. Bereit für ${v.to}.`,
+      standard: (v) =>
+        `${goods(v)} ${are(v)} geladen. ${v.wagons} bereit für ${v.to}.`,
       falkenried: (v) =>
-        `${v.wagons} voll. ${one(v) ? 'Kann' : 'Könn'} nach ${v.to}.`,
+        `${goods(v)} ${are(v, 'falkenried')} drin. ${v.wagons} ${can(v)} nach ${v.to}.`,
     },
     'paul-ebert': {
-      standard: (v) => `${v.wagons} beladen, laut Frachtzettel für ${v.to}.`,
+      standard: (v) =>
+        `${goods(v)} ${are(v)} verladen, ${v.wagons} laut Frachtzettel für ${v.to}.`,
       falkenried: (v) =>
-        `${v.wagons} beladen, laut Frachtzettel für ${v.to}. Allet ordentlich vermerkt.`,
+        `${goods(v)} ${are(v)} verladen, ${v.wagons} laut Frachtzettel für ${v.to}. Allet ordentlich vermerkt.`,
     },
     '*': {
       standard: (v) =>
-        `${v.wagons} beladen, ${is(v, 'standard')} bereit für die Übergabe nach ${v.to}.`,
+        `${goods(v)} verladen: ${v.wagons} ${is(v, 'standard')} bereit für die Übergabe nach ${v.to}.`,
       falkenried: (v) =>
-        `${v.wagons} beladen, ${is(v, 'falkenried')} bereit für die Übergabe nach ${v.to}.`,
+        `${goods(v)} verladen: ${v.wagons} ${is(v, 'falkenried')} bereit für die Übergabe nach ${v.to}.`,
     },
   },
   'cargo-unloaded': {
     'willi-boettcher': {
       standard: (v) =>
-        `${v.wagons} entladen, ${is(v, 'standard')} leer und frei. ${one(v) ? 'Kann' : 'Können'} wieder weg.`,
+        `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer, hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
       falkenried: (v) =>
-        `${v.wagons} ${is(v, 'falkenried')} leer und frei. ${one(v) ? 'Kann' : 'Könn'} wieder weg.`,
+        `Wir ham ${goods(v, false)} runterjeholt. ${v.wagons} ${is(v, 'falkenried')} leer, kannste abholen.`,
     },
     'paul-ebert': {
       standard: (v) =>
-        `${v.wagons} entladen und abgezeichnet, ${is(v, 'standard')} leer und frei.`,
+        `${goods(v)} ${are(v)} runter. ${v.wagons} ${one(v) ? 'steht' : 'stehen'} leer zur Abholung bereit.`,
       falkenried: (v) =>
-        `${v.wagons} entladen und abjezeichnet, ${is(v, 'falkenried')} leer und frei.`,
+        `${goods(v)} ${are(v)} runter und abjezeichnet. ${v.wagons} ${one(v) ? 'steht' : 'stehen'} leer zur Abholung.`,
     },
     'maenne-schulze': {
       standard: (v) =>
-        `${v.wagons} entladen, ${is(v, 'standard')} leer und frei. Der Bansen dankt.`,
+        `${goods(v)} ${are(v)} im Bansen. ${v.wagons} ${is(v, 'standard')} leer und ${one(v) ? 'kann' : 'können'} wieder weg.`,
       falkenried: (v) =>
-        `${v.wagons} ${is(v, 'falkenried')} leer und frei. Der Bansen freut sich.`,
+        `${goods(v)} ${are(v, 'falkenried')} im Bansen. ${v.wagons} ${is(v, 'falkenried')} leer, ${can(v)} wieder weg.`,
     },
     '*': {
       standard: (v) =>
-        `${v.wagons} entladen, ${is(v, 'standard')} leer und frei.`,
+        `${goods(v)} entladen, ${v.wagons} ${is(v, 'standard')} leer und frei.`,
       falkenried: (v) =>
-        `${v.wagons} entladen, ${is(v, 'falkenried')} leer und frei.`,
+        `${goods(v)} entladen, ${v.wagons} ${is(v, 'falkenried')} leer und frei.`,
     },
   },
   'cargo-unloading': {
