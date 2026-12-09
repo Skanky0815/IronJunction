@@ -4,7 +4,8 @@ import { box, surface, tube } from './platform-primitives';
 import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { gableWall, longWall } from './village-goods-shed-walls';
 import type { ShedFrame } from './village-goods-shed-walls';
-import { freeRampShapes } from './village-goods-ramp';
+import { freeRampShapes, rampStockItems } from './village-goods-ramp';
+import { STOCK_STEPS, shownShare } from './stock-levels';
 
 type Shape = Part['shapes'][number];
 const BRICK = 0xa2654b;
@@ -102,13 +103,7 @@ function ramps(): Shape[] {
     ...deck(-HALF.x, G.width, HALF.y, G.trackRamp),
     ...deck(-HALF.x, G.width, road, G.roadRamp),
     ...steps,
-    ...freeRampShapes({
-      x0: HALF.x,
-      length: G.freeRamp,
-      back: -2,
-      front: HALF.y + G.trackRamp,
-      height: G.floor,
-    }),
+    ...freeRampShapes(freeRamp()),
   ];
 }
 
@@ -157,6 +152,25 @@ function signBoards(): Shape[] {
   );
 }
 
+const freeRamp = () => ({
+  x0: HALF.x,
+  length: G.freeRamp,
+  back: -2,
+  front: HALF.y + G.trackRamp,
+  height: G.floor,
+});
+
+export const GOODS_SHED_STOCK_ID = 'house:goods-shed:stock';
+
+export function goodsShedStockPart(level: number): Part {
+  return {
+    id: GOODS_SHED_STOCK_ID,
+    parent: 'house',
+    origin: point(),
+    shapes: shownShare(rampStockItems(freeRamp()), level).flat(),
+  };
+}
+
 export function goodsShedParts(): Part[] {
   return [
     { id: 'house', origin: point(), shapes: [] },
@@ -180,5 +194,6 @@ export function goodsShedParts(): Part[] {
         ...signBoards(),
       ],
     },
+    goodsShedStockPart(STOCK_STEPS),
   ];
 }

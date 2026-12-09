@@ -20,7 +20,7 @@ import { telegraphLines, telegraphParts } from './telegraph-line';
 import type { Container } from 'pixi.js';
 import { SIGN_BIAS, createLettering, wallSpec } from './lettering/lettering';
 import { villageSigns } from './village-signs';
-import { GOODS_SHED_SITE } from './village-goods-shed';
+import { GOODS_SHED_SITE, GOODS_SHED_STOCK_ID } from './village-goods-shed';
 import type { VillageSign } from './village-signs';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
@@ -39,9 +39,10 @@ export function addHouse(
     z?: number;
   },
   paths: PlacedPart,
+  keep: (p: PlacedPart) => boolean = () => true,
 ) {
   const model = createGpuModel(materials, site.z ?? 0);
-  const parts = placedWorkerHouseParts(site.variant);
+  const parts = placedWorkerHouseParts(site.variant).filter(keep);
   parts.push(paths);
   model.setFaces(assemblyFaces(parts));
   model.place(site.x, site.y, site.angle);
@@ -195,6 +196,7 @@ export function drawGoodsShed(ctx: WorldContext) {
     materials,
     { variant: 'goods-shed', ...GOODS_SHED_SITE },
     NO_PATHS,
+    (p) => p.id !== GOODS_SHED_STOCK_ID,
   );
   ctx.element.dataset.goodsShedBuilding = 'complete';
 }

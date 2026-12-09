@@ -107,20 +107,20 @@ function approach(r: RampSpan): Shape[] {
   ];
 }
 
-const CRATES: [number, number, number, number][] = [
-  [3, 0.2, 1.2, 0.9],
-  [4.4, 0.4, 0.9, 0.7],
-  [3.6, 1.6, 1, 0.8],
-  [11, -0.6, 1.4, 1],
-  [12.6, -0.4, 1, 0.8],
-  [11.7, 0.9, 0.8, 0.6],
-  [21.5, 0.6, 1.2, 0.9],
-];
+const ROWS = [-1.1, 0.4, 1.9, 3.4];
+const COLUMNS = 18;
+const SPACING = 1.6;
+const hash = (i: number) => {
+  let n = Math.imul(i + 7, 0x45d9f3b);
+  n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d);
+  return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
+};
 
-function crate(r: RampSpan, [x, y, size, h]: number[]): Shape[] {
-  const x0 = r.x0 + x - size / 2,
-    y0 = y - size / 2,
-    z = r.height;
+function crate(r: RampSpan, x: number, y: number, z: number, i: number) {
+  const size = 0.8 + hash(i) * 0.5,
+    h = 0.6 + hash(i + 3) * 0.4,
+    x0 = r.x0 + x - size / 2,
+    y0 = y - size / 2;
   return [
     box(x0, y0, z, size, size, h, 0x8a6a44, 'platformWood'),
     ...[0.12, h - 0.2].map((dz) =>
@@ -138,12 +138,23 @@ function crate(r: RampSpan, [x, y, size, h]: number[]): Shape[] {
   ];
 }
 
-function barrels(r: RampSpan): Shape[] {
+function sacks(r: RampSpan, x: number, y: number): Shape[] {
+  return [0, 0.42].map((dz, k) =>
+    box(
+      r.x0 + x - 0.55 + k * 0.1,
+      y - 0.35,
+      r.height + dz,
+      1.1,
+      0.7,
+      0.42,
+      0xb9a782,
+      'platformWood',
+    ),
+  );
+}
+
+function barrel(r: RampSpan, x: number, y: number): Shape[] {
   return [
-    [7.5, 1.4],
-    [8.2, 1.9],
-    [7.7, 2.3],
-  ].map(([x, y]) =>
     tube(
       point(r.x0 + x, y, r.height),
       point(r.x0 + x, y, r.height + 0.9),
@@ -151,7 +162,29 @@ function barrels(r: RampSpan): Shape[] {
       0x6b5038,
       'platformWood',
     ),
-  );
+  ];
+}
+
+function cell(r: RampSpan, x: number, y: number, i: number): Shape[] {
+  const kind = hash(i + 11);
+  if (kind < 0.2) return barrel(r, x, y);
+  if (kind < 0.4) return sacks(r, x, y);
+  return crate(r, x, y, r.height, i);
+}
+
+const cells = () =>
+  Array.from({ length: COLUMNS }, (_, c) => c)
+    .filter((c) => c % 6 !== 5)
+    .flatMap((c) =>
+      ROWS.map((y, k) => ({ x: 1 + c * SPACING, y, i: c * 4 + k })),
+    );
+
+export function rampStockItems(r: RampSpan): Shape[][] {
+  const ground = cells().map(({ x, y, i }) => cell(r, x, y, i)),
+    stacked = cells()
+      .filter(({ i }) => hash(i + 11) >= 0.4 && hash(i + 23) < 0.45)
+      .map(({ x, y, i }) => crate(r, x, y, r.height + 0.6, i + 101));
+  return [...ground, ...stacked];
 }
 
 export function freeRampShapes(r: RampSpan): Shape[] {
@@ -169,7 +202,5 @@ export function freeRampShapes(r: RampSpan): Shape[] {
     ...trackFace(r),
     ...roadFace(r),
     ...approach(r),
-    ...CRATES.flatMap((c) => crate(r, c)),
-    ...barrels(r),
   ];
 }

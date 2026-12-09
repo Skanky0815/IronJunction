@@ -7,6 +7,7 @@ import type { Part } from './modular/assembly';
 import { quarryCrusherParts, quarryWorkshopParts } from './quarry-buildings';
 import { quarryConveyorParts } from './quarry-conveyors';
 import { box, tube, surface } from './platform-primitives';
+import { STOCK_STEPS } from './stock-levels';
 const part = (id: string, shapes: Part['shapes'], origin = point()): Part => ({
   id: `quarry:plant:${id}`,
   parent: 'quarry',
@@ -28,13 +29,25 @@ export function quarryPlantParts(): Part[] {
         landing: point(7.3, -2.95, 9.15),
       },
     },
-    part('raw-stock', stockpile(), point(-27, -11.5)),
-    part('fine-stock', stockpile(0.65), point(-1, -9)),
+    ...gravelStockParts(STOCK_STEPS),
     part('retaining-wall', [
       box(-28, -17, 0, 8, 0.35, 1.6, 0xa16b50, 'hutBrick'),
     ]),
   ];
 }
+const HEAPS = [point(-1, -9), point(6, -9.6), point(-27, -11.5), point(5, -15)];
+const HEAP_SCALES = [
+  [],
+  [0.7],
+  [1.1, 0.7],
+  [1.4, 1.1, 1],
+  [1.5, 1.4, 1.2, 1.3],
+];
+export const GRAVEL_STOCK_PREFIX = 'quarry:plant:stock:';
+export const gravelStockParts = (level: number) =>
+  HEAP_SCALES[level].map((scale, i) =>
+    part(`stock:${i}`, stockpile(scale), HEAPS[i]),
+  );
 const shift = (p: Part, x: number, y: number): Part => ({
   ...p,
   origin: point(p.origin.x + x, p.origin.y + y, p.origin.z),

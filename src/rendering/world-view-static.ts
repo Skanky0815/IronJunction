@@ -1,3 +1,4 @@
+import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { addLightPools } from './world-view-light-pools';
 import { drawTownStreet } from './world-view-town-street';
 import { timed } from './build-profile';
@@ -88,6 +89,12 @@ function drawLevelLayout(ctx: WorldContext) {
 function drawFacilities(ctx: WorldContext) {
   if (ctx.network.edges.saw) drawWorldSawmill(ctx);
   if (hasQuarry(ctx.network)) drawWorldQuarry(ctx);
+  if (atGoodsShed(ctx.network)) drawGoodsShed(ctx);
+}
+
+function atGoodsShed(network: WorldContext['network']) {
+  const end = network.nodes.goodsShedEnd?.point;
+  return !!end && Math.abs(end.y - GOODS_SHED_TRACK.y) < 1;
 }
 
 function drawInterlockingBuildings(ctx: WorldContext) {

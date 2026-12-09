@@ -11,6 +11,7 @@ export function drawWorldQuarry(ctx: WorldContext) {
     site.angle,
     true,
     false,
+    false,
   );
   for (const layer of [rear, front, foreground]) {
     layer.position.set(site.x, site.y);

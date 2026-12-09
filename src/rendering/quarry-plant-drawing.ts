@@ -3,20 +3,23 @@ import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
-import { quarryPlantParts } from './quarry-plant-model';
+import { GRAVEL_STOCK_PREFIX, quarryPlantParts } from './quarry-plant-model';
 import { quarryConveyorParts } from './quarry-conveyors';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import type { MaterialPalette } from './coal-materials';
 import { createGroundBase } from './ground-fringe';
+const sitePart = (id: string, stock: boolean) =>
+  !highFeed(id) && (stock || !id.startsWith(GRAVEL_STOCK_PREFIX));
 export function createQuarryPlantSite(
   materials: MaterialPalette,
   angle: number,
+  stock = true,
 ) {
-  const parts = placedPlant(angle).filter((p) => !highFeed(p.id));
+  const parts = placedPlant(angle).filter((p) => sitePart(p.id, stock));
   const object = new Container();
   paint(
     object,
-    parts.filter((p) => p.id.endsWith('-stock')),
+    parts.filter((p) => p.id.startsWith(GRAVEL_STOCK_PREFIX)),
     materials,
   );
   if (Math.sin(angle) >= -1e-6) paintRawFeed(object, parts, materials);
@@ -27,7 +30,7 @@ export function createQuarryPlantSite(
         !p.id.includes(':opening:') &&
         !p.id.includes(':conveyor:') &&
         !topFinish(p.id) &&
-        !p.id.endsWith('-stock'),
+        !p.id.startsWith(GRAVEL_STOCK_PREFIX),
     ),
     materials,
   );

@@ -19,30 +19,30 @@ export function createOverheadSiloLayers(
   angle: number,
   withPlant = false,
   ground = true,
+  stock = true,
 ) {
   const parts = placedOverheadSilo(angle),
     rear = new Container(),
     front = new Container(),
     foreground = new Container();
-  const near = parts.filter(
-    (p) => p.id.includes(':supports:') && p.position.y >= 0,
-  );
-  const back = parts.filter(
-    (p) => p.id.includes(':supports:') && p.position.y < 0,
-  );
+  const supports = (near: boolean) =>
+    parts.filter(
+      (p) => p.id.includes(':supports:') && p.position.y >= 0 === near,
+    );
   if (withPlant && ground) rear.addChild(quarryPlantGround(angle));
-  if (withPlant) addPlantSite(rear, front, foreground, materials, angle);
-  paint(rear, back, materials);
+  if (withPlant)
+    addPlantSite([rear, front, foreground], materials, angle, stock);
+  paint(rear, supports(false), materials);
   paint(
     front,
     parts.filter((p) => !p.id.includes(':supports:')),
     materials,
   );
-  paint(foreground, near, materials);
-  rear.label = 'scenery:quarry:overhead:rear';
-  front.label = 'scenery:quarry:overhead:front';
-  foreground.label = 'scenery:quarry:overhead:foreground';
-  return { rear, front, foreground };
+  paint(foreground, supports(true), materials);
+  const layers = { rear, front, foreground };
+  for (const [name, layer] of Object.entries(layers))
+    layer.label = `scenery:quarry:overhead:${name}`;
+  return layers;
 }
 export function createOverheadMotion(
   frame: QuarryLoadingFrame,
@@ -136,17 +136,16 @@ function visibleHopperWalls(angle: number) {
 }
 
 function addPlantSite(
-  rear: Container,
-  front: Container,
-  foreground: Container,
+  [rear, front, foreground]: Container[],
   materials: MaterialPalette,
   angle: number,
+  stock: boolean,
 ) {
   foreground.addChild(
     createQuarryHighFeed(materials, angle),
     createQuarryRoofOverlay(materials, angle),
   );
   (Math.cos(angle) >= 0 ? rear : front).addChild(
-    createQuarryPlantSite(materials, angle),
+    createQuarryPlantSite(materials, angle, stock),
   );
 }

@@ -1,14 +1,13 @@
-import type { Commodity } from '../shared/economy-types';
 import type { GameState, Network } from '../shared/types';
-import { storeState } from '../simulation/economy-state';
-import { industry } from '../simulation/industries';
+import { shownShare, storeLevel } from './stock-levels';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { placedLogYardParts } from './sawmill-log-yard';
 import { sawmillYard } from './sawmill-yard';
 import { INDUSTRY_AREAS } from './industry-areas';
 
-export const STOCK_STEPS = 4;
+export { STOCK_STEPS, shownShare, stockLevel } from './stock-levels';
+
 const LOG_PARTS = ['logs', 'logs-cross'];
 const BOARD_PARTS = [
   'boards-short',
@@ -23,24 +22,12 @@ export const SAWMILL_STOCK_PARTS = [...LOG_PARTS, ...BOARD_PARTS].map(
 
 export type SawmillLevels = { logs: number; boards: number };
 
-export function stockLevel(amount: number, capacity: number) {
-  if (amount <= 0.01 || capacity <= 0) return 0;
-  const share = Math.min(1, amount / capacity);
-  return Math.min(STOCK_STEPS, Math.max(1, Math.round(share * STOCK_STEPS)));
-}
-
-function level(s: GameState, commodity: Commodity) {
-  const store = storeState(s, 'saw', commodity),
-    config = industry('saw').stores.find((x) => x.commodity === commodity);
-  return store && config ? stockLevel(store.amount, config.capacity) : 0;
-}
-
 export function sawmillLevels(s: GameState): SawmillLevels {
-  return { logs: level(s, 'Rundholz'), boards: level(s, 'Schnittholz') };
+  return {
+    logs: storeLevel(s, 'saw', 'Rundholz'),
+    boards: storeLevel(s, 'saw', 'Schnittholz'),
+  };
 }
-
-export const shownShare = <T>(items: T[], step: number) =>
-  items.slice(0, Math.ceil((items.length * step) / STOCK_STEPS));
 
 function millParts(ids: string[]) {
   const area = INDUSTRY_AREAS.find((a) => a.id === 'saw')!,
