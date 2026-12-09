@@ -7,6 +7,8 @@ const QUIPS: Record<string, string> = {
     'Bremsen sind keine Verzierung. Ihr Zug scheint das anders zu sehen.',
   distribution:
     'Ein Bremser macht noch keinen gebremsten Zug. Das steht so auch in der Vorschrift.',
+  pushed:
+    'Eine Übergabe zieht man. Geschoben wird im Bahnhof, nicht auf der Strecke.',
   tail: 'Ein Zugschluss ohne Bremse ist ein Schluss, den ich nicht teilen kann.',
 };
 

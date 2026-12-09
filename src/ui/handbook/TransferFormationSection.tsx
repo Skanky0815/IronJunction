@@ -10,14 +10,9 @@ export function TransferFormationSection() {
       title="Eigene Übergaben: Zugbildung und Bremser"
       onToggle={(event) => setIllustrated(event.currentTarget.open)}
     >
-      <p>
-        Unter <b>Übergabe vorbereiten</b> im Lokinspektor prüfst du den
-        tatsächlichen Lokverband. Bei Güterwagen gehört der{' '}
-        <b>Pwg unmittelbar hinter die Lok beziehungsweise den Tender</b>.
-        Beispiel: Lok → Pwg → Güterwagen. Lok → Güterwagen → Pwg ist falsch.
-        Eine Lok allein benötigt keinen Pwg und keine Wagenbremser.
-      </p>
+      <FormationPosition />
       {illustrated && <FormationExamples kind="position" />}
+      <FormationPulled />
       <FormationBrakes />
       <p>
         Besetzte Bremswagen verteilst du über den ganzen Zug: höchstens acht
@@ -64,13 +59,14 @@ function FormationDecision() {
         <b>Zug korrigieren</b> beendet die Anmeldung ohne Kosten; anschließend
         umrangieren, Bremsen besetzen oder Wagen absetzen.{' '}
         <b>Übergabe trotz Verstößen starten</b> akzeptiert die vorher angezeigte
-        Summe: Pwg-Stellung 100 M, fehlendes Bremsgewicht 150 M, Bremsverteilung
-        100 M und Zugschluss 100 M. Die Beträge sind Spielwerte. Gebucht wird
-        einmalig beim tatsächlichen Verlassen des Bahnhofs, nicht beim Anmelden.
-        Bei einer Strafbuchung meldet sich der Beamte der Bahnaufsicht mit
-        Zugnummer, Verstößen und Betrag; die Meldung findest du im Funkprotokoll
-        unter Warnungen. Abbrechen und Abmelden kosten nichts; sind die Verstöße
-        bis zur Ausfahrt behoben, entfällt die Strafe.
+        Summe: geschobene Übergabe 150 M, Pwg-Stellung 100 M, fehlendes
+        Bremsgewicht 150 M, Bremsverteilung 100 M und Zugschluss 100 M. Die
+        Beträge sind Spielwerte. Gebucht wird einmalig beim tatsächlichen
+        Verlassen des Bahnhofs, nicht beim Anmelden. Bei einer Strafbuchung
+        meldet sich der Beamte der Bahnaufsicht mit Zugnummer, Verstößen und
+        Betrag; die Meldung findest du im Funkprotokoll unter Warnungen.
+        Abbrechen und Abmelden kosten nichts; sind die Verstöße bis zur Ausfahrt
+        behoben, entfällt die Strafe.
       </p>
       <p>
         Ändern sich Reihung, Ladung, Bremserbesetzung oder
@@ -95,6 +91,30 @@ function FormationCrew() {
       Handbremsen zählen; ein Bremserhaus ohne Besetzung bringt kein
       Bremsgewicht. Eine offene Bremserbühne zählt genauso. Die Anzeige nennt je
       Fahrzeug den Beitrag sowie die erforderliche und vorhandene Summe.
+    </p>
+  );
+}
+
+function FormationPulled() {
+  return (
+    <p>
+      Zum Nachbarbahnhof fährt die Übergabe <b>gezogen</b>: In Abfahrtrichtung
+      steht die Zuglok vorn. Ob sie Schornstein oder Tender voraus fährt, ist
+      gleich. Schiebt die Lok die Wagen aus dem Bahnhof, meldet die Prüfung „Die
+      Übergabe wird geschoben“. Beim Rangieren darfst du Wagen dagegen straffrei
+      schieben, auch auf das Übergabegleis; vor der Anmeldung die Lok umsetzen.
+    </p>
+  );
+}
+
+function FormationPosition() {
+  return (
+    <p>
+      Unter <b>Übergabe vorbereiten</b> im Lokinspektor prüfst du den
+      tatsächlichen Lokverband. Bei Güterwagen gehört der{' '}
+      <b>Pwg unmittelbar hinter die Lok beziehungsweise den Tender</b>.
+      Beispiel: Lok → Pwg → Güterwagen. Lok → Güterwagen → Pwg ist falsch. Eine
+      Lok allein benötigt keinen Pwg und keine Wagenbremser.
     </p>
   );
 }

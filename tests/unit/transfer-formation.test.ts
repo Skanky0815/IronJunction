@@ -10,6 +10,7 @@ import {
 } from '../../src/simulation/transfer-formation';
 import { tailViolation } from '../../src/simulation/transfer-formation-rules';
 import { tailAxleAllowance } from '../../src/simulation/transfer-tail-rule';
+import { reverseConsist } from '../../src/simulation/engine-coupling';
 
 function formation(keys: string[]) {
   const s = createWorld();
@@ -36,7 +37,7 @@ describe('Zugbildung eigener Übergaben', () => {
     c.vehicleIds = [c.vehicleIds[0], c.vehicleIds[2], c.vehicleIds[1]];
     expect(codes(transferFormation(s, c, 'lindenau'))).not.toContain('pwg');
     const key = transferFormation(s, c, 'lindenau').key;
-    c.vehicleIds.reverse();
+    reverseConsist(s, c);
     expect(transferFormation(s, c, 'lindenau').key).toBe(key);
   });
 

@@ -2,7 +2,7 @@ import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { consistLength, locate, routeTo, transitions } from './track';
 import { limitAhead } from './stop-markers';
 import { usesShuntingOnlyTrack, type Goal } from './engine-guards';
-import { reversedCopy } from './journey-reversal';
+import { reversedCopy } from './journey-reach';
 
 const TURN_COST = 250;
 const MAX_TURNS = 3;
@@ -131,6 +131,15 @@ export function planTurn(
   goal: Goal,
   accept: TurnAccept = () => true,
 ): Goal | null {
+  return planTurns(s, c, goal, accept)?.[0] ?? null;
+}
+
+export function planTurns(
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  accept: TurnAccept = () => true,
+): Goal[] | null {
   const front = locate(s.network, c.path, c.head),
     length = consistLength(s, c);
   const found = search(s.network, front, goal, length, accept);
@@ -141,7 +150,7 @@ export function planTurn(
   if (points.some((p) => !p)) return null;
   const goals = points as Goal[];
   const direction = finalDirection(s, c, goals, goal);
-  return direction && accept(direction, goals.length) ? goals[0] : null;
+  return direction && accept(direction, goals.length) ? goals : null;
 }
 
 export type TurnOption = { goal: Goal; direction: 1 | -1; facing: 1 | -1 };

@@ -13,6 +13,7 @@ export const FORMATION_FINES = {
   braking: 150,
   distribution: 100,
   tail: 100,
+  pushed: 150,
 };
 
 export function formationVehicles(vehicles: Vehicle[]) {

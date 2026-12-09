@@ -19,6 +19,7 @@ import {
   tailViolation,
   type FormationViolation,
 } from './transfer-formation-rules';
+import { exitOrder, pushedViolation } from './transfer-pushed';
 
 export function transferBrakeRule(s: GameState, neighbourId: string) {
   const station = stationById(s.network, neighbourId);
@@ -73,17 +74,12 @@ export function transferFormation(
     .filter((id) => selected.includes(id))
     .sort();
   const brakes = freightBrakeReport(vehicles, rule, brakemen);
-  const violations = formationViolations(vehicles, brakemen, rule, brakes);
-  const key = JSON.stringify([
-    neighbourId,
-    TRANSFER_BRAKEMAN_COST,
-    rule,
-    brakemen,
-    vehicles.map((v) => [v.id, v.model, v.kind, v.weight, v.load, v.brakeCab]),
-    violations,
-  ]);
+  const violations = [
+    ...pushedViolation(exitVehicles(s, c, neighbourId)),
+    ...formationViolations(vehicles, brakemen, rule, brakes),
+  ];
   return {
-    key,
+    key: formationKey(neighbourId, rule, brakemen, vehicles, violations),
     brakemen,
     vehicles,
     brakes,
@@ -144,4 +140,25 @@ function formationCosts(brakemen: string[], violations: FormationViolation[]) {
     crewCost: transferCrewCost(brakemen),
     fine: violations.reduce((sum, v) => sum + v.fine, 0),
   };
+}
+
+function exitVehicles(s: GameState, c: Consist, neighbourId: string) {
+  return exitOrder(s, c, neighbourId)?.map((id) => s.vehicles[id]) ?? null;
+}
+
+function formationKey(
+  neighbourId: string,
+  rule: ReturnType<typeof transferBrakeRule>,
+  brakemen: string[],
+  vehicles: Vehicle[],
+  violations: FormationViolation[],
+) {
+  return JSON.stringify([
+    neighbourId,
+    TRANSFER_BRAKEMAN_COST,
+    rule,
+    brakemen,
+    vehicles.map((v) => [v.id, v.model, v.kind, v.weight, v.load, v.brakeCab]),
+    violations,
+  ]);
 }
