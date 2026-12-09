@@ -86,8 +86,9 @@ function publishOverlayFlags(ctx: WorldContext, p: WorldViewProps) {
   element.dataset.numbersVisible = String(p.showNumbers);
   element.dataset.selectionFramesVisible = String(p.showSelectionFrames);
   element.dataset.blocksVisible = String(p.showBlocks);
-  ctx.layers.zones.visible = p.showLoadingZones;
-  element.dataset.loadingZonesVisible = String(p.showLoadingZones);
+  const zones = p.showLoadingZones || p.showNumbers;
+  ctx.layers.zones.visible = zones;
+  element.dataset.loadingZonesVisible = String(zones);
   ctx.layers.trackAreas.visible = p.showTrackAreas;
   element.dataset.trackAreasVisible = String(p.showTrackAreas);
 }

@@ -22,17 +22,24 @@ const LOADING_SITES: Record<LoadingSite, string> = {
   coal: 'Entladestelle · Bw-Kohle',
 };
 
+export const LOADING_PLATE_OFFSET = 3;
+
 function loadingPlates(n: Network): EquipmentPlate[] {
   return (Object.keys(LOADING_SITES) as LoadingSite[])
     .filter((site) => n.edges[site])
     .map((site) => {
       const zone = loadingZone(n, site),
-        p = sample(n.edges[site].geometry, (zone.low + zone.high) / 2);
+        p = sample(n.edges[site].geometry, (zone.low + zone.high) / 2),
+        side = (zone.side || 0) * LOADING_PLATE_OFFSET;
       return {
         id: site,
         kind: 'loading' as const,
         text: LOADING_SITES[site],
-        anchor: { x: p.x, y: p.y, z: RAIL_LEVEL },
+        anchor: {
+          x: p.x - Math.sin(p.angle) * side,
+          y: p.y + Math.cos(p.angle) * side,
+          z: RAIL_LEVEL,
+        },
       };
     });
 }

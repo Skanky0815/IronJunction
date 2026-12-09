@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  equipmentNameplates,
+  LOADING_PLATE_OFFSET,
+} from '../../src/rendering/equipment-nameplates';
 import { createWorld } from '../../src/simulation/world';
 import { sample } from '../../src/simulation/geometry';
 import { loadingZone } from '../../src/simulation/loading-zones';
@@ -7,6 +11,7 @@ import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import {
   ZONE_EDGES,
   ZONE_MARKER_OFFSET,
+  ZONE_MARKER_SITES,
   ZONE_MARKER_SPACING,
   zoneMarkerDistances,
   zoneMarkerPlacements,
@@ -124,5 +129,21 @@ describe('shortened zones', () => {
       chute = quarrySite(network).distance;
     expect(zone.low).toBe(chute - 7);
     expect(zone.high).toBe(chute + 7);
+  });
+});
+
+describe('loading plates', () => {
+  it('stand on the service side in the middle of each zone', () => {
+    for (const plate of equipmentNameplates(network).filter(
+      (p) => p.kind === 'loading',
+    )) {
+      const site = plate.id as (typeof ZONE_MARKER_SITES)[number],
+        zone = loadingZone(network, site),
+        p = sample(network.edges[site].geometry, (zone.low + zone.high) / 2),
+        across =
+          (plate.anchor.x - p.x) * -Math.sin(p.angle) +
+          (plate.anchor.y - p.y) * Math.cos(p.angle);
+      expect(across).toBeCloseTo((zone.side || 0) * LOADING_PLATE_OFFSET, 6);
+    }
   });
 });

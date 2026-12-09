@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { mapXY, openTestLevel, ready } from './helpers';
+import {
+  closeOptions,
+  mapXY,
+  openOptions,
+  openTestLevel,
+  ready,
+} from './helpers';
 import {
   interlockingBuildingBounds,
   interlockingFocusPoint,
@@ -40,8 +46,14 @@ test('Shift exposes Bw and industry track labels with the common track name styl
 }) => {
   await page.goto('/?kulisse=aus&fahrplan=aus');
   await ready(page);
+  const map = page.getByTestId('world-map');
+  const options = await openOptions(page, 'Ansicht');
+  await options.getByRole('switch', { name: 'Ladezonen anzeigen' }).click();
+  await closeOptions(page);
+  await expect(map).toHaveAttribute('data-loading-zones-visible', 'false');
   await page.keyboard.down('Shift');
   await expect(page.locator('.track-nameplates')).toBeVisible();
+  await expect(map).toHaveAttribute('data-loading-zones-visible', 'true');
   for (const [id, text] of [
     ['bwLead', 'Bw · Zufahrt'],
     ['shed', 'Bw · Lokschuppen / Versorgung'],
@@ -63,4 +75,5 @@ test('Shift exposes Bw and industry track labels with the common track name styl
     ).toHaveText(text);
   await page.keyboard.up('Shift');
   await expect(page.locator('.track-nameplates')).toBeHidden();
+  await expect(map).toHaveAttribute('data-loading-zones-visible', 'false');
 });
