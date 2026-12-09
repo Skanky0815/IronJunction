@@ -10,10 +10,10 @@ export function pwpostBody() {
         box(
           end < 0 ? P.cabEnd : P.end - 0.08,
           -1.4,
-          P.floor,
-          0.08,
+          end < 0 ? P.floor : 1.17,
+          end < 0 ? 0.08 : 0.155,
           2.8,
-          P.eaves - P.floor,
+          P.eaves - (end < 0 ? P.floor : 1.17),
           P.paint,
           'coachPaint',
         ),

@@ -5,7 +5,15 @@ import { PWPOST as P, pwpostPart } from './pwpost-spec';
 export function pwpostCab(open = 0) {
   return [
     pwpostPart('cab-underplate', [
-      box(P.cabStart, -0.61, 1.25, P.cabEnd - P.cabStart, 1.22, 0.04, P.black),
+      box(
+        P.cabStart - 0.075,
+        -1.31,
+        1.25,
+        P.cabEnd - P.cabStart + 0.075,
+        2.62,
+        0.04,
+        P.black,
+      ),
     ]),
     pwpostPart('cab', [
       ...cabShell(),

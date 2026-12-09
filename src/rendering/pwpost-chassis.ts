@@ -22,11 +22,7 @@ export function pwpostChassis() {
     pwpostPart('underbody', [
       box(-1.3, -0.75, 0.55, 1.6, 1.5, 0.42, P.iron),
       tube(point(-0.2, -0.7, 0.63), point(1.7, -0.7, 0.63), 0.18, P.iron),
-      ...[-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) =>
-        [-1, 1].map((side) =>
-          box(x - 0.035, side * 1.4 - 0.05, 0.78, 0.07, 0.3, 0.45, P.iron),
-        ),
-      ),
+      ...stepHangers(),
     ]),
   ];
 }
@@ -52,15 +48,36 @@ function frame() {
 
 function floor() {
   return pwpostPart('floor', [
-    box(
-      P.cabEnd,
-      -1.35,
-      1.23,
-      P.end - P.cabEnd,
-      2.7,
-      0.07,
-      0x766c52,
-      'platformWood',
-    ),
+    {
+      ...box(
+        P.cabEnd,
+        -1.4,
+        1.17,
+        P.end + 0.075 - P.cabEnd,
+        2.8,
+        P.floor - 1.17,
+        0x766c52,
+        'platformWood',
+      ),
+      faceStyles: Object.fromEntries(
+        (['xMin', 'xMax', 'yMin', 'yMax'] as const).map((face) => [
+          face,
+          { color: P.paint, material: 'coachPaint' as const },
+        ]),
+      ),
+    },
   ]);
+}
+
+function stepHangers() {
+  return [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) =>
+    [-1, 1].map((side) =>
+      tube(
+        point(x, side * 1.42, 1.2),
+        point(x, side * 1.42, 0.8),
+        0.022,
+        P.iron,
+      ),
+    ),
+  );
 }
