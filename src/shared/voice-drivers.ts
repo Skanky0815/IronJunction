@@ -45,6 +45,14 @@ function setDown(v: Vars, d: Dialect) {
     : `Hier ${v.train}. ${count} Wagen${where} abjesetzt.`;
 }
 
+function parked(v: Vars, d: Dialect) {
+  const word = countWord(Number(v.count), d);
+  const count = `${word[0].toUpperCase()}${word.slice(1)}`;
+  return d === 'standard'
+    ? `${count} Wagen am ${v.site} zum ${v.action} abgestellt. Die Arbeit beginnt nach fünf Minuten.`
+    : `${count} Wagen am ${v.site} zum ${v.action} abjestellt. In fünf Minuten jeht et los.`;
+}
+
 const goal = (v: Vars) => (v.goal ? `, Ziel: ${v.goal}` : '');
 const permit = (v: Vars) =>
   `Zum Ausziehen hinter ${v.signal}: Erbitte Freigabe über ${v.marker}.`;
@@ -113,6 +121,12 @@ export const DRIVER_LINES: LineTable = {
         `Ich komme nicht weiter, Weiche ${v.switch} liegt falsch.${setTo(v, 'standard')}`,
       falkenried: (v) =>
         `Ick komm nich weiter, Weiche ${v.switch} liegt noch falsch.${setTo(v, 'falkenried')}`,
+    },
+  },
+  'wagons-parked': {
+    '*': {
+      standard: (v) => parked(v, 'standard'),
+      falkenried: (v) => parked(v, 'falkenried'),
     },
   },
   'wagons-set-down': {

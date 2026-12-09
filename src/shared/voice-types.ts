@@ -13,6 +13,7 @@ export type VoiceLineId =
   | 'missed-stop'
   | 'switch-wrong'
   | 'wagons-set-down'
+  | 'wagons-parked'
   | 'shift-start'
   | 'cargo-loaded'
   | 'cargo-unloaded'

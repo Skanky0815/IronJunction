@@ -1,5 +1,6 @@
 import { cargoStep } from './station-loading';
 import { checkShuntingCargo } from './shunting-cargo';
+import { reportParked } from './cargo-park-radio';
 import {
   checkZoneCargo,
   zoneCargoSite,
@@ -134,7 +135,10 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
 
 function parkZoneWagons(s: GameState, c: Consist, step: CargoStep) {
   const ids = zoneWagons(s, c, step);
-  return ids.length ? detach(s, c, ids) : null;
+  if (!ids.length) return null;
+  const error = detach(s, c, ids);
+  if (!error) reportParked(s, c, ids, step);
+  return error;
 }
 
 function beginZoneCargo(s: GameState, c: Consist, step: CargoStep) {
