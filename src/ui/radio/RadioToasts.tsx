@@ -4,6 +4,19 @@ import { RadioMessage } from './RadioMessage';
 import type { RadioToast } from './radio-feed';
 import { TOAST_LIMIT, TOAST_MS, useRadioFeed } from './radio-feed';
 
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="radio-close icon-button compact"
+      aria-label="Meldung schließen"
+      onClick={onClose}
+    >
+      <X size={16} />
+    </button>
+  );
+}
+
 function ToastCard({
   ctx,
   toast,
@@ -15,15 +28,13 @@ function ToastCard({
 }) {
   return (
     <article className="radio-toast">
-      <RadioMessage ctx={ctx} event={toast.event} count={toast.count} />
-      <button
-        type="button"
-        className="radio-close icon-button compact"
-        aria-label="Meldung schließen"
-        onClick={onClose}
-      >
-        <X size={16} />
-      </button>
+      <RadioMessage
+        ctx={ctx}
+        event={toast.event}
+        count={toast.count}
+        onJump={() => ctx.ui.panels.markRadioSeen(toast.ids)}
+      />
+      <CloseButton onClose={onClose} />
       <span
         className="radio-timer"
         style={{ animationDuration: `${TOAST_MS}ms` }}
@@ -64,7 +75,7 @@ export function RadioToasts({ ctx }: { ctx: AppCtx }) {
           key={`${t.event.id}-${t.count}`}
           ctx={ctx}
           toast={t}
-          onClose={() => feed.dismiss(t)}
+          onClose={() => (panels.markRadioSeen(t.ids), feed.dismiss(t))}
         />
       ))}
       <MoreButton

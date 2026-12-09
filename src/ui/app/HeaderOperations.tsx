@@ -70,7 +70,7 @@ function TimeControl({ ctx }: { ctx: AppCtx }) {
 
 export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
-  const unread = unreadRadio(ctx.state, panels.radioRead);
+  const unread = unreadRadio(ctx.state, panels.radioRead, panels.radioSeen);
   return (
     <div className="header-operations" aria-label="Betriebssteuerung">
       <TimeControl ctx={ctx} />

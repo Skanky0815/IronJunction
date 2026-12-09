@@ -1,6 +1,6 @@
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   setShadowsEnabled,
   shadowsEnabled,
@@ -170,7 +170,13 @@ function usePauseHint() {
 
 function useRadioPanel() {
   const [radioRead, setRadioRead] = useState<number | null>(null);
-  return { radioRead, setRadioRead };
+  const [radioSeen, setRadioSeen] = useState<number[]>([]);
+  const markRadioSeen = useCallback(
+    (ids: number[]) =>
+      setRadioSeen((seen) => [...new Set([...seen, ...ids])].slice(-200)),
+    [],
+  );
+  return { radioRead, setRadioRead, radioSeen, markRadioSeen };
 }
 
 function useDialogs() {

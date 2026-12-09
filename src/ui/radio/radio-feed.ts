@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DomainEvent, GameState } from '../../shared/types';
 
-export type RadioToast = { event: DomainEvent; count: number; until: number };
+export type RadioToast = {
+  event: DomainEvent;
+  count: number;
+  until: number;
+  ids: number[];
+};
 type Mark = Pick<DomainEvent, 'id' | 'time' | 'message'> | null;
 
 export const TOAST_MS = 9000;
@@ -29,7 +34,12 @@ export function mergeToast(
   const same = bundle
     ? list.find((t) => t.event.radio?.from === event.radio?.from)
     : undefined;
-  const toast = { event, count: (same?.count ?? 0) + 1, until: now + TOAST_MS };
+  const toast = {
+    event,
+    count: (same?.count ?? 0) + 1,
+    until: now + TOAST_MS,
+    ids: [event.id, ...(same?.ids ?? [])],
+  };
   return [toast, ...list.filter((t) => t !== same)].slice(0, KEEP);
 }
 

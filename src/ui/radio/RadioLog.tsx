@@ -89,7 +89,10 @@ function LogList({
   shown: DomainEvent[];
   readAt: number;
 }) {
-  const fresh = shown.filter((e) => e.radio && e.id > readAt);
+  const seen = ctx.ui.panels.radioSeen;
+  const fresh = shown.filter(
+    (e) => e.radio && e.id > readAt && !seen.includes(e.id),
+  );
   return (
     <div className="radio-log-list">
       <Entries ctx={ctx} events={fresh} title={`Neu · ${fresh.length}`} fresh />

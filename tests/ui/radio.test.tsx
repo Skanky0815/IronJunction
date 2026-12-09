@@ -141,4 +141,26 @@ describe('Funk', () => {
       'false',
     );
   });
+
+  it('zählt eine per Knopf oder X bestätigte Meldung nicht mehr als neu', () => {
+    const game = renderRadio();
+    haltAtSpW(game);
+    const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
+    fireEvent.click(within(toasts).getByRole('button', { name: 'Zur Lok' }));
+    expect(
+      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+    ).toBeTruthy();
+    fireEvent.click(
+      within(toasts).getByRole('button', { name: 'Meldung schließen' }),
+    );
+    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+    );
+    const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    expect(within(log).queryByRole('region', { name: /^Neu/ })).toBeNull();
+    expect(
+      within(log).getByRole('region', { name: 'Früher' }).textContent,
+    ).toContain('Steh vor Signal SpW');
+  });
 });

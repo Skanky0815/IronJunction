@@ -41,9 +41,15 @@ export function spokenText(e: DomainEvent, dialect: Dialect = 'standard') {
   return `„${voiced ?? e.message}“`;
 }
 
-export function unreadRadio(state: GameState, readId: number | null) {
+export function unreadRadio(
+  state: GameState,
+  readId: number | null,
+  seen: number[] = [],
+) {
   if (readId === null) return 0;
-  return state.events.filter((e) => e.radio && e.id > readId).length;
+  return state.events.filter(
+    (e) => e.radio && e.id > readId && !seen.includes(e.id),
+  ).length;
 }
 
 function vehicleJump(ctx: AppCtx, id: string, role?: string): Jump | null {

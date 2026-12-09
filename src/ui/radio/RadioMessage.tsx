@@ -8,9 +8,11 @@ import { avatarOf, jumpsFor, senderOf, spokenText } from './radio-view';
 export function RadioJumps({
   ctx,
   event,
+  onJump,
 }: {
   ctx: AppCtx;
   event: DomainEvent;
+  onJump?: () => void;
 }) {
   const jumps = jumpsFor(ctx, event);
   if (!jumps.length) return null;
@@ -21,7 +23,7 @@ export function RadioJumps({
           key={j.label}
           type="button"
           className="secondary compact"
-          onClick={j.run}
+          onClick={() => (j.run(), onJump?.())}
         >
           {j.label}
         </button>
@@ -34,10 +36,12 @@ export function RadioMessage({
   ctx,
   event,
   count = 1,
+  onJump,
 }: {
   ctx: AppCtx;
   event: DomainEvent;
   count?: number;
+  onJump?: () => void;
 }) {
   return (
     <>
@@ -51,7 +55,7 @@ export function RadioMessage({
         <p>
           {spokenText(event, dialectOf(ctx.state, ctx.ui.view.regionalVoice))}
         </p>
-        <RadioJumps ctx={ctx} event={event} />
+        <RadioJumps ctx={ctx} event={event} onJump={onJump} />
       </div>
     </>
   );
