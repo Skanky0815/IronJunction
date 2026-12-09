@@ -91,8 +91,8 @@ function boards(side: number, cells: CcCell[], extra: number) {
     ...upperSteps(side, cells, extra),
     ...Array.from({ length: 17 }, (_, i) =>
       tube(
-        point(-8.4 + i * 1.05, side * 1.15, 1.2),
-        point(-8.4 + i * 1.05, side * 1.62, 0.87),
+        point(-8.4 + i * 1.05, side * 1.47, 1.2),
+        point(-8.4 + i * 1.05, side * 1.47, 0.87),
         0.022,
         0x252a27,
       ),

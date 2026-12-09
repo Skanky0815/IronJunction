@@ -45,8 +45,8 @@ function runningBoard(side: number) {
     box(rear, side * y - depth / 2, z, length, depth, thickness, 0x4d5545),
     ...[rear + 0.25, ...CROSS, G.frameFront - 0.05].flatMap((x) => [
       tube(
-        point(x, side * 1.16, 1.09),
-        point(x, side * y, top),
+        point(x, side * 1.3, 1.16),
+        point(x, side * 1.3, top),
         0.024,
         0x3b4336,
       ),

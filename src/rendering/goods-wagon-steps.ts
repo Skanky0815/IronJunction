@@ -24,12 +24,7 @@ export function wagonEndStep(
   return [
     endStepPlate(x, y),
     ...[-0.16, 0.16].map((dx) =>
-      tube(
-        point(x + dx, side * 1.16, 1.09),
-        point(x + dx, y, 0.76),
-        0.024,
-        0x3b4336,
-      ),
+      tube(point(x + dx, y, 1.09), point(x + dx, y, 0.76), 0.024, 0x3b4336),
     ),
   ];
 }
@@ -49,8 +44,12 @@ export function wagonDoorStep(bodyHalfWidth: number, side = 1, width = 0.94) {
 }
 function doorStepHanger(x: number, side: number, y: number, top: number) {
   return [
-    box(x - 0.035, side > 0 ? 1.12 : -1.21, 1.06, 0.07, 0.09, 0.15, 0x3c4436),
-    tube(point(x, side * 1.16, 1.16), point(x, side * y, top), 0.025, 0x3c4436),
+    tube(
+      point(x, side * (y - 0.06), 1.25),
+      point(x, side * (y - 0.06), top),
+      0.025,
+      0x3c4436,
+    ),
     tube(
       point(x, side * (y - 0.1), top),
       point(x, side * (y + 0.1), top),

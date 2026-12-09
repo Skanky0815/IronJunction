@@ -53,8 +53,8 @@ function runningBoard(side: number) {
     ...Array.from({ length: 11 }, (_, i) => {
       const x = -5.25 + i * 1.05;
       return tube(
-        point(x, side * 1.15, 1.2),
-        point(x, side * 1.62, 0.87),
+        point(x, side * 1.47, 1.2),
+        point(x, side * 1.47, 0.87),
         0.022,
         0x252a27,
       );
