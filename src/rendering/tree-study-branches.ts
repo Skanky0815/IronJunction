@@ -17,8 +17,8 @@ export function branchCurve(a: Vec3, bend: Vec3, tip: Vec3) {
     return mix(mix(a, bend, t), mix(bend, tip, t), t);
   });
 }
-export function taperedBranch(path: Vec3[], radius: number): Part['shapes'] {
-  const rings = path.map((p, i) => {
+function pathRings(path: Vec3[], radius: number, sides: number) {
+  return path.map((p, i) => {
     const a = path[Math.max(0, i - 1)],
       b = path[Math.min(path.length - 1, i + 1)];
     const axis = unit(point(b.x - a.x, b.y - a.y, b.z - a.z));
@@ -30,19 +30,38 @@ export function taperedBranch(path: Vec3[], radius: number): Part['shapes'] {
       u,
       cross(axis, u),
       radius * (1 - (0.88 * i) / (path.length - 1)),
+      sides,
     );
   });
+}
+export function taperedBranch(
+  path: Vec3[],
+  radius: number,
+  sides = 8,
+): Part['shapes'] {
+  const rings = pathRings(path, radius, sides);
   return rings.slice(1).flatMap((ring, i) =>
     ring.map((p, j) => ({
       kind: 'surface' as const,
       color: 0x6b5940,
-      points: [rings[i][j], rings[i][(j + 1) % 8], ring[(j + 1) % 8], p],
+      points: [
+        rings[i][j],
+        rings[i][(j + 1) % sides],
+        ring[(j + 1) % sides],
+        p,
+      ],
     })),
   );
 }
-function branchRing(center: Vec3, u: Vec3, v: Vec3, radius: number) {
-  return Array.from({ length: 8 }, (_, i) => {
-    const a = (i * Math.PI) / 4,
+function branchRing(
+  center: Vec3,
+  u: Vec3,
+  v: Vec3,
+  radius: number,
+  sides: number,
+) {
+  return Array.from({ length: sides }, (_, i) => {
+    const a = (i * 2 * Math.PI) / sides,
       c = Math.cos(a) * radius,
       s = Math.sin(a) * radius;
     return point(
@@ -58,12 +77,42 @@ function trunkAt(z: number, species: TreeStudySpecies) {
   const t = Math.max(0, Math.min(1, (z / height - 4.4) / 4.7));
   return point((-0.02 + 0.14 * t) * width, (0.07 - 0.07 * t) * width, z);
 }
-export function treeStudyBranches(targets: Vec3[], species: TreeStudySpecies) {
+export function treeStudyBranches(
+  targets: Vec3[],
+  species: TreeStudySpecies,
+  lean = false,
+) {
   if (species === 'spruce')
-    return targets.flatMap((tip, i) => spruceBranch(tip, i));
+    return targets.flatMap((tip, i) =>
+      lean ? leanSpruceBranch(tip, i) : spruceBranch(tip, i),
+    );
   return targets
     .slice(1, 7)
-    .flatMap((tip, i) => broadleafBranch(tip, targets[i + 7], i, species));
+    .flatMap((tip, i) =>
+      lean
+        ? leanBranch(tip, targets[i + 7], i, species)
+        : broadleafBranch(tip, targets[i + 7], i, species),
+    );
+}
+
+const LEAN_SIDES = 5;
+const thin = (path: Vec3[]) => [path[0], path[2], path[4]];
+
+function leanBranch(
+  tip: Vec3,
+  outer: Vec3,
+  i: number,
+  species: TreeStudySpecies,
+) {
+  const start = trunkAt(4.5 + i * 0.43, species),
+    bend = point(tip.x * 0.45, tip.y * 0.45, start.z + 0.65),
+    path = branchCurve(start, bend, tip),
+    radius = species === 'birch' ? 0.045 : 0.09 - i * 0.005,
+    fork = branchCurve(path[2], mix(path[2], outer, 0.55), outer);
+  return [
+    ...taperedBranch(thin(path), radius, LEAN_SIDES),
+    ...taperedBranch(thin(fork), radius * 0.45, LEAN_SIDES),
+  ];
 }
 function broadleafBranch(
   tip: Vec3,
@@ -106,6 +155,17 @@ function branchTwigs(
     );
   }
   return shapes;
+}
+function leanSpruceBranch(tip: Vec3, i: number) {
+  if (i % 2) return [];
+  const start = trunkAt(tip.z + 0.25, 'spruce'),
+    end = point(tip.x * 1.65, tip.y * 1.65, tip.z - 0.15),
+    bend = point(tip.x * 0.7, tip.y * 0.7, tip.z - 0.4);
+  return taperedBranch(
+    thin(branchCurve(start, bend, end)),
+    Math.max(0.014, 0.05 - i * 0.0008),
+    4,
+  );
 }
 function spruceBranch(tip: Vec3, i: number) {
   const start = trunkAt(tip.z + 0.25, 'spruce');

@@ -1,3 +1,4 @@
+import type { TreeDetail } from './trees/tree-detail-option';
 import type { VegetationLibrary } from './vegetation-library';
 import type { MaterialPalette } from './coal-materials';
 import type { Application, Container, Graphics } from 'pixi.js';
@@ -38,6 +39,7 @@ export type WorldViewProps = {
   showTrackAreas: boolean;
   showNumbers: boolean;
   shadows?: boolean;
+  trees?: TreeDetail;
   steam?: boolean;
   mode: 'select' | 'route' | 'pick';
   debug: boolean;

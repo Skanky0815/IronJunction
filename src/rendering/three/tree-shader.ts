@@ -1,4 +1,8 @@
-import { CARD_ALPHA } from '../vegetation-orientation';
+import {
+  CARD_ALPHA,
+  COVERAGE_GLSL,
+  LEVEL_DITHER,
+} from '../vegetation-orientation';
 import { CANOPY, CARD_HEIGHT } from './tree-cards';
 import { CLEARING_GRAIN, clearingGlsl } from '../vegetation-clearing';
 import { HAZE_GLSL } from '../lights/light-shader';
@@ -6,6 +10,7 @@ import { HAZE_GLSL } from '../lights/light-shader';
 export const TREE_VERTEX = `
 attribute vec3 aSite;
 uniform vec4 uView;
+uniform vec4 uCard;
 uniform vec4 uToSun;
 uniform float uReach;
 varying vec2 vUv;
@@ -16,13 +21,17 @@ ${clearingGlsl('(m * vec4(P, 0.0, 1.0)).xy', 'mat4 m')}
 #include <shadowmap_pars_vertex>
 void main() {
   vec2 corner = position.xy * aSite.z;
-  vec2 c = corner * vec2(1.0, uView.w);
+  if (uCard.z <= uCard.y) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  vec2 c = corner * vec2(1.0, uCard.x);
   vec2 offset = vec2(c.x * uView.y + c.y * uView.x, -c.x * uView.x + c.y * uView.y);
   gl_Position = projectionMatrix * vec4(aSite.xy + offset, 0.0, 1.0);
   gl_Position.z = (projectionMatrix * vec4(aSite.xy, 0.0, 1.0)).z;
   vUv = uv;
   vFar = gl_Position.y * 0.5 + 0.5;
-  vFade = clearingFade(aSite.xy, aSite.z, uView, projectionMatrix);
+  vFade = clearingFade(aSite.xy, aSite.z, vec4(uView.xyz, uCard.x), projectionMatrix);
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   vec3 p = vec3(aSite.xy + vec2(uView.y, -uView.x) * corner.x, max(0.0, -corner.y) * ${CARD_HEIGHT.toFixed(4)});
   p += uToSun.xyz * (uReach * aSite.z);
@@ -33,6 +42,7 @@ void main() {
 export const TREE_FRAGMENT = `
 uniform sampler2D uMap;
 uniform vec4 uDay;
+uniform vec4 uCard;
 uniform float uShade;
 varying vec2 vUv;
 varying float vFade;
@@ -44,12 +54,17 @@ ${HAZE_GLSL}
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
+${COVERAGE_GLSL}
 void main() {
   vec4 color = texture2D(uMap, vUv);
-  if (color.a < ${CARD_ALPHA}) discard;
+  float a = sharpened(coverage(color.a, vUv, vec2(textureSize(uMap, 0))), ${CARD_ALPHA});
+  if (a < 0.02) discard;
+  float level = ${LEVEL_DITHER};
+  if (level < uCard.y || level >= uCard.z) discard;
   ${CLEARING_GRAIN}
   float shade = 1.0 - uShade * (1.0 - getShadowMask());
-  gl_FragColor = vec4(hazed(color.rgb * uDay.rgb * shade, vFar), color.a);
+  vec3 straight = color.rgb / max(color.a, 0.001);
+  gl_FragColor = vec4(hazed(straight * uDay.rgb * shade, vFar) * a, a);
 }`;
 
 export const TREE_SHADOW_VERTEX = `
@@ -66,8 +81,9 @@ void main() {
 export const TREE_SHADOW_FRAGMENT = `
 uniform sampler2D uMap;
 varying vec2 vUv;
+${COVERAGE_GLSL}
 void main() {
-  if (texture2D(uMap, vUv).a < ${CARD_ALPHA}) discard;
+  if (coverage(texture2D(uMap, vUv).a, vUv, vec2(textureSize(uMap, 0))) < ${CARD_ALPHA}) discard;
   gl_FragColor = vec4(1.0);
 }`;
 

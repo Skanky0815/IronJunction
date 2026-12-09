@@ -11,6 +11,7 @@ const CROWN_RINGS = 6,
 export function treeStudyParts(
   includeFoliage = true,
   species: TreeStudySpecies = 'oak',
+  lean = false,
 ): Part[] {
   const crowns = speciesCrowns(species);
   return [
@@ -26,6 +27,7 @@ export function treeStudyParts(
       shapes: treeStudyBranches(
         crowns.map((c) => c.center),
         species,
+        lean,
       ),
     },
     ...(includeFoliage ? crowns : []).map((c, i) => ({

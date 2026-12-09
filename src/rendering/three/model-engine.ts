@@ -17,6 +17,7 @@ export type TreeCard = {
   source: TextureSource;
   bounds: { x: number; y: number; width: number; height: number };
   sites: Float32Array;
+  level?: number;
 };
 export type SceneryShadows = { cards: TreeCard[]; canopy: Float32Array[] };
 

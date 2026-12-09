@@ -4,7 +4,7 @@ import type { Face } from '../modular/mesh';
 import { paintedLight } from '../modular/painted-finish';
 import { textureRepeatScale, textureTint } from '../modular/drawing';
 import type { MaterialKind, Vec3 } from '../modular/assembly';
-import { SAMPLERS } from './gpu-shader';
+import { CUTOUT_MATERIALS, SAMPLERS } from './gpu-shader';
 import { packedValue } from './gpu-pack';
 
 export type GpuFace = Face & { bias?: number; unlit?: boolean; bone?: number };
@@ -116,9 +116,11 @@ function overlay(face: Face, textured: boolean) {
 
 function faceStyle(face: GpuFace, slots: MaterialKind[]) {
   const slot = face.material ? slots.indexOf(face.material) + 1 : 0,
-    textured = slot > 0;
+    textured = slot > 0,
+    cut = textured && CUTOUT_MATERIALS.includes(face.material!) ? SAMPLERS : 0;
   const base = textured
     ? face.material === 'coachPaint' ||
+      face.material === 'foliage' ||
       face.material === 'townPlaster' ||
       face.material === 'townDoor' ||
       face.material === 'townPaving'
@@ -128,7 +130,7 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
   const [light, gain] = face.unlit ? [1, 0] : lightModel(face);
   return {
     color: rgb(base),
-    material: [slot - 0.5 + face.alpha / 2, light, gain, face.bias ?? 0],
+    material: [slot + cut - 0.5 + face.alpha / 2, light, gain, face.bias ?? 0],
     overlay: overlay(face, textured),
   };
 }
@@ -207,10 +209,10 @@ function writeFace(
     n = face.normal,
     normal = [n.x, n.y, n.z].map((c) => packedValue(c, 127)),
     glow = out.glow.length ? glowAnchor(face) : null;
-  for (const p of face.points) {
+  face.points.forEach((p, i) => {
     const at = cursor.vertex++,
-      a = dot(p, u) / scale,
-      b = dot(p, v) / scale;
+      a = face.uv ? face.uv[i][0] : dot(p, u) / scale,
+      b = face.uv ? face.uv[i][1] : dot(p, v) / scale;
     out.position[at * 3] = p.x;
     out.position[at * 3 + 1] = p.y;
     out.position[at * 3 + 2] = p.z;
@@ -220,7 +222,7 @@ function writeFace(
     writeStyle(out, at, style);
     if (glow) out.glow.set(glow, at * 4);
     if (out.bone.length) out.bone[at] = face.bone ?? 0;
-  }
+  });
   for (const i of triangles) out.index[cursor.index++] = start + i;
 }
 

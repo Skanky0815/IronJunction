@@ -1,5 +1,8 @@
 import { UniformGroup } from 'pixi.js';
 import { MAX_SCALE } from './camera-bounds';
+import { maskCovers } from './clearing-mask';
+
+const MASK_SAMPLES = 8;
 
 export type ClearingTarget = {
   left: number;
@@ -39,11 +42,26 @@ export const clearing = new UniformGroup({
 
 export const CLEARING_GRAIN = `if (vFade > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;`;
 
+const CLEARING_HIT = `uniform sampler2D uClearMask;
+float clearingHit(vec2 low, vec2 high) {
+  vec2 a = max(low, uClearRect.xy);
+  vec2 b = min(high, uClearRect.zw);
+  if (a.x > b.x || a.y > b.y) return 0.0;
+  float hit = 0.0;
+  for (int i = 0; i < ${MASK_SAMPLES}; i++)
+    for (int j = 0; j < ${MASK_SAMPLES}; j++) {
+      vec2 ndc = mix(a, b, (vec2(float(i), float(j)) + 0.5) / ${MASK_SAMPLES}.0);
+      hit = max(hit, textureLod(uClearMask, vec2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5), 0.0).r);
+    }
+  return hit;
+}`;
+
 export function clearingGlsl(project: string, space: string) {
   return `
 uniform vec4 uClearRect;
 uniform vec4 uClearMix;
 uniform vec4 uBox;
+${CLEARING_HIT}
 vec2 clearingCorner(vec2 base, vec2 corner, float scale, vec4 view, ${space}) {
   vec2 c = corner * scale * vec2(1.0, view.w);
   vec2 P = base + vec2(c.x * view.y + c.y * view.x, -c.x * view.x + c.y * view.y);
@@ -57,8 +75,7 @@ float clearingFade(vec2 base, float scale, vec4 view, ${space}) {
   vec2 d = clearingCorner(base, uBox.xy + vec2(0.0, uBox.w), scale, view, ${space.split(' ')[1]});
   vec2 low = min(min(a, b), min(c, d));
   vec2 high = max(max(a, b), max(c, d));
-  vec2 gap = max(max(uClearRect.xy - high, low - uClearRect.zw), 0.0);
-  return uClearMix.x * (1.0 - smoothstep(0.0, uClearMix.y, length(gap)));
+  return uClearMix.x * clearingHit(low, high);
 }`;
 }
 
@@ -84,20 +101,6 @@ function corners(tree: ClearingTree, box: ClearingBox, axes: ClearingAxes) {
   });
 }
 
-function gapTo(target: ClearingTarget, xs: number[], ys: number[]) {
-  const gx = Math.max(
-      target.left - Math.max(...xs),
-      Math.min(...xs) - target.right,
-      0,
-    ),
-    gy = Math.max(
-      target.top - Math.max(...ys),
-      Math.min(...ys) - target.bottom,
-      0,
-    );
-  return Math.hypot(gx, gy);
-}
-
 export function clearingFade(
   tree: ClearingTree,
   box: ClearingBox,
@@ -105,14 +108,19 @@ export function clearingFade(
   view: ClearingView,
 ) {
   if (target.strength <= 0) return 0;
-  const points = corners(tree, box, view.axes).map(view.project);
-  const gap = gapTo(
-    target,
-    points.map((p) => p.x),
-    points.map((p) => p.y),
-  );
-  const span = Math.min(view.screen.width, view.screen.height);
-  return target.strength * (1 - smooth(0, CLEARING_AREA.margin, gap / span));
+  const points = corners(tree, box, view.axes).map(view.project),
+    xs = points.map((p) => p.x),
+    ys = points.map((p) => p.y);
+  const low = {
+      x: Math.max(target.left, Math.min(...xs)),
+      y: Math.max(target.top, Math.min(...ys)),
+    },
+    high = {
+      x: Math.min(target.right, Math.max(...xs)),
+      y: Math.min(target.bottom, Math.max(...ys)),
+    };
+  if (low.x > high.x || low.y > high.y) return 0;
+  return maskCovers(low, high, view.screen) ? target.strength : 0;
 }
 
 export function clearingTarget(

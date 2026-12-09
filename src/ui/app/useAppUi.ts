@@ -10,6 +10,11 @@ import {
   steamEnabled,
 } from '../../rendering/steam/steam-option';
 import { handbookOnStart } from './handbook-start';
+import {
+  setTreeDetail,
+  treeDetail,
+} from '../../rendering/trees/tree-detail-option';
+import type { TreeDetail } from '../../rendering/trees/tree-detail-option';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
 import type { IndustryId, Selection } from '../../shared/types';
@@ -32,6 +37,17 @@ function useShadows() {
     setShadows: (enabled: boolean) => {
       setShadowsEnabled(enabled);
       setShadows(enabled);
+    },
+  };
+}
+
+function useTrees() {
+  const [trees, setTrees] = useState(treeDetail);
+  return {
+    trees,
+    setTrees: (detail: TreeDetail) => {
+      setTreeDetail(detail);
+      setTrees(detail);
     },
   };
 }
@@ -204,6 +220,7 @@ export function useAppUi() {
       ...useVoiceOption(),
       ...useShadows(),
       ...useSteam(),
+      ...useTrees(),
     },
     hover = useHover(),
     nav = useNavigation(),

@@ -154,9 +154,10 @@ describe('sun-facing tree card', () => {
 
 describe('alpha of the baked picture', () => {
   it('cuts the shadow with the threshold the visible card uses', () => {
-    const test = `.a < ${CARD_ALPHA}) discard`;
-    expect(TREE_FRAGMENT).toContain(test);
-    expect(TREE_SHADOW_FRAGMENT).toContain(test);
+    expect(TREE_FRAGMENT).toContain(`), ${CARD_ALPHA});`);
+    expect(TREE_SHADOW_FRAGMENT).toContain(`< ${CARD_ALPHA}) discard`);
+    for (const shader of [TREE_FRAGMENT, TREE_SHADOW_FRAGMENT])
+      expect(shader).toContain('coverage(');
   });
 });
 

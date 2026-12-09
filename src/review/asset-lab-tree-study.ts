@@ -5,6 +5,7 @@ export const treeStudySetup = () =>
 export function treeStudyDefaults(): LabAsset[] {
   return [
     { id: 'B01', kind: 'tree:oak-model', x: -6, y: -14, angle: 0 },
+    { id: 'B02', kind: 'tree:oak-map-model', x: -17, y: -14, angle: 0 },
     { id: 'C01', kind: 'tree:oak-autumn-model', x: 5, y: -14, angle: 0.6 },
     { id: 'E01', kind: 'tree:maple-model', x: -17, y: 0, angle: 0.2 },
     { id: 'F01', kind: 'tree:beech-model', x: -6, y: 0, angle: 0.5 },

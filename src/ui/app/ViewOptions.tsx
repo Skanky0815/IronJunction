@@ -1,4 +1,6 @@
 import { ViewToggle } from '../common/ViewToggle';
+import { VariantButtons } from '../common/VariantButtons';
+import { TREE_DETAILS } from '../../rendering/trees/tree-detail-option';
 import { AidsToggle } from './StartOptions';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -133,7 +135,30 @@ function GraphicsSection({ ctx }: { ctx: AppCtx }) {
           onToggle={() => v.setSteam(!v.steam)}
         />
       </div>
+      <TreeChoice ctx={ctx} />
     </OptionsSection>
+  );
+}
+
+const TREE_LABELS = ['Flach', '3D nah', '3D weit'];
+
+function TreeChoice({ ctx }: { ctx: AppCtx }) {
+  const v = ctx.ui.view;
+  return (
+    <div className="options-choice">
+      <span>Bäume</span>
+      <VariantButtons
+        label="Bäume"
+        labels={TREE_LABELS}
+        value={TREE_DETAILS.indexOf(v.trees)}
+        onChange={(i) => v.setTrees(TREE_DETAILS[i])}
+      />
+      <p>
+        3D-Bäume drehen sich mit der Kamera und werfen echte Schatten; „weit“
+        nimmt auch den Waldrand dazu. Wirkt nur mit Schatten, sonst flach. Die
+        Karte wird neu aufgebaut.
+      </p>
+    </div>
   );
 }
 

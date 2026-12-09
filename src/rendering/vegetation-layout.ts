@@ -10,6 +10,7 @@ export type VegetationSite = {
   pose: number;
   bounds: VegetationBox;
   woodland?: boolean;
+  modelled?: boolean;
 };
 const TREES: VegetationKind[] = [
   'oak',

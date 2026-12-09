@@ -11,7 +11,12 @@ import {
 import type { IUniform } from 'three';
 import { Texture } from 'pixi.js';
 import type { TextureSource, WebGLRenderer } from 'pixi.js';
-import { SAMPLERS } from '../gpu/gpu-shader';
+import {
+  CUTOUT_SAMPLE,
+  MATERIAL_SAMPLERS,
+  SAMPLE_MATERIAL,
+  SAMPLERS,
+} from '../gpu/gpu-shader';
 import type { ModelMesh } from './model-engine';
 import {
   POSE_DEPTH_HEAD,
@@ -101,6 +106,35 @@ function depthMaterial(pose: ExternalTexture) {
 
 const batchDepthMaterial = () => new MeshDepthMaterial();
 
+const CUT_VARYINGS = 'varying vec2 vCutUv;\nvarying float vTex;';
+
+function cutDepthMaterial(textures: ExternalTexture[]) {
+  const material = new MeshDepthMaterial();
+  material.onBeforeCompile = (shader) => {
+    textures.forEach((t, i) => (shader.uniforms[`uT${i}`] = { value: t }));
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `attribute vec4 aMaterial;\n${CUT_VARYINGS}\n#include <common>`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvCutUv = uv;\nvTex = floor(aMaterial.x + 0.5);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `${MATERIAL_SAMPLERS}\n${SAMPLE_MATERIAL}\n${CUT_VARYINGS}\n#include <common>`,
+      )
+      .replace(
+        'void main() {',
+        `void main() {\n${CUTOUT_SAMPLE.replaceAll('vUv', 'vCutUv')}`,
+      );
+  };
+  material.customProgramCacheKey = () => 'model-cut';
+  return material;
+}
+
 const letterUniforms = (letters?: ExternalTexture[]) =>
   letters && {
     uAtlas: { value: letters[0] },
@@ -164,6 +198,26 @@ function createCache() {
   return { cache, cached };
 }
 
+type Externals = ReturnType<typeof createExternals>;
+type Cached = ReturnType<typeof createCache>['cached'];
+
+function depths(externals: Externals, cached: Cached) {
+  return {
+    cutDepth(mesh: ModelMesh) {
+      const used = sources(mesh);
+      return cached(
+        `depth/cut/${used.map((s) => s.uid).join(',')}`,
+        undefined,
+        () => cutDepthMaterial(used.map(externals.of)),
+      );
+    },
+    depthOf: (pose: TextureSource) =>
+      cached(`depth/${pose.uid}`, pose, () =>
+        depthMaterial(externals.of(pose)),
+      ),
+  };
+}
+
 export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
   const externals = createExternals(pixi),
     { cache, cached } = createCache();
@@ -184,10 +238,7 @@ export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
       );
     },
     batchDepth: () => cached('depth/batch', undefined, batchDepthMaterial),
-    depthOf: (pose: TextureSource) =>
-      cached(`depth/${pose.uid}`, pose, () =>
-        depthMaterial(externals.of(pose)),
-      ),
+    ...depths(externals, cached),
     dispose() {
       for (const material of cache.values()) material.dispose();
       cache.clear();

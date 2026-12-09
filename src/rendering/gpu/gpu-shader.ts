@@ -1,5 +1,10 @@
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
 export const SAMPLERS = 8;
+export const CUTOUT_MATERIALS = ['foliage'];
+export const FOLIAGE_SHADE_LIFT = '0.6';
+export const CUTOUT_SAMPLE = `float cut = step(${SAMPLERS}.5, vTex);
+  vec4 t = sampleMaterial(vTex - cut * ${SAMPLERS}.0, vUv);
+  if (cut > 0.5 && t.a < 0.5) discard;`;
 export const MATERIAL_SAMPLERS = Array.from(
   { length: SAMPLERS },
   (_, i) => `uniform sampler2D uT${i};`,
@@ -124,7 +129,7 @@ out vec4 finalColor;
 ${MATERIAL_SAMPLERS}
 ${SAMPLE_MATERIAL}
 void main() {
-  vec4 t = sampleMaterial(vTex, vUv);
+  ${CUTOUT_SAMPLE}
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a);${glow ? '\n  color = mix(color, vGlowColor, vGlow);' : ''}
   finalColor = vec4(color * vAlpha, vAlpha);
 }`;

@@ -1,6 +1,9 @@
 import { registerVegetationSites } from './vegetation-visibility';
 import { registerClearingSites } from './world-view-clearing';
 import { siteBuffer, vegetationLayer } from './gpu/gpu-vegetation';
+import type { CardGroup } from './gpu/gpu-vegetation';
+import { BAKE_ELEVATIONS } from './vegetation-orientation';
+import type { VegetationKind } from './vegetation-model';
 import { addCanopy, addTreeCards, capturesModels } from './three/model-engine';
 import { canopySites, splitShadowTrees } from './vegetation-shadows';
 import { cameraBounds } from './camera-bounds';
@@ -16,6 +19,8 @@ import {
   FOREST_UNDERSTORY_COUNT,
 } from './tree-study-forest';
 import { terrainTextures } from './terrain/terrain-materials';
+import { modelTreesWanted, plantModelTrees } from './world-view-model-trees';
+import { createForestLoader } from './trees/forest-loader';
 import { woodlandFloorSites } from './terrain/map-terrain';
 
 export function plantWoodland(ctx: WorldContext) {
@@ -27,9 +32,15 @@ export function plantWoodland(ctx: WorldContext) {
     area,
     vegetationExclusions(ctx.network),
   );
-  const trees = [...expandForests(sites), ...settlementTrees()];
+  const modelled = capturesModels() && modelTreesWanted(ctx);
+  const trees = [...expandForests(sites, modelled), ...settlementTrees()];
   const shown = capturesModels() ? handShadowTrees(ctx, trees, sites) : trees;
-  ctx.layers.woodland.addChild(vegetationLayer(groupSites(ctx, shown)));
+  if (modelled)
+    createForestLoader(
+      ctx,
+      shown.filter((t) => t.modelled),
+    );
+  ctx.layers.woodland.addChild(vegetationLayer(cardGroups(ctx, shown)));
   registerVegetationSites(ctx.layers.woodland, trees);
   registerClearingSites(
     ctx.layers.woodland,
@@ -46,13 +57,18 @@ function handShadowTrees(
   trees: VegetationSite[],
   sites: VegetationSite[],
 ) {
-  const { single, woodland } = splitShadowTrees(trees);
+  const split = splitShadowTrees(trees),
+    { woodland } = split,
+    single = plantModelTrees(ctx, split.single);
   addTreeCards(
-    [...groupSites(ctx, single).values()].map(({ prototype, sites }) => ({
-      source: prototype.texture.source,
-      bounds: prototype.bounds,
-      sites: siteBuffer(sites),
-    })),
+    [...cardGroups(ctx, single).values()].flatMap(({ prototypes, sites }) =>
+      prototypes.map((prototype, level) => ({
+        source: prototype.texture.source,
+        bounds: prototype.bounds,
+        sites: siteBuffer(sites),
+        level,
+      })),
+    ),
   );
   addCanopy(canopySites(sites));
   ctx.element.dataset.shadowTreeCount = String(single.length);
@@ -63,6 +79,19 @@ function settlementTrees(): VegetationSite[] {
     ...t,
     bounds: vegetationFootprint(t.kind, t.x, t.y, t.scale),
   }));
+}
+function cardGroups(ctx: WorldContext, sites: VegetationSite[]) {
+  const groups = new Map<string, CardGroup>();
+  for (const { prototype, sites: members } of groupSites(ctx, sites).values()) {
+    const [kind, pose] = prototype.key.split(':');
+    groups.set(prototype.key, {
+      prototypes: BAKE_ELEVATIONS.map((_, level) =>
+        ctx.vegetation.prototype(kind as VegetationKind, Number(pose), level),
+      ),
+      sites: members,
+    });
+  }
+  return groups;
 }
 function groupSites(ctx: WorldContext, sites: VegetationSite[]) {
   const groups = new Map<

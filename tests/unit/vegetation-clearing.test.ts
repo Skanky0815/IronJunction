@@ -6,6 +6,11 @@ import {
 } from '../../src/rendering/vegetation-clearing';
 import { MAX_SCALE } from '../../src/rendering/camera-bounds';
 import type { ClearingAxes } from '../../src/rendering/vegetation-clearing';
+import {
+  beginMask,
+  finishMask,
+  maskSegment,
+} from '../../src/rendering/clearing-mask';
 
 const crown = { x: -2, y: -8, width: 4, height: 8 };
 const screen = { width: 1000, height: 1000 };
@@ -20,6 +25,12 @@ const target = clearingTarget({ x: 500, y: 500 }, CLEARING_NEAR.to, screen);
 const fade = (x: number, y: number, axes: ClearingAxes = north) =>
   clearingFade({ x, y, scale: 1 }, crown, target, view(axes));
 
+function track(from: number, to: number, y: number) {
+  beginMask();
+  maskSegment({ x: from, y }, { x: to, y }, target, screen);
+  finishMask();
+}
+
 describe('Bäume vor dem Arbeitsbereich', () => {
   it('legt den Bereich mit gleichem Rand links und rechts um das Ziel', () => {
     expect(target.left).toBeCloseTo(screen.width - target.right);
@@ -27,12 +38,23 @@ describe('Bäume vor dem Arbeitsbereich', () => {
     expect(target.bottom).toBeCloseTo(780);
   });
 
-  it('blendet Bäume aus, deren Krone in den Bereich ragt', () => {
-    expect(fade(50, 50)).toBe(1);
-    expect(fade(50, 86)).toBe(1);
+  it('blendet Bäume aus, deren Krone ein Gleis im Bereich verdeckt', () => {
+    track(0, 1000, 500);
+    expect(fade(50, 52)).toBe(1);
+    expect(fade(50, 56)).toBe(1);
+  });
+
+  it('lässt Bäume stehen, die im Bereich nichts verdecken', () => {
+    track(0, 1000, 500);
+    expect(fade(50, 70)).toBe(0);
+    expect(fade(50, 36)).toBe(0);
+    track(0, 300, 500);
+    expect(fade(60, 52)).toBe(0);
+    expect(fade(25, 52)).toBe(1);
   });
 
   it('lässt Bäume über, unter und neben dem Bereich stehen', () => {
+    track(0, 1000, 500);
     expect(fade(50, 15)).toBe(0);
     expect(fade(50, 95)).toBe(0);
     expect(fade(99, 50)).toBe(0);
@@ -40,18 +62,9 @@ describe('Bäume vor dem Arbeitsbereich', () => {
   });
 
   it('bewertet die Krone nach dem Drehen neu', () => {
-    expect(fade(50, 86, south)).toBe(0);
-    expect(fade(50, 72, south)).toBe(1);
-  });
-
-  it('blendet an der Grenze weich über statt zu springen', () => {
-    const fades = [0, 10, 20, 30, 40].map((gap) =>
-      fade((target.right + 20 + gap) / 10, 50),
-    );
-    expect(fades[0]).toBe(1);
-    expect(fades.at(-1)).toBe(0);
-    expect(fades.some((f) => f > 0 && f < 1)).toBe(true);
-    fades.slice(1).forEach((f, i) => expect(f).toBeLessThanOrEqual(fades[i]));
+    track(0, 1000, 500);
+    expect(fade(50, 56, south)).toBe(0);
+    expect(fade(50, 46, south)).toBe(1);
   });
 
   it('lässt den Baumbestand in der Übersicht unverändert', () => {

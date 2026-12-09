@@ -10,6 +10,7 @@ import type { Buffer, Geometry } from 'pixi.js';
 import { releasable, releaseNow } from '../gpu/gpu-release';
 import { glowPanes } from '../lights/glow-panes';
 import { geometryKey } from './geometry-key';
+import { SAMPLERS } from '../gpu/gpu-shader';
 
 type Spec = [target: string, source: string, size: number, normalized: boolean];
 const ATTRIBUTES: Spec[] = [
@@ -29,6 +30,7 @@ export type ModelGeometry = {
   glow: boolean;
   panes: Float32Array | null;
   letters: boolean;
+  cut: boolean;
   moving: (Buffer & { _updateID: number }) | null;
   seen: number;
   uploaded: boolean;
@@ -78,10 +80,16 @@ function panesOf({ attributes, index }: BufferGeometry) {
   );
 }
 
-function build(source: Geometry): ModelGeometry {
-  const geometry = new BufferGeometry(),
-    attributes: BufferAttribute[] = [],
-    fixed = releasable(source);
+function hasCutout({ attributes }: BufferGeometry) {
+  const material = attributes.aMaterial?.array;
+  if (!material) return false;
+  for (let i = 0; i < material.length; i += 4)
+    if (material[i] > SAMPLERS + 0.25) return true;
+  return false;
+}
+
+function copyAttributes(source: Geometry, geometry: BufferGeometry) {
+  const attributes: BufferAttribute[] = [];
   for (const [target, name, size, normalized] of ATTRIBUTES) {
     if (!source.attributes[name]) continue;
     const data = source.getBuffer(name).data as TypedArray,
@@ -89,6 +97,13 @@ function build(source: Geometry): ModelGeometry {
     geometry.setAttribute(target, attribute);
     attributes.push(attribute);
   }
+  return attributes;
+}
+
+function build(source: Geometry): ModelGeometry {
+  const geometry = new BufferGeometry(),
+    attributes = copyAttributes(source, geometry),
+    fixed = releasable(source);
   const index = new BufferAttribute(source.indexBuffer.data, 1);
   geometry.setIndex(index);
   geometry.boundingSphere = boundingSphere(geometry.attributes.position.array);
@@ -100,6 +115,7 @@ function build(source: Geometry): ModelGeometry {
     glow: !!source.attributes.aGlow,
     panes: panesOf(geometry),
     letters: !!source.attributes.aGlyph,
+    cut: hasCutout(geometry),
     moving: moving as ModelGeometry['moving'],
     seen: moving?._updateID ?? 0,
     uploaded: false,

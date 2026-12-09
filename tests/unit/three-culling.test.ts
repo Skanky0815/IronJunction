@@ -59,6 +59,7 @@ function live(pose: PoseTable | null = null): Live {
     glow: false,
     panes: null,
     letters: false,
+    cut: false,
     moving: null,
     seen: 0,
     uploaded: true,

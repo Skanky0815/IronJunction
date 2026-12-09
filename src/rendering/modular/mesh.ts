@@ -13,6 +13,7 @@ export type Face = {
   depth: number;
   material?: MaterialKind;
   mapping?: MaterialFrame | null;
+  uv?: [number, number][];
 };
 const subtract = (a: Vec3, b: Vec3) => point(a.x - b.x, a.y - b.y, a.z - b.z);
 const cross = (a: Vec3, b: Vec3) =>
@@ -149,14 +150,17 @@ export function assemblyFaces(parts: PlacedPart[]) {
           ? tubeFaces(shape, part)
           : shape.kind === 'surface'
             ? [
-                face(
-                  shape.points,
-                  part,
-                  shape.color,
-                  shape.material,
-                  shape.alpha,
-                  shape.underlay,
-                ),
+                {
+                  ...face(
+                    shape.points,
+                    part,
+                    shape.color,
+                    shape.material,
+                    shape.alpha,
+                    shape.underlay,
+                  ),
+                  uv: shape.uv,
+                },
               ]
             : boxFaces(shape, part),
       ),

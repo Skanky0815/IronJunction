@@ -45,7 +45,7 @@ function placedTree(yaw: number, species: TreeStudySpecies) {
     {},
   );
 }
-function woodMaterial(part: Part, species: TreeStudySpecies) {
+export function woodMaterial(part: Part, species: TreeStudySpecies) {
   if (species === 'birch' && part.id === 'trunk') return birchBark(part.shapes);
   if (
     ['beech', 'birch'].includes(species) &&

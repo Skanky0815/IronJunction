@@ -43,7 +43,8 @@ export type MaterialKind =
   | 'windowGlass'
   | 'lampGlass'
   | 'litGlass'
-  | 'shedGlass';
+  | 'shedGlass'
+  | 'foliage';
 export type Tube = {
   kind: 'tube';
   from: Vec3;
@@ -69,6 +70,7 @@ export type Box = {
 export type Surface = {
   kind: 'surface';
   points: Vec3[];
+  uv?: [number, number][];
   color: number;
   alpha?: number;
   underlay?: boolean;
@@ -154,6 +156,15 @@ export function withDefaultView<T>(run: () => T): T {
     return run();
   } finally {
     setViewAngle(angle, elevation);
+  }
+}
+export function withBakeView<T>(elevation: number, run: () => T): T {
+  const { angle, elevation: before } = view;
+  setViewAngle(0, elevation);
+  try {
+    return run();
+  } finally {
+    setViewAngle(angle, before);
   }
 }
 export const viewElevation = () => view.elevation;

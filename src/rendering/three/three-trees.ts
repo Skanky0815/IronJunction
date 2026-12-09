@@ -1,4 +1,10 @@
 import { clearing } from '../vegetation-clearing';
+import { clearingMaskSource } from '../clearing-mask';
+import {
+  BAKE_ELEVATIONS,
+  cardHeight,
+  levelShares,
+} from '../vegetation-orientation';
 import {
   BufferAttribute,
   DoubleSide,
@@ -52,7 +58,12 @@ type Batch = {
   sites: InstancedBufferAttribute;
   count: number;
 };
-type Group = Batch & { id: number; all: Float32Array; bounds: CardBounds };
+type Group = Batch & {
+  id: number;
+  all: Float32Array;
+  bounds: CardBounds;
+  level: number;
+};
 type Canopy = Batch & { cells: CanopyCell[] };
 
 function quadArrays({ x, y, width, height }: CardBounds, levels: number[]) {
@@ -92,7 +103,8 @@ function frozen<T extends Object3D>(mesh: T) {
   return mesh;
 }
 
-const clearingUniforms = (b: CardBounds) => ({
+const clearingUniforms = (b: CardBounds, mask: ExternalTexture) => ({
+  uClearMask: { value: mask },
   uClearRect: { value: clearing.uniforms.uClearRect },
   uClearMix: { value: clearing.uniforms.uClearMix },
   uBox: { value: new Vector4(b.x, b.y, b.width, b.height) },
@@ -100,6 +112,7 @@ const clearingUniforms = (b: CardBounds) => ({
 
 function cardMaterial(
   map: ExternalTexture,
+  mask: ExternalTexture,
   bounds: CardBounds,
   reach: number,
   shared: SharedUniforms,
@@ -113,11 +126,12 @@ function cardMaterial(
       uMap: { value: map },
       uReach: { value: reach },
       uView: light.uView,
+      uCard: { value: new Vector4(1, 0, 1, 0) },
       uToSun: light.uToSun,
       uDay: shared.uDay,
       uShade: shared.uShade,
       uHaze: shared.uHaze,
-      ...clearingUniforms(bounds),
+      ...clearingUniforms(bounds, mask),
     },
     lights: true,
     side: DoubleSide,
@@ -171,11 +185,19 @@ function buildGroup(env: Env, card: TreeCard): Group {
     { geometry, sites } = quad(card.bounds, CARD_STRIDE, room),
     map = env.texture(card.source),
     reach = cardReach(card.bounds) + SELF_CLEARANCE,
-    material = cardMaterial(map, card.bounds, reach, env.shared, env.light),
+    material = cardMaterial(
+      map,
+      env.texture(clearingMaskSource),
+      card.bounds,
+      reach,
+      env.shared,
+      env.light,
+    ),
     mesh = frozen(new Mesh(geometry, material));
   geometry.boundingSphere = env.bounds;
   mesh.customDepthMaterial = cardDepth(map, env.light);
   mesh.receiveShadow = true;
+  mesh.castShadow = !card.level;
   return {
     id: ++env.ids,
     mesh,
@@ -183,6 +205,7 @@ function buildGroup(env: Env, card: TreeCard): Group {
     count: 0,
     all: card.sites,
     bounds: card.bounds,
+    level: card.level ?? 0,
   };
 }
 
@@ -199,6 +222,20 @@ function buildCanopy(env: Env, data: Float32Array): Canopy {
   geometry.boundingSphere = env.bounds;
   mesh.customDepthMaterial = material;
   return { mesh, sites, count: 0, cells: canopyCells(data) };
+}
+
+function levelCards(groups: Group[], view: ArrayLike<number>) {
+  const elevation = Math.atan2(1, view[2]),
+    shares = levelShares(elevation);
+  for (const { mesh, level } of groups) {
+    mesh.visible = !level || shares[level][1] > shares[level][0];
+    (mesh.material.uniforms.uCard.value as Vector4).set(
+      cardHeight(elevation, BAKE_ELEVATIONS[level]),
+      shares[level][0],
+      shares[level][1],
+      0,
+    );
+  }
 }
 
 function aimLight(light: Light, fit: ShadowFit, view: ArrayLike<number>) {
@@ -263,6 +300,7 @@ function aim(
   const { groups, canopies, shown } = grove,
     rise = aimLight(grove.env.light, fit, view);
   if (adopt(grove)) grove.aimed = '';
+  levelCards(groups, view);
   if (key === grove.aimed) return;
   grove.aimed = key;
   selectAll(groups, canopies, treeBox(fit), rise);
@@ -276,7 +314,7 @@ function cast(
   seen: number[],
 ) {
   for (const group of groups) {
-    if (!group.count) continue;
+    if (!group.count || group.level) continue;
     casters.push(group.mesh);
     seen.push(-1 - group.id, group.count);
   }

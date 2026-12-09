@@ -41,6 +41,8 @@ export function loadTreeStudyFoliage(): Promise<void> {
   ).then(() => undefined);
   return pending;
 }
+export const treeFoliageTexture = (species: TreeStudySpecies = 'oak') =>
+  textures[species] ?? null;
 export const hasTreeStudyFoliage = (species: TreeStudySpecies = 'oak') =>
   !!textures[species];
 

@@ -1,4 +1,5 @@
-import { withDefaultView } from './modular/assembly';
+import { withBakeView } from './modular/assembly';
+import { BAKE_ELEVATIONS } from './vegetation-orientation';
 import { withoutGpu } from './gpu/gpu-routing';
 import { Rectangle, Sprite } from 'pixi.js';
 import type { Renderer, Texture } from 'pixi.js';
@@ -6,6 +7,8 @@ import { createVegetationModel, vegetationYaw } from './vegetation-model';
 import type { VegetationKind } from './vegetation-model';
 
 type Prototype = { texture: Texture; bounds: Rectangle };
+const RESOLUTION = 64;
+const TILTED_RESOLUTION = 36;
 export class VegetationLibrary {
   private readonly prototypes = new Map<string, Prototype>();
   constructor(private readonly renderer: Renderer) {}
@@ -17,19 +20,26 @@ export class VegetationLibrary {
     sprite.eventMode = 'none';
     return sprite;
   }
-  prototype(kind: VegetationKind, pose: number) {
+  prototype(kind: VegetationKind, pose: number, level = 0) {
     const slot = pose % (kind === 'forest' ? 8 : 4);
-    const key = `${kind}:${slot}`;
-    let prototype = this.prototypes.get(key);
+    const key = `${kind}:${slot}`,
+      stored = `${key}:${level}`;
+    let prototype = this.prototypes.get(stored);
     if (!prototype) {
       prototype = withoutGpu(() =>
-        withDefaultView(() => this.build(kind, slot)),
+        withBakeView(BAKE_ELEVATIONS[level], () =>
+          this.build(kind, slot, level ? TILTED_RESOLUTION : RESOLUTION),
+        ),
       );
-      this.prototypes.set(key, prototype);
+      this.prototypes.set(stored, prototype);
     }
     return { ...prototype, key };
   }
-  private build(kind: VegetationKind, pose: number): Prototype {
+  private build(
+    kind: VegetationKind,
+    pose: number,
+    resolution: number,
+  ): Prototype {
     const model = createVegetationModel(kind, vegetationYaw(kind, pose));
     const b = model.getLocalBounds();
     const bounds = new Rectangle(
@@ -41,7 +51,7 @@ export class VegetationLibrary {
     const texture = this.renderer.generateTexture({
       target: model,
       frame: bounds,
-      resolution: 64,
+      resolution,
       antialias: false,
       clearColor: [0, 0, 0, 0],
       textureSourceOptions: { scaleMode: 'linear', autoGenerateMipmaps: true },

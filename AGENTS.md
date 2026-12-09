@@ -60,7 +60,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 ## 3D-Modelle und drehbare Kamera
 
 - Die Karte hat eine drehbare und neigbare Kamera. Objekte mit Höhe werden als metrische 3D-Bauteilmodelle gebaut und über den GPU-Pfad gezeichnet, nicht als Rasterbild oder als 2D-Zeichnung mit fest eingebackener Schrägsicht. Details siehe `docs/MODULAR_GRAPHICS.md` (Abschnitt „Drehbare Kamera und GPU-Darstellung“).
-- Modelle sind unabhängig von der Blickrichtung: keine Auswahl oder Reihenfolge nach Kamerawinkel, kein Verwerfen von Rückflächen, keine Spiegelung per `scale.x = -1`, kein Zwischenspeichern als Textur. Verdeckung regelt der Tiefenpuffer.
+- Modelle sind unabhängig von der Blickrichtung: keine Auswahl oder Reihenfolge nach Kamerawinkel, kein Verwerfen von Rückflächen, keine Spiegelung per `scale.x = -1`, kein Zwischenspeichern als Textur. Verdeckung regelt der Tiefenpuffer. Einzige Ausnahme sind Vegetationskarten, die je Kameraneigung gebacken und ausgewählt werden (ADR 0022).
 - Schrift, Symbole und Kleinteile gehören als Flächen ins Modell oder als mitgeführte Anschrift auf alle betroffenen Wände; Signale und Tafeln stehen in echter Ausrichtung zur Fahrtrichtung.
 - Bildschirm- und Weltkoordinaten nur über die gemeinsamen Kamerafunktionen umrechnen, nie über `tx + x * scale`; das gilt auch für Browsertests.
 - Neue oder geänderte Modelle im Testgleis und auf der Karte aus mehreren Kamerawinkeln prüfen, mindestens Startansicht und Gegenseite.

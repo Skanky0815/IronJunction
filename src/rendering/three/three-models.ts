@@ -118,7 +118,9 @@ function joinBatch(parts: Parts, source: ModelMesh, live: Live, look: Look) {
   return parts.instancer.join(key, live, () => ({
     geometry,
     material: parts.materials.of(source, look, true),
-    depth: parts.materials.batchDepth(),
+    depth: live.entry.cut
+      ? parts.materials.cutDepth(source)
+      : parts.materials.batchDepth(),
     glow: look.glow,
     letters: look.letters,
     casts: look.write,
@@ -140,6 +142,7 @@ function createAdopter(parts: Parts) {
       pose = poseSource(source),
       table = (pose && poseTableOf(pose)) ?? null;
     if (pose) mesh.customDepthMaterial = materials.depthOf(pose);
+    else if (entry.cut) mesh.customDepthMaterial = materials.cutDepth(source);
     const live = newLive(++ids, mesh, entry, place, table);
     lives.set(source, live);
     source.drawn = live;

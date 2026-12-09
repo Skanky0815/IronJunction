@@ -37,6 +37,12 @@ function mapHandlers(ctx: AppCtx) {
   };
 }
 
+const graphics = (view: AppCtx['ui']['view']) => ({
+  shadows: view.shadows,
+  steam: view.steam,
+  trees: view.trees,
+});
+
 function MapView({ ctx }: { ctx: AppCtx }) {
   const { view, hover, nav, panels } = ctx.ui;
   return (
@@ -55,8 +61,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showLoadingZones={view.showLoadingZones}
       showTrackAreas={view.showTrackAreas}
       showNumbers={view.showNumbers}
-      shadows={view.shadows}
-      steam={view.steam}
+      {...graphics(view)}
       mode={nav.mode}
       debug={panels.debug}
       onScale={panels.setMapScale}

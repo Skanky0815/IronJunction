@@ -1,8 +1,11 @@
 import {
+  CUTOUT_SAMPLE,
+  FOLIAGE_SHADE_LIFT,
   GLOW_VERTEX,
   MATERIAL_SAMPLERS,
   POSE_GLSL,
   SAMPLE_MATERIAL,
+  SAMPLERS,
 } from '../gpu/gpu-shader';
 import { LETTER_BIAS, LETTER_SLOT_GLSL } from '../lettering/letter-shader';
 import { HAZE_GLSL, LAMP_GLSL, MODEL_LAMP_GAIN } from '../lights/light-shader';
@@ -156,6 +159,7 @@ ${HAZE_GLSL}
 void main() {
   float facing = smoothstep(0.0, ${FACING_FADE.toFixed(2)}, vFacing) * step(0.0001, vLight.y);
   float shade = 1.0 - uShade * facing * (1.0 - getShadowMask());
+  shade = mix(shade, 1.0, ${FOLIAGE_SHADE_LIFT} * step(${SAMPLERS}.5, vTex));
   vec3 normal = normalize(vNormal);
   float foot = (1.0 - smoothstep(0.0, ${FOOT_SHADE.height.toFixed(2)}, vPlace.y)) * step(-0.05, vPlace.y) * (1.0 - abs(normal.z));
   shade *= 1.0 - ${FOOT_SHADE.depth.toFixed(2)} * foot;
@@ -165,7 +169,7 @@ void main() {
   float cover = texture2D(uAtlas, vUv, ${LETTER_BIAS.toFixed(1)}).r;
   gl_FragColor = vec4(hazed(vColor * light, vPlace.x) * cover, cover);
 #else
-  vec4 t = sampleMaterial(vTex, vUv);
+  ${CUTOUT_SAMPLE}
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a) * light;
 #ifdef MODEL_GLOW
   color = mix(color, vGlowColor, vGlow);

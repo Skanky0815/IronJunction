@@ -16,6 +16,9 @@ import type {
 } from './vegetation-clearing';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
+import { modelTreesOf } from './world-view-model-trees';
+import { loadForestModels } from './trees/forest-loader';
+import { fillClearingMask } from './clearing-focus';
 
 export type ClearingSite = ClearingTree & { box: ClearingBox };
 
@@ -67,7 +70,10 @@ function clearingArea(ctx: WorldContext, camera: Camera, s: GameState) {
 
 function nearSites(ctx: WorldContext, target: ClearingTarget) {
   const grid = registered.get(ctx.layers.woodland);
-  if (!grid) return [];
+  return grid ? sitesNear(grid, worldBox(target)) : [];
+}
+
+function worldBox(target: ClearingTarget) {
   const m = stageToWorld();
   const points = [
     [target.left, target.top],
@@ -77,23 +83,42 @@ function nearSites(ctx: WorldContext, target: ClearingTarget) {
   ].map(([x, y]) => m.apply({ x, y }));
   const xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
-  return sitesNear(grid, {
+  return {
     left: Math.min(...xs) - REACH,
     right: Math.max(...xs) + REACH,
     top: Math.min(...ys) - REACH,
     bottom: Math.max(...ys) + REACH,
-  });
+  };
 }
 
-function fadedCount(ctx: WorldContext, target: ClearingTarget) {
-  if (target.strength <= 0) return 0;
+function clearingViewOf(ctx: WorldContext): ClearingView {
   const { sin, cos } = gpuView(),
     m = stageToWorld();
-  const clearingView: ClearingView = {
+  return {
     axes: { sin, cos, height: (view.uniforms.uView as Float32Array)[3] },
     project: (p) => m.applyInverse(p),
     screen: screenOf(ctx),
   };
+}
+
+function fadeModelTrees(ctx: WorldContext, target: ClearingTarget) {
+  const trees = modelTreesOf(ctx.layers.woodland);
+  if (!trees.length) return;
+  const clearingView = target.strength > 0 ? clearingViewOf(ctx) : null;
+  let faded = 0;
+  for (const tree of trees) {
+    const gone =
+      !!clearingView &&
+      clearingFade(tree, tree.box, target, clearingView) > FADED;
+    tree.object.visible = !gone;
+    if (gone) faded++;
+  }
+  ctx.element.dataset.fadedModelTreeCount = String(faded);
+}
+
+function fadedCount(ctx: WorldContext, target: ClearingTarget) {
+  if (target.strength <= 0) return 0;
+  const clearingView = clearingViewOf(ctx);
   return nearSites(ctx, target).filter(
     (site) => clearingFade(site, site.box, target, clearingView) > FADED,
   ).length;
@@ -102,8 +127,16 @@ function fadedCount(ctx: WorldContext, target: ClearingTarget) {
 export function createClearing(ctx: WorldContext, camera: Camera) {
   return (s: GameState) => {
     const screen = screenOf(ctx);
-    const target = clearingArea(ctx, camera, s);
-    if (!setVegetationClearing(target, screen)) return false;
+    const target = clearingArea(ctx, camera, s),
+      grown = loadForestModels(
+        ctx,
+        stageToWorld().apply({ x: screen.width / 2, y: screen.height / 2 }),
+      );
+    const masked =
+      target.strength > 0 &&
+      fillClearingMask(s, target, worldBox(target), stageToWorld(), screen);
+    fadeModelTrees(ctx, target);
+    if (!setVegetationClearing(target, screen)) return grown || masked;
     const data = ctx.element.dataset;
     data.vegetationClearing = target.strength.toFixed(2);
     data.fadedVegetationCount = String(fadedCount(ctx, target));

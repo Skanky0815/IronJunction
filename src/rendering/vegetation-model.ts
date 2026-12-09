@@ -1,4 +1,5 @@
 import { createTreeStudy } from './tree-study-drawing';
+import { createTreeMap } from './tree-map-drawing';
 import { createForestStudy } from './tree-study-forest';
 import { createUnderstoryStudy } from './tree-study-understory';
 import { loadTreeStudyFoliage } from './tree-study-foliage';
@@ -9,13 +10,14 @@ import type { TreeStudySpecies } from './tree-study-model';
 import type { UnderstoryKind } from './tree-study-understory';
 
 export type VegetationKind =
-  TreeStudySpecies | UnderstoryKind | 'oak-autumn' | 'forest';
+  TreeStudySpecies | UnderstoryKind | 'oak-autumn' | 'oak-map' | 'forest';
 export const VEGETATION_VARIANTS: Record<
   string,
   { kind: VegetationKind; label: string }
 > = {
   'oak-model': { kind: 'oak', label: 'Eiche' },
   'oak-autumn-model': { kind: 'oak-autumn', label: 'Eiche · Frühherbst' },
+  'oak-map-model': { kind: 'oak-map', label: 'Eiche · 3D für die Karte' },
   'maple-model': { kind: 'maple', label: 'Ahorn' },
   'beech-model': { kind: 'beech', label: 'Buche' },
   'birch-model': { kind: 'birch', label: 'Birke' },
@@ -43,6 +45,7 @@ export function vegetationYaw(kind: VegetationKind, pose: number) {
 }
 export function createVegetationModel(kind: VegetationKind, yaw: number) {
   if (kind === 'forest') return createForestStudy(yaw);
+  if (kind === 'oak-map') return createTreeMap(yaw, 'oak');
   if (kind === 'hazel' || kind === 'bramble' || kind === 'sapling')
     return createUnderstoryStudy(yaw, kind);
   return createTreeStudy(

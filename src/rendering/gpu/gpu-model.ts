@@ -1,4 +1,5 @@
 import { vegetationHeight } from '../vegetation-orientation';
+import { setCardLevels } from './card-levels';
 import {
   Container,
   Geometry,
@@ -58,6 +59,7 @@ export function setGpuView(rotation: number, elevation: number) {
   Object.assign(live, { sin, cos, slant });
   v.set([sin, cos, slant, height]);
   view.update();
+  setCardLevels(elevation);
   return true;
 }
 export const gpuView = () => live;
