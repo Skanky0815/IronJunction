@@ -13,6 +13,8 @@ import {
   industryRoles,
 } from '../../simulation/industries';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
+import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
+import { waitingForGang } from '../../simulation/parked-cargo';
 import {
   hoursState,
   readyForPickup,
@@ -55,7 +57,6 @@ function Kpis({ state, id }: Props) {
   const config = industry(id);
   const work = hoursState(config.hours, state.time);
   const load = hoursState(config.loading, state.time);
-  const open = openTransports(state, id);
   return (
     <div className="kpi-row">
       <Tile
@@ -73,12 +74,38 @@ function Kpis({ state, id }: Props) {
         value={load.open ? 'Offen' : 'Geschlossen'}
         note={load.text}
       />
-      <Tile
-        label="Offene Transporte"
-        value={String(open.length)}
-        note={`${readyForPickup(state, id).length} Wagen abholbereit`}
-      />
+      <TransportTile state={state} id={id} />
+      <GangTile state={state} id={id} />
     </div>
+  );
+}
+
+function TransportTile({ state, id }: Props) {
+  return (
+    <Tile
+      label="Offene Transporte"
+      value={String(openTransports(state, id).length)}
+      note={`${readyForPickup(state, id).length} Wagen abholbereit`}
+    />
+  );
+}
+
+function GangTile({ state, id }: Props) {
+  if (industry(id).unloadGangs === undefined) return null;
+  const gangs = gangStatus(state, id, (o) => waitingForGang(state, o));
+  const count = gangCapacity(id),
+    total = `${count} ${count === 1 ? 'Kolonne' : 'Kolonnen'}`;
+  if (gangs.closed)
+    return <Tile label="Entladekolonnen" value="Feierabend" note={total} />;
+  const waiting = gangs.waiting
+    ? ` · ${gangs.waiting} Wagen ${gangs.waiting === 1 ? 'wartet' : 'warten'}`
+    : '';
+  return (
+    <Tile
+      label="Entladekolonnen"
+      value={`${gangs.busy} im Einsatz · ${gangs.free} frei`}
+      note={`${total}${waiting}`}
+    />
   );
 }
 

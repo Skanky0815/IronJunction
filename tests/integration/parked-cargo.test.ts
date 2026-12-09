@@ -50,7 +50,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     run(s, PARKED_CARGO_DELAY - 1);
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
     run(s, 3);
-    expect(phases(s)).toEqual(['working', 'working', 'working']);
+    expect(phases(s)).toEqual(['working', 'working', 'pending']);
     expect(
       s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
     ).toHaveLength(1);
@@ -100,7 +100,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     run(s, PARKED_CARGO_DELAY - 10);
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
     run(s, 12);
-    expect(phases(s)).toEqual(['working', 'working', 'working']);
+    expect(phases(s)).toEqual(['working', 'working', 'pending']);
   });
 
   it('wartet bei vollem Lager und beginnt, sobald Platz ist', () => {
@@ -113,7 +113,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
     store.amount = free;
     run(s, 2);
-    expect(phases(s)).toEqual(['working', 'working', 'working']);
+    expect(phases(s)).toEqual(['working', 'working', 'pending']);
   });
 
   it('behält die abgelaufene Wartezeit über Speichern und Laden', () => {
@@ -123,7 +123,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     const loaded = validateSave(structuredClone(s));
     expect(loaded).toEqual(s);
     run(loaded, PARKED_CARGO_DELAY - 200 + 2);
-    expect(phases(loaded)).toEqual(['working', 'working', 'working']);
+    expect(phases(loaded)).toEqual(['working', 'working', 'pending']);
     const again = validateSave(structuredClone(loaded));
     run(again, 30);
     expect(

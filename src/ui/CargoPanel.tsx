@@ -2,7 +2,12 @@ import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
 import { cargoBusy, cargoReason, orderPositioned } from '../simulation/cargo';
-import { parkedForCargo, PARKED_CARGO_DELAY } from '../simulation/parked-cargo';
+import {
+  parkedForCargo,
+  PARKED_CARGO_DELAY,
+  waitingForGang,
+} from '../simulation/parked-cargo';
+import { WAITING_FOR_GANG } from '../simulation/unload-gangs';
 import { vehiclePoses } from '../simulation/track';
 import type { MapControls } from '../rendering/WorldView';
 
@@ -97,6 +102,8 @@ function parkedHint(state: GameState, orders: CargoOrder[]) {
     (o) => o.phase === 'pending' && parkedForCargo(state, o),
   );
   if (!parked) return null;
+  if (orders.some((o) => waitingForGang(state, o)))
+    return `${WAITING_FOR_GANG}: Alle Kolonnen am Anschluss sind beschäftigt.`;
   const left =
     (parked.parkedAt ?? state.time) + PARKED_CARGO_DELAY - state.time;
   const minutes = Math.max(1, Math.ceil(left / 60));

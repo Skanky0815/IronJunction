@@ -11,7 +11,7 @@
 }
 .industry-head > .kpi-row:only-child {
   grid-column: 1 / -1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
 .industry-greeting {
   display: flex;

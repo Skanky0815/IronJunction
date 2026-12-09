@@ -1,4 +1,5 @@
 import { drawCouplings } from './world-view-couplings';
+import { drawUnloadWorkers } from './world-view-unload-workers';
 import { createRoadCrossing } from './world-view-road-crossing';
 import { drawWorldPassengers } from './world-view-passengers';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
@@ -185,6 +186,7 @@ function drawDynamicLayer(
     lightPools(ctx).update();
   drawRailEquipment(scene, frame);
   gpuLift(RAIL_LEVEL, () => drawWorldPersonnel(frame, scene.personnel, poses));
+  drawUnloadWorkers(frame, scene.workers, poses);
   updateEngineShedRoof(element, frame, poses);
   drawNumberPlates(frame, poses, scene);
   drawJourneyTarget({ ...frame, g: scene.targets });

@@ -33,6 +33,7 @@ export type IndustryConfig = {
   recipes: RecipeConfig[];
   hours: Hours;
   loading: Hours;
+  unloadGangs?: number;
 };
 export type IndustryRole = 'Produzent' | 'Verarbeiter' | 'Verbraucher';
 
@@ -92,6 +93,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     ],
     hours: [[6, 18]],
     loading: [[6, 20]],
+    unloadGangs: 2,
   },
   {
     id: 'mine',
@@ -135,6 +137,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     ],
     hours: [[7, 19]],
     loading: [[6, 20]],
+    unloadGangs: 1,
   },
   {
     id: 'lindenau',
@@ -206,6 +209,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     recipes: [],
     hours: ALL_DAY,
     loading: ALL_DAY,
+    unloadGangs: 1,
   },
 ];
 

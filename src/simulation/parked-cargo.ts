@@ -2,8 +2,9 @@ import type { CargoOrder, GameState } from '../shared/types';
 import { cargoReason, cargoWaitReason } from './cargo';
 import { powered } from './engine-guards';
 import { emit } from './engine-events';
-import { siteLabel } from './industries';
+import { siteIndustry, siteLabel } from './industries';
 import { loadingFacility } from './station-loading';
+import { gangsFree, oldestFirst, WAITING_FOR_GANG } from './unload-gangs';
 
 export const PARKED_CARGO_DELAY = 300;
 
@@ -23,6 +24,19 @@ export function parkedForCargo(s: GameState, o: CargoOrder) {
   );
 }
 
+export function readyForWork(s: GameState, o: CargoOrder) {
+  return (
+    o.parkedAt !== undefined &&
+    Math.floor(s.time) - o.parkedAt >= PARKED_CARGO_DELAY &&
+    parkedForCargo(s, o) &&
+    !cargoWaitReason(s, o)
+  );
+}
+
+export function waitingForGang(s: GameState, o: CargoOrder) {
+  return o.operation === 'unload' && readyForWork(s, o);
+}
+
 function startParked(s: GameState, o: CargoOrder) {
   o.phase = 'working';
   delete o.parkedAt;
@@ -34,15 +48,26 @@ function startParked(s: GameState, o: CargoOrder) {
   );
 }
 
-function checkParked(s: GameState, o: CargoOrder) {
+function trackParking(s: GameState, o: CargoOrder) {
   if (!parkedForCargo(s, o)) return void delete o.parkedAt;
   o.parkedAt ??= Math.floor(s.time);
-  if (Math.floor(s.time) - o.parkedAt < PARKED_CARGO_DELAY) return;
-  if (!cargoWaitReason(s, o)) startParked(s, o);
+}
+
+function startUnloads(s: GameState, ready: CargoOrder[]) {
+  for (const o of ready.toSorted(oldestFirst)) {
+    if (gangsFree(s, siteIndustry(o.site).id) > 0) startParked(s, o);
+    else consistOf(s, o)!.status = WAITING_FOR_GANG;
+  }
 }
 
 export function tickParkedCargo(s: GameState, dt: number) {
   if (Math.floor(s.time) === Math.floor(s.time - dt)) return;
   for (const o of s.orders)
-    if (o.phase === 'pending' || o.parkedAt !== undefined) checkParked(s, o);
+    if (o.phase === 'pending' || o.parkedAt !== undefined) trackParking(s, o);
+  const ready = s.orders.filter((o) => readyForWork(s, o));
+  for (const o of ready) if (o.operation === 'load') startParked(s, o);
+  startUnloads(
+    s,
+    ready.filter((o) => o.operation === 'unload'),
+  );
 }
