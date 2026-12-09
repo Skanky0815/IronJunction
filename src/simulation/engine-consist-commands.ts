@@ -10,7 +10,6 @@ import { MAINTENANCE, maintenanceDue } from './maintenance';
 import { chargeService } from './settlement';
 import { planCoalService } from './coal-service';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
-import { startCargo } from './cargo';
 import { readyFreight } from './freight';
 import { canService, SERVICE_DURATION } from './service';
 import { brakingDistance } from './motion';
@@ -26,12 +25,11 @@ const SERVICE_STATUS = {
   water: 'Wasserfassen',
   repair: 'Reparatur',
 } as const;
+export const PARK_FOR_CARGO =
+  'Wagen in der Ladezone abstellen und die Lok abkuppeln; die Arbeit beginnt nach fünf Minuten von selbst.';
 export function startCargoWork(s: GameState, c: Consist) {
   if (quarryOrders(s, c).length) return startQuarryLoading(s, c);
-  stopped(s, c);
-  const count = startCargo(s, c);
-  delete c.journey;
-  emit(s, `Ladearbeiten für ${count} Wagen begonnen.`);
+  throw Error(PARK_FOR_CARGO);
 }
 export function reportFreightReady(s: GameState, c: Consist) {
   readyFreight(s, c);

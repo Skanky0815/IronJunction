@@ -8,8 +8,7 @@ import {
   syncCargoVehicle,
 } from '../../simulation/economy-wagons';
 import { updateTransports } from '../../simulation/economy-transport';
-import { applyCommand } from '../../simulation/engine';
-import { tickCargo } from '../../simulation/cargo';
+import { startCargo, tickCargo } from '../../simulation/cargo';
 import type { GameState, TransportOrder, Vehicle } from '../../shared/types';
 import { levelNetwork, levelState, parked, straight } from '../kit';
 import type { TestLevel } from '../kit';
@@ -60,7 +59,10 @@ function parcels(s: GameState): TransportOrder {
 
 function unload(s: GameState, v: Vehicle) {
   syncCargoVehicle(v, loadNeighbourOrder(s, v, parcels(s), 3));
-  applyCommand(s, { type: 'cargo', consistId: v.id });
+  startCargo(
+    s,
+    s.consists.find((x) => x.id === v.id)!,
+  );
 }
 
 export function pwpostRampState() {

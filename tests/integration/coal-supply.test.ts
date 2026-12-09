@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { startWork } from '../helpers/cargo-work';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { cargoWaitReason } from '../../src/simulation/cargo';
 import { stock, storeState } from '../../src/simulation/economy-state';
@@ -11,7 +12,7 @@ describe('coal wagon, bunker and locomotive supply chain', () => {
     const initial = stock(s, 'bw', 'Kohle'),
       load = v.load;
     expect(validateSave(s)).toEqual(s);
-    applyCommand(s, { type: 'cargo', consistId: wagon.id });
+    startWork(s, wagon.id);
     for (let i = 0; i < 500; i++) tick(s);
     expect(v.load).toBeLessThan(load);
     expect(stock(s, 'bw', 'Kohle') + v.load).toBeCloseTo(initial + load, 7);
@@ -43,7 +44,7 @@ describe('coal wagon, bunker and locomotive supply chain', () => {
     const { s, v, wagon, order } = coalSupplySetup();
     const store = storeState(s, 'bw', 'Kohle')!;
     store.amount = 20;
-    applyCommand(s, { type: 'cargo', consistId: wagon.id });
+    startWork(s, wagon.id);
     expect(cargoWaitReason(s, order)).toContain('voll');
     const load = v.load,
       head = wagon.head;

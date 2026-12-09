@@ -2,7 +2,7 @@ import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
 import { cargoBusy, cargoReason, orderPositioned } from '../simulation/cargo';
-import { loadingFacility } from '../simulation/station-loading';
+import { parkedForCargo, PARKED_CARGO_DELAY } from '../simulation/parked-cargo';
 import { vehiclePoses } from '../simulation/track';
 import type { MapControls } from '../rendering/WorldView';
 
@@ -65,19 +65,24 @@ export function CargoDetails(props: CargoDetailsProps) {
 }
 
 function CargoButtons({
+  quarry,
   disabled,
   start,
   onSelect,
 }: {
+  quarry: boolean;
   disabled: boolean;
   start: () => void;
   onSelect?: () => void;
 }) {
+  if (!quarry && !onSelect) return null;
   return (
     <div className="cargo-buttons">
-      <button className="primary" disabled={disabled} onClick={start}>
-        Ladearbeiten starten
-      </button>
+      {quarry && (
+        <button className="primary" disabled={disabled} onClick={start}>
+          Ladearbeiten starten
+        </button>
+      )}
       {onSelect && (
         <button className="secondary" onClick={onSelect}>
           Auswählen
@@ -87,11 +92,24 @@ function CargoButtons({
   );
 }
 
-const startable = (state: GameState, orders: CargoOrder[]) =>
-  orders.filter(
-    (o) =>
-      !loadingFacility(o.site)?.requiresLocomotive && !cargoReason(state, o),
+function parkedHint(state: GameState, orders: CargoOrder[]) {
+  const parked = orders.find(
+    (o) => o.phase === 'pending' && parkedForCargo(state, o),
   );
+  if (!parked) return null;
+  const left =
+    (parked.parkedAt ?? state.time) + PARKED_CARGO_DELAY - state.time;
+  const minutes = Math.max(1, Math.ceil(left / 60));
+  return `Abgestellt: Die Arbeit beginnt in etwa ${minutes} min von selbst.`;
+}
+
+function waitHint(state: GameState, orders: CargoOrder[]) {
+  if (orders.some((o) => o.phase === 'working')) return null;
+  return parkedHint(state, orders) ?? cargoHint(state, orders) ?? PARK_HINT;
+}
+
+const PARK_HINT =
+  'Wagen in der Ladezone abstellen und die Lok abkuppeln; die Arbeit beginnt nach fünf Minuten von selbst.';
 
 type CargoActionProps = {
   state: GameState;
@@ -107,7 +125,6 @@ function CargoActions({
   orders,
   onSelect,
 }: CargoActionProps) {
-  const eligible = startable(state, orders);
   const busy = cargoBusy(state, consist) || !!consist.quarry;
   const quarry =
     quarryOrders(state, consist).length > 0 &&
@@ -115,16 +132,16 @@ function CargoActions({
     consist.speed === 0 &&
     consist.target === null &&
     !state.reservations.some((r) => r.consistId === consist.id);
+  const hint = quarry || busy ? null : waitHint(state, orders);
   return (
     <>
       <CargoButtons
-        disabled={(!eligible.length && !quarry) || busy}
+        quarry={quarry}
+        disabled={busy}
         start={() => command({ type: 'cargo', consistId: consist.id })}
         onSelect={onSelect}
       />
-      {!eligible.length && !quarry && !busy && (
-        <p className="subtle">{cargoHint(state, orders)}</p>
-      )}
+      {hint && <p className="subtle">{hint}</p>}
     </>
   );
 }

@@ -9,8 +9,7 @@ import {
 } from '../simulation/economy-wagons';
 import { nextEconomyId } from '../simulation/economy-state';
 import { updateTransports } from '../simulation/economy-transport';
-import { applyCommand } from '../simulation/engine';
-import { tickCargo } from '../simulation/cargo';
+import { startCargo, tickCargo } from '../simulation/cargo';
 import { levelNetwork, levelState, parked, straight } from './kit';
 import type { GameState, TransportOrder, Vehicle } from '../shared/types';
 
@@ -79,7 +78,10 @@ function start(s: GameState, v: Vehicle, index: number) {
       ? loadNeighbourOrder(s, v, t, 6)
       : createWagonOrder(s, v, t, 6);
   syncCargoVehicle(v, o);
-  applyCommand(s, { type: 'cargo', consistId: v.id });
+  startCargo(
+    s,
+    s.consists.find((x) => x.id === v.id)!,
+  );
 }
 
 function track(id: string, name: string, from: string, to: string, y: number) {

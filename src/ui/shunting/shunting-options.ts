@@ -1,4 +1,5 @@
 import type { MapPick } from '../../rendering/world-view-types';
+import { cargoActionTitle } from '../../simulation/cargo-labels';
 import type { GameState, ShuntStep } from '../../shared/types';
 import { automaticConsist } from '../../simulation/freight';
 import { loadingOptions } from './loading-options';
@@ -77,8 +78,8 @@ export function stepTitle(step: ShuntStep) {
   if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
   if (step.kind === 'coal') return `Bekohlen an der ${step.label}`;
   if (step.kind === 'repair') return `Reparieren im ${step.label}`;
-  if (step.kind === 'load') return `Beladen ${step.label}`;
-  if (step.kind === 'unload') return `Entladen ${step.label}`;
+  if (step.kind === 'load' || step.kind === 'unload')
+    return `${cargoActionTitle(step.kind, step.site)} ${step.label}`;
   if (step.kind === 'drive') return `Fahren zu ${step.label}`;
   if (step.kind === 'pullOut') return `Ausziehen ${step.label}`;
   if (step.kind === 'couple') return `Ankuppeln ${step.label}`;

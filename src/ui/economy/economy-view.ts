@@ -39,7 +39,7 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   if (pending[0]?.site === 'mine')
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
   if (pending.length)
-    return `${pending.length} Wagen in die Ladezone am ${siteLabel(pending[0].site)} stellen und Ladearbeiten starten.`;
+    return `${pending.length} Wagen in die Ladezone am ${siteLabel(pending[0].site)} stellen und abstellen; die Arbeit beginnt nach fünf Minuten von selbst.`;
   if (orders.some((o) => o.phase === 'ready' && o.operation === 'load'))
     return 'Beladene Wagen der Übergabe nach Lindenau mitgeben.';
   return null;

@@ -1,7 +1,7 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { Consist, GameState, LoadingSite } from '../shared/types';
 import { INDUSTRIES } from './industries';
-import { cargoWaitReason, inZone } from './cargo';
+import { inZone } from './cargo';
 import { loadingZone } from './loading-zones';
 import { consistLength, locate, routeTo } from './track';
 import {
@@ -47,21 +47,20 @@ export function zoneOrdersPlaced(s: GameState, c: Consist, step: CargoStep) {
   return orders.every((o) => o.phase !== 'pending' || inZone(s, o));
 }
 
-function pendingCheck(
+export function zoneWagons(s: GameState, c: Consist, step: CargoStep) {
+  return stationOrders(s, step)
+    .map((o) => o.vehicleId)
+    .filter((id) => c.vehicleIds.includes(id));
+}
+
+function parkedCheck(
   s: GameState,
+  c: Consist,
   step: CargoStep,
-  start: () => string | null,
+  park: () => string | null,
 ): Check {
-  const orders = stationOrders(s, step);
-  if (orders.every((o) => o.phase === 'ready')) return 'done';
-  const working = orders.filter((o) => o.phase === 'working');
-  if (working.length)
-    return {
-      wait:
-        working.map((o) => cargoWaitReason(s, o)).find(Boolean) ??
-        `${step.kind === 'load' ? 'Beladen' : 'Entladen'} läuft`,
-    };
-  return { wait: start() ?? 'Ladearbeiten beginnen' };
+  if (!zoneWagons(s, c, step).length) return 'done';
+  return { wait: park() ?? 'Wagen werden abgestellt' };
 }
 
 export function checkZoneCargo(
@@ -73,8 +72,9 @@ export function checkZoneCargo(
   if (c.journey || c.target !== null || c.speed > 0) return { wait: c.status };
   if (c.stopReason === 'manual') return 'interrupted';
   try {
+    if (!zoneWagons(s, c, step).length) return 'done';
     stationConsist(s, c, stationOrders(s, step));
-    return pendingCheck(s, step, start);
+    return parkedCheck(s, c, step, start);
   } catch (error) {
     return {
       wait: error instanceof Error ? error.message : 'Ladeschritt offen.',

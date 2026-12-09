@@ -1,8 +1,9 @@
 import { createWorld } from '../../src/simulation/world';
+import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
-import { applyCommand, tick } from '../../src/simulation/engine';
+import { tick } from '../../src/simulation/engine';
 import { planEconomy } from '../../src/simulation/economy';
 import { storeState } from '../../src/simulation/economy-state';
 import { loadAtNeighbour } from '../../src/simulation/economy-wagons';
@@ -74,7 +75,7 @@ describe('Wagen nach der Entladung', () => {
       phase: 'pending',
     });
     const c = s.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     run(s, next.duration + 1);
     expect(s.vehicles['wagen-04'].orderId).toBe(next.id);
     expect(next.phase).toBe('ready');

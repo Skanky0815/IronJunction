@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -36,7 +37,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     const s = consist('saw'),
       c = s.consists[0];
     drive(s, 'saw', sawHead(s, 10));
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     const wagons = c.vehicleIds.length - 1;
     applyCommand(s, { type: 'split', consistId: c.id, after: wagons });
     const loco = s.consists.at(-1)!;
@@ -63,7 +64,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     const before = vehiclePoses(s),
       store = storeState(s, 'saw', 'Stückgut')!,
       stockBefore = store.amount + 24 + store.consumed;
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     for (
       let i = 0;
       i < 200000 && s.orders.some((o) => o.phase === 'working');

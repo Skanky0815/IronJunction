@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import type { Commodity } from '../../src/shared/economy-types';
@@ -87,11 +88,11 @@ describe('Ankuppeln während der Ladearbeiten', () => {
     const balance = () => store.amount + store.consumed - store.produced;
     const total =
       balance() + WAGONS.reduce((sum, id) => sum + s.vehicles[id].load, 0);
-    applyCommand(s, { type: 'cargo', consistId: wagons.id });
+    startWork(s, wagons.id);
     run(s, 600);
     locoBehind(s);
     const train = interrupted(s, 'Stückgut');
-    applyCommand(s, { type: 'cargo', consistId: train.id });
+    startWork(s, train.id);
     run(s, 4300);
     expect(ordersOf(s).every((o) => o.phase === 'ready')).toBe(true);
     expect(WAGONS.every((id) => s.vehicles[id].load === 0)).toBe(true);
@@ -107,7 +108,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
     run(s, 3);
     const order = ordersOf(s, ['wagen-04'])[0];
     expect(order).toMatchObject({ operation: 'load', phase: 'pending' });
-    applyCommand(s, { type: 'cargo', consistId: consistOf(s, 'wagen-04').id });
+    startWork(s, consistOf(s, 'wagen-04').id);
     run(s, order.duration / 3);
     const partial = s.vehicles['wagen-04'].load;
     expect(partial).toBeGreaterThan(0);
@@ -115,7 +116,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
     locoBehind(s);
     const train = interrupted(s, 'Schnittholz');
     expect(s.vehicles['wagen-04'].load).toBe(partial);
-    applyCommand(s, { type: 'cargo', consistId: train.id });
+    startWork(s, train.id);
     run(s, order.duration);
     expect(order.phase).toBe('ready');
     expect(s.vehicles['wagen-04'].load).toBe(order.amount);
@@ -124,7 +125,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
   it('behandelt die Unterbrechung im Rangierplan nicht als erledigt', () => {
     const s = createWorld();
     const wagons = atSaw(s);
-    applyCommand(s, { type: 'cargo', consistId: wagons.id });
+    startWork(s, wagons.id);
     run(s, 300);
     locoBehind(s);
     const train = interrupted(s, 'Stückgut');
@@ -145,8 +146,8 @@ describe('Ankuppeln während der Ladearbeiten', () => {
       consistId: consistOf(s, 'wagen-04').id,
       after: 1,
     });
-    applyCommand(s, { type: 'cargo', consistId: consistOf(s, 'wagen-04').id });
-    applyCommand(s, { type: 'cargo', consistId: consistOf(s, 'wagen-05').id });
+    startWork(s, consistOf(s, 'wagen-04').id);
+    startWork(s, consistOf(s, 'wagen-05').id);
     run(s, 300);
     const loco = locoBehind(s);
     loco.head -= 5;

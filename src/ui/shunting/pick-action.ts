@@ -3,6 +3,7 @@ import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { pickStep } from './shunting-options';
 import { cargoHint } from './loading-options';
 import { pullOutZones } from '../../simulation/pull-out-zones';
+import { cargoActionTitle } from '../../simulation/cargo-labels';
 
 const TITLES: Record<ShuntStep['kind'], string> = {
   couple: 'Ankuppeln',
@@ -25,8 +26,14 @@ function detail(state: GameState, step: ShuntStep) {
   return { detail: `${step.label} · über ${zone?.markerId} mit Freigabe` };
 }
 
+function title(step: ShuntStep) {
+  return step.kind === 'load' || step.kind === 'unload'
+    ? cargoActionTitle(step.kind, step.site)
+    : TITLES[step.kind];
+}
+
 export function stepAction(state: GameState, step: ShuntStep): PointerAction {
-  return { kind: step.kind, title: TITLES[step.kind], ...detail(state, step) };
+  return { kind: step.kind, title: title(step), ...detail(state, step) };
 }
 
 export function pickAction(

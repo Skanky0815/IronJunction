@@ -1,4 +1,5 @@
 import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
+import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -106,7 +107,7 @@ function switchTrack(
 }
 
 function work(s: GameState, consistId: string) {
-  applyCommand(s, { type: 'cargo', consistId });
+  startWork(s, consistId);
   const c = s.consists.find((c) => c.id === consistId)!;
   expect(!!c.quarry || s.orders.some((o) => o.phase === 'working')).toBe(true);
   for (
@@ -176,7 +177,7 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     applyCommand(s, { type: 'split', consistId: c.id, after: 1 });
     const loco = s.consists.at(-1)!;
     switchTrack(s, loco, 'sawLogs');
-    applyCommand(s, { type: 'cargo', consistId: loco.id });
+    startWork(s, loco.id);
     applyCommand(s, { type: 'split', consistId: loco.id, after: 1 });
     const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
     expect(logs.phase).toBe('working');

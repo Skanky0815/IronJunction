@@ -16,8 +16,16 @@ const ACTIONS: [PointerActionKind, string, string][] = [
     'Ausziehen',
     'Hinter das Rangiersignal bzw. die Rangiergrenze ausziehen.',
   ],
-  ['load', 'Beladen', 'Die vorgesehenen Wagen an der Ladestelle beladen.'],
-  ['unload', 'Entladen', 'Die vorgesehenen Wagen an der Ladestelle entladen.'],
+  [
+    'load',
+    'Zum Beladen abstellen',
+    'Die Wagen in die Ladezone stellen und abkuppeln; am Schotterwerk lädt die Lok selbst.',
+  ],
+  [
+    'unload',
+    'Zum Entladen abstellen',
+    'Die Wagen in die Ladezone stellen und abkuppeln; entladen wird nach fünf Minuten.',
+  ],
   ['water', 'Wasser nehmen', 'Die Lok am Wasserkran versorgen.'],
   ['coal', 'Bekohlen', 'Den Kohlevorrat an der Bekohlung ergänzen.'],
   ['repair', 'Reparieren', 'Die Lok zur Wartung in den Lokschuppen schicken.'],

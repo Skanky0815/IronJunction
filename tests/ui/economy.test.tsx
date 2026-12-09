@@ -36,15 +36,14 @@ describe('Aufträge und Betriebe', () => {
     expect(within(cancelled).queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('selects a consist from the wagon tab next to the loading button', () => {
+  it('selects a consist from the wagon tab without a manual loading button', () => {
     renderShell();
     nav('Aufträge');
     fireEvent.click(screen.getByRole('tab', { name: 'Wagen' }));
     const group = document.querySelector<HTMLElement>('.cargo-consist')!;
-    const load = within(group).getByRole('button', {
-      name: 'Ladearbeiten starten',
-    }) as HTMLButtonElement;
-    expect(load.disabled).toBe(true);
+    expect(
+      within(group).queryByRole('button', { name: 'Ladearbeiten starten' }),
+    ).toBeNull();
     fireEvent.click(within(group).getByRole('button', { name: 'Auswählen' }));
     expect(screen.queryByRole('dialog', { name: 'Aufträge' })).toBeNull();
     expect(document.querySelector('.vehicle-details')).not.toBeNull();

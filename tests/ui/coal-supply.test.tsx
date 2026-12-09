@@ -5,15 +5,15 @@ import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
 
 describe('Kohlewagen am Bansen', () => {
-  it('unloads through the normal cargo command into the bunker', () => {
+  it('unloads a parked coal wagon into the bunker on its own', () => {
     const game = renderShell(scenarios.coalWagonAtBunker());
     game.select({ kind: 'vehicle', id: 'wagen-01' });
     expect(stock(game.latest.state, 'bw', 'Kohle')).toBe(8);
     const details = document.querySelector('.vehicle-details') as HTMLElement;
-    fireEvent.click(
-      within(details).getByRole('button', { name: 'Ladearbeiten starten' }),
-    );
-    expect(game.commands.at(-1)).toMatchObject({ type: 'cargo' });
+    expect(
+      within(details).queryByRole('button', { name: 'Ladearbeiten starten' }),
+    ).toBeNull();
+    game.run(310);
     const cargo = document.querySelector('.cargo-details')?.textContent;
     expect(cargo).toContain('Ladearbeiten');
     expect(cargo).toContain('Bw · Bekohlung');

@@ -4,7 +4,7 @@ import { createWorld } from '../../src/simulation/world';
 import { storeState } from '../../src/simulation/economy-state';
 import { pickStep } from '../../src/ui/shunting/shunting-options';
 
-it('couples the wagons, pushes them into the sawmill zone and unloads them', () => {
+it('couples the wagons, parks them in the sawmill zone and lets them unload on their own', () => {
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const wagons = ['wagen-04', 'wagen-05', 'wagen-06'];
@@ -31,6 +31,15 @@ it('couples the wagons, pushes them into the sawmill zone and unloads them', () 
   const order = s.shunting[0];
   for (let i = 0; i < 200000 && order.status === 'running'; i++) tick(s);
   expect(order.status, order.reason).toBe('done');
+  const loco = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+  expect(wagons.some((id) => loco.vehicleIds.includes(id))).toBe(false);
+  expect(s.orders.some((o) => o.phase === 'working')).toBe(false);
+  for (
+    let i = 0;
+    i < 600000 && wagons.some((id) => s.vehicles[id].load > 0);
+    i++
+  )
+    tick(s);
   expect(wagons.every((id) => s.vehicles[id].load === 0)).toBe(true);
   expect(store.amount + store.consumed - store.produced).toBeCloseTo(
     before + carried,

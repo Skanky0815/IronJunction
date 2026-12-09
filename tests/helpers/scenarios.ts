@@ -1,8 +1,9 @@
 import { finishOrders } from './cargo';
+import { startWork } from './cargo-work';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { coalSupplySetup } from './coal-supply';
-import { applyCommand, tick } from '../../src/simulation/engine';
+import { tick } from '../../src/simulation/engine';
 import { validateSave } from '../../src/persistence/save';
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
 import type { GameState } from '../../src/shared/types';
@@ -38,7 +39,7 @@ export const scenarios = {
   coalWagonAtBunker: () => validateSave(coalSupplySetup().s),
   coalWagonNearlyUnloaded: () => {
     const { s, wagon, order } = coalSupplySetup();
-    applyCommand(s, { type: 'cargo', consistId: wagon.id });
+    startWork(s, wagon.id);
     while (order.remaining > 0.55) tick(s);
     return validateSave(s);
   },

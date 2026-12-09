@@ -5,6 +5,7 @@ import {
   zoneCargoSite,
   zoneGoal,
   zoneOrdersPlaced,
+  zoneWagons,
 } from './shunting-zone-cargo';
 import type { CargoStep } from '../shared/shunting-types';
 import {
@@ -131,13 +132,14 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
   return detach(s, c, step.wagonIds);
 }
 
-function startZoneCargo(s: GameState, c: Consist) {
-  return attempt(s, { type: 'cargo', consistId: c.id });
+function parkZoneWagons(s: GameState, c: Consist, step: CargoStep) {
+  const ids = zoneWagons(s, c, step);
+  return ids.length ? detach(s, c, ids) : null;
 }
 
 function beginZoneCargo(s: GameState, c: Consist, step: CargoStep) {
   try {
-    if (zoneOrdersPlaced(s, c, step)) return startZoneCargo(s, c);
+    if (zoneOrdersPlaced(s, c, step)) return parkZoneWagons(s, c, step);
   } catch (error) {
     return error instanceof Error ? error.message : 'Ladeschritt offen.';
   }
@@ -158,7 +160,7 @@ function arrived(c: Consist): Check {
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
   if (serviceStep(step)) return serviceProgress(s, c, moving(c));
   if (cargoStep(step) && zoneCargoSite(step.site))
-    return checkZoneCargo(s, c, step, () => startZoneCargo(s, c));
+    return checkZoneCargo(s, c, step, () => parkZoneWagons(s, c, step));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
   if (step.kind === 'drive' || step.kind === 'pullOut') return arrived(c);
   if (step.kind === 'detach')

@@ -92,17 +92,16 @@ export function CargoSection() {
     <Section title="Wagen beladen und abholen">
       <p>
         Jeder Wagen hat einen Auftrag (Reiter „Aufträge“). Wagen vollständig in
-        die passende Ladezone am Sägewerk, Schotterwerk oder Kohlenbansen
-        stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten starten“. Am
-        Kohlenbansen liegt die Markierung auf der Entladeseite; ein- und
-        ausblenden lässt sie sich unter „Optionen → Ansicht → Ladezonen“.
-        Während der Ladearbeit sind Bewegen und Trennen gesperrt. Ankuppeln
-        einer Lok unterbricht die Ladearbeit: Umgeschlagenes bleibt, der Rest
-        bleibt offen. Nach dem Nachdrücken erneut „Ladearbeiten starten“. Wagen
-        ohne Lok, die fünf Spielminuten still in ihrer Ladezone am Sägewerk,
-        Güterschuppen oder Bansen stehen, werden automatisch be- oder entladen,
-        sobald Lager und Verladezeit es zulassen. Am Schotterwerk braucht es
-        weiter die Lok.
+        die passende Ladezone am Sägewerk, Güterschuppen oder Kohlenbansen
+        stellen und ohne Lok abstellen: Nach fünf Spielminuten Stillstand
+        beginnen Be- oder Entladen von selbst, sobald Lager und Verladezeit es
+        zulassen. Einen Startknopf gibt es dort nicht; der Rangierschritt „Zum
+        Beladen/Entladen abstellen“ stellt die Wagen ab und gibt die Lok frei.
+        Ein- und ausblenden lässt sich die Markierung unter „Optionen → Ansicht
+        → Ladezonen“. Während der Ladearbeit sind Bewegen und Trennen gesperrt.
+        Ankuppeln einer Lok unterbricht die Ladearbeit: Umgeschlagenes bleibt,
+        der Rest bleibt offen und beginnt nach erneutem Abstellen wieder. Am
+        Schotterwerk lädt die Lok selbst mit „Ladearbeiten starten“.
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand

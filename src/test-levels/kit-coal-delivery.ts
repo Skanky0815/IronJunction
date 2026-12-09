@@ -1,5 +1,4 @@
-import { applyCommand } from '../simulation/engine';
-import { tickCargo } from '../simulation/cargo';
+import { startCargo, tickCargo } from '../simulation/cargo';
 import { loadAtNeighbour } from '../simulation/economy-wagons';
 import { coalDeliveryZone } from '../simulation/coal-sites';
 import { wagonClasses } from '../simulation/wagon-classes';
@@ -36,7 +35,10 @@ export function coalDeliveryState(facing: 1 | -1 = 1) {
     (a, b) => Number(b.to === 'bw') - Number(a.to === 'bw'),
   );
   loadAtNeighbour(s, v);
-  applyCommand(s, { type: 'cargo', consistId: c.id });
+  startCargo(
+    s,
+    s.consists.find((x) => x.id === c.id)!,
+  );
   tickCargo(s, 6);
   return s;
 }

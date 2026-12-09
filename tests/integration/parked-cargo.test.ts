@@ -157,4 +157,22 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
       'pending',
     ]);
   });
+
+  it('refuses a manual start at the sawmill and still waits for the parking time', () => {
+    const s = createWorld();
+    const c = atSaw(s);
+    applyCommand(s, { type: 'cargo', consistId: c.id });
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    expect(s.events.at(-1)?.message).toContain('von selbst');
+    run(s, PARKED_CARGO_DELAY + 2);
+    expect(phases(s)).toContain('working');
+  });
+
+  it('starts nothing for a locomotive still coupled in the zone', () => {
+    const s = createWorld();
+    atSaw(s);
+    locoAgainst(s);
+    run(s, PARKED_CARGO_DELAY + 30);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+  });
 });

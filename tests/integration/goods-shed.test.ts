@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { startWork } from '../helpers/cargo-work';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { routeCatalog } from '../../src/simulation/detected-routes';
@@ -86,7 +87,7 @@ describe('Güterschuppen mit Ladegleis', () => {
     redirectParcels(s);
     const store = storeState(s, 'goodsShed', 'Stückgut')!,
       before = store.amount + store.consumed;
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     for (
       let i = 0;
       i < 200000 && s.orders.some((o) => o.phase === 'working');

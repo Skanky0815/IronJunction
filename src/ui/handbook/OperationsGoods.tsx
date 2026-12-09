@@ -29,11 +29,10 @@ export function GoodsSection() {
         <li>
           Wagen ganz in die Ladezone stellen (weiß gekappte Steine an der
           Ladeseite, am Güterschuppen weiße Striche an der Rampe) und{' '}
-          <b>Ladearbeiten starten</b>; verladen wird nur in den Verladezeiten.
-          Gedeckte Wagen und Omk beim Entladen öffnen nur zur Ladezone. Von Hand
+          <b>abstellen</b>; nach fünf Minuten ohne Lok beginnt die Arbeit in den
+          Verladezeiten von selbst. Türen öffnen nur zur Ladezone. Von Hand
           dauert ein voller Kohlewagen gut eine Stunde, ein Rundholzwagen knapp
-          zwei; die Wagen stehen dann fest, die Lok kann andere Aufträge fahren.
-          Am falschen Gleis nennt der Hinweis das richtige.
+          zwei. Am falschen Gleis nennt der Hinweis das richtige.
         </li>
         <QuarryInstructions />
       </ul>

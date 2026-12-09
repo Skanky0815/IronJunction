@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
-import { applyCommand, tick } from '../../src/simulation/engine';
+import { tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
 import { storeState } from '../../src/simulation/economy-state';
 import { voiceText } from '../../src/shared/voice-lines';
@@ -24,7 +25,7 @@ function wagonsAtSaw(s = createWorld()) {
 describe('Funkmeldung zum Entladebeginn', () => {
   it('meldet sich als Willi vom Sägewerk einmal für den ganzen Vorgang', () => {
     const { s, c } = wagonsAtSaw();
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     expect(unloadingCalls(s)).toHaveLength(0);
     run(s, 5);
     const [call] = unloadingCalls(s);
@@ -46,7 +47,7 @@ describe('Funkmeldung zum Entladebeginn', () => {
     const store = storeState(s, 'saw', 'Stückgut')!;
     const free = store.amount;
     store.amount = 1e9;
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     run(s, 30);
     expect(unloadingCalls(s)).toHaveLength(0);
     store.amount = free;
@@ -56,7 +57,7 @@ describe('Funkmeldung zum Entladebeginn', () => {
 
   it('meldet einen geladenen laufenden Vorgang nicht erneut', () => {
     const { s, c } = wagonsAtSaw();
-    applyCommand(s, { type: 'cargo', consistId: c.id });
+    startWork(s, c.id);
     run(s, 10);
     const loaded = validateSave(structuredClone(s));
     run(loaded, 30);

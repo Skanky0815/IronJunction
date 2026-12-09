@@ -89,8 +89,8 @@ describe('Ladedetails nach der tatsächlichen Ladezone', () => {
     const panel = sawWagons(110);
     expect(panel.querySelectorAll('progress')).toHaveLength(1);
     expect(
-      within(panel).getByRole('button', { name: 'Ladearbeiten starten' }),
-    ).toBeTruthy();
+      within(panel).queryByRole('button', { name: 'Ladearbeiten starten' }),
+    ).toBeNull();
   });
 
   it('zeigt alle Ladedetails, wenn der ganze Verband in der Zone steht', () => {
