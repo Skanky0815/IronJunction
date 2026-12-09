@@ -15,6 +15,14 @@ function touchesTail(s: GameState, c: Consist, d: Consist) {
   );
 }
 
+function tooSlow(s: GameState, d: Consist, id: string) {
+  const own = s.vehicles[id].maxSpeed,
+    train = Math.min(...d.vehicleIds.map((v) => s.vehicles[v].maxSpeed));
+  return own < train
+    ? `Der Wagen ist nur für ${own} km/h zugelassen, der D fährt ${train} km/h.`
+    : null;
+}
+
 export function expressGoodsAttachReason(s: GameState, c: Consist) {
   const g = s.expressGoods,
     t = s.express;
@@ -33,7 +41,7 @@ export function expressGoodsAttachReason(s: GameState, c: Consist) {
     return 'Den Wagen Puffer an Puffer an den Zugschluss des D schieben.';
   const length = consistLength(s, d) + s.vehicles[g.vehicleId].length;
   if (length > MAX_TRAIN) return 'Der D würde mit dem Wagen zu lang.';
-  return null;
+  return tooSlow(s, d, g.vehicleId);
 }
 
 export function attachExpressGoods(s: GameState, consistId: string) {

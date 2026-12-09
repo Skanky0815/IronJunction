@@ -15,8 +15,9 @@ export const iic13Wagon: WagonClass = {
   weight: 12.5,
   capacity: 15,
   cab: 'always',
+  maxSpeed: 100,
   loads: ['Stückgut', 'Eilgut', 'Expressgut', 'nässeempfindliches Gut'],
   goods: [{ commodity: 'Stückgut', amount: 14, duration: 100 }],
   assumed: ['Länge über Puffer', 'Eigengewicht'],
-  info: 'Preußischer dreiachsiger gedeckter Wagen mit Vereinslenkachsen, Bremserhaus sowie Hand- und Knorr-Druckluftbremse, gebaut für Eil- und Expressgut. Im Spiel bis zu 14 t Stückgut.',
+  info: 'Preußischer dreiachsiger gedeckter Wagen mit Vereinslenkachsen, Bremserhaus sowie Hand- und Knorr-Druckluftbremse, gebaut für Eil- und Expressgut. In Schnellzügen bis 100 km/h zugelassen. Im Spiel bis zu 14 t Stückgut.',
 };

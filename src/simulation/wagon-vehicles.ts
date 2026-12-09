@@ -31,7 +31,7 @@ function wagonBase(c: WagonClass) {
     sand: 0,
     power: 0,
     tractiveEffort: 0,
-    maxSpeed: WAGON_SPEED,
+    maxSpeed: c.maxSpeed ?? WAGON_SPEED,
     operatingHours: 0,
     maintenanceInterval: 500,
     maintained: { hours: 0, mileage: 0 },

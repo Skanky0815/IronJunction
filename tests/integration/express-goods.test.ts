@@ -9,6 +9,7 @@ import {
   expressGoodsDay,
 } from '../../src/simulation/express-goods';
 import { HALT_TRACK } from '../../src/simulation/through-routes';
+import { expressGoodsAttachReason } from '../../src/simulation/express-goods-attach';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 import { runUntil } from '../helpers/scenario';
@@ -105,6 +106,24 @@ describe('Expressgut mit dem D', () => {
     expect(s.expressGoods).toBeUndefined();
     expect(s.vehicles[EXPRESS_GOODS_WAGON]).toBeUndefined();
     expect(setDowns(s)).toHaveLength(1);
+  });
+
+  it('stellt den II c 13 mit 100 km/h bei und weist einen zu langsamen Wagen ab', () => {
+    const s = morningWithGoods();
+    runUntil(s, (x) => x.express!.completedVisits === 1, 40000);
+    expect(s.vehicles[EXPRESS_GOODS_WAGON]).toMatchObject({
+      model: 'G · Dreiachsiger gedeckter Güterwagen II c 13',
+      maxSpeed: 100,
+    });
+    clearPlatform(s);
+    s.express!.nextDue = s.time;
+    runUntil(s, (x) => x.express!.phase === 'boarding', 40000);
+    pushToTail(s);
+    const shunter = s.consists.find((c) => c.id === 'c1')!;
+    s.vehicles[EXPRESS_GOODS_WAGON].maxSpeed = 40;
+    expect(expressGoodsAttachReason(s, shunter)).toContain('40 km/h');
+    s.vehicles[EXPRESS_GOODS_WAGON].maxSpeed = 100;
+    expect(expressGoodsAttachReason(s, shunter)).toBeNull();
   });
 
   it('meldet an Tagen ohne Expressgut kein Absetzen', () => {

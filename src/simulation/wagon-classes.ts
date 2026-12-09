@@ -51,6 +51,7 @@ export type WagonClass = {
   info: string;
   assumed: string[];
   goods?: CargoSpec[];
+  maxSpeed?: number;
 };
 
 export const wagonClasses: WagonClass[] = [...goodsWagons, ...passengerWagons];
