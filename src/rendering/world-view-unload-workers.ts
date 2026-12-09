@@ -7,15 +7,14 @@ import type { vehiclePoses } from '../simulation/track';
 import type { DisplayPool } from './display-pool';
 import { gpuActive, gpuLift } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
-import { point } from './modular/assembly';
 import { personnelDrawing } from './personnel-drawing';
-import { placedPersonnel } from './personnel-model';
+import { gangParts } from './unload-gang-model';
+import type { GangGoods } from './unload-gang-model';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { GOODS_SHED } from './village-goods-shed';
 import type { FrameDraw } from './world-view-overlays';
 
 export const WORKER_GAP = 2.5;
-const RAMP_GAP = GOODS_SHED.trackGap + 0.8;
 
 type Pose = ReturnType<typeof vehiclePoses>[number];
 export type WorkerSpot = {
@@ -23,7 +22,10 @@ export type WorkerSpot = {
   y: number;
   z: number;
   yaw: number;
+  side: number;
+  ramp: boolean;
   role: 'fireman' | 'brakeman';
+  goods: GangGoods;
 };
 
 export function unloadingOrders(s: GameState) {
@@ -35,33 +37,39 @@ export function unloadingOrders(s: GameState) {
   );
 }
 
+const goodsOf = (o: CargoOrder): GangGoods =>
+  o.site === 'coal' ? 'coal' : o.commodity === 'Rundholz' ? 'logs' : 'crates';
+
 export function workerSpot(
   s: GameState,
   o: CargoOrder,
   pose: Pose,
   shed = true,
-) {
+): WorkerSpot | null {
   const side = loadingZone(s.network, o.site).side;
   if (!side || pose.edgeId !== o.site) return null;
   const q = sample(s.network.edges[o.site].geometry, pose.distance),
     ramp = shed && o.site === 'goodsShed',
-    gap = side * (ramp ? RAMP_GAP : WORKER_GAP),
-    at = {
-      x: q.x - Math.sin(q.angle) * gap,
-      y: q.y + Math.cos(q.angle) * gap,
+    ground = {
+      x: q.x - Math.sin(q.angle) * side * WORKER_GAP,
+      y: q.y + Math.cos(q.angle) * side * WORKER_GAP,
     };
   return {
-    ...at,
-    z: ramp ? GOODS_SHED.floor : bedHeight(s.network, at),
-    yaw: q.angle + (side > 0 ? -Math.PI / 2 : Math.PI / 2),
+    x: q.x,
+    y: q.y,
+    z: ramp ? GOODS_SHED.floor : bedHeight(s.network, ground),
+    yaw: q.angle + (side < 0 ? Math.PI : 0),
+    side,
+    ramp,
     role: o.site === 'coal' ? 'fireman' : 'brakeman',
-  } satisfies WorkerSpot;
+    goods: goodsOf(o),
+  };
 }
 
-function createWorker(spot: WorkerSpot, id: string) {
+function createGang(spot: WorkerSpot, id: string) {
   const angle = gpuActive() ? 0 : spot.yaw;
   return gpuLift(spot.z, () =>
-    personnelDrawing(placedPersonnel(spot.role, point()), angle, id),
+    personnelDrawing(gangParts(spot.role, spot.goods, spot.ramp), angle, id),
   );
 }
 
@@ -77,8 +85,8 @@ export function drawUnloadWorkers(
     const pose = byId.get(o.vehicleId),
       spot = pose && workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
-    const key = `${spot.role}/${spot.z.toFixed(2)}`;
-    const worker = pool.take(o.id, key, () => createWorker(spot, o.vehicleId));
+    const key = `${spot.role}/${spot.goods}/${spot.ramp}/${spot.z.toFixed(2)}`;
+    const worker = pool.take(o.id, key, () => createGang(spot, o.vehicleId));
     worker.position.set(spot.x, spot.y);
     if (gpuActive()) turnObject(worker, spot.yaw);
     shown.push(o.vehicleId);

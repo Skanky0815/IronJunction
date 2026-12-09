@@ -60,8 +60,21 @@ function startUnloads(s: GameState, ready: CargoOrder[]) {
   }
 }
 
+function pauseBlocked(s: GameState) {
+  for (const o of s.orders) {
+    if (o.phase !== 'working' || o.operation !== 'unload') continue;
+    if (loadingFacility(o.site)?.requiresLocomotive) continue;
+    const reason = cargoWaitReason(s, o);
+    if (!reason) continue;
+    o.phase = 'pending';
+    o.parkedAt = Math.floor(s.time) - PARKED_CARGO_DELAY;
+    consistOf(s, o)!.status = `Ladearbeiten pausiert: ${reason}`;
+  }
+}
+
 export function tickParkedCargo(s: GameState, dt: number) {
   if (Math.floor(s.time) === Math.floor(s.time - dt)) return;
+  pauseBlocked(s);
   for (const o of s.orders)
     if (o.phase === 'pending' || o.parkedAt !== undefined) trackParking(s, o);
   const ready = s.orders.filter((o) => readyForWork(s, o));

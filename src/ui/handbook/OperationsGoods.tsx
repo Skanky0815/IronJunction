@@ -30,10 +30,10 @@ export function GoodsSection() {
           Wagen ganz in die Ladezone stellen (weiß gekappte Steine an der
           Ladeseite, am Güterschuppen weiße Striche an der Rampe) und{' '}
           <b>abstellen</b>; nach fünf Minuten ohne Lok beginnt die Arbeit in den
-          Verladezeiten von selbst. Entladen übernehmen Arbeitskolonnen, je eine
-          pro Wagen (Sägewerk zwei, sonst eine; Stand im Betriebsdialog); sonst
-          heißt es „Wartet auf Arbeitskolonne“. Ein Wagen braucht von Hand ein
-          bis zwei Stunden. Am falschen Gleis nennt der Hinweis das richtige.
+          Verladezeiten von selbst. Entladen übernimmt je Wagen eine
+          Arbeitskolonne (Sägewerk zwei, sonst eine), sonst „Wartet auf
+          Arbeitskolonne“; volles Lager oder Feierabend gibt sie frei. Ein Wagen
+          braucht ein bis zwei Stunden.
         </li>
         <QuarryInstructions />
       </ul>
