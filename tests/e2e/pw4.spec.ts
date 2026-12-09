@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/pw4-kurve';
+import { level } from '../../src/test-levels/levels/e2e-pw4-kurve';
 test('both Pw4 variants select their shared model portraits in the curved train', async ({
   page,
 }) => {

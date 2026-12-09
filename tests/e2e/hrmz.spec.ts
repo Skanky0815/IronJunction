@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/hrmz-kurve';
+import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
 test('selects both HH variants and retains their shared portraits after rotating the camera', async ({
   page,
 }) => {

@@ -4,7 +4,10 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mapXY, openSignal, openTestLevel, syncView } from './helpers';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
 const yawOf = (id: string) => {
   const network = testgleisState().network;
   return signalYawLabel(
@@ -81,7 +84,7 @@ test('one- and two-arm main signals are drawn, not selectable on the map, open f
 test('the handbook uses the shared main signal geometry for all three aspects', async ({
   page,
 }) => {
-  await page.goto('/spiel.html?testebene=testgleis');
+  await page.goto('/spiel.html?testebene=e2e-testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

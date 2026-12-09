@@ -20,7 +20,7 @@ async function passes(page: Page) {
 }
 
 async function start(page: Page, query: string) {
-  await page.goto(`/spiel.html?kulisse=aus&testebene=anfahrt&${query}`);
+  await page.goto(`/spiel.html?kulisse=aus&testebene=e2e-anfahrt&${query}`);
   await ready(page);
   await page
     .getByRole('button', { name: 'Simulation fortsetzen', exact: true })

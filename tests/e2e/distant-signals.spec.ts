@@ -3,7 +3,10 @@ import { signalYawLabel } from '../../src/rendering/semaphore-model';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mapXY, openTestLevel, syncView } from './helpers';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
 import { signalHeadPoint } from '../../src/rendering/signal-placement';
 
 const yawOf = (id: string) => {
@@ -69,7 +72,7 @@ test('the map draws the approved distant signal and does not select it', async (
 test('handbook replaces both distant signal figures with the shared geometry', async ({
   page,
 }) => {
-  await page.goto('/spiel.html?testebene=testgleis');
+  await page.goto('/spiel.html?testebene=e2e-testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

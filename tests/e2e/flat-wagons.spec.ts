@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/flachwagen-kurve';
+import { level } from '../../src/test-levels/levels/e2e-flachwagen-kurve';
 test('retains the shared lab models while zooming, selecting and animating side doors', async ({
   page,
 }) => {

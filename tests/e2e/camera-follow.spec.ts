@@ -9,9 +9,9 @@ import {
   steadyCamera,
 } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { testgleisState } from '../../src/test-levels/levels/testgleis';
-import { level as testgleis } from '../../src/test-levels/levels/testgleis';
-import { level as kuppeln } from '../../src/test-levels/levels/testgleis-kuppeln';
+import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
+import { level as testgleis } from '../../src/test-levels/levels/e2e-testgleis';
+import { level as kuppeln } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 
 function cameraX(page: Page) {
   return page

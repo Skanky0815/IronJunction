@@ -10,7 +10,7 @@ import {
 } from './helpers';
 
 async function start(page: Page) {
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
 }
 
 const EMPTY = { x: 220, y: 40 };
@@ -62,7 +62,7 @@ test('the side bar disappears without a selection and the map takes its place (#
 test('holding Shift shows train, track and vehicle numbers until release or focus loss (#29)', async ({
   page,
 }) => {
-  await openTestLevel(page, 'testgleis-zug');
+  await openTestLevel(page, 'e2e-testgleis-zug');
   const map = page.getByTestId('world-map'),
     plates = page.locator('.track-nameplates');
   const boxes = page.locator('.building-nameplates');

@@ -1,4 +1,4 @@
-import { level } from '../../src/test-levels/levels/hrmz-kurve';
+import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
 import { vehiclePoses } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/sml';
+import { level } from '../../src/test-levels/levels/e2e-sml';
 import { vehiclePoses } from '../../src/simulation/track';
 
 test('Sml map picking and camera rotation retain the shared vehicle model', async ({
@@ -8,7 +8,7 @@ test('Sml map picking and camera rotation retain the shared vehicle model', asyn
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'sml');
+  await openTestLevel(page, 'e2e-sml');
   const pose = vehiclePoses(level.build()).find((p) => p.id === 'kauf-2')!;
   await point(page, pose.x, pose.y - 1);
   const portrait = page.getByRole('img', {

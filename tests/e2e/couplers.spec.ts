@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { openTestLevel, selectVehicle, T3, mapXY } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis-kuppeln';
+import { level } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 
 function couplerName(key: string) {
   const [kind, ...rest] = key.split(':');

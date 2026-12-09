@@ -9,7 +9,7 @@ import { vehicleTailAnchors } from '../../src/rendering/vehicle-tail-anchors';
 import { pw4VehicleVariant } from '../../src/rendering/pw4-vehicle';
 import { expressTrackGangways } from '../../src/rendering/express-coach-track';
 import { bogieTrackPose } from '../../src/rendering/cc-track-pose';
-import { level } from '../../src/test-levels/levels/pw4-kurve';
+import { level } from '../../src/test-levels/levels/e2e-pw4-kurve';
 import { PW4 } from '../../src/rendering/pw4-spec';
 import { pw4BodyHalf, pw4RoofHalf } from '../../src/rendering/pw4-roof-profile';
 describe('Pw4ü construction and track connections', () => {

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { openTestLevel, point, selectVehicle, T3 } from './helpers';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
-import { level as beforeCrane } from '../../src/test-levels/levels/bw-wasserkran';
-import { level as atCrane } from '../../src/test-levels/levels/bw-wasserkran-am-kran';
+import { level as beforeCrane } from '../../src/test-levels/levels/e2e-bw-wasserkran';
+import { level as atCrane } from '../../src/test-levels/levels/e2e-bw-wasserkran-am-kran';
 
 const CRANE = waterCraneSites(beforeCrane.build().network)[0].ground;
 

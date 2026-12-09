@@ -11,7 +11,7 @@ import {
   mapXY,
   syncView,
 } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis';
+import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 function cameraOf(page: Page) {
   return page

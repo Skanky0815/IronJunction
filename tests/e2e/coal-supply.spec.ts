@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, selectVehicle, T3, point } from './helpers';
-import { level as coaling } from '../../src/test-levels/levels/bw-bekohlung';
+import { level as coaling } from '../../src/test-levels/levels/e2e-bw-bekohlung';
 import { coalCraneSites } from '../../src/simulation/coal-sites';
 
 test('coaling uses the precise drive command and consumes the visible bunker stock', async ({

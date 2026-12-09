@@ -1,13 +1,15 @@
 import type { GameState } from '../shared/types';
 import type { TestLevel } from './kit';
 
-const modules = import.meta.glob<{ level: TestLevel }>('./levels/*.ts', {
+type LevelModule = { level?: TestLevel; levels?: () => TestLevel[] };
+
+const modules = import.meta.glob<LevelModule>('./levels/*.ts', {
   eager: true,
 });
 
 export function testLevels(): TestLevel[] {
   return Object.values(modules)
-    .map((m) => m.level)
+    .flatMap((m) => [...(m.level ? [m.level] : []), ...(m.levels?.() ?? [])])
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 

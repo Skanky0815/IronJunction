@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/iic13-vergleich';
+import { level } from '../../src/test-levels/levels/e2e-iic13-vergleich';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { IIC13_GEOMETRY as G } from '../../src/shared/iic13-geometry';
 test('selects the II c 13 in both orientations and keeps it through camera rotation', async ({

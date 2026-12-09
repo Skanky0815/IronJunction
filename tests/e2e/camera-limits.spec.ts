@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { openTestLevel, point, steadyCamera } from './helpers';
-import { level } from '../../src/test-levels/levels/g81-gerade';
+import { level } from '../../src/test-levels/levels/e2e-g81-gerade';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
 import {
   level as testgleis,
   testgleisState,
-} from '../../src/test-levels/levels/testgleis';
+} from '../../src/test-levels/levels/e2e-testgleis';
 
 async function attribute(page: Page, name: string) {
   return Number(await page.getByTestId('world-map').getAttribute(name));

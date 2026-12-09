@@ -32,7 +32,7 @@ const arrived = (s: GameState) =>
 
 describe('Testgleis', () => {
   it('builds a lever turnout, a hand turnout, signals, boards and an interlocking', () => {
-    const { network } = buildTestLevel('testgleis');
+    const { network } = buildTestLevel('e2e-testgleis');
     expect(network.switches.map((sw) => [sw.id, !!sw.hand])).toEqual([
       ['W1', false],
       ['W2', true],
@@ -54,14 +54,14 @@ describe('Testgleis', () => {
   });
 
   it('keeps signals clear of the turnout like in Falkenried', () => {
-    const list = signalClearances(buildTestLevel('testgleis'));
+    const list = signalClearances(buildTestLevel('e2e-testgleis'));
     expect(list.length).toBeGreaterThan(0);
     for (const p of list)
       expect(p.distance, p.label).toBeGreaterThanOrEqual(p.minimum);
   });
 
   it('drives the T3 over the turnout onto track 2 with the real interlocking', () => {
-    const s = buildTestLevel('testgleis');
+    const s = buildTestLevel('e2e-testgleis');
     s.paused = false;
     applyCommand(s, {
       type: 'driveTo',

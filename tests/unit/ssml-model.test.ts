@@ -3,7 +3,7 @@ import { SSML } from '../../src/rendering/ssml-spec';
 import { ssmlAnchors, placedSsml } from '../../src/rendering/ssml-model';
 import { ssmlTrackPose } from '../../src/rendering/ssml-vehicle';
 import { nearest } from '../../src/simulation/geometry';
-import { level } from '../../src/test-levels/levels/ssml-kurve';
+import { level } from '../../src/test-levels/levels/e2e-ssml-kurve';
 import { createWheelPhases } from '../../src/rendering/wheel-motion';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 it('keeps buffers, bogie centres and four wheel contacts at the accepted metric positions', () => {

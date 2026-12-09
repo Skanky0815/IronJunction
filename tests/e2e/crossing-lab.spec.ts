@@ -28,7 +28,7 @@ test('Karte übernimmt die Blockbelegung in die Schrankenanzeige', async ({
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await openTestLevel(page, 'strassenschranke');
+  await openTestLevel(page, 'e2e-strassenschranke');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-road-crossing',
     'occupied',
@@ -48,7 +48,7 @@ test('Freier Block zeigt geöffnete Schranken auf der kleinen Testebene', async 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await openTestLevel(page, 'strassenschranke-frei');
+  await openTestLevel(page, 'e2e-strassenschranke-frei');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-road-crossing',
     'open',

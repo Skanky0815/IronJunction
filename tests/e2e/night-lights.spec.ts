@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { project } from '../../src/rendering/modular/assembly';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { locoLampLights } from '../../src/rendering/world-view-loco-lamps';
-import { level } from '../../src/test-levels/levels/t3-g10';
+import { level } from '../../src/test-levels/levels/e2e-t3-g10';
 import { mapXY, ready, reveal, steadyCamera, syncView } from './helpers';
 
 type Stats = { passes: number; lights?: number; fieldDrawn?: boolean };

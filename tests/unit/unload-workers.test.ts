@@ -8,7 +8,7 @@ import {
 } from '../../src/rendering/world-view-unload-workers';
 import { level as reuse } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { level as coal } from '../../src/test-levels/levels/bw-kohleanlieferung';
-import { level as ramp } from '../../src/test-levels/levels/pwpost-rampe';
+import { level as ramp } from '../../src/test-levels/levels/e2e-pwpost-rampe';
 import { GOODS_SHED } from '../../src/rendering/village-goods-shed';
 
 function spots(build: () => ReturnType<typeof reuse.build>, shed = true) {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openSwitch, openTestLevel } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis';
+import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 test('switch lantern catalogue supports both hands and the quarter-turn preview', async ({
   page,

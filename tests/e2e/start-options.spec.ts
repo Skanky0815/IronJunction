@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis';
+import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 test('swiping the startup aid switch updates the real map overlays without toggling twice', async ({
   page,

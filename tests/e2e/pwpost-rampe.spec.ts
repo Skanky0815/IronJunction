@@ -6,7 +6,7 @@ test('PwPost opens only its ramp-side doors while unloading, in both orientation
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'pwpost-rampe');
+  await openTestLevel(page, 'e2e-pwpost-rampe');
   const map = page.getByTestId('world-map');
   await page
     .getByRole('button', { name: 'Simulation fortsetzen', exact: true })

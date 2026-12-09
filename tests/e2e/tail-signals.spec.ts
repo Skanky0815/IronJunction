@@ -22,7 +22,7 @@ test('gemeinsames Testgleis zeigt und dreht Zugschlusstafeln am Wagen', async ({
 test('Betriebsart zeigt Tafeln nur am hintersten Wagen und entfernt sie bei einer Lok am Zugende', async ({
   page,
 }) => {
-  await openTestLevel(page, 't3-g10');
+  await openTestLevel(page, 'e2e-t3-g10');
   await selectVehicle(page, T3, { follow: false });
   const map = page.getByTestId('world-map');
   await expect(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/testgleis-kuppeln';
+import { level } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 import { applyCommand } from '../../src/simulation/engine';
 import { vehiclePoses } from '../../src/simulation/track';
 

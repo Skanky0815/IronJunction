@@ -1,20 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point, selectVehicle } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { level as t3G10 } from '../../src/test-levels/levels/t3-g10';
+import { levels } from '../../src/test-levels/levels/wagen';
+
+const level = levels().find((l) => l.id === 'e2e-wagen-g')!;
 
 test('G10 selection keeps the map alive and uses the shared portrait height', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 't3-g10');
+  await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
+  await expect(map).toHaveAttribute('data-spatial-g10-count', '4');
   await selectVehicle(page, 'T 3 · 6101');
-  await page
-    .getByRole('button', { name: '02 G 41204 9.6 m', exact: true })
-    .click();
+  await page.getByRole('button', { name: /^03 G 90104 / }).click();
   await expect(
     page.getByRole('img', {
       name: 'G10 Seitenansicht mit Bremserhaus',
@@ -25,7 +25,9 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
     'height',
     '137px',
   );
-  const pose = vehiclePoses(t3G10.build()).find((p) => p.id === 'wagen-05')!;
+  const pose = vehiclePoses(level.build()).find(
+    (p) => p.id === 'zug-g-g-ohne',
+  )!;
   await point(page, pose.x, pose.y - 1);
   await expect(
     page.getByRole('img', {
@@ -82,13 +84,13 @@ test('the couple shortcut reconnects G10 behind the locomotive after splitting',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 't3-g10');
+  await openTestLevel(page, level.id);
   await selectVehicle(page, 'T 3 · 6101');
   await page
     .getByRole('button', { name: 'Nach Fahrzeug 1 trennen', exact: true })
     .click();
   await expect(page.locator('.consist-heading')).toHaveCount(0);
   await page.keyboard.press('k');
-  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
+  await expect(page.locator('.consist-heading')).toContainText('3 Fzg.');
   expect(errors).toEqual([]);
 });

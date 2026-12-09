@@ -12,7 +12,7 @@ import {
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { brakeCabMount } from '../../src/rendering/brake-cab-interior';
-import { level } from '../../src/test-levels/levels/flachwagen-kurve';
+import { level } from '../../src/test-levels/levels/e2e-flachwagen-kurve';
 import { flatWagonTrackPose } from '../../src/rendering/flat-wagon-track-pose';
 import { flatWagonVariant } from '../../src/rendering/flat-wagon-vehicle';
 describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {

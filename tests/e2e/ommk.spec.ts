@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/ommk-kurve';
+import { level } from '../../src/test-levels/levels/e2e-ommk-kurve';
 import { vehiclePoses } from '../../src/simulation/track';
 
 test('Ommk and Otmmk share map picking and real inspector portraits through the curve', async ({
@@ -8,7 +8,7 @@ test('Ommk and Otmmk share map picking and real inspector portraits through the 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'ommk-kurve');
+  await openTestLevel(page, 'e2e-ommk-kurve');
   const poses = vehiclePoses(level.build());
   for (const [id, label] of [
     ['ommk-1', 'Ommk Seitenansicht'],

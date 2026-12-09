@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/hrmz-kurve';
+import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
 import { trainBrakemen } from '../../src/simulation/freight-brakes';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openTestLevel } from './helpers';
-import { level } from '../../src/test-levels/levels/kupplungen';
+import { level } from '../../src/test-levels/levels/e2e-kupplungen';
 
 test('the map raises one screw coupling per coupled joint when zoomed in', async ({
   page,

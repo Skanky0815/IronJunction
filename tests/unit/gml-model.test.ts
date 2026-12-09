@@ -1,5 +1,5 @@
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { level } from '../../src/test-levels/levels/gml-vergleich';
+import { level } from '../../src/test-levels/levels/e2e-gml-vergleich';
 import { gmlTrackPose } from '../../src/rendering/gml-vehicle';
 import { nearest } from '../../src/simulation/geometry';
 import { expect, it } from 'vitest';

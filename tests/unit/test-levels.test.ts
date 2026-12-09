@@ -44,7 +44,7 @@ describe('test levels', () => {
   });
 
   it('starts the G8.1 with tender inside the curve', () => {
-    const s = levelState('g81-kurve');
+    const s = levelState('e2e-g81-kurve');
     const edge = s.network.edges.bogen;
     expect(edge.geometry.minRadius).toBeCloseTo(127, 0);
     const parts = vehiclePartPoses(s, 'g8-01');
@@ -53,7 +53,7 @@ describe('test levels', () => {
   });
 
   it('runs the G8.1 level with the real simulation', () => {
-    const s = buildTestLevel('g81-kurve');
+    const s = buildTestLevel('e2e-g81-kurve');
     s.paused = false;
     const before = vehiclePoses(s)[0].distance;
     applyCommand(s, {

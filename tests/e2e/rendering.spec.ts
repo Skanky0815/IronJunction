@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openSwitch, openTestLevel } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis';
+import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 function frames(page: import('@playwright/test').Page) {
   return page

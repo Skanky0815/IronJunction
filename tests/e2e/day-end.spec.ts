@@ -6,7 +6,7 @@ test('offers the end of service at 21:00, keeps playing on request and ends the 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'dienstende');
+  await openTestLevel(page, 'e2e-dienstende');
   const header = page.getByRole('banner');
   const headerButton = header.getByRole('button', { name: 'Dienst beenden' });
   await expect(headerButton).toHaveCount(0);

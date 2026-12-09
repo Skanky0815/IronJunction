@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mapXY, openTestLevel, point, selectVehicle, T3 } from './helpers';
-import { level as quarry } from '../../src/test-levels/levels/schotterwerk';
+import { level as quarry } from '../../src/test-levels/levels/e2e-schotterwerk';
 import { quarryPlacement } from '../../src/rendering/quarry-placement';
 
 const SITE = quarryPlacement(quarry.build().network);

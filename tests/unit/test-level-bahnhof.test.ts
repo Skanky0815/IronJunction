@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { level, STATION_TRACKS } from '../../src/test-levels/levels/bahnhof';
+import {
+  level,
+  STATION_TRACKS,
+} from '../../src/test-levels/levels/e2e-bahnhof';
 import { networkSubset } from '../../src/test-levels/kit-subset';
 import { createWorld } from '../../src/simulation/world';
 import { stationPlatform } from '../../src/rendering/platform-model';

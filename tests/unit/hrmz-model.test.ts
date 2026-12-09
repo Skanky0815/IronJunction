@@ -6,7 +6,7 @@ import {
   hrmzTrackPair,
   hrmzEndPose,
 } from '../../src/rendering/hrmz-track-pair';
-import { level } from '../../src/test-levels/levels/hrmz-kurve';
+import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
 it.each([false, true])(
   'keeps the outer couplers, buffers and crew anchors on the %s cab unit',

@@ -30,7 +30,7 @@ test('loading comparison uses the game models through camera rotation', async ({
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'ladetueren');
+  await openTestLevel(page, 'e2e-ladetueren');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vehicle-model-count', '8');
   const before = await map.locator('canvas').screenshot();

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel } from './helpers';
-import { level as station } from '../../src/test-levels/levels/bahnhof';
+import { level as station } from '../../src/test-levels/levels/e2e-bahnhof';
 import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
 
 function seatedInCoaches() {
@@ -17,7 +17,7 @@ test('map personnel follow movement conditions and survive camera rotation', asy
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const map = page.getByTestId('world-map');
-  await openTestLevel(page, 'personal-geschoben');
+  await openTestLevel(page, 'e2e-personal-geschoben');
   await expect(map).toHaveAttribute('data-shunters', 'c1:wagen-04:1');
   await expect(map).toHaveAttribute(
     'data-crewed-locomotives',
@@ -27,7 +27,11 @@ test('map personnel follow movement conditions and survive camera rotation', asy
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-shunters', 'c1:wagen-04:1');
-  for (const level of ['personal-gezogen', 'personal-halt', 'personal-zug']) {
+  for (const level of [
+    'e2e-personal-gezogen',
+    'e2e-personal-halt',
+    'e2e-personal-zug',
+  ]) {
     await openTestLevel(page, level);
     await expect(map).toHaveAttribute('data-shunters', '');
   }
@@ -37,7 +41,7 @@ test('map personnel follow movement conditions and survive camera rotation', asy
 test('passenger and baggage vehicles receive the leading shunter in a curve', async ({
   page,
 }) => {
-  for (const level of ['personal-bogen-c3', 'personal-bogen-pw3']) {
+  for (const level of ['e2e-personal-bogen-c3', 'e2e-personal-bogen-pw3']) {
     await openTestLevel(page, level);
     await expect(page.getByTestId('world-map')).toHaveAttribute(
       'data-shunters',
@@ -66,7 +70,7 @@ test('train hand-brake crews are wired to production models and survive camera r
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'zug-bremser');
+  await openTestLevel(page, 'e2e-zug-bremser');
   const map = page.getByTestId('world-map');
   const expected =
     'uebergabe-pw,bremser-g-haus,bremser-omk-haus,bremser-ommk-haus,bremser-otmmk-haus,bremser-smlru-haus,bremser-hhcab-haus,bremser-omk';

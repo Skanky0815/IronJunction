@@ -8,7 +8,7 @@ import {
   syncView,
   T3,
 } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis-zug';
+import { level } from '../../src/test-levels/levels/e2e-testgleis-zug';
 import { vehiclePoses } from '../../src/simulation/track';
 import { heightOffset } from '../../src/rendering/modular/assembly';
 import { RAIL_LEVEL } from '../../src/rendering/track-style';

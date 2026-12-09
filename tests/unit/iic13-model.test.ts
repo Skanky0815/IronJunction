@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { level } from '../../src/test-levels/levels/iic13-vergleich';
+import { level } from '../../src/test-levels/levels/e2e-iic13-vergleich';
 import { iic13TrackPose } from '../../src/rendering/iic13-vehicle';
 import { nearest } from '../../src/simulation/geometry';
 import { placedIic13 } from '../../src/rendering/iic13-model';

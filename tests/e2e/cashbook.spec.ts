@@ -4,7 +4,7 @@ import { openTestLevel } from './helpers';
 test('the header shows the balance without overflowing and opens the cash book', async ({
   page,
 }) => {
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   const button = page.getByRole('button', {
     name: /^Kassenbuch · Kassenbestand/,
   });

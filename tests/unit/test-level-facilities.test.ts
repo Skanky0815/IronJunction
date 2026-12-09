@@ -31,7 +31,7 @@ describe('facilities follow the network', () => {
     });
   });
 
-  it.each(['testgleis', 'g81-kurve'])('%s has no facilities', (id) => {
+  it.each(['e2e-testgleis', 'e2e-g81-kurve'])('%s has no facilities', (id) => {
     expect(facilities(buildTestLevel(id).network)).toEqual({
       waterCrane: false,
       coaling: false,
@@ -40,7 +40,7 @@ describe('facilities follow the network', () => {
   });
 
   it('places the Bw cranes exactly like Falkenried on the shed track', () => {
-    const network = buildTestLevel('bw-wasserkran').network;
+    const network = buildTestLevel('e2e-bw-wasserkran').network;
     expect(facilities(network)).toEqual({
       waterCrane: true,
       coaling: true,
@@ -52,7 +52,7 @@ describe('facilities follow the network', () => {
   });
 
   it('only offers the quarry on the quarry level', () => {
-    expect(facilities(buildTestLevel('schotterwerk').network)).toEqual({
+    expect(facilities(buildTestLevel('e2e-schotterwerk').network)).toEqual({
       waterCrane: false,
       coaling: false,
       quarry: true,
@@ -62,7 +62,7 @@ describe('facilities follow the network', () => {
 
 describe('facility levels', () => {
   it('drives the T3 to the water crane and keeps running', () => {
-    const s = buildTestLevel('bw-wasserkran');
+    const s = buildTestLevel('e2e-bw-wasserkran');
     expect(canService(s, s.consists[0], 'water')).not.toBeNull();
     applyCommand(s, {
       type: 'driveToWaterCrane',
@@ -76,7 +76,7 @@ describe('facility levels', () => {
   });
 
   it('starts the T3 ready at the water crane', () => {
-    const s = buildTestLevel('bw-wasserkran-am-kran'),
+    const s = buildTestLevel('e2e-bw-wasserkran-am-kran'),
       c = s.consists[0];
     const [site] = waterCraneSites(s.network);
     expect(waterCraneConnection(s, 'lok-01', site)).not.toBeNull();
@@ -86,12 +86,12 @@ describe('facility levels', () => {
   });
 
   it('starts the T3 ready at the coaling crane with the Bw stock', () => {
-    const s = buildTestLevel('bw-bekohlung');
+    const s = buildTestLevel('e2e-bw-bekohlung');
     expect(canService(s, s.consists[0], 'coal')).toBeNull();
   });
 
   it('starts quarry loading for all three open wagons', () => {
-    const s = buildTestLevel('schotterwerk'),
+    const s = buildTestLevel('e2e-schotterwerk'),
       c = s.consists[0];
     expect(quarryOrders(s, c)).toHaveLength(3);
     applyCommand(s, { type: 'loadQuarry', consistId: c.id });

@@ -7,7 +7,7 @@ test('coach family choice displays a shared portrait inside the catalogue layout
   await page.setViewportSize({ width: 737, height: 854 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
   const bounds = await dialog.boundingBox();

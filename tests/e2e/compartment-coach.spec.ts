@@ -7,8 +7,8 @@ import {
 } from '../../src/rendering/modular/assembly';
 import { openTestLevel, point, selectVehicle, syncView } from './helpers';
 import { renderVehiclePoses as vehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level as straight } from '../../src/test-levels/levels/personenzug-gerade';
-import { level as curved } from '../../src/test-levels/levels/personenzug-bogen';
+import { level as straight } from '../../src/test-levels/levels/e2e-personenzug-gerade';
+import { level as curved } from '../../src/test-levels/levels/e2e-personenzug-bogen';
 
 for (const curve of [false, true]) {
   const level = curve ? curved : straight;

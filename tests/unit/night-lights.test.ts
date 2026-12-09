@@ -47,7 +47,7 @@ import {
   THREE_MODEL_FRAGMENT,
 } from '../../src/rendering/three/three-shader';
 import { locoLampLights } from '../../src/rendering/world-view-loco-lamps';
-import { level } from '../../src/test-levels/levels/t3-g10';
+import { level } from '../../src/test-levels/levels/e2e-t3-g10';
 
 const lamp = (x: number, y: number, tone: LightSource['tone'] = 'gas') => ({
   x,

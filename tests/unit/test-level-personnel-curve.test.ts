@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { level as coach } from '../../src/test-levels/levels/personal-bogen-c3';
-import { level as baggage } from '../../src/test-levels/levels/personal-bogen-pw3';
+import { level as coach } from '../../src/test-levels/levels/e2e-personal-bogen-c3';
+import { level as baggage } from '../../src/test-levels/levels/e2e-personal-bogen-pw3';
 import {
   CURVE,
   CURVE_ARC,

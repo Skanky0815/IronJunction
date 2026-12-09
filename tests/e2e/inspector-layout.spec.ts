@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { openTestLevel, selectVehicle, T3 } from './helpers';
-import { level } from '../../src/test-levels/levels/testgleis';
+import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 async function gaps(page: Page) {
   return page.locator('.vehicle-details').evaluate((root) => {

@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { stopMarkerPlacement } from '../../src/rendering/stop-markers';
 import { mapXY, openTestLevel } from './helpers';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
 
 test('the game mounts shared metric boards and keeps them through zoom', async ({
   page,

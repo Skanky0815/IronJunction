@@ -7,7 +7,7 @@ import {
   steadyCamera,
   syncView,
 } from './helpers';
-import { testgleisState } from '../../src/test-levels/levels/testgleis';
+import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
 
@@ -16,7 +16,7 @@ test('the test track opens its own interlocking and throws the turnout by lever'
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   await expect(page.getByLabel('Betriebsstelle Testgleis')).toContainText(
     'Weiche · Signale · Stellwerk',
   );
@@ -38,7 +38,7 @@ test('the hand switch is thrown at the track without opening an inspector', asyn
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   const map = page.getByTestId('world-map');
   const network = testgleisState().network;
   const sw = network.switches.find((s) => s.id === 'W2')!;

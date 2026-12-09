@@ -9,8 +9,11 @@ import {
   T3,
 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
-import { level as coaling } from '../../src/test-levels/levels/bw-bekohlung';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
+import { level as coaling } from '../../src/test-levels/levels/e2e-bw-bekohlung';
 import { coalCraneSites } from '../../src/simulation/coal-sites';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
 
@@ -57,7 +60,7 @@ test('the coaling and the water crane announce their service steps', async ({
 }) => {
   await openTestLevel(page, coaling.id);
   const network = (
-    await import('../../src/test-levels/levels/bw-bekohlung')
+    await import('../../src/test-levels/levels/e2e-bw-bekohlung')
   ).level.build().network;
   await startPicking(page);
   const coal = coalCraneSites(network)[0].ground;

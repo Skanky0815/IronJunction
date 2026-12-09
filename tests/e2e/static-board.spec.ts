@@ -129,7 +129,7 @@ async function expectVisibleWebP(page: Page, file: Download) {
 test('handbook shows front-facing markers without depending on material images', async ({
   page,
 }) => {
-  await page.goto('/spiel.html?testebene=testgleis');
+  await page.goto('/spiel.html?testebene=e2e-testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

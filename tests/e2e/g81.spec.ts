@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level as g81Straight } from '../../src/test-levels/levels/g81-gerade';
-import { level as g81Curve } from '../../src/test-levels/levels/g81-kurve';
+import { level as g81Straight } from '../../src/test-levels/levels/e2e-g81-gerade';
+import { level as g81Curve } from '../../src/test-levels/levels/e2e-g81-kurve';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import type { GameState } from '../../src/shared/types';
 
@@ -29,7 +29,7 @@ test('G8.1 engine and tender remain selectable with camera rotation on straight 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'g81-gerade');
+  await openTestLevel(page, 'e2e-g81-gerade');
   await selectEngineAndTender(page, g81Straight.build());
   expect(errors).toEqual([]);
 });
@@ -39,7 +39,7 @@ test('G8.1 engine and tender remain selectable with camera rotation in a curve',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'g81-kurve');
+  await openTestLevel(page, 'e2e-g81-kurve');
   await expect(page.getByLabel('Betriebsstelle Testebene')).toContainText(
     'G 8.1 im Gleisbogen',
   );

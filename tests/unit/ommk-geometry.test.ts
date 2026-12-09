@@ -3,7 +3,7 @@ import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { placedOmmkParts } from '../../src/rendering/ommk-model';
 import { ommkDoors } from '../../src/rendering/ommk-doors';
 import { ommkSpec } from '../../src/rendering/ommk-spec';
-import { level } from '../../src/test-levels/levels/ommk-kurve';
+import { level } from '../../src/test-levels/levels/e2e-ommk-kurve';
 import { vehiclePoses } from '../../src/simulation/track';
 import { applyCommand } from '../../src/simulation/engine';
 

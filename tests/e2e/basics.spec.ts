@@ -14,7 +14,7 @@ import {
 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
-import { testgleisState } from '../../src/test-levels/levels/testgleis';
+import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 
 const WAGON = vehiclePoses(testgleisState()).find((p) => p.id === 'wagen-02')!;
 const BOARDS = String(
@@ -190,7 +190,7 @@ test('route switches stay compact and stack in two rows', async ({ page }) => {
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
   page,
 }) => {
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   const map = page.getByTestId('world-map');
   await selectVehicle(page, T3, { follow: false });
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');

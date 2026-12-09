@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/gml-vergleich';
+import { level } from '../../src/test-levels/levels/e2e-gml-vergleich';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { GML_GEOMETRY as G } from '../../src/shared/gml-geometry';
 test('selects both Gml variants next to G wagons through camera rotation', async ({

@@ -4,7 +4,7 @@ import { openTestLevel, selectVehicle } from './helpers';
 test('T3 verwendet Baukasten und Seitenansicht im Spiel', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 't3-g10');
+  await openTestLevel(page, 'e2e-t3-g10');
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-spatial-t3-count',
     '1',

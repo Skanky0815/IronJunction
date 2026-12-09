@@ -54,7 +54,7 @@ test('platform modules share the catalogue, retain orientation and switch lamp l
 test('the station draws the assembled platform from the same object definitions', async ({
   page,
 }) => {
-  await openTestLevel(page, 'bahnhof');
+  await openTestLevel(page, 'e2e-bahnhof');
   await expect(page.locator('[data-platform-objects]')).toHaveAttribute(
     'data-platform-objects',
     '22',

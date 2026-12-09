@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { level as straight } from '../../src/test-levels/levels/personenzug-gerade';
-import { level as curve } from '../../src/test-levels/levels/personenzug-bogen';
+import { level as straight } from '../../src/test-levels/levels/e2e-personenzug-gerade';
+import { level as curve } from '../../src/test-levels/levels/e2e-personenzug-bogen';
 import {
   ARC_LENGTH,
   ARC_START,

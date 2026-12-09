@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { openTestLevel, point, selectVehicle } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { level as straight } from '../../src/test-levels/levels/personenzug-gerade';
-import { level as curved } from '../../src/test-levels/levels/personenzug-bogen';
+import { level as straight } from '../../src/test-levels/levels/e2e-personenzug-gerade';
+import { level as curved } from '../../src/test-levels/levels/e2e-personenzug-bogen';
 
 for (const curve of [false, true]) {
   const level = curve ? curved : straight;

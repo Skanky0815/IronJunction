@@ -11,7 +11,10 @@ import {
   interlockingBuildingBounds,
   interlockingFocusPoint,
 } from '../../src/rendering/interlocking-building-placement';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
 
 async function hoverPoint(page: Page, x: number, y: number) {
   await page.mouse.move(...(await mapXY(page, x, y)));

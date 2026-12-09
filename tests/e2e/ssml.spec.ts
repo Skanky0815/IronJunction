@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/ssml-kurve';
+import { level } from '../../src/test-levels/levels/e2e-ssml-kurve';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { SSML_GEOMETRY } from '../../src/shared/ssml-geometry';
 test('selects the SSml in both orientations and retains it through camera rotation', async ({

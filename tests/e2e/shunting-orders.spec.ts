@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { openTestLevel, point, selectVehicle, T3 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { level, testgleisState } from '../../src/test-levels/levels/testgleis';
+import {
+  level,
+  testgleisState,
+} from '../../src/test-levels/levels/e2e-testgleis';
 
 const WAGON = vehiclePoses(testgleisState()).find((p) => p.id === 'wagen-02')!;
 

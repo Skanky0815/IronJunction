@@ -178,7 +178,7 @@ for (const [mode, engine] of [
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
-    await open(page, `testebene=triebwerke&uhrzeit=12&schatten=${mode}`);
+    await open(page, `testebene=e2e-triebwerke&uhrzeit=12&schatten=${mode}`);
     await expect(map(page)).toHaveAttribute('data-engine', engine);
     await page.keyboard.press('Space');
     const poses = async () =>

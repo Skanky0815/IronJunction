@@ -65,7 +65,7 @@ test('catalogue uses the shared Lab side renderer for all four corridor coaches'
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   await page.getByRole('button', { name: 'Katalog', exact: true }).click();
   await page.getByRole('tab', { name: 'Wagen · Person', exact: true }).click();
   await page
@@ -87,12 +87,12 @@ test('regular corridor coaches stay selectable through camera rotation', async (
 }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'd-zugwagen');
-  await selectVehicle(page, 'C4ü 43101');
+  await openTestLevel(page, 'e2e-wagen-d-zug');
+  await selectVehicle(page, 'C4ü 90108');
   await expect(
-    page.getByRole('button', { name: /02 C4ü 43101/ }),
+    page.getByRole('button', { name: /05 C4ü 90108/ }),
   ).toBeVisible();
-  await page.getByRole('button', { name: /02 C4ü 43101/ }).click();
+  await page.getByRole('button', { name: /05 C4ü 90108/ }).click();
   for (let i = 0; i < 7; i++)
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   const before = await page

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/omk';
+import { level } from '../../src/test-levels/levels/e2e-omk';
 import { vehiclePoses } from '../../src/simulation/track';
 
 test('Omk shares map picking and a matching inspector portrait in both orientations', async ({
@@ -8,7 +8,7 @@ test('Omk shares map picking and a matching inspector portrait in both orientati
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'omk');
+  await openTestLevel(page, 'e2e-omk');
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-spatial-omk-count', '3');
   const poses = vehiclePoses(level.build());
