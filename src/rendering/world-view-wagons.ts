@@ -116,6 +116,14 @@ function worldScenes(
   >;
 }
 
+function openDoorsLabel(doors: Map<string, CargoDoors>) {
+  return [...doors]
+    .filter(([, d]) => d.door > 0.99)
+    .map(([id, d]) => `${id}:${d.doorSide}`)
+    .sort()
+    .join(' ');
+}
+
 export function createWorldWagons(
   materials: MaterialPalette,
   locomotive = materials,
@@ -123,7 +131,9 @@ export function createWorldWagons(
   const wheels = createWheelPhases();
   const scenes = worldScenes(materials, wheels, locomotive);
   const all = [...new Set(Object.values(scenes))];
+  let lastDoors = new Map<string, CargoDoors>();
   return {
+    doorsLabel: () => openDoorsLabel(lastDoors),
     place(
       pool: DisplayPool<Container>,
       v: Vehicle,
@@ -137,6 +147,7 @@ export function createWorldWagons(
     update: (s: GameState, seconds: number) => {
       wheels.advance(s);
       const doors = cargoDoorStates(s);
+      lastDoors = doors;
       return all.map((scene) => scene.update(s, seconds, doors)).some(Boolean);
     },
   };

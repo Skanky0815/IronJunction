@@ -16,6 +16,7 @@ import { paintDetails } from './gpu/gpu-details';
 import { PWPOST } from './pwpost-spec';
 export type PwPostMotion = {
   door: number;
+  doorSide?: number;
   loaded: boolean;
   wheelAngle: number;
 };
@@ -28,6 +29,7 @@ type Moving = {
   yaw: number;
   gpu: boolean;
   door: number;
+  doorSide: number;
   phase: number;
   loaded: boolean;
 };
@@ -52,6 +54,7 @@ export function createAnimatedPwPost(materials: MaterialPalette, angle = 0) {
     yaw: angle,
     gpu,
     door: 0,
+    doorSide: 0,
     phase: 0,
     loaded: true,
   });
@@ -84,21 +87,22 @@ export function orientPwPostMotion(object: Container, yaw: number) {
 export function updatePwPostMotion(object: Container, motion: PwPostMotion) {
   const m = motions.get(object);
   if (!m) return updateCpuPwPost(object, motion);
-  const door = Math.max(0, Math.min(1, motion.door));
+  const door = Math.max(0, Math.min(1, motion.door)),
+    side = motion.doorSide ?? 0,
+    turned = door !== m.door || side !== m.doorSide;
   const changed =
-    door !== m.door ||
-    motion.wheelAngle !== m.phase ||
-    motion.loaded !== m.loaded;
-  if (door !== m.door) paintDoors(m, door);
+    turned || motion.wheelAngle !== m.phase || motion.loaded !== m.loaded;
+  if (turned) paintDoors(m, door, side);
   if (motion.wheelAngle !== m.phase) paintWheels(m, motion.wheelAngle);
   m.cargo.visible = motion.loaded;
   m.door = door;
+  m.doorSide = side;
   m.phase = motion.wheelAngle;
   m.loaded = motion.loaded;
   return changed;
 }
-function paintDoors(m: Moving, door: number) {
-  const parts = placedPwPostDoors(m.angle, door);
+function paintDoors(m: Moving, door: number, side: number) {
+  const parts = placedPwPostDoors(m.angle, door, side);
   if (m.gpu) {
     if (!poseRepeated(m.doors, parts, m.palette))
       paintAssemblyFaces(m.doors, assemblyFaces(parts), m.palette);

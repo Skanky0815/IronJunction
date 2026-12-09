@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
+import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
 import type { VehiclePose } from './vehicle-layout';
@@ -14,7 +15,7 @@ import {
 import { pwPostBounds } from './pwpost-vehicle';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import type { WheelPhases } from './wheel-motion';
-type Entry = { object: Container };
+type Entry = { object: Container; doors: CargoDoors };
 type Scene = {
   materials: MaterialPalette;
   entries: Map<string, Entry>;
@@ -32,10 +33,18 @@ export function createWorldPwPost(
       selected: boolean,
       pose: VehiclePose,
     ) => place(scene, pool, v, selected, pose),
-    update: (s: GameState) => animate(scene, s),
+    update: (
+      s: GameState,
+      _seconds: number,
+      doors = new Map<string, CargoDoors>(),
+    ) => animate(scene, s, doors),
   };
 }
-function animate({ entries, wheels }: Scene, s: GameState) {
+function animate(
+  { entries, wheels }: Scene,
+  s: GameState,
+  doors: Map<string, CargoDoors>,
+) {
   let changed = false;
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
@@ -43,9 +52,11 @@ function animate({ entries, wheels }: Scene, s: GameState) {
       entries.delete(id);
       continue;
     }
+    e.doors = doors.get(id) ?? CLOSED_CARGO_DOORS;
     changed =
       updatePwPostMotion(e.object, {
-        door: 0,
+        door: e.doors.door,
+        doorSide: e.doors.doorSide,
         loaded: v.load > 0,
         wheelAngle: wheels.phase(id),
       }) || changed;
@@ -83,8 +94,10 @@ function place(
     });
   orientPwPostMotion(car, pose.angle);
   car.getChildByLabel('pwpost-selection')!.visible = selected;
+  const doors = scene.entries.get(v.id)?.doors ?? CLOSED_CARGO_DOORS;
   updatePwPostMotion(car, {
-    door: 0,
+    door: doors.door,
+    doorSide: doors.doorSide,
     loaded: v.load > 0,
     wheelAngle: scene.wheels.phase(v.id),
   });
@@ -92,6 +105,6 @@ function place(
 function build({ materials, entries }: Scene, v: Vehicle, angle: number) {
   const object = createAnimatedPwPost(materials, angle);
   object.addChild(selection(angle));
-  entries.set(v.id, { object });
+  entries.set(v.id, { object, doors: CLOSED_CARGO_DOORS });
   return object;
 }

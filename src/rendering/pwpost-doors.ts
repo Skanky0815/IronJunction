@@ -3,7 +3,7 @@ import type { Part, Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { postWindowWall } from './pwpost-windows';
 import { PWPOST as P, PWPOST_DOORS, pwpostPart } from './pwpost-spec';
-export function pwpostDoors(open = 0): Part[] {
+export function pwpostDoors(open = 0, doorSide = 0): Part[] {
   return [-1, 1].flatMap((side) =>
     PWPOST_DOORS.flatMap((x, pair) =>
       [-1, 1].map((leaf) => {
@@ -15,7 +15,10 @@ export function pwpostDoors(open = 0): Part[] {
             doorShapes(start, side).map((s) => relativePostShape(s, hinge)),
             hinge,
           ),
-          yaw: -side * leaf * Math.max(0, Math.min(1, open)) * Math.PI * 0.43,
+          yaw:
+            !doorSide || doorSide === side
+              ? -side * leaf * Math.max(0, Math.min(1, open)) * Math.PI * 0.43
+              : 0,
           drive: `postDoor:${side}:${pair}:${leaf}`,
           anchors: {
             hinge: point(0, 0, 1.3),

@@ -117,6 +117,7 @@ export function createFrameRenderer(
     const animated = extras(s, seconds);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
+    ctx.element.dataset.openCargoDoors = g10.doorsLabel();
     const smoke = steam(s, interpolator.time, props.steam !== false);
     render(animated || painted || wagons || smoke);
   };

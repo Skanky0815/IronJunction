@@ -9,12 +9,12 @@ import { pwpostRoof } from './pwpost-roof';
 import { pwpostCab } from './pwpost-cab';
 import { pwpostFittings, postTailAnchor } from './pwpost-fittings';
 import { PWPOST as P, PWPOST_DOORS } from './pwpost-spec';
-export function pwpostParts(open = 0, cabOpen = 0): Part[] {
+export function pwpostParts(open = 0, cabOpen = 0, doorSide = 0): Part[] {
   return [
     { id: 'pwpost', origin: point(), shapes: [], anchors: pwpostAnchors() },
     ...pwpostChassis(),
     ...pwpostBody(),
-    ...pwpostDoors(open),
+    ...pwpostDoors(open, doorSide),
     ...pwpostRoof(),
     ...pwpostCab(cabOpen),
     ...pwpostFittings(),
@@ -26,11 +26,15 @@ export function placedPwPostParts(
   open = 0,
   loaded = false,
   cabOpen = 0,
+  doorSide = 0,
 ) {
-  const key = `${open}/${cabOpen}`;
+  const key = `${open}/${cabOpen}/${doorSide}`;
   let parts = cache.get(key);
   if (!parts) {
-    parts = wagonDepthLayout(pwpostParts(open, cabOpen), WAGON_ART_DEPTH);
+    parts = wagonDepthLayout(
+      pwpostParts(open, cabOpen, doorSide),
+      WAGON_ART_DEPTH,
+    );
     if (cache.size >= 4) cache.delete(cache.keys().next().value!);
     cache.set(key, parts);
   }
@@ -94,9 +98,12 @@ function buildPackages() {
   );
 }
 
-export function placedPwPostDoors(angle: number, open: number) {
+export function placedPwPostDoors(angle: number, open: number, doorSide = 0) {
   const parts = wagonDepthLayout(
-    [{ id: 'pwpost', origin: point(), shapes: [] }, ...pwpostDoors(open)],
+    [
+      { id: 'pwpost', origin: point(), shapes: [] },
+      ...pwpostDoors(open, doorSide),
+    ],
     WAGON_ART_DEPTH,
   );
   return placeAssembly({ id: 'pwpost', parts }, {})
