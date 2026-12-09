@@ -348,6 +348,7 @@ export type Purchase = {
   serial: number;
   time: number;
   visit: number | null;
+  pickup: string | null;
 };
 export type GameState = {
   passenger?: PassengerTraffic;
@@ -371,7 +372,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 78;
+  version: 79;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

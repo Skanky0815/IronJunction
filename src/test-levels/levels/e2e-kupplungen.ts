@@ -22,6 +22,7 @@ function vehicles() {
       serial: i + 1,
       time: 0,
       visit: null,
+      pickup: null,
     }),
   );
 }

@@ -143,6 +143,7 @@ export function buyVehicle(s: GameState, model: string) {
     serial,
     time: s.time,
     visit: null,
+    pickup: null,
   };
   s.purchases.push(p);
   const v = purchasedVehicle(p);
@@ -161,7 +162,7 @@ export function buyVehicle(s: GameState, model: string) {
 }
 
 export function pendingPurchases(s: GameState) {
-  return s.purchases.filter((p) => p.visit === null);
+  return s.purchases.filter((p) => p.visit === null && !p.pickup);
 }
 
 export function deliverPurchases(

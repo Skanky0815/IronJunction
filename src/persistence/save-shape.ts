@@ -93,7 +93,7 @@ function knownFleet(s: GameState, base: GameState) {
     knownVehicles[v.id] = v;
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
-    if (p?.visit !== null && offerFor(p?.model)) {
+    if ((p?.visit !== null || p?.pickup) && offerFor(p?.model)) {
       const v = purchasedVehicle(p);
       knownVehicles[v.id] = v;
     }

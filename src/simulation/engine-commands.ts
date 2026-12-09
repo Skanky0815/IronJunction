@@ -15,6 +15,7 @@ import {
   startShunting,
 } from './shunting-plan';
 import { buyVehicle } from './procurement';
+import { setPurchasePickup } from './purchase-pickup';
 import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
@@ -166,6 +167,15 @@ function depotHandlers(): Pick<
     pullOut: startPullOut,
   };
 }
+function procurementHandlers(): Pick<
+  GlobalHandlers,
+  'buyVehicle' | 'purchasePickup'
+> {
+  return {
+    buyVehicle: (s, c) => buyVehicle(s, c.model),
+    purchasePickup: (s, c) => setPurchasePickup(s, c.purchaseId, c.pickup),
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
@@ -191,7 +201,7 @@ function createGlobalHandlers(): GlobalHandlers {
     signal: setSignal,
     switch: throwSwitch,
     orderCoal: (s, c) => orderCoal(s, c.amount),
-    buyVehicle: (s, c) => buyVehicle(s, c.model),
+    ...procurementHandlers(),
     ...shuntingHandlers(),
     ...transferHandlers(),
   };

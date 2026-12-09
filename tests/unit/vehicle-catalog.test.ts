@@ -20,6 +20,7 @@ function fleet(): Vehicle[] {
         serial: 1,
         time: 0,
         visit: 0,
+        pickup: null,
       }),
       brakeCab,
     })),

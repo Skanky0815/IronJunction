@@ -35,6 +35,18 @@ function CashbookRules() {
   );
 }
 
+function PickupNote() {
+  return (
+    <p>
+      Unter <b>Bestellt</b> kannst du stattdessen{' '}
+      <b>Selbst in Lindenau abholen</b> wählen. Das Fahrzeug steht dann in
+      Lindenau bereit und lässt sich bei der Rückfahrt deiner eigenen Übergabe
+      mitnehmen. Solange es dort noch unbeladen steht, schickt{' '}
+      <b>Doch liefern lassen</b> es zurück in die normale Lieferung.
+    </p>
+  );
+}
+
 export function CashbookSection() {
   return (
     <Section title="Kassenbuch und Kosten">
@@ -56,11 +68,12 @@ export function CashbookSection() {
         und Gepäckwagen werden leer geliefert und lassen sich rangieren und
         kuppeln. Sie ersetzen keine Wagen des fahrplanmäßigen Personenzugs.
         Eigene Abteil- und D-Zugwagen nehmen derzeit keine Fahrgäste auf; eigene
-        Gepäckwagen erhalten noch keine Gepäckaufträge; der eigene PwPost hat
-        noch keinen Post- oder Gepäckdienst. Im fahrplanmäßigen Personenzug
-        fährt der Pw3 direkt hinter der Lok und tauscht am Bahnsteig Gepäck aus.
-        Im D-Zug folgt der Pw4ü hinter der P8; dieser Zug hält hier nicht.
+        Gepäckwagen erhalten noch keine Gepäckaufträge; der eigene PwPost
+        übernimmt Postaufträge. Im fahrplanmäßigen Personenzug fährt der Pw3
+        direkt hinter der Lok und tauscht am Bahnsteig Gepäck aus. Im D-Zug
+        folgt der Pw4ü hinter der P8; dieser Zug hält am Bahnsteig von Gleis 2.
       </p>
+      <PickupNote />
     </Section>
   );
 }

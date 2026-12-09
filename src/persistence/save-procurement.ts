@@ -1,10 +1,21 @@
 import type { GameState, Purchase } from '../shared/types';
 import { offerFor } from '../simulation/procurement';
 import { ownVehicle } from '../simulation/prices';
+import { stationById } from '../simulation/neighbour-stock';
+
+function invalidPickup(s: GameState, p: Purchase) {
+  return (
+    p.pickup !== null &&
+    (typeof p.pickup !== 'string' ||
+      p.visit !== null ||
+      !stationById(s.network, p.pickup))
+  );
+}
 
 function invalidPurchase(s: GameState, p: Purchase, i: number) {
   const delivered = p.visit !== null;
   return (
+    invalidPickup(s, p) ||
     p.serial !== i + 1 ||
     p.id !== `kauf-${p.serial}` ||
     !offerFor(p.model) ||
@@ -13,7 +24,7 @@ function invalidPurchase(s: GameState, p: Purchase, i: number) {
       (!Number.isInteger(p.visit) ||
         p.visit! < 1 ||
         p.visit! > (s.freight?.visit ?? 0))) ||
-    delivered !== !!s.vehicles[p.id]
+    (delivered || p.pickup !== null) !== !!s.vehicles[p.id]
   );
 }
 

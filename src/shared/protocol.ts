@@ -50,6 +50,7 @@ export type Command =
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'orderCoal'; amount: number }
   | { type: 'buyVehicle'; model: string }
+  | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
   | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
   | { type: 'startShunting'; locomotiveId: string }
   | { type: 'pauseShunting'; locomotiveId: string }
