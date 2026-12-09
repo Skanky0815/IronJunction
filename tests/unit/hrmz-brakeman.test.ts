@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
+import type { TransferTrip } from '../../src/shared/types';
 import { wagonCurve } from '../helpers/wagon-levels';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
-import { trainBrakemen } from '../../src/simulation/freight-brakes';
+import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import {
   vehicleBrakemanParts,
@@ -19,15 +20,20 @@ import {
 it('hält den Bremser im Haus des einzelnen Fahrwerks im Bogen und beim Richtungswechsel', () => {
   const { s, c } = wagonCurve('e2e-wagen-hrmz');
   c.movementMode = 'train';
+  const cabs = c.vehicleIds.filter((id) => s.vehicles[id].brakeCab);
+  s.transfers.trips.push({
+    consistId: c.id,
+    phase: 'ordered',
+    formation: { brakemen: cabs },
+  } as unknown as TransferTrip);
   const local = brakeCabMount(placedHrmz(0, 0, false, true))!;
   const before = new Map<string, ReturnType<typeof point>>();
   for (const reversed of [false, true]) {
     if (reversed) reverseConsist(s, c);
     const poses = renderVehiclePoses(s);
     const crews = trainBrakemen(s, c);
-    expect(crews).toHaveLength(
-      c.vehicleIds.filter((id) => s.vehicles[id].brakeCab).length,
-    );
+    expect(crews.map((m) => m.vehicleId).sort()).toEqual([...cabs].sort());
+    expect(cabs.length).toBeGreaterThan(0);
     for (const { vehicleId, toward } of crews) {
       const v = s.vehicles[vehicleId];
       const pose = vehicleBrakemanPose(

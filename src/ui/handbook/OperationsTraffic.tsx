@@ -201,17 +201,20 @@ function TransferBrakeText() {
   return (
     <p>
       Die Übergabe fährt höchstens 30 km/h. Ihre Bremsprüfung berücksichtigt
-      Zugmasse und Streckenanforderung; bei automatisch gebildeten Zügen gelten
-      Handbremsen als besetzt. Bei eigenen Übergaben teilst du die Bremser in
-      der Zugbildungsprüfung ein. Bei Zugfahrten stehen Bremser an diesen
-      Bremsen und blicken zur Lok; beim Rangieren und an abgestellten Wagen
-      erscheinen sie nicht. Die Zugbildung wählt nötigenfalls Bremsvarianten der
-      benötigten Wagen. Auch der Abholzug muss genügend Bremsgewicht und
-      verteilte Bremsen haben: höchstens acht ungebremste Wagenachsen
-      hintereinander. Bei Ablehnung Wagen mit Handbremse einreihen oder den Zug
-      verkürzen. Eine offene Omk-Bremserbühne zählt ebenso wie eine Handbremse
-      im Bremserhaus. Die Anzeige im Übergabefenster zeigt den aktuellen
-      Lokverband.
+      Zugmasse und Streckenanforderung. Bei eigenen Übergaben teilst du die
+      Bremser in der Zugbildungsprüfung ein; alle übrigen Züge, auch Personen-
+      und eigene Zugfahrten, besetzen nach denselben Regeln nur die nötigen
+      Handbremsen. Bei Zugfahrten stehen Bremser an diesen Bremsen und blicken
+      zur Lok; beim Rangieren und an abgestellten Wagen erscheinen sie nicht.
+      Abteilwagen und PwPost haben neben der durchgehenden Bremse eine
+      Handbremse im Bremserhaus, die nur besetzt zählt. Die D-Zugwagen AB4ü,
+      B4ü, BC4ü und C4ü bremsen nur durchgehend und fahren ohne Bremser. Die
+      Zugbildung wählt nötigenfalls Bremsvarianten der benötigten Wagen. Auch
+      der Abholzug muss genügend Bremsgewicht und verteilte Bremsen haben:
+      höchstens acht ungebremste Wagenachsen hintereinander. Bei Ablehnung Wagen
+      mit Handbremse einreihen oder den Zug verkürzen. Eine offene
+      Omk-Bremserbühne zählt ebenso wie eine Handbremse im Bremserhaus. Die
+      Anzeige im Übergabefenster zeigt den aktuellen Lokverband.
     </p>
   );
 }

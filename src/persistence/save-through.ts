@@ -100,17 +100,11 @@ function invalidTrain(
     ) ||
     c.vehicleIds[0] !== t.locomotiveId ||
     !sameWagons(expressGoodsTrail(s, c.vehicleIds.slice(1)), service) ||
-    invalidBrakemen(s, service, t, c)
+    invalidBrakemen(s, t, c)
   );
 }
 
-function invalidBrakemen(
-  s: GameState,
-  service: ThroughServiceId,
-  t: ThroughTraffic,
-  c: Consist,
-) {
-  if (PASSENGER_SERVICES.includes(service)) return t.brakemen.length > 0;
+function invalidBrakemen(s: GameState, t: ThroughTraffic, c: Consist) {
   return (
     new Set(t.brakemen).size !== t.brakemen.length ||
     t.brakemen.some(

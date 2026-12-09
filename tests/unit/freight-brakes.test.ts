@@ -11,8 +11,8 @@ import {
 import {
   brakeEquipment,
   freightBrakeReport,
-  freightBrakemen,
 } from '../../src/simulation/freight-brakes';
+import { freightBrakemen } from '../../src/simulation/train-brakemen';
 import { brakeFreightPlan } from '../../src/simulation/freight-brake-planning';
 import type { PlannedFreightWagon } from '../../src/simulation/freight-planning';
 import { freightBrakemanState } from '../../src/test-levels/kit-freight';

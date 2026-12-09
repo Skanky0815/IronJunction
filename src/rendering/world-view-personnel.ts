@@ -5,7 +5,7 @@ import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
-import { trainBrakemen } from '../simulation/freight-brakes';
+import { trainBrakemen } from '../simulation/train-brakemen';
 import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
 import { RAIL_LEVEL } from './track-style';
 import type { Container } from 'pixi.js';

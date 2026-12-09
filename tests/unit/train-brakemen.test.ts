@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { trainBrakemenState } from '../../src/test-levels/kit-brakemen';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import {
-  brakeEquipment,
+  trainBrakeRule,
   trainBrakemen,
-} from '../../src/simulation/freight-brakes';
+} from '../../src/simulation/train-brakemen';
+import { manBrakes } from '../../src/simulation/brake-manning';
+import { formationVehicles } from '../../src/simulation/transfer-formation-rules';
 import { applyCommand } from '../../src/simulation/engine';
 import { vehiclePoses } from '../../src/simulation/track';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
@@ -22,16 +25,21 @@ function ownTrain() {
 }
 
 describe('Bremser im tatsächlichen Fahrzeugverband', () => {
-  it('besetzt auch im eigenen stehenden Zug genau die angerechneten Handbremsen', () => {
+  it('besetzt im eigenen Zug nach derselben Regel wie Übergabe und Güterzug', () => {
     const s = ownTrain(),
       c = s.consists[0];
     const crew = trainBrakemen(s, c);
+    const rule = manBrakes(
+      formationVehicles(c.vehicleIds.map((id) => s.vehicles[id])),
+      trainBrakeRule(s),
+    )!;
     expect(crew.map((mark) => mark.vehicleId)).toEqual(
-      c.vehicleIds.filter(
-        (id) => brakeEquipment(s.vehicles[id]).handWeight > 0,
-      ),
+      c.vehicleIds.filter((id) => rule.includes(id)),
     );
-    expect(crew).toHaveLength(8);
+    expect(crew.length).toBeLessThan(
+      c.vehicleIds.filter((id) => brakeEquipment(s.vehicles[id]).handWeight > 0)
+        .length,
+    );
     for (const mark of crew)
       expect(mark.toward).toBe(s.vehicles[mark.vehicleId].facing);
   });
@@ -69,7 +77,12 @@ describe('Bremser im tatsächlichen Fahrzeugverband', () => {
   it('setzt alle modellierten Bedienstände auf gemeinsame Anker und teilt feste Geometrie', () => {
     const s = ownTrain(),
       c = s.consists[0];
-    for (const { vehicleId, toward } of trainBrakemen(s, c)) {
+    const capable = c.vehicleIds.filter(
+      (id) => brakeEquipment(s.vehicles[id]).handWeight > 0,
+    );
+    for (const [vehicleId, toward] of capable.flatMap((id) =>
+      ([1, -1] as const).map((t) => [id, t] as const),
+    )) {
       const v = s.vehicles[vehicleId];
       const crew = vehicleBrakemanParts(v, toward);
       const model = vehicleEntry(v)!.parts!(v);

@@ -8,8 +8,8 @@ import { wagonClasses, cargoSpec } from '../../src/simulation/wagon-classes';
 import {
   brakeEquipment,
   freightBrakeReport,
-  trainBrakemen,
 } from '../../src/simulation/freight-brakes';
+import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { isFlatWagonVehicle } from '../../src/rendering/flat-wagon-vehicle';

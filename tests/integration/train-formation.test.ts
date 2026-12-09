@@ -7,8 +7,8 @@ import {
   brakeEquipment,
   freightBrakeReport,
   freightBrakeRule,
-  freightBrakemen,
 } from '../../src/simulation/freight-brakes';
+import { freightBrakemen } from '../../src/simulation/train-brakemen';
 import {
   throughDrafts,
   throughFleet,

@@ -4,10 +4,8 @@ import { applyCommand } from '../../src/simulation/engine';
 import { SSML_GEOMETRY as S } from '../../src/shared/ssml-geometry';
 import { offerFor } from '../../src/simulation/procurement';
 import { cargoSpec } from '../../src/simulation/wagon-classes';
-import {
-  brakeEquipment,
-  trainBrakemen,
-} from '../../src/simulation/freight-brakes';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
+import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { storeState } from '../../src/simulation/economy-state';

@@ -1,5 +1,6 @@
 import { postCabDoor } from './pwpost-cab-door';
 import { point } from './modular/assembly';
+import { brakeCabInterior } from './brake-cab-interior';
 import { box, tube, surface } from './platform-primitives';
 import { PWPOST as P, pwpostPart } from './pwpost-spec';
 import { endWallWithOpening, glazed } from './wagon-glass';
@@ -23,6 +24,12 @@ export function pwpostCab(open = 0) {
       ...cabWindow(),
     ]),
     ...[-1, 1].map((side) => postCabDoor(side, open)),
+    brakeCabInterior(
+      'pwpost:brake-cab-interior',
+      'pwpost',
+      point((P.cabStart + P.cabEnd) / 2 + 0.08, 0, P.cabFloor),
+      Math.PI,
+    ),
     cabRoof(),
   ];
 }

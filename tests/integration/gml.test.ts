@@ -3,10 +3,8 @@ import { GML_GEOMETRY as G } from '../../src/shared/gml-geometry';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { offerFor } from '../../src/simulation/procurement';
-import {
-  brakeEquipment,
-  trainBrakemen,
-} from '../../src/simulation/freight-brakes';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
+import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { validateSave } from '../../src/persistence/save';
 import { storeState } from '../../src/simulation/economy-state';

@@ -1,4 +1,4 @@
-import type { Consist, GameState, Vehicle } from '../shared/types';
+import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
 import { serviceEntry } from './service-portals';
 
@@ -27,7 +27,17 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   hhcab: [0, 10],
   pwg: [10, 10],
   pw: [10, 10],
+  ab3: [0, 10],
+  b3: [0, 10],
+  bc3: [0, 10],
+  c3: [0, 10],
+  d3: [0, 10],
+  cc: [0, 10],
+  abc4: [0, 10],
+  ab4: [0, 10],
+  pwpost: [10, 10],
 };
+const HAND_ONLY = new Set(['pw']);
 
 export function brakeEquipment(v: BrakeVehicle) {
   const c = wagonClass(v.model);
@@ -36,7 +46,7 @@ export function brakeEquipment(v: BrakeVehicle) {
   const automaticWeight =
     v.kind === 'locomotive'
       ? v.weight * 0.6
-      : c?.group === 'Person' && !hand
+      : c?.group === 'Person' && !HAND_ONLY.has(c.key)
         ? v.weight * 0.8
         : 0;
   return {
@@ -115,36 +125,4 @@ export function freightBrakeReason(
   return report.safe
     ? null
     : `Bremsprüfung: ${report.brakeWeight.toFixed(1)} t Bremsgewicht vorhanden, ${report.requiredWeight.toFixed(1)} t erforderlich (${report.minimumPercent} % bei ${rule.speedKmh} km/h).`;
-}
-
-export function freightBrakemen(s: GameState, c: Consist) {
-  return trainBrakemen(s, c).map((mark) => mark.vehicleId);
-}
-
-export function trainBrakemen(s: GameState, c: Consist) {
-  if (c.offstage || c.movementMode !== 'train') return [];
-  const locomotives = c.vehicleIds.flatMap((id, i) =>
-    s.vehicles[id].kind === 'locomotive' ? [i] : [],
-  );
-  if (!locomotives.length) return [];
-  const trip = s.transfers.trips.find(
-    (t) => t.consistId === c.id && t.phase === 'ordered',
-  );
-  const manned =
-    trip?.formation.brakemen ??
-    [s.goods, s.special, s.freight].find((t) => t?.consistId === c.id)
-      ?.brakemen;
-  return c.vehicleIds.flatMap((id, i) => {
-    const vehicle = s.vehicles[id];
-    if (
-      brakeEquipment(vehicle).handWeight <= 0 ||
-      (manned && !manned.includes(id))
-    )
-      return [];
-    const engine = locomotives.reduce((nearest, candidate) =>
-      Math.abs(candidate - i) < Math.abs(nearest - i) ? candidate : nearest,
-    );
-    const toward = (engine < i ? vehicle.facing : -vehicle.facing) as 1 | -1;
-    return [{ vehicleId: id, toward }];
-  });
 }

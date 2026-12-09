@@ -72,8 +72,7 @@ test('train hand-brake crews are wired to production models and survive camera r
   page.on('pageerror', (error) => errors.push(error.message));
   await openTestLevel(page, 'e2e-zug-bremser');
   const map = page.getByTestId('world-map');
-  const expected =
-    'uebergabe-pw,bremser-g-haus,bremser-omk-haus,bremser-ommk-haus,bremser-otmmk-haus,bremser-smlru-haus,bremser-hhcab-haus,bremser-omk';
+  const expected = 'uebergabe-pw,bremser-smlru-haus';
   await expect(map).toHaveAttribute('data-brakemen', expected);
   await page
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })

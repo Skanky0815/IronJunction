@@ -54,9 +54,9 @@ export function formThroughTrain(
   t: ThroughTraffic,
 ): ThroughFormation {
   const drafts = throughDrafts(service, s.seed, s.time);
-  if (service === 'express' || service === 'rapid')
-    return { order: drafts[0], brakemen: [] };
   const rule = throughBrakeRule(s, service);
+  if (service === 'express' || service === 'rapid')
+    return passengerFormation(s, t, drafts[0], rule);
   if (service === 'goods')
     Object.assign(
       s.vehicles,
@@ -73,4 +73,14 @@ export function formThroughTrain(
       ),
     }
   );
+}
+
+function passengerFormation(
+  s: GameState,
+  t: ThroughTraffic,
+  order: string[],
+  rule: FreightBrakeRule,
+): ThroughFormation {
+  const vehicles = [t.locomotiveId, ...order].map((id) => s.vehicles[id]);
+  return { order, brakemen: manBrakes(vehicles, rule) ?? [] };
 }

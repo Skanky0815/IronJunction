@@ -2,6 +2,7 @@ import { roofEndCap } from './compartment-coach-roof-profile';
 import { coachCabAccess } from './compartment-coach-access';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
+import { brakeCabInterior } from './brake-cab-interior';
 import { coachRearAccess } from './compartment-coach-rear-access';
 import {
   coachPart,
@@ -18,6 +19,11 @@ export function coachEnds(variant: CoachLivery) {
     coachPart('body-end:rear', endWall(-5.25, coachColor(variant, 0))),
     coachPart('body-end:front', endWall(COACH_CAB.start - 0.08, color)),
     coachPart('brake-cab', cabin(color)),
+    brakeCabInterior(
+      'coach:brake-cab-interior',
+      'coach',
+      point((COACH_CAB.start + COACH_CAB.end) / 2 - 0.08, 0, COACH_CAB.floor),
+    ),
     coachRearAccess(coachColor(variant, 0)),
     ...coachCabAccess(),
   ];
