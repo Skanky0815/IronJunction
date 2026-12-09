@@ -22,10 +22,10 @@ export const expressGoodsDay = (seed: number, day: number) =>
   variantHash(`expressgut-${day}`, seed, 'expressgut') < SHARE;
 
 export function expressGoodsWagon(): Vehicle {
-  const c = wagonClasses.find((w) => w.key === 'pwpost')!;
+  const c = wagonClasses.find((w) => w.key === 'iic13')!;
   const v = wagonVehicle(c, {
     id: EXPRESS_GOODS_WAGON,
-    number: 'PwPost · 41290',
+    number: 'G · 11190',
     owner: 'Expressgut',
   });
   return { ...v, kind: 'wagon' };

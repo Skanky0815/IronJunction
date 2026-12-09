@@ -152,11 +152,12 @@ function ExpressGoodsItem() {
   return (
     <li>
       An manchen Tagen kündigt die Disposition <b>Expressgut</b> an: Der
-      morgendliche D bringt einen Postwagen am Zugschluss, den sein Personal auf
-      Gleis 2 abkuppelt. Stelle ihn zügig zum Güterschuppen und entlade ihn. Zum
-      abendlichen D schiebst du denselben Wagen mit der Rangierlok an den
-      Zugschluss und wählst <b>Dem D beistellen</b>. Verpasst du den Halt, fährt
-      der D ohne ihn; der Wagen wartet auf den nächsten D.
+      morgendliche D bringt einen dreiachsigen gedeckten Wagen II c 13 am
+      Zugschluss, den sein Personal auf Gleis 2 abkuppelt. Stelle ihn zügig zum
+      Güterschuppen und entlade ihn. Zum abendlichen D schiebst du denselben
+      Wagen mit der Rangierlok an den Zugschluss und wählst{' '}
+      <b>Dem D beistellen</b>. Verpasst du den Halt, fährt der D ohne ihn; der
+      Wagen wartet auf den nächsten D.
     </li>
   );
 }
