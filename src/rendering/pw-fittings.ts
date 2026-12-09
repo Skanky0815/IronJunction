@@ -40,11 +40,7 @@ function observationWindow() {
     id: 'pw:end-porthole',
     parent: 'pw',
     origin: point(-PW.end - 0.043, -0.8, 3.64),
-    shapes: shared.shapes.map((shape) =>
-      shape.kind === 'surface'
-        ? { ...shape, alpha: shape.color === 0x728c92 ? 0.18 : 0.35 }
-        : shape,
-    ),
+    shapes: shared.shapes,
   };
 }
 function endBracing(end: number) {
