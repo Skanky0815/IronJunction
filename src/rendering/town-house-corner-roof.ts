@@ -20,6 +20,10 @@ function outline(o: TownOptions, t: number) {
     [-w, -4.2],
   ];
 }
+const distinct = (points: number[][]) =>
+  points.filter(
+    (p, i) => !i || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1],
+  );
 const vertex = (o: TownOptions, p: number[], t: number) =>
   point(p[0], p[1], townHeight(o) + 0.03 + townRoofRise(o, t));
 export function cornerRoofShapes(o: TownOptions): Part['shapes'] {
@@ -42,7 +46,7 @@ export function cornerRoofShapes(o: TownOptions): Part['shapes'] {
       );
     }).flat(),
     surface(
-      outline(o, rows / 10).map((p) => vertex(o, p, rows / 10)),
+      distinct(outline(o, rows / 10)).map((p) => vertex(o, p, rows / 10)),
       0x686f69,
       'roofingFelt',
     ),
