@@ -1,3 +1,4 @@
+import { SAWMILL_STOCK_PARTS } from './sawmill-stock';
 import { SAWMILL_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
 import { Container, Graphics } from 'pixi.js';
@@ -8,14 +9,21 @@ import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { createGroundBase } from './ground-fringe';
 
+function drawnParts(variant: SawmillVariant, angle: number, stock: boolean) {
+  return placedSawmillParts(variant, angle).filter(
+    (p) => stock || !SAWMILL_STOCK_PARTS.includes(p.id),
+  );
+}
+
 export function createSawmill(
   variant: SawmillVariant,
   materials: MaterialPalette,
   angle = 0,
   ground = true,
+  stock = true,
 ) {
   const object = new Container(),
-    parts = placedSawmillParts(variant, angle);
+    parts = drawnParts(variant, angle, stock);
   if (variant === 'complete' && ground) addGround(object, angle);
   paint(
     object,

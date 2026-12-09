@@ -49,34 +49,42 @@ export type DynamicScene = {
   passengers: DisplayPool<Container>;
   personnel: DisplayPool<Container>;
   workers: DisplayPool<Container>;
+  stock: DisplayPool<Container>;
   plates: DisplayPool<Container>;
   tailSignals: DisplayPool<Container>;
   couplings: DisplayPool<Container>;
   tailSignalsBehind: DisplayPool<Container>;
 };
 
+const POOLS = [
+  'stock',
+  'tailSignalsBehind',
+  'passengers',
+  'vehicles',
+  'couplings',
+  'personnel',
+  'workers',
+] as const;
+
 export function createDynamicScene(parent: Container): DynamicScene {
-  const scene = {
+  const pools = Object.fromEntries(
+    [...POOLS, 'tailSignals', 'plates'].map((k) => [
+      k,
+      new DisplayPool<Container>(),
+    ]),
+  ) as Record<
+    (typeof POOLS)[number] | 'tailSignals' | 'plates',
+    DisplayPool<Container>
+  >;
+  const scene: DynamicScene = {
     g: new Graphics(),
     targets: new Graphics(),
     effects: new Container(),
-    vehicles: new DisplayPool<Container>(),
-    passengers: new DisplayPool<Container>(),
-    personnel: new DisplayPool<Container>(),
-    workers: new DisplayPool<Container>(),
-    plates: new DisplayPool<Container>(),
-    tailSignals: new DisplayPool<Container>(),
-    couplings: new DisplayPool<Container>(),
-    tailSignalsBehind: new DisplayPool<Container>(),
+    ...pools,
   };
   parent.addChild(
     scene.g,
-    scene.tailSignalsBehind.layer,
-    scene.passengers.layer,
-    scene.vehicles.layer,
-    scene.couplings.layer,
-    scene.personnel.layer,
-    scene.workers.layer,
+    ...POOLS.map((k) => scene[k].layer),
     scene.effects,
     scene.tailSignals.layer,
     scene.plates.layer,

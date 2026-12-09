@@ -96,8 +96,9 @@ function WagonAssignments() {
       Folgeauftrag. Beladene Ausgangswagen behalten ihren Auftrag bis zur
       Übergabe. Erledigte Lieferungen bleiben unter <b>Aufträge</b> und ihre
       Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt Lager,
-      Arbeitszeiten und Bedarfe. Ommk und Otmmk tragen bis zu 20 t Kohle oder
-      Schotter; der Otmmk besitzt immer ein Bremserhaus.
+      Arbeitszeiten und Bedarfe; am Sägewerk zeigen Rundholzpolter und
+      Bretterstapel den Lagerstand auch auf der Karte. Ommk und Otmmk tragen bis
+      zu 20 t Kohle oder Schotter; der Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }
