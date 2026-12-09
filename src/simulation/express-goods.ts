@@ -53,7 +53,7 @@ function parcelTransport(s: GameState): TransportOrder {
   s.economy.demands.push({
     id: demandId,
     industryId: 'goodsShed',
-    commodity: 'Stückgut',
+    commodity: 'Expressgut',
     kind: 'receive',
     amount: PARCELS,
     createdAt: s.time,
@@ -65,7 +65,7 @@ function parcelTransport(s: GameState): TransportOrder {
     demandId,
     from: 'lindenau',
     to: 'goodsShed',
-    commodity: 'Stückgut',
+    commodity: 'Expressgut',
     amount: PARCELS,
     assigned: 0,
     loaded: 0,
@@ -80,7 +80,8 @@ function parcelTransport(s: GameState): TransportOrder {
 export function bringExpressGoods(s: GameState, t: ThroughTraffic) {
   const g = s.expressGoods;
   if (g?.phase !== 'announced' || t.direction !== 'westbound') return [];
-  if ((storeState(s, 'lindenau', 'Stückgut')?.amount ?? 0) < PARCELS) return [];
+  if ((storeState(s, 'lindenau', 'Expressgut')?.amount ?? 0) < PARCELS)
+    return [];
   const v = expressGoodsWagon();
   s.vehicles[v.id] = v;
   const transport = parcelTransport(s);

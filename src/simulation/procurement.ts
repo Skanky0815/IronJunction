@@ -9,7 +9,7 @@ import { COUPLER_GAP } from './track';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
 import { STANDARD_LIVERY } from './vehicle-variants';
 import { wagonClasses, type WagonClass } from './wagon-classes';
-import { wagonVehicle } from './wagon-vehicles';
+import { wagonVehicle, loadKind } from './wagon-vehicles';
 
 export type Offer = {
   model: string;
@@ -117,11 +117,12 @@ function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
 }
 
 function wagon(c: WagonClass, p: Purchase): Vehicle {
-  return wagonVehicle(c, {
+  const v = wagonVehicle(c, {
     id: p.id,
     number: `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
   });
+  return { ...v, kind: loadKind(c) };
 }
 
 export function purchasedVehicle(p: Purchase): Vehicle {

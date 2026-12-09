@@ -48,7 +48,7 @@ function clearPlatform(s: GameState) {
   order.phase = 'ready';
   order.remaining = 0;
   const v = s.vehicles[EXPRESS_GOODS_WAGON];
-  transfer(storeState(s, 'goodsShed', 'Stückgut')!, v.load);
+  transfer(storeState(s, 'goodsShed', 'Expressgut')!, v.load);
   v.load = 0;
 }
 

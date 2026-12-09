@@ -1,6 +1,6 @@
 import type { FreightWagonSpec, Vehicle, GameState } from '../shared/types';
 import { wagonClasses } from './wagon-classes';
-import { wagonVehicle } from './wagon-vehicles';
+import { wagonVehicle, loadKind } from './wagon-vehicles';
 import { initialWagonFacing } from './vehicle-orientation';
 import { standardVariant } from './vehicle-variants';
 import { finishedWagon } from './finished-vehicles';
@@ -50,6 +50,7 @@ export function visitingWagon(
       },
       { ...standardVariant, brakeCab: spec.brakeCab },
     ),
+    kind: loadKind(c),
     facing: initialWagonFacing(id, seed),
   };
 }

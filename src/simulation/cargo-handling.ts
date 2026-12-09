@@ -15,6 +15,14 @@ export const CARGO_HANDLING: Partial<
     load: { base: 10 * MINUTE, perTonne: 7.5 * MINUTE },
     unload: { base: 10 * MINUTE, perTonne: 7.5 * MINUTE },
   },
+  Expressgut: {
+    load: { base: 6 * MINUTE, perTonne: 6 * MINUTE },
+    unload: { base: 6 * MINUTE, perTonne: 6 * MINUTE },
+  },
+  Post: {
+    load: { base: 5 * MINUTE, perTonne: 6 * MINUTE },
+    unload: { base: 5 * MINUTE, perTonne: 6 * MINUTE },
+  },
 };
 
 export function handlingDuration(

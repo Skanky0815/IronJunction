@@ -11,10 +11,20 @@ export function stockLevel(amount: number, capacity: number) {
   return Math.min(STOCK_STEPS, Math.max(1, Math.round(share * STOCK_STEPS)));
 }
 
-export function storeLevel(s: GameState, id: IndustryId, commodity: Commodity) {
-  const store = storeState(s, id, commodity),
-    config = industry(id).stores.find((x) => x.commodity === commodity);
-  return store && config ? stockLevel(store.amount, config.capacity) : 0;
+export function storeLevel(
+  s: GameState,
+  id: IndustryId,
+  ...commodities: Commodity[]
+) {
+  const configs = industry(id).stores.filter((x) =>
+    commodities.includes(x.commodity),
+  );
+  const amount = configs.reduce(
+    (sum, x) => sum + (storeState(s, id, x.commodity)?.amount ?? 0),
+    0,
+  );
+  const capacity = configs.reduce((sum, x) => sum + x.capacity, 0);
+  return stockLevel(amount, capacity);
 }
 
 export const shownShare = <T>(items: T[], step: number) =>

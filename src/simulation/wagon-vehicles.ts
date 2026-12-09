@@ -62,3 +62,6 @@ export function wagonVehicle(
     facing: initialWagonFacing(who.id),
   };
 }
+
+export const loadKind = (c: WagonClass) =>
+  c.goods?.length ? ('wagon' as const) : wagonBase(c).kind;

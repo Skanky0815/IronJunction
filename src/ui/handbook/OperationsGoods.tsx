@@ -10,20 +10,27 @@ function GreetingNote() {
   );
 }
 
+function IndustriesItem() {
+  return (
+    <li>
+      Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr). Rundholz
+      kommt am <b>Rundholzgleis</b> an, Schnittholz und Stückgut am{' '}
+      <b>Schnittholzgleis</b> neben Halle und Schuppen. Das <b>Schotterwerk</b>{' '}
+      bricht Schotter (06–22 Uhr). <b>Lindenau</b> liefert Rundholz, Stückgut,
+      Expressgut, Post und Kohle, <b>Westhafen</b> nimmt Schnittholz und
+      Schotter ab. Der <b>Güterschuppen</b> verteilt Stückgut, Expressgut und
+      Post an den Ort (07–19 Uhr); gedeckte Wagen entladen Stückgut, der PwPost
+      Post. Die drei Waren sind getrennte Aufträge und lassen sich nicht
+      vertauschen.
+    </li>
+  );
+}
+
 export function GoodsSection() {
   return (
     <Section title="Waren, Betriebe und Aufträge">
       <ul>
-        <li>
-          Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr).
-          Rundholz kommt am <b>Rundholzgleis</b> an, Schnittholz und Stückgut am{' '}
-          <b>Schnittholzgleis</b> neben Halle und Schuppen. Das{' '}
-          <b>Schotterwerk</b> bricht Schotter (06–22 Uhr). <b>Lindenau</b>{' '}
-          liefert Rundholz, Stückgut und Kohle, <b>Westhafen</b> nimmt
-          Schnittholz und Schotter ab. Der <b>Güterschuppen</b> verteilt
-          Stückgut an den Ort (07–19 Uhr); gedeckte Wagen entladen es am
-          Ladegleis.
-        </li>
+        <IndustriesItem />
         <GreetingNote />
         <WagonAssignments />
         <li>
@@ -61,7 +68,8 @@ export function CatalogSection() {
         bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus. Der Gml fasst
         bis zu 14 t Stückgut oder Schnittholz; nur seine Ausführung mit
         Bremserhaus zählt als Handbremswagen. Der dreiachsige G II c 13 hat
-        immer ein Bremserhaus und fasst bis zu 14 t Stückgut.
+        immer ein Bremserhaus und fasst bis zu 14 t Stückgut oder 8 t
+        Expressgut. Der PwPost fasst bis zu 3 t Post.
       </p>
     </Section>
   );

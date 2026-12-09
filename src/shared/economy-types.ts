@@ -1,5 +1,11 @@
 export type Commodity =
-  'Rundholz' | 'Schnittholz' | 'Schotter' | 'Stückgut' | 'Kohle';
+  | 'Rundholz'
+  | 'Schnittholz'
+  | 'Schotter'
+  | 'Stückgut'
+  | 'Expressgut'
+  | 'Post'
+  | 'Kohle';
 export type IndustryId =
   'saw' | 'mine' | 'goodsShed' | 'lindenau' | 'westhafen' | 'bw';
 export type LoadingSite = 'saw' | 'sawLogs' | 'mine' | 'goodsShed' | 'coal';

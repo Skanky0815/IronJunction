@@ -42,6 +42,8 @@ export const COMMODITIES: Commodity[] = [
   'Schnittholz',
   'Schotter',
   'Stückgut',
+  'Expressgut',
+  'Post',
   'Kohle',
 ];
 export const COAL_STORE_CAPACITY = 20;
@@ -126,11 +128,27 @@ export const INDUSTRIES: IndustryConfig[] = [
     external: false,
     siding: 'goodsShed',
     loadingSide: 1,
-    stores: [store('Stückgut', 'input', [40, 8, 10, 30])],
+    stores: [
+      store('Stückgut', 'input', [40, 8, 10, 30]),
+      store('Expressgut', 'input', [12, 0, 0, 0]),
+      store('Post', 'input', [10, 4, 3, 8]),
+    ],
     recipes: [
       {
         name: 'Ortsversorgung',
         inputs: [flow('Stückgut', 1)],
+        outputs: [],
+        duration: HOUR,
+      },
+      {
+        name: 'Expressgutausgabe',
+        inputs: [flow('Expressgut', 1)],
+        outputs: [],
+        duration: HOUR,
+      },
+      {
+        name: 'Postzustellung',
+        inputs: [flow('Post', 0.5)],
         outputs: [],
         duration: HOUR,
       },
@@ -148,6 +166,8 @@ export const INDUSTRIES: IndustryConfig[] = [
       store('Kohle', 'output', [300, 120, 0, 0]),
       store('Rundholz', 'output', [300, 120, 0, 0]),
       store('Stückgut', 'output', [100, 40, 0, 0]),
+      store('Expressgut', 'output', [20, 6, 0, 0]),
+      store('Post', 'output', [40, 12, 0, 0]),
       store('Schotter', 'input', [200, 40, 60, 160]),
     ],
     recipes: [
@@ -161,6 +181,18 @@ export const INDUSTRIES: IndustryConfig[] = [
         name: 'Stückgutaufkommen',
         inputs: [],
         outputs: [flow('Stückgut', 2)],
+        duration: HOUR,
+      },
+      {
+        name: 'Expressgutaufkommen',
+        inputs: [],
+        outputs: [flow('Expressgut', 0.5)],
+        duration: HOUR,
+      },
+      {
+        name: 'Postaufkommen',
+        inputs: [],
+        outputs: [flow('Post', 1)],
         duration: HOUR,
       },
       {

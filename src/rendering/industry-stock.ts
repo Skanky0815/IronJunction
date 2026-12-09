@@ -24,7 +24,7 @@ function placed(id: string, root: string, parts: Part[], site: Site) {
 export const quarryLevel = (s: GameState) => storeLevel(s, 'mine', 'Schotter');
 
 export const goodsShedLevel = (s: GameState) =>
-  storeLevel(s, 'goodsShed', 'Stückgut');
+  storeLevel(s, 'goodsShed', 'Stückgut', 'Expressgut', 'Post');
 
 export function quarryStockParts(n: Network, level: number): PlacedPart[] {
   if (!level) return [];

@@ -173,8 +173,8 @@ export const passengerWagons: WagonClass[] = [
     weight: 15.8,
     capacity: 5.2,
     loads: ['3,2 t Gepäck', '2 t Post'],
-    goods: [{ commodity: 'Stückgut', amount: 3, duration: 45 }],
-    info: 'Bahneigener Wagen mit Gepäck- und Postabteil, wo wenig Post anfiel.',
+    goods: [{ commodity: 'Post', amount: 3, duration: 45 }],
+    info: 'Bahneigener Wagen mit Gepäck- und Postabteil, wo wenig Post anfiel. Im Spiel bis zu 3 t Post.',
     assumed: ['Gebaut ab'],
   }),
   coach({

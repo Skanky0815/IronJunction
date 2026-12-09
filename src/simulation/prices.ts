@@ -19,6 +19,8 @@ export const FREIGHT_TARIFF: Record<Commodity, number> = {
   Schnittholz: 9,
   Schotter: 4,
   Stückgut: 14,
+  Expressgut: 22,
+  Post: 18,
   Kohle: 5,
 };
 export const COAL_PRICE = { pit: 24, delivered: 42 };

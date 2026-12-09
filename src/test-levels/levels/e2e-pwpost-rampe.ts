@@ -31,7 +31,7 @@ function parcels(s: GameState): TransportOrder {
   s.economy.demands.push({
     id: demandId,
     industryId: 'goodsShed',
-    commodity: 'Stückgut',
+    commodity: 'Post',
     kind: 'receive',
     amount: 3,
     createdAt: s.time,
@@ -43,7 +43,7 @@ function parcels(s: GameState): TransportOrder {
     demandId,
     from: 'lindenau',
     to: 'goodsShed',
-    commodity: 'Stückgut',
+    commodity: 'Post',
     amount: 3,
     assigned: 0,
     loaded: 0,

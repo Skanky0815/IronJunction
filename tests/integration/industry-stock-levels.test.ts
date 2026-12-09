@@ -10,6 +10,12 @@ import {
   quarryLevel,
 } from '../../src/rendering/industry-stock';
 
+function shed(s: GameState, parcels: number) {
+  storeState(s, 'goodsShed', 'Stückgut')!.amount = parcels;
+  storeState(s, 'goodsShed', 'Expressgut')!.amount = 0;
+  storeState(s, 'goodsShed', 'Post')!.amount = 0;
+}
+
 function run(s: GameState, done: () => boolean, seconds: number) {
   s.paused = false;
   for (let i = 0; i < seconds * 20 && !done(); i++) tick(s);
@@ -34,14 +40,14 @@ describe('Stufenwechsel der sichtbaren Lager', () => {
 
   it('füllt die Rampe durch angelieferte Wagen', () => {
     const s = pwpostRampState();
-    storeState(s, 'goodsShed', 'Stückgut')!.amount = 14;
+    shed(s, 20);
     const before = goodsShedLevel(s);
-    expect(run(s, () => goodsShedLevel(s) > before, 1800)).toBe(true);
+    expect(run(s, () => goodsShedLevel(s) > before, 3600)).toBe(true);
   });
 
   it('leert die Rampe durch die Ortsversorgung', () => {
     const s = createWorld();
-    storeState(s, 'goodsShed', 'Stückgut')!.amount = 15.5;
+    shed(s, 23.5);
     const before = goodsShedLevel(s);
     expect(run(s, () => goodsShedLevel(s) < before, 2 * 3600)).toBe(true);
   });
