@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  turnoutDriveSide,
+  turnoutEquipmentAnchors,
+} from '../../src/rendering/tracks/turnout-anchors';
+import {
   equipmentNameplates,
   LOADING_PLATE_OFFSET,
 } from '../../src/rendering/equipment-nameplates';
@@ -144,6 +148,24 @@ describe('loading plates', () => {
           (plate.anchor.x - p.x) * -Math.sin(p.angle) +
           (plate.anchor.y - p.y) * Math.cos(p.angle);
       expect(across).toBeCloseTo((zone.side || 0) * LOADING_PLATE_OFFSET, 6);
+    }
+  });
+});
+
+describe('switch plates', () => {
+  it('stand at the point motor of every driven switch', () => {
+    const plates = equipmentNameplates(network).filter(
+      (p) => p.kind === 'switch',
+    );
+    for (const sw of network.switches.filter((sw) => !sw.hand)) {
+      const drive = turnoutEquipmentAnchors(
+          network,
+          sw,
+          turnoutDriveSide(network, sw),
+        ).drive,
+        plate = plates.find((p) => p.id === sw.id)!;
+      expect(plate.anchor.x).toBeCloseTo(drive.x, 6);
+      expect(plate.anchor.y).toBeCloseTo(drive.y, 6);
     }
   });
 });

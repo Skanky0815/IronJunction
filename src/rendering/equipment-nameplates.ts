@@ -1,4 +1,9 @@
-import type { LoadingSite, Network } from '../shared/types';
+import type { LoadingSite, Network, Switch } from '../shared/types';
+import {
+  turnoutDriveSide,
+  turnoutEquipmentAnchors,
+} from './tracks/turnout-anchors';
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { loadingZone } from '../simulation/loading-zones';
 import { sample } from '../simulation/geometry';
 import { switchPoint } from '../simulation/interlocking-order';
@@ -46,6 +51,13 @@ function loadingPlates(n: Network): EquipmentPlate[] {
 
 const MAST_TOP = { semaphore: 7.2, ground: 1.4, distant: 3.2 };
 const SWITCH_LIFT = 1.2;
+const DRIVE_LIFT = 0.9;
+
+function switchPlateAnchor(n: Network, sw: Switch) {
+  if (sw.hand) return { ...switchPoint(n, sw), z: RAIL_LEVEL + SWITCH_LIFT };
+  const drive = turnoutEquipmentAnchors(n, sw, turnoutDriveSide(n, sw)).drive;
+  return { x: drive.x, y: drive.y, z: bedHeight(n, drive) + DRIVE_LIFT };
+}
 
 export function equipmentNameplates(n: Network): EquipmentPlate[] {
   return [
@@ -64,7 +76,7 @@ export function equipmentNameplates(n: Network): EquipmentPlate[] {
       id: sw.id,
       kind: 'switch' as const,
       text: sw.id,
-      anchor: { ...switchPoint(n, sw), z: RAIL_LEVEL + SWITCH_LIFT },
+      anchor: switchPlateAnchor(n, sw),
     })),
     ...loadingPlates(n),
   ];
