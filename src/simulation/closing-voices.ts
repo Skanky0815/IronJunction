@@ -1,0 +1,55 @@
+import type { GameState, IndustryId } from '../shared/types';
+import { siteCharacter, speakerLabel } from '../shared/characters';
+import type { VoiceLine } from '../shared/voice-lines';
+import { HOUR, INDUSTRIES, openAt, siteIndustry } from './industries';
+import type { Hours } from './industries';
+import { radio } from './radio';
+import { vehiclePoses } from './track';
+
+export function closesForDay(hours: Hours, before: number, now: number) {
+  if (!openAt(hours, before) || openAt(hours, now)) return false;
+  const hour = (((now % 86400) + 86400) % 86400) / HOUR;
+  return !hours.some(([from]) => from > hour);
+}
+
+export function waitingAtClose(s: GameState, id: IndustryId) {
+  const at = new Map(vehiclePoses(s).map((p) => [p.id, p.edgeId]));
+  const wagons = s.orders
+    .filter(
+      (o) =>
+        (o.phase === 'pending' || o.phase === 'working') &&
+        siteIndustry(o.site).id === id &&
+        at.get(o.vehicleId) === o.site,
+    )
+    .map((o) => o.vehicleId);
+  return new Set(wagons).size;
+}
+
+function reportClosing(s: GameState, id: IndustryId, name: string) {
+  const count = waitingAtClose(s, id),
+    speaker = siteCharacter(id);
+  const line: VoiceLine = {
+    id: 'closing-time',
+    vars: { count: String(count), site: name },
+  };
+  const rest = count ? ` ${count} Wagen warten bis morgen.` : '';
+  radio(
+    s,
+    {
+      role: 'industry',
+      from: speakerLabel(speaker, name),
+      ...(speaker ? { speaker } : {}),
+      targets: [{ kind: 'industry', id }],
+      line,
+    },
+    `${name}: Feierabend für heute.${rest}`,
+  );
+}
+
+export function tickClosingVoices(s: GameState, dt: number) {
+  for (const config of INDUSTRIES) {
+    if (!s.network.edges[config.id]) continue;
+    if (closesForDay(config.loading, s.time - dt, s.time))
+      reportClosing(s, config.id, config.name);
+  }
+}

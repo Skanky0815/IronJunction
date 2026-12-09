@@ -32,8 +32,8 @@ export function GoodsSection() {
           <b>abstellen</b>; nach fünf Minuten ohne Lok beginnt die Arbeit in den
           Verladezeiten von selbst. Entladen übernimmt je Wagen eine
           Arbeitskolonne (Sägewerk zwei, sonst eine), sonst „Wartet auf
-          Arbeitskolonne“; volles Lager oder Feierabend gibt sie frei. Ein Wagen
-          braucht ein bis zwei Stunden.
+          Arbeitskolonne“; volles Lager oder Ladeschluss gibt sie frei, den
+          Ladeschluss meldet der Anschluss per Funk.
         </li>
         <QuarryInstructions />
       </ul>

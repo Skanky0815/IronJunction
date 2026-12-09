@@ -3,6 +3,7 @@ import { tickQuarryLoading } from './quarry-loading';
 import { tickShuntPermits } from './shunt-permits';
 import { tickPullOuts } from './engine-pull-out';
 import { tickShiftVoices } from './shift-voices';
+import { tickClosingVoices } from './closing-voices';
 import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
@@ -208,6 +209,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
   tickEconomy(s, dt);
   tickShiftVoices(s, dt);
+  tickClosingVoices(s, dt);
   tickWaitingRadio(s, dt);
   tickLedger(s, dt);
   tickWorkshop(s);

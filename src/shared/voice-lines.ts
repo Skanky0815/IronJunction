@@ -2,6 +2,7 @@ import type { CharacterId } from './characters';
 import type { Dialect, LineTable, VoiceLine } from './voice-types';
 import { DRIVER_LINES } from './voice-drivers';
 import { INDUSTRY_LINES } from './voice-industry';
+import { CLOSING_LINES } from './voice-closing';
 import { INSPECTOR_LINES } from './voice-inspector';
 import { NEIGHBOUR_LINES } from './voice-neighbours';
 
@@ -12,6 +13,7 @@ const LINES: LineTable = {
   ...DRIVER_LINES,
   ...NEIGHBOUR_LINES,
   ...INDUSTRY_LINES,
+  ...CLOSING_LINES,
   ...INSPECTOR_LINES,
 };
 
