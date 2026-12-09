@@ -1,7 +1,7 @@
 import { placeAssembly, point } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
-import { box } from './platform-primitives';
+import { surface } from './platform-primitives';
 import type { PersonnelPose, PersonnelRole } from './personnel-poses';
 import {
   CLIPBOARD_HANDS,
@@ -90,9 +90,28 @@ function recolor(parts: PlacedPart[], i: number): PlacedPart[] {
   }));
 }
 
+const TILT = 0.45;
+
+function slab(
+  near: number,
+  far: number,
+  half: number,
+  lift: number,
+  color: number,
+) {
+  const at = (x: number, y: number) =>
+    point(
+      CLIPBOARD_HANDS.x - 0.06 + x * Math.cos(TILT),
+      y,
+      CLIPBOARD_HANDS.z + lift + x * Math.sin(TILT),
+    );
+  return surface(
+    [at(near, -half), at(far, -half), at(far, half), at(near, half)],
+    color,
+  );
+}
+
 function clipboard(m: GangMember) {
-  const x = CLIPBOARD_HANDS.x + 0.03,
-    z = CLIPBOARD_HANDS.z - 0.04;
   return placeAssembly(
     {
       id: 'gang:clipboard',
@@ -102,8 +121,9 @@ function clipboard(m: GangMember) {
           origin: m.at,
           yaw: m.angle,
           shapes: [
-            box(x, -0.13, z, 0.025, 0.26, 0.34, 0x6b4a2f, 'timber'),
-            box(x + 0.025, -0.11, z + 0.03, 0.008, 0.22, 0.27, PAPER),
+            slab(0, 0.34, 0.13, 0, 0x6b4a2f),
+            slab(0, 0.34, 0.13, 0.016, 0x6b4a2f),
+            slab(0.03, 0.31, 0.11, 0.022, PAPER),
           ],
         },
       ],
