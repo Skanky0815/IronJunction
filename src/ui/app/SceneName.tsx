@@ -1,31 +1,22 @@
+import { useCallback, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { testLevelTitles } from '../../test-levels/catalog';
-import { requestedTestLevel } from '../../test-levels/requested';
 import { currentScene } from './scene';
-
-function openScene(level: string) {
-  const params = new URLSearchParams(window.location.search);
-  if (level) params.set('testebene', level);
-  else params.delete('testebene');
-  const query = params.toString();
-  window.location.assign(`spiel.html${query ? `?${query}` : ''}`);
-}
+import { SceneMenu } from './SceneMenu';
 
 function SceneSwitch() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   return (
-    <select
-      className="scene-switch"
-      aria-label="Szene wechseln"
-      value={requestedTestLevel() ?? ''}
-      onChange={(e) => openScene(e.target.value)}
-    >
-      <option value="">Falkenried · Rangierbahnhof</option>
-      {testLevelTitles().map(([id, title]) => (
-        <option key={id} value={id}>
-          {title.name} · {title.kind}
-        </option>
-      ))}
-    </select>
+    <>
+      <button
+        type="button"
+        className="scene-switch"
+        aria-label="Szene wechseln"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      />
+      {open && <SceneMenu onClose={close} />}
+    </>
   );
 }
 
