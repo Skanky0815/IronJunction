@@ -66,7 +66,33 @@ function bunker() {
       COAL_TOP - DECK,
       S9.black,
     ),
+    ...coalHeap(),
   ];
+}
+
+const HEAP = { rows: 10, columns: 6, rise: 0.3 };
+function heapPoint(i: number, j: number) {
+  const u = i / HEAP.rows,
+    v = j / HEAP.columns;
+  return point(
+    COAL_REAR + u * (COAL_FRONT - COAL_REAR),
+    -COAL_HALF + v * COAL_HALF * 2,
+    COAL_TOP + HEAP.rise * Math.sin(u * Math.PI) * Math.sin(v * Math.PI),
+  );
+}
+function coalHeap() {
+  return Array.from({ length: HEAP.rows }, (_, i) =>
+    Array.from({ length: HEAP.columns }, (_, j) => {
+      const a = heapPoint(i, j),
+        b = heapPoint(i + 1, j),
+        c = heapPoint(i + 1, j + 1),
+        d = heapPoint(i, j + 1);
+      return [
+        surface([a, b, c], 0x30352b, 'coal'),
+        surface([a, c, d], 0x30352b, 'coal'),
+      ];
+    }).flat(),
+  ).flat();
 }
 
 function deck() {
