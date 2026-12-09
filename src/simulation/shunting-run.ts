@@ -136,8 +136,10 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
 function parkZoneWagons(s: GameState, c: Consist, step: CargoStep) {
   const ids = zoneWagons(s, c, step);
   if (!ids.length) return null;
+  const loco = c.vehicleIds.find((id) => !ids.includes(id))!;
   const error = detach(s, c, ids);
-  if (!error) reportParked(s, c, ids, step);
+  const driver = s.consists.find((x) => x.vehicleIds.includes(loco));
+  if (!error && driver) reportParked(s, driver, ids, step);
   return error;
 }
 

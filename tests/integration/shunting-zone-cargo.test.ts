@@ -36,6 +36,10 @@ it('couples the wagons, parks them in the sawmill zone and lets them unload on t
   expect(s.orders.some((o) => o.phase === 'working')).toBe(false);
   const parked = s.events.filter((e) => e.radio?.line?.id === 'wagons-parked');
   expect(parked).toHaveLength(1);
+  expect(parked[0].radio!.targets[0]).toEqual({
+    kind: 'vehicle',
+    id: 'lok-01',
+  });
   expect(parked[0].message).toBe(
     '3 Wagen am Sägewerk · Schnittholzgleis zum Entladen abgestellt. Die Arbeit beginnt nach fünf Minuten.',
   );
