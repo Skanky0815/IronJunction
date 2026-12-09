@@ -89,7 +89,12 @@ function failSafeStop(s: GameState, c: Consist) {
     'warning',
   );
 }
-function wearVehicles(s: GameState, c: Consist, distance: number, dt: number) {
+export function wearVehicles(
+  s: GameState,
+  c: Consist,
+  distance: number,
+  dt: number,
+) {
   for (const id of c.vehicleIds) {
     const v = s.vehicles[id];
     v.mileage += distance / 1000;

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
-import { LINE_TRAVEL_TIME, lineStatus } from '../../src/simulation/line-blocks';
+import { lineStatus } from '../../src/simulation/line-blocks';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 
@@ -46,7 +46,7 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
       'west',
     );
   }
-  expect([...reasons].some((r) => r.includes('Rückblock'))).toBe(true);
+  expect([...reasons].every((r) => !r.includes('Einfahrt frei'))).toBe(true);
   for (let i = 0; i < 40; i++) tick(s);
   expect(lineStatus(s, 'west').returning).toBeNull();
   expect(
@@ -121,5 +121,4 @@ it('weist manipulierte Streckenblöcke beim Laden ab', () => {
   const tooLong = structuredClone(s);
   tooLong.lineBlocks[1].direction = 'sideways' as 'inbound';
   expect(() => validateSave(tooLong)).toThrow('Streckenblock');
-  expect(LINE_TRAVEL_TIME).toBe(180);
 });

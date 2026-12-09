@@ -7,6 +7,19 @@ import type {
 import { assignTrain, type TravelDirection } from './train-numbers';
 import { serviceLines } from './train-services';
 import { settleTrain } from './settlement';
+import { inboundRun } from './line-run';
+import { serviceEntry } from './service-portals';
+
+export function lineSeconds(
+  s: GameState,
+  c: Consist | undefined,
+  service: ServiceId,
+  direction: TravelDirection,
+) {
+  if (!c) return 0;
+  return inboundRun(s, c, serviceEntry(s.network, service, direction).id)
+    .seconds;
+}
 
 export const MAX_TIMETABLE_ENTRIES = 40;
 export const LATE_THRESHOLD = 600;
@@ -26,7 +39,8 @@ export function announceTrain(
 ) {
   const line = serviceLines[service];
   const train = assignTrain(s, c, service, direction);
-  const plannedArrival = due + line.runIn[direction];
+  const plannedArrival =
+    due + lineSeconds(s, c, service, direction) + line.runIn[direction];
   return addEntry(s, {
     service,
     ...train,

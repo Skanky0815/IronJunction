@@ -19,7 +19,7 @@ const west = (s: GameState) => s.lineBlocks.find((l) => l.id === 'west')!;
 describe('Nachbarbahnhöfe', () => {
   it('nimmt einen Zug nur mit freiem Gleis an und meldet ihn zurück', () => {
     const s = clearWest();
-    const full = s.time + 900;
+    const full = s.time + 2400;
     west(s).arrivals = [1, 2, 3].map((i) => ({
       label: `Zug ${i}`,
       until: full,
@@ -28,7 +28,7 @@ describe('Nachbarbahnhöfe', () => {
     runUntil(
       s,
       (s) => s.express!.waitReason.includes('Westhafen nimmt D 102 nicht an'),
-      40000,
+      80000,
     );
     const c = s.consists.find((c) => c.id === 'schnellzug')!;
     expect(c.speed).toBe(0);

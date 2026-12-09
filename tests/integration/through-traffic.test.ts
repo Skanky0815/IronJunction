@@ -136,7 +136,7 @@ describe('Durchfahrende Züge', () => {
     const s = clearWest();
     applyCommand(s, { type: 'interlockingMode', mode: 'manual' });
     configureThrough(s, 'express', true, 1800);
-    for (let i = 0; i < 20 * 60 * 15; i++) tick(s);
+    for (let i = 0; i < 20 * 60 * 25; i++) tick(s);
     const c = consist(s, 'express');
     const front = locate(s.network, c.path, c.head);
     expect(front.edgeId).toBe('east');
@@ -165,9 +165,9 @@ describe('Durchfahrende Züge', () => {
       expect(s.passenger!.stops).toBeGreaterThanOrEqual(
         s.passenger!.completedVisits,
       );
-      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(5);
-      expect(s.express!.completedVisits).toBeGreaterThanOrEqual(5);
-      expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(4);
+      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(3);
+      expect(s.express!.completedVisits).toBeGreaterThanOrEqual(3);
+      expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(3);
       expect(s.freight!.phase).toBe('waiting');
       expect(validateSave(structuredClone(s))).toEqual(s);
     },

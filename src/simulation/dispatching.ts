@@ -1,6 +1,7 @@
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { inboundDirection } from './service-portals';
-import { entryClear } from './traffic';
+import { arrivalFrom, entryClear } from './traffic';
+import { inboundRun } from './line-run';
 import { entryConflict } from './station-conflicts';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
@@ -25,18 +26,28 @@ function serviceConsist(s: GameState, service: ServiceId) {
   return s.consists.find((c) => c.id === id);
 }
 
+function arrived(
+  s: GameState,
+  c: Consist,
+  t: { nextDue: number; availableAt: number },
+) {
+  const departAt = Math.max(t.nextDue, t.availableAt);
+  return (
+    s.time >= departAt && s.time >= arrivalFrom(s, c, c.offstage!, departAt).at
+  );
+}
+
 function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
   if (!c.offstage) return false;
   if (service === 'freight')
-    return ['scheduled', 'collecting'].includes(s.freight!.phase);
+    return (
+      (s.freight!.phase === 'collecting' &&
+        s.time >= arrivalFrom(s, c, c.offstage, s.freight!.availableAt).at) ||
+      (s.freight!.phase === 'scheduled' && arrived(s, c, s.freight!))
+    );
   const p =
     c.id === s.counterPassenger?.consistId ? s.counterPassenger : s[service]!;
-  return (
-    p.phase === 'scheduled' &&
-    p.enabled &&
-    s.time >= p.nextDue &&
-    s.time >= p.availableAt
-  );
+  return p.phase === 'scheduled' && p.enabled && arrived(s, c, p);
 }
 
 function fallbackLabel(s: GameState, service: ServiceId) {
@@ -50,11 +61,11 @@ function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
   if (service === 'freight' && s.freight!.phase === 'collecting') return s.time;
   const runIn =
     serviceLines[service].runIn[inboundDirection(service, c.offstage!)];
-  return (
-    (c.id === s.counterPassenger?.consistId
+  const due =
+    c.id === s.counterPassenger?.consistId
       ? s.counterPassenger.nextDue
-      : s[service]!.nextDue) + runIn
-  );
+      : s[service]!.nextDue;
+  return due + inboundRun(s, c, c.offstage!).seconds + runIn;
 }
 
 function waitingTrain(

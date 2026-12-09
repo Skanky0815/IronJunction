@@ -14,6 +14,9 @@ describe('Zugbildungsprüfung im Übergabefenster', () => {
   it('zeigt Verstöße und Kosten vor jeder Zustimmung und kann kostenlos abbrechen', () => {
     const game = review();
     const panel = screen.getByRole('group', { name: 'Zugbildungsprüfung' });
+    expect(within(panel).getByLabelText('Außenstrecke').textContent).toContain(
+      'Nach Hin- und Rückfahrt voraussichtlich',
+    );
     expect(panel.textContent).toContain('Pwg unmittelbar hinter Lok');
     expect(
       within(panel).getByRole('button', {

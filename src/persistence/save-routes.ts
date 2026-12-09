@@ -6,7 +6,7 @@ import type {
   PreparedRoute,
   RouteReservation,
 } from '../shared/types';
-import { LINE_TRAVEL_TIME } from '../simulation/line-blocks';
+import { LINE_MAX_TRAVEL_TIME } from '../simulation/line-run';
 import { buildPreparedRoute } from '../simulation/prepared-routes';
 import {
   makeReservation,
@@ -44,7 +44,7 @@ function invalidReturning(s: GameState, line: LineBlockState) {
     Object.keys(r).sort().join() !== 'consistId,releaseAt' ||
     !Number.isFinite(r.releaseAt) ||
     r.releaseAt < s.time - 1e-6 ||
-    r.releaseAt > s.time + LINE_TRAVEL_TIME + 1e-6 ||
+    r.releaseAt > s.time + LINE_MAX_TRAVEL_TIME + 1e-6 ||
     line.direction !== 'outbound' ||
     !train ||
     train.offstage !== line.id

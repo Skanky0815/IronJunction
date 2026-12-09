@@ -118,7 +118,7 @@ describe('Beschaffung der Abteilwagen', () => {
     applyCommand(s, { type: 'readyFreight', consistId: cars.id });
     expect(s.freight!.phase).toBe('collecting');
     expect(validateSave(s)).toEqual(s);
-    runUntil(s, (s) => s.freight?.phase === 'departing');
+    runUntil(s, (s) => s.freight?.phase === 'departing', 120000);
     expect(validateSave(s)).toEqual(s);
     runUntil(s, (s) => s.freight?.phase === 'complete');
     expect(s.freight!.history[0].outboundIds).toContain('kauf-1');

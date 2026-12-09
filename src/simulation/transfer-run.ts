@@ -23,6 +23,8 @@ import { entryConflict } from './station-conflicts';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
+import { ENTRY_WINDOW, launchEntry } from './entry-speed';
+import { inboundRun } from './line-run';
 import type { RadioTarget } from '../shared/types';
 import type { VoiceLine } from '../shared/voice-lines';
 import {
@@ -93,9 +95,13 @@ function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
     );
     return;
   }
+  const onTime = !trip.waitReason && s.time < trip.returnAt! + ENTRY_WINDOW;
   if (!enterTraffic(s, c, portal.id)) return;
   trip.phase = 'entering';
   trip.waitReason = '';
+  if (!onTime) return;
+  tryApproach(s, trip, c);
+  launchEntry(s.network, c, portal.id, inboundRun(s, c, portal.id).speed);
 }
 
 function atHomeSignal(s: GameState, c: Consist, signalId: string) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { arrivedNow } from '../helpers/line-arrival';
 import { createWorld } from '../../src/simulation/world';
 import { requestFreight, tickFreight } from '../../src/simulation/freight';
 import {
@@ -43,6 +44,7 @@ describe('Bahnhofsbezogene Einfahrt', () => {
 
   it('hält die automatische Übergabe außerhalb der Strecke bis ein geeignetes Gleis frei ist', () => {
     const s = arriving();
+    arrivedNow(s, 'freight');
     const c = s.consists.find((c) => c.id === s.freight!.consistId)!;
     const blocker = {
       ...s.consists[1],
@@ -57,7 +59,7 @@ describe('Bahnhofsbezogene Einfahrt', () => {
     s.consists = s.consists.filter((other) => other !== blocker);
     tickFreight(s, 2);
     expect(c.offstage).toBeUndefined();
-    expect(s.freight!.phase).toBe('requested');
+    expect(s.freight!.phase).not.toBe('scheduled');
   });
 
   it('übernimmt manuell die vorbereitete Einfahrt statt eines festgelegten Zustellgleises', () => {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { arrivedNow } from '../helpers/line-arrival';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { act } from 'react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
 
@@ -85,6 +87,14 @@ describe('Fahrplan und Zugmeldebuch', () => {
     click('Übergabezug G 8.1 anfordern');
     fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
     click('Personenzug T 11 einsetzen');
+    act(() =>
+      game.latest.set((prev) => {
+        const next = structuredClone(prev);
+        arrivedNow(next, 'freight');
+        arrivedNow(next, 'passenger');
+        return next;
+      }),
+    );
     const waiting = within(log)
       .getAllByRole('row')
       .filter((r) => r.textContent?.includes('wartet'));

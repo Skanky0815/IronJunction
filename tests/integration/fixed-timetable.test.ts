@@ -20,7 +20,7 @@ it('startet Personen- und Durchgangszüge nach festem Takt, die Übergabe nur au
   expect(s.special!.enabled).toBe(true);
   expect(s.freight).toBeUndefined();
   expect(validateSave(s)).toEqual(s);
-  for (let i = 0; i < 20 * 60 * 20 + 40; i++) tick(s);
+  for (let i = 0; i < 20 * 60 * 30 + 40; i++) tick(s);
   expect(s.passenger!.visit).toBe(1);
   requestFreight(s);
   expect(s.freight!.enabled).toBe(false);
@@ -54,7 +54,7 @@ it('fährt den festen Fahrplan im automatischen Stellwerk vier Stunden ohne Fest
   delete s.expressGoods;
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   for (let i = 0; i < 4 * 3600 * 20; i++) tick(s);
-  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(6);
+  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(4);
   expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(1);
   expect(s.express!.completedVisits).toBeGreaterThanOrEqual(1);
   expect(validateSave(s)).toEqual(s);

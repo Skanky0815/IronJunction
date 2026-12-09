@@ -55,8 +55,9 @@ import {
   enterTraffic,
   entryWaitReason,
   releaseTraffic,
+  arrivalFrom,
+  launchOnTime,
   trafficWait,
-  TRAFFIC_TURNAROUND,
 } from './traffic';
 import { throughFleet, throughWagonIds } from './through-fleet';
 import { formThroughTrain } from './through-formation';
@@ -212,14 +213,17 @@ function startVisit(run: Run, c: Consist) {
     announce(run, c);
   if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;
   announce(run, c);
-  chooseThroughSiding(s, service, t, c);
   const side = entrySide(s.network, service, t.direction);
+  const arrival = arrivalFrom(s, c, side, Math.max(t.nextDue, t.availableAt));
+  if (s.time < arrival.at) return;
+  chooseThroughSiding(s, service, t, c);
   const reason = precedenceReason(s, service, side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, t, who(run), reason ?? entryWaitReason(s, side, c));
     return;
   }
   beginVisit(run, c);
+  launchOnTime(s, c, side, arrival);
 }
 
 function goal(run: Run) {
@@ -285,7 +289,7 @@ function waitAtHome(run: Run, c: Consist) {
 function finishVisit(run: Run, c: Consist) {
   const { s, t } = run;
   t.completedVisits++;
-  t.availableAt = s.time + TRAFFIC_TURNAROUND;
+  t.availableAt = s.time;
   t.direction = t.direction === 'westbound' ? 'eastbound' : 'westbound';
   t.siding = null;
   t.awaitVisit = 0;

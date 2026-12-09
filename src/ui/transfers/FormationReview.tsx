@@ -8,6 +8,7 @@ import type { Consist } from '../../shared/types';
 import { transferFormation } from '../../simulation/transfer-formation';
 import { stationById } from '../../simulation/neighbour-stock';
 import { FormationDetails } from './FormationDetails';
+import { LineForecast } from './LineForecast';
 
 type Props = {
   ctx: AppCtx;
@@ -62,6 +63,12 @@ function ReviewContent(p: ContentProps) {
       <legend>Zugbildung nach {station.name}</legend>
       <FormationDetails {...p} />
       <FormationResult report={p.report} />
+      <LineForecast
+        state={p.ctx.state}
+        consist={p.consist}
+        portalId={station.portalIds[0]}
+        inbound={false}
+      />
       {reason && <p role="status">{reason}</p>}
       <div className="transfer-review-footer">
         <FormationCost report={p.report} />

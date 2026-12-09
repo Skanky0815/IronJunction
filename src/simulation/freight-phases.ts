@@ -23,7 +23,6 @@ import {
   dispatchTraffic,
   approachSignal,
   archiveTraffic,
-  TRAFFIC_TURNAROUND,
 } from './traffic';
 
 export const freightLabels = {
@@ -266,7 +265,7 @@ function completeVisit(s: GameState, f: Freight, c: Consist) {
     outboundIds: [...(f.outboundIds ?? [])],
     departedAt: s.time,
   });
-  f.availableAt = s.time + TRAFFIC_TURNAROUND;
+  f.availableAt = s.time;
   c.status = 'Abgefahren · Lindenau';
   for (const order of s.orders.filter(
     (o) => o.phase === 'ready' && f.outboundIds?.includes(o.vehicleId),

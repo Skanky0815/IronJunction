@@ -1,4 +1,5 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
+import { arrivedNow } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -57,7 +58,7 @@ describe('Sonderzüge', () => {
           slowest = Math.min(slowest, c.speed);
         return s.special!.completedVisits === 1;
       },
-      40000,
+      80000,
     );
     expect(slowest).toBeGreaterThan(5);
   });
@@ -72,6 +73,8 @@ describe('Sonderzüge', () => {
     configureThrough(s, 'goods', true, 1800);
     configureThrough(s, 'special', true, 3600);
     s.special!.nextDue = s.time;
+    arrivedNow(s, 'goods');
+    arrivedNow(s, 'special');
     expect(waitingTrains(s).map((t) => t.service)).toEqual([
       'special',
       'goods',

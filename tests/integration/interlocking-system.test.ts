@@ -142,7 +142,7 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   applyCommand(s, { type: 'requestFreight' });
   const c = s.consists.find((c) => c.id === 'uebergabe')!;
   const until = (done: () => boolean) => {
-    for (let i = 0; i < 16000 && !done(); i++) tick(s);
+    for (let i = 0; i < 40000 && !done(); i++) tick(s);
     expect(done(), c.status).toBe(true);
   };
   until(() => s.freight?.phase === 'atSignal' && c.target === null);

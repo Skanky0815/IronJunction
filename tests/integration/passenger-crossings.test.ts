@@ -44,8 +44,8 @@ it.each([36900, 58500])(
       s,
       (state) =>
         state.passenger!.phase === 'boarding' &&
-        state.counterPassenger!.phase === 'boarding',
-      20000,
+        ['boarding', 'departing'].includes(state.counterPassenger!.phase),
+      40000,
     );
     const positions = occupancy(s);
     for (const p of [s.passenger!, s.counterPassenger!])

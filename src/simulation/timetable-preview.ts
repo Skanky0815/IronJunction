@@ -8,6 +8,7 @@ import type {
   TravelDirection,
 } from '../shared/types';
 import { serviceExit } from './service-portals';
+import { lineSeconds } from './timetable';
 import { neighbourOf } from './neighbours';
 import { serviceLines } from './train-services';
 import { inServiceHours } from './service-day';
@@ -39,7 +40,9 @@ function plannedRun(
   heading: TravelDirection,
 ): PlannedTrain {
   const line = serviceLines[service];
-  const plannedArrival = due + line.runIn[heading];
+  const c = s.consists.find((x) => x.id === s[service]?.consistId);
+  const plannedArrival =
+    due + lineSeconds(s, c, service, heading) + line.runIn[heading];
   return {
     service,
     category: line.category,

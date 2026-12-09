@@ -5,6 +5,7 @@ import { vehiclesAt } from '../../simulation/neighbour-stock';
 import { returnReason } from '../../simulation/transfer-return';
 import { trainLabel } from '../../simulation/train-numbers';
 import { tonnes } from '../ledger/format';
+import { LineForecast } from './LineForecast';
 
 function wagonsHere(state: GameState, trip: TransferTrip) {
   return vehiclesAt(state, trip.neighbourId).filter(
@@ -67,6 +68,19 @@ function submitLabel(count: number) {
   return `Rückfahrt nach Falkenried anmelden · ${count ? `${count} Wagen` : 'Lz'}`;
 }
 
+function ReturnForecast(p: { ctx: AppCtx; trip: TransferTrip; ids: string[] }) {
+  const c = p.ctx.state.consists.find((x) => x.id === p.trip.consistId);
+  if (!c) return null;
+  return (
+    <LineForecast
+      state={p.ctx.state}
+      consist={{ ...c, vehicleIds: [p.trip.locomotiveId, ...p.ids] }}
+      portalId={p.trip.portalId}
+      inbound
+    />
+  );
+}
+
 export function ReturnForm({ ctx, trip }: { ctx: AppCtx; trip: TransferTrip }) {
   const wagons = wagonsHere(ctx.state, trip);
   const { ids, toggle } = useChoice(wagons);
@@ -86,6 +100,7 @@ export function ReturnForm({ ctx, trip }: { ctx: AppCtx; trip: TransferTrip }) {
       onSubmit={submit}
     >
       <WagonList wagons={wagons} ids={ids} toggle={toggle} />
+      <ReturnForecast ctx={ctx} trip={trip} ids={ids} />
       {reason && <p className="subtle">{reason}</p>}
       <button type="submit" className="primary" disabled={!!reason}>
         {submitLabel(ids.length)}

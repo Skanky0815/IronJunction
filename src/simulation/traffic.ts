@@ -6,6 +6,8 @@ import { driveJourney } from './journeys';
 import { consistLength, occupancy } from './track';
 import { offstageAt, portalById, withinZone } from './portals';
 import { lineDef } from './line-blocks';
+import { inboundRun } from './line-run';
+import { ENTRY_WINDOW, launchEntry } from './entry-speed';
 import {
   lineStatus,
   lineState,
@@ -18,7 +20,6 @@ import { trainLabel } from './train-numbers';
 import { entryConflict, moveConflict } from './station-conflicts';
 import { SERVICE_NAMES, SERVICES } from './train-services';
 
-export const TRAFFIC_TURNAROUND = 120;
 export const MAX_VISITING_TRAIN_LENGTH = 200;
 type Controller = { waitReason: string };
 export function trafficQuiet(s: GameState, command: Command) {
@@ -207,4 +208,22 @@ export function dispatchTraffic(
   driveJourney(s, c);
   if (c.target === null) trafficWait(s, t, label, c.status);
   else t.waitReason = '';
+}
+export function arrivalFrom(
+  s: GameState,
+  c: Consist,
+  portalId: string,
+  departAt: number,
+) {
+  const run = inboundRun(s, c, portalId);
+  return { at: departAt + run.seconds, speed: run.speed };
+}
+export function launchOnTime(
+  s: GameState,
+  c: Consist,
+  portalId: string,
+  arrival: { at: number; speed: number },
+) {
+  if (s.time < arrival.at + ENTRY_WINDOW)
+    launchEntry(s.network, c, portalId, arrival.speed);
 }

@@ -11,7 +11,10 @@ import { announceByRadio } from './radio';
 import { occupancy, COUPLER_GAP } from './track';
 import { announceTrain } from './timetable';
 import { admitted, precedenceReason } from './dispatching';
+import { lineState } from './line-blocks';
 import {
+  arrivalFrom,
+  launchOnTime,
   releaseTraffic,
   entryClear,
   entryWaitReason,
@@ -77,6 +80,13 @@ export function readyReason(s: GameState, c: Consist): string | null {
     ) ?? placementReason(s, c)
   );
 }
+function collectingDeparture(s: GameState, f: Freight) {
+  const line = transferPortal(s).lineId,
+    returning = lineState(s, line).returning;
+  return returning?.consistId === f.consistId
+    ? Math.max(s.time, returning.releaseAt)
+    : s.time;
+}
 export function readyFreight(s: GameState, c: Consist) {
   const reason = readyReason(s, c);
   if (reason) throw Error(reason);
@@ -85,6 +95,7 @@ export function readyFreight(s: GameState, c: Consist) {
   f.outboundIds = [...c.vehicleIds];
   f.outboundEdge = occupancy(s).find((o) => o.consistId === c.id)!.edgeId;
   f.phase = 'collecting';
+  f.availableAt = collectingDeparture(s, f);
   f.waitReason = '';
   f.cooldown = 0;
   emit(
@@ -104,6 +115,8 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     return false;
   }
   const side = transferPortal(s).id;
+  const arrival = arrivalFrom(s, c, side, f.availableAt);
+  if (s.time < arrival.at) return false;
   const reason = precedenceReason(s, 'freight', side);
   if (reason || !entryClear(s, side) || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
@@ -112,6 +125,8 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
   admitted(s, 'freight');
   f.pwTurnPurpose = 'collecting';
   freightPhase(s, 'pwArriving');
+  advanceFreight(s, f, c);
+  launchOnTime(s, c, side, arrival);
   return true;
 }
 function freightCooledDown(f: Freight, dt: number) {
@@ -136,6 +151,8 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
     );
   }
   const side = transferPortal(s).id;
+  const arrival = arrivalFrom(s, c, side, Math.max(f.nextDue, f.availableAt));
+  if (s.time < arrival.at) return;
   const reason = precedenceReason(s, 'freight', side);
   if (reason || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
@@ -144,6 +161,8 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   admitted(s, 'freight');
   f.nextDue = s.time + f.interval;
   freightPhase(s, 'requested');
+  advanceFreight(s, f, c);
+  launchOnTime(s, c, side, arrival);
 }
 export function tickFreight(s: GameState, dt: number) {
   const f = s.freight;

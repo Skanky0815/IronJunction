@@ -40,8 +40,9 @@ import {
   enterTraffic,
   entryWaitReason,
   releaseTraffic,
+  arrivalFrom,
+  launchOnTime,
   trafficWait,
-  TRAFFIC_TURNAROUND,
 } from './traffic';
 
 export const PASSENGER_DWELL = serviceLines.passenger.dwell;
@@ -181,6 +182,8 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!inServiceHours(s.time)) return;
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
+  const arrival = arrivalFrom(s, c, side, Math.max(p.nextDue, p.availableAt));
+  if (s.time < arrival.at) return;
   const reason = precedenceReason(s, 'passenger', side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
@@ -188,6 +191,7 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   }
   admitted(s, 'passenger');
   beginPassengerVisit(s, p, c, side);
+  launchOnTime(s, c, side, arrival);
 }
 function beginPassengerVisit(
   s: GameState,
@@ -297,7 +301,7 @@ function enterPlatform(
 }
 function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   p.completedVisits++;
-  p.availableAt = s.time + TRAFFIC_TURNAROUND;
+  p.availableAt = s.time;
   p.direction =
     p.consistId === s.counterPassenger?.consistId
       ? 'eastbound'

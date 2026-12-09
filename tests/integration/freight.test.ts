@@ -11,7 +11,7 @@ import type { CargoOrder, GameState } from '../../src/shared/types';
 import { finishOrders } from '../helpers/cargo';
 
 function until(s: GameState, done: () => boolean) {
-  for (let i = 0; i < 50000 && !done(); i++) {
+  for (let i = 0; i < 120000 && !done(); i++) {
     tick(s);
     const c = s.consists.find((c) => c.id === s.freight?.consistId);
     const r = s.reservations.find((r) => r.consistId === c?.id);

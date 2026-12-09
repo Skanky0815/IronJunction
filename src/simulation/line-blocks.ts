@@ -12,6 +12,9 @@ import type { TrackBlock } from './blocks';
 import { occupantsLabel } from './labels';
 import { occupancy } from './track';
 import { reportReturnBlock } from './radio';
+import { portalOfLine } from './portals';
+import { outboundRun } from './line-run';
+import { driveOffstage } from './line-supplies';
 import {
   neighbourOf,
   acceptTrain,
@@ -20,7 +23,6 @@ import {
   tidyNeighbour,
 } from './neighbours';
 
-export const LINE_TRAVEL_TIME = 180;
 export function lineDef(network: Network, id: string): TrackLine {
   const line = network.lines.find((l) => l.id === id);
   if (!line) throw Error(`Unbekannte Strecke ${id}.`);
@@ -238,13 +240,22 @@ export function requestLinePermission(
 export function takeInboundPermission(s: GameState, id: LineId) {
   return setDirection(s, id, 'inbound');
 }
+function outboundSeconds(s: GameState, id: LineId, consistId: string) {
+  const c = s.consists.find((x) => x.id === consistId);
+  if (!c) return 0;
+  const portal = portalOfLine(s.network, id),
+    run = outboundRun(s, c, portal.id);
+  driveOffstage(s, c, run, `nach ${neighbourOf(s.network, id).name}`);
+  return run.seconds;
+}
 export function startReturn(s: GameState, id: LineId, consistId: string) {
+  const seconds = outboundSeconds(s, id, consistId);
   s.lineBlocks = [
     ...(s.lineBlocks ?? []).filter((l) => l.id !== id),
     {
       ...lineState(s, id),
       direction: 'outbound' as const,
-      returning: { consistId, releaseAt: s.time + LINE_TRAVEL_TIME },
+      returning: { consistId, releaseAt: s.time + seconds },
     },
   ].sort((a, b) => a.id.localeCompare(b.id));
 }

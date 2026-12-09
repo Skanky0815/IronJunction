@@ -1,6 +1,7 @@
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { dispatcherCall, radio, voiced } from './radio';
-import { LINE_TRAVEL_TIME } from './line-blocks';
+import { inboundRun } from './line-run';
+import { driveOffstage } from './line-supplies';
 import { consistsAt, stationById } from './neighbour-stock';
 import { offstageAt, portalById } from './portals';
 import { COUPLER_GAP } from './track';
@@ -81,18 +82,24 @@ export function returnTransfer(
   const c = compose(s, trip!, wagonIds);
   const back = trip!.direction === 'east' ? 'west' : 'east';
   c.train = nextTrain(s, c, back);
+  const run = inboundRun(s, c, trip!.portalId);
+  driveOffstage(s, c, run, 'nach Falkenried');
   Object.assign(trip!, {
     train: c.train,
     phase: 'returning',
-    returnAt: s.time + LINE_TRAVEL_TIME,
+    returnAt: s.time + run.seconds,
     waitReason: '',
   });
-  announce(s, c.train, trip!.returnAt);
+  announceReturn(s, trip!, c);
+}
+
+function announceReturn(s: GameState, trip: TransferTrip, c: Consist) {
+  announce(s, c.train!, trip.returnAt);
   const train = trainLabel(c.train),
-    eta = `, Ankunft gegen ${clock(trip!.returnAt!)}`;
+    eta = `, Ankunft gegen ${clock(trip.returnAt!)}`;
   radio(
     s,
-    voiced(dispatcherCall(s, trip!.neighbourId, c), 'train-announce', {
+    voiced(dispatcherCall(s, trip.neighbourId, c), 'train-announce', {
       train,
       via: '',
       eta,

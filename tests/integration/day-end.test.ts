@@ -14,7 +14,7 @@ import { upkeepRate } from '../../src/simulation/ledger';
 import { nightFee, dayEndBlockers } from '../../src/simulation/day-end';
 import { throughWagonIds } from '../../src/simulation/through-fleet';
 import { specialGap } from '../../src/simulation/special-trains';
-import { arrivalDelay } from '../../src/simulation/timetable';
+import { arrivalDelay, lineSeconds } from '../../src/simulation/timetable';
 import { DAY } from '../../src/simulation/service-day';
 import { runUntil } from '../helpers/scenario';
 
@@ -98,8 +98,12 @@ describe('Dienstende und nächster Tag', () => {
     expect(s.time).toBe(NEXT_MORNING);
     runUntil(s, (s) => s.passenger!.visit === 2, 40000);
     const entry = s.timetable.entries.at(-1)!;
-    expect(entry.plannedArrival).toBe(
-      DAY + FIXED_TIMETABLE.passenger.first + 300,
+    const c = s.consists.find((c) => c.id === s.passenger!.consistId)!;
+    const runs = (['west', 'east'] as const).map((d) =>
+      lineSeconds(s, c, 'passenger', d),
+    );
+    expect(runs).toContain(
+      entry.plannedArrival! - DAY - FIXED_TIMETABLE.passenger.first - 300,
     );
     expect(arrivalDelay(entry, s.time)).toBe(0);
     expect(

@@ -126,6 +126,11 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
     expect(dialog.textContent).toContain('in Westhafen angekommen');
+    const forecast = within(dialog).getByLabelText('Außenstrecke');
+    expect(forecast.textContent).toMatch(
+      /Außenstrecke 5 km: etwa \d+ min bei bis zu 40 km\/h, begrenzt durch Lok, Ankunft am Kartenrand gegen/,
+    );
+    expect(forecast.textContent).toContain('t Kohle');
     fireEvent.click(
       within(dialog).getByRole('button', {
         name: 'Rückfahrt nach Falkenried anmelden · Lz',

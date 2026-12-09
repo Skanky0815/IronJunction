@@ -274,3 +274,15 @@
   margin-top: 5px;
   border-top: 1px solid var(--border-1);
 }
+.line-forecast {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.line-forecast p {
+  margin: 0;
+}
+.line-forecast-warning {
+  color: var(--rust-700);
+}
