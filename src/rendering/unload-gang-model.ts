@@ -2,14 +2,25 @@ import { placeAssembly, point } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
 import { box } from './platform-primitives';
-import type { PersonnelRole } from './personnel-poses';
+import type { PersonnelPose, PersonnelRole } from './personnel-poses';
+import {
+  CLIPBOARD_HANDS,
+  reachingPose,
+  readingPose,
+  restingPose,
+} from './gang-poses';
 import { PERSONNEL_COLORS } from './personnel-clothing';
 import { stackedLogs } from './cargo-loads';
 import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
 export type GangGoods = 'crates' | 'logs' | 'coal';
-export type GangMember = { at: Vec3; angle: number; role: PersonnelRole };
+export type GangMember = {
+  at: Vec3;
+  angle: number;
+  role: PersonnelRole;
+  pose?: PersonnelPose;
+};
 
 export const GANG_HALF_LENGTH = 3.2;
 export const FILL_STEPS = 6;
@@ -22,28 +33,43 @@ const CAPS = [0x303d48, 0x3a352e, 0x5d5a50, 0x2e3a33];
 const COAL_LINE: [number, number][] = [
   [-2.6, FACE + 0.3],
   [-1.3, FACE + 0.15],
-  [1.3, FACE - 0.15],
+  [1.3, FACE - 1.1],
   [2.7, FACE - 0.6],
 ];
+
+function coalGang(worker: PersonnelRole) {
+  return COAL_LINE.map(([x, angle], i): GangMember => ({
+    at: point(x, 2.2),
+    angle,
+    role: i < 2 ? worker : 'brakeman',
+    pose: i === 2 ? restingPose() : i === 3 ? readingPose() : undefined,
+  }));
+}
 
 export function gangMembers(
   worker: PersonnelRole,
   ramp: boolean,
   coal = false,
 ) {
-  if (coal)
-    return COAL_LINE.map(([x, angle], i): GangMember => ({
-      at: point(x, 2.2),
-      angle,
-      role: i === 3 ? 'brakeman' : worker,
-    }));
+  if (coal) return coalGang(worker);
   const front = ramp ? 2.15 : 2.4,
-    back = ramp ? 3.05 : 3.3;
+    back = ramp ? 3.05 : 3.3,
+    hands = worker === 'fireman' ? undefined : reachingPose();
   const members: GangMember[] = [
-    { at: point(-1.6, front), angle: FACE + 0.45, role: worker },
+    { at: point(-1.6, front), angle: FACE + 0.15, role: worker, pose: hands },
     { at: point(1.6, front), angle: FACE - 0.45, role: worker },
-    { at: point(-2.9, back), angle: FACE + 0.7, role: worker },
-    { at: point(2.9, back + 0.1), angle: FACE - 0.85, role: 'brakeman' },
+    {
+      at: point(-2.9, back),
+      angle: FACE + 1.2,
+      role: worker,
+      pose: restingPose(),
+    },
+    {
+      at: point(2.6, back + 0.1),
+      angle: FACE - 0.85,
+      role: 'brakeman',
+      pose: readingPose(),
+    },
   ];
   return members;
 }
@@ -65,6 +91,8 @@ function recolor(parts: PlacedPart[], i: number): PlacedPart[] {
 }
 
 function clipboard(m: GangMember) {
+  const x = CLIPBOARD_HANDS.x + 0.03,
+    z = CLIPBOARD_HANDS.z - 0.04;
   return placeAssembly(
     {
       id: 'gang:clipboard',
@@ -74,8 +102,8 @@ function clipboard(m: GangMember) {
           origin: m.at,
           yaw: m.angle,
           shapes: [
-            box(0.28, -0.12, 1.02, 0.04, 0.24, 0.32, 0x6b4a2f, 'timber'),
-            box(0.27, -0.1, 1.05, 0.012, 0.2, 0.26, PAPER),
+            box(x, -0.13, z, 0.025, 0.26, 0.34, 0x6b4a2f, 'timber'),
+            box(x + 0.025, -0.11, z + 0.03, 0.008, 0.22, 0.27, PAPER),
           ],
         },
       ],
@@ -132,7 +160,7 @@ export function gangParts(
     members = gangMembers(worker, ramp, coal);
   return [
     ...members.flatMap((m, i) =>
-      recolor(placedPersonnel(m.role, m.at, m.angle), i),
+      recolor(placedPersonnel(m.role, m.at, m.angle, m.pose), i),
     ),
     ...clipboard(members[3]),
     ...(coal
