@@ -1,20 +1,30 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-omk';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { vehiclePoses } from '../../src/simulation/track';
+
+const level = wagonLevel('e2e-wagen-omk');
 
 test('Omk shares map picking and a matching inspector portrait in both orientations', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'e2e-omk');
+  await openTestLevel(page, level.id);
+  const state = level.build();
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-spatial-omk-count', '3');
-  const poses = vehiclePoses(level.build());
+  await expect(map).toHaveAttribute(
+    'data-spatial-omk-count',
+    String(
+      Object.values(state.vehicles).filter(
+        (v) => v.model === 'Om · Offener Verbandswagen',
+      ).length,
+    ),
+  );
+  const poses = vehiclePoses(state);
   for (const [id, name] of [
-    ['wagen-02', 'Omk Seitenansicht mit offener Bremserbühne'],
-    ['wagen-03', 'Omk Seitenansicht mit Bremserhaus'],
+    ['gegen-omk-ohne', 'Omk Seitenansicht mit offener Bremserbühne'],
+    ['varianten-omk-bremserhaus', 'Omk Seitenansicht mit Bremserhaus'],
   ]) {
     const pose = poses.find((p) => p.id === id)!;
     await point(page, pose.x, pose.y - 0.8);

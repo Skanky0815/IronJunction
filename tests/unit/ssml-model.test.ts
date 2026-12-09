@@ -3,7 +3,7 @@ import { SSML } from '../../src/rendering/ssml-spec';
 import { ssmlAnchors, placedSsml } from '../../src/rendering/ssml-model';
 import { ssmlTrackPose } from '../../src/rendering/ssml-vehicle';
 import { nearest } from '../../src/simulation/geometry';
-import { level } from '../../src/test-levels/levels/e2e-ssml-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { createWheelPhases } from '../../src/rendering/wheel-motion';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 it('keeps buffers, bogie centres and four wheel contacts at the accepted metric positions', () => {
@@ -19,10 +19,8 @@ it('keeps buffers, bogie centres and four wheel contacts at the accepted metric 
     }
 });
 it('keeps rigid bogies over the rails in both orientations through the curve', () => {
-  const s = level.build();
-  for (const v of Object.values(s.vehicles).filter(
-    (v) => v.model === SSML.model,
-  )) {
+  const { s, vehicles } = wagonCurve('e2e-wagen-ssml');
+  for (const v of vehicles.filter((v) => v.model === SSML.model)) {
     const pose = ssmlTrackPose(s, v);
     expect(
       Math.hypot(pose.front.x - pose.rear.x, pose.front.y - pose.rear.y),
@@ -40,8 +38,8 @@ it('keeps rigid bogies over the rails in both orientations through the curve', (
   }
 });
 it('rolls the 940 mm wheels by actual distance and keeps them still while paused', () => {
-  const s = level.build(),
-    v = s.vehicles['ssml-0'];
+  const { s } = wagonCurve('e2e-wagen-ssml'),
+    v = s.vehicles['bogen-1-ssml'];
   v.facing = 1;
   const wheels = createWheelPhases();
   wheels.advance(s);

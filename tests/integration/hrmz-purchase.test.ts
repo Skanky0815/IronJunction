@@ -1,4 +1,4 @@
-import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { vehiclePoses } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';
@@ -35,15 +35,15 @@ it.each([
   },
 );
 it('splits and rejoins only between complete units without moving stock or breaking a load', () => {
-  const s = level.build(),
-    c = s.consists[0];
-  const before = vehiclePoses(s);
-  applyCommand(s, { type: 'split', consistId: c.id, after: 3 });
-  expect(s.consists).toHaveLength(2);
-  expect(s.consists.map((c) => c.vehicleIds.length)).toEqual([3, 4]);
+  const { s, c } = wagonCurve('e2e-wagen-hrmz');
+  const before = vehiclePoses(s),
+    count = s.consists.length;
+  applyCommand(s, { type: 'split', consistId: c.id, after: 2 });
+  expect(s.consists).toHaveLength(count + 1);
+  expect(s.consists.slice(-2).map((c) => c.vehicleIds.length)).toEqual([2, 1]);
   applyCommand(s, { type: 'couple', consistId: c.id, at: 'rear' });
-  expect(s.consists).toHaveLength(1);
-  expect(c.vehicleIds).toHaveLength(7);
+  expect(s.consists).toHaveLength(count);
+  expect(c.vehicleIds).toHaveLength(3);
   for (const p of before) {
     const after = vehiclePoses(s).find((q) => q.id === p.id)!;
     expect(Math.hypot(after.x - p.x, after.y - p.y)).toBeLessThan(0.001);

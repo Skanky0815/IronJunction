@@ -1,20 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { openTestLevel, point, selectVehicle, syncView, T3 } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-pwpost';
+import { openTestLevel, point, selectVehicle, syncView } from './helpers';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { vehiclePoses } from '../../src/simulation/track';
 import { heightOffset } from '../../src/rendering/modular/assembly';
 import { RAIL_LEVEL } from '../../src/rendering/track-style';
+
+const level = wagonLevel('e2e-wagen-pwpost');
 
 test('PwPost stays selectable on the map from both camera sides and uses its model portrait', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'e2e-pwpost');
-  await selectVehicle(page, T3, { follow: false });
-  const pose = vehiclePoses(level.build()).find((p) => p.id === 'kauf-1')!;
+  await openTestLevel(page, level.id);
+  await selectVehicle(page, 'T 11 · 7511', { follow: false });
+  const pose = vehiclePoses(level.build()).find(
+    (p) => p.id === 'bogen-2-pwpost',
+  )!;
   for (const opposite of [false, true]) {
-    await page.getByRole('button', { name: /^01 T 3 · 6101/ }).click();
+    await page.getByRole('button', { name: /^01 T 11 · 7511/ }).click();
     if (opposite)
       for (let i = 0; i < 8; i++)
         await page

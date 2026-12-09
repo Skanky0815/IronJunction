@@ -1,17 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
+const level = wagonLevel('e2e-wagen-hrmz');
+
 test('selects both HH variants and retains their shared portraits after rotating the camera', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);
-  const poses = renderVehiclePoses(level.build());
+  const state = level.build(),
+    poses = renderVehiclePoses(state);
   for (const [id, suffix] of [
-    ['hrmz-2', ' mit Bremserhaus'],
-    ['hrmz-3', ''],
+    ['bogen-2-hhcab', ' mit Bremserhaus'],
+    ['bogen-1-hh', ''],
   ]) {
     const p = poses.find((p) => p.id === id)!;
     await point(page, p.x, p.y);
@@ -27,7 +30,7 @@ test('selects both HH variants and retains their shared portraits after rotating
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-model-count',
-    '7',
+    String(Object.keys(state.vehicles).length),
   );
   expect(errors).toEqual([]);
 });

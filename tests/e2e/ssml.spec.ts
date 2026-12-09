@@ -1,16 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-ssml-kurve';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { SSML_GEOMETRY } from '../../src/shared/ssml-geometry';
+const level = wagonLevel('e2e-wagen-ssml');
+
 test('selects the SSml in both orientations and retains it through camera rotation', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);
-  const poses = renderVehiclePoses(level.build());
-  for (const id of ['ssml-4', 'ssml-5']) {
+  const state = level.build(),
+    poses = renderVehiclePoses(state);
+  for (const id of ['bogen-1-ssml', 'bogen-2-ssml']) {
     const p = poses.find((p) => p.id === id)!;
     await point(page, p.x, p.y);
     await expect(
@@ -27,7 +30,7 @@ test('selects the SSml in both orientations and retains it through camera rotati
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-model-count',
-    '9',
+    String(Object.keys(state.vehicles).length),
   );
   expect(errors).toEqual([]);
 });

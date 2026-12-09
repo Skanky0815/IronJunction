@@ -1,15 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-sml';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { vehiclePoses } from '../../src/simulation/track';
+
+const level = wagonLevel('e2e-wagen-smlru');
 
 test('Sml map picking and camera rotation retain the shared vehicle model', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openTestLevel(page, 'e2e-sml');
-  const pose = vehiclePoses(level.build()).find((p) => p.id === 'kauf-2')!;
+  await openTestLevel(page, level.id);
+  const pose = vehiclePoses(level.build()).find(
+    (p) => p.id === 'gegen-smlru-ohne',
+  )!;
   await point(page, pose.x, pose.y - 1);
   const portrait = page.getByRole('img', {
     name: 'Seitenansicht: Sml · Rungenwagen',

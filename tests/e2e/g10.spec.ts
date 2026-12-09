@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point, selectVehicle } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
-import { levels } from '../../src/test-levels/levels/wagen';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 
-const level = levels().find((l) => l.id === 'e2e-wagen-g')!;
+const level = wagonLevel('e2e-wagen-g');
 
 test('G10 selection keeps the map alive and uses the shared portrait height', async ({
   page,
@@ -12,7 +12,15 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  await expect(map).toHaveAttribute('data-spatial-g10-count', '4');
+  const state = level.build();
+  await expect(map).toHaveAttribute(
+    'data-spatial-g10-count',
+    String(
+      Object.values(state.vehicles).filter(
+        (v) => v.model === 'G · Gedeckter Verbandswagen',
+      ).length,
+    ),
+  );
   await selectVehicle(page, 'T 3 · 6101');
   await page.getByRole('button', { name: /^03 G 90104 / }).click();
   await expect(
@@ -25,9 +33,7 @@ test('G10 selection keeps the map alive and uses the shared portrait height', as
     'height',
     '137px',
   );
-  const pose = vehiclePoses(level.build()).find(
-    (p) => p.id === 'zug-g-g-ohne',
-  )!;
+  const pose = vehiclePoses(state).find((p) => p.id === 'zug-g-ohne')!;
   await point(page, pose.x, pose.y - 1);
   await expect(
     page.getByRole('img', {

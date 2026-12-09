@@ -1,17 +1,22 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-gml-vergleich';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { GML_GEOMETRY as G } from '../../src/shared/gml-geometry';
+const level = wagonLevel('e2e-wagen-gml');
+
 test('selects both Gml variants next to G wagons through camera rotation', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);
-  const poses = renderVehiclePoses(level.build());
+  const state = level.build(),
+    poses = renderVehiclePoses(state);
   for (const cab of [false, true]) {
-    const p = poses.find((p) => p.id === 'gml-' + (cab ? 'cab' : 'plain'))!;
+    const p = poses.find(
+      (p) => p.id === (cab ? 'bogen-2-gmlcab' : 'bogen-1-gml'),
+    )!;
     await point(page, p.x, p.y);
     await expect(
       page
@@ -27,7 +32,7 @@ test('selects both Gml variants next to G wagons through camera rotation', async
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-model-count',
-    '5',
+    String(Object.keys(state.vehicles).length),
   );
   expect(errors).toEqual([]);
 });

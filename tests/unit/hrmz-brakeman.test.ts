@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
 import { trainBrakemen } from '../../src/simulation/freight-brakes';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
@@ -17,8 +17,7 @@ import {
 } from '../../src/rendering/modular/assembly';
 
 it('hält den Bremser im Haus des einzelnen Fahrwerks im Bogen und beim Richtungswechsel', () => {
-  const s = level.build(),
-    c = s.consists[0];
+  const { s, c } = wagonCurve('e2e-wagen-hrmz');
   c.movementMode = 'train';
   const local = brakeCabMount(placedHrmz(0, 0, false, true))!;
   const before = new Map<string, ReturnType<typeof point>>();
@@ -26,7 +25,9 @@ it('hält den Bremser im Haus des einzelnen Fahrwerks im Bogen und beim Richtung
     if (reversed) reverseConsist(s, c);
     const poses = renderVehiclePoses(s);
     const crews = trainBrakemen(s, c);
-    expect(crews).toHaveLength(3);
+    expect(crews).toHaveLength(
+      c.vehicleIds.filter((id) => s.vehicles[id].brakeCab).length,
+    );
     for (const { vehicleId, toward } of crews) {
       const v = s.vehicles[vehicleId];
       const pose = vehicleBrakemanPose(

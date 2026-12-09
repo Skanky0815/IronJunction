@@ -5,61 +5,56 @@ export type WagonType = {
   name: string;
   classes: string[];
   locomotive: WagonLocomotive;
+  cargo: string[];
   e2e?: true;
 };
 
+const goods = (
+  key: string,
+  name: string,
+  classes: string[],
+  cargo: string[],
+): WagonType => ({ key, name, classes, locomotive: 'T 3', cargo });
+
+const coaches = (
+  key: string,
+  name: string,
+  classes: string[],
+  locomotive: WagonLocomotive,
+  cargo = ['Reisende'],
+): WagonType => ({ key, name, classes, locomotive, cargo });
+
+const marked = (type: WagonType): WagonType => ({ ...type, e2e: true });
+
 export const WAGON_TYPES: WagonType[] = [
-  { key: 'g', name: 'G 10', classes: ['g'], locomotive: 'T 3', e2e: true },
-  { key: 'gml', name: 'Gml', classes: ['gml', 'gmlcab'], locomotive: 'T 3' },
-  {
-    key: 'iic13',
-    name: 'II c 13',
-    classes: ['iic13'],
-    locomotive: 'T 3',
-    e2e: true,
-  },
-  { key: 'omk', name: 'Omk', classes: ['omk'], locomotive: 'T 3' },
-  {
-    key: 'ommk',
-    name: 'Ommk / Otmmk',
-    classes: ['ommk', 'otmmk'],
-    locomotive: 'T 3',
-  },
-  { key: 'smlru', name: 'Sml (Ru)', classes: ['smlru'], locomotive: 'T 3' },
-  {
-    key: 'flachwagen',
-    name: 'II d 5 und A11',
-    classes: ['smlpr', 'smlprcab', 'sml'],
-    locomotive: 'T 3',
-  },
-  { key: 'ssml', name: 'SSml', classes: ['ssml'], locomotive: 'T 3' },
-  { key: 'hrmz', name: 'Hrmz', classes: ['hh', 'hhcab'], locomotive: 'T 3' },
-  { key: 'pw', name: 'Pw und Pwg', classes: ['pw', 'pwg'], locomotive: 'T 3' },
-  {
-    key: 'abteilwagen',
-    name: 'Abteilwagen',
-    classes: ['c3', 'b3', 'd3', 'ab3', 'bc3'],
-    locomotive: 'T 11',
-  },
-  { key: 'pw3', name: 'Pw3', classes: ['pw3'], locomotive: 'T 11' },
-  { key: 'pwpost', name: 'PwPost', classes: ['pwpost'], locomotive: 'T 11' },
-  {
-    key: 'cc',
-    name: 'CC, ABC4 und AB4',
-    classes: ['cc', 'abc4', 'ab4'],
-    locomotive: 'P 8',
-  },
-  {
-    key: 'd-zug',
-    name: 'D-Zugwagen',
-    classes: ['ab4u', 'b4u', 'bc4u', 'c4u'],
-    locomotive: 'P 8',
-    e2e: true,
-  },
-  {
-    key: 'pw4',
-    name: 'Pw4ü und Pw4',
-    classes: ['pw4u', 'pw4'],
-    locomotive: 'P 8',
-  },
+  marked(goods('g', 'G 10', ['g'], ['Stückgut'])),
+  marked(goods('gml', 'Gml', ['gml', 'gmlcab'], ['Stückgut'])),
+  marked(goods('iic13', 'II c 13', ['iic13'], ['Stückgut'])),
+  marked(goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle'])),
+  marked(
+    goods('ommk', 'Ommk / Otmmk', ['ommk', 'otmmk'], ['Kohle', 'Koks', 'Erz']),
+  ),
+  marked(goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz'])),
+  marked(
+    goods(
+      'flachwagen',
+      'II d 5 und A11',
+      ['smlpr', 'smlprcab', 'sml'],
+      ['Rundholz', 'Schnittholz', 'Schnittholz'],
+    ),
+  ),
+  marked(goods('ssml', 'SSml', ['ssml'], ['Schnittholz'])),
+  marked(goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz'])),
+  goods('pw', 'Pw und Pwg', ['pw', 'pwg'], ['Gepäck']),
+  coaches(
+    'abteilwagen',
+    'Abteilwagen',
+    ['c3', 'b3', 'd3', 'ab3', 'bc3'],
+    'T 11',
+  ),
+  coaches('pw3', 'Pw3', ['pw3'], 'T 11', ['Gepäck']),
+  marked(coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post'])),
+  coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
+  marked(coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8')),
+  coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4'], 'P 8', ['Gepäck']),
 ];

@@ -5,45 +5,45 @@ import {
   wagonVariantOptions,
 } from '../simulation/vehicle-variants';
 import { serviceLines, serviceLocomotive } from '../simulation/train-services';
-import {
-  falkenriedFleet,
-  levelNetwork,
-  levelState,
-  parked,
-  straight,
-  type TestLevel,
-} from './kit';
+import { falkenriedFleet } from './kit';
 import type { WagonLocomotive, WagonType } from './kit-wagon-types';
 import type { Vehicle } from '../shared/types';
 
-export const VARIANT_TRACK = 'varianten';
-export const TRAIN_TRACK = 'zugverband';
-export const TRAIN_CONSIST = 'zugverband';
-const TRACK_SPACING = 6;
-const GAP = 8;
-const MARGIN = 30;
+const PASSENGER_CAPACITY = 6;
 
-export type WagonVariant = { wagonClass: WagonClass; brakeCab: boolean };
+export type WagonVariant = {
+  wagonClass: WagonClass;
+  brakeCab: boolean;
+  key: string;
+  cargo: string;
+};
 
 export function wagonTypeVariants(type: WagonType): WagonVariant[] {
-  return type.classes.flatMap((key) => {
-    const wagonClass = wagonClasses.find((c) => c.key === key);
-    if (!wagonClass) throw Error(`Unbekannte Wagenbauart ${key}.`);
-    return wagonVariantOptions(wagonClass).brakeCab.map((brakeCab) => ({
-      wagonClass,
-      brakeCab,
-    }));
-  });
+  return type.classes
+    .flatMap((key) => {
+      const wagonClass = wagonClasses.find((c) => c.key === key);
+      if (!wagonClass) throw Error(`Unbekannte Wagenbauart ${key}.`);
+      const options = wagonVariantOptions(wagonClass).brakeCab;
+      return options.map((brakeCab) => ({
+        wagonClass,
+        brakeCab,
+        key:
+          options.length < 2
+            ? key
+            : `${key}-${brakeCab ? 'bremserhaus' : 'ohne'}`,
+      }));
+    })
+    .map((v, i) => ({ ...v, cargo: type.cargo[i % type.cargo.length] }));
 }
 
-function variantId(variant: WagonVariant, type: WagonType) {
-  const key = variant.wagonClass.key;
-  const options = wagonVariantOptions(variant.wagonClass).brakeCab;
-  if (options.length < 2) return `${type.key}-${key}`;
-  return `${type.key}-${key}-${variant.brakeCab ? 'bremserhaus' : 'ohne'}`;
-}
+export type Placement = { facing: 1 | -1; loaded: boolean };
 
-function variantWagon(variant: WagonVariant, id: string, index: number) {
+export function variantWagon(
+  variant: WagonVariant,
+  id: string,
+  index: number,
+  { facing, loaded }: Placement,
+) {
   const v = wagonVehicle(
     variant.wagonClass,
     {
@@ -53,92 +53,29 @@ function variantWagon(variant: WagonVariant, id: string, index: number) {
     },
     { ...standardVariant, brakeCab: variant.brakeCab },
   );
-  v.facing = 1;
+  v.facing = facing;
+  if (!loaded) return v;
+  if (v.capacity <= 0) v.capacity = PASSENGER_CAPACITY;
+  v.load = v.capacity;
+  v.cargo = variant.cargo;
   return v;
 }
 
-function locomotive(kind: WagonLocomotive): Vehicle {
+export function wagonLocomotive(
+  kind: WagonLocomotive,
+  id: string,
+  offset: number,
+): Vehicle {
   const fleet = falkenriedFleet();
-  if (kind === 'T 11') return serviceLocomotive(fleet, serviceLines.passenger);
-  if (kind === 'P 8') return serviceLocomotive(fleet, serviceLines.express);
-  return { ...fleet['lok-01'], facing: 1 };
-}
-
-function twoTracks(length: number) {
-  const ends = (y: number) => [
-    { x: 0, y },
-    { x: length, y },
-  ];
-  const [w1, e1] = ends(0),
-    [w2, e2] = ends(TRACK_SPACING);
-  return levelNetwork({ w1, e1, w2, e2 }, [
-    {
-      id: VARIANT_TRACK,
-      name: 'Gleis 1 · Variantenvergleich',
-      from: 'w1',
-      to: 'e1',
-      segments: straight(w1, e1),
-    },
-    {
-      id: TRAIN_TRACK,
-      name: 'Gleis 2 · Zugverband',
-      from: 'w2',
-      to: 'e2',
-      segments: straight(w2, e2),
-    },
-  ]);
-}
-
-const totalLength = (vehicles: Vehicle[]) =>
-  vehicles.reduce((sum, v) => sum + v.length, 0);
-
-function looseHeads(wagons: Vehicle[]) {
-  let end = MARGIN;
-  return wagons.map((v) => {
-    end += v.length;
-    const head = end;
-    end += GAP;
-    return head;
-  });
-}
-
-function buildWagonLevel(type: WagonType) {
-  const variants = wagonTypeVariants(type);
-  const loose = variants.map((v, i) => variantWagon(v, variantId(v, type), i));
-  const train = [
-    locomotive(type.locomotive),
-    ...variants.map((v, i) =>
-      variantWagon(v, `zug-${variantId(v, type)}`, variants.length + i),
-    ),
-  ];
-  const span = totalLength(loose) + GAP * (loose.length - 1);
-  const length = Math.max(span, totalLength(train)) + 2 * MARGIN;
-  const heads = looseHeads(loose);
-  return levelState(
-    twoTracks(length),
-    [...loose, ...train],
-    [
-      ...loose.map((v, i) =>
-        parked(v.id, [v.id], VARIANT_TRACK, heads[i], 'Variantenvergleich'),
-      ),
-      parked(
-        TRAIN_CONSIST,
-        train.map((v) => v.id),
-        TRAIN_TRACK,
-        MARGIN + totalLength(train),
-        'Zugverband',
-      ),
-    ],
-  );
-}
-
-export function wagonTypeLevel(type: WagonType): TestLevel {
-  return {
-    id: `${type.e2e ? 'e2e-' : ''}wagen-${type.key}`,
-    title: {
-      name: 'Testebene',
-      kind: `${type.name} · Varianten und Zugverband`,
-    },
-    build: () => buildWagonLevel(type),
-  };
+  const line =
+    kind === 'T 11'
+      ? serviceLines.passenger
+      : kind === 'P 8'
+        ? serviceLines.express
+        : null;
+  const v: Vehicle = line
+    ? serviceLocomotive(fleet, line, { ...line.locomotive, id })
+    : { ...fleet['lok-01'], id, facing: 1 };
+  v.number = v.number.replace(/\d+$/, (n) => String(Number(n) + offset));
+  return v;
 }

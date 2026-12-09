@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/e2e-flachwagen-kurve';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 test('retains the shared lab models while zooming, selecting and animating side doors', async ({
   page,
 }) => {
@@ -29,6 +29,8 @@ test('retains the shared lab models while zooming, selecting and animating side 
     .toBeGreaterThan(10);
   expect(errors).toEqual([]);
 });
+const level = wagonLevel('e2e-wagen-flachwagen');
+
 test('selects all three real wagon models in a curve and retains them after turning the camera', async ({
   page,
 }) => {
@@ -37,7 +39,7 @@ test('selects all three real wagon models in a curve and retains them after turn
   await openTestLevel(page, level.id);
   const state = level.build(),
     poses = renderVehiclePoses(state);
-  for (const id of ['flachwagen-4', 'flachwagen-5', 'flachwagen-6']) {
+  for (const id of ['bogen-1-smlpr', 'bogen-2-smlprcab', 'bogen-3-sml']) {
     const p = poses.find((p) => p.id === id)!;
     await point(page, p.x, p.y);
     await expect(
@@ -54,7 +56,7 @@ test('selects all three real wagon models in a curve and retains them after turn
     .click();
   await expect(page.getByTestId('world-map')).toHaveAttribute(
     'data-vehicle-model-count',
-    '13',
+    String(Object.keys(state.vehicles).length),
   );
   expect(errors).toEqual([]);
 });

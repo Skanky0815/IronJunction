@@ -12,7 +12,7 @@ import {
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { brakeCabMount } from '../../src/rendering/brake-cab-interior';
-import { level } from '../../src/test-levels/levels/e2e-flachwagen-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { flatWagonTrackPose } from '../../src/rendering/flat-wagon-track-pose';
 import { flatWagonVariant } from '../../src/rendering/flat-wagon-vehicle';
 describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
@@ -56,10 +56,8 @@ describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
   });
 });
 it('places both real axle centres on the track chord in both wagon orientations', () => {
-  const s = level.build();
-  for (const v of Object.values(s.vehicles).filter((v) =>
-    flatWagonVariant(v),
-  )) {
+  const { s, c, vehicles } = wagonCurve('e2e-wagen-flachwagen');
+  for (const v of vehicles.filter((v) => flatWagonVariant(v))) {
     const p = flatWagonTrackPose(s, v),
       spec = flatWagonSpec(flatWagonVariant(v)!);
     const a = flatWagonAnchors(spec.variant);
@@ -75,6 +73,6 @@ it('places both real axle centres on the track chord in both wagon orientations'
         nearest(s.network.edges.bogen.geometry, { x, y }).separation,
       ).toBeLessThan(0.001);
     }
-    expect(s.consists[0].vehicleIds).toContain(v.id);
+    expect(c.vehicleIds).toContain(v.id);
   }
 });

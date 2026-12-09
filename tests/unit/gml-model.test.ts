@@ -1,5 +1,5 @@
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { level } from '../../src/test-levels/levels/e2e-gml-vergleich';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { gmlTrackPose } from '../../src/rendering/gml-vehicle';
 import { nearest } from '../../src/simulation/geometry';
 import { expect, it } from 'vitest';
@@ -61,8 +61,8 @@ it.each([G.model, G.cabModel])(
 );
 
 it('keeps personnel on both actual steps and wheel centres on the rails in either vehicle orientation', () => {
-  const s = level.build();
-  for (const v of Object.values(s.vehicles).filter(
+  const { s, vehicles } = wagonCurve('e2e-wagen-gml');
+  for (const v of vehicles.filter(
     (v) => v.model === G.model || v.model === G.cabModel,
   )) {
     for (const end of [-1, 1] as const)

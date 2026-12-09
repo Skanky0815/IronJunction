@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { level } from '../../src/test-levels/levels/e2e-iic13-vergleich';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { iic13TrackPose } from '../../src/rendering/iic13-vehicle';
 import { nearest } from '../../src/simulation/geometry';
 import { placedIic13 } from '../../src/rendering/iic13-model';
@@ -80,8 +80,8 @@ it('uses confirmed loading orders for its doors and keeps moving wagons closed',
   expect(cargoDoorStates(s).has(v.id)).toBe(false);
 });
 it('keeps personnel on the steps and outer wheels on the rails in both orientations', () => {
-  const s = level.build();
-  const wagons = Object.values(s.vehicles).filter((v) => v.model === G.model);
+  const { s, vehicles } = wagonCurve('e2e-wagen-iic13');
+  const wagons = vehicles.filter((v) => v.model === G.model);
   expect(wagons.map((v) => v.facing).sort()).toEqual([-1, 1]);
   for (const v of wagons) {
     for (const end of [-1, 1] as const)

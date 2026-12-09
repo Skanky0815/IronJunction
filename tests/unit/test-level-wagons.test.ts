@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { levels as wagonLevels } from '../../src/test-levels/levels/wagen';
 import { WAGON_TYPES } from '../../src/test-levels/kit-wagon-types';
+import { wagonTypeVariants } from '../../src/test-levels/kit-wagon-levels';
 import {
+  CURVE_RUN,
+  CURVE_TRACK,
   TRAIN_TRACK,
+  TURNED_TRACK,
   VARIANT_TRACK,
-  wagonTypeVariants,
-} from '../../src/test-levels/kit-wagon-levels';
+} from '../../src/test-levels/kit-wagon-tracks';
 import { isTestLevel } from '../../src/test-levels/levels';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
+import { vehiclePoses } from '../../src/simulation/track';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
 import type { Consist, GameState } from '../../src/shared/types';
 
@@ -28,8 +32,11 @@ const levels = wagonLevels();
 const cases = WAGON_TYPES.map((type, i) => ({
   id: levels[i].id,
   type,
-  level: levels[i],
+  state: levels[i].build(),
 }));
+
+const on = (s: GameState, edgeId: string) =>
+  s.consists.filter((c) => c.path[0].edgeId === edgeId);
 
 function span(s: GameState, c: Consist): [number, number] {
   const length = c.vehicleIds.reduce(
@@ -45,6 +52,24 @@ function expectApart(s: GameState, consists: Consist[]) {
     expect(spans[i][0]).toBeGreaterThan(spans[i - 1][1]);
 }
 
+function looseWagons(s: GameState, edgeId: string) {
+  const loose = on(s, edgeId);
+  expect(loose.every((c) => c.vehicleIds.length === 1)).toBe(true);
+  expectApart(s, loose);
+  return loose
+    .toSorted((a, b) => a.head - b.head)
+    .map((c) => s.vehicles[c.vehicleIds[0]]);
+}
+
+function coupledTrain(s: GameState, edgeId: string) {
+  const trains = on(s, edgeId);
+  expect(trains).toHaveLength(1);
+  const vehicles = trains[0].vehicleIds.map((id) => s.vehicles[id]);
+  expect(vehicles[0].kind).toBe('locomotive');
+  expect(vehicles.length).toBeGreaterThan(1);
+  return vehicles.slice(1);
+}
+
 describe('wagon type test levels', () => {
   it('gives every modelled wagon kind exactly one level', () => {
     const modelled = wagonClasses
@@ -56,48 +81,73 @@ describe('wagon type test levels', () => {
       expect(new Set(type.classes.map(kindOf)).size).toBe(1);
   });
 
-  it.each(cases)('$id starts through the test level registry', ({ id }) => {
+  it.each(cases)('$id lays out four separate tracks', ({ id, state }) => {
     expect(isTestLevel(id)).toBe(true);
+    expect(Object.keys(state.network.edges).toSorted()).toEqual(
+      [CURVE_TRACK, TRAIN_TRACK, TURNED_TRACK, VARIANT_TRACK].toSorted(),
+    );
   });
 
   it.each(cases)(
-    '$id shows each declared variant loose on track 1',
-    ({ type, level }) => {
-      const s = level.build();
-      const variants = wagonTypeVariants(type);
-      expect(Object.keys(s.network.edges).toSorted()).toEqual(
-        [TRAIN_TRACK, VARIANT_TRACK].toSorted(),
+    '$id shows each variant loose on track 1',
+    ({ type, state }) => {
+      const shown = looseWagons(state, VARIANT_TRACK);
+      expect(shown.map((v) => [v.model, v.brakeCab, v.facing, v.load])).toEqual(
+        wagonTypeVariants(type).map((v) => [
+          v.wagonClass.model,
+          v.brakeCab,
+          1,
+          0,
+        ]),
       );
-      const loose = s.consists.filter(
-        (c) => c.path[0].edgeId === VARIANT_TRACK,
+    },
+  );
+
+  it.each(cases)(
+    '$id turns and loads each variant on track 3',
+    ({ type, state }) => {
+      const shown = looseWagons(state, TURNED_TRACK);
+      expect(
+        shown.map((v) => [v.model, v.brakeCab, v.facing, v.cargo]),
+      ).toEqual(
+        wagonTypeVariants(type).map((v) => [
+          v.wagonClass.model,
+          v.brakeCab,
+          -1,
+          v.cargo,
+        ]),
       );
-      expect(loose.map((c) => c.vehicleIds.length)).toEqual(
-        variants.map(() => 1),
-      );
-      const shown = loose
-        .toSorted((a, b) => a.head - b.head)
-        .map((c) => s.vehicles[c.vehicleIds[0]]);
-      expect(shown.map((v) => [v.model, v.brakeCab, v.facing])).toEqual(
-        variants.map((v) => [v.wagonClass.model, v.brakeCab, 1]),
-      );
-      expectApart(s, loose);
+      expect(shown.every((v) => v.load > 0 && v.load <= v.capacity)).toBe(true);
     },
   );
 
   it.each(cases)(
     '$id couples a locomotive and the type on track 2',
-    ({ type, level }) => {
-      const s = level.build();
-      const trains = s.consists.filter((c) => c.path[0].edgeId === TRAIN_TRACK);
-      expect(trains).toHaveLength(1);
-      const vehicles = trains[0].vehicleIds.map((id) => s.vehicles[id]);
-      expect(vehicles[0].kind).toBe('locomotive');
+    ({ type, state }) => {
       const models = type.classes.map(
         (key) => wagonClasses.find((c) => c.key === key)!.model,
       );
-      expect(vehicles.slice(1).length).toBeGreaterThan(0);
-      for (const v of vehicles.slice(1)) expect(models).toContain(v.model);
-      expect(span(s, trains[0])[0]).toBeGreaterThanOrEqual(0);
+      for (const v of coupledTrain(state, TRAIN_TRACK))
+        expect(models).toContain(v.model);
+    },
+  );
+
+  it.each(cases)(
+    '$id runs every variant both ways through the curve',
+    ({ type, state }) => {
+      const wagons = coupledTrain(state, CURVE_TRACK);
+      const variants = wagonTypeVariants(type);
+      for (const v of variants)
+        expect(
+          wagons.some(
+            (w) => w.model === v.wagonClass.model && w.brakeCab === v.brakeCab,
+          ),
+        ).toBe(true);
+      expect(new Set(wagons.map((w) => w.facing)).size).toBe(2);
+      for (const pose of vehiclePoses(state).filter(
+        (p) => p.edgeId === CURVE_TRACK,
+      ))
+        expect(pose.distance).toBeGreaterThan(CURVE_RUN);
     },
   );
 });

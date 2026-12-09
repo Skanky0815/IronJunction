@@ -1,18 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel, point } from './helpers';
-import { level } from '../../src/test-levels/levels/e2e-ommk-kurve';
+import { wagonLevel } from '../../src/test-levels/levels/wagen';
 import { vehiclePoses } from '../../src/simulation/track';
+
+const level = wagonLevel('e2e-wagen-ommk');
 
 test('Ommk and Otmmk share map picking and real inspector portraits through the curve', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await openTestLevel(page, 'e2e-ommk-kurve');
+  await openTestLevel(page, level.id);
   const poses = vehiclePoses(level.build());
   for (const [id, label] of [
-    ['ommk-1', 'Ommk Seitenansicht'],
-    ['ommk-4', 'Otmmk Seitenansicht'],
+    ['bogen-2-ommk-bremserhaus', 'Ommk Seitenansicht'],
+    ['bogen-3-otmmk', 'Otmmk Seitenansicht'],
   ]) {
     const pose = poses.find((p) => p.id === id)!;
     await point(page, pose.x, pose.y);

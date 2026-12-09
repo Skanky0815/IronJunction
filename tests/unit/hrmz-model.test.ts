@@ -6,7 +6,7 @@ import {
   hrmzTrackPair,
   hrmzEndPose,
 } from '../../src/rendering/hrmz-track-pair';
-import { level } from '../../src/test-levels/levels/e2e-hrmz-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { reverseConsist } from '../../src/simulation/engine-coupling';
 it.each([false, true])(
   'keeps the outer couplers, buffers and crew anchors on the %s cab unit',
@@ -28,8 +28,7 @@ it.each([false, true])(
   },
 );
 it('keeps both wheelsets on each rigid frame and the shared load axis valid through reversal', () => {
-  const s = level.build(),
-    c = s.consists[0];
+  const { s, c } = wagonCurve('e2e-wagen-hrmz');
   const positions = () =>
     c.vehicleIds.slice(1).map((id) => {
       const p = hrmzTrackPair(s, s.vehicles[id]);
@@ -63,8 +62,8 @@ it('increases one common stack with its actual loading fraction', () => {
 });
 
 it('keeps the end-mounted signals and shunter tied to each outer frame in the curve', () => {
-  const s = level.build();
-  for (const v of Object.values(s.vehicles).filter((v) => v.kind === 'wagon')) {
+  const { s, vehicles } = wagonCurve('e2e-wagen-hrmz');
+  for (const v of vehicles.filter((v) => v.kind === 'wagon')) {
     const pair = hrmzTrackPair(s, v),
       anchors = hrmzUnitAnchors(v.brakeCab);
     for (const end of [-1, 1] as const) {

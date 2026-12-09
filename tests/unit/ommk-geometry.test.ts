@@ -3,7 +3,7 @@ import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { placedOmmkParts } from '../../src/rendering/ommk-model';
 import { ommkDoors } from '../../src/rendering/ommk-doors';
 import { ommkSpec } from '../../src/rendering/ommk-spec';
-import { level } from '../../src/test-levels/levels/e2e-ommk-kurve';
+import { wagonCurve } from '../helpers/wagon-levels';
 import { vehiclePoses } from '../../src/simulation/track';
 import { applyCommand } from '../../src/simulation/engine';
 
@@ -52,12 +52,12 @@ it('opens paired iron leaves independently of the bottom-hinged wooden flaps', (
   }
 });
 
-it('reverses the twenty-car curve consist without position jumps or lost wagons', () => {
-  const s = level.build();
+it('reverses the curve consist without position jumps or lost wagons', () => {
+  const { s, c } = wagonCurve('e2e-wagen-ommk');
   const before = vehiclePoses(s);
-  expect(before).toHaveLength(21);
+  expect(before).toHaveLength(Object.keys(s.vehicles).length);
   expect(before.some((p) => Math.abs(p.angle) > 0.1)).toBe(true);
-  applyCommand(s, { type: 'reverse', consistId: 'ommk-zug' });
+  applyCommand(s, { type: 'reverse', consistId: c.id });
   const after = vehiclePoses(s);
   for (const p of before) {
     const q = after.find((x) => x.id === p.id)!;
