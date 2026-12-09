@@ -172,6 +172,8 @@ export function settlementStreets(): Point[][] {
   ];
 }
 
+const STREET_MOUTH_X = 703;
+
 export const SETTLEMENT_TREES = [
   {
     kind: 'maple' as const,
@@ -186,7 +188,7 @@ export const SETTLEMENT_TREES = [
     y: 297.25,
     scale: 0.75,
     pose: i % 3,
-  })),
+  })).filter((tree) => tree.x !== STREET_MOUTH_X),
   { kind: 'oak' as const, x: 547, y: 254, scale: 1.15, pose: 1 },
   { kind: 'oak' as const, x: 617.5, y: 187.5, scale: 1.05, pose: 2 },
   { kind: 'oak' as const, x: 655, y: 213, scale: 1.1, pose: 0 },
