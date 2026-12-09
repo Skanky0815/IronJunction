@@ -1,4 +1,5 @@
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
+import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
@@ -58,13 +59,15 @@ function drawShunters(
     if (!mark || !v || !pose || !hasWagonPersonnel(v)) continue;
     const mount = isGmlVehicle(v)
       ? gmlTrackPose(s, v)
-      : isSsmlVehicle(v)
-        ? ssmlTrackPose(s, v)
-        : isFlatWagonVehicle(v)
-          ? flatWagonTrackPose(s, v)
-          : isHrmzVehicle(v)
-            ? hrmzEndPose(s, v, mark.end)
-            : pose;
+      : isIic13Vehicle(v)
+        ? iic13TrackPose(s, v)
+        : isSsmlVehicle(v)
+          ? ssmlTrackPose(s, v)
+          : isFlatWagonVehicle(v)
+            ? flatWagonTrackPose(s, v)
+            : isHrmzVehicle(v)
+              ? hrmzEndPose(s, v, mark.end)
+              : pose;
     placePersonnel(pool, v, mount, `shunter:${mark.end}`, () =>
       shunterParts(v, mark.end),
     );

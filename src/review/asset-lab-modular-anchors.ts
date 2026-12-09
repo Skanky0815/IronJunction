@@ -1,5 +1,6 @@
 import { drawTownAnchors } from './asset-lab-town-anchors';
 import { drawGmlAnchors } from './asset-lab-gml-anchors';
+import { drawIic13Anchors } from './asset-lab-iic13-anchors';
 import { drawSsmlAnchors } from './asset-lab-ssml-anchors';
 import { drawFlatWagonAnchors } from './asset-lab-flat-wagon-anchors';
 import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
@@ -36,18 +37,25 @@ const DRAW: Record<string, (view: LabView, asset: LabAsset) => void> = {
   omk: drawOmkAnchors,
   g10: drawG10Anchors,
 };
+const STATEFUL: Record<
+  string,
+  (view: LabView, asset: LabAsset, state: LabState) => void
+> = {
+  gml: drawGmlAnchors,
+  iic13: drawIic13Anchors,
+  ssml: drawSsmlAnchors,
+  flatWagon: drawFlatWagonAnchors,
+  hrmz: drawHrmzAnchors,
+  pw4: drawPw4Anchors,
+  ommk: drawOmmkAnchors,
+};
 export function drawModularAnchors(
   view: LabView,
   asset: LabAsset,
   state: LabState,
 ) {
   const type = definition(asset.kind).object?.type ?? '';
-  if (type === 'gml') return drawGmlAnchors(view, asset, state);
-  if (type === 'ssml') return drawSsmlAnchors(view, asset, state);
-  if (type === 'flatWagon') return drawFlatWagonAnchors(view, asset, state);
-  if (type === 'hrmz') return drawHrmzAnchors(view, asset, state);
-  if (type === 'pw4') return drawPw4Anchors(view, asset, state);
-  if (type === 'ommk') return drawOmmkAnchors(view, asset, state);
+  if (STATEFUL[type]) return STATEFUL[type](view, asset, state);
   if (type === 'workerHouse') {
     if (asset.id === state.selected) drawWorkerHouseAnchors(view, asset);
     return;

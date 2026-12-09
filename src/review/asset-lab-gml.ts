@@ -2,9 +2,16 @@ import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
+import { iic13Setup, iic13Defaults, describeIic13 } from './asset-lab-iic13';
 export const gmlSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'gml';
+  ['gml', 'iic13'].includes(
+    new URLSearchParams(location.search).get('setup') ?? '',
+  );
+export const gmlStorageKey = () =>
+  iic13Setup()
+    ? 'ironjunction.assetLab.iic13.v1'
+    : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -40,6 +47,7 @@ function labVehicle(cab: boolean) {
   );
 }
 export function gmlDefaults(): LabAsset[] {
+  if (iic13Setup()) return iic13Defaults();
   return [false, true]
     .flatMap((cab, column) =>
       Object.keys(VIEWS).map((view, row) => ({
@@ -71,6 +79,7 @@ export const gmlZoom = () =>
   );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (iic13Setup()) return describeIic13();
   document.querySelector('.toolbar > span')!.textContent =
     'Gml · Großräumiger gedeckter Wagen · Tonnendach';
   document.querySelector('footer')!.textContent =

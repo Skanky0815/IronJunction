@@ -1,7 +1,7 @@
 import { restoredAssets } from './asset-lab-restore';
 import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
-import { gmlSetup, gmlDefaults } from './asset-lab-gml';
+import { gmlSetup, gmlDefaults, gmlStorageKey } from './asset-lab-gml';
 import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import { flatWagonsSetup, flatWagonsDefaults } from './asset-lab-flat-wagons';
 import {
@@ -180,7 +180,7 @@ const TRACK_KEY = wireSetup()
             : null;
 const KEY =
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
-  (gmlSetup() ? 'ironjunction.assetLab.gml.v1' : null) ??
+  (gmlSetup() ? gmlStorageKey() : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??

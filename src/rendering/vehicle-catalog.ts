@@ -1,5 +1,8 @@
 import { containsGml } from './gml-vehicle';
 import { placedGml, gmlAnchors } from './gml-model';
+import { containsIic13 } from './iic13-vehicle';
+import { placedIic13 } from './iic13-model';
+import { iic13Anchors } from './iic13-anchors';
 import { containsSsml } from './ssml-vehicle';
 import { placedSsml, ssmlAnchors } from './ssml-model';
 import { flatWagonVariant, containsFlatWagon } from './flat-wagon-vehicle';
@@ -103,6 +106,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: (v) => gmlAnchors(v.brakeCab),
     contains: containsGml,
+  },
+  iic13: {
+    parts: (v) => placedIic13(v.load > 0),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: () => iic13Anchors(),
+    contains: containsIic13,
   },
   ssml: {
     parts: () => placedSsml(),

@@ -1,5 +1,6 @@
 import { townCatalogue, townDefinition } from './asset-lab-town';
 import { gmlCatalogue } from './asset-lab-gml';
+import { iic13Catalogue } from './asset-lab-iic13';
 import { ssmlCatalogue } from './asset-lab-ssml';
 import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
 import { crossingCatalogue } from './asset-lab-crossing';
@@ -49,6 +50,7 @@ export type Definition = {
       | 'flatWagon'
       | 'ssml'
       | 'gml'
+      | 'iic13'
       | 'pwpost'
       | 'cc'
       | 'pw'
@@ -115,6 +117,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...flatWagonsCatalogue(),
   ...ssmlCatalogue(),
   ...gmlCatalogue(),
+  ...iic13Catalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),
   ...quarryCatalogue(),

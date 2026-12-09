@@ -121,6 +121,7 @@ const MODEL_TYPES = [
   'flatWagon',
   'ssml',
   'gml',
+  'iic13',
   'ommk',
   'g10',
 ];

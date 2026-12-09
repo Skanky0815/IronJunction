@@ -60,7 +60,8 @@ export function CatalogSection() {
         mit Bremserhaus als Handbremswagen. Der vierachsige SSml transportiert
         bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus. Der Gml fasst
         bis zu 14 t Stückgut oder Schnittholz; nur seine Ausführung mit
-        Bremserhaus zählt als Handbremswagen.
+        Bremserhaus zählt als Handbremswagen. Der dreiachsige G II c 13 hat
+        immer ein Bremserhaus und fasst bis zu 14 t Stückgut.
       </p>
     </Section>
   );

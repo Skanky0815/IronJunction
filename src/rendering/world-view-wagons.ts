@@ -1,4 +1,5 @@
 import { createWorldGml } from './world-view-gml';
+import { createWorldIic13 } from './world-view-iic13';
 import { createWorldSsml } from './world-view-ssml';
 import { createWorldFlatWagon } from './world-view-flat-wagon';
 import { cargoDoorStates } from '../simulation/cargo-doors';
@@ -71,6 +72,7 @@ type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
   gml: (m, w) => stateScene(createWorldGml(m, w)),
+  iic13: (m, w) => stateScene(createWorldIic13(m, w)),
   ssml: (m, w) => stateScene(createWorldSsml(m, w)),
   'flat-wagon': (m, w) => stateScene(createWorldFlatWagon(m, w)),
   hrmz: (m, w) => stateScene(createWorldHrmz(m, w)),

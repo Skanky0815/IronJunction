@@ -97,6 +97,19 @@ it('belässt den A11 als eigene Bauart ohne zusätzliche Bremserhausvariante', (
   );
 });
 
+it('zeigt den II c 13 als eigene Bauart mit Bremserhaus neben dem G', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'G · II c 13' }).closest('article')!,
+  );
+  expect(card.queryByRole('radiogroup')).toBeNull();
+  expect(card.getByRole('img').getAttribute('aria-label')).toBe(
+    wagonClasses.find((c) => c.key === 'iic13')!.model,
+  );
+  expect(screen.getAllByRole('heading', { name: 'G' })).toHaveLength(1);
+});
+
 it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => {
   render(<LandingPage />);
   const main = screen.getByRole('group', {
