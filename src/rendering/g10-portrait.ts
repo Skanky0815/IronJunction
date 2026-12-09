@@ -113,8 +113,10 @@ function paintFace(
   });
   ctx.closePath();
   ctx.fillStyle = `#${litColor(face.color, paintedLight(face)).toString(16).padStart(6, '0')}`;
+  ctx.globalAlpha = face.alpha ?? 1;
   ctx.fill();
   paintPattern(ctx, face, images);
+  ctx.globalAlpha = 1;
 }
 const PATTERN_MATERIALS = [
   'wagonWood',

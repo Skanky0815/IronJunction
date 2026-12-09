@@ -1,5 +1,6 @@
 import { surface, box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
+import { endWallWithOpening, glazed, WAGON_GLASS } from './wagon-glass';
 import { PW3, pw3Part } from './pw3-spec';
 
 export function pw3Roofs() {
@@ -51,19 +52,23 @@ function gable(x: number, z: number, rise: number, end: number) {
   return surface(end > 0 ? points : points.reverse(), PW3.paint, 'coachPaint');
 }
 function raisedBulkhead() {
+  const panes = [-0.82, -0.22, 0.38];
   return [
-    box(
-      PW3.cabEnd - 0.04,
-      -1.4,
-      3.35,
-      0.08,
-      2.8,
-      0.65,
-      PW3.paint,
-      'coachPaint',
+    ...endWallWithOpening(
+      {
+        at: PW3.cabEnd - 0.04,
+        depth: 0.08,
+        from: -1.4,
+        to: 1.4,
+        bottom: 3.35,
+        top: 4,
+        color: PW3.paint,
+        material: 'coachPaint',
+      },
+      panes.map((y) => ({ from: y, to: y + 0.44, bottom: 3.67, top: 3.97 })),
     ),
-    ...[-0.82, -0.22, 0.38].flatMap((y) => [
-      box(PW3.cabEnd + 0.045, y, 3.67, 0.025, 0.44, 0.3, 0x7d9690),
+    ...panes.flatMap((y) => [
+      glazed(box(PW3.cabEnd + 0.045, y, 3.67, 0.025, 0.44, 0.3, WAGON_GLASS)),
       ...[y - 0.025, y + 0.44].map((at) =>
         box(PW3.cabEnd + 0.06, at, 3.64, 0.025, 0.025, 0.36, PW3.trim),
       ),

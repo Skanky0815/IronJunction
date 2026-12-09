@@ -2,6 +2,8 @@ import { postCabDoor } from './pwpost-cab-door';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { PWPOST as P, pwpostPart } from './pwpost-spec';
+import { endWallWithOpening, glazed } from './wagon-glass';
+const CAB_WINDOW = { from: -0.21, to: 0.21, bottom: 3.27, top: 3.78 };
 export function pwpostCab(open = 0) {
   return [
     pwpostPart('cab-underplate', [
@@ -18,8 +20,7 @@ export function pwpostCab(open = 0) {
     pwpostPart('cab', [
       ...cabShell(),
       ...[-1, 1].flatMap((side) => cabSupports(side)),
-      box(P.cabStart - 0.035, -0.24, 3.24, 0.035, 0.48, 0.57, P.brass),
-      box(P.cabStart - 0.04, -0.21, 3.27, 0.035, 0.42, 0.51, 0x829490),
+      ...cabWindow(),
     ]),
     ...[-1, 1].map((side) => postCabDoor(side, open)),
     cabRoof(),
@@ -108,8 +109,16 @@ function cabShell() {
       0.05,
       P.black,
     ),
-    ...[P.cabStart, P.cabEnd - 0.07].map((x) =>
-      box(x, -0.61, P.cabFloor, 0.07, 1.22, 1.81, P.paint, 'coachPaint'),
+    ...cabOuterWall(),
+    box(
+      P.cabEnd - 0.07,
+      -0.61,
+      P.cabFloor,
+      0.07,
+      1.22,
+      1.81,
+      P.paint,
+      'coachPaint',
     ),
     ...[-1, 1].flatMap(cabSideWalls),
   ];
@@ -131,4 +140,38 @@ function cabPanel(
   height: number,
 ) {
   return box(x, y, z, width, 0.06, height, P.paint, 'coachPaint');
+}
+
+function cabWindow() {
+  return [
+    ...endWallWithOpening(
+      {
+        at: P.cabStart - 0.035,
+        depth: 0.035,
+        from: -0.24,
+        to: 0.24,
+        bottom: 3.24,
+        top: 3.81,
+        color: P.brass,
+      },
+      CAB_WINDOW,
+    ),
+    glazed(box(P.cabStart - 0.02, -0.21, 3.27, 0.012, 0.42, 0.51, 0x829490)),
+  ];
+}
+
+function cabOuterWall() {
+  return endWallWithOpening(
+    {
+      at: P.cabStart,
+      depth: 0.07,
+      from: -0.61,
+      to: 0.61,
+      bottom: P.cabFloor,
+      top: P.cabFloor + 1.81,
+      color: P.paint,
+      material: 'coachPaint',
+    },
+    CAB_WINDOW,
+  );
 }

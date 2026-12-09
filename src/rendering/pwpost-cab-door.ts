@@ -1,3 +1,4 @@
+import { glazed, sideWallWithOpening } from './wagon-glass';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { relativePostShape } from './pwpost-doors';
@@ -27,8 +28,7 @@ function shapes(side: number) {
     ...[-5.19, -4.66].map((x) =>
       box(x, y - 0.025, 3.14, 0.04, 0.05, 0.66, P.paint, 'coachPaint'),
     ),
-    box(-5.15, y - 0.015, 3.14, 0.49, 0.03, 0.66, P.brass),
-    box(-5.12, y - side * 0.02, 3.17, 0.43, 0.04, 0.6, 0x829490),
+    ...doorWindow(y),
     ...[-5.19, -4.62].map((x) =>
       tube(
         point(x, side * 0.66, P.cabFloor),
@@ -43,5 +43,23 @@ function shapes(side: number) {
       0.014,
       P.black,
     ),
+  ];
+}
+
+function doorWindow(y: number) {
+  return [
+    ...sideWallWithOpening(
+      {
+        at: y - 0.015,
+        depth: 0.03,
+        from: -5.15,
+        to: -4.66,
+        bottom: 3.14,
+        top: 3.8,
+        color: P.brass,
+      },
+      { from: -5.12, to: -4.69, bottom: 3.17, top: 3.77 },
+    ),
+    glazed(box(-5.12, y - 0.006, 3.17, 0.43, 0.012, 0.6, 0x829490)),
   ];
 }

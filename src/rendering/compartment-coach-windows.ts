@@ -39,7 +39,7 @@ function windowMullion(x: number, side: number, width: number) {
 }
 
 function windowReflection(x: number, side: number, frosted: boolean) {
-  return box(
+  const strip = box(
     x + 0.045,
     side * 1.436 - 0.006,
     2.16,
@@ -49,4 +49,5 @@ function windowReflection(x: number, side: number, frosted: boolean) {
     frosted ? 0xf8f8ef : 0xa7bab5,
     frosted ? 'coachFrostedGlass' : undefined,
   );
+  return frosted ? strip : { ...strip, alpha: 0.35 };
 }

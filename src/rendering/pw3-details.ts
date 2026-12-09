@@ -1,6 +1,7 @@
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { PW3 } from './pw3-spec';
+import { glazed, WAGON_GLASS } from './wagon-glass';
 
 export function pw3Window(
   x: number,
@@ -11,7 +12,17 @@ export function pw3Window(
   door = false,
 ) {
   return [
-    box(x, side * 1.44 - 0.015, bottom, width, 0.03, top - bottom, 0x819a98),
+    glazed(
+      box(
+        x,
+        side * 1.44 - 0.015,
+        bottom,
+        width,
+        0.03,
+        top - bottom,
+        WAGON_GLASS,
+      ),
+    ),
     ...windowFrame(x, side, width, bottom, top, door),
     ...(!door && x > PW3.cabEnd ? windowBars(x, side, width, bottom, top) : []),
   ];

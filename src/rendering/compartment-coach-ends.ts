@@ -10,6 +10,7 @@ import {
   coachColor,
 } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
+import { endWallWithOpening, glazed, WAGON_GLASS } from './wagon-glass';
 
 export function coachEnds(variant: CoachLivery) {
   const color = COACH_LIVERIES[variant].color;
@@ -22,24 +23,41 @@ export function coachEnds(variant: CoachLivery) {
   ];
 }
 function cabin(color: number) {
-  const { start, end, halfWidth, floor } = COACH_CAB;
+  const { start, halfWidth, floor } = COACH_CAB;
   return [
     ...cabBrackets(),
     ...cabGables(color),
     ...[-1, 1].flatMap((side) => cabinSide(side, color)),
-    ...[start, end - 0.07].map((x) =>
-      box(
-        x,
-        -halfWidth,
-        floor,
-        0.07,
-        halfWidth * 2,
-        3.97 - floor,
-        color,
-        'coachPaint',
-      ),
+    box(
+      start,
+      -halfWidth,
+      floor,
+      0.07,
+      halfWidth * 2,
+      3.97 - floor,
+      color,
+      'coachPaint',
     ),
-    box(end + 0.004, -0.22, 3.26, 0.024, 0.44, 0.5, 0x78918f),
+    ...cabEndWindow(color),
+  ];
+}
+function cabEndWindow(color: number) {
+  const { end, halfWidth, floor } = COACH_CAB;
+  return [
+    ...endWallWithOpening(
+      {
+        at: end - 0.07,
+        depth: 0.07,
+        from: -halfWidth,
+        to: halfWidth,
+        bottom: floor,
+        top: 3.97,
+        color,
+        material: 'coachPaint',
+      },
+      { from: -0.22, to: 0.22, bottom: 3.26, top: 3.76 },
+    ),
+    glazed(box(end - 0.035, -0.22, 3.26, 0.012, 0.44, 0.5, WAGON_GLASS)),
   ];
 }
 function cabinSide(side: number, color: number) {
@@ -71,7 +89,7 @@ function cabinDoor(side: number, color: number) {
       color,
       'coachPaint',
     ),
-    box(c.doorStart + 0.035, y, 3.28, 0.43, 0.03, 0.49, 0x78918f),
+    glazed(box(c.doorStart + 0.035, y, 3.28, 0.43, 0.03, 0.49, WAGON_GLASS)),
     ...[c.doorStart, c.doorEnd - 0.035].map((x) =>
       box(x, y, c.floor, 0.035, 0.035, 3.86 - c.floor, color, 'coachPaint'),
     ),

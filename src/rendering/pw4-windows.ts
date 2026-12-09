@@ -1,6 +1,7 @@
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { PW4 as P } from './pw4-spec';
+import { glazed } from './wagon-glass';
 export function pw4Window(
   x: number,
   side: number,
@@ -10,7 +11,7 @@ export function pw4Window(
 ) {
   const y = side * 1.465;
   return [
-    box(x - width / 2, y - 0.015, 2.12, width, 0.03, 0.96, P.glass),
+    glazed(box(x - width / 2, y - 0.015, 2.12, width, 0.03, 0.96, P.glass)),
     ...windowFrame(x, y, width, brass ? 0xb9a367 : P.trim),
     ...(bars ? windowBars(x, y, width, side) : []),
   ];

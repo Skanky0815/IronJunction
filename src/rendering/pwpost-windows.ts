@@ -2,6 +2,7 @@ import { point } from './modular/assembly';
 import type { Vec3, MaterialKind } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { PWPOST } from './pwpost-spec';
+import { glazed } from './wagon-glass';
 export function postWindow(
   x: number,
   side: number,
@@ -13,10 +14,12 @@ export function postWindow(
   const y = side * 1.465;
   const outline = roundedTop(x, bottom, width, height);
   return [
-    postSideSurface(
-      outline.map(([a, z]) => point(a, y, z)),
-      side,
-      0x829490,
+    glazed(
+      postSideSurface(
+        outline.map(([a, z]) => point(a, y, z)),
+        side,
+        0x829490,
+      ),
     ),
     ...outline.map(([a, z], i) => {
       const next = outline[(i + 1) % outline.length];

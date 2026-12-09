@@ -1,6 +1,11 @@
 import { pw3FrontAccess } from './pw3-front-access';
 import { pw3HighEndFittings, pw3LowEndFittings } from './pw3-end-fittings';
-import { pw3Porthole } from './pw3-porthole';
+import {
+  portholeCorners,
+  pw3Porthole,
+  PW3_PORTHOLE_OPENING,
+} from './pw3-porthole';
+import { endWallWithOpening } from './wagon-glass';
 import { pw3RearAccess } from './pw3-rear-access';
 import { box } from './platform-primitives';
 import { PW3, pw3Part } from './pw3-spec';
@@ -54,8 +59,19 @@ function tailHolders(end: number) {
 }
 
 function endPanels(end: number, top: number) {
-  const x = end * PW3.end;
-  const panel = (y: number, z: number, width: number, height: number) =>
-    box(x - 0.04, y, z, 0.08, width, height, PW3.paint, 'coachPaint');
-  return [panel(-1.4, PW3.floor, 2.8, top - PW3.floor)];
+  const wall = {
+    at: end * PW3.end - 0.04,
+    depth: 0.08,
+    from: -1.4,
+    to: 1.4,
+    bottom: PW3.floor,
+    top,
+    color: PW3.paint,
+    material: 'coachPaint' as const,
+  };
+  if (end > 0) return endWallWithOpening(wall, []);
+  return [
+    ...endWallWithOpening(wall, PW3_PORTHOLE_OPENING),
+    ...portholeCorners(wall.at),
+  ];
 }

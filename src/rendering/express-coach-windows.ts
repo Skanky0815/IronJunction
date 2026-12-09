@@ -1,5 +1,6 @@
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
+import { WAGON_GLASS_ALPHA } from './wagon-glass';
 export function expressWindow(
   x: number,
   width: number,
@@ -22,7 +23,7 @@ export function expressWindow(
         frosted ? 0xb6bdb5 : 0x829694,
         frosted ? undefined : 'litGlass',
       ),
-      alpha: frosted || face !== 1.515 ? 1 : 0.18,
+      alpha: frosted ? 1 : WAGON_GLASS_ALPHA,
     },
     ...windowFrame(x, width, side, y),
   ];

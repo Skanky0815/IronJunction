@@ -4,6 +4,7 @@ import { point } from './modular/assembly';
 import { relativePostShape } from './pwpost-doors';
 import { expressEave } from './express-coach-roof-profile';
 import { expressWindow } from './express-coach-windows';
+import { sideWallWithOpening } from './wagon-glass';
 import { EXPRESS as E, expressPart, expressColor } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressEntrances(variant: ExpressVariant) {
@@ -33,15 +34,18 @@ function doorShapes(variant: ExpressVariant, end: number, side: number) {
   const x = end * 8.82,
     y = side * (E.entranceHalfWidth + 0.03);
   return [
-    box(
-      x - 0.34,
-      y - 0.035,
-      E.floor,
-      0.68,
-      0.07,
-      2.05,
-      expressColor(variant, x),
-      'coachPaint',
+    ...sideWallWithOpening(
+      {
+        at: y - 0.035,
+        depth: 0.07,
+        from: x - 0.34,
+        to: x + 0.34,
+        bottom: E.floor,
+        top: E.floor + 2.05,
+        color: expressColor(variant, x),
+        material: 'coachPaint',
+      },
+      { from: x - 0.205, to: x + 0.205, bottom: 2.18, top: 3.11 },
     ),
     expressDoorWaistLine(x, 0.68, side),
     ...expressWindow(x, 0.41, side, false, E.entranceHalfWidth + 0.065),

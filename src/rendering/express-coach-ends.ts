@@ -1,3 +1,5 @@
+import { endWallWithOpening, glazed, WAGON_GLASS } from './wagon-glass';
+import type { Opening } from './wagon-glass';
 import { expressGangway } from './express-coach-gangway';
 import {
   expressEndLadders,
@@ -31,38 +33,51 @@ function details(end: number) {
 }
 
 function endWall(variant: ExpressVariant, end: number) {
+  const opening = { from: -0.32, to: 0.32, bottom: 2.12, top: 3.06 };
   return expressPart(`end-wall:${end}`, [
-    box(
-      end * E.bodyEnd - 0.045,
-      -E.entranceHalfWidth,
-      E.floor,
-      0.09,
-      E.entranceHalfWidth * 2,
-      expressEave(E.bodyEnd) - E.floor,
-      expressColor(variant, end * E.bodyEnd),
-      'coachPaint',
+    ...endWallWithOpening(
+      {
+        at: end * E.bodyEnd - 0.045,
+        depth: 0.09,
+        from: -E.entranceHalfWidth,
+        to: E.entranceHalfWidth,
+        bottom: E.floor,
+        top: expressEave(E.bodyEnd),
+        color: expressColor(variant, end * E.bodyEnd),
+        material: 'coachPaint',
+      },
+      opening,
     ),
-    box(
-      end * (E.bodyEnd + 0.06) - 0.02,
-      -0.47,
-      1.32,
-      0.04,
-      0.94,
-      1.94,
-      E.black,
-    ),
+    ...gangwayDoor(end, opening),
     endGlass(end),
   ]);
 }
 
 function endGlass(end: number) {
-  return box(
-    end * (E.bodyEnd + 0.085) - 0.015,
-    -0.32,
-    2.12,
-    0.03,
-    0.64,
-    0.94,
-    0x829694,
+  return glazed(
+    box(
+      end * (E.bodyEnd + 0.085) - 0.015,
+      -0.32,
+      2.12,
+      0.03,
+      0.64,
+      0.94,
+      WAGON_GLASS,
+    ),
+  );
+}
+
+function gangwayDoor(end: number, opening: Opening) {
+  return endWallWithOpening(
+    {
+      at: end * (E.bodyEnd + 0.06) - 0.02,
+      depth: 0.04,
+      from: -0.47,
+      to: 0.47,
+      bottom: 1.32,
+      top: 3.26,
+      color: E.black,
+    },
+    opening,
   );
 }

@@ -1,3 +1,4 @@
+import { endWallWithOpening, glazed } from './wagon-glass';
 import { solidPanel } from './profile-solids';
 import type { Vec3 } from './modular/assembly';
 import { pw4Eave } from './pw4-roof-profile';
@@ -35,12 +36,10 @@ function entrance(e: number, s: number) {
     ...entryFittings(e, s),
   ]);
 }
+const END_DOOR_GLASS = { from: -0.31, to: 0.31, bottom: 2.25, top: 3.03 };
 function endDoor(e: number, v: Pw4Variant) {
   return v === 'gangway'
-    ? [
-        box(e * (P.end + 0.055) - 0.02, -0.46, 1.32, 0.04, 0.92, 1.96, P.trim),
-        box(e * (P.end + 0.08) - 0.015, -0.31, 2.25, 0.03, 0.62, 0.78, P.glass),
-      ]
+    ? gangwayDoor(e)
     : [
         box(
           e * (P.end + 0.055) - 0.018,
@@ -66,15 +65,18 @@ function endDoor(e: number, v: Pw4Variant) {
 
 function endWall(e: number, variant: Pw4Variant) {
   return pw4Part('end-wall:' + e, [
-    box(
-      e * P.end - 0.045,
-      -P.endHalfWidth,
-      P.floor,
-      0.09,
-      P.endHalfWidth * 2,
-      pw4Eave() - P.floor,
-      P.paint,
-      'coachPaint',
+    ...endWallWithOpening(
+      {
+        at: e * P.end - 0.045,
+        depth: 0.09,
+        from: -P.endHalfWidth,
+        to: P.endHalfWidth,
+        bottom: P.floor,
+        top: pw4Eave(),
+        color: P.paint,
+        material: 'coachPaint',
+      },
+      variant === 'gangway' ? END_DOOR_GLASS : [],
     ),
     ...endDoor(e, variant),
   ]);
@@ -153,4 +155,24 @@ function sidePanel(points: Vec3[], side: number) {
     P.paint,
     'coachPaint',
   );
+}
+
+function gangwayDoor(e: number) {
+  return [
+    ...endWallWithOpening(
+      {
+        at: e * (P.end + 0.055) - 0.02,
+        depth: 0.04,
+        from: -0.46,
+        to: 0.46,
+        bottom: 1.32,
+        top: 3.28,
+        color: P.trim,
+      },
+      END_DOOR_GLASS,
+    ),
+    glazed(
+      box(e * (P.end + 0.08) - 0.015, -0.31, 2.25, 0.03, 0.62, 0.78, P.glass),
+    ),
+  ];
 }
