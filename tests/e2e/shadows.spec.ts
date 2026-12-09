@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { closeOptions, openOptions, ready } from './helpers';
+import { BAKE_ELEVATIONS } from '../../src/rendering/vegetation-orientation';
 
 type Stats = {
   frames: number;
@@ -201,7 +202,7 @@ test('casts tree and canopy shadows in the full scene and keeps them', async ({
   const still = await settled(page);
   expect(still.treeCards).toBeGreaterThan(10);
   expect(still.treeGroups).toBeGreaterThan(0);
-  expect(still.treeGroups).toBeLessThanOrEqual(36);
+  expect(still.treeGroups).toBeLessThanOrEqual(36 * BAKE_ELEVATIONS.length);
   expect(still.canopies).toBeGreaterThan(100);
   await expect(map(page)).toHaveAttribute(
     'data-shadow-tree-count',
