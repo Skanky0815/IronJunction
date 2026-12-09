@@ -1,4 +1,10 @@
-import { P8_TENDER_GAP } from '../shared/p8-geometry';
+import {
+  P8_TENDER_GAP,
+  p8TenderPoint,
+  raiseTenderPoint,
+} from '../shared/p8-geometry';
+import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
+import { point } from './modular/assembly';
 import { isP8MovingPart } from './p8-moving-parts';
 import { attachP8Animation } from './p8-animation';
 import { P8 } from './p8-spec';
@@ -40,12 +46,15 @@ export function createP8(
   return object;
 }
 
+const TENDER_EMBLEM = raiseTenderPoint(
+  p8TenderPoint(point(G81_TENDER_PANEL_CENTER.x, 0, G81_TENDER_PANEL_CENTER.z)),
+);
+
 export const P8_PLAQUES: Plaque[] = [
   ['front', 7.3, 0.851, 2.91],
   ['emblem', -1.105 - P8.cabShortening, 1.33, 2.14],
   ['cab', -1.105 - P8.cabShortening, 1.33, 1.72],
-  ['emblem', -5.8 - P8_TENDER_GAP, 1.335, 2.34],
-  ['tender', -5.8 - P8_TENDER_GAP, 1.335, 1.93],
+  ['emblem', TENDER_EMBLEM.x - P8_TENDER_GAP, 1.335, TENDER_EMBLEM.z],
 ];
 
 function plaques(variant: P8Variant) {

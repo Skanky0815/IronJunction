@@ -1,3 +1,4 @@
+import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
 import { isG81MovingPart } from './g81-moving-parts';
 import { attachG81Animation } from './g81-animation';
 import { gpuActive } from './gpu/gpu-routing';
@@ -42,8 +43,7 @@ export const G81_PLAQUES: Plaque[] = [
   ['front', 7.32, 0.86, 2.67],
   ['emblem', -1.15, 1.315, 2.12],
   ['cab', -1.15, 1.315, 1.68],
-  ['emblem', -5.8, 1.35, 2.12],
-  ['tender', -5.8, 1.35, 1.7],
+  ['emblem', G81_TENDER_PANEL_CENTER.x, 1.35, G81_TENDER_PANEL_CENTER.z],
 ];
 
 function plaques(variant: G81Variant) {

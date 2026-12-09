@@ -1,13 +1,25 @@
 import { point } from './modular/assembly';
 import { tube } from './platform-primitives';
 import { G81 } from './g81-spec';
+const LOW = 1.35,
+  HIGH = 2.34;
+export const G81_TENDER_PANEL = {
+  from: -6.29,
+  to: -4.89,
+  low: LOW,
+  high: HIGH,
+};
+export const G81_TENDER_PANEL_CENTER = {
+  x: (G81_TENDER_PANEL.from + G81_TENDER_PANEL.to) / 2,
+  z: (LOW + HIGH) / 2,
+};
 export function g81TenderLining() {
   return [-1, 1].flatMap((side) => [
     ...[
       [G81.tenderTankRear + 0.11, -6.41],
-      [-6.29, -4.89],
+      [G81_TENDER_PANEL.from, G81_TENDER_PANEL.to],
       [-4.77, -3.28],
-    ].flatMap(([a, b]) => panel(a, b, side * 1.319, 1.35, 2.34)),
+    ].flatMap(([a, b]) => panel(a, b, side * 1.319, LOW, HIGH)),
   ]);
 }
 export const G81_CAB_LINING_LOW = G81.cabFloorZ + 0.07;
