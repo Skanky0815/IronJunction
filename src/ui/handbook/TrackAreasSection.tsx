@@ -18,7 +18,7 @@ const AREAS: [TrackAreaKind, string, string][] = [
   [
     'service',
     'Wartung',
-    'Wasserkran, Bekohlung und Werkstatt im Lokschuppen. Ein Klick bringt die einzelne Lok zum Wasser, zur Kohle oder zur Reparatur.',
+    'Die beiden Stände im Lokschuppen. Ein Klick schickt die einzelne Lok zur Reparatur; Wasser und Kohle gibt es am Wasserkran und an der Bekohlung.',
   ],
 ];
 
@@ -40,7 +40,8 @@ export function TrackAreasSection() {
       </ul>
       <p>
         Ein- und ausblenden unter „Optionen → Ansicht“: „Ladezonen“ sowie
-        „Betrieb und Wartung“.
+        „Betrieb und Wartung“. Mit gedrückter Shift-Taste erscheinen alle
+        Bereiche.
       </p>
     </Section>
   );

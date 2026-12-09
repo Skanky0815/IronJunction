@@ -1,7 +1,8 @@
 import type { Network } from '../shared/types';
+import { SHED_STAND_LENGTH, serviceSpans } from './service-spans';
 
 export const WORKSHOP_EDGE = 'shed';
-export const WORKSHOP_LENGTH = 60;
+export const WORKSHOP_LENGTH = SHED_STAND_LENGTH;
 const BUFFER_CLEARANCE = 12;
 
 export function workshopSpan(network: Network) {
@@ -19,6 +20,7 @@ export function workshopGoal(network: Network) {
 }
 
 export function inWorkshopSpan(network: Network, edgeId: string, at: number) {
-  const span = workshopSpan(network);
-  return !!span && span.edgeId === edgeId && at >= span.low && at <= span.high;
+  return serviceSpans(network).some(
+    (span) => span.edgeId === edgeId && at >= span.low && at <= span.high,
+  );
 }

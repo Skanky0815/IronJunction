@@ -86,8 +86,8 @@ export function MapSection() {
           Mit gedrückter <b>Shift</b>-Taste erscheinen Gleis-, Orts-, Signal-,
           Weichen- und Stellwerksnamen sowie Zug- und Fahrzeugnummern, auch bei
           gedrehter Kamera aufrecht. Dazu kommen die Gleise im Bw, die
-          markierten Ladestellen und die Ladezonen, auch wenn sie sonst
-          ausgeblendet sind.
+          markierten Ladestellen sowie Ladezonen und Gleisbereiche für Betrieb
+          und Wartung, auch wenn sie sonst ausgeblendet sind.
         </li>
         <HeaderItem />
       </ul>
