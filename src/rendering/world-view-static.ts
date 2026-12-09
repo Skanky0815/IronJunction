@@ -101,21 +101,15 @@ function drawLoadingZones(ctx: WorldContext) {
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
   const terrain = layers.zones,
-    edge = network.edges[id];
-  const zone = loadingZone(network, id);
-  const offset = id === 'coal' ? zone.side * 3 : 0;
-  for (let d = zone.low; d <= zone.high; d += 2) {
-    const p = sample(edge.geometry, d);
-    const x = p.x - Math.sin(p.angle) * offset;
-    const y = p.y + Math.cos(p.angle) * offset;
-    if (d === zone.low) terrain.moveTo(x, y);
-    else terrain.lineTo(x, y);
+    geometry = network.edges[id].geometry,
+    zone = loadingZone(network, id),
+    steps = Math.max(1, Math.ceil((zone.high - zone.low) / 2));
+  for (let i = 0; i <= steps; i++) {
+    const p = sample(geometry, zone.low + ((zone.high - zone.low) * i) / steps);
+    if (i === 0) terrain.moveTo(p.x, p.y);
+    else terrain.lineTo(p.x, p.y);
   }
-  terrain.stroke({
-    color: TRACK_AREA_COLORS.connection,
-    width: id === 'coal' ? 3.4 : 8,
-    alpha: 0.6,
-  });
+  terrain.stroke({ color: TRACK_AREA_COLORS.connection, width: 8, alpha: 0.6 });
 }
 
 function isTrackEnd(network: Network, id: string) {
