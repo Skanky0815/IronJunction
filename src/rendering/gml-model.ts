@@ -3,6 +3,7 @@ import { flatWagonFrame } from './flat-wagon-frame';
 import { flatWagonSockets } from './flat-wagon-sockets';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { g10Crates } from './g10-doors';
+import { wagonDoorStep } from './goods-wagon-steps';
 import { ssmlCab } from './ssml-cab';
 import { SSML } from './ssml-spec';
 import { tube } from './platform-primitives';
@@ -21,6 +22,12 @@ export function gmlParts(
     ...runningGear(cab),
     ...gmlBody(s.shift),
     ...gmlDoors(s.shift, motion.door, motion.doorSide),
+    ...[-1, 1].map((side) => ({
+      id: `flat:gml-door-step:${side}`,
+      parent: 'flat',
+      origin: point(-s.shift),
+      shapes: wagonDoorStep(1.49, side, 2.22),
+    })),
     ...flatWagonSockets(s),
     ...(cab ? cabin() : []),
     ...(loaded ? cargo(s.shift) : []),
