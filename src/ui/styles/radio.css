@@ -162,6 +162,7 @@
 .radio-log-head {
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 14px 16px 10px 20px;
   border-bottom: 1px solid var(--border-1);
 }
@@ -171,9 +172,7 @@
   letter-spacing: 0.08em;
   font-weight: 800;
   color: var(--ink);
-}
-.radio-log-head button {
-  margin-left: auto;
+  margin-right: auto;
 }
 .radio-filters {
   display: flex;

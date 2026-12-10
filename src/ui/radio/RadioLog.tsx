@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Eraser, X } from 'lucide-react';
 import type { DomainEvent } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import { RadioMessage } from './RadioMessage';
 import type { RadioCategory } from './radio-view';
-import { categoryOf, RADIO_CATEGORIES } from './radio-view';
+import { categoryOf, loggedEvents, RADIO_CATEGORIES } from './radio-view';
 import {
   storedRadioCategories,
   storeRadioCategories,
@@ -65,10 +65,25 @@ function Entries({
   );
 }
 
-function LogHead({ onClose }: { onClose: () => void }) {
+function LogHead({
+  onClose,
+  onClear,
+}: {
+  onClose: () => void;
+  onClear?: () => void;
+}) {
   return (
     <div className="radio-log-head">
       <h2>FUNKPROTOKOLL</h2>
+      <button
+        type="button"
+        className="secondary compact"
+        disabled={!onClear}
+        onClick={onClear}
+      >
+        <Eraser size={14} />
+        Protokoll leeren
+      </button>
       <button
         className="icon-button"
         aria-label="Protokoll schließen"
@@ -80,14 +95,24 @@ function LogHead({ onClose }: { onClose: () => void }) {
   );
 }
 
+function EmptyLog({ empty }: { empty: boolean }) {
+  return (
+    <p className="radio-empty">
+      {empty ? 'Keine Meldungen.' : 'Keine Meldungen in diesen Kategorien.'}
+    </p>
+  );
+}
+
 function LogList({
   ctx,
   shown,
   readAt,
+  empty,
 }: {
   ctx: AppCtx;
   shown: DomainEvent[];
   readAt: number;
+  empty: boolean;
 }) {
   const seen = ctx.ui.panels.radioSeen;
   const fresh = shown.filter(
@@ -101,9 +126,7 @@ function LogList({
         events={shown.filter((e) => !fresh.includes(e))}
         title="Früher"
       />
-      {!shown.length && (
-        <p className="radio-empty">Keine Meldungen in diesen Kategorien.</p>
-      )}
+      {!shown.length && <EmptyLog empty={empty} />}
     </div>
   );
 }
@@ -115,17 +138,23 @@ export function RadioLog({ ctx }: { ctx: AppCtx }) {
   const lastId = ctx.state.events.at(-1)?.id ?? -1;
   const { setRadioRead } = panels;
   useEffect(() => setRadioRead(lastId), [lastId, setRadioRead]);
-  const shown = ctx.state.events
+  const kept = loggedEvents(ctx.state);
+  const shown = kept
     .filter((e) => categories.includes(categoryOf(e)))
     .toReversed();
   return (
     <aside className="radio-log" aria-label="Funkprotokoll">
-      <LogHead onClose={() => panels.setLogOpen(false)} />
+      <LogHead
+        onClose={() => panels.setLogOpen(false)}
+        onClear={
+          kept.length ? () => ctx.command({ type: 'clearRadioLog' }) : undefined
+        }
+      />
       <CategoryToggles
         shown={categories}
         onChange={(next) => (setCategories(next), storeRadioCategories(next))}
       />
-      <LogList ctx={ctx} shown={shown} readAt={readAt} />
+      <LogList ctx={ctx} shown={shown} readAt={readAt} empty={!kept.length} />
     </aside>
   );
 }

@@ -41,6 +41,7 @@ import {
   releaseRoute,
 } from './engine-route-commands';
 import {
+  clearRadioLog,
   requestLine,
   setInterlockingMode,
   setSignal,
@@ -197,10 +198,11 @@ function lineHandlers(): Pick<
 }
 function dayHandlers(): Pick<
   GlobalHandlers,
-  'pause' | 'endDay' | 'emergencyClearance' | 'speed'
+  'pause' | 'clearRadioLog' | 'endDay' | 'emergencyClearance' | 'speed'
 > {
   return {
     pause: togglePause,
+    clearRadioLog,
     endDay: endServiceDay,
     emergencyClearance,
     speed: setSimulationSpeed,

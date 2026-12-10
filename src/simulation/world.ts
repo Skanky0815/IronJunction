@@ -141,7 +141,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 83,
+    version: 84,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
@@ -160,6 +160,7 @@ export function createWorld(): GameState {
     reservations: [],
     consists: initialConsists(),
     events: [startupEvent()],
+    radioClearedAt: -1,
     nextId: 4,
   };
   seedEconomy(s);

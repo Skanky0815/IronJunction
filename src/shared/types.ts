@@ -370,7 +370,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 83;
+  version: 84;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -381,6 +381,7 @@ export type GameState = {
   consists: Consist[];
   reservations: RouteReservation[];
   events: DomainEvent[];
+  radioClearedAt: number;
   nextId: number;
 };
 export type { RadioCall, RadioRole, RadioTarget } from './radio-types';

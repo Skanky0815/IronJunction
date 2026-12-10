@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell } from './harness';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
+import { validateSave } from '../../src/persistence/save';
 
 beforeEach(() => {
   window.localStorage.removeItem('ironjunction.radioCategories');
@@ -80,6 +81,39 @@ describe('Funk', () => {
     expect(
       screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
     ).toBeTruthy();
+  });
+
+  it('leert nur das Funkprotokoll, auch über Speichern und Laden hinweg', () => {
+    const game = renderRadio();
+    game.send({
+      type: 'planShunting',
+      locomotiveId: 'lok-01',
+      steps: [{ kind: 'drive', edgeId: 'g4', distance: 200, label: 'Gleis 5' }],
+    });
+    game.send({ type: 'startShunting', locomotiveId: 'lok-01' });
+    game.run(1);
+    const ledger = structuredClone(game.latest.state.ledger);
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+    );
+    const log = () =>
+      screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    const clear = () =>
+      within(log()).getByRole('button', { name: 'Protokoll leeren' });
+    expect(log().textContent).toContain('Ziel: Gleis 5');
+    fireEvent.click(clear());
+    expect(log().textContent).not.toContain('Ziel: Gleis 5');
+    expect(log().textContent).toContain('Keine Meldungen.');
+    expect(clear().hasAttribute('disabled')).toBe(true);
+    expect(game.latest.state.ledger).toEqual(ledger);
+    const saved = validateSave(JSON.parse(JSON.stringify(game.latest.state)));
+    expect(saved.radioClearedAt).toBe(game.latest.state.radioClearedAt);
+    game.send({ type: 'pause' });
+    game.send({ type: 'pause' });
+    expect(log().textContent).toContain('Keine Meldungen.');
+    game.run(600);
+    expect(log().textContent).not.toContain('Keine Meldungen.');
+    expect(log().textContent).not.toContain('Ziel: Gleis 5');
   });
 
   it('blendet allgemeine Betriebsmeldungen zunächst aus und merkt sich die Auswahl', () => {

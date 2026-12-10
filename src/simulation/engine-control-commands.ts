@@ -14,6 +14,9 @@ import type { CommandOf } from './engine-command-types';
 export function togglePause(s: GameState) {
   s.paused = !s.paused;
 }
+export function clearRadioLog(s: GameState) {
+  s.radioClearedAt = s.nextId - 1;
+}
 export function setSimulationSpeed(s: GameState, command: CommandOf<'speed'>) {
   if (![1, 2, 4, 8].includes(command.speed))
     throw Error('Ungültige Geschwindigkeit.');

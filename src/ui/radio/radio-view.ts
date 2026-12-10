@@ -41,13 +41,16 @@ export function spokenText(e: DomainEvent, dialect: Dialect = 'standard') {
   return `„${voiced ?? e.message}“`;
 }
 
+export const loggedEvents = (state: GameState) =>
+  state.events.filter((e) => e.id > state.radioClearedAt);
+
 export function unreadRadio(
   state: GameState,
   readId: number | null,
   seen: number[] = [],
 ) {
   if (readId === null) return 0;
-  return state.events.filter(
+  return loggedEvents(state).filter(
     (e) => e.radio && e.id > readId && !seen.includes(e.id),
   ).length;
 }

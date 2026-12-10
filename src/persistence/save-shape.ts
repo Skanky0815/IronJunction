@@ -292,6 +292,9 @@ export function validateParameters({ s }: SaveContext) {
       s.trainNumbers.special,
     ].every((n) => Number.isInteger(n) && n >= 0) ||
     !s.events.length ||
+    !Number.isInteger(s.radioClearedAt) ||
+    s.radioClearedAt < -1 ||
+    s.radioClearedAt >= s.nextId ||
     s.events.some((e) => !validEvent(e, s.nextId))
   )
     throw Error('Ungültige Simulationsparameter.');

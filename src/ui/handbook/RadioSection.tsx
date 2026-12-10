@@ -123,7 +123,9 @@ export function RadioSection() {
           zusammen. Der Knopf <b>Funk</b> in der Kopfzeile zählt ungelesene
           Meldungen und öffnet das Protokoll. Dort schaltest du Kategorien ein
           und aus; allgemeine Betriebsmeldungen (<b>Betrieb</b>) sind zunächst
-          ausgeblendet, deine Auswahl bleibt erhalten.
+          ausgeblendet, deine Auswahl bleibt erhalten. <b>Protokoll leeren</b>{' '}
+          entfernt die bisherigen Meldungen dauerhaft aus dem Protokoll, auch im
+          Spielstand; neue Meldungen erscheinen wie gewohnt.
         </li>
       </ul>
     </Section>

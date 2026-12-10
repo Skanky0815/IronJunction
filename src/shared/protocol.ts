@@ -34,6 +34,7 @@ export type Command =
     }
   | { type: 'speed'; speed: number }
   | { type: 'pause' }
+  | { type: 'clearRadioLog' }
   | { type: 'endDay' }
   | { type: 'emergencyClearance' }
   | { type: 'grantDispatch'; consistId: string }
