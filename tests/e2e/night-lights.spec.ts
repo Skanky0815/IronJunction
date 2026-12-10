@@ -42,7 +42,7 @@ async function flatAndClose(page: Page, spot: Spot) {
     if (elevation !== '12') await page.keyboard.press('PageDown');
     expect(elevation).toBe('12');
   }).toPass({ intervals: [400], timeout: 30000 });
-  for (let i = 0; i < 30; i++) await page.keyboard.press('+');
+  for (let i = 0; i < 30; i++) await page.keyboard.press('i');
   await steadyCamera(page);
   await reveal(page, spot.x, spot.y);
   await steadyCamera(page);

@@ -1,3 +1,4 @@
+import { JumpBar } from '../jump/JumpBar';
 import {
   ChevronsDown,
   ChevronsUp,
@@ -162,6 +163,7 @@ export function MapOverlays({ ctx }: { ctx: AppCtx }) {
       <MapLegend />
       <ZoomControls ctx={ctx} />
       <MapInstruction ctx={ctx} />
+      <JumpBar ctx={ctx} />
       <div className="scale">
         <span />
         {ctx.ui.panels.mapScale} m

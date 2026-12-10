@@ -25,7 +25,7 @@ test('keyboard moves the camera, pauses and changes the speed', async ({
     .poll(async () => Number(await map.getAttribute('data-camera-x')))
     .toBeLessThan(x);
   const scale = Number(await map.getAttribute('data-camera-scale'));
-  await page.keyboard.press('+');
+  await page.keyboard.press('i');
   await expect
     .poll(async () => Number(await map.getAttribute('data-camera-scale')))
     .toBeGreaterThan(scale);
@@ -42,11 +42,13 @@ test('keyboard moves the camera, pauses and changes the speed', async ({
   await expect(pause).toBeVisible();
   await page.keyboard.press(' ');
   await expect(resume).toBeVisible();
-  await page.keyboard.press('3');
+  await page.keyboard.press('+');
+  await page.keyboard.press('+');
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass(/active/);
+  await page.keyboard.press('-');
   await expect(
-    page.getByRole('button', { name: '4×', exact: true }),
-  ).toHaveAttribute('title', 'Tempo 4× (3)');
+    page.getByRole('button', { name: '2×', exact: true }),
+  ).toHaveClass(/active/);
 });

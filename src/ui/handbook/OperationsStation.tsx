@@ -72,8 +72,10 @@ export function MapSection() {
     <Section title="Karte und Kopfzeile">
       <ul>
         <li>
-          Karte ziehen, mit Mausrad oder +/− zoomen; das Fadenkreuz unten rechts
-          zeigt wieder die ganze Anlage.
+          Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts
+          zeigt wieder die ganze Anlage. Die Leiste unten springt zu Bahnhof,
+          Stellwerken, Blockstellen und Betrieben, auch mit den Ziffern 1 bis 9;
+          die Tasten belegst du unter Optionen → Tastatur um.
         </li>
         <CameraTurning />
         <li>
@@ -100,11 +102,12 @@ export function SaveSection() {
     <Section title="Zeit, Optionen und Spielstände">
       <ul>
         <li>
-          Pause und Tempo 1×–8× stehen oben rechts. Ein neues Spiel startet
-          pausiert. Solange pausiert ist, zeigt ein Hinweis auf der Karte, wie
-          es weitergeht. Wechselst du den Tab oder öffnest die Optionen, hält
-          das Spiel ebenfalls an und läuft erst nach ▶ weiter. Alle Abläufe
-          rechnen in Betriebszeit, in der Pause steht alles still.
+          Pause und Tempo 1×–8× stehen oben rechts; + und − schalten das Tempo
+          eine Stufe weiter. Ein neues Spiel startet pausiert. Solange pausiert
+          ist, zeigt ein Hinweis auf der Karte, wie es weitergeht. Wechselst du
+          den Tab oder öffnest die Optionen, hält das Spiel ebenfalls an und
+          läuft erst nach ▶ weiter. Alle Abläufe rechnen in Betriebszeit, in der
+          Pause steht alles still.
         </li>
         <li>
           Unter <b>Optionen</b> speicherst und lädst du den Spielstand im

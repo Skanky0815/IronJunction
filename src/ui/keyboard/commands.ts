@@ -17,6 +17,12 @@ export const tilt = (step: number) => (ctx: AppCtx) => {
   ctx.controls.current?.tilt(step);
   return !!ctx.controls.current;
 };
+const SPEEDS = [1, 2, 4, 8];
+export const speedStep = (step: number) => (ctx: AppCtx) => {
+  const index = SPEEDS.indexOf(ctx.state.speed) + step;
+  const next = SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, index))];
+  return next !== ctx.state.speed && trigger(`speed-${next}`);
+};
 export const fit = (ctx: AppCtx) => {
   ctx.controls.current?.fit();
   return !!ctx.controls.current;

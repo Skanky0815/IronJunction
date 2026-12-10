@@ -29,6 +29,8 @@ export function keysLabel(keys: string[]) {
   return keys.length ? keys.map(keyLabel).join(' / ') : '—';
 }
 
+export const BROWSER_KEYS = ['F5', 'F10', 'F11', 'F12'];
+
 export function bindableKey(key: string) {
   return ![
     'Tab',

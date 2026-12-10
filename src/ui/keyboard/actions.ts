@@ -12,7 +12,9 @@ import {
   trigger,
   reverse,
   couple,
+  speedStep,
 } from './commands';
+import { JUMP_ACTIONS } from '../jump/jump-actions';
 
 export type ShortcutContext =
   'global' | 'vehicle' | 'interlocking' | 'switch' | 'signal';
@@ -75,7 +77,7 @@ export const ACTIONS: ShortcutAction[] = [
     id: 'zoom-in',
     label: 'Hineinzoomen',
     context: 'global',
-    keys: ['+'],
+    keys: ['I'],
     repeat: true,
     run: zoom(1.25),
   },
@@ -83,7 +85,7 @@ export const ACTIONS: ShortcutAction[] = [
     id: 'zoom-out',
     label: 'Herauszoomen',
     context: 'global',
-    keys: ['-'],
+    keys: ['O'],
     repeat: true,
     run: zoom(0.8),
   },
@@ -146,31 +148,45 @@ export const ACTIONS: ShortcutAction[] = [
     run: ui('pause'),
   },
   {
+    id: 'speed-up',
+    label: 'Schneller',
+    context: 'global',
+    keys: ['+'],
+    run: speedStep(1),
+  },
+  {
+    id: 'speed-down',
+    label: 'Langsamer',
+    context: 'global',
+    keys: ['-'],
+    run: speedStep(-1),
+  },
+  {
     id: 'speed-1',
     label: 'Tempo 1×',
     context: 'global',
-    keys: ['1'],
+    keys: [],
     run: ui('speed-1'),
   },
   {
     id: 'speed-2',
     label: 'Tempo 2×',
     context: 'global',
-    keys: ['2'],
+    keys: [],
     run: ui('speed-2'),
   },
   {
     id: 'speed-4',
     label: 'Tempo 4×',
     context: 'global',
-    keys: ['3'],
+    keys: [],
     run: ui('speed-4'),
   },
   {
     id: 'speed-8',
     label: 'Tempo 8×',
     context: 'global',
-    keys: ['4'],
+    keys: [],
     run: ui('speed-8'),
   },
   {
@@ -272,4 +288,5 @@ export const ACTIONS: ShortcutAction[] = [
     keys: ['F'],
     run: ui('signal-focus'),
   },
+  ...JUMP_ACTIONS,
 ];

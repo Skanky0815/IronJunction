@@ -28,7 +28,7 @@ async function tiltToLimit(page: Page) {
 }
 
 async function zoomToLimit(page: Page) {
-  for (let i = 0; i < 30; i++) await page.keyboard.press('+');
+  for (let i = 0; i < 30; i++) await page.keyboard.press('i');
   await expect
     .poll(() => attribute(page, 'data-camera-scale'))
     .toBeGreaterThan(32);

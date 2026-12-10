@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { ShortcutAction } from './actions';
 import { bindKey, conflictingActions, setCapturing } from './bindings';
-import { bindableKey, keyLabel, normalizeKey } from './keys';
+import { BROWSER_KEYS, bindableKey, keyLabel, normalizeKey } from './keys';
 
 export type CaptureResult = { message: string };
 
@@ -14,6 +14,8 @@ function capture(
   event.stopPropagation();
   const key = normalizeKey(event);
   if (key === 'Escape') return done(null);
+  if (BROWSER_KEYS.includes(key))
+    return done({ message: `${keyLabel(key)} ist vom Browser belegt.` });
   if (!bindableKey(key))
     return done({
       message: `${keyLabel(key)} ist für die Fokusbedienung reserviert.`,
