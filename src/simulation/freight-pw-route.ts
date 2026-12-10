@@ -177,3 +177,12 @@ export function followSetBypass(s: GameState, c: Consist, edgeId: string) {
   f.pwTurnTracks = proposed.pwTurnTracks;
   return true;
 }
+
+export function rechooseBypass(s: GameState, c: Consist) {
+  const f = s.freight!;
+  const turn = f.pwTurnTracks;
+  if (!turn || stationTrackFree(s, c, turn.bypass)) return false;
+  return turnCandidates(s, c).some(
+    (t) => t.edgeId !== turn.holding && followSetBypass(s, c, t.edgeId),
+  );
+}

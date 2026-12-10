@@ -126,13 +126,7 @@ export function TransferSection() {
           Wagen setzen verfügbare Ware voraus. Ohne Bedarf, Kauf oder
           abholbereiten Zug bleibt sie in Lindenau.
         </li>
-        <li>
-          Automatisch wählt sie ein freies geeignetes Bahnhofsgleis; manuell
-          folgt sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem
-          Abstellen umfährt sie ihren Pw über zwei freie Bahnhofsgleise. Gleise
-          und Bahnhofsköpfe freihalten; hinter Ra 10 ist eine Rangierfreigabe
-          nötig. Danach zieht sie den Pw nach Lindenau.
-        </li>
+        <TransferStationItem />
         <li>
           Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
           Wagen allein auf einem Bahnhofsgleis ab (mindestens 90 m von den
@@ -144,6 +138,21 @@ export function TransferSection() {
       <TransferBrakeText />
       <OwnTransferText />
     </Section>
+  );
+}
+
+function TransferStationItem() {
+  return (
+    <li>
+      Automatisch wählt sie ein freies geeignetes Bahnhofsgleis; manuell folgt
+      sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem Abstellen umfährt
+      sie ihren Pw über zwei freie Bahnhofsgleise. Wird das vorgesehene
+      Umfahrgleis belegt, nimmt sie automatisch ein anderes passendes Gleis;
+      manuell folgt sie deiner Rangierfahrstraße auf ein geeignetes Gleis.
+      Rangierfahrten der Automatik weichen bei belegtem Weg ebenso auf einen
+      anderen freien Weg zum selben Ziel aus. Hinter Ra 10 ist eine
+      Rangierfreigabe nötig. Danach zieht sie den Pw nach Lindenau.
+    </li>
   );
 }
 

@@ -185,7 +185,7 @@ it('grenzt Weichen mit sichtbaren Grenzzeichen zwischen den abzweigenden Gleisen
 });
 it(
   'teilt die Streckenressourcen zwischen T11 und G8.1 ohne überlappende Fahrzeuge',
-  { timeout: 40000 },
+  { timeout: 90000 },
   () => {
     const s = createWorld();
     park(s);

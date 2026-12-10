@@ -1,7 +1,12 @@
 import { pwArrivalStop } from './freight-pw-arrival';
-import { followSetBypass, pwTurnStop, pwHeadSignal } from './freight-pw-route';
+import {
+  followSetBypass,
+  pwTurnStop,
+  pwHeadSignal,
+  rechooseBypass,
+} from './freight-pw-route';
 import { automaticDispatch } from './dispatcher';
-import { stationApproach } from './station-arrival';
+import { stationApproach, stationTrackFree } from './station-arrival';
 import type { Consist, GameState } from '../shared/types';
 import { FREIGHT_BAGGAGE } from './freight-fleet';
 import { trafficQuiet } from './traffic';
@@ -97,10 +102,14 @@ function clearHead(
   dispatch(s, c, stop.edgeId, stop.distance, 'shunt');
 }
 
-function followSetRoute(s: GameState, c: Consist) {
-  if (automaticDispatch(s) || c.target !== null) return;
+function chosenBypass(s: GameState, c: Consist) {
+  if (automaticDispatch(s)) return rechooseBypass(s, c);
   const set = stationApproach(s, c);
-  if (!set || !followSetBypass(s, c, set.edgeId)) return;
+  return !!set && followSetBypass(s, c, set.edgeId);
+}
+
+function followSetRoute(s: GameState, c: Consist) {
+  if (c.target !== null || !chosenBypass(s, c)) return;
   delete c.journey;
   delete c.plan;
   delete c.signalWait;
@@ -108,6 +117,13 @@ function followSetRoute(s: GameState, c: Consist) {
 
 function bypass(s: GameState, c: Consist, dispatch: FreightDispatch) {
   followSetRoute(s, c);
+  const turn = s.freight!.pwTurnTracks!;
+  if (
+    automaticDispatch(s) &&
+    c.target === null &&
+    !stationTrackFree(s, c, turn.bypass)
+  )
+    return freightWaiting(s, 'Kein freies Umfahrgleis zum anderen Pw-Ende.');
   const stop = pwTurnStop(s.network, s.freight!, 'bypass');
   if (at(s, c, stop)) return freightPhase(s, 'pwClearingEast');
   dispatch(s, c, stop.edgeId, stop.distance, 'shunt');

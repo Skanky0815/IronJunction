@@ -3,6 +3,7 @@ import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
 import { flankNeeds } from './flank-protection';
+import { chooseRoute, pointsOf } from './route-choice';
 
 export const handSwitchError = (id: string) =>
   `${id}: Handweiche vor Ort passend stellen.`;
@@ -38,14 +39,9 @@ export function requiredPoints(
 }
 function addFlankPoints(
   s: GameState,
-  c: Consist,
-  edgeId: string,
-  distance: number,
+  route: { legs: Leg[] },
   points: Map<string, string>,
 ) {
-  const front = locate(s.network, c.path, c.head);
-  const route = routeTo(s.network, front, edgeId, distance, true);
-  if (!route) return;
   for (const need of flankNeeds(s.network, route.legs))
     for (const { switchId, branch } of need.switches)
       if (!points.has(switchId)) points.set(switchId, branch);
@@ -56,8 +52,18 @@ export function preparePoints(
   edgeId: string,
   distance: number,
 ) {
-  const points = requiredPoints(s, c, edgeId, distance);
-  addFlankPoints(s, c, edgeId, distance, points);
+  const route = chooseRoute(
+    s,
+    c,
+    { edgeId, distance },
+    (id) => switchLockReason(s, id),
+    pointAt,
+  );
+  if (!route)
+    throw Error('Kein gerichteter Fahrweg zum Ziel. Fahrtrichtung prüfen.');
+  const points = pointsOf(s, route.legs, pointAt);
+  if (!points) throw Error('Fahrweg benötigt widersprüchliche Weichenlagen.');
+  addFlankPoints(s, route, points);
   for (const [id, branch] of points) {
     const sw = s.network.switches.find((sw) => sw.id === id)!;
     if (sw.hand && sw.active !== branch) throw Error(handSwitchError(id));

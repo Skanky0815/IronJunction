@@ -1,0 +1,90 @@
+import type { Consist, GameState, Leg } from '../shared/types';
+import { locate, occupancy } from './track';
+import { routeOptions, type RouteOption } from './route-options';
+import { makeReservation } from './signalling-reservation';
+import { reservationConflict } from './signalling-conflicts';
+
+export type PointAt = (
+  s: GameState,
+  a: Leg,
+  b: Leg,
+) => { id: string; branch: string } | null;
+
+export function pointsOf(s: GameState, legs: Leg[], pointAt: PointAt) {
+  const points = new Map<string, string>();
+  for (let i = 1; i < legs.length; i++) {
+    const point = pointAt(s, legs[i - 1], legs[i]);
+    if (!point) continue;
+    if (points.has(point.id) && points.get(point.id) !== point.branch)
+      return null;
+    points.set(point.id, point.branch);
+  }
+  return points;
+}
+
+function occupiedOnWay(s: GameState, c: Consist, route: RouteOption) {
+  const end = c.movementMode === 'shunt' ? -1 : undefined;
+  const way = route.legs.slice(1, end).map((l) => l.edgeId);
+  return occupancy(s).some(
+    (o) => o.consistId !== c.id && way.includes(o.edgeId),
+  );
+}
+
+function withPoints<T>(
+  s: GameState,
+  points: Map<string, string>,
+  check: () => T,
+) {
+  const before = s.network.switches.map((sw) => sw.active);
+  for (const [id, branch] of points)
+    s.network.switches.find((sw) => sw.id === id)!.active = branch;
+  try {
+    return check();
+  } finally {
+    s.network.switches.forEach((sw, i) => (sw.active = before[i]));
+  }
+}
+
+function admissible(
+  s: GameState,
+  c: Consist,
+  route: RouteOption,
+  lockReason: (id: string) => string | null,
+  pointAt: PointAt,
+) {
+  const points = pointsOf(s, route.legs, pointAt);
+  if (!points) return false;
+  for (const [id, branch] of points) {
+    const sw = s.network.switches.find((x) => x.id === id)!;
+    if (sw.active !== branch && (sw.hand || lockReason(id))) return false;
+  }
+  if (occupiedOnWay(s, c, route)) return false;
+  const front = locate(s.network, c.path, c.head);
+  const proposed = {
+    ...c,
+    path: [...c.path.slice(0, front.index), ...route.legs],
+    target: c.head + route.distance,
+  };
+  return withPoints(
+    s,
+    points,
+    () => !reservationConflict(s, makeReservation(s, proposed), true),
+  );
+}
+
+export function chooseRoute(
+  s: GameState,
+  c: Consist,
+  goal: { edgeId: string; distance: number },
+  lockReason: (id: string) => string | null,
+  pointAt: PointAt,
+) {
+  const front = locate(s.network, c.path, c.head);
+  const options = routeOptions(s.network, front, goal.edgeId, goal.distance);
+  if (c.movementMode === 'train') return options[0] ?? null;
+  return (
+    options.find((r) => admissible(s, c, r, lockReason, pointAt)) ??
+    options[0] ??
+    null
+  );
+}
