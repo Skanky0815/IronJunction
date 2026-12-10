@@ -101,7 +101,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
     return camera.follow.set(null);
   if (props.mode !== 'select') return clickPick(ctx, p, scale);
   if (hasQuarry(ctx.network) && clickQuarry(ctx, p)) return;
-  if (clickCoupler(ctx, p, scale)) return;
+  if (clickCoupler(ctx, p, view)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);
   if (clickService(ctx, p, scale)) return;

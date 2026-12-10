@@ -11,6 +11,7 @@ export function viewAids(ctx: AppCtx) {
     v.showJourneyTargets,
     v.showLoadingZones,
     v.showTrackAreas,
+    v.showCouplers,
     ctx.ui.panels.debug,
   ];
 }
@@ -25,5 +26,6 @@ export function setViewAids(ctx: AppCtx, enabled: boolean) {
   v.setShowJourneyTargets(enabled);
   v.setShowLoadingZones(enabled);
   v.setShowTrackAreas(enabled);
+  v.setShowCouplers(enabled);
   ctx.ui.panels.setDebug(enabled);
 }

@@ -22,15 +22,23 @@ async function couplers(page: Page) {
   );
 }
 
+const BADGES: Record<string, [string, string]> = {
+  couple: ['couple', 'Wagen ankuppeln'],
+  split: ['detach', 'Hier trennen'],
+};
+
 async function clickCoupler(page: Page, key: string) {
   const map = page.getByTestId('world-map');
-
+  const kind = key.split(':')[0];
   const p = (await couplers(page))[key];
   await page.mouse.move(...(await mapXY(page, p.x, p.y)));
   await expect(map).toHaveAttribute(
     'data-hovered-coupler',
-    new RegExp(`^${key.split(':')[0]}`),
+    new RegExp(`^${kind}`),
   );
+  const [action, text] = BADGES[kind];
+  await expect(map).toHaveAttribute('data-pointer-action', action);
+  await expect(page.getByTestId('pointer-action')).toHaveText(text);
   await page.mouse.click(...(await mapXY(page, p.x, p.y)));
 }
 

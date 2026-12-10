@@ -6,7 +6,8 @@ import { drawHook, drawRestHook, orientedBar } from './screw-coupling-parts';
 export type CouplingPose = 'hang' | 'raised';
 
 export const COUPLING_PIVOT_INSET = 0.37;
-const PIN_Z = 1.035;
+export const COUPLING_PIN_Z = 1.035;
+const PIN_Z = COUPLING_PIN_Z;
 const STRAP = 0.16;
 const SPINDLE = 0.26;
 const SHACKLE = 0.2;

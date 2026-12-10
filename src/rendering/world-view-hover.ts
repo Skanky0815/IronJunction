@@ -2,7 +2,7 @@ import { eventToWorld } from './camera-transform';
 import { hoverQuarry } from './world-view-quarry-pointer';
 import type { Camera } from './world-view-camera';
 import type { PointerAction, WorldContext } from './world-view-types';
-import { hoverCoupler } from './world-view-couplers';
+import { hoverCoupler, hoveredCouplerAction } from './world-view-couplers';
 import { hoverHandSwitch } from './world-view-hand-switch-pointer';
 import { hoverWaterCrane } from './world-view-crane-pointer';
 import { hoverCoaling } from './world-view-coal-pointer';
@@ -30,7 +30,7 @@ export function hoverPointer(
   const { state, mode } = ctx.props.current;
   if (mode === 'route' && hoverHandSwitch(ctx, camera, event)) return;
   if (mode === 'select' && hoverObject(ctx, camera, event))
-    return showAction(ctx, serviceAction(ctx, p, scale), event);
+    return showAction(ctx, objectAction(ctx, p, camera), event);
   if (mode !== 'select') {
     const action = targetAction(ctx, p, scale);
     ctx.app.canvas.style.cursor = action ? 'pointer' : 'crosshair';
@@ -53,6 +53,13 @@ const SERVICE: Record<string, PointerAction> = {
   waterCrane: { kind: 'water', title: 'Wasser nehmen' },
   coaling: { kind: 'coal', title: 'Bekohlen' },
 };
+
+function objectAction(ctx: WorldContext, p: Point, camera: Camera) {
+  return (
+    hoveredCouplerAction(ctx, p, camera.view) ??
+    serviceAction(ctx, p, camera.view.scale)
+  );
+}
 
 function serviceAction(ctx: WorldContext, p: Point, scale: number) {
   const { state, selection } = ctx.props.current;

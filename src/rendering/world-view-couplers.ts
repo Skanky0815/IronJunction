@@ -1,4 +1,6 @@
-import { eventToWorld } from './camera-transform';
+import { eventToWorld, liftedGround } from './camera-transform';
+import { RAIL_LEVEL } from './track-style';
+import { COUPLING_PIN_Z } from './screw-coupling-model';
 import { Graphics } from 'pixi.js';
 import type { Consist, GameState, Point, Selection } from '../shared/types';
 import { cargoBusy } from '../simulation/cargo';
@@ -6,7 +8,11 @@ import { automaticConsist } from '../simulation/freight';
 import { couplerPoints } from '../simulation/couplers';
 import type { CouplerPoint } from '../simulation/couplers';
 import type { Camera } from './world-view-camera';
-import type { CameraView, WorldContext } from './world-view-types';
+import type {
+  CameraView,
+  PointerAction,
+  WorldContext,
+} from './world-view-types';
 
 export const COUPLER_MIN_SCALE = 2.5;
 const COLORS = { split: 0xb7472a, couple: 0x2f6b3f };
@@ -30,15 +36,28 @@ export function selectedCouplers(s: GameState, selection: Selection) {
   return couplerPoints(s).filter((p) => p.consistIds.includes(c.id));
 }
 
+const COUPLER_Z = RAIL_LEVEL + COUPLING_PIN_Z;
+
+export function liftedCouplers(
+  points: CouplerPoint[],
+  view: CameraView,
+): CouplerPoint[] {
+  return points.map((p) => ({
+    ...p,
+    ...liftedGround(view, { x: p.x, y: p.y, z: COUPLER_Z }),
+  }));
+}
+
 function hitRadius(scale: number) {
   return Math.max(0.6, 9 / scale);
 }
 
-export function couplerAt(ctx: WorldContext, p: Point, scale: number) {
+export function couplerAt(ctx: WorldContext, p: Point, view: CameraView) {
+  const { scale } = view;
   if (scale < COUPLER_MIN_SCALE) return null;
   const { state, selection } = ctx.props.current;
   return (
-    selectedCouplers(state, selection)
+    liftedCouplers(selectedCouplers(state, selection), view)
       .map((c) => ({ c, d: Math.hypot(c.x - p.x, c.y - p.y) }))
       .filter((x) => x.d < hitRadius(scale))
       .sort((a, b) => a.d - b.d)[0]?.c ?? null
@@ -74,15 +93,17 @@ export function createCouplers(ctx: WorldContext) {
   world.addChildAt(g, world.getChildIndex(dynamic) + 1);
   let last = '';
   return (s: GameState, view: CameraView) => {
-    const shown = view.scale >= COUPLER_MIN_SCALE;
-    const points = shown
-      ? selectedCouplers(s, ctx.props.current.selection)
-      : [];
+    const { selection, showCouplers } = ctx.props.current;
+    const points =
+      view.scale >= COUPLER_MIN_SCALE
+        ? liftedCouplers(selectedCouplers(s, selection), view)
+        : [];
     const hovered = ctx.element.dataset.hoveredCoupler ?? '';
-    const key = `${view.scale}|${hovered}|${points.map((p) => `${p.key}@${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(' ')}`;
+    const visible = showCouplers !== false;
+    const key = `${view.scale}|${visible}|${hovered}|${points.map((p) => `${p.key}@${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(' ')}`;
     if (key === last) return false;
     last = key;
-    paint(g, points, hovered, view.scale);
+    paint(g, visible ? points : [], hovered, view.scale);
     publish(ctx.element, points);
     return true;
   };
@@ -93,18 +114,39 @@ export function hoverCoupler(
   camera: Camera,
   e: PointerEvent,
 ) {
-  const { scale } = camera.view;
   const p = eventToWorld(camera.view, ctx.element, e);
-  const hit = couplerAt(ctx, p, scale);
+  const hit = couplerAt(ctx, p, camera.view);
   ctx.element.dataset.hoveredCoupler = hit?.key ?? '';
   if (!hit) return false;
-  ctx.app.canvas.title = hit.kind === 'split' ? 'Hier trennen' : 'Hier kuppeln';
+  if (!couplerAction(ctx.props.current.state, hit))
+    ctx.app.canvas.title = 'Kuppeln gerade nicht möglich';
   ctx.app.canvas.style.cursor = 'pointer';
   return true;
 }
 
-export function clickCoupler(ctx: WorldContext, p: Point, scale: number) {
-  const hit = couplerAt(ctx, p, scale);
+export function couplerAction(
+  s: GameState,
+  point: CouplerPoint,
+): PointerAction | null {
+  if (point.kind === 'split') return { kind: 'detach', title: 'Hier trennen' };
+  const ready = point.consistIds.every((id) => {
+    const c = s.consists.find((x) => x.id === id);
+    return !!c && handleable(s, c);
+  });
+  return ready ? { kind: 'couple', title: 'Wagen ankuppeln' } : null;
+}
+
+export function hoveredCouplerAction(
+  ctx: WorldContext,
+  p: Point,
+  view: CameraView,
+) {
+  const hit = couplerAt(ctx, p, view);
+  return hit && couplerAction(ctx.props.current.state, hit);
+}
+
+export function clickCoupler(ctx: WorldContext, p: Point, view: CameraView) {
+  const hit = couplerAt(ctx, p, view);
   if (!hit) return false;
   ctx.props.current.onCommand(hit.command);
   return true;

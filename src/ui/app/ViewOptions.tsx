@@ -54,9 +54,23 @@ function MapToggles({ ctx }: { ctx: AppCtx }) {
         checked={v.showTrackNames}
         onToggle={() => v.setShowTrackNames(!v.showTrackNames)}
       />
+      <CouplerToggle ctx={ctx} />
       <MarkerToggles ctx={ctx} />
       <DebugToggle ctx={ctx} />
     </>
+  );
+}
+
+function CouplerToggle({ ctx }: { ctx: AppCtx }) {
+  const v = ctx.ui.view;
+  return (
+    <ViewToggle
+      label="Kuppelstellen hervorheben"
+      text="Kuppelstellen der ausgewählten Lok"
+      checked={v.showCouplers}
+      title="Grün: hier ankuppeln. Rot: hier trennen. Auch ausgeblendet bleiben die Kupplungen beim Überfahren klickbar."
+      onToggle={() => v.setShowCouplers(!v.showCouplers)}
+    />
   );
 }
 

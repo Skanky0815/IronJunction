@@ -60,6 +60,7 @@ function MapView({ ctx }: { ctx: AppCtx }) {
       showJourneyTargets={view.showJourneyTargets}
       showLoadingZones={view.showLoadingZones}
       showTrackAreas={view.showTrackAreas}
+      showCouplers={view.showCouplers}
       showNumbers={view.showNumbers}
       {...graphics(view)}
       mode={nav.mode}

@@ -37,6 +37,7 @@ export type WorldViewProps = {
   showJourneyTargets: boolean;
   showLoadingZones: boolean;
   showTrackAreas: boolean;
+  showCouplers?: boolean;
   showNumbers: boolean;
   shadows?: boolean;
   trees?: TreeDetail;

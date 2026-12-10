@@ -63,6 +63,11 @@ function useSteam() {
   };
 }
 
+function useCouplerMarks() {
+  const [showCouplers, setShowCouplers] = useState(true);
+  return { showCouplers, setShowCouplers };
+}
+
 function useViewOptions() {
   const [showRoutes, setShowRoutes] = useState(true),
     [showSignals, setShowSignals] = useState(true),
@@ -220,6 +225,7 @@ function useDialogs() {
 export function useAppUi() {
   const view = {
       ...useViewOptions(),
+      ...useCouplerMarks(),
       ...useVoiceOption(),
       ...useShadows(),
       ...useSteam(),
