@@ -108,11 +108,11 @@ function OwnTransferReturn() {
     <p>
       Leere Wagen werden dort mit wartender Ware beladen, und der Nachbar stellt
       die regulären Übergabewagen für offene Transporte bereit, die sonst die
-      fremde Übergabe bringen würde. Unter{' '}
-      <b>Fahrplan → Übergabe → Eigene Übergaben</b> öffnest du den konkreten
-      Zug, wählst die Wagen für die Rückfahrt und meldest sie an; übrige eigene
-      Wagen bleiben stehen, nicht gewählte Übergabewagen gehen mit ihrer Ware an
-      den Nachbarn zurück. Kommt neuer Bedarf hinzu, solange die Lok dort steht,
+      fremde Übergabe bringen würde. Unter <b>Betriebe</b> im Reiter des
+      Nachbarbahnhofs öffnest du in der Kachel „Übergabe“ den konkreten Zug,
+      wählst die Wagen für die Rückfahrt und meldest sie an; übrige eigene Wagen
+      bleiben stehen, nicht gewählte Übergabewagen gehen mit ihrer Ware an den
+      Nachbarn zurück. Kommt neuer Bedarf hinzu, solange die Lok dort steht,
       holst du mit <b>Wagen für offene Transporte bereitstellen</b> weitere
       Wagen.
     </p>
@@ -146,17 +146,20 @@ export function TransferSection() {
     <Section title="Übergabe aus Lindenau">
       <ol>
         <li>
-          <b>Fahrplan → Übergabe</b> anfordern. Die Übergabelok bringt nur für
-          offene Aufträge benötigte Wagen sowie gekaufte Fahrzeuge. Beladene
-          Wagen setzen verfügbare Ware voraus. Ohne Bedarf, Kauf oder
-          abholbereiten Zug bleibt sie in Lindenau.
+          Unter <b>Betriebe → Lindenau</b> in der Kachel „Übergabe“ anfordern;
+          Lindenau schickt jedes Mal eine G 8.1 oder eine G 3. Eine neue
+          Übergabe gibt es erst, wenn die letzte zurück ist. Die Übergabelok
+          bringt nur für offene Aufträge benötigte Wagen sowie gekaufte
+          Fahrzeuge. Beladene Wagen setzen verfügbare Ware voraus. Ohne Bedarf,
+          Kauf oder abholbereiten Zug bleibt sie in Lindenau.
         </li>
         <TransferStationItem />
         <li>
           Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
           Wagen allein auf einem Bahnhofsgleis ab (mindestens 90 m von den
           Gleisenden, höchstens 200 m mit Lok und Pw), kuppelst die Rangierlok
-          ab und meldest ihn auf der Übergabeseite <b>zur Abholung</b>.
+          ab und meldest ihn im Inspektor eines seiner Wagen <b>zur Abholung</b>
+          , solange die Übergabelok im Bahnhof wartet.
         </li>
         <TransferPickupItem />
       </ol>

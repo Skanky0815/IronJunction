@@ -47,7 +47,12 @@ export type Command =
     }
   | { type: 'cargo'; consistId: string }
   | { type: 'cancelTransport'; transportId: string }
-  | { type: 'requestFreight'; locomotiveModel?: string; stationId?: string }
+  | {
+      type: 'requestFreight';
+      locomotiveModel?: string;
+      stationId?: string;
+      drawLocomotive?: boolean;
+    }
   | { type: 'assignLocomotive'; service: ServiceId; model: string }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'stampTrain'; service: ServiceId; number: number }

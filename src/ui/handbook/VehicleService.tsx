@@ -105,8 +105,8 @@ export function CargoSection() {
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand
-        zu beiden Gleisenden) und unter „Fahrplan“ mit „Abholung melden“ an die
-        G 8.1 übergeben.
+        zu beiden Gleisenden) und im Wageninspektor mit „Zur Abholung melden“ an
+        die wartende Übergabelok übergeben.
       </p>
     </Section>
   );

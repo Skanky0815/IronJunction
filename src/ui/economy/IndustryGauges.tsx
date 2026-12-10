@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { GameState, IndustryId } from '../../shared/types';
 import { productionLabels } from '../../simulation/economy-production';
 import {
@@ -7,45 +9,93 @@ import {
 } from '../../simulation/economy-state';
 import {
   industry,
+  hoursLabel,
   type Hours,
   type RecipeConfig,
   type StoreConfig,
 } from '../../simulation/industries';
 import { dayHour, tonnes } from './economy-view';
+import { BarHint } from './IndustryDialogParts';
 
 type Props = { state: GameState; id: IndustryId };
 
 const pct = (value: number, total: number) =>
   `${Math.max(0, Math.min(100, (value / total) * 100))}%`;
 
-function GaugeBar({ state, id, x }: Props & { x: StoreConfig }) {
-  const amount = industryState(state, id).stores.find(
-    (y) => y.commodity === x.commodity,
-  )!.amount;
-  const extra =
-    x.role === 'input'
-      ? inboundTo(state, id, x.commodity)
-      : reservedAt(state, id, x.commodity);
+type Segment = { cls: string; style: CSSProperties; tip: string };
+
+function segments(state: GameState, id: IndustryId, x: StoreConfig) {
+  const amount = stockOf(state, id, x),
+    input = x.role === 'input';
+  const extra = input
+    ? inboundTo(state, id, x.commodity)
+    : reservedAt(state, id, x.commodity);
+  const list: Segment[] = [
+    {
+      cls: 'gauge-fill',
+      style: { width: pct(input ? amount : amount - extra, x.capacity) },
+      tip: input
+        ? `Im Lager: ${tonnes(amount)}`
+        : `Frei verfügbar: ${tonnes(amount - extra)}`,
+    },
+  ];
+  if (extra > 0)
+    list.push({
+      cls: `gauge-extra gauge-${x.role}`,
+      style: input
+        ? { left: pct(amount, x.capacity), width: pct(extra, x.capacity) }
+        : {
+            left: pct(amount - extra, x.capacity),
+            width: pct(extra, x.capacity),
+          },
+      tip: input
+        ? `Unterwegs: ${tonnes(extra)}, noch nicht im Lager`
+        : `Für Transporte reserviert: ${tonnes(extra)}`,
+    });
+  return [...list, ...markSegment(x)];
+}
+
+function markSegment(x: StoreConfig): Segment[] {
   const mark = x.role === 'input' ? x.minimum : x.target;
+  if (mark <= 0) return [];
+  const tip =
+    x.role === 'input'
+      ? `Mindestbestand ${tonnes(mark)}: darunter fehlt Nachschub`
+      : `Ab ${tonnes(mark)} steht Ware zur Abholung`;
+  return [{ cls: 'gauge-mark', style: { left: pct(mark, x.capacity) }, tip }];
+}
+
+function GaugeBar({ state, id, x }: Props & { x: StoreConfig }) {
+  const [tip, setTip] = useState<string | null>(null);
   return (
-    <div className="gauge-bar" aria-hidden="true">
-      <span className="gauge-fill" style={{ width: pct(amount, x.capacity) }} />
-      <span
-        className={`gauge-extra gauge-${x.role}`}
-        style={
-          x.role === 'input'
-            ? { left: pct(amount, x.capacity), width: pct(extra, x.capacity) }
-            : {
-                left: pct(amount - extra, x.capacity),
-                width: pct(extra, x.capacity),
-              }
-        }
-      />
-      {mark > 0 && (
-        <span className="gauge-mark" style={{ left: pct(mark, x.capacity) }} />
+    <div className="bar-hint" onMouseLeave={() => setTip(null)}>
+      <div className="gauge-bar">
+        {segments(state, id, x).map((seg) => (
+          <span
+            key={seg.cls}
+            className={seg.cls}
+            style={seg.style}
+            tabIndex={0}
+            aria-label={seg.tip}
+            onMouseEnter={() => setTip(seg.tip)}
+            onFocus={() => setTip(seg.tip)}
+            onBlur={() => setTip(null)}
+          />
+        ))}
+      </div>
+      {tip && (
+        <span role="tooltip" className="flow-tip shown">
+          {tip}
+        </span>
       )}
     </div>
   );
+}
+
+function stockOf(state: GameState, id: IndustryId, x: StoreConfig) {
+  return industryState(state, id).stores.find(
+    (y) => y.commodity === x.commodity,
+  )!.amount;
 }
 
 export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
@@ -91,11 +141,13 @@ export function RecipeCard({ state, id, i }: Props & { i: number }) {
       <small>
         {recipeFlow(r)} je {r.duration / 60} min
       </small>
-      <progress
-        max={r.duration}
-        value={run.elapsed}
-        aria-label={`Fortschritt ${r.name}`}
-      />
+      <BarHint part="process">
+        <progress
+          max={r.duration}
+          value={run.elapsed}
+          aria-label={`Fortschritt ${r.name}`}
+        />
+      </BarHint>
       <small>
         {Math.round((run.elapsed / r.duration) * 100)} % des laufenden
         Durchgangs
@@ -115,7 +167,10 @@ function TimelineRow({
 }) {
   return (
     <div className="timeline-row">
-      <span>{label}</span>
+      <span>
+        {label}
+        <small>{hoursLabel(hours)}</small>
+      </span>
       <div className="timeline-track">
         {hours.map(([from, to]) => (
           <span

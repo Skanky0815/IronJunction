@@ -50,9 +50,14 @@ function checkRequest(s: GameState) {
 
 function assignmentFor(s: GameState, assignment?: LocomotiveAssignment) {
   const v = s.freight && s.vehicles[s.freight.locomotiveId];
+  if (assignment) return assignment;
   return v
     ? { id: v.id, model: v.model, number: v.number }
-    : (assignment ?? serviceLines.freight.locomotive);
+    : serviceLines.freight.locomotive;
+}
+
+function retireLocomotive(s: GameState, previous: Freight, keep: string) {
+  if (previous.locomotiveId !== keep) delete s.vehicles[previous.locomotiveId];
 }
 
 function parkPrevious(s: GameState, f: Freight) {
@@ -233,6 +238,7 @@ export function requestFreight(
   const visit = (previous?.visit ?? 0) + 1;
   const plan = deliveryPlan(s, visit, assignmentFor(s, assignment), station.id);
   if (previous) parkPrevious(s, previous);
+  if (previous) retireLocomotive(s, previous, plan.locomotive.id);
   prepareService(s, plan.locomotive);
   assignWagons(s);
   const visiting = installWagons(s, visit, plan.wagons);

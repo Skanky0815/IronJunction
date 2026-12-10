@@ -104,11 +104,14 @@ function WagonAssignments() {
       Folgeauftrag. Beladene Ausgangswagen behalten ihren Auftrag bis zur
       Übergabe. Erledigte Lieferungen bleiben unter <b>Aufträge</b> und ihre
       Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt Lager,
-      Arbeitszeiten und Bedarfe. Auch auf der Karte zeigen Rundholz- und
-      Bretterstapel am Sägewerk, der Schotterhaufen am Schotterwerk, die Kisten
-      an der Güterrampe und der Kohlebansen im Bw den Lagerstand in Stufen von
-      leer bis voll. Ommk und Otmmk tragen bis zu 20 t Kohle oder Schotter; der
-      Otmmk besitzt immer ein Bremserhaus.
+      Tagesablauf und Transporte; ein Klick auf einen Betrieb in der Karte
+      öffnet ihn dort, das Fadenkreuz neben dem Namen zeigt ihn auf der Karte.
+      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken.
+      Auch auf der Karte zeigen Rundholz- und Bretterstapel am Sägewerk, der
+      Schotterhaufen am Schotterwerk, die Kisten an der Güterrampe und der
+      Kohlebansen im Bw den Lagerstand in Stufen von leer bis voll. Ommk und
+      Otmmk tragen bis zu 20 t Kohle oder Schotter; der Otmmk besitzt immer ein
+      Bremserhaus.
     </li>
   );
 }

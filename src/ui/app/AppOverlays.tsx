@@ -3,7 +3,7 @@ import type { AppCtx } from './derive';
 import { HandbookDialog } from './Handbook';
 import { ViewOptions } from './ViewOptions';
 import { VehicleCatalog } from '../catalog/VehicleCatalog';
-import { IndustryDialog } from '../economy/IndustryDialog';
+import { IndustryOverlay } from '../economy/IndustryOverlay';
 import { ServiceDialogs } from './ServiceDialogs';
 import { CashbookDialog } from '../ledger/CashbookDialog';
 import { TransfersDialog } from '../transfers/TransfersDialog';
@@ -12,7 +12,6 @@ import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
 import { EmergencyDialog } from './EmergencyDialog';
 import { useDayEndAutosave } from './useDayEndAutosave';
-import { dialectOf } from '../radio/voice-option';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -57,13 +56,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <TransfersDialog ctx={ctx} />
       <DayDialogs ctx={ctx} />
       {panels.industryDialog && (
-        <IndustryDialog
-          state={ctx.state}
-          id={panels.industryDialog}
-          dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
-          onClose={() => panels.setIndustryDialog(null)}
-          onChange={panels.setIndustryDialog}
-        />
+        <IndustryOverlay ctx={ctx} id={panels.industryDialog} />
       )}
       {panels.catalog && (
         <VehicleCatalog onClose={() => panels.setCatalog(false)} />

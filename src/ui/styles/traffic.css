@@ -48,39 +48,6 @@
   margin-left: auto;
   font-size: var(--fs-xs);
 }
-.freight-wagons {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 9px;
-  font-size: var(--fs-base);
-}
-.freight-wagons li {
-  display: grid;
-  gap: 3px;
-  border-bottom: 1px solid var(--border-1);
-  padding-bottom: 7px;
-}
-.freight-wagons span,
-.freight-candidate small {
-  color: var(--text-muted);
-}
-.freight-candidate {
-  margin: 12px 0;
-  padding: 12px;
-  background: var(--surface-3);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-md);
-  font-size: var(--fs-lg);
-}
-.freight-candidate p {
-  font-size: var(--fs-base);
-}
-.freight-candidate small {
-  display: block;
-  margin-top: 7px;
-  line-height: 1.6;
-}
 .cargo-details {
   margin: 16px 0;
   padding: 12px;

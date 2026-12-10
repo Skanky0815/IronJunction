@@ -55,14 +55,39 @@ describe('Aufträge und Betriebe', () => {
     nav('Betriebe');
     const dialog = screen.getByRole('dialog', { name: 'Betriebsübersicht' });
     for (const text of [
-      'VERARBEITER',
-      'Arbeitszeit 06:00–18:00',
+      'Arbeitszeit06:00–18:00',
       'Rundholz',
       'Produktion aktiv',
     ])
       expect(dialog.textContent).toContain(text);
+    expect(
+      within(dialog).getByRole('button', {
+        name: 'Karte auf Sägewerk richten',
+      }),
+    ).toBeTruthy();
+    expect(dialog.textContent).not.toContain('VERARBEITER');
+    const input = within(dialog).getAllByText('EINGANG')[0];
+    expect(input.closest('.flow-title')?.textContent).toContain(
+      'Lager der angelieferten Rohstoffe',
+    );
+    const extra = dialog.querySelector('.gauge-extra.gauge-input')!;
+    fireEvent.mouseEnter(extra);
+    expect(dialog.querySelector('.flow-tip.shown')!.textContent).toMatch(
+      /^Unterwegs: .* noch nicht im Lager$/,
+    );
+    fireEvent.mouseEnter(dialog.querySelector('.gauge-mark')!);
+    expect(dialog.querySelector('.flow-tip.shown')!.textContent).toMatch(
+      /^Mindestbestand/,
+    );
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Westhafen' }));
-    expect(dialog.textContent).toContain('NACHBARBAHNHOF');
+    expect(
+      within(dialog).queryByRole('button', { name: /^Karte auf/ }),
+    ).toBeNull();
+    expect(dialog.querySelector('.freight-request')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Lindenau' }));
+    expect(
+      within(dialog).getByRole('button', { name: 'Übergabe anfordern' }),
+    ).toBeTruthy();
     nav('Betriebe');
     expect(
       screen.queryByRole('dialog', { name: 'Betriebsübersicht' }),
@@ -87,11 +112,6 @@ describe('Aufträge und Betriebe', () => {
     expect(take.disabled).toBe(true);
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Durchgang' }));
     expect(dialog.textContent).toContain('nächste Fahrt 08:45 Uhr');
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Übergabe' }));
-    expect(
-      within(dialog).getByRole('button', {
-        name: 'Übergabezug G 8.1 anfordern',
-      }),
-    ).toBeTruthy();
+    expect(within(dialog).queryByRole('tab', { name: 'Übergabe' })).toBeNull();
   });
 });

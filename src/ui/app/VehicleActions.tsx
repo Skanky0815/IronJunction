@@ -1,5 +1,6 @@
 import { TransferButton } from '../transfers/TransferButton';
 import { ExpressGoodsButton } from './ExpressGoodsButton';
+import { PickupButton } from '../freight/FreightWagons';
 import { Square } from 'lucide-react';
 import type { VehicleProps } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
@@ -31,5 +32,7 @@ export function VehicleActions(props: VehicleProps) {
       <ExpressGoodsButton {...props} />
       <StopButton ctx={props.ctx} consist={props.consist} />
     </div>
-  ) : null;
+  ) : (
+    <PickupButton ctx={props.ctx} consist={props.consist} />
+  );
 }

@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
 
+function HeaderTour() {
+  return (
+    <li>
+      <b>Fahrplan</b> zeigt die Zugfahrten, unter <b>Betriebe → Lindenau</b>{' '}
+      forderst du die Übergabe an, <b>Aufträge</b> zeigt Ladearbeiten für Säge-
+      und Schotterwerk.
+    </li>
+  );
+}
+
 function StartList() {
   return (
     <ol>
@@ -19,10 +29,7 @@ function StartList() {
         Im Inspektor <b>Fahrziel setzen</b> und das Zielgleis auf der Karte
         anklicken. Die Lok fährt los, sobald Fahrweg und Signal frei sind.
       </li>
-      <li>
-        <b>Fahrplan</b> fordert Übergabe- und Personenzüge an, <b>Aufträge</b>{' '}
-        zeigt Ladearbeiten für Säge- und Schotterwerk.
-      </li>
+      <HeaderTour />
       <li>
         <b>Optionen</b> (rechts oben) speichert und lädt den Spielstand und
         enthält Ansicht und Tastenbelegung.

@@ -106,7 +106,7 @@ describe('Übergabe über die gewählte Lok', () => {
 });
 
 describe('Rückfahrt der konkreten Übergabe', () => {
-  it('öffnet den angekommenen Zug im Fahrplan und bietet seine Rückfahrt an', () => {
+  it('öffnet den angekommenen Zug in der Übergabekachel und bietet seine Rückfahrt an', () => {
     const state = lightEngine();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(state, {
@@ -121,10 +121,10 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     )
       tick(state);
     const game = renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Übergabe T 3 · 6101 öffnen' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Betriebe' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Westhafen' }));
+    const tile = document.querySelector('.freight-request') as HTMLElement;
+    fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
     expect(dialog.textContent).toContain('in Westhafen angekommen');
     const forecast = within(dialog).getByLabelText('Außenstrecke');

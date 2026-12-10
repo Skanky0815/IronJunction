@@ -4,6 +4,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
+import { freightLabels } from '../../src/simulation/freight';
 
 function button(name: string | RegExp) {
   return screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -11,6 +12,12 @@ function button(name: string | RegExp) {
 
 function click(name: string | RegExp) {
   fireEvent.click(button(name));
+}
+
+function openLindenau() {
+  click('Betriebe');
+  fireEvent.click(screen.getByRole('tab', { name: 'Lindenau' }));
+  return document.querySelector('.freight-request') as HTMLElement;
 }
 
 function openTimetable() {
@@ -68,23 +75,26 @@ describe('Lokdienst im Inspektor', () => {
 });
 
 describe('Fahrplan und Zugmeldebuch', () => {
-  it('requests the transfer train once', () => {
+  it('requests the transfer train once from the Lindenau tile', () => {
     const game = renderShell();
-    openTimetable();
-    click('Übergabezug G 8.1 anfordern');
+    const tile = openLindenau();
+    fireEvent.click(
+      within(tile).getByRole('button', { name: 'Übergabe anfordern' }),
+    );
     expect(Object.keys(game.latest.state.vehicles)).toHaveLength(
       9 + game.latest.state.freight!.incomingIds.length,
     );
     expect(
-      screen.queryByRole('button', { name: 'Übergabezug G 8.1 anfordern' }),
+      within(tile).queryByRole('button', { name: 'Übergabe anfordern' }),
     ).toBeNull();
+    expect(tile.textContent).toContain('Angefordert');
   });
 
   it('lists waiting trains and lets the dispatcher give precedence', () => {
     const game = renderShell();
     const log = openTimetable();
     expect(log.textContent).toContain('Keine Zugfahrten geplant.');
-    click('Übergabezug G 8.1 anfordern');
+    game.send({ type: 'requestFreight' });
     fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
     click('Personenzug T 11 einsetzen');
     act(() =>
@@ -160,11 +170,9 @@ describe('Fahrplan und Zugmeldebuch', () => {
 describe('Übergabe am Signal N', () => {
   it('shows the waiting transfer, its train number and enters after permission', () => {
     const game = renderShell(scenarios.g81WaitingAtSignalN());
-    openTimetable();
-    const panel = document.querySelector('.freight-panel')!;
-    expect(panel.textContent).toContain('Signal N');
-    expect(panel.querySelector('[role="status"]')?.textContent).toContain(
-      'Üb 44002 · ',
+    expect(openLindenau().textContent).toContain('Üb 44002 unterwegs');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Betriebsübersicht schließen' }),
     );
     const g81 = game.latest.state.freight!.locomotiveId;
     game.select({ kind: 'vehicle', id: g81 });
@@ -181,8 +189,7 @@ describe('Übergabe am Signal N', () => {
     game.select({ kind: 'signal', id: 'N' });
     click('Signal freigeben');
     game.run(2);
-    openTimetable();
-    expect(document.querySelector('.freight-panel')?.textContent).toContain(
+    expect(freightLabels[game.latest.state.freight!.phase]).toBe(
       'Übergabezug fährt ein',
     );
   });

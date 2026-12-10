@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
@@ -6,25 +7,18 @@ import type { Dialect } from '../../shared/voice-lines';
 import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
-import {
-  INDUSTRIES,
-  hoursLabel,
-  industry,
-  industryRoles,
-} from '../../simulation/industries';
+import { INDUSTRIES, industry } from '../../simulation/industries';
+import { FlowTitle, IndustryIcon, IndustryTitle } from './IndustryDialogParts';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
 import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
 import { waitingForGang } from '../../simulation/parked-cargo';
-import {
-  hoursState,
-  readyForPickup,
-  tonnes,
-  transportBlocker,
-} from './economy-view';
+import { readyForPickup, tonnes, transportBlocker } from './economy-view';
 
 type Props = { state: GameState; id: IndustryId };
 type DialogProps = Props & {
   dialect: Dialect;
+  serviceTile?: ReactNode;
+  onFocus?: () => void;
   onClose: () => void;
   onChange: (id: IndustryId) => void;
 };
@@ -53,10 +47,8 @@ function openTransports(state: GameState, id: IndustryId) {
   );
 }
 
-function Kpis({ state, id }: Props) {
+function Kpis({ state, id, extra }: Props & { extra?: ReactNode }) {
   const config = industry(id);
-  const work = hoursState(config.hours, state.time);
-  const load = hoursState(config.loading, state.time);
   return (
     <div className="kpi-row">
       <Tile
@@ -64,17 +56,8 @@ function Kpis({ state, id }: Props) {
         value={industryStatus(state, id)}
         note={config.recipes[0]?.name ?? 'Kohle für Lokomotiven'}
       />
-      <Tile
-        label="Arbeitszeit"
-        value={work.open ? 'Betrieb' : 'Ruhe'}
-        note={work.text}
-      />
-      <Tile
-        label="Verladung"
-        value={load.open ? 'Offen' : 'Geschlossen'}
-        note={load.text}
-      />
       <TransportTile state={state} id={id} />
+      {extra}
       <GangTile state={state} id={id} />
     </div>
   );
@@ -113,9 +96,7 @@ function FlowColumn({ state, id, role }: Props & { role: 'input' | 'output' }) {
   const stores = industry(id).stores.filter((x) => x.role === role);
   return (
     <div className="flow-column">
-      <div className="section-title">
-        {role === 'input' ? 'EINGANG' : 'AUSGANG'}
-      </div>
+      <FlowTitle part={role} />
       {stores.length ? (
         stores.map((x) => (
           <StoreGauge key={x.commodity} state={state} id={id} x={x} />
@@ -134,7 +115,7 @@ function MaterialFlow({ state, id }: Props) {
     <div className="material-flow">
       <FlowColumn state={state} id={id} role="input" />
       <div className="flow-column">
-        <div className="section-title">VERARBEITUNG</div>
+        <FlowTitle part="process" />
         {industry(id).recipes.map((r, i) => (
           <RecipeCard key={r.name} state={state} id={id} i={i} />
         ))}
@@ -195,21 +176,6 @@ function TransportTable({ state, id }: Props) {
   );
 }
 
-function DialogIntro({ id }: { id: IndustryId }) {
-  const config = industry(id);
-  return (
-    <p className="panel-description">
-      <span className="type-pill">
-        {config.external ? 'NACHBARBAHNHOF' : 'GLEISANSCHLUSS'} ·{' '}
-        {industryRoles(config).join(', ').toUpperCase()}
-      </span>{' '}
-      {config.external
-        ? 'Logisch simulierter Standort, bedient über die Übergabe Lindenau.'
-        : `Arbeitszeit ${hoursLabel(config.hours)} Uhr, Verladung ${hoursLabel(config.loading)} Uhr.`}
-    </p>
-  );
-}
-
 function IndustryTabs({
   id,
   onChange,
@@ -223,31 +189,26 @@ function IndustryTabs({
       items={INDUSTRIES.map((i) => [i.id, i.name] as const)}
       value={id}
       onChange={onChange}
+      icon={(tab) => <IndustryIcon id={tab} />}
     />
   );
 }
 
-export function IndustryDialog({
-  state,
-  id,
-  dialect,
-  onClose,
-  onChange,
-}: DialogProps) {
+export function IndustryDialog(props: DialogProps) {
+  const { state, id, dialect, onClose, onChange } = props;
   return (
     <Dialog
       label="Betriebsübersicht"
-      title={industry(id).name}
+      title={<IndustryTitle id={id} onFocus={props.onFocus} />}
       size="large"
       className="industry-dialog"
       belowHeader
       onClose={onClose}
       toolbar={<IndustryTabs id={id} onChange={onChange} />}
     >
-      <DialogIntro id={id} />
       <div className="industry-head">
         <IndustryGreeting state={state} id={id} dialect={dialect} />
-        <Kpis state={state} id={id} />
+        <Kpis state={state} id={id} extra={props.serviceTile} />
       </div>
       <div className="section-title">TAGESABLAUF</div>
       <DayTimeline state={state} id={id} />

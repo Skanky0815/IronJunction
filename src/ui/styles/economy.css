@@ -1,5 +1,3 @@
-.stock-row,
-.recipe-row,
 .transport-card,
 .industry-card {
   display: grid;
@@ -12,38 +10,14 @@
   font-size: var(--fs-md);
   line-height: 1.45;
 }
-.stock-row {
-  grid-template-columns: 1fr auto;
-}
-.stock-row meter,
-.stock-row small {
-  grid-column: 1 / -1;
-}
-.stock-row meter,
-.recipe-row progress,
 .transport-card progress {
   width: 100%;
   height: 8px;
   accent-color: var(--teal-600);
 }
-.stock-amount {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-strong);
-}
-.stock-row small,
-.recipe-row small,
 .transport-card small,
 .industry-card small {
   color: var(--text-muted);
-}
-.recipe-row[data-status='shortage'],
-.recipe-row[data-status='full'] {
-  border-color: var(--rust-200);
-  background: var(--rust-100);
-}
-.recipe-row[data-status='interrupted'],
-.recipe-row[data-status='closed'] {
-  background: var(--warm-1);
 }
 .transport-card header {
   display: flex;
@@ -103,7 +77,7 @@
 }
 .timeline-row {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 110px 1fr;
   align-items: center;
   font-size: var(--fs-md);
   color: var(--text-strong);
@@ -293,4 +267,82 @@
 }
 .cargo-buttons button {
   width: 100%;
+}
+
+.industry-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.flow-title {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.flow-tip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 260px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+.bar-hint {
+  position: relative;
+  cursor: help;
+}
+.bar-hint progress {
+  display: block;
+  width: 100%;
+}
+.flow-title:hover .flow-tip,
+.flow-title:focus-visible .flow-tip,
+.bar-hint:hover > .flow-tip,
+.bar-hint:focus-visible > .flow-tip,
+.flow-tip.shown {
+  visibility: visible;
+}
+.gauge-bar > span {
+  cursor: help;
+}
+.gauge-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+.timeline-row > span small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.tab svg {
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+.freight-request {
+  gap: 6px;
+}
+.freight-request button {
+  justify-self: start;
+}
+.pickup-request {
+  display: grid;
+  gap: 4px;
+}
+.pickup-request small {
+  color: var(--text-muted);
 }

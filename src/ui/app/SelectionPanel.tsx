@@ -7,7 +7,6 @@ import { VehicleDetails } from './VehicleDetails';
 import { CrossingPanel } from './CrossingPanel';
 import { SwitchPanel } from './SwitchPanel';
 import { TrackPanel } from './TrackPanel';
-import { IndustryPanel } from '../economy/IndustryPanel';
 
 function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
   const { hover } = ctx.ui;
@@ -41,14 +40,8 @@ function SignalSelection({ ctx, signal }: { ctx: AppCtx; signal: Signal }) {
 }
 
 function InfrastructurePanel({ ctx }: { ctx: AppCtx }) {
-  const { interlocking, signal, crossing, sw, edge, industry } = ctx.sel;
-  return industry ? (
-    <IndustryPanel
-      state={ctx.state}
-      id={industry}
-      onOpen={() => ctx.ui.panels.setIndustryDialog(industry)}
-    />
-  ) : interlocking ? (
+  const { interlocking, signal, crossing, sw, edge } = ctx.sel;
+  return interlocking ? (
     <BoxPanel ctx={ctx} box={interlocking} />
   ) : signal ? (
     <SignalSelection ctx={ctx} signal={signal} />

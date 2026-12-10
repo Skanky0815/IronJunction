@@ -33,6 +33,7 @@ import { givePrecedence } from './dispatching';
 import { stampTrain } from './timetable';
 import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
+import { foreignFreightModel } from './freight-locomotive';
 import { cancelTransport } from './economy';
 import {
   lockDetectedRoute,
@@ -288,9 +289,8 @@ function requestFreightCommand(
   s: GameState,
   c: Extract<Command, { type: 'requestFreight' }>,
 ) {
-  requestFreight(
-    s,
-    newAssignment(s, 'freight', c.locomotiveModel),
-    c.stationId,
-  );
+  const assignment = c.drawLocomotive
+    ? classAssignment(s, foreignFreightModel(s), s.freight?.locomotiveId)
+    : newAssignment(s, 'freight', c.locomotiveModel);
+  requestFreight(s, assignment, c.stationId);
 }

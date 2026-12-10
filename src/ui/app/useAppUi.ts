@@ -27,7 +27,7 @@ export type MapPicker = {
   pick: (p: MapPick) => void;
   preview?: (p: MapPick) => PointerAction | null;
 } | null;
-export type TrafficTab = 'freight' | 'passenger' | 'through';
+export type TrafficTab = 'passenger' | 'through';
 export type OrdersTab = 'transports' | 'wagons';
 
 function useShadows() {
@@ -117,7 +117,7 @@ function useNavigation() {
   const [selection, setSelection] = useState<Selection>(null),
     [mode, setMode] = useState<MapMode>('select'),
     [picker, setPicker] = useState<MapPicker>(null),
-    [trafficTab, setTrafficTab] = useState<TrafficTab>('freight'),
+    [trafficTab, setTrafficTab] = useState<TrafficTab>('passenger'),
     [ordersTab, setOrdersTab] = useState<OrdersTab>('transports');
   return {
     selection,
