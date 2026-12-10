@@ -46,13 +46,11 @@ export function t3FrontSteps() {
   const shift = T3.frameFront - 3.6455;
   return [-1, 1].flatMap((side) => [
     box(3.33 + shift, side * 0.94 - 0.13, 0.51, 0.31, 0.26, 0.045, T3.black),
-    ...[3.34 + shift, 3.61 + shift].map((x) =>
-      tube(
-        point(x, side * 0.94, 0.53),
-        point(x, side * 0.94, 0.92),
-        0.019,
-        T3.red,
-      ),
+    tube(
+      point(3.485 + shift, side * 0.94, 0.53),
+      point(3.485 + shift, side * 0.94, 0.92),
+      0.022,
+      T3.red,
     ),
   ]);
 }

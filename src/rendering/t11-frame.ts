@@ -65,9 +65,9 @@ function steps(side: number) {
         T11.red,
       ),
     ]),
-    ...[4.55].map((x) =>
-      box(x, side * 1.0 - 0.12, 0.5, 0.3, 0.24, 0.04, T11.black),
-    ),
+    box(4.55, side * 1.0 - 0.12, 0.5, 0.3, 0.24, 0.04, T11.red),
+    tube(point(4.7, side, 0.52), point(4.7, side, 0.9), 0.024, T11.red),
+    tube(point(4.7, side, 0.9), point(4.87, side, 0.9), 0.024, T11.red),
   ];
 }
 
