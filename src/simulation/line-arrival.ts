@@ -63,6 +63,7 @@ export function lineArrival(
   portalId: string,
   departAt: number,
   consent = true,
+  announce = true,
 ): LineArrival {
   const t = lineTrainOf(s, c.id);
   const line = lineOfPortal(s, portalId);
@@ -76,7 +77,7 @@ export function lineArrival(
   const reason =
     departureReason(s, c, portalId, consent) ??
     inboundDepartureReason(s, line, c);
-  if (!reason) departInbound(s, line, c);
+  if (!reason) departInbound(s, line, c, announce);
   return { ...WAITING, reason };
 }
 

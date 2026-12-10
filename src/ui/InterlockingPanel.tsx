@@ -3,6 +3,7 @@ import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
 import { TrackDetection } from './TrackDetection';
 import { ShuntLimitPermits } from './interlocking/ShuntLimitPermits';
+import { LineDispatch } from './interlocking/LineDispatch';
 import type {
   Command,
   GameState,
@@ -109,7 +110,20 @@ function LeverStrip(props: Props) {
         onHover={onRouteHover}
         onNotice={onNotice}
       />
-      <ShuntLimitPermits state={state} boxId={box.id} command={command} />
+      <Requests state={state} boxId={box.id} command={command} />
     </div>
+  );
+}
+
+function Requests(props: {
+  state: GameState;
+  boxId: string;
+  command: (c: Command) => void;
+}) {
+  return (
+    <>
+      <ShuntLimitPermits {...props} />
+      <LineDispatch {...props} />
+    </>
   );
 }

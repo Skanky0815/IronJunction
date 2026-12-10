@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
@@ -18,6 +19,7 @@ import type { Consist, GameState } from '../../src/shared/types';
 function until(s: GameState, done: () => boolean, max = 60000) {
   for (let i = 0; i < max && !done(); i++) {
     tick(s);
+    grantOffers(s);
     noOverlap(s);
   }
   expect(done(), s.consists.map((c) => `${c.id}: ${c.status}`).join(', ')).toBe(
@@ -100,7 +102,10 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     ]);
     expect(c.signalWait?.signalId).toBe('A');
     expect(signalAspect(s, 'A')).toBe('halt');
-    for (let i = 0; i < 40; i++) tick(s);
+    for (let i = 0; i < 40; i++) {
+      tick(s);
+      grantOffers(s);
+    }
     expect(c.speed).toBeGreaterThan(0);
     applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
     tick(s);

@@ -14,6 +14,7 @@ import { atExit, exitGoal } from './portals';
 import * as stops from './station-stops';
 import { serviceEntry } from './service-portals';
 import { homeSignalOf } from './line-blocks';
+import { reportSignalHalt } from './signal-report';
 import { trainLabel } from './train-numbers';
 import { reportSetDown } from './set-down-radio';
 import { announceDeparture, recordArrival, recordDeparture } from './timetable';
@@ -120,6 +121,13 @@ function updateArrivalGoal(c: Consist, edgeId: string, distance: number) {
     delete c.plan;
   }
 }
+function awaitStationTrack(s: GameState, c: Consist) {
+  if (s.interlockingMode !== 'manual')
+    return freightWaiting(s, 'Kein freies geeignetes Bahnhofsgleis.');
+  freightWaiting(s, 'Einfahrfahrstraße in den Bahnhof vorbereiten.');
+  const home = homeSignalOf(s.network, transferPortal(s));
+  reportSignalHalt(s, c, home, 'ein Übergabegleis');
+}
 function enterStation(s: GameState, c: Consist) {
   const f = s.freight!;
   const marker = stationArrival(s, c, stationOf(s.network, f.stationId));
@@ -128,13 +136,7 @@ function enterStation(s: GameState, c: Consist) {
     if (approach)
       return dispatch(s, c, approach.edgeId, approach.distance, 'train');
   }
-  if (!marker)
-    return freightWaiting(
-      s,
-      s.interlockingMode === 'manual'
-        ? 'Einfahrfahrstraße in den Bahnhof vorbereiten.'
-        : 'Kein freies geeignetes Bahnhofsgleis.',
-    );
+  if (!marker) return awaitStationTrack(s, c);
   const { edgeId, distance } = marker.position;
   updateArrivalGoal(c, edgeId, distance);
   f.stop = { edgeId, distance };

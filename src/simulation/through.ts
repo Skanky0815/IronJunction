@@ -32,15 +32,9 @@ import {
   type Run,
 } from './through-run';
 export { throughLabels, throughNames, THROUGH_CONSISTS } from './through-run';
-import { announceByRadio } from './radio';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
-import {
-  announceTrain,
-  nextSlot,
-  recordArrival,
-  recordDeparture,
-} from './timetable';
+import { nextSlot, recordArrival, recordDeparture } from './timetable';
 import { admitted } from './dispatching';
 import { advanceReason, entryPrecedence } from './dispatcher';
 import {
@@ -61,7 +55,7 @@ import {
 } from './traffic';
 import { throughFleet, throughWagonIds } from './through-fleet';
 import { formThroughTrain } from './through-formation';
-import { offstageAt, travelOf } from './portals';
+import { offstageAt } from './portals';
 import { serviceEntry } from './service-portals';
 import {
   entrySide,
@@ -79,6 +73,8 @@ import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
 import { approachHome } from './through-approach';
+import { announce } from './through-announce';
+import { reportSignalHalt, targetName } from './signal-report';
 import { lineArrival, lineWait, onLine } from './line-arrival';
 
 function createThroughTrain(
@@ -168,19 +164,6 @@ function scheduleMessage(
   if (service === 'special')
     return `${name}: Sonderzüge im Mittel alle ${t.interval / 60} Betriebsminuten, Ankündigung ${SPECIAL_LEAD / 60} min vorher.`;
   return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
-}
-
-function announce(run: Run, c: Consist) {
-  if (c.train) return;
-  const { s, service, t } = run;
-  const direction = travelOf(t.direction);
-  const entry = announceTrain(s, service, c, direction, t.nextDue);
-  announceByRadio(
-    s,
-    c,
-    { service, direction },
-    { to: throughDestination(s, service, t), arrival: entry.plannedArrival },
-  );
 }
 
 function beginVisit(run: Run, c: Consist) {
@@ -276,8 +259,11 @@ function approach(run: Run, c: Consist, front: Front) {
   chooseThroughSiding(s, service, t, c);
   if (!advanceReason(s, c, mergedEntry(itinerary(s, c)!)))
     return startRun(run, c);
-  if (at(front, throughHomeStop(s, service, t)))
-    return setPhase(run, 'atSignal');
+  if (at(front, throughHomeStop(s, service, t))) {
+    setPhase(run, 'atSignal');
+    const home = homeSignalId(s.network, service, t.direction);
+    return reportSignalHalt(s, c, home, targetName(s, goal(run)));
+  }
   approachSignal(
     s,
     c,

@@ -39,7 +39,7 @@ describe('Funkmeldungen', () => {
   it('meldet den Halt vor einem Signal als Lokführer mit Lok und Signal als Sprungziel', () => {
     const s = haltAtSpW();
     expect(s.events.at(-1)).toMatchObject({
-      message: 'Stehe vor Signal SpW, Ziel bleibt vorgemerkt.',
+      message: expect.stringMatching(/^Stehe vor Signal SpW, will nach .+\.$/),
       radio: {
         role: 'driver',
         targets: [
@@ -51,11 +51,17 @@ describe('Funkmeldungen', () => {
     expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
 
-  it('kündigt einen Übergabezug als Fahrdienstleiter des Nachbarbahnhofs an', () => {
+  it('fragt einen Übergabezug an und kündigt ihn nach Zustimmung als Fahrdienstleiter des Nachbarbahnhofs an', () => {
     const s = createWorld();
     applyCommand(s, { type: 'requestFreight' });
     runUntil(s, (s) => radioEvents(s).length > 0);
-    const [call] = radioEvents(s);
+    const [offer] = radioEvents(s);
+    expect(offer.message).toMatch(
+      /^Hier Lindenau\. Kann ich Üb \d+ zu dir schicken\?$/,
+    );
+    applyCommand(s, { type: 'grantDispatch', consistId: 'uebergabe' });
+    runUntil(s, (s) => radioEvents(s).length > 1);
+    const call = radioEvents(s)[1];
     expect(call.radio).toMatchObject({
       role: 'dispatcher',
       from: expect.stringMatching(

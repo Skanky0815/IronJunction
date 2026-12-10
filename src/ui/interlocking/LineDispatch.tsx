@@ -1,0 +1,127 @@
+import type { Command, GameState } from '../../shared/types';
+import { neighbourOf, trainName } from '../../simulation/neighbours';
+import {
+  headSection,
+  lineTrainEta,
+  sectionCount,
+} from '../../simulation/virtual-line';
+
+type CommandFn = (c: Command) => void;
+
+const clock = (time: number) => {
+  const minutes = Math.floor((time % 86400) / 60);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+};
+
+function boxLines(state: GameState, boxId: string) {
+  return state.network.lines
+    .filter(
+      (line) =>
+        line.interlockingId === boxId &&
+        state.network.portals.some((p) => p.lineId === line.id),
+    )
+    .map((line) => state.lineBlocks.find((l) => l.id === line.id)!)
+    .filter(Boolean);
+}
+
+type Line = ReturnType<typeof boxLines>[number];
+
+function OfferRows({ state, line, command }: LineProps) {
+  return line.offers.map((o) => {
+    const train = trainName(state, o.consistId);
+    return (
+      <li key={o.consistId} data-waiting={!o.granted}>
+        <span>
+          {train}
+          <em>
+            {o.granted ? ' · Zustimmung erteilt' : ' · bittet um Zustimmung'}
+          </em>
+        </span>
+        <button
+          type="button"
+          className="secondary compact"
+          disabled={o.granted}
+          aria-label={`Zustimmung für ${train} erteilen`}
+          title="Der Zug fährt beim Nachbarn ab, sobald Richtung und erster Abschnitt frei sind. Die Einfahrt in Falkenried stellst du weiterhin selbst."
+          onClick={() =>
+            command({ type: 'grantDispatch', consistId: o.consistId })
+          }
+        >
+          {o.granted ? 'Zugestimmt' : 'Zustimmen'}
+        </button>
+      </li>
+    );
+  });
+}
+
+function TrainRows({ state, line }: Omit<LineProps, 'command'>) {
+  const count = sectionCount(state, line.id);
+  return line.trains.map((t) => {
+    const section = Math.max(0, headSection(state, line.id, t)) + 1;
+    const shown = t.direction === 'inbound' ? section : count - section + 1;
+    const way = t.direction === 'inbound' ? 'kommt' : 'fährt hin';
+    return (
+      <li key={t.consistId}>
+        <span>
+          {trainName(state, t.consistId)}
+          <em>
+            {` · ${way}, Abschnitt ${shown}/${count}, an ${clock(lineTrainEta(state, line.id, t))}`}
+          </em>
+        </span>
+      </li>
+    );
+  });
+}
+
+function ArrivalRows({ state, line }: Omit<LineProps, 'command'>) {
+  return line.arrivals
+    .filter((a) => a.until > state.time)
+    .map((a) => (
+      <li key={a.label}>
+        <span>
+          {a.label}
+          <em> · angekommen</em>
+        </span>
+      </li>
+    ));
+}
+
+type LineProps = { state: GameState; line: Line; command: CommandFn };
+
+function LineSection({ state, line, command }: LineProps) {
+  const name = neighbourOf(state.network, line.id).name;
+  const empty =
+    !line.offers.length && !line.trains.length && !line.arrivals.length;
+  return (
+    <section
+      className="shunt-permits line-dispatch"
+      aria-label={`Strecke ${name}`}
+      data-testid={`line-dispatch-${line.id}`}
+    >
+      <h3>Strecke {name}</h3>
+      {empty ? (
+        <p className="shunt-permit-empty">Keine Anfrage, kein Zug.</p>
+      ) : (
+        <ul>
+          <OfferRows {...{ state, line, command }} />
+          <TrainRows {...{ state, line }} />
+          <ArrivalRows {...{ state, line }} />
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function LineDispatch({
+  state,
+  boxId,
+  command,
+}: {
+  state: GameState;
+  boxId: string;
+  command: CommandFn;
+}) {
+  return boxLines(state, boxId).map((line) => (
+    <LineSection key={line.id} {...{ state, line, command }} />
+  ));
+}

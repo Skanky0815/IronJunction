@@ -26,14 +26,14 @@ function LineBlockText() {
     <>
       <p>
         Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
-        Ausfahrt), Zustand und die Zahl der Züge auf der Strecke; der Tooltip
-        nennt Abschnitt und Ankunftszeit. ⇄ fragt die Erlaubnis beim
-        Nachbarbahnhof an. Die Strecke nach Westhafen hat zwei, die nach
-        Lindenau drei Abschnitte: Folgezüge derselben Richtung fahren mit einem
-        Abschnitt Abstand, ein Gegenzug erst, wenn kein Zug mehr auf der Strecke
-        ist. Ist der Abschnitt hinter Falkenried noch belegt, bleiben
-        Ausfahrsignal bzw. Bk2 auf Halt. Ist die ganze Strecke frei, meldet sich
-        der Nachbar-Fdl im Funk; das ist keine Fahrterlaubnis.
+        Ausfahrt), Zustand und die Zahl der Züge auf der Strecke; der Abschnitt
+        neben dem Rangierhalt nennt je Zug Abschnitt und Ankunftszeit. ⇄ fragt
+        die Erlaubnis beim Nachbarbahnhof an. Die Strecke nach Westhafen hat
+        zwei, die nach Lindenau drei Abschnitte: Folgezüge derselben Richtung
+        fahren mit einem Abschnitt Abstand, ein Gegenzug erst, wenn kein Zug
+        mehr auf der Strecke ist. Ist der Abschnitt hinter Falkenried noch
+        belegt, bleiben Ausfahrsignal bzw. Bk2 auf Halt. Ist die ganze Strecke
+        frei, meldet sich der Nachbar-Fdl im Funk; das ist keine Fahrterlaubnis.
       </p>
       <p>
         Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
@@ -49,10 +49,12 @@ function ConsentText() {
   return (
     <p>
       Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an.
-      Mit dem Zugknopf im Streckenblockfeld stimmst du zu; der Zug fährt dort
-      ab, sobald Richtung und erster Abschnitt frei sind. Die Zustimmung ist
-      keine Einfahrt in Falkenried: Signale und Fahrstraßen stellst du weiterhin
-      selbst. Im automatischen Stellwerk entfällt die Anfrage.
+      Im Abschnitt <b>Strecke Lindenau</b> bzw. <b>Strecke Westhafen</b> neben
+      dem Rangierhalt stimmst du mit <b>Zustimmen</b> zu; erst dann meldet der
+      Nachbar die Abfahrt, und der Zug fährt dort ab, sobald Richtung und erster
+      Abschnitt frei sind. Die Zustimmung ist keine Einfahrt in Falkenried:
+      Signale und Fahrstraßen stellst du weiterhin selbst. Im automatischen
+      Stellwerk entfällt die Anfrage.
     </p>
   );
 }

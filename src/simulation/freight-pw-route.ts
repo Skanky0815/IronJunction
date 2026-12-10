@@ -161,3 +161,19 @@ function validTurn(s: GameState, c: Consist, proposed: PwRoute) {
     }
   return true;
 }
+
+export function followSetBypass(s: GameState, c: Consist, edgeId: string) {
+  const f = s.freight!;
+  const turn = f.pwTurnTracks;
+  if (!turn || edgeId === turn.bypass || edgeId === turn.holding) return false;
+  if (!stationOf(s.network, f.stationId).trackIds.includes(edgeId))
+    return false;
+  const proposed = { ...f, pwTurnTracks: { ...turn, bypass: edgeId } };
+  try {
+    if (!validTurn(s, c, proposed)) return false;
+  } catch {
+    return false;
+  }
+  f.pwTurnTracks = proposed.pwTurnTracks;
+  return true;
+}

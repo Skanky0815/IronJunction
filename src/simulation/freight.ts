@@ -7,7 +7,6 @@ export { requestFreight } from './freight-request';
 import { THROUGH_SERVICES } from './train-services';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
-import { announceByRadio } from './radio';
 import { occupancy, COUPLER_GAP } from './track';
 import { announceTrain } from './timetable';
 import { admitted } from './dispatching';
@@ -134,13 +133,7 @@ function freightCooledDown(f: Freight, dt: number) {
 }
 function announceFreight(s: GameState, f: Freight, c: Consist) {
   if (c.train) return;
-  const entry = announceTrain(s, 'freight', c, 'west', f.nextDue);
-  announceByRadio(
-    s,
-    c,
-    { service: 'freight', direction: 'west' },
-    { arrival: entry.plannedArrival },
-  );
+  announceTrain(s, 'freight', c, 'west', f.nextDue);
 }
 function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   if (
@@ -150,13 +143,7 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
     return freightWaiting(s, 'Kein freies geeignetes Bahnhofsgleis.');
   announceFreight(s, f, c);
   const side = transferPortal(s).id;
-  const arrival = lineArrival(
-    s,
-    c,
-    side,
-    Math.max(f.nextDue, f.availableAt),
-    f.enabled,
-  );
+  const arrival = lineArrival(s, c, side, Math.max(f.nextDue, f.availableAt));
   if (!arrival.arrived) return lineWait(s, f, freightWho(s), arrival);
   const reason = entryPrecedence(s, 'freight', side);
   if (reason || !enterTraffic(s, c, side)) {

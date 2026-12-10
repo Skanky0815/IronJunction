@@ -7,11 +7,11 @@ import {
 } from './passenger-crossings';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { inServiceHours } from './service-day';
+import { reportSignalHalt, targetName } from './signal-report';
 import { lineArrival, lineWait, onLine } from './line-arrival';
 import type { Consist, GameState, PassengerStop } from '../shared/types';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
-import { announceByRadio } from './radio';
 import { passengerFleet } from './world';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
@@ -171,12 +171,6 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
     entry.number = counterTrainNumber(p.nextDue);
     c.train!.number = entry.number;
   }
-  announceByRadio(
-    s,
-    c,
-    { service: 'passenger', direction },
-    { to: destinationOf(s, p), arrival: entry.plannedArrival },
-  );
 }
 function passengerDue(s: GameState, p: Passenger, c: Consist) {
   if (onLine(s, c)) return true;
@@ -280,6 +274,7 @@ function approachHomeSignal(
     return;
   }
   setPhase(s, p, 'atSignal');
+  reportSignalHalt(s, c, signal.id, targetName(s, passengerStop(s, p)));
 }
 function enterPlatform(
   s: GameState,

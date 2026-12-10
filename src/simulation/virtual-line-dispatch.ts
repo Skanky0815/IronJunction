@@ -5,6 +5,7 @@ import { neighbourOf, trainName } from './neighbours';
 import { portalById, portalOfLine } from './portals';
 import { portalNeighbour } from './line-run';
 import { trainLabel } from './train-numbers';
+import { announceDeparture } from './line-announce';
 import {
   falkenriedSection,
   opposingTrains,
@@ -102,7 +103,12 @@ export function consentReason(s: GameState, line: LineBlockState, c: Consist) {
   return `${neighbourOf(s.network, line.id).name} wartet auf deine Zustimmung.`;
 }
 
-export function departInbound(s: GameState, line: LineBlockState, c: Consist) {
+export function departInbound(
+  s: GameState,
+  line: LineBlockState,
+  c: Consist,
+  announce = true,
+) {
   line.offers = line.offers.filter((o) => o.consistId !== c.id);
   line.trains.push({
     consistId: c.id,
@@ -110,6 +116,7 @@ export function departInbound(s: GameState, line: LineBlockState, c: Consist) {
     position: START_POSITION,
     speed: 0,
   });
+  if (announce) announceDeparture(s, line, c);
   if (line.direction === 'inbound') return;
   line.direction = 'inbound';
   emit(

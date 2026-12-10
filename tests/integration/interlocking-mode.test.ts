@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
@@ -47,7 +48,10 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   applyCommand(s, { type: 'requestFreight' });
   const driver = s.consists.find((c) => c.id === 'uebergabe')!,
     originalPoints = s.network.switches.map((sw) => sw.active);
-  for (let i = 0; i < 30000 && s.freight!.phase !== 'atSignal'; i++) tick(s);
+  for (let i = 0; i < 30000 && s.freight!.phase !== 'atSignal'; i++) {
+    tick(s);
+    grantOffers(s);
+  }
   expect(s.freight!.phase).toBe('atSignal');
   expect(locate(s.network, driver.path, driver.head).distance).toBeCloseTo(
     LINE_LAYOUT.entry + SIGNAL_STOP_DISTANCE,
@@ -55,7 +59,10 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   );
   expect(driver.speed).toBe(0);
   expect(signalAspect(s, 'N')).toBe('halt');
-  for (let i = 0; i < 100; i++) tick(s);
+  for (let i = 0; i < 100; i++) {
+    tick(s);
+    grantOffers(s);
+  }
   expect(s.network.switches.map((sw) => sw.active)).toEqual(originalPoints);
   expect(driver.plan).toBeUndefined();
   const goal = stationHalt(s.network, 'g4', -1);
@@ -76,10 +83,16 @@ it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Wei
   });
   expect(s.preparedRoutes).toHaveLength(1);
   const head = driver.head;
-  for (let i = 0; i < 100; i++) tick(s);
+  for (let i = 0; i < 100; i++) {
+    tick(s);
+    grantOffers(s);
+  }
   expect(driver.head).toBe(head);
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  for (let i = 0; i < 100; i++) tick(s);
+  for (let i = 0; i < 100; i++) {
+    tick(s);
+    grantOffers(s);
+  }
   expect(driver.head).toBeGreaterThan(head);
   expect(s.preparedRoutes.map((p) => p.usedBy)).toEqual([driver.id]);
   for (let i = 0; i < 30000 && s.freight!.phase !== 'clearingWest'; i++)

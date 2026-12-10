@@ -36,8 +36,8 @@ describe('Funk', () => {
     const game = renderRadio();
     haltAtSpW(game);
     const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
-    expect(toasts.textContent).toContain(
-      '„Steh vor Signal SpW. Dit Ziel hab ick mir jemerkt.“',
+    expect(toasts.textContent).toMatch(
+      /„Steh vor Signal SpW\. Ick will nach [^“]+\.“/,
     );
     expect(toasts.textContent).toContain('Otto Krüger · Lok T 3');
     expect(

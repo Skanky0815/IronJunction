@@ -22,6 +22,7 @@ import { preparePoints } from './interlocking';
 import { nextClosedSignal } from './signal-stops';
 import { waitAfterError, waitForPoints } from './switch-radio';
 import { limitAhead } from './stop-markers';
+import { reportSignalHalt, targetName } from './signal-report';
 import {
   captureRollback,
   restoreEvents,
@@ -179,6 +180,8 @@ function waitBeforeSignal(
   signalId: string,
   undirected: boolean,
 ) {
+  if (c.signalWait?.signalId !== signalId)
+    reportSignalHalt(s, c, signalId, targetName(s, goal));
   c.signalWait = { signalId, ...goal };
   c.plan = { ...goal };
   c.stopReason = 'signal';

@@ -97,36 +97,6 @@ function LinePermissionButton({
   );
 }
 
-function OfferButtons({
-  state,
-  line,
-  command,
-}: {
-  state: GameState;
-  line: LineStatus;
-  command: CommandFn;
-}) {
-  return line.offers
-    .filter((o) => !o.granted)
-    .map((o) => {
-      const train = trainName(state, o.consistId);
-      return (
-        <button
-          key={o.consistId}
-          type="button"
-          className="line-offer"
-          aria-label={`Zustimmung für ${train} erteilen`}
-          title={`${train} wird angeboten. Zustimmen heißt: Der Zug darf abfahren, sobald die Strecke frei ist; die Einfahrt in Falkenried stellst du weiter selbst.`}
-          onClick={() =>
-            command({ type: 'grantDispatch', consistId: o.consistId })
-          }
-        >
-          {train} ✓
-        </button>
-      );
-    });
-}
-
 type FieldProps = {
   state: GameState;
   id: LineId;
@@ -150,7 +120,6 @@ export function LineBlockField({ state, id, command, onHover }: FieldProps) {
       <i aria-hidden="true" />
       {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
       {line.trains.length > 0 && <small>{line.trains.length}</small>}
-      <OfferButtons {...{ state, line, command }} />
       <LinePermissionButton {...{ id, neighbour, line, command }} />
     </span>
   );

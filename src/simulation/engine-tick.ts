@@ -36,9 +36,9 @@ import {
 } from './signalling';
 import { doorsHold } from './passenger-doors';
 import { emit } from './engine-events';
-import { driverCall, radio, voiced } from './radio';
 import { signalEnabled } from './engine-guards';
 import { resumeAfterSignal } from './engine-signal-resume';
+import { reportSignalHalt, targetName } from './signal-report';
 import { arrivalMessage, arrivalStatus, motionStatus } from './engine-status';
 
 export const FIXED_DT = 0.05;
@@ -130,8 +130,7 @@ function reportArrival(s: GameState, c: Consist, continuous: boolean) {
   const kind = c.stopReason === 'occupied' ? 'info' : 'success';
   const signalId = c.stopReason === 'signal' ? c.signalWait?.signalId : null;
   if (!signalId) return emit(s, message, kind);
-  const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
-  radio(s, voiced(call, 'signal-halt', { signal: signalId }), message);
+  reportSignalHalt(s, c, signalId, targetName(s, c.signalWait));
 }
 function motionAllowed(s: GameState, c: Consist, motion: Motion) {
   const free = clearance(s, c);

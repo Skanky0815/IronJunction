@@ -301,7 +301,8 @@ describe('Freimeldung und Block', () => {
     game.run(3);
     click('Stellwerke');
     click('Ai Anschlüsse Industrie');
-    const field = screen.getByTestId('line-block-east');
+    const field = screen.getByTestId('line-dispatch-east');
+    expect(field.textContent).toContain('P 802 · bittet um Zustimmung');
     fireEvent.click(
       within(field).getByRole('button', {
         name: 'Zustimmung für P 802 erteilen',
@@ -313,11 +314,11 @@ describe('Freimeldung und Block', () => {
     });
     const line = game.latest.state.lineBlocks.find((l) => l.id === 'east')!;
     expect(line.offers).toEqual([{ consistId: 'personenzug', granted: true }]);
-    expect(
-      within(field).queryByRole('button', {
-        name: 'Zustimmung für P 802 erteilen',
-      }),
-    ).toBeNull();
+    expect(field.textContent).toContain('P 802 · Zustimmung erteilt');
+    game.run(2);
+    expect(screen.getByTestId('line-dispatch-east').textContent).toMatch(
+      /P 802 · kommt, Abschnitt 1\/3/,
+    );
   });
 
   it('runs block post Bk automatically and by hand', () => {

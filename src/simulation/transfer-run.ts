@@ -84,7 +84,7 @@ function provide(s: GameState, neighbourId: string) {
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
-  const arrival = lineArrival(s, c, trip.portalId, 0, false);
+  const arrival = lineArrival(s, c, trip.portalId, 0, false, false);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
   const portal = portalById(s.network, trip.portalId);

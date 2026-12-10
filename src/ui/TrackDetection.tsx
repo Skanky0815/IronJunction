@@ -4,6 +4,7 @@ import { BlockPostField } from './interlocking/BlockPostField';
 import { hoverHandlers } from './interlocking/hover';
 import { blockReports, trackBlocks } from '../simulation/blocks';
 import { interlockingBlocks } from '../simulation/blocks-local';
+import { portalOfLine, portalPoint } from '../simulation/portals';
 import {
   blockShortLabel,
   occupantsLabel,
@@ -61,17 +62,27 @@ function TrackLamp({ state, report, all, onHover }: LampProps) {
   );
 }
 
+function eastward(state: GameState, lineId: string) {
+  const xs = state.network.portals.map((p) => portalPoint(state.network, p).x);
+  const middle = xs.reduce((sum, x) => sum + x, 0) / Math.max(1, xs.length);
+  return (
+    portalPoint(state.network, portalOfLine(state.network, lineId)).x > middle
+  );
+}
+
 function LineBlockFields({
   state,
   box,
   command,
   onHover,
-}: TrackDetectionProps) {
+  east,
+}: TrackDetectionProps & { east: boolean }) {
   const ids = state.network.lines
     .filter(
       (line) =>
         line.interlockingId === box.id &&
-        state.network.portals.some((p) => p.lineId === line.id),
+        state.network.portals.some((p) => p.lineId === line.id) &&
+        eastward(state, line.id) === east,
     )
     .map((line) => line.id);
   return ids.map((id) => (
@@ -105,7 +116,7 @@ export function TrackDetection(props: TrackDetectionProps) {
     >
       <span className="track-detection-title">Freimeldung</span>
       <div className="track-lamps">
-        <LineBlockFields {...props} />
+        <LineBlockFields {...props} east={false} />
         <BlockPostField state={state} box={box} command={props.command} />
         {reports.map((report) => (
           <TrackLamp
@@ -116,6 +127,7 @@ export function TrackDetection(props: TrackDetectionProps) {
             onHover={onHover}
           />
         ))}
+        <LineBlockFields {...props} east />
       </div>
     </section>
   );

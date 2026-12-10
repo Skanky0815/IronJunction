@@ -84,13 +84,23 @@ export const DRIVER_LINES: LineTable = {
   'signal-halt': {
     'otto-krueger': {
       standard: (v) =>
-        `Stehe vor Signal ${v.signal}. Das Ziel habe ich mir gemerkt.`,
+        v.target
+          ? `Stehe vor Signal ${v.signal}. Ich will nach ${v.target}.`
+          : `Stehe vor Signal ${v.signal}. Das Ziel habe ich mir gemerkt.`,
       falkenried: (v) =>
-        `Steh vor Signal ${v.signal}. Dit Ziel hab ick mir jemerkt.`,
+        v.target
+          ? `Steh vor Signal ${v.signal}. Ick will nach ${v.target}.`
+          : `Steh vor Signal ${v.signal}. Dit Ziel hab ick mir jemerkt.`,
     },
     '*': {
-      standard: (v) => `Stehe vor Signal ${v.signal}, Ziel bleibt vorgemerkt.`,
-      falkenried: (v) => `Steh vor Signal ${v.signal}, Ziel bleibt vorjemerkt.`,
+      standard: (v) =>
+        v.target
+          ? `Stehe vor Signal ${v.signal}, will nach ${v.target}.`
+          : `Stehe vor Signal ${v.signal}, Ziel bleibt vorgemerkt.`,
+      falkenried: (v) =>
+        v.target
+          ? `Steh vor Signal ${v.signal}, will nach ${v.target}.`
+          : `Steh vor Signal ${v.signal}, Ziel bleibt vorjemerkt.`,
     },
   },
   'pull-out-permit': {

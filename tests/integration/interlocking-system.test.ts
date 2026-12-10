@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
@@ -142,7 +143,10 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   applyCommand(s, { type: 'requestFreight' });
   const c = s.consists.find((c) => c.id === 'uebergabe')!;
   const until = (done: () => boolean) => {
-    for (let i = 0; i < 40000 && !done(); i++) tick(s);
+    for (let i = 0; i < 40000 && !done(); i++) {
+      tick(s);
+      grantOffers(s);
+    }
     expect(done(), c.status).toBe(true);
   };
   until(() => s.freight?.phase === 'atSignal' && c.target === null);
