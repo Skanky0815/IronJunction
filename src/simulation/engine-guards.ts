@@ -1,5 +1,6 @@
 import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { cargoBusy } from './cargo';
+import { blockSignalReason } from './block-signals';
 
 export type Goal = { edgeId: string; distance: number };
 export function usesShuntingOnlyTrack(network: Network, legs: Leg[]) {
@@ -33,8 +34,14 @@ export function validTarget(s: GameState, goal: Goal) {
     throw Error('Ungültiger Zielpunkt.');
   return edge;
 }
-export function signalEnabled(s: GameState, signalId: string) {
-  return !!s.network.signals.find((signal) => signal.id === signalId)?.enabled;
+export function signalEnabled(
+  s: GameState,
+  signalId: string,
+  consistId?: string,
+) {
+  const signal = s.network.signals.find((x) => x.id === signalId);
+  if (signal?.blockPost) return !blockSignalReason(s, signal, consistId);
+  return !!signal?.enabled;
 }
 export function signalWaitText(signalId: string) {
   return `Wartet vor Signal ${signalId}`;

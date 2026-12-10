@@ -164,7 +164,12 @@ function continueThroughSignal(s: GameState, c: Consist) {
   }
 }
 function startSetJourney(s: GameState, current: RouteReservation) {
-  if (current.signals.some((a) => !signalEnabled(s, a.signalId))) return;
+  if (
+    current.signals.some(
+      (a) => !signalEnabled(s, a.signalId, current.consistId),
+    )
+  )
+    return;
   applyCommand(s, { type: 'startRoute', routeId: current.id }, true);
 }
 function waitBeforeSignal(

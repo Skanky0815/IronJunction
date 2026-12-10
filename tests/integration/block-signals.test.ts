@@ -155,3 +155,36 @@ it('führt die Vorsignale Vbk1 und Vbk2 mit dem Bild ihres Blocksignals', () => 
   expect(signalAspect(s, 'Bk2')).toBe('halt');
   expect(signalAspect(s, 'Vbk2')).toBe('halt');
 });
+
+it.each(['automatic', 'manual'] as const)(
+  'fährt nach Rückkehr zum Selbstblock über das Fahrt zeigende Blocksignal (%s)',
+  (mode) => {
+    const s = createWorld(),
+      c = s.consists[0];
+    applyCommand(s, { type: 'interlockingMode', mode });
+    applyCommand(s, { type: 'blockPostMode', postId: 'Bk', automatic: false });
+    applyCommand(s, { type: 'blockPostMode', postId: 'Bk', automatic: true });
+    expect(signal(s, 'Bk2').enabled).toBe(false);
+    applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
+    applyCommand(s, {
+      type: 'planMove',
+      consistId: c.id,
+      edgeId: 'approachEast',
+      distance: BK + 300,
+    });
+    applyCommand(s, { type: 'setRoute', consistId: c.id });
+    const r = s.reservations.find((r) => r.consistId === c.id)!;
+    expect(r.signals.map((a) => a.signalId)).toContain('Bk2');
+    for (const id of r.signals.map((a) => a.signalId))
+      if (id !== 'Bk2')
+        applyCommand(s, { type: 'signal', signalId: id, enabled: true });
+    expect(signalAspect(s, 'Bk2')).toBe('proceed');
+    applyCommand(s, { type: 'startRoute', routeId: r.id });
+    expect(c.signalWait).toBeUndefined();
+    for (let i = 0; i < 20000 && c.target !== null; i++) tick(s);
+    expect(locate(s.network, c.path, c.head)).toMatchObject({
+      edgeId: 'approachEast',
+      distance: BK + 300,
+    });
+  },
+);

@@ -179,7 +179,7 @@ function waitsForSignal(s: GameState, c: Consist) {
     !c.service &&
     !cargoBusy(s, c) &&
     !automaticConsist(s, c) &&
-    signalEnabled(s, c.signalWait.signalId)
+    signalEnabled(s, c.signalWait.signalId, c.id)
   );
 }
 function tickCargoWork(s: GameState, dt: number) {

@@ -287,7 +287,7 @@ export function startRoute(
   const c = s.consists.find((c) => c.id === r.consistId)!;
   guardOperator(s, c, automatic);
   const closed = r.signals
-    .filter((a) => !signalEnabled(s, a.signalId))
+    .filter((a) => !signalEnabled(s, a.signalId, c.id))
     .sort((a, b) => a.passAt - b.passAt)[0];
   if (closed) return approachClosedSignal(s, c, r, closed);
   r.phase = 'active';
