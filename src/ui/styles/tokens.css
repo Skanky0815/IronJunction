@@ -84,11 +84,6 @@
   --paper: var(--surface-1);
   --green: var(--green-800);
   --line: var(--surface-5);
-  --shadow: #000000;
-  --shadow-ink: #000000;
-  --green-700-ink: #a7c497;
-  --green-800-ink: #b6d1a6;
-  --green-900-ink: #c6dcb8;
 }
 
 :root[data-theme='dark'] {
@@ -142,4 +137,9 @@
   --paper: var(--surface-1);
   --green: var(--green-800);
   --line: var(--surface-5);
+  --shadow: #000000;
+  --shadow-ink: #000000;
+  --green-700-ink: #a7c497;
+  --green-800-ink: #b6d1a6;
+  --green-900-ink: #c6dcb8;
 }
