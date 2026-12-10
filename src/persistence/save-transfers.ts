@@ -83,4 +83,33 @@ export function validateTransfers(s: GameState) {
     trips.some((t) => invalidTrip(s, t))
   )
     throw Error('Ungültige Übergabefahrt.');
+  validatePickups(s);
+}
+
+const pickupTemplate = {
+  id: 0,
+  tripId: '',
+  neighbourId: '',
+  wagons: [{ slot: 0, classKey: '', brakeCab: false }],
+};
+
+const validSlots = (slots: number[]) =>
+  slots.every((n) => Number.isInteger(n) && n >= 1) &&
+  new Set(slots).size === slots.length;
+
+function validatePickups(s: GameState) {
+  const pickups = s.transfers.pickups;
+  if (
+    !Array.isArray(pickups) ||
+    pickups.some(
+      (p, i) =>
+        !shape(p, pickupTemplate) ||
+        !Number.isInteger(p.id) ||
+        p.id <= (pickups[i - 1]?.id ?? 0) ||
+        !p.wagons.length ||
+        !validSlots(p.wagons.map((w) => w.slot)) ||
+        !stationById(s.network, p.neighbourId),
+    )
+  )
+    throw Error('Ungültige Wagenbereitstellung.');
 }

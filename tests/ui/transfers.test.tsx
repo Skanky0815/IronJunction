@@ -144,3 +144,44 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     expect(dialog.textContent).toContain('kommt aus Westhafen');
   });
 });
+
+describe('Reguläre Übergabewagen in Lindenau', () => {
+  it('bietet die bereitgestellten Wagen mit Ziel zur Mitnahme an', () => {
+    const state = createWorld();
+    applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
+    const lok = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    applyCommand(state, {
+      type: 'departTransfer',
+      consistId: lok.id,
+      neighbourId: 'lindenau',
+    });
+    for (
+      let i = 0;
+      i < 300000 && state.transfers.trips[0].phase !== 'arrived';
+      i++
+    )
+      tick(state);
+    const game = renderShell(state);
+    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Übergabe .* öffnen$/ }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
+    const boxes = within(dialog).getAllByRole('checkbox');
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(dialog.textContent).toContain('→ Sägewerk');
+    const loaded = boxes.filter((b) => (b as HTMLInputElement).checked);
+    expect(loaded.length).toBeGreaterThan(0);
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: new RegExp(
+          `^Rückfahrt nach Falkenried anmelden · ${loaded.length} Wagen`,
+        ),
+      }),
+    );
+    expect(game.commands.at(-1)).toMatchObject({
+      type: 'returnTransfer',
+      locomotiveId: 'lok-01',
+    });
+  });
+});

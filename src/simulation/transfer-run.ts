@@ -9,6 +9,7 @@ import { emit } from './engine-events';
 import { driverCall, radio, voiced } from './radio';
 import { homeSignalOf, lineState } from './line-blocks';
 import { stationById, vehiclesAt } from './neighbour-stock';
+import { providePickupWagons } from './transfer-pickup';
 import { atExit, portalById } from './portals';
 import { recordArrival, recordDeparture } from './timetable';
 import {
@@ -72,15 +73,16 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   c.status = `Abgestellt · ${name}`;
   trip.phase = 'arrived';
   trip.arrivedAt = s.time;
-  provide(s, trip.neighbourId);
   emit(s, `${trainLabel(trip.train)} in ${name} angekommen.`, 'success');
+  provideAtNeighbour(s, trip);
 }
 
-function provide(s: GameState, neighbourId: string) {
-  for (const v of vehiclesAt(s, neighbourId))
+export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
+  for (const v of vehiclesAt(s, trip.neighbourId))
     if (v.kind === 'wagon' && v.load <= 1e-6)
-      loadAtNeighbour(s, v, neighbourId);
+      loadAtNeighbour(s, v, trip.neighbourId);
   updateTransports(s);
+  return providePickupWagons(s, trip);
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {

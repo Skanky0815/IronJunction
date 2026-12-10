@@ -3,6 +3,7 @@ import type {
   Consist,
   GameState,
   TransferFormationApproval,
+  TransferTrip,
   Vehicle,
 } from '../shared/types';
 import {
@@ -30,7 +31,10 @@ export function transferBrakeRule(s: GameState, neighbourId: string) {
   );
 }
 
-export function availableBrakemen(s: GameState, c: Consist) {
+export function availableBrakemen(
+  s: GameState,
+  c: Pick<Consist, 'vehicleIds'>,
+) {
   return c.vehicleIds.filter(
     (id) => brakeEquipment(s.vehicles[id]).handWeight > 0,
   );
@@ -68,14 +72,45 @@ export function transferFormation(
   neighbourId: string,
   selected: string[] = [],
 ) {
-  const vehicles = formationVehicles(c.vehicleIds.map((id) => s.vehicles[id]));
+  return formationReport(
+    s,
+    c.vehicleIds,
+    neighbourId,
+    selected,
+    pushedViolation(exitVehicles(s, c, neighbourId)),
+  );
+}
+
+export function returnFormation(
+  s: GameState,
+  trip: Pick<TransferTrip, 'locomotiveId' | 'neighbourId'>,
+  wagonIds: string[],
+  selected: string[] = [],
+) {
+  return formationReport(
+    s,
+    [trip.locomotiveId, ...wagonIds],
+    trip.neighbourId,
+    selected,
+    [],
+  );
+}
+
+function formationReport(
+  s: GameState,
+  vehicleIds: string[],
+  neighbourId: string,
+  selected: string[],
+  extra: FormationViolation[],
+) {
+  const vehicles = formationVehicles(vehicleIds.map((id) => s.vehicles[id]));
   const rule = transferBrakeRule(s, neighbourId);
-  const brakemen = availableBrakemen(s, c)
+  const brakemen = availableBrakemen(s, { vehicleIds })
     .filter((id) => selected.includes(id))
     .sort();
   const brakes = freightBrakeReport(vehicles, rule, brakemen);
   const violations = [
-    ...pushedViolation(exitVehicles(s, c, neighbourId)),
+    ...extra,
     ...formationViolations(vehicles, brakemen, rule, brakes),
   ];
   return {
@@ -94,7 +129,16 @@ export function approveTransferFormation(
   neighbourId: string,
   approval?: TransferFormationApproval,
 ) {
-  const report = transferFormation(s, c, neighbourId, approval?.brakemen);
+  return approveReport(
+    transferFormation(s, c, neighbourId, approval?.brakemen),
+    approval,
+  );
+}
+
+export function approveReport(
+  report: ReturnType<typeof formationReport>,
+  approval?: TransferFormationApproval,
+) {
   if (
     approval &&
     (approval.key !== report.key ||

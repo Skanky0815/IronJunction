@@ -133,7 +133,7 @@ function operations() {
     workshop: { queue: [] },
     shunting: [],
     shuntPermits: [],
-    transfers: { serial: 0, trips: [] },
+    transfers: { serial: 0, trips: [], pickups: [] },
   };
 }
 
@@ -141,7 +141,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 81,
+    version: 82,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

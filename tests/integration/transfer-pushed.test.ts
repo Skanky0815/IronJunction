@@ -62,7 +62,7 @@ function runToDeparture(s: GameState) {
 }
 
 const fines = (s: GameState, tripId: string) =>
-  s.ledger.entries.filter((e) => e.ref === `zugbildung:${tripId}`);
+  s.ledger.entries.filter((e) => e.ref?.startsWith(`zugbildung:${tripId}:`));
 
 describe('Geschobene Übergabe', () => {
   it('erkennt geschobene Abfahrt nach Westen und Osten', () => {

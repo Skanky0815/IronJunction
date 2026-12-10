@@ -100,7 +100,9 @@ describe('Bestätigte Zugbildung beim Abfahren', () => {
     const trip = s.transfers.trips[0];
     expect(trip.phase).toBe('departed');
     const entries = () =>
-      s.ledger.entries.filter((e) => e.ref === `zugbildung:${trip.id}`);
+      s.ledger.entries.filter((e) =>
+        e.ref?.startsWith(`zugbildung:${trip.id}:`),
+      );
     expect(entries()).toMatchObject([{ amount: -100 }]);
     const notice = s.events.find((e) => e.radio?.role === 'inspector');
     expect(notice).toMatchObject({
@@ -115,7 +117,9 @@ describe('Bestätigte Zugbildung beim Abfahren', () => {
     const restored = validateSave(structuredClone(s));
     for (let i = 0; i < 200; i++) tick(restored);
     expect(
-      restored.ledger.entries.filter((e) => e.ref === `zugbildung:${trip.id}`),
+      restored.ledger.entries.filter((e) =>
+        e.ref?.startsWith(`zugbildung:${trip.id}:`),
+      ),
     ).toMatchObject([{ amount: -100 }]);
     expect(
       restored.events.filter((e) => e.radio?.role === 'inspector'),
@@ -149,13 +153,15 @@ describe('Personal je eigener Übergabe', () => {
     expect(trip.phase).toBe('departed');
     expect(s.ledger.totals.Personal).toBe(-10);
     expect(
-      s.ledger.entries.filter((e) => e.ref === `bremser:${trip.id}`),
+      s.ledger.entries.filter((e) => e.ref?.startsWith(`bremser:${trip.id}:`)),
     ).toMatchObject([{ category: 'Personal', amount: -10 }]);
     const restored = validateSave(structuredClone(s));
     for (let i = 0; i < 200; i++) tick(restored);
     expect(restored.ledger.totals.Personal).toBe(-10);
     expect(
-      restored.ledger.entries.filter((e) => e.ref === `bremser:${trip.id}`),
+      restored.ledger.entries.filter((e) =>
+        e.ref?.startsWith(`bremser:${trip.id}:`),
+      ),
     ).toHaveLength(1);
   });
 

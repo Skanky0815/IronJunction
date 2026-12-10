@@ -25,7 +25,7 @@ export type PlannedFreightWagon = {
 };
 type Planning = {
   s: GameState;
-  visit: number;
+  visit: number | string;
   length: number;
   limit: number;
   wagons: PlannedFreightWagon[];
@@ -109,20 +109,18 @@ function planTransport(p: Planning, t: TransportOrder) {
 
 export function planFreightWagons(
   s: GameState,
-  visit: number,
+  visit: number | string,
   length: number,
   limit: number,
+  serves: (t: TransportOrder) => boolean = () => true,
 ) {
   const copy = structuredClone(s);
   assignWagons(copy);
   reserveAssignedStock(copy);
   const p: Planning = { s: copy, visit, length, limit, wagons: [] };
-  const incoming = copy.economy.transports.filter(
-    (t) => industry(t.from).external,
-  );
-  const outgoing = copy.economy.transports.filter(
-    (t) => !industry(t.from).external,
-  );
+  const transports = copy.economy.transports.filter(serves);
+  const incoming = transports.filter((t) => industry(t.from).external);
+  const outgoing = transports.filter((t) => !industry(t.from).external);
   for (const t of [...incoming, ...outgoing]) planTransport(p, t);
   return p.wagons;
 }

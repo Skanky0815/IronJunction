@@ -7,6 +7,7 @@ import { offers, pendingPurchases } from '../../src/simulation/procurement';
 import { purchaseStatus } from '../../src/simulation/purchase-pickup';
 import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { book } from '../../src/simulation/ledger';
+import { returnFormation } from '../../src/simulation/transfer-formation';
 
 const G10 = offers().find(
   (o) => o.kind === 'wagon' && o.label.startsWith('G · '),
@@ -62,6 +63,10 @@ describe('Gekaufte Wagen selbst in Lindenau abholen', () => {
       type: 'returnTransfer',
       locomotiveId: 'lok-01',
       wagonIds: ['kauf-1'],
+      formation: {
+        ...returnFormation(loaded, trip(loaded), ['kauf-1']),
+        acceptViolations: true,
+      },
     });
     expect(lok(loaded).vehicleIds).toEqual(['lok-01', 'kauf-1']);
     expect(purchaseStatus(loaded, loaded.purchases[0])).toBe(

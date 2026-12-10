@@ -1,3 +1,4 @@
+import type { FreightWagonSpec } from './freight-types';
 import type { TrainRun, TravelDirection } from './types';
 
 export type TransferPhase =
@@ -27,4 +28,15 @@ export type TransferTrip = {
   returnAt: number | null;
   waitReason: string;
 };
-export type Transfers = { serial: number; trips: TransferTrip[] };
+export type TransferPickupWagon = FreightWagonSpec & { slot: number };
+export type TransferPickup = {
+  id: number;
+  tripId: string;
+  neighbourId: string;
+  wagons: TransferPickupWagon[];
+};
+export type Transfers = {
+  serial: number;
+  trips: TransferTrip[];
+  pickups: TransferPickup[];
+};

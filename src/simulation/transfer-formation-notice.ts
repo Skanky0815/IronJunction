@@ -20,10 +20,13 @@ export function settleTransferFine(
     'Strafen',
     -report.fine,
     `${train} · Zugbildung: ${reasons}`,
-    `zugbildung:${trip.id}`,
+    `zugbildung:${trip.id}:${trip.train.number}`,
   );
   if (!entry) return;
-  const destination = stationById(s.network, trip.neighbourId)!.name;
+  const destination =
+    trip.phase === 'returning'
+      ? 'Falkenried'
+      : stationById(s.network, trip.neighbourId)!.name;
   const facts = `Bei ${train} nach ${destination} wurde eine fehlerhafte Zugbildung festgestellt. Beanstandungen: ${reasons} Dafür wurden ${report.fine} M Strafe im Kassenbuch gebucht.`;
   radio(s, inspectorCall(trip, facts, report), facts, 'warning');
 }

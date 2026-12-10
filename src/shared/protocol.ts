@@ -69,7 +69,13 @@ export type Command =
       formation: TransferFormationApproval;
     }
   | { type: 'cancelTransfer'; locomotiveId: string }
-  | { type: 'returnTransfer'; locomotiveId: string; wagonIds: string[] }
+  | {
+      type: 'returnTransfer';
+      locomotiveId: string;
+      wagonIds: string[];
+      formation?: TransferFormationApproval;
+    }
+  | { type: 'requestPickupWagons'; locomotiveId: string }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';

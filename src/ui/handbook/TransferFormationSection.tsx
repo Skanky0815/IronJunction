@@ -52,6 +52,17 @@ function FormationBrakes() {
   );
 }
 
+function ReturnFormation() {
+  return (
+    <p>
+      Die Rückfahrt vom Nachbarbahnhof prüft dieselben Regeln mit denselben
+      Beträgen: Mit den gewählten Wagen siehst du Prüfergebnis, Bremser und
+      Kosten direkt im Rückfahrtformular. Bremser und Strafe werden beim
+      Anmelden der Rückfahrt gebucht.
+    </p>
+  );
+}
+
 function FormationDecision() {
   return (
     <>
@@ -75,6 +86,7 @@ function FormationDecision() {
         <b>Zugbildung erneut prüfen</b> wählen. Freie Fahrwege, gültige
         Wagenaufträge und Signale bleiben unabhängig davon erforderlich.
       </p>
+      <ReturnFormation />
     </>
   );
 }

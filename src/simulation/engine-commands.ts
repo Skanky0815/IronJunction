@@ -3,6 +3,7 @@ import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
 import { setShuntPermit } from './shunt-permits';
 import { returnTransfer } from './transfer-return';
+import { requestPickupWagons } from './transfer-pickup-command';
 import {
   cancelTransfer,
   departTransfer,
@@ -147,6 +148,7 @@ function transferHandlers(): Pick<
   | 'departTransfer'
   | 'cancelTransfer'
   | 'returnTransfer'
+  | 'requestPickupWagons'
   | 'confirmTransferFormation'
 > {
   return {
@@ -155,7 +157,9 @@ function transferHandlers(): Pick<
     confirmTransferFormation: (s, c) =>
       confirmTransferFormation(s, c.locomotiveId, c.formation),
     cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
-    returnTransfer: (s, c) => returnTransfer(s, c.locomotiveId, c.wagonIds),
+    returnTransfer: (s, c) =>
+      returnTransfer(s, c.locomotiveId, c.wagonIds, c.formation),
+    requestPickupWagons: (s, c) => requestPickupWagons(s, c.locomotiveId),
   };
 }
 function depotHandlers(): Pick<

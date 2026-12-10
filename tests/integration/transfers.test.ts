@@ -1,4 +1,7 @@
-import { transferFormation } from '../../src/simulation/transfer-formation';
+import {
+  returnFormation,
+  transferFormation,
+} from '../../src/simulation/transfer-formation';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -75,7 +78,9 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     });
     expect(trip(s)?.train.category).toBe('Üb');
     expect(
-      s.ledger.entries.filter((e) => e.ref === `zugbildung:${trip(s).id}`),
+      s.ledger.entries.filter((e) =>
+        e.ref?.startsWith(`zugbildung:${trip(s).id}:`),
+      ),
     ).toHaveLength(0);
     run(s, (s) => trip(s).phase === 'departed');
     const fee = transferFormation(
@@ -85,7 +90,9 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       trip(s).formation.brakemen,
     ).fine;
     expect(
-      s.ledger.entries.filter((e) => e.ref === `zugbildung:${trip(s).id}`),
+      s.ledger.entries.filter((e) =>
+        e.ref?.startsWith(`zugbildung:${trip(s).id}:`),
+      ),
     ).toMatchObject([{ amount: -fee }]);
     expect(validateSave(s)).toEqual(s);
     expect(stock(s, 'lindenau', 'Schotter')).toBe(before);
@@ -178,6 +185,10 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       type: 'returnTransfer',
       locomotiveId: 'lok-01',
       wagonIds: take,
+      formation: {
+        ...returnFormation(s, trip(s), take),
+        acceptViolations: true,
+      },
     });
     expect(lok(s).vehicleIds).toEqual(['lok-01', ...take]);
     expect(vehiclesAt(s, 'lindenau').length).toBeGreaterThan(0);

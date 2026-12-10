@@ -25,6 +25,7 @@ import {
   freightSpecsAt,
 } from '../simulation/freight-fleet';
 import { offerFor, purchasedVehicle } from '../simulation/procurement';
+import { pickupFleet } from '../simulation/transfer-pickup';
 
 export type SaveContext = {
   s: GameState;
@@ -80,6 +81,7 @@ function knownFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
   knownFreightFleet(knownVehicles, s, base);
   knownPassengerFleet(knownVehicles, s, base);
+  Object.assign(knownVehicles, pickupFleet(s));
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
     addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
@@ -225,7 +227,7 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     workshop: { queue: [''] },
     shunting: [{}],
     shuntPermits: [{ consistId: '', markerId: '', passed: false }],
-    transfers: { serial: 0, trips: [{}] },
+    transfers: { serial: 0, trips: [{}], pickups: [{}] },
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
 }

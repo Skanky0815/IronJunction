@@ -18,6 +18,6 @@ export function settleTransferCrew(
       'Personal',
       -cost,
       `${trainLabel(trip.train)} · ${brakemen.length} Bremser × ${TRANSFER_BRAKEMAN_COST} M`,
-      `bremser:${trip.id}`,
+      `bremser:${trip.id}:${trip.train.number}`,
     );
 }

@@ -1,4 +1,12 @@
-import type { Consist, GameState, TransferTrip } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  TransferFormationApproval,
+  TransferTrip,
+} from '../shared/types';
+import { approveReport, returnFormation } from './transfer-formation';
+import { settleTransferFine } from './transfer-formation-notice';
+import { settleTransferCrew } from './transfer-crew-cost';
 import { dispatcherCall, radio, voiced } from './radio';
 import { inboundRun } from './line-run';
 import { driveOffstage } from './line-supplies';
@@ -7,6 +15,7 @@ import { offstageAt, portalById } from './portals';
 import { COUPLER_GAP } from './track';
 import { announce, nextTrain, openTrip } from './transfer-depart';
 import { trainLabel } from './train-numbers';
+import { releasePickupWagons } from './transfer-pickup';
 import { clock } from './special-trains';
 
 function lengthOf(s: GameState, ids: string[]) {
@@ -75,10 +84,16 @@ export function returnTransfer(
   s: GameState,
   locomotiveId: string,
   wagonIds: string[],
+  approval?: TransferFormationApproval,
 ) {
   const trip = openTrip(s, locomotiveId);
   const reason = returnReason(s, trip, wagonIds);
   if (reason) throw Error(reason);
+  const formation = approveReport(
+    returnFormation(s, trip!, wagonIds, approval?.brakemen),
+    approval,
+  );
+  releasePickupWagons(s, trip!, wagonIds);
   const c = compose(s, trip!, wagonIds);
   const back = trip!.direction === 'east' ? 'west' : 'east';
   c.train = nextTrain(s, c, back);
@@ -89,8 +104,17 @@ export function returnTransfer(
     phase: 'returning',
     returnAt: s.time + run.seconds,
     waitReason: '',
+    formation,
   });
+  settleReturn(s, trip!, wagonIds);
   announceReturn(s, trip!, c);
+}
+
+function settleReturn(s: GameState, trip: TransferTrip, wagonIds: string[]) {
+  const report = returnFormation(s, trip, wagonIds, trip.formation.brakemen);
+  settleTransferFine(s, trip, report);
+  settleTransferCrew(s, trip, report.brakemen);
+  trip.formation.settled = true;
 }
 
 function announceReturn(s: GameState, trip: TransferTrip, c: Consist) {

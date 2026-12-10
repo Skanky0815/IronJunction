@@ -87,6 +87,38 @@ export function DayEndSection() {
   );
 }
 
+function OwnTransferLine() {
+  return (
+    <p>
+      Die Außenstrecke ist nach Westhafen 5 km, nach Lindenau 9 km lang.
+      Fahrzeit und Tempo ergeben sich aus Lok, Last, Wagen und Bremsregel; beide
+      Dialoge zeigen sie vorab mit dem Restvorrat. Kohle und Wasser werden auch
+      draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
+      Strafe. Bei freier Einfahrt kommt der Zug mit Fahrt an, sonst hält er vor
+      der Grenze. Im manuellen Stellwerk hält er vor dem Einfahrsignal, und ab
+      dort fährst du. Im automatischen Stellwerk fährt er selbst auf ein freies
+      Übergabegleis und meldet sich dort. Ist keines frei, wartet er vor dem
+      Einfahrsignal.
+    </p>
+  );
+}
+
+function OwnTransferReturn() {
+  return (
+    <p>
+      Leere Wagen werden dort mit wartender Ware beladen, und der Nachbar stellt
+      die regulären Übergabewagen für offene Transporte bereit, die sonst die
+      fremde Übergabe bringen würde. Unter{' '}
+      <b>Fahrplan → Übergabe → Eigene Übergaben</b> öffnest du den konkreten
+      Zug, wählst die Wagen für die Rückfahrt und meldest sie an; übrige eigene
+      Wagen bleiben stehen, nicht gewählte Übergabewagen gehen mit ihrer Ware an
+      den Nachbarn zurück. Kommt neuer Bedarf hinzu, solange die Lok dort steht,
+      holst du mit <b>Wagen für offene Transporte bereitstellen</b> weitere
+      Wagen.
+    </p>
+  );
+}
+
 function OwnTransferText() {
   return (
     <>
@@ -101,19 +133,10 @@ function OwnTransferText() {
         Zugfahrt bis zum Streckenende; Signale und Streckenblock stellst du wie
         sonst. Mitfahren dürfen nur abholbereite oder leere Wagen. Die Ladung
         wird erst bei Ankunft gebucht und bezahlt, danach steht der Zug im
-        Nachbarbahnhof. Leere Wagen werden dort mit wartender Ware beladen.
-        Unter <b>Fahrplan → Übergabe → Eigene Übergaben</b> öffnest du den
-        konkreten Zug, wählst die Wagen für die Rückfahrt und meldest sie an;
-        der Rest bleibt stehen. Die Außenstrecke ist nach Westhafen 5 km, nach
-        Lindenau 9 km lang. Fahrzeit und Tempo ergeben sich aus Lok, Last, Wagen
-        und Bremsregel; beide Dialoge zeigen sie vorab mit dem Restvorrat. Kohle
-        und Wasser werden auch draußen verbraucht; bleibt die Lok liegen,
-        verlangt die Bahnaufsicht Strafe. Bei freier Einfahrt kommt der Zug mit
-        Fahrt an, sonst hält er vor der Grenze. Im manuellen Stellwerk hält er
-        vor dem Einfahrsignal, und ab dort fährst du. Im automatischen Stellwerk
-        fährt er selbst auf ein freies Übergabegleis und meldet sich dort. Ist
-        keines frei, wartet er vor dem Einfahrsignal.
+        Nachbarbahnhof.
       </p>
+      <OwnTransferReturn />
+      <OwnTransferLine />
     </>
   );
 }
