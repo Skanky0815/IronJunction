@@ -9,6 +9,7 @@ import { brakeShelter } from './brake-shelter';
 import type { BrakeCabStyle } from './brake-shelter';
 import { SML_CAB_START } from './sml-spec';
 import { smlCargo } from './sml-cargo';
+import { smlGunLoad } from './sml-military';
 
 import type { SmlLoad } from './sml-spec';
 export { smlPart, smlLength } from './sml-spec';
@@ -29,7 +30,9 @@ export function smlParts(
     })),
     ...smlBody(cab),
     ...(cab ? (style === 'shelter' ? smlShelterParts() : smlCab()) : []),
-    ...smlCargo(load),
+    ...(load === 'gun' || load === 'gun-covered'
+      ? smlGunLoad(cab, load === 'gun-covered')
+      : smlCargo(load)),
     ...smlTailSockets(cab),
   ];
 }

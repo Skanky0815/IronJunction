@@ -2,7 +2,7 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 
 export const SML_CAB_START = 4.7;
-export type SmlLoad = 'empty' | 'logs' | 'boards';
+export type SmlLoad = 'empty' | 'logs' | 'boards' | 'gun' | 'gun-covered';
 export const smlLength = (cab: boolean) => (cab ? 12.9 : 12.2);
 export const smlPart = (
   id: string,

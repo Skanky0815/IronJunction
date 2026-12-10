@@ -5,6 +5,8 @@ import { personnelBone, personnelOval } from './personnel-mesh';
 import {
   personnelTorso,
   personnelHead,
+  trouserColor,
+  uniformColor,
   PERSONNEL_COLORS as C,
 } from './personnel-clothing';
 import { personnelPose } from './personnel-poses';
@@ -22,7 +24,7 @@ export function personnelParts(
     part('neck', neck(p)),
     ...[-1, 1].flatMap((side, i) => [
       part(`leg:${side}`, leg(p, role, i, side)),
-      part(`boot:${side}`, boot(p.feet[i])),
+      part(`boot:${side}`, boot(p.feet[i], role === 'soldier')),
       part(`arm:${side}`, arm(p, role, i, side)),
       part(
         `hand:${side}`,
@@ -66,7 +68,7 @@ function leg(p: PersonnelPose, role: PersonnelRole, i: number, side: number) {
   const hip = point(p.hip.x, p.hip.y + side * 0.105, p.hip.z),
     knee = p.knees[i];
   const ankle = point(p.feet[i].x, p.feet[i].y, 0.115),
-    color = role === 'fireman' ? C.trousers : 0x3f4a54;
+    color = trouserColor(role);
   return [
     ...personnelBone(hip, knee, 0.095, 0.078, color),
     ...personnelOval(knee, point(0.078, 0.076, 0.085), color),
@@ -81,7 +83,7 @@ function arm(p: PersonnelPose, role: PersonnelRole, i: number, side: number) {
     ),
     elbow = p.elbows[i];
   const fireman = role === 'fireman',
-    color = fireman ? C.shirt : C.blue;
+    color = uniformColor(role);
   return [
     ...personnelOval(shoulder, point(0.082, 0.09, 0.09), color),
     ...personnelBone(shoulder, elbow, 0.08, 0.063, color),
@@ -98,7 +100,7 @@ function arm(p: PersonnelPose, role: PersonnelRole, i: number, side: number) {
       : []),
   ];
 }
-function boot(p: Vec3) {
+function boot(p: Vec3, tall = false) {
   return [
     box(p.x - 0.085, p.y - 0.052, 0, 0.22, 0.104, 0.023, 0x282b27),
     ...personnelOval(
@@ -108,9 +110,9 @@ function boot(p: Vec3) {
     ),
     ...personnelBone(
       point(p.x, p.y, 0.07),
-      point(p.x, p.y, 0.16),
-      0.05,
-      0.05,
+      point(p.x, p.y, tall ? 0.36 : 0.16),
+      tall ? 0.058 : 0.05,
+      tall ? 0.06 : 0.05,
       C.boots,
     ),
   ];

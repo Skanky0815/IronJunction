@@ -22,7 +22,7 @@ import {
 
 export const smlSetup = () =>
   typeof location !== 'undefined' &&
-  ['sml', 'sml-views', 'sml-cab-compare'].includes(
+  ['sml', 'sml-views', 'sml-cab-compare', 'sml-militaer'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const smlZoom = () =>
@@ -33,15 +33,27 @@ export const smlZoom = () =>
 export function smlCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [false, true].flatMap((cab) =>
-      (['empty', 'logs', 'boards'] as const).flatMap((load) =>
-        Object.entries(smlViews()).map(([view, label]) => [
-          'sml:' + (cab ? 'cab:' : 'plain:') + load + (view ? ':' + view : ''),
-          smlDefinition(cab, load, view, label),
-        ]),
+      (['empty', 'logs', 'boards', 'gun', 'gun-covered'] as const).flatMap(
+        (load) =>
+          Object.entries(smlViews()).map(([view, label]) => [
+            'sml:' +
+              (cab ? 'cab:' : 'plain:') +
+              load +
+              (view ? ':' + view : ''),
+            smlDefinition(cab, load, view, label),
+          ]),
       ),
     ),
   );
 }
+const LOAD_LABELS: Record<SmlLoad, string> = {
+  empty: 'leer',
+  logs: 'Rundholz',
+  boards: 'Schnittholz',
+  gun: 'Feldgeschütz',
+  'gun-covered': 'Feldgeschütz verdeckt',
+};
+
 function smlDefinition(
   cab: boolean,
   load: SmlLoad,
@@ -52,7 +64,7 @@ function smlDefinition(
     label:
       'Sml · A4-Entwurf · ' +
       (cab ? 'mit Bremserhaus · ' : '') +
-      { empty: 'leer', logs: 'Rundholz', boards: 'Schnittholz' }[load] +
+      LOAD_LABELS[load] +
       label,
     prefix: 'SML',
     category: 'vehicle',
@@ -71,6 +83,7 @@ function smlDefinition(
 export function smlDefaults(): LabAsset[] {
   if (smlCabCompareSetup()) return smlCabCompareDefaults();
   if (smlViewsSetup()) return smlViewDefaults();
+  if (militarySetup()) return militaryDefaults();
   return [
     { id: 'S01', kind: 'sml:plain:empty', x: -9, y: -8, angle: Math.PI / 10 },
     { id: 'S02', kind: 'sml:cab:empty', x: 9, y: -8, angle: Math.PI / 10 },
@@ -79,6 +92,32 @@ export function smlDefaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 0, y: 13, angle: 0 },
   ];
 }
+const militarySetup = () =>
+  new URLSearchParams(location.search).get('setup') === 'sml-militaer';
+
+function militaryDefaults(): LabAsset[] {
+  return [
+    { id: 'M01', kind: 'sml:plain:gun', x: -9, y: -8, angle: Math.PI / 10 },
+    {
+      id: 'M02',
+      kind: 'sml:plain:gun-covered',
+      x: 9,
+      y: -8,
+      angle: Math.PI / 10,
+    },
+    { id: 'M03', kind: 'sml:cab:gun', x: -9, y: 1, angle: (Math.PI * 11) / 10 },
+    { id: 'M04', kind: 'sml:plain:gun:side', x: 9, y: 1, angle: 0 },
+    {
+      id: 'M05',
+      kind: 'sml:plain:gun-covered:side',
+      x: 9,
+      y: 9,
+      angle: Math.PI,
+    },
+    { id: 'REF', kind: 'interlocking', x: -9, y: 12, angle: 0 },
+  ];
+}
+
 export function drawLabSml(view: LabView, asset: LabAsset, state: LabState) {
   if (!restoreNature(view, asset)) {
     const car = smlLabCar(view, asset);

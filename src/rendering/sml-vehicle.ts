@@ -6,6 +6,8 @@ export const isSmlVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' && v.model === 'Sml (Ru) · Rungenwagen';
 
 export function smlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SmlLoad {
+  if (/geschütz/i.test(v.cargo))
+    return /verdeckt|plane/i.test(v.cargo) ? 'gun-covered' : 'gun';
   if (v.load <= 0) return 'empty';
   if (/rundholz/i.test(v.cargo)) return 'logs';
   return /schnittholz|bretter/i.test(v.cargo) ? 'boards' : 'empty';

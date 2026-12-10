@@ -60,8 +60,11 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
       { mark: 'G', cargo: 'Truppen', load: 4, brakeCab: true },
       { mark: 'G', cargo: 'Pferde', load: 5 },
       { mark: 'G', cargo: 'Pferde', load: 5 },
-      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8 },
-      { mark: 'Sml (Ru)', cargo: 'Feldfahrzeuge', load: 8, brakeCab: true },
+      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3 },
+      { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3, brakeCab: true },
+      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, facing: -1 },
+      { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3 },
+      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, brakeCab: true },
     ],
   },
   goods: {

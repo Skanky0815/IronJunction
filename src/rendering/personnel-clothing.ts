@@ -11,7 +11,24 @@ export const PERSONNEL_COLORS = {
   cap: 0x303d48,
   shirt: 0x7d8177,
   trousers: 0x4e4c44,
+  fieldGrey: 0x6a6c5c,
+  stoneGrey: 0x56584d,
+  capBand: 0x7a2f2a,
 };
+
+export function uniformColor(role: PersonnelRole) {
+  if (role === 'fireman') return PERSONNEL_COLORS.shirt;
+  return role === 'soldier'
+    ? PERSONNEL_COLORS.fieldGrey
+    : PERSONNEL_COLORS.blue;
+}
+
+export const trouserColor = (role: PersonnelRole) =>
+  role === 'fireman'
+    ? PERSONNEL_COLORS.trousers
+    : role === 'soldier'
+      ? PERSONNEL_COLORS.stoneGrey
+      : 0x3f4a54;
 export function personnelTorso(p: PersonnelPose, role: PersonnelRole) {
   const fireman = role === 'fireman',
     h = p.hip,
@@ -24,18 +41,22 @@ export function personnelTorso(p: PersonnelPose, role: PersonnelRole) {
     { center: point(s.x, s.y, s.z + 0.045), rx: 0.07, ry: 0.075 },
   ];
   return [
-    ...personnelLoft(
-      sections,
-      fireman ? PERSONNEL_COLORS.shirt : PERSONNEL_COLORS.blue,
-    ),
-    ...frontDetails(p, fireman),
+    ...personnelLoft(sections, uniformColor(role)),
+    ...frontDetails(p, fireman, role === 'soldier'),
   ];
 }
-function frontDetails(p: PersonnelPose, fireman: boolean) {
+const DETAIL = {
+  railway: { lapel: 0x67717a, button: 0x9b947e, pocket: 0x35434d },
+  soldier: { lapel: 0x585b4b, button: 0x8f8c7a, pocket: 0x4d4f42 },
+};
+
+function frontDetails(p: PersonnelPose, fireman: boolean, soldier: boolean) {
   const h = p.hip,
-    s = p.shoulder;
+    s = p.shoulder,
+    c = soldier ? DETAIL.soldier : DETAIL.railway;
   if (fireman) return suspenders(h, s);
   return [
+    ...(soldier ? belt(h) : []),
     ...[-1, 1].map((side) =>
       surface(
         [
@@ -43,7 +64,7 @@ function frontDetails(p: PersonnelPose, fireman: boolean) {
           point(s.x + 0.12, s.y + side * 0.135, s.z - 0.045),
           point(s.x + 0.15, s.y + side * 0.055, s.z - 0.23),
         ],
-        0x67717a,
+        c.lapel,
       ),
     ),
     ...[0.14, 0.25, 0.36].map((dz) =>
@@ -51,11 +72,19 @@ function frontDetails(p: PersonnelPose, fireman: boolean) {
         point(h.x + 0.155, h.y, h.z + dz),
         point(h.x + 0.17, h.y, h.z + dz),
         0.012,
-        0x9b947e,
+        c.button,
       ),
     ),
-    box(h.x + 0.14, h.y - 0.13, h.z + 0.015, 0.012, 0.1, 0.08, 0x35434d),
+    box(h.x + 0.14, h.y - 0.13, h.z + 0.015, 0.012, 0.1, 0.08, c.pocket),
   ];
+}
+
+function belt(h: Vec3) {
+  return personnelOval(
+    point(h.x + 0.012, h.y, h.z + 0.07),
+    point(0.142, 0.178, 0.028),
+    0x2a2722,
+  );
 }
 export function personnelHead(p: PersonnelPose, role: PersonnelRole) {
   const c = p.head,
@@ -68,7 +97,7 @@ export function personnelHead(p: PersonnelPose, role: PersonnelRole) {
       PERSONNEL_COLORS.skin,
     ),
     ...ears(c),
-    ...cap(c, fireman),
+    ...(role === 'soldier' ? fieldCap(c) : cap(c, fireman)),
     ...faceDetails(c),
   ];
 }
@@ -99,6 +128,21 @@ function cap(c: Vec3, fireman: boolean) {
           ),
         ]
       : []),
+  ];
+}
+
+function fieldCap(c: Vec3) {
+  return [
+    ...personnelOval(
+      point(c.x - 0.005, c.y, c.z + 0.11),
+      point(0.122, 0.112, 0.05),
+      PERSONNEL_COLORS.fieldGrey,
+    ),
+    ...personnelOval(
+      point(c.x - 0.005, c.y, c.z + 0.075),
+      point(0.116, 0.108, 0.022),
+      PERSONNEL_COLORS.capBand,
+    ),
   ];
 }
 
