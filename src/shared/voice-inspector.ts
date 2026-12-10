@@ -10,6 +10,8 @@ const QUIPS: Record<string, string> = {
   pushed:
     'Eine Übergabe zieht man. Geschoben wird im Bahnhof, nicht auf der Strecke.',
   tail: 'Ein Zugschluss ohne Bremse ist ein Schluss, den ich nicht teilen kann.',
+  clearance:
+    'Ein Bahnhof, in dem sich nichts mehr bewegt, ist ein Museum. Den Eintritt bezahlen Sie.',
 };
 
 const quip = (v: Vars) =>

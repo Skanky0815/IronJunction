@@ -82,6 +82,27 @@
 .day-end-waiting {
   color: var(--rust-700);
 }
+.day-end-waiting .link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.app-dialog.emergency-dialog {
+  height: auto;
+  width: 520px;
+}
+.emergency-dialog p {
+  margin: 0 0 14px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+.emergency-price {
+  color: var(--rust-700);
+}
 .day-end-actions {
   display: flex;
   justify-content: flex-end;

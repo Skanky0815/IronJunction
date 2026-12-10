@@ -28,6 +28,7 @@ export const WATER_PRICE = 1.2;
 export const REPAIR_RATE = 0.002;
 export const MISSED_STOP_PENALTY = 18;
 export const NIGHT_FEE = 12;
+export const EMERGENCY_CLEARANCE_PRICE = 2000;
 
 export const TRAIN_FEE: Record<ServiceId, number> = {
   passenger: 18,

@@ -76,6 +76,10 @@ function openBooks(s: GameState) {
 export function endServiceDay(s: GameState) {
   const reason = dayEndReason(s);
   if (reason) throw Error(reason);
+  changeServiceDay(s);
+}
+
+export function changeServiceDay(s: GameState) {
   const from = s.time;
   closeBooks(s);
   clearNight(s);

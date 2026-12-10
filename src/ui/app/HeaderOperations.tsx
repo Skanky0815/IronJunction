@@ -4,6 +4,7 @@ import { clock } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
 import { unreadRadio } from '../radio/radio-view';
 import { DayEndButton } from './DayEndDialog';
+import { EmergencyButton } from './EmergencyDialog';
 
 function PauseButton({ ctx }: { ctx: AppCtx }) {
   const { state, command } = ctx;
@@ -75,6 +76,7 @@ export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
     <div className="header-operations" aria-label="Betriebssteuerung">
       <TimeControl ctx={ctx} />
       <DayEndButton ctx={ctx} />
+      <EmergencyButton ctx={ctx} />
       <button
         className={`radio-button secondary ${panels.logOpen ? 'active' : ''}`}
         aria-label={

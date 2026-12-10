@@ -10,6 +10,7 @@ import { TransfersDialog } from '../transfers/TransfersDialog';
 import { RadioLog } from '../radio/RadioLog';
 import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
+import { EmergencyDialog } from './EmergencyDialog';
 import { useDayEndAutosave } from './useDayEndAutosave';
 import { dialectOf } from '../radio/voice-option';
 
@@ -31,6 +32,15 @@ function Toasts({ toast, error }: { toast: string; error: string }) {
   );
 }
 
+function DayDialogs({ ctx }: { ctx: AppCtx }) {
+  return (
+    <>
+      <DayEndDialog ctx={ctx} />
+      <EmergencyDialog ctx={ctx} />
+    </>
+  );
+}
+
 export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   const { panels } = ctx.ui;
   usePauseGuard(ctx);
@@ -45,7 +55,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <ServiceDialogs ctx={ctx} />
       <CashbookDialog ctx={ctx} />
       <TransfersDialog ctx={ctx} />
-      <DayEndDialog ctx={ctx} />
+      <DayDialogs ctx={ctx} />
       {panels.industryDialog && (
         <IndustryDialog
           state={ctx.state}

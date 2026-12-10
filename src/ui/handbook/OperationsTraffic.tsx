@@ -1,5 +1,5 @@
 import { Section } from './Figure';
-import { NIGHT_FEE } from '../../simulation/prices';
+import { EMERGENCY_CLEARANCE_PRICE, NIGHT_FEE } from '../../simulation/prices';
 import { mark } from '../ledger/format';
 
 export function TimetableSection() {
@@ -33,6 +33,18 @@ export function TimetableSection() {
   );
 }
 
+function EmergencyItem() {
+  return (
+    <li>
+      Haben sich Bahnhof und Strecken festgefahren, ordnet der Rettungsring
+      neben der Uhr eine <b>Noträumung</b> an, auch tagsüber. Sie kostet{' '}
+      {mark(EMERGENCY_CLEARANCE_PRICE, 0)}, nimmt alle Streckendienste zum
+      Nachbarn zurück und beendet sofort den Tag wie oben; eigene Fahrzeuge
+      bleiben stehen, ihre Fahraufträge enden.
+    </li>
+  );
+}
+
 export function DayEndSection() {
   return (
     <Section title="Dienstende">
@@ -57,6 +69,7 @@ export function DayEndSection() {
           ihren Arbeitszeiten weiter, soweit Lager und Rohstoffe reichen. Je
           eigener Lok kostet die Nacht {mark(NIGHT_FEE, 0)} Pauschale.
         </li>
+        <EmergencyItem />
       </ul>
     </Section>
   );

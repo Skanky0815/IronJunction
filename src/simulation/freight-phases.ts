@@ -254,7 +254,7 @@ function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
     dispatch(s, c, target.edgeId, target.distance, 'shunt');
   }
 }
-function completeVisit(s: GameState, f: Freight, c: Consist) {
+export function completeVisit(s: GameState, f: Freight, c: Consist) {
   delete f.pwTurnTracks;
   freightPhase(s, 'complete');
   delete c.train;

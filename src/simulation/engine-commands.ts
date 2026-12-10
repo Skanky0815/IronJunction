@@ -23,6 +23,7 @@ import { clearPullOut, startPullOut } from './engine-pull-out';
 import { driveToWorkshop } from './engine-workshop';
 import { setBlockPostMode } from './engine-block-commands';
 import { endServiceDay } from './day-end';
+import { emergencyClearance } from './emergency-clearance';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
@@ -176,6 +177,17 @@ function procurementHandlers(): Pick<
     purchasePickup: (s, c) => setPurchasePickup(s, c.purchaseId, c.pickup),
   };
 }
+function dayHandlers(): Pick<
+  GlobalHandlers,
+  'pause' | 'endDay' | 'emergencyClearance' | 'speed'
+> {
+  return {
+    pause: togglePause,
+    endDay: endServiceDay,
+    emergencyClearance,
+    speed: setSimulationSpeed,
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
@@ -185,9 +197,7 @@ function createGlobalHandlers(): GlobalHandlers {
     prepareRoute,
     releasePreparedRoute,
     shuntPermit: setShuntPermit,
-    pause: togglePause,
-    endDay: endServiceDay,
-    speed: setSimulationSpeed,
+    ...dayHandlers(),
     requestLinePermission: requestLine,
     blockPostMode: setBlockPostMode,
     interlockingMode: setInterlockingMode,

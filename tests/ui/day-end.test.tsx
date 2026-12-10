@@ -62,4 +62,39 @@ describe('Dienstende', () => {
     const end = within(open).getByRole('button', { name: 'Dienst beenden' });
     expect((end as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('ordnet aus der Wartemeldung nach Bestätigung eine Noträumung an', () => {
+    const s = createGame();
+    s.time = 21 * 3600;
+    s.passenger!.phase = 'arriving';
+    const game = renderShell(s, null);
+    fireEvent.click(
+      within(dialog()!).getByRole('button', { name: 'Noträumung' }),
+    );
+    const confirm = screen.getByRole('dialog', { name: 'Noträumung' });
+    expect(confirm.textContent).toContain('2.000');
+    expect(confirm.textContent).toContain('Noch unterwegs: Personenzug');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Abbrechen' }));
+    expect(game.commands).not.toContainEqual({ type: 'emergencyClearance' });
+    fireEvent.click(
+      within(dialog()!).getByRole('button', { name: 'Weiterspielen' }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', {
+        name: 'Noträumung',
+      }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Noträumung' })).getByRole(
+        'button',
+        { name: 'Noträumung anordnen' },
+      ),
+    );
+    expect(game.commands).toContainEqual({ type: 'emergencyClearance' });
+    expect(game.latest.state.time).toBe(86400 + 8 * 3600);
+    expect(s.passenger!.phase).toBe('arriving');
+    expect(game.latest.state.passenger!.phase).toBe('scheduled');
+    expect(dialog()).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Noträumung' })).toBeNull();
+  });
 });

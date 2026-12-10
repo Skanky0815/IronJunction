@@ -78,6 +78,7 @@ import { overtakeAwaited, overtaker } from './overtaking';
 import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
+import { approachHome } from './through-approach';
 
 function createThroughTrain(
   s: GameState,
@@ -250,6 +251,7 @@ function drive(run: Run, c: Consist) {
     'train',
   );
   closeDoors(run, c);
+  approachHome(run, c);
 }
 
 function runPhase(run: Run): ThroughPhase {

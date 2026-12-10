@@ -201,7 +201,8 @@ function useDialogs() {
   >(null);
   const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
     [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null),
-    [dayEnd, setDayEnd] = useState(false);
+    [dayEnd, setDayEnd] = useState(false),
+    [emergency, setEmergency] = useState(false);
   return {
     industryDialog,
     setIndustryDialog,
@@ -209,6 +210,8 @@ function useDialogs() {
     setServiceDialog,
     dayEnd,
     setDayEnd,
+    emergency,
+    setEmergency,
     transferLocomotiveId,
     setTransferLocomotiveId,
   };

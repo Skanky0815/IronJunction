@@ -93,12 +93,19 @@ function DaySummary({
   );
 }
 
-function Waiting({ trains }: { trains: string[] }) {
+function Waiting({ trains, ctx }: { trains: string[]; ctx: AppCtx }) {
   if (!trains.length) return null;
   return (
     <p className="day-end-waiting" role="status">
       Warten auf: {trains.join(', ')}. Der Dienst endet erst, wenn kein Zug mehr
-      auf der Strecke oder in der Einfahrt ist.
+      auf der Strecke oder in der Einfahrt ist. Geht nichts mehr, hilft die{' '}
+      <button
+        className="link-button"
+        onClick={() => ctx.ui.panels.setEmergency(true)}
+      >
+        Noträumung
+      </button>
+      .
     </p>
   );
 }
@@ -143,7 +150,7 @@ export function DayEndDialog({ ctx }: { ctx: AppCtx }) {
       onClose={close}
     >
       <DayEndText state={ctx.state} />
-      <Waiting trains={trains} />
+      <Waiting trains={trains} ctx={ctx} />
       <Actions
         blocked={trains.length > 0 || inServiceHours(ctx.state.time)}
         onClose={close}
