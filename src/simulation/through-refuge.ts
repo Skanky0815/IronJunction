@@ -8,6 +8,7 @@ import { decideSiding, sidingFits } from './overtaking';
 import { itinerary, moveConflict } from './station-conflicts';
 import type { Itinerary } from './station-conflicts';
 import { stationOf } from './station-arrival';
+import { automaticDispatch } from './dispatcher';
 import { consistLength, occupancy } from './track';
 import {
   OVERTAKING_TRACKS,
@@ -116,6 +117,7 @@ export function chooseThroughSiding(
   t: ThroughTraffic,
   c: Consist,
 ) {
+  if (!automaticDispatch(s)) return;
   const previous = t.awaitService === null ? t.siding : null;
   decideSiding(s, service, t, c);
   if (t.siding !== null) return;

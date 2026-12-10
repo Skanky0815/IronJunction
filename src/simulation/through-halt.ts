@@ -7,10 +7,24 @@ import { holdForDoors, openDoors } from './passenger-doors';
 import { recordArrival } from './timetable';
 import { serviceLines } from './train-services';
 import { haltStop, haltsAtPlatform } from './through-routes';
-import { setPhase, type Front, type Run } from './through-run';
+import { consistOf, setPhase, type Front, type Run } from './through-run';
+import { automaticDispatch } from './dispatcher';
+import { stationOf, stationStopAhead } from './station-arrival';
 
-export const haltTarget = (run: Run) =>
-  haltStop(run.s.network, run.t.direction);
+function setPlatform(run: Run) {
+  const c = consistOf(run.s, run.t);
+  if (c.offstage) return null;
+  const marker = stationStopAhead(run.s, c, stationOf(run.s.network));
+  return marker?.platform
+    ? { edgeId: marker.position.edgeId, distance: marker.position.distance }
+    : null;
+}
+
+export function haltTarget(run: Run) {
+  const planned = haltStop(run.s.network, run.t.direction);
+  if (automaticDispatch(run.s)) return planned;
+  return setPlatform(run) ?? planned;
+}
 
 export function heading(run: Run) {
   return haltsAtPlatform(run.service) && run.t.phase !== 'departing'
@@ -18,11 +32,25 @@ export function heading(run: Run) {
     : null;
 }
 
-export function atHalt(front: Front, run: Run) {
-  const stop = haltTarget(run);
+function near(front: Front, stop: { edgeId: string; distance: number }) {
   return (
     front.edgeId === stop.edgeId && Math.abs(front.distance - stop.distance) < 1
   );
+}
+
+function atSetPlatform(front: Front, run: Run) {
+  return run.s.network.stopMarkers.some(
+    (m) =>
+      m.kind === 'stop' &&
+      !!m.platform &&
+      m.position.direction === front.direction &&
+      near(front, m.position),
+  );
+}
+
+export function atHalt(front: Front, run: Run) {
+  if (!automaticDispatch(run.s) && atSetPlatform(front, run)) return true;
+  return near(front, haltTarget(run));
 }
 
 export function stopAtPlatform(run: Run, c: Consist) {

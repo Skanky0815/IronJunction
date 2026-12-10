@@ -8,7 +8,7 @@ import { offstageAt, portalById, withinZone } from './portals';
 import { lineDef } from './line-blocks';
 import { launchEntry } from './entry-speed';
 import { virtualConflict } from './virtual-line-dispatch';
-import { opposingCommitment } from './line-commitment';
+import { advanceReason, entryReason } from './dispatcher';
 import {
   lineStatus,
   lineState,
@@ -18,7 +18,6 @@ import {
 } from './line-blocks';
 import { blockAt, blockState } from './blocks';
 import { trainLabel } from './train-numbers';
-import { entryConflict, moveConflict } from './station-conflicts';
 import { SERVICE_NAMES, SERVICES } from './train-services';
 
 export const MAX_VISITING_TRAIN_LENGTH = 200;
@@ -71,10 +70,8 @@ function serviceName(s: GameState, c: Consist) {
   );
 }
 export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
-  const conflict = c && entryConflict(s, c);
-  if (conflict) return conflictReason(s, conflict);
-  const opposing = c && opposingCommitment(s, c);
-  if (opposing) return opposing;
+  const reason = c && entryReason(s, c);
+  if (reason) return reason;
   const line = lineOf(s, portalId);
   return (
     linePermissionConflict(s, line, 'inbound') ??
@@ -82,8 +79,7 @@ export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
   );
 }
 export function enterTraffic(s: GameState, c: Consist, portalId: string) {
-  if (!entryClear(s, portalId) || entryConflict(s, c)) return false;
-  if (opposingCommitment(s, c)) return false;
+  if (!entryClear(s, portalId) || entryReason(s, c)) return false;
   const portal = portalById(s.network, portalId);
   const permission = takeInboundPermission(s, portal.lineId);
   if (permission) emit(s, permission);
@@ -195,9 +191,9 @@ export function conflictReason(
     .join(', ')}).`;
 }
 function held(s: GameState, c: Consist, t: Controller, label: string) {
-  const conflict = moveConflict(s, c);
-  if (conflict) trafficWait(s, t, label, conflictReason(s, conflict));
-  return !!conflict;
+  const reason = advanceReason(s, c);
+  if (reason) trafficWait(s, t, label, reason);
+  return !!reason;
 }
 export function dispatchTraffic(
   s: GameState,

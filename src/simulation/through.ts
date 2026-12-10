@@ -41,7 +41,8 @@ import {
   recordArrival,
   recordDeparture,
 } from './timetable';
-import { admitted, precedenceReason } from './dispatching';
+import { admitted } from './dispatching';
+import { advanceReason, entryPrecedence } from './dispatcher';
 import {
   serviceLines,
   serviceLocomotive,
@@ -72,7 +73,7 @@ import {
   throughDestination,
   throughHomeStop,
 } from './through-routes';
-import { itinerary, moveConflict } from './station-conflicts';
+import { itinerary } from './station-conflicts';
 import { overtakeAwaited, overtaker } from './overtaking';
 import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
@@ -224,7 +225,7 @@ function startVisit(run: Run, c: Consist) {
   const arrival = lineArrival(s, c, side, Math.max(t.nextDue, t.availableAt));
   if (!arrival.arrived) return lineWait(s, t, who(run), arrival);
   chooseThroughSiding(s, service, t, c);
-  const reason = precedenceReason(s, service, side);
+  const reason = entryPrecedence(s, service, side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, t, who(run), reason ?? entryWaitReason(s, side, c));
     return;
@@ -273,7 +274,7 @@ function startRun(run: Run, c: Consist) {
 function approach(run: Run, c: Consist, front: Front) {
   const { s, service, t } = run;
   chooseThroughSiding(s, service, t, c);
-  if (!moveConflict(s, c, mergedEntry(itinerary(s, c)!)))
+  if (!advanceReason(s, c, mergedEntry(itinerary(s, c)!)))
     return startRun(run, c);
   if (at(front, throughHomeStop(s, service, t)))
     return setPhase(run, 'atSignal');

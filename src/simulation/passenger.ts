@@ -21,7 +21,8 @@ import {
   recordArrival,
   recordDeparture,
 } from './timetable';
-import { admitted, precedenceReason } from './dispatching';
+import { admitted } from './dispatching';
+import { entryPrecedence } from './dispatcher';
 import {
   serviceLines,
   serviceLocomotive,
@@ -188,7 +189,7 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
   const arrival = lineArrival(s, c, side, Math.max(p.nextDue, p.availableAt));
   if (!arrival.arrived) return lineWait(s, p, who(s, p), arrival);
-  const reason = precedenceReason(s, 'passenger', side);
+  const reason = entryPrecedence(s, 'passenger', side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
     return;

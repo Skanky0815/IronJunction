@@ -19,12 +19,12 @@ import {
   entryWaitReason,
   trafficWait,
 } from './traffic';
-import { entryConflict } from './station-conflicts';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
 import { launchEntry } from './entry-speed';
 import { lineArrival, lineWait } from './line-arrival';
+import { entryReason } from './dispatcher';
 import type { RadioTarget } from '../shared/types';
 import type { VoiceLine } from '../shared/voice-lines';
 import {
@@ -88,7 +88,7 @@ function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
   const portal = portalById(s.network, trip.portalId);
-  if (!entryClear(s, portal.id) || entryConflict(s, c)) {
+  if (!entryClear(s, portal.id) || entryReason(s, c)) {
     trafficWait(
       s,
       trip,

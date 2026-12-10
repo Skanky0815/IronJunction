@@ -3,9 +3,10 @@ import { locate, routeTo } from './track';
 import { trafficQuiet } from './traffic';
 import { homeSignalId, throughHomeStop } from './through-routes';
 import type { Run } from './through-run';
+import { automaticDispatch } from './dispatcher';
 
 export function approachHome({ s, service, t }: Run, c: Consist) {
-  if (c.offstage || c.target !== null) return;
+  if (!automaticDispatch(s) || c.offstage || c.target !== null) return;
   const stop = throughHomeStop(s, service, t);
   const front = locate(s.network, c.path, c.head);
   const route = routeTo(s.network, front, stop.edgeId, stop.distance);

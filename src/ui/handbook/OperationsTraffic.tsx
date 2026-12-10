@@ -2,6 +2,21 @@ import { Section } from './Figure';
 import { EMERGENCY_CLEARANCE_PRICE, NIGHT_FEE } from '../../simulation/prices';
 import { mark } from '../ledger/format';
 
+function OrderItem() {
+  return (
+    <li>
+      Gerade Nummern fahren nach Westhafen, ungerade nach Lindenau. Sind beim
+      Nachbarn mehrere Züge fällig, fährt der Personenzug zuerst ab; im
+      manuellen Stellwerk ziehst du mit <b>Vorlassen</b> einen wartenden Zug
+      vor. Im automatischen Stellwerk ordnet die Zuglenkung Einfahrt und
+      Kreuzungen selbst. Im manuellen Stellwerk entscheidest du allein: Die Züge
+      fahren bis zum nächsten Halt zeigenden Signal und folgen deinen
+      Fahrstraßen, der D hält am Bahnsteig der gestellten Fahrstraße. Der Grund
+      des Wartens steht im Tooltip der Zeile.
+    </li>
+  );
+}
+
 export function TimetableSection() {
   return (
     <Section title="Fahrplan und Zugmeldebuch">
@@ -18,12 +33,7 @@ export function TimetableSection() {
           Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>; erst
           dann wird die Zugleistung bezahlt.
         </li>
-        <li>
-          Gerade Nummern fahren nach Westhafen, ungerade nach Lindenau. Wollen
-          mehrere Züge gleichzeitig einfahren, hat der Personenzug Vorrang; im
-          manuellen Stellwerk ziehst du mit <b>Vorlassen</b> einen wartenden Zug
-          vor. Der Grund des Wartens steht im Tooltip der Zeile.
-        </li>
+        <OrderItem />
         <li>
           Je Leistung wählst du die Lok aus den freigegebenen Bauarten; ein
           Wechsel ist möglich, solange der Zug außerhalb wartet.

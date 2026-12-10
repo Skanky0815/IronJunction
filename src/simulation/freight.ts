@@ -10,7 +10,8 @@ import { emit } from './engine-events';
 import { announceByRadio } from './radio';
 import { occupancy, COUPLER_GAP } from './track';
 import { announceTrain } from './timetable';
-import { admitted, precedenceReason } from './dispatching';
+import { admitted } from './dispatching';
+import { entryPrecedence } from './dispatcher';
 import {
   launchArrival,
   releaseTraffic,
@@ -113,7 +114,7 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     lineWait(s, f, 'Übergabelok', arrival);
     return false;
   }
-  const reason = precedenceReason(s, 'freight', side);
+  const reason = entryPrecedence(s, 'freight', side);
   if (reason || !entryClear(s, side) || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return false;
@@ -157,7 +158,7 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
     f.enabled,
   );
   if (!arrival.arrived) return lineWait(s, f, freightWho(s), arrival);
-  const reason = precedenceReason(s, 'freight', side);
+  const reason = entryPrecedence(s, 'freight', side);
   if (reason || !enterTraffic(s, c, side)) {
     freightWaiting(s, reason ?? entryWaitReason(s, side, c));
     return;

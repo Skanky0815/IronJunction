@@ -1,13 +1,10 @@
 import type { Consist, GameState, LineBlockState } from '../shared/types';
 import { lineDef, linePermissionConflict, lineStatus } from './line-blocks';
-import { entryConflict } from './station-conflicts';
-import { conflictReason, entryClear, trafficWait } from './traffic';
+import { entryClear, trafficWait } from './traffic';
 import { portalOfLine } from './portals';
-import { departurePrecedence } from './dispatching';
-import { opposingCommitment } from './line-commitment';
+import { departureReason, entryReason } from './dispatcher';
 import { lineTrainOf, virtualLength } from './virtual-line';
 import {
-  consentReason,
   departInbound,
   inboundStartReason,
   lineOfPortal,
@@ -41,10 +38,6 @@ export function inboundDepartureReason(
   if (virtual) return virtual;
   const permission = linePermissionConflict(s, line.id, 'inbound', c.id);
   if (permission) return permission;
-  const conflict = entryConflict(s, c);
-  if (conflict) return conflictReason(s, conflict);
-  const opposing = opposingCommitment(s, c);
-  if (opposing) return opposing;
   return outboundBusy(s, line)
     ? `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`
     : null;
@@ -81,8 +74,7 @@ export function lineArrival(
     };
   if (s.time < departAt) return WAITING;
   const reason =
-    departurePrecedence(s, c.id, portalId) ??
-    (consent ? consentReason(s, line, c) : null) ??
+    departureReason(s, c, portalId, consent) ??
     inboundDepartureReason(s, line, c);
   if (!reason) departInbound(s, line, c);
   return { ...WAITING, reason };
@@ -92,7 +84,7 @@ export function inboundEntryOpen(s: GameState, lineId: string, t: LineTrain) {
   const c = s.consists.find((x) => x.id === t.consistId);
   if (!c) return false;
   return (
-    entryClear(s, portalOfLine(s.network, lineId).id) && !entryConflict(s, c)
+    entryClear(s, portalOfLine(s.network, lineId).id) && !entryReason(s, c)
   );
 }
 
