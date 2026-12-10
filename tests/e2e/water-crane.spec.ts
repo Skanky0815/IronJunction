@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { openTestLevel, point, selectVehicle, T3 } from './helpers';
+import {
+  openOptions,
+  openTestLevel,
+  point,
+  selectVehicle,
+  T3,
+} from './helpers';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
 import { level as beforeCrane } from '../../src/test-levels/levels/e2e-bw-wasserkran';
 import { level as atCrane } from '../../src/test-levels/levels/e2e-bw-wasserkran-am-kran';
@@ -92,11 +98,7 @@ test('selected locomotive target remains highlighted above vehicles and can be t
     .click();
   await expect(map).toHaveAttribute('data-journey-target-highlighted', 'true');
   const target = await map.getAttribute('data-journey-target');
-  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
-  await page
-    .getByRole('dialog', { name: 'Optionen', exact: true })
-    .getByRole('tab', { name: 'Ansicht', exact: true })
-    .click();
+  await openOptions(page);
   await page
     .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
     .click();

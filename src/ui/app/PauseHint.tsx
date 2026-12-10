@@ -20,7 +20,7 @@ function pauseKeys() {
 export function PauseHint({ ctx }: { ctx: AppCtx }) {
   useBindings();
   const { pauseHint, mapReady } = ctx.ui.panels;
-  if (!mapReady || !ctx.state.paused) return null;
+  if (!mapReady || !ctx.state.paused || ctx.ui.menu.menu) return null;
   const reason = pauseHint ?? 'manual';
   const keys = pauseKeys();
   return (

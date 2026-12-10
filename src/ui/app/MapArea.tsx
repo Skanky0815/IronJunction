@@ -35,7 +35,6 @@ function mapHandlers(ctx: AppCtx) {
         ? (nav.picker.preview?.(pick) ?? null)
         : routeAction(ctx.state, ctx.sel.consist?.id, pick),
     onLoaded: () => {
-      ctx.ui.panels.openStartHandbook();
       ctx.ui.panels.mapLoaded(ctx.state.paused);
     },
   };

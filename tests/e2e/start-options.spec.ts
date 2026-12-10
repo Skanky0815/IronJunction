@@ -5,10 +5,8 @@ import { level } from '../../src/test-levels/levels/e2e-testgleis';
 test('swiping the startup aid switch updates the real map overlays without toggling twice', async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('ironjunction.handbookOnStart', 'true'),
-  );
   await openTestLevel(page, level.id);
+  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const aids = page.getByRole('switch', {
     name: 'Alle Hilfsmarkierungen',
     exact: true,

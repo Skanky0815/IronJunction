@@ -2,7 +2,6 @@ import { StartOptions } from './StartOptions';
 import { useEffect, useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { Dialog } from '../common/Dialog';
-import { handbookOnStart, setHandbookOnStart } from './handbook-start';
 import { Tabs } from '../common/Tabs';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
 import { VehicleChapter } from '../handbook/VehicleChapter';
@@ -67,25 +66,7 @@ function StartChapter({ ctx }: { ctx: AppCtx }) {
         <TrainFront size={15} />
         Mit der T 3 loslegen
       </button>
-      <StartToggle />
     </>
-  );
-}
-
-function StartToggle() {
-  const [show, setShow] = useState(handbookOnStart);
-  return (
-    <label className="handbook-start">
-      <input
-        type="checkbox"
-        checked={show}
-        onChange={(e) => {
-          setShow(e.target.checked);
-          setHandbookOnStart(e.target.checked);
-        }}
-      />
-      Handbuch beim Spielstart öffnen
-    </label>
   );
 }
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { renderWithGame, Shell } from './harness';
+import { renderWithGame, Shell, openOptions } from './harness';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
 import { validateSave } from '../../src/persistence/save';
 
@@ -159,7 +159,7 @@ describe('Funk', () => {
     expect(toasts().textContent).toContain(
       '„Ick fang jetzt an, Ziel: Gleis 5.“',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+    openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
     fireEvent.click(
       screen.getByRole('switch', { name: 'Regionale Sprachfärbung im Funk' }),

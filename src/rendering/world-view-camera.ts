@@ -230,7 +230,7 @@ function placeTrackPlates(ctx: WorldContext, view: CameraView) {
       `translate(${screen[i].x}px,${rows[i]}px) translate(-50%,-50%)`;
 }
 
-const START_CENTER = { x: 600, y: 345 };
+export const START_CENTER = { x: 600, y: 345 };
 
 export function watchResize(
   element: HTMLDivElement,

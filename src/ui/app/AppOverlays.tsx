@@ -1,3 +1,4 @@
+import { MenuLayer } from '../menu/MenuLayer';
 import { Check } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { HandbookDialog } from './Handbook';
@@ -49,6 +50,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
     <>
       {panels.logOpen && <RadioLog ctx={ctx} />}
       <Toasts toast={panels.toast} error={error} />
+      <MenuLayer ctx={ctx} />
       {panels.handbook && <HandbookDialog ctx={ctx} />}
       {panels.optionsOpen && <ViewOptions ctx={ctx} />}
       <ServiceDialogs ctx={ctx} />

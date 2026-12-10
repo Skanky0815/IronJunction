@@ -68,46 +68,5 @@ export function validateSave(value: unknown): GameState {
   validateTransfers(s);
   return structuredClone(s);
 }
-function db(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('rail-freight', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('saves');
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-export async function saveGame(state: GameState) {
-  const database = await db();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction('saves', 'readwrite');
-      transaction.objectStore('saves').put(state, 'slot-1');
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-    });
-  } finally {
-    database.close();
-  }
-}
-export async function loadGame(): Promise<GameState> {
-  const database = await db();
-  try {
-    return await new Promise((resolve, reject) => {
-      const request = database
-        .transaction('saves')
-        .objectStore('saves')
-        .get('slot-1');
-      request.onsuccess = () => {
-        try {
-          if (!request.result) throw Error('Noch kein Spielstand vorhanden.');
-          resolve(validateSave(request.result));
-        } catch (e) {
-          reject(e);
-        }
-      };
-      request.onerror = () => reject(request.error);
-    });
-  } finally {
-    database.close();
-  }
-}
+export { hasSavedGame, loadGame, saveGame } from './save-store';
+export type { SavedGame } from './save-store';

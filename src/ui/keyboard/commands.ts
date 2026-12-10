@@ -1,5 +1,6 @@
 import { chooseVehicle, type AppCtx } from '../app/derive';
 import { TAP_DISTANCE } from './held-pan';
+import { openPauseMenu, resumeGame } from '../menu/menu-actions';
 
 export const pan = (x: number, y: number) => (ctx: AppCtx) => {
   ctx.controls.current?.pan(x * TAP_DISTANCE, y * TAP_DISTANCE);
@@ -73,11 +74,15 @@ export function nextLocomotive(ctx: AppCtx) {
 }
 
 export function escape(ctx: AppCtx) {
+  const { menu } = ctx.ui.menu;
+  if (menu) return menu === 'pause' && (resumeGame(ctx), true);
   if (ctx.ui.nav.mode !== 'select') {
     ctx.ui.nav.setMode('select');
     return true;
   }
-  return trigger('close');
+  if (trigger('close')) return true;
+  openPauseMenu(ctx);
+  return true;
 }
 
 export function reverse(ctx: AppCtx) {

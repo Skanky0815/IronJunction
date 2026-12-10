@@ -14,8 +14,8 @@ function StartList() {
   return (
     <ol>
       <li>
-        „Jetzt spielen“ öffnet den pausierten Bahnhof. Oben rechts setzt du die
-        Simulation fort. Wähle die T 3 auf der Karte oder mit N aus: Im
+        „Neues Spiel“ im Menü öffnet den pausierten Bahnhof. Oben rechts setzt
+        du die Simulation fort. Wähle die T 3 auf der Karte oder mit N aus: Im
         Inspektor siehst du Zustand und Fahrauftrag. Signale und Weichen
         bedienst du im Stellwerk, Handweichen direkt am Hebel.
       </li>
@@ -31,8 +31,9 @@ function StartList() {
       </li>
       <HeaderTour />
       <li>
-        <b>Optionen</b> (rechts oben) speichert und lädt den Spielstand und
-        enthält Ansicht und Tastenbelegung.
+        Das <b>Menü</b> (Zahnrad rechts oben oder Esc) speichert und lädt den
+        Spielstand, öffnet dieses Handbuch und führt zu den Optionen mit Ansicht
+        und Tastenbelegung.
       </li>
     </ol>
   );

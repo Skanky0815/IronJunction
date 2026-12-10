@@ -5,6 +5,7 @@ import {
   loadSaved,
   saveCurrent,
   openOptions,
+  closeOptions,
   openSwitchW01,
   openTestLevel,
   point,
@@ -203,9 +204,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
     await page
       .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
       .click();
-    await page
-      .getByRole('button', { name: 'Optionen schließen', exact: true })
-      .click();
+    await closeOptions(page);
   };
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');

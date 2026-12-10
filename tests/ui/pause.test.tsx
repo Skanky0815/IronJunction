@@ -68,16 +68,19 @@ describe('Pause', () => {
     expect(hint()).toBeNull();
   });
 
-  it('pausiert beim Öffnen der Optionen und bleibt nach dem Schließen pausiert', () => {
+  it('pausiert beim Öffnen des Menüs und läuft erst mit Fortsetzen weiter', () => {
     const game = renderGame(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+    expect(game.latest.state.paused).toBe(true);
+    expect(hint()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
-    expect(game.latest.state.paused).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Optionen schließen' }));
-    expect(game.latest.state.paused).toBe(true);
-    expect(hint()?.textContent).toContain('Optionen');
+    expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
     const time = game.latest.state.time;
     game.run(10);
     expect(game.latest.state.time).toBe(time);
+    fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
+    expect(game.latest.state.paused).toBe(false);
   });
 
   it('pausiert, wenn der Tab in den Hintergrund wechselt', () => {
@@ -92,7 +95,8 @@ describe('Pause', () => {
   it('lässt ein bereits pausiertes Spiel bei beiden Auslösern pausiert', () => {
     const game = renderGame(true);
     setHidden(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
     expect(game.latest.state.paused).toBe(true);
     expect(game.commands.filter((c) => c.type === 'pause')).toHaveLength(0);
   });

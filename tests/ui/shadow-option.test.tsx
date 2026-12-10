@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { renderShell } from './harness';
+import { renderShell, openOptions } from './harness';
 import {
   setShadowsEnabled,
   shadowsEnabled,
@@ -33,7 +33,7 @@ it('lets the address override the stored choice', () => {
 
 it('switches shadows in the view options and stores the setting', () => {
   const game = renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+  openOptions();
   const dialog = within(screen.getByRole('dialog', { name: 'Optionen' }));
   fireEvent.click(dialog.getByRole('tab', { name: 'Ansicht' }));
   const toggle = dialog.getByRole('switch', { name: 'Schatten anzeigen' });

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { AppCtx } from '../../src/ui/app/derive';
 import { useKeyboardShortcuts } from '../../src/ui/keyboard/useKeyboardShortcuts';
-import { renderWithGame, Shell } from './harness';
+import { renderWithGame, Shell, openOptions, closeOptions } from './harness';
 import { scenarios } from '../helpers/scenarios';
 
 const offsetParent = Object.getOwnPropertyDescriptor(
@@ -63,10 +63,10 @@ describe('Tastatur', () => {
     );
     press('t');
     expect(modeButton('Zugfahrt').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+    openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
     press('t', {}, screen.getByLabelText('Stellwerksbedienung'));
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen schließen' }));
+    closeOptions();
     expect(modeButton('Zugfahrt').getAttribute('aria-pressed')).toBe('true');
     press('t', { repeat: true });
     expect(modeButton('Zugfahrt').getAttribute('aria-pressed')).toBe('true');
@@ -138,7 +138,7 @@ describe('Tastatur', () => {
       screen.queryByRole('heading', { name: 'Falkenried West' }),
     ).toBeNull();
     press('Escape');
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+    openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Tastatur' }));
     const chapter = screen.getByTestId('keyboard-settings');
     fireEvent.click(within(chapter).getByText('Lok ausgewählt'));
@@ -151,7 +151,7 @@ describe('Tastatur', () => {
     expect(chapter.querySelector('[data-action="mode"] kbd')?.textContent).toBe(
       'Y',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Optionen schließen' }));
+    closeOptions();
     press('n');
     press('t');
     expect(modeButton('Rangierfahrt').getAttribute('aria-pressed')).toBe(
@@ -159,5 +159,17 @@ describe('Tastatur', () => {
     );
     press('y');
     expect(modeButton('Zugfahrt').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('öffnet das Pausenmenü mit Escape und schließt es wieder', () => {
+    const game = renderKeys();
+    press('Escape');
+    expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
+    expect(game.latest.state.paused).toBe(true);
+    press('t');
+    expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
+    press('Escape');
+    expect(screen.queryByRole('dialog', { name: 'Pausenmenü' })).toBeNull();
+    expect(game.latest.state.paused).toBe(false);
   });
 });

@@ -19,7 +19,7 @@ export default defineConfig({
         {
           origin: `http://127.0.0.1:${port}`,
           localStorage: [
-            { name: 'ironjunction.handbookOnStart', value: 'false' },
+            { name: 'ironjunction.startMenu', value: 'false' },
             { name: 'ironjunction.shadows', value: 'false' },
           ],
         },

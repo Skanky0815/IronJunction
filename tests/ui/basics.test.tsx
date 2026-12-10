@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
-import { renderShell } from './harness';
+import { renderShell, openOptions } from './harness';
 
 function button(name: string | RegExp) {
   return screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -98,7 +98,7 @@ describe('Optionen', () => {
     const game = renderShell();
     click('Stellwerke');
     click('Fahrstraße ab SpW sperren');
-    click('Optionen');
+    openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
     for (const name of [
       'Fahrstraßen bei Hover hervorheben',
@@ -125,7 +125,7 @@ describe('Optionen', () => {
 
   it('changes the interlocking mode and hides journey targets', () => {
     const game = renderShell();
-    click('Optionen');
+    openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
     const mode = screen.getByLabelText(
       'Stellwerksbedienung',
@@ -172,24 +172,6 @@ describe('Handbuch', () => {
     );
     click('Handbuch schließen');
     expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
-  });
-
-  it('opens on first start and can be turned off for later starts', () => {
-    window.localStorage.removeItem('ironjunction.handbookOnStart');
-    const game = renderShell();
-    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
-    act(() => game.latest.ctx!.ui.panels.openStartHandbook());
-    const dialog = screen.getByRole('dialog', { name: 'Handbuch' });
-    expect(dialog.textContent).toContain('So startest du');
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Handbuch beim Spielstart öffnen' }),
-    );
-    click('Mit der T 3 loslegen');
-    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Tenderlok T 3' })).toBeTruthy();
-    expect(window.localStorage.getItem('ironjunction.handbookOnStart')).toBe(
-      'false',
-    );
   });
 });
 

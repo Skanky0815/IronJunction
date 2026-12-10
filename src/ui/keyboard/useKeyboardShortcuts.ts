@@ -27,6 +27,8 @@ export function handleShortcut(
   const key = normalizeKey(event);
   if (activatesFocusedButton(key, event.target)) return;
   const action = resolveAction(ctx, key);
+  const { menu, loading } = ctx.ui.menu;
+  if ((menu || loading) && action?.id !== 'close') return;
   if (action?.hold && held && ctx.controls.current) {
     held.press(key, action.hold);
     event.preventDefault();

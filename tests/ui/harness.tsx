@@ -1,6 +1,12 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { act, cleanup, render } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 import type { Command, GameState, Selection } from '../../src/shared/types';
 import type { MapControls } from '../../src/rendering/WorldView';
@@ -20,7 +26,7 @@ class QuietResizeObserver {
 }
 
 beforeEach(() => {
-  window.localStorage.setItem('ironjunction.handbookOnStart', 'false');
+  window.localStorage.setItem('ironjunction.startMenu', 'false');
   globalThis.ResizeObserver ??= QuietResizeObserver;
 });
 afterEach(cleanup);
@@ -92,4 +98,14 @@ export function Shell({ ctx }: { ctx: AppCtx }) {
 
 export function renderShell(initial?: GameState, selected?: string | null) {
   return renderWithGame((ctx) => <Shell ctx={ctx} />, initial, selected);
+}
+
+export function openOptions() {
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));
+}
+
+export function closeOptions() {
+  fireEvent.click(screen.getByRole('button', { name: 'Optionen schließen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fortsetzen' }));
 }

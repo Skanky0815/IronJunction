@@ -1,9 +1,10 @@
 import { landingCaptureScene } from '../../review/landing-capture-mode';
+import { requestedTestLevel } from '../../test-levels/requested';
 
-const KEY = 'ironjunction.handbookOnStart';
+const KEY = 'ironjunction.startMenu';
 
-export function handbookOnStart() {
-  if (landingCaptureScene()) return false;
+export function startMenuOnLoad() {
+  if (landingCaptureScene() || requestedTestLevel()) return false;
   if (
     import.meta.env.DEV &&
     new URLSearchParams(location.search).get('banner') === '1'
@@ -13,13 +14,5 @@ export function handbookOnStart() {
     return window.localStorage.getItem(KEY) !== 'false';
   } catch {
     return true;
-  }
-}
-
-export function setHandbookOnStart(show: boolean) {
-  try {
-    window.localStorage.setItem(KEY, String(show));
-  } catch {
-    return;
   }
 }

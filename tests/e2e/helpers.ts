@@ -129,11 +129,26 @@ export async function point(page: Page, x: number, y: number) {
   await page.mouse.click(screenX, screenY);
 }
 
+export async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'Pausenmenü', exact: true });
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+export async function resumeFromMenu(page: Page) {
+  await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Pausenmenü', exact: true }),
+  ).toHaveCount(0);
+}
+
 export async function openOptions(
   page: Page,
-  tab: 'Spielstand' | 'Ansicht' | 'Stellwerk' | 'Tastatur' = 'Ansicht',
+  tab: 'Ansicht' | 'Stellwerk' | 'Tastatur' = 'Ansicht',
 ) {
-  await page.getByRole('button', { name: 'Optionen', exact: true }).click();
+  const menu = await openMenu(page);
+  await menu.getByRole('button', { name: 'Optionen', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Optionen', exact: true });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('tab', { name: tab, exact: true }).click();
@@ -144,6 +159,7 @@ export async function closeOptions(page: Page) {
   await page
     .getByRole('button', { name: 'Optionen schließen', exact: true })
     .click();
+  await resumeFromMenu(page);
 }
 
 export async function setInterlockingMode(
@@ -255,20 +271,22 @@ export async function openTestLevel(page: Page, level: string) {
 }
 
 export async function saveCurrent(page: Page) {
-  await openOptions(page, 'Spielstand');
-  await page
-    .getByRole('button', { name: 'Spielstand speichern', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('gespeichert');
-  await closeOptions(page);
+  const menu = await openMenu(page);
+  await menu.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(menu.locator('.menu-note')).toContainText('gespeichert');
+  await resumeFromMenu(page);
 }
 
 export async function loadSaved(page: Page) {
   await ready(page);
-  await openOptions(page, 'Spielstand');
-  await page
-    .getByRole('button', { name: 'Spielstand laden', exact: true })
-    .click();
-  await expect(page.locator('.toast')).toContainText('geladen');
-  await closeOptions(page);
+  const menu = await openMenu(page);
+  const load = menu.getByRole('button', { name: 'Laden', exact: true });
+  await expect(load).toBeEnabled();
+  await load.click();
+  await expect(
+    page.getByRole('dialog', { name: 'Pausenmenü', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('status', { name: 'Ladebildschirm' }),
+  ).toHaveCount(0);
 }

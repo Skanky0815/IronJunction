@@ -1,16 +1,15 @@
 import { expect, it } from 'vitest';
-import { act, fireEvent, screen, within } from '@testing-library/react';
-import { renderShell } from './harness';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { renderShell, openOptions } from './harness';
 
 function click(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
 
-it('offers beginner aids on first start and switches all options and the real interlocking mode', () => {
-  window.localStorage.removeItem('ironjunction.handbookOnStart');
+it('offers beginner aids in the handbook and switches all options and the real interlocking mode', () => {
   const game = renderShell();
   expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
-  act(() => game.latest.ctx!.ui.panels.openStartHandbook());
+  click('Handbuch');
   const book = screen.getByRole('dialog', { name: 'Handbuch' });
   const scope = within(book);
   expect(
@@ -47,7 +46,7 @@ it('offers beginner aids on first start and switches all options and the real in
       .getAttribute('aria-checked'),
   ).toBe('true');
   click('Handbuch schließen');
-  click('Optionen');
+  openOptions();
   fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
   expect(
     (screen.getByLabelText('Stellwerksbedienung') as HTMLSelectElement).value,

@@ -1,6 +1,6 @@
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   setShadowsEnabled,
   shadowsEnabled,
@@ -9,7 +9,7 @@ import {
   setSteamEnabled,
   steamEnabled,
 } from '../../rendering/steam/steam-option';
-import { handbookOnStart } from './handbook-start';
+import { useMenu } from '../menu/useMenu';
 import {
   setTreeDetail,
   treeDetail,
@@ -131,18 +131,8 @@ function useNavigation() {
 
 function useHandbook() {
   const [handbookSection, setHandbookSection] = useState<string | null>(null);
-  const [handbook, setHandbook] = useState(false),
-    startHandbook = useRef(handbookOnStart());
-  return {
-    handbook,
-    setHandbook,
-    handbookSection,
-    setHandbookSection,
-    openStartHandbook: () => {
-      if (startHandbook.current) setHandbook(true);
-      startHandbook.current = false;
-    },
-  };
+  const [handbook, setHandbook] = useState(false);
+  return { handbook, setHandbook, handbookSection, setHandbookSection };
 }
 
 function usePanels() {
@@ -229,7 +219,8 @@ export function useAppUi() {
     },
     hover = useHover(),
     nav = useNavigation(),
-    panels = usePanels();
+    panels = usePanels(),
+    menu = useMenu();
   const select = (s: Selection) => {
     hover.setHoveredRoute(null);
     hover.setHoveredBlock(null);
@@ -243,7 +234,7 @@ export function useAppUi() {
     panels.setToast(message);
     window.setTimeout(() => panels.setToast(''), 4500);
   };
-  return { view, hover, nav, panels, select, notify };
+  return { view, hover, nav, panels, menu, select, notify };
 }
 
 export type AppUi = ReturnType<typeof useAppUi>;

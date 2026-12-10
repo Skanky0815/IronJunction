@@ -62,7 +62,7 @@ function HeaderItem() {
       In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Betriebe</b>,{' '}
       <b>Kasse</b> Dialoge, <b>Stellwerke</b> die Hebelbank. Fahrzeuge wählst du
       auf der Karte oder mit der Taste N. Rechts folgen Uhr und Tempo, Funk,
-      Katalog, Handbuch und Optionen.
+      Katalog, Handbuch und Menü.
     </li>
   );
 }
@@ -97,6 +97,15 @@ export function MapSection() {
   );
 }
 
+function FormatItem() {
+  return (
+    <li>
+      Geladen wird nur das aktuelle Spielstandformat; ältere Stände werden mit
+      Hinweis abgewiesen.
+    </li>
+  );
+}
+
 export function SaveSection() {
   return (
     <Section title="Zeit, Optionen und Spielstände">
@@ -105,23 +114,23 @@ export function SaveSection() {
           Pause und Tempo 1×–8× stehen oben rechts; + und − schalten das Tempo
           eine Stufe weiter. Ein neues Spiel startet pausiert. Solange pausiert
           ist, zeigt ein Hinweis auf der Karte, wie es weitergeht. Wechselst du
-          den Tab oder öffnest die Optionen, hält das Spiel ebenfalls an und
-          läuft erst nach ▶ weiter. Alle Abläufe rechnen in Betriebszeit, in der
-          Pause steht alles still.
+          den Tab, hält das Spiel ebenfalls an und läuft erst nach ▶ weiter. Das
+          Menü (Zahnrad oben rechts oder Esc) hält das Spiel an; „Fortsetzen“
+          lässt es weiterlaufen, wenn es vorher lief. Alle Abläufe rechnen in
+          Betriebszeit, in der Pause steht alles still.
         </li>
         <li>
-          Unter <b>Optionen</b> speicherst und lädst du den Spielstand im
-          Browser, wechselst zwischen manuellem und automatischem Stellwerk und
-          schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
+          Im <b>Menü</b> beginnst du ein neues Spiel, speicherst und lädst den
+          Spielstand im Browser mit der aktuellen Kartenansicht. Vor Neustart
+          oder Laden warnt es bei ungespeicherten Änderungen. Unter{' '}
+          <b>Optionen</b> wechselst du zwischen manuellem und automatischem
+          Stellwerk und schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
           Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Ruckelt die Karte,
           stelle unter „Ansicht“ die Bäume auf „3D nah“ oder „Flach“ oder
           schalte Schatten oder Dampf und Rauch aus. Dort lassen sich auch alle
           Tasten umbelegen.
         </li>
-        <li>
-          Geladen wird nur das aktuelle Spielstandformat; ältere Stände werden
-          mit Hinweis abgewiesen.
-        </li>
+        <FormatItem />
       </ul>
     </Section>
   );

@@ -9,7 +9,6 @@ import { Tabs } from '../common/Tabs';
 import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
-import { SaveActions } from './SaveActions';
 import { VoiceOptions } from './VoiceOptions';
 
 function HoverToggles({ ctx }: { ctx: AppCtx }) {
@@ -201,7 +200,6 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
 }
 
 const OPTION_TABS = [
-  ['spielstand', 'Spielstand'],
   ['ansicht', 'Ansicht'],
   ['stellwerk', 'Stellwerk'],
   ['tastatur', 'Tastatur'],
@@ -209,7 +207,6 @@ const OPTION_TABS = [
 type OptionTab = (typeof OPTION_TABS)[number][0];
 
 function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
-  if (tab === 'spielstand') return <SaveActions ctx={ctx} />;
   if (tab === 'stellwerk')
     return (
       <div className="options-mode">
@@ -230,7 +227,7 @@ function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
 }
 
 export function ViewOptions({ ctx }: { ctx: AppCtx }) {
-  const [tab, setTab] = useState<OptionTab>('spielstand');
+  const [tab, setTab] = useState<OptionTab>('ansicht');
   return (
     <Dialog
       label="Optionen"

@@ -1,3 +1,4 @@
+import type { CameraPose } from '../shared/camera-pose';
 import type { TreeDetail } from './trees/tree-detail-option';
 import type { VegetationLibrary } from './vegetation-library';
 import type { MaterialPalette } from './coal-materials';
@@ -22,6 +23,8 @@ export type MapControls = {
   spin: (angle: number) => void;
   settle: () => void;
   tilt: (step: number) => void;
+  pose: () => CameraPose;
+  setPose: (pose: CameraPose | null) => void;
 };
 export type WorldViewProps = {
   state: GameState;

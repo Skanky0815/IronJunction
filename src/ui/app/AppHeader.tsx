@@ -1,3 +1,4 @@
+import { openPauseMenu } from '../menu/menu-actions';
 import {
   BookOpen,
   Building2,
@@ -156,17 +157,16 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
 }
 
 function TopActions({ ctx }: { ctx: AppCtx }) {
-  const { panels } = ctx.ui;
   return (
     <div className="top-actions">
       <CatalogButton ctx={ctx} />
       <HandbookButton ctx={ctx} />
       <button
-        className={`icon-button ${panels.optionsOpen ? 'active' : ''}`}
-        title="Optionen"
-        aria-label="Optionen"
-        aria-expanded={panels.optionsOpen}
-        onClick={() => panels.setOptionsOpen(!panels.optionsOpen)}
+        className="icon-button"
+        title="Menü (Esc)"
+        aria-label="Menü"
+        aria-haspopup="dialog"
+        onClick={() => openPauseMenu(ctx)}
       >
         <Settings2 size={18} />
       </button>

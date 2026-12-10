@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import * as persistence from '../../src/persistence/save';
+import { createWorld } from '../../src/simulation/world';
+import { renderShell } from './harness';
+
+const POSE = { x: 10, y: 20, scale: 4, rotation: 1, elevation: 0.8 };
+
+function click(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function coldStart() {
+  window.localStorage.setItem('ironjunction.startMenu', 'true');
+  const game = renderShell(createWorld(), null);
+  const setPose = vi.fn(),
+    pose = vi.fn(() => POSE),
+    follow = vi.fn();
+  game.latest.ctx!.controls.current = { setPose, pose, follow } as never;
+  return { game, setPose };
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('Hauptmenü', () => {
+  it('startet im Menü und begrüßt beim neuen Spiel mit Albrecht statt dem Handbuch', () => {
+    const { game } = coldStart();
+    expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull();
+    click('Neues Spiel');
+    expect(screen.getByRole('status', { name: 'Ladebildschirm' })).toBeTruthy();
+    act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
+    expect(screen.queryByRole('status', { name: 'Ladebildschirm' })).toBeNull();
+    const welcome = screen.getByRole('dialog', { name: 'Begrüßung' });
+    expect(welcome.textContent).toContain('Albrecht von Hagen');
+    expect(welcome.textContent).toContain('Willkommen in Falkenried.');
+    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+    click('Dienst antreten');
+    expect(screen.queryByRole('dialog', { name: 'Begrüßung' })).toBeNull();
+  });
+
+  it('öffnet das Handbuch aus dem Menü und kehrt danach ins Menü zurück', () => {
+    coldStart();
+    const menu = screen.getByRole('dialog', { name: 'Hauptmenü' });
+    fireEvent.click(within(menu).getByRole('button', { name: 'Handbuch' }));
+    expect(screen.getByRole('dialog', { name: 'Handbuch' })).toBeTruthy();
+    click('Handbuch schließen');
+    expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
+  });
+
+  it('zeigt den Ausblick auf die Stationsauswahl, ohne eine Karte zu starten', () => {
+    coldStart();
+    fireEvent.click(screen.getByRole('button', { name: /^Stationsauswahl/ }));
+    expect(document.querySelector('.menu-teaser')?.textContent).toContain(
+      'einzige spielbare Station',
+    );
+    expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
+  });
+
+  it('speichert mit Kamerapose und lädt ohne Begrüßung mit derselben Ansicht', async () => {
+    const save = vi.spyOn(persistence, 'saveGame').mockResolvedValue();
+    vi.spyOn(persistence, 'hasSavedGame').mockResolvedValue(true);
+    vi.spyOn(persistence, 'loadGame').mockResolvedValue({
+      state: createWorld(),
+      camera: POSE,
+    });
+    const { game, setPose } = coldStart();
+    act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
+    click('Neues Spiel');
+    click('Dienst antreten');
+    click('Menü');
+    click('Speichern');
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          time: game.latest.state.time,
+          paused: false,
+        }),
+        POSE,
+      ),
+    );
+    await screen.findByText('Spielstand gespeichert.');
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Laden' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false),
+    );
+    click('Laden');
+    await waitFor(() => expect(setPose).toHaveBeenCalledWith(POSE));
+    expect(screen.queryByRole('dialog', { name: 'Pausenmenü' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Begrüßung' })).toBeNull();
+  });
+
+  it('warnt vor ungespeicherten Änderungen und bleibt bei Ladefehlern im Menü', async () => {
+    vi.spyOn(persistence, 'hasSavedGame').mockResolvedValue(true);
+    vi.spyOn(persistence, 'loadGame').mockRejectedValue(
+      Error('Spielstand v80 wird nicht unterstützt (aktuell v81).'),
+    );
+    const { game } = coldStart();
+    act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
+    click('Neues Spiel');
+    click('Dienst antreten');
+    game.run(30);
+    click('Menü');
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Laden' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false),
+    );
+    click('Laden');
+    expect(
+      screen.getByRole('alertdialog', { name: 'Ungespeicherte Änderungen' }),
+    ).toBeTruthy();
+    click('Trotzdem fortfahren');
+    await screen.findByText(/wird nicht unterstützt/);
+    expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
+  });
+});

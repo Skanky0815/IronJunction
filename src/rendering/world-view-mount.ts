@@ -1,3 +1,6 @@
+import type { MapControls } from './world-view-types';
+import type { CameraPose } from '../shared/camera-pose';
+import { applyCameraPose, cameraPose, stationPose } from './world-view-pose';
 import {
   publishBuildProfile,
   startBuildProfile,
@@ -83,10 +86,28 @@ async function mountInitializedWorld(
   });
 }
 
-function mapControls(camera: ReturnType<typeof createCamera>) {
+function mapControls(
+  ctx: WorldContext,
+  camera: ReturnType<typeof createCamera>,
+): MapControls {
   const { zoom, fit, focus, pan, rotate, spin, settle, tilt } = camera;
   const follow = (id: string | null) => camera.follow.set(id);
-  return { zoom, fit, focus, pan, follow, rotate, spin, settle, tilt };
+  const pose = () => cameraPose(ctx, camera);
+  const setPose = (p: CameraPose | null) =>
+    applyCameraPose(ctx, camera, p ?? stationPose(ctx));
+  return {
+    zoom,
+    fit,
+    focus,
+    pan,
+    follow,
+    rotate,
+    spin,
+    settle,
+    tilt,
+    pose,
+    setPose,
+  };
 }
 
 function startWorld(ctx: WorldContext) {
@@ -100,7 +121,7 @@ function startWorld(ctx: WorldContext) {
   });
   const camera = createCamera(ctx);
   three.attach(camera);
-  const controls = mapControls(camera);
+  const controls = mapControls(ctx, camera);
   props.current.controls.current = controls;
   const observer = watchResize(element, camera, () => app.resize());
   camera.follow.set(rememberedCamera().follow);
