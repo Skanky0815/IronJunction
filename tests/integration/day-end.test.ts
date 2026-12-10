@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import {
@@ -189,7 +190,7 @@ describe('Dienstende und nächster Tag', () => {
     applyCommand(s, { type: 'endDay' });
     expect(specialGap(s, s.special!)).not.toBe(gapToday);
     s.goods!.nextDue = s.time;
-    runUntil(s, (s) => s.goods!.phase !== 'scheduled', 40000);
+    runUntil(s, (s) => grantOffers(s) || s.goods!.phase !== 'scheduled', 40000);
     const c = s.consists.find((c) => c.id === s.goods!.consistId)!;
     const base = throughWagonIds('goods');
     expect(c.vehicleIds.slice(1)).not.toEqual(base);

@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -12,7 +13,11 @@ function waitingAtN() {
   const s = createWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
-  runUntil(s, (s) => s.passenger!.phase === 'atSignal', 60000);
+  runUntil(
+    s,
+    (s) => grantOffers(s) || s.passenger!.phase === 'atSignal',
+    60000,
+  );
   return s;
 }
 

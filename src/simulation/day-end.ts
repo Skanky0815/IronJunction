@@ -4,6 +4,7 @@ import { book, settleUpkeep } from './ledger';
 import { NIGHT_FEE, ownVehicle } from './prices';
 import { freightWho } from './freight-phases';
 import { trainLabel } from './train-numbers';
+import { trainName } from './neighbours';
 import { produceOvernight } from './night-production';
 import { clearNight } from './day-end-reset';
 import {
@@ -23,7 +24,10 @@ export function dayEndBlockers(s: GameState) {
     trains.push(freightWho(s));
   for (const trip of s.transfers.trips)
     if (trip.phase !== 'ordered') trains.push(trainLabel(trip.train));
-  return trains;
+  for (const line of s.lineBlocks)
+    for (const t of line.trains)
+      if (t.direction === 'inbound') trains.push(trainName(s, t.consistId));
+  return [...new Set(trains)];
 }
 
 export function nightFee(s: GameState) {

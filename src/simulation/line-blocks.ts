@@ -22,6 +22,10 @@ import {
   neighbourRefusal,
   tidyNeighbour,
 } from './neighbours';
+import { arrivedOutbound, moveLineTrains } from './virtual-line-motion';
+import type { EntryOpen } from './virtual-line-motion';
+import { trainLength } from './virtual-line';
+import { virtualConflict } from './virtual-line-dispatch';
 
 export function lineDef(network: Network, id: string): TrackLine {
   const line = network.lines.find((l) => l.id === id);
@@ -41,10 +45,11 @@ export type LineStatus = {
   block: TrackBlock;
   blocks: TrackBlock[];
   direction: LineDirection;
-  state: 'free' | 'reserved' | 'occupied' | 'returning';
+  state: 'free' | 'reserved' | 'occupied' | 'line';
   consistIds: string[];
   routeIds: string[];
-  returning: LineBlockState['returning'];
+  trains: LineBlockState['trains'];
+  offers: LineBlockState['offers'];
 };
 
 export function lineState(s: GameState, id: LineId): LineBlockState {
@@ -52,7 +57,8 @@ export function lineState(s: GameState, id: LineId): LineBlockState {
     s.lineBlocks?.find((l) => l.id === id) ?? {
       id,
       direction: 'inbound',
-      returning: null,
+      trains: [],
+      offers: [],
       accepted: [],
       arrivals: [],
     }
@@ -114,12 +120,12 @@ function routeDirection(
   return null;
 }
 function lineCondition(
-  returning: boolean,
+  virtual: boolean,
   consistIds: string[],
   routeIds: string[],
 ): LineStatus['state'] {
-  if (returning) return 'returning';
   if (consistIds.length) return 'occupied';
+  if (virtual) return 'line';
   return routeIds.length ? 'reserved' : 'free';
 }
 export function lineStatus(s: GameState, id: LineId): LineStatus {
@@ -144,10 +150,11 @@ export function lineStatus(s: GameState, id: LineId): LineStatus {
     block,
     blocks,
     direction: state.direction,
-    state: lineCondition(!!state.returning, consistIds, routeIds),
+    state: lineCondition(state.trains.length > 0, consistIds, routeIds),
     consistIds,
     routeIds,
-    returning: state.returning,
+    trains: state.trains,
+    offers: state.offers,
   };
 }
 function neighbourGrants() {
@@ -165,10 +172,8 @@ export function linePermissionConflict(
   consistId?: string,
 ) {
   const status = lineStatus(s, id);
-  if (status.returning) {
-    const rest = Math.max(0, Math.ceil(status.returning.releaseAt - s.time));
-    return `${lineDef(s.network, id).name}: Rückblock von ${neighbourName(s, id)} steht noch aus (${occupantsLabel(s, [status.returning.consistId])}, noch ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}).`;
-  }
+  const virtual = virtualConflict(s, lineState(s, id), direction, consistId);
+  if (virtual) return virtual;
   const others = status.consistIds.filter((c) => c !== consistId);
   if (status.direction !== direction && others.length)
     return `${lineDef(s.network, id).name}: besetzt durch ${occupantsLabel(s, others)}; Erlaubnis kann nicht wechseln.`;
@@ -240,34 +245,39 @@ export function requestLinePermission(
 export function takeInboundPermission(s: GameState, id: LineId) {
   return setDirection(s, id, 'inbound');
 }
-function outboundSeconds(s: GameState, id: LineId, consistId: string) {
+function bookOutboundRun(s: GameState, id: LineId, consistId: string) {
   const c = s.consists.find((x) => x.id === consistId);
-  if (!c) return 0;
+  if (!c) return;
   const portal = portalOfLine(s.network, id),
     run = outboundRun(s, c, portal.id);
   driveOffstage(s, c, run, `nach ${neighbourOf(s.network, id).name}`);
-  return run.seconds;
 }
 export function startReturn(s: GameState, id: LineId, consistId: string) {
-  const seconds = outboundSeconds(s, id, consistId);
-  s.lineBlocks = [
-    ...(s.lineBlocks ?? []).filter((l) => l.id !== id),
-    {
-      ...lineState(s, id),
-      direction: 'outbound' as const,
-      returning: { consistId, releaseAt: s.time + seconds },
-    },
-  ].sort((a, b) => a.id.localeCompare(b.id));
+  bookOutboundRun(s, id, consistId);
+  const line = storedLine(s, id)!;
+  line.direction = 'outbound';
+  line.trains.push({
+    consistId,
+    direction: 'outbound',
+    position: trainLength(s, consistId),
+    speed: 0,
+  });
 }
-export function tickLineBlocks(s: GameState) {
+function finishOutbound(s: GameState, line: LineBlockState) {
   const messages: string[] = [];
-  for (const state of s.lineBlocks ?? []) {
-    if (state.returning && s.time >= state.returning.releaseAt - 1e-9) {
-      messages.push(arriveAtNeighbour(s, state, state.returning.consistId));
-      state.returning = null;
-      reportReturnBlock(s, lineDef(s.network, state.id));
-    }
-    tidyNeighbour(s, state, lineDef(s.network, state.id).edges);
+  for (const t of arrivedOutbound(s, line)) {
+    line.trains = line.trains.filter((x) => x !== t);
+    messages.push(arriveAtNeighbour(s, line, t.consistId));
+    if (!line.trains.length) reportReturnBlock(s, lineDef(s.network, line.id));
+  }
+  return messages;
+}
+export function tickLineBlocks(s: GameState, dt: number, entryOpen: EntryOpen) {
+  const messages: string[] = [];
+  for (const line of s.lineBlocks ?? []) {
+    moveLineTrains(s, line, entryOpen, dt);
+    messages.push(...finishOutbound(s, line));
+    tidyNeighbour(s, line, lineDef(s.network, line.id).edges);
   }
   return messages;
 }

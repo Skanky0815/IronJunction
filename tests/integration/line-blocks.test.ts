@@ -16,7 +16,7 @@ function park(s: GameState) {
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
 }
 
-it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweigert Gegen- und Folgefahrten', () => {
+it('führt den ausgefahrenen Zug auf der Außenstrecke und verweigert die Gegenfahrt, bis er angekommen ist', () => {
   const s = createWorld();
   park(s);
   applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
@@ -24,9 +24,9 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
   expect(lineStatus(s, 'east').direction).toBe('inbound');
   until(s, () => s.passenger!.completedVisits === 1);
   const west = lineStatus(s, 'west');
-  expect(west.state).toBe('returning');
+  expect(west.state).toBe('line');
   expect(west.direction).toBe('outbound');
-  expect(west.returning?.consistId).toBe('personenzug');
+  expect(west.trains.map((t) => t.consistId)).toEqual(['personenzug']);
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   applyCommand(s, {
     type: 'requestLinePermission',
@@ -34,21 +34,18 @@ it('hält die Strecke nach der Ausfahrt bis zum Rückblock besetzt und verweiger
     direction: 'inbound',
   });
   expect(s.events.at(-1)?.kind).toBe('warning');
-  expect(s.events.at(-1)?.message).toContain('Rückblock von Westhafen');
+  expect(s.events.at(-1)?.message).toContain('Gegenzug');
   expect(lineStatus(s, 'west').direction).toBe('outbound');
-  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  const releaseAt = west.returning!.releaseAt;
-  const reasons = new Set<string>();
-  while (s.time < releaseAt - 0.5) {
+  let last = 0;
+  while (lineStatus(s, 'west').trains.length) {
     tick(s);
-    reasons.add(s.passenger!.waitReason);
+    const position = lineStatus(s, 'west').trains[0]?.position ?? Infinity;
+    expect(position).toBeGreaterThanOrEqual(last);
+    last = position;
     expect(s.consists.find((c) => c.id === 'personenzug')!.offstage).toBe(
       'west',
     );
   }
-  expect([...reasons].every((r) => !r.includes('Einfahrt frei'))).toBe(true);
-  for (let i = 0; i < 40; i++) tick(s);
-  expect(lineStatus(s, 'west').returning).toBeNull();
   expect(
     s.events.some(
       (e) =>
@@ -113,11 +110,20 @@ it('weist manipulierte Streckenblöcke beim Laden ab', () => {
   pending.lineBlocks[0] = {
     id: 'east',
     direction: 'outbound',
-    returning: { consistId: 'c1', releaseAt: s.time + 10 },
+    trains: [
+      { consistId: 'c1', direction: 'outbound', position: 10, speed: 0 },
+    ],
+    offers: [],
     accepted: ['c1'],
     arrivals: [],
   };
-  expect(() => validateSave(pending)).toThrow('Rückblock');
+  expect(() => validateSave(pending)).toThrow('Außenstrecke');
+  const offered = structuredClone(s);
+  offered.lineBlocks[0].offers = [
+    { consistId: 'c1', granted: false },
+    { consistId: 'c1', granted: true },
+  ];
+  expect(() => validateSave(offered)).toThrow('Zugangebote');
   const tooLong = structuredClone(s);
   tooLong.lineBlocks[1].direction = 'sideways' as 'inbound';
   expect(() => validateSave(tooLong)).toThrow('Streckenblock');

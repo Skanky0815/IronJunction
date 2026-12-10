@@ -155,6 +155,18 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.line-offer {
+  margin-left: 4px;
+  padding: 0 5px;
+  height: 16px;
+  border: 1px solid var(--rust-700);
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  color: var(--rust-700);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  white-space: nowrap;
+}
 
 .specs > .supply-spec {
   flex-wrap: wrap;

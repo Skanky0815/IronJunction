@@ -7,6 +7,7 @@ import {
 } from './passenger-crossings';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { inServiceHours } from './service-day';
+import { lineArrival, lineWait, onLine } from './line-arrival';
 import type { Consist, GameState, PassengerStop } from '../shared/types';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
@@ -40,8 +41,7 @@ import {
   enterTraffic,
   entryWaitReason,
   releaseTraffic,
-  arrivalFrom,
-  launchOnTime,
+  launchArrival,
   trafficWait,
 } from './traffic';
 
@@ -177,13 +177,17 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
     { to: destinationOf(s, p), arrival: entry.plannedArrival },
   );
 }
+function passengerDue(s: GameState, p: Passenger, c: Consist) {
+  if (onLine(s, c)) return true;
+  if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return false;
+  return inServiceHours(s.time);
+}
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
-  if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return;
-  if (!inServiceHours(s.time)) return;
+  if (!passengerDue(s, p, c)) return;
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
-  const arrival = arrivalFrom(s, c, side, Math.max(p.nextDue, p.availableAt));
-  if (s.time < arrival.at) return;
+  const arrival = lineArrival(s, c, side, Math.max(p.nextDue, p.availableAt));
+  if (!arrival.arrived) return lineWait(s, p, who(s, p), arrival);
   const reason = precedenceReason(s, 'passenger', side);
   if (reason || !enterTraffic(s, c, side)) {
     trafficWait(s, p, who(s, p), reason ?? entryWaitReason(s, side, c));
@@ -191,7 +195,7 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   }
   admitted(s, 'passenger');
   beginPassengerVisit(s, p, c, side);
-  launchOnTime(s, c, side, arrival);
+  launchArrival(s, c, side, arrival);
 }
 function beginPassengerVisit(
   s: GameState,

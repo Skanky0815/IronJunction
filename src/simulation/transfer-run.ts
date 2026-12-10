@@ -23,8 +23,8 @@ import { entryConflict } from './station-conflicts';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
-import { ENTRY_WINDOW, launchEntry } from './entry-speed';
-import { inboundRun } from './line-run';
+import { launchEntry } from './entry-speed';
+import { lineArrival, lineWait } from './line-arrival';
 import type { RadioTarget } from '../shared/types';
 import type { VoiceLine } from '../shared/voice-lines';
 import {
@@ -66,7 +66,7 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
 
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineState(s, portalById(s.network, trip.portalId).lineId);
-  if (line.returning?.consistId === c.id) return;
+  if (line.trains.some((t) => t.consistId === c.id)) return;
   deliverLoads(s, trip, c);
   const name = stationById(s.network, trip.neighbourId)!.name;
   c.status = `Abgestellt · ${name}`;
@@ -84,7 +84,9 @@ function provide(s: GameState, neighbourId: string) {
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
-  if (s.time < trip.returnAt!) return;
+  const arrival = lineArrival(s, c, trip.portalId, 0, false);
+  if (!arrival.arrived)
+    return lineWait(s, trip, trainLabel(trip.train), arrival);
   const portal = portalById(s.network, trip.portalId);
   if (!entryClear(s, portal.id) || entryConflict(s, c)) {
     trafficWait(
@@ -95,13 +97,11 @@ function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
     );
     return;
   }
-  const onTime = !trip.waitReason && s.time < trip.returnAt! + ENTRY_WINDOW;
   if (!enterTraffic(s, c, portal.id)) return;
   trip.phase = 'entering';
   trip.waitReason = '';
-  if (!onTime) return;
   tryApproach(s, trip, c);
-  launchEntry(s.network, c, portal.id, inboundRun(s, c, portal.id).speed);
+  launchEntry(s.network, c, portal.id, arrival.speed);
 }
 
 function atHomeSignal(s: GameState, c: Consist, signalId: string) {

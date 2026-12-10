@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createGame } from '../../src/simulation/fixed-timetable';
@@ -29,6 +30,7 @@ function busyStation() {
   const s = createGame();
   for (let i = 0; i < 20 * 3 * HOUR; i++) {
     tick(s);
+    grantOffers(s);
     if (i % 200 === 0 && dayEndBlockers(s).length >= 2) break;
   }
   expect(dayEndBlockers(s).length).toBeGreaterThanOrEqual(2);

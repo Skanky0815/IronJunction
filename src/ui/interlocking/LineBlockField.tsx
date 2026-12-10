@@ -2,20 +2,31 @@ import type { Command, GameState } from '../../shared/types';
 import { lineDef, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
-import { neighbourLoad, neighbourOf } from '../../simulation/neighbours';
+import {
+  neighbourLoad,
+  neighbourOf,
+  trainName,
+} from '../../simulation/neighbours';
+import {
+  headSection,
+  lineTrainEta,
+  sectionCount,
+} from '../../simulation/virtual-line';
 
 const LINE_STATE_TEXT = {
   free: 'frei',
   reserved: 'vorgeblockt',
   occupied: 'besetzt',
-  returning: 'Rückblock ausstehend',
+  line: 'Züge auf der Strecke',
 } as const;
 
 type LineStatus = ReturnType<typeof lineStatus>;
 type CommandFn = (c: Command) => void;
 
-const clock = (rest: number) =>
-  `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+const clock = (time: number) => {
+  const minutes = Math.floor((time % 86400) / 60);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+};
 
 function lineLamp(line: LineStatus) {
   if (line.state === 'free') return 'free';
@@ -28,19 +39,24 @@ function neighbourText(state: GameState, id: LineId) {
   return `${n.name}: ${neighbourLoad(line, state.time)}/${n.tracks} Gleise belegt`;
 }
 
-function lineDetail(
-  state: GameState,
-  id: LineId,
-  line: LineStatus,
-  rest: number,
-) {
+function trainText(state: GameState, id: LineId, line: LineStatus) {
+  const count = sectionCount(state, id);
+  return line.trains.map((t) => {
+    const section = Math.max(0, headSection(state, id, t)) + 1;
+    const shown = t.direction === 'inbound' ? section : count - section + 1;
+    return `${trainName(state, t.consistId)} Abschnitt ${shown}/${count}, an ${clock(lineTrainEta(state, id, t))}`;
+  });
+}
+
+function lineDetail(state: GameState, id: LineId, line: LineStatus) {
   const outbound = line.direction === 'outbound';
-  const trains = line.returning ? [line.returning.consistId] : line.consistIds;
   return [
     `${lineDef(state.network, id).name}: ${LINE_STATE_TEXT[line.state]}`,
     `Erlaubnis: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
-    trains.length ? `Zug: ${occupantsLabel(state, trains)}` : null,
-    line.returning ? `Rückblock in ${clock(rest)}` : null,
+    line.consistIds.length
+      ? `Zug: ${occupantsLabel(state, line.consistIds)}`
+      : null,
+    ...trainText(state, id, line),
     neighbourText(state, id),
   ]
     .filter(Boolean)
@@ -81,18 +97,34 @@ function LinePermissionButton({
   );
 }
 
-function returnRest(state: GameState, line: LineStatus) {
-  return line.returning
-    ? Math.max(0, Math.ceil(line.returning.releaseAt - state.time))
-    : 0;
-}
-
-function ReturnClock({ rest }: { rest: number }) {
-  return (
-    <small>
-      {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, '0')}
-    </small>
-  );
+function OfferButtons({
+  state,
+  line,
+  command,
+}: {
+  state: GameState;
+  line: LineStatus;
+  command: CommandFn;
+}) {
+  return line.offers
+    .filter((o) => !o.granted)
+    .map((o) => {
+      const train = trainName(state, o.consistId);
+      return (
+        <button
+          key={o.consistId}
+          type="button"
+          className="line-offer"
+          aria-label={`Zustimmung für ${train} erteilen`}
+          title={`${train} wird angeboten. Zustimmen heißt: Der Zug darf abfahren, sobald die Strecke frei ist; die Einfahrt in Falkenried stellst du weiter selbst.`}
+          onClick={() =>
+            command({ type: 'grantDispatch', consistId: o.consistId })
+          }
+        >
+          {train} ✓
+        </button>
+      );
+    });
 }
 
 type FieldProps = {
@@ -104,7 +136,6 @@ type FieldProps = {
 
 export function LineBlockField({ state, id, command, onHover }: FieldProps) {
   const line = lineStatus(state, id);
-  const rest = returnRest(state, line);
   const neighbour = neighbourOf(state.network, id).name;
   return (
     <span
@@ -112,13 +143,14 @@ export function LineBlockField({ state, id, command, onHover }: FieldProps) {
       data-testid={`line-block-${id}`}
       data-state={line.state}
       data-direction={line.direction}
-      title={lineDetail(state, id, line, rest)}
+      title={lineDetail(state, id, line)}
       onPointerEnter={() => onHover(line.block.id)}
       onPointerLeave={() => onHover(null)}
     >
       <i aria-hidden="true" />
       {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
-      {line.returning && <ReturnClock rest={rest} />}
+      {line.trains.length > 0 && <small>{line.trains.length}</small>}
+      <OfferButtons {...{ state, line, command }} />
       <LinePermissionButton {...{ id, neighbour, line, command }} />
     </span>
   );

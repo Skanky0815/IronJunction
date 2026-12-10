@@ -36,6 +36,7 @@ export type Command =
   | { type: 'pause' }
   | { type: 'endDay' }
   | { type: 'emergencyClearance' }
+  | { type: 'grantDispatch'; consistId: string }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
   | { type: 'blockPostMode'; postId: string; automatic: boolean }
   | {

@@ -24,6 +24,7 @@ import { driveToWorkshop } from './engine-workshop';
 import { setBlockPostMode } from './engine-block-commands';
 import { endServiceDay } from './day-end';
 import { emergencyClearance } from './emergency-clearance';
+import { grantDispatch } from './virtual-line-dispatch';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
@@ -177,6 +178,16 @@ function procurementHandlers(): Pick<
     purchasePickup: (s, c) => setPurchasePickup(s, c.purchaseId, c.pickup),
   };
 }
+function lineHandlers(): Pick<
+  GlobalHandlers,
+  'requestLinePermission' | 'blockPostMode' | 'grantDispatch'
+> {
+  return {
+    requestLinePermission: requestLine,
+    blockPostMode: setBlockPostMode,
+    grantDispatch: (s, c) => grantDispatch(s, c.consistId),
+  };
+}
 function dayHandlers(): Pick<
   GlobalHandlers,
   'pause' | 'endDay' | 'emergencyClearance' | 'speed'
@@ -198,8 +209,7 @@ function createGlobalHandlers(): GlobalHandlers {
     releasePreparedRoute,
     shuntPermit: setShuntPermit,
     ...dayHandlers(),
-    requestLinePermission: requestLine,
-    blockPostMode: setBlockPostMode,
+    ...lineHandlers(),
     interlockingMode: setInterlockingMode,
     ...serviceHandlers(),
     releaseRoute,

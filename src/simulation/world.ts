@@ -107,7 +107,8 @@ function initialLineBlocks(network: Network): GameState['lineBlocks'] {
     .map((id) => ({
       id,
       direction: 'inbound' as const,
-      returning: null,
+      trains: [],
+      offers: [],
       accepted: [],
       arrivals: [],
     }));
@@ -140,7 +141,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 79,
+    version: 80,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

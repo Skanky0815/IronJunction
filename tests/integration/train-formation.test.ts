@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createGame } from '../../src/simulation/fixed-timetable';
@@ -98,7 +99,7 @@ it('keeps order and manned brakes of a running Dg across save and load', () => {
   s.time = 21 * 3600;
   applyCommand(s, { type: 'endDay' });
   s.goods!.nextDue = s.time;
-  runUntil(s, (s) => s.goods!.phase !== 'scheduled', 40000);
+  runUntil(s, (s) => grantOffers(s) || s.goods!.phase !== 'scheduled', 40000);
   const c = s.consists.find((c) => c.id === s.goods!.consistId)!;
   expect(s.goods!.brakemen.length).toBeGreaterThan(0);
   if (!c.offstage)
@@ -158,7 +159,7 @@ it('rejects a saved Dg whose wagon models do not match its run', () => {
   s.time = 21 * 3600;
   applyCommand(s, { type: 'endDay' });
   s.goods!.nextDue = s.time;
-  runUntil(s, (s) => s.goods!.phase !== 'scheduled', 40000);
+  runUntil(s, (s) => grantOffers(s) || s.goods!.phase !== 'scheduled', 40000);
   const loaded = validateSave(JSON.parse(JSON.stringify(s)));
   for (const id of throughWagonIds('goods'))
     expect(loaded.vehicles[id].model).toBe(s.vehicles[id].model);

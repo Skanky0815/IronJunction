@@ -62,7 +62,8 @@ function withNorthPortal() {
   const north: GameState['lineBlocks'][number] = {
     id: 'north',
     direction: 'inbound',
-    returning: null,
+    trains: [],
+    offers: [],
     accepted: [],
     arrivals: [],
   };

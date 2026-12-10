@@ -4,6 +4,7 @@ import { occupantsLabel, routeLabel } from './labels';
 import { lineState } from './line-blocks';
 import type { LineDirection } from './line-blocks';
 import { occupancy } from './track';
+import { virtualConflict } from './virtual-line-dispatch';
 
 function lineOfEdge(s: GameState, edgeId: string) {
   return s.network.lines.find((line) => line.edges.includes(edgeId))?.id;
@@ -56,8 +57,11 @@ export function blockSignalReason(
   if (post && !post.automatic && !signal.enabled)
     return `Blocksignal ${signal.id}: Blockstelle ${post.id} bedient von Hand, Hebel auf Halt.`;
   const line = lineOfEdge(s, signal.position.edgeId);
-  if (line && direction(signal) === 'outbound' && lineState(s, line).returning)
-    return `Blocksignal ${signal.id}: Rückblock steht noch aus.`;
+  const virtual =
+    line && direction(signal) === 'outbound'
+      ? virtualConflict(s, lineState(s, line), 'outbound', consistId)
+      : null;
+  if (virtual) return `Blocksignal ${signal.id}: ${virtual}`;
   return occupiedReason(s, signal, consistId);
 }
 

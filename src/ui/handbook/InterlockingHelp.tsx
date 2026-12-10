@@ -18,8 +18,12 @@ const MESSAGES: [string, string][] = [
     'Schutzweiche umlegen bzw. Schutzsignal auf Halt lassen.',
   ],
   [
-    'Rückblock von Lindenau steht noch aus',
-    'Warten, bis der ausgefahrene Zug den Nachbarbahnhof erreicht.',
+    'Strecke Lindenau: Gegenzug … unterwegs',
+    'Warten, bis der Gegenzug angekommen oder eingefahren ist.',
+  ],
+  [
+    'Strecke Lindenau: erster Abschnitt belegt durch …',
+    'Warten, bis der vorausfahrende Zug den Abschnitt geräumt hat.',
   ],
   [
     'Rangierhalttafel …: Rangierfahrten enden vor der Tafel',

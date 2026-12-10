@@ -86,7 +86,7 @@ function bound(
 ) {
   const c = s.consists.find((c) => c.id === consistId);
   if (!c) return false;
-  if (line.returning?.consistId === consistId) return true;
+  if (line.trains.some((t) => t.consistId === consistId)) return true;
   if (c.offstage) return false;
   return (
     s.reservations.some((r) => r.consistId === consistId) ||

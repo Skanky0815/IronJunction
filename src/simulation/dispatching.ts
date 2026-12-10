@@ -1,6 +1,9 @@
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { inboundDirection } from './service-portals';
-import { arrivalFrom, entryClear } from './traffic';
+import { entryClear } from './traffic';
+import { lineArrived } from './line-arrival';
+import { lineTrainOf } from './virtual-line';
+import { dueAtNeighbour } from './dispatch-due';
 import { inboundRun } from './line-run';
 import { entryConflict } from './station-conflicts';
 import { emit } from './engine-events';
@@ -19,6 +22,7 @@ export type WaitingTrain = {
   number: number;
   late: boolean;
   preferred: boolean;
+  atEntry: boolean;
 };
 
 function serviceConsist(s: GameState, service: ServiceId) {
@@ -26,28 +30,10 @@ function serviceConsist(s: GameState, service: ServiceId) {
   return s.consists.find((c) => c.id === id);
 }
 
-function arrived(
-  s: GameState,
-  c: Consist,
-  t: { nextDue: number; availableAt: number },
-) {
-  const departAt = Math.max(t.nextDue, t.availableAt);
-  return (
-    s.time >= departAt && s.time >= arrivalFrom(s, c, c.offstage!, departAt).at
-  );
-}
-
-function wantsEntry(s: GameState, service: ServiceId, c: Consist) {
-  if (!c.offstage) return false;
-  if (service === 'freight')
-    return (
-      (s.freight!.phase === 'collecting' &&
-        s.time >= arrivalFrom(s, c, c.offstage, s.freight!.availableAt).at) ||
-      (s.freight!.phase === 'scheduled' && arrived(s, c, s.freight!))
-    );
-  const p =
-    c.id === s.counterPassenger?.consistId ? s.counterPassenger : s[service]!;
-  return p.phase === 'scheduled' && p.enabled && arrived(s, c, p);
+function entryWish(s: GameState, service: ServiceId, c: Consist) {
+  if (!c.offstage) return null;
+  if (lineTrainOf(s, c.id)) return lineArrived(s, c) ? 'entry' : null;
+  return dueAtNeighbour(s, service, c) ? 'neighbour' : null;
 }
 
 function fallbackLabel(s: GameState, service: ServiceId) {
@@ -73,7 +59,8 @@ function waitingTrain(
   service: ServiceId,
   c = serviceConsist(s, service),
 ): WaitingTrain | null {
-  if (!c || !wantsEntry(s, service, c)) return null;
+  const wish = c && entryWish(s, service, c);
+  if (!c || !wish) return null;
   const line = serviceLines[service];
   const planned = plannedArrival(s, service, c);
   const runIn = line.runIn[inboundDirection(service, c.offstage!)];
@@ -87,6 +74,7 @@ function waitingTrain(
     number: c.train?.number ?? 0,
     late: s.time + runIn - planned > LATE_THRESHOLD,
     preferred: s.timetable.precedence === service,
+    atEntry: wish === 'entry',
   };
 }
 
@@ -123,11 +111,22 @@ export function precedenceReason(
   service: ServiceId,
   portal: string,
 ) {
-  for (const lead of waitingTrains(s)) {
+  for (const lead of waitingTrains(s).filter((t) => t.atEntry)) {
     if (lead.service === service) return null;
     if (holdsBack(s, lead, portal)) return `${lead.label} hat Vorrang.`;
   }
   return null;
+}
+
+export function departurePrecedence(
+  s: GameState,
+  consistId: string,
+  portal: string,
+) {
+  const lead = waitingTrains(s).find((t) => !t.atEntry && t.portal === portal);
+  return lead && lead.consistId !== consistId
+    ? `${lead.label} hat Vorrang.`
+    : null;
 }
 
 export function admitted(s: GameState, service: ServiceId) {

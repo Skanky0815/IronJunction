@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import {
@@ -20,7 +21,10 @@ it('startet Personen- und Durchgangszüge nach festem Takt, die Übergabe nur au
   expect(s.special!.enabled).toBe(true);
   expect(s.freight).toBeUndefined();
   expect(validateSave(s)).toEqual(s);
-  for (let i = 0; i < 20 * 60 * 30 + 40; i++) tick(s);
+  for (let i = 0; i < 20 * 60 * 30 + 40; i++) {
+    tick(s);
+    grantOffers(s);
+  }
   expect(s.passenger!.visit).toBe(1);
   requestFreight(s);
   expect(s.freight!.enabled).toBe(false);

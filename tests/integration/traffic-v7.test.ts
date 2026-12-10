@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
@@ -14,6 +15,7 @@ import type { GameState } from '../../src/shared/types';
 function until(s: GameState, done: () => boolean, max = 50000) {
   for (let i = 0; i < max && !done(); i++) {
     tick(s);
+    grantOffers(s);
     const train = s.consists.find((c) => c.id === s.passenger?.consistId);
     if (train && !train.offstage) {
       expect(train.movementMode).toBe('train');
@@ -195,7 +197,7 @@ it(
     });
     for (
       let i = 0;
-      i < 50000 &&
+      i < 80000 &&
       (s.freight!.phase !== 'waiting' || s.passenger!.completedVisits < 1);
       i++
     ) {

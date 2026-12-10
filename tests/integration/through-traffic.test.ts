@@ -12,6 +12,7 @@ import { OVERTAKING_TRACKS } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
 import { runUntil } from '../helpers/scenario';
+import { grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT, eastLine } from '../../src/simulation/world-line-layout';
 
 const VN = eastLine(LINE_LAYOUT.entryDistant, true);
@@ -136,7 +137,10 @@ describe('Durchfahrende Züge', () => {
     const s = clearWest();
     applyCommand(s, { type: 'interlockingMode', mode: 'manual' });
     configureThrough(s, 'express', true, 1800);
-    for (let i = 0; i < 20 * 60 * 25; i++) tick(s);
+    for (let i = 0; i < 20 * 60 * 25; i++) {
+      tick(s);
+      grantOffers(s);
+    }
     const c = consist(s, 'express');
     const front = locate(s.network, c.path, c.head);
     expect(front.edgeId).toBe('east');

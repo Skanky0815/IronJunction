@@ -6,8 +6,9 @@ import { driveJourney } from './journeys';
 import { consistLength, occupancy } from './track';
 import { offstageAt, portalById, withinZone } from './portals';
 import { lineDef } from './line-blocks';
-import { inboundRun } from './line-run';
-import { ENTRY_WINDOW, launchEntry } from './entry-speed';
+import { launchEntry } from './entry-speed';
+import { virtualConflict } from './virtual-line-dispatch';
+import { opposingCommitment } from './line-commitment';
 import {
   lineStatus,
   lineState,
@@ -54,8 +55,7 @@ export function entryClear(s: GameState, portalId: string) {
   const block = entryBlock(s, portalId);
   if (!block) throw Error(`Kein Streckenblock am Portal ${portalId}.`);
   const line = lineOf(s, portalId);
-  if (blockState(s, block) !== 'free' || lineState(s, line).returning)
-    return false;
+  if (blockState(s, block) !== 'free') return false;
   const status = lineStatus(s, line);
   return (
     status.direction === 'inbound' ||
@@ -73,6 +73,8 @@ function serviceName(s: GameState, c: Consist) {
 export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
   const conflict = c && entryConflict(s, c);
   if (conflict) return conflictReason(s, conflict);
+  const opposing = c && opposingCommitment(s, c);
+  if (opposing) return opposing;
   const line = lineOf(s, portalId);
   return (
     linePermissionConflict(s, line, 'inbound') ??
@@ -81,6 +83,7 @@ export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
 }
 export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   if (!entryClear(s, portalId) || entryConflict(s, c)) return false;
+  if (opposingCommitment(s, c)) return false;
   const portal = portalById(s.network, portalId);
   const permission = takeInboundPermission(s, portal.lineId);
   if (permission) emit(s, permission);
@@ -96,6 +99,8 @@ export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   c.movementMode = 'train';
   for (const id of c.vehicleIds)
     if (s.vehicles[id].kind === 'locomotive') s.vehicles[id].facing = 1;
+  const line = lineState(s, portal.lineId);
+  line.trains = line.trains.filter((t) => t.consistId !== c.id);
   return true;
 }
 export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
@@ -108,6 +113,8 @@ export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
   const portal = portalById(s.network, portalId);
   const parts = occupancy(s).filter((o) => o.consistId === c.id);
   if (!parts.length || parts.some((o) => !withinZone(portal, o))) return false;
+  const line = lineState(s, portal.lineId);
+  if (virtualConflict(s, line, 'outbound', c.id)) return false;
   c.offstage = portalId;
   delete c.plan;
   startReturn(s, portal.lineId, c.id);
@@ -209,21 +216,11 @@ export function dispatchTraffic(
   if (c.target === null) trafficWait(s, t, label, c.status);
   else t.waitReason = '';
 }
-export function arrivalFrom(
+export function launchArrival(
   s: GameState,
   c: Consist,
   portalId: string,
-  departAt: number,
+  arrival: { speed: number },
 ) {
-  const run = inboundRun(s, c, portalId);
-  return { at: departAt + run.seconds, speed: run.speed };
-}
-export function launchOnTime(
-  s: GameState,
-  c: Consist,
-  portalId: string,
-  arrival: { at: number; speed: number },
-) {
-  if (s.time < arrival.at + ENTRY_WINDOW)
-    launchEntry(s.network, c, portalId, arrival.speed);
+  launchEntry(s.network, c, portalId, arrival.speed);
 }

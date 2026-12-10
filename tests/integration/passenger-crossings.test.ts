@@ -65,14 +65,11 @@ it.each([36900, 58500])(
         state.counterPassenger!.completedVisits === 1,
       20000,
     );
-    expect(s.timetable.entries.filter((e) => e.category === 'P')).toHaveLength(
-      2,
+    const served = s.timetable.entries.filter(
+      (e) => e.category === 'P' && e.arrival !== null,
     );
-    expect(
-      s.timetable.entries.every(
-        (e) => e.arrival !== null && e.departure !== null,
-      ),
-    ).toBe(true);
+    expect(served).toHaveLength(2);
+    expect(served.every((e) => e.departure !== null)).toBe(true);
     expect(validateSave(s)).toEqual(s);
   },
 );

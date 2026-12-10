@@ -55,8 +55,7 @@ import {
   enterTraffic,
   entryWaitReason,
   releaseTraffic,
-  arrivalFrom,
-  launchOnTime,
+  launchArrival,
   trafficWait,
 } from './traffic';
 import { throughFleet, throughWagonIds } from './through-fleet';
@@ -79,6 +78,7 @@ import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
 import { approachHome } from './through-approach';
+import { lineArrival, lineWait, onLine } from './line-arrival';
 
 function createThroughTrain(
   s: GameState,
@@ -207,16 +207,22 @@ function beginVisit(run: Run, c: Consist) {
   setPhase(run, 'approaching');
 }
 
-function startVisit(run: Run, c: Consist) {
+function visitDue(run: Run, c: Consist) {
   const { s, service, t } = run;
-  if (!inServiceHours(s.time)) return;
+  if (onLine(s, c)) return true;
+  if (!inServiceHours(s.time)) return false;
   if (service === 'special' && t.enabled && s.time >= specialAnnounceAt(t))
     announce(run, c);
-  if (!t.enabled || s.time < t.nextDue || s.time < t.availableAt) return;
+  return t.enabled && s.time >= t.nextDue && s.time >= t.availableAt;
+}
+
+function startVisit(run: Run, c: Consist) {
+  const { s, service, t } = run;
+  if (!visitDue(run, c)) return;
   announce(run, c);
   const side = entrySide(s.network, service, t.direction);
-  const arrival = arrivalFrom(s, c, side, Math.max(t.nextDue, t.availableAt));
-  if (s.time < arrival.at) return;
+  const arrival = lineArrival(s, c, side, Math.max(t.nextDue, t.availableAt));
+  if (!arrival.arrived) return lineWait(s, t, who(run), arrival);
   chooseThroughSiding(s, service, t, c);
   const reason = precedenceReason(s, service, side);
   if (reason || !enterTraffic(s, c, side)) {
@@ -224,7 +230,7 @@ function startVisit(run: Run, c: Consist) {
     return;
   }
   beginVisit(run, c);
-  launchOnTime(s, c, side, arrival);
+  launchArrival(s, c, side, arrival);
 }
 
 function goal(run: Run) {

@@ -21,6 +21,42 @@ export function RouteSection() {
   );
 }
 
+function LineBlockText() {
+  return (
+    <>
+      <p>
+        Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
+        Ausfahrt), Zustand und die Zahl der Züge auf der Strecke; der Tooltip
+        nennt Abschnitt und Ankunftszeit. ⇄ fragt die Erlaubnis beim
+        Nachbarbahnhof an. Die Strecke nach Westhafen hat zwei, die nach
+        Lindenau drei Abschnitte: Folgezüge derselben Richtung fahren mit einem
+        Abschnitt Abstand, ein Gegenzug erst, wenn kein Zug mehr auf der Strecke
+        ist. Ist der Abschnitt hinter Falkenried noch belegt, bleiben
+        Ausfahrsignal bzw. Bk2 auf Halt. Ist die ganze Strecke frei, meldet sich
+        der Nachbar-Fdl im Funk; das ist keine Fahrterlaubnis.
+      </p>
+      <p>
+        Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
+        stellen sich Bk1 und Bk2 nach Freimeldung selbst und fallen hinter der
+        Zugspitze auf Halt; im Blockstellenfeld lässt sich auf Bedienung von
+        Hand umschalten.
+      </p>
+    </>
+  );
+}
+
+function ConsentText() {
+  return (
+    <p>
+      Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an.
+      Mit dem Zugknopf im Streckenblockfeld stimmst du zu; der Zug fährt dort
+      ab, sobald Richtung und erster Abschnitt frei sind. Die Zustimmung ist
+      keine Einfahrt in Falkenried: Signale und Fahrstraßen stellst du weiterhin
+      selbst. Im automatischen Stellwerk entfällt die Anfrage.
+    </p>
+  );
+}
+
 export function OccupancySection() {
   return (
     <Section title="Freimeldung, Blöcke und Streckenblock">
@@ -31,21 +67,8 @@ export function OccupancySection() {
         nennt Fahrzeuge oder Fahrstraßen. Zugfahrten brauchen freie Blöcke,
         Rangierfahrten dürfen bis an Wagen heranfahren.
       </p>
-      <p>
-        Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
-        Ausfahrt), Zustand und Zug. ⇄ fragt die Erlaubnis beim Nachbarbahnhof
-        an. Nach einer Ausfahrt bleibt die Strecke bis zum Rückblock (3
-        Betriebsminuten) gesperrt. Sobald der Rückblock erfolgt, meldet sich der
-        Nachbar-Fdl im Funk mit der wieder freien Strecke. Das ist keine
-        Fahrterlaubnis; Erlaubnisrichtung, Fahrstraße und Signale bleiben
-        maßgebend.
-      </p>
-      <p>
-        Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
-        stellen sich Bk1 und Bk2 nach Freimeldung selbst und fallen hinter der
-        Zugspitze auf Halt; im Blockstellenfeld lässt sich auf Bedienung von
-        Hand umschalten.
-      </p>
+      <LineBlockText />
+      <ConsentText />
     </Section>
   );
 }

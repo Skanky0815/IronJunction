@@ -3,6 +3,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 import { createWorld } from '../../src/simulation/world';
 import { t3BeforeA } from '../helpers/west-entry';
+import { applyCommand } from '../../src/simulation/engine';
+import { dueNow } from '../helpers/line-arrival';
 
 function button(name: string | RegExp) {
   return screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -285,6 +287,37 @@ describe('Freimeldung und Block', () => {
     );
     expect(field.getAttribute('data-direction')).toBe('outbound');
     expect(field.title).toMatch(/Ausfahrt nach Westhafen/);
+  });
+
+  it('stimmt im Streckenblockfeld dem angebotenen Zug aus Lindenau zu', () => {
+    const state = createWorld();
+    applyCommand(state, {
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 1800,
+    });
+    dueNow(state, 'passenger');
+    const game = renderShell(state);
+    game.run(3);
+    click('Stellwerke');
+    click('Ai Anschlüsse Industrie');
+    const field = screen.getByTestId('line-block-east');
+    fireEvent.click(
+      within(field).getByRole('button', {
+        name: 'Zustimmung für P 802 erteilen',
+      }),
+    );
+    expect(game.commands).toContainEqual({
+      type: 'grantDispatch',
+      consistId: 'personenzug',
+    });
+    const line = game.latest.state.lineBlocks.find((l) => l.id === 'east')!;
+    expect(line.offers).toEqual([{ consistId: 'personenzug', granted: true }]);
+    expect(
+      within(field).queryByRole('button', {
+        name: 'Zustimmung für P 802 erteilen',
+      }),
+    ).toBeNull();
   });
 
   it('runs block post Bk automatically and by hand', () => {

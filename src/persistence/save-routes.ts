@@ -1,12 +1,15 @@
 import { neighbourOf } from '../simulation/neighbours';
 import type {
   Consist,
+  DispatchOffer,
   GameState,
   LineBlockState,
+  LineTrain,
   PreparedRoute,
   RouteReservation,
 } from '../shared/types';
-import { LINE_MAX_TRAVEL_TIME } from '../simulation/line-run';
+import { portalOfLine } from '../simulation/portals';
+import { virtualLength } from '../simulation/virtual-line';
 import { buildPreparedRoute } from '../simulation/prepared-routes';
 import {
   makeReservation,
@@ -30,25 +33,52 @@ function invalidNeighbour(s: GameState, line: LineBlockState) {
         a.until > s.time - 1e-6 &&
         a.until <= s.time + n.dwell + 1e-6,
     ) ||
-    line.accepted.length + line.arrivals.length > n.tracks ||
-    (line.returning !== null &&
-      !line.accepted.includes(line.returning.consistId))
+    line.accepted.length + line.arrivals.length > n.tracks
   );
 }
 
-function invalidReturning(s: GameState, line: LineBlockState) {
-  const r = line.returning!,
-    train = s.consists.find((c) => c.id === r?.consistId);
+function invalidLineTrain(s: GameState, line: LineBlockState, t: LineTrain) {
+  const c = s.consists.find((x) => x.id === t?.consistId);
   return (
-    typeof r !== 'object' ||
-    Object.keys(r).sort().join() !== 'consistId,releaseAt' ||
-    !Number.isFinite(r.releaseAt) ||
-    r.releaseAt < s.time - 1e-6 ||
-    r.releaseAt > s.time + LINE_MAX_TRAVEL_TIME + 1e-6 ||
-    line.direction !== 'outbound' ||
-    !train ||
-    train.offstage !== line.id
+    !shape(t, { consistId: '', direction: '', position: 0, speed: 0 }) ||
+    t.direction !== line.direction ||
+    !c ||
+    c.offstage !== portalOfLine(s.network, line.id).id ||
+    !Number.isFinite(t.position) ||
+    t.position < 0 ||
+    t.position > virtualLength(s, line.id) + consistLength(s, c) + 1e-6 ||
+    !Number.isFinite(t.speed) ||
+    t.speed < 0 ||
+    t.speed > 60 ||
+    (t.direction === 'outbound' && !line.accepted.includes(t.consistId))
   );
+}
+
+function invalidOffer(s: GameState, o: DispatchOffer) {
+  return (
+    !shape(o, { consistId: '', granted: false }) ||
+    !s.consists.some((c) => c.id === o.consistId)
+  );
+}
+
+function validateVirtualLine(
+  s: GameState,
+  line: LineBlockState,
+  seen: Set<string>,
+) {
+  if (!Array.isArray(line.trains) || !Array.isArray(line.offers))
+    throw Error('Ungültige Außenstrecke.');
+  for (const t of line.trains) {
+    if (invalidLineTrain(s, line, t) || seen.has(t.consistId))
+      throw Error('Ungültiger Zug auf der Außenstrecke.');
+    seen.add(t.consistId);
+  }
+  const offers = new Set(line.offers.map((o) => o?.consistId));
+  if (
+    offers.size !== line.offers.length ||
+    line.offers.some((o) => invalidOffer(s, o) || seen.has(o.consistId))
+  )
+    throw Error('Ungültige Zugangebote.');
 }
 
 export function validateLineBlocks(s: GameState) {
@@ -61,16 +91,16 @@ export function validateLineBlocks(s: GameState) {
         .join()
   )
     throw Error('Ungültige Streckenblöcke.');
+  const seen = new Set<string>();
   for (const line of s.lineBlocks) {
     if (
       !['inbound', 'outbound'].includes(line.direction) ||
       Object.keys(line).sort().join() !==
-        'accepted,arrivals,direction,id,returning'
+        'accepted,arrivals,direction,id,offers,trains'
     )
       throw Error('Ungültiger Streckenblock.');
     if (invalidNeighbour(s, line)) throw Error('Ungültiger Nachbarbahnhof.');
-    if (line.returning === null) continue;
-    if (invalidReturning(s, line)) throw Error('Ungültiger Rückblock.');
+    validateVirtualLine(s, line, seen);
   }
 }
 

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { arrivedNow } from '../helpers/line-arrival';
+import { dueNow } from '../helpers/line-arrival';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
@@ -116,7 +116,7 @@ it('hält die T11 bei belegtem Einfahrbereich zurück und setzt nach Räumung fo
   expect(blockState(s, entryBlock(s, 'west')!)).toBe('occupied');
   expect(entryClear(s, 'west')).toBe(false);
   const c = eastboundPassenger(s);
-  arrivedNow(s, 'passenger');
+  dueNow(s, 'passenger');
   for (let i = 0; i < 2000; i++) tick(s);
   expect(s.passenger!.phase).toBe('scheduled');
   expect(c.offstage).toBe('west');

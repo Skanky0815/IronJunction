@@ -1,6 +1,6 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { inboundRun } from '../../src/simulation/line-run';
-import { arrivedNow } from '../helpers/line-arrival';
+import { arrivedNow, dueNow, grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -11,7 +11,11 @@ import { configureThrough } from '../../src/simulation/through';
 import { serviceEntry } from '../../src/simulation/service-portals';
 import { offstageAt } from '../../src/simulation/portals';
 import { consistLength } from '../../src/simulation/track';
-import { startReturn } from '../../src/simulation/line-blocks';
+import { lineStatus } from '../../src/simulation/line-blocks';
+import {
+  EAST_ACCESS_LENGTH,
+  LINE_LAYOUT,
+} from '../../src/simulation/world-line-layout';
 import {
   givePrecedence,
   waitingTrains,
@@ -35,8 +39,8 @@ function bothWaiting(mode: 'automatic' | 'manual' = 'automatic') {
   const s = clearWest(mode);
   requestFreight(s);
   configurePassenger(s, true, 1800);
-  arrivedNow(s, 'freight');
-  arrivedNow(s, 'passenger');
+  dueNow(s, 'freight');
+  dueNow(s, 'passenger');
   return s;
 }
 
@@ -65,7 +69,11 @@ describe('Zugfolge nach Rangordnung', () => {
     expect(s.timetable.precedence).toBe('freight');
     expect(waitingTrains(s)[0].service).toBe('freight');
     expect(validateSave(structuredClone(s))).toEqual(s);
-    runUntil(s, (s) => inside(s, 'uebergabe') || inside(s, 'personenzug'));
+    runUntil(
+      s,
+      (s) =>
+        grantOffers(s) || inside(s, 'uebergabe') || inside(s, 'personenzug'),
+    );
     expect(inside(s, 'uebergabe')).toBe(true);
     expect(s.timetable.precedence).toBeNull();
   });
@@ -93,38 +101,49 @@ describe('Zugfolge nach Rangordnung', () => {
   });
 });
 
-function goodsFromWest(s: GameState) {
+function goodsFromWest(s: GameState, atEntry = true) {
   configureThrough(s, 'goods', true, 1800);
   const goods = consist(s, 'durchgangsgueterzug');
   const portal = serviceEntry(s.network, 'goods', 'east');
   Object.assign(goods, offstageAt(portal, consistLength(s, goods)));
   s.goods!.direction = 'eastbound';
-  arrivedNow(s, 'goods');
+  if (atEntry) arrivedNow(s, 'goods');
+  else dueNow(s, 'goods');
   return s;
 }
 
 function holdEastLine(s: GameState) {
-  startReturn(s, 'east', 'uebergabe');
-  s.lineBlocks.find((l) => l.id === 'east')!.returning!.releaseAt =
-    s.time + 180;
+  const blocker = s.consists[1];
+  const saved = { path: blocker.path, head: blocker.head };
+  blocker.path = [{ edgeId: 'approachEast', direction: 1 }];
+  blocker.head = LINE_LAYOUT.block - EAST_ACCESS_LENGTH + 400;
+  const releaseAt = s.time + 180;
+  return (x: GameState) => {
+    if (x.time < releaseAt || blocker.path === saved.path) return false;
+    Object.assign(blocker, saved);
+    return false;
+  };
 }
 
 describe('Vorrang nur an gemeinsamer Zufahrt', () => {
-  it('lässt den Dg auf der freien Gegenzufahrt einfahren, solange der bevorrechtigte P nicht kann', () => {
-    const s = goodsFromWest(clearWest());
+  it('hält den Dg beim Nachbarn zurück, solange P auf seiner Ausfahrstrecke wartet', () => {
+    const s = clearWest();
     configurePassenger(s, true, 1800);
     arrivedNow(s, 'passenger');
-    holdEastLine(s);
-    expect(waitingTrains(s).map((t) => t.service)).toEqual([
-      'passenger',
-      'goods',
-    ]);
-    const start = s.time;
-    runUntil(s, (s) => inside(s, 'durchgangsgueterzug'));
-    expect(s.time - start).toBeLessThan(180);
-    expect(inside(s, 'personenzug')).toBe(false);
-    expect(s.goods!.waitReason).not.toContain('Vorrang');
-    runUntil(s, (s) => inside(s, 'personenzug'));
+    goodsFromWest(s, false);
+    const release = holdEastLine(s);
+    runUntil(s, (s) => s.goods!.waitReason !== '');
+    expect(s.goods!.waitReason).toContain('Gegenzug P 802 kommt aus Lindenau');
+    expect(lineStatus(s, 'west').trains).toEqual([]);
+    runUntil(
+      s,
+      (s) =>
+        release(s) ||
+        inside(s, 'personenzug') ||
+        inside(s, 'durchgangsgueterzug'),
+    );
+    expect(inside(s, 'personenzug')).toBe(true);
+    expect(inside(s, 'durchgangsgueterzug')).toBe(false);
     runUntil(
       s,
       (s) =>
@@ -136,11 +155,7 @@ describe('Vorrang nur an gemeinsamer Zufahrt', () => {
 
   it('lässt den Dg im manuellen Stellwerk bis vor das Einfahrsignal vorziehen', () => {
     const s = goodsFromWest(clearWest('manual'));
-    configurePassenger(s, true, 1800);
-    arrivedNow(s, 'passenger');
-    holdEastLine(s);
     runUntil(s, (s) => inside(s, 'durchgangsgueterzug'));
-    expect(inside(s, 'personenzug')).toBe(false);
     const goods = consist(s, 'durchgangsgueterzug');
     runUntil(s, () => goods.speed === 0 && goods.status.includes('Signal A'));
     expect(goods.offstage).toBeUndefined();
@@ -149,29 +164,42 @@ describe('Vorrang nur an gemeinsamer Zufahrt', () => {
   it('hält den Dg an derselben Zufahrt hinter dem bevorrechtigten P zurück', () => {
     const s = clearWest();
     configurePassenger(s, true, 1800);
-    arrivedNow(s, 'passenger');
+    dueNow(s, 'passenger');
     configureThrough(s, 'goods', true, 1800);
-    arrivedNow(s, 'goods');
-    holdEastLine(s);
+    dueNow(s, 'goods');
+    const release = holdEastLine(s);
     runUntil(s, (s) => s.goods!.waitReason !== '');
-    expect(s.goods!.waitReason).toContain('hat Vorrang');
+    expect(s.goods!.waitReason).toMatch(/P 802 hat Vorrang|belegt durch P 802/);
     runUntil(
       s,
-      (s) => inside(s, 'personenzug') || inside(s, 'durchgangsgueterzug'),
+      (s) =>
+        release(s) ||
+        inside(s, 'personenzug') ||
+        inside(s, 'durchgangsgueterzug'),
     );
     expect(inside(s, 'personenzug')).toBe(true);
     expect(inside(s, 'durchgangsgueterzug')).toBe(false);
   });
 
-  it('hält den Dg zurück, wenn der bevorrechtigte P von der Gegenseite einfahren kann', () => {
+  it('lässt den bereits fahrenden Dg vor dem später fälligen Gegenzug P einfahren', () => {
     const s = goodsFromWest(clearWest());
     configurePassenger(s, true, 1800);
-    arrivedNow(s, 'passenger');
+    dueNow(s, 'passenger');
+    runUntil(s, (s) => s.passenger!.waitReason !== '');
+    expect(s.passenger!.waitReason).toMatch(
+      /Dg 6701|Durchgangsgüterzug|G 8\.1/,
+    );
     runUntil(
       s,
       (s) => inside(s, 'personenzug') || inside(s, 'durchgangsgueterzug'),
     );
-    expect(inside(s, 'personenzug')).toBe(true);
+    expect(inside(s, 'durchgangsgueterzug')).toBe(true);
+    runUntil(
+      s,
+      (s) =>
+        s.goods!.completedVisits === 1 && s.passenger!.completedVisits === 1,
+      80000,
+    );
   });
 });
 

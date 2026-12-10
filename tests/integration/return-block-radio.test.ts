@@ -25,13 +25,13 @@ it.each([
       neighbourId,
     });
     runUntil(state, (s) => s.transfers.trips[0]?.phase === 'departed', 200000);
-    const releaseAt = lineStatus(state, lineId).returning!.releaseAt;
     expect(calls(state)).toHaveLength(0);
-    runUntil(state, (s) => s.time >= releaseAt - 0.075);
-    expect(lineStatus(state, lineId).state).toBe('returning');
+    const train = lineStatus(state, lineId).trains[0];
+    runUntil(state, () => train.position > 1000, 200000);
+    expect(lineStatus(state, lineId).state).toBe('line');
     expect(calls(state)).toHaveLength(0);
     const loaded = validateSave(JSON.parse(JSON.stringify(state)));
-    runUntil(loaded, (s) => lineStatus(s, lineId).returning === null, 3);
+    runUntil(loaded, (s) => lineStatus(s, lineId).trains.length === 0, 200000);
     expect(lineStatus(loaded, lineId).state).toBe('free');
     expect(lineStatus(loaded, lineId).direction).toBe('outbound');
     expect(calls(loaded)).toHaveLength(1);

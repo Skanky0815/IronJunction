@@ -1,3 +1,4 @@
+import { grantOffers } from '../helpers/line-arrival';
 import { yard } from '../helpers/yard';
 import { expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
@@ -18,6 +19,7 @@ function stoodBeforePlatform(
   let stood = false;
   for (let i = 0; i < 40000 && !arrived(); i++) {
     tick(s);
+    grantOffers(s);
     const c = find();
     if (!c || c.offstage) continue;
     each(c);

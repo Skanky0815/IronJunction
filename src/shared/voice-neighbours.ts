@@ -1,6 +1,24 @@
 import type { LineTable } from './voice-types';
 
 export const NEIGHBOUR_LINES: LineTable = {
+  'train-offer': {
+    'friedrich-lehmann': {
+      standard: (v) => `Hier Lindenau. Kann ich ${v.train} zu dir schicken?`,
+      falkenried: (v) =>
+        `Hier Lindenau. Kann ick den ${v.train} zu dir schicken?`,
+    },
+    'gustav-martens': {
+      standard: (v) => `Westhafen. Nimmst du ${v.train} ab?`,
+      falkenried: (v) =>
+        `Westhafen. Nimmste ${v.train} ab? Der steht hier schon unter Dampf.`,
+    },
+    '*': {
+      standard: (v) =>
+        `Hier ${v.neighbour}. Kann ich ${v.train} zu dir schicken?`,
+      falkenried: (v) =>
+        `Hier ${v.neighbour}. Kann ick ${v.train} zu dir schicken?`,
+    },
+  },
   'block-free': {
     'friedrich-lehmann': {
       standard: (v) =>

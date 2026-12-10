@@ -20,7 +20,8 @@ export type VoiceLineId =
   | 'cargo-unloading'
   | 'closing-time'
   | 'waiting-for-train'
-  | 'fine';
+  | 'fine'
+  | 'train-offer';
 export type VoiceLine = { id: VoiceLineId; vars: Record<string, string> };
 export type Vars = Record<string, string>;
 export type Variant = Record<Dialect, (v: Vars) => string>;

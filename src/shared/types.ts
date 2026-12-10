@@ -12,6 +12,8 @@ export type * from './ledger-types';
 export type * from './shunting-types';
 export type * from './transfer-types';
 export type * from './portal-types';
+export type * from './line-types';
+import type { LineBlockState } from './line-types';
 import type { Portal, TrackLine } from './portal-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
@@ -334,13 +336,6 @@ export type PreparedRoute = {
   reservation: RouteReservation;
   usedBy?: string;
 };
-export type LineBlockState = {
-  id: string;
-  direction: 'inbound' | 'outbound';
-  returning: { consistId: string; releaseAt: number } | null;
-  accepted: string[];
-  arrivals: { label: string; until: number }[];
-};
 export type BlockPostState = { id: string; automatic: boolean };
 export type Purchase = {
   id: string;
@@ -372,7 +367,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 79;
+  version: 80;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

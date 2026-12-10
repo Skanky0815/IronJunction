@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrivedNow } from '../helpers/line-arrival';
+import { dueNow } from '../helpers/line-arrival';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { scenarios } from '../helpers/scenarios';
@@ -90,8 +90,8 @@ describe('Fahrplan und Zugmeldebuch', () => {
     act(() =>
       game.latest.set((prev) => {
         const next = structuredClone(prev);
-        arrivedNow(next, 'freight');
-        arrivedNow(next, 'passenger');
+        dueNow(next, 'freight');
+        dueNow(next, 'passenger');
         return next;
       }),
     );

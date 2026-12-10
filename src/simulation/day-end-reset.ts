@@ -64,7 +64,8 @@ function clearLineBlocks(s: GameState) {
   s.lineBlocks = s.lineBlocks.map((b) => ({
     id: b.id,
     direction: 'inbound',
-    returning: null,
+    trains: [],
+    offers: [],
     accepted: [],
     arrivals: [],
   }));

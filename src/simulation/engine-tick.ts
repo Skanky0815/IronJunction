@@ -13,6 +13,7 @@ import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
 import { refillService } from './service-refill';
 import { tickLineBlocks } from './line-blocks';
+import { inboundEntryOpen } from './line-arrival';
 import { tickJourneys } from './journeys';
 import { tickReversals } from './journey-reversal';
 import { tickPassenger } from './passenger';
@@ -194,7 +195,8 @@ function tickCargoWork(s: GameState, dt: number) {
 export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
-  for (const message of tickLineBlocks(s)) emit(s, message, 'success');
+  for (const message of tickLineBlocks(s, dt, inboundEntryOpen))
+    emit(s, message, 'success');
   tickCargoWork(s, dt);
   for (const c of s.consists) advanceConsist(s, c, dt);
   tickShuntPermits(s);
