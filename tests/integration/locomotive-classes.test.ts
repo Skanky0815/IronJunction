@@ -31,7 +31,17 @@ describe('Lokbauarten', () => {
     expect(new Set(locomotiveClasses.map((c) => c.key)).size).toBe(69);
     expect(
       locomotiveClasses.filter((c) => c.categories.length).map((c) => c.short),
-    ).toEqual(['S 9', 'P 8', 'G 7.1', 'G 8.1', 'G 10', 'T 3', 'T 9.3', 'T 11']);
+    ).toEqual([
+      'S 9',
+      'P 8',
+      'G 3',
+      'G 7.1',
+      'G 8.1',
+      'G 10',
+      'T 3',
+      'T 9.3',
+      'T 11',
+    ]);
     expect(
       locomotiveClasses.filter((c) => c.afterPeriod).map((c) => c.short),
     ).toEqual(['P 10', 'T 20']);
@@ -43,7 +53,7 @@ describe('Lokbauarten', () => {
       if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
     }
     expect(shorts('P')).toEqual(['P 8', 'T 11']);
-    expect(shorts('Üb')).toEqual(['G 8.1', 'T 11']);
+    expect(shorts('Üb')).toEqual(['G 3', 'G 8.1', 'T 11']);
   });
 
   it.each(['Preußische T 9.3'])(

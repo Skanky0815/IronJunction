@@ -1,0 +1,107 @@
+import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
+import { flutedRod } from './p8-running-gear';
+import { point } from './modular/assembly';
+import { box, tube } from './platform-primitives';
+import { G3, g3Part } from './g3-spec';
+import { lengthRevolve } from './g3-shapes';
+import { G3_CROSSHEAD, G3_MOTION, g3Crosshead, g3Pin } from './g3-motion';
+
+const Y = 1.14;
+const BORE = 0.3;
+
+export function g3Gear(rotation = 0) {
+  return [
+    g3Part('reach-rod', reachRod()),
+    g3Part('inside-motion', insideMotion()),
+    ...[-1, 1].flatMap((s) => [
+      g3Part(`cylinders:${s}`, cylinder(s)),
+      g3Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, G3_CROSSHEAD)),
+      ...g3RunningGear(s, rotation),
+    ]),
+  ];
+}
+
+export function g3RunningGear(s: number, rotation = 0) {
+  return [
+    g3Part(`coupling-rods:${s}`, coupling(s, rotation)),
+    g3Part(`connecting-rod:${s}`, connecting(s, rotation)),
+  ];
+}
+
+const LENGTH = G3.cylinderFront - G3.cylinderRear;
+const CYLINDER_PROFILE: [number, number][] = [
+  [-0.06, 0.08],
+  [-0.04, BORE - 0.02],
+  [0, BORE + 0.03],
+  [LENGTH, BORE + 0.03],
+  [LENGTH + 0.04, BORE - 0.02],
+  [LENGTH + 0.08, 0.12],
+  [LENGTH + 0.09, 0],
+];
+
+function cylinder(s: number) {
+  const y = s * Y,
+    z = G3_MOTION.pistonZ,
+    rear = G3.cylinderRear;
+  return [
+    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE, G3.green),
+    ...[rear + 0.02, G3.cylinderFront - 0.05].map((x) =>
+      tube(point(x, y, z), point(x + 0.03, y, z), BORE + 0.05, G3.lining),
+    ),
+    box(
+      rear + 0.08,
+      s > 0 ? 0.62 : -0.92,
+      z + 0.12,
+      LENGTH - 0.16,
+      0.3,
+      G3.deckZ - z - 0.16,
+      G3.black,
+    ),
+    tube(point(rear - 0.1, y, z), point(rear - 0.2, y, z), 0.05, G3.steel),
+  ];
+}
+
+function coupling(s: number, rotation: number) {
+  const pins = G3.axles.map((x) => g3Pin(x, s, rotation));
+  return [
+    ...flutedRod(pins[0], pins[1], s, 0.06, G3.gearSteel),
+    ...flutedRod(pins[1], pins[2], s, 0.06, G3.gearSteel),
+  ];
+}
+
+function connecting(s: number, rotation: number) {
+  const pin = g3Pin(G3.axles[1], s, rotation),
+    cross = g3Crosshead(s, rotation);
+  return [
+    ...flutedRod({ ...pin, y: cross.y }, cross, s, 0.07, G3.gearSteel),
+    ...t11CrossheadShoe(cross, G3_CROSSHEAD),
+    tube(
+      cross,
+      point(G3.cylinderRear, cross.y, G3_MOTION.pistonZ),
+      0.04,
+      G3.steel,
+    ),
+  ];
+}
+
+function reachRod() {
+  const from = point(G3.cabFront - 0.25, 1.02, 2.2),
+    to = point(G3.axles[1] + 1.55, 1.02, 1.62);
+  return [
+    tube(from, to, 0.025, G3.gearSteel),
+    tube(to, point(to.x + 0.02, 0.62, to.z - 0.02), 0.03, G3.gearSteel),
+    box(G3.cabFront - 0.42, 0.88, G3.deckZ, 0.14, 0.14, 0.95, G3.red),
+  ];
+}
+
+function insideMotion() {
+  const x = G3.axles[1];
+  return [-0.32, 0.32].map((y) =>
+    tube(
+      point(x + 0.2, y, G3.radius + 0.05),
+      point(G3.cylinderRear, y, G3.radius + 0.1),
+      0.03,
+      G3.gearSteel,
+    ),
+  );
+}

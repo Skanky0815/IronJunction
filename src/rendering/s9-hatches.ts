@@ -26,7 +26,12 @@ export function s9Hatches(parts: Part[], motion: S9Motion) {
 
 const clamp = (v = 0) => Math.max(0, Math.min(1, v));
 
-function turned(part: Part, pivot: Vec3, angle: number, axis: 'x' | 'y') {
+export function turned(
+  part: Part,
+  pivot: Vec3,
+  angle: number,
+  axis: 'x' | 'y',
+) {
   if (!angle) return part;
   const c = Math.cos(angle),
     s = Math.sin(angle);

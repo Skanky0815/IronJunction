@@ -9,9 +9,10 @@ import {
 import { hrmzSetup, hrmzZoom, describeHrmz } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
-import { p8Setup, describeP8 } from './asset-lab-p8';
-import { s9Setup, describeS9 } from './asset-lab-s9';
-import { locomotiveZoom } from './asset-lab-loco-zoom';
+import { describeP8 } from './asset-lab-p8';
+import { describeS9 } from './asset-lab-s9';
+import { describeG3 } from './asset-lab-g3';
+import { locomotiveSetup, locomotiveZoom } from './asset-lab-loco-zoom';
 import {
   workerHouseSetup,
   workerHouseZoom,
@@ -31,8 +32,8 @@ import {
   describePersonnel,
 } from './asset-lab-personnel';
 import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
-import { g81Setup, describeG81 } from './asset-lab-g81';
-import { t11Setup, describeT11 } from './asset-lab-t11';
+import { describeG81 } from './asset-lab-g81';
+import { describeT11 } from './asset-lab-t11';
 import { t3Setup, describeT3 } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
@@ -204,10 +205,7 @@ function initialSnap() {
       pwSetup,
       personnelSetup,
       smlSetup,
-      p8Setup,
-      s9Setup,
-      g81Setup,
-      t11Setup,
+      locomotiveSetup,
       t3Setup,
       pw3Setup,
       compartmentCoachSetup,
@@ -309,10 +307,7 @@ const GRID_FREE_SETUPS = [
   pwPostSetup,
   pwSetup,
   personnelSetup,
-  p8Setup,
-  s9Setup,
-  g81Setup,
-  t11Setup,
+  locomotiveSetup,
   junctionSetup,
   track3dSetup,
   t3Setup,
@@ -355,10 +350,7 @@ function initialAnchors() {
       pwPostSetup,
       pwSetup,
       personnelSetup,
-      p8Setup,
-      s9Setup,
-      g81Setup,
-      t11Setup,
+      locomotiveSetup,
       t3Setup,
       pw3Setup,
       compartmentCoachSetup,
@@ -394,6 +386,7 @@ function describeStudies() {
   describeSml();
   describeP8();
   describeS9();
+  describeG3();
   describeG81();
   describePersonnel();
 }

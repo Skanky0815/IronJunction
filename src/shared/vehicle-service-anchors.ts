@@ -1,5 +1,6 @@
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { s9ServicePoints, S9_LENGTH } from './s9-geometry';
+import { g3ServicePoints, G3_LENGTH } from './g3-geometry';
 import { g81ServicePoints } from './g81-geometry';
 import { t11ServicePoints } from './t11-geometry';
 import { t3ServicePoints } from './t3-geometry';
@@ -18,7 +19,15 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische G 8.1': g81ServicePoints('water'),
   'Preußische P 8': p8ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
+  'Preußische G 3': g3ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
+};
+
+const MODEL_LENGTHS: Readonly<Record<string, number>> = {
+  'Preußische G 8.1': 18.29,
+  'Preußische P 8': P8_LENGTH,
+  'Preußische S 9': S9_LENGTH,
+  'Preußische G 3': G3_LENGTH,
 };
 
 type Pose = Point & { angle: number };
@@ -30,16 +39,9 @@ function anchorPose(
 ) {
   const id = anchor.part ?? 'body';
   if (parts?.[id]) return parts[id]!;
-  const part = vehicleParts(
-    model,
-    model === 'Preußische G 8.1'
-      ? 18.29
-      : model === 'Preußische P 8'
-        ? P8_LENGTH
-        : model === 'Preußische S 9'
-          ? S9_LENGTH
-          : 0,
-  ).find((p) => p.id === id);
+  const part = vehicleParts(model, MODEL_LENGTHS[model] ?? 0).find(
+    (p) => p.id === id,
+  );
   const offset = part?.center ?? 0;
   return {
     x: pose.x + Math.cos(pose.angle) * offset,

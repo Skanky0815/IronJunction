@@ -1,6 +1,8 @@
 import { p8Anchors } from './p8-anchors';
 import { p8DisplayOffset } from './p8-model';
 import { s9CrewAnchors } from './s9-anchors';
+import { g3CrewAnchors } from './g3-anchors';
+import { g3DisplayOffset } from './g3-model';
 import { s9DisplayOffset } from './s9-model';
 import type { Vehicle } from '../shared/types';
 import { point } from './modular/assembly';
@@ -39,6 +41,7 @@ export function locomotivePersonnel(
 function componentOffset(model: string) {
   if (model === 'Preußische P 8') return p8DisplayOffset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
+  if (model === 'Preußische G 3') return g3DisplayOffset('engine');
   return g81DisplayOffset('engine');
 }
 function forwardPose(driver: Vec3, rest: Vec3) {
@@ -57,6 +60,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 8.1': [0.65, 0],
   'Preußische P 8': [0.5, 0.08],
   'Preußische S 9': [0.5, 0.08],
+  'Preußische G 3': [0.4, 0.08],
 };
 function turnedSpot(model: string, at: Vec3) {
   const [step, drop] = TURNED[model] ?? [0, 0];
@@ -77,6 +81,7 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
 function engineAnchors(model: string) {
   if (model === 'Preußische P 8') return p8Anchors('engine');
   if (model === 'Preußische S 9') return s9CrewAnchors();
+  if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
   if (model === 'Preußische T 11') return t11Anchors();
   if (model !== 'Preußische G 8.1') return null;

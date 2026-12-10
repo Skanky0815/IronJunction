@@ -110,6 +110,7 @@ const MODEL_TYPES = [
   'sml',
   'p8',
   's9',
+  'g3',
   'g81',
   't11',
   't3',

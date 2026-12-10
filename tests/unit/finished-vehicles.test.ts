@@ -56,5 +56,10 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     expect(offerFor('G · Gedeckter Verbandswagen')).toBeDefined();
     expect(classesFor('D').map((c) => c.short)).toEqual(['S 9', 'P 8', 'T 11']);
     expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1']);
+    expect(classesFor('Üb').map((c) => c.short)).toEqual([
+      'G 3',
+      'G 8.1',
+      'T 11',
+    ]);
   });
 });

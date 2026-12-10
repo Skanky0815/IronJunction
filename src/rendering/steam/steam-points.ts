@@ -1,5 +1,6 @@
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
+import { G3_ENGINE_CENTER } from '../../shared/g3-geometry';
 import { S9_ENGINE_CENTER } from '../../shared/s9-geometry';
 import { T3_CHIMNEY_OUTLET, T3_GEOMETRY } from '../../shared/t3-geometry';
 import type { GameState, Vehicle } from '../../shared/types';
@@ -59,6 +60,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(8.3, 1.15, 0.9),
     valve: at(0.55, 0, 3.8),
     radius: 0.99,
+  },
+  'Preußische G 3': {
+    part: 'engine',
+    shift: -G3_ENGINE_CENTER,
+    chimney: at(5.93, 0, 4.23),
+    cylinder: at(6.3, 1.14, 0.665),
+    valve: at(0.53, 0, 2.97),
+    radius: 0.665,
   },
 };
 

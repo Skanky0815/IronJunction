@@ -119,7 +119,12 @@ function placePersonnel(
   if (gpu) turnObject(object, pose.angle);
 }
 
-const COMPONENT_CREW = ['Preußische G 8.1', 'Preußische P 8', 'Preußische S 9'];
+const COMPONENT_CREW = [
+  'Preußische G 8.1',
+  'Preußische P 8',
+  'Preußische S 9',
+  'Preußische G 3',
+];
 const CREWED = ['Preußische T 3', 'Preußische T 11', ...COMPONENT_CREW];
 
 function drawCrews(

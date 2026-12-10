@@ -2,7 +2,7 @@ import { S9_ENGINE_CENTER, S9_TENDER_CENTER } from '../shared/s9-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { lampShapes } from './loco-lamp-shapes';
 import { S9_LAMP_Z } from './s9-anchors';
 import { s9Boiler } from './s9-boiler';
 import { s9Cab } from './s9-cab';
@@ -64,37 +64,9 @@ function body() {
     ...s9Boiler(),
     ...s9Cab(),
     ...s9Tender(),
-    s9Part('lamps:1', lamps(S9.front, S9_LAMP_Z - 0.37)),
-    s9Part('lamps:-1', lamps(S9.rear, S9_LAMP_Z - 0.37), 'tender'),
+    s9Part('lamps:1', lampShapes(S9.front, S9_LAMP_Z - 0.37)),
+    s9Part('lamps:-1', lampShapes(S9.rear, S9_LAMP_Z - 0.37), 'tender'),
   ];
-}
-
-function lamps(x: number, z: number) {
-  const out = x > 0 ? 1 : -1;
-  return [-1, 1].flatMap((s) => [
-    box(x - 0.06, s * 0.95 - 0.06, z, 0.12, 0.12, 0.22, S9.black),
-    tube(
-      point(x - 0.09, s * 0.95, z + 0.37),
-      point(x + 0.09, s * 0.95, z + 0.37),
-      0.14,
-      S9.black,
-    ),
-    tube(
-      point(x + out * 0.1, s * 0.95, z + 0.37),
-      point(x + out * 0.105, s * 0.95, z + 0.37),
-      0.105,
-      0xe7eadf,
-    ),
-    ...roundHandle(x, s * 0.95, z + 0.37),
-  ]);
-}
-
-function roundHandle(x: number, y: number, z: number) {
-  const p = (a: number) =>
-    point(x, y + 0.075 * Math.cos(a), z + 0.13 + 0.1 * Math.sin(a));
-  return Array.from({ length: 8 }, (_, i) =>
-    tube(p((i * Math.PI) / 8), p(((i + 1) * Math.PI) / 8), 0.012, S9.black),
-  );
 }
 
 export function s9Drives(motion: S9Motion, variant: S9Variant) {

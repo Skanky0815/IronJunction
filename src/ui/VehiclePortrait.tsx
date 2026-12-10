@@ -7,6 +7,7 @@ import { Pw4Portrait } from './Pw4Portrait';
 import { OmmkPortrait } from './OmmkPortrait';
 import { P8Portrait } from './P8Portrait';
 import { S9Portrait } from './S9Portrait';
+import { G3Portrait } from './G3Portrait';
 import { ExpressPortrait } from './ExpressPortrait';
 import { PwPostPortrait } from './PwPostPortrait';
 import { CcPortrait } from './CcPortrait';
@@ -85,6 +86,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   g81: () => <G81Portrait />,
   p8: () => <P8Portrait />,
   s9: () => <S9Portrait />,
+  g3: () => <G3Portrait />,
   pwpost: (v) => <PwPostPortrait load={v.load} />,
   pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
   hrmz: (v) => (

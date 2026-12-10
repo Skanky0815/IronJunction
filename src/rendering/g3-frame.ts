@@ -1,0 +1,132 @@
+import { wagonCoupling } from './goods-wagon-coupling';
+import { point, type Part } from './modular/assembly';
+import { box, tube } from './platform-primitives';
+import { G3, g3Part } from './g3-spec';
+import { axles, g3Wheels } from './g3-wheels';
+import { g3RunningBoard } from './g3-running-board';
+import { g3TenderChassis } from './g3-tender-chassis';
+import { lampShapes } from './loco-lamp-shapes';
+import { G3_LAMP_Z } from './g3-anchors';
+
+export function g3Frame(rotation = 0): Part[] {
+  return [
+    ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s))),
+    g3Part('frame-crossmembers', crossmembers()),
+    g3Part('driving-axles', axles(G3.axles, G3.radius)),
+    g3Part('axle-boxes', G3.axles.flatMap(axleBoxes)),
+    g3Part('cab-handles', [-1, 1].map(grabHandle)),
+    g3Part('drawbar-beam', drawbarBeam()),
+    g3Part('rail-guards', railGuards()),
+    ...g3RunningBoard(),
+    ...g3Wheels(G3.axles, G3.radius, 'engine', true, rotation),
+    ...g3TenderChassis((rotation * G3.radius) / G3.tenderRadius),
+    ...[-1, 1].flatMap(ends),
+  ];
+}
+
+function plate(s: number) {
+  const y = s * 0.57 - 0.07,
+    from = G3.frameRear,
+    to = G3.cylinderRear - 0.05;
+  const gaps = G3.axles.map((x) => [x - 0.3, x + 0.3]);
+  const lower = [from, ...gaps.flat(), to];
+  return [
+    box(from, y, 0.86, to - from, 0.14, G3.deckZ - 0.86, G3.red),
+    ...Array.from({ length: lower.length / 2 }, (_, i) => {
+      const a = lower[i * 2],
+        b = lower[i * 2 + 1];
+      return box(a, y, 0.42, b - a, 0.14, 0.44, G3.red);
+    }),
+  ];
+}
+
+function crossmembers() {
+  return [G3.frameRear + 0.07, 2.2, 3.85, G3.cylinderRear - 0.12].map((x) =>
+    box(x - 0.07, -0.5, 0.8, 0.14, 1.0, 0.36, G3.red),
+  );
+}
+
+function axleBoxes(x: number) {
+  return [-1, 1].flatMap((s) => [
+    box(
+      x - 0.17,
+      s * 0.57 - 0.09,
+      G3.radius - 0.24,
+      0.34,
+      0.18,
+      0.46,
+      G3.darkRed,
+    ),
+    box(x - 0.45, s * 0.57 - 0.08, 0.98, 0.9, 0.16, 0.08, G3.darkRed),
+    box(x - 0.45, s * 0.57 - 0.08, 1.06, 0.9, 0.16, 0.05, G3.darkRed),
+  ]);
+}
+
+function grabHandle(s: number) {
+  return tube(
+    point(G3.cabRear + 0.04, s * 1.36, 1.5),
+    point(G3.cabRear + 0.04, s * 1.36, 3.0),
+    0.02,
+    G3.brass,
+  );
+}
+
+function drawbarBeam() {
+  const from = G3.joint + 0.02;
+  return [box(from, -0.3, 0.88, G3.frameRear - from, 0.6, 0.27, G3.black)];
+}
+
+function railGuards() {
+  const x = G3.cylinderFront + 0.25;
+  return [-1, 1].flatMap((s) => [
+    box(x - 0.035, s * 0.78 - 0.08, 0.17, 0.07, 0.16, 0.82, G3.red),
+    box(x - 0.035, s * 0.78 - 0.1, 0.17, 0.15, 0.2, 0.055, G3.red),
+    tube(
+      point(x, s * 0.78, 0.95),
+      point(G3.front - 0.08, s * 0.78, G3.bufferZ - 0.05),
+      0.035,
+      G3.red,
+    ),
+  ]);
+}
+
+function ends(end: number): Part[] {
+  const x = end > 0 ? G3.front : G3.rear,
+    parent = end > 0 ? 'engine' : 'tender',
+    buffer = end > 0 ? 0.65 : 0.62;
+  return [
+    g3Part(`buffer-beam:${end}`, endBeam(x, end, buffer), parent),
+    g3Part(`coupling:${end}`, wagonCoupling(), parent, point(x)),
+    g3Part(`lamps:${end}`, lampShapes(x, G3_LAMP_Z - 0.37), parent),
+  ];
+}
+
+function endBeam(x: number, end: number, buffer: number) {
+  const z = G3.bufferZ;
+  return [
+    {
+      ...box(x - 0.08, -1.35, z - 0.14, 0.16, 2.7, 0.28, G3.red),
+      faceStyles: { zMax: { color: G3.black } },
+    },
+    ...[-1, 1].flatMap((s) => bufferShapes(x, s * 0.875, end, buffer)),
+  ];
+}
+
+function bufferShapes(x: number, y: number, end: number, buffer: number) {
+  const z = G3.bufferZ,
+    at = (d: number) => point(x + end * d, y, z);
+  return [
+    box(
+      x + (end > 0 ? 0.08 : -0.12),
+      y - 0.13,
+      z - 0.13,
+      0.04,
+      0.26,
+      0.26,
+      G3.red,
+    ),
+    tube(at(0), at(buffer - 0.25), 0.09, G3.red),
+    tube(at(buffer - 0.27), at(buffer - 0.04), 0.06, G3.black),
+    tube(at(buffer - 0.05), at(buffer), 0.2, G3.black),
+  ];
+}

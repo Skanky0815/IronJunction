@@ -1,0 +1,110 @@
+import { point, type Part } from './modular/assembly';
+import { box, tube } from './platform-primitives';
+import { G3, g3Part } from './g3-spec';
+import { axles, g3Wheels } from './g3-wheels';
+
+export const G3_TENDER_BOTTOM = 1.19;
+const FRAME_Y = 1.08;
+const FRONT = G3.tenderFront - 0.08;
+
+export function g3TenderChassis(rotation = 0): Part[] {
+  return [
+    ...[-1, 1].map((s) => g3Part(`tender-frame:${s}`, plate(s), 'tender')),
+    g3Part(
+      'tender-axles',
+      axles(G3.tenderAxles, G3.tenderRadius, 1.18),
+      'tender',
+    ),
+    g3Part('tender-springs', [-1, 1].flatMap(springs), 'tender'),
+    g3Part('tender-brakes', [-1, 1].flatMap(brakes), 'tender'),
+    g3Part('tender-front-beam', frontBeam(), 'tender'),
+    ...g3Wheels(G3.tenderAxles, G3.tenderRadius, 'tender', false, rotation),
+  ];
+}
+
+function plate(s: number) {
+  const y = s * FRAME_Y - 0.03,
+    from = G3.rear,
+    length = FRONT - from;
+  return [
+    box(from, y, 0.8, length, 0.06, G3_TENDER_BOTTOM - 0.8, G3.red),
+    ...G3.tenderAxles.flatMap((x) => [
+      box(x - 0.34, y, 0.5, 0.06, 0.06, 0.3, G3.red),
+      box(x + 0.28, y, 0.5, 0.06, 0.06, 0.3, G3.red),
+    ]),
+    box(from, s * (FRAME_Y + 0.03) - 0.02, 0.8, length, 0.04, 0.05, G3.darkRed),
+  ];
+}
+
+function springs(s: number) {
+  const y = s * (FRAME_Y + 0.1);
+  return G3.tenderAxles.flatMap((x) => [
+    box(x - 0.17, y - 0.07, 0.3, 0.34, 0.14, 0.4, G3.darkRed),
+    ...[0, 1, 2, 3].map((i) =>
+      box(
+        x - 0.55 + i * 0.07,
+        y - 0.05,
+        0.72 + i * 0.035,
+        1.1 - i * 0.14,
+        0.1,
+        0.035,
+        G3.darkRed,
+      ),
+    ),
+    ...[-0.55, 0.55].map((dx) =>
+      tube(
+        point(x + dx, y, 0.72),
+        point(x + dx * 1.08, y, 0.95),
+        0.018,
+        G3.black,
+      ),
+    ),
+  ]);
+}
+
+function brakes(s: number) {
+  const y = s * 0.78,
+    r = G3.tenderRadius;
+  return [
+    ...G3.tenderAxles.flatMap((x) =>
+      [-1, 1].map((d) =>
+        box(
+          x + d * (r + 0.02) - (d < 0 ? 0.08 : 0),
+          y - 0.06,
+          r - 0.18,
+          0.08,
+          0.12,
+          0.36,
+          G3.darkRed,
+        ),
+      ),
+    ),
+    tube(
+      point(G3.tenderAxles[0] - r - 0.06, y, 0.4),
+      point(G3.tenderAxles[2] + r + 0.06, y, 0.4),
+      0.02,
+      G3.darkRed,
+    ),
+  ];
+}
+
+function frontBeam() {
+  return [
+    {
+      ...box(
+        FRONT - 0.08,
+        -1.2,
+        0.85,
+        0.16,
+        2.4,
+        G3_TENDER_BOTTOM - 0.85,
+        G3.red,
+      ),
+      faceStyles: { zMax: { color: G3.black } },
+    },
+    tube(point(FRONT, 0, 1.0), point(G3.joint + 0.2, 0, 1.0), 0.05, G3.black),
+    ...[-0.7, 0.7].map((y) =>
+      tube(point(FRONT, y, 1.0), point(FRONT + 0.12, y, 1.0), 0.08, G3.black),
+    ),
+  ];
+}

@@ -1,5 +1,6 @@
 import { containsP8Part } from './p8-vehicle';
 import { containsS9Part } from './s9-vehicle';
+import { containsG3Part } from './g3-vehicle';
 import { containsQuarry } from './quarry-placement';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -88,28 +89,25 @@ export function pickVehicle(
   return vehicle ? { kind: 'vehicle', id: vehicle.id } : null;
 }
 
+const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
+  'Preußische S 9': containsS9Part,
+  'Preußische G 3': containsG3Part,
+  'Preußische P 8': containsP8Part,
+  'Preußische G 8.1': containsG81Part,
+};
+
 function vehicleContains(
   s: GameState,
   pose: ReturnType<typeof vehiclePoses>[number],
   p: Point,
   padding: number,
 ) {
-  const v = s.vehicles[pose.id];
-  if (v.model === 'Preußische S 9')
+  const v = s.vehicles[pose.id],
+    partHit = PART_HITS[v.model];
+  if (partHit)
     return vehiclePartPoses(s, v.id).some(
       (part) =>
-        part.partId !== 'body' && containsS9Part(part.partId, part, p, padding),
-    );
-  if (['Preußische G 8.1', 'Preußische P 8'].includes(v.model))
-    return vehiclePartPoses(s, v.id).some(
-      (part) =>
-        part.partId !== 'body' &&
-        (v.model === 'Preußische P 8' ? containsP8Part : containsG81Part)(
-          part.partId,
-          part,
-          p,
-          padding,
-        ),
+        part.partId !== 'body' && partHit(part.partId, part, p, padding),
     );
   if (isModeledVehicle(v)) return containsVehicle(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;

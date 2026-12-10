@@ -39,6 +39,11 @@ export const serviceClasses: Record<string, ServiceClass> = {
     categories: ['D', 'E', 'P', 'Msdz', 'Eg', 'Lz'],
     info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
   },
+  'G 3': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 72,
+    info: 'Dreifach gekuppelte Nassdampf-Güterzuglok der 1880er Jahre. Um 1920 nur noch vor leichten Nahgüterzügen und Übergaben; langsam, aber genügsam.',
+  },
   'S 9': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 100,

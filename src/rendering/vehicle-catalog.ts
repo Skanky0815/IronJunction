@@ -83,6 +83,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   g81: {},
   p8: {},
   s9: {},
+  g3: {},
   express: {
     parts: (v) => placedExpressCoach(expressVehicleVariant(v)!),
     anchors: MODULAR_ANCHORS,

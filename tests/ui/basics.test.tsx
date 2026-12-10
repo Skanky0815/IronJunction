@@ -222,6 +222,13 @@ describe('Katalog', () => {
     fireEvent.click(scope.getByRole('button', { name: /^G 8.1/ }));
     expect(detail().textContent).toContain('55 km/h');
     expect(detail().textContent).toContain('Kaufpreis');
+    fireEvent.click(scope.getByRole('button', { name: /^G 3/ }));
+    expect(detail().textContent).toContain('45 km/h');
+    expect(
+      within(detail() as HTMLElement).getByRole('img', {
+        name: 'Seitenansicht: Preußische G 3 mit Tender',
+      }),
+    ).toBeTruthy();
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
     fireEvent.click(scope.getByRole('button', { name: /^Omk/ }));
     expect(detail().textContent).toContain('8,8 m');

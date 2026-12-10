@@ -9,6 +9,8 @@ import { p8Lamps } from './p8-game-lamps';
 import { isP8Vehicle } from './p8-vehicle';
 import type { renderVehiclePoses } from './render-vehicle-poses';
 import { s9Lamps } from './s9-game-lamps';
+import { g3Lamps } from './g3-game-lamps';
+import { isG3Vehicle } from './g3-vehicle';
 import { isS9Vehicle } from './s9-vehicle';
 import { t11Lamps } from './t11-game-lamps';
 import { isT11Vehicle } from './t11-vehicle';
@@ -28,6 +30,7 @@ function modularLamps(
   tail: boolean,
 ) {
   if (isS9Vehicle(v)) s9Lamps(sink, v, mode, s, tail);
+  else if (isG3Vehicle(v)) g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
   else if (isG81Vehicle(v)) g81Lamps(sink, v, mode, s, tail);
   else if (isT11Vehicle(v)) t11Lamps(sink, v, mode, pose, tail);
