@@ -9,6 +9,10 @@ import { serviceLines } from './train-services';
 import { settleTrain } from './settlement';
 import { inboundRun } from './line-run';
 import { serviceEntry } from './service-portals';
+import { stampable } from './stamp-state';
+import { chargeLateStamp } from './stamp-deadline';
+
+export { stampable };
 
 export function lineSeconds(
   s: GameState,
@@ -49,6 +53,8 @@ export function announceTrain(
     arrival: null,
     departure: null,
     stamped: null,
+    stampable: null,
+    stampPenalty: null,
   });
 }
 
@@ -67,6 +73,8 @@ export function announceDeparture(
     arrival: null,
     departure: null,
     stamped: null,
+    stampable: null,
+    stampPenalty: null,
   });
 }
 
@@ -106,18 +114,6 @@ export function departureDelay(entry: TimetableEntry, time: number) {
   return Math.max(0, actual - entry.plannedDeparture);
 }
 
-export function stampable(s: GameState, entry: TimetableEntry) {
-  if (entry.stamped !== null) return false;
-  if (entry.departure !== null) return true;
-  return (
-    entry.arrival !== null &&
-    !s.consists.some(
-      (c) =>
-        c.train?.number === entry.number && c.train.category === entry.category,
-    )
-  );
-}
-
 export function stampTrain(s: GameState, service: ServiceId, number: number) {
   const entry = s.timetable.entries.findLast(
     (e) => e.service === service && e.number === number,
@@ -129,6 +125,7 @@ export function stampTrain(s: GameState, service: ServiceId, number: number) {
         ? 'Der Zug ist bereits gestempelt.'
         : 'Stempeln erst, wenn der Zug die Betriebsstelle verlassen hat.',
     );
+  chargeLateStamp(s, entry);
   entry.stamped = s.time;
   settleTrain(s, entry);
 }

@@ -265,6 +265,16 @@
   background: var(--surface-5);
   color: var(--text-soft);
 }
+.log-stamp-note {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+.log-stamp-note.late {
+  color: var(--rust-700);
+  font-weight: 600;
+}
 .train-log td .stamp-button {
   min-width: 52px;
 }

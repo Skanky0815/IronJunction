@@ -6,6 +6,12 @@ import {
   TRAIN_FEE,
   WATER_PRICE,
 } from '../../simulation/prices';
+import {
+  STAMP_FORGOTTEN,
+  STAMP_FORGOTTEN_FINE,
+  STAMP_GRACE,
+  STAMP_LATE_FINE,
+} from '../../simulation/stamp-state';
 import { mark } from '../ledger/format';
 import { Section } from './Figure';
 
@@ -23,7 +29,12 @@ function CashbookRules() {
         des Lokdienstes. Den Unterhalt der eigenen Fahrzeuge bucht das
         Kassenbuch einmal beim Dienstende als Sammelbetrag, anteilig nach der
         Zeit, in der die Fahrzeuge dir gehörten. Ein verfehlter Personenhalt
-        kostet {mark(MISSED_STOP_PENALTY, 0)} Strafe. Pause kostet nichts.
+        kostet {mark(MISSED_STOP_PENALTY, 0)} Strafe. Stempeln ist{' '}
+        {STAMP_GRACE / 60} Minuten nach Abfahrt kostenlos, danach kostet es{' '}
+        {mark(STAMP_LATE_FINE, 0)}. Nach {STAMP_FORGOTTEN / 60} Minuten oder
+        spätestens zum Dienstende gilt der Zug als vergessen:{' '}
+        {mark(STAMP_FORGOTTEN_FINE, 0)}; die Zugleistung kannst du danach
+        trotzdem noch stempeln. Pause kostet nichts.
       </li>
       <li>
         Kohle: Direktlieferung frei Bw für {mark(COAL_PRICE.delivered, 0)} je t

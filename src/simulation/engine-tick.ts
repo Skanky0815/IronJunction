@@ -9,6 +9,7 @@ import { tickShunting } from './shunting-run';
 import { tickWorkshop } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
+import { tickStamping } from './stamp-deadline';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
 import { refillService } from './service-refill';
@@ -213,6 +214,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickClosingVoices(s, dt);
   tickWaitingRadio(s, dt);
   tickLedger(s, dt);
+  tickStamping(s);
   tickWorkshop(s);
   tickQuarryLoading(s, dt);
   tickShunting(s);

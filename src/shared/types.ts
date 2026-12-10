@@ -177,7 +177,10 @@ export type TimetableEntry = {
   arrival: number | null;
   departure: number | null;
   stamped: number | null;
+  stampable: number | null;
+  stampPenalty: StampPenalty | null;
 };
+export type StampPenalty = 'late' | 'forgotten';
 export type Timetable = {
   entries: TimetableEntry[];
   precedence: ServiceId | null;
@@ -367,7 +370,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 80;
+  version: 81;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

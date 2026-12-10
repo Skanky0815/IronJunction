@@ -10,6 +10,8 @@ const QUIPS: Record<string, string> = {
   pushed:
     'Eine Übergabe zieht man. Geschoben wird im Bahnhof, nicht auf der Strecke.',
   tail: 'Ein Zugschluss ohne Bremse ist ein Schluss, den ich nicht teilen kann.',
+  stamp:
+    'Ein Zug ohne Stempel ist für die Verwaltung nie gefahren. Die Strafe dagegen sehr wohl.',
   clearance:
     'Ein Bahnhof, in dem sich nichts mehr bewegt, ist ein Museum. Den Eintritt bezahlen Sie.',
 };

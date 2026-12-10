@@ -35,6 +35,8 @@ function departedTrain(s: GameState, delay = 0): TimetableEntry {
     arrival: s.time - 600 + delay,
     departure: s.time - 300 + delay,
     stamped: null,
+    stampable: null,
+    stampPenalty: null,
   };
   s.timetable.entries.push(entry);
   return entry;

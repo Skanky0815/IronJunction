@@ -1,12 +1,8 @@
 import type { Command, GameState, TimetableEntry } from '../../shared/types';
 import type { WaitingTrain } from '../../simulation/dispatching';
 import type { PlannedTrain } from '../../simulation/timetable-preview';
-import {
-  arrivalDelay,
-  departureDelay,
-  stampable,
-} from '../../simulation/timetable';
-import { trainLabel } from '../../simulation/train-numbers';
+import { arrivalDelay, departureDelay } from '../../simulation/timetable';
+import { EntryStamp } from './train-log-stamp';
 import { trainCategories } from '../../simulation/train-categories';
 import { clockMinutes } from '../app/derive';
 import { serviceLines } from '../../simulation/train-services';
@@ -127,30 +123,6 @@ function rowInfo(
       ? state[waiting.service]?.waitReason || 'Bereit zur Einfahrt'
       : undefined,
   };
-}
-
-function EntryStamp({
-  state,
-  entry,
-  command,
-}: Pick<EntryProps, 'state' | 'entry' | 'command'>) {
-  if (entry.stamped !== null || !stampable(state, entry))
-    return <Stamp at={entry.stamped} />;
-  return (
-    <button
-      className="secondary compact stamp-button"
-      aria-label={`${trainLabel(entry)} stempeln`}
-      onClick={() =>
-        command({
-          type: 'stampTrain',
-          service: entry.service,
-          number: entry.number,
-        })
-      }
-    >
-      Stempeln
-    </button>
-  );
 }
 
 export function EntryRow(props: EntryProps) {

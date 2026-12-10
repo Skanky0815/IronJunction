@@ -7,6 +7,7 @@ import { trainLabel } from './train-numbers';
 import { trainName } from './neighbours';
 import { produceOvernight } from './night-production';
 import { clearNight } from './day-end-reset';
+import { forgetOpenStamps } from './stamp-deadline';
 import {
   REGULAR_SERVICES,
   regularLabel,
@@ -53,6 +54,7 @@ export function dayEndReason(s: GameState) {
 }
 
 function closeBooks(s: GameState) {
+  forgetOpenStamps(s);
   if (s.ledger.upkeepDue > 0) settleUpkeep(s);
   const fee = nightFee(s);
   const locomotives = fee.count === 1 ? 'Lok' : 'Loks';

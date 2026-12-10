@@ -92,6 +92,8 @@ export function announce(
     arrival: null,
     departure: null,
     stamped: null,
+    stampable: null,
+    stampPenalty: null,
   });
 }
 

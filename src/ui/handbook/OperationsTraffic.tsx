@@ -31,7 +31,9 @@ export function TimetableSection() {
           Das <b>Zugmeldebuch</b> zeigt Soll- und Ist-Zeiten, Verspätung (rot,
           etwa <b>+3 Min.</b>) und die nächsten geplanten Züge. Hat ein Zug die
           Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>; erst
-          dann wird die Zugleistung bezahlt.
+          dann wird die Zugleistung bezahlt. Unter dem Knopf steht, bis wann das
+          ohne Strafe geht. Später gestempelt oder ganz vergessen kostet Strafe,
+          siehe Kassenbuch.
         </li>
         <OrderItem />
         <li>

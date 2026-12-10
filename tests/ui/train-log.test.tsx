@@ -16,6 +16,8 @@ const entry = (
   arrival: null,
   departure: null,
   stamped: null,
+  stampable: null,
+  stampPenalty: null,
   ...times,
 });
 
@@ -72,5 +74,33 @@ describe('Zugmeldebuch', () => {
     expect(lateCells(at(45))).toEqual([]);
     expect(at(45).textContent).toContain('pünktlich');
     expect(lateCells(at(47))).toEqual([]);
+  });
+
+  it('shows the stamp deadline and the penalty state', () => {
+    const at = openLog([
+      entry(51, { arrival: 8 * 3600 + 3000, departure: 8 * 3600 + 3000 }),
+      entry(53, { arrival: 8 * 3600 + 1800, departure: 8 * 3600 + 1800 }),
+      entry(55, {
+        arrival: 8 * 3600,
+        departure: 8 * 3600,
+        stamped: 8 * 3600 + 1800,
+        stampPenalty: 'late',
+      }),
+      entry(57, {
+        arrival: 7 * 3600,
+        departure: 7 * 3600,
+        stampable: 7 * 3600,
+        stampPenalty: 'forgotten',
+      }),
+    ]);
+    const note = (row: HTMLElement) =>
+      row.querySelector('.log-stamp-note')?.textContent;
+    expect(note(at(51))).toBe('bis 09:05');
+    expect(note(at(53))).toBe('verspätet');
+    expect(note(at(55))).toBe('verspätet');
+    expect(note(at(57))).toBe('vergessen');
+    expect(
+      within(at(57)).getByRole('button', { name: /stempeln$/ }),
+    ).toBeTruthy();
   });
 });
