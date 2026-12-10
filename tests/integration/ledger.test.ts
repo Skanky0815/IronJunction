@@ -5,7 +5,6 @@ import { createWorld } from '../../src/simulation/world';
 import { validateSave } from '../../src/persistence/save';
 import { upkeepRate } from '../../src/simulation/ledger';
 import {
-  COAL_DELIVERY_TIME,
   COAL_PRICE,
   FREIGHT_TARIFF,
   START_BALANCE,
@@ -17,7 +16,6 @@ import {
   loadAtNeighbour,
 } from '../../src/simulation/economy-wagons';
 import { chargeService } from '../../src/simulation/settlement';
-import { freeCapacity, stock } from '../../src/simulation/economy-state';
 import { LATE_THRESHOLD } from '../../src/simulation/timetable';
 import { supplyCapacity } from '../../src/simulation/locomotive-classes';
 
@@ -40,15 +38,6 @@ function departedTrain(s: GameState, delay = 0): TimetableEntry {
   };
   s.timetable.entries.push(entry);
   return entry;
-}
-
-function withoutCoalTransports() {
-  const s = createWorld();
-  s.economy.transports = s.economy.transports.filter((t) => t.to !== 'bw');
-  s.orders = s.orders.filter((o) =>
-    s.economy.transports.some((t) => t.id === o.transportId),
-  );
-  return s;
 }
 
 describe('Kassenbuch', () => {
@@ -127,32 +116,6 @@ describe('Kassenbuch', () => {
     const order = loadAtNeighbour(s, wagon)!;
     expect(order.commodity).toBe('Kohle');
     expect(entries(s, 'Kohle')[0].amount).toBe(-order.amount * COAL_PRICE.pit);
-  });
-
-  it('delivers ordered coal after two hours and counts it as inbound meanwhile', () => {
-    const s = withoutCoalTransports();
-    const free = freeCapacity(s, 'bw', 'Kohle');
-    const before = stock(s, 'bw', 'Kohle');
-    applyCommand(s, { type: 'orderCoal', amount: 5 });
-    expect(entries(s, 'Kohle')[0].amount).toBe(-5 * COAL_PRICE.delivered);
-    expect(freeCapacity(s, 'bw', 'Kohle')).toBeCloseTo(free - 5, 6);
-    expect(validateSave(s)).toEqual(s);
-    s.time += COAL_DELIVERY_TIME - 1;
-    for (let i = 0; i < 40; i++) tick(s);
-    expect(stock(s, 'bw', 'Kohle')).toBeGreaterThanOrEqual(before + 5 - 1e-6);
-    expect(s.ledger.coalDeliveries).toHaveLength(0);
-  });
-
-  it('refuses coal orders without room or money', () => {
-    const s = withoutCoalTransports();
-    s.ledger.balance = 100;
-    applyCommand(s, { type: 'orderCoal', amount: 5 });
-    expect(s.events.at(-1)?.message).toContain('Kassenbestand');
-    s.ledger.balance = START_BALANCE;
-    for (let i = 0; i < 10; i++)
-      applyCommand(s, { type: 'orderCoal', amount: 10 });
-    expect(freeCapacity(s, 'bw', 'Kohle')).toBeGreaterThanOrEqual(0);
-    expect(s.events.at(-1)?.message).toContain('Platz');
   });
 
   it('charges water and repair for the own locomotive only', () => {

@@ -286,3 +286,18 @@
 .line-forecast-warning {
   color: var(--rust-700);
 }
+.coal-purchase {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.coal-purchase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.coal-purchase-row input {
+  width: 64px;
+  margin: 0 6px;
+}

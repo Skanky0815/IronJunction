@@ -21,14 +21,12 @@ export type LedgerPeriod = {
   income: number;
   expenses: number;
 };
-export type CoalDelivery = { id: number; amount: number; dueAt: number };
 export type Ledger = {
   balance: number;
   totals: Record<LedgerCategory, number>;
   entries: LedgerEntry[];
   nextId: number;
   upkeepDue: number;
-  coalDeliveries: CoalDelivery[];
   hours: LedgerPeriod[];
   days: LedgerPeriod[];
 };

@@ -4,13 +4,7 @@ import {
   MAX_LEDGER_ENTRIES,
   MAX_LEDGER_HOURS,
 } from '../simulation/ledger';
-import {
-  CATEGORIES,
-  COAL_DELIVERY_TIME,
-  COAL_LOTS,
-  INCOME,
-  START_BALANCE,
-} from '../simulation/prices';
+import { CATEGORIES, INCOME, START_BALANCE } from '../simulation/prices';
 import { shape } from './save-shape';
 
 const ledgerTemplate = {
@@ -19,7 +13,6 @@ const ledgerTemplate = {
   entries: [{ id: 0, time: 0, amount: 0, category: '', text: '' }],
   nextId: 0,
   upkeepDue: 0,
-  coalDeliveries: [{ id: 0, amount: 0, dueAt: 0 }],
   hours: [{ period: 0, income: 0, expenses: 0 }],
   days: [{ period: 0, income: 0, expenses: 0 }],
 };
@@ -47,17 +40,6 @@ function balanced(s: GameState) {
     CATEGORIES.every((c) =>
       INCOME.includes(c) ? l.totals[c] >= 0 : l.totals[c] <= 0,
     )
-  );
-}
-
-function validDeliveries(s: GameState) {
-  return s.ledger.coalDeliveries.every(
-    (d) =>
-      COAL_LOTS.includes(d.amount as (typeof COAL_LOTS)[number]) &&
-      Number.isInteger(d.id) &&
-      d.id < s.ledger.nextId &&
-      d.dueAt > s.time &&
-      d.dueAt <= s.time + COAL_DELIVERY_TIME + 1e-6,
   );
 }
 
@@ -96,7 +78,6 @@ export function validateLedger(s: GameState) {
     l.entries.length > MAX_LEDGER_ENTRIES ||
     l.entries.some((e, i) => invalidEntry(s, e, i)) ||
     !balanced(s) ||
-    !validDeliveries(s) ||
     !validUpkeep(s) ||
     !validHistory(s)
   )

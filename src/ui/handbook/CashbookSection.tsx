@@ -15,6 +15,18 @@ import {
 import { mark } from '../ledger/format';
 import { Section } from './Figure';
 
+function CoalRule() {
+  return (
+    <li>
+      Kohle kommt von der Zeche Lindenau für {mark(COAL_PRICE.pit, 0)} je t,
+      bezahlt beim Beladen der Wagen. Steht deine eigene Übergabe in Lindenau,
+      lässt du dort unter <b>Kohle kaufen</b> leere, passende Wagen direkt
+      beladen. Die Wagen bringst du selbst zur Bekohlung; erst beim Entladen
+      landet die Kohle im Bansen.
+    </li>
+  );
+}
+
 function CashbookRules() {
   return (
     <ul>
@@ -36,12 +48,7 @@ function CashbookRules() {
         {mark(STAMP_FORGOTTEN_FINE, 0)}; die Zugleistung kannst du danach
         trotzdem noch stempeln. Pause kostet nichts.
       </li>
-      <li>
-        Kohle: Direktlieferung frei Bw für {mark(COAL_PRICE.delivered, 0)} je t
-        kommt nach zwei Stunden in den Bansen. Günstiger ist die Zeche Lindenau
-        mit {mark(COAL_PRICE.pit, 0)} je t, bezahlt beim Beladen; die Wagen
-        bringst du selbst zur Bekohlung.
-      </li>
+      <CoalRule />
     </ul>
   );
 }

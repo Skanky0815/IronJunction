@@ -370,7 +370,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 82;
+  version: 83;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

@@ -5,6 +5,7 @@ import { FormationReview } from './FormationReview';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { openTrip } from '../../simulation/transfer-depart';
 import { tripText } from './trip-text';
+import { CoalPurchase } from './CoalPurchase';
 import { ReturnForm } from './ReturnForm';
 
 type TripProps = { ctx: AppCtx; trip: TransferTrip; review: () => void };
@@ -25,6 +26,7 @@ function TripStatus({ ctx, trip, review }: TripProps) {
           </button>
         </div>
       )}
+      {trip.phase === 'arrived' && <CoalPurchase ctx={ctx} trip={trip} />}
       {trip.phase === 'arrived' && <ReturnForm ctx={ctx} trip={trip} />}
     </>
   );

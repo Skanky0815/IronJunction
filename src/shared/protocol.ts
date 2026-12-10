@@ -50,7 +50,6 @@ export type Command =
   | { type: 'assignLocomotive'; service: ServiceId; model: string }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'stampTrain'; service: ServiceId; number: number }
-  | { type: 'orderCoal'; amount: number }
   | { type: 'buyVehicle'; model: string }
   | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
   | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
@@ -76,6 +75,12 @@ export type Command =
       formation?: TransferFormationApproval;
     }
   | { type: 'requestPickupWagons'; locomotiveId: string }
+  | {
+      type: 'buyNeighbourCoal';
+      locomotiveId: string;
+      vehicleId: string;
+      amount: number;
+    }
   | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';

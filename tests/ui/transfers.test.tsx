@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
+import { offers } from '../../src/simulation/procurement';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
@@ -182,6 +183,51 @@ describe('Reguläre Übergabewagen in Lindenau', () => {
     expect(game.commands.at(-1)).toMatchObject({
       type: 'returnTransfer',
       locomotiveId: 'lok-01',
+    });
+  });
+});
+
+describe('Kohle in Lindenau kaufen', () => {
+  it('bietet leere Kohlewagen mit Menge und Preis an', () => {
+    const state = createWorld();
+    applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
+    const lok = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+    applyCommand(state, {
+      type: 'departTransfer',
+      consistId: lok.id,
+      neighbourId: 'lindenau',
+    });
+    for (
+      let i = 0;
+      i < 300000 && state.transfers.trips[0].phase !== 'arrived';
+      i++
+    )
+      tick(state);
+    const omk = offers().find(
+      (o) => o.kind === 'wagon' && o.label.startsWith('Omk'),
+    )!.model;
+    applyCommand(state, { type: 'buyVehicle', model: omk });
+    applyCommand(state, {
+      type: 'purchasePickup',
+      purchaseId: 'kauf-1',
+      pickup: true,
+    });
+    const game = renderShell(state);
+    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Übergabe .* öffnen$/ }),
+    );
+    const panel = screen.getByRole('region', { name: 'Kohle kaufen' });
+    const number = state.vehicles['kauf-1'].number;
+    const input = within(panel).getByLabelText(`Kohle für ${number} in t`);
+    fireEvent.change(input, { target: { value: '1' } });
+    fireEvent.click(
+      within(panel).getByRole('button', { name: /^Kohle laden · 24/ }),
+    );
+    expect(game.commands.at(-1)).toMatchObject({
+      type: 'buyNeighbourCoal',
+      vehicleId: 'kauf-1',
+      amount: 1,
     });
   });
 });

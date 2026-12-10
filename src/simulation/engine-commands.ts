@@ -4,6 +4,7 @@ import { startQuarryLoading } from './quarry-loading';
 import { setShuntPermit } from './shunt-permits';
 import { returnTransfer } from './transfer-return';
 import { requestPickupWagons } from './transfer-pickup-command';
+import { buyNeighbourCoal } from './neighbour-coal';
 import {
   cancelTransfer,
   departTransfer,
@@ -17,7 +18,6 @@ import {
 } from './shunting-plan';
 import { buyVehicle } from './procurement';
 import { setPurchasePickup } from './purchase-pickup';
-import { orderCoal } from './ledger';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
 import { clearPullOut, startPullOut } from './engine-pull-out';
@@ -149,6 +149,7 @@ function transferHandlers(): Pick<
   | 'cancelTransfer'
   | 'returnTransfer'
   | 'requestPickupWagons'
+  | 'buyNeighbourCoal'
   | 'confirmTransferFormation'
 > {
   return {
@@ -160,6 +161,8 @@ function transferHandlers(): Pick<
     returnTransfer: (s, c) =>
       returnTransfer(s, c.locomotiveId, c.wagonIds, c.formation),
     requestPickupWagons: (s, c) => requestPickupWagons(s, c.locomotiveId),
+    buyNeighbourCoal: (s, c) =>
+      buyNeighbourCoal(s, c.locomotiveId, c.vehicleId, c.amount),
   };
 }
 function depotHandlers(): Pick<
@@ -224,7 +227,6 @@ function createGlobalHandlers(): GlobalHandlers {
     startRoute,
     signal: setSignal,
     switch: throwSwitch,
-    orderCoal: (s, c) => orderCoal(s, c.amount),
     ...procurementHandlers(),
     ...shuntingHandlers(),
     ...transferHandlers(),

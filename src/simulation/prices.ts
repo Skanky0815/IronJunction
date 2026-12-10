@@ -4,14 +4,11 @@ import type {
   ServiceId,
   Vehicle,
 } from '../shared/types';
-import { HOUR } from './industries';
 import { locomotiveClass } from './locomotive-classes';
 import { wagonClass } from './wagon-classes';
 
 export const OWN_FLEET = 'Rail & Freight';
 export const START_BALANCE = 25000;
-export const COAL_DELIVERY_TIME = 2 * HOUR;
-export const COAL_LOTS = [2, 5, 10] as const;
 export const LATE_FACTOR = 0.5;
 
 export const FREIGHT_TARIFF: Record<Commodity, number> = {
@@ -23,7 +20,7 @@ export const FREIGHT_TARIFF: Record<Commodity, number> = {
   Post: 18,
   Kohle: 5,
 };
-export const COAL_PRICE = { pit: 24, delivered: 42 };
+export const COAL_PRICE = { pit: 24 };
 export const WATER_PRICE = 1.2;
 export const REPAIR_RATE = 0.002;
 export const MISSED_STOP_PENALTY = 18;
