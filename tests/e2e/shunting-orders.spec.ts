@@ -15,7 +15,6 @@ test('clicking a wagon and a track on the map adds coupling and drive steps', as
   await selectVehicle(page, T3, { follow: false });
   const panel = page.getByTestId('shunting-panel');
   await panel.getByText('Rangierauftrag', { exact: true }).click();
-  await panel.getByRole('button', { name: 'Auf der Karte wählen' }).click();
   await expect(page.locator('.map-instruction')).toContainText(
     'Rangierschritt wählen',
   );
@@ -36,4 +35,16 @@ test('clicking a wagon and a track on the map adds coupling and drive steps', as
   await expect(
     panel.getByRole('button', { name: 'Auf der Karte wählen' }),
   ).toBeVisible();
+  await panel.getByRole('button', { name: 'Auf der Karte wählen' }).click();
+  await expect(page.locator('.map-instruction')).toContainText(
+    'Rangierschritt wählen',
+  );
+  const box = (await page.getByTestId('world-map').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, {
+    button: 'right',
+  });
+  await expect(page.locator('.map-instruction')).toContainText(
+    'Karte erkunden',
+  );
+  await expect(steps.locator('li')).toHaveCount(2);
 });

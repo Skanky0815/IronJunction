@@ -50,6 +50,7 @@ export type WorldViewProps = {
   onSelect: (s: Selection) => void;
   onCommand: (c: Command) => void;
   onPick?: (pick: MapPick) => void;
+  onCancelPick?: () => void;
   previewPick?: (pick: MapPick) => PointerAction | null;
   onPointerAction?: (action: PointerActionView | null) => void;
   consistId?: string;

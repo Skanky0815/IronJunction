@@ -129,11 +129,19 @@ export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+const SECTION_CHAPTERS: Record<string, Chapter> = {
+  rangierauftraege: 'fahrzeuge',
+};
+
+const chapterOf = (target: string) => SECTION_CHAPTERS[target] ?? 'betrieb';
+
 function useHandbookChapter(ctx: AppCtx) {
   const target = ctx.ui.panels.handbookSection;
-  const [chapter, setChapter] = useState<Chapter>(target ? 'betrieb' : 'start');
+  const [chapter, setChapter] = useState<Chapter>(
+    target ? chapterOf(target) : 'start',
+  );
   useEffect(() => {
-    if (!target || chapter !== 'betrieb') return;
+    if (!target || chapter !== chapterOf(target)) return;
     const section = document.getElementById(
       target,
     ) as HTMLDetailsElement | null;

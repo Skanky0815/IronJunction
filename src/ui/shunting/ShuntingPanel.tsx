@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 import type { ShuntingOrder, ShuntingStatus } from '../../shared/types';
 import { shuntingOrder } from '../../simulation/shunting-plan';
 import type { AppCtx } from '../app/derive';
@@ -105,27 +105,42 @@ function Controls({
   );
 }
 
+function OrderView(props: {
+  ctx: AppCtx;
+  order: ShuntingOrder;
+  onEdit: () => void;
+}) {
+  return (
+    <>
+      <StepState order={props.order} />
+      <Controls {...props} />
+    </>
+  );
+}
+
 export function ShuntingPanel({ ctx, loco }: { ctx: AppCtx; loco: string }) {
   const [editing, setEditing] = useState(false);
+  const [pickRequest, requestPick] = useReducer((n: number) => n + 1, 0);
   const order = shuntingOrder(ctx.state, loco);
   const keep = order && (order.status === 'ready' || order.status === 'paused');
   return (
     <details
       className="depot-service shunting-panel"
       data-testid="shunting-panel"
+      onToggle={(e) => e.currentTarget.open && !order && requestPick()}
     >
       <summary>
         Rangierauftrag{order ? ` · ${STATUS[order.status]}` : ''}
       </summary>
-      {order && !editing && <StepState order={order} />}
       {order && !editing && (
-        <Controls ctx={ctx} order={order} onEdit={() => setEditing(true)} />
+        <OrderView ctx={ctx} order={order} onEdit={() => setEditing(true)} />
       )}
       {(editing || !order) && (
         <ShuntingEditor
           ctx={ctx}
           loco={loco}
           initial={keep ? order.steps : []}
+          pickRequest={pickRequest}
           onClose={() => setEditing(false)}
         />
       )}

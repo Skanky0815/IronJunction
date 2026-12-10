@@ -26,6 +26,10 @@ function mapHandlers(ctx: AppCtx) {
       for (const c of list) ctx.command(c);
       nav.setMode('select');
     },
+    onCancelPick: () => {
+      nav.setPicker(null);
+      nav.setMode('select');
+    },
     previewPick: (pick: MapPick) =>
       nav.picker
         ? (nav.picker.preview?.(pick) ?? null)

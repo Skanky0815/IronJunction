@@ -23,7 +23,9 @@ async function startPicking(page: Page) {
   await selectVehicle(page, T3, { follow: false });
   const panel = page.getByTestId('shunting-panel');
   await panel.getByText('Rangierauftrag', { exact: true }).click();
-  await panel.getByRole('button', { name: 'Auf der Karte wählen' }).click();
+  await expect(
+    panel.getByRole('button', { name: 'Kartenwahl beenden' }),
+  ).toBeVisible();
 }
 
 async function hover(page: Page, x: number, y: number) {

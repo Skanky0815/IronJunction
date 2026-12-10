@@ -10,7 +10,8 @@ import type { WorldContext } from './world-view-types';
 const SETTLED = 0.01;
 
 function keepsTarget(s: GameState, selection: Selection, id: string) {
-  if (selection?.kind !== 'vehicle') return false;
+  if (selection === null) return true;
+  if (selection.kind !== 'vehicle') return false;
   const consist = s.consists.find((c) => c.vehicleIds.includes(id));
   return selection.id === id || !!consist?.vehicleIds.includes(selection.id);
 }

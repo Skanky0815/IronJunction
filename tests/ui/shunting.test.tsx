@@ -74,4 +74,36 @@ describe('Rangierauftrag im Lokinspektor', () => {
       within(panel()).getByRole('button', { name: 'Neuer Auftrag' }),
     ).toBeTruthy();
   });
+
+  it('startet beim Öffnen ohne Auftrag sofort die Kartenwahl und verlinkt das Handbuch', () => {
+    const game = renderShell();
+    const details = panel() as HTMLDetailsElement;
+    act(() => {
+      details.open = true;
+      details.dispatchEvent(new Event('toggle'));
+    });
+    expect(game.latest.ctx!.ui.nav.mode).toBe('pick');
+    expect(
+      within(panel()).getByRole('button', { name: 'Kartenwahl beenden' }),
+    ).toBeTruthy();
+    fireEvent.click(
+      within(panel()).getByRole('button', {
+        name: 'Rangieraufträge im Handbuch',
+      }),
+    );
+    const book = screen.getByRole('dialog', { name: 'Handbuch' });
+    const section = book.querySelector(
+      '#rangierauftraege',
+    ) as HTMLDetailsElement;
+    expect(section.open).toBe(true);
+  });
+
+  it('schließt den Lokinspektor über den Kopf', () => {
+    const game = renderShell();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Inspektor schließen' }),
+    );
+    expect(game.latest.ctx!.ui.nav.selection).toBeNull();
+    expect(screen.queryByTestId('shunting-panel')).toBeNull();
+  });
 });

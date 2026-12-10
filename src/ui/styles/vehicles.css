@@ -230,8 +230,21 @@
   flex: 1;
   min-width: 0;
 }
-.vehicle-follow {
+.vehicle-follow,
+.inspector-close {
   flex-shrink: 0;
+}
+.shunting-help {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  gap: 6px;
+}
+.shunting-help:hover {
+  color: var(--ink);
 }
 
 .vehicle-action-buttons {

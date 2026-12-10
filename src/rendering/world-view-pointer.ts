@@ -132,6 +132,8 @@ function endDrag(
   drag.down = null;
   const moved = drag.dragged;
   drag.dragged = false;
+  if (turn && !moved && ctx.props.current.mode === 'pick')
+    return void ctx.props.current.onCancelPick?.();
   if (turn) return void (moved && commitRotation(ctx, camera));
   if (!moved) click(ctx, camera, event);
   hoverPointer(ctx, camera, event);

@@ -1,3 +1,4 @@
+import { CircleHelp } from 'lucide-react';
 import { PickToggle } from './PickToggle';
 import { useState } from 'react';
 import type { GameState, ShuntStep } from '../../shared/types';
@@ -127,15 +128,21 @@ function DraftRow({
   );
 }
 
+function ShuntingHelp({ ctx }: { ctx: AppCtx }) {
+  const open = () => {
+    ctx.ui.panels.setHandbookSection('rangierauftraege');
+    ctx.ui.panels.setHandbook(true);
+  };
+  return (
+    <button type="button" className="shunting-help" onClick={open}>
+      <CircleHelp size={14} />
+      Rangieraufträge im Handbuch
+    </button>
+  );
+}
+
 function DraftList({ draft, onDraft }: Pick<DraftProps, 'draft' | 'onDraft'>) {
-  if (!draft.length)
-    return (
-      <p className="subtle">
-        Noch keine Schritte. Mit „Auf der Karte wählen“ Wagen, Gleise,
-        Ladegleise, Ausziehgleise, Wasserkran, Bekohlung oder Lokschuppen
-        anklicken; der Hinweis am Zeiger zeigt den Schritt.
-      </p>
-    );
+  if (!draft.length) return <p className="subtle">Noch keine Schritte.</p>;
   return (
     <ol className="shunting-steps" aria-label="Geplante Schritte">
       {draft.map((step, i) => (
@@ -154,10 +161,12 @@ type EditorProps = {
   ctx: AppCtx;
   loco: string;
   initial: ShuntStep[];
+  pickRequest?: number;
   onClose: () => void;
 };
 
-export function ShuntingEditor({ ctx, loco, initial, onClose }: EditorProps) {
+export function ShuntingEditor(props: EditorProps) {
+  const { ctx, loco, initial, pickRequest, onClose } = props;
   const [draft, setDraft] = useState(initial);
   const apply = () => {
     ctx.command({ type: 'planShunting', locomotiveId: loco, steps: draft });
@@ -166,7 +175,14 @@ export function ShuntingEditor({ ctx, loco, initial, onClose }: EditorProps) {
   return (
     <div className="shunting-editor">
       <DraftList draft={draft} onDraft={setDraft} />
-      <PickToggle ctx={ctx} loco={loco} draft={draft} onPicked={setDraft} />
+      <PickToggle
+        ctx={ctx}
+        loco={loco}
+        draft={draft}
+        request={pickRequest}
+        onPicked={setDraft}
+      />
+      <ShuntingHelp ctx={ctx} />
       <DetachStep
         state={ctx.state}
         loco={loco}

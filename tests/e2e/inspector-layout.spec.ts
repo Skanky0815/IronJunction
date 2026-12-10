@@ -41,3 +41,16 @@ for (const width of [1440, 900]) {
     }
   });
 }
+
+test('closing the locomotive inspector keeps the camera following', async ({
+  page,
+}) => {
+  await openTestLevel(page, level.id);
+  await selectVehicle(page, T3);
+  const map = page.getByTestId('world-map');
+  const followed = await map.getAttribute('data-follow');
+  expect(followed).toBeTruthy();
+  await page.getByRole('button', { name: 'Inspektor schließen' }).click();
+  await expect(page.locator('.inspector')).toHaveCount(0);
+  await expect(map).toHaveAttribute('data-follow', followed!);
+});

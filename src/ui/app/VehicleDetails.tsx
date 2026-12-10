@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { FollowControl } from './FollowControl';
 import { ShuntingPanel } from '../shunting/ShuntingPanel';
 import { ownVehicle } from '../../simulation/prices';
@@ -24,6 +25,20 @@ function TrainTag({ consist }: Pick<VehicleProps, 'consist'>) {
   );
 }
 
+function CloseInspector({ ctx }: Pick<VehicleProps, 'ctx'>) {
+  return (
+    <button
+      type="button"
+      className="icon-button compact inspector-close"
+      aria-label="Inspektor schließen"
+      title="Inspektor schließen"
+      onClick={() => ctx.ui.select(null)}
+    >
+      <X size={16} />
+    </button>
+  );
+}
+
 function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <div className="vehicle-title">
@@ -34,6 +49,7 @@ function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
             ? locomotiveName(vehicle)
             : vehicle.model.split(' · ')[0] + wagonVariant(vehicle)}
         </h2>
+        <CloseInspector ctx={ctx} />
       </div>
       <p>
         {vehicle.number}

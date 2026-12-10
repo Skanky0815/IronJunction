@@ -10,8 +10,20 @@ type Props = {
   ctx: AppCtx;
   loco: string;
   draft: ShuntStep[];
+  request?: number;
   onPicked: (update: (draft: ShuntStep[]) => ShuntStep[]) => void;
 };
+
+function useEndOnUnmount(ctx: AppCtx) {
+  const { setMode, setPicker } = ctx.ui.nav;
+  useEffect(
+    () => () => {
+      setPicker(null);
+      setMode((m) => (m === 'pick' ? 'select' : m));
+    },
+    [setMode, setPicker],
+  );
+}
 
 function useMapPicker({ ctx, loco, draft, onPicked }: Props) {
   const { setMode, setPicker } = ctx.ui.nav;
@@ -22,29 +34,38 @@ function useMapPicker({ ctx, loco, draft, onPicked }: Props) {
     latest.current = ctx.state;
     plan.current = draft;
   });
-  useEffect(
-    () => () => {
-      setPicker(null);
-      setMode((m) => (m === 'pick' ? 'select' : m));
-    },
-    [setMode, setPicker],
-  );
+  useEndOnUnmount(ctx);
   const add = (p: MapPick) =>
     onPicked((d) => {
       const step = pickStep(latest.current, loco, d, p);
       return step ? [...d, step] : d;
     });
+  const preview = (p: MapPick) =>
+    pickAction(latest.current, loco, plan.current, p);
   const toggle = () => {
-    const preview = (p: MapPick) =>
-      pickAction(latest.current, loco, plan.current, p);
     setPicker(active ? null : { pick: add, preview });
     setMode(active ? 'select' : 'pick');
   };
-  return { active, toggle };
+  const start = () => {
+    setPicker({ pick: add, preview });
+    setMode('pick');
+  };
+  return { active, toggle, start };
+}
+
+function useRequestedStart(request: number | undefined, start: () => void) {
+  const begin = useRef(start);
+  useEffect(() => {
+    begin.current = start;
+  });
+  useEffect(() => {
+    if (request) begin.current();
+  }, [request]);
 }
 
 export function PickToggle(props: Props) {
-  const { active, toggle } = useMapPicker(props);
+  const { active, toggle, start } = useMapPicker(props);
+  useRequestedStart(props.request, start);
   return (
     <button
       type="button"
