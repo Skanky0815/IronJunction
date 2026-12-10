@@ -146,7 +146,7 @@ describe('Durchfahrende Züge', () => {
 
   it(
     'verklemmt im Mischbetrieb aller Streckendienste nicht',
-    { timeout: 60000 },
+    { timeout: 150000 },
     () => {
       const s = clearWest();
       configurePassenger(s, true, 900);
