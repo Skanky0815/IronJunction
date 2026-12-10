@@ -65,6 +65,19 @@ function PickupNote() {
   );
 }
 
+function PurchaseCatalogNote() {
+  return (
+    <p>
+      Unter <b>Beschaffung</b> trennen Reiter Loks, Personen- und Gepäckwagen
+      und Güterwagen; die Suche findet Bauart, Kürzel oder Variante über alle
+      Reiter. Ein Klick auf eine Familie zeigt ihre Ausführungen mit Preis,
+      Unterhalt und Kaufknopf; ist der Kauf gesperrt, steht der Grund darunter.
+      Ein Klick auf den Namen zeigt Bild und Daten: Sitzplätze oder Ladegewicht,
+      Waren im Spiel und bei Loks die Zuglast im Spiel.
+    </p>
+  );
+}
+
 export function CashbookSection() {
   return (
     <Section title="Kassenbuch und Kosten">
@@ -74,22 +87,22 @@ export function CashbookSection() {
         dort mit Zeit, Grund und neuem Bestand.
       </p>
       <CashbookRules />
+      <PurchaseCatalogNote />
       <p>
         Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
         Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und die
         dreiachsigen Abteilwagen, die Vierachser CC, ABC4 und AB4, die
         D-Zugwagen AB4ü, B4ü, BC4ü und C4ü, die Gepäckwagen Pw, Pw3, Pw4 und
         Pw4ü, den PwPost sowie Güterwagen; sie kommen mit der nächsten Übergabe
-        aus Lindenau. Bei den Abteilwagen wählst du vor dem Kauf die Bauart;
-        Preis, Unterhalt und Kaufknopf gehören zur gewählten Ausführung.
-        Baumuster, Länge und Achsabstände findest du im Katalog. Eigene Abteil-
-        und Gepäckwagen werden leer geliefert und lassen sich rangieren und
-        kuppeln. Sie ersetzen keine Wagen des fahrplanmäßigen Personenzugs.
-        Eigene Abteil- und D-Zugwagen nehmen derzeit keine Fahrgäste auf; eigene
-        Gepäckwagen erhalten noch keine Gepäckaufträge; der eigene PwPost
-        übernimmt Postaufträge. Im fahrplanmäßigen Personenzug fährt der Pw3
-        direkt hinter der Lok und tauscht am Bahnsteig Gepäck aus. Im D-Zug
-        folgt der Pw4ü hinter der P8; dieser Zug hält am Bahnsteig von Gleis 2.
+        aus Lindenau. Baumuster, Länge und Achsabstände findest du im Katalog.
+        Eigene Abteil- und Gepäckwagen werden leer geliefert und lassen sich
+        rangieren und kuppeln. Sie ersetzen keine Wagen des fahrplanmäßigen
+        Personenzugs. Eigene Abteil- und D-Zugwagen nehmen derzeit keine
+        Fahrgäste auf; eigene Gepäckwagen erhalten noch keine Gepäckaufträge;
+        der eigene PwPost übernimmt Postaufträge. Im fahrplanmäßigen Personenzug
+        fährt der Pw3 direkt hinter der Lok und tauscht am Bahnsteig Gepäck aus.
+        Im D-Zug folgt der Pw4ü hinter der P8; dieser Zug hält am Bahnsteig von
+        Gleis 2.
       </p>
       <PickupNote />
     </Section>

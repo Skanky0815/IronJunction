@@ -17,8 +17,7 @@
   margin-bottom: 12px;
   color: var(--text-muted);
 }
-.catalog-bauart select,
-.offer-bauart {
+.catalog-bauart select {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -29,8 +28,4 @@
   color: var(--ink);
   font: inherit;
   text-align: left;
-}
-.offer-bauart {
-  display: block;
-  margin-top: 6px;
 }

@@ -4,6 +4,22 @@ export { SERVICE_BRAKE, SHUNTING_LIMIT, speedLimit } from './speed-profile';
 export function brakingDistance(speed: number) {
   return (speed * speed) / (2 * SERVICE_BRAKE);
 }
+const ADHESION_SHARE = 0.35;
+const RESISTANCE = 0.01;
+
+export function hauledLoad(
+  loco: { weight: number; power: number; tractiveEffort: number },
+  speed: number,
+  acceleration: number,
+) {
+  const force = Math.min(
+    loco.tractiveEffort * 1000,
+    (loco.power * 1000) / Math.max(speed, 1),
+  );
+  const total = (force * ADHESION_SHARE) / (acceleration + RESISTANCE) / 1000;
+  return Math.max(0, total - loco.weight);
+}
+
 export function accelerationLimit(s: GameState, c: Consist) {
   const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
   const mass = vehicles.reduce((sum, v) => sum + v.weight + v.load, 0) * 1000;
@@ -18,7 +34,10 @@ export function accelerationLimit(s: GameState, c: Consist) {
         ),
       0,
     );
-  return Math.max(0, Math.min(0.6, (force * 0.35) / mass - 0.01));
+  return Math.max(
+    0,
+    Math.min(0.6, (force * ADHESION_SHARE) / mass - RESISTANCE),
+  );
 }
 function finalBrakeStep(speed: number, remaining: number, dt: number) {
   const stopping = brakingDistance(speed);

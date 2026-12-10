@@ -10,6 +10,24 @@ function tab(name: string) {
   fireEvent.click(screen.getByRole('tab', { name }));
 }
 
+function search(text: string) {
+  fireEvent.change(screen.getByLabelText('Fahrzeuge suchen'), {
+    target: { value: text },
+  });
+}
+
+function openVariant(name: string) {
+  for (const family of document.querySelectorAll<HTMLButtonElement>(
+    '.catalog-family > button',
+  )) {
+    if (family.getAttribute('aria-expanded') !== 'true')
+      fireEvent.click(family);
+    const hit = screen.queryByRole('button', { name });
+    if (hit) return hit as HTMLButtonElement;
+  }
+  throw Error(`Variante fehlt: ${name}`);
+}
+
 describe('Kassenbuch', () => {
   it('shows the tabs, an empty journal and the opening balance', () => {
     renderWithGame((ctx) => <CashbookPanel ctx={ctx} />);
@@ -43,8 +61,13 @@ describe('Kassenbuch', () => {
       <CashbookPanel ctx={ctx} />
     ));
     tab('Beschaffung');
+    search('G 8.1');
     const loco = screen.getByRole('button', { name: /^G 8\.1 .* kaufen$/ });
     expect((loco as HTMLButtonElement).disabled).toBe(true);
+    expect(loco.closest('li')!.textContent).toContain(
+      'Kassenbestand reicht nicht.',
+    );
+    search('Omk');
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Omk · Offener Güterwagen, niedrige Bordwand kaufen',
@@ -90,38 +113,11 @@ describe('Kassenbuch', () => {
         state,
       );
       tab('Beschaffung');
-      const table = screen.getByRole('table', {
-        name: 'Personen- und Gepäckwagen',
-      });
-      expect(within(table).getAllByRole('row')).toHaveLength(8);
+      tab('Personen- und Gepäckwagen');
+      expect(document.querySelectorAll('.catalog-family')).toHaveLength(7);
       const c = wagonClasses.find((c) => c.key === key)!;
-      if (c.shape === 'compartment') {
-        const family = c.axles === 4 ? 'Vierachsige' : 'Dreiachsige';
-        fireEvent.change(
-          within(table).getByRole('combobox', {
-            name: `Bauart für ${family} Abteilwagen`,
-          }),
-          { target: { value: c.model } },
-        );
-      }
-      if (['pw4u', 'pw4'].includes(c.key))
-        fireEvent.change(
-          within(table).getByRole('combobox', {
-            name: 'Bauart für Vierachsige Gepäckwagen',
-          }),
-          { target: { value: c.model } },
-        );
-      if (c.shape === 'corridor')
-        fireEvent.change(
-          within(table).getByRole('combobox', {
-            name: 'Bauart für Vierachsige Durchgangswagen',
-          }),
-          { target: { value: c.model } },
-        );
-      const button = within(table).getByRole('button', {
-        name: `${c.mark} · ${c.name} kaufen`,
-      });
-      expect(button.closest('tr')!.textContent).toContain(price);
+      const button = openVariant(`${c.mark} · ${c.name} kaufen`);
+      expect(button.closest('li')!.textContent).toContain(price);
       fireEvent.click(button);
       expect(commands.at(-1)).toEqual({ type: 'buyVehicle', model: c.model });
       expect(latest.state.ledger.balance).toBe(initialBalance - amount);

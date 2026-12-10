@@ -7,6 +7,7 @@ import {
   type LocomotiveClass,
 } from '../../simulation/locomotive-classes';
 import { trainCategories } from '../../simulation/train-categories';
+import { hauledLoad } from '../../simulation/motion';
 
 export type CatalogGroup = 'S' | 'P' | 'G' | 'T' | 'Güter' | 'Person';
 
@@ -60,6 +61,20 @@ function tractive(c: LocomotiveClass) {
   return mark(`${de(c.tractiveEffort, 0)} kN`, 'Anfahrzugkraft', c.assumed);
 }
 
+const HAUL_SPEED = 30;
+const HAUL_ACCELERATION = 0.05;
+
+function haulFact(c: LocomotiveClass): Fact {
+  if (c.tractiveEffort === null) return ['Zuglast im Spiel', 'unbekannt'];
+  const load = hauledLoad(
+    { ...c, tractiveEffort: c.tractiveEffort },
+    HAUL_SPEED / 3.6,
+    HAUL_ACCELERATION,
+  );
+  const tonnes = Math.round(load / 10) * 10;
+  return ['Zuglast im Spiel', `etwa ${de(tonnes, 0)} t bei ${HAUL_SPEED} km/h`];
+}
+
 function performanceFacts(c: LocomotiveClass): Fact[] {
   const a = c.assumed;
   const mass = `${de(c.weight)} t${c.tender ? ' mit Tender' : ''}`;
@@ -69,6 +84,7 @@ function performanceFacts(c: LocomotiveClass): Fact[] {
     ['Dienstmasse', mark(mass, 'Dienstmasse', a)],
     ['Leistung', mark(`${de(c.power, 0)} kW`, 'Leistung', a)],
     ['Anfahrzugkraft', tractive(c)],
+    haulFact(c),
     [
       'Höchstgeschwindigkeit',
       mark(`${de(c.maxSpeed, 0)} km/h`, 'Höchstgeschwindigkeit', a),
