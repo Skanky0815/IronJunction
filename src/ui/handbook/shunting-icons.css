@@ -21,7 +21,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .hb-shunting-icons li div > span {
   display: block;

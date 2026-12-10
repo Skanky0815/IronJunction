@@ -46,7 +46,7 @@
   color: var(--text-muted);
 }
 .ledger-table .income td:nth-child(3) {
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .ledger-table .expense td:nth-child(4) {
   color: var(--rust-700);
@@ -74,7 +74,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ledger-figure.income b {
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .ledger-figure.expense b,
 .ledger-figure.negative b {

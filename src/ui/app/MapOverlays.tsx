@@ -1,3 +1,4 @@
+import { FpsCounter } from './FpsCounter';
 import { JumpBar } from '../jump/JumpBar';
 import {
   ChevronsDown,
@@ -164,6 +165,7 @@ export function MapOverlays({ ctx }: { ctx: AppCtx }) {
       <ZoomControls ctx={ctx} />
       <MapInstruction ctx={ctx} />
       <JumpBar ctx={ctx} />
+      {ctx.ui.view.showFps && <FpsCounter />}
       <div className="scale">
         <span />
         {ctx.ui.panels.mapScale} m

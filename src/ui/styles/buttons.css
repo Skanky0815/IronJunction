@@ -112,7 +112,7 @@
 .segmented > button[aria-checked='true']:hover {
   background: var(--green-200);
   border-color: var(--green-400);
-  color: var(--green-900);
+  color: var(--green-900-ink);
 }
 .primary:disabled,
 .secondary:disabled,

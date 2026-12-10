@@ -72,7 +72,7 @@
 }
 .interlocking-mode select {
   font: inherit;
-  color: var(--green-800);
+  color: var(--green-800-ink);
   background: var(--surface-3);
   border: 1px solid var(--border-2);
   border-radius: var(--radius-sm);

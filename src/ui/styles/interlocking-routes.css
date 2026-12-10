@@ -18,7 +18,7 @@
   border: 1px solid var(--border-2);
   border-radius: var(--radius-md);
   background: var(--white);
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .detected-route {
   padding: 12px 0;

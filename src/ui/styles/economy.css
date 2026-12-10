@@ -25,7 +25,7 @@
   gap: 8px;
 }
 .transport-status {
-  color: var(--green-700);
+  color: var(--green-700-ink);
   font-weight: 600;
 }
 .transport-card[data-status='cancelled'] .transport-status {
@@ -178,7 +178,7 @@
   background: var(--ink);
 }
 .recipe-status {
-  color: var(--green-700);
+  color: var(--green-700-ink);
   font-weight: 600;
 }
 .recipe-card[data-status='shortage'],

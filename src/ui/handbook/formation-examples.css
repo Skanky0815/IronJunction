@@ -32,7 +32,7 @@
 }
 .hb-formation-labels strong {
   display: block;
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .hb-formation-example figcaption {
   margin-top: 8px;

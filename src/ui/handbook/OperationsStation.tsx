@@ -125,10 +125,11 @@ export function SaveSection() {
           oder Laden warnt es bei ungespeicherten Änderungen. Unter{' '}
           <b>Optionen</b> wechselst du zwischen manuellem und automatischem
           Stellwerk und schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
-          Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Ruckelt die Karte,
-          stelle unter „Ansicht“ die Bäume auf „3D nah“ oder „Flach“ oder
-          schalte Schatten oder Dampf und Rauch aus. Dort lassen sich auch alle
-          Tasten umbelegen.
+          Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Unter „Ansicht →
+          Oberfläche“ schaltest du einen dunklen Modus und eine FPS-Anzeige ein;
+          beides gilt für diesen Browser. Ruckelt die Karte, stelle unter
+          „Ansicht“ die Bäume auf „3D nah“ oder „Flach“ oder schalte Schatten
+          oder Dampf und Rauch aus. Dort lassen sich auch alle Tasten umbelegen.
         </li>
         <FormatItem />
       </ul>

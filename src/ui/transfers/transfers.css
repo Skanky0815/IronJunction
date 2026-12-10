@@ -13,7 +13,7 @@
   gap: 10px;
 }
 .transfer-dialog-title > svg {
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .transfer-consist-card {
   padding: 16px;
@@ -31,7 +31,7 @@
   width: 42px;
   height: 42px;
   border-radius: var(--radius-md);
-  color: var(--green-700);
+  color: var(--green-700-ink);
   background: var(--green-100);
 }
 .transfer-consist-heading h3 {
@@ -97,7 +97,7 @@
   font-weight: 600;
 }
 .transfer-destination label.is-selected {
-  color: var(--green-700);
+  color: var(--green-700-ink);
   border-color: var(--green-400);
   background: var(--green-100);
 }
@@ -138,7 +138,7 @@
   font-weight: 600;
 }
 .transfer-metric.is-ready > b {
-  color: var(--green-700);
+  color: var(--green-700-ink);
 }
 .transfer-metric.is-short > b,
 .transfer-cost {

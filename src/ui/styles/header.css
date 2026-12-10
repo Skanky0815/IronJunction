@@ -189,7 +189,7 @@
   font-family: Georgia, serif;
   font-size: 17px;
   font-weight: 400;
-  color: var(--green);
+  color: var(--green-800-ink);
 }
 .scene-switch {
   position: absolute;
@@ -290,10 +290,10 @@
 }
 .topbar nav button:hover {
   background: none;
-  color: var(--green);
+  color: var(--green-800-ink);
 }
 .topbar nav button.active {
-  color: var(--green);
+  color: var(--green-800-ink);
   text-shadow: 0 0 0.6px currentColor;
 }
 .topbar nav button.active::after {

@@ -1,3 +1,4 @@
+import { InterfaceToggles } from './InterfaceOptions';
 import { ViewToggle } from '../common/ViewToggle';
 import { VariantButtons } from '../common/VariantButtons';
 import { TREE_DETAILS } from '../../rendering/trees/tree-detail-option';
@@ -178,6 +179,9 @@ function TreeChoice({ ctx }: { ctx: AppCtx }) {
 function DisplaySections({ ctx }: { ctx: AppCtx }) {
   return (
     <>
+      <OptionsSection title="Oberfläche">
+        <InterfaceToggles ctx={ctx} />
+      </OptionsSection>
       <GraphicsSection ctx={ctx} />
       <OptionsSection title="Karte">
         <AidsToggle ctx={ctx} />

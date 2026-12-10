@@ -1,3 +1,4 @@
+import { useDisplayOptions } from './display-options';
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useCallback, useState } from 'react';
@@ -216,6 +217,7 @@ export function useAppUi() {
       ...useShadows(),
       ...useSteam(),
       ...useTrees(),
+      ...useDisplayOptions(),
     },
     hover = useHover(),
     nav = useNavigation(),

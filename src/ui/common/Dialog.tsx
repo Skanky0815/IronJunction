@@ -44,7 +44,9 @@ export function Dialog(props: DialogProps) {
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
+          if (e.key !== 'Escape') return;
+          e.stopPropagation();
+          onClose();
         }}
       >
         <DialogHeader {...props} />

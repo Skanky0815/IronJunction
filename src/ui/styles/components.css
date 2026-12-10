@@ -168,10 +168,10 @@ button svg {
   cursor: pointer;
 }
 .tab:hover {
-  color: var(--green);
+  color: var(--green-800-ink);
 }
 .tab[aria-selected='true'] {
-  color: var(--green);
+  color: var(--green-800-ink);
   font-weight: 650;
 }
 .tab[aria-selected='true']::after {
@@ -231,7 +231,7 @@ button svg {
   left: 2px;
   border-radius: var(--radius-round);
   background: var(--surface-1);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 20%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 20%, transparent);
   transition: transform 150ms;
 }
 .view-toggle[aria-checked='true'] .toggle-track {

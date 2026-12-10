@@ -196,7 +196,7 @@
 }
 .log-stamp.done {
   background: var(--green-200);
-  color: var(--green-800);
+  color: var(--green-800-ink);
 }
 .log-stamp.open {
   background: var(--surface-5);

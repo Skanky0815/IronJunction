@@ -1,0 +1,17 @@
+:root[data-theme='dark'] body {
+  background: var(--surface-1);
+  color: var(--text-strong);
+}
+:root[data-theme='dark']
+  :is(
+    .primary,
+    .danger,
+    .toast,
+    .pause-hint,
+    .radio-badge,
+    .brand-mark,
+    .topbar nav button.primary-tab,
+    .scene-menu-groups button[aria-pressed='true']
+  ) {
+  color: var(--on-accent);
+}

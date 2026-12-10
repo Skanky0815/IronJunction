@@ -7,7 +7,7 @@
   justify-content: center;
   gap: 6px;
   background: var(--surface-3);
-  color: var(--green-700);
+  color: var(--green-700-ink);
   pointer-events: none;
   z-index: 2;
 }
@@ -43,7 +43,7 @@
   margin: 0;
   font-family: Georgia, serif;
   font-size: 20px;
-  color: var(--green-900);
+  color: var(--green-900-ink);
 }
 .map-loading-detail {
   margin: 0;
