@@ -133,13 +133,6 @@
   display: grid;
   gap: 6px;
 }
-.manual-driver-route {
-  padding: 10px;
-  border: 1px solid var(--border-1);
-  margin: 12px 0;
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-base);
-}
 .line-permission {
   margin-left: 2px;
   padding: 0 4px;

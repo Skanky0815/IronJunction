@@ -25,7 +25,7 @@ export function lineSeconds(
     .seconds;
 }
 
-export const MAX_TIMETABLE_ENTRIES = 40;
+export const MAX_TIMETABLE_ENTRIES = 120;
 export const LATE_THRESHOLD = 600;
 
 export function addEntry(s: GameState, entry: TimetableEntry) {

@@ -70,16 +70,14 @@ describe('Fahrzeuginspektor', () => {
 });
 
 describe('Personenzug einrichten', () => {
-  it('sets the interval and shows the T 11 as an automatic train run', () => {
+  it('shows the T 11 as an automatic train run', () => {
     const game = renderShell();
-    click('Fahrplan');
-    fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
-    click('Personenzug T 11 einsetzen');
-    const interval = () =>
-      screen.getByLabelText('Personenzugtakt') as HTMLSelectElement;
-    expect(interval().value).toBe('900');
-    fireEvent.change(interval(), { target: { value: '600' } });
-    expect(game.latest.state.passenger?.interval).toBe(600);
+    game.send({
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 900,
+      locomotiveModel: 'Preußische T 11',
+    });
     game.select({
       kind: 'vehicle',
       id: game.latest.state.passenger!.locomotiveId,

@@ -90,8 +90,12 @@ type EntryProps = {
   entry: TimetableEntry;
   waiting?: WaitingTrain;
   canPrecede: boolean;
+  next?: boolean;
   command: (c: Command) => void;
 };
+
+const rowClass = (...names: (string | false | undefined)[]) =>
+  names.filter(Boolean).join(' ') || undefined;
 
 function PrecedeButton({
   waiting,
@@ -114,11 +118,15 @@ function rowInfo(
   state: GameState,
   entry: TimetableEntry,
   waiting?: WaitingTrain,
+  next?: boolean,
 ) {
   const slot =
     entry.plannedArrival ?? entry.plannedDeparture ?? entry.departure;
   return {
-    className: inCurrentSlot(state.time, slot) ? 'current-slot' : undefined,
+    className: rowClass(
+      inCurrentSlot(state.time, slot) && 'current-slot',
+      next && 'next-train',
+    ),
     title: waiting
       ? state[waiting.service]?.waitReason || 'Bereit zur Einfahrt'
       : undefined,
@@ -128,7 +136,7 @@ function rowInfo(
 export function EntryRow(props: EntryProps) {
   const { state, entry, waiting, canPrecede, command } = props;
   return (
-    <tr {...rowInfo(state, entry, waiting)}>
+    <tr {...rowInfo(state, entry, waiting, props.next)}>
       <th scope="row">{entry.number}</th>
       <CategoryCell category={entry.category} />
       <td>{time(entry.plannedArrival)}</td>
@@ -153,16 +161,16 @@ export function EntryRow(props: EntryProps) {
 export function PlannedRow({
   train,
   now,
+  next,
 }: {
   train: PlannedTrain;
   now: number;
+  next?: boolean;
 }) {
-  const current = inCurrentSlot(now, train.plannedArrival);
+  const current = inCurrentSlot(now, train.plannedArrival) && 'current-slot';
+  const className = rowClass('planned-row', current, next && 'next-train');
   return (
-    <tr
-      className={`planned-row ${current ? 'current-slot' : ''}`}
-      title={`nach ${train.to}`}
-    >
+    <tr className={className} title={`nach ${train.to}`}>
       <th scope="row">{train.number}</th>
       <CategoryCell category={train.category} />
       <td>{time(train.plannedArrival)}</td>
@@ -182,6 +190,7 @@ export function WaitingRow({
   waiting,
   canPrecede,
   command,
+  next,
 }: Omit<EntryProps, 'entry'> & { waiting: WaitingTrain }) {
   const category = serviceLines[waiting.service].category;
   return (
@@ -190,6 +199,7 @@ export function WaitingRow({
         state,
         { plannedArrival: waiting.planned } as TimetableEntry,
         waiting,
+        next,
       )}
     >
       <th scope="row">—</th>

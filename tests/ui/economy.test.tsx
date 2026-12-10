@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { createGame } from '../../src/simulation/fixed-timetable';
 import { renderShell } from './harness';
 
@@ -94,24 +94,39 @@ describe('Aufträge und Betriebe', () => {
     ).toBeNull();
   });
 
-  it('runs passenger and through trains on a fixed timetable in a new game', () => {
+  it('keeps earlier and later trains of the day in one list without duplicates', () => {
+    const game = renderShell(createGame());
+    act(() => {
+      game.latest.ctx!.command({ type: 'interlockingMode', mode: 'automatic' });
+    });
+    game.run(2 * 3600);
+    nav('Fahrplan');
+    const rows = [
+      ...screen
+        .getByRole('region', { name: 'Zugmeldebuch' })
+        .querySelectorAll('tbody tr'),
+    ];
+    const numbers = rows.map((r) => r.querySelector('th')!.textContent);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(numbers).toContain('802');
+    expect(rows.some((r) => r.classList.contains('planned-row'))).toBe(true);
+    const next = rows.findIndex((r) => r.classList.contains('next-train'));
+    expect(next).toBeGreaterThan(0);
+  });
+
+  it('shows the whole day of the fixed timetable in a new game', () => {
     renderShell(createGame());
     nav('Fahrplan');
     const dialog = screen.getByRole('dialog', { name: 'Fahrplan' });
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Personen' }));
-    const planned = within(dialog)
+    expect(within(dialog).queryByRole('tab')).toBeNull();
+    const rows = within(dialog)
       .getByRole('region', { name: 'Zugmeldebuch' })
-      .querySelector('.planned-row')!;
-    expect(planned.textContent).toContain('802');
-    expect(planned.textContent).toContain('geplant');
-    expect(dialog.textContent).toContain('Fester Takt alle 30 min');
-    expect(dialog.textContent).toContain('nächste Fahrt 08:15 Uhr');
-    const take = within(dialog).getByRole('button', {
-      name: 'Lok übernehmen',
-    }) as HTMLButtonElement;
-    expect(take.disabled).toBe(true);
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Durchgang' }));
-    expect(dialog.textContent).toContain('nächste Fahrt 08:45 Uhr');
-    expect(within(dialog).queryByRole('tab', { name: 'Übergabe' })).toBeNull();
+      .querySelectorAll('tbody tr');
+    expect(rows.length).toBeGreaterThan(30);
+    expect(rows[0].textContent).toContain('802');
+    expect(rows[0].classList.contains('next-train')).toBe(true);
+    expect(rows[rows.length - 1].textContent).toMatch(/2\d:\d\d/);
+    const numbers = [...rows].map((r) => r.querySelector('th')!.textContent);
+    expect(new Set(numbers).size).toBe(numbers.length);
   });
 });

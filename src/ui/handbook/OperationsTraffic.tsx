@@ -28,18 +28,15 @@ export function TimetableSection() {
           Verspätung wartet der erste auf seinen Gegenzug.
         </li>
         <li>
-          Das <b>Zugmeldebuch</b> zeigt Soll- und Ist-Zeiten, Verspätung (rot,
-          etwa <b>+3 Min.</b>) und die nächsten geplanten Züge. Hat ein Zug die
-          Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>; erst
-          dann wird die Zugleistung bezahlt. Unter dem Knopf steht, bis wann das
-          ohne Strafe geht. Später gestempelt oder ganz vergessen kostet Strafe,
-          siehe Kassenbuch.
+          Das <b>Zugmeldebuch</b> unter <b>Fahrplan</b> zeigt alle Züge des
+          Tages in zeitlicher Folge: gefahrene, laufende und geplante, mit Soll-
+          und Ist-Zeiten und Verspätung (rot, etwa <b>+3 Min.</b>). Eine Linie
+          markiert den nächsten Zug. Hat ein Zug die Betriebsstelle verlassen,
+          bestätigst du ihn mit <b>Stempeln</b>; erst dann wird die Zugleistung
+          bezahlt. Unter dem Knopf steht, bis wann das ohne Strafe geht. Später
+          gestempelt oder ganz vergessen kostet Strafe, siehe Kassenbuch.
         </li>
         <OrderItem />
-        <li>
-          Je Leistung wählst du die Lok aus den freigegebenen Bauarten; ein
-          Wechsel ist möglich, solange der Zug außerhalb wartet.
-        </li>
       </ul>
     </Section>
   );

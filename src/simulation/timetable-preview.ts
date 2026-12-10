@@ -11,7 +11,7 @@ import { serviceExit } from './service-portals';
 import { lineSeconds } from './timetable';
 import { neighbourOf } from './neighbours';
 import { serviceLines } from './train-services';
-import { inServiceHours } from './service-day';
+import { dayOf, inServiceHours } from './service-day';
 
 export type PlannedTrain = {
   service: ServiceId;
@@ -87,8 +87,11 @@ function numberRuns(
   return runs;
 }
 
-export function upcomingTrains(s: GameState, limit = 6) {
-  const until = s.time + PREVIEW_HORIZON;
+export function upcomingTrains(
+  s: GameState,
+  limit = 6,
+  until = s.time + PREVIEW_HORIZON,
+) {
   return (['passenger', 'express', 'rapid', 'goods'] as const)
     .flatMap((service) =>
       numberRuns(
@@ -114,4 +117,23 @@ function crossingRuns(s: GameState, until: number) {
     runs.push({ ...run, number: counterTrainNumber(due) });
   }
   return runs;
+}
+
+function announced(s: GameState, t: PlannedTrain) {
+  const today = dayOf(s.time);
+  return s.timetable.entries.some((e) => {
+    const at = e.plannedArrival ?? e.plannedDeparture ?? e.departure;
+    return (
+      e.category === t.category &&
+      e.number === t.number &&
+      (at === null || dayOf(at) === today)
+    );
+  });
+}
+
+export function dayTrains(s: GameState) {
+  const endOfDay = (dayOf(s.time) + 1) * 86400 - 1;
+  return upcomingTrains(s, Infinity, endOfDay).filter(
+    (t) => dayOf(t.plannedArrival) === dayOf(s.time) && !announced(s, t),
+  );
 }

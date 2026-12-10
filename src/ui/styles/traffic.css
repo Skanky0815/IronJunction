@@ -76,25 +76,6 @@
 .traffic-tabs {
   margin: 4px 20px 0;
 }
-.traffic-schedule {
-  padding: 12px;
-  background: var(--surface-3);
-  border-radius: var(--radius-lg);
-  margin: 12px 0;
-  font-size: var(--fs-lg);
-}
-.traffic-schedule label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0;
-}
-.traffic-schedule select {
-  padding: 6px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-sm);
-  background: var(--white);
-}
 .track-lamps {
   display: flex;
   gap: 4px;
@@ -174,24 +155,6 @@
   font-weight: 500;
   color: var(--text-muted);
 }
-.through-service {
-  margin: 18px 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-2);
-}
-.through-service h3 {
-  margin: 0;
-  font-size: var(--fs-lg);
-}
-.locomotive-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.locomotive-form small {
-  flex-basis: 100%;
-}
 .train-log .planned-row {
   color: var(--text-soft);
   font-style: italic;
@@ -201,6 +164,13 @@
 }
 .train-log .current-slot > * {
   background: var(--warm-2);
+}
+.train-log .next-train > * {
+  border-top: 2px solid var(--teal-600);
+}
+.train-log .next-train > th {
+  color: var(--teal-600);
+  font-weight: 700;
 }
 .train-log tbody th,
 .train-log thead th:first-child {

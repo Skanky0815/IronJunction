@@ -95,8 +95,12 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const log = openTimetable();
     expect(log.textContent).toContain('Keine Zugfahrten geplant.');
     game.send({ type: 'requestFreight' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
-    click('Personenzug T 11 einsetzen');
+    game.send({
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 900,
+      locomotiveModel: 'Preußische T 11',
+    });
     act(() =>
       game.latest.set((prev) => {
         const next = structuredClone(prev);
@@ -117,51 +121,16 @@ describe('Fahrplan und Zugmeldebuch', () => {
     expect(log.textContent).toContain('44002');
   });
 
-  it('offers the completed passenger locomotives', () => {
-    const game = renderShell();
-    openTimetable();
-    fireEvent.click(screen.getByRole('tab', { name: 'Personen' }));
-    const choice = () =>
-      screen.getByLabelText('Lok für Personenzüge') as HTMLSelectElement;
-    expect(Array.from(choice().options).map((option) => option.value)).toEqual([
-      'Preußische P 8',
-      'Preußische T 11',
-    ]);
-    click('Personenzug T 11 einsetzen');
-    expect(choice().value).toBe('Preußische T 11');
-    expect(
-      game.latest.state.vehicles[game.latest.state.passenger!.locomotiveId]
-        .model,
-    ).toBe('Preußische T 11');
-  });
-
-  it('sets up express, through goods and military trains', () => {
+  it('lists a set up through goods train in the timetable', () => {
     const game = renderShell();
     const log = openTimetable();
-    fireEvent.click(screen.getByRole('tab', { name: 'Durchgang' }));
-    click('Schnellzug (D) P 8 einsetzen');
-    const express = screen.getByLabelText(
-      'Takt Schnellzug (D)',
-    ) as HTMLSelectElement;
-    expect(express.value).toBe('1800');
-    fireEvent.change(screen.getByLabelText('Lok für Durchgangsgüterzüge'), {
-      target: { value: 'Preußische G 8.1' },
+    game.send({
+      type: 'throughSchedule',
+      service: 'goods',
+      enabled: true,
+      interval: 1800,
+      locomotiveModel: 'Preußische G 8.1',
     });
-    click('Durchgangsgüterzug G 8.1 einsetzen');
-    fireEvent.change(express, { target: { value: '3600' } });
-    expect(express.value).toBe('3600');
-    click('Militärsonderzug G 8.1 einsetzen');
-    expect(
-      (
-        screen.getByLabelText(
-          'Mittlerer Abstand Militärsonderzug',
-        ) as HTMLSelectElement
-      ).value,
-    ).toBe('3600');
-    expect(
-      screen.getByRole('region', { name: 'Militärsonderzug (Msdz)' })
-        .textContent,
-    ).toContain('Noch kein Sonderzug angekündigt.');
     game.run(5);
     expect(log.textContent).toContain('6702');
   });
