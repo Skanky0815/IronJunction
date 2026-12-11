@@ -181,7 +181,11 @@ for (const [mode, engine] of [
     });
     await open(page, `testebene=e2e-triebwerke&uhrzeit=12&schatten=${mode}`);
     await expect(map(page)).toHaveAttribute('data-engine', engine);
-    await page.keyboard.press('Space');
+    const resume = page.getByRole('button', {
+      name: 'Simulation fortsetzen',
+      exact: true,
+    });
+    if (await resume.count()) await resume.click();
     const poses = async () =>
       JSON.parse((await map(page).getAttribute('data-pose-stats')) ?? '{}') as {
         rebuilds?: number;

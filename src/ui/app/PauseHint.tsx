@@ -4,6 +4,7 @@ import type { PauseReason } from './pause-guard';
 import { ACTIONS } from '../keyboard/actions';
 import { keysFor, useBindings } from '../keyboard/bindings';
 import { keysLabel } from '../keyboard/keys';
+import { requestedTestLevel } from '../../test-levels/requested';
 
 const REASONS: Record<PauseReason, string> = {
   start: 'Das Spiel startet pausiert.',
@@ -21,6 +22,7 @@ export function PauseHint({ ctx }: { ctx: AppCtx }) {
   useBindings();
   const { pauseHint, mapReady } = ctx.ui.panels;
   if (!mapReady || !ctx.state.paused || ctx.ui.menu.menu) return null;
+  if (!pauseHint && requestedTestLevel()) return null;
   const reason = pauseHint ?? 'manual';
   const keys = pauseKeys();
   return (

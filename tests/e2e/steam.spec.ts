@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready } from './helpers';
+import { ready, resumeGame } from './helpers';
 
 type Steam = { puffs: number; emitted: number; locos: number };
 
@@ -22,9 +22,7 @@ async function passes(page: Page) {
 async function start(page: Page, query: string) {
   await page.goto(`/spiel.html?kulisse=aus&testebene=e2e-anfahrt&${query}`);
   await ready(page);
-  await page
-    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
-    .click();
+  await resumeGame(page);
 }
 
 test('a starting locomotive steams in the Three.js path and the map rests afterwards', async ({

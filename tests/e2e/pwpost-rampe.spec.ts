@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openTestLevel } from './helpers';
+import { openTestLevel, resumeGame } from './helpers';
 
 test('PwPost opens only its ramp-side doors while unloading, in both orientations', async ({
   page,
@@ -8,9 +8,7 @@ test('PwPost opens only its ramp-side doors while unloading, in both orientation
   page.on('pageerror', (error) => errors.push(error.message));
   await openTestLevel(page, 'e2e-pwpost-rampe');
   const map = page.getByTestId('world-map');
-  await page
-    .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
-    .click();
+  await resumeGame(page);
   await expect(map).toHaveAttribute(
     'data-open-cargo-doors',
     /^rampe-pwpost-1:-?1 rampe-pwpost-2:-?1$/,

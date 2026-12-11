@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openSwitch, openTestLevel } from './helpers';
+import { openSwitch, openTestLevel, pauseGame } from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 function frames(page: import('@playwright/test').Page) {
@@ -13,9 +13,7 @@ test('the map draws only on change and at most once per second while idle', asyn
   page,
 }) => {
   await openTestLevel(page, level.id);
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await pauseGame(page);
   await page.waitForTimeout(1200);
   const idleStart = await frames(page);
   await page.waitForTimeout(3000);

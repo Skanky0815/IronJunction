@@ -1,3 +1,4 @@
+import { pauseGame } from './helpers';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -37,7 +38,7 @@ test('keyboard moves the camera, pauses and changes the speed', async ({
       name: 'Simulation pausieren',
       exact: true,
     });
-  await expect(resume).toBeVisible();
+  await pauseGame(page);
   await page.keyboard.press(' ');
   await expect(pause).toBeVisible();
   await page.keyboard.press(' ');

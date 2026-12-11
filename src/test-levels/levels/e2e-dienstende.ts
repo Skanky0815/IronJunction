@@ -4,6 +4,7 @@ import type { TestLevel } from '../kit';
 function build() {
   const s = testgleisState();
   s.time = 21 * 3600 - 2;
+  s.paused = true;
   return s;
 }
 

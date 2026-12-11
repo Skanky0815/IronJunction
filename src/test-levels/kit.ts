@@ -89,7 +89,6 @@ export function levelState(
   s.blockPosts = [];
   s.lineBlocks = [];
   s.interlockingMode = 'automatic';
-  s.paused = true;
   return s;
 }
 

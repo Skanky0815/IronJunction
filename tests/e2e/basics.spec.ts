@@ -12,6 +12,7 @@ import {
   ready,
   selectVehicle,
   T3,
+  pauseGame,
 } from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
@@ -195,9 +196,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   const map = page.getByTestId('world-map');
   await selectVehicle(page, T3, { follow: false });
   await expect(map).toHaveAttribute('data-selection-frame-count', '1');
-  await expect(
-    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
-  ).toBeVisible();
+  await pauseGame(page);
   const camera = await map.getAttribute('data-camera-scale');
   const toggle = async () => {
     await openOptions(page);

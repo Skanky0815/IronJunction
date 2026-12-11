@@ -1,3 +1,4 @@
+import { requestedTestLevel } from '../../test-levels/requested';
 import { useDisplayOptions } from './display-options';
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
@@ -173,7 +174,7 @@ function usePauseHint() {
   const [pauseHint, setPauseHint] = useState<PauseReason | null>(null),
     [mapReady, setMapReady] = useState(false);
   const mapLoaded = (paused: boolean) => {
-    if (!mapReady && paused) setPauseHint('start');
+    if (!mapReady && paused && !requestedTestLevel()) setPauseHint('start');
     setMapReady(true);
   };
   return { pauseHint, setPauseHint, mapReady, mapLoaded };

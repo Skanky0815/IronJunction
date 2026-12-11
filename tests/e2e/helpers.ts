@@ -307,3 +307,22 @@ export async function shunterDone(page: Page) {
     { timeout: 60000 },
   );
 }
+
+export async function pauseGame(page: Page) {
+  const pause = page.getByRole('button', {
+    name: 'Simulation pausieren',
+    exact: true,
+  });
+  if (await pause.count()) await pause.click();
+  await expect(
+    page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
+  ).toBeVisible();
+}
+
+export async function resumeGame(page: Page) {
+  const resume = page.getByRole('button', {
+    name: 'Simulation fortsetzen',
+    exact: true,
+  });
+  if (await resume.count()) await resume.click();
+}
