@@ -91,20 +91,27 @@ function animate(
   requestAnimationFrame(frame);
 }
 
-export function createRotation(ctx: WorldContext, camera: Camera) {
-  let busy = false;
+function turning(ctx: WorldContext, camera: Camera) {
+  const busy = () => ctx.element.dataset.cameraTurning === 'true';
+  const mark = (on: boolean) =>
+    (ctx.element.dataset.cameraTurning = String(on));
   const move = (target: (view: Target) => Target) => {
-    if (busy) return;
-    busy = true;
-    animate(ctx, camera, target(camera.view), () => (busy = false));
+    if (busy()) return;
+    mark(true);
+    animate(ctx, camera, target(camera.view), () => mark(false));
   };
+  return { busy, move };
+}
+
+export function createRotation(ctx: WorldContext, camera: Camera) {
+  const { busy, move } = turning(ctx, camera);
   return {
     spin: (angle: number) => {
-      if (busy) return;
+      if (busy()) return;
       turnView(ctx, camera, camera.view.rotation + angle);
     },
     settle: () => {
-      if (!busy) commitRotation(ctx, camera);
+      if (!busy()) commitRotation(ctx, camera);
     },
     rotate: (step: number) =>
       move(({ rotation, elevation }) => ({

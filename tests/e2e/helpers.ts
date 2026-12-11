@@ -19,11 +19,11 @@ async function camera(page: Page) {
   const map = page.getByTestId('world-map');
   const names = ['scale', 'x', 'y'].map((n) => `data-camera-${n}`);
   const values = await Promise.all(
-    [...names, 'data-follow', 'data-follow-moving'].map((name) =>
-      map.getAttribute(name),
+    [...names, 'data-follow', 'data-follow-moving', 'data-camera-turning'].map(
+      (name) => map.getAttribute(name),
     ),
   );
-  if (values[4] === 'true') return 'moving';
+  if (values[4] === 'true' || values[5] === 'true') return 'moving';
   return values
     .map((v, i) => (i && i < 3 ? Math.round(Number(v)) : v))
     .join('/');

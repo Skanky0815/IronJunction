@@ -40,6 +40,7 @@ test('cold start, new game, save and reload keep the camera without a second wel
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
     .click();
   await expect.poll(async () => (await angles())[0]).not.toBe(rotation);
+  await steadyCamera(page);
   await page
     .getByRole('button', { name: 'Ansicht flacher', exact: true })
     .click();
