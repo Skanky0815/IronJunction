@@ -30,6 +30,7 @@ import {
 } from './train-services';
 import { locate } from './track';
 import { exchangeBaggage, PASSENGER_BAGGAGE } from './passenger-baggage';
+import { applyNextFormation, PASSENGER_COACHES } from './passenger-formation';
 import { atExit, exitGoal, offstageAt, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
 import { missStop, passengerStop, retarget } from './passenger-stop';
@@ -55,12 +56,7 @@ export const passengerLabels = {
   boarding: 'Fahrgastwechsel und Gepäckwechsel am Bahnsteig',
   departing: 'Fährt ab',
 };
-export const PASSENGER_COACHES = [
-  'personenwagen-1',
-  'personenwagen-2',
-  'personenwagen-4',
-  'personenwagen-3',
-];
+export { PASSENGER_COACHES };
 type Passenger = NonNullable<GameState['passenger']>;
 type Front = ReturnType<typeof locate>;
 function createPassengerTrain(
@@ -179,6 +175,7 @@ function passengerDue(s: GameState, p: Passenger, c: Consist) {
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   if (!passengerDue(s, p, c)) return;
+  applyNextFormation(s, p);
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
   const arrival = lineArrival(s, c, side, Math.max(p.nextDue, p.availableAt));

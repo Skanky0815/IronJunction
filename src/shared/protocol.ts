@@ -1,6 +1,7 @@
 import type {
   Arrival,
   GameState,
+  ServiceFormation,
   ServiceId,
   ServiceKind,
   ShuntStep,
@@ -54,6 +55,11 @@ export type Command =
       drawLocomotive?: boolean;
     }
   | { type: 'assignLocomotive'; service: ServiceId; model: string }
+  | {
+      type: 'assignTrainFormation';
+      service: ServiceId;
+      formation: ServiceFormation | null;
+    }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'buyVehicle'; model: string }

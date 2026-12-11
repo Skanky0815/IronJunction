@@ -29,7 +29,7 @@ import { validateLedger } from './save-ledger';
 import { validateShunting } from './save-shunting';
 import { validateTransfers } from './save-transfers';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 88;
+export const SAVE_VERSION = 89;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');

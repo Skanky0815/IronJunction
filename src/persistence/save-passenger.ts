@@ -4,14 +4,21 @@ import {
   CROSSING_TIMES,
 } from '../simulation/passenger-crossings';
 import { platformStop } from '../simulation/station-stops';
-import type { Consist, GameState, PassengerTraffic } from '../shared/types';
+import type {
+  Consist,
+  GameState,
+  PassengerTraffic,
+  ServiceFormation,
+} from '../shared/types';
 import { occupancy } from '../simulation/track';
 import { shape } from './save-shape';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
+import { PASSENGER_DWELL } from '../simulation/passenger';
+import { coachIdsOf } from '../simulation/passenger-formation';
 import {
-  PASSENGER_COACHES as coachIds,
-  PASSENGER_DWELL,
-} from '../simulation/passenger';
+  formationIssues,
+  wagonClassByKey,
+} from '../simulation/service-formation';
 import {
   PASSENGER_BAGGAGE,
   BAGGAGE_CARGO,
@@ -83,8 +90,35 @@ function invalidSchedule(
   );
 }
 
+const formationTemplate = { name: '', locomotive: '', wagons: [''] };
+
+function badFormation(s: GameState, f: unknown) {
+  return (
+    !shape(f, formationTemplate) ||
+    formationIssues(s, 'passenger', f as ServiceFormation).length > 0
+  );
+}
+
+function invalidFormation(s: GameState, p: PassengerTraffic) {
+  const counter = p.consistId === s.counterPassenger?.consistId;
+  if (counter)
+    return p.formation !== undefined || p.nextFormation !== undefined;
+  const next = p.nextFormation;
+  return (
+    (p.formation !== undefined && badFormation(s, p.formation)) ||
+    (next !== undefined && next !== 'standard' && badFormation(s, next))
+  );
+}
+
+function formationMismatch(s: GameState, p: PassengerTraffic, c: Consist) {
+  if (!p.formation) return false;
+  const models = c.vehicleIds.slice(1).map((id) => s.vehicles[id]?.model);
+  const wanted = p.formation.wagons.map((key) => wagonClassByKey(key)?.model);
+  return JSON.stringify(models) !== JSON.stringify(wanted);
+}
+
 function expectedWagons(s: GameState, p: PassengerTraffic) {
-  const ids = [PASSENGER_BAGGAGE, ...coachIds];
+  const ids = [PASSENGER_BAGGAGE, ...coachIdsOf(p)];
   return p.consistId === s.counterPassenger?.consistId
     ? ids.map(counterId)
     : ids;
@@ -120,7 +154,11 @@ export function validatePassenger(s: GameState) {
 }
 function validateOnePassenger(s: GameState, p: PassengerTraffic) {
   const c = s.consists.find((c) => c.id === p.consistId);
+  if (invalidFormation(s, p))
+    throw Error('Ungültige Zugvorlage des Personenzugs.');
   if (invalidSchedule(s, p, c)) throw Error('Ungültiger Personenfahrplan.');
+  if (formationMismatch(s, p, c!))
+    throw Error('Ungültige Zugvorlage des Personenzugs.');
   if ((p.phase === 'scheduled') !== !!c!.offstage)
     throw Error('Personenzug außerhalb seines Fahrplans.');
   if (p.phase === 'boarding' && boardingOutsidePlatform(s, p, c!))

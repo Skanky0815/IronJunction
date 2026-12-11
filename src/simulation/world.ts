@@ -141,7 +141,7 @@ export function createWorld(): GameState {
   const network = createNetwork();
   const vehicles = initialFleet();
   const s: GameState = {
-    version: 88,
+    version: 89,
     blockPosts: initialBlockPosts(),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

@@ -14,6 +14,8 @@ import type { ReactNode } from 'react';
 import type { AppCtx } from './derive';
 import { HeaderOperations } from './HeaderOperations';
 import { SceneName } from './SceneName';
+import { DEV_TOOLS } from '../common/debug';
+import { TemplatesButton } from '../dev/TemplatesButton';
 import { useShortcut } from '../keyboard/useShortcut';
 import { mark } from '../ledger/format';
 import { mainInterlocking } from '../../simulation/interlocking-order';
@@ -27,6 +29,7 @@ const DIALOG_NAV = {
   cashbook: 'kasse',
   transfers: null,
   line: 'strecke',
+  templates: null,
 } as const;
 
 function activeNav(ctx: AppCtx): NavItem | null {
@@ -149,6 +152,7 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
 function TopActions({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="top-actions">
+      {DEV_TOOLS && <TemplatesButton ctx={ctx} />}
       <CatalogButton ctx={ctx} />
       <HandbookButton ctx={ctx} />
       <button

@@ -32,6 +32,7 @@ import { configureThrough } from './through';
 import { givePrecedence } from './dispatching';
 import { stampTrain } from './timetable';
 import { assignLocomotive, classAssignment } from './locomotive-assignment';
+import { assignTrainFormation } from './passenger-formation';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
 import { foreignFreightModel } from './freight-locomotive';
 import { cancelTransport } from './economy';
@@ -101,6 +102,8 @@ const throughSchedule: GlobalHandlers['throughSchedule'] = (s, c) =>
     c.interval,
     newAssignment(s, c.service, c.locomotiveModel),
   );
+const formationCommand: GlobalHandlers['assignTrainFormation'] = (s, c) =>
+  assignTrainFormation(s, c.service, c.formation);
 function serviceHandlers(): Pick<
   GlobalHandlers,
   | 'freightSchedule'
@@ -108,6 +111,7 @@ function serviceHandlers(): Pick<
   | 'throughSchedule'
   | 'requestFreight'
   | 'assignLocomotive'
+  | 'assignTrainFormation'
   | 'givePrecedence'
   | 'stampTrain'
   | 'cancelTransport'
@@ -124,6 +128,7 @@ function serviceHandlers(): Pick<
     throughSchedule,
     requestFreight: requestFreightCommand,
     assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
+    assignTrainFormation: formationCommand,
     givePrecedence: (s, c) => givePrecedence(s, c.service),
     stampTrain: (s, c) => stampTrain(s, c.service, c.number),
     cancelTransport: (s, c) => cancelTransport(s, c.transportId),

@@ -4,6 +4,7 @@ import type { CargoOrder, Economy } from './economy-types';
 import type { RadioCall } from './radio-types';
 import type { PassengerStop } from './passenger-types';
 import type { Ledger } from './ledger-types';
+import type { ServiceFormation } from './formation-types';
 import type {
   PullOut,
   ShuntingOrder,
@@ -278,7 +279,10 @@ export type DomainEvent = {
   kind: 'info' | 'success' | 'warning';
   radio?: RadioCall;
 };
+export type { ServiceFormation };
 export type PassengerTraffic = {
+  formation?: ServiceFormation;
+  nextFormation?: ServiceFormation | 'standard';
   crossingPartnerVisit?: number;
   stop?: PassengerStop;
   enabled: boolean;
@@ -349,7 +353,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 88;
+  version: 89;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

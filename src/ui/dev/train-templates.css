@@ -1,0 +1,109 @@
+.template-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--text-muted);
+}
+.template-current button {
+  margin-left: auto;
+}
+.template-layout {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+  gap: 18px;
+}
+.template-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.template-list button {
+  text-align: left;
+}
+.template-list button[aria-current='true'] {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.template-editor {
+  display: grid;
+  gap: 14px;
+}
+.template-head,
+.template-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.template-head label,
+.template-add label {
+  display: grid;
+  gap: 4px;
+}
+.template-wagons,
+.template-services {
+  display: grid;
+  gap: 8px;
+  padding: 8px 14px 12px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+}
+.template-services ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.template-service {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.template-service > small {
+  flex: 1;
+}
+.template-card small,
+.template-service small,
+.template-length {
+  color: var(--text-muted);
+}
+.template-service small[role='alert'] {
+  color: var(--rust-700);
+}
+.template-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+@media (max-width: 640px) {
+  .template-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.template-strip {
+  margin: 0;
+  padding: 0 0 5px;
+  list-style: none;
+}
+.template-card {
+  display: grid;
+  gap: 4px;
+  cursor: grab;
+}
+.template-card.is-loco {
+  cursor: default;
+}
+.template-card.is-dragging {
+  opacity: 0.45;
+}
+.template-card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.template-card-actions button {
+  padding: 2px 6px;
+}

@@ -24,7 +24,13 @@ import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type ServiceDialog =
-  'timetable' | 'orders' | 'cashbook' | 'transfers' | 'line' | null;
+  | 'timetable'
+  | 'orders'
+  | 'cashbook'
+  | 'transfers'
+  | 'line'
+  | 'templates'
+  | null;
 export type LinePick =
   { kind: 'train'; id: string } | { kind: 'station'; id: IndustryId } | null;
 export type MapMode = 'select' | 'route' | 'pick';

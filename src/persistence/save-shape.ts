@@ -10,6 +10,8 @@ import type {
   Vehicle,
 } from '../shared/types';
 import { createWorld, passengerFleet } from '../simulation/world';
+import { formationWagons } from '../simulation/passenger-formation';
+import { wagonClassByKey } from '../simulation/service-formation';
 import {
   assignedLocomotive,
   serviceLines,
@@ -143,6 +145,13 @@ function knownFreightFleet(
   }
 }
 
+function knownFormationWagons(s: GameState) {
+  const f = s.passenger?.formation;
+  if (!shape(f, { name: '', locomotive: '', wagons: [''] })) return {};
+  if (!f!.wagons.length || !f!.wagons.every(wagonClassByKey)) return {};
+  return Object.fromEntries(formationWagons(s.seed, f!).map((v) => [v.id, v]));
+}
+
 function knownPassengerFleet(
   knownVehicles: Record<string, Vehicle>,
   s: GameState,
@@ -150,6 +159,7 @@ function knownPassengerFleet(
 ) {
   if (s.passenger) {
     Object.assign(knownVehicles, passengerFleet(base.vehicles));
+    Object.assign(knownVehicles, knownFormationWagons(s));
     addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
     if (s.counterPassenger) {
       Object.assign(knownVehicles, counterWagons(base.vehicles, s.seed));
