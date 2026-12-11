@@ -27,13 +27,15 @@ function Consequences({ ctx }: { ctx: AppCtx }) {
     <>
       <p>
         Geht im Bahnhof und auf den Strecken nichts mehr, lässt die Bahnaufsicht
-        räumen. Alle Streckendienste werden zum Nachbarn zurückgenommen,
-        Fahrstraßen und Streckenblöcke aufgelöst. Danach beginnt Tag{' '}
+        räumen. Laufende Fahrplanfahrten werden zurückgesetzt, Fahrstraßen und
+        Streckenblöcke aufgelöst. Danach beginnt Tag{' '}
         {String(day).padStart(2, '0')} um 08:00 Uhr mit dem gewohnten
         Tagesabschluss.
       </p>
       <p>
-        Eigene Fahrzeuge bleiben stehen, wo sie sind; ihre Fahraufträge enden.
+        Eigene Übergaben auf dem Rückweg behalten Wagen und Ladung und werden
+        auf ein freies Übergabegleis gestellt, sonst vor das Einfahrsignal.
+        Andere eigene Fahrzeuge bleiben stehen; ihre Fahraufträge enden.
         {trains.length > 0 && ` Noch unterwegs: ${trains.join(', ')}.`}
       </p>
       <p className="emergency-price">

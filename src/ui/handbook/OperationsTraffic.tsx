@@ -47,9 +47,12 @@ function EmergencyItem() {
     <li>
       Haben sich Bahnhof und Strecken festgefahren, ordnet der Rettungsring
       neben der Uhr eine <b>Noträumung</b> an, auch tagsüber. Sie kostet{' '}
-      {mark(EMERGENCY_CLEARANCE_PRICE, 0)}, nimmt alle Streckendienste zum
-      Nachbarn zurück und beendet sofort den Tag wie oben; eigene Fahrzeuge
-      bleiben stehen, ihre Fahraufträge enden.
+      {mark(EMERGENCY_CLEARANCE_PRICE, 0)}, setzt die laufenden Fahrplanfahrten
+      zurück und beendet sofort den Tag wie oben. Eigene Übergaben auf dem
+      Rückweg behalten Wagen und Ladung und stehen am Morgen auf einem freien
+      Übergabegleis, sonst vor dem Einfahrsignal. Andere eigene Fahrzeuge
+      bleiben stehen, ihre Fahraufträge enden. Die Noträumung ist jederzeit
+      erneut möglich und kostet jedes Mal.
     </li>
   );
 }

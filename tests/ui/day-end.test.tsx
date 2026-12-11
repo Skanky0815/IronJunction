@@ -74,6 +74,9 @@ describe('Dienstende', () => {
     const confirm = screen.getByRole('dialog', { name: 'Noträumung' });
     expect(confirm.textContent).toContain('2.000');
     expect(confirm.textContent).toContain('Noch unterwegs: Personenzug');
+    expect(confirm.textContent).toContain(
+      'Laufende Fahrplanfahrten werden zurückgesetzt',
+    );
     fireEvent.click(within(confirm).getByRole('button', { name: 'Abbrechen' }));
     expect(game.commands).not.toContainEqual({ type: 'emergencyClearance' });
     fireEvent.click(

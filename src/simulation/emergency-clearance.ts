@@ -1,4 +1,4 @@
-import type { Consist, GameState, Portal, TransferTrip } from '../shared/types';
+import type { Consist, GameState, Portal } from '../shared/types';
 import { book } from './ledger';
 import { radio } from './radio';
 import { EMERGENCY_CLEARANCE_PRICE } from './prices';
@@ -6,9 +6,10 @@ import { changeServiceDay } from './day-end';
 import { REGULAR_SERVICES, regularLabel } from './day-end-services';
 import { completeVisit, freightWho, transferPortal } from './freight-phases';
 import { FREIGHT_BAGGAGE } from './freight-fleet';
-import { offstageAt, portalById } from './portals';
+import { offstageAt } from './portals';
 import { COUPLER_GAP, consistLength } from './track';
 import { trainLabel } from './train-numbers';
+import { placeReturners, returnersOnLine } from './emergency-returners';
 
 const INBOUND_FREIGHT = ['requested', 'approaching', 'atSignal', 'arriving'];
 
@@ -80,27 +81,14 @@ function recallFreight(s: GameState, recalled: string[]) {
   f.availableAt = s.time;
 }
 
-function recallTransfer(s: GameState, trip: TransferTrip) {
-  const c = consistOf(s, trip.consistId);
-  if (!c || c.offstage) return false;
-  sendOffstage(s, c, portalById(s.network, trip.portalId));
-  trip.phase = 'returning';
-  trip.returnAt = s.time;
-  trip.waitReason = '';
-  return true;
-}
-
-function recallTransfers(s: GameState, recalled: string[]) {
-  for (const trip of s.transfers.trips)
-    if (trip.phase === 'entering' && recallTransfer(s, trip))
-      recalled.push(trainLabel(trip.train));
-}
-
-function inspectorNotice(s: GameState, recalled: string[]) {
+function inspectorNotice(s: GameState, recalled: string[], own: string[]) {
   const trains = recalled.length
     ? ` Zum Nachbarn zurückgenommen: ${recalled.join(', ')}.`
     : '';
-  const facts = `Noträumung des Bahnhofs Falkenried angeordnet.${trains} Dafür wurden ${EMERGENCY_CLEARANCE_PRICE} M im Kassenbuch gebucht.`;
+  const returners = own.length
+    ? ` Eigene Rückkehrer vor Falkenried: ${own.join(', ')}.`
+    : '';
+  const facts = `Noträumung des Bahnhofs Falkenried angeordnet.${trains}${returners} Dafür wurden ${EMERGENCY_CLEARANCE_PRICE} M im Kassenbuch gebucht.`;
   const call = {
     line: { id: 'fine' as const, vars: { facts, code: 'clearance' } },
     role: 'inspector' as const,
@@ -115,8 +103,13 @@ export function emergencyClearance(s: GameState) {
   const recalled: string[] = [];
   recallRegular(s, recalled);
   recallFreight(s, recalled);
-  recallTransfers(s, recalled);
+  const returners = returnersOnLine(s);
   book(s, 'Strafen', -EMERGENCY_CLEARANCE_PRICE, 'Noträumung des Bahnhofs');
-  inspectorNotice(s, recalled);
+  inspectorNotice(
+    s,
+    recalled,
+    returners.map((t) => trainLabel(t.train)),
+  );
   changeServiceDay(s);
+  placeReturners(s, returners);
 }
