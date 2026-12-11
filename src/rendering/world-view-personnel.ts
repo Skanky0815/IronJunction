@@ -1,5 +1,6 @@
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
+import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
@@ -11,7 +12,7 @@ import { RAIL_LEVEL } from './track-style';
 import type { Container } from 'pixi.js';
 import { personnelDrawing } from './personnel-drawing';
 import type { FrameDraw } from './world-view-overlays';
-import type { Vehicle } from '../shared/types';
+import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { vehiclePoses } from '../simulation/track';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -45,6 +46,22 @@ export function drawWorldPersonnel(
   forgetCrews(s);
 }
 
+function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
+  return isGmlVehicle(v)
+    ? gmlTrackPose(s, v)
+    : isIic13Vehicle(v)
+      ? iic13TrackPose(s, v)
+      : isPfwVehicle(v)
+        ? pfwTrackPose(s, v)
+        : isSsmlVehicle(v)
+          ? ssmlTrackPose(s, v)
+          : isFlatWagonVehicle(v)
+            ? flatWagonTrackPose(s, v)
+            : isHrmzVehicle(v)
+              ? hrmzEndPose(s, v, end)
+              : pose;
+}
+
 function drawShunters(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
@@ -57,17 +74,7 @@ function drawShunters(
       v = mark && s.vehicles[mark.vehicleId];
     const pose = mark && poses.get(mark.vehicleId);
     if (!mark || !v || !pose || !hasWagonPersonnel(v)) continue;
-    const mount = isGmlVehicle(v)
-      ? gmlTrackPose(s, v)
-      : isIic13Vehicle(v)
-        ? iic13TrackPose(s, v)
-        : isSsmlVehicle(v)
-          ? ssmlTrackPose(s, v)
-          : isFlatWagonVehicle(v)
-            ? flatWagonTrackPose(s, v)
-            : isHrmzVehicle(v)
-              ? hrmzEndPose(s, v, mark.end)
-              : pose;
+    const mount = shunterMount(s, v, mark.end, pose);
     placePersonnel(pool, v, mount, `shunter:${mark.end}`, () =>
       shunterParts(v, mark.end),
     );

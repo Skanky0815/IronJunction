@@ -1,5 +1,6 @@
 import { GmlPortrait } from './GmlPortrait';
 import { Iic13Portrait } from './Iic13Portrait';
+import { PfwPortrait } from './PfwPortrait';
 import { SsmlPortrait } from './SsmlPortrait';
 import { FlatWagonPortrait } from './FlatWagonPortrait';
 import { HrmzPortrait } from './HrmzPortrait';
@@ -80,6 +81,7 @@ type Portrait = (vehicle: PortraitVehicle) => ReactNode;
 const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   gml: (v) => <GmlPortrait vehicle={v} />,
   iic13: (v) => <Iic13Portrait vehicle={v} />,
+  pfw: (v) => <PfwPortrait vehicle={v} />,
   ssml: (v) => <SsmlPortrait vehicle={v} />,
   'flat-wagon': (v) => <FlatWagonPortrait vehicle={v} />,
   express: (v) => <ExpressPortrait vehicle={v} />,

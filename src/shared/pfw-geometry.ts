@@ -1,0 +1,16 @@
+export const PFW_GEOMETRY = {
+  model: 'Pferdewagen · Dreiachsiger Pferdewagen, preußisch-hessisch',
+  number: '30871',
+  length: 10.2,
+  bodyRear: -4.45,
+  bodyFront: 4.05,
+  cabFront: 4.81,
+  frameRear: -4.45,
+  frameFront: 4.45,
+  axleSpacing: 3,
+  axleBase: 6,
+  halfWidth: 1.42,
+  floor: 1.26,
+  eaves: 3.393,
+  top: 4.135,
+};

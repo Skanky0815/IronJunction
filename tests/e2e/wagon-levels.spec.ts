@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openTestLevel } from './helpers';
 import { levels } from '../../src/test-levels/levels/wagen';
 
-for (const id of ['e2e-wagen-g', 'e2e-wagen-iic13'])
+for (const id of ['e2e-wagen-g', 'e2e-wagen-iic13', 'e2e-wagen-pfw'])
   test(`${id} draws the variant comparison and the coupled train`, async ({
     page,
   }) => {

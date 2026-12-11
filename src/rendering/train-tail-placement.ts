@@ -1,5 +1,6 @@
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
+import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
@@ -81,6 +82,7 @@ function tailPose(
   if (!base) return base;
   if (isGmlVehicle(v)) return { ...base, ...gmlTrackPose(s, v) };
   if (isIic13Vehicle(v)) return { ...base, ...iic13TrackPose(s, v) };
+  if (isPfwVehicle(v)) return { ...base, ...pfwTrackPose(s, v) };
   if (isSsmlVehicle(v)) return { ...base, ...ssmlTrackPose(s, v) };
   if (isFlatWagonVehicle(v)) return { ...base, ...flatWagonTrackPose(s, v) };
   if (isHrmzVehicle(v))

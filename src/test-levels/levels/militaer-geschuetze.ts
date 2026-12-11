@@ -25,22 +25,39 @@ function gunWagon(index: number) {
   return v;
 }
 
+function horseWagon(index: number) {
+  const c = wagonClasses.find((c) => c.key === 'pfw')!;
+  const v = wagonVehicle(c, {
+    id: `pferdewagen-${index}`,
+    number: `Gnfwl ${30870 + index}`,
+    owner: 'Testebene',
+  });
+  v.facing = index % 2 ? 1 : -1;
+  v.cargo = 'Pferde';
+  v.load = 5;
+  return v;
+}
+
 function build() {
   const locomotive = serviceLocomotive(falkenriedFleet(), serviceLines.freight);
-  const vehicles = [locomotive, ...[1, 2, 3, 4, 5].map(gunWagon)];
+  const vehicles = [
+    locomotive,
+    ...[1, 2].map(horseWagon),
+    ...[1, 2, 3, 4, 5].map(gunWagon),
+  ];
   return levelState(curvedSiding(160, Math.PI / 3), vehicles, [
     parked(
       'geschuetzzug',
       vehicles.map((v) => v.id),
       'bogen',
       224,
-      'Feldgeschütze auf Rungenwagen · offen und verdeckt',
+      'Pferdewagen und Feldgeschütze auf Rungenwagen',
     ),
   ]);
 }
 
 export const level: TestLevel = {
   id: 'militaer-geschuetze',
-  title: { name: 'Testebene', kind: 'Feldgeschütze auf Rungenwagen' },
+  title: { name: 'Testebene', kind: 'Pferdewagen und Feldgeschütze' },
   build,
 };

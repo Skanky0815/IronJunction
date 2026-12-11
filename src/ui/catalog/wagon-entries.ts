@@ -135,6 +135,7 @@ function title(c: WagonClass) {
   if (c.key === 'smlpr') return 'Sml · II d 5';
   if (c.key === 'sml') return 'Sml · A11';
   if (c.key === 'iic13') return 'G · II c 13';
+  if (c.key === 'pfw') return 'Gnfwl · Pferdewagen';
   return c.mark;
 }
 

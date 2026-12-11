@@ -1,5 +1,6 @@
 import { isGmlVehicle } from './gml-vehicle';
 import { isIic13Vehicle } from './iic13-vehicle';
+import { isPfwVehicle } from './pfw-vehicle';
 import { isSsmlVehicle } from './ssml-vehicle';
 import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { isHrmzVehicle } from './hrmz-vehicle';
@@ -39,6 +40,7 @@ export const VEHICLE_KINDS = [
   ['ssml', isSsmlVehicle],
   ['gml', isGmlVehicle],
   ['iic13', isIic13Vehicle],
+  ['pfw', isPfwVehicle],
   ['g10', isG10Vehicle],
   ['omk', isOmkVehicle],
   ['ommk', isOmmkVehicle],

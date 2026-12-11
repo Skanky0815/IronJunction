@@ -1,5 +1,6 @@
 import { gmlWagons } from './wagon-classes-gml';
 import { iic13Wagon } from './wagon-classes-iic13';
+import { pfwWagon } from './wagon-classes-pfw';
 import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import { flatWagons, railWagon } from './wagon-classes-flat';
 import { bolsterWagons } from './wagon-classes-bolster';
@@ -248,4 +249,5 @@ export const goodsWagons: WagonClass[] = [
     info: 'Preußische Bauart II a 13a (Pwg Pr 14) mit Dachkanzel für den Zugführer. Im Durchgangsgüterzug direkt hinter der Lok, mit dem Dienstabteil zur Lok.',
   }),
   iic13Wagon,
+  pfwWagon,
 ];

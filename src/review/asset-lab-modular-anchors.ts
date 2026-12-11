@@ -1,6 +1,7 @@
 import { drawTownAnchors } from './asset-lab-town-anchors';
 import { drawGmlAnchors } from './asset-lab-gml-anchors';
 import { drawIic13Anchors } from './asset-lab-iic13-anchors';
+import { drawPfwAnchors } from './asset-lab-pfw-anchors';
 import { drawSsmlAnchors } from './asset-lab-ssml-anchors';
 import { drawFlatWagonAnchors } from './asset-lab-flat-wagon-anchors';
 import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
@@ -43,6 +44,7 @@ const STATEFUL: Record<
 > = {
   gml: drawGmlAnchors,
   iic13: drawIic13Anchors,
+  pfw: drawPfwAnchors,
   ssml: drawSsmlAnchors,
   flatWagon: drawFlatWagonAnchors,
   hrmz: drawHrmzAnchors,

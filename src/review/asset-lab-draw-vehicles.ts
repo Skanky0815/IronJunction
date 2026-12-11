@@ -1,5 +1,6 @@
 import { drawLabGml } from './asset-lab-gml-drawing';
 import { drawLabIic13 } from './asset-lab-iic13-drawing';
+import { drawLabPfw } from './asset-lab-pfw-drawing';
 import { drawLabSsml } from './asset-lab-ssml-drawing';
 import { drawLabFlatWagon } from './asset-lab-flat-wagon-drawing';
 import { drawLabHrmz } from './asset-lab-hrmz-drawing';
@@ -50,6 +51,7 @@ const DRAW: Record<
   ssml: drawLabSsml,
   gml: drawLabGml,
   iic13: drawLabIic13,
+  pfw: drawLabPfw,
   ommk: drawLabOmmk,
   g10: drawLabG10,
 };

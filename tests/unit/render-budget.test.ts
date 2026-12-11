@@ -159,6 +159,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   ssml: 35_000,
   gml: 35_000,
   iic13: 42_000,
+  pfw: 45_000,
 };
 
 describe('Geometriebudget der Falkenried-Karte', () => {

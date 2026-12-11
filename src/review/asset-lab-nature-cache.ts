@@ -123,6 +123,7 @@ const MODEL_TYPES = [
   'ssml',
   'gml',
   'iic13',
+  'pfw',
   'ommk',
   'g10',
 ];
