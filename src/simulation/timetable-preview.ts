@@ -56,16 +56,30 @@ function plannedRun(
   };
 }
 
+function pending(s: GameState, t: { phase: string }, due: number, k: number) {
+  return k > 0 || due > s.time || t.phase !== 'scheduled';
+}
+
+function unannounced(s: GameState, run: PlannedTrain) {
+  return !s.timetable.entries.some(
+    (e) =>
+      e.service === run.service &&
+      e.plannedArrival !== null &&
+      Math.abs(e.plannedArrival - run.plannedArrival) < 1,
+  );
+}
+
 function regularRuns(s: GameState, service: RegularService, until: number) {
   const t = s[service];
   if (!t?.enabled) return [];
   const runs: PlannedTrain[] = [];
   const west = westFirst(t);
-  for (let k = 0, due = t.nextDue; due <= until; k++, due += t.interval)
-    if (due > s.time && inServiceHours(due))
-      runs.push(
-        plannedRun(s, service, due, west === (k % 2 === 0) ? 'west' : 'east'),
-      );
+  for (let k = 0, due = t.nextDue; due <= until; k++, due += t.interval) {
+    if (!inServiceHours(due)) continue;
+    const heading = west === (k % 2 === 0) ? 'west' : 'east';
+    const run = plannedRun(s, service, due, heading);
+    if (pending(s, t, due, k) || unannounced(s, run)) runs.push(run);
+  }
   return runs;
 }
 
@@ -111,8 +125,12 @@ function crossingRuns(s: GameState, until: number) {
   const p = s.counterPassenger;
   if (!p?.enabled) return [];
   const runs: PlannedTrain[] = [];
-  for (let due = p.nextDue; due <= until; due = nextCrossingDue(due)) {
-    if (due <= s.time) continue;
+  for (
+    let k = 0, due = p.nextDue;
+    due <= until;
+    k++, due = nextCrossingDue(due)
+  ) {
+    if (!pending(s, p, due, k)) continue;
     const run = plannedRun(s, 'passenger', due, 'east');
     runs.push({ ...run, number: counterTrainNumber(due) });
   }
