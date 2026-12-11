@@ -187,13 +187,15 @@ function TransferStationItem() {
   return (
     <li>
       Automatisch wählt sie ein freies geeignetes Bahnhofsgleis; manuell folgt
-      sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem Abstellen umfährt
-      sie ihren Pw über zwei freie Bahnhofsgleise. Wird das vorgesehene
-      Umfahrgleis belegt, nimmt sie automatisch ein anderes passendes Gleis;
-      manuell folgt sie deiner Rangierfahrstraße auf ein geeignetes Gleis.
-      Rangierfahrten der Automatik weichen bei belegtem Weg ebenso auf einen
-      anderen freien Weg zum selben Ziel aus. Hinter Ra 10 ist eine
-      Rangierfreigabe nötig. Danach zieht sie den Pw nach Lindenau.
+      sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem Abstellen des Pw
+      zieht die Lok ins westliche Ausziehgleis, fährt über ein freies Gleis ins
+      östliche Ausziehgleis und kuppelt den Pw von der anderen Seite. Den Weg
+      dorthin wählt die Automatik selbst; ist keiner frei, wartet die Lok. Im
+      manuellen Stellwerk folgt sie deinen Rangierfahrstraßen, auch über ein
+      anderes Gleis, und wartet am Ende jeder Fahrstraße auf die nächste. Das
+      gilt für alle Rangierfahrten: Das Ziel bleibt, nur der Weg ändert sich.
+      Hinter Ra 10 ist eine Rangierfreigabe nötig. Danach zieht sie den Pw nach
+      Lindenau.
     </li>
   );
 }

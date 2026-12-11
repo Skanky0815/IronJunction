@@ -3,7 +3,7 @@ import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
 import { flankNeeds } from './flank-protection';
-import { chooseRoute, pointsOf } from './route-choice';
+import { admissibleRoute, chooseRoute, pointsOf } from './route-choice';
 
 export const handSwitchError = (id: string) =>
   `${id}: Handweiche vor Ort passend stellen.`;
@@ -72,6 +72,25 @@ export function preparePoints(
   }
   for (const [id, branch] of points)
     s.network.switches.find((sw) => sw.id === id)!.active = branch;
+}
+export function shuntRoute(
+  s: GameState,
+  c: Consist,
+  goal: { edgeId: string; distance: number },
+) {
+  const reservations = s.reservations;
+  s.reservations = reservations.filter((r) => r.consistId !== c.id);
+  try {
+    return admissibleRoute(
+      s,
+      { ...c, movementMode: 'shunt' },
+      goal,
+      (id) => switchLockReason(s, id),
+      pointAt,
+    );
+  } finally {
+    s.reservations = reservations;
+  }
 }
 export function routeOperator(s: GameState, c: Consist) {
   return (

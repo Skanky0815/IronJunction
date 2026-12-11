@@ -1,0 +1,36 @@
+import type { GameState } from '../../src/shared/types';
+import { applyCommand } from '../../src/simulation/engine';
+import { detectRoute } from '../../src/simulation/detected-routes';
+
+function flips(ids: string[]) {
+  const combos: string[][] = [[]];
+  for (let a = 0; a < ids.length; a++) {
+    combos.push([ids[a]]);
+    for (let b = a + 1; b < ids.length; b++) {
+      combos.push([ids[a], ids[b]]);
+      for (let d = b + 1; d < ids.length; d++)
+        combos.push([ids[a], ids[b], ids[d]]);
+    }
+  }
+  return combos;
+}
+
+export function releaseUsed(s: GameState) {
+  for (const p of s.preparedRoutes.filter((p) => p.usedBy))
+    applyCommand(s, { type: 'releasePreparedRoute', routeId: p.id });
+}
+
+export function setRoute(s: GameState, signalId: string, edgeId?: string) {
+  releaseUsed(s);
+  for (const combo of flips(s.network.switches.map((sw) => sw.id))) {
+    const t = structuredClone(s);
+    for (const id of combo) applyCommand(t, { type: 'switch', switchId: id });
+    const found = detectRoute(t, signalId);
+    if (!found || (edgeId && found.edgeId !== edgeId)) continue;
+    for (const id of combo) applyCommand(s, { type: 'switch', switchId: id });
+    applyCommand(s, { type: 'lockDetectedRoute', signalId });
+    applyCommand(s, { type: 'signal', signalId, enabled: true });
+    return true;
+  }
+  return false;
+}

@@ -4,8 +4,9 @@ import { cachedMoves } from './station-moves';
 import { movesAlong, portalStart, type Move, type Leg } from './station-routes';
 import { exitGoal } from './portals';
 import { stationOf, stationHalt } from './station-arrival';
-import { pwTurnStop, pwHeadSignal, type PwRoute } from './freight-pw-route';
-import { clearBeyondSignal, homeStop } from './station-stops';
+import { pwTurnStop, type PwRoute } from './freight-pw-route';
+import { pullOutStop } from './pull-out-goals';
+import { homeStop } from './station-stops';
 
 type Context = Pick<FreightTraffic, 'stationId' | 'stop' | 'pwTurnTracks'>;
 
@@ -25,15 +26,15 @@ function context(network: Network, f?: Context) {
   };
 }
 
-function head(network: Network, f: PwRoute, end: 'west' | 'east', length = 20) {
-  return clearBeyondSignal(network, pwHeadSignal(network, f, end), length);
+function head(network: Network, end: 'west' | 'east', length = 20) {
+  return pullOutStop(network, end, length);
 }
 
 function pwLegs(network: Network, f: PwRoute): Leg[] {
   return [
-    { stop: head(network, f, 'west'), stand: true },
+    { stop: head(network, 'west'), stand: true },
     { stop: pwTurnStop(network, f, 'bypass'), stand: true },
-    { stop: head(network, f, 'east'), stand: true },
+    { stop: head(network, 'east'), stand: true },
     { stop: pwTurnStop(network, f, 'holding', 'west'), stand: true },
   ];
 }
@@ -54,7 +55,7 @@ export function freightInboundMoves(network: Network, selected?: Context) {
     const legs: Leg[] = [
       { stop: homeStop(network, entry), stand: true },
       { stop: f.stop, stand: true },
-      { stop: head(network, f, 'west', 40), stand: true },
+      { stop: head(network, 'west', 40), stand: true },
       { stop: pwTurnStop(network, f, 'holding'), stand: true },
       ...pwLegs(network, f),
       { stop: exitGoal(network, exit), stand: false },
@@ -82,7 +83,7 @@ export function freightCollectMoves(
       const legs: Leg[] = [
         { stop: pwTurnStop(network, f, 'holding'), stand: true },
         ...pwLegs(network, f),
-        { stop: head(network, f, 'east', 40), stand: true },
+        { stop: head(network, 'east', 40), stand: true },
         { stop: stationHalt(network, track, -1), stand: true },
         { stop: exitGoal(network, exit), stand: false },
       ];

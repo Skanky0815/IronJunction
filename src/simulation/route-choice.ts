@@ -72,15 +72,35 @@ function admissible(
   );
 }
 
-export function chooseRoute(
+type Goal = { edgeId: string; distance: number };
+
+function optionsFor(s: GameState, c: Consist, goal: Goal) {
+  const front = locate(s.network, c.path, c.head);
+  return routeOptions(s.network, front, goal.edgeId, goal.distance);
+}
+
+export function admissibleRoute(
   s: GameState,
   c: Consist,
-  goal: { edgeId: string; distance: number },
+  goal: Goal,
   lockReason: (id: string) => string | null,
   pointAt: PointAt,
 ) {
-  const front = locate(s.network, c.path, c.head);
-  const options = routeOptions(s.network, front, goal.edgeId, goal.distance);
+  return (
+    optionsFor(s, c, goal).find((r) =>
+      admissible(s, c, r, lockReason, pointAt),
+    ) ?? null
+  );
+}
+
+export function chooseRoute(
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  lockReason: (id: string) => string | null,
+  pointAt: PointAt,
+) {
+  const options = optionsFor(s, c, goal);
   if (c.movementMode === 'train') return options[0] ?? null;
   return (
     options.find((r) => admissible(s, c, r, lockReason, pointAt)) ??

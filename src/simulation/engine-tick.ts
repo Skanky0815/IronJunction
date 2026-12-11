@@ -15,7 +15,7 @@ import { finishCraneJourney } from './crane-service-journey';
 import { refillService } from './service-refill';
 import { tickLineBlocks } from './line-blocks';
 import { inboundEntryOpen } from './line-arrival';
-import { tickJourneys } from './journeys';
+import { atSetRouteEnd, tickJourneys } from './journeys';
 import { tickReversals } from './journey-reversal';
 import { tickPassenger } from './passenger';
 import { tickThrough } from './through';
@@ -124,7 +124,8 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
     };
   c.status = arrivalStatus(c);
   reportArrival(s, c, continuous);
-  if (continuous && c.stopReason !== 'signal') finishCraneJourney(s, c);
+  if (continuous && c.stopReason !== 'signal' && !atSetRouteEnd(s, c))
+    finishCraneJourney(s, c);
 }
 function reportArrival(s: GameState, c: Consist, continuous: boolean) {
   const message = arrivalMessage(c, continuous);

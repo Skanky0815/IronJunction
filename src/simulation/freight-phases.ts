@@ -1,6 +1,7 @@
 import { freightBrakeReason, freightBrakeRule } from './freight-brakes';
 import { stationArrival, stationOf, stationApproach } from './station-arrival';
-import { preparePwTurn, pwHeadSignal } from './freight-pw-route';
+import { preparePwTurn } from './freight-pw-route';
+import { pullOutStop } from './pull-out-goals';
 import { parkFreightPw, turnFreightPw, PW_TURN_PHASES } from './freight-pw';
 import { freightBaggage } from './freight-fleet';
 import { hasFreightCollection } from './freight-ready';
@@ -11,7 +12,6 @@ import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { COUPLER_GAP, consistLength, locate, occupancy } from './track';
 import { atExit, exitGoal } from './portals';
-import * as stops from './station-stops';
 import { serviceEntry } from './service-portals';
 import { homeSignalOf } from './line-blocks';
 import { reportSignalHalt } from './signal-report';
@@ -36,7 +36,7 @@ export const freightLabels = {
   returnEast: 'Lok stellt den Pw zum Umfahren ab',
   pwArriving: 'Übergabelok mit Pw fährt zum Umsetzen ein',
   pwClearingWest: 'Lok räumt den Westkopf zum Umfahren des Pw',
-  pwBypass: 'Lok umfährt den Pw über das freie Nachbargleis',
+  pwBypass: 'Lok fährt auf freiem Weg zum anderen Pw-Ende',
   pwClearingEast: 'Lok räumt den Ostkopf',
   pwCoupling: 'Lok kuppelt den Pw von der Ostseite an',
   pwLeaving: 'Lok zieht den Pw nach Lindenau',
@@ -167,11 +167,7 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   freightPhase(s, 'clearingWest');
 }
 function westClearStop(s: GameState, c: Consist) {
-  return stops.clearBeyondSignal(
-    s.network,
-    pwHeadSignal(s.network, s.freight!, 'west'),
-    consistLength(s, c),
-  );
+  return pullOutStop(s.network, 'west', consistLength(s, c));
 }
 function atStop(p: Front, edgeId: string, distance: number) {
   return p.edgeId === edgeId && Math.abs(p.distance - distance) < 0.1;
@@ -180,7 +176,7 @@ function clearWestHead(s: GameState, c: Consist, p: Front) {
   if (!preparePwTurn(s, c))
     return freightWaiting(
       s,
-      'Zwei freie Bahnhofsgleise zum Umfahren des Pw benötigt.',
+      'Kein freies Bahnhofsgleis zum Abstellen des Pw mit Umfahrmöglichkeit.',
     );
   const stop = westClearStop(s, c);
   if (atStop(p, stop.edgeId, stop.distance)) {

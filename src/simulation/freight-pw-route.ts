@@ -64,16 +64,23 @@ function turnCandidate(s: GameState, c: Consist, edgeId: string) {
     : [];
 }
 
-function turnCandidates(s: GameState, c: Consist, preferred?: string) {
+function turnCandidates(
+  s: GameState,
+  c: Consist,
+  preferred?: string,
+  free = true,
+) {
   const station = stationOf(s.network, s.freight!.stationId);
   return station.trackIds
-    .filter((edge) =>
-      stationTrackFree(
-        s,
-        c,
-        edge,
-        s.interlockingMode === 'manual' && edge === preferred,
-      ),
+    .filter(
+      (edge) =>
+        !free ||
+        stationTrackFree(
+          s,
+          c,
+          edge,
+          s.interlockingMode === 'manual' && edge === preferred,
+        ),
     )
     .flatMap((edgeId) => turnCandidate(s, c, edgeId))
     .sort(
@@ -87,9 +94,13 @@ export function preparePwTurn(s: GameState, c: Consist, preferred?: string) {
   if (f.pwTurnTracks && (!preferred || f.pwTurnTracks.holding === preferred))
     return true;
   const tracks = turnCandidates(s, c, preferred);
+  const ways = turnCandidates(s, c, preferred, false);
   for (const holding of tracks)
-    for (const bypass of tracks) {
-      if (holding === bypass || (preferred && holding.edgeId !== preferred))
+    for (const bypass of ways) {
+      if (
+        holding.edgeId === bypass.edgeId ||
+        (preferred && holding.edgeId !== preferred)
+      )
         continue;
       const proposed = {
         ...f,
@@ -176,13 +187,4 @@ export function followSetBypass(s: GameState, c: Consist, edgeId: string) {
   }
   f.pwTurnTracks = proposed.pwTurnTracks;
   return true;
-}
-
-export function rechooseBypass(s: GameState, c: Consist) {
-  const f = s.freight!;
-  const turn = f.pwTurnTracks;
-  if (!turn || stationTrackFree(s, c, turn.bypass)) return false;
-  return turnCandidates(s, c).some(
-    (t) => t.edgeId !== turn.holding && followSetBypass(s, c, t.edgeId),
-  );
 }

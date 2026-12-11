@@ -1,3 +1,4 @@
+import { recordBypass } from './freight-pw';
 import { FREIGHT_BAGGAGE } from './freight-fleet';
 import { freightBaggage } from './freight-fleet';
 import { stationArrival, stationOf } from './station-arrival';
@@ -171,6 +172,7 @@ export function tickFreight(s: GameState, dt: number) {
   const reservation = s.reservations.find((r) => r.consistId === c.id);
   if (f.phase === 'atSignal' && f.stop && reservation?.phase === 'active')
     freightPhase(s, 'arriving');
+  if (f.phase === 'pwBypass') recordBypass(s, c);
   if (!releaseTraffic(s, c)) return;
   advanceFreight(s, f, c);
 }

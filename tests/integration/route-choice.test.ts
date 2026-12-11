@@ -81,7 +81,8 @@ describe('Fahrwegwahl nach Ziel im Automatikbetrieb', () => {
     const loco = s.consists.find((c) => c.id === s.freight!.consistId)!;
     runTo(
       s,
-      (s) => s.freight!.waitReason.includes('Kein freies Umfahrgleis'),
+      (s) =>
+        s.freight!.waitReason.includes('Kein freier Weg zum anderen Pw-Ende'),
       20 * 300,
     );
     const before = locate(s.network, loco.path, loco.head);

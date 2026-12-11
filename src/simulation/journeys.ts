@@ -237,15 +237,56 @@ function moveJourney(
     c.stopReason = 'signal';
   }
 }
-function driveStandingJourney(s: GameState, c: Consist, goal: Goal) {
+export function atSetRouteEnd(s: GameState, c: Consist) {
+  const goal = c.journey;
+  if (!goal || s.interlockingMode !== 'manual') return false;
+  if (c.stopReason !== 'destination') return false;
+  const front = locate(s.network, c.path, c.head);
+  const near = (edgeId: string, distance: number) =>
+    edgeId === front.edgeId && Math.abs(distance - front.distance) < 0.05;
+  return (
+    !near(goal.edgeId, goal.distance) &&
+    s.preparedRoutes.some(
+      (p) => p.usedBy === c.id && near(p.edgeId, p.distance),
+    )
+  );
+}
+function setRouteToward(s: GameState, c: Consist, goal: Goal) {
+  const front = locate(s.network, c.path, c.head);
+  if (routeTo(s.network, front, goal.edgeId, goal.distance)) return null;
+  const set = s.preparedRoutes.find(
+    (p) =>
+      (!p.usedBy || p.usedBy === c.id) &&
+      p.path[0]?.edgeId === front.edgeId &&
+      p.path[0].direction === front.direction &&
+      !!routeTo(s.network, front, p.edgeId, p.distance) &&
+      !!routeTo(
+        s.network,
+        {
+          edgeId: p.edgeId,
+          distance: p.distance,
+          direction: p.path.at(-1)!.direction,
+        },
+        goal.edgeId,
+        goal.distance,
+        true,
+      ),
+  );
+  return set ? { edgeId: set.edgeId, distance: set.distance } : null;
+}
+function driveStandingJourney(s: GameState, c: Consist, journey: Goal) {
+  const via =
+    s.interlockingMode === 'manual' ? setRouteToward(s, c, journey) : null;
+  const goal = via ?? journey;
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   const blocked = signalAhead(s, c, goal, !!direct);
   if (blocked && blocked.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
-    return waitBeforeSignal(s, c, goal, blocked.signalId, !direct);
+    return waitBeforeSignal(s, c, journey, blocked.signalId, !direct);
   if (!direct && s.interlockingMode === 'manual' && !blocked)
-    return waitForPoints(s, c, goal);
-  if (direct && direct.distance < 0.05) return finishJourney(s, c);
+    return waitForPoints(s, c, journey);
+  if (direct && direct.distance < 0.05)
+    return via ? undefined : finishJourney(s, c);
   moveJourney(s, c, goal, blocked);
 }
 export function driveJourney(s: GameState, c: Consist) {
