@@ -31,7 +31,9 @@ export function pwgViolation(vehicles: Vehicle[]): FormationViolation[] {
   const firstWagon = vehicles.findIndex((v) => v.kind !== 'locomotive');
   if (
     firstWagon > 0 &&
-    ['pwg', 'pw'].includes(wagonClass(vehicles[firstWagon].model)?.key ?? '')
+    ['pwg', 'pw', 'pw3'].includes(
+      wagonClass(vehicles[firstWagon].model)?.key ?? '',
+    )
   )
     return [];
   return [

@@ -24,6 +24,7 @@ const CARS: Car[] = [
   { key: 'abc4', cargo: 'Reisende', load: 3 },
   { key: 'pfw', cargo: 'Pferde', load: 5, facing: 1 },
   { key: 'pfw', cargo: 'Pferde', load: 5, facing: -1 },
+  { key: 'g', cargo: 'Munition', load: 6, brakeCab: true },
   { key: 'smlru', cargo: 'Geschütz', load: 3, brakeCab: true },
   { key: 'smlru', cargo: 'Geschütz verdeckt', load: 3 },
   { key: 'smlru', cargo: 'Geschütz', load: 3, facing: -1 },
@@ -63,7 +64,7 @@ function build() {
       vehicles.map((v) => v.id),
       'bogen',
       Math.round(length + 140),
-      'Militärsonderzug · G 8.1, Pw3, C3, C3, ABC4, 2 Gnfwl, 5 Sml',
+      'Militärsonderzug · G 8.1, Pw3, C3, C3, ABC4, 2 Gnfwl, G, 5 Sml',
     ),
   ]);
 }

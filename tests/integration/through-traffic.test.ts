@@ -195,7 +195,9 @@ function assertPackWagon(s: GameState, service: 'goods' | 'special' = 'goods') {
   const c = consist(s, service),
     [locoId, wagonId] = c.vehicleIds;
   expect(s.vehicles[locoId].model).toBe('Preußische G 8.1');
-  expect(wagonClass(s.vehicles[wagonId].model)?.key).toBe('pwg');
+  expect(wagonClass(s.vehicles[wagonId].model)?.key).toBe(
+    service === 'special' ? 'pw3' : 'pwg',
+  );
   expect(s.vehicles[wagonId].facing).toBe(-1);
   const poses = vehiclePoses(s),
     loco = poses.find((p) => p.id === locoId)!,

@@ -91,7 +91,8 @@ function invalidTrain(
 ) {
   return (
     !c ||
-    (!PASSENGER_SERVICES.includes(service) && invalidPackWagon(s, c)) ||
+    (!PASSENGER_SERVICES.includes(service) &&
+      invalidPackWagon(s, c, service)) ||
     (service !== 'express' && HALT_PHASES.includes(t.phase)) ||
     t.consistId !== THROUGH_CONSISTS[service] ||
     !locomotiveAllowed(
@@ -156,9 +157,8 @@ export function validateThrough(s: GameState) {
   }
 }
 
-function invalidPackWagon(s: GameState, c: Consist) {
-  const wagon = s.vehicles[c.vehicleIds[1]];
-  return (
-    !wagon || wagonClass(wagon.model)?.key !== 'pwg' || wagon.facing !== -1
-  );
+function invalidPackWagon(s: GameState, c: Consist, service: ThroughServiceId) {
+  const wagon = s.vehicles[c.vehicleIds[1]],
+    pack = service === 'special' ? 'pw3' : 'pwg';
+  return !wagon || wagonClass(wagon.model)?.key !== pack || wagon.facing !== -1;
 }
