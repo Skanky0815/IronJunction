@@ -15,6 +15,13 @@ function lightEngine() {
   return state;
 }
 
+function openOwnTransfer(neighbour: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Betriebe' }));
+  fireEvent.click(screen.getByRole('tab', { name: neighbour }));
+  const tile = document.querySelector('.freight-request') as HTMLElement;
+  fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
+}
+
 describe('Übergabe über die gewählte Lok', () => {
   it('bietet die Vorbereitung nur am stehenden Rangierverband auf Übergabegleisen an', () => {
     renderShell();
@@ -163,10 +170,7 @@ describe('Reguläre Übergabewagen in Lindenau', () => {
     )
       tick(state);
     const game = renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /^Übergabe .* öffnen$/ }),
-    );
+    openOwnTransfer('Lindenau');
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
     const boxes = within(dialog).getAllByRole('checkbox');
     expect(boxes.length).toBeGreaterThan(0);
@@ -213,10 +217,7 @@ describe('Kohle in Lindenau kaufen', () => {
       pickup: true,
     });
     const game = renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /^Übergabe .* öffnen$/ }),
-    );
+    openOwnTransfer('Lindenau');
     const panel = screen.getByRole('region', { name: 'Kohle kaufen' });
     const number = state.vehicles['kauf-1'].number;
     const input = within(panel).getByLabelText(`Kohle für ${number} in t`);
