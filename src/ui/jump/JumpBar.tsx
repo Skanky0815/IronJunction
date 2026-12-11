@@ -23,13 +23,15 @@ function JumpButton({ ctx, index }: { ctx: AppCtx; index: number }) {
 export function JumpBar({ ctx }: { ctx: AppCtx }) {
   useBindings();
   const { network } = ctx.state;
+  const shown = JUMP_TARGETS.flatMap((t, i) =>
+    jumpView(network, t.id) ? [i] : [],
+  );
+  if (!shown.length) return null;
   return (
     <nav className="jump-bar" aria-label="Sprungziele">
-      {JUMP_TARGETS.map((t, i) =>
-        jumpView(network, t.id) ? (
-          <JumpButton key={t.id} ctx={ctx} index={i} />
-        ) : null,
-      )}
+      {shown.map((i) => (
+        <JumpButton key={JUMP_TARGETS[i].id} ctx={ctx} index={i} />
+      ))}
     </nav>
   );
 }

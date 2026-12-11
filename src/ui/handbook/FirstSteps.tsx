@@ -31,9 +31,9 @@ function StartList() {
       </li>
       <HeaderTour />
       <li>
-        Das <b>Menü</b> (Zahnrad rechts oben oder Esc) speichert und lädt den
-        Spielstand, öffnet dieses Handbuch und führt zu den Optionen mit Ansicht
-        und Tastenbelegung.
+        Das <b>Menü</b> (Zahnrad rechts oben) speichert und lädt den Spielstand,
+        öffnet dieses Handbuch und führt zu den Optionen mit Ansicht und
+        Tastenbelegung.
       </li>
     </ol>
   );

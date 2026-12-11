@@ -115,9 +115,9 @@ export function SaveSection() {
           eine Stufe weiter. Ein neues Spiel startet pausiert. Solange pausiert
           ist, zeigt ein Hinweis auf der Karte, wie es weitergeht. Wechselst du
           den Tab, hält das Spiel ebenfalls an und läuft erst nach ▶ weiter. Das
-          Menü (Zahnrad oben rechts oder Esc) hält das Spiel an; „Fortsetzen“
-          lässt es weiterlaufen, wenn es vorher lief. Alle Abläufe rechnen in
-          Betriebszeit, in der Pause steht alles still.
+          Menü (Zahnrad oben rechts) hält das Spiel an; Esc oder „Fortsetzen“
+          schließen es, und das Spiel läuft weiter, wenn es vorher lief. Alle
+          Abläufe rechnen in Betriebszeit, in der Pause steht alles still.
         </li>
         <li>
           Im <b>Menü</b> beginnst du ein neues Spiel, speicherst und lädst den

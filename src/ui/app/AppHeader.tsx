@@ -163,7 +163,7 @@ function TopActions({ ctx }: { ctx: AppCtx }) {
       <HandbookButton ctx={ctx} />
       <button
         className="icon-button"
-        title="Menü (Esc)"
+        title="Menü"
         aria-label="Menü"
         aria-haspopup="dialog"
         onClick={() => openPauseMenu(ctx)}

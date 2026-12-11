@@ -1,11 +1,7 @@
 import type { Network, Point } from '../../shared/types';
 import { sample } from '../../simulation/geometry';
 import { industryFocusPoint } from '../../rendering/industry-focus';
-import { interlockingFocusPoint as buildingFocus } from '../../rendering/interlocking-building-placement';
-import {
-  blockPostBounds,
-  interlockingFocusPoint as blockPostFocus,
-} from '../../rendering/block-post-placement';
+import { interlockingBuildingPlacement } from '../../rendering/interlocking-building-placement';
 import type { IndustryId } from '../../shared/types';
 
 export type JumpTarget = { id: string; label: string; key?: string };
@@ -46,7 +42,8 @@ function stationPoint(network: Network): Point | null {
 function boxPoint(network: Network, id: string): Point | null {
   const box = network.interlockings.find((b) => b.id === id);
   if (!box) return null;
-  return blockPostBounds(box) ? blockPostFocus(box) : buildingFocus(box);
+  const placed = interlockingBuildingPlacement(box);
+  return placed ? { x: placed.x, y: placed.y } : box.point;
 }
 
 export function jumpView(network: Network, id: string) {

@@ -81,7 +81,7 @@ test('coupling, reversing and splitting keep following the locomotive', async ({
   await expect(map).toHaveAttribute('data-follow', '');
 });
 
-test('deselecting or choosing an interlocking ends following, N does not restart it', async ({
+test('deselecting keeps following, choosing an interlocking ends it', async ({
   page,
 }) => {
   await openTestLevel(page, testgleis.id);
@@ -91,11 +91,9 @@ test('deselecting or choosing an interlocking ends following, N does not restart
   const box = (await map.boundingBox())!;
   await page.mouse.click(box.x + 150, box.y + 380);
   await expect(page.locator('.vehicle-details')).toBeHidden();
-  await expect(map).toHaveAttribute('data-follow', '');
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await page.keyboard.press('n');
   await expect(page.locator('.vehicle-details')).toBeVisible();
-  await expect(map).toHaveAttribute('data-follow', '');
-  await page.getByTestId('follow-toggle').click();
   await expect(map).toHaveAttribute('data-follow', /^lok-/);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page

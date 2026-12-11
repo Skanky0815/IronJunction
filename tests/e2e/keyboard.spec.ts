@@ -43,6 +43,9 @@ test('keyboard moves the camera, pauses and changes the speed', async ({
   await page.keyboard.press(' ');
   await expect(resume).toBeVisible();
   await page.keyboard.press('+');
+  await expect(
+    page.getByRole('button', { name: '2×', exact: true }),
+  ).toHaveClass(/active/);
   await page.keyboard.press('+');
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),

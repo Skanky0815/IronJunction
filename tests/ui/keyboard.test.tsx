@@ -161,10 +161,12 @@ describe('Tastatur', () => {
     expect(modeButton('Zugfahrt').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('öffnet das Pausenmenü mit Escape und schließt es wieder', () => {
+  it('öffnet mit Escape kein Menü, schließt ein offenes Pausenmenü aber', () => {
     const game = renderKeys();
+    act(() => game.latest.ctx!.ui.select(null));
     press('Escape');
-    expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Pausenmenü' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
     expect(game.latest.state.paused).toBe(true);
     press('t');
     expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();

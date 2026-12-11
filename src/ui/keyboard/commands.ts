@@ -1,6 +1,6 @@
 import { chooseVehicle, type AppCtx } from '../app/derive';
 import { TAP_DISTANCE } from './held-pan';
-import { openPauseMenu, resumeGame } from '../menu/menu-actions';
+import { resumeGame } from '../menu/menu-actions';
 
 export const pan = (x: number, y: number) => (ctx: AppCtx) => {
   ctx.controls.current?.pan(x * TAP_DISTANCE, y * TAP_DISTANCE);
@@ -80,9 +80,7 @@ export function escape(ctx: AppCtx) {
     ctx.ui.nav.setMode('select');
     return true;
   }
-  if (trigger('close')) return true;
-  openPauseMenu(ctx);
-  return true;
+  return trigger('close');
 }
 
 export function reverse(ctx: AppCtx) {

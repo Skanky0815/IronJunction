@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
+import { buildTestLevel } from '../../src/test-levels/levels';
 import {
   JUMP_TARGETS,
   jumpView,
@@ -43,5 +44,12 @@ describe('Sprungziele', () => {
     document.body.append(dialog);
     expect(modalOpen()).toBe(true);
     expect(JUMP_ACTIONS[0].run({} as never)).toBe(false);
+  });
+
+  it('lässt in Testebenen fehlende Ziele weg, statt abzustürzen', () => {
+    const { network } = buildTestLevel('e2e-testgleis');
+    for (const t of JUMP_TARGETS)
+      expect(() => jumpView(network, t.id)).not.toThrow();
+    expect(jumpView(network, 'Fw')).toBeNull();
   });
 });

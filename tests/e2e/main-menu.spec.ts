@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ready } from './helpers';
+import { ready, steadyCamera } from './helpers';
 
 const map = (page: Page) => page.getByTestId('world-map');
 
@@ -29,11 +29,31 @@ test('cold start, new game, save and reload keep the camera without a second wel
   await expect(page.getByRole('dialog', { name: 'Handbuch' })).toHaveCount(0);
   await welcome.getByRole('button', { name: 'Dienst antreten' }).click();
   await page.keyboard.press('2');
-  await page.keyboard.press('e');
-  await page.keyboard.press('PageDown');
-  await page.waitForTimeout(600);
+  const angles = () =>
+    Promise.all(
+      ['rotation', 'elevation'].map((n) =>
+        map(page).getAttribute(`data-camera-${n}`),
+      ),
+    );
+  const [rotation, elevation] = await angles();
+  await page
+    .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
+    .click();
+  await expect.poll(async () => (await angles())[0]).not.toBe(rotation);
+  await page
+    .getByRole('button', { name: 'Ansicht flacher', exact: true })
+    .click();
+  await expect.poll(async () => (await angles())[1]).not.toBe(elevation);
+  await steadyCamera(page);
+  await expect
+    .poll(async () => {
+      const first = await camera(page);
+      await page.waitForTimeout(400);
+      return first === (await camera(page));
+    })
+    .toBe(true);
   const before = await camera(page);
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
   const pause = page.getByRole('dialog', { name: 'Pausenmenü' });
   await pause.getByRole('button', { name: 'Speichern' }).click();
   await expect(pause.locator('.menu-note')).toContainText('gespeichert');
