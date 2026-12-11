@@ -5,7 +5,6 @@ import {
   CalendarClock,
   Library,
   Settings2,
-  TrainFront,
   Truck,
   Factory,
   Wallet,
@@ -17,27 +16,6 @@ import { SceneName } from './SceneName';
 import { useShortcut } from '../keyboard/useShortcut';
 import { mark } from '../ledger/format';
 import { mainInterlocking } from '../../simulation/interlocking-order';
-
-function Brand({ ctx }: { ctx: AppCtx }) {
-  return (
-    <a
-      className="brand"
-      href="#"
-      aria-label="Rail and Freight Startansicht"
-      onClick={(e) => {
-        e.preventDefault();
-        ctx.controls.current?.fit();
-      }}
-    >
-      <span className="brand-mark">
-        <TrainFront size={25} strokeWidth={1.6} />
-      </span>
-      <span>
-        RAIL <i>&</i> FREIGHT<small>RAILWAY OPERATIONS SIMULATOR</small>
-      </span>
-    </a>
-  );
-}
 
 type NavItem = 'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe';
 
@@ -190,7 +168,6 @@ function HandbookButton({ ctx }: { ctx: AppCtx }) {
 export function AppHeader({ ctx }: { ctx: AppCtx }) {
   return (
     <header className="topbar">
-      <Brand ctx={ctx} />
       <SceneName />
       <MainNav ctx={ctx} />
       <HeaderOperations ctx={ctx} />

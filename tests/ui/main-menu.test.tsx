@@ -32,6 +32,9 @@ describe('Hauptmenü', () => {
   it('startet im Menü und begrüßt beim neuen Spiel mit Albrecht statt dem Handbuch', () => {
     const { game } = coldStart();
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Rail & Freight' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull();
     click('Neues Spiel');
     expect(screen.getByRole('status', { name: 'Ladebildschirm' })).toBeTruthy();
@@ -43,6 +46,10 @@ describe('Hauptmenü', () => {
     expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
     click('Dienst antreten');
     expect(screen.queryByRole('dialog', { name: 'Begrüßung' })).toBeNull();
+    expect(document.querySelector('.topbar')?.textContent).not.toMatch(
+      /RAIL|FREIGHT/,
+    );
+    expect(screen.getByRole('button', { name: 'Menü' })).toBeTruthy();
   });
 
   it('öffnet das Handbuch aus dem Menü und kehrt danach ins Menü zurück', () => {
@@ -97,6 +104,9 @@ describe('Hauptmenü', () => {
     await waitFor(() => expect(setPose).toHaveBeenCalledWith(POSE));
     expect(screen.queryByRole('dialog', { name: 'Pausenmenü' })).toBeNull();
     expect(screen.queryByRole('dialog', { name: 'Begrüßung' })).toBeNull();
+    expect(document.querySelector('.topbar')?.textContent).not.toMatch(
+      /RAIL|FREIGHT/,
+    );
   });
 
   it('warnt vor ungespeicherten Änderungen und bleibt bei Ladefehlern im Menü', async () => {
