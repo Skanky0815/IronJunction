@@ -17,6 +17,20 @@ function OrderItem() {
   );
 }
 
+function LineOverviewItem() {
+  return (
+    <li>
+      <b>Strecke</b> zeigt die Strecken nach Westhafen und Lindenau mit ihren
+      Blockabschnitten. Gefüllte Zugschilder fahren, helle mit Haltstrich warten
+      am Signal; angebotene Züge stehen noch beim Nachbarn. Überfahren, Antippen
+      oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
+      Zustellungen an deine Betriebe sind hervorgehoben. Ein Klick auf einen
+      Nachbarbahnhof zeigt darunter Gleise, Lager, Transporte und die Kachel
+      „Übergabe“.
+    </li>
+  );
+}
+
 export function TimetableSection() {
   return (
     <Section title="Fahrplan und Zugmeldebuch">
@@ -37,6 +51,7 @@ export function TimetableSection() {
           gestempelt oder ganz vergessen kostet Strafe, siehe Kassenbuch.
         </li>
         <OrderItem />
+        <LineOverviewItem />
       </ul>
     </Section>
   );
@@ -108,13 +123,12 @@ function OwnTransferReturn() {
     <p>
       Leere Wagen werden dort mit wartender Ware beladen, und der Nachbar stellt
       die regulären Übergabewagen für offene Transporte bereit, die sonst die
-      fremde Übergabe bringen würde. Unter <b>Betriebe</b> im Reiter des
-      Nachbarbahnhofs öffnest du in der Kachel „Übergabe“ den konkreten Zug,
-      wählst die Wagen für die Rückfahrt und meldest sie an; übrige eigene Wagen
-      bleiben stehen, nicht gewählte Übergabewagen gehen mit ihrer Ware an den
-      Nachbarn zurück. Kommt neuer Bedarf hinzu, solange die Lok dort steht,
-      holst du mit <b>Wagen für offene Transporte bereitstellen</b> weitere
-      Wagen.
+      fremde Übergabe bringen würde. Unter <b>Strecke</b> beim Nachbarbahnhof
+      öffnest du in der Kachel „Übergabe“ den konkreten Zug, wählst die Wagen
+      für die Rückfahrt und meldest sie an; übrige eigene Wagen bleiben stehen,
+      nicht gewählte Übergabewagen gehen mit ihrer Ware an den Nachbarn zurück.
+      Kommt neuer Bedarf hinzu, solange die Lok dort steht, holst du mit{' '}
+      <b>Wagen für offene Transporte bereitstellen</b> weitere Wagen.
     </p>
   );
 }
@@ -146,7 +160,7 @@ export function TransferSection() {
     <Section title="Übergabe aus Lindenau">
       <ol>
         <li>
-          Unter <b>Betriebe → Lindenau</b> in der Kachel „Übergabe“ anfordern;
+          Unter <b>Strecke → Lindenau</b> in der Kachel „Übergabe“ anfordern;
           Lindenau schickt jedes Mal eine G 8.1 oder eine G 3. Eine neue
           Übergabe gibt es erst, wenn die letzte zurück ist. Die Übergabelok
           bringt nur für offene Aufträge benötigte Wagen sowie gekaufte

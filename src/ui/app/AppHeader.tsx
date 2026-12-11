@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarClock,
   Library,
+  Route,
   Settings2,
   Truck,
   Factory,
@@ -17,13 +18,15 @@ import { useShortcut } from '../keyboard/useShortcut';
 import { mark } from '../ledger/format';
 import { mainInterlocking } from '../../simulation/interlocking-order';
 
-type NavItem = 'fahrplan' | 'auftraege' | 'kasse' | 'stellwerke' | 'betriebe';
+type NavItem =
+  'fahrplan' | 'auftraege' | 'strecke' | 'kasse' | 'stellwerke' | 'betriebe';
 
 const DIALOG_NAV = {
   timetable: 'fahrplan',
   orders: 'auftraege',
   cashbook: 'kasse',
   transfers: null,
+  line: 'strecke',
 } as const;
 
 function activeNav(ctx: AppCtx): NavItem | null {
@@ -43,22 +46,27 @@ function navClass(ctx: AppCtx, item: NavItem, primary = false) {
 const DIALOG_OF = {
   fahrplan: 'timetable',
   auftraege: 'orders',
+  strecke: 'line',
 } as const;
 
 function DialogButton({
   ctx,
   item,
+  name,
   children,
 }: {
   ctx: AppCtx;
-  item: 'fahrplan' | 'auftraege';
+  item: keyof typeof DIALOG_OF;
+  name?: string;
   children: ReactNode;
 }) {
   const dialog = DIALOG_OF[item];
   const open = ctx.ui.panels.serviceDialog === dialog;
   return (
     <button
-      className={navClass(ctx, item, true)}
+      className={navClass(ctx, item, item !== 'strecke')}
+      aria-label={name}
+      title={name}
       aria-current={open ? 'page' : undefined}
       aria-haspopup="dialog"
       onClick={() => {
@@ -128,6 +136,10 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
         </DialogButton>
       </span>
       <InterlockingTab ctx={ctx} />
+      <DialogButton ctx={ctx} item="strecke" name="Streckenübersicht">
+        <Route size={15} />
+        Strecke
+      </DialogButton>
       <IndustriesTab ctx={ctx} />
       <CashbookButton ctx={ctx} />
     </nav>

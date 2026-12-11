@@ -8,7 +8,7 @@ import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
 import { INDUSTRIES, industry } from '../../simulation/industries';
-import { FlowTitle, IndustryIcon, IndustryTitle } from './IndustryDialogParts';
+import { FlowTitle, IndustryTitle } from './IndustryDialogParts';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
 import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
 import { waitingForGang } from '../../simulation/parked-cargo';
@@ -186,16 +186,36 @@ function IndustryTabs({
   return (
     <Tabs
       label="Betriebe"
-      items={INDUSTRIES.map((i) => [i.id, i.name] as const)}
+      items={INDUSTRIES.filter((i) => !i.external).map(
+        (i) => [i.id, i.name] as const,
+      )}
       value={id}
       onChange={onChange}
-      icon={(tab) => <IndustryIcon id={tab} />}
     />
   );
 }
 
+export function IndustryBody(
+  props: Props & { dialect: Dialect; serviceTile?: ReactNode },
+) {
+  const { state, id, dialect } = props;
+  return (
+    <>
+      <div className="industry-head">
+        <IndustryGreeting state={state} id={id} dialect={dialect} />
+        <Kpis state={state} id={id} extra={props.serviceTile} />
+      </div>
+      <div className="section-title">TAGESABLAUF</div>
+      <DayTimeline state={state} id={id} />
+      <MaterialFlow state={state} id={id} />
+      <div className="section-title">TRANSPORTE</div>
+      <TransportTable state={state} id={id} />
+    </>
+  );
+}
+
 export function IndustryDialog(props: DialogProps) {
-  const { state, id, dialect, onClose, onChange } = props;
+  const { state, id, onClose, onChange } = props;
   return (
     <Dialog
       label="Betriebsübersicht"
@@ -206,15 +226,12 @@ export function IndustryDialog(props: DialogProps) {
       onClose={onClose}
       toolbar={<IndustryTabs id={id} onChange={onChange} />}
     >
-      <div className="industry-head">
-        <IndustryGreeting state={state} id={id} dialect={dialect} />
-        <Kpis state={state} id={id} extra={props.serviceTile} />
-      </div>
-      <div className="section-title">TAGESABLAUF</div>
-      <DayTimeline state={state} id={id} />
-      <MaterialFlow state={state} id={id} />
-      <div className="section-title">TRANSPORTE</div>
-      <TransportTable state={state} id={id} />
+      <IndustryBody
+        state={state}
+        id={id}
+        dialect={props.dialect}
+        serviceTile={props.serviceTile}
+      />
     </Dialog>
   );
 }

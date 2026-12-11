@@ -18,11 +18,14 @@ import {
 import type { TreeDetail } from '../../rendering/trees/tree-detail-option';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
+import { industry } from '../../simulation/industries';
 import type { IndustryId, Selection } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type ServiceDialog =
-  'timetable' | 'orders' | 'cashbook' | 'transfers' | null;
+  'timetable' | 'orders' | 'cashbook' | 'transfers' | 'line' | null;
+export type LinePick =
+  { kind: 'train'; id: string } | { kind: 'station'; id: IndustryId } | null;
 export type MapMode = 'select' | 'route' | 'pick';
 export type MapPicker = {
   pick: (p: MapPick) => void;
@@ -193,11 +196,20 @@ function useDialogs() {
   >(null);
   const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
     [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null),
+    [linePick, setLinePick] = useState<LinePick>(null),
     [dayEnd, setDayEnd] = useState(false),
     [emergency, setEmergency] = useState(false);
+  const openIndustry = (id: IndustryId | null) => {
+    if (!id || !industry(id).external) return setIndustryDialog(id);
+    setIndustryDialog(null);
+    setServiceDialog('line');
+    setLinePick({ kind: 'station', id });
+  };
   return {
     industryDialog,
-    setIndustryDialog,
+    setIndustryDialog: openIndustry,
+    linePick,
+    setLinePick,
     serviceDialog,
     setServiceDialog,
     dayEnd,

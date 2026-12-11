@@ -79,15 +79,8 @@ describe('Aufträge und Betriebe', () => {
     expect(dialog.querySelector('.flow-tip.shown')!.textContent).toMatch(
       /^Mindestbestand/,
     );
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Westhafen' }));
-    expect(
-      within(dialog).queryByRole('button', { name: /^Karte auf/ }),
-    ).toBeNull();
-    expect(dialog.querySelector('.freight-request')).toBeNull();
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Lindenau' }));
-    expect(
-      within(dialog).getByRole('button', { name: 'Übergabe anfordern' }),
-    ).toBeTruthy();
+    expect(within(dialog).queryByRole('tab', { name: 'Westhafen' })).toBeNull();
+    expect(within(dialog).queryByRole('tab', { name: 'Lindenau' })).toBeNull();
     nav('Betriebe');
     expect(
       screen.queryByRole('dialog', { name: 'Betriebsübersicht' }),

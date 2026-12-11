@@ -100,6 +100,12 @@ export function renderShell(initial?: GameState, selected?: string | null) {
   return renderWithGame((ctx) => <Shell ctx={ctx} />, initial, selected);
 }
 
+export function openNeighbour(name: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Streckenübersicht' }));
+  fireEvent.click(screen.getByRole('button', { name: `Bahnhof ${name}` }));
+  return screen.getByRole('region', { name: 'Details' });
+}
+
 export function openOptions() {
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Optionen' }));

@@ -50,7 +50,7 @@ function Pending(props: Props) {
       {pendingPurchases(props.state).length > 0 &&
         !props.state.freight?.enabled && (
           <p className="subtle">
-            Die Übergabe forderst du unter Betriebe → Lindenau an.
+            Die Übergabe forderst du unter Strecke → Lindenau an.
           </p>
         )}
     </section>

@@ -8,6 +8,7 @@ import { IndustryOverlay } from '../economy/IndustryOverlay';
 import { ServiceDialogs } from './ServiceDialogs';
 import { CashbookDialog } from '../ledger/CashbookDialog';
 import { TransfersDialog } from '../transfers/TransfersDialog';
+import { LineOverviewDialog } from '../line-overview/LineOverviewDialog';
 import { RadioLog } from '../radio/RadioLog';
 import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
@@ -56,6 +57,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <ServiceDialogs ctx={ctx} />
       <CashbookDialog ctx={ctx} />
       <TransfersDialog ctx={ctx} />
+      <LineOverviewDialog ctx={ctx} />
       <DayDialogs ctx={ctx} />
       {panels.industryDialog && (
         <IndustryOverlay ctx={ctx} id={panels.industryDialog} />

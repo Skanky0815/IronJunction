@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import type { GameState, LineTrain } from '../../src/shared/types';
+import { createWorld } from '../../src/simulation/world';
+import { applyCommand } from '../../src/simulation/engine';
+import { configurePassenger } from '../../src/simulation/passenger';
+import { configureThrough } from '../../src/simulation/through';
+import { virtualLength } from '../../src/simulation/virtual-line';
+import { renderShell } from './harness';
+
+function line(s: GameState, id: 'east' | 'west') {
+  return s.lineBlocks.find((l) => l.id === id)!;
+}
+
+function numbered(
+  s: GameState,
+  id: string,
+  train: { category: 'P' | 'Dg' | 'Üb'; number: number },
+) {
+  s.consists.find((c) => c.id === id)!.train = train;
+}
+
+function place(s: GameState, id: 'east' | 'west', t: LineTrain) {
+  line(s, id).direction = t.direction;
+  line(s, id).trains.push(t);
+}
+
+function sawDelivery(s: GameState) {
+  const incoming = s.freight!.incomingIds;
+  s.orders = s.orders.filter((o) => !incoming.includes(o.vehicleId));
+  incoming.forEach((id, i) => {
+    const v = s.vehicles[id];
+    if (i > 1)
+      return Object.assign(v, { orderId: null, load: 0, cargo: 'Leer' });
+    s.orders.push({
+      id: `Wt${i}`,
+      vehicleId: id,
+      transportId: 'T-test',
+      from: 'lindenau',
+      to: 'saw',
+      site: 'sawLogs',
+      operation: 'unload',
+      commodity: 'Rundholz',
+      amount: 10,
+      duration: 600,
+      remaining: 600,
+      phase: 'pending',
+    });
+    Object.assign(v, { orderId: `Wt${i}`, load: 10, cargo: 'Rundholz' });
+  });
+}
+
+function traffic() {
+  const s = createWorld();
+  configurePassenger(s, true, 1800);
+  configureThrough(s, 'goods', true, 1800);
+  applyCommand(s, { type: 'requestFreight' });
+  numbered(s, 'personenzug', { category: 'P', number: 1001 });
+  numbered(s, 'durchgangsgueterzug', { category: 'Dg', number: 6701 });
+  numbered(s, 'uebergabe', { category: 'Üb', number: 44001 });
+  sawDelivery(s);
+  return s;
+}
+
+function openOverview() {
+  fireEvent.click(screen.getByRole('button', { name: 'Streckenübersicht' }));
+  return screen.getByRole('dialog', { name: 'Streckenübersicht' });
+}
+
+function detail() {
+  return screen.getByRole('region', { name: 'Details' });
+}
+
+describe('Streckenübersicht', () => {
+  it('zeigt Reihenfolge, Richtung und wartende Züge je Korridor', () => {
+    const s = traffic();
+    const east = virtualLength(s, 'east');
+    place(s, 'east', {
+      consistId: 'personenzug',
+      direction: 'inbound',
+      position: east,
+      speed: 0,
+    });
+    place(s, 'east', {
+      consistId: 'durchgangsgueterzug',
+      direction: 'inbound',
+      position: east / 2,
+      speed: 12,
+    });
+    place(s, 'west', {
+      consistId: 'uebergabe',
+      direction: 'outbound',
+      position: 800,
+      speed: 10,
+    });
+    renderShell(s, null);
+    const dialog = openOverview();
+    const corridor = within(dialog).getByTestId('line-corridor-east');
+    const trains = within(corridor).getAllByRole('button', { name: /^(P|Dg)/ });
+    expect(trains.map((b) => b.textContent!.slice(1))).toEqual([
+      'P 1001',
+      'Dg 6701',
+    ]);
+    expect(trains[0].className).toContain('is-waiting');
+    expect(trains[0].getAttribute('aria-label')).toContain(
+      'wartet am Einfahrsignal Falkenried',
+    );
+    expect(trains[1].className).toContain('is-running');
+    expect(trains[1].getAttribute('aria-label')).toContain(
+      'fährt in Abschnitt 2/3',
+    );
+    expect(trains[0].textContent![0]).toBe('◀');
+    const west = within(dialog).getByTestId('line-train-uebergabe');
+    expect(west.getAttribute('aria-label')).toContain('Falkenried → Westhafen');
+    expect(west.textContent![0]).toBe('◀');
+  });
+
+  it('nennt Verband und Empfänger der Übergabe, aber keine Zustellung im Durchgangszug', () => {
+    const s = traffic();
+    place(s, 'east', {
+      consistId: 'uebergabe',
+      direction: 'inbound',
+      position: 6000,
+      speed: 10,
+    });
+    place(s, 'east', {
+      consistId: 'durchgangsgueterzug',
+      direction: 'inbound',
+      position: 1500,
+      speed: 10,
+    });
+    renderShell(s, null);
+    openOverview();
+    const transfer = screen.getByTestId('line-train-uebergabe');
+    fireEvent.pointerEnter(transfer);
+    expect(detail().textContent).toContain('Übergabezug');
+    expect(detail().textContent).toContain('Lindenau → Falkenried');
+    const delivery = within(detail()).getByRole('list', { name: 'Zustellung' });
+    expect(delivery.textContent).toBe('2 Wagen Rundholz fürs Sägewerk');
+    expect(
+      within(detail()).getByRole('list', { name: 'Verband' }).textContent,
+    ).toContain('Rundholz');
+    const cards = detail().querySelectorAll('.line-vehicle.is-delivery');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].textContent).toContain('→ Sägewerk');
+    expect(
+      detail().querySelectorAll('.line-vehicle .vehicle-preview').length,
+    ).toBeGreaterThan(0);
+    const hovered = detail().textContent;
+    fireEvent.pointerLeave(transfer);
+    fireEvent.focus(transfer);
+    expect(detail().textContent).toBe(hovered);
+    fireEvent.blur(transfer);
+    fireEvent.click(transfer);
+    expect(detail().textContent).toBe(hovered);
+    fireEvent.pointerEnter(
+      screen.getByTestId('line-train-durchgangsgueterzug'),
+    );
+    expect(detail().textContent).toContain('Durchgangsgüterzug');
+    expect(
+      within(detail()).queryByRole('list', { name: 'Zustellung' }),
+    ).toBeNull();
+  });
+
+  it('zeigt angebotene Züge nur als wartend beim Nachbarn', () => {
+    const s = traffic();
+    line(s, 'east').offers.push({ consistId: 'personenzug', granted: false });
+    renderShell(s, null);
+    openOverview();
+    const corridor = screen.getByTestId('line-corridor-east');
+    const offered = within(corridor).getByRole('list', {
+      name: 'Wartet in Lindenau',
+    });
+    expect(
+      within(offered).getByRole('button').getAttribute('aria-label'),
+    ).toContain('noch nicht abgefahren');
+    expect(corridor.querySelectorAll(':scope > .line-train')).toHaveLength(0);
+  });
+
+  it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
+    const game = renderShell(createWorld(), null);
+    openOverview();
+    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
+    expect(detail().textContent).toContain('0/2 Gleise belegt');
+    expect(
+      within(detail()).getByRole('button', { name: 'Übergabe anfordern' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
+    expect(detail().textContent).toContain('0/3 Gleise belegt');
+    expect(detail().querySelector('.freight-request')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Streckenübersicht schließen' }),
+    );
+    act(() => game.latest.ctx!.ui.panels.setIndustryDialog('lindenau'));
+    expect(
+      screen.queryByRole('dialog', { name: 'Betriebsübersicht' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('dialog', { name: 'Streckenübersicht' }),
+    ).toBeTruthy();
+    expect(detail().textContent).toContain('0/2 Gleise belegt');
+  });
+});

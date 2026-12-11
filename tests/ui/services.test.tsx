@@ -3,7 +3,7 @@ import { dueNow } from '../helpers/line-arrival';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { act } from 'react';
 import { scenarios } from '../helpers/scenarios';
-import { renderShell } from './harness';
+import { openNeighbour, renderShell } from './harness';
 import { freightLabels } from '../../src/simulation/freight';
 
 function button(name: string | RegExp) {
@@ -15,9 +15,9 @@ function click(name: string | RegExp) {
 }
 
 function openLindenau() {
-  click('Betriebe');
-  fireEvent.click(screen.getByRole('tab', { name: 'Lindenau' }));
-  return document.querySelector('.freight-request') as HTMLElement;
+  return openNeighbour('Lindenau').querySelector(
+    '.freight-request',
+  ) as HTMLElement;
 }
 
 function openTimetable() {
@@ -141,7 +141,7 @@ describe('Übergabe am Signal N', () => {
     const game = renderShell(scenarios.g81WaitingAtSignalN());
     expect(openLindenau().textContent).toContain('Üb 44002 unterwegs');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Betriebsübersicht schließen' }),
+      screen.getByRole('button', { name: 'Streckenübersicht schließen' }),
     );
     const g81 = game.latest.state.freight!.locomotiveId;
     game.select({ kind: 'vehicle', id: g81 });

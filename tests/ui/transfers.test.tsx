@@ -5,7 +5,7 @@ import { createWorld } from '../../src/simulation/world';
 import { offers } from '../../src/simulation/procurement';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { scenarios } from '../helpers/scenarios';
-import { renderShell } from './harness';
+import { openNeighbour, renderShell } from './harness';
 
 function lightEngine() {
   const state = createWorld();
@@ -16,9 +16,9 @@ function lightEngine() {
 }
 
 function openOwnTransfer(neighbour: string) {
-  fireEvent.click(screen.getByRole('button', { name: 'Betriebe' }));
-  fireEvent.click(screen.getByRole('tab', { name: neighbour }));
-  const tile = document.querySelector('.freight-request') as HTMLElement;
+  const tile = openNeighbour(neighbour).querySelector(
+    '.freight-request',
+  ) as HTMLElement;
   fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
 }
 
@@ -128,9 +128,9 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     )
       tick(state);
     const game = renderShell(state);
-    fireEvent.click(screen.getByRole('button', { name: 'Betriebe' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Westhafen' }));
-    const tile = document.querySelector('.freight-request') as HTMLElement;
+    const tile = openNeighbour('Westhafen').querySelector(
+      '.freight-request',
+    ) as HTMLElement;
     fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
     expect(dialog.textContent).toContain('in Westhafen angekommen');

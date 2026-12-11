@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 function HeaderTour() {
   return (
     <li>
-      <b>Fahrplan</b> zeigt die Zugfahrten, unter <b>Betriebe → Lindenau</b>{' '}
+      <b>Fahrplan</b> zeigt die Zugfahrten, unter <b>Strecke → Lindenau</b>{' '}
       forderst du die Übergabe an, <b>Aufträge</b> zeigt Ladearbeiten für Säge-
       und Schotterwerk.
     </li>

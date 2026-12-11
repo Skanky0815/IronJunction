@@ -59,10 +59,10 @@ function CameraTurning() {
 function HeaderItem() {
   return (
     <li>
-      In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Betriebe</b>,{' '}
-      <b>Kasse</b> Dialoge, <b>Stellwerke</b> die Hebelbank. Fahrzeuge wählst du
-      auf der Karte oder mit der Taste N. Rechts folgen Uhr und Tempo, Funk,
-      Katalog, Handbuch und Menü.
+      In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Strecke</b>,{' '}
+      <b>Betriebe</b>, <b>Kasse</b> Dialoge, <b>Stellwerke</b> die Hebelbank.
+      Fahrzeuge wählst du auf der Karte oder mit der Taste N. Rechts folgen Uhr
+      und Tempo, Funk, Katalog, Handbuch und Menü.
     </li>
   );
 }

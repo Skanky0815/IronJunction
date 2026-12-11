@@ -243,6 +243,7 @@ describe('Hauptnavigation', () => {
       'Fahrplan',
       'Aufträge',
       'Stellwerke',
+      'Strecke',
       'Betriebe',
       'Kasse 25.000 M',
     ]);
@@ -253,6 +254,7 @@ describe('Hauptnavigation', () => {
     expect(current()).toHaveLength(0);
     for (const [name, expected] of [
       ['Stellwerke', 'Stellwerke'],
+      ['Streckenübersicht', 'Strecke'],
       ['Aufträge', 'Aufträge'],
       ['Fahrplan', 'Fahrplan'],
     ]) {

@@ -1,17 +1,8 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
-import { Building2, Crosshair, Factory, Warehouse } from 'lucide-react';
+import { Crosshair } from 'lucide-react';
 import type { IndustryId } from '../../shared/types';
 import { industry } from '../../simulation/industries';
-
-export function IndustryIcon({ id }: { id: IndustryId }) {
-  const Icon = industry(id).external
-    ? Building2
-    : id === 'bw'
-      ? Warehouse
-      : Factory;
-  return <Icon size={14} aria-hidden="true" />;
-}
 
 export function IndustryTitle({
   id,
