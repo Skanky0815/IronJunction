@@ -4,7 +4,12 @@ import type { CargoOrder, Economy } from './economy-types';
 import type { RadioCall } from './radio-types';
 import type { PassengerStop } from './passenger-types';
 import type { Ledger } from './ledger-types';
-import type { PullOut, ShuntingOrder, ShuntPermit } from './shunting-types';
+import type {
+  PullOut,
+  ShuntingOrder,
+  ShuntPermit,
+  Uncoupling,
+} from './shunting-types';
 import type { Transfers } from './transfer-types';
 
 export type * from './economy-types';
@@ -13,7 +18,9 @@ export type * from './shunting-types';
 export type * from './transfer-types';
 export type * from './portal-types';
 export type * from './line-types';
+export type * from './through-types';
 import type { LineBlockState } from './line-types';
+import type { ThroughTraffic } from './through-types';
 import type { Portal, TrackLine } from './portal-types';
 export type Point = { x: number; y: number };
 export type TrackNode = { id: string; point: Point };
@@ -240,6 +247,9 @@ export type Consist = {
   };
   offstage?: string;
   pullOut?: PullOut;
+  uncoupling?: Uncoupling;
+  shunterEnd?: 1 | -1;
+  shunterSide?: 1 | -1;
   signalWait?: { signalId: string; edgeId: string; distance: number };
   waitingFor?: string;
   movementMode: MovementMode;
@@ -292,37 +302,6 @@ export type PassengerTraffic = {
   cooldown: number;
   waitReason: string;
 };
-export type ThroughPhase =
-  | 'scheduled'
-  | 'approaching'
-  | 'atSignal'
-  | 'passing'
-  | 'entering'
-  | 'overtaking'
-  | 'leaving'
-  | 'arriving'
-  | 'boarding'
-  | 'departing';
-export type ThroughTraffic = {
-  enabled: boolean;
-  interval: number;
-  nextDue: number;
-  availableAt: number;
-  visit: number;
-  completedVisits: number;
-  overtakes: number;
-  direction: 'westbound' | 'eastbound';
-  phase: ThroughPhase;
-  siding: string | null;
-  awaitVisit: number;
-  awaitService: ThroughServiceId | null;
-  consistId: string;
-  locomotiveId: string;
-  cooldown: number;
-  waitReason: string;
-  brakemen: string[];
-  departAt: number;
-};
 export type ExpressGoods = {
   vehicleId: string;
   day: number;
@@ -370,7 +349,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 86;
+  version: 88;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

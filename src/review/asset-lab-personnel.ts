@@ -209,6 +209,8 @@ function personnelVariants() {
     ...seatedPeopleLabels,
     ...locoCrewLabels,
     shunter: 'A · Rangierer',
+    'shunter-walk': 'A · Rangierer gehend',
+    'shunter-couple': 'A · Rangierer gebückt und kuppelnd',
     driver: 'B · Lokführer',
     fireman: 'C · Heizer',
     wagon: 'D · Rangierer am G10',

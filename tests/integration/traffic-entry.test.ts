@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { dueNow } from '../helpers/line-arrival';
 import { createWorld } from '../../src/simulation/world';
@@ -43,6 +44,7 @@ function composedTrainOnLead(s: GameState, distance: number) {
   });
   run(s);
   applyCommand(s, { type: 'couple', consistId: 'c1' });
+  settleShunter(s);
   const train = s.consists.find((c) => c.id === 'c1')!;
   expect(train.vehicleIds).toContain('lok-01');
   expect(train.vehicleIds.length).toBeGreaterThan(1);
@@ -149,6 +151,7 @@ it('sperrt den Spawn weiterhin bei Fahrstraßen in den Einfahrbereich', () => {
   });
   run(s);
   applyCommand(s, { type: 'couple', consistId: 'c1' });
+  settleShunter(s);
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
   applyCommand(s, { type: 'movementMode', consistId: 'c1', mode: 'train' });
   applyCommand(s, {

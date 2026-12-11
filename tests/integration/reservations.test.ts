@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { yard } from '../helpers/yard';
 import { describe, it, expect } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -246,6 +247,7 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     const before = vehiclePoses(s);
     applyCommand(s, { type: 'releaseRoute', routeId: s.reservations[0].id });
     applyCommand(s, { type: 'couple', consistId: c.id });
+    settleShunter(s);
     expect(c.vehicleIds).toHaveLength(4);
     for (const p of before) {
       const q = vehiclePoses(s).find((q) => q.id === p.id)!;

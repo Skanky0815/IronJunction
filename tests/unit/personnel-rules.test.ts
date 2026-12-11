@@ -3,8 +3,14 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
-import { pushedShunter } from '../../src/rendering/personnel-rules';
+import {
+  standardVariant,
+  wagonVariantOptions,
+} from '../../src/simulation/vehicle-variants';
+import { shunterWagon } from '../../src/simulation/shunter-uncoupling';
+import { SHUNTER_PLATFORMS } from '../../src/shared/shunter-platforms';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
+import { shunterSpot } from '../../src/rendering/shunter-spot';
 
 function sample() {
   const s = createWorld();
@@ -12,72 +18,97 @@ function sample() {
   const wagons = s.consists.find((c) => c.id === 'c3')!;
   c.vehicleIds = [...wagons.vehicleIds, ...c.vehicleIds];
   wagons.vehicleIds = [];
-  c.speed = 1;
+  c.movementMode = 'shunt';
   return { s, c };
 }
 
-describe('Personal bei geschobenen Rangierfahrten', () => {
-  it('besetzt ausschließlich den führenden Endwagen', () => {
+describe('Rangierer auf der Wagenbühne (#251)', () => {
+  it('fährt auf dem lokfernsten Wagen mit, im Stand wie in Fahrt', () => {
     const { s, c } = sample();
-    expect(pushedShunter(s, c)).toEqual({
-      vehicleId: c.vehicleIds[0],
-      end: s.vehicles[c.vehicleIds[0]].facing,
+    const outer = c.vehicleIds[0];
+    const end = s.vehicles[outer].facing;
+    expect(shunterWagon(s, c)).toMatchObject({ id: outer, end });
+    c.speed = 1;
+    expect(shunterSpot(s, c)).toEqual({
+      kind: 'mounted',
+      vehicleId: outer,
+      end,
+      y: end,
     });
   });
-  it.each(['train', 'halt', 'offstage', 'gezogen', 'ohne-lok'] as const)(
-    'blendet bei %s aus',
+
+  it('steht beim Ziehen am Schluss, auf dem lokfernen Ende', () => {
+    const { s, c } = sample();
+    c.vehicleIds.reverse();
+    const outer = c.vehicleIds.at(-1)!;
+    expect(shunterWagon(s, c)).toMatchObject({
+      id: outer,
+      end: -s.vehicles[outer].facing,
+    });
+  });
+
+  it('folgt einem Richtungswechsel ohne Verdopplung', () => {
+    const { s, c } = sample();
+    const before = shunterWagon(s, c)!;
+    applyCommand(s, { type: 'reverse', consistId: c.id });
+    const after = shunterWagon(s, c)!;
+    expect(after.id).toBe(before.id);
+    expect(after.end).toBe(before.end);
+  });
+
+  it.each(['train', 'offstage', 'ohne-lok'] as const)(
+    'zeigt keinen Rangierer bei %s',
     (reason) => {
       const { s, c } = sample();
       if (reason === 'train') c.movementMode = 'train';
-      if (reason === 'halt') c.speed = 0;
       if (reason === 'offstage') c.offstage = 'Lindenau';
-      if (reason === 'gezogen') c.vehicleIds.reverse();
       if (reason === 'ohne-lok') c.vehicleIds.pop();
-      expect(pushedShunter(s, c)).toBeNull();
+      expect(shunterWagon(s, c)).toBeNull();
     },
   );
-  it('folgt einem tatsächlichen Richtungswechsel ohne Positionsumbau', () => {
-    const { s, c } = sample();
-    c.speed = 0;
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    c.speed = 1;
-    expect(pushedShunter(s, c)).toBeNull();
-    c.speed = 0;
-    applyCommand(s, { type: 'reverse', consistId: c.id });
-    c.speed = 1;
-    expect(pushedShunter(s, c)?.vehicleId).toBe(c.vehicleIds[0]);
+
+  it('kennt genau die Bauarten mit Trittanker an beiden Enden', () => {
+    for (const spec of wagonClasses)
+      for (const brakeCab of wagonVariantOptions(spec).brakeCab) {
+        const v = wagonVehicle(
+          spec,
+          { id: 'personal', number: '1', owner: 'K.P.E.V.' },
+          { ...standardVariant, brakeCab },
+        );
+        for (const end of [-1, 1] as const) {
+          const stand = wagonPersonnelAnchor(v, end);
+          expect(!!stand, `${spec.key}:${end}`).toBe(
+            SHUNTER_PLATFORMS.has(spec.key),
+          );
+          if (stand) expect(stand.x * end).toBeGreaterThan(0);
+        }
+      }
   });
-  it.each([
-    'g',
-    'omk',
-    'ommk',
-    'otmmk',
-    'smlru',
-    'pw',
-    'pwg',
-    'pw3',
-    'b3',
-    'c3',
-    'd3',
-    'ab3',
-    'bc3',
-  ])('verwendet beide vorhandenen Trittanker für %s', (key) => {
-    const spec = wagonClasses.find((c) => c.key === key)!;
+
+  it('lässt ohne Trittanker am lokfernsten Wagen keine Figur erscheinen', () => {
     const { s, c } = sample();
-    const v = wagonVehicle(spec, {
-      id: 'personal',
-      number: '1',
-      owner: 'K.P.E.V.',
-    });
+    const spec = wagonClasses.find((x) => x.key === 'x')!;
+    const v = wagonVehicle(spec, { id: 'ohne', number: '1', owner: 'K' });
     s.vehicles[v.id] = v;
-    c.vehicleIds[0] = v.id;
-    for (const end of [-1, 1] as const) {
-      v.facing = end;
-      expect(pushedShunter(s, c)).toEqual({ vehicleId: v.id, end });
-      const stand = wagonPersonnelAnchor(v, end)!;
-      expect(stand).toBeTruthy();
-      expect(stand.x * end).toBeGreaterThan(0);
-      expect(stand.z).toBeGreaterThan(0);
-    }
+    c.vehicleIds.unshift(v.id);
+    expect(shunterWagon(s, c)).toBeNull();
+  });
+});
+
+describe('Rangierer-Slot der Loks (#251)', () => {
+  it('nutzt die vorhandenen Tritte von T 3 vorn und G 3 hinten', async () => {
+    const { locoSlot } = await import('../../src/shared/shunter-platforms');
+    expect(locoSlot('Preußische T 3', 1)?.existing).toBe(true);
+    expect(locoSlot('Preußische G 3', -1)?.existing).toBe(true);
+    for (const model of [
+      'Preußische T 3',
+      'Preußische T 11',
+      'Preußische G 8.1',
+      'Preußische P 8',
+      'Preußische S 9',
+      'Preußische G 3',
+    ])
+      for (const end of [-1, 1] as const)
+        expect(locoSlot(model, end), `${model}:${end}`).toBeTruthy();
   });
 });

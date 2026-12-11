@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import { S9_ENGINE_CENTER, S9_TENDER_CENTER } from '../shared/s9-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
 import { point, placeAssembly, transform } from './modular/assembly';
@@ -43,6 +44,7 @@ export function s9Parts(variant: S9Variant = 'model', rotation = 0) {
   const parts = [
     ...S9_ROOTS,
     ...s9Frame(rotation),
+    ...locoShuntingSteps('Preußische S 9', 's9', true),
     ...s9Gear(rotation),
     ...(variant === 'chassis' ? [] : body()),
   ];

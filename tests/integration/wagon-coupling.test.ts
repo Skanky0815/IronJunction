@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { wagonClasses, wagonSpec } from '../../src/simulation/wagon-classes';
@@ -48,10 +49,12 @@ it.each(variants)(
       consistId: train.id,
       after: end === 'rear' ? 1 : 3,
     });
+    settleShunter(s);
     const locomotive = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     expect(locomotive.vehicleIds).toEqual(['lok-01']);
     expect(couplerPoints(s).some((p) => p.kind === 'couple')).toBe(true);
     applyCommand(s, { type: 'couple', consistId: locomotive.id });
+    settleShunter(s);
     expect(locomotive.vehicleIds).toHaveLength(4);
     expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(ids);
     for (const pose of vehiclePoses(s)) {

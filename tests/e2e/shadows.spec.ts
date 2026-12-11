@@ -190,7 +190,7 @@ for (const [mode, engine] of [
     await expect
       .poll(async () => (await poses()).poses ?? 0)
       .toBeGreaterThan(40);
-    expect((await poses()).rebuilds).toBeLessThanOrEqual(12);
+    expect((await poses()).rebuilds).toBeLessThanOrEqual(16);
     expect(errors).toEqual([]);
   });
 

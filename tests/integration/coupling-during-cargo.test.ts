@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
@@ -48,9 +49,13 @@ function snapshot(s: GameState, commodity: Commodity) {
   };
 }
 
-function coupleAndPush(s: GameState) {
+function coupleNow(s: GameState) {
   const loco = consistOf(s, 'lok-01');
   applyCommand(s, { type: 'couple', consistId: loco.id });
+  settleShunter(s);
+}
+
+function push(s: GameState) {
   const train = consistOf(s, 'lok-01');
   applyCommand(s, {
     type: 'move',
@@ -66,8 +71,9 @@ function coupleAndPush(s: GameState) {
 }
 
 function interrupted(s: GameState, commodity: Commodity) {
+  coupleNow(s);
   const before = snapshot(s, commodity);
-  const train = coupleAndPush(s);
+  const train = push(s);
   expect(train.vehicleIds).toEqual(expect.arrayContaining(WAGONS));
   expect(ordersOf(s).map((o) => o.phase)).toEqual([
     'pending',
@@ -115,7 +121,8 @@ describe('Ankuppeln während der Ladearbeiten', () => {
     expect(partial).toBeLessThan(order.amount);
     locoBehind(s);
     const train = interrupted(s, 'Schnittholz');
-    expect(s.vehicles['wagen-04'].load).toBe(partial);
+    expect(s.vehicles['wagen-04'].load).toBeGreaterThanOrEqual(partial);
+    expect(s.vehicles['wagen-04'].load).toBeLessThan(order.amount);
     startWork(s, train.id);
     run(s, order.duration);
     expect(order.phase).toBe('ready');
@@ -152,10 +159,12 @@ describe('Ankuppeln während der Ladearbeiten', () => {
     const loco = locoBehind(s);
     loco.head -= 5;
     applyCommand(s, { type: 'couple', consistId: loco.id });
+    settleShunter(s);
     expect(s.events.at(-1)?.message).toContain('Kein kuppelbarer Verband');
     expect(ordersOf(s).every((o) => o.phase === 'working')).toBe(true);
     loco.head += 5;
     applyCommand(s, { type: 'couple', consistId: loco.id });
+    settleShunter(s);
     expect(ordersOf(s, ['wagen-04'])[0].phase).toBe('working');
     expect(ordersOf(s, ['wagen-05', 'wagen-06']).map((o) => o.phase)).toEqual([
       'pending',

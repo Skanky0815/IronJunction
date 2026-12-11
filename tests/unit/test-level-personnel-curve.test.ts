@@ -7,7 +7,7 @@ import {
   CURVE_RADIUS,
   CURVE_RUN,
 } from '../../src/test-levels/kit-curves';
-import { pushedShunter } from '../../src/rendering/personnel-rules';
+import { shunterWagon } from '../../src/simulation/shunter-uncoupling';
 import { vehiclePoses } from '../../src/simulation/track';
 
 describe.each([
@@ -26,7 +26,7 @@ describe.each([
     expect(train.vehicleIds[0]).toBe('kauf-2');
     expect(s.vehicles['kauf-2'].number).toContain(family);
     expect(train.speed).toBeGreaterThan(0);
-    expect(pushedShunter(s, train)?.vehicleId).toBe('kauf-2');
+    expect(shunterWagon(s, train)?.id).toBe('kauf-2');
   });
 
   it('keeps the whole train inside the arc', () => {

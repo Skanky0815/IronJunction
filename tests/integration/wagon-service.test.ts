@@ -1,3 +1,4 @@
+import { settleShunter, splitAndWait } from '../helpers/uncouple';
 import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
@@ -174,11 +175,11 @@ describe('Neue Wagenbauarten im Betrieb', () => {
       ['smlru', true, 'Schnittholz'],
     ]);
     work(s, c.id);
-    applyCommand(s, { type: 'split', consistId: c.id, after: 1 });
+    splitAndWait(s, c.id, 1);
     const loco = s.consists.at(-1)!;
     switchTrack(s, loco, 'sawLogs');
     startWork(s, loco.id);
-    applyCommand(s, { type: 'split', consistId: loco.id, after: 1 });
+    splitAndWait(s, loco.id, 1);
     const logs = s.orders.find((o) => o.vehicleId === 'wagen-05')!;
     expect(logs.phase).toBe('working');
     const shunter = s.consists.at(-1)!;
@@ -191,6 +192,7 @@ describe('Neue Wagenbauarten im Betrieb', () => {
         COUPLER_GAP,
     );
     applyCommand(s, { type: 'couple', consistId: shunter.id });
+    settleShunter(s);
     expect(shunter.vehicleIds).toContain('wagen-04');
     expect(logs.phase).toBe('working');
     expect(logs.remaining).toBeGreaterThan(0);

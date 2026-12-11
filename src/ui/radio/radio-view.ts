@@ -36,7 +36,7 @@ export function senderOf(e: DomainEvent) {
 }
 
 export function spokenText(e: DomainEvent, dialect: Dialect = 'standard') {
-  if (!e.radio) return e.message;
+  if (!e.radio || e.radio.notice) return e.message;
   const voiced = voiceText(e.radio.line, e.radio.speaker, dialect);
   return `„${voiced ?? e.message}“`;
 }

@@ -1,5 +1,5 @@
 import { applyCommand, tick } from '../simulation/engine';
-import { deliverPurchases } from '../simulation/procurement';
+import { deliverPurchases, purchasedVehicle } from '../simulation/procurement';
 import { bufferStop } from '../simulation/world-stop-markers';
 import {
   falkenriedFleet,
@@ -62,6 +62,69 @@ function move(s: GameState, motion: Motion) {
   s.paused = false;
   for (let i = 0; i < 20; i++) tick(s);
   s.paused = true;
+}
+
+const UNCOUPLING_AT = { climb: 0, walk: 0.5, duck: 0.75, couple: 4.5 };
+
+export function uncouplingState(phase: keyof typeof UNCOUPLING_AT) {
+  const s = personnelState('halt');
+  applyCommand(s, { type: 'split', consistId: 'c1', after: 1 });
+  const walk = s.consists[0].uncoupling!.walk / 1.2;
+  const seconds =
+    phase === 'climb'
+      ? 1
+      : phase === 'walk'
+        ? 2 + walk / 2
+        : 2 + walk + UNCOUPLING_AT[phase];
+  s.paused = false;
+  for (let i = 0; i < seconds * 20; i++) tick(s);
+  s.paused = true;
+  return s;
+}
+
+export function locoLadderState() {
+  const s = personnelState('halt');
+  const c = s.consists[0];
+  applyCommand(s, {
+    type: 'split',
+    consistId: c.id,
+    after: c.vehicleIds.length - 1,
+  });
+  const u = c.uncoupling!;
+  const home = 2 + u.walk / 1.2 + 1.5 + 5 + 1.5 + u.back / 1.2;
+  s.paused = false;
+  for (let i = 0; i < (home + 1.3) * 20; i++) tick(s);
+  s.paused = true;
+  return s;
+}
+
+const SHUNTING_LOCOS = [
+  'Preußische T 3',
+  'Preußische T 11',
+  'Preußische G 3',
+  'Preußische G 8.1',
+  'Preußische P 8',
+  'Preußische S 9',
+];
+
+export function locoSlotsState() {
+  const s = levelState(siding(200), [], []);
+  let head = 30;
+  s.consists = SHUNTING_LOCOS.map((model, i) => {
+    const v = purchasedVehicle({
+      id: `rangierlok-${i + 1}`,
+      model,
+      serial: i + 1,
+      time: 0,
+      visit: null,
+      pickup: null,
+    });
+    s.vehicles[v.id] = v;
+    head += v.length + 8;
+    const c = parked(`c${i + 1}`, [v.id], SIDING, head, 'Bereit');
+    return { ...c, movementMode: 'shunt' as const };
+  });
+  return s;
 }
 
 export function fleetVehicles(fleet: Record<string, Vehicle>, ids: string[]) {

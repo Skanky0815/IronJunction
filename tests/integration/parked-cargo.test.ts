@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
@@ -36,6 +37,7 @@ function locoAgainst(s: GameState) {
   loco.head = wagons.head - consistLength(s, wagons) - COUPLER_GAP;
   loco.movementMode = 'shunt';
   applyCommand(s, { type: 'couple', consistId: loco.id });
+  settleShunter(s);
   return consistOf(s, 'lok-01');
 }
 
@@ -97,6 +99,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
       consistId: train.id,
       after: train.vehicleIds.indexOf('lok-01') === 0 ? 1 : 3,
     });
+    settleShunter(s);
     run(s, PARKED_CARGO_DELAY - 10);
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
     run(s, 12);

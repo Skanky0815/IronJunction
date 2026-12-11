@@ -264,17 +264,38 @@ function runConsistCommand(
   )[command.type];
   handler?.(s, c, command, context);
 }
+const UNCOUPLING_ALLOWED: Command['type'][] = [
+  'stop',
+  'split',
+  'planShunting',
+  'startShunting',
+  'pauseShunting',
+  'cancelShunting',
+];
+function addressedConsist(s: GameState, command: Command) {
+  const id =
+    'vehicleId' in command
+      ? command.vehicleId
+      : 'locomotiveId' in command
+        ? command.locomotiveId
+        : null;
+  if ('consistId' in command)
+    return s.consists.find((c) => c.id === command.consistId);
+  return id ? s.consists.find((c) => c.vehicleIds.includes(id)) : undefined;
+}
 export function dispatchCommand(
   s: GameState,
   command: Command,
   context: CommandContext,
 ) {
-  const own =
-    'consistId' in command
-      ? s.consists.find((c) => c.id === command.consistId)
-      : undefined;
-  if (!context.automatic && own?.quarry && command.type !== 'stop')
+  const own = addressedConsist(s, command);
+  const direct = 'consistId' in command ? own : undefined;
+  if (!context.automatic && direct?.quarry && command.type !== 'stop')
     throw Error('Schotterverladung zuerst anhalten.');
+  if (own?.uncoupling && !UNCOUPLING_ALLOWED.includes(command.type))
+    throw Error(
+      'Fritz kuppelt gerade ab. Der Zug bleibt stehen, bis er wieder auf der Bühne ist.',
+    );
   clearPullOut(s, command);
   const handler = (
     (globalTable ??= createGlobalHandlers()) as Partial<

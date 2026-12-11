@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
 import { yard } from '../helpers/yard';
 import { describe, it, expect } from 'vitest';
@@ -67,6 +68,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     expect(s.consists[0].status).toBe('Halt vor belegtem Gleis');
     const before = poses(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     expect(s.consists).toHaveLength(2);
     expect(s.consists[0].vehicleIds).toEqual([
       'wagen-01',
@@ -110,6 +112,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     ).toBe(true);
     const parked = poses(s);
     applyCommand(s, { type: 'split', consistId: 'c1', after: 3 });
+    settleShunter(s);
     expect(s.consists).toHaveLength(3);
     samePositions(parked, poses(s));
     const loco = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
@@ -131,6 +134,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
   it('hält Fahrzeugabstände eines langen Verbandes über einen Weichenübergang', () => {
     const s = approach();
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     applyCommand(s, {
       type: 'move',
@@ -184,6 +188,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       distance: 300,
     });
     applyCommand(s, { type: 'split', consistId: 'c1', after: 1 });
+    settleShunter(s);
     applyCommand(s, {
       type: 'move',
       consistId: 'c1',
@@ -197,10 +202,13 @@ describe('echter Einzelwagen-Rangierablauf', () => {
   it('kuppelt nach dem Teilen erneut und bewahrt alle Identitäten', () => {
     const s = approach();
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     const before = poses(s);
     applyCommand(s, { type: 'split', consistId: 'c1', after: 3 });
+    settleShunter(s);
     const loco = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     applyCommand(s, { type: 'couple', consistId: loco.id });
+    settleShunter(s);
     expect(loco.vehicleIds).toHaveLength(4);
     samePositions(before, poses(s));
     expect(new Set(s.consists.flatMap((c) => c.vehicleIds)).size).toBe(7);
@@ -208,6 +216,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
   it('bewahrt Positionen bei wiederholtem Richtungswechsel', () => {
     const s = approach();
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     const before = poses(s);
     for (let i = 0; i < 10; i++) {
       applyCommand(s, { type: 'reverse', consistId: 'c1' });
@@ -258,6 +267,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     applyCommand(s, { type: 'reverse', consistId: 'c2' });
     const before = poses(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     expect(s.consists[0].vehicleIds).toEqual([
       'wagen-01',
       'wagen-02',
@@ -270,6 +280,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
   it('bewegt alle sieben Fahrzeuge durch mehrere Weichen und bewahrt die volle Belegungslänge', () => {
     const s = approach();
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     applyCommand(s, {
       type: 'move',
@@ -290,6 +301,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     expect(s.consists[0].status).toBe('Halt vor belegtem Gleis');
     const before = poses(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     expect(s.consists).toHaveLength(1);
     expect(s.consists[0].vehicleIds).toHaveLength(7);
     samePositions(before, poses(s));

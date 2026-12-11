@@ -40,8 +40,22 @@ function interpolatedConsists(
       after = b.state.consists.find((x) => x.id === c.id);
     if (!canInterpolate(c, before, after)) return c;
     const head = before!.head + (after!.head - before!.head) * alpha;
-    return head === c.head ? c : { ...c, head };
+    const uncoupling = blendUncoupling(c, before!, after!, alpha);
+    if (head === c.head && uncoupling === c.uncoupling) return c;
+    return { ...c, head, ...(uncoupling ? { uncoupling } : {}) };
   });
+}
+function blendUncoupling(
+  c: Consist,
+  before: Consist,
+  after: Consist,
+  alpha: number,
+) {
+  const u = c.uncoupling,
+    a = before.uncoupling,
+    b = after.uncoupling;
+  if (!u || !a || !b || a.split !== b.split || a.after !== b.after) return u;
+  return { ...u, elapsed: a.elapsed + (b.elapsed - a.elapsed) * alpha };
 }
 
 export class SnapshotInterpolator {
@@ -70,7 +84,9 @@ export class SnapshotInterpolator {
     const [a, b] = this.surroundingEntries(latest, renderTime);
     const moving = b.state.consists.some(
       (c) =>
-        c.speed > 0 || a.state.consists.find((x) => x.id === c.id)?.speed !== 0,
+        c.speed > 0 ||
+        !!c.uncoupling ||
+        a.state.consists.find((x) => x.id === c.id)?.speed !== 0,
     );
     if (!moving || b.time <= a.time) return latest.state;
     const alpha = Math.min(

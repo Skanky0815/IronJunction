@@ -134,6 +134,7 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
 }
 
 function parkZoneWagons(s: GameState, c: Consist, step: CargoStep) {
+  if (c.uncoupling) return null;
   const ids = zoneWagons(s, c, step);
   if (!ids.length) return null;
   const loco = c.vehicleIds.find((id) => !ids.includes(id))!;
@@ -163,16 +164,21 @@ function arrived(c: Consist): Check {
   return c.stopReason === 'manual' ? 'interrupted' : 'done';
 }
 
+function detached(c: Consist, wagonIds: string[]): Check {
+  if (c.uncoupling) return { wait: c.status };
+  return wagonIds.some((id) => c.vehicleIds.includes(id))
+    ? { wait: 'Abkuppeln nicht möglich.' }
+    : 'done';
+}
+
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
   if (serviceStep(step)) return serviceProgress(s, c, moving(c));
   if (cargoStep(step) && zoneCargoSite(step.site))
     return checkZoneCargo(s, c, step, () => parkZoneWagons(s, c, step));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
   if (step.kind === 'drive' || step.kind === 'pullOut') return arrived(c);
-  if (step.kind === 'detach')
-    return step.wagonIds.some((id) => c.vehicleIds.includes(id))
-      ? { wait: 'Abkuppeln nicht möglich.' }
-      : 'done';
+  if (step.kind === 'detach') return detached(c, step.wagonIds);
+  if (c.uncoupling) return { wait: c.status };
   if (holds(c, step.wagonIds)) return 'done';
   const state = arrived(c);
   if (state !== 'done') return state;

@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import removedWorks from '../../src/persistence/fixtures/works-v4.json';
 import { findCrossings } from '../../src/simulation/trackwork';
 import { yard } from '../helpers/yard';
@@ -188,6 +189,7 @@ describe('Formhaupt- und Gleissperrsignale um 1920', () => {
     });
     run(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
+    settleShunter(s);
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     applyCommand(s, {
       type: 'move',

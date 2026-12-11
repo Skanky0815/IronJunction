@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { wagonCurve } from '../helpers/wagon-levels';
 import { vehiclePoses } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
@@ -39,9 +40,11 @@ it('splits and rejoins only between complete units without moving stock or break
   const before = vehiclePoses(s),
     count = s.consists.length;
   applyCommand(s, { type: 'split', consistId: c.id, after: 2 });
+  settleShunter(s);
   expect(s.consists).toHaveLength(count + 1);
   expect(s.consists.slice(-2).map((c) => c.vehicleIds.length)).toEqual([2, 1]);
   applyCommand(s, { type: 'couple', consistId: c.id, at: 'rear' });
+  settleShunter(s);
   expect(s.consists).toHaveLength(count);
   expect(c.vehicleIds).toHaveLength(3);
   for (const p of before) {

@@ -53,7 +53,12 @@ describe('Tageszeichen am wirklichen Zugschluss', () => {
 
   it('entfernt nach dem Teilen die Zeichen sowohl am abgetrennten Wagen als auch an der einzelnen Lok', () => {
     const { s, c } = train();
-    splitConsist(s, c, { type: 'split', consistId: c.id, after: 1 });
+    splitConsist(
+      s,
+      c,
+      { type: 'split', consistId: c.id, after: 1 },
+      { automatic: false, prepared: false },
+    );
     expect(trainTailPlacements(s)).toEqual([]);
     c.movementMode = 'shunt';
     expect(trainTailPlacements(s)).toEqual([]);

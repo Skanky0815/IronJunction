@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { level } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 import { applyCommand } from '../../src/simulation/engine';
@@ -17,6 +18,7 @@ describe('Testgleis Kuppeln', () => {
   it('couples the T3 to all three wagons', () => {
     const s = level.build();
     applyCommand(s, { type: 'couple', consistId: 't3' });
+    settleShunter(s);
     const t3 = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     expect(t3.vehicleIds).toHaveLength(4);
     expect(s.consists).toHaveLength(1);

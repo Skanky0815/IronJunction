@@ -1,5 +1,6 @@
 export type CharacterId =
   | 'otto-krueger'
+  | 'fritz-mertens'
   | 'karl-wendt'
   | 'max-hoffmann'
   | 'ernst-vogel'
@@ -16,6 +17,7 @@ export type Character = { name: string; role: string };
 
 export const CHARACTERS: Record<CharacterId, Character> = {
   'otto-krueger': { name: 'Otto Krüger', role: 'Lokführer' },
+  'fritz-mertens': { name: 'Fritz Mertens', role: 'Rangierer' },
   'karl-wendt': { name: 'Karl Wendt', role: 'Lokführer' },
   'max-hoffmann': { name: 'Max Hoffmann', role: 'Lokführer' },
   'ernst-vogel': { name: 'Ernst Vogel', role: 'Lokführer' },

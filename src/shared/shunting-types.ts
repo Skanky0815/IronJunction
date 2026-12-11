@@ -42,3 +42,17 @@ export type ShuntPermit = {
   markerId: string;
   passed: boolean;
 };
+export type Uncoupling = {
+  kind?: 'couple';
+  at?: 'front' | 'rear';
+  after: number;
+  elapsed: number;
+  walk: number;
+  back: number;
+  fromId: string;
+  wagonId: string;
+  end: 1 | -1;
+  side: 1 | -1;
+  vehicleIds: string[];
+  split: boolean;
+};

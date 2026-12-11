@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openTestLevel, selectVehicle, T3, mapXY } from './helpers';
+import {
+  openTestLevel,
+  selectVehicle,
+  T3,
+  mapXY,
+  runShunter,
+  shunterDone,
+} from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 
 function couplerName(key: string) {
@@ -53,10 +60,17 @@ test('clicking the couplers of the selected locomotive couples and splits right 
     await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   await page.getByTestId('follow-toggle').click();
   await expect.poll(() => couplers(page)).toHaveProperty('couple');
+  await runShunter(page);
   await clickCoupler(page, 'couple');
-  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
+  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.', {
+    timeout: 60000,
+  });
+  await shunterDone(page);
   await expect.poll(() => couplers(page)).toHaveProperty('split:2');
   await clickCoupler(page, 'split:2');
-  await expect(page.locator('.consist-heading')).toContainText('2 Fzg.');
+  await expect(page.locator('.consist-heading')).toContainText('2 Fzg.', {
+    timeout: 60000,
+  });
+  await shunterDone(page);
   await expect.poll(() => couplers(page)).toHaveProperty('couple');
 });

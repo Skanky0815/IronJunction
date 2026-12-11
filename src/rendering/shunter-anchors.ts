@@ -1,0 +1,45 @@
+import type { GameState, Vehicle } from '../shared/types';
+import { point } from './modular/assembly';
+import type { Vec3 } from './modular/assembly';
+import { locoSlot } from '../shared/shunter-platforms';
+import { vehicleParts } from '../shared/vehicle-parts';
+import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { wagonPersonnelAnchor } from './personnel-wagon-anchors';
+import { p8DisplayOffset } from './p8-model';
+import { s9DisplayOffset } from './s9-model';
+import { g3DisplayOffset } from './g3-model';
+import { g81DisplayOffset } from './g81-model';
+
+type Pose = { x: number; y: number; angle: number };
+type Unit = 'engine' | 'tender';
+
+const OFFSETS: Record<string, (unit: Unit) => number> = {
+  'Preußische P 8': p8DisplayOffset,
+  'Preußische S 9': s9DisplayOffset,
+  'Preußische G 3': g3DisplayOffset,
+  'Preußische G 8.1': g81DisplayOffset,
+};
+
+export function shunterAnchor(
+  v: Vehicle,
+  end: 1 | -1,
+  y: 1 | -1 = end,
+): Vec3 | null {
+  if (v.kind !== 'locomotive') return wagonPersonnelAnchor(v, end);
+  const slot = locoSlot(v.model, end);
+  return slot ? point(slot.x, y * slot.y, slot.z) : null;
+}
+
+export function locoSlotFrame(
+  s: GameState,
+  v: Vehicle,
+  end: 1 | -1,
+  pose: Pose,
+): { pose: Pose; dx: number } {
+  const offset = OFFSETS[v.model];
+  if (!offset || vehicleParts(v.model, v.length).length < 2)
+    return { pose, dx: 0 };
+  const unit: Unit = end > 0 ? 'engine' : 'tender';
+  const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
+  return part ? { pose: part, dx: offset(unit) } : { pose, dx: 0 };
+}

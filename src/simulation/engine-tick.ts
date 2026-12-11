@@ -6,6 +6,8 @@ import { tickShiftVoices } from './shift-voices';
 import { tickClosingVoices } from './closing-voices';
 import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
+import { tickUncoupling } from './shunter-uncoupling';
+import { joinShunted, splitNow } from './engine-coupling';
 import { tickWorkshop } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
@@ -218,6 +220,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickStamping(s);
   tickWorkshop(s);
   tickQuarryLoading(s, dt);
+  tickUncoupling(s, dt, { split: splitNow, join: joinShunted });
   tickShunting(s);
   reuseUnloadedWagons(s);
   tickTransfers(s);

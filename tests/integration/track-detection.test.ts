@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
@@ -35,6 +36,7 @@ it('hält jeden tatsächlich belegten Block eines langen Verbandes besetzt, bis 
   });
   run(s);
   applyCommand(s, { type: 'couple', consistId: c.id });
+  settleShunter(s);
   applyCommand(s, { type: 'reverse', consistId: c.id });
   applyCommand(s, {
     type: 'move',

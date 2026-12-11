@@ -290,3 +290,20 @@ export async function loadSaved(page: Page) {
     page.getByRole('status', { name: 'Ladebildschirm' }),
   ).toHaveCount(0);
 }
+
+export async function runShunter(page: Page) {
+  const resume = page.getByRole('button', {
+    name: 'Simulation fortsetzen',
+    exact: true,
+  });
+  if (await resume.count()) await resume.click();
+  await page.getByRole('button', { name: '8×', exact: true }).click();
+}
+
+export async function shunterDone(page: Page) {
+  await expect(page.getByTestId('world-map')).not.toHaveAttribute(
+    'data-shunters',
+    /:(walk|duck|couple|climb|stand)(,|$)/,
+    { timeout: 60000 },
+  );
+}

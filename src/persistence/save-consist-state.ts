@@ -4,6 +4,7 @@ import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
 import { pullOutZones } from '../simulation/pull-out-zones';
+import { validateUncoupling } from './save-uncoupling';
 import { transferConsists } from './save-transfers';
 import { portalById, withinZone } from '../simulation/portals';
 import { validTrainRun } from '../simulation/train-numbers';
@@ -161,6 +162,7 @@ export function validateConsistStates(s: GameState) {
     validateJourney(s, c);
     validateSignalWait(s, c);
     validatePullOut(s, c);
+    validateUncoupling(s, c);
     validateWaitingFor(s, c);
   }
 }

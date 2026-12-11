@@ -1,33 +1,14 @@
-import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
-import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
-import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
-import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
-import { isFlatWagonVehicle } from './flat-wagon-vehicle';
-import { flatWagonTrackPose } from './flat-wagon-track-pose';
-import { isHrmzVehicle } from './hrmz-vehicle';
-import { hrmzEndPose } from './hrmz-track-pair';
 import { trainBrakemen } from '../simulation/train-brakemen';
 import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
-import { RAIL_LEVEL } from './track-style';
 import type { Container } from 'pixi.js';
-import { personnelDrawing } from './personnel-drawing';
 import type { FrameDraw } from './world-view-overlays';
-import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { vehiclePoses } from '../simulation/track';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
-import { gpuActive, gpuLift } from './gpu/gpu-routing';
-import { turnObject } from './gpu/gpu-turn';
-import type { PlacedPart } from './modular/assembly';
-import { pushedShunter } from './personnel-rules';
-import {
-  wagonPersonnelAnchor,
-  hasWagonPersonnel,
-} from './personnel-wagon-anchors';
 import { locomotivePersonnel } from './personnel-engine-mounts';
-import { mountedShunter } from './personnel-mounts';
 import { crewToward, forgetCrews } from './crew-direction';
-type Pose = { x: number; y: number; angle: number };
+import { placePersonnel, type Pose } from './personnel-place';
+import { drawShunters } from './world-view-shunters';
 export function drawWorldPersonnel(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
@@ -44,43 +25,6 @@ export function drawWorldPersonnel(
   frame.element.dataset.brakemen = drawBrakemen(frame, pool, poses).join(',');
   pool.sweep((object) => !!s.vehicles[object.label]);
   forgetCrews(s);
-}
-
-function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
-  return isGmlVehicle(v)
-    ? gmlTrackPose(s, v)
-    : isIic13Vehicle(v)
-      ? iic13TrackPose(s, v)
-      : isPfwVehicle(v)
-        ? pfwTrackPose(s, v)
-        : isSsmlVehicle(v)
-          ? ssmlTrackPose(s, v)
-          : isFlatWagonVehicle(v)
-            ? flatWagonTrackPose(s, v)
-            : isHrmzVehicle(v)
-              ? hrmzEndPose(s, v, end)
-              : pose;
-}
-
-function drawShunters(
-  frame: FrameDraw,
-  pool: DisplayPool<Container>,
-  poses: Map<string, Pose>,
-) {
-  const s = frame.s,
-    visible: string[] = [];
-  for (const c of s.consists) {
-    const mark = pushedShunter(s, c),
-      v = mark && s.vehicles[mark.vehicleId];
-    const pose = mark && poses.get(mark.vehicleId);
-    if (!mark || !v || !pose || !hasWagonPersonnel(v)) continue;
-    const mount = shunterMount(s, v, mark.end, pose);
-    placePersonnel(pool, v, mount, `shunter:${mark.end}`, () =>
-      shunterParts(v, mark.end),
-    );
-    visible.push(`${c.id}:${v.id}:${mark.end}`);
-  }
-  return visible;
 }
 
 function drawBrakemen(
@@ -101,29 +45,6 @@ function drawBrakemen(
       visible.push(id);
     }
   return visible;
-}
-
-function shunterParts(v: Vehicle, end: 1 | -1) {
-  const stand = wagonPersonnelAnchor(v, end);
-  return stand ? mountedShunter(stand, end) : [];
-}
-function placePersonnel(
-  pool: DisplayPool<Container>,
-  v: Vehicle,
-  pose: Pose,
-  mode: string,
-  parts: () => PlacedPart[],
-  variant: number = 1,
-) {
-  const gpu = gpuActive(),
-    angle = gpu ? 0 : pose.angle;
-  const object = pool.take(
-    `${v.id}:${mode}`,
-    `${v.model}:${v.length}:${v.brakeCab}:${angle}:${variant}`,
-    () => gpuLift(RAIL_LEVEL, () => personnelDrawing(parts(), angle, v.id)),
-  );
-  object.position.set(pose.x, pose.y);
-  if (gpu) turnObject(object, pose.angle);
 }
 
 const COMPONENT_CREW = [

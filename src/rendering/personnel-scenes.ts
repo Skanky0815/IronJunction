@@ -24,6 +24,8 @@ import { point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
 import type { PersonnelRole } from './personnel-poses';
+import { rigParts } from './personnel-rig';
+import { COUPLE_RIG, DUCK_RIG, walkRig } from './personnel-rig-poses';
 import { placedG10Parts } from './g10-model';
 import { placedG81Parts } from './g81-model';
 import { placedP8Parts } from './p8-model';
@@ -37,6 +39,7 @@ export function personnelStudyParts(variant: string, angle: number) {
     (variant === 'brakeman-omk' ? brakemanStudyParts() : undefined) ??
     seatedStudy(variant) ??
     stationStudy(variant) ??
+    groundShunterStudy(variant) ??
     (roles.includes(variant as PersonnelRole)
       ? placedPersonnel(variant as PersonnelRole)
       : variant === 'wagon-coach' || variant === 'wagon-pw3'
@@ -55,6 +58,21 @@ export function personnelStudyParts(variant: string, angle: number) {
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
+}
+const shifted = (parts: PlacedPart[], y: number) =>
+  parts.map((p) => ({ ...p, position: point(p.position.x, y, p.position.z) }));
+
+function groundShunterStudy(variant: string) {
+  if (variant === 'shunter-walk')
+    return [0, 0.25, 0.5].flatMap((phase, i) =>
+      shifted(rigParts(walkRig(phase)), (i - 1) * 0.6),
+    );
+  if (variant === 'shunter-couple')
+    return [
+      ...shifted(rigParts(DUCK_RIG), -0.5),
+      ...shifted(rigParts(COUPLE_RIG), 0.5),
+    ];
+  return undefined;
 }
 function wagonStudy(kind: PersonnelWagon) {
   const body =

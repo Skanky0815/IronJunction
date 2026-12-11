@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import { t3BeforeA } from '../helpers/west-entry';
@@ -269,6 +270,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     until(s, () => !c.journey);
     expect(c.status).toBe('Halt vor belegtem Gleis');
     applyCommand(s, { type: 'couple', consistId: c.id });
+    settleShunter(s);
     expect(c.vehicleIds).toHaveLength(4);
     const wagons = c.vehicleIds.filter((id) => id.startsWith('wagen-'));
     expect(wagons.sort()).toEqual(['wagen-01', 'wagen-02', 'wagen-03']);

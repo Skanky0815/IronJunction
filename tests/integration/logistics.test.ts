@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
@@ -40,6 +41,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     startWork(s, c.id);
     const wagons = c.vehicleIds.length - 1;
     applyCommand(s, { type: 'split', consistId: c.id, after: wagons });
+    settleShunter(s);
     const loco = s.consists.at(-1)!;
     expect(c.status).toBe('Ladearbeiten');
     expect(loco.vehicleIds).toHaveLength(1);

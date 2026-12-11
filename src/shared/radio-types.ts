@@ -11,4 +11,5 @@ export type RadioCall = {
   targets: RadioTarget[];
   speaker?: CharacterId;
   line?: VoiceLine;
+  notice?: true;
 };

@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import { G3_ENGINE_CENTER, G3_TENDER_CENTER } from '../shared/g3-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
 import { point, placeAssembly, transform } from './modular/assembly';
@@ -22,6 +23,7 @@ export function g3Parts(variant: G3Variant = 'model', rotation = 0) {
   const parts = [
     ...G3_ROOTS,
     ...g3Frame(rotation),
+    ...locoShuntingSteps('Preußische G 3', 'g3', true),
     ...g3Gear(rotation),
     ...(variant === 'chassis' ? [] : body()),
   ];

@@ -6,6 +6,9 @@ import { automaticConsist } from './freight';
 import { COUPLER_GAP, consistLength, locate, pathLength } from './track';
 import { emit } from './engine-events';
 import { powered, stopped } from './engine-guards';
+import { beginUncoupling } from './shunter-uncoupling';
+import { joinNow, startCoupling } from './shunter-coupling';
+import type { Uncoupling } from '../shared/types';
 import type { CommandContext, CommandOf } from './engine-command-types';
 
 type Front = ReturnType<typeof locate>;
@@ -118,9 +121,21 @@ export function coupleConsist(
   command: CommandOf<'couple'>,
   { automatic }: CommandContext,
 ) {
+  const at = command.at ?? preferredCouplingEnd(s, c);
+  const end = at === 'rear' ? 'rear' : 'front';
+  if (!automatic && startCoupling(s, c, end, coupleNow))
+    return emit(s, 'Rangierer steigt ab und geht zur Kuppelstelle.');
+  coupleNow(s, c, end, automatic);
+}
+export function coupleNow(
+  s: GameState,
+  c: Consist,
+  at: 'front' | 'rear',
+  automatic = false,
+) {
   delete c.signalWait;
   delete c.plan;
-  const rear = (command.at ?? preferredCouplingEnd(s, c)) === 'rear';
+  const rear = at === 'rear';
   if (rear) reverseConsist(s, c);
   try {
     couple(s, c, automatic);
@@ -137,14 +152,20 @@ export function splitConsist(
   s: GameState,
   c: Consist,
   command: CommandOf<'split'>,
+  context: CommandContext,
 ) {
   stopped(s, c, !c.quarry);
   delete c.signalWait;
   delete c.plan;
   checkSplitPoint(c, command.after);
   delete c.journey;
-  const leading = c.vehicleIds.slice(0, command.after),
-    trailing = c.vehicleIds.slice(command.after);
+  if (!context.automatic && beginUncoupling(s, c, command.after))
+    return emit(s, 'Rangierer steigt ab und geht zur Trennstelle.');
+  splitNow(s, c, command.after);
+}
+export function splitNow(s: GameState, c: Consist, after: number) {
+  const leading = c.vehicleIds.slice(0, after),
+    trailing = c.vehicleIds.slice(after);
   parkTrailing(s, c, leading, trailing);
   c.vehicleIds = leading;
   c.status = 'Geteilt';
@@ -179,3 +200,6 @@ function parkTrailing(
     stopReason: 'destination',
   });
 }
+
+export const joinShunted = (s: GameState, c: Consist, u: Uncoupling) =>
+  joinNow(s, c, u, coupleNow);

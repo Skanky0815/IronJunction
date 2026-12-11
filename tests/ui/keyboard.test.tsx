@@ -92,6 +92,7 @@ describe('Tastatur', () => {
       scenarios.t3BeforeWagonsOnGl2(),
     );
     press('k');
+    game.run(60);
     expect(
       game.latest.state.consists.find((c) => c.id === 'c1')?.vehicleIds,
     ).toHaveLength(4);

@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t3AirPump } from './t3-air-pump';
 import { t3HatchParts } from './t3-hatches';
@@ -19,6 +20,7 @@ export function t3Parts(chassis = false) {
       anchors: t3AttachmentAnchors(),
     },
     ...t3Frame(),
+    ...locoShuntingSteps('Preußische T 3', 't3', false),
     ...t3RunningGear(),
     ...t3MotionGear(),
     ...(chassis

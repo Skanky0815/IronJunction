@@ -257,6 +257,7 @@ function validRadio(radio: DomainEvent['radio']) {
       typeof radio.from === 'string' &&
       (radio.speaker === undefined || isCharacter(radio.speaker)) &&
       (radio.line === undefined || isVoiceLine(radio.line)) &&
+      (radio.notice === undefined || radio.notice === true) &&
       Array.isArray(radio.targets) &&
       radio.targets.every(
         (t) =>

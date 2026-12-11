@@ -39,7 +39,7 @@ export function mountedShunter(stand: Vec3, end: 1 | -1) {
     personnelGrabRail(stand, angle),
   ];
 }
-function personnelGrabRail(stand: Vec3, angle: number): PlacedPart {
+export function personnelGrabRail(stand: Vec3, angle: number): PlacedPart {
   const p = point(),
     x = -0.17,
     y = 0.1;

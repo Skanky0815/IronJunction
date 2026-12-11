@@ -18,7 +18,8 @@ test('map personnel follow movement conditions and survive camera rotation', asy
   page.on('pageerror', (e) => errors.push(e.message));
   const map = page.getByTestId('world-map');
   await openTestLevel(page, 'e2e-personal-geschoben');
-  await expect(map).toHaveAttribute('data-shunters', 'c1:wagen-04:1');
+  const onPlatform = /^c1:wagen-04:-?1$/;
+  await expect(map).toHaveAttribute('data-shunters', onPlatform);
   await expect(map).toHaveAttribute(
     'data-crewed-locomotives',
     /(^|,)lok-01(,|$)/,
@@ -26,15 +27,31 @@ test('map personnel follow movement conditions and survive camera rotation', asy
   await page
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
     .click();
-  await expect(map).toHaveAttribute('data-shunters', 'c1:wagen-04:1');
-  for (const level of [
-    'e2e-personal-gezogen',
-    'e2e-personal-halt',
-    'e2e-personal-zug',
-  ]) {
+  await expect(map).toHaveAttribute('data-shunters', onPlatform);
+  for (const level of ['e2e-personal-gezogen', 'e2e-personal-halt']) {
     await openTestLevel(page, level);
-    await expect(map).toHaveAttribute('data-shunters', '');
+    await expect(map).toHaveAttribute('data-shunters', onPlatform);
   }
+  await openTestLevel(page, 'e2e-personal-zug');
+  await expect(map).toHaveAttribute('data-shunters', '');
+  await openTestLevel(page, 'e2e-rangierer-steigt');
+  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:climb$/);
+  await openTestLevel(page, 'e2e-rangierer-geht');
+  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:walk$/);
+  await openTestLevel(page, 'e2e-rangierer-bueckt');
+  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:duck$/);
+  await openTestLevel(page, 'e2e-rangierer-lok');
+  await expect(map).toHaveAttribute('data-shunters', /^c\d+:lok-01:-?1:climb$/);
+  await openTestLevel(page, 'e2e-rangierer-loks');
+  await expect(map).toHaveAttribute(
+    'data-shunters',
+    /^(c\d:rangierlok-\d:-?1,?){6}$/,
+  );
+  await openTestLevel(page, 'e2e-rangierer-kuppelt');
+  await expect(map).toHaveAttribute(
+    'data-shunters',
+    /^c1:wagen-04:-?1:couple$/,
+  );
   expect(errors).toEqual([]);
 });
 

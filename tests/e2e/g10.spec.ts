@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { openTestLevel, point, selectVehicle } from './helpers';
+import {
+  openTestLevel,
+  point,
+  selectVehicle,
+  runShunter,
+  shunterDone,
+} from './helpers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { wagonLevel } from '../../src/test-levels/levels/wagen';
 
@@ -92,11 +98,17 @@ test('the couple shortcut reconnects G10 behind the locomotive after splitting',
   page.on('pageerror', (e) => errors.push(e.message));
   await openTestLevel(page, level.id);
   await selectVehicle(page, 'T 3 · 6101');
+  await runShunter(page);
   await page
     .getByRole('button', { name: 'Nach Fahrzeug 1 trennen', exact: true })
     .click();
-  await expect(page.locator('.consist-heading')).toHaveCount(0);
+  await expect(page.locator('.consist-heading')).toHaveCount(0, {
+    timeout: 60000,
+  });
+  await shunterDone(page);
   await page.keyboard.press('k');
-  await expect(page.locator('.consist-heading')).toContainText('3 Fzg.');
+  await expect(page.locator('.consist-heading')).toContainText('3 Fzg.', {
+    timeout: 60000,
+  });
   expect(errors).toEqual([]);
 });

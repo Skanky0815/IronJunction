@@ -67,7 +67,7 @@ export function placedPersonnel(
 function leg(p: PersonnelPose, role: PersonnelRole, i: number, side: number) {
   const hip = point(p.hip.x, p.hip.y + side * 0.105, p.hip.z),
     knee = p.knees[i];
-  const ankle = point(p.feet[i].x, p.feet[i].y, 0.115),
+  const ankle = point(p.feet[i].x, p.feet[i].y, p.feet[i].z + 0.115),
     color = trouserColor(role);
   return [
     ...personnelBone(hip, knee, 0.095, 0.078, color),
@@ -100,17 +100,17 @@ function arm(p: PersonnelPose, role: PersonnelRole, i: number, side: number) {
       : []),
   ];
 }
-function boot(p: Vec3, tall = false) {
+export function boot(p: Vec3, tall = false) {
   return [
-    box(p.x - 0.085, p.y - 0.052, 0, 0.22, 0.104, 0.023, 0x282b27),
+    box(p.x - 0.085, p.y - 0.052, p.z, 0.22, 0.104, 0.023, 0x282b27),
     ...personnelOval(
-      point(p.x + 0.025, p.y, 0.06),
+      point(p.x + 0.025, p.y, p.z + 0.06),
       point(0.11, 0.052, 0.046),
       C.boots,
     ),
     ...personnelBone(
-      point(p.x, p.y, 0.07),
-      point(p.x, p.y, tall ? 0.36 : 0.16),
+      point(p.x, p.y, p.z + 0.07),
+      point(p.x, p.y, p.z + (tall ? 0.36 : 0.16)),
       tall ? 0.058 : 0.05,
       tall ? 0.06 : 0.05,
       C.boots,
@@ -134,7 +134,7 @@ function shovel() {
     tube(point(-0.15, -0.07, 1.3), point(-0.15, 0.07, 1.3), 0.018, 0x71624e),
   ];
 }
-function foldedFlag(p: PersonnelPose) {
+export function foldedFlag(p: PersonnelPose) {
   const h = p.hip;
   return [
     surface(

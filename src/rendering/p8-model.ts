@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import {
   P8_ART_CENTER,
   P8_ENGINE_CENTER,
@@ -44,6 +45,7 @@ export function p8Parts(
     { id: 'p8:engine', parent: 'p8', origin: point(), shapes: [] },
     { id: 'p8:tender', parent: 'p8', origin: point(), shapes: [] },
     ...p8Frame(motion.rotation),
+    ...locoShuntingSteps('Preußische P 8', 'p8', true),
     ...p8Gear(motion.rotation),
     ...bodyParts(variant),
   ];

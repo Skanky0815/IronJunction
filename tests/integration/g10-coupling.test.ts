@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { g10GameSetup } from '../../src/review/g10-game-setup';
 import { applyCommand } from '../../src/simulation/engine';
@@ -19,6 +20,7 @@ it.each([
     ).filter((id) => id !== 'lok-01' && !ids.includes(id));
     const before = vehiclePoses(validateSave(s));
     applyCommand(s, { type: 'split', consistId: 'c3', after: 1 });
+    settleShunter(s);
     expect(s.consists.find((c) => c.id === 'c3')!.vehicleIds).toEqual([
       'lok-01',
     ]);
@@ -31,6 +33,7 @@ it.each([
       ),
     ).toBe(true);
     applyCommand(s, { type: 'couple', consistId: 'c3' });
+    settleShunter(s);
     expect(s.consists.find((c) => c.id === 'c3')!.vehicleIds).toEqual([
       'lok-01',
       ...ids,

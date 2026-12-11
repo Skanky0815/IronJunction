@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -128,6 +129,7 @@ it('wechselt auch mit gekuppelten Wagen die Richtung und behält den Fahrzeugbes
   ]);
   runUntil(s, idle);
   runCommands(s, [{ type: 'couple', consistId: 'c1' }]);
+  settleShunter(s);
   const c = s.consists[0];
   const ids = [...c.vehicleIds].sort();
   expect(ids).toHaveLength(4);

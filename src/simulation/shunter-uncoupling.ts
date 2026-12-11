@@ -1,0 +1,211 @@
+import type { Consist, GameState, Uncoupling } from '../shared/types';
+import { locoSlot, SHUNTER_PLATFORMS } from '../shared/shunter-platforms';
+import { wagonClass } from './wagon-classes';
+import { radio } from './radio';
+
+export const CLIMB_TIME = 2;
+export const WALK_SPEED = 1.2;
+export const COUPLER_WORK = 5;
+export const DUCK_TIME = 1.5;
+
+type Mount = {
+  id: string;
+  end: 1 | -1;
+  y: 1 | -1;
+  side: 1 | -1 | 0;
+  index: number;
+};
+
+const locoIndex = (s: GameState, ids: string[]) =>
+  ids.findIndex((id) => s.vehicles[id].kind === 'locomotive');
+
+export function hasPlatform(s: GameState, id: string | undefined) {
+  const v = id ? s.vehicles[id] : undefined;
+  const key = v && v.kind !== 'locomotive' ? wagonClass(v.model)?.key : null;
+  return !!key && SHUNTER_PLATFORMS.has(key);
+}
+
+const hasLadder = (s: GameState, id: string) =>
+  !!locoSlot(s.vehicles[id].model, 1);
+
+export function outermost(s: GameState, ids: string[]): Mount | null {
+  const li = locoIndex(s, ids);
+  if (li < 0) return null;
+  const side = li < ids.length - 1 ? 1 : -1;
+  const i = side > 0 ? ids.length - 1 : 0;
+  if (i === li) return null;
+  const id = ids[i];
+  const end = (-side * s.vehicles[id].facing) as 1 | -1;
+  return { id, end, y: end, side, index: i };
+}
+
+function locoMount(s: GameState, c: Consist): Mount | null {
+  const li = locoIndex(s, c.vehicleIds);
+  if (li < 0 || c.vehicleIds.length !== 1) return null;
+  const id = c.vehicleIds[li];
+  if (!hasLadder(s, id)) return null;
+  const end = c.shunterEnd ?? (-s.vehicles[id].facing as 1 | -1);
+  return { id, end, y: c.shunterSide ?? end, side: 0, index: li };
+}
+
+export function shunterWagon(s: GameState, c: Consist): Mount | null {
+  if (c.movementMode !== 'shunt' || c.offstage) return null;
+  const w = outermost(s, c.vehicleIds);
+  if (w) return hasPlatform(s, w.id) ? w : null;
+  return locoMount(s, c);
+}
+
+export function offsets(s: GameState, ids: string[]) {
+  const out = [0];
+  for (const id of ids) out.push(out.at(-1)! + s.vehicles[id].length);
+  return out;
+}
+
+export function mountAlong(s: GameState, ids: string[], m: Mount) {
+  const at = offsets(s, ids),
+    v = s.vehicles[m.id];
+  const slot = locoSlot(v.model, m.end);
+  if (v.kind === 'locomotive' && slot)
+    return at[m.index] + v.length / 2 - slot.x * v.facing;
+  return m.index === ids.length - 1 ? at.at(-1)! : at[m.index];
+}
+
+function remaining(s: GameState, c: Consist, after: number) {
+  const li = locoIndex(s, c.vehicleIds);
+  return li < after ? c.vehicleIds.slice(0, after) : c.vehicleIds.slice(after);
+}
+
+export function uncouplingTimes(u: Pick<Uncoupling, 'walk' | 'back'>) {
+  const down = CLIMB_TIME,
+    there = down + u.walk / WALK_SPEED,
+    under = there + DUCK_TIME,
+    split = under + COUPLER_WORK,
+    out = split + DUCK_TIME,
+    home = out + u.back / WALK_SPEED;
+  return { down, there, under, split, out, home, total: home + CLIMB_TIME };
+}
+
+function locoTarget(
+  s: GameState,
+  c: Consist,
+  from: Mount,
+  after: number,
+): Mount | null {
+  const li = locoIndex(s, c.vehicleIds),
+    id = c.vehicleIds[li],
+    facing = s.vehicles[id].facing;
+  if (!hasLadder(s, id)) return null;
+  const end = (li < after ? -facing : facing) as 1 | -1;
+  const world = from.y * s.vehicles[from.id].facing;
+  return { id, end, y: (world * facing) as 1 | -1, side: 0, index: li };
+}
+
+function targetOf(s: GameState, c: Consist, after: number, from: Mount) {
+  const rest = outermost(s, remaining(s, c, after));
+  if (rest)
+    return hasPlatform(s, rest.id) ? { mount: rest, loco: false } : null;
+  const loco = locoTarget(s, c, from, after);
+  return loco ? { mount: loco, loco: true } : null;
+}
+
+function plan(s: GameState, c: Consist, after: number) {
+  const from = shunterWagon(s, c);
+  const li = locoIndex(s, c.vehicleIds);
+  if (!from || from.side === 0 || from.index < after === li < after)
+    return null;
+  const target = targetOf(s, c, after, from);
+  if (!target) return null;
+  const joint = offsets(s, c.vehicleIds)[after];
+  const along = (m: Mount) => Math.abs(joint - mountAlong(s, c.vehicleIds, m));
+  const back = target.loco ? along(target.mount) : 0;
+  return { from, target: target.mount, walk: along(from), back };
+}
+
+export function beginUncoupling(s: GameState, c: Consist, after: number) {
+  const route = plan(s, c, after);
+  if (!route) return false;
+  if (c.uncoupling) {
+    if (c.uncoupling.after === after && !c.uncoupling.split) return true;
+    throw Error('Der Rangierer kuppelt gerade ab.');
+  }
+  c.uncoupling = {
+    after,
+    elapsed: 0,
+    walk: route.walk,
+    back: route.back,
+    fromId: route.from.id,
+    wagonId: route.target.id,
+    end: route.target.end,
+    side: route.target.y,
+    vehicleIds: [...c.vehicleIds],
+    split: false,
+  };
+  c.status = 'Rangierer kuppelt ab';
+  return true;
+}
+
+export type SplitNow = (s: GameState, c: Consist, after: number) => void;
+
+function split(s: GameState, c: Consist, u: Uncoupling, splitNow: SplitNow) {
+  delete c.uncoupling;
+  splitNow(s, c, u.after);
+  const kept = s.consists.find((x) => x.vehicleIds.includes(u.wagonId))!;
+  if (kept.vehicleIds.length === 1) {
+    kept.shunterEnd = u.end;
+    kept.shunterSide = u.side;
+  }
+  kept.uncoupling = {
+    ...u,
+    split: true,
+    after: kept === c ? kept.vehicleIds.length : 0,
+    vehicleIds: [...kept.vehicleIds],
+  };
+  kept.status = 'Rangierer steigt auf';
+}
+
+function confirm(s: GameState, c: Consist, u: Uncoupling) {
+  delete c.uncoupling;
+  const joined = u.kind === 'couple';
+  c.status = joined ? 'Wagen angekuppelt' : 'Wagen abgestellt';
+  radio(
+    s,
+    {
+      role: 'driver',
+      from: 'Fritz Mertens · Rangierer',
+      targets: [{ kind: 'vehicle', id: u.wagonId }],
+      speaker: 'fritz-mertens',
+      notice: true,
+    },
+    `${joined ? 'Wagen angekuppelt' : 'Wagen abgestellt'}. Fritz ist wieder auf der Bühne.`,
+    'success',
+  );
+}
+
+function unchanged(c: Consist, u: Uncoupling) {
+  return (
+    c.target === null &&
+    c.speed === 0 &&
+    JSON.stringify(c.vehicleIds) === JSON.stringify(u.vehicleIds)
+  );
+}
+
+export type ShunterWork = {
+  split: SplitNow;
+  join: (s: GameState, c: Consist, u: Uncoupling) => void;
+};
+
+function advance(s: GameState, c: Consist, dt: number, work: ShunterWork) {
+  const u = c.uncoupling!;
+  if (!unchanged(c, u)) return void delete c.uncoupling;
+  u.elapsed += dt;
+  const times = uncouplingTimes(u);
+  if (!u.split && u.elapsed >= times.split)
+    return u.kind === 'couple'
+      ? work.join(s, c, u)
+      : split(s, c, u, work.split);
+  if (u.split && u.elapsed >= times.total) confirm(s, c, u);
+}
+
+export function tickUncoupling(s: GameState, dt: number, work: ShunterWork) {
+  for (const c of [...s.consists]) if (c.uncoupling) advance(s, c, dt, work);
+}

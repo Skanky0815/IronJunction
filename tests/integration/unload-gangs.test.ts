@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -77,6 +78,7 @@ describe('Entladekolonnen', () => {
     loco.head = wagons.head - consistLength(s, wagons) - COUPLER_GAP;
     loco.movementMode = 'shunt';
     applyCommand(s, { type: 'couple', consistId: loco.id });
+    settleShunter(s);
     expect(gangsBusy(s, 'saw')).toBe(0);
     expect(working(s)).toHaveLength(0);
   });

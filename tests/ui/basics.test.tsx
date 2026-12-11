@@ -20,11 +20,13 @@ describe('Fahrzeuginspektor', () => {
     const game = renderShell(scenarios.t3BeforeWagonsOnGl2());
     expect(text('.order-status')).toContain('Halt vor belegtem Gleis');
     game.send({ type: 'couple', consistId: 'c1' });
+    game.run(60);
     expect(text('.consist-heading')).toContain('4 Fzg.');
     game.send({ type: 'reverse', consistId: 'c1' });
     const list = document.querySelector('.consist-list') as HTMLElement;
     expect(within(list).getAllByRole('button')[0].textContent).toContain('T 3');
     click('Nach Fahrzeug 1 trennen');
+    game.run(60);
     expect(document.querySelector('.consist-heading')).toBeNull();
   });
 

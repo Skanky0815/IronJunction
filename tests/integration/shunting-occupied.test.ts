@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
@@ -106,6 +107,7 @@ it('fährt über die vorbereitete Rangierfahrstraße an die abgestellten Wagen h
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
   applyCommand(s, { type: 'couple', consistId: c.id });
+  settleShunter(s);
   expect(c.vehicleIds).toEqual(['wagen-01', 'wagen-02', 'wagen-03', 'lok-01']);
   expect(vehicles(s)).toEqual(ids);
   expect(validateSave(s)).toEqual(s);
@@ -126,6 +128,7 @@ it('stellt Wagen auf dem teilweise belegten Gleis ab, sodass mehrere getrennte V
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
   applyCommand(s, { type: 'couple', consistId: c.id });
+  settleShunter(s);
   expect(c.vehicleIds).toHaveLength(4);
   applyCommand(s, { type: 'reverse', consistId: c.id });
   applyCommand(s, {
@@ -150,6 +153,7 @@ it('stellt Wagen auf dem teilweise belegten Gleis ab, sodass mehrere getrennte V
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
   applyCommand(s, { type: 'split', consistId: c.id, after: 3 });
+  settleShunter(s);
   const block = blockAt(s.network, 'g2', 300)!;
   const inBlock = new Set(
     occupancy(s)

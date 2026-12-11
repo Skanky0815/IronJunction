@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import { t11Hatches } from './t11-hatches';
 import { T11_REST } from './t11-motion';
 import type { T11Motion } from './t11-motion';
@@ -16,6 +17,7 @@ export function t11Parts(chassis = false, motion: T11Motion = T11_REST) {
   return [
     { id: 't11', origin: point(), shapes: [], anchors: t11Anchors() },
     ...t11Frame(),
+    ...locoShuntingSteps('Preußische T 11', 't11', false),
     ...t11RunningGear(motion.rotation),
     ...t11MotionGear(motion.rotation),
     ...(chassis

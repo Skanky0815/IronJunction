@@ -1,6 +1,7 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { applyCommand } from '../../src/simulation/engine';
+import { applyCommand, tick } from '../../src/simulation/engine';
 import { couplerPoints } from '../../src/simulation/couplers';
 import { vehiclePoses } from '../../src/simulation/track';
 import { scenarios } from '../helpers/scenarios';
@@ -35,6 +36,7 @@ describe('coupler points', () => {
     expect(point.command).toEqual({ type: 'couple', consistId: lok(s).id });
     const before = poses(s);
     applyCommand(s, point.command);
+    settleShunter(s);
     expect(lok(s).vehicleIds).toHaveLength(4);
     samePoses(poses(s), before);
     expect(couplePoints(s)).toHaveLength(0);
@@ -51,8 +53,12 @@ describe('coupler points', () => {
   it('splits at exactly the clicked joint and offers it again for coupling', () => {
     const s = scenarios.t3BeforeWagonsOnGl2();
     applyCommand(s, couplePoints(s)[0].command);
+    settleShunter(s);
     const joint = couplerPoints(s).find((p) => p.key.endsWith(':2'))!;
     applyCommand(s, joint.command);
+    settleShunter(s);
+    for (let i = 0; i < 20 * 120 && s.consists.some((c) => c.uncoupling); i++)
+      tick(s);
     expect(lok(s).vehicleIds).toHaveLength(2);
     const [again] = couplePoints(s);
     expect(again.x).toBeCloseTo(joint.x, 6);
@@ -71,6 +77,7 @@ describe('coupler points', () => {
     });
     const before = poses(s);
     applyCommand(s, point.command);
+    settleShunter(s);
     expect(lok(s).vehicleIds).toHaveLength(4);
     expect(lok(s).vehicleIds[0]).toBe(head);
     samePoses(poses(s), before);

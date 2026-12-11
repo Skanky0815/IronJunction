@@ -7,6 +7,8 @@ import {
   openTestLevel,
   selectVehicle,
   steadyCamera,
+  runShunter,
+  shunterDone,
 } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
@@ -71,11 +73,17 @@ test('coupling, reversing and splitting keep following the locomotive', async ({
   await selectVehicle(page, T3);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await runShunter(page);
   await page.keyboard.press('k');
-  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.');
+  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.', {
+    timeout: 60000,
+  });
+  await shunterDone(page);
   await page.keyboard.press('r');
   await page.getByRole('button', { name: 'Nach Fahrzeug 1 trennen' }).click();
-  await expect(page.locator('.consist-heading')).toHaveCount(0);
+  await expect(page.locator('.consist-heading')).toHaveCount(0, {
+    timeout: 60000,
+  });
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   await expect(map).toHaveAttribute('data-follow', '');

@@ -1,3 +1,4 @@
+import { locoShuntingSteps } from './loco-shunting-steps';
 import { G81_ENGINE_CENTER, G81_TENDER_CENTER } from '../shared/g81-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
 import { g81Anchors } from './g81-anchors';
@@ -25,6 +26,7 @@ export function g81Parts(
     { id: 'g81:engine', parent: 'g81', origin: point(), shapes: [] },
     { id: 'g81:tender', parent: 'g81', origin: point(), shapes: [] },
     ...g81Frame(motion.rotation),
+    ...locoShuntingSteps('Preußische G 8.1', 'g81', true),
     ...g81MotionGear(motion.rotation),
     ...(variant === 'chassis'
       ? []

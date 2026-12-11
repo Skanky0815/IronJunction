@@ -1,5 +1,6 @@
 import type { CharacterId } from '../../shared/characters';
 import otto from '../../rendering/assets/portraits/otto-krueger.webp';
+import fritz from '../../rendering/assets/portraits/fritz-mertens.webp';
 import willi from '../../rendering/assets/portraits/willi-boettcher.webp';
 import emil from '../../rendering/assets/portraits/emil-kroll.webp';
 import paul from '../../rendering/assets/portraits/paul-ebert.webp';
@@ -10,6 +11,7 @@ import albrecht from '../../rendering/assets/portraits/albrecht-von-hagen.webp';
 
 const PORTRAITS: Partial<Record<CharacterId, string>> = {
   'otto-krueger': otto,
+  'fritz-mertens': fritz,
   'willi-boettcher': willi,
   'emil-kroll': emil,
   'paul-ebert': paul,

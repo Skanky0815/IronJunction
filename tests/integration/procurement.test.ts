@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -151,6 +152,7 @@ describe('Werkstatt', () => {
     expect(s.workshop.queue).toEqual([third.vehicleIds[0]]);
     expect(validateSave(s)).toEqual(s);
     applyCommand(s, { type: 'couple', consistId: third.id, at: 'rear' });
+    settleShunter(s);
     expect(second.vehicleIds).toHaveLength(1);
     for (let i = 0; i < 121 * 20; i++) tick(s);
     expect(third.service?.kind).toBe('repair');

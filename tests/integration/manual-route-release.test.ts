@@ -1,3 +1,4 @@
+import { settleShunter } from '../helpers/uncouple';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -90,8 +91,10 @@ it('speichert eine befahrene Rangierfahrstraße mit darin abgestellten Wagen kon
   });
   until(s, () => !c.journey && c.target === null);
   applyCommand(s, { type: 'couple', consistId: c.id });
+  settleShunter(s);
   expect(c.vehicleIds).toHaveLength(4);
   applyCommand(s, { type: 'split', consistId: c.id, after: 1 });
+  settleShunter(s);
   expect(
     occupancy(s)
       .filter((o) => o.edgeId === 'g2')
