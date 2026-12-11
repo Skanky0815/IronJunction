@@ -1,6 +1,6 @@
 import { IIC13_GEOMETRY as G } from '../shared/iic13-geometry';
-import type { WagonClass } from './wagon-classes';
-export const iic13Wagon: WagonClass = {
+import type { WagonDraft } from './wagon-classes';
+export const iic13Wagon: WagonDraft = {
   key: 'iic13',
   mark: 'G',
   name: 'Dreiachsiger gedeckter Güterwagen',
@@ -15,7 +15,6 @@ export const iic13Wagon: WagonClass = {
   weight: 12.5,
   capacity: 15,
   cab: 'always',
-  maxSpeed: 100,
   loads: ['Stückgut', 'Eilgut', 'Expressgut', 'nässeempfindliches Gut'],
   goods: [
     { commodity: 'Stückgut', amount: 14, duration: 100 },

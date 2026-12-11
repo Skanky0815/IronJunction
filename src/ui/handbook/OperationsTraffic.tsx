@@ -240,6 +240,18 @@ function ExpressGoodsItem() {
   );
 }
 
+function SpeedItem() {
+  return (
+    <li>
+      Ein Zug fährt höchstens so schnell wie sein langsamstes Fahrzeug; die
+      Wagenwerte stehen im Katalog. Schlepptenderloks fahren mit dem Tender
+      voran höchstens 45 km/h. Bei Zügen mit Wagen begrenzt außerdem das
+      Bremsgewicht. Im Fahrzeugfenster zeigt „Zulässig“ die gerade geltende
+      Grenze und ihren Grund.
+    </li>
+  );
+}
+
 export function PassengerSection() {
   return (
     <Section title="Personen- und Durchgangsverkehr">
@@ -263,9 +275,7 @@ export function PassengerSection() {
           Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet
           der Zug am Ausfahrsignal.
         </li>
-        <li>
-          Schlepptenderloks fahren mit dem Tender voran höchstens 45 km/h.
-        </li>
+        <SpeedItem />
       </ul>
     </Section>
   );
@@ -274,21 +284,23 @@ export function PassengerSection() {
 function TransferBrakeText() {
   return (
     <p>
-      Die Übergabe fährt höchstens 30 km/h. Ihre Bremsprüfung berücksichtigt
-      Zugmasse und Streckenanforderung. Bei eigenen Übergaben teilst du die
-      Bremser in der Zugbildungsprüfung ein; alle übrigen Züge, auch Personen-
-      und eigene Zugfahrten, besetzen nach denselben Regeln nur die nötigen
-      Handbremsen. Bei Zugfahrten stehen Bremser an diesen Bremsen und blicken
-      zur Lok; beim Rangieren und an abgestellten Wagen erscheinen sie nicht.
-      Abteilwagen und PwPost haben neben der durchgehenden Bremse eine
-      Handbremse im Bremserhaus, die nur besetzt zählt. Die D-Zugwagen AB4ü,
-      B4ü, BC4ü und C4ü bremsen nur durchgehend und fahren ohne Bremser. Die
-      Zugbildung wählt nötigenfalls Bremsvarianten der benötigten Wagen. Auch
-      der Abholzug muss genügend Bremsgewicht und verteilte Bremsen haben:
-      höchstens acht ungebremste Wagenachsen hintereinander. Bei Ablehnung Wagen
-      mit Handbremse einreihen oder den Zug verkürzen. Eine offene
-      Omk-Bremserbühne zählt ebenso wie eine Handbremse im Bremserhaus. Die
-      Anzeige im Übergabefenster zeigt den aktuellen Lokverband.
+      Jede Übergabe muss genug Bremsgewicht für 30 km/h haben; mit mehr
+      besetzten Bremsen darf sie schneller fahren, bis zur Grenze von Fahrzeugen
+      und Strecke. Bei eigenen Übergaben teilst du die Bremser in der
+      Zugbildungsprüfung ein; alle übrigen Züge, auch Personen- und eigene
+      Zugfahrten, besetzen nach denselben Regeln die Handbremsen, die sie für
+      die Höchstgeschwindigkeit ihrer Fahrzeuge brauchen. Bei Zugfahrten stehen
+      Bremser an diesen Bremsen und blicken zur Lok; beim Rangieren und an
+      abgestellten Wagen erscheinen sie nicht. Abteilwagen und PwPost haben
+      neben der durchgehenden Bremse eine Handbremse im Bremserhaus, die nur
+      besetzt zählt. Die D-Zugwagen AB4ü, B4ü, BC4ü und C4ü bremsen nur
+      durchgehend und fahren ohne Bremser. Die Zugbildung wählt nötigenfalls
+      Bremsvarianten der benötigten Wagen. Auch der Abholzug muss genügend
+      Bremsgewicht und verteilte Bremsen haben: höchstens acht ungebremste
+      Wagenachsen hintereinander. Bei Ablehnung Wagen mit Handbremse einreihen
+      oder den Zug verkürzen. Eine offene Omk-Bremserbühne zählt ebenso wie eine
+      Handbremse im Bremserhaus. Die Anzeige im Übergabefenster zeigt den
+      aktuellen Lokverband.
     </p>
   );
 }

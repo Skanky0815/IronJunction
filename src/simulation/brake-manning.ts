@@ -8,6 +8,7 @@ import {
 } from './freight-brakes';
 import { formationViolations } from './transfer-formation';
 import { tailViolation } from './transfer-formation-rules';
+import { formationCapKmh } from './brake-vmax';
 
 export const capable = (v: Vehicle) => brakeEquipment(v).handWeight > 0;
 const axlesOf = (vehicles: Vehicle[]) =>
@@ -79,4 +80,18 @@ export function manBrakes(vehicles: Vehicle[], rule: FreightBrakeRule) {
   return formationViolations(vehicles, brakemen, rule, report).length
     ? null
     : brakemen;
+}
+
+const MANNING_STEP = 5;
+
+export function manBrakesUpTo(
+  vehicles: Vehicle[],
+  rule: FreightBrakeRule,
+  capKmh = formationCapKmh(vehicles),
+) {
+  for (let v = Math.floor(capKmh); v > rule.speedKmh; v -= MANNING_STEP) {
+    const men = manBrakes(vehicles, { ...rule, speedKmh: v });
+    if (men) return men;
+  }
+  return manBrakes(vehicles, rule);
 }

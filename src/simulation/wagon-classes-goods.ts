@@ -4,21 +4,21 @@ import { pfwWagon } from './wagon-classes-pfw';
 import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import { flatWagons, railWagon } from './wagon-classes-flat';
 import { bolsterWagons } from './wagon-classes-bolster';
-import type { WagonClass } from './wagon-classes';
+import type { WagonDraft } from './wagon-classes';
 
-type Spec = Omit<WagonClass, 'group' | 'assumed' | 'model'> & {
+type Spec = Omit<WagonDraft, 'group' | 'assumed' | 'model'> & {
   assumed?: string[];
   model?: string;
 };
 
-const goods = (spec: Spec): WagonClass => ({
+const goods = (spec: Spec): WagonDraft => ({
   ...spec,
   model: spec.model ?? `${spec.mark} · ${spec.name}`,
   group: 'Güter',
   assumed: spec.assumed ?? [],
 });
 
-export const goodsWagons: WagonClass[] = [
+export const goodsWagons: WagonDraft[] = [
   ...gmlWagons,
   goods({
     key: 'g',

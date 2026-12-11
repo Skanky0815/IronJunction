@@ -1,6 +1,6 @@
 import { PW4_LENGTH, PW4_BOGIE, PW4_TEMPLATES } from '../shared/pw4-templates';
-import type { WagonClass } from './wagon-classes';
-export const pw4Wagons: WagonClass[] = Object.entries(PW4_TEMPLATES).map(
+import type { WagonDraft } from './wagon-classes';
+export const pw4Wagons: WagonDraft[] = Object.entries(PW4_TEMPLATES).map(
   ([key, spec]) => ({
     key,
     mark: spec.mark,

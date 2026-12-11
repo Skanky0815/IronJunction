@@ -1,4 +1,4 @@
-import { Gauge, Scale, UsersRound } from 'lucide-react';
+import { Gauge, Scale, Timer, UsersRound } from 'lucide-react';
 import type { transferFormation } from '../../simulation/transfer-formation';
 import { tonnes } from '../ledger/format';
 
@@ -25,6 +25,23 @@ export function FormationMetrics({ report }: { report: Report }) {
         </small>
       </div>
       <BrakemenMetric report={report} />
+      <VmaxMetric report={report} />
+    </div>
+  );
+}
+
+function VmaxMetric({ report }: { report: Report }) {
+  return (
+    <div className="transfer-metric" data-testid="formation-vmax">
+      <span>
+        <Timer size={14} /> Höchstgeschwindigkeit
+      </span>
+      <b>{report.vmax.kmh} km/h</b>
+      <small>
+        {report.vmax.braked
+          ? 'durch Bremsgewicht begrenzt'
+          : 'durch Fahrzeuge oder Strecke begrenzt'}
+      </small>
     </div>
   );
 }

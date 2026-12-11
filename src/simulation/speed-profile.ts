@@ -1,5 +1,10 @@
-import { transferBrakeRule } from './transfer-formation';
-import { freightBrakeRule } from './freight-brakes';
+import {
+  assignedBrakemen,
+  consistBrakeRule,
+  storedBrakemen,
+} from './train-brakemen';
+import { brakeVmaxKmh } from './brake-vmax';
+import { formationVehicles } from './transfer-formation-rules';
 import type {
   Consist,
   GameState,
@@ -16,7 +21,16 @@ export const DIVERGING_LIMIT = 40 * KMH;
 export const SERVICE_BRAKE = 0.65;
 const LOOKAHEAD = 0.1;
 
-type Restriction = { from: number; to: number; limit: number };
+export type PathReason = 'Gleisabschnitt' | 'abzweigende Weiche';
+export type VmaxReason =
+  'Lok' | 'Wagen' | 'Tender voraus' | 'Rangierfahrt' | 'Bremsregel';
+export type Vmax = { limit: number; reason: VmaxReason };
+type Restriction = {
+  from: number;
+  to: number;
+  limit: number;
+  reason: PathReason;
+};
 
 function legEnd(network: Network, leg: Leg) {
   const edge = network.edges[leg.edgeId];
@@ -41,6 +55,7 @@ function divergingTurnout(
     from: boundary - before,
     to: boundary + after,
     limit: DIVERGING_LIMIT,
+    reason: 'abzweigende Weiche',
   };
 }
 
@@ -50,7 +65,12 @@ export function pathRestrictions(network: Network, path: Leg[]) {
   path.forEach((leg, i) => {
     const edge = network.edges[leg.edgeId];
     const end = start + edge.geometry.length;
-    out.push({ from: start, to: end, limit: edge.speedLimit });
+    out.push({
+      from: start,
+      to: end,
+      limit: edge.speedLimit,
+      reason: 'Gleisabschnitt',
+    });
     const next = path[i + 1];
     const turnout = next && divergingTurnout(network, [leg, next], end);
     if (turnout) out.push(turnout);
@@ -69,23 +89,78 @@ export function tenderFirst(v: Vehicle) {
   );
 }
 
-function maxSpeed(v: Vehicle) {
-  const limit = v.maxSpeed * KMH;
-  return tenderFirst(v) ? Math.min(limit, TENDER_FIRST_LIMIT) : limit;
+function vehicleVmax(v: Vehicle): Vmax {
+  const own = v.maxSpeed * KMH;
+  if (tenderFirst(v) && TENDER_FIRST_LIMIT < own)
+    return { limit: TENDER_FIRST_LIMIT, reason: 'Tender voraus' };
+  return { limit: own, reason: v.kind === 'locomotive' ? 'Lok' : 'Wagen' };
+}
+
+const strictest = (limits: Vmax[]) =>
+  limits.reduce((best, x) => (x.limit < best.limit ? x : best));
+
+type Brakemen = string[] | undefined;
+
+function brakeVmax(
+  s: GameState,
+  c: Consist,
+  capKmh: number,
+  brakemen: Brakemen,
+): Vmax {
+  const vehicles = formationVehicles(c.vehicleIds.map((id) => s.vehicles[id]));
+  const rule = consistBrakeRule(s, c);
+  const men = brakemen ?? assignedBrakemen(s, c);
+  const kmh = brakeVmaxKmh(vehicles, rule, men, capKmh);
+  return { limit: kmh * KMH, reason: 'Bremsregel' };
+}
+
+const cache = new Map<string, Vmax>();
+const CACHE_SIZE = 512;
+
+function vmaxKey(
+  s: GameState,
+  c: Consist,
+  mode: Consist['movementMode'],
+  brakemen: Brakemen,
+) {
+  const vehicles = c.vehicleIds.map((id) => {
+    const v = s.vehicles[id];
+    return [id, v.model, v.load, v.facing, v.maxSpeed, v.brakeCab];
+  });
+  const men = brakemen ?? storedBrakemen(s, c);
+  const brakes = [consistBrakeRule(s, c), brakemen ? 'set' : 'auto', men];
+  return JSON.stringify([mode, brakes, vehicles]);
+}
+
+function computeVmax(
+  s: GameState,
+  c: Consist,
+  mode: Consist['movementMode'],
+  brakemen: Brakemen,
+) {
+  const own = strictest(c.vehicleIds.map((id) => vehicleVmax(s.vehicles[id])));
+  if (mode === 'shunt')
+    return strictest([own, { limit: SHUNTING_LIMIT, reason: 'Rangierfahrt' }]);
+  return strictest([own, brakeVmax(s, c, own.limit / KMH, brakemen)]);
+}
+
+export function consistVmax(
+  s: GameState,
+  c: Consist,
+  mode: Consist['movementMode'] = c.movementMode,
+  brakemen?: string[],
+): Vmax {
+  const key = vmaxKey(s, c, mode, brakemen);
+  const known = cache.get(key);
+  if (known) return known;
+  const result = computeVmax(s, c, mode, brakemen);
+  if (cache.size >= CACHE_SIZE) cache.clear();
+  cache.set(key, result);
+  return result;
 }
 
 export function vehicleLimit(s: GameState, c: Consist) {
-  const trip = s.transfers.trips.find((t) => t.consistId === c.id);
-  return Math.min(
-    c.movementMode === 'shunt' ? SHUNTING_LIMIT : Infinity,
-    c.movementMode === 'train' && c.id === s.freight?.consistId
-      ? freightBrakeRule(s).speedKmh * KMH
-      : Infinity,
-    trip && c.train?.category === 'Üb'
-      ? transferBrakeRule(s, trip.neighbourId).speedKmh * KMH
-      : Infinity,
-    ...c.vehicleIds.map((id) => maxSpeed(s.vehicles[id])),
-  );
+  return consistVmax(s, c).limit;
 }
 
 export function speedLimit(s: GameState, c: Consist, horizon = 0) {
@@ -103,4 +178,18 @@ export function speedLimit(s: GameState, c: Consist, horizon = 0) {
     );
   }
   return limit;
+}
+
+export type LimitReason = VmaxReason | PathReason;
+
+export function currentVmax(s: GameState, c: Consist) {
+  const rear = c.head - consistLength(s, c);
+  const touched = pathRestrictions(s.network, c.path).filter(
+    (r) => r.to > rear && r.from <= c.head,
+  );
+  return touched.reduce<{ limit: number; reason: LimitReason }>(
+    (best, r) =>
+      r.limit < best.limit ? { limit: r.limit, reason: r.reason } : best,
+    consistVmax(s, c),
+  );
 }

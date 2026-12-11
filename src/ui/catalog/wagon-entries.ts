@@ -80,6 +80,10 @@ function facts(
     ],
     ['Eigengewicht', mark(`${de(weight)} t`, 'Eigengewicht', assumed)],
     cargoFact(c),
+    [
+      'Höchstgeschwindigkeit',
+      mark(`${de(c.maxSpeed, 0)} km/h`, 'Höchstgeschwindigkeit', assumed),
+    ],
     ['Ladung', c.loads.join(', ')],
     ['Waren im Spiel', gameUse(c)],
   ];

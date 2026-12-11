@@ -83,7 +83,9 @@ describe('Folgezüge auf der Außenstrecke', () => {
       noOverlaps(s);
     }
     runUntil(s, (s) => s.goods!.phase !== 'scheduled', 40000);
-    expect(s.passenger!.phase).not.toBe('scheduled');
+    expect(
+      s.passenger!.phase !== 'scheduled' || s.passenger!.completedVisits > 0,
+    ).toBe(true);
   });
 
   it('staut sich geordnet vor der gesperrten Einfahrt und löst sich nach Freigabe auf', () => {

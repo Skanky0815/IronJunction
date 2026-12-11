@@ -1,8 +1,9 @@
 import type { Consist, GameState, Network, Portal } from '../shared/types';
 import { accelerationLimit, brakingDistance, SERVICE_BRAKE } from './motion';
-import { KMH, vehicleLimit } from './speed-profile';
+import { consistVmax, KMH } from './speed-profile';
+import { LINE_VMAX_KMH } from './line-speed';
 
-export const LINE_VMAX = 100 * KMH;
+export const LINE_VMAX = LINE_VMAX_KMH * KMH;
 export const LINE_LENGTHS: Record<string, number> = {
   westhafen: 5000,
   lindenau: 9000,
@@ -29,8 +30,15 @@ export function lineLength(network: Network, portalId: string) {
   return neighbour ? (LINE_LENGTHS[neighbour] ?? 0) : 0;
 }
 
-export function runLimit(s: GameState, c: Consist) {
-  return Math.min(LINE_VMAX, vehicleLimit(s, { ...c, movementMode: 'train' }));
+export function runVmax(s: GameState, c: Consist, brakemen?: string[]) {
+  const own = consistVmax(s, c, 'train', brakemen);
+  return own.limit < LINE_VMAX
+    ? own
+    : { limit: LINE_VMAX, reason: 'Strecke' as const };
+}
+
+export function runLimit(s: GameState, c: Consist, brakemen?: string[]) {
+  return runVmax(s, c, brakemen).limit;
 }
 
 function step(
@@ -50,12 +58,12 @@ function step(
 const cache = new Map<string, LineRun>();
 const CACHE_SIZE = 256;
 
-function runKey(s: GameState, c: Consist, meters: number, stop: boolean) {
+function runKey(s: GameState, c: Consist, limit: number, legKey: string) {
   const vehicles = c.vehicleIds.map((id) => {
     const v = s.vehicles[id];
     return `${id}:${v.load}:${v.facing}:${v.maxSpeed}`;
   });
-  return `${runLimit(s, c)}|${meters}|${stop}|${vehicles.join(',')}`;
+  return `${limit}|${legKey}|${vehicles.join(',')}`;
 }
 
 export function lineRun(
@@ -63,11 +71,13 @@ export function lineRun(
   c: Consist,
   meters: number,
   stop: boolean,
+  brakemen?: string[],
 ): LineRun {
-  const key = runKey(s, c, meters, stop);
+  const limit = runLimit(s, c, brakemen);
+  const key = runKey(s, c, limit, `${meters}|${stop}`);
   const known = cache.get(key);
   if (known) return known;
-  const result = simulateRun(s, c, meters, stop);
+  const result = simulateRun(s, c, { meters, stop, limit });
   if (cache.size >= CACHE_SIZE) cache.clear();
   cache.set(key, result);
   return result;
@@ -76,10 +86,8 @@ export function lineRun(
 function simulateRun(
   s: GameState,
   c: Consist,
-  meters: number,
-  stop: boolean,
+  { meters, stop, limit }: { meters: number; stop: boolean; limit: number },
 ): LineRun {
-  const limit = runLimit(s, c);
   const run = { speed: 0, left: meters, limit, stop, peak: 0 };
   let seconds = 0;
   while (run.left > 1e-6 && seconds < LINE_MAX_TRAVEL_TIME) {
@@ -99,10 +107,20 @@ function simulateRun(
   };
 }
 
-export function inboundRun(s: GameState, c: Consist, portalId: string) {
-  return lineRun(s, c, lineLength(s.network, portalId), false);
+export function inboundRun(
+  s: GameState,
+  c: Consist,
+  portalId: string,
+  brakemen?: string[],
+) {
+  return lineRun(s, c, lineLength(s.network, portalId), false, brakemen);
 }
 
-export function outboundRun(s: GameState, c: Consist, portalId: string) {
-  return lineRun(s, c, lineLength(s.network, portalId), true);
+export function outboundRun(
+  s: GameState,
+  c: Consist,
+  portalId: string,
+  brakemen?: string[],
+) {
+  return lineRun(s, c, lineLength(s.network, portalId), true, brakemen);
 }

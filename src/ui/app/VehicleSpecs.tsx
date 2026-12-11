@@ -4,13 +4,30 @@ import type { VehicleProps } from './derive';
 import { WorkshopInfo } from './WorkshopInfo';
 import { Spec } from './Spec';
 import { LocomotiveSupplies } from './LocomotiveSupplies';
+import { currentVmax } from '../../simulation/speed-profile';
 
-function MotionSpecs({ vehicle, consist }: Omit<VehicleProps, 'ctx'>) {
+const hasLoco = (s: VehicleProps['ctx']['state'], id: string) =>
+  s.vehicles[id].kind === 'locomotive';
+
+function VmaxSpec({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
+  const s = ctx.state;
+  if (consist.offstage || !consist.vehicleIds.some((id) => hasLoco(s, id)))
+    return null;
+  const vmax = currentVmax(s, consist);
+  return (
+    <Spec label="Zulässig" testId="vmax">
+      {Math.round(vmax.limit * 3.6)} <small>km/h · {vmax.reason}</small>
+    </Spec>
+  );
+}
+
+function MotionSpecs({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <>
       <Spec label="Geschwindigkeit" testId="speed">
         {(consist.speed * 3.6).toFixed(0)} <small>km/h</small>
       </Spec>
+      <VmaxSpec ctx={ctx} consist={consist} />
       <Spec label="Technischer Zustand">
         <span className="condition-dot" />
         {vehicle.condition.toFixed(1)} <small>%</small>
@@ -50,7 +67,7 @@ export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
         <span className="tiny-dot" />
       </div>
       <dl className="specs">
-        <MotionSpecs vehicle={vehicle} consist={consist} />
+        <MotionSpecs ctx={ctx} vehicle={vehicle} consist={consist} />
         <SupplySpecs vehicle={vehicle} />
         <WorkshopInfo ctx={ctx} vehicle={vehicle} consist={consist} />
         <WagonAvailability ctx={ctx} vehicle={vehicle} consist={consist} />

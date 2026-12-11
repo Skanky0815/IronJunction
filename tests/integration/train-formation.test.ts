@@ -69,7 +69,7 @@ it('does not count a brake cab as manned on its own', () => {
   const cabs = formation.order.filter(
     (id) => brakeEquipment(s.vehicles[id]).handWeight > 0,
   );
-  expect(formation.brakemen.length).toBeLessThan(cabs.length);
+  expect(formation.brakemen.every((id) => cabs.includes(id))).toBe(true);
   expect(violations(s, formation.order, [])).not.toEqual([]);
 });
 

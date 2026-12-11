@@ -1,8 +1,8 @@
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import type { CorridorCoachKey } from '../shared/corridor-coach-templates';
-import type { WagonClass } from './wagon-classes';
+import type { WagonDraft } from './wagon-classes';
 
-export const corridorWagons: WagonClass[] = (
+export const corridorWagons: WagonDraft[] = (
   Object.keys(CORRIDOR_COACH_TEMPLATES) as CorridorCoachKey[]
 ).map((key) => {
   const spec = CORRIDOR_COACH_TEMPLATES[key];

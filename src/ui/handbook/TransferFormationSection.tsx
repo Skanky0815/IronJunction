@@ -40,7 +40,9 @@ function FormationBrakes() {
         Zugmasse. Beispiel: 100 t Zugmasse benötigen 30 t Bremsgewicht. Liefert
         die Lok 18 t, fehlen 12 t: Dafür sind mindestens zwei besetzte
         Handbremsen mit jeweils 10 t nötig. Für eine günstige Verteilung können
-        weitere Bremser erforderlich sein.
+        weitere Bremser erforderlich sein. Jede km/h mehr verlangt einen halben
+        Prozentpunkt mehr, bei 50 km/h also 40 %. Die Prüfung zeigt, wie schnell
+        der Zug mit den gewählten Bremsern fahren darf.
       </p>
       <p>
         Diese Bremsgewichte und die Acht-Achsen-Grenze sind vereinfachte

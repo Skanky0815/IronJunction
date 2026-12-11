@@ -4,6 +4,7 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { locate } from '../../src/simulation/track';
 import {
+  consistVmax,
   DIVERGING_LIMIT,
   KMH,
   SERVICE_BRAKE,
@@ -14,17 +15,20 @@ import {
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { cancelNeighbourSupply } from '../helpers/cargo';
 
-it('begrenzt die Übergabe auf 30 km/h und Rangierfahrten auf 25 km/h', () => {
+it('begrenzt die Übergabe auf ihre Verbands-Vmax und Rangierfahrten auf 25 km/h', () => {
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   cancelNeighbourSupply(s);
   applyCommand(s, { type: 'buyVehicle', model: 'G · Gedeckter Verbandswagen' });
   applyCommand(s, { type: 'requestFreight' });
   const max: Record<string, number> = {};
+  let vmax = Infinity;
   for (let i = 0; i < 40000 && s.freight!.phase !== 'clearingWest'; i++) {
     tick(s);
     for (const c of s.consists) {
       if (c.offstage || c.speed === 0) continue;
+      if (c.id === s.freight!.consistId && c.movementMode === 'train')
+        vmax = Math.min(vmax, consistVmax(s, c).limit);
       const edge = locate(s.network, c.path, c.head).edgeId;
       const key = `${c.movementMode}:${edge}`;
       max[key] = Math.max(max[key] ?? 0, c.speed);
@@ -32,8 +36,9 @@ it('begrenzt die Übergabe auf 30 km/h und Rangierfahrten auf 25 km/h', () => {
         expect(c.speed).toBeLessThanOrEqual(SHUNTING_LIMIT + 1e-9);
     }
   }
+  expect(vmax).toBeGreaterThanOrEqual(30 * KMH);
   expect(max['train:approachEast']).toBeGreaterThan(29.5 * KMH);
-  expect(max['train:approachEast']).toBeLessThanOrEqual(30 * KMH + 1e-9);
+  expect(max['train:approachEast']).toBeLessThanOrEqual(vmax + 1e-9);
   expect(max['train:g4']).toBeLessThanOrEqual(40 * KMH + 1e-9);
 });
 

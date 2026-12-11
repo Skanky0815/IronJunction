@@ -8,7 +8,7 @@ import {
   DEFAULT_FREIGHT_BRAKES,
   type FreightBrakeRule,
 } from './freight-brakes';
-import { capable, manBrakes } from './brake-manning';
+import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
 import { serviceEntry } from './service-portals';
 import { throughDrafts, throughFleet, throughWagonIds } from './through-fleet';
 import { goodsCars } from './through-pool';
@@ -39,7 +39,7 @@ export function chooseFormation(
   rule: FreightBrakeRule,
 ): ThroughFormation | null {
   for (const order of drafts) {
-    const brakemen = manBrakes(
+    const brakemen = manBrakesUpTo(
       [locomotiveId, ...order].map((id) => vehicles[id]),
       rule,
     );
@@ -82,5 +82,5 @@ function passengerFormation(
   rule: FreightBrakeRule,
 ): ThroughFormation {
   const vehicles = [t.locomotiveId, ...order].map((id) => s.vehicles[id]);
-  return { order, brakemen: manBrakes(vehicles, rule) ?? [] };
+  return { order, brakemen: manBrakesUpTo(vehicles, rule) ?? [] };
 }

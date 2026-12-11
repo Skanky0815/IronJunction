@@ -10,7 +10,9 @@ import {
   brakeEquipment,
   DEFAULT_FREIGHT_BRAKES,
   freightBrakeReport,
+  type FreightBrakeRule,
 } from './freight-brakes';
+import { brakeVmaxKmh, formationCapKmh } from './brake-vmax';
 import { stationById } from './neighbour-stock';
 import { portalById } from './portals';
 import {
@@ -96,6 +98,16 @@ export function returnFormation(
   );
 }
 
+function formationVmax(
+  vehicles: Vehicle[],
+  rule: FreightBrakeRule,
+  brakemen: string[],
+) {
+  const cap = formationCapKmh(vehicles);
+  const kmh = brakeVmaxKmh(vehicles, rule, brakemen, cap);
+  return { kmh: Math.min(kmh, cap), braked: kmh < cap };
+}
+
 function formationReport(
   s: GameState,
   vehicleIds: string[],
@@ -118,6 +130,7 @@ function formationReport(
     brakemen,
     vehicles,
     brakes,
+    vmax: formationVmax(vehicles, rule, brakemen),
     violations,
     ...formationCosts(brakemen, violations),
   };

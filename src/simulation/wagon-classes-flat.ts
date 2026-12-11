@@ -1,6 +1,6 @@
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
-import type { WagonClass } from './wagon-classes';
-export const flatWagons: WagonClass[] = [false, true].map((cab) => ({
+import type { WagonDraft } from './wagon-classes';
+export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
   key: cab ? 'smlprcab' : 'smlpr',
   shape: 'stake',
   mark: 'Sml',
@@ -24,7 +24,7 @@ export const flatWagons: WagonClass[] = [false, true].map((cab) => ({
   assumed: ['Länge über Puffer', 'Eigengewicht', 'Achsstand', 'Ladegewicht'],
   info: `Älterer preußischer Rungenwagen nach II d 5 für Holz. ${cab ? 'Mit besetzbarem Bremserhaus und Handbremse.' : 'Ungebremste Ausführung ohne Bühne.'} Im Spiel für Rundholz und Schnittholz.`,
 }));
-export const railWagon: WagonClass = {
+export const railWagon: WagonDraft = {
   key: 'sml',
   shape: 'flat',
   mark: 'Sml',

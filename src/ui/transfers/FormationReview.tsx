@@ -68,6 +68,7 @@ function ReviewContent(p: ContentProps) {
         consist={p.consist}
         portalId={station.portalIds[0]}
         inbound={false}
+        brakemen={p.report.brakemen}
       />
       {reason && <p role="status">{reason}</p>}
       <div className="transfer-review-footer">

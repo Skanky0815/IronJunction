@@ -1,20 +1,24 @@
 import type { Consist, GameState } from '../shared/types';
-import { capable, manBrakes } from './brake-manning';
+import { capable, manBrakesUpTo } from './brake-manning';
 import { DEFAULT_FREIGHT_BRAKES, freightBrakeRule } from './freight-brakes';
 import { SERVICES } from './train-services';
 import { formationVehicles } from './transfer-formation-rules';
+import { transferBrakeRule } from './transfer-formation';
 
-function storedBrakemen(s: GameState, c: Consist) {
-  const trip = s.transfers.trips.find(
-    (t) => t.consistId === c.id && t.phase === 'ordered',
-  );
+function recordedBrakemen(s: GameState, c: Consist) {
+  const trip = s.transfers.trips.find((t) => t.consistId === c.id);
   if (trip) return trip.formation.brakemen;
   for (const id of SERVICES) {
     const traffic = s[id];
     if (traffic?.consistId === c.id && 'brakemen' in traffic)
-      return traffic.brakemen;
+      return traffic.brakemen.length ? traffic.brakemen : null;
   }
   return null;
+}
+
+export function storedBrakemen(s: GameState, c: Consist) {
+  const stored = recordedBrakemen(s, c);
+  return stored?.every((id) => c.vehicleIds.includes(id)) ? stored : null;
 }
 
 export function trainBrakeRule(s: GameState) {
@@ -29,11 +33,16 @@ export function trainBrakeRule(s: GameState) {
   }
 }
 
+export function consistBrakeRule(s: GameState, c: Consist) {
+  const trip = s.transfers.trips.find((t) => t.consistId === c.id);
+  return trip ? transferBrakeRule(s, trip.neighbourId) : trainBrakeRule(s);
+}
+
 export function assignedBrakemen(s: GameState, c: Consist) {
   const stored = storedBrakemen(s, c);
   if (stored) return stored;
   const vehicles = formationVehicles(c.vehicleIds.map((id) => s.vehicles[id]));
-  return manBrakes(vehicles, trainBrakeRule(s)) ?? [];
+  return manBrakesUpTo(vehicles, consistBrakeRule(s, c)) ?? [];
 }
 
 function nearestEngine(engines: number[], i: number) {

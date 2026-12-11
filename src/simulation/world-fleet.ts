@@ -2,7 +2,7 @@ import { MAINTENANCE } from './maintenance';
 import type { Vehicle } from '../shared/types';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
-import { wagonSpec } from './wagon-classes';
+import { wagonClass, wagonSpec } from './wagon-classes';
 import { PASSENGER_BAGGAGE, baggageWagon } from './passenger-baggage';
 import { STANDARD_LIVERY } from './vehicle-variants';
 import { wagonClasses } from './wagon-classes';
@@ -50,7 +50,8 @@ function traction(i: number) {
     sand: i === 0 ? T3.sand / 2 : 0,
     power: i === 0 ? 213 : 0,
     tractiveEffort: i === 0 ? 70 : 0,
-    maxSpeed: i === 0 ? 40 : 65,
+    maxSpeed:
+      i === 0 ? T3.maxSpeed : wagonClass(identity('', i).model)!.maxSpeed,
   };
 }
 
@@ -108,6 +109,7 @@ function passengerCoach(
     model,
     ...wagonSpec(model, true),
     ...costFields(model, 'coach'),
+    maxSpeed: wagonClass(model)!.maxSpeed,
     capacity: 6,
     load: 3,
     cargo: 'Reisende',

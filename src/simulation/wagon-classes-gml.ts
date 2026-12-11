@@ -1,6 +1,6 @@
 import { GML_GEOMETRY as G } from '../shared/gml-geometry';
-import type { WagonClass } from './wagon-classes';
-export const gmlWagons: WagonClass[] = [false, true].map((cab) => ({
+import type { WagonDraft } from './wagon-classes';
+export const gmlWagons: WagonDraft[] = [false, true].map((cab) => ({
   key: cab ? 'gmlcab' : 'gml',
   mark: 'Gml',
   name: 'Großräumiger gedeckter Güterwagen' + (cab ? ' mit Bremserhaus' : ''),

@@ -1,6 +1,7 @@
 import type { Commodity } from '../shared/types';
 import { goodsWagons } from './wagon-classes-goods';
 import { passengerWagons } from './wagon-classes-passenger';
+import { WAGON_SPEEDS } from './wagon-speeds';
 
 export type WagonGroup = 'Güter' | 'Person';
 
@@ -51,10 +52,25 @@ export type WagonClass = {
   info: string;
   assumed: string[];
   goods?: CargoSpec[];
-  maxSpeed?: number;
+  maxSpeed: number;
 };
+export type WagonDraft = Omit<WagonClass, 'maxSpeed'>;
 
-export const wagonClasses: WagonClass[] = [...goodsWagons, ...passengerWagons];
+const SPEED_FACT = 'Höchstgeschwindigkeit';
+
+function withSpeed(c: WagonDraft): WagonClass {
+  const maxSpeed = WAGON_SPEEDS[c.key];
+  if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
+  const assumed = c.assumed.includes(SPEED_FACT)
+    ? c.assumed
+    : [...c.assumed, SPEED_FACT];
+  return { ...c, maxSpeed, assumed };
+}
+
+export const wagonClasses: WagonClass[] = [
+  ...goodsWagons,
+  ...passengerWagons,
+].map(withSpeed);
 
 export function wagonClass(model: string) {
   return wagonClasses.find((c) => c.model === model) ?? null;

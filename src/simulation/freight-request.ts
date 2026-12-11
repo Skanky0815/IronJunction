@@ -1,5 +1,5 @@
 import { freightBrakeRule } from './freight-brakes';
-import { capable, manBrakes } from './brake-manning';
+import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
 import { brakeFreightPlan } from './freight-brake-planning';
 import { stationOf } from './station-arrival';
 import type { FreightTraffic, GameState } from '../shared/types';
@@ -175,7 +175,7 @@ function inboundBrakemen(s: GameState, locomotiveId: string, ids: string[]) {
     (id) => s.vehicles[id],
   );
   return (
-    manBrakes(train, freightBrakeRule(s)) ??
+    manBrakesUpTo(train, freightBrakeRule(s)) ??
     train.filter(capable).map((v) => v.id)
   );
 }

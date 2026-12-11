@@ -14,6 +14,7 @@ type Props = {
   consist: Consist;
   portalId: string;
   inbound: boolean;
+  brakemen?: string[];
 };
 
 function legText(p: Props, f: ReturnType<typeof lineForecast>) {
@@ -39,7 +40,7 @@ function supplyText(p: Props, meters: number) {
 }
 
 export function LineForecast(p: Props) {
-  const f = lineForecast(p.state, p.consist, p.portalId, p.inbound);
+  const f = lineForecast(p.state, p.consist, p.portalId, p.inbound, p.brakemen);
   const supply = f.supplies && supplyText(p, f.meters * (p.inbound ? 1 : 2));
   return (
     <div className="line-forecast" aria-label="Außenstrecke">

@@ -15,8 +15,6 @@ export type WagonIdentity = {
   owner: string;
 };
 
-const WAGON_SPEED = 65;
-
 function wagonBase(c: WagonClass) {
   return {
     kind: c.group === 'Person' ? ('coach' as const) : ('wagon' as const),
@@ -31,7 +29,7 @@ function wagonBase(c: WagonClass) {
     sand: 0,
     power: 0,
     tractiveEffort: 0,
-    maxSpeed: c.maxSpeed ?? WAGON_SPEED,
+    maxSpeed: c.maxSpeed,
     operatingHours: 0,
     maintenanceInterval: 500,
     maintained: { hours: 0, mileage: 0 },

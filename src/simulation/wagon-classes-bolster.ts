@@ -1,5 +1,5 @@
-import type { WagonClass } from './wagon-classes';
-export const bolsterWagons: WagonClass[] = [false, true].map((cab) => ({
+import type { WagonDraft } from './wagon-classes';
+export const bolsterWagons: WagonDraft[] = [false, true].map((cab) => ({
   key: cab ? 'hhcab' : 'hh',
   shape: 'bolster',
   mark: 'HH',

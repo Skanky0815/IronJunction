@@ -1,15 +1,15 @@
 import { pw4Wagons } from './wagon-classes-pw4';
 import { corridorWagons } from './wagon-classes-corridor';
 import { COACH_TEMPLATES } from '../shared/coach-templates';
-import type { WagonClass } from './wagon-classes';
+import type { WagonDraft } from './wagon-classes';
 
-type Spec = Omit<WagonClass, 'group' | 'assumed' | 'loads' | 'model'> & {
+type Spec = Omit<WagonDraft, 'group' | 'assumed' | 'loads' | 'model'> & {
   model?: string;
   assumed?: string[];
   loads?: string[];
 };
 
-const coach = (spec: Spec): WagonClass => ({
+const coach = (spec: Spec): WagonDraft => ({
   loads: ['Reisende'],
   ...spec,
   model: spec.model ?? `${spec.mark} · ${spec.name}`,
@@ -17,7 +17,7 @@ const coach = (spec: Spec): WagonClass => ({
   assumed: spec.assumed ?? [],
 });
 
-export const passengerWagons: WagonClass[] = [
+export const passengerWagons: WagonDraft[] = [
   coach({
     key: 'ab3',
     ...COACH_TEMPLATES.ab3,

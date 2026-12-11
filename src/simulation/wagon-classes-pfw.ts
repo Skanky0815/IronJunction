@@ -1,6 +1,6 @@
 import { PFW_GEOMETRY as G } from '../shared/pfw-geometry';
-import type { WagonClass } from './wagon-classes';
-export const pfwWagon: WagonClass = {
+import type { WagonDraft } from './wagon-classes';
+export const pfwWagon: WagonDraft = {
   key: 'pfw',
   mark: 'Gnfwl',
   name: 'Dreiachsiger Pferdewagen',
@@ -14,7 +14,6 @@ export const pfwWagon: WagonClass = {
   weight: 13,
   capacity: 5,
   cab: 'always',
-  maxSpeed: 80,
   loads: ['Pferde'],
   assumed: [
     'Gattungszeichen',

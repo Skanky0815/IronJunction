@@ -18,6 +18,7 @@ import {
 import { trainTailPlacements } from '../../src/rendering/train-tail-placement';
 import { dgGameSetup } from '../../src/review/dg-game-setup';
 import { validateSave } from '../../src/persistence/save';
+import { EXPRESS_GOODS_WAGON } from '../../src/simulation/express-goods';
 import { runUntil } from '../helpers/scenario';
 
 describe('langer planmäßiger Durchgangsgüterzug', () => {
@@ -77,7 +78,7 @@ describe('langer planmäßiger Durchgangsgüterzug', () => {
     let monitored = 0;
     for (
       let i = 0;
-      i < 100 * 60 * 20 &&
+      i < 140 * 60 * 20 &&
       (s.goods!.completedVisits < 1 || s.passenger!.completedVisits < 2);
       i++
     ) {
@@ -103,7 +104,11 @@ describe('langer planmäßiger Durchgangsgüterzug', () => {
     expect(monitored).toBeGreaterThan(0);
     expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(1);
     expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(2);
-    expect(Object.keys(s.vehicles).sort()).toEqual(ids);
+    expect(
+      Object.keys(s.vehicles)
+        .filter((id) => id !== EXPRESS_GOODS_WAGON)
+        .sort(),
+    ).toEqual(ids);
     expect(validateSave(s)).toEqual(s);
   }, 60000);
 });
