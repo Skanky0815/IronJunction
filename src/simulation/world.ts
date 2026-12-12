@@ -96,8 +96,11 @@ function startupEvent(): GameState['events'][number] {
   };
 }
 
-function initialBlockPosts() {
-  return ['Bk', 'Bkw'].map((id) => ({ id, automatic: true }));
+function initialBlockPosts(network: Network) {
+  const posts = network.signals.flatMap((sig) =>
+    sig.blockPost ? [sig.blockPost] : [],
+  );
+  return [...new Set(posts)].map((id) => ({ id, automatic: true }));
 }
 
 function initialLineBlocks(network: Network): GameState['lineBlocks'] {
@@ -137,12 +140,14 @@ function operations() {
   };
 }
 
-export function createWorld(): GameState {
-  const network = createNetwork();
-  const vehicles = initialFleet();
-  const s: GameState = {
+export function networkState(
+  network: Network,
+  vehicles: GameState['vehicles'],
+  consists: Consist[],
+): GameState {
+  return {
     version: 89,
-    blockPosts: initialBlockPosts(),
+    blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
     trainNumbers: initialTrainNumbers(),
@@ -158,11 +163,15 @@ export function createWorld(): GameState {
     network,
     vehicles,
     reservations: [],
-    consists: initialConsists(),
+    consists,
     events: [startupEvent()],
     radioClearedAt: -1,
     nextId: 4,
   };
+}
+
+export function createWorld(): GameState {
+  const s = networkState(createNetwork(), initialFleet(), initialConsists());
   seedEconomy(s);
   return s;
 }

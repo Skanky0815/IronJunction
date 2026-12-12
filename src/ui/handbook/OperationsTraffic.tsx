@@ -110,11 +110,11 @@ function OwnTransferLine() {
       Dialoge zeigen sie vorab mit dem Restvorrat. Kohle und Wasser werden auch
       draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
       Strafe. Bei freier Einfahrt kommt der Zug mit Fahrt an, sonst hält er vor
-      der Grenze. Im manuellen Stellwerk folgt er den Fahrstraßen, die du ihm ab
-      dem Einfahrsignal gestellt und freigegeben hast, und meldet sich an ihrem
-      Ende; ohne Fahrstraße hält er vor dem Einfahrsignal. Ab dort fährst du. Im
-      automatischen Stellwerk fährt er selbst auf ein freies Übergabegleis und
-      meldet sich dort. Ist keines frei, wartet er vor dem Einfahrsignal.
+      der Grenze. Im manuellen Stellwerk folgt der Rückzug deinen Fahrstraßen.
+      Vor Halt wartet er und fährt nach Freigabe selbst weiter. Erst am
+      Haltepunkt im Bahnhof übernimmst du den Zug. Im automatischen Stellwerk
+      fährt er selbst auf ein freies Übergabegleis und meldet sich dort. Ist
+      keines frei, wartet er vor dem Einfahrsignal.
     </p>
   );
 }
@@ -218,13 +218,13 @@ function PassengerTrainItem() {
       Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier Abteilwagen:
       B3, zwei C3 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck aus.
       Er hält an dem Bahnsteiggleis, auf das du ihn mit der Einfahrfahrstraße
-      schickst, Gleis 1 oder 2; im Automatikbetrieb nimmt er Gleis 1, der
-      Gegenzug Gleis 2. Führt die Fahrstraße auf ein Gleis ohne Bahnsteig,
-      entfällt der Halt und das Kassenbuch bucht eine Strafe. Das hohe
-      Zugführerabteil des Pw3 zeigt zur Lok. Beim Fahrgastwechsel öffnen sich
-      Abteil- und Gepäcktüren zur Bahnsteigseite und bleiben offen, bis die
-      Ausfahrt gestellt ist; dann schließen sie, und der Zug fährt einige
-      Sekunden später an.
+      schickst, auch wenn du erst während der Anfahrt auf das andere Gleis
+      wechselst. Im Automatikbetrieb nimmt er Gleis 1, der Gegenzug Gleis 2.
+      Führt die Fahrstraße auf ein Gleis ohne Bahnsteig, entfällt der Halt und
+      das Kassenbuch bucht eine Strafe. Das hohe Zugführerabteil des Pw3 zeigt
+      zur Lok. Beim Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur
+      Bahnsteigseite und bleiben offen, bis die Ausfahrt gestellt ist; dann
+      schließen sie, und der Zug fährt einige Sekunden später an.
     </li>
   );
 }

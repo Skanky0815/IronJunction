@@ -90,11 +90,12 @@ type StatusInput = Pick<
   'existing' | 'active' | 'current' | 'reason' | 'notice'
 >;
 
-function routeStatus(m: StatusInput) {
+function routeStatus(m: StatusInput, shared: boolean) {
   if (m.existing?.usedBy) return 'BEFAHREN';
   if (m.existing) return 'GESPERRT';
   if (m.active) return 'IN FAHRT';
   if (!m.current) return 'WEICHEN';
+  if (!m.reason && m.notice && shared) return 'RANGIEREN';
   if (!m.reason) return m.notice ? 'BELEGT' : 'FREI';
   return reasonStatus(m.reason);
 }
@@ -136,7 +137,7 @@ export function routeSwitchModel(
       : null;
   const hint = notice ? blockedRouteHint(state, route.signalId, notice) : null;
   const base = { current, existing, active, reason, notice, hint };
-  return { ...base, status: routeStatus(base) };
+  return { ...base, status: routeStatus(base, !!route.partnerSignalId) };
 }
 
 function stateText(m: RouteSwitchModel) {

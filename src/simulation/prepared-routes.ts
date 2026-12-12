@@ -79,6 +79,7 @@ function planRoute(
 
 function stopBeforeObstacle(
   s: GameState,
+  planSwitches: boolean,
   c: Consist,
   route: PlannedRoute,
   [edgeId, distance]: [string, number],
@@ -93,8 +94,17 @@ function stopBeforeObstacle(
     blockAt(s.network, stop.edgeId, stop.distance)?.id !== destination.id
   )
     return distance;
-  c.target = c.head + free;
+  c.target =
+    c.head + planRoute(s, c, [edgeId, stop.distance], planSwitches).distance;
   return stop.distance;
+}
+
+function allowsCoupling(s: GameState, c: Consist, signalId: string) {
+  return (
+    c.movementMode === 'shunt' ||
+    (s.interlockingMode === 'manual' &&
+      associatedGroundSignals(s, signalId).length > 0)
+  );
 }
 
 export function buildPreparedRoute(
@@ -111,8 +121,8 @@ export function buildPreparedRoute(
   c.path = route.legs;
   c.target = c.head + route.distance;
   const stopDistance =
-    c.movementMode === 'shunt' && !usedBy
-      ? stopBeforeObstacle(s, c, route, [edgeId, distance])
+    !usedBy && allowsCoupling(s, c, signalId)
+      ? stopBeforeObstacle(s, planSwitches, c, route, [edgeId, distance])
       : distance;
   const reservation = makeReservation(s, c, c.head, c.head);
   reservation.id = c.id;

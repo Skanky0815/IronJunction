@@ -10,12 +10,13 @@ export function OverviewSection() {
       <ol>
         <li>Stellwerk öffnen (Fw, Fo oder Ai) und Weichen stellen.</li>
         <li>
-          Fahrstraßenschalter des Startsignals anklicken: Die Fahrstraße wird
-          gesperrt.
+          Mit dem gemeinsamen Schalter den Fahrweg sichern. Beide Signale
+          bleiben auf Halt.
         </li>
         <li>
-          Signalhebel umlegen: Das Signal zeigt Fahrt, sobald alles gesichert
-          ist.
+          Zum Rangieren das Gleissperrsignal ziehen, für eine Zugfahrt danach
+          das Hauptsignal. Bei <b>RANGIEREN</b> ist das Zielgleis belegt. Du
+          kannst bis zum ersten Wagen fahren, das Hauptsignal bleibt auf Halt.
         </li>
         <li>
           Lok fährt selbstständig; vor Halt zeigenden Signalen wartet sie mit

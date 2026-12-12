@@ -1,3 +1,6 @@
+import { expressGoodsWagon } from '../../src/simulation/express-goods';
+import { signalAspect } from '../../src/simulation/signalling';
+import { parked } from '../../src/test-levels/kit';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
@@ -343,4 +346,38 @@ describe('Freimeldung und Block', () => {
     );
     expect(button('Signalhebel Bk1 umlegen').disabled).toBe(true);
   });
+});
+
+it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', () => {
+  const s = createWorld(),
+    c = s.consists[0],
+    wagon = expressGoodsWagon();
+  c.path = [{ edgeId: 'de', direction: -1 }];
+  c.head = s.network.edges.de.geometry.length - 150;
+  s.vehicles[wagon.id] = wagon;
+  s.consists.push(parked('express-stock', [wagon.id], 'g1', 350, 'Abgestellt'));
+  const game = renderShell(s);
+  click('Stellwerke');
+  click('Fo Falkenried Ost');
+  const route = button('Fahrstraße ab F/SpO sperren');
+  expect(route.disabled).toBe(false);
+  expect(route.textContent).toContain('RANGIEREN');
+  expect(
+    screen.queryByRole('button', { name: 'Fahrstraße ab SpO sperren' }),
+  ).toBeNull();
+  fireEvent.click(route);
+  expect(game.latest.state.preparedRoutes).toHaveLength(1);
+  click('Signalhebel SpO umlegen');
+  expect(button('Signalhebel F umlegen').disabled).toBe(true);
+  expect(signalAspect(game.latest.state, 'F')).toBe('halt');
+  expect(signalAspect(game.latest.state, 'SpO')).toBe('proceed');
+  game.send({ type: 'driveTo', consistId: c.id, edgeId: 'g1', distance: 300 });
+  game.run(180);
+  expect(game.latest.state.consists[0].stopReason).toBe('occupied');
+  game.send({ type: 'couple', consistId: c.id });
+  game.run(120);
+  expect(
+    game.latest.state.consists.find((x) => x.vehicleIds.includes('lok-01'))
+      ?.vehicleIds,
+  ).toContain(wagon.id);
 });

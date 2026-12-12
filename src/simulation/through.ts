@@ -347,6 +347,10 @@ function arrive(run: Run, c: Consist, front: Front) {
 }
 
 function stationEdge(run: Run, edgeId: string) {
+  if (run.s.interlockingMode === 'manual')
+    return run.s.network.stations?.some((station) =>
+      station.trackIds.includes(edgeId),
+    );
   return edgeId === 'g1' || edgeId === run.t.siding;
 }
 

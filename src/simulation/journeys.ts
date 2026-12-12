@@ -1,3 +1,11 @@
+import {
+  acceptAssignment,
+  beforeSignal,
+  entryGoal,
+  platformAssignment,
+  throughApproach,
+  trainMayEnter,
+} from './manual-entry';
 import { finishCraneJourney } from './crane-service-journey';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type {
@@ -62,8 +70,9 @@ function manualAuthority(
     target: c.head + onward.distance,
   };
   const full = makeReservation(s, proposed);
-  for (const p of s.preparedRoutes.filter((p) =>
-    preparedMatches(s, proposed, full, p, !direct),
+  for (const p of s.preparedRoutes.filter(
+    (p) =>
+      preparedMatches(s, proposed, full, p, !direct) && trainMayEnter(s, c, p),
   ))
     for (const id of preparedAuthority(s, p)) authorized.add(id);
   return authorized;
@@ -152,11 +161,12 @@ function extendRunningOrder(
   delete c.plan;
 }
 function continueThroughSignal(s: GameState, c: Consist) {
-  const journey = c.journey!,
-    waiting = c.signalWait;
+  const waiting = c.signalWait;
   if (c.stopReason !== 'signal' || !waiting || c.target === null) return;
   if (s.reservations.find((r) => r.consistId === c.id)?.phase !== 'active')
     return;
+  const assignment = platformAssignment(s, c);
+  const journey = assignment?.goal ?? c.journey!;
   const goal = journeyGoal(s, c, journey);
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
@@ -170,48 +180,32 @@ function continueThroughSignal(s: GameState, c: Consist) {
   const rollback = captureRollback(s);
   try {
     extendRunningOrder(s, c, front, goal, blocked);
-    if (c.signalWait) c.signalWait = { ...c.signalWait, ...journey };
+    acceptAssignment(s, c, assignment);
     restoreEvents(s, rollback);
     emit(s, `Signal ${waiting.signalId} zeigt Fahrt: Fahrt wird fortgesetzt.`);
   } catch {
     restoreRollback(s, rollback);
   }
 }
-function chainedRouteEnd(s: GameState, c: Consist, first: PreparedRoute) {
-  const used = new Set([first.id]);
-  let p = first;
-  for (;;) {
-    const last = p.path.at(-1)!;
-    const next = s.preparedRoutes.find(
-      (r) =>
-        !used.has(r.id) &&
-        (!r.usedBy || r.usedBy === c.id) &&
-        r.path[0]?.edgeId === last.edgeId &&
-        r.path[0].direction === last.direction &&
-        signalEnabled(s, r.signalId, c.id),
-    );
-    if (!next) return p;
-    used.add(next.id);
-    p = next;
-  }
-}
 export function followSetRouteFrom(s: GameState, c: Consist, signalId: string) {
-  if (s.interlockingMode !== 'manual' || c.journey || c.target === null) return;
-  const p = s.preparedRoutes.find(
-    (p) =>
-      p.signalId === signalId && !p.usedBy && p.reservation.mode === 'train',
-  );
-  if (!p || c.speed <= 0) return;
-  const { target, stopReason, signalWait } = c;
-  const end = chainedRouteEnd(s, c, p);
-  const goal = { edgeId: end.edgeId, distance: end.distance };
-  Object.assign(c, { journey: goal, stopReason: 'signal' });
-  c.signalWait = { signalId, ...goal };
-  continueThroughSignal(s, c);
-  if (c.target !== target) return;
-  Object.assign(c, { stopReason, signalWait });
-  delete c.journey;
-  if (!signalWait) delete c.signalWait;
+  if (s.interlockingMode !== 'manual' || c.target === null || c.speed <= 0)
+    return;
+  if (c.stopReason !== 'destination' || !s.preparedRoutes.length) return;
+  const signal = beforeSignal(s, c);
+  if (!signal || (!c.journey && signal.id !== signalId)) return;
+  const goal = entryGoal(s, c, signal.id);
+  if (!goal) return;
+  const proposed: Consist = {
+    ...c,
+    journey: goal,
+    stopReason: 'signal',
+    signalWait: { signalId: signal.id, ...goal },
+  };
+  continueThroughSignal(s, proposed);
+  if (proposed.target === c.target) return;
+  Object.assign(c, proposed);
+  if (!proposed.signalWait) delete c.signalWait;
+  delete c.plan;
 }
 function startSetJourney(s: GameState, current: RouteReservation) {
   if (
@@ -314,6 +308,8 @@ function preparedRouteAhead(s: GameState, front: Front, p: PreparedRoute) {
 function setRouteToward(s: GameState, c: Consist, goal: Goal) {
   const front = locate(s.network, c.path, c.head);
   if (routeTo(s.network, front, goal.edgeId, goal.distance)) return null;
+  const approach = throughApproach(s, c);
+  if (approach) return approach;
   const set = s.preparedRoutes.find(
     (p) =>
       (!p.usedBy || p.usedBy === c.id) &&
@@ -358,7 +354,9 @@ export function driveJourney(s: GameState, c: Consist) {
   if (c.target !== null && c.speed > 0) return continueThroughSignal(s, c);
   if (c.target !== null || c.speed > 0) return;
   if (current) cancelReservation(s, c);
-  driveStandingJourney(s, c, goal);
+  const assignment = platformAssignment(s, c);
+  driveStandingJourney(s, c, assignment?.goal ?? goal);
+  acceptAssignment(s, c, assignment);
 }
 export function tickJourneys(s: GameState) {
   for (const c of s.consists) driveJourney(s, c);

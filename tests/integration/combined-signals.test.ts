@@ -48,3 +48,21 @@ it.each(['train', 'shunt'] as const)(
     expect(validateSave(s)).toEqual(s);
   },
 );
+
+it('behält den gemeinsamen Weg beim Laden ohne Signalfreigabe', () => {
+  const s = createWorld();
+  const stock = s.consists.find((c) => c.path[0].edgeId === 'g2')!;
+  stock.path = [{ edgeId: 'g1', direction: 1 }];
+  stock.head = 350;
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
+  expect(s.preparedRoutes).toHaveLength(1);
+  expect(s.preparedRoutes[0].distance).toBeCloseTo(350);
+  const loaded = validateSave(structuredClone(s));
+  expect(loaded.preparedRoutes).toEqual(s.preparedRoutes);
+  expect(signalAspect(loaded, 'F')).toBe('halt');
+  expect(signalAspect(loaded, 'SpO')).toBe('halt');
+  for (const signalId of ['SpO', 'F'])
+    applyCommand(loaded, { type: 'signal', signalId, enabled: true });
+  expect(signalAspect(loaded, 'SpO')).toBe('proceed');
+  expect(signalAspect(loaded, 'F')).toBe('halt');
+});

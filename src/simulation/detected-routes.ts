@@ -58,10 +58,6 @@ export type RouteOption = {
 };
 
 const ROUTE_END_TRACKS = [
-  'g1',
-  'g2',
-  'g3',
-  'g4',
   'bwLead',
   'shed',
   'shedTwo',
@@ -75,6 +71,7 @@ const ROUTE_END_TRACKS = [
 
 function routeEndTrack(network: GameState['network'], edgeId: string) {
   return (
+    network.stations?.some((station) => station.trackIds.includes(edgeId)) ||
     ROUTE_END_TRACKS.includes(edgeId) ||
     network.portals.some((p) => p.position.edgeId === edgeId)
   );

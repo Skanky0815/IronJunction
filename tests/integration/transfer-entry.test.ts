@@ -1,3 +1,5 @@
+import { returnFormation } from '../../src/simulation/transfer-formation';
+import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -26,10 +28,21 @@ function returning(neighbourId: string, mode: 'automatic' | 'manual') {
     neighbourId,
   });
   run(s, () => trip(s)?.phase === 'arrived', 200000);
+  const wagonIds =
+    mode === 'manual'
+      ? vehiclesAt(s, neighbourId)
+          .filter((v) => v.load > 0)
+          .slice(0, 1)
+          .map((v) => v.id)
+      : [];
   applyCommand(s, {
     type: 'returnTransfer',
     locomotiveId: 'lok-01',
-    wagonIds: [],
+    wagonIds,
+    formation: {
+      ...returnFormation(s, trip(s), wagonIds),
+      acceptViolations: true,
+    },
   });
   applyCommand(s, { type: 'interlockingMode', mode });
   return s;
@@ -104,7 +117,7 @@ describe('Übergabe fährt im automatischen Stellwerk selbst ins Übergabegleis'
     expect(track(s)).toBe('g4');
   });
 
-  it('keeps handing over at the home signal in manual mode', () => {
+  it('behält beim Signalhalt den Rückkehrauftrag über das Laden hinaus', () => {
     const s = returning('lindenau', 'manual');
     run(s, () => s.lineBlocks.some((l) => l.offers.length > 0), 200);
     applyCommand(s, { type: 'grantDispatch', consistId: lok(s).id });
@@ -113,8 +126,33 @@ describe('Übergabe fährt im automatischen Stellwerk selbst ins Übergabegleis'
       lineId: 'east',
       direction: 'inbound',
     });
-    run(s, () => !s.transfers.trips.length);
-    expect(lok(s).status).toMatch(/^Wartet vor Signal/);
-    expect(['g0', 'g1', ...TRACKS]).not.toContain(track(s));
+    run(s, () => lok(s).status === 'Wartet vor Signal N');
+    expect(lok(s).status).toBe('Wartet vor Signal N');
+    expect(trip(s).phase).toBe('entering');
+    const wagon = lok(s).vehicleIds[1];
+    expect(s.vehicles[wagon].load).toBeGreaterThan(0);
+    const order = s.orders.find((o) => o.vehicleId === wagon)!;
+    expect(order.operation).toBe('unload');
+    const copy = validateSave(structuredClone(s));
+    for (let i = 0; i < 200; i++) tick(copy);
+    expect(lok(copy).train).toEqual(trip(s).train);
+    expect(lok(copy).speed).toBe(0);
+    const stock = copy.consists.find((c) => c.path[0].edgeId === 'g2')!;
+    stock.path = [{ edgeId: 'saw', direction: 1 }];
+    stock.head = 60;
+    for (const switchId of ['W04', 'W03'])
+      applyCommand(copy, { type: 'switch', switchId });
+    for (const id of ['N', 'F'])
+      applyCommand(copy, { type: 'lockDetectedRoute', signalId: id });
+    for (const id of ['N', 'SpO', 'F'])
+      applyCommand(copy, { type: 'signal', signalId: id, enabled: true });
+    run(copy, () => !copy.transfers.trips.length);
+    expect(copy.transfers.trips).toHaveLength(0);
+    expect(track(copy)).toBe('g2');
+    expect(lok(copy).train).toBeUndefined();
+    expect(lok(copy).vehicleIds).toEqual(lok(s).vehicleIds);
+    expect(copy.vehicles[wagon].load).toBe(s.vehicles[wagon].load);
+    expect(copy.orders.find((o) => o.vehicleId === wagon)?.id).toBe(order.id);
+    expect(validateSave(copy)).toEqual(copy);
   });
 });

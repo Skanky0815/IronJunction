@@ -1,0 +1,210 @@
+import type {
+  Consist,
+  GameState,
+  PreparedRoute,
+  Signal,
+} from '../shared/types';
+import type { Goal } from './engine-guards';
+import { signalAspect } from './signalling-aspects';
+import { signalControlsMovement } from './interlocking-system';
+import { stopBoard } from './stop-markers';
+import { consistLength, locate, routeTo } from './track';
+import { SIGNAL_STOP_DISTANCE } from './stop-distance';
+import { fitsStationTrack } from './station-arrival';
+
+function entryMarker(s: GameState, p: PreparedRoute) {
+  const last = p.path.at(-1)!;
+  const marker = stopBoard(s.network, last.edgeId, last.direction, ['stop']);
+  if (
+    marker &&
+    (marker.position.distance - p.distance) * last.direction <= 1e-6
+  )
+    return marker;
+}
+
+function reachableEntry(s: GameState, c: Consist, p: PreparedRoute) {
+  if (p.usedBy || p.reservation.mode !== 'train') return false;
+  const signal = s.network.signals.find((x) => x.id === p.signalId)!;
+  const front = locate(s.network, c.path, c.head);
+  const { edgeId, distance, direction } = signal.position;
+  const route = routeTo(s.network, front, edgeId, distance);
+  return (
+    route?.legs.at(-1)?.direction === direction &&
+    signalAspect(s, signal.id) !== 'halt'
+  );
+}
+
+function assignedStop(s: GameState, c: Consist) {
+  if (s.interlockingMode !== 'manual' || c.movementMode !== 'train') return;
+  for (const p of s.preparedRoutes) {
+    const marker = entryMarker(s, p);
+    if (marker && reachableEntry(s, c, p)) return marker;
+  }
+}
+
+export function beforeSignal(s: GameState, c: Consist) {
+  const at = locate(s.network, c.path, c.target ?? c.head);
+  return s.network.signals.find((sig) => {
+    const { position } = sig;
+    return (
+      position.edgeId === at.edgeId &&
+      position.direction === at.direction &&
+      Math.abs(
+        (position.distance - at.distance) * at.direction - SIGNAL_STOP_DISTANCE,
+      ) < 0.05 &&
+      signalControlsMovement(s.network, sig, c.movementMode)
+    );
+  });
+}
+
+function throughTrain(s: GameState, c: Consist) {
+  return [s.goods, s.rapid, s.special].some(
+    (t) =>
+      t?.consistId === c.id &&
+      ['passing', 'approaching', 'atSignal'].includes(t.phase),
+  );
+}
+
+function exitSignal(s: GameState, edgeId: string, direction: 1 | -1) {
+  return s.network.signals.find(
+    (sig) =>
+      sig.position.edgeId === edgeId &&
+      sig.position.direction === direction &&
+      signalControlsMovement(s.network, sig, 'train'),
+  );
+}
+
+function fitsBeforeExit(s: GameState, c: Consist, exit: Signal) {
+  const { edgeId, direction, distance } = exit.position;
+  const head = distance - direction * SIGNAL_STOP_DISTANCE;
+  const tail = head - direction * consistLength(s, c);
+  const opposite = exitSignal(s, edgeId, direction === 1 ? -1 : 1);
+  return (
+    fitsStationTrack(s.network, edgeId, head, tail) &&
+    (!opposite ||
+      (tail - opposite.position.distance) * direction >= SIGNAL_STOP_DISTANCE)
+  );
+}
+
+export function trainMayEnter(s: GameState, c: Consist, p: PreparedRoute) {
+  if (c.movementMode !== 'train') return true;
+  if (signalAspect(s, p.signalId) === 'halt') return false;
+  if (!throughTrain(s, c)) return true;
+  const at = entryMarker(s, p)?.position;
+  const exit = at && exitSignal(s, at.edgeId, at.direction);
+  return !exit || fitsBeforeExit(s, c, exit);
+}
+
+export function throughApproach(s: GameState, c: Consist) {
+  if (!throughTrain(s, c)) return;
+  const at = assignedStop(s, c)?.position;
+  const exit = at && exitSignal(s, at.edgeId, at.direction);
+  if (!exit || signalAspect(s, exit.id) !== 'halt') return;
+  const { edgeId, distance } = exit.position;
+  return { edgeId, distance };
+}
+
+export function platformAssignment(s: GameState, c: Consist) {
+  if (s.interlockingMode !== 'manual' || !c.signalWait) return;
+  const passenger = [s.passenger, s.counterPassenger].find(
+    (p) => p?.consistId === c.id && ['arriving', 'atSignal'].includes(p.phase),
+  );
+  const express = s.express;
+  if (
+    !passenger &&
+    !(
+      express?.consistId === c.id &&
+      ['arriving', 'atSignal'].includes(express.phase)
+    )
+  )
+    return;
+  const marker = assignedStop(s, c);
+  if (!marker?.platform) return;
+  const { edgeId, distance } = marker.position;
+  if (c.journey?.edgeId === edgeId && c.journey.distance === distance) return;
+  return { passenger, goal: { edgeId, distance } };
+}
+export function acceptAssignment(
+  s: GameState,
+  c: Consist,
+  assignment: ReturnType<typeof platformAssignment>,
+) {
+  if (c.target === null) return;
+  if (assignment) {
+    c.journey = assignment.goal;
+    if (assignment.passenger)
+      assignment.passenger.stop = { ...assignment.goal, platform: true };
+  }
+  const goal = c.journey!;
+  if (c.signalWait)
+    c.signalWait = {
+      signalId: c.signalWait.signalId,
+      edgeId: goal.edgeId,
+      distance: goal.distance,
+    };
+  if (s.interlockingMode !== 'manual' || c.stopReason !== 'destination') return;
+  markBoundary(s, c, goal, c.target);
+}
+function markBoundary(s: GameState, c: Consist, goal: Goal, target: number) {
+  const end = locate(s.network, c.path, target);
+  if (
+    end.edgeId === goal.edgeId &&
+    Math.abs(end.distance - goal.distance) < 0.05
+  )
+    return;
+  const boundary = beforeSignal(s, c);
+  if (!boundary) return;
+  c.stopReason = 'signal';
+  c.signalWait = {
+    signalId: boundary.id,
+    edgeId: goal.edgeId,
+    distance: goal.distance,
+  };
+}
+
+function joinsAtBoundary(
+  s: GameState,
+  current: PreparedRoute,
+  next: PreparedRoute,
+) {
+  const pos = s.network.signals.find(
+    (sig) => sig.id === next.signalId,
+  )!.position;
+  return (
+    Math.abs(
+      (pos.distance - current.distance) * pos.direction - SIGNAL_STOP_DISTANCE,
+    ) < 1e-6
+  );
+}
+
+function chainedRouteEnd(s: GameState, c: Consist, first: PreparedRoute) {
+  const used = new Set([first.id]);
+  let p = first;
+  for (;;) {
+    const marker = entryMarker(s, p);
+    if (marker) return marker.position;
+    const last = p.path.at(-1)!;
+    const next = s.preparedRoutes.find(
+      (r) =>
+        !used.has(r.id) &&
+        !r.usedBy &&
+        r.reservation.mode === 'train' &&
+        r.path[0]?.edgeId === last.edgeId &&
+        r.path[0].direction === last.direction &&
+        joinsAtBoundary(s, p, r) &&
+        trainMayEnter(s, c, r),
+    );
+    if (!next) return p;
+    used.add(next.id);
+    p = next;
+  }
+}
+export function entryGoal(s: GameState, c: Consist, signalId: string) {
+  const p = s.preparedRoutes.find(
+    (r) =>
+      r.signalId === signalId && !r.usedBy && r.reservation.mode === 'train',
+  );
+  if (!p || !trainMayEnter(s, c, p)) return;
+  const { edgeId, distance } = chainedRouteEnd(s, c, p);
+  return { edgeId, distance };
+}

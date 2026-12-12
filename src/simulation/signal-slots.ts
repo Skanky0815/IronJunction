@@ -1,3 +1,4 @@
+import { trainRouteObstruction } from './blocks';
 import type { GameState, Signal } from '../shared/types';
 import {
   groupShuntSignals,
@@ -27,9 +28,17 @@ export function slotLockReason(
 ): string | null {
   if (enabled) {
     const missing = requiredSlots(s, signal).find((sig) => !sig.enabled);
-    return missing
-      ? `Erst Gleissperrsignal ${missing.id} auf Fahrt stellen`
-      : null;
+    if (missing) return `Erst Gleissperrsignal ${missing.id} auf Fahrt stellen`;
+    if (
+      s.interlockingMode !== 'manual' ||
+      !jointShuntSignals(s.network, signal.id).length
+    )
+      return null;
+    const route = s.preparedRoutes.find(
+      (p) => !p.usedBy && p.signalId === signal.id,
+    );
+    const block = route && trainRouteObstruction(s, route.reservation);
+    return block ? `${block.name} belegt. Nur Rangierfahrt möglich.` : null;
   }
   const main = slotMain(s.network, signal);
   if (!main || !mainPulled(s, main)) return null;
