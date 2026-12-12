@@ -1,38 +1,74 @@
+import { ReturnPortrait, type Choice } from './ReturnWagons';
+import { TRANSFER_BRAKEMAN_COST } from '../../simulation/transfer-crew-cost';
 import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
+import type { Vehicle } from '../../shared/types';
 import type { VehicleProps } from '../app/derive';
 import { VehiclePortrait } from '../VehiclePortrait';
 import { consistLength } from '../../simulation/track';
 import { formationVehicles } from '../../simulation/transfer-formation-rules';
 
-export function TransferConsist({ ctx, vehicle, consist }: VehicleProps) {
-  const [expanded, setExpanded] = useState(false);
-  const vehicles = formationVehicles(
-    consist.vehicleIds.map((id) => ctx.state.vehicles[id]),
-  );
-  const shown = expanded ? vehicles : vehicles.slice(0, 6);
+import './return-cards.css';
+
+type Props = VehicleProps & { choice?: Choice };
+
+export function TransferConsist(p: Props) {
   return (
     <section className="transfer-consist-card" aria-label="Zugverband">
-      <ConsistHeading {...{ ctx, vehicle, consist }} />
-      <div
-        className="transfer-portraits"
-        tabIndex={0}
-        role="group"
-        aria-label="Fahrzeuge ab Lok"
-      >
-        {shown.map((v) => (
-          <div className="transfer-portrait" key={v.id}>
-            <VehiclePortrait vehicle={v} caption={false} />
-            <span>{v.number}</span>
-          </div>
-        ))}
-        {!expanded && vehicles.length > shown.length && (
-          <button className="secondary" onClick={() => setExpanded(true)}>
-            Weitere {vehicles.length - shown.length} Fahrzeuge
-          </button>
-        )}
-      </div>
+      <ConsistHeading {...p} />
+      <Portraits {...p} />
+      {p.choice && p.choice.ids.length > 0 && (
+        <div className="return-crew">
+          {p.choice.brakemen.length} Bremser · je {TRANSFER_BRAKEMAN_COST} M
+        </div>
+      )}
     </section>
+  );
+}
+
+function Portraits({ ctx, consist, choice }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const fleet = ctx.state.vehicles;
+  const vehicles = formationVehicles(consist.vehicleIds.map((id) => fleet[id]));
+  const shown = choice || expanded ? vehicles : vehicles.slice(0, 6);
+  const extra = vehicles.length - shown.length;
+  return (
+    <div
+      className={
+        choice ? 'transfer-portraits return-cards' : 'transfer-portraits'
+      }
+      tabIndex={0}
+      role="group"
+      aria-label="Fahrzeuge ab Lok"
+    >
+      {shown.map((v, index) => (
+        <Portrait key={v.id} {...{ v, index, choice }} />
+      ))}
+      {extra > 0 && (
+        <button className="secondary" onClick={() => setExpanded(true)}>
+          Weitere {extra} Fahrzeuge
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Portrait({
+  v,
+  index,
+  choice,
+}: {
+  v: Vehicle;
+  index: number;
+  choice?: Choice;
+}) {
+  if (choice && v.kind !== 'locomotive')
+    return <ReturnPortrait {...choice} v={v} index={index - 1} />;
+  return (
+    <div className="transfer-portrait">
+      <VehiclePortrait vehicle={v} caption={false} />
+      <span>{v.number}</span>
+    </div>
   );
 }
 

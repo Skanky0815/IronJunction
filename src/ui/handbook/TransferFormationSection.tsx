@@ -57,10 +57,13 @@ function FormationBrakes() {
 function ReturnFormation() {
   return (
     <p>
-      Die Rückfahrt vom Nachbarbahnhof prüft dieselben Regeln mit denselben
-      Beträgen: Mit den gewählten Wagen siehst du Prüfergebnis, Bremser und
-      Kosten direkt im Rückfahrtformular. Bremser und Strafe werden beim
-      Anmelden der Rückfahrt gebucht.
+      Für die Rückfahrt wählst du die Wagen am Nachbarbahnhof per Häkchen. Ziehe
+      das Wagenbild an die gewünschte Stelle. Mit der Tastatur erreichst du die
+      Pfeile für <b>nach vorn</b> und <b>nach hinten</b> per Tab. Platz 1 liegt
+      direkt hinter Lok oder Tender. Unter dem Wagennamen teilst du einen
+      Bremser ein. Mit <b>×</b> nimmst du den Wagen samt Bremser aus der
+      Planung. Die Prüfung aktualisiert sich sofort. Erst beim Anmelden werden
+      Bremser und Strafe gebucht.
     </p>
   );
 }

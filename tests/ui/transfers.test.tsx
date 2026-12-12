@@ -133,7 +133,11 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     ) as HTMLElement;
     fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
-    expect(dialog.textContent).toContain('in Westhafen angekommen');
+    expect(
+      within(dialog).getByRole('heading', {
+        name: /^Übergabe · Lz \d+ in Westhafen$/,
+      }),
+    ).toBeDefined();
     const forecast = within(dialog).getByLabelText('Außenstrecke');
     expect(forecast.textContent).toMatch(
       /Außenstrecke 5 km: etwa \d+ min bei bis zu 40 km\/h, begrenzt durch Lok, Ankunft am Kartenrand gegen/,
@@ -172,10 +176,10 @@ describe('Reguläre Übergabewagen in Lindenau', () => {
     const game = renderShell(state);
     openOwnTransfer('Lindenau');
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
-    const boxes = within(dialog).getAllByRole('checkbox');
-    expect(boxes.length).toBeGreaterThan(0);
+    const loaded = within(dialog).getAllByRole('button', {
+      name: /aus der Rückfahrt nehmen$/,
+    });
     expect(dialog.textContent).toContain('→ Sägewerk');
-    const loaded = boxes.filter((b) => (b as HTMLInputElement).checked);
     expect(loaded.length).toBeGreaterThan(0);
     fireEvent.click(
       within(dialog).getByRole('button', {

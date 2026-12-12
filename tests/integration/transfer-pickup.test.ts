@@ -1,3 +1,4 @@
+import { returnState } from '../../src/test-levels/levels/e2e-rueckfahrt';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -39,6 +40,48 @@ const reserved = (s: GameState) =>
   fromLindenau(s).map((t) => ({ id: t.id, assigned: t.assigned }));
 
 describe('Eigene Lok holt die regulären Übergabewagen am Nachbarbahnhof', () => {
+  it('verwirft alte Freigaben und erhält Reihung, Aufträge und Ladung bis Falkenried', () => {
+    const s = returnState();
+    s.paused = false;
+    const [a, b, c] = pickupIds(s);
+    const previous = ['formation-pwg', a, b, c];
+    const wagonIds = ['formation-pwg', c, a, b];
+    const cargo = () =>
+      wagonIds.map((id) => {
+        const { load, cargo } = s.vehicles[id];
+        const order = s.orders.find((o) => o.vehicleId === id);
+        return {
+          id,
+          load,
+          cargo,
+          order: order?.id,
+          transport: order?.transportId,
+        };
+      });
+    const before = cargo();
+    expect(before.slice(1).every((v) => v.order && v.load > 0)).toBe(true);
+    const entries = structuredClone(s.ledger.entries);
+    const send = (ids: string[]) =>
+      applyCommand(s, {
+        type: 'returnTransfer',
+        locomotiveId: 'lok-01',
+        wagonIds,
+        formation: {
+          ...returnFormation(s, trip(s), ids),
+          acceptViolations: true,
+        },
+      });
+    send(previous);
+    expect(trip(s).phase).toBe('arrived');
+    expect(s.ledger.entries).toEqual(entries);
+    expect(cargo()).toEqual(before);
+    send(wagonIds);
+    expect(trip(s).phase).toBe('returning');
+    run(s, () => !s.transfers.trips.length);
+    expect(lok(s).vehicleIds).toEqual(['lok-01', ...wagonIds]);
+    expect(cargo()).toEqual(before);
+  });
+
   it('stellt bei Ankunft beladene Übergabewagen für offene Transporte bereit', () => {
     const s = arrived();
     const ids = pickupIds(s);
