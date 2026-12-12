@@ -26,7 +26,9 @@ function LineOverviewItem() {
       oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
       Zustellungen an deine Betriebe sind hervorgehoben. Ein Klick auf einen
       Nachbarbahnhof zeigt darunter Gleise, Lager, Transporte und die Kachel
-      „Übergabe“.
+      „Übergabe“. Beide Bahnhöfe haben je drei Aufnahmegleise. Eine Zusage
+      belegt bereits ein Gleis. Nach Ankunft bleibt es in Lindenau zehn Minuten
+      belegt, in Westhafen acht.
     </li>
   );
 }

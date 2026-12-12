@@ -4,6 +4,14 @@ import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
+import {
+  acceptTrain,
+  neighbourLoad,
+  neighbourOf,
+  neighbourRefusal,
+} from '../../src/simulation/neighbours';
+import { tickLineBlocks } from '../../src/simulation/line-blocks';
+import { trainLength, virtualLength } from '../../src/simulation/virtual-line';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
@@ -50,10 +58,40 @@ describe('Nachbarbahnhöfe', () => {
     ).toBe(true);
   });
 
+  it('zählt jede Zusage in Lindenau auch nach Ankunft genau einmal', () => {
+    const s = createWorld();
+    const line = s.lineBlocks.find((l) => l.id === 'east')!;
+    const { tracks } = neighbourOf(s.network, line.id);
+    expect(tracks).toBeGreaterThanOrEqual(3);
+    line.direction = 'outbound';
+    for (const service of ['express', 'rapid', 'goods'] as const) {
+      configureThrough(s, service, true, 1800);
+      const consistId = s[service]!.consistId;
+      const before = line.arrivals.length;
+      expect(neighbourRefusal(s, line, consistId)).toBeNull();
+      expect(acceptTrain(s, line, consistId)).toContain('Lindenau nimmt an');
+      expect(neighbourLoad(line, s.time)).toBe(before + 1);
+      line.trains.push({
+        consistId,
+        direction: 'outbound',
+        speed: 0,
+        position: virtualLength(s, line.id) + trainLength(s, consistId),
+      });
+      tickLineBlocks(s, 0.05, () => false);
+      expect(line.accepted).toEqual([]);
+      expect(line.arrivals).toHaveLength(before + 1);
+      expect(line.arrivals.at(-1)?.until).toBe(s.time + 600);
+      expect(neighbourLoad(line, s.time)).toBe(before + 1);
+      s.time += 60;
+    }
+  });
+
   it('weist überbelegte Nachbarbahnhöfe im Spielstand ab', () => {
     const s = createWorld();
     const tampered = structuredClone(s);
-    tampered.lineBlocks[0].arrivals = [1, 2, 3].map((i) => ({
+    const line = tampered.lineBlocks.find((l) => l.id === 'east')!;
+    const { tracks } = neighbourOf(s.network, line.id);
+    line.arrivals = Array.from({ length: tracks + 1 }, (_, i) => ({
       label: `Zug ${i}`,
       until: s.time + 60,
     }));

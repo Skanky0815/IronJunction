@@ -3,6 +3,7 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { transferFormation } from '../../src/simulation/transfer-formation';
 import { lineOfPortal } from '../../src/simulation/virtual-line-dispatch';
+import { neighbourOf } from '../../src/simulation/neighbours';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 import { finishOrders } from '../helpers/cargo';
@@ -34,6 +35,12 @@ function register(s: GameState, neighbourId: string, consistId = 'c1') {
 }
 function advance(s: GameState, n = 50) {
   for (let i = 0; i < n; i++) tick(s);
+}
+function occupy(s: GameState, side: string, free: number, duration: number) {
+  const line = lineOfPortal(s, side);
+  const { tracks } = neighbourOf(s.network, line.id);
+  for (let i = 0; i < tracks - free; i++)
+    line.arrivals.push({ label: 'P ' + i, until: s.time + duration });
 }
 function stage(wagons = false) {
   const s = createWorld();
@@ -100,7 +107,7 @@ it('bewahrt den letzten Platz über Laden und vergibt ihn nach Abmeldung einmal 
   freight.vehicleIds = freight.vehicleIds.filter((id) => id !== purchase);
   second.vehicleIds = [purchase];
   s.consists.push(second);
-  lineOfPortal(s, 'east').arrivals.push({ label: 'P 1', until: s.time + 400 });
+  occupy(s, 'east', 1, 400);
   order(s, 'lindenau');
   order(s, 'lindenau', second.id);
   advance(s);
@@ -159,10 +166,8 @@ it('behält eine offene Anfrage bei voller Station und setzt den Auftrag nach Fr
   const s = stage();
   const line = lineOfPortal(s, 'east');
   line.direction = 'outbound';
-  line.arrivals.push(
-    { label: 'P 101', until: s.time + 2 },
-    { label: 'P 102', until: s.time + 200 },
-  );
+  occupy(s, 'east', 0, 200);
+  line.arrivals[0].until = s.time + 2;
   order(s, 'lindenau');
   const loaded = reload(s);
   advance(loaded, 20);
@@ -183,17 +188,16 @@ it('behält eine offene Anfrage bei voller Station und setzt den Auftrag nach Fr
 });
 
 it.each([
-  ['east', 'lindenau', 'P2', 'Sp2o', 1],
-  ['west', 'westhafen', 'Q2', 'Sp2w', 2],
+  ['east', 'lindenau', 'P2', 'Sp2o'],
+  ['west', 'westhafen', 'Q2', 'Sp2w'],
 ] as const)(
   'lässt die zugesagte Lz mit dem letzten Aufnahmeplatz nach %s ausfahren',
-  (side, station, main, ground, occupied) => {
+  (side, station, main, ground) => {
     const s = stage();
     const c = s.consists[0];
     c.path[0].edgeId = 'g1';
     const line = lineOfPortal(s, side);
-    for (let i = 0; i < occupied; i++)
-      line.arrivals.push({ label: 'P ' + i, until: s.time + 470 });
+    occupy(s, side, 1, 470);
     order(s, station);
     if (side === 'west') {
       applyCommand(s, { type: 'lockDetectedRoute', signalId: main });
@@ -233,11 +237,11 @@ it.each([
 );
 
 it.each([
-  ['westhafen', 'west', 3, 'gustav-martens', 'allet voll'],
-  ['lindenau', 'east', 2, 'friedrich-lehmann', 'keen Gleis frei'],
+  ['westhafen', 'west', 'gustav-martens', 'allet voll'],
+  ['lindenau', 'east', 'friedrich-lehmann', 'keen Gleis frei'],
 ] as const)(
   'wartet in Richtung %s auf die Anfrage und meldet jede Änderung einmal',
-  (station, side, tracks, speaker, phrase) => {
+  (station, side, speaker, phrase) => {
     const s = stage();
     lineOfPortal(s, side).direction = 'outbound';
     register(s, station);
@@ -248,8 +252,7 @@ it.each([
     expect(loaded.consists[0].target).toBeNull();
     expect(loaded.consists[0].speed).toBe(0);
     expect(loaded.events.some((e) => e.radio?.speaker === speaker)).toBe(false);
-    for (let i = 0; i < tracks; i++)
-      line.arrivals.push({ label: 'P ' + i, until: loaded.time + 200 });
+    occupy(loaded, side, 0, 200);
     const command = {
       type: 'offerTransfer',
       tripId: loaded.transfers.trips[0].id,

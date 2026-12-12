@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { GameState, LineTrain } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
+import {
+  arriveAtNeighbour,
+  neighbourOf,
+} from '../../src/simulation/neighbours';
 import { applyCommand } from '../../src/simulation/engine';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { configureThrough } from '../../src/simulation/through';
@@ -177,11 +181,40 @@ describe('Streckenübersicht', () => {
     expect(corridor.querySelectorAll(':scope > .line-train')).toHaveLength(0);
   });
 
-  it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
-    const game = renderShell(createWorld(), null);
+  it('zeigt in Lindenau Zusagen und Ankünfte bis zur Räumung zusammen an', () => {
+    const s = createWorld();
+    const east = line(s, 'east');
+    const { tracks } = neighbourOf(s.network, east.id);
+    east.arrivals = Array.from({ length: tracks - 1 }, (_, i) => ({
+      label: 'P ' + (101 + i * 2),
+      until: s.time + (i === 0 ? 1 : 200),
+    }));
+    east.accepted.push('c1');
+    const game = renderShell(s, null);
     openOverview();
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
-    expect(detail().textContent).toContain('0/2 Gleise belegt');
+    expect(detail().textContent).toContain(`${tracks}/${tracks} Gleise belegt`);
+    act(() =>
+      game.latest.set((prev) => {
+        const next = structuredClone(prev);
+        arriveAtNeighbour(next, line(next, 'east'), 'c1');
+        return next;
+      }),
+    );
+    expect(detail().textContent).toContain(`${tracks}/${tracks} Gleise belegt`);
+    game.run(2);
+    expect(detail().textContent).toContain(
+      `${tracks - 1}/${tracks} Gleise belegt`,
+    );
+  });
+
+  it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
+    const s = createWorld();
+    const { tracks } = neighbourOf(s.network, 'east');
+    const game = renderShell(s, null);
+    openOverview();
+    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
+    expect(detail().textContent).toContain(`0/${tracks} Gleise belegt`);
     expect(
       within(detail()).getByRole('button', { name: 'Übergabe anfordern' }),
     ).toBeTruthy();
@@ -198,6 +231,6 @@ describe('Streckenübersicht', () => {
     expect(
       screen.getByRole('dialog', { name: 'Streckenübersicht' }),
     ).toBeTruthy();
-    expect(detail().textContent).toContain('0/2 Gleise belegt');
+    expect(detail().textContent).toContain(`0/${tracks} Gleise belegt`);
   });
 });
