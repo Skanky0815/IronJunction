@@ -6,8 +6,10 @@ import type { SceneBounds } from './camera-scene';
 
 export const PORTAL_MARGIN = 30;
 const SITE_MARGIN = 120;
+const SIDE_MARGIN = 50;
 export const MAX_SCALE = 96;
 export const OVERVIEW_WIDTH = 500;
+const OVERVIEW_HEIGHT = 1500;
 
 export type CameraBounds = SceneBounds;
 
@@ -19,6 +21,10 @@ export function cameraBounds(network: Network): CameraBounds {
   const ends = portalEnds(network, PORTAL_MARGIN);
   const site = siteBox(network, ends, SITE_MARGIN);
   const bounds = sceneBox(site, hiddenLimits(site, ends));
+  if (bounds.lockX && !bounds.lockY) {
+    bounds.minY += SITE_MARGIN - SIDE_MARGIN;
+    bounds.maxY -= SITE_MARGIN - SIDE_MARGIN;
+  }
   cache.set(network, bounds);
   return bounds;
 }
@@ -37,23 +43,21 @@ export function minimumScale(
   let scale = Math.min(x, y);
   if (bounds.lockX) scale = Math.max(scale, x);
   if (bounds.lockY) scale = Math.max(scale, y);
-  return Math.max(overviewScale(width, squash), scale);
+  return Math.max(
+    overviewScale(width, squash),
+    height / (OVERVIEW_HEIGHT * Math.sqrt(Math.min(1, squash))),
+    scale,
+  );
 }
 
-type Axis = { size: number; min: number; max: number; locked: boolean };
+function limitCenter(value: number, min: number, max: number, span: number) {
+  const inset = Math.min(max - min, span) / 2;
+  return Math.max(min + inset, Math.min(max - inset, value));
+}
 
-function clampAxis(t: number, scale: number, axis: Axis) {
-  const { size, min, max } = axis;
-  if (axis.locked) {
-    const a = -min * scale,
-      b = size - max * scale;
-    return Math.min(Math.max(a, b), Math.max(Math.min(a, b), t));
-  }
-  const view = size / scale;
-  const keep = Math.min(view, max - min) / 2;
-  const low = -(max - keep) * scale,
-    high = -(min - view + keep) * scale;
-  return Math.min(high, Math.max(low, t));
+function sideSpan(bounds: CameraBounds, projected: number) {
+  if (!bounds.lockX) return 0;
+  return Math.min(projected, (bounds.maxY - bounds.minY) / 2);
 }
 
 export function clampView(
@@ -63,27 +67,22 @@ export function clampView(
   height: number,
 ) {
   if (width <= 0 || height <= 0) return;
-  if (
-    Math.abs(Math.sin(view.rotation ?? 0)) > 1e-6 ||
-    Math.cos(view.rotation ?? 0) < 0
-  )
-    return clampTurned(view, bounds, width, height);
-  view.scale = Math.min(
-    MAX_SCALE,
-    Math.max(minimumScale(bounds, width, height, view.squash), view.scale),
-  );
-  view.tx = clampAxis(view.tx, view.scale, {
-    size: width,
-    min: bounds.minX,
-    max: bounds.maxX,
-    locked: bounds.lockX,
-  });
-  view.ty = clampAxis(view.ty, view.scale, {
-    size: height,
-    min: bounds.minY,
-    max: bounds.maxY,
-    locked: bounds.lockY,
-  });
+  const c = Math.abs(Math.cos(view.rotation ?? 0)),
+    s = Math.abs(Math.sin(view.rotation ?? 0));
+  const flat = { ...view, squash: 1 };
+  const center = toWorld(flat, { x: width / 2, y: height / 2 });
+  const min = minimumScale(bounds, width, height, view.squash);
+  view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
+  const spanX = bounds.lockX ? Math.min(width / c, height / s) / view.scale : 0;
+  const spanY = bounds.lockY
+    ? Math.min(height / c, width / s) / view.scale
+    : sideSpan(bounds, (height * c + width * s) / view.scale);
+  const x = limitCenter(center.x, bounds.minX, bounds.maxX, spanX);
+  const y = limitCenter(center.y, bounds.minY, bounds.maxY, spanY);
+  if (flat.scale === view.scale && x === center.x && y === center.y) return;
+  flat.scale = view.scale;
+  const size = { clientWidth: width, clientHeight: height };
+  Object.assign(view, centerOn(flat, { x, y }, size));
 }
 
 type Sized = { clientWidth: number; clientHeight: number };
@@ -96,7 +95,7 @@ export function elementMinimumScale(
   return minimumScale(
     cameraBounds(network),
     element.clientWidth,
-    element.clientHeight,
+    element.clientHeight / squash,
     squash,
   );
 }
@@ -112,29 +111,4 @@ export function clampToElement(
     element.clientWidth,
     element.clientHeight / (view.squash ?? 1),
   );
-}
-
-function clampTurned(
-  view: CameraView,
-  bounds: CameraBounds,
-  width: number,
-  height: number,
-) {
-  const c = Math.abs(Math.cos(view.rotation ?? 0)),
-    s = Math.abs(Math.sin(view.rotation ?? 0)),
-    w = bounds.maxX - bounds.minX,
-    h = bounds.maxY - bounds.minY;
-  const min = Math.max(
-    overviewScale(width, view.squash),
-    Math.min(width / (w * c + h * s), height / (w * s + h * c)),
-  );
-  view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
-  const size = { clientWidth: width, clientHeight: height };
-  const flat = { ...view, squash: 1 };
-  const center = toWorld(flat, { x: width / 2, y: height / 2 });
-  const clamped = {
-    x: Math.min(bounds.maxX, Math.max(bounds.minX, center.x)),
-    y: Math.min(bounds.maxY, Math.max(bounds.minY, center.y)),
-  };
-  Object.assign(view, centerOn(flat, clamped, size));
 }

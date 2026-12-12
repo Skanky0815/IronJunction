@@ -30,8 +30,8 @@ export function vegetationArea(bounds: {
   return {
     left: bounds.minX,
     right: bounds.maxX,
-    top: Math.min(bounds.minY, -550),
-    bottom: Math.max(bounds.maxY, 1300),
+    top: bounds.minY,
+    bottom: bounds.maxY,
   };
 }
 function noise(seed: number) {

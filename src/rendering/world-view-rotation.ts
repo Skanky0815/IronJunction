@@ -1,4 +1,5 @@
 import { centerOn, SCREEN_CENTER, toWorld } from './camera-transform';
+import { elementMinimumScale } from './camera-bounds';
 import { FOLLOW_ANCHOR } from './camera-follow';
 import { groundSquash, setViewAngle } from './modular/assembly';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
@@ -47,6 +48,10 @@ export function turnView(
   camera.view.elevation = clampElevation(elevation);
   camera.view.squash = groundSquash(camera.view.elevation);
   const anchor = followed(ctx, camera) ? FOLLOW_ANCHOR : SCREEN_CENTER;
+  camera.view.scale = Math.max(
+    camera.view.scale,
+    elementMinimumScale(ctx.network, ctx.element, camera.view.squash),
+  );
   Object.assign(
     camera.view,
     centerOn(camera.view, center, ctx.element, anchor),

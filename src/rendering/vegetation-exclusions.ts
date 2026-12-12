@@ -28,6 +28,20 @@ function protectPoint(space: VegetationSpace, p: Point, radius: number) {
     bottom: p.y + radius,
   });
 }
+const APPROACH_LENGTH = 500;
+const APPROACH_CLEARANCE = 75;
+
+function protectApproaches(space: VegetationSpace, network: Network) {
+  for (const { position, zone } of network.portals) {
+    const { geometry } = network.edges[position.edgeId];
+    for (let offset = zone; offset <= zone + APPROACH_LENGTH; offset += 25) {
+      const d = position.distance - position.direction * offset;
+      if (d < 0 || d > geometry.length) break;
+      protectPoint(space, sample(geometry, d), APPROACH_CLEARANCE);
+    }
+  }
+}
+
 export function vegetationExclusions(network: Network) {
   const space = new VegetationSpace();
   const crossing = roadCrossingSite(network);
@@ -48,6 +62,7 @@ export function vegetationExclusions(network: Network) {
     protectPoint(space, sample(edge.geometry, edge.geometry.length), 9);
   }
   for (const box of network.interlockings) protectPoint(space, box.point, 18);
+  protectApproaches(space, network);
   protectLines(space, network);
   for (const river of LANDSCAPE_RIVER) protectRiver(space, river);
   return space;
