@@ -1,8 +1,8 @@
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { applyCommand } from '../simulation/engine';
 import { validateSave } from '../persistence/save';
 export function g81GameSetup(curve = false) {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'requestFreight' });
   const train = s.consists.find((c) => c.id === 'uebergabe')!;
   train.path = [{ edgeId: curve ? 'sawLead' : 'g3', direction: 1 }];

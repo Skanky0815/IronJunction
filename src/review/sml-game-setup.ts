@@ -1,9 +1,9 @@
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { validateSave } from '../persistence/save';
 import { applyCommand } from '../simulation/engine';
 
 export function smlGameSetup() {
-  const s = createWorld();
+  const s = loadingWorld();
   for (let i = 0; i < 3; i++)
     applyCommand(s, { type: 'buyVehicle', model: 'Sml (Ru) · Rungenwagen' });
   applyCommand(s, { type: 'requestFreight' });

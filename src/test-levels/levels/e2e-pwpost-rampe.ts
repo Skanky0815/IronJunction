@@ -1,3 +1,4 @@
+import { LOADING_START } from '../loading-world';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { loadingZone } from '../../simulation/loading-zones';
@@ -84,6 +85,7 @@ export function pwpostRampState() {
     parked(v.id, [v.id], 'goodsShed', high - 0.3 - i * 12.3, 'Rampe'),
   );
   const s = levelState(network, vehicles, consists);
+  s.time = LOADING_START;
   s.economy = createWorld().economy;
   s.orders = [];
   for (const v of vehicles) unload(s, v);

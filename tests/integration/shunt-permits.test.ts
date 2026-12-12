@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -89,7 +90,7 @@ describe('FDL-Freigabe über den Rangierhalt', () => {
   });
 
   it('lässt den Übergabezug die Freigabe über den Rangierhalt selbst einholen', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     parkShunterInShed(s);
     s.network.stopMarkers.find((m) => m.id === 'Ra-W')!.position = {
       edgeId: 'west',

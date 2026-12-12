@@ -325,6 +325,7 @@
 }
 .timeline-row > span small {
   display: block;
+  text-wrap: balance;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }

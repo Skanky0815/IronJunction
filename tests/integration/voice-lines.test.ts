@@ -20,7 +20,7 @@ function sawWithEmptyWagons(ready: boolean) {
     }
     updateTransports(s);
   }
-  s.time = 6 * 3600 - 2;
+  s.time = 9 * 3600 - 2;
   s.paused = false;
   return s;
 }

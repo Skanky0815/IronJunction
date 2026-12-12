@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { IIC13_GEOMETRY as G } from '../../src/shared/iic13-geometry';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { offerFor } from '../../src/simulation/procurement';
 import { brakeEquipment } from '../../src/simulation/freight-brakes';
@@ -8,7 +8,7 @@ import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { validateSave } from '../../src/persistence/save';
 it('buys and delivers the II c 13 with its brakeman cab', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   expect(offerFor(G.model)).toMatchObject({ price: 6900, upkeep: 2 });
   applyCommand(s, { type: 'buyVehicle', model: G.model });
   applyCommand(s, { type: 'requestFreight' });

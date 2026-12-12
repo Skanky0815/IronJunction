@@ -5,6 +5,7 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
+import { neighbourWait } from './industries';
 import { emit } from './engine-events';
 import { nextEconomyId, storeState } from './economy-state';
 import { loadNeighbourOrder } from './economy-wagons';
@@ -82,6 +83,7 @@ export function bringExpressGoods(s: GameState, t: ThroughTraffic) {
   if (g?.phase !== 'announced' || t.direction !== 'westbound') return [];
   if ((storeState(s, 'lindenau', 'Expressgut')?.amount ?? 0) < PARCELS)
     return [];
+  if (neighbourWait('lindenau', s.time)) return [];
   const v = expressGoodsWagon();
   s.vehicles[v.id] = v;
   const transport = parcelTransport(s);

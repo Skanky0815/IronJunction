@@ -13,15 +13,26 @@ function GreetingNote() {
 function IndustriesItem() {
   return (
     <li>
-      Das <b>Sägewerk</b> macht aus Rundholz Schnittholz (06–18 Uhr). Rundholz
-      kommt am <b>Rundholzgleis</b> an, Schnittholz und Stückgut am{' '}
-      <b>Schnittholzgleis</b> neben Halle und Schuppen. Das <b>Schotterwerk</b>{' '}
-      bricht Schotter (06–22 Uhr). <b>Lindenau</b> liefert Rundholz, Stückgut,
-      Expressgut, Post und Kohle, <b>Westhafen</b> nimmt Schnittholz und
-      Schotter ab. Der <b>Güterschuppen</b> verteilt Stückgut, Expressgut und
-      Post an den Ort (07–19 Uhr); gedeckte Wagen entladen Stückgut, der PwPost
-      Post. Die drei Waren sind getrennte Aufträge und lassen sich nicht
-      vertauschen.
+      Plane nach der Zeile <b>Verladung</b> im Tagesablauf. Das <b>Sägewerk</b>{' '}
+      lädt von 9 bis 16 Uhr. Rundholz kommt am <b>Rundholzgleis</b> an,
+      Schnittholz und Stückgut am <b>Schnittholzgleis</b>. Der{' '}
+      <b>Güterschuppen</b> nimmt Stückgut, Expressgut und Post von 9 bis 12 und
+      von 14 bis 17 Uhr an. In der Mittagspause ruht die Entladung. Das{' '}
+      <b>Schotterwerk</b> lädt von 10 bis 17 Uhr durch, auch beim Schichtwechsel
+      um 14 Uhr. Im <b>Bw</b> werden Kohlewagen nur von 10 bis 15 Uhr entladen.
+      Loks können rund um die Uhr Kohle aus dem Bansen nehmen.
+    </li>
+  );
+}
+
+function NeighbourHours() {
+  return (
+    <li>
+      <b>Lindenau</b> liefert von 9 bis 17 Uhr Rundholz, Stückgut, Expressgut,
+      Post und Kohle. <b>Westhafen</b> nimmt von 10 bis 16 Uhr Schnittholz und
+      Schotter ab. Das gilt auch für Lieferungen über Lindenau. Später
+      eintreffende Übergaben warten bis zum nächsten Morgen. Beladene Abholwagen
+      kannst du nur während der Verladezeit zurückgeben.
     </li>
   );
 }
@@ -31,6 +42,7 @@ export function GoodsSection() {
     <Section title="Waren, Betriebe und Aufträge">
       <ul>
         <IndustriesItem />
+        <NeighbourHours />
         <GreetingNote />
         <WagonAssignments />
         <li>

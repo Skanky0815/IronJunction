@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { expect, it } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithGame, Shell } from './harness';
@@ -45,7 +46,7 @@ it.each(['west', 'east'])(
 );
 
 it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   const game = renderWithGame((ctx) => <Shell ctx={ctx} />, s);
   game.send({
     type: 'departTransfer',

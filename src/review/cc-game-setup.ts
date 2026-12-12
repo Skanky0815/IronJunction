@@ -1,5 +1,5 @@
 import type { GameState } from '../shared/types';
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { applyCommand } from '../simulation/engine';
 import { book } from '../simulation/ledger';
@@ -8,7 +8,7 @@ import { platformStop } from '../simulation/station-stops';
 import { validateSave } from '../persistence/save';
 import { FREIGHT_BAGGAGE } from '../simulation/freight-fleet';
 export function ccGameSetup(curve = false, keys?: string[]) {
-  const s = createWorld();
+  const s = loadingWorld();
   const ids = comparisonWagons(s, curve, keys);
   const train = previewTrain(s, ids, curve);
   train.path = curve

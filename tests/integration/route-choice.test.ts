@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -8,7 +9,7 @@ import { locate, occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 
 function automaticFreight() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, { type: 'requestFreight' });

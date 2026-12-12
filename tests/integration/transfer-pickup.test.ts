@@ -2,7 +2,7 @@ import { returnState } from '../../src/test-levels/levels/e2e-rueckfahrt';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { validateSave } from '../../src/persistence/save';
 import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { stock } from '../../src/simulation/economy-state';
@@ -24,7 +24,7 @@ function run(s: GameState, until: () => boolean, limit = 300000) {
 }
 
 function arrived() {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   expect(fromLindenau(s).length).toBeGreaterThan(0);
   applyCommand(s, {

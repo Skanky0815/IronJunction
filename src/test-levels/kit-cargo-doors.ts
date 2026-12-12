@@ -1,3 +1,4 @@
+import { LOADING_START } from './loading-world';
 import { createWorld } from '../simulation/world';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { loadingZone } from '../simulation/loading-zones';
@@ -128,6 +129,7 @@ export function cargoDoorState() {
     ),
   );
   const s = levelState(network, vehicles, consists);
+  s.time = LOADING_START;
   s.economy = source.economy;
   s.orders = [];
   for (const [i, v] of vehicles.entries()) start(s, v, i);

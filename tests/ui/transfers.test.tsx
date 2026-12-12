@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { offers } from '../../src/simulation/procurement';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { scenarios } from '../helpers/scenarios';
 import { openNeighbour, renderShell } from './harness';
 
 function lightEngine() {
-  const state = createWorld();
+  const state = loadingWorld();
   const c = state.consists.find((c) => c.id === 'c1')!;
   c.path = [{ edgeId: 'g4', direction: 1 }];
   c.head = 300;
@@ -159,7 +159,7 @@ describe('Rückfahrt der konkreten Übergabe', () => {
 
 describe('Reguläre Übergabewagen in Lindenau', () => {
   it('bietet die bereitgestellten Wagen mit Ziel zur Mitnahme an', () => {
-    const state = createWorld();
+    const state = loadingWorld();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
     const lok = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     applyCommand(state, {
@@ -197,7 +197,7 @@ describe('Reguläre Übergabewagen in Lindenau', () => {
 
 describe('Kohle in Lindenau kaufen', () => {
   it('bietet leere Kohlewagen mit Menge und Preis an', () => {
-    const state = createWorld();
+    const state = loadingWorld();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
     const lok = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     applyCommand(state, {

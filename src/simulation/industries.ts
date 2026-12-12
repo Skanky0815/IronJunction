@@ -94,7 +94,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       },
     ],
     hours: [[6, 18]],
-    loading: [[6, 20]],
+    loading: [[9, 16]],
     unloadGangs: 2,
   },
   {
@@ -120,7 +120,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       [6, 14],
       [14, 22],
     ],
-    loading: [[6, 22]],
+    loading: [[10, 17]],
   },
   {
     id: 'goodsShed',
@@ -154,7 +154,10 @@ export const INDUSTRIES: IndustryConfig[] = [
       },
     ],
     hours: [[7, 19]],
-    loading: [[6, 20]],
+    loading: [
+      [9, 12],
+      [14, 17],
+    ],
     unloadGangs: 1,
   },
   {
@@ -203,7 +206,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       },
     ],
     hours: ALL_DAY,
-    loading: ALL_DAY,
+    loading: [[9, 17]],
   },
   {
     id: 'westhafen',
@@ -229,7 +232,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       },
     ],
     hours: ALL_DAY,
-    loading: ALL_DAY,
+    loading: [[10, 16]],
   },
   {
     id: 'bw',
@@ -240,7 +243,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     stores: [store('Kohle', 'input', [COAL_STORE_CAPACITY, 8, 10, 18])],
     recipes: [],
     hours: ALL_DAY,
-    loading: ALL_DAY,
+    loading: [[10, 15]],
     unloadGangs: 1,
   },
 ];
@@ -283,6 +286,12 @@ export function siteLabel(site: LoadingSite) {
 export function openAt(hours: Hours, time: number) {
   const hour = (((time % 86400) + 86400) % 86400) / HOUR;
   return hours.some(([from, to]) => hour >= from && hour < to);
+}
+
+export function neighbourWait(id: string, time: number) {
+  const site = INDUSTRIES.find((i) => i.external && i.id === id);
+  if (!site || openAt(site.loading, time)) return null;
+  return `Verladung in ${site.name} nur ${hoursLabel(site.loading)} Uhr.`;
 }
 
 export function industryRoles(config: IndustryConfig): IndustryRole[] {

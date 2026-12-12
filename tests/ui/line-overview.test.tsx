@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import type { GameState, LineTrain } from '../../src/shared/types';
@@ -55,7 +56,7 @@ function sawDelivery(s: GameState) {
 }
 
 function traffic() {
-  const s = createWorld();
+  const s = loadingWorld();
   configurePassenger(s, true, 1800);
   configureThrough(s, 'goods', true, 1800);
   applyCommand(s, { type: 'requestFreight' });

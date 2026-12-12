@@ -3,7 +3,7 @@ import { wagonCurve } from '../helpers/wagon-levels';
 import { vehiclePoses } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
@@ -14,7 +14,7 @@ it.each([
 ] as const)(
   'purchases and delivers %s as one complete load-bearing unit',
   (key, length, weight, price, brakeCab) => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       model = wagonClasses.find((c) => c.key === key)!.model;
     expect(offerFor(model)).toMatchObject({ price, kind: 'wagon' });
     applyCommand(s, { type: 'buyVehicle', model });

@@ -12,8 +12,8 @@ export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
       'Hier {stehen} {n} fertig. Wenn de Luft hast, hol se ab.',
     ],
     closed: [
-      'Verladen wird nur {hours} Uhr. Bis dahin ruht der Hof.',
-      'Verladen tun wa nur {hours} Uhr. Bis dahin ruht der Hof.',
+      'Wir be- und entladen Wagen nur {hours} Uhr.',
+      'Wagen laden wa nur {hours} Uhr.',
     ],
     shortage: [
       'Mir geht das Material aus. Bring Nachschub, sonst steht die Säge.',
@@ -57,8 +57,8 @@ export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
       '{n} {sind} fertig. Die Frachtpapiere liejen bereit.',
     ],
     closed: [
-      'Der Schuppen nimmt nur {hours} Uhr an. Vorher verbuche ich nichts.',
-      'Der Schuppen nimmt nur {hours} Uhr an. Vorher verbuch ick nischt.',
+      'Wir nehmen Waren nur {hours} Uhr an.',
+      'Waren nehmen wa nur {hours} Uhr an.',
     ],
     shortage: [
       'Es fehlt Stückgut. Die Regale sind beinahe leer.',
@@ -82,6 +82,10 @@ export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
     ],
   },
   'maenne-schulze': {
+    closed: [
+      'Kohlewagen entladen wir nur {hours} Uhr.',
+      'Kohlewagen entladen wa nur {hours} Uhr.',
+    ],
     shortage: [
       'Der Bansen wird leer. Bestell Kohle, bevor die Loks hungern.',
       'Der Bansen wird leer. Bestell ma Kohle, sonst hungern mir de Loks.',
@@ -100,6 +104,10 @@ export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
     ],
   },
   'friedrich-lehmann': {
+    closed: [
+      'Lindenau. Wir fertigen Übergaben nur {hours} Uhr ab.',
+      'Lindenau. Übergaben fertigen wa nur {hours} Uhr ab.',
+    ],
     ready: [
       'Hier Lindenau. Bei mir {stehen} {n} zur Abholung bereit.',
       'Hier Lindenau. Bei mir {stehen} {n} zur Abholung bereit.',
@@ -110,6 +118,10 @@ export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
     ],
   },
   'gustav-martens': {
+    closed: [
+      'Westhafen. Am Kai wird nur {hours} Uhr verladen.',
+      'Westhafen. Am Kai laden wa nur {hours} Uhr.',
+    ],
     ready: [
       'Westhafen. {n} am Kai, {sind} bereit.',
       'Westhafen. {n} am Kai, {sind} bereit.',

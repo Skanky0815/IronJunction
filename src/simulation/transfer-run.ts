@@ -1,3 +1,4 @@
+import { neighbourWait } from './industries';
 import { dispatchTransfer } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
 import {
@@ -5,7 +6,11 @@ import {
   settleTransferFormation,
 } from './transfer-formation-departure';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
-import { deliverToNeighbour, loadAtNeighbour } from './economy-wagons';
+import {
+  deliverToNeighbour,
+  deliveryWait,
+  loadAtNeighbour,
+} from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { emit } from './engine-events';
 import { driverCall, radio, voiced } from './radio';
@@ -44,16 +49,14 @@ function forwarded(neighbourId: string, to: string) {
   );
 }
 
-function deliverLoads(s: GameState, trip: TransferTrip, c: Consist) {
-  for (const o of s.orders.filter(
+function arrivingLoads(s: GameState, trip: TransferTrip, c: Consist) {
+  return s.orders.filter(
     (o) =>
       c.vehicleIds.includes(o.vehicleId) &&
       o.phase === 'ready' &&
       o.operation === 'load' &&
       forwarded(trip.neighbourId, o.to),
-  ))
-    deliverToNeighbour(s, o);
-  updateTransports(s);
+  );
 }
 
 function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
@@ -66,6 +69,7 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
   settleTransferFormation(s, trip, c);
   recordDeparture(s, 'freight', c);
   trip.phase = 'departed';
+  trip.waitReason = '';
   trip.departedAt = s.time;
   emit(s, `${trainLabel(trip.train)} hat Falkenried verlassen.`);
 }
@@ -73,7 +77,12 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineState(s, portalById(s.network, trip.portalId).lineId);
   if (line.trains.some((t) => t.consistId === c.id)) return;
-  deliverLoads(s, trip, c);
+  const loads = arrivingLoads(s, trip, c);
+  const wait = deliveryWait(s, trip.neighbourId, loads);
+  if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);
+  trip.waitReason = '';
+  for (const o of loads) deliverToNeighbour(s, o);
+  updateTransports(s);
   const name = stationById(s.network, trip.neighbourId)!.name;
   c.status = `Abgestellt · ${name}`;
   trip.phase = 'arrived';
@@ -83,6 +92,8 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
 }
 
 export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
+  const wait = neighbourWait(trip.neighbourId, s.time);
+  if (wait) throw Error(wait);
   for (const v of vehiclesAt(s, trip.neighbourId))
     if (v.kind === 'wagon' && v.load <= 1e-6)
       loadAtNeighbour(s, v, trip.neighbourId);

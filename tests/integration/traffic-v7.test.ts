@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
@@ -187,7 +188,7 @@ it(
   'teilt die Streckenressourcen zwischen T11 und G8.1 ohne überlappende Fahrzeuge',
   { timeout: 90000 },
   () => {
-    const s = createWorld();
+    const s = loadingWorld();
     park(s);
     applyCommand(s, { type: 'requestFreight' });
     applyCommand(s, {

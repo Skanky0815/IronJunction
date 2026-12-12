@@ -23,16 +23,21 @@ export const CLOSING_LINES: LineTable = {
       falkenried: (v) => `Hier is für heute Schluss.${rest(v, 'falkenried')}`,
     },
     'paul-ebert': {
-      standard: (v) =>
-        `Der Güterboden macht zu für heute.${rest(v, 'standard')}`,
+      standard: (v) => `Am Güterboden ist Ladeschluss.${rest(v, 'standard')}`,
       falkenried: (v) =>
-        `Der Jüterboden macht dicht für heute.${rest(v, 'falkenried')}`,
+        `Am Jüterboden is Ladeschluss.${rest(v, 'falkenried')}`,
     },
     'emil-kroll': {
       standard: (v) =>
-        `Im Schotterwerk ist Feierabend, die Verladung ruht bis morgen früh.${rest(v, 'standard')}`,
+        `Die Schotterverladung ruht bis morgen früh.${rest(v, 'standard')}`,
       falkenried: (v) =>
-        `Im Schotterwerk is Feierabend, Verladung ruht bis morjen früh.${rest(v, 'falkenried')}`,
+        `Die Schotterverladung ruht bis morjen früh.${rest(v, 'falkenried')}`,
+    },
+    'maenne-schulze': {
+      standard: (v) =>
+        `Kohlewagen entladen wir morgen wieder.${rest(v, 'standard')}`,
+      falkenried: (v) =>
+        `Kohlewagen entladen wa morjen wieder.${rest(v, 'falkenried')}`,
     },
     '*': {
       standard: (v) => `${v.site}: Feierabend für heute.${rest(v, 'standard')}`,

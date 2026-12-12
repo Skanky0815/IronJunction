@@ -40,7 +40,7 @@ function transport(s: GameState): TransportOrder {
 
 function fiveOmk() {
   const s = createWorld();
-  s.time = 8 * HOUR;
+  s.time = 9 * HOUR;
   const omk = wagonClasses.find((c) => c.key === 'omk')!;
   const zone = loadingZone(s.network, 'sawLogs');
   let head = zone.high - 0.5;
@@ -92,12 +92,12 @@ const clock = (t: number) =>
 describe('Balancing der Entladekolonnen', () => {
   it('finishes five Omk in waves of 2/2/1 with two gangs', () => {
     const times = finishTimes(2).map(clock);
-    expect(times).toEqual(['8:57', '8:57', '9:49', '9:49', '10:41']);
+    expect(times).toEqual(['9:57', '9:57', '10:49', '10:49', '11:41']);
   });
 
   it('finishes five Omk in waves of 3/2 with three gangs', () => {
     const times = finishTimes(3).map(clock);
-    expect(times).toEqual(['8:57', '8:57', '8:57', '9:49', '9:49']);
+    expect(times).toEqual(['9:57', '9:57', '9:57', '10:49', '10:49']);
   });
 
   it('frees the gangs of a full store so a ready wagon elsewhere moves up', () => {

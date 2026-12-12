@@ -70,10 +70,12 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
 
 export function startCargo(s: GameState, c: Consist) {
   const orders = s.orders.filter((o) => c.vehicleIds.includes(o.vehicleId));
-  const eligible = orders.filter((o) => !cargoReason(s, o));
+  const blocked = (o: CargoOrder) =>
+    cargoReason(s, o) ?? loadingTimeReason(s, o);
+  const eligible = orders.filter((o) => !blocked(o));
   if (!eligible.length)
     throw Error(
-      orders.map((o) => cargoReason(s, o)).find(Boolean) ??
+      orders.map(blocked).find(Boolean) ??
         'Kein Wagenauftrag in diesem Verband.',
     );
   for (const o of eligible) o.phase = 'working';
@@ -82,11 +84,15 @@ export function startCargo(s: GameState, c: Consist) {
   return eligible.length;
 }
 
-export function cargoWaitReason(s: GameState, o: CargoOrder): string | null {
+export function loadingTimeReason(s: GameState, o: CargoOrder) {
   const site = siteIndustry(o.site);
   if (!openAt(site.loading, s.time))
     return `Verladung am ${site.name} nur ${hoursLabel(site.loading)} Uhr.`;
-  return stockWaitReason(s, o);
+  return null;
+}
+
+export function cargoWaitReason(s: GameState, o: CargoOrder): string | null {
+  return loadingTimeReason(s, o) ?? stockWaitReason(s, o);
 }
 
 export function stockWaitReason(s: GameState, o: CargoOrder) {

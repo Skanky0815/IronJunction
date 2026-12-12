@@ -6,7 +6,7 @@ import { parkFreightPw, turnFreightPw, PW_TURN_PHASES } from './freight-pw';
 import { freightBaggage } from './freight-fleet';
 import { hasFreightCollection } from './freight-ready';
 import { needsReversal, reversedCopy } from './journey-reversal';
-import { deliverToNeighbour } from './economy-wagons';
+import { deliverToNeighbour, deliveryWait } from './economy-wagons';
 import { passShuntLimit } from './freight-shunt-limit';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
@@ -254,6 +254,14 @@ function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
 }
 export function completeVisit(s: GameState, f: Freight, c: Consist) {
   delete f.pwTurnTracks;
+  const orders = s.orders.filter(
+    (o) => o.phase === 'ready' && f.outboundIds?.includes(o.vehicleId),
+  );
+  const wait = deliveryWait(s, 'lindenau', orders);
+  if (wait && f.outboundIds?.length) {
+    f.phase = 'departing';
+    return freightWaiting(s, wait);
+  }
   freightPhase(s, 'complete');
   delete c.train;
   f.history.push({
@@ -265,10 +273,7 @@ export function completeVisit(s: GameState, f: Freight, c: Consist) {
   });
   f.availableAt = s.time;
   c.status = 'Abgefahren · Lindenau';
-  for (const order of s.orders.filter(
-    (o) => o.phase === 'ready' && f.outboundIds?.includes(o.vehicleId),
-  ))
-    deliverToNeighbour(s, order);
+  for (const order of orders) deliverToNeighbour(s, order);
 }
 function depart(s: GameState, f: Freight, c: Consist, p: Front) {
   if (!atLineEnd(s, p)) {

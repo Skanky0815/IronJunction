@@ -1,7 +1,7 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { afterEach, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { portalById, withinZone } from '../../src/simulation/portals';
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 function renamedPortals() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   for (const portal of s.network.portals) portal.id = `portal-${portal.id}`;

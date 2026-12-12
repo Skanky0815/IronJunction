@@ -1,5 +1,5 @@
 import { sample } from '../simulation/geometry';
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { applyCommand } from '../simulation/engine';
 import { book } from '../simulation/ledger';
 import { deliverPurchases } from '../simulation/procurement';
@@ -9,7 +9,7 @@ import { validateSave } from '../persistence/save';
 import type { GameState } from '../shared/types';
 
 export function locomotiveComparisonGameSetup() {
-  const s = createWorld();
+  const s = loadingWorld();
   book(s, 'Zugleistung', 1000000, 'Guthaben für lokale Lokomotivprobe');
   for (const key of ['t3', 't11', 'g8', 'p8'])
     applyCommand(s, {

@@ -5,7 +5,7 @@ import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import type { Commodity } from '../../src/shared/economy-types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
 import { planEconomy } from '../../src/simulation/economy';
@@ -88,7 +88,7 @@ function interrupted(s: GameState, commodity: Commodity) {
 
 describe('Ankuppeln während der Ladearbeiten', () => {
   it('unterbricht eine Teilentladung, lässt nachdrücken und entlädt den Rest', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const wagons = atSaw(s);
     const store = storeState(s, 'saw', 'Stückgut')!;
     const balance = () => store.amount + store.consumed - store.produced;
@@ -130,7 +130,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
   });
 
   it('behandelt die Unterbrechung im Rangierplan nicht als erledigt', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const wagons = atSaw(s);
     startWork(s, wagons.id);
     run(s, 300);
@@ -146,7 +146,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
   });
 
   it('lässt einen Fehlversuch und Ladearbeiten anderer Verbände unberührt', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     applyCommand(s, {
       type: 'split',

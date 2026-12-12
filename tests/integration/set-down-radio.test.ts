@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { requestFreight } from '../../src/simulation/freight';
@@ -13,7 +13,7 @@ const calls = (s: GameState) =>
 
 describe('Funkmeldung über abgesetzte Wagen', () => {
   it('meldet den abgeschlossenen Absetzvorgang der Übergabe einmal', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     parkShunterInShed(s);
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     requestFreight(s);

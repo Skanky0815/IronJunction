@@ -1,3 +1,4 @@
+import { LOADING_START } from '../../src/test-levels/loading-world';
 import { finishOrders } from './cargo';
 import { startWork } from './cargo-work';
 import { t3GameSetup } from '../../src/review/t3-game-setup';
@@ -72,6 +73,7 @@ export const scenarios = {
     }),
   g81WaitingAtSignalN: () =>
     scenario((s) => {
+      s.time = LOADING_START;
       runCommands(s, [
         { type: 'interlockingMode', mode: 'automatic' },
         { type: 'signal', signalId: 'N', enabled: false },

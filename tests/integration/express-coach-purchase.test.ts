@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { book, upkeepRate } from '../../src/simulation/ledger';
 import { offerFor } from '../../src/simulation/procurement';
@@ -13,7 +13,7 @@ it.each([
 ] as const)(
   'purchases, delivers and restores %s with matching costs and dimensions',
   (key, price, upkeep) => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       spec = wagonClasses.find((c) => c.key === key)!;
     book(s, 'Fracht', 200000, 'Testguthaben');
     expect(offerFor(spec.model)).toMatchObject({

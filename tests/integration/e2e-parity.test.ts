@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
 import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
@@ -260,7 +261,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
   });
 
   it('stellt Weichen automatisch, holt die offenen Wagen, lädt sie im Schotterwerk auf 15/15 t und bleibt speicherbar', () => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       c = s.consists[0],
       ids = vehicleIds(s);
     expect(switchState(s, 'W02')).toBe('ab2');
@@ -315,7 +316,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
 
 describe('E2E-Parität: G 8.1 Übergabe', () => {
   it('führt den G 8.1 als Zugfahrt, lässt ihn vor gesperrtem N warten, schützt ihn vor Spielerbefehlen und lässt ihn nach Freigabe einfahren', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
     applyCommand(s, { type: 'requestFreight' });
@@ -347,7 +348,7 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
   });
 
   it('übernimmt im manuellen Stellwerk eine vorab gesperrte und freigegebene Einfahrt N–Gl5 ohne Zwischenhalt', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     expect(s.interlockingMode).toBe('manual');
     applyCommand(s, { type: 'requestFreight' });
     until(s, () => !!s.freight?.waitReason.includes('Bahnhof'));

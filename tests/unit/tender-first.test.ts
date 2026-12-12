@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Consist } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { requestFreight } from '../../src/simulation/freight';
 import { configurePassenger } from '../../src/simulation/passenger';
 import {
@@ -26,7 +26,7 @@ function only(id: string): Consist {
 
 describe('Schlepptenderloks mit Tender voran', () => {
   it('fahren höchstens 45 km/h, Tenderloks bleiben unbeschränkt', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     requestFreight(s);
     configurePassenger(s, true, 900);
     const g81 = s.vehicles[s.freight!.locomotiveId];

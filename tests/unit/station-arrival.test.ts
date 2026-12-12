@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arrivedNow } from '../helpers/line-arrival';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { requestFreight, tickFreight } from '../../src/simulation/freight';
 import {
   stationArrival,
@@ -12,7 +12,7 @@ import { stationHalt } from '../../src/simulation/station-arrival';
 import type { GameState } from '../../src/shared/types';
 
 function arriving() {
-  const s = createWorld();
+  const s = loadingWorld();
   for (const transport of s.economy.transports)
     if (transport.assigned === 0)
       applyCommand(s, { type: 'cancelTransport', transportId: transport.id });

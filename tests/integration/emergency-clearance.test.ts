@@ -1,3 +1,4 @@
+import { LOADING_START } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -108,6 +109,7 @@ describe('Noträumung in beliebigen Betriebszuständen', () => {
   it('hinterlässt in jedem Zustand eines vollen Betriebstags einen gültigen Spielstand', () => {
     const s = createGame();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    s.time = LOADING_START;
     requestFreight(s);
     const phases = new Set<string>();
     const covered = () => phases.has('pwBypass') && phases.size >= 5;

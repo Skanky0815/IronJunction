@@ -20,7 +20,7 @@ describe('Begrüßung im Betriebsdialog', () => {
     expect(industryGreeting(s, 'mine', 'standard')?.text).toContain(
       'Verladung erst wieder',
     );
-    s.time = 8 * 3600;
+    s.time = 10 * 3600;
     storeState(s, 'bw', 'Kohle')!.amount = 2;
     s.economy.transports = s.economy.transports.filter((t) => t.to !== 'bw');
     expect(industryGreeting(s, 'bw', 'falkenried')).toEqual({

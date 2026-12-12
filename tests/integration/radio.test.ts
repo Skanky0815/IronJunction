@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { CargoOrder, GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -54,7 +55,7 @@ describe('Funkmeldungen', () => {
   });
 
   it('fragt einen Übergabezug an und kündigt ihn nach Zustimmung als Fahrdienstleiter des Nachbarbahnhofs an', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'requestFreight' });
     runUntil(s, (s) => radioEvents(s).length > 0);
     const [offer] = radioEvents(s);

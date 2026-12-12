@@ -1,3 +1,4 @@
+import { LOADING_START } from '../loading-world';
 import type { GameState, TransportOrder, Vehicle } from '../../shared/types';
 import {
   createWagonOrder,
@@ -90,6 +91,7 @@ function build() {
       'Gemischte Wagenaufträge',
     ),
   ]);
+  s.time = LOADING_START;
   s.orders = [];
   s.economy.transports = [];
   s.economy.demands = [];

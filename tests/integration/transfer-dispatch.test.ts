@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { transferFormation } from '../../src/simulation/transfer-formation';
 import { lineOfPortal } from '../../src/simulation/virtual-line-dispatch';
@@ -43,7 +43,7 @@ function occupy(s: GameState, side: string, free: number, duration: number) {
     line.arrivals.push({ label: 'P ' + i, until: s.time + duration });
 }
 function stage(wagons = false) {
-  const s = createWorld();
+  const s = loadingWorld();
   const c = s.consists[0];
   c.path = [{ edgeId: 'g4', direction: 1 }];
   c.head = 180;

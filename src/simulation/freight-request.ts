@@ -1,3 +1,4 @@
+import { neighbourWait } from './industries';
 import { freightBrakeRule } from './freight-brakes';
 import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
 import { brakeFreightPlan } from './freight-brake-planning';
@@ -289,6 +290,8 @@ function requireVisit(
   plan: ReturnType<typeof deliveryPlan>,
   stationId: string,
 ) {
+  const wait = neighbourWait('lindenau', s.time);
+  if (wait && plan.wagons.length) throw Error(wait);
   if (
     !plan.wagons.length &&
     !plan.purchaseCount &&

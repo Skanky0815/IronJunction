@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
@@ -42,7 +42,7 @@ function advance(s: GameState, end: string) {
 }
 
 it('umfährt den Dienst-Pw nach der Zustellung und vor der Abholung und zieht jede Zugfahrt', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, { type: 'requestFreight' });

@@ -3,7 +3,7 @@ import { runUntil } from '../helpers/scenario';
 import { finishOrders } from '../helpers/cargo';
 import { describe, expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { offers, offerFor } from '../../src/simulation/procurement';
 import { book, upkeepRate } from '../../src/simulation/ledger';
@@ -22,7 +22,7 @@ const variants = [
 ] as const;
 
 function richWorld() {
-  const s = createWorld();
+  const s = loadingWorld();
   book(s, 'Fracht', 200000, 'Testguthaben');
   return s;
 }
@@ -79,7 +79,7 @@ describe('Beschaffung der Abteilwagen', () => {
   );
 
   it('refuses another coach once the remaining money is insufficient', () => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       model = wagonClasses.find((c) => c.key === 'b3')!.model;
     applyCommand(s, { type: 'buyVehicle', model });
     applyCommand(s, { type: 'buyVehicle', model });

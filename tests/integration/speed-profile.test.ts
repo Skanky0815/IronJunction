@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { expect, it } from 'vitest';
 import { t3BeforeA } from '../helpers/west-entry';
 import { createWorld } from '../../src/simulation/world';
@@ -16,7 +17,7 @@ import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { cancelNeighbourSupply } from '../helpers/cargo';
 
 it('begrenzt die Übergabe auf ihre Verbands-Vmax und Rangierfahrten auf 25 km/h', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   cancelNeighbourSupply(s);
   applyCommand(s, { type: 'buyVehicle', model: 'G · Gedeckter Verbandswagen' });

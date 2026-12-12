@@ -1,9 +1,11 @@
+import { LOADING_START } from '../test-levels/loading-world';
 import { g10GameSetup } from './g10-game-setup';
 import { applyCommand } from '../simulation/engine';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { validateSave } from '../persistence/save';
 export function pwPostGameSetup() {
   const s = g10GameSetup();
+  s.time = LOADING_START;
   const spec = wagonClasses.find((c) => c.key === 'pwpost')!;
   applyCommand(s, { type: 'buyVehicle', model: spec.model });
   applyCommand(s, { type: 'requestFreight' });

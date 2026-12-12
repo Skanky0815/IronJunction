@@ -2,7 +2,7 @@ import { orderDestination } from '../../src/simulation/economy-wagons';
 import { storeState } from '../../src/simulation/economy-state';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
@@ -50,7 +50,7 @@ function clearWest(s: GameState) {
 }
 describe('automatische Übergabe mit G 8.1', () => {
   it('bringt bedarfsgerechte persistente Wagen mit Pw, setzt um, kuppelt den gemeldeten Zug und fährt gesichert aus', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     clearWest(s);
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'requestFreight' });
@@ -98,6 +98,15 @@ describe('automatische Übergabe mit G 8.1', () => {
     expect(delivered.vehicleIds).toEqual(before);
     until(s, () => s.freight?.phase === 'departing');
     expect(validateSave(s)).toEqual(s);
+    const late = structuredClone(s);
+    late.time = 23 * 3600;
+    until(late, () => late.freight!.waitReason.includes('09:00–17:00'));
+    expect(late.freight!.phase).toBe('departing');
+    expect(late.freight!.history).toHaveLength(0);
+    const resumed = validateSave(late);
+    resumed.time = (24 + 10) * 3600;
+    until(resumed, () => resumed.freight?.phase === 'complete');
+    expect(resumed.freight!.history).toHaveLength(1);
     until(s, () => s.freight?.phase === 'complete');
     const train = s.consists.find((c) => c.id === s.freight?.consistId)!;
     expect(train.vehicleIds).toEqual([
@@ -152,7 +161,7 @@ describe('automatische Übergabe mit G 8.1', () => {
     expect(validateSave(s)).toEqual(s);
   });
   it('wartet auf gesperrte Hauptsignale und setzt nach Laden deterministisch fort', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     clearWest(s);
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });

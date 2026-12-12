@@ -3,7 +3,7 @@ import { T3_GEOMETRY } from '../../src/shared/t3-geometry';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
@@ -64,7 +64,7 @@ function assign(s: GameState, id: string, commodity: Commodity) {
 }
 
 function deliver(site: 'mine' | 'saw', keys: [string, boolean, Commodity][]) {
-  const s = createWorld();
+  const s = loadingWorld();
   const group = s.consists[site === 'mine' ? 1 : 2];
   group.vehicleIds.forEach((id, i) => replace(s, id, keys[i][0], keys[i][1]));
   group.vehicleIds.forEach((id, i) => assign(s, id, keys[i][2]));

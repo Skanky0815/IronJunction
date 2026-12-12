@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
@@ -16,7 +17,7 @@ import { runUntil } from '../helpers/scenario';
 import { storeState, transfer } from '../../src/simulation/economy-state';
 
 function morningWithGoods() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   configureThrough(s, 'express', true, 1800);

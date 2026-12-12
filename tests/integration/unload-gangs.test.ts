@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -37,7 +38,7 @@ const working = (s: GameState) =>
     .map((o) => o.vehicleId);
 
 function parkedAtSaw() {
-  const s = createWorld();
+  const s = loadingWorld();
   const c = consistOf(s, 'wagen-04');
   c.path = [{ edgeId: 'saw', direction: 1 }];
   c.head = sawHead(s);

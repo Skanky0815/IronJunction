@@ -99,7 +99,7 @@ it('waits with no material flow outside opening hours and rejects a displaced lo
   expect(quarryWorldFrame(s).flow).toBe(0);
   expect(s.vehicles['wagen-01'].load).toBe(0);
   expect(c.quarry?.phase).toBe('position');
-  s.time = 8 * 3600;
+  s.time = 10 * 3600;
   until(s, () => c.quarry?.phase === 'load');
   const corrupt = structuredClone(s);
   corrupt.consists[0].head += 1;
@@ -151,14 +151,20 @@ it.each(['Bestand', 'Verladezeit'])(
     const store = storeState(s, 'mine', 'Schotter')!;
     const stock = store.amount;
     if (reason === 'Bestand') store.amount = 0;
-    else s.time = 23 * 3600;
-    until(s, () => s.consists[0].quarry?.phase === 'load');
-    for (let i = 0; i < 10; i++) tick(s);
+    else s.time = 17 * 3600 - 0.5;
+    for (let i = 0; i < 60; i++) tick(s);
+    if (reason === 'Verladezeit') {
+      expect(s.consists[0].quarry?.phase).toBe('open');
+      expect(s.orders.find((o) => o.vehicleId === 'wagen-01')?.phase).toBe(
+        'pending',
+      );
+    }
     expect(s.vehicles['wagen-01'].load).toBe(0);
     expect(starts(s)).toHaveLength(0);
     store.amount = stock;
     s = validateSave(JSON.parse(JSON.stringify(s)));
-    if (reason === 'Verladezeit') s.time = (24 + 8) * 3600;
+    if (reason === 'Verladezeit') s.time = (24 + 10) * 3600;
+    until(s, () => s.consists[0].quarry?.phase === 'load');
     tick(s);
     expect(s.vehicles['wagen-01'].load).toBeGreaterThan(0);
     expect(starts(s)).toHaveLength(1);

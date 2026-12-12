@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { sawHead } from '../helpers/saw-zone';
@@ -5,7 +6,7 @@ import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
 import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
-import { storeState } from '../../src/simulation/economy-state';
+import { industryState, storeState } from '../../src/simulation/economy-state';
 import { storeConfig } from '../../src/simulation/industries';
 import { planEconomy } from '../../src/simulation/economy';
 import { PARKED_CARGO_DELAY } from '../../src/simulation/parked-cargo';
@@ -44,7 +45,7 @@ function locoAgainst(s: GameState) {
 
 describe('Abgestellte Wagen an Anschlüssen', () => {
   it('entlädt erst nach fünf Spielminuten ohne Lok in der Zone', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     s.paused = true;
     run(s, 600);
@@ -57,6 +58,31 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     expect(
       s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
     ).toHaveLength(1);
+  });
+
+  it('wartet nach der Standzeit bis zur Öffnung um neun Uhr', () => {
+    const s = createWorld();
+    atSaw(s);
+    s.time = 9 * 3600 - PARKED_CARGO_DELAY - 5;
+    run(s, PARKED_CARGO_DELAY + 4);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    expect(industryState(s, 'saw').recipes[0].status).toBe('active');
+    run(s, 2);
+    expect(phases(s)).toEqual(['working', 'working', 'pending']);
+  });
+
+  it('sägt nach Ladeschluss weiter und entlädt erst am nächsten Morgen', () => {
+    const s = createWorld();
+    atSaw(s);
+    s.time = 16 * 3600 - PARKED_CARGO_DELAY;
+    run(s, PARKED_CARGO_DELAY + 5);
+    expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
+    expect(industryState(s, 'saw').recipes[0].elapsed).toBeGreaterThan(
+      PARKED_CARGO_DELAY,
+    );
+    s.time = (24 + 9) * 3600 - 1;
+    run(s, 3);
+    expect(phases(s)).toEqual(['working', 'working', 'pending']);
   });
 
   it('belädt einen abgestellten Wagen mit passendem Ladeauftrag', () => {
@@ -76,7 +102,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('startet nicht, solange eine Lok angekuppelt ist', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     locoAgainst(s);
     run(s, PARKED_CARGO_DELAY + 60);
@@ -84,14 +110,14 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('startet nur Wagen, die vollständig in der Zone stehen', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s, 110);
     run(s, PARKED_CARGO_DELAY + 2);
     expect(phases(s)).toEqual(['working', 'pending', 'pending']);
   });
 
   it('setzt die Wartezeit beim Ankuppeln vor Ablauf zurück', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     run(s, 200);
     const train = locoAgainst(s);
@@ -108,7 +134,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('wartet bei vollem Lager und beginnt, sobald Platz ist', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     const store = storeState(s, 'saw', 'Stückgut')!;
     run(s, PARKED_CARGO_DELAY - 2);
@@ -138,7 +164,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('behält die abgelaufene Wartezeit über Speichern und Laden', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     run(s, 200);
     const loaded = validateSave(structuredClone(s));
@@ -153,7 +179,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('weist eine manipulierte Abstellzeit ab', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     run(s, 10);
     const future = structuredClone(s);
@@ -180,7 +206,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('refuses a manual start at the sawmill and still waits for the parking time', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const c = atSaw(s);
     applyCommand(s, { type: 'cargo', consistId: c.id });
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
@@ -190,7 +216,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('starts nothing for a locomotive still coupled in the zone', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     atSaw(s);
     locoAgainst(s);
     run(s, PARKED_CARGO_DELAY + 30);

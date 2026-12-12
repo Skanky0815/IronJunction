@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses, cargoSpec } from '../../src/simulation/wagon-classes';
@@ -20,7 +20,7 @@ it.each([
 ] as const)(
   'purchases, delivers and saves %s with correct brake equipment',
   (key, length, weight, price, brakeCab) => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       model = wagonClasses.find((c) => c.key === key)!.model;
     expect(offerFor(model)).toMatchObject({ price, kind: 'wagon' });
     applyCommand(s, { type: 'buyVehicle', model });
@@ -57,7 +57,7 @@ it.each([
 );
 
 it('dispatches all three variants in safe demand-driven timber transfers', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
   s.economy.transports = [
     {

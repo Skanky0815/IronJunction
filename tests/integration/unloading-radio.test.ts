@@ -3,7 +3,7 @@ import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import type { GameState } from '../../src/shared/types';
 import { tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { storeState } from '../../src/simulation/economy-state';
 import { voiceText } from '../../src/shared/voice-lines';
 import { validateSave } from '../../src/persistence/save';
@@ -15,7 +15,7 @@ function run(s: GameState, seconds: number) {
 const unloadingCalls = (s: GameState) =>
   s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading');
 
-function wagonsAtSaw(s = createWorld()) {
+function wagonsAtSaw(s = loadingWorld()) {
   const c = s.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
   c.path = [{ edgeId: 'saw', direction: 1 }];
   c.head = sawHead(s);

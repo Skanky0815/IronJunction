@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { configurePassenger } from '../../src/simulation/passenger';
@@ -15,7 +15,7 @@ import { consistLength } from '../../src/simulation/track';
 type LineId = 'east' | 'west';
 
 function station(mode: 'automatic' | 'manual' = 'manual') {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode });
   return s;
@@ -144,7 +144,7 @@ describe('Zugversand mit Blockrichtung im manuellen Stellwerk', () => {
 });
 
 function ownReturn(neighbourId: 'westhafen' | 'lindenau') {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const lok = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
   applyCommand(s, { type: 'departTransfer', consistId: lok.id, neighbourId });

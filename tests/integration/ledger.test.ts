@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { GameState, TimetableEntry } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -91,7 +92,7 @@ describe('Kassenbuch', () => {
   });
 
   it('charges coal bought at the pit when an empty wagon is loaded for the Bw', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     s.economy.transports = [
       {
         id: 'T90',

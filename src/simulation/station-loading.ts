@@ -1,7 +1,7 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { INDUSTRIES } from './industries';
-import { cargoReason, syncCargoVehicle } from './cargo';
+import { cargoReason, loadingTimeReason, syncCargoVehicle } from './cargo';
 import { powered, stopped } from './engine-guards';
 import { ownVehicle } from './prices';
 import { automaticConsist } from './freight';
@@ -78,7 +78,9 @@ export function startStationCargo(
       c,
       pending.map((o) => o.id),
     );
-  const reason = pending.map((o) => cargoReason(s, o)).find(Boolean);
+  const reason = pending
+    .map((o) => cargoReason(s, o) ?? loadingTimeReason(s, o))
+    .find(Boolean);
   if (reason) throw Error(reason);
   for (const o of pending) o.phase = 'working';
   c.status = command.step.kind === 'load' ? 'Beladen' : 'Entladen';

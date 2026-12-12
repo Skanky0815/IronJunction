@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
@@ -16,7 +17,7 @@ const T11 = 'Preußische T 11';
 const OM = 'Om · Offener Verbandswagen';
 
 function rich() {
-  const s = createWorld();
+  const s = loadingWorld();
   s.ledger.balance = 400000;
   s.ledger.totals.Fracht = 400000 - 25000;
   return s;
@@ -74,7 +75,7 @@ describe('Fahrzeugbeschaffung', () => {
   });
 
   it('refuses unknown models and missing money and keeps long orders for later transfers', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'buyVehicle', model: T11 });
     expect(s.purchases).toHaveLength(0);
     expect(s.events.at(-1)?.message).toContain('Kassenbestand');

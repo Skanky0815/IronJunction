@@ -1,3 +1,4 @@
+import { LOADING_START } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -26,6 +27,7 @@ it('startet Personen- und Durchgangszüge nach festem Takt, die Übergabe nur au
     grantOffers(s);
   }
   expect(s.passenger!.visit).toBe(1);
+  s.time = LOADING_START;
   requestFreight(s);
   expect(s.freight!.enabled).toBe(false);
 });

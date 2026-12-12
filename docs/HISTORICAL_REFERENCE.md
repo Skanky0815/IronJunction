@@ -1,5 +1,9 @@
 # Historische Ausrichtung: Preußen um 1920
 
+## Verladezeiten
+
+Das [Adressbuch von Neugersdorf 1925, S. 23](https://digital.slub-dresden.de/data/kitodo/adredestn_405284764-19250000/adredestn_405284764-19250000_tif/jpegs/adredestn_405284764-19250000.pdf#page=27) nennt für die Güterabfertigung werktags 7–12 und 14–18 Uhr, mit Annahmeschluss für Fracht- und Eilgüter um 17 Uhr. Der Güterschuppen in Falkenried übernimmt die Mittagspause und den Annahmeschluss. Der spätere Beginn und die Zeiten der anderen Betriebe sind Spielentscheidungen. Die sächsische Quelle beschreibt einen einzelnen Bahnhof.
+
 ## Farbgebung der regionalen Oberfläche
 
 Die Entwürfe für Preußen (Schwarz und Weiß), Bayern (helleres Blau und Weiß), Sachsen (Grün und Weiß), Württemberg (Schwarz und Weinrot) und Baden (Ocker, Gold und Rot) dienen der Orientierung im Spiel. Die Farbtöne sind freie Gestaltungsentscheidungen. Die Paletten machen keine Vorgaben für Signalbilder, Fahrzeuge oder Uniformen.

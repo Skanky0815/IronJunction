@@ -1,7 +1,7 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
 import { wagonClass } from '../../src/simulation/wagon-classes';
@@ -18,7 +18,7 @@ import { LINE_LAYOUT, eastLine } from '../../src/simulation/world-line-layout';
 const VN = eastLine(LINE_LAYOUT.entryDistant, true);
 
 function clearWest() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   return s;

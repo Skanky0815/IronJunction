@@ -123,7 +123,7 @@ export function providePickupWagons(s: GameState, trip: TransferTrip) {
   return plans.length;
 }
 
-function tripWagons(s: GameState, trip: TransferTrip) {
+export function tripWagons(s: GameState, trip: TransferTrip) {
   return s.transfers.pickups
     .filter((p) => p.tripId === trip.id)
     .flatMap((p) => p.wagons.map((w) => pickupWagonId(p.id, w.slot)))

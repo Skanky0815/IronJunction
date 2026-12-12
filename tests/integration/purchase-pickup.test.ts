@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { validateSave } from '../../src/persistence/save';
 import { offers, pendingPurchases } from '../../src/simulation/procurement';
 import { purchaseStatus } from '../../src/simulation/purchase-pickup';
@@ -22,7 +22,7 @@ function run(s: GameState, until: () => boolean, limit = 300000) {
 }
 
 function bought(pickup: boolean) {
-  const s = createWorld();
+  const s = loadingWorld();
   book(s, 'Fracht', 50000, 'Testguthaben');
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, { type: 'buyVehicle', model: G10 });

@@ -7,7 +7,7 @@ import type { Dialect } from '../../shared/voice-lines';
 import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
-import { INDUSTRIES, industry } from '../../simulation/industries';
+import { HOUR, INDUSTRIES, industry } from '../../simulation/industries';
 import { FlowTitle, IndustryTitle } from './IndustryDialogParts';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
 import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
@@ -73,13 +73,25 @@ function TransportTile({ state, id }: Props) {
   );
 }
 
+function closedLabel({ state, id }: Props) {
+  const hour = (state.time % 86400) / HOUR;
+  const next = industry(id).loading.find(([start]) => start > hour);
+  return next ? `Ab ${String(next[0]).padStart(2, '0')}:00 Uhr` : 'Feierabend';
+}
+
 function GangTile({ state, id }: Props) {
   if (industry(id).unloadGangs === undefined) return null;
   const gangs = gangStatus(state, id, (o) => waitingForGang(state, o));
   const count = gangCapacity(id),
     total = `${count} ${count === 1 ? 'Kolonne' : 'Kolonnen'}`;
   if (gangs.closed)
-    return <Tile label="Entladekolonnen" value="Feierabend" note={total} />;
+    return (
+      <Tile
+        label="Entladekolonnen"
+        value={closedLabel({ state, id })}
+        note={total}
+      />
+    );
   const waiting = gangs.waiting
     ? ` · ${gangs.waiting} Wagen ${gangs.waiting === 1 ? 'wartet' : 'warten'}`
     : '';

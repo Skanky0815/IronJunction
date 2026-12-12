@@ -3,7 +3,7 @@ import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { locate } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { NO_ENTRY_TRACK } from '../../src/simulation/transfer-entry';
@@ -20,7 +20,7 @@ const track = (s: GameState) =>
   locate(s.network, lok(s).path, lok(s).head).edgeId;
 
 function returning(neighbourId: string, mode: 'automatic' | 'manual') {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {
     type: 'departTransfer',

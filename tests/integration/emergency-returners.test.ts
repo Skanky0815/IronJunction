@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { locate, occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { consistsAt } from '../../src/simulation/neighbour-stock';
@@ -19,7 +19,7 @@ const trip = (s: GameState) => s.transfers.trips[0];
 const front = (s: GameState) => locate(s.network, lok(s).path, lok(s).head);
 
 function returning(mode: 'automatic' | 'manual') {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {
     type: 'departTransfer',

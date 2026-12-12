@@ -1,3 +1,4 @@
+import { LOADING_START } from './loading-world';
 import { startCargo, tickCargo } from '../simulation/cargo';
 import { loadAtNeighbour } from '../simulation/economy-wagons';
 import { coalDeliveryZone } from '../simulation/coal-sites';
@@ -31,6 +32,7 @@ export function coalDeliveryState(facing: 1 | -1 = 1) {
     'Bereit',
   );
   const s = levelState(network, [v], [c]);
+  s.time = LOADING_START;
   s.economy.transports.sort(
     (a, b) => Number(b.to === 'bw') - Number(a.to === 'bw'),
   );

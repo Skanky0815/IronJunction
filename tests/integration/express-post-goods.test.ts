@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
@@ -21,7 +22,7 @@ const stock = (
 ) => storeState(s, id, c)!.amount;
 
 function morningWithGoods() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   configureThrough(s, 'express', true, 1800);

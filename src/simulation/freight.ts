@@ -21,6 +21,7 @@ import {
 } from './traffic';
 import {
   advanceFreight,
+  completeVisit,
   freightPhase,
   freightWaiting,
   freightWho,
@@ -168,6 +169,7 @@ export function tickFreight(s: GameState, dt: number) {
   if (!freightCooledDown(f, dt)) return;
   const c = s.consists.find((c) => c.id === f.consistId)!;
   if (f.phase === 'scheduled') return enterScheduledFreight(s, f, c);
+  if (c.offstage && f.phase === 'departing') return completeVisit(s, f, c);
   if (c.offstage && !returnForCollection(s, f, c)) return;
   const reservation = s.reservations.find((r) => r.consistId === c.id);
   if (f.phase === 'atSignal' && f.stop && reservation?.phase === 'active')

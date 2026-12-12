@@ -1,7 +1,7 @@
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { releaseUsed, setRoute } from '../helpers/manual-routes';
@@ -32,7 +32,7 @@ function serve(s: GameState, stop: (s: GameState) => boolean) {
 }
 
 it('folgt im manuellen Stellwerk der gestellten Fahrstraße auf ein anderes Umfahrgleis', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'requestFreight' });
   enterGl5(s);

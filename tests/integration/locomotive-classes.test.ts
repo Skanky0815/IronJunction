@@ -1,6 +1,6 @@
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { requestFreight } from '../../src/simulation/freight';
 import {
@@ -16,7 +16,7 @@ import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
 function clearWest() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   return s;
@@ -96,7 +96,7 @@ describe('Lokbauarten', () => {
   });
 
   it('vergibt eigene Nummern, wenn zwei Leistungen dieselbe Bauart fahren', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, {
       type: 'passengerSchedule',
       enabled: true,
@@ -117,7 +117,7 @@ describe('Lokbauarten', () => {
   });
 
   it('weist eine nicht freigegebene Bauart für die Übergabe ab', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     expect(() =>
       requestFreight(s, classAssignment(s, 'Preußische P 8')),
     ).toThrow('P 8 ist für Üb-Leistungen nicht freigegeben.');

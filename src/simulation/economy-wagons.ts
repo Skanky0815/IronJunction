@@ -7,7 +7,7 @@ import type {
   Vehicle,
 } from '../shared/types';
 import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
-import { industry, industrySite, siteLabel } from './industries';
+import { industry, industrySite, neighbourWait, siteLabel } from './industries';
 import { handlingDuration } from './cargo-handling';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
@@ -85,9 +85,25 @@ export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
   for (const t of s.economy.transports) {
     if (!industry(t.from).external || t.cancelled) continue;
     if (from && t.from !== from) continue;
+    if (neighbourWait(t.from, s.time)) continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
     return loadNeighbourOrder(s, v, t, amount);
+  }
+  return null;
+}
+
+export function deliveryWait(
+  s: GameState,
+  station: string,
+  orders: CargoOrder[],
+) {
+  const wait = neighbourWait(station, s.time);
+  if (wait) return wait;
+  for (const order of orders) {
+    if (order.operation !== 'load' || order.to === station) continue;
+    const destination = neighbourWait(order.to, s.time);
+    if (destination) return destination;
   }
   return null;
 }

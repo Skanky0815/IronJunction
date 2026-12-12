@@ -15,7 +15,8 @@ import { offstageAt, portalById } from './portals';
 import { COUPLER_GAP } from './track';
 import { announce, nextTrain, openTrip } from './transfer-depart';
 import { trainLabel } from './train-numbers';
-import { releasePickupWagons } from './transfer-pickup';
+import { neighbourWait } from './industries';
+import { releasePickupWagons, tripWagons } from './transfer-pickup';
 import { clock } from './special-trains';
 
 function lengthOf(s: GameState, ids: string[]) {
@@ -40,6 +41,14 @@ export function returnReason(
     )
   )
     return 'Nur Wagen aus diesem Nachbarbahnhof mitnehmen.';
+  const wait = neighbourWait(trip.neighbourId, s.time);
+  if (
+    wait &&
+    tripWagons(s, trip).some(
+      (id) => !wagonIds.includes(id) && s.vehicles[id].load > 0,
+    )
+  )
+    return wait;
   const room = offstageAt(portalById(s.network, trip.portalId)).head;
   if (lengthOf(s, [trip.locomotiveId, ...wagonIds]) > room)
     return `Der Zug darf höchstens ${room} m lang sein.`;

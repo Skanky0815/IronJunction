@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { SSML_GEOMETRY as S } from '../../src/shared/ssml-geometry';
 import { offerFor } from '../../src/simulation/procurement';
@@ -10,7 +10,7 @@ import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { storeState } from '../../src/simulation/economy-state';
 it('buys and delivers the SSml with its accepted dimensions, brake cab and cargo capacity', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   expect(offerFor(S.model)).toMatchObject({ price: 9600, upkeep: 3 });
   applyCommand(s, { type: 'buyVehicle', model: S.model });
   applyCommand(s, { type: 'requestFreight' });
@@ -39,7 +39,7 @@ it('buys and delivers the SSml with its accepted dimensions, brake cab and cargo
 it('uses the SSml in actual demand-driven transfers for timber', () => {
   const seen = new Set<string>();
   for (let seed = 1; seed <= 30; seed++) {
-    const s = createWorld();
+    const s = loadingWorld();
     s.seed = seed;
     s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
     s.economy.transports = [

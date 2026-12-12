@@ -17,14 +17,32 @@ import { dayOf, inServiceHours, nextServiceStart } from './service-day';
 
 const FREIGHT_IDLE = ['scheduled', 'waiting', 'complete'];
 
+function waitingOffstage(s: GameState, consistId: string) {
+  return (
+    s.consists.some((c) => c.id === consistId && c.offstage) &&
+    !s.lineBlocks.some((b) => b.trains.some((t) => t.consistId === consistId))
+  );
+}
+
 export function dayEndBlockers(s: GameState) {
   const trains = REGULAR_SERVICES.filter(
     (k) => s[k] && s[k].phase !== 'scheduled',
   ).map((k) => regularLabel(s, k));
-  if (s.freight && !FREIGHT_IDLE.includes(s.freight.phase))
+  if (
+    s.freight &&
+    !FREIGHT_IDLE.includes(s.freight.phase) &&
+    !(
+      s.freight.phase === 'departing' && waitingOffstage(s, s.freight.consistId)
+    )
+  )
     trains.push(freightWho(s));
   for (const trip of s.transfers.trips)
-    if (trip.phase !== 'ordered') trains.push(trainLabel(trip.train));
+    if (
+      trip.phase !== 'ordered' &&
+      trip.phase !== 'arrived' &&
+      !(trip.phase === 'departed' && waitingOffstage(s, trip.consistId))
+    )
+      trains.push(trainLabel(trip.train));
   for (const line of s.lineBlocks)
     for (const t of line.trains)
       if (t.direction === 'inbound') trains.push(trainName(s, t.consistId));

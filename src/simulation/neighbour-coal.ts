@@ -15,7 +15,7 @@ import {
 } from './economy-state';
 import { loadNeighbourOrder } from './economy-wagons';
 import { updateTransports } from './economy-transport';
-import { storeConfig } from './industries';
+import { neighbourWait, storeConfig } from './industries';
 import { stationById, vehiclesAt } from './neighbour-stock';
 import { COAL_PRICE } from './prices';
 import { openTrip } from './transfer-depart';
@@ -63,6 +63,8 @@ export function coalPurchaseReason(
     return 'Die Lok muss im Nachbarbahnhof angekommen sein.';
   if (!sellsCoal(trip.neighbourId))
     return 'Hier gibt es keine Kohle zu kaufen.';
+  const wait = neighbourWait(trip.neighbourId, s.time);
+  if (wait) return wait;
   const v = coalWagons(s, trip).find((x) => x.id === vehicleId);
   if (!v) return 'Nur leere, kohletaugliche Wagen an diesem Bahnhof beladen.';
   if (!Number.isInteger(amount) || amount < 1)

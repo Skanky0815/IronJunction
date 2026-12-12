@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -16,7 +17,7 @@ const t11Freight = {
 };
 
 function clearWest() {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   return s;
@@ -47,7 +48,7 @@ describe('Zugleistungen mit zugeordneter Lok', () => {
   });
 
   it('weist nicht freigegebene Lokbauarten ab', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     expect(() =>
       requestFreight(s, { ...t11Freight, model: 'Preußische T 3' }),
     ).toThrow('T 3 ist für Üb-Leistungen nicht freigegeben.');
@@ -63,7 +64,7 @@ describe('Zugleistungen mit zugeordneter Lok', () => {
   });
 
   it('verwirft Spielstände mit unzulässiger Lokzuordnung', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     configurePassenger(s, true, 1800);
     requestFreight(s);
     expect(validateSave(structuredClone(s))).toEqual(s);

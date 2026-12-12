@@ -5,7 +5,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { validateSave } from '../../src/persistence/save';
 import { stampable } from '../../src/simulation/timetable';
 import { stock } from '../../src/simulation/economy-state';
@@ -27,7 +27,7 @@ function lok(s: GameState) {
 
 describe('Eigene Übergabe zum Nachbarbahnhof', () => {
   it('runs a light engine to Westhafen with its own train number and register entry', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
       type: 'departTransfer',
@@ -103,7 +103,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
   });
 
   it('refuses foreign trains, unfinished wagons and lets an ordered trip be cancelled', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, {
       type: 'departTransfer',
       consistId: 'c2',
@@ -123,7 +123,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
   });
 
   it('brings the engine back from Westhafen into a station track and hands it over', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
       type: 'departTransfer',
@@ -201,6 +201,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
 
   it('runs a round trip beside the fixed timetable without blocking it', () => {
     const s = createGame();
+    delete s.expressGoods;
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
       type: 'driveTo',

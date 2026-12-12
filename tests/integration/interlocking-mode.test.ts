@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT } from '../../src/simulation/world-line-layout';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
@@ -43,7 +44,7 @@ it('stellt automatisch nur erforderliche Weichen und rollt bei abgewiesener Fest
 });
 
 it('fährt auch manuell bis fünf Meter vor das erste Signal und fährt nach Weichenkorrektur und Signalfreigabe selbstständig weiter', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
   applyCommand(s, { type: 'requestFreight' });
   const driver = s.consists.find((c) => c.id === 'uebergabe')!,

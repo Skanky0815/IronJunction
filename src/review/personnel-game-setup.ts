@@ -1,4 +1,4 @@
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { applyCommand, tick } from '../simulation/engine';
 import { validateSave } from '../persistence/save';
 import { wagonClasses } from '../simulation/wagon-classes';
@@ -8,7 +8,7 @@ export function personnelGameSetup(
   wagon = 'g10',
   motion = 'geschoben',
 ) {
-  const s = createWorld();
+  const s = loadingWorld();
   buyPreviewWagons(s, wagon);
   applyCommand(s, { type: 'requestFreight' });
   const train = s.consists.find((c) => c.id === 'c1')!;

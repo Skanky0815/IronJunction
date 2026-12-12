@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { startWork } from '../helpers/cargo-work';
 import { createWorld } from '../../src/simulation/world';
@@ -14,7 +15,7 @@ const network = createWorld().network;
 const signal = (id: string) => network.signals.find((s) => s.id === id)!;
 
 function parcelTrain() {
-  const s = createWorld(),
+  const s = loadingWorld(),
     c = s.consists[0],
     group = s.consists[2];
   c.vehicleIds = [...group.vehicleIds, ...c.vehicleIds];
@@ -103,7 +104,7 @@ describe('Güterschuppen mit Ladegleis', () => {
   });
 
   it('meldet beim Start Bedarf an Stückgut für den Güterschuppen an', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     expect(
       s.economy.transports.some(
         (t) => t.to === 'goodsShed' && t.commodity === 'Stückgut',

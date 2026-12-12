@@ -3,7 +3,7 @@ import { yard } from '../helpers/yard';
 import { expect, it } from 'vitest';
 import type { Consist, GameState } from '../../src/shared/types';
 import { createGame } from '../../src/simulation/fixed-timetable';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { locate } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
@@ -81,7 +81,7 @@ it('lässt Personenzug und Übergabe im automatischen Stellwerk ohne Halt am Ein
       () => s.passenger!.phase === 'boarding',
     ),
   ).toBe(false);
-  const w = createWorld();
+  const w = loadingWorld();
   applyCommand(w, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(w, { type: 'requestFreight' });
   expect(

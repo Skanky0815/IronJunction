@@ -1,3 +1,4 @@
+import { LOADING_START } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -195,6 +196,7 @@ it('forms the military special by the same rules', () => {
 
 it('mans the inbound transfer by the rules and keeps it across save and load', () => {
   const s = createGame();
+  s.time = LOADING_START;
   applyCommand(s, { type: 'requestFreight' });
   const f = s.freight!;
   const c = s.consists.find((c) => c.id === f.consistId)!;

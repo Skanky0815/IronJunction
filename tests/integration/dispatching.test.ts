@@ -3,7 +3,7 @@ import { inboundRun } from '../../src/simulation/line-run';
 import { arrivedNow, dueNow, grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { requestFreight } from '../../src/simulation/freight';
 import { configurePassenger } from '../../src/simulation/passenger';
@@ -25,7 +25,7 @@ import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
 function clearWest(mode: 'automatic' | 'manual' = 'automatic') {
-  const s = createWorld();
+  const s = loadingWorld();
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode });
   return s;

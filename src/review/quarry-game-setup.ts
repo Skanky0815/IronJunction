@@ -1,11 +1,11 @@
 import { landingCaptureScene } from './landing-capture-mode';
 import { seedOmkPreviewCargo } from './omk-game-cargo';
-import { createWorld } from '../simulation/world';
+import { loadingWorld } from '../test-levels/loading-world';
 import { quarrySite } from '../simulation/quarry-site';
 import { validateSave } from '../persistence/save';
 
 export function quarryGameSetup() {
-  const s = createWorld(),
+  const s = loadingWorld(),
     c = s.consists[0];
   c.vehicleIds = ['lok-01', 'wagen-01', 'wagen-02', 'wagen-03'];
   c.path = [{ edgeId: 'mine', direction: 1 }];

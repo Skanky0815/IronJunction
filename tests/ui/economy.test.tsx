@@ -56,6 +56,7 @@ describe('Aufträge und Betriebe', () => {
     const dialog = screen.getByRole('dialog', { name: 'Betriebsübersicht' });
     for (const text of [
       'Arbeitszeit06:00–18:00',
+      'Verladung09:00–16:00',
       'Rundholz',
       'Produktion aktiv',
     ])

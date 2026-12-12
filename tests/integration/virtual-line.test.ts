@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -133,7 +134,7 @@ describe('Folgezüge auf der Außenstrecke', () => {
   });
 
   it('führt die eigene Übergabe nach Lindenau über dieselben Abschnitte', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
       type: 'departTransfer',

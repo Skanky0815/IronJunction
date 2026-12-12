@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createGame } from '../../src/simulation/fixed-timetable';
 import { visitingFleet } from '../../src/simulation/world-fleet';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { offerFor } from '../../src/simulation/procurement';
 import {
@@ -17,7 +17,7 @@ it.each(['ommk', 'otmmk'])(
   'buys and delivers %s with valid dimensions and cargo capability',
   (key) => {
     const c = wagonClasses.find((c) => c.key === key)!;
-    const s = createWorld();
+    const s = loadingWorld();
     expect(offerFor(c.model)?.price).toBeGreaterThan(0);
     expect(catalogEntries().some((e) => e.id === key)).toBe(true);
     applyCommand(s, { type: 'buyVehicle', model: c.model });

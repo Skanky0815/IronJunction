@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
@@ -48,7 +49,7 @@ describe('Lok der fremden Übergabe', () => {
   });
 
   it('setzt bei jeder Anforderung die gewürfelte Lok ein und lässt keine alte Lok zurück', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     s.seed = seedWithSwap(s);
     const seen = new Set<string>();
     for (let visit = 0; visit < 3; visit++) {

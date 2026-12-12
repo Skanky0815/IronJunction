@@ -4,7 +4,7 @@ import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { stopped, powered } from './engine-guards';
 import { automaticConsist } from './freight';
 import { driveTo } from './engine-drive-commands';
-import { cargoReason, cargoWaitReason } from './cargo';
+import { cargoReason, cargoWaitReason, loadingTimeReason } from './cargo';
 import { quarryGoal } from './quarry-goal';
 import {
   QUARRY_CLOSE_TIME,
@@ -119,6 +119,10 @@ function advance(s: GameState, c: Consist, dt: number) {
   if (!o || !c.vehicleIds.includes(o.vehicleId))
     throw Error('Wagenauftrag nicht mehr verfügbar.');
   if (q.phase === 'position') return position(s, c, o);
+  if (q.phase === 'open') {
+    const closed = loadingTimeReason(s, o);
+    if (closed) return void (c.status = closed);
+  }
   q.elapsed += dt;
   if (q.phase === 'open' && q.elapsed >= QUARRY_OPEN_TIME) {
     o.phase = 'working';

@@ -1,10 +1,10 @@
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
 import { coalDeliveryZone } from '../../src/simulation/coal-sites';
 import { loadAtNeighbour } from '../../src/simulation/economy-wagons';
 
 export function coalSupplySetup() {
-  const s = createWorld(),
+  const s = loadingWorld(),
     c = s.consists[0];
   c.path = [{ edgeId: 'shed', direction: 1 }];
   c.head = 100;

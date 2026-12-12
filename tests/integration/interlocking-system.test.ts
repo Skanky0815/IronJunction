@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -123,7 +124,7 @@ it('sichert die Einfahrt von N über beide Anschlussweichen und zeigt Hp2 beim A
   expect(validateSave(s)).toEqual(s);
 });
 it('führt die manuelle G8.1 mit N direkt in Gleis 5', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'requestFreight' });
   const c = s.consists.find((c) => c.id === 'uebergabe')!;
   const until = (done: () => boolean) => {

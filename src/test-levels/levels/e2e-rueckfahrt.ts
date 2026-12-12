@@ -9,11 +9,11 @@ import {
 import { provideAtNeighbour } from '../../simulation/transfer-run';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
-import { createWorld } from '../../simulation/world';
+import { loadingWorld } from '../loading-world';
 import type { TestLevel } from '../kit';
 
 export function returnState() {
-  const s = createWorld();
+  const s = loadingWorld();
   const c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
   const pwg = wagonVehicle(
     wagonClasses.find((v) => v.key === 'pwg')!,

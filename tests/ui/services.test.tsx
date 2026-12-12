@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { dueNow } from '../helpers/line-arrival';
 import { fireEvent, screen, within } from '@testing-library/react';
@@ -76,7 +77,7 @@ describe('Lokdienst im Inspektor', () => {
 
 describe('Fahrplan und Zugmeldebuch', () => {
   it('requests the transfer train once from the Lindenau tile', () => {
-    const game = renderShell();
+    const game = renderShell(loadingWorld());
     const tile = openLindenau();
     fireEvent.click(
       within(tile).getByRole('button', { name: 'Übergabe anfordern' }),
@@ -91,7 +92,7 @@ describe('Fahrplan und Zugmeldebuch', () => {
   });
 
   it('lists waiting trains and lets the dispatcher give precedence', () => {
-    const game = renderShell();
+    const game = renderShell(loadingWorld());
     const log = openTimetable();
     expect(log.textContent).toContain('Keine Zugfahrten geplant.');
     game.send({ type: 'requestFreight' });
@@ -122,7 +123,7 @@ describe('Fahrplan und Zugmeldebuch', () => {
   });
 
   it('lists a set up through goods train in the timetable', () => {
-    const game = renderShell();
+    const game = renderShell(loadingWorld());
     const log = openTimetable();
     game.send({
       type: 'throughSchedule',

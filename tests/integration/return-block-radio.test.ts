@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { lineStatus } from '../../src/simulation/line-blocks';
 import { validateSave } from '../../src/persistence/save';
@@ -17,7 +17,7 @@ it.each([
 ])(
   'meldet den tatsächlichen Rückblock aus %s genau einmal und übersteht Speichern',
   (neighbourId, name, lineId, signalId) => {
-    const state = createWorld();
+    const state = loadingWorld();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(state, {
       type: 'departTransfer',

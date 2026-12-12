@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { expect, it } from 'vitest';
 import {
   createGame,
@@ -75,7 +76,7 @@ it('wartet bei Halt an N, meldet sich einmal und fährt nach Freigabe selbst wei
 });
 
 function returningTransfer() {
-  const s = createWorld();
+  const s = loadingWorld();
   const lok = () => s.consists.find((x) => x.vehicleIds.includes('lok-01'))!;
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, {

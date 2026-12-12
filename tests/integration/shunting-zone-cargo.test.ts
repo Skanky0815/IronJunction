@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { storeState } from '../../src/simulation/economy-state';
 import { pickStep } from '../../src/ui/shunting/shunting-options';
 
 it('couples the wagons, parks them in the sawmill zone and lets them unload on their own', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const wagons = ['wagen-04', 'wagen-05', 'wagen-06'];
   const couple = pickStep(s, 'lok-01', [], {

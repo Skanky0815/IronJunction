@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { GML_GEOMETRY as G } from '../../src/shared/gml-geometry';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { offerFor } from '../../src/simulation/procurement';
 import { brakeEquipment } from '../../src/simulation/freight-brakes';
@@ -12,7 +12,7 @@ it.each([false, true])(
   'buys and delivers the Gml variant with cab=%s',
   (cab) => {
     const model = cab ? G.cabModel : G.model,
-      s = createWorld();
+      s = loadingWorld();
     expect(offerFor(model)).toMatchObject({
       price: cab ? 7300 : 6900,
       upkeep: 2,
@@ -47,7 +47,7 @@ it.each([false, true])(
 it('supplies Gml wagons through real goods transfers', () => {
   const seen = new Set<string>();
   for (let seed = 1; seed <= 30; seed++) {
-    const s = createWorld();
+    const s = loadingWorld();
     s.seed = seed;
     s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
     s.economy.transports = [

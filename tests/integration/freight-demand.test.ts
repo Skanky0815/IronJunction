@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { requestFreight } from '../../src/simulation/freight';
 import { FREIGHT_BAGGAGE } from '../../src/simulation/freight-fleet';
 import { applyCommand } from '../../src/simulation/engine';
@@ -18,7 +18,7 @@ function cancelOpen(s: GameState) {
 
 describe('Anforderung bedarfsgerechter Übergaben', () => {
   it('ändert ohne Transport-, Kauf- oder Abholbedarf keine Fahrzeuge, Bestände oder Aufträge', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     cancelOpen(s);
     const vehicleIds = s.consists.flatMap((c) => c.vehicleIds);
     s.consists = [{ ...s.consists[0], vehicleIds }];
@@ -28,7 +28,7 @@ describe('Anforderung bedarfsgerechter Übergaben', () => {
   });
 
   it('speichert genau die geplante Wagenwahl und hält den Pw aus der Fracht heraus', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     requestFreight(s);
     const f = s.freight!;
     const c = s.consists.find((c) => c.id === f.consistId)!;
@@ -54,7 +54,7 @@ describe('Anforderung bedarfsgerechter Übergaben', () => {
   });
 
   it('beginnt eine reine Abholung ohne Zustellwagen und ohne geschobene Einfahrt', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     cancelOpen(s);
     finishOrders(
       s,
@@ -73,7 +73,7 @@ describe('Anforderung bedarfsgerechter Übergaben', () => {
   });
 
   it('liefert einen Kauf ohne Füllwagen und rechnet den Dienst-Pw in die Länge ein', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     cancelOpen(s);
     book(s, 'Zugleistung', 50000, 'Testguthaben');
     applyCommand(s, {

@@ -1,4 +1,4 @@
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
@@ -84,7 +84,7 @@ describe('Wagen nach der Entladung', () => {
   });
 
   it('gibt einem mit Rundholz angekommenen Omk einen Schotterauftrag und rechnet die Entladung einmal ab', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const v = s.vehicles['wagen-01'];
     const old = s.orders.find((o) => o.vehicleId === v.id)!;
     s.economy.transports.find((t) => t.id === old.transportId)!.assigned -=

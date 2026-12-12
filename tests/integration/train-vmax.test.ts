@@ -1,3 +1,7 @@
+import {
+  LOADING_START,
+  loadingWorld,
+} from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import type { Consist, GameState, Vehicle } from '../../src/shared/types';
 import type { TransferTrip } from '../../src/shared/transfer-types';
@@ -267,6 +271,7 @@ describe('Gemeinsame Verbands-Vmax', () => {
 
   it('verwendet für automatische Dienste und eigene Züge dieselbe Berechnung', () => {
     const s = createGame();
+    s.time = LOADING_START;
     applyCommand(s, { type: 'requestFreight' });
     const ai = s.consists.find((c) => c.id === s.freight!.consistId)!;
     const clone = probe(ai.vehicleIds);
@@ -354,7 +359,7 @@ describe('Bremsregel-Vmax der Übergabe (#288)', () => {
 
 describe('Kartenübergang', () => {
   it('behält das Verbandslimit in beiden Richtungen', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const ids = [loco(s, T11), ...wagons(s, 'c3', 3)];
     const c = probe(ids);
     const own = consistVmax(s, c).limit;

@@ -23,30 +23,37 @@ function before(hour: number) {
 }
 
 describe('Feierabendmeldung der Anschlüsse', () => {
-  it('lets saw and goods shed report once at 20:00, not at the 18:00 production stop', () => {
-    const s = before(18);
-    run(s, 4);
-    expect(closings(s)).toHaveLength(0);
-    s.time = 20 * HOUR - 2;
-    run(s, 4);
-    expect(who(s)).toEqual([
-      { kind: 'industry', id: 'saw' },
-      { kind: 'industry', id: 'goodsShed' },
-    ]);
-    expect(closings(s)[0].radio!.speaker).toBe('willi-boettcher');
-    expect(closings(s)[1].radio!.speaker).toBe('paul-ebert');
-    run(s, 60);
-    expect(closings(s)).toHaveLength(2);
-  });
+  it.each([
+    { hour: 15, sites: ['bw'], speakers: ['maenne-schulze'] },
+    { hour: 16, sites: ['saw'], speakers: ['willi-boettcher'] },
+    {
+      hour: 17,
+      sites: ['mine', 'goodsShed'],
+      speakers: ['emil-kroll', 'paul-ebert'],
+    },
+  ])(
+    'meldet den Ladeschluss um $hour Uhr genau einmal',
+    ({ hour, sites, speakers }) => {
+      const s = before(hour);
+      run(s, 4);
+      expect(who(s)).toEqual(sites.map((id) => ({ kind: 'industry', id })));
+      expect(closings(s).map((e) => e.radio!.speaker)).toEqual(speakers);
+      run(s, 60);
+      expect(closings(s)).toHaveLength(sites.length);
+    },
+  );
 
-  it('lets the quarry report at its own closing time', () => {
-    const s = before(22);
-    run(s, 4);
-    expect(who(s)).toEqual([{ kind: 'industry', id: 'mine' }]);
-  });
+  it.each([12, 14, 18, 19, 20, 21, 22, 23])(
+    'bleibt um %i Uhr still',
+    (hour) => {
+      const s = before(hour);
+      run(s, 4);
+      expect(closings(s)).toHaveLength(0);
+    },
+  );
 
   it('only mentions remaining wagons when some wait in the zone', () => {
-    const quiet = before(20);
+    const quiet = before(16);
     run(quiet, 4);
     const line = closings(quiet)[0].radio!.line!;
     expect(line.vars.count).toBe('0');
@@ -58,7 +65,7 @@ describe('Feierabendmeldung der Anschlüsse', () => {
     c.path = [{ edgeId: 'saw', direction: 1 }];
     c.head = sawHead(busy);
     run(busy, 1);
-    busy.time = 20 * HOUR - 2;
+    busy.time = 16 * HOUR - 2;
     run(busy, 4);
     const sawLine = closings(busy)[0].radio!.line!;
     expect(sawLine.vars.count).toBe('3');
@@ -68,11 +75,11 @@ describe('Feierabendmeldung der Anschlüsse', () => {
   });
 
   it('stays silent after loading a closed state and skips nights jumped by day end', () => {
-    const s = before(20);
+    const s = before(16);
     run(s, 4);
     const loaded = validateSave(structuredClone(s));
     run(loaded, 30);
-    expect(closings(loaded)).toHaveLength(2);
+    expect(closings(loaded)).toHaveLength(1);
     const fresh = createWorld();
     fresh.time = 21 * HOUR;
     run(fresh, 5);

@@ -2,7 +2,7 @@ import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
-import { createWorld } from '../../src/simulation/world';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { cargoReason } from '../../src/simulation/cargo';
 import { vehiclePoses } from '../../src/simulation/track';
@@ -25,7 +25,7 @@ function drive(s: GameState, edgeId: string, distance: number) {
   finish(s);
 }
 function consist(site: 'mine' | 'saw') {
-  const s = createWorld(),
+  const s = loadingWorld(),
     c = s.consists[0],
     group = s.consists[site === 'mine' ? 1 : 2];
   c.vehicleIds = [...group.vehicleIds, ...c.vehicleIds];
@@ -103,7 +103,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     expect(validateSave(s)).toEqual(s);
   });
   it('weist manipulierte Ladung, Kapazitätsüberschreitung und Arbeiten außerhalb der Zone ab', () => {
-    const s = createWorld(),
+    const s = loadingWorld(),
       c = s.consists[1],
       order = s.orders.find((o) => o.vehicleId === c.vehicleIds[0])!;
     const bad = structuredClone(s);
