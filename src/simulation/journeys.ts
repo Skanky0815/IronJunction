@@ -19,6 +19,7 @@ import {
   makeReservation,
 } from './signalling';
 import { preparePoints } from './interlocking';
+import { userBeforeSignal } from './prepared-route-position';
 import { nextClosedSignal } from './signal-stops';
 import { waitAfterError, waitForPoints } from './switch-radio';
 import { limitAhead } from './stop-markers';
@@ -49,9 +50,11 @@ function manualAuthority(
   direct: boolean,
 ) {
   const authorized = new Set<string>();
+  if (s.interlockingMode !== 'manual') return authorized;
+  for (const id of usedAuthority(s, c)) authorized.add(id);
   const front = locate(s.network, c.path, c.head);
   const onward = routeTo(s.network, front, goal.edgeId, goal.distance, !direct);
-  if (s.interlockingMode !== 'manual' || !onward) return authorized;
+  if (!onward) return authorized;
   const proposed = {
     ...c,
     path: [...c.path.slice(0, front.index), ...onward.legs],
@@ -72,6 +75,13 @@ function preparedAuthority(s: GameState, p: PreparedRoute) {
     ...associatedGroundSignals(s, p.signalId).map((sig) => sig.id),
     ...(group ? [group.id] : []),
   ];
+}
+function usedAuthority(s: GameState, c: Consist) {
+  return s.preparedRoutes
+    .filter((p) => p.usedBy === c.id)
+    .flatMap((p) =>
+      preparedAuthority(s, p).filter((id) => userBeforeSignal(s, p, id)),
+    );
 }
 function signalAhead(s: GameState, c: Consist, goal: Goal, direct: boolean) {
   const authorized = manualAuthority(s, c, goal, direct);

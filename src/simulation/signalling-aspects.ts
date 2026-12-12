@@ -3,6 +3,7 @@ import { groupMainForGround, trainMainForGround } from './interlocking-system';
 import { associatedGroundSignals } from './prepared-routes';
 import type { GameState, RouteReservation, Signal } from '../shared/types';
 import { trainRouteObstruction } from './blocks';
+import { userBeforeSignal } from './prepared-route-position';
 
 export type SignalAspect = 'halt' | 'proceed' | 'diverging';
 
@@ -30,9 +31,10 @@ function preparedTrainRouteReleasesGround(s: GameState, id: string) {
 
 function preparedSlotRoute(s: GameState, id: string) {
   return s.preparedRoutes.find((p) => {
-    if (p.usedBy) return false;
     const source = s.network.signals.find((sig) => sig.id === p.signalId);
-    return !!source && groupMainForGround(s.network, source)?.id === id;
+    if (!source || groupMainForGround(s.network, source)?.id !== id)
+      return false;
+    return !p.usedBy || userBeforeSignal(s, p, id);
   });
 }
 
@@ -117,7 +119,8 @@ function slotRouteAspect(s: GameState, signal: Signal): SignalAspect {
   const p = preparedSlotRoute(s, signal.id);
   if (!p) return 'halt';
   const onward = p.reservation.sections.filter((x) => x.legIndex > 0);
-  return trainRouteObstruction(s, { ...p.reservation, sections: onward })
+  const consistId = p.usedBy ?? p.reservation.consistId;
+  return trainRouteObstruction(s, { consistId, sections: onward })
     ? 'halt'
     : routeAspect(s, signal, p.reservation);
 }
