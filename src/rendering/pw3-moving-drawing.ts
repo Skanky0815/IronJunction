@@ -1,3 +1,5 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
@@ -7,6 +9,7 @@ export function pw3DoorLayers(
   parts: PlacedPart[],
   materials: MaterialPalette,
   sideView: boolean,
+  angle = 0,
 ) {
   return [-1, 1].map((side) => {
     const door = new Container();
@@ -17,6 +20,9 @@ export function pw3DoorLayers(
         sideView,
       ),
     );
+    wagonLegends(door, angle, sideView, coachPlates.pw3, 1, 0.12, [
+      side,
+    ]).mount();
     return door;
   });
 }

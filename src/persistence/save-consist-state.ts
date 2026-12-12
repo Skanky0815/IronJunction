@@ -44,7 +44,14 @@ function validateOffstage(s: GameState, c: Consist) {
   const locomotive = c.vehicleIds.some(
     (id) => s.vehicles[id].kind === 'locomotive',
   );
-  if (locomotive && !serviceConsists(s).length)
+  const link = portal.link;
+  const pickup =
+    c.vehicleIds.length === 1 &&
+    link.kind === 'virtual' &&
+    s.purchases.some(
+      (p) => p.id === c.vehicleIds[0] && p.pickup === link.neighbourId,
+    );
+  if (locomotive && !pickup && !serviceConsists(s).length)
     throw Error('Unbekannter externer Verband.');
 }
 

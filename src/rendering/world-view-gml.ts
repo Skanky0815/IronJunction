@@ -49,7 +49,8 @@ function place(
   s: GameState,
 ) {
   const { entries, materials, wheels } = context;
-  const object = pool.take(v.id, `gml:${v.brakeCab}:${v.load > 0}`, () => {
+  const key = `gml:${v.administration}:${v.brakeCab}:${v.load > 0}`;
+  const object = pool.take(v.id, key, () => {
     const e = build(v, materials);
     entries.set(v.id, e);
     return e.object;
@@ -91,6 +92,7 @@ function build(v: Vehicle, materials: MaterialPalette): Entry {
     false,
     stillGml(),
     true,
+    v.administration,
   );
   const moving = gmlMoving(object, v.brakeCab, omkPalette(materials));
   object.addChild(selection(v, 0));

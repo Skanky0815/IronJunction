@@ -1,3 +1,4 @@
+import { previewRegion } from './regions';
 import { useState } from 'react';
 
 const DARK = 'ironjunction.darkMode';
@@ -30,7 +31,7 @@ export function useDisplayOptions() {
   return {
     darkMode,
     setDarkMode: (on: boolean) => {
-      store(DARK, on);
+      if (!previewRegion()) store(DARK, on);
       applyTheme(on);
       setDark(on);
     },

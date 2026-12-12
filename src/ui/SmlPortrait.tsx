@@ -1,17 +1,27 @@
+import type { Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedSmlParts } from '../rendering/sml-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 import type { SmlLoad } from '../rendering/sml-spec';
 
-export function SmlPortrait({ cab, load }: { cab: boolean; load: SmlLoad }) {
+type Props = {
+  administration?: Railway;
+  cab: boolean;
+  load: SmlLoad;
+};
+export function SmlPortrait({ administration, cab, load }: Props) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
     () =>
-      mountWagonPortrait(host.current!, placedSmlParts(cab, load), [], () =>
-        setFailed(true),
+      mountWagonPortrait(
+        host.current!,
+        placedSmlParts(cab, load),
+        [ownedPlate(goodsPlates.sml, administration)],
+        () => setFailed(true),
       ),
-    [cab, load],
+    [administration, cab, load],
   );
   return (
     <div

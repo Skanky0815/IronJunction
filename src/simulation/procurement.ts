@@ -1,3 +1,4 @@
+import type { Railway } from '../shared/railways';
 import { finishedLocomotive, finishedWagon } from './finished-vehicles';
 import type { GameState, Purchase, Vehicle } from '../shared/types';
 import { emit } from './engine-events';
@@ -12,6 +13,7 @@ import { wagonClasses, type WagonClass } from './wagon-classes';
 import { wagonVehicle, loadKind } from './wagon-vehicles';
 
 export type Offer = {
+  suppliers: readonly Railway[];
   model: string;
   kind: Vehicle['kind'];
   label: string;
@@ -19,9 +21,13 @@ export type Offer = {
   upkeep: number;
 };
 
-function offer(model: string, kind: Vehicle['kind'], label: string): Offer {
+function offer(
+  { model, suppliers }: LocomotiveClass | WagonClass,
+  kind: Vehicle['kind'],
+  label: string,
+): Offer {
   const { purchase, upkeep } = vehicleCosts(model, kind);
-  return { model, kind, label, price: purchase, upkeep };
+  return { model, kind, label, price: purchase, upkeep, suppliers };
 }
 
 const PERSON_OFFERS = [
@@ -48,7 +54,7 @@ export function offers(): Offer[] {
   return [
     ...locomotiveClasses
       .filter((c) => finishedLocomotive(c) && c.categories.length)
-      .map((c) => offer(c.model, 'locomotive', `${c.short} · ${c.name}`)),
+      .map((c) => offer(c, 'locomotive', `${c.short} · ${c.name}`)),
     ...wagonClasses
       .filter(
         (c) =>
@@ -58,7 +64,7 @@ export function offers(): Offer[] {
       )
       .map((c) =>
         offer(
-          c.model,
+          c,
           c.group === 'Person' ? 'coach' : 'wagon',
           `${c.mark} · ${c.name}`,
         ),
@@ -70,9 +76,15 @@ export function offerFor(model: string) {
   return offers().find((o) => o.model === model) ?? null;
 }
 
-export function purchaseReason(s: GameState, model: string) {
+export function purchaseReason(
+  s: GameState,
+  model: string,
+  administration?: Railway,
+) {
   const o = offerFor(model);
   if (!o) return 'Diese Bauart wird nicht angeboten.';
+  if (administration !== undefined && !o.suppliers.includes(administration))
+    return 'Diese Verwaltung bietet die Bauart nicht an.';
   if (s.ledger.balance < o.price) return 'Kassenbestand reicht nicht.';
   return null;
 }
@@ -95,6 +107,7 @@ function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
     id: p.id,
     number: `${c.short} · ${7100 + p.serial}`,
     kind: 'locomotive',
+    administration: c.administration,
     model: c.model,
     ...traction(c),
     load: 0,
@@ -118,6 +131,7 @@ function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
 
 function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
+    administration: p.administration,
     id: p.id,
     number: `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
@@ -133,18 +147,14 @@ export function purchasedVehicle(p: Purchase): Vehicle {
   return wagon(goods, p);
 }
 
-export function buyVehicle(s: GameState, model: string) {
-  const reason = purchaseReason(s, model);
+export function buyVehicle(
+  s: GameState,
+  model: string,
+  administration?: Railway,
+) {
+  const reason = purchaseReason(s, model, administration);
   if (reason) throw Error(reason);
-  const serial = s.purchases.length + 1;
-  const p: Purchase = {
-    id: `kauf-${serial}`,
-    model,
-    serial,
-    time: s.time,
-    visit: null,
-    pickup: null,
-  };
+  const p = order(s, model, administration);
   s.purchases.push(p);
   const v = purchasedVehicle(p);
   book(
@@ -159,6 +169,23 @@ export function buyVehicle(s: GameState, model: string) {
     `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus Lindenau.`,
     'success',
   );
+}
+
+function order(
+  s: GameState,
+  model: string,
+  administration?: Railway,
+): Purchase {
+  const serial = s.purchases.length + 1;
+  return {
+    id: `kauf-${serial}`,
+    model,
+    serial,
+    time: s.time,
+    visit: null,
+    pickup: null,
+    administration: administration ?? offerFor(model)!.suppliers[0],
+  };
 }
 
 export function pendingPurchases(s: GameState) {

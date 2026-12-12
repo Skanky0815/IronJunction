@@ -1,3 +1,4 @@
+import { coachPlates } from '../rendering/coach-plates';
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';
 import { ccVehicleVariant } from '../rendering/cc-vehicle';
@@ -13,9 +14,7 @@ export function CcPortrait({ vehicle }: { vehicle: Pick<Vehicle, 'model'> }) {
       mountWagonPortrait(
         host.current!,
         placedCcParts(variant),
-        ccCells(variant)
-          .filter((c) => !c.abort)
-          .map((c) => [c.class, c.x, 2.01]),
+        ccLabels(variant),
         () => setFailed(true),
         20,
       ),
@@ -31,4 +30,12 @@ export function CcPortrait({ vehicle }: { vehicle: Pick<Vehicle, 'model'> }) {
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
   );
+}
+function ccLabels(variant: Parameters<typeof ccCells>[0]) {
+  return [
+    ...coachPlates.cc(variant),
+    ...ccCells(variant)
+      .filter((c) => !c.abort)
+      .map((c): [string, number, number] => [c.class, c.x, 2.01]),
+  ];
 }

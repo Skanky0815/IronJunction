@@ -1,3 +1,5 @@
+import { pw4Doors } from '../rendering/pw4-spec';
+import { coachPlates } from '../rendering/coach-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedPw4 } from '../rendering/pw4-model';
 import { pw4VehicleVariant } from '../rendering/pw4-vehicle';
@@ -38,6 +40,7 @@ function mount(
     host,
     placedPw4(variant, 0, 0, load > 0),
     [
+      ...pw4Doors.map(coachPlates.pw4),
       [
         variant === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 Pw4',
         4.15,

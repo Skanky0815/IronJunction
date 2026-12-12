@@ -1,3 +1,4 @@
+import type { Railway } from '../shared/railways';
 import type { Vehicle } from '../shared/types';
 import { wagonSpec, type WagonClass } from './wagon-classes';
 import { initialWagonFacing } from './vehicle-orientation';
@@ -13,6 +14,7 @@ export type WagonIdentity = {
   id: string;
   number: string;
   owner: string;
+  administration?: Railway;
 };
 
 function wagonBase(c: WagonClass) {
@@ -55,6 +57,7 @@ export function wagonVehicle(
     id: who.id,
     number: who.number,
     owner: who.owner,
+    administration: who.administration ?? 'preussen',
     destination: null,
     orderId: null,
     facing: initialWagonFacing(who.id),

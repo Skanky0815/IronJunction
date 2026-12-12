@@ -1,7 +1,7 @@
+import { goodsPlates } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedIic13 } from '../rendering/iic13-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
-import { IIC13_GEOMETRY as G } from '../shared/iic13-geometry';
 import type { Vehicle } from '../shared/types';
 export function Iic13Portrait({
   vehicle,
@@ -16,7 +16,7 @@ export function Iic13Portrait({
       mountWagonPortrait(
         host.current!,
         placedIic13(loaded),
-        [[G.number, -4.35, 2.0]],
+        [goodsPlates.iic13],
         () => setFailed(true),
       ),
     [loaded],

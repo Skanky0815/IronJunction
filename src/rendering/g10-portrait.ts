@@ -1,3 +1,12 @@
+import type { Railway } from '../shared/railways';
+import { markCanvas } from './lettering/ownership/marks';
+import {
+  captionRows,
+  ownedPlate,
+  goodsPlates,
+  markWidth,
+  type GoodsPlate,
+} from './goods-wagon-plates';
 import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts } from './g10-model';
 import { assemblyFaces, litColor } from './modular/mesh';
@@ -6,7 +15,8 @@ import type { Face } from './modular/mesh';
 import { paintPortraitPlate } from './loco-plates';
 import type { PortraitPlate } from './loco-plates';
 
-export type PortraitLabel = [string, number, number] | PortraitPlate;
+export type PortraitLabel =
+  [string, number, number] | PortraitPlate | GoodsPlate;
 
 const urls = {
   wood: new URL('./assets/coal-materials/timber@0.25x.webp', import.meta.url)
@@ -35,11 +45,12 @@ export function mountG10Portrait(
   host: HTMLElement,
   cab: boolean,
   onError: () => void,
+  administration?: Railway,
 ) {
   return mountWagonPortrait(
     host,
     placedG10Parts(cab ? 'closed' : 'plain'),
-    [['Gm 41 204', -2.96 - (cab ? 0.15 : 0), 2.16]],
+    [ownedPlate(goodsPlates.g10(cab), administration)],
     onError,
   );
 }
@@ -93,12 +104,36 @@ function paintPortrait(
   ctx.scale(55, -55);
   for (const face of faces) paintFace(ctx, face, images);
   ctx.scale(1, -1);
+  paintLabels(ctx, labels);
+}
+function paintLabels(ctx: CanvasRenderingContext2D, labels: PortraitLabel[]) {
   ctx.fillStyle = '#ded1af';
   ctx.font = '.15px Arial';
   for (const label of labels)
     if (Array.isArray(label)) ctx.fillText(label[0], label[1], -label[2]);
+    else if ('mark' in label) paintGoodsPlate(ctx, label);
     else paintPortraitPlate(ctx, label);
 }
+function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: GoodsPlate) {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { text, size, z, fill } of captionRows(plate)) {
+    ctx.fillStyle = '#' + fill.toString(16).padStart(6, '0');
+    ctx.font = 'bold ' + size + 'px Arial';
+    ctx.fillText(text, plate.x, -z);
+  }
+  ctx.restore();
+  const w = markWidth(plate);
+  ctx.drawImage(
+    markCanvas(plate.mark),
+    plate.x - w / 2,
+    -plate.z - plate.height / 2,
+    w,
+    plate.height,
+  );
+}
+
 const depth = (f: Face) =>
   f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;
 function paintFace(

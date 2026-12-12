@@ -1,3 +1,4 @@
+import { coachPlates } from '../rendering/coach-plates';
 import { wagonClass } from '../simulation/wagon-classes';
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';
@@ -22,7 +23,7 @@ export function CompartmentCoachPortrait({
     return mountWagonPortrait(
       host.current!,
       placedCoachParts(variant, 0, length),
-      coachLabels(variant, length),
+      [...coachLabels(variant, length), coachPlates.compartment(length)],
       () => setFailed(true),
       20,
     );

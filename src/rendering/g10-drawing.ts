@@ -1,5 +1,10 @@
-import { createLegends, wallSpec } from './lettering/lettering';
+import { type Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from './goods-wagon-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { cacheFlat } from './gpu/gpu-routing';
+import { wallSpec } from './lettering/lettering';
+import { point } from './modular/assembly';
+import { wagonFrameCenter } from './goods-wagon-frame';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { g10DoorLayers } from './g10-moving-drawing';
 import {
@@ -7,7 +12,6 @@ import {
   registerG10Motion,
   updateG10Motion,
 } from './g10-animation';
-import { wagonFrameCenter } from './goods-wagon-frame';
 import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { paintG10Side } from './g10-side-view';
@@ -15,7 +19,6 @@ import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts, g10IsChassis, g10HasCab } from './g10-model';
 import type { G10Variant } from './g10-model';
 import { paintAssemblyParts } from './modular/drawing';
-import { point } from './modular/assembly';
 
 export function createG10(
   variant: G10Variant,
@@ -23,21 +26,14 @@ export function createG10(
   angle = 0,
   sideView = false,
   depth = WAGON_ART_DEPTH,
+  mark: Railway = 'preussen',
 ) {
   const object = new Container(),
     parts = placedG10Parts(variant, angle, depth);
   const palette = g10Palette(materials),
     cab = g10HasCab(variant);
-  const context = {
-    object,
-    parts,
-    palette,
-    sideView,
-    angle,
-    cab,
-    variant,
-    depth,
-  };
+  const view = { angle, sideView, depth, mark };
+  const context = { object, parts, palette, cab, variant, ...view };
   const { doors, spokes, near } = movingLayers(context);
   object.addChild(spokes);
   if (doors.length) object.addChild(doors[1 - near]);
@@ -64,30 +60,33 @@ function paintLayer(
   object.addChild(g);
 }
 
-const G10_LETTERING = [
-  ['Gm 41 204', 2.16, 0.15],
-  ['15 000 kg', 1.84, 0.1],
-] as const;
 function addLettering(
   object: Container,
   angle: number,
   sideView: boolean,
-  offset: number,
+  cab: boolean,
   depth: number,
+  mark: Railway,
 ) {
-  const legends = createLegends(object, sideView, 0.25);
-  for (const side of [-1, 1])
-    for (const [text, z, size] of G10_LETTERING) {
-      const local = point(
-        side * -2.96 + offset,
-        wagonDepthY(side * 1.47, depth),
-        z,
-      );
-      legends.add(
-        { text, fill: 0xd7cba8 },
-        wallSpec(local, angle, side, size / 32),
-      );
-    }
+  const legends = wagonLegends(
+    object,
+    angle,
+    sideView,
+    ownedPlate(goodsPlates.g10(cab), mark),
+    depth,
+    0.25,
+  );
+  for (const side of [-1, 1]) {
+    const anchor = point(
+      -3.54 * side - wagonFrameCenter(cab),
+      wagonDepthY(side * 1.415, depth),
+      2.6,
+    );
+    legends.add(
+      { text: '15 000 kg', fill: 0xd7cba8, anchor: [0.5, 0.5] },
+      wallSpec(anchor, angle, side, 0.1 / 32),
+    );
+  }
   legends.mount();
 }
 
@@ -128,6 +127,7 @@ function restMotion(variant: G10Variant) {
 }
 
 type G10Context = {
+  mark: Railway;
   object: Container;
   parts: PlacedPart[];
   palette: MaterialPalette;
@@ -162,6 +162,7 @@ function paintG10Body({
   cab,
   variant,
   depth,
+  mark,
 }: G10Context) {
   paintLayer(
     object,
@@ -170,7 +171,7 @@ function paintG10Body({
     sideView,
   );
   if (!g10IsChassis(variant))
-    addLettering(object, angle, sideView, -wagonFrameCenter(cab), depth);
+    addLettering(object, angle, sideView, cab, depth, mark);
 }
 
 function finishG10(

@@ -1,0 +1,96 @@
+.catalog-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.railway-filter {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.railway-filter button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  border-radius: var(--radius-md);
+  padding: 4px 8px;
+  border: 1px solid var(--border-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-1);
+}
+.railway-filter button:hover {
+  background: var(--surface-3);
+}
+.railway-filter button[aria-pressed='true'] {
+  background: var(--surface-4);
+  border-color: currentColor;
+  box-shadow: inset 0 -2px currentColor;
+  font-weight: 600;
+}
+.railway-filter .railway-badge {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  --badge-ground: var(--surface-1);
+  --badge-red: var(--railway-red);
+  --badge-gold: var(--railway-gold);
+}
+:is(.railway-filter button, .loco-origin)[data-railway='bayern'] svg {
+  color: var(--railway-bayern);
+}
+:is(.railway-filter button, .loco-origin)[data-railway='sachsen'] svg {
+  color: var(--railway-sachsen);
+}
+:is(.railway-filter button, .loco-origin)[data-railway='wuerttemberg'] svg {
+  color: var(--railway-wuerttemberg);
+}
+:root[data-theme='dark']
+  :is(.railway-filter button, .loco-origin)[data-railway='bayern']
+  svg {
+  color: var(--railway-bayern-light);
+}
+:root[data-theme='dark']
+  :is(.railway-filter button, .loco-origin)[data-railway='sachsen']
+  svg {
+  color: var(--railway-sachsen-light);
+}
+:root[data-theme='dark']
+  :is(.railway-filter button, .loco-origin)[data-railway='wuerttemberg']
+  svg {
+  color: var(--railway-wuerttemberg-light);
+}
+.catalog-tools .catalog-search {
+  flex: 1 1 190px;
+  min-height: 36px;
+}
+@media (max-width: 680px) {
+  .railway-filter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .railway-filter button {
+    padding-inline: 3px;
+    flex-direction: column;
+    font-size: var(--fs-base);
+  }
+}
+
+.vehicle-catalog-dialog {
+  max-width: calc(100vw - 50px);
+}
+.catalog-content .catalog-tools {
+  margin-bottom: 12px;
+}
+.loco-origin .railway-badge {
+  width: 20px;
+  height: 20px;
+  --badge-ground: var(--surface-1);
+  --badge-red: var(--railway-red);
+  --badge-gold: var(--railway-gold);
+}

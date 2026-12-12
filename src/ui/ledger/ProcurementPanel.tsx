@@ -1,3 +1,4 @@
+import { railways } from '../../shared/railways';
 import type { Command, GameState, Purchase } from '../../shared/types';
 import { pickupReason, purchaseStatus } from '../../simulation/purchase-pickup';
 import {
@@ -19,6 +20,7 @@ function PurchaseRow({
   return (
     <li>
       {purchasedVehicle(purchase).number} · {status}
+      {purchase.administration && ' · ' + railways[purchase.administration]}
       {!reason && (
         <button
           type="button"

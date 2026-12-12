@@ -1,3 +1,6 @@
+import { type Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from './goods-wagon-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { Container } from 'pixi.js';
 import type { Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -15,29 +18,26 @@ export function hrmzMovingWagon(
   stowed: boolean,
   palette: MaterialPalette,
   side: boolean,
+  mark: Railway = 'preussen',
 ) {
   const object = new Container(),
     parts = placedHrmz(0, 0, stowed, cab),
     gpu = gpuActive() && !side;
-  const bodyParts = parts.filter((p) => p.id !== 'hrmz:bolster' && !spokes(p));
+  const bodyParts = parts.filter(bodyPart);
   const bolsterParts = parts.filter((p) => p.id === 'hrmz:bolster');
   const body = coachLayer(bodyParts, palette, side),
     bolster = coachLayer(bolsterParts, palette, side);
+  const layer = (part: PlacedPart) => coachLayer([part], palette, side);
   const wheels = parts
     .filter(spokes)
-    .map((part) => ({ part, layer: coachLayer([part], palette, side) }));
+    .map((part) => ({ part, layer: layer(part) }));
   object.addChild(body, bolster, ...wheels.map((w) => w.layer));
-  return movingHandle({
-    object,
-    body,
-    bolster,
-    wheels,
-    bodyParts,
-    bolsterParts,
-    palette,
-    side,
-    gpu,
-  });
+  wagonLegends(object, 0, side, ownedPlate(goodsPlates.hrmz, mark)).mount();
+  const fixed = { object, body, bodyParts, palette, side, gpu };
+  return movingHandle({ ...fixed, bolster, bolsterParts, wheels });
+}
+function bodyPart(p: PlacedPart) {
+  return p.id !== 'hrmz:bolster' && !spokes(p);
 }
 type MovingLayers = {
   object: Container;

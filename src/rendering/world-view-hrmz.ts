@@ -43,9 +43,16 @@ function placeVehicle(
   const mode = `pair-${v.load > 0 ? 'straight' : 'empty'}${v.brakeCab ? ':cab' : ''}`;
   const object = pool.take(
     v.id,
-    `hrmz:${mode}:${Math.ceil((v.load / v.capacity) * 12)}`,
+    `hrmz:${v.administration}:${mode}:${Math.ceil((v.load / v.capacity) * 12)}`,
     () => {
-      const object = createHrmz(materials, 0, false, mode, v.load / v.capacity);
+      const object = createHrmz(
+        materials,
+        0,
+        false,
+        mode,
+        v.load / v.capacity,
+        v.administration,
+      );
       entries.set(v.id, object);
       return object;
     },

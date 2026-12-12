@@ -1,3 +1,4 @@
+import type { Railway } from './railways';
 import type { FreightTraffic } from './freight-types';
 export type * from './freight-types';
 import type { CargoOrder, Economy } from './economy-types';
@@ -131,6 +132,7 @@ export type StopMarker = {
 };
 export type Leg = { edgeId: string; direction: 1 | -1 };
 export type Vehicle = {
+  administration?: Railway;
   id: string;
   number: string;
   kind: 'locomotive' | 'wagon' | 'coach';
@@ -324,6 +326,7 @@ export type PreparedRoute = {
 };
 export type BlockPostState = { id: string; automatic: boolean };
 export type Purchase = {
+  administration?: Railway;
   id: string;
   model: string;
   serial: number;
@@ -353,7 +356,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 89;
+  version: 91;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

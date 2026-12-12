@@ -1,3 +1,4 @@
+import type { Railway } from '../shared/railways';
 import type { TrainCategory } from './train-categories';
 
 type ServiceClass = {
@@ -6,7 +7,7 @@ type ServiceClass = {
   info: string;
 };
 
-export const serviceClasses: Record<string, ServiceClass> = {
+const prussianServices: Record<string, ServiceClass> = {
   'T 3': {
     categories: ['Lz'],
     tractiveEffort: 70,
@@ -50,3 +51,7 @@ export const serviceClasses: Record<string, ServiceClass> = {
     info: 'Vierzylinder-Verbundlok für schwere Schnellzüge im Flachland. Schnell, aber mit wenig Reibungsmasse; rückwärts nur langsam.',
   },
 };
+
+export const serviceClasses: Partial<
+  Record<Railway, Record<string, ServiceClass>>
+> = { preussen: prussianServices };

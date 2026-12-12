@@ -135,3 +135,15 @@ it.each([
     expect(scope.getAllByRole('option')).toHaveLength(4);
   },
 );
+
+it('behält beim Länderwechsel die Lokgruppe im Katalog bei', () => {
+  const scope = openCatalog();
+  const tab = scope.getByRole('tab', { name: 'Loks · T' });
+  fireEvent.click(tab);
+  fireEvent.click(scope.getByRole('button', { name: 'Baden' }));
+  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(scope.getByText('Keine passende Bauart gefunden.')).toBeTruthy();
+  fireEvent.click(scope.getByRole('button', { name: 'Preußen' }));
+  expect(scope.getByText('Bahnverwaltung')).toBeTruthy();
+  expect(scope.getByRole('article').textContent).toContain('Preußen');
+});

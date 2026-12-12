@@ -2,6 +2,8 @@
 
 ## Vorlage und Maßannahmen
 
+Die Seitenwand trägt je ein helles Schild mit schwarzem Reichsadler und darüber die goldene Aufschrift „Kaiserliche Post“ nach dem zweiten Detailfoto. Dieses Dienstzeichen ist unabhängig von der Lieferverwaltung. Es ersetzt den früheren Modelladler und das zusätzliche Reisezugzeichen. Karte und Porträt verwenden dieselben Masken und Anker.
+
 Der Nutzer hat drei Modellfotos des grünen Postwagens Erfurt 2678 als Formvorlage für den Katalogeintrag `pwpost` gewählt. Erkennbar sind ein durchgehender Oberlichtaufbau, ein erhöhtes Bremserabteil an einem Ende, zwei paarige Seitentüren je Seite mit vergitterten Scheiben, goldfarbene Fensterfassungen, ein Briefeinwurf, seitliche schwarze Handläufe und durchgehende Trittbretter. Das andere Ende besitzt Tritte, Querbrett und diagonale Griffstangen.
 
 [Osterthun, zweiachsige preußische Postwagen](https://www.osterthun.com/0Laenderbahnen/Postwagen/2ax.post.preus.htm) ordnet Erfurt 2678 dem Fleischmann-Modell 5811 beziehungsweise der Packung 4881 als `Post (b/8,5)` zu. Dieselbe Übersicht führt kombinierte Post-/Gepäckwagen `Pw Posti Pr 84` getrennt. Damit ist das gezeigte Modell kein Nachweis für die konkrete PwPost-Bauart in unserem Katalog. [Kulturerbe Rheinland-Pfalz, Preußischer Personenzug](https://kulturerbe.kreuz-rad-loewe.de/item%3Amuseumdigital%3A60787) belegt die Modellpackung und nennt den Postwagen 2678. Modellerscheinungsjahre sind keine Baujahre des Vorbilds. Recherche: 05.12.2026.

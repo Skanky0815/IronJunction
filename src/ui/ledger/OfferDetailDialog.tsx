@@ -1,3 +1,4 @@
+import type { Railway } from '../../shared/railways';
 import { Dialog } from '../common/Dialog';
 import { CatalogDetail } from '../catalog/CatalogDetail';
 import type { CatalogEntry } from '../catalog/catalog-entries';
@@ -15,13 +16,16 @@ export function offerEntry(model: string): CatalogEntry | null {
   return all.find((e) => shows(e, model)) ?? null;
 }
 
+type DetailProps = {
+  model: string;
+  administration?: Railway;
+  onClose: () => void;
+};
 export function OfferDetailDialog({
   model,
+  administration,
   onClose,
-}: {
-  model: string;
-  onClose: () => void;
-}) {
+}: DetailProps) {
   const entry = offerEntry(model);
   return (
     <Dialog
@@ -32,7 +36,11 @@ export function OfferDetailDialog({
       onClose={onClose}
     >
       {entry ? (
-        <CatalogDetail entry={entry} query={model} />
+        <CatalogDetail
+          entry={entry}
+          query={model}
+          administration={administration}
+        />
       ) : (
         <p className="subtle">
           Für dieses Fahrzeug gibt es noch keine Details.

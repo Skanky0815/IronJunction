@@ -1,3 +1,5 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { pwFixedLayer } from './pw-fixed-layer';
 import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -31,6 +33,8 @@ export function createPw(
     const near = Math.cos(angle) >= 0 ? 1 : 0;
     object.addChild(doors[1 - near], empty, body, doors[near]);
   }
+  if (mark !== 'Pwg')
+    wagonLegends(object, angle, side, coachPlates.pw(mark)).mount();
   registerPwMotion(object, { angle, doors, cargo, empty, loaded: body, gpu });
   updatePwMotion(object, { door, loaded });
   return object;
@@ -81,6 +85,10 @@ function pwDoorLayer(
       sideView,
     ),
   );
-  addPwLettering(door, angle, sideView, side, mark);
+  if (mark === 'Pwg')
+    wagonLegends(door, angle, sideView, coachPlates.pw(mark), 1, 0, [
+      side,
+    ]).mount();
+  else addPwLettering(door, angle, sideView, side, mark);
   return door;
 }

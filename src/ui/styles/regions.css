@@ -1,0 +1,257 @@
+.region-preview {
+  position: relative;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  overflow-x: auto;
+  white-space: nowrap;
+  flex: none;
+  gap: 12px;
+  height: 48px;
+  border-top: 1px solid var(--border-2);
+  background: var(--paper);
+}
+.app-shell:has(.region-preview) .legal-links {
+  bottom: 52px;
+}
+.app-shell:has(.region-preview)
+  :is(.game-menu, .loading-screen, .modal-backdrop) {
+  bottom: 48px;
+}
+:root[data-region] {
+  & .game-menu.start {
+    background: radial-gradient(
+      ellipse at center,
+      var(--panel),
+      var(--surface-4)
+    );
+  }
+  & .game-menu-panel {
+    background: var(--panel);
+    border-color: var(--border-2);
+    box-shadow: 0 16px 48px
+      color-mix(in srgb, var(--navigation) 18%, transparent);
+  }
+  & .game-menu-panel header {
+    margin: -28px -28px 4px;
+    padding: 26px 28px;
+    background: var(--navigation);
+    outline: 1px solid color-mix(in srgb, var(--nav-text) 55%, transparent);
+    outline-offset: -6px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  & .game-menu-panel header h1 {
+    font-size: 30px;
+    color: var(--nav-text);
+  }
+  & .game-menu-panel header p {
+    color: var(--nav-text);
+    font-size: var(--fs-base);
+    letter-spacing: 0.6px;
+  }
+  & .menu-buttons button {
+    font-size: var(--fs-lg);
+    min-height: 41px;
+  }
+  & .menu-buttons .secondary svg,
+  & .scene-name b,
+  & .tab:is(:hover, [aria-selected='true']),
+  & .topbar nav button:not(.primary-tab):is(:hover, .active),
+  & .zoom-controls button,
+  & .map-instruction:not(.highlight) :is(b, .instruction-icon),
+  & .inspector :is(h2, .section-title, .type-pill),
+  & .app-dialog-header h2,
+  & .loading-screen {
+    color: var(--accent-text);
+  }
+  & .topbar {
+    border-bottom: 3px double var(--border-2);
+  }
+  & .topbar nav button.primary-tab,
+  & .scene-menu-groups button[aria-pressed='true'] {
+    background: var(--navigation);
+    color: var(--nav-text);
+  }
+  & .topbar nav button.primary-tab:hover {
+    background: var(--accent-hover);
+  }
+  & .topbar nav button.primary-tab.active {
+    background: var(--accent);
+  }
+  & .topbar nav button.active::after,
+  & .tab[aria-selected='true']::after,
+  & .view-toggle[aria-checked='true'] .toggle-track {
+    background: var(--accent-text);
+  }
+  & .topbar nav button.primary-tab.active::after {
+    background: var(--nav-text);
+  }
+  & .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--nav-text);
+  }
+  & .primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--nav-text);
+  }
+  & .secondary:hover:not(:disabled) {
+    border-color: var(--selection-line);
+  }
+  &
+    :is(.secondary, .quiet, .icon-button, .segmented > button):is(
+      .active,
+      .selected,
+      [aria-pressed='true'],
+      [aria-checked='true']
+    ),
+  & .consist-list button.selected,
+  & .scene-menu-list button[aria-current='true'] {
+    background: var(--selection);
+    color: var(--accent-text);
+    border-color: var(--selection-line);
+    box-shadow: inset 0 -2px var(--selection-line);
+  }
+  & .inspector {
+    border-left-color: var(--border-2);
+    box-shadow: inset 0 3px var(--navigation);
+  }
+  & .vehicle-title,
+  & .app-dialog-header {
+    background: var(--panel-tint);
+    border-top: 3px solid var(--navigation);
+    border-bottom: 1px solid var(--border-1);
+  }
+  & .vehicle-title {
+    padding-bottom: 12px;
+  }
+  & .inspector .type-pill {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  & .zoom-controls,
+  & .consist-list {
+    border-color: var(--border-2);
+  }
+  & .zoom-controls {
+    border-top: 3px solid var(--navigation);
+  }
+  & .map-instruction:not(.highlight) {
+    border-left: 3px solid var(--navigation);
+  }
+  & .scene-name:has(.scene-switch:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 4px;
+  }
+  & .topbar nav .primary-tab:focus-visible {
+    outline: 2px solid var(--nav-text);
+    outline-offset: -5px;
+  }
+}
+
+:root[data-region] {
+  & .pause-hint,
+  & .toast:not(.error) {
+    background: var(--navigation);
+    color: var(--nav-text);
+  }
+  & .loading {
+    color: var(--accent-text);
+  }
+  & .map-area {
+    container-type: inline-size;
+  }
+  & .jump-bar {
+    overflow-x: auto;
+    justify-content: safe center;
+  }
+  @container (width < 1350px) {
+    & .jump-bar {
+      inset: 10px 16px auto;
+      pointer-events: auto;
+    }
+    & .pause-hint {
+      top: 54px;
+      bottom: auto;
+    }
+  }
+  @media (max-width: 1360px) {
+    & .topbar {
+      gap: 8px;
+      padding-inline: 8px;
+    }
+    & .topbar nav button,
+    & .topbar nav button.primary-tab {
+      --nav-pad: 5px;
+      gap: 5px;
+    }
+    & .top-actions,
+    & .header-operations {
+      gap: 2px;
+    }
+  }
+  @media (max-width: 1150px) {
+    & .topbar nav button,
+    & .topbar nav button.primary-tab {
+      font-size: 0;
+      gap: 0;
+    }
+    & .topbar nav button svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+:root[data-region][data-theme='dark'] .inspector .vehicle-preview {
+  background: linear-gradient(
+    to bottom,
+    var(--surface-4),
+    color-mix(in srgb, var(--text-muted) 57%, var(--panel))
+  );
+  border-radius: var(--radius-md);
+}
+
+.railway-badge {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+:root[data-region] .scene-name {
+  --badge-ground: var(--paper);
+  padding-left: 41px;
+  justify-content: center;
+  min-height: 36px;
+  color: var(--accent-text);
+}
+.scene-name .railway-badge {
+  position: absolute;
+  left: 0;
+}
+.game-menu-panel .railway-badge {
+  --badge-ground: var(--navigation);
+  float: left;
+  width: 48px;
+  height: 48px;
+  margin: 3px 14px 0 0;
+  color: var(--nav-text);
+}
+@media (min-width: 980px) and (max-width: 1150px) {
+  :root[data-region] .scene-name {
+    display: flex;
+  }
+}
+@media (min-width: 1151px) and (max-width: 1195px) {
+  :root[data-region] .topbar nav button,
+  :root[data-region] .topbar nav button.primary-tab {
+    --nav-pad: 4px;
+    gap: 3px;
+  }
+}
+
+:root[data-region] .game-menu-panel header,
+:root[data-region] .topbar nav button.primary-tab {
+  box-shadow: inset 0 4px var(--nav-rule, transparent);
+}

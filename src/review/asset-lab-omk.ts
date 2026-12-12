@@ -1,3 +1,12 @@
+import {
+  marksSetup,
+  markCatalogue,
+  markDefaults,
+  markZoom,
+  showMarkStudy,
+  labMark,
+} from './asset-lab-wagon-marks';
+import { marks } from '../rendering/lettering/ownership/marks';
 import { omkCurveSetup, omkCurveDefaults } from './asset-lab-omk-curve';
 import { wagonDepthSetup, wagonDepthDefaults } from './asset-lab-wagon-depth';
 import { depthCatalogue } from './asset-lab-wagon-depth';
@@ -9,28 +18,33 @@ import type { LabAsset } from './asset-lab-state';
 
 export const omkSetup = () =>
   typeof location !== 'undefined' &&
-  ['omk', 'omk-side', 'wagen-tiefe', 'omk-kurve20'].includes(
+  ['wagenzeichen', 'omk', 'omk-side', 'wagen-tiefe', 'omk-kurve20'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const omkSideSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'omk-side';
 export const omkZoom = () =>
-  omkCurveSetup()
-    ? Math.max(1, (document.querySelector('#viewport')!.clientWidth - 40) / 180)
-    : Math.min(
-        42,
-        Math.max(
-          12,
-          Math.min(
-            (document.querySelector('#viewport')!.clientWidth - 40) /
-              (wagonDepthSetup() ? 42 : 28),
-            (document.querySelector('#viewport')!.clientHeight - 60) / 40,
+  marksSetup()
+    ? markZoom()
+    : omkCurveSetup()
+      ? Math.max(
+          1,
+          (document.querySelector('#viewport')!.clientWidth - 40) / 180,
+        )
+      : Math.min(
+          42,
+          Math.max(
+            12,
+            Math.min(
+              (document.querySelector('#viewport')!.clientWidth - 40) /
+                (wagonDepthSetup() ? 42 : 28),
+              (document.querySelector('#viewport')!.clientHeight - 60) / 40,
+            ),
           ),
-        ),
-      );
+        );
 export function omkCatalogue(): Record<string, Definition> {
-  return depthCatalogue(
+  const entries = depthCatalogue(
     Object.fromEntries(
       Object.entries(OMK_VARIANTS).flatMap(([variant, label]) =>
         [false, true].map((side) => [
@@ -46,6 +60,12 @@ export function omkCatalogue(): Record<string, Definition> {
       ),
     ),
   );
+  return { ...entries, ...markCatalogue(entries['omk-side:platform']) };
+}
+export function omkStorageKey() {
+  return marksSetup()
+    ? 'ironjunction.assetLab.wagonMarks.v1'
+    : `ironjunction.assetLab.omk${omkSideSetup() ? 'Side' : ''}.v1`;
 }
 function prototypeVehicle(cab: boolean) {
   const c = wagonClasses.find((c) => c.key === 'omk')!;
@@ -63,6 +83,7 @@ function prototypeVehicle(cab: boolean) {
   };
 }
 export function omkDefaults(): LabAsset[] {
+  if (marksSetup()) return markDefaults();
   if (omkCurveSetup()) return omkCurveDefaults();
   if (wagonDepthSetup()) return wagonDepthDefaults();
   const side = omkSideSetup(),
@@ -92,6 +113,7 @@ export function omkDefaults(): LabAsset[] {
 }
 export function describeOmkReview() {
   if (!omkSetup()) return;
+  if (marksSetup()) return showMarkStudy();
   if (omkCurveSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       '20 Omk · Gerade in den Bogen · 8,80 m je Wagen';
@@ -113,6 +135,8 @@ export function describeOmkReview() {
 }
 
 export function omkCaption(asset: LabAsset) {
+  const mark = labMark(asset.kind);
+  if (mark) return asset.id + ' · ' + marks[mark].name;
   if (wagonDepthSetup())
     return `${asset.id} · ${asset.kind.startsWith('g10') ? 'G10' : 'Omk'} · ${asset.kind.endsWith(':slim') ? 'Tiefe 85 %' : 'Original'}`;
   if (asset.id === 'G01') return 'G01 · G10 – Größenvergleich';

@@ -1,7 +1,9 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
 import type { Container } from 'pixi.js';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 
@@ -19,7 +21,8 @@ export function addCoachLettering(
   length = 12,
   classes = true,
 ) {
-  const legends = createLegends(car, sideView, 0.12);
+  const plate = coachPlates.compartment(length);
+  const legends = wagonLegends(car, angle, sideView, plate, 1, 0.12);
   for (const side of [-1, 1])
     for (const [text, x, z, h] of coachLegends(variant, classes))
       legends.add(

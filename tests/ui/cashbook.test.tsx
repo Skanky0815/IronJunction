@@ -150,3 +150,24 @@ describe('Kassenbuch', () => {
     );
   });
 });
+
+it('bestellt einen Verbandswagen bei der ausgewählten Verwaltung', () => {
+  const { commands, latest } = renderWithGame((ctx) => (
+    <CashbookPanel ctx={ctx} />
+  ));
+  tab('Beschaffung');
+  search('Omk');
+  fireEvent.change(
+    screen.getByRole('combobox', { name: /Verwaltung für Omk/ }),
+    { target: { value: 'bayern' } },
+  );
+  fireEvent.click(screen.getByRole('button', { name: /Omk .* kaufen/ }));
+  expect(commands.at(-1)).toMatchObject({
+    type: 'buyVehicle',
+    administration: 'bayern',
+  });
+  expect(latest.state.purchases[0].administration).toBe('bayern');
+  expect(
+    screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
+  ).toContain('Bayern');
+});

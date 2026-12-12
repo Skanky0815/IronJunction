@@ -42,7 +42,7 @@ import {
 } from './asset-lab-compartment-coach';
 import { omkCurveSetup } from './asset-lab-omk-curve';
 import { wagonDepthSetup } from './asset-lab-wagon-depth';
-import { omkSetup, omkSideSetup, omkDefaults } from './asset-lab-omk';
+import { omkSetup, omkStorageKey, omkDefaults } from './asset-lab-omk';
 import { g10Setup, g10Defaults, g10SideSetup } from './asset-lab-g10';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import {
@@ -150,7 +150,7 @@ const BUILDING_KEY = ab4Setup()
             : wagonDepthSetup()
               ? 'ironjunction.assetLab.wagonDepth.v3'
               : omkSetup()
-                ? `ironjunction.assetLab.omk${omkSideSetup() ? 'Side' : ''}.v1`
+                ? omkStorageKey()
                 : g10Setup()
                   ? g10SideSetup()
                     ? 'ironjunction.assetLab.g10Side.v2'

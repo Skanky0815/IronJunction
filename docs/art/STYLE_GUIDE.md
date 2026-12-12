@@ -17,6 +17,27 @@ Die Stilreferenz betrifft Materialqualität, Licht, Perspektive und Detailgrad, 
 
 Alle Lokomotiven teilen den Anstrich aus `src/rendering/loco-paint.ts`: Kessel und Aufbau `#39352A`, Fahrwerk und Rahmen `#66332B`, Rauchkammer, Dach und alle übrigen schwarzen Teile `#0E0E10`. Hellere und dunklere Abstufungen werden dort abgeleitet. Neue Loks übernehmen diese Werte über ihre Spec, statt eigene Farbtöne einzutragen.
 
+Die runde K.P.E.V.-Lokplakette an Führerhaus und Tender folgt der Fotovorlage mit dunklem Grund, Messingrand, gekröntem Adler und gebogener Schrift. Karte und Porträt teilen die Masken in `lettering/ownership/locomotive.ts`. Die Gravur ist für die kleine Darstellung vereinfacht.
+
+## Türschilder an Reisezugwagen
+
+CC, ABC4 und AB4 tragen pro Seite zwei Schilder unter den Klassenziffern, jeweils auf der zweiten Abteiltür vom Wagenende aus. Abortfenster zählen nicht als Türen. Beim Pw3 sitzt das Schild auf der Schiebetür, bei Pw4 und Pw4ü auf beiden Schiebetüren jeder Seite. Die Zeichen folgen beim Öffnen dem jeweiligen Türblatt.
+
+## Güterwagen der Länderbahnen
+
+Der Anstrich folgt Eigentumsverwaltung, Bauart und Anstrichzeitraum. Ein Wagen behält seine Farben auf fremden Karten und bei einem Wechsel der Oberfläche. Die Szenarioregion bestimmt die Bedienfarben. Für Falkenried um 1920 gilt für gewöhnliche Verbandswagen aller fünf Verwaltungen Rotbraun mit heller Schrift und dunklem Fahrwerk. Bestehende Abstufungen für Holz, Metall und Alterung bleiben erhalten.
+
+| Verwaltung            | Frühere Anstriche vor der Vereinheitlichung um 1910                              |
+| --------------------- | -------------------------------------------------------------------------------- |
+| Preußen               | Rotbraun als Ausgangspunkt für gewöhnliche Güterwagen                            |
+| Sachsen               | Grau mit gelber Schrift, auch graue Langträgerseiten und Pufferbohlen            |
+| Bayern                | Grün für belegte ältere Bauarten, etwa gedeckte G-Wagen                          |
+| Württemberg und Baden | Historische Altanstriche je Bauart belegen, keine Ableitung aus den Wappenfarben |
+
+Altanstriche nur für zeitlich passende Bauarten verwenden. Kühl-, Privat- und Sonderwagen sowie Reisezugwagen gesondert beurteilen. Quellen und Abgrenzung stehen in [HISTORICAL_REFERENCE.md](../HISTORICAL_REFERENCE.md#anstriche-und-eigentumszeichen-an-güterwagen).
+
+Das Eigentumszeichen sitzt an beiden festen Seitenwänden mittig über dem Anschriftenblock aus Direktion, Nummer und Gattung. Beim Pwg sitzen Zeichen und Anschrift gemeinsam auf der beweglichen Schiebetür. Flachwagen behalten ihre eigenen Anker an Bordwand oder Langträger. Türen, Beschläge und Anschriften bleiben frei. Der Schriftatlas enthält eine Maske pro Druckfarbe. Seitenportraits und Testgleis verwenden dieselben Zeichenpfade, Seitenverhältnisse und metrischen Anker. Die Wappen der Bedienoberfläche sind davon unabhängig.
+
 ## Modularität und Performance
 
 Der Stil ist unabhängig von der Bauweise. Wände, Dach, Fenster, Türen, Entwässerung und andere Ausstattung bleiben echte Bauteile mit lokalen metrischen Ankern und stabilen Kennungen. Materialbilder werden auf diese Geometrie gelegt und gemeinsam wiederverwendet; ein einziges gedrehtes Gesamtbild ersetzt den Baukasten nicht. Spiel und Testgleis verwenden dieselben Definitionen.

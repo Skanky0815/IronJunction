@@ -1,3 +1,4 @@
+import { RailwayBadge } from '../common/RailwayBadge';
 import { useCallback, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { currentScene } from './scene';
@@ -24,6 +25,7 @@ export function SceneName() {
   const scene = currentScene();
   return (
     <div className="scene-name" aria-label={`Betriebsstelle ${scene.name}`}>
+      <RailwayBadge />
       <b>
         {scene.name}
         {__TEST_LEVELS__ && <ChevronDown size={13} aria-hidden />}

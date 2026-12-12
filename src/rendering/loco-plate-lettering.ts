@@ -1,3 +1,4 @@
+import { ink, marks } from './lettering/ownership/marks';
 import type { Container } from 'pixi.js';
 import { gpuActive } from './gpu/gpu-routing';
 import { shiftedSpec, spriteQuad } from './lettering/letter-quads';
@@ -77,10 +78,8 @@ function classPlate(lettering: Lettering, cls: string, spec: DecalSpec) {
 }
 
 function emblem(lettering: Lettering, spec: DecalSpec) {
-  lettering.quads.push(
-    spriteQuad('discGround', spec, centred(55), PLATE_GROUND),
-    spriteQuad('emblem', spec, centred(55), PLATE_RIM),
-  );
+  for (const layer of marks.preussenLoco.layers)
+    lettering.quads.push(spriteQuad(layer, spec, centred(55), ink(layer)));
 }
 
 export function addPlate(

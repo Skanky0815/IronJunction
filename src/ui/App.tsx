@@ -1,3 +1,5 @@
+import { previewRegion } from './app/regions';
+import { RegionPreview } from '../review/RegionPreview';
 import { useRef } from 'react';
 import { TrainFront } from 'lucide-react';
 import { useSimulation } from '../application/useSimulation';
@@ -10,6 +12,8 @@ import { AppHeader } from './app/AppHeader';
 import { Workspace } from './app/Workspace';
 import { AppOverlays } from './app/AppOverlays';
 
+const showRegions = import.meta.env.DEV && !!previewRegion();
+
 export function App() {
   const { state, error, command, restore } = useSimulation();
   const ui = useAppUi();
@@ -20,12 +24,21 @@ export function App() {
   const sel = deriveSelection(state, ui.nav.selection);
   const ctx: AppCtx = { state, command, controls, ui, sel, restore };
   keyboard.current = ctx;
-  return (
-    <div className="app-shell">
+  const content = (
+    <>
       <AppHeader ctx={ctx} />
       <LegalLinks />
       <Workspace ctx={ctx} />
       <AppOverlays ctx={ctx} error={error} />
+    </>
+  );
+  return (
+    <div className="app-shell">
+      {showRegions ? (
+        <RegionPreview view={ui.view}>{content}</RegionPreview>
+      ) : (
+        content
+      )}
     </div>
   );
 }

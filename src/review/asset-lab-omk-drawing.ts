@@ -1,3 +1,4 @@
+import { labMark } from './asset-lab-wagon-marks';
 import { omkCurveSetup, omkCurveTrack } from './asset-lab-omk-curve';
 import { labWagonDepth } from './asset-lab-wagon-depth';
 import { Container } from 'pixi.js';
@@ -43,6 +44,7 @@ function createLabOmk(view: LabView, asset: LabAsset) {
       side,
       1,
       labWagonDepth(asset.kind),
+      labMark(asset.kind),
     ),
   );
   return car;

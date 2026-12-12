@@ -1,3 +1,5 @@
+import type { Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 import { placedOmkParts } from '../rendering/omk-model';
@@ -5,6 +7,7 @@ import { omkVehicleVariant } from '../rendering/omk-vehicle-layout';
 
 type PortraitSpec = {
   brakeCab: boolean;
+  administration?: Railway;
   length?: number;
   load?: number;
   capacity?: number;
@@ -28,6 +31,7 @@ function usePortrait(vehicle: PortraitSpec) {
     [failed, setFailed] = useState(false);
   const {
     brakeCab,
+    administration = 'preussen',
     length = 8.8,
     load = 0,
     capacity = 15,
@@ -37,10 +41,10 @@ function usePortrait(vehicle: PortraitSpec) {
     () =>
       mountPortrait(
         host.current!,
-        { brakeCab, length, load, capacity, cargo },
+        { brakeCab, administration, length, load, capacity, cargo },
         () => setFailed(true),
       ),
-    [brakeCab, length, load, capacity, cargo],
+    [brakeCab, administration, length, load, capacity, cargo],
   );
   return { host, failed };
 }
@@ -56,5 +60,10 @@ function mountPortrait(
     0,
     spec.load / Math.max(1, spec.capacity),
   );
-  return mountWagonPortrait(host, parts, [['Cöln 82208', -2, 1.8]], onError);
+  return mountWagonPortrait(
+    host,
+    parts,
+    [ownedPlate(goodsPlates.omk, spec.administration)],
+    onError,
+  );
 }

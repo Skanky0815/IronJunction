@@ -32,8 +32,10 @@ export function createWorldG10(
   ) => {
     const gpu = gpuActive(),
       angle = gpu ? 0 : g10Direction(pose.angle);
-    const object = pool.take(v.id, `g10:${v.brakeCab}:${angle}`, () =>
-      buildG10(v, selected, angle, materials, entries, wheels),
+    const object = pool.take(
+      v.id,
+      `g10:${v.administration}:${v.brakeCab}:${angle}`,
+      () => buildG10(v, selected, angle, materials, entries, wheels),
     );
     object.position.set(pose.x, pose.y);
     if (gpu) orientG10(object, v, pose);
@@ -57,23 +59,23 @@ function buildG10(
   entries: Map<string, Entry>,
   wheels: WheelPhases,
 ) {
-  const object = createG10(v.brakeCab ? 'closed' : 'plain', materials, angle),
+  const object = createG10(
+      v.brakeCab ? 'closed' : 'plain',
+      materials,
+      angle,
+      false,
+      undefined,
+      v.administration,
+    ),
     old = entries.get(v.id);
   uncacheG10(object);
   const marker = g10Selection(v, angle);
   marker.label = 'g10-selection';
   marker.visible = selected;
   object.addChild(marker);
-  updateG10Motion(object, {
-    door: old?.door ?? 0,
-    doorSide: old?.doorSide ?? 0,
-    wheelAngle: wheels.phase(v.id),
-  });
-  entries.set(v.id, {
-    object,
-    door: old?.door ?? 0,
-    doorSide: old?.doorSide ?? 0,
-  });
+  const doors = { door: old?.door ?? 0, doorSide: old?.doorSide ?? 0 };
+  updateG10Motion(object, { ...doors, wheelAngle: wheels.phase(v.id) });
+  entries.set(v.id, { object, ...doors });
   return object;
 }
 function tickG10(

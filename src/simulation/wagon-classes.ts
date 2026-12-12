@@ -1,3 +1,4 @@
+import { railwayIds, type Railway } from '../shared/railways';
 import type { Commodity } from '../shared/types';
 import { goodsWagons } from './wagon-classes-goods';
 import { passengerWagons } from './wagon-classes-passenger';
@@ -53,8 +54,9 @@ export type WagonClass = {
   assumed: string[];
   goods?: CargoSpec[];
   maxSpeed: number;
+  suppliers: readonly Railway[];
 };
-export type WagonDraft = Omit<WagonClass, 'maxSpeed'>;
+export type WagonDraft = Omit<WagonClass, 'maxSpeed' | 'suppliers'>;
 
 const SPEED_FACT = 'Höchstgeschwindigkeit';
 
@@ -64,7 +66,12 @@ function withSpeed(c: WagonDraft): WagonClass {
   const assumed = c.assumed.includes(SPEED_FACT)
     ? c.assumed
     : [...c.assumed, SPEED_FACT];
-  return { ...c, maxSpeed, assumed };
+  const suppliers: readonly Railway[] = /^A(?:[1-9]|10|11)$/.test(
+    c.pattern ?? '',
+  )
+    ? railwayIds
+    : ['preussen'];
+  return { ...c, maxSpeed, assumed, suppliers };
 }
 
 export const wagonClasses: WagonClass[] = [

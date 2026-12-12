@@ -1,3 +1,4 @@
+import { railways, type Railway } from '../../shared/railways';
 import { finishedLocomotive } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
 import type { Vehicle } from '../../shared/types';
@@ -12,6 +13,7 @@ import { hauledLoad } from '../../simulation/motion';
 export type CatalogGroup = 'S' | 'P' | 'G' | 'T' | 'Güter' | 'Person';
 
 export type CatalogEntry = {
+  suppliers: readonly Railway[];
   id: string;
   group: CatalogGroup;
   title: string;
@@ -50,7 +52,12 @@ function identityFacts(c: LocomotiveClass): Fact[] {
     ['Bauart', c.tender ? 'Schlepptenderlok' : 'Tenderlok'],
     ['Achsfolge', c.axles],
     ['Gebaut ab', `${c.since}${c.afterPeriod ? ' (nach 1920)' : ''}`],
-    ['Stückzahl Preußen', c.built === null ? 'unbekannt' : de(c.built, 0)],
+    ['Bahnverwaltung', railways[c.administration]],
+    ['Erhältlich bei', c.suppliers.map((id) => railways[id]).join(', ')],
+    [
+      'Stückzahl ' + railways[c.administration],
+      c.built === null ? 'unbekannt' : de(c.built, 0),
+    ],
     ['Einsatz', c.use],
     ['Leistungen im Spiel', services(c)],
   ];
@@ -105,6 +112,7 @@ export function locomotiveEntries(): CatalogEntry[] {
   return locomotiveClasses.filter(finishedLocomotive).map((c) => ({
     id: c.key,
     group: locomotiveGroup(c),
+    suppliers: c.suppliers,
     title: c.short,
     subtitle: c.name,
     portrait: { model: c.model, kind: 'locomotive' },

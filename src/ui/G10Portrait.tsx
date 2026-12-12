@@ -1,12 +1,25 @@
+import type { Railway } from '../shared/railways';
 import { useEffect, useRef, useState } from 'react';
 import { mountG10Portrait } from '../rendering/g10-portrait';
 
-export function G10Portrait({ cab }: { cab: boolean }) {
+export function G10Portrait({
+  administration,
+  cab,
+}: {
+  administration?: Railway;
+  cab: boolean;
+}) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
-    () => mountG10Portrait(host.current!, cab, () => setFailed(true)),
-    [cab],
+    () =>
+      mountG10Portrait(
+        host.current!,
+        cab,
+        () => setFailed(true),
+        administration,
+      ),
+    [administration, cab],
   );
   return (
     <div

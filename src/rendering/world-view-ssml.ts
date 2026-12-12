@@ -41,7 +41,16 @@ export function createWorldSsml(
 }
 function build(v: Vehicle, materials: MaterialPalette) {
   const load = ssmlLoad(v),
-    object = createSsml(load, materials, 0, false, stillSsml(), false, true);
+    object = createSsml(
+      load,
+      materials,
+      0,
+      false,
+      stillSsml(),
+      false,
+      true,
+      v.administration,
+    );
   const bogies = ssmlGameBogies(
     object,
     placedSsml(load),
@@ -59,11 +68,15 @@ function place(
   selected: boolean,
   s: GameState,
 ) {
-  const object = pool.take(v.id, 'ssml:' + ssmlLoad(v), () => {
-    const entry = build(v, materials);
-    entries.set(v.id, entry);
-    return entry.object;
-  });
+  const object = pool.take(
+    v.id,
+    'ssml:' + v.administration + ':' + ssmlLoad(v),
+    () => {
+      const entry = build(v, materials);
+      entries.set(v.id, entry);
+      return entry.object;
+    },
+  );
   const pose = ssmlTrackPose(s, v),
     entry = entries.get(v.id)!;
   object.position.set(pose.x, pose.y);

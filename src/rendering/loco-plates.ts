@@ -1,4 +1,5 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { markCanvas } from './lettering/ownership/marks';
+import { Container, Graphics, Text, Sprite, Texture } from 'pixi.js';
 
 export type PlateKind = 'front' | 'cab' | 'tender' | 'emblem';
 export const PLATE_SIZE: Record<PlateKind, number> = {
@@ -78,27 +79,16 @@ export function plaqueText(text: string) {
   return sign;
 }
 
-const WING = [
-  [-6, -10],
-  [-36, -26],
-  [-40, -12],
-  [-36, 0],
-  [-32, 12],
-  [-8, 8],
-];
+let emblemTexture: Texture | undefined;
 
 export function emblemSign() {
-  const g = new Graphics()
-    .circle(0, 0, 52)
-    .fill(PLATE_GROUND)
-    .stroke({ color: PLATE_RIM, width: 6 });
-  for (const side of [-1, 1])
-    g.poly(WING.flatMap(([x, y]) => [side * x, y])).fill(PLATE_RIM);
-  g.ellipse(0, 4, 8, 17).fill(PLATE_RIM);
-  g.circle(0, -19, 6).fill(PLATE_RIM);
-  g.poly([-9, 18, 9, 18, 13, 34, -13, 34]).fill(PLATE_RIM);
   const sign = new Container();
-  sign.addChild(g);
+  if (typeof document === 'undefined') return sign;
+  emblemTexture ??= Texture.from(markCanvas('preussenLoco'));
+  const badge = new Sprite(emblemTexture);
+  badge.anchor.set(0.5);
+  badge.setSize(110, 110);
+  sign.addChild(badge);
   return sign;
 }
 
@@ -153,38 +143,9 @@ function canvasPanel(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.stroke();
 }
 
-function canvasEmblem(ctx: CanvasRenderingContext2D) {
-  ctx.beginPath();
-  ctx.arc(0, 0, 52, 0, Math.PI * 2);
-  ctx.fillStyle = css(PLATE_GROUND);
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = css(PLATE_RIM);
-  ctx.stroke();
-  ctx.fillStyle = css(PLATE_RIM);
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    WING.forEach(([x, y], i) =>
-      i ? ctx.lineTo(side * x, y) : ctx.moveTo(side * x, y),
-    );
-    ctx.fill();
-  }
-  ctx.beginPath();
-  ctx.ellipse(0, 4, 8, 17, 0, 0, Math.PI * 2);
-  ctx.arc(0, -19, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  [
-    [-9, 18],
-    [9, 18],
-    [13, 34],
-    [-13, 34],
-  ].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.fill();
-}
-
 function canvasSign(ctx: CanvasRenderingContext2D, plate: PortraitPlate) {
-  if (plate.kind === 'emblem') return canvasEmblem(ctx);
+  if (plate.kind === 'emblem')
+    return ctx.drawImage(markCanvas('preussenLoco'), -55, -55, 110, 110);
   const { cls } = locoIdentity(plate.number);
   if (plate.kind === 'cab' && cls) {
     const [letters, figures = ''] = cls.split(' ');

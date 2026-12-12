@@ -74,3 +74,37 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
     expect(wagon.textContent).toContain('Waren im Spiel');
   });
 });
+
+it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => {
+  const { latest } = open();
+  const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(badges.getByRole('button', { name: 'Bayern' }));
+  expect(
+    badges.getByRole('button', { name: 'Bayern' }).getAttribute('aria-pressed'),
+  ).toBe('true');
+  expect(
+    screen.getByText('Für Bayern werden derzeit keine Lokomotiven angeboten.'),
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByRole('tab', { name: 'Lokomotiven' })
+      .getAttribute('aria-selected'),
+  ).toBe('true');
+  fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+  expect(
+    screen
+      .getByRole('tab', { name: 'Güterwagen' })
+      .getAttribute('aria-selected'),
+  ).toBe('true');
+  expect(
+    screen.queryByRole('button', { name: /Preußischer Rungenwagen/ }),
+  ).toBeNull();
+  search('BC3');
+  expect(screen.getByText('Keine passenden Fahrzeuge gefunden.')).toBeTruthy();
+  search('Omk');
+  fireEvent.click(screen.getByRole('button', { name: /^Omk .* kaufen$/ }));
+  expect(latest.state.purchases[0].administration).toBe('bayern');
+  fireEvent.click(badges.getByRole('button', { name: 'Alle' }));
+  search('BC3');
+  expect(screen.getByRole('button', { name: /^BC3 .* kaufen$/ })).toBeTruthy();
+});

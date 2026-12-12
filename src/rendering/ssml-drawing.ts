@@ -1,8 +1,11 @@
+import { railwayCodes, type Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from './goods-wagon-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { Container, type Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
 import { point } from './modular/assembly';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import { placedSsml } from './ssml-model';
 import { SSML, stillSsml, type SsmlLoad, type SsmlMotion } from './ssml-spec';
 type Drawing = {
@@ -24,6 +27,7 @@ export function createSsml(
   motion = stillSsml(),
   detail = false,
   game = false,
+  mark: Railway = 'preussen',
 ) {
   const root = new Container({ label: 'vehicle:ssml' }),
     palette = omkPalette(materials);
@@ -37,7 +41,7 @@ export function createSsml(
   body.cacheAsTexture(false);
   root.addChild(body);
   remember(root, { load, angle, side, detail, game, palette }, body, motion);
-  if (!detail) addLettering(root, angle, side);
+  if (!detail) addLettering(root, angle, side, mark);
   return root;
 }
 function remember(
@@ -62,13 +66,23 @@ export function updateSsmlDrawing(root: Container, motion: SsmlMotion) {
     d.side,
   );
 }
-function addLettering(root: Container, angle: number, sideView: boolean) {
-  const legends = createLegends(root, sideView);
+function addLettering(
+  root: Container,
+  angle: number,
+  sideView: boolean,
+  mark: Railway,
+) {
+  const legends = wagonLegends(
+    root,
+    angle,
+    sideView,
+    ownedPlate(goodsPlates.ssml, mark),
+  );
   for (const sign of [-1, 1])
     for (const [x, text] of [
       [-5.8, 'SSml   35000 kg'],
-      [0, 'MAGDEBURG  88091'],
-      [5.8, 'K.P.E.V.'],
+      [0, mark === 'preussen' ? 'MAGDEBURG  88091' : '88091'],
+      [5.8, railwayCodes[mark]],
     ] as const)
       legends.add(
         { text, font: 'plain', fill: 0xe7e1d1, anchor: [0.5, 0.5] },

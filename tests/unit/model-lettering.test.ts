@@ -35,6 +35,7 @@ import {
   numberWrites,
 } from '../../src/rendering/lettering/number-table';
 import {
+  addPlate,
   addLocoPlates,
   plateKey,
   seatLoco,
@@ -113,6 +114,19 @@ describe('glyph atlas layout', () => {
 
 describe('glyph quads on a wall', () => {
   const text = { text: 'AB', fill: 0xffffff };
+
+  it.each([1, -1])('aligns the three K.P.E.V. layers on side %i', (side) => {
+    const plates = createLettering();
+    const spec = wallSpec(point(0, side * 1.3, 2), 0, side, 0.1 / 32);
+    addPlate(plates, 'emblem', 'T 3 · 6101', spec);
+    expect(plates.quads).toHaveLength(3);
+    const [ground, brass, light] = plates.quads;
+    expect(brass.points).toEqual(ground.points);
+    expect(light.points).toEqual(ground.points);
+    expect(new Set(plates.quads.map((q) => q.uv.join(','))).size).toBe(3);
+    expect(reading(brass).x).toBeCloseTo(side);
+    expect(falling(brass).z).toBeCloseTo(-1);
+  });
 
   it.each([1, -1])('reads left to right on side %i', (side) => {
     const spec = wallSpec(point(2, side * 1.5, 2), 0, side, 0.01),

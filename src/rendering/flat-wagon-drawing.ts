@@ -1,3 +1,6 @@
+import { railwayCodes, type Railway } from '../shared/railways';
+import { goodsPlates, ownedPlate } from './goods-wagon-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { releaseHrmzResources as releaseModelResources } from './hrmz-resources';
 import { addFlatWagonMotion } from './flat-wagon-motion';
 import { Container } from 'pixi.js';
@@ -8,7 +11,7 @@ import {
   type FlatWagonVariant,
 } from './flat-wagon-spec';
 import { point } from './modular/assembly';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import type { MaterialPalette } from './coal-materials';
 export function createFlatWagon(
   v: FlatWagonVariant,
@@ -16,10 +19,11 @@ export function createFlatWagon(
   materials: MaterialPalette,
   angle = 0,
   side = false,
+  mark: Railway = 'preussen',
 ) {
   const object = new Container({ label: 'vehicle:flat:' + v });
   addFlatWagonMotion(object, v, load, omkPalette(materials), angle, side);
-  addLettering(object, v, angle, side);
+  addLettering(object, v, angle, side, mark);
   return releaseModelResources(object);
 }
 function addLettering(
@@ -27,11 +31,13 @@ function addLettering(
   v: FlatWagonVariant,
   angle: number,
   side: boolean,
+  mark: Railway,
 ) {
   const s = flatWagonSpec(v),
-    legends = createLegends(object, side);
+    plate = ownedPlate(goodsPlates.flat(v), mark);
+  const legends = wagonLegends(object, angle, side, plate);
   for (const sign of [-1, 1])
-    for (const label of flatWagonLabels(s.rail))
+    for (const label of flatWagonLabels(s.rail, mark))
       legends.add(
         {
           text: label.text,
@@ -49,14 +55,14 @@ function addLettering(
   legends.mount();
 }
 
-const flatWagonLabels = (rail: boolean) => [
+const flatWagonLabels = (rail: boolean, mark: Railway) => [
   {
-    text: rail ? 'COELN  34821' : 'COELN  34711',
+    text: (mark === 'preussen' ? 'COELN  ' : '') + (rail ? '34821' : '34711'),
     x: 0,
     height: rail ? 0.1 : 0.14,
   },
   { text: 'Sml   15000 kg', x: -3, height: 0.075 },
-  { text: 'K.P.E.V.', x: 3, height: 0.085 },
+  { text: railwayCodes[mark], x: 3, height: 0.085 },
 ];
 
 function letteringPoint(

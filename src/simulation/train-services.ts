@@ -161,6 +161,7 @@ export function serviceLocomotive(
     facing: 1,
     number: assignment.number,
     model: c.model,
+    administration: c.administration,
     length: c.length,
     weight: c.weight,
     ...costFields(c.model, 'locomotive'),
