@@ -3,6 +3,7 @@ import { composite, line, nearest, parallelOffset } from './geometry';
 
 export const PLATFORM_TRACK = 'g0';
 export const PLATFORM_Y = 354;
+export const PLATFORM_BOARD_X = { west: 540, east: 640 };
 export const PLATFORM_TRACK_Y = 358;
 export function addPlatformLoop(n: Network) {
   n.nodes.platformWest = { id: 'platformWest', point: { x: 380, y: 350 } };
@@ -51,7 +52,7 @@ export function platformBoardPosition(
     edgeId,
     direction,
     distance: nearest(n.edges[edgeId].geometry, {
-      x: direction === 1 ? 660 : 560,
+      x: direction === 1 ? PLATFORM_BOARD_X.east : PLATFORM_BOARD_X.west,
       y,
     }).distance,
   };

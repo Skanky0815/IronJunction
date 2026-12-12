@@ -59,18 +59,17 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
     expect(m.position.distance).toBeGreaterThan(0);
     expect(m.position.distance).toBeLessThan(edge.geometry.length);
   }
-  expect(
-    sample(
-      network.edges.g1.geometry,
-      stopBoard(network, 'g1', 1)!.position.distance,
-    ).x,
-  ).toBeCloseTo(660, 3);
-  expect(
-    sample(
-      network.edges.g1.geometry,
-      stopBoard(network, 'g1', -1)!.position.distance,
-    ).x,
-  ).toBeCloseTo(560, 3);
+  for (const edgeId of ['g0', 'g1']) {
+    const edge = network.edges[edgeId];
+    for (const direction of [-1, 1] as const) {
+      const board = stopBoard(network, edgeId, direction)!;
+      expect(board.platform).toBe(true);
+      expect(sample(edge.geometry, board.position.distance).x).toBeCloseTo(
+        direction === 1 ? 640 : 540,
+        3,
+      );
+    }
+  }
   expect(stopBoard(network, 'lead', 1, ['shuntLimit'])!.position.distance).toBe(
     RA_WEST,
   );

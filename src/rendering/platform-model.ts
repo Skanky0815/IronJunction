@@ -16,7 +16,10 @@ export const PLATFORM_OBJECTS = {
     label: 'Abgesenkter Zugang · Platten · 10 m',
     size: [10, 4, 0.38],
   },
-  crossing: { label: 'Holzüberweg · 4 Bahnhofsgleise', size: [2, 22.4, 0.06] },
+  crossing: {
+    label: 'Holzüberweg mit Rampen · 5 Bahnhofsgleise',
+    size: [2, 34.7, 0.49],
+  },
   gravel: { label: 'Segment · Kies · 10 m', size: [10, 4, 0.38] },
   paved: { label: 'Segment · Platten · 10 m', size: [10, 4, 0.38] },
   ramp: { label: 'Endrampe · 4 m', size: [4, 4, 0.38] },

@@ -31,7 +31,7 @@ import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
 import { drawSignalSockets } from './world-view-signal-sockets';
 import { gpuLift } from './gpu/gpu-routing';
-import { BED_TOP, RAIL_LEVEL } from './track-style';
+import { BED_TOP } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
 import { hasQuarry, hasStation } from './world-view-facilities';
@@ -173,7 +173,7 @@ function drawPlatformCrossings(ctx: WorldContext) {
     eventMode: 'none',
     interactiveChildren: false,
   });
-  gpuLift(RAIL_LEVEL - 0.075, () =>
+  gpuLift(BED_TOP, () =>
     addStationPlatform(
       layer,
       stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),

@@ -11,6 +11,7 @@ import type {
   PlatformKind,
   PlatformPlacement,
 } from '../../src/rendering/platform-model';
+import { BED_TOP, RAIL_LEVEL } from '../../src/rendering/track-style';
 import { PLATFORM_HEIGHT } from '../../src/rendering/platform-deck';
 import { assemblyAnchor, point } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
@@ -94,7 +95,7 @@ describe('modularer Bahnsteig', () => {
   it('zeichnet die Oberfläche vor ihren Möbeln, auch wenn diese weiter hinten stehen', () => {
     const ordered = orderedPlatform(stationPlatform());
     const firstFurniture = ordered.findIndex((p) => !isPlatformDeck(p.kind));
-    expect(firstFurniture).toBe(15);
+    expect(firstFurniture).toBe(12);
     expect(
       ordered.slice(firstFurniture).every((p) => !isPlatformDeck(p.kind)),
     ).toBe(true);
@@ -150,9 +151,13 @@ describe('modularer Bahnsteig', () => {
       expect(Math.max(...bounds.map((v) => v.y))).toBeCloseTo(2);
     }
     const crossing = assemblyAnchor(parts('crossing'), 'crossing', 'platform');
-    expect(crossing?.z).toBeCloseTo(0.06);
+    expect(crossing?.y).toBeCloseTo(4);
+    expect(crossing?.z).toBeCloseTo(0.063);
     const placements = stationPlatform();
-    for (const c of placements.filter((p) => p.kind === 'crossing')) {
+    const crossings = placements.filter((p) => p.kind === 'crossing');
+    expect(crossings.map((p) => p.origin.x)).toEqual([570]);
+    expect(placements.filter((p) => p.kind === 'ramp')).toHaveLength(2);
+    for (const c of crossings) {
       expect(
         placements.some(
           (p) => p.kind === 'gravel-access' && p.origin.x === c.origin.x,
@@ -205,7 +210,7 @@ describe('modularer Bahnsteig', () => {
     for (const face of assemblyFaces(parts('crossing'))) {
       const min = Math.min(...face.points.map((p) => p.y));
       const max = Math.max(...face.points.map((p) => p.y));
-      for (const track of [-18, -13, -8, 0]) {
+      for (const track of [-18, -13, -8, 0, 8]) {
         for (const rail of [-1.435 / 2, 1.435 / 2]) {
           const y = track + rail;
           expect(max <= y - 0.095 + 1e-8 || min >= y + 0.095 - 1e-8).toBe(true);
@@ -214,10 +219,24 @@ describe('modularer Bahnsteig', () => {
     }
   });
 
+  it('verbindet den Bahnhofshof und die Südseite mit dem unveränderten Schotterbett', () => {
+    const model = parts('crossing');
+    const north = assemblyAnchor(model, 'crossing', 'north')!;
+    const south = assemblyAnchor(model, 'crossing', 'south')!;
+    const vertices = assemblyFaces(model).flatMap((f) => f.points);
+    expect(north.y).toBeCloseTo(-21.2);
+    expect(north.z + BED_TOP).toBeCloseTo(0.12);
+    expect(south.y).toBeCloseTo(13.5);
+    expect(south.z + BED_TOP).toBeCloseTo(0.012);
+    expect(Math.max(...vertices.map((p) => p.z)) + BED_TOP).toBeCloseTo(
+      RAIL_LEVEL - 0.015,
+    );
+  });
+
   it('hält das Wärterhaus und alle Bahnsteigteile aus den Nachbargleisen heraus', () => {
     const n = createWorld().network;
     const items = stationPlatform();
-    expect(items.filter((p) => p.kind === 'gravel')).toHaveLength(7);
+    expect(items.filter((p) => p.kind === 'gravel')).toHaveLength(8);
     for (const p of items.filter((p) => p.kind !== 'crossing')) {
       for (const face of assemblyFaces(placedPlatformParts(p))) {
         for (const v of face.points) {

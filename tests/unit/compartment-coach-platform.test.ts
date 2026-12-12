@@ -23,6 +23,41 @@ describe('Abteiltüren am Bahnsteig', () => {
     }
   });
 
+  it.each([
+    ['g0', 1, -1],
+    ['g0', -1, -1],
+    ['g1', 1, 1],
+    ['g1', -1, 1],
+  ] as const)(
+    'opens toward the relocated platform on %s in direction %s',
+    (edgeId, direction, platformSide) => {
+      const s = compartmentCoachGameSetup();
+      const p = s.passenger!;
+      const c = s.consists.find((c) => c.id === p.consistId)!;
+      const edge = s.network.edges[edgeId];
+      const stop = s.network.stopMarkers.find(
+        (m) =>
+          m.platform &&
+          m.position.edgeId === edgeId &&
+          m.position.direction === direction,
+      )!;
+      c.path = [{ edgeId, direction }];
+      c.head =
+        direction === 1
+          ? stop.position.distance
+          : edge.geometry.length - stop.position.distance;
+      const poses = vehiclePoses(s).filter(
+        (pose) => pose.id.startsWith('personenwagen') && !pose.offstage,
+      );
+      expect(poses).toHaveLength(4);
+      for (const pose of poses) {
+        const { door, doorSide } = coachPlatformDoors(s, pose);
+        expect(door).toBe(1);
+        expect(doorSide * Math.cos(pose.angle)).toBeCloseTo(platformSide);
+      }
+    },
+  );
+
   it('opens after arrival, stays open through the whole stop and closes during the departure hold', () => {
     const s = compartmentCoachGameSetup();
     const pose = vehiclePoses(s).find((p) => p.id === 'personenwagen-1')!;

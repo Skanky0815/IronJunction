@@ -57,11 +57,11 @@ test('the station draws the assembled platform from the same object definitions'
   await openTestLevel(page, 'e2e-bahnhof');
   await expect(page.locator('[data-platform-objects]')).toHaveAttribute(
     'data-platform-objects',
-    '22',
+    '19',
   );
   await expect(page.locator('[data-platform-crossings]')).toHaveAttribute(
     'data-platform-crossings',
-    '4',
+    '1',
   );
 });
 
