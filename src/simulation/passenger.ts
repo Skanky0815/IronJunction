@@ -316,8 +316,6 @@ function departPassenger(s: GameState, p: Passenger, c: Consist, front: Front) {
   const goal = exitGoal(s.network, portal);
   if (!atExit(s.network, portal, front)) {
     dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train');
-    holdForDoors(s, c);
-    if (c.target !== null) recordDeparture(s, 'passenger', c);
     return;
   }
   if (!archiveTraffic(s, c, portal.id)) {
@@ -348,8 +346,15 @@ function advancePassenger(
   } else if (p.phase === 'departing') departPassenger(s, p, c, front);
 }
 export function tickPassenger(s: GameState, dt: number) {
-  for (const p of [s.passenger, s.counterPassenger])
-    if (p) tickPassengerTrain(s, p, dt);
+  for (const p of [s.passenger, s.counterPassenger]) {
+    if (!p) continue;
+    tickPassengerTrain(s, p, dt);
+    if (p.phase !== 'departing') continue;
+    const c = s.consists.find((c) => c.id === p.consistId)!;
+    if (c.target === null || c.doorHold !== undefined) continue;
+    holdForDoors(s, c);
+    recordDeparture(s, 'passenger', c);
+  }
 }
 function tickPassengerTrain(s: GameState, p: Passenger, dt: number) {
   const c = s.consists.find((c) => c.id === p.consistId)!;

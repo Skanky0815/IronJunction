@@ -1,0 +1,49 @@
+import { expect, it } from 'vitest';
+import { applyCommand, tick } from '../../src/simulation/engine';
+import { createGame } from '../../src/simulation/fixed-timetable';
+import { SERVICE_END } from '../../src/simulation/service-day';
+import { REGULAR_SERVICES } from '../../src/simulation/day-end-services';
+import { occupancy } from '../../src/simulation/track';
+import { validateSave } from '../../src/persistence/save';
+
+it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
+  const s = createGame();
+  delete s.expressGoods;
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  const vehicles = Object.keys(s.vehicles).sort();
+  for (
+    let step = 0;
+    s.time < SERVICE_END + 3600 && step < 15 * 3600 * 20;
+    step++
+  ) {
+    tick(s);
+    if (step % 200) continue;
+    const parts = occupancy(s);
+    for (const [i, a] of parts.entries())
+      for (const b of parts.slice(i + 1))
+        if (
+          a.edgeId === b.edgeId &&
+          a.consistId !== b.consistId &&
+          Math.min(a.high, b.high) > Math.max(a.low, b.low) + 1e-6
+        )
+          throw Error([s.time, a.edgeId, a.consistId, b.consistId].join(' '));
+  }
+  expect(s.time).toBeGreaterThanOrEqual(SERVICE_END + 3600);
+  const served = s.timetable.entries.filter((e) => e.arrival !== null);
+  expect(served.filter((e) => e.departure === null)).toEqual([]);
+  for (const key of REGULAR_SERVICES) {
+    const service = s[key]!;
+    expect(service.phase, key).toBe('scheduled');
+    expect(service.completedVisits, key).toBeGreaterThan(0);
+    expect(service.completedVisits, key).toBe(service.visit);
+    expect(service.nextDue, key).toBeGreaterThanOrEqual(SERVICE_END);
+  }
+  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(18);
+  expect(s.counterPassenger!.completedVisits).toBe(2);
+  expect(served).toHaveLength(
+    REGULAR_SERVICES.reduce((sum, key) => sum + s[key]!.completedVisits, 0),
+  );
+  expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(vehicles);
+  expect(s.reservations).toHaveLength(0);
+  expect(validateSave(s)).toEqual(s);
+}, 240000);

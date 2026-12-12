@@ -56,6 +56,10 @@ function checkBlock(s: GameState, signal: Signal) {
       lineId: line.id,
       direction: signal.position.direction === 1 ? 'outbound' : 'inbound',
     });
+  aspect(s, signal.id, true);
+  lever(s, signal.id, false);
+  expect(s.events.at(-1)?.kind).toBe('warning');
+  aspect(s, signal.id, true);
   applyCommand(s, { type: 'blockPostMode', postId, automatic: false });
   aspect(s, signal.id, false);
   lever(s, signal.id);
@@ -163,8 +167,8 @@ function checkRoute(network: Network, route: RouteOption) {
     expect(switchLockReason(s, point.switchId)).toBeNull();
 }
 
-function checkOccupied(network: Network, route: RouteOption, ground: Signal) {
-  const s = emptyScene(network);
+function parkTarget(s: GameState, route: RouteOption) {
+  const { network } = s;
   const { edgeId, direction } = route.path.at(-1)!;
   const wagon = expressGoodsWagon();
   const coupling = route.distance - direction * 20;
@@ -174,6 +178,12 @@ function checkOccupied(network: Network, route: RouteOption, ground: Signal) {
   stock.path[0].direction = direction;
   s.vehicles[wagon.id] = wagon;
   s.consists.push(stock);
+  return coupling;
+}
+
+function checkOccupied(network: Network, route: RouteOption, ground: Signal) {
+  const s = emptyScene(network);
+  const coupling = parkTarget(s, route);
   expect(route.partnerSignalId).toBe(ground.id);
   const p = lock(s, route);
   expect(p.distance).toBeCloseTo(coupling, 6);
@@ -183,6 +193,73 @@ function checkOccupied(network: Network, route: RouteOption, ground: Signal) {
   expect(s.events.at(-1)?.kind).toBe('warning');
   aspect(s, route.signalId, false);
   aspect(s, ground.id, true);
+}
+
+function automaticRoute(
+  network: Network,
+  route: RouteOption,
+  routes: RouteOption[],
+  occupied = false,
+) {
+  const s = emptyScene(network);
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  expect(s.interlockingMode).toBe('automatic');
+  const { signalId, edgeId, distance } = route;
+  if (occupied) parkTarget(s, route);
+  const local = route.points.filter(
+    (point) => network.switches.find((sw) => sw.id === point.switchId)?.hand,
+  );
+  align(s, local);
+  for (const point of route.points) {
+    const sw = s.network.switches.find((x) => x.id === point.switchId)!;
+    if (!sw.hand && sw.active === point.branch)
+      applyCommand(s, { type: 'switch', switchId: sw.id });
+  }
+  for (const sig of network.signals)
+    if (sig.trainControlledBy === signalId) lever(s, sig.id);
+  lever(s, signalId);
+  aspect(s, signalId, false);
+  const positions = () => s.network.switches.map((sw) => sw.active);
+  const before = positions();
+  applyCommand(s, { type: 'prepareRoute', signalId, edgeId, distance });
+  if (occupied) {
+    expect(s.events.at(-1)?.kind).toBe('warning');
+    expect(s.preparedRoutes).toHaveLength(0);
+    expect(s.reservations).toHaveLength(0);
+    expect(positions()).toEqual(before);
+    aspect(s, signalId, false);
+    return;
+  }
+  expect(s.preparedRoutes, s.events.at(-1)?.message).toHaveLength(1);
+  const p = s.preparedRoutes[0];
+  const candidates = routes.filter(
+    (r) =>
+      r.signalId === signalId && r.edgeId === edgeId && r.distance === distance,
+  );
+  const selected = candidates.find(
+    (r) =>
+      r.path.length === p.path.length &&
+      r.path.every(
+        (leg, i) =>
+          leg.edgeId === p.path[i].edgeId &&
+          leg.direction === p.path[i].direction,
+      ),
+  );
+  expect(selected, JSON.stringify(p.path)).toBeDefined();
+  expect(p.distance).toBeCloseTo(distance, 6);
+  aspect(s, signalId, true);
+  for (const point of [...selected!.points, ...p.reservation.flankSwitches]) {
+    expect(
+      s.network.switches.find((sw) => sw.id === point.switchId)?.active,
+    ).toBe(point.branch);
+    expect(switchLockReason(s, point.switchId)).toBeTruthy();
+  }
+  applyCommand(s, { type: 'releasePreparedRoute', routeId: p.id });
+  expect(s.preparedRoutes).toHaveLength(0);
+  aspect(s, signalId, false);
+  expect(
+    s.network.switches.filter((sw) => switchLockReason(s, sw.id)),
+  ).toHaveLength(0);
 }
 
 for (const scene of scenes) {
@@ -201,20 +278,32 @@ for (const scene of scenes) {
       );
       expect(new Set(routes.map((x) => x.id)).size).toBe(routes.length);
     });
+    it('zeigt im automatischen Stellwerk ohne Fahrweg keine Fahrt', () => {
+      const s = networkState(structuredClone(network), {}, []);
+      applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+      expect(s.interlockingMode).toBe('automatic');
+      for (const sig of network.signals)
+        if (!sig.blockPost && sig.kind !== 'distant') aspect(s, sig.id, false);
+    });
     for (const sig of network.signals)
       it('Signal ' + sig.id, () => checkSignal(network, sig));
     for (const route of routes) {
       it('Fahrweg ' + route.id, () => checkRoute(network, route));
+      it('Automatik ' + route.id, () => automaticRoute(network, route, routes));
       const ground = network.signals.find(
         (sig) => sig.trainControlledBy === route.signalId,
       );
       if (
         ground &&
         network.stations?.some((st) => st.trackIds.includes(route.edgeId))
-      )
+      ) {
+        it('Automatik belegt ' + route.id, () =>
+          automaticRoute(network, route, routes, true),
+        );
         it('Ziel belegt ' + route.id, () =>
           checkOccupied(network, route, ground),
         );
+      }
     }
   });
 }

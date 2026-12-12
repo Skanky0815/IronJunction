@@ -119,7 +119,8 @@ describe('Noträumung setzt eigene Rückkehrer um', () => {
     expect([...TRACKS, 'g0', 'g1']).not.toContain(front(s).edgeId);
     expect(lok(s).offstage).toBeUndefined();
     tick(s);
-    expect(s.transfers.trips).toHaveLength(0);
+    expect(trip(s).phase).toBe('entering');
+    expect(lok(s).train).toEqual(trip(s).train);
     expect(lok(s).status).toMatch(/^Wartet vor Signal/);
     const loaded = validateSave(JSON.parse(JSON.stringify(s)));
     expect(cargo(loaded)).toEqual(before);

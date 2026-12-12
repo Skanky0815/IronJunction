@@ -4,6 +4,8 @@ Entwurfsgrundlage ist `origin/main` bei `088d6439`. Die Reproduktionen stammen a
 
 Der Plan beschreibt auch weiterführende Testvarianten. Für die automatisierte Prüfung verwendet `tests/integration/manual-signals-scenes.test.ts` Falkenried und alle über `testLevels()` registrierten Netze. Der Test setzt den Fahrzeugbestand zurück und prüft jedes Signal sowie die vom Fahrstraßenkatalog gelieferten Wege im manuellen Stellwerk. Ebenen ohne Signale erscheinen als übersprungen. Die gespiegelten Versuche in `tests/integration/manual-signal-network.test.ts` prüfen zusätzlich tatsächliche Fahrten mit unabhängig vorgegebenen Zielen.
 
+Im Automatikbetrieb fordert derselbe Katalog Ziele per `prepareRoute` an. Handweichen werden vor Ort gestellt. Bei mehreren Wegen zum selben Ziel muss der gewählte Pfad im Katalog enthalten sein. Die Tests prüfen die Weichenverschlüsse dieses Pfads sowie die Rücknahme der Stelländerungen bei abgewiesener Zugfahrt. `automatic-signal-network.test.ts` prüft die Fahrt in beiden Richtungen. `automatic-service-day.test.ts` simuliert den ersten Betriebstag ohne den vom Spieler zu rangierenden Expressgutwagen und lässt begonnene Fahrten bis 22 Uhr auslaufen. Maßgeblich sind tatsächlich begonnene Umläufe, da `nextSlot` verpasste Taktlagen überspringt.
+
 ## 1. Das Verhalten vor dem Umbau festlegen
 
 Die drei Entscheidungen getrennt prüfen. Welcher gerichtete Weg ist gesichert? Welche Fahrt darf ihn wie weit befahren? Welcher Auftrag bleibt danach bestehen? Ein gezogener Hebel allein beantwortet keine dieser Fragen vollständig.
@@ -20,19 +22,19 @@ Unter `tests/helpers` ein kleines Netz aus `emptyNetwork`, realen Gleisgeometrie
 - Ab dem Startzustand ausschließlich echte Commands und 50-ms-Ticks. Weichen stellen, verriegeln, Signal bedienen, fahren und auflösen sind getrennte Schritte mit jeweils geprüfter Wirkung. `tests/helpers/manual-routes.ts` löst benutzte Wege automatisch auf und kombiniert Sperren und Freigabe. Das würde hier Fehler verdecken.
 - Auf Ereignisse mit fester Tickgrenze warten. Bei Fehlern die letzten Zustandswechsel mit Tick, Front und Schluss, Geschwindigkeit, Phase, Auftrag, Wartegrund, Hebel, Signalbild, Freigabe und Reservierungsinhaber ausgeben. Freigabe früh vor Bremsbeginn, während der Annäherung und nach Stillstand auslösen. Bei rechtzeitiger Freigabe die gesamte Passage auf Zwischenhalt und falschen Funk prüfen.
 
-| Ausgangslage | Erwartung |
-|---|---|
-| Nur Weg verriegelt, auch nach Laden | Keine Fahrt, Weichen und Flanken gesichert |
-| Nur Rangierfreigabe, Ziel frei | Rangierfahrt passiert, Zug wartet vor dem Hauptsignal |
-| Hauptsignal zuerst ziehen | Ablehnung, beide Signale bleiben auf Halt |
-| Gleissperrsignal und danach Hauptsignal ziehen, Ziel frei | Zug passiert, Gleissperrsignal bleibt bei gezogenem Hauptsignal verschlossen |
-| Zielwagen hinter freiem Zulauf | Rangierfahrt endet am ersten zulässigen Kuppelpunkt, Zugfreigabe bleibt gesperrt |
-| Belegter Zulauf, Kreuzung, falsche Schutzweiche oder Gegenfahrt | Keine konfliktträchtige Freigabe, keine teilweise erworbenen Ressourcen |
-| Erst nur erster Abschnitt frei | Bis vor das nächste maßgebliche Halt fahren, Auftrag behalten, nach Freigabe genau einmal weiterfahren |
-| Spitze vorbei, Schluss noch davor | Signal fällt auf Halt, Hebel bleibt gesperrt, keine zweite Erlaubnis aus derselben Vorbereitung |
-| Schluss geräumt | Fahrzeugressourcen abschnittsweise frei, manuell benutzte Fahrstraße bis zur Auflösung geschützt |
-| Gruppenausfahrt oder Handblock | Nur das zugehörige Gleis erhält Erlaubnis, Gegenrichtung und Rückblock bleiben wirksam |
-| Ausziehen mit und ohne Zustimmung | Platz für den ganzen Verband prüfen, Ra nur mit Zustimmung und gesichertem Folgeweg überfahren, Zugfahrt unabhängig von Ra prüfen |
+| Ausgangslage                                                    | Erwartung                                                                                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Nur Weg verriegelt, auch nach Laden                             | Keine Fahrt, Weichen und Flanken gesichert                                                                                        |
+| Nur Rangierfreigabe, Ziel frei                                  | Rangierfahrt passiert, Zug wartet vor dem Hauptsignal                                                                             |
+| Hauptsignal zuerst ziehen                                       | Ablehnung, beide Signale bleiben auf Halt                                                                                         |
+| Gleissperrsignal und danach Hauptsignal ziehen, Ziel frei       | Zug passiert, Gleissperrsignal bleibt bei gezogenem Hauptsignal verschlossen                                                      |
+| Zielwagen hinter freiem Zulauf                                  | Rangierfahrt endet am ersten zulässigen Kuppelpunkt, Zugfreigabe bleibt gesperrt                                                  |
+| Belegter Zulauf, Kreuzung, falsche Schutzweiche oder Gegenfahrt | Keine konfliktträchtige Freigabe, keine teilweise erworbenen Ressourcen                                                           |
+| Erst nur erster Abschnitt frei                                  | Bis vor das nächste maßgebliche Halt fahren, Auftrag behalten, nach Freigabe genau einmal weiterfahren                            |
+| Spitze vorbei, Schluss noch davor                               | Signal fällt auf Halt, Hebel bleibt gesperrt, keine zweite Erlaubnis aus derselben Vorbereitung                                   |
+| Schluss geräumt                                                 | Fahrzeugressourcen abschnittsweise frei, manuell benutzte Fahrstraße bis zur Auflösung geschützt                                  |
+| Gruppenausfahrt oder Handblock                                  | Nur das zugehörige Gleis erhält Erlaubnis, Gegenrichtung und Rückblock bleiben wirksam                                            |
+| Ausziehen mit und ohne Zustimmung                               | Platz für den ganzen Verband prüfen, Ra nur mit Zustimmung und gesichertem Folgeweg überfahren, Zugfahrt unabhängig von Ra prüfen |
 
 Jede erlaubte und gesperrte Fahrt am selben Weg in getrennten frischen Zuständen prüfen. Zusätzlich bei laufender Fahrt auf Überlappungen, Positionssprünge, verlorene Fahrzeuge und unzulässige Übergänge prüfen. Speichertests mit einem regulär validierbaren Netz durchführen, da Testebenen die Spielstandprüfung umgehen.
 

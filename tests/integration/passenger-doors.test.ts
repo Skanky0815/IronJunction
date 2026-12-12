@@ -1,7 +1,10 @@
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
-import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
+import {
+  createGame,
+  parkShunterInShed,
+} from '../../src/simulation/fixed-timetable';
 import { DOOR_SECONDS } from '../../src/simulation/passenger-doors';
 import { platformDoorOpening } from '../../src/rendering/compartment-coach-platform';
 import { validateSave } from '../../src/persistence/save';
@@ -25,4 +28,30 @@ it('hält die Türen bis zur erteilten Ausfahrt offen und fährt erst nach dem S
   expect(platformDoorOpening(s, c.id)).toBe(0);
   runUntil(s, (s) => s.passenger!.phase === 'boarding', 60000);
   expect(c.doorHold).toBeUndefined();
+});
+
+it('bucht bei später Ausfahrt die Abfahrt und schließt die Türen vor dem Anfahren', () => {
+  const s = createGame();
+  delete s.expressGoods;
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  const c = s.consists.find((c) => c.id === s.passenger!.consistId)!;
+  runUntil(
+    s,
+    () =>
+      c.train?.number === 803 &&
+      s.passenger!.phase === 'departing' &&
+      !!c.journey &&
+      c.target === null,
+    90000,
+  );
+  const entry = s.timetable.entries.find((e) => e.number === 803)!;
+  expect(entry.departure).toBeNull();
+  expect(c.doorHold).toBeUndefined();
+  runUntil(s, () => c.target !== null);
+  expect(entry.departure).toBe(s.time);
+  expect(c.doorHold).toBeCloseTo(s.time + DOOR_SECONDS, 6);
+  const granted = s.time;
+  runUntil(s, () => c.speed > 0);
+  expect(s.time - granted).toBeGreaterThanOrEqual(DOOR_SECONDS - 1e-8);
+  expect(entry.departure).toBe(granted);
 });

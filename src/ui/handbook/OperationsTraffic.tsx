@@ -223,8 +223,8 @@ function PassengerTrainItem() {
       Führt die Fahrstraße auf ein Gleis ohne Bahnsteig, entfällt der Halt und
       das Kassenbuch bucht eine Strafe. Das hohe Zugführerabteil des Pw3 zeigt
       zur Lok. Beim Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur
-      Bahnsteigseite und bleiben offen, bis die Ausfahrt gestellt ist; dann
-      schließen sie, und der Zug fährt einige Sekunden später an.
+      Bahnsteigseite. Auch bei später Freigabe der Ausfahrt wartet der Zug vor
+      dem Anfahren 2,5 Sekunden, bis die Türen geschlossen sind.
     </li>
   );
 }

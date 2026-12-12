@@ -372,8 +372,10 @@ export function tickThrough(
   dt: number,
 ) {
   const t = s[service];
-  if (!t || !cooledDown(t, dt)) return;
+  if (!t) return;
   const run = { s, service, t };
+  if (t.phase === 'departing') closeDoors(run, consistOf(s, t));
+  if (!cooledDown(t, dt)) return;
   const c = consistOf(s, t);
   if (t.phase === 'scheduled') return startVisit(run, c);
   const front = locate(s.network, c.path, c.head);

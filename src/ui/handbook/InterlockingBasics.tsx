@@ -9,10 +9,7 @@ export function OverviewSection() {
     <Section title="Ablauf auf einen Blick" open>
       <ol>
         <li>Stellwerk öffnen (Fw, Fo oder Ai) und Weichen stellen.</li>
-        <li>
-          Mit dem gemeinsamen Schalter den Fahrweg sichern. Beide Signale
-          bleiben auf Halt.
-        </li>
+        <li>Fahrweg sichern. Beide Signale bleiben auf Halt.</li>
         <li>
           Zum Rangieren das Gleissperrsignal ziehen, für eine Zugfahrt danach
           das Hauptsignal. Bei <b>RANGIEREN</b> ist das Zielgleis belegt. Du
