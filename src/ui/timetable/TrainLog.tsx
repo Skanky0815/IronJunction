@@ -77,7 +77,7 @@ function waitingRows({ state, command }: Props): Row[] {
       : [
           {
             at: waiting.planned,
-            key: `w-${waiting.service}`,
+            key: `w-${waiting.service}-${waiting.consistId}`,
             node: (next: boolean) => (
               <WaitingRow
                 {...{ state, waiting, command, next }}
@@ -92,7 +92,7 @@ function waitingRows({ state, command }: Props): Row[] {
 function plannedRows(state: GameState): Row[] {
   return dayTrains(state).map((train) => ({
     at: train.plannedArrival,
-    key: `p-${train.service}-${train.due}`,
+    key: `p-${train.service}-${train.number}-${train.due}`,
     node: (next) => <PlannedRow train={train} now={state.time} next={next} />,
   }));
 }
