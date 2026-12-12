@@ -162,7 +162,7 @@ describe('Handbuch', () => {
         figure.getAttribute('data-position'),
       ),
     ).toEqual(['neutral', 'forward', 'backward']);
-    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(3);
+    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(2);
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
     const operations = screen.getByTestId('handbook-operations');

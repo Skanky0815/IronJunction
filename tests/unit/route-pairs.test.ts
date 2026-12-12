@@ -13,7 +13,9 @@ describe('opposing route knebels', () => {
           pair.forward.signalId === signal && pair.forward.edgeId === 'g1',
       );
     expect(trackTwo('A')?.backward?.signalId).toBe('Q2');
-    expect(trackTwo('SpW')?.backward?.signalId).toBe('Sp2w');
+    expect(trackTwo('A')?.backward?.partnerSignalId).toBe('Sp2w');
+    expect(trackTwo('SpW')).toBeDefined();
+    expect(trackTwo('SpW')?.backward).toBeUndefined();
   });
 
   it('groups the main and industry routes of each station track in Fo', () => {

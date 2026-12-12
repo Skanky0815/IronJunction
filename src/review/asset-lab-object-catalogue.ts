@@ -23,6 +23,19 @@ const TRACK_ROWS = [
   ['track3d-straight', '3D · Gerade 20 m'],
   ['track3d-curve', '3D · Bogen R 200 m'],
 ];
+const TURNOUT_IDS = [
+  'W01',
+  'W02',
+  'W03',
+  'W04',
+  'W05',
+  'W06',
+  'W08',
+  'W09',
+  'W12',
+  'W13',
+  'W18',
+];
 function rows(
   prefix: string,
   type: Kind,
@@ -55,19 +68,7 @@ export function objectCatalogue(): Record<string, Definition> {
     ...rows(
       'turnout',
       'turnout',
-      [
-        'W01',
-        'W02',
-        'W03',
-        'W04',
-        'W05',
-        'W06',
-        'W08',
-        'W09',
-        'W12',
-        'W13',
-        'W18',
-      ].map((id) => [id, `Weiche ${id}`]),
+      TURNOUT_IDS.map((id) => [id, `Weiche ${id}`]),
     ),
     ...rows('lantern', 'switch', [
       ['left', 'Weichenlaterne links'],

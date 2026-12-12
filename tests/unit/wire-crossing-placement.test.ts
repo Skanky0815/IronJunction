@@ -1,3 +1,4 @@
+import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 import { roadDucts, wireRoadCover } from '../../src/rendering/wire-road-ducts';
 import { wireBundleParts } from '../../src/rendering/wire-bundle-parts';
 import { roadCrossingSite } from '../../src/rendering/road-crossing-site';
@@ -153,4 +154,9 @@ describe('Drahtzugunterführungen', () => {
     expect(sites[0].y).toBe(sites[2].y);
     expect(sites[0].y - 8.8).toBeGreaterThanOrEqual(2.5);
   });
+});
+
+it('uses no Falkenried road ducts on the isolated test track', () => {
+  const covers = wireRoadCover(testgleisState().network);
+  expect(covers({ x: 1150, y: 350 })).toBe(false);
 });

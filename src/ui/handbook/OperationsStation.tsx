@@ -15,22 +15,28 @@ export function StationSection() {
           Den <b>Güterschuppen</b> erreichst du nur von Osten als Rangierfahrt
           über Weiche 3 an Gleis 5. Hs G sichert die Ausfahrt.
         </li>
-        <li>
-          In Fo sicherst du den Weg zum Betrieb direkt ab dem Gleissperrsignal
-          deines Bahnhofsgleises. Stehst du schon im Ausziehgleis, löse nach dem
-          Halt die bisherige Fahrstraße auf, stelle die Weichen und gib einen
-          neuen Rangierauftrag. Weiche 13 führt zum Sägewerk. Zum Schotterwerk
-          stellst du 13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok
-          vor der Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am
-          Sägewerk führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum
-          Schnittholz an Halle und Schuppen. Am Schotterwerk trennt W11 das 190
-          m lange Verladegleis vom südlichen Abstellgleis. Beladen wird nur
-          unter der Schütte.
-        </li>
+        <IndustryItem />
         <DepotItem />
         <LineItem />
       </ul>
     </Section>
+  );
+}
+
+function IndustryItem() {
+  return (
+    <li>
+      In Fo sicherst du den Weg zum Betrieb direkt ab dem Gleissperrsignal
+      deines Bahnhofsgleises. Stehst du schon im Ausziehgleis, löse nach dem
+      Halt die bisherige Fahrstraße auf, stelle die Weichen und gib einen neuen
+      Rangierauftrag. Weiche 13 führt zum Sägewerk. Zum Schotterwerk stellst du
+      13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok vor der
+      Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am Sägewerk
+      führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum Schnittholz
+      an Halle und Schuppen. Am Schotterwerk trennt W11 das 190 m lange
+      Verladegleis vom südlichen Abstellgleis. Beladen wird nur unter der
+      Schütte.
+    </li>
   );
 }
 
@@ -78,9 +84,9 @@ export function MapSection() {
         <li>
           Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts
           zeigt wieder die ganze Anlage. Die Leiste unten springt zu Bahnhof,
-          Stellwerken, Bw (Taste 4), Blockstellen und Betrieben, auch mit den Ziffern 1 bis 9;
-          Stellwerksziele öffnen zugleich die Hebelbank. Die Tasten belegst du
-          unter Optionen → Tastatur um.
+          Stellwerken, Bw (Taste 4), Blockstellen und Betrieben, auch mit den
+          Ziffern 1 bis 9; Stellwerksziele öffnen zugleich die Hebelbank. Die
+          Tasten belegst du unter Optionen → Tastatur um.
         </li>
         <CameraTurning />
         <li>

@@ -642,15 +642,15 @@ Sandbehälter und ihre Füllpunkte gehören zur Lok, bei G8.1 und P8 ausdrückli
 
 Beide Strecken folgen demselben Schema, gemessen entlang des Gleises von der letzten Weiche (West W01, Ost W18). Die Werte stehen zentral in `src/simulation/world-line-layout.ts`.
 
-| Element                                | Ist vor #193 West       | Ist vor #193 Ost       | Soll beide Seiten                  |
-| -------------------------------------- | ----------------------- | ---------------------- | ---------------------------------- |
+| Element                                | Ist vor #193 West       | Ist vor #193 Ost       | Soll beide Seiten                |
+| -------------------------------------- | ----------------------- | ---------------------- | -------------------------------- |
 | Rangierhalttafel Ra                    | 330 m, am Einfahrsignal | 90 m, am Einfahrsignal | West 300 m; Ost 100 m hinter W18 |
-| Einfahrsignal A bzw. N                 | 330 m                   | 90 m                   | 400 m                              |
-| Vorsignal Vbkw2 bzw. Vbk2 (ausfahrend) | 380 m                   | 580 m                  | 700 m                              |
-| Vorsignal Va bzw. Vn                   | 620 m, 10 m hinter Bkw1 | 340 m                  | 1 100 m                            |
-| Blockstelle Bkw bzw. Bk                | 630 m                   | 830 m                  | 1 400 m                            |
-| Vorsignal Vbkw1 bzw. Vbk1 (einfahrend) | 880 m                   | 1 080 m                | 2 100 m                            |
-| Streckenende                           | 1 500 m                 | 1 240 m                | 2 750 m                            |
+| Einfahrsignal A bzw. N                 | 330 m                   | 90 m                   | 400 m                            |
+| Vorsignal Vbkw2 bzw. Vbk2 (ausfahrend) | 380 m                   | 580 m                  | 700 m                            |
+| Vorsignal Va bzw. Vn                   | 620 m, 10 m hinter Bkw1 | 340 m                  | 1 100 m                          |
+| Blockstelle Bkw bzw. Bk                | 630 m                   | 830 m                  | 1 400 m                          |
+| Vorsignal Vbkw1 bzw. Vbk1 (einfahrend) | 880 m                   | 1 080 m                | 2 100 m                          |
+| Streckenende                           | 1 500 m                 | 1 240 m                | 2 750 m                          |
 
 Fahrtrichtung zum Bahnhof: Vbkw1/Vbk1 → Bkw1/Bk1 (700 m) → Va/Vn (300 m) → A/N (700 m) → Ra (100 m) → letzte Weiche (300 m). Aus dem Bahnhof: Ausfahrsignal → Ra → Vbkw2/Vbk2 → Bkw2/Bk2 (700 m dahinter).
 

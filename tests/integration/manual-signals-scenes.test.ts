@@ -83,7 +83,9 @@ function checkSignal(network: Network, signal: Signal) {
   expect(sites).toHaveLength(1);
   expect(signalControlsMovement(network, signal, 'train')).toBe(
     signal.kind === 'semaphore' ||
-      (signal.kind === 'ground' && !signal.trainControlledBy),
+      (signal.kind === 'ground' &&
+        !signal.trainControlledBy &&
+        !signal.shuntOnly),
   );
   expect(signalControlsMovement(network, signal, 'shunt')).toBe(
     signal.kind === 'ground',

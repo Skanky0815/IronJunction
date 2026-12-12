@@ -9,7 +9,7 @@ function ids(boxId: string) {
 
 it('zeigt im Stellwerk Fo die gesamte östliche Zufahrt', () => {
   const fo = ids('Fo');
-  expect(fo).toContain('block-de-55');
+  expect(fo).not.toContain('block-de-55');
   expect(fo).toContain('block-de-5');
   expect(fo).toEqual(
     expect.arrayContaining([
@@ -26,7 +26,7 @@ it('zeigt im Stellwerk Fo die gesamte östliche Zufahrt', () => {
 
 it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Weiche zu', () => {
   expect(ids('Fo')).toEqual(
-    expect.arrayContaining(['block-de-5', 'block-de-55']),
+    expect.arrayContaining(['block-de-5', 'block-ef-35']),
   );
   expect(ids('Fw')).not.toContain('block-west-5');
   expect(ids('Fw')).toEqual(
@@ -40,7 +40,7 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
 });
 
 it('sortiert die Freimeldung jedes Stellwerks von West nach Ost', () => {
-  expect(ids('Fo').indexOf('block-de-55')).toBeLessThan(
+  expect(ids('Fo').indexOf('block-de-5')).toBeLessThan(
     ids('Fo').indexOf('block-W13'),
   );
   expect(ids('Fo').indexOf('block-W13')).toBeLessThan(
