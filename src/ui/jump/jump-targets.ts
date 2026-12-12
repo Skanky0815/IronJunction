@@ -10,13 +10,12 @@ export const JUMP_TARGETS: JumpTarget[] = [
   { id: 'station', label: 'Bahnhof', key: '1' },
   { id: 'Fw', label: 'Stellwerk Fw', key: '2' },
   { id: 'Fo', label: 'Stellwerk Fo', key: '3' },
-  { id: 'Ai', label: 'Stellwerk Ai', key: '4' },
+  { id: 'bw', label: 'Bw', key: '4' },
   { id: 'Bkw', label: 'Blockstelle Bkw', key: '5' },
   { id: 'Bk', label: 'Blockstelle Bk', key: '6' },
   { id: 'saw', label: 'Sägewerk', key: '7' },
   { id: 'mine', label: 'Schotterwerk', key: '8' },
   { id: 'goodsShed', label: 'Güterschuppen', key: '9' },
-  { id: 'bw', label: 'Bw' },
 ];
 
 const STATION_SCALE = 2.5;

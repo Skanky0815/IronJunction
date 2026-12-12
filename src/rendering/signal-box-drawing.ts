@@ -17,7 +17,7 @@ export function createSignalBox(
   variant: SignalBoxVariant,
   materials: MaterialPalette,
   angle = 0,
-  name = variant === 'compact' ? 'Ai' : 'Fw',
+  name = variant === 'compact' ? 'Bw' : 'Fw',
   ground = true,
 ) {
   const object = new Container(),

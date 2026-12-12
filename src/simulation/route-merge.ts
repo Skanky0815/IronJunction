@@ -12,7 +12,6 @@ function endsWith(path: Leg[], tail: Leg[]) {
 }
 
 function mergeJoint(options: RouteOption[], o: RouteOption, mainId: string) {
-  if (o.shuntOnly) return false;
   const main = options.find(
     (m) =>
       m.signalId === mainId &&

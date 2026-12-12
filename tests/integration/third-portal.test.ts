@@ -31,7 +31,7 @@ function withNorthPortal() {
   network.lines.push({
     id: 'north',
     name: 'Strecke Nordbahn',
-    interlockingId: 'Ai',
+    interlockingId: 'Fo',
     homeSignal: 'SpM',
     edges: ['mineLead', 'mine'],
   });

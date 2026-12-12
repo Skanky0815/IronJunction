@@ -5,15 +5,14 @@ const BOXES: [string, string, string, string][] = [
     'Fw',
     'Falkenried West',
     'W01, W02, W08, W12, W15–W17',
-    'A (mit Va), SpW, Q, Q1/Sp1w, Q2, Sp2w–Sp5w, SpD',
+    'A (mit Va), Hs W, Q, Q1/Hs 1, Q2, Hs 2–5, Hs D',
   ],
   [
     'Fo',
     'Falkenried Ost',
-    'W03, W04, W09, W13, W18',
-    'F/SpO, P, P1/Sp1o, P2, Sp2o–Sp5o, SpG',
+    '3–6, 9, 13, 18',
+    'F/Hs O, P, P1/Hs 1, P2, Hs 2–5, Hs G, N (mit Vn), Hs I, Hs S, Hs M',
   ],
-  ['Ai', 'Anschlüsse Industrie', 'W05, W06', 'N (mit Vn), SpI, SpS, SpM'],
 ];
 
 function BoxTable() {
@@ -43,14 +42,14 @@ function BoxTable() {
 
 export function StationsSection() {
   return (
-    <Section title="Die drei Stellwerke">
+    <Section title="Die Stellwerke Fw und Fo">
       <BoxTable />
       <p>
-        Fw und Ai führen zusätzlich den Streckenblock nach Westhafen bzw.
+        Fw und Fo führen zusätzlich den Streckenblock nach Westhafen bzw.
         Lindenau. Auf den Strecken liegen die Blockstellen Bkw (Westhafen) und
         Bk (Lindenau); sie arbeiten selbsttätig, lassen sich aber auch von Hand
-        bedienen. Die örtlichen Handweichen W10/W14 im Bw und W11 am
-        Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
+        bedienen. Die örtlichen Handweichen W10/W14 im Bw, W19 am Sägewerk und
+        W11 am Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
         Automatikbetrieb direkt am Gleis gestellt; Belegung und Reservierungen
         sperren das Umstellen.
       </p>
@@ -85,7 +84,10 @@ export function ExampleSection() {
       <p>
         Für eine Rangierfahrt genügt nach dem Sperren das Gleissperrsignal; das
         Hauptsignal bleibt auf Halt. Von Osten sind zwei Stellwerke beteiligt:
-        Ai gibt N bis vor F frei, Fo stellt die Weichen und zieht SpO und F.
+        In Fo gibst du mit N die Fahrt bis vor F frei. Für die Weiterfahrt
+        stellst du die Weichen und ziehst erst Hs O, dann F. Richtung Lindenau
+        sicherst du die Ausfahrt bis Hs I und anschließend den Weg von Hs I bis
+        Bk2.
       </p>
     </Section>
   );

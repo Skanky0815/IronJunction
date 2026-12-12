@@ -150,9 +150,9 @@ Vn verwendet für die Darstellung um 1920 eine zweibegriffige, klappbare gelbe S
 
 Zeitgenössische Quelle: P. Wücke, Organ für die Fortschritte des Eisenbahnwesens, Heft 4, 15. Februar 1920, Beschreibung bestehender Vorsignale und davon zu unterscheidende Änderungsvorschläge: https://ekeving.se/ext/Organ/1920/04.pdf.
 
-Die gestaffelte östliche Einfahrt nutzt das vorhandene zweiflügelige F vor W04 als innere Einfahrt, während N einflügelig Hp 0 / Hp 1 zeigt. Ai und Fo erteilen getrennte Fahrwegfreigaben. Historische Bahnhofsabstände, Blockabhängigkeiten und Vorsignalisierung von F sind damit noch nicht vollständig rekonstruiert.
+Die gestaffelte östliche Einfahrt nutzt das vorhandene zweiflügelige F vor W09 als innere Einfahrt, während N einflügelig Hp 0 / Hp 1 zeigt. Fo gibt die beiden Abschnitte getrennt frei. Historische Bahnhofsabstände, Blockabhängigkeiten und Vorsignalisierung von F sind damit noch nicht vollständig rekonstruiert.
 
-SpI verwendet dieselbe stilisierte preußische Gleissperrsignal-Darstellung wie die übrigen Rangiersignale. Es steht vor dem spielinternen Freihaltebereich von W05 und schützt in Richtung Industrie die tatsächlich reservierte Fahrt. Die getrennte Bedienung durch Ai bildet keine vollständige historische Zustimmungs- oder Blockanlage nach.
+SpI verwendet dieselbe stilisierte preußische Gleissperrsignal-Darstellung wie die übrigen Rangiersignale. Es steht vor dem spielinternen Freihaltebereich von W13 und schützt in Richtung Industrie die tatsächlich reservierte Fahrt. Die abschnittsweise Bedienung durch Fo bildet keine vollständige historische Zustimmungs- oder Blockanlage nach.
 
 ### Grafikmaßstab und Laternen (0.15)
 
@@ -360,7 +360,7 @@ Die beiden vom Nutzer verlinkten Fotos auf eisenbahn-sh.de bestimmen die Bauform
 
 ## Bahnhofstellwerke – Baukastenentwurf
 
-Die [amtliche Denkmalwertbeschreibung zum 1912 errichteten Stellwerk Hemer](https://geoportal.iserlohn.de/geoportal_zus_data/DenkmalHemer_Daten/all_pdf/21.pdf) belegt die zeitgenössische Verbindung von hohem Ziegelunterbau, Fachwerk im Bediengeschoss und überstehender Ziegeldeckung. Die modularen Bahnhofstellwerke übernehmen diese allgemeine Funktionsgliederung und die Materialwirkung der bisherigen Stellwerksgrafik; Hemer wird nicht maßgleich rekonstruiert. Die zwei Größen, Walmdachform, Außentreppe und weitere Details sind eigene Spielannahmen. Quellen, Maße, Bauteile und Abnahmegrenzen stehen in [Bahnhofstellwerke](art/STELLWERK_BAUKASTEN.md). Die vier Bahnhofstellwerke in Spielwelt und Lab verwenden dieselben Definitionen: Fw/Fo die große, Ai/Bw die kompakte Form.
+Die [amtliche Denkmalwertbeschreibung zum 1912 errichteten Stellwerk Hemer](https://geoportal.iserlohn.de/geoportal_zus_data/DenkmalHemer_Daten/all_pdf/21.pdf) belegt die zeitgenössische Verbindung von hohem Ziegelunterbau, Fachwerk im Bediengeschoss und überstehender Ziegeldeckung. Die modularen Bahnhofstellwerke übernehmen diese allgemeine Funktionsgliederung und die Materialwirkung der bisherigen Stellwerksgrafik; Hemer wird nicht maßgleich rekonstruiert. Die zwei Größen, Walmdachform, Außentreppe und weitere Details sind eigene Spielannahmen. Quellen, Maße, Bauteile und Abnahmegrenzen stehen in [Bahnhofstellwerke](art/STELLWERK_BAUKASTEN.md). Die drei Bahnhofstellwerke in Spielwelt und Lab verwenden dieselben Definitionen: Fw/Fo die große, Bw die kompakte Form.
 
 ## Backstein-Empfangsgebäude
 
@@ -640,11 +640,11 @@ Sandbehälter und ihre Füllpunkte gehören zur Lok, bei G8.1 und P8 ausdrückli
 
 ## Signalabstände auf den Strecken (#193)
 
-Beide Strecken folgen demselben Schema, gemessen entlang des Gleises von der letzten Weiche (West W01, Ost W06). Die Werte stehen zentral in `src/simulation/world-line-layout.ts`.
+Beide Strecken folgen demselben Schema, gemessen entlang des Gleises von der letzten Weiche (West W01, Ost W18). Die Werte stehen zentral in `src/simulation/world-line-layout.ts`.
 
 | Element                                | Ist vor #193 West       | Ist vor #193 Ost       | Soll beide Seiten                  |
 | -------------------------------------- | ----------------------- | ---------------------- | ---------------------------------- |
-| Rangierhalttafel Ra                    | 330 m, am Einfahrsignal | 90 m, am Einfahrsignal | West 300 m; Ost vor W05 hinter SpI |
+| Rangierhalttafel Ra                    | 330 m, am Einfahrsignal | 90 m, am Einfahrsignal | West 300 m; Ost vor W13 hinter SpI |
 | Einfahrsignal A bzw. N                 | 330 m                   | 90 m                   | 400 m                              |
 | Vorsignal Vbkw2 bzw. Vbk2 (ausfahrend) | 380 m                   | 580 m                  | 700 m                              |
 | Vorsignal Va bzw. Vn                   | 620 m, 10 m hinter Bkw1 | 340 m                  | 1 100 m                            |
@@ -655,8 +655,8 @@ Beide Strecken folgen demselben Schema, gemessen entlang des Gleises von der let
 Fahrtrichtung zum Bahnhof: Vbkw1/Vbk1 → Bkw1/Bk1 (700 m) → Va/Vn (300 m) → A/N (700 m) → Ra (100 m) → letzte Weiche (300 m). Aus dem Bahnhof: Ausfahrsignal → Ra → Vbkw2/Vbk2 → Bkw2/Bk2 (700 m dahinter).
 
 - **Vorsignalabstand 700 m.** Das Vorsignal steht im Bremswegabstand vor dem Hauptsignal ([ESO 1959](https://www.gesetze-im-internet.de/eso_1959/BJNR210220959.html), [EBO § 14](https://www.gesetze-im-internet.de/ebo/__14.html)). Ein Wert aus der preußischen Signalordnung 1907 wurde nicht gefunden; 700 m sind deshalb eine **Annahme** in der Größenordnung des späteren Regelbremswegs. Mit der Betriebsbremsung des Spiels (0,65 m/s²) und 10 m Halteabstand deckt das Fahrten bis etwa 105 km/h, also alle Züge bis zur Streckengrenze von 100 km/h. Leerfahrten von S-Loks mit 110–120 km/h bräuchten 730–865 m; die Fahrlogik des Spiels bremst ohnehin auf jedes Haltsignal und nicht erst ab dem Vorsignal, der Abstand ist also Ankündigung und Vorbildnähe, keine Sicherung der Simulation. Warnabstand (Vorsignal → Hauptsignal) und Blocklänge (Blocksignal → Einfahrsignal, 1 000 m) sind getrennte Größen.
-- **Rangierhalttafel hinter dem Einfahrsignal.** Ra 10 markiert den Gefahrpunkt hinter dem Einfahrsignal; der Raum dazwischen bleibt frei, damit ein Zug, der das Halt zeigende Einfahrsignal überfährt, nicht in Rangierfahrten gerät ([OpenRailwayMap, Ra-Signale](https://wiki.OpenStreetMap.org/wiki/OpenRailwayMap/Tagging_in_Germany/Ra_and_Sh_Signals), [Deine Bahn 11/2020](https://www.system-bahn.net/wp-content/uploads/sites/2/2021/09/deine-bahn_2020-11-050-SB.pdf)). Der Schutzabstand von 100 m ist eine **Spielannahme**, ebenso die 300 m bis zur letzten Weiche im Westen: Sie reichen, damit der längste Gastzug (200 m) hinter SpW freifahren kann, ohne die Tafel zu überfahren. Im Osten steht Ra-O bewusst schon auf der östlichen Zufahrt vor W05, hinter SpI (**Spielentscheidung**): Rangierfahrten über SpI in Sägewerk und Schotterwerk bleiben frei (`branches`), wer nach Osten Richtung Strecke ausziehen will, braucht die FDL-Freigabe oder zieht über West aus. Die automatische Übergabe holt sich diese Freigabe mit demselben Befehl wie der Spieler.
-- **Vorher:** Ra stand jeweils genau am Einfahrsignal, im Osten nur 90 m hinter W06; Va stand 10 m hinter Bkw1; alle Vorsignale lagen pauschal 250 m vor ihrem Hauptsignal. Für die längeren Abstände sind beide Strecken um rund 1,25 km (West) bzw. 1,5 km (Ost) verlängert.
+- **Rangierhalttafel hinter dem Einfahrsignal.** Ra 10 markiert den Gefahrpunkt hinter dem Einfahrsignal; der Raum dazwischen bleibt frei, damit ein Zug, der das Halt zeigende Einfahrsignal überfährt, nicht in Rangierfahrten gerät ([OpenRailwayMap, Ra-Signale](https://wiki.OpenStreetMap.org/wiki/OpenRailwayMap/Tagging_in_Germany/Ra_and_Sh_Signals), [Deine Bahn 11/2020](https://www.system-bahn.net/wp-content/uploads/sites/2/2021/09/deine-bahn_2020-11-050-SB.pdf)). Der Schutzabstand von 100 m ist eine **Spielannahme**, ebenso die 300 m bis zur letzten Weiche im Westen: Sie reichen, damit der längste Gastzug (200 m) hinter SpW freifahren kann, ohne die Tafel zu überfahren. Im Osten steht Ra-O bewusst schon auf der östlichen Zufahrt vor W13, hinter SpI (**Spielentscheidung**): Rangierfahrten über SpI in Sägewerk und Schotterwerk bleiben frei (`branches`), wer nach Osten Richtung Strecke ausziehen will, braucht die FDL-Freigabe oder zieht über West aus. Die automatische Übergabe holt sich diese Freigabe mit demselben Befehl wie der Spieler.
+- **Vorher:** Ra stand jeweils genau am Einfahrsignal, im Osten nur 90 m hinter W18; Va stand 10 m hinter Bkw1; alle Vorsignale lagen pauschal 250 m vor ihrem Hauptsignal. Für die längeren Abstände sind beide Strecken um rund 1,25 km (West) bzw. 1,5 km (Ost) verlängert.
 - **Bauform der Gleissperrsignale.** Gleissperrsignale, die unmittelbar vor einem Hauptsignal stehen (`trainControlledBy`) oder zu einer Gruppenausfahrt gehören (Gleise in `groupEdges`), stehen am Mast; alle übrigen sind Zwergsignale am Boden. Die Bauform wird beim Aufbau des Netzes abgeleitet (`withGroundForms`).
 
 ## Stadthäuser als Baukastenentwurf

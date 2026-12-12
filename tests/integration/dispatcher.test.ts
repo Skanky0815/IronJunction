@@ -63,7 +63,7 @@ describe('Disposition getrennt von Zugauftrag und Sicherung', () => {
       (s) => grantOffers(s) || (d.speed === 0 && d.status.includes('Signal N')),
       60000,
     );
-    applyCommand(s, { type: 'switch', switchId: 'W13' });
+    applyCommand(s, { type: 'switch', switchId: 'W05' });
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });

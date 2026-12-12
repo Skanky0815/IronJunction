@@ -13,8 +13,8 @@ describe('Bahnhof', () => {
     expect(Object.keys(network.edges).toSorted()).toEqual(
       STATION_TRACKS.toSorted(),
     );
-    expect(network.switches.map((sw) => sw.id)).toEqual(['W12', 'W13']);
-    expect(network.turnouts.map((t) => t.switchId)).toEqual(['W12', 'W13']);
+    expect(network.switches.map((sw) => sw.id)).toEqual(['W12', 'W05']);
+    expect(network.turnouts.map((t) => t.switchId)).toEqual(['W12', 'W05']);
     const boxes = network.interlockings.map((box) => box.id);
     for (const signal of network.signals) {
       expect(STATION_TRACKS).toContain(signal.position.edgeId);

@@ -1,10 +1,11 @@
 import { signalName } from '../shared/signal-labels';
 import type { Command, Consist, GameState } from '../shared/types';
 import type { CommandContext, CommandOf } from './engine-command-types';
-import { driveTo } from './engine-drive-commands';
+import { stopped } from './engine-guards';
+import { driveTo, locomotiveFor } from './engine-drive-commands';
 import { applyCommand } from './engine';
 import { pullOutZones } from './pull-out-zones';
-import { clearBeyondSignal } from './station-stops';
+import { pullOutTarget } from './pull-out-goals';
 import { consistLength } from './track';
 import { permitted } from './stop-markers';
 import { driverCall, radio, voiced } from './radio';
@@ -14,24 +15,27 @@ export function startPullOut(
   command: CommandOf<'pullOut'>,
   context: CommandContext,
 ) {
-  const c = s.consists.find((c) => c.id === command.consistId);
-  if (!c) throw Error('Lokomotive auswählen.');
+  const c = locomotiveFor(s, command.consistId, context.automatic);
   const zone = pullOutZones(s.network).find(
     (z) => z.signalId === command.signalId,
   );
   if (!zone) throw Error('An diesem Signal gibt es kein Ausziehgleis.');
   if (c.movementMode !== 'shunt')
     throw Error('Ausziehen nur als Rangierfahrt.');
-  const stop = clearBeyondSignal(s.network, zone.signalId, consistLength(s, c));
+  const stop = pullOutTarget(s.network, zone.signalId, consistLength(s, c));
   const goal = { edgeId: stop.edgeId, distance: stop.distance };
-  driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
-  if (stop.beyondLimit && !permitted(s, c.id, zone.markerId))
+  if (stop.beyondLimit && !permitted(s, c.id, zone.markerId)) {
+    stopped(s, c);
+    if (!settled(c)) throw Error('Laufenden Fahrauftrag zuerst beenden.');
     c.pullOut = {
       signalId: zone.signalId,
       markerId: zone.markerId,
       ...goal,
       requested: false,
     };
+    return;
+  }
+  driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
 }
 
 function settled(c: Consist) {
@@ -43,7 +47,7 @@ function request(s: GameState, c: Consist) {
   const marker = s.network.stopMarkers.find((m) => m.id === pull.markerId);
   const name = marker?.name ?? pull.markerId;
   pull.requested = true;
-  c.status = `Wartet an ${name} auf Freigabe`;
+  c.status = `Wartet auf Freigabe über ${name}`;
   radio(
     s,
     voiced(driverCall(s, c), 'pull-out-permit', {

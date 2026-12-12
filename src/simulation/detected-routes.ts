@@ -1,3 +1,5 @@
+import { INDUSTRY_LEADS, routeEndDistance } from './industry-stop';
+export { routeEndDistance } from './industry-stop';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import {
   interlockingConfiguration,
@@ -62,10 +64,7 @@ const ROUTE_END_TRACKS = [
   'shed',
   'shedTwo',
   'coal',
-  'saw',
-  'sawLogs',
-  'mine',
-  'mineSiding',
+  ...INDUSTRY_LEADS,
   'goodsShed',
 ];
 
@@ -145,7 +144,11 @@ function crossesStartLimit(
   signal: Signal,
   path: Leg[],
 ) {
-  if (signal.kind !== 'ground') return false;
+  if (
+    signal.kind !== 'ground' ||
+    signalControlsMovement(network, signal, 'train')
+  )
+    return false;
   const { edgeId, direction, distance } = signal.position;
   const limit = stopBoard(network, edgeId, direction, ['shuntLimit']);
   return (
@@ -186,37 +189,26 @@ function sortRoutes(network: GameState['network'], options: RouteOption[]) {
   );
 }
 
-export function routeEndDistance(network: GameState['network'], leg: Leg) {
-  const marker = stopBoard(network, leg.edgeId, leg.direction);
-  if (marker) return marker.position.distance;
-  const edge = network.edges[leg.edgeId],
-    length = edge.geometry.length;
-  const node = leg.direction === 1 ? edge.to : edge.from;
-  const hand = network.switches.find((sw) => sw.nodeId === node && sw.hand);
-  if (hand) {
-    const clearance = network.turnouts.find((t) => t.switchId === hand.id)!
-      .clearance[leg.edgeId];
-    return leg.direction === 1
-      ? length - clearance - SIGNAL_STOP_DISTANCE
-      : clearance + SIGNAL_STOP_DISTANCE;
-  }
-  return leg.direction === 1 ? length - 10 : 10;
-}
-
 function boundarySignal(
   network: GameState['network'],
   source: Signal,
   leg: Leg,
   mode: MovementMode,
 ) {
+  const controlsTrains = signalControlsMovement(network, source, 'train');
   return network.signals
     .filter(
       (sig) =>
         sig.id !== source.id &&
-        sig.interlockingId !== source.interlockingId &&
+        (sig.interlockingId !== source.interlockingId ||
+          ['F', 'SpO', 'SpI'].includes(sig.id)) &&
         sig.position.edgeId === leg.edgeId &&
         sig.position.direction === leg.direction &&
-        signalControlsMovement(network, sig, mode),
+        signalControlsMovement(
+          network,
+          sig,
+          sig.blockPost && controlsTrains ? 'train' : mode,
+        ),
     )
     .sort(
       (a, b) => leg.direction * (a.position.distance - b.position.distance),

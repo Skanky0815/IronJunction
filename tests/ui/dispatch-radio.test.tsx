@@ -53,9 +53,7 @@ it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung'
     neighbourId: 'lindenau',
   });
   fireEvent.click(screen.getByRole('button', { name: '2Stellwerk Fw' }));
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Ai Anschlüsse Industrie' }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Fo Falkenried Ost' }));
   const field = screen.getByTestId('line-dispatch-east');
   game.run(2);
   expect(field.textContent).toContain('Lz 20003 · angemeldet');

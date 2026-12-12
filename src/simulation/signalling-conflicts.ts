@@ -1,5 +1,6 @@
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
+import { trainRouteObstruction } from './blocks';
 import { blockSignalReason } from './block-signals';
 import type {
   GameState,
@@ -164,6 +165,16 @@ function crossingConflict(
   return null;
 }
 
+function outboundBlockConflict(s: GameState, r: RouteReservation) {
+  if (r.consistId !== 'V-SpI') return null;
+  const sections = r.sections.filter((part) =>
+    s.network.lines.some((line) => line.edges.includes(part.edgeId)),
+  );
+  if (!sections.length) return null;
+  const block = trainRouteObstruction(s, { consistId: r.consistId, sections });
+  return block ? block.name + ' ist belegt.' : null;
+}
+
 export function reservationConflict(
   s: GameState,
   r: RouteReservation,
@@ -171,6 +182,7 @@ export function reservationConflict(
 ): string | null {
   return (
     sectionConflict(s, r, resourcesOnly) ??
+    (resourcesOnly ? null : outboundBlockConflict(s, r)) ??
     switchConflict(s, r, resourcesOnly) ??
     signalConflict(s, r) ??
     crossingConflict(s, r, resourcesOnly) ??

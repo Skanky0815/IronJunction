@@ -72,7 +72,7 @@ Die Haube des langen ansteigenden Förderbands besitzt keine quer laufenden äu�
 
 ## Platzierung im Spiel
 
-Der Anschluss führt über `mineLead` zur örtlichen Handweiche W11 bei (1620; 540). Das gerade Verladegleis `mine` reicht 190 m bis (1810; 540), das Abstellgleis `mineSiding` schwenkt über 110 m auf 10 m Abstand nach Süden aus und endet bei (1810; 550). Beide enden mit Prellbock und Haltscheibe. W11 gehört zu keinem Stellwerk, wird nicht automatisch umgestellt und nutzt dieselben Belegungs- und Reservierungssperren wie die Bw-Handweiche. SpM bleibt vor W06 auf dem Anschluss-Zufahrtsgleis.
+Der Anschluss führt über `mineLead` zur örtlichen Handweiche W11 bei (1620; 540). Das gerade Verladegleis `mine` reicht 190 m bis (1810; 540), das Abstellgleis `mineSiding` schwenkt über 110 m auf 10 m Abstand nach Süden aus und endet bei (1810; 550). Beide enden mit Prellbock und Haltscheibe. W11 gehört zu keinem Stellwerk, wird nicht automatisch umgestellt und nutzt dieselben Belegungs- und Reservierungssperren wie die Bw-Handweiche. SpM bleibt vor W18 auf dem Anschluss-Zufahrtsgleis.
 
 Der mittlere Bunker steht 90 m hinter W11 und 100 m vor dem Gleisende; die Haltscheibe verkürzt den nutzbaren Vorlauf um 10 m. Hintere Stützen und Hof liegen unterhalb der Fahrzeugdarstellung, Bunker und vordere Stützen darüber. Spiel und Lab verwenden dieselben Bauteile. Im Spiel steuert der bestätigte Einzelverladeauftrag Schieber, Materialfluss und wagenweises Nachrücken. Schotter-Ladearbeiten erfolgen ausschließlich unter dem mittleren Auslauf; das Abstellgleis hat keine eigene Ladezone. Wegen der geänderten Netztopologie beginnt das Spiel mit Format 43 neu; ältere Spielstände werden wie vorgesehen abgewiesen.
 

@@ -290,7 +290,7 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(c.journey?.edgeId).toBe('mine');
     until(s, () => !c.journey);
     expect(c.status).toBe('Ziel erreicht');
-    expect(switchState(s, 'W06')).toBe('mineLead');
+    expect(switchState(s, 'W18')).toBe('mineLead');
     expect(locate(s.network, c.path, c.head).edgeId).toBe('mine');
     expect(s.reservations).toEqual([]);
     applyCommand(s, { type: 'cargo', consistId: c.id });
@@ -353,10 +353,10 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     until(s, () => !!s.freight?.waitReason.includes('Bahnhof'));
     expect(s.freight!.phase).toBe('atSignal');
     const train = s.consists.find((c) => c.id === 'uebergabe')!;
-    expect(switchState(s, 'W04')).toBe('g1e');
-    applyCommand(s, { type: 'switch', switchId: 'W04' });
+    expect(switchState(s, 'W09')).toBe('g1e');
     applyCommand(s, { type: 'switch', switchId: 'W09' });
-    expect([switchState(s, 'W04'), switchState(s, 'W09')]).toEqual([
+    applyCommand(s, { type: 'switch', switchId: 'W04' });
+    expect([switchState(s, 'W09'), switchState(s, 'W04')]).toEqual([
       'cd2',
       'g4o',
     ]);

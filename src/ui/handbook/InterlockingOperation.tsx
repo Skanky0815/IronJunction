@@ -27,7 +27,7 @@ function LineBlockText() {
   return (
     <>
       <p>
-        Der Blockapparat in Fw und Ai zeigt Anfangsfeld (Ausfahrt), Endfeld
+        Der Blockapparat in Fw und Fo zeigt Anfangsfeld (Ausfahrt), Endfeld
         (Einfahrt) und Erlaubnisfeld. Die ersten beiden zeigen Weiß für frei,
         Rot für vorgemerkt oder belegt. Im Erlaubnisfeld bedeutet Weiß:
         Ausfahrterlaubnis hier; Rot: beim Nachbarn. Die seitliche Kurbel fragt

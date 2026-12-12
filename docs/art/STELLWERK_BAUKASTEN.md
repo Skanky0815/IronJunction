@@ -1,6 +1,6 @@
 # Bahnhofstellwerke – lokaler Abnahmeentwurf
 
-Die abgenommenen Bahnhofstellwerke sind im gemeinsamen Lab unter `/asset-lab.html?setup=signal-box` und in der lokalen Spielwelt eingebaut. Fw und Fo verwenden die große Form, Ai und Bw die kompakte. Die bereits eingebauten kleinen Blockstellenhäuser bleiben erhalten.
+Die abgenommenen Bahnhofstellwerke sind im gemeinsamen Lab unter `/asset-lab.html?setup=signal-box` und in der lokalen Spielwelt eingebaut. Fw und Fo verwenden die große Form, Bw die kompakte. Die bereits eingebauten kleinen Blockstellenhäuser bleiben erhalten.
 
 ## Gestaltung und Vorbilder
 
@@ -27,7 +27,7 @@ Beide Entwurfsgrößen sind freie historisch orientierte Interpretationen, keine
 | Dachaußenmaß                | 9,50 × 5,60 m | 7,50 × 5,60 m |
 | Fensterfelder je Längsseite |             4 |             3 |
 
-Fw/Fo verwenden die große Form, Ai/Bw die kompakte. Alle vier Häuser stehen längs zum Gleis. Gegenüber den Stellwerksbezugspunkten rücken Fw/Fo um 1,20 m, Ai um 2,40 m und Bw um 4 m nach Norden zum Gleis. Gebäudeauslass, Nameplate, Auswahl und Klickgrenze verwenden dieselbe grafische Platzierung. Die Netzwerk- und Simulationsdaten ändern sich dadurch nicht. Die Außentreppe liegt außerhalb dieser Gebäudeflächen und benötigt zusätzlichen freien Raum. Ihr rund 1 m breiter Lauf besitzt 18 Auftritte, ein 1,20 × 1,20 m Podest, zwei Holzwangen, Stützen, Handläufe und Zwischenpfosten. Das Podest endet auf Höhe der oberen Tür. Die Anordnung hält Gleise, Signale, Drahtzugführung und Zugänge frei; die Platzierung wird in der lokalen Spielwelt sichtbar geprüft.
+Fw/Fo verwenden die große Form, Bw die kompakte. Alle drei Häuser stehen längs zum Gleis. Gegenüber den Stellwerksbezugspunkten rücken Fw/Fo um 1,20 m und Bw um 4 m nach Norden zum Gleis. Gebäudeauslass, Nameplate, Auswahl und Klickgrenze verwenden dieselbe grafische Platzierung. Die Netzwerk- und Simulationsdaten ändern sich dadurch nicht. Die Außentreppe liegt außerhalb dieser Gebäudeflächen und benötigt zusätzlichen freien Raum. Ihr rund 1 m breiter Lauf besitzt 18 Auftritte, ein 1,20 × 1,20 m Podest, zwei Holzwangen, Stützen, Handläufe und Zwischenpfosten. Das Podest endet auf Höhe der oberen Tür. Die Anordnung hält Gleise, Signale, Drahtzugführung und Zugänge frei; die Platzierung wird in der lokalen Spielwelt sichtbar geprüft.
 
 ## Gemeinsame Definitionen und Anker
 
@@ -63,4 +63,4 @@ Die Spielwelt verwendet je Gebäude eine statische Ansicht aus der gemeinsamen r
 
 Auswahlfläche und Auswahlrahmen folgen den projizierten Bauteilgrenzen einschließlich Außentreppe. Kamera-Sprung und Namensbeschriftung nutzen dieselbe Aufstellung. Der sichtbare Drahtzugbeginn liegt am Baukastenanker `wireOutlet`. Der Klick auf das Gebäude öffnet weiterhin das zugehörige Stellwerk; Zuständigkeiten, Hebel, Reservierungen und Betriebsregeln bleiben unverändert. Die Blockstellen und Bahnhofstellwerke teilen sich dafür dieselbe Darstellungsschnittstelle.
 
-Lokal wurden Fw, Fo, Ai und Bw in der Spielwelt bis zur Detailansicht visuell geprüft: Größen, Treppen, Auswahlrahmen und Abstand zu Gleisen und Signalen. Bei Bw wurde zusätzlich das Öffnen des zugehörigen Stellwerks durch Gebäudeklick geprüft. Die Browserkonsole zeigte dabei keine Fehler. Automatisierte Prüfungen und Veröffentlichung stehen noch aus.
+Lokal wurden Fw, Fo, Bw in der Spielwelt bis zur Detailansicht visuell geprüft: Größen, Treppen, Auswahlrahmen und Abstand zu Gleisen und Signalen. Bei Bw wurde zusätzlich das Öffnen des zugehörigen Stellwerks durch Gebäudeklick geprüft. Die Browserkonsole zeigte dabei keine Fehler. Automatisierte Prüfungen und Veröffentlichung stehen noch aus.

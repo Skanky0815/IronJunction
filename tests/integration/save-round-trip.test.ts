@@ -8,11 +8,11 @@ import { validateSave } from '../../src/persistence/save';
 const reload = (s: GameState) => validateSave(JSON.parse(JSON.stringify(s)));
 
 function clearSpI(s: GameState) {
-  applyCommand(s, { type: 'switch', switchId: 'W05' });
+  applyCommand(s, { type: 'switch', switchId: 'W13' });
   applyCommand(s, {
     type: 'lockDetectedRoute',
     signalId: 'SpI',
-    expectedEdgeId: 'saw',
+    expectedEdgeId: 'sawLead',
   });
   applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
 }
@@ -29,7 +29,7 @@ describe('Spielstand-Rundreise', () => {
     expect(loaded.speed).toBe(4);
     expect(loaded.paused).toBe(true);
     expect(loaded.preparedRoutes.map((r) => [r.signalId, r.edgeId])).toEqual([
-      ['SpI', 'saw'],
+      ['SpI', 'sawLead'],
     ]);
     for (const signal of s.network.signals)
       expect(signalAspect(loaded, signal.id)).toBe(signalAspect(s, signal.id));

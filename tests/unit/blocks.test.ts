@@ -116,7 +116,7 @@ it('teilt einen Block, sobald ein weiteres Hauptsignal auf dem Gleis steht', () 
     name: 'Blocksignal',
     kind: 'semaphore',
     position: { edgeId: 'approachEast', distance: 1500, direction: -1 },
-    interlockingId: 'Ai',
+    interlockingId: 'Fo',
     enabled: true,
     arms: 1,
   });

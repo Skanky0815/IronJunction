@@ -16,11 +16,11 @@ import { signalHasRoute, signalAspect } from '../../src/simulation/signalling';
 import { locate } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 
-it('konfiguriert Fw, Fo und Ai vollständig mit beliebig vielen zugeordneten Stellteilen und dauerhaftem Fahrstraßenkatalog', () => {
+it('konfiguriert Fw und Fo vollständig mit beliebig vielen zugeordneten Stellteilen und dauerhaftem Fahrstraßenkatalog', () => {
   const s = createWorld();
   const switchIds: string[] = [],
     signalIds: string[] = [];
-  for (const id of ['Fw', 'Fo', 'Ai', 'Bk', 'Bkw']) {
+  for (const id of ['Fw', 'Fo', 'Bk', 'Bkw']) {
     const config = interlockingConfiguration(s.network, id)!;
     const blockPost = id === 'Bk' || id === 'Bkw';
     expect(config.box.id).toBe(id);
@@ -76,22 +76,21 @@ it('bereitet auch das östliche kombinierte Signal F/SpO auf dieselbe Weise für
   expect(validateSave(s)).toEqual(s);
 });
 
-it('trennt Ai und Fo mit einflügeligem N und innerer Einfahrt F; Vn folgt automatisch ohne Fahrstraße', () => {
+it('staffelt in Fo die Einfahrt mit einflügeligem N und innerer Einfahrt F; Vn folgt automatisch ohne Fahrstraße', () => {
   const s = createWorld();
-  expect(
-    interlockingConfiguration(s.network, 'Ai')!.switches.map((sw) => sw.id),
-  ).toEqual(['W05', 'W06']);
   const fo = interlockingConfiguration(s.network, 'Fo')!;
-  expect(fo.box.point).toEqual({ x: 1105, y: 360 });
+  expect(fo.box.point).toEqual({ x: 1176, y: 362 });
   expect(fo.switches.map((sw) => sw.id)).toEqual([
-    'W18',
-    'W09',
-    'W13',
     'W03',
     'W04',
+    'W05',
+    'W06',
+    'W09',
+    'W13',
+    'W18',
   ]);
   expect(
-    interlockingConfiguration(s.network, 'Ai')!.signals.map((sig) => sig.id),
+    interlockingConfiguration(s.network, 'Fo')!.signals.map((sig) => sig.id),
   ).toEqual(expect.arrayContaining(['N', 'Vn', 'SpS', 'SpM']));
   expect(stationForSignal(s.network, 'Vn')?.mainSignalId).toBe('N');
   expect(
@@ -109,25 +108,25 @@ it('trennt Ai und Fo mit einflügeligem N und innerer Einfahrt F; Vn folgt autom
   expect(validateSave(s)).toEqual(s);
 });
 
-it('sichert N bis F unabhängig von W04 und lässt N nie Hp2 anzeigen', () => {
+it('sichert N bis F unabhängig von W09 und lässt N nie Hp2 anzeigen', () => {
   const s = createWorld();
   const n = detectRoute(s, 'N')!;
   expect(n.edgeId).toBe('de');
   expect(n.distance).toBe(65);
   expect(n.reservation.switches.map((sw) => sw.switchId).sort()).toEqual([
-    'W05',
-    'W06',
+    'W13',
+    'W18',
   ]);
   expect(n.reservation.signals.map((sig) => sig.signalId)).toEqual(['N']);
   expect(
-    routeCatalog(s.network, 'Ai')
+    routeCatalog(s.network, 'Fo')
       .filter((route) => route.signalId === 'N')
       .map((route) => route.endSignalId),
   ).toEqual(['F']);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  applyCommand(s, { type: 'switch', switchId: 'W04' });
   applyCommand(s, { type: 'switch', switchId: 'W09' });
+  applyCommand(s, { type: 'switch', switchId: 'W04' });
   expect(signalAspect(s, 'N')).toBe('proceed');
   expect(signalAspect(s, 'F')).toBe('halt');
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
@@ -161,8 +160,8 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
     distance: 65,
   });
   expect(validateSave(s)).toEqual(s);
-  applyCommand(s, { type: 'switch', switchId: 'W04' });
   applyCommand(s, { type: 'switch', switchId: 'W09' });
+  applyCommand(s, { type: 'switch', switchId: 'W04' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
   applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
@@ -171,7 +170,7 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
   expect(validateSave(s)).toEqual(s);
 });
 
-it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks (Fo reicht nicht in Ai)', () => {
+it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks', () => {
   const s = createWorld();
   for (const box of s.network.interlockings) {
     const allowed = [

@@ -116,7 +116,7 @@ function shuntLimits(network: Network): StopMarker[] {
         distance: edgeLength(network, 'de') - EAST_SHUNT_LIMIT_CLEARANCE,
         direction: 1,
       }),
-      interlockingId: 'Ai',
+      interlockingId: 'Fo',
       branches: ['sawLead', 'mineLead'],
       pullOutSignal: 'SpO',
     },

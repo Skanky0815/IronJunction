@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
+import { routeEndDistance } from '../../src/simulation/detected-routes';
 import { createWorld } from '../../src/simulation/world';
 import { validateSave } from '../../src/persistence/save';
 import { voiceText } from '../../src/shared/voice-lines';
@@ -21,7 +22,7 @@ function atMineLead(mode: 'automatic' | 'manual') {
   applyCommand(s, { type: 'interlockingMode', mode });
   const c = s.consists[0];
   c.path = [{ edgeId: 'mineLead', direction: 1 }];
-  c.head = s.network.edges.mineLead.geometry.length - 110;
+  c.head = routeEndDistance(s.network, c.path[0]);
   applyCommand(s, {
     type: 'planShunting',
     locomotiveId: 'lok-01',

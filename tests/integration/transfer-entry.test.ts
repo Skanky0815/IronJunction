@@ -140,7 +140,7 @@ describe('Übergabe fährt im automatischen Stellwerk selbst ins Übergabegleis'
     const stock = copy.consists.find((c) => c.path[0].edgeId === 'g2')!;
     stock.path = [{ edgeId: 'saw', direction: 1 }];
     stock.head = 60;
-    for (const switchId of ['W04', 'W03'])
+    for (const switchId of ['W09', 'W06'])
       applyCommand(copy, { type: 'switch', switchId });
     for (const id of ['N', 'F'])
       applyCommand(copy, { type: 'lockDetectedRoute', signalId: id });

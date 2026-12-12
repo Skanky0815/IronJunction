@@ -66,11 +66,11 @@ describe('Hebelbank', () => {
     expect(button('Hebel Fw · 4 umlegen').title).toMatch(/Fahrstraße V-A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
     expect(button('Hebel Fw · 4 umlegen').disabled).toBe(false);
-    click('Ai Anschlüsse Industrie');
+    click('Fo Falkenried Ost');
     expect(
-      screen.getByRole('heading', { name: 'Anschlüsse Industrie' }),
+      screen.getByRole('heading', { name: 'Falkenried Ost' }),
     ).toBeTruthy();
-    expect(button('Hebel Ai · 1 umlegen')).toBeTruthy();
+    expect(button('Hebel Fo · 13 umlegen')).toBeTruthy();
     expect(
       screen.queryByRole('button', { name: 'Signalhebel Vn umlegen' }),
     ).toBeNull();
@@ -79,19 +79,22 @@ describe('Hebelbank', () => {
     );
   });
 
-  it('lets Ai clear SpI only behind a locked route and protects W05', () => {
+  it('lets Fo clear SpI only behind a locked route and protects W13', () => {
     openInterlocking();
-    click('Ai Anschlüsse Industrie');
-    expect(button('Signalhebel Ai · Hs I umlegen').disabled).toBe(true);
-    click('Hebel Ai · 1 umlegen');
-    expect(pressed('Hebel Ai · 1 umlegen')).toBe('true');
+    click('Fo Falkenried Ost');
+    expect(button('Signalhebel Fo · Hs I umlegen').disabled).toBe(true);
+    expect(routeText(button('Fahrstraße ab Hs I sperren'))).toContain(
+      'Hs ILindenau',
+    );
+    click('Hebel Fo · 13 umlegen');
+    expect(pressed('Hebel Fo · 13 umlegen')).toBe('true');
     click('Fahrstraße ab Hs I sperren');
     expect(prepared()).toContain('Hs IAnschl. Sägewerk');
-    click('Signalhebel Ai · Hs I umlegen');
-    expect(pressed('Signalhebel Ai · Hs I umlegen')).toBe('true');
-    expect(button('Hebel Ai · 1 umlegen').disabled).toBe(true);
+    click('Signalhebel Fo · Hs I umlegen');
+    expect(pressed('Signalhebel Fo · Hs I umlegen')).toBe('true');
+    expect(button('Hebel Fo · 13 umlegen').disabled).toBe(true);
     click('Vorbereitete Fahrstraße V-SpI auflösen');
-    expect(button('Signalhebel Ai · Hs I umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Fo · Hs I umlegen').disabled).toBe(true);
   });
 
   it('orders boxes west to east, detects routes from points and enforces the lever order', () => {
@@ -103,7 +106,7 @@ describe('Hebelbank', () => {
       within(tabs)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Bkw', 'Fw', 'Fo', 'Ai', 'Bk']);
+    ).toEqual(['Bkw', 'Fw', 'Fo', 'Bk']);
     expect(
       within(tabs)
         .getByRole('button', { name: 'Bk Blockstelle Lindenau' })
@@ -338,7 +341,7 @@ describe('Freimeldung und Block', () => {
     const game = renderShell(state);
     game.run(3);
     click('2Stellwerk Fw');
-    click('Ai Anschlüsse Industrie');
+    click('Fo Falkenried Ost');
     const field = screen.getByTestId('line-dispatch-east');
     expect(field.textContent).toContain('P 802 · bittet um Zustimmung');
     fireEvent.click(

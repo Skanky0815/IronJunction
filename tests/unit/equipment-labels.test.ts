@@ -11,11 +11,13 @@ describe('örtliche Anzeigenamen', () => {
     for (const box of n.interlockings) {
       const { switches } = interlockingConfiguration(n, box.id)!;
       expect(switches.map((sw) => switchNumber(n, sw.id))).toEqual(
-        switches.map((_, i) => String(i + 1)),
+        box.id === 'Fo'
+          ? ['3', '4', '5', '6', '9', '13', '18']
+          : switches.map((_, i) => String(i + 1)),
       );
     }
     expect(switchLabel(n, 'W01')).toBe('Fw · 1');
-    expect(switchLabel(n, 'W18')).toBe('Fo · 1');
+    expect(switchLabel(n, 'W18')).toBe('Fo · 18');
     expect(switchNumber(n, 'W10')).toBe('W10');
     expect(JSON.stringify(n)).toBe(original);
   });

@@ -6,7 +6,7 @@ export function buildLines(): TrackLine[] {
       id: 'east',
       name: 'Strecke Lindenau',
       freightBraking: { speedKmh: 30, gradientPermille: 0 },
-      interlockingId: 'Ai',
+      interlockingId: 'Fo',
       homeSignal: 'N',
       edges: ['east', 'approachEast'],
     },

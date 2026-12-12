@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
+import { pullOutTarget } from '../../src/simulation/pull-out-goals';
 import { createWorld } from '../../src/simulation/world';
 import { consistLength, locate } from '../../src/simulation/track';
 import { shuntLimitCandidates } from '../../src/simulation/shunt-permits';
@@ -26,6 +27,13 @@ function tail(s: GameState, c: GameState['consists'][number]) {
   return locate(s.network, c.path, c.head - consistLength(s, c));
 }
 
+it('verlängert den Ausziehweg über die erste Weiche nur auf die reguläre Ausfahrt', () => {
+  const { network } = createWorld();
+  const target = pullOutTarget(network, 'SpO', 130);
+  expect(target).toMatchObject({ edgeId: 'ef', beyondLimit: true });
+  expect(target.distance).toBeCloseTo(25);
+});
+
 it('pulls the whole consist out behind the shunting signal when it fits', () => {
   const { s, c } = eastWorld(164);
   applyCommand(s, { type: 'pullOut', consistId: c.id, signalId: 'SpO' });
@@ -39,7 +47,7 @@ it('waits before the limit board, radios for permission and continues once grant
   const { s, c } = eastWorld(66);
   applyCommand(s, { type: 'pullOut', consistId: c.id, signalId: 'SpO' });
   until(s, () => !!c.pullOut?.requested);
-  expect(locate(s.network, c.path, c.head).distance).toBeLessThanOrEqual(66);
+  expect(locate(s.network, c.path, c.head).distance).toBe(30);
   expect(s.events.at(-1)?.radio?.role).toBe('driver');
   expect(c.status).toContain('Freigabe');
   expect(shuntLimitCandidates(s, 'Ra-O')).toContainEqual(

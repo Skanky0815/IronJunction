@@ -12,16 +12,17 @@ export function StationSection() {
           Gleisharfen angebunden.
         </li>
         <li>
-          Ladezonen liegen vor Halle und Schuppen des Sägewerks, unter der
-          Schütte des Schotterwerks und am <b>Güterschuppen</b>. Das Ladegleis
-          am Güterschuppen zweigt am Ostende von Gleis 5 mit W18 (Stellwerk Fo)
-          ab und ist nur für Rangierfahrten von Osten erreichbar; SpG sichert
-          seine Ausfahrt. Am Schotterwerk trennt die örtliche Handweiche W11 das
-          190 m lange Verladegleis vom südlichen Abstellgleis. Beide Gleise
-          enden am Prellbock; nur das Verladegleis dient der Beladung. Vor dem
-          Sägewerk teilt die örtliche Handweiche W19 den Anschluss: geradeaus
-          ins Rundholzgleis am Holzplatz, rechts ins Schnittholzgleis an Halle
-          und Schuppen.
+          Den <b>Güterschuppen</b> erreichst du nur von Osten als Rangierfahrt
+          über Weiche 3 an Gleis 5. Hs G sichert die Ausfahrt.
+        </li>
+        <li>
+          In Fo führt ab Hs I Weiche 13 zum Sägewerk. Zum Schotterwerk stellst
+          du 13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok vor der
+          Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am Sägewerk
+          führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum
+          Schnittholz an Halle und Schuppen. Am Schotterwerk trennt W11 das 190
+          m lange Verladegleis vom südlichen Abstellgleis. Beladen wird nur
+          unter der Schütte.
         </li>
         <DepotItem />
         <LineItem />
@@ -74,7 +75,7 @@ export function MapSection() {
         <li>
           Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts
           zeigt wieder die ganze Anlage. Die Leiste unten springt zu Bahnhof,
-          Stellwerken, Blockstellen und Betrieben, auch mit den Ziffern 1 bis 9;
+          Stellwerken, Bw (Taste 4), Blockstellen und Betrieben, auch mit den Ziffern 1 bis 9;
           Stellwerksziele öffnen zugleich die Hebelbank. Die Tasten belegst du
           unter Optionen → Tastatur um.
         </li>

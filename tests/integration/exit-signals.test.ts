@@ -16,11 +16,11 @@ it('stellt Bahnsteig- und Gruppenausfahrsignale beidseitig vor die Einmündungsw
     n = s.network;
   for (const [id, edgeId, direction, swId] of [
     ['Q', 'ab', -1, 'W01'],
-    ['P', 'cd2', 1, 'W04'],
+    ['P', 'cd2', 1, 'W09'],
     ['Q2', 'g1', -1, 'W12'],
     ['Q1', 'g0', -1, 'W12'],
-    ['P2', 'g1', 1, 'W13'],
-    ['P1', 'g0', 1, 'W13'],
+    ['P2', 'g1', 1, 'W05'],
+    ['P1', 'g0', 1, 'W05'],
   ] as const) {
     const sig = n.signals.find((sig) => sig.id === id)!,
       t = n.turnouts.find((t) => t.switchId === swId)!;

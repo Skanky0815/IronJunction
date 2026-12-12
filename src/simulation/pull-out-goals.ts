@@ -2,8 +2,8 @@ import type { Network } from '../shared/types';
 import { pullOutZones } from './pull-out-zones';
 import { serviceExit } from './service-portals';
 import { exitGoal } from './portals';
-import { clearBeyondSignal } from './station-stops';
-import { routeTo } from './track';
+import { clearBeyondSignal, CLEAR_GAP } from './station-stops';
+import { locate, routeTo } from './track';
 
 type End = 'west' | 'east';
 const cache = new WeakMap<Network, Partial<Record<End, string>>>();
@@ -30,6 +30,43 @@ export function pullOutSignalAt(network: Network, end: End) {
   known[end] ??= nearestPullOut(network, end);
   cache.set(network, known);
   return known[end];
+}
+
+function exitForSignal(network: Network, signalId: string) {
+  const end = (['east', 'west'] as const).find(
+    (side) => pullOutSignalAt(network, side) === signalId,
+  );
+  if (!end) throw Error('Keine passende Ausfahrt zum Ausziehen.');
+  return exitGoal(network, serviceExit(network, 'freight', end));
+}
+
+export function pullOutTarget(
+  network: Network,
+  signalId: string,
+  length: number,
+) {
+  const stop = clearBeyondSignal(network, signalId, length);
+  if (
+    stop.distance >= 0 &&
+    stop.distance <= network.edges[stop.edgeId].geometry.length
+  )
+    return stop;
+  const signal = network.signals.find((sig) => sig.id === signalId)!;
+  const start = {
+    ...signal.position,
+    direction: -signal.position.direction as 1 | -1,
+  };
+  const goal = exitForSignal(network, signalId);
+  const route = routeTo(network, start, goal.edgeId, goal.distance, true);
+  const run = length + CLEAR_GAP;
+  if (!route || route.distance < run)
+    throw Error('Verband zu lang zum Ausziehen.');
+  const offset =
+    start.direction === 1
+      ? start.distance
+      : network.edges[start.edgeId].geometry.length - start.distance;
+  const { edgeId, distance } = locate(network, route.legs, offset + run);
+  return { edgeId, distance, beyondLimit: true };
 }
 
 export function pullOutStop(network: Network, end: End, length: number) {

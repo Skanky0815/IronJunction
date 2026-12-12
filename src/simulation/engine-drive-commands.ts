@@ -1,3 +1,4 @@
+import { industryStop } from './industry-stop';
 import { transferHold } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
 import { UNREACHABLE } from './switch-radio';
@@ -37,7 +38,11 @@ import type { CommandContext, CommandOf } from './engine-command-types';
 type SignalWait = NonNullable<Consist['signalWait']>;
 type Journey = NonNullable<Consist['journey']>;
 type SignalAuthority = RouteReservation['signals'][number];
-function locomotiveFor(s: GameState, consistId: string, automatic: boolean) {
+export function locomotiveFor(
+  s: GameState,
+  consistId: string,
+  automatic: boolean,
+) {
   const c = s.consists.find((c) => c.id === consistId);
   if (!c || !powered(s, c)) throw Error('Lokomotive auswählen.');
   if (!automatic && automaticConsist(s, c))
@@ -57,6 +62,11 @@ function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
   const legs = [...c.path.slice(0, front.index), ...path.legs];
   const end = c.head + path.distance;
   const limit = limitAhead(s, legs, c.head, end, c.movementMode, c.id);
+  const approach = industryStop(s, legs, c.head, limit?.at ?? end);
+  if (approach) {
+    emit(s, 'Halt vor der Handweiche. Weiterfahrt mit neuem Rangierauftrag.');
+    return approach;
+  }
   if (!limit) return { edgeId: goal.edgeId, distance: goal.distance };
   if (limit.at <= c.head + 0.05) throw Error(limitMessage(limit.marker));
   const stop = locate(s.network, legs, limit.at);
@@ -127,7 +137,7 @@ export function driveTo(
   const c = locomotiveFor(s, command.consistId, automatic);
   if (c.offstage || c.service || cargoBusy(s, c))
     throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
-  const e = validTarget(s, command);
+  validTarget(s, command);
   if (c.speed > 0 || c.target !== null) return scheduleReversal(s, c, command);
   const goal = journeyGoal(s, c, command);
   cancelReservation(s, c);
@@ -137,7 +147,7 @@ export function driveTo(
   c.plan = { ...c.journey };
   emit(
     s,
-    `Fahrauftrag nach ${e.name}. Lok fährt bei freiem Fahrweg und gültiger Signalfreigabe.`,
+    `Fahrauftrag nach ${s.network.edges[goal.final?.edgeId ?? goal.edgeId].name}. Lok fährt bei freiem Fahrweg und gültiger Signalfreigabe.`,
   );
   if (startImmediately) driveJourney(s, c);
 }

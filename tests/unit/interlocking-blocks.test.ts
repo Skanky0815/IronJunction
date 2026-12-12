@@ -7,14 +7,14 @@ function ids(boxId: string) {
   return interlockingBlocks(network, boxId)!.local.map((b) => b.id);
 }
 
-it('zeigt im Stellwerk Ai nur den Abschnitt der östlichen Zufahrt vor W05', () => {
-  const ai = ids('Ai');
-  expect(ai).toContain('block-de-55');
-  expect(ai).not.toContain('block-de-5');
-  expect(ai).toEqual(
+it('zeigt im Stellwerk Fo die gesamte östliche Zufahrt', () => {
+  const fo = ids('Fo');
+  expect(fo).toContain('block-de-55');
+  expect(fo).toContain('block-de-5');
+  expect(fo).toEqual(
     expect.arrayContaining([
-      'block-W05',
-      'block-W06',
+      'block-W13',
+      'block-W18',
       'block-ef-35',
       'block-east-36',
       'block-east-400',
@@ -40,14 +40,14 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
 });
 
 it('sortiert die Freimeldung jedes Stellwerks von West nach Ost', () => {
-  expect(ids('Ai').indexOf('block-de-55')).toBeLessThan(
-    ids('Ai').indexOf('block-W05'),
+  expect(ids('Fo').indexOf('block-de-55')).toBeLessThan(
+    ids('Fo').indexOf('block-W13'),
   );
-  expect(ids('Ai').indexOf('block-W05')).toBeLessThan(
-    ids('Ai').indexOf('block-east-400'),
+  expect(ids('Fo').indexOf('block-W13')).toBeLessThan(
+    ids('Fo').indexOf('block-east-400'),
   );
   expect(ids('Fw')[0]).toBe('block-lead-170');
-  expect(ids('Fo').indexOf('block-W04')).toBeLessThan(
+  expect(ids('Fo').indexOf('block-W09')).toBeLessThan(
     ids('Fo').indexOf('block-de-5'),
   );
 });

@@ -149,7 +149,7 @@ it.each(['g0', 'g1'] as const)(
   'übernimmt während der Anfahrt den Bahnsteig %s ohne Halt vor F',
   (edgeId) => {
     const { s, c, front } = fromEast('passenger');
-    if (edgeId === 'g0') applyCommand(s, { type: 'switch', switchId: 'W13' });
+    if (edgeId === 'g0') applyCommand(s, { type: 'switch', switchId: 'W05' });
     clearN(s);
     clearF(s);
     let min = Infinity,
@@ -178,7 +178,7 @@ it('führt den Dg bei gesperrter Ausfahrt ohne Zwischenhalt vollständig ins ges
   const parked = s.consists.find((x) => x.path[0].edgeId === 'g2')!;
   parked.path = [{ edgeId: 'saw', direction: 1 }];
   parked.head = 60;
-  for (const switchId of ['W04', 'W03'])
+  for (const switchId of ['W09', 'W06'])
     applyCommand(s, { type: 'switch', switchId });
   clearN(s);
   clearF(s);

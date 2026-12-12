@@ -80,9 +80,30 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
   expect(east.position.distance).toBeGreaterThan(spi.position.distance);
   expect(east.position.distance).toBeLessThan(
     network.edges.de.geometry.length -
-      network.turnouts.find((t) => t.switchId === 'W05')!.clearance.de,
+      network.turnouts.find((t) => t.switchId === 'W13')!.clearance.de,
   );
 });
+
+it.each([
+  ['Fo', 'P2', 'Sp2o'],
+  ['Fw', 'Q2', 'Sp2w'],
+])(
+  'sichert in %s für beide Fahrtarten denselben Weg aus Gleis 2',
+  (box, main, ground) => {
+    const s = createWorld();
+    const options = routeCatalog(s.network, box).filter(
+      (r) => r.signalId === main || r.signalId === ground,
+    );
+    expect(options).toHaveLength(1);
+    expect(options[0].partnerSignalId).toBe(ground);
+    const train = detectRoute(s, main)!;
+    const shunt = detectRoute(s, ground)!;
+    expect(shunt.path).toEqual(train.path);
+    expect(
+      shunt.reservation.switches.map((sw) => [sw.switchId, sw.branch]),
+    ).toEqual(train.reservation.switches.map((sw) => [sw.switchId, sw.branch]));
+  },
+);
 
 it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen Meterwerten', () => {
   const s = createWorld();
@@ -90,14 +111,13 @@ it('beendet Fahrstraßen an der Halttafel bzw. Rangierhalttafel statt an festen 
     edgeId: 'g1',
     distance: stopBoard(s.network, 'g1', 1)!.position.distance,
   });
-  const sp = routeCatalog(s.network, 'Fw').find(
-    (r) => r.signalId === 'Sp1w' && r.edgeId === 'lead',
-  )!;
-  expect(sp.distance).toBe(RA_WEST);
+  applyCommand(s, { type: 'switch', switchId: 'W12' });
+  expect(detectRoute(s, 'Sp1w')?.distance).toBe(RA_WEST);
   const train = routeCatalog(s.network, 'Fw').find(
     (r) => r.signalId === 'Q1' && r.edgeId === 'lead',
   )!;
   const blockSignal = s.network.signals.find((x) => x.id === 'Bkw2')!;
+  expect(train.partnerSignalId).toBe('Sp1w');
   expect(train.distance).toBe(
     blockSignal.position.distance - SIGNAL_STOP_DISTANCE,
   );

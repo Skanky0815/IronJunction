@@ -24,7 +24,9 @@ export const shortTrack = (id: string) =>
         shed: 'Schuppen',
         coal: 'Kohle',
         saw: 'Säge',
+        sawLead: 'Säge',
         mine: 'Werk',
+        mineLead: 'Werk',
         mineSiding: 'Abstell',
       }[id] ?? id);
 

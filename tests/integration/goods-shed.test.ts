@@ -38,13 +38,16 @@ function redirectParcels(s: GameState) {
 }
 
 describe('Güterschuppen mit Ladegleis', () => {
-  it('zweigt das Ladegleis mit W18 aus Gleis 5 ab und sichert es in Fo', () => {
-    const w18 = network.switches.find((w) => w.id === 'W18')!;
-    expect(w18).toMatchObject({ stem: 'g4o', branches: ['g4', 'goodsShed'] });
-    expect(w18.hand).toBeUndefined();
+  it('zweigt das Ladegleis mit W03 aus Gleis 5 ab und sichert es in Fo', () => {
+    const goodsSwitch = network.switches.find((w) => w.id === 'W03')!;
+    expect(goodsSwitch).toMatchObject({
+      stem: 'g4o',
+      branches: ['g4', 'goodsShed'],
+    });
+    expect(goodsSwitch.hand).toBeUndefined();
     expect(
       network.interlockings.find((i) => i.id === 'Fo')!.switchIds,
-    ).toContain('W18');
+    ).toContain('W03');
     expect(network.edges.goodsShed.shuntOnly).toBe(true);
     expect(network.edges.g4.to).toBe('g4East');
     expect(signal('SpG')).toMatchObject({
@@ -66,7 +69,7 @@ describe('Güterschuppen mit Ladegleis', () => {
     expect(routes.length).toBeGreaterThan(0);
     expect(
       routes.every((r) =>
-        r.points.some((p) => p.switchId === 'W18' && p.branch === 'goodsShed'),
+        r.points.some((p) => p.switchId === 'W03' && p.branch === 'goodsShed'),
       ),
     ).toBe(true);
   });

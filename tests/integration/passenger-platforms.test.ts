@@ -42,7 +42,7 @@ const penalties = (s: GameState) =>
 describe('Personenhalt am Bahnsteig der gestellten Fahrstraße', () => {
   for (const [track, switches] of [
     ['g1', []],
-    ['g0', ['W13']],
+    ['g0', ['W05']],
   ] as const)
     it(`hält auf ${track} und wechselt dort die Fahrgäste`, () => {
       const s = waitingAtN();
@@ -54,7 +54,7 @@ describe('Personenhalt am Bahnsteig der gestellten Fahrstraße', () => {
 
   it('verbucht einen verfehlten Halt auf einem Gleis ohne Bahnsteig genau einmal', () => {
     const s = waitingAtN();
-    enter(s, ['W04', 'W09']);
+    enter(s, ['W09', 'W04']);
     runUntil(s, (s) => s.passenger!.phase === 'departing', 20000);
     expect(front(s).edgeId).toBe('g4');
     expect(s.passenger!.stops).toBe(0);
@@ -105,7 +105,7 @@ it('warnt vor Gleis 3 einmal, behält P 802 beim Laden und akzeptiert die korrig
   parked.head = 60;
   const warnings = (state: GameState) =>
     state.events.filter((e) => e.radio?.line?.id === 'route-mismatch');
-  const points = ['W04', 'W03'];
+  const points = ['W09', 'W06'];
   for (const switchId of points) applyCommand(s, { type: 'switch', switchId });
   for (const signalId of ['N', 'F'])
     applyCommand(s, { type: 'lockDetectedRoute', signalId });
@@ -140,7 +140,7 @@ it('warnt vor Gleis 3 einmal, behält P 802 beim Laden und akzeptiert die korrig
 it('meldet eine bereits vorbereitete falsche Einfahrt beim Eintreffen auch vor Fahrtfreigabe', () => {
   const s = createWorld();
   parkShunterInShed(s);
-  for (const switchId of ['W04', 'W09'])
+  for (const switchId of ['W09', 'W04'])
     applyCommand(s, { type: 'switch', switchId });
   for (const signalId of ['N', 'F'])
     applyCommand(s, { type: 'lockDetectedRoute', signalId });

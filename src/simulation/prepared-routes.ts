@@ -1,3 +1,4 @@
+import { industryStop } from './industry-stop';
 import {
   signalControlsMovement,
   stationGroundSignals,
@@ -74,6 +75,8 @@ function planRoute(
     throw Error(
       'Anschlüsse und Lokstation nur als Rangierfahrstraße vorbereiten.',
     );
+  if (industryStop(s, route.legs, c.head, c.head + route.distance))
+    throw Error('Fahrstraße endet vor der Handweiche.');
   return route;
 }
 
@@ -100,6 +103,13 @@ function stopBeforeObstacle(
 }
 
 function allowsCoupling(s: GameState, c: Consist, signalId: string) {
+  if (
+    signalId === 'SpI' &&
+    c.path.some((leg) =>
+      s.network.lines.some((line) => line.edges.includes(leg.edgeId)),
+    )
+  )
+    return false;
   return (
     c.movementMode === 'shunt' ||
     (s.interlockingMode === 'manual' &&

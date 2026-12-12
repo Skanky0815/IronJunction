@@ -70,7 +70,7 @@ function stationExitSignals(network: Network): Signal[] {
       'P',
       'Gruppenausfahrt Übergabe I / II / III · Ost',
       'semaphore',
-      beforeTurnoutAtEnd(network, 'cd2', 'W04'),
+      beforeTurnoutAtEnd(network, 'cd2', 'W09'),
       'Fo',
       { groupEdges: HARP_GROUP(), arms: 1 },
     ),
@@ -132,8 +132,8 @@ function entrySignals(network: Network): Signal[] {
       'Fw',
       { arms: 1 },
     ),
-    signal('F', 'Innere Einfahrt vor W04', 'semaphore', at('de', 55, -1), 'Fo'),
-    signal('N', 'Einfahrt Ost', 'semaphore', eastLine(L.entry, true), 'Ai', {
+    signal('F', 'Innere Einfahrt vor W09', 'semaphore', at('de', 55, -1), 'Fo'),
+    signal('N', 'Einfahrt Ost', 'semaphore', eastLine(L.entry, true), 'Fo', {
       arms: 1,
     }),
     signal(
@@ -141,7 +141,7 @@ function entrySignals(network: Network): Signal[] {
       'Vorsignal der Einfahrt N',
       'distant',
       eastLine(L.entryDistant, true),
-      'Ai',
+      'Fo',
       { distantFor: 'N' },
     ),
   ];
@@ -168,7 +168,7 @@ function harpTrackSignals(network: Network): Signal[] {
       `Gleis ${i + 3} · Ost`,
       'ground',
       edgeId === 'g4'
-        ? beforeTurnoutAtEnd(network, 'g4', 'W18')
+        ? beforeTurnoutAtEnd(network, 'g4', 'W03')
         : at(
             edgeId,
             network.edges[edgeId].geometry.length - HARP_SIGNAL_OFFSET,
@@ -185,22 +185,22 @@ function sidingSignals(network: Network): Signal[] {
       'SpS',
       'Sägewerk',
       'ground',
-      beyondTurnoutAtStart(network, 'sawLead', 'W05'),
-      'Ai',
+      beyondTurnoutAtStart(network, 'sawLead', 'W13'),
+      'Fo',
     ),
     signal(
       'SpG',
       'Ladegleis Güterschuppen',
       'ground',
-      beyondTurnoutAtStart(network, 'goodsShed', 'W18'),
+      beyondTurnoutAtStart(network, 'goodsShed', 'W03'),
       'Fo',
     ),
     signal(
       'SpM',
       'Schotterwerk',
       'ground',
-      beyondTurnoutAtStart(network, 'mineLead', 'W06'),
-      'Ai',
+      beyondTurnoutAtStart(network, 'mineLead', 'W18'),
+      'Fo',
     ),
   ];
 }
@@ -213,8 +213,8 @@ function shuntingSignals(network: Network): Signal[] {
       'SpI',
       'Industrie · Einfahrt',
       'ground',
-      beforeTurnoutAtEnd(network, 'de', 'W05', 15),
-      'Ai',
+      beforeTurnoutAtEnd(network, 'de', 'W13', 15),
+      'Fo',
     ),
     signal('SpO', 'Ostkopf · Rangieren', 'ground', at('de', 60, -1), 'Fo', {
       trainControlledBy: 'F',
@@ -362,7 +362,7 @@ function newPlatformSignals(n: Network): Signal[] {
 function platformExitPosition(n: Network, edgeId: string, direction: 1 | -1) {
   const position =
     direction === 1
-      ? beforeTurnoutAtEnd(n, edgeId, 'W13')
+      ? beforeTurnoutAtEnd(n, edgeId, 'W05')
       : beyondTurnoutAtStart(n, edgeId, 'W12');
   return shiftedBack(position, 10);
 }

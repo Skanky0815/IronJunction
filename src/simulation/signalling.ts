@@ -1,3 +1,4 @@
+import { industryStop } from './industry-stop';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
@@ -131,6 +132,8 @@ function takeOverPreparedRoutes(
 
 export function acquireReservation(s: GameState, c: Consist, prepared = false) {
   const reservation = makeReservation(s, c);
+  if (industryStop(s, c.path, c.head, reservation.end))
+    throw Error('Fahrstraße endet vor der Handweiche.');
   if (prepared) reservation.phase = 'set';
   const matching = (s.preparedRoutes ?? []).filter((p) =>
     preparedMatches(s, c, reservation, p),

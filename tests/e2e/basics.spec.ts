@@ -118,13 +118,13 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
 async function clearSpI(page: Page) {
   await page.keyboard.press('b');
   await page
-    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel Ai · 1 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel Fo · 13 umlegen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Hebel Ai · 1 umlegen', exact: true }),
+    page.getByRole('button', { name: 'Hebel Fo · 13 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
     .getByRole('button', { name: 'Fahrstraße ab Hs I sperren', exact: true })
@@ -133,7 +133,7 @@ async function clearSpI(page: Page) {
     'Hs IAnschl. Sägewerk',
   );
   await page
-    .getByRole('button', { name: 'Signalhebel Ai · Hs I umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Fo · Hs I umlegen', exact: true })
     .click();
 }
 
@@ -175,7 +175,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   ).toBeVisible();
   await page.keyboard.press('b');
   await page
-    .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
+    .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(
     'Hs IAnschl. Sägewerk',

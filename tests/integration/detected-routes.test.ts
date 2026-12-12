@@ -106,7 +106,7 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   expect(s.preparedRoutes.find((p) => p.signalId === 'P2')).toMatchObject({
     edgeId: 'de',
   });
-  for (const id of ['W05', 'W06']) expect(switchLockReason(s, id)).toBeNull();
+  for (const id of ['W13', 'W18']) expect(switchLockReason(s, id)).toBeNull();
   applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'P2', enabled: true });
   until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
