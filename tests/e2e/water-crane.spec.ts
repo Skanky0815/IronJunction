@@ -98,7 +98,7 @@ test('selected locomotive target remains highlighted above vehicles and can be t
     .click();
   await expect(map).toHaveAttribute('data-journey-target-highlighted', 'true');
   const target = await map.getAttribute('data-journey-target');
-  await openOptions(page);
+  await openOptions(page, 'Karte & Hilfen');
   await page
     .getByRole('switch', { name: 'Fahrtziel der Lok anzeigen', exact: true })
     .click();

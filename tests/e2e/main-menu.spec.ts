@@ -29,6 +29,9 @@ test('cold start, new game, save and reload keep the camera without a second wel
   await expect(page.getByRole('dialog', { name: 'Handbuch' })).toHaveCount(0);
   await welcome.getByRole('button', { name: 'Dienst antreten' }).click();
   await page.keyboard.press('2');
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
   const angles = () =>
     Promise.all(
       ['rotation', 'elevation'].map((n) =>

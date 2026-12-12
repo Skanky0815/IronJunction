@@ -90,7 +90,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openTestLevel(page, level.id);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true })
     .click();

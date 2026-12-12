@@ -1,5 +1,6 @@
 import { requestedTestLevel } from '../../test-levels/requested';
 import { useDisplayOptions } from './display-options';
+import { useStoredBoolean } from './stored-boolean';
 import { useVoiceOption } from '../radio/voice-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useCallback, useState } from 'react';
@@ -74,30 +75,45 @@ function useSteam() {
 }
 
 function useCouplerMarks() {
-  const [showCouplers, setShowCouplers] = useState(true);
+  const [showCouplers, setShowCouplers] = useStoredBoolean(
+    'showCouplers',
+    true,
+  );
   return { showCouplers, setShowCouplers };
 }
 
-function useViewOptions() {
-  const [showRoutes, setShowRoutes] = useState(true),
-    [showSignals, setShowSignals] = useState(true),
-    [showTrackNames, setShowTrackNames] = useState(false),
-    [showSelectionFrames, setShowSelectionFrames] = useState(true),
-    [showBlocks, setShowBlocks] = useState(false),
-    [showJourneyTargets, setShowJourneyTargets] = useState(true),
-    [showLoadingZones, setShowLoadingZones] = useState(true),
-    [showTrackAreas, setShowTrackAreas] = useState(true);
-  const showNumbers = useHeldShift();
+function useHoverOptions() {
+  const [showRoutes, setShowRoutes] = useStoredBoolean('showRoutes', true);
+  const [showSignals, setShowSignals] = useStoredBoolean('showSignals', true);
+  const [showSelectionFrames, setShowSelectionFrames] = useStoredBoolean(
+    'showSelectionFrames',
+    true,
+  );
   return {
-    showNumbers,
     showRoutes,
     setShowRoutes,
     showSignals,
     setShowSignals,
-    showTrackNames,
-    setShowTrackNames,
     showSelectionFrames,
     setShowSelectionFrames,
+  };
+}
+
+function useOverlayOptions() {
+  const [showBlocks, setShowBlocks] = useStoredBoolean('showBlocks', false);
+  const [showJourneyTargets, setShowJourneyTargets] = useStoredBoolean(
+    'showJourneyTargets',
+    true,
+  );
+  const [showLoadingZones, setShowLoadingZones] = useStoredBoolean(
+    'showLoadingZones',
+    true,
+  );
+  const [showTrackAreas, setShowTrackAreas] = useStoredBoolean(
+    'showTrackAreas',
+    true,
+  );
+  return {
     showBlocks,
     setShowBlocks,
     showJourneyTargets,
@@ -106,6 +122,20 @@ function useViewOptions() {
     setShowLoadingZones,
     showTrackAreas,
     setShowTrackAreas,
+  };
+}
+
+function useViewOptions() {
+  const [showTrackNames, setShowTrackNames] = useStoredBoolean(
+    'showTrackNames',
+    false,
+  );
+  return {
+    showNumbers: useHeldShift(),
+    showTrackNames,
+    setShowTrackNames,
+    ...useHoverOptions(),
+    ...useOverlayOptions(),
   };
 }
 
@@ -148,7 +178,7 @@ function useHandbook() {
 
 function usePanels() {
   const [optionsOpen, setOptionsOpen] = useState(false),
-    [debug, setDebug] = useState(false),
+    [debug, setDebug] = useStoredBoolean('debug', false),
     [mapScale, setMapScale] = useState(100),
     [following, setFollowing] = useState<string | null>(null),
     [toast, setToast] = useState(''),

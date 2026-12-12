@@ -60,9 +60,9 @@ function HeaderItem() {
   return (
     <li>
       In der Kopfzeile öffnen <b>Fahrplan</b>, <b>Aufträge</b>, <b>Strecke</b>,{' '}
-      <b>Betriebe</b>, <b>Kasse</b> Dialoge, <b>Stellwerke</b> die Hebelbank.
-      Fahrzeuge wählst du auf der Karte oder mit der Taste N. Rechts folgen Uhr
-      und Tempo, Funk, Katalog, Handbuch und Menü.
+      <b>Betriebe</b> und <b>Kasse</b> Dialoge. Fahrzeuge wählst du auf der
+      Karte oder mit der Taste N. Rechts folgen Uhr und Tempo, Noträumung, Funk,
+      Handbuch und Menü. Den Fahrzeugkatalog findest du im Menü.
     </li>
   );
 }
@@ -75,7 +75,8 @@ export function MapSection() {
           Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts
           zeigt wieder die ganze Anlage. Die Leiste unten springt zu Bahnhof,
           Stellwerken, Blockstellen und Betrieben, auch mit den Ziffern 1 bis 9;
-          die Tasten belegst du unter Optionen → Tastatur um.
+          Stellwerksziele öffnen zugleich die Hebelbank. Die Tasten belegst du
+          unter Optionen → Tastatur um.
         </li>
         <CameraTurning />
         <li>

@@ -4,7 +4,8 @@ import { renderShell } from './harness';
 import { FLAT_WAGON_VARIANTS } from '../../src/shared/flat-wagon-variants';
 it('shows both Prussian variants together with their own prices and actual portraits', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
   fireEvent.click(scope.getByRole('button', { name: /II d 5/ }));

@@ -9,13 +9,14 @@ import { dayOf, nextServiceStart } from '../../simulation/service-day';
 export function EmergencyButton({ ctx }: { ctx: AppCtx }) {
   return (
     <button
-      className="emergency-button icon-button secondary"
+      className="emergency-button danger"
       aria-haspopup="dialog"
       aria-label="Noträumung"
       title="Noträumung"
       onClick={() => ctx.ui.panels.setEmergency(true)}
     >
       <LifeBuoy size={16} />
+      <span>Noträumung</span>
     </button>
   );
 }

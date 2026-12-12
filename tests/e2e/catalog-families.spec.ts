@@ -8,7 +8,10 @@ test('coach family choice displays a shared portrait inside the catalogue layout
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await openTestLevel(page, 'e2e-testgleis');
-  await page.getByRole('button', { name: 'Katalog', exact: true }).click();
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Fahrzeugkatalog', exact: true })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Fahrzeugkatalog' });
   const bounds = await dialog.boundingBox();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);

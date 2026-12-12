@@ -37,7 +37,7 @@ function openInterlocking(beforeA = true) {
   const state = createWorld();
   if (beforeA) t3BeforeA(state);
   const game = renderShell(state);
-  click('Stellwerke');
+  click('2Stellwerk Fw');
   return game;
 }
 
@@ -261,7 +261,7 @@ describe('Fahrstraßen und Signale', () => {
       distance: 380,
     });
     game.run(2);
-    click('Stellwerke');
+    click('2Stellwerk Fw');
     expect(button('A eingerastet').title).toContain('Befahren durch c1');
     expect(
       screen.queryByRole('button', { name: 'Fahrt F-c1 starten' }),
@@ -337,7 +337,7 @@ describe('Freimeldung und Block', () => {
     dueNow(state, 'passenger');
     const game = renderShell(state);
     game.run(3);
-    click('Stellwerke');
+    click('2Stellwerk Fw');
     click('Ai Anschlüsse Industrie');
     const field = screen.getByTestId('line-dispatch-east');
     expect(field.textContent).toContain('P 802 · bittet um Zustimmung');
@@ -394,7 +394,7 @@ it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', (
   s.vehicles[wagon.id] = wagon;
   s.consists.push(parked('express-stock', [wagon.id], 'g1', 350, 'Abgestellt'));
   const game = renderShell(s);
-  click('Stellwerke');
+  click('2Stellwerk Fw');
   click('Fo Falkenried Ost');
   const route = button('Fahrstraße ab F/Hs O sperren');
   expect(route.disabled).toBe(false);
@@ -429,7 +429,7 @@ it('opens inspectors from a lever without changing the addressed equipment', () 
   expect(
     game.latest.state.network.switches.find((sw) => sw.id === 'W01')!.active,
   ).toBe(before);
-  click('Stellwerke');
+  click('2Stellwerk Fw');
   fireEvent.keyDown(button('Signalhebel Fw · Hs W umlegen'), {
     key: 'Enter',
     altKey: true,

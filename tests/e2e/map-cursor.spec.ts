@@ -50,7 +50,7 @@ test('Shift exposes Bw and industry track labels with the common track name styl
   await page.goto('/?kulisse=aus&fahrplan=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
-  const options = await openOptions(page, 'Ansicht');
+  const options = await openOptions(page, 'Karte & Hilfen');
   await options.getByRole('switch', { name: 'Ladezonen anzeigen' }).click();
   await closeOptions(page);
   await expect(map).toHaveAttribute('data-loading-zones-visible', 'false');

@@ -67,11 +67,11 @@ export function StationsSection() {
 }
 
 const EXAMPLE = [
-  'T 3 im Westkopf wählen, Zugfahrt einstellen und als Fahrziel Gleis 1 am Bahnsteig anklicken. Sie wartet vor SpW.',
-  'Stellwerke → Fw: W01 führt in den geraden Strang und W12 zweigt nach Gleis 1 ab, der Schalter SpW – Gl1 zeigt FREI.',
-  'Schalter anklicken: Die Fahrstraße ist gesperrt, W01 verriegelt, die Nachbargleise sind als Flanke geschützt.',
-  'SpW ziehen. Die Lok fährt los und hält an der Halttafel. Züge aus Westhafen fahren genauso über A ein; dort genügt das Hauptsignal A.',
-  'Der Schalter zeigt BEFAHREN; nach dem Halt erneut anklicken, um die Fahrstraße aufzulösen.',
+  'T 3 im Westkopf wählen, Zugfahrt einstellen und als Fahrziel Gleis 1 am Bahnsteig anklicken. Sie wartet vor Hs W.',
+  'Über den Sprungbutton Stellwerk Fw öffnen: Weiche 1 gerade stellen und Weiche 5 nach Gleis 1 abzweigen lassen. Der Fahrstraßenknebel Hs W – 1 wird bedienbar.',
+  'Den Knebel zur passenden Fahrstraße umlegen: Die Fahrstraße ist gesperrt, die Weichen sind verriegelt und die Nachbargleise als Flanke geschützt.',
+  'Hs W ziehen. Die Lok fährt los und hält an der Halttafel. Züge aus Westhafen fahren genauso über A ein; dort genügt das Hauptsignal A.',
+  'Nach dem Halt und vollständigen Räumen den Knebel in die Mittelstellung bringen, um die Fahrstraße aufzulösen.',
 ];
 
 export function ExampleSection() {

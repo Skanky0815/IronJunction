@@ -31,7 +31,7 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
   await ready(page);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   const camera = await cameraOf(page);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await expect.poll(() => cameraOf(page)).toEqual(camera);
   await page
     .getByRole('button', { name: 'Hebel Fw · 1 umlegen', exact: true })
@@ -92,7 +92,7 @@ test('interlocking levers and route switches keep their full height while a trai
         routes: of('.interlocking-strip .route-switch'),
       };
     });
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await expect(
     page.locator('.interlocking-strip .route-switch').first(),
   ).toBeVisible();
@@ -110,7 +110,7 @@ test('interlocking levers and route switches keep their full height while a trai
       Number.parseFloat(await page.getByTestId('speed').innerText()),
     )
     .toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   const status = page.getByRole('button', {
     name: 'Fahrstraße F-c1 auflösen',
     exact: true,
@@ -143,7 +143,7 @@ test('the map canvas follows the layout when the interlocking dock opens and clo
     return area === canvas;
   };
   await expect.poll(same).toBe(true);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await expect.poll(same).toBe(true);
   await page
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
@@ -155,7 +155,7 @@ test('moving a lever leaves the drum and stand fixed and starts without an initi
   page,
 }) => {
   await openTestLevel(page, level.id);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   const lever = page.getByRole('button', {
     name: 'Hebel Tw · 1 umlegen',
     exact: true,

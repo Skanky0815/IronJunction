@@ -5,7 +5,8 @@ import { IIC13_GEOMETRY as G } from '../../src/shared/iic13-geometry';
 afterEach(cleanup);
 it('shows the II c 13 as its own catalogue entry with portrait and price', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
   const buttons = scope.getAllByRole('button', { name: /II c 13/ });

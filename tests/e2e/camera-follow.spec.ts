@@ -104,7 +104,7 @@ test('deselecting keeps following, choosing an interlocking ends it', async ({
   await page.keyboard.press('n');
   await expect(page.locator('.vehicle-details')).toBeVisible();
   await expect(map).toHaveAttribute('data-follow', /^lok-/);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Tw Testgleis West', exact: true })
     .click();

@@ -105,10 +105,10 @@ export function CouplingSection({ state }: { state: GameState }) {
         zeigt die Karte vergrößert runde Marken an den Kupplungen: rot trennt
         dort, grün kuppelt den berührenden Verband, auch hinter der Lok. Beim
         Überfahren nennt ein Schild die Aktion, etwa „Wagen ankuppeln“; fehlt
-        es, ist der andere Verband gerade beschäftigt. Unter Optionen → Ansicht
-        blendet „Kuppelstellen“ die Marken aus; die Kupplungen bleiben trotzdem
-        klickbar. Auch die Taste K erkennt berührende Wagen an beiden Enden.
-        Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten. Das
+        es, ist der andere Verband gerade beschäftigt. Unter Optionen → Karte &
+        Hilfen blendet „Kuppelstellen“ die Marken aus; die Kupplungen bleiben
+        trotzdem klickbar. Auch die Taste K erkennt berührende Wagen an beiden
+        Enden. Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten. Das
         HH-Drehschemelpaar wird gemeinsam gekauft und bewegt; zwischen seinen
         beiden Wagen gibt es keine Trennstelle. Seine gemeinsame Langholzladung
         fasst bis zu 30 t.

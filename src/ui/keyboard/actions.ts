@@ -8,6 +8,7 @@ import {
   tilt,
   nextLocomotive,
   switchInterlocking,
+  openInterlocking,
   escape,
   trigger,
   reverse,
@@ -201,7 +202,7 @@ export const ACTIONS: ShortcutAction[] = [
     label: 'Stellwerkleiste öffnen',
     context: 'global',
     keys: ['B'],
-    run: ui('interlocking'),
+    run: openInterlocking,
   },
   {
     id: 'close',

@@ -1,133 +1,16 @@
+import { OptionsSection } from './OptionsSection';
+import { MapAidOptions } from './MapAidOptions';
 import { InterfaceToggles } from './InterfaceOptions';
 import { ViewToggle } from '../common/ViewToggle';
 import { VariantButtons } from '../common/VariantButtons';
 import { TREE_DETAILS } from '../../rendering/trees/tree-detail-option';
-import { AidsToggle } from './StartOptions';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
 import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
 import { VoiceOptions } from './VoiceOptions';
-
-function HoverToggles({ ctx }: { ctx: AppCtx }) {
-  const v = ctx.ui.view;
-  return (
-    <>
-      <ViewToggle
-        label="Auswahlrahmen anzeigen"
-        text="Auswahlrahmen · Stellwerke / Fahrzeuge"
-        checked={v.showSelectionFrames}
-        onToggle={() => v.setShowSelectionFrames(!v.showSelectionFrames)}
-      />
-      <ViewToggle
-        label="Fahrstraßen bei Hover hervorheben"
-        text="Fahrstraße bei Hover"
-        checked={v.showRoutes}
-        onToggle={() => v.setShowRoutes(!v.showRoutes)}
-      />
-      <ViewToggle
-        label="Signale und Weichen bei Hover hervorheben"
-        text="Signale / Weichen bei Hover"
-        checked={v.showSignals}
-        onToggle={() => v.setShowSignals(!v.showSignals)}
-      />
-    </>
-  );
-}
-
-function MapToggles({ ctx }: { ctx: AppCtx }) {
-  const v = ctx.ui.view;
-  return (
-    <>
-      <ViewToggle
-        label="Fahrtziel der Lok anzeigen"
-        text="Zielmarker der ausgewählten Lok"
-        checked={v.showJourneyTargets}
-        onToggle={() => v.setShowJourneyTargets(!v.showJourneyTargets)}
-      />
-      <ViewToggle
-        label="Gleisnamen anzeigen"
-        text="Gleisnamen"
-        checked={v.showTrackNames}
-        onToggle={() => v.setShowTrackNames(!v.showTrackNames)}
-      />
-      <CouplerToggle ctx={ctx} />
-      <MarkerToggles ctx={ctx} />
-      <DebugToggle ctx={ctx} />
-    </>
-  );
-}
-
-function CouplerToggle({ ctx }: { ctx: AppCtx }) {
-  const v = ctx.ui.view;
-  return (
-    <ViewToggle
-      label="Kuppelstellen hervorheben"
-      text="Kuppelstellen der ausgewählten Lok"
-      checked={v.showCouplers}
-      title="Grün: hier ankuppeln. Rot: hier trennen. Auch ausgeblendet bleiben die Kupplungen beim Überfahren klickbar."
-      onToggle={() => v.setShowCouplers(!v.showCouplers)}
-    />
-  );
-}
-
-function MarkerToggles({ ctx }: { ctx: AppCtx }) {
-  const v = ctx.ui.view;
-  return (
-    <>
-      <ViewToggle
-        label="Ladezonen anzeigen"
-        text="Ladezonen"
-        checked={v.showLoadingZones}
-        onToggle={() => v.setShowLoadingZones(!v.showLoadingZones)}
-      />
-      <ViewToggle
-        label="Betriebs- und Wartungsbereiche anzeigen"
-        text="Betrieb und Wartung"
-        checked={v.showTrackAreas}
-        title="Blau: Ausziehgleise zwischen Rangiersignal und Rangierhalttafel. Violett: Wasserkran, Bekohlung und Werkstatt im Lokschuppen."
-        onToggle={() => v.setShowTrackAreas(!v.showTrackAreas)}
-      />
-      <ViewToggle
-        label="Blockabschnitte und Signalmarker anzeigen"
-        text="Blockabschnitte"
-        checked={v.showBlocks}
-        title="Blöcke, begrenzt durch Hauptsignale und Grenzzeichen: grün frei, gelb reserviert, rot besetzt. Querstriche markieren Signalstandorte."
-        onToggle={() => v.setShowBlocks(!v.showBlocks)}
-      />
-    </>
-  );
-}
-
-function DebugToggle({ ctx }: { ctx: AppCtx }) {
-  const p = ctx.ui.panels;
-  return (
-    <ViewToggle
-      label="Gleisbelegung anzeigen"
-      text="Gleisbelegung (Fahrzeugabschnitte)"
-      checked={p.debug}
-      onToggle={() => p.setDebug(!p.debug)}
-    />
-  );
-}
-
-function OptionsSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="options-section" aria-label={title}>
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 function GraphicsSection({ ctx }: { ctx: AppCtx }) {
   const v = ctx.ui.view;
@@ -183,21 +66,6 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
         <InterfaceToggles ctx={ctx} />
       </OptionsSection>
       <GraphicsSection ctx={ctx} />
-      <OptionsSection title="Karte">
-        <AidsToggle ctx={ctx} />
-        <div className="view-options-toggles">
-          <MapToggles ctx={ctx} />
-        </div>
-      </OptionsSection>
-      <OptionsSection title="Hervorhebung bei Hover">
-        <div className="view-options-toggles">
-          <HoverToggles ctx={ctx} />
-        </div>
-        <p>
-          Hervorhebungen gelten im ausgewählten Stellwerk beim Überfahren der
-          jeweiligen Hebel und Fahrstraßenschalter.
-        </p>
-      </OptionsSection>
       <VoiceOptions ctx={ctx} />
     </>
   );
@@ -205,6 +73,7 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
 
 const OPTION_TABS = [
   ['ansicht', 'Ansicht'],
+  ['karte', 'Karte & Hilfen'],
   ['stellwerk', 'Stellwerk'],
   ['tastatur', 'Tastatur'],
 ] as const;
@@ -226,6 +95,7 @@ function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
         </p>
       </div>
     );
+  if (tab === 'karte') return <MapAidOptions ctx={ctx} />;
   if (tab === 'tastatur') return <KeyboardSettings />;
   return <DisplaySections ctx={ctx} />;
 }

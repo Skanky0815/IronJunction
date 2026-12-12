@@ -7,7 +7,8 @@ it.each([false, true])(
   'shows the Gml catalogue and purchase option for cab=%s',
   (cab) => {
     renderShell();
-    fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
     const scope = within(
       screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }),
     );

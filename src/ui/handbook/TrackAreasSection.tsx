@@ -39,7 +39,7 @@ export function TrackAreasSection() {
         ))}
       </ul>
       <p>
-        Ein- und ausblenden unter „Optionen → Ansicht“: „Ladezonen“ sowie
+        Ein- und ausblenden unter „Optionen → Karte & Hilfen“: „Ladezonen“ sowie
         „Betrieb und Wartung“. Mit gedrückter Shift-Taste erscheinen alle
         Bereiche.
       </p>

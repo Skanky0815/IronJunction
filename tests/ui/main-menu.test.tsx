@@ -135,3 +135,30 @@ describe('Hauptmenü', () => {
     expect(screen.getByRole('dialog', { name: 'Pausenmenü' })).toBeTruthy();
   });
 });
+
+it.each(['start', 'pause'] as const)(
+  'returns from the viewing catalogue to the same %s menu without changing the game',
+  (mode) => {
+    const game = mode === 'start' ? coldStart().game : renderShell();
+    if (mode === 'pause') click('Menü');
+    const label = mode === 'start' ? 'Hauptmenü' : 'Pausenmenü';
+    const menu = screen.getByRole('dialog', { name: label });
+    const button = within(menu).getByRole('button', {
+      name: 'Fahrzeugkatalog',
+    });
+    button.focus();
+    const state = structuredClone(game.latest.state);
+    const commands = game.commands.length;
+    fireEvent.click(button);
+    const catalogue = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
+    expect(screen.queryByRole('dialog', { name: label })).toBeNull();
+    expect(
+      within(catalogue).queryByRole('button', { name: /kaufen|bestellen/i }),
+    ).toBeNull();
+    click('Fahrzeugkatalog schließen');
+    expect(screen.getByRole('dialog', { name: label })).toBe(menu);
+    expect(document.activeElement).toBe(button);
+    expect(game.commands).toHaveLength(commands);
+    expect(game.latest.state).toEqual(state);
+  },
+);

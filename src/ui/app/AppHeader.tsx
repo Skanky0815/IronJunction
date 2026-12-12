@@ -1,9 +1,7 @@
 import { openPauseMenu } from '../menu/menu-actions';
 import {
   BookOpen,
-  Building2,
   CalendarClock,
-  Library,
   Route,
   Settings2,
   Truck,
@@ -16,12 +14,9 @@ import { HeaderOperations } from './HeaderOperations';
 import { SceneName } from './SceneName';
 import { DEV_TOOLS } from '../common/debug';
 import { TemplatesButton } from '../dev/TemplatesButton';
-import { useShortcut } from '../keyboard/useShortcut';
 import { mark } from '../ledger/format';
-import { mainInterlocking } from '../../simulation/interlocking-order';
 
-type NavItem =
-  'fahrplan' | 'auftraege' | 'strecke' | 'kasse' | 'stellwerke' | 'betriebe';
+type NavItem = 'fahrplan' | 'auftraege' | 'strecke' | 'kasse' | 'betriebe';
 
 const DIALOG_NAV = {
   timetable: 'fahrplan',
@@ -36,7 +31,7 @@ function activeNav(ctx: AppCtx): NavItem | null {
   const dialog = ctx.ui.panels.serviceDialog;
   if (dialog) return DIALOG_NAV[dialog];
   if (ctx.ui.panels.industryDialog) return 'betriebe';
-  return ctx.ui.nav.selection?.kind === 'interlocking' ? 'stellwerke' : null;
+  return null;
 }
 
 function navClass(ctx: AppCtx, item: NavItem, primary = false) {
@@ -107,24 +102,6 @@ function CashbookButton({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function CatalogButton({ ctx }: { ctx: AppCtx }) {
-  const open = () => {
-    ctx.ui.panels.setServiceDialog(null);
-    ctx.ui.panels.setIndustryDialog(null);
-    ctx.ui.panels.setCatalog(true);
-  };
-  return (
-    <button
-      className="icon-button"
-      title="Fahrzeugkatalog"
-      aria-label="Katalog"
-      onClick={open}
-    >
-      <Library size={18} />
-    </button>
-  );
-}
-
 function MainNav({ ctx }: { ctx: AppCtx }) {
   return (
     <nav aria-label="Hauptnavigation">
@@ -138,7 +115,6 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
           Aufträge
         </DialogButton>
       </span>
-      <InterlockingTab ctx={ctx} />
       <DialogButton ctx={ctx} item="strecke" name="Streckenübersicht">
         <Route size={15} />
         Strecke
@@ -153,7 +129,6 @@ function TopActions({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="top-actions">
       {DEV_TOOLS && <TemplatesButton ctx={ctx} />}
-      <CatalogButton ctx={ctx} />
       <HandbookButton ctx={ctx} />
       <button
         className="icon-button"
@@ -208,28 +183,6 @@ function IndustriesTab({ ctx }: { ctx: AppCtx }) {
     >
       <Factory size={15} />
       Betriebe
-    </button>
-  );
-}
-
-function InterlockingTab({ ctx }: { ctx: AppCtx }) {
-  const shortcut = useShortcut('interlocking', 'Stellwerkleiste öffnen');
-  const active = activeNav(ctx) === 'stellwerke';
-  return (
-    <button
-      {...shortcut.props}
-      title={shortcut.title}
-      className={active ? 'active' : ''}
-      aria-current={active ? 'page' : undefined}
-      onClick={() =>
-        ctx.ui.select({
-          kind: 'interlocking',
-          id: mainInterlocking(ctx.state.network).id,
-        })
-      }
-    >
-      <Building2 size={15} />
-      Stellwerke
     </button>
   );
 }

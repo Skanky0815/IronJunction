@@ -1,6 +1,4 @@
-import { StartOptions } from './StartOptions';
 import { useEffect, useState } from 'react';
-import { TrainFront } from 'lucide-react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
 import { InterlockingChapter } from '../handbook/InterlockingChapter';
@@ -40,12 +38,10 @@ function HandbookSteps() {
   );
 }
 
-function StartChapter({ ctx }: { ctx: AppCtx }) {
+function StartChapter() {
   return (
     <>
-      <FirstSteps>
-        <StartOptions ctx={ctx} />
-      </FirstSteps>
+      <FirstSteps />
       <h3>Deine erste Wagengruppe</h3>
       <HandbookSteps />
       <p>
@@ -56,16 +52,6 @@ function StartChapter({ ctx }: { ctx: AppCtx }) {
         hinter der Lok, wechselt sie selbst die Fahrtrichtung; fährt sie gerade,
         hält sie vorher mit Betriebsbremsung an.
       </p>
-      <button
-        className="primary full"
-        onClick={() => {
-          ctx.ui.panels.setHandbook(false);
-          ctx.ui.select({ kind: 'vehicle', id: 'lok-01' });
-        }}
-      >
-        <TrainFront size={15} />
-        Mit der T 3 loslegen
-      </button>
     </>
   );
 }
@@ -79,7 +65,7 @@ const CHAPTERS = [
 type Chapter = (typeof CHAPTERS)[number][0];
 
 function ChapterContent({ ctx, chapter }: { ctx: AppCtx; chapter: Chapter }) {
-  if (chapter === 'start') return <StartChapter ctx={ctx} />;
+  if (chapter === 'start') return <StartChapter />;
   if (chapter === 'fahrzeuge') return <VehicleChapter state={ctx.state} />;
   if (chapter === 'betrieb') return <OperationsChapter />;
   return <InterlockingChapter />;

@@ -91,6 +91,7 @@ button svg {
   background: color-mix(in srgb, var(--green-900) 40%, transparent);
   backdrop-filter: blur(4px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   z-index: 100;
   padding: 25px;

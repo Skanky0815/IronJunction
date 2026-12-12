@@ -3,6 +3,7 @@ import {
   BookOpen,
   Download,
   MapPinned,
+  Library,
   Play,
   Plus,
   Save,
@@ -13,7 +14,14 @@ import type { AppCtx } from '../app/derive';
 import { hasSavedGame } from './menu-actions';
 
 export type MenuChoice =
-  'resume' | 'new' | 'load' | 'save' | 'options' | 'handbook' | 'stations';
+  | 'resume'
+  | 'new'
+  | 'load'
+  | 'save'
+  | 'options'
+  | 'handbook'
+  | 'stations'
+  | 'catalog';
 
 type Entry = [MenuChoice, string, LucideIcon];
 const ENTRIES: Entry[] = [
@@ -21,6 +29,7 @@ const ENTRIES: Entry[] = [
   ['new', 'Neues Spiel', Plus],
   ['load', 'Laden', Download],
   ['save', 'Speichern', Save],
+  ['catalog', 'Fahrzeugkatalog', Library],
   ['options', 'Optionen', Settings],
   ['handbook', 'Handbuch', BookOpen],
   ['stations', 'Stationsauswahl', MapPinned],

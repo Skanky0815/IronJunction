@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 function HeaderTour() {
   return (
     <li>
@@ -20,10 +18,11 @@ function StartList() {
         bedienst du im Stellwerk, Handweichen direkt am Hebel.
       </li>
       <li>
-        <b>Stellwerke</b> öffnet die Hebelbank: Weichen stellen, Fahrstraße
-        sperren, erst das Gleissperrsignal, für Zugfahrten danach das
-        Hauptsignal ziehen. Unter <b>Optionen → Stellwerk</b> lässt sich auf
-        automatischen Betrieb umschalten.
+        Die Sprungbuttons zu Stellwerken und Blockstellen öffnen deren
+        Hebelbank: Weichen stellen, Fahrstraße sperren, erst das
+        Gleissperrsignal, für Zugfahrten danach das Hauptsignal ziehen. Unter{' '}
+        <b>Optionen → Stellwerk</b> lässt sich auf automatischen Betrieb
+        umschalten.
       </li>
       <li>
         Im Inspektor <b>Fahrziel setzen</b> und das Zielgleis auf der Karte
@@ -32,14 +31,14 @@ function StartList() {
       <HeaderTour />
       <li>
         Das <b>Menü</b> (Zahnrad rechts oben) speichert und lädt den Spielstand,
-        öffnet dieses Handbuch und führt zu den Optionen mit Ansicht und
-        Tastenbelegung.
+        öffnet den Fahrzeugkatalog und dieses Handbuch. Unter Optionen findest
+        du Ansicht, Karte & Hilfen, Stellwerk und Tastenbelegung.
       </li>
     </ol>
   );
 }
 
-export function FirstSteps({ children }: { children?: ReactNode }) {
+export function FirstSteps() {
   return (
     <>
       <h2>Willkommen in Falkenried.</h2>
@@ -51,7 +50,6 @@ export function FirstSteps({ children }: { children?: ReactNode }) {
         dir, auch wenn sie unterschiedliche Hoheitszeichen tragen. Für die
         Zustellung zählen Wagennummer und Auftrag im Inspektor.
       </p>
-      {children}
       <h3>So startest du</h3>
       <StartList />
       <p className="subtle">

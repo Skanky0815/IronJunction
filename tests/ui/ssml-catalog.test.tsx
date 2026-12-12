@@ -4,7 +4,8 @@ import { renderShell } from './harness';
 import { SSML_GEOMETRY } from '../../src/shared/ssml-geometry';
 it('shows the SSml with its real portrait, accepted length and purchasing price', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
   fireEvent.click(scope.getByRole('button', { name: /SSml/ }));

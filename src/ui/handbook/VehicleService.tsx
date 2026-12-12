@@ -97,11 +97,11 @@ export function CargoSection() {
         beginnen Be- oder Entladen von selbst, sobald Lager und Verladezeit es
         zulassen. Einen Startknopf gibt es dort nicht; der Rangierschritt „Zum
         Beladen/Entladen abstellen“ stellt die Wagen ab und gibt die Lok frei.
-        Ein- und ausblenden lässt sich die Markierung unter „Optionen → Ansicht
-        → Ladezonen“. Während der Ladearbeit sind Bewegen und Trennen gesperrt.
-        Ankuppeln einer Lok unterbricht die Ladearbeit: Umgeschlagenes bleibt,
-        der Rest bleibt offen und beginnt nach erneutem Abstellen wieder. Am
-        Schotterwerk lädt die Lok selbst mit „Ladearbeiten starten“.
+        Ein- und ausblenden lässt sich die Markierung unter „Optionen → Karte &
+        Hilfen → Ladezonen“. Während der Ladearbeit sind Bewegen und Trennen
+        gesperrt. Ankuppeln einer Lok unterbricht die Ladearbeit: Umgeschlagenes
+        bleibt, der Rest bleibt offen und beginnt nach erneutem Abstellen
+        wieder. Am Schotterwerk lädt die Lok selbst mit „Ladearbeiten starten“.
       </p>
       <p>
         Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand

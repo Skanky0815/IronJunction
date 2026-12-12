@@ -1,6 +1,7 @@
 import { chooseVehicle, type AppCtx } from '../app/derive';
 import { TAP_DISTANCE } from './held-pan';
 import { resumeGame } from '../menu/menu-actions';
+import { mainInterlocking } from '../../simulation/interlocking-order';
 
 export const pan = (x: number, y: number) => (ctx: AppCtx) => {
   ctx.controls.current?.pan(x * TAP_DISTANCE, y * TAP_DISTANCE);
@@ -112,5 +113,13 @@ export function couple(ctx: AppCtx) {
   )
     return false;
   ctx.command({ type: 'couple', consistId: consist.id });
+  return true;
+}
+
+export function openInterlocking(ctx: AppCtx) {
+  ctx.ui.select({
+    kind: 'interlocking',
+    id: mainInterlocking(ctx.state.network).id,
+  });
   return true;
 }

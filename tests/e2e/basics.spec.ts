@@ -116,7 +116,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
 });
 
 async function clearSpI(page: Page) {
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
@@ -173,7 +173,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   await expect(
     page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
@@ -188,7 +188,7 @@ test('route knebels span their full row below the block apparatus without clippi
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   const fields = page.locator('.route-pair-switch');
   const first = (await fields.nth(0).boundingBox())!;
   const second = (await fields.nth(1).boundingBox())!;
@@ -220,7 +220,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await pauseGame(page);
   const camera = await map.getAttribute('data-camera-scale');
   const toggle = async () => {
-    await openOptions(page);
+    await openOptions(page, 'Karte & Hilfen');
     await page
       .getByRole('switch', { name: 'Auswahlrahmen anzeigen', exact: true })
       .click();
@@ -231,7 +231,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   await expect(
     page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
   await expect(
     page.getByRole('heading', { name: /Testgleis West$/ }),

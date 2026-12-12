@@ -52,7 +52,7 @@ it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung'
     consistId: 'c1',
     neighbourId: 'lindenau',
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Stellwerke' }));
+  fireEvent.click(screen.getByRole('button', { name: '2Stellwerk Fw' }));
   fireEvent.click(
     screen.getByRole('button', { name: 'Ai Anschlüsse Industrie' }),
   );

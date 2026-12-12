@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
 import { currentScene } from '../app/scene';
 import { MenuButtons, type MenuChoice } from './MenuButtons';
+import { menuDialogOpen, useMenuDialog } from './useMenuDialog';
 import {
   loadSavedGame,
   resumeGame,
@@ -16,6 +17,7 @@ type Pending = 'new' | 'load' | null;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 function useMenuChoice(ctx: AppCtx) {
+  const showDialog = useMenuDialog(ctx);
   const [note, setNote] = useState<string | null>(null),
     [confirm, setConfirm] = useState<Pending>(null),
     [teaser, setTeaser] = useState(false);
@@ -30,11 +32,11 @@ function useMenuChoice(ctx: AppCtx) {
     run(() => (kind === 'new' ? startNewGame(ctx) : loadSavedGame(ctx)));
   const choose = (choice: MenuChoice) => {
     if (choice === 'resume') return resumeGame(ctx);
-    if (choice === 'options') return ctx.ui.panels.setOptionsOpen(true);
-    if (choice === 'handbook') return ctx.ui.panels.setHandbook(true);
+    if (showDialog(choice)) return;
     if (choice === 'stations') return setTeaser((t) => !t);
     if (choice === 'save')
       return run(() => saveCurrentGame(ctx), 'Spielstand gespeichert.');
+    if (choice !== 'new' && choice !== 'load') return;
     if (ctx.ui.menu.menu === 'pause' && unsaved(ctx)) return setConfirm(choice);
     start(choice);
   };
@@ -45,8 +47,13 @@ export function MainMenu({ ctx }: { ctx: AppCtx }) {
   const choice = useMenuChoice(ctx);
   const pause = ctx.ui.menu.menu === 'pause';
   const scene = currentScene();
+  const covered = menuDialogOpen(ctx);
   return (
-    <div className={`game-menu ${pause ? 'pause' : 'start'}`}>
+    <div
+      className={`game-menu ${pause ? 'pause' : 'start'} ${covered ? 'is-covered' : ''}`}
+      inert={covered}
+      aria-hidden={covered || undefined}
+    >
       <section
         className="game-menu-panel"
         role="dialog"

@@ -98,10 +98,10 @@ describe('Personenzug einrichten', () => {
 describe('Optionen', () => {
   it('switch map overlays without releasing a prepared route', () => {
     const game = renderShell();
-    click('Stellwerke');
+    click('2Stellwerk Fw');
     click('Fahrstraße ab Hs W sperren');
     openOptions();
-    fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Karte & Hilfen' }));
     for (const name of [
       'Fahrstraßen bei Hover hervorheben',
       'Signale und Weichen bei Hover hervorheben',
@@ -134,7 +134,7 @@ describe('Optionen', () => {
     ) as HTMLSelectElement;
     fireEvent.change(mode, { target: { value: 'automatic' } });
     expect(game.latest.state.interlockingMode).toBe('automatic');
-    fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Karte & Hilfen' }));
     fireEvent.click(
       screen.getByRole('switch', { name: 'Fahrtziel der Lok anzeigen' }),
     );
@@ -184,7 +184,8 @@ describe('Handbuch', () => {
 describe('Katalog', () => {
   it('shows groups, details, variants, portraits and search', () => {
     renderShell();
-    click('Katalog');
+    click('Menü');
+    click('Fahrzeugkatalog');
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
     expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
@@ -248,7 +249,6 @@ describe('Hauptnavigation', () => {
     expect(items.map((b) => b.textContent)).toEqual([
       'Fahrplan',
       'Aufträge',
-      'Stellwerke',
       'Strecke',
       'Betriebe',
       'Kasse 25.000 M',
@@ -259,7 +259,6 @@ describe('Hauptnavigation', () => {
     const current = () => nav.querySelectorAll('[aria-current="page"]');
     expect(current()).toHaveLength(0);
     for (const [name, expected] of [
-      ['Stellwerke', 'Stellwerke'],
       ['Streckenübersicht', 'Strecke'],
       ['Aufträge', 'Aufträge'],
       ['Fahrplan', 'Fahrplan'],

@@ -3,7 +3,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 it('groups both baggage coaches and changes portrait, price and service information', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
   fireEvent.click(

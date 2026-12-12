@@ -150,7 +150,7 @@ export async function resumeFromMenu(page: Page) {
 
 export async function openOptions(
   page: Page,
-  tab: 'Ansicht' | 'Stellwerk' | 'Tastatur' = 'Ansicht',
+  tab: 'Ansicht' | 'Karte & Hilfen' | 'Stellwerk' | 'Tastatur' = 'Ansicht',
 ) {
   const menu = await openMenu(page);
   await menu.getByRole('button', { name: 'Optionen', exact: true }).click();
@@ -208,7 +208,7 @@ async function openEquipment(
       ? testgleisState().network
       : createWorld().network;
   const name = equipmentName(n, kind, id);
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   const lever = page.getByRole('button', {
     name: `${kind === 'signal' ? 'Signalhebel' : 'Hebel'} ${name} umlegen`,
     exact: true,

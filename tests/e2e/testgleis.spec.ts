@@ -20,7 +20,7 @@ test('the test track opens its own interlocking and throws the turnout by lever'
   await expect(page.getByLabel('Betriebsstelle Testgleis')).toContainText(
     'Weiche · Signale · Stellwerk',
   );
-  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  await page.keyboard.press('b');
   await expect(
     page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();

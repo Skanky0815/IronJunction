@@ -1,22 +1,27 @@
 import { expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { renderShell, openOptions } from './harness';
 
 function click(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
 
-it('offers beginner aids in the handbook and switches all options and the real interlocking mode', () => {
+it('keeps introductory instructions free of startup controls and exposes aids in their own options tab', () => {
   const game = renderShell();
-  expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
   click('Handbuch');
   const book = screen.getByRole('dialog', { name: 'Handbuch' });
-  const scope = within(book);
+  expect(book.textContent).not.toContain('Dein Einstieg');
   expect(
-    scope.getByRole('region', { name: 'Dein Einstieg' }).textContent,
-  ).toContain('Neu hier?');
-  expect(book.textContent).toContain('Optionen → Ansicht wieder ausschalten');
-  const aids = scope.getByRole('switch', { name: 'Alle Hilfsmarkierungen' });
+    screen.queryByRole('button', { name: 'Mit der T 3 loslegen' }),
+  ).toBeNull();
+  expect(book.querySelector('[role="switch"]')).toBeNull();
+  click('Handbuch schließen');
+  openOptions();
+  expect(
+    screen.queryByRole('switch', { name: 'Alle Hilfsmarkierungen' }),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: 'Karte & Hilfen' }));
+  const aids = screen.getByRole('switch', { name: 'Alle Hilfsmarkierungen' });
   for (const enabled of [false, true]) {
     fireEvent.click(aids);
     expect(aids.getAttribute('aria-checked')).toBe(String(enabled));
@@ -29,59 +34,53 @@ it('offers beginner aids in the handbook and switches all options and the real i
       showJourneyTargets: enabled,
       showLoadingZones: enabled,
       showTrackAreas: enabled,
+      showCouplers: enabled,
     });
     expect(game.latest.ctx!.ui.panels.debug).toBe(enabled);
   }
-  fireEvent.click(
-    scope.getByRole('switch', { name: 'Automatische Stellwerke' }),
-  );
-  expect(game.commands.at(-1)).toEqual({
-    type: 'interlockingMode',
-    mode: 'automatic',
+  fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
+  fireEvent.change(screen.getByLabelText('Stellwerksbedienung'), {
+    target: { value: 'automatic' },
   });
   expect(game.latest.state.interlockingMode).toBe('automatic');
-  expect(
-    scope
-      .getByRole('switch', { name: 'Automatische Stellwerke' })
-      .getAttribute('aria-checked'),
-  ).toBe('true');
-  click('Handbuch schließen');
-  openOptions();
-  fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
-  expect(
-    (screen.getByLabelText('Stellwerksbedienung') as HTMLSelectElement).value,
-  ).toBe('automatic');
-  fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
-  expect(
-    screen
-      .getByRole('switch', { name: 'Gleisbelegung anzeigen' })
-      .getAttribute('aria-checked'),
-  ).toBe('true');
 });
 
-it('blocks changing the startup interlocking mode while a route is prepared and keeps aid controls available', () => {
+it('blocks changing the interlocking mode while a route is prepared and keeps aid controls available', () => {
   const game = renderShell();
-  click('Stellwerke');
+  click('2Stellwerk Fw');
   click('Fahrstraße ab Hs W sperren');
   expect(game.latest.state.preparedRoutes).toHaveLength(1);
-  click('Handbuch');
-  const book = within(screen.getByRole('dialog', { name: 'Handbuch' }));
-  const automatic = book.getByRole('switch', {
-    name: 'Automatische Stellwerke',
-  }) as HTMLButtonElement;
+  openOptions();
+  fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
+  const automatic = screen.getByLabelText(
+    'Stellwerksbedienung',
+  ) as HTMLSelectElement;
   expect(automatic.disabled).toBe(true);
-  expect(
-    book.getByText('Vor dem Wechsel alle Fahrstraßen auflösen.'),
-  ).toBeTruthy();
-  const commands = game.commands.length;
-  fireEvent.click(automatic);
-  expect(game.commands).toHaveLength(commands);
+  expect(automatic.title).toBe('Vor Wechsel alle Fahrstraßen auflösen.');
   expect(game.latest.state.interlockingMode).toBe('manual');
-  const aids = book.getByRole('switch', {
+  fireEvent.click(screen.getByRole('tab', { name: 'Karte & Hilfen' }));
+  const aids = screen.getByRole('switch', {
     name: 'Alle Hilfsmarkierungen',
   }) as HTMLButtonElement;
   expect(aids.disabled).toBe(false);
   fireEvent.click(aids);
   expect(game.latest.ctx!.ui.view.showSelectionFrames).toBe(false);
   expect(game.latest.state.preparedRoutes).toHaveLength(1);
+});
+
+it('restores persisted aid choices independently of the visible options tab', () => {
+  window.localStorage.setItem('ironjunction.showCouplers', 'false');
+  window.localStorage.setItem('ironjunction.showBlocks', 'true');
+  window.localStorage.setItem('ironjunction.showSignals', 'invalid');
+  const game = renderShell();
+  expect(game.latest.ctx!.ui.view.showCouplers).toBe(false);
+  expect(game.latest.ctx!.ui.view.showBlocks).toBe(true);
+  expect(game.latest.ctx!.ui.view.showSignals).toBe(true);
+  openOptions();
+  fireEvent.click(screen.getByRole('tab', { name: 'Karte & Hilfen' }));
+  fireEvent.click(
+    screen.getByRole('switch', { name: 'Kuppelstellen hervorheben' }),
+  );
+  expect(window.localStorage.getItem('ironjunction.showCouplers')).toBe('true');
+  expect(window.localStorage.getItem('ironjunction.showBlocks')).toBe('true');
 });

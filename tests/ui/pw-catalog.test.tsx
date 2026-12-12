@@ -4,7 +4,8 @@ import { renderShell } from './harness';
 
 it('zeigt den Pwg im Katalog mit gemeinsamem Portrait, Einsatzdaten und Kosten', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.change(scope.getByLabelText('Bauart suchen'), {
     target: { value: 'Pwg' },

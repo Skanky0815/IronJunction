@@ -16,6 +16,7 @@ import { deriveSelection, type AppCtx } from '../../src/ui/app/derive';
 import { useAppUi } from '../../src/ui/app/useAppUi';
 import { AppHeader } from '../../src/ui/app/AppHeader';
 import { AppOverlays } from '../../src/ui/app/AppOverlays';
+import { JumpBar } from '../../src/ui/jump/JumpBar';
 import { Inspector } from '../../src/ui/app/Inspector';
 import { inspectorVisible } from '../../src/ui/app/Workspace';
 
@@ -26,6 +27,19 @@ class QuietResizeObserver {
 }
 
 beforeEach(() => {
+  for (const key of [
+    'showCouplers',
+    'showRoutes',
+    'showSignals',
+    'showTrackNames',
+    'showSelectionFrames',
+    'showBlocks',
+    'showJourneyTargets',
+    'showLoadingZones',
+    'showTrackAreas',
+    'debug',
+  ])
+    window.localStorage.removeItem(`ironjunction.${key}`);
   window.localStorage.setItem('ironjunction.startMenu', 'false');
   globalThis.ResizeObserver ??= QuietResizeObserver;
 });
@@ -53,7 +67,10 @@ export function renderWithGame(
   function Harness() {
     const [state, setState] = useState(initial);
     const ui = useAppUi();
-    const controls = useRef<MapControls | null>(null);
+    const controls = useRef<MapControls | null>({
+      focus() {},
+      settle() {},
+    } as unknown as MapControls);
     const command = (c: Command) => {
       commands.push(c);
       setState((prev) => step(prev, c));
@@ -90,6 +107,7 @@ export function Shell({ ctx }: { ctx: AppCtx }) {
   return (
     <>
       <AppHeader ctx={ctx} />
+      <JumpBar ctx={ctx} />
       {inspectorVisible(ctx) && <Inspector ctx={ctx} />}
       <AppOverlays ctx={ctx} error="" />
     </>

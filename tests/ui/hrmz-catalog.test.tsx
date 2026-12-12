@@ -3,7 +3,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 it('offers both complete Drehschemel pairs in one goods family with the actual portraits and prices', () => {
   renderShell();
-  fireEvent.click(screen.getByRole('button', { name: 'Katalog' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
   fireEvent.click(scope.getByRole('button', { name: /^HH/ }));

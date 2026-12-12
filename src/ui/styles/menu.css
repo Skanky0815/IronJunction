@@ -96,3 +96,12 @@
   font-size: 26px;
   font-weight: 400;
 }
+
+.game-menu.is-covered {
+  visibility: hidden;
+  pointer-events: none;
+}
+.game-menu-panel {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
