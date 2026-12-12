@@ -25,7 +25,11 @@ import { couplerPoints } from './couplers';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import { driverCall, radio, voiced } from './radio';
-import { finalGoal, reportShuntingStart } from './shunting-voice';
+import {
+  finalGoal,
+  reportShuntingStart,
+  reportShuntHold,
+} from './shunting-voice';
 import { locomotiveConsist } from './shunting-plan';
 import { vehiclePoses } from './track';
 import { reportRefusedPoints } from './switch-radio';
@@ -84,9 +88,11 @@ function couplePoint(s: GameState, c: Consist, other: Consist) {
   );
 }
 
+const SPLIT_GROUP = 'Wagengruppe steht nicht mehr beisammen.';
+
 function approach(s: GameState, c: Consist, wagonIds: string[]) {
   const g = group(s, wagonIds);
-  if (!g) return 'Wagengruppe steht nicht mehr beisammen.';
+  if (!g) return SPLIT_GROUP;
   const point = couplePoint(s, c, g);
   if (point) return attempt(s, point.command);
   const pose = vehiclePoses(s).find((p) => p.id === wagonIds[0])!;
@@ -216,23 +222,38 @@ function interrupt(o: ShuntingOrder) {
   o.reason = 'Fahrt angehalten · Fortsetzen beginnt den Schritt neu.';
 }
 
+function beginStep(
+  s: GameState,
+  c: Consist,
+  o: ShuntingOrder,
+  step: ShuntStep,
+) {
+  if (moving(c) || c.service) return void (o.reason = c.status);
+  const error = begin(s, c, step, o.locomotiveId);
+  if (error && error !== o.reason)
+    reportRefusedPoints(s, c, stepGoal(s, step), error);
+  if (
+    cargoStep(step) ||
+    step.kind === 'detach' ||
+    error === SPLIT_GROUP ||
+    (!error && o.reason === SPLIT_GROUP)
+  )
+    reportShuntHold(s, c, o, error);
+  o.reason = error ?? '';
+  o.started = !error;
+  if (o.started) reportStart(s, o, c);
+}
+
 function runOrder(s: GameState, o: ShuntingOrder) {
   const c = locomotiveConsist(s, o.locomotiveId);
   if (!c || c.offstage) return interrupt(o);
   const step = o.steps[o.current];
-  if (!o.started) {
-    if (moving(c) || c.service) return void (o.reason = c.status);
-    const error = begin(s, c, step, o.locomotiveId);
-    if (error && error !== o.reason)
-      reportRefusedPoints(s, c, stepGoal(s, step), error);
-    o.reason = error ?? '';
-    o.started = !error;
-    if (o.started) reportStart(s, o, c);
-    return;
-  }
+  if (!o.started) return beginStep(s, c, o, step);
   const state = check(s, c, step);
   if (state === 'done') return finishStep(s, o);
   if (state === 'interrupted') return interrupt(o);
+  if (state.wait === SPLIT_GROUP) reportShuntHold(s, c, o, state.wait);
+  else if (o.reason === SPLIT_GROUP) reportShuntHold(s, c, o, null);
   o.reason = state.wait;
 }
 

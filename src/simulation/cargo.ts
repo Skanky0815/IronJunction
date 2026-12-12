@@ -1,3 +1,5 @@
+import { resumeStockWork } from './stock-radio';
+import { reportQuarryStart } from './cargo-radio';
 import { underQuarry } from './quarry-site';
 import { settleDelivery } from './settlement';
 import { loadingZone, loadingZoneHint } from './loading-zones';
@@ -84,6 +86,11 @@ export function cargoWaitReason(s: GameState, o: CargoOrder): string | null {
   const site = siteIndustry(o.site);
   if (!openAt(site.loading, s.time))
     return `Verladung am ${site.name} nur ${hoursLabel(site.loading)} Uhr.`;
+  return stockWaitReason(s, o);
+}
+
+export function stockWaitReason(s: GameState, o: CargoOrder) {
+  const site = siteIndustry(o.site);
   const store = storeState(s, site.id, o.commodity)!;
   const config = site.stores.find((x) => x.commodity === o.commodity)!;
   if (o.operation === 'load' && store.amount <= EPSILON)
@@ -138,10 +145,23 @@ export function tickCargo(s: GameState, dt: number): CargoOrder[] {
   const finished: CargoOrder[] = [];
   for (const o of s.orders) {
     if (o.phase !== 'working') continue;
+    const before = s.vehicles[o.vehicleId].load;
+    const freshUnload = o.operation === 'unload' && o.remaining === o.duration;
     const done = progressOrder(s, o, dt);
+    if (o.stockWaitReported && s.vehicles[o.vehicleId].load !== before)
+      resumeStockWork(s, o, freshUnload);
     if (done) finished.push(done);
     syncCargoVehicle(s.vehicles[o.vehicleId], o);
     const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId))!;
+    if (
+      o.site === 'mine' &&
+      c.quarry &&
+      !c.quarry.startReported &&
+      s.vehicles[o.vehicleId].load > before
+    ) {
+      c.quarry.startReported = true;
+      reportQuarryStart(s, o);
+    }
     if (!cargoBusy(s, c)) c.status = 'Ladearbeiten abgeschlossen';
   }
   return finished;

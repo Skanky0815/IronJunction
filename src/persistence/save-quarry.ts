@@ -96,6 +96,7 @@ function invalidState(c: Consist) {
       phase: '',
       elapsed: 0,
       stopped: false,
+      startReported: false,
       closeGate: 0,
     }) ||
     !['position', 'open', 'load', 'close'].includes(q.phase) ||

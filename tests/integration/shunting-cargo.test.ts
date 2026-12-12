@@ -53,7 +53,16 @@ it('completes positioning, loading and closing before continuing the chain witho
     ids = Object.keys(s.vehicles).sort();
   const mass = storeState(s, 'mine', 'Schotter')!.amount;
   plan(s, loadStep(s), true);
+  const calls = () =>
+    s.events
+      .filter((e) => e.radio?.speaker === 'emil-kroll')
+      .map((e) => e.radio?.line?.id);
+  until(s, () => c.quarry?.phase === 'load');
+  expect(calls()).toEqual([]);
+  tick(s);
+  expect(calls()).toEqual(['quarry-loading']);
   until(s, () => s.shunting[0].current > 0);
+  expect(calls()).toEqual(['quarry-loading', 'cargo-loaded']);
   expect(c.quarry).toBeUndefined();
   expect(
     s.orders.filter((o) => o.site === 'mine').every((o) => o.phase === 'ready'),
@@ -109,6 +118,16 @@ it('does not silently skip a loading step whose wagon was removed', () => {
     status: 'running',
   });
   expect(s.shunting[0].reason).toContain('angekuppelt');
+  for (let i = 0; i < 60; i++) tick(s);
+  const calls = s.events.filter((e) => e.radio?.line?.id === 'shunt-blocked');
+  expect(calls).toHaveLength(1);
+  expect(calls[0].radio?.speaker).toBe('otto-krueger');
+  expect(calls[0].message).toContain(s.vehicles['wagen-01'].number);
+  s.consists[0].vehicleIds.push('wagen-01', 'wagen-02', 'wagen-03');
+  tick(s);
+  expect(
+    s.events.filter((e) => e.radio?.line?.id === 'shunt-start'),
+  ).toHaveLength(1);
 });
 it('uses the same station path for unloading at a second data-defined facility', () => {
   industry('saw').loadingFacility = {

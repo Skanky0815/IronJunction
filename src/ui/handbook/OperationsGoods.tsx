@@ -83,9 +83,11 @@ function QuarryInstructions() {
       Schotterauftrag auswählen und auf das Werk klicken. Der Verband stellt die
       Wagen einzeln unter den mittleren Auslauf, belädt sie im Stand und rückt
       nach geschlossenem Schieber weiter. W11 vorher auf Verladegleis stellen.
-      Vorrat, Verladezeiten und Fahrweg begrenzen den Ablauf. „Anhalten“
-      unterbricht und schließt den Schieber; die Teilbeladung bleibt erhalten.
-      Erneut auf das Werk klicken setzt die offenen Aufträge fort.
+      Emil Kroll meldet sich, sobald der erste Schotter in den Wagen fällt, und
+      erneut, wenn alle Wagen beladen sind. Fehlt Vorrat oder ist die
+      Verladezeit vorbei, wartet der Verband. „Anhalten“ schließt den Schieber.
+      Die Teilbeladung bleibt erhalten. Erneut auf das Werk klicken setzt die
+      offenen Aufträge fort.
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { voiceText } from '../../src/shared/voice-lines';
 import { accelerationLimit } from '../../src/simulation/motion';
 import { expect, it } from 'vitest';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
@@ -8,6 +9,9 @@ import { occupancy } from '../../src/simulation/track';
 import { underQuarry } from '../../src/simulation/quarry-site';
 import { quarryWorldFrame } from '../../src/rendering/quarry-world-frame';
 import type { GameState } from '../../src/shared/types';
+
+const starts = (s: GameState) =>
+  s.events.filter((e) => e.radio?.line?.id === 'quarry-loading');
 
 function setup() {
   const s = quarryGameSetup();
@@ -79,6 +83,9 @@ it('closes before releasing a stopped loading job and resumes its preserved part
   expect(s.vehicles['wagen-01'].load).toBe(loaded);
   s = validateSave(s);
   applyCommand(s, { type: 'loadQuarry', consistId: 'c1' });
+  expect(starts(s)).toHaveLength(1);
+  until(s, () => s.vehicles['wagen-01'].load > loaded);
+  expect(starts(s)).toHaveLength(2);
   until(s, () => s.vehicles['wagen-01'].load === 15);
   expect(mass(s)).toBeCloseTo(total, 6);
 });
@@ -132,4 +139,96 @@ it('freezes loading and gate state during pause and continues identically after 
     tick(restored);
   }
   expect(restored).toEqual(s);
+  expect(starts(restored)).toHaveLength(1);
+});
+
+it.each(['Bestand', 'Verladezeit'])(
+  'meldet erst die erste Menge bei blockierter Verladung durch %s',
+  (reason) => {
+    let s = setup();
+    applyCommand(s, { type: 'loadQuarry', consistId: 'c1' });
+    until(s, () => s.consists[0].quarry?.phase === 'open');
+    const store = storeState(s, 'mine', 'Schotter')!;
+    const stock = store.amount;
+    if (reason === 'Bestand') store.amount = 0;
+    else s.time = 23 * 3600;
+    until(s, () => s.consists[0].quarry?.phase === 'load');
+    for (let i = 0; i < 10; i++) tick(s);
+    expect(s.vehicles['wagen-01'].load).toBe(0);
+    expect(starts(s)).toHaveLength(0);
+    store.amount = stock;
+    s = validateSave(JSON.parse(JSON.stringify(s)));
+    if (reason === 'Verladezeit') s.time = (24 + 8) * 3600;
+    tick(s);
+    expect(s.vehicles['wagen-01'].load).toBeGreaterThan(0);
+    expect(starts(s)).toHaveLength(1);
+    const call = starts(s)[0].radio!;
+    expect(call.speaker).toBe('emil-kroll');
+    expect(call.targets).toEqual([
+      { kind: 'vehicle', id: 'wagen-01' },
+      { kind: 'industry', id: 'mine' },
+    ]);
+    for (const dialect of ['standard', 'falkenried'] as const)
+      expect(voiceText(call.line, call.speaker, dialect)).toContain(
+        'Emil vom Schotterwerk',
+      );
+    expect(s.events.some((e) => e.radio?.line?.id === 'cargo-loaded')).toBe(
+      false,
+    );
+  },
+);
+
+it('bleibt beim Abbruch vor dem ersten Schotter stumm', () => {
+  const s = setup();
+  applyCommand(s, { type: 'loadQuarry', consistId: 'c1' });
+  until(s, () => s.consists[0].quarry?.phase === 'open');
+  applyCommand(s, { type: 'stop', consistId: 'c1' });
+  until(s, () => !s.consists[0].quarry);
+  expect(starts(s)).toHaveLength(0);
+});
+
+it('meldet einen leeren Bunker erst im laufenden Auftrag und die Wiederaufnahme einmal', () => {
+  let s = setup();
+  applyCommand(s, { type: 'loadQuarry', consistId: 'c1' });
+  until(s, () => s.vehicles['wagen-01'].load >= 1);
+  const store = storeState(s, 'mine', 'Schotter')!;
+  const amount = store.amount;
+  store.amount = 0;
+  for (let i = 0; i < 60; i++) tick(s);
+  const calls = () =>
+    s.events
+      .filter((e) => e.radio?.speaker === 'emil-kroll')
+      .map((e) => e.radio?.line?.id);
+  expect(calls()).toEqual(['quarry-loading', 'stock-empty']);
+  store.amount = amount;
+  s = validateSave(structuredClone(s));
+  for (let i = 0; i < 40; i++) tick(s);
+  expect(calls()).toEqual(['quarry-loading', 'stock-empty', 'stock-resumed']);
+});
+
+it('meldet den leeren Bunker auch beim Wagenwechsel und wartet auf echten Nachschub', () => {
+  const s = setup();
+  applyCommand(s, { type: 'loadQuarry', consistId: 'c1' });
+  until(s, () => s.vehicles['wagen-01'].load === 15);
+  const store = storeState(s, 'mine', 'Schotter')!;
+  const stock = store.amount;
+  store.amount = 0;
+  until(
+    s,
+    () => s.events.some((e) => e.radio?.line?.id === 'stock-empty'),
+    800,
+  );
+  expect(underQuarry(s, 'wagen-02')).toBe(true);
+  expect(s.vehicles['wagen-02'].load).toBe(0);
+  store.amount = stock;
+  until(s, () => s.consists[0].quarry?.phase === 'open');
+  expect(s.events.some((e) => e.radio?.line?.id === 'stock-resumed')).toBe(
+    false,
+  );
+  until(s, () => s.vehicles['wagen-02'].load > 0);
+  expect(
+    s.events
+      .filter((e) => e.radio?.speaker === 'emil-kroll')
+      .map((e) => e.radio?.line?.id),
+  ).toEqual(['quarry-loading', 'stock-empty', 'stock-resumed']);
 });

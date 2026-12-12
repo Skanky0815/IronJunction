@@ -49,6 +49,7 @@ export function startQuarryLoading(
     phase: 'position',
     elapsed: 0,
     stopped: false,
+    startReported: false,
     closeGate: 1,
   };
   emit(
@@ -59,8 +60,9 @@ export function startQuarryLoading(
 export function stopQuarryLoading(s: GameState, c: Consist) {
   const q = c.quarry;
   if (!q) return;
-  if (q.phase === 'position') return void delete c.quarry;
   const o = current(s, c);
+  if (o) delete o.stockWaitReported;
+  if (q.phase === 'position') return void delete c.quarry;
   if (o?.phase === 'working') o.phase = 'pending';
   q.stopped = true;
   if (q.phase === 'close') return;

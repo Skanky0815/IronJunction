@@ -46,6 +46,14 @@ export const INDUSTRY_LINES: LineTable = {
         `Am Sägewerk stehen ${stock(v, 'falkenried')} zur Abholung bereit.`,
     },
   },
+  'quarry-loading': {
+    'emil-kroll': {
+      standard: () =>
+        'Hier Emil vom Schotterwerk. Wir fangen jetzt mit dem Beladen an.',
+      falkenried: () =>
+        'Hier Emil vom Schotterwerk. Der Schotter läuft, wir legen los!',
+    },
+  },
   'cargo-loaded': {
     'willi-boettcher': {
       standard: (v) =>

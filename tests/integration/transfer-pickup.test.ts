@@ -44,6 +44,13 @@ describe('Eigene Lok holt die regulären Übergabewagen am Nachbarbahnhof', () =
     const ids = pickupIds(s);
     expect(ids.length).toBeGreaterThan(0);
     expect(s.transfers.pickups).toHaveLength(1);
+    const calls = s.events.filter((e) => e.radio?.line?.id === 'pickup-ready');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].radio).toMatchObject({
+      speaker: 'friedrich-lehmann',
+      targets: [{ kind: 'vehicle', id: 'lok-01' }],
+      line: { vars: { count: String(ids.length) } },
+    });
     for (const id of ids) {
       const order = s.orders.find((o) => o.vehicleId === id)!;
       expect(order.from).toBe('lindenau');

@@ -154,8 +154,17 @@ describe('Werkstatt', () => {
     applyCommand(s, { type: 'couple', consistId: third.id, at: 'rear' });
     settleShunter(s);
     expect(second.vehicleIds).toHaveLength(1);
-    for (let i = 0; i < 121 * 20; i++) tick(s);
+    c1.service!.remaining = 0.05;
+    for (let i = 0; i < 10; i++) tick(s);
+    expect(s.events.some((e) => e.radio?.line?.id === 'workshop-free')).toBe(
+      false,
+    );
     expect(third.service?.kind).toBe('repair');
+    const starts = s.events.filter(
+      (e) => e.radio?.line?.id === 'workshop-start',
+    );
+    expect(starts).toHaveLength(1);
+    expect(starts[0].radio?.targets[0].id).toBe(third.vehicleIds[0]);
     expect(s.workshop.queue).toEqual([]);
   });
 
@@ -170,6 +179,14 @@ describe('Werkstatt', () => {
     for (const c of [c1, second, third])
       applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
     third.head -= 40;
+    c1.service!.remaining = 0.05;
+    for (let i = 0; i < 10; i++) tick(s);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'workshop-free'),
+    ).toHaveLength(1);
+    expect(s.events.some((e) => e.radio?.line?.id === 'workshop-start')).toBe(
+      false,
+    );
     tick(s);
     expect(s.workshop.queue).toEqual([]);
   });

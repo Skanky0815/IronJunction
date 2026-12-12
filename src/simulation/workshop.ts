@@ -1,5 +1,6 @@
 import type { Consist, GameState } from '../shared/types';
 import { applyCommand } from './engine';
+import { driverCall, radio, voiced } from './radio';
 import { emit } from './engine-events';
 import { canService, inDepot } from './service';
 
@@ -50,17 +51,37 @@ export function waitForWorkshop(s: GameState, c: Consist) {
   return true;
 }
 
-export function tickWorkshop(s: GameState) {
+function startWaitingRepair(s: GameState, next: Consist) {
+  applyCommand(
+    s,
+    { type: 'service', consistId: next.id, kind: 'repair' },
+    true,
+  );
+  if (next.service?.kind === 'repair')
+    radio(
+      s,
+      voiced(driverCall(s, next), 'workshop-start', {}),
+      'Wartezeit vorbei. Reparatur beginnt.',
+    );
+}
+
+export function tickWorkshop(s: GameState, released?: Consist) {
   const queue = s.workshop.queue.filter((id) => atWorkshop(s, id));
   s.workshop.queue = queue;
   if (workshopInUse(s) >= WORKSHOP_PLACES) return;
   const next = queue
     .map((id) => consistOf(s, id)!)
     .find((c) => !canService(s, c, 'repair'));
-  if (next)
-    applyCommand(
+  if (next) startWaitingRepair(s, next);
+  if (
+    released &&
+    !s.workshop.queue.length &&
+    workshopInUse(s) < WORKSHOP_PLACES
+  )
+    radio(
       s,
-      { type: 'service', consistId: next.id, kind: 'repair' },
-      true,
+      voiced(driverCall(s, released), 'workshop-free', {}),
+      'In der Werkstatt ist wieder Platz.',
+      'success',
     );
 }

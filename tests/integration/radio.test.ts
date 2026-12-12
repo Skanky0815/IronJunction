@@ -93,7 +93,7 @@ describe('Funkmeldungen', () => {
     });
   });
 
-  it('meldet Schotter nicht pro Wagen, sondern erst am Ende der Verladung', () => {
+  it('meldet den Abschluss der Schotterverladung nur für den gesamten Auftrag', () => {
     const s = createWorld();
     const orders = sawJob(s, ['ready']);
     orders[0].site = 'mine';

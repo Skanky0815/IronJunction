@@ -80,26 +80,24 @@ function RadioSenders() {
   return (
     <ul>
       <li>
-        <b>Lokführer</b> melden den Beginn eines Rangierauftrags, den Halt vor
-        einem Signal, auf welchen Zug sie warten, wenn er ihren Fahrweg belegt,
-        und den erledigten Auftrag mit dem letzten Fahrziel. Hält eine falsch
-        liegende Weiche im Fahrweg die Lok auf, nennen sie die Weiche und die
-        nötige Lage; stellst du sie um, fährt die Lok weiter. Übergabe und D
-        melden abgesetzte Wagen mit Anzahl und Gleis. Nach Halt oder Abschluss
-        wartet die Lok auf dich: Fahrstraße stellen oder einen neuen Fahrauftrag
-        geben.
+        <b>Lokführer</b> melden Beginn und Ende des Rangierauftrags. Fehlt ein
+        Wagen, nennen sie den Schritt. Bei einem Halt nennen sie Signal,
+        blockierenden Zug oder die nötige Weichenlage. Übergabe und D melden
+        abgesetzte Wagen mit Anzahl und Gleis. Die Lokführer melden auch, wenn
+        die Werkstatt wieder Platz hat oder ihre Lok nachrückt.
       </li>
       <li>
         <b>Fahrdienstleiter</b> in Lindenau und Westhafen kündigen Züge mit der
-        erwarteten Ankunft an, bevor sie einfahren. So bleibt Zeit, ein Gleis
-        freizuhalten.
+        erwarteten Ankunft an. Bei einer eigenen Übergabe sagen sie dir, wie
+        viele Wagen sie für die Rückfahrt bereitgestellt haben.
       </li>
       <li>
         <b>Betriebe</b> melden, sobald die Entladung tatsächlich beginnt, und
         wenn ein Lade- oder Entladeauftrag ganz fertig ist, jeweils mit allen
-        Wagen in einer Meldung. Die fertigen Wagen können dann abgeholt werden.
-        Zum Schichtbeginn erinnert der Sägewerksmeister an Wagen, die dort noch
-        zur Abholung stehen.
+        Wagen in einer Meldung. Ist das Lager voll oder der Vorrat erschöpft,
+        melden sie die Unterbrechung und den Wiederbeginn. Zum Schichtbeginn
+        erinnert der Sägewerksmeister an Wagen, die dort noch zur Abholung
+        stehen.
       </li>
     </ul>
   );

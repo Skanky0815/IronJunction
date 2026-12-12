@@ -232,6 +232,7 @@ export type Consist = {
     phase: 'position' | 'open' | 'load' | 'close';
     elapsed: number;
     stopped: boolean;
+    startReported: boolean;
     closeGate: number;
   };
   train?: TrainRun;
@@ -356,7 +357,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 92;
+  version: 94;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

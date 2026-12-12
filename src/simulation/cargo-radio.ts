@@ -52,20 +52,28 @@ function cargoLine(s: GameState, orders: CargoOrder[]): VoiceLine {
   };
 }
 
-export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
-  if (!orders.length) return;
-  const site = siteIndustry(orders[0].site);
-  const speaker = siteCharacter(orders[0].site);
-  const call = {
+export function cargoCall(o: CargoOrder, line: VoiceLine) {
+  const speaker = siteCharacter(o.site);
+  return {
     role: 'industry' as const,
-    from: speakerLabel(speaker, siteLabel(orders[0].site)),
+    from: speakerLabel(speaker, siteLabel(o.site)),
     ...(speaker ? { speaker } : {}),
     targets: [
-      { kind: 'vehicle' as const, id: orders[0].vehicleId },
-      { kind: 'industry' as const, id: site.id },
+      { kind: 'vehicle' as const, id: o.vehicleId },
+      { kind: 'industry' as const, id: siteIndustry(o.site).id },
     ],
-    line: cargoLine(s, orders),
+    line,
   };
+}
+
+export function reportQuarryStart(s: GameState, o: CargoOrder) {
+  const call = cargoCall(o, { id: 'quarry-loading', vars: {} });
+  radio(s, call, 'Schotterwerk beginnt mit der Beladung.');
+}
+
+export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
+  if (!orders.length) return;
+  const call = cargoCall(orders[0], cargoLine(s, orders));
   radio(s, call, cargoMessage(s, orders), 'success');
 }
 
@@ -88,21 +96,10 @@ export function reportCargo(s: GameState, finished: CargoOrder[]) {
 
 function unloadingCall(orders: CargoOrder[]) {
   const [o] = orders;
-  const site = siteIndustry(o.site);
-  const speaker = siteCharacter(o.site);
-  return {
-    role: 'industry' as const,
-    from: speakerLabel(speaker, siteLabel(o.site)),
-    ...(speaker ? { speaker } : {}),
-    targets: [
-      { kind: 'vehicle' as const, id: o.vehicleId },
-      { kind: 'industry' as const, id: site.id },
-    ],
-    line: {
-      id: 'cargo-unloading' as const,
-      vars: { site: site.name, count: String(orders.length) },
-    },
-  };
+  return cargoCall(o, {
+    id: 'cargo-unloading',
+    vars: { site: siteIndustry(o.site).name, count: String(orders.length) },
+  });
 }
 
 export function reportUnloadStart(s: GameState, started: CargoOrder[]) {

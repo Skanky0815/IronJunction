@@ -23,6 +23,7 @@ function invalidAssignment(
     ordered.has(v.id) ||
     v.orderId !== o.id ||
     !PHASES.includes(o.phase) ||
+    (o.stockWaitReported !== undefined && o.stockWaitReported !== true) ||
     !known(o.from) ||
     !known(o.to) ||
     industry(o.from).external === industry(o.to).external

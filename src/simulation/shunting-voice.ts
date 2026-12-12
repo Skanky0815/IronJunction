@@ -1,5 +1,48 @@
 import type { Consist, GameState, ShuntingOrder } from '../shared/types';
-import { driverCall, radio } from './radio';
+import { driverCall, radio, voiced } from './radio';
+
+function wagonProblem(
+  s: GameState,
+  c: Consist,
+  o: ShuntingOrder,
+  reason: string,
+) {
+  const task = o.steps[o.current];
+  const missing =
+    'orderIds' in task &&
+    task.orderIds
+      .map((id) => s.orders.find((x) => x.id === id))
+      .find((x) => x && !c.vehicleIds.includes(x.vehicleId));
+  return missing
+    ? `Wagen ${s.vehicles[missing.vehicleId].number} fehlt an meiner Lok.`
+    : reason;
+}
+
+export function reportShuntHold(
+  s: GameState,
+  c: Consist,
+  o: ShuntingOrder,
+  reason: string | null,
+) {
+  if (reason === o.reason) return;
+  const step = String(o.current + 1);
+  if (!reason) {
+    if (o.reported && o.reason)
+      radio(
+        s,
+        voiced(driverCall(s, c), 'shunt-resumed', { step }),
+        `Rangierauftrag geht mit Schritt ${step} weiter.`,
+      );
+    return;
+  }
+  const message = wagonProblem(s, c, o, reason);
+  radio(
+    s,
+    voiced(driverCall(s, c), 'shunt-blocked', { step, reason: message }),
+    message,
+    'warning',
+  );
+}
 
 export const finalGoal = (o: ShuntingOrder) =>
   o.steps.findLast((step) => step.kind === 'drive')?.label;

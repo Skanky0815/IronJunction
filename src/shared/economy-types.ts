@@ -76,4 +76,5 @@ export type CargoOrder = {
   remaining: number;
   phase: 'pending' | 'working' | 'ready' | 'collected';
   parkedAt?: number;
+  stockWaitReported?: true;
 };

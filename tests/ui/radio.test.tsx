@@ -1,21 +1,27 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell, openOptions } from './harness';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
 import { validateSave } from '../../src/persistence/save';
+import { storeState } from '../../src/simulation/economy-state';
+import { quarryGameSetup } from '../../src/review/quarry-game-setup';
+import type { GameState } from '../../src/shared/types';
 
 beforeEach(() => {
   window.localStorage.removeItem('ironjunction.radioCategories');
   window.localStorage.removeItem('ironjunction.regionalVoice');
 });
 
-function renderRadio() {
-  return renderWithGame((ctx) => (
-    <>
-      <Shell ctx={ctx} />
-      <RadioToasts ctx={ctx} />
-    </>
-  ));
+function renderRadio(initial?: GameState) {
+  return renderWithGame(
+    (ctx) => (
+      <>
+        <Shell ctx={ctx} />
+        <RadioToasts ctx={ctx} />
+      </>
+    ),
+    initial,
+  );
 }
 
 function haltAtSpW(game: ReturnType<typeof renderRadio>) {
@@ -25,6 +31,39 @@ function haltAtSpW(game: ReturnType<typeof renderRadio>) {
 }
 
 describe('Funk', () => {
+  it('zeigt Emil Kroll beim ersten Schotter im Wagen im Funkfenster', () => {
+    const game = renderRadio(quarryGameSetup());
+    game.send({ type: 'loadQuarry', consistId: 'c1' });
+    game.send({ type: 'pause' });
+    game.run(1);
+    expect(screen.queryByText(/Emil vom Schotterwerk/)).toBeNull();
+    game.run(2);
+    const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
+    expect(toasts.textContent).toContain('Emil Kroll');
+    expect(toasts.textContent).toContain('Der Schotter läuft');
+  });
+
+  it('zeigt bei unterbrochenem Schotterfluss nur eine Warnung und eine Wiederaufnahme', () => {
+    const game = renderRadio(quarryGameSetup());
+    game.send({ type: 'loadQuarry', consistId: 'c1' });
+    game.send({ type: 'pause' });
+    game.run(3);
+    const setStock = (amount: number) =>
+      act(() =>
+        game.latest.set((prev) => {
+          const next = structuredClone(prev);
+          storeState(next, 'mine', 'Schotter')!.amount = amount;
+          return next;
+        }),
+      );
+    setStock(0);
+    game.run(3);
+    expect(screen.getAllByText(/Bunker is leer/)).toHaveLength(1);
+    setStock(10);
+    game.run(1);
+    expect(screen.getAllByText(/Schotter läuft wieder/)).toHaveLength(1);
+  });
+
   it('zeigt beim Start keine alten Meldungen und kein ungelesenes Funkzeichen', () => {
     renderRadio();
     expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();

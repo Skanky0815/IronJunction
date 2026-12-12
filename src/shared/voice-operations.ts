@@ -1,0 +1,101 @@
+import type { LineTable, Vars, Dialect } from './voice-types';
+import { countWord } from './voice-types';
+
+function wagons(v: Vars, dialect: Dialect) {
+  if (v.count === '1')
+    return dialect === 'standard' ? 'einen Wagen' : 'eenen Wagen';
+  return `${countWord(Number(v.count), dialect)} Wagen`;
+}
+
+export const OPERATION_LINES: LineTable = {
+  'pickup-ready': {
+    'friedrich-lehmann': {
+      standard: (v) =>
+        `Hier Lindenau. Für die Rückfahrt habe ich dir ${wagons(v, 'standard')} bereitgestellt.`,
+      falkenried: (v) =>
+        `Hier Lindenau. Für die Rückfahrt hab ick dir ${wagons(v, 'falkenried')} hingestellt.`,
+    },
+    'gustav-martens': {
+      standard: (v) =>
+        `Westhafen. Ich habe am Kai ${wagons(v, 'standard')} für deine Rückfahrt bereitgestellt.`,
+      falkenried: (v) =>
+        `Westhafen. Hier am Kai haste ${wagons(v, 'falkenried')} für die Rückfahrt.`,
+    },
+  },
+  'stock-empty': {
+    'emil-kroll': {
+      standard: () =>
+        'Der Bunker ist leer. Wir müssen erst wieder Schotter brechen.',
+      falkenried: () =>
+        'Der Bunker is leer. Wir müssen erst wieder Schotter brechen.',
+    },
+    '*': {
+      standard: (v) =>
+        `Unser Vorrat an ${v.goods} ist aufgebraucht. Die Beladung muss warten.`,
+      falkenried: (v) => `Uns fehlt ${v.goods} zum Beladen. Wir müssen warten.`,
+    },
+  },
+  'stock-full': {
+    'willi-boettcher': {
+      standard: (v) =>
+        `Hier Willi. Für ${v.goods} ist im Sägewerk kein Platz mehr. Wir können gerade nicht entladen.`,
+      falkenried: (v) =>
+        `Hier Willi. Für ${v.goods} hab ick keen Platz mehr. Hier steht allet voll!`,
+    },
+    'maenne-schulze': {
+      standard: () => 'Der Bansen ist voll. Lass die Kohle vorerst im Wagen.',
+      falkenried: () =>
+        'Der Bansen is randvoll. Lass die Kohle erst mal im Wagen.',
+    },
+    '*': {
+      standard: (v) =>
+        `Das Lager für ${v.goods} ist voll. Wir können gerade nicht entladen.`,
+      falkenried: (v) =>
+        `Für ${v.goods} is keen Platz mehr. Dit Abladen muss warten.`,
+    },
+  },
+  'stock-resumed': {
+    'emil-kroll': {
+      standard: () => 'Der Schotter läuft wieder. Wir laden weiter.',
+      falkenried: () => 'Der Schotter läuft wieder. Weiter jeht’s!',
+    },
+    '*': {
+      standard: (v) =>
+        `Mit dem ${v.action} von ${v.goods} geht es jetzt weiter.`,
+      falkenried: (v) =>
+        `Mit dem ${v.action} von ${v.goods} jeht’s jetzt weiter.`,
+    },
+  },
+  'shunt-blocked': {
+    '*': {
+      standard: (v) =>
+        `Ich komme bei Schritt ${v.step} nicht weiter. ${v.reason}`,
+      falkenried: (v) =>
+        `Chef, bei Schritt ${v.step} komm ick nich weiter. ${v.reason}`,
+    },
+  },
+  'shunt-resumed': {
+    '*': {
+      standard: (v) =>
+        `Jetzt passt es. Ich mache mit Schritt ${v.step} weiter.`,
+      falkenried: (v) =>
+        `Jetzt passt et. Ick mach mit Schritt ${v.step} weiter.`,
+    },
+  },
+  'workshop-free': {
+    '*': {
+      standard: () =>
+        'Meine Maschine ist fertig. In der Werkstatt ist wieder Platz.',
+      falkenried: () =>
+        'Meine Maschine is fertig. In der Werkstatt is wieder Platz.',
+    },
+  },
+  'workshop-start': {
+    '*': {
+      standard: () =>
+        'Jetzt bin ich dran. Die Werkstatt nimmt meine Maschine in Arbeit.',
+      falkenried: () =>
+        'Jetzt bin ick dran. Die nehmen meine Maschine in Arbeit.',
+    },
+  },
+};

@@ -6,6 +6,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { createWorld } from '../../src/simulation/world';
 import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
+import { storeConfig } from '../../src/simulation/industries';
 import { planEconomy } from '../../src/simulation/economy';
 import { PARKED_CARGO_DELAY } from '../../src/simulation/parked-cargo';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
@@ -110,13 +111,30 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     const s = createWorld();
     atSaw(s);
     const store = storeState(s, 'saw', 'Stückgut')!;
-    const free = store.amount;
-    store.amount = 1e9;
-    run(s, PARKED_CARGO_DELAY + 60);
+    run(s, PARKED_CARGO_DELAY - 2);
+    const capacity = storeConfig('saw', 'Stückgut')!.capacity;
+    const added = capacity - store.amount;
+    store.produced += added;
+    store.amount = capacity;
+    run(s, 6);
     expect(phases(s)).toEqual(['pending', 'pending', 'pending']);
-    store.amount = free;
-    run(s, 2);
-    expect(phases(s)).toEqual(['working', 'working', 'pending']);
+    const full = s.events.filter((e) => e.radio?.line?.id === 'stock-full');
+    expect(full).toHaveLength(1);
+    expect(full[0].radio?.speaker).toBe('willi-boettcher');
+    store.amount -= added;
+    store.consumed += added;
+    const loaded = validateSave(structuredClone(s));
+    expect(
+      loaded.events.filter((e) => e.radio?.line?.id === 'stock-full'),
+    ).toHaveLength(1);
+    run(loaded, 2);
+    expect(phases(loaded)).toEqual(['working', 'working', 'pending']);
+    expect(
+      loaded.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
+    ).toHaveLength(1);
+    expect(
+      loaded.events.some((e) => e.radio?.line?.id === 'stock-resumed'),
+    ).toBe(false);
   });
 
   it('behält die abgelaufene Wartezeit über Speichern und Laden', () => {

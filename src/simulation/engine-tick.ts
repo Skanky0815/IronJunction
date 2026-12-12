@@ -8,7 +8,7 @@ import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickUncoupling } from './shunter-uncoupling';
 import { joinShunted, splitNow } from './engine-coupling';
-import { tickWorkshop } from './workshop';
+import { tickWorkshop, workshopInUse, WORKSHOP_PLACES } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
 import { tickStamping } from './stamp-deadline';
@@ -186,6 +186,17 @@ function waitsForSignal(s: GameState, c: Consist) {
     signalEnabled(s, c.signalWait.signalId, c.id)
   );
 }
+function advanceFleet(s: GameState, dt: number) {
+  let released: Consist | undefined;
+  for (const c of s.consists) {
+    const full =
+      c.service?.kind === 'repair' && workshopInUse(s) === WORKSHOP_PLACES;
+    advanceConsist(s, c, dt);
+    if (full && !c.service) released = c;
+  }
+  return released;
+}
+
 function tickCargoWork(s: GameState, dt: number) {
   tickParkedCargo(s, dt);
   const fresh = freshUnloads(s);
@@ -201,7 +212,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const message of tickLineBlocks(s, dt, inboundEntryOpen))
     emit(s, message, 'success');
   tickCargoWork(s, dt);
-  for (const c of s.consists) advanceConsist(s, c, dt);
+  const released = advanceFleet(s, dt);
   tickShuntPermits(s);
   if (s.interlockingMode === 'automatic')
     for (const c of s.consists)
@@ -218,7 +229,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickWaitingRadio(s, dt);
   tickLedger(s, dt);
   tickStamping(s);
-  tickWorkshop(s);
+  tickWorkshop(s, released);
   tickQuarryLoading(s, dt);
   tickUncoupling(s, dt, { split: splitNow, join: joinShunted });
   tickShunting(s);

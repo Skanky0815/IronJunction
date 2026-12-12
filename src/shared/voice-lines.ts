@@ -1,5 +1,6 @@
 import type { CharacterId } from './characters';
 import type { Dialect, LineTable, VoiceLine } from './voice-types';
+import { OPERATION_LINES } from './voice-operations';
 import { DRIVER_LINES } from './voice-drivers';
 import { INDUSTRY_LINES } from './voice-industry';
 import { CLOSING_LINES } from './voice-closing';
@@ -11,6 +12,7 @@ export { countWord } from './voice-types';
 
 const LINES: LineTable = {
   ...DRIVER_LINES,
+  ...OPERATION_LINES,
   ...NEIGHBOUR_LINES,
   ...INDUSTRY_LINES,
   ...CLOSING_LINES,

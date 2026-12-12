@@ -1,8 +1,9 @@
 import type { CargoOrder, GameState } from '../shared/types';
-import { cargoReason, cargoWaitReason } from './cargo';
+import { checkStockWait, quarryWaiting } from './stock-radio';
+import { cargoReason, cargoWaitReason, stockWaitReason } from './cargo';
 import { powered } from './engine-guards';
 import { emit } from './engine-events';
-import { siteIndustry, siteLabel } from './industries';
+import { openAt, siteIndustry, siteLabel } from './industries';
 import { loadingFacility } from './station-loading';
 import { gangsFree, oldestFirst, WAITING_FOR_GANG } from './unload-gangs';
 
@@ -77,6 +78,18 @@ export function tickParkedCargo(s: GameState, dt: number) {
   pauseBlocked(s);
   for (const o of s.orders)
     if (o.phase === 'pending' || o.parkedAt !== undefined) trackParking(s, o);
+  for (const o of s.orders) {
+    const due =
+      o.parkedAt !== undefined &&
+      Math.floor(s.time) - o.parkedAt >= PARKED_CARGO_DELAY;
+    const active =
+      o.site === 'mine' ? quarryWaiting(s, o) : due || o.phase === 'working';
+    const reason =
+      active && openAt(siteIndustry(o.site).loading, s.time)
+        ? stockWaitReason(s, o)
+        : null;
+    checkStockWait(s, o, active, reason);
+  }
   const ready = s.orders.filter((o) => readyForWork(s, o));
   for (const o of ready) if (o.operation === 'load') startParked(s, o);
   startUnloads(

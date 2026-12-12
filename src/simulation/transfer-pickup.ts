@@ -6,7 +6,7 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
-import { emit } from './engine-events';
+import { dispatcherCall, radio, voiced } from './radio';
 import { EPSILON, storeState, transfer } from './economy-state';
 import {
   MIN_WAGON_LOAD,
@@ -94,8 +94,14 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
     movementMode: 'shunt',
     status: `Bereitgestellt · ${name}`,
   });
-  emit(
+  const loco = s.consists.find((c) => c.id === trip.consistId)!;
+  const call = dispatcherCall(s, trip.neighbourId, loco);
+  radio(
     s,
+    voiced(call, 'pickup-ready', {
+      count: String(ids.length),
+      neighbour: name,
+    }),
     `${name} stellt ${ids.length} Übergabewagen für offene Transporte bereit.`,
     'success',
   );
