@@ -69,6 +69,11 @@ function unannounced(s: GameState, run: PlannedTrain) {
   );
 }
 
+function announcedNumber(s: GameState, t: Regular, k: number) {
+  if (k > 0 || t.phase !== 'scheduled') return 0;
+  return s.consists.find((c) => c.id === t.consistId)?.train?.number ?? 0;
+}
+
 function regularRuns(s: GameState, service: RegularService, until: number) {
   const t = s[service];
   if (!t?.enabled) return [];
@@ -78,6 +83,7 @@ function regularRuns(s: GameState, service: RegularService, until: number) {
     if (!inServiceHours(due)) continue;
     const heading = west === (k % 2 === 0) ? 'west' : 'east';
     const run = plannedRun(s, service, due, heading);
+    run.number = announcedNumber(s, t, k);
     if (pending(s, t, due, k) || unannounced(s, run)) runs.push(run);
   }
   return runs;
