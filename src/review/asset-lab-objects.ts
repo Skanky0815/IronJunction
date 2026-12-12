@@ -28,8 +28,7 @@ import {
   VEGETATION_VARIANTS,
 } from '../rendering/vegetation-model';
 import { createSwitchLanternPreview } from '../rendering/switch-lantern-drawing';
-import { createDistantPreview } from '../rendering/distant-signal-drawing';
-import { createSemaphorePreview } from '../rendering/semaphore-drawing';
+import { drawMastSignal } from './asset-lab-mast-signals';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
@@ -151,9 +150,8 @@ function drawSignal(
   angle: number,
   view: LabView,
 ) {
-  if (variant === 'distant') return drawDistantDraft(car, preview, angle, view);
-  if (variant.startsWith('semaphore'))
-    return drawSemaphoreDraft(car, variant, preview, angle, view);
+  if (variant === 'distant' || variant.startsWith('semaphore'))
+    return drawMastSignal(car, variant, preview, angle, view, world.network);
   if (variant.startsWith('ground'))
     return drawGroundPreview(car, variant, preview, angle, view);
   const signal = world.network.signals.find((s) => s.kind === variant)!;
@@ -303,42 +301,6 @@ function drawFlowers(
     ...view.coalMaterials,
     ...view.platformMaterials,
   });
-  car.label = drawing.label;
-  car.addChild(drawing);
-}
-
-function drawSemaphoreDraft(
-  car: Container,
-  variant: string,
-  preview: LabPreviewState,
-  angle: number,
-  view: LabView,
-) {
-  const drawing = createSemaphorePreview(
-    variant === 'semaphore1' ? 1 : 2,
-    preview.value === 'proceed' || preview.value === 'diverging'
-      ? preview.value
-      : 'halt',
-    preview.elapsed,
-    signalDisplayYaw(angle),
-    view.coalMaterials,
-  );
-  car.label = drawing.label;
-  car.addChild(drawing);
-}
-
-function drawDistantDraft(
-  car: Container,
-  preview: LabPreviewState,
-  angle: number,
-  view: LabView,
-) {
-  const drawing = createDistantPreview(
-    preview.value !== 'halt',
-    preview.elapsed,
-    signalDisplayYaw(angle),
-    view.coalMaterials,
-  );
   car.label = drawing.label;
   car.addChild(drawing);
 }

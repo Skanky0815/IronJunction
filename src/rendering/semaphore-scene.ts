@@ -1,3 +1,4 @@
+import { mastDesignation } from './signal-plates';
 import { visibleNear } from './camera-transform';
 import { semaphoreAspect } from './semaphore-model';
 import { Graphics } from 'pixi.js';
@@ -94,7 +95,7 @@ function semaphoreEntry(
   if (!cached) {
     const drawable = createMapSemaphore(
       placement.arms,
-      signal.id,
+      mastDesignation(signal),
       placement.yaw,
       materials,
     );

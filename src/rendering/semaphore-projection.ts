@@ -1,3 +1,4 @@
+import { mastPlate } from './signal-plates';
 import { project, point, transform } from './modular/assembly';
 import { assemblyFaces, litColor } from './modular/mesh';
 import {
@@ -13,9 +14,11 @@ export function semaphorePolygons(
   arms: 1 | 2,
   aspect: SemaphoreAspect,
   yaw: number,
+  designation = '',
 ) {
   const parts = [
     ...semaphoreStructure(arms),
+    ...mastPlate(designation, false).parts,
     ...semaphoreMovingParts(semaphoreArmAngles(arms, aspect, null)),
   ];
   return assemblyFaces(turnSignalParts(parts, yaw)).map((f) => ({

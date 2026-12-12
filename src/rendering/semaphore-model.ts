@@ -40,9 +40,6 @@ export function semaphoreStructure(arms: 1 | 2): Part[] {
     }),
     signalPart('mast-cap', mastCapShapes()),
     signalPart('operating-rods', driveShapes(arms)),
-    signalPart('number-plate', [
-      signalBox(point(-0.25, 0.23, 1.35), point(0.5, 0.045, 0.27), WHITE),
-    ]),
     ...SEMAPHORE_PIVOTS.slice(0, arms).map((z, i) =>
       signalPart(`lantern-${i + 1}`, lanternShapes(z)),
     ),

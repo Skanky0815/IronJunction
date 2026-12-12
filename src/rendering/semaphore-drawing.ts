@@ -1,8 +1,7 @@
 import type { Part } from './modular/assembly';
 import { Container, Graphics } from 'pixi.js';
-import { flatText } from './lettering/lettering';
-import { plateLegend } from './signal-plates';
-import { project, point, transform } from './modular/assembly';
+import { createLegends } from './lettering/lettering';
+import { mastPlate } from './signal-plates';
 import { paintAssemblyParts } from './modular/drawing';
 import {
   semaphoreStructure,
@@ -16,16 +15,20 @@ export function createSemaphore(
   arms: 1 | 2,
   yaw: number,
   materials: MaterialPalette = {},
-  id = 'A',
+  id = '',
 ) {
   const root = new Container(),
     body = new Graphics(),
     moving = new Graphics();
   const draw = semaphorePainter(yaw, materials);
-  draw(body, semaphoreStructure(arms));
+  const plate = mastPlate(id, false, yaw);
+  draw(body, [...semaphoreStructure(arms), ...plate.parts]);
   const paint = (angles: number[]) =>
     draw(moving, semaphoreMovingParts(angles));
-  root.addChild(body, moving, numberPlate(id, yaw));
+  root.addChild(body, moving);
+  const legends = createLegends(root);
+  legends.add(plate.legend, plate.spec);
+  legends.mount();
   root.label = `semaphore:${arms}:${signalYawLabel(yaw)}`;
   return { root, paint };
 }
@@ -39,18 +42,10 @@ export function createSemaphorePreview(
   elapsed: number | null,
   yaw: number,
   materials: MaterialPalette,
+  designation: string,
 ) {
-  const drawing = createSemaphore(arms, yaw, materials, arms === 1 ? 'A' : 'B');
+  const drawing = createSemaphore(arms, yaw, materials, designation);
   drawing.paint(semaphoreArmAngles(arms, aspect, elapsed));
   drawing.root.label += ':' + aspect;
   return drawing.root;
-}
-export const SEMAPHORE_PLATE = point(0, 0.285, 1.48);
-export const SEMAPHORE_PLATE_SCALE = 0.007;
-function numberPlate(id: string, yaw: number) {
-  const text = flatText(plateLegend(id, 0x292e28)),
-    p = project(transform(SEMAPHORE_PLATE, point(), yaw));
-  text.position.set(p.x, p.y);
-  text.scale.set(SEMAPHORE_PLATE_SCALE);
-  return text;
 }

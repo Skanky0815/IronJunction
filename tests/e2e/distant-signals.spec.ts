@@ -27,11 +27,11 @@ test('approved distant signals share the lab and finish the folding animation', 
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:yaw-23:halt/,
+    /distant:yaw-23:halt:Vors N/,
   );
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:yaw23:proceed/,
+    /distant:yaw23:proceed:Vors N/,
   );
   await page.locator('#placed-assets').selectOption('V02');
   await page.locator('#preview-state').selectOption('proceed');
@@ -41,7 +41,7 @@ test('approved distant signals share the lab and finish the folding animation', 
   ).toBeVisible();
   await expect(html).toHaveAttribute(
     'data-distant-signal-objects',
-    /distant:yaw23:proceed/,
+    /distant:yaw23:proceed:Vors N/,
   );
 });
 

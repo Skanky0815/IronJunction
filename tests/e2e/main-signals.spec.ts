@@ -26,11 +26,11 @@ test('approved main signals share the lab with both directions and the delayed t
   await expect(html).toHaveAttribute('data-lab-ready', 'true');
   await expect(html).toHaveAttribute(
     'data-main-signal-objects',
-    /semaphore:1:yaw-23:halt/,
+    /semaphore:1:yaw-23:halt:Bk1/,
   );
   await expect(html).toHaveAttribute(
     'data-main-signal-objects',
-    /semaphore:2:yaw23:diverging/,
+    /semaphore:2:yaw23:diverging:N/,
   );
   await page
     .getByLabel('Platziertes Objekt auswählen', { exact: true })

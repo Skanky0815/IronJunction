@@ -1,3 +1,4 @@
+import { mastDesignation } from './signal-plates';
 import { gpuLift } from './gpu/gpu-routing';
 import { signalLift } from './signal-placement';
 import { drawDistantScene } from './distant-signal-scene';
@@ -56,6 +57,7 @@ export function createSignalPreview(
       transition?.progress ?? null,
       -Math.PI / 8,
       {},
+      mastDesignation(signal),
     );
   if (signal.kind === 'ground')
     return createGroundSignalPreview(
@@ -68,5 +70,6 @@ export function createSignalPreview(
     transition?.progress ?? null,
     -Math.PI / 8,
     {},
+    mastDesignation(signal),
   );
 }

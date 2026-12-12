@@ -1,3 +1,4 @@
+import { mastDesignation } from './signal-plates';
 import { visibleNear } from './camera-transform';
 import { Graphics } from 'pixi.js';
 import type { Container } from 'pixi.js';
@@ -33,7 +34,7 @@ export function drawDistantScene(
   const placement = distantSignalPlacement(s.network, signal);
   const clear = signalAspect(s, signal.id) !== 'halt';
   const cached = distantEntry(
-    signal.id,
+    signal,
     placement,
     container,
     drawing,
@@ -68,23 +69,27 @@ function paintDistant(
   return true;
 }
 function distantEntry(
-  id: string,
+  signal: Signal,
   placement: ReturnType<typeof distantSignalPlacement>,
   container: Container,
   drawing: SignalDrawing,
   clear: boolean,
   options: SignalOptions,
 ): SignalGraphic {
-  let cached = drawing.get(id);
+  let cached = drawing.get(signal.id);
   if (!cached) {
-    const drawable = createDistant(placement.yaw, options.materials);
+    const drawable = createDistant(
+      placement.yaw,
+      options.materials,
+      mastDesignation(signal),
+    );
     cached = {
       graphic: new Graphics(),
       angles: [],
       distant: { drawable, motion: distantMotion(clear), painted: NaN },
     };
     cached.graphic.addChild(drawable.root);
-    drawing.set(id, cached);
+    drawing.set(signal.id, cached);
     container.addChild(cached.graphic);
   }
   return cached;

@@ -1,3 +1,4 @@
+import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { drawTownAsset } from './asset-lab-town-drawing';
 import { townSetup } from './asset-lab-town';
 import { gmlSetup } from './asset-lab-gml';
@@ -254,13 +255,17 @@ function drawCrane(view: LabView, a: LabAsset, state: LabState) {
   view.above.addChild(head, water);
   view.hits.set(a.id, base);
 }
-export function drawLab(view: LabView, state: LabState) {
-  const started = performance.now();
+function positionLabView(view: LabView, state: LabState) {
   view.world.position.set(
     view.app.screen.width / 2 + state.panX,
     view.app.screen.height / 2 + state.panY,
   );
   view.world.scale.set(state.zoom);
+  setGpuCamera({ scale: state.zoom, tx: view.world.x, ty: view.world.y }, 0);
+}
+export function drawLab(view: LabView, state: LabState) {
+  const started = performance.now();
+  positionLabView(view, state);
   prepareNatureCache(view, state.assets);
   view.hits.clear();
   clearLabLayers([

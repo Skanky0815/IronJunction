@@ -3,11 +3,13 @@ export const mainSignalsSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'main-signals';
 export function mainSignalDefaults(): LabAsset[] {
+  const left = (-113 * Math.PI) / 180,
+    right = (-67 * Math.PI) / 180;
   return [
-    { id: 'A01', kind: 'signal:semaphore1', x: -11, y: -2.2, angle: Math.PI },
-    { id: 'A02', kind: 'signal:semaphore1', x: -4, y: -2.2, angle: 0 },
-    { id: 'B01', kind: 'signal:semaphore2', x: 3, y: -2.2, angle: Math.PI },
-    { id: 'B02', kind: 'signal:semaphore2', x: 10, y: -2.2, angle: 0 },
+    { id: 'A01', kind: 'signal:semaphore1', x: -11, y: -2.2, angle: left },
+    { id: 'A02', kind: 'signal:semaphore1', x: -4, y: -2.2, angle: right },
+    { id: 'B01', kind: 'signal:semaphore2', x: 3, y: -2.2, angle: left },
+    { id: 'B02', kind: 'signal:semaphore2', x: 10, y: -2.2, angle: right },
     { id: 'R01', kind: 'interlocking', x: 0, y: 5, angle: 0 },
   ];
 }

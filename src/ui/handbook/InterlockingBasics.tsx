@@ -46,9 +46,10 @@ export function LeverSection() {
         das Stellwerkskürzel dabei. Blaue Hebel stellen Weichen: Grundstellung +
         führt in den geraden Strang, umgelegt − in den Abzweig. Der Griff steht
         bei + rechts oben, bei − links unten. Ein Klick legt den Hebel um. Rote
-        Hebel bedienen Signale. Hauptsignale tragen Buchstaben, Sperrsignale
-        „Hs“ mit Gleisnummer oder Ortskürzel. Außerhalb der Hebelbank steht bei
-        „Hs“ das Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
+        Hebel bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-,
+        Block- und Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit
+        Gleisnummer oder Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das
+        Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
         Hauptsignalbuchstaben. Ein Hebel ist verriegelt, solange eine
         Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
         Weiche beanspruchen; der Tooltip nennt den Grund. Rechtsklick oder

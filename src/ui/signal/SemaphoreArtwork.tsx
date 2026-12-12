@@ -1,7 +1,7 @@
-import { signalDesignation } from '../../shared/signal-labels';
 import { semaphoreAspect } from '../../rendering/semaphore-model';
 import { semaphorePolygons } from '../../rendering/semaphore-projection';
-import { point, project, transform } from '../../rendering/modular/assembly';
+import { project } from '../../rendering/modular/assembly';
+import { mastDesignation, mastPlate } from '../../rendering/signal-plates';
 import type { Signal } from '../../shared/types';
 type Props = {
   signal: Signal;
@@ -15,7 +15,8 @@ export function SemaphoreArtwork({
   yaw = -Math.PI / 8,
 }: Props) {
   const target = semaphoreAspect(aspect);
-  const polygons = semaphorePolygons(signal.arms ?? 2, target, yaw);
+  const id = mastDesignation(signal);
+  const polygons = semaphorePolygons(signal.arms ?? 2, target, yaw, id);
   return (
     <g
       transform="translate(82 143) scale(24)"
@@ -32,12 +33,12 @@ export function SemaphoreArtwork({
           opacity={p.alpha}
         />
       ))}
-      <SignalNumber id={signalDesignation(signal)} yaw={yaw} />
+      {id && <SignalNumber id={id} yaw={yaw} />}
     </g>
   );
 }
 function SignalNumber({ id, yaw }: { id: string; yaw: number }) {
-  const p = project(transform(point(0, 0.285, 1.48), point(), yaw));
+  const p = project(mastPlate(id, false, yaw).spec.anchor);
   return (
     <text
       x={p.x}
