@@ -1,0 +1,18 @@
+export const FISCHWAGEN = {
+  model: 'Fischwagen · Österreichische Südbahn',
+  length: 11.5,
+  axleBase: 6.5,
+  frameEnd: 5.1,
+  bodyRear: -4.43,
+  bodyFront: 5.02,
+  halfWidth: 1.4,
+  floor: 1.21,
+  eaves: 3.48,
+  rise: 0.39,
+  partition: -2.35,
+  hatchX: [-0.95, 2.67],
+  hatchWidth: 1.13,
+  hatchFloor: 2.48,
+  hatchHeight: 0.68,
+  wheels: [-3.25, 0, 3.25],
+} as const;

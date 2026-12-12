@@ -3,6 +3,8 @@ import { placedGml, gmlAnchors } from './gml-model';
 import { containsIic13 } from './iic13-vehicle';
 import { placedIic13 } from './iic13-model';
 import { iic13Anchors } from './iic13-anchors';
+import { containsFischwagen } from './fischwagen-vehicle';
+import { placedFischwagen, fischwagenAnchors } from './fischwagen-model';
 import { containsPfw } from './pfw-vehicle';
 import { placedPfw } from './pfw-model';
 import { pfwAnchors } from './pfw-anchors';
@@ -116,6 +118,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: () => iic13Anchors(),
     contains: containsIic13,
+  },
+  fischwagen: {
+    parts: () => placedFischwagen(),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: fischwagenAnchors,
+    contains: containsFischwagen,
   },
   pfw: {
     parts: () => placedPfw(),

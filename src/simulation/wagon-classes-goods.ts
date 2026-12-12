@@ -1,5 +1,6 @@
 import { gmlWagons } from './wagon-classes-gml';
 import { iic13Wagon } from './wagon-classes-iic13';
+import { fischwagenWagon } from './wagon-classes-fischwagen';
 import { pfwWagon } from './wagon-classes-pfw';
 import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import { flatWagons, railWagon } from './wagon-classes-flat';
@@ -252,4 +253,5 @@ export const goodsWagons: WagonDraft[] = [
   }),
   iic13Wagon,
   pfwWagon,
+  fischwagenWagon,
 ];

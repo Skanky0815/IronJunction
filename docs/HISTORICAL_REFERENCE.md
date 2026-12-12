@@ -747,3 +747,9 @@ Die Plaketten für Preußen, Bayern, Sachsen, Württemberg und Baden stammen aus
 - [Verwaltungen und Kurzzeichen](https://www.kdtroeger.de/g1.htm) für Mecklenburg-Schwerin und Oldenburg.
 - [Dokumente zur Eisenbahn-Aktenkunde](https://www.buerokunde.de/buerokunde/Leseprobe_2_files/lp_ak2.pdf#page=3) zur preußisch-hessischen Gemeinschaft.
 - [LEO-BW, Technische Infrastruktur](https://www.leo-bw.de/web/guest/themenmodul/von-der-monarchie-zur-republik/baden/wirtschaft-und-soziales/technische-infrastruktur) zum Verlauf der badischen Hauptbahn.
+
+## Österreichische Südbahn: Dreiachsiger Fischwagen (Gastbauart)
+
+[Röll, Enzyklopädie des Eisenbahnwesens, Bd. 5 (1914), S. 89–90, Abb. 81](https://libsysdigi.library.uiuc.edu/oca/Books2008-06/enzyklopdiedes/enzyklopdiedes05rl/enzyklopdiedes05rl.pdf#page=101) belegt 11,50 m Länge über Puffer, 6,50 m Endachsstand, 17,5 t Eigengewicht und 17,15 t Ladegewicht. Außenwände und Dach waren weiß. Der Maschinenraum liegt am Bremsende, mit vergitterter Flügeltür auf beiden Seiten. Der Fischraum enthält zwei unterteilte Behälter. Die seitlichen Be- und Entladeöffnungen klappen nach innen unter die Decke. Die Zeichnung dient als Formreferenz, ihre Bildpixel werden nicht verwendet.
+
+Breite, Kasten- und Dachhöhen, Lage und Größe einzelner Öffnungen, Beschläge und die im Test verwendete Geschwindigkeit sind Entwurfsannahmen. 1914 ist das Belegjahr, kein behauptetes Baujahr. Das Modell ist weder eine preußische Rekonstruktion noch ein Kühl- oder normaler G-Wagen. Maschinen und Behälter sind reine Darstellung; Pumpen, Wasser, Kühlung und Fischaufträge werden nicht simuliert. Keine Zuordnung zum preußischen Kaufangebot. Das gemeinsame Lab (`asset-lab.html?setup=fischwagen`) zeigt beide Ladeseiten; der Kartenaufbau (`spiel.html?testebene=fischwagen`) enthält einen Einzelwagen und eine Zugbildung in der Kurve.

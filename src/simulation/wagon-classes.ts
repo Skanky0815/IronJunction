@@ -70,7 +70,9 @@ function withSpeed(c: WagonDraft): WagonClass {
     c.pattern ?? '',
   )
     ? railwayIds
-    : ['preussen'];
+    : c.key === 'fischwagen'
+      ? []
+      : ['preussen'];
   return { ...c, maxSpeed, assumed, suppliers };
 }
 

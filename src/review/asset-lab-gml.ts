@@ -3,18 +3,25 @@ import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
 import { iic13Setup, iic13Defaults, describeIic13 } from './asset-lab-iic13';
+import {
+  fischwagenSetup,
+  fischwagenDefaults,
+  describeFischwagen,
+} from './asset-lab-fischwagen-setup';
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
   typeof location !== 'undefined' &&
-  ['gml', 'iic13', 'pfw'].includes(
+  ['gml', 'iic13', 'pfw', 'fischwagen'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const gmlStorageKey = () =>
-  iic13Setup()
-    ? 'ironjunction.assetLab.iic13.v1'
-    : pfwSetup()
-      ? 'ironjunction.assetLab.pfw.v1'
-      : 'ironjunction.assetLab.gml.v1';
+  fischwagenSetup()
+    ? 'ironjunction.assetLab.fischwagen.v1'
+    : iic13Setup()
+      ? 'ironjunction.assetLab.iic13.v1'
+      : pfwSetup()
+        ? 'ironjunction.assetLab.pfw.v1'
+        : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -52,6 +59,7 @@ function labVehicle(cab: boolean) {
 }
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
+  if (fischwagenSetup()) return fischwagenDefaults();
   if (iic13Setup()) return iic13Defaults();
   if (pfwSetup()) return pfwDefaults();
   return [false, true]
@@ -85,6 +93,7 @@ export const gmlZoom = () =>
   );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (fischwagenSetup()) return describeFischwagen();
   if (iic13Setup()) return describeIic13();
   if (pfwSetup()) return describePfw();
   document.querySelector('.toolbar > span')!.textContent =

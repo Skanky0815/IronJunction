@@ -1,5 +1,6 @@
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
+import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isPw4Vehicle } from './pw4-vehicle';
@@ -12,25 +13,34 @@ import { isCcVehicle } from './cc-vehicle';
 import { ccTrackPose } from './cc-track-pose';
 export function renderVehiclePoses(s: GameState) {
   return vehiclePoses(s).map((p) =>
-    !p.offstage && isGmlVehicle(s.vehicles[p.id])
-      ? { ...p, ...gmlTrackPose(s, s.vehicles[p.id]) }
-      : !p.offstage && isIic13Vehicle(s.vehicles[p.id])
-        ? { ...p, ...iic13TrackPose(s, s.vehicles[p.id]) }
-        : !p.offstage && isPfwVehicle(s.vehicles[p.id])
-          ? { ...p, ...pfwTrackPose(s, s.vehicles[p.id]) }
-          : !p.offstage && isSsmlVehicle(s.vehicles[p.id])
-            ? { ...p, ...ssmlTrackPose(s, s.vehicles[p.id]) }
-            : !p.offstage && isPw4Vehicle(s.vehicles[p.id])
-              ? { ...p, ...bogieTrackPose(s, s.vehicles[p.id], PW4.bogie) }
-              : (isCcVehicle(s.vehicles[p.id]) ||
-                    isExpressVehicle(s.vehicles[p.id])) &&
-                  !p.offstage
-                ? {
-                    ...p,
-                    ...(isExpressVehicle(s.vehicles[p.id])
-                      ? bogieTrackPose(s, s.vehicles[p.id], 6.5)
-                      : ccTrackPose(s, s.vehicles[p.id])),
-                  }
-                : p,
+    !p.offstage && isFischwagen(s.vehicles[p.id])
+      ? { ...p, ...fischwagenTrackPose(s, s.vehicles[p.id]) }
+      : otherVehiclePose(s, p),
   );
+}
+
+function otherVehiclePose(
+  s: GameState,
+  p: ReturnType<typeof vehiclePoses>[number],
+) {
+  return !p.offstage && isGmlVehicle(s.vehicles[p.id])
+    ? { ...p, ...gmlTrackPose(s, s.vehicles[p.id]) }
+    : !p.offstage && isIic13Vehicle(s.vehicles[p.id])
+      ? { ...p, ...iic13TrackPose(s, s.vehicles[p.id]) }
+      : !p.offstage && isPfwVehicle(s.vehicles[p.id])
+        ? { ...p, ...pfwTrackPose(s, s.vehicles[p.id]) }
+        : !p.offstage && isSsmlVehicle(s.vehicles[p.id])
+          ? { ...p, ...ssmlTrackPose(s, s.vehicles[p.id]) }
+          : !p.offstage && isPw4Vehicle(s.vehicles[p.id])
+            ? { ...p, ...bogieTrackPose(s, s.vehicles[p.id], PW4.bogie) }
+            : (isCcVehicle(s.vehicles[p.id]) ||
+                  isExpressVehicle(s.vehicles[p.id])) &&
+                !p.offstage
+              ? {
+                  ...p,
+                  ...(isExpressVehicle(s.vehicles[p.id])
+                    ? bogieTrackPose(s, s.vehicles[p.id], 6.5)
+                    : ccTrackPose(s, s.vehicles[p.id])),
+                }
+              : p;
 }

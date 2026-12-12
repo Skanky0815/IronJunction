@@ -64,8 +64,20 @@ function templateFacts(c: WagonClass): Fact[] {
   ];
 }
 function cargoFact(c: WagonClass): Fact {
+  if (c.key === 'fischwagen') return ['Ladegewicht', `${de(c.capacity, 2)} t`];
   if (c.seats) return ['Sitzplätze', mark(c.seats, 'Sitzplätze', c.assumed)];
   return ['Ladegewicht', mark(`${de(c.capacity)} t`, 'Ladegewicht', c.assumed)];
+}
+
+function yearFact(c: WagonClass, assumed: string[]): Fact {
+  return c.key === 'fischwagen'
+    ? ['Zeitgenössisch belegt', String(c.since)]
+    : ['Gebaut ab', mark(String(c.since), 'Gebaut ab', assumed)];
+}
+
+function speedFact(c: WagonClass, assumed: string[]): Fact {
+  const label = 'Höchstgeschwindigkeit';
+  return [label, mark(`${de(c.maxSpeed, 0)} km/h`, label, assumed)];
 }
 
 function facts(
@@ -79,7 +91,7 @@ function facts(
   const rows: Fact[] = [
     ['Gattungszeichen', c.mark],
     ...templateFacts(c),
-    ['Gebaut ab', mark(String(c.since), 'Gebaut ab', assumed)],
+    yearFact(c, assumed),
     ['Achsen', String(c.axles)],
     [
       'Länge über Puffer',
@@ -87,15 +99,13 @@ function facts(
     ],
     ['Eigengewicht', mark(`${de(weight)} t`, 'Eigengewicht', assumed)],
     cargoFact(c),
-    [
-      'Höchstgeschwindigkeit',
-      mark(`${de(c.maxSpeed, 0)} km/h`, 'Höchstgeschwindigkeit', assumed),
-    ],
+    speedFact(c, assumed),
     ['Ladung', c.loads.join(', ')],
     ['Waren im Spiel', gameUse(c)],
   ];
   if (cab) rows.push(['Bremserhaus', cab]);
-  rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
+  if (c.key !== 'fischwagen')
+    rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }
 
@@ -151,7 +161,9 @@ function title(c: WagonClass) {
 }
 
 export function wagonEntries(): CatalogEntry[] {
-  const finished = wagonClasses.filter(finishedWagon);
+  const finished = wagonClasses.filter(
+    (c) => finishedWagon(c) || c.key === 'fischwagen',
+  );
   const alternatives = new Set(finished.map((c) => c.brakeAlternative));
   return finished
     .filter((c) => !alternatives.has(c.key))

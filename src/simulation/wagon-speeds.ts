@@ -23,6 +23,7 @@ export const WAGON_SPEEDS: Record<string, number> = {
   gmlcab: 65,
   iic13: 100,
   pfw: 80,
+  fischwagen: 65,
   omk: 65,
   ommk: 65,
   otmmk: 65,
