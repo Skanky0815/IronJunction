@@ -8,7 +8,7 @@ import {
 } from '../../simulation/signalling';
 import { blockPostState } from '../../simulation/block-signals';
 import { slotLockReason } from '../../simulation/signal-slots';
-import { hoverHandlers } from '../interlocking/hover';
+import { hoverHandlers, inspectionHandlers } from '../interlocking/hover';
 
 export type SignalLeverProps = {
   onHover?: (selection: Selection) => void;
@@ -94,6 +94,9 @@ export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
   const { signal, onHover } = props;
   return (
     <div
+      {...inspectionHandlers(() =>
+        props.select({ kind: 'signal', id: signal.id }),
+      )}
       {...hoverHandlers(
         () => onHover?.({ kind: 'signal', id: signal.id }),
         () => onHover?.(null),

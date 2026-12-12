@@ -146,7 +146,7 @@ describe('Manöver ohne Pw folgen derselben Wegwahl (#290)', () => {
       tick(s);
       passed.add(front(s, c).edgeId);
       if (c.journey) expect(c.journey).toEqual(goal);
-      const signal = /Wartet vor Signal (\w+)/.exec(c.status)?.[1];
+      const signal = c.signalWait?.signalId;
       if (!signal || c.status === last) continue;
       last = c.status;
       if (!setRoute(s, signal, 'g0') && !setRoute(s, signal, 'de'))

@@ -50,7 +50,7 @@ it('fährt eine Zugfahrt über A nach Gl2 ohne Halt vor SpW', () => {
     edgeId: 'g1',
     distance: 300,
   });
-  expect(s.events.some((e) => e.message.includes('vor Signal SpW'))).toBe(
+  expect(s.events.some((e) => e.message.includes('vor Signal Fw · Hs W'))).toBe(
     false,
   );
 });
@@ -71,7 +71,7 @@ it('verlangt an der Gruppenausfahrt P das Gleissperrsignal des abfahrenden Gleis
   expect(signalHasRoute(s, 'P')).toBe(true);
   expect(signalHasRoute(s, 'Sp4o')).toBe(false);
   pull(s, 'P');
-  expect(lastMessage(s)).toContain('Erst Gleissperrsignal Sp3o auf Fahrt');
+  expect(lastMessage(s)).toContain('Erst Gleissperrsignal Fo · Hs 3 auf Fahrt');
   pull(s, 'Sp3o');
   pull(s, 'P');
   expect(signalAspect(s, 'P')).toBe('proceed');

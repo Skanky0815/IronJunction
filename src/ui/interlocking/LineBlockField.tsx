@@ -1,3 +1,5 @@
+import { BlockApparatusFields } from './BlockApparatusFields';
+import { BlockPermissionControl } from './BlockPermissionControl';
 import type { Command, GameState } from '../../shared/types';
 import { lineDef, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
@@ -70,57 +72,58 @@ type PermissionProps = {
   command: CommandFn;
 };
 
-function LinePermissionButton({
-  id,
-  neighbour,
-  line,
-  command,
-}: PermissionProps) {
-  const outbound = line.direction === 'outbound';
-  return (
-    <button
-      type="button"
-      className="line-permission"
-      aria-label={`Erlaubnis für ${outbound ? 'Einfahrt aus' : 'Ausfahrt nach'} ${neighbour} anfragen`}
-      title="Erlaubnis beim Nachbarbahnhof anfragen (wird erteilt, wenn die Strecke frei ist; Züge nimmt der Nachbar nur mit freiem Gleis an)"
-      disabled={line.state !== 'free'}
-      onClick={() =>
-        command({
-          type: 'requestLinePermission',
-          lineId: id,
-          direction: outbound ? 'inbound' : 'outbound',
-        })
-      }
-    >
-      ⇄
-    </button>
-  );
-}
-
 type FieldProps = {
+  apparatus?: boolean;
   state: GameState;
   id: LineId;
   command: CommandFn;
   onHover: (blockId: string | null) => void;
 };
 
-export function LineBlockField({ state, id, command, onHover }: FieldProps) {
+type ContentProps = PermissionProps & { apparatus: boolean };
+
+function FieldContent({ apparatus, ...props }: ContentProps) {
+  const { neighbour, line } = props;
+  return (
+    <>
+      {!apparatus && <i aria-hidden="true" />}
+      {apparatus ? (
+        <BlockApparatusFields
+          neighbour={neighbour}
+          line={line}
+          status={LINE_STATE_TEXT[line.state]}
+        />
+      ) : (
+        <span>
+          {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
+        </span>
+      )}
+      {line.trains.length > 0 && <small>{line.trains.length}</small>}
+      {apparatus && <BlockPermissionControl {...props} />}
+    </>
+  );
+}
+
+export function LineBlockField({
+  state,
+  id,
+  command,
+  onHover,
+  apparatus = false,
+}: FieldProps) {
   const line = lineStatus(state, id);
   const neighbour = neighbourOf(state.network, id).name;
   return (
     <span
-      className={`line-block track-lamp is-${lineLamp(line)}`}
-      data-testid={`line-block-${id}`}
+      className={`${apparatus ? 'block-apparatus-field' : 'line-block track-lamp'} is-${lineLamp(line)}`}
+      data-testid={`line-block-${id}${apparatus ? '' : '-summary'}`}
       data-state={line.state}
       data-direction={line.direction}
       title={lineDetail(state, id, line)}
       onPointerEnter={() => onHover(line.block.id)}
       onPointerLeave={() => onHover(null)}
     >
-      <i aria-hidden="true" />
-      {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
-      {line.trains.length > 0 && <small>{line.trains.length}</small>}
-      <LinePermissionButton {...{ id, neighbour, line, command }} />
+      <FieldContent {...{ id, neighbour, line, command, apparatus }} />
     </span>
   );
 }

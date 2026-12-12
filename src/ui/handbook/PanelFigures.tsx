@@ -1,58 +1,32 @@
-const ROUTE_STATES: [string, string, string][] = [
+const ROUTE_STATES = [
   [
-    'FREI',
-    'A – Gl1',
-    'Weichen liegen richtig, nichts im Weg: klicken sperrt die Fahrstraße.',
+    'neutral',
+    'Mitte: keine Fahrstraße eingerastet. Oben oder unten wählt den passenden Fahrweg; der Tooltip nennt mögliche Sperrgründe.',
   ],
+  ['forward', 'Oben: Hinweg gesperrt. Zum Auflösen in die Mitte klicken.'],
   [
-    'WEICHEN',
-    'A – Gl2',
-    'Weichen liegen anders; der Tooltip nennt die umzulegenden Weichen.',
-  ],
-  [
-    'BELEGT',
-    'A – Gl3',
-    'Fahrzeuge im Fahrweg oder Zielgleis. Zugfahrt: Signal bleibt Halt, Rangieren bis zum Kuppelpunkt möglich.',
-  ],
-  [
-    'KONFLIKT',
-    'Q1/Sp1w – B',
-    'Eine andere Fahrstraße beansprucht Gleise oder Weichen.',
-  ],
-  [
-    'FLANKE',
-    'A – Gl4',
-    'Ein Flankenschutz-Element passt nicht oder ist anderweitig gebunden.',
-  ],
-  [
-    'SIGNAL',
-    'Sp2o/P – SpI',
-    'Ein beteiligtes Signal steht auf Halt angefordert.',
-  ],
-  [
-    'GESPERRT',
-    'A – Gl1',
-    'Fahrstraße verriegelt; Signal kann freigegeben werden. Klick löst sie auf.',
-  ],
-  ['IN FAHRT', 'A – Gl1', 'Ein Zug hat die Fahrstraße übernommen.'],
-  [
-    'BEFAHREN',
-    'A – Gl1',
-    'Manuell: nach der Durchfahrt weiter gesperrt, bis du sie auflöst.',
+    'backward',
+    'Unten: Rückweg gesperrt. Erst über die Mitte kann wieder der Hinweg gewählt werden.',
   ],
 ];
 
 export function RouteSwitchFigures() {
   return (
     <div className="hb-route-states">
-      {ROUTE_STATES.map(([status, label, text]) => (
-        <div key={status} className="hb-route-state">
+      {ROUTE_STATES.map(([position, text]) => (
+        <div key={position} className="hb-route-state">
           <span
-            className={`route-switch ${status === 'GESPERRT' || status === 'BEFAHREN' ? 'is-set' : ''}`}
+            className="route-switch route-pair-switch"
+            data-position={position}
           >
-            <span className="route-switch-handle" />
-            <b>{label}</b>
-            <small>{status}</small>
+            <span className="route-position-controls">
+              <span className="route-switch-handle" />
+            </span>
+            <b className="route-switch-plate route-pair-plate">
+              <span>↑ A · 1</span>
+              <span className="route-switch-plate-rule" />
+              <span>↓ Q1 · Westhafen</span>
+            </b>
           </span>
           <p>{text}</p>
         </div>

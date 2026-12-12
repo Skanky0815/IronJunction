@@ -77,7 +77,7 @@ describe('Funk', () => {
     haltAtSpW(game);
     const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
     expect(toasts.textContent).toMatch(
-      /„Steh vor Signal SpW\. Ick will nach [^“]+\.“/,
+      /„Steh vor Signal Fw · Hs W\. Ick will nach [^“]+\.“/,
     );
     expect(toasts.textContent).toContain('Otto Krüger · Lok T 3');
     expect(
@@ -111,9 +111,9 @@ describe('Funk', () => {
     const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
     expect(within(log).getByRole('region', { name: 'Neu · 1' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
-    expect(log.textContent).toContain('Steh vor Signal SpW');
+    expect(log.textContent).toContain('Steh vor Signal Fw · Hs W');
     fireEvent.click(within(log).getByRole('button', { name: 'Lokführer' }));
-    expect(log.textContent).not.toContain('Steh vor Signal SpW');
+    expect(log.textContent).not.toContain('Steh vor Signal Fw · Hs W');
     fireEvent.click(
       within(log).getByRole('button', { name: 'Protokoll schließen' }),
     );
@@ -234,6 +234,6 @@ describe('Funk', () => {
     expect(within(log).queryByRole('region', { name: /^Neu/ })).toBeNull();
     expect(
       within(log).getByRole('region', { name: 'Früher' }).textContent,
-    ).toContain('Steh vor Signal SpW');
+    ).toContain('Steh vor Signal Fw · Hs W');
   });
 });

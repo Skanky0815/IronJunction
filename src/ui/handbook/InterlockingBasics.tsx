@@ -10,8 +10,8 @@ export function OverviewSection() {
       <ol>
         <li>Stellwerk öffnen (Fw, Fo oder Ai) und Weichen stellen.</li>
         <li>
-          Fahrstraßenfeld anklicken: Weiß bedeutet ungesperrt, Rot gesperrt.
-          Beide Signale bleiben auf Halt.
+          Grünen Fahrstraßenknebel umlegen, um den Fahrweg zu sperren. Beide
+          Signale bleiben auf Halt.
         </li>
         <li>
           Zum Rangieren das Gleissperrsignal ziehen, für eine Zugfahrt danach
@@ -51,7 +51,8 @@ export function LeverSection() {
         „Hs“ das Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
         Hauptsignalbuchstaben. Ein Hebel ist verriegelt, solange eine
         Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
-        Weiche beanspruchen; der Tooltip nennt den Grund.
+        Weiche beanspruchen; der Tooltip nennt den Grund. Rechtsklick oder
+        Alt+Enter am Hebel öffnet den Inspektor.
       </p>
       <p>
         Haupt- und Gleissperrsignal einer Signalstelle sind voneinander

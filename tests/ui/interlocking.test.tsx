@@ -21,6 +21,10 @@ function pressed(name: string) {
   return button(name).getAttribute('aria-pressed');
 }
 
+function routeText(element: HTMLElement) {
+  return element.closest('.route-pair-switch')?.textContent ?? '';
+}
+
 function prepared() {
   return screen.getByTestId('prepared-route').textContent ?? '';
 }
@@ -43,48 +47,51 @@ describe('Hebelbank', () => {
     expect(
       screen.getByRole('heading', { name: 'Falkenried West' }),
     ).toBeTruthy();
-    expect(pressed('Hebel W02 umlegen')).toBe('false');
-    click('Hebel W02 umlegen');
-    expect(pressed('Hebel W02 umlegen')).toBe('true');
-    click('Hebel W02 umlegen');
-    const w01 = button('Hebel W01 umlegen');
-    expect(w01.querySelector('.lever-position')?.textContent).toBe('+');
+    expect(pressed('Hebel Fw · 4 umlegen')).toBe('false');
+    click('Hebel Fw · 4 umlegen');
+    expect(pressed('Hebel Fw · 4 umlegen')).toBe('true');
+    click('Hebel Fw · 4 umlegen');
+    const w01 = button('Hebel Fw · 1 umlegen');
     expect(
-      screen.getByRole('img', { name: 'W01: + gerader Strang' }),
-    ).toBeTruthy();
-    click('Hebel W01 umlegen');
-    expect(w01.querySelector('.lever-position')?.textContent).toBe('−');
-    expect(screen.getByRole('img', { name: 'W01: − Abzweig' })).toBeTruthy();
+      w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
+    ).toBe('false');
+    expect(w01.querySelector('.mechanical-lever-plate')?.textContent).toBe('1');
+    click('Hebel Fw · 1 umlegen');
+    expect(
+      w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
+    ).toBe('true');
     click('Fahrstraße ab A sperren');
-    expect(prepared()).toContain('A – Gl4');
-    expect(button('Hebel W02 umlegen').disabled).toBe(true);
-    expect(button('Hebel W02 umlegen').title).toMatch(/Fahrstraße V-A/);
+    expect(prepared()).toContain('A4');
+    expect(button('Hebel Fw · 4 umlegen').disabled).toBe(true);
+    expect(button('Hebel Fw · 4 umlegen').title).toMatch(/Fahrstraße V-A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
-    expect(button('Hebel W02 umlegen').disabled).toBe(false);
+    expect(button('Hebel Fw · 4 umlegen').disabled).toBe(false);
     click('Ai Anschlüsse Industrie');
     expect(
       screen.getByRole('heading', { name: 'Anschlüsse Industrie' }),
     ).toBeTruthy();
-    expect(button('Hebel W05 umlegen')).toBeTruthy();
+    expect(button('Hebel Ai · 1 umlegen')).toBeTruthy();
     expect(
       screen.queryByRole('button', { name: 'Signalhebel Vn umlegen' }),
     ).toBeNull();
-    expect(button('Fahrstraße ab N sperren').textContent).toContain('N – F');
+    expect(routeText(button('Fahrstraße ab N sperren'))).toContain(
+      'NFalkenried',
+    );
   });
 
   it('lets Ai clear SpI only behind a locked route and protects W05', () => {
     openInterlocking();
     click('Ai Anschlüsse Industrie');
-    expect(button('Signalhebel SpI umlegen').disabled).toBe(true);
-    click('Hebel W05 umlegen');
-    expect(pressed('Hebel W05 umlegen')).toBe('true');
-    click('Fahrstraße ab SpI sperren');
-    expect(prepared()).toContain('SpI – Säge');
-    click('Signalhebel SpI umlegen');
-    expect(pressed('Signalhebel SpI umlegen')).toBe('true');
-    expect(button('Hebel W05 umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Ai · Hs I umlegen').disabled).toBe(true);
+    click('Hebel Ai · 1 umlegen');
+    expect(pressed('Hebel Ai · 1 umlegen')).toBe('true');
+    click('Fahrstraße ab Hs I sperren');
+    expect(prepared()).toContain('Hs IAnschl. Sägewerk');
+    click('Signalhebel Ai · Hs I umlegen');
+    expect(pressed('Signalhebel Ai · Hs I umlegen')).toBe('true');
+    expect(button('Hebel Ai · 1 umlegen').disabled).toBe(true);
     click('Vorbereitete Fahrstraße V-SpI auflösen');
-    expect(button('Signalhebel SpI umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Ai · Hs I umlegen').disabled).toBe(true);
   });
 
   it('orders boxes west to east, detects routes from points and enforces the lever order', () => {
@@ -105,12 +112,12 @@ describe('Hebelbank', () => {
     expect(within(routes()).queryAllByRole('combobox')).toHaveLength(0);
     const route = () => button('Fahrstraße ab A sperren');
     const main = () => button('Signalhebel A umlegen');
-    expect(route().textContent).toContain('A – Gl2');
+    expect(routeText(route())).toContain('A2');
     expect(main().disabled).toBe(true);
-    for (const label of ['A – Gl2', 'A – Gl3', 'A – Gl4', 'A – Gl5'])
+    for (const label of ['A2', 'A3', 'A4', 'A5'])
       expect(
         within(routes())
-          .getAllByRole('button')
+          .getAllByRole('group')
           .filter(
             (b) =>
               b.textContent?.includes(label) &&
@@ -119,19 +126,22 @@ describe('Hebelbank', () => {
       ).toHaveLength(1);
     expect(
       within(routes())
-        .getAllByRole('button')
-        .filter((b) => b.textContent?.includes('A – Gl3 über EKW')),
+        .getAllByRole('group')
+        .filter(
+          (b) =>
+            b.textContent?.includes('A3') && b.textContent.includes('über EKW'),
+        ),
     ).toHaveLength(1);
-    click('Hebel W01 umlegen');
-    expect(route().textContent).toContain('A – Gl4');
+    click('Hebel Fw · 1 umlegen');
+    expect(routeText(route())).toContain('A4');
     fireEvent.click(route());
     expect(main().disabled).toBe(false);
     click('Vorbereitete Fahrstraße V-A auflösen');
-    click('Hebel W08 umlegen');
-    expect(route().textContent).toContain('A – Gl5');
+    click('Hebel Fw · 6 umlegen');
+    expect(routeText(route())).toContain('A5');
     fireEvent.click(route());
-    expect(prepared()).toContain('A – Gl5');
-    expect(button('Signalhebel Sp4w umlegen').disabled).toBe(true);
+    expect(prepared()).toContain('A5');
+    expect(button('Signalhebel Fw · Hs 4 umlegen').disabled).toBe(true);
     fireEvent.click(main());
     expect(main().getAttribute('aria-pressed')).toBe('true');
     click('Stellwerkleiste schließen');
@@ -140,6 +150,33 @@ describe('Hebelbank', () => {
 });
 
 describe('Fahrstraßen und Signale', () => {
+  it('requires neutral before selecting the opposing route on the same knebel', () => {
+    const game = openInterlocking();
+    click('Hebel Fw · 7 umlegen');
+    click('Fahrstraße ab Hs D sperren');
+    const pair = screen.getByTestId('prepared-route');
+    expect(pair.getAttribute('data-position')).toBe('forward');
+    const reverse = within(pair).getByRole('button', {
+      name: 'Fahrstraße ab Hs 3 sperren',
+    }) as HTMLButtonElement;
+    expect(reverse.disabled).toBe(true);
+    fireEvent.click(reverse);
+    expect(
+      game.latest.state.preparedRoutes.map((route) => route.signalId),
+    ).toEqual(['SpD']);
+    click('Vorbereitete Fahrstraße V-SpD auflösen');
+    expect(pair.getAttribute('data-position')).toBe('neutral');
+    click('Fahrstraße ab Hs 3 sperren');
+    expect(pair.getAttribute('data-position')).toBe('backward');
+    expect(
+      game.latest.state.preparedRoutes.map((route) => route.signalId),
+    ).toEqual(['Sp3w']);
+    expect(button('Hebel Fw · 7 umlegen').disabled).toBe(true);
+    click('Vorbereitete Fahrstraße V-Sp3w auflösen');
+    expect(pair.getAttribute('data-position')).toBe('neutral');
+    expect(button('Hebel Fw · 7 umlegen').disabled).toBe(false);
+  });
+
   it('locks and releases a route and shows platform and group exits', () => {
     const game = openInterlocking();
     fireEvent.click(
@@ -147,9 +184,9 @@ describe('Fahrstraßen und Signale', () => {
         name: 'Fahrstraße ab A sperren',
       }),
     );
-    expect(button('Hebel W01 umlegen').disabled).toBe(true);
+    expect(button('Hebel Fw · 1 umlegen').disabled).toBe(true);
     click('Vorbereitete Fahrstraße V-A auflösen');
-    expect(button('Hebel W01 umlegen').disabled).toBe(false);
+    expect(button('Hebel Fw · 1 umlegen').disabled).toBe(false);
     for (const [id, heading, text] of [
       ['P', 'Gruppenausfahrsignal P', 'nach Osten'],
       ['Q', 'Gruppenausfahrsignal Q', 'nach Westen'],
@@ -207,16 +244,14 @@ describe('Fahrstraßen und Signale', () => {
 
   it('prepares a route without an order and hands it to a later trip', () => {
     const game = openInterlocking();
-    expect(screen.getByTestId('detected-route-A').textContent).toContain(
-      'A – Gl2',
-    );
+    expect(routeText(screen.getByTestId('detected-route-A'))).toContain('A2');
     fireEvent.click(
       within(routes()).getByRole('button', {
         name: 'Fahrstraße ab A sperren',
       }),
     );
-    expect(prepared()).toContain('A – Gl2');
-    expect(button('Hebel W01 umlegen').disabled).toBe(true);
+    expect(prepared()).toContain('A2');
+    expect(button('Hebel Fw · 1 umlegen').disabled).toBe(true);
     click('Signalhebel A umlegen');
     game.send({ type: 'movementMode', consistId: 'c1', mode: 'train' });
     game.send({
@@ -227,7 +262,7 @@ describe('Fahrstraßen und Signale', () => {
     });
     game.run(2);
     click('Stellwerke');
-    expect(prepared()).toContain('BEFAHREN');
+    expect(button('A eingerastet').title).toContain('Befahren durch c1');
     expect(
       screen.queryByRole('button', { name: 'Fahrt F-c1 starten' }),
     ).toBeNull();
@@ -273,8 +308,8 @@ describe('Freimeldung und Block', () => {
     expect(game.latest.ctx!.ui.hover.hoveredBlock).toMatch(/block-g2/);
     const gl2 = within(routes())
       .getAllByRole('button')
-      .find((b) => b.textContent?.includes('A – Gl3'))!;
-    expect(gl2.title).toMatch(/W01 − .*umlegen|W01 −, W02 − umlegen/);
+      .find((b) => routeText(b).includes('A3'))!;
+    expect(gl2.title).toMatch(/Fw · 1 − .*umlegen|Fw · 1 −, Fw · 4 − umlegen/);
   });
 
   it('requests line permission from Westhafen in Fw', () => {
@@ -333,7 +368,9 @@ describe('Freimeldung und Block', () => {
     expect(aspect('block-signal-Bk1')).toBe('proceed');
     expect(aspect('block-signal-Bk2')).toBe('halt');
     expect(button('Signalhebel Bk1 umlegen').disabled).toBe(true);
-    expect(button('Signalhebel Bk1 umlegen').textContent).toContain('SELBST');
+    expect(button('Signalhebel Bk1 umlegen').title).toContain(
+      'Selbstblock aktiv',
+    );
     fireEvent.click(
       within(post).getByRole('button', { name: 'Selbstblock Bk ausschalten' }),
     );
@@ -359,15 +396,15 @@ it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', (
   const game = renderShell(s);
   click('Stellwerke');
   click('Fo Falkenried Ost');
-  const route = button('Fahrstraße ab F/SpO sperren');
+  const route = button('Fahrstraße ab F/Hs O sperren');
   expect(route.disabled).toBe(false);
-  expect(route.textContent).toContain('RANGIEREN');
+  expect(route.title).toMatch(/Rangier|Kuppel/);
   expect(
-    screen.queryByRole('button', { name: 'Fahrstraße ab SpO sperren' }),
+    screen.queryByRole('button', { name: 'Fahrstraße ab Hs O sperren' }),
   ).toBeNull();
   fireEvent.click(route);
   expect(game.latest.state.preparedRoutes).toHaveLength(1);
-  click('Signalhebel SpO umlegen');
+  click('Signalhebel Fo · Hs O umlegen');
   expect(button('Signalhebel F umlegen').disabled).toBe(true);
   expect(signalAspect(game.latest.state, 'F')).toBe('halt');
   expect(signalAspect(game.latest.state, 'SpO')).toBe('proceed');
@@ -380,4 +417,24 @@ it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', (
     game.latest.state.consists.find((x) => x.vehicleIds.includes('lok-01'))
       ?.vehicleIds,
   ).toContain(wagon.id);
+});
+
+it('opens inspectors from a lever without changing the addressed equipment', () => {
+  const game = openInterlocking();
+  const before = game.latest.state.network.switches.find(
+    (sw) => sw.id === 'W01',
+  )!.active;
+  fireEvent.contextMenu(button('Hebel Fw · 1 umlegen'));
+  expect(screen.getByRole('heading', { name: 'Weiche Fw · 1' })).toBeTruthy();
+  expect(
+    game.latest.state.network.switches.find((sw) => sw.id === 'W01')!.active,
+  ).toBe(before);
+  click('Stellwerke');
+  fireEvent.keyDown(button('Signalhebel Fw · Hs W umlegen'), {
+    key: 'Enter',
+    altKey: true,
+  });
+  expect(
+    screen.getByRole('heading', { name: 'Gleissperrsignal Hs W' }),
+  ).toBeTruthy();
 });

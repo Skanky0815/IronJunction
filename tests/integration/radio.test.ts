@@ -39,7 +39,9 @@ describe('Funkmeldungen', () => {
   it('meldet den Halt vor einem Signal als Lokführer mit Lok und Signal als Sprungziel', () => {
     const s = haltAtSpW();
     expect(s.events.at(-1)).toMatchObject({
-      message: expect.stringMatching(/^Stehe vor Signal SpW, will nach .+\.$/),
+      message: expect.stringMatching(
+        /^Stehe vor Signal Fw · Hs W, will nach .+\.$/,
+      ),
       radio: {
         role: 'driver',
         targets: [

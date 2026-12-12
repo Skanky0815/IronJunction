@@ -1,0 +1,75 @@
+.block-crank-mount {
+  position: absolute;
+  top: 48px;
+  left: calc(100% + 13px);
+  transform: scaleX(0.65);
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--lever-metal-700);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--lever-metal-200),
+    var(--lever-metal-600)
+  );
+  box-shadow: 2px 3px 0 var(--lever-metal-700);
+}
+.block-crank-arm {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  width: 31px;
+  height: 8px;
+  border: 1px solid var(--lever-metal-800);
+  border-radius: 4px;
+  background: linear-gradient(var(--lever-metal-100), var(--lever-metal-500));
+  transform-origin: 3px 50%;
+  transform: rotate(35deg);
+}
+.block-crank-grip {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  width: 10px;
+  height: 18px;
+  border: 1px solid var(--lever-metal-900);
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--lever-metal-900),
+    var(--lever-metal-600),
+    var(--lever-metal-900)
+  );
+  transform: rotate(-35deg);
+}
+.line-permission[data-cranking='true'] .block-crank-arm {
+  animation: block-crank-turn 1400ms cubic-bezier(0.35, 0, 0.65, 1);
+}
+.line-permission[data-cranking='true'] .block-crank-grip {
+  animation: block-crank-counterturn 1400ms cubic-bezier(0.35, 0, 0.65, 1);
+}
+.line-permission[data-cranking='true'] .block-permission-knob {
+  transform: translate(-50%, 5px);
+}
+@keyframes block-crank-turn {
+  from {
+    transform: rotate(35deg);
+  }
+  to {
+    transform: rotate(755deg);
+  }
+}
+@keyframes block-crank-counterturn {
+  from {
+    transform: rotate(-35deg);
+  }
+  to {
+    transform: rotate(-755deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line-permission[data-cranking='true'] .block-crank-arm,
+  .line-permission[data-cranking='true'] .block-crank-grip {
+    animation: none;
+  }
+}

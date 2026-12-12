@@ -1,3 +1,4 @@
+import { LineBlockApparatus } from './interlocking/LineBlockApparatus';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import type { RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
@@ -85,10 +86,24 @@ export function InterlockingPanel(props: Props) {
 }
 
 function LeverStrip(props: Props) {
-  const { state, box, command, onRouteHover, onNotice } = props;
+  const { state, box, command } = props;
   return (
     <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
       <CombinedLeverBank {...props} />
+      <BlockAndRoutes {...props} />
+      <Requests state={state} boxId={box.id} command={command} />
+    </div>
+  );
+}
+
+function BlockAndRoutes(props: Props) {
+  const { state, box, command, onRouteHover, onNotice } = props;
+  return (
+    <section
+      className="block-route-stack"
+      aria-label="Blockapparat und Fahrstraßensperren"
+    >
+      <LineBlockApparatus {...props} />
       <RoutePreparation
         state={state}
         box={box}
@@ -96,8 +111,7 @@ function LeverStrip(props: Props) {
         onHover={onRouteHover}
         onNotice={onNotice}
       />
-      <Requests state={state} boxId={box.id} command={command} />
-    </div>
+    </section>
   );
 }
 

@@ -205,7 +205,7 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
     });
     expect(c.target).toBeNull();
     expect(s.reservations).toHaveLength(1);
-    expect(s.events.at(-1)?.message).toContain('W01: Fahrstraßenkonflikt');
+    expect(s.events.at(-1)?.message).toContain('Fw · 1: Fahrstraßenkonflikt');
   });
   it('lässt zwei räumlich getrennte Fahrten gleichzeitig fahren', () => {
     const s = opposing(),

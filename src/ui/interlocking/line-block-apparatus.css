@@ -1,0 +1,140 @@
+.interlocking-strip .line-block-apparatus {
+  display: flex;
+  flex: 0 0 140px;
+  align-self: flex-start;
+  height: 140px;
+  padding: 27px 53px 5px 5px;
+  border: 1px solid var(--lever-metal-700);
+  border-bottom: 7px solid var(--green-900);
+  border-radius: 3px;
+  background: var(--green-700);
+  box-shadow: 4px 3px 0 var(--lever-metal-800);
+}
+.line-block-apparatus .block-apparatus-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 78px);
+  gap: 0;
+  width: 234px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--green-600), var(--green-700));
+  color: var(--lever-metal-900);
+}
+.line-block-apparatus .block-apparatus-cell > i {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 4px solid var(--sand-600);
+  outline: 1px solid var(--lever-metal-700);
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    var(--lever-field-red) 50%,
+    var(--lever-field-red-shadow) 50%
+  );
+  box-shadow: inset 2px 2px 2px var(--lever-metal-700);
+}
+.line-block-apparatus .block-apparatus-cell.is-clear > i {
+  background: linear-gradient(
+    90deg,
+    var(--lever-plate-paper) 50%,
+    var(--lever-metal-100) 50%
+  );
+}
+.block-apparatus-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 3px;
+  border: 1px solid var(--lever-metal-600);
+  background: var(--lever-plate-paper);
+  color: var(--lever-plate-ink);
+  font-family: Georgia, serif;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+.block-apparatus-plate b {
+  font-weight: 400;
+}
+.line-block-apparatus .line-permission {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 78px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.line-block-apparatus .line-permission:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.block-apparatus-knob {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 7px;
+  height: 25px;
+  transform: translateX(-50%);
+  border: 1px solid var(--lever-metal-700);
+  background: linear-gradient(
+    90deg,
+    var(--lever-metal-700),
+    var(--lever-metal-100)
+  );
+}
+.block-apparatus-knob:before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 23px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 2px 2px;
+  background: linear-gradient(var(--lever-metal-800), var(--lever-metal-900));
+}
+.block-apparatus-knob:after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 25px;
+  height: 7px;
+  transform: translateX(-50%);
+  border: 1px solid var(--lever-metal-700);
+  border-radius: 50%;
+  background: var(--lever-metal-300);
+}
+
+.block-apparatus-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 8px 4px 6px;
+  border-right: 1px solid var(--green-900);
+}
+.block-apparatus-cell .block-apparatus-knob {
+  pointer-events: none;
+}
+.block-apparatus-cell:last-of-type .block-apparatus-knob {
+  visibility: hidden;
+}
+.block-apparatus-field > small {
+  position: absolute;
+  left: 6px;
+  bottom: 8px;
+  color: var(--lever-plate-paper);
+}

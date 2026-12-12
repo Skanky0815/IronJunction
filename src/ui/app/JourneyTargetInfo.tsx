@@ -1,3 +1,4 @@
+import { signalName } from '../../shared/signal-labels';
 import { Flag, Hand } from 'lucide-react';
 import {
   journeyTarget,
@@ -23,7 +24,11 @@ export function JourneyTargetInfo({ ctx, consist }: Props) {
         <b>{journeyTargetTitle(target)}</b>
         {target && <small>{journeyTargetDetail(target)}</small>}
         {!target?.waitingSignal && <small>{consist.status}</small>}
-        {target?.waitingSignal && <SignalWait signal={target.waitingSignal} />}
+        {target?.waitingSignal && (
+          <SignalWait
+            signal={signalName(ctx.state.network, target.waitingSignal)}
+          />
+        )}
       </span>
     </div>
   );

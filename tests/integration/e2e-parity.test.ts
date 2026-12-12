@@ -136,7 +136,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(s.interlockingMode).toBe('manual');
     driveTo(s, c, 600, 350);
     until(s, () => c.target === null);
-    expect(c.status).toBe('Wartet vor Signal SpW');
+    expect(c.status).toBe('Wartet vor Signal Fw · Hs W');
     expect(c.journey?.edgeId).toBe('g1');
     expect(detectRoute(s, 'SpW')?.edgeId).toBe('g1');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
@@ -161,7 +161,7 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     driveTo(s, c, 608, 332);
     expect(c.journey?.edgeId).toBe('g4');
     until(s, () => c.target === null);
-    expect(c.status).toBe('Wartet vor Signal SpW');
+    expect(c.status).toBe('Wartet vor Signal Fw · Hs W');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
     expect(s.preparedRoutes.map((p) => p.edgeId)).toEqual(['g4']);
     applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });

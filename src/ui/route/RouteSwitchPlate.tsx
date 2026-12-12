@@ -16,7 +16,9 @@ const DESTINATIONS: Record<string, string> = {
   de: 'Anschl. Industrie',
 };
 
-function destination(network: Network, route: CatalogRoute) {
+export function routeDestinationLabel(network: Network, route: CatalogRoute) {
+  if (route.edgeId === 'de' && route.path.at(-1)?.direction === -1)
+    return 'Falkenried';
   if (/^g[0-4]$/.test(route.edgeId))
     return String(Number(route.edgeId.slice(1)) + 1);
   const line = network.lines.find((l) => l.edges.includes(route.edgeId));
@@ -39,7 +41,7 @@ export function RouteSwitchPlate({
       <b className="route-switch-plate">
         <span>{routeStart(network, route)}</span>
         <span className="route-switch-plate-rule" aria-hidden="true" />
-        <span>{destination(network, route)}</span>
+        <span>{routeDestinationLabel(network, route)}</span>
       </b>
       {route.path.some((l) => l.edgeId === 'ekwSlip') && (
         <em className="route-switch-via">über EKW</em>

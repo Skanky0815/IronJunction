@@ -1,3 +1,5 @@
+import { signalName } from '../../src/shared/signal-labels';
+import { switchLabel } from '../../src/shared/switch-labels';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
@@ -27,12 +29,12 @@ describe('Shift-Beschriftungen', () => {
     const signals = n.signals.filter((s) => s.kind !== 'distant');
     expect(
       plates.filter((p) => p.kind === 'signal').map((p) => p.text),
-    ).toEqual(signals.map((s) => s.id));
+    ).toEqual(signals.map((s) => signalName(n, s.id)));
     expect(
       plates.filter((p) => p.kind === 'switch').map((p) => p.text),
-    ).toEqual(n.switches.map((s) => s.id));
+    ).toEqual(n.switches.map((s) => switchLabel(n, s.id)));
     expect(plates.map((p) => p.text)).toEqual(
-      expect.arrayContaining(['F', 'SpG', 'W18']),
+      expect.arrayContaining(['F', 'Fo · Hs G', 'Fo · 1']),
     );
     for (const p of plates) expect(p.anchor.z).toBeGreaterThanOrEqual(0.5);
   });

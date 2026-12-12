@@ -27,7 +27,8 @@ function serve(s: GameState, stop: (s: GameState) => boolean) {
     if (reason === last) continue;
     last = reason;
     if (reason.includes('befahren')) releaseUsed(s);
-    const signal = /Wartet vor Signal (\w+)/.exec(reason)?.[1];
+    const signal = s.consists.find((c) => c.id === s.freight!.consistId)
+      ?.signalWait?.signalId;
     const goal = s.consists.find((c) => c.id === s.freight!.consistId)!.journey
       ?.edgeId;
     if (signal && goal && !setRoute(s, signal, goal)) setRoute(s, signal);
@@ -43,7 +44,7 @@ it('folgt im manuellen Stellwerk der gestellten Fahrstraße auf ein anderes Umfa
     s,
     (s) =>
       s.freight!.phase === 'pwBypass' &&
-      s.freight!.waitReason.includes('Signal SpW'),
+      s.freight!.waitReason.includes('Signal Fw · Hs W'),
   );
   expect(s.freight!.pwTurnTracks).toEqual({ holding: 'g1', bypass: 'g0' });
   const p = s.consists[2];

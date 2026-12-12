@@ -25,7 +25,7 @@ test('the test track opens its own interlocking and throws the turnout by lever'
     page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();
   const lever = page.getByRole('button', {
-    name: 'Hebel W1 umlegen',
+    name: 'Hebel Tw · 1 umlegen',
     exact: true,
   });
   await expect(lever).toHaveAttribute('aria-pressed', 'false');

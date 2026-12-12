@@ -99,7 +99,7 @@ describe('Optionen', () => {
   it('switch map overlays without releasing a prepared route', () => {
     const game = renderShell();
     click('Stellwerke');
-    click('Fahrstraße ab SpW sperren');
+    click('Fahrstraße ab Hs W sperren');
     openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
     for (const name of [
@@ -113,7 +113,7 @@ describe('Optionen', () => {
       fireEvent.click(toggle);
       expect(toggle.getAttribute('aria-checked')).not.toBe(before);
       expect(screen.getByTestId('prepared-route').textContent).toContain(
-        'SpW – Gl2',
+        'Hs W2',
       );
       fireEvent.click(toggle);
     }
@@ -157,7 +157,11 @@ describe('Handbuch', () => {
         name: 'Hp 2 · Langsamfahrt (Abzweig)',
       }),
     ).toBeTruthy();
-    expect(interlocking.querySelectorAll('.hb-route-state')).toHaveLength(9);
+    expect(
+      [...interlocking.querySelectorAll('.route-pair-switch')].map((figure) =>
+        figure.getAttribute('data-position'),
+      ),
+    ).toEqual(['neutral', 'forward', 'backward']);
     expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(3);
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));

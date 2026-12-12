@@ -7,14 +7,16 @@ export function RouteSection() {
       <p>
         Rechts in der Hebelleiste stehen alle Fahrstraßen des Stellwerks, von
         West nach Ost geordnet. Erkannt wird die Fahrstraße aus der aktuellen
-        Weichenlage; die Beschriftung zeigt die Signalstelle und das Ziel.
+        Weichenlage; das Schild neben dem Knebel zeigt Signalstelle und Ziel.
       </p>
       <p>
-        Je Fahrweg gibt es einen Schalter, etwa A – Gl2. Nur das
-        Gleissperrsignal ziehen ergibt eine Rangierfahrt, danach zusätzlich das
-        Hauptsignal eine Zugfahrt. Bw, Anschlüsse und Ra 10 haben eigene
-        Rangierschalter. Führen zwei Fahrwege zum selben Gleis, trägt der über
-        die EKW den Zusatz „über EKW“.
+        Passende Gegenfahrstraßen teilen einen Knebel: oben Hinweg, unten
+        Rückweg. Ein Klick in die Mitte löst die Sperre; erst danach kann die
+        Gegenrichtung eingelegt werden. Fehlt ein Gegenweg, bleibt seine
+        Stellung unbenutzbar. Nur das Gleissperrsignal ziehen ergibt eine
+        Rangierfahrt, danach zusätzlich das Hauptsignal eine Zugfahrt. Bw,
+        Anschlüsse und Ra 10 haben eigene Rangierschalter. Führen zwei Fahrwege
+        zum selben Gleis, trägt der über die EKW den Zusatz „über EKW“.
       </p>
       <RouteSwitchFigures />
     </Section>
@@ -25,15 +27,18 @@ function LineBlockText() {
   return (
     <>
       <p>
-        Das Streckenblockfeld in Fw und Ai zeigt Richtung (⇠ Einfahrt, ⇢
-        Ausfahrt), Zustand und die Zahl der Züge auf der Strecke; der Abschnitt
-        neben dem Rangierhalt nennt je Zug Abschnitt und Ankunftszeit. ⇄ fragt
-        die Erlaubnis beim Nachbarbahnhof an. Die Strecke nach Westhafen hat
-        zwei, die nach Lindenau drei Abschnitte: Folgezüge derselben Richtung
-        fahren mit einem Abschnitt Abstand, ein Gegenzug erst, wenn kein Zug
-        mehr auf der Strecke ist. Ist der Abschnitt hinter Falkenried noch
-        belegt, bleiben Ausfahrsignal bzw. Bk2 auf Halt. Ist die ganze Strecke
-        frei, meldet sich der Nachbar-Fdl im Funk; das ist keine Fahrterlaubnis.
+        Der Blockapparat in Fw und Ai zeigt Anfangsfeld (Ausfahrt), Endfeld
+        (Einfahrt) und Erlaubnisfeld. Die ersten beiden zeigen Weiß für frei,
+        Rot für vorgemerkt oder belegt. Im Erlaubnisfeld bedeutet Weiß:
+        Ausfahrterlaubnis hier; Rot: beim Nachbarn. Die seitliche Kurbel fragt
+        den Erlaubniswechsel an. Vor- und Rückblocken erfolgen automatisch. Der
+        Abschnitt neben dem Rangierhalt nennt Abschnitt und Ankunftszeit. Die
+        Strecke nach Westhafen hat zwei, die nach Lindenau drei Abschnitte:
+        Folgezüge derselben Richtung fahren mit einem Abschnitt Abstand, ein
+        Gegenzug erst, wenn kein Zug mehr auf der Strecke ist. Ist der Abschnitt
+        hinter Falkenried noch belegt, bleiben Ausfahrsignal bzw. Bk2 auf Halt.
+        Ist die ganze Strecke frei, meldet sich der Nachbar-Fdl im Funk; das ist
+        keine Fahrterlaubnis.
       </p>
       <p>
         Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
@@ -53,10 +58,10 @@ function ConsentText() {
       öffnet das zuständige Stellwerk. Erst mit <b>Zustimmen</b> im Streckenfeld
       nimmst du den Zug an. Der Zug fährt dort erst ab, wenn zusätzlich der
       Streckenblock auf Einfahrt (⇠) steht und der erste Abschnitt frei ist; die
-      Richtung stellst du selbst mit ⇄, die Anfrage kehrt sie nicht um. Die
-      Zustimmung ist keine Einfahrt in Falkenried: Signale und Fahrstraßen
-      stellst du weiterhin selbst. Im automatischen Stellwerk entfällt die
-      Anfrage.
+      Richtung stellst du selbst am Blockapparat, die Anfrage kehrt sie nicht
+      um. Die Zustimmung ist keine Einfahrt in Falkenried: Signale und
+      Fahrstraßen stellst du weiterhin selbst. Im automatischen Stellwerk
+      entfällt die Anfrage.
     </p>
   );
 }

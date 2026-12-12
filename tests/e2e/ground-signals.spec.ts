@@ -79,7 +79,7 @@ test('the mast form is not selectable on the map and opens from the interlocking
   await expect(page.locator('.inspector')).toHaveCount(0);
   await openSignal(page, 'Sp2');
   await expect(
-    page.getByRole('heading', { name: 'Gleissperrsignal Sp2', exact: true }),
+    page.getByRole('heading', { name: 'Gleissperrsignal Hs 2', exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId('ground-art-mast')).toBeVisible();
   expect(errors).toEqual([]);
@@ -92,19 +92,19 @@ test('a real interlocking command drives the shared blade and reduced motion sna
   await openTestLevel(page, level.id);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await page
-    .getByRole('button', { name: 'Hebel W1 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Hebel W1 umlegen', exact: true }),
+    page.getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
-    .getByRole('button', { name: 'Fahrstraße ab Sp2 sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(
-    'Sp2 – zufahrt',
+    'Hs 2Testgleis · Zufahrt',
   );
   await page
-    .getByRole('button', { name: 'Signalhebel Sp2 umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Tw · Hs 2 umlegen', exact: true })
     .click();
   const network = testgleisState().network;
   const sp2 = network.signals.find((s) => s.id === 'Sp2')!;

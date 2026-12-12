@@ -34,11 +34,11 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
   await expect.poll(() => cameraOf(page)).toEqual(camera);
   await page
-    .getByRole('button', { name: 'Hebel W01 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel Fw · 1 umlegen', exact: true })
     .hover();
   await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
   await page
-    .getByRole('button', { name: 'Signalhebel SpW umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Fw · Hs W umlegen', exact: true })
     .hover();
   await expect(map).toHaveAttribute('data-hovered-lever', 'signal:SpW');
   await page
@@ -149,4 +149,32 @@ test('the map canvas follows the layout when the interlocking dock opens and clo
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
     .click();
   await expect.poll(same).toBe(true);
+});
+
+test('moving a lever leaves the drum and stand fixed and starts without an initial swing', async ({
+  page,
+}) => {
+  await openTestLevel(page, level.id);
+  await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
+  const lever = page.getByRole('button', {
+    name: 'Hebel Tw · 1 umlegen',
+    exact: true,
+  });
+  const art = lever.locator('.mechanical-lever-art');
+  const drum = lever.locator('[data-lever-part="drum"]');
+  const stand = lever.locator('[data-lever-part="stand"]');
+  await expect(art).toHaveAttribute('data-moving', 'false');
+  const fixed = {
+    drum: await drum.boundingBox(),
+    stand: await stand.boundingBox(),
+  };
+  await lever.click();
+  await expect(lever).toHaveAttribute('aria-pressed', 'true');
+  await expect(art).toHaveAttribute('data-reversed', 'true');
+  for (let i = 0; i < 3; i++) {
+    expect(await drum.boundingBox()).toEqual(fixed.drum);
+    expect(await stand.boundingBox()).toEqual(fixed.stand);
+    await page.waitForTimeout(220);
+  }
+  await expect(art).toHaveAttribute('data-moving', 'false');
 });

@@ -79,7 +79,9 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass('active');
   await openSwitchW01(page);
-  await expect(page.getByRole('heading', { name: 'Weiche W01' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Weiche Fw · 1' }),
+  ).toBeVisible();
   await expect(
     page.getByText('WEICHENGEOMETRIE', { exact: true }),
   ).toBeVisible();
@@ -95,9 +97,11 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
   await page
     .locator('.switch-list')
     .getByRole('button')
-    .filter({ hasText: 'W02' })
+    .filter({ hasText: 'Fw · 4' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Weiche W02' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Weiche Fw · 4' }),
+  ).toBeVisible();
   await point(page, 560, 350);
   await expect(page.locator('.inspector')).toHaveCount(0);
   await openSwitchW01(page);
@@ -117,17 +121,19 @@ async function clearSpI(page: Page) {
     .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel W05 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel Ai · 1 umlegen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Hebel W05 umlegen', exact: true }),
+    page.getByRole('button', { name: 'Hebel Ai · 1 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
-    .getByRole('button', { name: 'Fahrstraße ab SpI sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab Hs I sperren', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
+  await expect(page.getByTestId('prepared-route')).toContainText(
+    'Hs IAnschl. Sägewerk',
+  );
   await page
-    .getByRole('button', { name: 'Signalhebel SpI umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Ai · Hs I umlegen', exact: true })
     .click();
 }
 
@@ -171,22 +177,37 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   await page
     .getByRole('button', { name: 'Ai Anschlüsse Industrie', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText('SpI – Säge');
+  await expect(page.getByTestId('prepared-route')).toContainText(
+    'Hs IAnschl. Sägewerk',
+  );
   expect(errors).toEqual([]);
 });
 
-test('route switches stay compact and stack in two rows', async ({ page }) => {
+test('route knebels span their full row below the block apparatus without clipping the plates', async ({
+  page,
+}) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.getByRole('button', { name: 'Stellwerke', exact: true }).click();
-  const buttons = page
-    .getByRole('region', { name: 'Fahrstraße sperren', exact: true })
-    .getByRole('button');
-  const first = await buttons.nth(0).boundingBox(),
-    second = await buttons.nth(1).boundingBox();
-  expect(first!.width).toBeLessThan(95);
-  expect(Math.abs(first!.x - second!.x)).toBeLessThan(2);
-  expect(second!.y).toBeGreaterThan(first!.y + 40);
+  const fields = page.locator('.route-pair-switch');
+  const first = (await fields.nth(0).boundingBox())!;
+  const second = (await fields.nth(1).boundingBox())!;
+  expect(first.width).toBeLessThan(150);
+  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
+  expect(second.x).toBeGreaterThanOrEqual(first.x + first.width - 1);
+  const apparatus = (await page
+    .locator('.line-block-apparatus')
+    .boundingBox())!;
+  expect(first.y).toBeGreaterThanOrEqual(apparatus.y + apparatus.height);
+  const plate = (await fields
+    .first()
+    .locator('.route-pair-plate')
+    .boundingBox())!;
+  expect(plate.y + plate.height).toBeLessThanOrEqual(first.y + first.height);
+  const widths = await page
+    .locator('.route-preparation')
+    .evaluate((el) => [el.clientWidth, el.scrollWidth]);
+  expect(widths[0]).toBe(widths[1]);
 });
 
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({
