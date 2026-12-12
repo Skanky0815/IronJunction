@@ -9,7 +9,10 @@ export function OverviewSection() {
     <Section title="Ablauf auf einen Blick" open>
       <ol>
         <li>Stellwerk öffnen (Fw, Fo oder Ai) und Weichen stellen.</li>
-        <li>Fahrweg sichern. Beide Signale bleiben auf Halt.</li>
+        <li>
+          Fahrstraßenfeld anklicken: Weiß bedeutet ungesperrt, Rot gesperrt.
+          Beide Signale bleiben auf Halt.
+        </li>
         <li>
           Zum Rangieren das Gleissperrsignal ziehen, für eine Zugfahrt danach
           das Hauptsignal. Bei <b>RANGIEREN</b> ist das Zielgleis belegt. Du
@@ -20,8 +23,7 @@ export function OverviewSection() {
           vorgemerktem Ziel.
         </li>
         <li>
-          Nach der Fahrt die Fahrstraße auflösen (manuell) bzw. sie löst sich
-          selbst (automatisch).
+          Danach Fahrstraße auflösen; im Automatikmodus geschieht das selbst.
         </li>
       </ol>
       <p>
@@ -40,17 +42,22 @@ export function LeverSection() {
       <TurnoutFigures />
       <SwitchEquipmentFigures />
       <p>
-        Blaue Hebel stellen Weichen: Grundstellung + führt in den geraden
-        Strang, umgelegt − in den Abzweig. Rote Hebel bedienen Signale. Ein
-        Hebel ist verriegelt, solange eine Fahrstraße, ein Flankenschutz oder
-        Fahrzeuge im Weichenbereich die Weiche beanspruchen; der Tooltip nennt
-        den Grund.
+        Weichen sind je Stellwerk ab 1 nummeriert; außerhalb der Hebelbank steht
+        das Stellwerkskürzel dabei. Blaue Hebel stellen Weichen: Grundstellung +
+        führt in den geraden Strang, umgelegt − in den Abzweig. Der Griff steht
+        bei + rechts oben, bei − links unten. Ein Klick legt den Hebel um. Rote
+        Hebel bedienen Signale. Hauptsignale tragen Buchstaben, Sperrsignale
+        „Hs“ mit Gleisnummer oder Ortskürzel. Außerhalb der Hebelbank steht bei
+        „Hs“ das Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
+        Hauptsignalbuchstaben. Ein Hebel ist verriegelt, solange eine
+        Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
+        Weiche beanspruchen; der Tooltip nennt den Grund.
       </p>
       <p>
         Haupt- und Gleissperrsignal einer Signalstelle sind voneinander
         abhängig: Das Hauptsignal lässt sich erst nach dem Gleissperrsignal
         ziehen, und das Gleissperrsignal bleibt verschlossen, solange das
-        Hauptsignal Fahrt zeigt. Der Hebel zeigt dann VERSCHL.
+        Hauptsignal Fahrt zeigt. Der Tooltip nennt die Verriegelung.
       </p>
     </Section>
   );

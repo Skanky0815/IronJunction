@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import type {
   Consist,
   GameState,
@@ -125,7 +126,12 @@ function placeReturner(s: GameState, trip: TransferTrip, c: Consist) {
   const track = home && trackPlacement(s, c, home.placement);
   if (track) place(s, c, track, 'Fährt auf Übergabegleis');
   else if (home && clear(s, c, home.placement))
-    place(s, c, home.placement, `Wartet vor Signal ${home.signalId}`);
+    place(
+      s,
+      c,
+      home.placement,
+      `Wartet vor Signal ${signalName(s.network, home.signalId)}`,
+    );
   else return sendBack(trip, c, s);
   trip.phase = 'entering';
 }

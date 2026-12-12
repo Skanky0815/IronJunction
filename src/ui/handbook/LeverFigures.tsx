@@ -24,7 +24,11 @@ function Lever({
   return (
     <figure className="hb-figure hb-lever">
       <div className="hb-lever-frame">
-        <MechanicalLeverGraphic color={color} reversed={reversed} />
+        <MechanicalLeverGraphic
+          color={color}
+          reversed={reversed}
+          label={color === '#426778' ? '1' : 'A'}
+        />
       </div>
       <figcaption>{caption}</figcaption>
     </figure>

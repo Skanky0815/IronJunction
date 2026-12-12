@@ -7,6 +7,7 @@ import {
   throughApproach,
   trainMayEnter,
 } from './manual-entry';
+import { signalName } from '../shared/signal-labels';
 import { finishCraneJourney } from './crane-service-journey';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type {
@@ -183,7 +184,10 @@ function continueThroughSignal(s: GameState, c: Consist) {
     extendRunningOrder(s, c, front, goal, blocked);
     acceptAssignment(s, c, assignment);
     restoreEvents(s, rollback);
-    emit(s, `Signal ${waiting.signalId} zeigt Fahrt: Fahrt wird fortgesetzt.`);
+    emit(
+      s,
+      `Signal ${signalName(s.network, waiting.signalId)} zeigt Fahrt: Fahrt wird fortgesetzt.`,
+    );
   } catch {
     restoreRollback(s, rollback);
   }
@@ -233,7 +237,7 @@ function waitBeforeSignal(
     s.interlockingMode === 'manual' && undirected
       ? ' · Fahrweg / Weichen prüfen'
       : '';
-  wait(s, c, `Wartet vor Signal ${signalId}${hint}`);
+  wait(s, c, `Wartet vor Signal ${signalName(s.network, signalId)}${hint}`);
 }
 function finishJourney(s: GameState, c: Consist) {
   delete c.plan;

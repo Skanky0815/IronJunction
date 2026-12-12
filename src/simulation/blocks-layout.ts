@@ -1,3 +1,4 @@
+import { switchLabel } from '../shared/switch-labels';
 import type { Network, Signal, Switch, TrackEdge } from '../shared/types';
 
 export type BlockRange = { edgeId: string; low: number; high: number };
@@ -52,7 +53,7 @@ function switchBlock(network: Network, sw: Switch): TrackBlock {
   return {
     id: `block-${sw.id}`,
     kind: 'switch',
-    name: `Weichenbereich ${sw.id}`,
+    name: `Weichenbereich ${switchLabel(network, sw.id)}`,
     ranges: Object.values(network.edges)
       .filter((e) => e.from === sw.nodeId || e.to === sw.nodeId)
       .map((e) => {

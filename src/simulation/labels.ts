@@ -1,3 +1,5 @@
+import { signalName } from '../shared/signal-labels';
+import { switchLabel } from '../shared/switch-labels';
 import type { GameState, Network, RouteReservation } from '../shared/types';
 import type { TrackBlock } from './blocks';
 
@@ -17,7 +19,7 @@ export function consistLabel(s: GameState, consistId: string) {
 export function routeLabel(s: GameState, r: RouteReservation) {
   const prepared = s.preparedRoutes.find((p) => p.reservation === r);
   if (prepared)
-    return `${r.id} (Signal ${prepared.signalId} → ${s.network.edges[prepared.edgeId].name}${prepared.usedBy ? ', befahren' : ''})`;
+    return `${r.id} (Signal ${signalName(s.network, prepared.signalId)} → ${s.network.edges[prepared.edgeId].name}${prepared.usedBy ? ', befahren' : ''})`;
   return `${r.id} (${consistLabel(s, r.consistId)})`;
 }
 export function occupantsLabel(s: GameState, consistIds: string[]) {
@@ -54,7 +56,8 @@ export function blockShortLabel(
   block: TrackBlock,
   blocks: TrackBlock[],
 ) {
-  if (block.kind === 'switch') return block.id.replace(/^block-/, '');
+  if (block.kind === 'switch')
+    return switchLabel(network, block.id.replace(/^block-/, ''));
   const main = block.ranges.reduce((a, b) =>
     b.high - b.low > a.high - a.low ? b : a,
   ).edgeId;
@@ -66,6 +69,6 @@ export function blockShortLabel(
       b.ranges.some((r) => r.edgeId === main),
   );
   return shared.length && block.signalIds.length
-    ? `${base} ${block.signalIds.join('/')}`
+    ? `${base} ${block.signalIds.map((id) => signalName(network, id)).join('/')}`
     : base;
 }

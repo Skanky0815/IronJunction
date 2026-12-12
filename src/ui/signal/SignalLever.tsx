@@ -1,3 +1,4 @@
+import { signalDesignation, signalName } from '../../shared/signal-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
 import type { Command, GameState, Selection, Signal } from '../../shared/types';
 import {
@@ -8,7 +9,6 @@ import {
 import { blockPostState } from '../../simulation/block-signals';
 import { slotLockReason } from '../../simulation/signal-slots';
 import { hoverHandlers } from '../interlocking/hover';
-import { compactAspectLabel, signalLabel } from './signal-label';
 
 export type SignalLeverProps = {
   onHover?: (selection: Selection) => void;
@@ -52,16 +52,6 @@ function leverTitle(signal: Signal, s: LeverState) {
     : 'Freigabe bei gültiger Fahrstraße anfordern';
 }
 
-function leverText(signal: Signal, s: LeverState, compact: boolean) {
-  if (s.selfBlock) return compact ? 'SELBST' : 'SELBSTBLOCK';
-  if (s.flank) return compact ? 'FLANKE' : 'FLANKENSCHUTZ';
-  if (s.missing) return compact ? '—' : 'FAHRSTRASSE FEHLT';
-  if (s.locked) return compact ? 'VERR.' : 'VERRIEGELT';
-  if (s.slot) return compact ? 'VERSCHL.' : 'VERSCHLOSSEN';
-  if (signal.enabled) return compact ? 'FREI' : 'FREIGABE ANGEF.';
-  return compact ? 'HALT' : 'HALT ANGEF.';
-}
-
 function leverDisabled(signal: Signal, s: LeverState) {
   return (
     s.selfBlock ||
@@ -72,18 +62,15 @@ function leverDisabled(signal: Signal, s: LeverState) {
   );
 }
 
-function SignalLeverButton({
-  state,
-  signal,
-  command,
-  compact,
-}: SignalLeverProps & { signal: Signal }) {
+type ButtonProps = SignalLeverProps & { signal: Signal };
+
+function SignalLeverButton({ state, signal, command }: ButtonProps) {
   const s = leverState(state, signal);
   return (
     <button
       className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
       disabled={leverDisabled(signal, s)}
-      aria-label={`Signalhebel ${signal.id} umlegen`}
+      aria-label={`Signalhebel ${signalName(state.network, signal.id)} umlegen`}
       aria-pressed={s.pulled}
       title={leverTitle(signal, s)}
       onClick={() =>
@@ -94,15 +81,17 @@ function SignalLeverButton({
         })
       }
     >
-      <MechanicalLeverGraphic color="#a14f3a" reversed={s.pulled} />
-      <b>{signal.id}</b>
-      <small>{leverText(signal, s, compact)}</small>
+      <MechanicalLeverGraphic
+        color="#a14f3a"
+        reversed={s.pulled}
+        label={signalDesignation(signal)}
+      />
     </button>
   );
 }
 
 export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
-  const { state, signal, compact, select, onHover } = props;
+  const { signal, onHover } = props;
   return (
     <div
       {...hoverHandlers(
@@ -111,14 +100,6 @@ export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
       )}
     >
       <SignalLeverButton {...props} />
-      <button
-        className="signal-details"
-        onClick={() => select({ kind: 'signal', id: signal.id })}
-      >
-        {compact
-          ? compactAspectLabel(state, signal)
-          : `Signal ${signalLabel(state, signal)}`}
-      </button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { signalDesignation } from '../shared/signal-labels';
 import { signalDisplayYaw, signalPose } from '../rendering/signal-placement';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
 import { Crosshair } from 'lucide-react';
@@ -84,12 +85,12 @@ export function SignalPreview({
       data-aspect={signalAspect(state, signal.id)}
       viewBox="0 0 170 160"
       role="img"
-      aria-label={`${signal.id}: Signal ${signalLabel(state, signal)}`}
+      aria-label={`${signalDesignation(signal)}: Signal ${signalLabel(state, signal)}`}
     >
       <path d="M30 147H142" stroke="#bfc6b2" strokeWidth="2" />
       <SignalGraphic state={state} signal={signal} />
       <text x="115" y="129" fill="#8b967e" fontSize="10">
-        {signal.id}
+        {signalDesignation(signal)}
       </text>
     </svg>
   );
@@ -206,7 +207,7 @@ export function SignalLeverBank({
       <div className={`signal-lever-bank ${compact ? 'compact' : ''}`}>
         {signals.map((signal) => (
           <SignalLever
-            key={signal.id}
+            key={signalDesignation(signal)}
             {...props}
             compact={compact}
             signal={signal}

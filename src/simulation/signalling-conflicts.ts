@@ -1,3 +1,5 @@
+import { signalName } from '../shared/signal-labels';
+import { switchLabel } from '../shared/switch-labels';
 import { blockSignalReason } from './block-signals';
 import type {
   GameState,
@@ -115,12 +117,12 @@ function switchConflict(
     const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
     const fouling = resourcesOnly ? [] : switchOccupants(s, sw, r.consistId);
     if (fouling.length)
-      return `${sw.id}: Weichenbereich belegt durch ${occupantsOf(s, fouling)}.`;
+      return `${switchLabel(s.network, sw.id)}: Weichenbereich belegt durch ${occupantsOf(s, fouling)}.`;
     const other = otherReservations(s, r.consistId).find((x) =>
       x.switches.some((l) => l.switchId === lock.switchId),
     );
     if (other)
-      return `${sw.id}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
+      return `${switchLabel(s.network, sw.id)}: Fahrstraßenkonflikt mit ${routeLabel(s, other)}.`;
   }
   return null;
 }
@@ -136,7 +138,7 @@ function signalConflict(s: GameState, r: RouteReservation) {
       continue;
     }
     if (r.phase !== 'set' && !signal?.enabled)
-      return `Signal ${authorization.signalId}: Halt angefordert. Zuerst im Stellwerk freigeben.`;
+      return `Signal ${signalName(s.network, authorization.signalId)}: Halt angefordert. Zuerst im Stellwerk freigeben.`;
   }
   return null;
 }

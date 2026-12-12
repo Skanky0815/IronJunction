@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import type { Consist, GameState } from '../shared/types';
 import { driverCall, radio, voiced } from './radio';
 
@@ -19,7 +20,8 @@ export function reportSignalHalt(
   signalId: string,
   target: string,
 ) {
-  const text = signalHaltText(signalId, target);
+  const name = signalName(s.network, signalId);
+  const text = signalHaltText(name, target);
   const lead = c.vehicleIds[0];
   if (
     s.events
@@ -32,5 +34,5 @@ export function reportSignalHalt(
   )
     return;
   const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
-  radio(s, voiced(call, 'signal-halt', { signal: signalId, target }), text);
+  radio(s, voiced(call, 'signal-halt', { signal: name, target }), text);
 }

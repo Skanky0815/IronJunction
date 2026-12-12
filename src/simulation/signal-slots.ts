@@ -1,4 +1,5 @@
 import { trainRouteObstruction } from './blocks';
+import { signalName } from '../shared/signal-labels';
 import type { GameState, Signal } from '../shared/types';
 import {
   groupShuntSignals,
@@ -28,7 +29,8 @@ export function slotLockReason(
 ): string | null {
   if (enabled) {
     const missing = requiredSlots(s, signal).find((sig) => !sig.enabled);
-    if (missing) return `Erst Gleissperrsignal ${missing.id} auf Fahrt stellen`;
+    if (missing)
+      return `Erst Gleissperrsignal ${signalName(s.network, missing.id)} auf Fahrt stellen`;
     if (
       s.interlockingMode !== 'manual' ||
       !jointShuntSignals(s.network, signal.id).length

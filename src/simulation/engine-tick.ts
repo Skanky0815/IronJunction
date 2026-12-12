@@ -124,13 +124,13 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
       edgeId: c.signalWait.edgeId,
       distance: c.signalWait.distance,
     };
-  c.status = arrivalStatus(c);
+  c.status = arrivalStatus(c, s.network);
   reportArrival(s, c, continuous);
   if (continuous && c.stopReason !== 'signal' && !atSetRouteEnd(s, c))
     finishCraneJourney(s, c);
 }
 function reportArrival(s: GameState, c: Consist, continuous: boolean) {
-  const message = arrivalMessage(c, continuous);
+  const message = arrivalMessage(c, continuous, s.network);
   const kind = c.stopReason === 'occupied' ? 'info' : 'success';
   const signalId = c.stopReason === 'signal' ? c.signalWait?.signalId : null;
   if (!signalId) return emit(s, message, kind);

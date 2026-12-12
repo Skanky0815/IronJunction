@@ -1,9 +1,10 @@
+import './route/route-block-apparatus.css';
+import { RouteSwitchPlate } from './route/RouteSwitchPlate';
 import type { Command, GameState, Interlocking } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
 import { detectedRoutes, routeCatalog } from '../simulation/detected-routes';
 import {
   routeSwitchAriaLabel,
-  routeSwitchLabel,
   routeSwitchModel,
   routeSwitchTitle,
   type CatalogRoute,
@@ -42,17 +43,19 @@ function RouteSwitchButton({
   };
   return (
     <button
-      className={`route-switch ${existing ? 'is-set' : ''} ${hint ? 'has-notice' : ''}`}
+      className={`route-switch ${existing || active ? 'is-set' : ''} ${hint ? 'has-notice' : ''}`}
       data-testid={existing ? 'prepared-route' : undefined}
       title={routeSwitchTitle(state, route, m)}
       disabled={!!active || !!reason}
-      aria-label={routeSwitchAriaLabel(route, m)}
+      aria-label={routeSwitchAriaLabel(state, route, m)}
       aria-pressed={!!existing || !!active}
       onClick={onClick}
     >
-      <span className="route-switch-handle" />
-      <b>{routeSwitchLabel(route)}</b>
+      <span className="route-block-plunger" aria-hidden="true" />
+      <span className="route-block-window" aria-hidden="true" />
+      <RouteSwitchPlate network={state.network} route={route} />
       <small>{m.status}</small>
+      <span className="route-switch-handle" aria-hidden="true" />
     </button>
   );
 }

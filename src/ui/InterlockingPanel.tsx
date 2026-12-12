@@ -85,11 +85,30 @@ export function InterlockingPanel(props: Props) {
 }
 
 function LeverStrip(props: Props) {
-  const { state, box, command, select, onHover, onRouteHover, onNotice } =
-    props;
-  const { switches } = localRoutes(state, box);
+  const { state, box, command, onRouteHover, onNotice } = props;
   return (
     <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
+      <CombinedLeverBank {...props} />
+      <RoutePreparation
+        state={state}
+        box={box}
+        command={command}
+        onHover={onRouteHover}
+        onNotice={onNotice}
+      />
+      <Requests state={state} boxId={box.id} command={command} />
+    </div>
+  );
+}
+
+function CombinedLeverBank(props: Props) {
+  const { state, box, command, select, onHover } = props;
+  const { switches } = localRoutes(state, box);
+  return (
+    <section
+      className="combined-lever-bank"
+      aria-label="Weichen- und Signalhebel"
+    >
       {switches.length > 0 && (
         <PointsLeverBank {...{ state, command, onHover, select, switches }} />
       )}
@@ -103,15 +122,7 @@ function LeverStrip(props: Props) {
           select={select}
         />
       </section>
-      <RoutePreparation
-        state={state}
-        box={box}
-        command={command}
-        onHover={onRouteHover}
-        onNotice={onNotice}
-      />
-      <Requests state={state} boxId={box.id} command={command} />
-    </div>
+    </section>
   );
 }
 

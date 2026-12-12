@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
 import { limitAhead, limitMessage } from './stop-markers';
@@ -17,12 +18,19 @@ import {
 import type { CommandContext, CommandOf } from './engine-command-types';
 
 type SignalStop = NonNullable<ReturnType<typeof nextClosedSignal>>;
-function waitBeforeSignal(c: Consist, signalId: string, goal: Goal): never {
+function waitBeforeSignal(
+  s: GameState,
+  c: Consist,
+  signalId: string,
+  goal: Goal,
+): never {
   c.signalWait = { signalId, ...goal };
   c.plan = goal;
   c.stopReason = 'signal';
-  c.status = signalWaitText(signalId);
-  throw Error(`Signal ${signalId}: Halt angefordert. Lok wartet davor.`);
+  c.status = signalWaitText(signalName(s.network, signalId));
+  throw Error(
+    `Signal ${signalName(s.network, signalId)}: Halt angefordert. Lok wartet davor.`,
+  );
 }
 function routeProposal(s: GameState, c: Consist, destination: Goal) {
   const front = locate(s.network, c.path, c.head);
@@ -99,7 +107,7 @@ export function moveConsist(
   const originalGoal = { edgeId: command.edgeId, distance: command.distance };
   const signalStop = signalStopFor(s, c, originalGoal, prepared);
   if (signalStop && signalStop.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
-    waitBeforeSignal(c, signalStop.signalId, originalGoal);
+    waitBeforeSignal(s, c, signalStop.signalId, originalGoal);
   const { proposed, distance } = routeProposal(
     s,
     c,

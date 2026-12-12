@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import type { Command, Consist, GameState } from '../shared/types';
 import type { CommandContext, CommandOf } from './engine-command-types';
 import { driveTo } from './engine-drive-commands';
@@ -49,7 +50,7 @@ function request(s: GameState, c: Consist) {
       signal: pull.signalId,
       marker: name,
     }),
-    `Zum Ausziehen hinter ${pull.signalId}: Erbitte Freigabe über ${name}.`,
+    `Zum Ausziehen hinter ${signalName(s.network, pull.signalId)}: Erbitte Freigabe über ${name}.`,
   );
 }
 

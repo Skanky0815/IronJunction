@@ -1,3 +1,4 @@
+import { signalDesignation } from '../../shared/signal-labels';
 import { semaphoreAspect } from '../../rendering/semaphore-model';
 import { semaphorePolygons } from '../../rendering/semaphore-projection';
 import { point, project, transform } from '../../rendering/modular/assembly';
@@ -31,7 +32,7 @@ export function SemaphoreArtwork({
           opacity={p.alpha}
         />
       ))}
-      <SignalNumber id={signal.id} yaw={yaw} />
+      <SignalNumber id={signalDesignation(signal)} yaw={yaw} />
     </g>
   );
 }

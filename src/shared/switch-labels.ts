@@ -1,0 +1,25 @@
+import type { Network } from './types';
+
+function localSwitches(network: Network, ids: string[]) {
+  return network.switches
+    .filter((sw) => ids.includes(sw.id))
+    .sort((a, b) => {
+      const pa = network.nodes[a.nodeId].point;
+      const pb = network.nodes[b.nodeId].point;
+      return pa.x - pb.x || pa.y - pb.y;
+    });
+}
+
+export function switchNumber(network: Network, id: string) {
+  const box = network.interlockings.find((b) => b.switchIds.includes(id));
+  if (!box) return id;
+  const index = localSwitches(network, box.switchIds).findIndex(
+    (sw) => sw.id === id,
+  );
+  return index < 0 ? id : String(index + 1);
+}
+
+export function switchLabel(network: Network, id: string) {
+  const box = network.interlockings.find((b) => b.switchIds.includes(id));
+  return box ? `${box.id} · ${switchNumber(network, id)}` : id;
+}

@@ -1,3 +1,5 @@
+import { signalName } from '../shared/signal-labels';
+import { switchLabel } from '../shared/switch-labels';
 import type { LoadingSite, Network, Switch } from '../shared/types';
 import {
   turnoutDriveSide,
@@ -66,7 +68,7 @@ export function equipmentNameplates(n: Network): EquipmentPlate[] {
       .map((s) => ({
         id: s.id,
         kind: 'signal' as const,
-        text: s.id,
+        text: signalName(n, s.id),
         anchor: {
           ...signalPoint(n, s),
           z: signalLift(n, s) + MAST_TOP[s.kind],
@@ -75,7 +77,7 @@ export function equipmentNameplates(n: Network): EquipmentPlate[] {
     ...n.switches.map((sw) => ({
       id: sw.id,
       kind: 'switch' as const,
-      text: sw.id,
+      text: switchLabel(n, sw.id),
       anchor: switchPlateAnchor(n, sw),
     })),
     ...loadingPlates(n),

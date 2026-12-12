@@ -1,3 +1,4 @@
+import { signalDesignation } from '../../shared/signal-labels';
 import {
   groundSignalPolygons,
   groundSignalVariant,
@@ -23,7 +24,7 @@ export function GroundSignalArtwork({
       variant={kind}
       clear={clear}
       yaw={yaw}
-      id={signal?.id ?? 'Hs'}
+      id={signal ? signalDesignation(signal) : 'Hs'}
     />
   );
 }

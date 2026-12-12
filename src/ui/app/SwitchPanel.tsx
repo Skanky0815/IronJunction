@@ -1,3 +1,4 @@
+import { switchLabel } from '../../shared/switch-labels';
 import { ChevronRight, Crosshair, GitBranch } from 'lucide-react';
 import type { Switch, TurnoutLayout } from '../../shared/types';
 import { TRACK_GAUGE } from '../../simulation/trackwork';
@@ -62,7 +63,7 @@ function AllSwitches({ ctx, sw }: Props) {
           onClick={() => ctx.ui.select({ kind: 'switch', id: s.id })}
         >
           <GitBranch size={15} />
-          <b>{s.id}</b>
+          <b>{switchLabel(network, s.id)}</b>
           <span>{network.edges[s.active].name.split(' · ')[0]}</span>
           <ChevronRight size={14} />
         </button>
@@ -107,7 +108,7 @@ export function SwitchPanel({ ctx, sw }: Props) {
       <span className="type-pill">
         {sw.hand ? 'HANDWEICHE' : 'WEICHENINSPEKTOR'}
       </span>
-      <h2>Weiche {sw.id}</h2>
+      <h2>Weiche {switchLabel(ctx.state.network, sw.id)}</h2>
       <p className="panel-description">
         Stamm ↔ aktiver Zweig. Direkte Fahrten zwischen den Zweigen sind
         ausgeschlossen.

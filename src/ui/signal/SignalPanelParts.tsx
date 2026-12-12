@@ -1,3 +1,4 @@
+import { signalDesignation, signalName } from '../../shared/signal-labels';
 import { Flag, LockKeyhole } from 'lucide-react';
 import type { Command, GameState, Selection, Signal } from '../../shared/types';
 import { useShortcut } from '../keyboard/useShortcut';
@@ -22,7 +23,7 @@ export function SignalHeading({ signal }: { signal: Signal }) {
     <>
       <span className="type-pill">PREUSSISCH GEPRÄGT · UM 1920</span>
       <h2>
-        {signalTitle(signal)} {signal.id}
+        {signalTitle(signal)} {signalDesignation(signal)}
       </h2>
       <p className="panel-description">
         {signal.name} · Stellwerk {signal.interlockingId}
@@ -140,7 +141,7 @@ export function StationSignalList({
           onClick={() => select({ kind: 'signal', id: s.id })}
         >
           <Flag size={14} />
-          <b>{s.id}</b>
+          <b>{signalName(state.network, s.id)}</b>
           <span>{s.name}</span>
         </button>
       ))}

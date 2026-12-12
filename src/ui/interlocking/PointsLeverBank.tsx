@@ -1,5 +1,5 @@
+import { switchLabel, switchNumber } from '../../shared/switch-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
-import { TurnoutDiagram } from '../TurnoutDiagram';
 import type { Command, GameState, Selection, Switch } from '../../shared/types';
 import { hoverHandlers } from './hover';
 import { switchLockReason } from '../../simulation/signalling';
@@ -11,38 +11,34 @@ type LeverProps = {
   select: (selection: Selection) => void;
 };
 
-function leverStateText(reason: string | null | undefined, reversed: boolean) {
-  if (reason) return 'VERRIEGELT';
-  return reversed ? 'UMGELEGT' : 'GRUNDSTELLUNG';
-}
-
 function PointsLever(props: LeverProps & { sw: Switch }) {
   const { state, command, sw } = props;
   const reversed = sw.active === sw.branches[1],
     reason = switchLockReason(state, sw.id);
-  const side = state.network.turnouts.find((t) => t.switchId === sw.id)!.side;
   return (
     <button
       className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
       disabled={!!reason}
-      title={reason ? `Gesperrt: ${reason}` : `${sw.id} umlegen`}
-      aria-label={`Hebel ${sw.id} umlegen`}
+      title={
+        reason
+          ? `Gesperrt: ${reason}`
+          : `${switchLabel(state.network, sw.id)} umlegen`
+      }
+      aria-label={`Hebel ${switchLabel(state.network, sw.id)} umlegen`}
       aria-pressed={reversed}
       onClick={() => command({ type: 'switch', switchId: sw.id })}
     >
-      <span className="lever-position">{reversed ? '−' : '+'}</span>
-      <MechanicalLeverGraphic color="#426778" reversed={reversed} />
-      <b>{sw.id}</b>
-      <small>{leverStateText(reason, reversed)}</small>
-      <span className="lever-mini">
-        <TurnoutDiagram sw={sw} side={side} locked={!!reason} />
-      </span>
+      <MechanicalLeverGraphic
+        color="#426778"
+        reversed={reversed}
+        label={switchNumber(state.network, sw.id)}
+      />
     </button>
   );
 }
 
 function PointsLeverSlot(props: LeverProps & { sw: Switch }) {
-  const { onHover, select, sw } = props;
+  const { onHover, sw } = props;
   return (
     <div
       {...hoverHandlers(
@@ -51,12 +47,6 @@ function PointsLeverSlot(props: LeverProps & { sw: Switch }) {
       )}
     >
       <PointsLever {...props} />
-      <button
-        className="signal-details"
-        onClick={() => select({ kind: 'switch', id: sw.id })}
-      >
-        Weiche {sw.id}
-      </button>
     </div>
   );
 }

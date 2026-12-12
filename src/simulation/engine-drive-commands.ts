@@ -1,4 +1,5 @@
 import { transferHold } from './transfer-dispatch';
+import { signalName } from '../shared/signal-labels';
 import { UNREACHABLE } from './switch-radio';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
@@ -164,11 +165,18 @@ function setRouteApproach(s: GameState, c: Consist, plan: Goal) {
     ? blocked
     : null;
 }
-function waitBeforeApproach(c: Consist, signalId: string, plan: Goal): never {
+function waitBeforeApproach(
+  s: GameState,
+  c: Consist,
+  signalId: string,
+  plan: Goal,
+): never {
   c.signalWait = { signalId, ...plan };
   c.stopReason = 'signal';
-  c.status = signalWaitText(signalId);
-  throw Error(`Signal ${signalId}: Halt angefordert. Lok wartet davor.`);
+  c.status = signalWaitText(signalName(s.network, signalId));
+  throw Error(
+    `Signal ${signalName(s.network, signalId)}: Halt angefordert. Lok wartet davor.`,
+  );
 }
 function lockSetRoute(
   s: GameState,
@@ -220,7 +228,7 @@ export function setRoute(
   const plan = c.plan;
   const approach = setRouteApproach(s, c, plan);
   if (approach && approach.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
-    waitBeforeApproach(c, approach.signalId, plan);
+    waitBeforeApproach(s, c, approach.signalId, plan);
   const actual = approach ?? plan;
   const goal = { edgeId: actual.edgeId, distance: actual.distance };
   const r = reserveSetRoute(s, c, goal, automatic);
@@ -232,7 +240,7 @@ function waitAtClosedSignal(s: GameState, c: Consist, signalWait: SignalWait) {
   c.stopReason = 'signal';
   c.target = null;
   c.plan = { edgeId: signalWait.edgeId, distance: signalWait.distance };
-  c.status = signalWaitText(signalWait.signalId);
+  c.status = signalWaitText(signalName(s.network, signalWait.signalId));
   cancelReservation(s, c);
 }
 function replaceWithApproach(
@@ -255,10 +263,10 @@ function replaceWithApproach(
   Object.assign(c, proposed);
   s.reservations = s.reservations.filter((x) => x !== r);
   s.reservations.push(approach);
-  c.status = `Fährt bis Signal ${signalWait.signalId}`;
+  c.status = `Fährt bis Signal ${signalName(s.network, signalWait.signalId)}`;
   emit(
     s,
-    `${r.id}: Fahrt bis ${SIGNAL_STOP_DISTANCE} m vor Signal ${signalWait.signalId}.`,
+    `${r.id}: Fahrt bis ${SIGNAL_STOP_DISTANCE} m vor Signal ${signalName(s.network, signalWait.signalId)}.`,
   );
 }
 function approachClosedSignal(
@@ -268,7 +276,9 @@ function approachClosedSignal(
   closed: SignalAuthority,
 ) {
   if (automaticConsist(s, c))
-    throw Error(`Signal ${closed.signalId}: vor Fahrtstart auf Fahrt stellen.`);
+    throw Error(
+      `Signal ${signalName(s.network, closed.signalId)}: vor Fahrtstart auf Fahrt stellen.`,
+    );
   const goal = locate(s.network, c.path, r.end),
     stop = closed.passAt - SIGNAL_STOP_DISTANCE;
   const signalWait = {

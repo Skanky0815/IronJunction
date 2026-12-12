@@ -1,4 +1,5 @@
 import { dispatchTransfer } from './transfer-dispatch';
+import { signalName } from '../shared/signal-labels';
 import {
   checkTransferFormation,
   settleTransferFormation,
@@ -151,7 +152,7 @@ function awaitEntry(
 ) {
   const goal = entryGoal(s, c, signalId);
   if (!goal) {
-    const status = `Wartet vor Signal ${signalId}`;
+    const status = `Wartet vor Signal ${signalName(s.network, signalId)}`;
     if (c.status !== status) reportSignalHalt(s, c, signalId, '');
     c.status = trip.waitReason = status;
     return;

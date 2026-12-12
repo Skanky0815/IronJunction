@@ -1,4 +1,5 @@
 import { warnRoute } from './route-advice';
+import { signalName } from '../shared/signal-labels';
 import type {
   Consist,
   GameState,
@@ -69,7 +70,7 @@ export function lockDetectedRoute(
     sig.enabled = false;
   const group = groupMainForGround(s.network, signal);
   if (group) group.enabled = false;
-  const locked = `Signal ${route.signalId} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt.`;
+  const locked = `Signal ${signalName(s.network, route.signalId)} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt.`;
   emit(
     s,
     notice
@@ -106,7 +107,7 @@ export function prepareRoute(s: GameState, command: CommandOf<'prepareRoute'>) {
       : '';
     emit(
       s,
-      `${route.id}: Signal ${route.signalId} → ${s.network.edges[route.edgeId].name} festgelegt.${hint}`,
+      `${route.id}: Signal ${signalName(s.network, route.signalId)} → ${s.network.edges[route.edgeId].name} festgelegt.${hint}`,
       notice ? 'info' : 'success',
     );
     warnRoute(s, route);

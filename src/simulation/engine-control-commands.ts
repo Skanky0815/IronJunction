@@ -1,3 +1,5 @@
+import { signalName } from '../shared/signal-labels';
+import { switchLabel } from '../shared/switch-labels';
 import { slotLockReason } from './signal-slots';
 import { blockPostState } from './block-signals';
 import type { GameState, Signal } from '../shared/types';
@@ -57,17 +59,18 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
   if (!signal) throw Error('Unbekanntes Signal.');
   if (signal.kind === 'distant')
     throw Error(
-      `Vorsignal ${signal.id} folgt automatisch ${signal.distantFor}.`,
+      `Vorsignal ${signalName(s.network, signal.id)} folgt automatisch ${signal.distantFor}.`,
     );
   if (signal.blockPost) return setBlockSignal(s, signal, command.enabled);
   if (signalLocked(s, signal.id))
     throw Error(
-      `Signal ${signal.id}: Signalhebel durch Fahrstraße verriegelt.`,
+      `Signal ${signalName(s.network, signal.id)}: Signalhebel durch Fahrstraße verriegelt.`,
     );
   const flank = command.enabled ? signalFlankReason(s, signal.id) : null;
-  if (flank) throw Error(`Signal ${signal.id}: ${flank}.`);
+  if (flank)
+    throw Error(`Signal ${signalName(s.network, signal.id)}: ${flank}.`);
   const slot = slotLockReason(s, signal, command.enabled);
-  if (slot) throw Error(`Signal ${signal.id}: ${slot}.`);
+  if (slot) throw Error(`Signal ${signalName(s.network, signal.id)}: ${slot}.`);
   if (
     command.enabled &&
     s.interlockingMode === 'manual' &&
@@ -77,25 +80,29 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
   signal.enabled = command.enabled;
   emit(
     s,
-    `Signal ${signal.id}: ${signal.enabled ? 'Freigabe bei gültiger Fahrstraße angefordert' : 'Halt angefordert'}.`,
+    `Signal ${signalName(s.network, signal.id)}: ${signal.enabled ? 'Freigabe bei gültiger Fahrstraße angefordert' : 'Halt angefordert'}.`,
   );
 }
 function setBlockSignal(s: GameState, signal: Signal, enabled: boolean) {
   if (blockPostState(s, signal.blockPost!)?.automatic)
     throw Error(
-      `Blocksignal ${signal.id}: Selbstblock aktiv, das Signal stellt sich selbst.`,
+      `Blocksignal ${signalName(s.network, signal.id)}: Selbstblock aktiv, das Signal stellt sich selbst.`,
     );
   signal.enabled = enabled;
   emit(
     s,
-    `Blocksignal ${signal.id}: ${enabled ? 'Fahrt bei freiem Block angefordert' : 'Halt'}.`,
+    `Blocksignal ${signalName(s.network, signal.id)}: ${enabled ? 'Fahrt bei freiem Block angefordert' : 'Halt'}.`,
   );
 }
 export function throwSwitch(s: GameState, command: CommandOf<'switch'>) {
   const sw = s.network.switches.find((x) => x.id === command.switchId);
   if (!sw) throw Error('Unbekannte Weiche.');
   const lockReason = switchLockReason(s, sw.id);
-  if (lockReason) throw Error(`${sw.id} gesperrt: ${lockReason}.`);
+  if (lockReason)
+    throw Error(`${switchLabel(s.network, sw.id)} gesperrt: ${lockReason}.`);
   sw.active = sw.active === sw.branches[0] ? sw.branches[1] : sw.branches[0];
-  emit(s, `${sw.id} gestellt: ${s.network.edges[sw.active].name}.`);
+  emit(
+    s,
+    `${switchLabel(s.network, sw.id)} gestellt: ${s.network.edges[sw.active].name}.`,
+  );
 }

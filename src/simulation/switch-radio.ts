@@ -1,3 +1,4 @@
+import { switchLabel } from '../shared/switch-labels';
 import type { Consist, GameState, Switch } from '../shared/types';
 import { emit } from './engine-events';
 import { handSwitchError, pointAt } from './interlocking';
@@ -37,7 +38,10 @@ function report(s: GameState, c: Consist, status: string, found: Blocking) {
     found.branch === found.sw.branches[1] ? 'branch' : 'straight';
   radio(
     s,
-    voiced(driverCall(s, c), 'switch-wrong', { switch: found.sw.id, position }),
+    voiced(driverCall(s, c), 'switch-wrong', {
+      switch: switchLabel(s.network, found.sw.id),
+      position,
+    }),
     status,
     'warning',
   );
@@ -58,7 +62,7 @@ function settle(
 export function waitForPoints(s: GameState, c: Consist, goal: Goal) {
   const found = blockingSwitch(s, c, goal, false);
   const status = found
-    ? `Wartet auf passenden Fahrweg · Weiche ${found.sw.id} stellen.`
+    ? `Wartet auf passenden Fahrweg · Weiche ${switchLabel(s.network, found.sw.id)} stellen.`
     : MANUAL_WAIT;
   settle(s, c, status, found);
 }

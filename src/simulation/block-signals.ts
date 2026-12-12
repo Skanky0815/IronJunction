@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import type { GameState, RouteReservation, Signal } from '../shared/types';
 import { blockAt, blockTouches } from './blocks';
 import { occupantsLabel, routeLabel } from './labels';
@@ -39,12 +40,12 @@ function occupiedReason(s: GameState, signal: Signal, consistId?: string) {
     .filter((o) => o.consistId !== consistId && blockTouches(block, o))
     .map((o) => o.consistId);
   if (others.length)
-    return `Blocksignal ${signal.id}: Block belegt durch ${occupantsLabel(s, others)}.`;
+    return `Blocksignal ${signalName(s.network, signal.id)}: Block belegt durch ${occupantsLabel(s, others)}.`;
   const route = foreignRoutes(s, consistId).find((r) =>
     r.sections.some((section) => blockTouches(block, section)),
   );
   return route
-    ? `Blocksignal ${signal.id}: Block durch Fahrstraße ${routeLabel(s, route)} beansprucht.`
+    ? `Blocksignal ${signalName(s.network, signal.id)}: Block durch Fahrstraße ${routeLabel(s, route)} beansprucht.`
     : null;
 }
 
@@ -55,13 +56,14 @@ export function blockSignalReason(
 ) {
   const post = blockPostState(s, signal.blockPost!);
   if (post && !post.automatic && !signal.enabled)
-    return `Blocksignal ${signal.id}: Blockstelle ${post.id} bedient von Hand, Hebel auf Halt.`;
+    return `Blocksignal ${signalName(s.network, signal.id)}: Blockstelle ${post.id} bedient von Hand, Hebel auf Halt.`;
   const line = lineOfEdge(s, signal.position.edgeId);
   const virtual =
     line && direction(signal) === 'outbound'
       ? virtualConflict(s, lineState(s, line), 'outbound', consistId)
       : null;
-  if (virtual) return `Blocksignal ${signal.id}: ${virtual}`;
+  if (virtual)
+    return `Blocksignal ${signalName(s.network, signal.id)}: ${virtual}`;
   return occupiedReason(s, signal, consistId);
 }
 

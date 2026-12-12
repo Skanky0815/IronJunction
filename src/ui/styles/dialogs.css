@@ -139,9 +139,9 @@
   margin-top: 4px;
 }
 .hb-lever-frame {
-  height: 90px;
+  height: 160px;
 }
-.hb-lever-frame svg {
+.hb-lever-frame .mechanical-lever-art {
   width: 100%;
   height: 100%;
 }

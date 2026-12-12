@@ -1,3 +1,5 @@
+import { signalName } from '../shared/signal-labels';
+import { switchLabel } from '../shared/switch-labels';
 import type { GameState, RouteReservation, Switch } from '../shared/types';
 import { routeLabel } from './labels';
 import { allReservations, otherReservations } from './signalling-conflicts';
@@ -33,7 +35,7 @@ function flankSwitchConflict(s: GameState, r: RouteReservation) {
     const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
     const note = consent(s, r, switchBox(s, sw.id));
     if (sw.active !== lock.branch)
-      return `Flankenschutz: ${sw.id} in Lage ${position(sw, lock.branch)} stellen${note}.`;
+      return `Flankenschutz: ${switchLabel(s.network, sw.id)} in Lage ${position(sw, lock.branch)} stellen${note}.`;
     const other = others.find(
       (o) =>
         o.switches.some(
@@ -44,7 +46,7 @@ function flankSwitchConflict(s: GameState, r: RouteReservation) {
         ),
     );
     if (other)
-      return `${sw.id}: Flankenschutz widerspricht ${routeLabel(s, other)}${note}.`;
+      return `${switchLabel(s.network, sw.id)}: Flankenschutz widerspricht ${routeLabel(s, other)}${note}.`;
   }
   return null;
 }
@@ -56,12 +58,13 @@ function protectedByOthers(s: GameState, r: RouteReservation) {
         (f) => f.switchId === l.switchId && f.branch !== l.branch,
       ),
     );
-    if (sw) return `${sw.switchId}: Flankenschutz für ${routeLabel(s, other)}.`;
+    if (sw)
+      return `${switchLabel(s.network, sw.switchId)}: Flankenschutz für ${routeLabel(s, other)}.`;
     const signal = r.signals.find((a) =>
       other.flankSignals.some((f) => f.signalId === a.signalId),
     );
     if (signal)
-      return `Signal ${signal.signalId}: Flankenschutz für ${routeLabel(s, other)}.`;
+      return `Signal ${signalName(s.network, signal.signalId)}: Flankenschutz für ${routeLabel(s, other)}.`;
   }
   return null;
 }
@@ -74,7 +77,7 @@ function flankSignalConflict(s: GameState, r: RouteReservation) {
       o.signals.some((a) => a.signalId === lock.signalId),
     );
     if (other)
-      return `Flankenschutz: Signal ${lock.signalId} wird von ${routeLabel(s, other)} benötigt${note}.`;
+      return `Flankenschutz: Signal ${signalName(s.network, lock.signalId)} wird von ${routeLabel(s, other)} benötigt${note}.`;
   }
   return null;
 }

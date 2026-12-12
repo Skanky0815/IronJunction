@@ -1,3 +1,6 @@
+import { signalDesignation, signalName } from '../../shared/signal-labels';
+import type { Network } from '../../shared/types';
+import { switchLabel } from '../../shared/switch-labels';
 import type { GameState } from '../../shared/types';
 import { detectedRoutes, routeCatalog } from '../../simulation/detected-routes';
 import { lineConflict } from '../../simulation/line-blocks';
@@ -25,15 +28,19 @@ export const shortTrack = (id: string) =>
         mineSiding: 'Abstell',
       }[id] ?? id);
 
-export function routeStart(route: CatalogRoute) {
+export function routeStart(network: Network, route: CatalogRoute) {
+  const name = (id: string) => {
+    const signal = network.signals.find((s) => s.id === id);
+    return signal ? signalDesignation(signal) : id;
+  };
   return route.partnerSignalId
-    ? `${route.signalId}/${route.partnerSignalId}`
-    : route.signalId;
+    ? `${name(route.signalId)}/${name(route.partnerSignalId)}`
+    : name(route.signalId);
 }
 
-export function routeSwitchLabel(route: CatalogRoute) {
+export function routeSwitchLabel(network: Network, route: CatalogRoute) {
   const via = route.path.some((l) => l.edgeId === 'ekwSlip') ? ' über EKW' : '';
-  return `${routeStart(route)} – ${route.endSignalId ?? shortTrack(route.edgeId)}${via}`;
+  return `${routeStart(network, route)} – ${route.endSignalId ? signalName(network, route.endSignalId) : shortTrack(route.edgeId)}${via}`;
 }
 
 function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
@@ -51,7 +58,7 @@ function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
 
 function pointLabel(state: GameState, p: CatalogRoute['points'][number]) {
   const sw = state.network.switches.find((sw) => sw.id === p.switchId)!;
-  return `${sw.id} ${p.branch === sw.branches[0] ? '+' : '−'}`;
+  return `${switchLabel(state.network, sw.id)} ${p.branch === sw.branches[0] ? '+' : '−'}`;
 }
 
 function misalignedPoints(state: GameState, route: CatalogRoute) {
@@ -158,7 +165,7 @@ export function routeSwitchTitle(
   route: CatalogRoute,
   m: RouteSwitchModel,
 ) {
-  const detail = `Signal ${routeStart(route)} → ${route.endSignalId ? `Signal ${route.endSignalId}` : state.network.edges[route.edgeId].name}`;
+  const detail = `Signal ${routeStart(state.network, route)} → ${route.endSignalId ? `Signal ${signalName(state.network, route.endSignalId)}` : state.network.edges[route.edgeId].name}`;
   const points = route.points.map((p) => pointLabel(state, p)).join(', ');
   const flank = flankText(state, m);
   return `${detail} · ${points}${flank ? ` · ${flank}` : ''} · ${stateText(m)}`;
@@ -173,19 +180,23 @@ function flankText(state: GameState, m: RouteSwitchModel) {
   const parts = [
     ...r.flankSwitches.map((f) => {
       const sw = state.network.switches.find((x) => x.id === f.switchId)!;
-      return `${sw.id} ${f.branch === sw.branches[0] ? '+' : '−'}${tag(switchBox(state, sw.id))}`;
+      return `${switchLabel(state.network, sw.id)} ${f.branch === sw.branches[0] ? '+' : '−'}${tag(switchBox(state, sw.id))}`;
     }),
     ...r.flankSignals.map((f) => {
       const box = state.network.signals.find((x) => x.id === f.signalId);
-      return `${f.signalId} Halt${tag(box?.interlockingId)}`;
+      return `${signalName(state.network, f.signalId)} Halt${tag(box?.interlockingId)}`;
     }),
   ];
   return parts.length ? `Flankenschutz: ${parts.join(', ')}` : '';
 }
 
-export function routeSwitchAriaLabel(route: CatalogRoute, m: RouteSwitchModel) {
+export function routeSwitchAriaLabel(
+  state: GameState,
+  route: CatalogRoute,
+  m: RouteSwitchModel,
+) {
   if (m.existing) return `Vorbereitete Fahrstraße ${m.existing.id} auflösen`;
   return m.current
-    ? `Fahrstraße ab ${routeStart(route)} sperren`
-    : `Fahrstraße ${routeStart(route)} nach ${route.endSignalId ?? shortTrack(route.edgeId)} nicht eingestellt`;
+    ? `Fahrstraße ab ${routeStart(state.network, route)} sperren`
+    : `Fahrstraße ${routeStart(state.network, route)} nach ${route.endSignalId ? signalName(state.network, route.endSignalId) : shortTrack(route.edgeId)} nicht eingestellt`;
 }
