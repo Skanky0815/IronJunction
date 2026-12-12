@@ -1,5 +1,6 @@
 import type { MaterialKind } from './modular/assembly';
-import { box } from './platform-primitives';
+import { point } from './modular/assembly';
+import { box, frontFace } from './platform-primitives';
 
 const PAINT = 0xe7e2ce;
 export function buildingWindow(
@@ -32,16 +33,22 @@ function windowRecess(
       0x4c4237,
     ),
     box(-width / 2, 0.025, sill, width, 0.018, height, 0x526f6c, glass),
-    box(
-      -width / 2 + 0.04,
-      0.05,
-      sill + 0.06,
-      width / 2 - 0.1,
-      0.008,
-      height * 0.58,
-      0x73918a,
-    ),
+    windowReflection(width, height, sill, glass),
   ];
+}
+
+function windowReflection(
+  width: number,
+  height: number,
+  sill: number,
+  glass: MaterialKind,
+) {
+  const pane = { x: -width / 2 + 0.04, w: width / 2 - 0.1, h: height * 0.58 };
+  return {
+    ...frontFace(pane.x, 0.05, sill + 0.06, pane.w, 0.008, pane.h, 0x73918a),
+    material: glass,
+    glowAt: point(0, 0.043, sill + height / 2),
+  };
 }
 
 const frameBar = (x: number, z: number, w: number, h: number) =>

@@ -75,6 +75,7 @@ export type Surface = {
   alpha?: number;
   underlay?: boolean;
   material?: MaterialKind;
+  glowAt?: Vec3;
 };
 export type Part = {
   id: string;

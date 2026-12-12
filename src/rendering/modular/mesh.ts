@@ -1,7 +1,14 @@
 import { materialFrame } from './material-mapping';
 import type { MaterialFrame } from './material-mapping';
 import { point, transform, viewDepth } from './assembly';
-import type { Box, PlacedPart, Tube, Vec3, MaterialKind } from './assembly';
+import type {
+  Box,
+  PlacedPart,
+  Surface,
+  Tube,
+  Vec3,
+  MaterialKind,
+} from './assembly';
 export type Face = {
   points: Vec3[];
   color: number;
@@ -14,6 +21,7 @@ export type Face = {
   material?: MaterialKind;
   mapping?: MaterialFrame | null;
   uv?: [number, number][];
+  glowAt?: Vec3;
 };
 const subtract = (a: Vec3, b: Vec3) => point(a.x - b.x, a.y - b.y, a.z - b.z);
 const cross = (a: Vec3, b: Vec3) =>
@@ -142,6 +150,15 @@ function styledBoxFace(
   };
 }
 
+function surfaceFace(shape: Surface, part: PlacedPart): Face {
+  const { points, color, material, alpha, underlay, uv, glowAt } = shape;
+  return {
+    ...face(points, part, color, material, alpha, underlay),
+    uv,
+    ...(glowAt && { glowAt: transform(glowAt, part.position, part.angle) }),
+  };
+}
+
 export function assemblyFaces(parts: PlacedPart[]) {
   return parts
     .flatMap((part) =>
@@ -149,19 +166,7 @@ export function assemblyFaces(parts: PlacedPart[]) {
         shape.kind === 'tube'
           ? tubeFaces(shape, part)
           : shape.kind === 'surface'
-            ? [
-                {
-                  ...face(
-                    shape.points,
-                    part,
-                    shape.color,
-                    shape.material,
-                    shape.alpha,
-                    shape.underlay,
-                  ),
-                  uv: shape.uv,
-                },
-              ]
+            ? [surfaceFace(shape, part)]
             : boxFaces(shape, part),
       ),
     )

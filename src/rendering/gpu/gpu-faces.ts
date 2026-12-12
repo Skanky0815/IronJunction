@@ -236,12 +236,14 @@ export const glows = (face: Face) => !!GLOW[face.material ?? ''];
 
 function glowAnchor(face: Face) {
   if (!glows(face)) return [0, 0, 0, 0];
+  const kind = GLOW[face.material ?? ''] ?? 0;
+  if (face.glowAt) return [face.glowAt.x, face.glowAt.y, face.glowAt.z, kind];
   const n = face.points.length,
     sum = face.points.reduce(
       (a, p) => ({ x: a.x + p.x, y: a.y + p.y, z: a.z + p.z }),
       { x: 0, y: 0, z: 0 },
     );
-  return [sum.x / n, sum.y / n, sum.z / n, GLOW[face.material ?? ''] ?? 0];
+  return [sum.x / n, sum.y / n, sum.z / n, kind];
 }
 
 export function meshLayers(faces: GpuFace[]) {
