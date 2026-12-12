@@ -1,6 +1,64 @@
 import type { LineTable } from './voice-types';
 
 export const NEIGHBOUR_LINES: LineTable = {
+  'station-full': {
+    'friedrich-lehmann': {
+      standard: (v) =>
+        `Hier Lindenau. Für ${v.train} habe ich gerade kein Gleis frei. Ich melde mich, sobald Platz ist.`,
+      falkenried: (v) =>
+        `Hier Lindenau. Für ${v.train} hab ick grad keen Gleis frei. Ick meld mir, sobald Platz is.`,
+    },
+    'gustav-martens': {
+      standard: (v) =>
+        `Westhafen. Hier ist gerade alles voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ich gebe dir Bescheid.`,
+      falkenried: (v) =>
+        `Westhafen. Hier is grad allet voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ick sach dir Bescheid.`,
+    },
+    '*': {
+      standard: (v) =>
+        `Hier ${v.neighbour}. Alle Gleise belegt. Ich melde mich wegen ${v.train}.`,
+      falkenried: (v) =>
+        `Hier ${v.neighbour}. Allet voll. Ick meld mir wegen ${v.train}.`,
+    },
+  },
+  'line-busy': {
+    'friedrich-lehmann': {
+      standard: (v) =>
+        `Hier Lindenau. Die Strecke ist noch nicht frei. Bitte behalte ${v.train} bei dir, bis ich mich melde.`,
+      falkenried: (v) =>
+        `Hier Lindenau. Die Strecke is noch nich frei. Behalt ${v.train} bitte bei dir, bis ick mir melde.`,
+    },
+    'gustav-martens': {
+      standard: (v) =>
+        `Westhafen. Die Strecke ist noch dicht. Lass ${v.train} stehen, ich gebe dir Bescheid.`,
+      falkenried: (v) =>
+        `Westhafen. Strecke is noch dicht. Lass ${v.train} stehn, ick sach dir Bescheid.`,
+    },
+    '*': {
+      standard: (v) =>
+        `Hier ${v.neighbour}. Die Strecke ist noch nicht frei für ${v.train}.`,
+      falkenried: (v) =>
+        `Hier ${v.neighbour}. Die Strecke is noch nich frei für ${v.train}.`,
+    },
+  },
+  'train-accepted': {
+    'friedrich-lehmann': {
+      standard: (v) =>
+        `Hier Lindenau. Ich nehme ${v.train} an und halte ein Gleis frei.`,
+      falkenried: (v) =>
+        `Hier Lindenau. Ick nehm ${v.train} an und halt dir ein Gleis frei.`,
+    },
+    'gustav-martens': {
+      standard: (v) =>
+        `Westhafen. Für ${v.train} ist Platz am Hafen. Ich nehme ihn an.`,
+      falkenried: (v) =>
+        `Westhafen. Für ${v.train} is Platz am Kai. Den nehm ick dir ab.`,
+    },
+    '*': {
+      standard: (v) => `Hier ${v.neighbour}. Ich nehme ${v.train} an.`,
+      falkenried: (v) => `Hier ${v.neighbour}. Ick nehm ${v.train} an.`,
+    },
+  },
   'train-offer': {
     'friedrich-lehmann': {
       standard: (v) => `Hier Lindenau. Kann ich ${v.train} zu dir schicken?`,

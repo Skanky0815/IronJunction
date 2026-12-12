@@ -22,6 +22,7 @@ export type TransferTrip = {
   direction: TravelDirection;
   train: TrainRun;
   phase: TransferPhase;
+  offered: boolean;
   orderedAt: number;
   departedAt: number | null;
   arrivedAt: number | null;

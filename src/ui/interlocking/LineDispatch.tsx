@@ -1,5 +1,9 @@
 import type { Command, GameState } from '../../shared/types';
-import { neighbourOf, trainName } from '../../simulation/neighbours';
+import {
+  neighbourOf,
+  trainName,
+  orderedDepartures,
+} from '../../simulation/neighbours';
 import {
   headSection,
   lineTrainEta,
@@ -59,6 +63,41 @@ function OfferRows({ state, line, command }: LineProps) {
   });
 }
 
+function departureLabel(accepted: boolean, pending: boolean) {
+  if (accepted) return ' · angenommen';
+  return pending ? ' · angemeldet' : ' · angefragt';
+}
+
+function DepartureRows({ state, line, command }: LineProps) {
+  const name = neighbourOf(state.network, line.id).name;
+  return orderedDepartures(state, line.id).map((trip) => {
+    const accepted = line.accepted.includes(trip.consistId);
+    const train = trainName(state, trip.consistId);
+    const pending = !accepted && !trip.offered;
+    return (
+      <li key={trip.id} data-waiting={!accepted}>
+        <span>
+          {train}
+          <em>
+            {departureLabel(accepted, pending)}
+            {!pending && trip.waitReason && ' · ' + trip.waitReason}
+          </em>
+        </span>
+        {pending && (
+          <button
+            type="button"
+            className="secondary compact"
+            aria-label={`${train} bei ${name} anfragen`}
+            onClick={() => command({ type: 'offerTransfer', tripId: trip.id })}
+          >
+            Anfragen
+          </button>
+        )}
+      </li>
+    );
+  });
+}
+
 function TrainRows({ state, line }: Omit<LineProps, 'command'>) {
   const count = sectionCount(state, line.id);
   return line.trains.map((t) => {
@@ -95,8 +134,14 @@ type LineProps = { state: GameState; line: Line; command: CommandFn };
 
 function LineSection({ state, line, command }: LineProps) {
   const name = neighbourOf(state.network, line.id).name;
+  const outgoing =
+    state.interlockingMode === 'manual' &&
+    orderedDepartures(state, line.id).length > 0;
   const empty =
-    !line.offers.length && !line.trains.length && !line.arrivals.length;
+    !outgoing &&
+    !line.offers.length &&
+    !line.trains.length &&
+    !line.arrivals.length;
   return (
     <section
       className="shunt-permits line-dispatch"
@@ -109,6 +154,7 @@ function LineSection({ state, line, command }: LineProps) {
       ) : (
         <ul>
           <OfferRows {...{ state, line, command }} />
+          {outgoing && <DepartureRows {...{ state, line, command }} />}
           <TrainRows {...{ state, line }} />
           <ArrivalRows {...{ state, line }} />
         </ul>

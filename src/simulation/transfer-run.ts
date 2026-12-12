@@ -1,3 +1,4 @@
+import { dispatchTransfer } from './transfer-dispatch';
 import {
   checkTransferFormation,
   settleTransferFormation,
@@ -55,6 +56,7 @@ function deliverLoads(s: GameState, trip: TransferTrip, c: Consist) {
 }
 
 function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
+  if (!dispatchTransfer(s, trip, c)) return;
   if (c.journey || c.target !== null || c.speed !== 0) return;
   const portal = portalById(s.network, trip.portalId);
   if (!atExit(s.network, portal, locate(s.network, c.path, c.head))) return;

@@ -18,6 +18,7 @@ const template = {
   direction: '',
   train: { number: 0, category: '' },
   phase: '',
+  offered: false,
   orderedAt: 0,
   departedAt: null,
   arrivedAt: null,

@@ -55,7 +55,7 @@ describe('Übergabe über die gewählte Lok', () => {
       screen.getByRole('button', { name: 'Übergabe vorbereiten' }),
     );
     expect(game.latest.state.transfers.trips).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Übergabe starten' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Übergabe anmelden' }));
     expect(game.commands.at(-1)).toMatchObject({
       type: 'departTransfer',
       neighbourId: 'westhafen',

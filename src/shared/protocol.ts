@@ -39,6 +39,7 @@ export type Command =
   | { type: 'clearRadioLog' }
   | { type: 'endDay' }
   | { type: 'emergencyClearance' }
+  | { type: 'offerTransfer'; tripId: string }
   | { type: 'grantDispatch'; consistId: string }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
   | { type: 'blockPostMode'; postId: string; automatic: boolean }

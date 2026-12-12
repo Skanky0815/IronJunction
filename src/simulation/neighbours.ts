@@ -1,5 +1,5 @@
 import type { GameState, LineBlockState, Network } from '../shared/types';
-import { portalOfLine } from './portals';
+import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
 import { locate } from './track';
@@ -78,6 +78,14 @@ export function arriveAtNeighbour(
   return `Rückmeldung: ${label} in ${n.name} angekommen.`;
 }
 
+export function orderedDepartures(s: GameState, lineId: string) {
+  return s.transfers.trips.filter(
+    (t) =>
+      t.phase === 'ordered' &&
+      portalById(s.network, t.portalId).lineId === lineId,
+  );
+}
+
 function bound(
   s: GameState,
   line: LineBlockState,
@@ -88,6 +96,8 @@ function bound(
   if (!c) return false;
   if (line.trains.some((t) => t.consistId === consistId)) return true;
   if (c.offstage) return false;
+  if (orderedDepartures(s, line.id).some((t) => t.consistId === consistId))
+    return true;
   return (
     s.reservations.some((r) => r.consistId === consistId) ||
     lineEdges.includes(locate(s.network, c.path, c.head).edgeId)

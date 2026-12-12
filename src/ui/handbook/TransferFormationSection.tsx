@@ -70,16 +70,15 @@ function FormationDecision() {
     <>
       <p>
         <b>Zug korrigieren</b> beendet die Anmeldung ohne Kosten; anschließend
-        umrangieren, Bremsen besetzen oder Wagen absetzen.{' '}
-        <b>Übergabe trotz Verstößen starten</b> akzeptiert die vorher angezeigte
-        Summe: geschobene Übergabe 150 M, Pwg-Stellung 100 M, fehlendes
-        Bremsgewicht 150 M, Bremsverteilung 100 M und Zugschluss 100 M. Die
-        Beträge sind Spielwerte. Gebucht wird einmalig beim tatsächlichen
-        Verlassen des Bahnhofs, nicht beim Anmelden. Bei einer Strafbuchung
-        meldet sich der Beamte der Bahnaufsicht mit Zugnummer, Verstößen und
-        Betrag; die Meldung findest du im Funkprotokoll unter Warnungen.
-        Abbrechen und Abmelden kosten nichts; sind die Verstöße bis zur Ausfahrt
-        behoben, entfällt die Strafe.
+        umrangieren, Bremsen besetzen oder Wagen absetzen. Mit der Bestätigung
+        trotz Verstößen akzeptierst du die vorher angezeigte Summe: geschobene
+        Übergabe 150 M, Pwg-Stellung 100 M, fehlendes Bremsgewicht 150 M,
+        Bremsverteilung 100 M und Zugschluss 100 M. Die Beträge sind Spielwerte.
+        Gebucht wird einmalig beim tatsächlichen Verlassen des Bahnhofs, nicht
+        beim Anmelden. Bei einer Strafbuchung meldet sich der Beamte der
+        Bahnaufsicht mit Zugnummer, Verstößen und Betrag; die Meldung findest du
+        im Funkprotokoll unter Warnungen. Abbrechen und Abmelden kosten nichts;
+        sind die Verstöße bis zur Ausfahrt behoben, entfällt die Strafe.
       </p>
       <p>
         Ändern sich Reihung, Ladung, Bremserbesetzung oder

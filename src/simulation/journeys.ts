@@ -1,3 +1,4 @@
+import { transferHold } from './transfer-dispatch';
 import {
   acceptAssignment,
   beforeSignal,
@@ -350,6 +351,7 @@ export function driveJourney(s: GameState, c: Consist) {
   const goal = c.journey;
   if (!goal || c.offstage || c.service || cargoBusy(s, c)) return;
   const current = s.reservations.find((r) => r.consistId === c.id);
+  if (c.speed === 0 && transferHold(s, c.id)) return;
   if (current?.phase === 'set') return startSetJourney(s, current);
   if (c.target !== null && c.speed > 0) return continueThroughSignal(s, c);
   if (c.target !== null || c.speed > 0) return;

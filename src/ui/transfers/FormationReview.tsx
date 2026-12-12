@@ -92,6 +92,8 @@ function openFormationHandbook(ctx: AppCtx) {
 }
 
 function ReviewButtons(p: ContentProps & { busy: boolean }) {
+  const action =
+    p.ctx.state.interlockingMode === 'manual' ? 'anmelden' : 'starten';
   return (
     <div className="button-row transfer-review-buttons">
       <button className="secondary" onClick={p.correct}>
@@ -103,10 +105,10 @@ function ReviewButtons(p: ContentProps & { busy: boolean }) {
       <button className="primary" disabled={p.busy} onClick={p.confirm}>
         <Play size={14} />
         {p.report.fine
-          ? `Übergabe trotz Verstößen starten (−${p.report.fine + p.report.crewCost} M)`
+          ? `Übergabe trotz Verstößen ${action} (−${p.report.fine + p.report.crewCost} M)`
           : p.report.crewCost
-            ? `Übergabe starten (−${p.report.crewCost} M)`
-            : 'Übergabe starten'}
+            ? `Übergabe ${action} (−${p.report.crewCost} M)`
+            : `Übergabe ${action}`}
       </button>
     </div>
   );

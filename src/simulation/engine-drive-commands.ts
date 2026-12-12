@@ -1,3 +1,4 @@
+import { transferHold } from './transfer-dispatch';
 import { UNREACHABLE } from './switch-radio';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
@@ -120,6 +121,7 @@ export function driveTo(
   s: GameState,
   command: CommandOf<'driveTo'>,
   { automatic }: CommandContext,
+  startImmediately = true,
 ) {
   const c = locomotiveFor(s, command.consistId, automatic);
   if (c.offstage || c.service || cargoBusy(s, c))
@@ -136,7 +138,7 @@ export function driveTo(
     s,
     `Fahrauftrag nach ${e.name}. Lok fährt bei freiem Fahrweg und gültiger Signalfreigabe.`,
   );
-  driveJourney(s, c);
+  if (startImmediately) driveJourney(s, c);
 }
 export function planMove(
   s: GameState,
@@ -286,6 +288,8 @@ export function startRoute(
   if (!r || r.phase !== 'set') throw Error('Fahrstraße zuerst festlegen.');
   const c = s.consists.find((c) => c.id === r.consistId)!;
   guardOperator(s, c, automatic);
+  const hold = transferHold(s, c.id);
+  if (hold) throw Error(hold);
   const closed = r.signals
     .filter((a) => !signalEnabled(s, a.signalId, c.id))
     .sort((a, b) => a.passAt - b.passAt)[0];

@@ -33,8 +33,8 @@ export function entryPrecedence(
 
 export function departureReason(s: GameState, c: Consist, portalId: string) {
   return (
-    departurePrecedence(s, c.id, portalId) ??
     consentReason(s, lineOfPortal(s, portalId), c) ??
+    departurePrecedence(s, c.id, portalId) ??
     entryReason(s, c)
   );
 }

@@ -1,3 +1,5 @@
+import { dispatchTransfer } from './transfer-dispatch';
+import { lineOfPortal } from './virtual-line-dispatch';
 import { approveTransferFormation } from './transfer-formation';
 import type { TransferFormationApproval } from '../shared/types';
 import type {
@@ -112,13 +114,13 @@ export function departTransfer(
   const direction = directionOf(s, portalId);
   c.train = nextTrain(s, c, direction);
   announce(s, c.train);
-  s.transfers.trips.push(
-    newTrip(s, c, neighbourId, portalId, direction, formation),
-  );
+  const trip = newTrip(s, c, neighbourId, portalId, direction, formation);
+  s.transfers.trips.push(trip);
   emit(
     s,
     `${trainLabel(c.train)} nach ${stationById(s.network, neighbourId)!.name} angemeldet.`,
   );
+  dispatchTransfer(s, trip, c);
 }
 
 function newTrip(
@@ -139,6 +141,7 @@ function newTrip(
     direction,
     train: c.train!,
     phase: 'ordered',
+    offered: false,
     orderedAt: s.time,
     departedAt: null,
     arrivedAt: null,
@@ -154,6 +157,8 @@ export function cancelTransfer(s: GameState, locomotiveId: string) {
       'Nur eine noch nicht abgefahrene Übergabe lässt sich abmelden.',
     );
   const c = s.consists.find((x) => x.id === trip.consistId);
+  const line = lineOfPortal(s, trip.portalId);
+  line.accepted = line.accepted.filter((id) => id !== trip.consistId);
   s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
   s.timetable.entries = s.timetable.entries.filter(
     (e) => e.service !== 'freight' || e.number !== trip.train.number,
@@ -173,7 +178,12 @@ function driveTransfer(s: GameState, c: Consist, neighbourId: string) {
   const mode = c.movementMode;
   c.movementMode = 'train';
   try {
-    driveTo(s, { type: 'driveTo', consistId, ...goal }, CONTEXT);
+    driveTo(
+      s,
+      { type: 'driveTo', consistId, ...goal },
+      CONTEXT,
+      s.interlockingMode === 'automatic',
+    );
   } catch (error) {
     c.movementMode = mode;
     throw error;

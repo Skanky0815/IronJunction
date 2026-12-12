@@ -141,14 +141,17 @@ function OwnTransferText() {
         Eigene Übergaben fährst du selbst: Den vollständigen Verband auf einem
         Übergabegleis anhalten, Rangierfahrt einstellen und die eigene Lok
         auswählen. Im Inspektor <b>Übergabe vorbereiten</b> öffnen, Lindenau
-        oder Westhafen als Ziel wählen, die Zugbildungsprüfung ansehen und{' '}
-        <b>Übergabe starten</b> bestätigen. Bei Verstößen kannst du korrigieren
-        oder die angezeigte Strafzahlung akzeptieren. Die Lok bekommt eine
-        Zugnummer (Üb mit Wagen, Lz allein), steht im Zugmeldebuch und fährt als
-        Zugfahrt bis zum Streckenende; Signale und Streckenblock stellst du wie
-        sonst. Mitfahren dürfen nur abholbereite oder leere Wagen. Die Ladung
-        wird erst bei Ankunft gebucht und bezahlt, danach steht der Zug im
-        Nachbarbahnhof.
+        oder Westhafen wählen und die Zugbildung prüfen. Im manuellen Betrieb
+        wählst du <b>Übergabe anmelden</b>. Öffne im zuständigen Stellwerk das
+        Streckenfeld und drücke bei deiner Üb (mit Wagen) oder Lz (Lok allein)
+        auf <b>Anfragen</b>. Ist die Strecke belegt oder der Bahnhof voll,
+        meldet sich der Nachbar per Funk. Die Anfrage bleibt offen. Sobald
+        Strecke und Gleis frei sind, sagt er zu und hält ein Gleis frei. Stelle
+        den Block auf Ausfahrt (⇢) und gib die Fahrstraße und die Signale frei.{' '}
+        <b>Übergabe abmelden</b> gibt den Platz zurück. Im Automatikbetrieb
+        genügt <b>Übergabe starten</b>. Mitfahren dürfen nur abholbereite oder
+        leere Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt,
+        danach steht der Zug im Nachbarbahnhof.
       </p>
       <OwnTransferReturn />
       <OwnTransferLine />

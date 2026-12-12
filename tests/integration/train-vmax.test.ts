@@ -112,6 +112,7 @@ function stubTrip(s: GameState, c: Consist, brakemen: string[]) {
     direction: 'east',
     train: { category: 'Üb', number: 99 },
     phase: 'departed',
+    offered: false,
     orderedAt: 0,
     departedAt: 0,
     arrivedAt: null,

@@ -1,3 +1,4 @@
+import { offeredRouteOwner, transferHold } from './transfer-dispatch';
 import type {
   Network,
   TrackLine,
@@ -17,6 +18,7 @@ import { outboundRun } from './line-run';
 import { driveOffstage } from './line-supplies';
 import {
   neighbourOf,
+  orderedDepartures,
   acceptTrain,
   arriveAtNeighbour,
   neighbourRefusal,
@@ -182,14 +184,24 @@ export function linePermissionConflict(
   return null;
 }
 export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
+  const hold = transferHold(s, r.consistId);
+  if (hold) return hold;
   for (const id of lineIds(s)) {
     const blocks = lineBlocksOf(s, id),
       direction = blocks.length && routeDirection(s, r, blocks, path);
     if (!direction) continue;
+    if (
+      s.interlockingMode === 'manual' &&
+      direction === 'outbound' &&
+      lineState(s, id).direction !== direction &&
+      orderedDepartures(s, id).length
+    )
+      return `Blockrichtung auf Ausfahrt nach ${neighbourName(s, id)} stellen.`;
+    const line = lineState(s, id);
     const conflict =
       linePermissionConflict(s, id, direction, r.consistId) ??
       (direction === 'outbound' && r.mode === 'train'
-        ? neighbourRefusal(s, lineState(s, id), r.consistId)
+        ? neighbourRefusal(s, line, offeredRouteOwner(s, line, r, path))
         : null);
     if (conflict) return conflict;
   }

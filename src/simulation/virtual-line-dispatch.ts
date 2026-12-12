@@ -88,6 +88,7 @@ function offerTrain(s: GameState, line: LineBlockState, c: Consist) {
   radio(
     s,
     voiced(dispatcherCall(s, neighbourId, c), 'train-offer', {
+      lineId: line.id,
       train,
       neighbour,
     }),

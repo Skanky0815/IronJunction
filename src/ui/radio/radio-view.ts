@@ -95,6 +95,20 @@ function targetJump(ctx: AppCtx, t: RadioTarget, role?: string) {
 }
 
 export function jumpsFor(ctx: AppCtx, e: DomainEvent): Jump[] {
+  const call = e.radio?.line;
+  if (call?.id === 'train-offer' && ctx.state.interlockingMode === 'manual') {
+    const line = ctx.state.network.lines.find((l) => l.id === call.vars.lineId);
+    if (line)
+      return [
+        {
+          label: 'Zum Stellwerk',
+          run: () => {
+            ctx.ui.panels.setLogOpen(false);
+            ctx.ui.select({ kind: 'interlocking', id: line.interlockingId });
+          },
+        },
+      ];
+  }
   const targets = e.radio?.targets ?? [];
   return targets
     .map((t) => targetJump(ctx, t, e.radio?.role))
