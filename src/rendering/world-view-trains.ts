@@ -7,6 +7,7 @@ import type { FrameDraw } from './world-view-overlays';
 import { liftedGround } from './camera-transform';
 import type { CameraView } from './world-view-types';
 import { RAIL_LEVEL } from './track-style';
+import { vehicleNumber, vehicleNumberLabel } from './vehicle-number-label';
 
 const TRAIN_PLATE_HEIGHT = RAIL_LEVEL + 4.6;
 const VEHICLE_PLATE_HEIGHT = RAIL_LEVEL + 2.4;
@@ -53,6 +54,7 @@ function trainPlate(label: string, fontSize = 11) {
       fontSize,
       fontWeight: '600',
       fill: PLATE_TEXT,
+      align: 'center',
     }),
   });
   text.anchor.set(0.5);
@@ -87,26 +89,31 @@ export function drawTrainNumbers(
   frame.element.dataset.trainNumbers = labels.join(',');
 }
 
-function vehicleNumber(number: string) {
-  return number.replace(/^K\.P\.E\.V\.\s*/, '');
-}
-
 export function drawVehicleNumbers(
   frame: FrameDraw,
   poses: VehiclePose[],
   pool: DisplayPool<Container>,
 ) {
   const labels: string[] = [];
+  const descriptions: Record<string, string> = {};
+  const orders = new Map(
+    (frame.props.showNumbers ? frame.s.orders : []).map((o) => [
+      o.vehicleId,
+      o,
+    ]),
+  );
   if (frame.props.showNumbers)
     for (const pose of poses) {
       const vehicle = frame.s.vehicles[pose.id];
       if (pose.offstage || !vehicle) continue;
-      const label = vehicleNumber(vehicle.number);
+      const label = vehicleNumberLabel(vehicle, orders.get(pose.id));
       const plate = pool.take(`vehicle:${pose.id}`, label, () =>
         trainPlate(label, 9),
       );
       faceCamera(plate, frame, { ...pose, z: VEHICLE_PLATE_HEIGHT });
-      labels.push(label);
+      labels.push(vehicleNumber(vehicle.number));
+      descriptions[pose.id] = label;
     }
   frame.element.dataset.vehicleNumbers = labels.join(',');
+  frame.element.dataset.vehicleLabels = JSON.stringify(descriptions);
 }
