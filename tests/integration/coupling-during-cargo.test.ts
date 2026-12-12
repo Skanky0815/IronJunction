@@ -8,9 +8,8 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
-import { planEconomy } from '../../src/simulation/economy';
+import { legacyTimber } from '../helpers/legacy-timber';
 import { checkShuntingCargo } from '../../src/simulation/shunting-cargo';
-import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { validateSave } from '../../src/persistence/save';
 
 const WAGONS = ['wagen-04', 'wagen-05', 'wagen-06'];
@@ -106,11 +105,7 @@ describe('Ankuppeln während der Ladearbeiten', () => {
   });
 
   it('unterbricht eine Teilbeladung und lädt danach die Restmenge', () => {
-    const s = cargoReuseWorld();
-    const store = storeState(s, 'saw', 'Schnittholz')!;
-    store.amount += 6;
-    store.produced += 6;
-    planEconomy(s);
+    const s = legacyTimber();
     run(s, 3);
     const order = ordersOf(s, ['wagen-04'])[0];
     expect(order).toMatchObject({ operation: 'load', phase: 'pending' });

@@ -14,7 +14,7 @@ it('zeigt den einzeln entladenen Wagen als leer und frei statt mit dem alten Auf
   expect(game.latest.state.vehicles['wagen-05'].orderId).not.toBeNull();
 });
 
-it('zeigt einen passenden Folgeauftrag mit neuer Ware und Ladestelle', () => {
+it('zeigt den G trotz offenem Schnittholztransport als frei', () => {
   const s = cargoReuseWorld();
   const stock = storeState(s, 'saw', 'Schnittholz')!;
   stock.amount += 6;
@@ -22,9 +22,7 @@ it('zeigt einen passenden Folgeauftrag mit neuer Ware und Ladestelle', () => {
   planEconomy(s);
   const game = renderShell(s, 'wagen-04');
   game.run(3);
-  expect(screen.queryByText('Leer · frei für neuen Auftrag')).toBeNull();
-  expect(screen.getByText(/Beladen · Schnittholz/)).toBeTruthy();
-  expect(game.latest.state.vehicles['wagen-04'].destination).toBe(
-    'Sägewerk · Schnittholzgleis',
-  );
+  expect(screen.getByText('Leer · frei für neuen Auftrag')).toBeTruthy();
+  expect(screen.queryByText(/Beladen · Schnittholz/)).toBeNull();
+  expect(game.latest.state.vehicles['wagen-04'].destination).toBeNull();
 });

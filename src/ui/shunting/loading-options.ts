@@ -1,7 +1,7 @@
 import type { CargoOrder, GameState, ShuntStep } from '../../shared/types';
 import type { CargoStep } from '../../shared/shunting-types';
 import { INDUSTRIES } from '../../simulation/industries';
-import { cargoSpec } from '../../simulation/wagon-classes';
+import { canWorkOrder } from '../../simulation/economy-wagons';
 
 function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
   const own = state.consists.find((c) => c.vehicleIds.includes(loco));
@@ -72,9 +72,8 @@ function matchingOrders(
       o.phase === 'pending' &&
       ids.has(o.vehicleId) &&
       !used.has(o.id) &&
-      v?.kind === 'wagon' &&
-      o.amount <= v.capacity &&
-      cargoSpec(v.model, o.commodity)
+      v &&
+      canWorkOrder(v, o)
     );
   });
 }

@@ -16,7 +16,7 @@ const OPEN = {
 const FAMILIES: Record<string, { classes: string[]; cargo: string[] }> = {
   G: {
     classes: ['g', 'gml', 'gmlcab'],
-    cargo: ['Stückgut', 'Getreide', 'Schnittholz'],
+    cargo: ['Stückgut', 'Getreide'],
   },
   Ommk: OPEN,
   Otmmk: OPEN,

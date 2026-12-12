@@ -49,8 +49,7 @@ function addDemand(
 
 function transport(s: GameState, index: number): TransportOrder {
   const outgoing = index < 4 && index % 2 === 0;
-  const commodity =
-    index < 4 ? (outgoing ? 'Schnittholz' : 'Stückgut') : 'Rundholz';
+  const commodity = index < 4 ? 'Stückgut' : 'Rundholz';
   const demandId = nextEconomyId(s, 'D');
   addDemand(s, demandId, commodity, outgoing);
   const t: TransportOrder = {
@@ -104,7 +103,7 @@ function doorNetwork() {
       d: { x: 1640, y: 200 },
     },
     [
-      track('saw', 'Sägewerk · Ladeprobe Schnittholz', 'a', 'b', 180),
+      track('saw', 'Sägewerk · Ladeprobe Stückgut', 'a', 'b', 180),
       track('sawLogs', 'Sägewerk · Ladeprobe Rundholz', 'c', 'd', 200),
     ],
   );

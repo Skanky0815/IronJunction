@@ -46,7 +46,7 @@ describe('Wagenkatalog 1880–1920', () => {
       duration: 90,
     });
     expect(cargoSpec(om, 'Rundholz')).toMatchObject({ amount: 12 });
-    expect(cargoSpec(g, 'Schnittholz')).toMatchObject({ amount: 12 });
+    expect(cargoSpec(g, 'Schnittholz')).toBeNull();
     expect(cargoSpec(g, 'Stückgut')).toMatchObject({ duration: 75 });
     expect(cargoSpec(g, 'Schotter')).toBeNull();
     expect(cargoSpec('Ommk · Katalog', 'Schotter')).toBeNull();

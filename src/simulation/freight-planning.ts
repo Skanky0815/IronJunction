@@ -8,7 +8,12 @@ import { MIN_WAGON_LOAD } from './economy-wagons';
 import { EPSILON, stock, storeState } from './economy-state';
 import { industry } from './industries';
 import { finishedWagon } from './finished-vehicles';
-import { cabVariant, wagonClasses, wagonSpec } from './wagon-classes';
+import {
+  cabVariant,
+  cargoSpec,
+  wagonClasses,
+  wagonSpec,
+} from './wagon-classes';
 import {
   rollVariant,
   variantHash,
@@ -41,9 +46,9 @@ function brakeLength(c: (typeof wagonClasses)[number], fallback: number) {
 
 function candidates(p: Planning, t: TransportOrder): Candidate[] {
   return wagonClasses
-    .filter((c) => finishedWagon(c) && c.goods)
+    .filter((c) => finishedWagon(c))
     .flatMap((c) => {
-      const cargo = c.goods!.find((cargo) => cargo.commodity === t.commodity);
+      const cargo = cargoSpec(c.model, t.commodity);
       if (!cargo) return [];
       const key = `${p.visit}-${p.wagons.length}-${c.key}`;
       const variant = rollVariant(wagonVariantOptions(c), key, p.s.seed);

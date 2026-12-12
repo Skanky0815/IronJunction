@@ -5,10 +5,9 @@ import { settleDelivery } from './settlement';
 import { loadingZone, loadingZoneHint } from './loading-zones';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
-import { syncCargoVehicle } from './economy-wagons';
+import { canWorkOrder, syncCargoVehicle } from './economy-wagons';
 import { hoursLabel, openAt, siteIndustry, siteLabel } from './industries';
 import { occupancy } from './track';
-import { cargoSpec } from './wagon-classes';
 
 export { syncCargoVehicle } from './economy-wagons';
 
@@ -49,11 +48,7 @@ export function orderPositioned(s: GameState, o: CargoOrder) {
 
 export function cargoReason(s: GameState, o: CargoOrder): string | null {
   const v = s.vehicles[o.vehicleId];
-  if (
-    v.kind !== 'wagon' ||
-    !cargoSpec(v.model, o.commodity) ||
-    o.amount > v.capacity
-  )
+  if (!canWorkOrder(v, o))
     return 'Wagenbauart oder Tragfähigkeit passt nicht zum Auftrag.';
   if (o.phase === 'ready' || o.phase === 'collected')
     return 'Wagenauftrag bereits erledigt.';

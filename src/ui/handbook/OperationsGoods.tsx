@@ -79,11 +79,12 @@ export function CatalogSection() {
         Beide fassen im Spiel bis zu 14 t je Ladearbeit. Für die Bremsprüfung
         zählt beim II d 5 nur die Ausführung mit Bremserhaus als Handbremswagen.
         Der vierachsige SSml transportiert bis zu 30 t Schnittholz und besitzt
-        immer ein Bremserhaus. Der Gml fasst bis zu 14 t Stückgut oder
-        Schnittholz; nur seine Ausführung mit Bremserhaus zählt als
-        Handbremswagen. Der dreiachsige G II c 13 hat immer ein Bremserhaus und
-        fasst bis zu 14 t Stückgut oder 8 t Expressgut. Der PwPost fasst bis zu
-        3 t Post.
+        immer ein Bremserhaus. Auch der Sml (Ru) nimmt Schnittholz und Rundholz
+        auf. Gedeckte Wagen nehmen kein Schnittholz auf. Der G A2 fasst bis zu
+        10 t Stückgut, der Gml bis zu 14 t. Beim Gml zählt nur die Ausführung
+        mit Bremserhaus als Handbremswagen. Der dreiachsige G II c 13 hat immer
+        ein Bremserhaus und fasst bis zu 14 t Stückgut oder 8 t Expressgut. Der
+        PwPost fasst bis zu 3 t Post.
       </p>
     </Section>
   );

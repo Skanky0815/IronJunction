@@ -1,4 +1,6 @@
 import { loadingWorld } from '../../src/test-levels/loading-world';
+import { legacyTimber } from '../helpers/legacy-timber';
+import { cargoReason } from '../../src/simulation/cargo';
 import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
@@ -61,19 +63,32 @@ describe('Wagen nach der Entladung', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
-  it('teilt einen passenden Folgeauftrag direkt zu, ohne bereits beladene Ausgangswagen freizugeben', () => {
+  it('lässt Schnittholz nach der Stückgutentladung ohne passenden Wagen offen', () => {
     const s = cargoReuseWorld();
-    const previous = s.vehicles['wagen-04'].orderId;
     boards(s);
     run(s, 3);
+    expect(s.vehicles['wagen-04'].orderId).toBeNull();
+    expect(
+      s.economy.transports.find((t) => t.commodity === 'Schnittholz'),
+    ).toMatchObject({ assigned: 0, status: 'open' });
+    expect(validateSave(s)).toEqual(s);
+  });
+
+  it('startet einen früher zugeteilten Schnittholzauftrag am leeren G nicht', () => {
+    const s = validateSave(legacyTimber(0));
+    const o = s.orders.find((o) => o.vehicleId === 'wagen-04')!;
+    expect(cargoReason(s, o)).toMatch(/Wagenbauart/);
+    run(s, 310);
+    expect(o.phase).toBe('pending');
+    expect(s.vehicles[o.vehicleId].load).toBe(0);
+  });
+
+  it('setzt eine gespeicherte Teilbeladung fort und behält den abholbereiten Auftrag', () => {
+    const original = legacyTimber();
+    const s = validateSave(JSON.parse(JSON.stringify(original)));
+    expect(s).toEqual(original);
     const next = s.orders.find((o) => o.vehicleId === 'wagen-04')!;
-    expect(next.id).not.toBe(previous);
-    expect(next).toMatchObject({
-      commodity: 'Schnittholz',
-      site: 'saw',
-      operation: 'load',
-      phase: 'pending',
-    });
+    expect(s.vehicles[next.vehicleId].load).toBeGreaterThan(0);
     const c = s.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
     startWork(s, c.id);
     run(s, next.duration + 1);

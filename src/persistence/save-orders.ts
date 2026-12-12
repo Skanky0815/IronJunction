@@ -3,11 +3,11 @@ import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { cargoReason } from '../simulation/cargo';
 import { INDUSTRIES, industry } from '../simulation/industries';
 import {
+  existingOrderLimit,
   localSite,
   orderDestination,
   orderDuration,
 } from '../simulation/economy-wagons';
-import { cargoSpec } from '../simulation/wagon-classes';
 
 const PHASES = ['pending', 'working', 'ready', 'collected'];
 const known = (id: string) => INDUSTRIES.some((i) => i.id === id);
@@ -31,13 +31,13 @@ function invalidAssignment(
 }
 
 function tamperedOrder(v: Vehicle, o: CargoOrder) {
-  const spec = cargoSpec(v.model, o.commodity);
+  const limit = existingOrderLimit(v, o);
   return (
-    !spec ||
+    !limit ||
     o.site !== localSite(o.from, o.to, o.commodity) ||
     o.operation !== (industry(o.from).external ? 'unload' : 'load') ||
     !(o.amount > 0) ||
-    o.amount > spec.amount + 1e-9 ||
+    o.amount > limit + 1e-9 ||
     o.amount > v.capacity ||
     o.duration !== orderDuration(v.model, o) ||
     o.remaining < 0 ||

@@ -57,7 +57,7 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
     expect(s.orders.some((o) => o.phase === 'working')).toBe(true);
   });
 
-  it('entlädt Stückgut ins Lager des Sägewerks und setzt die leeren Wagen für Schnittholz ein', () => {
+  it('entlädt Stückgut ins Lager des Sägewerks und lässt die G-Wagen leer', () => {
     const s = consist('saw'),
       c = s.consists[0],
       parcels = s.economy.transports[0];
@@ -93,13 +93,10 @@ describe('Wagenaufträge mit tatsächlicher Ladung', () => {
       (o) =>
         c.vehicleIds.includes(o.vehicleId) && o.commodity === 'Schnittholz',
     );
-    expect(timber).toHaveLength(2);
-    expect(timber[0]).toMatchObject({
-      operation: 'load',
-      phase: 'pending',
-      to: 'westhafen',
-    });
-    expect(cargoReason(s, timber[0])).toBeNull();
+    expect(timber).toHaveLength(0);
+    expect(
+      s.economy.transports.find((t) => t.commodity === 'Schnittholz'),
+    ).toMatchObject({ assigned: 0, status: 'open' });
     expect(validateSave(s)).toEqual(s);
   });
   it('weist manipulierte Ladung, Kapazitätsüberschreitung und Arbeiten außerhalb der Zone ab', () => {

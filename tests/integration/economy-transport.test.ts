@@ -90,7 +90,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
       (x) => x.commodity === 'Schnittholz',
     )!;
     expect(timber).toMatchObject({ from: 'saw', to: 'westhafen', amount: 14 });
-    expect(missingWagons(s, timber)).toEqual({ count: 2, marks: ['G'] });
+    expect(missingWagons(s, timber)).toEqual({ count: 1, marks: [] });
   });
 
   it('erfüllt Transporte teilweise und bucht die Ankunft im Ziellager', () => {

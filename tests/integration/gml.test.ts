@@ -44,32 +44,40 @@ it.each([false, true])(
     ).toBe(cab);
   },
 );
-it('supplies Gml wagons through real goods transfers', () => {
-  const seen = new Set<string>();
-  for (let seed = 1; seed <= 30; seed++) {
-    const s = loadingWorld();
-    s.seed = seed;
-    s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
-    s.economy.transports = [
-      {
-        id: 'timber',
-        demandId: 'timber',
-        from: 'saw',
-        to: 'lindenau',
-        commodity: 'Schnittholz',
-        amount: 140,
-        assigned: 0,
-        loaded: 0,
-        delivered: 0,
-        createdAt: s.time,
-        cancelled: false,
-        status: 'open',
-        closedAt: null,
-      },
-    ];
-    storeState(s, 'saw', 'Schnittholz')!.amount = 140;
-    applyCommand(s, { type: 'requestFreight' });
-    for (const w of s.freight!.wagons) seen.add(w.classKey);
-  }
-  expect(seen.has('gml') || seen.has('gmlcab')).toBe(true);
-});
+it.each(['Schnittholz', 'Stückgut'] as const)(
+  'selects suitable transfer wagons for %s',
+  (commodity) => {
+    const timber = commodity === 'Schnittholz';
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = loadingWorld();
+      s.seed = seed;
+      s.consists = s.consists.filter((c) => c.vehicleIds.includes('lok-01'));
+      s.economy.transports = [
+        {
+          id: commodity,
+          demandId: commodity,
+          from: timber ? 'saw' : 'lindenau',
+          to: timber ? 'westhafen' : 'saw',
+          commodity,
+          amount: 140,
+          assigned: 0,
+          loaded: 0,
+          delivered: 0,
+          createdAt: s.time,
+          cancelled: false,
+          status: 'open',
+          closedAt: null,
+        },
+      ];
+      storeState(s, timber ? 'saw' : 'lindenau', commodity)!.amount = 140;
+      applyCommand(s, { type: 'requestFreight' });
+      for (const w of s.freight!.wagons) seen.add(w.classKey);
+    }
+    expect(seen.size).toBeGreaterThan(0);
+    if (timber) {
+      for (const key of ['g', 'gml', 'gmlcab', 'iic13'])
+        expect(seen.has(key)).toBe(false);
+    } else expect(seen.has('gml') || seen.has('gmlcab')).toBe(true);
+  },
+);

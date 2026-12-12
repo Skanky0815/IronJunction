@@ -8,9 +8,8 @@ import { createWorld } from '../../src/simulation/world';
 import { COUPLER_GAP, consistLength } from '../../src/simulation/track';
 import { industryState, storeState } from '../../src/simulation/economy-state';
 import { storeConfig } from '../../src/simulation/industries';
-import { planEconomy } from '../../src/simulation/economy';
+import { legacyTimber } from '../helpers/legacy-timber';
 import { PARKED_CARGO_DELAY } from '../../src/simulation/parked-cargo';
-import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { validateSave } from '../../src/persistence/save';
 import { scenarios } from '../helpers/scenarios';
 
@@ -86,11 +85,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
   });
 
   it('belädt einen abgestellten Wagen mit passendem Ladeauftrag', () => {
-    const s = cargoReuseWorld();
-    const store = storeState(s, 'saw', 'Schnittholz')!;
-    store.amount += 6;
-    store.produced += 6;
-    planEconomy(s);
+    const s = legacyTimber();
     run(s, 3);
     const [order] = s.orders.filter((o) => o.vehicleId === 'wagen-04');
     expect(order).toMatchObject({ operation: 'load', phase: 'pending' });

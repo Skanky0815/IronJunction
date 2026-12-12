@@ -35,11 +35,8 @@ export const goodsWagons: WagonDraft[] = [
     capacity: 15,
     loads: ['Stückgut', 'Getreide', 'Zollgut', 'nässeempfindliches Gut'],
     cab: 'optional',
-    info: 'Verbandsbauart A2, mit über 120.000 Stück der häufigste Wagen der Zeit. Für alles, was trocken und sicher reisen muss. Im Spiel fährt er Schnittholz vom Sägewerk ab und bringt Stückgut.',
-    goods: [
-      { commodity: 'Schnittholz', amount: 12, duration: 120 },
-      { commodity: 'Stückgut', amount: 10, duration: 75 },
-    ],
+    info: 'Verbandsbauart A2, mit über 120.000 Stück der häufigste Wagen der Zeit. Für alles, was trocken und sicher reisen muss. Im Spiel transportiert er bis zu 10 t Stückgut.',
+    goods: [{ commodity: 'Stückgut', amount: 10, duration: 75 }],
   }),
   goods({
     key: 'omk',

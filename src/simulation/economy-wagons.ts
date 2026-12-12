@@ -32,6 +32,31 @@ export function orderDuration(
   return Math.max(1, Math.round((spec.duration * o.amount) / spec.amount));
 }
 
+export function existingOrderLimit(v: Vehicle, o: CargoOrder) {
+  const spec = cargoSpec(v.model, o.commodity);
+  if (spec) return spec.amount;
+  if (
+    v.orderId !== o.id ||
+    o.commodity !== 'Schnittholz' ||
+    o.operation !== 'load' ||
+    o.from !== 'saw'
+  )
+    return 0;
+  const key = wagonClass(v.model)?.key;
+  if (key === 'g') return 12;
+  return key === 'gml' || key === 'gmlcab' ? 14 : 0;
+}
+
+export function canWorkOrder(v: Vehicle, o: CargoOrder) {
+  if (v.kind !== 'wagon' || o.amount > v.capacity) return false;
+  if (cargoSpec(v.model, o.commodity)) return true;
+  return (
+    v.load > 0 &&
+    v.cargo === o.commodity &&
+    o.amount <= existingOrderLimit(v, o)
+  );
+}
+
 export function wagonAmount(v: Vehicle, t: TransportOrder) {
   const spec = cargoSpec(v.model, t.commodity);
   if (!spec) return 0;
@@ -58,6 +83,8 @@ export function createWagonOrder(
   t: TransportOrder,
   amount: number,
 ) {
+  if (!cargoSpec(v.model, t.commodity))
+    throw Error('Wagenbauart passt nicht zur Ware.');
   const operation = industry(t.from).external ? 'unload' : 'load';
   const base = { commodity: t.commodity, amount };
   const duration = orderDuration(v.model, { ...base, operation });

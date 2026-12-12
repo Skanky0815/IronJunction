@@ -19,7 +19,7 @@ function demand(s: GameState, id: string) {
   s.economy.demands.push({
     id,
     industryId: 'saw',
-    commodity: 'Schnittholz',
+    commodity: 'Stückgut',
     kind: 'dispatch',
     amount: 2,
     createdAt: s.time,
@@ -36,7 +36,7 @@ function transport(s: GameState, vehicle: Vehicle): TransportOrder {
     demandId: id,
     from: 'saw',
     to: 'lindenau',
-    commodity: 'Schnittholz',
+    commodity: 'Stückgut',
     amount: 2,
     assigned: 0,
     loaded: 0,

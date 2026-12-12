@@ -16,14 +16,11 @@ export const gmlWagons: WagonDraft[] = [false, true].map((cab) => ({
   capacity: 15,
   cab: cab ? 'always' : 'none',
   ...(cab ? {} : { brakeAlternative: 'gmlcab' }),
-  loads: ['Stückgut', 'Schnittholz', 'Hohlglas', 'Möbel'],
-  goods: [
-    { commodity: 'Stückgut', amount: 14, duration: 110 },
-    { commodity: 'Schnittholz', amount: 14, duration: 150 },
-  ],
+  loads: ['Stückgut', 'Hohlglas', 'Möbel'],
+  goods: [{ commodity: 'Stückgut', amount: 14, duration: 110 }],
   assumed: ['Eigengewicht'],
   info:
-    'Großräumiger gedeckter Wagen mit Tonnendach für leichte, sperrige und nässeempfindliche Güter. Im Spiel bis zu 14 t Stückgut oder Schnittholz. ' +
+    'Großräumiger gedeckter Wagen mit Tonnendach für leichte, sperrige und nässeempfindliche Güter. Im Spiel bis zu 14 t Stückgut. ' +
     (cab
       ? 'Mit besetzbarem Bremserhaus und Handbremse.'
       : 'Ungebremste Ausführung ohne Bühne.'),

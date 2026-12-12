@@ -15,6 +15,9 @@ function build() {
 
 export const level: TestLevel = {
   id: 'wagen-folgeauftrag-holz',
-  title: { name: 'Wagen wiederverwenden', kind: 'Schnittholz nach Entladung' },
+  title: {
+    name: 'Wagen wiederverwenden',
+    kind: 'Kein Schnittholz für G-Wagen',
+  },
   build,
 };
