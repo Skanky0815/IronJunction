@@ -3,6 +3,7 @@ import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type {
   Consist,
   GameState,
+  Leg,
   PreparedRoute,
   RouteReservation,
 } from '../shared/types';
@@ -151,11 +152,12 @@ function extendRunningOrder(
   delete c.plan;
 }
 function continueThroughSignal(s: GameState, c: Consist) {
-  const goal = c.journey!,
+  const journey = c.journey!,
     waiting = c.signalWait;
   if (c.stopReason !== 'signal' || !waiting || c.target === null) return;
   if (s.reservations.find((r) => r.consistId === c.id)?.phase !== 'active')
     return;
+  const goal = journeyGoal(s, c, journey);
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   if (!direct && s.interlockingMode === 'manual') return;
@@ -168,11 +170,48 @@ function continueThroughSignal(s: GameState, c: Consist) {
   const rollback = captureRollback(s);
   try {
     extendRunningOrder(s, c, front, goal, blocked);
+    if (c.signalWait) c.signalWait = { ...c.signalWait, ...journey };
     restoreEvents(s, rollback);
     emit(s, `Signal ${waiting.signalId} zeigt Fahrt: Fahrt wird fortgesetzt.`);
   } catch {
     restoreRollback(s, rollback);
   }
+}
+function chainedRouteEnd(s: GameState, c: Consist, first: PreparedRoute) {
+  const used = new Set([first.id]);
+  let p = first;
+  for (;;) {
+    const last = p.path.at(-1)!;
+    const next = s.preparedRoutes.find(
+      (r) =>
+        !used.has(r.id) &&
+        (!r.usedBy || r.usedBy === c.id) &&
+        r.path[0]?.edgeId === last.edgeId &&
+        r.path[0].direction === last.direction &&
+        signalEnabled(s, r.signalId, c.id),
+    );
+    if (!next) return p;
+    used.add(next.id);
+    p = next;
+  }
+}
+export function followSetRouteFrom(s: GameState, c: Consist, signalId: string) {
+  if (s.interlockingMode !== 'manual' || c.journey || c.target === null) return;
+  const p = s.preparedRoutes.find(
+    (p) =>
+      p.signalId === signalId && !p.usedBy && p.reservation.mode === 'train',
+  );
+  if (!p || c.speed <= 0) return;
+  const { target, stopReason, signalWait } = c;
+  const end = chainedRouteEnd(s, c, p);
+  const goal = { edgeId: end.edgeId, distance: end.distance };
+  Object.assign(c, { journey: goal, stopReason: 'signal' });
+  c.signalWait = { signalId, ...goal };
+  continueThroughSignal(s, c);
+  if (c.target !== target) return;
+  Object.assign(c, { stopReason, signalWait });
+  delete c.journey;
+  if (!signalWait) delete c.signalWait;
 }
 function startSetJourney(s: GameState, current: RouteReservation) {
   if (
@@ -261,15 +300,24 @@ export function atSetRouteEnd(s: GameState, c: Consist) {
     )
   );
 }
+function preparedRouteAhead(s: GameState, front: Front, p: PreparedRoute) {
+  const same = (a: Leg, b: Leg) =>
+    a.edgeId === b.edgeId && a.direction === b.direction;
+  const route = routeTo(s.network, front, p.edgeId, p.distance);
+  return (
+    !!route &&
+    route.distance > 0.05 &&
+    (route.legs.some((leg) => same(leg, p.path[0])) ||
+      p.path.some((leg) => same(leg, route.legs[0])))
+  );
+}
 function setRouteToward(s: GameState, c: Consist, goal: Goal) {
   const front = locate(s.network, c.path, c.head);
   if (routeTo(s.network, front, goal.edgeId, goal.distance)) return null;
   const set = s.preparedRoutes.find(
     (p) =>
       (!p.usedBy || p.usedBy === c.id) &&
-      p.path[0]?.edgeId === front.edgeId &&
-      p.path[0].direction === front.direction &&
-      !!routeTo(s.network, front, p.edgeId, p.distance) &&
+      preparedRouteAhead(s, front, p) &&
       !!routeTo(
         s.network,
         {
@@ -284,10 +332,13 @@ function setRouteToward(s: GameState, c: Consist, goal: Goal) {
   );
   return set ? { edgeId: set.edgeId, distance: set.distance } : null;
 }
+function journeyGoal(s: GameState, c: Consist, journey: Goal) {
+  if (s.interlockingMode !== 'manual') return journey;
+  return setRouteToward(s, c, journey) ?? journey;
+}
 function driveStandingJourney(s: GameState, c: Consist, journey: Goal) {
-  const via =
-    s.interlockingMode === 'manual' ? setRouteToward(s, c, journey) : null;
-  const goal = via ?? journey;
+  const goal = journeyGoal(s, c, journey);
+  const via = goal !== journey;
   const front = locate(s.network, c.path, c.head);
   const direct = routeTo(s.network, front, goal.edgeId, goal.distance);
   const blocked = signalAhead(s, c, goal, !!direct);

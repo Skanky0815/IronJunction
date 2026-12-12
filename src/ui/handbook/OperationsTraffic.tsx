@@ -110,10 +110,11 @@ function OwnTransferLine() {
       Dialoge zeigen sie vorab mit dem Restvorrat. Kohle und Wasser werden auch
       draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
       Strafe. Bei freier Einfahrt kommt der Zug mit Fahrt an, sonst hält er vor
-      der Grenze. Im manuellen Stellwerk hält er vor dem Einfahrsignal, und ab
-      dort fährst du. Im automatischen Stellwerk fährt er selbst auf ein freies
-      Übergabegleis und meldet sich dort. Ist keines frei, wartet er vor dem
-      Einfahrsignal.
+      der Grenze. Im manuellen Stellwerk folgt er den Fahrstraßen, die du ihm ab
+      dem Einfahrsignal gestellt und freigegeben hast, und meldet sich an ihrem
+      Ende; ohne Fahrstraße hält er vor dem Einfahrsignal. Ab dort fährst du. Im
+      automatischen Stellwerk fährt er selbst auf ein freies Übergabegleis und
+      meldet sich dort. Ist keines frei, wartet er vor dem Einfahrsignal.
     </p>
   );
 }

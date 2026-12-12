@@ -22,7 +22,8 @@ import {
 } from './traffic';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { trainLabel } from './train-numbers';
-import { locate } from './track';
+import { locate, routeTo } from './track';
+import { followSetRouteFrom } from './journeys';
 import { launchEntry } from './entry-speed';
 import { lineArrival, lineWait } from './line-arrival';
 import { entryReason } from './dispatcher';
@@ -144,25 +145,71 @@ function handOverAtTrack(s: GameState, trip: TransferTrip, c: Consist) {
   return true;
 }
 
-function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
-  if (c.target !== null || c.speed !== 0) return;
-  if (handOverAtTrack(s, trip, c)) return;
-  const automatic = s.interlockingMode === 'automatic';
-  if (automatic && enterAutomatically(s, trip, c)) return;
-  const signalId = homeSignalOf(
-    s.network,
-    portalById(s.network, trip.portalId),
-  );
-  if (!atHomeSignal(s, c, signalId))
-    return void approachSignal(s, c, trip, trainLabel(trip.train), signalId);
-  if (automatic)
-    return trafficWait(s, trip, trainLabel(trip.train), NO_ENTRY_TRACK);
+function homeSignal(s: GameState, trip: TransferTrip) {
+  return homeSignalOf(s.network, portalById(s.network, trip.portalId));
+}
+
+function signalInFront(s: GameState, c: Consist) {
+  const front = locate(s.network, c.path, c.head);
+  return s.network.signals.find((sig) => {
+    const ahead = (sig.position.distance - front.distance) * front.direction;
+    return (
+      sig.position.edgeId === front.edgeId &&
+      sig.position.direction === front.direction &&
+      ahead > 0 &&
+      ahead <= SIGNAL_STOP_DISTANCE + 1
+    );
+  })?.id;
+}
+
+function handOverAtSignal(
+  s: GameState,
+  trip: TransferTrip,
+  c: Consist,
+  signalId: string,
+) {
   handOver(s, trip, c, [
     [{ kind: 'signal', id: signalId }],
     `Wartet vor Signal ${signalId}`,
     `Stehe vor Signal ${signalId} und warte auf deine Anweisungen.`,
     { id: 'transfer-signal', vars: { signal: signalId } },
   ]);
+}
+
+function handOverAtRouteEnd(s: GameState, trip: TransferTrip, c: Consist) {
+  const signal = s.network.signals.find((x) => x.id === homeSignal(s, trip))!;
+  const stop =
+    signal.position.distance - signal.position.direction * SIGNAL_STOP_DISTANCE;
+  const front = locate(s.network, c.path, c.head);
+  if (routeTo(s.network, front, signal.position.edgeId, stop)) return false;
+  const ahead = signalInFront(s, c);
+  if (ahead) {
+    handOverAtSignal(s, trip, c, ahead);
+    return true;
+  }
+  const track = s.network.edges[front.edgeId].name;
+  handOver(s, trip, c, [
+    [],
+    'Ziel erreicht',
+    `Bin auf ${track} eingefahren und warte auf deine Anweisungen.`,
+    { id: 'transfer-track', vars: { track } },
+  ]);
+  return true;
+}
+
+function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
+  const signalId = homeSignal(s, trip);
+  if (c.target !== null || c.speed !== 0)
+    return followSetRouteFrom(s, c, signalId);
+  if (handOverAtTrack(s, trip, c)) return;
+  const automatic = s.interlockingMode === 'automatic';
+  if (automatic && enterAutomatically(s, trip, c)) return;
+  if (!automatic && handOverAtRouteEnd(s, trip, c)) return;
+  if (!atHomeSignal(s, c, signalId))
+    return void approachSignal(s, c, trip, trainLabel(trip.train), signalId);
+  if (automatic)
+    return trafficWait(s, trip, trainLabel(trip.train), NO_ENTRY_TRACK);
+  handOverAtSignal(s, trip, c, signalId);
 }
 
 const STEPS = {
