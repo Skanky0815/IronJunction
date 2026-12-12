@@ -1,5 +1,6 @@
 import { point, placeAssembly } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
+import type { Covered } from './wire-route-segments';
 import type { WireRun } from './wire-route-model';
 import { wireCornerCover, wireGuideAt } from './tracks/wire-transmission-parts';
 import { tensionerAssembly } from './tracks/wire-tensioner-kit';
@@ -57,14 +58,14 @@ function spaced(corners: [string, Corner][]) {
   return kept;
 }
 
-export function wireCornerParts(runs: WireRun[]) {
+export function wireCornerParts(runs: WireRun[], road?: Covered) {
   const corners = new Map<string, Corner>();
   for (const run of runs) {
     const last = run.points.length - (run.kind === 'signal' ? 2 : 1);
     for (let i = 1; i < last; i++) {
       const c = cornerAt(run.points, i),
         key = `${run.points[i].x.toFixed(3)}:${run.points[i].y.toFixed(3)}`;
-      if (c && !corners.has(key)) corners.set(key, c);
+      if (c && !road?.(c.point) && !corners.has(key)) corners.set(key, c);
     }
   }
   const kept = spaced([...corners]);

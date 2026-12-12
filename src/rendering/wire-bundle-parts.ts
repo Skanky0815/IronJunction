@@ -10,6 +10,7 @@ import { verticalPulley } from './tracks/wire-transmission-parts';
 import { component } from './wire-route-parts';
 
 export function wireBundleParts(bundle: WireBundle, id: number) {
+  if (bundle.buried) return [];
   if (bundle.kind !== 'open') return channelParts(bundle, id);
   return Array.from(
     {

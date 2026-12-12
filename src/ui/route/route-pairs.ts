@@ -44,3 +44,37 @@ export function pairRoutes(
   }
   return pairs;
 }
+
+function columnKey(route: CatalogRoute) {
+  const edges = route.path.map((leg) => leg.edgeId);
+  if (edges.includes('bwLead')) return 'yard';
+  const track =
+    edges.find((id) => /^g[0-4]$/.test(id)) ??
+    (edges.includes('goodsShed') ? 'goodsShed' : 'industry');
+  return edges.includes('ekwSlip') ? track + '-ekw' : track;
+}
+
+function rowOrder(route: CatalogRoute) {
+  if (route.edgeId === 'sawLead') return 1;
+  if (route.edgeId === 'mineLead') return 2;
+  return 0;
+}
+
+export function routeColumns(pairs: RoutePair[]) {
+  const groups = new Map<string, RoutePair[]>();
+  for (const pair of pairs) {
+    const key = columnKey(pair.forward);
+    const group = groups.get(key) ?? [];
+    group.push(pair);
+    groups.set(key, group);
+  }
+  const columns: RoutePair[][] = [];
+  for (const key of [...groups.keys()].sort()) {
+    const group = groups
+      .get(key)!
+      .sort((a, b) => rowOrder(a.forward) - rowOrder(b.forward));
+    for (let i = 0; i < group.length; i += 3)
+      columns.push(group.slice(i, i + 3));
+  }
+  return columns;
+}

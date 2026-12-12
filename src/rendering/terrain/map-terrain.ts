@@ -13,7 +13,7 @@ import {
   settlementStreets,
 } from '../settlement-layout';
 import { plateauHeight } from './yard-plateaus';
-import { LANDSCAPE_ROADS, ROAD_WIDTH } from '../landscape-layout';
+import { landscapeRoadPaths } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
 import { createTerrainMesh } from './terrain-mesh';
 import { terrainTextures } from './terrain-materials';
@@ -68,7 +68,7 @@ export function mapTerrainLayout(
     ],
     spots: [...woodlandSpots(sites), ...yards.spots],
     paths: [
-      ...roadPaths(),
+      ...landscapeRoadPaths(),
       ...accessPaths(network).map((p) => ({ kind: 'track' as const, ...p })),
       ...yards.paths,
     ],
@@ -81,14 +81,6 @@ function woodlandSpots(sites: VegetationSite[]) {
     x: s.x,
     y: s.y,
     radius: FLOOR_RADIUS * s.scale * floorScale(s),
-  }));
-}
-
-function roadPaths() {
-  return LANDSCAPE_ROADS.map((road) => ({
-    kind: 'track' as const,
-    width: ROAD_WIDTH,
-    points: points(road),
   }));
 }
 

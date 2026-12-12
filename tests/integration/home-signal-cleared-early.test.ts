@@ -45,7 +45,7 @@ function fromEast(service: ServiceId) {
 function clearN(s: GameState) {
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  expect(signalAspect(s, 'N')).toBe('proceed');
+  expect(signalAspect(s, 'N')).not.toBe('halt');
 }
 
 it.each(['passenger', 'goods'] as const)(
@@ -110,20 +110,13 @@ it('fährt eine eigene Übergabe bei rechtzeitig gestelltem N ohne Halt durch', 
   });
   expect(slowest).toBeGreaterThan(0);
   expect(haltAtN(s)).toBe(0);
-  until(s, () => c.status === 'Wartet vor Signal F');
-  expect(s.transfers.trips[0].phase).toBe('entering');
-  expect(c.train).toBeDefined();
-  clearF(s);
   until(s, () => !s.transfers.trips.length);
   expect(front().edgeId).toBe('g1');
 });
 
-it('fährt eine eigene Übergabe über gestellte N und F bis ins Bahnhofsgleis', () => {
+it('fährt eine eigene Übergabe über die direkte Einfahrt ab N bis ins Bahnhofsgleis', () => {
   const { s, c, front } = returningTransfer();
   clearN(s);
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  for (const signalId of ['SpO', 'F'])
-    applyCommand(s, { type: 'signal', signalId, enabled: true });
   let slowest = Infinity;
   until(s, () => {
     if (['east', 'de'].includes(front().edgeId))
@@ -138,20 +131,12 @@ it('fährt eine eigene Übergabe über gestellte N und F bis ins Bahnhofsgleis',
   expect(s.events.at(-1)?.message).toMatch(/^Bin auf .* eingefahren/);
 });
 
-function clearF(s: GameState) {
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  for (const signalId of ['SpO', 'F'])
-    applyCommand(s, { type: 'signal', signalId, enabled: true });
-  expect(signalAspect(s, 'F')).not.toBe('halt');
-}
-
 it.each(['g0', 'g1'] as const)(
-  'übernimmt während der Anfahrt den Bahnsteig %s ohne Halt vor F',
+  'übernimmt während der Anfahrt den Bahnsteig %s ohne Zwischenhalt',
   (edgeId) => {
     const { s, c, front } = fromEast('passenger');
     if (edgeId === 'g0') applyCommand(s, { type: 'switch', switchId: 'W05' });
     clearN(s);
-    clearF(s);
     let min = Infinity,
       waited = false;
     until(s, () => {
@@ -165,7 +150,7 @@ it.each(['g0', 'g1'] as const)(
     expect(min).toBeLessThan(Infinity);
     expect(waited).toBe(false);
     expect(
-      s.events.some((e) => e.message.startsWith('Stehe vor Signal F')),
+      s.events.some((e) => e.message.startsWith('Stehe vor Signal N')),
     ).toBe(false);
     expect(front().edgeId).toBe(edgeId);
     expect(c.speed).toBe(0);
@@ -181,7 +166,6 @@ it('führt den Dg bei gesperrter Ausfahrt ohne Zwischenhalt vollständig ins ges
   for (const switchId of ['W09', 'W06'])
     applyCommand(s, { type: 'switch', switchId });
   clearN(s);
-  clearF(s);
   let stopped = false;
   until(s, () => {
     if (['de', 'cd2'].includes(front().edgeId) && c.speed === 0) stopped = true;

@@ -1,3 +1,4 @@
+import { roadDucts, wireRoadCover } from '../../src/rendering/wire-road-ducts';
 import { glowArrays } from '../../src/rendering/gpu/gpu-light-glows';
 import {
   FIELD_FLOATS,
@@ -98,12 +99,15 @@ function settlement() {
 
 function wireParts() {
   const runs = wireRuns(world.network);
-  const bundles = wireBundles(runs, trackWireSamples(world.network), (p) =>
-    onSandPlanum(world.network, p),
+  const bundles = roadDucts(
+    wireBundles(runs, trackWireSamples(world.network), (p) =>
+      onSandPlanum(world.network, p),
+    ),
+    wireRoadCover(world.network),
   );
   return [
     ...bundles.flatMap((b, i) => wireBundleParts(b, i)),
-    ...wireCornerParts(runs),
+    ...wireCornerParts(runs, wireRoadCover(world.network)),
     ...runs.flatMap(wireTensionerParts),
   ];
 }

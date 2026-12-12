@@ -191,6 +191,11 @@
   scrollbar-width: thin;
   align-items: flex-start;
 }
+@media (max-height: 680px) {
+  .interlocking-strip {
+    overflow-y: auto;
+  }
+}
 .interlocking-strip .section-title,
 .interlocking-strip h3 {
   margin: 0 0 6px;

@@ -13,7 +13,11 @@ type Interval = { low: number; high: number };
 
 export type Covered = (p: Point) => boolean;
 
-function coveredIntervals(a: Point, b: Point, covered: Covered): Interval[] {
+export function coveredIntervals(
+  a: Point,
+  b: Point,
+  covered: Covered,
+): Interval[] {
   const length = Math.hypot(b.x - a.x, b.y - a.y),
     count = Math.max(1, Math.ceil(length / 0.5)),
     out: Interval[] = [];

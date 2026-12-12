@@ -65,10 +65,21 @@ export function pullOutTarget(
     start.direction === 1
       ? start.distance
       : network.edges[start.edgeId].geometry.length - start.distance;
-  const { edgeId, distance } = locate(network, route.legs, offset + run);
-  return { edgeId, distance, beyondLimit: true };
+  const at = locate(network, route.legs, offset + run);
+  const { edgeId, distance, direction } = at;
+  return { edgeId, distance, direction, ...limitAt(network, signalId, run) };
+}
+
+function limitAt(network: Network, signalId: string, run: number) {
+  const zone = pullOutZones(network).find((z) => z.signalId === signalId)!;
+  const available = zone.spans.reduce((sum, p) => sum + p.high - p.low, 0);
+  const beyondLimit = run > available + 1e-6;
+  return {
+    beyondLimit,
+    limitMarkerId: beyondLimit ? zone.markerId : undefined,
+  };
 }
 
 export function pullOutStop(network: Network, end: End, length: number) {
-  return clearBeyondSignal(network, pullOutSignalAt(network, end), length);
+  return pullOutTarget(network, pullOutSignalAt(network, end), length);
 }

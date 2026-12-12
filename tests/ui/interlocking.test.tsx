@@ -74,27 +74,25 @@ describe('Hebelbank', () => {
     expect(
       screen.queryByRole('button', { name: 'Signalhebel Vn umlegen' }),
     ).toBeNull();
-    expect(routeText(button('Fahrstraße ab N sperren'))).toContain(
-      'NFalkenried',
-    );
+    expect(routeText(button('Fahrstraße ab N sperren'))).toContain('N2');
   });
 
-  it('lets Fo clear SpI only behind a locked route and protects W13', () => {
+  it('lets Fo clear Sp2o only behind a locked route and protects W13', () => {
     openInterlocking();
     click('Fo Falkenried Ost');
-    expect(button('Signalhebel Fo · Hs I umlegen').disabled).toBe(true);
-    expect(routeText(button('Fahrstraße ab Hs I sperren'))).toContain(
-      'Hs ILindenau',
+    expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
+    expect(routeText(button('Fahrstraße ab P2/Hs 2 sperren'))).toContain(
+      'P2/Hs 2Lindenau',
     );
     click('Hebel Fo · 13 umlegen');
     expect(pressed('Hebel Fo · 13 umlegen')).toBe('true');
-    click('Fahrstraße ab Hs I sperren');
-    expect(prepared()).toContain('Hs IAnschl. Sägewerk');
-    click('Signalhebel Fo · Hs I umlegen');
-    expect(pressed('Signalhebel Fo · Hs I umlegen')).toBe('true');
+    click('Fahrstraße ab Hs 2 sperren');
+    expect(prepared()).toContain('Hs 2Anschl. Sägewerk');
+    click('Signalhebel Fo · Hs 2 umlegen');
+    expect(pressed('Signalhebel Fo · Hs 2 umlegen')).toBe('true');
     expect(button('Hebel Fo · 13 umlegen').disabled).toBe(true);
-    click('Vorbereitete Fahrstraße V-SpI auflösen');
-    expect(button('Signalhebel Fo · Hs I umlegen').disabled).toBe(true);
+    click('Vorbereitete Fahrstraße V-Sp2o auflösen');
+    expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
   });
 
   it('orders boxes west to east, detects routes from points and enforces the lever order', () => {
@@ -388,7 +386,7 @@ describe('Freimeldung und Block', () => {
   });
 });
 
-it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', () => {
+it('sichert SpO einmal für die Abholung von G 11190 und lässt N auf Halt', () => {
   const s = createWorld(),
     c = s.consists[0],
     wagon = expressGoodsWagon();
@@ -399,17 +397,14 @@ it('sichert F/SpO einmal für die Abholung von G 11190 und lässt F auf Halt', (
   const game = renderShell(s);
   click('2Stellwerk Fw');
   click('Fo Falkenried Ost');
-  const route = button('Fahrstraße ab F/Hs O sperren');
+  const route = button('Fahrstraße ab Hs O sperren');
   expect(route.disabled).toBe(false);
-  expect(route.title).toMatch(/Rangier|Kuppel/);
-  expect(
-    screen.queryByRole('button', { name: 'Fahrstraße ab Hs O sperren' }),
-  ).toBeNull();
+
   fireEvent.click(route);
   expect(game.latest.state.preparedRoutes).toHaveLength(1);
   click('Signalhebel Fo · Hs O umlegen');
-  expect(button('Signalhebel F umlegen').disabled).toBe(true);
-  expect(signalAspect(game.latest.state, 'F')).toBe('halt');
+  expect(button('Signalhebel N umlegen').disabled).toBe(true);
+  expect(signalAspect(game.latest.state, 'N')).toBe('halt');
   expect(signalAspect(game.latest.state, 'SpO')).toBe('proceed');
   game.send({ type: 'driveTo', consistId: c.id, edgeId: 'g1', distance: 300 });
   game.run(180);

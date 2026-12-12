@@ -34,7 +34,7 @@ describe('Shift-Beschriftungen', () => {
       plates.filter((p) => p.kind === 'switch').map((p) => p.text),
     ).toEqual(n.switches.map((s) => switchLabel(n, s.id)));
     expect(plates.map((p) => p.text)).toEqual(
-      expect.arrayContaining(['F', 'Fo · Hs G', 'Fo · 3']),
+      expect.arrayContaining(['N', 'Fo · Hs G', 'Fo · 3']),
     );
     for (const p of plates) expect(p.anchor.z).toBeGreaterThanOrEqual(0.5);
   });

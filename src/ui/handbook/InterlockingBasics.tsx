@@ -74,10 +74,9 @@ export function SignalSection() {
       </p>
       <DistantAndGroundFigures />
       <p>
-        Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig.
-        Gleissperrsignale regeln Rangierfahrten; eigenständige Gleissperrsignale
-        wie Hs I gelten auch für Züge. An F/Hs O führt F Zugfahrten und Hs O
-        Rangierfahrten. Gleissperrsignale vor einem Hauptsignal und an den
+        Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig. Hs O
+        gilt nur für Rangierfahrten zurück in den Bahnhof. Einfahrende Züge aus
+        Lindenau folgen N. Gleissperrsignale vor einem Hauptsignal und an den
         Gruppenausfahrten stehen am Mast, alle übrigen als Zwerg am Boden.
       </p>
     </Section>
@@ -92,16 +91,15 @@ export function MarkerSection() {
         Halttafeln stehen an beiden Bahnsteiggleisen je Fahrtrichtung; dort
         halten Zugfahrstraßen und die T11. Rangierhalttafeln begrenzen
         Rangierfahrten: Ra-W steht im Westen vor dem Einfahrsignal A, Ra-O im
-        Osten schon vor der Weiche zum Sägewerk. Für die Abzweige zum Sägewerk
-        und Schotterwerk brauchst du Hs I, aber keine zusätzliche Erlaubnis für
-        Ra-O. Die automatische Übergabe holt sich die Freigabe selbst. Zwischen
-        Hs W und Ra-W sowie zwischen Hs O und Ra-O liegt je ein Ausziehgleis,
-        blau als Betriebsbereich markiert. Ein Klick darauf als Rangierfahrt
-        zieht den ganzen Verband knapp hinter das Rangiersignal. Passt er nicht
-        vor die Tafel, bittet die Lok vor dem Anfahren per Funk um Freigabe.
-        Darüber hinaus rangiert ein Verband nur mit FDL-Freigabe: In der
-        Hebelleiste unter „Rangierhalt“ gibst du sie für genau diesen Verband
-        frei. Sie gilt für eine Fahrt über die Tafel und verfällt beim
+        Osten 100 m hinter Weiche 18. Beide Industrieanschlüsse liegen innerhalb
+        der Rangiergrenze. Die automatische Übergabe holt sich die Freigabe
+        selbst. Zwischen Hs W und Ra-W sowie zwischen Hs O und Ra-O liegt je ein
+        Ausziehgleis, blau als Betriebsbereich markiert. Ein Klick darauf als
+        Rangierfahrt zieht den ganzen Verband knapp hinter das Rangiersignal.
+        Passt er nicht vor die Tafel, bittet die Lok vor dem Anfahren per Funk
+        um Freigabe. Darüber hinaus rangiert ein Verband nur mit FDL-Freigabe:
+        In der Hebelleiste unter „Rangierhalt“ gibst du sie für genau diesen
+        Verband frei. Sie gilt für eine Fahrt über die Tafel und verfällt beim
         Richtungswechsel; Streckenblock, Belegung und Fahrstraßen gelten weiter.
         Der Prellbock mit Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße
         Grenzzeichen steht zwischen zusammenlaufenden Gleisen. Es markiert, bis

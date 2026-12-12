@@ -142,10 +142,8 @@ describe('Übergabe fährt im automatischen Stellwerk selbst ins Übergabegleis'
     stock.head = 60;
     for (const switchId of ['W09', 'W06'])
       applyCommand(copy, { type: 'switch', switchId });
-    for (const id of ['N', 'F'])
-      applyCommand(copy, { type: 'lockDetectedRoute', signalId: id });
-    for (const id of ['N', 'SpO', 'F'])
-      applyCommand(copy, { type: 'signal', signalId: id, enabled: true });
+    applyCommand(copy, { type: 'lockDetectedRoute', signalId: 'N' });
+    applyCommand(copy, { type: 'signal', signalId: 'N', enabled: true });
     run(copy, () => !copy.transfers.trips.length);
     expect(copy.transfers.trips).toHaveLength(0);
     expect(track(copy)).toBe('g2');

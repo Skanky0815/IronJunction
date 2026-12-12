@@ -10,8 +10,9 @@ import { validateSave } from '../../src/persistence/save';
 function eastWorld(limitAt: number) {
   const s = createWorld();
   s.paused = false;
-  s.network.stopMarkers.find((m) => m.id === 'Ra-O')!.position.distance =
-    limitAt;
+  const pos = s.network.stopMarkers.find((m) => m.id === 'Ra-O')!.position;
+  pos.edgeId = 'de';
+  pos.distance = limitAt;
   const c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
   c.path = [{ edgeId: 'de', direction: 1 }];
   c.head = 30;
@@ -30,8 +31,19 @@ function tail(s: GameState, c: GameState['consists'][number]) {
 it('verlängert den Ausziehweg über die erste Weiche nur auf die reguläre Ausfahrt', () => {
   const { network } = createWorld();
   const target = pullOutTarget(network, 'SpO', 130);
-  expect(target).toMatchObject({ edgeId: 'ef', beyondLimit: true });
+  expect(target).toMatchObject({ edgeId: 'ef', beyondLimit: false });
   expect(target.distance).toBeCloseTo(25);
+  expect(pullOutTarget(network, 'SpO', 315)).toMatchObject({
+    edgeId: 'east',
+    distance: 100,
+    beyondLimit: false,
+  });
+  expect(pullOutTarget(network, 'SpO', 316)).toMatchObject({
+    edgeId: 'east',
+    distance: 101,
+    beyondLimit: true,
+    limitMarkerId: 'Ra-O',
+  });
 });
 
 it('pulls the whole consist out behind the shunting signal when it fits', () => {

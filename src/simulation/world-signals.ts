@@ -3,7 +3,12 @@ import { LINE_LAYOUT as L, eastLine, westLine } from './world-line-layout';
 
 type SignalExtras = Pick<
   Signal,
-  'distantFor' | 'trainControlledBy' | 'groupEdges' | 'arms' | 'blockPost'
+  | 'shuntOnly'
+  | 'distantFor'
+  | 'trainControlledBy'
+  | 'groupEdges'
+  | 'arms'
+  | 'blockPost'
 >;
 
 const HARP_GROUP = () => ['g2', 'g3', 'g4'];
@@ -26,6 +31,7 @@ function signal(
     position,
     interlockingId,
     enabled: true,
+    ...(extras.shuntOnly ? { shuntOnly: true } : {}),
     ...(groupEdges ? { groupEdges } : {}),
     ...(arms ? { arms } : {}),
     ...(blockPost ? { blockPost } : {}),
@@ -132,9 +138,8 @@ function entrySignals(network: Network): Signal[] {
       'Fw',
       { arms: 1 },
     ),
-    signal('F', 'Innere Einfahrt vor W09', 'semaphore', at('de', 55, -1), 'Fo'),
     signal('N', 'Einfahrt Ost', 'semaphore', eastLine(L.entry, true), 'Fo', {
-      arms: 1,
+      arms: 2,
     }),
     signal(
       'Vn',
@@ -205,19 +210,12 @@ function sidingSignals(network: Network): Signal[] {
   ];
 }
 
-function shuntingSignals(network: Network): Signal[] {
+function shuntingSignals(): Signal[] {
   return [
     signal('SpD', 'Bw · Ausfahrt', 'ground', at('bwLead', 55, -1), 'Fw'),
     signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
-    signal(
-      'SpI',
-      'Industrie · Einfahrt',
-      'ground',
-      beforeTurnoutAtEnd(network, 'de', 'W13', 15),
-      'Fo',
-    ),
     signal('SpO', 'Ostkopf · Rangieren', 'ground', at('de', 60, -1), 'Fo', {
-      trainControlledBy: 'F',
+      shuntOnly: true,
     }),
   ];
 }
@@ -243,7 +241,7 @@ export function buildSignals(network: Network): Signal[] {
     ...entrySignals(network),
     ...harpTrackSignals(network),
     ...sidingSignals(network),
-    ...shuntingSignals(network),
+    ...shuntingSignals(),
     ...westernLineSignals(),
     ...blockSignals(),
   ]);

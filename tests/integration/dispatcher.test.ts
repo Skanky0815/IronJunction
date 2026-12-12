@@ -66,9 +66,6 @@ describe('Disposition getrennt von Zugauftrag und Sicherung', () => {
     applyCommand(s, { type: 'switch', switchId: 'W05' });
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-    for (const signalId of ['SpO', 'F'])
-      applyCommand(s, { type: 'signal', signalId, enabled: true });
     runUntil(s, (s) => s.express!.phase === 'boarding', 20000);
     expect(locate(s.network, d.path, d.head).edgeId).toBe('g0');
   });

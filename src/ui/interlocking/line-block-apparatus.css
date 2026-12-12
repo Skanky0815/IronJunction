@@ -1,7 +1,6 @@
 .interlocking-strip .line-block-apparatus {
   display: flex;
-  flex: 0 0 140px;
-  align-self: flex-start;
+  flex: 0 0 auto;
   height: 140px;
   padding: 27px 53px 5px 5px;
   border: 1px solid var(--lever-metal-700);

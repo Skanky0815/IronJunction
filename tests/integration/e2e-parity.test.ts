@@ -346,7 +346,7 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     roundTrip(s);
   });
 
-  it('übernimmt im manuellen Stellwerk eine vorab gesperrte und freigegebene Einfahrt F–Gl5 nach Freigabe von N ohne Halt vor F', () => {
+  it('übernimmt im manuellen Stellwerk eine vorab gesperrte und freigegebene Einfahrt N–Gl5 ohne Zwischenhalt', () => {
     const s = createWorld();
     expect(s.interlockingMode).toBe('manual');
     applyCommand(s, { type: 'requestFreight' });
@@ -360,23 +360,17 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
       'cd2',
       'g4o',
     ]);
-    expect(detectRoute(s, 'F')?.edgeId).toBe('g4');
-    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-    applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-    expect(signalAspect(s, 'F')).toBe('halt');
-    applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
-    applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-    expect(signalAspect(s, 'F')).not.toBe('halt');
-    expect(signal(s, 'SpO').enabled).toBe(true);
+    expect(detectRoute(s, 'N')?.edgeId).toBe('g4');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
+    expect(signalAspect(s, 'N')).toBe('diverging');
     until(s, () => s.freight?.phase === 'arriving');
-    let waitedAtF = false;
+    let waitedAtGround = false;
     until(s, () => {
-      if (train.signalWait?.signalId === 'F') waitedAtF = true;
+      if (train.signalWait?.signalId === 'SpO') waitedAtGround = true;
       return s.freight?.phase === 'clearingWest';
     });
-    expect(waitedAtF).toBe(false);
+    expect(waitedAtGround).toBe(false);
     expect(train.movementMode).toBe('train');
     roundTrip(s);
   });

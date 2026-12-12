@@ -104,15 +104,12 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P2' });
   expect(s.preparedRoutes.find((p) => p.signalId === 'P2')).toMatchObject({
-    edgeId: 'de',
+    edgeId: 'approachEast',
   });
-  for (const id of ['W13', 'W18']) expect(switchLockReason(s, id)).toBeNull();
+  for (const id of ['W13', 'W18'])
+    expect(switchLockReason(s, id)).toContain('V-P2');
   applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'P2', enabled: true });
-  until(s, () => c.signalWait?.signalId === 'SpI' && c.target === null);
-  expect(c.journey?.edgeId).toBe('east');
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
-  applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
   until(s, () => !c.journey);
   expect(locate(s.network, c.path, c.head).edgeId).toBe('east');
 });

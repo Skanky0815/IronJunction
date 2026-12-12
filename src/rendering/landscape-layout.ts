@@ -10,6 +10,15 @@ export const LANDSCAPE_ROADS = [
   [1160, 270, 1160, 590, 1800, 590],
   [1260, 270, 1260, 160],
 ];
+export const landscapeRoadPaths = () =>
+  LANDSCAPE_ROADS.map((road) => ({
+    kind: 'track' as const,
+    width: ROAD_WIDTH,
+    points: Array.from({ length: road.length / 2 }, (_, i) => ({
+      x: road[i * 2],
+      y: road[i * 2 + 1],
+    })),
+  }));
 export const LANDSCAPE_RIVER = [
   [690, -900, 690, -650, 690, -300, 690, -80],
   [690, -80, 700, 80, 900, 60, 870, 150],

@@ -1,3 +1,6 @@
+import { roadDucts, wireRoadCover } from '../../src/rendering/wire-road-ducts';
+import { wireBundleParts } from '../../src/rendering/wire-bundle-parts';
+import { roadCrossingSite } from '../../src/rendering/road-crossing-site';
 import { describe, expect, it } from 'vitest';
 import { planRouteCrossings } from '../../src/rendering/wire-crossings';
 import { wireBankSites } from '../../src/rendering/wire-bank-placement';
@@ -29,6 +32,41 @@ const sleepersOf = (offset: number): SleeperFootprint[] =>
   });
 
 describe('Drahtzugunterführungen', () => {
+  it('führt die Drahtzüge von Fo unter der ganzen Straße hindurch und hält die Rampen frei', () => {
+    const n = createWorld().network;
+    const site = roadCrossingSite(n)!;
+    const runs = wireRuns(n);
+    const road = wireRoadCover(n);
+    const bundles = roadDucts(wireBundles(runs, trackWireSamples(n)), road);
+    const crossing = bundles.filter(
+      (b) =>
+        b.a.x <= site.x && b.b.x >= site.x && Math.abs(b.a.y - site.y) < 10,
+    );
+    expect(
+      n.interlockings.find((box) => box.id === 'Fo')!.point.x,
+    ).toBeLessThan(site.x - site.width / 2);
+    expect(crossing.flatMap((b) => b.members.map((r) => r.id))).toEqual(
+      expect.arrayContaining(['W13', 'W18', 'N']),
+    );
+    for (const b of crossing) {
+      expect(b.a.x).toBeLessThan(site.x - site.width / 2);
+      expect(b.b.x).toBeGreaterThan(site.x + site.width / 2);
+      expect(b.kind).toBe('duct');
+      expect(wireBundleParts(b, 0)).toEqual([]);
+      for (const end of [b.a, b.b])
+        expect(
+          bundles.some(
+            (other) =>
+              !other.buried &&
+              other.kind === 'duct' &&
+              (Math.hypot(other.b.x - end.x, other.b.y - end.y) < 1e-6 ||
+                Math.hypot(other.a.x - end.x, other.a.y - end.y) < 1e-6),
+          ),
+        ).toBe(true);
+    }
+    for (const run of runs) if (run.bank) expect(road(run.bank)).toBe(false);
+  });
+
   it('quert ein schräges Gleis rechtwinklig zwischen zwei Schwellen', () => {
     const tracks = [slanted(0)],
       [route] = planRouteCrossings(

@@ -110,7 +110,7 @@ it('settles exactly, wobbles only slightly, and carries a reversal continuously 
 });
 it('mounts both variants, snaps on pause, sleeps at rest and catches up after offscreen changes', () => {
   const state = createWorld(),
-    signal = state.network.signals.find((s) => s.id === 'SpI')!;
+    signal = state.network.signals.find((s) => s.id === 'SpO')!;
   const aspect = vi.spyOn(signalling, 'signalAspect').mockReturnValue('halt');
   const root = new Container(),
     drawing: SignalDrawing = new Map();
@@ -129,12 +129,12 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
   expect(drawGroundSignal(state, signal, root, drawing, 0.1, options)).toBe(
     true,
   );
-  expect(drawing.get('SpI')!.ground!.motion.angle).toBeLessThan(
+  expect(drawing.get('SpO')!.ground!.motion.angle).toBeLessThan(
     GROUND_SIGNAL_CLEAR,
   );
   state.paused = true;
   drawGroundSignal(state, signal, root, drawing, 0, options);
-  expect(drawing.get('SpI')!.ground!.motion.angle).toBe(GROUND_SIGNAL_CLEAR);
+  expect(drawing.get('SpO')!.ground!.motion.angle).toBe(GROUND_SIGNAL_CLEAR);
   aspect.mockReturnValue('halt');
   const nearTop = {
     ...options,
@@ -145,12 +145,12 @@ it('mounts both variants, snaps on pause, sleeps at rest and catches up after of
     },
   };
   drawGroundSignal(state, signal, root, drawing, 0, nearTop);
-  expect(drawing.get('SpI')!.graphic.visible).toBe(true);
+  expect(drawing.get('SpO')!.graphic.visible).toBe(true);
   const hidden = { ...options, view: { scale: 1, tx: -100000, ty: 0 } };
   drawGroundSignal(state, signal, root, drawing, 0.1, hidden);
-  expect(drawing.get('SpI')!.graphic.visible).toBe(false);
+  expect(drawing.get('SpO')!.graphic.visible).toBe(false);
   expect(drawGroundSignal(state, signal, root, drawing, 0, options)).toBe(true);
-  expect(drawing.get('SpI')!.ground!.motion.angle).toBe(0);
+  expect(drawing.get('SpO')!.ground!.motion.angle).toBe(0);
   root.destroy({ children: true, context: true });
   aspect.mockRestore();
 });
@@ -160,9 +160,9 @@ it('builds lone shunting signals as dwarfs and keeps masts before main signals a
   );
   const form = (id: string) =>
     groundSignalVariant(signals.find((s) => s.id === id)!);
-  for (const id of ['SpS', 'SpI', 'SpM', 'SpD', 'SpW', 'SpG'])
+  for (const id of ['SpS', 'SpO', 'SpM', 'SpD', 'SpW', 'SpG'])
     expect(form(id), id).toBe('low');
-  for (const id of ['Sp1w', 'Sp1o', 'Sp2w', 'Sp2o', 'SpO', 'Sp3w', 'Sp5o'])
+  for (const id of ['Sp1w', 'Sp1o', 'Sp2w', 'Sp2o', 'Sp3w', 'Sp5o'])
     expect(form(id), id).toBe('mast');
   expect(groundSignalVariant({})).toBe('mast');
 });
@@ -205,7 +205,6 @@ it('shows linked shunting signals one metre before their main signal without cha
   const { network } = createWorld();
   const before = JSON.stringify(network.signals);
   const pairs = [
-    ['SpO', 'F'],
     ['Sp2o', 'P2'],
     ['Sp2w', 'Q2'],
   ];
@@ -229,7 +228,7 @@ it('shows linked shunting signals one metre before their main signal without cha
     );
   }
   expect(JSON.stringify(network.signals)).toBe(before);
-  const independent = network.signals.find((s) => s.id === 'SpI')!;
+  const independent = network.signals.find((s) => s.id === 'SpO')!;
   expect(signalDisplayDistance(network, independent)).toBe(
     independent.position.distance,
   );

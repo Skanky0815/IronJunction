@@ -223,10 +223,6 @@ it.each([
     expect(lineOfPortal(s, side).trains).toHaveLength(0);
     for (const signalId of [ground, main])
       applyCommand(s, { type: 'signal', signalId, enabled: true });
-    if (side === 'east') {
-      applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
-      applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
-    }
     for (let i = 0; i < 9000 && !c.offstage; i++) tick(s);
     expect(c.offstage, c.status).toBe(side);
     expect(lineOfPortal(s, side).trains.map((t) => t.consistId)).toEqual([

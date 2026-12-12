@@ -10,11 +10,7 @@ import { validateSave } from '../../src/persistence/save';
 function enterGl5(s: GameState) {
   for (let i = 0; i < 60000 && !s.freight!.waitReason.includes('Bahnhof'); i++)
     tick(s);
-  setRoute(s, 'F', 'g4');
-  for (const id of ['SpO', 'F'])
-    applyCommand(s, { type: 'signal', signalId: id, enabled: true });
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
-  applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
+  setRoute(s, 'N', 'g4');
 }
 
 function serve(s: GameState, stop: (s: GameState) => boolean) {

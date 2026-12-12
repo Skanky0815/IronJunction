@@ -1,9 +1,8 @@
-import { LINE_LAYOUT, westLine } from './world-line-layout';
-
-const EAST_SHUNT_LIMIT_CLEARANCE = 6;
+import { LINE_LAYOUT, eastLine, westLine } from './world-line-layout';
 import { platformBoardPosition } from './world-platform-loop';
 import type { Network, StopMarker, TrackPosition } from '../shared/types';
 
+const EAST_SHUNT_LIMIT = 100;
 const G8_DELIVERY_STOP = 100;
 
 function marker(
@@ -93,11 +92,11 @@ function lineLimits(network: Network): StopMarker[] {
       distance: edgeLength(network, 'approachEast') - 10,
       direction: 1,
     }),
-    ...shuntLimits(network),
+    ...shuntLimits(),
   ];
 }
 
-function shuntLimits(network: Network): StopMarker[] {
+function shuntLimits(): StopMarker[] {
   return [
     {
       ...marker(
@@ -111,13 +110,14 @@ function shuntLimits(network: Network): StopMarker[] {
       pullOutSignal: 'SpW',
     },
     {
-      ...marker('Ra-O', 'shuntLimit', 'Rangierhalttafel Ost', true, {
-        edgeId: 'de',
-        distance: edgeLength(network, 'de') - EAST_SHUNT_LIMIT_CLEARANCE,
-        direction: 1,
-      }),
+      ...marker(
+        'Ra-O',
+        'shuntLimit',
+        'Rangierhalttafel Ost',
+        true,
+        eastLine(EAST_SHUNT_LIMIT, false),
+      ),
       interlockingId: 'Fo',
-      branches: ['sawLead', 'mineLead'],
       pullOutSignal: 'SpO',
     },
   ];

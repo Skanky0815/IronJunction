@@ -9,42 +9,40 @@ import { dispatchTraffic } from '../../src/simulation/traffic';
 import { validateSave } from '../../src/persistence/save';
 
 it.each(['manual', 'automatic'] as const)(
-  'schützt die Ausfahrt SpI bis Bk2 bei belegtem Folgeabschnitt (%s)',
+  'schützt die Ausfahrt P2 bis Bk2 bei belegtem Folgeabschnitt (%s)',
   (mode) => {
     const s = createWorld();
     s.interlockingMode = mode;
     const route = routeCatalog(s.network, 'Fo').find(
-      (r) => r.signalId === 'SpI' && r.endSignalId === 'Bk2',
+      (r) => r.signalId === 'P2' && r.endSignalId === 'Bk2',
     )!;
-    expect(route.points.map((p) => p.switchId)).toEqual(['W13', 'W18']);
+    expect(route.points.map((p) => p.switchId)).toEqual(
+      expect.arrayContaining(['W13', 'W18']),
+    );
     const c = s.consists[0];
     c.path = [{ edgeId: 'approachEast', direction: 1 }];
     c.head = route.distance - 5;
-    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
+    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P2' });
     expect(s.preparedRoutes).toHaveLength(0);
-    expect(signalAspect(s, 'SpI')).toBe('halt');
+    expect(signalAspect(s, 'P2')).toBe('halt');
   },
 );
 
 it.each(['saw', 'mine'])(
-  'SpI sichert die Rangiereinfahrt nach %s und lässt Hauptsignale auf Hp0',
+  'Sp2o sichert die Rangiereinfahrt nach %s und lässt Hauptsignale auf Hp0',
   (edgeId) => {
     const s = createWorld(),
       c = s.consists[0];
-    const signal = s.network.signals.find((sig) => sig.id === 'SpI')!;
+    const signal = s.network.signals.find((sig) => sig.id === 'Sp2o')!;
     expect(signal.interlockingId).toBe('Fo');
     expect(signal.position.direction).toBe(1);
-    expect(signal.position.distance).toBeLessThan(
-      s.network.edges.de.geometry.length -
-        s.network.turnouts.find((t) => t.switchId === 'W13')!.clearance.de,
-    );
     expect(
       routeCatalog(s.network, 'Fo')
-        .filter((route) => route.signalId === 'SpI')
+        .filter((route) => route.signalId === 'Sp2o')
         .map((route) => route.edgeId)
         .sort(),
-    ).toEqual(['approachEast', 'mineLead', 'sawLead']);
-    c.path = [{ edgeId: 'de', direction: 1 }];
+    ).toEqual(['mineLead', 'sawLead']);
+    c.path = [{ edgeId: 'g1', direction: 1 }];
     c.head = signal.position.distance - 20;
     applyCommand(s, {
       type: 'switch',
@@ -58,16 +56,16 @@ it.each(['saw', 'mine'])(
     });
     for (
       let i = 0;
-      i < 2000 && !(c.target === null && c.signalWait?.signalId === 'SpI');
+      i < 2000 && !(c.target === null && c.signalWait?.signalId === 'Sp2o');
       i++
     )
       tick(s);
-    expect(c.signalWait?.signalId).toBe('SpI');
+    expect(c.signalWait?.signalId).toBe('Sp2o');
     expect(locate(s.network, c.path, c.head)).toMatchObject({
-      edgeId: 'de',
+      edgeId: 'g1',
       distance: signal.position.distance - SIGNAL_STOP_DISTANCE,
     });
-    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpI' });
+    applyCommand(s, { type: 'lockDetectedRoute', signalId: 'Sp2o' });
     const approach = s.preparedRoutes[0];
     expect(approach.edgeId).toBe(edgeId + 'Lead');
     expect(
@@ -75,17 +73,17 @@ it.each(['saw', 'mine'])(
         ['W11', 'W19'].includes(sw.switchId),
       ),
     ).toBe(false);
-    expect(signalAspect(s, 'SpI')).toBe('halt');
-    applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
-    expect(signalAspect(s, 'SpI')).toBe('proceed');
-    for (const id of ['P', 'P2', 'F', 'N'])
-      expect(signalAspect(s, id)).toBe('halt');
+    expect(signalAspect(s, 'Sp2o')).toBe('halt');
+    applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
+    expect(signalAspect(s, 'Sp2o')).toBe('proceed');
+    for (const id of ['P', 'P2', 'N']) expect(signalAspect(s, id)).toBe('halt');
     expect(validateSave(s)).toEqual(s);
     for (let i = 0; i < 6000 && c.journey; i++) tick(s);
     expect(c.journey).toBeUndefined();
     const stop = locate(s.network, c.path, c.head);
     expect(stop.edgeId).toBe(approach.edgeId);
     expect(stop.distance).toBeCloseTo(approach.distance);
+    applyCommand(s, { type: 'releasePreparedRoute', routeId: approach.id });
     expect(s.preparedRoutes).toHaveLength(0);
     applyCommand(s, {
       type: 'driveTo',
@@ -119,3 +117,29 @@ it('wartet bei abgewiesenem Betriebsartwechsel statt eine festgelegte Rangierfah
   expect(s.reservations).toEqual(reservations);
   expect(c.journey).toBeUndefined();
 });
+
+it.each(['saw', 'mine'])(
+  'sichert aus dem Ausziehgleis die Weiterfahrt nach %s',
+  (edgeId) => {
+    const s = createWorld(),
+      c = s.consists[0];
+    c.path = [{ edgeId: 'de', direction: 1 }];
+    c.head = 100;
+    const switchId = edgeId === 'saw' ? 'W13' : 'W18';
+    applyCommand(s, { type: 'switch', switchId });
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: c.id,
+      edgeId,
+      distance: s.network.edges[edgeId].geometry.length - 20,
+    });
+    expect(c.journey?.edgeId).toBe(edgeId + 'Lead');
+    const locked = s.reservations.flatMap((r) =>
+      r.switches.map((sw) => sw.switchId),
+    );
+    expect(locked).toContain('W13');
+    if (edgeId === 'mine') expect(locked).toContain('W18');
+    for (let i = 0; i < 6000 && c.journey; i++) tick(s);
+    expect(locate(s.network, c.path, c.head).edgeId).toBe(edgeId + 'Lead');
+  },
+);

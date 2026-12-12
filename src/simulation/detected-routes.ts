@@ -195,20 +195,14 @@ function boundarySignal(
   leg: Leg,
   mode: MovementMode,
 ) {
-  const controlsTrains = signalControlsMovement(network, source, 'train');
   return network.signals
     .filter(
       (sig) =>
         sig.id !== source.id &&
-        (sig.interlockingId !== source.interlockingId ||
-          ['F', 'SpO', 'SpI'].includes(sig.id)) &&
+        (sig.interlockingId !== source.interlockingId || sig.shuntOnly) &&
         sig.position.edgeId === leg.edgeId &&
         sig.position.direction === leg.direction &&
-        signalControlsMovement(
-          network,
-          sig,
-          sig.blockPost && controlsTrains ? 'train' : mode,
-        ),
+        signalControlsMovement(network, sig, mode),
     )
     .sort(
       (a, b) => leg.direction * (a.position.distance - b.position.distance),

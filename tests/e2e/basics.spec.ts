@@ -22,8 +22,8 @@ const WAGON = vehiclePoses(testgleisState()).find((p) => p.id === 'wagen-02')!;
 const BOARDS = String(
   createWorld().network.stopMarkers.filter((m) => m.board).length,
 );
-const SPI_CLEAR = /SpI:ground-signal:low:[^:,]+:clear:settled/;
-const SPI_HALT = /SpI:ground-signal:low:[^:,]+:halt:settled/;
+const SP2O_CLEAR = /Sp2o:ground-signal:mast:[^:,]+:clear:settled/;
+const SP2O_HALT = /Sp2o:ground-signal:mast:[^:,]+:halt:settled/;
 
 test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and speed controls', async ({
   page,
@@ -115,7 +115,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
   expect(errors).toEqual([]);
 });
 
-async function clearSpI(page: Page) {
+async function clearSp2o(page: Page) {
   await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
@@ -127,13 +127,13 @@ async function clearSpI(page: Page) {
     page.getByRole('button', { name: 'Hebel Fo · 13 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
-    .getByRole('button', { name: 'Fahrstraße ab Hs I sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(
-    'Hs IAnschl. Sägewerk',
+    'Hs 2Anschl. Sägewerk',
   );
   await page
-    .getByRole('button', { name: 'Signalhebel Fo · Hs I umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel Fo · Hs 2 umlegen', exact: true })
     .click();
 }
 
@@ -150,17 +150,17 @@ test('saving, reloading and loading restores speed, pause, the set route and its
     page.getByRole('button', { name: 'Simulation fortsetzen', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: '4×', exact: true }).click();
-  await clearSpI(page);
-  await expect(map).toHaveAttribute('data-ground-signals', SPI_CLEAR);
+  await clearSp2o(page);
+  await expect(map).toHaveAttribute('data-ground-signals', SP2O_CLEAR);
   await saveCurrent(page);
   await page.reload();
   await ready(page);
-  await expect(map).toHaveAttribute('data-ground-signals', SPI_HALT);
+  await expect(map).toHaveAttribute('data-ground-signals', SP2O_HALT);
   await expect(
     page.getByRole('button', { name: '1×', exact: true }),
   ).toHaveClass('active');
   await loadSaved(page);
-  await expect(map).toHaveAttribute('data-ground-signals', SPI_CLEAR);
+  await expect(map).toHaveAttribute('data-ground-signals', SP2O_CLEAR);
   await expect(map).toHaveAttribute(
     'data-main-signals',
     /A:semaphore:2:[^:,]+:halt:settled/,
@@ -178,36 +178,55 @@ test('saving, reloading and loading restores speed, pause, the set route and its
     .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(
-    'Hs IAnschl. Sägewerk',
+    'Hs 2Anschl. Sägewerk',
   );
   expect(errors).toEqual([]);
 });
 
-test('route knebels span their full row below the block apparatus without clipping the plates', async ({
+test('route locks form two or three rows before the line block apparatus', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.keyboard.press('b');
-  const fields = page.locator('.route-pair-switch');
-  const first = (await fields.nth(0).boundingBox())!;
-  const second = (await fields.nth(1).boundingBox())!;
-  expect(first.width).toBeLessThan(150);
-  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
-  expect(second.x).toBeGreaterThanOrEqual(first.x + first.width - 1);
-  const apparatus = (await page
-    .locator('.line-block-apparatus')
-    .boundingBox())!;
-  expect(first.y).toBeGreaterThanOrEqual(apparatus.y + apparatus.height);
-  const plate = (await fields
-    .first()
-    .locator('.route-pair-plate')
-    .boundingBox())!;
-  expect(plate.y + plate.height).toBeLessThanOrEqual(first.y + first.height);
-  const widths = await page
-    .locator('.route-preparation')
-    .evaluate((el) => [el.clientWidth, el.scrollWidth]);
-  expect(widths[0]).toBe(widths[1]);
+  for (const [name, rows] of [
+    ['Fw Falkenried West', 2],
+    ['Fo Falkenried Ost', 3],
+  ] as const) {
+    await page.getByRole('button', { name, exact: true }).click();
+    const apparatus = (await page
+      .locator('.line-block-apparatus')
+      .boundingBox())!;
+    const fields = await page
+      .locator('.route-pair-switch')
+      .evaluateAll((elements) =>
+        elements.map((el) => {
+          const r = el.getBoundingClientRect();
+          const p = el.querySelector('.route-pair-plate')!;
+          const plate = p.getBoundingClientRect();
+          const handle = el
+            .querySelector('.route-position-controls')!
+            .getBoundingClientRect();
+          return {
+            y: r.y,
+            right: r.right,
+            fits:
+              plate.top >= r.top &&
+              plate.bottom <= r.bottom &&
+              plate.right <= r.right &&
+              handle.top >= r.top &&
+              handle.bottom <= r.bottom &&
+              p.scrollWidth <= p.clientWidth,
+          };
+        }),
+      );
+    expect(new Set(fields.map((f) => Math.round(f.y))).size).toBe(rows);
+    expect(fields.every((f) => f.right < apparatus.x && f.fits)).toBe(true);
+  }
+  await page
+    .getByRole('button', { name: 'Bk Blockstelle Lindenau', exact: true })
+    .click();
+  await expect(page.locator('.block-route-stack')).toBeHidden();
 });
 
 test('selection frame option hides vehicle and interlocking frames while keeping selection and camera', async ({

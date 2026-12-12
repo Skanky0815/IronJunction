@@ -103,7 +103,6 @@ function BlockAndRoutes(props: Props) {
       className="block-route-stack"
       aria-label="Blockapparat und Fahrstraßensperren"
     >
-      <LineBlockApparatus {...props} />
       <RoutePreparation
         state={state}
         box={box}
@@ -111,6 +110,7 @@ function BlockAndRoutes(props: Props) {
         onHover={onRouteHover}
         onNotice={onNotice}
       />
+      <LineBlockApparatus {...props} />
     </section>
   );
 }

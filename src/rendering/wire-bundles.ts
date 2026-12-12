@@ -6,7 +6,11 @@ import { wireRouteSpans } from './wire-route-segments';
 import type { Covered } from './wire-route-segments';
 import type { WireSpan } from './wire-route-segments';
 
-export type WireBundle = WireSpan & { members: WireRun[]; width: number };
+export type WireBundle = WireSpan & {
+  members: WireRun[];
+  width: number;
+  buried?: boolean;
+};
 type Member = { run: WireRun; span: WireSpan; low: number; high: number };
 
 function lineOf(span: WireSpan) {

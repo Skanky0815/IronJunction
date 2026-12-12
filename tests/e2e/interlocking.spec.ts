@@ -61,9 +61,9 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
     .click();
   await expect.poll(() => cameraOf(page)).toEqual(atFo);
   await page
-    .getByRole('button', { name: 'Signalhebel F umlegen', exact: true })
+    .getByRole('button', { name: 'Signalhebel N umlegen', exact: true })
     .hover();
-  await expect(map).toHaveAttribute('data-hovered-lever', 'signal:F');
+  await expect(map).toHaveAttribute('data-hovered-lever', 'signal:N');
   await page
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
     .click();

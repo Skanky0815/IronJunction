@@ -1,3 +1,4 @@
+import { roadDucts, wireRoadCover } from './wire-road-ducts';
 import { timed } from './build-profile';
 import { bedHeight, onSandPlanum } from './tracks/track3d/track3d-bed-height';
 import { shearPart } from './wire-drape';
@@ -16,8 +17,11 @@ import type { PlacedPart, Vec3 } from './modular/assembly';
 
 function prepareStrands(ctx: WorldContext, runs: WireRun[]) {
   const bundles = timed('wireBundles', () =>
-    wireBundles(runs, trackWireSamples(ctx.network), (p) =>
-      onSandPlanum(ctx.network, p),
+    roadDucts(
+      wireBundles(runs, trackWireSamples(ctx.network), (p) =>
+        onSandPlanum(ctx.network, p),
+      ),
+      wireRoadCover(ctx.network),
     ),
   );
   timed('wireStrands', () => {
@@ -63,12 +67,15 @@ function infrastructure(
 ) {
   return [
     ...bundles.flatMap((b, i) => {
+      if (b.buried) return [];
       const parts = wireBundleParts(b, i);
       if (b.kind === 'open') return parts.map((p) => drape(ctx, p));
       const lift = axisLift(ctx, b);
       return parts.map((p) => shearPart(p, lift));
     }),
-    ...wireCornerParts(runs).map((p) => drape(ctx, p)),
+    ...wireCornerParts(runs, wireRoadCover(ctx.network)).map((p) =>
+      drape(ctx, p),
+    ),
   ];
 }
 

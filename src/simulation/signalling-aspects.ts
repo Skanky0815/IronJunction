@@ -34,6 +34,7 @@ function preparedSlotRoute(s: GameState, id: string) {
     const source = s.network.signals.find((sig) => sig.id === p.signalId);
     if (!source || groupMainForGround(s.network, source)?.id !== id)
       return false;
+    if (s.network.edges[p.edgeId].shuntOnly) return false;
     return !p.usedBy || userBeforeSignal(s, p, id);
   });
 }

@@ -16,10 +16,13 @@ export function StationSection() {
           über Weiche 3 an Gleis 5. Hs G sichert die Ausfahrt.
         </li>
         <li>
-          In Fo führt ab Hs I Weiche 13 zum Sägewerk. Zum Schotterwerk stellst
-          du 13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok vor der
-          Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am Sägewerk
-          führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum
+          In Fo sicherst du den Weg zum Betrieb direkt ab dem Gleissperrsignal
+          deines Bahnhofsgleises. Stehst du schon im Ausziehgleis, löse nach dem
+          Halt die bisherige Fahrstraße auf, stelle die Weichen und gib einen
+          neuen Rangierauftrag. Weiche 13 führt zum Sägewerk. Zum Schotterwerk
+          stellst du 13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok
+          vor der Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am
+          Sägewerk führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum
           Schnittholz an Halle und Schuppen. Am Schotterwerk trennt W11 das 190
           m lange Verladegleis vom südlichen Abstellgleis. Beladen wird nur
           unter der Schütte.

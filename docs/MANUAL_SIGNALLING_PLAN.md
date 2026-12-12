@@ -45,7 +45,7 @@ Erster vertikaler Fall ist [#312](https://github.com/Skanky0815/IronJunction/iss
 1. Für denselben gerichteten Weg die zulässigen Varianten einschließlich ihrer Endgrenzen erhalten. Den gemeinsamen Teil einmal verriegeln. Abweichende Weichenwege getrennt lassen. Bei einer Verlängerung über Ra oder eine Stellwerksgrenze die zusätzlichen Ressourcen separat prüfen und sichern.
 2. Gemeinsame Konflikte beim Sperren prüfen. Variantenbezogen den tatsächlich nutzbaren Abschnitt bestimmen. Ein Zielwagen darf nur die Annäherung bis zur erreichbaren Kupplung erlauben. Keine pauschale Ausnahme für das letzte Gleis. Bei Freigabe und Übernahme erneut prüfen, auch wenn sich die Belegung seit der Vorbereitung geändert hat.
 3. Schalter, Hebel, Signalbild, Wartegrund und Fahrbefehl aus derselben fachlichen Prüfung ableiten. Beim Übernehmen alle Ressourcen atomar erwerben. Eine Ablehnung erhält Vorbereitung und bisherigen sicheren Fahrweg. Bei Formatänderung `SAVE_VERSION` erhöhen und alte Stände regulär abweisen.
-4. Mit React Testing Library und `tests/ui/harness.tsx` den sichtbaren Einzelschalter F/SpO nach Gleis 2 bedienen. T3 an G 11190 heranfahren und kuppeln, F bleibt auf Halt. Freies Gleis, besetzter Zulauf und Westseite als Gegenproben. Kein direkter SpO-Sperrbefehl als Ersatz für den Schalter.
+4. Mit React Testing Library und `tests/ui/harness.tsx` den sichtbaren Einzelschalter SpO nach Gleis 2 bedienen. T3 an G 11190 heranfahren und kuppeln, N bleibt auf Halt. Freies Gleis, besetzter Zulauf und Westseite als Gegenproben. Kein direkter SpO-Sperrbefehl als Ersatz für den Schalter.
 
 ## 4. Fahrende und wartende Dienste denselben Weg auswerten lassen
 

@@ -91,6 +91,7 @@ export type Signal = {
   kind: 'semaphore' | 'ground' | 'distant';
   distantFor?: string;
   trainControlledBy?: string;
+  shuntOnly?: boolean;
   position: TrackPosition;
   interlockingId: string;
   enabled: boolean;

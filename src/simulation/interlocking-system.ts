@@ -138,5 +138,5 @@ export function signalControlsMovement(
 ) {
   if (signal.kind === 'distant') return false;
   if (mode === 'shunt') return signal.kind === 'ground';
-  return !trainMainForGround(network, signal);
+  return !signal.shuntOnly && !trainMainForGround(network, signal);
 }

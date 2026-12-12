@@ -31,7 +31,7 @@ function stoodBeforePlatform(
   return stood;
 }
 
-it('lässt den Personenzug ohne Halt einfahren, wenn N und F bei der Annäherung schon Fahrt zeigen', () => {
+it('lässt den Personenzug ohne Halt einfahren, wenn N bei der Annäherung schon Fahrt zeigt', () => {
   const s = createGame();
   yard(s, 'g0');
   let cleared = false;
@@ -43,10 +43,8 @@ it('lässt den Personenzug ohne Halt einfahren, wenn N und F bei der Annäherung
       const front = locate(s.network, c.path, c.head);
       if (cleared || front.edgeId !== 'east') return;
       cleared = true;
-      for (const signalId of ['N', 'F'])
-        applyCommand(s, { type: 'lockDetectedRoute', signalId });
-      for (const signalId of ['N', 'SpO', 'F'])
-        applyCommand(s, { type: 'signal', signalId, enabled: true });
+      applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
+      applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
     },
   );
   expect(cleared).toBe(true);
@@ -65,10 +63,8 @@ it('hält den Personenzug vor N, solange N Halt zeigt, und fährt nach Freigabe 
       if (waited || c.status !== 'Wartet vor Signal N') return;
       if (s.passenger!.phase !== 'atSignal') return;
       waited = true;
-      for (const signalId of ['N', 'F'])
-        applyCommand(s, { type: 'lockDetectedRoute', signalId });
-      for (const signalId of ['N', 'SpO', 'F'])
-        applyCommand(s, { type: 'signal', signalId, enabled: true });
+      applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
+      applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
     },
   );
   expect(waited).toBe(true);

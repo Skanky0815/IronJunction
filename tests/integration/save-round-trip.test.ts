@@ -7,14 +7,14 @@ import { validateSave } from '../../src/persistence/save';
 
 const reload = (s: GameState) => validateSave(JSON.parse(JSON.stringify(s)));
 
-function clearSpI(s: GameState) {
+function clearSp2o(s: GameState) {
   applyCommand(s, { type: 'switch', switchId: 'W13' });
   applyCommand(s, {
     type: 'lockDetectedRoute',
-    signalId: 'SpI',
+    signalId: 'Sp2o',
     expectedEdgeId: 'sawLead',
   });
-  applyCommand(s, { type: 'signal', signalId: 'SpI', enabled: true });
+  applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
 }
 
 describe('Spielstand-Rundreise', () => {
@@ -22,18 +22,18 @@ describe('Spielstand-Rundreise', () => {
     const s = createWorld();
     applyCommand(s, { type: 'speed', speed: 4 });
     applyCommand(s, { type: 'pause' });
-    clearSpI(s);
-    expect(signalAspect(s, 'SpI')).toBe('proceed');
+    clearSp2o(s);
+    expect(signalAspect(s, 'Sp2o')).toBe('proceed');
     const loaded = reload(s);
     expect(loaded).toEqual(s);
     expect(loaded.speed).toBe(4);
     expect(loaded.paused).toBe(true);
     expect(loaded.preparedRoutes.map((r) => [r.signalId, r.edgeId])).toEqual([
-      ['SpI', 'sawLead'],
+      ['Sp2o', 'sawLead'],
     ]);
     for (const signal of s.network.signals)
       expect(signalAspect(loaded, signal.id)).toBe(signalAspect(s, signal.id));
-    expect(signalAspect(loaded, 'SpI')).toBe('proceed');
+    expect(signalAspect(loaded, 'Sp2o')).toBe('proceed');
     for (const id of ['A', 'N', 'Vn', 'SpS'])
       expect(signalAspect(loaded, id)).toBe('halt');
   });

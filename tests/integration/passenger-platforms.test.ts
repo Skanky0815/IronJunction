@@ -25,9 +25,6 @@ function enter(s: GameState, switches: string[]) {
   for (const id of switches) applyCommand(s, { type: 'switch', switchId: id });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  for (const signalId of ['SpO', 'F'])
-    applyCommand(s, { type: 'signal', signalId, enabled: true });
 }
 
 const consist = (s: GameState) =>
@@ -107,27 +104,25 @@ it('warnt vor Gleis 3 einmal, behält P 802 beim Laden und akzeptiert die korrig
     state.events.filter((e) => e.radio?.line?.id === 'route-mismatch');
   const points = ['W09', 'W06'];
   for (const switchId of points) applyCommand(s, { type: 'switch', switchId });
-  for (const signalId of ['N', 'F'])
-    applyCommand(s, { type: 'lockDetectedRoute', signalId });
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   expect(warnings(s).map((e) => e.message)).toEqual([
     'Ähm, hier P 802. Ich soll in Falkenried Fahrgäste aufnehmen, aber Gleis 3 hat keinen Bahnsteig. Kannst du mir ein Bahnsteiggleis stellen?',
   ]);
   expect(warnings(s)[0].radio?.targets).toContainEqual({
     kind: 'signal',
-    id: 'F',
+    id: 'N',
   });
   const copy = validateSave(JSON.parse(JSON.stringify(s)));
   for (let i = 0; i < 200; i++) tick(copy);
   expect(warnings(copy)).toHaveLength(1);
   expect(penalties(copy)).toHaveLength(0);
   expect(consist(copy).speed).toBe(0);
-  const route = copy.preparedRoutes.find((r) => r.signalId === 'F')!;
+  const route = copy.preparedRoutes.find((r) => r.signalId === 'N')!;
   applyCommand(copy, { type: 'releasePreparedRoute', routeId: route.id });
   for (const switchId of points)
     applyCommand(copy, { type: 'switch', switchId });
-  applyCommand(copy, { type: 'lockDetectedRoute', signalId: 'F' });
-  for (const signalId of ['N', 'SpO', 'F'])
-    applyCommand(copy, { type: 'signal', signalId, enabled: true });
+  applyCommand(copy, { type: 'lockDetectedRoute', signalId: 'N' });
+  applyCommand(copy, { type: 'signal', signalId: 'N', enabled: true });
   runUntil(copy, (s) => s.passenger!.phase === 'boarding', 20000);
   expect(front(copy).edgeId).toBe('g1');
   expect(consist(copy).train?.number).toBe(802);
@@ -142,8 +137,7 @@ it('meldet eine bereits vorbereitete falsche Einfahrt beim Eintreffen auch vor F
   parkShunterInShed(s);
   for (const switchId of ['W09', 'W04'])
     applyCommand(s, { type: 'switch', switchId });
-  for (const signalId of ['N', 'F'])
-    applyCommand(s, { type: 'lockDetectedRoute', signalId });
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   const calls = () =>
     s.events.filter((e) => e.radio?.line?.id === 'route-mismatch');
   expect(calls()).toHaveLength(0);

@@ -103,12 +103,8 @@ function stopBeforeObstacle(
 }
 
 function allowsCoupling(s: GameState, c: Consist, signalId: string) {
-  if (
-    signalId === 'SpI' &&
-    c.path.some((leg) =>
-      s.network.lines.some((line) => line.edges.includes(leg.edgeId)),
-    )
-  )
+  const target = c.path.at(-1)!;
+  if (s.network.lines.some((line) => line.edges.includes(target.edgeId)))
     return false;
   return (
     c.movementMode === 'shunt' ||

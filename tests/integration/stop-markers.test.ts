@@ -74,13 +74,11 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
   expect(stopBoard(network, 'lead', 1, ['shuntLimit'])!.position.distance).toBe(
     RA_WEST,
   );
-  const east = stopBoard(network, 'de', 1, ['shuntLimit'])!;
-  const spi = network.signals.find((x) => x.id === 'SpI')!;
+  const east = stopBoard(network, 'east', 1, ['shuntLimit'])!;
   expect(east.id).toBe('Ra-O');
-  expect(east.position.distance).toBeGreaterThan(spi.position.distance);
+  expect(east.position.distance).toBe(100);
   expect(east.position.distance).toBeLessThan(
-    network.edges.de.geometry.length -
-      network.turnouts.find((t) => t.switchId === 'W13')!.clearance.de,
+    network.signals.find((x) => x.id === 'N')!.position.distance,
   );
 });
 
@@ -92,13 +90,15 @@ it.each([
   (box, main, ground) => {
     const s = createWorld();
     const options = routeCatalog(s.network, box).filter(
-      (r) => r.signalId === main || r.signalId === ground,
+      (r) =>
+        r.signalId === main ||
+        (r.signalId === ground && !s.network.edges[r.edgeId].shuntOnly),
     );
     expect(options).toHaveLength(1);
     expect(options[0].partnerSignalId).toBe(ground);
     const train = detectRoute(s, main)!;
     const shunt = detectRoute(s, ground)!;
-    expect(shunt.path).toEqual(train.path);
+    expect(shunt.path).toEqual(train.path.slice(0, shunt.path.length));
     expect(
       shunt.reservation.switches.map((sw) => [sw.switchId, sw.branch]),
     ).toEqual(train.reservation.switches.map((sw) => [sw.switchId, sw.branch]));

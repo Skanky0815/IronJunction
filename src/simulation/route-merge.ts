@@ -11,20 +11,30 @@ function endsWith(path: Leg[], tail: Leg[]) {
   return offset >= 0 && tail.every((leg, i) => sameLeg(leg, path[offset + i]));
 }
 
-function mergeJoint(options: RouteOption[], o: RouteOption, mainId: string) {
-  const main = options.find(
-    (m) =>
-      m.signalId === mainId &&
-      m.path.length === o.path.length &&
-      endsWith(m.path, o.path),
+function sharedLegs(main: RouteOption, ground: RouteOption) {
+  if (!ground.shuntOnly) return main.path;
+  const end = main.path.findIndex((leg) => sameLeg(leg, ground.path.at(-1)!));
+  return end < 0 ? main.path : main.path.slice(0, end + 1);
+}
+
+function sharedPath(main: RouteOption, ground: RouteOption) {
+  const path = sharedLegs(main, ground);
+  return (
+    path.length === ground.path.length &&
+    endsWith(path, ground.path) &&
+    main.points.length === ground.points.length
   );
+}
+
+function mergeJoint(options: RouteOption[], o: RouteOption, mainId: string) {
+  const main = options.find((m) => m.signalId === mainId && sharedPath(m, o));
   if (main) main.partnerSignalId = o.signalId;
   return !!main;
 }
 
 function mergeGroup(options: RouteOption[], o: RouteOption, mainId: string) {
   const covered = options.filter(
-    (m) => m.signalId === mainId && endsWith(o.path, m.path),
+    (m) => m.signalId === mainId && endsWith(o.path, sharedLegs(m, o)),
   );
   if (covered.length) o.partnerSignalId = mainId;
   return covered;

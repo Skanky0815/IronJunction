@@ -166,7 +166,7 @@ function crossingConflict(
 }
 
 function outboundBlockConflict(s: GameState, r: RouteReservation) {
-  if (r.consistId !== 'V-SpI') return null;
+  if (r.mode !== 'train' || !r.consistId.startsWith('V-')) return null;
   const sections = r.sections.filter((part) =>
     s.network.lines.some((line) => line.edges.includes(part.edgeId)),
   );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { routeCatalog } from '../../src/simulation/detected-routes';
-import { pairRoutes } from '../../src/ui/route/route-pairs';
+import { pairRoutes, routeColumns } from '../../src/ui/route/route-pairs';
 
 describe('opposing route knebels', () => {
   it('keeps main and shunting routes distinct on the same station track', () => {
@@ -14,6 +14,22 @@ describe('opposing route knebels', () => {
       );
     expect(trackTwo('A')?.backward?.signalId).toBe('Q2');
     expect(trackTwo('SpW')?.backward?.signalId).toBe('Sp2w');
+  });
+
+  it('groups the main and industry routes of each station track in Fo', () => {
+    const { network } = createWorld();
+    const pairs = pairRoutes(network, routeCatalog(network, 'Fo'));
+    const columns = routeColumns(pairs);
+    expect(columns.flat()).toHaveLength(pairs.length);
+    for (const [i, column] of columns.slice(0, 5).entries()) {
+      expect(column.map((pair) => pair.forward.path[0].edgeId)).toEqual(
+        Array(3).fill('g' + i),
+      );
+      expect(column.slice(1).map((pair) => pair.forward.edgeId)).toEqual([
+        'sawLead',
+        'mineLead',
+      ]);
+    }
   });
 
   it('preserves every route exactly once, including alternatives and unpaired routes', () => {

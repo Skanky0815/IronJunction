@@ -110,7 +110,7 @@ it('führt je Fahrweg einen Schalter und lässt reine Rangierziele getrennt', ()
   );
   expect(label('Fw').some((l) => /^(V|Q)>|^A\//.test(l))).toBe(false);
   expect(label('Fo')).toEqual(
-    expect.arrayContaining(['F/SpO>g1', 'P2/Sp2o>SpI', 'Sp3o/P>SpI']),
+    expect.arrayContaining(['N>g1', 'SpO>g1', 'P2/Sp2o>Bk2', 'Sp3o/P>east']),
   );
 });
 

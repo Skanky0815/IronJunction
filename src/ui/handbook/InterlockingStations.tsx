@@ -11,7 +11,7 @@ const BOXES: [string, string, string, string][] = [
     'Fo',
     'Falkenried Ost',
     '3–6, 9, 13, 18',
-    'F/Hs O, P, P1/Hs 1, P2, Hs 2–5, Hs G, N (mit Vn), Hs I, Hs S, Hs M',
+    'N (mit Vn), Hs O, P, P1/Hs 1, P2/Hs 2, Hs 3–5, Hs G, Hs S, Hs M',
   ],
 ];
 
@@ -56,10 +56,10 @@ export function StationsSection() {
       <p>
         Doppeldrahtleitungen verbinden die Stellwerke mit Weichen und Signalen.
         Mehrere Leitungen teilen sich Führungen und Kanäle. Lange Leitungen
-        haben seitliche Außenspannwerke; an Gleisquerungen laufen die Drähte in
-        Schutzkanälen unter den Gleisen. Bei eingeschalteter Hebelhervorhebung
-        kannst du den Leitungsweg zum zugehörigen Gerät verfolgen. Die Anlage
-        wird über die Hebel bedient und braucht keine eigene Wartung.
+        haben seitliche Außenspannwerke. Unter Gleisen und Straßen laufen die
+        Drähte in Schutzkanälen. Bei eingeschalteter Hebelhervorhebung kannst du
+        den Leitungsweg zum zugehörigen Gerät verfolgen. Die Anlage wird über
+        die Hebel bedient und braucht keine eigene Wartung.
       </p>
     </Section>
   );
@@ -83,11 +83,10 @@ export function ExampleSection() {
       </ol>
       <p>
         Für eine Rangierfahrt genügt nach dem Sperren das Gleissperrsignal; das
-        Hauptsignal bleibt auf Halt. Von Osten sind zwei Stellwerke beteiligt:
-        In Fo gibst du mit N die Fahrt bis vor F frei. Für die Weiterfahrt
-        stellst du die Weichen und ziehst erst Hs O, dann F. Richtung Lindenau
-        sicherst du die Ausfahrt bis Hs I und anschließend den Weg von Hs I bis
-        Bk2.
+        Hauptsignal bleibt auf Halt. Für die Einfahrt aus Lindenau stellst du in
+        Fo den gesamten Weg bis zum Zielgleis und ziehst N. Für die Rückfahrt
+        aus dem Ausziehgleis ziehst du Hs O. In Richtung Lindenau sicherst du
+        die Zugausfahrt bis Bk2.
       </p>
     </Section>
   );

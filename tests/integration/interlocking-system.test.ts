@@ -50,36 +50,26 @@ it('konfiguriert Fw und Fo vollständig mit beliebig vielen zugeordneten Stellte
       .sort(),
   ).toEqual(signalIds.sort());
 });
-it('verknüpft F/SpO ausdrücklich statt über räumliche Nähe und führt SpW und A unabhängig', () => {
+it('führt Hs O als eigenes Rangiersignal und N bis zum Bahnhofsgleis', () => {
   const s = createWorld();
-  expect(stationForSignal(s.network, 'SpW')?.mainSignalId).toBeUndefined();
+  expect(
+    s.network.signals.filter((sig) => ['F', 'SpI'].includes(sig.id)),
+  ).toHaveLength(0);
+  expect(stationForSignal(s.network, 'SpO')?.mainSignalId).toBeUndefined();
+  expect(stationGroundSignals(s.network, 'N')).toEqual([]);
   expect(stationGroundSignals(s.network, 'A')).toEqual([]);
-  expect(stationGroundSignals(s.network, 'F').map((sig) => sig.id)).toEqual([
-    'SpO',
-  ]);
-  expect(stationGroundSignals(s.network, 'P')).toEqual([]);
-  s.network.signals.find((sig) => sig.id === 'SpO')!.position.distance -= 10;
-  expect(stationGroundSignals(s.network, 'F').map((sig) => sig.id)).toEqual([
-    'SpO',
-  ]);
-});
-it('bereitet auch das östliche kombinierte Signal F/SpO auf dieselbe Weise für Rangierfreigaben vor', () => {
-  const s = createWorld();
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  expect(s.preparedRoutes[0].edgeId).toBe('g1');
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpO' });
   expect(signalHasRoute(s, 'SpO')).toBe(true);
-  expect(signalAspect(s, 'SpO')).toBe('halt');
+  expect(signalHasRoute(s, 'N')).toBe(false);
   applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
   expect(signalAspect(s, 'SpO')).toBe('proceed');
-  expect(signalAspect(s, 'F')).toBe('halt');
-  tick(s);
+  expect(signalAspect(s, 'N')).toBe('halt');
   expect(validateSave(s)).toEqual(s);
 });
-
-it('staffelt in Fo die Einfahrt mit einflügeligem N und innerer Einfahrt F; Vn folgt automatisch ohne Fahrstraße', () => {
+it('ordnet N und die Anschlüsse Fo zu, Vn folgt automatisch ohne Fahrstraße', () => {
   const s = createWorld();
   const fo = interlockingConfiguration(s.network, 'Fo')!;
-  expect(fo.box.point).toEqual({ x: 1176, y: 362 });
+  expect(fo.box.point).toEqual({ x: 1134, y: 362 });
   expect(fo.switches.map((sw) => sw.id)).toEqual([
     'W03',
     'W04',
@@ -108,36 +98,31 @@ it('staffelt in Fo die Einfahrt mit einflügeligem N und innerer Einfahrt F; Vn 
   expect(validateSave(s)).toEqual(s);
 });
 
-it('sichert N bis F unabhängig von W09 und lässt N nie Hp2 anzeigen', () => {
+it('sichert die Einfahrt von N über beide Anschlussweichen und zeigt Hp2 beim Abzweig', () => {
   const s = createWorld();
-  const n = detectRoute(s, 'N')!;
-  expect(n.edgeId).toBe('de');
-  expect(n.distance).toBe(65);
-  expect(n.reservation.switches.map((sw) => sw.switchId).sort()).toEqual([
-    'W13',
-    'W18',
-  ]);
-  expect(n.reservation.signals.map((sig) => sig.signalId)).toEqual(['N']);
+  expect(s.network.signals.find((sig) => sig.id === 'N')?.arms).toBe(2);
   expect(
     routeCatalog(s.network, 'Fo')
-      .filter((route) => route.signalId === 'N')
-      .map((route) => route.endSignalId),
-  ).toEqual(['F']);
+      .filter((r) => r.signalId === 'N')
+      .map((r) => r.edgeId)
+      .sort(),
+  ).toEqual(['g0', 'g1', 'g2', 'g3', 'g4']);
+  applyCommand(s, { type: 'switch', switchId: 'W05' });
+  const entry = detectRoute(s, 'N')!;
+  expect(entry.edgeId).toBe('g0');
+  expect(entry.reservation.switches.map((sw) => sw.switchId)).toEqual(
+    expect.arrayContaining(['W18', 'W13', 'W09', 'W05']),
+  );
+  expect(entry.reservation.signals.map((sig) => sig.signalId)).toEqual(['N']);
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  applyCommand(s, { type: 'switch', switchId: 'W09' });
-  applyCommand(s, { type: 'switch', switchId: 'W04' });
-  expect(signalAspect(s, 'N')).toBe('proceed');
-  expect(signalAspect(s, 'F')).toBe('halt');
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  expect(s.preparedRoutes).toHaveLength(2);
-  applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
-  applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-  expect(signalAspect(s, 'F')).toBe('diverging');
-  expect(signalAspect(s, 'N')).toBe('proceed');
+  expect(signalAspect(s, 'N')).toBe('diverging');
+  expect(signalAspect(s, 'SpO')).toBe('halt');
+  applyCommand(s, { type: 'switch', switchId: 'W13' });
+  expect(s.network.switches.find((sw) => sw.id === 'W13')?.active).toBe('ef');
   expect(validateSave(s)).toEqual(s);
 });
-it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach Freigabe durch Fo weiter', () => {
+it('führt die manuelle G8.1 mit N direkt in Gleis 5', () => {
   const s = createWorld();
   applyCommand(s, { type: 'requestFreight' });
   const c = s.consists.find((c) => c.id === 'uebergabe')!;
@@ -149,24 +134,12 @@ it('hält die manuelle G8.1 nach Freigabe von N weiterhin vor F und fährt nach 
     expect(done(), c.status).toBe(true);
   };
   until(() => s.freight?.phase === 'atSignal' && c.target === null);
+  for (const switchId of ['W09', 'W04'])
+    applyCommand(s, { type: 'switch', switchId });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
-  until(
-    () =>
-      locate(s.network, c.path, c.head).edgeId === 'de' && c.target === null,
-  );
-  expect(locate(s.network, c.path, c.head)).toMatchObject({
-    edgeId: 'de',
-    distance: 65,
-  });
-  expect(validateSave(s)).toEqual(s);
-  applyCommand(s, { type: 'switch', switchId: 'W09' });
-  applyCommand(s, { type: 'switch', switchId: 'W04' });
-  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'F' });
-  applyCommand(s, { type: 'signal', signalId: 'SpO', enabled: true });
-  applyCommand(s, { type: 'signal', signalId: 'F', enabled: true });
-  expect(s.network.signals.find((sig) => sig.id === 'SpO')!.enabled).toBe(true);
   until(() => s.freight?.phase === 'clearingWest');
+  expect(locate(s.network, c.path, c.head).edgeId).toBe('g4');
   expect(validateSave(s)).toEqual(s);
 });
 
@@ -202,7 +175,10 @@ it('sperrt in keiner Fahrstraße Weichen eines anderen Stellwerks', () => {
           ['P', 'P2'].includes(id ?? ''),
         ),
       )
-      .map((r) => `${r.signalId}/${r.partnerSignalId}>${r.endSignalId}`)
+      .map(
+        (r) =>
+          `${r.signalId}/${r.partnerSignalId}>${r.endSignalId ?? r.edgeId}`,
+      )
       .sort(),
-  ).toEqual(['P2/Sp2o>SpI', 'Sp3o/P>SpI', 'Sp4o/P>SpI', 'Sp5o/P>SpI']);
+  ).toEqual(['P2/Sp2o>Bk2', 'Sp3o/P>east', 'Sp4o/P>east', 'Sp5o/P>east']);
 });
