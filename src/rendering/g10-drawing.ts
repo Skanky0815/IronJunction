@@ -1,3 +1,4 @@
+import type { CoveredLoad } from './covered-cargo';
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
@@ -16,7 +17,12 @@ import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { paintG10Side } from './g10-side-view';
 import type { PlacedPart } from './modular/assembly';
-import { placedG10Parts, g10IsChassis, g10HasCab } from './g10-model';
+import {
+  placedG10Parts,
+  g10IsOpen,
+  g10IsChassis,
+  g10HasCab,
+} from './g10-model';
 import type { G10Variant } from './g10-model';
 import { paintAssemblyParts } from './modular/drawing';
 
@@ -27,9 +33,10 @@ export function createG10(
   sideView = false,
   depth = WAGON_ART_DEPTH,
   mark: Railway = 'preussen',
+  load?: CoveredLoad,
 ) {
   const object = new Container(),
-    parts = placedG10Parts(variant, angle, depth);
+    parts = placedG10Parts(variant, angle, depth, load);
   const palette = g10Palette(materials),
     cab = g10HasCab(variant);
   const view = { angle, sideView, depth, mark };
@@ -121,7 +128,7 @@ function paintRoofs(
 
 function restMotion(variant: G10Variant) {
   return {
-    door: variant === 'open' || variant === 'plainOpen' ? 1 : 0,
+    door: g10IsOpen(variant) ? 1 : 0,
     wheelAngle: 0,
   };
 }

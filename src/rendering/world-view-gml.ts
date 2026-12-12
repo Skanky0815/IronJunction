@@ -1,3 +1,4 @@
+import { coveredLoad } from './covered-cargo';
 import { Graphics, type Container } from 'pixi.js';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -49,7 +50,7 @@ function place(
   s: GameState,
 ) {
   const { entries, materials, wheels } = context;
-  const key = `gml:${v.administration}:${v.brakeCab}:${v.load > 0}`;
+  const key = `gml:${v.administration}:${v.brakeCab}:${coveredLoad(v)}`;
   const object = pool.take(v.id, key, () => {
     const e = build(v, materials);
     entries.set(v.id, e);
@@ -86,7 +87,7 @@ function tick(context: Context, s: GameState, doors: Map<string, CargoDoors>) {
 function build(v: Vehicle, materials: MaterialPalette): Entry {
   const object = createGml(
     v.brakeCab,
-    v.load > 0,
+    coveredLoad(v),
     materials,
     0,
     false,

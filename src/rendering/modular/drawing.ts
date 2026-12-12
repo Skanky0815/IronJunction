@@ -76,15 +76,17 @@ export function textureTint(material?: MaterialKind) {
   return 0xffffff;
 }
 
-function paintMaterialFinish(
+function paintWagonFinish(
   g: Graphics,
   face: Face,
   flat: number[],
   materials: MaterialPalette,
 ) {
-  paintTownFinish(g, face, flat, materials);
-  paintCoachFinish(g, face, flat, materials);
-  paintLocomotiveFinish(g, face, flat, materials);
+  if (face.material === 'cargoWood' && materials.cargoWood)
+    g.poly(flat).fill({
+      color: litColor(face.color, paintedLight(face)),
+      alpha: 0.67,
+    });
   if (face.material === 'wagonInteriorWood' && materials.wagonInteriorWood)
     g.poly(flat).fill({
       color: litColor(0xa4a8a4, paintedLight(face)),
@@ -92,6 +94,18 @@ function paintMaterialFinish(
     });
   if (face.material === 'wagonRoof' && materials.wagonRoof)
     g.poly(flat).fill({ color: 0x9ba5a2, alpha: 0.68 });
+}
+
+function paintMaterialFinish(
+  g: Graphics,
+  face: Face,
+  flat: number[],
+  materials: MaterialPalette,
+) {
+  paintWagonFinish(g, face, flat, materials);
+  paintTownFinish(g, face, flat, materials);
+  paintCoachFinish(g, face, flat, materials);
+  paintLocomotiveFinish(g, face, flat, materials);
   if (face.material === 'quarryBallast' && materials.quarryBallast)
     g.poly(flat).fill({ color: 0x969899, alpha: 0.28 });
   if (face.material === 'stationOchreBrick' && materials.stationOchreBrick)

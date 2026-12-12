@@ -1,3 +1,4 @@
+import { goodsCatalogue } from './asset-lab-goods';
 import { townCatalogue, townDefinition } from './asset-lab-town';
 import { gmlCatalogue } from './asset-lab-gml';
 import { iic13Catalogue } from './asset-lab-iic13';
@@ -90,6 +91,7 @@ export type Definition = {
       | 'signalBox'
       | 'engineShed'
       | 'waterTower'
+      | 'goods'
       | 'sawmill'
       | 'quarry'
       | 'flowers';
@@ -99,6 +101,7 @@ export type Definition = {
 };
 const base = createWorld().vehicles;
 export const LAB_CATALOGUE: Record<string, Definition> = {
+  ...goodsCatalogue(),
   ...townCatalogue(),
   ...crossingCatalogue(),
   ...expressCatalogue(),

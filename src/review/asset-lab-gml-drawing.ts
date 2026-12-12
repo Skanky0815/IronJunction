@@ -12,7 +12,7 @@ export function gmlView(a: LabAsset) {
     cab: v === 'cab',
     mode,
     side: ['side', 'opposite', 'front', 'rear'].includes(mode),
-    loaded: mode === 'loaded',
+    loaded: mode === 'boards' ? ('boards' as const) : mode === 'loaded',
   };
 }
 export function drawLabGml(view: LabView, a: LabAsset, state: LabState) {

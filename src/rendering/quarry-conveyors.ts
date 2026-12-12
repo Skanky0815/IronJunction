@@ -1,3 +1,4 @@
+import { GRAVEL } from './bulk-surface';
 import { OVERHEAD_BIN_X } from './quarry-overhead-model';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -77,8 +78,8 @@ function rawHopperDetails() {
         point(1.4, 1.1, 1.9),
         point(-1.4, 1.1, 1.9),
       ],
-      0x818b95,
-      'quarryBallast',
+      GRAVEL.color,
+      GRAVEL.material,
     ),
   ];
 }

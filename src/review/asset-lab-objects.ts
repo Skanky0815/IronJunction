@@ -1,3 +1,4 @@
+import { drawGoods } from './asset-lab-goods';
 import { createTownHouse } from '../rendering/town-house-drawing';
 import { point } from '../rendering/modular/assembly';
 import { drawLabSiteObject as drawSiteObject } from './asset-lab-crossing';
@@ -58,6 +59,7 @@ const MODULAR_TYPES: ObjectSpec['type'][] = [
   'workerHouse',
   'blockPost',
   'signalBox',
+  'goods',
   'sawmill',
   'quarry',
   'engineShed',
@@ -115,6 +117,8 @@ function drawModularBuilding(
   angle: number,
   view: LabView,
 ) {
+  if (spec.type === 'goods')
+    return car.addChild(drawGoods(view, spec.variant, angle));
   if (spec.type === 'townHouse')
     return drawTownHouse(car, spec.variant, angle, view);
   if (spec.type === 'workerHouse')

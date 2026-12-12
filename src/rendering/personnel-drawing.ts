@@ -1,3 +1,4 @@
+import type { MaterialPalette } from './coal-materials';
 import { Container, Graphics, Mesh } from 'pixi.js';
 import { paintAssemblyParts } from './modular/drawing';
 import { gpuModelOf } from './gpu/gpu-routing';
@@ -7,6 +8,7 @@ export function personnelDrawing(
   parts: PlacedPart[],
   angle: number,
   vehicleId: string,
+  materials: MaterialPalette = {},
 ) {
   const object = new Container({ label: vehicleId }),
     drawing = new Graphics();
@@ -18,7 +20,7 @@ export function personnelDrawing(
       angle: p.angle + angle,
     })),
     true,
-    {},
+    materials,
     true,
     false,
   );

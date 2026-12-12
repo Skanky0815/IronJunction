@@ -1,3 +1,4 @@
+import { GRAVEL, rockMesh } from './bulk-surface';
 import { quarryPlantChimneys } from './quarry-plant-chimneys';
 import { quarryBandPorts } from './quarry-band-ports';
 import { buildingDoor } from './building-openings';
@@ -6,7 +7,7 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { quarryCrusherParts, quarryWorkshopParts } from './quarry-buildings';
 import { quarryConveyorParts } from './quarry-conveyors';
-import { box, tube, surface } from './platform-primitives';
+import { box, tube } from './platform-primitives';
 import { STOCK_STEPS } from './stock-levels';
 const part = (id: string, shapes: Part['shapes'], origin = point()): Part => ({
   id: `quarry:plant:${id}`,
@@ -35,7 +36,12 @@ export function quarryPlantParts(): Part[] {
     ]),
   ];
 }
-const HEAPS = [point(-1, -9), point(6, -9.6), point(-27, -11.5), point(5, -15)];
+const HEAPS = [
+  point(-1, -8.7),
+  point(6, -9.6),
+  point(-27, -11.5),
+  point(5, -15.5),
+];
 const HEAP_SCALES = [
   [],
   [0.7],
@@ -75,26 +81,21 @@ function ladder() {
   ];
 }
 function stockpile(scale = 1) {
-  const ring = (i: number, z = 0, radius = 1) =>
-    point(
-      Math.cos((i * Math.PI) / 6) * 2.8 * scale * radius,
-      Math.sin((i * Math.PI) / 6) * 2 * scale * radius,
-      z * scale,
+  return rockMesh(GRAVEL, 4.8 * scale, 3.6 * scale, (u, v) => {
+    const a = 2 * u - 1,
+      b = 2 * v - 1;
+    const x = a * Math.sqrt(1 - (b * b) / 2),
+      y = b * Math.sqrt(1 - (a * a) / 2);
+    const r = Math.hypot(x, y);
+    const height = 1.26 * (1 - r) * (1 + 0.15 * x - 0.1 * y);
+    const edge =
+      1 + 0.045 * Math.sin(7 * x + 3 * y) + 0.03 * Math.cos(8 * y - 2 * x);
+    return point(
+      2.4 * x * scale * edge,
+      1.8 * y * scale * edge,
+      Math.max(0, height) * scale,
     );
-  return [
-    ...Array.from({ length: 12 }, (_, i) =>
-      surface(
-        [ring(i), ring(i + 1), ring(i + 1, 1.1, 0.35), ring(i, 1.1, 0.35)],
-        0x818b95,
-        'quarryBallast',
-      ),
-    ),
-    surface(
-      Array.from({ length: 12 }, (_, i) => ring(i, 1.1, 0.35)),
-      0x818b95,
-      'quarryBallast',
-    ),
-  ];
+  }).shapes;
 }
 
 function entrances(): Part[] {

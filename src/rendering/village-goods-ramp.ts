@@ -1,3 +1,5 @@
+import { parcel } from './cargo-parcel';
+import { freightCrate } from './luggage-crate';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -116,41 +118,45 @@ const hash = (i: number) => {
   return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
 };
 
+const crateHeight = (i: number) => 0.6 + hash(i + 3) * 0.4;
 function crate(r: RampSpan, x: number, y: number, z: number, i: number) {
-  const size = 0.8 + hash(i) * 0.5,
-    h = 0.6 + hash(i + 3) * 0.4,
-    x0 = r.x0 + x - size / 2,
-    y0 = y - size / 2;
-  return [
-    box(x0, y0, z, size, size, h, 0x8a6a44, 'platformWood'),
-    ...[0.12, h - 0.2].map((dz) =>
-      box(
-        x0 - 0.02,
-        y0 - 0.02,
-        z + dz,
-        size + 0.04,
-        size + 0.04,
-        0.08,
-        0x6b5038,
-        'platformWood',
-      ),
-    ),
-  ];
+  const size = 0.8 + hash(i) * 0.5;
+  return freightCrate(r.x0 + x - size / 2, y - size / 2, z, {
+    width: size,
+    depth: size,
+    height: crateHeight(i),
+  });
 }
 
+function sackRing(cx: number, y: number, z: number, scale: number) {
+  return Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4;
+    return point(
+      cx + Math.cos(a) * 0.55 * scale,
+      y + Math.sin(a) * 0.36 * scale,
+      z,
+    );
+  });
+}
 function sacks(r: RampSpan, x: number, y: number): Shape[] {
-  return [0, 0.42].map((dz, k) =>
-    box(
-      r.x0 + x - 0.55 + k * 0.1,
-      y - 0.35,
-      r.height + dz,
-      1.1,
-      0.7,
-      0.42,
-      0xb9a782,
-      'platformWood',
-    ),
-  );
+  return [0, 1].flatMap((k) => {
+    const cx = r.x0 + x + k * 0.08,
+      z = r.height + k * 0.34;
+    const ring = (scale: number, h: number) => sackRing(cx, y, z + h, scale);
+    const belly = ring(1, 0.16),
+      top = ring(0.75, 0.34),
+      bottom = ring(0.78, 0);
+    return [
+      surface(top, 0xc0ad87),
+      ...belly.flatMap((p, i) => {
+        const j = (i + 1) % 8;
+        return [
+          surface([bottom[i], bottom[j], belly[j], p], 0xa48e6b),
+          surface([p, belly[j], top[j], top[i]], 0xbba581),
+        ];
+      }),
+    ];
+  });
 }
 
 function barrel(r: RampSpan, x: number, y: number): Shape[] {
@@ -162,11 +168,24 @@ function barrel(r: RampSpan, x: number, y: number): Shape[] {
       0x6b5038,
       'platformWood',
     ),
+    ...[0.15, 0.7].map((dz) =>
+      tube(
+        point(r.x0 + x, y, r.height + dz),
+        point(r.x0 + x, y, r.height + dz + 0.05),
+        0.308,
+        0x535147,
+        'platformIron',
+      ),
+    ),
   ];
 }
 
 function cell(r: RampSpan, x: number, y: number, i: number): Shape[] {
   const kind = hash(i + 11);
+  if (kind < 0.12)
+    return [0, 0.42].flatMap((h) =>
+      parcel(r.x0 + x - 0.325, y - 0.26, r.height + h),
+    );
   if (kind < 0.2) return barrel(r, x, y);
   if (kind < 0.4) return sacks(r, x, y);
   return crate(r, x, y, r.height, i);
@@ -183,7 +202,7 @@ export function rampStockItems(r: RampSpan): Shape[][] {
   const ground = cells().map(({ x, y, i }) => cell(r, x, y, i)),
     stacked = cells()
       .filter(({ i }) => hash(i + 11) >= 0.4 && hash(i + 23) < 0.45)
-      .map(({ x, y, i }) => crate(r, x, y, r.height + 0.6, i + 101));
+      .map(({ x, y, i }) => crate(r, x, y, r.height + crateHeight(i), i + 101));
   return [...ground, ...stacked];
 }
 
@@ -195,7 +214,7 @@ export function freeRampShapes(r: RampSpan): Shape[] {
       0,
       r.length,
       r.front - r.back,
-      r.height - 0.02,
+      r.height,
       SAND,
       'trackSand',
     ),

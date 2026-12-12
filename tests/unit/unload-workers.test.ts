@@ -37,7 +37,7 @@ describe('Arbeiter an entladenden Wagen', () => {
     expect(spots(reuse.build)[0].spot.role).toBe('brakeman');
     expect(spots(coal.build)[0].spot.goods).toBe('coal');
     const onRamp = spots(ramp.build)[0].spot;
-    expect(onRamp.goods).toBe('crates');
+    expect(onRamp.goods).toBe('parcels');
     expect(onRamp.z).toBe(GOODS_SHED.floor);
     expect(spots(ramp.build, false)[0].spot.z).toBeLessThan(GOODS_SHED.floor);
   });

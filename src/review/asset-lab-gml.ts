@@ -21,6 +21,7 @@ const VIEWS = {
   opposite: 'Gegenseite',
   front: 'Bremserende',
   rear: 'Andere Stirnseite',
+  boards: 'Schiebetür offen · Schnittholz',
   loaded: 'Schiebetür offen · Kisten',
 };
 export function gmlCatalogue(): Record<string, Definition> {
@@ -49,12 +50,13 @@ function labVehicle(cab: boolean) {
     },
   );
 }
+const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
   if (iic13Setup()) return iic13Defaults();
   if (pfwSetup()) return pfwDefaults();
   return [false, true]
     .flatMap((cab, column) =>
-      Object.keys(VIEWS).map((view, row) => ({
+      defaultViews.map((view, row) => ({
         id: String.fromCharCode(65 + column) + String(row + 1).padStart(2, '0'),
         kind: 'gml:' + (cab ? 'cab:' : 'plain:') + view,
         x: (column ? 1 : -1) * 9,

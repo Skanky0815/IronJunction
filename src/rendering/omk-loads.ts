@@ -13,7 +13,7 @@ export const OMK_LOAD_BED: LoadBed = {
 };
 
 export function omkCargo(load: CargoLoad, fill = 1) {
-  if (load === 'empty') return [];
+  if (load === 'empty' || fill <= 0) return [];
   if (load === 'timber') return stackedLogs(OMK_LOAD_BED, fill, omkPart);
   return bulkCargo(OMK_LOAD_BED, load, fill, omkPart);
 }

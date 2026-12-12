@@ -1,10 +1,15 @@
+import { storeLevel } from './stock-levels';
 import { Container, Graphics } from 'pixi.js';
 import type { DisplayPool } from './display-pool';
 import type { PlacedPart } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
 import type { WorldContext } from './world-view-types';
 import type { FrameDraw } from './world-view-overlays';
-import { sawmillLevels, sawmillStockParts } from './sawmill-stock';
+import {
+  sawmillSupplies,
+  sawmillLevels,
+  sawmillStockParts,
+} from './sawmill-stock';
 import {
   goodsShedLevel,
   goodsShedStockParts,
@@ -32,6 +37,7 @@ function createStock(id: string, parts: PlacedPart[], artwork: Artwork) {
 function stocks(frame: FrameDraw): Stock[] {
   const { s } = frame,
     saw = sawmillLevels(s),
+    supplies = storeLevel(s, 'saw', 'Stückgut'),
     quarry = quarryLevel(s),
     shed = goodsShedLevel(s);
   return [
@@ -41,6 +47,7 @@ function stocks(frame: FrameDraw): Stock[] {
       key: `${saw.logs}/${saw.boards}`,
       parts: () => sawmillStockParts(s.network, saw),
     },
+    supplyStock(supplies),
     {
       id: 'quarry',
       building: 'quarryBuilding',
@@ -69,4 +76,13 @@ export function drawIndustryStock(
     frame.element.dataset[`${stock.id}Stock`] = stock.key;
   }
   pool.sweep();
+}
+
+function supplyStock(level: number): Stock {
+  return {
+    id: 'sawmillSupplies',
+    building: 'sawmillBuilding',
+    key: String(level),
+    parts: () => sawmillSupplies(level),
+  };
 }

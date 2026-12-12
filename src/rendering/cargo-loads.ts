@@ -1,3 +1,4 @@
+import { variation, COAL, GRAVEL } from './bulk-surface';
 import { logJitter, logRadius, roundLog } from './round-log';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -21,20 +22,15 @@ const lumps = (color: number, pieces: number[]): BulkStyle => ({
   lift: 0.045,
   jitter: [0.06, 0.06],
 });
-const grains = (color: number, pieces: number[]): BulkStyle => ({
-  ...lumps(color, pieces),
-  grid: [52, 18],
-  size: [0.045, 0.04],
-  lift: 0,
-});
-const BULK_STYLES: Record<BulkLoad, BulkStyle> = {
-  coal: lumps(0x363a36, [0x303531, 0x40443e, 0x51534b]),
+const BULK_STYLES: Record<BulkLoad, BulkStyle | typeof COAL | typeof GRAVEL> = {
+  coal: COAL,
+  gravel: GRAVEL,
   coke: lumps(0x55534d, [0x4b4944, 0x6a675f, 0x7b776c]),
   ore: {
     ...lumps(0x4e3d38, [0x5b4038, 0x6e5247, 0x433733]),
     size: [0.08, 0.07],
   },
-  sand: { ...grains(0xbfa878, []), grid: [0, 0] },
+  sand: { ...lumps(0xbfa878, []), grid: [0, 0] },
   beets: {
     ...lumps(0x8e845d, [0x9b9066, 0x817650, 0xa59a70]),
     grid: [30, 12],
@@ -42,25 +38,19 @@ const BULK_STYLES: Record<BulkLoad, BulkStyle> = {
     lift: 0.14,
     jitter: [0.16, 0.1],
   },
-  gravel: grains(0x8b8c85, [0x92948c, 0x747b76, 0xa1a198]),
   limestone: {
     ...lumps(0xb9b6a8, [0xc6c3b5, 0xa9a698, 0xd4d1c2]),
     size: [0.1, 0.09],
   },
 };
-const variation = (i: number) => {
-  let n = Math.imul(i + 1, 0x45d9f3b);
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-};
-
 export function bulkCargo(
   bed: LoadBed,
   load: BulkLoad,
   fill: number,
   part: PartOf,
 ) {
-  const color = BULK_STYLES[load].color;
+  const style = BULK_STYLES[load],
+    { color } = style;
   const base = box(
     -bed.halfLength,
     -bed.halfWidth,
@@ -74,16 +64,17 @@ export function bulkCargo(
   return [
     part(
       `cargo:${load}`,
-      [base, ...heapSurface(bed, color, load), ...pieces(bed, load)].map((s) =>
-        fillShape(bed, s, fill),
-      ),
+      [
+        base,
+        ...heapSurface(bed, color, load),
+        ...('pieces' in style ? pieces(bed, style) : []),
+      ].map((s) => fillShape(bed, s, fill)),
     ),
   ];
 }
 
-function pieces(bed: LoadBed, load: BulkLoad): Part['shapes'] {
-  const style = BULK_STYLES[load],
-    [nx, ny] = style.grid;
+function pieces(bed: LoadBed, style: BulkStyle): Part['shapes'] {
+  const [nx, ny] = style.grid;
   const ex = bed.halfLength - 0.15,
     ey = bed.halfWidth - 0.08;
   const shapes: Part['shapes'] = [];

@@ -54,38 +54,7 @@ function doorHandles(y: number, side: number) {
     ),
   ];
 }
-export function g10Crates() {
-  return [
-    wagonPart(
-      'cargo:crates',
-      [
-        crate(-0.75, 0.55, 0.85, 0.7, 0.7),
-        crate(0.2, 0.6, 0.7, 0.65, 0.55),
-        crate(-0.75, -1.25, 0.85, 0.7, 0.7),
-        crate(0.2, -1.25, 0.7, 0.65, 0.55),
-      ].flat(),
-    ),
-  ];
-}
-function crate(
-  x: number,
-  y: number,
-  w: number,
-  d: number,
-  h: number,
-  z = 1.32,
-) {
-  return [
-    box(x, y, z, w, d, h, 0xa38a58, 'timber'),
-    ...[0, w - 0.07].map((dx) =>
-      box(x + dx, y - 0.02, z, 0.07, d + 0.04, h + 0.025, 0xc3a777, 'timber'),
-    ),
-    ...[z + 0.03, z + h - 0.09].map((height) =>
-      box(x, y - 0.035, height, w, d + 0.07, 0.065, 0xc3a777, 'timber'),
-    ),
-  ];
-}
-
+export { g10Crates } from './covered-cargo';
 function doorBoards(y: number) {
   return Array.from({ length: 11 }, (_, i) =>
     box(

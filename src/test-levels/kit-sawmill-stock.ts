@@ -18,6 +18,7 @@ function fill(
 export function sawmillStock(logs: number, boards: number) {
   const s = createWorld();
   fill(s, 'Rundholz', logs);
+  fill(s, 'Stückgut', boards);
   fill(s, 'Schnittholz', boards);
   s.consists = s.consists.filter((c) =>
     c.vehicleIds.every((id) => s.vehicles[id].kind === 'locomotive'),

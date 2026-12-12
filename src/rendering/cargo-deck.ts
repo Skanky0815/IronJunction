@@ -1,3 +1,4 @@
+import { boardRow } from './cargo-boards';
 import { logRadius, roundLog } from './round-log';
 import { box } from './platform-primitives';
 import type { PartOf } from './cargo-bed';
@@ -47,22 +48,17 @@ export function deckLogs(deck: FlatDeck, part: PartOf) {
 }
 
 export function deckBoards(deck: FlatDeck, part: PartOf) {
-  const end = deck.halfLength - 0.1;
+  const width = Math.min(2.16, 2 * deck.halfWidth - 0.04);
   return part(
     'cargo:boards',
-    [0, 1, 2, 3, 4].flatMap((layer) =>
-      Array.from({ length: 7 }, (_, i) =>
-        box(
-          -end,
-          -(deck.halfWidth - 0.07) + i * 0.31,
-          deck.floor + 0.02 + layer * 0.13,
-          2 * end,
-          0.296,
-          0.12,
-          0xa39372,
-          'sawmillBoard',
-        ),
+    Array.from({ length: 5 }, (_, layer) =>
+      boardRow(
+        2 * deck.halfLength - 0.2,
+        width,
+        7,
+        deck.floor + 0.002 + layer * 0.13,
+        0.13,
       ),
-    ),
+    ).flat(),
   );
 }

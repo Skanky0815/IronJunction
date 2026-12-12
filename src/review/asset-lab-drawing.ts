@@ -368,6 +368,7 @@ const PROJECTED_TYPES = [
   'workerHouse',
   'blockPost',
   'signalBox',
+  'goods',
   'sawmill',
   'quarry',
   'flowers',

@@ -1,3 +1,4 @@
+import { COAL, rectangularHeap } from './bulk-surface';
 import { point } from './modular/assembly';
 import type {
   Box,
@@ -44,21 +45,7 @@ export function coalPile(
   height: number,
 ): Surface[] {
   if (height <= 0) return [];
-  const shapes: Surface[] = [];
-  const top = pileTop(x, y, w, d, height);
-  for (let i = 0; i < 20; i++)
-    for (let j = 0; j < 14; j++) {
-      const a = top(i, j),
-        b = top(i + 1, j),
-        c = top(i + 1, j + 1),
-        e = top(i, j + 1);
-      shapes.push(...pileCell(a, b, c, e));
-      if (i === 0) shapes.push(pileSide(e, a));
-      if (i === 19) shapes.push(pileSide(b, c));
-      if (j === 0) shapes.push(pileSide(a, b));
-      if (j === 13) shapes.push(pileSide(c, e));
-    }
-  return shapes;
+  return rectangularHeap(COAL, w, d, pileTop(x, y, w, d, height), 0.18, height);
 }
 export function huntSurfaces(tilt: number, loaded: boolean): Surface[] {
   const p = (x: number, y: number, z: number) => tipPoint(point(x, y, z), tilt);
@@ -89,9 +76,7 @@ export function huntSurfaces(tilt: number, loaded: boolean): Surface[] {
 }
 
 function pileTop(x: number, y: number, w: number, d: number, height: number) {
-  return (i: number, j: number) => {
-    const u = i / 20,
-      v = j / 14;
+  return (u: number, v: number) => {
     const rim = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
     const shoulder = 1 - Math.pow(1 - rim, 1.6);
     const uneven =
@@ -104,31 +89,6 @@ function pileTop(x: number, y: number, w: number, d: number, height: number) {
   };
 }
 
-function pileCell(a: Vec3, b: Vec3, c: Vec3, e: Vec3): Surface[] {
-  return [
-    {
-      kind: 'surface',
-      points: [a, b, c],
-      color: 0x303632,
-      material: 'coal',
-    },
-    {
-      kind: 'surface',
-      points: [a, c, e],
-      color: 0x303632,
-      material: 'coal',
-    },
-  ];
-}
-function pileSide(a: Vec3, b: Vec3): Surface {
-  return {
-    kind: 'surface',
-    points: [a, b, point(b.x, b.y, 0.18), point(a.x, a.y, 0.18)],
-    color: 0x303632,
-    material: 'coal',
-  };
-}
-
 function huntCoal(p: (x: number, y: number, z: number) => Vec3): Surface {
   return {
     kind: 'surface',
@@ -138,8 +98,8 @@ function huntCoal(p: (x: number, y: number, z: number) => Vec3): Surface {
       p(0.43, 0.31, -0.2),
       p(-0.43, 0.31, -0.2),
     ],
-    color: 0x232b27,
-    material: 'coal',
+    color: COAL.color,
+    material: COAL.material,
   };
 }
 

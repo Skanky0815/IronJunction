@@ -152,7 +152,7 @@ function signBoards(): Shape[] {
   );
 }
 
-const freeRamp = () => ({
+export const freeRamp = () => ({
   x0: HALF.x,
   length: G.freeRamp,
   back: -2,

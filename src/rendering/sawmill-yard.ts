@@ -1,3 +1,5 @@
+import { luggageCrate } from './luggage-crate';
+import { boardRow } from './cargo-boards';
 import { roundLog } from './round-log';
 import { boardBundle, finishedBoards } from './sawmill-timber-stacks';
 import { point } from './modular/assembly';
@@ -19,6 +21,13 @@ const part = (
 export function sawmillYard(): Part[] {
   return [
     part('shed', shed()),
+    ...Array.from({ length: 4 }, (_, i) =>
+      part(
+        'supplies-' + i,
+        luggageCrate('medium'),
+        point(-1 + (i % 2), 4.4 + Math.floor(i / 2) * 0.75),
+      ),
+    ),
     part('boards', boards(), point(13, -2)),
     part('logs', logs(), point(12, 4)),
     part('offcuts', offcuts(), point(7, 4.5)),
@@ -35,7 +44,7 @@ export function sawmillYard(): Part[] {
       point(8.7, -2.1),
       Math.PI / 2,
     ),
-    part('logs-cross', crossLogs(), point(17.2, 3.8), Math.PI / 2),
+    part('logs-cross', logs(2, 2.015), point(17.2, 3.8), Math.PI / 2),
   ];
 }
 function shed() {
@@ -63,42 +72,25 @@ function shed() {
 function boards() {
   return Array.from({ length: 7 }, (_, row) => [
     ...[-2.5, 0, 2.5].map((x) =>
-      box(
-        x - 0.1,
-        -1.1,
-        0.15 + row * 0.24,
-        0.2,
-        2.2,
-        0.08,
-        0x76634a,
-        'hutTimber',
-      ),
+      box(x - 0.1, -1.1, row * 0.24, 0.2, 2.2, 0.08, 0x76634a, 'hutTimber'),
     ),
-    ...Array.from({ length: 7 }, (_, i) =>
-      box(
-        -3,
-        -1.1 + i * 0.32,
-        0.23 + row * 0.24,
-        6,
-        0.29,
-        0.16,
-        0xb69c6b,
-        'platformWood',
-      ),
-    ),
+    ...boardRow(6, 2.2, 7, 0.08 + row * 0.24, 0.16),
   ]).flat();
 }
-export function logs(rows = 3) {
+export function logs(rows = 3, halfLength = 3.1) {
   return Array.from({ length: rows }, (_, row) => row)
     .flatMap((row) =>
       Array.from({ length: rows + 1 - row }, (_, i) =>
-        log((i - (rows - row) / 2) * 0.63, 0.36 + row * 0.55),
+        roundLog(
+          -halfLength,
+          halfLength,
+          (i - (rows - row) / 2) * 0.63,
+          0.29 + row * 0.49,
+          0.29,
+        ),
       ),
     )
     .flat();
-}
-function log(y: number, z: number) {
-  return roundLog(-3.1, 3.1, y, z, 0.29);
 }
 function offcuts() {
   return Array.from({ length: 8 }, (_, i) =>
@@ -110,7 +102,7 @@ function offcuts() {
       1.5,
       0.13,
       0xa58b5e,
-      'platformWood',
+      'cargoWood',
     ),
   );
 }
@@ -126,18 +118,4 @@ function shedRoof() {
     0x686256,
     'sawmillRoof',
   );
-}
-
-function crossLogs() {
-  return [0, 1]
-    .flatMap((row) =>
-      Array.from({ length: 3 - row }, (_, i) =>
-        log((i - (2 - row) / 2) * 0.63, 0.36 + row * 0.55).map((shape) => ({
-          ...shape,
-          from: { ...shape.from, x: shape.from.x * 0.65 },
-          to: { ...shape.to, x: shape.to.x * 0.65 },
-        })),
-      ),
-    )
-    .flat();
 }

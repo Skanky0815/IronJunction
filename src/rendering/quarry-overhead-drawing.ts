@@ -1,3 +1,4 @@
+import { GRAVEL } from './bulk-surface';
 import { gpuActive } from './gpu/gpu-routing';
 import {
   createQuarryPlantSite,
@@ -112,8 +113,8 @@ function stockSurfaces(frame: QuarryLoadingFrame, allStock: boolean) {
           point(x + 1.88, 2.05, z),
           point(x - 1.88, 2.05, z),
         ],
-        0x818b95,
-        'quarryBallast',
+        GRAVEL.color,
+        GRAVEL.material,
       );
     }),
   ];

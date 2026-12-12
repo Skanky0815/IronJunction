@@ -30,7 +30,7 @@ export function ommkParts(v: OmmkVariant, fill = 1): Part[] {
 }
 function cargo(v: OmmkVariant, fill: number) {
   const load = bulkOfVariant(v);
-  if (!load) return [];
+  if (!load || fill <= 0) return [];
   const spec = ommkSpec(v),
     halfLength = (spec.bodyLength - 0.36) / 2;
   return bulkCargo(

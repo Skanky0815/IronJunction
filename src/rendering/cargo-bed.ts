@@ -1,3 +1,4 @@
+import { rectangularHeap, rockOf } from './bulk-surface';
 import { point } from './modular/assembly';
 import type { MaterialKind, Part, Vec3 } from './modular/assembly';
 import { surface } from './platform-primitives';
@@ -45,7 +46,7 @@ export const BED_DEPTH = 0.34;
 const HEAP_RISE = 0.46;
 
 export const bulkMaterial = (load: string): MaterialKind | undefined =>
-  load === 'coal' ? 'coal' : load === 'gravel' ? 'quarryBallast' : undefined;
+  rockOf(load)?.material;
 
 export function heapHeight(bed: LoadBed, x: number, y: number) {
   return (
@@ -57,7 +58,22 @@ export function heapHeight(bed: LoadBed, x: number, y: number) {
 }
 
 export function heapSurface(bed: LoadBed, color: number, load: string) {
-  const material = bulkMaterial(load);
+  const rock = rockOf(load);
+  if (rock)
+    return rectangularHeap(
+      rock,
+      2 * bed.halfLength,
+      2 * bed.halfWidth,
+      (u, v) => {
+        const x = (2 * u - 1) * bed.halfLength,
+          y = (2 * v - 1) * bed.halfWidth;
+        return point(x, y, heapHeight(bed, x, y));
+      },
+      bed.floor + BED_DEPTH,
+    );
+  return smoothHeap(bed, color);
+}
+function smoothHeap(bed: LoadBed, color: number) {
   const p = (ix: number, iy: number) => {
     const x = -bed.halfLength + (ix * 2 * bed.halfLength) / 18,
       y = -bed.halfWidth + (iy * 2 * bed.halfWidth) / 8;
@@ -68,7 +84,6 @@ export function heapSurface(bed: LoadBed, color: number, load: string) {
       surface(
         [p(ix, iy), p(ix + 1, iy), p(ix + 1, iy + 1), p(ix, iy + 1)],
         color,
-        material,
       ),
     ),
   ).flat();

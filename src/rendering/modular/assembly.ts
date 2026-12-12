@@ -13,6 +13,7 @@ export type MaterialKind =
   | 'trackSand'
   | 'quarryChimney'
   | 'quarryBallast'
+  | 'cargoWood'
   | 'sawmillBoard'
   | 'sawmillBeam'
   | 'sawmillRoof'

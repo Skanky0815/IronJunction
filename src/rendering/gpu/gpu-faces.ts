@@ -57,6 +57,7 @@ function convexQuad(face: Face) {
 
 const SWAPPED = ['sawmillBoard', 'wagonCabWood', 'coachPaint'];
 const LIT_OVERLAY: Partial<Record<MaterialKind | string, number>> = {
+  cargoWood: 0.67,
   coachPaint: 0.62,
   townPlaster: 0.72,
   townDoor: 0.62,

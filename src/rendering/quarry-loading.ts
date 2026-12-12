@@ -1,3 +1,4 @@
+import { GRAVEL } from './bulk-surface';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -71,8 +72,8 @@ function bin() {
         point(1.7, 1.5, 5.3),
         point(-1.7, 1.5, 5.3),
       ],
-      0x818b95,
-      'quarryBallast',
+      GRAVEL.color,
+      GRAVEL.material,
     ),
   ];
 }

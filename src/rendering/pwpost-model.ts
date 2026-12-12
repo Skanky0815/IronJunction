@@ -1,7 +1,8 @@
+import { parcel } from './cargo-parcel';
 import { point, transform, placeAssembly } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
-import { placedLuggageCrate } from './luggage-crate';
+import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 import { pwpostChassis } from './pwpost-chassis';
 import { pwpostBody } from './pwpost-body';
 import { pwpostDoors } from './pwpost-doors';
@@ -80,22 +81,21 @@ function packages() {
   return (packageCache ??= buildPackages());
 }
 function buildPackages() {
-  return PWPOST_DOORS.flatMap((x, bay) =>
-    [-0.95, 0.35].flatMap((y, row) =>
-      [0, 0.66].flatMap((z, stack) =>
-        placedLuggageCrate(stack ? 'small' : 'medium').map((p) => ({
-          ...p,
-          id: `post-parcel:${bay}:${row}:${stack}:${p.id}`,
-          parent: undefined,
-          position: point(
-            p.position.x + x - 0.42,
-            p.position.y + y,
-            p.position.z + P.floor + z,
-          ),
-        })),
-      ),
-    ),
+  const positions = PWPOST_DOORS.flatMap((x, bay) =>
+    [-0.95, 0.35].flatMap((y, row) => {
+      const id = 'post-parcel:' + bay + ':' + row;
+      const origin = point(x - 0.42, y, P.floor);
+      return [
+        { id: id + ':0:crate', origin, shapes: luggageCrate('medium') },
+        {
+          id: id + ':1:parcel',
+          origin: point(origin.x, y, P.floor + CRATE_SIZES.medium.height),
+          shapes: parcel(0.08, 0.04, 0),
+        },
+      ];
+    }),
   );
+  return placeAssembly({ id: 'pwpost:packages', parts: positions }, {});
 }
 
 export function placedPwPostDoors(angle: number, open: number, doorSide = 0) {

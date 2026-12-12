@@ -76,6 +76,10 @@ const urls = {
     './assets/platform-materials/iron@0.125x.webp?no-inline',
     import.meta.url,
   ).href,
+  cargoWood: new URL(
+    './assets/platform-materials/wood@0.125x.webp?no-inline',
+    import.meta.url,
+  ).href,
   platformWood: new URL(
     './assets/platform-materials/wood@0.125x.webp?no-inline',
     import.meta.url,

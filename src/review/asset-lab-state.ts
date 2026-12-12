@@ -67,7 +67,7 @@ import {
 } from './asset-lab-distant-signals';
 import { overheadSetup, overheadDefaults } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryDefaults } from './asset-lab-quarry';
-import { sawmillSetup, sawmillDefaults } from './asset-lab-sawmill';
+import { sawmillKey, sawmillSetup, sawmillDefaults } from './asset-lab-sawmill';
 import { signalBoxSetup, signalBoxDefaults } from './asset-lab-signal-box';
 import { junctionSetup, junctionDefaults } from './asset-lab-junctions';
 import { track3dSetup, track3dDefaults } from './asset-lab-track3d';
@@ -160,7 +160,7 @@ const BUILDING_KEY = ab4Setup()
                     : quarrySetup()
                       ? 'ironjunction.assetLab.quarry.v1'
                       : sawmillSetup()
-                        ? 'ironjunction.assetLab.sawmill.v1'
+                        ? sawmillKey()
                         : signalBoxSetup()
                           ? 'ironjunction.assetLab.signalBox.v1'
                           : blockPostSetup()

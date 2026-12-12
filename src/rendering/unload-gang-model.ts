@@ -1,3 +1,4 @@
+import { parcel } from './cargo-parcel';
 import { placeAssembly, point } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
@@ -14,7 +15,7 @@ import { stackedLogs } from './cargo-loads';
 import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
-export type GangGoods = 'crates' | 'logs' | 'coal';
+export type GangGoods = 'crates' | 'logs' | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -160,12 +161,21 @@ function crates(fill: number): Part['shapes'] {
 }
 
 function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
-  const at = point(0, ramp ? 3.05 : goods === 'crates' ? 3.4 : 4.5);
+  const at = point(0, ramp ? 3.05 : goods === 'logs' ? 4.5 : 3.4);
   const part = (id: string, shapes: Part['shapes']): Part => ({
     id: `gang:${id}`,
     origin: at,
     shapes,
   });
+  if (goods === 'parcels')
+    return [
+      part(
+        'parcels',
+        Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+          parcel(((i % 3) - 1) * 0.74 - 0.325, -0.26, Math.floor(i / 3) * 0.42),
+        ).flat(),
+      ),
+    ];
   if (goods === 'logs') return stackedLogs(groundBed(2.4, 0.9), fill, part);
   return [part('crates', crates(fill))];
 }

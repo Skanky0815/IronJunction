@@ -1,3 +1,4 @@
+import type { MaterialPalette } from './coal-materials';
 import type { Container } from 'pixi.js';
 import type { CargoOrder, GameState } from '../shared/types';
 import { sample } from '../simulation/geometry';
@@ -42,8 +43,13 @@ export function unloadingOrders(s: GameState) {
 const progress = (o: CargoOrder) =>
   o.duration > 0 ? 1 - o.remaining / o.duration : 1;
 
-const goodsOf = (o: CargoOrder): GangGoods =>
-  o.site === 'coal' ? 'coal' : o.commodity === 'Rundholz' ? 'logs' : 'crates';
+function goodsOf(o: CargoOrder): GangGoods {
+  if (o.site === 'coal') return 'coal';
+  if (o.commodity === 'Rundholz') return 'logs';
+  return o.commodity === 'Post' || o.commodity === 'Expressgut'
+    ? 'parcels'
+    : 'crates';
+}
 
 export function workerSpot(
   s: GameState,
@@ -72,13 +78,14 @@ export function workerSpot(
   };
 }
 
-function createGang(spot: WorkerSpot, id: string) {
+function createGang(spot: WorkerSpot, id: string, materials: MaterialPalette) {
   const angle = gpuActive() ? 0 : spot.yaw;
   return gpuLift(spot.z, () =>
     personnelDrawing(
       gangParts(spot.role, spot.goods, spot.ramp, spot.fill),
       angle,
       id,
+      materials,
     ),
   );
 }
@@ -87,6 +94,7 @@ export function drawUnloadWorkers(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
   poses: Pose[],
+  materials: MaterialPalette,
 ) {
   const byId = new Map(poses.filter((p) => !p.offstage).map((p) => [p.id, p]));
   const shown: string[] = [],
@@ -96,7 +104,9 @@ export function drawUnloadWorkers(
       spot = pose && workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
     const key = `${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.z.toFixed(2)}`;
-    const worker = pool.take(o.id, key, () => createGang(spot, o.vehicleId));
+    const worker = pool.take(o.id, key, () =>
+      createGang(spot, o.vehicleId, materials),
+    );
     worker.position.set(spot.x, spot.y);
     if (gpuActive()) turnObject(worker, spot.yaw);
     shown.push(o.vehicleId);

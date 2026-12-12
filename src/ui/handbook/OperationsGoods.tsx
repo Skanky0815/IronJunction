@@ -122,12 +122,12 @@ function WagonAssignments() {
       Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt Lager,
       Tagesablauf und Transporte; ein Klick auf einen Betrieb in der Karte
       öffnet ihn dort, das Fadenkreuz neben dem Namen zeigt ihn auf der Karte.
-      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken.
-      Auch auf der Karte zeigen Rundholz- und Bretterstapel am Sägewerk, der
-      Schotterhaufen am Schotterwerk, die Kisten an der Güterrampe und der
-      Kohlebansen im Bw den Lagerstand in Stufen von leer bis voll. Ommk und
-      Otmmk tragen bis zu 20 t Kohle oder Schotter; der Otmmk besitzt immer ein
-      Bremserhaus.
+      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken. Am
+      Sägewerk zeigen Polter, Bretterstapel und Kisten die Bestände an Rundholz,
+      Schnittholz und Stückgut. Auch die Halden am Schotterwerk, das Stückgut
+      auf der Güterrampe und der Kohlebansen im Bw zeigen den Lagerstand in
+      Stufen von leer bis voll. Ommk und Otmmk tragen bis zu 20 t Kohle oder
+      Schotter. Der Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import { boardRow } from './cargo-boards';
 import type { Part } from './modular/assembly';
 import { box } from './platform-primitives';
 
@@ -8,7 +9,7 @@ export function finishedBoards(length: number, width: number, layers: number) {
       box(
         x - 0.06,
         -width / 2,
-        0.12 + row * 0.15,
+        row * 0.15,
         0.12,
         width,
         0.045,
@@ -16,30 +17,15 @@ export function finishedBoards(length: number, width: number, layers: number) {
         'hutTimber',
       ),
     ),
-    ...Array.from({ length: count }, (_, i) =>
-      plank(
-        length,
-        width / count - 0.018,
-        -width / 2 + (i * width) / count,
-        0.165 + row * 0.15,
-      ),
-    ).flat(),
+    ...boardRow(length, width, count, 0.045 + row * 0.15, 0.105),
   ]).flat();
-}
-function plank(length: number, width: number, y: number, z: number) {
-  return [
-    box(-length / 2, y, z, length, width, 0.095, 0xc3ac7f, 'timber'),
-    ...[-1, 1].map((side) =>
-      box((side * length) / 2 - 0.006, y, z, 0.012, width, 0.095, 0xc6ad7c),
-    ),
-  ];
 }
 export function boardBundle(
   length: number,
   width: number,
   layers: number,
 ): Part['shapes'] {
-  const top = 0.165 + (layers - 1) * 0.15 + 0.095;
+  const top = 0.045 + (layers - 1) * 0.15 + 0.105;
   return [
     ...finishedBoards(length, width, layers),
     ...[-length * 0.3, length * 0.3].flatMap((x) => [
@@ -48,10 +34,10 @@ export function boardBundle(
         box(
           x - 0.018,
           (side * width) / 2 - 0.006,
-          0.12,
+          0,
           0.036,
           0.012,
-          top - 0.12,
+          top,
           0x4b4539,
         ),
       ),

@@ -2,7 +2,7 @@ import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { flatWagonFrame } from './flat-wagon-frame';
 import { flatWagonSockets } from './flat-wagon-sockets';
 import { wagonRunningGear } from './goods-wagon-running-gear';
-import { g10Crates } from './g10-doors';
+import { coveredCargo, type CoveredLoad } from './covered-cargo';
 import { wagonDoorStep } from './goods-wagon-steps';
 import { ssmlCab } from './ssml-cab';
 import { SSML } from './ssml-spec';
@@ -10,9 +10,10 @@ import { tube } from './platform-primitives';
 import { gmlBody } from './gml-body';
 import { gmlDoors } from './gml-doors';
 import { gmlSpec, stillGml, type GmlMotion } from './gml-spec';
+export type GmlLoad = CoveredLoad | boolean;
 export function gmlParts(
   cab: boolean,
-  loaded = false,
+  loaded: GmlLoad = false,
   motion = stillGml(),
 ): Part[] {
   const s = gmlSpec(cab);
@@ -30,7 +31,7 @@ export function gmlParts(
     })),
     ...flatWagonSockets(s),
     ...(cab ? cabin() : []),
-    ...(loaded ? cargo(s.shift) : []),
+    ...cargo(s.shift, loaded),
   ];
 }
 function runningGear(cab: boolean): Part[] {
@@ -61,17 +62,19 @@ function cabin() {
         : p.origin,
   }));
 }
-function cargo(shift: number): Part[] {
-  return g10Crates().map((p) => ({
+function cargo(shift: number, loaded: GmlLoad): Part[] {
+  const load =
+    typeof loaded === 'boolean' ? (loaded ? 'crates' : 'empty') : loaded;
+  return coveredCargo(load, 10).map((p) => ({
     ...p,
     id: p.id.replace('g10:', 'flat:gml-'),
     parent: 'flat',
-    origin: point(p.origin.x - shift, p.origin.y, p.origin.z),
+    origin: point(p.origin.x - shift, p.origin.y, p.origin.z - 0.02),
   }));
 }
 export function placedGml(
   cab: boolean,
-  loaded = false,
+  loaded: GmlLoad = false,
   angle = 0,
   motion: GmlMotion = stillGml(),
 ) {

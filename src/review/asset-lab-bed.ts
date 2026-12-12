@@ -1,3 +1,4 @@
+import { goodsSetup } from './asset-lab-goods';
 import { townSetup } from './asset-lab-town';
 import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
@@ -35,6 +36,7 @@ export function drawLabBed(g: Graphics, grid: boolean, track: Graphics) {
       g.moveTo(-80, y)
         .lineTo(80, y)
         .stroke({ color: 0xb5bda9, width: y % 5 === 0 ? 0.035 : 0.012 });
+  if (goodsSetup()) return;
   g.rect(-25, -1.7, 50, 3.4).fill(0xc0c0ab);
   drawDefaultTrack(track);
 }

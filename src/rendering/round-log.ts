@@ -21,7 +21,7 @@ export function roundLog(
       [from - 0.005, from - 0.02],
       [to + 0.005, to + 0.02],
     ].map(([a, b]) =>
-      tube(at(a), at(b), radius * CUT_SHARE, LOG_CUT, 'platformWood'),
+      tube(at(a), at(b), radius * CUT_SHARE, LOG_CUT, 'cargoWood'),
     ),
   ];
 }

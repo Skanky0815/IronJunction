@@ -3,7 +3,7 @@ import { gmlMovingPart } from './gml-moving';
 import { Container } from 'pixi.js';
 import { gmlLettering } from './gml-lettering';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
-import { placedGml } from './gml-model';
+import { placedGml, type GmlLoad } from './gml-model';
 import { stillGml, type GmlMotion } from './gml-spec';
 import type { MaterialPalette } from './coal-materials';
 const drawings = new WeakMap<
@@ -12,7 +12,7 @@ const drawings = new WeakMap<
     key: string;
     game: boolean;
     cab: boolean;
-    loaded: boolean;
+    loaded: GmlLoad;
     angle: number;
     side: boolean;
     palette: MaterialPalette;
@@ -21,7 +21,7 @@ const drawings = new WeakMap<
 >();
 export function createGml(
   cab: boolean,
-  loaded: boolean,
+  loaded: GmlLoad,
   materials: MaterialPalette,
   angle = 0,
   side = false,
@@ -57,7 +57,7 @@ export function updateGml(root: Container, motion: GmlMotion) {
 
 function drawingParts(
   cab: boolean,
-  loaded: boolean,
+  loaded: GmlLoad,
   angle: number,
   motion: GmlMotion,
   game: boolean,
@@ -73,7 +73,7 @@ function remember(
   config: {
     cab: boolean;
     game: boolean;
-    loaded: boolean;
+    loaded: GmlLoad;
     angle: number;
     side: boolean;
     palette: MaterialPalette;

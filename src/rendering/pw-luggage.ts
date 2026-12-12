@@ -9,7 +9,7 @@ export function pwLuggage() {
     ['medium', 0.61, -0.68, 1.3],
     ['medium', -0.58, 0.25, 1.3],
     ['small', 0.42, 0.28, 1.3],
-    ['small', -0.5, -0.5, 2.185],
+    ['small', -0.5, -0.5, 2.15],
   ];
   return layout.map(([size, x, y, z], i) =>
     pwPart('luggage:' + i, luggageCrate(size), point(x, y, z)),

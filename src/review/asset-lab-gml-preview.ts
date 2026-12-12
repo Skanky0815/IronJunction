@@ -23,7 +23,9 @@ export function gmlMotion(a: LabAsset, state: LabState): GmlMotion {
     ease = t * t * (3 - 2 * t);
   if (p.elapsed === null)
     return {
-      door: definition(a.kind).object!.variant.endsWith('loaded') ? 1 : 0,
+      door: /:(loaded|boards)$/.test(definition(a.kind).object!.variant)
+        ? 1
+        : 0,
       cabDoor: 0,
     };
   return {
@@ -32,7 +34,7 @@ export function gmlMotion(a: LabAsset, state: LabState): GmlMotion {
         ? ease
         : p.value === 'doorClosed'
           ? 1 - ease
-          : definition(a.kind).object!.variant.endsWith('loaded')
+          : /:(loaded|boards)$/.test(definition(a.kind).object!.variant)
             ? 1
             : 0,
     cabDoor: p.value === 'on' ? ease : p.value === 'off' ? 1 - ease : 0,

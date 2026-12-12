@@ -8,6 +8,7 @@ import { INDUSTRY_AREAS } from './industry-areas';
 
 export { STOCK_STEPS, shownShare, stockLevel } from './stock-levels';
 
+const SUPPLIES = Array.from({ length: 4 }, (_, i) => 'supplies-' + i);
 const LOG_PARTS = ['logs', 'logs-cross'];
 const BOARD_PARTS = [
   'boards-short',
@@ -16,9 +17,11 @@ const BOARD_PARTS = [
   'boards',
 ];
 const storageId = (id: string) => `sawmill:storage:${id}`;
-export const SAWMILL_STOCK_PARTS = [...LOG_PARTS, ...BOARD_PARTS].map(
-  storageId,
-);
+export const SAWMILL_STOCK_PARTS = [
+  ...LOG_PARTS,
+  ...BOARD_PARTS,
+  ...SUPPLIES,
+].map(storageId);
 
 export type SawmillLevels = { logs: number; boards: number };
 
@@ -57,3 +60,6 @@ export function sawmillStockParts(
     ...shownShare(millParts(BOARD_PARTS), levels.boards),
   ].flat();
 }
+
+export const sawmillSupplies = (level: number) =>
+  millParts(shownShare(SUPPLIES, level)).flat();
