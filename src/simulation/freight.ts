@@ -109,7 +109,7 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     return false;
   }
   const side = transferPortal(s).id;
-  const arrival = lineArrival(s, c, side, f.availableAt, false);
+  const arrival = lineArrival(s, c, side, f.availableAt);
   if (!arrival.arrived) {
     lineWait(s, f, 'Übergabelok', arrival);
     return false;

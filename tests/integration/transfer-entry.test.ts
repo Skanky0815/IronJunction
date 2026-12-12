@@ -106,6 +106,13 @@ describe('Übergabe fährt im automatischen Stellwerk selbst ins Übergabegleis'
 
   it('keeps handing over at the home signal in manual mode', () => {
     const s = returning('lindenau', 'manual');
+    run(s, () => s.lineBlocks.some((l) => l.offers.length > 0), 200);
+    applyCommand(s, { type: 'grantDispatch', consistId: lok(s).id });
+    applyCommand(s, {
+      type: 'requestLinePermission',
+      lineId: 'east',
+      direction: 'inbound',
+    });
     run(s, () => !s.transfers.trips.length);
     expect(lok(s).status).toMatch(/^Wartet vor Signal/);
     expect(['g0', 'g1', ...TRACKS]).not.toContain(track(s));

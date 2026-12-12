@@ -38,6 +38,8 @@ export function inboundDepartureReason(
   if (virtual) return virtual;
   const permission = linePermissionConflict(s, line.id, 'inbound', c.id);
   if (permission) return permission;
+  if (s.interlockingMode === 'manual' && line.direction !== 'inbound')
+    return `${lineDef(s.network, line.id).name}: Blockrichtung auf Einfahrt nach Falkenried stellen.`;
   return outboundBusy(s, line)
     ? `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`
     : null;
@@ -62,7 +64,6 @@ export function lineArrival(
   c: Consist,
   portalId: string,
   departAt: number,
-  consent = true,
   announce = true,
 ): LineArrival {
   const t = lineTrainOf(s, c.id);
@@ -75,8 +76,7 @@ export function lineArrival(
     };
   if (s.time < departAt) return WAITING;
   const reason =
-    departureReason(s, c, portalId, consent) ??
-    inboundDepartureReason(s, line, c);
+    departureReason(s, c, portalId) ?? inboundDepartureReason(s, line, c);
   if (!reason) departInbound(s, line, c, announce);
   return { ...WAITING, reason };
 }

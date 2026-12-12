@@ -31,15 +31,10 @@ export function entryPrecedence(
   return automaticDispatch(s) ? precedenceReason(s, service, portalId) : null;
 }
 
-export function departureReason(
-  s: GameState,
-  c: Consist,
-  portalId: string,
-  consent: boolean,
-) {
+export function departureReason(s: GameState, c: Consist, portalId: string) {
   return (
     departurePrecedence(s, c.id, portalId) ??
-    (consent ? consentReason(s, lineOfPortal(s, portalId), c) : null) ??
+    consentReason(s, lineOfPortal(s, portalId), c) ??
     entryReason(s, c)
   );
 }

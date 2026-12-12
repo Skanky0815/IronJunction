@@ -48,11 +48,13 @@ function LineBlockText() {
 function ConsentText() {
   return (
     <p>
-      Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an.
-      Im Abschnitt <b>Strecke Lindenau</b> bzw. <b>Strecke Westhafen</b> neben
-      dem Rangierhalt stimmst du mit <b>Zustimmen</b> zu; erst dann meldet der
-      Nachbar die Abfahrt, und der Zug fährt dort ab, sobald Richtung und erster
-      Abschnitt frei sind. Die Zustimmung ist keine Einfahrt in Falkenried:
+      Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an,
+      auch deine eigene Rückfahrt und die Übergabelok. Im Abschnitt{' '}
+      <b>Strecke Lindenau</b> bzw. <b>Strecke Westhafen</b> neben dem
+      Rangierhalt stimmst du mit <b>Zustimmen</b> zu. Der Zug fährt dort erst
+      ab, wenn zusätzlich der Streckenblock auf Einfahrt (⇠) steht und der erste
+      Abschnitt frei ist; die Richtung stellst du selbst mit ⇄, die Anfrage
+      kehrt sie nicht um. Die Zustimmung ist keine Einfahrt in Falkenried:
       Signale und Fahrstraßen stellst du weiterhin selbst. Im automatischen
       Stellwerk entfällt die Anfrage.
     </p>

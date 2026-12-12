@@ -26,6 +26,13 @@ function boxLines(state: GameState, boxId: string) {
 
 type Line = ReturnType<typeof boxLines>[number];
 
+function offerState(line: Line, granted: boolean) {
+  if (!granted) return ' · bittet um Zustimmung';
+  return line.direction === 'inbound'
+    ? ' · Zustimmung erteilt'
+    : ' · Zustimmung erteilt, Blockrichtung auf Einfahrt stellen';
+}
+
 function OfferRows({ state, line, command }: LineProps) {
   return line.offers.map((o) => {
     const train = trainName(state, o.consistId);
@@ -33,16 +40,14 @@ function OfferRows({ state, line, command }: LineProps) {
       <li key={o.consistId} data-waiting={!o.granted}>
         <span>
           {train}
-          <em>
-            {o.granted ? ' · Zustimmung erteilt' : ' · bittet um Zustimmung'}
-          </em>
+          <em>{offerState(line, o.granted)}</em>
         </span>
         <button
           type="button"
           className="secondary compact"
           disabled={o.granted}
           aria-label={`Zustimmung für ${train} erteilen`}
-          title="Der Zug fährt beim Nachbarn ab, sobald Richtung und erster Abschnitt frei sind. Die Einfahrt in Falkenried stellst du weiterhin selbst."
+          title="Der Zug fährt beim Nachbarn ab, sobald der Streckenblock auf Einfahrt steht und der erste Abschnitt frei ist. Die Einfahrt in Falkenried stellst du weiterhin selbst."
           onClick={() =>
             command({ type: 'grantDispatch', consistId: o.consistId })
           }

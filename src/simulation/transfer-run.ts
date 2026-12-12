@@ -87,7 +87,7 @@ export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
-  const arrival = lineArrival(s, c, trip.portalId, 0, false, false);
+  const arrival = lineArrival(s, c, trip.portalId, 0, false);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
   const portal = portalById(s.network, trip.portalId);

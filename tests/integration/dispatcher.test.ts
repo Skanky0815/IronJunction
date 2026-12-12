@@ -38,7 +38,7 @@ function opposingTrains(mode: 'automatic' | 'manual') {
 describe('Disposition getrennt von Zugauftrag und Sicherung', () => {
   it('entscheidet im Automatikbetrieb über Abfahrt und Einfahrt', () => {
     const { s, goods, portal } = opposingTrains('automatic');
-    expect(departureReason(s, goods, portal, true)).toContain('Gegenzug');
+    expect(departureReason(s, goods, portal)).toContain('Gegenzug');
     expect(entryReason(s, goods)).toContain('Gegenzug');
   });
 
@@ -49,8 +49,7 @@ describe('Disposition getrennt von Zugauftrag und Sicherung', () => {
     expect(entryReason(s, p)).toBeNull();
     expect(advanceReason(s, p)).toBeNull();
     expect(entryPrecedence(s, 'goods', portal)).toBeNull();
-    expect(departureReason(s, goods, portal, false)).toBeNull();
-    expect(departureReason(s, goods, portal, true)).toContain('Zustimmung');
+    expect(departureReason(s, goods, portal)).toContain('Zustimmung');
   });
 
   it('lässt den D im manuellen Stellwerk am Bahnsteig der gestellten Fahrstraße halten', () => {

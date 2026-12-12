@@ -117,7 +117,7 @@ export function departInbound(
     speed: 0,
   });
   if (announce) announceDeparture(s, line, c);
-  if (line.direction === 'inbound') return;
+  if (line.direction === 'inbound' || s.interlockingMode === 'manual') return;
   line.direction = 'inbound';
   emit(
     s,
