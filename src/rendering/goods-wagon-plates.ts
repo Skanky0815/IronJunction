@@ -1,0 +1,125 @@
+import type { Railway } from '../shared/railways';
+import { marks, type Mark } from './lettering/ownership/marks';
+import { point } from './modular/assembly';
+import { wagonDepthY } from './wagon-depth-layout';
+import { wagonFrameCenter } from './goods-wagon-frame';
+import { OMK } from './omk-geometry';
+import { IIC13_SHIFT } from './iic13-spec';
+import { gmlSpec, GML_VENT_X } from './gml-spec';
+import { flatWagonSpec, type FlatWagonVariant } from './flat-wagon-spec';
+import { SSML } from './ssml-spec';
+import { PFW } from './pfw-spec';
+
+function plate(x: number, y: number, z: number, height = 0.35) {
+  return { x, y, z, height, mark: 'preussen' as Mark };
+}
+
+export function ownedPlate(
+  p: GoodsPlate,
+  mark: Railway = 'preussen',
+): GoodsPlate {
+  return {
+    ...p,
+    mark,
+    height: mark === 'wuerttemberg' ? p.height * 0.43 : p.height,
+  };
+}
+
+function labelled(
+  x: number,
+  y: number,
+  z: number,
+  shift: number,
+  [district, ...lines]: string[],
+  size = 0.14,
+  height = 0.35,
+) {
+  return {
+    ...plate(x - shift, y, z, height),
+    reverseX: -x - shift,
+    caption: { district, lines, size },
+  };
+}
+
+export function captionRows(p: GoodsPlate) {
+  if (p.mark === 'reichspost')
+    return [
+      {
+        text: 'Kaiserliche Post',
+        size: 0.16,
+        z: p.z + p.height / 2 + 0.19,
+        fill: 0xe9c361,
+      },
+    ];
+  if (!p.caption) return [];
+  const { district, lines, size } = p.caption;
+  const rows = district && p.mark === 'preussen' ? [district, ...lines] : lines;
+  return rows.map((text, i) => ({
+    text,
+    fill: 0xe7e1d1,
+    size,
+    z: p.z - p.height / 2 - size * 0.34 - size * (0.5 + i * 1.25),
+  }));
+}
+
+export const goodsPlates = {
+  omk: labelled(
+    -1.18,
+    1.3,
+    2.105,
+    OMK.center,
+    ['Cöln', '82208', 'Omk'],
+    0.1,
+    0.22,
+  ),
+  pfw: {
+    ...labelled(-1.1, PFW.halfWidth, 2.29, 0, ['', '30871', 'Gnfwl'], 0.12),
+    reverseX: -1.1,
+  },
+  g10: (cab: boolean) =>
+    labelled(-2.45, 1.415, 2.35, wagonFrameCenter(cab), ['', '41 204', 'Gm']),
+  gml: (cab: boolean) =>
+    labelled(-GML_VENT_X, 1.425, 2.36, gmlSpec(cab).shift, [
+      'Erfurt',
+      cab ? '8751' : '8835',
+      'Gml',
+    ]),
+  iic13: labelled(-3.5, 1.415, 2.51, IIC13_SHIFT, ['Breslau', '11190', 'G']),
+  ommk: (s: { high: boolean; center: number }) =>
+    s.high
+      ? {
+          ...labelled(-0.35, 1.43, 2.35, 0, ['Kattowitz', '33231', 'Otmmk[u]']),
+          reverseX: -0.35,
+        }
+      : labelled(
+          -1.38,
+          1.43,
+          2.55,
+          s.center,
+          ['Essen', '349782', 'Ommk[u]'],
+          0.12,
+        ),
+  flat: (variant: FlatWagonVariant) => {
+    const s = flatWagonSpec(variant);
+    return s.rail
+      ? plate(2, s.halfWidth - 0.08, 1.11, 0.18)
+      : plate(1.42 - s.shift, s.halfWidth + 0.035, 1.47, 0.28);
+  },
+  sml: plate(0.55, 1.175, 1.085, 0.18),
+  ssml: plate(2.5, SSML.halfWidth - 0.08, 1.11, 0.18),
+  hrmz: plate(0.55, 1.23, 1.07, 0.2),
+};
+
+export type GoodsPlate = ReturnType<typeof plate> & {
+  reverseX?: number;
+  caption?: { district: string; lines: string[]; size: number };
+};
+
+export function plateAnchor(p: GoodsPlate, side: number, depth = 1) {
+  const x = side < 0 ? (p.reverseX ?? p.x) : p.x;
+  return point(x, wagonDepthY(side * p.y, depth), p.z);
+}
+
+export function markWidth(p: GoodsPlate) {
+  return (p.height * 120) / marks[p.mark].height;
+}

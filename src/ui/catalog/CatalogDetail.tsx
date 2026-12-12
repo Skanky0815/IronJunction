@@ -1,3 +1,4 @@
+import { railways, type Railway } from '../../shared/railways';
 import { useEffect, useState } from 'react';
 import { VehiclePortrait } from '../VehiclePortrait';
 import type { CatalogEntry, Fact } from './catalog-entries';
@@ -31,23 +32,22 @@ function useVariant(entry: CatalogEntry, query: string) {
   return [variant, setVariant] as const;
 }
 
-export function CatalogDetail({
-  entry,
-  query = '',
-}: {
-  entry: CatalogEntry;
-  query?: string;
-}) {
+type Props = { entry: CatalogEntry; query?: string; administration?: Railway };
+export function CatalogDetail({ entry, query = '', administration }: Props) {
   const [variant, setVariant] = useVariant(entry, query);
   const chosen = entry.variants?.[variant];
   const vehicle = {
     ...(chosen?.portrait ?? entry.portrait),
     brakeCab: chosen?.brakeCab,
+    administration,
   };
   return (
     <article className="catalog-detail" aria-label={entry.title}>
       <span className="type-pill">{entry.subtitle.toUpperCase()}</span>
-      <h3>{entry.title}</h3>
+      <h3>
+        {entry.title}
+        {administration && ' · ' + railways[administration]}
+      </h3>
       <VehiclePortrait vehicle={vehicle} />
       <p className="catalog-info">{chosen?.info ?? entry.info}</p>
       {entry.variants && (

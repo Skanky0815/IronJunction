@@ -2,6 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import type { CoachMotion } from './compartment-coach-motion';
 import type { CcVariant } from './cc-spec';
+import { coachPlates } from './coach-plates';
 import { ccCells } from './cc-spec';
 import { ccDoorDrives, ccDoorPart } from './cc-motion';
 import { placedCcParts } from './cc-model';
@@ -34,11 +35,16 @@ export function ccDoorAnimation(
   return { far, near, labels, update };
 }
 function doorLabels(variant: CcVariant) {
+  const plates = coachPlates.cc(variant);
   return doorLabelLayer(
     [-1, 1].flatMap((side) =>
       ccCells(variant)
         .filter((c) => !c.abort)
-        .map((c): DoorLabel => [`cc:door:${side}:${c.index}`, c.class]),
+        .map((c): DoorLabel => [
+          `cc:door:${side}:${c.index}`,
+          c.class,
+          plates.find((p) => p.index === c.index),
+        ]),
     ),
   );
 }

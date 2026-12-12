@@ -33,7 +33,7 @@ export function createWorldOmk(
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle);
-      const key = `omk:${v.brakeCab}:${v.length}:${omkVehicleVariant(v)}:${omkFill(v)}:${angle}`;
+      const key = `omk:${v.administration}:${v.brakeCab}:${v.length}:${omkVehicleVariant(v)}:${omkFill(v)}:${angle}`;
       const object = pool.take(v.id, key, () =>
         build(v, angle, materials, entries, wheels),
       );
@@ -61,6 +61,8 @@ function build(
     angle,
     false,
     omkFill(v),
+    undefined,
+    v.administration,
   );
   object.addChild(selection(v, angle));
   updateOmkMotion(object, { ...doors, wheelAngle: phase });

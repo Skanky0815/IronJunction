@@ -1,4 +1,5 @@
 import { MAINTENANCE } from '../simulation/maintenance';
+import { matchesAdministration } from '../simulation/world-fleet';
 import { validateCoalService } from './save-coal-service';
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
 import {
@@ -71,6 +72,7 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
   return (
     v.length !== b.length ||
     v.kind !== b.kind ||
+    !matchesAdministration(v, b) ||
     v.model !== b.model ||
     v.brakeCab !== b.brakeCab ||
     v.livery !== b.livery ||

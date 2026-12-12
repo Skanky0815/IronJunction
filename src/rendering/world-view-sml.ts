@@ -31,7 +31,7 @@ export function createWorldSml(
         angle = gpu ? 0 : g10Direction(pose.angle);
       const object = pool.take(
         v.id,
-        `sml:${v.brakeCab}:${smlLoad(v)}:${angle}`,
+        `sml:${v.administration}:${v.brakeCab}:${smlLoad(v)}:${angle}`,
         () => buildSml(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
@@ -53,7 +53,14 @@ function buildSml(
   entries: Map<string, Entry>,
   wheels: WheelPhases,
 ) {
-  const car = createSml(v.brakeCab, smlLoad(v), materials, angle);
+  const car = createSml(
+    v.brakeCab,
+    smlLoad(v),
+    materials,
+    angle,
+    false,
+    v.administration,
+  );
   updateSmlMotion(car, wheels.phase(v.id));
   entries.set(v.id, { object: car });
   car.addChild(selection(v, angle));

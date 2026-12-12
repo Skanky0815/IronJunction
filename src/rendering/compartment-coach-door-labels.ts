@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
-import type { Text } from 'pixi.js';
+import { type GoodsPlate, markWidth } from './goods-wagon-plates';
+import { addEmblem, flatEmblem, placeEmblem } from './goods-wagon-lettering';
 import { COACH_TEXT } from './compartment-coach-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import {
@@ -12,7 +13,7 @@ import type { DecalSpec } from './lettering/lettering';
 import { transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 
-export type DoorLabel = [id: string, text: string];
+export type DoorLabel = [id: string, text: string, plate?: GoodsPlate];
 const lists = new WeakMap<Container, DoorLabel[]>();
 const SIZE = 0.16 / 32;
 const sideOf = (id: string) => Number(id.split(':')[2]);
@@ -33,15 +34,27 @@ function doorSpec(parts: PlacedPart[], id: string): DecalSpec {
   };
 }
 
-function flatLabels(layer: Container, labels: DoorLabel[]) {
-  if (!layer.children.length)
-    for (const [id, text] of labels) {
-      const label = flatText({ ...COACH_TEXT, text });
-      label.label = id;
-      layer.addChild(label);
-    }
-  return layer.children as Text[];
+function shieldSpec(spec: DecalSpec, p: GoodsPlate): DecalSpec {
+  return {
+    ...spec,
+    anchor: { ...spec.anchor, z: p.z },
+    kx: markWidth(p),
+    kz: p.height,
+  };
 }
+
+function makeFlatLabels(layer: Container, labels: DoorLabel[]) {
+  return labels.map(([id, text, plate]) => {
+    const label = layer.addChild(flatText({ ...COACH_TEXT, text }));
+    label.label = id;
+    const sign =
+      plate && typeof document !== 'undefined'
+        ? layer.addChild(flatEmblem(plate.mark))
+        : undefined;
+    return { label, plate, sign };
+  });
+}
+const flat = new WeakMap<Container, ReturnType<typeof makeFlatLabels>>();
 
 export function updateDoorLabels(
   layer: Container,
@@ -52,14 +65,23 @@ export function updateDoorLabels(
   const labels = lists.get(layer) ?? [];
   if (gpuActive() && !sideView) {
     const lettering = createLettering();
-    for (const [id, text] of labels)
-      lettering.add({ ...COACH_TEXT, text }, doorSpec(parts, id));
+    for (const [id, text, plate] of labels) {
+      const spec = doorSpec(parts, id);
+      lettering.add({ ...COACH_TEXT, text }, spec);
+      if (plate) addEmblem(lettering, plate.mark, shieldSpec(spec, plate));
+    }
     return relayLettering(layer, lettering);
   }
-  for (const label of flatLabels(layer, labels)) {
+  const entries = flat.get(layer) ?? makeFlatLabels(layer, labels);
+  flat.set(layer, entries);
+  for (const { label, plate, sign } of entries) {
     const spec = doorSpec(parts, label.label);
     label.visible =
       sideOf(label.label) === nearSide && Math.cos(spec.along) > 0.12;
     label.setFromMatrix(flatMatrix(spec, sideView));
+    if (sign && plate) {
+      sign.visible = label.visible;
+      placeEmblem(sign, shieldSpec(spec, plate), sideView);
+    }
   }
 }

@@ -283,3 +283,72 @@ select {
   max-width: 13rem;
   padding: 0.35rem;
 }
+
+.mark-study {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--surface-1);
+  border-block: 1px solid var(--border-2);
+}
+.mark-study figure {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: 142px 32px;
+  border-right: 1px solid var(--border-1);
+}
+.mark-study canvas {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+.mark-study figure:nth-child(3) canvas {
+  filter: brightness(0.15);
+}
+.mark-study figcaption {
+  font:
+    14px Georgia,
+    serif;
+}
+
+#wagenpark {
+  padding: 20px;
+  background: var(--surface-1);
+}
+#wagenpark h2 {
+  font:
+    24px Georgia,
+    serif;
+  margin: 0 0 14px;
+}
+#wagenpark article {
+  padding: 16px 0;
+  border-top: 1px solid var(--border-2);
+}
+#wagenpark .vehicle-side-image {
+  height: clamp(150px, 24vw, 300px);
+}
+#wagenpark .vehicle-preview {
+  max-width: 1200px;
+  margin: auto;
+}
+#wagenpark select {
+  width: auto;
+  display: inline-block;
+}
+#wagenpark label {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#wagenpark small {
+  color: var(--text-muted);
+}
+.mark-study figcaption {
+  text-align: center;
+}

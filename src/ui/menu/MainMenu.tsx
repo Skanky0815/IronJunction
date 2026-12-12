@@ -1,3 +1,4 @@
+import { RailwayBadge } from '../common/RailwayBadge';
 import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
 import { currentScene } from '../app/scene';
@@ -53,6 +54,7 @@ export function MainMenu({ ctx }: { ctx: AppCtx }) {
         aria-label={pause ? 'Pausenmenü' : 'Hauptmenü'}
       >
         <header>
+          <RailwayBadge />
           <h1>Rail &amp; Freight</h1>
           <p>
             {scene.name} · {scene.kind}

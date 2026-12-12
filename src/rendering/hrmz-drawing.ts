@@ -1,3 +1,4 @@
+import { type Railway } from '../shared/railways';
 import { releaseHrmzResources } from './hrmz-resources';
 import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
@@ -13,6 +14,7 @@ export function createHrmz(
   side = false,
   mode = 'empty',
   fraction = 1,
+  mark: Railway = 'preussen',
 ) {
   const object = new Container({ label: 'hrmz:' + mode }),
     pair = mode.startsWith('pair'),
@@ -24,10 +26,10 @@ export function createHrmz(
     },
     wagons = pair
       ? [
-          hrmzMovingWagon(cab, loaded, palette, side),
-          hrmzMovingWagon(false, loaded, palette, side),
+          hrmzMovingWagon(cab, loaded, palette, side, mark),
+          hrmzMovingWagon(false, loaded, palette, side, mark),
         ]
-      : [hrmzMovingWagon(cab, false, palette, side)];
+      : [hrmzMovingWagon(cab, false, palette, side, mark)];
   object.addChild(...wagons.map((w) => w.object));
   if (loaded) object.addChild(cargo(palette, cab, angle, side, fraction));
   registerHrmzMotion(object, { angle, pair, cab, wagons });

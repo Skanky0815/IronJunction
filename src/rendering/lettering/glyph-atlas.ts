@@ -1,3 +1,4 @@
+import { drawMask, marks, markIds } from './ownership/marks';
 import { BufferImageSource, Texture } from 'pixi.js';
 import type { TextureSource } from 'pixi.js';
 import {
@@ -14,7 +15,6 @@ import {
   spriteCode,
 } from './glyph-layout';
 import type { GlyphFont, GlyphSprite } from './glyph-layout';
-import { EMBLEM_SHAPES } from './emblem-shape';
 
 type Ctx = CanvasRenderingContext2D;
 let atlas: TextureSource | null = null;
@@ -69,27 +69,6 @@ function panel(ctx: Ctx, name: 'plaque' | 'square', rim: number, r: number) {
   });
 }
 
-function drawEmblem(ctx: Ctx) {
-  const half = SPRITE_BOX.size / 2,
-    k = (half - 0.5) / 55;
-  sprite(ctx, 'discGround', () => {
-    ctx.arc(half, half, half - 0.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  sprite(ctx, 'emblem', () => {
-    ctx.translate(half, half);
-    ctx.scale(k, k);
-    ctx.arc(0, 0, 52, 0, Math.PI * 2);
-    ctx.lineWidth = 6;
-    ctx.stroke();
-    for (const shape of EMBLEM_SHAPES) {
-      ctx.beginPath();
-      shape(ctx);
-      ctx.fill();
-    }
-  });
-}
-
 function coverage(ctx: Ctx) {
   const rgba = ctx.getImageData(0, 0, ATLAS.width, ATLAS.height).data,
     out = new Uint8Array(ATLAS.width * ATLAS.height);
@@ -108,7 +87,11 @@ function drawAtlas() {
   for (const font of GLYPH_FONTS) drawFont(ctx, font);
   panel(ctx, 'plaque', 5, 8.8);
   panel(ctx, 'square', 2.9, 5.1);
-  drawEmblem(ctx);
+  for (const id of markIds)
+    for (const layer of marks[id].layers)
+      sprite(ctx, layer, () =>
+        drawMask(ctx, layer, marks[id].height, SPRITE_BOX.size),
+      );
   return coverage(ctx);
 }
 

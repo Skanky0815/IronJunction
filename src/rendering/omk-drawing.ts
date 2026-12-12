@@ -1,3 +1,4 @@
+import type { Railway } from '../shared/railways';
 import { WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { addOmkLettering } from './omk-lettering';
 import { Container, Graphics } from 'pixi.js';
@@ -16,6 +17,7 @@ export function createOmk(
   side = false,
   fill = 1,
   depth = WAGON_ART_DEPTH,
+  mark?: Railway,
 ) {
   const door = Number(omkDoorOpen(variant));
   const object = new Container(),
@@ -31,7 +33,7 @@ export function createOmk(
     staticLayers(parts, palette, angle, side),
     motion.near,
   );
-  if (!omkIsFrame(variant)) addOmkLettering(object, angle, side, depth);
+  if (!omkIsFrame(variant)) addOmkLettering(object, angle, side, depth, mark);
   addRoof(object, parts, palette, side);
   return finishOmk(object, motion, variant, side);
 }

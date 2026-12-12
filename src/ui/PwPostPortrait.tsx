@@ -1,3 +1,4 @@
+import { coachPlates } from '../rendering/coach-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedPwPostParts } from '../rendering/pwpost-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
@@ -10,7 +11,7 @@ export function PwPostPortrait({ load = 0 }: { load?: number }) {
         host.current!,
         placedPwPostParts(0, 0, load > 0),
         [
-          ['Kaiserliche Post', -0.75, 3.08],
+          coachPlates.pwpost,
           ['2678', -3.49, 3.18],
           ['Erfurt · PwPost', -0.5, 1.22],
         ],

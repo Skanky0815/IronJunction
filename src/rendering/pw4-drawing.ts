@@ -1,3 +1,5 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
 import { registerPw4Motion, updatePw4Motion } from './pw4-motion';
 import type { PlacedPart } from './modular/assembly';
@@ -6,9 +8,9 @@ import { coachLayer } from './compartment-coach-paint';
 import { omkPalette } from './omk-paint';
 import { placedPw4 } from './pw4-model';
 import { point } from './modular/assembly';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import type { MaterialPalette } from './coal-materials';
-import type { Pw4Variant } from './pw4-spec';
+import { pw4Doors, type Pw4Variant } from './pw4-spec';
 export function createPw4(
   v: Pw4Variant,
   materials: MaterialPalette,
@@ -25,15 +27,10 @@ export function createPw4(
   const doors = parts
     .filter(door)
     .map((p) => doorObject(p, v, palette, angle, side));
-  object.addChild(
-    cargo,
-    coachLayer(
-      parts.filter((p) => body(p) && !pw4IsAxle(p)),
-      palette,
-      side,
-    ),
-    ...doors.map((d) => d.object),
-  );
+  const fixed = parts.filter((p) => body(p) && !pw4IsAxle(p));
+  const shell = coachLayer(fixed, palette, side);
+  if (side && Math.cos(angle) < 0) doors.reverse();
+  object.addChild(cargo, shell, ...doors.map((d) => d.object));
   const wheels = pw4WheelLayers(object, parts, palette, side);
   registerPw4Motion(object, { doors, cargo, angle, wheels });
   updatePw4Motion(object, { door: open, side: 0, loaded });
@@ -49,7 +46,7 @@ function doorObject(
   const object = new Container();
   const tokens = p.id.split(':'),
     s = Number(tokens[2]),
-    x = Number(tokens[3]) === 0 ? -4.15 : 4.15;
+    x = pw4Doors[Number(tokens[3])];
   object.addChild(coachLayer([p], materials, side));
   lettering(object, v, x, s, angle, side);
   return { object, side: s };
@@ -63,7 +60,9 @@ function lettering(
   angle: number,
   side: boolean,
 ) {
-  const legends = createLegends(root, side);
+  const legends = wagonLegends(root, angle, side, coachPlates.pw4(x), 1, 0, [
+    s,
+  ]);
   legends.add(
     {
       text: v === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 PPü',

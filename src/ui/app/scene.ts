@@ -1,10 +1,18 @@
+import type { Region } from './regions';
 import { testLevelTitle } from '../../test-levels/catalog';
 import type { SceneTitle } from '../../test-levels/catalog';
 import { requestedTestLevel } from '../../test-levels/requested';
 
-const FALKENRIED: SceneTitle = { name: 'Falkenried', kind: 'Rangierbahnhof' };
+type RegionalScene = SceneTitle & { region: Region };
 
-export function currentScene(): SceneTitle {
+const FALKENRIED: RegionalScene = {
+  name: 'Falkenried',
+  kind: 'Rangierbahnhof',
+  region: 'preussen',
+};
+
+export function currentScene(): RegionalScene {
   const level = __TEST_LEVELS__ ? requestedTestLevel() : null;
-  return (level && testLevelTitle(level)) || FALKENRIED;
+  const title = level && testLevelTitle(level);
+  return title ? { ...title, region: FALKENRIED.region } : FALKENRIED;
 }

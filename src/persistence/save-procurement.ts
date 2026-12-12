@@ -13,12 +13,14 @@ function invalidPickup(s: GameState, p: Purchase) {
 }
 
 function invalidPurchase(s: GameState, p: Purchase, i: number) {
+  const offer = offerFor(p.model);
+  if (!p.administration || !offer?.suppliers.includes(p.administration))
+    return true;
   const delivered = p.visit !== null;
   return (
     invalidPickup(s, p) ||
     p.serial !== i + 1 ||
     p.id !== `kauf-${p.serial}` ||
-    !offerFor(p.model) ||
     p.time > s.time ||
     (delivered &&
       (!Number.isInteger(p.visit) ||

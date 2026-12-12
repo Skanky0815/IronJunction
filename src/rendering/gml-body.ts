@@ -1,7 +1,7 @@
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { flatWagonPart as part, FLAT_RED as red } from './flat-wagon-spec';
-import { GML as S } from './gml-spec';
+import { GML as S, GML_VENT_X } from './gml-spec';
 export function gmlBody(shift: number) {
   return [
     part(
@@ -38,7 +38,7 @@ function sideWall(side: number) {
     ...[1.25, 3.25].map((z) =>
       box(-5.44, side * 1.425 - 0.025, z, 10.88, 0.05, 0.06, red, 'coachPaint'),
     ),
-    ...[-3.6, 3.6].flatMap((x) => vent(x, side)),
+    ...[-GML_VENT_X, GML_VENT_X].flatMap((x) => vent(x, side)),
   ];
 }
 function vent(x: number, side: number) {

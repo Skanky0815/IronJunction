@@ -1,3 +1,5 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import { expressModelX } from './express-coach-layout';
 import { EXPRESS_IDENTITIES } from './express-coach-spec';
 import {
@@ -8,7 +10,7 @@ import {
 } from './express-coach-badges';
 import type { Container } from 'pixi.js';
 import { point } from './modular/assembly';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import type { ExpressVariant } from './express-coach-spec';
 
 export function expressLettering(
@@ -17,7 +19,12 @@ export function expressLettering(
   angle: number,
   sideView: boolean,
 ) {
-  const legends = createLegends(object, sideView);
+  const legends = wagonLegends(
+    object,
+    angle,
+    sideView,
+    coachPlates.express(variant),
+  );
   for (const side of [-1, 1])
     for (const [text, x, z, height, fill, anchor = 1] of labels(variant))
       legends.add(
@@ -46,8 +53,8 @@ function labels(v: ExpressVariant): Legend[] {
     [`${spec.city} ${spec.number}`, 0.65, 1.18, 0.08, 0xd7c18e],
     ...(v === 'b4u'
       ? [
-          ['P.St.E.V.', -3.6, 1.62, 0.09, 0xd7c18e] as Legend,
-          ['P.St.E.V.', 4.7, 1.62, 0.09, 0xd7c18e] as Legend,
+          ['P.St.E.V.', -2.68, 1.62, 0.09, 0xd7c18e] as Legend,
+          ['P.St.E.V.', 3.56, 1.62, 0.09, 0xd7c18e] as Legend,
         ]
       : []),
   ];

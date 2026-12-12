@@ -1,5 +1,13 @@
 :root,
 :root[data-theme='dark'] .world-view {
+  --railway-red: #af2227;
+  --railway-gold: #ffcf52;
+  --railway-bayern: #116ba6;
+  --railway-sachsen: #236449;
+  --railway-wuerttemberg: #822442;
+  --railway-bayern-light: #86d6ff;
+  --railway-sachsen-light: #98ddba;
+  --railway-wuerttemberg-light: #ffb1c2;
   --on-accent: #fff9e7;
   --shadow: #202820;
   --shadow-ink: #293d36;
@@ -142,4 +150,125 @@
   --green-700-ink: #a7c497;
   --green-800-ink: #b6d1a6;
   --green-900-ink: #c6dcb8;
+}
+
+:root[data-region='preussen'] {
+  --navigation: #101010;
+  --accent: #242424;
+  --accent-hover: #090909;
+  --accent-light: #f6f6f6;
+  --selection: #e3e3e3;
+  --selection-line: #414141;
+  --panel-tint: #f1f1f1;
+  --panel-night: #191919;
+  --selection-night: #414141;
+}
+
+:root[data-region='bayern'] {
+  --navigation: #15669d;
+  --accent: var(--railway-bayern);
+  --accent-hover: #095483;
+  --accent-light: var(--railway-bayern-light);
+  --selection: #d2efff;
+  --selection-line: #2782b8;
+  --panel-tint: #e5f5ff;
+  --panel-night: #102533;
+  --selection-night: #104869;
+}
+
+:root[data-region='sachsen'] {
+  --navigation: #154637;
+  --accent: var(--railway-sachsen);
+  --accent-hover: #134d36;
+  --accent-light: var(--railway-sachsen-light);
+  --selection: #d8eee0;
+  --selection-line: #458669;
+  --panel-tint: #eaf4ec;
+  --panel-night: #14251e;
+  --selection-night: #204a37;
+}
+
+:root[data-region='wuerttemberg'] {
+  --navigation: #30171f;
+  --accent: var(--railway-wuerttemberg);
+  --accent-hover: #60162e;
+  --accent-light: var(--railway-wuerttemberg-light);
+  --selection: #f3dfe4;
+  --selection-line: #953851;
+  --panel-tint: #f6edef;
+  --panel-night: #211a1e;
+  --selection-night: #562438;
+  --nav-rule: #b33850;
+}
+
+:root[data-region='baden'] {
+  --navigation: #69400d;
+  --accent: #895616;
+  --accent-hover: #603505;
+  --accent-light: #f5cd77;
+  --selection: #f9e8bc;
+  --selection-line: #8c601c;
+  --panel-tint: #faf2dd;
+  --panel-night: #241e16;
+  --selection-night: #523a17;
+  --badge-gold: var(--railway-gold);
+  --badge-red: var(--railway-red);
+  --nav-rule: var(--badge-gold);
+}
+
+:root[data-region] {
+  --nav-text: #ffffff;
+  --panel: #fcfcfa;
+  --surface-1: var(--panel);
+  --surface-2: color-mix(in srgb, var(--panel-tint) 48%, var(--panel));
+  --surface-3: var(--panel-tint);
+  --surface-4: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --surface-5: color-mix(in srgb, var(--accent) 17%, var(--panel));
+  --border-1: color-mix(in srgb, var(--accent) 24%, var(--panel));
+  --border-2: color-mix(in srgb, var(--accent) 34%, var(--panel));
+  --border-3: color-mix(in srgb, var(--accent) 55%, var(--panel));
+  --ink: #172029;
+  --ink-dark: #0e141b;
+  --text-strong: #29343c;
+  --text-muted: #414e59;
+  --text-soft: #505d68;
+  --text-faint: #59646e;
+  --accent-text: var(--accent-hover);
+}
+
+:root[data-region][data-theme='dark'] {
+  --panel: var(--panel-night);
+  --panel-tint: color-mix(in srgb, var(--accent-light) 9%, var(--panel));
+  --surface-4: color-mix(in srgb, var(--accent-light) 13%, var(--panel));
+  --surface-5: color-mix(in srgb, var(--accent-light) 19%, var(--panel));
+  --border-1: var(--surface-5);
+  --border-2: color-mix(in srgb, var(--accent-light) 30%, var(--panel));
+  --border-3: color-mix(in srgb, var(--accent-light) 50%, var(--panel));
+  --ink: #f0f4f7;
+  --ink-dark: #ffffff;
+  --text-strong: #dce3e9;
+  --text-muted: #c9d4db;
+  --text-soft: #b6c4ce;
+  --text-faint: #aab9c5;
+  --accent-text: var(--accent-light);
+  --selection: var(--selection-night);
+  --selection-line: var(--accent-light);
+}
+
+:root[data-region='preussen']:not([data-theme='dark']) {
+  --panel: #ffffff;
+  --ink: #151515;
+  --ink-dark: #000000;
+  --text-strong: #262626;
+  --text-muted: #414141;
+  --text-soft: #545454;
+  --text-faint: #606060;
+}
+
+:root[data-region='preussen'][data-theme='dark'] {
+  --ink: #f5f5f5;
+  --text-strong: #eeeeee;
+  --text-muted: #d3d3d3;
+  --text-soft: #c4c4c4;
+  --text-faint: #b7b7b7;
 }

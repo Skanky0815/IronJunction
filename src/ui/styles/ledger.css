@@ -1,3 +1,29 @@
+.cashbook-dialog,
+.offer-detail {
+  max-width: calc(100vw - 50px);
+}
+.cashbook-dialog {
+  max-height: calc(100dvh - var(--topbar-height) - 50px);
+}
+@media (max-width: 800px) {
+  .cashbook-dialog > .app-dialog-body {
+    padding: 12px;
+  }
+  .cashbook-dialog .cashbook {
+    padding: 0;
+  }
+  .cashbook-dialog .tab {
+    padding-inline: 8px;
+  }
+  .cashbook-dialog .catalog-variant {
+    padding-left: 6px;
+    gap: 6px;
+  }
+  .cashbook-dialog .catalog-order label {
+    flex-wrap: wrap;
+  }
+}
+
 .cashbook {
   padding: 12px 20px 20px;
   font-size: var(--fs-lg);
@@ -253,6 +279,27 @@
   gap: 4px 14px;
   padding: 6px 4px 6px 26px;
   font-variant-numeric: tabular-nums;
+}
+.catalog-order {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.catalog-order label,
+.catalog-order small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.catalog-order select {
+  background: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  color: var(--ink);
+  padding: 3px 6px;
+  font: inherit;
 }
 .catalog-variant-name {
   justify-content: flex-start;

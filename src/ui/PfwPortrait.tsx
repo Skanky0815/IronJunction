@@ -1,7 +1,7 @@
+import { goodsPlates } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedPfw } from '../rendering/pfw-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
-import { PFW_GEOMETRY as G } from '../shared/pfw-geometry';
 import type { Vehicle } from '../shared/types';
 export function PfwPortrait({
   vehicle,
@@ -13,11 +13,8 @@ export function PfwPortrait({
     loaded = (vehicle.load ?? 0) > 0;
   useEffect(
     () =>
-      mountWagonPortrait(
-        host.current!,
-        placedPfw(),
-        [[G.number, -4.35, 2.0]],
-        () => setFailed(true),
+      mountWagonPortrait(host.current!, placedPfw(), [goodsPlates.pfw], () =>
+        setFailed(true),
       ),
     [loaded],
   );

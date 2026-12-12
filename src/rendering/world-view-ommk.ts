@@ -27,7 +27,7 @@ export function createWorldOmmk(
         variant = ommkVehicleVariant(v);
       const object = pool.take(
         v.id,
-        `ommk:${variant}:${omkFill(v)}:${angle}`,
+        `ommk:${v.administration}:${variant}:${omkFill(v)}:${angle}`,
         () => build(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
@@ -84,6 +84,7 @@ function build(
     angle,
     false,
     omkFill(v),
+    v.administration,
   );
   car.addChild(selection(v, angle));
   entries.set(v.id, car);

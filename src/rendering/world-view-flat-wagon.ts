@@ -52,6 +52,16 @@ function selection(v: Vehicle, angle: number) {
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.2 });
 }
 
+function buildFlat(v: Vehicle, materials: MaterialPalette) {
+  return createFlatWagon(
+    flatWagonVariant(v)!,
+    flatWagonLoad(v),
+    materials,
+    0,
+    false,
+    v.administration,
+  );
+}
 function placeWagon(
   entries: Map<string, Container>,
   materials: MaterialPalette,
@@ -63,12 +73,16 @@ function placeWagon(
 ) {
   const variant = flatWagonVariant(v)!,
     load = flatWagonLoad(v);
-  const object = pool.take(v.id, `flat:${variant}:${load}`, () => {
-    const root = createFlatWagon(variant, load, materials);
-    root.addChild(selection(v, 0));
-    entries.set(v.id, root);
-    return root;
-  });
+  const object = pool.take(
+    v.id,
+    `flat:${v.administration}:${variant}:${load}`,
+    () => {
+      const root = buildFlat(v, materials);
+      root.addChild(selection(v, 0));
+      entries.set(v.id, root);
+      return root;
+    },
+  );
   const pose = flatWagonTrackPose(s, v);
   object.position.set(pose.x, pose.y);
   turnObject(object, pose.angle, {

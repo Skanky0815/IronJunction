@@ -16,7 +16,7 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
     palette = pw3Palette(materials);
   const parts = placedPw3Parts(angle),
     near = Math.cos(angle) >= 0 ? 1 : 0;
-  const doors = pw3DoorLayers(parts, palette, side);
+  const doors = pw3DoorLayers(parts, palette, side, angle);
   const { loaded, empty } = bodyLayers(parts, palette, side);
   const wheels = { graphics: new Graphics(), parts, palette, angle, side };
   car.addChild(wheels.graphics, doors[1 - near], empty, loaded, doors[near]);

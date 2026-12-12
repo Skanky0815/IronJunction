@@ -1,3 +1,4 @@
+import type { Railway } from '../../shared/railways';
 import type { Offer } from '../../simulation/procurement';
 import { groupOfferFamilies, type OfferFamily } from './offer-families';
 
@@ -21,10 +22,15 @@ export function catalogFamilies(
   all: Offer[],
   kind: OfferKind,
   search: string,
+  railway: Railway | null = null,
 ): OfferFamily[] {
   const query = normalize(search);
   const families = groupOfferFamilies(
-    query ? all : all.filter((o) => o.kind === kind),
+    all.filter(
+      (o) =>
+        (query || o.kind === kind) &&
+        (!railway || o.suppliers.includes(railway)),
+    ),
   );
   if (!query) return families;
   return families.flatMap((family) => {

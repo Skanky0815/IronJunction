@@ -1,13 +1,12 @@
+import { goodsPlates, ownedPlate } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedSsml } from '../rendering/ssml-model';
 import { ssmlLoad } from '../rendering/ssml-vehicle';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 import type { Vehicle } from '../shared/types';
-export function SsmlPortrait({
-  vehicle,
-}: {
-  vehicle: Pick<Vehicle, 'model'> & Partial<Pick<Vehicle, 'load' | 'cargo'>>;
-}) {
+type PortraitVehicle = Pick<Vehicle, 'model' | 'administration'> &
+  Partial<Pick<Vehicle, 'load' | 'cargo'>>;
+export function SsmlPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   const load = ssmlLoad({
@@ -16,10 +15,13 @@ export function SsmlPortrait({
   });
   useEffect(
     () =>
-      mountWagonPortrait(host.current!, placedSsml(load), [], () =>
-        setFailed(true),
+      mountWagonPortrait(
+        host.current!,
+        placedSsml(load),
+        [ownedPlate(goodsPlates.ssml, vehicle.administration)],
+        () => setFailed(true),
       ),
-    [load],
+    [load, vehicle.administration],
   );
   return (
     <div

@@ -84,5 +84,5 @@ export function describePw4() {
   document.querySelector('.toolbar > span')!.textContent =
     'Pw4ü pr04 · Baukastenentwurf · mit und ohne Faltenbalg';
   document.querySelector('footer')!.textContent =
-    'A: mit Faltenbalg · B: ohne Faltenbalg (historische Zuordnung offen). 01 schräg · 02 Seite · 03 Gegenseite · 04/05 Stirnseiten · 06 Türen offen mit Gepäck. 18,59 m LüP und 11,40 m Drehzapfenabstand als vorläufige Arbeitsmaße; eigene Seiten-/Türteilung nach Modellreferenzen. Pw4ü im D-Zug; beide Bauformen kaufbar. Keine Hoheitszeichen. REF: Stellwerk.';
+    'A: mit Faltenbalg · B: ohne Faltenbalg (historische Zuordnung offen). 01 schräg · 02 Seite · 03 Gegenseite · 04/05 Stirnseiten · 06 Türen offen mit Gepäck. 18,59 m LüP und 11,40 m Drehzapfenabstand als vorläufige Arbeitsmaße; eigene Seiten-/Türteilung nach Modellreferenzen. Pw4ü im D-Zug; beide Bauformen kaufbar. Hoheitszeichen auf beiden Schiebetüren. REF: Stellwerk.';
 }

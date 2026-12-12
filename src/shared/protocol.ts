@@ -1,3 +1,4 @@
+import type { Railway } from './railways';
 import type {
   Arrival,
   GameState,
@@ -62,7 +63,7 @@ export type Command =
     }
   | { type: 'givePrecedence'; service: ServiceId }
   | { type: 'stampTrain'; service: ServiceId; number: number }
-  | { type: 'buyVehicle'; model: string }
+  | { type: 'buyVehicle'; model: string; administration?: Railway }
   | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
   | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
   | { type: 'startShunting'; locomotiveId: string }

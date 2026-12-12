@@ -1,3 +1,5 @@
+import { railways } from '../../shared/railways';
+import { offerFor } from '../../simulation/procurement';
 import { finishedWagon } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
 import {
@@ -33,8 +35,13 @@ function gameUse(c: WagonClass) {
   return work.length ? work.join(', ') : 'nur im Katalog';
 }
 
+function supplierFacts(c: WagonClass): Fact[] {
+  if (!offerFor(c.model)) return [];
+  return [['Erhältlich bei', c.suppliers.map((id) => railways[id]).join(', ')]];
+}
 function templateFacts(c: WagonClass): Fact[] {
   return [
+    ...supplierFacts(c),
     ...(c.pattern
       ? [['Baumuster', mark(c.pattern, 'Baumuster', c.assumed)] as Fact]
       : []),
@@ -151,6 +158,7 @@ export function wagonEntries(): CatalogEntry[] {
     .map((c) => ({
       id: c.key,
       group: c.group,
+      suppliers: c.suppliers,
       title: title(c),
       subtitle: c.name,
       portrait: portrait(c),

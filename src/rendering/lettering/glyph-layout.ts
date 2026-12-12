@@ -1,3 +1,4 @@
+import { markLayers } from './ownership/marks';
 export const GLYPH_FONTS = ['bold', 'plain', 'serif'] as const;
 export type GlyphFont = (typeof GLYPH_FONTS)[number];
 export const GLYPH_SPRITES = [
@@ -5,8 +6,7 @@ export const GLYPH_SPRITES = [
   'plaqueRim',
   'squareGround',
   'squareRim',
-  'discGround',
-  'emblem',
+  ...markLayers,
 ] as const;
 export type GlyphSprite = (typeof GLYPH_SPRITES)[number];
 

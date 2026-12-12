@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { postWindowWall, postSideSurface } from './pwpost-windows';
+import { postWindowWall } from './pwpost-windows';
 import { PWPOST as P, PWPOST_DOORS, pwpostPart } from './pwpost-spec';
 export function pwpostBody() {
   return [
@@ -44,7 +44,6 @@ function sideWall(side: number) {
       box(x, side * 1.46 - 0.01, 1.31, 0.025, 0.02, 2.03, P.dark),
     ),
     ...sideRails(side),
-    ...postBadge(side),
     box(-3.6, side * 1.53 - 0.012, 2.23, 0.17, 0.024, 0.024, P.black),
   ];
 }
@@ -69,40 +68,4 @@ function sideRails(side: number) {
       ),
     ),
   ]);
-}
-const EAGLE = [
-  [-0.1, 2.62],
-  [0.02, 2.58],
-  [0.07, 2.69],
-  [0.14, 2.69],
-  [0.19, 2.58],
-  [0.31, 2.62],
-  [0.23, 2.49],
-  [0.17, 2.51],
-  [0.19, 2.31],
-  [0.1, 2.38],
-  [0.02, 2.31],
-  [0.04, 2.51],
-  [-0.03, 2.49],
-];
-function postBadge(side: number) {
-  const y = side * 1.49;
-  return [
-    postSideSurface(
-      [
-        point(-0.15, y, 2.72),
-        point(0.35, y, 2.72),
-        point(0.35, y, 2.35),
-        point(0.1, y, 2.2),
-        point(-0.15, y, 2.35),
-      ],
-      side,
-      0xd1d8ce,
-    ),
-    postSideSurface(
-      EAGLE.map(([x, z]) => point(x, y + side * 0.008, z)),
-      side,
-      0x303832,
-    ),
-  ];
 }

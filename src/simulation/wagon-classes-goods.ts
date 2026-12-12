@@ -22,6 +22,7 @@ export const goodsWagons: WagonDraft[] = [
   ...gmlWagons,
   goods({
     key: 'g',
+    pattern: 'A2',
     shape: 'covered',
     mark: 'G',
     name: 'Gedeckter Güterwagen',
@@ -42,6 +43,7 @@ export const goodsWagons: WagonDraft[] = [
   }),
   goods({
     key: 'omk',
+    pattern: 'A1',
     shape: 'open',
     mark: 'Omk',
     name: 'Offener Güterwagen, niedrige Bordwand',
@@ -121,6 +123,7 @@ export const goodsWagons: WagonDraft[] = [
   }),
   goods({
     key: 'smlru',
+    pattern: 'A4',
     shape: 'stake',
     mark: 'Sml (Ru)',
     name: 'Rungenwagen',
@@ -161,6 +164,7 @@ export const goodsWagons: WagonDraft[] = [
   ...bolsterWagons,
   goods({
     key: 'v',
+    pattern: 'A8',
     shape: 'slatted',
     mark: 'V',
     name: 'Verschlagwagen für Kleinvieh',
@@ -176,6 +180,7 @@ export const goodsWagons: WagonDraft[] = [
   }),
   goods({
     key: 'kr',
+    pattern: 'A7',
     shape: 'lidded',
     mark: 'Kr',
     name: 'Klappdeckelwagen',

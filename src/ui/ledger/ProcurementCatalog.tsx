@@ -1,3 +1,9 @@
+import { RailwayBadge } from '../common/RailwayBadge';
+import {
+  RailwayFilter,
+  type RailwayFilterProps,
+} from '../common/RailwayFilter';
+import { railways, type Railway } from '../../shared/railways';
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, Info, Search } from 'lucide-react';
 import type { Command, GameState } from '../../shared/types';
@@ -13,18 +19,23 @@ import type { OfferFamily } from './offer-families';
 import { catalogFamilies, OFFER_KINDS, type OfferKind } from './catalog-search';
 
 type Props = { state: GameState; command: (c: Command) => void };
-type ItemProps = Props & { onDetail: (model: string) => void };
+type Choice = { model: string; administration?: Railway };
+type ItemProps = Props & {
+  railway: Railway | null;
+  onDetail: (choice: Choice) => void;
+};
 
 function DetailButton({
   offer,
   onDetail,
-}: Pick<ItemProps, 'onDetail'> & { offer: Offer }) {
+  choice,
+}: Pick<ItemProps, 'onDetail'> & { offer: Offer; choice: Choice }) {
   return (
     <button
       type="button"
       className="catalog-variant-name"
       aria-label={`Details zu ${offer.label}`}
-      onClick={() => onDetail(offer.model)}
+      onClick={() => onDetail(choice)}
     >
       <Info size={13} aria-hidden="true" />
       {offer.label}
@@ -32,16 +43,52 @@ function DetailButton({
   );
 }
 
-function VariantRow({
-  state,
-  command,
+function Supplier({
   offer,
-  onDetail,
-}: ItemProps & { offer: Offer }) {
-  const reason = purchaseReason(state, offer.model);
+  value,
+  change,
+}: {
+  offer: Offer;
+  value: Railway;
+  change: (id: Railway) => void;
+}) {
+  const { suppliers } = offer;
+  if (suppliers.length === 1)
+    return <small>Nur bei {railways[suppliers[0]]}</small>;
+  return (
+    <label>
+      Verwaltung{' '}
+      <select
+        aria-label={'Verwaltung für ' + offer.label}
+        value={value}
+        onChange={(event) => change(event.target.value as Railway)}
+      >
+        {suppliers.map((id) => (
+          <option key={id} value={id}>
+            {railways[id]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function choiceFor(offer: Offer, id: Railway): Choice {
+  if (id === offer.suppliers[0]) return { model: offer.model };
+  return { model: offer.model, administration: id };
+}
+
+function VariantRow(props: ItemProps & { offer: Offer }) {
+  const { state, command, offer, onDetail, railway } = props;
+  const [value, change] = useState<Railway>(offer.suppliers[0]);
+  const purchase = choiceFor(offer, railway ?? value);
+  const reason = purchaseReason(state, offer.model, purchase.administration);
   return (
     <li className="catalog-variant">
-      <DetailButton offer={offer} onDetail={onDetail} />
+      <div className="catalog-order">
+        <DetailButton choice={purchase} offer={offer} onDetail={onDetail} />
+        {!railway && <Supplier offer={offer} value={value} change={change} />}
+      </div>
       <span>{mark(offer.price, 0)}</span>
       <span>{mark(offer.upkeep)} / Tag</span>
       <button
@@ -49,7 +96,7 @@ function VariantRow({
         className="secondary compact"
         disabled={!!reason}
         aria-label={`${offer.label} kaufen`}
-        onClick={() => command({ type: 'buyVehicle', model: offer.model })}
+        onClick={() => command({ type: 'buyVehicle', ...purchase })}
       >
         Kaufen
       </button>
@@ -62,6 +109,24 @@ function familyPrice(family: OfferFamily) {
   const from = mark(Math.min(...family.offers.map((o) => o.price)), 0);
   const n = family.offers.length;
   return n > 1 ? `${n} Varianten · ab ${from}` : from;
+}
+
+function FamilyTitle({ family }: { family: OfferFamily }) {
+  const [offer] = family.offers;
+  return (
+    <>
+      {offer.kind === 'locomotive' && (
+        <span
+          className="loco-origin"
+          data-railway={offer.suppliers[0]}
+          aria-hidden="true"
+        >
+          <RailwayBadge railway={offer.suppliers[0]} />
+        </span>
+      )}
+      <b>{family.title}</b>
+    </>
+  );
 }
 
 function FamilyItem(
@@ -77,7 +142,7 @@ function FamilyItem(
     <li className="catalog-family">
       <button type="button" aria-expanded={open} onClick={onToggle}>
         <Chevron size={14} aria-hidden="true" />
-        <b>{family.title}</b>
+        <FamilyTitle family={family} />
         <small>{familyPrice(family)}</small>
       </button>
       {open && (
@@ -108,14 +173,19 @@ function SearchField(props: { search: string; onSearch: (s: string) => void }) {
 
 function FamilyList(
   props: ItemProps & {
+    empty: string;
     families: OfferFamily[];
     expanded: (id: string) => boolean;
     onToggle: (id: string) => void;
   },
 ) {
-  const { families, expanded, onToggle, ...rest } = props;
+  const { families, expanded, onToggle, empty, ...rest } = props;
   if (!families.length)
-    return <p className="subtle">Keine passenden Fahrzeuge gefunden.</p>;
+    return (
+      <p className="subtle" role="status">
+        {empty}
+      </p>
+    );
   return (
     <ul className="catalog-families">
       {families.map((f) => (
@@ -131,12 +201,14 @@ function FamilyList(
   );
 }
 
-function CatalogFilter(props: {
-  kind: OfferKind | null;
-  search: string;
-  onKind: (k: OfferKind) => void;
-  onSearch: (s: string) => void;
-}) {
+function CatalogFilter(
+  props: RailwayFilterProps & {
+    kind: OfferKind | null;
+    search: string;
+    onKind: (k: OfferKind) => void;
+    onSearch: (s: string) => void;
+  },
+) {
   return (
     <div className="catalog-filter">
       <Tabs
@@ -145,7 +217,10 @@ function CatalogFilter(props: {
         value={props.kind}
         onChange={props.onKind}
       />
-      <SearchField search={props.search} onSearch={props.onSearch} />
+      <div className="catalog-tools">
+        <RailwayFilter {...props} />
+        <SearchField search={props.search} onSearch={props.onSearch} />
+      </div>
     </div>
   );
 }
@@ -154,13 +229,16 @@ function useCatalogState() {
   const [kind, setKind] = useState<OfferKind>('locomotive'),
     [search, setSearch] = useState(''),
     [open, setOpen] = useState<string | null>(null),
-    [detail, setDetail] = useState<string | null>(null);
-  const families = catalogFamilies(offers(), kind, search);
+    [detail, setDetail] = useState<Choice | null>(null);
+  const [railway, setRailway] = useState<Railway | null>(null);
+  const families = catalogFamilies(offers(), kind, search, railway);
   const expanded = (id: string) =>
     open === id || (!!search && families.length === 1);
   return {
     kind,
     setKind,
+    railway,
+    onRailway: setRailway,
     search,
     setSearch,
     open,
@@ -172,6 +250,16 @@ function useCatalogState() {
   };
 }
 
+function emptyMessage({
+  kind,
+  railway,
+  search,
+}: ReturnType<typeof useCatalogState>) {
+  if (railway && kind === 'locomotive' && !search.trim())
+    return `Für ${railways[railway]} werden derzeit keine Lokomotiven angeboten.`;
+  return 'Keine passenden Fahrzeuge gefunden.';
+}
+
 export function ProcurementCatalog(props: Props) {
   const c = useCatalogState();
   return (
@@ -180,12 +268,16 @@ export function ProcurementCatalog(props: Props) {
       aria-label="Fahrzeugkatalog Beschaffung"
     >
       <CatalogFilter
+        railway={c.railway}
+        onRailway={c.onRailway}
         kind={c.search ? null : c.kind}
         search={c.search}
         onKind={(k) => (c.setKind(k), c.setSearch(''), c.setOpen(null))}
         onSearch={c.setSearch}
       />
       <FamilyList
+        empty={emptyMessage(c)}
+        railway={c.railway}
         {...props}
         families={c.families}
         expanded={c.expanded}
@@ -193,7 +285,7 @@ export function ProcurementCatalog(props: Props) {
         onDetail={c.setDetail}
       />
       {c.detail && (
-        <OfferDetailDialog model={c.detail} onClose={() => c.setDetail(null)} />
+        <OfferDetailDialog {...c.detail} onClose={() => c.setDetail(null)} />
       )}
     </section>
   );

@@ -1,5 +1,6 @@
 import { MAINTENANCE } from './maintenance';
 import type { Vehicle } from '../shared/types';
+import type { Railway } from '../shared/railways';
 import { initialWagonFacing } from './vehicle-orientation';
 import { locomotiveClass } from './locomotive-classes';
 import { wagonClass, wagonSpec } from './wagon-classes';
@@ -15,6 +16,19 @@ const INITIAL_VEHICLE_COUNT = 7;
 const OPEN_MODEL = 'Om · Offener Verbandswagen';
 const COVERED_MODEL = 'G · Gedeckter Verbandswagen';
 const BRAKE_CAB_WAGONS = [3, 4, 6];
+const START_RAILWAYS: Partial<Record<string, Railway>> = {
+  'wagen-02': 'bayern',
+  'wagen-03': 'baden',
+  'wagen-05': 'sachsen',
+};
+
+export function matchesAdministration(vehicle: Vehicle, base: Vehicle) {
+  return (
+    vehicle.administration === base.administration ||
+    (vehicle.administration === 'preussen' &&
+      Object.hasOwn(START_RAILWAYS, base.id))
+  );
+}
 
 function identity(id: string, i: number) {
   const open = i <= 3;
@@ -71,6 +85,7 @@ function initialVehicle(i: number): Vehicle {
     maintained: { hours: 0, mileage: 0 },
     ...costFields(identity(id, i).model, identity(id, i).kind),
     owner: OWN_FLEET,
+    administration: i ? (START_RAILWAYS[id] ?? 'preussen') : T3.administration,
     destination: null,
     orderId: null,
     facing: i === 0 ? 1 : initialWagonFacing(id),
@@ -99,9 +114,10 @@ function passengerCoach(
   seed: number,
 ): Vehicle {
   const id = `personenwagen-${i}`;
-  const { mark: code, model } = coachClass(i);
+  const { mark: code, model, suppliers } = coachClass(i);
   return {
     ...base['wagen-04'],
+    administration: suppliers[0],
     id,
     facing: initialWagonFacing(id, seed),
     number: `${code} ${32100 + i}`,

@@ -46,8 +46,10 @@ export function FirstSteps({ children }: { children?: ReactNode }) {
       <p>
         Falkenried ist ein kleiner preußischer Rangierbahnhof um 1920. Du
         übernimmst die Rangierlok T 3, stellst Wagen zu, bedienst die Stellwerke
-        und fertigst Übergabe- und Personenzüge ab. Jeder Wagen bewegt sich
-        einzeln auf dem echten Gleisnetz.
+        und fertigst Übergabe- und Personenzüge ab. Das Wappen neben dem
+        Stationsnamen zeigt die Bahnverwaltung. Alle sechs Startwagen gehören
+        dir, auch wenn sie unterschiedliche Hoheitszeichen tragen. Für die
+        Zustellung zählen Wagennummer und Auftrag im Inspektor.
       </p>
       {children}
       <h3>So startest du</h3>

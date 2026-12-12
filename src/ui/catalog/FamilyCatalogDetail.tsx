@@ -1,14 +1,18 @@
+import type { Railway } from '../../shared/railways';
 import { useEffect, useState } from 'react';
 import { CatalogDetail } from './CatalogDetail';
 import type { CatalogEntry } from './catalog-entries';
 import { matchingCatalogMember } from './catalog-families';
+type FamilyProps = {
+  entry: CatalogEntry;
+  administration?: Railway;
+  query: string;
+};
 export function FamilyCatalogDetail({
   entry,
   query,
-}: {
-  entry: CatalogEntry;
-  query: string;
-}) {
+  administration,
+}: FamilyProps) {
   const requested = matchingCatalogMember(entry, query)?.id;
   const [id, setId] = useState(requested ?? entry.members?.[0]?.id ?? entry.id);
   useEffect(() => {
@@ -25,7 +29,12 @@ export function FamilyCatalogDetail({
           onChange={setId}
         />
       )}
-      <CatalogDetail key={chosen.id} entry={chosen} query={query} />
+      <CatalogDetail
+        administration={administration}
+        key={chosen.id}
+        entry={chosen}
+        query={query}
+      />
     </div>
   );
 }

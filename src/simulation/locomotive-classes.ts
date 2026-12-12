@@ -1,3 +1,4 @@
+import type { Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
 import type { Vehicle } from '../shared/types';
 import type { TrainCategory } from './train-categories';
@@ -9,6 +10,8 @@ import { tenderRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
 
 export type LocomotiveClass = {
+  administration: Railway;
+  suppliers: readonly Railway[];
   key: string;
   model: string;
   short: string;
@@ -52,13 +55,29 @@ function assumptions(row: LocomotiveRow, estimated: boolean) {
   ];
 }
 
-function fromRow(row: LocomotiveRow): LocomotiveClass {
-  const service = serviceClasses[row.short];
-  const estimated = row.tractiveEffort === null && service?.tractiveEffort;
+const designations: Record<Railway, string> = {
+  preussen: 'Preußische',
+  bayern: 'Bayerische',
+  sachsen: 'Sächsische',
+  wuerttemberg: 'Württembergische',
+  baden: 'Badische',
+};
+
+function designation(row: LocomotiveRow, administration: Railway) {
   return {
     key: row.key,
-    model: `Preußische ${row.short}`,
+    administration,
+    suppliers: [administration],
+    model: `${designations[administration]} ${row.short}`,
     short: row.short,
+  };
+}
+
+function fromRow(row: LocomotiveRow, administration: Railway): LocomotiveClass {
+  const service = serviceClasses[administration]?.[row.short];
+  const estimated = row.tractiveEffort === null && service?.tractiveEffort;
+  return {
+    ...designation(row, administration),
     name: `${row.tender ? 'Schlepptenderlok' : 'Tenderlok'} ${row.short}`,
     number: `${row.short} · ${row.serial}`,
     tender: row.tender,
@@ -82,12 +101,15 @@ function fromRow(row: LocomotiveRow): LocomotiveClass {
   };
 }
 
-export const locomotiveClasses: LocomotiveClass[] = [
+const prussianRows = [
   ...schnellzugRows,
   ...personenzugRows,
   ...gueterzugRows,
   ...tenderRows,
-].map(fromRow);
+];
+export const locomotiveClasses: LocomotiveClass[] = prussianRows.map((row) =>
+  fromRow(row, 'preussen'),
+);
 
 export function locomotiveClass(model: string) {
   return locomotiveClasses.find((c) => c.model === model) ?? null;

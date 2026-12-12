@@ -1,3 +1,4 @@
+import { type Railway } from '../shared/railways';
 import { gmlMovingPart } from './gml-moving';
 import { Container } from 'pixi.js';
 import { gmlLettering } from './gml-lettering';
@@ -26,6 +27,7 @@ export function createGml(
   side = false,
   motion = stillGml(),
   game = false,
+  mark: Railway = 'preussen',
 ) {
   const root = new Container({ label: 'vehicle:gml' }),
     palette = omkPalette(materials);
@@ -36,7 +38,7 @@ export function createGml(
   );
   body.cacheAsTexture(false);
   root.addChild(body);
-  gmlLettering(root, cab, angle, side);
+  gmlLettering(root, cab, angle, side, mark);
   remember(root, body, { cab, game, loaded, angle, side, palette }, motion);
   return root;
 }

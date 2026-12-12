@@ -55,3 +55,23 @@ test('Omk lab provides contextual wheels and hinged doors without writing a game
     await page.evaluate(() => localStorage.getItem('rail-and-freight-save')),
   ).toBeNull();
 });
+
+test('wagon ownership study shows the four details and selectable Omk variants', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=wagenzeichen#viewport');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  for (const name of ['Preußen', 'Bayern', 'Sachsen', 'Baden']) {
+    await expect(page.getByLabel('Eigentumszeichen ' + name)).toBeVisible();
+    const label = 'Omk · Eigentumszeichen · ' + name;
+    const entry = page
+      .locator('#placed-assets option')
+      .filter({ hasText: label });
+    await page
+      .locator('#placed-assets')
+      .selectOption({ label: await entry.innerText() });
+    await expect(page.locator('#placed-assets option:checked')).toContainText(
+      label,
+    );
+  }
+});

@@ -1,3 +1,5 @@
+import type { Railway } from '../../shared/railways';
+import { RailwayFilter } from '../common/RailwayFilter';
 import { useMemo, useState } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
@@ -90,7 +92,13 @@ function useCatalogFilter() {
   const [group, setGroup] = useState<CatalogGroup>('T');
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
-  const catalog = useMemo(() => groupCatalogFamilies(catalogEntries()), []);
+  const [railway, setRailway] = useState<Railway | null>(null);
+  const catalog = useMemo(() => {
+    const entries = catalogEntries();
+    return groupCatalogFamilies(
+      railway ? entries.filter((e) => e.suppliers.includes(railway)) : entries,
+    );
+  }, [railway]);
   const entries = catalog.filter((e) =>
     searching ? catalogMatches(e, query) : e.group === group,
   );
@@ -98,7 +106,34 @@ function useCatalogFilter() {
     setGroup(g);
     setQuery('');
   };
-  return { group, chooseGroup, query, setQuery, searching, entries };
+  return {
+    group,
+    chooseGroup,
+    query,
+    setQuery,
+    searching,
+    entries,
+    railway,
+    setRailway,
+  };
+}
+
+function CatalogTools(f: ReturnType<typeof useCatalogFilter>) {
+  return (
+    <>
+      <div className="catalog-toolbar">
+        <GroupTabs
+          value={f.group}
+          active={!f.searching}
+          onChange={f.chooseGroup}
+        />
+      </div>
+      <div className="catalog-tools">
+        <RailwayFilter railway={f.railway} onRailway={f.setRailway} />
+        <SearchField query={f.query} onChange={f.setQuery} />
+      </div>
+    </>
+  );
 }
 
 function CatalogBody() {
@@ -107,14 +142,7 @@ function CatalogBody() {
   const selected = f.entries.find((e) => e.id === selectedId) ?? f.entries[0];
   return (
     <div className="catalog-content">
-      <div className="catalog-toolbar">
-        <GroupTabs
-          value={f.group}
-          active={!f.searching}
-          onChange={f.chooseGroup}
-        />
-        <SearchField query={f.query} onChange={f.setQuery} />
-      </div>
+      <CatalogTools {...f} />
       <div className="catalog-body">
         <EntryList
           entries={f.entries}
@@ -122,7 +150,11 @@ function CatalogBody() {
           showGroup={f.searching}
           onSelect={setSelectedId}
         />
-        <CatalogSelection entry={selected} query={f.query} />
+        <CatalogSelection
+          entry={selected}
+          query={f.query}
+          railway={f.railway}
+        />
       </div>
     </div>
   );
@@ -143,14 +175,21 @@ export function VehicleCatalog({ onClose }: { onClose: () => void }) {
 }
 
 function CatalogSelection({
+  railway,
   entry,
   query,
 }: {
   entry?: CatalogEntry;
+  railway: Railway | null;
   query: string;
 }) {
   return entry ? (
-    <FamilyCatalogDetail key={entry.id} entry={entry} query={query} />
+    <FamilyCatalogDetail
+      key={entry.id}
+      entry={entry}
+      query={query}
+      administration={railway ?? undefined}
+    />
   ) : (
     <p className="subtle">Keine passende Bauart gefunden.</p>
   );

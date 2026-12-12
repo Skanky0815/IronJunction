@@ -48,7 +48,7 @@ function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
   );
 }
 
-type PortraitVehicle = Pick<Vehicle, 'model' | 'kind'> & {
+type PortraitVehicle = Pick<Vehicle, 'model' | 'kind' | 'administration'> & {
   brakeCab?: boolean;
   length?: number;
   load?: number;
@@ -92,7 +92,10 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   pwpost: (v) => <PwPostPortrait load={v.load} />,
   pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
   hrmz: (v) => (
-    <HrmzPortrait cab={v.brakeCab ?? wagonClass(v.model)?.cab === 'always'} />
+    <HrmzPortrait
+      administration={v.administration}
+      cab={v.brakeCab ?? wagonClass(v.model)?.cab === 'always'}
+    />
   ),
   sml: (v) => smlPortrait(v),
   cc: (v) => <CcPortrait vehicle={v} />,
@@ -103,7 +106,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   'compartment-coach': (v) => <CompartmentCoachPortrait vehicle={v} />,
   ommk: (v) => <OmmkPortrait vehicle={v} />,
   omk: (v) => <OmkPortrait vehicle={{ ...v, brakeCab: v.brakeCab ?? false }} />,
-  g10: (v) => <G10Portrait cab={v.brakeCab ?? false} />,
+  g10: (v) => (
+    <G10Portrait administration={v.administration} cab={v.brakeCab ?? false} />
+  ),
 };
 function PortraitImage({ vehicle }: { vehicle: PortraitVehicle }) {
   const kind = vehicleKind(vehicle);
@@ -113,6 +118,7 @@ function PortraitImage({ vehicle }: { vehicle: PortraitVehicle }) {
 function smlPortrait(vehicle: PortraitVehicle) {
   return (
     <SmlPortrait
+      administration={vehicle.administration}
       cab={vehicle.brakeCab ?? false}
       load={smlLoad({ load: vehicle.load ?? 0, cargo: vehicle.cargo ?? '' })}
     />

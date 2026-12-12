@@ -1,9 +1,10 @@
+import { coachPlates } from './coach-plates';
+import { wagonLegends } from './goods-wagon-lettering';
 import type { Container } from 'pixi.js';
-import { createLegends, wallSpec } from './lettering/lettering';
+import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 
 const LEGENDS: [string, number, number, number][] = [
-  ['Kaiserliche Post', 0.1, 3.08, 0.16],
   ['2678', -3.49, 3.18, 0.15],
   ['2678', 3.46, 3.18, 0.15],
   ['Erfurt · PwPost', 0.1, 1.22, 0.075],
@@ -15,7 +16,7 @@ export function addPwPostLettering(
   angle: number,
   sideView: boolean,
 ) {
-  const legends = createLegends(object, sideView);
+  const legends = wagonLegends(object, angle, sideView, coachPlates.pwpost, 1);
   for (const side of [-1, 1])
     for (const [text, x, z, height] of LEGENDS)
       legends.add(

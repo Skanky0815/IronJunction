@@ -188,7 +188,7 @@ function procurementHandlers(): Pick<
   'buyVehicle' | 'purchasePickup'
 > {
   return {
-    buyVehicle: (s, c) => buyVehicle(s, c.model),
+    buyVehicle: (s, c) => buyVehicle(s, c.model, c.administration),
     purchasePickup: (s, c) => setPurchasePickup(s, c.purchaseId, c.pickup),
   };
 }
