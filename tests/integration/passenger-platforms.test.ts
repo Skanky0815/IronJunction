@@ -97,3 +97,60 @@ describe('Personenhalt am Bahnsteig der gestellten Fahrstraße', () => {
     expect(passengerTrack(s, s.passenger!)).toBe('g0');
   });
 });
+
+it('warnt vor Gleis 3 einmal, behält P 802 beim Laden und akzeptiert die korrigierte Einfahrt', () => {
+  const s = waitingAtN();
+  const parked = s.consists.find((c) => c.path[0].edgeId === 'g2')!;
+  parked.path = [{ edgeId: 'saw', direction: 1 }];
+  parked.head = 60;
+  const warnings = (state: GameState) =>
+    state.events.filter((e) => e.radio?.line?.id === 'route-mismatch');
+  const points = ['W04', 'W03'];
+  for (const switchId of points) applyCommand(s, { type: 'switch', switchId });
+  for (const signalId of ['N', 'F'])
+    applyCommand(s, { type: 'lockDetectedRoute', signalId });
+  expect(warnings(s).map((e) => e.message)).toEqual([
+    'Ähm, hier P 802. Ich soll in Falkenried Fahrgäste aufnehmen, aber Gleis 3 hat keinen Bahnsteig. Kannst du mir ein Bahnsteiggleis stellen?',
+  ]);
+  expect(warnings(s)[0].radio?.targets).toContainEqual({
+    kind: 'signal',
+    id: 'F',
+  });
+  const copy = validateSave(JSON.parse(JSON.stringify(s)));
+  for (let i = 0; i < 200; i++) tick(copy);
+  expect(warnings(copy)).toHaveLength(1);
+  expect(penalties(copy)).toHaveLength(0);
+  expect(consist(copy).speed).toBe(0);
+  const route = copy.preparedRoutes.find((r) => r.signalId === 'F')!;
+  applyCommand(copy, { type: 'releasePreparedRoute', routeId: route.id });
+  for (const switchId of points)
+    applyCommand(copy, { type: 'switch', switchId });
+  applyCommand(copy, { type: 'lockDetectedRoute', signalId: 'F' });
+  for (const signalId of ['N', 'SpO', 'F'])
+    applyCommand(copy, { type: 'signal', signalId, enabled: true });
+  runUntil(copy, (s) => s.passenger!.phase === 'boarding', 20000);
+  expect(front(copy).edgeId).toBe('g1');
+  expect(consist(copy).train?.number).toBe(802);
+  expect(copy.passenger!.stops).toBe(1);
+  expect(penalties(copy)).toHaveLength(0);
+  expect(warnings(copy)).toHaveLength(1);
+  expect(validateSave(copy)).toEqual(copy);
+});
+
+it('meldet eine bereits vorbereitete falsche Einfahrt beim Eintreffen auch vor Fahrtfreigabe', () => {
+  const s = createWorld();
+  parkShunterInShed(s);
+  for (const switchId of ['W04', 'W09'])
+    applyCommand(s, { type: 'switch', switchId });
+  for (const signalId of ['N', 'F'])
+    applyCommand(s, { type: 'lockDetectedRoute', signalId });
+  const calls = () =>
+    s.events.filter((e) => e.radio?.line?.id === 'route-mismatch');
+  expect(calls()).toHaveLength(0);
+  applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 600 });
+  runUntil(s, (s) => grantOffers(s) || calls().length > 0, 60000);
+  expect(calls()[0].message).toContain('Gleis 5 hat keinen Bahnsteig');
+  runUntil(s, (s) => s.passenger!.phase === 'atSignal', 20000);
+  expect(calls()).toHaveLength(1);
+  expect(penalties(s)).toHaveLength(0);
+});

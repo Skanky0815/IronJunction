@@ -1,8 +1,4 @@
-import {
-  passengerTrack,
-  counterId,
-  CROSSING_TIMES,
-} from '../simulation/passenger-crossings';
+import { counterId, CROSSING_TIMES } from '../simulation/passenger-crossings';
 import { platformStop } from '../simulation/station-stops';
 import type {
   Consist,
@@ -10,7 +6,8 @@ import type {
   PassengerTraffic,
   ServiceFormation,
 } from '../shared/types';
-import { occupancy } from '../simulation/track';
+import { platformTracks } from '../simulation/train-goals';
+import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
 import { PASSENGER_DWELL } from '../simulation/passenger';
@@ -128,7 +125,12 @@ function boardingOutsidePlatform(
   p: PassengerTraffic,
   c: Consist,
 ) {
-  const edgeId = passengerTrack(s, p);
+  const { edgeId, direction } = locate(s.network, c.path, c.head);
+  if (
+    !platformTracks(s.network, direction).includes(edgeId) ||
+    (p.stop && p.stop.edgeId !== edgeId)
+  )
+    return true;
   const low = platformStop(s.network, -1, edgeId).distance - 40;
   const high = platformStop(s.network, 1, edgeId).distance + 40;
   return (

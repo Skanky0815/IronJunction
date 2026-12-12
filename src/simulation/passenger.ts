@@ -1,5 +1,7 @@
+import { warnOnEntry } from './route-advice';
 import {
   configureCounterPassenger,
+  passengerPlatform,
   recordCrossingPartner,
   nextCrossingDue,
   crossingWait,
@@ -187,6 +189,7 @@ function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   }
   admitted(s, 'passenger');
   beginPassengerVisit(s, p, c, side);
+  warnOnEntry(s, c);
   launchArrival(s, c, side, arrival);
 }
 function beginPassengerVisit(
@@ -279,6 +282,8 @@ function enterPlatform(
   c: Consist,
   platformStop: PassengerStop,
 ) {
+  if (s.interlockingMode === 'automatic' && !passengerPlatform(s, p))
+    return trafficWait(s, p, who(s, p), 'Kein passendes Bahnsteiggleis frei.');
   retarget(c, platformStop);
   p.stop = platformStop;
   dispatchTraffic(

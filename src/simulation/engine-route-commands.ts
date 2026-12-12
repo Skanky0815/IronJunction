@@ -1,3 +1,4 @@
+import { warnRoute } from './route-advice';
 import type {
   Consist,
   GameState,
@@ -76,6 +77,7 @@ export function lockDetectedRoute(
       : `${locked} Jetzt Signal freigeben.`,
     notice ? 'info' : 'success',
   );
+  warnRoute(s, route);
 }
 function buildAndAdmit(s: GameState, command: CommandOf<'prepareRoute'>) {
   if (s.preparedRoutes.some((p) => p.signalId === command.signalId))
@@ -107,6 +109,7 @@ export function prepareRoute(s: GameState, command: CommandOf<'prepareRoute'>) {
       `${route.id}: Signal ${route.signalId} → ${s.network.edges[route.edgeId].name} festgelegt.${hint}`,
       notice ? 'info' : 'success',
     );
+    warnRoute(s, route);
   } catch (error) {
     restorePoints(s, previous);
     throw error;

@@ -10,6 +10,7 @@ export type VoiceLineId =
   | 'pull-out-permit'
   | 'transfer-signal'
   | 'transfer-track'
+  | 'route-mismatch'
   | 'missed-stop'
   | 'switch-wrong'
   | 'wagons-set-down'

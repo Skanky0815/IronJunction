@@ -1,3 +1,4 @@
+import { expressPlatform } from './train-goals';
 import { stationArrival, stationOf } from './station-arrival';
 import { PW_DETACHED_PHASES } from './freight-pw';
 import { passengerTrack } from './passenger-crossings';
@@ -126,7 +127,14 @@ function throughItinerary(
   const awaited = t.siding && overtakeAwaited(s, t) && overtaker(s, t);
   const awaits = awaited ? { awaits: { id: awaited.id, move: 2 } } : {};
   return {
-    moves: throughMoves(s.network, service, t),
+    moves: throughMoves(
+      s.network,
+      service,
+      t,
+      service === 'express'
+        ? expressPlatform(s, c)?.position.edgeId
+        : undefined,
+    ),
     index: throughIndex[t.phase],
     current: standing(s, c),
     ...awaits,
@@ -229,15 +237,20 @@ function afterMove(t: Itinerary): Itinerary {
 }
 
 function activeItineraries(s: GameState, c: Consist, own: Itinerary) {
-  const all = s.consists
-    .filter((other) => other.id !== c.id)
+  const active = s.consists
+    .filter((other) => other.id !== c.id && !other.offstage)
     .map((other) => ({ other, theirs: itinerary(s, other) }))
     .filter((o): o is { other: Consist; theirs: Itinerary } => !!o.theirs);
-  const awaited = [
-    own,
-    ...all.filter((o) => !o.other.offstage).map((o) => o.theirs),
-  ].map((t) => t.awaits?.id);
-  return all.filter((o) => !o.other.offstage || awaited.includes(o.other.id));
+  const awaited = [own, ...active.map((o) => o.theirs)].map(
+    (t) => t.awaits?.id,
+  );
+  for (const other of s.consists) {
+    if (!other.offstage || other.id === c.id || !awaited.includes(other.id))
+      continue;
+    const theirs = itinerary(s, other);
+    if (theirs) active.push({ other, theirs });
+  }
+  return active;
 }
 
 function conflictFrom(s: GameState, c: Consist, state: Itinerary) {

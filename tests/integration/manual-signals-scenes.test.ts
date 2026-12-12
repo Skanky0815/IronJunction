@@ -16,6 +16,8 @@ import {
   signalControlsMovement,
   signalStations,
 } from '../../src/simulation/interlocking-system';
+import { createGame } from '../../src/simulation/fixed-timetable';
+import { availablePlatform } from '../../src/simulation/train-goals';
 import { testLevels } from '../../src/test-levels/levels';
 import { parked } from '../../src/test-levels/kit';
 import { expressGoodsWagon } from '../../src/simulation/express-goods';
@@ -285,6 +287,31 @@ for (const scene of scenes) {
       for (const sig of network.signals)
         if (!sig.blockPost && sig.kind !== 'distant') aspect(s, sig.id, false);
     });
+    if (
+      network.stations?.[0]?.trackIds.some((id) =>
+        network.stopMarkers.some((m) => m.platform && m.position.edgeId === id),
+      ) &&
+      ['west', 'east'].every((id) =>
+        network.portals.some((portal) => portal.id === id),
+      )
+    ) {
+      it.each(['eastbound', 'westbound'] as const)(
+        'findet einen erreichbaren Personenhalt mit Weiterfahrt %s',
+        (direction) => {
+          const game = createGame();
+          const c = game.consists.find(
+            (x) => x.id === game.passenger!.consistId,
+          )!;
+          const s = networkState(structuredClone(network), game.vehicles, [c]);
+          applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+          const marker = availablePlatform(s, c, 'passenger', direction);
+          expect(marker?.platform).toBe(true);
+          expect(network.stations![0].trackIds).toContain(
+            marker!.position.edgeId,
+          );
+        },
+      );
+    }
     for (const sig of network.signals)
       it('Signal ' + sig.id, () => checkSignal(network, sig));
     for (const route of routes) {

@@ -1,3 +1,5 @@
+import { buildStations } from './world-stations';
+import { platformTracks } from './train-goals';
 import type {
   GameState,
   Network,
@@ -20,7 +22,7 @@ import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 export type { Move } from './station-routes';
 type Direction = ThroughTraffic['direction'];
 
-export const OVERTAKING_TRACKS = ['g2', 'g3', 'g4'];
+export const OVERTAKING_TRACKS = buildStations()[0].freightTrackIds;
 
 type Service = ThroughServiceId;
 
@@ -40,15 +42,16 @@ export function throughMoves(
   network: Network,
   service: Service,
   t: Pick<ThroughTraffic, 'direction' | 'siding'>,
+  platform?: string,
 ) {
-  const key = `${service}:${t.direction}:${t.siding ?? '-'}`;
+  const key = JSON.stringify([service, t.direction, t.siding, platform]);
   return cachedMoves(network, key, () => {
     const travel = travelOf(t.direction);
     const entry = serviceEntry(network, service, travel),
       exit = serviceExit(network, service, travel);
     return movesAlong(network, portalStart(entry), [
       { stop: stationHomeStop(network, entry), stand: true },
-      ...middleStops(network, service, t),
+      ...middleStops(network, service, t, platform),
       { stop: portalExitGoal(network, exit), stand: false },
     ]);
   });
@@ -58,9 +61,10 @@ function middleStops(
   network: Network,
   service: Service,
   t: Pick<ThroughTraffic, 'direction' | 'siding'>,
+  platform?: string,
 ) {
   if (haltsAtPlatform(service))
-    return [{ stop: haltStop(network, t.direction), stand: true }];
+    return [{ stop: haltStop(network, t.direction, platform), stand: true }];
   if (!t.siding) return [];
   const travel = t.direction === 'westbound' ? -1 : 1;
   return [{ stop: stationSidingStop(network, t.siding, travel), stand: true }];
@@ -79,11 +83,13 @@ export const throughIndex: Record<ThroughTraffic['phase'], number> = {
   departing: 2,
 };
 
-export const HALT_TRACK = 'g1';
+export const HALT_TRACK = buildStations()[0].trackIds[1];
 export const haltsAtPlatform = (service: Service) => service === 'express';
 
-export function haltStop(network: Network, d: Direction) {
-  return platformStop(network, d === 'westbound' ? -1 : 1, HALT_TRACK);
+export function haltStop(network: Network, d: Direction, edgeId?: string) {
+  const dir = d === 'westbound' ? -1 : 1;
+  const tracks = platformTracks(network, dir);
+  return platformStop(network, dir, edgeId ?? tracks[1] ?? tracks[0]);
 }
 
 export function sidingStop(s: GameState, siding: string, direction: Direction) {

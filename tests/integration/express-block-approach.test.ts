@@ -38,13 +38,17 @@ function blockPlatform(wagons: Consist) {
   wagons.head = 380;
 }
 
-it('zieht den D bei Fahrt am Bk1 bis vor das Einfahrsignal vor, wenn sein Bahnsteiggleis belegt ist', () => {
+it('zieht den D bei Fahrt am Bk1 bis vor das Einfahrsignal vor, wenn beide Bahnsteiggleise belegt sind', () => {
   const { s, d, wagons } = expressHeldAtBk1();
   expect(locate(s.network, d.path, d.head)).toMatchObject({
     edgeId: 'approachEast',
     distance: BK + 10,
   });
   blockPlatform(wagons);
+  const other = s.consists[2];
+  const previous = { path: other.path, head: other.head };
+  other.path = [{ edgeId: 'g0', direction: 1 }];
+  other.head = 380;
   expect(signalAspect(s, 'Bk1')).toBe('proceed');
   runUntil(s, () => d.target === null && waitsAt(d, 'N'), 4000);
   expect(locate(s.network, d.path, d.head)).toMatchObject({
@@ -53,6 +57,11 @@ it('zieht den D bei Fahrt am Bk1 bis vor das Einfahrsignal vor, wenn sein Bahnst
   });
   expect(signalAspect(s, 'N')).toBe('halt');
   expect(signalAspect(s, 'Bk1')).toBe('halt');
+  for (let i = 0; i < 200; i++) tick(s);
+  expect(d.speed).toBe(0);
+  Object.assign(other, previous);
+  runUntil(s, () => s.express!.phase === 'boarding', 16000);
+  expect(locate(s.network, d.path, d.head).edgeId).toBe('g0');
 });
 
 it('lässt den D vor Bk1 stehen, solange der Block dahinter belegt ist', () => {
@@ -61,4 +70,13 @@ it('lässt den D vor Bk1 stehen, solange der Block dahinter belegt ist', () => {
   for (let i = 0; i < 2000; i++) tick(s);
   expect(d.head).toBe(before);
   expect(signalAspect(s, 'Bk1')).toBe('halt');
+});
+
+it('wechselt nach dem Halt am Bk1 auf das freie Bahnsteiggleis und fährt danach zum Streckenziel', () => {
+  const { s, d, wagons } = expressHeldAtBk1();
+  blockPlatform(wagons);
+  runUntil(s, () => s.express!.phase === 'boarding', 16000);
+  expect(locate(s.network, d.path, d.head).edgeId).toBe('g0');
+  runUntil(s, () => s.express!.completedVisits === 1, 40000);
+  expect(d.offstage).toBe('west');
 });

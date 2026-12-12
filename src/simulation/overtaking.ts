@@ -4,8 +4,13 @@ import type {
   ThroughServiceId,
   ThroughTraffic,
 } from '../shared/types';
-import { consistLength, occupancy } from './track';
-import { OVERTAKING_TRACKS, sidingStop } from './through-routes';
+import { serviceExit, serviceEntry } from './service-portals';
+import { travelOf } from './portals';
+import { portalStart } from './station-routes';
+import { reachesExit } from './train-goals';
+import { consistLength, occupancy, routeTo } from './track';
+import { stationOf } from './station-arrival';
+import { sidingStop } from './through-routes';
 
 export const OVERTAKE_WINDOW = 600;
 const SIDING_MARGIN = 10;
@@ -58,16 +63,45 @@ function sidingFree(s: GameState, edgeId: string) {
 }
 
 export function sidingFits(s: GameState, edgeId: string, length: number) {
+  const signals = s.network.signals.filter(
+    (sig) => sig.kind === 'ground' && sig.position.edgeId === edgeId,
+  );
+  if (
+    !signals.some((sig) => sig.position.direction === 1) ||
+    !signals.some((sig) => sig.position.direction === -1)
+  )
+    return false;
   const west = sidingStop(s, edgeId, 'westbound'),
     east = sidingStop(s, edgeId, 'eastbound');
   return east - west - SIDING_MARGIN >= length;
 }
 
+export function sidingConnected(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+  edgeId: string,
+) {
+  const travel = travelOf(t.direction);
+  const from = portalStart(serviceEntry(s.network, service, travel));
+  const exit = serviceExit(s.network, service, travel).position;
+  const direction = travel === 'west' ? -1 : 1;
+  const distance = sidingStop(s, edgeId, t.direction);
+  const approach = routeTo(s.network, from, edgeId, distance, true);
+  return (
+    approach?.legs.at(-1)?.direction === direction &&
+    reachesExit(s.network, { edgeId, direction, distance }, exit)
+  );
+}
+
 export function chooseSiding(s: GameState, c: Consist) {
   const length = consistLength(s, c);
   return (
-    OVERTAKING_TRACKS.find(
-      (edgeId) => sidingFree(s, edgeId) && sidingFits(s, edgeId, length),
+    stationOf(s.network).freightTrackIds.find(
+      (edgeId) =>
+        sidingFree(s, edgeId) &&
+        sidingFits(s, edgeId, length) &&
+        (!s.goods || sidingConnected(s, 'goods', s.goods, edgeId)),
     ) ?? null
   );
 }

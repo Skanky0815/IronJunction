@@ -1,3 +1,4 @@
+import { warnOnEntry } from './route-advice';
 import type {
   Consist,
   GameState,
@@ -13,6 +14,7 @@ import {
 } from './express-goods';
 import { expressGoodsArchived } from './express-goods-halt';
 import {
+  platformUnavailable,
   atHalt,
   boardingDone,
   closeDoors,
@@ -214,6 +216,7 @@ function startVisit(run: Run, c: Consist) {
     return;
   }
   beginVisit(run, c);
+  warnOnEntry(s, c);
   launchArrival(s, c, side, arrival);
 }
 
@@ -230,6 +233,10 @@ function goal(run: Run) {
 }
 
 function drive(run: Run, c: Consist) {
+  if (platformUnavailable(run, c)) {
+    approachHome(run, c);
+    return;
+  }
   const target = goal(run);
   dispatchTraffic(
     run.s,
@@ -347,11 +354,9 @@ function arrive(run: Run, c: Consist, front: Front) {
 }
 
 function stationEdge(run: Run, edgeId: string) {
-  if (run.s.interlockingMode === 'manual')
-    return run.s.network.stations?.some((station) =>
-      station.trackIds.includes(edgeId),
-    );
-  return edgeId === 'g1' || edgeId === run.t.siding;
+  return run.s.network.stations?.some((station) =>
+    station.trackIds.includes(edgeId),
+  );
 }
 
 function recordPassage(run: Run, c: Consist, front: Front) {

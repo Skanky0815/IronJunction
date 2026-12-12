@@ -219,12 +219,13 @@ function PassengerTrainItem() {
       B3, zwei C3 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck aus.
       Er hält an dem Bahnsteiggleis, auf das du ihn mit der Einfahrfahrstraße
       schickst, auch wenn du erst während der Anfahrt auf das andere Gleis
-      wechselst. Im Automatikbetrieb nimmt er Gleis 1, der Gegenzug Gleis 2.
-      Führt die Fahrstraße auf ein Gleis ohne Bahnsteig, entfällt der Halt und
-      das Kassenbuch bucht eine Strafe. Das hohe Zugführerabteil des Pw3 zeigt
-      zur Lok. Beim Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur
-      Bahnsteigseite. Auch bei später Freigabe der Ausfahrt wartet der Zug vor
-      dem Anfahren 2,5 Sekunden, bis die Türen geschlossen sind.
+      wechselst. Der Lokführer funkt, wenn der Bahnsteig fehlt, der Zug zu lang
+      ist oder die Weiterfahrt unmöglich ist. Prüfe die Einfahrt vor der
+      Freigabe. Erst ein tatsächlich verfehlter Halt kostet eine Strafe. Die
+      Automatik weicht bei Bedarf auf ein freies Bahnsteiggleis aus. Beim
+      Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur Bahnsteigseite.
+      Auch bei später Freigabe der Ausfahrt wartet der Zug vor dem Anfahren 2,5
+      Sekunden, bis die Türen geschlossen sind.
     </li>
   );
 }
@@ -234,7 +235,7 @@ function ExpressGoodsItem() {
     <li>
       An manchen Tagen kündigt die Disposition <b>Expressgut</b> an: Der
       morgendliche D bringt einen dreiachsigen gedeckten Wagen II c 13 am
-      Zugschluss, den sein Personal auf Gleis 2 abkuppelt. Stelle ihn zügig zum
+      Zugschluss, den sein Personal am Bahnsteig abkuppelt. Stelle ihn zügig zum
       Güterschuppen und entlade das Expressgut. Zum abendlichen D schiebst du
       denselben Wagen mit der Rangierlok an den Zugschluss und wählst{' '}
       <b>Dem D beistellen</b>. Verpasst du den Halt, fährt der D ohne ihn; der
@@ -262,16 +263,15 @@ export function PassengerSection() {
         <PassengerTrainItem />
         <li>
           Der D fährt mit P 8, Pw4, vier vierachsigen Abteilwagen (CC, ABC4) und
-          Gepäck-/Postwagen und hält drei Minuten am Bahnsteig von Gleis 2;
-          halte das Gleis zu seiner Zeit frei. Der S fährt mit S 9, Pw4ü und
-          fünf Durchgangswagen ohne planmäßigen Halt durch, beachtet aber Halt
-          zeigende Signale. Der Durchgangsgüterzug fährt mit einer G 8.1 und 20
-          Wagen. Der Pwg steht direkt hinter dem Tender; sein erhöhtes
-          Dienstabteil zeigt zur Lok. Naht ein D oder S, wartet der Güterzug auf
-          einem freien Gleis 3–5 und wird überholt; halte dafür ein Harfengleis
-          frei. Ist Gleis 2 belegt, lässt das automatische Stellwerk S, Dg und
-          Sonderzug auf ein freies Gleis 3–5 einfahren; dort warten sie auf ihre
-          Ausfahrt.
+          Gepäck-/Postwagen. Er hält drei Minuten am Bahnsteig, bevorzugt auf
+          Gleis 2. Der S fährt mit S 9, Pw4ü und fünf Durchgangswagen ohne
+          planmäßigen Halt durch, beachtet aber Halt zeigende Signale. Der
+          Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
+          direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
+          Naht ein D oder S, wartet der Güterzug auf einem freien Gleis 3–5 und
+          wird überholt; halte dafür ein Harfengleis frei. Ist Gleis 2 belegt,
+          lässt das automatische Stellwerk S, Dg und Sonderzug auf ein freies
+          Gleis 3–5 einfahren; dort warten sie auf ihre Ausfahrt.
         </li>
         <ExpressGoodsItem />
         <li>

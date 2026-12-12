@@ -145,6 +145,24 @@ export const DRIVER_LINES: LineTable = {
       falkenried: (v) => setDown(v, 'falkenried'),
     },
   },
+  'route-mismatch': {
+    '*': {
+      standard: (v) => {
+        if (v.reason === 'length')
+          return `Hier ${v.train}. Mein Zug ist zu lang für ${v.track}. Kannst du mir ein längeres Gleis stellen?`;
+        if (v.reason === 'exit')
+          return `Hier ${v.train}. Von ${v.track} komme ich nicht weiter in meine Richtung. Prüfst du bitte die Einfahrt?`;
+        return `Ähm, hier ${v.train}. Ich soll in ${v.station} Fahrgäste aufnehmen, aber ${v.track} hat keinen Bahnsteig. Kannst du mir ein Bahnsteiggleis stellen?`;
+      },
+      falkenried: (v) => {
+        if (v.reason === 'length')
+          return `Hier ${v.train}. Für ${v.track} bin ick zu lang. Haste ein längeres Gleis für mich?`;
+        if (v.reason === 'exit')
+          return `Hier ${v.train}. Von ${v.track} komm ick nich weiter in meine Richtung. Prüfste bitte die Einfahrt?`;
+        return `Ähm, hier ${v.train}. Ick soll in ${v.station} Leute mitnehmen, aber ${v.track} hat keen Bahnsteig. Stellste mir ein Bahnsteiggleis?`;
+      },
+    },
+  },
   'missed-stop': {
     '*': {
       standard: (v) =>

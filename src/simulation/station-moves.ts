@@ -1,3 +1,4 @@
+import { platformTracks } from './train-goals';
 import type { Network } from '../shared/types';
 import { exitGoal, travelOf } from './portals';
 import { serviceEntry, serviceExit } from './service-portals';
@@ -23,7 +24,7 @@ export function cachedMoves(
 export function passengerMoves(
   network: Network,
   direction: Direction,
-  edgeId = 'g0',
+  edgeId = platformTracks(network, direction === 'westbound' ? -1 : 1)[0],
 ) {
   return cachedMoves(network, `passenger:${edgeId}:${direction}`, () => {
     const travel = travelOf(direction);

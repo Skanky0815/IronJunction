@@ -10,10 +10,7 @@ import { occupancy } from '../simulation/track';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
 import { serviceLines, THROUGH_SERVICES } from '../simulation/train-services';
 import { sameWagons } from '../simulation/through-fleet';
-import {
-  OVERTAKING_TRACKS,
-  haltsAtPlatform,
-} from '../simulation/through-routes';
+import { haltsAtPlatform } from '../simulation/through-routes';
 import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
 import { shape } from './save-shape';
 import { expressGoodsTrail } from './save-express-goods';
@@ -71,7 +68,11 @@ function invalidAwait(t: ThroughTraffic) {
   return !['express', 'rapid', 'special'].includes(t.awaitService);
 }
 
-function invalidSiding(service: ThroughServiceId, t: ThroughTraffic) {
+function invalidSiding(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+) {
   if (invalidAwait(t)) return true;
   if (t.siding === null) return sidingPhases.includes(t.phase);
   if (t.siding === undefined) return true;
@@ -79,7 +80,7 @@ function invalidSiding(service: ThroughServiceId, t: ThroughTraffic) {
     haltsAtPlatform(service) ||
     (service !== 'goods' && t.awaitService !== null) ||
     typeof t.siding !== 'string' ||
-    !OVERTAKING_TRACKS.includes(t.siding)
+    !s.network.stations?.some((st) => st.freightTrackIds.includes(t.siding!))
   );
 }
 
@@ -128,7 +129,7 @@ function invalidThrough(
     invalidTiming(t) ||
     !['eastbound', 'westbound'].includes(t.direction) ||
     !Object.hasOwn(throughLabels, t.phase) ||
-    invalidSiding(service, t) ||
+    invalidSiding(s, service, t) ||
     invalidTrain(s, service, t, c)
   );
 }

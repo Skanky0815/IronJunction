@@ -16,7 +16,8 @@ const FROZEN = ['arriving', 'boarding', 'departing'];
 
 export function plannedStop(s: GameState, p: PassengerTraffic): PassengerStop {
   const c = s.consists.find((c) => c.id === p.consistId)!;
-  const marker = stationStopAhead(s, c);
+  const marker =
+    s.interlockingMode === 'manual' ? stationStopAhead(s, c) : undefined;
   if (!marker) {
     const direction = p.direction === 'westbound' ? -1 : 1;
     const stop = platformStop(s.network, direction, passengerTrack(s, p));

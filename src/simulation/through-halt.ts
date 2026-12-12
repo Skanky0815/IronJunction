@@ -1,3 +1,5 @@
+import { expressPlatform } from './train-goals';
+import { trafficWait } from './traffic';
 import type { Consist } from '../shared/types';
 import {
   expressGoodsAtHalt,
@@ -7,7 +9,7 @@ import { holdForDoors, openDoors } from './passenger-doors';
 import { recordArrival } from './timetable';
 import { serviceLines } from './train-services';
 import { haltStop, haltsAtPlatform } from './through-routes';
-import { consistOf, setPhase, type Front, type Run } from './through-run';
+import { who, consistOf, setPhase, type Front, type Run } from './through-run';
 import { automaticDispatch } from './dispatcher';
 import { stationOf, stationStopAhead } from './station-arrival';
 
@@ -22,7 +24,8 @@ function setPlatform(run: Run) {
 
 export function haltTarget(run: Run) {
   const planned = haltStop(run.s.network, run.t.direction);
-  if (automaticDispatch(run.s)) return planned;
+  if (automaticDispatch(run.s))
+    return expressPlatform(run.s, consistOf(run.s, run.t))?.position ?? planned;
   return setPlatform(run) ?? planned;
 }
 
@@ -73,4 +76,24 @@ export function boardingDone(run: Run, c: Consist) {
 
 export function closeDoors(run: Run, c: Consist) {
   if (run.t.phase === 'departing') holdForDoors(run.s, c);
+}
+
+export function platformUnavailable(run: Run, c: Consist) {
+  if (
+    !haltsAtPlatform(run.service) ||
+    run.t.phase === 'departing' ||
+    !automaticDispatch(run.s)
+  )
+    return false;
+  const marker = expressPlatform(run.s, c);
+  if (
+    marker &&
+    c.target === null &&
+    c.journey &&
+    c.journey.edgeId !== marker.position.edgeId
+  )
+    delete c.journey;
+  if (marker) return false;
+  trafficWait(run.s, run.t, who(run), 'Kein passendes Bahnsteiggleis frei.');
+  return true;
 }
