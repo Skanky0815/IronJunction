@@ -56,8 +56,9 @@ export function FirstSteps({ children }: { children?: ReactNode }) {
       <StartList />
       <p className="subtle">
         Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen, mit
-        gedrückter rechter Maustaste drehen und neigen. Dieses Handbuch öffnest
-        du jederzeit über das Buchsymbol rechts oben.
+        gedrückter rechter Maustaste drehen und neigen. Am Kartenrand stoppt die
+        Kamera automatisch. Das Handbuch öffnest du über das Buchsymbol rechts
+        oben.
       </p>
     </>
   );

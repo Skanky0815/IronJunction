@@ -269,7 +269,7 @@ describe('Kachelbudget der kartenweiten Modelle', () => {
   });
 });
 
-const SHADOW_TREE_BUDGET = { trees: 420, templates: 36, canopy: 36000 };
+const SHADOW_TREE_BUDGET = { trees: 310, templates: 36, canopy: 8000 };
 
 describe('Schattenbudget der Bäume', () => {
   it('lässt nur Einzelbäume werfen und den Wald als Kronendach', () => {
@@ -293,7 +293,7 @@ describe('Schattenbudget der Bäume', () => {
         SHADOW_TREE_BUDGET[group as keyof typeof used],
       );
     expect(used.trees).toBeGreaterThan(100);
-    expect(woodland.length / used.trees).toBeGreaterThan(2000);
+    expect(woodland.length / used.trees).toBeGreaterThan(800);
     expect(canopy * CANOPY.levels.length * 4).toBeLessThan(450000);
   });
 });

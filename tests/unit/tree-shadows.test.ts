@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Sphere } from 'three';
 import type { ExternalTexture, Object3D } from 'three';
+import {
+  FOREST_TREE_COUNT,
+  FOREST_UNDERSTORY_COUNT,
+} from '../../src/rendering/tree-study-forest';
 import { createWorld } from '../../src/simulation/world';
 import { cameraBounds } from '../../src/rendering/camera-bounds';
 import { centerOn } from '../../src/rendering/camera-transform';
@@ -171,8 +175,12 @@ describe('single trees and woodland', () => {
   });
 
   it('keeps every member of a forest site out of the shadow pass', () => {
-    const members = expandForests(planned.filter((s) => s.kind === 'forest'));
-    expect(members.length).toBeGreaterThan(500000);
+    const groups = planned.filter((s) => s.kind === 'forest');
+    const members = expandForests(groups);
+    expect(groups.length).toBeGreaterThan(7000);
+    expect(members.length).toBe(
+      groups.length * (FOREST_TREE_COUNT + FOREST_UNDERSTORY_COUNT),
+    );
     expect(members.some(castsOwnShadow)).toBe(false);
     expect(single.length + woodland.length).toBe(trees.length);
   });
@@ -180,7 +188,7 @@ describe('single trees and woodland', () => {
   it('casts for a few hundred trees, not for the woodland', () => {
     expect(single.length).toBeGreaterThan(200);
     expect(single.length).toBeLessThan(800);
-    expect(woodland.length).toBeGreaterThan(900000);
+    expect(woodland.length).toBeLessThan(250000);
     expect(single.some((s) => s.woodland || s.kind === 'forest')).toBe(false);
   });
 

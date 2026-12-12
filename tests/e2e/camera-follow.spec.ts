@@ -5,6 +5,7 @@ import {
   dispatch,
   mapXY,
   openTestLevel,
+  pauseGame,
   selectVehicle,
   steadyCamera,
   runShunter,
@@ -140,4 +141,25 @@ test('the followed locomotive stays centred low in the map while turning and zoo
       })
       .toBe(true);
   }
+});
+
+test('the Westhafen transfer releases the camera at the portal', async ({
+  page,
+}) => {
+  test.slow();
+  await openTestLevel(page, 'e2e-kartenrand');
+  await pauseGame(page);
+  const map = page.getByTestId('world-map');
+  await page.keyboard.press(',');
+  await expect(map).toHaveAttribute('data-camera-rotation', '0');
+  await selectVehicle(page, T3);
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await steadyCamera(page);
+  await runShunter(page);
+  await expect(map).toHaveAttribute('data-follow', '', { timeout: 60000 });
+  await expect(map).toHaveAttribute('data-follow-moving', 'false');
+  await steadyCamera(page);
+  const west = await cameraX(page);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => cameraX(page)).toBeLessThan(west);
 });

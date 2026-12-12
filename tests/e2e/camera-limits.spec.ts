@@ -1,6 +1,9 @@
+import { cameraBounds } from '../../src/rendering/camera-bounds';
+import { visibleWorld } from '../../src/rendering/camera-transform';
+import { createWorld } from '../../src/simulation/world';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openTestLevel, point, steadyCamera } from './helpers';
+import { openTestLevel, point, ready, steadyCamera } from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-g81-gerade';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { interlockingFocusPoint } from '../../src/rendering/interlocking-building-placement';
@@ -77,4 +80,86 @@ test('the flattest tilt still opens the interlocking at its building', async ({
   await expect(
     page.getByRole('heading', { name: /Testgleis West$/ }),
   ).toBeVisible();
+});
+
+test('Falkenried stops drag and keyboard pan at both exits and releases inward', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  const box = (await map.boundingBox())!;
+  const bounds = cameraBounds(createWorld().network);
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.keyboard.press(',');
+  await expect(map).toHaveAttribute('data-camera-rotation', '0');
+  await steadyCamera(page);
+  await page.keyboard.press('o');
+  const scale = await attribute(page, 'data-camera-scale');
+  const edges = async () =>
+    visibleWorld(
+      {
+        scale,
+        tx: await attribute(page, 'data-camera-x'),
+        ty: await attribute(page, 'data-camera-y'),
+      },
+      { clientWidth: box.width, clientHeight: box.height },
+    );
+  for (const direction of [-1, 1]) {
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x - direction * box.width * 16, middle.y);
+    await page.mouse.up();
+    const west = direction < 0;
+    const edge = async () =>
+      west ? (await edges()).left : (await edges()).right;
+    const limit = west ? bounds.minX : bounds.maxX;
+    await expect.poll(edge).toBeCloseTo(limit, 3);
+    await page.keyboard.press(west ? 'ArrowLeft' : 'ArrowRight');
+    await page.keyboard.press('o');
+    await steadyCamera(page);
+    expect(await attribute(page, 'data-camera-scale')).toBe(scale);
+    expect(await edge()).toBeCloseTo(limit, 3);
+    await page.keyboard.press(west ? 'ArrowRight' : 'ArrowLeft');
+    await expect
+      .poll(async () => (limit - (await edge())) * direction)
+      .toBeGreaterThan(0);
+  }
+});
+
+test('the north and south edges stop the viewport while zoomed in', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  await page.keyboard.press(',');
+  await expect(map).toHaveAttribute('data-camera-rotation', '0');
+  await steadyCamera(page);
+  for (let i = 0; i < 5; i++) await page.keyboard.press('i');
+  const box = (await map.boundingBox())!;
+  const bounds = cameraBounds(createWorld().network);
+  for (const north of [true, false]) {
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + (north ? 1 : -1) * box.height * 10);
+    await page.mouse.up();
+    await page.keyboard.press(north ? 'ArrowUp' : 'ArrowDown');
+    await steadyCamera(page);
+    const visible = visibleWorld(
+      {
+        scale: await attribute(page, 'data-camera-scale'),
+        squash: await attribute(page, 'data-camera-squash'),
+        tx: await attribute(page, 'data-camera-x'),
+        ty: await attribute(page, 'data-camera-y'),
+      },
+      { clientWidth: box.width, clientHeight: box.height },
+    );
+    expect(north ? visible.top : visible.bottom).toBeCloseTo(
+      north ? bounds.minY : bounds.maxY,
+      3,
+    );
+  }
 });
