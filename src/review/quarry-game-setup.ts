@@ -1,3 +1,5 @@
+import { landingCaptureScene } from './landing-capture-mode';
+import { seedOmkPreviewCargo } from './omk-game-cargo';
 import { createWorld } from '../simulation/world';
 import { quarrySite } from '../simulation/quarry-site';
 import { validateSave } from '../persistence/save';
@@ -13,6 +15,8 @@ export function quarryGameSetup() {
     s.vehicles['wagen-01'].length / 2;
   s.consists = s.consists.filter((other) => other.id !== 'c2');
   s.interlockingMode = 'automatic';
+  if (landingCaptureScene() === 'schotter')
+    seedOmkPreviewCargo(s, s.vehicles['wagen-02'], 'Schotter');
   s.paused = true;
   return validateSave(s);
 }

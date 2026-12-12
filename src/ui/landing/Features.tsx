@@ -1,88 +1,42 @@
-import {
-  ArrowLeftRight,
-  Building2,
-  CalendarClock,
-  Rotate3D,
-  TrainFront,
-  Wrench,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import station from '../../rendering/assets/promotion/bahnhof.webp';
+import box from '../../rendering/assets/promotion/stellwerk.webp';
+import quarry from '../../rendering/assets/promotion/schotterwerk.webp';
 
-const features = [
+const duties = [
   {
-    icon: ArrowLeftRight,
-    title: 'Rangierabläufe planen.',
-    label: 'RANGIEREN & LADUNG',
-    text: 'Wagen ankuppeln, Betriebe bedienen und Güter be- oder entladen. Plane ganze Rangierabläufe, während deine Lok die Wagen am Schotterwerk einzeln unter den Auslauf stellt.',
+    image: station,
+    title: 'Die T 11 kommt an',
+    text: 'Der nächste Personenzug ist angekündigt. Reicht die Zeit noch, um mit der T 3 die Übergabegleise zu räumen?',
+    link: 'Zum Betriebsfunk',
+    href: '#betriebsfunk',
   },
   {
-    icon: Building2,
-    title: 'Fahrstraßen sichern.',
-    label: 'MECHANISCHE STELLWERKE',
-    text: 'Weichen stellen, Fahrstraßen festlegen und Formsignale freigeben. Bediene den Bahnhof selbst oder überlasse die Stellwerke der Automatik.',
+    image: box,
+    title: 'Einfahrt nach Falkenried',
+    text: 'Im Stellwerk West legst du die Fahrstraße zum Bahnsteig fest. Du kannst die Stellwerke auch der Automatik überlassen.',
+    link: 'Hebelbank ausprobieren',
+    href: '#signale',
   },
   {
-    icon: TrainFront,
-    title: 'Historische Bauarten einsetzen.',
-    label: 'HISTORISCHE FAHRZEUGE',
-    text: 'Preußische Dampfloks, Abteilwagen und Güterwagen bilden deine Züge. Stöbere im Fahrzeugkatalog und stelle den passenden Fuhrpark für deinen Betrieb zusammen.',
-  },
-  {
-    icon: CalendarClock,
-    title: 'Zugverkehr koordinieren.',
-    label: 'GÜTER- & PERSONENVERKEHR',
-    text: 'Regelmäßige Übergaben bringen neue Wagen und holen fertige Züge ab. Personenzüge halten am Bahnsteig und begegnen sich nach Fahrplan.',
-  },
-  {
-    icon: Wrench,
-    title: 'Lokomotiven versorgen.',
-    label: 'LOKDIENSTE & BETRIEB',
-    text: 'Wasser fassen, Kohle ergänzen und die Lok instand halten. Vorräte, Aufträge und das Kassenbuch gehören genauso zum Alltag wie der nächste Rangierauftrag.',
-  },
-  {
-    icon: Rotate3D,
-    title: 'Anlagen im Detail betrachten.',
-    label: 'DREHBARE 3D-SPIELWELT',
-    text: 'Drehe und neige die Kamera oder geh ganz nah an Zungen, Drahtzüge und Lokomotiven heran. Entdecke die Details einer historischen Eisenbahnminiatur.',
+    image: quarry,
+    title: 'Schotter für Westhafen',
+    text: 'Die T 3 stellt einen offenen Wagen nach dem anderen unter den Auslauf. Welche Wagen können mit der nächsten Übergabe abfahren?',
+    link: 'Zum Warenverkehr',
+    href: '#warenverkehr',
   },
 ];
 
-function Feature({
-  item,
-  index,
-}: {
-  item: { icon: LucideIcon; title: string; label: string; text: string };
-  index: number;
-}) {
-  const Icon = item.icon;
+function Duty({ item }: { item: (typeof duties)[number] }) {
   return (
     <article className="landing-feature">
-      <div className="landing-feature-top">
-        <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
-        <span>0{index + 1}</span>
-      </div>
-      <p className="landing-kicker">{item.label}</p>
+      <img src={item.image} alt="" width="1200" height="630" loading="lazy" />
       <h3>{item.title}</h3>
       <p>{item.text}</p>
+      <a href={item.href}>
+        {item.link} <ArrowRight size={16} aria-hidden="true" />
+      </a>
     </article>
-  );
-}
-
-function FeatureHeading() {
-  return (
-    <div className="landing-section-heading">
-      <p className="landing-kicker">BETRIEBLICHER UMFANG</p>
-      <h2 id="features-title">
-        Rangierdienst,
-        <br />
-        <em>Stellwerk und Fahrplan.</em>
-      </h2>
-      <p>
-        In Rail & Freight führst du den Betrieb eines preußischen Bahnhofs um
-        1920. Zug- und Rangierfahrten, Signalabhängigkeiten und die Bedienung
-        der Anschlüsse bestimmen den Betriebsablauf.
-      </p>
-    </div>
   );
 }
 
@@ -93,10 +47,19 @@ export function Features() {
       className="landing-features landing-width"
       aria-labelledby="features-title"
     >
-      <FeatureHeading />
+      <div className="landing-section-heading">
+        <p className="landing-kicker">FALKENRIED · BETRIEBSFÜHRUNG</p>
+        <h2 id="features-title">
+          Ein Bahnhof. <em>Deine Verantwortung.</em>
+        </h2>
+        <p>
+          In Falkenried teilen sich Personenzüge, Güterzüge und die Rangierlok
+          dieselben Gleise. Du entscheidest, wer zuerst fährt.
+        </p>
+      </div>
       <div className="landing-feature-grid">
-        {features.map((item, index) => (
-          <Feature key={item.label} item={item} index={index} />
+        {duties.map((item) => (
+          <Duty key={item.href} item={item} />
         ))}
       </div>
     </section>

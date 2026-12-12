@@ -176,3 +176,136 @@ it('introduces every Falkenried person with portrait, name, role and a quote as 
     expect(within(card).getByRole('img').getAttribute('alt')).toBeTruthy();
   }
 });
+
+it('übernimmt die Länge der gewählten Wagenvariante ins Fahrzeugblatt', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Gml' }).closest('article')!,
+  );
+  for (const [label, key] of [
+    ['mit Bremserhaus', 'gmlcab'],
+    ['ohne Bremserhaus', 'gml'],
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name: label }));
+    const length = wagonClasses.find((c) => c.key === key)!.length;
+    const value = card.getByText('Länge über Puffer').nextElementSibling;
+    expect(value?.textContent).toContain(
+      length.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' m',
+    );
+  }
+});
+
+it('blättert in der Galerie über beide Enden hinweg', () => {
+  const { container } = render(<LandingPage />);
+  const dialog = container.querySelector('dialog')!;
+  dialog.showModal = () => dialog.setAttribute('open', '');
+  dialog.close = () => dialog.removeAttribute('open');
+  fireEvent.click(
+    screen.getByRole('button', { name: /Bild vergrößern: Ein Halt/ }),
+  );
+  expect(dialog.open).toBe(true);
+  fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+  expect(dialog.textContent).toContain('5 / 5 · Feierabend');
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Nächstes Bild' }),
+  );
+  expect(dialog.textContent).toContain('1 / 5 · Ein Halt');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+  expect(dialog.open).toBe(false);
+});
+
+it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', () => {
+  render(<LandingPage />);
+  const suppliers = (name: string) => {
+    const card = screen.getByRole('heading', { name }).closest('article')!;
+    const row = within(card).getByText('Erhältlich bei').nextElementSibling!;
+    return Array.from(row.querySelectorAll('[data-railway]'), (badge) =>
+      badge.getAttribute('data-railway'),
+    );
+  };
+  expect(suppliers('T 3')).toEqual(['preussen']);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  expect(suppliers('G')).toEqual([
+    'preussen',
+    'bayern',
+    'sachsen',
+    'wuerttemberg',
+    'baden',
+  ]);
+  expect(suppliers('G · II c 13')).toEqual(['preussen']);
+});
+
+it.each([
+  [false, 'Fahrt'],
+  [true, 'Langsamfahrt'],
+] as const)(
+  'verriegelt den Fahrweg an der Hebelbank für %s und zeigt %s',
+  (branch, aspect) => {
+    render(<LandingPage />);
+    const bank = within(screen.getByRole('group', { name: 'Hebelbank' }));
+    const points = bank.getByRole('button', { name: /^Weiche/ });
+    const route = bank.getByRole('button', {
+      name: `Fahrstraße Gleis ${branch ? 2 : 1}`,
+    });
+    const ground = bank.getByRole('button', { name: /^Sperrsignal/ });
+    const main = bank.getByRole('button', { name: /^Hauptsignal/ });
+    if (branch) fireEvent.click(points);
+    expect(ground.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(route);
+    expect(points.hasAttribute('disabled')).toBe(true);
+    expect(main.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(ground);
+    fireEvent.click(main);
+    expect(main.textContent).toContain(aspect);
+    expect(ground.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(main);
+    expect(bank.getByRole('status').textContent).toContain(
+      'Sperrsignal zurück',
+    );
+    expect(ground.getAttribute('data-next')).toBe('true');
+    expect(route.getAttribute('data-next')).toBe('false');
+    fireEvent.click(ground);
+    expect(bank.getByRole('status').textContent).toContain(
+      'Weiche zu entriegeln',
+    );
+    expect(route.getAttribute('data-next')).toBe('true');
+    fireEvent.click(route);
+    expect(points.hasAttribute('disabled')).toBe(false);
+    expect(points.getAttribute('aria-pressed')).toBe(String(branch));
+  },
+);
+
+it('wechselt mit der Kurbel die Erlaubnis und legt den Knebel zur Ausfahrt nach unten', () => {
+  render(<LandingPage />);
+  const bank = within(screen.getByRole('group', { name: 'Hebelbank' }));
+  const crank = bank.getByRole('button', { name: /Ausfahrt nach Westhafen/ });
+  fireEvent.click(crank);
+  expect(bank.getByLabelText('Erlaubnis: ⇢ Ausfahrt · hier')).toBeTruthy();
+  const route = bank.getByRole('button', { name: 'Fahrstraße Gleis 1' });
+  fireEvent.click(route);
+  expect(route.getAttribute('data-position')).toBe('backward');
+  expect(
+    bank.getByRole('button', { name: /Weiche/ }).hasAttribute('disabled'),
+  ).toBe(true);
+});
+
+it('öffnet Details und zeigt nach der Bildauswahl wieder das ganze Bild', () => {
+  const { container } = render(<LandingPage />);
+  const dialog = container.querySelector('dialog')!;
+  dialog.showModal = () => dialog.setAttribute('open', '');
+  fireEvent.click(
+    screen.getByRole('button', { name: /Bild vergrößern: Ein Halt/ }),
+  );
+  const viewer = within(dialog);
+  fireEvent.click(viewer.getByRole('button', { name: 'Details ansehen' }));
+  fireEvent.click(viewer.getByRole('button', { name: 'Nächstes Bild' }));
+  expect(viewer.getByRole('button', { name: 'Details ansehen' })).toBeTruthy();
+  const quarry = viewer.getByRole('button', {
+    name: 'Arbeit für die Rangierlok',
+  });
+  fireEvent.click(quarry);
+  expect(quarry.getAttribute('aria-current')).toBe('true');
+  expect(viewer.getByRole('button', { name: 'Details ansehen' })).toBeTruthy();
+  expect(dialog.textContent).toContain('4 / 5 · Arbeit für die Rangierlok');
+});

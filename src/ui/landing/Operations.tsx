@@ -57,18 +57,17 @@ function RadioCopy() {
     <div className="landing-operation-copy">
       <p className="landing-kicker">BETRIEBLICHE KOMMUNIKATION</p>
       <h2 id="radio-title">
-        Betriebsmeldungen
-        <br />
-        <em>im Überblick.</em>
+        „Hier Lindenau. <em>Übergabe kommt.“</em>
       </h2>
       <p>
-        Der Betriebsfunk hält dich auf dem Laufenden: Nachbarbahnhöfe kündigen
-        Züge an, Lokführer melden Signalhalte und Betriebe geben fertig beladene
-        oder entladene Wagen frei.
+        Um 08:31 Uhr soll der Güterzug aus Lindenau eintreffen. Die T 3 wartet
+        noch vor Signal A und im Sägewerk stehen drei leere Wagen zur Abholung
+        bereit. Was lässt sich vor der Einfahrt noch erledigen?
       </p>
       <p>
-        Aus der Meldung gelangst du im Spiel direkt zur Lok, zum Wagen oder zum
-        zuständigen Stellwerk. Im Funkprotokoll behältst du den Überblick.
+        Im Betriebsfunk melden sich die Nachbarbahnhöfe, die Lokführer und die
+        Betriebe. Aus der Meldung springst du direkt zur Lok, zum Wagen oder ins
+        zuständige Stellwerk.
       </p>
     </div>
   );
@@ -78,6 +77,7 @@ export function RadioFeature() {
   return (
     <section
       className="landing-operation landing-width"
+      id="betriebsfunk"
       aria-labelledby="radio-title"
     >
       <RadioCopy />
@@ -138,15 +138,13 @@ function EconomyCopy() {
     <div className="landing-operation-copy">
       <p className="landing-kicker">WAREN, WAGEN UND MARK</p>
       <h2 id="economy-title">
-        Warenströme
-        <br />
-        <em>und Betriebskosten.</em>
+        Vom Rundholz <em>zum Brett.</em>
       </h2>
       <p>
-        Betriebe haben Vorräte, Arbeitszeiten und Warenbedarf. Das Sägewerk
-        verarbeitet Rundholz zu Schnittholz, das Schotterwerk produziert
-        Baustoffe und der Güterschuppen versorgt den Ort mit Stückgut. Daraus
-        entstehen deine Transportaufträge.
+        Aus Lindenau kommt Rundholz für Falkenried. Zwischen 6 und 18 Uhr
+        verarbeitet das Sägewerk die Stämme zu Schnittholz. Am zweiten Gleis
+        warten die Wagen für Westhafen. Fehlt der Nachschub, steht die Säge
+        still.
       </p>
       <p>
         Fracht und abgefertigte Züge bringen Geld in die Kasse. Kohle, Wasser,
@@ -161,6 +159,7 @@ export function EconomyFeature() {
   return (
     <section
       className="landing-operation landing-operation-economy landing-width"
+      id="warenverkehr"
       aria-labelledby="economy-title"
     >
       <EconomyCopy />

@@ -1,3 +1,4 @@
+import { LeverBank } from './LeverBank';
 import { useState } from 'react';
 import { FrontSignalArtwork } from '../handbook/FrontSignalArtwork';
 import { signalExamples, type SignalExample } from './signal-examples';
@@ -58,16 +59,14 @@ function SignalCard({ example }: { example: SignalExample }) {
 function SignalHeading() {
   return (
     <div className="landing-section-heading">
-      <p className="landing-kicker">KLARE ZEICHEN AM GLEIS</p>
+      <p className="landing-kicker">STELLWERK FALKENRIED WEST</p>
       <h2 id="signals-title">
-        Haupt-, Vor-
-        <br />
-        <em>und Rangiersignale.</em>
+        An der <em>Hebelbank</em>
       </h2>
       <p>
-        Formsignale gehören zum Alltag in Falkenried. Probiere ihre Stellungen
-        aus: Zugfahrt, Vorsignalisierung und Rangierfreigabe haben jeweils ihr
-        eigenes Signalbild.
+        Ein Zug aus Westhafen wartet vor Falkenried. Auf welches Gleis soll er
+        einfahren? Mit der Kurbel am Blockapparat wechselst du bei freier
+        Strecke zur Ausfahrt nach Westhafen.
       </p>
     </div>
   );
@@ -81,6 +80,7 @@ export function Signals() {
       aria-labelledby="signals-title"
     >
       <SignalHeading />
+      <LeverBank />
       <div className="landing-signal-grid">
         {signalExamples.map((example) => (
           <SignalCard key={example.title} example={example} />

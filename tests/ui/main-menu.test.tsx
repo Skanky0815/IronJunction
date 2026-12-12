@@ -33,7 +33,7 @@ describe('Hauptmenü', () => {
     const { game } = coldStart();
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
     expect(
-      screen.getByRole('heading', { name: 'Rail & Freight' }),
+      screen.getByRole('heading', { name: 'Dampf und Eisen' }),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull();
     click('Neues Spiel');

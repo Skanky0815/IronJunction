@@ -43,12 +43,13 @@ export function FirstSteps() {
     <>
       <h2>Willkommen in Falkenried.</h2>
       <p>
-        Falkenried ist ein kleiner preußischer Rangierbahnhof um 1920. Du
-        übernimmst die Rangierlok T 3, stellst Wagen zu, bedienst die Stellwerke
-        und fertigst Übergabe- und Personenzüge ab. Das Wappen neben dem
-        Stationsnamen zeigt die Bahnverwaltung. Alle sechs Startwagen gehören
-        dir, auch wenn sie unterschiedliche Hoheitszeichen tragen. Für die
-        Zustellung zählen Wagennummer und Auftrag im Inspektor.
+        Im fiktiven Falkenried um 1920 gehört der Bahnhof zur K.P.E.V. In dieser
+        Spielwelt sind die Länderbahnen eigenständig geblieben. Du übernimmst
+        die Rangierlok T 3, stellst Wagen zu, bedienst die Stellwerke und
+        fertigst Übergabe- und Personenzüge ab. Das Wappen neben dem
+        Stationsnamen zeigt die Bahnverwaltung des Bahnhofs. Alle sechs
+        Startwagen gehören dir, auch wenn sie unterschiedliche Hoheitszeichen
+        tragen. Für die Zustellung zählen Wagennummer und Auftrag im Inspektor.
       </p>
       <h3>So startest du</h3>
       <StartList />

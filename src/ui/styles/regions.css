@@ -35,18 +35,18 @@
   }
   & .game-menu-panel header {
     margin: -28px -28px 4px;
-    padding: 26px 28px;
-    background: var(--navigation);
-    outline: 1px solid color-mix(in srgb, var(--nav-text) 55%, transparent);
+    padding: 16px 28px;
+    background: var(--site-iron);
+    outline: 1px solid var(--site-brass);
     outline-offset: -6px;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   & .game-menu-panel header h1 {
     font-size: 30px;
-    color: var(--nav-text);
+    color: var(--site-ivory);
   }
   & .game-menu-panel header p {
-    color: var(--nav-text);
+    color: var(--site-ivory);
     font-size: var(--fs-base);
     letter-spacing: 0.6px;
   }
@@ -229,14 +229,6 @@
 .scene-name .railway-badge {
   position: absolute;
   left: 0;
-}
-.game-menu-panel .railway-badge {
-  --badge-ground: var(--navigation);
-  float: left;
-  width: 48px;
-  height: 48px;
-  margin: 3px 14px 0 0;
-  color: var(--nav-text);
 }
 @media (min-width: 980px) and (max-width: 1150px) {
   :root[data-region] .scene-name {

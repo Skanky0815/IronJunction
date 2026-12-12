@@ -20,7 +20,7 @@
   color: var(--gold-700);
 }
 .landing-operation-copy > p:not(.landing-kicker) {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.9;
   color: var(--text-muted);
   max-width: 470px;
@@ -28,15 +28,15 @@
 .landing-radio-examples,
 .landing-economy-example {
   padding: 28px;
-  background: var(--surface-1);
-  border: 1px solid var(--legal-border);
+  background: var(--site-card);
+  border: 4px double var(--legal-border);
 }
 .landing-radio-examples > .landing-kicker,
 .landing-economy-example > .landing-kicker {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 8px;
+  font-size: 10px;
   margin: 0 0 24px;
   color: var(--gold-800);
 }
@@ -64,7 +64,7 @@
   width: 48px;
   height: 64px;
   padding: 0;
-  border-radius: 3px;
+  border: 1px solid var(--brass);
   object-fit: cover;
 }
 .landing-radio-message .radio-avatar.dispatcher {
@@ -77,12 +77,12 @@
 }
 .landing-radio-message h3 {
   margin: 0 0 7px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 .landing-radio-message p {
   font:
-    normal 14px/1.6 Georgia,
+    normal 16px/1.6 Georgia,
     serif;
   margin: 0;
 }
@@ -115,7 +115,7 @@
 }
 .landing-ledger {
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
 }
 .landing-ledger > div {
   display: flex;
@@ -191,7 +191,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 .landing-sawmill-drawing {

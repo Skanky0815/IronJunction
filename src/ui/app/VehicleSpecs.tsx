@@ -1,4 +1,4 @@
-import { railways } from '../../shared/railways';
+import { railwayCodes, railways } from '../../shared/railways';
 import { wagonClass } from '../../simulation/wagon-classes';
 import { automaticConsist } from '../../simulation/freight';
 import type { VehicleProps } from './derive';
@@ -70,7 +70,10 @@ export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
       <dl className="specs">
         <MotionSpecs ctx={ctx} vehicle={vehicle} consist={consist} />
         {vehicle.administration && (
-          <Spec label="Bahnverwaltung">{railways[vehicle.administration]}</Spec>
+          <Spec label="Bahnverwaltung">
+            {railwayCodes[vehicle.administration]} ·{' '}
+            {railways[vehicle.administration]}
+          </Spec>
         )}
         <SupplySpecs vehicle={vehicle} />
         <WorkshopInfo ctx={ctx} vehicle={vehicle} consist={consist} />

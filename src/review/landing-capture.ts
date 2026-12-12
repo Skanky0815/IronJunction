@@ -20,7 +20,11 @@ export function frameLandingScene(
 ) {
   const { center, scale } = capturePosition(ctx, scene);
   const rotation = scene === 'signale' ? -Math.PI / 3 : -Math.PI / 10;
-  const elevation = scene === 'signale' ? Math.PI / 6 : Math.PI / 4;
+  const elevation = ['titel', 'bahnhof'].includes(scene)
+    ? Math.PI / 8
+    : scene === 'signale'
+      ? Math.PI / 6
+      : Math.PI / 4;
   turnView(ctx, camera, rotation, center, elevation);
   camera.focus(center, scale);
   commitRotation(ctx, camera);
@@ -28,12 +32,12 @@ export function frameLandingScene(
 
 function capturePosition(ctx: WorldContext, scene: LandingCaptureScene) {
   if (scene === 'signale') {
-    const signal = ctx.network.signals.find((s) => s.id === 'Va')!;
+    const signal = ctx.network.signals.find((s) => s.id === 'Bkw1')!;
     const site = signalPoint(ctx.network, signal);
-    return { center: { x: site.x - 8, y: site.y - 5 }, scale: 26 };
+    return { center: { x: site.x + 4, y: site.y - 1 }, scale: 29 };
   }
-  if (scene === 'titel') return { center: { x: 604, y: 334 }, scale: 10 };
-  if (scene === 'bahnhof') return { center: { x: 600, y: 338 }, scale: 9 };
+  if (scene === 'titel') return { center: { x: 604, y: 347 }, scale: 10.5 };
+  if (scene === 'bahnhof') return { center: { x: 615, y: 335 }, scale: 14 };
   if (scene === 'weichenstrasse')
     return { center: { x: 411, y: 338 }, scale: 12 };
   const site =
@@ -42,6 +46,6 @@ function capturePosition(ctx: WorldContext, scene: LandingCaptureScene) {
       : ctx.network.interlockings.find((box) => box.id === 'Fw')!.point;
   return {
     center: { x: site.x + (scene === 'schotter' ? -5 : 6), y: site.y - 7 },
-    scale: scene === 'schotter' ? 16 : 17,
+    scale: scene === 'schotter' ? 19 : 14,
   };
 }

@@ -3,8 +3,10 @@
   position: fixed;
   inset: 0;
   z-index: 90;
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 16px;
 }
 .game-menu.start,
@@ -104,4 +106,30 @@
 .game-menu-panel {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+}
+.game-menu-panel header {
+  text-align: center;
+}
+.game-menu-panel header .brand-plaque {
+  width: min(100%, 46vh);
+}
+.loading .brand-plaque,
+.loading-screen .brand-plaque {
+  width: min(70vw, 360px, 60vh);
+}
+:root:not([data-theme='dark']) .game-menu,
+:root:not([data-theme='dark']) .loading-screen,
+:root:not([data-theme='dark']) .loading {
+  --surface-1: var(--site-menu-surface);
+  --surface-3: var(--site-menu-tint);
+  --surface-4: var(--site-menu-shade);
+  --panel: var(--site-ivory);
+  --border-2: var(--site-menu-border);
+  --green-700: var(--site-signal);
+  --green-800: var(--site-menu-active);
+  --accent-text: var(--site-green);
+  --text-muted: var(--site-menu-muted);
+}
+:root:not([data-theme='dark']) .loading {
+  background: var(--surface-1);
 }

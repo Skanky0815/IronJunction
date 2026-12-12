@@ -20,6 +20,7 @@ export function useLeverScale(ref: RefObject<HTMLDivElement | null>) {
       );
     };
     resize();
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     return () => observer.disconnect();

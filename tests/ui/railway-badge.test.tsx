@@ -6,7 +6,9 @@ import { RailwayBadge } from '../../src/ui/common/RailwayBadge';
 it('uses the Falkenried eagle by default and switches the railway with the region', () => {
   const view = render(<RailwayBadge />);
   expect(
-    screen.getByRole('img', { name: 'Preußische Staatsbahn' }),
+    screen.getByRole('img', {
+      name: 'K.P.E.V. · Königlich Preußische Eisenbahn-Verwaltung',
+    }),
   ).toBeTruthy();
   view.rerender(
     <RegionContext.Provider value="baden">
@@ -15,7 +17,7 @@ it('uses the Falkenried eagle by default and switches the railway with the regio
   );
   expect(
     screen.getByRole('img', {
-      name: 'Großherzoglich Badische Staatseisenbahnen',
+      name: 'Badische Staatseisenbahnen',
     }),
   ).toBeTruthy();
 });

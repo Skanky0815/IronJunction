@@ -1,12 +1,9 @@
+import { railways } from '../../shared/railways';
+import { RailwayEmblem } from '../common/RailwayEmblem';
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
 import { VariantButtons } from '../common/VariantButtons';
-import {
-  fleetCounts,
-  fleetEntries,
-  type FleetEntry,
-  type FleetGroup,
-} from './fleet-data';
+import { fleetEntries, type FleetEntry, type FleetGroup } from './fleet-data';
 
 const GROUPS: [FleetGroup, string][] = [
   ['locomotives', 'Lokomotiven'],
@@ -35,35 +32,76 @@ function VariantPicker({
   );
 }
 
-function FleetCard({ entry }: { entry: FleetEntry }) {
+const displayFacts = new Set([
+  'Gebaut ab',
+  'Länge über Puffer',
+  'Leistung',
+  'Eigengewicht',
+  'Höchstgeschwindigkeit',
+]);
+
+type FleetVehicle = { vehicle: FleetEntry['variants'][number] };
+
+function FleetRailways({ vehicle }: FleetVehicle) {
+  const names = vehicle.suppliers.map((id) => railways[id]).join(', ');
+  return (
+    <div className="landing-fleet-railways">
+      <dt>{vehicle.purchasable ? 'Erhältlich bei' : 'Bahnverwaltung'}</dt>
+      <dd>
+        <span className="landing-fleet-names">{names}</span>
+        {vehicle.suppliers.map((id) => (
+          <span
+            key={id}
+            data-railway={id}
+            aria-hidden="true"
+            title={railways[id]}
+          >
+            <RailwayEmblem region={id} />
+          </span>
+        ))}
+      </dd>
+    </div>
+  );
+}
+
+function FleetFacts({ vehicle }: FleetVehicle) {
+  return (
+    <dl className="landing-fleet-facts" aria-live="polite">
+      {vehicle.facts.map(([label, value]) =>
+        displayFacts.has(label) ? (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ) : null,
+      )}
+      <FleetRailways vehicle={vehicle} />
+    </dl>
+  );
+}
+
+function FleetCard({ entry, number }: { entry: FleetEntry; number: number }) {
   const [index, setIndex] = useState(0);
+  const vehicle = entry.variants[index];
   return (
     <article className="landing-fleet-card">
-      <FleetPortrait vehicle={entry.variants[index]} />
       <div className="landing-fleet-description">
         <h3>{entry.title}</h3>
+        <span>Blatt {String(number).padStart(2, '0')}</span>
         <p>{entry.subtitle}</p>
       </div>
+      <FleetPortrait vehicle={vehicle} />
       <VariantPicker entry={entry} index={index} onChange={setIndex} />
+      <FleetFacts vehicle={vehicle} />
     </article>
   );
 }
 
 function FleetHeading() {
   return (
-    <div className="landing-section-heading">
-      <p className="landing-kicker">AKTUELLER FAHRZEUGBESTAND</p>
-      <h2 id="fleet-title">
-        Lokomotiven
-        <br />
-        <em>und Wagen.</em>
-      </h2>
-      <p>
-        Aktuell verfügbar: {fleetCounts.locomotives} Dampfloks und{' '}
-        {fleetCounts.wagons} Wagenbauarten. Entdecke die vorhandenen Fahrzeuge
-        mit ihren Ansichten aus dem Spielkatalog. Bei den Wagenfamilien kannst
-        du Bauart und Ausführung direkt über die beschrifteten Buttons wechseln.
-      </p>
+    <div className="landing-fleet-heading">
+      <p className="landing-kicker">FUHRPARK · FALKENRIED</p>
+      <h2 id="fleet-title">Fahrzeugverzeichnis</h2>
     </div>
   );
 }
@@ -106,15 +144,15 @@ export function Fleet() {
       <FleetHeading />
       <FleetFilters group={group} onChange={setGroup} />
       <div className="landing-fleet-grid">
-        {fleetEntries
-          .filter((entry) => entry.group === group)
-          .map((entry) => (
-            <FleetCard key={entry.id} entry={entry} />
-          ))}
+        {fleetEntries.map((entry, index) =>
+          entry.group === group ? (
+            <FleetCard key={entry.id} number={index + 1} entry={entry} />
+          ) : null,
+        )}
       </div>
       <p className="landing-fleet-note">
-        Alle abgebildeten Bauarten sind im Spiel vorhanden. Technische Daten,
-        Kaufpreis und Unterhalt findest du im Fahrzeugkatalog.
+        Die Seitenansichten sind unterschiedlich vergrößert. Kaufpreise und
+        Unterhalt findest du im Fahrzeugkatalog im Spiel.
       </p>
     </section>
   );

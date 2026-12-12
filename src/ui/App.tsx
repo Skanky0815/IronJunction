@@ -1,7 +1,7 @@
+import { BrandPlaque } from './common/BrandPlaque';
 import { previewRegion } from './app/regions';
 import { RegionPreview } from '../review/RegionPreview';
 import { useRef } from 'react';
-import { TrainFront } from 'lucide-react';
 import { useSimulation } from '../application/useSimulation';
 import type { MapControls } from '../rendering/WorldView';
 import { useAppUi } from './app/useAppUi';
@@ -46,8 +46,9 @@ export function App() {
 function AppLoading({ error }: { error: string | null }) {
   return (
     <div className="loading">
-      <TrainFront size={36} />
-      <h1>Rail &amp; Freight</h1>
+      <h1>
+        <BrandPlaque />
+      </h1>
       <p>{error || 'Betriebsstelle wird vorbereitet …'}</p>
       <LegalLinks />
     </div>

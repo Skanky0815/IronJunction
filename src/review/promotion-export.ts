@@ -14,7 +14,7 @@ export function attachPromotionExport(ctx: WorldContext) {
   const title = document.createElement('div');
   title.className = 'promotion-title';
   title.innerHTML =
-    '<strong>RAIL &amp; FREIGHT</strong><span>Preußischer Eisenbahnbetrieb · um 1920</span>';
+    '<strong>Dampf und Eisen</strong><span>Preußischer Eisenbahnbetrieb · um 1920</span>';
   document.body.appendChild(title);
 }
 function exportPromotion(world: WorldContext, button: HTMLButtonElement) {
@@ -27,7 +27,7 @@ function exportPromotion(world: WorldContext, button: HTMLButtonElement) {
   drawPromotionTitle(ctx);
   const link = document.createElement('a');
   link.href = canvas.toDataURL('image/png');
-  link.download = 'rail-and-freight-social.png';
+  link.download = 'dampf-und-eisen-social.png';
   link.textContent = 'PNG herunterladen';
   link.className = 'promotion-download';
   button.replaceWith(link);
@@ -41,7 +41,7 @@ function drawPromotionTitle(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 430, 1200, 200);
   ctx.fillStyle = '#fff4db';
   ctx.font = 'bold 43px Georgia';
-  ctx.fillText('RAIL & FREIGHT', 38, 565);
+  ctx.fillText('Dampf und Eisen', 38, 565);
   ctx.font = '21px system-ui';
   ctx.fillText('Preußischer Eisenbahnbetrieb · um 1920', 40, 602);
 }

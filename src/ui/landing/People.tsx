@@ -65,14 +65,13 @@ export function People() {
       className="landing-people landing-width"
       aria-labelledby="people-title"
     >
-      <p className="landing-kicker">DIE MENSCHEN HINTER DEM BETRIEB</p>
+      <p className="landing-kicker">PERSONAL & BETRIEBE</p>
       <h2 id="people-title">
         Die Gesichter <em>aus Falkenried.</em>
       </h2>
       <p className="landing-people-intro">
-        Im Funk melden sich feste Personen: Lokführer, Betriebe, Nachbarbahnhöfe
-        und die Bahnaufsicht. Jede mit Gesicht und eigenem Ton, auf Wunsch auch
-        in Hochdeutsch.
+        Vom Führerstand bis zum Sägewerk hat jeder seine eigene Art, sich im
+        Betriebsfunk zu melden. Auf Wunsch sprechen alle Hochdeutsch.
       </p>
       <div className="landing-people-grid">{PEOPLE.map(PersonCard)}</div>
     </section>

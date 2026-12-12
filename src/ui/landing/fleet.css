@@ -1,60 +1,117 @@
 .landing-fleet {
-  border-top: 1px solid var(--legal-border);
-  padding-block: 70px;
-  scroll-margin-top: 40px;
+  padding-block: 54px;
+  border-block: 4px double var(--brass);
+  background: var(--green-900);
+  box-shadow: 0 0 0 100vmax var(--green-900);
+  clip-path: inset(0 -100vmax);
+}
+.landing-fleet-heading,
+.landing-fleet-note {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+.landing-fleet-heading .landing-kicker {
+  color: var(--site-fleet-label);
+  margin: 0 0 12px;
+}
+.landing-fleet-heading h2 {
+  margin: 0;
+  font:
+    normal clamp(26px, 7vw, 50px)/1.12 Georgia,
+    serif;
 }
 .landing-fleet-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  border-bottom: 1px solid var(--legal-border);
-  margin-bottom: 28px;
+  justify-content: center;
+  margin: 28px auto;
+  max-width: 620px;
+  border: 1px solid var(--brass);
 }
 .landing-fleet-filters button {
   border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 0 0 16px;
-  margin-bottom: -1px;
+  flex: 1;
   background: transparent;
+  padding: 14px 0;
   font:
-    600 12px system-ui,
-    sans-serif;
-  color: var(--text-muted);
+    clamp(12px, 3.2vw, 18px) Georgia,
+    serif;
+  color: var(--ivory);
   cursor: pointer;
 }
-.landing-fleet-filters button[aria-pressed='true'] {
-  color: var(--green-800);
-  border-bottom-color: var(--green-800);
+.landing-fleet-filters button + button {
+  border-left: 1px solid var(--brass);
 }
 .landing-fleet-filters button:hover {
-  color: var(--gold-700);
+  background: var(--site-fleet-tint);
 }
-.landing-fleet button:focus-visible,
-.landing-fleet select:focus-visible {
-  outline: 3px solid var(--gold-600);
-  outline-offset: 4px;
+.landing-fleet-filters button[aria-pressed='true'] {
+  color: var(--iron);
+  background: var(--ivory);
+}
+.landing-fleet button:focus-visible {
+  outline: 3px solid var(--site-fleet-focus);
+  outline-offset: 3px;
+  z-index: 1;
 }
 .landing-fleet-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 24px;
 }
 .landing-fleet-card {
   min-width: 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--legal-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--site-card);
+  outline: 1px solid var(--site-fleet-outline);
+  outline-offset: -6px;
+  box-shadow: 0 4px 10px var(--site-fleet-shadow);
+}
+.landing-fleet-description {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding-bottom: 12px;
+  border-bottom: 3px double var(--legal-border);
+}
+.landing-fleet-description h3 {
+  font:
+    normal 26px/1.1 Georgia,
+    serif;
+  margin: 0;
+}
+.landing-fleet-description span {
+  color: var(--signal);
+  font:
+    italic 15px Georgia,
+    serif;
+}
+.landing-fleet-description p {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
 }
 .landing-fleet-portrait {
-  height: 170px;
-  background: var(--surface-4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 155px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(var(--site-grid) 1px, transparent 1px) center / 20px 20px,
+    linear-gradient(90deg, var(--site-grid) 1px, transparent 1px) center / 20px
+      20px;
 }
 .landing-fleet-portrait .vehicle-preview {
   width: 100%;
-  height: 100%;
-  padding: 10px 12px;
+  min-width: 0;
+  height: 155px;
+  padding: 8px;
 }
 .landing-fleet-portrait .vehicle-preview > span {
   display: none;
@@ -65,65 +122,102 @@
   display: block;
 }
 .landing-fleet-portrait > span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-}
-.landing-fleet-description {
-  padding-top: 19px;
-}
-.landing-fleet-description h3 {
-  font:
-    normal 24px/1.25 Georgia,
-    serif;
-  margin: 0 0 9px;
-}
-.landing-fleet-description p {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.7;
-  margin: 0;
 }
 .landing-fleet-variant {
-  margin-top: 18px;
-  font-size: 10px;
+  gap: 4px;
+  padding-bottom: 12px;
 }
-.landing-fleet-note {
-  font-size: 11px;
-  line-height: 1.8;
-  margin: 28px 0 0;
+.landing-fleet-variant button {
+  border: 1px solid var(--site-control-border);
+  background: transparent;
+  padding: 9px 5px;
+  font:
+    12px system-ui,
+    sans-serif;
+  color: var(--iron);
+  cursor: pointer;
+}
+.landing-fleet-variant button:hover {
+  background: var(--ivory);
+}
+.landing-fleet-variant button[aria-checked='true'] {
+  background: var(--green-900);
+  color: white;
+}
+.landing-fleet-variant button:focus-visible {
+  outline-color: var(--signal);
+  outline-offset: 0;
+}
+.landing-fleet-facts {
+  font-size: 13px;
+  margin: auto 0 0;
+  border-top: 3px double var(--legal-border);
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.landing-fleet-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding-block: 5px;
+}
+.landing-fleet-facts div + div {
+  border-top: 1px dotted var(--legal-border);
+}
+.landing-fleet-facts dt {
   color: var(--text-muted);
 }
-@media (max-width: 1000px) {
-  .landing-fleet-grid {
-    gap: 22px;
-  }
-  .landing-fleet-portrait {
-    height: 140px;
-  }
+.landing-fleet-facts dd {
+  margin-left: auto;
+  font-weight: 600;
 }
-@media (max-width: 760px) {
+.landing-fleet-note {
+  margin: 28px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
   .landing-fleet {
-    padding-block: 42px;
+    padding-block: 36px;
   }
-  .landing-fleet-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .landing-fleet-card {
+    padding: 16px;
   }
-  .landing-fleet-description h3 {
-    font-size: 22px;
+  .landing-fleet-facts {
+    font-size: 12px;
   }
 }
-@media (max-width: 500px) {
-  .landing-fleet-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  .landing-fleet-portrait {
-    height: 185px;
-  }
-  .landing-fleet-filters {
-    gap: 20px;
-  }
-  .landing-fleet-filters button {
-    font-size: 11px;
-  }
+.landing-fleet-facts .landing-fleet-railways {
+  align-items: center;
+  padding: 9px 0 0;
+}
+.landing-fleet-railways dd {
+  display: flex;
+  gap: 5px;
+  color: var(--site-prussian-blue);
+  --badge-ground: var(--site-card);
+  --badge-gold: var(--railway-gold);
+  --badge-red: var(--railway-red);
+}
+.landing-fleet-names {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.landing-fleet-railways .railway-badge {
+  display: block;
+  width: clamp(24px, 7vw, 29px);
+  height: auto;
+}
+.landing-fleet-railways [data-railway='bayern'] {
+  color: var(--railway-bayern);
+}
+.landing-fleet-railways [data-railway='sachsen'] {
+  color: var(--railway-sachsen);
+}
+.landing-fleet-railways [data-railway='wuerttemberg'] {
+  color: var(--railway-wuerttemberg);
 }

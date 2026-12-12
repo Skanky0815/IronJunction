@@ -1,4 +1,4 @@
-import { RailwayBadge } from '../common/RailwayBadge';
+import { BrandPlaque } from '../common/BrandPlaque';
 import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
 import { currentScene } from '../app/scene';
@@ -46,7 +46,6 @@ function useMenuChoice(ctx: AppCtx) {
 export function MainMenu({ ctx }: { ctx: AppCtx }) {
   const choice = useMenuChoice(ctx);
   const pause = ctx.ui.menu.menu === 'pause';
-  const scene = currentScene();
   const covered = menuDialogOpen(ctx);
   return (
     <div
@@ -60,17 +59,25 @@ export function MainMenu({ ctx }: { ctx: AppCtx }) {
         aria-modal="true"
         aria-label={pause ? 'Pausenmenü' : 'Hauptmenü'}
       >
-        <header>
-          <RailwayBadge />
-          <h1>Rail &amp; Freight</h1>
-          <p>
-            {scene.name} · {scene.kind}
-            {pause && ' · Pause'}
-          </p>
-        </header>
+        <MenuHeader pause={pause} />
         <MenuBody ctx={ctx} choice={choice} />
       </section>
     </div>
+  );
+}
+
+function MenuHeader({ pause }: { pause: boolean }) {
+  const scene = currentScene();
+  return (
+    <header>
+      <h1>
+        <BrandPlaque />
+      </h1>
+      <p>
+        {scene.name} · {scene.kind}
+        {pause && ' · Pause'}
+      </p>
+    </header>
   );
 }
 

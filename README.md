@@ -1,13 +1,13 @@
-# IronJunction · Rail & Freight
+# Dampf und Eisen
 
-[![Rail & Freight: Personenzug am Bahnhof Falkenried](public/social-preview.png)](https://skanky0815.github.io/IronJunction/)
+[![Dampf und Eisen: Personenzug am Bahnhof Falkenried](public/social-preview.png)](https://skanky0815.github.io/IronJunction/)
 
 [![Prüfung auf main](https://github.com/Skanky0815/IronJunction/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/Skanky0815/IronJunction/actions/workflows/pages.yml)
 [![Veröffentlichte Spielversion](https://img.shields.io/github/v/release/Skanky0815/IronJunction?label=Release&color=58b879)](https://github.com/Skanky0815/IronJunction/releases)
 
 [![React – Oberfläche](https://img.shields.io/badge/React-Oberfl%C3%A4che-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![PixiJS – Darstellung](https://img.shields.io/badge/PixiJS-Darstellung-E72264)](https://pixijs.com/) [![TypeScript – Sprache](https://img.shields.io/badge/TypeScript-Sprache-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite – Build](https://img.shields.io/badge/Vite-Build-646CFF?logo=vite&logoColor=white)](https://vite.dev/) [![pnpm – Paketverwaltung](https://img.shields.io/badge/pnpm-Paketverwaltung-F69220?logo=pnpm&logoColor=white)](#voraussetzungen)
 
-Browserbasierter Eisenbahnbetrieb im Preußen um 1920: mit der T3 im Bahnhof Falkenried rangieren, Güterwagen zustellen und beladen, G8.1-Übergaben und T11-Personenzüge abfertigen. Mechanische Hebelstellwerke, Formsignale, Bremswege und Fahrstraßen sichern den Betrieb. Spielbarer Prototyp ohne Backend, Konto oder externe Assets; Spielstände liegen im Browser.
+In dieser fiktiven Nachkriegsgeschichte bleiben die Länderbahnen eigenständig. Im preußischen Falkenried rangierst du um 1920 mit der T 3, stellst Güterwagen zu und belädst sie. Du fertigst Übergaben der G 8.1 und Personenzüge der T 11 ab. Mechanische Hebelstellwerke, Formsignale, Bremswege und Fahrstraßen sichern den Betrieb. Spielbarer Prototyp ohne Backend, Konto oder externe Assets; Spielstände liegen im Browser.
 
 **[Im Browser spielen](https://skanky0815.github.io/IronJunction/)** · Anleitung im Spiel unter **Handbuch** · [Releases](https://github.com/Skanky0815/IronJunction/releases)
 

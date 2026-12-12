@@ -1,92 +1,66 @@
 .landing-signals {
   border-top: 1px solid var(--legal-border);
-  padding-block: 70px;
-  scroll-margin-top: 40px;
-}
-.landing-signal-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 42px;
 }
 .landing-signal-card {
-  min-width: 0;
-  border-top: 1px solid var(--legal-border);
-  padding-top: 20px;
+  padding: clamp(16px, 1.8vw, 26px);
+  border: 4px double var(--legal-border);
+  background: var(--site-card);
+  text-align: center;
 }
 .landing-signal-card > svg {
   display: block;
   width: 100%;
-  height: 245px;
-  background: var(--surface-4);
+  height: clamp(180px, 18vw, 245px);
+  border-bottom: 1px solid var(--legal-border);
+  background:
+    linear-gradient(var(--site-grid) 1px, transparent 1px) center / 20px 20px,
+    linear-gradient(90deg, var(--site-grid) 1px, transparent 1px) center / 20px
+      20px;
 }
 .landing-signal-card h3 {
   font:
-    normal 26px Georgia,
+    normal clamp(22px, 2vw, 28px) Georgia,
     serif;
-  margin: 22px 0 8px;
+  margin: 18px 0 6px;
 }
 .landing-signal-aspect {
-  font-size: 11px;
-  color: var(--gold-800);
-  min-height: 18px;
+  font-size: 13px;
+  color: var(--signal);
   margin: 0 0 16px;
 }
 .landing-signal-switch {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  min-height: 34px;
+  gap: 5px;
 }
 .landing-signal-switch button {
+  flex: 1 1 auto;
   font:
-    11px system-ui,
+    13px system-ui,
     sans-serif;
-  color: var(--green-800);
-  border: 1px solid var(--border-2);
+  color: var(--iron);
+  border: 1px solid var(--site-control-border);
   background: transparent;
-  padding: 8px 11px;
+  padding: 9px 7px;
+  min-height: 42px;
   cursor: pointer;
 }
-.landing-signal-switch button[aria-pressed='true'] {
-  background: var(--green-800);
-  color: var(--white);
-  border-color: var(--green-800);
-}
 .landing-signal-switch button:hover {
-  border-color: var(--green-800);
+  background: var(--ivory);
+}
+.landing-signal-switch button[aria-pressed='true'] {
+  background: var(--green-900);
+  color: white;
+  border-color: var(--green-900);
 }
 .landing-signal-switch button:focus-visible {
-  outline: 3px solid var(--gold-600);
-  outline-offset: 3px;
+  outline: 3px solid var(--signal);
+  outline-offset: 1px;
 }
 .landing-signal-description {
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--text-muted);
-  margin: 20px 0 0;
-}
-@media (max-width: 1000px) {
-  .landing-signal-grid {
-    gap: 24px;
-  }
-  .landing-signal-switch button {
-    font-size: 10px;
-    padding: 8px;
-  }
-}
-@media (max-width: 760px) {
-  .landing-signals {
-    padding-block: 42px;
-  }
-  .landing-signal-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .landing-signal-card > svg {
-    height: 270px;
-  }
-  .landing-signal-switch button {
-    font-size: 12px;
-    padding: 10px 14px;
-  }
+  margin: 16px 0 0;
+  text-wrap: pretty;
 }
