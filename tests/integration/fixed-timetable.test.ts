@@ -1,4 +1,7 @@
 import { LOADING_START } from '../../src/test-levels/loading-world';
+import { runUntil } from '../helpers/scenario';
+import { lineState } from '../../src/simulation/line-blocks';
+import { lineTrainOf } from '../../src/simulation/virtual-line';
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -64,4 +67,38 @@ it('fährt den festen Fahrplan im automatischen Stellwerk vier Stunden ohne Fest
   expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(1);
   expect(s.express!.completedVisits).toBeGreaterThanOrEqual(1);
   expect(validateSave(s)).toEqual(s);
+});
+
+it('hält die Einfahrt für Üb 44002 frei und lässt P 803 und D 102 nacheinander fahren', () => {
+  const s = createGame();
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  runUntil(s, (s) => s.time >= 9 * 3600, 73000);
+  requestFreight(s);
+  runUntil(s, (s) => s.freight?.phase === 'arriving');
+  expect(s.goods!.overtakes).toBe(0);
+  expect(s.goods!.siding).toBeNull();
+  const id = s.passenger!.consistId;
+  runUntil(s, (s) => lineTrainOf(s, id)?.direction === 'outbound');
+  const east = () => lineState(s, 'east');
+  runUntil(s, (s) => (lineTrainOf(s, id)?.position ?? 0) > 6000);
+  expect(s.consists.find((c) => c.id === id)?.train?.number).toBe(803);
+  expect(s.timetable.entries.some((e) => e.number === 804)).toBe(false);
+  expect(upcomingTrains(s).find((t) => t.service === 'passenger')?.number).toBe(
+    804,
+  );
+  expect(east().accepted).toContain(id);
+  expect(lineTrainOf(s, s.express!.consistId)).toBeUndefined();
+  runUntil(s, () => east().arrivals.some((a) => a.label === 'P 803'));
+  expect(east().accepted).not.toContain(id);
+  expect(
+    east().trains.some((t) => t.consistId === id && t.direction === 'outbound'),
+  ).toBe(false);
+  expect(s.reservations.some((r) => r.consistId === id)).toBe(false);
+  runUntil(
+    s,
+    (s) => lineTrainOf(s, s.express!.consistId)?.direction === 'inbound',
+  );
+  expect(s.freight!.phase).toBe('waiting');
+  expect(s.timetable.entries.filter((e) => e.number === 102)).toHaveLength(1);
+  runUntil(s, (s) => s.express!.completedVisits === 1);
 });

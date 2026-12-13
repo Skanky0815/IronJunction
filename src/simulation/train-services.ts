@@ -122,6 +122,11 @@ export const THROUGH_SERVICES: ThroughServiceId[] = [
   'goods',
   'special',
 ];
+export const REGULAR_SERVICES = [
+  'passenger',
+  'counterPassenger',
+  ...THROUGH_SERVICES,
+] as const;
 export const SERVICES: ServiceId[] = [
   'passenger',
   'freight',

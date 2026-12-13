@@ -9,6 +9,7 @@ import type {
 } from '../shared/types';
 import { consistLength, locate, occupancy, routeTo } from './track';
 import { otherReservations } from './signalling-conflicts';
+import { lineTrainOf } from './virtual-line';
 import { stopBoard } from './stop-markers';
 
 export function stationOf(network: Network, id?: string): Station {
@@ -132,6 +133,20 @@ export function stationArrival(
     .map((edge) => arrivalCandidate(s, c, edge))
     .filter((candidate) => candidate !== null)
     .sort((a, b) => a.distance - b.distance)[0]?.marker;
+}
+
+export function needsFreightTrack(s: GameState, edgeId: string) {
+  const f = s.freight;
+  if (s.interlockingMode !== 'automatic' || f?.phase !== 'scheduled')
+    return false;
+  if (lineTrainOf(s, f.consistId)?.direction !== 'inbound') return false;
+  const station = stationOf(s.network, f.stationId);
+  const c = s.consists.find((x) => x.id === f.consistId);
+  if (!c || !station.freightTrackIds.includes(edgeId)) return false;
+  const others = station.freightTrackIds.filter((id) => id !== edgeId);
+  return (
+    !!arrivalCandidate(s, c, edgeId) && !stationArrival(s, c, station, others)
+  );
 }
 
 export function stationHalt(

@@ -3,6 +3,7 @@ import type { GameState } from '../../src/shared/types';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
+import { virtualLength } from '../../src/simulation/virtual-line';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { configureThrough } from '../../src/simulation/through';
 import { validateSave } from '../../src/persistence/save';
@@ -205,4 +206,37 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
     runUntil(s, (s) => onLine(s, 'east', id), 200);
     expect(offerCalls(s)).toHaveLength(1);
   });
+});
+
+it('meldet P 803 erst nach dem Zugschluss zurück und wartet auf die manuelle Erlaubnis', () => {
+  const s = station();
+  configurePassenger(s, true, 1800);
+  const c = s.consists.find((c) => c.id === s.passenger!.consistId)!;
+  c.train = { category: 'P', number: 803 };
+  s.trainNumbers.passenger = 1;
+  dueNow(s, 'passenger');
+  const east = line(s, 'east');
+  east.direction = 'outbound';
+  east.accepted.push(c.id);
+  east.trains.push({
+    consistId: c.id,
+    direction: 'outbound',
+    position: virtualLength(s, 'east'),
+    speed: 0,
+  });
+  ticks(s, 45);
+  expect(east.arrivals).toHaveLength(0);
+  expect(east.offers).toHaveLength(0);
+  expect(c.train.number).toBe(803);
+  runUntil(s, () => east.arrivals.length === 1, 3000);
+  expect(east.arrivals[0].label).toBe('P 803');
+  expect(east.accepted).toHaveLength(0);
+  runUntil(s, () => east.offers.length === 1, 200);
+  expect(c.train.number).toBe(804);
+  expect(east.trains).toHaveLength(0);
+  applyCommand(s, { type: 'grantDispatch', consistId: c.id });
+  ticks(s, 100);
+  expect(s.passenger!.waitReason).toContain('Blockrichtung');
+  direct(s, 'east', 'inbound');
+  runUntil(s, (s) => onLine(s, 'east', c.id), 200);
 });

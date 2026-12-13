@@ -1,7 +1,9 @@
 import type { Consist, GameState, LineBlockState } from '../shared/types';
 import { lineDef, linePermissionConflict, lineStatus } from './line-blocks';
 import { entryClear, trafficWait } from './traffic';
-import { portalOfLine } from './portals';
+import { trainName } from './neighbours';
+import { serviceExit } from './service-portals';
+import { travelOf, portalOfLine } from './portals';
 import { departureReason, entryReason } from './dispatcher';
 import { lineTrainOf, virtualLength } from './virtual-line';
 import {
@@ -29,6 +31,25 @@ function outboundBusy(s: GameState, line: LineBlockState) {
   );
 }
 
+function readyPassenger(s: GameState, line: LineBlockState) {
+  if (s.interlockingMode !== 'automatic' || line.trains.length) return null;
+  const freight = s.freight;
+  if (
+    !freight ||
+    !s.consists.some((c) => c.id === freight.consistId && !c.offstage)
+  )
+    return null;
+  const ready = [s.passenger, s.counterPassenger].find(
+    (p) =>
+      p?.phase === 'departing' &&
+      serviceExit(s.network, 'passenger', travelOf(p.direction)).lineId ===
+        line.id,
+  );
+  return ready
+    ? `Ausfahrt von ${trainName(s, ready.consistId)} aus Falkenried hat Vorrang.`
+    : null;
+}
+
 export function inboundDepartureReason(
   s: GameState,
   line: LineBlockState,
@@ -40,9 +61,9 @@ export function inboundDepartureReason(
   if (permission) return permission;
   if (s.interlockingMode === 'manual' && line.direction !== 'inbound')
     return `${lineDef(s.network, line.id).name}: Blockrichtung auf Einfahrt nach Falkenried stellen.`;
-  return outboundBusy(s, line)
-    ? `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`
-    : null;
+  if (outboundBusy(s, line))
+    return `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`;
+  return readyPassenger(s, line);
 }
 
 function arrivedAtEnd(s: GameState, lineId: string, t: LineTrain) {

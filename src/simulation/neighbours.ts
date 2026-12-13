@@ -1,3 +1,4 @@
+import { REGULAR_SERVICES } from './train-services';
 import { departures } from './service-dispatch';
 import type { GameState, LineBlockState, Network } from '../shared/types';
 import { portalById, portalOfLine } from './portals';
@@ -76,6 +77,10 @@ export function arriveAtNeighbour(
   line.accepted = line.accepted.filter((id) => id !== consistId);
   const n = neighbourOf(s.network, line.id);
   line.arrivals.push({ label, until: s.time + n.dwell });
+  if (REGULAR_SERVICES.some((id) => s[id]?.consistId === consistId)) {
+    const c = s.consists.find((x) => x.id === consistId);
+    if (c) delete c.train;
+  }
   return `Rückmeldung: ${label} in ${n.name} angekommen.`;
 }
 

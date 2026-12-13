@@ -7,7 +7,7 @@ import type {
 import { decideSiding, sidingConnected, sidingFits } from './overtaking';
 import { itinerary, moveConflict } from './station-conflicts';
 import type { Itinerary } from './station-conflicts';
-import { stationOf } from './station-arrival';
+import { needsFreightTrack, stationOf } from './station-arrival';
 import { automaticDispatch } from './dispatcher';
 import { consistLength, occupancy } from './track';
 import { haltsAtPlatform, throughMoves } from './through-routes';
@@ -101,6 +101,7 @@ function refugeSiding(run: Refuge, previous: string | null) {
     candidates.find(
       (id) =>
         sidingFits(s, id, length) &&
+        !needsFreightTrack(s, id) &&
         sidingConnected(s, service, t, id) &&
         usable(run, id, entryPasses(s, service, t, id)),
     ) ?? null

@@ -10,7 +10,7 @@ import { portalStart } from './station-routes';
 import { reachesExit } from './train-goals';
 import { consistLength, occupancy, routeTo } from './track';
 import { fitsStationTrack } from './station-limits';
-import { stationOf } from './station-arrival';
+import { needsFreightTrack, stationOf } from './station-arrival';
 import { sidingStop } from './through-routes';
 
 export const OVERTAKE_WINDOW = 600;
@@ -44,6 +44,7 @@ export function overtakeAwaited(s: GameState, t: ThroughTraffic) {
   const id = t.awaitService;
   const e = id ? s[id] : undefined;
   if (!id || !e || e.completedVisits >= t.awaitVisit) return false;
+  if (t.siding && needsFreightTrack(s, t.siding)) return false;
   return !serviceConsist(s, id)?.offstage || e.enabled;
 }
 
@@ -104,6 +105,7 @@ export function chooseSiding(s: GameState, c: Consist) {
     stationOf(s.network).freightTrackIds.find(
       (edgeId) =>
         sidingFree(s, edgeId) &&
+        !needsFreightTrack(s, edgeId) &&
         sidingFits(s, edgeId, length) &&
         (!s.goods || sidingConnected(s, 'goods', s.goods, edgeId)),
     ) ?? null

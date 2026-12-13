@@ -86,7 +86,9 @@ describe('Zugleistungen mit zugeordneter Lok', () => {
     expect(s.events.some((e) => e.message.startsWith('P 802: '))).toBe(true);
     expect(validateSave(structuredClone(s))).toEqual(s);
     runUntil(s, (s) => s.passenger!.completedVisits === 1);
-    expect(train()).toBeUndefined();
+    expect(train()).toEqual({ number: 802, category: 'P' });
+    const west = s.lineBlocks.find((line) => line.id === 'west')!;
+    runUntil(s, () => west.arrivals.some((a) => a.label === 'P 802'));
     runUntil(s, (s) => s.passenger!.phase === 'boarding');
     expect(train()).toEqual({ number: 803, category: 'P' });
   });

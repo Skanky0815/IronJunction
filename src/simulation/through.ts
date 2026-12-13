@@ -77,7 +77,8 @@ import { inServiceHours } from './service-day';
 import { approachHome } from './through-approach';
 import { announce } from './through-announce';
 import { reportSignalHalt, targetName } from './signal-report';
-import { lineArrival, lineWait, onLine } from './line-arrival';
+import { lineArrival, lineWait } from './line-arrival';
+import { lineTrainOf } from './virtual-line';
 
 function createThroughTrain(
   s: GameState,
@@ -195,7 +196,8 @@ function beginVisit(run: Run, c: Consist) {
 
 function visitDue(run: Run, c: Consist) {
   const { s, service, t } = run;
-  if (onLine(s, c)) return true;
+  const train = lineTrainOf(s, c.id);
+  if (train) return train.direction === 'inbound';
   if (!inServiceHours(s.time)) return false;
   if (service === 'special' && t.enabled && s.time >= specialAnnounceAt(t))
     announce(run, c);
@@ -297,7 +299,6 @@ function finishVisit(run: Run, c: Consist) {
   t.awaitVisit = 0;
   t.awaitService = null;
   expressGoodsArchived(s, c);
-  delete c.train;
   setPhase(run, 'scheduled');
   c.status = 'Außerhalb · nächste Fahrt';
 }
@@ -332,6 +333,8 @@ function awaitOvertake(run: Run, c: Consist) {
     trafficWait(s, t, who(run), `Wartet auf Überholung durch ${name}.`);
     return;
   }
+  t.awaitService = null;
+  t.awaitVisit = 0;
   setPhase(run, 'leaving');
   drive(run, c);
 }

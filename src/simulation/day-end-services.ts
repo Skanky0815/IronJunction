@@ -11,13 +11,13 @@ import { offstageAt, travelOf } from './portals';
 import { serviceEntry } from './service-portals';
 import { consistLength } from './track';
 import { trainLabel } from './train-numbers';
-import { SERVICE_NAMES, THROUGH_SERVICES } from './train-services';
+import {
+  REGULAR_SERVICES,
+  SERVICE_NAMES,
+  THROUGH_SERVICES,
+} from './train-services';
 
-export const REGULAR_SERVICES = [
-  'passenger',
-  'counterPassenger',
-  ...THROUGH_SERVICES,
-] as const;
+export { REGULAR_SERVICES };
 export type RegularService = (typeof REGULAR_SERVICES)[number];
 const START_DIRECTION: Record<RegularService, PassengerTraffic['direction']> = {
   passenger: 'westbound',

@@ -10,7 +10,8 @@ import {
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { inServiceHours } from './service-day';
 import { reportSignalHalt, targetName } from './signal-report';
-import { lineArrival, lineWait, onLine } from './line-arrival';
+import { lineArrival, lineWait } from './line-arrival';
+import { lineTrainOf } from './virtual-line';
 import type { Consist, GameState, PassengerStop } from '../shared/types';
 import { holdForDoors, openDoors } from './passenger-doors';
 import { emit } from './engine-events';
@@ -171,7 +172,8 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
   }
 }
 function passengerDue(s: GameState, p: Passenger, c: Consist) {
-  if (onLine(s, c)) return true;
+  const train = lineTrainOf(s, c.id);
+  if (train) return train.direction === 'inbound';
   if (!p.enabled || s.time < p.nextDue || s.time < p.availableAt) return false;
   return inServiceHours(s.time);
 }
@@ -310,7 +312,6 @@ function finishPassengerVisit(s: GameState, p: Passenger, c: Consist) {
       : p.direction === 'westbound'
         ? 'eastbound'
         : 'westbound';
-  delete c.train;
   delete p.stop;
   openDoors(c);
   setPhase(s, p, 'scheduled');
@@ -368,7 +369,10 @@ function tickPassengerTrain(s: GameState, p: Passenger, dt: number) {
   const r = s.reservations.find((r) => r.consistId === c.id);
   if (p.phase === 'atSignal' && r?.phase === 'active')
     setPhase(s, p, 'arriving');
-  if (c.target !== null) return;
+  if (c.target !== null) {
+    if (r?.phase === 'active') p.waitReason = '';
+    return;
+  }
   const front = locate(s.network, c.path, c.head);
   const platformStop = passengerStop(s, p);
   arriveAtPlatform(s, p, c, front, platformStop);

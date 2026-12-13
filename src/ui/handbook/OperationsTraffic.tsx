@@ -45,13 +45,13 @@ export function TimetableSection() {
         </li>
         <li>
           Im <b>Zugmeldebuch</b> unter <b>Fahrplan</b> hat jede Fahrt des Tages
-          eine eigene Zeile, auch wenn zwei Züge gleichzeitig fällig sind.
-          Vergleiche Soll- und Ist-Zeiten. Verspätungen stehen in Rot, etwa{' '}
-          <b>+3 Min.</b> Eine Linie markiert den nächsten Zug. Hat ein Zug die
-          Betriebsstelle verlassen, bestätigst du ihn mit <b>Stempeln</b>. Erst
-          dann wird die Zugleistung bezahlt. Unter dem Knopf steht, bis wann das
-          ohne Strafe geht. Später gestempelt oder ganz vergessen kostet Strafe,
-          siehe Kassenbuch.
+          eine eigene Zeile. Die Zugnummer bleibt bis zur Ankunft beim Nachbarn
+          gleich. Die Rückfahrt hat eine eigene Nummer. Vergleiche Soll- und
+          Ist-Zeiten. Verspätungen stehen in Rot, etwa <b>+3 Min.</b> Eine Linie
+          markiert den nächsten Zug. Hat ein Zug die Betriebsstelle verlassen,
+          bestätigst du ihn mit <b>Stempeln</b>. Erst dann wird die Zugleistung
+          bezahlt. Unter dem Knopf steht, bis wann das ohne Strafe geht. Später
+          gestempelt oder ganz vergessen kostet Strafe, siehe Kassenbuch.
         </li>
         <OrderItem />
         <LineOverviewItem />
@@ -274,10 +274,11 @@ export function PassengerSection() {
           planmäßigen Halt durch, beachtet aber Halt zeigende Signale. Der
           Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Der Pwg steht
           direkt hinter dem Tender; sein erhöhtes Dienstabteil zeigt zur Lok.
-          Naht ein D oder S, wartet der Güterzug auf einem freien Gleis 3–5 und
-          wird überholt; halte dafür ein Harfengleis frei. Ist Gleis 2 belegt,
-          lässt das automatische Stellwerk S, Dg und Sonderzug auf ein freies
-          Gleis 3–5 einfahren; dort warten sie auf ihre Ausfahrt.
+          Für Überholungen und Ausweichhalte nutzt die Automatik Gleis 3–5. Ist
+          die Übergabe schon unterwegs, bleibt ihr letztes geeignetes Gleis für
+          die Einfahrt frei. Während die Übergabe im Bahnhof ist, lässt die
+          Automatik bei freier Außenstrecke einen abfahrbereiten Personenzug vor
+          dem nächsten Gegenzug ausfahren.
         </li>
         <ExpressGoodsItem />
         <li>

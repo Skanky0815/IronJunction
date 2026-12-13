@@ -1,3 +1,4 @@
+import { lineTrainOf } from './virtual-line';
 import { nextCrossingDue, counterTrainNumber } from './passenger-crossings';
 import type {
   GameState,
@@ -71,6 +72,7 @@ function unannounced(s: GameState, run: PlannedTrain) {
 
 function announcedNumber(s: GameState, t: Regular, k: number) {
   if (k > 0 || t.phase !== 'scheduled') return 0;
+  if (lineTrainOf(s, t.consistId)?.direction === 'outbound') return 0;
   return s.consists.find((c) => c.id === t.consistId)?.train?.number ?? 0;
 }
 

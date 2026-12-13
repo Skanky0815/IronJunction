@@ -50,8 +50,10 @@ describe('Nachbarbahnhöfe', () => {
     ).toBe(true);
     runUntil(s, (s) => s.express!.completedVisits === 1, 40000);
     expect(west(s).accepted).toEqual(['schnellzug']);
+    expect(c.train).toEqual({ category: 'D', number: 102 });
     expect(validateSave(structuredClone(s))).toEqual(s);
     runUntil(s, (s) => west(s).arrivals.length === 1, 40000);
+    expect(west(s).arrivals[0].label).toBe('D 102');
     expect(west(s).accepted).toEqual([]);
     expect(
       s.events.some((e) => e.message.includes('in Westhafen angekommen')),

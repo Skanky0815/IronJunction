@@ -174,6 +174,7 @@ export function tickFreight(s: GameState, dt: number) {
   const reservation = s.reservations.find((r) => r.consistId === c.id);
   if (f.phase === 'atSignal' && f.stop && reservation?.phase === 'active')
     freightPhase(s, 'arriving');
+  if (c.target !== null && reservation?.phase === 'active') f.waitReason = '';
   if (f.phase === 'pwBypass') recordBypass(s, c);
   if (!releaseTraffic(s, c)) return;
   advanceFreight(s, f, c);
