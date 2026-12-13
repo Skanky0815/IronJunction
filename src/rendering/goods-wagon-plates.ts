@@ -41,7 +41,11 @@ function labelled(
   };
 }
 
-export function captionRows(p: GoodsPlate) {
+export type WagonPlate = Omit<GoodsPlate, 'mark'> & {
+  mark: Mark | null;
+  ink?: number;
+};
+export function captionRows(p: WagonPlate) {
   if (p.mark === 'reichspost')
     return [
       {
@@ -56,7 +60,7 @@ export function captionRows(p: GoodsPlate) {
   const rows = district && p.mark === 'preussen' ? [district, ...lines] : lines;
   return rows.map((text, i) => ({
     text,
-    fill: 0xe7e1d1,
+    fill: p.ink ?? 0xe7e1d1,
     size,
     z: p.z - p.height / 2 - size * 0.34 - size * (0.5 + i * 1.25),
   }));
@@ -115,11 +119,12 @@ export type GoodsPlate = ReturnType<typeof plate> & {
   caption?: { district: string; lines: string[]; size: number };
 };
 
-export function plateAnchor(p: GoodsPlate, side: number, depth = 1) {
+export function plateAnchor(p: WagonPlate, side: number, depth = 1) {
   const x = side < 0 ? (p.reverseX ?? p.x) : p.x;
   return point(x, wagonDepthY(side * p.y, depth), p.z);
 }
 
-export function markWidth(p: GoodsPlate) {
+export function markWidth(p: WagonPlate) {
+  if (!p.mark) return 0;
   return (p.height * 120) / marks[p.mark].height;
 }

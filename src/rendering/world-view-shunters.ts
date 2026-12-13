@@ -1,3 +1,4 @@
+import { isKessel, kesselTrackPose } from './kessel-model';
 import { Container, Graphics } from 'pixi.js';
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -32,6 +33,7 @@ type Ground = Extract<ShunterSpot, { kind: 'ground' }>;
 const GROUND = BED_TOP - RAIL_LEVEL;
 
 function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
+  if (isKessel(v)) return kesselTrackPose(s, v);
   return isGmlVehicle(v)
     ? gmlTrackPose(s, v)
     : isIic13Vehicle(v)

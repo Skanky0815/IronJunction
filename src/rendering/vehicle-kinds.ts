@@ -1,3 +1,4 @@
+import { isKessel } from './kessel-model';
 import { isGmlVehicle } from './gml-vehicle';
 import { isIic13Vehicle } from './iic13-vehicle';
 import { isFischwagen } from './fischwagen-vehicle';
@@ -41,6 +42,7 @@ export const VEHICLE_KINDS = [
   ['ssml', isSsmlVehicle],
   ['gml', isGmlVehicle],
   ['iic13', isIic13Vehicle],
+  ['kessel', isKessel],
   ['pfw', isPfwVehicle],
   ['fischwagen', isFischwagen],
   ['g10', isG10Vehicle],

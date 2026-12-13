@@ -1,3 +1,4 @@
+import { KesselPortrait } from './KesselPortrait';
 import { GmlPortrait } from './GmlPortrait';
 import { Iic13Portrait } from './Iic13Portrait';
 import { FischwagenPortrait } from './FischwagenPortrait';
@@ -50,6 +51,7 @@ function CssTrain({ vehicle }: { vehicle: Pick<Vehicle, 'model' | 'kind'> }) {
 }
 
 type PortraitVehicle = Pick<Vehicle, 'model' | 'kind' | 'administration'> & {
+  number?: string;
   brakeCab?: boolean;
   length?: number;
   load?: number;
@@ -83,6 +85,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   gml: (v) => <GmlPortrait vehicle={v} />,
   iic13: (v) => <Iic13Portrait vehicle={v} />,
   fischwagen: () => <FischwagenPortrait />,
+  kessel: (v) => <KesselPortrait cab={!!v.brakeCab} number={v.number} />,
   pfw: (v) => <PfwPortrait vehicle={v} />,
   ssml: (v) => <SsmlPortrait vehicle={v} />,
   'flat-wagon': (v) => <FlatWagonPortrait vehicle={v} />,

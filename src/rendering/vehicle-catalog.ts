@@ -1,3 +1,5 @@
+import { containsKessel } from './kessel-layout';
+import { placedKessel, kesselAnchors } from './kessel-model';
 import { containsGml } from './gml-vehicle';
 import { placedGml, gmlAnchors } from './gml-model';
 import { containsIic13 } from './iic13-vehicle';
@@ -124,6 +126,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: fischwagenAnchors,
     contains: containsFischwagen,
+  },
+  kessel: {
+    parts: (v) => placedKessel(v.brakeCab, 0, v.number),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => kesselAnchors(v.brakeCab),
+    contains: containsKessel,
   },
   pfw: {
     parts: () => placedPfw(),

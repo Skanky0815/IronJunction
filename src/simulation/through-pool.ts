@@ -89,6 +89,37 @@ export function goodsCars(
   visit: number,
   rule: FreightBrakeRule,
   locomotive: Vehicle,
+  tanks = true,
+) {
+  const cars = mixedCars(seed, visit, rule, locomotive);
+  if (!tanks || !Number.isInteger(visit) || visit < 1) return cars;
+  const mixed = cars.map((car, i) => {
+    const key = `dg-${visit}-${i}`;
+    if (
+      car.mark !== 'G' ||
+      car.brakeCab ||
+      variantHash(key, seed, 'tank') >= 0.33
+    )
+      return car;
+    const cargo = pick(
+      ['Petroleum', 'Spiritus'],
+      variantHash(key, seed, 'liquid'),
+    );
+    return { mark: 'P', key: 'kessel', cargo, load: 14, brakeCab: false };
+  });
+  if (mixed.every((car, i) => car === cars[i])) return cars;
+  const wagons = wagonsOf(mixed);
+  return lengthOf(wagons) <= lengthOf(wagonsOf(cars)) + 1e-6 &&
+    brakeable([locomotive, ...wagons], rule)
+    ? mixed
+    : cars;
+}
+
+function mixedCars(
+  seed: number,
+  visit: number,
+  rule: FreightBrakeRule,
+  locomotive: Vehicle,
 ) {
   const base = throughTrains.goods.cars;
   if (!Number.isInteger(visit) || visit < 1) return base;

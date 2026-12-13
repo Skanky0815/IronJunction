@@ -1,3 +1,4 @@
+import { drawLabKessel } from './asset-lab-kessel';
 import { drawWorkshop } from './asset-lab-workshop';
 import { drawLabGml } from './asset-lab-gml-drawing';
 import { drawLabIic13 } from './asset-lab-iic13-drawing';
@@ -54,6 +55,7 @@ const DRAW: Record<
   gml: drawLabGml,
   iic13: drawLabIic13,
   pfw: drawLabPfw,
+  kessel: drawLabKessel,
   fischwagen: drawLabFischwagen,
   ommk: drawLabOmmk,
   g10: drawLabG10,

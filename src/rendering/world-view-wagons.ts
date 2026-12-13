@@ -1,3 +1,4 @@
+import { createWorldKessel } from './world-view-kessel';
 import { withDetail } from './modular/shape-detail';
 import { createWorldGml } from './world-view-gml';
 import { createWorldIic13 } from './world-view-iic13';
@@ -78,6 +79,7 @@ export const WHEELED_SCENES = {
   gml: (m, w) => stateScene(createWorldGml(m, w)),
   iic13: (m, w) => stateScene(createWorldIic13(m, w)),
   pfw: (m, w) => stateScene(createWorldPfw(m, w)),
+  kessel: (m, w) => stateScene(createWorldKessel(m, w)),
   fischwagen: (m, w) => stateScene(createWorldFischwagen(m, w)),
   ssml: (m, w) => stateScene(createWorldSsml(m, w)),
   'flat-wagon': (m, w) => stateScene(createWorldFlatWagon(m, w)),

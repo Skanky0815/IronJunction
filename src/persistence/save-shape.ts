@@ -18,7 +18,7 @@ import {
   THROUGH_SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
-import { throughFleet } from '../simulation/through-fleet';
+import { throughFleet, throughWagonIds } from '../simulation/through-fleet';
 import { throughBrakeRule } from '../simulation/through-formation';
 import { goodsCars } from '../simulation/through-pool';
 import {
@@ -112,11 +112,13 @@ function knownThroughFleet(
 ) {
   if (service !== 'goods') return throughFleet(service);
   const t = s.goods!;
+  const tankModel = wagonClassByKey('kessel')!.model;
   const cars = goodsCars(
     s.seed,
     t.visit,
     throughBrakeRule(base),
     known[t.locomotiveId as string],
+    throughWagonIds(service).some((id) => s.vehicles[id]?.model === tankModel),
   );
   return throughFleet(service, cars);
 }

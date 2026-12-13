@@ -16,6 +16,7 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (c.key === 'pw4') return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (['b4u', 'bc4u', 'c4u'].includes(c.key)) return 'Beschaffbar';
@@ -89,7 +90,7 @@ function facts(
 ) {
   const assumed = [...c.assumed, ...extra];
   const rows: Fact[] = [
-    ['Gattungszeichen', c.mark],
+    [c.key === 'kessel' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
     ...templateFacts(c),
     yearFact(c, assumed),
     ['Achsen', String(c.axles)],
@@ -104,7 +105,7 @@ function facts(
     ['Waren im Spiel', gameUse(c)],
   ];
   if (cab) rows.push(['Bremserhaus', cab]);
-  if (c.key !== 'fischwagen')
+  if (c.key !== 'fischwagen' && c.key !== 'kessel')
     rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }

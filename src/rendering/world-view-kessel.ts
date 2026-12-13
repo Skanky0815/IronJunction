@@ -1,0 +1,27 @@
+import type { MaterialPalette } from './coal-materials';
+import type { WheelPhases } from './wheel-motion';
+import { placedKessel, kesselTrackPose } from './kessel-model';
+import { kesselPlates } from './kessel-plate';
+import { wagonLegends } from './goods-wagon-lettering';
+import { kesselBounds } from './kessel-layout';
+import { omkPalette } from './omk-paint';
+import { rigidWagonScene } from './world-view-rigid-wagon';
+
+export function createWorldKessel(
+  materials: MaterialPalette,
+  wheels: WheelPhases,
+) {
+  return rigidWagonScene(omkPalette(materials), wheels, {
+    kind: 'kessel',
+    parts: (v) => placedKessel(v.brakeCab, 0, v.number),
+    pose: kesselTrackPose,
+    bounds: kesselBounds,
+    lettering: (object, v) =>
+      wagonLegends(
+        object,
+        0,
+        false,
+        kesselPlates(v.brakeCab, v.number),
+      ).mount(),
+  });
+}

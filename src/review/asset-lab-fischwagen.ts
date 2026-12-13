@@ -1,3 +1,4 @@
+import type { Vec3 } from '../rendering/modular/assembly';
 import { Container, Graphics, Text } from 'pixi.js';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import {
@@ -46,10 +47,19 @@ export function drawFischwagenAnchors(
   state: LabState,
 ) {
   if (state.selected !== a.id) return;
+  drawWagonPoints(view, a, fischwagenAnchors(), appearance(a).side);
+}
+
+export function drawWagonPoints(
+  view: LabView,
+  a: LabAsset,
+  anchors: Record<string, Vec3>,
+  side: boolean,
+) {
   const layer = new Container();
-  const projection = appearance(a).side ? g10SideProject : project;
+  const projection = side ? g10SideProject : project;
   layer.position.set(a.x, a.y);
-  for (const [id, at] of Object.entries(fischwagenAnchors())) {
+  for (const [id, at] of Object.entries(anchors)) {
     const p = projection(transform(at, point(), a.angle));
     const text = new Text({
       text: id,

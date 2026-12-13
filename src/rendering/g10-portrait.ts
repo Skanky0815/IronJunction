@@ -5,7 +5,7 @@ import {
   ownedPlate,
   goodsPlates,
   markWidth,
-  type GoodsPlate,
+  type WagonPlate,
 } from './goods-wagon-plates';
 import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts } from './g10-model';
@@ -16,7 +16,7 @@ import { paintPortraitPlate } from './loco-plates';
 import type { PortraitPlate } from './loco-plates';
 
 export type PortraitLabel =
-  [string, number, number] | PortraitPlate | GoodsPlate;
+  [string, number, number] | PortraitPlate | WagonPlate;
 
 const urls = {
   wood: new URL('./assets/coal-materials/timber@0.25x.webp', import.meta.url)
@@ -114,7 +114,7 @@ function paintLabels(ctx: CanvasRenderingContext2D, labels: PortraitLabel[]) {
     else if ('mark' in label) paintGoodsPlate(ctx, label);
     else paintPortraitPlate(ctx, label);
 }
-function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: GoodsPlate) {
+function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: WagonPlate) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -124,6 +124,7 @@ function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: GoodsPlate) {
     ctx.fillText(text, plate.x, -z);
   }
   ctx.restore();
+  if (!plate.mark) return;
   const w = markWidth(plate);
   ctx.drawImage(
     markCanvas(plate.mark),

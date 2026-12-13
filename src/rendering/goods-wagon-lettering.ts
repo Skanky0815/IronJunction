@@ -12,7 +12,7 @@ import {
   captionRows,
   plateAnchor,
   markWidth,
-  type GoodsPlate,
+  type WagonPlate,
 } from './goods-wagon-plates';
 
 const box = { left: -0.5, right: 0.5, top: -0.5, bottom: 0.5 };
@@ -29,11 +29,14 @@ export function flatEmblem(mark: Mark) {
   return sign;
 }
 
+const flatVisible = (spec: DecalSpec, limit: number) =>
+  typeof document !== 'undefined' && Math.cos(spec.along) > limit;
+
 export function wagonLegends(
   object: Container,
   angle: number,
   sideView: boolean,
-  plates: GoodsPlate | GoodsPlate[],
+  plates: WagonPlate | WagonPlate[],
   depth = 1,
   limit = 0,
   sides = [-1, 1],
@@ -47,13 +50,11 @@ export function wagonLegends(
           { text, fill, anchor: [0.5, 0.5] },
           wallSpec({ ...anchor, z }, angle, side, size / 32),
         );
+      if (!plate.mark) continue;
       const w = markWidth(plate);
       const spec = wallSpec(anchor, angle, side, w, plate.height);
       if (legends.live) addEmblem(legends.live, plate.mark, spec);
-      else if (
-        typeof document !== 'undefined' &&
-        Math.cos(spec.along) > limit
-      ) {
+      else if (flatVisible(spec, limit)) {
         placeEmblem(object.addChild(flatEmblem(plate.mark)), spec, sideView);
       }
     }

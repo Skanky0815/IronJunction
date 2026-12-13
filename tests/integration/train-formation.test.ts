@@ -218,3 +218,25 @@ it('mans the inbound transfer by the rules and keeps it across save and load', (
   broken.freight!.brakemen.push(f.locomotiveId);
   expect(() => validateSave(broken)).toThrow();
 });
+
+it('only replaces unbraked covered Dg wagons with tanks and preserves the wagon identities', () => {
+  const s = createGame();
+  const rule = throughBrakeRule(s);
+  const loco = s.vehicles[s.goods!.locomotiveId];
+  const loads = new Set<string>();
+  for (let visit = 1; visit <= 32; visit++) {
+    const cars = goodsCars(42, visit, rule, loco);
+    const original = goodsCars(42, visit, rule, loco, false);
+    const fleet = throughFleet('goods', cars);
+    expect(Object.keys(fleet)).toEqual(throughWagonIds('goods'));
+    cars.forEach((car, i) => {
+      if (car.key !== 'kessel') return expect(car).toEqual(original[i]);
+      expect(original[i].mark).toBe('G');
+      expect(original[i].brakeCab).toBeFalsy();
+      expect(car.brakeCab).toBe(false);
+      expect(car.load).toBe(14);
+      loads.add(car.cargo);
+    });
+  }
+  expect(loads).toEqual(new Set(['Petroleum', 'Spiritus']));
+});

@@ -124,6 +124,7 @@ const MODEL_TYPES = [
   'gml',
   'iic13',
   'pfw',
+  'kessel',
   'fischwagen',
   'ommk',
   'g10',

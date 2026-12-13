@@ -9,6 +9,7 @@ import type { WagonClass } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { wagonVariantOptions } from '../simulation/vehicle-variants';
 import type { Vehicle } from '../shared/types';
+import { kesselPaints, sampleNumber } from '../rendering/kessel-plate';
 import type { Definition } from './asset-lab-catalogue';
 function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
   return {
@@ -61,7 +62,33 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
         brakeCab,
       );
     }
+  addKesselVariants(result);
   return result;
+}
+
+function addKesselVariants(result: Record<string, Definition>) {
+  for (const key of ['plain', 'cab']) {
+    const name = 'wagon:kessel:' + key;
+    const d = result[name];
+    kesselPaints.forEach(({ name: paint }, index) => {
+      const painted = {
+        ...d,
+        label: d.label + ' · ' + paint,
+        vehicle: () => ({ ...d.vehicle!(), number: sampleNumber(index) }),
+      };
+      result[name + ':' + index] = painted;
+      result[name + ':' + index + ':side'] = {
+        ...painted,
+        label: painted.label + ' · Seitenporträt',
+        object: { type: 'kessel', variant: 'side' },
+      };
+    });
+    result[name + ':side'] = {
+      ...d,
+      label: d.label + ' · Seitenporträt',
+      object: { type: 'kessel', variant: 'side' },
+    };
+  }
 }
 
 function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
@@ -83,6 +110,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (key === 'pwpost') return { object: { type: 'pwpost', variant: 'model' } };
   if (key === 'pw') return { object: { type: 'pw', variant: 'model' } };
   if (key === 'pw3') return { object: { type: 'pw3', variant: 'model' } };
+  if (key === 'kessel') return { object: { type: 'kessel', variant: 'model' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
   if (key === 'omk')

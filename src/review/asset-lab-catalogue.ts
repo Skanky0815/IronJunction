@@ -56,6 +56,7 @@ export type Definition = {
       | 'gml'
       | 'iic13'
       | 'pfw'
+      | 'kessel'
       | 'fischwagen'
       | 'pwpost'
       | 'cc'
