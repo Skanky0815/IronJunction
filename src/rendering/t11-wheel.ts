@@ -11,6 +11,7 @@ export function t11Wheel(
   driven: boolean,
   rotation = 0,
   includeRim = true,
+  main = x === T11.axles[1],
 ) {
   const y = side * 0.79,
     phase = t11Phase(side, rotation);
@@ -29,7 +30,7 @@ export function t11Wheel(
       spokes(y, radius, driven ? 16 : 10, phase),
       point(x),
     ),
-    ...(driven ? [weightPart(x, radius, phase, side)] : []),
+    ...(driven ? [weightPart(x, radius, phase, side, main)] : []),
   ];
 }
 function rim(y: number, radius: number, side: number, driven: boolean) {
@@ -143,20 +144,16 @@ function counterweight(y: number, r: number, phase: number, main: boolean) {
   return casting(outline, y, 0.055, T11.red);
 }
 
-function wheelWeight(
-  y: number,
+function weightPart(
+  x: number,
   radius: number,
   phase: number,
-  x: number,
   side: number,
+  main: boolean,
 ) {
-  return counterweight(y + side * 0.09, radius, phase, x === T11.axles[1]);
-}
-
-function weightPart(x: number, radius: number, phase: number, side: number) {
   return t11Part(
     `wheel:${x}:${side}:counterweight`,
-    wheelWeight(side * 0.79, radius, phase, x, side),
+    counterweight(side * 0.88, radius, phase, main),
     point(x),
   );
 }

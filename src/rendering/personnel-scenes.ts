@@ -1,3 +1,4 @@
+import { placedT161Parts } from './t161-model';
 import { brakeCabStudy } from './brake-cab-studies';
 import { brakemanStudyParts } from './personnel-brakeman';
 import { placedSeatedPerson } from './station-seated-model';
@@ -117,13 +118,15 @@ export function personnelReferencePlinth(): PlacedPart {
 
 const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   t3: ['Preußische T 3', () => placedT3Parts()],
+  t161: ['Preußische T 16.1', () => placedT161Parts()],
   t11: ['Preußische T 11', () => placedT11Parts()],
   g81: ['Preußische G 8.1', () => placedG81Parts()],
   p8: ['Preußische P 8', () => placedP8Parts()],
   s9: ['Preußische S 9', () => placedS9Parts()],
   g3: ['Preußische G 3', () => placedG3Parts()],
 };
-const OPEN_CAB = /roof|vent|:cab-side:1$|:cab-door:1$/;
+const OPEN_CAB =
+  /roof|vent|t161:(cab|cab-return|trim):1$|:cab-side:1$|:cab-door:1$/;
 function crewStudy(variant: string) {
   const [kind, ...rest] = variant.split('-');
   const study = CREW_STUDIES[kind];

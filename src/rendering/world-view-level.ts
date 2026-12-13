@@ -7,6 +7,25 @@ import type { WorldContext } from './world-view-types';
 
 export const falkenriedLayout = () => !requestedTestLevel();
 
+export const runningGearLevel = () => requestedTestLevel() === 'e2e-triebwerke';
+
+function focusRunningGear(
+  ctx: WorldContext,
+  camera: Camera,
+  poses: VehiclePose[],
+) {
+  const tracks = [...poses].sort((a, b) => a.y - b.y);
+  const target = tracks[Math.floor((tracks.length * 2) / 3)];
+  const span = tracks[tracks.length - 1].y - tracks[0].y;
+  const scale = Math.min(
+    28,
+    (ctx.element.clientWidth - 48) / 26,
+    (ctx.element.clientHeight - 60) / (span * camera.view.squash + 7),
+  );
+  camera.focus(target, scale);
+  camera.follow.set(target.id);
+}
+
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();
   if (!level) return false;
@@ -14,7 +33,8 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,
   );
-  if (ctx.props.current.state.consists.length === 1) {
+  if (runningGearLevel() && poses.length) focusRunningGear(ctx, camera, poses);
+  else if (ctx.props.current.state.consists.length === 1) {
     const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
       y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
     camera.focus({ x, y }, levelZoom(ctx, poses, x, y));

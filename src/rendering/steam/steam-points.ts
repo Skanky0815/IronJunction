@@ -1,3 +1,4 @@
+import { T161 } from '../../shared/t161-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
 import { G3_ENGINE_CENTER } from '../../shared/g3-geometry';
@@ -28,6 +29,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(2.45, 1.09, 0.42),
     valve: at(-1.15, 0, 3.22),
     radius: T3_GEOMETRY.radius,
+  },
+  'Preußische T 16.1': {
+    part: 'body',
+    shift: 0,
+    chimney: T161.chimney,
+    cylinder: T161.cylinder,
+    valve: T161.valve,
+    radius: T161.radius,
   },
   'Preußische T 11': {
     part: 'body',

@@ -1,3 +1,5 @@
+import { containsT161 } from './t161-vehicle';
+import { placedT161Parts } from './t161-model';
 import { placedShort, shortAnchors, containsShort } from './short-wagon';
 import { containsKessel } from './kessel-layout';
 import { containsNm } from './nm-vehicle';
@@ -88,6 +90,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  t161: {
+    contains: poseHit(containsT161),
+    parts: () => placedT161Parts(),
+    anchors: MODULAR_ANCHORS,
+  },
   t11: { contains: poseHit(containsT11Vehicle) },
   t3: { contains: poseHit(containsT3Vehicle) },
   g81: {},

@@ -1,3 +1,4 @@
+import { t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { s9ServicePoints, S9_LENGTH } from './s9-geometry';
 import { g3ServicePoints, G3_LENGTH } from './g3-geometry';
@@ -15,6 +16,7 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
   'Preußische G 8.1': g81ServicePoints('water'),
   'Preußische P 8': p8ServicePoints('water'),

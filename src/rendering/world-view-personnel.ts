@@ -53,7 +53,12 @@ const COMPONENT_CREW = [
   'Preußische S 9',
   'Preußische G 3',
 ];
-const CREWED = ['Preußische T 3', 'Preußische T 11', ...COMPONENT_CREW];
+const CREWED = [
+  'Preußische T 3',
+  'Preußische T 11',
+  'Preußische T 16.1',
+  ...COMPONENT_CREW,
+];
 
 function drawCrews(
   frame: FrameDraw,

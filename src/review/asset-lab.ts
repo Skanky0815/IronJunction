@@ -11,6 +11,7 @@ import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
 import { describeP8 } from './asset-lab-p8';
 import { describeS9 } from './asset-lab-s9';
+import { describeT161 } from './asset-lab-t161';
 import { describeG3 } from './asset-lab-g3';
 import { locomotiveSetup, locomotiveZoom } from './asset-lab-loco-zoom';
 import {
@@ -386,6 +387,7 @@ function describeStudies() {
   describeSml();
   describeP8();
   describeS9();
+  describeT161();
   describeG3();
   describeG81();
   describePersonnel();

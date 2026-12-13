@@ -1,3 +1,4 @@
+import { T161 } from '../shared/t161-geometry';
 import { point, transform } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -12,6 +13,7 @@ import { P8 } from './p8-spec';
 
 const faces: Record<string, Vec3> = {
   t3: point(2.98, 0.58, T3.boilerZ),
+  t161: point(5.19, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t11: point(4.5, 0.66, T11.boilerZ),
   g81: point(7.98, 0.74, G81.boilerZ),
   g3: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
@@ -38,8 +40,9 @@ export function workshopMotion(elapsed: number, remaining: number) {
 type Motion = ReturnType<typeof workshopMotion>;
 export function swivelDoor(door: PlacedPart, opening: number) {
   const face = faces[door.id.split(':')[0]];
-  const hinge = point(face.x + 0.12, face.y);
-  const yaw = opening * 1.72;
+  const pivot = door.anchors?.hinge;
+  const hinge = pivot ? point(pivot.x, pivot.y) : point(face.x + 0.12, face.y);
+  const yaw = Math.sign(hinge.y) * opening * (pivot ? 2.08 : 1.72);
   const offset = transform(point(-hinge.x, -hinge.y), hinge, yaw);
   return {
     ...door,

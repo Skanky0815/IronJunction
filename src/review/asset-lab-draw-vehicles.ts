@@ -13,6 +13,7 @@ import { drawLabPw4 } from './asset-lab-pw4-drawing';
 import { drawLabOmmk } from './asset-lab-ommk-drawing';
 import { drawLabP8 } from './asset-lab-p8';
 import { drawLabS9 } from './asset-lab-s9';
+import { drawLabT161 } from './asset-lab-t161';
 import { drawLabG3 } from './asset-lab-g3';
 import { drawLabExpress } from './asset-lab-express';
 import { drawLabPwPost } from './asset-lab-pwpost';
@@ -44,6 +45,7 @@ const DRAW: Record<
   g81: drawLabG81,
   p8: drawLabP8,
   s9: drawLabS9,
+  t161: drawLabT161,
   g3: drawLabG3,
   t11: drawLabT11,
   t3: drawLabT3,

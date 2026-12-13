@@ -131,7 +131,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   else if (
     state.anchors &&
     isRailVehicle(a.kind) &&
-    !['t3', 't11', 'g81', 'p8', 's9', 'g3'].includes(
+    !['t3', 't11', 't161', 'g81', 'p8', 's9', 'g3'].includes(
       definition(a.kind).object?.type ?? '',
     )
   ) {

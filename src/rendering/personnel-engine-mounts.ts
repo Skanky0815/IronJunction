@@ -1,3 +1,4 @@
+import { t161CrewAnchors } from './t161-anchors';
 import { p8Anchors } from './p8-anchors';
 import { p8DisplayOffset } from './p8-model';
 import { s9CrewAnchors } from './s9-anchors';
@@ -56,6 +57,7 @@ function forwardPose(driver: Vec3, rest: Vec3) {
 }
 const TURNED: Record<string, [number, number]> = {
   'Preußische T 3': [0.85, 0.08],
+  'Preußische T 16.1': [0.65, 0],
   'Preußische T 11': [0.85, 0.08],
   'Preußische G 8.1': [0.65, 0],
   'Preußische P 8': [0.5, 0.08],
@@ -83,6 +85,7 @@ function engineAnchors(model: string) {
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
+  if (model === 'Preußische T 16.1') return t161CrewAnchors();
   if (model === 'Preußische T 11') return t11Anchors();
   if (model !== 'Preußische G 8.1') return null;
   const a = g81Anchors('engine');

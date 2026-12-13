@@ -42,19 +42,30 @@ function lettering(text: string, fontSize = 32) {
 }
 
 export const CLASS_PLATE = 84;
+export function classLayout(cls: string) {
+  const [letters, figures = ''] = cls.split(' ');
+  const extra = Math.max(0, figures.length - 2) * 13;
+  return {
+    letters,
+    figures,
+    width: CLASS_PLATE + extra,
+    letterX: figures ? 6 - extra / 2 : 0,
+    figureX: 8 - extra / 2,
+  };
+}
 export function classSign(cls: string) {
-  const [letters, figures = ''] = cls.split(' '),
+  const { letters, figures, width, letterX, figureX } = classLayout(cls),
     half = CLASS_PLATE / 2,
     big = lettering(letters, 52),
     small = lettering(figures, 26);
   big.anchor.set(figures ? 1 : 0.5, 0.5);
-  big.position.set(figures ? 6 : 0, -2);
+  big.position.set(letterX, -2);
   small.anchor.set(0, 0.5);
-  small.position.set(8, 10);
+  small.position.set(figureX, 10);
   const sign = new Container();
   sign.addChild(
     new Graphics()
-      .roundRect(-half, -half, CLASS_PLATE, CLASS_PLATE, 7)
+      .roundRect(-width / 2, -half, width, CLASS_PLATE, 7)
       .fill(PLATE_GROUND)
       .stroke({ color: PLATE_RIM, width: 4 }),
     big,
@@ -148,16 +159,10 @@ function canvasSign(ctx: CanvasRenderingContext2D, plate: PortraitPlate) {
     return ctx.drawImage(markCanvas('preussenLoco'), -55, -55, 110, 110);
   const { cls } = locoIdentity(plate.number);
   if (plate.kind === 'cab' && cls) {
-    const [letters, figures = ''] = cls.split(' ');
-    canvasPanel(ctx, CLASS_PLATE, CLASS_PLATE);
-    canvasText(
-      ctx,
-      letters,
-      [figures ? 6 : 0, -2],
-      52,
-      figures ? 'right' : 'center',
-    );
-    canvasText(ctx, figures, [8, 10], 26, 'left');
+    const { letters, figures, width, letterX, figureX } = classLayout(cls);
+    canvasPanel(ctx, width, CLASS_PLATE);
+    canvasText(ctx, letters, [letterX, -2], 52, figures ? 'right' : 'center');
+    canvasText(ctx, figures, [figureX, 10], 26, 'left');
     return;
   }
   const text = plateText(plate.kind, plate.number),

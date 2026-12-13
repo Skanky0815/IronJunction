@@ -29,7 +29,7 @@ import {
   seededRandom,
 } from './world-view-setup';
 import { drawStaticLayout } from './world-view-static';
-import { focusTestLevel } from './world-view-level';
+import { focusTestLevel, runningGearLevel } from './world-view-level';
 import type {
   NameplateLayers,
   PropsRef,
@@ -119,7 +119,10 @@ function mapControls(
 }
 
 async function startWorld(ctx: WorldContext, disposed: () => boolean) {
-  if (!rememberedCamera().view) setViewAngle(DEFAULT_CAMERA_ROTATION);
+  if (!rememberedCamera().view) {
+    if (runningGearLevel()) setViewAngle(0, Math.PI / 4);
+    else setViewAngle(DEFAULT_CAMERA_ROTATION);
+  }
   const three = startThreeModels(ctx);
   try {
     const layout = await drawStaticLayout(ctx, disposed);

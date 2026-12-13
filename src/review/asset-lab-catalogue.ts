@@ -13,6 +13,7 @@ import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
 import { p8Catalogue } from './asset-lab-p8';
 import { s9Catalogue } from './asset-lab-s9';
+import { t161Catalogue } from './asset-lab-t161';
 import { g3Catalogue } from './asset-lab-g3';
 import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
@@ -69,6 +70,7 @@ export type Definition = {
       | 'tail'
       | 'p8'
       | 's9'
+      | 't161'
       | 'g3'
       | 'g81'
       | 't11'
@@ -120,6 +122,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g81Catalogue(),
   ...p8Catalogue(),
   ...s9Catalogue(),
+  ...t161Catalogue(),
   ...g3Catalogue(),
   ...t11Catalogue(),
   ...t3Catalogue(),
