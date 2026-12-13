@@ -1,3 +1,4 @@
+import { FISCHWAGEN } from '../../src/shared/fischwagen-geometry';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../../src/simulation/fixed-timetable';
 import {
@@ -22,14 +23,19 @@ function ready(model: string) {
 }
 
 describe('fertig modellierte Fahrzeugflotte', () => {
-  it('uses only finished models in the full timetable, catalogue and purchases', () => {
+  it('keeps the guest fish wagon exclusive to the catalogue', () => {
     const s = createGame();
     const models = [
       ...Object.values(s.vehicles).map((v) => v.model),
       ...offers().map((o) => o.model),
-      ...catalogEntries().map((e) => e.portrait.model),
     ];
     for (const model of models) expect(ready(model), model).toBe(true);
+    expect(models).not.toContain(FISCHWAGEN.model);
+    expect(
+      catalogEntries()
+        .map((e) => e.portrait.model)
+        .filter((model) => !ready(model)),
+    ).toEqual([FISCHWAGEN.model]);
     expect(s.version).toBe(SAVE_VERSION);
     expect(validateSave(s)).toEqual(s);
     expect(s.vehicles[s.express!.locomotiveId].model).toBe('Preußische P 8');
