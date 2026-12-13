@@ -1,5 +1,5 @@
 import { PW } from './pw-spec';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { point, transform } from './modular/assembly';
 
 export type PwMotion = { door: number; loaded: boolean };

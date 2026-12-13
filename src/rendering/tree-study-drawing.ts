@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { paintAssemblyParts } from './modular/drawing';
 import { placeAssembly } from './modular/assembly';
 import { treeStudyParts } from './tree-study-model';
@@ -13,7 +14,7 @@ export function createTreeStudy(
   species: TreeStudySpecies = 'oak',
 ) {
   const root = new Container(),
-    g = new Graphics();
+    g = new ModelLayer();
   paintAssemblyParts(
     g,
     placedTree(yaw, species),

@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from '../../src/rendering/scene';
 import { expect, it } from 'vitest';
 import { DisplayPool } from '../../src/rendering/display-pool';
 

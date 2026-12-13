@@ -1,5 +1,5 @@
 import { markCanvas } from './lettering/ownership/marks';
-import { Container, Graphics, Text, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, Text, Sprite, Texture } from './scene';
 
 export type PlateKind = 'front' | 'cab' | 'tender' | 'emblem';
 export const PLATE_SIZE: Record<PlateKind, number> = {

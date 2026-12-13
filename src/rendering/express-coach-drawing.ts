@@ -1,6 +1,6 @@
 import { expressStudyParts } from './express-coach-attachments';
 import type { ExpressGangways } from './express-coach-gangway';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { pwPostPalette } from './pwpost-drawing';

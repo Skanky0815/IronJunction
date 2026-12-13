@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 import { locomotiveClass } from '../simulation/locomotive-classes';
@@ -13,12 +13,14 @@ export function drawFallbackVehicle(
   selected: boolean,
   pose: VehiclePose,
 ) {
-  const car = new Graphics();
+  const car = new Container();
+  const body = car.addChild(new Graphics());
   car.position.set(pose.x, pose.y);
   car.rotation = pose.angle;
-  if (locomotiveClass(v.model)?.tender) drawTenderLocomotive(car, v, selected);
-  else if (v.kind === 'locomotive') drawTankLocomotive(car, v, selected);
-  else drawWagon(car, v, selected);
+  if (locomotiveClass(v.model)?.tender)
+    drawTenderLocomotive(car, body, v, selected);
+  else if (v.kind === 'locomotive') drawTankLocomotive(body, v, selected);
+  else drawWagon(body, v, selected);
   if (hasDrawnBrakeCab(v)) car.addChild(drawBrakeCab(v.length));
   car.tint = weatheringTint(v.weathering);
   return car;
@@ -26,14 +28,19 @@ export function drawFallbackVehicle(
 
 const TENDER_DRAWING_LENGTH = 18.3;
 
-function drawTenderLocomotive(frame: Graphics, v: Vehicle, selected: boolean) {
+function drawTenderLocomotive(
+  root: Container,
+  frame: Graphics,
+  v: Vehicle,
+  selected: boolean,
+) {
   if (selected)
     frame
       .roundRect(-v.length / 2 - 1, -3, v.length + 2, 6, 1)
       .stroke({ color: SELECTION_COLOR, width: 0.4 });
   const car = new Graphics();
   car.scale.x = v.length / TENDER_DRAWING_LENGTH;
-  frame.addChild(car);
+  root.addChild(car);
   car.rect(-9.1, -0.8, 18.3, 1.6).fill(0x653d2d);
   car.roundRect(-3.2, -1.45, 12.2, 2.9, 0.3).fill(0x304533);
   car.roundRect(-1.5, -0.9, 9.3, 1.8, 0.4).fill(0x3e503a);

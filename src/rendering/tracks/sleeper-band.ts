@@ -1,5 +1,5 @@
-import { Mesh, MeshGeometry } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Mesh, MeshGeometry } from '../scene';
+import type { Container } from '../scene';
 import type { TrackGeometry } from '../../shared/types';
 import { offsetSample } from '../../simulation/geometry';
 import {

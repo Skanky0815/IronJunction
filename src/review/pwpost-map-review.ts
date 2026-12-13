@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import type { WorldContext } from '../rendering/world-view-types';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { sample } from '../simulation/geometry';
@@ -61,7 +62,7 @@ function postTailBoards(materials: MaterialPalette) {
     { id: 'post-tail', parts: mountedTailParts(vehicle, -1) },
     {},
   );
-  const drawing = new Graphics({ label: 'pwpost-brake-end-tail' });
+  const drawing = new ModelLayer({ label: 'pwpost-brake-end-tail' });
   paintAssemblyParts(drawing, parts, true, materials, true, false);
   return drawing;
 }

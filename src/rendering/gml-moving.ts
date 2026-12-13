@@ -2,7 +2,7 @@ import { omkLayer } from './omk-paint';
 import { gpuModelOf } from './gpu/gpu-routing';
 import { placedGml } from './gml-model';
 import type { MaterialPalette } from './coal-materials';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { CargoDoors } from '../simulation/cargo-doors';
 export const gmlMovingPart = (id: string) =>
   /^flat:gml-door:-?1$/.test(id) || id.includes(':wheel-spokes:');

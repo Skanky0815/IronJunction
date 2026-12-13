@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 
 export function clearLabLayers(layers: Container[]) {
   for (const layer of layers)

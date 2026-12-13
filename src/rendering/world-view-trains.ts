@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Container, Graphics, Text, TextStyle } from './scene';
 import type { Consist } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import { trainLabel } from '../simulation/train-numbers';

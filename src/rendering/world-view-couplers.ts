@@ -1,7 +1,7 @@
 import { eventToWorld, liftedGround } from './camera-transform';
 import { RAIL_LEVEL } from './track-style';
 import { COUPLING_PIN_Z } from './screw-coupling-model';
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import type { Consist, GameState, Point, Selection } from '../shared/types';
 import { cargoBusy } from '../simulation/cargo';
 import { automaticConsist } from '../simulation/freight';
@@ -88,7 +88,7 @@ function publish(element: HTMLElement, points: CouplerPoint[]) {
 }
 
 export function createCouplers(ctx: WorldContext) {
-  const g = new Graphics({ eventMode: 'none' });
+  const g = new Graphics();
   const { world, dynamic } = ctx.layers;
   world.addChildAt(g, world.getChildIndex(dynamic) + 1);
   let last = '';

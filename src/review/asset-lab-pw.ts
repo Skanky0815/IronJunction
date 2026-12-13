@@ -4,7 +4,7 @@ import { coachLayer } from '../rendering/compartment-coach-paint';
 import { omkPalette } from '../rendering/omk-paint';
 import { placedLuggageCrate } from '../rendering/luggage-crate';
 import type { CrateSize } from '../rendering/luggage-crate';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createPw } from '../rendering/pw-drawing';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';

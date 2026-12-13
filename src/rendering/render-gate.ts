@@ -1,7 +1,6 @@
 import { publishLetteringStats } from './lettering/lettering';
 import { createTownProfile } from './town-house-profile';
 import { stationPopulation } from './station-passenger-plan';
-import { releaseUploaded } from './gpu/gpu-release';
 import { publishPoseStats } from './gpu/gpu-pose';
 import type { GameState } from '../shared/types';
 import type { Camera } from './world-view-camera';
@@ -77,7 +76,6 @@ export function createRenderGate(
 function renderWorldFrame(app: WorldContext['app'], element: HTMLDivElement) {
   const started = performance.now();
   app.render();
-  releaseUploaded(app.renderer.uid);
   element.dataset.renderCpuMs = (performance.now() - started).toFixed(1);
   publishPoseStats(element);
   publishLetteringStats(element);

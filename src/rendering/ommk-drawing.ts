@@ -1,7 +1,7 @@
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { addOmmkMotion } from './ommk-motion';
 import { omkPalette } from './omk-paint';
 import { ommkSpec, type OmmkVariant } from './ommk-spec';

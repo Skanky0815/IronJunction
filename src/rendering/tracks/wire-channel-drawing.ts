@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from '../scene';
+import { ModelLayer } from '../model-layer';
 import type { MaterialPalette } from '../coal-materials';
 import { paintAssemblyInOrder } from '../modular/drawing';
 import { placeAssembly, point, project, transform } from '../modular/assembly';
@@ -15,7 +16,7 @@ export function createWireChannel(
   const model = wireChannelModel(kind, length);
   const root = new Container({ label: `wire-channel:${kind}` });
   const wires = new Graphics(),
-    hardware = new Graphics();
+    hardware = new ModelLayer();
   drawChannelWires(wires, length, model.anchors.inlet.z, yaw);
   const parts = model.parts.map((p) => ({
     ...p,

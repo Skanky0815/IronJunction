@@ -24,7 +24,7 @@ import { createWorldG3 } from './world-view-g3';
 import { createWorldG81 } from './world-view-g81';
 import type { GameState, Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { DisplayPool } from './display-pool';
 import { createWorldT11 } from './world-view-t11';
 import { createWorldT3 } from './world-view-t3';

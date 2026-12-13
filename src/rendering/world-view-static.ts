@@ -20,7 +20,7 @@ import { drawWorldBlockPost } from './world-view-block-posts';
 import { drawWorldSignalBox } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { drawMapTrackwork, prepareTrackwork } from './tracks/map-trackwork';
@@ -97,7 +97,7 @@ function drawOperations(ctx: WorldContext) {
   timed('crossings', () => {
     drawPathCrossings(ctx);
     drawPlatformCrossings(ctx);
-    drawTrackEnds(network, layers.rails);
+    drawTrackEnds(network, layers.rails.ink);
   });
   timed('signalBoxes', () =>
     withDetail('building', () => drawInterlockingBuildings(ctx)),
@@ -133,7 +133,7 @@ function drawLevelLayout(ctx: WorldContext) {
   if (hasStation(ctx.network)) drawPlatform(ctx);
   drawMapTrackwork(ctx);
   if (hasStation(ctx.network)) drawPlatformCrossings(ctx);
-  drawTrackEnds(ctx.network, ctx.layers.rails);
+  drawTrackEnds(ctx.network, ctx.layers.rails.ink);
   withDetail('building', () => drawInterlockingBuildings(ctx));
   drawSignalSockets(ctx);
   return runs;
@@ -223,10 +223,7 @@ function drawPlatform(ctx: WorldContext) {
 }
 
 function drawPlatformCrossings(ctx: WorldContext) {
-  const layer = new Container({
-    eventMode: 'none',
-    interactiveChildren: false,
-  });
+  const layer = new Container();
   gpuLift(BED_TOP, () =>
     addStationPlatform(
       layer,

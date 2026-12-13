@@ -1,4 +1,4 @@
-import type { Container, Matrix } from 'pixi.js';
+import type { Container, Matrix } from './scene';
 import type { GameState } from '../shared/types';
 import { gpuView, view } from './gpu/gpu-model';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';

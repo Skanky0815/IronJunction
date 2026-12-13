@@ -1,7 +1,7 @@
 import { updateG81Animation } from '../rendering/g81-animation';
 import { g81PreviewMotion } from './asset-lab-g81-preview';
 import { drawG81MotionLabels } from './asset-lab-g81-motion-labels';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createG81 } from '../rendering/g81-drawing';
 import { G81 } from '../rendering/g81-spec';
 import type { G81Variant } from '../rendering/g81-model';

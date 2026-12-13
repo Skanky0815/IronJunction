@@ -2,7 +2,7 @@ import { placedExpressBogie } from '../rendering/express-coach-bogie-study';
 import { placedExpressCoach } from '../rendering/express-coach-model';
 import type { ExpressVariant } from '../rendering/express-coach-spec';
 import { pwViewAngle } from './asset-lab-pw';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { placedPwParts } from '../rendering/pw-model';
 import { placedPwPostParts } from '../rendering/pwpost-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';

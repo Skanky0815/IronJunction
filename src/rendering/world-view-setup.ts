@@ -1,9 +1,10 @@
+import { ModelLayer } from './model-layer';
 import { RendererStartError } from './world-render-error';
 import { sceneryEnabled } from './scene-mode';
 import { loadPlatformMaterials } from './platform-materials';
 import { loadCoalMaterials } from './coal-materials';
 import { loadTerrainMaterials } from './terrain/terrain-materials';
-import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Application, Container, Graphics, Text, TextStyle } from './scene';
 import { loadVegetationMaterials } from './vegetation-model';
 import { loadGroundTiles } from './ground-tiles';
 import type { SignalDrawing } from './signals';
@@ -18,7 +19,6 @@ export async function createApplication(element: HTMLDivElement) {
       antialias: true,
       resolution: Math.min(devicePixelRatio, 2),
       autoDensity: true,
-      preference: 'webgl',
     });
   } catch (error) {
     throw new RendererStartError('WebGL renderer initialization failed', {
@@ -47,20 +47,13 @@ function newSceneLayers(): SceneLayers {
     world: new Container(),
     terrain: new Graphics(),
     scenery: new Container(),
-    woodland: new Container({
-      isRenderGroup: true,
-      eventMode: 'none',
-      interactiveChildren: false,
-    }),
-    ground: new Container({
-      eventMode: 'none',
-      interactiveChildren: false,
-    }),
-    zones: new Graphics({ eventMode: 'none' }),
-    trackAreas: new Graphics({ eventMode: 'none' }),
-    rails: new Graphics(),
-    trackRods: new Container({ eventMode: 'none' }),
-    trackTongues: new Container({ eventMode: 'none' }),
+    woodland: new Container(),
+    ground: new Container(),
+    zones: new Graphics(),
+    trackAreas: new Graphics(),
+    rails: new ModelLayer(),
+    trackRods: new Container(),
+    trackTongues: new Container(),
     wires: new Graphics(),
     wireHighlights: new Graphics(),
     dynamic: new Container(),

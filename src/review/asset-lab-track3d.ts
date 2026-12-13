@@ -1,5 +1,6 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Graphics } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
+import type { Container } from '../rendering/scene';
 import { circularArc, composite, line, sample } from '../simulation/geometry';
 import { emptyNetwork } from '../simulation/world-network';
 import { drawTrackwork } from '../rendering/tracks/trackwork';
@@ -46,7 +47,7 @@ export function drawTrack3d(
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, placed, true, materials, true, false);
   car.addChild(g);
 }

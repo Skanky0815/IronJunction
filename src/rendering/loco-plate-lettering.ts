@@ -1,5 +1,5 @@
 import { ink, marks } from './lettering/ownership/marks';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { gpuActive } from './gpu/gpu-routing';
 import { shiftedSpec, spriteQuad } from './lettering/letter-quads';
 import type { Box } from './lettering/letter-quads';

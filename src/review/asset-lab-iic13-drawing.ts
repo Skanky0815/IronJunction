@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createIic13, updateIic13 } from '../rendering/iic13-drawing';
 import { definition } from './asset-lab-catalogue';
 import { comparisonTrack } from './asset-lab-g10-drawing';

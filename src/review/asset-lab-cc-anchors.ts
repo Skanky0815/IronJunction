@@ -1,5 +1,5 @@
 import type { PlacedPart } from '../rendering/modular/assembly';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { placedCcParts } from '../rendering/cc-model';
 import {
   assemblyAnchor,

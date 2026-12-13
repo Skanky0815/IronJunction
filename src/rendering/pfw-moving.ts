@@ -3,7 +3,7 @@ import { gpuModelOf } from './gpu/gpu-routing';
 import { placedPfw } from './pfw-model';
 import { pfwMovingPart } from './pfw-gear';
 import type { MaterialPalette } from './coal-materials';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 export function pfwMoving(object: Container, palette: MaterialPalette) {
   const layers = placedPfw()
     .filter((p) => pfwMovingPart(p.id))

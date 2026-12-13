@@ -1,7 +1,7 @@
 import { coachPlatformDoors } from './compartment-coach-platform';
 import type { VehiclePose } from './vehicle-layout';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Graphics } from './scene';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';

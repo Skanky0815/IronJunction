@@ -1,7 +1,8 @@
 import { BLOCK_POST_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
 import { SIGN_BIAS, createLegends, wallSpec } from './lettering/lettering';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point, HEIGHT_SLANT } from './modular/assembly';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
@@ -101,7 +102,7 @@ function paintLayer(
   materials: MaterialPalette,
   ordered = false,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   if (ordered) paintAssemblyInOrder(g, parts, materials);
   else paintAssemblyParts(g, parts, true, materials, true, false);
   object.addChild(g);

@@ -1,4 +1,4 @@
-import { Graphics, type Container } from 'pixi.js';
+import { Graphics, type Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import { smlBounds } from './sml-vehicle';
 import { hrmzTrackPose } from './hrmz-track-pair';

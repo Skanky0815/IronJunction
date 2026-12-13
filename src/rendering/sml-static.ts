@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import { gpuActive, cacheFlat } from './gpu/gpu-routing';
 import { assemblyFaces } from './modular/mesh';
 import type { Face } from './modular/mesh';
@@ -30,7 +30,7 @@ export function smlStaticLayer(
     faces = assemblyFaces(staticParts(cab, load, 0));
     gpuFaces.set(key, faces);
   }
-  const g = new Graphics({ label: 'sml-static-body' });
+  const g = new ModelLayer({ label: 'sml-static-body' });
   paintAssemblyFaces(g, faces, palette);
   cacheFlat(g);
   return g;

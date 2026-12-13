@@ -1,5 +1,5 @@
 import { viewDepth } from './modular/assembly';
-import { Assets, Container, Sprite, Texture } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from './scene';
 import { point, project, transform } from './modular/assembly';
 import { speciesCrowns } from './tree-study-model';
 import type { TreeStudySpecies } from './tree-study-model';
@@ -93,7 +93,6 @@ function cardSprite(
   const channel = (shift: number) =>
     Math.round(((tint >> shift) & 255) * card.light);
   sprite.tint = channel(16) * 65536 + channel(8) * 256 + channel(0);
-  sprite.eventMode = 'none';
   return sprite;
 }
 function cardRotation(card: LeafCard, yaw: number) {

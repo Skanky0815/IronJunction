@@ -1,7 +1,7 @@
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -20,7 +20,7 @@ type DriveDrawing = {
   fixed: Face[];
   planes: Face[];
   rest: Container;
-  moving: Graphics;
+  moving: ModelLayer;
   last: number;
   wheel?: boolean;
 };
@@ -38,7 +38,7 @@ export function attachT3Drive(
   side: boolean,
   wheel?: boolean,
 ) {
-  const moving = new Graphics(),
+  const moving = new ModelLayer(),
     fixed = assemblyFaces(parts.filter((p) => !isT3MovingPart(p))),
     planes = drivePlanes(parts);
   object.addChild(moving);

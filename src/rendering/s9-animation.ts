@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { orderCoachFaces } from './compartment-coach-paint';
 import { mergeG81SideFaces } from './g81-animation-faces';
@@ -61,7 +61,7 @@ type Drawing = {
   fixed: Face[];
   planes: Face[];
   rest: Container;
-  moving: Graphics;
+  moving: ModelLayer;
   last: string;
 };
 const drawings = new WeakMap<Container, Drawing>();
@@ -73,7 +73,7 @@ export function attachS9Animation(
   materials: MaterialPalette,
   view: { angle: number; side: boolean; variant: S9Variant },
 ) {
-  const moving = new Graphics(),
+  const moving = new ModelLayer(),
     gpu = gpuActive() && !view.side,
     fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isS9MovingPart(p)));
   object.addChild(moving);

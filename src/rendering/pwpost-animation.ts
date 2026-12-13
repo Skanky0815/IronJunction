@@ -1,6 +1,7 @@
 import { poseRepeated } from './gpu/gpu-pose';
 import { createCpuPwPost, updateCpuPwPost } from './pwpost-cpu-animation';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import type { Face } from './modular/mesh';
@@ -21,9 +22,9 @@ export type PwPostMotion = {
   wheelAngle: number;
 };
 type Moving = {
-  doors: Graphics;
-  cargo: Graphics;
-  wheels: Graphics;
+  doors: ModelLayer;
+  cargo: ModelLayer;
+  wheels: ModelLayer;
   palette: MaterialPalette;
   angle: number;
   yaw: number;
@@ -67,7 +68,7 @@ function layer(
   gpu: boolean,
   key: string,
 ) {
-  const g = new Graphics({ label: 'pwpost-' + key });
+  const g = new ModelLayer({ label: 'pwpost-' + key });
   if (!gpu) {
     paintCoachLayer(g, parts, palette, false);
     return g;

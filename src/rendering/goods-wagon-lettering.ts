@@ -1,4 +1,4 @@
-import { Sprite, Texture, type Container } from 'pixi.js';
+import { Sprite, Texture, type Container } from './scene';
 import {
   type Lettering,
   type DecalSpec,

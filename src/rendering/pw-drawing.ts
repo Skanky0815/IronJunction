@@ -1,7 +1,7 @@
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { pwFixedLayer } from './pw-fixed-layer';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { coachLayer } from './compartment-coach-paint';

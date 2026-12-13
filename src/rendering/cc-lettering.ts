@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { COACH_TEXT } from './compartment-coach-lettering';
 import { point } from './modular/assembly';
 import { createLegends, wallSpec } from './lettering/lettering';

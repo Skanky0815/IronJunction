@@ -1,4 +1,4 @@
-import { Matrix } from 'pixi.js';
+import { Matrix } from '../scene';
 import type { MaterialFrame } from './material-frame';
 export { materialFrame, type MaterialFrame } from './material-frame';
 export function materialMatrix(

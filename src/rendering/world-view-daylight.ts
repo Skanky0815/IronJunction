@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { daylightTime, gpuDaylight, setGpuDaylight } from './gpu/gpu-daylight';
 import { hourOfDay } from './daylight';
 import type { DynamicScene } from './display-pool';

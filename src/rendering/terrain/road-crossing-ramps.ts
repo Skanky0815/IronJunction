@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../scene';
 import type { Network, Point } from '../../shared/types';
 import { roadCrossingSite } from '../road-crossing-site';
 import {

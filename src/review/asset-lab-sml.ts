@@ -1,7 +1,7 @@
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { smlPreviewPhase } from './asset-lab-sml-preview';
 import { updateSmlMotion } from '../rendering/sml-motion';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createSml } from '../rendering/sml-drawing';
 import type { SmlLoad } from '../rendering/sml-model';
 import { definition } from './asset-lab-catalogue';

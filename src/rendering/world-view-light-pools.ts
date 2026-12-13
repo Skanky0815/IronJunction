@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { createLightGlows } from './gpu/gpu-light-glows';
 import { createLightPools } from './gpu/gpu-light-pools';
 import { LAMP_HEAD } from './lights/light-sources';
@@ -18,7 +18,7 @@ function createWorldLights(ctx: WorldContext) {
     set = lightSetOf(world),
     fixed = createLightGlows('fixed'),
     moving = createLightGlows('moving'),
-    glows = new Container({ label: GLOWS, eventMode: 'none' });
+    glows = new Container({ label: GLOWS });
   glows.addChild(fixed.root, moving.root);
   world.addChildAt(pools.root, world.getChildIndex(ctx.layers.labels));
   return {

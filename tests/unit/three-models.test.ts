@@ -1,3 +1,4 @@
+import { Container, Geometry } from '../../src/rendering/scene';
 import { describe, expect, it } from 'vitest';
 import { Matrix4, Vector3 } from 'three';
 import {
@@ -16,21 +17,16 @@ import {
   THREE_MODEL_VERTEX,
 } from '../../src/rendering/three/three-shader';
 
-const model = (renderable = true) =>
-  Object.assign(Object.create(ModelMesh.prototype) as ModelMesh, {
-    localDisplayStatus: renderable ? 7 : 0,
-    groupAlpha: 1,
-  });
-const flat = { renderPipeId: 'batch' };
-const instructions = (list: unknown[]) => ({
-  instructions: [...list, 'stale'],
-  instructionSize: list.length,
-});
-
+function model(renderable = true) {
+  const m = new ModelMesh({ geometry: new Geometry({}) });
+  m.renderable = renderable;
+  return m;
+}
+const flat = new Container();
 describe('model runs between flat map content', () => {
-  it('ends a run wherever Pixi draws something else', () => {
+  it('ends a run wherever flat content interrupts the models', () => {
     const [a, b, c, d] = [model(), model(), model(), model()];
-    const runs = scanRuns(instructions([a, b, flat, c, flat, flat, d]), {
+    const runs = scanRuns([a, b, flat, c, flat, flat, d], {
       order: [],
       ends: new Set(),
     });
@@ -38,20 +34,19 @@ describe('model runs between flat map content', () => {
     expect([...runs.ends]).toEqual([b, c, d]);
   });
 
-  it('skips hidden models and follows nested render groups', () => {
+  it('skips hidden models without splitting the run', () => {
     const [a, hidden, inner, last] = [model(), model(false), model(), model()];
-    const group = { instructionSet: instructions([inner]) };
-    const runs = scanRuns(instructions([a, hidden, group, last]), {
+    const runs = scanRuns([a, hidden, inner, flat, last], {
       order: [],
       ends: new Set(),
     });
     expect(runs.order).toEqual([a, inner, last]);
-    expect([...runs.ends]).toEqual([a, inner, last]);
+    expect([...runs.ends]).toEqual([inner, last]);
   });
 });
 
 describe('Three.js model shader', () => {
-  it('shares glow and material sampling with the Pixi shader', () => {
+  it('shares glow and material sampling with the direct shader', () => {
     expect(THREE_MODEL_VERTEX).toContain(GLOW_VERTEX);
     expect(THREE_MODEL_FRAGMENT).toContain(SAMPLE_MATERIAL);
     expect(MODEL_FRAGMENT).toContain(SAMPLE_MATERIAL);
@@ -60,7 +55,7 @@ describe('Three.js model shader', () => {
     );
   });
 
-  it('lights faces with the Pixi formula and only adds the shadow shade', () => {
+  it('lights faces with the direct formula and only adds the shadow shade', () => {
     expect(MODEL_VERTEX).toContain(
       '(aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb',
     );
@@ -78,7 +73,7 @@ describe('Three.js model shader', () => {
 });
 
 describe('model placement', () => {
-  const pixi = (
+  const direct = (
     p: Vector3,
     yaw: number,
     lift: number,
@@ -93,7 +88,7 @@ describe('model placement', () => {
     return new Vector3(x * c - p.y * s, x * s + p.y * c, z + lift);
   };
 
-  it('applies roll, yaw, lift and the ground position like the Pixi shader', () => {
+  it('applies roll, yaw, lift and the ground position like the direct shader', () => {
     const roll = [Math.cos(0.4), Math.sin(0.4), 1.2, 0.5],
       at = {
         uPlace: new Float32Array([7, 9, 0.8, 1]),
@@ -103,7 +98,7 @@ describe('model placement', () => {
       matrix = new Matrix4();
     placeModel(matrix, { a: 1, b: 0, c: 0, d: 1, tx: 120, ty: -45 }, at);
     for (const p of [new Vector3(0, 0, 0), new Vector3(2.5, -1, 3.2)]) {
-      const expected = pixi(p, 0.8, 0.36, [...at.uRoll]).add(
+      const expected = direct(p, 0.8, 0.36, [...at.uRoll]).add(
         new Vector3(120, -45, 0),
       );
       const placed = p.clone().applyMatrix4(matrix);

@@ -1,4 +1,5 @@
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { Graphics, Application, Container, Text } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import { point, project } from '../rendering/modular/assembly';
 import {
   craneParts,
@@ -55,8 +56,8 @@ const cards = [
 type View = {
   app: Application;
   scene: Container;
-  metal: Graphics;
-  water: Graphics;
+  metal: ModelLayer;
+  water: ModelLayer;
 };
 function cardElement(index: number) {
   const [code, title, caption] = cards[index];
@@ -79,8 +80,8 @@ async function createView(index: number): Promise<View> {
   });
   host.appendChild(app.canvas);
   const scene = new Container(),
-    metal = new Graphics(),
-    water = new Graphics();
+    metal = new ModelLayer(),
+    water = new ModelLayer();
   scene.position.set(index === 5 ? 300 : 220, index === 5 ? 100 : 190);
   scene.scale.set(index === 5 ? 40 : 64);
   scene.addChild(metal, water);

@@ -1,10 +1,5 @@
 import { trackGeometry } from './gpu-memory';
-import type { Buffer, Geometry } from 'pixi.js';
-
-type Uploadable = Buffer & {
-  _updateID: number;
-  _gpuData: Record<number, { updateID?: number } | null | undefined>;
-};
+import type { Buffer, Geometry } from '../scene';
 
 const pending = new Set<Geometry>();
 const EMPTY_16 = new Uint16Array(0);
@@ -24,26 +19,11 @@ export function keepVertexData(geometry: Geometry) {
   pending.delete(geometry);
 }
 
-function vertexBuffers(geometry: Geometry) {
-  return [
-    ...new Set(Object.values(geometry.attributes).map((a) => a.buffer)),
-  ] as Uploadable[];
-}
-
-const uploaded = (buffer: Uploadable, renderer: number) =>
-  buffer._gpuData[renderer]?.updateID === buffer._updateID;
-
-function dropData(buffer: Uploadable) {
-  buffer.autoGarbageCollect = false;
-  Reflect.set(buffer, '_data', null);
-}
-
-export function releaseUploaded(renderer: number) {
-  for (const geometry of pending) {
-    if (!geometry.buffers.every((b) => uploaded(b as Uploadable, renderer)))
-      continue;
-    releaseNow(geometry);
-  }
+export function trackUploads(g: Geometry) {
+  const waiting = new Set(g.buffers);
+  return (buffer: Buffer) => {
+    if (waiting.delete(buffer) && !waiting.size) releaseNow(g);
+  };
 }
 
 export const pendingReleases = () => pending.size;
@@ -52,12 +32,7 @@ function releaseIndices(geometry: Geometry) {
   const buffer = geometry.indexBuffer;
   if (!buffer) return;
   geometry.indexCount ||= buffer.data.length;
-  buffer.autoGarbageCollect = false;
-  Reflect.set(
-    buffer,
-    '_data',
-    buffer.data.BYTES_PER_ELEMENT === 2 ? EMPTY_16 : EMPTY_32,
-  );
+  buffer.release(buffer.data.BYTES_PER_ELEMENT === 2 ? EMPTY_16 : EMPTY_32);
 }
 
 export const releasable = (geometry: Geometry) => pending.has(geometry);
@@ -65,7 +40,7 @@ export const releasable = (geometry: Geometry) => pending.has(geometry);
 export function releaseNow(geometry: Geometry) {
   if (!pending.has(geometry)) return;
   void geometry.bounds;
-  vertexBuffers(geometry).forEach(dropData);
+  for (const b of geometry.buffers) if (b !== geometry.indexBuffer) b.release();
   releaseIndices(geometry);
   pending.delete(geometry);
 }

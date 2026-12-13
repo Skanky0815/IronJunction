@@ -1,4 +1,4 @@
-import { Matrix } from 'pixi.js';
+import { Matrix } from '../../src/rendering/scene';
 import { expect, it, vi } from 'vitest';
 import { fillClearingMask } from '../../src/rendering/clearing-focus';
 import {

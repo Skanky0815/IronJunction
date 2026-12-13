@@ -6,7 +6,7 @@ import { gpuActive } from './gpu/gpu-routing';
 import { addLocoPlates } from './loco-plate-lettering';
 import type { Plaque } from './loco-plate-lettering';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import type { G81Variant } from './g81-model';

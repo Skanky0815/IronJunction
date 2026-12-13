@@ -1,5 +1,6 @@
 import { workshopMaterials } from './workshop-materials';
-import { Graphics, type Container } from 'pixi.js';
+import { type Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import { SMOKEBOX_TRACK } from '../simulation/service-spans';
 import { locate } from '../simulation/track';
@@ -26,7 +27,7 @@ export function attachWorkshop(
 ) {
   const door = parts.find((p) => !fixedBoilerPart(p));
   if (!door) return;
-  const g = object.addChild(new Graphics());
+  const g = object.addChild(new ModelLayer());
   const palette = workshopMaterials(materials);
   let last = -1;
   function paint(elapsed: number, remaining: number) {

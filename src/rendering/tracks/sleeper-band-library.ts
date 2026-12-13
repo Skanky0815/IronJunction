@@ -1,6 +1,6 @@
 import { withoutGpu } from '../gpu/gpu-routing';
-import { Container, Rectangle } from 'pixi.js';
-import type { Renderer, Texture } from 'pixi.js';
+import { Container, Rectangle } from '../scene';
+import type { Renderer, Texture } from '../scene';
 import type { MaterialPalette } from '../coal-materials';
 import { createSleeper } from './sleeper-drawing';
 import { SLEEPER } from './sleeper-model';

@@ -1,4 +1,4 @@
-import { Container, Text } from 'pixi.js';
+import { Container, Text } from '../rendering/scene';
 import type { LabAsset } from './asset-lab-state';
 export const bannerSetup = () =>
   typeof location !== 'undefined' &&

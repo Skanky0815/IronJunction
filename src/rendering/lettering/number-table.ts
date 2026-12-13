@@ -1,4 +1,4 @@
-import { BufferImageSource } from 'pixi.js';
+import { BufferImageSource } from '../scene';
 import { layoutText } from './glyph-layout';
 import type { GlyphFont } from './glyph-layout';
 

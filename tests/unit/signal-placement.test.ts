@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import { createWorld } from '../../src/simulation/world';
 import { composite } from '../../src/simulation/geometry';
 import {

@@ -1,5 +1,5 @@
 import type { Point } from '../../shared/types';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import type { Network } from '../../shared/types';
 import { stretcherModel } from './stretcher-model';
 import type { StretcherSide } from './stretcher-model';

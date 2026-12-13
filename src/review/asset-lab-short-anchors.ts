@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { point, project, transform } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
 import { brakeCabMount } from '../rendering/brake-cab-interior';

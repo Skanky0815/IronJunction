@@ -1,5 +1,5 @@
-import { Sprite } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Sprite } from './scene';
+import type { Container } from './scene';
 import type { VegetationBox } from './vegetation-space';
 import { overlapsVegetation } from './vegetation-space';
 

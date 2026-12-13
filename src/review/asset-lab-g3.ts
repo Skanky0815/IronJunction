@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
 import { createG3, G3_NUMBER } from '../rendering/g3-drawing';
 import type { G3Variant } from '../rendering/g3-model';

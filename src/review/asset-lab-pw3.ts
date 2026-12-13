@@ -1,6 +1,6 @@
 import { updatePw3Motion } from '../rendering/pw3-animation';
 import { pw3PreviewMotion } from './asset-lab-pw3-preview';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createPw3 } from '../rendering/pw3-drawing';
 import { PW3 } from '../rendering/pw3-spec';
 import { wagonClasses } from '../simulation/wagon-classes';

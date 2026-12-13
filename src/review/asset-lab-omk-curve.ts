@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from '../rendering/scene';
 import { sample } from '../simulation/geometry';
 import { emptyNetwork, buildTracks } from '../simulation/world-network';
 import { OMK } from '../rendering/omk-geometry';

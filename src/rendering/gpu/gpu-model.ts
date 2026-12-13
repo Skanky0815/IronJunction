@@ -10,8 +10,8 @@ import {
   State,
   Texture,
   UniformGroup,
-} from 'pixi.js';
-import type { TextureSource } from 'pixi.js';
+} from '../scene';
+import type { TextureSource } from '../scene';
 import type { MaterialPalette } from '../coal-materials';
 import type { MaterialKind } from '../modular/assembly';
 import { HEIGHT_SLANT } from '../modular/assembly';
@@ -73,7 +73,6 @@ export function geometryOf(
 }
 
 export function packedGeometry(b: ReturnType<typeof modelArrays>) {
-  const three = capturesModels();
   return registerDetail(
     releaseAfterUpload(
       new Geometry({
@@ -91,11 +90,10 @@ export function packedGeometry(b: ReturnType<typeof modelArrays>) {
             aBone: { buffer: b.bone, format: 'float32' },
           }),
         },
-        indexBuffer: modelIndex(b.index, b.detail, three),
+        indexBuffer: modelIndex(b.index, b.detail),
       }),
     ),
     b.detail,
-    three,
   );
 }
 
@@ -136,7 +134,7 @@ function releaseShaders(shaders: Map<string, Shader>, pose?: TextureSource) {
   for (const [key, shader] of shaders) {
     if (pose && !key.endsWith(`/${pose.uid}`)) continue;
     shaders.delete(key);
-    shader.destroy(false);
+    shader.destroy();
   }
 }
 

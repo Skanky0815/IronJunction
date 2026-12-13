@@ -1,4 +1,4 @@
-import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
+import { Container, Geometry, Mesh, Shader, State } from '../scene';
 import { LIGHT_LOOKS } from '../lights/light-sources';
 import type { LightSource } from '../lights/light-sources';
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
@@ -113,12 +113,11 @@ function glowMesh(sources: LightSource[]) {
   const mesh = new Mesh({ geometry: glowGeometry(sources), shader });
   mesh.state = Object.assign(State.for2d(), GLOW_STATE);
   mesh.blendMode = GLOW_STATE.blendMode;
-  mesh.eventMode = 'none';
   return mesh;
 }
 
 export function createLightGlows(label: string) {
-  const root = new Container({ label, eventMode: 'none' });
+  const root = new Container({ label });
   let shown: unknown = null;
   return {
     root,

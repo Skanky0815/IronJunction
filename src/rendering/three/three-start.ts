@@ -18,7 +18,7 @@ export async function loadThreeModels() {
   if (loaded) return;
   if (
     __TEST_LEVELS__ &&
-    new URLSearchParams(location.search).get('renderer') === 'pixi'
+    new URLSearchParams(location.search).get('renderer') === 'direct'
   )
     return;
   try {
@@ -40,7 +40,7 @@ function mount(ctx: WorldContext) {
 
 export function startThreeModels(ctx: WorldContext) {
   const world = mount(ctx);
-  ctx.element.dataset.engine = world ? 'three' : 'pixi';
+  ctx.element.dataset.engine = world ? 'three' : 'direct';
   ctx.element.dataset.localLights = world?.lights ? 'field' : 'pools';
   setHaze(!!world);
   if (!world) {

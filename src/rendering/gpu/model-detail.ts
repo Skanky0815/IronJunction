@@ -1,4 +1,4 @@
-import type { Geometry } from 'pixi.js';
+import type { Geometry } from '../scene';
 import type { BufferGeometry } from 'three';
 import type { GpuFace } from './gpu-faces';
 import type { DetailLevel } from '../modular/shape-detail';
@@ -44,9 +44,8 @@ export function setModelScale(scale: number) {
 export function modelIndex(
   full: Uint32Array,
   detail: DetailIndices | undefined,
-  three: boolean,
 ) {
-  if (!detail || !three) return full;
+  if (!detail) return full;
   const index = new Uint32Array(full.length + detail.reduced.length);
   index.set(full);
   index.set(detail.reduced, full.length);
@@ -56,24 +55,14 @@ export function modelIndex(
 export function registerDetail(
   geometry: Geometry,
   detail: DetailIndices | undefined,
-  three: boolean,
 ) {
   if (!detail) return geometry;
-  const { far, reduced } = detail,
-    buffer = geometry.indexBuffer,
-    full = buffer.data;
-  if (three) {
-    ranges.set(geometry, [far, reduced.length, full.length - reduced.length]);
-  } else {
-    buffer.shrinkToFit = false;
-    const stop = watch((i) => {
-      const count = i === 2 ? full.length : i === 1 ? reduced.length : far;
-      const data = i === 2 || !count ? full : reduced;
-      if (buffer.data !== data) buffer.data = data;
-      geometry.indexCount = count || 1;
-    });
-    geometry.once('destroy', stop);
-  }
+  const { far, reduced } = detail;
+  ranges.set(geometry, [
+    far,
+    reduced.length,
+    geometry.indexBuffer.data.length - reduced.length,
+  ]);
   return geometry;
 }
 

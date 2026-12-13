@@ -1,4 +1,4 @@
-import { Container, Mesh } from 'pixi.js';
+import { Container, Mesh } from '../../src/rendering/scene';
 import { describe, expect, it, vi } from 'vitest';
 import {
   letterArrays,
@@ -45,19 +45,6 @@ import { T3_PLAQUES } from '../../src/rendering/t3-drawing';
 import { point } from '../../src/rendering/modular/assembly';
 import type { Vec3 } from '../../src/rendering/modular/assembly';
 import { geometryKey } from '../../src/rendering/three/geometry-key';
-
-vi.mock('pixi.js', async (original) => {
-  const pixi = await original<typeof import('pixi.js')>();
-  return {
-    ...pixi,
-    Shader: {
-      from: (options: { resources: unknown }) => ({
-        ...options,
-        destroy: vi.fn(),
-      }),
-    },
-  };
-});
 
 const cross = (a: Vec3, b: Vec3) =>
   point(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
@@ -203,15 +190,24 @@ describe('loco numbers', () => {
     expect(numberWrites()).toBe(writes + 1);
     expect(mesh(object).geometry).toBe(geometry);
     expect(numberRow(row)[0]).toBe(glyphCode('bold', '7'));
-    expect(mesh(object).shader!.resources.place.uniforms.uText).toBe(row);
+    expect(
+      (
+        mesh(object).shader!.resources.place as {
+          uniforms: { uPlace: Float32Array; uText: number };
+        }
+      ).uniforms.uText,
+    ).toBe(row);
   });
 
   it('frees the table row with the vehicle', () => {
     const object = loco('T 3 · 6101'),
       { row } = lettering(object);
     const shader = mesh(object).shader!;
+    const destroy = vi.spyOn(shader, 'destroy');
+    expect(shader.destroyed).toBe(false);
     object.destroy({ children: true });
-    expect(shader.destroy).toHaveBeenCalledExactlyOnceWith(false);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(shader.destroyed).toBe(true);
     expect(lettering(loco('T 3 · 6103')).row).toBe(row);
   });
 });
@@ -241,7 +237,11 @@ describe('lettering models', () => {
 
   it('turns with the vehicle through its placement', () => {
     const object = omk(),
-      place = mesh(object).shader!.resources.place.uniforms;
+      place = (
+        mesh(object).shader!.resources.place as {
+          uniforms: { uPlace: Float32Array; uText: number };
+        }
+      ).uniforms;
     turnObject(object, 1.25);
     expect(place.uPlace[2]).toBeCloseTo(1.25);
   });

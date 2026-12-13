@@ -1,8 +1,7 @@
 import { mastDesignation } from './signal-plates';
 import { visibleNear } from './camera-transform';
 import { semaphoreAspect } from './semaphore-model';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { GameState, Signal } from '../shared/types';
 import type {
   SignalDrawing,
@@ -100,7 +99,7 @@ function semaphoreEntry(
       materials,
     );
     cached = {
-      graphic: new Graphics(),
+      graphic: new Container(),
       angles: [],
       semaphore: newSemaphoreDrawing(drawable, placement.arms, aspect, key),
     };

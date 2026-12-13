@@ -1,4 +1,5 @@
-import { Graphics, type Container } from 'pixi.js';
+import { type Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point, type PlacedPart, type Vec3 } from './modular/assembly';
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
@@ -14,9 +15,9 @@ type Moving = {
   variant: FlatWagonVariant;
   load: FlatWagonLoad;
   palette: MaterialPalette;
-  body: Graphics;
-  door: Graphics;
-  spokes: { part: PlacedPart; layer: Graphics }[];
+  body: ModelLayer;
+  door: ModelLayer;
+  spokes: { part: PlacedPart; layer: ModelLayer }[];
   lastDoor: number;
 };
 const motions = new WeakMap<Container, Moving>();
@@ -37,7 +38,7 @@ export function addFlatWagonMotion(
     palette,
     side,
   );
-  const door = new Graphics();
+  const door = new ModelLayer();
   const spokes = gpu
     ? parts
         .filter(isSpokes)

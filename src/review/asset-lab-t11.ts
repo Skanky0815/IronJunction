@@ -1,7 +1,7 @@
 import { drawT11MotionLabels } from './asset-lab-t11-motion-labels';
 import { updateT11Animation } from '../rendering/t11-animation';
 import { t11PreviewMotion } from './asset-lab-t11-preview';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createT11 } from '../rendering/t11-drawing';
 import { T11 } from '../rendering/t11-spec';
 import { serviceLocomotive, serviceLines } from '../simulation/train-services';

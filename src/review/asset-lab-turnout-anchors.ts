@@ -1,5 +1,5 @@
 import { mechanicalDriveLanternAnchor } from '../rendering/tracks/mechanical-drive-model';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import type { LabAsset } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
 import { markSlipAnchors } from './asset-lab-junctions';

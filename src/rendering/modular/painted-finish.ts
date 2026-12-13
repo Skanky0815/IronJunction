@@ -1,5 +1,5 @@
 import { facesViewer } from './assembly';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import type { Face } from './mesh';
 
 export function paintedLight(face: Face) {

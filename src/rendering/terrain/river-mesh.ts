@@ -6,7 +6,7 @@ import {
   State,
   Texture,
   UniformGroup,
-} from 'pixi.js';
+} from '../scene';
 import { view } from '../gpu/gpu-model';
 import { DEFAULT_LOOK } from './terrain-mesh';
 import { TERRAIN_FALLBACK, TERRAIN_TILE_METERS } from './terrain-materials';
@@ -130,10 +130,10 @@ function depthMesh(
   label: string,
 ) {
   const mesh = new Mesh({ geometry, shader, label });
+  mesh.relief = true;
   mesh.state = State.for2d();
   mesh.state.depthTest = true;
   mesh.state.depthMask = write;
-  mesh.eventMode = 'none';
   return mesh;
 }
 
@@ -153,7 +153,7 @@ export function createRiver(
   textures: TerrainTextures,
   samples: RiverSample[] = riverSamples(),
 ) {
-  const root = new Container({ label: 'river', eventMode: 'none' }),
+  const root = new Container({ label: 'river' }),
     w = RIVER.waterHalf + WATER_OVERLAP,
     water = Shader.from({
       gl: { vertex: RIVER_VERTEX, fragment: RIVER_WATER_FRAGMENT },

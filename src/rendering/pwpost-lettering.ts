@@ -1,6 +1,6 @@
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 

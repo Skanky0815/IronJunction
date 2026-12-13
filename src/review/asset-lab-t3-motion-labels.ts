@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { point, transform } from '../rendering/modular/assembly';
 import { T3 } from '../rendering/t3-spec';
 import { labT3View, t3Setup } from './asset-lab-t3';

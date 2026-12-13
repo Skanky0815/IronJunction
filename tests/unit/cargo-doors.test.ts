@@ -112,13 +112,14 @@ it.each([-1, 1])(
 it.each([-1, 1])(
   'verschiebt beim G10 nur Türseite %s entlang der tatsächlichen Wagenachse',
   async (side) => {
-    const { Container, Graphics } = await import('pixi.js');
+    const { Container } = await import('../../src/rendering/scene');
+    const { ModelLayer } = await import('../../src/rendering/model-layer');
     const { registerG10Motion, updateG10Motion, orientG10Motion } =
       await import('../../src/rendering/g10-animation');
     const object = new Container();
     const doors = [new Container(), new Container()];
-    for (const door of doors) door.addChild(new Graphics());
-    const spokes = new Graphics();
+    for (const door of doors) door.addChild(new ModelLayer());
+    const spokes = new ModelLayer();
     object.addChild(spokes, ...doors);
     registerG10Motion(object, {
       doors,

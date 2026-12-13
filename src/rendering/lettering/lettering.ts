@@ -1,5 +1,5 @@
-import { Matrix, Text } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Matrix, Text } from '../scene';
+import type { Container } from '../scene';
 import { createLetterModel, letterBuilds } from '../gpu/gpu-letters';
 import type { LetterModel } from '../gpu/gpu-letters';
 import { currentLift, gpuActive } from '../gpu/gpu-routing';

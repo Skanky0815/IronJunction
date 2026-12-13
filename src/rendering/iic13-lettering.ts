@@ -1,6 +1,6 @@
 import { goodsPlates } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 import { IIC13_SHIFT } from './iic13-spec';

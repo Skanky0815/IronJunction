@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createExpressBogie } from '../rendering/express-coach-bogie-study';
 import type { ExpressVariant } from '../rendering/express-coach-spec';
 import { comparisonTrack } from './asset-lab-g10-drawing';

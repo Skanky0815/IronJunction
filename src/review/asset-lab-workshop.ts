@@ -5,7 +5,7 @@ import { composite, line } from '../simulation/geometry';
 import { placeAssembly, point } from '../rendering/modular/assembly';
 import { railShapes } from '../rendering/tracks/track3d/track3d-shapes';
 import { railCentre } from '../rendering/tracks/track3d/track3d-profile';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createT3 } from '../rendering/t3-drawing';
 import { createT11 } from '../rendering/t11-drawing';
 import { createP8 } from '../rendering/p8-drawing';

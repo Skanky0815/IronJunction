@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import type { DisplayPool } from './display-pool';
@@ -46,7 +47,7 @@ function couplingDrawing(
   detail: boolean,
 ) {
   const root = new Container({ label: `coupling:${mark.id}` });
-  const g = new Graphics();
+  const g = new ModelLayer();
   const parts = placeTailParts(
     [(detail ? screwCouplingPart : couplingStrokePart)(mark.pose)],
     yaw,

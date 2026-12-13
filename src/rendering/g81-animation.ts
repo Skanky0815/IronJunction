@@ -3,8 +3,8 @@ import type { G81Variant } from './g81-model';
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { G81_REST } from './g81-motion';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -25,7 +25,7 @@ type Drawing = {
   fixed: Face[];
   planes: Face[];
   rest: Container;
-  moving: Graphics;
+  moving: ModelLayer;
   last: string;
   settled: boolean;
 };
@@ -39,7 +39,7 @@ export function attachG81Animation(
   side: boolean,
   variant: G81Variant,
 ) {
-  const moving = new Graphics(),
+  const moving = new ModelLayer(),
     gpu = gpuActive() && !side,
     fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isG81MovingPart(p)));
   object.addChild(moving);

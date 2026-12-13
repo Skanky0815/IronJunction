@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { type GoodsPlate, markWidth } from './goods-wagon-plates';
 import { addEmblem, flatEmblem, placeEmblem } from './goods-wagon-lettering';
 import { COACH_TEXT } from './compartment-coach-lettering';

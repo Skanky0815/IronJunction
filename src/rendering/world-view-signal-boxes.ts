@@ -1,5 +1,5 @@
 import { cacheFlat } from './gpu/gpu-routing';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { createSignalBox } from './signal-box-drawing';
 import { signalBoxPlacement } from './signal-box-placement';
 import type { Interlocking } from '../shared/types';
@@ -32,7 +32,6 @@ function signalBoxLayer(ctx: WorldContext): Container {
   if (existing) return existing as Container;
   const layer = new Container({
     label: 'signal-box-buildings',
-    eventMode: 'none',
   });
   ctx.layers.world.addChildAt(
     layer,

@@ -2,7 +2,7 @@ import { pitTerrain } from '../slag-pit-site';
 import { timed, recordDuration } from '../build-profile';
 import { TOWN_MEADOW_AREAS } from '../town-house-green-layout';
 import { addRoadCrossingRamps } from './road-crossing-ramps';
-import type { Container } from 'pixi.js';
+import type { Container } from '../scene';
 import type { Network, Point } from '../../shared/types';
 import { mapYards, pathDetails, yardDetails } from './map-yards';
 import { accessPaths } from './access-paths';

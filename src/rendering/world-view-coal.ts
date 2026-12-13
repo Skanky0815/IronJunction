@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 import { coalCraneSites } from '../simulation/coal-sites';
@@ -53,10 +54,10 @@ function createCoalingLayers(
   ctx: WorldContext,
   site: ReturnType<typeof coalCraneSites>[number],
 ) {
-  const below = new Container({ eventMode: 'none' }),
-    above = new Container({ eventMode: 'none' });
-  const base = new Graphics(),
-    head = new Graphics();
+  const below = new Container(),
+    above = new Container();
+  const base = new ModelLayer(),
+    head = new ModelLayer();
   below.addChild(base);
   above.addChild(head);
   below.position.set(site.ground.x, site.ground.y);

@@ -4,7 +4,7 @@ import { plateKey, seatLoco } from './loco-plate-lettering';
 import { p8TrackMotion } from './p8-track';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';

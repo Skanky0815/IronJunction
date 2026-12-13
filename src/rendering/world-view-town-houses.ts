@@ -50,7 +50,6 @@ function placeHouse(
   template: ReturnType<typeof townTemplate>,
 ) {
   const model = template.create();
-  model.root.eventMode = 'none';
   model.place(site.x, site.y, site.angle);
   model.root.position.set(site.x, site.y);
   addTownLettering(

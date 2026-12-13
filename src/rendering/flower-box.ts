@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { placeAssembly } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyInOrder } from './modular/drawing';
@@ -12,7 +13,7 @@ export function createFlowerBox(
   materials: MaterialPalette = {},
 ) {
   const object = new Container(),
-    g = new Graphics();
+    g = new ModelLayer();
   const parts = placeAssembly(
     { id: 'flowers', parts: [{ ...flowerBoxPart(color), yaw: angle }] },
     {},

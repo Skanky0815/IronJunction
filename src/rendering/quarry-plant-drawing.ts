@@ -1,6 +1,7 @@
 import { QUARRY_PLANT_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { GRAVEL_STOCK_PREFIX, quarryPlantParts } from './quarry-plant-model';
@@ -49,7 +50,7 @@ function paint(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, parts, true, materials, true, false);
   layer.addChild(g);
 }
@@ -72,7 +73,7 @@ function paintOpenings(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const openings = new Graphics();
+  const openings = new ModelLayer();
   paintAssemblyInOrder(
     openings,
     parts.filter((p) => p.id.includes(':opening:') && facesCamera(p.angle)),

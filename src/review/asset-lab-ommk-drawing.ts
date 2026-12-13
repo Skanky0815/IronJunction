@@ -3,7 +3,7 @@ import { updateOmmkMotion } from '../rendering/ommk-motion';
 import { ommkPreviewMotion } from './asset-lab-ommk-preview';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createOmmk } from '../rendering/ommk-drawing';
 import type { OmmkVariant } from '../rendering/ommk-spec';
 import { comparisonTrack } from './asset-lab-g10-drawing';

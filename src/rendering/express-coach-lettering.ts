@@ -8,7 +8,7 @@ import {
   EXPRESS_NUMBER_PLATE as PLATE,
   expressClassDigitBase,
 } from './express-coach-badges';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { point } from './modular/assembly';
 import { wallSpec } from './lettering/lettering';
 import type { ExpressVariant } from './express-coach-spec';

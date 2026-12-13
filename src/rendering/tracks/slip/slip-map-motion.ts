@@ -1,5 +1,6 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Graphics } from '../../scene';
+import type { ModelLayer } from '../../model-layer';
+import type { Container } from '../../scene';
 import type { GameState, Switch } from '../../../shared/types';
 import type { WorldContext } from '../../world-view-types';
 import { gpuLift } from '../../gpu/gpu-routing';
@@ -19,7 +20,7 @@ import {
 type SlipEntry = {
   drive: Container;
   rods: Graphics;
-  tongues: Graphics;
+  tongues: ModelLayer;
   elapsed: number;
 };
 

@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import { gpuActive } from './gpu/gpu-routing';
 import { point, project, transform } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
@@ -16,7 +16,7 @@ export function registerSmlMotion(
   angle: number,
   side: boolean,
 ) {
-  const spokes = new Graphics({ label: 'sml-wheel-spokes' });
+  const spokes = new ModelLayer({ label: 'sml-wheel-spokes' });
   const paint =
     gpuActive() && !side
       ? createSmlGpuWheels(spokes)
@@ -34,7 +34,12 @@ export function updateSmlMotion(object: Container, phase: number) {
   return true;
 }
 
-function paintSpokes(g: Graphics, angle: number, side: boolean, phase: number) {
+function paintSpokes(
+  g: ModelLayer,
+  angle: number,
+  side: boolean,
+  phase: number,
+) {
   g.clear();
   const p = (x: number, y: number, z: number) =>
     (side ? g10SideProject : project)(
@@ -54,7 +59,7 @@ function paintSpokes(g: Graphics, angle: number, side: boolean, phase: number) {
           side * 0.75,
           0.5 + Math.sin(a) * 0.412,
         );
-        g.moveTo(from.x, from.y).lineTo(to.x, to.y);
+        g.ink.moveTo(from.x, from.y).lineTo(to.x, to.y);
       }
-  g.stroke({ color: 0x343b34, width: 0.054 });
+  g.ink.stroke({ color: 0x343b34, width: 0.054 });
 }

@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { point, transform } from './modular/assembly';
 import { hrmzPairPoses } from './hrmz-pair';
 import type { hrmzMovingWagon } from './hrmz-moving-wagon';

@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { ExpressVariant } from './express-coach-spec';
 import { EXPRESS as E } from './express-coach-spec';
@@ -24,7 +25,7 @@ export function createExpressBogie(
   side: boolean,
 ) {
   const object = new Container({ label: `vehicle:express:${variant}:bogie` });
-  const drawing = new Graphics();
+  const drawing = new ModelLayer();
   paintExpressLayer(
     drawing,
     placedExpressBogie(variant, angle),

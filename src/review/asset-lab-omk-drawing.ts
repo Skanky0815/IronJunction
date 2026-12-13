@@ -1,7 +1,7 @@
 import { labMark } from './asset-lab-wagon-marks';
 import { omkCurveSetup, omkCurveTrack } from './asset-lab-omk-curve';
 import { labWagonDepth } from './asset-lab-wagon-depth';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createOmk } from '../rendering/omk-drawing';
 import { updateOmkMotion } from '../rendering/omk-motion';
 import type { OmkVariant } from '../rendering/omk-geometry';

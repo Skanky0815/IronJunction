@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Geometry } from 'pixi.js';
+import { Geometry } from '../../src/rendering/scene';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -216,7 +216,7 @@ describe('instanced model batches', () => {
   });
 });
 
-function pixiGeometry(shift = 0, glow = false) {
+function directGeometry(shift = 0, glow = false) {
   const position = new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, shift]);
   return releaseAfterUpload(
     new Geometry({
@@ -234,16 +234,16 @@ function pixiGeometry(shift = 0, glow = false) {
 
 describe('shared geometry of identical models', () => {
   it('gives equal vertex data one key and any difference another', () => {
-    const key = geometryKey(pixiGeometry());
+    const key = geometryKey(directGeometry());
     expect(key).not.toBeNull();
-    expect(geometryKey(pixiGeometry())).toBe(key);
-    expect(geometryKey(pixiGeometry(0.001))).not.toBe(key);
-    expect(geometryKey(pixiGeometry(0, true))).not.toBe(key);
+    expect(geometryKey(directGeometry())).toBe(key);
+    expect(geometryKey(directGeometry(0.001))).not.toBe(key);
+    expect(geometryKey(directGeometry(0, true))).not.toBe(key);
   });
 
   it('uploads identical geometries once and frees them with the last user', () => {
     const geometries = createGeometries(),
-      [a, b, c] = [pixiGeometry(), pixiGeometry(), pixiGeometry(2)],
+      [a, b, c] = [directGeometry(), directGeometry(), directGeometry(2)],
       shared = geometries.of(a);
     expect(geometries.of(b)).toBe(shared);
     expect(geometries.of(c)).not.toBe(shared);

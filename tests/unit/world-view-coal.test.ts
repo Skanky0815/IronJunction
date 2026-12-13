@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCoaling } from '../../src/rendering/world-view-coal';
 import { coalCraneFrame } from '../../src/rendering/coal-crane-state';

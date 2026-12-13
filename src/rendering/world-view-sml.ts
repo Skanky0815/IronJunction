@@ -1,6 +1,6 @@
 import { updateSmlMotion } from './sml-motion';
 import type { GameState } from '../shared/types';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';
 import type { Vehicle } from '../shared/types';

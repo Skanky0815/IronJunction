@@ -2,7 +2,7 @@ import { drawLabG10End } from './asset-lab-g10-end';
 import { labWagonDepth } from './asset-lab-wagon-depth';
 import { g10PreviewMotion } from './asset-lab-g10-preview';
 import { updateG10Motion } from '../rendering/g10-animation';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from '../rendering/scene';
 import { createG10 } from '../rendering/g10-drawing';
 import type { G10Variant } from '../rendering/g10-model';
 import { point, transform } from '../rendering/modular/assembly';

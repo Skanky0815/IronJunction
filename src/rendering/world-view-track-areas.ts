@@ -1,5 +1,5 @@
 import { slagPitSpan } from '../simulation/slag-pit';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from './scene';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { pullOutZones, type PullOutSpan } from '../simulation/pull-out-zones';

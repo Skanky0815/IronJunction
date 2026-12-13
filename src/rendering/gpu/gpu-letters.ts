@@ -1,5 +1,5 @@
-import { Container, Geometry, Shader } from 'pixi.js';
-import type { UniformGroup } from 'pixi.js';
+import { Container, Geometry, Shader } from '../scene';
+import type { UniformGroup } from '../scene';
 import { glyphAtlas } from '../lettering/glyph-atlas';
 import type { LetterQuad } from '../lettering/letter-quads';
 import { LETTER_FRAGMENT, LETTER_VERTEX } from '../lettering/letter-shader';
@@ -95,7 +95,7 @@ export function createLetterModel(lift = 0) {
   const root = new Container(),
     place = modelPlacement(lift);
   let shader: Shader | null = null;
-  root.once('destroyed', () => shader?.destroy(false));
+  root.once('destroyed', () => shader?.destroy());
   return {
     root,
     place: placementUpdater(place),

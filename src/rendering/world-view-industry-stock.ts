@@ -1,5 +1,6 @@
 import { storeLevel } from './stock-levels';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { DisplayPool } from './display-pool';
 import type { PlacedPart } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
@@ -27,7 +28,7 @@ type Stock = {
 
 function createStock(id: string, parts: PlacedPart[], artwork: Artwork) {
   const object = new Container({ label: `scenery:${id}:stock` }),
-    g = new Graphics();
+    g = new ModelLayer();
   const materials = { ...artwork.coal, ...artwork.platform };
   paintAssemblyParts(g, parts, true, materials, true, false);
   object.addChild(g);

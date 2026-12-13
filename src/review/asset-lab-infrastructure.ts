@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 type InfrastructureView = Pick<LabView, 'bedding' | 'channels'>;

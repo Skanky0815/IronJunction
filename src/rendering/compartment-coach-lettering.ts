@@ -2,7 +2,7 @@ import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';

@@ -1,4 +1,4 @@
-import { Application } from 'pixi.js';
+import { Application } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { loadCoalMaterials } from './coal-materials';
 import { loadPlatformMaterials } from './platform-materials';

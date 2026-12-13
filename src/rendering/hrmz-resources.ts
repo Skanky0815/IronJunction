@@ -1,11 +1,11 @@
-import { Mesh, type Container, type Geometry, type Shader } from 'pixi.js';
+import { Mesh, type Container, type Geometry, type Shader } from './scene';
 export function releaseHrmzResources<T extends Container>(object: T): T {
   const geometries = new Set<Geometry>(),
     shaders = new Set<Shader>();
   collect(object, geometries, shaders);
   object.once('destroyed', () => {
     for (const geometry of geometries) geometry.destroy(true);
-    for (const shader of shaders) shader.destroy(false);
+    for (const shader of shaders) shader.destroy();
   });
   return object;
 }

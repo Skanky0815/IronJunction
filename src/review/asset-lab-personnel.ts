@@ -28,7 +28,8 @@ import {
 } from './asset-lab-station-people';
 import { stationPersonKind } from '../rendering/station-people-spec';
 import type { PlacedPart } from '../rendering/modular/assembly';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import {
   personnelStudyParts,
   personnelReferencePlinth,
@@ -155,7 +156,7 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
   const track = personnelTrack(variant, asset.angle);
   if (single) parts.unshift(personnelReferencePlinth());
   else if (track) object.addChild(track);
-  const drawing = new Graphics();
+  const drawing = new ModelLayer();
   paintAssemblyFaces(drawing, personnelFaces(parts, variant), {
     ...view.coalMaterials,
     ...view.platformMaterials,

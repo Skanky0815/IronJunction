@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from '../rendering/model-layer';
+import type { Container } from '../rendering/scene';
 import { t11LampPosition } from '../rendering/t11-lamps';
 import { point } from '../rendering/modular/assembly';
 import { paintAssemblyParts } from '../rendering/modular/drawing';
@@ -7,7 +7,7 @@ import { tube } from '../rendering/platform-primitives';
 import { expressAnchors } from '../rendering/express-coach-anchors';
 import { placeTailParts, tailSignalPart } from '../rendering/tail-signal-model';
 export function addExpressTrainLights(engine: Container) {
-  const lamps = new Graphics({ label: 'express-review-train-lights' });
+  const lamps = new ModelLayer({ label: 'express-review-train-lights' });
   paintAssemblyParts(lamps, [
     {
       id: 'express-train-lamps',
@@ -34,7 +34,7 @@ export function addExpressTrainTail(car: Container, end: number) {
     const board = tailSignalPart('upper');
     return placeTailParts([board], end < 0 ? Math.PI : 0, p);
   });
-  const drawing = new Graphics({ label: 'express-review-train-tail' });
+  const drawing = new ModelLayer({ label: 'express-review-train-tail' });
   paintAssemblyParts(drawing, parts);
   car.addChild(drawing);
 }

@@ -1,8 +1,8 @@
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import { Container } from 'pixi.js';
-import type { Graphics } from 'pixi.js';
+import { Container } from './scene';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { point, transform } from './modular/assembly';
@@ -41,9 +41,9 @@ function bodyPart(p: PlacedPart) {
 }
 type MovingLayers = {
   object: Container;
-  body: Graphics;
-  bolster: Graphics;
-  wheels: { part: PlacedPart; layer: Graphics }[];
+  body: ModelLayer;
+  bolster: ModelLayer;
+  wheels: { part: PlacedPart; layer: ModelLayer }[];
   bodyParts: PlacedPart[];
   bolsterParts: PlacedPart[];
   palette: MaterialPalette;
@@ -115,9 +115,9 @@ function paintMoving(
     paintCoachLayer(w.layer, orient([w.part], angle, phase), palette, side);
 }
 
-const painted = new WeakMap<Graphics, number>();
+const painted = new WeakMap<ModelLayer, number>();
 function paintStatic(
-  layer: Graphics,
+  layer: ModelLayer,
   parts: PlacedPart[],
   palette: MaterialPalette,
   angle: number,

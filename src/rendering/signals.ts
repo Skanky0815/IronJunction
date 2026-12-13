@@ -7,7 +7,7 @@ import { drawSemaphoreSignal } from './semaphore-scene';
 import { createSemaphorePreview } from './semaphore-drawing';
 import { createGroundSignalPreview } from './ground-signal-preview';
 import { groundSignalVariant } from './ground-signal-model';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Signal, Selection } from '../shared/types';
 import { drawGroundSignal } from './ground-signal-scene';
 import type { SignalDrawing, SignalOptions } from './ground-signal-scene';

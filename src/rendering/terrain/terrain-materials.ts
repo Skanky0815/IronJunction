@@ -1,5 +1,5 @@
-import { Assets } from 'pixi.js';
-import type { Texture } from 'pixi.js';
+import { Assets } from '../scene';
+import type { Texture } from '../scene';
 
 export const TERRAIN_MATERIALS = [
   'meadow',

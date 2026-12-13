@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';

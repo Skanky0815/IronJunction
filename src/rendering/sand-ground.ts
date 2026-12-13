@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { Point } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts } from './modular/drawing';
@@ -22,7 +22,7 @@ export function createSandGround(
   materials: MaterialPalette,
   label = 'sand-ground',
 ) {
-  const g = new Graphics({ label }),
+  const g = new ModelLayer({ label }),
     shapes = outlines.map((outline) =>
       surface(
         outline.map((p) => point(p.x, p.y, LIFT)),

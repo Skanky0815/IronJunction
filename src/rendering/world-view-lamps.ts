@@ -36,7 +36,6 @@ export function addStreetLamps(
     model.place(p.x, p.y, 0);
     model.root.position.set(p.x, p.y);
     model.root.label = 'scenery:street-lamp:gpu';
-    model.root.eventMode = 'none';
     ctx.layers.scenery.addChild(model.root);
   }
   addLightPools(

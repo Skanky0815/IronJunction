@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { ssmlDrawingParts } from '../rendering/ssml-drawing';
 import { project, transform } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';

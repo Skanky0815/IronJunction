@@ -1,5 +1,6 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Graphics } from './scene';
+import type { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
@@ -87,7 +88,7 @@ function updateEntries(
     });
     if (updated)
       gpuModelOf(
-        e.object.getChildByLabel('express-moving-doors') as Graphics,
+        e.object.getChildByLabel('express-moving-doors') as ModelLayer,
       )?.place(0, 0, e.pose.angle);
     changed = updated || changed;
   }

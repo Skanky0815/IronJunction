@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { GameState, Network, Point } from '../shared/types';
 import {
   sandConnection,
@@ -68,8 +68,8 @@ export function sandPointer(
 export function createSandStation(ctx: WorldContext) {
   const site = sandSite(ctx.network);
   if (!site) return () => false;
-  const building = new Graphics(),
-    hose = new Graphics();
+  const building = new ModelLayer(),
+    hose = new ModelLayer();
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   gpuScope(() =>
     gpuLift(YARD_TOP, () =>
@@ -96,7 +96,7 @@ export function createSandStation(ctx: WorldContext) {
   };
 }
 function drawHose(
-  g: Graphics,
+  g: ModelLayer,
   site: Site,
   s: GameState,
   id: string,

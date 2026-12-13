@@ -1,5 +1,5 @@
 import { signalYawLabel } from './semaphore-model';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { currentLift, gpuActive } from './gpu/gpu-routing';
 import { createSemaphore } from './semaphore-drawing';
 import type { MaterialPalette as Palette } from './coal-materials';

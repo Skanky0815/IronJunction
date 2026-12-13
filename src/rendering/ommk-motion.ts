@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { gpuActive, gpuScope } from './gpu/gpu-routing';
 import { paintCoachLayer, coachLayer } from './compartment-coach-paint';
 import { point, transform } from './modular/assembly';
@@ -20,7 +21,7 @@ export function addOmmkMotion(
   fill = 1,
 ) {
   const wheels = ommkWheels(v, angle, side),
-    doors = new Graphics();
+    doors = new ModelLayer();
   object.addChild(
     wheels.root,
     staticLayer(v, palette, angle, side, fill),
@@ -67,7 +68,7 @@ function motionUpdater(
   angle: number,
   side: boolean,
   updateWheels: (phase: number) => void,
-  doors: Graphics,
+  doors: ModelLayer,
   gpu: boolean,
 ) {
   let phase = NaN,

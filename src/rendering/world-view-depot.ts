@@ -1,5 +1,5 @@
 import { setShedOccupied } from './gpu/gpu-daylight';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
 import type { FrameDraw } from './world-view-overlays';

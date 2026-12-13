@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import { createTerrainMesh } from '../rendering/terrain/terrain-mesh';
 import { terrainTextures } from '../rendering/terrain/terrain-materials';
 import { createRiver } from '../rendering/terrain/river-mesh';

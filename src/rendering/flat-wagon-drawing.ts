@@ -3,7 +3,7 @@ import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { releaseHrmzResources as releaseModelResources } from './hrmz-resources';
 import { addFlatWagonMotion } from './flat-wagon-motion';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { omkPalette } from './omk-paint';
 import {
   flatWagonSpec,

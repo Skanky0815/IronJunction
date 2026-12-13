@@ -1,3 +1,4 @@
+import { ModelLayer } from '../model-layer';
 import {
   driveGraphics,
   paintMechanicalDrive,
@@ -5,7 +6,7 @@ import {
 import { heightOffset, point } from '../modular/assembly';
 import { BED_TOP, RAIL_LEVEL } from '../track-style';
 import { gpuLift } from '../gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from '../scene';
 import type { GameState, Switch } from '../../shared/types';
 import type { WorldContext } from '../world-view-types';
 import { turnoutDriveSide, turnoutEquipmentAnchors } from './turnout-anchors';
@@ -21,7 +22,7 @@ import type { StretcherSide } from './stretcher-model';
 type Entry = {
   drive: Container;
   rods: Graphics;
-  tongues: Graphics;
+  tongues: ModelLayer;
   target: boolean;
   elapsed: number;
   painted: string;
@@ -41,7 +42,7 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
     e = {
       drive: new Container({ label: `turnout-drive:${sw.id}` }),
       rods: new Graphics(),
-      tongues: new Graphics(),
+      tongues: new ModelLayer(),
       target: sw.active === sw.branches[1],
       elapsed: TONGUE_DURATION,
       painted: '',

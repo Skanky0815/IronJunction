@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Container, Graphics, Sprite, Texture, TextureSource } from 'pixi.js';
+import {
+  Container,
+  Graphics,
+  Sprite,
+  Texture,
+  TextureSource,
+} from '../../src/rendering/scene';
 import { clearLabLayers } from '../../src/review/asset-lab-cleanup';
 
 describe('test track graphics cleanup', () => {

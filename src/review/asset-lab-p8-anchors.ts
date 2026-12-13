@@ -1,6 +1,6 @@
 import { p8PreviewMotion } from './asset-lab-p8-preview';
 import { definition } from './asset-lab-catalogue';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import type { P8Variant } from '../rendering/p8-model';
 import { p8DisplayOffset } from '../rendering/p8-model';
 import { p8Anchors } from '../rendering/p8-anchors';

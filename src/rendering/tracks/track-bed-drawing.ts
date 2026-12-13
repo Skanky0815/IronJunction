@@ -1,10 +1,10 @@
-import { Graphics, Matrix } from 'pixi.js';
+import { Graphics, Matrix } from '../scene';
 import type { MaterialPalette } from '../coal-materials';
 import type { BedStrip } from './track-bed-model';
 import { BED_COLORS, trackBedPolygon } from './track-bed-model';
 
 export function createTrackBed(strips: BedStrip[], materials: MaterialPalette) {
-  const g = new Graphics({ label: 'track-bed', eventMode: 'none' });
+  const g = new Graphics({ label: 'track-bed' });
   for (const [extra, opacity] of [
     [0.28, 0.12],
     [0.16, 0.24],

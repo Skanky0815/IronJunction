@@ -1,7 +1,7 @@
 import { heightOffset } from '../../src/rendering/modular/assembly';
 import { signalLift } from '../../src/rendering/signal-placement';
 import { expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import {
   semaphoreStructure,
   turnSignalParts,

@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { point, transform } from './modular/assembly';
 import { createTreeStudy } from './tree-study-drawing';
 import type { TreeStudySpecies } from './tree-study-model';

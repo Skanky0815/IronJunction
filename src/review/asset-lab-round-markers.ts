@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import { createClearanceMarker } from '../rendering/clearance-marker-drawing';
 import { createZoneMarker } from '../rendering/zone-markers';
 

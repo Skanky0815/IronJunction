@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from '../rendering/model-layer';
+import type { Container } from '../rendering/scene';
 import type { LabAsset } from './asset-lab-state';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { point } from '../rendering/modular/assembly';
@@ -47,7 +47,7 @@ export function drawTailStudy(
   angle: number,
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(
     g,
     studyParts(variant, angle),

@@ -1,6 +1,6 @@
 # Eingebundene Bildgrößen
 
-Alle Runtime-Rasterbilder liegen als WebP vor; große Ausgangsbilder werden nicht zusätzlich geladen. Kartenbilder werden nach ihrem metrischen Einsatz bemessen (64 px/m mit höchstens zehn Prozent Reserve). Der im Namen stehende Verkleinerungsfaktor wird als Pixi-Auflösung gelesen, damit Anker und Bildausschnitte in Originalpixeln gültig bleiben.
+Alle Runtime-Rasterbilder liegen als WebP vor; große Ausgangsbilder werden nicht zusätzlich geladen. Kartenbilder werden nach ihrem metrischen Einsatz bemessen (64 px/m mit höchstens zehn Prozent Reserve). Der im Namen stehende Verkleinerungsfaktor wird als Texturauflösung gelesen, damit Anker und Bildausschnitte in Originalpixeln gültig bleiben.
 
 | Kartenbild              | Tatsächliche Pixelmaße | Dateifaktor |
 | ----------------------- | ---------------------: | ----------: |

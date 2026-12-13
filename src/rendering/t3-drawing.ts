@@ -7,7 +7,7 @@ import { attachT3Drive } from './t3-drive-animation';
 import { T3 } from './t3-spec';
 import { attachT3Hatches } from './t3-hatch-animation';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { placedT3Parts } from './t3-model';

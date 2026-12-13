@@ -6,7 +6,8 @@ import {
   createQuarryRoofOverlay,
   quarryPlantGround,
 } from './quarry-plant-drawing';
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { placedOverheadSilo } from './quarry-overhead-model';
 import { overheadPart } from './quarry-overhead-model';
 import { point, transform, project } from './modular/assembly';
@@ -77,7 +78,7 @@ function paint(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, parts, true, materials, true, false);
   layer.addChild(g);
 }

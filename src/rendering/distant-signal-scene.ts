@@ -1,7 +1,6 @@
 import { mastDesignation } from './signal-plates';
 import { visibleNear } from './camera-transform';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { GameState, Signal } from '../shared/types';
 import type {
   SignalDrawing,
@@ -84,7 +83,7 @@ function distantEntry(
       mastDesignation(signal),
     );
     cached = {
-      graphic: new Graphics(),
+      graphic: new Container(),
       angles: [],
       distant: { drawable, motion: distantMotion(clear), painted: NaN },
     };

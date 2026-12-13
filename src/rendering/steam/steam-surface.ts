@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../scene';
 import type { SteamField } from './steam-field';
 
 export type SteamSurface = {

@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import type { Network, Point, Switch, TrackEdge } from '../../shared/types';
 import { point } from '../modular/assembly';
 import type { Part } from '../modular/assembly';

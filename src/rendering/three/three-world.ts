@@ -1,13 +1,12 @@
 import { Camera as Eye, Frustum, MathUtils } from 'three';
 import type { Object3D, Vector3 } from 'three';
-import { RenderContainer } from 'pixi.js';
-import type { Container, WebGLRenderer } from 'pixi.js';
+import { RenderContainer } from '../scene';
+import type { Container } from '../scene';
 import { view as gpuView } from '../gpu/gpu-model';
 import { modelDetailLevel } from '../gpu/model-detail';
 import { pendingReleases } from '../gpu/gpu-release';
 import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
-import { attachModelSink } from './model-engine';
 import type { ModelMesh } from './model-engine';
 import { createShadowCache, shadowFitKey } from './shadow-cache';
 import { createShadowFitter, shadowMapSize } from './shadow-fit';
@@ -21,7 +20,7 @@ import { createModels, liveOf } from './three-models';
 import type { Live } from './three-models';
 import { HIDDEN_PROJECTION, projectionRows } from './three-projection';
 import { createReceivers } from './three-receivers';
-import { createPass, createThreeRenderer } from './three-renderer';
+import { createPass } from './three-renderer';
 import { scanRuns } from './three-runs';
 import type { Runs } from './three-runs';
 import type { SteamField } from '../steam/steam-field';
@@ -53,6 +52,7 @@ function createFrame() {
     pool: [] as Object3D[][],
     pooled: 0,
     casters: [] as Object3D[],
+    grouped: [] as Live[],
     lives: [] as Live[],
     passes: 0,
     culled: 0,
@@ -73,25 +73,28 @@ const unattached = () => ({
 
 function createStage(host: Host) {
   const { app, element, layers } = host,
-    pixi = app.renderer as WebGLRenderer,
-    three = createThreeRenderer(app),
+    three = app.renderer.device,
     shared = sharedUniforms(),
-    mapSize = shadowMapSize(pixi.resolution),
+    mapSize = shadowMapSize(app.renderer.resolution),
     sun = createSun(mapSize),
-    models = createModels(pixi, shared, app.stage);
+    models = createModels(shared);
   return {
     ...host,
-    pixi,
     three,
     fitView: createShadowFitter(element, mapSize),
     shared,
     sun,
-    pass: createPass(app, three),
+    pass: createPass(three),
     models,
     trees: createTrees(models.texture, shared, models.shadowBounds, sun),
     receivers: createReceivers(),
     steam: createSteamCloud(shared),
-    lighting: createLighting(three, shared, layers.world, pixi.resolution),
+    lighting: createLighting(
+      three,
+      shared,
+      layers.world,
+      app.renderer.resolution,
+    ),
     cache: createShadowCache(),
     frame: createFrame(),
     ...unattached(),
@@ -124,16 +127,10 @@ function show({ models, frame, frustum }: Stage, live: Live, list: Object3D[]) {
   models.instancer.show(live.group, list, matrixWorld, uPlace, uText);
 }
 
-function cast({ models, frame }: Stage, live: Live, seen: number[]) {
+function cast({ frame }: Stage, live: Live, seen: number[]) {
   seen.push(live.id, live.version);
-  if (!live.group) return void frame.casters.push(live.mesh);
-  const { matrixWorld } = live.mesh;
-  models.instancer.cast(
-    live.group,
-    frame.casters,
-    matrixWorld,
-    live.place.uPlace,
-  );
+  if (live.group) frame.grouped.push(live);
+  else frame.casters.push(live.mesh);
 }
 
 function plan(stage: Stage, box: ShadowBox | null) {
@@ -141,11 +138,14 @@ function plan(stage: Stage, box: ShadowBox | null) {
     seen = stage.cache.casters();
   frame.pooled = 0;
   frame.casters.length = 0;
+  frame.grouped.length = 0;
   frame.casters.push(stage.sun);
   models.instancer.begin();
   const { order, ends } = frame.runs,
-    lives = order.map((source) => models.sync(source, frame.id));
-  frame.lives = lives;
+    { lives } = frame;
+  lives.length = order.length;
+  for (let i = 0; i < order.length; i++)
+    lives[i] = models.sync(order[i], frame.id);
   let list = nextList(stage);
   for (let i = 0; i < order.length; i++) {
     const live = lives[i];
@@ -175,6 +175,10 @@ function castShadows(stage: Stage, key: string) {
   if (!stage.sun.castShadow) return cache.forget();
   frame.reused = !cache.stale(key);
   if (frame.reused) return;
+  const { instancer } = stage.models;
+  for (const { group, mesh, place } of frame.grouped)
+    instancer.cast(group!, frame.casters, mesh.matrixWorld, place.uPlace);
+  instancer.finish();
   stage.three.shadowMap.needsUpdate = true;
   stage.pass(frame.casters, stage.hidden);
   frame.passes++;
@@ -203,16 +207,13 @@ function updateShadows(stage: Stage, light: Float32Array) {
 }
 
 function prepare(stage: Stage) {
-  const { frame, models } = stage,
+  const { frame } = stage,
     { runs } = frame;
   frame.ready = true;
   frame.id++;
-  runs.order.length = 0;
-  runs.ends.clear();
-  scanRuns(stage.app.stage.renderGroup.instructionSet, runs);
-  models.refresh();
+  scanRuns(stage.app.renderer.commands, runs);
   const light = loadUniforms(stage),
-    fit = stage.fitView(stage.camera!.view, light, modelDetailLevel() !== 2),
+    fit = stage.fitView(stage.camera!.view, light),
     key = shadowFitKey(fit);
   const shadows = updateShadows(stage, light);
   aim(stage, fit);
@@ -277,8 +278,10 @@ function publish(stage: Stage) {
   element.dataset.threeStats = JSON.stringify({
     frames: frame.id,
     passes: frame.passes,
-    drawCalls: render.calls,
-    triangles: render.triangles,
+    drawCalls: render.calls - stage.app.renderer.directCalls,
+    triangles: render.triangles - stage.app.renderer.directTriangles,
+    totalDrawCalls: render.calls,
+    totalTriangles: render.triangles,
     shadowTexel: Math.round(frame.texel * 10000) / 10000,
     shadows: stage.sun.castShadow,
     shadowMapAllocated: !!stage.sun.shadow.map,
@@ -289,7 +292,6 @@ function publish(stage: Stage) {
     ...trees.counts(),
     unreleased: pendingReleases(),
   });
-  three.info.reset();
   frame.passes = 0;
   frame.culled = 0;
   frame.reused = false;
@@ -302,20 +304,10 @@ function endFrame(stage: Stage) {
   publish(stage);
 }
 
-function accepts(stage: Stage) {
-  const targets = stage.pixi.renderTarget;
-  return (
-    !stage.lost &&
-    !!stage.camera &&
-    targets.renderingToScreen &&
-    targets.renderTarget === targets.rootRenderTarget
-  );
-}
-
 function bridgeFor(stage: Stage, label: string, draw: (stage: Stage) => void) {
   const bridge = new RenderContainer({
     render: () => {
-      if (accepts(stage)) draw(stage);
+      if (!stage.lost && stage.camera) draw(stage);
     },
   });
   bridge.label = label;
@@ -341,32 +333,28 @@ function release(stage: Stage) {
   stage.steam.dispose();
   stage.lighting?.dispose();
   stage.sun.dispose();
-  stage.three.dispose();
 }
 
 function connect(stage: Stage) {
-  const { pixi, app } = stage,
-    detach = attachModelSink(pixi, {
-      lost: () => stage.lost,
-      accepts: () => accepts(stage),
-      draw: (mesh) => drawModel(stage, mesh),
-    }),
+  const { app } = stage,
     { trackAreas, woodland } = stage.layers,
     bridges = [
       bridgeAfter(stage, trackAreas, 'three-ground', drawGround),
       bridgeAfter(stage, woodland, 'three-trees', drawTrees),
     ],
-    hook = { postrender: () => endFrame(stage) },
     onLost = () => {
       stage.lost = true;
       release(stage);
     };
-  pixi.runners.postrender.add(hook);
+  app.renderer.afterFrame = () => endFrame(stage);
+  app.renderer.model = (mesh) => {
+    if (!stage.lost && stage.camera) drawModel(stage, mesh);
+  };
   app.canvas.addEventListener('webglcontextlost', onLost);
   return () => {
-    detach();
+    app.renderer.model = undefined;
     app.canvas.removeEventListener('webglcontextlost', onLost);
-    pixi.runners.postrender.remove(hook);
+    app.renderer.afterFrame = undefined;
     for (const bridge of bridges) bridge.destroy();
   };
 }

@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from '../../scene';
+import { ModelLayer } from '../../model-layer';
 import type { Point } from '../../../shared/types';
 import type { MaterialPalette } from '../../coal-materials';
 import { paintAssemblyInOrder } from '../../modular/drawing';
@@ -66,7 +67,7 @@ function trackBody(
   yaw: number,
 ) {
   const body = new Container(),
-    wood = new Graphics(),
+    wood = new ModelLayer(),
     rods = new Graphics(),
     rails = new Graphics(),
     paths = new Graphics(),
@@ -106,7 +107,7 @@ function equipmentViews(
   materials: MaterialPalette,
 ) {
   const view = { yaw, pivot: point(), side: e.drive.side, elapsed: null },
-    drive = new Graphics(),
+    drive = new ModelLayer(),
     lantern = createSwitchLantern(
       e.lantern.side,
       e.lantern.yaw + yaw,

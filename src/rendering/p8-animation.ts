@@ -3,8 +3,8 @@ import type { P8Variant } from './p8-model';
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { P8_REST } from './p8-motion';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -25,7 +25,7 @@ type Drawing = {
   fixed: Face[];
   planes: Face[];
   rest: Container;
-  moving: Graphics;
+  moving: ModelLayer;
   last: string;
 };
 const drawings = new WeakMap<Container, Drawing>();
@@ -38,7 +38,7 @@ export function attachP8Animation(
   side: boolean,
   variant: P8Variant,
 ) {
-  const moving = new Graphics(),
+  const moving = new ModelLayer(),
     gpu = gpuActive() && !side,
     fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isP8MovingPart(p)));
   object.addChild(moving);

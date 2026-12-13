@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from './scene';
 import type { Vehicle } from '../shared/types';
 import { wagonClass, type WagonShape } from '../simulation/wagon-classes';
 

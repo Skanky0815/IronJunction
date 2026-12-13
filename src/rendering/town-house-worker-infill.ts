@@ -26,7 +26,6 @@ export function drawTownWorkerInfill(ctx: WorldContext) {
     const model = create();
     model.place(site.x, site.y, site.angle);
     model.root.position.set(site.x, site.y);
-    model.root.eventMode = 'none';
     model.root.label = 'scenery:worker-infill:gpu';
     ctx.layers.scenery.addChild(model.root);
   }

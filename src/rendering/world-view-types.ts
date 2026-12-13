@@ -1,8 +1,9 @@
+import type { ModelLayer } from './model-layer';
 import type { CameraPose } from '../shared/camera-pose';
 import type { TreeDetail } from './trees/tree-detail-option';
 import type { VegetationLibrary } from './vegetation-library';
 import type { MaterialPalette } from './coal-materials';
-import type { Application, Container, Graphics } from 'pixi.js';
+import type { Application, Container, Graphics } from './scene';
 import type { RouteOption } from '../simulation/detected-routes';
 import type {
   Command,
@@ -94,7 +95,7 @@ export type SceneLayers = {
   ground: Container;
   zones: Graphics;
   trackAreas: Graphics;
-  rails: Graphics;
+  rails: ModelLayer;
   trackRods: Container;
   trackTongues: Container;
   wires: Graphics;

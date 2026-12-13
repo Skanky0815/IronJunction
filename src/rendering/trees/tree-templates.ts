@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../scene';
 import { createGpuStaticTemplate } from '../gpu/gpu-static-template';
 import { assemblyFaces } from '../modular/mesh';
 import { placedTreeMap } from '../tree-map-model';
@@ -46,7 +46,6 @@ export function createTreeModel(spot: TreeSpot) {
   )();
   model.place(spot.x, spot.y, spot.yaw);
   model.root.position.set(spot.x, spot.y);
-  model.root.eventMode = 'none';
   model.root.label = `scenery:tree:${spot.species}`;
   return model.root;
 }

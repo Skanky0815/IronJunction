@@ -2,7 +2,7 @@ import {
   createWireChannel,
   createWireUnderpassStudy,
 } from '../rendering/tracks/wire-channel-drawing';
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import type { LabView } from './asset-lab-drawing';
 import type { LabPreviewState } from './asset-lab-state';
 import { createWireTransmission } from '../rendering/tracks/wire-transmission-drawing';

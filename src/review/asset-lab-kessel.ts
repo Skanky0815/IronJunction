@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { placedKessel, kesselAnchors } from '../rendering/kessel-model';
 import { kesselPlates } from '../rendering/kessel-plate';
 import { wagonLegends } from '../rendering/goods-wagon-lettering';

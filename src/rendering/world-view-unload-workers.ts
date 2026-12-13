@@ -1,5 +1,5 @@
 import type { MaterialPalette } from './coal-materials';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { CargoOrder, GameState } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { loadingZone } from '../simulation/loading-zones';

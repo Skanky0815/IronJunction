@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import type { Network } from '../shared/types';
 import { createDistantPreview } from '../rendering/distant-signal-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';

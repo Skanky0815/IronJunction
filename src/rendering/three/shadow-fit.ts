@@ -161,14 +161,14 @@ export function createShadowFitter(size: Viewport, mapSize: number) {
   let previous: ShadowFit | undefined,
     rotation: number | undefined,
     elevation: number | undefined;
-  return (view: CameraView, light: ArrayLike<number>, reuse: boolean) => {
+  return (view: CameraView, light: ArrayLike<number>) => {
     const stable = rotation === view.rotation && elevation === view.elevation;
     previous = fitCameraShadow(
       view,
       size,
       light,
       mapSize,
-      reuse && stable ? previous : undefined,
+      stable ? previous : undefined,
     );
     rotation = view.rotation;
     elevation = view.elevation;

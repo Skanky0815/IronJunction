@@ -1,7 +1,8 @@
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import type { ModelLayer } from './model-layer';
 import { point, project, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { g10SideProject } from './g10-side-view';
@@ -9,7 +10,7 @@ import { wagonFrameCenter } from './goods-wagon-frame';
 
 export type G10Motion = { door: number; wheelAngle: number; doorSide?: number };
 type Moving = {
-  spokes: Graphics;
+  spokes: ModelLayer;
   doors: Container[];
   angle: number;
   sideView: boolean;
@@ -46,7 +47,7 @@ function moveDoors(moving: Moving, motion: G10Motion) {
       point(),
       moving.angle + (moving.yaw ?? 0),
     );
-    const model = gpuModelOf(door.children[0] as Graphics);
+    const model = gpuModelOf(door.children[0] as ModelLayer);
     model?.place(0, 0, moving.yaw ?? 0);
     door.position.set(p.x, p.y);
   }
@@ -83,7 +84,7 @@ function paintSpokes(moving: Moving, phase: number) {
             side * 0.75,
             0.5 + Math.sin(a) * 0.412,
           );
-        g.moveTo(from.x, from.y).lineTo(to.x, to.y);
+        g.ink.moveTo(from.x, from.y).lineTo(to.x, to.y);
       }
-  g.stroke({ color: 0x343b34, width: 0.054 });
+  g.ink.stroke({ color: 0x343b34, width: 0.054 });
 }

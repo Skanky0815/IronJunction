@@ -14,7 +14,7 @@ import { t11Setup } from './asset-lab-t11';
 import { t3Setup } from './asset-lab-t3';
 import { pw3Setup } from './asset-lab-pw3';
 import { compartmentCoachSetup } from './asset-lab-compartment-coach';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../rendering/scene';
 import { omkSetup } from './asset-lab-omk';
 import { g10Setup } from './asset-lab-g10';
 import { sleeperSetup, turnoutSleeperSetup } from './asset-lab-sleepers';

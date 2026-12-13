@@ -1,3 +1,4 @@
+import { Graphics } from './scene';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
 import { updatePw4Motion } from './pw4-motion';
 import { coachPlatformDoors } from './compartment-coach-platform';
@@ -5,8 +6,8 @@ import type { WheelPhases } from './wheel-motion';
 import { pw4GameGangways } from './pw4-game-gangways';
 import { expressTrackGangways } from './express-coach-track';
 import { pw4VehicleVariant } from './pw4-vehicle';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';
@@ -24,7 +25,7 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
 type Entry = {
   object: Container;
-  bogies: Graphics[];
+  bogies: ModelLayer[];
   gangways: ReturnType<typeof pw4GameGangways>;
   wheels: ((phase: number) => boolean)[];
   pose: ReturnType<typeof bogieTrackPose>;
@@ -79,13 +80,13 @@ function build(
   return { object, bogies, gangways, wheels, pose };
 }
 function placeBogies(
-  bogies: Graphics[],
+  bogies: ModelLayer[],
   pose: ReturnType<typeof bogieTrackPose>,
 ) {
   for (const [i, p] of [pose.rear, pose.front].entries()) {
     const pivot = (i ? 1 : -1) * PW4.bogie;
     for (const layer of [bogies[i], ...bogies[i].children])
-      if (layer instanceof Graphics) gpuModelOf(layer)?.place(0, 0, p.angle);
+      if (layer instanceof ModelLayer) gpuModelOf(layer)?.place(0, 0, p.angle);
     bogies[i].position.set(
       p.x - pose.x - Math.cos(p.angle) * pivot,
       p.y - pose.y - Math.sin(p.angle) * pivot,

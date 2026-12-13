@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import type { FrameDraw } from './world-view-overlays';
@@ -58,7 +59,7 @@ function drawSplit(
 
 function tailDrawing(parts: PlacedPart[], vehicleId: string) {
   const root = new Container({ label: `train-tail:${vehicleId}` });
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, parts, true, {}, true, false);
   root.addChild(g);
   return root;

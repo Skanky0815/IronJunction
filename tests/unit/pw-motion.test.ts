@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Container } from 'pixi.js';
+import type { Container } from '../../src/rendering/scene';
 import {
   orientPwMotion,
   registerPwMotion,

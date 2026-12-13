@@ -1,7 +1,8 @@
 import { SAWMILL_STOCK_PARTS } from './sawmill-stock';
 import { SAWMILL_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { placedSawmillParts } from './sawmill-model';
 import type { SawmillVariant } from './sawmill-model';
 import type { PlacedPart } from './modular/assembly';
@@ -54,7 +55,7 @@ function paint(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, parts, true, materials, true, false);
   object.addChild(g);
 }
@@ -64,7 +65,7 @@ function paintFacades(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const openings = new Graphics();
+  const openings = new ModelLayer();
   paintAssemblyInOrder(
     openings,
     parts.filter(

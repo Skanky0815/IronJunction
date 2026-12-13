@@ -1,7 +1,7 @@
 import { placeAssembly, point, transform } from '../modular/assembly';
 import type { Part } from '../modular/assembly';
 import { assemblyFaces } from '../modular/mesh';
-import type { Graphics } from 'pixi.js';
+import type { ModelLayer } from '../model-layer';
 import { paintAssemblyFaces } from '../modular/drawing';
 import type { GpuFace } from './gpu-faces';
 import { poseAssembly } from './gpu-pose';
@@ -14,7 +14,7 @@ const placedDetails = (parts: Part[], yaw: number) =>
   }));
 
 export function paintDetails(
-  g: Graphics,
+  g: ModelLayer,
   parts: Part[],
   yaw: number,
   bias = 0.004,

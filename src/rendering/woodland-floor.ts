@@ -1,5 +1,5 @@
-import { Assets, Matrix, Texture } from 'pixi.js';
-import type { Graphics } from 'pixi.js';
+import { Assets, Matrix, Texture } from './scene';
+import type { Graphics } from './scene';
 
 let texture: Texture | null = null;
 let pending: Promise<void> | undefined;

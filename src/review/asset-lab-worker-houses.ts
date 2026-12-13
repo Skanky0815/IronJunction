@@ -2,7 +2,7 @@ import { WORKER_HOUSE_VARIANTS } from '../rendering/worker-house-layout';
 import type { WorkerHouseVariant } from '../rendering/worker-house-layout';
 import { placedWorkerHouseParts } from '../rendering/worker-house-model';
 import { project, transform } from '../rendering/modular/assembly';
-import { Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
@@ -97,12 +97,13 @@ export function drawWorkerHouseAnchors(view: LabView, asset: LabAsset) {
   const variant = asset.kind.slice(
     'worker-house:'.length,
   ) as WorkerHouseVariant;
-  const object = new Graphics();
+  const object = new Container();
+  const marks = object.addChild(new Graphics());
   object.position.set(asset.x, asset.y);
   for (const part of placedWorkerHouseParts(variant, asset.angle)) {
     for (const [name, local] of Object.entries(part.anchors ?? {})) {
       const p = project(transform(local, part.position, part.angle));
-      object.circle(p.x, p.y, 0.1).stroke({ color: 0xb38a43, width: 0.025 });
+      marks.circle(p.x, p.y, 0.1).stroke({ color: 0xb38a43, width: 0.025 });
       const text = new Text({
         text: name,
         style: { fontSize: 11, fill: 0x405744 },

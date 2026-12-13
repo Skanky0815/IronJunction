@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import { gpuScope, gpuLift } from './gpu/gpu-routing';
 import { paintAssemblyParts } from './modular/drawing';
@@ -10,7 +10,7 @@ import type { WorldContext } from './world-view-types';
 export function createWorkshopStage(ctx: WorldContext) {
   const site = workshopSite(ctx.network);
   if (!site) return () => false;
-  const stage = new Graphics();
+  const stage = new ModelLayer();
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   const part = workshopStage(0, undefined, stageAnchor);
   gpuScope(() =>

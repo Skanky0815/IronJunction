@@ -3,7 +3,7 @@ import { RAIL_LEVEL } from './track-style';
 import { visibleNear } from './camera-transform';
 import { wagonCargoPoint } from './wagon-cargo-point';
 import { vehiclePoses } from '../simulation/track';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { GameState } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 import { quarryPlacement } from './quarry-placement';

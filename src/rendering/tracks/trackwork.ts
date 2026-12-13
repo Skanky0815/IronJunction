@@ -3,7 +3,7 @@ import { FROG_REACH } from './frog-model';
 import { drawDetailedFrog } from './frog-drawing';
 import { TRACK_BED_WIDTH } from '../track-style';
 import { clearanceMarker } from '../../simulation/trackwork';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import type {
   GameState,
   Network,

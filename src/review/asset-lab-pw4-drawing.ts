@@ -1,6 +1,6 @@
 import { updatePw4Motion } from '../rendering/pw4-motion';
 import { pw4PreviewMotion } from './asset-lab-pw4-preview';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createPw4 } from '../rendering/pw4-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';

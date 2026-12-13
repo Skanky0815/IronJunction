@@ -4,7 +4,7 @@ import {
   switchLanternPlacement,
   switchLanternHead,
 } from './switch-lantern-placement';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from './scene';
 import { interlockingBuildingBounds } from './interlocking-building-placement';
 import type { GameState, Point } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';

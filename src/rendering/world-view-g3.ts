@@ -1,7 +1,7 @@
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import type { MaterialPalette } from './coal-materials';

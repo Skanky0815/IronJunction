@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { vehiclePoses } from '../../src/simulation/track';
 import { DisplayPool } from '../../src/rendering/display-pool';

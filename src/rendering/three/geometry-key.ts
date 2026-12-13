@@ -1,5 +1,5 @@
 import { detailKey } from '../gpu/model-detail';
-import type { Geometry } from 'pixi.js';
+import type { Geometry } from '../scene';
 
 type Bytes = {
   buffer: ArrayBufferLike;

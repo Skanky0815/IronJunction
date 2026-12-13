@@ -1,5 +1,5 @@
 import { COAL_GROUND } from './yard-grounds';
-import { Container, Graphics, Sprite, TilingSprite } from 'pixi.js';
+import { Container, Graphics, Sprite, TilingSprite } from './scene';
 import { groundPlan } from './ground-plan';
 import type { GroundCell, GroundKind, GroundRect } from './ground-plan';
 import { groundTiles } from './ground-tiles';
@@ -72,7 +72,7 @@ function addCenters(layer: Container, cells: GroundCell[], kind: GroundKind) {
   }
 }
 export function createGroundBase(rects: GroundRect[], kind: GroundKind) {
-  const layer = new Container({ eventMode: 'none' }),
+  const layer = new Container(),
     cells = groundPlan(rects);
   addCenters(layer, cells, kind);
   for (const c of cells.filter((c) => c.mask)) {

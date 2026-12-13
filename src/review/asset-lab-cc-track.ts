@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../rendering/scene';
 import type { CcBogieMotion } from '../rendering/cc-drawing';
 import { point, transform } from '../rendering/modular/assembly';
 import { ccDimensions } from '../rendering/cc-spec';

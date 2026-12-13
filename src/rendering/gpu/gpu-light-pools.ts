@@ -1,5 +1,5 @@
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
-import { Container, Geometry, Mesh, Shader, State } from 'pixi.js';
+import { Container, Geometry, Mesh, Shader, State } from '../scene';
 import type { Vec3 } from '../modular/assembly';
 import { view } from './gpu-model';
 
@@ -68,12 +68,11 @@ function poolMesh(sites: Vec3[]) {
   state.blendMode = 'add';
   mesh.state = state;
   mesh.blendMode = 'add';
-  mesh.eventMode = 'none';
   return mesh;
 }
 
 export function createLightPools() {
-  const root = new Container({ label: 'light-pools', eventMode: 'none' }),
+  const root = new Container({ label: 'light-pools' }),
     sites: Vec3[] = [];
   let built = 0;
   const add = (more: Vec3[]) => sites.push(...more);

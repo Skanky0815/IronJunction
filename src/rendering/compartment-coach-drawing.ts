@@ -1,6 +1,6 @@
 import { coachLayer } from './compartment-coach-paint';
 import { COACH_TEMPLATES } from '../shared/coach-templates';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { placedCoachParts } from './compartment-coach-model';
 import type { CoachLivery } from './compartment-coach-spec';
 import { addCoachLettering } from './compartment-coach-lettering';

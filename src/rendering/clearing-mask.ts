@@ -1,4 +1,4 @@
-import { BufferImageSource } from 'pixi.js';
+import { BufferImageSource } from './scene';
 
 export const MASK = { width: 96, height: 60 };
 type Screen = { width: number; height: number };

@@ -50,31 +50,36 @@ describe('sun shadow fit', () => {
 
   it('reuses a covered shadow volume until the viewport or sun leaves it', () => {
     const fit = createShadowFitter(size, SHADOW_MAP_SIZE);
-    const first = fit(viewAt(600, 310, 6), NOON, true);
-    expect(fit(viewAt(600.1, 310, 6), NOON, true)).toBe(first);
-    const moved = fit(viewAt(900, 310, 6), NOON, true);
+    const first = fit(viewAt(600, 310, 6), NOON);
+    expect(fit(viewAt(600.1, 310, 6), NOON)).toBe(first);
+    const moved = fit(viewAt(900, 310, 6), NOON);
     expect(moved).not.toBe(first);
     const sun = [0.6, -0.5, 0.76, 1];
-    const afternoon = fit(viewAt(900, 310, 6), sun, true);
+    const afternoon = fit(viewAt(900, 310, 6), sun);
     expect(afternoon).not.toBe(moved);
-    expect(fit(viewAt(900, 310, 12), sun, true).half).toBeLessThan(
-      afternoon.half,
-    );
+    expect(fit(viewAt(900, 310, 12), sun).half).toBeLessThan(afternoon.half);
   });
 
-  it('refits after rotation, tilt and in close views', () => {
+  it('refits after rotation and tilt', () => {
     const fit = createShadowFitter(size, SHADOW_MAP_SIZE);
     const view = viewAt(600, 310, 8);
-    const first = fit(view, NOON, true);
+    const first = fit(view, NOON);
     const turned = { ...view, rotation: view.rotation + 0.001 };
-    const second = fit(turned, NOON, true);
+    const second = fit(turned, NOON);
     expect(second).not.toBe(first);
-    const third = fit({ ...turned, elevation: 1.071 }, NOON, true);
+    const third = fit({ ...turned, elevation: 1.071 }, NOON);
     expect(third).not.toBe(second);
+  });
+
+  it('keeps full shadow resolution when panning close to the station', () => {
+    const fit = createShadowFitter(size, SHADOW_MAP_SIZE);
     const close = viewAt(600, 310, 24);
     const next = viewAt(600.1, 310, 24);
-    fit(close, NOON, false);
-    expect(fit(next, NOON, false)).toEqual(fitCameraShadow(next, size, NOON));
+    const first = fit(close, NOON);
+    expect(fit(next, NOON)).toBe(first);
+    expect(first.texel).toBe(fitCameraShadow(next, size, NOON).texel);
+    const far = viewAt(770, 310, 24);
+    expect(fit(far, NOON)).toEqual(fitCameraShadow(far, size, NOON));
   });
 
   it('keeps one texel grid while panning, so shadows do not shimmer', () => {

@@ -1,4 +1,5 @@
-import { Graphics, type Container } from 'pixi.js';
+import { type Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import { omkLayer } from './omk-paint';
@@ -36,7 +37,7 @@ export function placeSsmlBogies(
   for (const b of bogies) {
     const at = b.end > 0 ? pose.front : pose.rear;
     for (const layer of [b.fixed, ...b.fixed.children])
-      if (layer instanceof Graphics) gpuModelOf(layer)?.place(0, 0, at.angle);
+      if (layer instanceof ModelLayer) gpuModelOf(layer)?.place(0, 0, at.angle);
     b.fixed.position.set(
       at.x - pose.x - Math.cos(at.angle) * b.end * SSML.pivot,
       at.y - pose.y - Math.sin(at.angle) * b.end * SSML.pivot,

@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts } from './modular/drawing';
@@ -64,7 +65,7 @@ function paint(
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(g, parts, true, materials, true, false);
   object.addChild(g);
   return g;

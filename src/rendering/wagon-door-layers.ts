@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
 import { point, transform, type PlacedPart } from './modular/assembly';
 import { gpuModelOf } from './gpu/gpu-routing';

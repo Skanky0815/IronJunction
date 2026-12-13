@@ -1,5 +1,5 @@
 import { labT3View } from './asset-lab-t3';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { placedT3Parts } from '../rendering/t3-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';

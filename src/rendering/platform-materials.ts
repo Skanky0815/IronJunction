@@ -1,4 +1,4 @@
-import { Assets, Texture } from 'pixi.js';
+import { Assets, Texture } from './scene';
 import type { MaterialPalette } from './coal-materials';
 
 const urls = {

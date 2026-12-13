@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from '../scene';
+import { ModelLayer } from '../model-layer';
 import type { MaterialPalette } from '../coal-materials';
 import { paintAssemblyInOrder } from '../modular/drawing';
 import { composite, line } from '../../simulation/geometry';
@@ -11,7 +12,7 @@ export function createSleeper(
   yaw: number,
   materials: MaterialPalette,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   const parts = sleeperParts(double, yaw).sort(
     (a, b) => a.position.y - b.position.y,
   );

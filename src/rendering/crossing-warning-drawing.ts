@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { legendBox } from './lettering/letter-quads';

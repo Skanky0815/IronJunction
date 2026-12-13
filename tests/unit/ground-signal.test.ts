@@ -3,7 +3,7 @@ import { signalLift } from '../../src/rendering/signal-placement';
 import { sample } from '../../src/simulation/geometry';
 import { TRACK_BED_WIDTH } from '../../src/rendering/track-style';
 import { describe, expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import {
   groundSignalAssembly,
   groundSignalParts,

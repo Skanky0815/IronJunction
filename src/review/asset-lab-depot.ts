@@ -1,6 +1,6 @@
 import { ENGINE_SHED_VARIANTS } from '../rendering/engine-shed-model';
 import { WATER_TOWER_VARIANTS } from '../rendering/water-tower-model';
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import type { Definition } from './asset-lab-catalogue';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import {

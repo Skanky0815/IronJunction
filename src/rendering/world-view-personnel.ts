@@ -1,6 +1,6 @@
 import { trainBrakemen } from '../simulation/train-brakemen';
 import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { FrameDraw } from './world-view-overlays';
 import type { DisplayPool } from './display-pool';
 import type { vehiclePoses } from '../simulation/track';

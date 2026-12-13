@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import type { Vehicle } from '../shared/types';
 
 const CAB_DEPTH = 1.25;

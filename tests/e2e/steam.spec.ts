@@ -57,13 +57,13 @@ test('steam remains visible with sunlight shadows off', async ({ page }) => {
     .toBeGreaterThan(8);
 });
 
-test('the Pixi fallback shows no steam and stays free of errors', async ({
+test('the direct fallback shows no steam and stays free of errors', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await start(page, 'schatten=aus&renderer=pixi');
-  await expect(map(page)).toHaveAttribute('data-engine', 'pixi');
+  await start(page, 'schatten=aus&renderer=direct');
+  await expect(map(page)).toHaveAttribute('data-engine', 'direct');
   await page.waitForTimeout(1500);
   expect(await steam(page)).toBeNull();
   expect(errors).toEqual([]);

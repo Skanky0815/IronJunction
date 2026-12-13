@@ -1,6 +1,7 @@
 import { visibleNear } from './camera-transform';
 import { CRANE_OVERHEAD_PARTS } from './water-crane-model';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import { craneFrame, craneSites } from './water-crane-state';
 import type { CraneSite } from './water-crane-state';
@@ -12,11 +13,11 @@ import {
 import type { CameraView, WorldContext } from './world-view-types';
 
 function createCrane(site: CraneSite, ctx: WorldContext) {
-  const base = new Graphics(),
-    head = new Graphics(),
-    water = new Graphics();
-  const below = new Container({ eventMode: 'none' }),
-    above = new Container({ eventMode: 'none' });
+  const base = new ModelLayer(),
+    head = new ModelLayer(),
+    water = new ModelLayer();
+  const below = new Container(),
+    above = new Container();
   below.addChild(base);
   above.addChild(head, water);
   below.position.set(site.ground.x, site.ground.y);

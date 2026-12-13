@@ -1,6 +1,6 @@
 import {
   DoubleSide,
-  ExternalTexture,
+  type Texture as NativeTexture,
   LessDepth,
   MeshDepthMaterial,
   ShaderMaterial,
@@ -9,8 +9,8 @@ import {
   Vector4,
 } from 'three';
 import type { IUniform } from 'three';
-import { Texture } from 'pixi.js';
-import type { TextureSource, WebGLRenderer } from 'pixi.js';
+import { Texture } from '../scene';
+import type { TextureSource } from '../scene';
 import {
   CUTOUT_SAMPLE,
   MATERIAL_SAMPLERS,
@@ -26,7 +26,7 @@ import {
 } from './three-shader';
 
 export type ModelLook = { write: boolean; glow: boolean; letters: boolean };
-type Extras = { pose?: ExternalTexture; letters?: ExternalTexture[] };
+type Extras = { pose?: NativeTexture; letters?: NativeTexture[] };
 export type SharedUniforms = Record<
   | 'uSun'
   | 'uDay'
@@ -63,33 +63,12 @@ function letterSources(mesh: ModelMesh) {
   return [resources.uAtlas, resources.uNumbers];
 }
 
-function createExternals(pixi: WebGLRenderer) {
-  const known = new Map<TextureSource, ExternalTexture>();
-  const handle = (source: TextureSource) => {
-    source._gcLastUsed = pixi.gc.now;
-    return pixi.texture.getGlSource(source).texture;
-  };
-  return {
-    of(source: TextureSource) {
-      let texture = known.get(source);
-      if (!texture) {
-        texture = new ExternalTexture(handle(source));
-        known.set(source, texture);
-        source.once('destroy', () => known.delete(source));
-      }
-      return texture;
-    },
-    refresh() {
-      for (const [source, texture] of known)
-        texture.sourceTexture = handle(source);
-    },
-  };
-}
+const textures = { of: (source: TextureSource) => source.native };
 
 export const poseSource = (mesh: ModelMesh) =>
   (mesh.shader!.resources as Record<string, TextureSource | undefined>).uPose;
 
-function depthMaterial(pose: ExternalTexture) {
+function depthMaterial(pose: NativeTexture) {
   const material = new MeshDepthMaterial();
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uPose = { value: pose };
@@ -108,7 +87,7 @@ const batchDepthMaterial = () => new MeshDepthMaterial();
 
 const CUT_VARYINGS = 'varying vec2 vCutUv;\nvarying float vTex;';
 
-function cutDepthMaterial(textures: ExternalTexture[]) {
+function cutDepthMaterial(textures: NativeTexture[]) {
   const material = new MeshDepthMaterial();
   material.onBeforeCompile = (shader) => {
     textures.forEach((t, i) => (shader.uniforms[`uT${i}`] = { value: t }));
@@ -135,7 +114,7 @@ function cutDepthMaterial(textures: ExternalTexture[]) {
   return material;
 }
 
-const letterUniforms = (letters?: ExternalTexture[]) =>
+const letterUniforms = (letters?: NativeTexture[]) =>
   letters && {
     uAtlas: { value: letters[0] },
     uNumbers: { value: letters[1] },
@@ -143,7 +122,7 @@ const letterUniforms = (letters?: ExternalTexture[]) =>
   };
 
 function build(
-  textures: ExternalTexture[],
+  textures: NativeTexture[],
   look: ModelLook,
   shared: SharedUniforms,
   { pose, letters }: Extras,
@@ -193,7 +172,7 @@ function createCache() {
   return { cache, cached };
 }
 
-type Externals = ReturnType<typeof createExternals>;
+type Externals = typeof textures;
 type Cached = ReturnType<typeof createCache>['cached'];
 
 function depths(externals: Externals, cached: Cached) {
@@ -213,11 +192,10 @@ function depths(externals: Externals, cached: Cached) {
   };
 }
 
-export function createMaterials(pixi: WebGLRenderer, shared: SharedUniforms) {
-  const externals = createExternals(pixi),
+export function createMaterials(shared: SharedUniforms) {
+  const externals = textures,
     { cache, cached } = createCache();
   return {
-    refresh: externals.refresh,
     texture: externals.of,
     count: () => cache.size,
     of(mesh: ModelMesh, look: ModelLook, batched = false) {

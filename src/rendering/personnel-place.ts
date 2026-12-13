@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { PlacedPart } from './modular/assembly';

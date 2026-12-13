@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { NM, nmAnchors, placedNm } from '../rendering/nm-model';
 import { nmPlates } from '../rendering/nm-vehicle';
 import { wagonLegends } from '../rendering/goods-wagon-lettering';

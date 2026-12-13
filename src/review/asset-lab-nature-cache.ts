@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import { definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';

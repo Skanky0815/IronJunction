@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { Pw4Variant } from './pw4-spec';
 import type { ExpressGangways } from './express-coach-gangway';
@@ -8,7 +8,7 @@ import { paintCoachLayer } from './compartment-coach-paint';
 import { omkPalette } from './omk-paint';
 import { gpuModelOf } from './gpu/gpu-routing';
 export function pw4GameGangways(v: Pw4Variant, materials: MaterialPalette) {
-  const layer = new Graphics({ label: 'pw4-gangways' });
+  const layer = new ModelLayer({ label: 'pw4-gangways' });
   const palette = omkPalette(materials);
   let last = '';
   return {

@@ -19,8 +19,8 @@ import {
   Vector3,
   Vector4,
 } from 'three';
-import type { ExternalTexture, IUniform, Object3D, Sphere } from 'three';
-import type { TextureSource } from 'pixi.js';
+import type { Texture, IUniform, Object3D, Sphere } from 'three';
+import type { TextureSource } from '../scene';
 import { CANOPY_STRIDE } from '../vegetation-shadows';
 import type { SceneryShadows, TreeCard } from './model-engine';
 import type { ShadowFit } from './shadow-fit';
@@ -103,7 +103,7 @@ function frozen<T extends Object3D>(mesh: T) {
   return mesh;
 }
 
-const clearingUniforms = (b: CardBounds, mask: ExternalTexture) => ({
+const clearingUniforms = (b: CardBounds, mask: Texture) => ({
   uClearMask: { value: mask },
   uClearRect: { value: clearing.uniforms.uClearRect },
   uClearMix: { value: clearing.uniforms.uClearMix },
@@ -111,8 +111,8 @@ const clearingUniforms = (b: CardBounds, mask: ExternalTexture) => ({
 });
 
 function cardMaterial(
-  map: ExternalTexture,
-  mask: ExternalTexture,
+  map: Texture,
+  mask: Texture,
   bounds: CardBounds,
   reach: number,
   shared: SharedUniforms,
@@ -141,7 +141,7 @@ function cardMaterial(
   });
 }
 
-const cardDepth = (map: ExternalTexture, light: Light) =>
+const cardDepth = (map: Texture, light: Light) =>
   new ShaderMaterial({
     vertexShader: TREE_SHADOW_VERTEX,
     fragmentShader: TREE_SHADOW_FRAGMENT,
@@ -173,7 +173,7 @@ function createLight(): Light {
 }
 
 type Env = {
-  texture: (source: TextureSource) => ExternalTexture;
+  texture: (source: TextureSource) => Texture;
   shared: SharedUniforms;
   bounds: Sphere;
   light: Light;
@@ -330,7 +330,7 @@ const total = (batches: Batch[]) =>
   batches.reduce((sum, batch) => sum + batch.count, 0);
 
 export function createTrees(
-  texture: (source: TextureSource) => ExternalTexture,
+  texture: (source: TextureSource) => Texture,
   shared: SharedUniforms,
   bounds: Sphere,
   lead: Object3D,

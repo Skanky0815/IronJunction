@@ -1,7 +1,8 @@
 import { createLegends } from './lettering/lettering';
 import { mastPlate } from './signal-plates';
 import { distantLayers, distantLayerOrdered } from './distant-signal-parts';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { signalYawLabel, turnSignalParts } from './semaphore-model';
 import { distantStructure } from './distant-signal-model';
@@ -18,7 +19,7 @@ export function createDistant(
     plate = mastPlate(designation, true, yaw),
     fixed = [...distantStructure(), ...plate.parts];
   const graphics = distantLayers(0, fixed).map((parts) => {
-    const g = new Graphics();
+    const g = new ModelLayer();
     paintLayer(g, parts, yaw, materials);
     root.addChild(g);
     return g;
@@ -48,7 +49,7 @@ export function createDistantPreview(
 }
 
 function paintLayer(
-  g: Graphics,
+  g: ModelLayer,
   parts: Part[],
   yaw: number,
   materials: MaterialPalette,

@@ -13,7 +13,8 @@ import {
   registerG10Motion,
   updateG10Motion,
 } from './g10-animation';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { paintG10Side } from './g10-side-view';
 import type { PlacedPart } from './modular/assembly';
@@ -60,7 +61,7 @@ function paintLayer(
   sideView: boolean,
 ) {
   if (!parts.length) return;
-  const g = new Graphics();
+  const g = new ModelLayer();
   if (sideView) paintG10Side(g, parts, materials);
   else paintAssemblyParts(g, parts, true, materials, true, false);
   cacheFlat(g);
@@ -155,7 +156,7 @@ function movingLayers({
     doors: g10IsChassis(variant)
       ? []
       : g10DoorLayers(parts, materials, angle, sideView, g10HasCab(variant)),
-    spokes: new Graphics(),
+    spokes: new ModelLayer(),
     near: Math.cos(angle) >= 0 ? 1 : 0,
   };
 }

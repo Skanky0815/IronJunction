@@ -4,15 +4,14 @@ import { clearingMaskSource } from '../clearing-mask';
 import { ES300 } from './gpu-shader';
 import {
   Buffer,
-  BufferUsage,
   Container,
   Geometry,
   Mesh,
   Shader,
   State,
   UniformGroup,
-} from 'pixi.js';
-import type { Rectangle, Texture } from 'pixi.js';
+} from '../scene';
+import type { Rectangle, Texture } from '../scene';
 import { view } from './gpu-model';
 import { HAZE_GLSL } from '../lights/light-shader';
 import { releaseAfterUpload } from './gpu-release';
@@ -171,7 +170,7 @@ export function vegetationMesh(
     },
   });
   const mesh = new Mesh({ geometry, shader });
-  mesh.once('destroyed', () => shader.destroy(false));
+  mesh.once('destroyed', () => shader.destroy());
   const state = State.for2d();
   state.depthTest = true;
   state.depthMask = true;
@@ -192,13 +191,13 @@ export type CardGroup = {
 export function vegetationLayer(groups: Map<string, CardGroup>) {
   const layer = new Container();
   for (const { prototypes, sites } of groups.values()) {
-    const buffer = new Buffer({
-      data: siteBuffer(sites),
-      usage: BufferUsage.VERTEX,
-    });
+    const data = siteBuffer(sites);
     prototypes.forEach((prototype, level) =>
       layer.addChild(
-        tracked(vegetationMesh(prototype, buffer, sites.length, level), level),
+        tracked(
+          vegetationMesh(prototype, new Buffer(data), sites.length, level),
+          level,
+        ),
       ),
     );
   }

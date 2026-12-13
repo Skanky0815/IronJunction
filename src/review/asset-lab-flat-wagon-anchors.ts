@@ -1,6 +1,6 @@
 import { placedFlatWagon } from '../rendering/flat-wagon-model';
 import { flatWagonPreviewMotion } from './asset-lab-flat-wagon-preview';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { flatWagonAnchors } from '../rendering/flat-wagon-model';
 import { point, project, transform } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';

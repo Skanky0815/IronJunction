@@ -3,7 +3,7 @@ import { wagonLegends } from './goods-wagon-lettering';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
 import { registerPw4Motion, updatePw4Motion } from './pw4-motion';
 import type { PlacedPart } from './modular/assembly';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { coachLayer } from './compartment-coach-paint';
 import { omkPalette } from './omk-paint';
 import { placedPw4 } from './pw4-model';

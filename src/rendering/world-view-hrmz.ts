@@ -1,5 +1,5 @@
 import { selectHrmz } from './hrmz-world-selection';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';

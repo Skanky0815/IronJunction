@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { createLegends, wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';

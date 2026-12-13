@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { point, project, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { paintAssemblyFaces, paintAssemblyParts } from './modular/drawing';
@@ -14,8 +15,8 @@ import {
 } from './static-board-model';
 import type { BoardKind } from './static-board-model';
 import { boardLetters } from './static-board-lettering';
-function polygon(g: Graphics, points: Vec3[], angle: number, color: number) {
-  return g
+function polygon(g: ModelLayer, points: Vec3[], angle: number, color: number) {
+  return g.ink
     .poly(
       points.flatMap((p) => {
         const q = project(transform(p, point(), angle));
@@ -25,7 +26,7 @@ function polygon(g: Graphics, points: Vec3[], angle: number, color: number) {
     .fill(color);
 }
 function rect(
-  g: Graphics,
+  g: ModelLayer,
   angle: number,
   x: number,
   z: number,
@@ -46,7 +47,12 @@ function rect(
     color,
   );
 }
-function face(g: Graphics, kind: BoardKind, angle: number, mirrored: boolean) {
+function face(
+  g: ModelLayer,
+  kind: BoardKind,
+  angle: number,
+  mirrored: boolean,
+) {
   polygon(
     g,
     boardOutline(kind).map((p) => ({ ...p, y: 0.036 })),
@@ -57,12 +63,12 @@ function face(g: Graphics, kind: BoardKind, angle: number, mirrored: boolean) {
     const q = project(transform({ ...p, y: 0.038 }, point(), angle));
     return [q.x, q.y];
   });
-  g.poly(outline).stroke({ color: 0x51534a, width: 0.012 });
+  g.ink.poly(outline).stroke({ color: 0x51534a, width: 0.012 });
   symbols(g, kind, angle, mirrored);
   edgeWear(g, kind, angle);
 }
 function symbols(
-  g: Graphics,
+  g: ModelLayer,
   kind: BoardKind,
   angle: number,
   mirrored: boolean,
@@ -91,7 +97,7 @@ function symbols(
   else shuntLetters(g, angle, low, mirrored);
 }
 function shuntLetters(
-  g: Graphics,
+  g: ModelLayer,
   angle: number,
   low: number,
   mirrored: boolean,
@@ -107,7 +113,7 @@ function shuntLetters(
   rect(g, angle, 0.008, low + 0.177, 0.006, 0.006, 0x26312a);
 }
 
-function back(g: Graphics, kind: BoardKind, angle: number) {
+function back(g: ModelLayer, kind: BoardKind, angle: number) {
   const s = BOARD_SPECS[kind],
     low = s.top - s.height;
   polygon(
@@ -132,7 +138,7 @@ function back(g: Graphics, kind: BoardKind, angle: number) {
       rect(g, angle, x, z - 0.006, 0.012, 0.012, 0xa7a695, -0.028);
   }
 }
-function edgeWear(g: Graphics, kind: BoardKind, angle: number) {
+function edgeWear(g: ModelLayer, kind: BoardKind, angle: number) {
   const s = BOARD_SPECS[kind],
     low = s.top - s.height;
   for (let i = 0; i < 11; i++) {
@@ -167,8 +173,8 @@ export function createStaticBoard(
   mirrored = false,
 ) {
   const root = new Container(),
-    structure = new Graphics(),
-    detail = new Graphics();
+    structure = new ModelLayer(),
+    detail = new ModelLayer();
   paintAssemblyParts(structure, boardParts(kind, angle), true, materials, true);
   if (gpuActive())
     paintAssemblyFaces(detail, boardDetailFaces(kind, angle), materials);

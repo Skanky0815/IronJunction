@@ -1,4 +1,4 @@
-import { Geometry, Mesh, State } from 'pixi.js';
+import { Geometry, Mesh, State } from '../scene';
 import type { Point } from '../../shared/types';
 import { TERRAIN_RELIEF_VERTEX } from './terrain-shader';
 import { terrainShader } from './terrain-mesh';
@@ -58,9 +58,9 @@ export function createReliefMesh(
     vertex: TERRAIN_RELIEF_VERTEX,
   });
   const mesh = new Mesh({ geometry, shader, label: 'terrain-relief' });
+  mesh.relief = true;
   mesh.state = State.for2d();
   mesh.state.depthTest = true;
   mesh.state.depthMask = true;
-  mesh.eventMode = 'none';
   return mesh;
 }

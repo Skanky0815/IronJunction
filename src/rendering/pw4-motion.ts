@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { point, transform } from './modular/assembly';
 import { PW4 } from './pw4-spec';
 export type Pw4Motion = {

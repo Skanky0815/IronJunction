@@ -42,7 +42,7 @@ import { signalDisplayYaw } from '../rendering/signal-placement';
 import { drawBoardObject } from './asset-lab-boards';
 import { drawGroundObject } from './asset-lab-ground';
 import type { LabPreviewState } from './asset-lab-state';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Rectangle } from '../rendering/scene';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import { createWorld } from '../simulation/world';
@@ -235,9 +235,8 @@ function drawLegacyTurnout(car: Container, id: string, branch: boolean) {
   drawTongues({ ...world, network: n }, g, null);
   const p = n.nodes[sw.nodeId].point;
   g.position.set(-p.x, -p.y);
-  const mask = new Graphics().rect(-25, -15, 50, 30).fill(0xffffff);
-  car.addChild(g, mask);
-  g.mask = mask;
+  g.clip = new Rectangle(p.x - 25, p.y - 15, 50, 30);
+  car.addChild(g);
 }
 function drawLantern(
   car: Container,

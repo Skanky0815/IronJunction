@@ -1,5 +1,5 @@
 import { wagonClasses } from '../simulation/wagon-classes';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { placedCoachParts } from '../rendering/compartment-coach-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';

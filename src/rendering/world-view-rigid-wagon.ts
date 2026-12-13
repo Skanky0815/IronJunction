@@ -1,5 +1,5 @@
 import type { CargoDoors } from '../simulation/cargo-doors';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';

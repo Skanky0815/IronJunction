@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../scene';
 import type { MaterialPalette } from '../coal-materials';
 import type { PackedModel } from './packed-model';
 import {
@@ -13,7 +13,7 @@ export function mountPacked(
   materials: MaterialPalette,
   lift = 0,
 ) {
-  const root = new Container({ eventMode: 'none' });
+  const root = new Container();
   const shader = shaderCache(modelPlacement(lift), root);
   for (const { arrays, slots, glow, write } of layers)
     root.addChild(

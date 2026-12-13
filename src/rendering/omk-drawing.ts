@@ -1,7 +1,8 @@
 import type { Railway } from '../shared/railways';
 import { WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { addOmkLettering } from './omk-lettering';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { placedOmkParts } from './omk-model';
@@ -76,9 +77,9 @@ function motionLayers(
   side: boolean,
 ) {
   return {
-    spokes: new Graphics(),
-    far: new Graphics(),
-    near: new Graphics(),
+    spokes: new ModelLayer(),
+    far: new ModelLayer(),
+    near: new ModelLayer(),
     variant,
     palette,
     angle,

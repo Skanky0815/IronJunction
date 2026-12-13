@@ -1,7 +1,7 @@
 import { gpuLift } from './gpu/gpu-routing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { TRACK_BED_WIDTH } from './track-style';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { createBufferStop } from './buffer-stop-drawing';
 import { bufferStopSetback } from './buffer-stop-model';
 import type { Network, StopMarker, TrackGeometry } from '../shared/types';
@@ -65,7 +65,7 @@ export function createStopMarkerArtwork(
   network: Network,
   materials: MaterialPalette = {},
 ) {
-  const root = new Container({ eventMode: 'none', interactiveChildren: false });
+  const root = new Container();
   for (const marker of network.stopMarkers ?? []) {
     if (!marker.board) continue;
     root.addChild(

@@ -1,6 +1,6 @@
 import { expressIsAxle, expressWheelLayers } from './express-coach-wheels';
-import type { Container } from 'pixi.js';
-import { Graphics } from 'pixi.js';
+import type { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { placedExpressCoach } from './express-coach-model';
 import type { ExpressVariant } from './express-coach-spec';
@@ -16,7 +16,7 @@ export function expressArticulation(
 ) {
   const parts = placedExpressCoach(variant, angle);
   const { bogies, wheels } = makeBogies(parts, palette);
-  const gangway = new Graphics({ label: 'express-gangways' });
+  const gangway = new ModelLayer({ label: 'express-gangways' });
   car.addChild(...bogies, gangway);
   let last = '';
   return (
@@ -33,7 +33,7 @@ export function expressArticulation(
   };
 }
 function placeBogies(
-  bogies: Graphics[],
+  bogies: ModelLayer[],
   pose: ReturnType<typeof expressTrackPose>,
 ) {
   for (const [i, p] of [pose.rear, pose.front].entries()) {
@@ -47,7 +47,7 @@ function placeBogies(
 }
 
 function paintGangway(
-  gangway: Graphics,
+  gangway: ModelLayer,
   variant: ExpressVariant,
   angle: number,
   connections: ExpressGangways,
@@ -66,10 +66,10 @@ function paintGangway(
   if (gpuActive()) gpuModelOf(gangway)?.place(0, 0, yaw);
 }
 
-function turnBogie(layer: Graphics, angle: number) {
+function turnBogie(layer: ModelLayer, angle: number) {
   gpuModelOf(layer)?.place(0, 0, angle);
   for (const child of layer.children)
-    if (child instanceof Graphics) gpuModelOf(child)?.place(0, 0, angle);
+    if (child instanceof ModelLayer) gpuModelOf(child)?.place(0, 0, angle);
 }
 
 function makeBogies(

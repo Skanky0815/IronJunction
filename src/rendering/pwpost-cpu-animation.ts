@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PwPostMotion } from './pwpost-animation';
 import { placedPwPostParts } from './pwpost-model';
@@ -9,7 +10,7 @@ import { spokePart } from './wheel-spokes';
 import { point } from './modular/assembly';
 import { PWPOST } from './pwpost-spec';
 type Entry = {
-  drawing: Graphics;
+  drawing: ModelLayer;
   palette: MaterialPalette;
   angle: number;
   key: string;
@@ -17,7 +18,7 @@ type Entry = {
 const entries = new WeakMap<Container, Entry>();
 export function createCpuPwPost(materials: MaterialPalette, angle: number) {
   const object = new Container({ label: 'vehicle:pwpost:model' });
-  const drawing = new Graphics();
+  const drawing = new ModelLayer();
   object.addChild(drawing);
   entries.set(object, {
     drawing,

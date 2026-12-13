@@ -1,5 +1,4 @@
-import { Matrix } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Matrix } from '../scene';
 import { Matrix4 } from 'three';
 import { view } from '../gpu/gpu-model';
 import type { ModelMesh } from './model-engine';
@@ -13,23 +12,17 @@ export type Placement = {
 };
 
 const rollMatrix = new Matrix4(),
-  ground = new Matrix(),
-  stage = new Matrix();
+  ground = new Matrix();
 
 export function placementOf(mesh: ModelMesh) {
   const place = mesh.shader!.resources.place as { uniforms: Placement };
   return place.uniforms;
 }
 
-export function groundTransform(mesh: ModelMesh, root: Container): Matrix {
-  const group = mesh.parentRenderGroup,
-    toWorld = view.uniforms.uStageToWorld as Matrix;
-  ground.copyFrom(mesh.groupTransform);
-  if (group !== root.renderGroup) {
-    stage.copyFrom(root.localTransform).invert();
-    ground.prepend(group.worldTransform).prepend(stage);
-  }
-  return ground.prepend(toWorld);
+export function groundTransform(mesh: ModelMesh) {
+  return ground
+    .copyFrom(mesh.groupTransform)
+    .prepend(view.uniforms.uStageToWorld as Matrix);
 }
 
 function roll(target: Matrix4, uRoll: Float32Array) {

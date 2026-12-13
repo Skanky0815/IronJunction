@@ -1,4 +1,4 @@
-import { Assets, Rectangle, Texture } from 'pixi.js';
+import { Assets, Rectangle, Texture } from './scene';
 import type { GroundKind } from './ground-plan';
 import {
   groundAtlasLayout,

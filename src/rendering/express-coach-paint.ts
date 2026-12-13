@@ -1,6 +1,6 @@
 import { expressModelX } from './express-coach-layout';
 import type { ExpressVariant } from './express-coach-spec';
-import { Graphics } from 'pixi.js';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -9,7 +9,7 @@ import { paintG10Side } from './g10-side-view';
 import { orderCoachFaces } from './compartment-coach-paint';
 import { gpuActive } from './gpu/gpu-routing';
 export function paintExpressLayer(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   palette: MaterialPalette,
   side: boolean,

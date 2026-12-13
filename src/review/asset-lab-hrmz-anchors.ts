@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { hrmzAnchors } from '../rendering/hrmz-model';
 import { hrmzPairPoses } from '../rendering/hrmz-pair';
 import { point, transform } from '../rendering/modular/assembly';

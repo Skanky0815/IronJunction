@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point, withDefaultView } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
@@ -11,7 +11,7 @@ export const g10SideProject = (p: Vec3) => ({ x: p.x, y: -p.z });
 const sideCamera = (p: Vec3) =>
   point(p.x, (0.55 * p.y - p.z) / 1.3025, (p.y + 0.55 * p.z) / 1.3025);
 export function paintG10Side(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {

@@ -1,6 +1,6 @@
 import { expressVariantLabel } from '../rendering/express-coach-spec';
 import { labExpressBogie } from './asset-lab-express-bogie';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import {
   createAnimatedExpress,
   updateExpressMotion,

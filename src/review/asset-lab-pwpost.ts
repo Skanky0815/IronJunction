@@ -3,7 +3,7 @@ import {
   updatePwPostMotion,
 } from '../rendering/pwpost-animation';
 import { pwPostPreviewMotion } from './asset-lab-pwpost-preview';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createPwPost } from '../rendering/pwpost-drawing';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';

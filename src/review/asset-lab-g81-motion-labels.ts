@@ -1,6 +1,6 @@
 import { definition } from './asset-lab-catalogue';
 import { g81PreviewMotion } from './asset-lab-g81-preview';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { g81DisplayOffset } from '../rendering/g81-model';
 import type { G81Variant } from '../rendering/g81-model';
 import { point, transform } from '../rendering/modular/assembly';

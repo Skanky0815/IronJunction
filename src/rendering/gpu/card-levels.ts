@@ -1,5 +1,5 @@
-import { UniformGroup } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { UniformGroup } from '../scene';
+import type { Container } from '../scene';
 import {
   BAKE_ELEVATIONS,
   cardHeight,

@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { LoadingSite, Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { loadingZone } from '../simulation/loading-zones';
@@ -91,16 +92,16 @@ export function zoneMarkerPlacements(
 }
 
 export function createZoneMarker(yaw = 0) {
-  const root = new Container({ label: 'marker:zone', eventMode: 'none' });
-  const graphics = new Graphics();
+  const root = new Container({ label: 'marker:zone' });
+  const graphics = new ModelLayer();
   paintAssemblyParts(graphics, zoneMarkerParts(yaw), true, {}, true, false);
   root.addChild(graphics);
   return root;
 }
 
 function createEdgeMark(m: ZoneMarkerPlacement) {
-  const root = new Container({ label: 'marker:zone-edge', eventMode: 'none' });
-  const graphics = new Graphics(),
+  const root = new Container({ label: 'marker:zone-edge' });
+  const graphics = new ModelLayer(),
     yaw = m.angle + (m.side < 0 ? Math.PI : 0);
   const height = ZONE_EDGES[m.site]?.height ?? 0;
   paintAssemblyParts(
@@ -123,8 +124,6 @@ function placedMarker(network: Network, m: ZoneMarkerPlacement) {
 export function createZoneMarkerArtwork(network: Network) {
   const root = new Container({
     label: 'zone-markers',
-    eventMode: 'none',
-    interactiveChildren: false,
   });
   for (const m of zoneMarkerPlacements(network)) {
     const marker = placedMarker(network, m);

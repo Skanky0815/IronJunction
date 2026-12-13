@@ -1,6 +1,6 @@
 import { projectWagonAnchor } from './asset-lab-wagon-depth';
 import { OMK_ATTACHMENT_LABELS } from '../rendering/omk-attachment-anchors';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { OMK } from '../rendering/omk-geometry';
 import { omkRoot } from '../rendering/omk-model';
 import type { LabView } from './asset-lab-drawing';

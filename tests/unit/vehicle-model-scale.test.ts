@@ -1,5 +1,5 @@
 import { createWorldWagons } from '../../src/rendering/world-view-wagons';
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from '../../src/rendering/scene';
 import { DisplayPool } from '../../src/rendering/display-pool';
 import type { FrameDraw } from '../../src/rendering/world-view-overlays';
 import { drawVehicles } from '../../src/rendering/world-view-vehicles';

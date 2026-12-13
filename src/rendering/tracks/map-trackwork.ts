@@ -6,7 +6,7 @@ import { mountPacked } from '../gpu/mount-packed';
 import { recordDuration, timed } from '../build-profile';
 import { trackBedPlan } from './track-bed-model';
 import type { BedStrip } from './track-bed-model';
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from '../model-layer';
 import { placeAssembly, point } from '../modular/assembly';
 import { gpuLift, gpuScope } from '../gpu/gpu-routing';
 import { RAIL_LEVEL } from '../track-style';
@@ -80,7 +80,7 @@ function mountTracks(
 }
 
 function paintParts(parts: Part[], materials: MaterialPalette, id: string) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(
     g,
     placeAssembly({ id, parts }, {}),

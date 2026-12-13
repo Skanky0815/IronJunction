@@ -4,7 +4,7 @@ import type { CargoDoors } from '../simulation/cargo-doors';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { MaterialPalette } from './coal-materials';

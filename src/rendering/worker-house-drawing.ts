@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import type { PlacedPart } from './modular/assembly';
@@ -34,7 +35,7 @@ function paintLayer(
   materials: MaterialPalette,
   ground = false,
 ) {
-  const graphics = new Graphics();
+  const graphics = new ModelLayer();
   if (ground) paintAssemblyInOrder(graphics, parts, materials);
   else paintAssemblyParts(graphics, parts, true, materials, true, false);
   object.addChild(graphics);

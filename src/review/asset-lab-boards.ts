@@ -1,4 +1,4 @@
-import { Container, Text, Graphics, Rectangle } from 'pixi.js';
+import { Container, Text, Graphics, Rectangle } from '../rendering/scene';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import { definition } from './asset-lab-catalogue';

@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import { visibleNear } from './camera-transform';
 import { insideEngineShed } from './depot-sites';

@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import { paintAssemblyFaces } from './modular/drawing';
 import { assemblyFaces } from './modular/mesh';
@@ -22,7 +23,7 @@ export function ommkWheels(v: OmmkVariant, angle: number, side: boolean) {
   };
 }
 function gpuAxle(root: Container, x: number, center: number, angle: number) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   const parts = wagonRunningGear(OMMK.axleBase)
     .filter((p) => p.id.includes('wheel-spokes:') && p.origin.x === x)
     .map((p) => ({
@@ -38,7 +39,7 @@ function gpuAxle(root: Container, x: number, center: number, angle: number) {
 }
 
 function sideWheels(root: Container, center: number, angle: number) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   root.addChild(g);
   return {
     root,

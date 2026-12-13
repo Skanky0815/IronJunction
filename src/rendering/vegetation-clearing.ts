@@ -1,4 +1,4 @@
-import { UniformGroup } from 'pixi.js';
+import { UniformGroup } from './scene';
 import { MAX_SCALE } from './camera-bounds';
 import { maskCovers } from './clearing-mask';
 

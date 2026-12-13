@@ -6,7 +6,7 @@ import {
   Vector3,
 } from 'three';
 import type { TypedArray } from 'three';
-import type { Buffer, Geometry } from 'pixi.js';
+import type { Buffer, Geometry } from '../scene';
 import { bindDetail } from '../gpu/model-detail';
 import { releasable, releaseNow } from '../gpu/gpu-release';
 import { glowPanes } from '../lights/glow-panes';
@@ -32,7 +32,7 @@ export type ModelGeometry = {
   panes: Float32Array | null;
   letters: boolean;
   cut: boolean;
-  moving: (Buffer & { _updateID: number }) | null;
+  moving: Buffer | null;
   seen: number;
   uploaded: boolean;
   sources: Set<Geometry>;
@@ -119,7 +119,7 @@ function build(source: Geometry): ModelGeometry {
     letters: !!source.attributes.aGlyph,
     cut: hasCutout(geometry),
     moving: moving as ModelGeometry['moving'],
-    seen: moving?._updateID ?? 0,
+    seen: moving?.version ?? 0,
     uploaded: false,
     sources: new Set([source]),
   };
@@ -164,8 +164,8 @@ export function createGeometries() {
 }
 
 export function refreshMoving(entry: ModelGeometry) {
-  if (!entry.moving || entry.moving._updateID === entry.seen) return false;
-  entry.seen = entry.moving._updateID;
+  if (!entry.moving || entry.moving.version === entry.seen) return false;
+  entry.seen = entry.moving.version;
   entry.geometry.attributes.position.needsUpdate = true;
   return true;
 }

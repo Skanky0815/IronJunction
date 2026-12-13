@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from '../model-layer';
+import type { Container, Graphics } from '../scene';
 import { gpuModelOf } from './gpu-routing';
 import { letteringOf } from '../lettering/lettering';
 
@@ -7,7 +7,7 @@ export type TurnMarker = { label: string; draw: (angle: number) => Graphics };
 const turned = new WeakMap<Container, number>();
 
 function turnTree(node: Container, yaw: number) {
-  if (node instanceof Graphics) gpuModelOf(node)?.place(0, 0, yaw);
+  if (node instanceof ModelLayer) gpuModelOf(node)?.place(0, 0, yaw);
   letteringOf(node)?.model.place(0, 0, yaw);
   for (const child of node.children) turnTree(child, yaw);
 }

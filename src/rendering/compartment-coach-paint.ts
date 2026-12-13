@@ -2,7 +2,7 @@ import { poseRepeated } from './gpu/gpu-pose';
 import { cacheFlat, gpuActive } from './gpu/gpu-routing';
 import { facesViewer, viewDepth } from './modular/assembly';
 import { roofOrder } from './compartment-coach-roof-order';
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
@@ -19,13 +19,13 @@ export function coachLayer(
   side: boolean,
   occlusion: Face[] = [],
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintCoachLayer(g, parts, materials, side, occlusion);
   cacheFlat(g);
   return g;
 }
 export function paintCoachLayer(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
   side: boolean,

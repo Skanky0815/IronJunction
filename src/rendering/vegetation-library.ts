@@ -2,8 +2,8 @@ import { timed } from './build-profile';
 import { withBakeView } from './modular/assembly';
 import { BAKE_ELEVATIONS } from './vegetation-orientation';
 import { withoutGpu } from './gpu/gpu-routing';
-import { Rectangle, Sprite } from 'pixi.js';
-import type { Renderer, Texture } from 'pixi.js';
+import { Rectangle, Sprite } from './scene';
+import type { Renderer, Texture } from './scene';
 import { createVegetationModel, vegetationYaw } from './vegetation-model';
 import type { VegetationKind } from './vegetation-model';
 
@@ -18,7 +18,6 @@ export class VegetationLibrary {
     const sprite = new Sprite(prototype.texture);
     const b = prototype.bounds;
     sprite.anchor.set(-b.x / b.width, -b.y / b.height);
-    sprite.eventMode = 'none';
     return sprite;
   }
   prototype(kind: VegetationKind, pose: number, level = 0) {

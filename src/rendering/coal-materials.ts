@@ -1,4 +1,4 @@
-import { Assets, Texture } from 'pixi.js';
+import { Assets, Texture } from './scene';
 import type { MaterialKind } from './modular/assembly';
 export type MaterialPalette = Partial<Record<MaterialKind, Texture | null>>;
 let pending: Promise<MaterialPalette> | undefined;

@@ -75,7 +75,7 @@ import { bannerSetup } from './asset-lab-banner';
 import { loadCoalMaterials } from '../rendering/coal-materials';
 import { syncLabPreview } from './asset-lab-preview-model';
 import { loadGroundTiles } from '../rendering/ground-tiles';
-import { Application, Container, Graphics } from 'pixi.js';
+import { Application, Container, Graphics } from '../rendering/scene';
 import { drawLab } from './asset-lab-drawing';
 import type { LabView } from './asset-lab-drawing';
 import { coalSetup, groundSetup, loadAssets } from './asset-lab-state';

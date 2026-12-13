@@ -1,5 +1,5 @@
 import { cacheFlat } from './gpu/gpu-routing';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { createBlockPost } from './block-post-drawing';
 import { blockPostPlacement } from './block-post-placement';
 import type { Interlocking } from '../shared/types';
@@ -32,7 +32,6 @@ function blockPostLayer(ctx: WorldContext): Container {
   if (existing) return existing as Container;
   const layer = new Container({
     label: 'block-post-buildings',
-    eventMode: 'none',
   });
   ctx.layers.world.addChildAt(
     layer,

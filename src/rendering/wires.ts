@@ -1,6 +1,6 @@
 import { wireStrands } from './wire-route-strands';
 import { project } from './modular/assembly';
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import type { WireRun } from './wire-route-model';
 export { wireRuns } from './wire-route-model';
 

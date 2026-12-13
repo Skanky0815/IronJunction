@@ -5,7 +5,7 @@ import { addLocoPlates } from './loco-plate-lettering';
 import type { Plaque } from './loco-plate-lettering';
 import { attachT11Animation } from './t11-animation';
 import { t3WheelPlanes } from './t3-wheel-planes';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { T11 } from './t11-spec';

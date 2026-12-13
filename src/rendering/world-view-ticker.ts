@@ -19,15 +19,16 @@ export function attachWorldTicker(
   const frame = createFrameRenderer(ctx, camera, runs, steam);
   const focus = deferredP8Focus(ctx, camera);
   const { app, element } = ctx;
-  app.ticker.remove(app.render, app);
   element.dataset.buildPending = String(!!steps);
   const progress = steps ? layoutProgress(steps) : null;
   const draw = progressiveFrame(element, camera, frame, progress);
-  app.ticker.add(() =>
-    gpuScope(() => {
-      focus();
-      draw();
-    }),
+  app.onFrame(
+    measureFrames(element, () =>
+      gpuScope(() => {
+        focus();
+        draw();
+      }),
+    ),
   );
   return () => progress?.cancel();
 }
@@ -55,5 +56,24 @@ function progressiveFrame(
       element.dataset.buildPending = 'false';
       publishBuildProfile(element, 'complete');
     }
+  };
+}
+
+function measureFrames(element: HTMLElement, draw: () => void) {
+  let peak = 0,
+    slow = 0;
+  const data = element.dataset;
+  data.slowFrames = '0';
+  data.peakFrameMs = '0';
+  return () => {
+    const ready = data.buildPending === 'false' && mapReady();
+    const start = performance.now();
+    draw();
+    if (!ready) return;
+    const duration = performance.now() - start;
+    if (duration >= 50) data.slowFrames = String(++slow);
+    if (duration <= peak) return;
+    peak = duration;
+    data.peakFrameMs = peak.toFixed(1);
   };
 }

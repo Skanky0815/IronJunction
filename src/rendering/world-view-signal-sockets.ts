@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import { placeAssembly, point } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
 import { box } from './platform-primitives';
@@ -18,7 +18,7 @@ export function drawSignalSockets(ctx: WorldContext) {
       shapes: [box(-s, -s, 0, s * 2, s * 2, h, SOCKET.color, 'platformStone')],
     };
   });
-  const g = new Graphics({ label: 'signal-sockets' });
+  const g = new ModelLayer({ label: 'signal-sockets' });
   paintAssemblyParts(
     g,
     placeAssembly({ id: 'signal-sockets', parts }, {}),

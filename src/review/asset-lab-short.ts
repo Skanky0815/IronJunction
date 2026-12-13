@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { placedShort, shortPlates } from '../rendering/short-wagon';

@@ -1,7 +1,7 @@
 import { updateP8Animation } from '../rendering/p8-animation';
 import { p8PreviewMotion } from './asset-lab-p8-preview';
 import { drawP8MotionLabels } from './asset-lab-p8-motion-labels';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createP8 } from '../rendering/p8-drawing';
 import type { P8Variant } from '../rendering/p8-model';
 import { P8 } from '../rendering/p8-spec';

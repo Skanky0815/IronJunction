@@ -1,5 +1,5 @@
 import type { Vec3 } from '../rendering/modular/assembly';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import {
   placedFischwagen,

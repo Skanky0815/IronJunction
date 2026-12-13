@@ -7,7 +7,8 @@ import { clearanceMarker } from '../../simulation/trackwork';
 import type { StretcherSide } from './stretcher-model';
 import type { Network } from '../../shared/types';
 import type { Vec3 } from '../modular/assembly';
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from '../scene';
+import { ModelLayer } from '../model-layer';
 import type { MaterialPalette } from '../coal-materials';
 import { placeAssembly, point, transform } from '../modular/assembly';
 import { paintAssemblyInOrder } from '../modular/drawing';
@@ -30,7 +31,7 @@ export function createTurnoutStudy(
   const root = new Container({ label: `turnout-study:${side}` });
   const rails = new Graphics(),
     rod = new Graphics(),
-    wood = new Graphics();
+    wood = new ModelLayer();
   const pivot = point(17, side * 1.5);
   drawStudyWood(wood, network, pivot, yaw, materials);
   drawStudyStretcher(network, rod, elapsed, driveSide);
@@ -48,7 +49,7 @@ export function createTurnoutStudy(
 }
 
 function drawStudyWood(
-  wood: Graphics,
+  wood: ModelLayer,
   network: Network,
   pivot: Vec3,
   yaw: number,

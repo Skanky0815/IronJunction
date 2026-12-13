@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -22,7 +22,7 @@ export function pwFixedLayer(
     faces = assemblyFaces(parts);
     canonicalFaces.set(key, faces);
   }
-  const layer = new Graphics({ label: 'pw-fixed-' + key });
+  const layer = new ModelLayer({ label: 'pw-fixed-' + key });
   paintAssemblyFaces(layer, faces, palette);
   return layer;
 }

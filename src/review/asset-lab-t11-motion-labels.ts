@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { point, transform } from '../rendering/modular/assembly';
 import { labT11View, t11Setup } from './asset-lab-t11';
 import { t11PreviewMotion } from './asset-lab-t11-preview';

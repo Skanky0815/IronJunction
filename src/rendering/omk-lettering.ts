@@ -2,7 +2,7 @@ import type { Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { wagonDepthY } from './wagon-depth-layout';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { wallSpec } from './lettering/lettering';
 import { point } from './modular/assembly';
 import { OMK } from './omk-geometry';

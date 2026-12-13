@@ -1,7 +1,8 @@
 import { railwayCodes, type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import { Container, type Graphics } from 'pixi.js';
+import { Container } from './scene';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
 import { point } from './modular/assembly';
@@ -15,7 +16,7 @@ type Drawing = {
   detail: boolean;
   game: boolean;
   palette: MaterialPalette;
-  body: Graphics;
+  body: ModelLayer;
   key: string;
 };
 const drawings = new WeakMap<Container, Drawing>();
@@ -47,7 +48,7 @@ export function createSsml(
 function remember(
   root: Container,
   config: Omit<Drawing, 'body' | 'key'>,
-  body: Graphics,
+  body: ModelLayer,
   motion: SsmlMotion,
 ) {
   drawings.set(root, { ...config, body, key: JSON.stringify(motion) });

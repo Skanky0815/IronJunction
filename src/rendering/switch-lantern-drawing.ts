@@ -1,6 +1,7 @@
 import { currentLift, gpuLift } from './gpu/gpu-routing';
 import { facesCamera } from './gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { switchLanternParts, lanternAngle } from './switch-lantern-model';
 import type { LanternSide } from './switch-lantern-symbols';
@@ -29,8 +30,8 @@ export function createSwitchLantern(
   slip = false,
 ) {
   const root = new Container(),
-    body = new Graphics(),
-    symbols = new Graphics(),
+    body = new ModelLayer(),
+    symbols = new ModelLayer(),
     lift = currentLift();
   root.addChild(body, symbols);
   return {
@@ -48,8 +49,8 @@ export function createSwitchLantern(
 }
 
 function paintLantern(
-  body: Graphics,
-  symbols: Graphics,
+  body: ModelLayer,
+  symbols: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {

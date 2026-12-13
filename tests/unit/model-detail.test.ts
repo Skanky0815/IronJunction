@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { Geometry } from 'pixi.js';
+import { Geometry } from '../../src/rendering/scene';
 import { BufferGeometry } from 'three';
 import { modelArrays } from '../../src/rendering/gpu/gpu-faces';
 import {
@@ -56,18 +56,16 @@ it.each(['building', 'vehicle', 'wire'] as const)(
   },
 );
 
-it('schaltet auch nach spätem Einbau in beiden Renderern zurück auf alle Originalindizes', () => {
+it('schaltet auch nach spätem Einbau in beiden Zeichenpfaden zurück auf alle Originalindizes', () => {
   const { index, detail } = modelArrays(sleepers(), []);
   setModelScale(3);
-  const make = (three: boolean) =>
-    registerDetail(
-      new Geometry({ indexBuffer: modelIndex(index, detail, three) }),
+  const source = registerDetail(
+      new Geometry({ indexBuffer: modelIndex(index, detail) }),
       detail,
-      three,
-    );
-  const source = make(true),
-    pixi = make(false),
+    ),
+    direct = new BufferGeometry(),
     geometry = new BufferGeometry();
+  bindDetail(source, direct);
   bindDetail(source, geometry);
   try {
     for (const [scale, count] of [
@@ -81,15 +79,12 @@ it('schaltet auch nach spätem Einbau in beiden Renderern zurück auf alle Origi
       setModelScale(scale);
       const start = count === 42 ? 0 : 42;
       expect(geometry.drawRange).toEqual({ start, count });
-      expect(pixi.indexCount).toBe(count);
-      expect(pixi.indexBuffer.data.slice(0, count)).toEqual(
-        source.indexBuffer.data.slice(start, start + count),
-      );
+      expect(direct.drawRange).toEqual({ start, count });
     }
-    expect(pixi.indexBuffer.data).toEqual(index);
+    expect(source.indexBuffer.data.slice(0, index.length)).toEqual(index);
   } finally {
     geometry.dispose();
     source.destroy();
-    pixi.destroy();
+    direct.dispose();
   }
 });

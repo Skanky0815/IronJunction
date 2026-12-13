@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import { createTrackBedStudy } from '../rendering/tracks/track-bed-study';
 import type { BedKind } from '../rendering/tracks/track-bed-model';
 import type { Definition } from './asset-lab-catalogue';

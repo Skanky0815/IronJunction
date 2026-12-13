@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import type { Point, Vehicle } from '../shared/types';
 import { S9_FRONT, S9_JOINT, S9_TENDER_FRONT } from '../shared/s9-geometry';
 import { g10Direction } from './g10-vehicle-layout';

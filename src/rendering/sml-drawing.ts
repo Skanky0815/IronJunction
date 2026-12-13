@@ -1,7 +1,7 @@
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { registerSmlMotion } from './sml-motion';
 import { smlStaticLayer } from './sml-static';

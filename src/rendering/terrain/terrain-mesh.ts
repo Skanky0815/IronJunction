@@ -5,7 +5,7 @@ import {
   Shader,
   Texture,
   UniformGroup,
-} from 'pixi.js';
+} from '../scene';
 import { TERRAIN_FRAGMENT, TERRAIN_VERTEX } from './terrain-shader';
 import { view } from '../gpu/gpu-model';
 import {
@@ -138,6 +138,5 @@ export function createTerrainMesh(
     shader: terrainShader(weights, textures, { fade }),
     label: 'terrain',
   });
-  mesh.eventMode = 'none';
   return mesh;
 }

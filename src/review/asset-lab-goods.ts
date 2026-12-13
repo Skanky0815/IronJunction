@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import {
   placeAssembly,
   point,
@@ -69,7 +70,7 @@ export function drawGoods(view: LabView, variant: string, angle: number) {
     }),
   );
   for (const layer of variant === 'ramp' ? parts.map((p) => [p]) : [parts]) {
-    const g = new Graphics();
+    const g = new ModelLayer();
     paintAssemblyParts(
       g,
       layer,

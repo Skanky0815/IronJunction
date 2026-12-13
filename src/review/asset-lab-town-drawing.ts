@@ -1,5 +1,5 @@
 import { createTownHouse } from '../rendering/town-house-drawing';
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import type { LabAsset } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 export function drawTownAsset(view: LabView, asset: LabAsset, car: Container) {

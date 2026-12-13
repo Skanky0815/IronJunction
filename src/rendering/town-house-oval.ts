@@ -1,4 +1,4 @@
-import { earcut } from 'pixi.js';
+import earcut from 'earcut';
 import type { Point } from '../shared/types';
 import { plazaOval, plazaTreePit } from './town-house-oval-layout';
 import { point, type MaterialKind } from './modular/assembly';

@@ -1,7 +1,7 @@
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 
 export function gmlLettering(
   root: Container,

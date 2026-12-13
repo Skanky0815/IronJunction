@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { point, transform } from '../rendering/modular/assembly';

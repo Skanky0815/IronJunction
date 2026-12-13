@@ -3,7 +3,8 @@ import {
   expressStudyVisible,
 } from './express-coach-attachments';
 import type { ExpressStudy } from './express-coach-attachments';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { ExpressVariant } from './express-coach-spec';
 import type { ExpressMotion } from './express-coach-motion';
@@ -15,7 +16,7 @@ import { pwPostPalette } from './pwpost-drawing';
 import { expressLettering } from './express-coach-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 type Entry = {
-  drawing: Graphics;
+  drawing: ModelLayer;
   palette: MaterialPalette;
   variant: ExpressVariant;
   angle: number;
@@ -37,7 +38,7 @@ export function createAnimatedExpress(
   articulated = false,
 ) {
   const object = new Container({ label: `vehicle:express:${variant}` });
-  const drawing = new Graphics({ label: 'express-moving-doors' });
+  const drawing = new ModelLayer({ label: 'express-moving-doors' });
   const e: Entry = {
     drawing,
     palette: pwPostPalette(materials),

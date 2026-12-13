@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { placeAssembly, point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
@@ -48,8 +49,8 @@ function crossingPart(c: PathCrossing, index: number): Part {
 
 export function drawPathCrossings(ctx: WorldContext) {
   const parts = pathCrossings(ctx.network).map(crossingPart),
-    layer = new Container({ eventMode: 'none', interactiveChildren: false }),
-    g = new Graphics();
+    layer = new Container(),
+    g = new ModelLayer();
   layer.addChild(g);
   gpuLift(RAIL_LEVEL - 0.075, () =>
     paintAssemblyParts(

@@ -2,7 +2,7 @@ import {
   locomotiveMaterials,
   workshopMaterials,
 } from '../../src/rendering/workshop-materials';
-import type { Texture } from 'pixi.js';
+import type { Texture } from '../../src/rendering/scene';
 import { vehiclePoses } from '../../src/simulation/track';
 import { RAIL_LEVEL } from '../../src/rendering/track-style';
 import { atOutdoorStand } from '../../src/test-levels/levels/e2e-bw-wartung';

@@ -1,6 +1,6 @@
 import { updateFlatWagonMotion } from '../rendering/flat-wagon-motion';
 import { flatWagonPreviewMotion } from './asset-lab-flat-wagon-preview';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createFlatWagon } from '../rendering/flat-wagon-drawing';
 import type {
   FlatWagonLoad,

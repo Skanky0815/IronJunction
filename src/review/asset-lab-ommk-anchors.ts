@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { ommkAnchors } from '../rendering/ommk-anchors';
 import { ommkSpec, type OmmkVariant } from '../rendering/ommk-spec';
 import { projectWagonAnchor } from './asset-lab-wagon-depth';

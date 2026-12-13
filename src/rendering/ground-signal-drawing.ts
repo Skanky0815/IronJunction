@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import {
   groundFacePart,
   groundSignalParts,
@@ -18,7 +19,7 @@ import { HEIGHT_SLANT } from './modular/assembly';
 const PLATE_SCALE = 0.0038;
 
 function paintFace(
-  face: Graphics,
+  face: ModelLayer,
   variant: GroundSignalVariant,
   angle: number,
   yaw: number,
@@ -27,11 +28,11 @@ function paintFace(
     return paintDetails(face, [groundFacePart(variant, angle)], yaw, 0.01);
   face.clear();
   for (const shape of groundSignalFace(variant, angle, yaw))
-    face.poly(shape.points).fill(shape.color);
+    face.ink.poly(shape.points).fill(shape.color);
 }
 
 function paintBody(
-  body: Graphics,
+  body: ModelLayer,
   variant: GroundSignalVariant,
   yaw: number,
   materials: MaterialPalette,
@@ -51,9 +52,9 @@ export function createGroundSignal(
   materials: MaterialPalette = {},
   id = 'Hs',
 ) {
-  const root = new Container({ eventMode: 'none' }),
-    body = new Graphics(),
-    face = new Graphics(),
+  const root = new Container(),
+    body = new ModelLayer(),
+    face = new ModelLayer(),
     legends = createLegends(root, false, 0.15);
   paintBody(body, variant, yaw, materials);
   root.label = ['ground-signal', variant, signalYawLabel(yaw)].join(':');

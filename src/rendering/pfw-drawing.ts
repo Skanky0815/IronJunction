@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { pfwLettering } from './pfw-lettering';
 import { pfwMovingPart } from './pfw-gear';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';

@@ -1,5 +1,6 @@
 import { liftCrossingPart } from './road-crossing-ground';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import { paintAssemblyParts } from './modular/drawing';
 import {
@@ -32,8 +33,8 @@ function buildCrossing(
   ctx: WorldContext,
   site: NonNullable<ReturnType<typeof roadCrossingSite>>,
 ) {
-  const root = new Container({ label: 'road-crossing', eventMode: 'none' });
-  const [fixed, dynamic] = [new Graphics(), new Graphics()];
+  const root = new Container({ label: 'road-crossing' });
+  const [fixed, dynamic] = [new ModelLayer(), new ModelLayer()];
   const raised = (p: PlacedPart) => liftCrossingPart(ctx.network, site, p);
   const parts = placedCrossingParts(
     'complete',
@@ -88,7 +89,7 @@ function crossingStatus(frame: ReturnType<typeof roadCrossingMotion>) {
   return frame.open === 0 ? 'closed' : frame.open === 1 ? 'open' : 'moving';
 }
 
-function paint(g: Graphics, parts: PlacedPart[], ctx: WorldContext) {
+function paint(g: ModelLayer, parts: PlacedPart[], ctx: WorldContext) {
   paintAssemblyParts(
     g,
     parts,

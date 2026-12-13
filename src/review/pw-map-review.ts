@@ -4,7 +4,7 @@ import { createPw3 } from '../rendering/pw3-drawing';
 import { createG10 } from '../rendering/g10-drawing';
 import { gpuLift } from '../rendering/gpu/gpu-routing';
 import { RAIL_LEVEL } from '../rendering/track-style';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { sample } from '../simulation/geometry';
 import { createPw } from '../rendering/pw-drawing';
 import { turnObject } from '../rendering/gpu/gpu-turn';

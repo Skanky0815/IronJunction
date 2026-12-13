@@ -75,7 +75,7 @@ async function brightness(page: Page, spot: Spot) {
 
 for (const [shadows, engine] of [
   ['an', 'three'],
-  ['aus&renderer=pixi', 'pixi'],
+  ['aus&renderer=direct', 'direct'],
 ])
   test(`a wagon in front hides a locomotive lamp at night (${engine})`, async ({
     page,

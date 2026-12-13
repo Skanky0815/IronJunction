@@ -5,7 +5,7 @@ import { updateT3Hatches } from '../rendering/t3-hatch-animation';
 import { t3PreviewMotion, t3PreviewRotation } from './asset-lab-t3-preview';
 import { createT3Wheel } from '../rendering/t3-wheel-drawing';
 import type { MaterialPalette } from '../rendering/coal-materials';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { createT3 } from '../rendering/t3-drawing';
 import { initialFleet } from '../simulation/world-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';

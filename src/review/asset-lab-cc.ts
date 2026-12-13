@@ -1,6 +1,6 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from '../rendering/scene';
 import { paintCcTrack } from './asset-lab-cc-track';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import {
   createCc,
   updateCcBogies,

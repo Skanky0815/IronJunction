@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../../src/rendering/scene';
 import { describe, expect, it } from 'vitest';
 import { placeLabInfrastructure } from '../../src/review/asset-lab-infrastructure';
 import { wireChannelModel } from '../../src/rendering/tracks/wire-channel-model';

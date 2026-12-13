@@ -1,4 +1,4 @@
-import { Application, Container } from 'pixi.js';
+import { Application, Container } from './scene';
 import { placedSawmillParts } from './sawmill-model';
 import { assemblyFaces } from './modular/mesh';
 import { groundSquash } from './modular/assembly';
@@ -46,7 +46,6 @@ async function prepare(
     resolution: 1.5,
     autoDensity: true,
     autoStart: false,
-    preference: 'webgl',
   });
   lifecycle.initialized = true;
   if (lifecycle.disposed) return app.destroy(true, { children: true });

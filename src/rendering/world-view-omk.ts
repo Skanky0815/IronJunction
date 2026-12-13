@@ -2,7 +2,7 @@ import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';

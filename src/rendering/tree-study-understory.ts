@@ -1,5 +1,6 @@
 import { viewDepth } from './modular/assembly';
-import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Graphics, Assets, Container, Sprite, Texture } from './scene';
+import { ModelLayer } from './model-layer';
 import { point, project, transform } from './modular/assembly';
 import { placeAssembly } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
@@ -59,7 +60,7 @@ export function createUnderstoryStudy(yaw: number, kind: UnderstoryKind) {
     return tree;
   }
   const root = new Container(),
-    g = new Graphics();
+    g = new ModelLayer();
   const paths = shoots(kind);
   paintAssemblyParts(g, shrubParts(paths, yaw, kind));
   root.addChild(g);

@@ -2,7 +2,8 @@ import { coachAxleBase } from './compartment-coach-length';
 import { gpuActive } from './gpu/gpu-routing';
 import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer, paintCoachLayer } from './compartment-coach-paint';
 import { placedCoachParts } from './compartment-coach-model';
@@ -30,9 +31,9 @@ type Moving = {
   length: number;
   side: boolean;
   palette: MaterialPalette;
-  far: Graphics;
-  near: Graphics;
-  spokes: Graphics;
+  far: ModelLayer;
+  near: ModelLayer;
+  spokes: ModelLayer;
   labels: Container;
   parts: PlacedPart[];
   lastDoor: string;
@@ -86,9 +87,9 @@ function movingLayers(
     length,
     palette,
     parts,
-    far: new Graphics(),
-    near: new Graphics(),
-    spokes: new Graphics(),
+    far: new ModelLayer(),
+    near: new ModelLayer(),
+    spokes: new ModelLayer(),
     labels: doorLabelLayer(
       [-1, 1].flatMap((s) =>
         COACH_LIVERIES[variant].classes.map((value, i): DoorLabel => [

@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from '../../src/rendering/model-layer';
 import { expect, it } from 'vitest';
 import { paintG10Side } from '../../src/rendering/g10-side-view';
 import { box } from '../../src/rendering/platform-primitives';
@@ -10,7 +10,7 @@ import {
 } from '../../src/rendering/modular/assembly';
 
 function silhouette() {
-  const drawing = new Graphics();
+  const drawing = new ModelLayer();
   paintG10Side(
     drawing,
     [

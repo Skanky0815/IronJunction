@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import type { Network, Point, Switch } from '../../shared/types';
 import { frogContactBand, frogModel, FROG_PROFILE } from './frog-model';
 import type { FrogRail } from './frog-model';

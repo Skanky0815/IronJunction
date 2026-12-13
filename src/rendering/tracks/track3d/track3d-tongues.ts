@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { ModelLayer } from '../../model-layer';
 import type { Network } from '../../../shared/types';
 import type { MaterialPalette } from '../../coal-materials';
 import { placeAssembly, point } from '../../modular/assembly';
@@ -11,7 +11,7 @@ import { polygonPrism } from './track3d-prism';
 import { RAIL_COLORS, RAIL_PROFILE } from './track3d-profile';
 
 export function paintTongues3d(
-  g: Graphics,
+  g: ModelLayer,
   n: Network,
   elapsed: number | null,
   materials: MaterialPalette,

@@ -1,6 +1,6 @@
 import { DisplayPool } from '../../src/rendering/display-pool';
 import { createWorldT3 } from '../../src/rendering/world-view-t3';
-import type { Container } from 'pixi.js';
+import type { Container } from '../../src/rendering/scene';
 import { vehiclePoses } from '../../src/simulation/track';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';

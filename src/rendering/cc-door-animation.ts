@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { CoachMotion } from './compartment-coach-motion';
 import type { CcVariant } from './cc-spec';
@@ -18,8 +19,8 @@ export function ccDoorAnimation(
   angle: number,
   side: boolean,
 ) {
-  const far = new Graphics(),
-    near = new Graphics(),
+  const far = new ModelLayer(),
+    near = new ModelLayer(),
     labels = doorLabels(variant);
   let last = '';
   const update = (motion: CoachMotion) => {
@@ -54,8 +55,8 @@ type DoorState = {
   palette: MaterialPalette;
   angle: number;
   side: boolean;
-  far: Graphics;
-  near: Graphics;
+  far: ModelLayer;
+  near: ModelLayer;
   labels: Container;
 };
 function paintDoorState(

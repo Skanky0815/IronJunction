@@ -1,5 +1,6 @@
-import { BufferImageSource } from 'pixi.js';
-import type { Graphics, TextureSource } from 'pixi.js';
+import { BufferImageSource } from '../scene';
+import type { TextureSource } from '../scene';
+import type { ModelLayer } from '../model-layer';
 import type { MaterialPalette } from '../coal-materials';
 import type { PlacedPart } from '../modular/assembly';
 import { assemblyFaces } from '../modular/mesh';
@@ -141,11 +142,11 @@ export function createPosedModel(model: Model, options: PoseOptions = {}) {
   };
 }
 
-const posed = new WeakMap<Graphics, ReturnType<typeof createPosedModel>>();
-const painted = new WeakSet<Graphics>();
+const posed = new WeakMap<ModelLayer, ReturnType<typeof createPosedModel>>();
+const painted = new WeakSet<ModelLayer>();
 
 export function poseAssembly(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
   options: PoseOptions = {},
@@ -163,7 +164,7 @@ export function poseAssembly(
 }
 
 export function poseRepeated(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
   options: PoseOptions = {},

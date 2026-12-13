@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { updateS9Animation } from '../rendering/s9-animation';
 import { createS9, S9_NUMBER } from '../rendering/s9-drawing';
 import type { S9Variant } from '../rendering/s9-model';

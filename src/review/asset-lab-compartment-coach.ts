@@ -3,7 +3,7 @@ import {
   coachCurveDefaults,
   coachCurveTrack,
 } from './asset-lab-coach-curve';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import {
   createAnimatedCompartmentCoach,
   updateCoachMotion,

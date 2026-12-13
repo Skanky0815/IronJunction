@@ -25,7 +25,7 @@ const points = [
   { x: 1810, y: 540, z: -0.03 },
 ];
 
-function pixiDepth(
+function directDepth(
   view: (typeof views)[number],
   p: { x: number; y: number; z: number },
 ) {
@@ -39,7 +39,7 @@ function pixiDepth(
 }
 
 describe('Three.js projection of the map camera', () => {
-  it('puts every world point on the pixel the Pixi camera gives it', () => {
+  it('puts every world point on the pixel the map camera gives it', () => {
     for (const view of views)
       for (const p of points) {
         const screen = toScreenAt(view, p),
@@ -49,7 +49,7 @@ describe('Three.js projection of the map camera', () => {
       }
   });
 
-  it('writes the depth of the Pixi model shader', () => {
+  it('writes the depth of the direct model shader', () => {
     expect(WORLD_DEPTH_GLSL).toContain(`/ ${DEPTH_RANGE.toFixed(1)}`);
     expect(MODEL_VERTEX).toContain(
       'float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z',
@@ -57,7 +57,7 @@ describe('Three.js projection of the map camera', () => {
     for (const view of views)
       for (const p of points)
         expect(projectPoint(projectionRows(view, size), p).z).toBeCloseTo(
-          pixiDepth(view, p),
+          directDepth(view, p),
           9,
         );
   });

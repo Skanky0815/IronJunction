@@ -1,8 +1,8 @@
 import { updateHrmzMotion } from '../rendering/hrmz-motion';
 import { hrmzPreviewMotion } from './asset-lab-hrmz-preview';
 import { updateHrmzPairTrack } from './asset-lab-hrmz-track';
-import type { Graphics } from 'pixi.js';
-import { Container } from 'pixi.js';
+import type { Graphics } from '../rendering/scene';
+import { Container } from '../rendering/scene';
 import { createHrmz } from '../rendering/hrmz-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';

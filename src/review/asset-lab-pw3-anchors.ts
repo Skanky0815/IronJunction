@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { placedPw3Parts } from '../rendering/pw3-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';

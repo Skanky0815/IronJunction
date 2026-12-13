@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from '../scene';
+import { ModelLayer } from '../model-layer';
 import type { Network, Switch } from '../../shared/types';
 import type { MaterialPalette } from '../coal-materials';
 import { project, transform } from '../modular/assembly';
@@ -22,9 +23,9 @@ export function createWireTransmission(
   const model = mechanicalDriveModel(n, sw, view.side, view.elapsed);
   const kit = wireKit(kind, tongueTravel(sw, view.elapsed));
   const parts = placeDriveParts({ ...model, parts: kit.parts }, view);
-  const hardware = new Graphics(),
+  const hardware = new ModelLayer(),
     wires = new Graphics(),
-    cover = new Graphics();
+    cover = new ModelLayer();
   paintAssemblyInOrder(
     hardware,
     parts.filter((p) => !p.id.endsWith('-cover')),

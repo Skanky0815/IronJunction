@@ -1,7 +1,7 @@
 import { heightOffset } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import type { WorldVehicleScene } from './world-view-wagons';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import { isModeledVehicle } from './vehicle-layout';

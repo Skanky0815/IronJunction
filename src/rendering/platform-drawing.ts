@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { assemblyAnchor, project } from './modular/assembly';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { placedPlatformParts, orderedPlatform } from './platform-model';
@@ -32,7 +33,7 @@ function drawPlatformLayers(
   materials: MaterialPalette,
 ) {
   for (const [index, layer] of platformPaintLayers(parts).entries()) {
-    const g = new Graphics();
+    const g = new ModelLayer();
     if (index === 1 && parts.some((p) => p.id === 'hut'))
       paintAssemblyInOrder(g, layer, materials);
     else paintAssemblyParts(g, layer, true, materials, true, false);

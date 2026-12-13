@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { omkDoors } from './omk-doors';
 import { OMK } from './omk-geometry';
@@ -8,8 +8,8 @@ import { omkLayer } from './omk-paint';
 import { gpuModelOf } from './gpu/gpu-routing';
 
 export function omkGpuDoors(
-  near: Graphics,
-  far: Graphics,
+  near: ModelLayer,
+  far: ModelLayer,
   palette: MaterialPalette,
   angle: number,
   depth: number,
@@ -25,8 +25,8 @@ export function omkGpuDoors(
 }
 
 function doorLayers(
-  near: Graphics,
-  far: Graphics,
+  near: ModelLayer,
+  far: ModelLayer,
   palette: MaterialPalette,
   angle: number,
   depth: number,

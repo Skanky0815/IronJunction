@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { HEIGHT_SLANT, point, transform } from './modular/assembly';
 import { SIGN_BIAS, createLegends } from './lettering/lettering';
@@ -29,7 +30,7 @@ export function createStationBuilding(
     parts.filter(roof),
   ];
   for (const [index, layer] of layers.entries()) {
-    const g = new Graphics();
+    const g = new ModelLayer();
     if (index === 1) paintAssemblyInOrder(g, layer, materials);
     else paintAssemblyParts(g, layer, true, materials, true, false);
     object.addChild(g);

@@ -3,7 +3,8 @@ import { gpuActive } from './gpu/gpu-routing';
 import { paintDetails } from './gpu/gpu-details';
 import { spokePart } from './wheel-spokes';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
-import type { Container, Graphics } from 'pixi.js';
+import type { Container } from './scene';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
@@ -16,9 +17,9 @@ import { paintOmkLayer } from './omk-paint';
 
 type Motion = { door: number; wheelAngle: number; doorSide?: number };
 type Moving = {
-  spokes: Graphics;
-  near: Graphics;
-  far: Graphics;
+  spokes: ModelLayer;
+  near: ModelLayer;
+  far: ModelLayer;
   variant: OmkVariant;
   palette: MaterialPalette;
   angle: number;
@@ -133,9 +134,9 @@ function paintSpokes({ spokes: g, angle, side }: Moving, phase: number) {
             side * 0.75,
             0.5 + Math.sin(a) * 0.412,
           );
-        g.moveTo(from.x, from.y).lineTo(to.x, to.y);
+        g.ink.moveTo(from.x, from.y).lineTo(to.x, to.y);
       }
-  g.stroke({ color: 0x343b34, width: 0.054 });
+  g.ink.stroke({ color: 0x343b34, width: 0.054 });
 }
 
 function spokeProjection(angle: number, side: boolean) {

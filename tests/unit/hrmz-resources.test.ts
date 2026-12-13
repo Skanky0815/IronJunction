@@ -2,11 +2,10 @@ import { expect, it, vi } from 'vitest';
 import {
   Container,
   Geometry,
-  GpuProgram,
   Mesh,
   Shader,
   Texture,
-} from 'pixi.js';
+} from '../../src/rendering/scene';
 import { releaseHrmzResources } from '../../src/rendering/hrmz-resources';
 it('releases owned geometry buffers and shared shader once while retaining material textures', () => {
   const geometry = new Geometry({
@@ -17,15 +16,11 @@ it('releases owned geometry buffers and shared shader once while retaining mater
       },
     },
   });
-  const source =
-    '@vertex fn vs_main() -> @builtin(position) vec4f { return vec4f(0); } @fragment fn fs_main() -> @location(0) vec4f { return vec4f(1); }';
-  const gpuProgram = new GpuProgram({
-    vertex: { source, entryPoint: 'vs_main' },
-    fragment: { source, entryPoint: 'fs_main' },
-  });
-  const shader = new Shader({ gpuProgram, resources: {} }),
+  const shader = new Shader({
+      gl: { vertex: '', fragment: '' },
+      resources: {},
+    }),
     texture = Texture.EMPTY;
-  const releaseProgram = vi.spyOn(gpuProgram, 'destroy');
   const releaseGeometry = vi.spyOn(geometry, 'destroy');
   const releaseShader = vi.spyOn(shader, 'destroy');
   const releaseTexture = vi.spyOn(texture, 'destroy');
@@ -39,9 +34,7 @@ it('releases owned geometry buffers and shared shader once while retaining mater
   releaseHrmzResources(object);
   object.destroy({ children: true });
   expect(releaseGeometry).toHaveBeenCalledExactlyOnceWith(true);
-  expect(releaseShader).toHaveBeenCalledExactlyOnceWith(false);
+  expect(releaseShader).toHaveBeenCalledExactlyOnceWith();
   expect(releaseTexture).not.toHaveBeenCalled();
-  expect(releaseProgram).not.toHaveBeenCalled();
-  gpuProgram.destroy();
   releaseTexture.mockRestore();
 });

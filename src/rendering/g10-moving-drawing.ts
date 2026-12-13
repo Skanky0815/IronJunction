@@ -1,5 +1,6 @@
 import { cacheFlat } from './gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { PlacedPart } from './modular/assembly';
 import { point, transform } from './modular/assembly';
 import { wagonFrameCenter } from './goods-wagon-frame';
@@ -16,7 +17,7 @@ export function g10DoorLayers(
 ) {
   return [-1, 1].map((side) => {
     const door = new Container(),
-      g = new Graphics();
+      g = new ModelLayer();
     const original = parts.find((p) => p.id === `g10:door:${side}`);
     if (original) {
       const p = {

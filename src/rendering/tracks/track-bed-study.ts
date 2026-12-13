@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from '../scene';
 import { composite, line } from '../../simulation/geometry';
 import type { MaterialPalette } from '../coal-materials';
 import type { BedKind } from './track-bed-model';

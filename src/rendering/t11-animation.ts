@@ -1,8 +1,8 @@
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { T11_REST } from './t11-motion';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -23,7 +23,7 @@ type Drawing = {
   fixed: Face[];
   planes: Face[];
   rest: Container;
-  moving: Graphics;
+  moving: ModelLayer;
   last: string;
   settled: boolean;
 };
@@ -37,7 +37,7 @@ export function attachT11Animation(
   side: boolean,
   chassis: boolean,
 ) {
-  const moving = new Graphics(),
+  const moving = new ModelLayer(),
     fixed = assemblyFaces(parts.filter((p) => !isT11MovingPart(p)));
   object.addChild(moving);
   moving.visible = false;

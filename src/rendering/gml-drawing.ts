@@ -1,6 +1,6 @@
 import { type Railway } from '../shared/railways';
 import { gmlMovingPart } from './gml-moving';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { gmlLettering } from './gml-lettering';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
 import { placedGml, type GmlLoad } from './gml-model';

@@ -6,7 +6,7 @@ import {
 } from '../../src/rendering/three/model-engine';
 
 describe('model capture follows the newest map', () => {
-  it('stops for a Pixi map built while the Three map is still shown', () => {
+  it('stops for a direct map built while the Three map is still shown', () => {
     const endThree = beginModelCapture([]);
     stopModelCapture();
     expect(capturesModels()).toBe(false);

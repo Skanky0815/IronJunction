@@ -1,6 +1,6 @@
 import { drawMask, marks, markIds } from './ownership/marks';
-import { BufferImageSource, Texture } from 'pixi.js';
-import type { TextureSource } from 'pixi.js';
+import { BufferImageSource, Texture } from '../scene';
+import type { TextureSource } from '../scene';
 import {
   ATLAS,
   CELL,

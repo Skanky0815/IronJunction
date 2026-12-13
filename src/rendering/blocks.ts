@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from './scene';
 import type { GameState, Signal, TrackGeometry } from '../shared/types';
 import { offsetSample } from '../simulation/geometry';
 import type { BlockState, TrackBlock } from '../simulation/blocks';

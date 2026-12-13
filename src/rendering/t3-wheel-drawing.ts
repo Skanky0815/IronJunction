@@ -1,5 +1,5 @@
 import { attachT3Drive } from './t3-drive-animation';
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { point, placeAssembly, transform } from './modular/assembly';
 import { t3Wheel } from './t3-wheel';

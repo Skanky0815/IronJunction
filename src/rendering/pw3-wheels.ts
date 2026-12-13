@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { coachRotatedSpokes } from './compartment-coach-motion';
@@ -20,7 +20,7 @@ export const PW3_AXLES = [
 ];
 
 export type Pw3Wheels = {
-  graphics: Graphics;
+  graphics: ModelLayer;
   parts: PlacedPart[];
   palette: MaterialPalette;
   angle: number;

@@ -169,6 +169,11 @@ test('switches model detail at nearly identical camera bounds', async ({
 test('redraws the shadow map only while something in view changes', async ({
   page,
 }) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (/THREE\.|WebGLProgram|WebGL: INVALID/.test(message.text()))
+      warnings.push(message.text());
+  });
   await open(page, 'uhrzeit=12&schatten=an');
   const still = await settled(page);
   expect(still.shadows).toBe(true);
@@ -182,6 +187,7 @@ test('redraws the shadow map only while something in view changes', async ({
   const again = await settled(page);
   expect(again.drawCalls).toBeLessThan(220);
   expect(again.passes).toBeLessThanOrEqual(30);
+  expect(warnings).toEqual([]);
 });
 
 test('keeps the same night lighting with shadows disabled', async ({
@@ -200,7 +206,7 @@ test('only darkens the map by day', async ({ page }) => {
 
 for (const [mode, engine] of [
   ['an', 'three'],
-  ['aus&renderer=pixi', 'pixi'],
+  ['aus&renderer=direct', 'direct'],
 ])
   test(`moves running gear by pose matrices with ${engine}`, async ({
     page,

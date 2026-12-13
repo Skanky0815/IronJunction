@@ -1,6 +1,6 @@
 import { projectWagonAnchor } from './asset-lab-wagon-depth';
 import { g10CouplingTriggers } from '../rendering/g10-coupling-triggers';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import {
   G10_ATTACHMENT_LABELS,
   g10AttachmentAnchors,

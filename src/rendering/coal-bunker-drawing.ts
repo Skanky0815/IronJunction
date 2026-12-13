@@ -1,6 +1,6 @@
 import { gpuActive } from './gpu/gpu-routing';
 import { streamPart } from './stream-parts';
-import type { Graphics } from 'pixi.js';
+import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { CoalFrame } from './coal-bunker-state';
 import { coalBunkerParts } from './coal-bunker-model';
@@ -9,8 +9,8 @@ import type { PlacedPart } from './modular/assembly';
 import { assemblyAnchor, point, project, transform } from './modular/assembly';
 
 export function paintCoalInstallation(
-  base: Graphics,
-  head: Graphics,
+  base: ModelLayer,
+  head: ModelLayer,
   frame: CoalFrame,
   fill: number,
   angle: number,
@@ -36,7 +36,7 @@ export function paintCoalInstallation(
   return parts;
 }
 function paintCoalStream(
-  head: Graphics,
+  head: ModelLayer,
   frame: CoalFrame,
   parts: PlacedPart[],
   angle: number,
@@ -46,7 +46,7 @@ function paintCoalStream(
     const target = transform(frame.target, point(), angle);
     const p = project(outlet),
       q = project({ ...outlet, z: target.z });
-    head
+    head.ink
       .moveTo(p.x, p.y)
       .lineTo(q.x, q.y)
       .stroke({ color: 0x30362e, width: 0.14 });
@@ -54,7 +54,7 @@ function paintCoalStream(
 }
 
 function paintCoalParts(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
   detailed: boolean,

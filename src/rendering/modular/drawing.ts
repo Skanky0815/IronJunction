@@ -1,3 +1,4 @@
+import type { ModelLayer } from '../model-layer';
 import { textureRepeatScale, textureTint } from './texture-style';
 import { gpuTarget } from '../gpu/gpu-routing';
 import { poseRepeated } from '../gpu/gpu-pose';
@@ -5,7 +6,7 @@ import { paintedLight, paintFaceRim } from './painted-finish';
 import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
 import type { Face } from './mesh';
-import type { Graphics } from 'pixi.js';
+import type { Graphics } from '../scene';
 import { project } from './assembly';
 import type { PlacedPart } from './assembly';
 import { assemblyFaces, litColor, orderedFaces, ORDERED_BIAS } from './mesh';
@@ -13,7 +14,7 @@ import { assemblyFaces, litColor, orderedFaces, ORDERED_BIAS } from './mesh';
 export { textureRepeatScale, textureTint };
 
 export function paintAssemblyParts(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   detailed = true,
   materials: MaterialPalette = {},
@@ -106,7 +107,7 @@ function paintMaterialFinish(
 
 const ORDERED = { ordered: true, bias: ORDERED_BIAS };
 export function paintAssemblyInOrder(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   materials: MaterialPalette,
 ) {
@@ -117,7 +118,7 @@ export function paintAssemblyInOrder(
   for (const part of parts) {
     for (const shape of part.shapes) {
       for (const face of assemblyFaces([{ ...part, shapes: [shape] }]))
-        paintFace(g, face, materials, true, false);
+        paintFace(g.ink, face, materials, true, false);
     }
   }
 }
@@ -139,7 +140,7 @@ function paintFace(
 }
 
 export function paintAssemblyFaces(
-  g: Graphics,
+  g: ModelLayer,
   faces: Face[],
   materials: MaterialPalette,
   painted = true,
@@ -148,7 +149,7 @@ export function paintAssemblyFaces(
   g.clear();
   const model = gpuTarget(g, materials);
   if (model) return model.setFaces(faces, materials);
-  for (const face of faces) paintFace(g, face, materials, painted, rims);
+  for (const face of faces) paintFace(g.ink, face, materials, painted, rims);
 }
 
 function paintCoachFinish(

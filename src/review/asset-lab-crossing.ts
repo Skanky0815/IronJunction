@@ -7,7 +7,8 @@ import {
 } from './asset-lab-crossing-motion';
 import { addCrossingWarningText } from '../rendering/crossing-warning-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import { paintAssemblyParts } from '../rendering/modular/drawing';
 import { placedCrossingParts } from '../rendering/crossing-study-model';
 import type { Definition } from './asset-lab-catalogue';
@@ -106,7 +107,7 @@ function crossingLayer(
   view: LabView,
   parts: ReturnType<typeof placedCrossingParts>,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   gpuScope(() => {
     paintAssemblyParts(
       g,

@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../scene';
 import { hideModelledCards } from '../gpu/gpu-vegetation';
 import { HEIGHT_SLANT, viewElevation } from '../modular/assembly';
 import type { TreeLod } from '../tree-map-model';

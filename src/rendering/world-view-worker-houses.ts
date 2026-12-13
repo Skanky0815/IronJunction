@@ -18,7 +18,7 @@ import {
   SETTLEMENT_LAMPS,
 } from './settlement-layout';
 import { telegraphLines, telegraphParts } from './telegraph-line';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { SIGN_BIAS, createLettering, wallSpec } from './lettering/lettering';
 import { villageSigns } from './village-signs';
 import { GOODS_SHED_SITE, GOODS_SHED_STOCK_ID } from './village-goods-shed';
@@ -49,7 +49,6 @@ export function addHouse(
   model.place(site.x, site.y, site.angle);
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
-  model.root.eventMode = 'none';
   addSigns(model.root, site, villageSigns(site.variant));
   ctx.layers.scenery.addChild(model.root);
 }
@@ -188,7 +187,6 @@ export function* drawTelegraphLines(ctx: WorldContext) {
       ),
     );
     model.root.label = 'scenery:telegraph-line:gpu';
-    model.root.eventMode = 'none';
     ctx.layers.scenery.addChild(model.root);
     yield;
   }

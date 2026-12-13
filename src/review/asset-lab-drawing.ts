@@ -40,7 +40,8 @@ import {
   labVehicle,
 } from './asset-lab-catalogue';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { Graphics, Application, Container, Text } from '../rendering/scene';
+import { ModelLayer } from '../rendering/model-layer';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { coalSetup, LABELS, localTarget } from './asset-lab-state';
 import { craneTimeline } from '../rendering/water-crane-state';
@@ -242,9 +243,9 @@ function drawAsset(view: LabView, a: LabAsset, state: LabState) {
 function drawCrane(view: LabView, a: LabAsset, state: LabState) {
   const frame = labCraneFrame(a, state),
     parts = craneParts(frame);
-  const base = new Graphics(),
-    head = new Graphics(),
-    water = new Graphics();
+  const base = new ModelLayer(),
+    head = new ModelLayer(),
+    water = new ModelLayer();
   base.position.set(a.x, a.y);
   head.position.copyFrom(base.position);
   water.position.copyFrom(base.position);

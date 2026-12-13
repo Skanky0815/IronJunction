@@ -1,5 +1,5 @@
 import { P8_TENDER_GAP } from '../shared/p8-geometry';
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import { p8DisplayOffset } from './p8-model';
 import { point, project, transform } from './modular/assembly';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';

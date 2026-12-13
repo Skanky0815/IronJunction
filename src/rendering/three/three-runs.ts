@@ -1,27 +1,20 @@
 import { ModelMesh } from './model-engine';
-
-type Instructions = {
-  instructions: unknown[];
-  instructionSize: number;
-};
-type Nested = { instructionSet?: Instructions };
-
+import type { Container } from '../scene';
 export type Runs = { order: ModelMesh[]; ends: Set<ModelMesh> };
 
-export function scanRuns(set: Instructions, runs: Runs) {
+export function scanRuns(commands: readonly Container[], runs: Runs) {
   let last: ModelMesh | null = null;
-  for (let i = 0; i < set.instructionSize; i++) {
-    const instruction = set.instructions[i];
-    if (instruction instanceof ModelMesh) {
-      if (!instruction.isRenderable) continue;
-      runs.order.push(instruction);
-      last = instruction;
-      continue;
+  runs.order.length = 0;
+  runs.ends.clear();
+  for (const node of commands) {
+    if (!node.isRenderable) continue;
+    if (node instanceof ModelMesh) {
+      runs.order.push(node);
+      last = node;
+    } else if (last) {
+      runs.ends.add(last);
+      last = null;
     }
-    if (last) runs.ends.add(last);
-    last = null;
-    const nested = (instruction as Nested).instructionSet;
-    if (nested) scanRuns(nested, runs);
   }
   if (last) runs.ends.add(last);
   return runs;

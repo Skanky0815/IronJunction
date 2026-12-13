@@ -1,5 +1,5 @@
 import { prototypeVehicle } from './asset-lab-g10';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import { placedG10Parts } from '../rendering/g10-model';
 import { omkLayer, omkPalette } from '../rendering/omk-paint';
 import { comparisonTrack } from './asset-lab-g10-drawing';

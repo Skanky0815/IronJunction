@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Geometry } from 'pixi.js';
+import { Geometry } from '../../src/rendering/scene';
 import {
   keepVertexData,
   pendingReleases,
   releaseAfterUpload,
-  releaseUploaded,
+  trackUploads,
 } from '../../src/rendering/gpu/gpu-release';
-
-const RENDERER = 7;
 
 function quad() {
   return new Geometry({
@@ -22,21 +20,15 @@ function quad() {
 }
 
 function upload(geometry: Geometry) {
-  for (const buffer of geometry.buffers)
-    buffer._gpuData[RENDERER] = {
-      updateID: buffer._updateID,
-    } as never;
+  geometry.buffers.forEach(trackUploads(geometry));
 }
 
 describe('gpu buffer release', () => {
   it('keeps CPU data until every buffer is uploaded', () => {
     const geometry = releaseAfterUpload(quad());
-    releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
     upload(geometry);
-    releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toBeNull();
-    expect(geometry.getBuffer('aPosition').autoGarbageCollect).toBe(false);
     expect(geometry.indexBuffer.data).toHaveLength(0);
     expect(geometry.indexCount).toBe(6);
     expect(geometry.indexBuffer.data.BYTES_PER_ELEMENT).toBe(4);
@@ -45,12 +37,12 @@ describe('gpu buffer release', () => {
 
   it('waits for the index upload before releasing vertices', () => {
     const geometry = releaseAfterUpload(quad());
-    upload(geometry);
-    delete geometry.indexBuffer._gpuData[RENDERER];
-    releaseUploaded(RENDERER);
+    const received = trackUploads(geometry);
+    geometry.buffers
+      .filter((b) => b !== geometry.indexBuffer)
+      .forEach(received);
     expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
-    upload(geometry);
-    releaseUploaded(RENDERER);
+    received(geometry.indexBuffer);
     expect(geometry.indexCount).toBe(6);
   });
 
@@ -60,7 +52,6 @@ describe('gpu buffer release', () => {
     geometry.indexCount = 3;
     releaseAfterUpload(geometry);
     upload(geometry);
-    releaseUploaded(RENDERER);
     expect(geometry.indexCount).toBe(3);
     expect(geometry.indexBuffer.data).toHaveLength(0);
     expect(geometry.indexBuffer.data.BYTES_PER_ELEMENT).toBe(2);
@@ -70,7 +61,6 @@ describe('gpu buffer release', () => {
     const geometry = releaseAfterUpload(quad());
     keepVertexData(geometry);
     upload(geometry);
-    releaseUploaded(RENDERER);
     expect(geometry.getBuffer('aPosition').data).toHaveLength(12);
     expect(geometry.indexBuffer.data).toHaveLength(6);
   });

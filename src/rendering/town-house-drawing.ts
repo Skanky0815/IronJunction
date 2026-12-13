@@ -1,5 +1,6 @@
 import { addTownLettering } from './town-house-lettering';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts } from './modular/drawing';
 import { placedTownHouseParts } from './town-house-model';
@@ -12,7 +13,7 @@ export function createTownHouse(
   title?: string,
 ) {
   const object = new Container({ label: 'scenery:town-house:' + key }),
-    g = new Graphics();
+    g = new ModelLayer();
   const parts = placedTownHouseParts(key, angle);
   const split = labMesh(parts);
   paintAssemblyParts(

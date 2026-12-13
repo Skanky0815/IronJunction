@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Shader, type GlProgram, type TextureSource } from 'pixi.js';
+import { Shader, type TextureSource } from '../../src/rendering/scene';
 import { createGpuModel } from '../../src/rendering/gpu/gpu-model';
 import { modelArrays } from '../../src/rendering/gpu/gpu-faces';
 import {
@@ -78,24 +78,16 @@ describe('Gelenktabelle', () => {
 
 describe('bewegtes Modell', () => {
   it('löst alle Shader vor Austausch und Freigabe der Gelenktabelle', () => {
-    const factory = vi.spyOn(Shader, 'from').mockImplementation(
-      ({ resources }) =>
-        new Shader({
-          glProgram: {} as GlProgram,
-          resources: resources ?? {},
-        }),
-    );
+    const factory = vi.spyOn(Shader, 'from');
     try {
       const model = createGpuModel();
       const posed = createPosedModel(model);
       const parts = placedT3MovingParts(0, 0);
-      const listeners: number[] = [];
+      const released: boolean[] = [];
       const track = () => {
         const shader = factory.mock.results.at(-1)!.value as Shader;
         const source = shader.resources.uPose as TextureSource;
-        source.once('destroy', () =>
-          listeners.push(source.listenerCount('change')),
-        );
+        source.once('destroy', () => released.push(shader.destroyed));
       };
       posed.pose(parts);
       track();
@@ -104,7 +96,7 @@ describe('bewegtes Modell', () => {
       posed.destroy();
       posed.destroy();
       model.root.destroy({ children: true });
-      expect(listeners).toEqual([0, 0]);
+      expect(released).toEqual([true, true]);
     } finally {
       factory.mockRestore();
     }
@@ -139,7 +131,7 @@ describe('bewegtes Modell', () => {
 });
 
 describe('Gelenkshader', () => {
-  it('teilt die Matrixabfrage zwischen Pixi, Three und der Schattenkarte', () => {
+  it('teilt die Matrixabfrage zwischen Direktpfad, Three und der Schattenkarte', () => {
     expect(modelVertex(false, true)).toContain(POSE_GLSL);
     expect(THREE_MODEL_VERTEX).toContain(POSE_GLSL);
     expect(POSE_DEPTH_HEAD).toContain(POSE_GLSL);

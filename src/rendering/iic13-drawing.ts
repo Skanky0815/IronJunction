@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container } from './scene';
 import { iic13Lettering } from './iic13-lettering';
 import { iic13MovingPart } from './iic13-gear';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';

@@ -43,7 +43,6 @@ function drawStreetGround(
       ),
     ),
   );
-  model.root.eventMode = 'none';
   ctx.layers.scenery.addChild(model.root);
 }
 function streetGroundShapes() {

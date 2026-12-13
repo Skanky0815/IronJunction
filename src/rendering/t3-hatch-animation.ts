@@ -1,5 +1,5 @@
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { ModelLayer } from './model-layer';
+import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import type { T3HatchMotion } from './t3-hatches';
 import { placedT3Hatches } from './t3-hatches';
@@ -11,8 +11,8 @@ type Drawing = {
   angle: number;
   side: boolean;
   materials: MaterialPalette;
-  far: Graphics;
-  near: Graphics;
+  far: ModelLayer;
+  near: ModelLayer;
   last: string;
 };
 const moving = new WeakMap<Container, Drawing>();
@@ -22,8 +22,8 @@ export function attachT3Hatches(
   angle: number,
   side: boolean,
 ) {
-  const far = new Graphics(),
-    near = new Graphics();
+  const far = new ModelLayer(),
+    near = new ModelLayer();
   object.addChildAt(far, 0);
   object.addChild(near);
   moving.set(object, {

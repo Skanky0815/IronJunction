@@ -1,6 +1,6 @@
 import { addExpressLeadingVehicles } from './express-coach-train-leading';
 import { PW3 } from '../rendering/pw3-spec';
-import { Container } from 'pixi.js';
+import { Container } from '../rendering/scene';
 import type { WorldContext } from '../rendering/world-view-types';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { createExpressCoach } from '../rendering/express-coach-drawing';

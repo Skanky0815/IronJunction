@@ -1,5 +1,6 @@
 import type { Part } from './modular/assembly';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { createLegends } from './lettering/lettering';
 import { mastPlate } from './signal-plates';
 import { paintAssemblyParts } from './modular/drawing';
@@ -18,8 +19,8 @@ export function createSemaphore(
   id = '',
 ) {
   const root = new Container(),
-    body = new Graphics(),
-    moving = new Graphics();
+    body = new ModelLayer(),
+    moving = new ModelLayer();
   const draw = semaphorePainter(yaw, materials);
   const plate = mastPlate(id, false, yaw);
   draw(body, [...semaphoreStructure(arms), ...plate.parts]);
@@ -33,7 +34,7 @@ export function createSemaphore(
   return { root, paint };
 }
 function semaphorePainter(yaw: number, materials: MaterialPalette) {
-  return (g: Graphics, parts: Part[]) =>
+  return (g: ModelLayer, parts: Part[]) =>
     paintAssemblyParts(g, turnSignalParts(parts, yaw), true, materials, true);
 }
 export function createSemaphorePreview(

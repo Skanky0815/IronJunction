@@ -1,4 +1,4 @@
-import { Container, Text } from 'pixi.js';
+import { Container, Text } from '../rendering/scene';
 import { createGroundBase, groundPiece } from '../rendering/ground-fringe';
 import { GROUND_PIECES } from '../rendering/ground-plan';
 import type { GroundKind } from '../rendering/ground-plan';

@@ -3,14 +3,14 @@ import { gpuActive } from './gpu/gpu-routing';
 import { cacheFlat } from './gpu/gpu-routing';
 import { facesViewer } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
 import { paintAssemblyFaces } from './modular/drawing';
 import { paintG10Side } from './g10-side-view';
 
 export function paintOmkLayer(
-  g: Graphics,
+  g: ModelLayer,
   parts: PlacedPart[],
   palette: MaterialPalette,
   side: boolean,
@@ -32,7 +32,7 @@ export function omkLayer(
   palette: MaterialPalette,
   side: boolean,
 ) {
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintOmkLayer(g, parts, palette, side);
   if (parts.length) cacheFlat(g);
   return g;

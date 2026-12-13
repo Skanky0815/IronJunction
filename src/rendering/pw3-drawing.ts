@@ -1,7 +1,8 @@
 import { createLegends, wallSpec } from './lettering/lettering';
 import { pw3DoorLayers } from './pw3-moving-drawing';
 import { registerPw3Motion, updatePw3Motion } from './pw3-animation';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { pw3SpokesPart } from './pw3-wheels';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
@@ -18,7 +19,7 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
     near = Math.cos(angle) >= 0 ? 1 : 0;
   const doors = pw3DoorLayers(parts, palette, side, angle);
   const { loaded, empty } = bodyLayers(parts, palette, side);
-  const wheels = { graphics: new Graphics(), parts, palette, angle, side };
+  const wheels = { graphics: new ModelLayer(), parts, palette, angle, side };
   car.addChild(wheels.graphics, doors[1 - near], empty, loaded, doors[near]);
   registerPw3Motion(car, {
     angle,

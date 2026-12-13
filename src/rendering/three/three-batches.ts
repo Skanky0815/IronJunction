@@ -85,10 +85,18 @@ export function writeInstance(
     target[at * 16 + i] = value;
     batch.dirty = true;
   }
-  const spot = batch.place?.array,
-    next = [place[0], place[1], row];
-  if (!spot || next.every((value, i) => spot[at * 3 + i] === value)) return;
-  spot.set(next, at * 3);
+  if (!batch.place) return;
+  const spot = batch.place.array,
+    offset = at * 3;
+  if (
+    spot[offset] === place[0] &&
+    spot[offset + 1] === place[1] &&
+    spot[offset + 2] === row
+  )
+    return;
+  spot[offset] = place[0];
+  spot[offset + 1] = place[1];
+  spot[offset + 2] = row;
   batch.placed = true;
 }
 

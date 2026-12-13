@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import { pw4Anchors } from '../rendering/pw4-anchors';
 import { projectWagonAnchor } from './asset-lab-wagon-depth';
 import { definition } from './asset-lab-catalogue';

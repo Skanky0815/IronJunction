@@ -1,4 +1,4 @@
-import type { Geometry } from 'pixi.js';
+import type { Geometry } from '../scene';
 
 const tracked: { ref: WeakRef<Geometry>; kind: string; gpuBytes: number }[] =
   [];

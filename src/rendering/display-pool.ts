@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics } from './scene';
 
 type Entry<T> = { key: string; item: T; retained?: boolean };
 

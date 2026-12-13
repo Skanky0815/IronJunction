@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { TreeStudySpecies } from './tree-study-model';
 import type { TreeLod } from './tree-map-model';
 import { vegetationYaw } from './vegetation-model';

@@ -1,6 +1,7 @@
+import { Graphics } from '../rendering/scene';
 import type { PlacedPart } from '../rendering/modular/assembly';
 import type { CoalFrame } from '../rendering/coal-bunker-state';
-import { Graphics } from 'pixi.js';
+import { ModelLayer } from '../rendering/model-layer';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { isRailVehicle, labVehicle } from './asset-lab-catalogue';
@@ -57,8 +58,8 @@ export function coalPreviewStatus(a: LabAsset, state: LabState) {
 }
 export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
   const { frame, fill } = labCoalFrame(a, state);
-  const base = new Graphics(),
-    head = new Graphics(),
+  const base = new ModelLayer(),
+    head = new ModelLayer(),
     marks = new Graphics();
   const ground = coalGround(a.angle);
   const parts = paintCoalInstallation(

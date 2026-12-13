@@ -1,8 +1,7 @@
 import { visibleNear } from './camera-transform';
 import type { DistantDrawing } from './distant-signal-scene';
 import type { SemaphoreDrawing } from './semaphore-scene';
-import { Graphics } from 'pixi.js';
-import type { Container } from 'pixi.js';
+import { Container } from './scene';
 import type { GameState, Signal } from '../shared/types';
 import { signalAspect } from '../simulation/signalling';
 import { groundSignalPlacement } from './signal-placement';
@@ -22,7 +21,7 @@ type Ground = {
   painted: number;
 };
 export type SignalGraphic = {
-  graphic: Graphics;
+  graphic: Container;
   lift?: number;
   angles: number[];
   ground?: Ground;
@@ -108,7 +107,7 @@ function groundEntry(
       signal.id,
     );
     cached = {
-      graphic: new Graphics(),
+      graphic: new Container(),
       angles: [],
       ground: { drawable, motion: groundSignalMotion(clear), painted: NaN },
     };

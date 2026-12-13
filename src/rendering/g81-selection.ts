@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from './scene';
 import { g81DisplayOffset } from './g81-model';
 import { point, project, transform } from './modular/assembly';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';

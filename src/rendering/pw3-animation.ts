@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import { point, transform } from './modular/assembly';
 import type { Pw3Wheels } from './pw3-wheels';
 import { paintPw3Wheels } from './pw3-wheels';

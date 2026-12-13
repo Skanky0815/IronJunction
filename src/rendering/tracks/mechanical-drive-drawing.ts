@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from '../scene';
+import { ModelLayer } from '../model-layer';
 import type { Network, Switch } from '../../shared/types';
 import type { MaterialPalette } from '../coal-materials';
 import { point, transform, placeAssembly } from '../modular/assembly';
@@ -24,14 +25,14 @@ export function createMechanicalDrive(
   const root = new Container({
     label: `mechanical-drive:${view.open ? 'open' : 'covered'}`,
   });
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintMechanicalDrive(g, n, sw, view, materials);
   root.addChild(g);
   return root;
 }
 
 export function paintMechanicalDrive(
-  g: Graphics,
+  g: ModelLayer,
   n: Network,
   sw: Switch,
   view: DriveView,
@@ -43,8 +44,8 @@ export function paintMechanicalDrive(
 
 export function driveGraphics(drive: Container) {
   const known = drive.children[0];
-  if (known instanceof Graphics) return known;
-  return drive.addChild(new Graphics());
+  if (known instanceof ModelLayer) return known;
+  return drive.addChild(new ModelLayer());
 }
 
 export function placeDriveParts(

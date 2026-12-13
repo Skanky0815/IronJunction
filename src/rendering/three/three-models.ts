@@ -1,6 +1,5 @@
 import { Matrix4, Mesh, Sphere } from 'three';
 import type { BufferGeometry, Object3D, ShaderMaterial } from 'three';
-import type { Container, WebGLRenderer } from 'pixi.js';
 import { poseTableOf } from '../gpu/gpu-pose';
 import type { PoseTable } from '../gpu/gpu-pose';
 import type { ModelMesh } from './model-engine';
@@ -98,10 +97,10 @@ export function syncLive(live: Live, matrix: Matrix4) {
   return live;
 }
 
-function createParts(pixi: WebGLRenderer, shared: SharedUniforms) {
+function createParts(shared: SharedUniforms) {
   const shadowBounds = new Sphere();
   return {
-    materials: createMaterials(pixi, shared),
+    materials: createMaterials(shared),
     geometries: createGeometries(),
     shadowBounds,
     instancer: createInstancer(shadowBounds),
@@ -173,24 +172,19 @@ function disposeParts({ instancer, materials, geometries, lives }: Parts) {
   lives.clear();
 }
 
-export function createModels(
-  pixi: WebGLRenderer,
-  shared: SharedUniforms,
-  root: Container,
-) {
-  const parts = createParts(pixi, shared),
+export function createModels(shared: SharedUniforms) {
+  const parts = createParts(shared),
     adopt = createAdopter(parts),
     { instancer, shadowBounds } = parts;
   return {
     instancer,
     shadowBounds,
-    refresh: parts.materials.refresh,
     texture: parts.materials.texture,
     sync(source: ModelMesh, stamp: number) {
       const live = liveOf(source) ?? adopt(source);
       live.stamp = stamp;
       live.mesh.frustumCulled = live.entry.uploaded;
-      placeModel(scratch, groundTransform(source, root), live.place);
+      placeModel(scratch, groundTransform(source), live.place);
       return syncLive(live, scratch);
     },
     counts: () => modelCounts(parts),

@@ -26,6 +26,5 @@ export function* drawSettlementTownHouses(ctx: WorldContext) {
       placeAssembly({ id: 'town-paths', parts: townSidewalkParts() }, {}),
     ),
   );
-  paths.root.eventMode = 'none';
   ctx.layers.scenery.addChild(paths.root);
 }

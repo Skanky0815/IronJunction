@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import { paintAssemblyParts } from './modular/drawing';
 import { placedTreeMap } from './tree-map-model';
 import type { TreeStudySpecies } from './tree-study-model';
@@ -11,7 +12,7 @@ export function createTreeMap(
   scale = 1,
 ) {
   const root = new Container({ label: `tree-map:${species}` }),
-    g = new Graphics();
+    g = new ModelLayer();
   paintAssemblyParts(g, placedTreeMap(yaw, species, scale), true, {
     ...treeStudyMaterials(),
     foliage: treeFoliageTexture(species),

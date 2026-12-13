@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import type { TrackGeometry } from '../shared/types';
 import type { WorldContext } from '../rendering/world-view-types';
 import { sample } from '../simulation/geometry';

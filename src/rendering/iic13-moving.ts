@@ -4,7 +4,7 @@ import { placedIic13 } from './iic13-model';
 import { iic13MovingPart } from './iic13-gear';
 import { IIC13_DOOR_TRAVEL } from './iic13-spec';
 import type { MaterialPalette } from './coal-materials';
-import type { Container } from 'pixi.js';
+import type { Container } from './scene';
 import type { CargoDoors } from '../simulation/cargo-doors';
 export function iic13Moving(object: Container, palette: MaterialPalette) {
   const layers = placedIic13()

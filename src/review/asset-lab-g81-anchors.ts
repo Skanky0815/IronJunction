@@ -1,5 +1,5 @@
 import { definition } from './asset-lab-catalogue';
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text } from '../rendering/scene';
 import type { G81Variant } from '../rendering/g81-model';
 import { g81Anchors, g81DisplayOffset } from '../rendering/g81-model';
 import { point, transform, project } from '../rendering/modular/assembly';

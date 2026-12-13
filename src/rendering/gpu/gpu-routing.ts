@@ -1,10 +1,11 @@
-import type { Container, Graphics } from 'pixi.js';
+import type { Container } from '../scene';
+import type { ModelLayer } from '../model-layer';
 import type { MaterialPalette } from '../coal-materials';
 import { createGpuModel } from './gpu-model';
 
 let scope = 0;
 let lift = 0;
-const models = new WeakMap<Graphics, ReturnType<typeof createGpuModel>>();
+const models = new WeakMap<ModelLayer, ReturnType<typeof createGpuModel>>();
 
 export function gpuScope<T>(run: () => T): T {
   scope++;
@@ -40,7 +41,7 @@ export function withoutGpu<T>(run: () => T): T {
   }
 }
 
-export function gpuTarget(g: Graphics, materials: MaterialPalette) {
+export function gpuTarget(g: ModelLayer, materials: MaterialPalette) {
   const known = models.get(g);
   if (known || !scope) return known ?? null;
   const model = createGpuModel(materials, lift);
@@ -49,7 +50,7 @@ export function gpuTarget(g: Graphics, materials: MaterialPalette) {
   return model;
 }
 
-export const gpuModelOf = (g: Graphics) => models.get(g);
+export const gpuModelOf = (g: ModelLayer) => models.get(g);
 
 export function cacheFlat(target: Container) {
   if (!scope) target.cacheAsTexture({ resolution: 64, antialias: true });

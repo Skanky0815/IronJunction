@@ -1,4 +1,4 @@
-import type { Matrix } from 'pixi.js';
+import type { Matrix } from './scene';
 import type { GameState, Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { liveProject } from './gpu/gpu-model';

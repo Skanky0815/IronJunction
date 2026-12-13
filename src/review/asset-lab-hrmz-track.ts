@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Graphics } from '../rendering/scene';
 import { point, transform } from '../rendering/modular/assembly';
 import { HRMZ } from '../rendering/hrmz-spec';
 const tracks = new WeakMap<Graphics, string>();

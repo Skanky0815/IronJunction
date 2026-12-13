@@ -7,7 +7,8 @@ import {
 } from './cc-motion';
 import type { CoachMotion } from './compartment-coach-motion';
 import type { PlacedPart } from './modular/assembly';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { paintCoachLayer } from './compartment-coach-paint';
 import { coachPalette } from './compartment-coach-drawing';
@@ -24,13 +25,13 @@ type Drawing = {
   angle: number;
   side: boolean;
   palette: MaterialPalette;
-  front: Graphics;
-  rear: Graphics;
+  front: ModelLayer;
+  rear: ModelLayer;
   last: string;
   parts: PlacedPart[];
   phase: number;
-  frontSpokes: Graphics;
-  rearSpokes: Graphics;
+  frontSpokes: ModelLayer;
+  rearSpokes: ModelLayer;
   doors: ReturnType<typeof ccDoorAnimation>;
 };
 const drawings = new WeakMap<Container, Drawing>();
@@ -106,7 +107,7 @@ function addBody(
   angle: number,
   doors: ReturnType<typeof ccDoorAnimation>,
 ) {
-  const body = new Graphics();
+  const body = new ModelLayer();
   paintCoachLayer(
     body,
     parts.filter((p) => !p.id.startsWith('cc:bogie:') && !ccDoorPart(p)),
@@ -152,10 +153,10 @@ function makeDrawing(
   side: boolean,
   palette: MaterialPalette,
 ): Drawing {
-  const front = new Graphics(),
-    rear = new Graphics();
-  const frontSpokes = new Graphics(),
-    rearSpokes = new Graphics();
+  const front = new ModelLayer(),
+    rear = new ModelLayer();
+  const frontSpokes = new ModelLayer(),
+    rearSpokes = new ModelLayer();
   front.addChild(frontSpokes);
   rear.addChild(rearSpokes);
   return {

@@ -1,7 +1,8 @@
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
 import type { FrameDraw } from './world-view-overlays';
@@ -93,7 +94,7 @@ function groundPose(
 
 function rigObject(id: string) {
   const object = new Container({ label: id });
-  object.addChild(new Graphics());
+  object.addChild(new ModelLayer());
   return object;
 }
 
@@ -103,7 +104,7 @@ function paintRig(
   angle: number,
   ground: number,
 ) {
-  const g = object.children[0] as Graphics;
+  const g = object.children[0] as ModelLayer;
   const parts = rigParts(spot.rig, ground);
   if (gpuActive()) {
     turnObject(object, angle);

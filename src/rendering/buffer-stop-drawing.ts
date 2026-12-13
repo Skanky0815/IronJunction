@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from './scene';
+import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { bufferStopParts } from './buffer-stop-model';
 import { paintAssemblyParts } from './modular/drawing';
@@ -9,7 +10,7 @@ export function createBufferStop(
   withBoard = true,
 ) {
   const root = new Container({ label: 'buffer-stop:country-railway' });
-  const g = new Graphics();
+  const g = new ModelLayer();
   paintAssemblyParts(
     g,
     bufferStopParts(yaw, withBoard),

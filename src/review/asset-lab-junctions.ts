@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container } from '../rendering/scene';
 import { createSlipStudy } from '../rendering/tracks/slip/slip-drawing';
 import { junctionModel } from '../rendering/tracks/slip/junction-model';
 import { slipEquipment } from '../rendering/tracks/slip/slip-equipment';
