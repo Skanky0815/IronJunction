@@ -36,7 +36,7 @@ export function attachWorkshop(
       remaining > 0
         ? workshopParts(door!, workshopMotion(elapsed, remaining))
         : [door!];
-    if (!poseAssembly(g, frame, palette))
+    if (remaining <= 0 || !poseAssembly(g, frame, palette))
       paintAssemblyFaces(g, assemblyFaces(frame), palette);
     return true;
   }
