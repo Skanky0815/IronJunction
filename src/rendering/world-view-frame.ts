@@ -1,3 +1,4 @@
+import { firstFrameSection } from './build-profile';
 import { locomotiveMaterials } from './workshop-materials';
 import { createWorkshopStage } from './world-view-stage';
 import { createSandStation } from './world-view-sand';
@@ -15,6 +16,7 @@ import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { RAIL_LEVEL } from './track-style';
 import { viewAngle, viewElevation } from './modular/assembly';
 import { liftTrackwork } from './tracks/map-turnout-motion';
+import { setModelScale } from './gpu/model-detail';
 import { setGpuCamera, setGpuView } from './gpu/gpu-model';
 import { setHazeView } from './gpu/gpu-daylight';
 import { createWorldWagons } from './world-view-wagons';
@@ -116,7 +118,7 @@ export function createFrameRenderer(
   const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
     render = createRenderGate(ctx, camera),
     steam = createSteam(ctx, camera, scene.effects, surface);
-  return () => {
+  return (changed = false) => {
     const props = ctx.props.current,
       seconds = ctx.app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
@@ -127,7 +129,7 @@ export function createFrameRenderer(
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
     ctx.element.dataset.openCargoDoors = g10.doorsLabel();
     const smoke = steam(s, interpolator.time, props.steam !== false);
-    render(animated || painted || wagons || smoke);
+    render(changed || animated || painted || wagons || smoke);
   };
 }
 
@@ -144,7 +146,7 @@ function createFramePainter(
     const key = {
       ...props,
       visual: s,
-      overlays: overlayKey(props) + view,
+      overlays: overlayKey(props) + view + '/' + runs.length,
       scale,
     };
     if (last?.overlays !== key.overlays) publishOverlayFlags(ctx, props);
@@ -185,11 +187,7 @@ function drawDynamicLayer(
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   drawSwitchIndicators(frame);
-  const poses = vehiclePoses(frame.s);
-  drawWorldPassengers(frame, scene.passengers, poses);
-  const vehicles = gpuLift(RAIL_LEVEL, () =>
-    drawVehicles(frame, { pool: scene.vehicles, g10 }, poses),
-  );
+  const { poses, vehicles } = paintVehicles(scene, frame, g10);
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   if (showLocoLamps(lightPools(ctx).set, frame.s, poses))
@@ -202,6 +200,20 @@ function drawDynamicLayer(
   drawNumberPlates(frame, poses, scene);
   drawJourneyTarget({ ...frame, g: scene.targets });
   finishDynamicLayer(scene, element, frame.s, vehicles);
+}
+
+function paintVehicles(
+  scene: DynamicScene,
+  frame: FrameDraw,
+  g10: WorldVehicleScene,
+) {
+  const poses = vehiclePoses(frame.s);
+  drawWorldPassengers(frame, scene.passengers, poses);
+  const layer = { pool: scene.vehicles, g10 };
+  const vehicles = gpuLift(RAIL_LEVEL, () =>
+    firstFrameSection('vehicles', () => drawVehicles(frame, layer, poses)),
+  );
+  return { poses, vehicles };
 }
 
 function drawRailEquipment(scene: DynamicScene, frame: FrameDraw) {
@@ -222,10 +234,12 @@ function paintFrameSignals(
   const viewport = { clientWidth, clientHeight };
   const options = { view: camera.view, viewport, reducedMotion };
   const { signalLayer, signalDrawing } = ctx.layers;
-  const changed = drawSignals(s, signalLayer, null, signalDrawing, dt, {
-    ...options,
-    materials: ctx.artwork.coal,
-  });
+  const changed = firstFrameSection('signals', () =>
+    drawSignals(s, signalLayer, null, signalDrawing, dt, {
+      ...options,
+      materials: ctx.artwork.coal,
+    }),
+  );
   publishGroundSignals(ctx.element, ctx.layers.signalDrawing);
   publishMainSignals(ctx.element, ctx.layers.signalDrawing);
   publishDistantSignals(ctx.element, ctx.layers.signalDrawing);
@@ -260,6 +274,7 @@ function publishVehicleCounts(
 function applyLiveView(ctx: WorldContext, camera: Camera) {
   const { rotation, elevation } = camera.view;
   const turned = setGpuView(rotation, elevation);
+  setModelScale(camera.view.scale);
   setGpuCamera(camera.view, rotation);
   setHazeView(camera.view, ctx.element.clientHeight);
   const lifted = liftTrackwork(ctx, rotation, elevation);

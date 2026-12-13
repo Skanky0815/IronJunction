@@ -3,13 +3,14 @@ import type { Object3D, Vector3 } from 'three';
 import { RenderContainer } from 'pixi.js';
 import type { Container, WebGLRenderer } from 'pixi.js';
 import { view as gpuView } from '../gpu/gpu-model';
+import { modelDetailLevel } from '../gpu/model-detail';
 import { pendingReleases } from '../gpu/gpu-release';
 import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
 import { attachModelSink } from './model-engine';
 import type { ModelMesh } from './model-engine';
 import { createShadowCache, shadowFitKey } from './shadow-cache';
-import { fitCameraShadow, shadowMapSize } from './shadow-fit';
+import { createShadowFitter, shadowMapSize } from './shadow-fit';
 import type { ShadowFit } from './shadow-fit';
 import { inShadowBox, shadowBox } from './three-cull';
 import { createLighting } from './three-lights';
@@ -83,7 +84,7 @@ function createStage({ app, element, layers }: Host) {
     layers,
     pixi,
     three,
-    mapSize,
+    fitView: createShadowFitter(element, mapSize),
     shared,
     sun,
     pass: createPass(app, three),
@@ -190,7 +191,7 @@ function castLamps(stage: Stage, fit: ShadowFit) {
 }
 
 function prepare(stage: Stage) {
-  const { frame, models, element } = stage,
+  const { frame, models } = stage,
     { runs } = frame;
   frame.ready = true;
   frame.id++;
@@ -199,14 +200,14 @@ function prepare(stage: Stage) {
   scanRuns(stage.app.stage.renderGroup.instructionSet, runs);
   models.refresh();
   const light = loadUniforms(stage),
-    fit = fitCameraShadow(stage.camera!.view, element, light, stage.mapSize),
+    fit = stage.fitView(stage.camera!.view, light, modelDetailLevel() !== 2),
     key = shadowFitKey(fit);
   aim(stage, fit);
   stage.trees.aim(fit, key, gpuView.uniforms.uView as Float32Array);
   frame.texel = fit.texel;
   frame.shade = shadowStrength(light);
   plan(stage, frame.shade > SHADOW_LIMIT ? shadowBox(fit) : null);
-  castShadows(stage, key);
+  castShadows(stage, key + '/' + modelDetailLevel());
   castLamps(stage, fit);
 }
 

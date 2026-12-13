@@ -1,3 +1,4 @@
+import { publishBuildProfile } from './build-profile';
 import { worldRenderError } from './world-render-error';
 import { MapLoading } from './MapLoading';
 import { platesOf } from './equipment-nameplates';
@@ -23,8 +24,10 @@ const afterFirstFrame = (run: () => void) =>
 function reveal(
   setLoading: (loading: boolean) => void,
   props: RefObject<WorldViewProps>,
+  disposed: () => boolean,
 ) {
   afterFirstFrame(() => {
+    if (disposed()) return;
     setLoading(false);
     props.current.onLoaded?.();
   });
@@ -45,37 +48,47 @@ type WorldMount = {
 };
 
 function useMountedWorld(m: WorldMount, key: string) {
-  const shown = useRef<() => void>(() => {});
   const [epoch, setEpoch] = useState(0);
-  useEffect(() => () => shown.current(), []);
+
   useEffect(() => {
     let disposed = false;
+    let releaseWorld: (() => void) | undefined;
+    m.setLoading(true);
+    m.setRenderError('');
     mountWorld(m.host.current!, m.current, m.plates, () => disposed)
       .then((release) => {
         if (disposed) return release();
-        shown.current();
-        shown.current = release;
+        releaseWorld = release;
         remountOnRestore(m.host.current, () => setEpoch((n) => n + 1));
-        reveal(m.setLoading, m.current);
+        reveal(m.setLoading, m.current, () => disposed);
       })
       .catch((error: unknown) => {
         if (!disposed) m.setRenderError(worldRenderError(error));
       });
     return () => {
       disposed = true;
+      releaseWorld?.();
     };
   }, [key, epoch]);
 }
 
+function useMapLoading(host: RefObject<HTMLDivElement | null>) {
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!loading && host.current) publishBuildProfile(host.current, 'ready');
+  }, [host, loading]);
+  return [loading, setLoading] as const;
+}
+
 function useWorldScene(props: WorldViewProps) {
   const [renderError, setRenderError] = useState('');
-  const [loading, setLoading] = useState(true);
   const plateLayer = useRef<HTMLDivElement>(null);
   const trackPlateLayer = useRef<HTMLDivElement>(null);
   const equipmentLayer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
     current = useRef(props);
   current.current = props;
+  const [loading, setLoading] = useMapLoading(host);
   const plates = {
     buildings: plateLayer,
     tracks: trackPlateLayer,

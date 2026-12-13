@@ -1,5 +1,5 @@
 import { pitTerrain } from '../slag-pit-site';
-import { timed } from '../build-profile';
+import { timed, recordDuration } from '../build-profile';
 import { TOWN_MEADOW_AREAS } from '../town-house-green-layout';
 import { addRoadCrossingRamps } from './road-crossing-ramps';
 import type { Container } from 'pixi.js';
@@ -18,8 +18,9 @@ import { landscapeRoadPaths } from '../landscape-layout';
 import type { VegetationSite } from '../vegetation-layout';
 import { createTerrainMesh } from './terrain-mesh';
 import { terrainTextures } from './terrain-materials';
-import { rasterizeTerrain } from './terrain-weights';
-import type { TerrainBounds, TerrainLayout } from './terrain-weights';
+import { prepareRasters } from './prepare-rasters';
+import type { TerrainRasters } from './terrain-raster';
+import type { TerrainLayout } from './terrain-weights';
 
 export const MAP_TERRAIN_BOUNDS = {
   left: -3020,
@@ -99,46 +100,44 @@ function settlementDetail() {
   };
 }
 
-export function addMapTerrain(
-  layer: Container,
+export async function prepareTerrain(
   sites: VegetationSite[],
   network: Network,
   scenery: boolean,
 ) {
   const layout = timed('t:layout', () =>
-      mapTerrainLayout(sites, network, scenery),
-    ),
-    textures = terrainTextures(),
-    heightAt = pitTerrain(network, (p: Point) => plateauHeight(network, p));
-  const base = timed('t:baseRaster', () => rasterizeTerrain(layout));
-  layer.addChild(timed('t:baseMesh', () => createTerrainMesh(base, textures)));
+    mapTerrainLayout(sites, network, scenery),
+  );
   const details = timed('t:detailBounds', () => [
     ...yardDetails(mapYards(network)),
     ...pathDetails(accessPaths(network)),
     ...(scenery ? [settlementDetail()] : []),
   ]);
-  addDetails(layer, layout, details, textures, heightAt);
+  const rasters = await prepareRasters({ layout, details });
+  return (layer: Container) => mountTerrain(layer, network, layout, rasters);
+}
+
+function mountTerrain(
+  layer: Container,
+  network: Network,
+  layout: TerrainLayout,
+  rasters: TerrainRasters,
+) {
+  const textures = terrainTextures(),
+    heightAt = pitTerrain(network, (p: Point) => plateauHeight(network, p));
+  recordDuration('t:baseRaster', rasters.baseMs);
+  recordDuration('t:detailRaster', rasters.detailMs);
+  layer.addChild(
+    timed('t:baseMesh', () => createTerrainMesh(rasters.base, textures)),
+  );
+  for (const tile of rasters.tiles)
+    layer.addChild(
+      timed('t:detailMesh', () =>
+        createReliefMesh(tile, textures, heightAt, DETAIL_FADE),
+      ),
+    );
   timed('t:ramps', () =>
     addRoadCrossingRamps(layer, network, layout, textures),
   );
   layer.addChild(timed('t:river', () => createRiver(textures)));
-}
-
-function addDetails(
-  layer: Container,
-  layout: TerrainLayout,
-  details: TerrainBounds[],
-  textures: ReturnType<typeof terrainTextures>,
-  heightAt: (p: Point) => number,
-) {
-  for (const bounds of details) {
-    const raster = timed('t:detailRaster', () =>
-      rasterizeTerrain({ ...layout, bounds, metersPerPixel: 0.5, blur: 2 }),
-    );
-    layer.addChild(
-      timed('t:detailMesh', () =>
-        createReliefMesh(raster, textures, heightAt, DETAIL_FADE),
-      ),
-    );
-  }
 }

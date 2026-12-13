@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { addLightPools } from './world-view-light-pools';
 import { drawTownStreet } from './world-view-town-street';
@@ -11,7 +12,7 @@ import {
   drawGoodsShed,
   drawWorldWorkerHouses,
 } from './world-view-worker-houses';
-import { drawWorldWireRoutes } from './world-view-wires';
+import { drawWorldWireRoutes, prepareWires } from './world-view-wires';
 import { drawWorldQuarry } from './world-view-quarry';
 import { drawWorldSawmill } from './world-view-sawmill';
 import { createGpuStation } from './gpu/gpu-station';
@@ -22,67 +23,118 @@ import { addStationPlatform } from './platform-drawing';
 import { Container, Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
-import { drawMapTrackwork } from './tracks/map-trackwork';
-import { wireRuns } from './wires';
-import { plantWoodland } from './world-view-trees';
-import { addMapTerrain } from './terrain/map-terrain';
+import { drawMapTrackwork, prepareTrackwork } from './tracks/map-trackwork';
+import { planWoodland, plantWoodland } from './world-view-trees';
+import { prepareTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
 import { drawSignalSockets } from './world-view-signal-sockets';
-import { gpuLift } from './gpu/gpu-routing';
+import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { BED_TOP } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
 import { hasQuarry, hasStation } from './world-view-facilities';
 
-export function drawStaticLayout(ctx: WorldContext) {
-  if (requestedTestLevel()) return drawLevelLayout(ctx);
-  const { layers, network } = ctx;
-  const runs = timed('wireRuns', () => wireRuns(network));
-  drawWorldWireRoutes(ctx, runs);
+export async function drawStaticLayout(
+  ctx: WorldContext,
+  disposed: () => boolean,
+) {
+  if (requestedTestLevel())
+    return { runs: gpuScope(() => drawLevelLayout(ctx)), steps: null };
+  const scenery = sceneryEnabled();
+  const sites = timed('vegetationPlan', () =>
+    scenery ? planWoodland(ctx) : [],
+  );
+  const terrain = prepareTerrain(sites, ctx.network, scenery);
+  const runs: ReturnType<typeof drawWorldWireRoutes> = [];
+  const wire = deferWires(ctx, runs);
+  const tracks = prepareTrackwork(ctx);
+  await tracks.started;
+  if (disposed()) return null;
+  gpuScope(() => drawOperations(ctx));
+  const [ground, mount] = await Promise.all([terrain, tracks.finish()]);
+  if (disposed()) return null;
+  timed('terrain', () => gpuScope(() => ground(ctx.layers.ground)));
+  timed('trackMount', mount);
+  return { runs, steps: background(ctx, wire, scenery ? sites : null) };
+}
+
+function deferWires(
+  ctx: WorldContext,
+  runs: ReturnType<typeof drawWorldWireRoutes>,
+) {
+  let install: (() => void) | undefined;
+  void prepareWires(ctx).then(
+    (job) => {
+      install = () => {
+        runs.push(...drawWorldWireRoutes(ctx, job));
+      };
+    },
+    (error) => {
+      install = () => {
+        throw error;
+      };
+    },
+  );
+  return () => {
+    if (!install) return false;
+    install();
+    return true;
+  };
+}
+
+function drawOperations(ctx: WorldContext) {
+  const { network, layers } = ctx;
   timed('platform', () => drawPlatform(ctx));
-  timed('depot', () => drawDepotBuildings(ctx));
-  timed('facilities', () => drawFacilities(ctx));
+  timed('depot', () => withDetail('building', () => drawDepotBuildings(ctx)));
+  timed('facilities', () => withDetail('building', () => drawFacilities(ctx)));
   timed('trackAreas', () => {
     drawLoadingZones(ctx);
     drawTrackAreas(ctx);
   });
-  timed('trackwork', () => drawMapTrackwork(ctx));
-  drawGround(ctx);
+
   timed('crossings', () => {
     drawPathCrossings(ctx);
     drawPlatformCrossings(ctx);
     drawTrackEnds(network, layers.rails);
   });
-  timed('signalBoxes', () => drawInterlockingBuildings(ctx));
+  timed('signalBoxes', () =>
+    withDetail('building', () => drawInterlockingBuildings(ctx)),
+  );
   timed('signalSockets', () => drawSignalSockets(ctx));
-  return runs;
 }
 
-function drawGround(ctx: WorldContext) {
-  const scenery = sceneryEnabled();
-  const woodland = timed('woodland', () => (scenery ? plantWoodland(ctx) : []));
-  timed('terrain', () =>
-    addMapTerrain(ctx.layers.ground, woodland, ctx.network, scenery),
-  );
-  timed('goodsShed', () => drawGoodsShed(ctx));
-  if (scenery) timed('workerHouses', () => drawWorldWorkerHouses(ctx));
-  if (scenery) timed('telegraph', () => drawTelegraphLines(ctx));
+function* background(
+  ctx: WorldContext,
+  wire: () => boolean,
+  sites: ReturnType<typeof planWoodland> | null,
+) {
+  while (!wire()) yield false;
+  yield true;
+  if (!sites) return;
+  yield* timedSteps('workerHouses', drawWorldWorkerHouses(ctx));
+  yield* timedSteps('telegraph', drawTelegraphLines(ctx));
+  yield* timedSteps('woodland', plantWoodland(ctx, sites));
+}
+
+function* timedSteps(name: string, steps: Generator<void>) {
+  while (!timed(name, () => steps.next()).done) yield true;
+  yield true;
 }
 
 function drawLevelLayout(ctx: WorldContext) {
-  if (ctx.network.edges.standby) drawDepotBuildings(ctx);
+  if (ctx.network.edges.standby)
+    withDetail('building', () => drawDepotBuildings(ctx));
   drawTownStreet(ctx);
-  const runs = wireRuns(ctx.network);
-  drawWorldWireRoutes(ctx, runs);
-  drawFacilities(ctx);
+  const runs = drawWorldWireRoutes(ctx);
+  withDetail('building', () => drawFacilities(ctx));
   drawLoadingZones(ctx);
   if (hasStation(ctx.network)) drawPlatform(ctx);
   drawMapTrackwork(ctx);
   if (hasStation(ctx.network)) drawPlatformCrossings(ctx);
   drawTrackEnds(ctx.network, ctx.layers.rails);
-  drawInterlockingBuildings(ctx);
+  withDetail('building', () => drawInterlockingBuildings(ctx));
   drawSignalSockets(ctx);
   return runs;
 }
@@ -90,7 +142,8 @@ function drawLevelLayout(ctx: WorldContext) {
 function drawFacilities(ctx: WorldContext) {
   if (ctx.network.edges.saw) drawWorldSawmill(ctx);
   if (hasQuarry(ctx.network)) drawWorldQuarry(ctx);
-  if (atGoodsShed(ctx.network)) drawGoodsShed(ctx);
+  if (!requestedTestLevel() || atGoodsShed(ctx.network))
+    timed('goodsShed', () => drawGoodsShed(ctx));
 }
 
 function atGoodsShed(network: WorldContext['network']) {
@@ -166,7 +219,7 @@ function drawPlatform(ctx: WorldContext) {
     'electric',
   );
   ctx.element.dataset.platformObjects = String(placements.length);
-  drawReceptionBuilding(ctx);
+  withDetail('building', () => drawReceptionBuilding(ctx));
 }
 
 function drawPlatformCrossings(ctx: WorldContext) {

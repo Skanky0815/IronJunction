@@ -21,12 +21,16 @@ float fbm(vec2 p) {
   }
   return s;
 }
-vec3 layer(sampler2D tex, vec3 tint, vec2 w, float seed, float turn) {
+vec3 weightedLayer(sampler2D tex, vec3 tint, vec2 w, float seed, float turn, float enabled) {
   vec2 r = mix(w * 0.71, mat2(0.8, 0.6, -0.6, 0.8) * w * 0.43, turn) + seed * 7.13;
-  float m = smoothstep(0.3, 0.7, noise(w / 23.0 + seed * 3.1));
   vec3 a = texture(tex, w / uLook.x).rgb;
   vec3 b = texture(tex, r / uLook.x).rgb;
+  if (enabled < 0.5) return vec3(0.0);
+  float m = smoothstep(0.3, 0.7, noise(w / 23.0 + seed * 3.1));
   return mix(a, b, m * 0.65) * tint;
+}
+vec3 layer(sampler2D tex, vec3 tint, vec2 w, float seed, float turn) {
+  return weightedLayer(tex, tint, w, seed, turn, 1.0);
 }
 vec3 finish(vec3 color, vec2 w) {
   float macro = fbm(w / 70.0 + 5.0);

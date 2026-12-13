@@ -23,24 +23,31 @@ import { modelTreesWanted, plantModelTrees } from './world-view-model-trees';
 import { createForestLoader } from './trees/forest-loader';
 import { woodlandFloorSites } from './terrain/map-terrain';
 
-export function plantWoodland(ctx: WorldContext) {
-  const started = performance.now(),
-    bounds = cameraBounds(ctx.network);
+export function planWoodland(ctx: WorldContext) {
+  const bounds = cameraBounds(ctx.network);
   const area = vegetationArea(bounds);
-  const sites = planVegetation(
+  return planVegetation(
     ctx.props.current.state.seed,
     area,
     vegetationExclusions(ctx.network),
   );
+}
+
+export function* plantWoodland(ctx: WorldContext, sites: VegetationSite[]) {
+  const started = performance.now();
   const modelled = capturesModels() && modelTreesWanted(ctx);
   const trees = [...expandForests(sites, modelled), ...settlementTrees()];
+  yield;
+  yield* bakeCards(ctx, trees);
   const shown = capturesModels() ? handShadowTrees(ctx, trees, sites) : trees;
+  yield;
   if (modelled)
     createForestLoader(
       ctx,
       shown.filter((t) => t.modelled),
     );
   ctx.layers.woodland.addChild(vegetationLayer(cardGroups(ctx, shown)));
+  yield;
   registerVegetationSites(ctx.layers.woodland, trees);
   registerClearingSites(
     ctx.layers.woodland,
@@ -50,7 +57,6 @@ export function plantWoodland(ctx: WorldContext) {
     })),
   );
   publishWoodland(ctx, sites, started);
-  return sites;
 }
 function handShadowTrees(
   ctx: WorldContext,
@@ -133,4 +139,17 @@ function publishWoodland(
   data.woodlandFloorMaterial = terrainTextures().forest
     ? 'textured'
     : 'fallback';
+}
+
+function* bakeCards(ctx: WorldContext, trees: VegetationSite[]) {
+  const seen = new Set<string>();
+  for (const { kind, pose } of trees) {
+    const key = kind + ':' + pose;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    for (let level = 0; level < BAKE_ELEVATIONS.length; level++) {
+      ctx.vegetation.prototype(kind, pose, level);
+      yield;
+    }
+  }
 }

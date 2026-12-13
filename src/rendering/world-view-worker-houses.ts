@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { addStreetLamps } from './world-view-lamps';
 import { townModelsEnabled } from './town-house-profile';
 import { URBAN_LAMPS } from './town-house-urban-blocks';
@@ -44,7 +45,7 @@ export function addHouse(
   const model = createGpuModel(materials, site.z ?? 0);
   const parts = placedWorkerHouseParts(site.variant).filter(keep);
   parts.push(paths);
-  model.setFaces(assemblyFaces(parts));
+  model.setFaces(withDetail('building', () => assemblyFaces(parts)));
   model.place(site.x, site.y, site.angle);
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;
@@ -77,22 +78,28 @@ function addSigns(
   lettering.mount(root, site.angle);
 }
 
-export function drawWorldWorkerHouses(ctx: WorldContext) {
+export function* drawWorldWorkerHouses(ctx: WorldContext) {
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  for (const site of WORKER_HOUSE_SITES)
+  for (const site of WORKER_HOUSE_SITES) {
     addHouse(ctx, materials, site, streetPaths(site));
+    yield;
+  }
   for (const site of SETTLEMENT_HOUSES.filter(
     (site) => !townSettlementHouse(site),
-  ))
+  )) {
     addHouse(ctx, materials, site, frontPaths(site));
-  drawSettlementTownHouses(ctx);
-  for (const site of SETTLEMENT_FURNITURE)
+    yield;
+  }
+  yield* drawSettlementTownHouses(ctx);
+  for (const site of SETTLEMENT_FURNITURE) {
     addHouse(
       ctx,
       materials,
       site,
       site.front ? frontPaths(site.front) : NO_PATHS,
     );
+    yield;
+  }
   addLamps(ctx, materials);
   ctx.element.dataset.workerHouseBuildings = String(
     WORKER_HOUSE_SITES.length + SETTLEMENT_HOUSES.length,
@@ -170,7 +177,7 @@ export function focusWorkerHouses(camera: Camera) {
     camera.focus({ x: 568, y: 210 }, 8);
 }
 
-export function drawTelegraphLines(ctx: WorldContext) {
+export function* drawTelegraphLines(ctx: WorldContext) {
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform },
     lines = telegraphLines(ctx.network);
   for (const line of lines) {
@@ -183,6 +190,7 @@ export function drawTelegraphLines(ctx: WorldContext) {
     model.root.label = 'scenery:telegraph-line:gpu';
     model.root.eventMode = 'none';
     ctx.layers.scenery.addChild(model.root);
+    yield;
   }
   ctx.element.dataset.telegraphPoles = String(
     lines.reduce((sum, line) => sum + line.length, 0),

@@ -15,15 +15,21 @@ function rect(
   color: number,
   wood = false,
 ): Surface {
-  return surface(
-    [point(x0, y0, z), point(x1, y0, z), point(x1, y1, z), point(x0, y1, z)],
-    color,
-    wood ? 'platformWeatheredWood' : undefined,
-  );
+  return {
+    detail: wood ? 0 : 1,
+    ...surface(
+      [point(x0, y0, z), point(x1, y0, z), point(x1, y1, z), point(x0, y1, z)],
+      color,
+      wood ? 'platformWeatheredWood' : undefined,
+    ),
+  };
 }
 
 function wall(a: Vec3, b: Vec3, low: number, color: number): Surface {
-  return surface([a, b, point(b.x, b.y, low), point(a.x, a.y, low)], color);
+  return {
+    detail: 2,
+    ...surface([a, b, point(b.x, b.y, low), point(a.x, a.y, low)], color),
+  };
 }
 
 export function sleeperShapes(

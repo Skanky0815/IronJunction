@@ -1,3 +1,4 @@
+import { detailKey } from '../gpu/model-detail';
 import type { Geometry } from 'pixi.js';
 
 type Bytes = {
@@ -57,5 +58,5 @@ export function geometryKey(source: Geometry) {
   }
   const index = source.indexBuffer.data;
   hashBytes(index, hash);
-  return `${sizes.join(',')},${index.byteLength}/${hash[0] >>> 0}/${hash[1] >>> 0}`;
+  return `${detailKey(source)}/${sizes.join(',')},${index.byteLength}/${hash[0] >>> 0}/${hash[1] >>> 0}`;
 }

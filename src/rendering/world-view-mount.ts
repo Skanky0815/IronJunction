@@ -1,19 +1,13 @@
+import { attachWorldTicker } from './world-view-ticker';
 import type { MapControls } from './world-view-types';
 import type { CameraPose } from '../shared/camera-pose';
 import { applyCameraPose, cameraPose, stationPose } from './world-view-pose';
-import {
-  publishBuildProfile,
-  startBuildProfile,
-  timed,
-  timedAsync,
-} from './build-profile';
+import { startBuildProfile, timed, timedAsync } from './build-profile';
 import { roadCrossingSite } from './road-crossing-site';
-import { deferredP8Focus } from './p8-preview-focus';
 import { focusWorkerHouses } from './world-view-worker-houses';
 import { stationPlatform } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
 import { loadThreeModels, startThreeModels } from './three/three-start';
-import type { SteamSurface } from './steam/steam-surface';
 import { sample } from '../simulation/geometry';
 import { disposeMapTrackwork } from './tracks/map-trackwork';
 import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
@@ -22,7 +16,6 @@ import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
 import type { Network } from '../shared/types';
 import { createCamera, watchResize } from './world-view-camera';
-import { createFrameRenderer } from './world-view-frame';
 import { attachPointerInput } from './world-view-pointer';
 import {
   DEFAULT_CAMERA_ROTATION,
@@ -58,6 +51,19 @@ export async function mountWorld(
   }
 }
 
+async function loadArtwork(element: HTMLDivElement) {
+  startBuildProfile();
+  delete element.dataset.buildProfile;
+  delete element.dataset.renderedFrames;
+  delete element.dataset.threeStats;
+  element.dataset.buildPending = 'true';
+  const [artwork] = await Promise.all([
+    timedAsync('artwork', () => loadWorldArtwork(element)),
+    timedAsync('threeImport', loadThreeModels),
+  ]);
+  return artwork;
+}
+
 async function mountInitializedWorld(
   element: HTMLDivElement,
   props: PropsRef,
@@ -65,25 +71,27 @@ async function mountInitializedWorld(
   isDisposed: () => boolean,
   app: Awaited<ReturnType<typeof createApplication>>,
 ): Promise<() => void> {
-  startBuildProfile();
-  await timedAsync('threeImport', loadThreeModels);
-  const artwork = await timedAsync('artwork', () => loadWorldArtwork(element));
-  if (isDisposed()) {
-    app.destroy({ removeView: true });
+  const artwork = isDisposed() ? null : await loadArtwork(element);
+  if (!artwork || isDisposed()) {
+    app.destroy(true);
     return () => {};
   }
+  app.stop();
   element.appendChild(app.canvas);
-  return startWorld({
-    element,
-    app,
-    layers: createSceneLayers(app),
-    network: props.current.state.network,
-    artwork,
-    props,
-    plates,
-    random: seededRandom(props.current.state.seed),
-    vegetation: new VegetationLibrary(app.renderer),
-  });
+  return startWorld(
+    {
+      element,
+      app,
+      layers: createSceneLayers(app),
+      network: props.current.state.network,
+      artwork,
+      props,
+      plates,
+      random: seededRandom(props.current.state.seed),
+      vegetation: new VegetationLibrary(app.renderer),
+    },
+    isDisposed,
+  );
 }
 
 function mapControls(
@@ -110,15 +118,33 @@ function mapControls(
   };
 }
 
-function startWorld(ctx: WorldContext) {
-  const { app, element, props } = ctx;
+async function startWorld(ctx: WorldContext, disposed: () => boolean) {
   if (!rememberedCamera().view) setViewAngle(DEFAULT_CAMERA_ROTATION);
   const three = startThreeModels(ctx);
-  const runs = gpuScope(() => {
-    const drawn = drawStaticLayout(ctx);
-    timed('railMarkers', () => addRailMarkers(ctx));
-    return drawn;
-  });
+  try {
+    const layout = await drawStaticLayout(ctx, disposed);
+    if (!layout) {
+      three.dispose();
+      ctx.vegetation.destroy();
+      ctx.app.destroy(true, { children: true, context: true });
+      return () => {};
+    }
+    gpuScope(() => timed('railMarkers', () => addRailMarkers(ctx)));
+    return timed('connect', () => connectWorld(ctx, three, layout));
+  } catch (error) {
+    three.dispose();
+    ctx.vegetation.destroy();
+    throw error;
+  }
+}
+
+type Layout = NonNullable<Awaited<ReturnType<typeof drawStaticLayout>>>;
+function connectWorld(
+  ctx: WorldContext,
+  three: ReturnType<typeof startThreeModels>,
+  layout: Layout,
+) {
+  const { app, element, props } = ctx;
   const camera = createCamera(ctx);
   three.attach(camera);
   const controls = mapControls(ctx, camera);
@@ -127,7 +153,8 @@ function startWorld(ctx: WorldContext) {
   camera.follow.set(rememberedCamera().follow);
   focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
-  attachWorldTicker(ctx, camera, runs, three.steam);
+  attachWorldTicker(ctx, camera, layout, three.steam);
+  app.start();
   return () => {
     observer.disconnect();
     if (props.current.controls.current === controls)
@@ -137,27 +164,6 @@ function startWorld(ctx: WorldContext) {
     app.destroy({ removeView: true }, { children: true, context: true });
     ctx.vegetation.destroy();
   };
-}
-
-function attachWorldTicker(
-  ctx: WorldContext,
-  camera: ReturnType<typeof createCamera>,
-  runs: ReturnType<typeof drawStaticLayout>,
-  steam: SteamSurface | null,
-) {
-  const frame = createFrameRenderer(ctx, camera, runs, steam);
-  const focus = deferredP8Focus(ctx, camera);
-  ctx.app.ticker.remove(ctx.app.render, ctx.app);
-  let first = true;
-  ctx.app.ticker.add(() =>
-    gpuScope(() => {
-      focus();
-      if (!first) return frame();
-      timed('firstFrame', frame);
-      publishBuildProfile(ctx.element, 'total');
-      first = false;
-    }),
-  );
 }
 
 function focusStart(

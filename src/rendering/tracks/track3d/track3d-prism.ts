@@ -11,6 +11,10 @@ const DEFAULT: Colors = {
   material: 'platformIron',
 };
 
+function side(points: ReturnType<typeof point>[], color: number): Surface {
+  return { ...surface(points, color), detail: 1 };
+}
+
 function normals(points: Point[]) {
   return points.map((_, i) => {
     const a = points[Math.max(0, i - 1)],
@@ -42,11 +46,8 @@ export function polylinePrism(
         colors.top,
         colors.material,
       ),
-      surface([left[i], left[i + 1], leftLow[i + 1], leftLow[i]], colors.side),
-      surface(
-        [rightLow[i], rightLow[i + 1], right[i + 1], right[i]],
-        colors.side,
-      ),
+      side([left[i], left[i + 1], leftLow[i + 1], leftLow[i]], colors.side),
+      side([rightLow[i], rightLow[i + 1], right[i + 1], right[i]], colors.side),
     ]);
 }
 
@@ -62,7 +63,7 @@ export function polygonPrism(
     surface(top, colors.top, colors.material),
     ...outline.map((_, i) => {
       const j = (i + 1) % outline.length;
-      return surface([top[i], top[j], low[j], low[i]], colors.side);
+      return side([top[i], top[j], low[j], low[i]], colors.side);
     }),
   ];
 }

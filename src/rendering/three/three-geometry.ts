@@ -7,6 +7,7 @@ import {
 } from 'three';
 import type { TypedArray } from 'three';
 import type { Buffer, Geometry } from 'pixi.js';
+import { bindDetail } from '../gpu/model-detail';
 import { releasable, releaseNow } from '../gpu/gpu-release';
 import { glowPanes } from '../lights/glow-panes';
 import { geometryKey } from './geometry-key';
@@ -106,6 +107,7 @@ function build(source: Geometry): ModelGeometry {
     fixed = releasable(source);
   const index = new BufferAttribute(source.indexBuffer.data, 1);
   geometry.setIndex(index);
+  bindDetail(source, geometry);
   geometry.boundingSphere = boundingSphere(geometry.attributes.position.array);
   if (!fixed)
     (geometry.attributes.position as BufferAttribute).usage = DynamicDrawUsage;

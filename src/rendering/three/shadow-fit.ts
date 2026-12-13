@@ -121,11 +121,57 @@ export function fitShadow(
   };
 }
 
+function covers(fit: ShadowFit, points: Vec3[]) {
+  const { center, half, direction } = fit;
+  const axes = lightAxes(direction);
+  return points.every((p) => {
+    const d = { x: p.x - center.x, y: p.y - center.y, z: p.z - center.z };
+    return (
+      Math.hypot(d.x, d.y) <= half - MARGIN &&
+      Math.abs(dot(d, axes.x)) <= half - MARGIN &&
+      Math.abs(dot(d, axes.y)) <= half - MARGIN &&
+      Math.abs(dot(d, direction)) <= half
+    );
+  });
+}
+
 export function fitCameraShadow(
   view: CameraView,
   size: Viewport,
   sun: ArrayLike<number>,
   mapSize = SHADOW_MAP_SIZE,
+  previous?: ShadowFit,
 ) {
-  return fitShadow(visibleVolume(view, size), sun, mapSize);
+  const points = visibleVolume(view, size),
+    fit = fitShadow(points, sun, mapSize);
+  if (
+    previous &&
+    previous.texel === fit.texel &&
+    previous.half === fit.half &&
+    previous.direction.x === fit.direction.x &&
+    previous.direction.y === fit.direction.y &&
+    previous.direction.z === fit.direction.z &&
+    covers(previous, points)
+  )
+    return previous;
+  return fit;
+}
+
+export function createShadowFitter(size: Viewport, mapSize: number) {
+  let previous: ShadowFit | undefined,
+    rotation: number | undefined,
+    elevation: number | undefined;
+  return (view: CameraView, light: ArrayLike<number>, reuse: boolean) => {
+    const stable = rotation === view.rotation && elevation === view.elevation;
+    previous = fitCameraShadow(
+      view,
+      size,
+      light,
+      mapSize,
+      reuse && stable ? previous : undefined,
+    );
+    rotation = view.rotation;
+    elevation = view.elevation;
+    return previous;
+  };
 }

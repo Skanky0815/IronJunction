@@ -16,7 +16,16 @@ test('Falkenried loads its full scenery without errors or legacy tree images', a
   await ready(page);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vegetation-model', 'spatial');
+  await expect(map).toHaveAttribute('data-build-pending', 'false', {
+    timeout: 100000,
+  });
   await expect(map).toHaveAttribute('data-worker-house-buildings', /^[1-9]/);
+  const profile = JSON.parse((await map.getAttribute('data-build-profile'))!);
+  expect(profile.ready).toBeGreaterThanOrEqual(profile.total);
+  expect(profile.complete).toBeGreaterThan(profile.ready);
+  expect(profile.textureBake).toBeGreaterThan(0);
+  expect(profile.workerHouses).toBeGreaterThan(0);
+  await expect(map).toHaveAttribute('data-vegetation-instance-count', /^[1-9]/);
   expect(errors).toEqual([]);
   expect(legacy).toEqual([]);
 });

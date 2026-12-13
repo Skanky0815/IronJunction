@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { daylightAt } from '../../src/rendering/daylight';
 import { centerOn } from '../../src/rendering/camera-transform';
 import {
+  createShadowFitter,
   fitCameraShadow,
   lightAxes,
   MIN_SUN_HEIGHT,
@@ -45,6 +46,35 @@ describe('sun shadow fit', () => {
           expect(depth).toBeLessThan(fit.far);
         }
       }
+  });
+
+  it('reuses a covered shadow volume until the viewport or sun leaves it', () => {
+    const fit = createShadowFitter(size, SHADOW_MAP_SIZE);
+    const first = fit(viewAt(600, 310, 6), NOON, true);
+    expect(fit(viewAt(600.1, 310, 6), NOON, true)).toBe(first);
+    const moved = fit(viewAt(900, 310, 6), NOON, true);
+    expect(moved).not.toBe(first);
+    const sun = [0.6, -0.5, 0.76, 1];
+    const afternoon = fit(viewAt(900, 310, 6), sun, true);
+    expect(afternoon).not.toBe(moved);
+    expect(fit(viewAt(900, 310, 12), sun, true).half).toBeLessThan(
+      afternoon.half,
+    );
+  });
+
+  it('refits after rotation, tilt and in close views', () => {
+    const fit = createShadowFitter(size, SHADOW_MAP_SIZE);
+    const view = viewAt(600, 310, 8);
+    const first = fit(view, NOON, true);
+    const turned = { ...view, rotation: view.rotation + 0.001 };
+    const second = fit(turned, NOON, true);
+    expect(second).not.toBe(first);
+    const third = fit({ ...turned, elevation: 1.071 }, NOON, true);
+    expect(third).not.toBe(second);
+    const close = viewAt(600, 310, 24);
+    const next = viewAt(600.1, 310, 24);
+    fit(close, NOON, false);
+    expect(fit(next, NOON, false)).toEqual(fitCameraShadow(next, size, NOON));
   });
 
   it('keeps one texel grid while panning, so shadows do not shimmer', () => {

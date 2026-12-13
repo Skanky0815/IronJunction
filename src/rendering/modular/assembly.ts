@@ -70,6 +70,7 @@ export type Box = {
 };
 export type Surface = {
   kind: 'surface';
+  detail?: import('./shape-detail').DetailLevel;
   points: Vec3[];
   uv?: [number, number][];
   color: number;

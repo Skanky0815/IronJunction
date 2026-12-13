@@ -9,7 +9,8 @@ export function createTownProfile(element: HTMLElement) {
   const enabled = ['mit', 'ohne'].includes(mode() ?? ''),
     samples: number[] = [];
   let frames = 0;
-  const active = () => enabled && frames < 210;
+  const active = () =>
+    enabled && frames < 210 && element.dataset.buildPending !== 'true';
   return {
     active,
     record: (elapsed: number) => {

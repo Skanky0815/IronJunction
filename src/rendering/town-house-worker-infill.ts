@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { assemblyFaces } from './modular/mesh';
 import { placedWorkerHouseParts } from './worker-house-model';
@@ -14,10 +15,13 @@ export const TOWN_WORKER_INFILL = [237.4, 253.4].flatMap((y, row) =>
 
 export function drawTownWorkerInfill(ctx: WorldContext) {
   const parts = placedWorkerHouseParts('estate-house');
-  const create = createGpuStaticTemplate(assemblyFaces(parts), {
-    ...ctx.artwork.coal,
-    ...ctx.artwork.platform,
-  });
+  const create = createGpuStaticTemplate(
+    withDetail('building', () => assemblyFaces(parts)),
+    {
+      ...ctx.artwork.coal,
+      ...ctx.artwork.platform,
+    },
+  );
   for (const site of TOWN_WORKER_INFILL) {
     const model = create();
     model.place(site.x, site.y, site.angle);

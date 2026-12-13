@@ -139,6 +139,7 @@ describe('culling bounds of placed models', () => {
     syncLive(still, matrix);
     const first = still.version;
     syncLive(still, matrix.clone());
+    syncLive(still, new Matrix4().makeTranslation(520 + 1e-12, 290, 0));
     expect(still.version).toBe(first);
     syncLive(still, new Matrix4().makeTranslation(521, 290, 0));
     expect(still.version).toBe(first + 1);

@@ -1,5 +1,5 @@
 import type { TrackGeometry } from '../../../shared/types';
-import { offsetSample } from '../../../simulation/geometry';
+import { offsetSample, sample } from '../../../simulation/geometry';
 import { point } from '../../modular/assembly';
 import type { MaterialKind, Surface, Vec3 } from '../../modular/assembly';
 import { surface } from '../../platform-primitives';
@@ -69,9 +69,23 @@ function railStrips(): Strip[] {
 }
 
 export function railShapes(span: Span, centre: number): Surface[] {
-  const c = centre;
-  return railStrips().flatMap(([a, b, za, zb, color, material]) =>
-    ribbon(span, { lateral: [c + a, c + b], z: [za, zb], color, material }, 2),
+  const frames = stations(span, 2).map((d) => {
+    const { x, y, angle } = sample(span.geometry, d);
+    return { x, y, sin: Math.sin(angle), cos: Math.cos(angle) };
+  });
+  const at = (i: number, offset: number, z: number) => {
+    const { x, y, sin, cos } = frames[i];
+    return point(x - sin * (centre + offset), y + cos * (centre + offset), z);
+  };
+  return railStrips().flatMap(([a, b, za, zb, color, material], strip) =>
+    Array.from({ length: frames.length - 1 }, (_, i): Surface => ({
+      detail: strip === 0 ? 0 : strip < 3 ? 1 : 2,
+      ...surface(
+        [at(i, a, za), at(i + 1, a, za), at(i + 1, b, zb), at(i, b, zb)],
+        color,
+        material,
+      ),
+    })),
   );
 }
 

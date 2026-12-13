@@ -31,6 +31,7 @@ function sharedGeometry(source: BufferGeometry) {
   for (const [name, attribute] of Object.entries(source.attributes))
     geometry.setAttribute(name, attribute);
   geometry.setIndex(source.index);
+  geometry.drawRange = source.drawRange;
   return geometry;
 }
 

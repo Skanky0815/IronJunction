@@ -6,6 +6,7 @@ import { BAKE_ELEVATIONS } from '../../src/rendering/vegetation-orientation';
 type Stats = {
   frames: number;
   passes: number;
+  triangles: number;
   drawCalls: number;
   meshes: number;
   shadows: boolean;
@@ -39,7 +40,10 @@ async function drawn(page: Page) {
   return (await stats(page))!;
 }
 
-async function settled(page: Page) {
+async function settled(page: Page, timeout = 60000) {
+  await expect(map(page)).toHaveAttribute('data-build-pending', 'false', {
+    timeout,
+  });
   await expect
     .poll(async () => (await stats(page))?.shadowReused ?? false)
     .toBe(true);
@@ -118,15 +122,43 @@ test('draws the map models with Three.js and sun shadows by default', async ({
 test('instances repeated models and skips what is out of view', async ({
   page,
 }) => {
+  test.slow();
   await page.goto('/spiel.html?uhrzeit=12&schatten=an');
   await ready(page);
-  const still = await settled(page);
+  const still = await settled(page, 100000);
   expect(still.groups).toBeGreaterThan(50);
   expect(still.instances).toBeGreaterThan(200);
   expect(still.culled).toBeGreaterThan(250);
   expect(still.geometries).toBeLessThan(still.meshes - 250);
   expect(still.drawCalls).toBeLessThan(430);
   expect(still.passes).toBeLessThanOrEqual(42);
+});
+
+test('switches model detail at nearly identical camera bounds', async ({
+  page,
+}) => {
+  await open(page, 'uhrzeit=12&schatten=an');
+  await settled(page);
+  const zoom = async (scale: number) => {
+    const before = (await stats(page))!.frames;
+    const current = Number(await map(page).getAttribute('data-camera-scale'));
+    await map(page)
+      .locator('canvas')
+      .dispatchEvent('wheel', {
+        clientX: 720,
+        clientY: 500,
+        deltaY: 1000 * Math.log(current / scale),
+      });
+    await expect
+      .poll(async () => (await stats(page))!.frames)
+      .toBeGreaterThan(before);
+    return (await settled(page)).triangles;
+  };
+  for (const boundary of [6, 16]) {
+    const low = await zoom(boundary - 0.001);
+    expect(await zoom(boundary + 0.001)).toBeGreaterThan(low);
+    expect(await zoom(boundary - 0.001)).toBe(low);
+  }
 });
 
 test('redraws the shadow map only while something in view changes', async ({
@@ -203,7 +235,7 @@ test('casts tree and canopy shadows in the full scene and keeps them', async ({
 }) => {
   test.slow();
   await open(page, 'uhrzeit=10&schatten=an', true);
-  const still = await settled(page);
+  const still = await settled(page, 100000);
   expect(still.treeCards).toBeGreaterThan(10);
   expect(still.treeGroups).toBeGreaterThan(0);
   expect(still.treeGroups).toBeLessThanOrEqual(36 * BAKE_ELEVATIONS.length);

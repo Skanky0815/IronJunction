@@ -1,8 +1,8 @@
-import { earcut } from 'pixi.js';
-import type { MaterialPalette } from '../coal-materials';
+import { detailIndices, type DetailIndices } from './model-detail';
+import earcut from 'earcut';
 import type { Face } from '../modular/mesh';
 import { paintedLight } from '../modular/painted-finish';
-import { textureRepeatScale, textureTint } from '../modular/drawing';
+import { textureRepeatScale, textureTint } from '../modular/texture-style';
 import type { MaterialKind, Vec3 } from '../modular/assembly';
 import { CUTOUT_MATERIALS, SAMPLERS } from './gpu-shader';
 import { packedValue } from './gpu-pack';
@@ -73,7 +73,10 @@ const OVERLAYS: Partial<Record<string, [number, number]>> = {
   platformWeatheredWood: [0xa29d94, 0.35],
 };
 
-export function materialGroups(faces: GpuFace[], materials: MaterialPalette) {
+export function materialGroups(
+  faces: GpuFace[],
+  materials: Partial<Record<MaterialKind, unknown>>,
+) {
   const textured: MaterialKind[] = [];
   for (const f of faces)
     if (f.material && materials[f.material] && !textured.includes(f.material))
@@ -146,7 +149,23 @@ export type ModelArrays = {
   glow: Float32Array;
   bone: Float32Array;
   index: Uint32Array;
+  detail?: DetailIndices;
 };
+
+function dimensions(faces: GpuFace[], triangles: number[][]) {
+  let vertices = 0,
+    indices = 0,
+    far = 0,
+    mid = 0;
+  faces.forEach((face, i) => {
+    vertices += face.points.length;
+    const n = triangles[i].length;
+    indices += n;
+    if (!face.detail) far += n;
+    else if (face.detail === 1) mid += n;
+  });
+  return { vertices, indices, far, mid };
+}
 
 function allocate(
   faces: GpuFace[],
@@ -154,12 +173,7 @@ function allocate(
   glow: boolean,
 ): ModelArrays {
   const posed = faces[0]?.bone !== undefined;
-  let vertices = 0,
-    indices = 0;
-  faces.forEach((face, i) => {
-    vertices += face.points.length;
-    indices += triangles[i].length;
-  });
+  const { vertices, indices, far, mid } = dimensions(faces, triangles);
   return {
     position: new Float32Array(vertices * 3),
     normal: new Int8Array(vertices * 4),
@@ -170,6 +184,11 @@ function allocate(
     glow: new Float32Array(glow ? vertices * 4 : 0),
     bone: new Float32Array(posed ? vertices : 0),
     index: new Uint32Array(indices),
+    ...(!glow &&
+      faces[0]?.alpha >= 1 &&
+      far < indices && {
+        detail: { reduced: new Uint32Array(far + mid), far },
+      }),
   };
 }
 
@@ -182,6 +201,7 @@ export function modelArrays(
     out = allocate(faces, triangles, glow),
     cursor = { vertex: 0, index: 0 };
   faces.forEach((face, i) => writeFace(out, cursor, face, slots, triangles[i]));
+  if (out.detail) detailIndices(faces, triangles, out.index, out.detail);
   return out;
 }
 

@@ -45,8 +45,10 @@ function stripFaces(
 ): Surface[] {
   const top = (p: Point) => point(p.x, p.y, RAIL_TOP),
     low = (p: Point) => point(p.x, p.y, RAIL_TOP - depth),
-    wall = (a: Point, b: Point) =>
-      surface([top(a), top(b), low(b), low(a)], colors.side);
+    wall = (a: Point, b: Point): Surface => ({
+      ...surface([top(a), top(b), low(b), low(a)], colors.side),
+      detail: 1,
+    });
   return [
     ...r.slice(1).flatMap((b, i) => {
       const a = r[i];

@@ -1,3 +1,4 @@
+import { textureRepeatScale, textureTint } from './texture-style';
 import { gpuTarget } from '../gpu/gpu-routing';
 import { poseRepeated } from '../gpu/gpu-pose';
 import { paintedLight, paintFaceRim } from './painted-finish';
@@ -5,10 +6,12 @@ import { materialMatrix } from './material-mapping';
 import type { MaterialPalette } from '../coal-materials';
 import type { Face } from './mesh';
 import type { Graphics } from 'pixi.js';
-import type { MaterialKind } from './assembly';
 import { project } from './assembly';
 import type { PlacedPart } from './assembly';
-import { assemblyFaces, litColor } from './mesh';
+import { assemblyFaces, litColor, orderedFaces, ORDERED_BIAS } from './mesh';
+
+export { textureRepeatScale, textureTint };
+
 export function paintAssemblyParts(
   g: Graphics,
   parts: PlacedPart[],
@@ -57,25 +60,6 @@ function fillFace(
   });
 }
 
-export function textureTint(material?: MaterialKind) {
-  if (material === 'wagonInteriorWood') return 0xb9cbd8;
-  if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;
-  if (material === 'pw3Roof') return 0xc6cdc9;
-  if (material === 'coachRoof') return 0xe7d6b2;
-  if (material === 'wagonRoof') return 0x89857b;
-  if (material === 'quarryChimney') return 0x7d6a62;
-  if (material === 'quarryBallast') return 0xbfd3ff;
-  if (material === 'sawmillBoard') return 0xe7d6b7;
-  if (material === 'sawmillBeam') return 0x746044;
-  if (material === 'sawmillRoof') return 0x7d8b9b;
-  if (material === 'stationOchreBrick') return 0xd7ffb5;
-  if (material === 'stationSlate') return 0x819bb0;
-  if (material === 'roofingFelt') return 0x59677f;
-  if (material === 'platformWeatheredWood') return 0xa6c9ef;
-  if (material === 'platformGreenWood') return 0x3daeda;
-  return 0xffffff;
-}
-
 function paintWagonFinish(
   g: Graphics,
   face: Face,
@@ -119,7 +103,7 @@ function paintMaterialFinish(
     g.poly(flat).fill({ color: 0xa29d94, alpha: 0.35 });
 }
 
-const ORDERED = { ordered: true, bias: 0.02 };
+const ORDERED = { ordered: true, bias: ORDERED_BIAS };
 export function paintAssemblyInOrder(
   g: Graphics,
   parts: PlacedPart[],
@@ -128,17 +112,7 @@ export function paintAssemblyInOrder(
   g.clear();
   if (poseRepeated(g, parts, materials, ORDERED)) return;
   const model = gpuTarget(g, materials);
-  if (model)
-    return model.setFaces(
-      parts
-        .flatMap((part) =>
-          part.shapes.flatMap((shape) =>
-            assemblyFaces([{ ...part, shapes: [shape] }]),
-          ),
-        )
-        .map((face) => ({ ...face, bias: ORDERED.bias })),
-      materials,
-    );
+  if (model) return model.setFaces(orderedFaces(parts), materials);
   for (const part of parts) {
     for (const shape of part.shapes) {
       for (const face of assemblyFaces([{ ...part, shapes: [shape] }]))
@@ -161,11 +135,6 @@ function paintFace(
   fillFace(g, face, materials, painted);
   paintMaterialFinish(g, face, flat, materials);
   if (rims) paintFaceRim(g, face, flat);
-}
-
-export function textureRepeatScale(material?: MaterialKind) {
-  if (material === 'trackSand') return 4;
-  return material === 'quarryBallast' ? 1.7 : 1;
 }
 
 export function paintAssemblyFaces(

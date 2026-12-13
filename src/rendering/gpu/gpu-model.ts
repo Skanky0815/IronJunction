@@ -1,3 +1,4 @@
+import { registerDetail, modelIndex } from './model-detail';
 import { vegetationHeight } from '../vegetation-orientation';
 import { setCardLevels } from './card-levels';
 import {
@@ -14,16 +15,11 @@ import type { TextureSource } from 'pixi.js';
 import type { MaterialPalette } from '../coal-materials';
 import type { MaterialKind } from '../modular/assembly';
 import { HEIGHT_SLANT } from '../modular/assembly';
-import {
-  layerCoplanar,
-  materialGroups,
-  meshLayers,
-  modelArrays,
-} from './gpu-faces';
+import { modelArrays } from './gpu-faces';
 import type { GpuFace } from './gpu-faces';
 import { modelFragment, modelVertex, SAMPLERS } from './gpu-shader';
 import { releaseAfterUpload } from './gpu-release';
-import { tileFaces } from './gpu-tiles';
+import { packLayers } from './packed-model';
 import { capturesModels, ModelMesh } from '../three/model-engine';
 
 const live = { sin: 0, cos: 1, slant: HEIGHT_SLANT };
@@ -73,21 +69,33 @@ export function geometryOf(
   slots: MaterialKind[],
   glow = false,
 ) {
-  const b = modelArrays(faces, slots, glow);
-  return releaseAfterUpload(
-    new Geometry({
-      attributes: {
-        aPosition: { buffer: b.position, format: 'float32x3' },
-        aNormal: { buffer: b.normal, format: 'snorm8x4' },
-        aColor: { buffer: b.color, format: 'unorm8x4' },
-        aUv: { buffer: b.uv, format: 'float32x2' },
-        aMaterial: { buffer: b.material, format: 'float32x4' },
-        aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
-        ...(glow && { aGlow: { buffer: b.glow, format: 'float32x4' } }),
-        ...(b.bone.length && { aBone: { buffer: b.bone, format: 'float32' } }),
-      },
-      indexBuffer: b.index,
-    }),
+  return packedGeometry(modelArrays(faces, slots, glow));
+}
+
+export function packedGeometry(b: ReturnType<typeof modelArrays>) {
+  const three = capturesModels();
+  return registerDetail(
+    releaseAfterUpload(
+      new Geometry({
+        attributes: {
+          aPosition: { buffer: b.position, format: 'float32x3' },
+          aNormal: { buffer: b.normal, format: 'snorm8x4' },
+          aColor: { buffer: b.color, format: 'unorm8x4' },
+          aUv: { buffer: b.uv, format: 'float32x2' },
+          aMaterial: { buffer: b.material, format: 'float32x4' },
+          aOverlay: { buffer: b.overlay, format: 'unorm8x4' },
+          ...(b.glow.length && {
+            aGlow: { buffer: b.glow, format: 'float32x4' },
+          }),
+          ...(b.bone.length && {
+            aBone: { buffer: b.bone, format: 'float32' },
+          }),
+        },
+        indexBuffer: modelIndex(b.index, b.detail, three),
+      }),
+    ),
+    b.detail,
+    three,
   );
 }
 
@@ -122,26 +130,6 @@ export function layerMesh(
     });
   mesh.state = depthState(write);
   return mesh;
-}
-
-type Group = {
-  faces: GpuFace[];
-  slots: MaterialKind[];
-  shader: (glow: boolean) => Shader;
-  split: boolean;
-};
-function addGroup(root: Container, { faces, slots, shader, split }: Group) {
-  for (const layer of meshLayers(faces))
-    for (const tile of split && layer.write
-      ? tileFaces(layer.faces)
-      : [layer.faces])
-      root.addChild(
-        layerMesh(
-          geometryOf(tile, slots, layer.glow),
-          shader(layer.glow),
-          layer.write,
-        ),
-      );
 }
 
 function releaseShaders(shaders: Map<string, Shader>, pose?: TextureSource) {
@@ -197,9 +185,6 @@ export function shaderCache(place: UniformGroup, root?: Container) {
   });
 }
 
-const grouped = (faces: GpuFace[], palette: MaterialPalette) =>
-  materialGroups(layerCoplanar(faces), palette);
-
 export function clearMeshes(root: Container) {
   for (const child of root.removeChildren()) child.destroy();
 }
@@ -216,13 +201,11 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   ) => {
     clearMeshes(root);
     version++;
-    for (const { faces: group, slots } of grouped(faces, palette))
-      addGroup(root, {
-        faces: group,
-        slots,
-        shader: (glow) => shaderFor(slots, palette, glow, pose),
-        split: !pose && capturesModels(),
-      });
+    const layers = packLayers(faces, palette, !pose && capturesModels());
+    for (const { arrays, slots, glow, write } of layers) {
+      const shader = shaderFor(slots, palette, glow, pose);
+      root.addChild(layerMesh(packedGeometry(arrays), shader, write));
+    }
   };
   return {
     root,

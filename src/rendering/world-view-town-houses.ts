@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { addTownLettering } from './town-house-lettering';
 import { townHouseFaces } from './town-house-faces';
 import { placedTownHouseParts } from './town-house-model';
@@ -11,11 +12,19 @@ export type TownHouseSite = {
   sign?: string;
 };
 export function drawTownHouses(ctx: WorldContext, sites: TownHouseSite[]) {
+  const steps = townHouseSteps(ctx, sites);
+  let next = steps.next();
+  while (!next.done) next = steps.next();
+  return next.value;
+}
+export function* townHouseSteps(ctx: WorldContext, sites: TownHouseSite[]) {
   const materials = townMaterials(ctx);
   const templates = new Map<string, ReturnType<typeof townTemplate>>();
   let vertices = 0,
-    bytes = 0;
+    bytes = 0,
+    ms = 0;
   for (const site of sites) {
+    const start = performance.now();
     let template = templates.get(site.key);
     if (!template) {
       template = townTemplate(site.key, materials);
@@ -23,23 +32,38 @@ export function drawTownHouses(ctx: WorldContext, sites: TownHouseSite[]) {
       vertices += template.vertices;
       bytes += template.create.bytes;
     }
-    const model = template.create();
-    model.root.eventMode = 'none';
-    model.place(site.x, site.y, site.angle);
-    model.root.position.set(site.x, site.y);
-    addTownLettering(
-      model.root,
-      template.parts,
-      'sign' in site ? site.sign : undefined,
-      site.angle,
-    );
-    ctx.layers.scenery.addChild(model.root);
+    placeHouse(ctx, site, template);
+    ms += performance.now() - start;
+    yield;
   }
-  return { vertices, bytes, templates: templates.size, houses: sites.length };
+  return {
+    ms,
+    vertices,
+    bytes,
+    templates: templates.size,
+    houses: sites.length,
+  };
+}
+function placeHouse(
+  ctx: WorldContext,
+  site: TownHouseSite,
+  template: ReturnType<typeof townTemplate>,
+) {
+  const model = template.create();
+  model.root.eventMode = 'none';
+  model.place(site.x, site.y, site.angle);
+  model.root.position.set(site.x, site.y);
+  addTownLettering(
+    model.root,
+    template.parts,
+    'sign' in site ? site.sign : undefined,
+    site.angle,
+  );
+  ctx.layers.scenery.addChild(model.root);
 }
 function townTemplate(key: string, materials: WorldContext['artwork']['coal']) {
   const parts = placedTownHouseParts(key),
-    faces = townHouseFaces(parts);
+    faces = withDetail('building', () => townHouseFaces(parts));
   return {
     parts,
     vertices: faces.reduce((sum, face) => sum + face.points.length, 0),

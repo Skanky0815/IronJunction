@@ -1,5 +1,6 @@
-import { materialFrame } from './material-mapping';
-import type { MaterialFrame } from './material-mapping';
+import { shapeDetail, type DetailLevel } from './shape-detail';
+import { materialFrame } from './material-frame';
+import type { MaterialFrame } from './material-frame';
 import { point, transform, viewDepth } from './assembly';
 import type {
   Box,
@@ -10,6 +11,7 @@ import type {
   MaterialKind,
 } from './assembly';
 export type Face = {
+  detail?: DetailLevel;
   points: Vec3[];
   color: number;
   alpha: number;
@@ -150,29 +152,36 @@ function styledBoxFace(
   };
 }
 
-function surfaceFace(shape: Surface, part: PlacedPart): Face {
+function surfaceFace(
+  shape: Surface,
+  part: PlacedPart,
+  detail: DetailLevel,
+): Face {
   const { points, color, material, alpha, underlay, uv, glowAt } = shape;
   return {
     ...face(points, part, color, material, alpha, underlay),
     uv,
+    detail,
     ...(glowAt && { glowAt: transform(glowAt, part.position, part.angle) }),
   };
 }
 
+function shapeFaces(part: PlacedPart, shape: Box | Tube | Surface) {
+  const detail = shapeDetail(shape);
+  if (shape.kind === 'surface') return [surfaceFace(shape, part, detail)];
+  const faces =
+    shape.kind === 'tube' ? tubeFaces(shape, part) : boxFaces(shape, part);
+  for (const face of faces) face.detail = detail;
+  return faces;
+}
+
+const byDepth = (a: Face, b: Face) =>
+  Number(b.underlay) - Number(a.underlay) || a.depth - b.depth;
+
 export function assemblyFaces(parts: PlacedPart[]) {
   return parts
-    .flatMap((part) =>
-      part.shapes.flatMap((shape) =>
-        shape.kind === 'tube'
-          ? tubeFaces(shape, part)
-          : shape.kind === 'surface'
-            ? [surfaceFace(shape, part)]
-            : boxFaces(shape, part),
-      ),
-    )
-    .sort(
-      (a, b) => Number(b.underlay) - Number(a.underlay) || a.depth - b.depth,
-    );
+    .flatMap((part) => part.shapes.flatMap((shape) => shapeFaces(part, shape)))
+    .sort(byDepth);
 }
 
 export function litColor(color: number, light: number) {
@@ -186,4 +195,13 @@ export function litColor(color: number, light: number) {
         shift),
     0,
   );
+}
+
+export const ORDERED_BIAS = 0.02;
+export function orderedFaces(parts: PlacedPart[]) {
+  return parts
+    .flatMap((part) =>
+      part.shapes.flatMap((shape) => shapeFaces(part, shape).sort(byDepth)),
+    )
+    .map((face) => ({ ...face, bias: ORDERED_BIAS }));
 }

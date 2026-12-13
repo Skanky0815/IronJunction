@@ -33,6 +33,6 @@ export function inShadowBox(box: ShadowBox, { center, radius }: Ball) {
 export function sameMatrix(a: Matrix4, b: Matrix4) {
   const p = a.elements,
     q = b.elements;
-  for (let i = 0; i < 16; i++) if (p[i] !== q[i]) return false;
+  for (let i = 0; i < 16; i++) if (Math.abs(p[i] - q[i]) > 1e-9) return false;
   return true;
 }

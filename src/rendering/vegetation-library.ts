@@ -1,3 +1,4 @@
+import { timed } from './build-profile';
 import { withBakeView } from './modular/assembly';
 import { BAKE_ELEVATIONS } from './vegetation-orientation';
 import { withoutGpu } from './gpu/gpu-routing';
@@ -28,7 +29,9 @@ export class VegetationLibrary {
     if (!prototype) {
       prototype = withoutGpu(() =>
         withBakeView(BAKE_ELEVATIONS[level], () =>
-          this.build(kind, slot, level ? TILTED_RESOLUTION : RESOLUTION),
+          timed('textureBake', () =>
+            this.build(kind, slot, level ? TILTED_RESOLUTION : RESOLUTION),
+          ),
         ),
       );
       this.prototypes.set(stored, prototype);

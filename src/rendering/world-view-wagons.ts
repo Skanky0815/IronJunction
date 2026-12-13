@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { createWorldGml } from './world-view-gml';
 import { createWorldIic13 } from './world-view-iic13';
 import { createWorldFischwagen } from './world-view-fischwagen';
@@ -135,26 +136,25 @@ export function createWorldWagons(
   locomotive = materials,
 ) {
   const wheels = createWheelPhases();
-  const scenes = worldScenes(materials, wheels, locomotive);
+  const scenes = withDetail('vehicle', () =>
+    worldScenes(materials, wheels, locomotive),
+  );
   const all = [...new Set(Object.values(scenes))];
   let lastDoors = new Map<string, CargoDoors>();
   return {
     doorsLabel: () => openDoorsLabel(lastDoors),
-    place(
-      pool: DisplayPool<Container>,
-      v: Vehicle,
-      selected: boolean,
-      pose: VehiclePose,
-      s?: GameState,
-    ) {
-      const kind = vehicleKind(v);
-      (kind ? scenes[kind] : scenes.g10).place(pool, v, selected, pose, s);
+    place(...args: Parameters<Place>) {
+      const kind = vehicleKind(args[1]);
+      const scene = kind ? scenes[kind] : scenes.g10;
+      withDetail('vehicle', () => scene.place(...args));
     },
     update: (s: GameState, seconds: number) => {
       wheels.advance(s);
       const doors = cargoDoorStates(s);
       lastDoors = doors;
-      return all.map((scene) => scene.update(s, seconds, doors)).some(Boolean);
+      return withDetail('vehicle', () =>
+        all.map((scene) => scene.update(s, seconds, doors)).some(Boolean),
+      );
     },
   };
 }
