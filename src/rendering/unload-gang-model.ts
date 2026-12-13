@@ -1,3 +1,4 @@
+import { fishBasket } from './fish-basket';
 import { parcel } from './cargo-parcel';
 import { placeAssembly, point } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
@@ -15,7 +16,7 @@ import { stackedLogs } from './cargo-loads';
 import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
-export type GangGoods = 'crates' | 'logs' | 'coal' | 'parcels';
+export type GangGoods = 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -167,6 +168,13 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
     origin: at,
     shapes,
   });
+  if (goods === 'fish')
+    return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+      fishBasket(
+        'gang:basket:' + i,
+        point(((i % 3) - 1) * 0.84, at.y + (i < 3 ? -0.27 : 0.27)),
+      ),
+    );
   if (goods === 'parcels')
     return [
       part(

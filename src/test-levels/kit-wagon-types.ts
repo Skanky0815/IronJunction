@@ -31,6 +31,7 @@ export const WAGON_TYPES: WagonType[] = [
   marked(goods('gml', 'Gml', ['gml', 'gmlcab'], ['Stückgut'])),
   marked(goods('iic13', 'II c 13', ['iic13'], ['Stückgut'])),
   marked(goods('kessel', 'P · Kesselwagen', ['kessel'], ['Petroleum'])),
+  goods('nm', 'Nm · Kühlwagen', ['nm'], ['Seefisch']),
   goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Lebende Fische']),
   marked(goods('pfw', 'Gnfwl', ['pfw'], ['Pferde'])),
   marked(goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle'])),

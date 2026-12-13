@@ -204,7 +204,8 @@ export const goodsWagons: WagonDraft[] = [
     capacity: 15,
     loads: ['Bier', 'Milch', 'Seefisch', 'Fleisch'],
     cab: 'always',
-    info: 'Isolierter Wagen mit Eisbunkern, meist im Besitz von Brauereien und Molkereien. Eine einheitliche Bauart gab es nicht.',
+    goods: [{ commodity: 'Seefisch', amount: 15, duration: 5760 }],
+    info: 'Isolierter Privatwagen mit innen befülltem Eiskasten und zweiflügeligen Ladetüren. Im Spiel bringt er Seefisch vom Westhafen zum Güterschuppen.',
     assumed: ['Eigengewicht'],
   }),
   goods({

@@ -14,6 +14,7 @@ function shed(s: GameState, parcels: number) {
   storeState(s, 'goodsShed', 'Stückgut')!.amount = parcels;
   storeState(s, 'goodsShed', 'Expressgut')!.amount = 0;
   storeState(s, 'goodsShed', 'Post')!.amount = 0;
+  storeState(s, 'goodsShed', 'Seefisch')!.amount = 7.5;
 }
 
 function run(s: GameState, done: () => boolean, seconds: number) {

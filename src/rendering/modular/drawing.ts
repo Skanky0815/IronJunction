@@ -51,6 +51,7 @@ function fillFace(
     matrix: materialMatrix(
       face.material === 'sawmillBoard' ||
         face.material === 'wagonCabWood' ||
+        face.material === 'wagonWhite' ||
         face.material === 'coachPaint'
         ? { ...face.mapping, u: face.mapping.v, v: face.mapping.u }
         : face.mapping,
@@ -156,10 +157,10 @@ function paintCoachFinish(
   flat: number[],
   materials: MaterialPalette,
 ) {
-  if (face.material === 'coachPaint')
+  if (face.material === 'coachPaint' || face.material === 'wagonWhite')
     g.poly(flat).fill({
       color: litColor(face.color, paintedLight(face)),
-      alpha: 0.62,
+      alpha: face.material === 'wagonWhite' ? 0.82 : 0.62,
     });
   if (face.material === 'pw3Roof' && materials.pw3Roof)
     g.poly(flat).fill({
@@ -200,7 +201,8 @@ function paintLocomotiveFinish(
 }
 
 function faceTint(face: Face) {
-  return face.material === 'coachPaint' ||
+  return face.material === 'wagonWhite' ||
+    face.material === 'coachPaint' ||
     face.material === 'townPlaster' ||
     face.material === 'townDoor' ||
     face.material === 'townPaving'

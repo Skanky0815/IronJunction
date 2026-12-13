@@ -138,6 +138,13 @@ describe('Rückfahrt der konkreten Übergabe', () => {
         name: /^Übergabe · Lz \d+ in Westhafen$/,
       }),
     ).toBeDefined();
+    expect(dialog.textContent).toContain('Seefisch');
+    expect(within(dialog).getByLabelText('Außenstrecke').textContent).toContain(
+      'begrenzt durch Bremsregel',
+    );
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: /aus der Rückfahrt nehmen$/ }),
+    );
     const forecast = within(dialog).getByLabelText('Außenstrecke');
     expect(forecast.textContent).toMatch(
       /Außenstrecke 5 km: etwa \d+ min bei bis zu 40 km\/h, begrenzt durch Lok, Ankunft am Kartenrand gegen/,

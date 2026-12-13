@@ -4,6 +4,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { locate, occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
+import { returnFormation } from '../../src/simulation/transfer-formation';
 import { consistsAt } from '../../src/simulation/neighbour-stock';
 import { DAY } from '../../src/simulation/service-day';
 
@@ -29,10 +30,18 @@ function returning(mode: 'automatic' | 'manual') {
   run(s, () => trip(s)?.phase === 'arrived', 200000);
   const wagonIds = consistsAt(s, 'westhafen')
     .flatMap((c) => c.vehicleIds)
-    .filter((id) => s.vehicles[id].kind === 'wagon')
-    .slice(0, 2);
-  wagonIds.forEach((id, i) => (s.vehicles[id].load = 5 + i));
-  applyCommand(s, { type: 'returnTransfer', locomotiveId: 'lok-01', wagonIds });
+    .filter((id) => s.vehicles[id].cargo === 'Seefisch');
+  expect(wagonIds).toHaveLength(1);
+  expect(s.vehicles[wagonIds[0]].load).toBe(15);
+  applyCommand(s, {
+    type: 'returnTransfer',
+    locomotiveId: 'lok-01',
+    wagonIds,
+    formation: {
+      ...returnFormation(s, trip(s), wagonIds),
+      acceptViolations: true,
+    },
+  });
   applyCommand(s, { type: 'interlockingMode', mode });
   return s;
 }

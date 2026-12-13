@@ -1,3 +1,4 @@
+import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
@@ -83,6 +84,7 @@ function tailPose(
 ) {
   if (!base) return base;
   if (isKessel(v)) return { ...base, ...kesselTrackPose(s, v) };
+  if (isNm(v)) return { ...base, ...nmTrackPose(s, v) };
   if (isGmlVehicle(v)) return { ...base, ...gmlTrackPose(s, v) };
   if (isIic13Vehicle(v)) return { ...base, ...iic13TrackPose(s, v) };
   if (isFischwagen(v)) return { ...base, ...fischwagenTrackPose(s, v) };

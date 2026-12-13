@@ -1,3 +1,4 @@
+import { nmCatalogue } from './asset-lab-nm';
 import { goodsCatalogue } from './asset-lab-goods';
 import { townCatalogue, townDefinition } from './asset-lab-town';
 import { gmlCatalogue } from './asset-lab-gml';
@@ -56,6 +57,7 @@ export type Definition = {
       | 'gml'
       | 'iic13'
       | 'pfw'
+      | 'nm'
       | 'kessel'
       | 'fischwagen'
       | 'pwpost'
@@ -130,6 +132,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...gmlCatalogue(),
   ...iic13Catalogue(),
   ...pfwCatalogue(),
+  ...nmCatalogue(),
   ...fischwagenCatalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),

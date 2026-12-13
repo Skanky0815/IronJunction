@@ -1,3 +1,4 @@
+import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { poseCache } from './pose-cache';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
@@ -27,6 +28,7 @@ function computeVehiclePoses(s: GameState) {
     if (p.offstage) return p;
     const v = s.vehicles[p.id];
     if (isKessel(v)) return { ...p, ...kesselTrackPose(s, v) };
+    if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };
     if (isFischwagen(v)) return { ...p, ...fischwagenTrackPose(s, v) };
     return otherVehiclePose(s, p);
   });

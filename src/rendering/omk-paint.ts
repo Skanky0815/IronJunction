@@ -42,6 +42,7 @@ export function omkPalette(materials: MaterialPalette): MaterialPalette {
     ...materials,
     wagonInteriorWood: materials.timber ?? materials.sawmillBoard,
     quarryBallast: materials.quarryBallast ?? materials.stone,
+    wagonWhite: materials.timber ?? materials.sawmillBoard,
     wagonWood: materials.timber ?? materials.sawmillBoard,
     wagonCabWood: materials.timber ?? materials.sawmillBoard,
     wagonRoof: materials.roofingFelt ?? materials.stone,

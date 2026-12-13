@@ -3,6 +3,7 @@ import {
   kesselDefaults,
   describeKessel,
 } from './asset-lab-kessel-setup';
+import { nmSetup, nmDefaults, describeNm } from './asset-lab-nm';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
@@ -16,19 +17,21 @@ import {
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
   typeof location !== 'undefined' &&
-  ['kessel', 'gml', 'iic13', 'pfw', 'fischwagen'].includes(
+  ['kessel', 'gml', 'nm', 'iic13', 'pfw', 'fischwagen'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const gmlStorageKey = () =>
   kesselSetup()
     ? 'ironjunction.assetLab.kessel.v2'
-    : fischwagenSetup()
-      ? 'ironjunction.assetLab.fischwagen.v1'
-      : iic13Setup()
-        ? 'ironjunction.assetLab.iic13.v1'
-        : pfwSetup()
-          ? 'ironjunction.assetLab.pfw.v1'
-          : 'ironjunction.assetLab.gml.v1';
+    : nmSetup()
+      ? 'ironjunction.assetLab.nm.v2'
+      : fischwagenSetup()
+        ? 'ironjunction.assetLab.fischwagen.v1'
+        : iic13Setup()
+          ? 'ironjunction.assetLab.iic13.v1'
+          : pfwSetup()
+            ? 'ironjunction.assetLab.pfw.v1'
+            : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -66,6 +69,7 @@ function labVehicle(cab: boolean) {
 }
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
+  if (nmSetup()) return nmDefaults();
   if (kesselSetup()) return kesselDefaults();
   if (fischwagenSetup()) return fischwagenDefaults();
   if (iic13Setup()) return iic13Defaults();
@@ -101,12 +105,15 @@ export const gmlZoom = () =>
         (document.querySelector('#viewport')!.clientHeight - 50) / 39,
       )
     : Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 60) / 39,
-        (document.querySelector('#viewport')!.clientHeight - 60) / 55,
+        (document.querySelector('#viewport')!.clientWidth - 60) /
+          (nmSetup() ? 30 : 39),
+        (document.querySelector('#viewport')!.clientHeight - 60) /
+          (nmSetup() ? 34 : 55),
       );
 export function describeGml() {
   if (!gmlSetup()) return;
   if (kesselSetup()) return describeKessel();
+  if (nmSetup()) return describeNm();
   if (fischwagenSetup()) return describeFischwagen();
   if (iic13Setup()) return describeIic13();
   if (pfwSetup()) return describePfw();

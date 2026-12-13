@@ -22,7 +22,9 @@ function opening(o: CargoOrder) {
 function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
   const key = wagonClass(v.model)?.key;
   return (
-    ['g', 'gml', 'gmlcab', 'iic13', 'pfw', 'pwpost'].includes(key ?? '') ||
+    ['g', 'gml', 'gmlcab', 'iic13', 'nm', 'pfw', 'pwpost'].includes(
+      key ?? '',
+    ) ||
     (key === 'omk' && o.operation === 'unload')
   );
 }

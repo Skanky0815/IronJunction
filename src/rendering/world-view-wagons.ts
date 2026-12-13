@@ -1,3 +1,4 @@
+import { createWorldNm } from './world-view-nm';
 import { createWorldKessel } from './world-view-kessel';
 import { withDetail } from './modular/shape-detail';
 import { createWorldGml } from './world-view-gml';
@@ -76,6 +77,7 @@ type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
 type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
+  nm: (m, w) => stateScene(createWorldNm(m, w)),
   gml: (m, w) => stateScene(createWorldGml(m, w)),
   iic13: (m, w) => stateScene(createWorldIic13(m, w)),
   pfw: (m, w) => stateScene(createWorldPfw(m, w)),

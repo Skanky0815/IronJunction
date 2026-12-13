@@ -49,7 +49,16 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     expect(stampable(s, entry())).toBe(true);
     expect(validateSave(s)).toEqual(s);
     run(s, (s) => trip(s).phase === 'arrived');
-    expect(vehiclesAt(s, 'westhafen').map((v) => v.id)).toEqual(['lok-01']);
+    const vehicles = vehiclesAt(s, 'westhafen');
+    expect(vehicles.map((v) => v.id)).toContain('lok-01');
+    const fish = vehicles.find((v) => v.model === 'Nm · Kühlwagen')!;
+    expect(fish).toMatchObject({ cargo: 'Seefisch', load: 15, brakeCab: true });
+    expect(s.orders.find((o) => o.vehicleId === fish.id)).toMatchObject({
+      from: 'westhafen',
+      to: 'goodsShed',
+      site: 'goodsShed',
+      operation: 'unload',
+    });
     expect(validateSave(s)).toEqual(s);
   });
 

@@ -1,5 +1,6 @@
 export const SHUNTER_PLATFORMS = new Set([
   'g',
+  'nm',
   'gml',
   'gmlcab',
   'omk',

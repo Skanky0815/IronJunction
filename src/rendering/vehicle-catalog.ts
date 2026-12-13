@@ -1,4 +1,6 @@
 import { containsKessel } from './kessel-layout';
+import { containsNm } from './nm-vehicle';
+import { placedNm, nmAnchors } from './nm-model';
 import { placedKessel, kesselAnchors } from './kessel-model';
 import { containsGml } from './gml-vehicle';
 import { placedGml, gmlAnchors } from './gml-model';
@@ -108,6 +110,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: hrmzVehicleAnchors,
     contains: containsSml,
+  },
+  nm: {
+    parts: (v) => placedNm(0, false, v.load > 0),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: () => nmAnchors(),
+    contains: containsNm,
   },
   gml: {
     parts: (v) => placedGml(v.brakeCab, v.load > 0),

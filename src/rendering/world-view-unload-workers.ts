@@ -45,6 +45,7 @@ const progress = (o: CargoOrder) =>
 
 function goodsOf(o: CargoOrder): GangGoods {
   if (o.site === 'coal') return 'coal';
+  if (o.commodity === 'Seefisch') return 'fish';
   if (o.commodity === 'Rundholz') return 'logs';
   return o.commodity === 'Post' || o.commodity === 'Expressgut'
     ? 'parcels'

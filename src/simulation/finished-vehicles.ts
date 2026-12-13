@@ -5,6 +5,7 @@ const WAGONS = new Set([
   'gmlcab',
   'iic13',
   'pfw',
+  'nm',
   'kessel',
   'omk',
   'ommk',

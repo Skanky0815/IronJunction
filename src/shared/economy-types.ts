@@ -4,6 +4,7 @@ export type Commodity =
   | 'Schotter'
   | 'Stückgut'
   | 'Expressgut'
+  | 'Seefisch'
   | 'Post'
   | 'Kohle';
 export type IndustryId =

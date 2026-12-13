@@ -7,6 +7,7 @@ export type MaterialKind =
   | 'coachPaint'
   | 'wagonInteriorWood'
   | 'wagonCabWood'
+  | 'wagonWhite'
   | 'wagonWood'
   | 'wagonRoof'
   | 'trackBallast'

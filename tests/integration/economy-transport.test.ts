@@ -33,6 +33,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
       ['lindenau', 'saw', 'Rundholz', 50],
       ['mine', 'lindenau', 'Schotter', 45],
       ['lindenau', 'goodsShed', 'Stückgut', 22],
+      ['westhafen', 'goodsShed', 'Seefisch', 15],
       ['lindenau', 'bw', 'Kohle', 10],
     ]);
     expect(
@@ -47,6 +48,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
       ['saw', 'Rundholz', 'receive', 50],
       ['mine', 'Schotter', 'dispatch', 45],
       ['goodsShed', 'Stückgut', 'receive', 22],
+      ['goodsShed', 'Seefisch', 'receive', 15],
       ['bw', 'Kohle', 'receive', 10],
     ]);
     expect(

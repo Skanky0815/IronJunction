@@ -117,7 +117,8 @@ export function planFreightWagons(
   visit: number | string,
   length: number,
   limit: number,
-  serves: (t: TransportOrder) => boolean = () => true,
+  serves: (t: TransportOrder) => boolean = (t) =>
+    !industry(t.from).external || t.from === 'lindenau',
 ) {
   const copy = structuredClone(s);
   assignWagons(copy);

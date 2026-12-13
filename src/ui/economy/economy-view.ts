@@ -34,6 +34,8 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
 export function transportBlocker(s: GameState, t: TransportOrder) {
   if (finished(t)) return null;
   const open = unassigned(t);
+  if (open > EPSILON && t.from === 'westhafen')
+    return `${tonnes(open)} mit eigener Übergabe in Westhafen abholen (10–16 Uhr).`;
   if (open > EPSILON && industry(t.from).external)
     return `${tonnes(open)} kommen beladen mit der nächsten Übergabe aus Lindenau.`;
   const missing = missingWagons(s, t);

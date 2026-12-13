@@ -1,3 +1,4 @@
+import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
@@ -35,6 +36,7 @@ export function vehicleBrakemanPose(
   v: Vehicle,
   pose: { x: number; y: number; angle: number },
 ) {
+  if (isNm(v)) return nmTrackPose(s, v);
   if (isKessel(v)) return kesselTrackPose(s, v);
   if (isGmlVehicle(v)) return gmlTrackPose(s, v);
   if (isIic13Vehicle(v)) return iic13TrackPose(s, v);
