@@ -114,6 +114,7 @@ it('weist manipulierte Streckenblöcke beim Laden ab', () => {
       { consistId: 'c1', direction: 'outbound', position: 10, speed: 0 },
     ],
     offers: [],
+    requests: [],
     accepted: ['c1'],
     arrivals: [],
   };

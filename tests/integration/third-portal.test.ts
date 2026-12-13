@@ -64,6 +64,7 @@ function withNorthPortal() {
     direction: 'inbound',
     trains: [],
     offers: [],
+    requests: [],
     accepted: [],
     arrivals: [],
   };

@@ -1,3 +1,4 @@
+import { departures } from '../simulation/service-dispatch';
 import { neighbourOf } from '../simulation/neighbours';
 import type {
   Consist,
@@ -24,6 +25,13 @@ function invalidNeighbour(s: GameState, line: LineBlockState) {
   const n = neighbourOf(s.network, line.id);
   return (
     !Array.isArray(line.accepted) ||
+    !Array.isArray(line.requests) ||
+    new Set(line.requests).size !== line.requests.length ||
+    line.requests.some(
+      (id) =>
+        line.accepted.includes(id) ||
+        !departures(s, line.id).some((d) => d.consistId === id),
+    ) ||
     !Array.isArray(line.arrivals) ||
     new Set(line.accepted).size !== line.accepted.length ||
     line.accepted.some((id) => !s.consists.some((c) => c.id === id)) ||
@@ -96,7 +104,7 @@ export function validateLineBlocks(s: GameState) {
     if (
       !['inbound', 'outbound'].includes(line.direction) ||
       Object.keys(line).sort().join() !==
-        'accepted,arrivals,direction,id,offers,trains'
+        'accepted,arrivals,direction,id,offers,requests,trains'
     )
       throw Error('Ungültiger Streckenblock.');
     if (invalidNeighbour(s, line)) throw Error('Ungültiger Nachbarbahnhof.');

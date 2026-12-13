@@ -1,3 +1,4 @@
+import { departures, serviceHold } from '../../simulation/service-dispatch';
 import type { Command, GameState } from '../../shared/types';
 import {
   neighbourOf,
@@ -63,14 +64,35 @@ function OfferRows({ state, line, command }: LineProps) {
   });
 }
 
-function departureLabel(accepted: boolean, pending: boolean) {
+function departureLabel(
+  accepted: boolean,
+  pending: boolean,
+  type: Command['type'],
+) {
+  if (pending && type === 'offerService') return ' · noch nicht angefragt';
   if (accepted) return ' · angenommen';
   return pending ? ' · angemeldet' : ' · angefragt';
 }
 
-function DepartureRows({ state, line, command }: LineProps) {
+function outgoingTrips(state: GameState, line: Line) {
+  const own = orderedDepartures(state, line.id).map((t) => ({
+    ...t,
+    request: { type: 'offerTransfer' as const, tripId: t.id },
+  }));
+  const services = departures(state, line.id).map((d) => ({
+    id: d.consistId,
+    consistId: d.consistId,
+    offered: line.requests.includes(d.consistId),
+    waitReason: serviceHold(state, line, d.consistId),
+    request: { type: 'offerService' as const, ...d },
+  }));
+  return [...own, ...services];
+}
+
+type Rows = LineProps & { trips: ReturnType<typeof outgoingTrips> };
+function DepartureRows({ state, line, command, trips }: Rows) {
   const name = neighbourOf(state.network, line.id).name;
-  return orderedDepartures(state, line.id).map((trip) => {
+  return trips.map((trip) => {
     const accepted = line.accepted.includes(trip.consistId);
     const train = trainName(state, trip.consistId);
     const pending = !accepted && !trip.offered;
@@ -79,7 +101,7 @@ function DepartureRows({ state, line, command }: LineProps) {
         <span>
           {train}
           <em>
-            {departureLabel(accepted, pending)}
+            {departureLabel(accepted, pending, trip.request.type)}
             {!pending && trip.waitReason && ' · ' + trip.waitReason}
           </em>
         </span>
@@ -88,7 +110,7 @@ function DepartureRows({ state, line, command }: LineProps) {
             type="button"
             className="secondary compact"
             aria-label={`${train} bei ${name} anfragen`}
-            onClick={() => command({ type: 'offerTransfer', tripId: trip.id })}
+            onClick={() => command(trip.request)}
           >
             Anfragen
           </button>
@@ -134,11 +156,10 @@ type LineProps = { state: GameState; line: Line; command: CommandFn };
 
 function LineSection({ state, line, command }: LineProps) {
   const name = neighbourOf(state.network, line.id).name;
-  const outgoing =
-    state.interlockingMode === 'manual' &&
-    orderedDepartures(state, line.id).length > 0;
+  const trips =
+    state.interlockingMode === 'manual' ? outgoingTrips(state, line) : [];
   const empty =
-    !outgoing &&
+    !trips.length &&
     !line.offers.length &&
     !line.trains.length &&
     !line.arrivals.length;
@@ -154,7 +175,7 @@ function LineSection({ state, line, command }: LineProps) {
       ) : (
         <ul>
           <OfferRows {...{ state, line, command }} />
-          {outgoing && <DepartureRows {...{ state, line, command }} />}
+          <DepartureRows {...{ state, line, command, trips }} />
           <TrainRows {...{ state, line }} />
           <ArrivalRows {...{ state, line }} />
         </ul>

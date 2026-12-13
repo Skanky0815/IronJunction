@@ -10,6 +10,7 @@ import { signalControlsMovement } from './interlocking-system';
 import { stopBoard } from './stop-markers';
 import { consistLength, locate, routeTo } from './track';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
+import { departureBlocked } from './line-blocks';
 import { fitsStationTrack } from './station-arrival';
 
 function entryMarker(s: GameState, p: PreparedRoute) {
@@ -89,6 +90,7 @@ function fitsBeforeExit(s: GameState, c: Consist, exit: Signal) {
 export function trainMayEnter(s: GameState, c: Consist, p: PreparedRoute) {
   if (c.movementMode !== 'train') return true;
   if (signalAspect(s, p.signalId) === 'halt') return false;
+  if (departureBlocked(s, c.id, p.reservation, p.path)) return false;
   if (!throughTrain(s, c)) return true;
   const at = entryMarker(s, p)?.position;
   const exit = at && exitSignal(s, at.edgeId, at.direction);

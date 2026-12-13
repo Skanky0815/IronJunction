@@ -66,6 +66,7 @@ function clearLineBlocks(s: GameState) {
     direction: 'inbound',
     trains: [],
     offers: [],
+    requests: [],
     accepted: [],
     arrivals: [],
   }));

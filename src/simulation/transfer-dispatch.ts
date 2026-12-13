@@ -1,3 +1,4 @@
+import { departures } from './service-dispatch';
 import { locate, routeTo } from './track';
 import type {
   Consist,
@@ -34,7 +35,10 @@ export function offeredRouteOwner(
   )
     return r.consistId;
   const start = locate(s.network, path, r.start);
-  const match = orderedDepartures(s, line.id).find((t) => {
+  const match = [
+    ...orderedDepartures(s, line.id),
+    ...departures(s, line.id),
+  ].find((t) => {
     if (!line.accepted.includes(t.consistId)) return false;
     const c = s.consists.find((c) => c.id === t.consistId);
     if (!c || c.offstage) return false;

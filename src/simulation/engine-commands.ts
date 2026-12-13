@@ -26,6 +26,7 @@ import { driveToWorkshop } from './engine-workshop';
 import { setBlockPostMode } from './engine-block-commands';
 import { endServiceDay } from './day-end';
 import { emergencyClearance } from './emergency-clearance';
+import { offerService } from './service-dispatch';
 import { offerTransfer } from './transfer-dispatch';
 import { grantDispatch } from './virtual-line-dispatch';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
@@ -159,6 +160,7 @@ function loadQuarry(s: GameState, command: { consistId: string }) {
 }
 function transferHandlers(): Pick<
   GlobalHandlers,
+  | 'offerService'
   | 'offerTransfer'
   | 'departTransfer'
   | 'cancelTransfer'
@@ -168,6 +170,7 @@ function transferHandlers(): Pick<
   | 'confirmTransferFormation'
 > {
   return {
+    offerService: (s, c) => offerService(s, c.lineId, c.consistId, c.visit),
     offerTransfer: (s, c) => offerTransfer(s, c.tripId),
     departTransfer: (s, c) =>
       departTransfer(s, c.consistId, c.neighbourId, c.formation),

@@ -1,3 +1,4 @@
+import { departures, processRequests, serviceHold } from './service-dispatch';
 import { offeredRouteOwner, transferHold } from './transfer-dispatch';
 import type {
   Network,
@@ -61,6 +62,7 @@ export function lineState(s: GameState, id: LineId): LineBlockState {
       direction: 'inbound',
       trains: [],
       offers: [],
+      requests: [],
       accepted: [],
       arrivals: [],
     }
@@ -183,6 +185,21 @@ export function linePermissionConflict(
     return `${lineDef(s.network, id).name}: ${neighbourName(s, id)} verweigert die Erlaubnis.`;
   return null;
 }
+export function departureBlocked(
+  s: GameState,
+  id: string,
+  r: RouteReservation,
+  path: Leg[],
+) {
+  return (
+    s.interlockingMode === 'manual' &&
+    s.lineBlocks.some(
+      (line) =>
+        serviceHold(s, line, id) &&
+        routeDirection(s, r, lineBlocksOf(s, line.id), path) === 'outbound',
+    )
+  );
+}
 export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
   const hold = transferHold(s, r.consistId);
   if (hold) return hold;
@@ -194,11 +211,15 @@ export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
       s.interlockingMode === 'manual' &&
       direction === 'outbound' &&
       lineState(s, id).direction !== direction &&
-      orderedDepartures(s, id).length
+      (orderedDepartures(s, id).length ||
+        (r.mode === 'train' && departures(s, id).length))
     )
       return `Blockrichtung auf Ausfahrt nach ${neighbourName(s, id)} stellen.`;
     const line = lineState(s, id);
     const conflict =
+      (direction === 'outbound' && r.mode === 'train'
+        ? serviceHold(s, line, r.consistId)
+        : null) ??
       linePermissionConflict(s, id, direction, r.consistId) ??
       (direction === 'outbound' && r.mode === 'train'
         ? neighbourRefusal(s, line, offeredRouteOwner(s, line, r, path))
@@ -230,7 +251,10 @@ export function takeLinePermission(
     if (message) messages.push(message);
     const line = storedLine(s, id);
     const accepted =
-      line && direction === 'outbound' && r.mode === 'train'
+      line &&
+      direction === 'outbound' &&
+      r.mode === 'train' &&
+      s.interlockingMode !== 'manual'
         ? acceptTrain(s, line, r.consistId)
         : null;
     if (accepted) messages.push(accepted);
@@ -290,6 +314,7 @@ export function tickLineBlocks(s: GameState, dt: number, entryOpen: EntryOpen) {
     moveLineTrains(s, line, entryOpen, dt);
     messages.push(...finishOutbound(s, line));
     tidyNeighbour(s, line, lineDef(s.network, line.id).edges);
+    processRequests(s, line);
   }
   return messages;
 }

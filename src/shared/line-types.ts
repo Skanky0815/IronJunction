@@ -10,6 +10,7 @@ export type LineBlockState = {
   direction: 'inbound' | 'outbound';
   trains: LineTrain[];
   offers: DispatchOffer[];
+  requests: string[];
   accepted: string[];
   arrivals: { label: string; until: number }[];
 };

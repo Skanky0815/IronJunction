@@ -76,3 +76,31 @@ it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung'
   game.send({ type: 'cancelTransfer', locomotiveId: 'lok-01' });
   expect(field.textContent).not.toContain('Lz 20003');
 });
+
+it('bietet die Weiterfahrt eines Personenzugs am Zielstellwerk genau einmal an', () => {
+  const s = loadingWorld();
+  configurePassenger(s, true, 1800);
+  const p = s.passenger!;
+  p.direction = 'eastbound';
+  const c = s.consists.find((x) => x.id === p.consistId)!;
+  delete c.offstage;
+  c.path = [{ edgeId: 'g1', direction: 1 }];
+  c.head = 350;
+  c.train = { category: 'P', number: 802 };
+  p.phase = 'departing';
+  const game = renderWithGame((ctx) => <Shell ctx={ctx} />, s);
+  fireEvent.click(screen.getByRole('button', { name: '2Stellwerk Fw' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fo Falkenried Ost' }));
+  const name = 'P 802 bei Lindenau anfragen';
+  fireEvent.click(screen.getByRole('button', { name }));
+  expect(game.commands.at(-1)).toEqual({
+    type: 'offerService',
+    lineId: 'east',
+    consistId: c.id,
+    visit: p.visit,
+  });
+  expect(screen.queryByRole('button', { name })).toBeNull();
+  expect(screen.getByTestId('line-dispatch-east').textContent).toContain(
+    'Blockrichtung',
+  );
+});

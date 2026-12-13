@@ -1,3 +1,4 @@
+import { departures } from './service-dispatch';
 import type { GameState, LineBlockState, Network } from '../shared/types';
 import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
@@ -96,7 +97,11 @@ function bound(
   if (!c) return false;
   if (line.trains.some((t) => t.consistId === consistId)) return true;
   if (c.offstage) return false;
-  if (orderedDepartures(s, line.id).some((t) => t.consistId === consistId))
+  if (
+    [...orderedDepartures(s, line.id), ...departures(s, line.id)].some(
+      (t) => t.consistId === consistId,
+    )
+  )
     return true;
   return (
     s.reservations.some((r) => r.consistId === consistId) ||

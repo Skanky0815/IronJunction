@@ -113,6 +113,7 @@ function initialLineBlocks(network: Network): GameState['lineBlocks'] {
       direction: 'inbound' as const,
       trains: [],
       offers: [],
+      requests: [],
       accepted: [],
       arrivals: [],
     }));
@@ -147,7 +148,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 100,
+    version: 101,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

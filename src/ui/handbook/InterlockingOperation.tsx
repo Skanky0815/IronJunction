@@ -62,8 +62,12 @@ function ConsentText() {
       Streckenblock auf Einfahrt (⇠) steht und der erste Abschnitt frei ist; die
       Richtung stellst du selbst am Blockapparat, die Anfrage kehrt sie nicht
       um. Die Zustimmung ist keine Einfahrt in Falkenried: Signale und
-      Fahrstraßen stellst du weiterhin selbst. Im automatischen Stellwerk
-      entfällt die Anfrage.
+      Fahrstraßen stellst du weiterhin selbst. Melde für die Ausfahrt jeden Zug
+      einzeln mit <b>Anfragen</b> beim Zielbahnhof an, auch Durchfahrer. Ist
+      dort kein Gleis frei, bleibt die Anfrage offen. Nach der Zusage brauchst
+      du die Blockrichtung Ausfahrt (⇢), einen freien ersten Abschnitt, die
+      Fahrstraße und das Ausfahrsignal auf Fahrt. Im automatischen Stellwerk
+      übernimmt das der Fahrdienstleiter.
     </p>
   );
 }
