@@ -24,6 +24,7 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
       name: 'Fahrzeugkatalog Beschaffung',
     });
     expect(catalog.textContent).toContain('Schlepptenderlok G 8.1');
+    expect(catalog.textContent).toContain('Tenderlok T 16.1');
     expect(catalog.textContent).not.toContain('Abteilwagen');
     expect(
       within(catalog).queryAllByRole('button', { name: / kaufen$/ }),

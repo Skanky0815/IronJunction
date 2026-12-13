@@ -66,6 +66,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
       'G 3',
       'G 8.1',
       'T 11',
+      'T 16.1',
     ]);
   });
 });

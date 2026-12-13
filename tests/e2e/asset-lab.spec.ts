@@ -111,6 +111,7 @@ test('autocomplete places any catalog vehicle and existing track, building and n
   for (const name of [
     'Lok · T 3',
     'Lok · T 11',
+    'Lok · T 16.1',
     'Lok · G 8.1',
     'T11',
     'G8.1',

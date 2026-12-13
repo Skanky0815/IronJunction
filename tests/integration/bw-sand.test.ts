@@ -27,7 +27,7 @@ function atTower() {
   c.head = site.distance - sandOffset(s.network, v, site, 1)! + v.length / 2;
   return s;
 }
-for (const model of ['T 3', 'T 11', 'G 8.1', 'P 8', 'S 9', 'G 3']) {
+for (const model of ['T 3', 'T 11', 'T 16.1', 'G 8.1', 'P 8', 'S 9', 'G 3']) {
   it.each([1, -1] as const)(
     'aligns ' + model + ' for sanding with orientation %s',
     (facing) => {

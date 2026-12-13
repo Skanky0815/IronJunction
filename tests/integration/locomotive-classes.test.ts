@@ -41,6 +41,7 @@ describe('Lokbauarten', () => {
       'T 3',
       'T 9.3',
       'T 11',
+      'T 16.1',
     ]);
     expect(
       locomotiveClasses.filter((c) => c.afterPeriod).map((c) => c.short),
@@ -53,7 +54,7 @@ describe('Lokbauarten', () => {
       if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
     }
     expect(shorts('P')).toEqual(['P 8', 'T 11']);
-    expect(shorts('Üb')).toEqual(['G 3', 'G 8.1', 'T 11']);
+    expect(shorts('Üb')).toEqual(['G 3', 'G 8.1', 'T 11', 'T 16.1']);
   });
 
   it.each(['Preußische T 9.3'])(
@@ -93,6 +94,20 @@ describe('Lokbauarten', () => {
     });
     expect(s.freight).toBeUndefined();
     expect(s.events.at(-1)?.message).toContain('nicht freigegeben');
+  });
+
+  it('setzt die T 16.1 vor einer Übergabe ein und erlaubt Lokzüge', () => {
+    const s = loadingWorld();
+    const locomotiveModel = 'Preußische T 16.1';
+    applyCommand(s, { type: 'requestFreight', locomotiveModel });
+    expect(s.freight?.locomotiveId).toBe('t161-01');
+    expect(s.vehicles['t161-01']).toMatchObject({
+      model: locomotiveModel,
+      maxSpeed: 40,
+      tractiveEffort: 172,
+    });
+    expect(shorts('Lz')).toContain('T 16.1');
+    expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
   it('vergibt eigene Nummern, wenn zwei Leistungen dieselbe Bauart fahren', () => {

@@ -55,6 +55,36 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die gekaufte T 16.1 mit ihren eigenen Betriebsdaten', () => {
+    const s = rich();
+    const model = 'Preußische T 16.1';
+    expect(offerFor(model)).toMatchObject({
+      price: 85000,
+      suppliers: ['preussen'],
+    });
+    const order = buy(s, model);
+    expect(s.ledger.balance).toBe(315000);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.consists.find((c) => c.id === 'uebergabe')?.vehicleIds).toContain(
+      order.id,
+    );
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      kind: 'locomotive',
+      length: 12.66,
+      weight: 84.9,
+      power: 787,
+      tractiveEffort: 172,
+      maxSpeed: 40,
+      fuel: 3000,
+      water: 8000,
+      sand: 200,
+      purchaseCost: 85000,
+      operatingCost: 42.5,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
+
   it('books the price once and delivers the vehicle with the next transfer', () => {
     const s = rich();
     const p = buy(s, OM);

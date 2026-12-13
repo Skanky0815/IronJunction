@@ -135,6 +135,14 @@ it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => 
   ).toBe('true');
 });
 
+it('zeigt die T 16.1 mit Bezugsquelle im Fuhrpark', () => {
+  render(<LandingPage />);
+  const heading = screen.getByRole('heading', { name: 'T 16.1' });
+  const card = within(heading.closest('article')!);
+  expect(card.getByText('Erhältlich bei')).toBeTruthy();
+  expect(card.getByRole('img').getAttribute('aria-label')).toContain('T 16.1');
+});
+
 it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
