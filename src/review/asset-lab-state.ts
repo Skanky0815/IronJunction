@@ -15,6 +15,13 @@ import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
+import {
+  t161HatchSetup,
+  t161CabSetup,
+  t161RearSetup,
+  t161Setup,
+  t161Defaults,
+} from './asset-lab-t161';
 import { g3Setup, g3Defaults } from './asset-lab-g3';
 import {
   workerHouseSetup,
@@ -32,7 +39,7 @@ import { smlSetup, smlDefaults } from './asset-lab-sml';
 import { g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
-import { T3_GEOMETRY, T3_COAL_INLET } from '../shared/t3-geometry';
+import { coalDefaults } from './asset-lab-coal-defaults';
 import { t3Setup, t3Defaults } from './asset-lab-t3';
 import { pw3Setup, pw3Defaults } from './asset-lab-pw3';
 import { coachCurveSetup } from './asset-lab-coach-curve';
@@ -193,6 +200,10 @@ const KEY =
     ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
     : null) ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??
+  (t161HatchSetup() ? 'ironjunction.assetLab.t161.klappen.v1' : null) ??
+  (t161CabSetup() ? 'ironjunction.assetLab.t161.stand.v1' : null) ??
+  (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
+  (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
@@ -247,6 +258,7 @@ export function defaults(): LabAsset[] {
   if (ommkSetup()) return ommkDefaults();
   if (p8Setup()) return p8Defaults();
   if (s9Setup()) return s9Defaults();
+  if (t161Setup()) return t161Defaults();
   if (g3Setup()) return g3Defaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
@@ -382,18 +394,4 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
         z: anchor.position.z,
       }
     : null;
-}
-function coalDefaults(): LabAsset[] {
-  return [
-    { id: 'B01', kind: 'coal', x: 0, y: -5.12, angle: 0 },
-    {
-      id: 'T01',
-      kind: 't3',
-      x: -T3_COAL_INLET.x - T3_GEOMETRY.center,
-      y: 0,
-      angle: 0,
-    },
-    { id: 'A01', kind: 'coal-track', x: -3, y: -13.6, angle: 0 },
-    { id: 'O01', kind: 'coal-wagon', x: -3, y: -13.6, angle: 0 },
-  ];
 }

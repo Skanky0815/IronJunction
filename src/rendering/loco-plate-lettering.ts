@@ -12,6 +12,7 @@ import {
 import type { DecalSpec, Lettering } from './lettering/lettering';
 import {
   CLASS_PLATE,
+  classLayout,
   locoIdentity,
   PLATE_COLOR,
   PLATE_GROUND,
@@ -55,8 +56,8 @@ function plaque(lettering: Lettering, text: string, spec: DecalSpec) {
 }
 
 function classPlate(lettering: Lettering, cls: string, spec: DecalSpec) {
-  const [letters, figures = ''] = cls.split(' '),
-    box = centred(CLASS_PLATE / 2 + RIM);
+  const { letters, figures, width, letterX, figureX } = classLayout(cls),
+    box = centred(width / 2 + RIM, CLASS_PLATE / 2 + RIM);
   lettering.quads.push(
     spriteQuad('squareGround', spec, box, PLATE_GROUND),
     spriteQuad('squareRim', spec, box, PLATE_RIM),
@@ -68,12 +69,12 @@ function classPlate(lettering: Lettering, cls: string, spec: DecalSpec) {
       fill: PLATE_COLOR,
       anchor: [figures ? 1 : 0.5, 0.5],
     },
-    shiftedSpec(spec, figures ? 6 : 0, -2),
+    shiftedSpec(spec, letterX, -2),
   );
   if (figures)
     lettering.add(
       { text: figures, size: 26, fill: PLATE_COLOR, anchor: [0, 0.5] },
-      shiftedSpec(spec, 8, 10),
+      shiftedSpec(spec, figureX, 10),
     );
 }
 

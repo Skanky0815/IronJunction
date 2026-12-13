@@ -14,6 +14,7 @@ import { pwPreviewSpec } from './asset-lab-pw-preview';
 import { smlPreviewSpec } from './asset-lab-sml-preview';
 import { p8PreviewSpec } from './asset-lab-p8-preview';
 import { s9PreviewSpec } from './asset-lab-s9';
+import { t161PreviewSpec } from './asset-lab-t161';
 import { g3PreviewSpec } from './asset-lab-g3';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
@@ -186,6 +187,7 @@ function locomotivePreviewSpec(
 ) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
+  if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);

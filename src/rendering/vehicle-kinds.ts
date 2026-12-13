@@ -30,6 +30,10 @@ import { isG81Vehicle } from './g81-vehicle';
 type Kind = Pick<Vehicle, 'model' | 'kind'>;
 
 export const VEHICLE_KINDS = [
+  [
+    't161',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische T 16.1',
+  ],
   ['t11', isT11Vehicle],
   ['t3', isT3Vehicle],
   ['g81', isG81Vehicle],

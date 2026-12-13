@@ -22,13 +22,14 @@ export function t11GameMotion(
   old: T11GameMotion,
   v: Vehicle,
   s: GameState,
+  radius = T11.radius,
 ): T11GameMotion {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id)),
     dt = s.paused || old.time === null ? 0 : Math.max(0, s.time - old.time),
     speed = (c?.speed ?? 0) * v.facing,
     phase =
       old.phase -
-      ((Math.max(0, v.mileage - old.mileage) * 1000) / T11.radius) * v.facing;
+      ((Math.max(0, v.mileage - old.mileage) * 1000) / radius) * v.facing;
   const opening = !speed ? c?.service?.kind : undefined;
   return {
     phase,

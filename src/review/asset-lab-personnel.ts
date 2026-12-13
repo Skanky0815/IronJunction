@@ -192,13 +192,19 @@ export function describePersonnel() {
 
 function personnelFaces(parts: PlacedPart[], variant: string) {
   const faces = assemblyFaces(parts);
-  const planes = variant.startsWith('cab-cutaway')
-    ? faces.filter(
-        (f) =>
-          f.normal.z > 0.99 &&
-          f.points.every((p) => Math.abs(p.z - 1.23) < 1e-7),
-      )
-    : [];
+  const floor = variant.startsWith('t161-open')
+    ? 1.595
+    : variant.startsWith('cab-cutaway')
+      ? 1.23
+      : null;
+  const planes =
+    floor !== null
+      ? faces.filter(
+          (f) =>
+            f.normal.z > 0.99 &&
+            f.points.every((p) => Math.abs(p.z - floor) < 1e-7),
+        )
+      : [];
   return orderCoachFaces(faces, planes);
 }
 
@@ -252,6 +258,9 @@ function personnelVariants(): Record<string, string> {
     'wagon-coach': 'D · Rangierer am Abteilwagen',
     'wagon-pw3': 'D · Rangierer am Pw3',
     t3: 'E · T3 mit Personal',
+    t161: 'E · T 16.1 mit Personal',
+    't161-open': 'F · T 16.1 · Einblick',
+    't161-open-reverse': 'F · T 16.1 · Rückwärtsfahrt',
     t11: 'E · T11 mit Personal',
     cab: 'E · G8.1 mit Personal',
     'cab-cutaway': 'F · Führerstand · Einblick',

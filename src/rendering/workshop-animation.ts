@@ -54,16 +54,23 @@ export function previewWorkshop(
 export function updateWorkshop(object: Container, s: GameState, id: string) {
   const paint = workshops.get(object);
   if (!paint) return false;
+  const timing = workshopTiming(s, id);
+  return timing ? paint(timing.elapsed, timing.remaining) : paint(0, 0);
+}
+export function workshopTiming(s: GameState, id: string) {
   const train = s.consists.find((c) => c.vehicleIds[0] === id);
   if (
     !train ||
     train.service?.kind !== 'repair' ||
     locate(s.network, train.path, train.head).edgeId !== SMOKEBOX_TRACK
   )
-    return paint(0, 0);
+    return null;
   const service = train.service;
   const duration = service.maintenance
     ? MAINTENANCE.duration
     : SERVICE_DURATION.repair;
-  return paint(duration - service.remaining, service.remaining);
+  return {
+    elapsed: duration - service.remaining,
+    remaining: service.remaining,
+  };
 }

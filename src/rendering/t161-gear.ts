@@ -1,0 +1,217 @@
+import { T161 } from '../shared/t161-geometry';
+import { T11 } from './t11-spec';
+import { point as p, type Vec3, type Part } from './modular/assembly';
+import { box, tube } from './platform-primitives';
+import { LOCO_PAINT as c } from './loco-paint';
+import { t11Wheel } from './t11-wheel';
+import { t11Phase } from './t11-kinematics';
+
+export { T161 };
+export const sides = [-1, 1];
+export const part = (
+  id: string,
+  shapes: Part['shapes'],
+  anchors?: Part['anchors'],
+): Part => ({
+  id: 't161:' + id,
+  origin: p(),
+  anchors,
+  shapes: shapes.map((shape) =>
+    !shape.material &&
+    shape.color !== c.motion &&
+    Object.values(c).includes(shape.color)
+      ? { ...shape, material: 'locomotivePaint' }
+      : shape,
+  ),
+});
+const steel = T11.gearSteel;
+function axle(x: number, rotation: number) {
+  return [
+    part(
+      'axle:' + x,
+      [tube(p(x, -0.78, 0.675), p(x, 0.78, 0.675), 0.09, c.black)],
+      { centre: p(x, 0, 0.675) },
+    ),
+    ...sides.flatMap((s) =>
+      t11Wheel(
+        x,
+        T161.radius,
+        s,
+        true,
+        rotation,
+        true,
+        x === T161.axles[2],
+      ).map((w) => ({
+        ...w,
+        parent: undefined,
+        id: w.id.replace('t11:', 't161:'),
+      })),
+    ),
+  ];
+}
+function cylinders(s: number) {
+  const y = s * T161.cylinder.y;
+  return part(
+    'cylinder:' + s,
+    [
+      tube(p(4.01, y, 0.88), p(5.01, y, 0.88), 0.407, c.green),
+      box(4.01, y - 0.35, 1, 1, 0.7, 0.54, c.green),
+      ...[3.97, 5.01].flatMap((x) => [
+        tube(p(x, y, 0.88), p(x + 0.05, y, 0.88), 0.41, c.black),
+        tube(p(x, y, 1.32), p(x + 0.05, y, 1.32), 0.18, c.black),
+      ]),
+      tube(p(5.06, y, 0.88), p(5.25, y, 0.88), 0.09, c.black),
+      box(2.45, y - 0.08, 1.04, 1.56, 0.16, 0.07, steel),
+      box(1.38, y - 0.06, 1.14, 1.15, 0.12, 0.08, c.red),
+      ...[1.38, 2.44].map((x) =>
+        box(x, y - 0.06, 1.22, 0.09, 0.12, 0.24, c.red),
+      ),
+      tube(p(1.83, y, 1.23), p(1.83, s * 1.32, 1.23), 0.065, steel),
+    ],
+    { steam: { ...T161.cylinder, y } },
+  );
+}
+export function pins(s: number, rotation: number) {
+  const a = t11Phase(s, rotation),
+    r = T161.stroke / 2;
+  return T161.axles.map((x) =>
+    p(x + r * Math.cos(a), s * 1.01, T161.radius + r * Math.sin(a)),
+  );
+}
+function rods(s: number, rotation: number) {
+  const joints = pins(s, rotation),
+    d = joints[2],
+    y = s * 1.14;
+  const cross = p(d.x + Math.sqrt(3.04 ** 2 - (0.88 - d.z) ** 2), y, 0.88);
+  return [
+    cranks(s, joints),
+    part(
+      'coupling-rods:' + s,
+      joints.slice(1).flatMap((j, i) => fluted(joints[i], j, 0.048, s)),
+    ),
+    part(
+      'connecting-rod:' + s,
+      [
+        ...fluted({ ...d, y }, cross, 0.058, s),
+        box(cross.x - 0.15, y - 0.09, 0.76, 0.3, 0.18, 0.28, steel),
+        tube(cross, p(4.15, y, 0.88), 0.045, steel),
+      ],
+      { cross },
+    ),
+    valve(s, rotation, cross.x),
+  ];
+}
+function fluted(from: Vec3, to: Vec3, r: number, s: number) {
+  const y = from.y + s * (r - 0.006);
+  return [
+    tube(from, to, r, steel),
+    tube({ ...from, y }, { ...to, y }, r * 0.4, c.red),
+  ];
+}
+function rocker(s: number, rotation: number) {
+  const a = t11Phase(s, rotation),
+    y = s * 1.26;
+  const e = p(
+    T161.axles[2] - 0.17 * Math.sin(a),
+    y,
+    0.675 + 0.17 * Math.cos(a),
+  );
+  const pivot = p(T161.axles[2] + 1.65, y, 1.23),
+    dx = pivot.x - e.x,
+    dz = pivot.z - e.z;
+  const distance = Math.hypot(dx, dz),
+    r = 0.56;
+  const b =
+    Math.atan2(dz, dx) -
+    Math.acos((distance ** 2 + 1.68 ** 2 - r * r) / (2 * distance * 1.68));
+  const foot = p(e.x + 1.68 * Math.cos(b), y, e.z + 1.68 * Math.sin(b));
+  const head = p(
+    pivot.x + (pivot.x - foot.x) * 0.22,
+    y,
+    pivot.z + (pivot.z - foot.z) * 0.22,
+  );
+  return { e, foot, pivot, head };
+}
+function combination(head: Vec3, union: Vec3) {
+  const pose = (angle: number) => {
+    const dx = Math.sin(angle),
+      dz = Math.cos(angle);
+    const z = 1.36 + 0.2 * dz;
+    const x = head.x + Math.sqrt(1.56 ** 2 - (z - head.z) ** 2);
+    const upper = p(x, head.y, z);
+    const slide = p(x + 0.2 * dx, head.y, 1.36);
+    const lower = p(x + 0.94 * dx, head.y, z - 0.94 * dz);
+    return { upper, slide, lower };
+  };
+  let lo = -0.85,
+    hi = 0.95;
+  for (let i = 0; i < 24; i++) {
+    const a = (lo + hi) / 2;
+    const { lower } = pose(a);
+    const reach = Math.sqrt(Math.max(0, 0.35 ** 2 - (lower.z - union.z) ** 2));
+    if (lower.x < union.x + reach) lo = a;
+    else hi = a;
+  }
+  return pose((lo + hi) / 2);
+}
+function valve(s: number, rotation: number, x: number) {
+  const { e, foot, pivot, head } = rocker(s, rotation);
+  const y = head.y,
+    d = pins(s, rotation)[2];
+  const union = p(x - 0.045, y, 0.655);
+  const { upper, slide, lower } = combination(head, union);
+  return part(
+    'valve:' + s,
+    [
+      tube({ ...d, y }, e, 0.045, steel),
+      ...fluted(e, foot, 0.039, s),
+      tube(foot, head, 0.044, steel),
+      tube(head, upper, 0.037, steel),
+      tube(slide, p(4.13, y, 1.36), 0.033, steel),
+      tube(upper, lower, 0.039, steel),
+      tube(lower, union, 0.033, steel),
+      tube(union, p(x, s * 1.14, 0.88), 0.044, steel),
+      ...[e, foot, pivot, head, upper, slide, lower, union].map((j) =>
+        tube({ ...j, y: y - 0.06 }, { ...j, y: y + 0.06 }, 0.054, steel),
+      ),
+    ],
+    { upper, slide, lower, union, head, pivot, foot, eccentric: e },
+  );
+}
+function airTank() {
+  return part('air-tank', [
+    tube(p(-2.41, 1.16, 1.2), p(-1.6, 1.16, 1.2), 0.162, c.red),
+    ...[-2.41, -1.65].map((x) =>
+      tube(p(x, 1.16, 1.2), p(x + 0.05, 1.16, 1.2), 0.172, c.darkRed),
+    ),
+    ...[-2.28, -1.8].map((x) => box(x, 1.1, 1.32, 0.06, 0.12, 0.14, c.darkRed)),
+  ]);
+}
+export function t161Gear(rotation: number) {
+  return [
+    airTank(),
+    ...T161.axles.flatMap((x) => axle(x, rotation)),
+    ...sides.flatMap((s) => [cylinders(s), ...rods(s, rotation)]),
+  ];
+}
+
+function cranks(s: number, joints: ReturnType<typeof pins>) {
+  return part(
+    'cranks:' + s,
+    joints.flatMap((j, i) => [
+      tube(
+        p(T161.axles[i], s * 0.895, 0.675),
+        p(j.x, s * 0.895, j.z),
+        0.075,
+        c.red,
+      ),
+      tube(
+        p(j.x, s * 0.85, j.z),
+        p(j.x, i === 2 ? s * 1.25 : s * 1.09, j.z),
+        0.078,
+        steel,
+      ),
+    ]),
+    Object.fromEntries(joints.map((j, i) => ['pin:' + i, j])),
+  );
+}

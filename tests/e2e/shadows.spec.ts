@@ -231,7 +231,13 @@ for (const [mode, engine] of [
     await expect
       .poll(async () => (await poses()).poses ?? 0)
       .toBeGreaterThan(40);
-    expect((await poses()).rebuilds).toBeLessThanOrEqual(16);
+    const fleetSize = 7;
+    const initial = await poses();
+    expect(initial.rebuilds).toBeLessThanOrEqual(4 * fleetSize);
+    await expect
+      .poll(async () => (await poses()).poses ?? 0)
+      .toBeGreaterThan((initial.poses ?? 0) + 10 * fleetSize);
+    expect((await poses()).rebuilds).toBe(initial.rebuilds);
     expect(errors).toEqual([]);
   });
 
