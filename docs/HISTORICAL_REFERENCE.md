@@ -786,7 +786,7 @@ Für Preußen, Bayern, Sachsen, Württemberg und Baden verwenden wir bei A6 und 
 
 Die angenommenen Handbremsgewichte der langen Ausführungen betragen 8 t beim A6 und 10 t beim A7. Beim A6 verwendet die Kohlezustellung die vorhandenen Regeln für 15 t und die bestätigte Entladeseite. Für den Kr bleiben Kalk, Düngesalze und Zement Katalogangaben. Im Testgleis lassen sich die freie Stirnwand des A6 und seine Seitentüren getrennt bewegen. Auch die beweglichen Deckel des A7 dienen der Demonstration. Die Varianten sind unter `setup=a6-a7` und auf der Kartenebene `e2e-wagen-a6-a7` zugänglich.
 
-## Preußische T 16.1 · Entwurf Essen 8158 (#106)
+## Preußische T 16.1 · Essen 8158 (#106)
 
 Die Darstellung orientiert sich an einer Länderbahnmaschine um 1915–1920 mit Vorwärmer auf dem Kesselscheitel und ohne späteren Speisedom. Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_16.1) nennt für E h2t 12,66 m über Puffer, 5,80 m Gesamtachsstand, 1,35 m Raddurchmesser, 660 mm Hub, 1,50 m Langkesseldurchmesser und Antrieb auf den dritten Radsatz. Das Modell hat fünf gekuppelte Radsätze, zwei Seitenwasserkästen und einen rückwärtigen Kohlenkasten. Die gemeinsam parametrisierte Speichenradgeometrie verwendet hier 675 mm Radius.
 

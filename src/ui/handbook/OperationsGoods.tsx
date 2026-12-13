@@ -66,28 +66,27 @@ export function CatalogSection() {
   return (
     <Section title="Fahrzeugkatalog">
       <p>
-        „Fahrzeugkatalog“ im Haupt- oder Pausemenü öffnet den Katalog der
-        verfügbaren Lok- und Wagenbauarten mit Ansicht, technischen Daten,
-        Kaufpreis und Unterhalt. Über die Wappen grenzt du jede Fahrzeuggruppe
-        auf eine Bahnverwaltung ein. <b>Alle</b> hebt den Filter auf.
-        Abteilwagen sind nach drei und vier Achsen gruppiert, Durchgangswagen
-        bilden eine eigene Familie. Unter „Bauart“ wählst du eine Bauart der
-        Familie; Varianten wie mit oder ohne Bremserhaus schaltest du mit den
-        beschrifteten Buttons um. Ansicht und Daten folgen der gewählten
-        Ausführung. Der Kesselwagen P fährt nur im Durchgangsverkehr mit. Die
-        Suche findet weiterhin einzelne Gattungen wie C3 oder ABC4. Einsetzen
-        lassen sich T 3, T 11, G 3, G 8.1, P 8 und S 9; Werte ohne Beleg sind
-        als „Annahme“ markiert. Die preußischen Rungenwagen II d 5 nehmen
-        Rundholz und Schnittholz auf, der lange Sml A11 Schnittholz. Beide
-        fassen im Spiel bis zu 14 t je Ladearbeit. Für die Bremsprüfung zählt
-        beim II d 5 nur die Ausführung mit Bremserhaus als Handbremswagen. Der
-        vierachsige SSml transportiert bis zu 30 t Schnittholz und besitzt immer
-        ein Bremserhaus. Auch der Sml (Ru) nimmt Schnittholz und Rundholz auf.
-        Gedeckte Wagen nehmen kein Schnittholz auf. Der G A2 fasst bis zu 10 t
-        Stückgut, der Gml bis zu 14 t. Beim Gml zählt nur die Ausführung mit
-        Bremserhaus als Handbremswagen. Der dreiachsige G II c 13 hat immer ein
-        Bremserhaus und fasst bis zu 14 t Stückgut oder 8 t Expressgut. Der
-        PwPost fasst bis zu 3 t Post.
+        Im Haupt- oder Pausemenü zeigt der „Fahrzeugkatalog“ Bauarten,
+        technische Daten, Kaufpreis und Unterhalt. Wappen filtern nach
+        Bahnverwaltung. <b>Alle</b> hebt den Filter auf. Abteilwagen sind nach
+        drei und vier Achsen gruppiert, Durchgangswagen bilden eine eigene
+        Familie. Unter „Bauart“ wählst du eine Bauart der Familie; Varianten wie
+        mit oder ohne Bremserhaus schaltest du mit den beschrifteten Buttons um.
+        Ansicht und Daten folgen der gewählten Ausführung. Der Kesselwagen P
+        fährt nur im Durchgangsverkehr mit. Die Suche findet weiterhin einzelne
+        Gattungen wie C3 oder ABC4. Einsetzen lassen sich T 3, T 11, T 16.1, G
+        3, G 8.1, P 8 und S 9. Die T 16.1 eignet sich für schweres Rangieren,
+        Übergaben und Lokzüge. Werte ohne Beleg sind als „Annahme“ markiert. Die
+        preußischen Rungenwagen II d 5 nehmen Rundholz und Schnittholz auf, der
+        lange Sml A11 Schnittholz. Beide fassen im Spiel bis zu 14 t je
+        Ladearbeit. Für die Bremsprüfung zählt beim II d 5 nur die Ausführung
+        mit Bremserhaus als Handbremswagen. Der vierachsige SSml transportiert
+        bis zu 30 t Schnittholz und besitzt immer ein Bremserhaus. Auch der Sml
+        (Ru) nimmt Schnittholz und Rundholz auf. Gedeckte Wagen nehmen kein
+        Schnittholz auf. Der G A2 fasst bis zu 10 t Stückgut, der Gml bis zu 14
+        t. Beim Gml zählt nur die Ausführung mit Bremserhaus als Handbremswagen.
+        Der dreiachsige G II c 13 hat immer ein Bremserhaus und fasst bis zu 14
+        t Stückgut oder 8 t Expressgut. Der PwPost fasst bis zu 3 t Post.
       </p>
     </Section>
   );

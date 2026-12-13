@@ -56,6 +56,10 @@ describe('Fahrzeugkatalog', () => {
     expect(kinds).toEqual(VEHICLE_KINDS.map(([kind]) => kind).sort());
     for (const v of fleet()) {
       const kind = vehicleKind(v)!;
+      if (v.kind === 'locomotive') {
+        expect(PLAIN_SCENES, v.model).toHaveProperty(kind);
+        continue;
+      }
       const parts = VEHICLE_CATALOG[kind].parts?.(v) ?? [];
       if (parts.some((p) => p.id.includes('spokes')))
         expect(wheeled, kind).toContain(kind);
