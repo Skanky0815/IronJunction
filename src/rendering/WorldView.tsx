@@ -97,7 +97,7 @@ function useWorldScene(props: WorldViewProps) {
   const layout = layoutKey(props.state.network);
   useMountedWorld(
     { host, current, plates, setLoading, setRenderError },
-    `${layout}/${props.shadows !== false}/${props.trees ?? 'near'}`,
+    `${layout}/${props.trees ?? 'near'}`,
   );
   return {
     host,

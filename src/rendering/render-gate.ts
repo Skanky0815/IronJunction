@@ -47,7 +47,7 @@ export function sameVisualState(a: GameState, b: GameState) {
 }
 
 export function createRenderGate(
-  { app, element }: WorldContext,
+  { app, element, props }: WorldContext,
   camera: Camera,
 ) {
   const profile = createTownProfile(element);
@@ -56,7 +56,7 @@ export function createRenderGate(
     frames = 0;
   return (changed: boolean, now = performance.now()) => {
     const { scale, tx, ty } = camera.view;
-    const next = `${scale}|${tx}|${ty}|${app.renderer.width}|${app.renderer.height}`;
+    const next = `${scale}|${tx}|${ty}|${app.renderer.width}|${app.renderer.height}|${props.current.shadows}`;
     if (
       !profile.active() &&
       !changed &&

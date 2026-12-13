@@ -10,6 +10,7 @@ type Stats = {
   drawCalls: number;
   meshes: number;
   shadows: boolean;
+  shadowMapAllocated: boolean;
   shadowReused: boolean;
   culled: number;
   groups: number;
@@ -65,17 +66,21 @@ function record(page: Page, frames: number) {
   }, frames);
 }
 
-async function picture(page: Page, query: string) {
-  await open(page, query);
-  await expect(map(page)).toHaveAttribute(
-    'data-rendered-frames',
-    /^([2-9]|\d\d+)$/,
-  );
+async function picture(page: Page) {
   const shot = await map(page).locator('canvas').screenshot();
   return `data:image/png;base64,${shot.toString('base64')}`;
 }
 
-function compare(page: Page, three: string, pixi: string) {
+async function compareShadows(page: Page, hour: number) {
+  await open(page, `uhrzeit=${hour}&schatten=an`);
+  await expect(map(page)).toHaveAttribute('data-build-pending', 'false');
+  const enabled = await picture(page);
+  const dialog = await openOptions(page, 'Ansicht');
+  await dialog.getByRole('switch', { name: 'Schatten anzeigen' }).click();
+  await closeOptions(page);
+  await page.mouse.move(0, 0);
+  await expect.poll(async () => (await stats(page))?.shadows).toBe(false);
+  const disabled = await picture(page);
   return page.evaluate(
     async ([a, b]) => {
       const pixels = async (url: string) => {
@@ -104,7 +109,7 @@ function compare(page: Page, three: string, pixi: string) {
         brighter: out.brighter / count,
       } satisfies Difference;
     },
-    [three, pixi],
+    [enabled, disabled],
   );
 }
 
@@ -179,29 +184,23 @@ test('redraws the shadow map only while something in view changes', async ({
   expect(again.passes).toBeLessThanOrEqual(30);
 });
 
-test('matches the Pixi models at night', async ({ page }) => {
-  const night = await compare(
-    page,
-    await picture(page, 'uhrzeit=2&schatten=an'),
-    await picture(page, 'uhrzeit=2&schatten=aus'),
-  );
+test('keeps the same night lighting with shadows disabled', async ({
+  page,
+}) => {
+  const night = await compareShadows(page, 2);
   expect(night.mean).toBeLessThan(0.3);
   expect(night.darker + night.brighter).toBeLessThan(0.002);
 });
 
 test('only darkens the map by day', async ({ page }) => {
-  const day = await compare(
-    page,
-    await picture(page, 'uhrzeit=10&schatten=an&dunst=aus'),
-    await picture(page, 'uhrzeit=10&schatten=aus'),
-  );
+  const day = await compareShadows(page, 10);
   expect(day.darker).toBeGreaterThan(0.005);
   expect(day.brighter).toBeLessThan(0.002);
 });
 
 for (const [mode, engine] of [
   ['an', 'three'],
-  ['aus', 'pixi'],
+  ['aus&renderer=pixi', 'pixi'],
 ])
   test(`moves running gear by pose matrices with ${engine}`, async ({
     page,
@@ -252,25 +251,33 @@ test('casts no shadows after sunset', async ({ page }) => {
   expect((await drawn(page)).shadows).toBe(false);
 });
 
-test('the shadow switch rebuilds the map and is remembered', async ({
+test('toggles sunlight shadows in place and remembers the setting', async ({
   page,
 }) => {
-  await open(page, 'uhrzeit=12');
-  await expect(map(page)).toHaveAttribute('data-engine', 'pixi');
+  await open(page, 'testebene=e2e-testgleis&uhrzeit=12');
+  const canvas = map(page).locator('canvas');
+  const original = await canvas.elementHandle();
+  const state = async (enabled: boolean) => {
+    await expect(map(page)).toHaveAttribute('data-engine', 'three');
+    await expect
+      .poll(() => stats(page))
+      .toMatchObject({
+        shadows: enabled,
+        shadowMapAllocated: enabled,
+      });
+  };
+  await state(false);
   const dialog = await openOptions(page, 'Ansicht');
   const toggle = dialog.getByRole('switch', { name: 'Schatten anzeigen' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await expect(map(page)).toHaveAttribute('data-engine', 'three');
-  expect((await drawn(page)).shadows).toBe(true);
+  for (const enabled of [true, false, true]) {
+    await toggle.click();
+    await state(enabled);
+    expect(await original.evaluate((node) => node.isConnected)).toBe(true);
+  }
   await closeOptions(page);
   await page.reload();
   await ready(page);
-  await expect(map(page)).toHaveAttribute('data-engine', 'three');
-  const again = await openOptions(page, 'Ansicht');
-  await again.getByRole('switch', { name: 'Schatten anzeigen' }).click();
-  await expect(map(page)).toHaveAttribute('data-engine', 'pixi');
+  await state(true);
 });
 
 test('comes back with Three.js after a lost WebGL context', async ({

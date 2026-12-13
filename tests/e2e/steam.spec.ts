@@ -35,11 +35,13 @@ test('a starting locomotive steams in the Three.js path and the map rests afterw
     .poll(async () => (await steam(page))?.puffs ?? 0)
     .toBeGreaterThan(8);
   const smoking = await passes(page);
+  await expect
+    .poll(async () => (await steam(page))?.emitted ?? 0)
+    .toBeGreaterThan(40);
   await page.getByRole('button', { name: '4×', exact: true }).click();
   await expect
     .poll(async () => (await steam(page))?.puffs ?? -1, { timeout: 40000 })
     .toBe(0);
-  expect((await steam(page))!.emitted).toBeGreaterThan(40);
   await page.waitForTimeout(1200);
   const rested = await frames(page);
   await page.waitForTimeout(3000);
@@ -47,12 +49,20 @@ test('a starting locomotive steams in the Three.js path and the map rests afterw
   expect(await passes(page)).toBeLessThan(smoking);
 });
 
-test('without shadows the map shows no steam and stays free of errors', async ({
+test('steam remains visible with sunlight shadows off', async ({ page }) => {
+  await start(page, 'schatten=aus&uhrzeit=12');
+  await expect(map(page)).toHaveAttribute('data-engine', 'three');
+  await expect
+    .poll(async () => (await steam(page))?.puffs ?? 0)
+    .toBeGreaterThan(8);
+});
+
+test('the Pixi fallback shows no steam and stays free of errors', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await start(page, 'schatten=aus');
+  await start(page, 'schatten=aus&renderer=pixi');
   await expect(map(page)).toHaveAttribute('data-engine', 'pixi');
   await page.waitForTimeout(1500);
   expect(await steam(page)).toBeNull();

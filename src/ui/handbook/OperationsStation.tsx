@@ -129,6 +129,24 @@ function FormatItem() {
   );
 }
 
+function MenuOptionsItem() {
+  return (
+    <li>
+      Im <b>Menü</b> beginnst du ein neues Spiel, speicherst und lädst den
+      Spielstand im Browser mit der aktuellen Kartenansicht. Vor Neustart oder
+      Laden warnt es bei ungespeicherten Änderungen. Unter <b>Optionen</b>{' '}
+      wechselst du zwischen manuellem und automatischem Stellwerk und schaltest
+      Anzeigen wie Ladezonen, Betrieb und Wartung, Blockabschnitte, Gleisnamen
+      oder Auswahlrahmen um. Unter „Ansicht → Oberfläche“ schaltest du einen
+      dunklen Modus und eine FPS-Anzeige ein; beides gilt für diesen Browser.
+      Ruckelt die Karte, stelle unter „Ansicht“ die Bäume auf „3D nah“ oder
+      „Flach“ oder schalte Schatten oder Dampf und Rauch aus. „Schatten“
+      schaltet nur die Sonnenschatten um. Lampenlicht und Dunst bleiben
+      erhalten. Dort lassen sich auch alle Tasten umbelegen.
+    </li>
+  );
+}
+
 export function SaveSection() {
   return (
     <Section title="Zeit, Optionen und Spielstände">
@@ -142,18 +160,7 @@ export function SaveSection() {
           schließen es, und das Spiel läuft weiter, wenn es vorher lief. Alle
           Abläufe rechnen in Betriebszeit, in der Pause steht alles still.
         </li>
-        <li>
-          Im <b>Menü</b> beginnst du ein neues Spiel, speicherst und lädst den
-          Spielstand im Browser mit der aktuellen Kartenansicht. Vor Neustart
-          oder Laden warnt es bei ungespeicherten Änderungen. Unter{' '}
-          <b>Optionen</b> wechselst du zwischen manuellem und automatischem
-          Stellwerk und schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
-          Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Unter „Ansicht →
-          Oberfläche“ schaltest du einen dunklen Modus und eine FPS-Anzeige ein;
-          beides gilt für diesen Browser. Ruckelt die Karte, stelle unter
-          „Ansicht“ die Bäume auf „3D nah“ oder „Flach“ oder schalte Schatten
-          oder Dampf und Rauch aus. Dort lassen sich auch alle Tasten umbelegen.
-        </li>
+        <MenuOptionsItem />
         <FormatItem />
       </ul>
     </Section>

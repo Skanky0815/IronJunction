@@ -75,7 +75,7 @@ async function brightness(page: Page, spot: Spot) {
 
 for (const [shadows, engine] of [
   ['an', 'three'],
-  ['aus', 'pixi'],
+  ['aus&renderer=pixi', 'pixi'],
 ])
   test(`a wagon in front hides a locomotive lamp at night (${engine})`, async ({
     page,
@@ -100,7 +100,7 @@ test('lamps light the models through the light field and the map rests afterward
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, 'uhrzeit=22&schatten=an');
+  await open(page, 'uhrzeit=22&schatten=aus');
   await expect(map(page)).toHaveAttribute('data-local-lights', 'field');
   await expect.poll(async () => (await stats(page))?.lights ?? 0).toBe(2);
   await page.waitForTimeout(1200);

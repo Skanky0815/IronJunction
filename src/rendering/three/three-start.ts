@@ -3,7 +3,6 @@ import type { Camera } from '../world-view-camera';
 import type { WorldContext } from '../world-view-types';
 import type { SteamSurface } from '../steam/steam-surface';
 import { beginModelCapture, stopModelCapture } from './model-engine';
-import { shadowsEnabled } from './shadow-option';
 import { setHaze } from '../gpu/gpu-daylight';
 
 type ThreeWorld = typeof import('./three-world');
@@ -16,7 +15,12 @@ const NONE = {
 };
 
 export async function loadThreeModels() {
-  if (!shadowsEnabled() || loaded) return;
+  if (loaded) return;
+  if (
+    __TEST_LEVELS__ &&
+    new URLSearchParams(location.search).get('renderer') === 'pixi'
+  )
+    return;
   try {
     loaded = await import('./three-world');
   } catch (error) {
@@ -25,7 +29,7 @@ export async function loadThreeModels() {
 }
 
 function mount(ctx: WorldContext) {
-  if (!loaded || !shadowsEnabled()) return null;
+  if (!loaded) return null;
   try {
     return timed('threeSetup', () => loaded!.mountThreeWorld(ctx));
   } catch (error) {

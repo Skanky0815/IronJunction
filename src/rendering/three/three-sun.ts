@@ -1,3 +1,4 @@
+import type { WebGLRenderer } from 'three';
 import { DirectionalLight, Vector3 } from 'three';
 import type { ShadowFit } from './shadow-fit';
 
@@ -35,4 +36,16 @@ export function aimSun(sun: DirectionalLight, fit: ShadowFit) {
   camera.right = camera.top = half;
   camera.far = fit.far;
   camera.updateProjectionMatrix();
+}
+
+export function setSunShadows(
+  sun: DirectionalLight,
+  three: WebGLRenderer,
+  enabled: boolean,
+) {
+  sun.castShadow = three.shadowMap.enabled = enabled;
+  if (enabled) return;
+  sun.shadow.dispose();
+  sun.shadow.map = null;
+  sun.shadow.mapPass = null;
 }

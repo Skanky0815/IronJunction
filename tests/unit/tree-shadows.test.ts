@@ -300,7 +300,7 @@ describe('shadow map reuse with trees', () => {
     const fit = fitAt(x, 290, hour),
       casters: Object3D[] = [],
       seen: number[] = [];
-    trees.aim(fit, shadowFitKey(fit), view);
+    trees.aim(fit, shadowFitKey(fit), view, true);
     trees.cast(casters, seen);
     return { key: shadowFitKey(fit), casters, seen };
   }
@@ -312,6 +312,19 @@ describe('shadow map reuse with trees', () => {
     expect(trees.counts().treeGroups).toBe(1);
     expect(trees.counts().treeCards).toBeGreaterThan(5);
     expect(trees.shown.length).toBe(2);
+  });
+
+  it('keeps visible cards and restores the canopy at the same camera pose', () => {
+    const trees = grove(),
+      fit = fitAt(640, 290, 12);
+    cast(trees, 640);
+    const before = trees.counts();
+    expect(before.canopies).toBeGreaterThan(0);
+    trees.releaseCanopies();
+    trees.aim(fit, shadowFitKey(fit), view, false);
+    expect(trees.counts()).toEqual({ ...before, canopies: 0 });
+    cast(trees, 640);
+    expect(trees.counts()).toEqual(before);
   });
 
   it('keeps the shadow map while camera and sun stand still', () => {
@@ -348,7 +361,7 @@ describe('shadow map reuse with trees', () => {
   it('draws no tree anywhere once nothing is near', () => {
     const trees = grove(),
       fit = fitAt(-1500, -400);
-    trees.aim(fit, shadowFitKey(fit), view);
+    trees.aim(fit, shadowFitKey(fit), view, true);
     expect(trees.counts().treeCards).toBe(0);
     expect(trees.shown.length).toBe(1);
   });

@@ -38,9 +38,14 @@ function gate() {
     render: () => renders++,
     renderer: { width: 800, height: 600 },
   };
-  const ctx = { app, element: { dataset: {} } } as unknown as WorldContext;
+  const props = { current: { shadows: true } };
+  const ctx = {
+    app,
+    props,
+    element: { dataset: {} },
+  } as unknown as WorldContext;
   const render = createRenderGate(ctx, { view } as Camera);
-  return { render, view, app, count: () => renders };
+  return { render, view, app, props, count: () => renders };
 }
 
 it('zeichnet nur bei Änderung, Kamerabewegung, Größenänderung oder als Herzschlag', () => {
@@ -56,4 +61,14 @@ it('zeichnet nur bei Änderung, Kamerabewegung, Größenänderung oder als Herzs
   expect(render(false, 548 + HEARTBEAT_MS - 1)).toBe(false);
   expect(render(false, 548 + HEARTBEAT_MS)).toBe(true);
   expect(count()).toBe(5);
+});
+
+it('zeichnet den Schattenwechsel auch bei ruhender Karte sofort', () => {
+  const { render, props } = gate();
+  expect(render(false, 0)).toBe(true);
+  props.current.shadows = false;
+  expect(render(false, 16)).toBe(true);
+  expect(render(false, 32)).toBe(false);
+  props.current.shadows = true;
+  expect(render(false, 48)).toBe(true);
 });

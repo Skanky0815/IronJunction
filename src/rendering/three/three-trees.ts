@@ -296,6 +296,7 @@ function aim(
   fit: ShadowFit,
   key: string,
   view: ArrayLike<number>,
+  shadows: boolean,
 ) {
   const { groups, canopies, shown } = grove,
     rise = aimLight(grove.env.light, fit, view);
@@ -303,7 +304,7 @@ function aim(
   levelCards(groups, view);
   if (key === grove.aimed) return;
   grove.aimed = key;
-  selectAll(groups, canopies, treeBox(fit), rise);
+  selectAll(groups, shadows ? canopies : [], treeBox(fit), rise);
   shown.length = 1;
   for (const group of groups) if (group.count) shown.push(group.mesh);
 }
@@ -342,11 +343,25 @@ export function createTrees(
     shown: [lead],
     aimed: '',
   };
+  return treeControls(grove);
+}
+
+function treeControls(grove: Grove) {
   return {
     shown: grove.shown,
     pending: grove.pending,
-    aim: (fit: ShadowFit, key: string, view: ArrayLike<number>) =>
-      aim(grove, fit, key, view),
+    aim: (
+      fit: ShadowFit,
+      key: string,
+      view: ArrayLike<number>,
+      shadows: boolean,
+    ) => aim(grove, fit, key + '/' + shadows, view, shadows),
+    releaseCanopies() {
+      for (const canopy of grove.canopies) {
+        canopy.mesh.geometry.dispose();
+        canopy.count = 0;
+      }
+    },
     cast: (casters: Object3D[], seen: number[]) => cast(grove, casters, seen),
     counts: () => ({
       treeGroups: grove.shown.length - 1,

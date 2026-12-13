@@ -26,10 +26,10 @@ import { scanRuns } from './three-runs';
 import type { Runs } from './three-runs';
 import type { SteamField } from '../steam/steam-field';
 import { createSteamCloud } from './three-steam';
-import { aimSun, createSun } from './three-sun';
+import { aimSun, createSun, setSunShadows } from './three-sun';
 import { createTrees } from './three-trees';
 
-type Host = Pick<WorldContext, 'app' | 'element' | 'layers'>;
+type Host = Pick<WorldContext, 'app' | 'element' | 'layers' | 'props'>;
 const SHADOW_LIMIT = 0.002;
 
 const shadowStrength = (sun: ArrayLike<number>) => SHADOW_SHADE * sun[3];
@@ -71,17 +71,16 @@ const unattached = () => ({
   lost: false,
 });
 
-function createStage({ app, element, layers }: Host) {
-  const pixi = app.renderer as WebGLRenderer,
+function createStage(host: Host) {
+  const { app, element, layers } = host,
+    pixi = app.renderer as WebGLRenderer,
     three = createThreeRenderer(app),
     shared = sharedUniforms(),
     mapSize = shadowMapSize(pixi.resolution),
     sun = createSun(mapSize),
     models = createModels(pixi, shared, app.stage);
   return {
-    app,
-    element,
-    layers,
+    ...host,
     pixi,
     three,
     fitView: createShadowFitter(element, mapSize),
@@ -106,7 +105,6 @@ function loadUniforms({ shared }: Stage) {
   shared.uDay.value.fromArray(u.uDay as Float32Array);
   shared.uNight.value.fromArray(u.uNight as Float32Array);
   shared.uHaze.value.fromArray(u.uHaze as Float32Array);
-  shared.uShade.value = shadowStrength(u.uSun as Float32Array);
   return u.uSun as Float32Array;
 }
 
@@ -163,7 +161,7 @@ function plan(stage: Stage, box: ShadowBox | null) {
 
 function aim(stage: Stage, fit: ShadowFit) {
   const { eye, element, models } = stage;
-  aimSun(stage.sun, fit);
+  if (stage.sun.castShadow) aimSun(stage.sun, fit);
   stage.receivers.cover(fit.center.x, fit.center.y, fit.half);
   eye.projectionMatrix.fromArray(projectionRows(stage.camera!.view, element));
   eye.projectionMatrix.transpose();
@@ -174,7 +172,7 @@ function aim(stage: Stage, fit: ShadowFit) {
 
 function castShadows(stage: Stage, key: string) {
   const { frame, cache } = stage;
-  if (frame.shade <= SHADOW_LIMIT) return cache.forget();
+  if (!stage.sun.castShadow) return cache.forget();
   frame.reused = !cache.stale(key);
   if (frame.reused) return;
   stage.three.shadowMap.needsUpdate = true;
@@ -190,6 +188,20 @@ function castLamps(stage: Stage, fit: ShadowFit) {
   frame.passes++;
 }
 
+function updateShadows(stage: Stage, light: Float32Array) {
+  const { frame, props, sun, three } = stage;
+  frame.shade = props.current.shadows === false ? 0 : shadowStrength(light);
+  stage.shared.uShade.value = frame.shade;
+  const enabled = frame.shade > SHADOW_LIMIT;
+  if (sun.castShadow === enabled) return enabled;
+  setSunShadows(sun, three, enabled);
+  if (!enabled) {
+    stage.models.instancer.releaseShadows();
+    stage.trees.releaseCanopies();
+  }
+  return enabled;
+}
+
 function prepare(stage: Stage) {
   const { frame, models } = stage,
     { runs } = frame;
@@ -202,11 +214,11 @@ function prepare(stage: Stage) {
   const light = loadUniforms(stage),
     fit = stage.fitView(stage.camera!.view, light, modelDetailLevel() !== 2),
     key = shadowFitKey(fit);
+  const shadows = updateShadows(stage, light);
   aim(stage, fit);
-  stage.trees.aim(fit, key, gpuView.uniforms.uView as Float32Array);
-  frame.texel = fit.texel;
-  frame.shade = shadowStrength(light);
-  plan(stage, frame.shade > SHADOW_LIMIT ? shadowBox(fit) : null);
+  stage.trees.aim(fit, key, gpuView.uniforms.uView as Float32Array, shadows);
+  frame.texel = shadows ? fit.texel : 0;
+  plan(stage, shadows ? shadowBox(fit) : null);
   castShadows(stage, key + '/' + modelDetailLevel());
   castLamps(stage, fit);
 }
@@ -231,9 +243,10 @@ function drawModel(stage: Stage, mesh: ModelMesh) {
 function drawGround(stage: Stage) {
   const { frame, receivers } = stage;
   if (!frame.ready) prepare(stage);
-  receivers.adopt();
   const shaded = receivers.shade(frame.shade * groundFacing(stage)),
     lit = !!stage.lighting?.active();
+  if (!shaded && !lit) return;
+  receivers.adopt();
   if (stage.ground.length <= receivers.meshes.length)
     stage.ground = [stage.sun, ...receivers.meshes];
   if (shaded) stage.pass(stage.ground, stage.eye, true);
@@ -267,7 +280,8 @@ function publish(stage: Stage) {
     drawCalls: render.calls,
     triangles: render.triangles,
     shadowTexel: Math.round(frame.texel * 10000) / 10000,
-    shadows: frame.shade > SHADOW_LIMIT,
+    shadows: stage.sun.castShadow,
+    shadowMapAllocated: !!stage.sun.shadow.map,
     shadowReused: frame.reused,
     culled: frame.culled,
     ...stage.lighting?.stats,

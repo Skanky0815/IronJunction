@@ -21,7 +21,7 @@ function GraphicsSection({ ctx }: { ctx: AppCtx }) {
           label="Schatten anzeigen"
           text="Schatten"
           checked={v.shadows}
-          title="Sonnenschatten von Gebäuden, Fahrzeugen und Anlagen, nachts Lampenlicht auf Fahrzeugen und Gebäuden, Dunst in der Ferne. Ausschalten entlastet schwächere Geräte; die Karte wird dabei neu aufgebaut."
+          title="Sonnenschatten ein- oder ausschalten. Lampenlicht, Dunst und Dampf bleiben unverändert."
           onToggle={() => v.setShadows(!v.shadows)}
         />
         <ViewToggle
@@ -51,9 +51,8 @@ function TreeChoice({ ctx }: { ctx: AppCtx }) {
         onChange={(i) => v.setTrees(TREE_DETAILS[i])}
       />
       <p>
-        3D-Bäume drehen sich mit der Kamera und werfen echte Schatten; „weit“
-        nimmt auch den Waldrand dazu. Wirkt nur mit Schatten, sonst flach. Die
-        Karte wird neu aufgebaut.
+        3D-Bäume drehen sich mit der Kamera. „3D weit“ nimmt auch den Waldrand
+        dazu. Ein Wechsel der Baumdarstellung baut die Karte neu auf.
       </p>
     </div>
   );

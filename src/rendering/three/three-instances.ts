@@ -77,6 +77,14 @@ function groupCount(slots: Map<string, Slot>) {
   return groups;
 }
 
+function releaseShadows(slots: Map<string, Slot>) {
+  for (const { group } of slots.values()) {
+    if (!group?.shadow) continue;
+    disposeBatch(group.shadow);
+    group.shadow = null;
+  }
+}
+
 function disposeSlots(slots: Map<string, Slot>) {
   for (const { group } of slots.values()) if (group) disposeGroup(group);
   slots.clear();
@@ -116,6 +124,7 @@ export function createInstancer(shadowBounds: Sphere) {
   return {
     join,
     dispose: () => disposeSlots(slots),
+    releaseShadows: () => releaseShadows(slots),
     begin: () => void ((instances = 0), frame++),
     show(group: Group, list: Object3D[], matrix: Matrix4, at: Spot, row = 0) {
       enter(group);
