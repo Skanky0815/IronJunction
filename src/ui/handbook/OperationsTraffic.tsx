@@ -116,8 +116,8 @@ function OwnTransferLine() {
       der Grenze. Im manuellen Stellwerk folgt der Rückzug deinen Fahrstraßen.
       Vor Halt wartet er und fährt nach Freigabe selbst weiter. Erst am
       Haltepunkt im Bahnhof übernimmst du den Zug. Im automatischen Stellwerk
-      fährt er selbst auf ein freies Übergabegleis und meldet sich dort. Ist
-      keines frei, wartet er vor dem Einfahrsignal.
+      wählt er ein freies Übergabegleis, auf das der ganze Zug zwischen den
+      Sperrsignalen passt. Ist keines geeignet, wartet er vor dem Einfahrsignal.
     </p>
   );
 }

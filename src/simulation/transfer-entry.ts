@@ -1,6 +1,8 @@
+import { stopBoard } from './stop-markers';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { stationArrival, stationOf } from './station-arrival';
-import { locate } from './track';
+import { arrivalMarker } from './station-limits';
+import { consistLength, locate } from './track';
 import { trafficQuiet, trafficWait } from './traffic';
 import { trainLabel } from './train-numbers';
 
@@ -10,15 +12,11 @@ export function stationHaltReached(s: GameState, c: Consist) {
   const station = stationOf(s.network);
   const front = locate(s.network, c.path, c.head);
   if (!station.trackIds.includes(front.edgeId) || c.journey) return null;
-  return (
-    s.network.stopMarkers.find(
-      (m) =>
-        m.kind === 'stop' &&
-        m.position.edgeId === front.edgeId &&
-        m.position.direction === front.direction &&
-        Math.abs(m.position.distance - front.distance) < 1,
-    ) ?? null
-  );
+  const marker = stopBoard(s.network, front.edgeId, front.direction, ['stop']);
+  const halt = marker && arrivalMarker(s.network, marker, consistLength(s, c));
+  return halt && Math.abs(halt.position.distance - front.distance) < 1
+    ? halt
+    : null;
 }
 
 function entryStop(s: GameState, c: Consist) {

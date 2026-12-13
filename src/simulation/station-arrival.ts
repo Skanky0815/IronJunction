@@ -1,3 +1,4 @@
+import { arrivalMarker, fitsStationTrack } from './station-limits';
 import type {
   Consist,
   GameState,
@@ -47,7 +48,19 @@ export function stationStopAhead(s: GameState, c: Consist, station?: Station) {
         m.position.direction === leg.direction &&
         (!station || station.trackIds.includes(m.position.edgeId)),
     );
-    if (marker) return marker;
+    if (marker) {
+      const { edgeId, distance, direction } = marker.position;
+      if (
+        fitsStationTrack(
+          s.network,
+          edgeId,
+          distance,
+          distance - direction * consistLength(s, c),
+        )
+      )
+        return marker;
+      return;
+    }
   }
 }
 
@@ -59,6 +72,11 @@ export function stationApproach(s: GameState, c: Consist) {
       r.path[0]?.edgeId === front.edgeId &&
       r.path[0].direction === front.direction,
   );
+  if (
+    route &&
+    s.network.stations?.some((st) => st.trackIds.includes(route.edgeId))
+  )
+    return;
   return route && { edgeId: route.edgeId, distance: route.distance };
 }
 
@@ -80,7 +98,7 @@ export function stationTrackFree(
 
 function arrivalCandidate(s: GameState, c: Consist, edgeId: string) {
   const front = locate(s.network, c.path, c.head);
-  const marker = s.network.stopMarkers
+  const board = s.network.stopMarkers
     .filter((m) => m.kind === 'stop' && m.position.edgeId === edgeId)
     .find(
       (m) =>
@@ -88,12 +106,18 @@ function arrivalCandidate(s: GameState, c: Consist, edgeId: string) {
           -1,
         )?.direction === m.position.direction,
     );
+  const marker = board && arrivalMarker(s.network, board, consistLength(s, c));
   if (!marker) return null;
-  const { distance, direction } = marker.position;
-  const tail = distance - direction * consistLength(s, c);
-  if (!fitsStationTrack(s.network, edgeId, distance, tail)) return null;
-  const route = routeTo(s.network, front, edgeId, distance, true)!;
-  return { marker, distance: route.distance };
+  const route = routeTo(
+    s.network,
+    front,
+    edgeId,
+    marker.position.distance,
+    true,
+  );
+  return route && route.legs.at(-1)?.direction === marker.position.direction
+    ? { marker, distance: route.distance }
+    : null;
 }
 
 export function stationArrival(
@@ -121,26 +145,4 @@ export function stationHalt(
   return { edgeId, distance };
 }
 
-export function fitsStationTrack(
-  network: Network,
-  edgeId: string,
-  head: number,
-  tail: number,
-) {
-  const edge = network.edges[edgeId];
-  const clearanceAt = (node: string) =>
-    Math.max(
-      0,
-      ...network.turnouts
-        .filter(
-          (turnout) =>
-            network.switches.find((sw) => sw.id === turnout.switchId)
-              ?.nodeId === node,
-        )
-        .map((turnout) => turnout.clearance[edgeId] ?? 0),
-    );
-  return (
-    Math.min(head, tail) >= clearanceAt(edge.from) &&
-    Math.max(head, tail) <= edge.geometry.length - clearanceAt(edge.to)
-  );
-}
+export { fitsStationTrack } from './station-limits';

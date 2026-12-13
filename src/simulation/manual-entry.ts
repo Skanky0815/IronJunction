@@ -91,8 +91,17 @@ export function trainMayEnter(s: GameState, c: Consist, p: PreparedRoute) {
   if (c.movementMode !== 'train') return true;
   if (signalAspect(s, p.signalId) === 'halt') return false;
   if (departureBlocked(s, c.id, p.reservation, p.path)) return false;
-  if (!throughTrain(s, c)) return true;
   const at = entryMarker(s, p)?.position;
+  if (!throughTrain(s, c))
+    return (
+      !at ||
+      fitsStationTrack(
+        s.network,
+        at.edgeId,
+        at.distance,
+        at.distance - at.direction * consistLength(s, c),
+      )
+    );
   const exit = at && exitSignal(s, at.edgeId, at.direction);
   return !exit || fitsBeforeExit(s, c, exit);
 }

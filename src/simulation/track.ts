@@ -10,7 +10,10 @@ export const COUPLER_GAP = 0;
 export function pathLength(network: Network, path: Leg[]) {
   return path.reduce((s, l) => s + network.edges[l.edgeId].geometry.length, 0);
 }
-export function consistLength(state: GameState, c: Consist) {
+export function consistLength(
+  state: GameState,
+  c: Pick<Consist, 'vehicleIds'>,
+) {
   return (
     c.vehicleIds.reduce((s, id) => s + state.vehicles[id].length, 0) +
     (c.vehicleIds.length - 1) * COUPLER_GAP

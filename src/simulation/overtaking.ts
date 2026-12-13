@@ -9,6 +9,7 @@ import { travelOf } from './portals';
 import { portalStart } from './station-routes';
 import { reachesExit } from './train-goals';
 import { consistLength, occupancy, routeTo } from './track';
+import { fitsStationTrack } from './station-limits';
 import { stationOf } from './station-arrival';
 import { sidingStop } from './through-routes';
 
@@ -73,7 +74,10 @@ export function sidingFits(s: GameState, edgeId: string, length: number) {
     return false;
   const west = sidingStop(s, edgeId, 'westbound'),
     east = sidingStop(s, edgeId, 'eastbound');
-  return east - west - SIDING_MARGIN >= length;
+  return (
+    east - west - SIDING_MARGIN >= length &&
+    fitsStationTrack(s.network, edgeId, east, west)
+  );
 }
 
 export function sidingConnected(

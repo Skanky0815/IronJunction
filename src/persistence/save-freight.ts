@@ -3,6 +3,7 @@ import {
   freightBrakeReason,
   freightBrakeRule,
 } from '../simulation/freight-brakes';
+import { arrivalMarker } from '../simulation/station-limits';
 import { stationOf } from '../simulation/station-arrival';
 import { PW_DETACHED_PHASES, PW_TURN_PHASES } from '../simulation/freight-pw';
 import type { Consist, FreightTraffic, GameState } from '../shared/types';
@@ -11,7 +12,7 @@ import {
   freightSpecsAt,
   FREIGHT_BAGGAGE,
 } from '../simulation/freight-fleet';
-import { occupancy, COUPLER_GAP } from '../simulation/track';
+import { consistLength, occupancy, COUPLER_GAP } from '../simulation/track';
 import { MAX_VISITING_TRAIN_LENGTH } from '../simulation/traffic';
 import { shape, type SaveContext } from './save-shape';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
@@ -278,6 +279,8 @@ function validatePwTurn(s: GameState, c: Consist, f: FreightTraffic) {
 }
 
 function validateStationStop(s: GameState, f: FreightTraffic) {
+  const ids = [f.locomotiveId, FREIGHT_BAGGAGE, ...f.incomingIds];
+  const length = consistLength(s, { vehicleIds: ids });
   const station = stationOf(s.network, f.stationId);
   if (
     (f.phase === 'arriving' && !f.stop) ||
@@ -287,7 +290,8 @@ function validateStationStop(s: GameState, f: FreightTraffic) {
           m.kind === 'stop' &&
           station.trackIds.includes(m.position.edgeId) &&
           m.position.edgeId === f.stop!.edgeId &&
-          m.position.distance === f.stop!.distance,
+          arrivalMarker(s.network, m, length)?.position.distance ===
+            f.stop!.distance,
       ))
   )
     throw Error('Ungültiger Bahnhofshalt der Übergabe.');
