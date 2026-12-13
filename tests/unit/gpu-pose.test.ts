@@ -78,15 +78,13 @@ describe('Gelenktabelle', () => {
 
 describe('bewegtes Modell', () => {
   it('löst alle Shader vor Austausch und Freigabe der Gelenktabelle', () => {
-    const factory = vi
-      .spyOn(Shader, 'from')
-      .mockImplementation(
-        ({ resources }) =>
-          new Shader({
-            glProgram: {} as GlProgram,
-            resources: resources ?? {},
-          }),
-      );
+    const factory = vi.spyOn(Shader, 'from').mockImplementation(
+      ({ resources }) =>
+        new Shader({
+          glProgram: {} as GlProgram,
+          resources: resources ?? {},
+        }),
+    );
     try {
       const model = createGpuModel();
       const posed = createPosedModel(model);

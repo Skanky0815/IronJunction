@@ -25,5 +25,9 @@ it('platziert ausgeblendete Schilder erst beim Einblenden mit der aktuellen Kame
   expect(plate.style.transform).toBe('');
   rerender(labels(true));
   const { x, y } = toScreenAt(view, anchor);
-  expect(plate.style.transform).toContain(`translate(${x}px,${y}px)`);
+  const position = /^translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(
+    plate.style.transform,
+  );
+  expect(Number(position?.[1])).toBeCloseTo(x, 2);
+  expect(Number(position?.[2])).toBeCloseTo(y, 2);
 });

@@ -50,7 +50,12 @@ vi.mock('pixi.js', async (original) => {
   const pixi = await original<typeof import('pixi.js')>();
   return {
     ...pixi,
-    Shader: { from: (options: { resources: unknown }) => options },
+    Shader: {
+      from: (options: { resources: unknown }) => ({
+        ...options,
+        destroy: vi.fn(),
+      }),
+    },
   };
 });
 
@@ -204,7 +209,9 @@ describe('loco numbers', () => {
   it('frees the table row with the vehicle', () => {
     const object = loco('T 3 · 6101'),
       { row } = lettering(object);
+    const shader = mesh(object).shader!;
     object.destroy({ children: true });
+    expect(shader.destroy).toHaveBeenCalledExactlyOnceWith(false);
     expect(lettering(loco('T 3 · 6103')).row).toBe(row);
   });
 });
