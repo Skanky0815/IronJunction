@@ -50,6 +50,13 @@ export function maskSegment(
   rect: MaskRect,
   screen: Screen,
 ) {
+  if (
+    Math.max(a.x, b.x) < rect.left ||
+    Math.min(a.x, b.x) > rect.right ||
+    Math.max(a.y, b.y) < rect.top ||
+    Math.min(a.y, b.y) > rect.bottom
+  )
+    return;
   const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4));
   for (let i = 0; i <= steps; i++) {
     const p = {
@@ -70,8 +77,14 @@ function signature() {
     if (cells[i]) hash = Math.imul(hash ^ i, 16777619);
   return hash >>> 0;
 }
-export function beginMask() {
-  cells.fill(0);
+export function beginMask(base?: Uint8Array) {
+  if (base) cells.set(base);
+  else cells.fill(0);
+}
+
+export function copyMask(target: Uint8Array = new Uint8Array(cells.length)) {
+  target.set(cells);
+  return target;
 }
 
 export function finishMask() {

@@ -95,6 +95,7 @@ export function createLetterModel(lift = 0) {
   const root = new Container(),
     place = modelPlacement(lift);
   let shader: Shader | null = null;
+  root.once('destroyed', () => shader?.destroy(false));
   return {
     root,
     place: placementUpdater(place),

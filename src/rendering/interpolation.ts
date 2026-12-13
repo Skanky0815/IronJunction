@@ -1,6 +1,6 @@
 import type { Consist, GameState, Leg } from '../shared/types';
 
-type Entry = { time: number; state: GameState };
+type Entry = { time: number; state: GameState; byId: Map<string, Consist> };
 const MAX_ENTRIES = 6;
 
 function compatiblePath(a: Leg[], b: Leg[]) {
@@ -36,8 +36,8 @@ function interpolatedConsists(
   alpha: number,
 ) {
   return latest.consists.map((c) => {
-    const before = a.state.consists.find((x) => x.id === c.id),
-      after = b.state.consists.find((x) => x.id === c.id);
+    const before = a.byId.get(c.id),
+      after = b.byId.get(c.id);
     if (!canInterpolate(c, before, after)) return c;
     const head = before!.head + (after!.head - before!.head) * alpha;
     const uncoupling = blendUncoupling(c, before!, after!, alpha);
@@ -73,7 +73,10 @@ export class SnapshotInterpolator {
     if (last && state.time <= last.time) this.entries.pop();
     if (state.time < (this.entries.at(-1)?.time ?? -Infinity))
       this.entries = [];
-    this.entries.push({ time: state.time, state });
+    this.view = null;
+    const byId = new Map<string, Consist>();
+    for (const c of state.consists) byId.set(c.id, c);
+    this.entries.push({ time: state.time, state, byId });
     if (this.entries.length > MAX_ENTRIES) this.entries.shift();
   }
 
@@ -83,19 +86,16 @@ export class SnapshotInterpolator {
     const renderTime = this.advanceRenderTime(latest, frameSeconds);
     const [a, b] = this.surroundingEntries(latest, renderTime);
     const moving = b.state.consists.some(
-      (c) =>
-        c.speed > 0 ||
-        !!c.uncoupling ||
-        a.state.consists.find((x) => x.id === c.id)?.speed !== 0,
+      (c) => c.speed > 0 || !!c.uncoupling || a.byId.get(c.id)?.speed !== 0,
     );
     if (!moving || b.time <= a.time) return latest.state;
+    const key = renderTime.toFixed(4);
+    if (this.view?.key === key) return this.view.state;
     const alpha = Math.min(
       1,
       Math.max(0, (renderTime - a.time) / (b.time - a.time)),
     );
     const consists = interpolatedConsists(latest.state, a, b, alpha);
-    const key = `${latest.time}/${renderTime.toFixed(4)}`;
-    if (this.view?.key === key) return this.view.state;
     const state = { ...latest.state, consists };
     this.view = { key, state };
     return state;

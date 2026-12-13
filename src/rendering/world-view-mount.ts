@@ -132,10 +132,10 @@ function startWorld(ctx: WorldContext) {
     observer.disconnect();
     if (props.current.controls.current === controls)
       props.current.controls.current = null;
-    ctx.vegetation.destroy();
     disposeMapTrackwork(ctx);
     three.dispose();
     app.destroy({ removeView: true }, { children: true, context: true });
+    ctx.vegetation.destroy();
   };
 }
 

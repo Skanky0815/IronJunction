@@ -175,24 +175,19 @@ function build(
 
 function createCache() {
   const cache = new Map<string, ShaderMaterial | MeshDepthMaterial>();
-  const drop = (pose: TextureSource) => {
-    for (const [key, material] of cache) {
-      if (!key.endsWith(`/${pose.uid}`)) continue;
-      material.dispose();
-      cache.delete(key);
-    }
-  };
   const cached = <T extends ShaderMaterial | MeshDepthMaterial>(
     key: string,
     pose: TextureSource | undefined,
     make: () => T,
   ) => {
-    let material = cache.get(key) as T | undefined;
-    if (!material) {
-      material = make();
-      cache.set(key, material);
-      if (pose) pose.once('destroy', () => drop(pose));
-    }
+    const existing = cache.get(key) as T | undefined;
+    if (existing) return existing;
+    const material = make();
+    cache.set(key, material);
+    if (pose)
+      pose.once('destroy', () => {
+        if (cache.delete(key)) material.dispose();
+      });
     return material;
   };
   return { cache, cached };

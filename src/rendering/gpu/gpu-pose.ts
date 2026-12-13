@@ -10,7 +10,10 @@ import type { createGpuModel } from './gpu-model';
 import { gpuTarget } from './gpu-routing';
 import { POSE_COLUMNS } from './gpu-shader';
 
-type Model = Pick<ReturnType<typeof createGpuModel>, 'setFaces' | 'version'>;
+type Model = Pick<
+  ReturnType<typeof createGpuModel>,
+  'setFaces' | 'version' | 'releasePose'
+>;
 export type PoseTable = {
   count: number;
   data: Float32Array;
@@ -93,10 +96,16 @@ function posedBuilder(model: Model, options: PoseOptions) {
     table: null as PoseTable | null,
     built: -1,
   };
+  const destroy = () => {
+    if (!state.table) return;
+    model.releasePose(state.table.source);
+    state.table.source.destroy();
+    state.table = null;
+  };
   const build = (palette?: MaterialPalette) => {
     const rest = state.rest!;
     if (state.table?.count !== rest.bones) {
-      state.table?.source.destroy();
+      destroy();
       state.table = createPoseTable(rest.bones);
     }
     model.setFaces(posedFaces(rest, options), palette, state.table.source);
@@ -108,11 +117,11 @@ function posedBuilder(model: Model, options: PoseOptions) {
     !!state.table &&
     state.built === model.version() &&
     writePose(state.rest, parts, state.table.data, state.table.bounds);
-  return { state, build, write };
+  return { state, build, write, destroy };
 }
 
 export function createPosedModel(model: Model, options: PoseOptions = {}) {
-  const { state, build, write } = posedBuilder(model, options);
+  const { state, build, write, destroy } = posedBuilder(model, options);
   return {
     pose(parts: PlacedPart[], palette?: MaterialPalette) {
       let result = write(parts);
@@ -128,7 +137,7 @@ export function createPosedModel(model: Model, options: PoseOptions = {}) {
       state.table!.version++;
       state.table!.source.update();
     },
-    destroy: () => state.table?.source.destroy(),
+    destroy,
   };
 }
 

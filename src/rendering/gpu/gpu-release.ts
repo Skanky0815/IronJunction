@@ -40,13 +40,9 @@ function dropData(buffer: Uploadable) {
 
 export function releaseUploaded(renderer: number) {
   for (const geometry of pending) {
-    const buffers = vertexBuffers(geometry);
     if (!geometry.buffers.every((b) => uploaded(b as Uploadable, renderer)))
       continue;
-    void geometry.bounds;
-    buffers.forEach(dropData);
-    releaseIndices(geometry);
-    pending.delete(geometry);
+    releaseNow(geometry);
   }
 }
 

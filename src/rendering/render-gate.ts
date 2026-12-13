@@ -31,6 +31,21 @@ export function visualKey(s: GameState) {
   return key;
 }
 
+export function sameVisualState(a: GameState, b: GameState) {
+  if (a === b) return true;
+  if (a.consists.length !== b.consists.length) return false;
+  for (let i = 0; i < a.consists.length; i++) {
+    const before = a.consists[i],
+      after = b.consists[i];
+    if (
+      before.head !== after.head ||
+      before.uncoupling?.elapsed !== after.uncoupling?.elapsed
+    )
+      return false;
+  }
+  return visualKey(a) === visualKey(b);
+}
+
 export function createRenderGate(
   { app, element }: WorldContext,
   camera: Camera,

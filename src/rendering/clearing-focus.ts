@@ -4,7 +4,7 @@ import { sample } from '../simulation/geometry';
 import { liveProject } from './gpu/gpu-model';
 import { renderVehiclePoses } from './render-vehicle-poses';
 import { siteGrid, sitesNear } from './vegetation-visibility';
-import { beginMask, finishMask, maskSegment } from './clearing-mask';
+import { beginMask, copyMask, finishMask, maskSegment } from './clearing-mask';
 import type { MaskRect } from './clearing-mask';
 
 const STEP = 2;
@@ -12,23 +12,59 @@ const VEHICLE_HEIGHT = 4.2;
 type Piece = { x: number; y: number; scale: number; bx: number; by: number };
 type Screen = { width: number; height: number };
 type Box = { left: number; right: number; top: number; bottom: number };
-const grids = new WeakMap<Network, ReturnType<typeof siteGrid<Piece>>>();
+type TrackMask = {
+  grid: ReturnType<typeof siteGrid<Piece>>;
+  key?: string;
+  cells?: Uint8Array;
+};
+const tracks = new WeakMap<Network, TrackMask>();
 
 function trackPieces(network: Network) {
-  let grid = grids.get(network);
-  if (grid) return grid;
+  const cached = tracks.get(network);
+  if (cached) return cached;
   const pieces: Piece[] = [];
-  for (const edge of Object.values(network.edges)) {
-    const length = edge.geometry.length;
-    for (let d = 0; d < length; d += STEP) {
-      const a = sample(edge.geometry, d),
-        b = sample(edge.geometry, Math.min(length, d + STEP));
+  for (const { geometry } of Object.values(network.edges)) {
+    let a = sample(geometry, 0);
+    for (let d = 0; d < geometry.length; d += STEP) {
+      const b = sample(geometry, Math.min(geometry.length, d + STEP));
       pieces.push({ x: a.x, y: a.y, scale: 1, bx: b.x, by: b.y });
+      a = b;
     }
   }
-  grid = siteGrid(pieces);
-  grids.set(network, grid);
-  return grid;
+  const track: TrackMask = { grid: siteGrid(pieces) };
+  tracks.set(network, track);
+  return track;
+}
+
+const boxKey = (b: Box) => `${b.left}/${b.top}/${b.right}/${b.bottom}`;
+
+const matrixKey = (m: Matrix) => [m.a, m.b, m.c, m.d, m.tx, m.ty].join('/');
+
+function beginTrackMask(
+  track: TrackMask,
+  rect: MaskRect,
+  world: Box,
+  matrix: Matrix,
+  screen: Screen,
+) {
+  const key = [
+    matrixKey(matrix),
+    boxKey(rect),
+    boxKey(world),
+    screen.width,
+    screen.height,
+  ].join('/');
+  if (track.key === key) return beginMask(track.cells);
+  beginMask();
+  for (const p of sitesNear(track.grid, world))
+    maskSegment(
+      matrix.applyInverse(p),
+      matrix.applyInverse({ x: p.bx, y: p.by }),
+      rect,
+      screen,
+    );
+  track.cells = copyMask(track.cells);
+  track.key = key;
 }
 
 type At = (x: number, y: number, z?: number) => { x: number; y: number };
@@ -61,12 +97,11 @@ export function fillClearingMask(
   world: Box,
   toScreen: Matrix,
   screen: Screen,
+  layout = s.network,
 ) {
-  beginMask();
+  beginTrackMask(trackPieces(layout), rect, world, toScreen, screen);
   const at = (x: number, y: number, z = 0) =>
     toScreen.applyInverse(liveProject({ x, y, z }));
-  for (const p of sitesNear(trackPieces(s.network), world))
-    maskSegment(at(p.x, p.y), at(p.bx, p.by), rect, screen);
   maskVehicles(s, at, rect, screen);
   return finishMask();
 }

@@ -107,10 +107,19 @@ function depthState(write: boolean) {
   return state;
 }
 
-export function layerMesh(geometry: Geometry, shader: Shader, write: boolean) {
+export function layerMesh(
+  geometry: Geometry,
+  shader: Shader,
+  write: boolean,
+  shared = false,
+) {
   const mesh = capturesModels()
     ? new ModelMesh({ geometry, shader })
     : new Mesh({ geometry, shader });
+  if (!shared)
+    mesh.once('destroyed', () => {
+      if (geometry.buffers) geometry.destroy();
+    });
   mesh.state = depthState(write);
   return mesh;
 }
@@ -135,9 +144,39 @@ function addGroup(root: Container, { faces, slots, shader, split }: Group) {
       );
 }
 
-export function shaderCache(place: UniformGroup) {
+function releaseShaders(shaders: Map<string, Shader>, pose?: TextureSource) {
+  for (const [key, shader] of shaders) {
+    if (pose && !key.endsWith(`/${pose.uid}`)) continue;
+    shaders.delete(key);
+    shader.destroy(false);
+  }
+}
+
+function modelShader(
+  place: UniformGroup,
+  slots: MaterialKind[],
+  palette: MaterialPalette,
+  glow: boolean,
+  pose?: TextureSource,
+) {
+  return Shader.from({
+    gl: {
+      vertex: modelVertex(glow, !!pose),
+      fragment: modelFragment(glow, !!pose),
+    },
+    resources: {
+      view,
+      place,
+      ...textures(slots, palette),
+      ...(pose && { uPose: pose }),
+    },
+  });
+}
+
+export function shaderCache(place: UniformGroup, root?: Container) {
   const shaders = new Map<string, Shader>();
-  return (
+  root?.once('destroyed', () => releaseShaders(shaders));
+  const get = (
     slots: MaterialKind[],
     palette: MaterialPalette,
     glow = false,
@@ -148,38 +187,27 @@ export function shaderCache(place: UniformGroup) {
       `/${glow}/${pose?.uid ?? ''}`;
     let shader = shaders.get(key);
     if (!shader) {
-      shader = Shader.from({
-        gl: {
-          vertex: modelVertex(glow, !!pose),
-          fragment: modelFragment(glow, !!pose),
-        },
-        resources: {
-          view,
-          place,
-          ...textures(slots, palette),
-          ...(pose && { uPose: pose }),
-        },
-      });
+      shader = modelShader(place, slots, palette, glow, pose);
       shaders.set(key, shader);
     }
     return shader;
   };
+  return Object.assign(get, {
+    releasePose: (pose: TextureSource) => releaseShaders(shaders, pose),
+  });
 }
 
 const grouped = (faces: GpuFace[], palette: MaterialPalette) =>
   materialGroups(layerCoplanar(faces), palette);
 
 export function clearMeshes(root: Container) {
-  for (const child of root.removeChildren()) {
-    if (child instanceof Mesh) child.geometry.destroy();
-    child.destroy();
-  }
+  for (const child of root.removeChildren()) child.destroy();
 }
 
 export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   const root = new Container(),
     place = modelPlacement(lift),
-    shaderFor = shaderCache(place);
+    shaderFor = shaderCache(place, root);
   let version = 0;
   const setFaces = (
     faces: GpuFace[],
@@ -199,6 +227,7 @@ export function createGpuModel(materials: MaterialPalette = {}, lift = 0) {
   return {
     root,
     setFaces,
+    releasePose: shaderFor.releasePose,
     version: () => version,
     place: placementUpdater(place),
     roll: (angle: number, x: number, z: number) =>

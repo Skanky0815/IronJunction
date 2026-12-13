@@ -1,3 +1,4 @@
+import { poseCache } from './pose-cache';
 import type { GameState, Vehicle } from '../shared/types';
 import { locate } from '../simulation/track';
 import { sample } from '../simulation/geometry';
@@ -11,6 +12,21 @@ export function bogieTrackPose(
   v: Vehicle,
   pivot: number,
   centerOffset = 0,
+): ReturnType<typeof computeBogiePose> {
+  const cache = poseCache(s)?.bogies;
+  const entry = cache?.get(v);
+  if (entry && entry.pivot === pivot && entry.centerOffset === centerOffset)
+    return entry.pose;
+  const pose = computeBogiePose(s, v, pivot, centerOffset);
+  cache?.set(v, { pivot, centerOffset, pose });
+  return pose;
+}
+
+function computeBogiePose(
+  s: GameState,
+  v: Vehicle,
+  pivot: number,
+  centerOffset: number,
 ) {
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   const index = c.vehicleIds.indexOf(v.id);

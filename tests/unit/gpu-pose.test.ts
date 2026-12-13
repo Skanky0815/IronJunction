@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Shader, type GlProgram, type TextureSource } from 'pixi.js';
+import { createGpuModel } from '../../src/rendering/gpu/gpu-model';
 import { modelArrays } from '../../src/rendering/gpu/gpu-faces';
 import {
   createPosedModel,
@@ -40,6 +42,7 @@ function recorder() {
     },
     version: () => version,
     repaint: () => version++,
+    releasePose: vi.fn(),
   };
 }
 
@@ -74,6 +77,41 @@ describe('Gelenktabelle', () => {
 });
 
 describe('bewegtes Modell', () => {
+  it('löst alle Shader vor Austausch und Freigabe der Gelenktabelle', () => {
+    const factory = vi
+      .spyOn(Shader, 'from')
+      .mockImplementation(
+        ({ resources }) =>
+          new Shader({
+            glProgram: {} as GlProgram,
+            resources: resources ?? {},
+          }),
+      );
+    try {
+      const model = createGpuModel();
+      const posed = createPosedModel(model);
+      const parts = placedT3MovingParts(0, 0);
+      const listeners: number[] = [];
+      const track = () => {
+        const shader = factory.mock.results.at(-1)!.value as Shader;
+        const source = shader.resources.uPose as TextureSource;
+        source.once('destroy', () =>
+          listeners.push(source.listenerCount('change')),
+        );
+      };
+      posed.pose(parts);
+      track();
+      posed.pose(parts.filter((part) => part.shapes.length > 0).slice(0, 1));
+      track();
+      posed.destroy();
+      posed.destroy();
+      model.root.destroy({ children: true });
+      expect(listeners).toEqual([0, 0]);
+    } finally {
+      factory.mockRestore();
+    }
+  });
+
   it('baut die Geometrie einmal und bewegt danach nur Matrizen', () => {
     const model = recorder(),
       posed = createPosedModel(model as never);

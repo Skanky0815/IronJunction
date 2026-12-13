@@ -134,7 +134,14 @@ export function createClearing(ctx: WorldContext, camera: Camera) {
       );
     const masked =
       target.strength > 0 &&
-      fillClearingMask(s, target, worldBox(target), stageToWorld(), screen);
+      fillClearingMask(
+        s,
+        target,
+        worldBox(target),
+        stageToWorld(),
+        screen,
+        ctx.network,
+      );
     fadeModelTrees(ctx, target);
     if (!setVegetationClearing(target, screen)) return grown || masked;
     const data = ctx.element.dataset;

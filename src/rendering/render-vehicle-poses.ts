@@ -1,3 +1,4 @@
+import { poseCache } from './pose-cache';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
 import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
@@ -11,7 +12,16 @@ import type { GameState } from '../shared/types';
 import { vehiclePoses } from '../simulation/track';
 import { isCcVehicle } from './cc-vehicle';
 import { ccTrackPose } from './cc-track-pose';
-export function renderVehiclePoses(s: GameState) {
+
+export function renderVehiclePoses(
+  s: GameState,
+): ReturnType<typeof computeVehiclePoses> {
+  const cache = poseCache(s);
+  if (!cache) return computeVehiclePoses(s);
+  return (cache.vehicles ??= computeVehiclePoses(s));
+}
+
+function computeVehiclePoses(s: GameState) {
   return vehiclePoses(s).map((p) =>
     !p.offstage && isFischwagen(s.vehicles[p.id])
       ? { ...p, ...fischwagenTrackPose(s, s.vehicles[p.id]) }

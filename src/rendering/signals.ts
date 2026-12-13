@@ -22,11 +22,18 @@ export function drawSignals(
   options: SignalOptions = {},
 ) {
   let changed = false;
-  for (const signal of s.network.signals)
+  for (const signal of s.network.signals) {
+    const cached = drawing.get(signal.id);
+    const lift = cached?.lift ?? signalLift(s.network, signal);
     changed =
-      gpuLift(signalLift(s.network, signal), () =>
+      gpuLift(lift, () =>
         drawOne(s, signal, container, drawing, dt, options),
       ) || changed;
+    if (cached?.lift === undefined) {
+      const current = drawing.get(signal.id);
+      if (current) current.lift = lift;
+    }
+  }
   return changed;
 }
 

@@ -85,7 +85,7 @@ export function equipmentNameplates(n: Network): EquipmentPlate[] {
 }
 
 const cache = new WeakMap<Network, EquipmentPlate[]>();
-function platesOf(n: Network) {
+export function platesOf(n: Network) {
   let plates = cache.get(n);
   if (!plates) cache.set(n, (plates = equipmentNameplates(n)));
   return plates;
@@ -114,15 +114,25 @@ export function declutter(spots: Placed[]) {
   return result;
 }
 
+const views = new WeakMap<HTMLDivElement, CameraView>();
+
 export function placeEquipmentPlates(ctx: WorldContext, view: CameraView) {
   const layer = ctx.plates.equipment.current;
   if (!layer) return;
-  const plates = platesOf(ctx.network),
-    elements = Array.from(layer.children) as HTMLElement[];
-  const spots = elements.map((element) => {
-    const plate = plates.find(
-      (p) => p.kind === element.dataset.kind && p.id === element.dataset.id,
-    );
+  views.set(layer, view);
+  if (ctx.props.current.showNumbers)
+    positionEquipmentPlates(layer, platesOf(ctx.network));
+}
+
+export function positionEquipmentPlates(
+  layer: HTMLDivElement,
+  plates: EquipmentPlate[],
+) {
+  const view = views.get(layer);
+  if (!view) return;
+  const elements = Array.from(layer.children) as HTMLElement[];
+  const spots = elements.map((element, index) => {
+    const plate = plates[index];
     const q = plate ? toScreenAt(view, plate.anchor) : { x: -999, y: -999 };
     return { ...q, w: element.offsetWidth + 2 };
   });

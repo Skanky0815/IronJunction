@@ -62,14 +62,13 @@ function paint(
   sw: Switch,
   e: Entry,
   dt: number,
+  snap: boolean,
 ) {
   const target = sw.active === sw.branches[1];
   if (target !== e.target) {
     e.elapsed = TONGUE_DURATION - e.elapsed;
     e.target = target;
   }
-  const snap =
-    s.paused || matchMedia('(prefers-reduced-motion: reduce)').matches;
   e.elapsed = snap
     ? TONGUE_DURATION
     : Math.min(TONGUE_DURATION, e.elapsed + Math.max(0, Math.min(0.1, dt)));
@@ -115,15 +114,18 @@ export function paintWorldTurnouts(
   ctx: WorldContext,
   s: GameState,
   dt: number,
+  reducedMotion: boolean,
 ) {
   let scene = scenes.get(ctx);
   if (!scene) {
     scene = new Map();
     scenes.set(ctx, scene);
   }
+  const snap = s.paused || reducedMotion;
   let changed = false;
   for (const sw of s.network.switches)
-    changed = paint(ctx, s, sw, entry(ctx, scene, sw), dt) || changed;
+    changed = paint(ctx, s, sw, entry(ctx, scene, sw), dt, snap) || changed;
+  if (!changed) return false;
   ctx.element.dataset.turnoutAnimations = [...scene]
     .map(
       ([id, e]) =>

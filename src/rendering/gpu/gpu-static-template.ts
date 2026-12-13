@@ -24,10 +24,10 @@ export function createGpuStaticTemplate(
     users++;
     const root = new Container(),
       place = modelPlacement(0),
-      shaderFor = shaderCache(place);
+      shaderFor = shaderCache(place, root);
     for (const { geometry, slots, glow, write } of layers)
       root.addChild(
-        layerMesh(geometry, shaderFor(slots, palette, glow), write),
+        layerMesh(geometry, shaderFor(slots, palette, glow), write, true),
       );
     root.once('destroyed', () => {
       if (--users === 0) for (const layer of layers) layer.geometry.destroy();

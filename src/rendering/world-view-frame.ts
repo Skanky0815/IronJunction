@@ -6,6 +6,7 @@ import { drawUnloadWorkers } from './world-view-unload-workers';
 import { drawIndustryStock } from './world-view-industry-stock';
 import { createRoadCrossing } from './world-view-road-crossing';
 import { drawWorldPassengers } from './world-view-passengers';
+import { cacheSnapshotPoses } from './pose-cache';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { drawWorldPersonnel } from './world-view-personnel';
 import { drawTrainTailSignals } from './world-view-tail-signals';
@@ -32,7 +33,7 @@ import { createDynamicScene } from './display-pool';
 import { createDaylight } from './world-view-daylight';
 import type { DynamicScene } from './display-pool';
 import { SnapshotInterpolator } from './interpolation';
-import { createRenderGate, visualKey } from './render-gate';
+import { createRenderGate, sameVisualState } from './render-gate';
 import { createFollower } from './world-view-follow';
 import { createSteam } from './world-view-steam';
 import type { SteamSurface } from './steam/steam-surface';
@@ -56,7 +57,7 @@ import type { WorldContext, WorldViewProps } from './world-view-types';
 import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
 
 type FrameKey = {
-  visual: string;
+  visual: GameState;
   selection: WorldViewProps['selection'];
   debug: boolean;
   hoveredLever: WorldViewProps['hoveredLever'];
@@ -72,13 +73,13 @@ function overlayKey(p: WorldViewProps) {
 function sameFrame(a: FrameKey | null, b: FrameKey) {
   return (
     !!a &&
-    a.visual === b.visual &&
     a.selection === b.selection &&
     a.debug === b.debug &&
     a.hoveredLever === b.hoveredLever &&
     a.overlays === b.overlays &&
     a.hoveredRoute === b.hoveredRoute &&
-    a.scale === b.scale
+    a.scale === b.scale &&
+    sameVisualState(a.visual, b.visual)
   );
 }
 
@@ -105,7 +106,6 @@ export function createFrameRenderer(
   runs: ReturnType<typeof wireRuns>,
   surface: SteamSurface | null = null,
 ) {
-  const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
   const g10 = createWorldWagons(
     ctx.artwork.platform,
@@ -118,9 +118,10 @@ export function createFrameRenderer(
     steam = createSteam(ctx, camera, scene.effects, surface);
   return () => {
     const props = ctx.props.current,
-      seconds = app.ticker.deltaMS / 1000;
+      seconds = ctx.app.ticker.deltaMS / 1000;
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
+    cacheSnapshotPoses(s);
     const animated = extras(s, seconds);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
@@ -139,9 +140,14 @@ function createFramePainter(
   let last: FrameKey | null = null;
   return (s: GameState, props: WorldViewProps) => {
     const scale = camera.view.scale;
-    const visual = visualKey(s);
     const view = `${viewAngle()}/${viewElevation()}`;
-    const key = { ...props, visual, overlays: overlayKey(props) + view, scale };
+    const key = {
+      ...props,
+      visual: s,
+      overlays: overlayKey(props) + view,
+      scale,
+    };
+    if (last?.overlays !== key.overlays) publishOverlayFlags(ctx, props);
     if (sameFrame(last, key)) return false;
     last = key;
     const frame = beginFrame(ctx, scene, {
@@ -210,26 +216,21 @@ function paintFrameSignals(
   s: GameState,
   dt: number,
   camera: Camera,
+  reducedMotion: boolean,
 ) {
-  const changed = drawSignals(
-    s,
-    ctx.layers.signalLayer,
-    null,
-    ctx.layers.signalDrawing,
-    dt,
-    {
-      materials: ctx.artwork.coal,
-      reducedMotion:
-        typeof matchMedia !== 'undefined' &&
-        matchMedia('(prefers-reduced-motion: reduce)').matches,
-      view: camera.view,
-      viewport: ctx.element,
-    },
-  );
+  const { clientWidth, clientHeight } = ctx.element;
+  const viewport = { clientWidth, clientHeight };
+  const options = { view: camera.view, viewport, reducedMotion };
+  const { signalLayer, signalDrawing } = ctx.layers;
+  const changed = drawSignals(s, signalLayer, null, signalDrawing, dt, {
+    ...options,
+    materials: ctx.artwork.coal,
+  });
   publishGroundSignals(ctx.element, ctx.layers.signalDrawing);
   publishMainSignals(ctx.element, ctx.layers.signalDrawing);
   publishDistantSignals(ctx.element, ctx.layers.signalDrawing);
-  return drawWorldSwitchLanterns(ctx, s, dt, camera.view) || changed;
+  const lanterns = drawWorldSwitchLanterns(ctx, s, dt, options);
+  return lanterns || changed;
 }
 
 function publishVehicleCounts(
@@ -284,6 +285,7 @@ function createFrameExtras(
   camera: Camera,
   daylight: (time: number) => boolean,
 ) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const facilities = createFacilities(ctx),
     couplers = createCouplers(ctx),
     follow = createFollower(ctx, camera),
@@ -291,7 +293,6 @@ function createFrameExtras(
   return (s: GameState, seconds: number) => {
     const props = ctx.props.current;
     follow(s, ctx.app.ticker.elapsedMS / 1000);
-    publishOverlayFlags(ctx, props);
     return [
       daylight(s.time),
       applyLiveView(ctx, camera),
@@ -303,8 +304,8 @@ function createFrameExtras(
       facilities.cranes(props.state, camera.view),
       facilities.crossing(props.state, camera.view),
       couplers(s, camera.view),
-      paintFrameSignals(ctx, s, seconds, camera),
-      paintWorldTurnouts(ctx, props.state, seconds),
+      paintFrameSignals(ctx, s, seconds, camera, motion.matches),
+      paintWorldTurnouts(ctx, props.state, seconds, motion.matches),
     ].some(Boolean);
   };
 }

@@ -1,20 +1,31 @@
+import { memo, useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
-import type { Network } from '../shared/types';
-import { equipmentNameplates } from './equipment-nameplates';
+import type { EquipmentPlate } from './equipment-nameplates';
+import { positionEquipmentPlates } from './equipment-nameplates';
 
-export function EquipmentNameplates(props: {
-  network: Network;
+type Props = {
+  plates: EquipmentPlate[];
   visible: boolean;
   layer: RefObject<HTMLDivElement | null>;
-}) {
+};
+
+export const EquipmentNameplates = memo(function EquipmentNameplates({
+  plates,
+  visible,
+  layer,
+}: Props) {
+  useLayoutEffect(() => {
+    if (visible && layer.current)
+      positionEquipmentPlates(layer.current, plates);
+  }, [layer, plates, visible]);
   return (
     <div
       className="equipment-nameplates"
-      ref={props.layer}
+      ref={layer}
       aria-hidden="true"
-      style={{ visibility: props.visible ? undefined : 'hidden' }}
+      style={{ visibility: visible ? undefined : 'hidden' }}
     >
-      {equipmentNameplates(props.network).map((plate) => (
+      {plates.map((plate) => (
         <span
           key={`${plate.kind}:${plate.id}`}
           data-kind={plate.kind}
@@ -25,4 +36,4 @@ export function EquipmentNameplates(props: {
       ))}
     </div>
   );
-}
+});

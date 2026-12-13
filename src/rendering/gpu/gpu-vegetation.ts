@@ -171,6 +171,7 @@ export function vegetationMesh(
     },
   });
   const mesh = new Mesh({ geometry, shader });
+  mesh.once('destroyed', () => shader.destroy(false));
   const state = State.for2d();
   state.depthTest = true;
   state.depthMask = true;

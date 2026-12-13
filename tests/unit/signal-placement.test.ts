@@ -14,6 +14,7 @@ import {
 } from '../../src/rendering/signal-placement';
 import { drawSignals } from '../../src/rendering/signals';
 import type { SignalDrawing } from '../../src/rendering/ground-signal-scene';
+import * as placement from '../../src/rendering/signal-placement';
 import * as signalling from '../../src/simulation/signalling';
 import type { Cubic, Network } from '../../src/shared/types';
 
@@ -128,7 +129,13 @@ it('draws nearer signals over farther ones without mirroring any model', () => {
     root = new Container({ sortableChildren: true }),
     drawing: SignalDrawing = new Map();
   const aspect = vi.spyOn(signalling, 'signalAspect').mockReturnValue('halt');
+  const lift = vi.spyOn(placement, 'signalLift');
   drawSignals(s, root, null, drawing, 0, {});
+  expect(lift).toHaveBeenCalledTimes(s.network.signals.length);
+  lift.mockClear();
+  drawSignals(structuredClone(s), root, null, drawing, 0.05, {});
+  expect(lift).not.toHaveBeenCalled();
+  lift.mockRestore();
   for (const signal of s.network.signals) {
     const graphic = drawing.get(signal.id)!.graphic;
     expect(graphic.zIndex).toBe(signalPose(s.network, signal).ground.y);

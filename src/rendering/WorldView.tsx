@@ -1,7 +1,8 @@
 import { worldRenderError } from './world-render-error';
 import { MapLoading } from './MapLoading';
+import { platesOf } from './equipment-nameplates';
 import { EquipmentNameplates } from './EquipmentNameplates';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PointerActionBadge } from './PointerActionBadge';
 import type { RefObject } from 'react';
 import type { GameState } from '../shared/types';
@@ -80,12 +81,14 @@ function useWorldScene(props: WorldViewProps) {
     tracks: trackPlateLayer,
     equipment: equipmentLayer,
   };
+  const layout = layoutKey(props.state.network);
   useMountedWorld(
     { host, current, plates, setLoading, setRenderError },
-    `${layoutKey(props.state.network)}/${props.shadows !== false}/${props.trees ?? 'near'}`,
+    `${layout}/${props.shadows !== false}/${props.trees ?? 'near'}`,
   );
   return {
     host,
+    layout,
     plateLayer,
     trackPlateLayer,
     equipmentLayer,
@@ -144,6 +147,7 @@ function MapNameplates({
   props: WorldViewProps;
   scene: ReturnType<typeof useWorldScene>;
 }) {
+  const plates = useMemo(() => platesOf(props.state.network), [scene.layout]);
   return (
     <>
       <BuildingNameplates
@@ -156,7 +160,7 @@ function MapNameplates({
         layer={scene.trackPlateLayer}
       />
       <EquipmentNameplates
-        network={props.state.network}
+        plates={plates}
         visible={props.showNumbers}
         layer={scene.equipmentLayer}
       />

@@ -3,6 +3,7 @@ import {
   HEARTBEAT_MS,
   createRenderGate,
   visualKey,
+  sameVisualState,
 } from '../../src/rendering/render-gate';
 import type { WorldContext } from '../../src/rendering/world-view-types';
 import type { Camera } from '../../src/rendering/world-view-camera';
@@ -13,6 +14,7 @@ it('erkennt sichtbare Zustandsänderungen und ignoriert die reine Uhrzeit', () =
   const base = visualKey(structuredClone(s));
   const later = structuredClone(s);
   later.time += 60;
+  expect(sameVisualState(s, later)).toBe(true);
   expect(visualKey(later)).toBe(base);
   const changes: ((x: typeof s) => void)[] = [
     (x) => (x.network.switches[0].active = x.network.switches[0].branches[1]),
@@ -24,6 +26,7 @@ it('erkennt sichtbare Zustandsänderungen und ignoriert die reine Uhrzeit', () =
   for (const change of changes) {
     const copy = structuredClone(s);
     change(copy);
+    expect(sameVisualState(s, copy)).toBe(false);
     expect(visualKey(copy)).not.toBe(base);
   }
 });

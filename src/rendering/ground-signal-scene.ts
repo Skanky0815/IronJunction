@@ -23,6 +23,7 @@ type Ground = {
 };
 export type SignalGraphic = {
   graphic: Graphics;
+  lift?: number;
   angles: number[];
   ground?: Ground;
   semaphore?: SemaphoreDrawing;
