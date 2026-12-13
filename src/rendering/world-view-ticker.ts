@@ -1,3 +1,4 @@
+import { layoutProgress } from './layout-progress';
 import { publishBuildProfile, timed, mapReady } from './build-profile';
 import { deferredP8Focus } from './p8-preview-focus';
 import { gpuScope } from './gpu/gpu-routing';
@@ -8,17 +9,6 @@ import type { drawStaticLayout } from './world-view-static';
 import type { SteamSurface } from './steam/steam-surface';
 
 type Layout = NonNullable<Awaited<ReturnType<typeof drawStaticLayout>>>;
-const BUDGET_MS = 7;
-
-function advance(steps: Generator<boolean>) {
-  const until = performance.now() + BUDGET_MS;
-  do {
-    const next = steps.next();
-    if (next.done) return 'complete';
-    if (!next.value) return 'waiting';
-  } while (performance.now() < until);
-  return 'drawing';
-}
 
 export function attachWorldTicker(
   ctx: WorldContext,
@@ -31,20 +21,22 @@ export function attachWorldTicker(
   const { app, element } = ctx;
   app.ticker.remove(app.render, app);
   element.dataset.buildPending = String(!!steps);
-  const draw = progressiveFrame(element, camera, frame, steps);
+  const progress = steps ? layoutProgress(steps) : null;
+  const draw = progressiveFrame(element, camera, frame, progress);
   app.ticker.add(() =>
     gpuScope(() => {
       focus();
       draw();
     }),
   );
+  return () => progress?.cancel();
 }
 
 function progressiveFrame(
   element: HTMLElement,
   camera: Camera,
   frame: ReturnType<typeof createFrameRenderer>,
-  steps: Layout['steps'],
+  progress: ReturnType<typeof layoutProgress> | null,
 ) {
   let first = true;
   return () => {
@@ -54,12 +46,12 @@ function progressiveFrame(
       first = false;
       return;
     }
-    if (!steps || !mapReady()) return frame();
-    const status = advance(steps);
+    if (!progress || !mapReady()) return frame();
+    const status = progress.poll();
     if (status === 'complete') camera.apply();
     frame(status !== 'waiting');
     if (status === 'complete') {
-      steps = null;
+      progress = null;
       element.dataset.buildPending = 'false';
       publishBuildProfile(element, 'complete');
     }

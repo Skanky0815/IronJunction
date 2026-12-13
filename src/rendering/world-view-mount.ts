@@ -153,9 +153,10 @@ function connectWorld(
   camera.follow.set(rememberedCamera().follow);
   focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
-  attachWorldTicker(ctx, camera, layout, three.steam);
+  const cancelBuild = attachWorldTicker(ctx, camera, layout, three.steam);
   app.start();
   return () => {
+    cancelBuild();
     observer.disconnect();
     if (props.current.controls.current === controls)
       props.current.controls.current = null;
