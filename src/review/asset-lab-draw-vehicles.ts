@@ -1,3 +1,4 @@
+import { drawLabShort } from './asset-lab-short';
 import { drawLabKessel } from './asset-lab-kessel';
 import { drawLabNm } from './asset-lab-nm-drawing';
 import { drawWorkshop } from './asset-lab-workshop';
@@ -57,6 +58,7 @@ const DRAW: Record<
   iic13: drawLabIic13,
   pfw: drawLabPfw,
   nm: drawLabNm,
+  shortWagon: drawLabShort,
   kessel: drawLabKessel,
   fischwagen: drawLabFischwagen,
   ommk: drawLabOmmk,

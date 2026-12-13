@@ -40,7 +40,9 @@ function supplierFacts(c: WagonClass): Fact[] {
   if (!offerFor(c.model)) return [];
   return [['Erhältlich bei', c.suppliers.map((id) => railways[id]).join(', ')]];
 }
-function templateFacts(c: WagonClass): Fact[] {
+function templateFacts(c: WagonClass, cab: string): Fact[] {
+  const axleBase =
+    cab === 'mit' ? (c.withCab?.axleBase ?? c.axleBase) : c.axleBase;
   return [
     ...supplierFacts(c),
     ...(c.pattern
@@ -54,11 +56,11 @@ function templateFacts(c: WagonClass): Fact[] {
           ] as Fact,
         ]
       : []),
-    ...(c.axleBase
+    ...(axleBase
       ? [
           [
             c.bogieBase ? 'Drehgestellachsstand' : 'Achsstand',
-            `${de(c.axleBase, 2)} m`,
+            `${de(axleBase, 2)} m`,
           ] as Fact,
         ]
       : []),
@@ -81,6 +83,12 @@ function speedFact(c: WagonClass, assumed: string[]): Fact {
   return [label, mark(`${de(c.maxSpeed, 0)} km/h`, label, assumed)];
 }
 
+function brakeLabel(c: WagonClass) {
+  return c.key === 'omku' || c.key === 'kr'
+    ? 'Offenes Bremserhaus'
+    : 'Bremserhaus';
+}
+
 function facts(
   c: WagonClass,
   length: number,
@@ -91,7 +99,7 @@ function facts(
   const assumed = [...c.assumed, ...extra];
   const rows: Fact[] = [
     [c.key === 'kessel' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
-    ...templateFacts(c),
+    ...templateFacts(c, cab),
     yearFact(c, assumed),
     ['Achsen', String(c.axles)],
     [
@@ -104,7 +112,7 @@ function facts(
     ['Ladung', c.loads.join(', ')],
     ['Waren im Spiel', gameUse(c)],
   ];
-  if (cab) rows.push(['Bremserhaus', cab]);
+  if (cab) rows.push([brakeLabel(c), cab]);
   if (c.key !== 'fischwagen' && c.key !== 'kessel')
     rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
@@ -144,7 +152,10 @@ function optionalVariants(c: WagonClass) {
     },
     {
       id: `${c.key}-cab`,
-      label: 'mit Bremserhaus',
+      label:
+        c.key === 'omku' || c.key === 'kr'
+          ? 'mit offenem Bremserhaus'
+          : 'mit Bremserhaus',
       portrait: portrait(c),
       brakeCab: true,
       facts: facts(c, cab.length, cab.weight, cab.assumed, 'mit'),

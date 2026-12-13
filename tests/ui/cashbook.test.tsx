@@ -69,6 +69,9 @@ describe('Kassenbuch', () => {
     );
     search('Omk');
     fireEvent.click(
+      screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+    );
+    fireEvent.click(
       screen.getByRole('button', {
         name: 'Omk · Offener Güterwagen, niedrige Bordwand kaufen',
       }),
@@ -157,6 +160,9 @@ it('bestellt einen Verbandswagen bei der ausgewählten Verwaltung', () => {
   ));
   tab('Beschaffung');
   search('Omk');
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+  );
   fireEvent.change(
     screen.getByRole('combobox', { name: /Verwaltung für Omk/ }),
     { target: { value: 'bayern' } },

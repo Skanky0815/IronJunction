@@ -1,3 +1,4 @@
+import { steelDoorLeaf, steelDoorHandle } from './steel-door-leaf';
 import { ommkHinge, ommkDropHinge } from './ommk-hinges';
 import { ommkWood } from './ommk-panels';
 import { point } from './modular/assembly';
@@ -12,37 +13,16 @@ export function ommkDoors(v: OmmkVariant, open = 0, lower = open) {
         [-1, 1].map((leaf) => ({
           ...ommkPart(
             `door:${side}:${leaf}`,
-            panel(leaf, side, spec.height),
+            steelDoorLeaf(side, leaf, 0.75, spec.height, OMMK.inside),
             point(leaf * 0.75, side * 1.4, OMMK.floor),
           ),
           yaw: -leaf * side * open * Math.PI * 0.48,
-          anchors: { hinge: point() },
+          anchors: {
+            hinge: point(),
+            handle: steelDoorHandle(side, leaf, 0.75),
+          },
         })),
       );
-}
-function panel(leaf: number, s: number, height: number) {
-  const x = leaf < 0 ? 0 : -0.75;
-  return [
-    interior(
-      box(x, -0.035, 0, 0.75, 0.07, height, 0x89503e),
-      s > 0 ? 'yMin' : 'yMax',
-    ),
-    ...[0.04, height - 0.08].map((z) =>
-      box(x, s * 0.06 - 0.025, z, 0.75, 0.05, 0.065, OMMK.iron),
-    ),
-    ...[x + 0.015, x + 0.69].map((px) =>
-      box(px, s * 0.06 - 0.025, 0, 0.045, 0.05, height, OMMK.iron),
-    ),
-    ...[0.22, height - 0.23].map((z) =>
-      tube(point(0, -0.07, z), point(0, 0.07, z), 0.045, OMMK.black),
-    ),
-    tube(
-      point(-leaf * 0.65, s * 0.13, 0.65),
-      point(-leaf * 0.65, s * 0.13, 0.9),
-      0.02,
-      OMMK.black,
-    ),
-  ];
 }
 function highDoors(top: number, open: number, lower: number) {
   return [-1, 1].flatMap((side) =>

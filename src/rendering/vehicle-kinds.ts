@@ -1,3 +1,4 @@
+import { isShortWagon } from './short-wagon';
 import { isNm } from './nm-vehicle';
 import { isKessel } from './kessel-model';
 import { isGmlVehicle } from './gml-vehicle';
@@ -44,6 +45,7 @@ export const VEHICLE_KINDS = [
   ['nm', isNm],
   ['gml', isGmlVehicle],
   ['iic13', isIic13Vehicle],
+  ['shortWagon', isShortWagon],
   ['kessel', isKessel],
   ['pfw', isPfwVehicle],
   ['fischwagen', isFischwagen],

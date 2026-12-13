@@ -1,3 +1,4 @@
+import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { poseCache } from './pose-cache';
@@ -27,6 +28,7 @@ function computeVehiclePoses(s: GameState) {
   return vehiclePoses(s).map((p) => {
     if (p.offstage) return p;
     const v = s.vehicles[p.id];
+    if (isShortWagon(v)) return { ...p, ...shortTrackPose(s, v) };
     if (isKessel(v)) return { ...p, ...kesselTrackPose(s, v) };
     if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };
     if (isFischwagen(v)) return { ...p, ...fischwagenTrackPose(s, v) };

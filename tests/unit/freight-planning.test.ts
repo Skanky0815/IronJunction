@@ -38,6 +38,14 @@ function demand(commodity: Commodity, amount: number): GameState {
 const plan = (s: GameState, limit = 130) => planFreightWagons(s, 1, 28, limit);
 
 describe('Bedarf der Übergabe', () => {
+  it('plant einen kurzen A6 für die Bekohlung, wenn nur 8 m frei sind', () => {
+    const s = demand('Kohle', 15);
+    s.economy.transports[0].to = 'bw';
+    expect(plan(s, 36)).toMatchObject([
+      { spec: { classKey: 'omku' }, amount: 15, operation: 'unload' },
+    ]);
+  });
+
   it('bildet einen passenden Wagen für eine kleine Sendung ohne Füllwagen', () => {
     const s = demand('Stückgut', 3);
     const before = structuredClone(s);

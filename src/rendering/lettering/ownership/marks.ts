@@ -1,18 +1,16 @@
+import {
+  bavarianBlue,
+  bavarianGold,
+  bavarianInk,
+  bavarianWhite,
+} from './bavaria';
 import type { Railway } from '../../../shared/railways';
 import { coachField, coachGold, coachInk } from './coach';
 import { locoBrass, locoLight } from './locomotive';
 import { dot, text, enamel, type Pen } from './drawing';
 import { postField, postInk } from './post';
 import { prussianInk } from './prussia';
-import {
-  badenGold,
-  badenInk,
-  badenRed,
-  bavarianBlue,
-  bavarianInk,
-  bavarianWhite,
-  saxonInk,
-} from './states';
+import { badenGold, badenInk, badenRed, saxonInk } from './states';
 
 const black = 0x191917;
 const ivory = 0xe9e6d9;
@@ -28,9 +26,10 @@ const layers = {
   swabianInk: [0xf3e7c8, (ctx: Pen) => text(ctx, 'K.W.St.E.', 60, 32, 31, 116)],
   prussianWhite: [ivory, (ctx: Pen) => enamel(ctx, 100)],
   prussianInk: [black, prussianInk],
-  bavarianWhite: [0xe8e8de, bavarianWhite],
-  bavarianBlue: [0x234886, bavarianBlue],
-  bavarianInk: [black, bavarianInk],
+  bavarianWhite: [0xfaf9ee, bavarianWhite],
+  bavarianBlue: [0x55bade, bavarianBlue],
+  bavarianGold: [0xf3cb43, bavarianGold],
+  bavarianInk: [0x273333, bavarianInk],
   saxonInk: [0xf3e7c8, saxonInk],
   badenGold: [0xe7be55, badenGold],
   badenRed: [0xb33227, badenRed],
@@ -61,8 +60,8 @@ export const marks = {
   },
   bayern: {
     name: 'Bayern',
-    height: 184,
-    layers: ['bavarianWhite', 'bavarianBlue', 'bavarianInk'],
+    height: 222,
+    layers: ['bavarianWhite', 'bavarianBlue', 'bavarianGold', 'bavarianInk'],
   },
   sachsen: { name: 'Sachsen', height: 132, layers: ['saxonInk'] },
   baden: {

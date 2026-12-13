@@ -1,3 +1,4 @@
+import { addShortVariants } from './asset-lab-short-setup';
 import {
   finishedLocomotive,
   finishedWagon,
@@ -39,7 +40,7 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
     weathering: 0,
   };
   return {
-    label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? ' · mit Bremserhaus' : ''}`,
+    label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? (c.key === 'omku' || c.key === 'kr' ? ' · mit offenem Bremserhaus' : ' · mit Bremserhaus') : ''}`,
     prefix: 'V',
     category: 'vehicle',
     ...wagonObject(c.key, brakeCab),
@@ -62,6 +63,7 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
         brakeCab,
       );
     }
+  addShortVariants(result);
   addKesselVariants(result);
   return result;
 }
@@ -110,6 +112,8 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (key === 'pwpost') return { object: { type: 'pwpost', variant: 'model' } };
   if (key === 'pw') return { object: { type: 'pw', variant: 'model' } };
   if (key === 'pw3') return { object: { type: 'pw3', variant: 'model' } };
+  if (key === 'omku' || key === 'kr')
+    return { object: { type: 'shortWagon', variant: 'model' } };
   if (key === 'kessel') return { object: { type: 'kessel', variant: 'model' } };
   if (key === 'nm') return { object: { type: 'nm', variant: 'model' } };
   if (key === 'g')

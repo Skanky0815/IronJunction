@@ -1,3 +1,4 @@
+import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
@@ -24,7 +25,14 @@ export function vehicleBrakemanParts(v: Vehicle, toward: 1 | -1) {
     const cabin = brakeCabMount(model);
     const mount = cabin ?? openBrakemanMount(model);
     const angle = model.find((part) => !part.parent)?.angle ?? 0;
-    parts = mount ? mountedBrakeman(mount, toward, angle, !cabin) : [];
+    parts = mount
+      ? mountedBrakeman(
+          mount,
+          toward,
+          angle,
+          !cabin || model.some((p) => p.id.endsWith(':brake-shelter-interior')),
+        )
+      : [];
     if (crews.size >= 64) crews.delete(crews.keys().next().value!);
     crews.set(key, parts);
   }
@@ -37,6 +45,7 @@ export function vehicleBrakemanPose(
   pose: { x: number; y: number; angle: number },
 ) {
   if (isNm(v)) return nmTrackPose(s, v);
+  if (isShortWagon(v)) return shortTrackPose(s, v);
   if (isKessel(v)) return kesselTrackPose(s, v);
   if (isGmlVehicle(v)) return gmlTrackPose(s, v);
   if (isIic13Vehicle(v)) return iic13TrackPose(s, v);

@@ -1,4 +1,9 @@
 import {
+  shortSetup,
+  shortDefaults,
+  describeShort,
+} from './asset-lab-short-setup';
+import {
   kesselSetup,
   kesselDefaults,
   describeKessel,
@@ -17,21 +22,23 @@ import {
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
   typeof location !== 'undefined' &&
-  ['kessel', 'gml', 'nm', 'iic13', 'pfw', 'fischwagen'].includes(
+  ['a6-a7', 'kessel', 'gml', 'nm', 'iic13', 'pfw', 'fischwagen'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const gmlStorageKey = () =>
-  kesselSetup()
-    ? 'ironjunction.assetLab.kessel.v2'
-    : nmSetup()
-      ? 'ironjunction.assetLab.nm.v2'
-      : fischwagenSetup()
-        ? 'ironjunction.assetLab.fischwagen.v1'
-        : iic13Setup()
-          ? 'ironjunction.assetLab.iic13.v1'
-          : pfwSetup()
-            ? 'ironjunction.assetLab.pfw.v1'
-            : 'ironjunction.assetLab.gml.v1';
+  shortSetup()
+    ? 'ironjunction.assetLab.a6-a7.v2'
+    : kesselSetup()
+      ? 'ironjunction.assetLab.kessel.v2'
+      : nmSetup()
+        ? 'ironjunction.assetLab.nm.v2'
+        : fischwagenSetup()
+          ? 'ironjunction.assetLab.fischwagen.v1'
+          : iic13Setup()
+            ? 'ironjunction.assetLab.iic13.v1'
+            : pfwSetup()
+              ? 'ironjunction.assetLab.pfw.v1'
+              : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -70,10 +77,15 @@ function labVehicle(cab: boolean) {
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
   if (nmSetup()) return nmDefaults();
+  if (shortSetup()) return shortDefaults();
   if (kesselSetup()) return kesselDefaults();
   if (fischwagenSetup()) return fischwagenDefaults();
   if (iic13Setup()) return iic13Defaults();
   if (pfwSetup()) return pfwDefaults();
+  return gmlRows();
+}
+
+function gmlRows(): LabAsset[] {
   return [false, true]
     .flatMap((cab, column) =>
       defaultViews.map((view, row) => ({
@@ -112,6 +124,7 @@ export const gmlZoom = () =>
       );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (shortSetup()) return describeShort();
   if (kesselSetup()) return describeKessel();
   if (nmSetup()) return describeNm();
   if (fischwagenSetup()) return describeFischwagen();

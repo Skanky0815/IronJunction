@@ -149,6 +149,14 @@ function assetLabel(a: LabAsset, zoom: number) {
           : `${a.id} · ${LABELS[a.kind]}`,
     style: { fontSize: 12, fill: 0x405744 },
   });
+  if (definition(a.kind).object?.type === 'shortWagon') {
+    label.text =
+      a.id + ' · ' + LABELS[a.kind].split(' · ').slice(-2).join(' · ');
+    label.anchor.set(0.5, 0);
+    label.scale.set(Math.min(0.031, 8.8 / label.width));
+    label.position.set(0, 2.52);
+    return label;
+  }
   label.scale.set(townSetup() ? 1 / zoom : coalSetup() ? 0.035 : 0.025);
   label.position.set(
     ommkSetup() || omkSetup() ? -4.4 : -0.4,

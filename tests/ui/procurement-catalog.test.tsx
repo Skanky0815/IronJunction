@@ -68,6 +68,9 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
       within(dialog).getByRole('button', { name: 'Fahrzeugdetails schließen' }),
     );
     search('Omk');
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Details zu Omk/ }));
     const wagon = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
     expect(wagon.textContent).toContain('Ladegewicht');
@@ -102,9 +105,41 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
   search('BC3');
   expect(screen.getByText('Keine passenden Fahrzeuge gefunden.')).toBeTruthy();
   search('Omk');
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+  );
   fireEvent.click(screen.getByRole('button', { name: /^Omk .* kaufen$/ }));
   expect(latest.state.purchases[0].administration).toBe('bayern');
   fireEvent.click(badges.getByRole('button', { name: 'Alle' }));
   search('BC3');
   expect(screen.getByRole('button', { name: /^BC3 .* kaufen$/ })).toBeTruthy();
+});
+
+it('unterscheidet den eisernen A6 vom A1 und bestellt ihn bei Sachsen', () => {
+  const { latest } = open();
+  search('Omk');
+  expect(
+    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+  ).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /^Omk\[u\] · Eiserner/,
+      expanded: false,
+    }),
+  );
+  fireEvent.change(
+    screen.getByRole('combobox', {
+      name: 'Verwaltung für Omk[u] · Eiserner Kohlenwagen',
+    }),
+    { target: { value: 'sachsen' } },
+  );
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Omk[u] · Eiserner Kohlenwagen kaufen',
+    }),
+  );
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'sachsen',
+    model: offers().find((o) => o.label.startsWith('Omk[u]'))!.model,
+  });
 });

@@ -1,3 +1,4 @@
+import { placedShort, shortAnchors, containsShort } from './short-wagon';
 import { containsKessel } from './kessel-layout';
 import { containsNm } from './nm-vehicle';
 import { placedNm, nmAnchors } from './nm-model';
@@ -134,6 +135,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: fischwagenAnchors,
     contains: containsFischwagen,
+  },
+  shortWagon: {
+    parts: (v) => placedShort(v),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: shortAnchors,
+    contains: containsShort,
   },
   kessel: {
     parts: (v) => placedKessel(v.brakeCab, 0, v.number),

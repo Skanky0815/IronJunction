@@ -87,12 +87,17 @@ describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
     expect(coalEntries(s)).toHaveLength(before);
   });
 
-  it('bringt die gekaufte Kohle als Wagenladung zurück', () => {
-    const s = atLindenau();
-    const amount = limitOf(s);
-    buy(s, amount);
-    const loaded = validateSave(structuredClone(s));
-    expect(loaded.vehicles['kauf-1'].load).toBe(amount);
-    expect(loaded.orders.find((o) => o.vehicleId === 'kauf-1')?.to).toBe('bw');
-  });
+  it.each(['Omk · ', 'Omk[u]'])(
+    'bringt die gekaufte Kohle im %s zurück',
+    (prefix) => {
+      const s = atLindenau(offer(prefix));
+      const amount = limitOf(s);
+      buy(s, amount);
+      const loaded = validateSave(structuredClone(s));
+      expect(loaded.vehicles['kauf-1'].load).toBe(amount);
+      expect(loaded.orders.find((o) => o.vehicleId === 'kauf-1')?.to).toBe(
+        'bw',
+      );
+    },
+  );
 });

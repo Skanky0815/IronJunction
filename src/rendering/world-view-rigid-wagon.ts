@@ -27,6 +27,7 @@ type Model = {
     bottom: number;
     rotation?: number;
   };
+  appearance?: (v: Vehicle) => string;
   doors?: (
     object: Container,
     parts: PlacedPart[],
@@ -140,6 +141,7 @@ function place(
     model.kind,
     v.brakeCab,
     v.number,
+    model.appearance?.(v),
     model.doors && v.load > 0,
   ].join(':');
   const object = pool.take(v.id, key, () => {

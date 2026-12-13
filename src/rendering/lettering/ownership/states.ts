@@ -1,31 +1,8 @@
 import { crown } from './crown';
-import { enamel, path, text, type Pen } from './drawing';
+import { path, text, type Pen } from './drawing';
 
-const bavarianShield = 'M19 66H101V119Q101 152 60 158Q19 152 19 119Z';
 const badenShield =
   'M31 78Q60 85 89 78C78 103 113 118 105 145Q100 163 65 164L60 170L55 164Q20 163 15 145C7 118 42 103 31 78Z';
-
-export function bavarianWhite(c: Pen) {
-  enamel(c, 184);
-}
-
-export function bavarianBlue(c: Pen) {
-  c.save();
-  c.clip(new Path2D(bavarianShield));
-  c.translate(60, 112);
-  c.transform(1, 0, 0.44, 1, 0, 0);
-  for (let y = -60; y <= 60; y += 30)
-    for (let x = -80; x <= 80; x += 20)
-      path(c, `M${x} ${y - 15}l10 15 -10 15 -10 -15Z`);
-  c.restore();
-}
-
-export function bavarianInk(c: Pen) {
-  enamel(c, 184, true);
-  crown(c, 6, 104);
-  path(c, bavarianShield, 2.8);
-  text(c, 'K.Bay.Sts.B.', 60, 176, 16, 96);
-}
 
 export function saxonInk(c: Pen) {
   crown(c, 2, 114);

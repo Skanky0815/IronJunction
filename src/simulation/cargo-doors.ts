@@ -25,7 +25,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
     ['g', 'gml', 'gmlcab', 'iic13', 'nm', 'pfw', 'pwpost'].includes(
       key ?? '',
     ) ||
-    (key === 'omk' && o.operation === 'unload')
+    ((key === 'omk' || key === 'omku') && o.operation === 'unload')
   );
 }
 

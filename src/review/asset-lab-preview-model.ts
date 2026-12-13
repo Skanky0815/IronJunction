@@ -108,7 +108,35 @@ export function previewSpec(kind: string): PreviewSpec {
   return animatedPreviewSpec(kind);
 }
 
+function shortPreview(kind: string): PreviewSpec {
+  if (!kind.includes(':kr:'))
+    return {
+      kind: 'vehicle',
+      title: 'Seitentüren und freie Stirnwand',
+      duration: 2,
+      states: [
+        { value: 'doorOpen', label: 'Seitentüren öffnen' },
+        { value: 'doorClosed', label: 'Seitentüren schließen' },
+        { value: 'hatchOpen', label: 'Frontklappe öffnen' },
+        { value: 'hatchClosed', label: 'Frontklappe schließen' },
+      ],
+    };
+  return {
+    kind: 'vehicle',
+    title: 'Seitentüren und sechs Klappdeckel',
+    duration: 3,
+    states: [
+      { value: 'doorOpen', label: 'Öffnen' },
+      { value: 'doorClosed', label: 'Schließen' },
+    ],
+  };
+}
 function vehiclePreviewSpec(kind: string): PreviewSpec | null {
+  if (
+    definition(kind).object?.type === 'shortWagon' &&
+    !kind.endsWith(':loaded')
+  )
+    return shortPreview(kind);
   if (definition(kind).object?.type === 'gml') return gmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'iic13') return iic13PreviewSpec();
   if (definition(kind).object?.type === 'pfw') return pfwPreviewSpec();

@@ -217,7 +217,7 @@ describe('Katalog', () => {
       }),
     ).toBeTruthy();
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-    fireEvent.click(scope.getByRole('button', { name: /^Omk/ }));
+    fireEvent.click(scope.getByRole('button', { name: /^Omk\s*Offener/ }));
     expect(detail().textContent).toContain('8,8 m');
     fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
     expect(detail().textContent).toContain('9,3 t (Annahme)');

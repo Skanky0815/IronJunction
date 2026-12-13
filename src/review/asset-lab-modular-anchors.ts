@@ -1,3 +1,4 @@
+import { drawShortAnchors } from './asset-lab-short-anchors';
 import { drawKesselAnchors } from './asset-lab-kessel';
 import { drawNmAnchors } from './asset-lab-nm-drawing';
 import { drawTownAnchors } from './asset-lab-town-anchors';
@@ -49,6 +50,7 @@ const STATEFUL: Record<
   iic13: drawIic13Anchors,
   pfw: drawPfwAnchors,
   nm: drawNmAnchors,
+  shortWagon: drawShortAnchors,
   kessel: drawKesselAnchors,
   fischwagen: drawFischwagenAnchors,
   ssml: drawSsmlAnchors,

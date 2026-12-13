@@ -240,3 +240,25 @@ it('only replaces unbraked covered Dg wagons with tanks and preserves the wagon 
   }
   expect(loads).toEqual(new Set(['Petroleum', 'Spiritus']));
 });
+
+it('varies A6 coal wagons between Dg runs without replacing other loads', () => {
+  const s = createGame();
+  const rule = throughBrakeRule(s);
+  const loco = s.vehicles[s.goods!.locomotiveId];
+  const variants = new Set<boolean>();
+  const counts = new Set<number>();
+  for (let visit = 1; visit <= 24; visit++) {
+    const cars = goodsCars(42, visit, rule, loco);
+    const original = goodsCars(42, visit, rule, loco, true, false);
+    counts.add(cars.filter((c) => c.key === 'omku').length);
+    cars.forEach((car, i) => {
+      if (car.key !== 'omku') return;
+      expect(original[i].cargo).toBe('Kohle');
+      expect(car.cargo).toBe('Kohle');
+      expect(car.load).toBe(Math.min(15, original[i].load));
+      variants.add(!!car.brakeCab);
+    });
+  }
+  expect(variants.size).toBe(2);
+  expect(counts.size).toBeGreaterThan(1);
+});

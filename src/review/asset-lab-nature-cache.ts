@@ -125,6 +125,7 @@ const MODEL_TYPES = [
   'iic13',
   'pfw',
   'nm',
+  'shortWagon',
   'kessel',
   'fischwagen',
   'ommk',

@@ -130,8 +130,11 @@ function WagonAssignments() {
       Sägewerk zeigen Polter, Bretterstapel und Kisten die Bestände an Rundholz,
       Schnittholz und Stückgut. Auch die Halden am Schotterwerk, das Stückgut
       auf der Güterrampe und der Kohlebansen im Bw zeigen den Lagerstand in
-      Stufen von leer bis voll. Ommk und Otmmk tragen bis zu 20 t Kohle oder
-      Schotter. Der Otmmk besitzt immer ein Bremserhaus.
+      Stufen von leer bis voll. Der kurze Omk[u] kann in Lindenau bis zu 15 t
+      Kohle für den Bansen im Bw aufnehmen. Seine Handbremse lässt sich nur in
+      der Ausführung mit offenem Bremserhaus besetzen. Der Kr schützt Kalk vor
+      Nässe und hat keinen örtlichen Ladeauftrag. Ommk und Otmmk tragen bis zu
+      20 t Kohle oder Schotter. Der Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }

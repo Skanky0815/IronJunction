@@ -33,12 +33,6 @@ export function omkEndPlanks(end: number) {
     ),
   );
 }
-export function omkDoorPanel(x: number, side: number): Box {
-  return {
-    ...box(x, -0.035, 0, 0.72, 0.07, 0.91, 0x8c5845),
-    faceStyles: { [side > 0 ? 'yMin' : 'yMax']: { color: OMK_INNER_GRAY } },
-  };
-}
 export function omkInnerMetal(shape: Box, inside: BoxFace): Box {
   return {
     ...shape,

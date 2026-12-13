@@ -1,3 +1,4 @@
+import { ShortPortrait } from './ShortPortrait';
 import { NmPortrait } from './NmPortrait';
 import { KesselPortrait } from './KesselPortrait';
 import { GmlPortrait } from './GmlPortrait';
@@ -87,6 +88,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   gml: (v) => <GmlPortrait vehicle={v} />,
   iic13: (v) => <Iic13Portrait vehicle={v} />,
   fischwagen: () => <FischwagenPortrait />,
+  shortWagon: (v) => <ShortPortrait {...v} />,
   kessel: (v) => <KesselPortrait cab={!!v.brakeCab} number={v.number} />,
   pfw: (v) => <PfwPortrait vehicle={v} />,
   ssml: (v) => <SsmlPortrait vehicle={v} />,

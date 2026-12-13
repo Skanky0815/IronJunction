@@ -1,3 +1,4 @@
+import { wagonClass } from '../../simulation/wagon-classes';
 import type {
   Command,
   Consist,
@@ -24,7 +25,11 @@ export const locomotiveName = (vehicle: Vehicle) =>
   locomotiveClass(vehicle.model)?.name ?? vehicle.model;
 
 export const wagonVariant = (vehicle: Vehicle) =>
-  vehicle.kind === 'wagon' && vehicle.brakeCab ? ' · mit Bremserhaus' : '';
+  vehicle.kind === 'wagon' && vehicle.brakeCab
+    ? ['omku', 'kr'].includes(wagonClass(vehicle.model)?.key ?? '')
+      ? ' · mit offenem Bremserhaus'
+      : ' · mit Bremserhaus'
+    : '';
 
 function consistFlags(state: GameState, consist: Consist | null | undefined) {
   const automatic = !!consist && automaticConsist(state, consist);

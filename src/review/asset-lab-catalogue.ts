@@ -58,6 +58,7 @@ export type Definition = {
       | 'iic13'
       | 'pfw'
       | 'nm'
+      | 'shortWagon'
       | 'kessel'
       | 'fischwagen'
       | 'pwpost'

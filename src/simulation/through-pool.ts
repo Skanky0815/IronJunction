@@ -84,15 +84,52 @@ function worstChange(base: Vehicle[], wagons: Vehicle[], tooLong: boolean) {
   return changed.reduce((a, b) => (cost(b) > cost(a) ? b : a), changed[0]);
 }
 
+function coalCars(cars: Car[], seed: number, visit: number) {
+  const short = wagonClasses.find((c) => c.key === 'omku')!;
+  return cars.map((car, i) => {
+    if (
+      car.cargo !== 'Kohle' ||
+      variantHash(`dg-${visit}-${i}`, seed, 'coal') >= 1 / 3
+    )
+      return car;
+    return {
+      ...car,
+      key: short.key,
+      mark: short.mark,
+      load: Math.min(car.load, short.capacity),
+      brakeCab: car.mark === 'Omk' || !!car.brakeCab,
+    };
+  });
+}
+
 export function goodsCars(
   seed: number,
   visit: number,
   rule: FreightBrakeRule,
   locomotive: Vehicle,
   tanks = true,
+  coal = true,
 ) {
-  const cars = mixedCars(seed, visit, rule, locomotive);
-  if (!tanks || !Number.isInteger(visit) || visit < 1) return cars;
+  let cars = mixedCars(seed, visit, rule, locomotive);
+  if (!Number.isInteger(visit) || visit < 1) return cars;
+  if (coal) {
+    const short = coalCars(cars, seed, visit);
+    if (
+      short.some((c, i) => c !== cars[i]) &&
+      brakeable([locomotive, ...wagonsOf(short)], rule)
+    )
+      cars = short;
+  }
+  return tanks ? tankCars(cars, seed, visit, rule, locomotive) : cars;
+}
+
+function tankCars(
+  cars: Car[],
+  seed: number,
+  visit: number,
+  rule: FreightBrakeRule,
+  locomotive: Vehicle,
+) {
   const mixed = cars.map((car, i) => {
     const key = `dg-${visit}-${i}`;
     if (

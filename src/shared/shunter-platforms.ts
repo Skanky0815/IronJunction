@@ -16,6 +16,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'pwg',
   'iic13',
   'pfw',
+  'omku',
+  'kr',
   'kessel',
   'fischwagen',
   'ab3',

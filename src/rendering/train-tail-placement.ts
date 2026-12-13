@@ -1,3 +1,4 @@
+import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
@@ -83,6 +84,7 @@ function tailPose(
   base: ReturnType<typeof vehiclePartPoses>[number] | undefined,
 ) {
   if (!base) return base;
+  if (isShortWagon(v)) return { ...base, ...shortTrackPose(s, v) };
   if (isKessel(v)) return { ...base, ...kesselTrackPose(s, v) };
   if (isNm(v)) return { ...base, ...nmTrackPose(s, v) };
   if (isGmlVehicle(v)) return { ...base, ...gmlTrackPose(s, v) };

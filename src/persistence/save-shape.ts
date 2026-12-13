@@ -112,13 +112,16 @@ function knownThroughFleet(
 ) {
   if (service !== 'goods') return throughFleet(service);
   const t = s.goods!;
-  const tankModel = wagonClassByKey('kessel')!.model;
+  const models = new Set(
+    throughWagonIds(service).map((id) => s.vehicles[id]?.model),
+  );
   const cars = goodsCars(
     s.seed,
     t.visit,
     throughBrakeRule(base),
     known[t.locomotiveId as string],
-    throughWagonIds(service).some((id) => s.vehicles[id]?.model === tankModel),
+    models.has(wagonClassByKey('kessel')!.model),
+    models.has(wagonClassByKey('omku')!.model),
   );
   return throughFleet(service, cars);
 }
