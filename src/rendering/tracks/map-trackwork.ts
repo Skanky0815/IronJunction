@@ -1,3 +1,5 @@
+import { slagPitSite } from '../slag-pit-site';
+import { slagPitPart } from '../slag-pit-model';
 import { trackBedPlan } from './track-bed-model';
 import type { BedStrip } from './track-bed-model';
 import { Container, Graphics } from 'pixi.js';
@@ -47,6 +49,11 @@ function sleeperParts(ctx: WorldContext) {
       ...slipSleeperParts(ctx.network),
     ],
     ranges = sleeperBandBoundaries(ctx.network, plans);
+  const pit = slagPitSite(ctx.network);
+  if (pit) {
+    ranges[pit.edgeId].push({ low: pit.low, high: pit.high });
+    parts.push(slagPitPart(point(pit.x, pit.y), pit.angle));
+  }
   for (const edge of Object.values(ctx.network.edges)) {
     const excluded = [
       ...ranges[edge.id],

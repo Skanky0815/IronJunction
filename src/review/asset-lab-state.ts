@@ -27,7 +27,7 @@ import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
 import { pwSetup, pwDefaults } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
-import { personnelSetup, personnelDefaults } from './asset-lab-personnel';
+import { personnelDefaults, personnelKey } from './asset-lab-personnel';
 import { smlSetup, smlDefaults } from './asset-lab-sml';
 import { g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
@@ -201,7 +201,7 @@ const KEY =
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
   (brakeCabSetup() ? brakeCabStorageKey() : null) ??
-  (personnelSetup() ? 'ironjunction.assetLab.personnel.v2' : null) ??
+  personnelKey() ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
@@ -253,7 +253,7 @@ export function defaults(): LabAsset[] {
   if (pwPostSetup()) return pwPostDefaults();
   if (ccSetup()) return ccDefaults();
   if (pwSetup()) return pwDefaults();
-  if (personnelSetup()) return personnelDefaults();
+  if (personnelKey()) return personnelDefaults();
   const latest = smlSetup() ? smlDefaults() : g81Setup() ? g81Defaults() : null;
   if (latest) return latest;
   if (t11Setup()) return t11Defaults();

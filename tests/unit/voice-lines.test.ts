@@ -5,6 +5,15 @@ import { voiceText } from '../../src/shared/voice-lines';
 import type { VoiceLine } from '../../src/shared/voice-lines';
 
 const FACTS: [VoiceLine, string[]][] = [
+  [{ id: 'service-water', vars: {} }, ['Wasser']],
+  [{ id: 'service-coal', vars: { partial: '1' } }, ['Bansen']],
+  [{ id: 'service-sand', vars: { partial: '1' } }, ['Sandlager']],
+  [{ id: 'service-deslag', vars: {} }, ['Aschkasten']],
+  [
+    { id: 'service-smokebox', vars: { maintenance: '1' } },
+    ['Rauchkammer', 'Wartung', 'Reparatur'],
+  ],
+  [{ id: 'service-repair', vars: { maintenance: '0' } }, ['Reparatur']],
   [
     {
       id: 'block-free',

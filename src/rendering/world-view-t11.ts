@@ -1,3 +1,4 @@
+import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
@@ -53,6 +54,7 @@ function animate(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
+    if (updateWorkshop(e.object, s, v.id)) changed = true;
     changed = advance(e, v, s) || changed;
   }
 

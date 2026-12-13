@@ -148,7 +148,13 @@ export function buildStopMarkers(network: Network): StopMarker[] {
     ...harpStops(network),
     ...lineLimits(network),
     bufferStop(network, 'shed', 'Prellbock Lokschuppen'),
+    bufferStop(network, 'standby', 'Prellbock Bw-Abstellgleis'),
     bufferStop(network, 'shedTwo', 'Prellbock Lokschuppen Gleis 2'),
+    marker('H-Bw4', 'stop', 'Rauchkammerplatz Süd', false, {
+      edgeId: 'smokebox',
+      distance: edgeLength(network, 'smokebox') - 2,
+      direction: 1,
+    }),
     bufferStop(network, 'coal', 'Prellbock Kohlenanlieferung'),
     bufferStop(network, 'saw', 'Prellbock Schnittholzgleis'),
     bufferStop(network, 'sawLogs', 'Prellbock Rundholzgleis'),

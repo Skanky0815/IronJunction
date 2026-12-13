@@ -1,3 +1,4 @@
+import { SAND_STOCK } from '../simulation/sand-service';
 import type { GameState, Purchase } from '../shared/types';
 import { offerFor } from '../simulation/procurement';
 import { ownVehicle } from '../simulation/prices';
@@ -41,6 +42,12 @@ export function validatePurchases(s: GameState) {
 }
 
 export function validateWorkshop(s: GameState) {
+  if (
+    !Number.isFinite(s.workshop.sand) ||
+    s.workshop.sand < 0 ||
+    s.workshop.sand > SAND_STOCK
+  )
+    throw Error('Ungültiger Sandbestand im Bw.');
   const queue = s.workshop.queue;
   if (
     new Set(queue).size !== queue.length ||

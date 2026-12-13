@@ -19,7 +19,7 @@ function grid({ bounds: b }: TerrainWeights, heightAt: (p: Point) => number) {
       const x = Math.min(b.right, b.left + i * STEP),
         y = Math.min(b.bottom, b.top + j * STEP),
         h = heightAt({ x, y });
-      position.set([x, y, h > 0 ? h : -SINK], (j * columns + i) * 3);
+      position.set([x, y, h === 0 ? -SINK : h], (j * columns + i) * 3);
     }
   return { columns, rows, position };
 }

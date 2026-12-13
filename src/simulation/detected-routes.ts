@@ -63,6 +63,7 @@ const ROUTE_END_TRACKS = [
   'bwLead',
   'shed',
   'shedTwo',
+  'standby',
   'coal',
   ...INDUSTRY_LEADS,
   'goodsShed',

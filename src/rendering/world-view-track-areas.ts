@@ -1,3 +1,4 @@
+import { slagPitSpan } from '../simulation/slag-pit';
 import type { Graphics } from 'pixi.js';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
@@ -34,5 +35,8 @@ export function drawTrackAreas({ layers, network }: WorldContext) {
   const g = layers.trackAreas;
   const pullOuts = pullOutZones(network).flatMap((zone) => zone.spans);
   drawSpans(g, network, pullOuts, TRACK_AREA_COLORS.operation);
-  drawSpans(g, network, serviceSpans(network), TRACK_AREA_COLORS.service);
+  const services = serviceSpans(network);
+  const pit = slagPitSpan(network);
+  if (pit) services.push(pit);
+  drawSpans(g, network, services, TRACK_AREA_COLORS.service);
 }

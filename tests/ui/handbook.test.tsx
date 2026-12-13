@@ -8,6 +8,23 @@ function section(book: HTMLElement, title: string) {
 }
 
 describe('Handbuch', () => {
+  it('distinguishes the two outdoor stops and their driver reports', () => {
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
+    const book = screen.getByRole('dialog', { name: 'Handbuch' });
+    fireEvent.click(within(book).getByRole('tab', { name: 'Fahrzeuge' }));
+    const service = section(book, 'Lokdienst');
+    for (const word of [
+      'W21 gerade',
+      'Entschlacken',
+      'Rauchkammer warten',
+      'Lore',
+      'Funk',
+    ])
+      expect(service.textContent).toContain(word);
+    expect(service.textContent).not.toContain('Ladearbeiten starten');
+  });
+
   it('explains radio messages with the in-game radio avatars', () => {
     renderShell();
     fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));

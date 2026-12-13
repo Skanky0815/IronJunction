@@ -1,0 +1,68 @@
+import { workshopMaterials } from './workshop-materials';
+import { Graphics, type Container } from 'pixi.js';
+import type { GameState } from '../shared/types';
+import { SMOKEBOX_TRACK } from '../simulation/service-spans';
+import { locate } from '../simulation/track';
+import { MAINTENANCE } from '../simulation/maintenance';
+import { SERVICE_DURATION } from '../simulation/service';
+import type { MaterialPalette } from './coal-materials';
+import type { PlacedPart } from './modular/assembly';
+import { poseAssembly } from './gpu/gpu-pose';
+import { paintAssemblyFaces } from './modular/drawing';
+import { assemblyFaces } from './modular/mesh';
+import { workshopMotion, workshopParts } from './workshop-model';
+
+export const fixedBoilerPart = (p: PlacedPart) =>
+  !p.id.endsWith(':smokebox-door');
+const workshops = new WeakMap<
+  Container,
+  (elapsed: number, remaining: number) => boolean
+>();
+
+export function attachWorkshop(
+  object: Container,
+  parts: PlacedPart[],
+  materials: MaterialPalette,
+) {
+  const door = parts.find((p) => !fixedBoilerPart(p));
+  if (!door) return;
+  const g = object.addChild(new Graphics());
+  const palette = workshopMaterials(materials);
+  let last = -1;
+  function paint(elapsed: number, remaining: number) {
+    if (last === remaining) return false;
+    last = remaining;
+    const frame =
+      remaining > 0
+        ? workshopParts(door!, workshopMotion(elapsed, remaining))
+        : [door!];
+    if (!poseAssembly(g, frame, palette))
+      paintAssemblyFaces(g, assemblyFaces(frame), palette);
+    return true;
+  }
+  workshops.set(object, paint);
+  paint(0, 0);
+}
+export function previewWorkshop(
+  object: Container,
+  elapsed: number,
+  remaining: number,
+) {
+  workshops.get(object)?.(elapsed, remaining);
+}
+export function updateWorkshop(object: Container, s: GameState, id: string) {
+  const paint = workshops.get(object);
+  if (!paint) return false;
+  const train = s.consists.find((c) => c.vehicleIds[0] === id);
+  if (
+    !train ||
+    train.service?.kind !== 'repair' ||
+    locate(s.network, train.path, train.head).edgeId !== SMOKEBOX_TRACK
+  )
+    return paint(0, 0);
+  const service = train.service;
+  const duration = service.maintenance
+    ? MAINTENANCE.duration
+    : SERVICE_DURATION.repair;
+  return paint(duration - service.remaining, service.remaining);
+}

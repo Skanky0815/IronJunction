@@ -65,7 +65,7 @@ describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
       detail: 'Lokschuppen',
     });
     expect(routeCommands(s, c.id, shedEnd(s))).toEqual([
-      { type: 'driveToWorkshop', vehicleId: 'lok-01' },
+      { type: 'driveToWorkshop', vehicleId: 'lok-01', edgeId: 'shed' },
     ]);
     expect(
       routeAction(s, c.id, { kind: 'track', edgeId: 'shed', distance: 5 })
@@ -85,4 +85,37 @@ describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
     c.vehicleIds.push('wagen-01');
     expect(routeAction(s, c.id, saw)?.detail).toContain('kein offener Auftrag');
   });
+});
+
+it('targets only the separate smokebox stand when picking outdoor service', () => {
+  const s = createWorld();
+  const pick = {
+    kind: 'track',
+    edgeId: 'smokebox',
+    distance: s.network.edges.smokebox.geometry.length - 2,
+  } as const;
+  expect(routeAction(s, 'c1', pick)?.detail).toBe('Rauchkammerplatz Süd');
+  expect(routeCommands(s, 'c1', pick)).toEqual([
+    { type: 'driveToWorkshop', vehicleId: 'lok-01', edgeId: 'smokebox' },
+  ]);
+  expect(
+    routeAction(s, 'c1', {
+      ...pick,
+      edgeId: 'coal',
+      distance: s.network.edges.coal.geometry.length - 18,
+    })?.kind,
+  ).toBe('drive');
+});
+
+it('offers a separate deslagging step inside the pit', () => {
+  const s = createWorld();
+  const pick = {
+    kind: 'track',
+    edgeId: 'smokebox',
+    distance: s.network.edges.smokebox.geometry.length - 40,
+  } as const;
+  expect(routeAction(s, 'c1', pick)?.title).toBe('Entschlacken');
+  expect(routeCommands(s, 'c1', pick)).toEqual([
+    { type: 'driveToSlagPit', vehicleId: 'lok-01' },
+  ]);
 });

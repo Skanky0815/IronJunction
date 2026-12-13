@@ -1,3 +1,5 @@
+import { outdoorPointer } from './world-view-outdoor';
+import { sandPointer } from './world-view-sand';
 import { commitRotation, turnView } from './world-view-rotation';
 import { eventToWorld } from './camera-transform';
 import { clickQuarry } from './world-view-quarry-pointer';
@@ -110,6 +112,8 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
 
 function clickService(ctx: WorldContext, p: Point, scale: number) {
   return (
+    outdoorPointer(ctx, p, scale, true) ||
+    sandPointer(ctx, p, scale, true) ||
     (hasWaterCrane(ctx.network) && clickWaterCrane(ctx, p, scale)) ||
     (hasCoaling(ctx.network) && clickCoaling(ctx, p))
   );

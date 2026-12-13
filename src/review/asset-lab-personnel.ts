@@ -1,4 +1,9 @@
 import {
+  workshopLabels,
+  workshopSetup,
+  workshopDefaults,
+} from './asset-lab-workshop';
+import {
   brakeCabSetup,
   brakeCabDetail,
   brakeCabComparison,
@@ -42,9 +47,16 @@ import {
   locoCrewSetup,
 } from './asset-lab-loco-crew';
 import type { LabView } from './asset-lab-drawing';
+export const personnelKey = () =>
+  !personnelSetup()
+    ? null
+    : workshopSetup()
+      ? 'ironjunction.assetLab.wartung.v2'
+      : 'ironjunction.assetLab.personnel.v2';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
   [
+    'wartung',
     'personnel',
     'brakeman',
     'brake-cabs',
@@ -54,7 +66,11 @@ export const personnelSetup = () =>
   ].includes(new URLSearchParams(location.search).get('setup') ?? '');
 export const personnelZoom = () =>
   Math.min(
-    stationPeopleSetup() ? 18 : Infinity,
+    stationPeopleSetup()
+      ? 18
+      : workshopSetup()
+        ? (document.querySelector('#viewport')!.clientWidth - 50) / 52
+        : Infinity,
     (document.querySelector('#viewport')!.clientWidth - 60) /
       (brakeShelterSetup()
         ? 36
@@ -74,15 +90,22 @@ export function personnelCatalogue(): Record<string, Definition> {
     Object.entries(variants).map(([variant, label]) => [
       `personnel:${variant}`,
       {
-        label: `Personal · ${label}`,
+        label:
+          ['sandstation', 'slagpit', 'stage'].includes(variant) ||
+          variant.startsWith('wartung-')
+            ? label
+            : `Personal · ${label}`,
         prefix: 'P',
-        category: 'scenery',
+        category: ['sandstation', 'slagpit', 'stage'].includes(variant)
+          ? 'crane'
+          : 'scenery',
         object: { type: 'personnel', variant },
       },
     ]),
   );
 }
 export function personnelDefaults(): LabAsset[] {
+  if (workshopSetup()) return workshopDefaults();
   if (brakeCabSetup()) return brakeCabDefaults();
   if (new URLSearchParams(location.search).get('setup') === 'brakeman')
     return [
@@ -147,6 +170,13 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
 }
 export function describePersonnel() {
   if (!personnelSetup()) return;
+  if (workshopSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bw · Wartung und Besandung';
+    document.querySelector('footer')!.textContent =
+      'Lok auswählen und mit „Abspielen“ die Reinigung starten. W01–W06 zeigen alle sechs Baureihen. R01 Gestell und Lore · G01 Schlackengrube · B01 Besandungsanlage · S01 Stellwerk als Maßstabsreferenz.';
+    return;
+  }
   if (brakeCabSetup()) return describeBrakeCabs();
   if (new URLSearchParams(location.search).get('setup') === 'brakeman')
     return describeBrakeman();
@@ -202,11 +232,12 @@ function describeBrakeman() {
     'B01 Bremser am Handrad der offenen Omk-Bühne · S01 Stellwerk als Maßstabsreferenz. Figur und Bühnenanker werden im Übergabezug unverändert verwendet. Zum Prüfen den Wagen drehen und zoomen; der Bremser steht auf der vorhandenen Bühne, nicht auf der Ladung.';
 }
 
-function personnelVariants() {
+function personnelVariants(): Record<string, string> {
   return {
     ...brakeCabLabels,
     ...stationPeopleLabels,
     ...seatedPeopleLabels,
+    ...workshopLabels,
     ...locoCrewLabels,
     shunter: 'A · Rangierer',
     'shunter-walk': 'A · Rangierer gehend',

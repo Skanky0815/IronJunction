@@ -1,3 +1,4 @@
+import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import {
   P8_TENDER_GAP,
   p8TenderPoint,
@@ -30,12 +31,13 @@ export function createP8(
     parts = placedP8Parts(angle, variant);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
-    gpu ? parts.filter((p) => !isP8MovingPart(p)) : parts,
+    gpu ? parts.filter((p) => fixedBoilerPart(p) && !isP8MovingPart(p)) : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  if (gpu) attachWorkshop(object, parts, materials);
   attachP8Animation(object, body, parts, materials, angle, side, variant);
   if (variant !== 'chassis')
     addLocoPlates(object, plaques(variant), number, {

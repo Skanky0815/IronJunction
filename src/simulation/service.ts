@@ -1,3 +1,10 @@
+import { overSlagPit } from './slag-pit';
+import {
+  SHED_STAND_TRACKS,
+  SMOKEBOX_TRACK,
+  smokeboxSpan,
+} from './service-spans';
+import { sandReason } from './sand-service';
 import { coalCraneConnection, coalCraneSites } from './coal-sites';
 import { stock } from './economy-state';
 import { supplyCapacity } from './locomotive-classes';
@@ -8,6 +15,8 @@ import { vehiclePoses } from './track';
 export const WATER_CRANE_TIMING = { swing: 3, return: 5 };
 
 export const SERVICE_DURATION: Record<ServiceKind, number> = {
+  deslag: 60,
+  sand: 30,
   coal: 30,
   water: 45,
   repair: 120,
@@ -23,12 +32,21 @@ function atDepotWaterCrane(s: GameState, c: Consist) {
   const site = waterCraneSites(s.network).find((site) => site.id === 'depot');
   return !!site && !!waterCraneConnection(s, c.vehicleIds[0], site);
 }
-export function inDepot(s: GameState, c: Consist) {
+export function inDepot(s: GameState, c: Consist, edgeId?: string) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
   const length = s.vehicles[pose.id].length;
-  const edge = s.network.edges.shed;
+  if (edgeId && pose.edgeId !== edgeId) return false;
+  if (pose.edgeId === SMOKEBOX_TRACK) {
+    const span = smokeboxSpan(s.network);
+    return (
+      !!span &&
+      pose.distance - length / 2 >= span.low &&
+      pose.distance + length / 2 <= span.high
+    );
+  }
+  const edge = s.network.edges[pose.edgeId];
   return (
-    pose.edgeId === 'shed' &&
+    SHED_STAND_TRACKS.includes(pose.edgeId) &&
     pose.distance - length / 2 >= edge.geometry.length - 60 &&
     pose.distance + length / 2 <= edge.geometry.length
   );
@@ -52,15 +70,32 @@ export function canService(
     c.vehicleIds.length !== 1 ||
     s.vehicles[c.vehicleIds[0]].kind !== 'locomotive'
   )
-    return 'Lok allein ohne Wagen in den Schuppen fahren.';
+    return 'Lok allein ohne Wagen zum Versorgungsstand fahren.';
+  return serviceReason(s, c, kind, continuing);
+}
+
+function serviceReason(
+  s: GameState,
+  c: Consist,
+  kind: ServiceKind,
+  continuing: boolean,
+) {
+  if (kind === 'deslag') return slagReason(s, c);
+  if (kind === 'sand') return sandReason(s, s.vehicles[c.vehicleIds[0]]);
   if (kind === 'water')
     return atDepotWaterCrane(s, c)
       ? null
       : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
   if (kind === 'coal') return coalServiceReason(s, c, continuing);
   if (!inDepot(s, c))
-    return 'Lok vollständig in den letzten 60 m des Lokschuppengleises abstellen.';
+    return 'Lok vollständig am Rauchkammerplatz oder im Lokschuppen abstellen.';
   return null;
+}
+
+function slagReason(s: GameState, c: Consist) {
+  if (!overSlagPit(s, c))
+    return 'Lok über der Schlackengrube auf Bw-Gleis 4 abstellen.';
+  return s.vehicles[c.vehicleIds[0]].slagKg ? null : 'Aschkasten bereits leer.';
 }
 
 function coalServiceReason(s: GameState, c: Consist, continuing: boolean) {

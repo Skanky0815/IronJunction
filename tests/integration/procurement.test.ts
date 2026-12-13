@@ -132,6 +132,14 @@ describe('Wartung', () => {
     for (let i = 0; i < (MAINTENANCE.duration + 1) * 20; i++) tick(s);
     expect(c.service).toBeUndefined();
     expect(v.maintained).toEqual({ hours: 5, mileage: 90 });
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'service-repair'),
+    ).toMatchObject([
+      {
+        kind: 'success',
+        radio: { role: 'driver', line: { vars: { maintenance: '1' } } },
+      },
+    ]);
     expect(maintenanceDue(v)).toBe(false);
   });
 });

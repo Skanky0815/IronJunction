@@ -1,3 +1,4 @@
+import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import type { Container } from 'pixi.js';
@@ -99,6 +100,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
+    if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = p8GameMotion(e.motion, v, s, G3.radius);
     const pose = { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);

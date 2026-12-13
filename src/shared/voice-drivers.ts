@@ -81,6 +81,14 @@ export const DRIVER_LINES: LineTable = {
         `Rangierauftrag erledigt${v.goal ? ` (Ziel: ${v.goal})` : ''}, wart auf Anweisungen.`,
     },
   },
+  'shunt-route': {
+    '*': {
+      standard: (v) =>
+        `${v.intro} Ich stehe an ${v.signal}${v.target ? ` und möchte nach ${v.target}` : ''}.`,
+      falkenried: (v) =>
+        `${v.intro} Ick steh an ${v.signal}${v.target ? ` und will nach ${v.target}` : ''}.`,
+    },
+  },
   'signal-halt': {
     'otto-krueger': {
       standard: (v) =>

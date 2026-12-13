@@ -1,0 +1,48 @@
+import type { Network, Point } from '../shared/types';
+import { smokeboxSpan } from '../simulation/service-spans';
+import { mapPickAt } from './map-pick-target';
+import type { MapPick, PointerAction, WorldContext } from './world-view-types';
+
+export function outdoorAction(
+  network: Network,
+  pick: MapPick,
+): PointerAction | null {
+  if (pick.kind === 'slagPit') return { kind: 'deslag', title: 'Entschlacken' };
+  if (pick.kind !== 'track') return null;
+  const span = smokeboxSpan(network);
+  if (
+    !span ||
+    pick.edgeId !== span.edgeId ||
+    pick.distance < span.low ||
+    pick.distance > span.high
+  )
+    return null;
+  return { kind: 'repair', title: 'Rauchkammer warten' };
+}
+
+export function outdoorPointer(
+  ctx: WorldContext,
+  p: Point,
+  scale: number,
+  click: boolean,
+) {
+  const { state, selection, onCommand } = ctx.props.current;
+  if (
+    selection?.kind !== 'vehicle' ||
+    state.vehicles[selection.id]?.kind !== 'locomotive'
+  )
+    return false;
+  const pick = mapPickAt(state, p, scale);
+  const action = pick && outdoorAction(state.network, pick);
+  if (!action) return false;
+  if (click) {
+    const vehicleId = selection.id;
+    if (action.kind === 'deslag')
+      onCommand({ type: 'driveToSlagPit', vehicleId });
+    else onCommand({ type: 'driveToWorkshop', vehicleId });
+  } else {
+    ctx.app.canvas.title = action.title + ' · Bw-Gleis 4';
+    ctx.app.canvas.style.cursor = 'pointer';
+  }
+  return true;
+}

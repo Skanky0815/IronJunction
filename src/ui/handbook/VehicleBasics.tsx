@@ -25,7 +25,7 @@ export function SelectSection({ state }: { state: GameState }) {
         <li>
           Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und
           das Ziel anklicken; der Hinweis am Zeiger nennt die Aktion: fahren,
-          ankuppeln, laden, ausziehen, versorgen oder reparieren.
+          ankuppeln, laden, ausziehen, versorgen, entschlacken oder reparieren.
         </li>
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt
@@ -42,7 +42,6 @@ export function SelectSection({ state }: { state: GameState }) {
         </li>
       </ol>
       <DrivingNotes />
-      <T3AnimationNote />
     </Section>
   );
 }
@@ -114,15 +113,5 @@ export function CouplingSection({ state }: { state: GameState }) {
         fasst bis zu 30 t.
       </p>
     </Section>
-  );
-}
-
-function T3AnimationNote() {
-  return (
-    <p>
-      Bei der T 3 folgen Räder und Gestänge der Fahrt. Wasser- und Kohledeckel
-      öffnen beim jeweiligen Lokdienst und schließen danach. Rauch ist noch
-      nicht dargestellt.
-    </p>
   );
 }

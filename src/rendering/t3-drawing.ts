@@ -1,3 +1,4 @@
+import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { isT3MovingPart } from './t3-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
 import { addLocoPlates } from './loco-plate-lettering';
@@ -18,18 +19,19 @@ export function createT3(
   chassis = false,
   number = 'T 3 · 6101',
 ) {
-  const object = new Container(),
+  const object = new Container({ label: 'vehicle:t3:modular-draft' }),
     parts = placedT3Parts(angle, chassis).filter(
       (p) => !p.id.startsWith('t3:hatch:'),
     );
   const gpu = gpuActive() && !side;
   const body = coachLayer(
-    gpu ? parts.filter((p) => !isT3MovingPart(p)) : parts,
+    gpu ? parts.filter((p) => fixedBoilerPart(p) && !isT3MovingPart(p)) : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  if (gpu) attachWorkshop(object, parts, materials);
   attachT3Drive(object, body, parts, materials, angle, side);
   if (!chassis) attachT3Hatches(object, materials, angle, side);
   if (!chassis)
@@ -38,7 +40,6 @@ export function createT3(
       side,
       offset: T3.center,
     });
-  object.label = 'vehicle:t3:modular-draft';
   return object;
 }
 export const T3_PLAQUES: Plaque[] = [

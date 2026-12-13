@@ -1,3 +1,4 @@
+import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { Container } from 'pixi.js';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
@@ -28,12 +29,13 @@ export function createS9(
     parts = placedS9Parts(angle, variant),
     gpu = gpuActive() && !side;
   const body = coachLayer(
-    gpu ? parts.filter((p) => !isS9MovingPart(p)) : parts,
+    gpu ? parts.filter((p) => fixedBoilerPart(p) && !isS9MovingPart(p)) : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  if (gpu) attachWorkshop(object, parts, materials);
   attachS9Animation(object, body, parts, materials, { angle, side, variant });
   if (variant === 'chassis') return object;
   addLocoPlates(object, plaques(variant), number, {

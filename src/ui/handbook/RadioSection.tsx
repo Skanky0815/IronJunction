@@ -83,8 +83,10 @@ function RadioSenders() {
         <b>Lokführer</b> melden Beginn und Ende des Rangierauftrags. Fehlt ein
         Wagen, nennen sie den Schritt. Bei einem Halt nennen sie Signal,
         blockierenden Zug oder die nötige Weichenlage. Übergabe und D melden
-        abgesetzte Wagen mit Anzahl und Gleis. Die Lokführer melden auch, wenn
-        die Werkstatt wieder Platz hat oder ihre Lok nachrückt.
+        abgesetzte Wagen mit Anzahl und Gleis. Im Bw meldet der Lokführer jeden
+        abgeschlossenen Dienst einzeln. Reicht der Kohle- oder Sandvorrat nicht,
+        sagt er das dazu. Auch freie Werkstattplätze und das Nachrücken hörst du
+        hier.
       </li>
       <li>
         <b>Fahrdienstleiter</b> in Lindenau und Westhafen kündigen Züge mit der

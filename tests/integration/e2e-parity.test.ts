@@ -230,6 +230,14 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');
     expect(lok.water).toBe(5000);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'service-water'),
+    ).toMatchObject([
+      {
+        kind: 'success',
+        radio: { role: 'driver', line: { vars: { partial: '0' } } },
+      },
+    ]);
   });
 
   it('erreicht die Bekohlung über die EKW per Fahrziel und bekohlt erst die stehende Lok', () => {
@@ -258,6 +266,14 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     until(s, () => !c.service);
     expect(c.status).toBe('Lokdienst abgeschlossen');
     expect(lok.fuel).toBeCloseTo(1900, 7);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'service-coal'),
+    ).toMatchObject([
+      {
+        kind: 'success',
+        radio: { role: 'driver', line: { vars: { partial: '0' } } },
+      },
+    ]);
   });
 
   it('stellt Weichen automatisch, holt die offenen Wagen, lädt sie im Schotterwerk auf 15/15 t und bleibt speicherbar', () => {

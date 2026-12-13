@@ -1,3 +1,4 @@
+import { slagPitSpan } from '../../simulation/slag-pit';
 import type { MapPick } from '../../rendering/world-view-types';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
 import type { GameState, ShuntStep } from '../../shared/types';
@@ -5,7 +6,7 @@ import { automaticConsist } from '../../simulation/freight';
 import { loadingOptions } from './loading-options';
 import { serviceStepFor } from './service-options';
 import { pullOutZoneAt } from '../../simulation/pull-out-zones';
-import { inWorkshopSpan, WORKSHOP_EDGE } from '../../simulation/workshop-goal';
+import { inWorkshopSpan } from '../../simulation/workshop-goal';
 
 export type WagonGroup = { id: string; label: string; wagonIds: string[] };
 
@@ -75,9 +76,11 @@ export function detachGroups(
 }
 
 export function stepTitle(step: ShuntStep) {
+  if (step.kind === 'deslag') return 'Entschlacken auf Bw-Gleis 4';
+  if (step.kind === 'sand') return 'Besanden am Sandturm';
   if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
   if (step.kind === 'coal') return `Bekohlen an der ${step.label}`;
-  if (step.kind === 'repair') return `Reparieren im ${step.label}`;
+  if (step.kind === 'repair') return `Reparieren · ${step.label}`;
   if (step.kind === 'load' || step.kind === 'unload')
     return `${cargoActionTitle(step.kind, step.site)} ${step.label}`;
   if (step.kind === 'drive') return `Fahren zu ${step.label}`;
@@ -116,8 +119,16 @@ function trackStep(
 }
 
 function workshopStep(state: GameState, edgeId: string, distance: number) {
+  const pit = slagPitSpan(state.network);
+  if (
+    pit &&
+    edgeId === pit.edgeId &&
+    distance >= pit.low &&
+    distance <= pit.high
+  )
+    return serviceStepFor('deslag', edgeId);
   return inWorkshopSpan(state.network, edgeId, distance)
-    ? serviceStepFor('repair', WORKSHOP_EDGE)
+    ? serviceStepFor('repair', edgeId)
     : null;
 }
 
@@ -170,12 +181,14 @@ export function pickStep(
   draft: ShuntStep[],
   pick: MapPick,
 ): ShuntStep | null {
+  if (pick.kind === 'slagPit') return serviceStepFor('deslag', pick.edgeId);
+  if (pick.kind === 'sand') return serviceStepFor('sand', pick.craneId);
   if (pick.kind === 'waterCrane') return serviceStepFor('water', pick.craneId);
   if (pick.kind === 'coaling') return serviceStepFor('coal', pick.craneId);
   if (pick.kind === 'track')
     return (
-      cargoStepOn(state, loco, draft, pick.edgeId) ??
       workshopStep(state, pick.edgeId, pick.distance) ??
+      cargoStepOn(state, loco, draft, pick.edgeId) ??
       pullOutStep(state, pick.edgeId, pick.distance) ??
       trackStep(state, pick.edgeId, pick.distance)
     );

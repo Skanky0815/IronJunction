@@ -19,7 +19,16 @@ export const YARD_TOP = RAIL_LEVEL + BALLAST.surface + 0.008;
 export const YARD_EDGE = 3;
 const TRACK_SIDE = 4.5;
 const MARGIN = 2.5;
-const BW_EDGES = ['shed', 'shedTwo', 'coal', 'dwwMid'];
+const BW_EDGES = [
+  'shed',
+  'shedTwo',
+  'shedLead',
+  'standby',
+  'coalLead',
+  'smokebox',
+  'coal',
+  'dwwMid',
+];
 
 type Plateau = { outline: Point[]; box: [number, number, number, number] };
 

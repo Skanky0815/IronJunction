@@ -1,3 +1,4 @@
+import { SMOKEBOX_TRACK } from '../../simulation/service-spans';
 import type { Vehicle } from '../../shared/types';
 import { ownVehicle } from '../../simulation/prices';
 import {
@@ -6,7 +7,7 @@ import {
   maintenanceLeft,
 } from '../../simulation/maintenance';
 import type { VehicleProps } from './derive';
-import { canService } from '../../simulation/service';
+import { canService, inDepot } from '../../simulation/service';
 import { SERVICE_DURATION } from '../../simulation/service';
 const de = (value: number) =>
   value.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -38,11 +39,48 @@ export function WorkshopInfo({ ctx, vehicle, consist }: VehicleProps) {
         >
           {maintenanceText(vehicle)}
         </span>
+        {consist.service?.kind === 'repair' && (
+          <span>
+            {consist.status} · noch {Math.ceil(consist.service.remaining)} s
+          </span>
+        )}
+        <SlagInfo ctx={ctx} vehicle={vehicle} consist={consist} />
         {available && (
           <RepairButton ctx={ctx} vehicle={vehicle} consist={consist} />
         )}
       </dd>
     </div>
+  );
+}
+
+function SlagInfo({ ctx, vehicle, consist }: VehicleProps) {
+  const available =
+    !ctx.sel.automatic && !canService(ctx.state, consist, 'deslag');
+  const slag = vehicle.slagKg ?? 0;
+  const amount = slag < 1 ? Math.round(slag * 1000) + ' g' : de(slag) + ' kg';
+  return (
+    <>
+      <span>Schlacke · {amount}</span>
+      {consist.service?.kind === 'deslag' && (
+        <span>
+          Entschlacken · noch {Math.ceil(consist.service.remaining)} s
+        </span>
+      )}
+      {available && (
+        <button
+          className="secondary"
+          onClick={() =>
+            ctx.command({
+              type: 'service',
+              consistId: consist.id,
+              kind: 'deslag',
+            })
+          }
+        >
+          Entschlacken · {SERVICE_DURATION.deslag} s
+        </button>
+      )}
+    </>
   );
 }
 
@@ -54,6 +92,7 @@ function RepairButton({ ctx, vehicle, consist }: VehicleProps) {
         ctx.command({ type: 'service', consistId: consist.id, kind: 'repair' })
       }
     >
+      {inDepot(ctx.state, consist, SMOKEBOX_TRACK) ? 'Rauchkammer · ' : ''}
       {repairLabel(vehicle)}
     </button>
   );

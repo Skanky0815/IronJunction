@@ -1,3 +1,4 @@
+import { shuntingHalt } from './shunting-signal';
 import { signalName } from '../shared/signal-labels';
 import type { Consist, GameState } from '../shared/types';
 import { driverCall, radio, voiced } from './radio';
@@ -20,6 +21,7 @@ export function reportSignalHalt(
   signalId: string,
   target: string,
 ) {
+  if (shuntingHalt(s, c, signalId)) return;
   const name = signalName(s.network, signalId);
   const text = signalHaltText(name, target);
   const lead = c.vehicleIds[0];

@@ -1,3 +1,5 @@
+import { outdoorPointer, outdoorAction } from './world-view-outdoor';
+import { sandPointer } from './world-view-sand';
 import { eventToWorld } from './camera-transform';
 import { hoverQuarry } from './world-view-quarry-pointer';
 import type { Camera } from './world-view-camera';
@@ -50,6 +52,7 @@ export function targetAction(
 }
 
 const SERVICE: Record<string, PointerAction> = {
+  sand: { kind: 'sand', title: 'Besanden' },
   waterCrane: { kind: 'water', title: 'Wasser nehmen' },
   coaling: { kind: 'coal', title: 'Bekohlen' },
 };
@@ -69,7 +72,9 @@ function serviceAction(ctx: WorldContext, p: Point, scale: number) {
   )
     return null;
   const pick = mapPickAt(state, p, scale);
-  return (pick && SERVICE[pick.kind]) ?? null;
+  return pick
+    ? (outdoorAction(state.network, pick) ?? SERVICE[pick.kind] ?? null)
+    : null;
 }
 
 function showAction(
@@ -89,10 +94,13 @@ function showAction(
 
 function hoverObject(ctx: WorldContext, camera: Camera, event: PointerEvent) {
   const { network } = ctx;
+  const p = eventToWorld(camera.view, ctx.element, event);
   return (
     (hasQuarry(network) && hoverQuarry(ctx, camera, event)) ||
     hoverCoupler(ctx, camera, event) ||
     hoverHandSwitch(ctx, camera, event) ||
+    outdoorPointer(ctx, p, camera.view.scale, false) ||
+    sandPointer(ctx, p, camera.view.scale, false) ||
     (hasWaterCrane(network) && hoverWaterCrane(ctx, camera, event)) ||
     (hasCoaling(network) && hoverCoaling(ctx, camera, event))
   );

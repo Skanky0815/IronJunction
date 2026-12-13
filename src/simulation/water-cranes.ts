@@ -17,7 +17,7 @@ export function waterCraneSites(network: Network): WaterCraneSite[] {
   const edge = network.edges.shed ?? network.edges.depot;
   if (!edge) return [];
   const locations: [WaterCraneSite['id'], string, number][] = [
-    ['depot', edge.id, edge.geometry.length - 48],
+    ['depot', edge.id, edge.geometry.length - 53],
   ];
   return locations.map(([id, edgeId, distance]) => {
     const p = sample(network.edges[edgeId].geometry, distance);

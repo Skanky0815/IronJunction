@@ -107,3 +107,17 @@ describe('Rangierauftrag im Lokinspektor', () => {
     expect(screen.queryByTestId('shunting-panel')).toBeNull();
   });
 });
+
+it('offers a dispatch proposal before starting the locomotive', () => {
+  const game = renderShell();
+  fireEvent.click(
+    within(panel()).getByRole('button', { name: 'Zustellung planen' }),
+  );
+  expect(summary()).toBe('Rangierauftrag · bereit');
+  expect(game.latest.state.consists[0].journey).toBeUndefined();
+  expect(within(panel()).getByText(/Ankuppeln 3 Wagen/)).toBeTruthy();
+  fireEvent.click(
+    within(panel()).getByRole('button', { name: 'Auftrag starten' }),
+  );
+  expect(summary()).toBe('Rangierauftrag · läuft');
+});

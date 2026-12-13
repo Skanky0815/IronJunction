@@ -3,7 +3,7 @@ import { SHED_HALF_LENGTH, SHED_HALF_WIDTH } from './engine-shed-layout';
 
 export const ENGINE_SHED_SITE = { x: 72.5, y: 367.25, angle: 0 };
 export const WATER_TOWER_SITE = {
-  x: 96,
+  x: 62,
   y: 395.5,
   angle: (200 * Math.PI) / 180,
 };

@@ -1,3 +1,6 @@
+import { reportService } from './service-radio';
+import { burnFuel } from './slag-pit';
+import { finishSand } from './sand-service';
 import { reuseUnloadedWagons } from './economy-assign';
 import { tickQuarryLoading } from './quarry-loading';
 import { tickShuntPermits } from './shunt-permits';
@@ -52,12 +55,14 @@ function finishService(s: GameState, c: Consist) {
       c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive')!
     ];
   const capacity = supplyCapacity(v);
+  if (c.service!.kind === 'deslag') v.slagKg = 0;
+  if (c.service!.kind === 'sand') finishSand(s, v);
   if (c.service!.kind === 'water') v.water = capacity.water;
   if (c.service!.kind === 'repair') v.condition = 100;
   if (c.service!.maintenance) completeMaintenance(v);
+  reportService(s, c, v);
   delete c.service;
   c.status = 'Lokdienst abgeschlossen';
-  emit(s, 'Lokdienst abgeschlossen. Lok wieder einsatzbereit.', 'success');
 }
 function tickService(s: GameState, c: Consist, dt: number) {
   refillService(s, c, dt);
@@ -106,7 +111,7 @@ export function wearVehicles(
     v.mileage += distance / 1000;
     v.operatingHours += dt / 3600;
     if (v.kind !== 'locomotive') continue;
-    v.fuel = Math.max(0, v.fuel - distance * 0.01);
+    burnFuel(v, distance * 0.01);
     v.water = Math.max(0, v.water - distance * 0.08);
     v.condition = Math.max(0, v.condition - distance * 0.00001 * wearFactor(v));
   }

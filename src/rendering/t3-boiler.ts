@@ -1,4 +1,5 @@
 import { T3_CHIMNEY_OUTLET, T3_SAND_INLET } from '../shared/t3-geometry';
+import { t3SmokeboxBase } from './t3-smokebox-base';
 import { t3SmokeboxDoor } from './t3-smokebox-door';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -8,6 +9,7 @@ export function t3Boiler() {
   return [
     boiler(),
     smokebox(),
+    t3Part('smokebox-door', t3SmokeboxDoor()),
     t3Part('chimney', chimney()),
     t3Part('steam-dome', dome(0.76, 0.32, 0.62)),
     t3Part('sand-box', dome(T3_SAND_INLET.x, 0.22, 0.33)),
@@ -86,7 +88,7 @@ function boiler() {
 function smokebox() {
   return t3Part('smokebox', [
     tube(point(1.98, 0, 2.12), point(2.95, 0, 2.12), 0.635, T3.black),
-    ...t3SmokeboxDoor(),
+    ...t3SmokeboxBase(),
     ...[-1, 1].map((s) =>
       box(2.87, s * 0.46 - 0.035, 1.5, 0.16, 0.07, 0.16, T3.black),
     ),

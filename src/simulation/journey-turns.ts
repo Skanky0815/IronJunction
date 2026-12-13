@@ -89,7 +89,7 @@ function turnLegs(state: State) {
   return legs;
 }
 
-function legRoute(s: GameState, c: Consist, goal: Goal, strict = true) {
+export function legRoute(s: GameState, c: Consist, goal: Goal, strict = true) {
   const front = locate(s.network, c.path, c.head);
   const route = routeTo(s.network, front, goal.edgeId, goal.distance, true);
   if (!route) return null;

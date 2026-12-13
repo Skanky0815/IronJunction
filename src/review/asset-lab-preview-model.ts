@@ -71,7 +71,20 @@ export type PreviewSpec = {
   duration: number | null;
   states: Choice[];
 };
+function workshopPreviewSpec(): PreviewSpec {
+  return {
+    kind: 'building',
+    title: 'Rauchkammer',
+    duration: 11,
+    states: [
+      { value: 'proceed', label: 'Asche ausschaufeln' },
+      { value: 'halt', label: 'Geschlossen' },
+    ],
+  };
+}
+
 export function previewSpec(kind: string): PreviewSpec {
+  if (kind.startsWith('personnel:wartung-')) return workshopPreviewSpec();
   const vehicle = vehiclePreviewSpec(kind);
   if (vehicle) return vehicle;
   if (

@@ -1,3 +1,4 @@
+import { SAND_STOCK } from './sand-service';
 import { initialLedger } from './ledger';
 import { seedEconomy } from './world-economy';
 import { initialEconomy } from './economy-state';
@@ -133,7 +134,7 @@ function operations() {
   return {
     ledger: initialLedger(),
     purchases: [],
-    workshop: { queue: [] },
+    workshop: { queue: [], sand: SAND_STOCK },
     shunting: [],
     shuntPermits: [],
     transfers: { serial: 0, trips: [], pickups: [] },
@@ -146,7 +147,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 97,
+    version: 100,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

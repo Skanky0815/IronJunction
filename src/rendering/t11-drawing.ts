@@ -1,3 +1,4 @@
+import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { isT11MovingPart } from './t11-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
 import { addLocoPlates } from './loco-plate-lettering';
@@ -21,12 +22,15 @@ export function createT11(
     parts = placedT11Parts(angle, chassis);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
-    gpu ? parts.filter((p) => !isT11MovingPart(p)) : parts,
+    gpu
+      ? parts.filter((p) => fixedBoilerPart(p) && !isT11MovingPart(p))
+      : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  if (gpu) attachWorkshop(object, parts, materials);
   attachT11Animation(object, body, parts, materials, angle, side, chassis);
   if (!chassis) addLocoPlates(object, T11_PLAQUES, number, { angle, side });
   return object;

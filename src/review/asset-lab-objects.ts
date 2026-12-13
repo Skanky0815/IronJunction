@@ -79,7 +79,6 @@ export function drawLabObject(
     return drawModularBuilding(car, spec, angle, view);
   if (spec.type === 'station')
     return drawStation(car, spec.variant, angle, view, preview);
-
   if (spec.type === 'board')
     return drawBoardObject(car, spec.variant, angle, view.coalMaterials);
   if (spec.type === 'ground') return drawGroundObject(car, spec.variant);

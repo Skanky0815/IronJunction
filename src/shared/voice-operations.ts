@@ -84,10 +84,8 @@ export const OPERATION_LINES: LineTable = {
   },
   'workshop-free': {
     '*': {
-      standard: () =>
-        'Meine Maschine ist fertig. In der Werkstatt ist wieder Platz.',
-      falkenried: () =>
-        'Meine Maschine is fertig. In der Werkstatt is wieder Platz.',
+      standard: () => 'In der Werkstatt ist wieder Platz.',
+      falkenried: () => 'In der Werkstatt is wieder Platz.',
     },
   },
   'workshop-start': {

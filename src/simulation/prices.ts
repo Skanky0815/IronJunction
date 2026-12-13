@@ -40,6 +40,7 @@ export const INCOME: LedgerCategory[] = ['Fracht', 'Zugleistung'];
 export const EXPENSES: LedgerCategory[] = [
   'Kohle',
   'Wasser',
+  'Sand',
   'Reparatur',
   'Unterhalt',
   'Beschaffung',

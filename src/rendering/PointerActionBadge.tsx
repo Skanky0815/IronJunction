@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRightFromLine,
   Droplet,
+  Flame,
+  Hourglass,
   Link,
   MapPin,
   PackageMinus,
@@ -19,8 +21,10 @@ const ICONS: Record<PointerActionKind, typeof Link> = {
   load: PackagePlus,
   unload: PackageMinus,
   water: Droplet,
+  sand: Hourglass,
   coal: Shovel,
   pullOut: ArrowRightFromLine,
+  deslag: Flame,
   repair: Wrench,
 };
 
@@ -34,15 +38,20 @@ export function PointerActionBadge({ register }: Props) {
   if (!action) return null;
   return (
     <div
-      className="pointer-action"
-      data-testid="pointer-action"
-      data-action={action.kind}
-      style={{ transform: `translate(${action.x + 16}px, ${action.y + 14}px)` }}
+      className="pointer-action-row"
+      style={{ top: action.y + 14 }}
       aria-hidden="true"
     >
-      <PointerActionIcon kind={action.kind} />
-      <span>{action.title}</span>
-      {action.detail && <small>{action.detail}</small>}
+      <div style={{ width: action.x + 12 }} />
+      <div
+        className="pointer-action"
+        data-testid="pointer-action"
+        data-action={action.kind}
+      >
+        <PointerActionIcon kind={action.kind} />
+        <span>{action.title}</span>
+        {action.detail && <small>{action.detail}</small>}
+      </div>
     </div>
   );
 }

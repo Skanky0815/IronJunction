@@ -4,7 +4,11 @@ import { routeStart, type CatalogRoute } from './route-switch-model';
 const DESTINATIONS: Record<string, string> = {
   bwLead: 'Bw',
   shed: 'Lokschuppen',
+  shedLead: 'Gleis 2 / Abstellung',
+  standby: 'Abstellgleis',
   shedTwo: 'Lokschuppen',
+  coalLead: 'Bw Süd',
+  smokebox: 'Bw Gleis 4',
   coal: 'Bw-Kohle',
   saw: 'Anschl. Sägewerk',
   sawLogs: 'Anschl. Sägewerk',

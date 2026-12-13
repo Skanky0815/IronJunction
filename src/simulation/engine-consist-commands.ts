@@ -1,3 +1,4 @@
+import { SMOKEBOX_TRACK } from './service-spans';
 import { stopShuntingCargo } from './station-loading';
 import { dropShuntPermits } from './shunt-permits';
 import {
@@ -21,8 +22,10 @@ import { reverseConsist } from './engine-coupling';
 import type { CommandOf } from './engine-command-types';
 
 const SERVICE_STATUS = {
+  deslag: 'Entschlacken',
   coal: 'Bekohlung',
   water: 'Wasserfassen',
+  sand: 'Besandung',
   repair: 'Reparatur',
 } as const;
 export const PARK_FOR_CARGO =
@@ -66,7 +69,11 @@ export function startService(
   if (command.kind === 'repair' && waitForWorkshop(s, c)) return;
   chargeService(s, c, command.kind);
   c.service = plannedService(s, c, command.kind);
-  c.status = SERVICE_STATUS[command.kind];
+  c.status =
+    command.kind === 'repair' &&
+    locate(s.network, c.path, c.head).edgeId === SMOKEBOX_TRACK
+      ? 'Rauchkammerwartung'
+      : SERVICE_STATUS[command.kind];
   emit(s, `${c.status} ${SERVICE_PLACE[command.kind]} begonnen.`);
 }
 function plannedService(
@@ -83,9 +90,11 @@ function plannedService(
   return { kind, remaining: SERVICE_DURATION[kind] };
 }
 const SERVICE_PLACE = {
+  deslag: 'auf Bw-Gleis 4',
   water: 'am Wasserstand',
+  sand: 'am Sandturm',
   coal: 'am Bekohlungskran',
-  repair: 'im Lokschuppen',
+  repair: 'am Wartungsstand',
 };
 function settleStop(s: GameState, c: Consist, continuous: boolean) {
   c.target = null;
@@ -96,6 +105,8 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
   } else holdReservation(s, c);
 }
 export function stopConsist(s: GameState, c: Consist) {
+  if (c.service?.kind === 'sand' || c.service?.kind === 'deslag')
+    delete c.service;
   stopShuntingCargo(s, c);
   stopQuarryLoading(s, c);
   const continuous = !!c.journey;

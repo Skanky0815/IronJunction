@@ -1,3 +1,4 @@
+import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
 import { startQuarryLoading } from './quarry-loading';
@@ -137,9 +138,14 @@ function serviceHandlers(): Pick<
 }
 function shuntingHandlers(): Pick<
   GlobalHandlers,
-  'planShunting' | 'startShunting' | 'pauseShunting' | 'cancelShunting'
+  | 'dispatchShunting'
+  | 'planShunting'
+  | 'startShunting'
+  | 'pauseShunting'
+  | 'cancelShunting'
 > {
   return {
+    dispatchShunting: (s, c) => dispatchShunting(s, c.locomotiveId, c.goal),
     planShunting: (s, c) => planShunting(s, c.locomotiveId, c.steps),
     startShunting: (s, c) => startShunting(s, c.locomotiveId),
     pauseShunting: (s, c) => pauseShunting(s, c.locomotiveId),
@@ -177,11 +183,18 @@ function transferHandlers(): Pick<
 }
 function depotHandlers(): Pick<
   GlobalHandlers,
-  'driveToWaterCrane' | 'driveToCoalCrane' | 'driveToWorkshop' | 'pullOut'
+  | 'driveToSand'
+  | 'driveToWaterCrane'
+  | 'driveToCoalCrane'
+  | 'driveToSlagPit'
+  | 'driveToWorkshop'
+  | 'pullOut'
 > {
   return {
+    driveToSand: driveToWaterCrane,
     driveToWaterCrane,
     driveToCoalCrane,
+    driveToSlagPit: driveToWorkshop,
     driveToWorkshop,
     pullOut: startPullOut,
   };

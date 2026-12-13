@@ -1,15 +1,23 @@
+import { slagPitSpan } from './slag-pit';
+import { sandSite } from './sand-service';
 import type { Command, Consist, GameState, ShuntStep } from '../shared/types';
 import type { ServiceStep } from '../shared/shunting-types';
 import { waterCraneSites } from './water-cranes';
 import { coalCraneSites } from './coal-sites';
-import { WORKSHOP_EDGE, workshopSpan } from './workshop-goal';
+import { workshopSpan } from './workshop-goal';
 
 export const serviceStep = (step: ShuntStep): step is ServiceStep =>
-  step.kind === 'water' || step.kind === 'coal' || step.kind === 'repair';
+  step.kind === 'deslag' ||
+  step.kind === 'sand' ||
+  step.kind === 'water' ||
+  step.kind === 'coal' ||
+  step.kind === 'repair';
 
 export function validServiceStep(s: GameState, step: ServiceStep) {
-  if (step.kind === 'repair')
-    return !!workshopSpan(s.network) && step.craneId === WORKSHOP_EDGE;
+  if (step.kind === 'deslag')
+    return !!step.craneId && slagPitSpan(s.network)?.edgeId === step.craneId;
+  if (step.kind === 'sand') return sandSite(s.network)?.id === step.craneId;
+  if (step.kind === 'repair') return !!workshopSpan(s.network, step.craneId);
   const sites =
     step.kind === 'water'
       ? waterCraneSites(s.network)
@@ -18,7 +26,11 @@ export function validServiceStep(s: GameState, step: ServiceStep) {
 }
 
 export function serviceCommand(step: ServiceStep, vehicleId: string): Command {
-  if (step.kind === 'repair') return { type: 'driveToWorkshop', vehicleId };
+  if (step.kind === 'deslag') return { type: 'driveToSlagPit', vehicleId };
+  if (step.kind === 'sand')
+    return { type: 'driveToSand', vehicleId, craneId: step.craneId };
+  if (step.kind === 'repair')
+    return { type: 'driveToWorkshop', vehicleId, edgeId: step.craneId };
   return step.kind === 'water'
     ? { type: 'driveToWaterCrane', vehicleId, craneId: step.craneId }
     : { type: 'driveToCoalCrane', vehicleId, craneId: step.craneId };

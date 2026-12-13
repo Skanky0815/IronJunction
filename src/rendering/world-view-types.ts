@@ -67,9 +67,11 @@ export type PointerActionKind =
   | 'drive'
   | 'load'
   | 'unload'
+  | 'sand'
   | 'water'
   | 'coal'
   | 'pullOut'
+  | 'deslag'
   | 'repair';
 export type PointerAction = {
   kind: PointerActionKind;
@@ -80,6 +82,8 @@ export type PointerActionView = PointerAction & { x: number; y: number };
 export type MapPick =
   | { kind: 'vehicle'; id: string }
   | { kind: 'track'; edgeId: string; distance: number }
+  | { kind: 'slagPit'; edgeId: string }
+  | { kind: 'sand'; craneId: string }
   | { kind: 'waterCrane'; craneId: string }
   | { kind: 'coaling'; craneId: string };
 export type SceneLayers = {

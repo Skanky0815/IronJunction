@@ -1,3 +1,5 @@
+import { slagPitGoal } from '../simulation/slag-pit';
+import { workshopSpan } from '../simulation/workshop-goal';
 import { SERVICES } from '../simulation/train-services';
 import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
@@ -66,15 +68,30 @@ function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
   );
 }
 
+function validServiceGoal(s: GameState, c: Consist) {
+  const journey = c.journey;
+  if (!journey || journey.service === undefined) return true;
+  if (c.vehicleIds.length !== 1 || c.service) return false;
+  const target = journey.final ?? journey;
+  if (journey.service === 'deslag') {
+    const length = s.vehicles[c.vehicleIds[0]].length;
+    return ([1, -1] as const).some((direction) => {
+      const pit = slagPitGoal(s.network, length, direction);
+      return (
+        pit && target.edgeId === pit.edgeId && target.distance === pit.distance
+      );
+    });
+  }
+  if (journey.service === 'repair')
+    return !!workshopSpan(s.network, target.edgeId);
+  return (
+    ['water', 'coal', 'sand'].includes(journey.service) &&
+    target.edgeId === 'shed'
+  );
+}
+
 function validateJourney(s: GameState, c: Consist) {
-  if (
-    c.journey?.service !== undefined &&
-    (!['water', 'coal', 'repair'].includes(c.journey.service) ||
-      c.vehicleIds.length !== 1 ||
-      c.service ||
-      (c.journey.final ?? c.journey).edgeId !== 'shed')
-  )
-    throw Error('Ungültiger Versorgungsauftrag.');
+  if (!validServiceGoal(s, c)) throw Error('Ungültiger Versorgungsauftrag.');
   if (c.journey && invalidGoal(s, c, c.journey))
     throw Error('Ungültiger laufender Fahrauftrag.');
   if (c.journey?.final && invalidGoal(s, c, c.journey.final))

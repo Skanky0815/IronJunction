@@ -146,6 +146,7 @@ export type Vehicle = {
   condition: number;
   mileage: number;
   fuel: number;
+  slagKg?: number;
   water: number;
   sand: number;
   power: number;
@@ -196,7 +197,7 @@ export type Timetable = {
   entries: TimetableEntry[];
   precedence: ServiceId | null;
 };
-export type ServiceKind = 'coal' | 'water' | 'repair';
+export type ServiceKind = 'deslag' | 'sand' | 'coal' | 'water' | 'repair';
 export type StopReason = 'destination' | 'occupied' | 'manual' | 'signal';
 export type ReservationSection = {
   edgeId: string;
@@ -240,14 +241,14 @@ export type Consist = {
   journey?: {
     edgeId: string;
     distance: number;
-    service?: 'water' | 'coal' | 'repair';
+    service?: ServiceKind;
     final?: { edgeId: string; distance: number };
     arrival?: Arrival;
   };
   reverseGoal?: {
     edgeId: string;
     distance: number;
-    service?: 'water' | 'coal' | 'repair';
+    service?: ServiceKind;
     arrival?: Arrival;
   };
   offstage?: string;
@@ -346,7 +347,7 @@ export type GameState = {
   economy: Economy;
   ledger: Ledger;
   purchases: Purchase[];
-  workshop: { queue: string[] };
+  workshop: { queue: string[]; sand: number };
   shunting: ShuntingOrder[];
   shuntPermits: ShuntPermit[];
   transfers: Transfers;
@@ -358,7 +359,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 97;
+  version: 100;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

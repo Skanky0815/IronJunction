@@ -20,9 +20,11 @@ const STEP_KINDS = [
   'load',
   'unload',
   'water',
+  'sand',
   'coal',
   'pullOut',
   'repair',
+  'deslag',
 ];
 const MAX_LABEL = 80;
 

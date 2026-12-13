@@ -14,7 +14,7 @@ function fillingTime(kind: ServiceKind, remaining: number) {
 
 export function refillService(s: GameState, c: Consist, dt: number) {
   const service = c.service!;
-  if (service.kind === 'repair') return;
+  if (service.kind !== 'water' && service.kind !== 'coal') return;
   if (service.kind === 'coal') return refillCoalService(s, c, dt);
   const before = fillingTime(service.kind, service.remaining);
   if (before === 0) return;

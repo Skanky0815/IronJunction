@@ -1,3 +1,4 @@
+import { SMOKEBOX_TRACK } from '../../simulation/service-spans';
 import type { GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { pickStep } from './shunting-options';
@@ -11,9 +12,11 @@ const TITLES: Record<ShuntStep['kind'], string> = {
   drive: 'Hierhin fahren',
   load: 'Beladen',
   unload: 'Entladen',
+  sand: 'Besanden',
   water: 'Wasser nehmen',
   coal: 'Bekohlen',
   pullOut: 'Ausziehen',
+  deslag: 'Entschlacken',
   repair: 'Reparieren',
 };
 
@@ -27,6 +30,8 @@ function detail(state: GameState, step: ShuntStep) {
 }
 
 function title(step: ShuntStep) {
+  if (step.kind === 'repair' && step.craneId === SMOKEBOX_TRACK)
+    return 'Rauchkammer warten';
   return step.kind === 'load' || step.kind === 'unload'
     ? cargoActionTitle(step.kind, step.site)
     : TITLES[step.kind];

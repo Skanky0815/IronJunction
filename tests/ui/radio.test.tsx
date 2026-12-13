@@ -1,3 +1,4 @@
+import { atOutdoorStand } from '../../src/test-levels/levels/e2e-bw-wartung';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell, openOptions } from './harness';
@@ -31,6 +32,20 @@ function haltAtSpW(game: ReturnType<typeof renderRadio>) {
 }
 
 describe('Funk', () => {
+  it('meldet das Entschlacken erst nach Abschluss mit Sprung zur Lok', () => {
+    const s = atOutdoorStand('pit');
+    s.paused = false;
+    const game = renderRadio(s);
+    game.send({ type: 'service', kind: 'deslag', consistId: 'c1' });
+    game.run(59);
+    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
+    game.run(2);
+    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    expect(calls.textContent).toContain('Otto Krüger');
+    expect(calls.textContent).toContain('Aschkasten');
+    expect(within(calls).getByRole('button', { name: 'Zur Lok' })).toBeTruthy();
+  });
+
   it('zeigt Emil Kroll beim ersten Schotter im Wagen im Funkfenster', () => {
     const game = renderRadio(quarryGameSetup());
     game.send({ type: 'loadQuarry', consistId: 'c1' });

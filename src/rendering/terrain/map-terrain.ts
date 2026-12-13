@@ -1,3 +1,4 @@
+import { pitTerrain } from '../slag-pit-site';
 import { timed } from '../build-profile';
 import { TOWN_MEADOW_AREAS } from '../town-house-green-layout';
 import { addRoadCrossingRamps } from './road-crossing-ramps';
@@ -108,7 +109,7 @@ export function addMapTerrain(
       mapTerrainLayout(sites, network, scenery),
     ),
     textures = terrainTextures(),
-    heightAt = (p: Point) => plateauHeight(network, p);
+    heightAt = pitTerrain(network, (p: Point) => plateauHeight(network, p));
   const base = timed('t:baseRaster', () => rasterizeTerrain(layout));
   layer.addChild(timed('t:baseMesh', () => createTerrainMesh(base, textures)));
   const details = timed('t:detailBounds', () => [

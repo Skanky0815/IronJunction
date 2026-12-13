@@ -26,9 +26,19 @@ const ACTIONS: [PointerActionKind, string, string][] = [
     'Zum Entladen abstellen',
     'Die Wagen in die Ladezone stellen und abkuppeln; entladen wird nach fünf Minuten.',
   ],
+  [
+    'deslag',
+    'Entschlacken',
+    'Die einzelne Lok über der Grube auf Bw-Gleis 4 entschlacken.',
+  ],
+  ['sand', 'Besanden', 'Den Sandbehälter der Lok am Sandturm füllen.'],
   ['water', 'Wasser nehmen', 'Die Lok am Wasserkran versorgen.'],
   ['coal', 'Bekohlen', 'Den Kohlevorrat an der Bekohlung ergänzen.'],
-  ['repair', 'Reparieren', 'Die Lok zur Wartung in den Lokschuppen schicken.'],
+  [
+    'repair',
+    'Reparieren',
+    '„Rauchkammer warten“ am Ende von Bw-Gleis 4 oder „Reparieren“ im Schuppen.',
+  ],
 ];
 
 export function ShuntingIconLegend() {

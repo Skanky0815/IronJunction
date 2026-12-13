@@ -1,3 +1,5 @@
+import { overSlagPit } from './slag-pit';
+import { refreshDispatch } from './shunting-dispatch';
 import { cargoStep } from './station-loading';
 import { checkShuntingCargo } from './shunting-cargo';
 import { reportParked } from './cargo-park-radio';
@@ -31,7 +33,7 @@ import {
   reportShuntHold,
 } from './shunting-voice';
 import { locomotiveConsist } from './shunting-plan';
-import { vehiclePoses } from './track';
+import { locate, vehiclePoses } from './track';
 import { reportRefusedPoints } from './switch-radio';
 
 type Check = 'done' | 'interrupted' | { wait: string };
@@ -121,6 +123,8 @@ function detach(s: GameState, c: Consist, wagonIds: string[]) {
 }
 
 function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
+  if (step.kind === 'deslag' && !s.vehicles[loco].slagKg && overSlagPit(s, c))
+    return null;
   if (serviceStep(step))
     return shunt(s, c) ?? attempt(s, serviceCommand(step, loco));
   if (cargoStep(step) && zoneCargoSite(step.site))
@@ -222,14 +226,12 @@ function interrupt(o: ShuntingOrder) {
   o.reason = 'Fahrt angehalten · Fortsetzen beginnt den Schritt neu.';
 }
 
-function beginStep(
-  s: GameState,
-  c: Consist,
-  o: ShuntingOrder,
-  step: ShuntStep,
-) {
+function beginStep(s: GameState, c: Consist, o: ShuntingOrder) {
   if (moving(c) || c.service) return void (o.reason = c.status);
+  if (!refreshDispatch(s, c, o)) return;
+  const step = o.steps[o.current];
   const error = begin(s, c, step, o.locomotiveId);
+  if (error && o.dispatch) o.dispatch.retryAt = s.time + 5;
   if (error && error !== o.reason)
     reportRefusedPoints(s, c, stepGoal(s, step), error);
   if (
@@ -244,11 +246,44 @@ function beginStep(
   if (o.started) reportStart(s, o, c);
 }
 
+function retryDispatch(
+  s: GameState,
+  c: Consist,
+  o: ShuntingOrder,
+  step: ShuntStep,
+) {
+  if (!o.dispatch || moving(c) || c.uncoupling || c.stopReason === 'manual')
+    return false;
+  if (step.kind === 'couple') {
+    if (holds(c, step.wagonIds)) return false;
+    const g = group(s, step.wagonIds);
+    if (
+      g &&
+      g.vehicleIds.length === step.wagonIds.length &&
+      couplePoint(s, c, g)
+    )
+      return false;
+  } else if (step.kind === 'drive') {
+    const tip = locate(s.network, c.path, c.head);
+    if (
+      tip.edgeId === step.edgeId &&
+      Math.abs(tip.distance - step.distance) < 0.05
+    )
+      return false;
+  } else return false;
+  o.started = false;
+  o.reason = 'Fahrweg oder Wagengruppe geändert. Plane neu.';
+  o.dispatch.retryAt = s.time + 2;
+  return true;
+}
+
 function runOrder(s: GameState, o: ShuntingOrder) {
   const c = locomotiveConsist(s, o.locomotiveId);
   if (!c || c.offstage) return interrupt(o);
+  if (c.speed > 0) delete o.wait;
   const step = o.steps[o.current];
-  if (!o.started) return beginStep(s, c, o, step);
+  if (!o.started) return beginStep(s, c, o);
+  if (retryDispatch(s, c, o, step)) return;
   const state = check(s, c, step);
   if (state === 'done') return finishStep(s, o);
   if (state === 'interrupted') return interrupt(o);

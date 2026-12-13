@@ -7,6 +7,12 @@ import { useShortcut } from '../keyboard/useShortcut';
 
 function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
   const { automatic, reservation } = ctx.sel;
+  const cancel =
+    consist.service?.kind === 'sand'
+      ? 'Besandung abbrechen'
+      : consist.service?.kind === 'deslag'
+        ? 'Entschlacken abbrechen'
+        : null;
   const shortcut = useShortcut('stop', 'Anhalten');
   return (
     <button
@@ -15,12 +21,16 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
       className="danger full stop-button"
       disabled={
         automatic ||
-        (!consist.quarry && !consist.journey && reservation?.phase !== 'active')
+        (!cancel &&
+          !consist.quarry &&
+          !consist.journey &&
+          reservation?.phase !== 'active')
       }
       onClick={() => ctx.command({ type: 'stop', consistId: consist.id })}
     >
       <Square size={12} />
-      {consist.target !== null ? 'Anhalten' : 'Fahrauftrag abbrechen'}
+      {cancel ??
+        (consist.target !== null ? 'Anhalten' : 'Fahrauftrag abbrechen')}
     </button>
   );
 }

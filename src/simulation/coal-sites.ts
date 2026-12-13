@@ -9,7 +9,7 @@ export type CoalCraneSite = ReturnType<typeof coalCraneSites>[number];
 export function coalCraneSites(network: Network) {
   const edgeId = 'shed';
   if (!network.edges[edgeId]) return [];
-  const distance = network.edges[edgeId].geometry.length - 63;
+  const distance = network.edges[edgeId].geometry.length - 39;
   const p = sample(network.edges[edgeId].geometry, distance);
   return [
     {

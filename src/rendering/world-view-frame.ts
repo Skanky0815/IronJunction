@@ -1,3 +1,6 @@
+import { locomotiveMaterials } from './workshop-materials';
+import { createWorkshopStage } from './world-view-stage';
+import { createSandStation } from './world-view-sand';
 import { drawCouplings } from './world-view-couplings';
 import { drawUnloadWorkers } from './world-view-unload-workers';
 import { drawIndustryStock } from './world-view-industry-stock';
@@ -104,10 +107,10 @@ export function createFrameRenderer(
 ) {
   const { app } = ctx;
   const interpolator = new SnapshotInterpolator();
-  const g10 = createWorldWagons(ctx.artwork.platform, {
-    ...ctx.artwork.platform,
-    coal: ctx.artwork.coal.coal,
-  });
+  const g10 = createWorldWagons(
+    ctx.artwork.platform,
+    locomotiveMaterials(ctx.artwork.platform, ctx.artwork.coal),
+  );
   const scene = createDynamicScene(ctx.layers.dynamic);
   const paint = createFramePainter(ctx, camera, runs, { scene, g10 });
   const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
@@ -267,6 +270,8 @@ const idle = () => false;
 function createFacilities(ctx: WorldContext) {
   const { network } = ctx;
   return {
+    sand: createSandStation(ctx),
+    stage: createWorkshopStage(ctx),
     crossing: gpuScope(() => createRoadCrossing(ctx)),
     quarry: hasQuarry(network) ? createQuarryAnimation(ctx) : idle,
     cranes: hasWaterCrane(network) ? createWaterCranes(ctx) : idle,
@@ -279,7 +284,7 @@ function createFrameExtras(
   camera: Camera,
   daylight: (time: number) => boolean,
 ) {
-  const { quarry, cranes, coaling, crossing } = createFacilities(ctx),
+  const facilities = createFacilities(ctx),
     couplers = createCouplers(ctx),
     follow = createFollower(ctx, camera),
     clear = createClearing(ctx, camera);
@@ -291,10 +296,12 @@ function createFrameExtras(
       daylight(s.time),
       applyLiveView(ctx, camera),
       clear(s),
-      quarry(props.state, camera.view),
-      coaling(props.state, camera.view),
-      cranes(props.state, camera.view),
-      crossing(props.state, camera.view),
+      facilities.quarry(props.state, camera.view),
+      facilities.sand(props.state),
+      facilities.stage(props.state),
+      facilities.coaling(props.state, camera.view),
+      facilities.cranes(props.state, camera.view),
+      facilities.crossing(props.state, camera.view),
       couplers(s, camera.view),
       paintFrameSignals(ctx, s, seconds, camera),
       paintWorldTurnouts(ctx, props.state, seconds),

@@ -1,11 +1,9 @@
-import { t3SmokeboxBase } from './t3-smokebox-base';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T3 } from './t3-spec';
 
 export function t3SmokeboxDoor() {
   return [
-    ...t3SmokeboxBase(),
     tube(point(2.94, 0, 2.12), point(3.015, 0, 2.12), 0.59, T3.black),
     tube(point(3.012, 0, 2.12), point(3.045, 0, 2.12), 0.535, T3.black),
     tube(point(3.044, 0, 2.12), point(3.08, 0, 2.12), 0.48, T3.black),

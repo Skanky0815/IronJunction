@@ -57,6 +57,13 @@ function Kpis({ state, id, extra }: Props & { extra?: ReactNode }) {
         note={config.recipes[0]?.name ?? 'Kohle für Lokomotiven'}
       />
       <TransportTile state={state} id={id} />
+      {id === 'bw' && (
+        <Tile
+          label="Trockensand"
+          value={`${state.workshop.sand} kg`}
+          note="2 Pfennig je kg"
+        />
+      )}
       {extra}
       <GangTile state={state} id={id} />
     </div>

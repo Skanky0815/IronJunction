@@ -1,3 +1,4 @@
+import { drawWorkshop } from './asset-lab-workshop';
 import { drawLabGml } from './asset-lab-gml-drawing';
 import { drawLabIic13 } from './asset-lab-iic13-drawing';
 import { drawLabFischwagen } from './asset-lab-fischwagen';
@@ -62,6 +63,15 @@ export function drawLabVehicle(
   asset: LabAsset,
   state: LabState,
 ) {
+  if (
+    asset.kind.startsWith('personnel:wartung-') ||
+    asset.kind === 'personnel:slagpit' ||
+    asset.kind === 'personnel:stage' ||
+    asset.kind === 'personnel:sandstation'
+  ) {
+    drawWorkshop(view, asset, state);
+    return true;
+  }
   const draw = DRAW[definition(asset.kind).object?.type ?? ''];
   if (!draw) return false;
   draw(view, asset, state);

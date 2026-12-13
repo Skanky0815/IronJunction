@@ -4,43 +4,49 @@ export function ServiceSection() {
   return (
     <Section title="Lokdienst">
       <ServiceApproach />
-      <WaterService />
+      <Supply />
       <CoalService />
-      <ServiceNotes />
+      <OutdoorService />
+      <Maintenance />
     </Section>
   );
 }
 
 function ServiceApproach() {
   return (
-    <>
-      <p>
-        Eine einzelne Lok ohne Wagen auswählen und im Rangierbetrieb auf den
-        Wasserkran oder die Bekohlung vor dem Lokschuppen klicken. Die Lok fährt
-        mit ihrem passenden Füllpunkt an den Kran. Sobald sie genau in Position
-        steht und der Fahrweg freigegeben ist, beginnt die Versorgung
-        automatisch. Steht sie bereits passend, startet sie direkt. T3 und T11
-        nutzen ihren eigenen Vorratskasten, die G8.1 ihren Tender.
-      </p>
-      <p>
-        Signale, belegte Gleise und Weichensperren gelten auch für diese
-        Anfahrt. Im Handbetrieb den Fahrweg freigeben; die Dreiwegweiche W10/W14
-        auf das gewünschte Schuppengleis stellen. „Anhalten“ oder ein neues
-        Fahrziel bricht den vorgemerkten Versorgungsauftrag ab. Während des
-        Lokdienstes sind Fahren, Richtungswechsel und Kuppeln gesperrt.
-      </p>
-    </>
+    <p>
+      Wähle eine einzelne Lok ohne Wagen im Rangierbetrieb. Klicke auf den
+      gewünschten Stand oder plane mehrere Dienste als Rangierauftrag. Die Lok
+      richtet sich selbst aus. Sobald sie steht und der Fahrweg freigegeben ist,
+      beginnt die Versorgung automatisch. Stelle die Handweichen auch bei
+      automatischem Stellwerk selbst. Im Handbetrieb musst du den Fahrweg
+      freigeben. „Anhalten“ oder ein neues Ziel hebt den vorgemerkten Dienst
+      auf. Während der Arbeit sind Fahren, Richtungswechsel und Kuppeln
+      gesperrt. Der Lokführer meldet den Abschluss jedes Dienstes über Funk.
+    </p>
   );
 }
 
-function WaterService() {
+function Supply() {
   return (
     <>
+      <h3>Bw-Gleis 1 · Sand, Wasser und Kohle</h3>
       <p>
-        Wasserfassen dauert 45 Sekunden einschließlich Ausschwenken und
-        Zurückschwenken. Der Wasserbalken steigt während des Füllens stetig.
-        Wasser gibt es ausschließlich am Wasserkran. Die Laterne zeigt weiß bei
-        gleisparallelem Ausleger und rot über dem Gleis.
+        Stelle W10 und W14 gerade. Zum Schuppen hin folgen Sandturm, Wasserkran
+        und Bekohlung. Die T 3 startet mit halb gefüllten Vorräten. Bei
+        Schlepptenderloks gehen Wasser und Kohle in den Tender.
+      </p>
+      <p>
+        <b>Besanden</b> dauert 30 Sekunden. Die Lok übernimmt so viel Sand, wie
+        ins Fahrzeug passt und im Bw vorrätig ist. Ein Kilogramm kostet 2
+        Pfennig. „Besandung abbrechen“ beendet den Vorgang kostenfrei. Den
+        Lagerbestand findest du in der Betriebsübersicht. Beim Fahren wird kein
+        Sand verbraucht.
+      </p>
+      <p>
+        <b>Wasserfassen</b> dauert 45 Sekunden. Der Wasserbalken steigt beim
+        Füllen. Die Laterne am Kran zeigt Rot, solange der Ausleger über dem
+        Gleis steht, und Weiß, sobald er wieder parallel zum Gleis steht.
       </p>
     </>
   );
@@ -50,38 +56,70 @@ function CoalService() {
   return (
     <>
       <p>
-        Der Kohlenbansen fasst 20 Tonnen und startet mit 8 Tonnen. Ein Hunt
-        bringt bis zu 250 Kilogramm in einem 30-Sekunden-Zyklus. Der Kohlebalken
-        steigt beim Ausschütten; der Bansenvorrat sinkt um dieselbe Menge.
-        Weitere Zyklen folgen, bis der Kohlenkasten voll oder der Bansen leer
-        ist. Ohne Vorrat beginnt keine Bekohlung.
+        <b>Bekohlen</b> ist rund um die Uhr möglich. Der Kohlenbansen fasst 20
+        Tonnen und enthält anfangs 8 Tonnen. Alle 30 Sekunden bringt ein Hunt
+        bis zu 250 Kilogramm. Beim Ausschütten steigt der Kohlebalken. Die
+        Bekohlung endet, wenn der Kohlenkasten voll oder der Bansen leer ist.
       </p>
       <p>
-        Nachschub kommt mit Kohlewagen aus Lindenau. Offene Kohlewagen mit
-        passendem Auftrag vollständig in die Entladezone auf dem Gleis neben dem
-        Bansen stellen, anhalten, Fahrstraße auflösen und „Ladearbeiten
-        starten“. Die Kohle wandert aus dem Wagen ins Lager und von dort in die
-        Lok. Bansenvorrat und Transporte stehen in der Betriebsübersicht.
+        <b>Kohle anliefern</b> geht über das Nachfüllgleis. Die Kohle wandert
+        aus dem Wagen ins Lager und von dort in die Lok. Stelle W10 gerade, W14
+        auf Abzweig und W21 nach rechts. Stelle die Kohlewagen aus Lindenau mit
+        passendem Auftrag vollständig in die Ladezone am Bansen und kupple die
+        Lok ab. Nach fünf Minuten ohne Lok beginnt die Entladung zwischen 10 und
+        15 Uhr, sobald Lagerplatz und Arbeitskolonne frei sind.
       </p>
     </>
   );
 }
 
-function ServiceNotes() {
+function OutdoorService() {
   return (
     <>
+      <h3>Bw-Gleis 4 · Zwei getrennte Halte</h3>
       <p>
-        Die T3 startet mit halb gefüllten Wasser- und Kohlevorräten. Die nächste
-        Wartung steht im Lokstatus unter den Vorräten. Der Sandvorrat wird
-        ebenfalls angezeigt; er wird derzeit nicht verbraucht und muss noch
-        nicht nachgefüllt werden. „Reparieren · 120 s“ erscheint dort, sobald
-        die einzelne Lok vollständig im hinteren Bereich des Lokschuppens steht.
-        Ein Klick mit „Fahrziel setzen“ auf diesen Bereich fährt die Lok hinein
-        und beginnt die Reparatur. Ist Wartung fällig (nach 4 h Fahrt, 80 km
-        oder unter 70 % Zustand), wird daraus „Wartung und Reparatur · 10 min“.
-        Die Werkstatt hat zwei Plätze; weitere Loks am Stand warten in
-        Reihenfolge und beginnen automatisch, wer den Stand verlässt, verliert
-        seinen Platz. Bei Spielpause pausieren auch Versorgung und Animation.
+        Stelle W10 gerade, W14 auf Abzweig und W21 gerade. Für beide Dienste
+        nacheinander wählst du im Rangierauftrag zuerst die Grube und dann das
+        Gestell am Gleisende.
+      </p>
+      <ol>
+        <li>
+          <b>Entschlacken.</b> Pro Kilogramm verbrauchter Kohle fallen 100 g
+          Schlacke an. Die Menge steht im Lokstatus. Klicke auf die Grube oder,
+          wenn die Lok schon darüber steht, im Lokstatus auf „Entschlacken“.
+          Nach 60 Sekunden ist der Aschkasten leer. Bei Abbruch bleibt die
+          Schlacke in der Lok. Der Wartungstermin ändert sich dadurch nicht.
+        </li>
+        <li>
+          <b>Rauchkammer warten.</b> Klicke hinter der Grube auf das Gestell,
+          die Lore oder das offene Gleisende beim Wasserturm. Die Lok fährt an
+          den Rauchkammerplatz Süd. Der Heizer reinigt die Rauchkammer während
+          der Reparatur. Die Restzeit steht im Lokstatus. Der Aschkasten bleibt
+          dabei unverändert.
+        </li>
+      </ol>
+    </>
+  );
+}
+
+function Maintenance() {
+  return (
+    <>
+      <h3>Reparatur und fällige Wartung</h3>
+      <p>
+        Am Rauchkammerplatz und hinten auf beiden Schuppengleisen muss die
+        einzelne Lok vollständig im Stand stehen. Wähle den Stand mit „Fahrziel
+        setzen“ oder starte „Reparieren · 120 s“ im Lokstatus. Auf Gleis 4 trägt
+        der Knopf den Zusatz „Rauchkammer“. Wähle die Lok im Schuppen aus, um
+        unter das Dach zu sehen.
+      </p>
+      <p>
+        Nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand ist die
+        Wartung fällig. Bis dahin zeigt der Lokstatus die verbleibende Zeit und
+        Strecke. Bei Fälligkeit verdreifacht sich der Verschleiß und „Wartung
+        und Reparatur“ dauert 10 Minuten. Zwei Loks können gleichzeitig in
+        Arbeit sein. Weitere Loks rücken automatisch nach. Wer den Stand
+        verlässt, verliert seinen Warteplatz.
       </p>
     </>
   );

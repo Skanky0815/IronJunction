@@ -16,7 +16,15 @@ const network = createWorld().network;
 const dww = mapSlips(network).find((m) => !m.crossing)!;
 const axis = (p: { x: number; y: number }) =>
   Math.min(
-    ...['bwLead', 'dwwMid', 'shed', 'shedTwo', 'coal'].map((id) => {
+    ...[
+      'bwLead',
+      'dwwMid',
+      'shed',
+      'shedLead',
+      'shedTwo',
+      'coalLead',
+      'coal',
+    ].map((id) => {
       const g = network.edges[id].geometry,
         q = sample(g, nearest(g, p).distance);
       return Math.hypot(q.x - p.x, q.y - p.y);
@@ -61,4 +69,17 @@ describe('Dreiwegweiche im Bw', () => {
       );
     }
   });
+});
+
+it('führt W21 gerade bis zum Ende von Gleis 4 und rechts zur Kohle', () => {
+  const { coalLead, smokebox, coal } = network.edges;
+  const incoming = sample(coalLead.geometry, coalLead.geometry.length);
+  const end = sample(smokebox.geometry, smokebox.geometry.length);
+  expect(end.x).toBeCloseTo(
+    incoming.x + smokebox.geometry.length * Math.cos(incoming.angle),
+  );
+  expect(end.y).toBeCloseTo(
+    incoming.y + smokebox.geometry.length * Math.sin(incoming.angle),
+  );
+  expect(sample(coal.geometry, 15).angle).toBeGreaterThan(incoming.angle);
 });

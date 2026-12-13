@@ -1,3 +1,4 @@
+import { shuntingHalt } from './shunting-signal';
 import { transferHold } from './transfer-dispatch';
 import {
   acceptAssignment,
@@ -230,6 +231,8 @@ function waitBeforeSignal(
 ) {
   if (c.signalWait?.signalId !== signalId)
     reportSignalHalt(s, c, signalId, targetName(s, goal));
+  else if (c.waitingFor || Math.floor(s.time * 20) % 20 === 0)
+    shuntingHalt(s, c, signalId);
   c.signalWait = { signalId, ...goal };
   c.plan = { ...goal };
   c.stopReason = 'signal';

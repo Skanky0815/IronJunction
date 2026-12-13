@@ -21,9 +21,11 @@ export const SHED_TWO_Y = 365;
 export const SHED_Y = SHED_TWO_Y + 4.5;
 export const COAL_Y = 383.5;
 export const DWW_STAGGER = 7.4;
-const COAL_RADIUS = 140;
+const SOUTH_LEAD = 33;
+const SMOKEBOX_LENGTH = 99;
 const COAL_END_X = 60;
 const SHED_END_X = 60;
+const STANDBY_END_X = 73.3;
 const SLOPE = Math.tan(HARP_THETA);
 
 export const EKW_CROSSING_X =
@@ -50,6 +52,8 @@ export function depotPoints() {
       SHED_TWO_Y - HARP_DY + DWW_STAGGER * Math.sin(HARP_THETA),
     ),
     shed: { x: SHED_END_X, y: SHED_Y },
+    standbySwitch: { x: 178, y: SHED_TWO_Y },
+    standby: { x: STANDBY_END_X, y: 357.5 },
     shedTwo: { x: SHED_END_X, y: SHED_TWO_Y },
     coal: { x: COAL_END_X, y: COAL_Y },
   };
@@ -122,11 +126,7 @@ function harpTurn(from: Heading, sweep: number): [Cubic[], Heading] {
   return turn(from, sweep, HARP_RADIUS);
 }
 
-function turn(
-  from: Heading,
-  sweep: number,
-  r = COAL_RADIUS,
-): [Cubic[], Heading] {
+function turn(from: Heading, sweep: number, r: number): [Cubic[], Heading] {
   const side = sweep > 0 ? 1 : -1,
     centre = {
       x: from.at.x - side * r * Math.sin(from.angle),
@@ -143,27 +143,53 @@ function turn(
   ];
 }
 
-function coalTrack(from: Point) {
+function levelTrack(start: Heading, end: Point, sweep: number, radius: number) {
+  const rest = radius * (1 - Math.cos(sweep));
+  const run = (end.y - start.at.y - rest) / Math.sin(sweep);
+  const at = { x: start.at.x - run * Math.cos(sweep), y: end.y - rest };
+  const [level, c] = turn({ at, angle: start.angle }, sweep, radius);
+  return [line(start.at, at), ...level, line(c.at, end)];
+}
+
+function southernTracks(n: Network, from: Point) {
   const [diverge, a] = harpTurn(
-      { at: from, angle: Math.PI - HARP_THETA },
-      -HARP_THETA,
-    ),
-    rest = COAL_RADIUS * (1 - Math.cos(2 * HARP_THETA)),
-    run = (COAL_Y - a.at.y - rest) / Math.sin(2 * HARP_THETA),
-    b = {
-      at: {
-        x: a.at.x + run * Math.cos(a.angle),
-        y: a.at.y + run * Math.sin(a.angle),
-      },
-      angle: a.angle,
-    },
-    [level, c] = turn(b, 2 * HARP_THETA);
-  return composite([
-    ...diverge,
-    line(a.at, b.at),
-    ...level,
-    line(c.at, { x: COAL_END_X, y: COAL_Y }),
+    { at: from, angle: Math.PI - HARP_THETA },
+    -HARP_THETA,
+  );
+  const at = {
+    x: a.at.x + SOUTH_LEAD * Math.cos(a.angle),
+    y: a.at.y + SOUTH_LEAD * Math.sin(a.angle),
+  };
+  const start = { at, angle: a.angle };
+  const lead = composite([...diverge, line(a.at, at)]);
+  n.nodes.southSwitch = { id: 'southSwitch', point: at };
+  edge(n, ['coalLead', 'Bw · Zufahrt Süd', 'depotRight', 'southSwitch', lead]);
+  southernBranches(n, start);
+}
+
+function southernBranches(n: Network, start: Heading) {
+  const [branch, b] = harpTurn(start, HARP_THETA);
+  const end = {
+    x: start.at.x + SMOKEBOX_LENGTH * Math.cos(start.angle),
+    y: start.at.y + SMOKEBOX_LENGTH * Math.sin(start.angle),
+  };
+  n.nodes.smokebox = { id: 'smokebox', point: end };
+  const coal = levelTrack(b, n.nodes.coal.point, HARP_THETA, HARP_RADIUS);
+  edge(n, [
+    'coal',
+    'Bw · Kohle-Nachfüllgleis',
+    'southSwitch',
+    'coal',
+    composite([...branch, ...coal]),
   ]);
+  edge(n, [
+    'smokebox',
+    'Bw · Gleis 4 · Schlackengrube und Rauchkammerplatz Süd',
+    'southSwitch',
+    'smokebox',
+    composite([line(start.at, end)]),
+  ]);
+  n.edges.coalLead.speedLimit = n.edges.smokebox.speedLimit = 2;
 }
 
 function shedTwoTrack(from: Point) {
@@ -180,13 +206,13 @@ function shedEdges(n: Network) {
   const p = depotPoints(),
     shedLevel = { x: p.depot.x - HARP_DX, y: SHED_TWO_Y };
   edge(n, [
-    'shedTwo',
-    'Bw · Lokschuppen Gleis 2',
+    'shedLead',
+    'Bw · Zufahrt Gleis 2',
     'depot',
-    'shedTwo',
+    'standbySwitch',
     composite([
       ...westwardLevel(p.depot.x, p.depot.y),
-      line(shedLevel, p.shedTwo),
+      line(shedLevel, p.standbySwitch),
     ]),
   ]);
   edge(n, [
@@ -198,9 +224,34 @@ function shedEdges(n: Network) {
   ]);
 }
 
+function standbyEdges(n: Network) {
+  const { standbySwitch: start, standby, shedTwo } = depotPoints();
+  const [out, a] = harpTurn({ at: start, angle: Math.PI }, HARP_THETA);
+  const b = {
+    x: a.at.x - (a.at.y - standby.y - HARP_DY) / SLOPE,
+    y: standby.y + HARP_DY,
+  };
+  const [back, c] = harpTurn({ at: b, angle: a.angle }, -HARP_THETA);
+  edge(n, [
+    'standby',
+    'Bw · Abstellgleis',
+    'standbySwitch',
+    'standby',
+    composite([...out, line(a.at, b), ...back, line(c.at, standby)]),
+  ]);
+  edge(n, [
+    'shedTwo',
+    'Bw · Lokschuppen Gleis 2',
+    'standbySwitch',
+    'shedTwo',
+    composite([line(start, shedTwo)]),
+  ]);
+}
+
 function yardEdges(n: Network) {
   const p = depotPoints();
   shedEdges(n);
+  standbyEdges(n);
   edge(n, [
     'dwwMid',
     'Bw · Dreiwegweiche',
@@ -208,14 +259,8 @@ function yardEdges(n: Network) {
     'depotRight',
     composite([line(p.depot, p.depotRight)]),
   ]);
-  edge(n, [
-    'coal',
-    'Bw · Kohle-Nachfüllgleis',
-    'depotRight',
-    'coal',
-    coalTrack(p.depotRight),
-  ]);
-  for (const id of ['coal', 'shed', 'shedTwo', 'dwwMid'])
+  southernTracks(n, p.depotRight);
+  for (const id of ['coal', 'shed', 'shedLead', 'standby', 'shedTwo', 'dwwMid'])
     n.edges[id].speedLimit = 2;
   n.edges.bwLead.speedLimit = 15 / 3.6;
 }
@@ -242,6 +287,8 @@ export function addDepotTracks(n: Network) {
     'g2West',
     'depot',
     'depotRight',
+    'standbySwitch',
+    'standby',
     'shed',
     'shedTwo',
     'coal',

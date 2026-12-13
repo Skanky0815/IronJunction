@@ -48,10 +48,10 @@ export function StationsSection() {
         Fw und Fo führen zusätzlich den Streckenblock nach Westhafen bzw.
         Lindenau. Auf den Strecken liegen die Blockstellen Bkw (Westhafen) und
         Bk (Lindenau); sie arbeiten selbsttätig, lassen sich aber auch von Hand
-        bedienen. Die örtlichen Handweichen W10/W14 im Bw, W19 am Sägewerk und
-        W11 am Schotterwerk gehören zu keinem Stellwerk. Sie werden auch im
-        Automatikbetrieb direkt am Gleis gestellt; Belegung und Reservierungen
-        sperren das Umstellen.
+        bedienen. Die örtlichen Handweichen W10, W14, W20 und W21 im Bw, W19 am
+        Sägewerk und W11 am Schotterwerk gehören zu keinem Stellwerk. Sie werden
+        auch im Automatikbetrieb direkt am Gleis gestellt; Belegung und
+        Reservierungen sperren das Umstellen.
       </p>
       <p>
         Doppeldrahtleitungen verbinden die Stellwerke mit Weichen und Signalen.

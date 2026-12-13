@@ -6,6 +6,13 @@ export const trackNameplates = [
   { id: 'g0', text: 'Gl1 · Bahnsteig', x: 660, y: 364, group: 'harp' },
   { id: 'bwLead', text: 'Bw · Zufahrt', x: 300, y: 362, group: 'depot' },
   {
+    id: 'standby',
+    text: 'Bw · Abstellgleis',
+    x: 95,
+    y: 359,
+    group: 'bw',
+  },
+  {
     id: 'shed',
     text: 'Bw · Lokschuppen / Versorgung',
     x: 160,
@@ -17,6 +24,20 @@ export const trackNameplates = [
     text: 'Bw · Kohle-Nachfüllgleis',
     x: 95,
     y: 385,
+    group: 'bw',
+  },
+  {
+    id: 'slagPit',
+    text: 'Bw · Gl 4 · Schlackengrube',
+    x: 118,
+    y: 389,
+    group: 'bw',
+  },
+  {
+    id: 'smokebox',
+    text: 'Bw · Gl 4 · Rauchkammerplatz Süd',
+    x: 93,
+    y: 395,
     group: 'bw',
   },
 ];

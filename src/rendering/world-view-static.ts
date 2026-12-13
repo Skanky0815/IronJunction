@@ -72,6 +72,7 @@ function drawGround(ctx: WorldContext) {
 }
 
 function drawLevelLayout(ctx: WorldContext) {
+  if (ctx.network.edges.standby) drawDepotBuildings(ctx);
   drawTownStreet(ctx);
   const runs = wireRuns(ctx.network);
   drawWorldWireRoutes(ctx, runs);
@@ -129,7 +130,7 @@ function isTrackEnd(network: Network, id: string) {
   );
   return (
     !buffer &&
-    !['eastBoundary', 'approach'].includes(id) &&
+    !['eastBoundary', 'approach', 'smokebox'].includes(id) &&
     !network.switches.some((s) => s.nodeId === id) &&
     Object.values(network.edges).filter((e) => e.from === id || e.to === id)
       .length === 1

@@ -234,7 +234,7 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     timetable: {},
     ledger: {},
     purchases: [{ id: '', model: '', serial: 0, time: 0 }],
-    workshop: { queue: [''] },
+    workshop: { queue: [''], sand: 0 },
     shunting: [{}],
     shuntPermits: [{ consistId: '', markerId: '', passed: false }],
     transfers: { serial: 0, trips: [{}], pickups: [{}] },

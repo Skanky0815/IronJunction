@@ -3,6 +3,7 @@ export type LedgerCategory =
   | 'Zugleistung'
   | 'Kohle'
   | 'Wasser'
+  | 'Sand'
   | 'Reparatur'
   | 'Unterhalt'
   | 'Beschaffung'

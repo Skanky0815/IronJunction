@@ -1,3 +1,4 @@
+import { supplyCapacity } from './locomotive-classes';
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
 import { locate, routeTo } from './track';
@@ -5,9 +6,11 @@ import { reversedCopy } from './journey-reversal';
 import { turnArrival } from './journey-turns';
 import type { TurnOption } from './journey-turns';
 import { waterCraneConnection, waterCraneSites } from './water-cranes';
-import type { WaterCraneSite } from './water-cranes';
+import { sandConnection, sandOffset, sandSite } from './sand-service';
+import type { WaterCraneSite as WaterSite } from './water-cranes';
 import type { Goal } from './engine-guards';
 
+type WaterCraneSite = WaterSite | NonNullable<ReturnType<typeof sandSite>>;
 type Arrival = { goal: Goal; cost: number };
 function candidate(
   s: GameState,
@@ -17,7 +20,7 @@ function candidate(
   direction: 1 | -1,
   facing: 1 | -1,
 ): Arrival | null {
-  const along = fillingOffset(v, site, direction * facing);
+  const along = fillingOffset(s, v, site, direction * facing);
   if (along === null) return null;
   const distance = site.distance - along + (direction * v.length) / 2;
   const edge = s.network.edges[site.edgeId];
@@ -32,7 +35,13 @@ function candidate(
   if (!route || route.legs.at(-1)?.direction !== direction) return null;
   return { goal: { edgeId: site.edgeId, distance }, cost: route.distance };
 }
-function fillingOffset(v: Vehicle, site: WaterCraneSite, sign: number) {
+function fillingOffset(
+  s: GameState,
+  v: Vehicle,
+  site: WaterCraneSite,
+  sign: number,
+) {
+  if (site.id === 'sand') return sandOffset(s.network, v, site, sign);
   const pose = {
     ...site.track,
     angle: site.restAngle + (sign === -1 ? Math.PI : 0),
@@ -65,31 +74,62 @@ export function waterCraneGoal(
   s: GameState,
   vehicleId: string,
   craneId: string,
+  kind: 'water' | 'sand' = 'water',
 ): Goal | null {
   const v = s.vehicles[vehicleId],
     c = s.consists.find((c) => c.vehicleIds.includes(vehicleId));
-  const site = waterCraneSites(s.network).find((site) => site.id === craneId);
+  const site =
+    kind === 'sand'
+      ? sandSite(s.network)
+      : waterCraneSites(s.network).find((site) => site.id === craneId);
   if (!v || v.kind !== 'locomotive' || !c) throw Error('Lokomotive auswählen.');
-  if (!site || site.id !== 'depot') throw Error('Wasserkran im Bw auswählen.');
+  if (!site || site.id !== craneId || site.id === 'platform')
+    throw Error('Versorgungsstand im Bw auswählen.');
   if (c.vehicleIds.length !== 1)
-    throw Error('Lok allein zum Bw-Wasserkran fahren.');
-  if (!nearestWaterAnchor(v.model, { x: 0, y: 0, angle: 0 }, site.ground))
-    throw Error('Für diese Lok ist noch kein Wasserfüllpunkt hinterlegt.');
-  if (waterCraneConnection(s, vehicleId, site)) return null;
+    throw Error(
+      kind === 'water'
+        ? 'Lok allein zum Bw-Wasserkran fahren.'
+        : 'Lok allein zum Sandturm fahren.',
+    );
+  if (alreadyAligned(s, v, site)) return null;
+  return arrivalGoal(s, c, v, site);
+}
+function arrivalGoal(
+  s: GameState,
+  c: Consist,
+  v: Vehicle,
+  site: WaterCraneSite,
+) {
   const option =
     arrivals(s, c, v, site, false)[0]?.goal ??
     arrivals(s, c, v, site, true)[0]?.goal ??
     turnArrival(s, c, turnOptions(s, v, site));
   if (!option)
-    throw Error('Wasserkran in dieser Gleisverbindung nicht erreichbar.');
+    throw Error(
+      site.id !== 'sand'
+        ? 'Wasserkran in dieser Gleisverbindung nicht erreichbar.'
+        : 'Sandturm nicht erreichbar.',
+    );
   return option;
+}
+
+function alreadyAligned(s: GameState, v: Vehicle, site: WaterCraneSite) {
+  if (site.id === 'sand') {
+    if (!s.workshop.sand) throw Error('Sandlager leer.');
+    if (v.sand >= supplyCapacity(v).sand)
+      throw Error('Sandbehälter bereits voll.');
+    return sandConnection(s, v.id);
+  }
+  if (!nearestWaterAnchor(v.model, { x: 0, y: 0, angle: 0 }, site.ground))
+    throw Error('Für diese Lok ist noch kein Wasserfüllpunkt hinterlegt.');
+  return waterCraneConnection(s, v.id, site);
 }
 
 function turnOptions(s: GameState, v: Vehicle, site: WaterCraneSite) {
   const edge = s.network.edges[site.edgeId];
   return ([1, -1] as const).flatMap((direction) =>
     ([1, -1] as const).flatMap((facing): TurnOption[] => {
-      const along = fillingOffset(v, site, direction * facing);
+      const along = fillingOffset(s, v, site, direction * facing);
       if (along === null) return [];
       const distance = site.distance - along + (direction * v.length) / 2;
       if (distance < 0 || distance > edge.geometry.length) return [];

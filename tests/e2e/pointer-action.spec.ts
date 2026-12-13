@@ -74,3 +74,27 @@ test('the coaling and the water crane announce their service steps', async ({
   await expect(map(page)).toHaveAttribute('data-pointer-action', 'water');
   await expect(badge(page)).toContainText('Wasser nehmen');
 });
+
+test('the uncovered part of the slag pit offers deslagging and accepts a click', async ({
+  page,
+}) => {
+  const { level: pitLevel } =
+    await import('../../src/test-levels/levels/e2e-bw-entschlacken');
+  const { slagPitSite } = await import('../../src/rendering/slag-pit-site');
+  const { sample } = await import('../../src/simulation/geometry');
+  await openTestLevel(page, pitLevel.id);
+  const { network } = pitLevel.build();
+  const pit = slagPitSite(network)!;
+  const pos = sample(network.edges[pit.edgeId].geometry, pit.low + 1);
+  const stand = sample(network.edges[pit.edgeId].geometry, pit.high + 14);
+  await selectVehicle(page, T3, { follow: false });
+  await hover(page, stand.x, stand.y);
+  await expect(map(page)).toHaveAttribute('data-pointer-action', 'repair');
+  await expect(badge(page)).toContainText('Rauchkammer warten');
+  await hover(page, pos.x, pos.y);
+  await expect(map(page)).toHaveAttribute('data-pointer-action', 'deslag');
+  await expect(badge(page)).toContainText('Entschlacken');
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('.order-status')).toContainText('Entschlacken');
+});

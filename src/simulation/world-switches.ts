@@ -11,8 +11,10 @@ const SWITCHES: SwitchSpec[] = [
   ['W13', 'e', 'de', ['ef', 'sawLead'], 'ef'],
   ['W18', 'f', 'ef', ['east', 'mineLead'], 'east'],
   ['W08', 'b', 'ab2', ['g4', 'g3'], 'g3'],
-  ['W10', 'depot', 'bwLead', ['dwwMid', 'shedTwo'], 'dwwMid'],
-  ['W14', 'depotRight', 'dwwMid', ['shed', 'coal'], 'shed'],
+  ['W10', 'depot', 'bwLead', ['dwwMid', 'shedLead'], 'dwwMid'],
+  ['W20', 'standbySwitch', 'shedLead', ['shedTwo', 'standby'], 'shedTwo'],
+  ['W14', 'depotRight', 'dwwMid', ['shed', 'coalLead'], 'shed'],
+  ['W21', 'southSwitch', 'coalLead', ['smokebox', 'coal'], 'smokebox'],
   ['W11', 'mineJunction', 'mineLead', ['mine', 'mineSiding'], 'mine'],
   ['W19', 'sawJunction', 'sawLead', ['sawLogs', 'saw'], 'saw'],
   ['W04', 'c', 'cd', ['g4o', 'g3'], 'g3'],
@@ -48,7 +50,9 @@ const INTERLOCKINGS: InterlockingSpec[] = [
 export function buildSwitches(): Network['switches'] {
   return SWITCHES.map(([id, nodeId, stem, branches, active]) => ({
     id,
-    ...(['W10', 'W11', 'W14', 'W19'].includes(id) ? { hand: true } : {}),
+    ...(['W10', 'W11', 'W14', 'W19', 'W20', 'W21'].includes(id)
+      ? { hand: true }
+      : {}),
     nodeId,
     stem,
     branches: [branches[0], branches[1]],

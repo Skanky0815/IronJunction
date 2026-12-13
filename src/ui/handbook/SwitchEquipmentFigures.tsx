@@ -16,13 +16,15 @@ export function SwitchEquipmentFigures() {
         <HandSwitchFigure branch />
       </FigureRow>
       <p>
-        Die Dreiwegweiche im Bw hat zwei Handhebel: W10 stellt links ins
-        Schuppengleis 1, W14 rechts ins Kohlegleis; liegen beide gerade, geht es
-        ins Schuppengleis 2. Klicke direkt auf den Handhebel oder das
-        Gegengewicht auf der Karte, um eine Hälfte umzustellen. Gegengewicht und
-        Laterne bewegen sich gemeinsam. Belegung und Fahrstraßensperren gelten
-        auch für die Handweiche; beim Überfahren des Hebels mit der Maus wird
-        ein Sperrgrund angezeigt.
+        Im Bw führt W10 im Abzweig zu W20. Dort geht es geradeaus ins
+        Schuppengleis 2 oder abzweigend ins Abstellgleis. Bei gerader W10 führt
+        W14 geradeaus zum Schuppengleis 1 und abzweigend zu W21. Dort geht es
+        geradeaus zur Schlackengrube und weiter zum Rauchkammerplatz auf
+        Bw-Gleis 4, rechts zur Kohleanlieferung. Klicke direkt auf den Handhebel
+        oder das Gegengewicht auf der Karte, um die Weiche umzustellen.
+        Gegengewicht und Laterne bewegen sich gemeinsam. Belegung und
+        Fahrstraßensperren gelten auch für die Handweiche; beim Überfahren des
+        Hebels mit der Maus wird ein Sperrgrund angezeigt.
       </p>
     </>
   );

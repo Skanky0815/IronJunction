@@ -13,6 +13,26 @@ const template = {
   reason: '',
 };
 
+function invalidDispatch(s: GameState, o: ShuntingOrder) {
+  const { wait, dispatch } = o;
+  if (
+    wait !== undefined &&
+    (!shape(wait, { signalId: '', edgeId: '' }) ||
+      !s.network.signals.some((sig) => sig.id === wait.signalId) ||
+      (wait.edgeId !== '' && !Object.hasOwn(s.network.edges, wait.edgeId)))
+  )
+    return true;
+  if (dispatch === undefined) return false;
+  return (
+    !shape(dispatch, { goal: '', orderIds: [''], retryAt: 0 }) ||
+    !['deliver', 'form'].includes(dispatch.goal) ||
+    dispatch.retryAt < 0 ||
+    !dispatch.orderIds.length ||
+    dispatch.orderIds.some((id) => !id) ||
+    new Set(dispatch.orderIds).size !== dispatch.orderIds.length
+  );
+}
+
 function invalidOrder(s: GameState, o: ShuntingOrder) {
   const v = s.vehicles[o.locomotiveId];
   return (
@@ -20,6 +40,7 @@ function invalidOrder(s: GameState, o: ShuntingOrder) {
     v?.kind !== 'locomotive' ||
     !ownVehicle(v) ||
     !validSteps(s, o.steps) ||
+    invalidDispatch(s, o) ||
     !STATUSES.includes(o.status) ||
     !Number.isInteger(o.current) ||
     o.current < 0 ||

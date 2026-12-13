@@ -7,7 +7,7 @@ export type CargoStep = {
   label: string;
 };
 export type ServiceStep = {
-  kind: 'water' | 'coal' | 'repair';
+  kind: 'deslag' | 'sand' | 'water' | 'coal' | 'repair';
   craneId: string;
   label: string;
 };
@@ -34,6 +34,8 @@ export type ShuntingOrder = {
   current: number;
   started: boolean;
   reported: boolean;
+  wait?: { signalId: string; edgeId: string };
+  dispatch?: { goal: 'deliver' | 'form'; orderIds: string[]; retryAt: number };
   status: ShuntingStatus;
   reason: string;
 };

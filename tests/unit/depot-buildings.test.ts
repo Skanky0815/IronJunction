@@ -17,12 +17,22 @@ import {
   placedEngineShedParts,
 } from '../../src/rendering/engine-shed-model';
 import { placedWaterTowerParts } from '../../src/rendering/water-tower-model';
+import { SHED_ANNEX } from '../../src/rendering/engine-shed-annex-layout';
+import { stopMarkerPlacement } from '../../src/rendering/stop-markers';
 import { ENGINE_SHED } from '../../src/rendering/engine-shed-layout';
 
 const network = createWorld().network;
 const shed = network.edges.shed.geometry;
 
 describe('Lokschuppen im Bw', () => {
+  it('setzt den Prellbock des nördlichen Abstellgleises 10 Meter vor die Anbauwand', () => {
+    const marker = network.stopMarkers.find((m) => m.id === 'Sh-standby')!;
+    const { ground } = stopMarkerPlacement(network, marker);
+    const wall = ENGINE_SHED_SITE.x + SHED_ANNEX.to;
+    expect(ground.x - wall).toBeCloseTo(10);
+    expect(network.nodes.standby.point.x).toBeGreaterThan(wall);
+  });
+
   it('überdeckt beide Gleisenden und öffnet je ein Tor zum Vorfeld', () => {
     const parts = placedEngineShedParts('complete');
     const gate = assemblyAnchor(parts, 'engine-shed', 'gate')!;

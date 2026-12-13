@@ -79,7 +79,7 @@ function MarkerToggles({ ctx }: { ctx: AppCtx }) {
         label="Betriebs- und Wartungsbereiche anzeigen"
         text="Betrieb und Wartung"
         checked={v.showTrackAreas}
-        title="Blau: Ausziehgleise zwischen Rangiersignal und Rangierhalttafel. Violett: Wasserkran, Bekohlung und Werkstatt im Lokschuppen."
+        title="Blau: Ausziehgleise zwischen Rangiersignal und Rangierhalttafel. Violett: Rauchkammerplatz auf Bw-Gleis 4 und beide Schuppenstände."
         onToggle={() => v.setShowTrackAreas(!v.showTrackAreas)}
       />
       <ViewToggle

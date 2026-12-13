@@ -1,3 +1,6 @@
+import { stageHit } from './workshop-site';
+import { pitHit } from './slag-pit-site';
+import { sandHit } from './world-view-sand';
 import type { GameState, Point } from '../shared/types';
 import type { MapPick } from './world-view-types';
 import { craneHit } from './world-view-crane-pointer';
@@ -18,12 +21,17 @@ export function mapPickAt(
   scale: number,
 ): MapPick | null {
   const { network } = state;
+  if (sandHit(network, p, scale)) return { kind: 'sand', craneId: 'sand' };
   const crane = hasWaterCrane(network) && craneHit(state, p, scale);
   if (crane) return { kind: 'waterCrane', craneId: crane.id };
   const coaling = hasCoaling(network) && coalingHit(network, p);
   if (coaling) return { kind: 'coaling', craneId: coaling.id };
   const vehicle = pickVehicle(state, p, scale, 9);
   if (vehicle?.kind === 'vehicle') return { kind: 'vehicle', id: vehicle.id };
+  const pit = pitHit(network, p);
+  if (pit) return { kind: 'slagPit', edgeId: pit.edgeId };
+  const stage = stageHit(state, p, scale);
+  if (stage) return { kind: 'track', ...stage };
   const track = trackPickAt(state, p, scale);
   return track
     ? { kind: 'track', edgeId: track.edge.id, distance: track.distance }

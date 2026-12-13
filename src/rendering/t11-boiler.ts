@@ -13,6 +13,7 @@ function boilerParts() {
   return [
     boilerBody(),
     smokebox(),
+    t11Part('smokebox-door', t11SmokeboxDoor()),
     t11Part('chimney', chimney()),
     t11Part('steam-dome', dome()),
     sandBox(),
@@ -94,7 +95,6 @@ function smokebox() {
       0.48 + T11.boilerLift,
       T11.black,
     ),
-    ...t11SmokeboxDoor(),
   ]);
 }
 

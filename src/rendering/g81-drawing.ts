@@ -1,3 +1,4 @@
+import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
 import { isG81MovingPart } from './g81-moving-parts';
 import { attachG81Animation } from './g81-animation';
@@ -23,12 +24,15 @@ export function createG81(
     parts = placedG81Parts(angle, variant);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
-    gpu ? parts.filter((p) => !isG81MovingPart(p)) : parts,
+    gpu
+      ? parts.filter((p) => fixedBoilerPart(p) && !isG81MovingPart(p))
+      : parts,
     { ...materials, locomotivePaint: materials.iron },
     side,
     t3WheelPlanes(parts),
   );
   object.addChild(body);
+  if (gpu) attachWorkshop(object, parts, materials);
   attachG81Animation(object, body, parts, materials, angle, side, variant);
   if (variant !== 'chassis')
     addLocoPlates(object, plaques(variant), number, {

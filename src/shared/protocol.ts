@@ -16,8 +16,10 @@ export type Command =
   | { type: 'loadQuarry'; consistId: string }
   | { type: 'pullOut'; consistId: string; signalId: string }
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
+  | { type: 'driveToSand'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
-  | { type: 'driveToWorkshop'; vehicleId: string }
+  | { type: 'driveToSlagPit'; vehicleId: string }
+  | { type: 'driveToWorkshop'; vehicleId: string; edgeId?: string }
   | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
   | {
       type: 'driveTo';
@@ -66,6 +68,7 @@ export type Command =
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'buyVehicle'; model: string; administration?: Railway }
   | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
+  | { type: 'dispatchShunting'; locomotiveId: string; goal: 'deliver' | 'form' }
   | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
   | { type: 'startShunting'; locomotiveId: string }
   | { type: 'pauseShunting'; locomotiveId: string }

@@ -30,6 +30,10 @@ const STATION_EDGES = new Set([
   'bwLead',
   'shed',
   'shedTwo',
+  'shedLead',
+  'standby',
+  'coalLead',
+  'smokebox',
   'dwwMid',
   'coal',
 ]);

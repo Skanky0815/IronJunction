@@ -1,3 +1,4 @@
+import { SERVICE_LINES } from './voice-service';
 import type { CharacterId } from './characters';
 import type { Dialect, LineTable, VoiceLine } from './voice-types';
 import { OPERATION_LINES } from './voice-operations';
@@ -12,6 +13,7 @@ export { countWord } from './voice-types';
 
 const LINES: LineTable = {
   ...DRIVER_LINES,
+  ...SERVICE_LINES,
   ...OPERATION_LINES,
   ...NEIGHBOUR_LINES,
   ...INDUSTRY_LINES,

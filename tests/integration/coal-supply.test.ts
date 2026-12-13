@@ -74,6 +74,14 @@ describe('coal wagon, bunker and locomotive supply chain', () => {
     expect(c.service).toBeUndefined();
     expect(s.vehicles['lok-01'].fuel).toBeCloseTo(1100, 7);
     expect(store.amount).toBe(0);
+    expect(
+      s.events.filter((e) => e.radio?.line?.id === 'service-coal'),
+    ).toMatchObject([
+      {
+        kind: 'warning',
+        radio: { role: 'driver', line: { vars: { partial: '1' } } },
+      },
+    ]);
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'coal' });
     expect(c.service).toBeUndefined();
     expect(s.events.at(-1)?.message).toContain('leer');

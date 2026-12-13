@@ -18,7 +18,7 @@ const AREAS: [TrackAreaKind, string, string][] = [
   [
     'service',
     'Wartung',
-    'Die beiden Stände im Lokschuppen. Ein Klick schickt die einzelne Lok zur Reparatur; Wasser und Kohle gibt es am Wasserkran und an der Bekohlung.',
+    'Auf Bw-Gleis 4 liegen zwei markierte Halte. Klicke zum Entschlacken auf die Grube und zur Rauchkammerwartung auf Gestell, Lore oder Gleisende beim Wasserturm. Auch beide Schuppenstände nehmen einzelne Loks zur Reparatur an.',
   ],
 ];
 

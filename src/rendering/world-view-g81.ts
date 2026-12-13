@@ -1,3 +1,4 @@
+import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
@@ -86,6 +87,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       entries.delete(id);
       continue;
     }
+    if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = g81GameMotion(e.motion, v, s),
       key = String(Math.round((m.phase * 180) / Math.PI));
     changed ||= key !== e.key;

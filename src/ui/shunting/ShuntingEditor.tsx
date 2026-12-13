@@ -174,6 +174,7 @@ export function ShuntingEditor(props: EditorProps) {
   };
   return (
     <div className="shunting-editor">
+      {!draft.length && <DispatchButtons {...props} />}
       <DraftList draft={draft} onDraft={setDraft} />
       <PickToggle
         ctx={ctx}
@@ -190,6 +191,31 @@ export function ShuntingEditor(props: EditorProps) {
         onDraft={setDraft}
       />
       <EditorButtons ready={!!draft.length} onApply={apply} onClose={onClose} />
+    </div>
+  );
+}
+
+function DispatchButtons({ ctx, loco, onClose }: EditorProps) {
+  const plan = (goal: 'deliver' | 'form') => {
+    ctx.command({ type: 'dispatchShunting', locomotiveId: loco, goal });
+    onClose();
+  };
+  return (
+    <div className="button-row" aria-label="Automatisch planen">
+      <button
+        type="button"
+        className="secondary compact"
+        onClick={() => plan('deliver')}
+      >
+        Zustellung planen
+      </button>
+      <button
+        type="button"
+        className="secondary compact"
+        onClick={() => plan('form')}
+      >
+        Zug bilden
+      </button>
     </div>
   );
 }
