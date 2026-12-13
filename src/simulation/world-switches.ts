@@ -21,9 +21,9 @@ const SWITCHES: SwitchSpec[] = [
   ['W03', 'g4East', 'g4o', ['g4', 'goodsShed'], 'g4'],
   ['W12', 'platformWest', 'g1x', ['g1', 'g0'], 'g1'],
   ['W05', 'platformEast', 'g1e', ['g1', 'g0'], 'g1'],
-  ['W15', 'ekwWest', 'g1w', ['g1x', 'ekwSlip'], 'g1x'],
+  ['W15', 'ekwEast', 'g1x', ['g1w', 'ekwSlip'], 'g1w'],
   ['W16', 'g2West', 'g2', ['g2w', 'ekwLead'], 'g2w'],
-  ['W17', 'ekwNorth', 'ekwLead', ['bwLead', 'ekwSlip'], 'bwLead'],
+  ['W17', 'ekwSouth', 'bwLead', ['ekwLead', 'ekwSlip'], 'ekwLead'],
 ];
 
 type InterlockingSpec = [string, string, number, number, string[]];

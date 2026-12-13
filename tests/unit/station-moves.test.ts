@@ -16,8 +16,6 @@ const TO_EAST = ['g1', 'de', 'ef', 'east', 'approachEast'];
 const harpEast = (t: string) =>
   t === 'g2' ? ['cd2'] : t === 'g4' ? ['cd2', 'cd', 'g4o'] : ['cd2', 'cd'];
 const harpWest = (t: string) => (t === 'g2' ? ['ab', 'g2w'] : ['ab', 'ab2']);
-const harpWestIn = (t: string) =>
-  t === 'g2' ? ['g1w', 'ekwSlip', 'ekwLead'] : ['ab', 'ab2'];
 
 const legacy: Record<string, Move[]> = {
   passengerWest: [
@@ -39,7 +37,7 @@ for (const track of ['g2', 'g3', 'g4']) {
   ];
   legacy[`east-${track}`] = [
     { passes: ['lead'], stand: ['lead'] },
-    { passes: [...WEST_HEAD, ...harpWestIn(track), track], stand: [track] },
+    { passes: [...WEST_HEAD, ...harpWest(track), track], stand: [track] },
     {
       passes: [track, ...harpEast(track), ...EAST_HEAD, ...EAST_LINE],
       stand: [],

@@ -57,6 +57,7 @@ describe('Hebelbank', () => {
     ).toBe('false');
     expect(w01.querySelector('.mechanical-lever-plate')?.textContent).toBe('1');
     click('Hebel Fw · 1 umlegen');
+    click('Hebel Fw · 3 umlegen');
     expect(
       w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
     ).toBe('true');
@@ -128,12 +129,10 @@ describe('Hebelbank', () => {
     expect(
       within(routes())
         .getAllByRole('group')
-        .filter(
-          (b) =>
-            b.textContent?.includes('A3') && b.textContent.includes('über EKW'),
-        ),
-    ).toHaveLength(1);
+        .filter((b) => b.textContent?.includes('über EKW')),
+    ).toHaveLength(2);
     click('Hebel Fw · 1 umlegen');
+    click('Hebel Fw · 3 umlegen');
     expect(routeText(route())).toContain('A4');
     fireEvent.click(route());
     expect(main().disabled).toBe(false);

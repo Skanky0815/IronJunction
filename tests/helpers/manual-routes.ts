@@ -28,6 +28,11 @@ export function setRoute(s: GameState, signalId: string, edgeId?: string) {
     const found = detectRoute(t, signalId);
     if (!found || (edgeId && found.edgeId !== edgeId)) continue;
     for (const id of combo) applyCommand(s, { type: 'switch', switchId: id });
+    for (const { switchId, branch } of found.reservation.flankSwitches)
+      if (
+        s.network.switches.find((sw) => sw.id === switchId)!.active !== branch
+      )
+        applyCommand(s, { type: 'switch', switchId });
     applyCommand(s, { type: 'lockDetectedRoute', signalId });
     applyCommand(s, { type: 'signal', signalId, enabled: true });
     return true;

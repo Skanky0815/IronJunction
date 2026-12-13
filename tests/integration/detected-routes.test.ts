@@ -201,7 +201,7 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .filter((r) => r.signalId === 'A')
       .map((r) => r.edgeId)
       .sort(),
-  ).toEqual(['g0', 'g1', 'g2', 'g2', 'g3', 'g4']);
+  ).toEqual(['g0', 'g1', 'g2', 'g3', 'g4']);
   expect(
     before.filter((r) => r.signalId === 'A').every((r) => !r.partnerSignalId),
   ).toBe(true);
@@ -210,7 +210,7 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
       .filter((r) => r.signalId === 'SpW')
       .map((r) => r.edgeId)
       .sort(),
-  ).toEqual(['g0', 'g1', 'g2', 'g2', 'g3', 'g4']);
+  ).toEqual(['g0', 'g1', 'g2', 'g3', 'g4']);
   expect(new Set(before.map((r) => r.id)).size).toBe(before.length);
   for (const row of before) {
     expect(

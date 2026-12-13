@@ -32,7 +32,7 @@ it('ordnet Zufahrtsabschnitte nur dem Stellwerk mit Signal oder angrenzender Wei
   expect(ids('Fw')).toEqual(
     expect.arrayContaining([
       'block-lead-170',
-      'block-bwLead-48',
+      'block-bwLead-5',
       'block-W17',
       'block-W16',
     ]),

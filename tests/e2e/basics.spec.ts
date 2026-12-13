@@ -183,16 +183,13 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   expect(errors).toEqual([]);
 });
 
-test('route locks form two or three rows before the line block apparatus', async ({
+test('route locks form three rows before the line block apparatus', async ({
   page,
 }) => {
   await page.goto('/?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.keyboard.press('b');
-  for (const [name, rows] of [
-    ['Fw Falkenried West', 2],
-    ['Fo Falkenried Ost', 3],
-  ] as const) {
+  for (const name of ['Fw Falkenried West', 'Fo Falkenried Ost']) {
     await page.getByRole('button', { name, exact: true }).click();
     const apparatus = (await page
       .locator('.line-block-apparatus')
@@ -220,7 +217,7 @@ test('route locks form two or three rows before the line block apparatus', async
           };
         }),
       );
-    expect(new Set(fields.map((f) => Math.round(f.y))).size).toBe(rows);
+    expect(new Set(fields.map((f) => Math.round(f.y))).size).toBe(3);
     expect(fields.every((f) => f.right < apparatus.x && f.fits)).toBe(true);
   }
   await page

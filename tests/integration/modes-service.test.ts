@@ -143,6 +143,8 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
         tick(s);
       expect(c.target).toBeNull();
     };
+    c.path = [{ edgeId: 'g0', direction: -1 }];
+    c.head = 210;
     expect(canService(s, c)).not.toBeNull();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, {
@@ -151,8 +153,11 @@ describe('Lokstation mit erreichbarem Schuppengleis', () => {
       edgeId: 'shed',
       distance: s.network.edges.shed.geometry.length - 20,
     });
-    expect(s.reservations[0].switches).toContainEqual(
-      expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
+    expect(s.reservations[0].switches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
+        expect.objectContaining({ switchId: 'W17', branch: 'ekwSlip' }),
+      ]),
     );
     settle();
     expect(locate(s.network, c.path, c.head).edgeId).toBe('shed');

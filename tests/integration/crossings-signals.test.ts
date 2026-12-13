@@ -31,6 +31,11 @@ function crossingWorld() {
   s.network.crossings = findCrossings(s.network);
   return s;
 }
+function worksCrossing(s: GameState) {
+  return s.network.crossings.find((c) =>
+    c.members.some((m) => m.edgeId === 'works'),
+  )!;
+}
 function two() {
   const s = crossingWorld(),
     a = s.consists[0],
@@ -50,7 +55,8 @@ describe('gemeinsamer Kreuzungsbereich', () => {
     const s = two(),
       a = s.consists[0],
       b = s.consists[2],
-      m = s.network.crossings[0].members[0];
+      crossing = worksCrossing(s),
+      m = crossing.members.find((member) => member.edgeId === 'east')!;
     applyCommand(s, {
       type: 'move',
       consistId: a.id,
@@ -65,17 +71,19 @@ describe('gemeinsamer Kreuzungsbereich', () => {
       distance: 450,
     });
     expect(b.target).toBeNull();
-    expect(s.events.at(-1)?.message).toContain('K01: Fahrstraßenkonflikt');
+    expect(s.events.at(-1)?.message).toContain(
+      `${crossing.id}: Fahrstraßenkonflikt`,
+    );
     while (a.head < m.high + consistLength(s, a) - 0.5) tick(s);
-    expect(crossingLockReason(s, 'K01')).not.toBeNull();
+    expect(crossingLockReason(s, crossing.id)).not.toBeNull();
     expect(a.target).not.toBeNull();
     while (a.head - consistLength(s, a) < m.high + 0.1) tick(s);
-    expect(crossingOccupants(s, s.network.crossings[0])).toEqual([]);
-    expect(crossingLockReason(s, 'K01')).toBeNull();
+    expect(crossingOccupants(s, crossing)).toEqual([]);
+    expect(crossingLockReason(s, crossing.id)).toBeNull();
     applyCommand(s, { type: 'releaseRoute', routeId: s.reservations[0].id });
     expect(s.reservations).toHaveLength(1);
     run(s);
-    expect(crossingLockReason(s, 'K01')).toBeNull();
+    expect(crossingLockReason(s, crossing.id)).toBeNull();
     applyCommand(s, {
       type: 'move',
       consistId: b.id,
@@ -94,7 +102,7 @@ describe('gemeinsamer Kreuzungsbereich', () => {
     const s = two(),
       a = s.consists[0],
       b = s.consists[2],
-      c = s.network.crossings[0];
+      c = worksCrossing(s);
     a.head = c.members[0].distance + 4;
     applyCommand(s, {
       type: 'move',
@@ -111,9 +119,7 @@ describe('gemeinsamer Kreuzungsbereich', () => {
     saved.consists[2].head = c.members[1].distance + 4;
     expect(
       new Set(
-        crossingOccupants(saved, saved.network.crossings[0]).map(
-          (o) => o.consistId,
-        ),
+        crossingOccupants(saved, worksCrossing(saved)).map((o) => o.consistId),
       ).size,
     ).toBe(2);
   });

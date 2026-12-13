@@ -40,10 +40,10 @@ export function depotPoints() {
   const outerLevel = HARP_OUTER_Y - HARP_DY,
     rise = diagonal(outerLevel + HARP_DY);
   return {
-    ekwWest: { x: EKW_CROSSING_X - HARP_TANGENT, y: MAIN_Y },
-    ekwNorth: {
-      x: EKW_CROSSING_X + HARP_TANGENT * Math.cos(HARP_THETA),
-      y: MAIN_Y - HARP_TANGENT * Math.sin(HARP_THETA),
+    ekwEast: { x: EKW_CROSSING_X + HARP_TANGENT, y: MAIN_Y },
+    ekwSouth: {
+      x: EKW_CROSSING_X - HARP_TANGENT * Math.cos(HARP_THETA),
+      y: MAIN_Y + HARP_TANGENT * Math.sin(HARP_THETA),
     },
     rise,
     g2West: { x: rise.x + HARP_DX, y: outerLevel },
@@ -87,9 +87,9 @@ function harpEdges(n: Network) {
 function slipArc(from: Point) {
   return composite(
     circularArc(
-      { x: from.x, y: MAIN_Y - HARP_RADIUS },
+      { x: from.x, y: MAIN_Y + HARP_RADIUS },
       HARP_RADIUS,
-      Math.PI / 2,
+      -Math.PI / 2,
       -HARP_THETA,
     ),
   );
@@ -100,23 +100,23 @@ function crossingEdges(n: Network) {
   edge(n, [
     'ekwSlip',
     'EKW · Verbindungsbogen',
-    'ekwWest',
-    'ekwNorth',
-    slipArc(p.ekwWest),
+    'ekwEast',
+    'ekwSouth',
+    slipArc(p.ekwEast),
   ]);
   edge(n, [
     'ekwLead',
     'Übergabe I · EKW-Zufahrt',
-    'ekwNorth',
+    'ekwSouth',
     'g2West',
-    composite([line(p.ekwNorth, p.rise), ...reverseCurve(p.rise.x, p.rise.y)]),
+    composite([line(p.ekwSouth, p.rise), ...reverseCurve(p.rise.x, p.rise.y)]),
   ]);
   edge(n, [
     'bwLead',
     'Bw · Zufahrt über EKW',
-    'ekwNorth',
+    'ekwSouth',
     'depot',
-    composite([line(p.ekwNorth, p.depot)]),
+    composite([line(p.ekwSouth, p.depot)]),
   ]);
 }
 
@@ -267,14 +267,14 @@ function yardEdges(n: Network) {
 
 function mainEdges(n: Network) {
   const p = depotPoints();
-  n.edges.g1w.to = 'ekwWest';
-  n.edges.g1w.geometry = composite([line(n.nodes.a.point, p.ekwWest)]);
+  n.edges.g1w.to = 'ekwEast';
+  n.edges.g1w.geometry = composite([line(n.nodes.a.point, p.ekwEast)]);
   edge(n, [
     'g1x',
     'Westkopf · EKW-Durchfahrt',
-    'ekwWest',
+    'ekwEast',
     'platformWest',
-    composite([line(p.ekwWest, n.nodes.platformWest.point)]),
+    composite([line(p.ekwEast, n.nodes.platformWest.point)]),
   ]);
   n.edges.g1x.speedLimit = n.edges.g1w.speedLimit;
 }
@@ -282,8 +282,8 @@ function mainEdges(n: Network) {
 export function addDepotTracks(n: Network) {
   const p = depotPoints();
   for (const id of [
-    'ekwWest',
-    'ekwNorth',
+    'ekwEast',
+    'ekwSouth',
     'g2West',
     'depot',
     'depotRight',

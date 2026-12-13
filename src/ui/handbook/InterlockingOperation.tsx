@@ -17,8 +17,8 @@ export function RouteSection() {
         Gegenrichtung eingelegt werden. Fehlt ein Gegenweg, bleibt seine
         Stellung unbenutzbar. Nur das Gleissperrsignal ziehen ergibt eine
         Rangierfahrt, danach zusätzlich das Hauptsignal eine Zugfahrt. Bw,
-        Anschlüsse und Ra 10 haben eigene Rangierschalter. Führen zwei Fahrwege
-        zum selben Gleis, trägt der über die EKW den Zusatz „über EKW“.
+        Anschlüsse und Ra 10 haben eigene Rangierschalter. Der Zusatz „über EKW“
+        kennzeichnet den Bogen zwischen Gleis 1 oder 2 und dem Bw.
       </p>
       <RouteSwitchFigures />
     </Section>

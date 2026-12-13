@@ -25,7 +25,7 @@ function createNetwork(): Network {
   network.interlockings = buildInterlockings();
   network.turnouts = buildTurnouts(network);
   network.crossings = findCrossings(network).map((c) =>
-    c.members.some((m) => m.edgeId === 'bwLead')
+    c.members.some((m) => m.edgeId === 'ekwLead')
       ? { ...c, name: 'EKW Westkopf', slip: 'ekwSlip' }
       : c,
   );
@@ -148,7 +148,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 101,
+    version: 102,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

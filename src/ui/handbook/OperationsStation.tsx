@@ -43,14 +43,13 @@ function IndustryItem() {
 function DepotItem() {
   return (
     <li>
-      Das Bw liegt südlich des Westkopfs. Aus Gleis 3 führt W16 zur einfachen
-      Kreuzungsweiche (EKW, W15/W17): geradeaus über das Durchfahrtsgleis ins
-      Bw, im Bogen auf die Strecke nach Westen. Wer vom Bahnhof ins Bw will,
-      wendet dafür; Fahraufträge planen die Wendepunkte selbst. Die
-      Dreiwegweiche W10/W14 verteilt auf zwei Schuppengleise und die südliche
-      Zufahrt. Geradeaus über W21 erreichst du auf Bw-Gleis 4 zuerst die
-      Schlackengrube und dann den Rauchkammerplatz am Wasserturm. Rechts zweigt
-      die Kohleanlieferung ab. An W20 zweigt das nördliche Abstellgleis ab. Sein
+      Aus Gleis 1 und 2 kommst du über W12 und den Bogen der einfachen
+      Kreuzungsweiche (EKW, W15/W17) ohne Richtungswechsel ins Bw. Aus Gleis 3
+      fährst du über W16 gerade über die Kreuzung ins Bw. Die Dreiwegweiche
+      W10/W14 verteilt auf zwei Schuppengleise und die südliche Zufahrt.
+      Geradeaus über W21 erreichst du auf Bw-Gleis 4 zuerst die Schlackengrube
+      und dann den Rauchkammerplatz am Wasserturm. Rechts zweigt die
+      Kohleanlieferung ab. An W20 zweigt das nördliche Abstellgleis ab. Sein
       Prellbock steht 10 Meter vor dem Schuppenanbau. Auf dem Weg zum
       Lokschuppen kommst du an Sandturm, Wasserkran und Bekohlung vorbei. Das
       Dach wird ausgeblendet, solange deine gewählte Lok im Schuppen steht.

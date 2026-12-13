@@ -150,11 +150,12 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(220, 3);
   });
 
-  it('übernimmt nach Umstellen nur von W01 und W08 die Fahrstraße SpW–Gl5 beim Rangieren und lässt A auf Hp0', () => {
+  it('übernimmt nach Umstellen von W01, W08 und der Schutzweiche W15 die Fahrstraße SpW–Gl5 beim Rangieren und lässt A auf Hp0', () => {
     const s = createWorld(),
       c = s.consists[0];
     applyCommand(s, { type: 'switch', switchId: 'W01' });
     applyCommand(s, { type: 'switch', switchId: 'W08' });
+    applyCommand(s, { type: 'switch', switchId: 'W15' });
     expect([switchState(s, 'W01'), switchState(s, 'W08')]).toEqual([
       'ab',
       'g4',
@@ -244,6 +245,8 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     const s = createWorld(),
       c = s.consists[0],
       lok = s.vehicles['lok-01'];
+    c.path = [{ edgeId: 'g1', direction: -1 }];
+    c.head = 210;
     lok.fuel = 200;
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
@@ -252,8 +255,11 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
       vehicleId: lok.id,
       craneId: 'bw',
     });
-    expect(s.reservations[0].switches).toContainEqual(
-      expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
+    expect(s.reservations[0].switches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ switchId: 'W15', branch: 'ekwSlip' }),
+        expect.objectContaining({ switchId: 'W17', branch: 'ekwSlip' }),
+      ]),
     );
     until(s, () => c.speed > 0);
     expect(canService(s, c, 'coal')).not.toBeNull();

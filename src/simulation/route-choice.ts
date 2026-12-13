@@ -1,3 +1,4 @@
+import { flankNeeds } from './flank-protection';
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, occupancy } from './track';
 import { routeOptions, type RouteOption } from './route-options';
@@ -19,6 +20,9 @@ export function pointsOf(s: GameState, legs: Leg[], pointAt: PointAt) {
       return null;
     points.set(point.id, point.branch);
   }
+  for (const need of flankNeeds(s.network, legs))
+    for (const { switchId, branch } of need.switches)
+      if (!points.has(switchId)) points.set(switchId, branch);
   return points;
 }
 

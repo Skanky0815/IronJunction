@@ -12,13 +12,32 @@ describe('Südliches Bahnsteiggleis', () => {
     expect(geometryIssues(n)).toEqual([]);
     expect(
       n.crossings.flatMap((c) => c.members.map((m) => m.edgeId)).sort(),
-    ).toEqual(['bwLead', 'g1x']);
+    ).toEqual(['ekwLead', 'g1w']);
     expect(n.switches.find((w) => w.id === 'W01')!.branches).toContain('g1w');
     expect(n.switches.find((w) => w.id === 'W12')!.stem).toBe('g1x');
     const lower = sample(n.edges.g0.geometry, 150);
     expect(lower.y).toBeCloseTo(358);
     expect(sample(n.edges.g1.geometry, 150).y).toBeCloseTo(350);
   });
+
+  it.each(['g0', 'g1', 'g2'])(
+    'erreicht das Bw von %s und zurück ohne Richtungswechsel',
+    (edgeId) => {
+      const n = createWorld().network;
+      const via = edgeId === 'g2' ? ['ekwLead'] : ['g1x', 'ekwSlip'];
+      const path = [edgeId, ...via, 'bwLead'];
+      for (const [from, to] of [
+        [edgeId, 'bwLead'],
+        ['bwLead', edgeId],
+      ]) {
+        const start = { edgeId: from, distance: 80, direction: -1 as const };
+        const route = routeTo(n, start, to, 80, true)!;
+        expect(route.legs.map((leg) => leg.edgeId)).toEqual(
+          from === edgeId ? path : path.toReversed(),
+        );
+      }
+    },
+  );
 
   it.each(['g0', 'g1'])(
     'has routes and separate main/shunting signal stations at both ends of %s',
