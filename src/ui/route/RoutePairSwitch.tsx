@@ -29,15 +29,28 @@ type DirectionProps = {
 };
 type HandleProps = { props: Props; forward?: Choice; backward?: Choice };
 
-function choices(props: Props) {
-  return [props.pair.forward, props.pair.backward].map((route) =>
-    route
-      ? {
-          route,
-          model: routeSwitchModel(props.state, route, props.detected),
-        }
-      : undefined,
+function choice(props: Props, route: CatalogRoute): Choice {
+  const { state, detected } = props;
+  const model = routeSwitchModel(state, route, detected);
+  const short = route.shuntRoute;
+  if (!short || model.existing || model.active) return { route, model };
+  const shunt = routeSwitchModel(state, short, detected);
+  const waiting = state.consists.some(
+    (c) =>
+      c.movementMode === 'shunt' && c.signalWait?.signalId === short.signalId,
   );
+  if (
+    shunt.existing ||
+    shunt.active ||
+    (shunt.current && (waiting || (model.reason && !shunt.reason)))
+  )
+    return { route: short, model: shunt };
+  return { route, model };
+}
+
+function choices(props: Props) {
+  const { forward, backward } = props.pair;
+  return [choice(props, forward), backward && choice(props, backward)] as const;
 }
 
 function lockChoice(props: Props, { route, model }: Choice) {
@@ -137,10 +150,12 @@ function SwitchHandle({ props, forward, backward }: HandleProps) {
   );
 }
 
+function held(choice?: Choice) {
+  return !!(choice?.model.existing || choice?.model.active);
+}
+
 export function RoutePairSwitch(props: Props) {
   const [forward, backward] = choices(props);
-  const held = (choice?: Choice) =>
-    !!(choice?.model.existing || choice?.model.active);
   const position = held(forward)
     ? 'forward'
     : held(backward)
@@ -158,7 +173,10 @@ export function RoutePairSwitch(props: Props) {
         }
       >
         <SwitchHandle props={props} forward={forward} backward={backward} />
-        <RoutePairPlate network={props.state.network} pair={props.pair} />
+        <RoutePairPlate
+          network={props.state.network}
+          pair={{ forward: forward.route, backward: backward?.route }}
+        />
         {props.pair.forward.path.some((leg) => leg.edgeId === 'ekwSlip') && (
           <em className="route-switch-via">über EKW</em>
         )}

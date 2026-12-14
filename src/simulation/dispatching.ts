@@ -123,7 +123,15 @@ export function departurePrecedence(
   consistId: string,
   portal: string,
 ) {
-  const lead = waitingTrains(s).find((t) => !t.atEntry && t.portal === portal);
+  const lead = waitingTrains(s).find(
+    (t) =>
+      !t.atEntry &&
+      t.portal === portal &&
+      (s.interlockingMode !== 'manual' ||
+        s.lineBlocks.some((line) =>
+          line.offers.some((o) => o.consistId === t.consistId && o.granted),
+        )),
+  );
   return lead && lead.consistId !== consistId
     ? `${lead.label} hat Vorrang.`
     : null;

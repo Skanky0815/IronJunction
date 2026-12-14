@@ -16,9 +16,11 @@ export function RouteSection() {
         Rückweg. Ein Klick in die Mitte löst die Sperre; erst danach kann die
         Gegenrichtung eingelegt werden. Fehlt ein Gegenweg, bleibt seine
         Stellung unbenutzbar. Nur das Gleissperrsignal ziehen ergibt eine
-        Rangierfahrt, danach zusätzlich das Hauptsignal eine Zugfahrt. Bw,
-        Anschlüsse und Ra 10 haben eigene Rangierschalter. Der Zusatz „über EKW“
-        kennzeichnet den Bogen zwischen Gleis 1 oder 2 und dem Bw.
+        Rangierfahrt, danach zusätzlich das Hauptsignal eine Zugfahrt. Zeigt der
+        Knebel „Ra 10“, gilt die Sperre nur für die Rangierfahrt bis zur
+        Rangierhalttafel. Bw und Anschlüsse haben eigene Rangierschalter. Der
+        Zusatz „über EKW“ kennzeichnet den Bogen zwischen Gleis 1 oder 2 und dem
+        Bw.
       </p>
       <RouteSwitchFigures />
     </Section>
@@ -58,16 +60,17 @@ function ConsentText() {
       Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an,
       auch deine eigene Rückfahrt und die Übergabelok. <b>Zum Stellwerk</b>
       öffnet das zuständige Stellwerk. Erst mit <b>Zustimmen</b> im Streckenfeld
-      nimmst du den Zug an. Der Zug fährt dort erst ab, wenn zusätzlich der
-      Streckenblock auf Einfahrt (⇠) steht und der erste Abschnitt frei ist; die
-      Richtung stellst du selbst am Blockapparat, die Anfrage kehrt sie nicht
-      um. Die Zustimmung ist keine Einfahrt in Falkenried: Signale und
-      Fahrstraßen stellst du weiterhin selbst. Melde für die Ausfahrt jeden Zug
-      einzeln mit <b>Anfragen</b> beim Zielbahnhof an, auch Durchfahrer. Ist
-      dort kein Gleis frei, bleibt die Anfrage offen. Nach der Zusage brauchst
-      du die Blockrichtung Ausfahrt (⇢), einen freien ersten Abschnitt, die
-      Fahrstraße und das Ausfahrsignal auf Fahrt. Im automatischen Stellwerk
-      übernimmt das der Fahrdienstleiter.
+      nimmst du den Zug an. Unter den angenommenen Zügen gilt die Zugfolge. Das
+      Streckenfeld zeigt den Wartegrund. Der Zug fährt dort erst ab, wenn
+      zusätzlich der Streckenblock auf Einfahrt (⇠) steht und der erste
+      Abschnitt frei ist; die Richtung stellst du selbst am Blockapparat, die
+      Anfrage kehrt sie nicht um. Die Zustimmung ist keine Einfahrt in
+      Falkenried: Signale und Fahrstraßen stellst du weiterhin selbst. Melde für
+      die Ausfahrt jeden Zug einzeln mit <b>Anfragen</b> beim Zielbahnhof an,
+      auch Durchfahrer. Ist dort kein Gleis frei, bleibt die Anfrage offen. Nach
+      der Zusage brauchst du die Blockrichtung Ausfahrt (⇢), einen freien ersten
+      Abschnitt, die Fahrstraße und das Ausfahrsignal auf Fahrt. Im
+      automatischen Stellwerk übernimmt das der Fahrdienstleiter.
     </p>
   );
 }

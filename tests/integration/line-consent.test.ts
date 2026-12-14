@@ -240,3 +240,39 @@ it('meldet P 803 erst nach dem Zugschluss zurück und wartet auf die manuelle Er
   direct(s, 'east', 'inbound');
   runUntil(s, (s) => onLine(s, 'east', c.id), 200);
 });
+
+it('lässt P 805 aus Westhafen nach Ankunft von S 12 vor einer noch nicht angenommenen Rückfahrt abfahren', () => {
+  const s = station();
+  configurePassenger(s, true, 1800);
+  configureThrough(s, 'rapid', true, 7200);
+  const west = line(s, 'west');
+  const portal = portalById(s.network, 'west');
+  s.trainNumbers.passenger = 2;
+  for (const service of ['passenger', 'rapid'] as const) {
+    const run = s[service]!;
+    run.direction = 'eastbound';
+    const c = s.consists.find((x) => x.id === run.consistId)!;
+    Object.assign(c, offstageAt(portal, consistLength(s, c)));
+    dueNow(s, service);
+  }
+  const id = s.passenger!.consistId;
+  const rapid = s.rapid!.consistId;
+  const train = s.consists.find((c) => c.id === rapid)!;
+  train.train = { category: 'S', number: 12 };
+  west.direction = 'outbound';
+  west.trains.push({
+    consistId: rapid,
+    direction: 'outbound',
+    position: virtualLength(s, 'west') + consistLength(s, train),
+    speed: 0,
+  });
+  runUntil(s, () => west.offers.length === 2, 200);
+  expect(west.arrivals.some((a) => a.label.includes('12'))).toBe(true);
+  expect(s.consists.find((c) => c.id === id)?.train?.number).toBe(805);
+  applyCommand(s, { type: 'grantDispatch', consistId: id });
+  ticks(s, 60);
+  expect(west.trains).toHaveLength(0);
+  direct(s, 'west', 'inbound');
+  runUntil(s, () => onLine(s, 'west', id), 200);
+  expect(onLine(s, 'west', rapid)).toBe(false);
+});

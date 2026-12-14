@@ -1,3 +1,5 @@
+import { inboundDepartureReason } from '../../simulation/line-arrival';
+import { departurePrecedence } from '../../simulation/dispatching';
 import { departures, serviceHold } from '../../simulation/service-dispatch';
 import type { Command, GameState } from '../../shared/types';
 import {
@@ -31,11 +33,18 @@ function boxLines(state: GameState, boxId: string) {
 
 type Line = ReturnType<typeof boxLines>[number];
 
-function offerState(line: Line, granted: boolean) {
-  if (!granted) return ' · bittet um Zustimmung';
-  return line.direction === 'inbound'
-    ? ' · Zustimmung erteilt'
-    : ' · Zustimmung erteilt, Blockrichtung auf Einfahrt stellen';
+function offerState(
+  state: GameState,
+  line: Line,
+  offer: Line['offers'][number],
+) {
+  if (!offer.granted) return ' · bittet um Zustimmung';
+  const c = state.consists.find((x) => x.id === offer.consistId);
+  const reason =
+    c?.offstage &&
+    (departurePrecedence(state, c.id, c.offstage) ??
+      inboundDepartureReason(state, line, c));
+  return ' · Zustimmung erteilt' + (reason ? ' · ' + reason : '');
 }
 
 function OfferRows({ state, line, command }: LineProps) {
@@ -45,7 +54,7 @@ function OfferRows({ state, line, command }: LineProps) {
       <li key={o.consistId} data-waiting={!o.granted}>
         <span>
           {train}
-          <em>{offerState(line, o.granted)}</em>
+          <em>{offerState(state, line, o)}</em>
         </span>
         <button
           type="button"

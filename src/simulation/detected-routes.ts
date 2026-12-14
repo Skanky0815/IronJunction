@@ -55,6 +55,7 @@ export type RouteOption = {
   path: Leg[];
   endSignalId?: string;
   partnerSignalId?: string;
+  shuntRoute?: RouteOption;
   shuntOnly?: boolean;
   points: { switchId: string; branch: string }[];
 };

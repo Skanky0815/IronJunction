@@ -435,3 +435,60 @@ it('opens inspectors from a lever without changing the addressed equipment', () 
     screen.getByRole('heading', { name: 'Gleissperrsignal Hs W' }),
   ).toBeTruthy();
 });
+
+it.each(['Strecke', 'Bahnhof'])(
+  'sperrt bei einer Einfahrt aus Lindenau (%s) für Gleis 2 nur den Rangierweg bis Ra 10 West',
+  (phase) => {
+    const s = createWorld();
+    const c = s.consists[0];
+    c.path = [{ edgeId: 'g1', direction: -1 }];
+    c.head = 300;
+    applyCommand(s, {
+      type: 'passengerSchedule',
+      enabled: true,
+      interval: 1800,
+    });
+    dueNow(s, 'passenger');
+    const east = s.lineBlocks.find((l) => l.id === 'east')!;
+    if (phase === 'Bahnhof') {
+      const passenger = s.consists.find(
+        (x) => x.id === s.passenger!.consistId,
+      )!;
+      delete passenger.offstage;
+      passenger.path = [{ edgeId: 'g0', direction: -1 }];
+      passenger.head = 340;
+      passenger.movementMode = 'train';
+      s.passenger!.phase = 'boarding';
+      s.passenger!.dwellRemaining = 240;
+    } else
+      east.trains.push({
+        consistId: s.passenger!.consistId,
+        direction: 'inbound',
+        position: 100,
+        speed: 5,
+      });
+    applyCommand(s, { type: 'pullOut', consistId: c.id, signalId: 'SpW' });
+    const game = renderShell(s);
+    click('2Stellwerk Fw');
+    const lever = screen.getByTestId('detected-route-Sp2w');
+    expect(routeText(lever)).toContain('Ra 10');
+    fireEvent.click(lever);
+    const state = game.latest.state;
+    expect(
+      state.preparedRoutes[0]?.signalId,
+      state.events.at(-1)?.message,
+    ).toBe('Sp2w');
+    expect(state.lineBlocks.find((l) => l.id === 'west')?.direction).toBe(
+      'inbound',
+    );
+    expect(signalAspect(state, 'Q2')).toBe('halt');
+    game.send({ type: 'signal', signalId: 'Sp2w', enabled: true });
+    game.run(180);
+    const end = game.latest.state.consists.find((x) => x.id === c.id)!;
+    expect(end.path.at(-1)?.edgeId, end.status).toBe('west');
+    expect(end.speed).toBe(0);
+    expect(end.signalWait).toBeUndefined();
+    click('Vorbereitete Fahrstraße V-Sp2w auflösen');
+    expect(game.latest.state.preparedRoutes).toHaveLength(0);
+  },
+);

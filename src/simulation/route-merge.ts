@@ -28,7 +28,10 @@ function sharedPath(main: RouteOption, ground: RouteOption) {
 
 function mergeJoint(options: RouteOption[], o: RouteOption, mainId: string) {
   const main = options.find((m) => m.signalId === mainId && sharedPath(m, o));
-  if (main) main.partnerSignalId = o.signalId;
+  if (main) {
+    main.partnerSignalId = o.signalId;
+    if (o.shuntOnly) main.shuntRoute = o;
+  }
   return !!main;
 }
 

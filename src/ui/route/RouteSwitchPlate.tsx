@@ -26,6 +26,7 @@ export function routeDestinationLabel(network: Network, route: CatalogRoute) {
   if (/^g[0-4]$/.test(route.edgeId))
     return String(Number(route.edgeId.slice(1)) + 1);
   const line = network.lines.find((l) => l.edges.includes(route.edgeId));
+  if (line && route.shuntOnly) return 'Ra 10';
   return (
     line?.name.replace(/^Strecke\s+/, '') ??
     DESTINATIONS[route.edgeId] ??
