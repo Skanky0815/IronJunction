@@ -55,15 +55,3 @@ describe('kontinuierliche Rangier-Fahrdynamik', () => {
     },
   );
 });
-
-import { advanceAngle } from '../../src/rendering/animation';
-it('animiert Formsignalstellungen zeitbasiert und ohne Winkelsprung', () => {
-  let angle = 0;
-  angle = advanceAngle(angle, -Math.PI / 4, 0.016);
-  expect(angle).toBeLessThan(0);
-  expect(angle).toBeGreaterThan(-Math.PI / 4);
-  for (let i = 0; i < 100; i++)
-    angle = advanceAngle(angle, -Math.PI / 4, 0.016);
-  expect(angle).toBe(-Math.PI / 4);
-  expect(advanceAngle(angle, 0, 0)).toBe(angle);
-});

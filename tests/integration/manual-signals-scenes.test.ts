@@ -268,10 +268,7 @@ function automaticRoute(
 
 for (const scene of scenes) {
   const { network } = scene.build();
-  if (!network.signals.length) {
-    it.skip(scene.id + ' · keine Signale', () => {});
-    continue;
-  }
+  if (!network.signals.length) continue;
   describe(scene.id, () => {
     const routes = network.interlockings.flatMap((box) =>
       routeCatalog(network, box.id),

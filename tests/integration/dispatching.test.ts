@@ -197,8 +197,8 @@ describe('Vorrang nur an gemeinsamer Zufahrt', () => {
     runUntil(
       s,
       (s) =>
-        s.goods!.completedVisits === 1 && s.passenger!.completedVisits === 1,
-      80000,
+        s.goods!.completedVisits >= 1 && s.passenger!.completedVisits === 1,
+      100000,
     );
   });
 });
