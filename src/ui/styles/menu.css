@@ -55,7 +55,6 @@
   letter-spacing: 0.06em;
 }
 .menu-note,
-.menu-teaser,
 .menu-warning p {
   margin: 0;
   font-size: var(--fs-md);
@@ -112,6 +111,112 @@
 }
 .game-menu-panel header .brand-plaque {
   width: min(100%, 46vh);
+}
+.game-menu-panel.station-picker {
+  width: min(920px, 100%);
+  padding: clamp(14px, 2.5vw, 28px);
+}
+.station-picker-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.station-picker-heading h2 {
+  margin: 0;
+  font:
+    normal clamp(23px, 3vw, 34px) Georgia,
+    serif;
+  color: var(--ink);
+}
+.station-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.station-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.station-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.station-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.station-card-body h3 {
+  margin: 0;
+  color: var(--ink);
+  font:
+    normal 21px Georgia,
+    serif;
+}
+.station-card-body p,
+.station-facts {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.station-facts {
+  display: grid;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-1);
+}
+.station-facts div {
+  display: grid;
+  grid-template-columns: minmax(85px, 2fr) minmax(0, 3fr);
+  gap: 6px;
+}
+.station-facts dt {
+  font-weight: 600;
+}
+.station-facts dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+.station-facts div:first-child {
+  align-items: center;
+}
+.station-facts .station-territory {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.station-territory .railway-badge {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  color: var(--ink);
+}
+.station-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3px;
+}
+.station-actions button {
+  flex: 1 1 auto;
+}
+@media (max-width: 620px) {
+  .station-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .loading .brand-plaque,
 .loading-screen .brand-plaque {

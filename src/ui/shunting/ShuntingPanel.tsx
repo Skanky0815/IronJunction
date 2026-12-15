@@ -1,5 +1,9 @@
 import { useReducer, useState } from 'react';
-import type { ShuntingOrder, ShuntingStatus } from '../../shared/types';
+import type {
+  Network,
+  ShuntingOrder,
+  ShuntingStatus,
+} from '../../shared/types';
 import { shuntingOrder } from '../../simulation/shunting-plan';
 import type { AppCtx } from '../app/derive';
 import { ShuntingEditor } from './ShuntingEditor';
@@ -13,7 +17,9 @@ const STATUS: Record<ShuntingStatus, string> = {
   cancelled: 'abgebrochen',
 };
 
-function StepState({ order }: { order: ShuntingOrder }) {
+type StepStateProps = { order: ShuntingOrder; network: Network };
+
+function StepState({ order, network }: StepStateProps) {
   return (
     <ol className="shunting-steps" aria-label="Schritte des Rangierauftrags">
       {order.steps.map((step, i) => {
@@ -29,7 +35,7 @@ function StepState({ order }: { order: ShuntingOrder }) {
             className={state}
             aria-current={state === 'current' ? 'step' : undefined}
           >
-            <span>{stepTitle(step)}</span>
+            <span>{stepTitle(step, network)}</span>
             {state === 'current' && order.reason && (
               <small>{order.reason}</small>
             )}
@@ -45,16 +51,19 @@ type Action = 'startShunting' | 'pauseShunting' | 'cancelShunting';
 function ControlButton({
   label,
   primary,
+  guide,
   onClick,
 }: {
   label: string;
   primary?: boolean;
+  guide?: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       className={`${primary ? 'primary' : 'secondary'} compact`}
+      data-guide={guide}
       onClick={onClick}
     >
       {label}
@@ -98,6 +107,7 @@ function Controls({
           key={label}
           label={label}
           primary={primary}
+          guide={action === 'startShunting' ? 'shunting-start' : undefined}
           onClick={() => run(action)}
         />
       ))}
@@ -112,7 +122,7 @@ function OrderView(props: {
 }) {
   return (
     <>
-      <StepState order={props.order} />
+      <StepState order={props.order} network={props.ctx.state.network} />
       <Controls {...props} />
     </>
   );
@@ -129,7 +139,7 @@ export function ShuntingPanel({ ctx, loco }: { ctx: AppCtx; loco: string }) {
       data-testid="shunting-panel"
       onToggle={(e) => e.currentTarget.open && !order && requestPick()}
     >
-      <summary>
+      <summary data-guide="shunting-summary">
         Rangierauftrag{order ? ` · ${STATUS[order.status]}` : ''}
       </summary>
       {order && !editing && (

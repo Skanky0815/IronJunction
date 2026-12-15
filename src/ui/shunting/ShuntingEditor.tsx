@@ -101,11 +101,12 @@ function RowButton({
 }
 
 function DraftRow({
+  state,
   draft,
   onDraft,
   i,
-}: Pick<DraftProps, 'draft' | 'onDraft'> & { i: number }) {
-  const title = stepTitle(draft[i]);
+}: Pick<DraftProps, 'state' | 'draft' | 'onDraft'> & { i: number }) {
+  const title = stepTitle(draft[i], state.network);
   const buttons: [string, string, boolean, () => ShuntStep[]][] = [
     ['↑', 'nach oben', i === 0, () => move(draft, i, -1)],
     ['↓', 'nach unten', i === draft.length - 1, () => move(draft, i, 1)],
@@ -141,13 +142,18 @@ function ShuntingHelp({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function DraftList({ draft, onDraft }: Pick<DraftProps, 'draft' | 'onDraft'>) {
+function DraftList({
+  state,
+  draft,
+  onDraft,
+}: Pick<DraftProps, 'state' | 'draft' | 'onDraft'>) {
   if (!draft.length) return <p className="subtle">Noch keine Schritte.</p>;
   return (
     <ol className="shunting-steps" aria-label="Geplante Schritte">
       {draft.map((step, i) => (
         <DraftRow
           key={`${i}-${step.label}`}
+          state={state}
           draft={draft}
           onDraft={onDraft}
           i={i}
@@ -175,7 +181,7 @@ export function ShuntingEditor(props: EditorProps) {
   return (
     <div className="shunting-editor">
       {!draft.length && <DispatchButtons {...props} />}
-      <DraftList draft={draft} onDraft={setDraft} />
+      <DraftList state={ctx.state} draft={draft} onDraft={setDraft} />
       <PickToggle
         ctx={ctx}
         loco={loco}
@@ -234,6 +240,7 @@ function EditorButtons({
       <button
         type="button"
         className="primary compact"
+        data-guide="shunting-apply"
         disabled={!ready}
         onClick={onApply}
       >

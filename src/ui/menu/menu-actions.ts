@@ -5,6 +5,7 @@ import type { CameraPose } from '../../shared/camera-pose';
 import type { GameState } from '../../shared/types';
 import { requestedTestLevel } from '../../test-levels/requested';
 import type { AppCtx } from '../app/derive';
+import type { StationChoice } from './StationPicker';
 
 export const MAP_BUILDING = 'Karte wird aufgebaut';
 export const saveMark = (s: GameState) => `${s.time}|${s.nextId}`;
@@ -50,6 +51,20 @@ export async function startNewGame(ctx: AppCtx) {
   enterGame(ctx, pose);
 }
 
+export async function startAtStation(ctx: AppCtx, station: StationChoice) {
+  if (station === 'falkenried' && !requestedTestLevel())
+    return startNewGame(ctx);
+  const url = new URL('spiel.html', location.href);
+  url.search = location.search;
+  for (const key of ['menue', 'station', 'tutorial'])
+    url.searchParams.delete(key);
+  if (__TEST_LEVELS__) url.searchParams.delete('testebene');
+  if (station === 'falkenried') url.searchParams.set('menue', 'spiel');
+  else url.searchParams.set('station', 'kleinwalde');
+  if (station === 'tutorial') url.searchParams.set('tutorial', 'albrecht');
+  location.assign(url.href);
+}
+
 export async function loadSavedGame(ctx: AppCtx) {
   const { menu } = ctx.ui;
   menu.setLoading('Spielstand wird geladen');
@@ -66,7 +81,7 @@ export async function loadSavedGame(ctx: AppCtx) {
 
 export async function saveCurrentGame(ctx: AppCtx) {
   if (requestedTestLevel())
-    throw Error('Übungs- und Testebenen werden nicht gespeichert.');
+    throw Error('Übungsstände können nicht gespeichert werden.');
   const running = ctx.ui.menu.resume.current;
   const state = running ? { ...ctx.state, paused: false } : ctx.state;
   await saveGame(state, ctx.controls.current?.pose() ?? null);

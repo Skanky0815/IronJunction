@@ -37,6 +37,7 @@ describe('Hauptmenü', () => {
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Speichern' })).toBeNull();
     click('Neues Spiel');
+    click('Falkenried starten');
     expect(screen.getByRole('status', { name: 'Ladebildschirm' })).toBeTruthy();
     act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
     expect(screen.queryByRole('status', { name: 'Ladebildschirm' })).toBeNull();
@@ -62,18 +63,19 @@ describe('Hauptmenü', () => {
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
   });
 
-  it('öffnet Kleinwalde als getrennte Übung aus der Stationsauswahl', () => {
+  it('zeigt bei einem neuen Spiel Tutorial und freie Übung auf der Kleinwalde-Karte', () => {
     coldStart();
-    fireEvent.click(screen.getByRole('button', { name: /^Stationsauswahl/ }));
-    const tutorial = screen.getByRole('link', {
-      name: /Tutorial mit Albrecht von Hagen/,
-    });
-    expect(tutorial.getAttribute('href')).toBe(
-      'spiel.html?station=kleinwalde&tutorial=albrecht',
+    click('Neues Spiel');
+    const picker = screen.getByRole('dialog', { name: 'Stationsauswahl' });
+    expect(
+      within(picker)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Kleinwalde · Endbahnhof', 'Falkenried · Rangierbahnhof']);
+    expect(document.activeElement).toBe(
+      within(picker).getByRole('button', { name: 'Tutorial starten' }),
     );
-    const link = screen.getByRole('link', { name: /Kleinwalde/ });
-    expect(link.getAttribute('href')).toBe('spiel.html?station=kleinwalde');
-    expect(link.getAttribute('target')).toBe('_blank');
+    click('Zurück');
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
   });
 
@@ -87,6 +89,7 @@ describe('Hauptmenü', () => {
     const { game, setPose } = coldStart();
     act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
     click('Neues Spiel');
+    click('Falkenried starten');
     click('Dienst antreten');
     click('Menü');
     click('Speichern');
@@ -123,6 +126,7 @@ describe('Hauptmenü', () => {
     const { game } = coldStart();
     act(() => game.latest.ctx!.ui.panels.mapLoaded(true));
     click('Neues Spiel');
+    click('Falkenried starten');
     click('Dienst antreten');
     game.run(30);
     click('Menü');

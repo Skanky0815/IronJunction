@@ -12,8 +12,13 @@ const AREAS: [TrackAreaKind, string, string][] = [
   ],
   [
     'operation',
-    'Betrieb',
-    'Ausziehgleise zwischen Rangiersignal und Rangierhalttafel. Ein Klick zieht den Verband hinter das Signal; über die Tafel nur mit Freigabe.',
+    'Ausziehgleise',
+    'Blau markiert den Bereich zum Freifahren von Weichen. Bei Ausziehgleisen mit Rangiersignal richtet ein Klick die Fahrt hinter das Signal ein. In Kleinwalde wählst du den Haltepunkt vor Ra 10 oder vor dem Prellbock selbst.',
+  ],
+  [
+    'station',
+    'Bahnhofsgleise',
+    'Das schmale hellblaue Band markiert die nutzbare Länge zwischen den Weichenbereichen. Wählst du in Kleinwalde das Bahnsteigband als Fahrziel für eine Zugfahrt, hält die Zugspitze an der H-Tafel. Beim Rangieren bestimmst du den Haltepunkt selbst.',
   ],
   [
     'service',

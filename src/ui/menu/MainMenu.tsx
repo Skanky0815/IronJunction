@@ -4,23 +4,21 @@ import type { AppCtx } from '../app/derive';
 import { currentScene } from '../app/scene';
 import { MenuButtons, type MenuChoice } from './MenuButtons';
 import { menuDialogOpen, useMenuDialog } from './useMenuDialog';
+import { StationPicker, type StationChoice } from './StationPicker';
 import {
   loadSavedGame,
   resumeGame,
   saveCurrentGame,
-  startNewGame,
+  startAtStation,
   unsaved,
 } from './menu-actions';
 
-type Pending = 'new' | 'load' | null;
+type Start = StationChoice | 'load';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-function useMenuChoice(ctx: AppCtx) {
-  const showDialog = useMenuDialog(ctx);
-  const [note, setNote] = useState<string | null>(null),
-    [confirm, setConfirm] = useState<Pending>(null),
-    [teaser, setTeaser] = useState(false);
+function useMenuTask() {
+  const [note, setNote] = useState<string | null>(null);
   const run = (task: () => Promise<void>, done?: string) => {
     setNote(null);
     task().then(
@@ -28,25 +26,50 @@ function useMenuChoice(ctx: AppCtx) {
       (e) => setNote(message(e)),
     );
   };
-  const start = (kind: 'new' | 'load') =>
-    run(() => (kind === 'new' ? startNewGame(ctx) : loadSavedGame(ctx)));
+  return { note, run };
+}
+
+function useConfirmedStart(ctx: AppCtx, start: (kind: Start) => void) {
+  const [pending, setPending] = useState<Start | null>(null);
+  const chooseStart = (kind: Start) => {
+    if (ctx.ui.menu.menu === 'pause' && unsaved(ctx)) return setPending(kind);
+    start(kind);
+  };
+  const confirm = pending && {
+    onCancel: () => setPending(null),
+    onConfirm: () => {
+      setPending(null);
+      start(pending);
+    },
+  };
+  return { confirm, chooseStart };
+}
+
+function useMenuChoice(ctx: AppCtx) {
+  const showDialog = useMenuDialog(ctx);
+  const { note, run } = useMenuTask();
+  const [picking, setPicking] = useState(false);
+  const start = useConfirmedStart(ctx, (kind) =>
+    run(() =>
+      kind === 'load' ? loadSavedGame(ctx) : startAtStation(ctx, kind),
+    ),
+  );
   const choose = (choice: MenuChoice) => {
     if (choice === 'resume') return resumeGame(ctx);
     if (showDialog(choice)) return;
-    if (choice === 'stations') return setTeaser((t) => !t);
+    if (choice === 'new') return setPicking(true);
     if (choice === 'save')
       return run(() => saveCurrentGame(ctx), 'Spielstand gespeichert.');
-    if (choice !== 'new' && choice !== 'load') return;
-    if (ctx.ui.menu.menu === 'pause' && unsaved(ctx)) return setConfirm(choice);
-    start(choice);
+    if (choice === 'load') start.chooseStart(choice);
   };
-  return { note, confirm, setConfirm, teaser, choose, start };
+  return { note, picking, setPicking, choose, ...start };
 }
 
 export function MainMenu({ ctx }: { ctx: AppCtx }) {
   const choice = useMenuChoice(ctx);
   const pause = ctx.ui.menu.menu === 'pause';
   const covered = menuDialogOpen(ctx);
+  const stationPicker = choice.picking && !choice.confirm;
   return (
     <div
       className={`game-menu ${pause ? 'pause' : 'start'} ${covered ? 'is-covered' : ''}`}
@@ -54,12 +77,14 @@ export function MainMenu({ ctx }: { ctx: AppCtx }) {
       aria-hidden={covered || undefined}
     >
       <section
-        className="game-menu-panel"
+        className={`game-menu-panel${stationPicker ? ' station-picker' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={pause ? 'Pausenmenü' : 'Hauptmenü'}
+        aria-label={
+          stationPicker ? 'Stationsauswahl' : pause ? 'Pausenmenü' : 'Hauptmenü'
+        }
       >
-        <MenuHeader pause={pause} />
+        {!stationPicker && <MenuHeader pause={pause} />}
         <MenuBody ctx={ctx} choice={choice} />
       </section>
     </div>
@@ -88,21 +113,17 @@ function MenuBody({
   ctx: AppCtx;
   choice: ReturnType<typeof useMenuChoice>;
 }) {
-  if (choice.confirm)
-    return (
-      <DiscardWarning
-        onCancel={() => choice.setConfirm(null)}
-        onConfirm={() => {
-          const kind = choice.confirm!;
-          choice.setConfirm(null);
-          choice.start(kind);
-        }}
-      />
-    );
+  if (choice.confirm) return <DiscardWarning {...choice.confirm} />;
   return (
     <>
-      <MenuButtons ctx={ctx} onChoose={choice.choose} />
-      {choice.teaser && <StationTeaser />}
+      {choice.picking ? (
+        <StationPicker
+          onChoose={choice.chooseStart}
+          onBack={() => choice.setPicking(false)}
+        />
+      ) : (
+        <MenuButtons ctx={ctx} onChoose={choice.choose} />
+      )}
       {choice.note && (
         <p className="menu-note" role="status">
           {choice.note}
@@ -139,27 +160,5 @@ function DiscardWarning(props: {
         </button>
       </div>
     </div>
-  );
-}
-
-function StationTeaser() {
-  return (
-    <p className="menu-teaser">
-      <a
-        href="spiel.html?station=kleinwalde&amp;tutorial=albrecht"
-        target="_blank"
-        rel="noopener"
-      >
-        Tutorial mit Albrecht von Hagen
-      </a>
-      <br />
-      <a href="spiel.html?station=kleinwalde" target="_blank" rel="noopener">
-        Kleinwalde · Freie Übung
-      </a>
-      {' · '}
-      <a href="spiel.html" target="_blank" rel="noopener">
-        Falkenried
-      </a>
-    </p>
   );
 }

@@ -1,6 +1,12 @@
 :root {
   --site-iron: #191815;
   --site-brass: #b89553;
+  --tutorial-marker: #ffcc50;
+  --tutorial-marker-outline: #503306;
+  --tutorial-marker-inset: #ffc63d;
+  --tutorial-marker-ink: #37260a;
+  --tutorial-marker-background: #ffda7c;
+  --tutorial-guide-outline: #d5a237;
   --site-ivory: #e8dfc8;
   --site-signal: #782e26;
   --site-green: #354438;

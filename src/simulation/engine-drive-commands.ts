@@ -18,9 +18,8 @@ import {
   reservationConflict,
 } from './signalling';
 import { emit } from './engine-events';
-import { needsReversal, reachable, reversedCopy } from './journey-reversal';
-import { directDirection, planTurn } from './journey-turns';
-import type { Arrival } from '../shared/types';
+import { needsReversal, reversedCopy } from './journey-reversal';
+import { journeyPlan, type JourneyTarget } from './journey-plan';
 import { reverseConsist } from './engine-coupling';
 import { stopConsist } from './engine-consist-commands';
 import { restorePoints } from './engine-rollback';
@@ -88,45 +87,25 @@ function turnAround(s: GameState, c: Consist) {
   reverseConsist(s, c);
   emit(s, 'Ziel liegt hinter der Lok: Fahrtrichtung gewechselt.');
 }
-type Target = Goal & { arrival?: Arrival };
-function arrivalAccept(s: GameState, c: Consist, arrival?: Arrival) {
-  const facing = s.vehicles[c.vehicleIds[0]].facing;
-  return (offset: number) => (direction: 1 | -1, turns: number) =>
-    !arrival ||
-    (direction === arrival.direction &&
-      (turns + offset) % 2 === (facing === arrival.facing ? 0 : 1));
-}
-function fits(s: GameState, c: Consist, goal: Target, flipped: number) {
-  if (!goal.arrival) return true;
-  const direction = directDirection(s, c, goal);
-  return (
-    !!direction && arrivalAccept(s, c, goal.arrival)(flipped)(direction, 0)
-  );
-}
-function journeyGoal(s: GameState, c: Consist, goal: Target): Journey {
+function journeyGoal(s: GameState, c: Consist, goal: JourneyTarget): Journey {
   if (c.movementMode === 'train' && s.network.edges[goal.edgeId]?.shuntOnly)
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
-  if (needsReversal(s, c, goal) && fits(s, reversedCopy(s, c), goal, 1)) {
-    const checked = checkJourneyPath(s, reversedCopy(s, c), goal);
-    turnAround(s, c);
-    return checked;
-  }
-  if (reachable(s, c, goal) && fits(s, c, goal, 0))
-    return checkJourneyPath(s, c, goal);
-  return turnJourney(s, c, goal);
-}
-function turnJourney(s: GameState, c: Consist, goal: Target): Journey {
-  const final = { edgeId: goal.edgeId, distance: goal.distance },
-    accept = arrivalAccept(s, c, goal.arrival),
-    extra = goal.arrival ? { arrival: goal.arrival } : {};
-  const ahead = planTurn(s, c, goal, accept(0));
-  if (ahead) return { ...checkJourneyPath(s, c, ahead), final, ...extra };
-  const back = planTurn(s, reversedCopy(s, c), goal, accept(1));
-  if (!back) throw Error(UNREACHABLE);
-  const checked = checkJourneyPath(s, reversedCopy(s, c), back);
-  turnAround(s, c);
-  emit(s, 'Fahrauftrag mit Richtungswechseln über Wendepunkte geplant.');
-  return { ...checked, final, ...extra };
+  const plan = journeyPlan(s, c, goal);
+  if (!plan) throw Error(UNREACHABLE);
+  const waypoint = plan.turns[0];
+  const checked = checkJourneyPath(
+    s,
+    plan.reverse ? reversedCopy(s, c) : c,
+    waypoint ?? goal,
+  );
+  if (plan.reverse) turnAround(s, c);
+  if (!waypoint) return checked;
+  if (plan.reverse)
+    emit(s, 'Fahrauftrag mit Richtungswechseln über Wendepunkte geplant.');
+  const final = { edgeId: goal.edgeId, distance: goal.distance };
+  return goal.arrival
+    ? { ...checked, final, arrival: goal.arrival }
+    : { ...checked, final };
 }
 export function driveTo(
   s: GameState,

@@ -16,17 +16,25 @@ function Portraits({ state, ids }: { state: GameState; ids: string[] }) {
   );
 }
 
+function ChooseDestination() {
+  return (
+    <li>
+      Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und das
+      Ziel anklicken; der Hinweis am Zeiger nennt die Aktion: fahren, ankuppeln,
+      ausziehen, versorgen, entschlacken oder reparieren. Ein Paket mit Plus
+      oder Minus zeigt an, dass ein Wagen mit offenem Auftrag am Fahrziel
+      vollständig in seiner Ladezone stehen würde.
+    </li>
+  );
+}
+
 export function SelectSection({ state }: { state: GameState }) {
   return (
     <Section title="Lok auswählen und fahren" open>
       <Portraits state={state} ids={['lok-01']} />
       <ol>
         <li>Lok auf der Karte anklicken oder mit der Taste N wählen.</li>
-        <li>
-          Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und
-          das Ziel anklicken; der Hinweis am Zeiger nennt die Aktion: fahren,
-          ankuppeln, ausziehen, versorgen, entschlacken oder reparieren.
-        </li>
+        <ChooseDestination />
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt
           zeigenden Signalen wartet sie mit vorgemerktem Ziel.

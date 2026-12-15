@@ -23,6 +23,7 @@ test('cold start, new game, save and reload keep the camera without a second wel
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
   await menu.getByRole('button', { name: 'Neues Spiel' }).click();
+  await page.getByRole('button', { name: 'Falkenried starten' }).click();
   await ready(page);
   const welcome = page.getByRole('dialog', { name: 'Begrüßung' });
   await expect(welcome).toContainText('Albrecht von Hagen');

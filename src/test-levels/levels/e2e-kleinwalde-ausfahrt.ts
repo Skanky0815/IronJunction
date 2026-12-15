@@ -26,7 +26,7 @@ export function departureState() {
 }
 
 export const level: TestLevel = {
-  id: 'e2e-kleinwalde-ausfahrt',
+  id: 'kleinwalde-ausfahrt',
   title: { name: 'Kleinwalde', kind: 'Ausfahrt nach Lindenau' },
   build: departureState,
 };

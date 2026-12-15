@@ -20,7 +20,7 @@ export function frameLandingScene(
 ) {
   const { center, scale } = capturePosition(ctx, scene);
   const rotation = scene === 'signale' ? -Math.PI / 3 : -Math.PI / 10;
-  const elevation = ['titel', 'bahnhof'].includes(scene)
+  const elevation = ['titel', 'bahnhof', 'kleinwalde'].includes(scene)
     ? Math.PI / 8
     : scene === 'signale'
       ? Math.PI / 6
@@ -38,6 +38,7 @@ function capturePosition(ctx: WorldContext, scene: LandingCaptureScene) {
   }
   if (scene === 'titel') return { center: { x: 604, y: 347 }, scale: 10.5 };
   if (scene === 'bahnhof') return { center: { x: 615, y: 335 }, scale: 14 };
+  if (scene === 'kleinwalde') return { center: { x: 287, y: -7 }, scale: 9 };
   if (scene === 'weichenstrasse')
     return { center: { x: 411, y: 338 }, scale: 12 };
   const site =

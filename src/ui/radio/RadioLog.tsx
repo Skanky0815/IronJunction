@@ -1,28 +1,36 @@
+import { UiGuide } from '../tutorial/UiGuide';
+import { radioGuide } from '../tutorial/interface-guides';
+import { tutorialActive } from '../../test-levels/requested';
 import { useEffect, useState } from 'react';
 import { Eraser, X } from 'lucide-react';
 import type { DomainEvent } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import { RadioMessage } from './RadioMessage';
 import type { RadioCategory } from './radio-view';
-import { categoryOf, loggedEvents, RADIO_CATEGORIES } from './radio-view';
+import { loggedEvents, RADIO_CATEGORIES } from './radio-view';
 import {
   storedRadioCategories,
+  visibleRadioEvents,
   storeRadioCategories,
 } from './radio-filter-store';
 
-function CategoryToggles({
-  shown,
-  onChange,
-}: {
+type CategoryTogglesProps = {
   shown: RadioCategory[];
   onChange: (categories: RadioCategory[]) => void;
-}) {
+};
+
+function CategoryToggles({ shown, onChange }: CategoryTogglesProps) {
   const toggle = (id: RadioCategory) =>
     onChange(
       shown.includes(id) ? shown.filter((c) => c !== id) : [...shown, id],
     );
   return (
-    <div className="radio-filters" role="group" aria-label="Kategorien">
+    <div
+      className="radio-filters"
+      data-guide-area="radio-messages"
+      role="group"
+      aria-label="Kategorien"
+    >
       {RADIO_CATEGORIES.map(([id, label]) => (
         <button
           key={id}
@@ -139,9 +147,7 @@ export function RadioLog({ ctx }: { ctx: AppCtx }) {
   const { setRadioRead } = panels;
   useEffect(() => setRadioRead(lastId), [lastId, setRadioRead]);
   const kept = loggedEvents(ctx.state);
-  const shown = kept
-    .filter((e) => categories.includes(categoryOf(e)))
-    .toReversed();
+  const shown = visibleRadioEvents(ctx.state, categories).toReversed();
   return (
     <aside className="radio-log" aria-label="Funkprotokoll">
       <LogHead
@@ -155,6 +161,7 @@ export function RadioLog({ ctx }: { ctx: AppCtx }) {
         onChange={(next) => (setCategories(next), storeRadioCategories(next))}
       />
       <LogList ctx={ctx} shown={shown} readAt={readAt} empty={!kept.length} />
+      {shown.length > 0 && tutorialActive() && <UiGuide pages={radioGuide} />}
     </aside>
   );
 }

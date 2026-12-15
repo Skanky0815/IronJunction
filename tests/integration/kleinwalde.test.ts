@@ -19,8 +19,9 @@ import { advanceTo } from '../helpers/signal-network';
 it('erreicht Umfahrt und Rampe über die vorgesehenen Weichen', () => {
   const s = kleinwalde();
   const { network } = s;
-  expect(network.interlockings[0].switchIds).toEqual(['W1', 'W3']);
-  expect(switchLabel(network, 'W3')).toBe('Kwf · 3');
+  expect(network.interlockings[0].switchIds).toEqual(['W1']);
+  expect(switchLabel(network, 'W3')).toBe('W3');
+  expect(network.switches[2]).toMatchObject({ id: 'W3', hand: true });
   expect(network.switches[1]).toMatchObject({
     id: 'W2',
     hand: true,

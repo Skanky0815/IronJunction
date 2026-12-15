@@ -1,3 +1,6 @@
+import { UiGuide } from '../tutorial/UiGuide';
+import { industryGuide } from '../tutorial/interface-guides';
+import { tutorialActive } from '../../test-levels/requested';
 import type { ReactNode } from 'react';
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
@@ -27,13 +30,15 @@ function Tile({
   label,
   value,
   note,
+  guideArea,
 }: {
   label: string;
   value: string;
   note?: string;
+  guideArea?: string;
 }) {
   return (
-    <div className="kpi-tile">
+    <div className="kpi-tile" data-guide-area={guideArea}>
       <span>{label}</span>
       <b>{value}</b>
       {note && <small>{note}</small>}
@@ -93,13 +98,19 @@ function GangTile({ state, id }: Props) {
     total = `${count} ${count === 1 ? 'Kolonne' : 'Kolonnen'}`;
   if (gangs.closed)
     return (
-      <Tile label={label} value={closedLabel({ state, id })} note={total} />
+      <Tile
+        label={label}
+        value={closedLabel({ state, id })}
+        note={total}
+        guideArea="industry-gangs"
+      />
     );
   const waiting = gangs.waiting
     ? ` · ${gangs.waiting} Wagen ${gangs.waiting === 1 ? 'wartet' : 'warten'}`
     : '';
   return (
     <Tile
+      guideArea="industry-gangs"
       label={label}
       value={`${gangs.busy} im Einsatz · ${gangs.free} frei`}
       note={`${total}${waiting}`}
@@ -127,7 +138,7 @@ function FlowColumn({ state, id, role }: Props & { role: 'input' | 'output' }) {
 
 function MaterialFlow({ state, id }: Props) {
   return (
-    <div className="material-flow">
+    <div className="material-flow" data-guide-area="industry-flow">
       <FlowColumn state={state} id={id} role="input" />
       <div className="flow-column">
         <FlowTitle part="process" />
@@ -173,7 +184,7 @@ function TransportTable({ state, id }: Props) {
     .sort((a, b) => Number(finished(a)) - Number(finished(b)));
   if (!list.length) return <p className="subtle">Keine Transporte.</p>;
   return (
-    <table className="transport-table">
+    <table className="transport-table" data-guide-area="industry-transports">
       <thead>
         <tr>
           <th>Nr.</th>
@@ -236,6 +247,7 @@ export function IndustryBody(
 
 export function IndustryDialog(props: DialogProps) {
   const { state, id, onClose, onChange } = props;
+  const pages = tutorialActive() ? industryGuide(id) : [];
   return (
     <Dialog
       label="Betriebsübersicht"
@@ -244,6 +256,7 @@ export function IndustryDialog(props: DialogProps) {
       className="industry-dialog"
       belowHeader
       onClose={onClose}
+      overlay={pages.length > 0 && <UiGuide key={id} pages={pages} />}
       toolbar={<IndustryTabs state={state} id={id} onChange={onChange} />}
     >
       <IndustryBody

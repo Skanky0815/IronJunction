@@ -21,6 +21,8 @@ import { availablePlatform } from '../../src/simulation/train-goals';
 import { testLevels } from '../../src/test-levels/levels';
 import { parked } from '../../src/test-levels/kit';
 import { expressGoodsWagon } from '../../src/simulation/express-goods';
+import { kleinwalde } from '../../src/simulation/kleinwalde';
+import { KW_LINE } from '../../src/simulation/kleinwalde-line';
 
 const scenes = [{ id: 'Falkenried', build: createWorld }, ...testLevels()];
 
@@ -129,8 +131,34 @@ function lock(s: GameState, route: RouteOption) {
   return p;
 }
 
+function admitKleinwaldeDeparture(s: GameState) {
+  const loco = kleinwalde().vehicles['t11-01'];
+  const head = s.network.edges.platform.geometry.length - 90;
+  const train = parked('departure', [loco.id], 'platform', head, 'Bereit');
+  train.path[0].direction = -1;
+  train.movementMode = 'train';
+  s.vehicles[loco.id] = loco;
+  s.consists.push(train);
+  applyCommand(s, {
+    type: 'offerService',
+    lineId: KW_LINE,
+    consistId: train.id,
+    visit: 1,
+  });
+  applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: KW_LINE,
+    direction: 'outbound',
+  });
+}
+
 function checkRoute(network: Network, route: RouteOption) {
   const s = emptyScene(network);
+  if (
+    route.signalId === 'P' &&
+    network.lines.some((line) => line.id === KW_LINE)
+  )
+    admitKleinwaldeDeparture(s);
   const p = lock(s, route);
   const source = network.signals.find((x) => x.id === route.signalId)!;
   const main = source.kind === 'semaphore' ? source.id : route.partnerSignalId;
@@ -268,7 +296,10 @@ function automaticRoute(
 
 for (const scene of scenes) {
   const { network } = scene.build();
-  if (!network.signals.length) continue;
+  if (!network.signals.length) {
+    it.skip(scene.id + ' · keine Signale', () => {});
+    continue;
+  }
   describe(scene.id, () => {
     const routes = network.interlockings.flatMap((box) =>
       routeCatalog(network, box.id),

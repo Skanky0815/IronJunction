@@ -4,6 +4,7 @@ const SCENES = [
   'schotter',
   'weichenstrasse',
   'bahnhof',
+  'kleinwalde',
   'signale',
 ] as const;
 export type LandingCaptureScene = (typeof SCENES)[number];

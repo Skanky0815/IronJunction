@@ -16,7 +16,9 @@ function ShuntingIntro() {
       wenn Anlage und Aufträge der vorgesehenen Wagen dazu passen. Ein Hinweis
       am Mauszeiger zeigt vorher den Schritt; ohne Hinweis passiert nichts.
       Abzustellende Wagengruppen, auch erst geplante, wählst du zusätzlich unter
-      „Wagen abstellen“.
+      „Wagen abstellen“. Bei der Umfahrt in Kleinwalde wählst du zuerst Gleis 2
+      und dann das Ausziehgleis vor Ra 10. Der zweite Schritt heißt „Fahren bis
+      vor Ra 10“. Übernimm den Auftrag und starte ihn im Lokinspektor.
     </p>
   );
 }

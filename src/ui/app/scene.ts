@@ -1,7 +1,10 @@
 import type { Region } from './regions';
 import { testLevelTitle } from '../../test-levels/catalog';
 import type { SceneTitle } from '../../test-levels/catalog';
-import { requestedTestLevel } from '../../test-levels/requested';
+import {
+  requestedTestLevel,
+  tutorialActive,
+} from '../../test-levels/requested';
 
 type RegionalScene = SceneTitle & { region: Region };
 
@@ -11,12 +14,7 @@ const FALKENRIED: RegionalScene = {
   region: 'preussen',
 };
 
-export function tutorialActive() {
-  return (
-    requestedTestLevel() === 'kleinwalde' &&
-    new URLSearchParams(window.location.search).get('tutorial') === 'albrecht'
-  );
-}
+export { tutorialActive };
 
 export function currentScene(): RegionalScene {
   if (requestedTestLevel() === 'kleinwalde')

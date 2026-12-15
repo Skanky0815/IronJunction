@@ -1,3 +1,6 @@
+import { level as coalLevel } from '../../src/test-levels/levels/e2e-kleinwalde-entladeziel';
+import { coalTarget } from '../../src/ui/tutorial/loading-targets';
+import { loadingZone } from '../../src/simulation/loading-zones';
 import { describe, expect, it } from 'vitest';
 import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { createWorld } from '../../src/simulation/world';
@@ -143,4 +146,43 @@ it('offers a separate deslagging step inside the pit', () => {
   expect(routeCommands(s, 'c1', pick)).toEqual([
     { type: 'driveToSlagPit', vehicleId: 'lok-01' },
   ]);
+});
+
+it('zeigt Entladen, wenn der Kohlewagen nach dem Richtungswechsel in der Zone steht', () => {
+  const state = coalLevel.build();
+  const train = state.consists[0];
+  const goal = coalTarget(state);
+  const pick = { kind: 'track', ...goal } as const;
+
+  expect(routeAction(state, train.id, pick)?.kind).toBe('unload');
+  expect(routeCommands(state, train.id, pick)).toEqual([
+    { type: 'driveTo', consistId: train.id, ...goal },
+  ]);
+  expect(
+    routeAction(state, train.id, { ...pick, distance: pick.distance + 7 })
+      ?.kind,
+  ).toBe('drive');
+  const coal = state.orders.find((order) => order.site === 'kwCoal')!;
+  coal.phase = 'ready';
+  expect(routeAction(state, train.id, pick)?.kind).toBe('drive');
+});
+
+it('zeigt auch im Falkenrieder Sägewerk die Zustellung zum Entladen an', () => {
+  const state = createWorld();
+  const train = state.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+  const wagons = state.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
+  wagons.vehicleIds = wagons.vehicleIds.filter((id) => id !== 'wagen-04');
+  state.consists = state.consists.filter((c) => c.vehicleIds.length > 0);
+  train.movementMode = 'shunt';
+  train.vehicleIds = ['wagen-04', 'lok-01'];
+  train.path = [{ edgeId: 'saw', direction: 1 }];
+  const zone = loadingZone(state.network, 'saw');
+  const goal = zone.low + state.vehicles['wagen-04'].length + 0.1;
+  train.head = goal - 2;
+  const pick = { kind: 'track', edgeId: 'saw', distance: goal } as const;
+
+  expect(routeAction(state, train.id, pick)?.kind).toBe('unload');
+  expect(
+    routeAction(state, train.id, { ...pick, distance: goal - 1 })?.kind,
+  ).toBe('drive');
 });

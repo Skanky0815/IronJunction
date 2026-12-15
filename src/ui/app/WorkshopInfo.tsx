@@ -30,7 +30,7 @@ export function WorkshopInfo({ ctx, vehicle, consist }: VehicleProps) {
   const available =
     !ctx.sel.automatic && !canService(ctx.state, consist, 'repair');
   return (
-    <div className="maintenance-spec">
+    <div data-guide-area="locomotive-maintenance" className="maintenance-spec">
       <dt>Nächste Wartung</dt>
       <dd>
         <span

@@ -7,12 +7,22 @@ import { craneHit } from './world-view-crane-pointer';
 import { coalingHit } from './world-view-coal-pointer';
 import { hasCoaling, hasWaterCrane } from './world-view-facilities';
 import { pickVehicle, trackHit } from './world-view-pick';
+import { stopMarkerPlacement } from './stop-markers';
 
 export const TRACK_PICK_PIXELS = 18;
 
 export function trackPickAt(state: GameState, p: Point, scale: number) {
   const hit = trackHit(state, p);
   return hit && hit.separation < TRACK_PICK_PIXELS / scale ? hit : null;
+}
+
+function platformBoardAt(state: GameState, p: Point, scale: number) {
+  const radius = Math.min(4, Math.max(0.6, 10 / scale));
+  return state.network.stopMarkers.find((marker) => {
+    if (!marker.board || !marker.platform) return false;
+    const { ground } = stopMarkerPlacement(state.network, marker);
+    return Math.hypot(p.x - ground.x, p.y - ground.y) <= radius;
+  })?.position;
 }
 
 export function mapPickAt(
@@ -32,6 +42,8 @@ export function mapPickAt(
   if (pit) return { kind: 'slagPit', edgeId: pit.edgeId };
   const stage = stageHit(state, p, scale);
   if (stage) return { kind: 'track', ...stage };
+  const platform = platformBoardAt(state, p, scale);
+  if (platform) return { kind: 'track', ...platform };
   const track = trackPickAt(state, p, scale);
   return track
     ? { kind: 'track', edgeId: track.edge.id, distance: track.distance }

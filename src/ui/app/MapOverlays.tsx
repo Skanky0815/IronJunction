@@ -47,13 +47,18 @@ function MapButton({
   run: () => void;
 }) {
   return (
-    <button className="icon-button" aria-label={label} onClick={run}>
+    <button
+      data-guide={Icon === Plus ? 'zoom' : undefined}
+      className="icon-button"
+      aria-label={label}
+      onClick={run}
+    >
       <Icon size={17} />
     </button>
   );
 }
 
-function ZoomControls({ ctx }: { ctx: AppCtx }) {
+export function ZoomControls({ ctx }: { ctx: AppCtx }) {
   const { controls } = ctx;
   return (
     <div className="zoom-controls">

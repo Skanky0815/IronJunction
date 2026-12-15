@@ -3,8 +3,15 @@ import { requestedTestLevel } from '../../test-levels/requested';
 
 const KEY = 'ironjunction.startMenu';
 
+export function startWithWelcome() {
+  return new URLSearchParams(location.search).get('menue') === 'spiel';
+}
+
 export function startMenuOnLoad() {
-  if (landingCaptureScene() || requestedTestLevel()) return false;
+  if (landingCaptureScene() || requestedTestLevel() || startWithWelcome())
+    return false;
+  if (new URLSearchParams(location.search).get('menue') === 'haupt')
+    return true;
   if (
     import.meta.env.DEV &&
     new URLSearchParams(location.search).get('banner') === '1'

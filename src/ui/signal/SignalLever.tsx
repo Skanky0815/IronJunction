@@ -70,6 +70,7 @@ function SignalLeverButton({ state, signal, command }: ButtonProps) {
     <button
       className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
       disabled={leverDisabled(signal, s)}
+      data-guide={`signal-${signal.id}`}
       aria-label={`Signalhebel ${signalName(state.network, signal.id)} umlegen`}
       aria-pressed={s.pulled}
       title={leverTitle(signal, s)}

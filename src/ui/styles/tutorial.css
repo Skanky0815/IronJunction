@@ -1,16 +1,20 @@
 .kw-lesson,
 .kw-lesson-small {
   position: absolute;
-  left: 16px;
-  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: clamp(18px, 5%, 44px);
 }
 .kw-lesson {
+  top: 46%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
   box-sizing: border-box;
-  width: min(386px, calc(100% - 88px));
+  width: min(520px, calc(100% - 140px));
   max-height: calc(100% - 76px);
   overflow: auto;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
   gap: 12px;
   background: var(--site-card);
   color: var(--site-iron);
@@ -20,6 +24,18 @@
   box-shadow: 0 4px 14px var(--site-shadow);
   font-size: var(--fs-md);
   line-height: 1.4;
+}
+.map-area:has(.lesson-marker) .kw-lesson:not([data-following='true']) {
+  top: auto;
+  bottom: clamp(18px, 5%, 44px);
+  transform: translateX(-50%);
+  max-height: 34%;
+}
+.kw-lesson[data-following='true'] {
+  top: 52px;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-height: calc(66% - 86px);
 }
 .kw-lesson img {
   width: 100%;
@@ -70,11 +86,161 @@
 @container (width < 470px) {
   .kw-lesson {
     grid-template-columns: 1fr;
-    left: 8px;
-    width: calc(100% - 71px);
+    width: calc(100% - 104px);
     font-size: var(--fs-sm);
   }
   .kw-lesson img {
     display: none;
   }
+}
+
+.lesson-highlight:not(:disabled):not(
+    .map-area:has(.lesson-marker[data-visible='true']) [data-guide='locate']
+  ) {
+  outline: 3px solid var(--tutorial-marker);
+  outline-offset: 1px;
+  box-shadow:
+    0 0 0 5px var(--tutorial-marker-outline),
+    inset 0 0 0 2px var(--tutorial-marker-inset);
+}
+.lesson-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.kw-lesson,
+.kw-lesson-small {
+  z-index: 2;
+}
+.lesson-marker::before {
+  content: '';
+  position: absolute;
+  inset: -17px;
+  border-radius: 50%;
+  border: 3px solid var(--tutorial-marker);
+  box-shadow:
+    0 0 0 2px var(--tutorial-marker-outline),
+    inset 0 0 0 1px var(--tutorial-marker-outline);
+}
+.lesson-marker span {
+  position: absolute;
+  bottom: 19px;
+  left: 19px;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--tutorial-marker-ink);
+  background: var(--tutorial-marker-background);
+  border: 1px solid var(--tutorial-marker-outline);
+  border-radius: 4px;
+  padding: 3px 7px;
+}
+.lesson-step {
+  font-weight: 600;
+  margin-top: 3px;
+}
+.kw-lesson .interlocking-mode {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: inherit;
+  padding: 5px;
+}
+
+.kw-lesson .lesson-control {
+  border-top: 1px solid var(--site-rule);
+  padding-top: 5px;
+}
+
+.lesson-loco-guide {
+  margin-top: 6px;
+}
+.lesson-area {
+  outline: 2px solid var(--tutorial-guide-outline);
+  outline-offset: 3px;
+}
+.ui-guide,
+.ui-guide-reopen {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.ui-guide {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px));
+  max-height: 55%;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px 12px;
+  background: var(--site-card);
+  color: var(--site-iron);
+  border: 1px solid var(--site-brass);
+  border-radius: var(--radius-md);
+  box-shadow: 0 5px 20px var(--site-shadow);
+}
+.ui-guide[data-anchored='true'] {
+  bottom: auto;
+  transform: none;
+}
+.ui-guide img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.ui-guide-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+.ui-guide strong {
+  color: var(--site-green);
+}
+.ui-guide p {
+  margin: 4px 0 8px;
+  line-height: 1.4;
+}
+.modal-backdrop.below-header:has(.ui-guide, .ui-guide-reopen) .app-dialog {
+  max-height: calc(100dvh - var(--topbar-height) - 50px);
+}
+
+.map-area:has(.lesson-marker[data-move-lesson='true'])
+  .kw-lesson:not([data-following='true']) {
+  top: 52px;
+  bottom: auto;
+  transform: translateX(-50%);
+}
+
+.radio-log > .ui-guide[data-outside='true'] {
+  position: fixed;
+  width: 380px;
+}
+
+.map-area:has(:is(.kw-lesson, .ui-guide)) .radio-toasts {
+  left: 12px;
+  top: 50px;
+  transform: none;
+  width: min(320px, calc((100% - 560px) / 2 - 20px));
+}
+.map-area:has(:is(.kw-lesson, .ui-guide)) .radio-toast:not(:first-child) {
+  display: none;
+}
+@container (width < 1080px) {
+  .map-area:has(:is(.kw-lesson, .ui-guide)) .radio-toasts {
+    display: none;
+  }
+}
+
+:root:has(.tutorial-shunting)
+  details:not([open])
+  > [data-guide='shunting-summary'],
+:root:has(.tutorial-shunting) [data-guide='shunting-apply']:enabled,
+:root:has(.tutorial-shunting) [data-guide='shunting-start'] {
+  outline: 3px solid var(--tutorial-marker);
+  outline-offset: 1px;
 }

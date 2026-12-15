@@ -49,19 +49,20 @@ function station(n: Network) {
   n.switches = [
     { id: 'W1', nodeId: 'west', stem: 'line', branches: ['platform','lead'], active: 'platform' },
     { id: 'W2', hand: true, nodeId: 'junction', stem: 'lead', branches: ['loading','loop'], active: 'loop' },
-    { id: 'W3', nodeId: 'east', stem: 'head', branches: ['platform','loop'], active: 'platform' },
+    { id: 'W3', hand: true, nodeId: 'east', stem: 'head', branches: ['platform','loop'], active: 'platform' },
   ];
-  n.interlockings = [{ id: 'Kwf', name: 'Kleinwalde', point: { x: 180, y: -9 }, switchIds: ['W1', 'W3'] }];
+  n.interlockings = [{ id: 'Kwf', name: 'Kleinwalde', point: { x: 180, y: -9 }, switchIds: ['W1'] }];
   n.stations = [{ id: 'kw', name: 'Kleinwalde', trackIds: ['platform','line'], freightTrackIds: [] }];
   const length = n.edges.line.geometry.length;
   n.signals = [
-    signal('A','line',length-95,1),
+    { ...signal('A','line',length-95,1), enabled:true },
     { ...signal('Va','line',length-795,1), name:'Vorsignal der Einfahrt A', kind:'distant', distantFor:'A' },
     { ...signal('P','platform',48,-1), arms:1 },
   ];
   n.stopMarkers = [
     { id: 'Ra-Kw', name: 'Ra 10 · Rangierhalttafel', kind: 'shuntLimit', board: true, platform: false, interlockingId: 'Kwf', position: { edgeId: 'line', direction: -1, distance: length-85 } },
     { id: 'H1', name: 'Halt am Bahnsteig', kind: 'stop', board: true, platform: true, position: { edgeId:'platform', direction:1, distance:136 } },
+    { id: 'Kw-Ausfahrt', name: 'Streckengrenze Lindenau', kind: 'stop', board: false, platform: false, position: { edgeId:'line', direction:-1, distance:10 } },
     bufferStop(n,'head','Gleisende'),
     bufferStop(n,'kwRamp','Laderampe'),
   ];

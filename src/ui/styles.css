@@ -49,6 +49,8 @@
 .promotion .follow-control,
 .promotion .map-legend,
 .promotion .map-help,
+.promotion .jump-bar,
+.promotion .scale,
 .promotion .building-nameplates,
 .promotion .track-nameplates {
   display: none;

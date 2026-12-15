@@ -16,7 +16,7 @@ function VmaxSpec({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
     return null;
   const vmax = currentVmax(s, consist);
   return (
-    <Spec label="Zulässig" testId="vmax">
+    <Spec label="Zulässig" testId="vmax" guideArea="locomotive-motion">
       {Math.round(vmax.limit * 3.6)} <small>km/h · {vmax.reason}</small>
     </Spec>
   );
@@ -25,11 +25,15 @@ function VmaxSpec({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
 function MotionSpecs({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <>
-      <Spec label="Geschwindigkeit" testId="speed">
+      <Spec
+        label="Geschwindigkeit"
+        testId="speed"
+        guideArea="locomotive-motion"
+      >
         {(consist.speed * 3.6).toFixed(0)} <small>km/h</small>
       </Spec>
       <VmaxSpec ctx={ctx} consist={consist} />
-      <Spec label="Technischer Zustand">
+      <Spec label="Technischer Zustand" guideArea="locomotive-motion">
         <span className="condition-dot" />
         {vehicle.condition.toFixed(1)} <small>%</small>
       </Spec>

@@ -6,11 +6,18 @@ type SupplyGaugeProps = {
   value: number;
   capacity?: number;
   unit: string;
+  guideArea?: string;
 };
-function SupplyGauge({ label, value, capacity, unit }: SupplyGaugeProps) {
+function SupplyGauge({
+  label,
+  value,
+  capacity,
+  unit,
+  guideArea,
+}: SupplyGaugeProps) {
   const percent = capacity ? Math.round((100 * value) / capacity) : null;
   return (
-    <div className="supply-spec">
+    <div className="supply-spec" data-guide-area={guideArea}>
       <dt>{label}</dt>
       <dd>
         {Math.round(value)} {unit}
@@ -35,18 +42,21 @@ export function LocomotiveSupplies({ vehicle }: { vehicle: Vehicle }) {
     <>
       <SupplyGauge
         label="Kohlevorrat"
+        guideArea="locomotive-supplies"
         value={vehicle.fuel}
         capacity={capacity?.fuel}
         unit="kg"
       />
       <SupplyGauge
         label="Wasservorrat"
+        guideArea="locomotive-supplies"
         value={vehicle.water}
         capacity={capacity?.water}
         unit="l"
       />
       <SupplyGauge
         label="Sandvorrat"
+        guideArea="locomotive-supplies"
         value={vehicle.sand}
         capacity={capacity?.sand}
         unit="kg"

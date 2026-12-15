@@ -15,6 +15,7 @@ import type {
 import type { SignalDrawing } from './signals';
 
 export type MapControls = {
+  cameraView: () => Readonly<CameraView>;
   zoom: (factor: number) => void;
   fit: () => void;
   focus: (point: Point, scale?: number) => void;
@@ -29,6 +30,7 @@ export type MapControls = {
 };
 export type WorldViewProps = {
   state: GameState;
+  capture?: boolean;
   selection: Selection;
   hoveredLever: Selection;
   hoveredRoute: RouteOption | null;

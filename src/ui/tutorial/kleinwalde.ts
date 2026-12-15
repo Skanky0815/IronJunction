@@ -1,7 +1,10 @@
+import { coalTarget, rampTarget } from './loading-targets';
+import { visibleRadioEvents } from '../radio/radio-filter-store';
 import type { GameState } from '../../shared/types';
 import { inZone } from '../../simulation/cargo';
-import { loadingZone } from '../../simulation/loading-zones';
+import { KW_LINE } from '../../simulation/kleinwalde-line';
 import { consistLength } from '../../simulation/track';
+import { shuntingOrder } from '../../simulation/shunting-plan';
 import {
   busy,
   couple,
@@ -9,36 +12,34 @@ import {
   drive,
   front,
   locomotive,
+  interlocking,
   mode,
   release,
   route,
   signal,
   split,
   turnout,
+  type ShuntDrive,
   type Step,
 } from './steps';
 
 const occupied: Step['done'] = (_, c) => c.stopReason === 'occupied';
-const platform = () =>
-  turnout(
-    'W1',
-    'platform',
-    'Gleis 1',
-    'Stellen Sie W1 zurück zum Bahnsteig. Dort wartet der Rest unseres Zuges.',
-  );
-const east = () =>
-  turnout(
-    'W3',
-    'platform',
-    'Gleis 1',
-    'Stellen Sie W3 am anderen Bahnhofsende für den Flankenschutz wieder auf Gleis 1.',
-  );
 const hand = () =>
   turnout(
     'W2',
     'loop',
     'Umfahrt',
-    'Legen Sie die Handweiche W2 am Gleis auf den linken Abzweig zur Umfahrt.',
+    'W2 verbindet die Zufahrt mit dem Ladegleis oder mit Gleis 2. Der linke Abzweig führt zur Umfahrt. So kann die Lok an den am Bahnsteig abgestellten Wagen vorbeifahren.',
+  );
+
+const east = (loop: boolean) =>
+  turnout(
+    'W3',
+    loop ? 'loop' : 'platform',
+    loop ? 'Umfahrt' : 'Gleis 1',
+    loop
+      ? 'Am östlichen Ende verbindet W3 das Stumpfgleis mit dem Bahnsteig oder der Umfahrt. Wir brauchen die Stellung zur Umfahrt. Solange ein Rad noch im Weichenbereich steht, bleibt der Handhebel gesperrt.'
+      : 'Wir brauchen W3 jetzt in Richtung Bahnsteig. Damit ist das Stumpfgleis von der Umfahrt getrennt. Das ist der Flankenschutz für unsere Fahrt auf Gleis 1.',
   );
 
 function pull(s: GameState) {
@@ -48,7 +49,7 @@ function pull(s: GameState) {
     .distance;
   return drive(
     'Bis vor Ra 10',
-    'Ziehen Sie über W1 hinaus. Klicken Sie etwa fünf Meter vor der Rangierhalttafel Ra 10 ins Gleis. Erst wenn der letzte Puffer die Weiche geräumt hat, dürfen wir sie umlegen.',
+    'Beim Ausziehen wechseln wir von einem Gleis auf ein anderes. Dazu muss der ganze Verband westlich von W1 stehen, damit die Weiche frei wird. Das breite blaue Band zeigt das Ausziehgleis bis Ra 10. Der Ring liegt vor der Tafel.',
     'line',
     ra + 5,
     (s, c) =>
@@ -59,21 +60,66 @@ function pull(s: GameState) {
   );
 }
 
-function arrival(): Step[] {
+function visit(
+  visit: NonNullable<Step['visit']>,
+  label: string,
+  text: string,
+): Step {
+  return { visit, label, text, done: () => false };
+}
+
+function introduction(): Step[] {
   return [
-    route(
-      'A',
-      'Vor Ihnen liegt die Hebelbank. A ist das Einfahrsignal, Gleis 1 liegt am Bahnsteig. Klicken Sie auf den grünen Fahrstraßenknebel bei A. Er verriegelt die Weichen für die Einfahrt.',
+    visit(
+      'zoom',
+      'Karte erkunden',
+      'Guten Morgen! Ich bin Albrecht von Hagen. Heute bringen wir Reisende und Güter nach Kleinwalde. Ziehen Sie die Karte mit der linken Maustaste. Mit dem Mausrad zoomen Sie. Probieren Sie jetzt das Plus rechts aus.',
     ),
-    signal(
-      'A',
-      'Der Fahrweg ist gesichert. Ziehen Sie den Signalhebel A. Das Vorsignal Va kündigt dem Lokführer jetzt die Fahrt an.',
+    visit(
+      'jump-station',
+      'Zum Bahnhof springen',
+      'Mit gedrückter rechter Maustaste drehen und neigen Sie die Ansicht. Über die Sprungleiste finden Sie sich wieder zurecht. Klicken Sie oben auf „Bahnhof“.',
     ),
+    visit(
+      'jump-Va',
+      'Die Strecke finden',
+      'Hier endet die Strecke. Am Bahnsteig halten wir, auf Gleis 2 fährt die Lok um die Wagen herum. Gleis 3 führt zu den Betrieben. Springen Sie mit „Vorsignal Va“ zu unserem Zug.',
+    ),
+    ...interfaceTour(),
+  ];
+}
+
+function interfaceTour(): Step[] {
+  return [
+    visit(
+      'book',
+      'Handbuch und Menü',
+      'Das Buch öffnet das Handbuch. Unter „Fahrzeuge“ finden Sie die Bedienung der Lok. Im Menü daneben können Sie die Tastenbelegung ändern. Öffnen Sie das Buch und schließen Sie es wieder.',
+    ),
+    visit(
+      'tempo',
+      'Uhr und Tempo',
+      'Va kündigt die Stellung des Einfahrsignals an. Oben rechts sehen Sie Uhr und Pause. Wählen Sie 2× für die Anfahrt. Die Uhr starten wir erst, wenn das Fahrziel steht.',
+    ),
+  ];
+}
+
+function arrival(s: GameState): Step[] {
+  const { edgeId, distance } = s.network.stopMarkers.find(
+    (marker) => marker.platform,
+  )!.position;
+  return [
+    visit(
+      'timetable',
+      'Fahrplan lesen',
+      'Der Fahrplan verrät uns, wo die Reisenden aussteigen und wann wir ungefähr zurückfahren. Öffnen Sie oben „Fahrplan“ und sehen Sie nach, welches Gleis wir brauchen.',
+    ),
+    interlocking('automatic'),
     drive(
       'Zur H-Tafel',
-      'Die H-Tafel am Bahnsteig markiert den Halteplatz der Zugspitze. Klicken Sie auf Gleis 1 direkt neben der Tafel. Der Lokführer bremst selbst.',
-      'platform',
-      136,
+      'Für die Einfahrt und das Rangieren arbeitet das Stellwerk automatisch. Wählen Sie den hellblauen Bahnsteigmarker auf Gleis 1 als Fahrziel. Die Zugspitze hält selbstständig an der H-Tafel.',
+      edgeId,
+      distance,
     ),
     ...stopAtPlatform(),
   ];
@@ -81,16 +127,23 @@ function arrival(): Step[] {
 
 function stopAtPlatform(): Step[] {
   return [
-    release('A'),
     mode(
       'shunt',
-      'Die Reisenden steigen aus. Wählen Sie an der Lok „Rangierfahrt“. Jetzt bringen wir die T 11 ans andere Zugende.',
+      'Die Reisenden steigen aus. Die T 11 steht östlich vor den Wagen, die Güterwagen hängen am anderen Ende. Für das Umsetzen und Kuppeln im Bahnhof wechseln wir im Inspektor auf „Rangierfahrt“. Das Spiel begrenzt dabei die Geschwindigkeit.',
     ),
     split(
       1,
       1,
-      'Klicken Sie in der Verbandsliste direkt hinter der Lok auf die Schere „Hier trennen“. Alle fünf Wagen bleiben am Bahnsteig.',
+      'Die Liste „Fahrzeugverband“ zeigt die Fahrzeuge in ihrer aktuellen Reihenfolge. Die Schere trennt jeweils hinter der markierten Zeile. Wir trennen hinter der Lok, damit alle fünf Wagen am Bahnsteig bleiben.',
     ),
+    {
+      ...visit(
+        'radio',
+        'Funk und Meldungen',
+        'Öffnen Sie „Funk“. Im Protokoll stehen Meldungen der Mannschaft und Hinweise, etwa warum eine Fahrt wartet. Schließen Sie das Protokoll danach wieder.',
+      ),
+      done: (s) => !visibleRadioEvents(s).length,
+    },
   ];
 }
 
@@ -100,46 +153,64 @@ function around(s: GameState): Step[] {
       'W2',
       'loading',
       'Ladegleis',
-      'Zuerst der Flankenschutz. Klicken Sie direkt am Gleis auf den Handhebel von W2. Geradeaus geht es zum Ladegleis. Diese Weiche hat keinen Hebel im Stellwerk.',
+      'Die Automatik sichert den Fahrweg. Die Handweiche W2 stellen wir vor Ort zum Ladegleis. So kann aus der Umfahrt keine Bewegung in die Zufahrt geraten, während die Lok das Stumpfgleis anfährt.',
     ),
     drive(
       'Ins Ausziehgleis',
-      'Fahren Sie mit der Lok über W3 ins kurze Stumpfgleis. Lassen Sie vor dem Prellbock Platz.',
+      'Das blaue Band hinter W3 zeigt das kurze Ausziehgleis bis zum Prellbock. Hier passt die einzelne Lok ganz hinter die Weiche. Sobald sie dort steht, können wir W3 umlegen und über Gleis 2 zurückfahren.',
       'head',
       21,
       (s, c) => front(s, c).distance > consistLength(s, c) + 3,
     ),
-    ...runRound(s),
+    hand(),
+    east(true),
+    aroundByOrder(s),
+    east(false),
+    ...takeFreight(s),
   ];
 }
 
-function runRound(s: GameState): Step[] {
+function shuntingWaypoints(s: GameState): [ShuntDrive, ShuntDrive] {
+  const ra = s.network.stopMarkers.find((m) => m.id === 'Ra-Kw')!.position;
   return [
-    hand(),
-    turnout(
-      'W3',
-      'loop',
-      'Umfahrt',
-      'Jetzt ist W3 frei. Stellen Sie im Stellwerk Kwf die Weiche 3 zur Umfahrt.',
-    ),
-    turnout(
-      'W1',
-      'lead',
-      'Gleis 2',
-      'Auch am Westende muss der Weg stimmen. Stellen Sie Weiche 1 zum zweiten Gleis.',
-    ),
-    pull(s),
-    platform(),
-    east(),
-    ...takeFreight(s),
+    {
+      kind: 'drive',
+      edgeId: 'loop',
+      distance: s.network.edges.loop.geometry.length / 2,
+      label: 'Gleis 2 · Umfahrt',
+    },
+    {
+      kind: 'drive',
+      edgeId: ra.edgeId,
+      distance: ra.distance + 5,
+      label: 'Vor Ra 10',
+    },
   ];
+}
+
+function aroundByOrder(s: GameState): Step {
+  const pullOut = pull(s);
+  return {
+    label: 'Umfahrt als Rangierauftrag',
+    text: 'Wir fahren auf Gleis 2 an den Wagen vorbei und ziehen vor Ra 10 aus, damit der Weg zurück zu Gleis 1 frei wird. Im Rangierauftrag sammeln Sie beide Fahrziele. Der Lokführer fährt sie nach dem Start nacheinander an.',
+    shunting: shuntingWaypoints(s),
+    done: (state, c) => {
+      const order = shuntingOrder(state, 't11-01');
+      return (
+        order?.status === 'done' &&
+        order.steps[0]?.kind === 'drive' &&
+        order.steps[0].edgeId === 'loop' &&
+        pullOut.done(state, c)
+      );
+    },
+  };
 }
 
 function takeFreight(s: GameState): Step[] {
   return [
     drive(
       'Zum Zugschluss',
-      'Fahren Sie auf Gleis 1 an den offenen Kohlewagen heran. Die Lok hält zum Kuppeln selbst an.',
+      'Jetzt sind wir am anderen Ende des Zuges. Der offene Kohlewagen ist der erste Wagen, den die Lok von hier erreicht. Klicken Sie bei der Zielwahl auf den Wagen, um Anfahrt und Kuppeln in einem Auftrag zu verbinden.',
       'platform',
       110,
       occupied,
@@ -151,19 +222,18 @@ function takeFreight(s: GameState): Step[] {
     split(
       2,
       4,
-      'Die beiden Personenwagen stehen jetzt vorn in der Liste. Trennen Sie nach dem zweiten. Die drei Güterwagen bleiben bei der Lok.',
+      'Das Umsetzen hat die Reihenfolge im Inspektor verändert. Vorn stehen jetzt die beiden Personenwagen. Trennen Sie hinter dem zweiten, damit nur die drei Güterwagen mit zur Laderampe fahren.',
     ),
     pull(s),
   ];
 }
 
-function delivery(s: GameState, offset: number): Step[] {
+function delivery(s: GameState): Step[] {
   return [
-    turnout(
-      'W1',
-      'lead',
-      'Zufahrt',
-      'Für die Zustellung brauchen wir die Zufahrt zu Gleis 3. Stellen Sie W1 zum Abzweig.',
+    visit(
+      'industries',
+      'Betriebe kennenlernen',
+      'Wir müssen entscheiden, welcher Wagen an welche Ladestelle gehört. Öffnen Sie „Betriebe“ und vergleichen Sie Rampe, Ladestraße und Holzplatz. Sehen Sie nach, wo der Kohlewagen entladen wird und wann die Kolonne arbeiten kann.',
     ),
     turnout(
       'W2',
@@ -171,23 +241,18 @@ function delivery(s: GameState, offset: number): Step[] {
       'Ladegleis',
       'Legen Sie W2 geradeaus. Hinter der Kurve liegen Holzplatz, Ladestraße und Rampe.',
     ),
-    turnout(
-      'W3',
-      'loop',
-      'Umfahrt',
-      'Eine Weiche fehlt noch. Stellen Sie W3 zur Umfahrt, damit der Flankenschutz stimmt.',
-    ),
-    ...unload(s, offset),
+    east(true),
+    ...unload(s),
   ];
 }
 
-function unload(s: GameState, offset: number): Step[] {
+function unload(s: GameState): Step[] {
   return [
     drive(
       'An die Rampe',
-      'Schieben Sie die beiden gedeckten Wagen bis an die markierte Rampenkante. Ida nimmt Stückgut an und gibt Kartoffeln und Getreidesäcke mit.',
-      'kwRamp',
-      30,
+      'Das Paket mit dem Minus am Zeiger markiert die Zustellung zum Entladen. Dort sollen beide gedeckten Wagen an der Rampe stehen. Wenn Sie sie abkuppeln, kann Ida das Stückgut entladen und die Rückfracht bereitstellen.',
+      rampTarget.edgeId,
+      rampTarget.distance,
       (s) =>
         s.orders.filter((o) => o.site === 'kwRamp').every((o) => inZone(s, o)),
     ),
@@ -196,99 +261,56 @@ function unload(s: GameState, offset: number): Step[] {
       2,
       'Trennen Sie hinter den beiden gedeckten Wagen. Der offene Wagen bleibt an der T 11.',
     ),
-    ...coal(s, offset),
+    ...coal(s),
   ];
 }
 
-function coal(s: GameState, offset: number): Step[] {
+function coal(s: GameState): Step[] {
+  const goal = coalTarget(s);
   return [
     drive(
       'Zur Ladestraße',
       'Ziehen Sie den offenen Wagen bis zu Fritz Krolls Kohlebansen zurück. Beide Puffer des Wagens müssen in der Ladezone stehen.',
-      'loading',
-      s.network.edges.loading.geometry.length + 11 - offset,
+      goal.edgeId,
+      goal.distance,
       (s) => s.orders.some((o) => o.site === 'kwCoal' && inZone(s, o)),
     ),
     split(
       1,
       1,
-      'Kuppeln Sie die Lok ab. Bleiben Sie gleich hier, wir brauchen den offenen Wagen noch.',
+      'Trennen Sie die Lok vom Kohlewagen. Die Güterwagen bleiben hier. Nach fünf Minuten beginnen die Kolonnen. Unter „Betriebe“ können Sie die Arbeit später verfolgen.',
     ),
-    {
-      label: 'Kohle abladen',
-      text: 'Nach fünf Minuten beginnt die Kolonne. Unter „Betriebe“ sehen Sie, wie der Kohlevorrat wächst. Für die Wartezeit empfehle ich oben 8×.',
-      done: (s) => s.orders.some((o) => o.commodity === 'Rundholz'),
-    },
-  ];
-}
-
-function collection(s: GameState, offset: number): Step[] {
-  return [
-    couple(
-      2,
-      'Fritz Kroll hat die Kohle abgeladen. Kuppeln Sie den leeren Wagen wieder an. Wir sparen uns eine Leerfahrt und nehmen Holz mit.',
-    ),
-    drive(
-      'Zum Holzplatz',
-      'Ziehen Sie den offenen Wagen zwischen die Grenzsteine am Holzplatz. Dort wartet Hannes Brink.',
-      'loading',
-      loadingZone(s.network, 'loading').high - 1 - offset,
-      (s) => s.orders.some((o) => o.commodity === 'Rundholz' && inZone(s, o)),
-    ),
-    split(1, 1, 'Wieder abkuppeln. Die Kolonne braucht den Wagen für sich.'),
-    {
-      label: 'Rückfracht laden',
-      text: 'Sehen Sie die Stapel kleiner werden? Wir warten auf alle drei Wagen. Prüfen Sie unter „Betriebe“ den Fortschritt und nutzen Sie bei Bedarf 8×.',
-      done: (s) =>
-        s.orders.length === 3 && s.orders.every((o) => o.phase === 'ready'),
-    },
-    couple(2, 'Die Stämme sind fest. Kuppeln Sie zuerst den Holzwagen an.'),
-    ...returnToTrain(s),
-  ];
-}
-
-function returnToTrain(s: GameState): Step[] {
-  return [
-    east(),
-    drive(
-      'Zu den gedeckten Wagen',
-      'Schieben Sie den Holzwagen zur Rampe bis an die beiden gedeckten Wagen.',
-      'kwRamp',
-      27,
-      occupied,
-    ),
-    couple(
-      4,
-      'Kuppeln Sie die beiden Wagen an. Jetzt haben wir alle drei Güterwagen beisammen.',
-    ),
-    ...attachCoaches(s),
   ];
 }
 
 function attachCoaches(s: GameState): Step[] {
   return [
+    east(false),
     pull(s),
     hand(),
-    platform(),
     drive(
       'Zu den Personenwagen',
-      'Schieben Sie die Güterwagen auf Gleis 1 an die wartenden Personenwagen.',
+      'Am Bahnsteig warten die beiden Personenwagen. Die Güterwagen stehen jetzt an ihren Ladezonen und bleiben dort für die Kolonnen. Wählen Sie einen Personenwagen als Ziel, um den Zug für die Rückfahrt zusammenzustellen.',
       'platform',
       120,
       occupied,
     ),
     couple(
-      6,
-      'Kuppeln Sie die Personenwagen an und prüfen Sie die Reihenfolge. Die Lok soll bei der Ausfahrt an der Spitze stehen.',
+      3,
+      'Kuppeln Sie die beiden Personenwagen an. In der Liste „Fahrzeugverband“ stehen danach drei Fahrzeuge.',
     ),
   ];
 }
 
 function departure(): Step[] {
+  return [interlocking('manual'), ...prepareTrain(), ...prepareExit()];
+}
+
+function prepareTrain(): Step[] {
   return [
     {
       label: 'Richtung wechseln',
-      text: 'Zum Schluss wechseln wir die Fahrtrichtung. Die T 11 führt den Zug zurück auf die Strecke.',
+      text: 'Das Stellwerk arbeitet jetzt im Handbetrieb. Zugmeldung, Streckenblock und Signal P bedienen Sie selbst. Zuerst wechseln wir die Fahrtrichtung, damit die T 11 den Zug anführt.',
       command: (_, c) => ({ type: 'reverse', consistId: c.id }),
       done: (s, c) => front(s, c).direction === -1,
     },
@@ -296,14 +318,19 @@ function departure(): Step[] {
       'train',
       'Die Rangierarbeit ist erledigt. Wechseln Sie an der Lok zurück zur Zugfahrt.',
     ),
+  ];
+}
+
+function prepareExit(): Step[] {
+  return [
     ...dispatch(),
     route(
       'P',
-      'Sperren Sie die Ausfahrt ab P. Damit blocken Sie die Strecke automatisch vor. Beobachten Sie das Anfangsfeld im Blockapparat.',
+      'Prüfen Sie den Fahrweg von Gleis 1 zur Strecke und legen Sie den grünen Knebel bei P um. Dadurch wird W1 verriegelt und keine andere Fahrt darf unseren Weg kreuzen. Signal P bleibt bis zur Freigabe auf Halt.',
     ),
     signal(
       'P',
-      'Das rote Anfangsfeld zeigt die vorgeblockte Strecke. Ziehen Sie nun den Signalhebel P für die Ausfahrt.',
+      'Beim Festlegen wurde der erste Streckenabschnitt für unseren Zug vorgemerkt. So kann ihn keine andere Fahrt gleichzeitig beanspruchen. Das ist das Vorblocken. Das rote Anfangsfeld zeigt es schon vor der Abfahrt. Ziehen Sie jetzt P. Der Lokführer fährt selbstständig bis zum Portal.',
     ),
     ...leave(),
   ];
@@ -311,37 +338,40 @@ function departure(): Step[] {
 
 function leave(): Step[] {
   return [
-    drive(
-      'Auf die Strecke',
-      'Setzen Sie das Fahrziel hinter dem Einschnitt am Ende der Strecke. Wir fahren mit allen fünf Wagen aus.',
-      'line',
-      10,
-      (s, c) =>
-        front(s, c).direction === -1 &&
-        front(s, c).distance <= 20 &&
-        c.vehicleIds.length === 6,
-    ),
+    {
+      label: 'Ausfahrt beobachten',
+      text: 'Der Lokführer fährt selbstständig nach Lindenau. Mit „Lok folgen“ bleibt die T 11 im Bild. Sobald der ganze Zug im Portal ist, verschwindet er von der Karte.',
+      done: (_, c) => c.offstage === KW_LINE,
+    },
     release('P'),
   ];
 }
 
 export function course(s: GameState) {
-  const offset = s.vehicles['t11-01'].length + s.vehicles['wagen-03'].length;
   const chapters: [string, Step[]][] = [
-    ['Einfahrt', arrival()],
-    ['Lok umsetzen', around(s)],
-    ['Wagen zustellen', delivery(s, offset)],
-    ['Rückfracht abholen', collection(s, offset)],
-    ['Ausfahrt', departure()],
+    ['Karte und Bedienung', introduction()],
+    ['Fahren und Rangieren', [...arrival(s), ...around(s)]],
+    ['Verladen und Betriebe', [...delivery(s), ...attachCoaches(s)]],
+    ['Stellwerk und Ausfahrt', departure()],
   ];
-  return chapters.flatMap(([chapter, steps]) =>
-    steps.map((step) => ({ ...step, chapter })),
+  return chapters.flatMap(([chapter, steps], i) =>
+    steps.map((step, j) => ({
+      ...step,
+      chapter,
+      number: i + 1,
+      part: j + 1,
+      total: steps.length,
+    })),
   );
 }
 
 export function progress(s: GameState, steps: Step[], index: number) {
   const c = locomotive(s);
-  if (busy(s, c)) return index;
+  if (busy(s, c)) {
+    if (steps[index]?.departureSignal && c.journey?.edgeId === 'line')
+      return index + 1;
+    return index;
+  }
   while (steps[index]?.done(s, c)) index++;
   return index;
 }

@@ -24,6 +24,7 @@ function PointsLever(props: LeverProps & { sw: Switch }) {
           ? `Gesperrt: ${reason}`
           : `${switchLabel(state.network, sw.id)} umlegen`
       }
+      data-guide={`switch-${sw.id}`}
       aria-label={`Hebel ${switchLabel(state.network, sw.id)} umlegen`}
       aria-pressed={reversed}
       onClick={() => command({ type: 'switch', switchId: sw.id })}

@@ -32,8 +32,9 @@ function Supply() {
     <>
       <h3>Bw-Gleis 1 · Sand, Wasser und Kohle</h3>
       <p>
-        Stelle W10 und W14 gerade. Zum Schuppen hin folgen Sandturm, Wasserkran
-        und Bekohlung. Die T 3 startet mit halb gefüllten Vorräten. Bei
+        In Kleinwalde gibt es keine Lokversorgung. Stelle im Bw Falkenried W10
+        und W14 gerade. Zum Schuppen hin folgen Sandturm, Wasserkran und
+        Bekohlung. Die T 3 startet mit halb gefüllten Vorräten. Bei
         Schlepptenderloks gehen Wasser und Kohle in den Tender.
       </p>
       <p>

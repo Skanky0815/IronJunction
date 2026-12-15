@@ -51,10 +51,11 @@ export function GoodsSection() {
           Wagen ganz in die Ladezone stellen (weiß gekappte Steine an der
           Ladeseite, am Güterschuppen weiße Striche an der Rampe) und{' '}
           <b>abstellen</b>; nach fünf Minuten ohne Lok beginnt die Arbeit in den
-          Verladezeiten von selbst. Entladen übernimmt je Wagen eine
-          Arbeitskolonne (Sägewerk zwei, sonst eine), sonst „Wartet auf
-          Arbeitskolonne“; volles Lager oder Ladeschluss gibt sie frei, den
-          Ladeschluss meldet der Anschluss per Funk.
+          Verladezeiten von selbst. Eine Kolonne arbeitet jeweils an einem
+          Wagen. Unter „Betriebe“ siehst du, wie viele Kolonnen im Einsatz oder
+          frei sind und wie viele Wagen warten. Bei vollem Lager oder
+          Ladeschluss wird die Kolonne wieder frei. Der Anschluss meldet
+          Ladeschluss per Funk.
         </li>
         <QuarryInstructions />
       </ul>

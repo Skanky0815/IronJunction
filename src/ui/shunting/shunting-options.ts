@@ -1,12 +1,13 @@
 import { slagPitSpan } from '../../simulation/slag-pit';
 import type { MapPick } from '../../rendering/world-view-types';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
-import type { GameState, ShuntStep } from '../../shared/types';
+import type { GameState, Network, ShuntStep } from '../../shared/types';
 import { automaticConsist } from '../../simulation/freight';
 import { cargoStepOn } from './loading-options';
 import { serviceStepFor } from './service-options';
 import { pullOutZoneAt } from '../../simulation/pull-out-zones';
 import { inWorkshopSpan } from '../../simulation/workshop-goal';
+import { localPullOutAt } from '../../simulation/operating-track-spans';
 
 export type WagonGroup = { id: string; label: string; wagonIds: string[] };
 
@@ -75,7 +76,7 @@ export function detachGroups(
     }));
 }
 
-export function stepTitle(step: ShuntStep) {
+export function stepTitle(step: ShuntStep, network?: Network) {
   if (step.kind === 'deslag') return 'Entschlacken auf Bw-Gleis 4';
   if (step.kind === 'sand') return 'Besanden am Sandturm';
   if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
@@ -83,7 +84,12 @@ export function stepTitle(step: ShuntStep) {
   if (step.kind === 'repair') return `Reparieren · ${step.label}`;
   if (step.kind === 'load' || step.kind === 'unload')
     return `${cargoActionTitle(step.kind, step.site)} ${step.label}`;
-  if (step.kind === 'drive') return `Fahren zu ${step.label}`;
+  if (step.kind === 'drive')
+    return network &&
+      step.edgeId === 'line' &&
+      localPullOutAt(network, step.edgeId, step.distance)
+      ? 'Fahren bis vor Ra 10'
+      : `Fahren zu ${step.label}`;
   if (step.kind === 'pullOut') return `Ausziehen ${step.label}`;
   if (step.kind === 'couple') return `Ankuppeln ${step.label}`;
   return `Abstellen ${step.label}`;

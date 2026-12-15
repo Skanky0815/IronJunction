@@ -34,6 +34,7 @@ function SpeedButton({ ctx, speed }: { ctx: AppCtx; speed: number }) {
     <button
       {...shortcut.props}
       title={shortcut.title}
+      data-guide={speed === 2 ? 'tempo' : undefined}
       className={ctx.state.speed === speed ? 'active' : ''}
       onClick={() => ctx.command({ type: 'speed', speed })}
     >
@@ -78,6 +79,7 @@ export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
       <DayEndButton ctx={ctx} />
       <EmergencyButton ctx={ctx} />
       <button
+        data-guide="radio"
         className={`radio-button secondary ${panels.logOpen ? 'active' : ''}`}
         aria-label={
           unread

@@ -63,6 +63,7 @@ function DialogButton({
   return (
     <button
       className={navClass(ctx, item, item !== 'strecke')}
+      data-guide={item === 'fahrplan' ? 'timetable' : undefined}
       aria-label={name}
       title={name}
       aria-current={open ? 'page' : undefined}
@@ -149,6 +150,7 @@ function HandbookButton({ ctx }: { ctx: AppCtx }) {
   return (
     <button
       className="icon-button"
+      data-guide="book"
       title="Handbuch"
       aria-label="Handbuch"
       onClick={() => ctx.ui.panels.setHandbook(true)}
@@ -164,6 +166,10 @@ export function AppHeader({ ctx }: { ctx: AppCtx }) {
       <SceneName />
       {ctx.state.network.stations?.[0]?.id === 'kw' ? (
         <nav aria-label="Hauptnavigation">
+          <DialogButton ctx={ctx} item="fahrplan">
+            <CalendarClock size={15} />
+            Fahrplan
+          </DialogButton>
           <IndustriesTab ctx={ctx} />
         </nav>
       ) : (
@@ -193,6 +199,7 @@ function IndustriesTab({ ctx }: { ctx: AppCtx }) {
       className={active ? 'active' : ''}
       aria-current={active ? 'page' : undefined}
       aria-haspopup="dialog"
+      data-guide="industries"
       onClick={toggle}
     >
       <Factory size={15} />

@@ -10,6 +10,7 @@ function SplitHere({
   const { automatic, handling, reservation } = ctx.sel;
   return (
     <button
+      data-guide={`split-${i + 1}`}
       className="split-button"
       title={`Nach Fahrzeug ${i + 1} trennen`}
       aria-label={`Nach Fahrzeug ${i + 1} trennen`}

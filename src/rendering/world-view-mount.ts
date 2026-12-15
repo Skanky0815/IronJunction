@@ -30,6 +30,7 @@ import {
 } from './world-view-setup';
 import { drawStaticLayout } from './world-view-static';
 import { focusTestLevel, runningGearLevel } from './world-view-level';
+import { landingCaptureScene } from '../review/landing-capture-mode';
 import type {
   NameplateLayers,
   PropsRef,
@@ -104,6 +105,7 @@ function mapControls(
   const setPose = (p: CameraPose | null) =>
     applyCameraPose(ctx, camera, p ?? stationPose(ctx));
   return {
+    cameraView: () => camera.view,
     zoom,
     fit,
     focus,
@@ -175,6 +177,12 @@ function focusStart(
   ctx: WorldContext,
   camera: ReturnType<typeof createCamera>,
 ) {
+  if (landingCaptureScene()) {
+    void import('../review/landing-capture').then((m) =>
+      m.mountLandingCapture(ctx, camera),
+    );
+    return;
+  }
   if (
     import.meta.env.DEV &&
     new URLSearchParams(location.search).get('ansicht') === 'schranke'

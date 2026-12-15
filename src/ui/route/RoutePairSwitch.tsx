@@ -86,6 +86,7 @@ function DirectionButton({
   const held = !!(model.existing || model.active);
   return (
     <button
+      data-guide={`lock-${route.signalId}`}
       className={`route-position-${position}`}
       aria-pressed={held}
       {...directionIdentity(props, choice)}
@@ -109,6 +110,7 @@ function NeutralButton({
   const existing = selected?.model.existing;
   return (
     <button
+      data-guide={existing && `release-${existing.id}`}
       className="route-position-neutral"
       aria-label={
         existing

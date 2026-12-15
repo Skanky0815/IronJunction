@@ -15,6 +15,7 @@ function ModeButton({
       {...shortcut.props}
       title={shortcut.title}
       className={consist.movementMode === mode ? 'active' : ''}
+      data-guide={`mode-${mode}`}
       aria-pressed={consist.movementMode === mode}
       disabled={automatic || handling || !!reservation || !!consist.service}
       onClick={() =>

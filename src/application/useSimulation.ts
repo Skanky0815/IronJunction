@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { restoreWorker } from './worker-restore';
-import { requestedTestLevel } from '../test-levels/requested';
+import { requestedTestLevel, tutorialActive } from '../test-levels/requested';
 import type {
   Command,
   GameState,
@@ -38,6 +38,7 @@ export function useSimulation() {
       type: 'start',
       fixedTimetable,
       level,
+      tutorial: tutorialActive(),
     } satisfies WorkerRequest);
     if (!level) loadPreview(w, () => worker.current === w, setError);
     return () => {

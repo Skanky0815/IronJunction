@@ -1,15 +1,32 @@
-import type { Command, Consist, GameState } from '../../shared/types';
+import type {
+  Command,
+  Consist,
+  GameState,
+  ShuntStep,
+} from '../../shared/types';
 import { KW_LINE } from '../../simulation/kleinwalde-line';
 import { locate } from '../../simulation/track';
 import { signalAspect } from '../../simulation/signalling';
 
 type Check = (s: GameState, c: Consist) => boolean;
 type Action = (s: GameState, c: Consist) => Command;
+export type ShuntDrive = Extract<ShuntStep, { kind: 'drive' }>;
 export type Step = {
   label: string;
   text: string;
   done: Check;
+  departureSignal?: boolean;
   command?: Action;
+  shunting?: [ShuntDrive, ShuntDrive];
+  visit?:
+    | 'zoom'
+    | 'jump-station'
+    | 'jump-Va'
+    | 'industries'
+    | 'timetable'
+    | 'tempo'
+    | 'radio'
+    | 'book';
 };
 
 export function locomotive(s: GameState) {
@@ -108,9 +125,12 @@ export function route(signalId: 'A' | 'P', text: string): Step {
 export function signal(signalId: 'A' | 'P', text: string): Step {
   return {
     label: signalId + ' auf Fahrt',
+    departureSignal: signalId === 'P',
     text,
     command: () => ({ type: 'signal', signalId, enabled: true }),
-    done: (s) => signalAspect(s, signalId) === 'proceed',
+    done: (s, c) =>
+      signalAspect(s, signalId) === 'proceed' ||
+      (signalId === 'P' && c.offstage === KW_LINE),
   };
 }
 
@@ -119,13 +139,23 @@ export function release(signalId: string): Step {
     s.preparedRoutes.find((r) => r.signalId === signalId);
   return {
     label: 'Fahrstraße auflösen',
-    text: 'Der ganze Zug steht. Legen Sie den Fahrstraßenknebel im Stellwerk Kwf zurück, damit die Weichen wieder frei sind.',
+    text: 'Auch der letzte Wagen hat den Fahrweg geräumt. Bringen Sie den Fahrstraßenknebel in Kwf in die Mittelstellung. Damit lösen Sie die Sperre und geben die Weiche für andere Fahrten wieder frei.',
     command: (s) => ({ type: 'releasePreparedRoute', routeId: find(s)!.id }),
     done: (s) => !find(s),
   };
 }
 
-const automatic = (s: GameState) => s.interlockingMode === 'automatic';
+export function interlocking(mode: GameState['interlockingMode']): Step {
+  const auto = mode === 'automatic';
+  return {
+    label: auto ? 'Wechsel zur Automatik' : 'Wechsel auf Handbetrieb',
+    text: auto
+      ? 'Das Tutorial schaltet auf Automatik, sobald alle Fahrstraßen frei sind.'
+      : 'Das Tutorial schaltet auf Handbetrieb, sobald alle Fahrstraßen frei sind.',
+    command: () => ({ type: 'interlockingMode', mode }),
+    done: (s) => s.interlockingMode === mode,
+  };
+}
 
 export function dispatch(): Step[] {
   return [
@@ -139,7 +169,6 @@ export function dispatch(): Step[] {
         visit: 1,
       }),
       done: (s, c) =>
-        automatic(s) ||
         s.lineBlocks.some((l) => l.id === KW_LINE && l.accepted.includes(c.id)),
     },
     {
@@ -147,7 +176,6 @@ export function dispatch(): Step[] {
       text: 'Lindenau nimmt den Zug an. Fordern Sie mit der Kurbel am Blockapparat die Ausfahrterlaubnis an. Das Erlaubnisfeld wird weiß.',
       command: requestPermission,
       done: (s) =>
-        automatic(s) ||
         s.lineBlocks.some(
           (l) => l.id === KW_LINE && l.direction === 'outbound',
         ),

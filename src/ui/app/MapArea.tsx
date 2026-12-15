@@ -4,6 +4,7 @@ import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
 import { MapOverlays } from './MapOverlays';
 import { routeAction, routeCommands } from '../shunting/route-pick';
+import { promotionCapture } from '../../review/promotion-mode';
 
 function selectOnMap(ctx: AppCtx, selection: Selection) {
   ctx.ui.select(selection);
@@ -46,28 +47,36 @@ const graphics = (view: AppCtx['ui']['view']) => ({
   trees: view.trees,
 });
 
-function MapView({ ctx }: { ctx: AppCtx }) {
+function mapAids(ctx: AppCtx, capture: boolean) {
   const { view, hover, nav, panels } = ctx.ui;
+  return {
+    capture,
+    selection: capture ? null : nav.selection,
+    hoveredLever: capture ? null : hover.hoveredLever,
+    hoveredRoute: capture ? null : hover.hoveredRoute,
+    hoveredBlock: capture ? null : hover.hoveredBlock,
+    showRoutes: !capture && view.showRoutes,
+    showSignals: !capture && view.showSignals,
+    showTrackNames: !capture && view.showTrackNames,
+    showSelectionFrames: !capture && view.showSelectionFrames,
+    showBlocks: !capture && view.showBlocks,
+    showJourneyTargets: !capture && view.showJourneyTargets,
+    showLoadingZones: !capture && view.showLoadingZones,
+    showTrackAreas: !capture && view.showTrackAreas,
+    showCouplers: !capture && view.showCouplers,
+    showNumbers: !capture && view.showNumbers,
+    debug: !capture && panels.debug,
+  };
+}
+
+function MapView({ ctx, capture }: { ctx: AppCtx; capture: boolean }) {
+  const { view, nav, panels } = ctx.ui;
   return (
     <WorldView
       state={ctx.state}
-      selection={nav.selection}
-      hoveredLever={hover.hoveredLever}
-      hoveredRoute={hover.hoveredRoute}
-      hoveredBlock={hover.hoveredBlock}
-      showRoutes={view.showRoutes}
-      showSignals={view.showSignals}
-      showTrackNames={view.showTrackNames}
-      showSelectionFrames={view.showSelectionFrames}
-      showBlocks={view.showBlocks}
-      showJourneyTargets={view.showJourneyTargets}
-      showLoadingZones={view.showLoadingZones}
-      showTrackAreas={view.showTrackAreas}
-      showCouplers={view.showCouplers}
-      showNumbers={view.showNumbers}
+      {...mapAids(ctx, capture)}
       {...graphics(view)}
       mode={nav.mode}
-      debug={panels.debug}
       onScale={panels.setMapScale}
       onFollow={panels.setFollowing}
       {...mapHandlers(ctx)}
@@ -78,10 +87,11 @@ function MapView({ ctx }: { ctx: AppCtx }) {
 }
 
 export function MapArea({ ctx }: { ctx: AppCtx }) {
+  const capture = promotionCapture();
   return (
     <section className="map-area">
-      <MapView ctx={ctx} />
-      <MapOverlays ctx={ctx} />
+      <MapView ctx={ctx} capture={capture} />
+      {!capture && <MapOverlays ctx={ctx} />}
     </section>
   );
 }

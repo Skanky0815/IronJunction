@@ -3,6 +3,10 @@ import type { Graphics } from './scene';
 import type { Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { pullOutZones, type PullOutSpan } from '../simulation/pull-out-zones';
+import {
+  localPullOutSpans,
+  stationTrackSpans,
+} from '../simulation/operating-track-spans';
 import { serviceSpans } from '../simulation/service-spans';
 import { TRACK_AREA_COLORS } from './track-area-colors';
 import type { WorldContext } from './world-view-types';
@@ -25,15 +29,26 @@ function drawSpans(
   network: Network,
   spans: PullOutSpan[],
   color: number,
+  width = 8,
 ) {
   if (!spans.length) return;
   for (const span of spans) drawSpan(g, network, span);
-  g.stroke({ color, width: 8, alpha: 0.5 });
+  g.stroke({ color, width, alpha: 0.5 });
 }
 
 export function drawTrackAreas({ layers, network }: WorldContext) {
   const g = layers.trackAreas;
-  const pullOuts = pullOutZones(network).flatMap((zone) => zone.spans);
+  drawSpans(
+    g,
+    network,
+    stationTrackSpans(network),
+    TRACK_AREA_COLORS.station,
+    4,
+  );
+  const pullOuts = [
+    ...pullOutZones(network).flatMap((zone) => zone.spans),
+    ...localPullOutSpans(network),
+  ];
   drawSpans(g, network, pullOuts, TRACK_AREA_COLORS.operation);
   const services = serviceSpans(network);
   const pit = slagPitSpan(network);

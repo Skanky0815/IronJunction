@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Download,
-  MapPinned,
   Library,
   Play,
   Plus,
@@ -15,14 +14,7 @@ import type { AppCtx } from '../app/derive';
 import { hasSavedGame } from './menu-actions';
 
 export type MenuChoice =
-  | 'resume'
-  | 'new'
-  | 'load'
-  | 'save'
-  | 'options'
-  | 'handbook'
-  | 'stations'
-  | 'catalog';
+  'resume' | 'new' | 'load' | 'save' | 'options' | 'handbook' | 'catalog';
 
 type Entry = [MenuChoice, string, LucideIcon];
 const ENTRIES: Entry[] = [
@@ -33,7 +25,6 @@ const ENTRIES: Entry[] = [
   ['catalog', 'Fahrzeugkatalog', Library],
   ['options', 'Optionen', Settings],
   ['handbook', 'Handbuch', BookOpen],
-  ['stations', 'Stationsauswahl', MapPinned],
 ];
 
 function useSaveExists(ctx: AppCtx) {
@@ -81,7 +72,7 @@ export function MenuButtons({
   const saved = useSaveExists(ctx);
   const shown = ENTRIES.filter(([id]) =>
     requestedTestLevel() === 'kleinwalde'
-      ? !['new', 'load', 'save'].includes(id)
+      ? !['load', 'save'].includes(id)
       : pause || (id !== 'resume' && id !== 'save'),
   );
   return (

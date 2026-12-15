@@ -183,10 +183,10 @@ function drawDynamicLayer(
 ) {
   const { element } = ctx;
   element.dataset.renderInterpolated = String(frame.s !== frame.props.state);
-  drawTrackOverlays(frame);
+  if (!frame.props.capture) drawTrackOverlays(frame);
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
-  drawSwitchIndicators(frame);
+  if (!frame.props.capture) drawSwitchIndicators(frame);
   const { poses, vehicles } = paintVehicles(scene, frame, g10);
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);

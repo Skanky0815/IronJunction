@@ -118,6 +118,7 @@ function DepartureRows({ state, line, command, trips }: Rows) {
           <button
             type="button"
             className="secondary compact"
+            data-guide={`offer-${trip.consistId}`}
             aria-label={`${train} bei ${name} anfragen`}
             onClick={() => command(trip.request)}
           >

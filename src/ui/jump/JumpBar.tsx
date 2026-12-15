@@ -11,6 +11,7 @@ function JumpButton({ ctx, index }: { ctx: AppCtx; index: number }) {
     <button
       type="button"
       className="secondary compact"
+      data-guide={`jump-${target.id}`}
       aria-keyshortcuts={key}
       onClick={() => jumpTo(ctx, target.id)}
     >
@@ -50,6 +51,7 @@ function KleinwaldeJumps({ ctx }: { ctx: AppCtx }) {
       key={id}
       type="button"
       className="secondary compact"
+      data-guide={`jump-${id}`}
       onClick={() => jumpTo(ctx, id)}
     >
       {label}

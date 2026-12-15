@@ -132,6 +132,7 @@ function drawLevelLayout(ctx: WorldContext) {
   const runs = drawWorldWireRoutes(ctx);
   withDetail('building', () => drawFacilities(ctx));
   drawLoadingZones(ctx);
+  drawTrackAreas(ctx);
   if (hasStation(ctx.network) || ctx.network.edges.kwRamp) drawPlatform(ctx);
   drawMapTrackwork(ctx);
   if (hasStation(ctx.network)) drawPlatformCrossings(ctx);

@@ -15,7 +15,9 @@ export function InterlockingMode({
   state,
   label = 'Stellwerksbedienung',
   command,
+  guide,
 }: {
+  guide?: string;
   state: GameState;
   label?: string;
   command: (c: Command) => void;
@@ -25,6 +27,7 @@ export function InterlockingMode({
     <label className="interlocking-mode">
       Stellwerk{' '}
       <select
+        data-guide={guide}
         aria-label={label}
         value={state.interlockingMode}
         disabled={busy}

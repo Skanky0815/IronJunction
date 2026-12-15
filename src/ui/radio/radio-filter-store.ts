@@ -1,5 +1,6 @@
 import type { RadioCategory } from './radio-view';
-import { RADIO_CATEGORIES } from './radio-view';
+import type { GameState } from '../../shared/types';
+import { categoryOf, loggedEvents, RADIO_CATEGORIES } from './radio-view';
 
 const KEY = 'ironjunction.radioCategories';
 
@@ -28,4 +29,13 @@ export function storeRadioCategories(categories: RadioCategory[]) {
   } catch {
     return;
   }
+}
+
+export function visibleRadioEvents(
+  state: GameState,
+  categories = storedRadioCategories(),
+) {
+  return loggedEvents(state).filter((event) =>
+    categories.includes(categoryOf(event)),
+  );
 }

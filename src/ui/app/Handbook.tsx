@@ -1,3 +1,6 @@
+import { UiGuide } from '../tutorial/UiGuide';
+import { handbookGuide } from '../tutorial/interface-guides';
+import { tutorialActive } from './scene';
 import { useEffect, useState } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
@@ -80,13 +83,16 @@ export function HandbookDialog({ ctx }: { ctx: AppCtx }) {
       className="handbook-dialog"
       size="large"
       onClose={close}
+      overlay={tutorialActive() && <UiGuide pages={handbookGuide} />}
       toolbar={
-        <Tabs
-          label="Kapitel des Handbuchs"
-          items={CHAPTERS}
-          value={chapter}
-          onChange={setChapter}
-        />
+        <div data-guide-area="handbook-chapters">
+          <Tabs
+            label="Kapitel des Handbuchs"
+            items={CHAPTERS}
+            value={chapter}
+            onChange={setChapter}
+          />
+        </div>
       }
     >
       <div className="handbook">

@@ -35,6 +35,7 @@ export function BlockPermissionControl({
     <button
       type="button"
       className="line-permission"
+      data-guide={`permission-${direction}`}
       data-cranking={turning}
       aria-label={`Erlaubnis für ${direction === 'outbound' ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbour} anfragen`}
       title="Kurbeln: Erlaubnis beim Nachbarbahnhof anfragen (nur bei freier Strecke)"

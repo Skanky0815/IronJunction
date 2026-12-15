@@ -40,8 +40,8 @@ it('marks two indoor stands and the separate southern smokebox track', () => {
     ).toBe(false);
 });
 
-it('keeps connection, operation and service areas apart in colour', () => {
-  expect(new Set(Object.values(TRACK_AREA_COLORS)).size).toBe(3);
+it('keeps connection, operation, station and service areas apart in colour', () => {
+  expect(new Set(Object.values(TRACK_AREA_COLORS)).size).toBe(4);
   expect(pullOutZones(createWorld().network)).toHaveLength(2);
 });
 

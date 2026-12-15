@@ -3,6 +3,10 @@ import type { GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { pickStep } from './shunting-options';
 import { cargoHint } from './loading-options';
+import {
+  localPullOutAt,
+  stationTrackAt,
+} from '../../simulation/operating-track-spans';
 import { pullOutZones } from '../../simulation/pull-out-zones';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
 
@@ -59,6 +63,23 @@ export function withCargoHint(
 ): PointerAction {
   const action = stepAction(state, step);
   if (step.kind !== 'drive') return action;
-  const hint = cargoHint(state, loco, draft, step.edgeId);
+  const train = state.consists.find((c) => c.vehicleIds.includes(loco));
+  if (
+    train?.movementMode === 'shunt' &&
+    localPullOutAt(state.network, step.edgeId, step.distance)
+  )
+    return {
+      kind: 'pullOut',
+      title: 'Ins Ausziehgleis fahren',
+      detail:
+        step.edgeId === 'line'
+          ? 'Rangierhalt Ra 10 beachten.'
+          : 'Vor dem Prellbock halten.',
+    };
+  const hint =
+    cargoHint(state, loco, draft, step.edgeId) ??
+    (stationTrackAt(state.network, step.edgeId, step.distance)
+      ? state.network.edges[step.edgeId].name
+      : undefined);
   return hint ? { ...action, detail: hint } : action;
 }

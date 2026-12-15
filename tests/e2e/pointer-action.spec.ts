@@ -98,3 +98,25 @@ test('the uncovered part of the slag pit offers deslagging and accepts a click',
   await page.mouse.up();
   await expect(page.locator('.order-status')).toContainText('Entschlacken');
 });
+
+test('ein Fahrziel neben der Ladezone zeigt das Entladesymbol für den Kohlewagen', async ({
+  page,
+}) => {
+  const { level: coalLevel } =
+    await import('../../src/test-levels/levels/e2e-kleinwalde-entladeziel');
+  const { sample } = await import('../../src/simulation/geometry');
+  const { coalTarget } = await import('../../src/ui/tutorial/loading-targets');
+  await openTestLevel(page, coalLevel.id);
+  const state = coalLevel.build();
+  const goal = coalTarget(state);
+  const geometry = state.network.edges[goal.edgeId].geometry;
+  await selectVehicle(page, state.vehicles['t11-01'].number, { follow: false });
+  await page.getByRole('button', { name: 'Fahrziel setzen' }).click();
+  const point = sample(geometry, goal.distance);
+  await hover(page, point.x, point.y);
+  await expect(map(page)).toHaveAttribute('data-pointer-action', 'unload');
+  await expect(badge(page)).toContainText('Zum Entladen zustellen');
+  const outside = sample(geometry, goal.distance + 7);
+  await hover(page, outside.x, outside.y);
+  await expect(map(page)).toHaveAttribute('data-pointer-action', 'drive');
+});

@@ -189,7 +189,11 @@ export function DayTimeline({ state, id }: Props) {
   const config = industry(id);
   const now = dayHour(state.time);
   return (
-    <div className="day-timeline" aria-label="Tagesablauf">
+    <div
+      className="day-timeline"
+      aria-label="Tagesablauf"
+      data-guide-area="industry-timeline"
+    >
       <TimelineRow label="Arbeitszeit" hours={config.hours} now={now} />
       <TimelineRow label="Verladung" hours={config.loading} now={now} />
       <div className="timeline-row">

@@ -1,27 +1,21 @@
-import { useEffect, useState } from 'react';
+import { UiGuide } from './UiGuide';
+import { locomotiveGuide } from './interface-guides';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, GraduationCap } from 'lucide-react';
 import { CHARACTERS } from '../../shared/characters';
 import type { Command } from '../../shared/types';
-import { PARKED_CARGO_DELAY } from '../../simulation/parked-cargo';
 import { sample } from '../../simulation/geometry';
 import { portraitOf } from '../radio/portraits';
 import { useShortcut } from '../keyboard/useShortcut';
 import { showVehicle, type AppCtx } from '../app/derive';
 import { course, progress } from './kleinwalde';
 import { busy, locomotive } from './steps';
+import { Highlight, needsVehicle, boxActions } from './Highlight';
+import { ShuntingLesson, ShuntingTargets } from './ShuntingLesson';
 import '../styles/tutorial.css';
 
 const albrecht = 'albrecht-von-hagen';
 const teacher = CHARACTERS[albrecht];
-
-const boxActions: Command['type'][] = [
-  'signal',
-  'switch',
-  'releasePreparedRoute',
-  'lockDetectedRoute',
-  'offerService',
-  'requestLinePermission',
-];
 
 function destination(ctx: AppCtx, action?: Command) {
   const { network } = ctx.state;
@@ -30,18 +24,21 @@ function destination(ctx: AppCtx, action?: Command) {
     const p = sample(network.edges[action.edgeId].geometry, action.distance);
     return { label: 'Ziel zeigen', show: () => focus?.(p, 9) };
   }
-  if (action?.type === 'switch' && action.switchId === 'W2') {
+  if (
+    action?.type === 'switch' &&
+    (action.switchId === 'W2' || action.switchId === 'W3')
+  ) {
     return {
-      label: 'W2 zeigen',
-      show: () => focus?.(network.nodes.junction.point, 14),
+      label: action.switchId + ' zeigen',
+      show: () =>
+        focus?.(
+          network.nodes[action.switchId === 'W2' ? 'junction' : 'east'].point,
+          20,
+        ),
     };
   }
   if (action && boxActions.includes(action.type)) return null;
-  if (!action)
-    return {
-      label: 'Ladegleis',
-      show: () => focus?.(network.nodes.divider.point, 9),
-    };
+  if (!action) return follow(ctx);
   return { label: 'Zur T 11', show: () => showVehicle(ctx, 't11-01') };
 }
 
@@ -55,31 +52,7 @@ function follow(ctx: AppCtx) {
   };
 }
 
-function workStatus({ state: s }: AppCtx) {
-  const order = s.orders.find(
-    (o) => o.commodity === 'Kohle' || o.commodity === 'Rundholz',
-  );
-  if (!order || order.phase === 'ready')
-    return (
-      s.orders.filter((o) => o.phase === 'ready').length + ' von 3 Wagen bereit'
-    );
-  if (order.parkedAt !== undefined) {
-    const seconds = Math.max(0, order.parkedAt + PARKED_CARGO_DELAY - s.time);
-    return seconds > 0
-      ? 'Beginn in ' + Math.ceil(seconds / 60) + ' min'
-      : 'Wartet auf Kolonne';
-  }
-  if (order.phase === 'working')
-    return (
-      order.commodity +
-      ' · ' +
-      Math.floor(100 * (1 - order.remaining / order.duration)) +
-      ' %'
-    );
-  return 'Wagen abgestellt';
-}
-
-function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
+function Navigation({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
   const s = ctx.state;
   const c = locomotive(s);
   const active = busy(s, c);
@@ -88,7 +61,11 @@ function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
   if (!view) return null;
   return (
     <div className="lesson-actions">
-      <button className="secondary compact" onClick={view.show}>
+      <button
+        data-guide="locate"
+        className="secondary compact"
+        onClick={view.show}
+      >
         {view.label}
       </button>
       {ctx.ui.nav.mode === 'route' ? (
@@ -98,29 +75,38 @@ function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
         >
           Zielauswahl abbrechen
         </button>
-      ) : active ? (
-        <span>{c.status}</span>
       ) : (
-        !action && <span>{workStatus(ctx)}</span>
+        active && <span>{c.status}</span>
       )}
     </div>
   );
 }
 
-function instruction(ctx: AppCtx, step: Lesson, action?: Command) {
-  const hand = action?.type === 'switch' && action.switchId === 'W2';
-  if (!action || hand) return step.text;
-  if (boxActions.includes(action.type)) {
-    if (ctx.sel.interlocking?.id === 'Kwf') return step.text;
-    if (action.type === 'lockDetectedRoute' && action.signalId === 'A')
-      return 'Guten Morgen! Willkommen in Kleinwalde. Hier endet die Strecke. Unsere T 11 bringt Reisende und drei Güterwagen. Ziehen Sie die Karte mit der linken Maustaste, zoomen Sie mit dem Mausrad. Öffnen Sie dann „Stellwerk Kwf“ in der Sprungleiste.';
-    return 'Öffnen Sie „Stellwerk Kwf“ in der Sprungleiste. Dort finden Sie die Hebel für Weichen und Signale sowie den Blockapparat.';
-  }
-  if (ctx.sel.consist?.id !== locomotive(ctx.state).id)
-    return 'Wählen Sie die T 11 auf der Karte. „Zur T 11“ bringt Sie direkt zur Lok. Im Inspektor sehen Sie den Fahrauftrag und die Reihenfolge der Fahrzeuge.';
-  if (action.type === 'driveTo' && ctx.ui.nav.mode !== 'route')
-    return 'Wählen Sie im Inspektor unter „Fahrauftrag“ die Schaltfläche „Fahrziel setzen“. Mit „Ziel zeigen“ können Sie die Karte auf den gewünschten Gleisabschnitt zentrieren.';
-  return step.text;
+function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
+  if (step.visit) return null;
+  const c = locomotive(ctx.state);
+  if (
+    !busy(ctx.state, c) &&
+    step.command?.(ctx.state, c).type === 'interlockingMode'
+  )
+    return null;
+  return <Navigation ctx={ctx} step={step} />;
+}
+
+function controlHint(ctx: AppCtx, action?: Command) {
+  if (!action || action.type === 'interlockingMode') return;
+  if (action.type === 'switch' && ['W2', 'W3'].includes(action.switchId))
+    return 'Klicken Sie auf das Gewicht am markierten Handhebel.';
+  if (boxActions.includes(action.type))
+    return ctx.sel.interlocking?.id !== 'Kwf'
+      ? 'Öffnen Sie „Stellwerk Kwf“ in der Sprungleiste.'
+      : undefined;
+  if (needsVehicle(ctx, action))
+    return 'Wählen Sie die T 11 auf der Karte oder über „Zur T 11“.';
+  if (action.type === 'driveTo')
+    return ctx.ui.nav.mode === 'route'
+      ? 'Setzen Sie das Fahrziel am goldenen Ring.'
+      : 'Wählen Sie im Inspektor „Fahrziel setzen“. „Ziel zeigen“ richtet die Kamera aufs Gleis.';
 }
 
 function Hint({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
@@ -133,22 +119,29 @@ function Hint({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
       : action?.type === 'reverse'
         ? reverse.title
         : '';
+  const control = controlHint(ctx, action);
   return (
-    <p>
-      {instruction(ctx, step, action)}
-      {key && (
-        <>
-          {' '}
-          · Taste <kbd>{key}</kbd>
-        </>
+    <>
+      <p>{step.text}</p>
+      {(control || key) && (
+        <p className="lesson-control">
+          {control}
+          {key && (
+            <>
+              {' '}
+              Taste <kbd data-guide="key">{key}</kbd>
+            </>
+          )}
+        </p>
       )}
-    </p>
+    </>
   );
 }
 
 function Guidance({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
   const s = ctx.state;
   const c = locomotive(s);
+  if (step.visit || step.shunting) return <p>{step.text}</p>;
   if (s.paused && (busy(s, c) || !step.command))
     return (
       <p>
@@ -164,29 +157,39 @@ function Guidance({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
       </p>
     );
   if (busy(s, c) && c.status.startsWith('Wartet')) return <p>{c.status}</p>;
-  if (busy(s, c))
-    return (
-      <p>
-        Behalten Sie die Zugspitze im Blick. Oben rechts können Sie das Tempo
-        bis auf 8× erhöhen.
-      </p>
-    );
+  if (!step.command) return <p>{step.text}</p>;
+  if (busy(s, c)) return <DrivingGuidance text={step.text} />;
   return <Hint ctx={ctx} step={step} />;
+}
+
+function DrivingGuidance({ text }: { text: string }) {
+  return (
+    <>
+      <p>{text}</p>
+      <p className="lesson-control">
+        Im Inspektor sehen Sie Geschwindigkeit und Fahrziel. Mit „Lok folgen“
+        können Sie die Fahrt beobachten.
+      </p>
+    </>
+  );
 }
 
 function Congratulations() {
   return (
     <>
       <p>
-        Alle fünf Wagen sind wieder am Zug. 28 Tonnen Rückfracht und die
-        Reisenden sind auf dem Weg. Saubere Arbeit!
+        Die T 11 ist mit beiden Personenwagen auf dem Weg nach Lindenau. Die
+        drei Güterwagen stehen an der Rampe und an der Ladestraße. Gute Arbeit!
       </p>
-      <a href="spiel.html?station=kleinwalde">Kleinwalde frei spielen</a>
+      <a className="primary" href="spiel.html?menue=haupt">
+        Tutorial beenden
+      </a>
     </>
   );
 }
 
 type CardProps = Props & {
+  explainLocomotive?: () => void;
   step?: Lesson;
   index: number;
   count: number;
@@ -210,62 +213,183 @@ function Heading({ collapse }: Pick<CardProps, 'collapse'>) {
   );
 }
 
-function LessonCard({ ctx, step, index, count, collapse }: CardProps) {
+function LessonTitle({ step }: Pick<CardProps, 'step'>) {
+  if (!step) return <strong>Dienst beendet</strong>;
   return (
-    <aside className="kw-lesson" aria-label="Tutorial mit Albrecht von Hagen">
+    <>
+      <strong>
+        Kapitel {step.number}/4 · {step.chapter}
+      </strong>
+      <div className="lesson-step">{step.label}</div>
+    </>
+  );
+}
+
+function LocomotiveGuideButton({ run }: { run: () => void }) {
+  return (
+    <button
+      type="button"
+      className="secondary compact lesson-loco-guide"
+      onClick={run}
+    >
+      Lokwerte erklären
+    </button>
+  );
+}
+
+function LessonCard({
+  ctx,
+  step,
+  index,
+  count,
+  collapse,
+  explainLocomotive,
+}: CardProps) {
+  return (
+    <aside
+      className="kw-lesson"
+      data-following={!!ctx.ui.panels.following}
+      aria-label="Tutorial mit Albrecht von Hagen"
+    >
       <img src={portraitOf(albrecht)} alt={teacher.name} />
       <div>
         <Heading collapse={collapse} />
         <div aria-live="polite">
-          <strong>
-            {step
-              ? step.chapter +
-                ' · ' +
-                (index + 1) +
-                '/' +
-                count +
-                ' · ' +
-                step.label
-              : 'Dienst beendet'}
-          </strong>
+          <LessonTitle step={step} />
           {step ? <Guidance ctx={ctx} step={step} /> : <Congratulations />}
         </div>
-        {step && <Actions ctx={ctx} step={step} />}
-        <progress
-          aria-label="Fortschritt im Tutorial"
-          max={count}
-          value={index}
-        />
+        {step && <LessonActions ctx={ctx} step={step} />}
+        {explainLocomotive && <LocomotiveGuideButton run={explainLocomotive} />}
+        <LessonProgress step={step} index={index} count={count} />
       </div>
     </aside>
   );
 }
 
-export function Albrecht({ ctx }: Props) {
+function LessonProgress({
+  step,
+  index,
+  count,
+}: Pick<CardProps, 'step' | 'index' | 'count'>) {
+  return (
+    <progress
+      aria-label="Fortschritt im Tutorial"
+      max={step?.total ?? count}
+      value={step ? step.part - 1 : index}
+    />
+  );
+}
+
+function LessonActions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
+  return step.shunting ? (
+    <ShuntingLesson ctx={ctx} targets={step.shunting} />
+  ) : (
+    <Actions ctx={ctx} step={step} />
+  );
+}
+
+function useVisit(step: Lesson | undefined, next: () => void) {
+  useEffect(() => {
+    if (!step?.visit) return;
+    const element = document.querySelector(`[data-guide="${step.visit}"]`);
+    element?.addEventListener('click', next, { once: true });
+    return () => element?.removeEventListener('click', next);
+  }, [step, next]);
+}
+
+function useCourse(ctx: AppCtx) {
   const [steps] = useState(() => course(ctx.state));
   const [index, setIndex] = useState(0);
-  const [collapsed, setCollapsed] = useState(false);
   const current = progress(ctx.state, steps, index);
+  const step = steps[current];
+  useTutorialInterlocking(ctx, step);
+  useVisit(step, () => setIndex(current + 1));
   useEffect(() => {
     if (current !== index) setIndex(current);
   }, [current, index]);
-  if (ctx.ui.nav.mode === 'pick') return null;
-  if (collapsed)
-    return (
-      <button
-        className="kw-lesson-small secondary compact"
-        onClick={() => setCollapsed(false)}
-      >
-        <GraduationCap size={16} /> Tutorial
-      </button>
-    );
+  return { current, step, steps };
+}
+
+function useTutorialInterlocking({ state, command }: AppCtx, step?: Lesson) {
+  const c = locomotive(state);
+  const action = busy(state, c) ? undefined : step?.command?.(state, c);
+  const mode = action?.type === 'interlockingMode' ? action.mode : undefined;
+  const blocked =
+    state.reservations.length > 0 || state.preparedRoutes.length > 0;
+  const requested = useRef<typeof mode>(undefined);
+  useEffect(() => {
+    if (!mode || mode === state.interlockingMode || blocked) {
+      requested.current = undefined;
+      return;
+    }
+    if (requested.current === mode) return;
+    requested.current = mode;
+    command({ type: 'interlockingMode', mode });
+  }, [blocked, command, mode, state.interlockingMode]);
+}
+
+function mapCovered(ctx: AppCtx, step?: Lesson) {
+  const { industryDialog, logOpen, handbook, serviceDialog } = ctx.ui.panels;
   return (
-    <LessonCard
-      ctx={ctx}
-      step={steps[current]}
-      index={current}
-      count={steps.length}
-      collapse={() => setCollapsed(true)}
-    />
+    industryDialog ||
+    logOpen ||
+    handbook ||
+    serviceDialog ||
+    (ctx.ui.nav.mode === 'pick' && !step?.shunting)
+  );
+}
+
+function CollapsedLesson({ expand }: { expand: () => void }) {
+  return (
+    <button className="kw-lesson-small secondary compact" onClick={expand}>
+      <GraduationCap size={16} /> Tutorial
+    </button>
+  );
+}
+
+function useLocomotiveGuide(selected: boolean, lessonIndex: number) {
+  const [guide, setGuide] = useState<'unseen' | 'open' | 'used' | number>(
+    'unseen',
+  );
+  const offered = guide === lessonIndex;
+  useEffect(() => {
+    if (selected && guide === 'unseen') setGuide(lessonIndex);
+    if (typeof guide === 'number' && (!selected || !offered)) setGuide('used');
+    if (!selected && guide === 'open') setGuide('used');
+  }, [selected, guide, lessonIndex, offered]);
+  return {
+    open: selected && guide === 'open',
+    offer: selected && offered ? () => setGuide('open') : undefined,
+    close: () => setGuide('used'),
+  };
+}
+
+export function Albrecht({ ctx }: Props) {
+  const [collapsed, setCollapsed] = useState(false);
+  const { current, step, steps } = useCourse(ctx);
+  const guide = useLocomotiveGuide(
+    ctx.sel.vehicle?.id === 't11-01' && !ctx.sel.consist?.offstage,
+    current,
+  );
+  if (mapCovered(ctx, step)) return null;
+  if (guide.open)
+    return <UiGuide pages={locomotiveGuide} onClose={guide.close} />;
+  if (collapsed) return <CollapsedLesson expand={() => setCollapsed(false)} />;
+  return (
+    <>
+      {step?.shunting ? (
+        <ShuntingTargets ctx={ctx} targets={step.shunting} />
+      ) : (
+        step && <Highlight ctx={ctx} step={step} />
+      )}
+      <LessonCard
+        ctx={ctx}
+        step={step}
+        index={current}
+        count={steps.length}
+        collapse={() => setCollapsed(true)}
+        explainLocomotive={step ? guide.offer : undefined}
+      />
+    </>
   );
 }

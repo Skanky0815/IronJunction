@@ -131,7 +131,12 @@ export type Command =
 export type WorkerRequest =
   | { type: 'command'; command: Command }
   | { type: 'load'; state: unknown; requestId?: number }
-  | { type: 'start'; fixedTimetable: boolean; level?: string }
+  | {
+      type: 'start';
+      fixedTimetable: boolean;
+      level?: string;
+      tutorial?: boolean;
+    }
   | { type: 'snapshot' }
   | { type: 'ack' };
 export type WorkerResponse =

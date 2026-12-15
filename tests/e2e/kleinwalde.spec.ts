@@ -54,15 +54,15 @@ test('Holzplatz, Ladestraße und Rampe sind mit ausgeschalteter Kulisse anklickb
   }
 });
 
-for (const [seconds, before, after] of [
-  [779, '2/1/2/1/1', '2/1/2/0/1'],
-  [1260, '2/1/2/0/2', null],
-  [2637, '1/1/0/0/2', '0/1/0/0/2'],
+for (const [level, seconds, before, after] of [
+  ['e2e-kleinwalde-laden-779', 779, '2/1/2/1/1', '2/1/2/0/1'],
+  ['e2e-kleinwalde-laden-1260', 1260, '2/1/2/0/2', null],
+  ['e2e-kleinwalde-laden-2637', 2637, '1/1/0/0/2', '0/1/0/0/2'],
 ] as const) {
   test(
     'Kleinwalde zeichnet den Lagerstand nach ' + seconds + ' Sekunden',
     async ({ page }) => {
-      await openTestLevel(page, 'e2e-kleinwalde-laden-' + seconds, false);
+      await openTestLevel(page, level, false);
       const map = page.getByTestId('world-map');
       await expect(map).toHaveAttribute('data-kleinwalde-stock', before);
       if (!after) return;

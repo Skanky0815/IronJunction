@@ -4,6 +4,7 @@ import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 import { snapshotGate } from './snapshot-gate';
+import { tickKleinwaldeTutorial } from '../simulation/kleinwalde-tutorial';
 import { kleinwalde } from '../simulation/kleinwalde';
 import { buildTestLevel } from '../test-levels/levels';
 function newGame(fixedTimetable: boolean) {
@@ -12,6 +13,7 @@ function newGame(fixedTimetable: boolean) {
   return game;
 }
 let state = newGame(false);
+let advance = tick;
 const gate = snapshotGate((requestId) =>
   self.postMessage({
     type: 'snapshot',
@@ -31,8 +33,17 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const requestId = request.type === 'load' ? request.requestId : undefined;
   try {
     if (request.type === 'command') applyCommand(state, request.command);
-    if (request.type === 'load') state = validateSave(request.state);
-    if (request.type === 'start') state = startState(request);
+    if (request.type === 'load') {
+      state = validateSave(request.state);
+      advance = tick;
+    }
+    if (request.type === 'start') {
+      state = startState(request);
+      advance =
+        request.level === 'kleinwalde' && request.tutorial
+          ? tickKleinwaldeTutorial
+          : tick;
+    }
     publish(requestId);
   } catch (e) {
     self.postMessage({
@@ -44,6 +55,6 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 };
 setInterval(() => {
   if (state.paused) return;
-  for (let i = 0; i < state.speed; i++) tick(state, FIXED_DT);
+  for (let i = 0; i < state.speed; i++) advance(state, FIXED_DT);
   publish();
 }, FIXED_DT * 1000);

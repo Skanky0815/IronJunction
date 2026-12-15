@@ -8,6 +8,7 @@ type DialogProps = {
   className?: string;
   onClose: () => void;
   toolbar?: ReactNode;
+  overlay?: ReactNode;
   belowHeader?: boolean;
   children: ReactNode;
 };
@@ -31,7 +32,7 @@ function DialogHeader({ label, title, onClose }: DialogProps) {
 }
 
 export function Dialog(props: DialogProps) {
-  const { label, size, className = '', onClose, toolbar, children } = props;
+  const { label, size, className = '', onClose, toolbar, overlay } = props;
   return (
     <div
       className={`modal-backdrop ${props.belowHeader ? 'below-header' : ''}`}
@@ -51,7 +52,8 @@ export function Dialog(props: DialogProps) {
       >
         <DialogHeader {...props} />
         {toolbar && <div className="app-dialog-toolbar">{toolbar}</div>}
-        <div className="app-dialog-body">{children}</div>
+        <div className="app-dialog-body">{props.children}</div>
+        {overlay}
       </section>
     </div>
   );
