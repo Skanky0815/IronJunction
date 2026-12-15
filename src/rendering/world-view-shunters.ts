@@ -141,7 +141,7 @@ function drawGrabRail(
 }
 
 function slotFrame(s: GameState, v: Vehicle, end: 1 | -1, pose: Pose) {
-  if (v.kind === 'locomotive') return locoSlotFrame(s, v, end, pose);
+  if (v.kind === 'locomotive') return locoSlotFrame(s, v, pose);
   return { pose: shunterMount(s, v, end, pose), dx: 0 };
 }
 

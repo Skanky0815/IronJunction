@@ -120,3 +120,36 @@ test('Rangierer im Testgleis zeigt Stirntritt, Treppe und Bühne', async ({
     ).toBeVisible();
   }
 });
+
+test('Tenderloks zeigen den Rangierer am Führerhaus', async ({ page }) => {
+  await page.goto('/asset-lab.html?setup=tenderloks');
+  const list = page.getByRole('listbox', {
+    name: 'Platziertes Objekt auswählen',
+  });
+  for (const name of [
+    /T3 mit Rangierer/,
+    /T11 mit Rangierer/,
+    /T 16.1 mit Rangierer/,
+  ]) {
+    const option = list.getByRole('option', { name });
+    await expect(option).toHaveCount(1);
+    await list.selectOption({ label: await option.innerText() });
+    await page.getByRole('button', { name: '180° drehen' }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: name }),
+    ).toBeVisible();
+  }
+});
+
+test('Schlepptenderloks zeigen alle vier Führerhausleitern', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=schlepptender');
+  const list = page.getByRole('listbox', {
+    name: 'Platziertes Objekt auswählen',
+  });
+  for (const model of ['G 3', 'G 8.1', 'P 8', 'S 9'])
+    await expect(
+      list.getByRole('option', { name: model + ' mit Rangierer' }),
+    ).toHaveCount(1);
+});

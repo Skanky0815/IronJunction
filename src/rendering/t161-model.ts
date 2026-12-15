@@ -6,7 +6,6 @@ import { t161Interior } from './t161-interior';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { COUPLING_PIN_Z, COUPLING_PIVOT_INSET } from './screw-coupling-model';
 import { t161Root, t161Lamp, t161Light } from './t161-anchors';
-import { locoShuntingSteps } from './loco-shunting-steps';
 import { T11 } from './t11-spec';
 import { t11OvalWindow } from './t11-oval-window';
 import { ovalSunshade } from './cab-sunshade';
@@ -200,7 +199,6 @@ export function placedT161Parts(
 ) {
   const parts = [
     ...frame(),
-    ...locoShuntingSteps('Preußische T 16.1', 't161', false),
     ...t161Gear(rotation),
     ...(chassis
       ? []

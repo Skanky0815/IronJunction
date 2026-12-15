@@ -48,22 +48,32 @@ import {
   locoCrewSetup,
 } from './asset-lab-loco-crew';
 import type { LabView } from './asset-lab-drawing';
+const tenderSetup = () =>
+  new URLSearchParams(location.search).get('setup') === 'schlepptender';
+const tankSetup = () =>
+  new URLSearchParams(location.search).get('setup') === 'tenderloks';
 const shunterSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'rangierer';
 export const personnelKey = () =>
   !personnelSetup()
     ? null
-    : shunterSetup()
-      ? 'ironjunction.assetLab.rangierer.v4'
-      : workshopSetup()
-        ? 'ironjunction.assetLab.wartung.v2'
-        : 'ironjunction.assetLab.personnel.v2';
+    : tenderSetup()
+      ? 'ironjunction.assetLab.schlepptender.v1'
+      : tankSetup()
+        ? 'ironjunction.assetLab.tenderloks.v1'
+        : shunterSetup()
+          ? 'ironjunction.assetLab.rangierer.v4'
+          : workshopSetup()
+            ? 'ironjunction.assetLab.wartung.v2'
+            : 'ironjunction.assetLab.personnel.v2';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
   [
     'wartung',
     'personnel',
     'rangierer',
+    'tenderloks',
+    'schlepptender',
     'brakeman',
     'brake-cabs',
     'station-people',
@@ -78,15 +88,17 @@ export const personnelZoom = () =>
         ? (document.querySelector('#viewport')!.clientWidth - 50) / 52
         : Infinity,
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (brakeShelterSetup()
-        ? 36
-        : brakeCabComparison()
-          ? 38
-          : brakeCabSetup() && !brakeCabDetail()
-            ? 52
-            : locoCrewSetup()
-              ? 125
-              : 30),
+      (tenderSetup()
+        ? 47
+        : brakeShelterSetup()
+          ? 36
+          : brakeCabComparison()
+            ? 38
+            : brakeCabSetup() && !brakeCabDetail()
+              ? 52
+              : locoCrewSetup()
+                ? 125
+                : 30),
     (document.querySelector('#viewport')!.clientHeight - 55) /
       (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),
   );
@@ -111,6 +123,14 @@ export function personnelCatalogue(): Record<string, Definition> {
   );
 }
 export function personnelDefaults(): LabAsset[] {
+  if (tenderSetup()) return tenderDefaults();
+  if (tankSetup())
+    return [
+      { id: 'L01', kind: 'personnel:t3-shunter', x: -5, y: -7, angle: 0 },
+      { id: 'L02', kind: 'personnel:t11-shunter', x: -5, y: 1, angle: 0 },
+      { id: 'L03', kind: 'personnel:t161-shunter', x: -5, y: 8, angle: 0 },
+      { id: 'S01', kind: 'interlocking', x: 10, y: 0, angle: 0 },
+    ];
   if (shunterSetup())
     return [
       { id: 'T01', kind: 'personnel:wagon-sml', x: -5, y: -7, angle: Math.PI },
@@ -183,8 +203,16 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
   view.hits.set(asset.id, object);
   retainNature(view, asset, object);
 }
+function describeTankEngines() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'Tenderloks · Führerhausaufstiege';
+  document.querySelector('footer')!.textContent =
+    'L01 · T 3 · L02 · T 11 · L03 · T 16.1 · S01 · Stellwerk zum Größenvergleich';
+}
 export function describePersonnel() {
   if (!personnelSetup()) return;
+  if (tenderSetup()) return describeTender();
+  if (tankSetup()) return describeTankEngines();
   if (shunterSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Rangierer · Mitfahrhaltungen';
@@ -291,6 +319,12 @@ function personnelVariants(): Record<string, string> {
 }
 function engineVariants() {
   return {
+    'g3-shunter': 'G 3 mit Rangierer',
+    'g81-shunter': 'G 8.1 mit Rangierer',
+    'p8-shunter': 'P 8 mit Rangierer',
+    's9-shunter': 'S 9 mit Rangierer',
+    't11-shunter': 'E · T11 mit Rangierer',
+    't161-shunter': 'E · T 16.1 mit Rangierer',
     't3-shunter': 'E · T3 mit Rangierer',
     t3: 'E · T3 mit Personal',
     t161: 'E · T 16.1 mit Personal',
@@ -301,4 +335,25 @@ function engineVariants() {
     'cab-cutaway': 'F · Führerstand · Einblick',
     'cab-cutaway-reverse': 'F · Führerstand · Einblick bei Rückwärtsfahrt',
   };
+}
+
+function tenderDefaults(): LabAsset[] {
+  return [
+    ...['g3', 'g81', 'p8', 's9'].map((k, i) => ({
+      id: 'L0' + (i + 1),
+      kind: 'personnel:' + k + '-shunter',
+      x: i % 2 ? 11 : -11,
+      y: i < 2 ? -6 : 3,
+      angle: 0,
+    })),
+    { id: 'S01', kind: 'interlocking', x: 0, y: 10, angle: 0 },
+  ];
+}
+
+function describeTender() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'Fritz · Schlepptenderloks';
+  document.querySelector('footer')!.textContent =
+    'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
+  return;
 }

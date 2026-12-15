@@ -1,6 +1,6 @@
 import { T3_GEOMETRY } from './t3-geometry';
-import { G3_FRONT } from './g3-geometry';
-import { S9_FRONT } from './s9-geometry';
+import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
+import { S9_FRONT, S9_TENDER_FRONT } from './s9-geometry';
 export const SHUNTER_PLATFORMS = new Set([
   'g',
   'nm',
@@ -43,30 +43,35 @@ export const SHUNTER_PLATFORMS = new Set([
 ]);
 
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
-export type LocoSlot = { x: number; y: number; z: number; beam: number };
+export type LocoSlot = { x: number; y: number; z: number; beam: number | null };
 export type LocoSlots = { front: LocoSlot; rear: LocoSlot };
 
-function slots(front: number, rear = -front, center = 0): LocoSlots {
+function cabLadder(x: number, y: number, z: number): LocoSlots {
+  const stand = { x, y, z, beam: null };
+  return { front: stand, rear: stand };
+}
+
+function slots(x: number, y: number, z: number, rear: number): LocoSlots {
   const slot = (beam: number) => ({
     beam,
-    x: center + beam + Math.sign(beam) * FRONT_STEP.reach,
+    x: beam + Math.sign(beam) * FRONT_STEP.reach,
     y: FRONT_STEP.y,
     z: FRONT_STEP.top,
   });
-  return { front: slot(front), rear: slot(rear) };
+  return { front: { x, y, z, beam: null }, rear: slot(rear) };
 }
 export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
-  'Preußische T 3': slots(
-    T3_GEOMETRY.frameFront,
-    T3_GEOMETRY.frameRear,
-    T3_GEOMETRY.center,
+  'Preußische T 3': cabLadder(
+    T3_GEOMETRY.frameRear + T3_GEOMETRY.center + 1.035,
+    1.49,
+    0.915,
   ),
-  'Preußische T 16.1': slots(5.68),
-  'Preußische T 11': slots(4.945),
-  'Preußische G 8.1': slots(8.495),
-  'Preußische P 8': slots(8.8925, -8.6425),
-  'Preußische S 9': slots(S9_FRONT - 0.65),
-  'Preußische G 3': slots(G3_FRONT - 0.65, -G3_FRONT + 0.62),
+  'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
+  'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
+  'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
+  'Preußische P 8': slots(-2.465, 1.56, 0.92, -8.6425),
+  'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),
+  'Preußische G 3': slots(G3_TENDER_FRONT - 0.35, 1.45, 0.88, -G3_FRONT + 0.62),
 };
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;

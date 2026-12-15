@@ -43,33 +43,7 @@ function apron() {
         P8.black,
       ),
     ),
-    ...frontSteps(),
   ];
-}
-function frontSteps() {
-  return [-1, 1].flatMap((s) => [
-    box(
-      8.33 + P8.frontExtension,
-      s * 1.28 - 0.16,
-      0.58,
-      0.33,
-      0.32,
-      0.035,
-      P8.red,
-    ),
-    tube(
-      point(8.5 + P8.frontExtension, s * 1.25, 0.58),
-      point(8.5 + P8.frontExtension, s * 1.25, 1.12),
-      0.022,
-      P8.red,
-    ),
-    tube(
-      point(8.31 + P8.frontExtension, s * 1.13, 1.22),
-      point(8.31 + P8.frontExtension, s * 1.13, 1.91),
-      0.022,
-      P8.green,
-    ),
-  ]);
 }
 function pump(x: number, s: number) {
   return [

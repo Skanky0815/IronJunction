@@ -1,0 +1,94 @@
+import { placedG81Parts } from '../../src/rendering/g81-model';
+import { placedP8Parts } from '../../src/rendering/p8-model';
+import { placedG3Parts } from '../../src/rendering/g3-model';
+import { placedS9Parts } from '../../src/rendering/s9-model';
+import { expect, it } from 'vitest';
+import { locoSlot } from '../../src/shared/shunter-platforms';
+import { point, transform } from '../../src/rendering/modular/assembly';
+import { locoRide } from '../../src/rendering/shunter-ride';
+import { mountedShunter } from '../../src/rendering/personnel-mounts';
+import { placedT3Parts } from '../../src/rendering/t3-model';
+import { placedT11Parts } from '../../src/rendering/t11-model';
+import { placedT161Parts } from '../../src/rendering/t161-model';
+
+it.each([
+  ['Preußische G 3', placedG3Parts],
+  ['Preußische G 8.1', placedG81Parts],
+  ['Preußische S 9', placedS9Parts],
+  ['Preußische P 8', placedP8Parts],
+  ['Preußische T 3', placedT3Parts],
+  ['Preußische T 11', placedT11Parts],
+  ['Preußische T 16.1', placedT161Parts],
+] as const)(
+  'places both boots on the cab ladder of %s in either direction',
+  (model, build) => {
+    const parts = build();
+    expect(parts.some((p) => p.id.includes(':shunt-step:front'))).toBe(false);
+    for (const side of [-1, 1] as const) {
+      const slot = locoSlot(model, 1)!;
+      const steps = parts.flatMap((p) =>
+        p.shapes.flatMap((s) => {
+          if (s.kind !== 'box') return [];
+          const from = transform(s.from, p.position, p.angle);
+          if (Math.abs(from.z + s.size.z - slot.z) > 1e-6) return [];
+          return [{ from, size: s.size }];
+        }),
+      );
+      for (const facing of [-1, 1] as const) {
+        const rider = mountedShunter(
+          point(slot.x, side * slot.y, slot.z),
+          facing,
+          locoRide(model, 1),
+        );
+        const boots = rider.filter((p) => p.id.includes(':boot:'));
+        expect(boots).toHaveLength(2);
+        for (const boot of boots) {
+          const sole = boot.shapes.find((s) => s.kind === 'box')!;
+          const foot = transform(
+            point(
+              sole.from.x + sole.size.x / 2,
+              sole.from.y + sole.size.y / 2,
+              sole.from.z,
+            ),
+            boot.position,
+            boot.angle,
+          );
+          expect(foot.z).toBeCloseTo(slot.z);
+          expect(
+            steps.some(
+              ({ from, size }) =>
+                foot.x >= from.x &&
+                foot.x <= from.x + size.x &&
+                foot.y >= from.y &&
+                foot.y <= from.y + size.y,
+            ),
+          ).toBe(true);
+        }
+        const head = rider.find((p) => p.id.endsWith(':head'))!;
+        expect(Math.cos(head.angle)).toBeCloseTo(facing);
+      }
+    }
+  },
+);
+
+it.each(['G 3', 'G 8.1', 'P 8', 'S 9', 'T 3', 'T 11', 'T 16.1'])(
+  'keeps the torso facing %s while only the head turns',
+  (name) => {
+    const model = 'Preußische ' + name;
+    for (const end of [-1, 1] as const)
+      for (const side of [-1, 1] as const) {
+        const slot = locoSlot(model, end)!;
+        for (const facing of [-1, 1] as const) {
+          const rider = mountedShunter(
+            point(slot.x, side * slot.y, slot.z),
+            facing,
+            locoRide(model, end),
+          );
+          const torso = rider.find((p) => p.id.endsWith(':torso'))!;
+          const head = rider.find((p) => p.id.endsWith(':head'))!;
+          expect(Math.sin(torso.angle)).toBeCloseTo(-side);
+          expect(Math.cos(head.angle)).toBeCloseTo(facing);
+        }
+      }
+  },
+);

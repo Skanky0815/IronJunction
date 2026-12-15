@@ -1,3 +1,4 @@
+import { locoRide } from './shunter-ride';
 import { locoSlot } from '../shared/shunter-platforms';
 import { placedT161Parts } from './t161-model';
 import { brakeCabStudy } from './brake-cab-studies';
@@ -130,15 +131,17 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
 const OPEN_CAB =
   /roof|vent|t161:(cab|cab-return|trim):1$|:cab-side:1$|:cab-door:1$/;
 function crewStudy(variant: string) {
-  if (variant === 't3-shunter') {
-    const p = locoSlot('Preußische T 3', 1)!;
-    return [
-      ...placedT3Parts(),
-      ...mountedShunter(point(p.x, p.y, p.z), 1, 'free'),
-    ];
-  }
   const [kind, ...rest] = variant.split('-');
   const study = CREW_STUDIES[kind];
+  if (study && rest[0] === 'shunter') {
+    const [model, body] = study;
+    const end = rest.includes('rear') ? -1 : 1;
+    const p = locoSlot(model, end)!;
+    return [
+      ...body(),
+      ...mountedShunter(point(p.x, p.y, p.z), 1, locoRide(model, end)),
+    ];
+  }
   const open = rest.includes('open'),
     reverse = rest.includes('reverse');
   if (!study || rest.some((r) => r !== 'open' && r !== 'reverse')) return null;

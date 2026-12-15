@@ -33,13 +33,12 @@ export function shunterAnchor(
 export function locoSlotFrame(
   s: GameState,
   v: Vehicle,
-  end: 1 | -1,
   pose: Pose,
 ): { pose: Pose; dx: number } {
   const offset = OFFSETS[v.model];
   if (!offset || vehicleParts(v.model, v.length).length < 2)
     return { pose, dx: 0 };
-  const unit: Unit = end > 0 ? 'engine' : 'tender';
+  const unit: Unit = 'tender';
   const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
   return part ? { pose: part, dx: offset(unit) } : { pose, dx: 0 };
 }

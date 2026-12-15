@@ -1,14 +1,21 @@
-import { locoGrip } from './loco-shunting-steps';
 import type { Vehicle } from '../shared/types';
 import { vehicleKind } from './vehicle-kinds';
-import { FRONT_STEP } from '../shared/shunter-platforms';
+import { FRONT_STEP, locoSlot } from '../shared/shunter-platforms';
 import { shunterAnchor } from './shunter-anchors';
 
-export type Ride = 'free' | 'front' | 'stair' | 'deck' | 'side' | 'access';
+export type Ride =
+  | 'ladder'
+  | 'ladder-wide'
+  | 'tender'
+  | 'free'
+  | 'front'
+  | 'stair'
+  | 'deck'
+  | 'side'
+  | 'access';
 
 export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
-  if (v.kind === 'locomotive')
-    return locoGrip(v.model, end) === 'none' ? 'free' : 'front';
+  if (v.kind === 'locomotive') return locoRide(v.model, end);
   const kind = vehicleKind(v);
   const stand = shunterAnchor(v, end);
   if (stand?.z === FRONT_STEP.top && Math.abs(stand.y) === FRONT_STEP.y)
@@ -21,4 +28,11 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   if (end > 0 && (v.brakeCab || kind === 'ssml' || kind === 'ommk'))
     return 'access';
   return 'side';
+}
+
+export function locoRide(model: string, end: 1 | -1): Ride {
+  const slot = locoSlot(model, end);
+  if (!slot) return 'free';
+  if (slot.beam !== null) return 'tender';
+  return model === 'Preußische T 16.1' ? 'ladder-wide' : 'ladder';
 }

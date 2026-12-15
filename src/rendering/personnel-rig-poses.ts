@@ -66,16 +66,33 @@ function frontRide(side: number, deck: boolean, endSign: number): RigAngles {
   };
 }
 
+function ladderRide(side: number, wide: boolean): RigAngles {
+  const leg = wide ? limb(0.23, 0.15) : limb(0.16, 0.16);
+  const hand = (s: number) => ({
+    swing: wide ? -0.26 : 0.35,
+    bend: wide ? 2.45 : 1.75,
+    wristTurn: s * (wide ? 0.59 : 1.1),
+  });
+  return {
+    lean: 0,
+    look: (Math.sign(side) * Math.PI) / 2,
+    legs: [leg, leg],
+    arms: [hand(-1), hand(1)],
+  };
+}
+
 export function ridingRig(
   side: number,
   style: Ride = 'side',
   endSign = Math.sign(side),
 ): RigAngles {
-  if (style === 'free')
+  if (style === 'ladder' || style === 'ladder-wide')
+    return ladderRide(side, style === 'ladder-wide');
+  if (style === 'free' || style === 'tender')
     return {
       lean: 0,
       stance: 0.082,
-      yaw: (Math.sign(side) * Math.PI) / 2,
+      [style === 'tender' ? 'look' : 'yaw']: (Math.sign(side) * Math.PI) / 2,
       legs: [limb(0.06, 0.12), limb(0.06, 0.12)],
       arms: [limb(0.06, 0.2), limb(-0.06, 0.24)],
     };
