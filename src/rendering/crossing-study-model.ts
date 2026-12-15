@@ -93,6 +93,22 @@ export function placedCrossingMovingParts(
   return placeCrossing(parts, angle).filter(crossingMovingPart);
 }
 
+export function placedCrossingAttendant(
+  attendant: CrossingAttendant,
+  angle: number,
+  width: number,
+) {
+  const p = crossingWinchPosition(width);
+  const parts = located(
+    crossingAttendantParts(attendant),
+    'winch',
+    p.x,
+    p.y,
+    CROSSING_WINCH_YAW,
+  );
+  return placeCrossing(parts, angle).filter(crossingMovingPart);
+}
+
 function placeCrossing(parts: Part[], angle: number) {
   return placeAssembly({ id: 'crossing', parts }, {}).map((p) => ({
     ...p,

@@ -4,6 +4,9 @@ import { box, tube, surface } from './platform-primitives';
 
 export const CROSSING_WINCH_OUTLET = point(0, -0.2, 0.12);
 
+export const WINCH_HEIGHT = 0.85;
+export const barrierAngle = (open: number) => open * Math.PI * 0.46;
+
 const IRON = 0x4e5750;
 const part = (id: string, shapes: Part['shapes']): Part => ({
   id,
@@ -12,7 +15,7 @@ const part = (id: string, shapes: Part['shapes']): Part => ({
 });
 
 export function crossingBarrierParts(open: number, length = 5.8): Part[] {
-  const angle = open * Math.PI * 0.46;
+  const angle = barrierAngle(open);
   return [
     part('barrier:foot', [
       box(-0.4, -0.4, 0, 0.8, 0.8, 0.15, 0x99917d, 'platformStone'),
@@ -138,13 +141,24 @@ function winchBase(): Part['shapes'] {
     ...[-1, 1].map((side) =>
       box(-0.13, side * 0.18, 0.12, 0.26, 0.06, 0.92, IRON, 'platformIron'),
     ),
-    tube(point(0, -0.3, 0.85), point(0, 0.4, 0.85), 0.14, IRON, 'platformIron'),
+    tube(
+      point(0, -0.3, WINCH_HEIGHT),
+      point(0, 0.4, WINCH_HEIGHT),
+      0.14,
+      IRON,
+      'platformIron',
+    ),
   ];
 }
 
 function winchShapes(crank: number): Part['shapes'] {
   return [
-    tube(point(0, 0.42, 0.85), crossingWinchGrip(crank, 0.42), 0.035, IRON),
+    tube(
+      point(0, 0.42, WINCH_HEIGHT),
+      crossingWinchGrip(crank, 0.42),
+      0.035,
+      IRON,
+    ),
     tube(
       crossingWinchGrip(crank, 0.42),
       crossingWinchGrip(crank),
@@ -156,5 +170,9 @@ function winchShapes(crank: number): Part['shapes'] {
 }
 
 export function crossingWinchGrip(crank: number, y = 0.64) {
-  return point(Math.cos(crank) * 0.28, y, 0.85 + Math.sin(crank) * 0.28);
+  return point(
+    Math.cos(crank) * 0.28,
+    y,
+    WINCH_HEIGHT + Math.sin(crank) * 0.28,
+  );
 }

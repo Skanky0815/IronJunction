@@ -124,7 +124,7 @@ export function createFrameRenderer(
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
     cacheSnapshotPoses(s);
-    const animated = extras(s, seconds);
+    const animated = extras(s, seconds, interpolator.time ?? s.time);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
     ctx.element.dataset.openCargoDoors = g10.doorsLabel();
@@ -305,7 +305,7 @@ function createFrameExtras(
     couplers = createCouplers(ctx),
     follow = createFollower(ctx, camera),
     clear = createClearing(ctx, camera);
-  return (s: GameState, seconds: number) => {
+  return (s: GameState, seconds: number, time: number) => {
     const props = ctx.props.current;
     follow(s, ctx.app.ticker.elapsedMS / 1000);
     return [
@@ -317,7 +317,7 @@ function createFrameExtras(
       facilities.stage(props.state),
       facilities.coaling(props.state, camera.view),
       facilities.cranes(props.state, camera.view),
-      facilities.crossing(props.state, camera.view),
+      facilities.crossing(props.state, camera.view, time),
       couplers(s, camera.view),
       paintFrameSignals(ctx, s, seconds, camera, motion.matches),
       paintWorldTurnouts(ctx, props.state, seconds, motion.matches),

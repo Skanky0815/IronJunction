@@ -43,6 +43,16 @@ function reservation(
 }
 
 describe('Straßenschranke am vorhandenen Block', () => {
+  it('bewegt Baum und Kurbel zwischen zwei Simulationsschritten synchron', () => {
+    const { s, site } = setup();
+    const previous = { open: 0.5, time: s.time - 0.05 };
+    const time = previous.time + 1 / 60;
+    const frame = roadCrossingMotion(s, site, previous, time);
+    expect(frame.open).toBeCloseTo(0.5 + 1 / 720, 8);
+    expect(frame.attendant.crank).toBeCloseTo(frame.open * Math.PI * 12, 8);
+    expect(roadCrossingMotion(s, site, frame, time).open).toBe(frame.open);
+  });
+
   it('schließt bei einer Reservierung entfernt vom Straßenquerschnitt', () => {
     const { s, site, range } = setup();
     s.reservations.push(

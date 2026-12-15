@@ -1,3 +1,4 @@
+import { crossingRotor, crossingRotors } from '../rendering/crossing-animation';
 import { createPlatformObject } from '../rendering/platform-drawing';
 import type { PlatformKind } from '../rendering/platform-model';
 import { point } from '../rendering/modular/assembly';
@@ -73,14 +74,18 @@ export function drawCrossingStudy(
   angle: number,
 ) {
   const motion = crossingLabMotion(preview);
-  const parts = placedCrossingParts(
-    variant,
-    motion.open,
-    angle,
-    motion.attendant,
-  );
+  const parts = placedCrossingParts(variant, 0, angle, motion.attendant);
   car.label = `scenery:crossing:${variant}`;
-  addCrossingLayers(car, view, parts);
+  const rotate = crossingRotors(car, parts, {
+    ...view.coalMaterials,
+    ...view.platformMaterials,
+  });
+  rotate(motion.open, motion.attendant.crank);
+  addCrossingLayers(
+    car,
+    view,
+    parts.filter((p) => !crossingRotor(p)),
+  );
   addCrossingWarningText(car, parts);
 }
 

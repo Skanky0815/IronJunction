@@ -1,3 +1,6 @@
+import { crossingRotors } from './crossing-animation';
+import { gpuScope } from './gpu/gpu-routing';
+import { poseAssembly } from './gpu/gpu-pose';
 import { liftCrossingPart } from './road-crossing-ground';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
@@ -6,7 +9,7 @@ import { paintAssemblyParts } from './modular/drawing';
 import {
   crossingMovingPart,
   placedCrossingParts,
-  placedCrossingMovingParts,
+  placedCrossingAttendant,
 } from './crossing-study-model';
 import { addCrossingWarningText } from './crossing-warning-drawing';
 import { roadCrossingSite } from './road-crossing-site';
@@ -20,29 +23,28 @@ const moving = crossingMovingPart;
 const included = (p: PlacedPart) =>
   !['crossing:road', 'crossing:planks'].includes(p.id);
 
+type Site = NonNullable<ReturnType<typeof roadCrossingSite>>;
+const closedParts = (site: Site) =>
+  placedCrossingParts('complete', 0, site.angle, undefined, site.width);
+
 type Crossing = ReturnType<typeof buildCrossing>;
 
 export function createRoadCrossing(ctx: WorldContext) {
   const site = roadCrossingSite(ctx.network);
   if (!site) return () => false;
   const crossing = buildCrossing(ctx, site);
-  return (s: GameState, view: CameraView) => updateCrossing(crossing, s, view);
+  return (s: GameState, view: CameraView, time: number) =>
+    updateCrossing(crossing, s, view, time);
 }
 
-function buildCrossing(
-  ctx: WorldContext,
-  site: NonNullable<ReturnType<typeof roadCrossingSite>>,
-) {
+function buildCrossing(ctx: WorldContext, site: Site) {
   const root = new Container({ label: 'road-crossing' });
   const [fixed, dynamic] = [new ModelLayer(), new ModelLayer()];
   const raised = (p: PlacedPart) => liftCrossingPart(ctx.network, site, p);
-  const parts = placedCrossingParts(
-    'complete',
-    1,
-    site.angle,
-    undefined,
-    site.width,
-  );
+  const parts = closedParts(site);
+  const palette = { ...ctx.artwork.coal, ...ctx.artwork.platform };
+  const rotors = parts.filter(moving).map(raised);
+  const rotate = crossingRotors(root, rotors, palette);
   const base = parts.filter((p) => included(p) && !moving(p)).map(raised);
   paint(fixed, base, ctx);
   root.addChild(fixed, dynamic);
@@ -56,32 +58,52 @@ function buildCrossing(
     site,
     raised,
     previous: undefined as RoadCrossingMotion | undefined,
-    key: '',
+    rotate,
+    palette,
+    last: undefined as ReturnType<typeof roadCrossingMotion> | undefined,
   };
 }
 
-function updateCrossing(c: Crossing, s: GameState, view: CameraView) {
-  const frame = roadCrossingMotion(s, c.site, c.previous);
+function updateCrossing(
+  c: Crossing,
+  s: GameState,
+  view: CameraView,
+  time: number,
+) {
+  const frame = roadCrossingMotion(s, c.site, c.previous, time);
   c.previous = frame;
   const visible = visibleNear(view, c.ctx.element, c.site, 28);
   const changed = c.root.visible !== visible;
   c.root.visible = visible;
   c.ctx.element.dataset.roadCrossing = crossingStatus(frame);
-  const key = JSON.stringify([
-    Math.round(frame.open * 120),
-    frame.attendant.visible,
-    frame.attendant.working,
-  ]);
-  if (!visible || c.key === key) return changed;
-  c.key = key;
-  const parts = placedCrossingMovingParts(
-    frame.open,
-    c.site.angle,
-    frame.attendant,
-    c.site.width,
-  );
-  paint(c.dynamic, parts.filter(moving).map(c.raised), c.ctx);
+  const { open, attendant } = frame;
+  if (
+    !visible ||
+    (c.last?.open === open &&
+      c.last.attendant.visible === attendant.visible &&
+      c.last.attendant.working === attendant.working)
+  )
+    return changed;
+  c.last = frame;
+  c.rotate(open, attendant.crank);
+  c.dynamic.visible = attendant.visible;
+  if (attendant.visible) drawAttendant(c, attendant);
   return true;
+}
+
+function drawAttendant(
+  c: Crossing,
+  attendant: ReturnType<typeof roadCrossingMotion>['attendant'],
+) {
+  const parts = placedCrossingAttendant(
+    attendant,
+    c.site.angle,
+    c.site.width,
+  ).map(c.raised);
+  gpuScope(() => {
+    if (!poseAssembly(c.dynamic, parts, c.palette))
+      paint(c.dynamic, parts, c.ctx);
+  });
 }
 
 function crossingStatus(frame: ReturnType<typeof roadCrossingMotion>) {

@@ -29,18 +29,19 @@ export function roadCrossingMotion(
   s: GameState,
   site: RoadCrossingSite,
   previous?: RoadCrossingMotion,
+  time = s.time,
 ) {
   const demand = roadCrossingDemand(s, site);
-  const dt = previous && s.time >= previous.time ? s.time - previous.time : 0;
+  const dt = previous && time >= previous.time ? time - previous.time : 0;
   const initial = demand.close ? 0 : 1;
-  const before = previous && s.time >= previous.time ? previous.open : initial;
+  const before = previous && time >= previous.time ? previous.open : initial;
   const open = demand.crossingOccupied
     ? 0
     : Math.max(0, Math.min(1, before + ((demand.close ? -1 : 1) * dt) / 12));
   const working = open !== before || (open > 0 && open < 1);
   return {
     open,
-    time: s.time,
+    time,
     occupied: demand.occupied,
     attendant: {
       visible: working || demand.close,
