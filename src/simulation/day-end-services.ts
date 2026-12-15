@@ -48,7 +48,6 @@ function resetService(s: GameState, key: RegularService) {
   t.cooldown = 0;
   t.waitReason = '';
   if ('dwellRemaining' in t) t.dwellRemaining = 0;
-  if ('crossingPartnerVisit' in t) delete t.crossingPartnerVisit;
   const side = travelOf(t.direction);
   const portal = serviceEntry(s.network, lineService(key), side);
   Object.assign(c, offstageAt(portal, consistLength(s, c)));

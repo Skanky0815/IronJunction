@@ -45,7 +45,6 @@ function recallRegular(s: GameState, recalled: string[]) {
       t.awaitService = null;
     } else {
       delete t.stop;
-      delete t.crossingPartnerVisit;
       t.dwellRemaining = 0;
       if (t.stops === t.visit) t.completedVisits = t.visit;
       else t.visit = t.completedVisits;

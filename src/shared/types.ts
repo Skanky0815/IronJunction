@@ -288,7 +288,6 @@ export type { ServiceFormation };
 export type PassengerTraffic = {
   formation?: ServiceFormation;
   nextFormation?: ServiceFormation | 'standard';
-  crossingPartnerVisit?: number;
   stop?: PassengerStop;
   enabled: boolean;
   interval: number;

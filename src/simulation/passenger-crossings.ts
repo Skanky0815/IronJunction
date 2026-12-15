@@ -104,34 +104,3 @@ export function passengerTrack(s: GameState, p: PassengerTraffic) {
     tracks[p.consistId === s.counterPassenger?.consistId ? 1 : 0] ?? tracks[0]
   );
 }
-
-export function recordCrossingPartner(s: GameState, p: PassengerTraffic) {
-  const other =
-    p.consistId === s.counterPassenger?.consistId
-      ? s.passenger
-      : s.counterPassenger;
-  delete p.crossingPartnerVisit;
-  const slot = CROSSING_TIMES.some(
-    (t) => Math.abs((p.nextDue % 86400) - t) < 0.1,
-  );
-  if (other && (p.consistId === s.counterPassenger?.consistId || slot))
-    p.crossingPartnerVisit =
-      other.visit + (other.phase === 'scheduled' ? 1 : 0);
-}
-export function crossingWait(s: GameState, p: PassengerTraffic) {
-  const other =
-    p.consistId === s.counterPassenger?.consistId
-      ? s.passenger
-      : s.counterPassenger;
-  if (
-    !other ||
-    p.crossingPartnerVisit === undefined ||
-    (!other.enabled && other.phase === 'scheduled')
-  )
-    return false;
-  const waiting = other.stops < p.crossingPartnerVisit;
-  if (waiting)
-    p.waitReason =
-      'Wartet auf den entgegenkommenden Personenzug zur Zugkreuzung.';
-  return waiting;
-}

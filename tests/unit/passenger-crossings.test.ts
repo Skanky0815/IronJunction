@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  crossingWait,
-  nextCrossingDue,
-  recordCrossingPartner,
-} from '../../src/simulation/passenger-crossings';
+import { nextCrossingDue } from '../../src/simulation/passenger-crossings';
 import { passengerCrossingGameSetup } from '../../src/review/passenger-crossing-game-setup';
 import { validateSave } from '../../src/persistence/save';
 import { coachPlatformDoors } from '../../src/rendering/compartment-coach-platform';
@@ -18,25 +14,6 @@ describe('Zwei tägliche Personenzugkreuzungen', () => {
       due = nextCrossingDue(due);
     }
     expect(times).toEqual([36900, 58500, 123300, 144900, 209700, 231300]);
-  });
-
-  it('remembers the awaited arrival even after the partner has departed', () => {
-    const s = passengerCrossingGameSetup();
-    const p = s.passenger!,
-      other = s.counterPassenger!;
-    p.nextDue = 36900;
-    other.phase = 'scheduled';
-    other.stops = 0;
-    other.visit = 0;
-    other.enabled = true;
-    recordCrossingPartner(s, p);
-    expect(crossingWait(s, p)).toBe(true);
-    other.visit = 1;
-    other.stops = 1;
-    expect(crossingWait(s, p)).toBe(false);
-    p.nextDue = 38700;
-    recordCrossingPartner(s, p);
-    expect(p.crossingPartnerVisit).toBeUndefined();
   });
 
   it('saves two disjoint fleets at one island platform and opens only toward its centre', () => {

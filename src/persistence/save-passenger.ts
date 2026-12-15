@@ -70,10 +70,6 @@ function invalidSchedule(
 ) {
   return (
     invalidTimetable(p) ||
-    (p.crossingPartnerVisit !== undefined &&
-      (!Number.isInteger(p.crossingPartnerVisit) ||
-        p.crossingPartnerVisit < 1 ||
-        p.crossingPartnerVisit > 10000)) ||
     !['eastbound', 'westbound'].includes(p.direction) ||
     !passengerPhases.includes(p.phase) ||
     p.dwellRemaining < 0 ||

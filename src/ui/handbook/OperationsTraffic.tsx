@@ -40,8 +40,8 @@ export function TimetableSection() {
         <li>
           Personenzug alle 30 min, D um 9:20 und 18:20 Uhr mit Halt, S und Dg
           zweistündlich, Sonderzüge ohne Takt, Übergabe auf Anforderung. Um
-          10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2; bei
-          Verspätung wartet der erste auf seinen Gegenzug.
+          10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2. Beide
+          fahren nach dem Fahrgastwechsel ab, ohne aufeinander zu warten.
         </li>
         <li>
           Im <b>Zugmeldebuch</b> unter <b>Fahrplan</b> hat jede Fahrt des Tages

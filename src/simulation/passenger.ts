@@ -2,9 +2,7 @@ import { warnOnEntry } from './route-advice';
 import {
   configureCounterPassenger,
   passengerPlatform,
-  recordCrossingPartner,
   nextCrossingDue,
-  crossingWait,
   counterTrainNumber,
 } from './passenger-crossings';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
@@ -201,7 +199,6 @@ function beginPassengerVisit(
   side: string,
 ) {
   preparePassengerVehicles(s, p, c);
-  recordCrossingPartner(s, p);
   p.visit++;
   p.nextDue =
     p.consistId === s.counterPassenger?.consistId
@@ -346,7 +343,7 @@ function advancePassenger(
   if (p.phase === 'approaching') approachHomeSignal(s, p, c, front);
   else if (p.phase === 'atSignal') enterPlatform(s, p, c, platformStop);
   else if (p.phase === 'boarding') {
-    if (p.dwellRemaining > 0 || crossingWait(s, p)) return;
+    if (p.dwellRemaining > 0) return;
     setPhase(s, p, 'departing');
     c.status = 'Abfahrbereit';
   } else if (p.phase === 'departing') departPassenger(s, p, c, front);
