@@ -59,7 +59,7 @@ export function offers(): Offer[] {
       .filter(
         (c) =>
           finishedWagon(c) &&
-          ((c.group === 'Güter' && c.goods?.length) ||
+          ((c.group === 'Güter' && (c.goods?.length || c.key === 'pwg')) ||
             PERSON_OFFERS.includes(c.key)),
       )
       .map((c) =>

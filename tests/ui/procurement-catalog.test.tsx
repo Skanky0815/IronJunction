@@ -144,3 +144,22 @@ it('unterscheidet den eisernen A6 vom A1 und bestellt ihn bei Sachsen', () => {
     model: offers().find((o) => o.label.startsWith('Omk[u]'))!.model,
   });
 });
+
+it('bietet den Pwg unter Güterwagen zum Kauf an', () => {
+  const { latest } = open();
+  fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /^Pwg · Packwagen für Güterzüge/,
+      expanded: false,
+    }),
+  );
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /^Pwg · Packwagen für Güterzüge kaufen$/,
+    }),
+  );
+  expect(latest.state.purchases).toContainEqual(
+    expect.objectContaining({ model: 'Pwg · Packwagen für Güterzüge' }),
+  );
+});
