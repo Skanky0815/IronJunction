@@ -39,19 +39,27 @@ const STATION_EDGES = new Set([
 ]);
 export const BED_COLORS = { sand: 0xb5a185, ballast: 0x8e7c68 };
 
-export const edgeBedKind = (edgeId: string): BedKind =>
-  STATION_EDGES.has(edgeId) ? 'sand' : 'ballast';
+const kleinwalde = (n?: Network) => n?.stations?.[0]?.id === 'kw';
+
+export function edgeBedKind(edgeId: string, n?: Network): BedKind {
+  if (kleinwalde(n)) return edgeId === 'line' ? 'ballast' : 'sand';
+  return STATION_EDGES.has(edgeId) ? 'sand' : 'ballast';
+}
+
+function hasTransition(n: Network, id: string) {
+  return kleinwalde(n) ? id === 'line' : ['west', 'de'].includes(id);
+}
 
 export function trackBedPlan(n: Network): BedStrip[] {
   return Object.values(n.edges).flatMap((edge): BedStrip[] => {
     const base: BedStrip = {
       geometry: edge.geometry,
-      kind: edgeBedKind(edge.id),
+      kind: edgeBedKind(edge.id, n),
       low: 0,
       high: edge.geometry.length,
       alpha: 1,
     };
-    if (!['west', 'de'].includes(edge.id)) return [base];
+    if (!hasTransition(n, edge.id)) return [base];
     const length = Math.min(12, edge.geometry.length);
     return [
       base,

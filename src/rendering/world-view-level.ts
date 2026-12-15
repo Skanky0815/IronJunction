@@ -1,3 +1,5 @@
+import { rememberedCamera } from './world-view-rotation';
+import { sample } from '../simulation/geometry';
 import { focusTownStreet } from './world-view-town-street';
 import type { VehiclePose } from './vehicle-layout';
 import { vehiclePoses } from '../simulation/track';
@@ -29,6 +31,14 @@ function focusRunningGear(
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();
   if (!level) return false;
+  if (level === 'kleinwalde') {
+    if (rememberedCamera().view) return true;
+    const g = ctx.network.edges.line.geometry;
+    const scale =
+      Math.min(ctx.element.clientWidth, ctx.element.clientHeight) / 175;
+    camera.focus(sample(g, g.length - 830), scale);
+    return true;
+  }
   if (focusTownStreet(ctx, camera)) return true;
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,

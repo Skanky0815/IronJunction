@@ -27,6 +27,7 @@ import { g10lSetup, g10lDefaults } from './asset-lab-g10l';
 import {
   workerHouseSetup,
   workerEstateSetup,
+  ruralSetup,
   workerHouseDefaults,
 } from './asset-lab-worker-houses';
 import { expressSetup, expressDefaults } from './asset-lab-express';
@@ -208,6 +209,7 @@ const KEY =
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
   (g10lSetup() ? 'ironjunction.assetLab.g10l.v2' : null) ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
+  (ruralSetup() ? 'ironjunction.assetLab.kleinwalde.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
   (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??

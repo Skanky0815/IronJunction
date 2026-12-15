@@ -35,6 +35,7 @@ export type TreeSpot = {
   y: number;
   scale: number;
   yaw: number;
+  z?: number;
   lod?: TreeLod;
 };
 
@@ -43,7 +44,7 @@ export function createTreeModel(spot: TreeSpot) {
     spot.species,
     scaleBucket(spot.scale),
     spot.lod ?? 'full',
-  )();
+  )(spot.z);
   model.place(spot.x, spot.y, spot.yaw);
   model.root.position.set(spot.x, spot.y);
   model.root.label = `scenery:tree:${spot.species}`;

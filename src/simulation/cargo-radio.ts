@@ -6,6 +6,8 @@ import type { VoiceLine } from '../shared/voice-lines';
 import { siteCharacter, speakerLabel } from '../shared/characters';
 
 const GOODS: Record<Commodity, [string, boolean]> = {
+  Kartoffeln: ['die Kartoffeln', true],
+  Getreidesäcke: ['die Getreidesäcke', true],
   Rundholz: ['die Stämme', true],
   Schnittholz: ['die Bretter', true],
   Stückgut: ['die Kisten', true],
@@ -65,6 +67,16 @@ export function cargoCall(o: CargoOrder, line: VoiceLine) {
     ],
     line,
   };
+}
+
+export function reportLoadingStart(s: GameState, o: CargoOrder) {
+  const line = cargoLine(s, [o]);
+  const call = cargoCall(o, { ...line, id: 'cargo-loading' });
+  radio(
+    s,
+    call,
+    `${siteLabel(o.site)} · ${line.vars.wagons} wird mit ${o.commodity} beladen.`,
+  );
 }
 
 export function reportQuarryStart(s: GameState, o: CargoOrder) {

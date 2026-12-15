@@ -1,3 +1,4 @@
+import { tickKleinwaldeFreight } from './kleinwalde-freight';
 import type { GameState, TransportOrder } from '../shared/types';
 import { assignWagons } from './economy-assign';
 import { closeDemands, planDemands } from './economy-demand';
@@ -47,6 +48,7 @@ export function planEconomy(s: GameState) {
 
 export function tickEconomy(s: GameState, dt: number) {
   tickProduction(s, dt);
+  if (s.network.edges.kwRamp) return tickKleinwaldeFreight(s);
   updateTransports(s);
   if (s.time + EPSILON < s.economy.planAt) return;
   planEconomy(s);

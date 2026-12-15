@@ -9,7 +9,21 @@ import type { PlatformKind, PlatformPlacement } from './platform-model';
 
 const RECEPTION_CROSSING_X = 570;
 
+function kleinwaldePlatform() {
+  return [
+    ...Array.from({ length: 7 }, (_, i) =>
+      placement('gravel', 240 + 10 * i, -3.8),
+    ),
+    placement('ramp', 233, -3.8),
+    placement('ramp', 307, -3.8, 0, Math.PI),
+    ...[245, 295].map((x) => placement('lamp', x, -4.8, 0.38)),
+    ...[255, 285].map((x) => placement('bench', x, -4.8, 0.38)),
+  ];
+}
+
 export function stationPlatform(network?: Network): PlatformPlacement[] {
+  if (network?.stations?.some((s) => s.id === 'kw'))
+    return kleinwaldePlatform();
   const [west, east] = platformLimits(network);
   const count = Math.floor((east - west - 8) / 10);
   const center = (west + east) / 2,

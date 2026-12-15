@@ -9,9 +9,12 @@ import type { LabView } from './asset-lab-drawing';
 
 export const workerHouseSetup = () =>
   typeof location !== 'undefined' &&
-  ['worker-houses', 'worker-estate'].includes(
+  ['worker-houses', 'worker-estate', 'kleinwalde'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
+export const ruralSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'kleinwalde';
 export const workerEstateSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'worker-estate';
@@ -49,6 +52,12 @@ const houseAsset = (
   angle = Math.PI / 10,
 ): LabAsset => ({ id, kind: `worker-house:${variant}`, x, y, angle });
 export function workerHouseDefaults(): LabAsset[] {
+  if (ruralSetup())
+    return [
+      houseAsset('BH01', 'farm', -8, -7, 0),
+      houseAsset('BH02', 'croft', 10, -7, 0),
+      { id: 'S01', kind: 'signal-box:standard', x: 0, y: 7, angle: 0 },
+    ];
   if (workerEstateSetup()) return estateDefaults();
   return [
     houseAsset('BH01', 'double', -9, -9),
@@ -88,6 +97,12 @@ function estateDefaults(): LabAsset[] {
 }
 export function describeWorkerHouses() {
   if (!workerHouseSetup()) return;
+  if (ruralSetup()) {
+    document.querySelector('h1')!.textContent = 'Kleinwalde';
+    document.querySelector('footer')!.textContent =
+      'Bauernhaus und Dorfhaus im Maßstabsvergleich mit dem Stellwerk.';
+    return;
+  }
   document.querySelector('h1')!.textContent = 'Bahnarbeiterhäuser.';
   document.querySelector('footer')!.textContent = workerEstateSetup()
     ? 'Zweigeschossiges Putzhaus mit Backsteinsockel, Fensterläden, Dachgauben und rückwärtigen Nutzgärten. Kleines Backsteinhaus und Stellwerk als Material- und Maßstabsvergleich.'

@@ -21,7 +21,10 @@ const LINES: LineTable = {
   ...INSPECTOR_LINES,
 };
 
-const REGIONAL: Record<string, Dialect> = { falkenried: 'falkenried' };
+const REGIONAL: Record<string, Dialect> = {
+  kw: 'falkenried',
+  falkenried: 'falkenried',
+};
 
 export const regionalDialect = (stationId: string | undefined): Dialect =>
   (stationId && REGIONAL[stationId]) || 'standard';

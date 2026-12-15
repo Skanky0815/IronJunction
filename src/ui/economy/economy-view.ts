@@ -1,4 +1,9 @@
-import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
+import type {
+  CargoOrder,
+  GameState,
+  IndustryId,
+  TransportOrder,
+} from '../../shared/types';
 import { cargoWaitReason } from '../../simulation/cargo';
 import { missingWagons, unassigned } from '../../simulation/economy-assign';
 import { EPSILON, stock } from '../../simulation/economy-state';
@@ -24,10 +29,14 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   if (orders.some((o) => o.phase === 'working') && waiting) return waiting;
   if (pending[0]?.site === 'mine')
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
+  if (pending.length && s.network.edges.kwRamp)
+    return kleinwaldeHint(s, pending[0]);
   if (pending.length)
     return `${pending.length} Wagen in die Ladezone am ${siteLabel(pending[0].site)} stellen und abstellen; die Arbeit beginnt nach fünf Minuten von selbst.`;
   if (orders.some((o) => o.phase === 'ready' && o.operation === 'load'))
-    return 'Beladene Wagen der Übergabe nach Lindenau mitgeben.';
+    return s.network.edges.kwRamp
+      ? 'Wagen für die Rückfahrt abholen.'
+      : 'Beladene Wagen der Übergabe nach Lindenau mitgeben.';
   return null;
 }
 
@@ -40,6 +49,10 @@ export function transportBlocker(s: GameState, t: TransportOrder) {
     return `${tonnes(open)} kommen beladen mit der nächsten Übergabe aus Lindenau.`;
   const missing = missingWagons(s, t);
   const blocker = wagonBlocker(s, t);
+  if (missing && !blocker && s.network.edges.kwRamp)
+    return t.commodity === 'Rundholz'
+      ? 'Nach dem Entladen den offenen Kohlewagen zum Holzplatz ziehen.'
+      : 'Der gedeckte Wagen übernimmt die Kartoffeln nach der Stückgutentladung.';
   if (missing && !blocker)
     return `Es fehlen ${missing.count} leere Wagen (${missing.marks.join(', ') || 'keine passende Bauart'}) im Bahnhof.`;
   return blocker;
@@ -65,4 +78,22 @@ export function readyForPickup(s: GameState, id: IndustryId) {
 
 export function dayHour(time: number) {
   return (((time % 86400) + 86400) % 86400) / 3600;
+}
+
+function kleinwaldeHint(s: GameState, o: CargoOrder) {
+  const wagon = s.vehicles[o.vehicleId].number;
+  if (o.phase === 'working')
+    return (
+      wagon + (o.operation === 'load' ? ' wird beladen.' : ' wird entladen.')
+    );
+  if (o.site === 'kwCoal' && o.parkedAt === undefined)
+    return wagon + ' an die Ladestraße zwischen Holzplatz und Rampe stellen.';
+  if (o.parkedAt !== undefined)
+    return wagon + ' steht bereit und wartet auf die Ladearbeiten.';
+  return (
+    wagon +
+    (o.site === 'loading'
+      ? ' zwischen die Grenzsteine stellen.'
+      : ' vollständig an die Rampenkante stellen.')
+  );
 }

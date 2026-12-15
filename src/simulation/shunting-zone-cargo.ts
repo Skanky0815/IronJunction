@@ -1,6 +1,6 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { Consist, GameState, LoadingSite } from '../shared/types';
-import { INDUSTRIES } from './industries';
+import { ALL_INDUSTRIES } from './industries';
 import { inZone } from './cargo';
 import { loadingZone } from './loading-zones';
 import { consistLength, locate, routeTo } from './track';
@@ -16,7 +16,7 @@ const END_CLEARANCE = 1;
 export function zoneCargoSite(site: string) {
   return (
     !loadingFacility(site)?.requiresLocomotive &&
-    INDUSTRIES.some((i) => i.siding === site)
+    ALL_INDUSTRIES.some((i) => i.siding === site)
   );
 }
 

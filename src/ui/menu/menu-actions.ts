@@ -65,8 +65,8 @@ export async function loadSavedGame(ctx: AppCtx) {
 }
 
 export async function saveCurrentGame(ctx: AppCtx) {
-  if (__TEST_LEVELS__ && requestedTestLevel())
-    throw Error('Testebenen werden nicht gespeichert.');
+  if (requestedTestLevel())
+    throw Error('Übungs- und Testebenen werden nicht gespeichert.');
   const running = ctx.ui.menu.resume.current;
   const state = running ? { ...ctx.state, paused: false } : ctx.state;
   await saveGame(state, ctx.controls.current?.pose() ?? null);

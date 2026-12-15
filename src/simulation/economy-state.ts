@@ -9,9 +9,9 @@ import { INDUSTRIES, industry, storeConfig } from './industries';
 
 export const EPSILON = 1e-6;
 
-export function initialEconomy(time: number): Economy {
+export function initialEconomy(time: number, configs = INDUSTRIES): Economy {
   return {
-    industries: INDUSTRIES.map((config) => ({
+    industries: configs.map((config) => ({
       id: config.id,
       stores: config.stores.map((x) => ({
         commodity: x.commodity,
@@ -42,7 +42,7 @@ export function storeState(
   commodity: Commodity,
 ): StoreState | null {
   return (
-    industryState(s, id).stores.find((x) => x.commodity === commodity) ?? null
+    industryState(s, id)?.stores.find((x) => x.commodity === commodity) ?? null
   );
 }
 

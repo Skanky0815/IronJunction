@@ -1,3 +1,4 @@
+import { requestedTestLevel } from '../../test-levels/requested';
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -65,7 +66,6 @@ function MenuButton({
     >
       <Icon size={16} aria-hidden="true" />
       {label}
-      {id === 'stations' && <small>Demnächst</small>}
     </button>
   );
 }
@@ -79,8 +79,10 @@ export function MenuButtons({
 }) {
   const pause = ctx.ui.menu.menu === 'pause';
   const saved = useSaveExists(ctx);
-  const shown = ENTRIES.filter(
-    ([id]) => pause || (id !== 'resume' && id !== 'save'),
+  const shown = ENTRIES.filter(([id]) =>
+    requestedTestLevel() === 'kleinwalde'
+      ? !['new', 'load', 'save'].includes(id)
+      : pause || (id !== 'resume' && id !== 'save'),
   );
   return (
     <div className="menu-buttons">

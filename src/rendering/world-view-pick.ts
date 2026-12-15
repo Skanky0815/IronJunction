@@ -8,7 +8,11 @@ import { containsG81Part } from './g81-vehicle';
 import type { GameState, Point, Selection } from '../shared/types';
 import { nearest } from '../simulation/geometry';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
-import { INDUSTRY_AREAS, NEIGHBOUR_LABELS } from './industry-areas';
+import {
+  KLEINWALDE_AREAS,
+  INDUSTRY_AREAS,
+  NEIGHBOUR_LABELS,
+} from './industry-areas';
 import { containsVehicle, isModeledVehicle } from './vehicle-layout';
 import { falkenriedLayout } from './world-view-level';
 import { hasQuarry } from './world-view-facilities';
@@ -50,6 +54,12 @@ const pickInterlocking: Picker = (s, p) => {
 const pickIndustry: Picker = (s, p) => {
   if (hasQuarry(s.network) && containsQuarry(s.network, p))
     return { kind: 'industry', id: 'mine' };
+  if (s.network.edges.kwRamp) {
+    const area = KLEINWALDE_AREAS.find(
+      (a) => p.x >= a.x && p.x <= a.x + a.w && p.y >= a.y && p.y <= a.y + a.h,
+    );
+    return area ? { kind: 'industry', id: area.id } : null;
+  }
   if (!falkenriedLayout()) return null;
   const area = INDUSTRY_AREAS.find(
     (a) =>

@@ -120,7 +120,8 @@ function mapControls(
 
 async function startWorld(ctx: WorldContext, disposed: () => boolean) {
   if (!rememberedCamera().view) {
-    if (runningGearLevel()) setViewAngle(0, Math.PI / 4);
+    if (ctx.network.stations?.[0]?.id === 'kw') setViewAngle(0);
+    else if (runningGearLevel()) setViewAngle(0, Math.PI / 4);
     else setViewAngle(DEFAULT_CAMERA_ROTATION);
   }
   const three = startThreeModels(ctx);

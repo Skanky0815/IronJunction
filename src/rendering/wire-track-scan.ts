@@ -10,7 +10,7 @@ export type Scan = (x: number) => Hit[];
 
 export function trackReaches(n: Network) {
   return Object.values(n.edges).map(
-    (e) => BALLAST.crest[edgeBedKind(e.id)] + OUTSIDE_BED,
+    (e) => BALLAST.crest[edgeBedKind(e.id, n)] + OUTSIDE_BED,
   );
 }
 

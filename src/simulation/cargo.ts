@@ -1,5 +1,5 @@
 import { resumeStockWork } from './stock-radio';
-import { reportQuarryStart } from './cargo-radio';
+import { reportLoadingStart, reportQuarryStart } from './cargo-radio';
 import { underQuarry } from './quarry-site';
 import { settleDelivery } from './settlement';
 import { loadingZone, loadingZoneHint } from './loading-zones';
@@ -138,6 +138,12 @@ function progressOrder(s: GameState, o: CargoOrder, dt: number) {
   if (cargoWaitReason(s, o)) return null;
   const remaining = Math.max(0, o.remaining - dt);
   if (!moveGoods(s, o, remaining)) return null;
+  if (
+    o.operation === 'load' &&
+    o.remaining === o.duration &&
+    (o.site === 'loading' || o.site === 'kwRamp')
+  )
+    reportLoadingStart(s, o);
   o.remaining = remaining;
   return remaining <= 1e-7 ? finishOrder(s, o) : null;
 }

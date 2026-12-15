@@ -4,6 +4,7 @@ import { createGame } from '../simulation/fixed-timetable';
 import { createWorld } from '../simulation/world';
 import { validateSave } from '../persistence/save';
 import { snapshotGate } from './snapshot-gate';
+import { kleinwalde } from '../simulation/kleinwalde';
 import { buildTestLevel } from '../test-levels/levels';
 function newGame(fixedTimetable: boolean) {
   const game = fixedTimetable ? createGame() : createWorld();
@@ -20,6 +21,7 @@ const gate = snapshotGate((requestId) =>
 );
 const publish = (requestId?: number) => gate.publish(requestId);
 function startState(request: Extract<WorkerRequest, { type: 'start' }>) {
+  if (request.level === 'kleinwalde') return kleinwalde();
   if (__TEST_LEVELS__ && request.level) return buildTestLevel(request.level);
   return newGame(request.fixedTimetable);
 }

@@ -25,7 +25,7 @@ export function useDayEndAutosave(ctx: AppCtx) {
     last.current = time;
     if (!isDayStartJump(before, time)) return;
     if (typeof indexedDB === 'undefined') return;
-    if (__TEST_LEVELS__ && requestedTestLevel()) return;
+    if (requestedTestLevel()) return;
     saveGame(ctx.state, ctx.controls.current?.pose() ?? null)
       .then(() => notify('Neuer Tag: Spielstand automatisch gespeichert.'))
       .catch((e) => notify(`Automatisches Speichern fehlgeschlagen: ${e}`));

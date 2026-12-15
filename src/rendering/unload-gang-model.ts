@@ -188,6 +188,17 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
   return [part('crates', crates(fill))];
 }
 
+export function loadingCrew(ramp: boolean) {
+  return [-1, 1].flatMap((side, i) => {
+    const at = point(side * 1.6, ramp ? 2.3 : 2.55);
+    const pose = i ? restingPose() : reachingPose();
+    return recolor(
+      placedPersonnel('brakeman', at, FACE - side * 0.25, pose),
+      i,
+    );
+  });
+}
+
 export function gangParts(
   worker: PersonnelRole,
   goods: GangGoods,

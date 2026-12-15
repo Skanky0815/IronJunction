@@ -1,3 +1,4 @@
+import { ruralHouse } from './village-farm';
 import { workerEstateParts } from './worker-estate-model';
 import { villageShopParts } from './village-shop';
 import { villageInnParts } from './village-inn';
@@ -34,6 +35,7 @@ import { advertColumnPart, memorialPart, pumpPart } from './village-furniture';
 function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'estate' || variant === 'estate-house')
     return workerEstateParts(variant === 'estate');
+  if (variant === 'farm' || variant === 'croft') return ruralHouse(variant);
   if (variant === 'bakery') return villageBakeryParts();
   if (variant === 'grocer' || variant === 'post')
     return villageShopParts(variant);

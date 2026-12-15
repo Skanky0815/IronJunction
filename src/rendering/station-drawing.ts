@@ -51,6 +51,7 @@ export function addStationNames(
   variant: StationVariant,
   origin: Vec3,
   angle: number,
+  name = STATION_NAME.text,
 ) {
   const legends = createLegends(object);
   for (const m of stationModules(variant).filter((m) =>
@@ -59,13 +60,16 @@ export function addStationNames(
     for (const side of [-1, 1]) {
       const depth = STATION_MODULES[m.kind].depth,
         local = point(m.x, side * (depth / 2 + 0.2), 3.31);
-      legends.add(STATION_NAME, {
-        anchor: transform(local, origin, angle),
-        along: angle + (side < 0 ? Math.PI : 0),
-        kx: 0.0135,
-        kz: 0.0075 / HEIGHT_SLANT,
-        bias: 2 * SIGN_BIAS,
-      });
+      legends.add(
+        { ...STATION_NAME, text: name },
+        {
+          anchor: transform(local, origin, angle),
+          along: angle + (side < 0 ? Math.PI : 0),
+          kx: 0.0135,
+          kz: 0.0075 / HEIGHT_SLANT,
+          bias: 2 * SIGN_BIAS,
+        },
+      );
     }
   legends.mount();
 }

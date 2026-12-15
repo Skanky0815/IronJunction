@@ -12,6 +12,8 @@ const FALKENRIED: RegionalScene = {
 };
 
 export function currentScene(): RegionalScene {
+  if (requestedTestLevel() === 'kleinwalde')
+    return { name: 'Kleinwalde', kind: 'Endbahnhof', region: 'preussen' };
   const level = __TEST_LEVELS__ ? requestedTestLevel() : null;
   const title = level && testLevelTitle(level);
   return title ? { ...title, region: FALKENRIED.region } : FALKENRIED;

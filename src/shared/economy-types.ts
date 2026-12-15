@@ -1,4 +1,6 @@
 export type Commodity =
+  | 'Kartoffeln'
+  | 'Getreidesäcke'
   | 'Rundholz'
   | 'Schnittholz'
   | 'Schotter'
@@ -8,8 +10,24 @@ export type Commodity =
   | 'Post'
   | 'Kohle';
 export type IndustryId =
-  'saw' | 'mine' | 'goodsShed' | 'lindenau' | 'westhafen' | 'bw';
-export type LoadingSite = 'saw' | 'sawLogs' | 'mine' | 'goodsShed' | 'coal';
+  | 'kwCoal'
+  | 'kwLogs'
+  | 'kwRamp'
+  | 'saw'
+  | 'mine'
+  | 'goodsShed'
+  | 'lindenau'
+  | 'westhafen'
+  | 'bw';
+export type LoadingSite =
+  | 'kwCoal'
+  | 'loading'
+  | 'kwRamp'
+  | 'saw'
+  | 'sawLogs'
+  | 'mine'
+  | 'goodsShed'
+  | 'coal';
 export type ProductionStatus =
   'active' | 'closed' | 'shortage' | 'full' | 'interrupted';
 export type StoreState = {

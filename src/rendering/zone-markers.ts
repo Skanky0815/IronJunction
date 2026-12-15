@@ -14,6 +14,9 @@ export const ZONE_MARKER_SPACING = 10;
 export const ZONE_MARKER_OFFSET = 2.6;
 const EDGE_INSET = 0.1;
 export const ZONE_MARKER_SITES: LoadingSite[] = [
+  'loading',
+  'kwCoal',
+  'kwRamp',
   'saw',
   'sawLogs',
   'mine',
@@ -21,6 +24,9 @@ export const ZONE_MARKER_SITES: LoadingSite[] = [
   'coal',
 ];
 export const ZONE_MARKER_STYLES: Record<LoadingSite, ZoneMarkerStyle> = {
+  loading: 'ends',
+  kwCoal: 'ends',
+  kwRamp: 'edge',
   saw: 'stones',
   sawLogs: 'stones',
   mine: 'ends',
@@ -32,7 +38,10 @@ const ZONE_OFFSETS: Partial<Record<LoadingSite, number>> = { mine: 3.3 };
 
 export const ZONE_EDGES: Partial<
   Record<LoadingSite, { offset: number; height: number }>
-> = { goodsShed: { offset: GOODS_SHED.trackGap, height: GOODS_SHED.floor } };
+> = {
+  kwRamp: { offset: 1.8, height: 1.6 },
+  goodsShed: { offset: GOODS_SHED.trackGap, height: GOODS_SHED.floor },
+};
 
 export type ZoneMarkerPlacement = {
   site: LoadingSite;

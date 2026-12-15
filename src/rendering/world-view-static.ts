@@ -1,8 +1,10 @@
+import { drawKleinwalde } from './kleinwalde';
 import { withDetail } from './modular/shape-detail';
 import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { addLightPools } from './world-view-light-pools';
 import { drawTownStreet } from './world-view-town-street';
 import { timed } from './build-profile';
+import { ZONE_MARKER_SITES } from './zone-markers';
 import { loadingZone } from '../simulation/loading-zones';
 import { drawTrackAreas } from './world-view-track-areas';
 import { TRACK_AREA_COLORS } from './track-area-colors';
@@ -130,7 +132,7 @@ function drawLevelLayout(ctx: WorldContext) {
   const runs = drawWorldWireRoutes(ctx);
   withDetail('building', () => drawFacilities(ctx));
   drawLoadingZones(ctx);
-  if (hasStation(ctx.network)) drawPlatform(ctx);
+  if (hasStation(ctx.network) || ctx.network.edges.kwRamp) drawPlatform(ctx);
   drawMapTrackwork(ctx);
   if (hasStation(ctx.network)) drawPlatformCrossings(ctx);
   drawTrackEnds(ctx.network, ctx.layers.rails.ink);
@@ -157,7 +159,7 @@ function drawInterlockingBuildings(ctx: WorldContext) {
 }
 
 function drawLoadingZones(ctx: WorldContext) {
-  for (const id of ['saw', 'sawLogs', 'mine', 'goodsShed', 'coal'] as const)
+  for (const id of ZONE_MARKER_SITES)
     if (ctx.network.edges[id]) drawLoadingZone(ctx, id);
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
@@ -239,6 +241,7 @@ function drawPlatformCrossings(ctx: WorldContext) {
 }
 
 function drawReceptionBuilding(ctx: WorldContext) {
+  if (ctx.network.edges.kwRamp) return drawKleinwalde(ctx);
   const model = createGpuStation(
     'medium',
     { ...ctx.artwork.coal, ...ctx.artwork.platform },

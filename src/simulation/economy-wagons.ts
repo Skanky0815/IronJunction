@@ -7,7 +7,13 @@ import type {
   Vehicle,
 } from '../shared/types';
 import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
-import { industry, industrySite, neighbourWait, siteLabel } from './industries';
+import {
+  industry,
+  industrySite,
+  siteIndustry,
+  neighbourWait,
+  siteLabel,
+} from './industries';
 import { handlingDuration } from './cargo-handling';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
@@ -24,8 +30,12 @@ export function localSite(
 
 export function orderDuration(
   model: string,
-  o: Pick<CargoOrder, 'commodity' | 'amount' | 'operation'>,
+  o: Pick<CargoOrder, 'commodity' | 'amount' | 'operation'> &
+    Partial<Pick<CargoOrder, 'site'>>,
 ) {
+  const seconds =
+    o.site && siteIndustry(o.site)?.secondsPerTonne?.[o.commodity];
+  if (seconds) return Math.max(1, Math.round(seconds * o.amount));
   const handled = handlingDuration(o);
   if (handled !== null) return handled;
   const spec = cargoSpec(model, o.commodity)!;
@@ -77,6 +87,14 @@ export function syncCargoVehicle(v: Vehicle, o: CargoOrder | null) {
   v.destination = o ? orderDestination(o) : null;
 }
 
+function wagonFreight(t: TransportOrder, amount: number) {
+  return {
+    commodity: t.commodity,
+    amount,
+    site: localSite(t.from, t.to, t.commodity),
+  };
+}
+
 export function createWagonOrder(
   s: GameState,
   v: Vehicle,
@@ -86,7 +104,7 @@ export function createWagonOrder(
   if (!cargoSpec(v.model, t.commodity))
     throw Error('Wagenbauart passt nicht zur Ware.');
   const operation = industry(t.from).external ? 'unload' : 'load';
-  const base = { commodity: t.commodity, amount };
+  const base = wagonFreight(t, amount);
   const duration = orderDuration(v.model, { ...base, operation });
   const order: CargoOrder = {
     id: nextEconomyId(s, 'W'),
@@ -94,7 +112,6 @@ export function createWagonOrder(
     transportId: t.id,
     from: t.from,
     to: t.to,
-    site: localSite(t.from, t.to, t.commodity),
     operation,
     ...base,
     duration,

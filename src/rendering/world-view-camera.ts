@@ -149,10 +149,20 @@ export function createCamera(ctx: WorldContext): Camera {
   return camera;
 }
 
-function fitView({ element, network }: WorldContext, view: CameraView) {
+function fitView(ctx: WorldContext, view: CameraView) {
+  const { element, network } = ctx;
   const bounds = cameraBounds(network);
   const width = element.clientWidth,
     height = element.clientHeight;
+  if (bounds.approach) {
+    focusOn(
+      ctx,
+      view,
+      { x: 270, y: -8 },
+      elementMinimumScale(network, element, view.squash),
+    );
+    return;
+  }
   view.scale = minimumScale(bounds, width, height, view.squash);
   const center = {
     x: (bounds.minX + bounds.maxX) / 2,

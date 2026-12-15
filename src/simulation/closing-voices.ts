@@ -1,7 +1,7 @@
 import type { GameState, IndustryId } from '../shared/types';
 import { siteCharacter, speakerLabel } from '../shared/characters';
 import type { VoiceLine } from '../shared/voice-lines';
-import { HOUR, INDUSTRIES, openAt, siteIndustry } from './industries';
+import { HOUR, ALL_INDUSTRIES, openAt, siteIndustry } from './industries';
 import type { Hours, IndustryConfig } from './industries';
 import { radio } from './radio';
 import { vehiclePoses } from './track';
@@ -48,8 +48,12 @@ function reportClosing(s: GameState, { id, name, siding }: IndustryConfig) {
 }
 
 export function tickClosingVoices(s: GameState, dt: number) {
-  for (const config of INDUSTRIES) {
-    if (closesForDay(config.loading, s.time - dt, s.time))
+  for (const config of ALL_INDUSTRIES) {
+    if (
+      config.siding &&
+      s.network.edges[config.siding] &&
+      closesForDay(config.loading, s.time - dt, s.time)
+    )
       reportClosing(s, config);
   }
 }
