@@ -77,15 +77,25 @@ const wood = (
   h: number,
   color = PFW_WOOD,
 ) => box(x, y, z, w, d, h, color, 'wagonWood');
+function backing(side: number, list: Hole[]) {
+  const y = side * (EDGE - 0.1) - 0.035;
+  const levels = [
+    ...new Set([G.floor, G.eaves, ...list.flatMap((h) => [h.bottom, h.top])]),
+  ].sort((a, b) => a - b);
+  return levels.slice(1).flatMap((top, i) => {
+    const z = levels[i];
+    return rows(G.bodyRear, G.bodyFront, z, list).map(([a, b]) =>
+      wood(a, y, z, b - a, 0.07, top - z, PFW_DARK_WOOD),
+    );
+  });
+}
 function planks(side: number, list: Hole[]) {
-  const y = side * (EDGE - 0.045) - 0.045,
-    back = side * (EDGE - 0.1) - 0.035;
+  const y = side * (EDGE - 0.045) - 0.045;
   return Array.from({ length: 16 }, (_, i) => {
     const z = G.floor + i * PFW_ROW;
-    return rows(G.bodyRear, G.bodyFront, z, list).flatMap(([a, b]) => [
-      wood(a, back, z, b - a, 0.07, PFW_ROW, PFW_DARK_WOOD),
+    return rows(G.bodyRear, G.bodyFront, z, list).map(([a, b]) =>
       wood(a, y, z + 0.006, b - a, 0.09, PFW_ROW - 0.012),
-    ]);
+    );
   }).flat();
 }
 function ironwork(side: number) {
@@ -118,6 +128,7 @@ function ironwork(side: number) {
 }
 function sideWall(side: number, list: Hole[]) {
   return [
+    ...backing(side, list),
     ...planks(side, list),
     ...ironwork(side),
     ...list.flatMap((h) => reveal(h, side)),

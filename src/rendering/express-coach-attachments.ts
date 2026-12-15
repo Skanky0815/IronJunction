@@ -34,7 +34,7 @@ export function expressStudyParts(
 function fittings(variant: ExpressVariant) {
   const anchors = expressAnchors(variant);
   return [
-    ...mountedShunter(anchors['shunter:-1'], -1),
+    ...mountedShunter(anchors['shunter:-1'], -1, 'front'),
     ...[-1, 1].flatMap((side) =>
       placeTailParts([tailSignalPart('upper', anchors[`tail:1:${side}`])], 0),
     ),

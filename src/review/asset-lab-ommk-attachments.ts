@@ -1,3 +1,4 @@
+import { FRONT_STEP } from '../rendering/goods-wagon-steps';
 import { Container } from '../rendering/scene';
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
@@ -50,6 +51,10 @@ function attachmentParts(v: OmmkVariant, end: 1 | -1) {
   }));
   return [
     ...placeTailParts(tails, 0),
-    ...mountedShunter(at(`shunter:${name}:right`), end),
+    ...mountedShunter(
+      at(`shunter:${name}:right`),
+      end,
+      at(`shunter:${name}:right`).z === FRONT_STEP.top ? 'front' : 'access',
+    ),
   ];
 }

@@ -1,3 +1,4 @@
+import type { Ride } from './shunter-ride';
 import { rigParts } from './personnel-rig';
 import { ridingRig } from './personnel-rig-poses';
 import { locomotivePersonnel } from './personnel-engine-mounts';
@@ -8,7 +9,11 @@ import { placedOmkParts } from './omk-model';
 import { placedSmlParts } from './sml-model';
 import { tube } from './platform-primitives';
 export type PersonnelWagon = 'g10' | 'omk' | 'sml';
-export function wagonPersonnel(kind: PersonnelWagon, cab: boolean) {
+export function wagonPersonnel(
+  kind: PersonnelWagon,
+  cab: boolean,
+  platform = false,
+) {
   const body =
     kind === 'g10'
       ? placedG10Parts(cab ? 'closed' : 'plain')
@@ -18,23 +23,36 @@ export function wagonPersonnel(kind: PersonnelWagon, cab: boolean) {
   const stand = assemblyAnchor(
     body,
     kind,
-    kind === 'sml' ? 'shunter:-1' : 'shunterRearRight',
+    kind === 'sml'
+      ? 'shunter:-1'
+      : platform
+        ? 'shunterFrontRight'
+        : 'shunterRearRight',
   )!;
-  return mountedShunter(stand, -1);
+  if (platform)
+    return mountedShunter(stand, 1, kind === 'g10' ? 'stair' : 'deck');
+  return mountedShunter(stand, -1, kind === 'sml' ? 'free' : 'front');
 }
 export function g81Personnel(component: boolean, toward: 1 | -1 = 1) {
   return locomotivePersonnel({ model: 'Preußische G 8.1' }, component, toward);
 }
-export function mountedShunter(stand: Vec3, facing: 1 | -1) {
-  const angle = stand.y < 0 ? Math.PI / 2 : -Math.PI / 2;
-  const rider = rigParts(ridingRig(stand.y * facing));
+export function mountedShunter(
+  stand: Vec3,
+  facing: 1 | -1,
+  style: Ride = 'side',
+) {
+  const pose = ridingRig(stand.y * facing, style);
+  const angle = (stand.y < 0 ? Math.PI / 2 : -Math.PI / 2) + (pose.yaw ?? 0);
+  const rider = rigParts(pose);
   return [
     ...rider.map((p) => ({
       ...p,
       position: transform(p.position, stand, angle),
       angle: p.angle + angle,
     })),
-    personnelGrabRail(stand, stand.y < 0 ? Math.PI : 0),
+    ...(style === 'side'
+      ? [personnelGrabRail(stand, stand.y < 0 ? Math.PI : 0)]
+      : []),
   ];
 }
 export function personnelGrabRail(stand: Vec3, angle: number): PlacedPart {

@@ -1,3 +1,4 @@
+import type { Ride } from './shunter-ride';
 import type { RigAngles } from './personnel-rig';
 
 const limb = (swing: number, bend: number) => ({ swing, bend });
@@ -45,11 +46,50 @@ export const STEP_DOWN_RIG: RigAngles = {
   arms: [limb(2, 0.6), limb(1.3, 0.7)],
 };
 
-export function ridingRig(side: number): RigAngles {
+function frontRide(side: number, deck: boolean, endSign: number): RigAngles {
+  const sign = Math.sign(side);
+  const turn = !deck && sign < 0 ? (endSign * Math.PI) / 2 : 0;
+  const grip = deck
+    ? limb(sign * 0.39, sign * 0.71)
+    : {
+        ...limb((-endSign * Math.PI) / 2, endSign * (sign > 0 ? 2.32 : 2.52)),
+        wristTurn: sign > 0 ? -endSign * 0.91 : 0,
+      };
+  const free = limb(0.06, 0.25);
   return {
-    lean: -0.09,
-    look: (Math.sign(side) * Math.PI) / 2,
+    lean: 0,
+    yaw: (sign * Math.PI) / 2 + turn,
+    look: -turn,
+    stance: deck ? 0.105 : 0.082,
     legs: [limb(0.06, 0.12), limb(0.06, 0.12)],
-    arms: [limb(-1.35, 2.26), limb(0.03, 0.18)],
+    arms: deck && side < 0 ? [grip, free] : [free, grip],
+  };
+}
+
+export function ridingRig(
+  side: number,
+  style: Ride = 'side',
+  endSign = Math.sign(side),
+): RigAngles {
+  if (style === 'free')
+    return {
+      lean: 0,
+      stance: 0.082,
+      yaw: (Math.sign(side) * Math.PI) / 2,
+      legs: [limb(0.06, 0.12), limb(0.06, 0.12)],
+      arms: [limb(0.06, 0.2), limb(-0.06, 0.24)],
+    };
+  if (style === 'front' || style === 'deck')
+    return frontRide(side, style === 'deck', endSign);
+  const stairs = style === 'stair';
+  return {
+    lean: stairs ? 0.08 : -0.09,
+    look: (Math.sign(side) * Math.PI) / 2,
+    legs: stairs
+      ? [limb(1.075, 1.605), limb(0.04, 0.08)]
+      : [limb(0.06, 0.12), limb(0.06, 0.12)],
+    arms: stairs
+      ? [limb(0.02, 0.23), limb(0.81, 1.42)]
+      : [limb(-1.35, 2.26), limb(0.03, 0.18)],
   };
 }

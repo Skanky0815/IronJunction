@@ -23,11 +23,7 @@ export function pfwFrame() {
       box(rear + 0.15, -0.2, 0.98, length - 0.3, 0.4, 0.15, 0x333a30),
     ]),
     ...[-1, 1].map((end) =>
-      part(
-        'end:' + end,
-        endFittings(end, false, false),
-        point(end > 0 ? front : rear),
-      ),
+      part('end:' + end, beamFittings(end), point(end > 0 ? front : rear)),
     ),
     ...[-1, 1].map((side) => part('running-board:' + side, runningBoard(side))),
     part('ballast', ballast()),
@@ -69,4 +65,13 @@ function rigging() {
     tube(point(-3.6, 0.2, 0.72), point(3.9, 0.2, 0.72), 0.024, 0x55584b),
     box(-0.4, -0.06, 0.7, 0.8, 0.12, 0.08, 0x353d31),
   ];
+}
+
+function beamFittings(end: number) {
+  return endFittings(
+    end,
+    false,
+    true,
+    end > 0 ? { x: G.bodyFront - G.frameFront, y: 1.32 } : { x: 0, y: 1.28 },
+  );
 }

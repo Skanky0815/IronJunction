@@ -38,7 +38,9 @@ describe.each(variants)('%s', (variant, length) => {
         'tailRearRight',
       ])
         expect(assemblyAnchor(parts, 'g10', id)?.z).toBe(3.46);
-      expect(assemblyAnchor(parts, 'g10', 'shunterFrontRight')?.z).toBe(0.8);
+      expect(assemblyAnchor(parts, 'g10', 'shunterFrontRight')?.z).toBeCloseTo(
+        variant === 'closed' ? 1.375 : 0.6,
+      );
     },
   );
   it('hält Türen beim Öffnen unverändert und verschiebt nur den Anker', () => {
@@ -56,7 +58,7 @@ it('trennt Puffertrigger, Zughaken und Rangierertritt', () => {
       triggers = g10CouplingTriggers(cab);
     expect(triggers).toHaveLength(2);
     expect(triggers[0].outward.x).toBe(-triggers[1].outward.x);
-    expect(anchors.shunterFrontRight.y).toBe(1.27);
+    expect(anchors.shunterFrontRight.y).toBe(cab ? 1.3 : 1.22);
     expect(triggers.every((t) => t.position.z === 1.04 && t.radius > 0)).toBe(
       true,
     );

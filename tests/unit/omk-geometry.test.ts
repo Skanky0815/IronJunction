@@ -97,7 +97,7 @@ it.each(['cab', 'platform'] as const)(
     }
     const placed = placedOmkParts(variant);
     expect(assemblyAnchor(placed, 'omk', 'shunterFrontRight')?.z).toBeCloseTo(
-      0.685,
+      1.305,
     );
   },
 );

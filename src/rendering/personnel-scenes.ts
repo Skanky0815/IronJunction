@@ -1,3 +1,4 @@
+import { locoSlot } from '../shared/shunter-platforms';
 import { placedT161Parts } from './t161-model';
 import { brakeCabStudy } from './brake-cab-studies';
 import { brakemanStudyParts } from './personnel-brakeman';
@@ -46,13 +47,7 @@ export function personnelStudyParts(variant: string, angle: number) {
       : variant === 'wagon-coach' || variant === 'wagon-pw3'
         ? passengerStudy(variant)
         : variant.startsWith('wagon')
-          ? wagonStudy(
-              variant === 'wagon-omk'
-                ? 'omk'
-                : variant === 'wagon-sml'
-                  ? 'sml'
-                  : 'g10',
-            )
+          ? wagonStudy(variant)
           : (crewStudy(variant) ?? cabVariant(variant)));
   return parts.map((p) => ({
     ...p,
@@ -75,14 +70,21 @@ function groundShunterStudy(variant: string) {
     ];
   return undefined;
 }
-function wagonStudy(kind: PersonnelWagon) {
+function wagonStudy(variant: string) {
+  const kind: PersonnelWagon = variant.includes('omk')
+    ? 'omk'
+    : variant.includes('sml')
+      ? 'sml'
+      : 'g10';
+  const platform = variant.endsWith('-access');
+  const cab = kind === 'g10' || platform;
   const body =
     kind === 'g10'
       ? placedG10Parts('closed')
       : kind === 'omk'
-        ? placedOmkParts('platform')
+        ? placedOmkParts(cab ? 'cab' : 'platform')
         : placedSmlParts(false, 'empty');
-  return [...body, ...wagonPersonnel(kind, kind === 'g10')];
+  return [...body, ...wagonPersonnel(kind, cab, platform)];
 }
 function cabVariant(variant: string) {
   return cabStudy(
@@ -128,6 +130,13 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
 const OPEN_CAB =
   /roof|vent|t161:(cab|cab-return|trim):1$|:cab-side:1$|:cab-door:1$/;
 function crewStudy(variant: string) {
+  if (variant === 't3-shunter') {
+    const p = locoSlot('Preußische T 3', 1)!;
+    return [
+      ...placedT3Parts(),
+      ...mountedShunter(point(p.x, p.y, p.z), 1, 'free'),
+    ];
+  }
   const [kind, ...rest] = variant.split('-');
   const study = CREW_STUDIES[kind];
   const open = rest.includes('open'),
@@ -150,7 +159,7 @@ function passengerStudy(kind: string) {
   const stand = wagonPersonnelAnchor(v, -1)!;
   return [
     ...(pw3 ? placedPw3Parts() : placedCoachParts('c3', 0, v.length)),
-    ...mountedShunter(stand, -1),
+    ...mountedShunter(stand, -1, 'front'),
   ];
 }
 

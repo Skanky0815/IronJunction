@@ -103,3 +103,20 @@ test('train hand-brake crews are wired to production models and survive camera r
   await expect(map.locator('canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('Rangierer im Testgleis zeigt Stirntritt, Treppe und Bühne', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=rangierer');
+  const list = page.getByRole('listbox', {
+    name: 'Platziertes Objekt auswählen',
+  });
+  for (const name of [/Rangierer am Sml/, /G10-Treppe/, /Omk-Bühne/]) {
+    const option = list.getByRole('option', { name });
+    await expect(option).toHaveCount(1);
+    await list.selectOption({ label: await option.innerText() });
+    await expect(
+      page.getByRole('status').filter({ hasText: name }),
+    ).toBeVisible();
+  }
+});

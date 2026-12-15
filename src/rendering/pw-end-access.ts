@@ -1,8 +1,5 @@
-import { PW_ENTRY } from './pw-body';
-import {
-  pwRearShunterSteps,
-  pwRearShunterAnchor,
-} from './pw-rear-shunter-steps';
+import { pwShunterSteps } from './pw-rear-shunter-steps';
+export { pwShunterAnchor } from './pw-rear-shunter-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { PW, pwPart } from './pw-spec';
@@ -16,7 +13,7 @@ export function pwEndAccess() {
       ]),
       anchors: { left: pwEndStepAnchor(1, -1), right: pwEndStepAnchor(1, 1) },
     },
-    ...pwRearShunterSteps(),
+    ...pwShunterSteps(),
   ];
 }
 
@@ -59,9 +56,4 @@ function endBoard(end: number) {
       ),
     ),
   ];
-}
-export function pwShunterAnchor(end: number, side = end) {
-  return end > 0
-    ? pwRearShunterAnchor(side)
-    : point(PW_ENTRY.x + PW_ENTRY.width / 2, side * 1.48, 0.72);
 }

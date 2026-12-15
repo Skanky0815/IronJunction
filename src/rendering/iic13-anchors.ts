@@ -1,7 +1,6 @@
 import { point, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { WAGON_END_STEP } from './goods-wagon-steps';
-import { IIC13_BOARD } from './iic13-frame';
+import { wagonStepAnchor } from './goods-wagon-steps';
 import {
   IIC13 as G,
   IIC13_SHIFT,
@@ -30,14 +29,7 @@ function endAnchors(end: number): [string, Vec3][] {
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point((end * G.length) / 2, 0, 1.04)],
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
-    [
-      'shunter:' + end,
-      point(
-        x - end * 0.55,
-        end * IIC13_BOARD.y,
-        WAGON_END_STEP.z + WAGON_END_STEP.thickness,
-      ),
-    ],
+    ['shunter:' + end, wagonStepAnchor(end, x)],
     ['load:' + end, point(end * 4.2 - IIC13_SHIFT, 0, G.floor)],
     ['axle:' + end, point(iic13AxleX(end), 0, 0.5)],
     ...[-1, 1].flatMap((side): [string, Vec3][] => [

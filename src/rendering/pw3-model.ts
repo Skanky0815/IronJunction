@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { pw3TaperBody, pw3BodyPoint } from './pw3-body-taper';
 import { pw3Parcels } from './pw3-parcels';
 import { pw3Body } from './pw3-body';
@@ -31,7 +32,7 @@ function anchors() {
     [-1, 1].flatMap((end) => [
       [`coupling:${end}`, point(end * (PW3.length / 2 - 0.2), 0, 1.04)],
       [`couplingTrigger:${end}`, point((end * PW3.length) / 2, 0, 1.04)],
-      [`shunter:${end}`, point(end * 5.55, end * 1.55, 0.945)],
+      [`shunter:${end}`, wagonStepAnchor(end, (end * 5.35 * PW3.length) / 12)],
       ...[-1, 1].flatMap((side) => [
         [
           `buffer:${end}:${side}`,

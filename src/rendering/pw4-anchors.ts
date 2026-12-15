@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { point, type Vec3 } from './modular/assembly';
 import { PW4 as P } from './pw4-spec';
 export function pw4Anchors(): Record<string, Vec3> {
@@ -6,7 +7,7 @@ export function pw4Anchors(): Record<string, Vec3> {
       [`coupling:${e}`, point(e * (P.length / 2 - 0.2), 0, 1.04)],
       [`couplingTrigger:${e}`, point((e * P.length) / 2, 0, 1.04)],
       [`tail:round:${e}`, point(e * (P.length / 2 - 0.12), -e * 0.875, 1.1)],
-      [`shunter:${e}`, point(e * 8.15, e * 1.19, 0.705)],
+      [`shunter:${e}`, wagonStepAnchor(e, e * P.frameEnd)],
       [`gangway:${e}`, point(e * (P.end + 0.05), 0, 1.34)],
       [`bogie:${e}`, point(e * P.bogie, 0, 1.08)],
       ...[-1, 1].flatMap((s) => [

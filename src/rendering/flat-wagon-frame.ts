@@ -7,7 +7,7 @@ import {
   FLAT_BLACK as black,
   type FlatWagonSpec,
 } from './flat-wagon-spec';
-export function flatWagonFrame(s: FlatWagonSpec) {
+export function flatWagonFrame(s: FlatWagonSpec, covered = false) {
   const end = flatFrameEnd(s, 1);
   return [
     part(
@@ -22,7 +22,12 @@ export function flatWagonFrame(s: FlatWagonSpec) {
     ...[-1, 1].map((e) =>
       part(
         'end:' + e,
-        endFittings(e, false, !(s.cab && e > 0)),
+        endFittings(
+          e,
+          false,
+          !(s.cab && e > 0),
+          covered ? { x: 0, y: 1.28 } : 'none',
+        ),
         point(flatFrameEnd(s, e)),
       ),
     ),

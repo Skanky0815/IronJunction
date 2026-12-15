@@ -1,7 +1,7 @@
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import { endFittings } from './goods-wagon-frame';
 import { wagonRunningGear } from './goods-wagon-running-gear';
-import { WAGON_END_STEP } from './goods-wagon-steps';
+import { wagonStepAnchor } from './goods-wagon-steps';
 import {
   placeAssembly,
   point,
@@ -95,7 +95,7 @@ function baseParts() {
       box(-0.49, -0.52, 0.69, 0.98, 1.04, 0.22, METAL),
     ]),
     ...SIDES.map((end) =>
-      part('end:' + end, endFittings(end), point(end * G.frameEnd)),
+      part('end:' + end, beamFittings(end), point(end * G.frameEnd)),
     ),
   ];
 }
@@ -156,12 +156,11 @@ function brakePlatform() {
 
 function endAnchors(end: number): [string, Vec3][] {
   const x = end * G.frameEnd;
-  const { z, thickness, y, inset } = WAGON_END_STEP;
   return [
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point((end * G.length) / 2, 0, 1.04)],
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
-    ['shunter:' + end, point(x - end * inset, end * y, z + thickness)],
+    ['shunter:' + end, wagonStepAnchor(end, x)],
     ...SIDES.flatMap((side): [string, Vec3][] => [
       [
         `buffer:${end}:${side}`,
@@ -186,4 +185,13 @@ export function fischwagenAnchors(): Record<string, Vec3> {
       ]),
     ),
   ]);
+}
+
+function beamFittings(end: number) {
+  return endFittings(
+    end,
+    false,
+    true,
+    end < 0 ? { x: -0.04, y: 1.3 } : { x: G.bodyFront - G.frameEnd, y: 1.32 },
+  );
 }

@@ -19,10 +19,12 @@ export const THIGH = 0.42,
   TORSO = 0.49;
 const ANKLE = 0.115;
 
-type Limb = { swing: number; bend: number };
+type Limb = { swing: number; bend: number; wristTurn?: number };
 export type RigAngles = {
   lean: number;
   look?: number;
+  yaw?: number;
+  stance?: number;
   legs: [Limb, Limb];
   arms: [Limb, Limb];
 };
@@ -163,7 +165,7 @@ function hipHeight(a: RigAngles) {
 function legParts(hip: Vec3, a: RigAngles, i: number): PlacedPart[] {
   const side = i ? 1 : -1,
     l = a.legs[i],
-    at = point(hip.x, side * 0.105, hip.z);
+    at = point(hip.x, side * (a.stance ?? 0.105), hip.z);
   const knee = tip(at, l.swing, THIGH),
     ankle = tip(knee, l.swing - l.bend, SHIN);
   return [
@@ -183,17 +185,27 @@ function armParts(hip: Vec3, a: RigAngles, i: number): PlacedPart[] {
   const [sx, sz] = rot(-a.lean, 0, TORSO - 0.035);
   const at = point(hip.x + sx, side * 0.19, hip.z + sz),
     elbow = tip(at, l.swing, UPPER_ARM);
+  const fore = part(`fore:${side}`, segments.forearm, {
+    at: elbow,
+    angle: l.swing + l.bend,
+    turn: true,
+  });
+  if (l.wristTurn) {
+    const c = Math.cos(l.wristTurn),
+      s = Math.sin(l.wristTurn);
+    fore.angle = l.wristTurn;
+    fore.position = point(
+      elbow.x * (1 - c) + elbow.y * s,
+      elbow.y * (1 - c) - elbow.x * s,
+    );
+  }
   return [
     part(`upper:${side}`, segments.upperArm, {
       at,
       angle: l.swing,
       turn: true,
     }),
-    part(`fore:${side}`, segments.forearm, {
-      at: elbow,
-      angle: l.swing + l.bend,
-      turn: true,
-    }),
+    fore,
   ];
 }
 
@@ -223,11 +235,14 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const mixLimb = (a: Limb, b: Limb, t: number): Limb => ({
   swing: mix(a.swing, b.swing, t),
   bend: mix(a.bend, b.bend, t),
+  wristTurn: mix(a.wristTurn ?? 0, b.wristTurn ?? 0, t),
 });
 
 export function blendRig(a: RigAngles, b: RigAngles, t: number): RigAngles {
   return {
     lean: mix(a.lean, b.lean, t),
+    stance: mix(a.stance ?? 0.105, b.stance ?? 0.105, t),
+    yaw: mix(a.yaw ?? 0, b.yaw ?? 0, t),
     look: mix(a.look ?? 0, b.look ?? 0, t),
     legs: [mixLimb(a.legs[0], b.legs[0], t), mixLimb(a.legs[1], b.legs[1], t)],
     arms: [mixLimb(a.arms[0], b.arms[0], t), mixLimb(a.arms[1], b.arms[1], t)],

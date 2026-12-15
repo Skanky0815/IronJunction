@@ -3,7 +3,7 @@ import { box, tube } from './platform-primitives';
 import { fishBasket } from './fish-basket';
 import { endFittings } from './goods-wagon-frame';
 import { wagonRunningGear } from './goods-wagon-running-gear';
-import { WAGON_END_STEP } from './goods-wagon-steps';
+import { WAGON_END_STEP, wagonStepAnchor } from './goods-wagon-steps';
 import { g10BrakeCab } from './g10-brake-cab';
 import { nmBody, whiteCab } from './nm-body';
 
@@ -25,14 +25,7 @@ function endPoints(end: number): [string, Vec3][] {
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point((end * NM.length) / 2, 0, 1.04)],
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
-    [
-      'shunter:' + end,
-      point(
-        x - end * 0.39,
-        end * NM.board,
-        WAGON_END_STEP.z + WAGON_END_STEP.thickness,
-      ),
-    ],
+    ['shunter:' + end, wagonStepAnchor(end, x)],
     ...sides.flatMap((side): [string, Vec3][] => [
       [
         `buffer:${end}:${side}`,
@@ -106,7 +99,12 @@ function frameEndParts(end: number): Part[] {
       id: 'nm:end:' + end,
       parent: 'nm',
       origin: point(end * frame),
-      shapes: endFittings(end, false, false),
+      shapes: endFittings(
+        end,
+        false,
+        true,
+        end > 0 ? { x: -0.08, y: 1.35 } : { x: -0.08, y: 1.33 },
+      ),
     },
     {
       id: 'nm:board:' + end,

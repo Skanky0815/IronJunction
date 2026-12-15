@@ -1,5 +1,4 @@
 import { endFittings, wagonFrame } from './goods-wagon-frame';
-import { wagonEndStep } from './goods-wagon-steps';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -69,20 +68,17 @@ function sockets(e: number, s: number, cab: boolean) {
 }
 
 function runningGear(cab: boolean) {
-  return [...wagonFrame(false), ...wagonRunningGear(H.axleBase)].map((p) => ({
-    ...p,
-    id: p.id.replace('g10:', 'hrmz:'),
-    parent: 'hrmz',
-    ...(p.id === 'g10:end:-1'
-      ? {
-          shapes: [...endFittings(-1, false, false), ...wagonEndStep(-1, -1)],
-        }
-      : {}),
-    ...(cab && p.id === 'g10:end:1'
-      ? {
-          origin: point(p.origin.x + H.cabExtension),
-          shapes: endFittings(1, false, false),
-        }
-      : {}),
-  }));
+  return [...wagonFrame(false, 'none'), ...wagonRunningGear(H.axleBase)].map(
+    (p) => ({
+      ...p,
+      id: p.id.replace('g10:', 'hrmz:'),
+      parent: 'hrmz',
+      ...(cab && p.id === 'g10:end:1'
+        ? {
+            origin: point(p.origin.x + H.cabExtension),
+            shapes: endFittings(1, false, false),
+          }
+        : {}),
+    }),
+  );
 }

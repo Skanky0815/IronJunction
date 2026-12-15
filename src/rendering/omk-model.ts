@@ -25,7 +25,7 @@ export function omkParts(
 ): Part[] {
   return [
     omkRoot(),
-    ...omkFrame(),
+    ...omkFrame(omkIsFrame(variant)),
     ...wagonRunningGear(OMK.axleBase).map((p) => ({
       ...p,
       id: p.id.replace('g10:', 'omk:'),

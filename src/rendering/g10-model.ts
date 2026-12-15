@@ -43,7 +43,7 @@ export function g10Parts(
     open = g10IsOpen(variant);
   return [
     g10Root(cab),
-    ...wagonFrame(cab),
+    ...wagonFrame(cab, g10IsChassis(variant) ? 'none' : undefined),
     ...wagonRunningGear(4.5, cab),
     ...(g10IsChassis(variant)
       ? []

@@ -1,3 +1,6 @@
+import { T3_GEOMETRY } from './t3-geometry';
+import { G3_FRONT } from './g3-geometry';
+import { S9_FRONT } from './s9-geometry';
 export const SHUNTER_PLATFORMS = new Set([
   'g',
   'nm',
@@ -39,28 +42,31 @@ export const SHUNTER_PLATFORMS = new Set([
   'pwpost',
 ]);
 
-export type LocoSlot = { x: number; y: number; z: number; existing: boolean };
+export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
+export type LocoSlot = { x: number; y: number; z: number; beam: number };
 export type LocoSlots = { front: LocoSlot; rear: LocoSlot };
 
-const slot = (x: number, existing = false, y = 1.3, z = 0.59): LocoSlot => ({
-  x,
-  y,
-  z,
-  existing,
-});
-
+function slots(front: number, rear = -front, center = 0): LocoSlots {
+  const slot = (beam: number) => ({
+    beam,
+    x: center + beam + Math.sign(beam) * FRONT_STEP.reach,
+    y: FRONT_STEP.y,
+    z: FRONT_STEP.top,
+  });
+  return { front: slot(front), rear: slot(rear) };
+}
 export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
-  'Preußische T 3': {
-    front: slot(3.195, true, 0.94, 0.555),
-    rear: slot(-3.745),
-  },
-  'Preußische T 16.1': { front: slot(5.38), rear: slot(-5.38, false, 1.43) },
-  'Preußische T 11': { front: slot(4.645), rear: slot(-4.645) },
-  'Preußische G 8.1': { front: slot(8.195), rear: slot(-8.195) },
-  'Preußische P 8': { front: slot(8.5925), rear: slot(-8.3425) },
-  'Preußische S 9': { front: slot(9.979), rear: slot(-9.959, true, 1.5, 0.6) },
-  'Preußische G 3': { front: slot(6.638), rear: slot(-6.688, true) },
+  'Preußische T 3': slots(
+    T3_GEOMETRY.frameFront,
+    T3_GEOMETRY.frameRear,
+    T3_GEOMETRY.center,
+  ),
+  'Preußische T 16.1': slots(5.68),
+  'Preußische T 11': slots(4.945),
+  'Preußische G 8.1': slots(8.495),
+  'Preußische P 8': slots(8.8925, -8.6425),
+  'Preußische S 9': slots(S9_FRONT - 0.65),
+  'Preußische G 3': slots(G3_FRONT - 0.65, -G3_FRONT + 0.62),
 };
-
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;

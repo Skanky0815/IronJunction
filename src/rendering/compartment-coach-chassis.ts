@@ -25,7 +25,7 @@ export function coachChassis() {
     ...[-1, 1].map((end) =>
       coachPart(
         `end:${end}`,
-        endFittings(end, false, false),
+        endFittings(end, false, true, { x: -0.11, y: 1.08 }),
         point(end * 5.35),
       ),
     ),

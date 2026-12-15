@@ -234,7 +234,6 @@ function footplate() {
 function steps(s: number) {
   return [
     ...step(s, S9.tenderFront - 0.42, [0.56, 0.9, 1.24], S9.cabFloorZ - 0.03),
-    ...step(s, S9.rear + 0.12, [0.56, 0.9], BOTTOM),
   ];
 }
 

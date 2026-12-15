@@ -19,7 +19,7 @@ export function ccChassis(variant: CcVariant) {
     ...[-1, 1].map((end) =>
       ccPart(
         'end:' + end,
-        endFittings(end, false, false),
+        endFittings(end, false, true, { x: -0.12, y: 1.1 }),
         point(end * (spec.length / 2 - 0.65)),
       ),
     ),

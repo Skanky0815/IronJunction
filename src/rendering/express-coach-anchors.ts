@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { expressModelX } from './express-coach-layout';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
@@ -19,10 +20,7 @@ function endAnchors(end: number): [string, ReturnType<typeof point>][] {
     [`couplingTrigger:${end}`, point((end * E.length) / 2, 0, 1.04)],
     [`gangway:${end}`, point(end * E.bodyEnd, 0, E.floor)],
     [`bogie:${end}`, point(end * E.bogieCenter, 0, 0.95)],
-    [
-      `shunter:${end}`,
-      point(end * 8.79, end * (E.entranceHalfWidth + 0.23), 0.855),
-    ],
+    [`shunter:${end}`, wagonStepAnchor(end, end * E.frameEnd)],
     ...[-1, 1].flatMap((side): [string, ReturnType<typeof point>][] => [
       [
         `tail:${end}:${side}`,

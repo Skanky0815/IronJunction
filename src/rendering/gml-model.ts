@@ -3,7 +3,7 @@ import { flatWagonFrame } from './flat-wagon-frame';
 import { flatWagonSockets } from './flat-wagon-sockets';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { coveredCargo, type CoveredLoad } from './covered-cargo';
-import { wagonDoorStep } from './goods-wagon-steps';
+import { wagonDoorStep, wagonStepAnchor } from './goods-wagon-steps';
 import { ssmlCab } from './ssml-cab';
 import { SSML } from './ssml-spec';
 import { tube } from './platform-primitives';
@@ -19,7 +19,7 @@ export function gmlParts(
   const s = gmlSpec(cab);
   return [
     { id: 'flat', origin: point(), shapes: [], anchors: gmlAnchors(cab) },
-    ...flatWagonFrame(s),
+    ...flatWagonFrame(s, true),
     ...runningGear(cab),
     ...gmlBody(s.shift),
     ...gmlDoors(s.shift, motion.door, motion.doorSide),
@@ -105,9 +105,7 @@ function endAnchors(cab: boolean, end: number) {
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
     [
       'shunter:' + end,
-      cab && end > 0
-        ? point(5.375, 1.3, 0.725)
-        : point(x - end * 0.2, end * 1.27, 0.8),
+      cab && end > 0 ? point(5.375, 1.3, 0.725) : wagonStepAnchor(end, x),
     ],
     ['load:' + end, point(end * 4.5 - s.shift, 0, 1.3)],
     ['axle:' + end, point(end * 3.5 - s.shift, 0, 0.5)],

@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { flatWagonFrame } from './flat-wagon-frame';
 import { ssmlCab } from './ssml-cab';
@@ -59,7 +60,7 @@ export function ssmlAnchors() {
           'shunter:' + end,
           end > 0
             ? point(S.front + 0.325, 1.3, 0.725)
-            : point(-7.7, -1.27, 0.8),
+            : wagonStepAnchor(end, x),
         ],
         ['bogie:' + end, point(end * S.pivot, 0, 1.15)],
         ['load:' + end, point(end * 6.6, 0, 1.385)],

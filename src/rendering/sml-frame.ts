@@ -18,7 +18,7 @@ export function smlFrame(cab: boolean) {
     ...[-1, 1].map((side) =>
       smlPart(
         'end:' + side,
-        endFittings(side, false, !cab || side < 0),
+        endFittings(side, false, !cab || side < 0, 'none'),
         point(side * end),
       ),
     ),

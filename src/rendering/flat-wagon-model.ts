@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { wagonRunningGear } from './goods-wagon-running-gear';
@@ -70,7 +71,7 @@ export function flatWagonAnchors(
           `shunter:${e}`,
           s.cab && e > 0
             ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)
-            : point(x - e * 0.2, e * 1.27, 0.8),
+            : wagonStepAnchor(e, x),
         ],
         [`tail:round:${e}`, point(x + e * 0.53, -e * 0.875, 1.1)],
         ...[-1, 1].flatMap((y) => [

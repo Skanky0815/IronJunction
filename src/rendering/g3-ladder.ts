@@ -20,15 +20,3 @@ export function g3Ladder(
     ]),
   ];
 }
-
-export function g3ShuntingStep(x: number, s: number) {
-  const y = s * Y,
-    mid = x + 0.17,
-    tread = 0.55,
-    mount = 0.82;
-  return [
-    box(x, y - 0.12, tread, 0.34, 0.24, 0.04, G3.red),
-    tube(point(mid, y, tread), point(mid, y, mount), 0.024, G3.red),
-    tube(point(mid, s * 1.08, mount), point(mid, y, mount), 0.024, G3.red),
-  ];
-}

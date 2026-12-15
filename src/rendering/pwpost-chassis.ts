@@ -8,11 +8,7 @@ export function pwpostChassis() {
     frame(),
     floor(),
     ...[-1, 1].map((end) =>
-      pwpostPart(
-        `end:${end}`,
-        endFittings(end, false, false),
-        point(end * P.end),
-      ),
+      pwpostPart(`end:${end}`, endFittings(end), point(end * P.end)),
     ),
     ...wagonRunningGear(P.axleBase).map((part) => ({
       ...part,

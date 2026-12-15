@@ -1,7 +1,8 @@
 import {
   wagonEndStep,
+  type GripMount,
   WAGON_PLATFORM_STEP_INSET,
-  WAGON_END_STEP,
+  wagonSideStep,
 } from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -14,7 +15,8 @@ export const wagonFrameCenter = (brakeCab: boolean) =>
   (wagonFrameEnd(1, brakeCab) - 4) / 2;
 export const wagonFrameLength = (brakeCab: boolean) =>
   wagonFrameEnd(1, brakeCab) + 5.3;
-export function wagonFrame(brakeCab: boolean) {
+const wall: GripMount = { x: 0.06, y: 1.28 };
+export function wagonFrame(brakeCab: boolean, mount: GripMount = wall) {
   const rear = wagonFrameEnd(1, brakeCab),
     length = rear + 4;
   return [
@@ -33,7 +35,7 @@ export function wagonFrame(brakeCab: boolean) {
     ...[-1, 1].map((end) =>
       wagonPart(
         `end:${end}`,
-        endFittings(end, brakeCab && end > 0),
+        endFittings(end, brakeCab && end > 0, true, mount),
         point(wagonFrameEnd(end, brakeCab)),
       ),
     ),
@@ -43,17 +45,22 @@ export function wagonFrame(brakeCab: boolean) {
     ]),
   ];
 }
-export function endFittings(end: number, bilateralSteps = false, steps = true) {
+export function endFittings(
+  end: number,
+  bilateralSteps = false,
+  steps = true,
+  mount?: GripMount,
+) {
   return [
     box(-0.075, -1.27, 0.9, 0.15, 2.54, 0.27, 0x363d31),
     ...[-1, 1].flatMap((side) => buffer(end, side)),
-    ...(steps ? (bilateralSteps ? [-1, 1] : [end]) : []).flatMap((side) =>
-      wagonEndStep(
-        end,
-        side,
-        bilateralSteps ? WAGON_PLATFORM_STEP_INSET : WAGON_END_STEP.inset,
-      ),
-    ),
+    ...(!steps
+      ? []
+      : bilateralSteps
+        ? [-1, 1].flatMap((side) =>
+            wagonSideStep(end, side, WAGON_PLATFORM_STEP_INSET),
+          )
+        : wagonEndStep(end, end, mount)),
     ...wagonCoupling(),
   ];
 }

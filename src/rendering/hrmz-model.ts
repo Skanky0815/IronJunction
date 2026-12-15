@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { hrmzCab } from './hrmz-cab';
 import { point, placeAssembly, transform } from './modular/assembly';
 import { hrmzFrame } from './hrmz-frame';
@@ -37,7 +38,7 @@ export function hrmzAnchors(
         `shunter:${e}`,
         cab && e > 0
           ? point(4 + 0.53 * (H.cabExtension / 0.845), 1.3, 0.685)
-          : point(e * 3.8, e * 1.27, 0.8),
+          : wagonStepAnchor(e, hrmzEnd(e, cab)),
       ],
       [`tail:round:${e}`, point(hrmzEnd(e, cab) + e * 0.53, -e * 0.875, 1.1)],
       ...[-1, 1].flatMap((s) => [

@@ -1,3 +1,4 @@
+import { rideStyle } from './shunter-ride';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
@@ -130,7 +131,8 @@ function drawGrabRail(
 ) {
   const v = s.vehicles[spot.vehicleId],
     stand = shunterAnchor(v, spot.end);
-  if (!stand || v.kind === 'locomotive') return;
+  if (!stand || v.kind === 'locomotive' || rideStyle(v, spot.end) !== 'side')
+    return;
   const mount = shunterMount(s, v, spot.end, pose);
   const angle = stand.y < 0 ? Math.PI : 0;
   placePersonnel(pool, v, mount, `grab:${spot.end}`, () => [
@@ -197,7 +199,7 @@ function drawGround(
     gpuLift(RAIL_LEVEL, () => rigObject(spot.vehicleId)),
   );
   object.position.set(at.x, at.y);
-  paintRig(object, spot, at.angle, at.z);
+  paintRig(object, spot, at.angle + (spot.rig.yaw ?? 0), at.z);
   return true;
 }
 

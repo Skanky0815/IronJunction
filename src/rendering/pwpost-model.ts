@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { parcel } from './cargo-parcel';
 import { point, transform, placeAssembly } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -51,7 +52,7 @@ export function pwpostAnchors() {
     ...[-1, 1].flatMap((end) => [
       [`coupling:${end}`, point((end * P.length) / 2, 0, 1.04)],
       [`couplingTrigger:${end}`, point((end * P.length) / 2, 0, 1.04)],
-      [`shunter:${end}`, point(end * (P.end - 0.27), end * 1.47, 0.8)],
+      [`shunter:${end}`, wagonStepAnchor(end, end * P.end)],
       ...[-1, 1].flatMap((side) => [
         [
           `buffer:${end}:${side}`,

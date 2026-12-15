@@ -42,19 +42,6 @@ function grab(x: number, side: number) {
     }),
   ];
 }
-export function t3FrontSteps() {
-  const shift = T3.frameFront - 3.6455;
-  return [-1, 1].flatMap((side) => [
-    box(3.33 + shift, side * 0.94 - 0.13, 0.51, 0.31, 0.26, 0.045, T3.black),
-    tube(
-      point(3.485 + shift, side * 0.94, 0.53),
-      point(3.485 + shift, side * 0.94, 0.92),
-      0.022,
-      T3.red,
-    ),
-  ]);
-}
-
 function stepSupport(x: number, side: number) {
   const y = side * CAB.stepY;
   return [

@@ -1,7 +1,7 @@
 import { t3BufferBeam } from './t3-buffer-beam';
 import { t3CabBoxes } from './t3-cab-boxes';
 import { t3BodyMounts } from './t3-body-mounts';
-import { t3CabSteps, t3FrontSteps } from './t3-access';
+import { t3CabSteps } from './t3-access';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { T3, t3Part } from './t3-spec';
@@ -12,7 +12,7 @@ export function t3Frame() {
     ...[-1, 1].map(t3BufferBeam),
     ...t3CabBoxes(),
     ...[-1, 1].map((side) => t3Part(`steps:${side}`, t3CabSteps(side))),
-    t3Part('front-steps', t3FrontSteps()),
+
     t3Part('air-reservoir', airReservoir()),
     ...t3BodyMounts(),
   ];

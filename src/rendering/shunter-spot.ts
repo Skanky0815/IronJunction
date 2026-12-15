@@ -1,3 +1,4 @@
+import { rideStyle } from './shunter-ride';
 import type { Consist, GameState } from '../shared/types';
 import {
   DUCK_TIME,
@@ -194,7 +195,7 @@ function phaseSpot(
   const motion =
     e < t.under ? approach(e, t, w) : underBuffer(e, t, w, u.split);
   if (motion.step > 0.9) {
-    const ride = ridingRig(base.y * s.vehicles[base.vehicleId].facing);
+    const ride = ridePose(s, base);
     motion.rig = blendRig(motion.rig, ride, smooth((motion.step - 0.9) * 10));
   }
   return { kind: 'ground', ...base, ...motion };
@@ -207,13 +208,22 @@ export function shunterSpot(s: GameState, c: Consist): ShunterSpot | null {
   return c.uncoupling ? phaseSpot(s, c, base, w) : { kind: 'mounted', ...base };
 }
 
+function ridePose(s: GameState, base: Base) {
+  const v = s.vehicles[base.vehicleId];
+  return ridingRig(
+    base.y * v.facing,
+    rideStyle(v, base.end),
+    base.end * v.facing,
+  );
+}
+
 export function ridingSpot(s: GameState, c: Consist, base: Base) {
   const mount = shunterWagon(s, c)!;
   return {
     kind: 'ground' as const,
     ...base,
     ...onStep(0, mountAlong(s, c.vehicleIds, mount)),
-    rig: ridingRig(base.y * s.vehicles[base.vehicleId].facing),
+    rig: ridePose(s, base),
   };
 }
 

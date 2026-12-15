@@ -1,7 +1,5 @@
-import {
-  wagonStepAnchor,
-  WAGON_PLATFORM_STEP_INSET,
-} from './goods-wagon-steps';
+import { wagonStepAnchor } from './goods-wagon-steps';
+import { g10StairStand } from './g10-cab-access';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { g10BodyX } from './g10-body-layout';
@@ -29,23 +27,11 @@ export function g10AttachmentAnchors(cab: boolean): G10AttachmentAnchors {
     tailFrontRight: point(front + 0.07, 1.46, 3.46),
     tailRearLeft: point(-4.1, -1.46, 3.46),
     tailRearRight: point(-4.1, 1.46, 3.46),
-    shunterFrontRight: wagonStepAnchor(
-      1,
-      wagonFrameEnd(1, cab),
-      1,
-      cab ? WAGON_PLATFORM_STEP_INSET : undefined,
-    ),
-    shunterRearRight: wagonStepAnchor(-1, wagonFrameEnd(-1, cab), -1),
-    ...(cab
-      ? {
-          shunterFrontLeft: wagonStepAnchor(
-            1,
-            wagonFrameEnd(1, cab),
-            -1,
-            WAGON_PLATFORM_STEP_INSET,
-          ),
-        }
-      : {}),
+    shunterFrontRight: cab
+      ? g10StairStand(1)
+      : wagonStepAnchor(1, wagonFrameEnd(1, false)),
+    shunterRearRight: wagonStepAnchor(-1, wagonFrameEnd(-1, cab)),
+    ...(cab ? { shunterFrontLeft: g10StairStand(-1) } : {}),
   };
 }
 export function g10LampSockets(cab: boolean) {

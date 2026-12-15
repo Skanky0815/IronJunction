@@ -4,13 +4,18 @@ import { box, tube } from './platform-primitives';
 import { endFittings } from './goods-wagon-frame';
 import { OMK, omkPart } from './omk-geometry';
 
-export function omkFrame() {
+export function omkFrame(chassis = false) {
   return [
     omkPart('frame', frameShapes()),
     ...[-1, 1].map((end) =>
       omkPart(
         `end:${end}`,
-        endFittings(end, end > 0, end < 0),
+        endFittings(
+          end,
+          end > 0,
+          end < 0,
+          chassis ? 'none' : { x: -0.05, y: 1.21 },
+        ),
         point(end < 0 ? OMK.frameStart : OMK.frameEnd),
       ),
     ),

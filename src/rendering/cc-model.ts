@@ -1,3 +1,4 @@
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { ccRearAccess } from './cc-rear-access';
 import { ccTailMount, ccTailHolders } from './cc-attachments';
 import { ccInterior } from './cc-interior';
@@ -60,10 +61,7 @@ function anchors(variant: CcVariant) {
     [-1, 1].flatMap((end) => [
       ['coupling:' + end, point(end * (spec.length / 2 - 0.2), 0, 1.03)],
       ['couplingTrigger:' + end, point((end * spec.length) / 2, 0, 1.03)],
-      [
-        `shunter:${end}`,
-        point(end * (7.9 + spec.extension), end * 1.55, 0.945),
-      ],
+      [`shunter:${end}`, wagonStepAnchor(end, end * (spec.length / 2 - 0.65))],
       ...[-1, 1].flatMap((side) => [
         [
           'buffer:' + end + ':' + side,
@@ -72,7 +70,7 @@ function anchors(variant: CcVariant) {
         ['tail:' + end + ':' + side, ccTailMount(end, side, variant)],
         [
           'shunter:' + end + ':' + side,
-          point(end * (7.9 + spec.extension), side * 1.55, 0.945),
+          wagonStepAnchor(end, end * (spec.length / 2 - 0.65), side),
         ],
       ]),
     ]),

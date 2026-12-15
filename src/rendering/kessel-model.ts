@@ -74,7 +74,7 @@ function chassis(half: number, cab: boolean): Part[] {
       parent: 'kessel',
       origin: point(end * half),
       shapes: [
-        ...endFittings(end, false, !(cab && end > 0)),
+        ...endFittings(end, false, !(cab && end > 0), 'none'),
         ...ends.flatMap(socket),
       ],
     })),

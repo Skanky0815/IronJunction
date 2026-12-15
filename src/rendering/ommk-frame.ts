@@ -19,7 +19,7 @@ export function ommkFrame(v: OmmkVariant) {
     ...[-1, 1].map((e) =>
       ommkPart(
         `buffer-beam:${e}`,
-        endFittings(e, true, !(spec.cab && e > 0)),
+        endFittings(e, false, !(spec.cab && e > 0), { x: -0.04, y: 1.3 }),
         point(e < 0 ? spec.start : spec.end),
       ),
     ),

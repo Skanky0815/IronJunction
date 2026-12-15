@@ -48,17 +48,22 @@ import {
   locoCrewSetup,
 } from './asset-lab-loco-crew';
 import type { LabView } from './asset-lab-drawing';
+const shunterSetup = () =>
+  new URLSearchParams(location.search).get('setup') === 'rangierer';
 export const personnelKey = () =>
   !personnelSetup()
     ? null
-    : workshopSetup()
-      ? 'ironjunction.assetLab.wartung.v2'
-      : 'ironjunction.assetLab.personnel.v2';
+    : shunterSetup()
+      ? 'ironjunction.assetLab.rangierer.v4'
+      : workshopSetup()
+        ? 'ironjunction.assetLab.wartung.v2'
+        : 'ironjunction.assetLab.personnel.v2';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
   [
     'wartung',
     'personnel',
+    'rangierer',
     'brakeman',
     'brake-cabs',
     'station-people',
@@ -106,6 +111,15 @@ export function personnelCatalogue(): Record<string, Definition> {
   );
 }
 export function personnelDefaults(): LabAsset[] {
+  if (shunterSetup())
+    return [
+      { id: 'T01', kind: 'personnel:wagon-sml', x: -5, y: -7, angle: Math.PI },
+      { id: 'T02', kind: 'personnel:wagon-g10-access', x: -3, y: 1, angle: 0 },
+      { id: 'T03', kind: 'personnel:wagon-omk-access', x: -3, y: 8, angle: 0 },
+      { id: 'T05', kind: 'nm:model', x: -15, y: 1, angle: Math.PI },
+      { id: 'T04', kind: 'personnel:t3-shunter', x: 10, y: 8, angle: 0 },
+      { id: 'S01', kind: 'interlocking', x: 10, y: -3, angle: 0 },
+    ];
   if (workshopSetup()) return workshopDefaults();
   if (brakeCabSetup()) return brakeCabDefaults();
   if (new URLSearchParams(location.search).get('setup') === 'brakeman')
@@ -171,6 +185,13 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
 }
 export function describePersonnel() {
   if (!personnelSetup()) return;
+  if (shunterSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Rangierer · Mitfahrhaltungen';
+    document.querySelector('footer')!.textContent =
+      'T01 · Stirntritt am Sml · T02 · Treppe am G10 · T03 · Bühne am Omk · T04 · T3 · T05 · Kühlwagen · S01 · Stellwerk zum Größenvergleich';
+    return;
+  }
   if (workshopSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bw · Wartung und Besandung';
@@ -187,7 +208,7 @@ export function describePersonnel() {
   document.querySelector('.toolbar > span')!.textContent =
     'Personal · Rangierer, Lokführer und Heizer · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
-    'A01/A02 Rangierer · B01 Lokführer · C01 Heizer · D01 am G10-Tritt · E01 komplette G8.1 · F01 Führerstand ohne Dach und vordere Seitenwand zur Einsicht · F02 dasselbe bei Rückwärtsfahrt, Lokführer zum Tender gedreht · S01 Stellwerk als Maßstabsreferenz. Alle Figuren in echten Metern, etwa 1,75 m hoch. Zum Prüfen auswählen, drehen und zoomen. Lok und Wagen bleiben unverändert; Griffstange am Wagen ist ein Entwurfsteil dieser Aufstellprobe. Die Katalogsuche bietet außerdem Omk, Sml, Abteilwagen, Pw3, T3 und T11 mit Personal. Im Spiel erscheint der Rangierer nur auf dem führenden Wagen einer bewegten, geschobenen Rangierfahrt. Lokale Spielprobe über die Links oben; noch nicht veröffentlicht.';
+    'A01/A02 Rangierer · B01 Lokführer · C01 Heizer · D01 am G10-Tritt · E01 komplette G8.1 · F01 Führerstand ohne Dach und vordere Seitenwand zur Einsicht · F02 dasselbe bei Rückwärtsfahrt, Lokführer zum Tender gedreht · S01 Stellwerk als Maßstabsreferenz. Alle Figuren in echten Metern, etwa 1,75 m hoch. Zum Prüfen auswählen, drehen und zoomen. Die Katalogsuche bietet auch den Rangierer auf der G10-Treppe und der Omk-Bühne.';
 }
 
 function personnelFaces(parts: PlacedPart[], variant: string) {
@@ -216,7 +237,13 @@ function personnelTrack(variant: string, angle: number) {
     (variant.startsWith('seated-') && !variant.startsWith('seated-coach'))
   )
     return null;
-  const track = comparisonTrack(angle, false, variant === 'wagon' ? 5.5 : 11);
+  const track = comparisonTrack(
+    angle,
+    false,
+    variant === 'wagon' || (shunterSetup() && variant !== 'wagon-sml')
+      ? 5.5
+      : 11,
+  );
   if (variant.startsWith('station-'))
     track.position.set(-Math.sin(angle) * 3.65, Math.cos(angle) * 3.65);
   return track;
@@ -252,11 +279,19 @@ function personnelVariants(): Record<string, string> {
     driver: 'B · Lokführer',
     fireman: 'C · Heizer',
     wagon: 'D · Rangierer am G10',
+    'wagon-g10-access': 'D · Rangierer auf der G10-Treppe',
+    'wagon-omk-access': 'D · Rangierer auf der Omk-Bühne',
     'wagon-omk': 'D · Rangierer am Omk',
     'brakeman-omk': 'D · Bremser auf offener Omk-Bühne',
     'wagon-sml': 'D · Rangierer am Sml',
     'wagon-coach': 'D · Rangierer am Abteilwagen',
     'wagon-pw3': 'D · Rangierer am Pw3',
+    ...engineVariants(),
+  };
+}
+function engineVariants() {
+  return {
+    't3-shunter': 'E · T3 mit Rangierer',
     t3: 'E · T3 mit Personal',
     t161: 'E · T 16.1 mit Personal',
     't161-open': 'F · T 16.1 · Einblick',

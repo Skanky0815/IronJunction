@@ -1,3 +1,4 @@
+import { LOCO_PAINT } from '../../src/rendering/loco-paint';
 import { describe, expect, it } from 'vitest';
 import { mountedShunter } from '../../src/rendering/personnel-mounts';
 import { createWorld } from '../../src/simulation/world';
@@ -55,8 +56,8 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
       const before = ridingSpot(s, c, shunterSpot(s, c)!);
       applyCommand(s, { type: 'reverse', consistId: c.id });
       const after = ridingSpot(s, c, shunterSpot(s, c)!);
-      expect(before.rig.look).toBe(Math.PI / 2);
-      expect(after.rig.look).toBe(-Math.PI / 2);
+      expect((before.rig.look ?? 0) + (before.rig.yaw ?? 0)).toBe(Math.PI / 2);
+      expect((after.rig.look ?? 0) + (after.rig.yaw ?? 0)).toBe(-Math.PI / 2);
     },
   );
 
@@ -155,19 +156,41 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
 });
 
 describe('Rangierer-Slot der Loks (#251)', () => {
-  it('nutzt die vorhandenen Tritte von T 3 vorn und G 3 hinten', async () => {
-    const { locoSlot } = await import('../../src/shared/shunter-platforms');
-    expect(locoSlot('Preußische T 3', 1)?.existing).toBe(true);
-    expect(locoSlot('Preußische G 3', -1)?.existing).toBe(true);
-    for (const model of [
-      'Preußische T 3',
-      'Preußische T 11',
-      'Preußische G 8.1',
-      'Preußische P 8',
-      'Preußische S 9',
-      'Preußische G 3',
-    ])
-      for (const end of [-1, 1] as const)
-        expect(locoSlot(model, end), `${model}:${end}`).toBeTruthy();
+  it('verankert alle Loktritte mittig auf genau einer Halterung', async () => {
+    const { SHUNTER_LOCO_SLOTS } =
+      await import('../../src/shared/shunter-platforms');
+    const { locoShuntingSteps } =
+      await import('../../src/rendering/loco-shunting-steps');
+    expect(Object.keys(SHUNTER_LOCO_SLOTS)).toHaveLength(7);
+    for (const [model, slots] of Object.entries(SHUNTER_LOCO_SLOTS)) {
+      const parts = locoShuntingSteps(model, 'lok', false);
+      expect(parts).toHaveLength(2);
+      for (const [i, slot] of [slots.front, slots.rear].entries()) {
+        const part = parts[i];
+        expect(part.origin.x).toBe(slot.beam);
+        for (const shape of part.shapes) {
+          expect(shape.color).toBe(
+            shape.kind === 'tube' && shape.from.z > 1
+              ? LOCO_PAINT.green
+              : LOCO_PAINT.red,
+          );
+        }
+        const handles = part.shapes.filter((s) => s.color === LOCO_PAINT.green);
+        expect(handles).toHaveLength(
+          i === 1 && model.startsWith('Preußische T ') ? 6 : 0,
+        );
+        const plates = part.shapes.filter((s) => s.kind === 'box');
+        expect(plates).toHaveLength(2);
+        for (const plate of plates) {
+          expect(plate.from.z + plate.size.z).toBeCloseTo(slot.z);
+          expect(Math.abs(plate.from.y + plate.size.y / 2)).toBeCloseTo(slot.y);
+        }
+        expect(
+          part.shapes.filter(
+            (s) => s.kind === 'tube' && s.from.z > slot.z && s.to.z < slot.z,
+          ),
+        ).toHaveLength(2);
+      }
+    }
   });
 });

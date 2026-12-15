@@ -4,7 +4,7 @@ import { box, surface, tube } from './platform-primitives';
 import { G3, g3Part } from './g3-spec';
 import { sidePrism } from './g3-shapes';
 import { G3_TENDER_BOTTOM } from './g3-tender-chassis';
-import { g3Ladder, g3ShuntingStep } from './g3-ladder';
+import { g3Ladder } from './g3-ladder';
 
 const REAR = -6.56;
 const FRONT = -2.33;
@@ -215,10 +215,7 @@ function rearEnd() {
       G3.green,
     ),
     box(from, -1.35, BOTTOM - 0.02, REAR - from, 2.7, 0.04, G3.black),
-    ...[-1, 1].flatMap((s) => [
-      ...g3ShuntingStep(from + 0.03, s),
-      ...grabRail(REAR + 0.06, s),
-    ]),
+    ...[-1, 1].flatMap((s) => grabRail(REAR + 0.06, s)),
   ];
 }
 

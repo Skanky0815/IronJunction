@@ -13,7 +13,7 @@ import { box, tube } from './platform-primitives';
 import { bogieTrackPose } from './cc-track-pose';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { endFittings } from './goods-wagon-frame';
-import { wagonStepAnchor } from './goods-wagon-steps';
+import { grabLoop, wagonStepAnchor } from './goods-wagon-steps';
 import { ownedPlate } from './goods-wagon-plates';
 import { shelterBounds, shortCab, shortStep } from './short-wagon-cab';
 import { RAIL_LEVEL } from './track-style';
@@ -150,7 +150,11 @@ function frame(v: Short) {
         : []),
     ]),
     ...sides.map((d) =>
-      part('end:' + d, endFittings(d, false, !(cab && d > 0)), point(d * half)),
+      part(
+        'end:' + d,
+        endFittings(d, false, !(cab && d > 0), 'none'),
+        point(d * half),
+      ),
     ),
     ...wagonRunningGear(2 * pivot, cab).map(adopt),
     ...(cab ? shortCab(half) : []),
@@ -172,9 +176,36 @@ function holders(kr: boolean) {
   );
 }
 
+function wallGrips(v: Short, front: number) {
+  const { kr, shift, half, cab } = layout(v);
+  return sides
+    .filter((d) => d < 0 || !cab)
+    .map((d) => {
+      const pivot = endPivot(kr, d);
+      const x = pivot.x + shift - d * half;
+      const angle = !kr && d < 0 && !shortFill(v) ? d * front * 0.92 : 0;
+      const rotate = (p: Vec3) =>
+        point(
+          (p.x - x) * Math.cos(angle) - (p.z - pivot.z) * Math.sin(angle),
+          p.y,
+          (p.x - x) * Math.sin(angle) + (p.z - pivot.z) * Math.cos(angle),
+        );
+      const shapes = grabLoop(d, d, { x: d * x, y: 1.32 }).map((s) => ({
+        ...s,
+        from: rotate(s.from),
+        to: rotate(s.to),
+      }));
+      return part('grip:' + d, shapes, pivot);
+    });
+}
+
 export function placedShort(v: Short, yaw = 0, open = 0, front = 0) {
   const { kr, shift } = layout(v);
-  const body = [...shortBody(kr, shortFill(v), open, front), holders(kr)];
+  const body = [
+    ...shortBody(kr, shortFill(v), open, front),
+    ...wallGrips(v, front),
+    holders(kr),
+  ];
   const parts: Part[] = [
     { id: 'short', origin: point(), yaw, anchors: shortAnchors(v), shapes: [] },
     ...frame(v),
