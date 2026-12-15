@@ -11,9 +11,20 @@ const FALKENRIED: RegionalScene = {
   region: 'preussen',
 };
 
+export function tutorialActive() {
+  return (
+    requestedTestLevel() === 'kleinwalde' &&
+    new URLSearchParams(window.location.search).get('tutorial') === 'albrecht'
+  );
+}
+
 export function currentScene(): RegionalScene {
   if (requestedTestLevel() === 'kleinwalde')
-    return { name: 'Kleinwalde', kind: 'Endbahnhof', region: 'preussen' };
+    return {
+      name: 'Kleinwalde',
+      kind: tutorialActive() ? 'Tutorial' : 'Endbahnhof',
+      region: 'preussen',
+    };
   const level = __TEST_LEVELS__ ? requestedTestLevel() : null;
   const title = level && testLevelTitle(level);
   return title ? { ...title, region: FALKENRIED.region } : FALKENRIED;

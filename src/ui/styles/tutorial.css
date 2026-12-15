@@ -1,0 +1,80 @@
+.kw-lesson,
+.kw-lesson-small {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+}
+.kw-lesson {
+  box-sizing: border-box;
+  width: min(386px, calc(100% - 88px));
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  background: var(--site-card);
+  color: var(--site-iron);
+  padding: 12px 14px 14px;
+  border: 1px solid var(--site-rule);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 14px var(--site-shadow);
+  font-size: var(--fs-md);
+  line-height: 1.4;
+}
+.kw-lesson img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-brass);
+}
+.kw-lesson header,
+.lesson-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kw-lesson header {
+  font-size: var(--fs-sm);
+  color: var(--site-muted);
+  margin-top: -6px;
+}
+.kw-lesson header button {
+  color: inherit;
+}
+.kw-lesson strong,
+.kw-lesson a {
+  color: var(--site-green);
+}
+.kw-lesson p {
+  margin: 4px 0 10px;
+}
+.lesson-actions {
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
+}
+.lesson-actions button {
+  white-space: normal;
+}
+.kw-lesson progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  accent-color: var(--site-green);
+}
+.map-area:has(.kw-lesson) .map-instruction,
+.map-area:has(.kw-lesson) .map-legend {
+  display: none;
+}
+@container (width < 470px) {
+  .kw-lesson {
+    grid-template-columns: 1fr;
+    left: 8px;
+    width: calc(100% - 71px);
+    font-size: var(--fs-sm);
+  }
+  .kw-lesson img {
+    display: none;
+  }
+}

@@ -1,3 +1,5 @@
+import { departureState } from '../../src/test-levels/levels/e2e-kleinwalde-ausfahrt';
+import { KW_LINE } from '../../src/simulation/kleinwalde-line';
 import { expect, it } from 'vitest';
 import { signalAspect } from '../../src/simulation/signalling';
 import { switchLabel } from '../../src/shared/switch-labels';
@@ -122,4 +124,21 @@ it('verbindet W1 und W2 direkt mit spiegelbildlichen Bögen', () => {
   expect(
     loading.geometry.length + kwCoal.geometry.length + kwRamp.geometry.length,
   ).toBeGreaterThan(160);
+});
+
+it('verlangt auch bei erteilter Erlaubnis die Zuganmeldung in Lindenau', () => {
+  const s = departureState();
+  applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: KW_LINE,
+    direction: 'outbound',
+  });
+  expect(s.lineBlocks[0].direction).toBe('outbound');
+  applyCommand(s, {
+    type: 'lockDetectedRoute',
+    signalId: 'P',
+    expectedEdgeId: 'line',
+  });
+  expect(s.preparedRoutes).toHaveLength(0);
+  expect(signalAspect(s, 'P')).toBe('halt');
 });

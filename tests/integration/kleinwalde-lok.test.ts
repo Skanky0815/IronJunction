@@ -6,6 +6,8 @@ import type { Command } from '../../src/shared/types';
 import { loadingZone } from '../../src/simulation/loading-zones';
 import { signalAspect } from '../../src/simulation/signalling';
 import { inZone } from '../../src/simulation/cargo';
+import { lineStatus } from '../../src/simulation/line-blocks';
+import { KW_LINE } from '../../src/simulation/kleinwalde-line';
 import { stock } from '../../src/simulation/economy-state';
 
 it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückfracht aus', () => {
@@ -169,10 +171,28 @@ it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückf
   send({ type: 'movementMode', consistId: loco().id, mode: 'train' });
   expect(loco().vehicleIds).toEqual([ids[0], ...ids.slice(1).reverse()]);
   expect(front().distance).toBeGreaterThan(48);
+  expect(lineStatus(s, KW_LINE).state).toBe('free');
+  send({
+    type: 'offerService',
+    lineId: KW_LINE,
+    consistId: loco().id,
+    visit: 1,
+  });
+  expect(s.lineBlocks[0].accepted).toContain(loco().id);
+  send({
+    type: 'requestLinePermission',
+    lineId: KW_LINE,
+    direction: 'outbound',
+  });
   route('P', 'line');
+  expect(lineStatus(s, KW_LINE)).toMatchObject({
+    state: 'reserved',
+    direction: 'outbound',
+  });
   expect(signalAspect(s, 'P')).toBe('proceed');
   drive('line', 10);
 
+  expect(lineStatus(s, KW_LINE).state).toBe('occupied');
   release('P');
   expect(s.preparedRoutes).toHaveLength(0);
   expect(s.consists).toHaveLength(1);

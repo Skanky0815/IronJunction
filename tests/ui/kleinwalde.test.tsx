@@ -1,3 +1,4 @@
+import { departureState } from '../../src/test-levels/levels/e2e-kleinwalde-ausfahrt';
 import { expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { kleinwalde } from '../../src/simulation/kleinwalde';
@@ -33,4 +34,24 @@ it('zeigt nur die drei Kleinwalder Ladestellen und ihre Frachten', () => {
     'Erst die Kohle',
   );
   expect(panel.getByText('Rundholz')).toBeTruthy();
+});
+
+it('meldet den PmG in Kwf an und blockt die Ausfahrt nach Lindenau vor', () => {
+  const game = renderShell(departureState(), null);
+  game.select({ kind: 'interlocking', id: 'Kwf' });
+  const button = (name: string | RegExp) =>
+    screen.getByRole('button', { name }) as HTMLButtonElement;
+  const route = () => button('Fahrstraße ab P sperren');
+  expect(route().disabled).toBe(true);
+  fireEvent.click(button(/bei Lindenau anfragen/));
+  const panel = within(screen.getByTestId('line-dispatch-kw-lindenau'));
+  expect(panel.getByText(/angenommen/)).toBeTruthy();
+  expect(route().disabled).toBe(true);
+  fireEvent.click(button('Erlaubnis für Ausfahrt nach Lindenau anfragen'));
+  expect(route().disabled).toBe(false);
+  fireEvent.click(route());
+  expect(
+    screen.getByLabelText('Anfangsfeld: ⇢ Ausfahrt · vorgeblockt'),
+  ).toBeTruthy();
+  expect(button('Signalhebel P umlegen').disabled).toBe(false);
 });

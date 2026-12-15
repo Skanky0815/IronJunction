@@ -1,3 +1,5 @@
+import { Albrecht } from '../tutorial/Albrecht';
+import { tutorialActive } from './scene';
 import { FpsCounter } from './FpsCounter';
 import { JumpBar } from '../jump/JumpBar';
 import {
@@ -163,7 +165,10 @@ export function MapOverlays({ ctx }: { ctx: AppCtx }) {
       <PauseHint ctx={ctx} />
       <MapLegend />
       <ZoomControls ctx={ctx} />
-      <MapInstruction ctx={ctx} />
+      {tutorialActive() && <Albrecht ctx={ctx} />}
+      {(!tutorialActive() || ctx.ui.nav.mode !== 'select') && (
+        <MapInstruction ctx={ctx} />
+      )}
       <JumpBar ctx={ctx} />
       {ctx.ui.view.showFps && <FpsCounter />}
       <div className="scale">
