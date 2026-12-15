@@ -9,6 +9,7 @@ import { createTreeStudy } from './tree-study-drawing';
 
 export type UnderstoryKind = 'hazel' | 'bramble' | 'sapling';
 const textures: Partial<Record<UnderstoryKind, Texture>> = {};
+export const shrubTexture = (kind: UnderstoryKind) => textures[kind];
 const urls = {
   hazel: new URL(
     './assets/trees/hazel-foliage-study@0.0625x.webp',
@@ -32,7 +33,7 @@ export function loadUnderstoryStudy(): Promise<void> {
   ).then(() => undefined);
   return pending;
 }
-function shoots(kind: UnderstoryKind) {
+export function shoots(kind: UnderstoryKind) {
   return Array.from({ length: kind === 'hazel' ? 5 : 7 }, (_, i) => {
     const a = i * 2.399963;
     const r =

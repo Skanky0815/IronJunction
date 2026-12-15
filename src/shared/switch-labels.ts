@@ -13,7 +13,7 @@ function localSwitches(network: Network, ids: string[]) {
 export function switchNumber(network: Network, id: string) {
   const box = network.interlockings.find((b) => b.switchIds.includes(id));
   if (!box) return id;
-  if (box.id === 'Fo' && /^W[0-9]+$/.test(id))
+  if ((box.id === 'Fo' || box.id === 'Kwf') && /^W[0-9]+$/.test(id))
     return String(Number(id.slice(1)));
   const index = localSwitches(network, box.switchIds).findIndex(
     (sw) => sw.id === id,

@@ -5,7 +5,14 @@ export const WAITING_FOR_GANG = 'Wartet auf Arbeitskolonne';
 export const DEFAULT_UNLOAD_GANGS = 1;
 
 export function gangCapacity(id: IndustryId) {
-  return industry(id).unloadGangs ?? DEFAULT_UNLOAD_GANGS;
+  const config = industry(id);
+  return config.workGangs ?? config.unloadGangs ?? DEFAULT_UNLOAD_GANGS;
+}
+
+export function needsGang(o: CargoOrder) {
+  return (
+    o.operation === 'unload' || siteIndustry(o.site).workGangs !== undefined
+  );
 }
 
 const atIndustry = (o: CargoOrder, id: IndustryId) =>
@@ -13,8 +20,7 @@ const atIndustry = (o: CargoOrder, id: IndustryId) =>
 
 export function gangsBusy(s: GameState, id: IndustryId) {
   return s.orders.filter(
-    (o) =>
-      o.phase === 'working' && o.operation === 'unload' && atIndustry(o, id),
+    (o) => o.phase === 'working' && needsGang(o) && atIndustry(o, id),
   ).length;
 }
 

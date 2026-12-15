@@ -13,6 +13,9 @@ export function loadingZone(n: Network, site: LoadingSite) {
 
 function zoneBounds(n: Network, site: LoadingSite) {
   const length = n.edges[site].geometry.length;
+  if (site === 'loading') return { low: length - 16, high: length - 1 };
+  if (site === 'kwCoal') return { low: 1, high: 12 };
+  if (site === 'kwRamp') return { low: 1, high: 31 };
   if (site === 'coal') return coalDeliveryZone(n);
   if (site === 'saw')
     return {
@@ -35,6 +38,10 @@ function zoneBounds(n: Network, site: LoadingSite) {
 }
 
 export function loadingZoneHint(site: LoadingSite) {
+  if (site === 'loading') return 'zwischen den Grenzsteinen am Rundholz';
+  if (site === 'kwCoal')
+    return 'an der Ladestraße zwischen Holzplatz und Rampe';
+  if (site === 'kwRamp') return 'zwischen den Markierungen der Rampenkante';
   if (site === 'goodsShed') return 'am Güterschuppen oder an der Freiladerampe';
   if (site === 'saw') return 'vor Sägehalle und Schuppen, zwischen den Steinen';
   if (site === 'mine') return 'unter der Schütte';

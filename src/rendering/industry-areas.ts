@@ -1,5 +1,11 @@
 import type { IndustryId } from '../shared/types';
 
+export const KLEINWALDE_AREAS = [
+  { id: 'kwLogs', x: 285, y: 18.1, w: 15, h: 6 },
+  { id: 'kwCoal', x: 302, y: 18, w: 11, h: 6 },
+  { id: 'kwRamp', x: 314, y: 17.8, w: 36, h: 8 },
+] as const;
+
 export const INDUSTRY_AREAS: {
   id: IndustryId;
   x: number;

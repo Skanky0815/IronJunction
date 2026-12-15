@@ -145,8 +145,13 @@ function DiscardWarning(props: {
 function StationTeaser() {
   return (
     <p className="menu-teaser">
-      Weitere Stationen sind in Arbeit. Bis dahin ist Falkenried die einzige
-      spielbare Station.
+      <a href="spiel.html?station=kleinwalde" target="_blank" rel="noopener">
+        Kleinwalde · Übung im Endbahnhof
+      </a>
+      {' · '}
+      <a href="spiel.html" target="_blank" rel="noopener">
+        Falkenried
+      </a>
     </p>
   );
 }

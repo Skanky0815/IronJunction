@@ -108,6 +108,19 @@ function QuarryInstructions() {
   );
 }
 
+function KleinwaldeStores() {
+  return (
+    <>
+      In Kleinwalde versorgt die Ladestraße das Dorf mit Kohle. An der Rampe
+      können Kartoffeln und Getreidesäcke bereitgestellt werden, während noch
+      Stückgut fehlt. Prüfe bei teilweise aktiven Betrieben die einzelnen
+      Vorgänge unter „Verarbeitung“. In Kleinwalde zeigen Kisten und Fässer das
+      Stückgut, braune Säcke die Kartoffeln und helle Säcke mit rotem Streifen
+      das Getreide. Holzstapel und Kohlehaufen zeigen den jeweiligen Lagerstand.
+    </>
+  );
+}
+
 function WagonAssignments() {
   return (
     <li>
@@ -125,15 +138,16 @@ function WagonAssignments() {
       Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt Lager,
       Tagesablauf und Transporte; ein Klick auf einen Betrieb in der Karte
       öffnet ihn dort, das Fadenkreuz neben dem Namen zeigt ihn auf der Karte.
-      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken. Am
-      Sägewerk zeigen Polter, Bretterstapel und Kisten die Bestände an Rundholz,
-      Schnittholz und Stückgut. Auch die Halden am Schotterwerk, das Stückgut
-      auf der Güterrampe und der Kohlebansen im Bw zeigen den Lagerstand in
-      Stufen von leer bis voll. Der kurze Omk[u] kann in Lindenau bis zu 15 t
-      Kohle für den Bansen im Bw aufnehmen. Seine Handbremse lässt sich nur in
-      der Ausführung mit offenem Bremserhaus besetzen. Der Kr schützt Kalk vor
-      Nässe und hat keinen örtlichen Ladeauftrag. Ommk und Otmmk tragen bis zu
-      20 t Kohle oder Schotter. Der Otmmk besitzt immer ein Bremserhaus.
+      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken.{' '}
+      <KleinwaldeStores /> Am Sägewerk zeigen Polter, Bretterstapel und Kisten
+      die Bestände an Rundholz, Schnittholz und Stückgut. Auch die Halden am
+      Schotterwerk, das Stückgut auf der Güterrampe und der Kohlebansen im Bw
+      zeigen den Lagerstand in Stufen von leer bis voll. Der kurze Omk[u] kann
+      in Lindenau bis zu 15 t Kohle für den Bansen im Bw aufnehmen. Seine
+      Handbremse lässt sich nur in der Ausführung mit offenem Bremserhaus
+      besetzen. Der Kr schützt Kalk vor Nässe und hat keinen örtlichen
+      Ladeauftrag. Ommk und Otmmk tragen bis zu 20 t Kohle oder Schotter. Der
+      Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }

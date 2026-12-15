@@ -54,7 +54,33 @@ export const INDUSTRY_LINES: LineTable = {
         'Hier Emil vom Schotterwerk. Der Schotter läuft, wir legen los!',
     },
   },
+  'cargo-loading': {
+    'ida-lenz': {
+      standard: (v) =>
+        `Jetzt kommen ${goods(v, false)} in ${v.wagons}. Die Türen bleiben auf, bis ich nachgezählt habe.`,
+      falkenried: (v) =>
+        `Jetzt komm’n ${goods(v, false)} in ${v.wagons}. Die Türen bleib’n uff, bis ick nachjezählt hab.`,
+    },
+    'hannes-brink': {
+      standard: (v) =>
+        `${v.wagons} steht richtig. Der erste Stamm rollt schon.`,
+      falkenried: (v) =>
+        `${v.wagons} steht joldrichtig. Der erste Stamm rollt schon.`,
+    },
+  },
   'cargo-loaded': {
+    'ida-lenz': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} drin. ${v.wagons} für ${v.to}. Mein Bleistift ist wieder ein Stück kürzer.`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} drin. ${v.wagons} für ${v.to}. Mein Bleistift is wieder ’n Stück kürzer.`,
+    },
+    'hannes-brink': {
+      standard: (v) =>
+        `${goods(v)} liegen fest. ${v.wagons} für ${v.to}. Jetzt darf die Lok ziehen.`,
+      falkenried: (v) =>
+        `${goods(v)} liejen fest. ${v.wagons} für ${v.to}. Jetzt darf die Lok ran.`,
+    },
     'willi-boettcher': {
       standard: (v) =>
         `${goods(v)} ${are(v)} drauf. ${v.wagons} ${one(v) ? 'kann' : 'können'} nach ${v.to}, hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
@@ -81,6 +107,18 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-unloaded': {
+    'fritz-kroll': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer. Hannes wartet am Holzplatz!`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} runter. ${v.wagons} ${is(v, 'falkenried')} leer. Hannes wartet schon uffm Holzplatz!`,
+    },
+    'ida-lenz': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer. Lass den gedeckten für die Kartoffeln hier.`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} runter. ${v.wagons} ${is(v, 'falkenried')} leer. Lass den Jedeckten für die Kartoffeln hier.`,
+    },
     'willi-boettcher': {
       standard: (v) =>
         `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer, hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
@@ -107,6 +145,18 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-unloading': {
+    'fritz-kroll': {
+      standard: () =>
+        'Fritz von der Ladestraße. Die erste Schaufel Kohle ist schon unten!',
+      falkenried: () =>
+        'Fritz vonne Ladestraße. Die erste Schippe Kohle is schon unten!',
+    },
+    'ida-lenz': {
+      standard: () =>
+        'Ida von der Rampe. Die Frachtzettel stimmen. Jetzt wird abgeladen!',
+      falkenried: () =>
+        'Ida von der Rampe. Die Zettel stimmen. Jetzt wird abjeladen!',
+    },
     'willi-boettcher': {
       standard: () =>
         'Hier Willi vom Sägewerk. Wir fangen jetzt mit dem Abladen an.',

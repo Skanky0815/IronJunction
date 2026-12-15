@@ -32,6 +32,7 @@ export type VoiceLineId =
   | 'workshop-free'
   | 'workshop-start'
   | 'quarry-loading'
+  | 'cargo-loading'
   | 'cargo-loaded'
   | 'cargo-unloaded'
   | 'cargo-unloading'

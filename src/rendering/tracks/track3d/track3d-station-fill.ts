@@ -84,6 +84,21 @@ export const stationFills = networkMemo((n: Network): Point[][] => {
     ),
     tracks = tracksOf(strips),
     fills = strips.flatMap((own) => stripFills(tracks, own));
+  if (n.edges.kwRamp)
+    fills.push(
+      [
+        { x: 300, y: 1 },
+        { x: 374, y: 1 },
+        { x: 365, y: 16 },
+        { x: 300, y: 16 },
+      ],
+      [
+        { x: 285, y: 16 },
+        { x: 350, y: 16 },
+        { x: 350, y: 26 },
+        { x: 285, y: 24 },
+      ],
+    );
   return fills;
 });
 

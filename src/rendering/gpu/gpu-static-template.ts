@@ -20,10 +20,10 @@ export function createGpuStaticTemplate(
 ) {
   const layers = templateLayers(faces, palette);
   let users = 0;
-  const create = () => {
+  const create = (lift = 0) => {
     users++;
     const root = new Container(),
-      place = modelPlacement(0),
+      place = modelPlacement(lift),
       shaderFor = shaderCache(place, root);
     for (const { geometry, slots, glow, write } of layers)
       root.addChild(

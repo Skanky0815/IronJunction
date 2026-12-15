@@ -8,6 +8,8 @@ export const WORKER_HOUSE = {
   rise: 2.65,
 };
 export const WORKER_HOUSE_VARIANTS = {
+  farm: 'Bauernhaus mit Scheunentor',
+  croft: 'Dorfhaus mit Fensterläden',
   estate: 'Zweigeschossiges Putzhaus mit Gärten',
   'estate-house': 'Modul · Zweigeschossiges Putzhaus',
   single: 'Kleines Wohnhaus mit Garten',

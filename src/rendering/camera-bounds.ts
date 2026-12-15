@@ -1,4 +1,5 @@
-import type { Network } from '../shared/types';
+import { KLEINWALDE_SPAN, kleinwaldeCenter } from './kleinwalde-camera';
+import type { Network, TrackGeometry } from '../shared/types';
 import type { CameraView } from './world-view-types';
 import { centerOn, toWorld } from './camera-transform';
 import { hiddenLimits, portalEnds, sceneBox, siteBox } from './camera-scene';
@@ -11,7 +12,7 @@ export const MAX_SCALE = 96;
 export const OVERVIEW_WIDTH = 500;
 const OVERVIEW_HEIGHT = 1500;
 
-export type CameraBounds = SceneBounds;
+export type CameraBounds = SceneBounds & { approach?: TrackGeometry };
 
 const cache = new WeakMap<Network, CameraBounds>();
 
@@ -20,7 +21,9 @@ export function cameraBounds(network: Network): CameraBounds {
   if (cached) return cached;
   const ends = portalEnds(network, PORTAL_MARGIN);
   const site = siteBox(network, ends, SITE_MARGIN);
-  const bounds = sceneBox(site, hiddenLimits(site, ends));
+  const bounds: CameraBounds = sceneBox(site, hiddenLimits(site, ends));
+  if (network.stations?.[0]?.id === 'kw')
+    bounds.approach = network.edges.line.geometry;
   if (bounds.lockX && !bounds.lockY) {
     bounds.minY += SITE_MARGIN - SIDE_MARGIN;
     bounds.maxY -= SITE_MARGIN - SIDE_MARGIN;
@@ -38,6 +41,7 @@ export function minimumScale(
   height: number,
   squash = 1,
 ) {
+  if (bounds.approach) return Math.hypot(width, height) / KLEINWALDE_SPAN;
   const x = width / (bounds.maxX - bounds.minX),
     y = height / (bounds.maxY - bounds.minY);
   let scale = Math.min(x, y);
@@ -67,22 +71,39 @@ export function clampView(
   height: number,
 ) {
   if (width <= 0 || height <= 0) return;
-  const c = Math.abs(Math.cos(view.rotation ?? 0)),
-    s = Math.abs(Math.sin(view.rotation ?? 0));
   const flat = { ...view, squash: 1 };
   const center = toWorld(flat, { x: width / 2, y: height / 2 });
   const min = minimumScale(bounds, width, height, view.squash);
   view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
+  const { x, y } = bounds.approach
+    ? kleinwaldeCenter(
+        bounds.approach,
+        center,
+        Math.hypot(width, height) / (2 * view.scale),
+      )
+    : boundedCenter(view, bounds, width, height, center);
+  if (flat.scale === view.scale && x === center.x && y === center.y) return;
+  flat.scale = view.scale;
+  const size = { clientWidth: width, clientHeight: height };
+  Object.assign(view, centerOn(flat, { x, y }, size));
+}
+
+function boundedCenter(
+  view: CameraView,
+  bounds: CameraBounds,
+  width: number,
+  height: number,
+  center: { x: number; y: number },
+) {
+  const c = Math.abs(Math.cos(view.rotation ?? 0)),
+    s = Math.abs(Math.sin(view.rotation ?? 0));
   const spanX = bounds.lockX ? Math.min(width / c, height / s) / view.scale : 0;
   const spanY = bounds.lockY
     ? Math.min(height / c, width / s) / view.scale
     : sideSpan(bounds, (height * c + width * s) / view.scale);
   const x = limitCenter(center.x, bounds.minX, bounds.maxX, spanX);
   const y = limitCenter(center.y, bounds.minY, bounds.maxY, spanY);
-  if (flat.scale === view.scale && x === center.x && y === center.y) return;
-  flat.scale = view.scale;
-  const size = { clientWidth: width, clientHeight: height };
-  Object.assign(view, centerOn(flat, { x, y }, size));
+  return { x, y };
 }
 
 type Sized = { clientWidth: number; clientHeight: number };

@@ -26,6 +26,22 @@ describe('worker house assemblies', () => {
       }
     },
   );
+  it.each(['farm', 'croft'] as const)(
+    'keeps the entrance of %s on its front wall when turned',
+    (variant) => {
+      const base = placedWorkerHouseParts(variant);
+      const origin = point(12, -5);
+      const turned = placedWorkerHouseParts(variant, Math.PI, origin);
+      const door = assemblyAnchor(base, 'house', 'entrance')!;
+      expect(door.y).toBe(3.6);
+      expect(assemblyAnchor(turned, 'house', 'entrance')).toEqual(
+        transform(door, origin, Math.PI),
+      );
+      expect(!!assemblyAnchor(base, 'house:gate', 'threshold')).toBe(
+        variant === 'farm',
+      );
+    },
+  );
   it('rotates all anchors rigidly with the complete property', () => {
     const base = placedWorkerHouseParts('estate');
     const moved = placedWorkerHouseParts('estate', Math.PI / 2, point(50, -20));

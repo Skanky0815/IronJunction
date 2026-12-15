@@ -104,7 +104,9 @@ function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
   const distance =
     site === 'mine'
       ? quarrySite(s.network).distance - 10
-      : Math.min(zone.high - 1, s.network.edges[site].geometry.length - 10);
+      : s.network.edges.kwRamp
+        ? zone.high - 1
+        : Math.min(zone.high - 1, s.network.edges[site].geometry.length - 10);
   const at = project(s, train, { edgeId: site, distance });
   if (
     !at ||

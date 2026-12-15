@@ -26,8 +26,10 @@ function storeGroups(groups: SceneGroup[]) {
 
 export function openScene(level: string) {
   const params = new URLSearchParams(window.location.search);
-  if (level) params.set('testebene', level);
+  params.delete('station');
+  if (level && level !== 'kleinwalde') params.set('testebene', level);
   else params.delete('testebene');
+  if (level === 'kleinwalde') params.set('station', level);
   const query = params.toString();
   window.location.assign(`spiel.html${query ? `?${query}` : ''}`);
 }
@@ -113,6 +115,7 @@ function SceneList({ entries }: { entries: SceneEntry[] }) {
   return (
     <ul className="scene-menu-list" aria-label="Szenen">
       <SceneItem id="" label="Falkenried · Rangierbahnhof" />
+      <SceneItem id="kleinwalde" label="Kleinwalde · Endbahnhof" />
       {SCENE_GROUPS.map(([g, label]) => (
         <SceneSection
           key={g}

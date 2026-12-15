@@ -62,12 +62,12 @@ describe('Hauptmenü', () => {
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
   });
 
-  it('zeigt den Ausblick auf die Stationsauswahl, ohne eine Karte zu starten', () => {
+  it('öffnet Kleinwalde als getrennte Übung aus der Stationsauswahl', () => {
     coldStart();
     fireEvent.click(screen.getByRole('button', { name: /^Stationsauswahl/ }));
-    expect(document.querySelector('.menu-teaser')?.textContent).toContain(
-      'einzige spielbare Station',
-    );
+    const link = screen.getByRole('link', { name: /Kleinwalde/ });
+    expect(link.getAttribute('href')).toBe('spiel.html?station=kleinwalde');
+    expect(link.getAttribute('target')).toBe('_blank');
     expect(screen.getByRole('dialog', { name: 'Hauptmenü' })).toBeTruthy();
   });
 

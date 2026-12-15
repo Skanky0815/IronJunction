@@ -1,7 +1,8 @@
+import { shownShare } from './stock-levels';
 import { parcel } from './cargo-parcel';
 import { freightCrate } from './luggage-crate';
 import { point } from './modular/assembly';
-import type { Part } from './modular/assembly';
+import type { Part, Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 
 type Shape = Part['shapes'][number];
@@ -138,7 +139,19 @@ function sackRing(cx: number, y: number, z: number, scale: number) {
     );
   });
 }
-function sacks(r: RampSpan, x: number, y: number): Shape[] {
+const sackColors = {
+  mixed: [0xc0ad87, 0xa48e6b, 0xbba581],
+  potatoes: [0xae865b, 0x806044, 0x986f49],
+  grain: [0xe3d5af, 0xb3a081, 0xd1c19e],
+};
+
+function sacks(
+  r: RampSpan,
+  x: number,
+  y: number,
+  kind: keyof typeof sackColors = 'mixed',
+): Shape[] {
+  const colors = sackColors[kind];
   return [0, 1].flatMap((k) => {
     const cx = r.x0 + x + k * 0.08,
       z = r.height + k * 0.34;
@@ -147,16 +160,37 @@ function sacks(r: RampSpan, x: number, y: number): Shape[] {
       top = ring(0.75, 0.34),
       bottom = ring(0.78, 0);
     return [
-      surface(top, 0xc0ad87),
+      ...(kind === 'grain' && k === 1
+        ? grainTop(top)
+        : [surface(top, colors[0])]),
       ...belly.flatMap((p, i) => {
         const j = (i + 1) % 8;
         return [
-          surface([bottom[i], bottom[j], belly[j], p], 0xa48e6b),
-          surface([p, belly[j], top[j], top[i]], 0xbba581),
+          surface([bottom[i], bottom[j], belly[j], p], colors[1]),
+          surface([p, belly[j], top[j], top[i]], colors[2]),
         ];
       }),
     ];
   });
+}
+
+function grainTop(top: Vec3[]) {
+  const edge = (a: number, b: number) =>
+    point(
+      top[a].x + (top[b].x - top[a].x) * 0.2,
+      top[a].y + (top[b].y - top[a].y) * 0.2,
+      top[a].z,
+    );
+  const a = edge(2, 1),
+    b = edge(2, 3),
+    c = edge(6, 5),
+    d = edge(6, 7);
+  const color = sackColors.grain[0];
+  return [
+    surface([top[0], top[1], a, d, top[7]], color),
+    surface([a, top[2], b, c, top[6], d], 0x8c4033),
+    surface([b, top[3], top[4], top[5], c], color),
+  ];
 }
 
 function barrel(r: RampSpan, x: number, y: number): Shape[] {
@@ -204,6 +238,26 @@ export function rampStockItems(r: RampSpan): Shape[][] {
       .filter(({ i }) => hash(i + 11) >= 0.4 && hash(i + 23) < 0.45)
       .map(({ x, y, i }) => crate(r, x, y, r.height + crateHeight(i), i + 101));
   return [...ground, ...stacked];
+}
+
+export type RampLevels = { freight: number; potatoes: number; grain: number };
+
+export function kleinwaldeRampStock(r: RampSpan, levels: RampLevels): Shape[] {
+  const spots = cells();
+  const section = spots.length / 3;
+  const freight = shownShare(spots.slice(0, section), levels.freight);
+  const potatoes = shownShare(
+    spots.slice(section, 2 * section),
+    levels.potatoes,
+  );
+  const grain = shownShare(spots.slice(2 * section), levels.grain);
+  return [
+    ...freight.flatMap(({ x, y, i }) =>
+      i % 3 === 1 ? barrel(r, x, y) : crate(r, x, y, r.height, i),
+    ),
+    ...potatoes.flatMap(({ x, y }) => sacks(r, x, y, 'potatoes')),
+    ...grain.flatMap(({ x, y }) => sacks(r, x, y, 'grain')),
+  ];
 }
 
 export function freeRampShapes(r: RampSpan): Shape[] {

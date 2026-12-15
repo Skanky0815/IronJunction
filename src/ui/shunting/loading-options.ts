@@ -1,6 +1,6 @@
 import type { CargoOrder, GameState, ShuntStep } from '../../shared/types';
 import type { CargoStep } from '../../shared/shunting-types';
-import { INDUSTRIES } from '../../simulation/industries';
+import { ALL_INDUSTRIES } from '../../simulation/industries';
 import { canWorkOrder } from '../../simulation/economy-wagons';
 
 function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
@@ -34,7 +34,7 @@ export function cargoHint(
   draft: ShuntStep[],
   edgeId: string,
 ) {
-  const site = INDUSTRIES.find((i) => i.siding === edgeId);
+  const site = ALL_INDUSTRIES.find((i) => i.siding === edgeId);
   if (!site) return null;
   if (cargoStepOn(state, loco, draft, edgeId))
     return `${site.name}: Be- oder Entladen im Rangierauftrag wählen`;
@@ -56,7 +56,7 @@ export function loadingOptions(
   const used = new Set(
     draft.flatMap((step) => ('orderIds' in step ? step.orderIds : [])),
   );
-  return INDUSTRIES.flatMap((site) => {
+  return ALL_INDUSTRIES.flatMap((site) => {
     const facility = site.loadingFacility;
     if (
       !site.siding ||

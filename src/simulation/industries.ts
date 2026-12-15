@@ -31,9 +31,11 @@ export type IndustryConfig = {
   };
   stores: StoreConfig[];
   recipes: RecipeConfig[];
+  secondsPerTonne?: Partial<Record<Commodity, number>>;
   hours: Hours;
   loading: Hours;
   unloadGangs?: number;
+  workGangs?: number;
 };
 export type IndustryRole = 'Produzent' | 'Verarbeiter' | 'Verbraucher';
 
@@ -263,8 +265,67 @@ export const INDUSTRIES: IndustryConfig[] = [
   },
 ];
 
+function hourly(
+  name: string,
+  inputs: RecipeConfig['inputs'],
+  outputs: RecipeConfig['outputs'],
+): RecipeConfig {
+  return { name, inputs, outputs, duration: HOUR };
+}
+
+export const KLEINWALDE_INDUSTRIES: IndustryConfig[] = [
+  {
+    id: 'kwLogs',
+    workGangs: 1,
+    name: 'Holzplatz',
+    external: false,
+    siding: 'loading',
+    loadingSide: 1,
+    stores: [store('Rundholz', 'output', [24, 12, 0, 0])],
+    recipes: [hourly('Holzrücken', [], [flow('Rundholz', 2)])],
+    hours: [[6, 16]],
+    loading: [[6, 16]],
+    secondsPerTonne: { Rundholz: 90 },
+  },
+  {
+    id: 'kwCoal',
+    name: 'Ladestraße',
+    external: false,
+    siding: 'kwCoal',
+    loadingSide: 1,
+    stores: [store('Kohle', 'input', [20, 0, 5, 10])],
+    recipes: [hourly('Kohle ausliefern', [flow('Kohle', 1)], [])],
+    hours: [[7, 15]],
+    loading: [[7, 15]],
+    secondsPerTonne: { Kohle: 90 },
+    unloadGangs: 1,
+  },
+  {
+    id: 'kwRamp',
+    name: 'Laderampe',
+    external: false,
+    siding: 'kwRamp',
+    loadingSide: 1,
+    stores: [
+      store('Stückgut', 'input', [20, 0, 5, 8]),
+      store('Kartoffeln', 'output', [20, 8, 0, 0]),
+      store('Getreidesäcke', 'output', [20, 8, 0, 0]),
+    ],
+    recipes: [
+      hourly('Stückgut verteilen', [flow('Stückgut', 1)], []),
+      hourly('Kartoffeln sortieren', [], [flow('Kartoffeln', 1)]),
+      hourly('Getreide absacken', [], [flow('Getreidesäcke', 1)]),
+    ],
+    hours: [[6, 18]],
+    loading: [[6, 18]],
+    secondsPerTonne: { Stückgut: 90, Kartoffeln: 75, Getreidesäcke: 60 },
+    workGangs: 2,
+  },
+];
+export const ALL_INDUSTRIES = [...INDUSTRIES, ...KLEINWALDE_INDUSTRIES];
+
 export function industry(id: IndustryId) {
-  return INDUSTRIES.find((i) => i.id === id)!;
+  return ALL_INDUSTRIES.find((i) => i.id === id)!;
 }
 
 export function storeConfig(id: IndustryId, commodity: Commodity) {
@@ -272,7 +333,7 @@ export function storeConfig(id: IndustryId, commodity: Commodity) {
 }
 
 export function siteIndustry(site: LoadingSite) {
-  return INDUSTRIES.find((i) => i.siding === site || !!i.tracks?.[site])!;
+  return ALL_INDUSTRIES.find((i) => i.siding === site || !!i.tracks?.[site])!;
 }
 
 export function industrySite(id: IndustryId, commodity: Commodity) {

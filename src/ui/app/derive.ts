@@ -13,7 +13,6 @@ import { routeOperator } from '../../simulation/interlocking';
 import { automaticConsist } from '../../simulation/freight';
 import { locomotiveClass } from '../../simulation/locomotive-classes';
 import type { AppUi } from './useAppUi';
-import { INDUSTRIES } from '../../simulation/industries';
 
 export const clockMinutes = (time: number) =>
   new Date(time * 1000).toISOString().slice(11, 16);
@@ -78,7 +77,8 @@ function deriveInfrastructure(state: GameState, selection: Selection) {
     interlocking: findSelected(selection, 'interlocking', interlockings),
     crossing: findSelected(selection, 'crossing', crossings),
     signal: findSelected(selection, 'signal', signals),
-    industry: findSelected(selection, 'industry', INDUSTRIES)?.id ?? null,
+    industry:
+      findSelected(selection, 'industry', state.economy.industries)?.id ?? null,
   };
 }
 

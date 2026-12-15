@@ -12,6 +12,7 @@ export function createGpuStation(
   variant: StationVariant,
   materials: MaterialPalette,
   options: StationOptions = {},
+  name?: string,
 ) {
   const model = createGpuModel(materials),
     parts = placedStationParts(variant, point(), 0, options);
@@ -23,7 +24,7 @@ export function createGpuStation(
       })),
     ),
   );
-  addStationNames(model.root, variant, point(), 0);
+  addStationNames(model.root, variant, point(), 0, name);
   model.root.label = `scenery:station:${variant}:gpu`;
   return model;
 }

@@ -9,6 +9,9 @@ import type { GreetingCase } from './greeting-texts';
 import { GREETINGS, OPENERS } from './greeting-texts';
 
 const PEOPLE: Partial<Record<IndustryId, CharacterId>> = {
+  kwCoal: 'fritz-kroll',
+  kwRamp: 'ida-lenz',
+  kwLogs: 'hannes-brink',
   saw: 'willi-boettcher',
   mine: 'emil-kroll',
   goodsShed: 'paul-ebert',
@@ -39,8 +42,27 @@ function greetingCase(
   id: IndustryId,
   ready: number,
 ): GreetingCase {
+  if (!ready && !openAt(industry(id).loading, s.time)) return 'closed';
+  if (id === 'kwCoal') {
+    const order = s.orders.find((o) => o.site === 'kwCoal');
+    if (order?.phase === 'pending' && order.parkedAt !== undefined)
+      return 'parked';
+    return order?.phase === 'working'
+      ? 'coalWork'
+      : supplied(s, id)
+        ? 'coalIncoming'
+        : 'coalDone';
+  }
+  if (id === 'kwRamp' || id === 'kwLogs') {
+    const orders = s.orders.filter((o) => o.from === id || o.to === id);
+    if (orders.some((o) => o.phase === 'working')) return 'working';
+    if (orders.some((o) => o.phase === 'pending' && o.parkedAt !== undefined))
+      return 'parked';
+    if (ready) return 'ready';
+    if (id === 'kwLogs') return orders.length ? 'ok' : 'supply';
+    return supplied(s, id) ? 'supply' : 'ok';
+  }
   if (ready) return 'ready';
-  if (!openAt(industry(id).loading, s.time)) return 'closed';
   const stock = stockCase(s, id) ?? 'ok';
   return stock === 'shortage' && supplied(s, id) ? 'supply' : stock;
 }

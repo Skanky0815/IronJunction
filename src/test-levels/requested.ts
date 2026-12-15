@@ -1,4 +1,9 @@
 export function requestedTestLevel(): string | null {
-  if (!__TEST_LEVELS__ || typeof window === 'undefined') return null;
+  if (typeof window === 'undefined') return null;
+  if (
+    new URLSearchParams(window.location.search).get('station') === 'kleinwalde'
+  )
+    return 'kleinwalde';
+  if (!__TEST_LEVELS__) return null;
   return new URLSearchParams(window.location.search).get('testebene');
 }

@@ -11,6 +11,7 @@ function HeaderTour() {
 function StartList() {
   return (
     <ol>
+      <Practice />
       <li>
         „Neues Spiel“ im Menü öffnet den pausierten Bahnhof. Oben rechts setzt
         du die Simulation fort. Wähle die T 3 auf der Karte oder mit N aus: Im
@@ -56,9 +57,40 @@ export function FirstSteps() {
       <p className="subtle">
         Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen, mit
         gedrückter rechter Maustaste drehen und neigen. Am Kartenrand stoppt die
-        Kamera automatisch. Das Handbuch öffnest du über das Buchsymbol rechts
-        oben.
+        Kamera automatisch. In Kleinwalde folgt die Kameragrenze der Strecke.
+        Mit „Ansicht zurücksetzen“ kehrst du zum Bahnhof zurück. Das Handbuch
+        öffnest du über das Buchsymbol rechts oben.
       </p>
     </>
+  );
+}
+
+function Practice() {
+  return (
+    <li>
+      Über „Stationsauswahl“ öffnest du Kleinwalde in einem eigenen Tab. Die
+      Übung wird nicht gespeichert. Das Vorsignal Va kündigt die Stellung von A
+      an. Stelle im Stellwerk Kwf die Einfahrt von A nach Gleis 1 und fahre bis
+      zur H-Tafel. Löse die Fahrstraße auf und wechsle zur Rangierfahrt. Kupple
+      die T 11 ab und stelle die Handweiche W2 zum Ladegleis. Fahre über W3 ins
+      Ausziehgleis. Stelle dann W3, W2 und W1 für die Umfahrt über Gleis 2.
+      Ziehe jeweils bis kurz vor Ra 10 aus, damit W1 frei wird. Stelle W1 und W3
+      zurück auf Gleis 1. Kupple am Zugschluss an, trenne die Güterwagen von den
+      Personenwagen und ziehe aus.
+      <br />
+      Stelle W1 zur Zufahrt, W2 geradeaus zum Ladegleis und W3 für den
+      Flankenschutz zur Umfahrt. Schiebe beide gedeckten Wagen vollständig an
+      die markierte Rampenkante und kupple sie ab. Ziehe den offenen Wagen zur
+      Kohleentladung an die Ladestraße zwischen Rampenauffahrt und Holzplatz.
+      Kupple ab und ziehe den Wagen nach der Entladung zwischen die Grenzsteine
+      am Holzplatz. Kupple zum Holzladen erneut ab. Plane nach dem Abkuppeln
+      fünf Minuten Vorlauf ein. Unter „Betriebe“ siehst du Aufträge und
+      Ladezeiten.
+      <br />
+      Hole den Holzwagen und die beiden gedeckten Wagen ab. Stelle W3 vor dem
+      Ausziehen auf Gleis 1. Sobald die Wagen W1 geräumt haben, stelle W2 zur
+      Umfahrt und W1 auf Gleis 1. Kupple an die Personenwagen, wechsle die
+      Fahrtrichtung und fahre als Zugfahrt über P zurück.
+    </li>
   );
 }

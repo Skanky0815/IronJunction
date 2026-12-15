@@ -46,7 +46,20 @@ function boxPoint(network: Network, id: string): Point | null {
 }
 
 export function jumpView(network: Network, id: string) {
+  if (id === 'cutting' && network.edges.line)
+    return { point: sample(network.edges.line.geometry, 520), scale: 5 };
+  if (id === 'Va') {
+    const pos = network.signals.find((s) => s.id === id)?.position;
+    return (
+      pos && {
+        point: sample(network.edges[pos.edgeId].geometry, pos.distance),
+        scale: PLACE_SCALE,
+      }
+    );
+  }
   if (id === 'station') {
+    if (network.stations?.[0]?.id === 'kw')
+      return { point: { x: 270, y: 3 }, scale: 5 };
     const point = stationPoint(network);
     return point && { point, scale: STATION_SCALE };
   }

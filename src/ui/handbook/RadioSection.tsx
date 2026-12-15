@@ -68,10 +68,12 @@ function RadioPeople() {
       Gustav Martens sind die Fahrdienstleiter in Lindenau und Westhafen. Für
       die Betriebe sprechen Willi Böttcher (Sägewerk), Emil Kroll
       (Schotterwerk), Paul Ebert (Güterschuppen) und Männe Schulze (Bekohlung),
-      für die Bahnaufsicht Albrecht von Hagen. Allgemeine Betriebsmeldungen
-      bleiben ohne Gesicht. Persönliche Sätze klingen leicht
-      berlin-brandenburgisch; unter Optionen → Ansicht → Funk stellst du auf
-      Hochdeutsch um. Zug, Gleis, Zeit und Anzahl bleiben dabei gleich.
+      für die Bahnaufsicht Albrecht von Hagen. In Kleinwalde meldet sich Ida
+      Lenz von der Rampe, Fritz Kroll von der Ladestraße und Hannes Brink vom
+      Holzplatz. Allgemeine Betriebsmeldungen bleiben ohne Gesicht. Persönliche
+      Sätze klingen leicht berlin-brandenburgisch; unter Optionen → Ansicht →
+      Funk stellst du auf Hochdeutsch um. Zug, Gleis, Zeit und Anzahl bleiben
+      dabei gleich.
     </p>
   );
 }

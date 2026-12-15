@@ -12,6 +12,8 @@ export const START_BALANCE = 25000;
 export const LATE_FACTOR = 0.5;
 
 export const FREIGHT_TARIFF: Record<Commodity, number> = {
+  Kartoffeln: 10,
+  Getreidesäcke: 10,
   Rundholz: 6,
   Schnittholz: 9,
   Schotter: 4,

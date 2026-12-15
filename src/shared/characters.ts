@@ -1,4 +1,7 @@
 export type CharacterId =
+  | 'fritz-kroll'
+  | 'ida-lenz'
+  | 'hannes-brink'
   | 'otto-krueger'
   | 'fritz-mertens'
   | 'karl-wendt'
@@ -24,6 +27,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   'richard-busch': { name: 'Richard Busch', role: 'Lokführer' },
   'willi-boettcher': { name: 'Willi Böttcher', role: 'Sägewerksmeister' },
   'emil-kroll': { name: 'Emil Kroll', role: 'Vorarbeiter Schotterwerk' },
+  'fritz-kroll': { name: 'Fritz Kroll', role: 'Kohlenhändler' },
+  'ida-lenz': { name: 'Ida Lenz', role: 'Rampenmeisterin' },
+  'hannes-brink': { name: 'Hannes Brink', role: 'Holzverlader' },
   'paul-ebert': { name: 'Paul Ebert', role: 'Güterschuppenschreiber' },
   'maenne-schulze': { name: 'Männe Schulze', role: 'Bekohlungswärter' },
   'friedrich-lehmann': { name: 'Friedrich Lehmann', role: 'Fdl Lindenau' },
@@ -56,6 +62,9 @@ export function driverOf(vehicleId: string): CharacterId {
 }
 
 const SITE_PEOPLE: Record<string, CharacterId> = {
+  kwCoal: 'fritz-kroll',
+  kwRamp: 'ida-lenz',
+  loading: 'hannes-brink',
   saw: 'willi-boettcher',
   sawLogs: 'willi-boettcher',
   mine: 'emil-kroll',

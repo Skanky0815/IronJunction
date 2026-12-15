@@ -29,9 +29,30 @@ export function JumpBar({ ctx }: { ctx: AppCtx }) {
   if (!shown.length) return null;
   return (
     <nav className="jump-bar" aria-label="Sprungziele">
+      {network.interlockings.some((b) => b.id === 'Kwf') && (
+        <KleinwaldeJumps ctx={ctx} />
+      )}
       {shown.map((i) => (
         <JumpButton key={JUMP_TARGETS[i].id} ctx={ctx} index={i} />
       ))}
     </nav>
   );
+}
+
+function KleinwaldeJumps({ ctx }: { ctx: AppCtx }) {
+  const targets = [
+    ['Va', 'Vorsignal Va'],
+    ['cutting', 'Einschnitt'],
+    ['Kwf', 'Stellwerk Kwf'],
+  ];
+  return targets.map(([id, label]) => (
+    <button
+      key={id}
+      type="button"
+      className="secondary compact"
+      onClick={() => jumpTo(ctx, id)}
+    >
+      {label}
+    </button>
+  ));
 }

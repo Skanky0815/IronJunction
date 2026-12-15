@@ -1,3 +1,4 @@
+import { kleinwaldeStock } from './kleinwalde';
 import { storeLevel } from './stock-levels';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
@@ -36,6 +37,7 @@ function createStock(id: string, parts: PlacedPart[], artwork: Artwork) {
 }
 
 function stocks(frame: FrameDraw): Stock[] {
+  if (frame.s.network.edges.kwRamp) return [kleinwaldeStock(frame.s)];
   const { s } = frame,
     saw = sawmillLevels(s),
     supplies = storeLevel(s, 'saw', 'Stückgut'),

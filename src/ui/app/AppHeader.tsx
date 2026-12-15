@@ -128,7 +128,9 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
 function TopActions({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="top-actions">
-      {DEV_TOOLS && <TemplatesButton ctx={ctx} />}
+      {DEV_TOOLS && ctx.state.network.stations?.[0]?.id !== 'kw' && (
+        <TemplatesButton ctx={ctx} />
+      )}
       <HandbookButton ctx={ctx} />
       <button
         className="icon-button"
@@ -160,7 +162,13 @@ export function AppHeader({ ctx }: { ctx: AppCtx }) {
   return (
     <header className="topbar">
       <SceneName />
-      <MainNav ctx={ctx} />
+      {ctx.state.network.stations?.[0]?.id === 'kw' ? (
+        <nav aria-label="Hauptnavigation">
+          <IndustriesTab ctx={ctx} />
+        </nav>
+      ) : (
+        <MainNav ctx={ctx} />
+      )}
       <HeaderOperations ctx={ctx} />
       <TopActions ctx={ctx} />
     </header>
@@ -172,7 +180,13 @@ function IndustriesTab({ ctx }: { ctx: AppCtx }) {
   const active = activeNav(ctx) === 'betriebe';
   const toggle = () => {
     panels.setServiceDialog(null);
-    panels.setIndustryDialog(panels.industryDialog ? null : 'saw');
+    panels.setIndustryDialog(
+      panels.industryDialog
+        ? null
+        : ctx.state.network.edges.kwRamp
+          ? 'kwRamp'
+          : 'saw',
+    );
   };
   return (
     <button

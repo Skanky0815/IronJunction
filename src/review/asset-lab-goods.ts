@@ -8,7 +8,10 @@ import {
 } from '../rendering/modular/assembly';
 import { paintAssemblyParts } from '../rendering/modular/drawing';
 import { goodsShedStockPart, freeRamp } from '../rendering/village-goods-shed';
-import { freeRampShapes } from '../rendering/village-goods-ramp';
+import {
+  freeRampShapes,
+  kleinwaldeRampStock,
+} from '../rendering/village-goods-ramp';
 import { gravelStockParts } from '../rendering/quarry-plant-model';
 import { bunkerParts } from '../rendering/coal-bunker-model';
 import { sawmillYard } from '../rendering/sawmill-yard';
@@ -22,6 +25,7 @@ const variants = {
   boards: 'Sägewerk · Schnittholz',
   gravel: 'Schotterwerk · Halde',
   coal: 'Bw · Kohlebansen',
+  kwRamp: 'Kleinwalde · Laderampe',
   ramp: 'Güterschuppen · Freirampe',
 };
 
@@ -39,7 +43,30 @@ export function goodsCatalogue(): Record<string, Definition> {
   );
 }
 
+function kleinwaldeRamp(): Part[] {
+  const span = { ...freeRamp(), x0: -15 };
+  const levels = {
+    freight: STOCK_STEPS,
+    potatoes: STOCK_STEPS,
+    grain: STOCK_STEPS,
+  };
+  return [
+    {
+      id: 'kw-ramp',
+      origin: point(),
+      shapes: freeRampShapes(span),
+    },
+    {
+      id: 'kw-stock',
+      origin: point(),
+      parent: 'kw-ramp',
+      shapes: kleinwaldeRampStock(span, levels),
+    },
+  ];
+}
+
 function stock(variant: string): Part[] {
+  if (variant === 'kwRamp') return kleinwaldeRamp();
   if (variant === 'coal')
     return bunkerParts(1)
       .filter((p) => ['bansen', 'coal-stock'].includes(p.id))
@@ -69,7 +96,9 @@ export function drawGoods(view: LabView, variant: string, angle: number) {
       angle: p.angle + angle,
     }),
   );
-  for (const layer of variant === 'ramp' ? parts.map((p) => [p]) : [parts]) {
+  for (const layer of variant === 'ramp' || variant === 'kwRamp'
+    ? parts.map((p) => [p])
+    : [parts]) {
     const g = new ModelLayer();
     paintAssemblyParts(
       g,
@@ -109,6 +138,10 @@ const scenes: Record<string, LabAsset[]> = {
     item('O', 'omk-model:cabCoal', -14, 6),
     item('E', 'omk-model:platform', 0, 6),
     item('S', 'omk-model:platformGravel', 14, 6, Math.PI),
+  ],
+  'waren-kleinwalde': [
+    item('SW', 'signal-box:standard', -20, 0),
+    item('L', 'goods:kwRamp', 7, 0),
   ],
   'waren-rampe': [
     item('SW', 'signal-box:standard', -19, -4),

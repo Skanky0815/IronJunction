@@ -7,7 +7,7 @@ import type { Dialect } from '../../shared/voice-lines';
 import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
-import { HOUR, INDUSTRIES, industry } from '../../simulation/industries';
+import { HOUR, industry } from '../../simulation/industries';
 import { FlowTitle, IndustryTitle } from './IndustryDialogParts';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
 import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
@@ -48,14 +48,10 @@ function openTransports(state: GameState, id: IndustryId) {
 }
 
 function Kpis({ state, id, extra }: Props & { extra?: ReactNode }) {
-  const config = industry(id);
+  const status = industryStatus(state, id);
   return (
     <div className="kpi-row">
-      <Tile
-        label="Zustand"
-        value={industryStatus(state, id)}
-        note={config.recipes[0]?.name ?? 'Kohle für Lokomotiven'}
-      />
+      <Tile label="Zustand" value={status.value} note={status.note} />
       <TransportTile state={state} id={id} />
       {id === 'bw' && (
         <Tile
@@ -87,24 +83,24 @@ function closedLabel({ state, id }: Props) {
 }
 
 function GangTile({ state, id }: Props) {
-  if (industry(id).unloadGangs === undefined) return null;
+  const config = industry(id);
+  if (config.unloadGangs === undefined && config.workGangs === undefined)
+    return null;
+  const label =
+    config.workGangs === undefined ? 'Entladekolonnen' : 'Ladekolonnen';
   const gangs = gangStatus(state, id, (o) => waitingForGang(state, o));
   const count = gangCapacity(id),
     total = `${count} ${count === 1 ? 'Kolonne' : 'Kolonnen'}`;
   if (gangs.closed)
     return (
-      <Tile
-        label="Entladekolonnen"
-        value={closedLabel({ state, id })}
-        note={total}
-      />
+      <Tile label={label} value={closedLabel({ state, id })} note={total} />
     );
   const waiting = gangs.waiting
     ? ` · ${gangs.waiting} Wagen ${gangs.waiting === 1 ? 'wartet' : 'warten'}`
     : '';
   return (
     <Tile
-      label="Entladekolonnen"
+      label={label}
       value={`${gangs.busy} im Einsatz · ${gangs.free} frei`}
       note={`${total}${waiting}`}
     />
@@ -158,7 +154,9 @@ function TransportRow({ state, id, t }: Props & { t: TransportOrder }) {
       <td>
         <progress
           max={t.amount || 1}
-          value={t.delivered}
+          value={
+            state.network.edges.kwRamp && !inbound ? t.loaded : t.delivered
+          }
           aria-label={`Lieferung ${t.id}`}
         />
         <small>
@@ -196,18 +194,21 @@ function TransportTable({ state, id }: Props) {
 }
 
 function IndustryTabs({
+  state,
   id,
   onChange,
 }: {
+  state: GameState;
   id: IndustryId;
   onChange: (id: IndustryId) => void;
 }) {
   return (
     <Tabs
       label="Betriebe"
-      items={INDUSTRIES.filter((i) => !i.external).map(
-        (i) => [i.id, i.name] as const,
-      )}
+      items={state.economy.industries
+        .map((i) => industry(i.id))
+        .filter((i) => !i.external)
+        .map((i) => [i.id, i.name] as const)}
       value={id}
       onChange={onChange}
     />
@@ -243,7 +244,7 @@ export function IndustryDialog(props: DialogProps) {
       className="industry-dialog"
       belowHeader
       onClose={onClose}
-      toolbar={<IndustryTabs id={id} onChange={onChange} />}
+      toolbar={<IndustryTabs state={state} id={id} onChange={onChange} />}
     >
       <IndustryBody
         state={state}
@@ -256,6 +257,28 @@ export function IndustryDialog(props: DialogProps) {
 }
 
 function industryStatus(state: GameState, id: IndustryId) {
-  const run = industryState(state, id).recipes[0];
-  return run ? productionLabels[run.status] : 'Versorgungsstand';
+  const runs = industryState(state, id).recipes;
+  const recipes = industry(id).recipes;
+  if (!runs.length)
+    return {
+      value: 'Versorgungsstand',
+      note: id === 'bw' ? 'Kohle für Lokomotiven' : undefined,
+    };
+  const active = runs.filter((r) => r.status === 'active').length;
+  const blocked = runs.findIndex((r) => r.status !== 'active');
+  if (runs.length === 1) {
+    const status = runs[0].status;
+    const value =
+      status === 'shortage' && state.network.edges.kwRamp
+        ? 'Wartet auf ' + recipes[0].inputs[0].commodity
+        : productionLabels[status];
+    return { value, note: recipes[0].name };
+  }
+  if (runs.every((r) => r.status === 'closed' || r.status === 'interrupted'))
+    return { value: 'Außerhalb der Arbeitszeit', note: industry(id).name };
+  const note =
+    blocked < 0
+      ? 'Alle Vorgänge laufen'
+      : recipes[blocked].name + ' · ' + productionLabels[runs[blocked].status];
+  return { value: active + ' von ' + runs.length + ' aktiv', note };
 }

@@ -1,3 +1,4 @@
+import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
@@ -63,4 +64,23 @@ describe('Gleisbett entlang der Netzgeometrie', () => {
       expect(s.high).toBeLessThanOrEqual(s.geometry.length);
     }
   });
+});
+
+it('wechselt in Kleinwalde vor W1 von Schotter auf Sand', () => {
+  const { network } = kleinwalde();
+  const plan = trackBedPlan(network);
+  for (const edge of Object.values(network.edges)) {
+    const base = plan.find(
+      (s) => s.geometry === edge.geometry && s.alpha === 1,
+    );
+    expect(base?.kind, edge.id).toBe(edge.id === 'line' ? 'ballast' : 'sand');
+  }
+  const line = network.edges.line.geometry;
+  const transition = plan.filter(
+    (s) => s.geometry === line && s.kind === 'sand',
+  );
+  expect(Math.max(...transition.map((s) => s.high))).toBeCloseTo(line.length);
+  expect(Math.min(...transition.map((s) => s.low))).toBeCloseTo(
+    line.length - 12,
+  );
 });
