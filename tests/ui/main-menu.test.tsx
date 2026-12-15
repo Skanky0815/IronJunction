@@ -65,6 +65,12 @@ describe('Hauptmenü', () => {
   it('öffnet Kleinwalde als getrennte Übung aus der Stationsauswahl', () => {
     coldStart();
     fireEvent.click(screen.getByRole('button', { name: /^Stationsauswahl/ }));
+    const tutorial = screen.getByRole('link', {
+      name: /Tutorial mit Albrecht von Hagen/,
+    });
+    expect(tutorial.getAttribute('href')).toBe(
+      'spiel.html?station=kleinwalde&tutorial=albrecht',
+    );
     const link = screen.getByRole('link', { name: /Kleinwalde/ });
     expect(link.getAttribute('href')).toBe('spiel.html?station=kleinwalde');
     expect(link.getAttribute('target')).toBe('_blank');

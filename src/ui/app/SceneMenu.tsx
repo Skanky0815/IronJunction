@@ -27,6 +27,7 @@ function storeGroups(groups: SceneGroup[]) {
 export function openScene(level: string) {
   const params = new URLSearchParams(window.location.search);
   params.delete('station');
+  params.delete('tutorial');
   if (level && level !== 'kleinwalde') params.set('testebene', level);
   else params.delete('testebene');
   if (level === 'kleinwalde') params.set('station', level);

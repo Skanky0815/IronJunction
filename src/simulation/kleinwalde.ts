@@ -5,6 +5,7 @@ import { networkState } from './world';
 import { initialFleet, passengerFleet } from './world-fleet';
 import { serviceLines, serviceLocomotive } from './train-services';
 import { bufferStop } from './world-stop-markers';
+import { kleinwaldeLine } from './kleinwalde-line';
 import { seedKleinwalde } from './kleinwalde-freight';
 import { OWN_FLEET } from './prices';
 
@@ -85,6 +86,7 @@ function signal(
 export function kleinwalde() {
   const network = tracks();
   station(network);
+  kleinwaldeLine(network);
   const fleet = trainFleet();
   const train = parked(
     'c1',

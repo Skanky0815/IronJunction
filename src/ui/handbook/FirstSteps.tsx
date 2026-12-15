@@ -8,6 +8,19 @@ function HeaderTour() {
   );
 }
 
+function TutorialStart() {
+  return (
+    <p>
+      Wähle unter „Stationsauswahl“ das Tutorial mit Albrecht von Hagen. Er
+      begleitet dich durch Kleinwalde. Du bedienst Stellwerk und Lok selbst.
+      „Ziel zeigen“ bewegt nur die Kamera. Klicke für den Fahrauftrag auf
+      „Fahrziel setzen“ und dann ins Gleis. Albrecht erkennt, wann du den
+      Schritt erledigt hast. Der Pfeil klappt die Anleitung ein. Die freie Übung
+      startet ohne Begleitung.
+    </p>
+  );
+}
+
 function StartList() {
   return (
     <ol>
@@ -53,6 +66,7 @@ export function FirstSteps() {
         tragen. Für die Zustellung zählen Wagennummer und Auftrag im Inspektor.
       </p>
       <h3>So startest du</h3>
+      <TutorialStart />
       <StartList />
       <p className="subtle">
         Karte mit gedrückter Maustaste verschieben, mit dem Mausrad zoomen, mit
@@ -87,10 +101,21 @@ function Practice() {
       fünf Minuten Vorlauf ein. Unter „Betriebe“ siehst du Aufträge und
       Ladezeiten.
       <br />
+      <Departure />
+    </li>
+  );
+}
+
+function Departure() {
+  return (
+    <>
       Hole den Holzwagen und die beiden gedeckten Wagen ab. Stelle W3 vor dem
       Ausziehen auf Gleis 1. Sobald die Wagen W1 geräumt haben, stelle W2 zur
       Umfahrt und W1 auf Gleis 1. Kupple an die Personenwagen, wechsle die
-      Fahrtrichtung und fahre als Zugfahrt über P zurück.
-    </li>
+      Fahrtrichtung und wähle „Zugfahrt“. Melde den Zug in Kwf bei Lindenau an.
+      Nach der Annahme holst du mit der Kurbel die Ausfahrterlaubnis. Sperre die
+      Fahrstraße ab P. Das Anfangsfeld zeigt das automatische Vorblocken rot an.
+      Ziehe P und fahre aus.
+    </>
   );
 }

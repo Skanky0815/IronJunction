@@ -65,7 +65,8 @@ export function acceptTrain(
   if (line.accepted.includes(consistId)) return null;
   if (!s.consists.some((c) => c.id === consistId)) return null;
   line.accepted.push(consistId);
-  return `Zugmeldung: Falkenried bietet ${trainName(s, consistId)} an, ${neighbourOf(s.network, line.id).name} nimmt an.`;
+  const station = s.network.stations?.[0]?.name ?? 'Falkenried';
+  return `Zugmeldung: ${station} bietet ${trainName(s, consistId)} an, ${neighbourOf(s.network, line.id).name} nimmt an.`;
 }
 
 export function arriveAtNeighbour(

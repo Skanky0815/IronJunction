@@ -145,8 +145,16 @@ function DiscardWarning(props: {
 function StationTeaser() {
   return (
     <p className="menu-teaser">
+      <a
+        href="spiel.html?station=kleinwalde&amp;tutorial=albrecht"
+        target="_blank"
+        rel="noopener"
+      >
+        Tutorial mit Albrecht von Hagen
+      </a>
+      <br />
       <a href="spiel.html?station=kleinwalde" target="_blank" rel="noopener">
-        Kleinwalde · Übung im Endbahnhof
+        Kleinwalde · Freie Übung
       </a>
       {' · '}
       <a href="spiel.html" target="_blank" rel="noopener">

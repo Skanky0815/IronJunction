@@ -1,4 +1,5 @@
 import type { GameState, LineBlockState } from '../shared/types';
+import { KW_LINE, kleinwaldeDeparture } from './kleinwalde-line';
 import { exitLineOf } from './line-commitment';
 import { THROUGH_SERVICES } from './train-services';
 import { acceptTrain, neighbourOf, neighbourRefusal } from './neighbours';
@@ -6,6 +7,7 @@ import { virtualConflict } from './virtual-line-dispatch';
 import { emit } from './engine-events';
 
 export function departures(s: GameState, lineId: string) {
+  if (lineId === KW_LINE) return kleinwaldeDeparture(s);
   const freight = s.freight;
   const runs = [
     s.passenger,

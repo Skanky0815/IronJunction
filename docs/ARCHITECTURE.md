@@ -66,6 +66,8 @@ Testebenen (`src/test-levels`, ADR 0021) sind kleine, eigene `GameState`s mit ei
 
 ### Kleinwalde (#330)
 
+Für die Strecke nach Lindenau liegt das Portal am Anfang der Kante `line`. Die Richtung des Einfahrsignals begrenzt den Streckenblock, die Portalrichtung bestimmt die Ausfahrt. Die T 11 auf Gleis 1 in Zugfahrt Richtung P erzeugt über `departures` die Zugmeldung ohne Fahrplandienst. Im manuellen Betrieb setzt die Fahrstraße ab P die Annahme durch Lindenau und die Ausfahrterlaubnis voraus. Die Reservierung blockt automatisch vor. Die Übung endet auf der sichtbaren Strecke.
+
 Der Worker baut für `station=kleinwalde` einen eigenen Zustand mit `networkState` ohne Fahrplandienste. Die Übung nutzt die reguläre Verarbeitung ab dem Startzustand, überspringt aber die globale Wirtschaftsplanung, das Laden des Vorschau-Spielstands und das Speichern. Gleis 3 gliedert sich in Holzplatz, Ladestraße und Rampe mit eigenen Beständen. Am Holzplatz und an der Rampe begrenzt `workGangs` die gleichzeitigen Be- und Entladungen, an der Ladestraße zählt `unloadGangs` die Kohleentladung. `kleinwalde-freight.ts` setzt feste Transporte auf, die reguläre Wagenzuweisung übernimmt die Folgeaufträge. Die abgehende Fracht bleibt bis zur Rückfahrt im Wagen. Der Netzbau teilt sich die Grundfunktionen aus `simulation/level-kit.ts` mit den Testebenen. Die Positionen von Va, A und Ra 10 beziehen sich auf W1 am Ende der Streckenkante. Die Höhen des Einschnitts entstehen neben der ebenen Trasse aus Querprofilen entlang ihrer Bogenlänge und ändern die Fahrphysik nicht.
 
 ## Lokdienste und Bahnhofsanordnung
