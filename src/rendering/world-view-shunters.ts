@@ -156,6 +156,7 @@ function stepPoint(s: GameState, spot: Ground, poses: Map<string, Pose>) {
     x: mount.x + cos * x - sin * stand.y,
     y: mount.y + sin * x + cos * stand.y,
     z: stand.z,
+    angle: mount.angle + faceAngle('in', v.facing, stand.y),
   };
 }
 
@@ -171,7 +172,13 @@ function climbed(
   return {
     x: at.x + (top.x - at.x) * k,
     y: at.y + (top.y - at.y) * k,
-    angle: at.angle,
+    angle:
+      at.angle +
+      k *
+        Math.atan2(
+          Math.sin(top.angle - at.angle),
+          Math.cos(top.angle - at.angle),
+        ),
     z: GROUND + (top.z - GROUND) * k,
   };
 }

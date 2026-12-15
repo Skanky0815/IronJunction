@@ -22,6 +22,7 @@ const ANKLE = 0.115;
 type Limb = { swing: number; bend: number };
 export type RigAngles = {
   lean: number;
+  look?: number;
   legs: [Limb, Limb];
   arms: [Limb, Limb];
 };
@@ -56,7 +57,6 @@ function torsoShapes(): Shape[] {
       0.05,
       C.skin,
     ),
-    ...personnelHead(p, 'shunter'),
     ...foldedFlag(p),
   ];
 }
@@ -65,6 +65,7 @@ const down = (length: number) => point(0, 0, -length);
 
 const segments = {
   torso: torsoShapes(),
+  head: personnelHead(restPose(), 'shunter'),
   thigh: [
     ...personnelBone(
       point(),
@@ -196,9 +197,23 @@ function armParts(hip: Vec3, a: RigAngles, i: number): PlacedPart[] {
   ];
 }
 
+function headPart(hip: Vec3, a: RigAngles) {
+  const joint = { at: hip, angle: -a.lean, turn: true };
+  const head = part('head', segments.head, joint);
+  if (!a.look) return head;
+  const center = moved(restPose().head, joint);
+  head.angle = a.look;
+  head.position = point(
+    center.x * (1 - Math.cos(a.look)),
+    -center.x * Math.sin(a.look),
+  );
+  return head;
+}
+
 export function rigParts(a: RigAngles, ground = 0): PlacedPart[] {
   const hip = point(0, 0, ground + hipHeight(a));
   return [
+    headPart(hip, a),
     part('torso', segments.torso, { at: hip, angle: -a.lean, turn: true }),
     ...[0, 1].flatMap((i) => [...legParts(hip, a, i), ...armParts(hip, a, i)]),
   ];
@@ -213,6 +228,7 @@ const mixLimb = (a: Limb, b: Limb, t: number): Limb => ({
 export function blendRig(a: RigAngles, b: RigAngles, t: number): RigAngles {
   return {
     lean: mix(a.lean, b.lean, t),
+    look: mix(a.look ?? 0, b.look ?? 0, t),
     legs: [mixLimb(a.legs[0], b.legs[0], t), mixLimb(a.legs[1], b.legs[1], t)],
     arms: [mixLimb(a.arms[0], b.arms[0], t), mixLimb(a.arms[1], b.arms[1], t)],
   };

@@ -1,8 +1,8 @@
-import { personnelPose } from './personnel-poses';
+import { rigParts } from './personnel-rig';
+import { ridingRig } from './personnel-rig-poses';
 import { locomotivePersonnel } from './personnel-engine-mounts';
-import { point, assemblyAnchor } from './modular/assembly';
+import { point, assemblyAnchor, transform } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
-import { placedPersonnel } from './personnel-model';
 import { placedG10Parts } from './g10-model';
 import { placedOmkParts } from './omk-model';
 import { placedSmlParts } from './sml-model';
@@ -25,18 +25,16 @@ export function wagonPersonnel(kind: PersonnelWagon, cab: boolean) {
 export function g81Personnel(component: boolean, toward: 1 | -1 = 1) {
   return locomotivePersonnel({ model: 'Preußische G 8.1' }, component, toward);
 }
-export function mountedShunter(stand: Vec3, end: 1 | -1) {
-  const angle = stand.y < 0 ? Math.PI : 0;
-  const lookBack = (stand.y < 0 ? -1 : 1) !== end;
+export function mountedShunter(stand: Vec3, facing: 1 | -1) {
+  const angle = stand.y < 0 ? Math.PI / 2 : -Math.PI / 2;
+  const rider = rigParts(ridingRig(stand.y * facing));
   return [
-    ...placedPersonnel(
-      'shunter',
-      stand,
-      angle,
-      personnelPose('shunter'),
-      lookBack,
-    ),
-    personnelGrabRail(stand, angle),
+    ...rider.map((p) => ({
+      ...p,
+      position: transform(p.position, stand, angle),
+      angle: p.angle + angle,
+    })),
+    personnelGrabRail(stand, stand.y < 0 ? Math.PI : 0),
   ];
 }
 export function personnelGrabRail(stand: Vec3, angle: number): PlacedPart {

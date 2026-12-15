@@ -12,6 +12,7 @@ import {
   STAND_RIG,
   STEP_DOWN_RIG,
   STEP_RIG,
+  ridingRig,
   walkRig,
 } from './personnel-rig-poses';
 
@@ -145,26 +146,36 @@ function duckingOut(e: number, t: Times, w: Way) {
   return at(w.joint, lateral, rig, 'duck', facing('in', 'in', 1));
 }
 
-function walkingHome(e: number, t: Times, w: Way) {
-  const p = (e - t.out) / (t.home - t.out);
-  const toward = (Math.sign(w.platform - w.joint) || 1) as 1 | -1;
-  const rig = blendRig(DUCK_RIG, walkRig(walkPhase(e - t.out)), clamp(p * 3));
-  const along = lerp(w.joint, w.platform, p);
-  return at(along, WALK_LATERAL, rig, 'walk', facing(toward, toward, 1));
+function standingUp(e: number, t: Times, w: Way) {
+  const p = smooth((e - t.out) / TURN);
+  const rig = blendRig(DUCK_RIG, STAND_RIG, p);
+  return at(w.joint, WALK_LATERAL, rig, 'stand', facing('in', 'in', 1));
 }
 
-function standingUp(e: number, t: Times, w: Way) {
-  const p = (e - t.home) / (t.total - t.home);
-  if (p >= 0.25) return onStep(1 - (p - 0.25) / 0.75, w.platform);
-  const from = t.home > t.out ? STAND_RIG : DUCK_RIG;
-  const rig = blendRig(from, STAND_RIG, clamp(p / 0.25));
-  return at(w.platform, WALK_LATERAL, rig, 'stand', facing('in', 'in', 1));
+function walkingHome(e: number, t: Times, w: Way) {
+  const elapsed = e - t.out - TURN;
+  const duration = t.home - t.out;
+  const left = duration - elapsed;
+  const toward = (Math.sign(w.platform - w.joint) || 1) as 1 | -1;
+  const blend = smooth(Math.min(elapsed, left) / Math.min(BLEND, duration / 2));
+  const rig = blendRig(STAND_RIG, walkRig(walkPhase(elapsed)), blend);
+  const along = lerp(w.joint, w.platform, elapsed / duration);
+  const turn = Math.min(TURN, duration / 2);
+  return at(
+    along,
+    WALK_LATERAL,
+    rig,
+    'walk',
+    facing('in', toward, Math.min(elapsed, left) / turn),
+  );
 }
 
 function underBuffer(e: number, t: Times, w: Way, split: boolean) {
   if (!split) return coupling(e, t, w);
   if (e < t.out) return duckingOut(e, t, w);
-  return e < t.home ? walkingHome(e, t, w) : standingUp(e, t, w);
+  if (e < t.out + TURN) return standingUp(e, t, w);
+  if (e < t.home + TURN) return walkingHome(e, t, w);
+  return onStep((t.total - e) / (t.total - t.home - TURN), w.platform);
 }
 
 function phaseSpot(
@@ -182,6 +193,10 @@ function phaseSpot(
   const w = { platform, joint, dir };
   const motion =
     e < t.under ? approach(e, t, w) : underBuffer(e, t, w, u.split);
+  if (motion.step > 0.9) {
+    const ride = ridingRig(base.y * s.vehicles[base.vehicleId].facing);
+    motion.rig = blendRig(motion.rig, ride, smooth((motion.step - 0.9) * 10));
+  }
   return { kind: 'ground', ...base, ...motion };
 }
 
@@ -198,6 +213,7 @@ export function ridingSpot(s: GameState, c: Consist, base: Base) {
     kind: 'ground' as const,
     ...base,
     ...onStep(0, mountAlong(s, c.vehicleIds, mount)),
+    rig: ridingRig(base.y * s.vehicles[base.vehicleId].facing),
   };
 }
 

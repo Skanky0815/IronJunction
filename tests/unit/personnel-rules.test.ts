@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mountedShunter } from '../../src/rendering/personnel-mounts';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
@@ -7,10 +8,13 @@ import {
   standardVariant,
   wagonVariantOptions,
 } from '../../src/simulation/vehicle-variants';
-import { shunterWagon } from '../../src/simulation/shunter-uncoupling';
+import {
+  uncouplingTimes,
+  shunterWagon,
+} from '../../src/simulation/shunter-uncoupling';
 import { SHUNTER_PLATFORMS } from '../../src/shared/shunter-platforms';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { shunterSpot } from '../../src/rendering/shunter-spot';
+import { ridingSpot, shunterSpot } from '../../src/rendering/shunter-spot';
 
 function sample() {
   const s = createWorld();
@@ -36,6 +40,61 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
       y: end,
     });
   });
+
+  it.each([-1, 1] as const)(
+    'steht seitlich und blickt auf Seite %i in Fahrtrichtung',
+    (side) => {
+      const { s, c } = sample();
+      for (const facing of [-1, 1] as const) {
+        const parts = mountedShunter({ x: 2, y: side, z: 0.6 }, facing);
+        const head = parts.find((p) => p.id.endsWith(':head'))!;
+        const torso = parts.find((p) => p.id.endsWith(':torso'))!;
+        expect(Math.sin(torso.angle)).toBeCloseTo(-side);
+        expect(Math.cos(head.angle)).toBeCloseTo(facing);
+      }
+      const before = ridingSpot(s, c, shunterSpot(s, c)!);
+      applyCommand(s, { type: 'reverse', consistId: c.id });
+      const after = ridingSpot(s, c, shunterSpot(s, c)!);
+      expect(before.rig.look).toBe(Math.PI / 2);
+      expect(after.rig.look).toBe(-Math.PI / 2);
+    },
+  );
+
+  it.each(['couple', 'split'] as const)(
+    'richtet sich vor dem Rückweg auf (%s)',
+    (kind) => {
+      const { s, c } = sample();
+      const mount = shunterWagon(s, c)!;
+      c.uncoupling = {
+        ...(kind === 'couple' ? { kind } : {}),
+        after: 1,
+        elapsed: 0,
+        walk: 1,
+        back: s.vehicles[mount.id].length,
+        fromId: c.vehicleIds[1],
+        wagonId: mount.id,
+        end: mount.end,
+        side: mount.y,
+        split: true,
+        vehicleIds: [...c.vehicleIds],
+      };
+      const u = c.uncoupling;
+      const t = uncouplingTimes(u);
+      const spot = (time: number) => {
+        u.elapsed = t.out + time;
+        const frame = shunterSpot(s, c);
+        if (frame?.kind !== 'ground') throw Error('Rangierer fehlt');
+        return frame;
+      };
+      const bent = spot(0);
+      const rising = spot(0.25);
+      expect(rising.pose).toBe('stand');
+      expect(rising.along).toBe(bent.along);
+      expect(rising.rig.lean).toBeLessThan(bent.rig.lean);
+      expect(spot(0.5).rig.lean).toBeCloseTo(0.04);
+      expect(spot(0.6).along).toBeLessThan(bent.along);
+    },
+  );
 
   it('steht beim Ziehen am Schluss, auf dem lokfernen Ende', () => {
     const { s, c } = sample();

@@ -44,3 +44,12 @@ export const STEP_DOWN_RIG: RigAngles = {
   legs: [limb(0.5, 1.3), limb(-0.25, 0.1)],
   arms: [limb(2, 0.6), limb(1.3, 0.7)],
 };
+
+export function ridingRig(side: number): RigAngles {
+  return {
+    lean: -0.09,
+    look: (Math.sign(side) * Math.PI) / 2,
+    legs: [limb(0.06, 0.12), limb(0.06, 0.12)],
+    arms: [limb(-1.35, 2.26), limb(0.03, 0.18)],
+  };
+}

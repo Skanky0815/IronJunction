@@ -40,6 +40,11 @@ test('map personnel follow movement conditions and survive camera rotation', asy
   await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:walk$/);
   await openTestLevel(page, 'e2e-rangierer-bueckt');
   await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:duck$/);
+  await openTestLevel(page, 'e2e-rangierer-aufstehen');
+  await expect(map).toHaveAttribute(
+    'data-shunters',
+    /^c\d+:wagen-04:-?1:stand$/,
+  );
   await openTestLevel(page, 'e2e-rangierer-lok');
   await expect(map).toHaveAttribute('data-shunters', /^c\d+:lok-01:-?1:climb$/);
   await openTestLevel(page, 'e2e-rangierer-loks');

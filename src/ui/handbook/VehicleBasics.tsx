@@ -94,20 +94,21 @@ export function CouplingSection({ state }: { state: GameState }) {
         Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis mit K
         ankuppeln. In der Verbandsliste trennt „Hier trennen“ hinter dem
         gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen. Bei
-        Rangierfahrten fährt Rangierer Fritz auf dem Wagen mit, der am weitesten
-        von der Lok entfernt ist, ohne Wagen auf dem Rangierertritt der Lok. Zum
+        Rangierfahrten blickt Fritz in Fahrtrichtung. Er steht seitlich auf dem
+        lokfernsten Wagen oder bei Alleinfahrt auf dem Tritt der Lok. Zum
         Trennen oder Ankuppeln steigt er ab, geht zur Kuppelstelle, bückt sich
         unter den Puffer und kuppelt; erst dann sind die Wagen getrennt oder
-        verbunden. Danach steigt er auf den nun äußersten Wagen oder den Tritt
-        der Lok und meldet sich. Bis dahin nimmt der Zug keine Fahrbefehle an.
-        Ohne Trittbühne wird sofort gekuppelt. Bei gewähltem, stehendem Verband
-        zeigt die Karte vergrößert runde Marken an den Kupplungen: rot trennt
-        dort, grün kuppelt den berührenden Verband, auch hinter der Lok. Beim
-        Überfahren nennt ein Schild die Aktion, etwa „Wagen ankuppeln“; fehlt
-        es, ist der andere Verband gerade beschäftigt. Unter Optionen → Karte &
-        Hilfen blendet „Kuppelstellen“ die Marken aus; die Kupplungen bleiben
-        trotzdem klickbar. Auch die Taste K erkennt berührende Wagen an beiden
-        Enden. Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten. Das
+        verbunden. Fritz richtet sich neben dem Gleis auf und kehrt zum
+        äußersten Wagen oder zum Loktritt zurück. Erst wenn er sich dort meldet,
+        nimmt der Zug wieder Fahrbefehle an. Ohne Trittbühne wird sofort
+        gekuppelt. Bei gewähltem, stehendem Verband zeigt die Karte vergrößert
+        runde Marken an den Kupplungen: rot trennt dort, grün kuppelt den
+        berührenden Verband, auch hinter der Lok. Beim Überfahren nennt ein
+        Schild die Aktion, etwa „Wagen ankuppeln“; fehlt es, ist der andere
+        Verband gerade beschäftigt. Unter Optionen → Karte & Hilfen blendet
+        „Kuppelstellen“ die Marken aus; die Kupplungen bleiben trotzdem
+        klickbar. Auch die Taste K erkennt berührende Wagen an beiden Enden.
+        Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten. Das
         HH-Drehschemelpaar wird gemeinsam gekauft und bewegt; zwischen seinen
         beiden Wagen gibt es keine Trennstelle. Seine gemeinsame Langholzladung
         fasst bis zu 30 t.
