@@ -1,3 +1,4 @@
+import { rideStyle } from '../../src/rendering/shunter-ride';
 import { LOCO_PAINT } from '../../src/rendering/loco-paint';
 import { describe, expect, it } from 'vitest';
 import { mountedShunter } from '../../src/rendering/personnel-mounts';
@@ -140,7 +141,16 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
           expect(!!stand, `${spec.key}:${end}`).toBe(
             SHUNTER_PLATFORMS.has(spec.key),
           );
-          if (stand) expect(stand.x * end).toBeGreaterThan(0);
+          if (!stand) continue;
+          expect(stand.x * end).toBeGreaterThan(0);
+          for (const facing of [-1, 1] as const) {
+            const rider = mountedShunter(stand, facing, rideStyle(v, end));
+            const head = rider.find((p) => p.id.endsWith(':head'))!;
+            expect(Math.cos(head.angle), spec.key).toBeCloseTo(facing);
+            expect(rider.filter((p) => p.id.includes(':boot:'))).toHaveLength(
+              2,
+            );
+          }
         }
       }
   });

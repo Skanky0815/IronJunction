@@ -153,3 +153,25 @@ test('Schlepptenderloks zeigen alle vier Führerhausleitern', async ({
       list.getByRole('option', { name: model + ' mit Rangierer' }),
     ).toHaveCount(1);
 });
+
+test('Wagenprüfung wechselt Bauart und Richtung bei beiden Wagenenden', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=wagenpruefung');
+  const select = (name: string) =>
+    page.getByRole('combobox', { name, exact: true });
+  await select('Wagengruppe').selectOption('personen');
+  await expect(page).toHaveURL(/gruppe=personen/);
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page).toHaveURL(/wagen=/);
+  const key = await select('Wagenbauart').inputValue();
+  await select('Fahrtrichtung').selectOption('links');
+  await expect(page).toHaveURL(/richtung=links/);
+  await expect(select('Wagenbauart')).toHaveValue(key);
+  for (const end of ['vorn', 'hinten'])
+    await expect(
+      page
+        .getByRole('listbox', { name: 'Platziertes Objekt auswählen' })
+        .getByRole('option', { name: 'Wagen · ' + end }),
+    ).toHaveCount(1);
+});

@@ -1,4 +1,11 @@
 import {
+  reviewSetup,
+  reviewLabels,
+  reviewDefaults,
+  reviewParts,
+  describeReview,
+} from './asset-lab-shunter-review';
+import {
   workshopLabels,
   workshopSetup,
   workshopDefaults,
@@ -48,6 +55,8 @@ import {
   locoCrewSetup,
 } from './asset-lab-loco-crew';
 import type { LabView } from './asset-lab-drawing';
+const rearTender = () =>
+  new URLSearchParams(location.search).get('stand') === 'tender';
 const tenderSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'schlepptender';
 const tankSetup = () =>
@@ -57,15 +66,19 @@ const shunterSetup = () =>
 export const personnelKey = () =>
   !personnelSetup()
     ? null
-    : tenderSetup()
-      ? 'ironjunction.assetLab.schlepptender.v1'
-      : tankSetup()
-        ? 'ironjunction.assetLab.tenderloks.v1'
-        : shunterSetup()
-          ? 'ironjunction.assetLab.rangierer.v4'
-          : workshopSetup()
-            ? 'ironjunction.assetLab.wartung.v2'
-            : 'ironjunction.assetLab.personnel.v2';
+    : reviewSetup()
+      ? 'ironjunction.assetLab.wagenpruefung.v1'
+      : tenderSetup()
+        ? rearTender()
+          ? 'ironjunction.assetLab.tender.v1'
+          : 'ironjunction.assetLab.schlepptender.v1'
+        : tankSetup()
+          ? 'ironjunction.assetLab.tenderloks.v1'
+          : shunterSetup()
+            ? 'ironjunction.assetLab.rangierer.v4'
+            : workshopSetup()
+              ? 'ironjunction.assetLab.wartung.v2'
+              : 'ironjunction.assetLab.personnel.v2';
 export const personnelSetup = () =>
   typeof location !== 'undefined' &&
   [
@@ -74,6 +87,7 @@ export const personnelSetup = () =>
     'rangierer',
     'tenderloks',
     'schlepptender',
+    'wagenpruefung',
     'brakeman',
     'brake-cabs',
     'station-people',
@@ -88,17 +102,19 @@ export const personnelZoom = () =>
         ? (document.querySelector('#viewport')!.clientWidth - 50) / 52
         : Infinity,
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (tenderSetup()
-        ? 47
-        : brakeShelterSetup()
-          ? 36
-          : brakeCabComparison()
-            ? 38
-            : brakeCabSetup() && !brakeCabDetail()
-              ? 52
-              : locoCrewSetup()
-                ? 125
-                : 30),
+      (reviewSetup()
+        ? 36
+        : tenderSetup()
+          ? 47
+          : brakeShelterSetup()
+            ? 36
+            : brakeCabComparison()
+              ? 38
+              : brakeCabSetup() && !brakeCabDetail()
+                ? 52
+                : locoCrewSetup()
+                  ? 125
+                  : 30),
     (document.querySelector('#viewport')!.clientHeight - 55) /
       (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),
   );
@@ -123,14 +139,9 @@ export function personnelCatalogue(): Record<string, Definition> {
   );
 }
 export function personnelDefaults(): LabAsset[] {
+  if (reviewSetup()) return reviewDefaults();
   if (tenderSetup()) return tenderDefaults();
-  if (tankSetup())
-    return [
-      { id: 'L01', kind: 'personnel:t3-shunter', x: -5, y: -7, angle: 0 },
-      { id: 'L02', kind: 'personnel:t11-shunter', x: -5, y: 1, angle: 0 },
-      { id: 'L03', kind: 'personnel:t161-shunter', x: -5, y: 8, angle: 0 },
-      { id: 'S01', kind: 'interlocking', x: 10, y: 0, angle: 0 },
-    ];
+  if (tankSetup()) return tankDefaults();
   if (shunterSetup())
     return [
       { id: 'T01', kind: 'personnel:wagon-sml', x: -5, y: -7, angle: Math.PI },
@@ -183,7 +194,9 @@ export function drawLabPersonnel(view: LabView, asset: LabAsset) {
     single =
       ['shunter', 'driver', 'fireman'].includes(variant) ||
       stationPersonKind(variant) !== null;
-  const parts = personnelStudyParts(variant, asset.angle);
+  const parts = variant.startsWith('review-')
+    ? reviewParts(variant, asset.angle)
+    : personnelStudyParts(variant, asset.angle);
   const object = new Container({ label: `personnel:${variant}:draft` });
   const station = stationBackdrop(view, variant, asset.angle);
   if (station && Math.cos(asset.angle) >= 0) object.addChild(station);
@@ -211,6 +224,7 @@ function describeTankEngines() {
 }
 export function describePersonnel() {
   if (!personnelSetup()) return;
+  if (reviewSetup()) return describeReview();
   if (tenderSetup()) return describeTender();
   if (tankSetup()) return describeTankEngines();
   if (shunterSetup()) {
@@ -296,6 +310,7 @@ function describeBrakeman() {
 
 function personnelVariants(): Record<string, string> {
   return {
+    ...(typeof location !== 'undefined' && reviewSetup() ? reviewLabels : {}),
     ...brakeCabLabels,
     ...stationPeopleLabels,
     ...seatedPeopleLabels,
@@ -319,6 +334,10 @@ function personnelVariants(): Record<string, string> {
 }
 function engineVariants() {
   return {
+    'g3-shunter-rear': 'G 3 · Tendertritt',
+    'g81-shunter-rear': 'G 8.1 · Tendertritt',
+    'p8-shunter-rear': 'P 8 · Tendertritt',
+    's9-shunter-rear': 'S 9 · Tendertritt',
     'g3-shunter': 'G 3 mit Rangierer',
     'g81-shunter': 'G 8.1 mit Rangierer',
     'p8-shunter': 'P 8 mit Rangierer',
@@ -341,7 +360,7 @@ function tenderDefaults(): LabAsset[] {
   return [
     ...['g3', 'g81', 'p8', 's9'].map((k, i) => ({
       id: 'L0' + (i + 1),
-      kind: 'personnel:' + k + '-shunter',
+      kind: 'personnel:' + k + (rearTender() ? '-shunter-rear' : '-shunter'),
       x: i % 2 ? 11 : -11,
       y: i < 2 ? -6 : 3,
       angle: 0,
@@ -351,9 +370,24 @@ function tenderDefaults(): LabAsset[] {
 }
 
 function describeTender() {
-  document.querySelector('.toolbar > span')!.textContent =
-    'Fritz · Schlepptenderloks';
+  const link = document.createElement('a');
+  link.href = '?setup=schlepptender' + (rearTender() ? '' : '&stand=tender');
+  link.textContent = rearTender()
+    ? 'Zur Führerhausleiter'
+    : 'Zum hinteren Tendertritt';
+  document
+    .querySelector('.toolbar > span')!
+    .replaceChildren('Fritz · Schlepptenderloks · ', link);
   document.querySelector('footer')!.textContent =
     'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
   return;
+}
+
+function tankDefaults(): LabAsset[] {
+  return [
+    { id: 'L01', kind: 'personnel:t3-shunter', x: -5, y: -7, angle: 0 },
+    { id: 'L02', kind: 'personnel:t11-shunter', x: -5, y: 1, angle: 0 },
+    { id: 'L03', kind: 'personnel:t161-shunter', x: -5, y: 8, angle: 0 },
+    { id: 'S01', kind: 'interlocking', x: 10, y: 0, angle: 0 },
+  ];
 }
