@@ -4,6 +4,14 @@ import { coachPart, COACH_CAB } from './compartment-coach-spec';
 
 const BLACK = 0x252a27;
 
+const firstStep = { y: 1.55, z: 1.13, thickness: 0.05 };
+export function coachLadderStand(shift = 0, side = 1) {
+  return point(
+    shift + (COACH_CAB.doorStart + COACH_CAB.doorEnd) / 2,
+    side * (firstStep.y + 0.075),
+    firstStep.z + firstStep.thickness,
+  );
+}
 export function coachCabAccess() {
   const c = COACH_CAB;
   return [
@@ -37,11 +45,12 @@ function ladder(side: number) {
     ...Array.from({ length: 4 }, (_, i) =>
       box(
         c.doorStart - 0.1,
-        side * (1.55 - (i * (1.55 - c.halfWidth - 0.09)) / 3) - 0.09,
-        1.13 + (i * (c.floor - 0.05 - 1.13)) / 3,
+        side * (firstStep.y - (i * (firstStep.y - c.halfWidth - 0.09)) / 3) -
+          0.09,
+        firstStep.z + (i * (c.floor - firstStep.thickness - firstStep.z)) / 3,
         0.7,
         0.18,
-        0.05,
+        firstStep.thickness,
         0x343936,
       ),
     ),

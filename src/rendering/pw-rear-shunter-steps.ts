@@ -1,3 +1,4 @@
+import { baggageStep } from '../shared/baggage-steps';
 import { point } from './modular/assembly';
 import { wagonEndStep, wagonStepAnchor } from './goods-wagon-steps';
 import { PW, pwPart } from './pw-spec';
@@ -13,5 +14,7 @@ export function pwShunterSteps() {
   }));
 }
 export function pwShunterAnchor(end: number, side = end) {
-  return wagonStepAnchor(end, end * PW.end, side);
+  return (
+    baggageStep('pw', end, side) ?? wagonStepAnchor(end, end * PW.end, side)
+  );
 }

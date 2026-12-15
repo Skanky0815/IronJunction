@@ -1,3 +1,4 @@
+import { baggageStep } from '../shared/baggage-steps';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { parcel } from './cargo-parcel';
 import { point, transform, placeAssembly } from './modular/assembly';
@@ -47,12 +48,14 @@ export function placedPwPostParts(
     angle: p.angle + angle,
   }));
 }
+const postStand = (end: number) =>
+  baggageStep('pwpost', end) ?? wagonStepAnchor(end, end * P.end);
 export function pwpostAnchors() {
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) => [
       [`coupling:${end}`, point((end * P.length) / 2, 0, 1.04)],
       [`couplingTrigger:${end}`, point((end * P.length) / 2, 0, 1.04)],
-      [`shunter:${end}`, wagonStepAnchor(end, end * P.end)],
+      [`shunter:${end}`, postStand(end)],
       ...[-1, 1].flatMap((side) => [
         [
           `buffer:${end}:${side}`,

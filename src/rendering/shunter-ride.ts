@@ -1,9 +1,13 @@
+import { baggageStep, type BaggageRide } from '../shared/baggage-steps';
 import type { Vehicle } from '../shared/types';
 import { vehicleKind } from './vehicle-kinds';
 import { FRONT_STEP, locoSlot } from '../shared/shunter-platforms';
 import { shunterAnchor } from './shunter-anchors';
 
 export type Ride =
+  | BaggageRide
+  | 'coach-ladder'
+  | 'door-ladder'
   | 'ladder'
   | 'ladder-wide'
   | 'tender'
@@ -17,6 +21,11 @@ export type Ride =
 export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   if (v.kind === 'locomotive') return locoRide(v.model, end);
   const kind = vehicleKind(v);
+  const entry = baggageStep(kind ?? undefined, end);
+  if (entry) return entry.style;
+  if (kind === 'express') return 'door-ladder';
+  if (end > 0 && (kind === 'cc' || kind === 'compartment-coach'))
+    return 'coach-ladder';
   const stand = shunterAnchor(v, end);
   if (stand?.z === FRONT_STEP.top && Math.abs(stand.y) === FRONT_STEP.y)
     return kind &&

@@ -1,3 +1,4 @@
+import { PW3_ENTRY_X } from '../shared/baggage-steps';
 import { box, surface, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
@@ -7,7 +8,7 @@ import { glazed, WAGON_GLASS } from './wagon-glass';
 const doorY = (side: number) => side * 1.49;
 const face = (points: Vec3[], side: number, color: number) =>
   surface(side > 0 ? [...points].reverse() : points, color, 'coachPaint');
-export const PW3_ENTRY_X = [-5.7, 4.7];
+export { PW3_ENTRY_X };
 export function pw3EntryDoors() {
   return [-1, 1].flatMap((side) =>
     PW3_ENTRY_X.map((x, i) =>

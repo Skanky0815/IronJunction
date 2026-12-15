@@ -31,7 +31,7 @@ function door(variant: ExpressVariant, end: number, side: number) {
   };
 }
 function doorShapes(variant: ExpressVariant, end: number, side: number) {
-  const x = end * 8.82,
+  const x = end * E.doorCenter,
     y = side * (E.entranceHalfWidth + 0.03);
   return [
     ...sideWallWithOpening(
@@ -76,14 +76,11 @@ function bay(variant: ExpressVariant, end: number, side: number) {
       color,
     ),
     ...reveal(end, side, color),
-    ...[-0.43, 0.43].map((dx) =>
-      tube(
-        point(end * 8.82 + dx, side * (E.entranceHalfWidth + 0.14), 1.51),
-        point(end * 8.82 + dx, side * (E.entranceHalfWidth + 0.14), 2.11),
-        0.02,
-        E.black,
-      ),
-    ),
+    ...[-0.43, 0.43].map((dx) => {
+      const x = end * E.doorCenter + dx,
+        gripY = side * (E.entranceHalfWidth + 0.14);
+      return tube(point(x, gripY, 1.51), point(x, gripY, 2.11), 0.02, E.black);
+    }),
   ];
 }
 function reveal(end: number, side: number, color: number) {

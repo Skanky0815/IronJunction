@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { openTestLevel } from './helpers';
 
+for (const [level, vehicle] of [
+  ['e2e-rangierer-abteilwagen', 'cc'],
+  ['e2e-rangierer-durchgangswagen', 'bc4u'],
+  ['e2e-rangierer-gepaeckwagen', 'pw4u'],
+] as const) {
+  test('zeigt Fritz am vorderen Einstieg des ' + vehicle, async ({ page }) => {
+    await openTestLevel(page, level);
+    await expect(page.getByTestId('world-map')).toHaveAttribute(
+      'data-shunters',
+      'c1:' + vehicle + ':1',
+    );
+  });
+}
+
 test('zeigt Fritz auf den Führerhausleitern aller Rangierloks', async ({
   page,
 }) => {

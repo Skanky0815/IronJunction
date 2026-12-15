@@ -1,4 +1,4 @@
-import { locoRide } from './shunter-ride';
+import { locoRide, rideStyle } from './shunter-ride';
 import { locoSlot } from '../shared/shunter-platforms';
 import { placedT161Parts } from './t161-model';
 import { brakeCabStudy } from './brake-cab-studies';
@@ -159,10 +159,11 @@ function passengerStudy(kind: string) {
     number: 'Personalprobe',
     owner: 'Testgleis',
   });
-  const stand = wagonPersonnelAnchor(v, -1)!;
+  const end = pw3 ? -1 : 1;
+  const stand = wagonPersonnelAnchor(v, end)!;
   return [
     ...(pw3 ? placedPw3Parts() : placedCoachParts('c3', 0, v.length)),
-    ...mountedShunter(stand, -1, 'front'),
+    ...mountedShunter(stand, end, rideStyle(v, end)),
   ];
 }
 

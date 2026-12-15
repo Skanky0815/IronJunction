@@ -1,3 +1,4 @@
+import { baggageRide, isBaggageRide } from './baggage-ride';
 import type { Ride } from './shunter-ride';
 import type { RigAngles } from './personnel-rig';
 
@@ -66,13 +67,19 @@ function frontRide(side: number, deck: boolean, endSign: number): RigAngles {
   };
 }
 
-function ladderRide(side: number, wide: boolean): RigAngles {
+function ladderRide(side: number, style: Ride): RigAngles {
+  const wide = style === 'ladder-wide';
   const leg = wide ? limb(0.23, 0.15) : limb(0.16, 0.16);
-  const hand = (s: number) => ({
-    swing: wide ? -0.26 : 0.35,
-    bend: wide ? 2.45 : 1.75,
-    wristTurn: s * (wide ? 0.59 : 1.1),
-  });
+  const hand = (s: number) =>
+    style === 'door-ladder'
+      ? { swing: 1.02, bend: 0.55, wristTurn: s * 1.095 }
+      : style === 'coach-ladder'
+        ? { swing: 0.69, bend: 0.46, wristTurn: s * 0.6 }
+        : {
+            swing: wide ? -0.26 : 0.35,
+            bend: wide ? 2.45 : 1.75,
+            wristTurn: s * (wide ? 0.59 : 1.1),
+          };
   return {
     lean: 0,
     look: (Math.sign(side) * Math.PI) / 2,
@@ -86,8 +93,9 @@ export function ridingRig(
   style: Ride = 'side',
   endSign = Math.sign(side),
 ): RigAngles {
-  if (style === 'ladder' || style === 'ladder-wide')
-    return ladderRide(side, style === 'ladder-wide');
+  if (isBaggageRide(style)) return baggageRide(side, style);
+  if (style === 'ladder-wide' || style.endsWith('ladder'))
+    return ladderRide(side, style);
   if (style === 'free' || style === 'tender')
     return {
       lean: 0,
@@ -98,7 +106,9 @@ export function ridingRig(
     };
   if (style === 'front' || style === 'deck')
     return frontRide(side, style === 'deck', endSign);
-  const stairs = style === 'stair';
+  return accessRide(side, style === 'stair');
+}
+function accessRide(side: number, stairs: boolean): RigAngles {
   return {
     lean: stairs ? 0.08 : -0.09,
     look: (Math.sign(side) * Math.PI) / 2,

@@ -1,3 +1,4 @@
+import { coachLadderStand } from './compartment-coach-access';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { ccRearAccess } from './cc-rear-access';
 import { ccTailMount, ccTailHolders } from './cc-attachments';
@@ -57,21 +58,22 @@ function ends(variant: CcVariant) {
 }
 function anchors(variant: CcVariant) {
   const spec = ccDimensions(variant);
+  const stand = (end: number, side = end) =>
+    end > 0
+      ? coachLadderStand(spec.cabShift, side)
+      : wagonStepAnchor(end, end * (spec.length / 2 - 0.65), side);
   return Object.fromEntries(
     [-1, 1].flatMap((end) => [
       ['coupling:' + end, point(end * (spec.length / 2 - 0.2), 0, 1.03)],
       ['couplingTrigger:' + end, point((end * spec.length) / 2, 0, 1.03)],
-      [`shunter:${end}`, wagonStepAnchor(end, end * (spec.length / 2 - 0.65))],
+      [`shunter:${end}`, stand(end)],
       ...[-1, 1].flatMap((side) => [
         [
           'buffer:' + end + ':' + side,
           point((end * spec.length) / 2, side * 0.875, 1.04),
         ],
         ['tail:' + end + ':' + side, ccTailMount(end, side, variant)],
-        [
-          'shunter:' + end + ':' + side,
-          wagonStepAnchor(end, end * (spec.length / 2 - 0.65), side),
-        ],
+        ['shunter:' + end + ':' + side, stand(end, side)],
       ]),
     ]),
   );

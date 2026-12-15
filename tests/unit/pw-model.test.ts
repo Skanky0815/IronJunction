@@ -170,9 +170,13 @@ describe('Pw: Einstiegstritt und gemeinsame Modellteile', () => {
     (angle) => {
       const parts = placedPwParts(angle);
       for (const end of [-1, 1]) {
-        const part = 'pw:shunter-step:' + end;
+        const part = end < 0 ? 'pw:door-rails:-1' : 'pw:shunter-step:1';
         const root = assemblyAnchor(parts, 'pw', 'shunter:' + end)!;
-        const step = assemblyAnchor(parts, part, 'stand')!;
+        const step = assemblyAnchor(
+          parts,
+          part,
+          end < 0 ? 'shunter' : 'stand',
+        )!;
         expect(root.x).toBeCloseTo(step.x);
         expect(root.y).toBeCloseTo(step.y);
         expect(root.z).toBeCloseTo(step.z);

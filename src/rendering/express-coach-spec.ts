@@ -9,6 +9,8 @@ export const EXPRESS = {
   floor: 1.3,
   halfWidth: 1.45,
   entranceHalfWidth: 0.94,
+  doorCenter: 8.82,
+  bottomStep: { offset: 0.42, z: 0.55, thickness: 0.055 },
   doorBayStart: 8.14,
   eaves: 3.43,
   brown: 0x9d694b,

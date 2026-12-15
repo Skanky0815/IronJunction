@@ -30,7 +30,7 @@ describe('Abteilwagenbaukasten', () => {
         const right = assemblyAnchor(parts, 'coach', 'shunterFrontRight')!;
         expect(
           -right.x * Math.sin(angle) + right.y * Math.cos(angle),
-        ).toBeCloseTo(wagonDepthY(1.22, WAGON_ART_DEPTH));
+        ).toBeCloseTo(wagonDepthY(1.625, WAGON_ART_DEPTH));
         const rear = assemblyAnchor(parts, 'coach', 'shunterRearRight')!;
         expect(
           -rear.x * Math.sin(angle) + rear.y * Math.cos(angle),

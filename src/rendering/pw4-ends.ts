@@ -1,3 +1,4 @@
+import { PW4_ENTRY_X } from '../shared/baggage-steps';
 import { endWallWithOpening, glazed } from './wagon-glass';
 import { solidPanel } from './profile-solids';
 import type { Vec3 } from './modular/assembly';
@@ -97,12 +98,20 @@ function entryTaper(e: number, s: number) {
 function entryFittings(e: number, s: number) {
   return [
     ...[0.65, 0.94].map((z) =>
-      box(e * 8.15 - 0.44, s * 1.1 - 0.16, z, 0.88, 0.32, 0.055, P.black),
+      box(
+        e * PW4_ENTRY_X - 0.44,
+        s * 1.1 - 0.16,
+        z,
+        0.88,
+        0.32,
+        0.055,
+        P.black,
+      ),
     ),
     ...[-0.3, 0.3].map((dx) =>
       tube(
-        point(e * 8.15 + dx, s * 0.91, 1.3),
-        point(e * 8.15 + dx, s * 1.12, 0.68),
+        point(e * PW4_ENTRY_X + dx, s * 0.91, 1.3),
+        point(e * PW4_ENTRY_X + dx, s * 1.12, 0.68),
         0.022,
         P.black,
       ),
@@ -113,7 +122,7 @@ function entryFittings(e: number, s: number) {
       0.021,
       P.black,
     ),
-    box(e * 8.15, s * 1.0 - 0.02, 1.98, 0.12, 0.04, 0.025, 0xb9a367),
+    box(e * PW4_ENTRY_X, s * 1.0 - 0.02, 1.98, 0.12, 0.04, 0.025, 0xb9a367),
   ];
 }
 

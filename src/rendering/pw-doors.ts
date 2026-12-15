@@ -1,3 +1,4 @@
+import { baggageStep } from '../shared/baggage-steps';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { PW, pwPart } from './pw-spec';
@@ -110,6 +111,6 @@ function doorRails(side: number) {
       ...steps(entryX, side, PW_ENTRY.width),
       ...steps(PW_SLIDE.x + PW_SLIDE.width / 2, side, PW_SLIDE.width),
     ]),
-    anchors: { shunter: point(entryX, side * 1.48, 0.72) },
+    anchors: { shunter: baggageStep('pw', -1, side)! },
   };
 }

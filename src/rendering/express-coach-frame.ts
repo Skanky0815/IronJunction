@@ -29,17 +29,21 @@ function steps(end: number, side: number) {
     ...[0, 1, 2].map((i) =>
       box(
         end * 8.79 - 0.55,
-        side * (E.entranceHalfWidth + 0.42 - i * 0.19) - 0.14,
-        0.55 + i * 0.25,
+        side * (E.entranceHalfWidth + E.bottomStep.offset - i * 0.19) - 0.14,
+        E.bottomStep.z + i * 0.25,
         1.1,
         0.28,
-        0.055,
+        E.bottomStep.thickness,
         E.black,
       ),
     ),
     ...[-0.42, 0.42].map((x) =>
       tube(
-        point(end * 8.79 + x, side * (E.entranceHalfWidth + 0.42), 0.58),
+        point(
+          end * 8.79 + x,
+          side * (E.entranceHalfWidth + E.bottomStep.offset),
+          0.58,
+        ),
         point(end * 8.79 + x, side * (E.entranceHalfWidth + 0.02), 1.3),
         0.025,
         E.black,
