@@ -31,7 +31,9 @@ function IndustryItem() {
       Halt die bisherige Fahrstraße auf, stelle die Weichen und gib einen neuen
       Rangierauftrag. Weiche 13 führt zum Sägewerk. Zum Schotterwerk stellst du
       13 gerade und 18 auf Abzweig. Im Handbetrieb hält die Lok vor der
-      Handweiche. Stelle sie und gib einen neuen Rangierauftrag. Am Sägewerk
+      Handweiche. Die Wagen bleiben angekuppelt. Stelle die Weiche und
+      setze den pausierten Fahrschritt fort oder wähle das Fahrziel erneut.
+      Am Sägewerk
       führt W19 geradeaus zum Rundholz am Holzplatz und rechts zum Schnittholz
       an Halle und Schuppen. Am Schotterwerk trennt W11 das 190 m lange
       Verladegleis vom südlichen Abstellgleis. Beladen wird nur unter der

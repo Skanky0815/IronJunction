@@ -1,6 +1,7 @@
 import type { Command, GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { serviceCommand, serviceStep } from '../../simulation/shunting-service';
+import { cargoStep } from '../../simulation/station-loading';
 import { pickStep } from './shunting-options';
 import { withCargoHint } from './pick-action';
 
@@ -20,12 +21,11 @@ function routeStep(
   const own = routeLoco(state, consistId);
   if (!own) return null;
   const step = pickStep(state, own.loco, [], pick);
-  if (
-    step?.kind !== 'pullOut' ||
-    own.c.movementMode === 'shunt' ||
-    pick.kind !== 'track'
-  )
-    return step && { ...own, step };
+  if (!step) return null;
+  const trainPullOut =
+    step.kind === 'pullOut' && own.c.movementMode !== 'shunt';
+  if (pick.kind !== 'track' || (!cargoStep(step) && !trainPullOut))
+    return { ...own, step };
   const { edgeId, distance } = pick;
   const drive: ShuntStep = { kind: 'drive', edgeId, distance, label: '' };
   return { ...own, step: drive };

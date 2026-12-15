@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { quarryGameSetup } from '../../src/review/quarry-game-setup';
 import { createWorld } from '../../src/simulation/world';
 import { routeAction, routeCommands } from '../../src/ui/shunting/route-pick';
 import { pickAction } from '../../src/ui/shunting/pick-action';
@@ -72,6 +73,30 @@ describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
         ?.kind,
     ).toBe('drive');
   });
+
+  it.each(['mine', 'mineSiding', 'saw'])(
+    'keeps a direct target on %s a drive with coupled wagons',
+    (edgeId) => {
+      const s = quarryGameSetup();
+      const c = s.consists[0];
+      if (edgeId === 'saw') {
+        const group = s.consists.find((g) =>
+          g.vehicleIds.includes('wagen-04'),
+        )!;
+        c.vehicleIds.push(...group.vehicleIds);
+        s.consists = s.consists.filter((g) => g !== group);
+      }
+      const pick = { kind: 'track' as const, edgeId, distance: 60 };
+      if (edgeId !== 'mineSiding')
+        expect(pickAction(s, 'lok-01', [], pick)?.kind).toBe(
+          edgeId === 'mine' ? 'load' : 'unload',
+        );
+      expect(routeAction(s, c.id, pick)?.kind).toBe('drive');
+      expect(routeCommands(s, c.id, pick)).toEqual([
+        { type: 'driveTo', consistId: c.id, edgeId, distance: 60 },
+      ]);
+    },
+  );
 
   it('explains on a loading track why nothing would be loaded', () => {
     const s = createWorld(),

@@ -4,6 +4,32 @@ import { loadingWorld } from '../../src/test-levels/loading-world';
 import { storeState } from '../../src/simulation/economy-state';
 import { pickStep } from '../../src/ui/shunting/shunting-options';
 
+it('keeps wagons coupled at an intermediate stop outside the sawmill zone', () => {
+  const s = loadingWorld();
+  const c = s.consists.find((g) => g.vehicleIds.includes('wagen-04'))!;
+  s.consists = s.consists.filter((g) => !g.vehicleIds.includes('lok-01'));
+  c.vehicleIds.push('lok-01');
+  const step = pickStep(s, 'lok-01', [], {
+    kind: 'track',
+    edgeId: 'saw',
+    distance: 60,
+  })!;
+  expect(step.kind).toBe('unload');
+  applyCommand(s, {
+    type: 'planShunting',
+    locomotiveId: 'lok-01',
+    steps: [step],
+  });
+  applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+  s.shunting[0].started = true;
+  const ids = [...c.vehicleIds];
+  s.paused = false;
+  tick(s);
+  expect(s.shunting[0].reason).toContain('Ladezone');
+  expect(c.vehicleIds).toEqual(ids);
+  expect(c.uncoupling).toBeUndefined();
+});
+
 it('couples the wagons, parks them in the sawmill zone and lets them unload on their own', () => {
   const s = loadingWorld();
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });

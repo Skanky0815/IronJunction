@@ -25,7 +25,7 @@ export function SelectSection({ state }: { state: GameState }) {
         <li>
           Unter „Fahrauftrag“ die Betriebsart wählen, dann „Fahrziel setzen“ und
           das Ziel anklicken; der Hinweis am Zeiger nennt die Aktion: fahren,
-          ankuppeln, laden, ausziehen, versorgen, entschlacken oder reparieren.
+          ankuppeln, ausziehen, versorgen, entschlacken oder reparieren.
         </li>
         <li>
           Die Lok sichert den Fahrweg, beschleunigt und bremst selbst. Vor Halt

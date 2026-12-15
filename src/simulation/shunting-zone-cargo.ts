@@ -44,7 +44,7 @@ export function zoneGoal(s: GameState, c: Consist, site: LoadingSite) {
 export function zoneOrdersPlaced(s: GameState, c: Consist, step: CargoStep) {
   const orders = stationOrders(s, step);
   stationConsist(s, c, orders);
-  return orders.every((o) => o.phase !== 'pending' || inZone(s, o));
+  return orders.every((o) => inZone(s, o));
 }
 
 export function zoneWagons(s: GameState, c: Consist, step: CargoStep) {
@@ -53,28 +53,26 @@ export function zoneWagons(s: GameState, c: Consist, step: CargoStep) {
     .filter((id) => c.vehicleIds.includes(id));
 }
 
-function parkedCheck(
-  s: GameState,
-  c: Consist,
-  step: CargoStep,
-  park: () => string | null,
-): Check {
-  if (!zoneWagons(s, c, step).length) return 'done';
-  return { wait: park() ?? 'Wagen werden abgestellt' };
-}
-
 export function checkZoneCargo(
   s: GameState,
   c: Consist,
   step: CargoStep,
   start: () => string | null,
 ): Check {
-  if (c.journey || c.target !== null || c.speed > 0) return { wait: c.status };
+  if (
+    c.journey ||
+    c.reverseGoal ||
+    c.pullOut ||
+    c.target !== null ||
+    c.speed > 0
+  )
+    return { wait: c.status };
   if (c.stopReason === 'manual') return 'interrupted';
   try {
     if (!zoneWagons(s, c, step).length) return 'done';
-    stationConsist(s, c, stationOrders(s, step));
-    return parkedCheck(s, c, step, start);
+    if (!zoneOrdersPlaced(s, c, step))
+      return { wait: 'Wagen stehen noch nicht vollständig in der Ladezone.' };
+    return { wait: start() ?? 'Wagen werden abgestellt' };
   } catch (error) {
     return {
       wait: error instanceof Error ? error.message : 'Ladeschritt offen.',

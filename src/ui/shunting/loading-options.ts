@@ -12,6 +12,22 @@ function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
   }
   return ids;
 }
+
+export function cargoStepOn(
+  state: GameState,
+  loco: string,
+  draft: ShuntStep[],
+  edgeId: string,
+) {
+  for (const kind of ['unload', 'load'] as const) {
+    const option = loadingOptions(state, loco, draft, kind).find(
+      (o) => o.id === edgeId,
+    );
+    if (option) return option.step;
+  }
+  return null;
+}
+
 export function cargoHint(
   state: GameState,
   loco: string,
@@ -20,6 +36,8 @@ export function cargoHint(
 ) {
   const site = INDUSTRIES.find((i) => i.siding === edgeId);
   if (!site) return null;
+  if (cargoStepOn(state, loco, draft, edgeId))
+    return `${site.name}: Be- oder Entladen im Rangierauftrag wählen`;
   const wagons = [...plannedWagons(state, loco, draft)].filter(
     (id) => state.vehicles[id]?.kind !== 'locomotive',
   );

@@ -3,7 +3,7 @@ import type { MapPick } from '../../rendering/world-view-types';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
 import type { GameState, ShuntStep } from '../../shared/types';
 import { automaticConsist } from '../../simulation/freight';
-import { loadingOptions } from './loading-options';
+import { cargoStepOn } from './loading-options';
 import { serviceStepFor } from './service-options';
 import { pullOutZoneAt } from '../../simulation/pull-out-zones';
 import { inWorkshopSpan } from '../../simulation/workshop-goal';
@@ -87,21 +87,6 @@ export function stepTitle(step: ShuntStep) {
   if (step.kind === 'pullOut') return `Ausziehen ${step.label}`;
   if (step.kind === 'couple') return `Ankuppeln ${step.label}`;
   return `Abstellen ${step.label}`;
-}
-
-function cargoStepOn(
-  state: GameState,
-  loco: string,
-  draft: ShuntStep[],
-  edgeId: string,
-) {
-  for (const kind of ['unload', 'load'] as const) {
-    const option = loadingOptions(state, loco, draft, kind).find(
-      (o) => o.id === edgeId,
-    );
-    if (option) return option.step;
-  }
-  return null;
 }
 
 function trackStep(

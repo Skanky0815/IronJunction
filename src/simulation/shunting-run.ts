@@ -174,6 +174,17 @@ function arrived(c: Consist): Check {
   return c.stopReason === 'manual' ? 'interrupted' : 'done';
 }
 
+function atDriveGoal(
+  s: GameState,
+  c: Consist,
+  step: Extract<ShuntStep, { kind: 'drive' }>,
+) {
+  const tip = locate(s.network, c.path, c.head);
+  return (
+    tip.edgeId === step.edgeId && Math.abs(tip.distance - step.distance) < 0.05
+  );
+}
+
 function detached(c: Consist, wagonIds: string[]): Check {
   if (c.uncoupling) return { wait: c.status };
   return wagonIds.some((id) => c.vehicleIds.includes(id))
@@ -186,6 +197,8 @@ function check(s: GameState, c: Consist, step: ShuntStep): Check {
   if (cargoStep(step) && zoneCargoSite(step.site))
     return checkZoneCargo(s, c, step, () => parkZoneWagons(s, c, step));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
+  if (step.kind === 'drive' && !moving(c) && !atDriveGoal(s, c, step))
+    return 'interrupted';
   if (step.kind === 'drive' || step.kind === 'pullOut') return arrived(c);
   if (step.kind === 'detach') return detached(c, step.wagonIds);
   if (c.uncoupling) return { wait: c.status };
@@ -264,12 +277,7 @@ function retryDispatch(
     )
       return false;
   } else if (step.kind === 'drive') {
-    const tip = locate(s.network, c.path, c.head);
-    if (
-      tip.edgeId === step.edgeId &&
-      Math.abs(tip.distance - step.distance) < 0.05
-    )
-      return false;
+    if (atDriveGoal(s, c, step)) return false;
   } else return false;
   o.started = false;
   o.reason = 'Fahrweg oder Wagengruppe geändert. Plane neu.';

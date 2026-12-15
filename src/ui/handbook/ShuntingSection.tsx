@@ -50,8 +50,9 @@ export function ShuntingSection() {
         belegter Weg lassen die Kette warten. Schritte lassen sich sortieren und
         entfernen. Anhalten bremst regulär, Fortsetzen beginnt den Schritt neu.
         Ob die Lok schiebt oder zieht, bestimmst du über die Reihenfolge;
-        umgesetzt wird nicht automatisch. „Fahrziel setzen“ führt dieselben
-        Aktionen sofort aus.
+        umgesetzt wird nicht automatisch. Mit „Fahrziel setzen“ fährt der ganze
+        Verband zum angeklickten Punkt auf dem Ladegleis. Zum Be- oder Entladen
+        wählst du das Gleis im Rangierauftrag.
       </p>
       <ShuntingIconLegend />
     </Section>

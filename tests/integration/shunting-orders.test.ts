@@ -8,7 +8,7 @@ import { occupancy } from '../../src/simulation/track';
 
 const WAGONS = ['wagen-01', 'wagen-02', 'wagen-03'];
 
-function chain(s: GameState): ShuntStep[] {
+function chain(s: GameState, clearance = 380): ShuntStep[] {
   const mine = s.network.edges.mine.geometry.length;
   return [
     { kind: 'couple', wagonIds: WAGONS, label: 'Om-Gruppe auf Gleis 3' },
@@ -19,7 +19,7 @@ function chain(s: GameState): ShuntStep[] {
       label: 'Schotterwerk',
     },
     { kind: 'detach', wagonIds: WAGONS, label: 'Om-Gruppe abstellen' },
-    { kind: 'drive', edgeId: 'g3', distance: 200, label: 'Gleis 4' },
+    { kind: 'drive', edgeId: 'g3', distance: clearance, label: 'Gleis 4' },
   ];
 }
 
@@ -44,13 +44,13 @@ function order(s: GameState) {
   return s.shunting.find((o) => o.locomotiveId === 'lok-01')!;
 }
 
-function planned(mode: 'automatic' | 'manual' = 'automatic') {
+function planned(mode: 'automatic' | 'manual' = 'automatic', clearance = 380) {
   const s = createWorld();
   applyCommand(s, { type: 'interlockingMode', mode });
   applyCommand(s, {
     type: 'planShunting',
     locomotiveId: 'lok-01',
-    steps: chain(s),
+    steps: chain(s, clearance),
   });
   return s;
 }
@@ -90,6 +90,17 @@ describe('Rangieraufträge als Kette', () => {
     }
     expect(Object.keys(s.vehicles).sort()).toEqual(fleet);
     expect(validateSave(s)).toEqual(s);
+  });
+
+  it('pauses the return step when parked wagons block the target on track 4', () => {
+    const s = planned('automatic', 200);
+    applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
+    run(s, (s) => order(s).status !== 'running');
+    expect(order(s)).toMatchObject({ status: 'paused', current: 3 });
+    expect(
+      s.consists.find((c) => c.vehicleIds.includes('lok-01'))?.stopReason,
+    ).toBe('occupied');
+    noOverlap(s);
   });
 
   it('keeps the step while a signal shows stop and drives on after clearance', () => {
