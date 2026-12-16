@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { mountedShunter } from '../../src/rendering/personnel-mounts';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
+import { finishedLocomotive } from '../../src/simulation/finished-vehicles';
+import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import {
@@ -171,7 +173,12 @@ describe('Rangierer-Slot der Loks (#251)', () => {
       await import('../../src/shared/shunter-platforms');
     const { locoShuntingSteps } =
       await import('../../src/rendering/loco-shunting-steps');
-    expect(Object.keys(SHUNTER_LOCO_SLOTS)).toHaveLength(7);
+    const finishedModels = locomotiveClasses
+      .filter(finishedLocomotive)
+      .map((spec) => spec.model);
+    expect(Object.keys(SHUNTER_LOCO_SLOTS).sort()).toEqual(
+      finishedModels.sort(),
+    );
     for (const [model, slots] of Object.entries(SHUNTER_LOCO_SLOTS)) {
       const parts = locoShuntingSteps(model, 'lok', false);
       if (model.startsWith('Preußische T ')) {
