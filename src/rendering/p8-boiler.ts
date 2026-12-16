@@ -4,9 +4,10 @@ import { box, tube } from './platform-primitives';
 import { P8, p8Part } from './p8-spec';
 
 const CAB_DEPTH = 0.55;
-export function p8Boiler() {
+export function p8Boiler(cabFront = P8.cabFront, saddle = p8SmokeboxSaddle()) {
   return [
-    ...p8BoilerSection0(),
+    ...p8BoilerSection0(cabFront, saddle),
+    p8Part('smokebox-door', door()),
     ...p8BoilerSection1(),
     ...p8BoilerSection2(),
     p8Part('firebox', firebox()),
@@ -35,18 +36,21 @@ function firebox() {
     ),
   ];
 }
-function p8BoilerSection0() {
+function p8BoilerSection0(
+  cabFront: number,
+  saddle: ReturnType<typeof p8SmokeboxSaddle>,
+) {
   return [
     p8Part('boiler', [
       tube(
-        point(P8.cabFront, 0, P8.boilerZ),
+        point(cabFront, 0, P8.boilerZ),
         point(P8.smokeboxRear, 0, P8.boilerZ),
         P8.boilerRadius,
         P8.green,
       ),
       tube(
-        point(P8.cabFront - CAB_DEPTH, 0, P8.boilerZ),
-        point(P8.cabFront, 0, P8.boilerZ),
+        point(cabFront - CAB_DEPTH, 0, P8.boilerZ),
+        point(cabFront, 0, P8.boilerZ),
         P8.boilerRadius,
         P8.black,
       ),
@@ -58,9 +62,8 @@ function p8BoilerSection0() {
         P8.boilerRadius,
         P8.black,
       ),
-      ...p8SmokeboxSaddle(),
+      ...saddle,
     ]),
-    p8Part('smokebox-door', door()),
   ];
 }
 function p8BoilerSection1() {

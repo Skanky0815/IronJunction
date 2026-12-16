@@ -15,6 +15,7 @@ import { p8Catalogue } from './asset-lab-p8';
 import { s9Catalogue } from './asset-lab-s9';
 import { t161Catalogue } from './asset-lab-t161';
 import { g3Catalogue } from './asset-lab-g3';
+import { g10lCatalogue } from './asset-lab-g10l';
 import { workerHouseCatalogue } from './asset-lab-worker-houses';
 import { expressCatalogue } from './asset-lab-express';
 import { pwPostCatalogue } from './asset-lab-pwpost';
@@ -72,6 +73,7 @@ export type Definition = {
       | 's9'
       | 't161'
       | 'g3'
+      | 'g10l'
       | 'g81'
       | 't11'
       | 't3'
@@ -124,6 +126,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...s9Catalogue(),
   ...t161Catalogue(),
   ...g3Catalogue(),
+  ...g10lCatalogue(),
   ...t11Catalogue(),
   ...t3Catalogue(),
   ...pw3Catalogue(),

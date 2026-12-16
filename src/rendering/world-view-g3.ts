@@ -1,3 +1,5 @@
+import { createG10l } from './g10l-drawing';
+import { G10L } from '../shared/g10l-geometry';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -60,21 +62,23 @@ function placePart(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
+  const g10l = v.model === 'Preußische G 10',
+    key = g10l ? 'g10l' : 'g3';
   const gpu = gpuActive(),
     angle = gpu ? 0 : g10Direction(pose.angle),
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `g3:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `${key}:${pose.partId}:${angle}:${plateKey(v.number)}`,
     () => build(v, pose.partId, angle, materials, entries),
   );
   seatLoco(object, pose, v.number);
   if (gpu)
     turnObject(object, pose.angle, {
-      label: 'g3-selection',
-      draw: (a) => g3Selection(a, pose.partId),
+      label: key + '-selection',
+      draw: (a) => g3Selection(a, pose.partId, g10l),
     });
-  object.getChildByLabel('g3-selection')!.visible = selected;
+  object.getChildByLabel(key + '-selection')!.visible = selected;
 }
 
 function build(
@@ -85,8 +89,15 @@ function build(
   entries: Map<string, Entry>,
 ) {
   const id = `${v.id}/${partId}`,
-    object = createG3(materials, angle, false, partId, v.number);
-  object.addChild(g3Selection(angle, partId));
+    g10l = v.model === 'Preußische G 10',
+    object = (g10l ? createG10l : createG3)(
+      materials,
+      angle,
+      false,
+      partId,
+      v.number,
+    );
+  object.addChild(g3Selection(angle, partId, g10l));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);
   entries.set(id, { object, motion, key: '', vehicleId: v.id, partId });
   return object;
@@ -101,7 +112,12 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       continue;
     }
     if (updateWorkshop(e.object, s, v.id)) changed = true;
-    const m = p8GameMotion(e.motion, v, s, G3.radius);
+    const m = p8GameMotion(
+      e.motion,
+      v,
+      s,
+      v.model === 'Preußische G 10' ? G10L.radius : G3.radius,
+    );
     const pose = { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);
     changed ||= key !== e.key;

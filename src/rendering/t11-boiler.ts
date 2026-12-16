@@ -1,3 +1,4 @@
+import { boilerRing } from './boiler-ring';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
@@ -59,14 +60,7 @@ function dome() {
 function boilerBody() {
   return t11Part('boiler', [
     ...boilerShell(),
-    ...[-0.43, 1.1, 2.99].map((x) =>
-      tube(
-        point(x, 0, T11.boilerZ),
-        point(x + 0.035, 0, T11.boilerZ),
-        T11.boilerRadius + 0.019,
-        T11.greenLight,
-      ),
-    ),
+    ...[-0.43, 1.1, 2.99].map((x) => boilerRing(x, T11)),
     ...[-1, 1].map((s) =>
       tube(
         point(T11.cabFront + 0.07, s * 0.61, 2.93),

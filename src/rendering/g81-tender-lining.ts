@@ -13,12 +13,22 @@ export const G81_TENDER_PANEL_CENTER = {
   x: (G81_TENDER_PANEL.from + G81_TENDER_PANEL.to) / 2,
   z: (LOW + HIGH) / 2,
 };
-export function g81TenderLining() {
+export const fullTenderPanel = {
+  from: G81.tenderTankRear + 0.11,
+  to: -3.28,
+  low: LOW,
+  high: HIGH,
+};
+export function g81TenderLining(layout: 'single' | 'triple' = 'triple') {
+  if (layout === 'single')
+    return [-1, 1].flatMap((side) =>
+      panel(fullTenderPanel.from, fullTenderPanel.to, side * 1.319, LOW, HIGH),
+    );
   return [-1, 1].flatMap((side) => [
     ...[
-      [G81.tenderTankRear + 0.11, -6.41],
+      [fullTenderPanel.from, -6.41],
       [G81_TENDER_PANEL.from, G81_TENDER_PANEL.to],
-      [-4.77, -3.28],
+      [-4.77, fullTenderPanel.to],
     ].flatMap(([a, b]) => panel(a, b, side * 1.319, LOW, HIGH)),
   ]);
 }

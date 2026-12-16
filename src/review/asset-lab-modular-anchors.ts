@@ -13,6 +13,7 @@ import { drawHrmzAnchors } from './asset-lab-hrmz-anchors';
 import { drawBrakeCabAnchors } from './asset-lab-brake-cab-anchors';
 import { drawPw4Anchors } from './asset-lab-pw4-anchors';
 import { drawOmmkAnchors } from './asset-lab-ommk-anchors';
+import { drawG10lAnchors } from './asset-lab-g10l-anchors';
 import { drawP8Anchors } from './asset-lab-p8-anchors';
 import { drawWorkerHouseAnchors } from './asset-lab-worker-houses';
 import { drawCcAnchors } from './asset-lab-cc-anchors';
@@ -74,6 +75,10 @@ export function drawModularAnchors(
   }
   if (type === 'cc') {
     drawCcAnchors(view, asset, state);
+    return;
+  }
+  if (type === 'g10l') {
+    if (asset.id === state.selected) drawG10lAnchors(view, asset, state);
     return;
   }
   if (type === 'p8') {

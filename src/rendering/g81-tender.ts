@@ -6,15 +6,21 @@ import { g81CoalHeap } from './g81-tender-coal';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
-export function g81Tender() {
+export function g81Tender(
+  platform = 1.29,
+  lining: 'single' | 'triple' = 'triple',
+) {
   return [
     g81Part('tender-tank', tank(), 'tender'),
     g81Part('coal-bunker', bunker(), 'tender'),
     ...g81WaterHatch(),
-    ...g81TenderDoors(),
-    g81Part('tender-lining', g81TenderLining(), 'tender'),
+    ...g81TenderDoors().map((door) => ({
+      ...door,
+      origin: point(0, 0, platform - 1.29),
+    })),
+    g81Part('tender-lining', g81TenderLining(lining), 'tender'),
     g81Part('tender-rear-equipment', g81TenderRear(), 'tender'),
-    g81Part('tender-details', details(), 'tender'),
+    g81Part('tender-details', details(platform), 'tender'),
     g81Part('tender-seams', seams(), 'tender'),
   ];
 }
@@ -59,7 +65,7 @@ function bunker() {
     ),
   ];
 }
-function details() {
+function details(platform: number) {
   return [
     ...[-1, 1].flatMap((s) => [
       tube(
@@ -69,7 +75,7 @@ function details() {
         G81.green,
       ),
       ...rearSteps(s),
-      ...entrySteps(s),
+      ...entrySteps(s, platform),
       tube(
         point(-3.14, s * 1.28, 1.26),
         point(-3.14, s * 1.28, 2.85),
@@ -77,7 +83,12 @@ function details() {
         G81.green,
       ),
     ]),
-    box(-3.17, -0.54, 1.23, 0.55, 1.08, 0.04, G81.black),
+    ...(platform > 1.29
+      ? [
+          box(-3.15, -1.29, 1.23, 0.52, 2.58, platform - 1.27, G81.red),
+          box(-3.15, -1.37, platform - 0.04, 0.52, 2.74, 0.04, G81.black),
+        ]
+      : [box(-3.17, -0.54, 1.23, 0.55, 1.08, 0.04, G81.black)]),
   ];
 }
 
@@ -140,14 +151,21 @@ function bunkerSides(profile: number[][]) {
   });
 }
 
-function entrySteps(s: number) {
+function entrySteps(s: number, platform: number) {
   return [
-    box(-3.14, s * 1.18 - 0.12, 1.23, 0.51, 0.24, 0.06, G81.red),
-    ...[0.52, 0.86].map((z) =>
+    ...(platform > 1.29
+      ? []
+      : [box(-3.14, s * 1.18 - 0.12, 1.23, 0.51, 0.24, 0.06, G81.red)]),
+    ...(platform > 1.29 ? [0.52, 0.86, 1.19] : [0.52, 0.86]).map((z) =>
       box(-3.14, s * 1.35 - 0.16, z, 0.48, 0.32, 0.045, G81.red),
     ),
     ...[-3.1, -2.72].map((x) =>
-      tube(point(x, s * 1.35, 0.48), point(x, s * 1.35, 1.26), 0.022, G81.red),
+      tube(
+        point(x, s * 1.35, 0.48),
+        point(x, s * 1.35, platform - 0.03),
+        0.022,
+        G81.red,
+      ),
     ),
   ];
 }

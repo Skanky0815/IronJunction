@@ -11,6 +11,7 @@ import {
   t161Setup,
 } from './asset-lab-t161';
 import { g3Setup, g3Zoom } from './asset-lab-g3';
+import { g10lSetup, g10lZoom } from './asset-lab-g10l';
 import { t11Setup, t11Zoom } from './asset-lab-t11';
 import { t3Setup, t3Zoom } from './asset-lab-t3';
 
@@ -22,6 +23,7 @@ const LOCOMOTIVES: [() => boolean, () => number][] = [
   [t161RearSetup, rearZoom],
   [t161Setup, t11Zoom],
   [g3Setup, g3Zoom],
+  [g10lSetup, g10lZoom],
   [g81Setup, g81Zoom],
   [t11Setup, t11Zoom],
   [t3Setup, t3Zoom],

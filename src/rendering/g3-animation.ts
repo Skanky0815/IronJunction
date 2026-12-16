@@ -48,6 +48,7 @@ const lids = () =>
   ));
 
 type Drawing = {
+  movingParts: typeof placedG3MovingParts;
   gpu: boolean;
   angle: number;
   side: boolean;
@@ -67,14 +68,17 @@ export function attachG3Animation(
   parts: PlacedPart[],
   materials: MaterialPalette,
   view: { angle: number; side: boolean; variant: G3Variant },
+  movingParts = placedG3MovingParts,
+  isMoving = isG3MovingPart,
 ) {
   const moving = new ModelLayer(),
     gpu = gpuActive() && !view.side,
-    fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isG3MovingPart(p)));
+    fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isMoving(p)));
   object.addChild(moving);
   moving.visible = false;
   const d: Drawing = {
     ...view,
+    movingParts,
     gpu,
     materials: { ...materials, locomotivePaint: materials.iron },
     fixed: view.side ? g10SideFaces(fixed) : fixed,
@@ -108,7 +112,7 @@ export function updateG3Animation(object: Container, motion: G3Motion) {
 
 function paintPose(d: Drawing, m: G3Motion) {
   d.moving.visible = true;
-  const parts = placedG3MovingParts(d.angle, m, d.variant);
+  const parts = d.movingParts(d.angle, m, d.variant);
   if (d.gpu) {
     if (!poseAssembly(d.moving, parts, d.materials))
       paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);

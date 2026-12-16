@@ -33,7 +33,8 @@ function modularLamps(
   if (isS9Vehicle(v)) s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v)) g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
-  else if (isG81Vehicle(v)) g81Lamps(sink, v, mode, s, tail);
+  else if (isG81Vehicle(v) || v.model === 'Preußische G 10')
+    g81Lamps(sink, v, mode, s, tail);
   else if (v.model === 'Preußische T 16.1') {
     for (const spot of locoLampSpots(v.facing, mode, tail))
       lampLight(sink, pose, t161Light(spot.end, spot.side), spot);

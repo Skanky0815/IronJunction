@@ -1,6 +1,9 @@
 import { createWorld } from '../simulation/world';
 import { configureThrough } from '../simulation/through';
-import { formThroughTrain } from '../simulation/through-formation';
+import {
+  formThroughTrain,
+  goodsAlternative,
+} from '../simulation/through-formation';
 import { parkShunterInShed } from '../simulation/fixed-timetable';
 import { announceTrain } from '../simulation/timetable';
 import { validateSave } from '../persistence/save';
@@ -8,7 +11,13 @@ import { validateSave } from '../persistence/save';
 export function dgGameSetup(eastbound = false) {
   const s = createWorld();
   parkShunterInShed(s);
-  configureThrough(s, 'goods', true, 7200);
+  configureThrough(
+    s,
+    'goods',
+    true,
+    7200,
+    eastbound ? goodsAlternative : undefined,
+  );
   const t = s.goods!;
   const c = s.consists.find((c) => c.id === t.consistId)!;
   const formation = formThroughTrain(s, 'goods', t);

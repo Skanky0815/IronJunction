@@ -18,6 +18,7 @@ const faces: Record<string, Vec3> = {
   g81: point(7.98, 0.74, G81.boilerZ),
   g3: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   s9: point(S9.smokeboxFront, 0.77, S9.boilerZ),
+  g10l: point(8.02, 0.73, P8.boilerZ),
   p8: point(8.02, 0.73, P8.boilerZ),
 };
 const steel = 0x565652,

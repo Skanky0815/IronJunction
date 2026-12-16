@@ -37,7 +37,7 @@ const prussianServices: Record<string, ServiceClass> = {
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
   },
   'G 10': {
-    categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
+    categories: ['Msdz', 'Dg'],
     info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
   },
   'P 8': {

@@ -21,7 +21,7 @@ export function g81Details() {
     ),
   ];
 }
-function lamp(end: number, s: number) {
+export function lamp(end: number, s: number) {
   const { x, y, z } = g81LampPosition(end, s);
   return g81Part(
     `lamp:${end}:${s}`,

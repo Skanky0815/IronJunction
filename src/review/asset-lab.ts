@@ -13,6 +13,7 @@ import { describeP8 } from './asset-lab-p8';
 import { describeS9 } from './asset-lab-s9';
 import { describeT161 } from './asset-lab-t161';
 import { describeG3 } from './asset-lab-g3';
+import { describeG10l } from './asset-lab-g10l';
 import { locomotiveSetup, locomotiveZoom } from './asset-lab-loco-zoom';
 import {
   workerHouseSetup,
@@ -389,6 +390,7 @@ function describeStudies() {
   describeS9();
   describeT161();
   describeG3();
+  describeG10l();
   describeG81();
   describePersonnel();
 }

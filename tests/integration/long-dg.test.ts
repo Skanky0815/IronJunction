@@ -57,6 +57,10 @@ describe('langer planmäßiger Durchgangsgüterzug', () => {
     (eastbound) => {
       const s = dgGameSetup(eastbound);
       const c = s.consists.find((c) => c.id === s.goods!.consistId)!;
+      expect(s.vehicles[c.vehicleIds[0]].model).toBe(
+        eastbound ? 'Preußische G 10' : 'Preußische G 8.1',
+      );
+      expect(consistLength(s, c)).toBeLessThanOrEqual(210);
       const ids = [...c.vehicleIds];
       expect(
         trainTailPlacements(s).find((t) => t.consistId === c.id)?.vehicleId,

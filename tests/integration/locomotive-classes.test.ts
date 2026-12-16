@@ -86,7 +86,7 @@ describe('Lokbauarten', () => {
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
-  it('weist die unfertige Lok G 10 für Übergaben ab', () => {
+  it('hält die G 10 den Durchgangs- und Militärsonderzügen vor', () => {
     const s = clearWest();
     applyCommand(s, {
       type: 'requestFreight',

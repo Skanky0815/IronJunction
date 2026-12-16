@@ -64,7 +64,7 @@ function build() {
       vehicles.map((v) => v.id),
       'bogen',
       Math.round(length + 140),
-      'Militärsonderzug · G 8.1, Pw3, C3, C3, ABC4, 2 Gnfwl, G, 5 Sml',
+      'Militärsonderzug · G 10, Pw3, C3, C3, ABC4, 2 Gnfwl, G, 5 Sml',
     ),
   ]);
 }

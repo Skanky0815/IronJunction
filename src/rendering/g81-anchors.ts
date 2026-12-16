@@ -62,7 +62,7 @@ function tenderAnchors() {
     ),
   };
 }
-function endAnchors(end: number) {
+export function endAnchors(end: number) {
   const name = end > 0 ? 'front' : 'rear';
   return {
     [`coupling:${name}`]: g81CouplingAnchor(end),
@@ -87,7 +87,7 @@ function endAnchors(end: number) {
     ),
   };
 }
-function wheelAnchors(part: string, axles: number[]) {
+export function wheelAnchors(part: string, axles: number[]) {
   return Object.fromEntries(
     axles.flatMap((x, i) =>
       [-1, 1].map((s) => [`wheel:${part}:${i}:${s}`, point(x, s * 0.7175, 0)]),

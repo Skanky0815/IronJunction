@@ -29,7 +29,7 @@ export function drawP8Anchors(view: LabView, asset: LabAsset, state: LabState) {
   view.marks.addChild(layer);
 }
 
-function anchorMarker(id: string, q: { x: number; y: number }) {
+export function anchorMarker(id: string, q: { x: number; y: number }) {
   const marker = new Container();
   marker.position.set(q.x, q.y);
   marker.addChild(

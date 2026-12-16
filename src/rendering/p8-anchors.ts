@@ -53,7 +53,7 @@ function engineAnchors(leadingYaw: number) {
     'fitting:second': point(0.14, 0.14, 4),
   };
 }
-function cabAnchors() {
+export function cabAnchors() {
   return {
     'crew:left': point(-1.7, -0.93, P8.cabFloorZ - 0.12),
     'crew:right': point(-1.7, 0.93, P8.cabFloorZ - 0.12),

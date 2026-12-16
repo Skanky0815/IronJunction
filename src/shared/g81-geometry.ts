@@ -1,5 +1,5 @@
-import { vehicleParts } from './vehicle-parts';
-export const G81_LENGTH = 18.29;
+import { vehicleParts, G81_LENGTH } from './vehicle-parts';
+export { G81_LENGTH };
 const parts = vehicleParts('Preußische G 8.1', G81_LENGTH);
 export const G81_ENGINE_CENTER = parts.find((p) => p.id === 'engine')!.center;
 export const G81_TENDER_CENTER = parts.find((p) => p.id === 'tender')!.center;

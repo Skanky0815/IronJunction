@@ -33,6 +33,17 @@ function dueTimes(seed: number) {
 }
 
 describe('Sonderzüge', () => {
+  it('lässt beim Militärsonderzug keinen Wechsel zur G 8.1 zu', () => {
+    const s = clearWest();
+    configureThrough(s, 'special', true, 3600);
+    applyCommand(s, {
+      type: 'assignLocomotive',
+      service: 'special',
+      model: 'Preußische G 8.1',
+    });
+    expect(s.vehicles[special(s).vehicleIds[0]].model).toBe('Preußische G 10');
+    expect(s.events.at(-1)?.message).toContain('nur mit G 10');
+  });
   it('kündigt den Militärsonderzug mit Vorlauf an und fährt ihn ohne Halt durch', () => {
     const s = clearWest();
     configureThrough(s, 'special', true, 3600);

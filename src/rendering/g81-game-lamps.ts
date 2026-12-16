@@ -1,3 +1,4 @@
+import { G10L } from '../shared/g10l-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { g81LampPosition } from './g81-details';
@@ -12,12 +13,19 @@ export function g81Lamps(
   tail = false,
 ) {
   const poses = vehiclePartPoses(s, v.id);
+  const extension = v.model === 'Preußische G 10' ? G10L.extension : 0;
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const { end, side } = spot;
     const pose = poses.find(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
-    if (pose) lampLight(sink, pose, lampPoint(end, side, pose.center), spot);
+    if (pose)
+      lampLight(
+        sink,
+        pose,
+        lampPoint(end, side, pose.center - end * extension),
+        spot,
+      );
   }
 }
 

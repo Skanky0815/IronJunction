@@ -54,6 +54,10 @@ import { placedStationPerson } from '../../src/rendering/station-people-model';
 import { placedSeatedPerson } from '../../src/rendering/station-seated-model';
 import { placedT3MovingParts } from '../../src/rendering/t3-moving-parts';
 import { placedT11MovingParts } from '../../src/rendering/t11-moving-parts';
+import {
+  placedG10lParts,
+  placedG10lMovingParts,
+} from '../../src/rendering/g10l-model';
 import { placedG81MovingParts } from '../../src/rendering/g81-moving-parts';
 import { placedP8MovingParts } from '../../src/rendering/p8-moving-parts';
 import { T11_REST } from '../../src/rendering/t11-motion';
@@ -172,6 +176,10 @@ const VEHICLE_BUDGET: Record<string, number> = {
 };
 
 describe('Geometriebudget der Falkenried-Karte', () => {
+  it('hält die G 10 einschließlich Tender im Geometriebudget', () => {
+    expect(vertices(placedG10lParts())).toBeLessThanOrEqual(62000);
+  });
+
   it('hält Ort, Drahtzüge, Schienen und Bahnsteigfiguren im Budget', () => {
     const used = {
       settlement: settlement(),
@@ -203,6 +211,16 @@ describe('Geometriebudget der Falkenried-Karte', () => {
 });
 
 const GEARS: Record<string, (rotation: number) => PlacedPart[]> = {
+  g10l: (rotation) =>
+    placedG10lMovingParts(
+      0,
+      {
+        rotation,
+        sand: Math.sin(rotation) ** 2,
+        water: Math.sin(rotation) ** 2,
+      },
+      'model',
+    ),
   t3: (rotation) => placedT3MovingParts(0, rotation),
   t11: (rotation) => placedT11MovingParts(0, { ...T11_REST, rotation }, false),
   g81: (rotation) =>
@@ -210,6 +228,7 @@ const GEARS: Record<string, (rotation: number) => PlacedPart[]> = {
   p8: (rotation) => placedP8MovingParts(0, { ...P8_REST, rotation }, 'model'),
 };
 const BONE_BUDGET: Record<string, number> = {
+  g10l: 100,
   t3: 60,
   t11: 160,
   g81: 480,

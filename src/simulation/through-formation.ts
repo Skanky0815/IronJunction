@@ -11,6 +11,9 @@ import {
 import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
 import { serviceEntry } from './service-portals';
 import { throughDrafts, throughFleet, throughWagonIds } from './through-fleet';
+import { serviceLines, serviceLocomotive } from './train-services';
+import { classAssignment } from './locomotive-assignment';
+import type { Run } from './through-run';
 import { goodsCars } from './through-pool';
 
 export { manBrakes };
@@ -46,6 +49,33 @@ export function chooseFormation(
     if (brakemen) return { order, brakemen };
   }
   return null;
+}
+
+export const goodsAlternative = {
+  id: 'g10-02',
+  model: 'Preußische G 10',
+  number: 'G 10 · 5402',
+};
+
+export function arrivingFormation({ s, service, t }: Run) {
+  const current = s.vehicles[t.locomotiveId];
+  const line = serviceLines[service];
+  if (service === 'special' || (service === 'goods' && t.visit > 0)) {
+    const next =
+      service === 'goods' && current.model === line.locomotive.model
+        ? goodsAlternative
+        : line.locomotive;
+    if (current.model !== next.model) {
+      const assignment = s.vehicles[next.id]
+        ? classAssignment(s, next.model)
+        : next;
+      const loco = serviceLocomotive(s.vehicles, line, assignment);
+      delete s.vehicles[current.id];
+      s.vehicles[loco.id] = loco;
+      t.locomotiveId = loco.id;
+    }
+  }
+  return formThroughTrain(s, service, t);
 }
 
 export function formThroughTrain(

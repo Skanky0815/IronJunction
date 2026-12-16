@@ -272,8 +272,9 @@ export function PassengerSection() {
           Gepäck-/Postwagen. Er hält drei Minuten am Bahnsteig, bevorzugt auf
           Gleis 2. Der S fährt mit S 9, Pw4ü und fünf Durchgangswagen ohne
           planmäßigen Halt durch, beachtet aber Halt zeigende Signale. Der
-          Durchgangsgüterzug fährt mit einer G 8.1 und 20 Wagen. Direkt hinter
-          dem Tender steht der Pwg mit dem Dienstabteil zur Lok. Kesselwagen mit
+          Durchgangsgüterzug fährt mit 20 Wagen, abwechselnd mit G 8.1 und G 10.
+          Der Militärsonderzug fährt immer mit G 10. Beim Dg steht direkt hinter
+          dem Tender der Pwg mit dem Dienstabteil zur Lok. Kesselwagen mit
           Petroleum oder Spiritus fahren ohne Ladearbeit durch. Für Überholungen
           und Ausweichhalte nutzt die Automatik Gleis 3–5. Ist die Übergabe
           schon unterwegs, bleibt ihr letztes geeignetes Gleis für die Einfahrt

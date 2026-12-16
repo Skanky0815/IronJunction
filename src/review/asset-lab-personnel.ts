@@ -334,6 +334,10 @@ function personnelVariants(): Record<string, string> {
 }
 function engineVariants() {
   return {
+    'g10l-shunter-rear': 'G 10 · Tendertritt',
+    'g10l-shunter': 'G 10 mit Rangierer',
+    'g10l-open': 'G 10 · Einblick',
+    'g10l-open-reverse': 'G 10 · Rückwärtsfahrt',
     'g3-shunter-rear': 'G 3 · Tendertritt',
     'g81-shunter-rear': 'G 8.1 · Tendertritt',
     'p8-shunter-rear': 'P 8 · Tendertritt',

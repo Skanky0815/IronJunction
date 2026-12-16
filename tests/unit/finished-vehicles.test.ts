@@ -1,3 +1,4 @@
+import { fleetEntries } from '../../src/ui/landing/fleet-data';
 import { FISCHWAGEN } from '../../src/shared/fischwagen-geometry';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../../src/simulation/fixed-timetable';
@@ -46,8 +47,24 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     ).toBe(true);
   });
 
+  it('führt die G 10 im Kaufangebot und im Militärsonderzug', () => {
+    const model = 'Preußische G 10';
+    const fleet = fleetEntries.find(
+      (e) =>
+        e.group === 'locomotives' && e.variants.some((v) => v.model === model),
+    );
+    expect(fleet?.variants).toContainEqual(
+      expect.objectContaining({
+        model,
+        purchasable: true,
+        suppliers: offerFor(model)?.suppliers,
+      }),
+    );
+    expect(catalogEntries().some((e) => e.portrait.model === model)).toBe(true);
+    const s = createGame();
+    expect(s.vehicles[s.special!.locomotiveId].model).toBe(model);
+  });
   it.each([
-    'Preußische G 10',
     'Preußische G 7.1',
     'Preußische T 9.3',
     'Post · Bahnpostwagen der Reichspost',
@@ -61,7 +78,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
   it('retains the finished covered wagon and constrains locomotive choices', () => {
     expect(offerFor('G · Gedeckter Verbandswagen')).toBeDefined();
     expect(classesFor('D').map((c) => c.short)).toEqual(['S 9', 'P 8', 'T 11']);
-    expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1']);
+    expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1', 'G 10']);
     expect(classesFor('Üb').map((c) => c.short)).toEqual([
       'G 3',
       'G 8.1',

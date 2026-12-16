@@ -23,6 +23,7 @@ import {
   t161Defaults,
 } from './asset-lab-t161';
 import { g3Setup, g3Defaults } from './asset-lab-g3';
+import { g10lSetup, g10lDefaults } from './asset-lab-g10l';
 import {
   workerHouseSetup,
   workerEstateSetup,
@@ -205,6 +206,7 @@ const KEY =
   (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
   (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
+  (g10lSetup() ? 'ironjunction.assetLab.g10l.v2' : null) ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
@@ -260,6 +262,7 @@ export function defaults(): LabAsset[] {
   if (s9Setup()) return s9Defaults();
   if (t161Setup()) return t161Defaults();
   if (g3Setup()) return g3Defaults();
+  if (g10lSetup()) return g10lDefaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
   if (pwPostSetup()) return pwPostDefaults();
@@ -274,10 +277,10 @@ export function defaults(): LabAsset[] {
   if (pw3Setup()) return pw3Defaults();
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
   if (omkSetup()) return omkDefaults();
-  if (g10Setup()) return g10Defaults();
   return trackDefaults();
 }
 function trackDefaults(): LabAsset[] {
+  if (g10Setup()) return g10Defaults();
   if (bedSetup()) return bedDefaults();
   if (turnoutSleeperSetup()) return turnoutSleeperDefaults();
   return studyDefaults() ?? sceneryDefaults();
@@ -382,11 +385,8 @@ export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
   };
 }
 export function localTarget(crane: LabAsset, vehicle: LabAsset) {
-  const anchor = nearestWaterAnchor(
-    labVehicle(vehicle.kind).model,
-    vehicle,
-    crane,
-  );
+  const model = labVehicle(vehicle.kind).model;
+  const anchor = nearestWaterAnchor(model, vehicle, crane);
   return anchor
     ? {
         x: anchor.position.x - crane.x,

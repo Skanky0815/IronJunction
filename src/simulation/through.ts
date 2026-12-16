@@ -56,7 +56,7 @@ import {
   trafficWait,
 } from './traffic';
 import { throughFleet, throughWagonIds } from './through-fleet';
-import { formThroughTrain } from './through-formation';
+import { arrivingFormation } from './through-formation';
 import { offstageAt } from './portals';
 import { serviceEntry } from './service-portals';
 import {
@@ -173,7 +173,7 @@ function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   admitted(s, service);
   const before = consistLength(s, c);
-  const formation = formThroughTrain(s, service, t);
+  const formation = arrivingFormation(run);
   c.vehicleIds = [
     t.locomotiveId,
     ...formation.order,

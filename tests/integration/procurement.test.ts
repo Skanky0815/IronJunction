@@ -55,6 +55,30 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die gekaufte G 10 mit Tender aus Preußen', () => {
+    const s = rich();
+    const model = 'Preußische G 10';
+    expect(offerFor(model)).toMatchObject({
+      price: 122000,
+      upkeep: 61,
+      suppliers: ['preussen'],
+    });
+    const order = buy(s, model);
+    expect(s.ledger.balance).toBe(278000);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.consists.find((c) => c.id === 'uebergabe')?.vehicleIds).toContain(
+      order.id,
+    );
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      kind: 'locomotive',
+      length: 18.912,
+      purchaseCost: 122000,
+      operatingCost: 61,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
+
   it('liefert die gekaufte T 16.1 mit ihren eigenen Betriebsdaten', () => {
     const s = rich();
     const model = 'Preußische T 16.1';

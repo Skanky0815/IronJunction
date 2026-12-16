@@ -14,18 +14,16 @@ import {
   S9_TENDER_LENGTH,
 } from './s9-geometry';
 export type VehiclePartId = 'body' | 'engine' | 'tender';
+export const G10L_LENGTH = 18.912;
+export const G81_LENGTH = 18.29;
 export const G81_TENDER_FRACTION = 0.356;
 export type VehiclePart = { id: VehiclePartId; center: number; length: number };
 export function vehicleParts(model: string, length: number): VehiclePart[] {
   if (model === 'Preußische S 9') return s9Parts(length / S9_LENGTH);
   if (model === 'Preußische G 3') return g3Parts(length / G3_LENGTH);
-  if (!['Preußische G 8.1', 'Preußische P 8'].includes(model))
-    return [{ id: 'body', center: 0, length }];
-  const tender =
-      length *
-      (model === 'Preußische P 8'
-        ? P8_TENDER_LENGTH / P8_LENGTH
-        : G81_TENDER_FRACTION),
+  const fraction = tenderFraction(model);
+  if (!fraction) return [{ id: 'body', center: 0, length }];
+  const tender = length * fraction,
     engine = length - tender;
   return [
     { id: 'engine', center: tender / 2, length: engine },
@@ -42,3 +40,10 @@ const g3Parts = (k: number): VehiclePart[] => [
   { id: 'engine', center: G3_ENGINE_CENTER * k, length: G3_ENGINE_LENGTH * k },
   { id: 'tender', center: G3_TENDER_CENTER * k, length: G3_TENDER_LENGTH * k },
 ];
+
+function tenderFraction(model: string) {
+  if (model === 'Preußische G 10')
+    return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
+  if (model === 'Preußische P 8') return P8_TENDER_LENGTH / P8_LENGTH;
+  return model === 'Preußische G 8.1' ? G81_TENDER_FRACTION : 0;
+}

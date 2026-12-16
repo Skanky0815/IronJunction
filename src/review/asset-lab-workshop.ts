@@ -11,6 +11,7 @@ import { createT11 } from '../rendering/t11-drawing';
 import { createP8 } from '../rendering/p8-drawing';
 import { createG81 } from '../rendering/g81-drawing';
 import { createG3 } from '../rendering/g3-drawing';
+import { createG10l } from '../rendering/g10l-drawing';
 import { createS9 } from '../rendering/s9-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { coachLayer } from '../rendering/compartment-coach-paint';
@@ -29,6 +30,7 @@ const engines = {
   p8: createP8,
   g3: createG3,
   s9: createS9,
+  g10l: createG10l,
 };
 export const workshopSetup = () =>
   typeof location !== 'undefined' &&
@@ -39,7 +41,7 @@ export const workshopLabels = Object.fromEntries([
   ['sandstation', 'Bw · Besandungsanlage'],
   ...Object.keys(engines).map((k, i): [string, string] => [
     'wartung-' + k,
-    'Wartung · ' + ['T 3', 'T 11', 'G 8.1', 'P 8', 'G 3', 'S 9'][i],
+    'Wartung · ' + ['T 3', 'T 11', 'G 8.1', 'P 8', 'G 3', 'S 9', 'G 10'][i],
   ]),
 ]);
 export function workshopDefaults(): LabAsset[] {

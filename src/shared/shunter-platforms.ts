@@ -68,6 +68,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
+  'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   'Preußische P 8': slots(-2.465, 1.56, 0.92, -8.6425),
   'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),

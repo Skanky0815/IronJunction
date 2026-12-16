@@ -1,3 +1,4 @@
+import { g10lServicePoints } from './g10l-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { T3_GEOMETRY, T3_SAND_INLET } from './t3-geometry';
 import { T11_SAND_INLET } from './t11-geometry';
@@ -30,6 +31,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
     }),
   ),
   'Preußische S 9': s9ServicePoints('sand'),
+  'Preußische G 10': g10lServicePoints('sand'),
   'Preußische G 3': g3ServicePoints('sand'),
   'Preußische P 8': [
     anchor('sand:front', 'engine', {

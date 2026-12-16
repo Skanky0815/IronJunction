@@ -79,11 +79,11 @@ describe('Durchfahrende Züge', () => {
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
-  it('führt die G8.1 und den zur Lok ausgerichteten Pwg bei beiden Durchfahrten', () => {
+  it('wechselt zwischen G 8.1 und G 10 mit dem Pwg jeweils zur Lok', () => {
     const s = clearWest();
     configureThrough(s, 'goods', true, 1800);
     const directions = new Set<string>();
-    for (let visit = 1; visit <= 2; visit++) {
+    for (let visit = 1; visit <= 3; visit++) {
       runUntil(s, (s) => s.goods!.phase === 'passing', 40000);
       directions.add(s.goods!.direction);
       expect(s.goods!.siding).toBeNull();
@@ -194,7 +194,11 @@ describe('Durchfahrende Züge', () => {
 function assertPackWagon(s: GameState, service: 'goods' | 'special' = 'goods') {
   const c = consist(s, service),
     [locoId, wagonId] = c.vehicleIds;
-  expect(s.vehicles[locoId].model).toBe('Preußische G 8.1');
+  const g10 = service === 'special' || s.goods!.visit % 2 === 0;
+  expect(locoId).toBe(s[service]!.locomotiveId);
+  expect(s.vehicles[locoId].model).toBe(
+    g10 ? 'Preußische G 10' : 'Preußische G 8.1',
+  );
   expect(wagonClass(s.vehicles[wagonId].model)?.key).toBe(
     service === 'special' ? 'pw3' : 'pwg',
   );

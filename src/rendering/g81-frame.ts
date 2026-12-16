@@ -61,7 +61,7 @@ function engineFrame() {
     ...frontPlatform(),
   ];
 }
-function endBeam(x: number, end: number) {
+export function endBeam(x: number, end: number) {
   return [
     box(x - 0.08, -1.35, 0.9, 0.16, 2.7, 0.28, G81.red),
     ...buffers(x, end),
@@ -100,23 +100,19 @@ function frameCheek(side: number) {
   );
 }
 
-function tenderWheels(rotation: number) {
-  return [
-    ...G81.tenderAxles.flatMap((x) =>
-      [-1, 1].flatMap((side) =>
-        g81Wheel(
-          x,
-          G81.tenderRadius,
-          side,
-          false,
-          (rotation * G81.radius) / G81.tenderRadius,
-        ).map((p) => ({
-          ...p,
-          parent: 'g81:tender',
-        })),
-      ),
-    ),
-  ];
+export function tenderWheels(rotation: number, includeRim = true) {
+  const phase = (rotation * G81.radius) / G81.tenderRadius;
+  const pair = [-1, 1].flatMap((side) =>
+    g81Wheel(0, G81.tenderRadius, side, false, phase, includeRim),
+  );
+  return G81.tenderAxles.flatMap((x) =>
+    pair.map((w) => ({
+      ...w,
+      origin: point(x),
+      parent: 'g81:tender',
+      id: w.id.replace(':wheel:0:', ':wheel:' + x + ':'),
+    })),
+  );
 }
 
 function frontLampSheet() {

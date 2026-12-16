@@ -135,13 +135,17 @@ it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => 
   ).toBe('true');
 });
 
-it('zeigt die T 16.1 mit Bezugsquelle im Fuhrpark', () => {
-  render(<LandingPage />);
-  const heading = screen.getByRole('heading', { name: 'T 16.1' });
-  const card = within(heading.closest('article')!);
-  expect(card.getByText('Erhältlich bei')).toBeTruthy();
-  expect(card.getByRole('img').getAttribute('aria-label')).toContain('T 16.1');
-});
+it.each(['T 16.1', 'G 10'])(
+  'zeigt die %s mit Bezugsquelle im Fuhrpark',
+  (name) => {
+    render(<LandingPage />);
+    const heading = screen.getByRole('heading', { name });
+    const card = within(heading.closest('article')!);
+    expect(card.getByText('Erhältlich bei')).toBeTruthy();
+    expect(card.getByText('Preußen')).toBeTruthy();
+    expect(card.getByRole('img').getAttribute('aria-label')).toContain(name);
+  },
+);
 
 it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   render(<LandingPage />);

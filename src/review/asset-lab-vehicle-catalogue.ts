@@ -130,6 +130,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 's9') return { object: { type: 's9', variant: 'model' } };
   if (key === 't161') return { object: { type: 't161', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
+  if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

@@ -109,9 +109,9 @@ export const serviceLines = {
     owner: 'Militärverwaltung',
     destination: 'Westhafen ↔ Lindenau · ohne Halt',
     locomotive: {
-      id: 'g8-90',
-      model: 'Preußische G 8.1',
-      number: 'G 8.1 · 5249',
+      id: 'g10-90',
+      model: 'Preußische G 10',
+      number: 'G 10 · 5490',
     },
   },
 } satisfies Record<ServiceId, ServiceLine>;
@@ -159,6 +159,19 @@ export function serviceLocomotive(
   line: ServiceLine,
   assignment: LocomotiveAssignment = line.locomotive,
 ): Vehicle {
+  if (
+    line.category === 'Msdz' &&
+    assignment.model !== serviceLines.special.locomotive.model
+  )
+    throw Error('Der Militärsonderzug fährt nur mit G 10.');
+  return buildLocomotive(base, line, assignment);
+}
+
+function buildLocomotive(
+  base: Record<string, Vehicle>,
+  line: ServiceLine,
+  assignment: LocomotiveAssignment,
+): Vehicle {
   const c = approvedClass(line, assignment);
   return {
     ...base['lok-01'],
@@ -191,7 +204,7 @@ export function assignedLocomotive(
   const v = typeof id === 'string' ? s.vehicles?.[id] : undefined;
   if (!v || !locomotiveAllowed(v, line.category))
     throw Error('Ungültige Lokzuordnung.');
-  return serviceLocomotive(base, line, {
+  return buildLocomotive(base, line, {
     id: v.id,
     model: v.model,
     number: v.number,
