@@ -7,8 +7,16 @@ import {
   createEngineShed,
   createWaterTower,
 } from '../rendering/depot-buildings-drawing';
+import { createHarbourCrane } from '../rendering/harbour-drawing';
 import type { EngineShedVariant } from '../rendering/engine-shed-model';
 import type { WaterTowerVariant } from '../rendering/water-tower-model';
+
+const HARBOUR_CRANE: Definition = {
+  label: 'Hafen · Vollportal-Drehkran',
+  prefix: 'HK',
+  category: 'scenery',
+  object: { type: 'harbourCrane', variant: 'portal' },
+};
 
 export function depotCatalogue(): Record<string, Definition> {
   return {
@@ -23,6 +31,7 @@ export function depotCatalogue(): Record<string, Definition> {
         },
       ]),
     ),
+    'harbour-crane:portal': HARBOUR_CRANE,
     ...Object.fromEntries(
       Object.entries(WATER_TOWER_VARIANTS).map(([variant, label]) => [
         `water-tower:${variant}`,
@@ -44,9 +53,11 @@ export function drawDepotBuilding(
   materials: MaterialPalette,
 ) {
   const drawing =
-    spec.type === 'engineShed'
-      ? createEngineShed(spec.variant as EngineShedVariant, materials, angle)
-      : createWaterTower(spec.variant as WaterTowerVariant, materials, angle);
+    spec.type === 'harbourCrane'
+      ? createHarbourCrane(materials, angle)
+      : spec.type === 'engineShed'
+        ? createEngineShed(spec.variant as EngineShedVariant, materials, angle)
+        : createWaterTower(spec.variant as WaterTowerVariant, materials, angle);
   car.label = drawing.label;
   car.addChild(drawing);
 }

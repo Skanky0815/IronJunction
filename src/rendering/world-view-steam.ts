@@ -2,6 +2,8 @@ import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import { visibleNear } from './camera-transform';
 import { insideEngineShed } from './depot-sites';
+import type { ShedSite } from './depot-sites';
+import { depotShedSite } from './world-view-depot';
 import { forgetGearPhase, gearPhase } from './gear-phase';
 import { sceneryEnabled } from './scene-mode';
 import { createEmitters } from './steam/steam-emitters';
@@ -22,7 +24,7 @@ export function locoSteam(
   v: Vehicle,
   time: number,
   visible: (p: { x: number; y: number }) => boolean,
-  shed = false,
+  shed: ShedSite | null = null,
 ): LocoSteam | null {
   const consist = s.consists.find((c) => c.vehicleIds.includes(v.id)),
     pose = consist && !consist.offstage ? steamPose(s, v) : null;
@@ -39,7 +41,7 @@ export function locoSteam(
     acceleration: consist.acceleration,
     velocity: { x: axis.x * forward, y: axis.y * forward },
     coaling: consist.service?.kind === 'coal',
-    sheltered: shed && insideEngineShed(points.chimney),
+    sheltered: !!shed && insideEngineShed(points.chimney, shed),
     visible: visible(points.chimney),
   };
 }
@@ -47,7 +49,7 @@ export function locoSteam(
 function locos(ctx: WorldContext, camera: Camera, s: GameState, time: number) {
   const visible = (p: { x: number; y: number }) =>
       visibleNear(camera.view, ctx.element, p, CULL_MARGIN),
-    shed = !!ctx.element.dataset.depotBuildings,
+    shed = depotShedSite(ctx.element),
     found: LocoSteam[] = [];
   for (const v of Object.values(s.vehicles)) {
     if (v.kind !== 'locomotive') continue;

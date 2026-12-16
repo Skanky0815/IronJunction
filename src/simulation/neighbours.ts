@@ -11,6 +11,8 @@ type Neighbour = { name: string; tracks: number; dwell: number };
 export const NEIGHBOURS: Record<string, Neighbour> = {
   westhafen: { name: 'Westhafen', tracks: 3, dwell: 480 },
   lindenau: { name: 'Lindenau', tracks: 3, dwell: 600 },
+  falkenried: { name: 'Falkenried', tracks: 3, dwell: 480 },
+  grossstadt: { name: 'Großstadt', tracks: 6, dwell: 600 },
 };
 
 export function neighbourOf(network: Network, lineId: string): Neighbour {

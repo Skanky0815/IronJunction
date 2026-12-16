@@ -11,5 +11,9 @@ export const hasCoaling = (network: Network) =>
 
 export const hasQuarry = (network: Network) => !!network.edges.mine;
 
+export const hasPlatformStrips = (network: Network) =>
+  !!network.stations?.some((station) => station.platforms?.length);
+
 export const hasStation = (network: Network) =>
-  !!network.edges[PLATFORM_TRACK] && !!network.edges.g1;
+  hasPlatformStrips(network) ||
+  (!!network.edges[PLATFORM_TRACK] && !!network.edges.g1);

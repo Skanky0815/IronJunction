@@ -99,6 +99,7 @@ export type Definition = {
       | 'signalBox'
       | 'engineShed'
       | 'waterTower'
+      | 'harbourCrane'
       | 'goods'
       | 'sawmill'
       | 'quarry'

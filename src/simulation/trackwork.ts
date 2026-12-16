@@ -143,7 +143,7 @@ export function findCrossings(n: Network): TrackCrossing[] {
   return findCrossingsIn(Object.values(n.edges));
 }
 
-function edgeIssues(n: Network, e: TrackEdge): string[] {
+function edgeIssues(n: Network, e: TrackEdge, tight: string[]): string[] {
   const issues: string[] = [];
   const g = e.geometry,
     a = sample(g, 0),
@@ -162,6 +162,7 @@ function edgeIssues(n: Network, e: TrackEdge): string[] {
     'mineLead',
     'works',
     'coal',
+    ...tight,
   ].includes(e.id)
     ? 100
     : 190;
@@ -198,9 +199,9 @@ function switchIssues(n: Network, sw: Switch): string[] {
     .map(() => `${sw.id}: Tangentensprung am Abzweig`);
 }
 
-export function geometryIssues(n: Network): string[] {
+export function geometryIssues(n: Network, tight: string[] = []): string[] {
   return [
-    ...Object.values(n.edges).flatMap((e) => edgeIssues(n, e)),
+    ...Object.values(n.edges).flatMap((e) => edgeIssues(n, e, tight)),
     ...n.switches.flatMap((sw) => switchIssues(n, sw)),
   ];
 }

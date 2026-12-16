@@ -64,6 +64,7 @@ const MODULAR_TYPES: ObjectSpec['type'][] = [
   'quarry',
   'engineShed',
   'waterTower',
+  'harbourCrane',
 ];
 export function drawLabObject(
   car: Container,
@@ -123,7 +124,11 @@ function drawModularBuilding(
   if (spec.type === 'workerHouse')
     return drawWorkerHouse(car, spec.variant, angle, view);
   const materials = { ...view.coalMaterials, ...view.platformMaterials };
-  if (spec.type === 'engineShed' || spec.type === 'waterTower')
+  if (
+    spec.type === 'engineShed' ||
+    spec.type === 'waterTower' ||
+    spec.type === 'harbourCrane'
+  )
     return drawDepotBuilding(car, spec, angle, materials);
   const drawing =
     spec.type === 'quarry'

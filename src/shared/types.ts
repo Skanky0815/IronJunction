@@ -101,11 +101,19 @@ export type Signal = {
   form?: 'low' | 'mast';
 };
 export type Arrival = { direction: 1 | -1; facing: 1 | -1 };
+export type PlatformStrip = {
+  id: string;
+  name: string;
+  west: number;
+  east: number;
+  y: number;
+};
 export type Station = {
   id: string;
   name: string;
   trackIds: string[];
   freightTrackIds: string[];
+  platforms?: PlatformStrip[];
 };
 export type Network = {
   stations?: Station[];
@@ -119,6 +127,14 @@ export type Network = {
   stopMarkers: StopMarker[];
   portals: Portal[];
   lines: TrackLine[];
+  engineShed?: { stalls: 1; edgeId: string };
+  quay?: Quay;
+};
+export type Quay = {
+  west: number;
+  east: number;
+  edge: number;
+  cranes: number[];
 };
 export type StopMarker = {
   id: string;

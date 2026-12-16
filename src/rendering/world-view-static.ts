@@ -29,12 +29,17 @@ import { prepareTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
+import { drawHarbour } from './world-view-harbour';
 import { drawSignalSockets } from './world-view-signal-sockets';
 import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { BED_TOP } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
-import { hasQuarry, hasStation } from './world-view-facilities';
+import {
+  hasPlatformStrips,
+  hasQuarry,
+  hasStation,
+} from './world-view-facilities';
 
 export async function drawStaticLayout(
   ctx: WorldContext,
@@ -124,8 +129,8 @@ function* timedSteps(name: string, steps: Generator<void>) {
 }
 
 function drawLevelLayout(ctx: WorldContext) {
-  if (ctx.network.edges.standby)
-    withDetail('building', () => drawDepotBuildings(ctx));
+  withDetail('building', () => drawDepotBuildings(ctx));
+  withDetail('building', () => drawHarbour(ctx));
   drawTownStreet(ctx);
   const runs = drawWorldWireRoutes(ctx);
   withDetail('building', () => drawFacilities(ctx));
@@ -219,7 +224,8 @@ function drawPlatform(ctx: WorldContext) {
     'electric',
   );
   ctx.element.dataset.platformObjects = String(placements.length);
-  withDetail('building', () => drawReceptionBuilding(ctx));
+  if (!hasPlatformStrips(ctx.network))
+    withDetail('building', () => drawReceptionBuilding(ctx));
 }
 
 function drawPlatformCrossings(ctx: WorldContext) {

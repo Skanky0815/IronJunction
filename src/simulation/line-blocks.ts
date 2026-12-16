@@ -40,7 +40,9 @@ function lineIds(s: GameState) {
 }
 export type LineId = string;
 export function homeSignalOf(network: Network, portal: Portal) {
-  return lineDef(network, portal.lineId).homeSignal;
+  const line = lineDef(network, portal.lineId);
+  if (!line.homeSignal) throw Error(`${line.name}: kein Einfahrsignal.`);
+  return line.homeSignal;
 }
 export type LineDirection = LineBlockState['direction'];
 export type LineStatus = {
@@ -59,7 +61,7 @@ export function lineState(s: GameState, id: LineId): LineBlockState {
   return (
     s.lineBlocks?.find((l) => l.id === id) ?? {
       id,
-      direction: 'inbound',
+      direction: lineDef(s.network, id).running ?? 'inbound',
       trains: [],
       offers: [],
       requests: [],
@@ -169,12 +171,23 @@ function permissionText(s: GameState, id: LineId, direction: LineDirection) {
     ? `Ausfahrt nach ${neighbourName(s, id)}`
     : `Einfahrt aus ${neighbourName(s, id)}`;
 }
+function fixedDirectionConflict(
+  network: Network,
+  id: LineId,
+  direction: LineDirection,
+) {
+  const line = lineDef(network, id);
+  if (!line.running || line.running === direction) return null;
+  return `${line.name}: Gleis nur für ${line.running === 'outbound' ? 'Ausfahrten' : 'Einfahrten'}.`;
+}
 export function linePermissionConflict(
   s: GameState,
   id: LineId,
   direction: LineDirection,
   consistId?: string,
 ) {
+  const fixed = fixedDirectionConflict(s.network, id, direction);
+  if (fixed) return fixed;
   const status = lineStatus(s, id);
   const virtual = virtualConflict(s, lineState(s, id), direction, consistId);
   if (virtual) return virtual;

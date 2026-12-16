@@ -4,11 +4,14 @@ import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import { paintAssemblyParts } from './modular/drawing';
 import { createGroundBase } from './ground-fringe';
-import { isShedRoof, placedEngineShedParts } from './engine-shed-model';
+import {
+  isShedRoof,
+  placedEngineShedParts,
+  shedSpecOf,
+} from './engine-shed-model';
 import type { EngineShedVariant } from './engine-shed-model';
 import { placedWaterTowerParts } from './water-tower-model';
 import type { WaterTowerVariant } from './water-tower-model';
-import { SHED_HALF_LENGTH, SHED_HALF_WIDTH } from './engine-shed-layout';
 import { WATER_TOWER, cornerRadius } from './water-tower-layout';
 
 export const ENGINE_SHED_ROOF = 'engine-shed-roof';
@@ -21,9 +24,10 @@ export function createEngineShed(
 ) {
   const object = new Container({ label: `scenery:engine-shed:${variant}` }),
     parts = placedEngineShedParts(variant, angle);
+  const spec = shedSpecOf(variant);
   if (ground && variant !== 'roof')
     object.addChild(
-      rotated(groundBase(SHED_HALF_LENGTH + 1, SHED_HALF_WIDTH + 1.5), angle),
+      rotated(groundBase(spec.length / 2 + 1, spec.width / 2 + 1.5), angle),
     );
   paint(
     object,

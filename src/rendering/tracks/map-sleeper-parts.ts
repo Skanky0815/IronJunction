@@ -8,6 +8,7 @@ import { ordinarySleeperRuns } from './map-sleeper-runs';
 import { slipFootprint, slipSwitchIds } from './slip/slip-map-frame';
 import { slipSleeperParts } from './slip/slip-map-parts';
 import { runSleeperParts, turnoutSleeperPart } from './track3d/track3d-network';
+import { quayRanges } from '../quay-footprint';
 
 export function sleeperParts(network: Network) {
   const plans = turnoutPlans(network),
@@ -28,6 +29,7 @@ export function sleeperParts(network: Network) {
         low,
         high,
       })),
+      ...quayRanges(network, edge),
     ];
     const { runs, joints } = ordinarySleeperRuns(
       edge.geometry.length,

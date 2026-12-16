@@ -1,0 +1,145 @@
+import { point } from './modular/assembly';
+import type { Part } from './modular/assembly';
+import { box, surface, tube } from './platform-primitives';
+import type { Quay } from '../shared/types';
+import { CRANE_SPAN } from './harbour-crane-model';
+
+export const QUAY_LEVEL = 0.46;
+export const WATER_LEVEL = -2.2;
+export const BASIN_DEPTH = 70;
+export const CRANE_OFFSET = 1.5 + CRANE_SPAN / 2;
+const STONE = 0x9c9584;
+const WALL = 0x857e6e;
+const COBBLE = 0x8e8d80;
+const IRON = 0x3a3f3a;
+const WATER = 0x51666a;
+const BOLLARD_STEP = 20;
+const LAND_MARGIN = 1.5;
+
+const part = (id: string, shapes: Part['shapes']): Part => ({
+  id: `quay:${id}`,
+  origin: point(),
+  anchors: {},
+  shapes,
+});
+const stone = (
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  color = WALL,
+) => box(x, y, z, w, d, h, color, 'platformStone');
+
+export const quayLand = (q: Quay) =>
+  q.edge - CRANE_OFFSET - CRANE_SPAN / 2 - LAND_MARGIN;
+
+function paving(q: Quay) {
+  const land = quayLand(q),
+    width = q.east - q.west;
+  return [
+    box(
+      q.west,
+      land,
+      0,
+      width,
+      q.edge - 0.6 - land,
+      QUAY_LEVEL,
+      COBBLE,
+      'paving',
+    ),
+    stone(q.west, land - 0.25, 0, width, 0.25, QUAY_LEVEL + 0.05, STONE),
+  ];
+}
+
+function quayWall(q: Quay) {
+  const width = q.east - q.west,
+    top = QUAY_LEVEL + 0.18;
+  return [
+    stone(q.west, q.edge - 0.6, WATER_LEVEL, width, 0.6, top - WATER_LEVEL),
+    stone(q.west, q.edge - 0.7, top, width, 0.85, 0.22, STONE),
+    box(
+      q.west,
+      q.edge + 0.01,
+      WATER_LEVEL,
+      width,
+      0.02,
+      0.5,
+      0x4d5049,
+      'platformStone',
+    ),
+  ];
+}
+
+function basinWalls(q: Quay) {
+  const south = q.edge + BASIN_DEPTH,
+    depth = -WATER_LEVEL;
+  return [
+    stone(q.west - 0.6, q.edge, WATER_LEVEL, 0.6, BASIN_DEPTH, depth),
+    stone(q.east, q.edge, WATER_LEVEL, 0.6, BASIN_DEPTH, depth),
+    stone(q.west - 0.6, south, WATER_LEVEL, q.east - q.west + 1.2, 0.6, depth),
+  ];
+}
+
+function water(q: Quay) {
+  const z = WATER_LEVEL,
+    south = q.edge + BASIN_DEPTH;
+  return [
+    surface(
+      [
+        point(q.west, q.edge, z),
+        point(q.east, q.edge, z),
+        point(q.east, south, z),
+        point(q.west, south, z),
+      ],
+      WATER,
+    ),
+  ];
+}
+
+function craneRails(q: Quay) {
+  const water = q.edge - 1.5;
+  return [water, water - CRANE_SPAN].map((y) =>
+    box(
+      q.west,
+      y - 0.04,
+      QUAY_LEVEL,
+      q.east - q.west,
+      0.08,
+      0.04,
+      IRON,
+      'platformIron',
+    ),
+  );
+}
+
+function bollards(q: Quay) {
+  const count = Math.floor((q.east - q.west) / BOLLARD_STEP),
+    z = QUAY_LEVEL + 0.4;
+  return Array.from({ length: count }, (_, i) => {
+    const x = q.west + BOLLARD_STEP * (i + 0.5),
+      y = q.edge - 0.3;
+    return [
+      tube(point(x, y, z), point(x, y, z + 0.5), 0.17, IRON, 'platformIron'),
+      tube(
+        point(x, y, z + 0.5),
+        point(x, y, z + 0.58),
+        0.23,
+        IRON,
+        'platformIron',
+      ),
+    ];
+  }).flat();
+}
+
+export function quayParts(q: Quay): Part[] {
+  return [
+    part('paving', paving(q)),
+    part('wall', quayWall(q)),
+    part('basin', basinWalls(q)),
+    part('water', water(q)),
+    part('crane-rails', craneRails(q)),
+    part('bollards', bollards(q)),
+  ];
+}

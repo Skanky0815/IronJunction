@@ -3,13 +3,15 @@ import {
   PLATFORM_Y,
 } from '../simulation/world-platform-loop';
 import { sample } from '../simulation/geometry';
-import type { Network } from '../shared/types';
+import type { Network, PlatformStrip } from '../shared/types';
 import { point } from './modular/assembly';
 import type { PlatformKind, PlatformPlacement } from './platform-model';
 
 const RECEPTION_CROSSING_X = 570;
 
 export function stationPlatform(network?: Network): PlatformPlacement[] {
+  const strips = network?.stations?.flatMap((st) => st.platforms ?? []) ?? [];
+  if (strips.length) return strips.flatMap(stripPlatform);
   const [west, east] = platformLimits(network);
   const count = Math.floor((east - west - 8) / 10);
   const center = (west + east) / 2,
@@ -30,6 +32,25 @@ export function stationPlatform(network?: Network): PlatformPlacement[] {
     ),
   ];
 }
+function stripPlatform(strip: PlatformStrip): PlatformPlacement[] {
+  const count = Math.floor((strip.east - strip.west - 8) / 10);
+  const start = (strip.west + strip.east) / 2 - count * 5,
+    y = strip.y;
+  const furniture = Array.from(
+    { length: Math.floor(count / 4) },
+    (_, i) => start + 20 + i * 40,
+  );
+  return [
+    ...Array.from({ length: count }, (_, i) =>
+      placement('paved', start + 5 + i * 10, y),
+    ),
+    placement('ramp', start - 2, y),
+    placement('ramp', start + count * 10 + 2, y, 0, Math.PI),
+    ...furniture.map((x) => placement('lamp', x, y, 0.38)),
+    ...furniture.map((x) => placement('bench', x + 8, y, 0.38)),
+  ];
+}
+
 function platformSegment(x: number, y: number) {
   const access = Math.abs(x - RECEPTION_CROSSING_X) < 0.001;
   return placement(access ? 'gravel-access' : 'gravel', x, y);

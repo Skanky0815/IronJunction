@@ -14,6 +14,7 @@ import { bedShapes, sandVeil } from './track3d/track3d-shapes';
 import { stationFillShapes } from './track3d/track3d-station-fill';
 import { BALLAST } from './track3d/track3d-profile';
 import { outsidePlateaus } from '../terrain/yard-plateaus';
+import { outsideQuay } from '../quay-footprint';
 import { paintAssemblyParts } from '../modular/drawing';
 import type { Part } from '../modular/assembly';
 import type { MaterialPalette } from '../coal-materials';
@@ -93,7 +94,10 @@ function paintParts(parts: Part[], materials: MaterialPalette, id: string) {
 }
 
 function drawBed(ctx: WorldContext, materials: MaterialPalette) {
-  const visible = outsidePlateaus(ctx.network);
+  const plateaus = outsidePlateaus(ctx.network),
+    quay = outsideQuay(ctx.network),
+    visible = (shape: Parameters<typeof quay>[0]) =>
+      plateaus(shape) && quay(shape);
   const parts = [
     ...trackBedPlan(ctx.network).map((strip, i) => ({
       id: `bed:${i}`,
