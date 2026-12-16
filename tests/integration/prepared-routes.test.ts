@@ -23,7 +23,7 @@ it('bereitet ohne Lokauftrag eine Signal-Gleis-Fahrstraße vor und verriegelt de
     c = s.consists[0];
   expect(c.plan).toBeUndefined();
   expect(c.target).toBeNull();
-  expect(s.consists).toHaveLength(3);
+  expect(s.consists.filter((c) => !c.offstage)).toHaveLength(3);
   expect(s.preparedRoutes).toHaveLength(1);
   expect(s.preparedRoutes[0].signalId).toBe('SpW');
   expect(s.preparedRoutes[0].edgeId).toBe('g1');

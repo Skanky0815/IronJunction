@@ -1,5 +1,6 @@
 import { SAND_STOCK } from './sand-service';
 import { initialLedger } from './ledger';
+import { placeInitialNeighbourStock } from './neighbour-start-stock';
 import { seedEconomy } from './world-economy';
 import { initialEconomy } from './economy-state';
 import type { Consist, GameState, Network } from '../shared/types';
@@ -156,7 +157,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 105,
+    version: 106,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
@@ -182,6 +183,7 @@ export function networkState(
 
 export function createWorld(): GameState {
   const s = networkState(createNetwork(), initialFleet(), initialConsists());
+  placeInitialNeighbourStock(s);
   seedEconomy(s);
   return s;
 }

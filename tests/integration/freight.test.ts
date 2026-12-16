@@ -56,7 +56,9 @@ describe('automatische Übergabe mit G 8.1', () => {
     applyCommand(s, { type: 'requestFreight' });
     const firstCount = s.freight!.incomingIds.length;
     expect(firstCount).toBeGreaterThan(0);
-    expect(Object.keys(s.vehicles)).toHaveLength(9 + firstCount);
+    expect(Object.keys(s.vehicles)).toHaveLength(
+      9 + s.transfers.parkedWagons.length + firstCount,
+    );
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight?.phase === 'waiting');
     expect(validateSave(s)).toEqual(s);
@@ -140,7 +142,9 @@ describe('automatische Übergabe mit G 8.1', () => {
     ).toEqual(firstIds.slice().sort());
     expect(s.orders.every((o) => s.vehicles[o.vehicleId])).toBe(true);
     const secondCount = s.freight!.incomingIds.length;
-    expect(Object.keys(s.vehicles)).toHaveLength(9 + firstCount + secondCount);
+    expect(Object.keys(s.vehicles)).toHaveLength(
+      9 + s.transfers.parkedWagons.length + firstCount + secondCount,
+    );
     expect(validateSave(s)).toEqual(s);
     until(s, () => s.freight!.phase === 'waiting');
     const second = s.consists.find((c) =>

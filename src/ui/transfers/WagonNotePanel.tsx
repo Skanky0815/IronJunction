@@ -4,6 +4,7 @@ import {
   wagonNote,
 } from '../../simulation/transfer-wagon-note';
 import { neighbourStations } from '../../simulation/neighbour-stock';
+import { TransferSelect } from './TransferSelect';
 import type { AppCtx } from '../app/derive';
 
 type Props = {
@@ -20,7 +21,7 @@ function choose(ctx: AppCtx, wagonIds: string[], neighbourId: string | null) {
 function WagonDestination({ ctx, id }: { ctx: AppCtx; id: string }) {
   const stations = neighbourStations(ctx.state.network);
   return (
-    <select
+    <TransferSelect
       aria-label={`Ziel ${ctx.state.vehicles[id].number}`}
       value={ctx.state.transfers.wagonDestinations[id] ?? ''}
       onChange={(e) => choose(ctx, [id], e.target.value || null)}
@@ -31,7 +32,7 @@ function WagonDestination({ ctx, id }: { ctx: AppCtx; id: string }) {
           {station.name}
         </option>
       ))}
-    </select>
+    </TransferSelect>
   );
 }
 
@@ -42,7 +43,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
     .map((w) => w.vehicleId);
   if (!note.length) return null;
   return (
-    <fieldset className="transfer-destination">
+    <fieldset className="transfer-wagon-note">
       <legend>Güterwagenzettel</legend>
       {eligible.length > 1 && (
         <button
@@ -53,7 +54,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
         </button>
       )}
       {note.map((wagon) => (
-        <div key={wagon.vehicleId}>
+        <div className="transfer-wagon-row" key={wagon.vehicleId}>
           {ctx.state.vehicles[wagon.vehicleId]?.number} ·{' '}
           {wagon.setOut ? 'Absetzen' : 'Bleibt am Zug'}
           {eligible.includes(wagon.vehicleId) && (

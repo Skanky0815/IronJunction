@@ -145,7 +145,9 @@ it('wechselt auch mit gekuppelten Wagen die Richtung und behält den Fahrzeugbes
   runUntil(s, idle);
   expect([...c.vehicleIds].sort()).toEqual(ids);
   expect(front(s)).toMatchObject({ edgeId: 'west', distance: 150 });
-  expect(Object.keys(s.vehicles)).toHaveLength(7);
+  expect(
+    s.consists.filter((c) => !c.offstage).flatMap((c) => c.vehicleIds),
+  ).toHaveLength(7);
 });
 
 it('dreht die Lok nicht, wenn das Ziel hinter ihr in dieser Betriebsart unzulässig ist', () => {
