@@ -73,6 +73,28 @@ describe('Warenbedarfe und Transportaufträge', () => {
     expect(loaded.economy.transports).toHaveLength(before.transports.length);
   });
 
+  it('ergänzt weitere Schottermengen im offenen Transport mit bestehender Wagenzuweisung', () => {
+    const s = createWorld();
+    const t = gravel(s);
+    t.amount = 20;
+    applyCommand(s, {
+      type: 'assignTransportWagon',
+      transportId: t.id,
+      vehicleId: 'wagen-01',
+      amount: 15,
+    });
+    const load = s.orders.find((o) => o.vehicleId === 'wagen-01')!;
+    planEconomy(s);
+    expect(
+      s.economy.transports.filter((o) => o.demandId === t.demandId),
+    ).toEqual([t]);
+    expect(t).toMatchObject({ amount: 45, assigned: 15 });
+    expect(s.orders.find((o) => o.vehicleId === 'wagen-01')).toBe(load);
+    expect(load).toMatchObject({ amount: 15, transportId: t.id });
+    expect(reservedAt(s, 'mine', 'Schotter')).toBe(45);
+    expect(validateSave(s)).toEqual(s);
+  });
+
   it('ordnet einem Transport mehrere Wagen zu und meldet fehlende Wagen', () => {
     const s = createWorld();
     const t = gravel(s);

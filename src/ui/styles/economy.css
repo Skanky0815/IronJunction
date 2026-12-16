@@ -24,6 +24,15 @@
   justify-content: space-between;
   gap: 8px;
 }
+.transport-suborders > summary {
+  cursor: pointer;
+  padding: 4px 0;
+  font-weight: 600;
+}
+.transport-suborders > .transport-card {
+  margin-bottom: 0;
+  background: var(--surface-2);
+}
 .transport-status {
   color: var(--green-700-ink);
   font-weight: 600;

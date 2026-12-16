@@ -49,6 +49,33 @@ describe('Aufträge und Betriebe', () => {
     expect(within(cancelled).queryAllByRole('button')).toHaveLength(0);
   });
 
+  it('fasst offene Transporte nach Fracht und Ziel zusammen', () => {
+    const state = createGame();
+    const gravel = state.economy.transports.find(
+      (t) => t.commodity === 'Schotter',
+    )!;
+    gravel.amount = 20;
+    state.economy.transports.push({ ...gravel, id: 'T30', amount: 25 });
+    renderShell(state);
+    nav('Aufträge');
+    const group = screen
+      .getByText('45 t Schotter → Lindenau')
+      .closest('article')!;
+    expect(group.querySelector(':scope > small')?.textContent).toMatch(
+      /offen\s+45 t/,
+    );
+    const parts = within(group).getByText('2 Teilaufträge').closest('details')!;
+    expect(parts.open).toBe(false);
+    parts.open = true;
+    expect(within(parts).getAllByText('Schotterwerk → Lindenau')).toHaveLength(
+      2,
+    );
+    expect(screen.getAllByText('Lindenau → Sägewerk').length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getByText('Lindenau → Güterschuppen')).toBeTruthy();
+  });
+
   it('selects a consist from the wagon tab without a manual loading button', () => {
     renderShell();
     nav('Aufträge');
