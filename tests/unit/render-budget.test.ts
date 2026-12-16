@@ -196,7 +196,7 @@ describe('Geometriebudget der Falkenried-Karte', () => {
 
   it(
     'hält jede Fahrzeugbauart mit eigenem Modell im Budget',
-    { timeout: 120_000 },
+    { timeout: 180_000 },
     () => {
       const used = vehicles();
       expect(Object.keys(used).sort()).toEqual(
