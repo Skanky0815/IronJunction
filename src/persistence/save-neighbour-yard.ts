@@ -1,8 +1,13 @@
 import type { GameState, TransferTrip } from '../shared/types';
 import { neighbourYard } from '../simulation/neighbour-yard-layout';
-import { usesReceivingTrack } from '../simulation/neighbour-yard';
+import {
+  freightYardTrack,
+  usesReceivingTrack,
+} from '../simulation/neighbour-yard';
 import { portalNeighbour } from '../simulation/line-run';
 import { stationById } from '../simulation/neighbour-stock';
+import { shuntRoute } from '../simulation/neighbour-yard-routes';
+import { YARD_MOVE_TIME } from '../simulation/neighbour-yard-work';
 import { shape } from './save-shape';
 
 const noteShape = {
@@ -89,6 +94,7 @@ export function validateNeighbourYards(s: GameState) {
       ids.has(w.vehicleId)
     )
       throw Error('Ungültige Abstellung beim Nachbarbahnhof.');
+    if (w.move) validateMove(s, w, metres);
     const key = `${w.neighbourId}/${w.track}`;
     const length = (metres.get(key) ?? 0) + s.vehicles[w.vehicleId].length;
     if (length > track.length + 1e-6) throw Error('Nachbargleis ist zu kurz.');
@@ -97,6 +103,28 @@ export function validateNeighbourYards(s: GameState) {
   }
   validateDestinations(s);
   validateReceivingTracks(s);
+}
+
+function validateMove(
+  s: GameState,
+  w: GameState['transfers']['parkedWagons'][number],
+  metres: Map<string, number>,
+) {
+  const move = w.move!;
+  const target = neighbourYard(w.neighbourId).find((g) => g.id === move.to);
+  const path = shuntRoute(w.neighbourId, w.track, move.to);
+  if (
+    !shape(move, { to: '', readyAt: 0 }) ||
+    move.readyAt < 0 ||
+    move.readyAt > s.time + YARD_MOVE_TIME ||
+    !path?.length ||
+    !target
+  )
+    throw Error('Ungültige Rangierbewegung beim Nachbarbahnhof.');
+  const key = `${w.neighbourId}/${move.to}`;
+  const length = (metres.get(key) ?? 0) + s.vehicles[w.vehicleId].length;
+  if (length > target.length + 1e-6) throw Error('Nachbargleis ist zu kurz.');
+  metres.set(key, length);
 }
 
 function validateDestinations(s: GameState) {
@@ -111,6 +139,9 @@ function validateDestinations(s: GameState) {
 
 function validateReceivingTracks(s: GameState) {
   const reserved = new Set<string>();
+  const station = s.freight?.collectionOrigin;
+  const berth = station && freightYardTrack(s, station);
+  if (berth) reserved.add(`${station}/${berth}`);
   for (const trip of s.transfers.trips) {
     if (!trip.tracks || !usesReceivingTrack(s, trip)) continue;
     const key = `${trip.neighbourId}/${trip.tracks.receiving}`;

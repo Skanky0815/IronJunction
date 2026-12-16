@@ -8,6 +8,7 @@ import { returnReason } from './transfer-return';
 import { dayOf, inServiceHours } from './service-day';
 import { wagonsForNeed } from './transfer-wagon-need';
 import { wagonClass } from './wagon-classes';
+import { returnYardTime } from './transfer-time-forecast';
 import { trainLabel } from './train-numbers';
 
 function returnWagons(s: GameState, trip: TransferTrip, c: Consist) {
@@ -52,6 +53,11 @@ export function tryPlannedReturn(s: GameState, trip: TransferTrip, c: Consist) {
       c,
       'Wartet auf die angeforderten Wagen für die Rückfahrt.',
     );
+  const readyAt = (trip.arrivedAt ?? s.time) + returnYardTime(trip);
+  if (s.time < readyAt) {
+    trip.nextPickupCheck = Math.min(readyAt, trip.nextPickupCheck);
+    return waiting(trip, c, 'Rangierarbeit für die Rückfahrt läuft.');
+  }
   const reason = returnReason(s, trip, ids);
   if (reason) return waiting(trip, c, reason);
   offerReturn(s, trip, c, ids);

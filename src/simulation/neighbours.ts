@@ -4,7 +4,7 @@ import type { GameState, LineBlockState, Network } from '../shared/types';
 import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
-import { usesReceivingTrack } from './neighbour-yard';
+import { freightYardTrack, usesReceivingTrack } from './neighbour-yard';
 import { locate } from './track';
 
 type Neighbour = { name: string; tracks: number; dwell: number };
@@ -61,7 +61,8 @@ export function neighbourRefusal(
       !line.accepted.includes(trip.consistId) &&
       usesReceivingTrack(s, trip),
   ).length;
-  if (neighbourLoad(line, s.time) + planned < n.tracks) return null;
+  const freight = neighbourId && freightYardTrack(s, neighbourId) ? 1 : 0;
+  if (neighbourLoad(line, s.time) + planned + freight < n.tracks) return null;
   const who = s.consists.some((c) => c.id === consistId)
     ? trainName(s, consistId)
     : 'die Ausfahrt';

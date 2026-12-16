@@ -1,4 +1,11 @@
 import { expect, it } from 'vitest';
+import { validateSave } from '../../src/persistence/save';
+import {
+  moveWagonToTrack,
+  remainingYardLength,
+  tickNeighbourDelivery,
+  YARD_MOVE_TIME,
+} from '../../src/simulation/neighbour-yard-work';
 import type { TransferTrip } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
 import { transferTrackChoice } from '../../src/simulation/neighbour-yard';
@@ -51,7 +58,7 @@ it('vergibt Aufnahme und Absetzen gemeinsam und lässt das letzte Gleis über ei
     ...trip,
     id: 'andere-fahrt',
     consistId: 'anderer-zug',
-    portalId: 'westhafen-andere-zufahrt',
+    portalId: 'Gw',
   };
   expect(transferTrackChoice(state, other, consist)).toBe('no-receiving-track');
   state.transfers.trips = [];
@@ -76,4 +83,31 @@ it('hält die Zusage zurück, wenn ein freies Aufnahmegleis ohne Absetzplatz üb
     receiving: 'G1',
     setOut: 'G3',
   });
+});
+
+it('reserviert beim Umsetzen von G3 nach F1 beide Gleise und sperrt den Westkopf', () => {
+  const { state, consist, trip } = yard();
+  const original = createWorld();
+  const nm = state.transfers.parkedWagons.find(
+    (w) => w.vehicleId === 'reserve-westhafen-60201',
+  )!;
+  nm.track = 'G3';
+  const g3 = remainingYardLength(state, nm, 'G3');
+  const f1 = remainingYardLength(state, nm, 'F1');
+  expect(moveWagonToTrack(state, nm, 'F1')).toBe(true);
+  expect(remainingYardLength(state, nm, 'G3')).toBe(g3);
+  expect(remainingYardLength(state, nm, 'F1')).toBe(
+    f1 - state.vehicles[nm.vehicleId].length,
+  );
+  expect(transferTrackChoice(state, { ...trip, portalId: 'Gw' }, consist)).toBe(
+    'no-receiving-track',
+  );
+  expect(transferTrackChoice(state, trip, consist)).toBe('no-set-out-track');
+  original.transfers.parkedWagons = state.transfers.parkedWagons;
+  expect(validateSave(original).transfers.parkedWagons).toContainEqual(nm);
+  state.time += YARD_MOVE_TIME;
+  tickNeighbourDelivery(state);
+  expect(nm.track).toBe('F1');
+  expect(nm.move).toBeUndefined();
+  expect(remainingYardLength(state, nm, 'G3')).toBeGreaterThan(g3);
 });

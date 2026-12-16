@@ -26,6 +26,7 @@ export type FreightTraffic = {
   collectionOrigin?: 'lindenau' | 'westhafen';
   deliveryOnly?: boolean;
   stockIds?: string[];
+  yardTrack?: string;
   pwArrivalStop?: { edgeId: string; distance: number };
   stop?: { edgeId: string; distance: number };
   pwTurnTracks?: { holding: string; bypass: string };

@@ -2,6 +2,10 @@ import { expect, it } from 'vitest';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { validateSave } from '../../src/persistence/save';
+import {
+  forecastReturnDeparture,
+  returnYardTime,
+} from '../../src/simulation/transfer-time-forecast';
 import { lineOfPortal } from '../../src/simulation/virtual-line-dispatch';
 
 const locomotiveId = 'lok-01';
@@ -60,4 +64,21 @@ it('übernimmt die Sollzeit bei der Anmeldung und sichert das Gleis erst auf Anf
   applyCommand(state, { type: 'cancelTransfer', locomotiveId });
   expect(line.accepted).toHaveLength(0);
   expect(state.transfers.trips).toHaveLength(0);
+});
+
+it('rechnet ab tatsächlicher Ankunft mit der Rangierzeit und lässt die Sollzeit stehen', () => {
+  const { state, consist, draft } = setup();
+  applyCommand(state, {
+    type: 'departTransfer',
+    consistId: consist.id,
+    neighbourId: draft.neighbourId,
+  });
+  const trip = state.transfers.trips[0];
+  state.time = draft.returnDeparture! + 180;
+  trip.phase = 'arrived';
+  trip.arrivedAt = state.time;
+  expect(forecastReturnDeparture(state, trip)).toBe(
+    trip.arrivedAt + returnYardTime(trip),
+  );
+  expect(trip.draft?.returnDeparture).toBe(draft.returnDeparture);
 });

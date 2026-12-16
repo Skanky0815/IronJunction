@@ -1,3 +1,4 @@
+import { yardRouteFree } from './neighbour-yard-routes';
 import { tickNeighbourDelivery } from './neighbour-yard-work';
 import { tryPlannedReturn } from './transfer-auto-return';
 import { markReturnDeparture, setOutWagons } from './transfer-return';
@@ -80,6 +81,17 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineState(s, portalById(s.network, trip.portalId).lineId);
   if (line.trains.some((t) => t.consistId === c.id)) return;
+  const tracks = trip.tracks;
+  if (
+    tracks?.setOut &&
+    !yardRouteFree(s, trip.neighbourId, tracks.receiving, tracks.setOut)
+  )
+    return trafficWait(
+      s,
+      trip,
+      trainLabel(trip.train),
+      'Rangierweg zum Absetzgleis belegt.',
+    );
   const loads = trip.draft ? [] : arrivingLoads(s, trip, c);
   const wait = trip.draft ? null : deliveryWait(s, trip.neighbourId, loads);
   if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);

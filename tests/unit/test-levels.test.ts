@@ -41,7 +41,7 @@ describe('test levels', () => {
         (wagon) => wagon.vehicleId === pose.id,
       );
       const returningFromLindenau =
-        id === 'e2e-rueckfahrt' &&
+        ['e2e-rueckfahrt', 'nachbarbetrieb-vorschau'].includes(id) &&
         (['lok-01', 'formation-pwg'].includes(pose.id) ||
           pose.id.startsWith('abholung-'));
       expect(pose.offstage).toBe(parkedAtNeighbour || returningFromLindenau);

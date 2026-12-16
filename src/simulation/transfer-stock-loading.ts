@@ -1,9 +1,12 @@
 import type {
   GameState,
+  NeighbourWagonRequest,
   TransportOrder,
   Vehicle,
   WagonNeed,
 } from '../shared/types';
+import { cargoSpec, wagonClass } from './wagon-classes';
+import { industry } from './industries';
 import { EPSILON, stock } from './economy-state';
 import {
   loadNeighbourOrder,
@@ -12,7 +15,7 @@ import {
 } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { neighbourWait } from './industries';
-import { loadingTrack, remainingYardLength } from './neighbour-yard-work';
+import { loadingTrack, moveWagonToTrack } from './neighbour-yard-work';
 import { availableWagonsForNeed } from './transfer-wagon-need';
 
 function sourceTransport(s: GameState, neighbourId: string, need: WagonNeed) {
@@ -26,23 +29,77 @@ function sourceTransport(s: GameState, neighbourId: string, need: WagonNeed) {
   );
 }
 
-function loadStockWagon(s: GameState, t: TransportOrder, wagon: Vehicle) {
+export function loadStockWagon(
+  s: GameState,
+  t: TransportOrder,
+  wagon: Vehicle,
+) {
   const track = loadingTrack(t.from, t.commodity);
   const position = s.transfers.parkedWagons.find(
     (w) => w.vehicleId === wagon.id,
   );
-  if (
-    !position ||
-    (track &&
-      position.track !== track.id &&
-      wagon.length > remainingYardLength(s, position, track.id))
-  )
+  if (!position || position.move) return false;
+  if (track && position.track !== track.id) {
+    moveWagonToTrack(s, position, track.id);
     return false;
+  }
   const amount = Math.min(wagonAmount(wagon, t), stock(s, t.from, t.commodity));
   if (amount < MIN_WAGON_LOAD - EPSILON) return false;
   loadNeighbourOrder(s, wagon, t, amount);
-  if (track) position.track = track.id;
   return true;
+}
+
+export function movingStockForNeed(
+  s: GameState,
+  neighbourId: string,
+  need: WagonNeed,
+) {
+  return s.transfers.parkedWagons.some(
+    (w) =>
+      w.neighbourId === neighbourId &&
+      w.move &&
+      wagonClass(s.vehicles[w.vehicleId].model)?.key === need.classKey &&
+      s.vehicles[w.vehicleId].load <= EPSILON,
+  );
+}
+
+export function prepareNeighbourStock(
+  s: GameState,
+  neighbourId: NeighbourWagonRequest['neighbourId'],
+) {
+  for (const t of s.economy.transports) {
+    if (
+      t.from !== neighbourId ||
+      industry(t.to).external ||
+      t.cancelled ||
+      t.amount - t.assigned < MIN_WAGON_LOAD - EPSILON
+    )
+      continue;
+    const candidate = s.transfers.parkedWagons.find(
+      (w) =>
+        w.neighbourId === neighbourId &&
+        !w.move &&
+        canLoadFull(s, t, s.vehicles[w.vehicleId]),
+    );
+    if (candidate && loadStockWagon(s, t, s.vehicles[candidate.vehicleId])) {
+      updateTransports(s);
+      return;
+    }
+  }
+}
+
+function canLoadFull(s: GameState, t: TransportOrder, wagon: Vehicle) {
+  const capacity = Math.min(
+    wagon.capacity,
+    cargoSpec(wagon.model, t.commodity)?.amount ?? 0,
+  );
+  return (
+    capacity > EPSILON &&
+    wagon.load <= EPSILON &&
+    !wagon.orderId &&
+    wagonAmount(wagon, t) >= capacity - EPSILON &&
+    stock(s, t.from, t.commodity) >= capacity - EPSILON
+  );
 }
 
 export function loadRequestedStock(

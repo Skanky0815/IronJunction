@@ -1,6 +1,7 @@
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { neighbourYard, type YardTrack } from './neighbour-yard-layout';
 import { COUPLER_GAP, consistLength } from './track';
+import { arrivalRoute, yardRouteFree } from './neighbour-yard-routes';
 import { portalNeighbour } from './line-run';
 
 export function usesReceivingTrack(s: GameState, trip: TransferTrip) {
@@ -13,6 +14,19 @@ export function usesReceivingTrack(s: GameState, trip: TransferTrip) {
       ),
     )
   );
+}
+
+export function freightYardTrack(s: GameState, neighbourId: string) {
+  const freight = s.freight;
+  if (
+    freight?.phase !== 'scheduled' ||
+    freight.collectionOrigin !== neighbourId ||
+    s.lineBlocks.some((line) =>
+      line.trains.some((t) => t.consistId === freight.consistId),
+    )
+  )
+    return undefined;
+  return freight.yardTrack;
 }
 
 function stationTrips(s: GameState, trip: TransferTrip) {
@@ -40,7 +54,11 @@ function reservedLength(s: GameState, trip: TransferTrip, trackId: string) {
 
 function parkedLength(s: GameState, trip: TransferTrip, trackId: string) {
   return s.transfers.parkedWagons
-    .filter((w) => w.neighbourId === trip.neighbourId && w.track === trackId)
+    .filter(
+      (w) =>
+        w.neighbourId === trip.neighbourId &&
+        (w.track === trackId || w.move?.to === trackId),
+    )
     .reduce(
       (length, w) => length + s.vehicles[w.vehicleId].length + COUPLER_GAP,
       0,
@@ -53,12 +71,12 @@ function setOutLength(s: GameState, trip: TransferTrip) {
   return vehicleIds.length ? consistLength(s, { vehicleIds }) : 0;
 }
 
-function legacyOccupancy(s: GameState, trip: TransferTrip) {
+export function legacyOccupancy(s: GameState, neighbourId: string) {
   const planned = new Set(
     s.transfers.trips.filter((t) => t.tracks).map((t) => t.consistId),
   );
   const ports = s.network.portals.filter(
-    (p) => portalNeighbour(p) === trip.neighbourId,
+    (p) => portalNeighbour(p) === neighbourId,
   );
   return s.lineBlocks
     .filter((line) => ports.some((p) => p.lineId === line.id))
@@ -80,6 +98,8 @@ export function transferTrackChoice(
   const busy = new Set(
     stationTrips(s, trip).map((other) => other.tracks!.receiving),
   );
+  const freight = freightYardTrack(s, trip.neighbourId);
+  if (freight) busy.add(freight);
   const receiving = receivingTracks(s, trip, c, layout, busy);
   const length = setOutLength(s, trip);
   for (const track of receiving) {
@@ -105,9 +125,9 @@ function receivingTracks(
       parkedLength(s, trip, g.id) === 0 &&
       reservedLength(s, trip, g.id) === 0,
   );
-  const extra = legacyOccupancy(s, trip);
+  const extra = legacyOccupancy(s, trip.neighbourId);
   return free
-    .filter((g) => g.roles.includes('receive'))
+    .filter((g) => arrivalRoute(s, trip, g.id))
     .slice(extra)
     .filter((g) => g.length >= consistLength(s, c));
 }
@@ -120,10 +140,18 @@ function separateSetOut(
   receiving: string,
   length: number,
 ) {
-  return layout.find(
+  const candidates =
+    trip.neighbourId === 'lindenau'
+      ? [
+          ...layout.filter((g) => g.id === 'L4'),
+          ...layout.filter((g) => g.id !== 'L4'),
+        ]
+      : layout;
+  return candidates.find(
     (g) =>
       g.id !== receiving &&
       !busy.has(g.id) &&
+      yardRouteFree(s, trip.neighbourId, receiving, g.id) &&
       (g.roles.includes('setOut') ||
         (g.roles.includes('park') && !g.roles.includes('receive'))) &&
       g.length - parkedLength(s, trip, g.id) - reservedLength(s, trip, g.id) >=

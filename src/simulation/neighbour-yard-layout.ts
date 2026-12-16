@@ -6,7 +6,7 @@ export type YardTrack = {
   length: number;
   roles: readonly Role[];
   cargo?: readonly Commodity[];
-  via?: string;
+  via?: 'SpH';
 };
 
 const LAYOUTS: Readonly<Record<string, readonly YardTrack[]>> = {
@@ -17,6 +17,21 @@ const LAYOUTS: Readonly<Record<string, readonly YardTrack[]>> = {
     { id: 'G4', length: 200, roles: ['park', 'runAround'] },
     { id: 'K1', length: 120, roles: ['load'], cargo: ['Kohle'], via: 'SpH' },
     { id: 'F1', length: 100, roles: ['load'], cargo: ['Seefisch'], via: 'SpH' },
+    {
+      id: 'F2',
+      length: 100,
+      roles: ['load'],
+      cargo: ['Kartoffeln', 'Getreidesäcke'],
+      via: 'SpH',
+    },
+    {
+      id: 'L1',
+      length: 120,
+      roles: ['load'],
+      cargo: ['Stückgut', 'Expressgut', 'Schnittholz', 'Schotter'],
+      via: 'SpH',
+    },
+    { id: 'Z1', length: 80, roles: [], via: 'SpH' },
   ],
   lindenau: [
     { id: 'L1', length: 240, roles: ['receive', 'passenger'] },
