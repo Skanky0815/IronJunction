@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { offers } from '../../src/simulation/procurement';
+import { level as neighbourReview } from '../../src/test-levels/levels/nachbarbetrieb-vorschau';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { scenarios } from '../helpers/scenarios';
 import { openNeighbour, renderShell } from './harness';
@@ -113,6 +114,22 @@ describe('Übergabe über die gewählte Lok', () => {
 });
 
 describe('Rückfahrt der konkreten Übergabe', () => {
+  it('zeigt im angebotenen Rückzug nur die tatsächlich mitgenommenen Wagen', () => {
+    const state = neighbourReview.build();
+    state.paused = false;
+    const game = renderShell(state);
+    openOwnTransfer('Lindenau');
+    const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
+    expect(dialog.textContent).toMatch(/Sollabfahrt\s+zurück 10:10/);
+    game.run(0.1);
+    const note = within(dialog).getByRole('group', {
+      name: 'Güterwagenzettel Rückfahrt',
+    });
+    expect(note.querySelectorAll('.transfer-wagon-row')).toHaveLength(1);
+    expect(note.textContent).toMatch(/Pwg 4021\s+· Mitnehmen/);
+    expect(dialog.textContent).toContain('wartet auf deine Zustimmung');
+  });
+
   it('öffnet den angekommenen Zug in der Übergabekachel und bietet seine Rückfahrt an', () => {
     const state = lightEngine();
     applyCommand(state, { type: 'interlockingMode', mode: 'automatic' });

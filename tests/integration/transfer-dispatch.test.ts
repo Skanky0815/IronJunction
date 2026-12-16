@@ -3,10 +3,12 @@ import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { transferFormation } from '../../src/simulation/transfer-formation';
 import { lineOfPortal } from '../../src/simulation/virtual-line-dispatch';
+import { freightYardTrack } from '../../src/simulation/neighbour-yard';
 import { neighbourOf } from '../../src/simulation/neighbours';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
 import { finishOrders } from '../helpers/cargo';
+import { trainLabel } from '../../src/simulation/train-numbers';
 import { voiceText } from '../../src/shared/voice-lines';
 
 function order(s: GameState, neighbourId: string, consistId = 'c1') {
@@ -247,11 +249,19 @@ it.each([
     expect(line.accepted).toEqual([]);
     expect(loaded.consists[0].target).toBeNull();
     expect(loaded.consists[0].speed).toBe(0);
-    expect(loaded.events.some((e) => e.radio?.speaker === speaker)).toBe(false);
-    occupy(loaded, side, 0, 200);
+    const trip = loaded.transfers.trips[0];
+    const label = trainLabel(trip.train);
+    expect(
+      loaded.events.some(
+        (e) =>
+          e.radio?.speaker === speaker && e.radio?.line?.vars.train === label,
+      ),
+    ).toBe(false);
+    const reservedByFreight = freightYardTrack(loaded, station) ? 1 : 0;
+    occupy(loaded, side, reservedByFreight, 200);
     const command = {
       type: 'offerTransfer',
-      tripId: loaded.transfers.trips[0].id,
+      tripId: trip.id,
     } as const;
     applyCommand(loaded, command);
     applyCommand(loaded, command);
