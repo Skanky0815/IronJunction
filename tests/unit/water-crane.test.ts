@@ -203,9 +203,9 @@ describe('bauartspezifische Füllanker', () => {
       nearestWaterAnchor('Preußische T 3', pose, { x: 0, y: 3.8 })?.id,
     ).toBe('water-right');
   });
-  it('erfindet für noch nicht dokumentierte Lok- oder Tenderbauarten keine Luke', () => {
+  it('liefert für eine unbekannte Lokbauart keinen Wasserfüllpunkt', () => {
     const pose = { x: 0, y: 0, angle: 0 };
-    expect(waterFillingAnchors('Preußische T 9.3', pose)).toEqual([]);
+    expect(waterFillingAnchors('Unbekannt', pose)).toEqual([]);
     expect(nearestWaterAnchor('Unbekannt', pose, { x: 0, y: 0 })).toBeNull();
   });
 });

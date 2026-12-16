@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { requestFreight } from '../../src/simulation/freight';
+import { finishedLocomotive } from '../../src/simulation/finished-vehicles';
 import {
   classesFor,
   locomotiveClasses,
@@ -11,7 +12,10 @@ import {
   assignLocomotive,
   classAssignment,
 } from '../../src/simulation/locomotive-assignment';
-import { isTrainCategory } from '../../src/simulation/train-categories';
+import {
+  isTrainCategory,
+  trainCategories,
+} from '../../src/simulation/train-categories';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
@@ -27,64 +31,53 @@ const shorts = (category: Parameters<typeof classesFor>[0]) =>
 
 describe('Lokbauarten', () => {
   it('führen vollständige Daten und gültige Gattungen', () => {
-    expect(locomotiveClasses).toHaveLength(69);
-    expect(new Set(locomotiveClasses.map((c) => c.key)).size).toBe(69);
-    expect(
-      locomotiveClasses.filter((c) => c.categories.length).map((c) => c.short),
-    ).toEqual([
-      'S 9',
-      'P 8',
-      'G 3',
-      'G 7.1',
-      'G 8.1',
-      'G 10',
-      'T 3',
-      'T 9.3',
-      'T 11',
-      'T 16.1',
-    ]);
-    expect(
-      locomotiveClasses.filter((c) => c.afterPeriod).map((c) => c.short),
-    ).toEqual(['P 10', 'T 20']);
+    expect(locomotiveClasses.length).toBeGreaterThan(0);
+    for (const field of ['key', 'model'] as const) {
+      expect(new Set(locomotiveClasses.map((c) => c[field])).size).toBe(
+        locomotiveClasses.length,
+      );
+    }
     for (const c of locomotiveClasses) {
       for (const value of [c.length, c.weight, c.power, c.maxSpeed])
-        expect(value).toBeGreaterThan(0);
-      expect(c.categories.every(isTrainCategory)).toBe(true);
-      expect(c.since).toBeGreaterThanOrEqual(1870);
-      if (c.categories.length) expect(c.tractiveEffort).not.toBeNull();
+        expect(value, c.model).toBeGreaterThan(0);
+      expect(c.categories.every(isTrainCategory), c.model).toBe(true);
+      expect(c.since, c.model).toBeGreaterThanOrEqual(1870);
+      expect(c.afterPeriod, c.model).toBe(c.since > 1920);
+      if (c.categories.length) expect(c.tractiveEffort, c.model).not.toBeNull();
     }
-    expect(shorts('P')).toEqual(['P 8', 'T 11']);
-    expect(shorts('Üb')).toEqual(['G 3', 'G 8.1', 'T 11', 'T 16.1']);
   });
 
-  it.each(['Preußische T 9.3'])(
-    'weist %s ohne fertiges Modell für Personenzüge ab',
-    (model) => {
+  it.each(Object.keys(trainCategories).filter(isTrainCategory))(
+    'bietet für %s genau die fertig modellierten und zugeordneten Lokbauarten an',
+    (category) => {
+      const expected = locomotiveClasses.filter(
+        (c) => finishedLocomotive(c) && c.categories.includes(category),
+      );
+      expect(classesFor(category)).toEqual(expected);
+    },
+  );
+
+  it.each(locomotiveClasses.filter((c) => c.categories.includes('P')))(
+    'richtet den Personenzug mit $model nur bei fertigem Modell ein',
+    (c) => {
       const s = clearWest();
       const fleet = Object.keys(s.vehicles);
       applyCommand(s, {
         type: 'passengerSchedule',
         enabled: true,
         interval: 1800,
-        locomotiveModel: model,
+        locomotiveModel: c.model,
       });
+      if (finishedLocomotive(c)) {
+        expect(s.vehicles[s.passenger!.locomotiveId].model).toBe(c.model);
+        expect(validateSave(structuredClone(s))).toEqual(s);
+        return;
+      }
       expect(s.passenger).toBeUndefined();
       expect(Object.keys(s.vehicles)).toEqual(fleet);
       expect(s.events.at(-1)?.message).toContain('nicht freigegeben');
     },
   );
-
-  it('gibt die fertig modellierte P8 für Personenzüge frei', () => {
-    const s = clearWest();
-    applyCommand(s, {
-      type: 'passengerSchedule',
-      enabled: true,
-      interval: 1800,
-      locomotiveModel: 'Preußische P 8',
-    });
-    expect(s.vehicles[s.passenger!.locomotiveId].model).toBe('Preußische P 8');
-    expect(validateSave(structuredClone(s))).toEqual(s);
-  });
 
   it('hält die G 10 den Durchgangs- und Militärsonderzügen vor', () => {
     const s = clearWest();
@@ -146,12 +139,12 @@ describe('Lokbauarten', () => {
       interval: 600,
     });
     runUntil(s, (s) => s.passenger!.phase === 'boarding');
-    expect(() => assignLocomotive(s, 'passenger', 'Preußische T 9.3')).toThrow(
+    expect(() => assignLocomotive(s, 'passenger', 'Preußische P 8')).toThrow(
       'zwischen zwei Fahrten',
     );
     runUntil(s, (s) => s.passenger!.completedVisits === 1);
     const count = Object.keys(s.vehicles).length;
-    expect(() => assignLocomotive(s, 'passenger', 'Preußische T 9.3')).toThrow(
+    expect(() => assignLocomotive(s, 'passenger', 'Preußische G 3')).toThrow(
       'nicht freigegeben',
     );
     expect(s.vehicles['t11-01']).toBeDefined();

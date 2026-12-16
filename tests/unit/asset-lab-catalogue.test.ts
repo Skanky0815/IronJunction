@@ -14,9 +14,14 @@ describe('gemeinsamer Objektkatalog der Dev-Seite', () => {
         .filter((d) => d.vehicle)
         .map((d) => d.vehicle!().model),
     );
-    expect(locomotiveClasses).toHaveLength(69);
+    const finishedLocomotives = locomotiveClasses.filter(finishedLocomotive);
+    expect(
+      Object.keys(LAB_CATALOGUE)
+        .filter((key) => key.startsWith('loco:'))
+        .sort(),
+    ).toEqual(finishedLocomotives.map((c) => `loco:${c.key}`).sort());
     for (const c of [
-      ...locomotiveClasses.filter(finishedLocomotive),
+      ...finishedLocomotives,
       ...wagonClasses.filter(finishedWagon),
     ])
       expect(models.has(c.model), c.model).toBe(true);

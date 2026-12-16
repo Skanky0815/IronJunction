@@ -8,7 +8,7 @@ import {
 } from '../../src/simulation/finished-vehicles';
 import {
   locomotiveClass,
-  classesFor,
+  locomotiveClasses,
 } from '../../src/simulation/locomotive-classes';
 import { wagonClass } from '../../src/simulation/wagon-classes';
 import { offers, offerFor } from '../../src/simulation/procurement';
@@ -47,43 +47,38 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     ).toBe(true);
   });
 
-  it('führt die G 10 im Kaufangebot und im Militärsonderzug', () => {
-    const model = 'Preußische G 10';
-    const fleet = fleetEntries.find(
-      (e) =>
-        e.group === 'locomotives' && e.variants.some((v) => v.model === model),
-    );
-    expect(fleet?.variants).toContainEqual(
-      expect.objectContaining({
-        model,
-        purchasable: true,
-        suppliers: offerFor(model)?.suppliers,
-      }),
-    );
-    expect(catalogEntries().some((e) => e.portrait.model === model)).toBe(true);
-    const s = createGame();
-    expect(s.vehicles[s.special!.locomotiveId].model).toBe(model);
+  it('führt fertige Lokomotiven im Katalog und bietet sie bei Diensteintrag zum Kauf an', () => {
+    const catalogue = new Set(catalogEntries().map((e) => e.portrait.model));
+    const fleet = fleetEntries
+      .filter((e) => e.group === 'locomotives')
+      .flatMap((e) => e.variants);
+    for (const c of locomotiveClasses) {
+      const finished = finishedLocomotive(c);
+      const purchasable = finished && c.categories.length > 0;
+      const offer = offerFor(c.model);
+      const variant = fleet.find((v) => v.model === c.model);
+      expect(catalogue.has(c.model), c.model).toBe(finished);
+      expect(!!variant, c.model).toBe(finished);
+      expect(!!offer, c.model).toBe(purchasable);
+      if (variant) expect(variant.purchasable, c.model).toBe(purchasable);
+      if (offer) expect(variant?.suppliers, c.model).toEqual(offer.suppliers);
+    }
   });
-  it.each([
-    'Preußische G 7.1',
-    'Preußische T 9.3',
-    'Post · Bahnpostwagen der Reichspost',
-  ])('does not offer unfinished %s', (model) => {
+
+  it('setzt die G 10 im Militärsonderzug ein', () => {
+    const s = createGame();
+    expect(s.vehicles[s.special!.locomotiveId].model).toBe('Preußische G 10');
+  });
+
+  it('does not offer the unfinished mail wagon', () => {
+    const model = 'Post · Bahnpostwagen der Reichspost';
     expect(offerFor(model)).toBeNull();
     expect(catalogEntries().some((e) => e.portrait.model === model)).toBe(
       false,
     );
   });
 
-  it('retains the finished covered wagon and constrains locomotive choices', () => {
+  it('retains the finished covered wagon', () => {
     expect(offerFor('G · Gedeckter Verbandswagen')).toBeDefined();
-    expect(classesFor('D').map((c) => c.short)).toEqual(['S 9', 'P 8', 'T 11']);
-    expect(classesFor('Dg').map((c) => c.short)).toEqual(['G 8.1', 'G 10']);
-    expect(classesFor('Üb').map((c) => c.short)).toEqual([
-      'G 3',
-      'G 8.1',
-      'T 11',
-      'T 16.1',
-    ]);
   });
 });

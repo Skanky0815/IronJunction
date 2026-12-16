@@ -173,15 +173,14 @@ describe('Rangierer-Slot der Loks (#251)', () => {
       await import('../../src/shared/shunter-platforms');
     const { locoShuntingSteps } =
       await import('../../src/rendering/loco-shunting-steps');
-    const finishedModels = locomotiveClasses
-      .filter(finishedLocomotive)
-      .map((spec) => spec.model);
+    const finishedModels = locomotiveClasses.filter(finishedLocomotive);
     expect(Object.keys(SHUNTER_LOCO_SLOTS).sort()).toEqual(
-      finishedModels.sort(),
+      finishedModels.map((c) => c.model).sort(),
     );
-    for (const [model, slots] of Object.entries(SHUNTER_LOCO_SLOTS)) {
+    for (const { model, tender } of finishedModels) {
+      const slots = SHUNTER_LOCO_SLOTS[model];
       const parts = locoShuntingSteps(model, 'lok', false);
-      if (model.startsWith('Preußische T ')) {
+      if (!tender) {
         expect(parts).toHaveLength(0);
         expect(slots.front).toEqual(slots.rear);
         expect(slots.front.beam).toBeNull();
