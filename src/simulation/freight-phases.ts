@@ -1,3 +1,9 @@
+import {
+  freightInboundDirection,
+  freightOrigin,
+  freightOutboundDirection,
+  freightOriginName,
+} from './freight-direction';
 import { freightBrakeReason, freightBrakeRule } from './freight-brakes';
 import { stationArrival, stationOf, stationApproach } from './station-arrival';
 import { preparePwTurn } from './freight-pw-route';
@@ -50,8 +56,8 @@ type Freight = NonNullable<GameState['freight']>;
 type Front = ReturnType<typeof locate>;
 export const OUTBOUND_TRACK_BLOCKED =
   'Übergabegleis noch durch einen anderen Verband belegt. Rangierlok zuerst aus dem Gleis fahren.';
-export function transferPortal(s: GameState) {
-  return serviceEntry(s.network, 'freight', 'west');
+export function transferPortal(s: GameState, origin = freightOrigin(s)) {
+  return serviceEntry(s.network, 'freight', freightInboundDirection(origin));
 }
 function leaveTransfer(s: GameState, c: Consist, mode: 'train' | 'shunt') {
   const goal = exitGoal(s.network, transferPortal(s));
@@ -167,7 +173,11 @@ function deliverWagons(s: GameState, c: Consist, p: Front) {
   freightPhase(s, 'clearingWest');
 }
 function westClearStop(s: GameState, c: Consist) {
-  return pullOutStop(s.network, 'west', consistLength(s, c));
+  return pullOutStop(
+    s.network,
+    freightInboundDirection(freightOrigin(s)),
+    consistLength(s, c),
+  );
 }
 function atStop(p: Front, edgeId: string, distance: number) {
   return p.edgeId === edgeId && Math.abs(p.distance - distance) < 0.1;
@@ -199,6 +209,7 @@ function leaveWithPw(s: GameState, c: Consist, p: Front) {
     s.vehicles[s.freight!.locomotiveId].length +
     freightBaggage().length +
     COUPLER_GAP;
+  if (s.freight!.deliveryOnly) return completeVisit(s, s.freight!, c);
   if (
     !s.freight!.wagons.length &&
     s.freight!.incomingIds.length &&
@@ -206,7 +217,7 @@ function leaveWithPw(s: GameState, c: Consist, p: Front) {
   )
     return completeVisit(s, s.freight!, c);
   freightPhase(s, 'waiting');
-  c.status = 'Wartet mit Pw · Lindenau';
+  c.status = `Wartet mit Pw · ${freightOriginName(freightOrigin(s))}`;
 }
 function outboundTrackBlocked(s: GameState, f: Freight, c: Consist) {
   return occupancy(s).some(
@@ -227,7 +238,12 @@ function coupleOutbound(s: GameState, f: Freight, c: Consist) {
     return;
   }
   quiet(s, { type: 'reverse', consistId: c.id });
-  announceDeparture(s, 'freight', c, 'east');
+  announceDeparture(
+    s,
+    'freight',
+    c,
+    freightOutboundDirection(freightOrigin(s)),
+  );
   freightPhase(s, 'departing');
 }
 function collectTrain(s: GameState, f: Freight, c: Consist, p: Front) {
@@ -257,7 +273,7 @@ export function completeVisit(s: GameState, f: Freight, c: Consist) {
   const orders = s.orders.filter(
     (o) => o.phase === 'ready' && f.outboundIds?.includes(o.vehicleId),
   );
-  const wait = deliveryWait(s, 'lindenau', orders);
+  const wait = deliveryWait(s, freightOrigin(s), orders);
   if (wait && f.outboundIds?.length) {
     f.phase = 'departing';
     return freightWaiting(s, wait);
@@ -269,10 +285,11 @@ export function completeVisit(s: GameState, f: Freight, c: Consist) {
     wagons: structuredClone(f.wagons),
     incomingIds: [...f.incomingIds],
     outboundIds: [...(f.outboundIds ?? [])],
+    ...(f.stockIds?.length ? { stockIds: [...f.stockIds] } : {}),
     departedAt: s.time,
   });
   f.availableAt = s.time;
-  c.status = 'Abgefahren · Lindenau';
+  c.status = `Abgefahren · ${freightOriginName(freightOrigin(s))}`;
   for (const order of orders) deliverToNeighbour(s, order);
 }
 function depart(s: GameState, f: Freight, c: Consist, p: Front) {

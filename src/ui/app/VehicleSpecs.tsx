@@ -3,6 +3,7 @@ import { wagonClass } from '../../simulation/wagon-classes';
 import { automaticConsist } from '../../simulation/freight';
 import type { VehicleProps } from './derive';
 import { WorkshopInfo } from './WorkshopInfo';
+import { WagonCard } from './WagonCard';
 import { Spec } from './Spec';
 import { LocomotiveSupplies } from './LocomotiveSupplies';
 import { currentVmax } from '../../simulation/speed-profile';
@@ -56,6 +57,7 @@ function WagonAvailability({ ctx, vehicle, consist }: VehicleProps) {
     vehicle.kind !== 'wagon' ||
     !wagonClass(vehicle.model)?.goods ||
     vehicle.orderId !== null ||
+    !!ctx.state.transfers.wagonDestinations[vehicle.id] ||
     vehicle.load !== 0 ||
     consist.offstage ||
     automaticConsist(ctx.state, consist)
@@ -80,6 +82,7 @@ export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
           </Spec>
         )}
         <SupplySpecs vehicle={vehicle} />
+        <WagonCard {...{ ctx, vehicle, consist }} />
         <WorkshopInfo ctx={ctx} vehicle={vehicle} consist={consist} />
         <WagonAvailability ctx={ctx} vehicle={vehicle} consist={consist} />
       </dl>

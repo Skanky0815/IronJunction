@@ -9,6 +9,7 @@ import { pickupDemand } from '../../simulation/transfer-pickup';
 import { trainLabel } from '../../simulation/train-numbers';
 import { ReturnWagons, useChoice } from './ReturnWagons';
 import { TransferConsist } from './TransferConsist';
+import { ReturnSchedule } from './ReturnSchedule';
 import { CoalPurchase } from './CoalPurchase';
 import { LineForecast } from './LineForecast';
 
@@ -89,6 +90,8 @@ export function ReturnPlan(p: VehicleProps & { trip: TransferTrip }) {
     <>
       <TransferConsist {...p} consist={consist} choice={choice} />
       <section className="transfer-actions" aria-label="Übergabeprüfung">
+        {trip.waitReason && <p role="status">{trip.waitReason}</p>}
+        <ReturnSchedule state={ctx.state} trip={trip} />
         <CoalPurchase ctx={ctx} trip={trip} />
         <ReturnForm {...{ ctx, trip, consist, choice, wagons }} />
       </section>
@@ -128,7 +131,31 @@ function ReturnForm({ ctx, trip, consist, choice, wagons }: ReturnProps) {
       />
       {reason && <p className="subtle">{reason}</p>}
       <ReturnButton count={ids.length} report={report} disabled={!!reason} />
+      <RecallLocomotive {...{ ctx, trip }} count={ids.length} />
     </form>
+  );
+}
+
+function RecallLocomotive({
+  ctx,
+  trip,
+  count,
+}: {
+  ctx: AppCtx;
+  trip: TransferTrip;
+  count: number;
+}) {
+  if (!trip.draft || !count) return null;
+  return (
+    <button
+      type="button"
+      className="secondary"
+      onClick={() =>
+        submitReturn(ctx, trip, [], returnFormation(ctx.state, trip, []))
+      }
+    >
+      Lok als Lz zurückholen
+    </button>
   );
 }
 

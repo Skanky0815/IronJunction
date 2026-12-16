@@ -1,3 +1,5 @@
+import { transferTrackChoice } from './neighbour-yard';
+import { matchesWagonNote, wagonNote } from './transfer-wagon-note';
 import { departures } from './service-dispatch';
 import { locate, routeTo } from './track';
 import type {
@@ -52,6 +54,8 @@ export function offeredRouteOwner(
 function dispatchHold(s: GameState, trip: TransferTrip) {
   const line = lineOfPortal(s, trip.portalId);
   const name = neighbourOf(s.network, line.id).name;
+  const c = s.consists.find((other) => other.id === trip.consistId);
+  if (c && trip.note && !matchesWagonNote(s, trip, c)) return CHANGED_NOTE;
   if (!line.accepted.includes(trip.consistId))
     return trip.offered
       ? `Wartet auf Zusage aus ${name}.`
@@ -62,11 +66,12 @@ function dispatchHold(s: GameState, trip: TransferTrip) {
 }
 
 export function transferHold(s: GameState, consistId: string) {
-  if (s.interlockingMode !== 'manual') return null;
   const trip = s.transfers.trips.find(
     (t) => t.phase === 'ordered' && t.consistId === consistId,
   );
-  return trip ? dispatchHold(s, trip) : null;
+  return trip && (s.interlockingMode === 'manual' || trip.draft)
+    ? dispatchHold(s, trip)
+    : null;
 }
 
 function response(s: GameState, trip: TransferTrip, line: LineBlockState) {
@@ -92,6 +97,8 @@ function response(s: GameState, trip: TransferTrip, line: LineBlockState) {
 function requestPlace(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineOfPortal(s, trip.portalId);
   if (!trip.offered || line.accepted.includes(c.id)) return null;
+  if (trip.note && !matchesWagonNote(s, trip, c)) return CHANGED_NOTE;
+  if (trip.note) return requestTrackPlace(s, trip, line, c);
   const result = response(s, trip, line);
   const neighbour = neighbourOf(s.network, line.id).name;
   const reason =
@@ -115,6 +122,33 @@ function requestPlace(s: GameState, trip: TransferTrip, c: Consist) {
   return reason;
 }
 
+const CHANGED_NOTE =
+  'Güterwagenzettel geändert. Übergabe abmelden und erneut anbieten.';
+
+function requestTrackPlace(
+  s: GameState,
+  trip: TransferTrip,
+  line: LineBlockState,
+  c: Consist,
+) {
+  const choice = transferTrackChoice(s, trip, c);
+  const station = neighbourOf(s.network, line.id).name;
+  if (choice === 'no-set-out-track')
+    return `${station}: Kein Platz zum Absetzen.`;
+  if (choice === 'no-receiving-track')
+    return `${station}: Kein freies Aufnahmegleis für diesen Zug.`;
+  trip.tracks = choice;
+  const message = acceptTrain(s, line, c.id);
+  if (message)
+    radio(
+      s,
+      dispatcherCall(s, trip.neighbourId, c),
+      `${message} Aufnahme ${choice.receiving}${choice.setOut ? ` · Absetzen ${choice.setOut}` : ''}.`,
+      'success',
+    );
+  return null;
+}
+
 export function offerTransfer(s: GameState, tripId: string) {
   if (s.interlockingMode !== 'manual')
     throw Error('Die Automatik übernimmt die Zugmeldung.');
@@ -131,15 +165,18 @@ export function offerTransfer(s: GameState, tripId: string) {
   )
     throw Error('Die Fahrt kann nicht erneut angeboten werden.');
   if (!checkTransferFormation(s, trip, c)) return;
+  if (trip.draft) trip.note = wagonNote(s, c, trip.neighbourId);
   trip.offered = true;
   dispatchTransfer(s, trip, c);
 }
 
 export function dispatchTransfer(s: GameState, trip: TransferTrip, c: Consist) {
   const reason =
-    s.interlockingMode === 'manual'
-      ? (requestPlace(s, trip, c) ?? dispatchHold(s, trip))
-      : null;
+    trip.note && !matchesWagonNote(s, trip, c)
+      ? CHANGED_NOTE
+      : s.interlockingMode === 'manual' || trip.draft
+        ? (requestPlace(s, trip, c) ?? dispatchHold(s, trip))
+        : null;
   if (reason || (trip.waitReason && c.status === trip.waitReason))
     c.status = reason ?? 'Fahrauftrag erteilt';
   trip.waitReason = reason ?? '';

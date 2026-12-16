@@ -138,7 +138,15 @@ function operations() {
     workshop: { queue: [], sand: SAND_STOCK },
     shunting: [],
     shuntPermits: [],
-    transfers: { serial: 0, trips: [], pickups: [] },
+    transfers: {
+      serial: 0,
+      drafts: [],
+      wagonRequests: [],
+      trips: [],
+      pickups: [],
+      wagonDestinations: {},
+      parkedWagons: [],
+    },
   };
 }
 
@@ -148,7 +156,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 104,
+    version: 105,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

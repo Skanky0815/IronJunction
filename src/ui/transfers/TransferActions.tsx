@@ -4,6 +4,10 @@ import type { TransferTrip } from '../../shared/types';
 import { FormationReview } from './FormationReview';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { openTrip } from '../../simulation/transfer-depart';
+import { transferDraft } from '../../simulation/transfer-drafts';
+import { ReturnSchedule } from './ReturnSchedule';
+import { WagonNotePanel } from './WagonNotePanel';
+import { TransferDraftForm } from './TransferDraftForm';
 import { tripText } from './trip-text';
 
 type TripProps = { ctx: AppCtx; trip: TransferTrip; review: () => void };
@@ -11,6 +15,7 @@ function TripStatus({ ctx, trip, review }: TripProps) {
   return (
     <>
       <p role="status">{tripText(ctx.state, trip)}</p>
+      <ReturnSchedule state={ctx.state} trip={trip} />
       {trip.phase === 'ordered' && (
         <div className="button-row">
           <button className="secondary" onClick={review}>
@@ -63,28 +68,73 @@ export function TransferActions({ ctx, vehicle, consist }: VehicleProps) {
   const neighbourId = trip?.neighbourId ?? destination;
   return (
     <section className="transfer-actions" aria-label="Übergabeprüfung">
+      {neighbourId && ctx.state.interlockingMode === 'manual' && (
+        <WagonNotePanel {...{ ctx, consist, neighbourId, trip }} />
+      )}
       {trip && !review ? (
         <TripStatus ctx={ctx} trip={trip} review={() => setReview(true)} />
       ) : (
-        <>
-          {!trip && (
-            <DestinationChoice
-              ctx={ctx}
-              value={destination}
-              change={setDestination}
-            />
-          )}
-          {neighbourId && (
-            <FormationReview
-              ctx={ctx}
-              consist={consist}
-              neighbourId={neighbourId}
-              onClose={() => ctx.ui.panels.setServiceDialog(null)}
-            />
-          )}
-        </>
+        <TransferReview
+          {...{
+            ctx,
+            vehicle,
+            consist,
+            trip,
+            neighbourId,
+            destination,
+            setDestination,
+          }}
+        />
       )}
     </section>
+  );
+}
+
+type ReviewProps = VehicleProps & {
+  trip: TransferTrip | null;
+  neighbourId: string;
+  destination: string;
+  setDestination: (id: string) => void;
+};
+
+function TransferReview(props: ReviewProps) {
+  const { ctx, consist, trip, neighbourId } = props;
+  return (
+    <>
+      {!trip && <TransferPlanning {...props} />}
+      {neighbourId && (
+        <FormationReview
+          ctx={ctx}
+          consist={consist}
+          neighbourId={neighbourId}
+          onClose={() => ctx.ui.panels.setServiceDialog(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function TransferPlanning({
+  ctx,
+  vehicle,
+  neighbourId,
+  destination,
+  setDestination,
+}: ReviewProps) {
+  return (
+    <>
+      <DestinationChoice
+        ctx={ctx}
+        value={destination}
+        change={setDestination}
+      />
+      {neighbourId && ctx.state.interlockingMode === 'manual' && (
+        <TransferDraftForm
+          {...{ ctx, neighbourId }}
+          locomotiveId={vehicle.id}
+        />
+      )}
+    </>
   );
 }
 
@@ -96,7 +146,10 @@ function cancel(ctx: AppCtx, trip: TransferTrip) {
 function useDestination(ctx: AppCtx, locomotiveId: string) {
   const trip = openTrip(ctx.state, locomotiveId);
   const [destination, setDestination] = useState(
-    () => neighbourStations(ctx.state.network)[0]?.id ?? '',
+    () =>
+      transferDraft(ctx.state, locomotiveId)?.neighbourId ??
+      neighbourStations(ctx.state.network)[0]?.id ??
+      '',
   );
   return { trip, destination, setDestination };
 }

@@ -1,3 +1,9 @@
+import {
+  loadingTrack,
+  placeLoadedWagons,
+  remainingYardLength,
+} from './neighbour-yard-work';
+import { wagonsForNeed } from './transfer-wagon-need';
 import type {
   FreightWagonSpec,
   GameState,
@@ -63,7 +69,21 @@ function plan(s: GameState, trip: TransferTrip, key: string) {
   const limit = Math.min(room, MAX_VISITING_TRAIN_LENGTH);
   const serves = (t: TransportOrder) =>
     t.from === trip.neighbourId || t.to === trip.neighbourId;
-  return planFreightWagons(s, key, loco.length, limit, serves);
+  const need = trip.draft?.need;
+  if (!need) return planFreightWagons(s, key, loco.length, limit, serves);
+  const missing = need.count - wagonsForNeed(s, trip, need).length;
+  if (!need.loaded || missing <= 0) return [];
+  return planFreightWagons(
+    s,
+    key,
+    loco.length,
+    limit,
+    (t) =>
+      t.from === trip.neighbourId &&
+      t.to === need.destination &&
+      t.commodity === need.commodity,
+    { classKey: need.classKey, maxWagons: missing },
+  );
 }
 
 function install(
@@ -110,6 +130,9 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
 export function providePickupWagons(s: GameState, trip: TransferTrip) {
   const id = (s.transfers.pickups.at(-1)?.id ?? 0) + 1;
   const plans = plan(s, trip, `abholung-${id}`);
+  const cargo = trip.draft?.need?.commodity;
+  const track = cargo && loadingTrack(trip.neighbourId, cargo);
+  if (track && !fitsLoadingTrack(s, trip, id, plans, track.id)) return 0;
   if (!plans.length) return 0;
   const pickup: TransferPickup = {
     id,
@@ -118,9 +141,25 @@ export function providePickupWagons(s: GameState, trip: TransferTrip) {
     wagons: plans.map((p, i) => ({ ...p.spec, slot: i + 1 })),
   };
   s.transfers.pickups.push(pickup);
-  park(s, trip, install(s, pickup, plans));
+  const ids = install(s, pickup, plans);
+  if (track) placeLoadedWagons(s, trip, track.id, ids);
+  park(s, trip, ids);
   updateTransports(s);
   return plans.length;
+}
+
+function fitsLoadingTrack(
+  s: GameState,
+  trip: TransferTrip,
+  id: number,
+  plans: PlannedFreightWagon[],
+  track: string,
+) {
+  const length = plans.reduce(
+    (sum, p, i) => sum + pickupWagon(p.spec, id, i + 1, s.seed).length,
+    0,
+  );
+  return length <= remainingYardLength(s, trip, track);
 }
 
 export function tripWagons(s: GameState, trip: TransferTrip) {
@@ -144,6 +183,9 @@ function release(s: GameState, id: string) {
   s.orders = s.orders.filter((x) => x.vehicleId !== id);
   for (const c of s.consists)
     c.vehicleIds = c.vehicleIds.filter((x) => x !== id);
+  s.transfers.parkedWagons = s.transfers.parkedWagons.filter(
+    (w) => w.vehicleId !== id,
+  );
   delete s.vehicles[id];
 }
 

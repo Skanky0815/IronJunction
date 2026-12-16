@@ -40,6 +40,12 @@ export function dayEndBlockers(s: GameState) {
     if (
       trip.phase !== 'ordered' &&
       trip.phase !== 'arrived' &&
+      !(
+        trip.draft &&
+        trip.phase === 'returning' &&
+        !trip.returnDeparted &&
+        waitingOffstage(s, trip.consistId)
+      ) &&
       !(trip.phase === 'departed' && waitingOffstage(s, trip.consistId))
     )
       trains.push(trainLabel(trip.train));

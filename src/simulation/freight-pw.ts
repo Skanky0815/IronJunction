@@ -1,3 +1,8 @@
+import {
+  freightInboundDirection,
+  freightOrigin,
+  freightOutboundDirection,
+} from './freight-direction';
 import { pwArrivalStop } from './freight-pw-arrival';
 import { followSetBypass, pwTurnStop } from './freight-pw-route';
 import { automaticDispatch } from './dispatcher';
@@ -68,7 +73,12 @@ export function parkFreightPw(
   const arriving = f.phase === 'pwArriving';
   const stop = arriving
     ? pwArrivalStop(s, c)
-    : pwTurnStop(s.network, f, 'holding');
+    : pwTurnStop(
+        s.network,
+        f,
+        'holding',
+        freightOutboundDirection(freightOrigin(s)),
+      );
   if (!stop) return;
   if (at(s, c, stop)) return detachPw(s, c);
   dispatch(s, c, stop.edgeId, stop.distance, arriving ? 'train' : 'shunt');
@@ -126,7 +136,11 @@ function noWay(s: GameState, c: Consist, stop: Stop) {
 }
 
 function bypass(s: GameState, c: Consist, dispatch: FreightDispatch) {
-  const stop = pullOutStop(s.network, 'east', consistLength(s, c));
+  const stop = pullOutStop(
+    s.network,
+    freightOutboundDirection(freightOrigin(s)),
+    consistLength(s, c),
+  );
   if (pastStation(s, c, stop)) return freightPhase(s, 'pwClearingEast');
   if (noWay(s, c, stop))
     return freightWaiting(s, 'Kein freier Weg zum anderen Pw-Ende.');
@@ -180,18 +194,20 @@ export function turnFreightPw(
   c: Consist,
   dispatch: FreightDispatch,
 ) {
+  const inbound = freightInboundDirection(freightOrigin(s));
+  const outbound = freightOutboundDirection(freightOrigin(s));
   switch (s.freight!.phase) {
     case 'pwArriving':
       return parkFreightPw(s, c, dispatch);
     case 'pwClearingWest':
-      return clearHead(s, c, 'west', 'pwBypass', dispatch);
+      return clearHead(s, c, inbound, 'pwBypass', dispatch);
     case 'pwBypass':
       return bypass(s, c, dispatch);
     case 'pwClearingEast':
-      return clearHead(s, c, 'east', 'pwCoupling', dispatch);
+      return clearHead(s, c, outbound, 'pwCoupling', dispatch);
     case 'pwCoupling':
       return couplePw(s, c, dispatch);
     case 'pwReturnForPickup':
-      return clearHead(s, c, 'east', 'collecting', dispatch);
+      return clearHead(s, c, outbound, 'collecting', dispatch);
   }
 }

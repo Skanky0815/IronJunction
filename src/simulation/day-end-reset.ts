@@ -60,6 +60,19 @@ function dropAnnouncements(s: GameState) {
   s.timetable.precedence = null;
 }
 
+function parkPendingReturns(s: GameState) {
+  for (const trip of s.transfers.trips) {
+    if (!trip.draft || trip.phase !== 'returning' || trip.returnDeparted)
+      continue;
+    trip.phase = 'arrived';
+    trip.returnAt = null;
+    trip.waitReason = 'Abgestellt · Dienstende';
+    trip.formation.settled = true;
+    const c = s.consists.find((other) => other.id === trip.consistId);
+    if (c) delete c.train;
+  }
+}
+
 function clearLineBlocks(s: GameState) {
   s.lineBlocks = s.lineBlocks.map((b) => ({
     id: b.id,
@@ -74,6 +87,8 @@ function clearLineBlocks(s: GameState) {
 
 export function clearNight(s: GameState) {
   cancelOrderedTransfers(s);
+  parkPendingReturns(s);
+  s.transfers.drafts = [];
   for (const c of s.consists) if (!c.offstage) parkConsist(s, c);
   cancelShuntingOrders(s);
   s.reservations = [];

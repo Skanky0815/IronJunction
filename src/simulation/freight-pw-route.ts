@@ -1,3 +1,4 @@
+import { freightInboundDirection, freightOrigin } from './freight-direction';
 import type {
   Consist,
   GameState,
@@ -38,13 +39,23 @@ export function pwTurnStop(
   };
 }
 
+function freightOriginStart(s: GameState) {
+  return portalStart(
+    serviceEntry(
+      s.network,
+      'freight',
+      freightInboundDirection(freightOrigin(s)),
+    ),
+  );
+}
+
 function turnCandidate(s: GameState, c: Consist, edgeId: string) {
   const marker = s.network.stopMarkers.find(
     (m) => m.kind === 'stop' && m.position.edgeId === edgeId,
   );
   if (!marker || s.network.edges[edgeId].geometry.length < consistLength(s, c))
     return [];
-  const start = portalStart(serviceEntry(s.network, 'freight', 'west'));
+  const start = freightOriginStart(s);
   const route = routeTo(
     s.network,
     start,

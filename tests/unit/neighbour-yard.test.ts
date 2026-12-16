@@ -1,0 +1,79 @@
+import { expect, it } from 'vitest';
+import type { TransferTrip } from '../../src/shared/types';
+import { createWorld } from '../../src/simulation/world';
+import { transferTrackChoice } from '../../src/simulation/neighbour-yard';
+import { transferFormation } from '../../src/simulation/transfer-formation';
+
+function yard() {
+  const state = createWorld();
+  const consist = state.consists.find((c) => c.id === 'c1')!;
+  const wagons = state.consists.find((c) => c.id === 'c3')!;
+  consist.vehicleIds.push(...wagons.vehicleIds);
+  state.consists = state.consists.filter((c) => c !== wagons);
+  const note = wagons.vehicleIds.map((vehicleId, i) => ({
+    vehicleId,
+    orderId: null,
+    destination: i === 0 ? 'westhafen' : null,
+    setOut: i === 0,
+  }));
+  const trip: TransferTrip = {
+    id: 'fahrt',
+    consistId: consist.id,
+    locomotiveId: 'lok-01',
+    phase: 'ordered',
+    neighbourId: 'westhafen',
+    portalId: 'west',
+    direction: 'west',
+    train: { number: 45002, category: 'Üb' },
+    offered: true,
+    note,
+    orderedAt: state.time,
+    departedAt: null,
+    arrivedAt: null,
+    returnAt: null,
+    waitReason: '',
+    formation: {
+      ...transferFormation(state, consist, 'westhafen'),
+      acceptViolations: false,
+      settled: false,
+    },
+  };
+  return { state, consist, trip };
+}
+
+it('vergibt Aufnahme und Absetzen gemeinsam und lässt das letzte Gleis über eine zweite Zufahrt nicht doppelt zu', () => {
+  const { state, consist, trip } = yard();
+  const choice = transferTrackChoice(state, trip, consist);
+  expect(choice).toEqual({ receiving: 'G1', setOut: 'G2' });
+  if (typeof choice === 'string') throw Error(choice);
+  state.transfers.trips.push({ ...trip, tracks: choice });
+  const other = {
+    ...trip,
+    id: 'andere-fahrt',
+    consistId: 'anderer-zug',
+    portalId: 'westhafen-andere-zufahrt',
+  };
+  expect(transferTrackChoice(state, other, consist)).toBe('no-receiving-track');
+  state.transfers.trips = [];
+  expect(transferTrackChoice(state, other, consist)).toEqual(choice);
+});
+
+it('hält die Zusage zurück, wenn ein freies Aufnahmegleis ohne Absetzplatz übrig ist', () => {
+  const { state, consist, trip } = yard();
+  const [a, b, c] = trip.note!.map((w) => w.vehicleId);
+  state.vehicles[a].length = 210;
+  state.vehicles[b].length = 20;
+  state.vehicles[c].length = 10;
+  state.vehicles.block1 = { ...state.vehicles[b], id: 'block1', length: 60 };
+  state.vehicles.block2 = { ...state.vehicles[b], id: 'block2', length: 20 };
+  state.transfers.parkedWagons = [
+    { neighbourId: 'westhafen', track: 'G2', vehicleId: 'block1' },
+    { neighbourId: 'westhafen', track: 'G3', vehicleId: 'block2' },
+  ];
+  expect(transferTrackChoice(state, trip, consist)).toBe('no-set-out-track');
+  state.transfers.parkedWagons.pop();
+  expect(transferTrackChoice(state, trip, consist)).toEqual({
+    receiving: 'G1',
+    setOut: 'G3',
+  });
+});

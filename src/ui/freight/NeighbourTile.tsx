@@ -4,6 +4,8 @@ import { trainLabel } from '../../simulation/train-numbers';
 import { serviceTrain } from '../../simulation/train-services';
 import type { AppCtx } from '../app/derive';
 import { openTransfer } from '../transfers/open-transfer';
+import { NeighbourYardStatus } from './NeighbourYardStatus';
+import { NeighbourWagonRequests } from './NeighbourWagonRequests';
 import { tripText } from '../transfers/trip-text';
 
 const FREIGHT_STATION: IndustryId = 'lindenau';
@@ -48,13 +50,15 @@ function OwnTrips({ ctx, id }: { ctx: AppCtx; id: IndustryId }) {
 
 export function NeighbourTile({ ctx, id }: { ctx: AppCtx; id: IndustryId }) {
   const foreign = id === FREIGHT_STATION;
-  const own = ctx.state.transfers.trips.some((t) => t.neighbourId === id);
-  if (!industry(id).external || (!foreign && !own)) return null;
+  if (!industry(id).external || (id !== 'westhafen' && id !== 'lindenau'))
+    return null;
   return (
     <div className="kpi-tile freight-request">
       <span>Übergabe</span>
       {foreign && <ForeignFreight ctx={ctx} />}
       <OwnTrips ctx={ctx} id={id} />
+      <NeighbourWagonRequests ctx={ctx} neighbourId={id} />
+      <NeighbourYardStatus state={ctx.state} neighbourId={id} />
     </div>
   );
 }

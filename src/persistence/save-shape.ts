@@ -242,7 +242,15 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     workshop: { queue: [''], sand: 0 },
     shunting: [{}],
     shuntPermits: [{ consistId: '', markerId: '', passed: false }],
-    transfers: { serial: 0, trips: [{}], pickups: [{}] },
+    transfers: {
+      serial: 0,
+      drafts: [{}],
+      wagonRequests: [{}],
+      trips: [{}],
+      pickups: [{}],
+      wagonDestinations: {},
+      parkedWagons: [{}],
+    },
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
 }

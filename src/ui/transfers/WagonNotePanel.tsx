@@ -1,0 +1,89 @@
+import type { Consist, TransferTrip } from '../../shared/types';
+import {
+  canSetWagonDestination,
+  wagonNote,
+} from '../../simulation/transfer-wagon-note';
+import { neighbourStations } from '../../simulation/neighbour-stock';
+import type { AppCtx } from '../app/derive';
+
+type Props = {
+  ctx: AppCtx;
+  consist: Consist;
+  neighbourId: string;
+  trip: TransferTrip | null;
+};
+
+function choose(ctx: AppCtx, wagonIds: string[], neighbourId: string | null) {
+  ctx.command({ type: 'setTransferWagonDestination', wagonIds, neighbourId });
+}
+
+function WagonDestination({ ctx, id }: { ctx: AppCtx; id: string }) {
+  const stations = neighbourStations(ctx.state.network);
+  return (
+    <select
+      aria-label={`Ziel ${ctx.state.vehicles[id].number}`}
+      value={ctx.state.transfers.wagonDestinations[id] ?? ''}
+      onChange={(e) => choose(ctx, [id], e.target.value || null)}
+    >
+      <option value="">Kein Wagenziel</option>
+      {stations.map((station) => (
+        <option key={station.id} value={station.id}>
+          {station.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
+  const note = trip?.note ?? wagonNote(ctx.state, consist, neighbourId);
+  const eligible = note
+    .filter((w) => !trip && canSetWagonDestination(ctx.state, w.vehicleId))
+    .map((w) => w.vehicleId);
+  if (!note.length) return null;
+  return (
+    <fieldset className="transfer-destination">
+      <legend>Güterwagenzettel</legend>
+      {eligible.length > 1 && (
+        <button
+          className="secondary"
+          onClick={() => choose(ctx, eligible, neighbourId)}
+        >
+          Alle freien Leerwagen zum Zielbahnhof
+        </button>
+      )}
+      {note.map((wagon) => (
+        <div key={wagon.vehicleId}>
+          {ctx.state.vehicles[wagon.vehicleId]?.number} ·{' '}
+          {wagon.setOut ? 'Absetzen' : 'Bleibt am Zug'}
+          {eligible.includes(wagon.vehicleId) && (
+            <WagonDestination ctx={ctx} id={wagon.vehicleId} />
+          )}
+        </div>
+      ))}
+      <WagonNoteStatus trip={trip} />
+    </fieldset>
+  );
+}
+
+function WagonNoteStatus({ trip }: Pick<Props, 'trip'>) {
+  return (
+    <>
+      {trip?.draft?.need && (
+        <p>
+          Mitnehmen · {trip.draft.need.count} ×{' '}
+          {trip.draft.need.classKey.toUpperCase()}
+          {trip.draft.need.loaded
+            ? ` · ${trip.draft.need.commodity}`
+            : ' · leer'}
+        </p>
+      )}
+      {trip?.tracks && (
+        <p>
+          Aufnahme {trip.tracks.receiving}
+          {trip.tracks.setOut && ` · Absetzen ${trip.tracks.setOut}`}
+        </p>
+      )}
+    </>
+  );
+}

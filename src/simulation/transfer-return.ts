@@ -17,6 +17,8 @@ import { announce, nextTrain, openTrip } from './transfer-depart';
 import { trainLabel } from './train-numbers';
 import { neighbourWait } from './industries';
 import { releasePickupWagons, tripWagons } from './transfer-pickup';
+import { satisfiesWagonNeed } from './transfer-wagon-need';
+import { recordDeparture } from './timetable';
 import { clock } from './special-trains';
 
 function lengthOf(s: GameState, ids: string[]) {
@@ -41,7 +43,26 @@ export function returnReason(
     )
   )
     return 'Nur Wagen aus diesem Nachbarbahnhof mitnehmen.';
-  const wait = neighbourWait(trip.neighbourId, s.time);
+  if (
+    wagonIds.length &&
+    trip.draft?.need &&
+    !satisfiesWagonNeed(s, wagonIds, trip.draft.need)
+  )
+    return 'Wartet auf die angeforderten Wagen für die Rückfahrt.';
+  const wait = waitForUnloading(s, trip, wagonIds);
+  if (wait) return wait;
+  const room = offstageAt(portalById(s.network, trip.portalId)).head;
+  if (lengthOf(s, [trip.locomotiveId, ...wagonIds]) > room)
+    return `Der Zug darf höchstens ${room} m lang sein.`;
+  return null;
+}
+
+function waitForUnloading(
+  s: GameState,
+  trip: TransferTrip,
+  wagonIds: string[],
+) {
+  const wait = trip.draft ? null : neighbourWait(trip.neighbourId, s.time);
   if (
     wait &&
     tripWagons(s, trip).some(
@@ -49,9 +70,6 @@ export function returnReason(
     )
   )
     return wait;
-  const room = offstageAt(portalById(s.network, trip.portalId)).head;
-  if (lengthOf(s, [trip.locomotiveId, ...wagonIds]) > room)
-    return `Der Zug darf höchstens ${room} m lang sein.`;
   return null;
 }
 
@@ -71,6 +89,37 @@ function parked(s: GameState, trip: TransferTrip, ids: string[]): Consist {
   };
 }
 
+export function setOutWagons(s: GameState, trip: TransferTrip, c: Consist) {
+  const ids =
+    trip.note
+      ?.filter((wagon) => wagon.setOut)
+      .map((wagon) => wagon.vehicleId) ?? [];
+  if (!ids.length || !trip.tracks?.setOut) return;
+  const track = trip.tracks.setOut;
+  c.vehicleIds = c.vehicleIds.filter((id) => !ids.includes(id));
+  s.consists.push(parked(s, trip, ids));
+  for (const vehicleId of ids) {
+    delete s.transfers.wagonDestinations[vehicleId];
+    s.transfers.parkedWagons.push({
+      neighbourId: trip.neighbourId,
+      track,
+      vehicleId,
+    });
+  }
+}
+
+function parkRemainder(s: GameState, trip: TransferTrip, ids: string[]) {
+  s.consists.push(parked(s, trip, ids));
+  const track = trip.tracks?.receiving;
+  if (track)
+    for (const vehicleId of ids)
+      s.transfers.parkedWagons.push({
+        neighbourId: trip.neighbourId,
+        track,
+        vehicleId,
+      });
+}
+
 function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
   const c = s.consists.find((x) => x.id === trip.consistId)!;
   const rest = c.vehicleIds.filter(
@@ -82,9 +131,12 @@ function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
         (id) => !wagonIds.includes(id),
       );
   s.consists = s.consists.filter((x) => x.vehicleIds.length);
-  if (rest.length) s.consists.push(parked(s, trip, rest));
+  if (rest.length) parkRemainder(s, trip, rest);
   Object.assign(c, offstageAt(portalById(s.network, trip.portalId)));
   c.vehicleIds = [trip.locomotiveId, ...wagonIds];
+  s.transfers.parkedWagons = s.transfers.parkedWagons.filter(
+    (w) => !wagonIds.includes(w.vehicleId),
+  );
   c.movementMode = 'train';
   return c;
 }
@@ -102,21 +154,44 @@ export function returnTransfer(
     returnFormation(s, trip!, wagonIds, approval?.brakemen),
     approval,
   );
-  releasePickupWagons(s, trip!, wagonIds);
+  if (!trip!.draft) releasePickupWagons(s, trip!, wagonIds);
   const c = compose(s, trip!, wagonIds);
   const back = trip!.direction === 'east' ? 'west' : 'east';
   c.train = nextTrain(s, c, back);
   const run = inboundRun(s, c, trip!.portalId);
-  driveOffstage(s, c, run, 'nach Falkenried');
+  if (!trip!.draft) driveOffstage(s, c, run, 'nach Falkenried');
   Object.assign(trip!, {
     train: c.train,
     phase: 'returning',
     returnAt: s.time + run.seconds,
+    ...(trip!.draft ? { returnDeparted: false } : {}),
     waitReason: '',
     formation,
   });
-  settleReturn(s, trip!, wagonIds);
+  if (!trip!.draft) settleReturn(s, trip!, wagonIds);
   announceReturn(s, trip!, c);
+}
+
+export function markReturnDeparture(
+  s: GameState,
+  trip: TransferTrip,
+  c: Consist,
+  arrived: boolean,
+) {
+  if (
+    trip.returnDeparted ||
+    (!arrived &&
+      !s.lineBlocks.some((l) =>
+        l.trains.some(
+          (train) => train.consistId === c.id && train.direction === 'inbound',
+        ),
+      ))
+  )
+    return;
+  trip.returnDeparted = true;
+  driveOffstage(s, c, inboundRun(s, c, trip.portalId), 'nach Falkenried');
+  settleReturn(s, trip, c.vehicleIds.slice(1));
+  recordDeparture(s, 'freight', c);
 }
 
 function settleReturn(s: GameState, trip: TransferTrip, wagonIds: string[]) {
@@ -127,7 +202,14 @@ function settleReturn(s: GameState, trip: TransferTrip, wagonIds: string[]) {
 }
 
 function announceReturn(s: GameState, trip: TransferTrip, c: Consist) {
-  announce(s, c.train!, trip.returnAt);
+  announce(
+    s,
+    c.train!,
+    trip.draft ? null : trip.returnAt,
+    c.train?.category === 'Lz' && trip.draft?.need
+      ? null
+      : (trip.draft?.returnDeparture ?? null),
+  );
   const train = trainLabel(c.train),
     eta = `, Ankunft gegen ${clock(trip.returnAt!)}`;
   radio(

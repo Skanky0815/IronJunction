@@ -21,6 +21,7 @@ export function visualKey(s: GameState) {
       s.lineBlocks,
       s.blockPosts,
       s.orders,
+      s.transfers.wagonDestinations,
       s.interlockingMode,
       s.network.switches.map((sw) => sw.active),
       s.network.signals.map((sig) => sig.enabled),

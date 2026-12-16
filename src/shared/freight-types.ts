@@ -23,6 +23,9 @@ export type FreightWagonSpec = {
 };
 export type FreightTraffic = {
   stationId: string;
+  collectionOrigin?: 'lindenau' | 'westhafen';
+  deliveryOnly?: boolean;
+  stockIds?: string[];
   pwArrivalStop?: { edgeId: string; distance: number };
   stop?: { edgeId: string; distance: number };
   pwTurnTracks?: { holding: string; bypass: string };
@@ -37,6 +40,7 @@ export type FreightTraffic = {
     wagons: FreightWagonSpec[];
     incomingIds: string[];
     outboundIds: string[];
+    stockIds?: string[];
     departedAt: number;
   }[];
   wagons: FreightWagonSpec[];
