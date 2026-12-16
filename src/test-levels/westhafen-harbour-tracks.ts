@@ -13,7 +13,7 @@ const SPEED = 15;
 const p = (x: number, y: number): Point => ({ x, y });
 const SOUTH = Math.PI / 2;
 
-export const DEPOT_FORK_ANGLE = Math.atan(1 / 7);
+export const DEPOT_FORK_ANGLE = 0.26;
 const fork = trace({ point: JUNCTION_NODES.gh, heading: Math.PI }, [
   ['arc', -DEPOT_FORK_ANGLE, TURNOUT_RADIUS],
 ]);

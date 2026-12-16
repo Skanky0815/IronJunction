@@ -128,6 +128,7 @@ function collectOptions(
   const previous = path[path.length - 1];
   for (const leg of transitions(network, previous, 'all')) {
     if (path.some((p) => p.edgeId === leg.edgeId)) continue;
+    if (signal.kind === 'semaphore' && wrongWay(network, leg)) continue;
     const next = [...path, leg];
     const destination = routeDestination(network, signal, leg);
     if (!destination) {
@@ -155,6 +156,11 @@ function crossesToOtherLine(
   const from = lineOf(network, signal.position.edgeId),
     to = lineOf(network, leg.edgeId);
   return !!from && !!to && from !== to;
+}
+
+function wrongWay(network: GameState['network'], leg: Leg) {
+  const fixed = network.edges[leg.edgeId].trainDirection;
+  return !!fixed && fixed !== leg.direction;
 }
 
 function againstRunning(network: GameState['network'], leg: Leg) {

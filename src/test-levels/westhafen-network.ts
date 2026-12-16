@@ -41,6 +41,13 @@ function westhafenCrossings(n: Network) {
     );
 }
 
+const RAMP_DIRECTIONS: [string, 1 | -1][] = [
+  ['gw', 1],
+  ['gx', 1],
+  ['ga', 1],
+  ['gu', -1],
+];
+
 const westhafenStations = (): Network['stations'] => [
   {
     id: 'westhafen',
@@ -70,6 +77,8 @@ export function westhafenNetwork(): Network {
   n.stopMarkers = westhafenMarkers(n);
   linkLines(n);
   n.engineShed = { stalls: 1, edgeId: 'shed' };
+  for (const [id, direction] of RAMP_DIRECTIONS)
+    n.edges[id].trainDirection = direction;
   n.quay = { west: 140, east: 360, edge: Y.quay, cranes: [190, 250, 310] };
   n.stations = westhafenStations();
   return n;

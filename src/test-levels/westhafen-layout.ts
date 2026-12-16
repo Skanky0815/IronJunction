@@ -11,7 +11,7 @@ export const Y = {
   g2: 59.5,
   g3: 64,
   g4: 68.5,
-  bw: 66,
+  bw: 70,
   harbourHook: 370,
   pullEnd: 610,
   k1: 514,

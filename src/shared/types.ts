@@ -65,6 +65,7 @@ export type TrackEdge = {
   geometry: TrackGeometry;
   speedLimit: number;
   shuntOnly?: true;
+  trainDirection?: 1 | -1;
 };
 export type TrackPosition = {
   edgeId: string;

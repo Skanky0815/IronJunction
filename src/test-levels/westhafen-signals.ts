@@ -1,5 +1,7 @@
 import { bufferStop } from '../simulation/world-stop-markers';
 import { NODES } from './westhafen-tracks';
+import { afterStart, at, back, beforeEnd, build } from './westhafen-signal-kit';
+import { freightMarkers, freightSignals } from './westhafen-freight-signals';
 import type {
   Network,
   Signal,
@@ -10,72 +12,12 @@ import type {
 const ENTRY = 400;
 const DISTANT = 1100;
 
-const at = (
-  edgeId: string,
-  distance: number,
-  direction: 1 | -1,
-): TrackPosition => ({ edgeId, distance, direction });
-
-function signal(
-  id: string,
-  name: string,
-  kind: Signal['kind'],
-  position: TrackPosition,
-  interlockingId: string,
-  extras: Partial<Signal> = {},
-): Signal {
-  return {
-    id,
-    name,
-    kind,
-    position,
-    interlockingId,
-    enabled: true,
-    ...extras,
-  };
-}
-
-function clearance(n: Network, node: string, edgeId: string) {
-  const id = n.switches.find((sw) => sw.nodeId === node)!.id;
-  return n.turnouts.find((t) => t.switchId === id)!.clearance[edgeId];
-}
-
-function beforeEnd(n: Network, edgeId: string, switchId: string) {
-  const length = n.edges[edgeId].geometry.length;
-  return at(edgeId, length - clearance(n, switchId, edgeId) - 3, 1);
-}
-
-function afterStart(n: Network, edgeId: string, switchId: string) {
-  return at(edgeId, clearance(n, switchId, edgeId) + 3, -1);
-}
-
-function back(position: TrackPosition, metres: number): TrackPosition {
-  return {
-    ...position,
-    distance: position.distance - position.direction * metres,
-  };
-}
-
 function crossingStart(n: Network, edgeId: string) {
   const member = n.crossings
     .flatMap((c) => c.members)
     .find((m) => m.edgeId === edgeId)!;
   return member.low;
 }
-
-type Row = [
-  id: string,
-  name: string,
-  kind: Signal['kind'],
-  position: TrackPosition,
-  box: string,
-  extras?: Partial<Signal>,
-];
-
-const build = (rows: Row[]) =>
-  rows.map(([id, name, kind, position, box, extras]) =>
-    signal(id, name, kind, position, box, extras),
-  );
 
 function lineSignals(): Signal[] {
   return build([
@@ -159,13 +101,29 @@ function shuntSignals(n: Network): Signal[] {
   ]);
 }
 
+function withGroundForms(signals: Signal[]): Signal[] {
+  const grouped = new Set(signals.flatMap((s) => s.groupEdges ?? []));
+  return signals.map((s) =>
+    s.kind !== 'ground'
+      ? s
+      : {
+          ...s,
+          form:
+            s.trainControlledBy || grouped.has(s.position.edgeId)
+              ? 'mast'
+              : 'low',
+        },
+  );
+}
+
 export function westhafenSignals(n: Network): Signal[] {
-  return [
+  return withGroundForms([
     ...lineSignals(),
     ...exitSignals(n),
     ...bayExitSignals(n),
     ...shuntSignals(n),
-  ];
+    ...freightSignals(n),
+  ]);
 }
 
 function board(id: string, name: string, position: TrackPosition): StopMarker {
@@ -214,5 +172,6 @@ export function westhafenMarkers(n: Network): StopMarker[] {
     ),
     shuntLimit('Ra-P4', 'Rangierhalttafel Ausfahrt P4', at('p4o', 60, 1)),
     ...BUFFERED.map((id) => bufferStop(n, id, `Prellbock ${n.edges[id].name}`)),
+    ...freightMarkers(n),
   ];
 }
