@@ -157,7 +157,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 106,
+    version: 107,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

@@ -2,7 +2,20 @@ import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { stationById } from './neighbour-stock';
 import { EPSILON } from './economy-state';
 import { exitOrder } from './transfer-pushed';
+import { wagonOrder } from './wagon-work';
 import { wagonClass } from './wagon-classes';
+
+export function wagonLockedForTransfer(s: GameState, id: string) {
+  return s.transfers.trips.some(
+    (t) =>
+      t.phase === 'ordered' &&
+      t.offered &&
+      (t.note?.some((w) => w.vehicleId === id) ||
+        s.consists.some(
+          (c) => c.id === t.consistId && c.vehicleIds.includes(id),
+        )),
+  );
+}
 
 export function canSetWagonDestination(s: GameState, id: string) {
   const wagon = s.vehicles[id];
@@ -12,9 +25,7 @@ export function canSetWagonDestination(s: GameState, id: string) {
     wagon.load <= EPSILON &&
     !wagon.orderId &&
     s.consists.some((c) => !c.offstage && c.vehicleIds.includes(id)) &&
-    !s.transfers.trips.some(
-      (t) => t.phase === 'ordered' && t.note?.some((w) => w.vehicleId === id),
-    )
+    !wagonLockedForTransfer(s, id)
   );
 }
 
@@ -42,7 +53,7 @@ export function wagonNote(s: GameState, c: Consist, neighbourId: string) {
   return ids
     .filter((id) => s.vehicles[id].kind === 'wagon')
     .map((id) => {
-      const order = s.orders.find((o) => o.vehicleId === id);
+      const order = wagonOrder(s, id);
       const destination =
         order?.to ?? s.transfers.wagonDestinations[id] ?? null;
       const setOut =

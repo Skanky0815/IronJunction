@@ -1,5 +1,14 @@
-import type { Commodity, GameState, TransferTrip } from '../shared/types';
-import { deliverToNeighbour, deliveryWait } from './economy-wagons';
+import type {
+  CargoOrder,
+  Commodity,
+  GameState,
+  TransferTrip,
+} from '../shared/types';
+import {
+  deliverToNeighbour,
+  deliveryWait,
+  syncCargoVehicle,
+} from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { neighbourYard } from './neighbour-yard-layout';
 import { COUPLER_GAP, consistLength } from './track';
@@ -36,6 +45,12 @@ export function remainingYardLength(
   );
 }
 
+function finishParkedDelivery(s: GameState, order: CargoOrder) {
+  deliverToNeighbour(s, order);
+  s.orders = s.orders.filter((candidate) => candidate !== order);
+  syncCargoVehicle(s.vehicles[order.vehicleId], null);
+}
+
 export function tickNeighbourDelivery(s: GameState) {
   let delivered = false;
   for (const wagon of s.transfers.parkedWagons) {
@@ -60,7 +75,7 @@ export function tickNeighbourDelivery(s: GameState) {
         remainingYardLength(s, wagon, track.id)
     )
       continue;
-    deliverToNeighbour(s, order);
+    finishParkedDelivery(s, order);
     delivered = true;
   }
   if (delivered) updateTransports(s);

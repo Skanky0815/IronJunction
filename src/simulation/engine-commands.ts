@@ -44,6 +44,7 @@ import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { assignTrainFormation } from './passenger-formation';
 import { automaticConsist, configureFreight, requestFreight } from './freight';
 import { foreignFreightModel } from './freight-locomotive';
+import { assignTransportWagon } from './wagon-assignment';
 import { cancelTransport } from './economy';
 import {
   lockDetectedRoute,
@@ -123,7 +124,6 @@ function serviceHandlers(): Pick<
   | 'assignTrainFormation'
   | 'givePrecedence'
   | 'stampTrain'
-  | 'cancelTransport'
 > {
   return {
     freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
@@ -140,7 +140,6 @@ function serviceHandlers(): Pick<
     assignTrainFormation: formationCommand,
     givePrecedence: (s, c) => givePrecedence(s, c.service),
     stampTrain: (s, c) => stampTrain(s, c.service, c.number),
-    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
   };
 }
 function shuntingHandlers(): Pick<
@@ -271,6 +270,9 @@ function createGlobalHandlers(): GlobalHandlers {
     ...lineHandlers(),
     interlockingMode: setInterlockingMode,
     ...serviceHandlers(),
+    assignTransportWagon: (s, c) =>
+      assignTransportWagon(s, c.transportId, c.vehicleId, c.amount),
+    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
     releaseRoute,
     driveTo,
     ...depotHandlers(),

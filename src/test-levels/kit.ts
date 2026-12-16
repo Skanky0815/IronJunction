@@ -1,3 +1,4 @@
+import { assignFixtureWagons } from './loading-world';
 import { createWorld } from '../simulation/world';
 import { circularArc, line } from '../simulation/geometry';
 import { levelNetwork } from '../simulation/level-kit';
@@ -24,9 +25,11 @@ export function levelState(
   consists: Consist[],
 ): GameState {
   const s = createWorld();
+  assignFixtureWagons(s);
   s.network = network;
   s.vehicles = Object.fromEntries(vehicles.map((v) => [v.id, v]));
   s.consists = consists;
+  s.transfers.parkedWagons = [];
   s.orders = s.orders.filter((o) => o.vehicleId in s.vehicles);
   s.blockPosts = [];
   s.lineBlocks = [];

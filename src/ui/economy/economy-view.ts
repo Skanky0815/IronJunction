@@ -4,6 +4,10 @@ import type {
   IndustryId,
   TransportOrder,
 } from '../../shared/types';
+import {
+  assignableWagons,
+  canAssignTransport,
+} from '../../simulation/wagon-assignment';
 import { cargoWaitReason } from '../../simulation/cargo';
 import { missingWagons, unassigned } from '../../simulation/economy-assign';
 import { EPSILON, stock } from '../../simulation/economy-state';
@@ -53,6 +57,8 @@ export function transportBlocker(s: GameState, t: TransportOrder) {
     return t.commodity === 'Rundholz'
       ? 'Nach dem Entladen den offenen Kohlewagen zum Holzplatz ziehen.'
       : 'Der gedeckte Wagen übernimmt die Kartoffeln nach der Stückgutentladung.';
+  if (canAssignTransport(s, t) && assignableWagons(s, t).length && !blocker)
+    return 'Passende Leerwagen stehen zur Zuweisung bereit.';
   if (missing && !blocker)
     return `Es fehlen ${missing.count} leere Wagen (${missing.marks.join(', ') || 'keine passende Bauart'}) im Bahnhof.`;
   return blocker;

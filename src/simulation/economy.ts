@@ -1,12 +1,13 @@
 import { tickKleinwaldeFreight } from './kleinwalde-freight';
 import type { GameState, TransportOrder } from '../shared/types';
-import { assignWagons } from './economy-assign';
+import { releaseUnloadedWagons } from './cargo-release';
 import { closeDemands, planDemands } from './economy-demand';
 import { tickProduction } from './economy-production';
 import { EPSILON } from './economy-state';
 import { finished, matchDemands, updateTransports } from './economy-transport';
 import { syncCargoVehicle } from './economy-wagons';
 import { emit } from './engine-events';
+import { wagonLockedForTransfer } from './transfer-wagon-note';
 import { HOUR, industry } from './industries';
 
 export const PLAN_INTERVAL = 60;
@@ -41,7 +42,7 @@ export function planEconomy(s: GameState) {
   closeDemands(s);
   matchDemands(s);
   planDemands(s, () => matchDemands(s));
-  assignWagons(s);
+  releaseUnloadedWagons(s);
   updateTransports(s);
   pruneEconomy(s);
 }
@@ -77,6 +78,12 @@ export function cancelTransport(s: GameState, id: string) {
   if (!t) throw Error('Unbekannter Transportauftrag.');
   if (t.cancelled || finished(t))
     throw Error('Der Transportauftrag ist bereits abgeschlossen.');
+  if (
+    s.orders.some(
+      (o) => o.transportId === id && wagonLockedForTransfer(s, o.vehicleId),
+    )
+  )
+    throw Error('Zuerst die angebotene Übergabe abmelden.');
   const wagons = releaseWagons(s, t);
   t.amount = Math.max(0, t.assigned);
   if (t.amount < EPSILON) t.amount = 0;

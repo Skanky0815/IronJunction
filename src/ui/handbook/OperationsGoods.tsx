@@ -126,24 +126,24 @@ function KleinwaldeStores() {
 function WagonAssignments() {
   return (
     <li>
-      Aus Lagerbeständen entstehen Transportaufträge; freie leere Wagen bekommen
-      automatisch einen passenden Wagenauftrag. Unterwegs zeigt der Inspektor
-      gleiche Transportaufträge zusammengefasst mit Wagenzahl und Ziel. Darunter
-      stehen die Wagennummern in Verbandsreihenfolge; die Positionsnummern
-      entsprechen der Verbandsliste zum Trennen. Am Zielgleis erscheinen
-      Füllstand und Ladearbeiten. Der Wagenbalken zeigt die aktuelle Ladung im
-      Verhältnis zur Tragfähigkeit: Beim Beladen wächst er, beim Entladen
-      schrumpft er. Nach vollständigem Entladen ist jeder Wagen wieder frei: Im
-      Inspektor steht „Leer · frei für neuen Auftrag“ oder bereits der
-      Folgeauftrag. Beladene Ausgangswagen behalten ihren Auftrag bis zur
-      Übergabe. Erledigte Lieferungen bleiben unter <b>Aufträge</b> und ihre
-      Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt Lager,
-      Tagesablauf und Transporte; ein Klick auf einen Betrieb in der Karte
-      öffnet ihn dort, das Fadenkreuz neben dem Namen zeigt ihn auf der Karte.
-      Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die Balken.{' '}
-      <KleinwaldeStores /> Am Sägewerk zeigen Polter, Bretterstapel und Kisten
-      die Bestände an Rundholz, Schnittholz und Stückgut. Auch die Halden am
-      Schotterwerk, das Stückgut auf der Güterrampe und der Kohlebansen im Bw
+      Betriebe melden ihren Bedarf aus den Lagerbeständen. In Falkenried wählst
+      du unter <b>Aufträge → Transporte → Wagen zuweisen</b> einen passenden
+      Leerwagen und bestätigst die Menge. Die Restmenge bleibt offen. Der
+      Wageninspektor zeigt Frachtziel und nächsten Lade- oder Entladeort.
+      Unterwegs zeigt er gleiche Transportaufträge zusammengefasst mit Wagenzahl
+      und Ziel. Darunter stehen die Wagennummern in Verbandsreihenfolge; die
+      Positionsnummern entsprechen der Verbandsliste zum Trennen. Am Zielgleis
+      zeigt der Wagenbalken die aktuelle Ladung. Nach vollständigem Entladen
+      steht im Inspektor „Leer · frei für neuen Auftrag“. In Kleinwalde folgen
+      Wagenaufträge der Anleitung. Beladene Ausgangswagen behalten ihren Auftrag
+      bis zur Übergabe. Erledigte Lieferungen bleiben unter <b>Aufträge</b> und
+      ihre Erlöse im <b>Kassenbuch</b> nachvollziehbar. <b>Betriebe</b> zeigt
+      Lager, Tagesablauf und Transporte; ein Klick auf einen Betrieb in der
+      Karte öffnet ihn dort, das Fadenkreuz neben dem Namen zeigt ihn auf der
+      Karte. Über Eingang, Verarbeitung und Ausgang erklärt ein Hinweis die
+      Balken. <KleinwaldeStores /> Am Sägewerk zeigen Polter, Bretterstapel und
+      Kisten die Bestände an Rundholz, Schnittholz und Stückgut. Auch die Halden
+      am Schotterwerk, das Stückgut auf der Güterrampe und der Kohlebansen im Bw
       zeigen den Lagerstand in Stufen von leer bis voll. Der kurze Omk[u] kann
       in Lindenau bis zu 15 t Kohle für den Bansen im Bw aufnehmen. Seine
       Handbremse lässt sich nur in der Ausführung mit offenem Bremserhaus

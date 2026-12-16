@@ -1,5 +1,5 @@
 import type { CargoOrder, Vehicle } from '../shared/types';
-import { siteIndustry } from '../simulation/industries';
+import { wagonNextAction } from '../simulation/wagon-work';
 
 export function vehicleNumber(number: string) {
   return number.replace(/^K\.P\.E\.V\.\s*/, '');
@@ -12,10 +12,8 @@ export function vehicleNumberLabel(
 ) {
   const number = vehicleNumber(vehicle.number);
   if (vehicle.kind !== 'wagon') return number;
-  if (order?.vehicleId !== vehicle.id)
-    return emptyDestination ? `${number}\\n→ ${emptyDestination}` : number;
-  if (order.phase === 'ready') return `${number}\nBereit zur Übergabe`;
-  if (order.phase === 'pending' || order.phase === 'working')
-    return `${number}\n→ ${siteIndustry(order.site).name}`;
+  const next = order?.vehicleId === vehicle.id && wagonNextAction(order);
+  if (next) return `${number}\n${next.short}`;
+  if (!order && emptyDestination) return `${number}\n→ ${emptyDestination}`;
   return number;
 }

@@ -3,6 +3,8 @@ import {
   canSetWagonDestination,
   wagonNote,
 } from '../../simulation/transfer-wagon-note';
+import { tonnes } from '../economy/economy-view';
+import { industry } from '../../simulation/industries';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { TransferSelect } from './TransferSelect';
 import type { AppCtx } from '../app/derive';
@@ -41,8 +43,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
   const eligible = note
     .filter((w) => !trip && canSetWagonDestination(ctx.state, w.vehicleId))
     .map((w) => w.vehicleId);
-  if (!note.length) return null;
-  return (
+  return note.length ? (
     <fieldset className="transfer-wagon-note">
       <legend>Güterwagenzettel</legend>
       {eligible.length > 1 && (
@@ -57,6 +58,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
         <div className="transfer-wagon-row" key={wagon.vehicleId}>
           {ctx.state.vehicles[wagon.vehicleId]?.number} ·{' '}
           {wagon.setOut ? 'Absetzen' : 'Bleibt am Zug'}
+          <WagonNoteCargo ctx={ctx} orderId={wagon.orderId} />
           {eligible.includes(wagon.vehicleId) && (
             <WagonDestination ctx={ctx} id={wagon.vehicleId} />
           )}
@@ -64,7 +66,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
       ))}
       <WagonNoteStatus trip={trip} />
     </fieldset>
-  );
+  ) : null;
 }
 
 function WagonNoteStatus({ trip }: Pick<Props, 'trip'>) {
@@ -87,4 +89,19 @@ function WagonNoteStatus({ trip }: Pick<Props, 'trip'>) {
       )}
     </>
   );
+}
+
+function WagonNoteCargo({
+  ctx,
+  orderId,
+}: {
+  ctx: AppCtx;
+  orderId: string | null;
+}) {
+  const order = ctx.state.orders.find((o) => o.id === orderId);
+  return order ? (
+    <small>
+      {tonnes(order.amount)} {order.commodity} · {industry(order.to).name}
+    </small>
+  ) : null;
 }

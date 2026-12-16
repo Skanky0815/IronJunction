@@ -54,6 +54,12 @@ export type Command =
       direction: 'inbound' | 'outbound';
     }
   | { type: 'cargo'; consistId: string }
+  | {
+      type: 'assignTransportWagon';
+      transportId: string;
+      vehicleId: string;
+      amount: number;
+    }
   | { type: 'cancelTransport'; transportId: string }
   | {
       type: 'requestFreight';

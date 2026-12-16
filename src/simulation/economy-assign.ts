@@ -17,6 +17,7 @@ import {
 import { automaticConsist } from './freight';
 import { industry } from './industries';
 import { cargoSpec, wagonClass } from './wagon-classes';
+import { wagonLockedForTransfer } from './transfer-wagon-note';
 
 function freeOrder(s: GameState, v: Vehicle) {
   const o = s.orders.find((x) => x.vehicleId === v.id);
@@ -32,6 +33,7 @@ export function idleWagon(s: GameState, v: Vehicle, c: Consist | undefined) {
     !c.offstage &&
     !automaticConsist(s, c) &&
     !cargoBusy(s, c) &&
+    !wagonLockedForTransfer(s, v.id) &&
     freeOrder(s, v)
   );
 }
@@ -87,8 +89,12 @@ export function missingWagons(s: GameState, t: TransportOrder) {
   };
 }
 
+export function scriptedWagonAssignment(s: GameState) {
+  return !!s.network.edges.kwRamp;
+}
+
 export function reuseUnloadedWagons(s: GameState) {
   if (!releaseUnloadedWagons(s)) return;
-  assignWagons(s);
+  if (scriptedWagonAssignment(s)) assignWagons(s);
   updateTransports(s);
 }

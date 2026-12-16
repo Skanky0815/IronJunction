@@ -21,12 +21,7 @@ import {
   planFreightWagons,
   type PlannedFreightWagon,
 } from './freight-planning';
-import { assignWagons } from './economy-assign';
-import {
-  createWagonOrder,
-  loadNeighbourOrder,
-  syncCargoVehicle,
-} from './economy-wagons';
+import { loadNeighbourOrder } from './economy-wagons';
 import { hasFreightCollection } from './freight-ready';
 import {
   deliverPurchases,
@@ -181,10 +176,9 @@ function installWagons(
   Object.assign(s.vehicles, fleet);
   Object.values(fleet).forEach((v, i) => {
     const p = plans[i];
-    if (!p) return;
+    if (p?.operation !== 'unload') return;
     const t = s.economy.transports.find((t) => t.id === p.transportId)!;
-    if (p.operation === 'unload') loadNeighbourOrder(s, v, t, p.amount);
-    else syncCargoVehicle(v, createWagonOrder(s, v, t, p.amount));
+    loadNeighbourOrder(s, v, t, p.amount);
   });
   return Object.keys(fleet);
 }
@@ -279,7 +273,6 @@ export function requestFreight(
     : deliveryPlan(s, visit, assigned, station.id);
   retirePrevious(s, previous, plan.locomotive.id);
   prepareService(s, plan.locomotive);
-  assignWagons(s);
   const { visiting, purchases, incoming } = installDelivery(s, visit, plan);
   addFreightTrain(s, plan.locomotive.id, incoming, request?.neighbourId);
   s.freight = newState(s, {

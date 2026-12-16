@@ -158,6 +158,7 @@ export type Vehicle = {
   purchaseCost: number;
   operatingCost: number;
   owner: string;
+  homeStation?: string;
   destination: string | null;
   orderId: string | null;
   facing: 1 | -1;
@@ -358,7 +359,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 106;
+  version: 107;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
