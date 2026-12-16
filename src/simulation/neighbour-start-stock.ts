@@ -39,7 +39,10 @@ function reserveWagon(station: Station, entry: Entry) {
 }
 
 function placeWagon(s: GameState, station: Station, entry: Entry) {
-  const vehicle = reserveWagon(station, entry);
+  const vehicle = {
+    ...reserveWagon(station, entry),
+    homeStation: station.name,
+  };
   const { id } = vehicle;
   s.vehicles[id] = vehicle;
   const portal = portalById(s.network, station.portalIds[0]);

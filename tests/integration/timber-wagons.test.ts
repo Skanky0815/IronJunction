@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { startCargo, tickCargo } from '../../src/simulation/cargo';
+import { assignTransportWagon } from '../../src/simulation/wagon-assignment';
 import { planEconomy } from '../../src/simulation/economy';
 import { storeState } from '../../src/simulation/economy-state';
 import {
@@ -56,6 +57,7 @@ it.each([
   ['ssml', true],
 ] as const)('belädt %s und liefert die Bretter an Westhafen', (key, cab) => {
   const { s, c, v, t } = atSaw(key, cab);
+  assignTransportWagon(s, t.id, v.id, t.amount);
   const order = s.orders.find((o) => o.vehicleId === v.id)!;
   expect(startCargo(s, c)).toBe(1);
   tickCargo(s, order.duration);

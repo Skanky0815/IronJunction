@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState, ShuntStep } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
+import { assignFixtureWagons } from '../../src/test-levels/loading-world';
 import { createWorld } from '../../src/simulation/world';
 import { validateSave } from '../../src/persistence/save';
 import { cargoReason } from '../../src/simulation/cargo';
@@ -46,6 +47,7 @@ function order(s: GameState) {
 
 function planned(mode: 'automatic' | 'manual' = 'automatic', clearance = 380) {
   const s = createWorld();
+  assignFixtureWagons(s);
   applyCommand(s, { type: 'interlockingMode', mode });
   applyCommand(s, {
     type: 'planShunting',

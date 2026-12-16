@@ -15,12 +15,7 @@ import type {
 } from '../shared/types';
 import { dispatcherCall, radio, voiced } from './radio';
 import { EPSILON, storeState, transfer } from './economy-state';
-import {
-  MIN_WAGON_LOAD,
-  createWagonOrder,
-  loadNeighbourOrder,
-  syncCargoVehicle,
-} from './economy-wagons';
+import { MIN_WAGON_LOAD, loadNeighbourOrder } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { freightWagonClass, visitingWagon } from './freight-fleet';
 import {
@@ -95,9 +90,10 @@ function install(
   return plans.map((p, i) => {
     const v = pickupWagon(p.spec, pickup.id, i + 1, s.seed);
     s.vehicles[v.id] = v;
-    const t = s.economy.transports.find((x) => x.id === p.transportId)!;
-    if (p.operation === 'unload') loadNeighbourOrder(s, v, t, p.amount);
-    else syncCargoVehicle(v, createWagonOrder(s, v, t, p.amount));
+    if (p.operation === 'unload') {
+      const t = s.economy.transports.find((x) => x.id === p.transportId)!;
+      loadNeighbourOrder(s, v, t, p.amount);
+    }
     return v.id;
   });
 }

@@ -75,6 +75,13 @@ describe('Warenbedarfe und Transportaufträge', () => {
   it('ordnet einem Transport mehrere Wagen zu und meldet fehlende Wagen', () => {
     const s = createWorld();
     const t = gravel(s);
+    for (const vehicleId of ['wagen-01', 'wagen-02', 'wagen-03'])
+      applyCommand(s, {
+        type: 'assignTransportWagon',
+        transportId: t.id,
+        vehicleId,
+        amount: 15,
+      });
     const orders = s.orders.filter((o) => o.transportId === t.id);
     expect(orders.map((o) => o.vehicleId)).toEqual([
       'wagen-01',
@@ -99,6 +106,13 @@ describe('Warenbedarfe und Transportaufträge', () => {
     const s = createWorld();
     const t = gravel(s);
     const before = stock(s, 'lindenau', 'Schotter');
+    for (const vehicleId of ['wagen-01', 'wagen-02', 'wagen-03'])
+      applyCommand(s, {
+        type: 'assignTransportWagon',
+        transportId: t.id,
+        vehicleId,
+        amount: 15,
+      });
     finishOrders(s, ['wagen-01', 'wagen-02', 'wagen-03']);
     expect(t.status).toBe('inTransit');
     expect(stock(s, 'mine', 'Schotter')).toBe(0);

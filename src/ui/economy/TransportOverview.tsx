@@ -1,4 +1,6 @@
 import type { Command, GameState, TransportOrder } from '../../shared/types';
+import { unassigned } from '../../simulation/economy-assign';
+import { WagonAssignment } from './WagonAssignment';
 import { finished, transportLabels } from '../../simulation/economy-transport';
 import {
   route,
@@ -14,8 +16,8 @@ function TransportProgress({ t }: { t: TransportOrder }) {
   return (
     <>
       <small>
-        zugeordnet {tonnes(t.assigned)} · verladen {tonnes(t.loaded)} ·
-        geliefert {tonnes(t.delivered)}
+        offen {tonnes(unassigned(t))} · zugewiesen {tonnes(t.assigned)} ·
+        verladen {tonnes(t.loaded)} · geliefert {tonnes(t.delivered)}
       </small>
       <progress
         max={t.amount || 1}
@@ -66,6 +68,7 @@ function TransportCard({ state, command, t }: Props & { t: TransportOrder }) {
       {wagons.length > 0 && <small>Wagen: {wagons.join(', ')}</small>}
       {!finished(t) && <small>{transportReason(state, t)}</small>}
       {blocker && <p className="transport-blocker">{blocker}</p>}
+      <WagonAssignment {...{ state, command, t }} />
       <CancelButton t={t} command={command} />
     </article>
   );
@@ -82,7 +85,7 @@ export function TransportOverview({ state, command }: Props) {
     <div className="panel-content transport-overview">
       <p className="panel-description">
         Betriebe melden Bedarfe aus ihren Lagerbeständen. Daraus entstehen
-        Transporte mit reservierter Ware und passenden Wagen.
+        Transporte. Unter „Wagen zuweisen“ teilst du lokale Leerwagen zu.
       </p>
       <div className="section-title">
         OFFEN<span>{active.length}</span>

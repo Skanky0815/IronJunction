@@ -82,7 +82,7 @@ describe('wagon Shift labels', () => {
     const o = s.orders.find((o) => o.operation === 'unload')!;
     expect(label(s, o.vehicleId)).toContain('→ Sägewerk');
     tickCargo(s, o.duration);
-    expect(label(s, o.vehicleId)).toContain('Bereit zur Übergabe');
+    expect(label(s, o.vehicleId)).toBe(s.vehicles[o.vehicleId].number);
     releaseUnloadedWagons(s);
     expect(label(s, o.vehicleId)).toBe(s.vehicles[o.vehicleId].number);
   });

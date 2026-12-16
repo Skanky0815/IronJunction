@@ -10,6 +10,7 @@ import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { standardVariant } from '../../src/simulation/vehicle-variants';
 import { consistLength, COUPLER_GAP, locate } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
+import { assignTransportWagon } from '../../src/simulation/wagon-assignment';
 import { planEconomy } from '../../src/simulation/economy';
 import {
   createWagonOrder,
@@ -55,7 +56,9 @@ function assign(s: GameState, id: string, commodity: Commodity) {
   if (commodity === 'Rundholz') return loadAtNeighbour(s, v);
   if (commodity === 'Schnittholz') {
     produce(s, commodity, 20);
-    return planEconomy(s);
+    planEconomy(s);
+    const t = s.economy.transports.find((x) => x.commodity === commodity)!;
+    return assignTransportWagon(s, t.id, v.id, wagonAmount(v, t));
   }
   const t = s.economy.transports.find((x) => x.commodity === commodity)!;
   produce(s, commodity, v.capacity);

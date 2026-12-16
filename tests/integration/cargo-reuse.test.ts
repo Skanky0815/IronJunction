@@ -5,7 +5,7 @@ import { startWork } from '../helpers/cargo-work';
 import { sawHead } from '../helpers/saw-zone';
 import { describe, expect, it } from 'vitest';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
-import { tick } from '../../src/simulation/engine';
+import { applyCommand, tick } from '../../src/simulation/engine';
 import { planEconomy } from '../../src/simulation/economy';
 import { storeState } from '../../src/simulation/economy-state';
 import { loadAtNeighbour } from '../../src/simulation/economy-wagons';
@@ -98,7 +98,7 @@ describe('Wagen nach der Entladung', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
-  it('gibt einem mit Rundholz angekommenen Omk einen Schotterauftrag und rechnet die Entladung einmal ab', () => {
+  it('lässt einen entladenen Omk bis zur bestätigten Schotterzuweisung frei', () => {
     const s = loadingWorld();
     const v = s.vehicles['wagen-01'];
     const old = s.orders.find((o) => o.vehicleId === v.id)!;
@@ -113,6 +113,17 @@ describe('Wagen nach der Entladung', () => {
     c.head = sawHead(s);
     inbound.phase = 'working';
     run(s, inbound.duration + 1);
+    expect(v.orderId).toBeNull();
+    const gravel = s.economy.transports.find(
+      (t) => t.commodity === 'Schotter',
+    )!;
+    expect(gravel.amount - gravel.assigned).toBe(15);
+    applyCommand(s, {
+      type: 'assignTransportWagon',
+      transportId: gravel.id,
+      vehicleId: v.id,
+      amount: 15,
+    });
     const outbound = s.orders.find((o) => o.vehicleId === v.id)!;
     expect(outbound).toMatchObject({
       commodity: 'Schotter',

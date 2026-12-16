@@ -2,6 +2,7 @@ import { syncCargoVehicle } from '../../simulation/economy-wagons';
 import { storeState } from '../../simulation/economy-state';
 import { updateTransports } from '../../simulation/economy-transport';
 import type { GameState } from '../../shared/types';
+import { assignFixtureWagons } from '../loading-world';
 import { createWorld } from '../../simulation/world';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
@@ -10,6 +11,7 @@ import { parked, type TestLevel } from '../kit';
 
 export function formationReviewState() {
   const s = createWorld();
+  assignFixtureWagons(s);
   const c = s.consists.find((c) => c.id === 'c1')!;
   const wagons = s.consists.find((c) => c.id === 'c3')!;
   c.vehicleIds.push(...wagons.vehicleIds);

@@ -54,6 +54,9 @@ export function stateSubset(s: GameState, edgeIds: string[]) {
     Object.entries(s.vehicles).filter(([id]) => kept.has(id)),
   );
   s.orders = s.orders.filter((o) => kept.has(o.vehicleId));
+  s.transfers.parkedWagons = s.transfers.parkedWagons.filter((w) =>
+    kept.has(w.vehicleId),
+  );
   s.blockPosts = [];
   s.lineBlocks = [];
   s.paused = true;
