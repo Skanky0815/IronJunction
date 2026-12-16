@@ -39,7 +39,7 @@ describe('metric vehicle picking and screw couplings', () => {
     const marks = couplingPlacements(state);
     const pose = (id: string, front: boolean) =>
       marks.find((m) => m.id === end(state, id, front))!.pose;
-    for (const c of state.consists) {
+    for (const c of state.consists.filter((other) => !other.offstage)) {
       const ids = c.vehicleIds;
       expect(pose(ids[0], true)).toBe('hang');
       expect(pose(ids.at(-1)!, false)).toBe('hang');

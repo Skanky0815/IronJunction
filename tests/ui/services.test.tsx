@@ -78,12 +78,17 @@ describe('Lokdienst im Inspektor', () => {
 describe('Fahrplan und Zugmeldebuch', () => {
   it('requests the transfer train once from the Lindenau tile', () => {
     const game = renderShell(loadingWorld());
+    const initialFleet = Object.keys(game.latest.state.vehicles);
     const tile = openLindenau();
     fireEvent.click(
       within(tile).getByRole('button', { name: 'Übergabe anfordern' }),
     );
-    expect(Object.keys(game.latest.state.vehicles)).toHaveLength(
-      9 + game.latest.state.freight!.incomingIds.length,
+    const state = game.latest.state;
+    const train = state.consists.find(
+      (c) => c.id === state.freight!.consistId,
+    )!;
+    expect(Object.keys(state.vehicles).sort()).toEqual(
+      [...new Set([...initialFleet, ...train.vehicleIds])].sort(),
     );
     expect(
       within(tile).queryByRole('button', { name: 'Übergabe anfordern' }),

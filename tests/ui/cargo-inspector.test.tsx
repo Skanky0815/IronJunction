@@ -3,11 +3,12 @@ import { sawHead } from '../helpers/saw-zone';
 import { screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell } from './harness';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { createWorld } from '../../src/simulation/world';
 
 describe('Wagenauftrag im Inspektor', () => {
   it('zeigt außerhalb des Zielgleises nur den Transportauftrag', () => {
-    const game = renderShell();
+    const game = renderShell(loadingWorld());
     game.select({ kind: 'vehicle', id: 'wagen-01' });
     const panel = screen.getByRole('region', {
       name: 'Wagenaufträge im Verband',
@@ -30,7 +31,7 @@ describe('Wagenauftrag im Inspektor', () => {
   });
 
   it('fasst einen gemischten Verband nach getrennten Transportzielen zusammen', () => {
-    const state = createWorld();
+    const state = loadingWorld();
     const a = state.consists.find((c) => c.vehicleIds.includes('wagen-01'))!;
     const b = state.consists.find((c) => c.vehicleIds.includes('wagen-04'))!;
     a.vehicleIds = a.vehicleIds.flatMap((id, i) => [id, b.vehicleIds[i]]);

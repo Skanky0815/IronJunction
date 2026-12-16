@@ -1,3 +1,4 @@
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { HOUR, INDUSTRIES, openAt } from '../../src/simulation/industries';
 import { openSeconds } from '../../src/simulation/night-production';
@@ -47,7 +48,7 @@ describe('Verladezeiten', () => {
   });
 
   it('berücksichtigt den früheren Ladeschluss bei Weiterleitung nach Westhafen', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const order = s.orders.find((o) => o.operation === 'load')!;
     const loads = [{ ...order, to: 'westhafen' as const }];
     s.time = 16 * HOUR - 1;

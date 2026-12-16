@@ -5,6 +5,7 @@ import { voiceText } from '../../src/shared/voice-lines';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 import { transferStaged } from '../../src/simulation/transfer-staging';
+import { loadingWorld } from '../../src/test-levels/loading-world';
 import { createWorld } from '../../src/simulation/world';
 import { runUntil } from '../helpers/scenario';
 
@@ -19,7 +20,7 @@ const calls = (s: GameState) =>
   s.events.filter((e) => e.radio?.line?.id === 'shunt-route');
 
 it('plans without moving, loads assigned empties and stages the same vehicles for transfer', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   s.time = 10 * 3600;
   const before = occupancy(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
@@ -43,14 +44,17 @@ it('plans without moving, loads assigned empties and stages the same vehicles fo
   runUntil(s, () => s.shunting[0].status === 'done');
   expect(transferStaged(s, s.consists[0])).toBe(true);
   expect(calls(s)).toHaveLength(0);
-  expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(
-    before.map((p) => p.vehicleId).sort(),
-  );
+  expect(
+    s.consists
+      .filter((c) => !c.offstage)
+      .flatMap((c) => c.vehicleIds)
+      .sort(),
+  ).toEqual(before.map((p) => p.vehicleId).sort());
   expect(validateSave(s)).toEqual(s);
 });
 
 it('waits for the assigned wagons instead of substituting an unrelated group', () => {
-  const s = createWorld();
+  const s = loadingWorld();
   applyCommand(s, deliver);
   const c = s.consists[0];
   const before = c.head;

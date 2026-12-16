@@ -17,6 +17,8 @@ function renamedPortals() {
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   for (const portal of s.network.portals) portal.id = `portal-${portal.id}`;
+  for (const c of s.consists)
+    if (c.offstage) c.offstage = `portal-${c.offstage}`;
   for (const line of Object.values(serviceLines))
     line.ends = { west: 'portal-west', east: 'portal-east' };
   return s;

@@ -3,6 +3,7 @@ import { createWorld } from '../../src/simulation/world';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { planEconomy } from '../../src/simulation/economy';
 import { missingWagons } from '../../src/simulation/economy-assign';
+import { assignableWagons } from '../../src/simulation/wagon-assignment';
 import {
   available,
   freeCapacity,
@@ -99,7 +100,11 @@ describe('Warenbedarfe und Transportaufträge', () => {
       (x) => x.commodity === 'Schnittholz',
     )!;
     expect(timber).toMatchObject({ from: 'saw', to: 'westhafen', amount: 14 });
-    expect(missingWagons(s, timber)).toEqual({ count: 1, marks: [] });
+    expect(assignableWagons(s, timber)).toEqual([]);
+    expect(missingWagons(s, timber)).toEqual({
+      count: 1,
+      marks: ['SSml', 'Sml (Ru)'],
+    });
   });
 
   it('erfüllt Transporte teilweise und bucht die Ankunft im Ziellager', () => {

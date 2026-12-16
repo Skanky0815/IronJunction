@@ -220,8 +220,13 @@ describe('Streckenübersicht', () => {
       within(detail()).getByRole('button', { name: 'Übergabe anfordern' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
-    expect(detail().textContent).toContain('0/3 Gleise belegt');
-    expect(detail().querySelector('.freight-request')).toBeNull();
+    expect(detail().textContent).toContain(
+      `0/${neighbourOf(s.network, 'west').tracks} Gleise belegt`,
+    );
+    expect(detail().textContent).toContain('Wagenbedarf melden');
+    expect(
+      within(detail()).queryByRole('button', { name: 'Übergabe anfordern' }),
+    ).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: 'Streckenübersicht schließen' }),
     );
