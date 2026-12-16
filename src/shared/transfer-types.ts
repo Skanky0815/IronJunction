@@ -50,6 +50,7 @@ export type NeighbourWagonPlacement = {
   neighbourId: string;
   track: string;
   vehicleId: string;
+  move?: { to: string; readyAt: number };
 };
 
 export type TransferTrip = {

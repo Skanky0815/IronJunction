@@ -3,7 +3,10 @@ import {
   placeLoadedWagons,
   remainingYardLength,
 } from './neighbour-yard-work';
-import { loadRequestedStock } from './transfer-stock-loading';
+import {
+  loadRequestedStock,
+  movingStockForNeed,
+} from './transfer-stock-loading';
 import { wagonsForNeed } from './transfer-wagon-need';
 import type {
   FreightWagonSpec,
@@ -125,8 +128,11 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
 }
 
 export function providePickupWagons(s: GameState, trip: TransferTrip) {
-  if (trip.draft?.need)
-    loadRequestedStock(s, trip.neighbourId, trip.draft.need);
+  const need = trip.draft?.need;
+  if (need) {
+    loadRequestedStock(s, trip.neighbourId, need);
+    if (movingStockForNeed(s, trip.neighbourId, need)) return 0;
+  }
   const id = (s.transfers.pickups.at(-1)?.id ?? 0) + 1;
   const plans = plan(s, trip, `abholung-${id}`);
   const cargo = trip.draft?.need?.commodity;

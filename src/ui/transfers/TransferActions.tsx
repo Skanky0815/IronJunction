@@ -5,7 +5,7 @@ import { FormationReview } from './FormationReview';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { openTrip } from '../../simulation/transfer-depart';
 import { transferDraft } from '../../simulation/transfer-drafts';
-import { ReturnSchedule } from './ReturnSchedule';
+import { OutwardSchedule, ReturnSchedule } from './ReturnSchedule';
 import { WagonNotePanel } from './WagonNotePanel';
 import { TransferDraftForm } from './TransferDraftForm';
 import { tripText } from './trip-text';
@@ -15,6 +15,7 @@ function TripStatus({ ctx, trip, review }: TripProps) {
   return (
     <>
       <p role="status">{tripText(ctx.state, trip)}</p>
+      <OutwardSchedule state={ctx.state} trip={trip} />
       <ReturnSchedule state={ctx.state} trip={trip} />
       {trip.phase === 'ordered' && (
         <div className="button-row">

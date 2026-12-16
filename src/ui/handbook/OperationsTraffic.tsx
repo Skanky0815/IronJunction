@@ -142,10 +142,12 @@ function TransferDraftInstructions() {
     <p>
       Im manuellen Betrieb kannst du Sollzeiten als <b>Entwurf speichern</b>
       und die Fahrt später im Zugmeldebuch öffnen. Im Güterwagenzettel weist du
-      Leerwagen ein Ziel zu. Bei geplanter Rückfahrt meldet der Nachbar den
-      Rückzug an, sobald die angeforderten Wagen bereitstehen. Du kannst die Lok
-      auch als <b>Lz</b> zurückholen. Unter <b>Strecke</b> kannst du beim
-      Nachbarbahnhof auch ohne eigene Fahrt Wagenbedarf melden.
+      Leerwagen ein Ziel zu. Die Fahrt zeigt Sollzeit und aktuelle
+      Abfahrtsprognose. Der Nachbar meldet den Rückzug nach dem Rangieren mit
+      seiner tatsächlichen Wagenreihung an. Du kannst die Lok als <b>Lz</b>
+      zurückholen. Unter <b>Strecke</b> meldest du auch ohne eigene Fahrt
+      Wagenbedarf. Der Nachbar bietet bei fertiger Ladung oder Platzbedarf
+      selbstständig eine Übergabe an.
     </p>
   );
 }

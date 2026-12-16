@@ -120,8 +120,8 @@ export function freightNeedPlan(
   locomotive: Vehicle,
   limit: number,
   request: NeighbourWagonRequest,
+  stockIds = availableWagonsForNeed(s, request.neighbourId, request.need),
 ) {
-  const stockIds = availableWagonsForNeed(s, request.neighbourId, request.need);
   const service = [
     locomotive,
     freightBaggage(),

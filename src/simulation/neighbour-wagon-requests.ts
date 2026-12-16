@@ -3,12 +3,17 @@ import type {
   NeighbourWagonRequest,
   WagonNeed,
 } from '../shared/types';
-import { loadRequestedStock } from './transfer-stock-loading';
+import { stockDeparture } from './neighbour-stock-dispatch';
+import {
+  loadRequestedStock,
+  movingStockForNeed,
+  prepareNeighbourStock,
+} from './transfer-stock-loading';
 import { WAGONS_NOT_READY } from './freight-need-plan';
 import { requestFreight } from './freight-request';
 import { stationById } from './neighbour-stock';
 import { validWagonNeed } from './transfer-wagon-need';
-import { inServiceHours } from './service-day';
+import { dayOf, inServiceHours } from './service-day';
 import { neighbourWait } from './industries';
 import { emit } from './engine-events';
 
@@ -43,7 +48,7 @@ export function cancelNeighbourWagonRequest(s: GameState, requestId: string) {
 
 export function tickNeighbourWagonRequests(s: GameState, dt: number) {
   if (
-    !s.transfers.wagonRequests.length ||
+    !s.network.edges.mine ||
     !inServiceHours(s.time) ||
     Math.floor(s.time / 5) === Math.floor((s.time - dt) / 5) ||
     (s.freight &&
@@ -54,17 +59,66 @@ export function tickNeighbourWagonRequests(s: GameState, dt: number) {
         )))
   )
     return;
+  if (offerRequested(s)) return;
+  if (s.interlockingMode === 'manual') offerFromStock(s);
+}
+
+function offer(
+  s: GameState,
+  request: NeighbourWagonRequest,
+  stock?: { ids: string[]; track: string },
+) {
+  try {
+    requestFreight(s, undefined, undefined, request, stock);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && error.message === WAGONS_NOT_READY)
+      return false;
+    throw error;
+  }
+}
+
+function offerRequested(s: GameState) {
   for (const request of s.transfers.wagonRequests) {
-    if (neighbourWait(request.neighbourId, s.time)) continue;
-    loadRequestedStock(s, request.neighbourId, request.need);
-    try {
-      requestFreight(s, undefined, undefined, request);
-    } catch (error) {
-      if (error instanceof Error && error.message === WAGONS_NOT_READY)
-        continue;
-      throw error;
+    const { neighbourId, need } = request;
+    if (neighbourWait(neighbourId, s.time)) continue;
+    loadRequestedStock(s, neighbourId, need);
+    if (!movingStockForNeed(s, neighbourId, need) && offer(s, request)) {
+      cancelNeighbourWagonRequest(s, request.id);
+      return true;
     }
-    cancelNeighbourWagonRequest(s, request.id);
-    return;
+  }
+  return false;
+}
+
+function hasPendingReturn(s: GameState, neighbourId: string) {
+  const relevant = (draft: GameState['transfers']['drafts'][number]) =>
+    draft.neighbourId === neighbourId &&
+    draft.need &&
+    dayOf(draft.departure) === dayOf(s.time);
+  return (
+    s.transfers.drafts.some(relevant) ||
+    s.transfers.trips.some(
+      (t) =>
+        t.draft &&
+        relevant(t.draft) &&
+        (t.phase === 'ordered' ||
+          t.phase === 'departed' ||
+          t.phase === 'arrived'),
+    )
+  );
+}
+
+function offerFromStock(s: GameState) {
+  for (const id of ['westhafen', 'lindenau'] as const) {
+    if (
+      !stationById(s.network, id) ||
+      neighbourWait(id, s.time) ||
+      hasPendingReturn(s, id)
+    )
+      continue;
+    prepareNeighbourStock(s, id);
+    const ready = stockDeparture(s, id);
+    if (ready && offer(s, ready.request, ready)) return;
   }
 }

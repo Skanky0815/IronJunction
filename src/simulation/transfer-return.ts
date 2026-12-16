@@ -16,6 +16,8 @@ import { COUPLER_GAP } from './track';
 import { announce, nextTrain, openTrip } from './transfer-depart';
 import { trainLabel } from './train-numbers';
 import { neighbourWait } from './industries';
+import { remainingYardLength } from './neighbour-yard-work';
+import { yardRouteFree } from './neighbour-yard-routes';
 import { releasePickupWagons, tripWagons } from './transfer-pickup';
 import { satisfiesWagonNeed } from './transfer-wagon-need';
 import { recordDeparture } from './timetable';
@@ -49,12 +51,48 @@ export function returnReason(
     !satisfiesWagonNeed(s, wagonIds, trip.draft.need)
   )
     return 'Wartet auf die angeforderten Wagen für die Rückfahrt.';
+  if (!returnYardRouteFree(s, trip, wagonIds))
+    return 'Rangierweg für die Rückfahrt belegt.';
   const wait = waitForUnloading(s, trip, wagonIds);
   if (wait) return wait;
-  const room = offstageAt(portalById(s.network, trip.portalId)).head;
+  const room = returnRoom(s, trip, wagonIds);
   if (lengthOf(s, [trip.locomotiveId, ...wagonIds]) > room)
     return `Der Zug darf höchstens ${room} m lang sein.`;
   return null;
+}
+
+function returnRoom(s: GameState, trip: TransferTrip, ids: string[]) {
+  const portalRoom = offstageAt(portalById(s.network, trip.portalId)).head;
+  const track = trip.tracks?.receiving;
+  if (!track) return portalRoom;
+  const current = s.consists.find((c) => c.id === trip.consistId);
+  const leaving = s.transfers.parkedWagons
+    .filter(
+      (w) =>
+        w.neighbourId === trip.neighbourId &&
+        w.track === track &&
+        ids.includes(w.vehicleId),
+    )
+    .map((w) => w.vehicleId);
+  const rest =
+    current?.vehicleIds.filter(
+      (id) => id !== trip.locomotiveId && !ids.includes(id),
+    ) ?? [];
+  const usable =
+    remainingYardLength(s, trip, track) +
+    lengthOf(s, leaving) -
+    lengthOf(s, rest);
+  return Math.max(0, Math.min(portalRoom, usable));
+}
+
+function returnYardRouteFree(s: GameState, trip: TransferTrip, ids: string[]) {
+  const receiving = trip.tracks?.receiving;
+  return s.transfers.parkedWagons.every(
+    (w) =>
+      !ids.includes(w.vehicleId) ||
+      (!w.move &&
+        (!receiving || yardRouteFree(s, trip.neighbourId, w.track, receiving))),
+  );
 }
 
 function waitForUnloading(
@@ -189,7 +227,9 @@ export function markReturnDeparture(
   )
     return;
   trip.returnDeparted = true;
-  driveOffstage(s, c, inboundRun(s, c, trip.portalId), 'nach Falkenried');
+  const run = inboundRun(s, c, trip.portalId);
+  trip.returnAt = s.time + run.seconds;
+  driveOffstage(s, c, run, 'nach Falkenried');
   settleReturn(s, trip, c.vehicleIds.slice(1));
   recordDeparture(s, 'freight', c);
 }

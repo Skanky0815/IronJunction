@@ -6,6 +6,7 @@ import {
 import { arrivalMarker } from '../simulation/station-limits';
 import { stationOf } from '../simulation/station-arrival';
 import { PW_DETACHED_PHASES, PW_TURN_PHASES } from '../simulation/freight-pw';
+import { neighbourYard } from '../simulation/neighbour-yard-layout';
 import type { Consist, FreightTraffic, GameState } from '../shared/types';
 import {
   visitingFleet,
@@ -165,6 +166,7 @@ function invalidService(
     !shape(f, serviceTemplate) ||
     !freightPhases.includes(f.phase) ||
     invalidOrigin(f) ||
+    !validFreightYardTrack(f) ||
     !validStock(ctx, f.stockIds) ||
     f.cooldown < 0 ||
     f.cooldown > 2 ||
@@ -375,4 +377,15 @@ function validateFreightBrakes(s: GameState, c: Consist) {
     freightBrakeRule(s),
   );
   if (reason) throw Error(reason);
+}
+
+function validFreightYardTrack(f: FreightTraffic) {
+  return (
+    f.yardTrack === undefined ||
+    (!!f.collectionOrigin &&
+      f.deliveryOnly === true &&
+      neighbourYard(f.collectionOrigin).some(
+        (g) => g.id === f.yardTrack && g.roles.includes('receive'),
+      ))
+  );
 }

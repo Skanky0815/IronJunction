@@ -216,6 +216,7 @@ type NewState = {
   specs: FreightWagonSpec[];
   stockIds: string[];
   stationId: string;
+  yardTrack?: string;
   request?: NeighbourWagonRequest;
 };
 
@@ -253,6 +254,7 @@ function deliverySource(p: NewState) {
       collectionOrigin: p.request.neighbourId,
       deliveryOnly: true,
       stockIds: p.stockIds,
+      ...(p.yardTrack ? { yardTrack: p.yardTrack } : {}),
     }
   );
 }
@@ -262,16 +264,16 @@ export function requestFreight(
   assignment?: LocomotiveAssignment,
   stationId?: string,
   request?: NeighbourWagonRequest,
+  requestedStock?: { ids: string[]; track: string },
 ) {
   checkRequest(s);
-  const previous = s.freight;
-  const station = stationOf(s.network, stationId ?? previous?.stationId);
-  const visit = (previous?.visit ?? 0) + 1;
+  const station = stationOf(s.network, stationId ?? s.freight?.stationId);
+  const visit = (s.freight?.visit ?? 0) + 1;
   const assigned = assignmentFor(s, assignment);
   const plan = request
-    ? specialDelivery(s, visit, assigned, request)
+    ? specialDelivery(s, visit, assigned, request, requestedStock?.ids)
     : deliveryPlan(s, visit, assigned, station.id);
-  retirePrevious(s, previous, plan.locomotive.id);
+  retirePrevious(s, s.freight, plan.locomotive.id);
   prepareService(s, plan.locomotive);
   const { visiting, purchases, incoming } = installDelivery(s, visit, plan);
   addFreightTrain(s, plan.locomotive.id, incoming, request?.neighbourId);
@@ -281,6 +283,7 @@ export function requestFreight(
     incomingIds: incoming,
     specs: plan.specs,
     stockIds: plan.stockIds,
+    yardTrack: requestedStock?.track,
     stationId: station.id,
     request,
   });
@@ -317,6 +320,7 @@ function specialDelivery(
   visit: number,
   assignment: LocomotiveAssignment,
   request: NeighbourWagonRequest,
+  stockIds?: string[],
 ) {
   const locomotive = serviceLocomotive(
     s.vehicles,
@@ -324,7 +328,7 @@ function specialDelivery(
     assignment,
   );
   const limit = freightLengthLimit(s, request.neighbourId);
-  return freightNeedPlan(s, visit, locomotive, limit, request);
+  return freightNeedPlan(s, visit, locomotive, limit, request, stockIds);
 }
 
 function freightLengthLimit(s: GameState, origin: FreightOrigin) {

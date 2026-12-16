@@ -70,10 +70,9 @@ export function wagonsForNeed(
   return availableWagonsForNeed(s, trip.neighbourId, need, trip);
 }
 
-export function availableWagonsForNeed(
+function unboundConsists(
   s: GameState,
   neighbourId: string,
-  need: WagonNeed,
   current?: TransferTrip,
 ) {
   const bound = new Set(
@@ -81,9 +80,25 @@ export function availableWagonsForNeed(
       .filter((t) => t !== current && t.phase === 'arrived')
       .map((t) => t.consistId),
   );
-  return consistsAt(s, neighbourId)
-    .filter((c) => !bound.has(c.id))
+  return consistsAt(s, neighbourId).filter((c) => !bound.has(c.id));
+}
+
+export function allowedStock(s: GameState, neighbourId: string, id: string) {
+  return unboundConsists(s, neighbourId).some((c) => c.vehicleIds.includes(id));
+}
+
+export function availableWagonsForNeed(
+  s: GameState,
+  neighbourId: string,
+  need: WagonNeed,
+  current?: TransferTrip,
+) {
+  return unboundConsists(s, neighbourId, current)
     .flatMap((c) => c.vehicleIds)
+    .filter(
+      (id) =>
+        !s.transfers.parkedWagons.some((w) => w.vehicleId === id && w.move),
+    )
     .filter((id) => matchesNeed(s, s.vehicles[id], need))
     .slice(0, need.count);
 }
