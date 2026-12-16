@@ -111,3 +111,37 @@ it('reserviert beim Umsetzen von G3 nach F1 beide Gleise und sperrt den Westkopf
   expect(nm.move).toBeUndefined();
   expect(remainingYardLength(state, nm, 'G3')).toBeGreaterThan(g3);
 });
+
+it('vergibt in Lindenau drei Aufnahmegleise und erst nach vollständiger Räumung erneut', () => {
+  const { state, consist, trip } = yard();
+  const base = { ...trip, neighbourId: 'lindenau', portalId: 'east', note: [] };
+  for (const id of ['L1', 'L2', 'L3']) {
+    const next = { ...base, id, consistId: id };
+    const choice = transferTrackChoice(state, next, consist);
+    expect(choice).toEqual({ receiving: id, setOut: null });
+    if (typeof choice === 'string') throw Error(choice);
+    state.transfers.trips.push({ ...next, tracks: choice });
+  }
+  expect(transferTrackChoice(state, base, consist)).toBe('no-receiving-track');
+  state.transfers.trips[0].phase = 'entering';
+  expect(transferTrackChoice(state, base, consist)).toEqual({
+    receiving: 'L1',
+    setOut: null,
+  });
+});
+
+it('erlaubt Absetzen am Zugschluss auf dem einzigen passenden Aufnahmegleis', () => {
+  const { state, consist, trip } = yard();
+  const blockers = ['G1', 'G3', 'G4'].map((track, i) => {
+    const id = `block-${i}`;
+    state.vehicles[id] = { ...state.vehicles['wagen-04'], id, length: 1e3 };
+    return { vehicleId: id, track, neighbourId: 'westhafen' };
+  });
+  state.transfers.parkedWagons.push(...blockers);
+  expect(transferTrackChoice(state, trip, consist)).toBe('no-set-out-track');
+  trip.note = trip.note!.map((w, i) => ({ ...w, setOut: i === 2 }));
+  expect(transferTrackChoice(state, trip, consist)).toEqual({
+    receiving: 'G2',
+    setOut: 'G2',
+  });
+});

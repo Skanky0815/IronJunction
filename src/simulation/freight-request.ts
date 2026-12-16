@@ -271,7 +271,7 @@ export function requestFreight(
   const visit = (s.freight?.visit ?? 0) + 1;
   const assigned = assignmentFor(s, assignment);
   const plan = request
-    ? specialDelivery(s, visit, assigned, request, requestedStock?.ids)
+    ? specialDelivery(s, assigned, request, requestedStock?.ids ?? [])
     : deliveryPlan(s, visit, assigned, station.id);
   retirePrevious(s, s.freight, plan.locomotive.id);
   prepareService(s, plan.locomotive);
@@ -317,10 +317,9 @@ function installDelivery(
 
 function specialDelivery(
   s: GameState,
-  visit: number,
   assignment: LocomotiveAssignment,
   request: NeighbourWagonRequest,
-  stockIds?: string[],
+  stockIds: string[],
 ) {
   const locomotive = serviceLocomotive(
     s.vehicles,
@@ -328,7 +327,7 @@ function specialDelivery(
     assignment,
   );
   const limit = freightLengthLimit(s, request.neighbourId);
-  return freightNeedPlan(s, visit, locomotive, limit, request, stockIds);
+  return freightNeedPlan(s, locomotive, limit, request, stockIds);
 }
 
 function freightLengthLimit(s: GameState, origin: FreightOrigin) {

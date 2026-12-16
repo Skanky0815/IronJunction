@@ -137,17 +137,3 @@ export function tickNeighbourDelivery(s: GameState) {
   }
   if (delivered) updateTransports(s);
 }
-
-export function placeLoadedWagons(
-  s: GameState,
-  trip: TransferTrip,
-  track: string,
-  ids: string[],
-) {
-  for (const vehicleId of ids)
-    s.transfers.parkedWagons.push({
-      neighbourId: trip.neighbourId,
-      track,
-      vehicleId,
-    });
-}

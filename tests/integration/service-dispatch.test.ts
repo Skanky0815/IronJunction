@@ -5,6 +5,7 @@ import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { configureThrough } from '../../src/simulation/through';
 import { lineOfPortal } from '../../src/simulation/virtual-line-dispatch';
+import { freightYardTrack } from '../../src/simulation/neighbour-yard';
 import { serviceHold } from '../../src/simulation/service-dispatch';
 import { arrivedNow } from '../helpers/line-arrival';
 import { validateSave } from '../../src/persistence/save';
@@ -68,9 +69,15 @@ it('speichert offene Anfragen und vergibt den letzten Platz nur einmal', () => {
   for (let i = 0; i < 200; i++) tick(s);
   const side = run.direction === 'westbound' ? 'west' : 'east';
   const line = lineOfPortal(s, side);
-  line.arrivals = [1, 2, 3].map((n) => ({
-    label: 'P ' + n,
-    until: s.time + n * 2,
+  const reserved = freightYardTrack(
+    s,
+    side === 'west' ? 'westhafen' : 'lindenau',
+  )
+    ? 1
+    : 0;
+  line.arrivals = Array.from({ length: 3 - reserved }, (_, i) => ({
+    label: 'P ' + (i + 1),
+    until: s.time + (i + 1) * 2,
   }));
   const request = {
     type: 'offerService' as const,

@@ -4,7 +4,7 @@ import type {
   NeighbourWagonRequest,
   WagonNeed,
 } from '../shared/types';
-import { neighbourYard } from './neighbour-yard-layout';
+import { neighbourYard, type YardTrack } from './neighbour-yard-layout';
 import { legacyOccupancy } from './neighbour-yard';
 import { remainingYardLength } from './neighbour-yard-work';
 import { allowedStock } from './transfer-wagon-need';
@@ -62,26 +62,50 @@ export function stockDeparture(s: GameState, neighbourId: Station) {
     )
       continue;
     const need = needFor(s, w);
-    const track = need && stockTrack(s, w);
+    const track = need && departureTrack(s, neighbourId, [w.vehicleId]);
     if (need && track)
       return {
         request: { id: '', neighbourId, need },
         ids: [w.vehicleId],
-        track: track.id,
+        track,
       };
   }
   return null;
 }
 
-function stockTrack(s: GameState, w: NeighbourWagonPlacement) {
-  const sizeHere = s.vehicles[w.vehicleId].length;
-  return neighbourYard(w.neighbourId)
+export function departureTrack(
+  s: GameState,
+  neighbourId: Station,
+  ids: string[],
+) {
+  const positions = s.transfers.parkedWagons.filter(
+    (w) =>
+      w.neighbourId === neighbourId && !w.move && ids.includes(w.vehicleId),
+  );
+  if (positions.length !== ids.length) return undefined;
+  return neighbourYard(neighbourId)
     .filter(
       (g) =>
         g.roles.includes('receive') &&
-        remainingYardLength(s, w, g.id) ===
-          g.length - (g.id === w.track ? sizeHere : 0),
+        availableForStock(s, neighbourId, g, positions),
     )
-    .slice(legacyOccupancy(s, w.neighbourId))
-    .find((g) => yardRouteFree(s, w.neighbourId, w.track, g.id));
+    .slice(legacyOccupancy(s, neighbourId))
+    .find((g) =>
+      positions.every((w) => yardRouteFree(s, neighbourId, w.track, g.id)),
+    )?.id;
+}
+
+function availableForStock(
+  s: GameState,
+  neighbourId: Station,
+  track: YardTrack,
+  positions: NeighbourWagonPlacement[],
+) {
+  const departing = positions
+    .filter((w) => w.track === track.id)
+    .reduce((n, w) => n + s.vehicles[w.vehicleId].length, 0);
+  return (
+    remainingYardLength(s, { neighbourId }, track.id) + departing >=
+    track.length
+  );
 }

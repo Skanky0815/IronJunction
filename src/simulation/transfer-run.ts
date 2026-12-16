@@ -120,6 +120,7 @@ function finishOutwardTrip(
 export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
   const wait = neighbourWait(trip.neighbourId, s.time);
   if (wait) throw Error(wait);
+  if (trip.draft?.need) return providePickupWagons(s, trip);
   for (const v of vehiclesAt(s, trip.neighbourId))
     if (v.kind === 'wagon' && v.load <= 1e-6)
       loadAtNeighbour(s, v, trip.neighbourId);
