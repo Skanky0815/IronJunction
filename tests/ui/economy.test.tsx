@@ -15,13 +15,26 @@ function card(text: string) {
 }
 
 describe('Aufträge und Betriebe', () => {
-  it('shows reserved goods and wagons and moves a cancelled transport below', () => {
+  it('assigns a wagon on confirmation and moves a cancelled transport below', () => {
     renderShell();
     nav('Aufträge');
     const open = card('Schotterwerk → Lindenau');
     expect(open.textContent).toContain('45 t Schotter');
+    expect(open.textContent).toMatch(/offen\s+45 t\s+· zugewiesen\s+0 t/);
+    const assignment = open.querySelector('details')!;
+    assignment.open = true;
+    const select = within(assignment).getByLabelText('Freier Wagen');
+    fireEvent.change(select, { target: { value: 'wagen-01' } });
+    expect(open.textContent).toMatch(/offen\s+45 t\s+· zugewiesen\s+0 t/);
+    fireEvent.click(
+      within(assignment).getByRole('button', { name: 'Zuweisung bestätigen' }),
+    );
     expect(open.textContent).toContain('Disponiert');
-    expect(open.textContent).toContain('Om 41201');
+    expect(open.textContent).toMatch(/offen\s+30 t\s+· zugewiesen\s+15 t/);
+    expect(open.textContent).toContain('Wagen: Om 41201');
+    expect(
+      within(select).queryByRole('option', { name: /Om 41201/ }),
+    ).toBeNull();
     expect(open.querySelector('.transport-blocker')?.textContent).toContain(
       'Schotterwerk anklicken',
     );

@@ -76,7 +76,7 @@ describe('Kassenbuch', () => {
   });
 
   it('pays a wagon delivery to the neighbour once per order', () => {
-    const s = createWorld();
+    const s = loadingWorld();
     const o = s.orders.find((o) => o.operation === 'load')!;
     o.phase = 'ready';
     s.vehicles[o.vehicleId].load = o.amount;

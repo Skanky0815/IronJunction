@@ -116,9 +116,14 @@ describe('Fahrdynamik und Fahrstraßensicherung', () => {
   it('gibt geräumte Weichen hinter dem letzten Wagen frei und behält den Restfahrweg', () => {
     const s = createWorld(),
       c = s.consists[0];
-    c.vehicleIds = Object.keys(s.vehicles);
+    const neighbourStock = new Set(
+      s.transfers.parkedWagons.map((w) => w.vehicleId),
+    );
+    c.vehicleIds = Object.keys(s.vehicles).filter(
+      (id) => !neighbourStock.has(id),
+    );
     c.head = 210;
-    s.consists = [c];
+    s.consists = [c, ...s.consists.filter((other) => other.offstage)];
     applyCommand(s, {
       type: 'move',
       consistId: c.id,

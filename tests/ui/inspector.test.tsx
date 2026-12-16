@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { within } from '@testing-library/react';
 import { renderShell } from './harness';
 
-const HIDDEN = ['Beschleunigung', 'Bremsweg', 'Gesamtmasse', 'Standort'];
+const HIDDEN = ['Beschleunigung', 'Bremsweg', 'Gesamtmasse'];
 
 function details() {
   return document.querySelector<HTMLElement>('.vehicle-details')!;
@@ -45,6 +45,7 @@ describe('Fahrzeuginspektor', () => {
     for (const text of HIDDEN)
       expect(details().textContent).not.toContain(text);
     expect(details().textContent).toContain('Ladung');
+    expect(details().textContent).toContain('Standort');
     expect(details().textContent).not.toContain('FAHRAUFTRAG');
     expect(details().querySelector('.order-status')).toBeNull();
     for (const name of [

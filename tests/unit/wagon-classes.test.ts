@@ -70,10 +70,11 @@ describe('Wagenkatalog 1880–1920', () => {
   });
 
   it('übernimmt Maße und Bremserhaus der Bauart in den Fahrzeugbestand', () => {
-    const { vehicles } = createWorld();
-    const cabs = Object.values(vehicles)
-      .filter((v) => v.brakeCab)
-      .map((v) => v.id);
+    const { vehicles, consists } = createWorld();
+    const cabs = consists
+      .filter((c) => !c.offstage)
+      .flatMap((c) => c.vehicleIds)
+      .filter((id) => vehicles[id].brakeCab);
     expect(cabs).toEqual(['wagen-03', 'wagen-04', 'wagen-06']);
     expect(vehicles['wagen-01']).toMatchObject({ length: 8.8, weight: 8.5 });
     expect(vehicles['wagen-03']).toMatchObject({ length: 8.8, weight: 9.3 });

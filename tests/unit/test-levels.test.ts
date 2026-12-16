@@ -37,11 +37,14 @@ describe('test levels', () => {
     for (const pose of vehiclePoses(s)) {
       const edge = s.network.edges[pose.edgeId],
         half = s.vehicles[pose.id].length / 2;
-      const inLindenau =
+      const parkedAtNeighbour = s.transfers.parkedWagons.some(
+        (wagon) => wagon.vehicleId === pose.id,
+      );
+      const returningFromLindenau =
         id === 'e2e-rueckfahrt' &&
         (['lok-01', 'formation-pwg'].includes(pose.id) ||
           pose.id.startsWith('abholung-'));
-      expect(pose.offstage).toBe(inLindenau);
+      expect(pose.offstage).toBe(parkedAtNeighbour || returningFromLindenau);
       expect(pose.distance - half).toBeGreaterThanOrEqual(0);
       expect(pose.distance + half).toBeLessThanOrEqual(edge.geometry.length);
     }

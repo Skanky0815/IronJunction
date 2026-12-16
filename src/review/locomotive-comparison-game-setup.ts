@@ -47,7 +47,9 @@ function placeLocomotive(s: GameState, id: string, track: number) {
 
 function parkOtherTrains(s: GameState) {
   for (const c of s.consists.filter(
-    (c) => !c.status.startsWith('Lokvergleich ·'),
+    (c) =>
+      !c.status.startsWith('Lokvergleich ·') &&
+      !s.transfers.parkedWagons.some((w) => c.vehicleIds.includes(w.vehicleId)),
   )) {
     const length = c.vehicleIds.reduce((n, id) => n + s.vehicles[id].length, 0);
     Object.assign(c, offstageAt(s.network.portals[0], length));

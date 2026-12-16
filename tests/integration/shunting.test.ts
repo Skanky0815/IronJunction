@@ -213,7 +213,9 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     settleShunter(s);
     expect(loco.vehicleIds).toHaveLength(4);
     samePositions(before, poses(s));
-    expect(new Set(s.consists.flatMap((c) => c.vehicleIds)).size).toBe(7);
+    expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(
+      Object.keys(s.vehicles).sort(),
+    );
   });
   it('bewahrt Positionen bei wiederholtem Richtungswechsel', () => {
     const s = approach();
@@ -315,7 +317,11 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       distance: 50,
     });
     run(s);
-    expect(vehiclePoses(s).every((p) => p.edgeId === 'west')).toBe(true);
+    expect(
+      vehiclePoses(s)
+        .filter((p) => !p.offstage)
+        .every((p) => p.edgeId === 'west'),
+    ).toBe(true);
     yard(s, 'g1');
     applyCommand(s, { type: 'reverse', consistId: 'c1' });
     applyCommand(s, {
@@ -324,6 +330,10 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       edgeId: 'g1',
       distance: 160,
     });
+    const localLength = s.consists[0].vehicleIds.reduce(
+      (sum, id) => sum + s.vehicles[id].length,
+      0,
+    );
     let spanning = false;
     for (let i = 0; i < 5000 && s.consists[0].target !== null; i++) {
       tick(s);
@@ -331,7 +341,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       const occ = occupancy(s);
       if (new Set(occ.map((o) => o.edgeId)).size >= 2) spanning = true;
       expect(occ.reduce((sum, o) => sum + o.high - o.low, 0)).toBeCloseTo(
-        Object.values(s.vehicles).reduce((sum, v) => sum + v.length, 0),
+        localLength,
         5,
       );
     }

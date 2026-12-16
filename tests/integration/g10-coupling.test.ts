@@ -14,10 +14,13 @@ it.each([
   'kuppelt den abgetrennten Verband %s ohne Richtungswechsel wieder an',
   (ids) => {
     const s = g10GameSetup();
+    const localIds = s.consists
+      .filter((c) => !c.offstage)
+      .flatMap((c) => c.vehicleIds);
     s.consists.find((c) => c.id === 'c3')!.vehicleIds = ['lok-01', ...ids];
-    s.consists.find((c) => c.id === 'c2')!.vehicleIds = Object.keys(
-      s.vehicles,
-    ).filter((id) => id !== 'lok-01' && !ids.includes(id));
+    s.consists.find((c) => c.id === 'c2')!.vehicleIds = localIds.filter(
+      (id) => id !== 'lok-01' && !ids.includes(id),
+    );
     const before = vehiclePoses(validateSave(s));
     applyCommand(s, { type: 'split', consistId: 'c3', after: 1 });
     settleShunter(s);
