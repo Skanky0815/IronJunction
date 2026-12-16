@@ -335,7 +335,8 @@
 }
 
 .freight-request {
-  gap: 6px;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 .freight-request button {
   justify-self: start;

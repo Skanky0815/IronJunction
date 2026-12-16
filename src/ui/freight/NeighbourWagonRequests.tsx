@@ -11,9 +11,11 @@ function WaitingRequests({ ctx, neighbourId }: Props) {
     (r) => r.neighbourId === neighbourId,
   );
   return requests.map(({ id, need }) => (
-    <div key={id}>
-      Offen · {need.count} × {need.classKey.toUpperCase()} ·{' '}
-      {need.commodity ?? 'leer'}
+    <div className="neighbour-wagon-request" key={id}>
+      <span>
+        Offen · {need.count} × {need.classKey.toUpperCase()} ·{' '}
+        {need.commodity ?? 'leer'}
+      </span>
       <button
         className="secondary compact"
         onClick={() =>
@@ -34,7 +36,7 @@ export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
     setNeed(undefined);
   }
   return (
-    <details>
+    <details className="neighbour-wagon-requests">
       <summary>Wagenbedarf melden</summary>
       <WaitingRequests {...{ ctx, neighbourId }} />
       {ctx.state.freight?.collectionOrigin === neighbourId &&

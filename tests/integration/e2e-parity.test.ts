@@ -343,7 +343,7 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
     applyCommand(s, { type: 'requestFreight' });
     expect(Object.keys(s.vehicles)).toHaveLength(
-      9 + s.freight!.incomingIds.length,
+      9 + s.transfers.parkedWagons.length + s.freight!.incomingIds.length,
     );
     until(s, () => !!s.freight?.waitReason.includes('Signal N'));
     expect(s.freight!.phase).toBe('atSignal');

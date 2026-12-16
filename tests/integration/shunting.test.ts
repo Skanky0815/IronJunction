@@ -69,7 +69,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     const before = poses(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
     settleShunter(s);
-    expect(s.consists).toHaveLength(2);
+    expect(s.consists.filter((c) => !c.offstage)).toHaveLength(2);
     expect(s.consists[0].vehicleIds).toEqual([
       'wagen-01',
       'wagen-02',
@@ -113,7 +113,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     const parked = poses(s);
     applyCommand(s, { type: 'split', consistId: 'c1', after: 3 });
     settleShunter(s);
-    expect(s.consists).toHaveLength(3);
+    expect(s.consists.filter((c) => !c.offstage)).toHaveLength(3);
     samePositions(parked, poses(s));
     const loco = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
     applyCommand(s, { type: 'reverse', consistId: loco.id });
@@ -128,7 +128,9 @@ describe('echter Einzelwagen-Rangierablauf', () => {
       expect(poses(s)[id].x).toBeCloseTo(parked[id].x, 6);
       expect(poses(s)[id].y).toBeCloseTo(parked[id].y, 6);
     }
-    expect(Object.keys(s.vehicles)).toHaveLength(7);
+    expect(
+      s.consists.filter((c) => !c.offstage).flatMap((c) => c.vehicleIds),
+    ).toHaveLength(7);
     expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
   it('hält Fahrzeugabstände eines langen Verbandes über einen Weichenübergang', () => {
@@ -197,7 +199,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     });
     samePositions(before, poses(s));
     expect(s.consists[0].target).toBeNull();
-    expect(s.consists).toHaveLength(3);
+    expect(s.consists.filter((c) => !c.offstage)).toHaveLength(3);
   });
   it('kuppelt nach dem Teilen erneut und bewahrt alle Identitäten', () => {
     const s = approach();
@@ -302,7 +304,7 @@ describe('echter Einzelwagen-Rangierablauf', () => {
     const before = poses(s);
     applyCommand(s, { type: 'couple', consistId: 'c1' });
     settleShunter(s);
-    expect(s.consists).toHaveLength(1);
+    expect(s.consists.filter((c) => !c.offstage)).toHaveLength(1);
     expect(s.consists[0].vehicleIds).toHaveLength(7);
     samePositions(before, poses(s));
     applyCommand(s, { type: 'reverse', consistId: 'c1' });

@@ -96,8 +96,8 @@ function ClockField({
   change: (value: string) => void;
 }) {
   return (
-    <label>
-      {label}{' '}
+    <label className="transfer-form-field">
+      <span>{label}</span>
       <input
         type="time"
         value={value}
@@ -110,27 +110,44 @@ function ClockField({
 export function TransferDraftForm(p: Props) {
   const form = useDraftForm(p);
   return (
-    <fieldset className="transfer-destination">
+    <fieldset className="transfer-plan">
       <legend>Einmalige Fahrt planen</legend>
-      <ClockField
-        label="Sollabfahrt"
-        value={form.departure}
-        change={form.setDeparture}
-      />
-      <ClockField
-        label="Sollabfahrt zurück"
-        value={form.returnTime}
-        change={form.setReturnTime}
-      />
-      {form.returnTime && (
-        <WagonNeedFields
-          ctx={p.ctx}
-          neighbourId={p.neighbourId}
-          value={form.need}
-          change={form.setNeed}
+      <div className="transfer-plan-times">
+        <ClockField
+          label="Sollabfahrt"
+          value={form.departure}
+          change={form.setDeparture}
         />
-      )}
-      <DraftButtons ctx={p.ctx} form={form} />
+        <ClockField
+          label="Sollabfahrt zurück"
+          value={form.returnTime}
+          change={form.setReturnTime}
+        />
+      </div>
+      {form.returnTime && <DraftWagonNeed props={p} form={form} />}
+      <div className="button-row">
+        <DraftButtons ctx={p.ctx} form={form} />
+      </div>
+    </fieldset>
+  );
+}
+
+function DraftWagonNeed({
+  props,
+  form,
+}: {
+  props: Props;
+  form: ReturnType<typeof useDraftForm>;
+}) {
+  return (
+    <fieldset className="transfer-plan-need">
+      <legend>Wagenbedarf für die Rückfahrt</legend>
+      <WagonNeedFields
+        ctx={props.ctx}
+        neighbourId={props.neighbourId}
+        value={form.need}
+        change={form.setNeed}
+      />
     </fieldset>
   );
 }

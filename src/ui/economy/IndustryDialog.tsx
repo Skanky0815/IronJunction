@@ -52,7 +52,7 @@ function openTransports(state: GameState, id: IndustryId) {
   );
 }
 
-function Kpis({ state, id, extra }: Props & { extra?: ReactNode }) {
+function Kpis({ state, id }: Props) {
   const status = industryStatus(state, id);
   return (
     <div className="kpi-row">
@@ -65,7 +65,6 @@ function Kpis({ state, id, extra }: Props & { extra?: ReactNode }) {
           note="2 Pfennig je kg"
         />
       )}
-      {extra}
       <GangTile state={state} id={id} />
     </div>
   );
@@ -234,8 +233,9 @@ export function IndustryBody(
     <>
       <div className="industry-head">
         <IndustryGreeting state={state} id={id} dialect={dialect} />
-        <Kpis state={state} id={id} extra={props.serviceTile} />
+        <Kpis state={state} id={id} />
       </div>
+      {props.serviceTile}
       <div className="section-title">TAGESABLAUF</div>
       <DayTimeline state={state} id={id} />
       <MaterialFlow state={state} id={id} />

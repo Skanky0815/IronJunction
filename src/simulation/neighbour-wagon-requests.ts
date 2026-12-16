@@ -3,6 +3,7 @@ import type {
   NeighbourWagonRequest,
   WagonNeed,
 } from '../shared/types';
+import { loadRequestedStock } from './transfer-stock-loading';
 import { WAGONS_NOT_READY } from './freight-need-plan';
 import { requestFreight } from './freight-request';
 import { stationById } from './neighbour-stock';
@@ -55,6 +56,7 @@ export function tickNeighbourWagonRequests(s: GameState, dt: number) {
     return;
   for (const request of s.transfers.wagonRequests) {
     if (neighbourWait(request.neighbourId, s.time)) continue;
+    loadRequestedStock(s, request.neighbourId, request.need);
     try {
       requestFreight(s, undefined, undefined, request);
     } catch (error) {

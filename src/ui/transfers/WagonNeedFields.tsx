@@ -3,6 +3,7 @@ import { finishedWagon } from '../../simulation/finished-vehicles';
 import { cargoSpec, wagonClasses } from '../../simulation/wagon-classes';
 import { routeAllowed } from '../../simulation/economy-state';
 import { industry } from '../../simulation/industries';
+import { TransferSelect } from './TransferSelect';
 import type { AppCtx } from '../app/derive';
 
 const classes = wagonClasses.filter((c) => c.goods && finishedWagon(c));
@@ -18,57 +19,66 @@ function needFor(classKey: string, count = 1): WagonNeed {
   return { classKey, count, commodity: null, destination: null, loaded: false };
 }
 
+type CargoProps = Props & { value: WagonNeed; model: string };
+
 export function WagonNeedFields(p: Props) {
   const wagon = classes.find((c) => c.key === p.value?.classKey);
   return (
-    <>
-      <label>
-        Wagen mitnehmen{' '}
-        <select
-          value={wagon?.key ?? ''}
-          onChange={(e) =>
-            p.change(
-              e.target.value
-                ? needFor(e.target.value, p.value?.count)
-                : undefined,
-            )
-          }
-        >
-          <option value="">Kein Wagenbedarf</option>
-          {classes.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.model}
-            </option>
-          ))}
-        </select>
-      </label>
+    <div className="wagon-need-fields">
+      <div className="wagon-need-vehicle">
+        <WagonClassField {...p} />
+        {p.value && <WagonCountField value={p.value} change={p.change} />}
+      </div>
       {wagon && p.value && (
-        <CargoFields {...p} value={p.value} model={wagon.model} />
+        <div className="wagon-need-cargo">
+          <CommodityField {...p} value={p.value} model={wagon.model} />
+          {p.value.loaded && (
+            <DestinationField {...p} value={p.value} model={wagon.model} />
+          )}
+        </div>
       )}
-    </>
+    </div>
   );
 }
 
-type CargoProps = Props & { value: WagonNeed; model: string };
-
-function CargoFields(p: CargoProps) {
+function WagonClassField({ value, change }: Pick<Props, 'value' | 'change'>) {
   return (
-    <>
-      <label>
-        Anzahl{' '}
-        <input
-          type="number"
-          min={1}
-          max={16}
-          value={p.value.count}
-          onChange={(e) =>
-            p.change({ ...p.value, count: Number(e.target.value) })
-          }
-        />
-      </label>
-      <CommodityField {...p} />
-      {p.value.loaded && <DestinationField {...p} />}
-    </>
+    <label className="transfer-form-field">
+      <span>Bauart</span>
+      <TransferSelect
+        value={value?.classKey ?? ''}
+        onChange={(e) =>
+          change(
+            e.target.value ? needFor(e.target.value, value?.count) : undefined,
+          )
+        }
+      >
+        <option value="">Kein Wagenbedarf</option>
+        {classes.map((c) => (
+          <option key={c.key} value={c.key}>
+            {c.model}
+          </option>
+        ))}
+      </TransferSelect>
+    </label>
+  );
+}
+
+function WagonCountField({
+  value,
+  change,
+}: Pick<CargoProps, 'value' | 'change'>) {
+  return (
+    <label className="transfer-form-field">
+      <span>Anzahl</span>
+      <input
+        type="number"
+        min={1}
+        max={16}
+        value={value.count}
+        onChange={(e) => change({ ...value, count: Number(e.target.value) })}
+      />
+    </label>
   );
 }
 
@@ -77,9 +87,9 @@ function CommodityField({ neighbourId, model, value, change }: CargoProps) {
     (s) => s.role === 'output' && cargoSpec(model, s.commodity),
   );
   return (
-    <label>
-      Ladung{' '}
-      <select
+    <label className="transfer-form-field">
+      <span>Ladung</span>
+      <TransferSelect
         value={value.commodity ?? ''}
         onChange={(e) =>
           change({
@@ -94,7 +104,7 @@ function CommodityField({ neighbourId, model, value, change }: CargoProps) {
         {options.map((s) => (
           <option key={s.commodity}>{s.commodity}</option>
         ))}
-      </select>
+      </TransferSelect>
     </label>
   );
 }
@@ -108,9 +118,9 @@ function DestinationField({ ctx, neighbourId, value, change }: CargoProps) {
       ),
   );
   return (
-    <label>
-      Frachtziel{' '}
-      <select
+    <label className="transfer-form-field">
+      <span>Frachtziel</span>
+      <TransferSelect
         value={value.destination ?? ''}
         onChange={(e) =>
           change({
@@ -125,7 +135,7 @@ function DestinationField({ ctx, neighbourId, value, change }: CargoProps) {
             {industry(id).name}
           </option>
         ))}
-      </select>
+      </TransferSelect>
     </label>
   );
 }
