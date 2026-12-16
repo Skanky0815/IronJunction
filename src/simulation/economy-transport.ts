@@ -82,12 +82,30 @@ function lotSize(s: GameState, d: CargoDemand, p: Partner) {
     : 0;
 }
 
+function activeTransport(s: GameState, d: CargoDemand, p: Partner) {
+  const { from, to } = route(d, p.id);
+  return s.economy.transports.find(
+    (t) =>
+      t.demandId === d.id &&
+      t.from === from &&
+      t.to === to &&
+      t.commodity === d.commodity &&
+      !t.cancelled &&
+      !finished(t),
+  );
+}
+
 function addTransport(
   s: GameState,
   d: CargoDemand,
   p: Partner,
   amount: number,
 ) {
+  const existing = activeTransport(s, d, p);
+  if (existing) {
+    existing.amount += amount;
+    return;
+  }
   s.economy.transports.push({
     id: nextEconomyId(s, 'T'),
     demandId: d.id,

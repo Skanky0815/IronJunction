@@ -1,6 +1,7 @@
 import type { Command, GameState, TransportOrder } from '../../shared/types';
 import { unassigned } from '../../simulation/economy-assign';
 import { WagonAssignment } from './WagonAssignment';
+import { industry } from '../../simulation/industries';
 import { finished, transportLabels } from '../../simulation/economy-transport';
 import {
   route,
@@ -12,18 +13,26 @@ import {
 
 type Props = { state: GameState; command: (c: Command) => void };
 
-function TransportProgress({ t }: { t: TransportOrder }) {
+type Quantities = Pick<
+  TransportOrder,
+  'amount' | 'assigned' | 'loaded' | 'delivered'
+> & { open: number };
+
+function TransportProgress({
+  totals,
+  label,
+}: {
+  totals: Quantities;
+  label: string;
+}) {
+  const { amount, assigned, loaded, delivered, open } = totals;
   return (
     <>
       <small>
-        offen {tonnes(unassigned(t))} · zugewiesen {tonnes(t.assigned)} ·
-        verladen {tonnes(t.loaded)} · geliefert {tonnes(t.delivered)}
+        offen {tonnes(open)} · zugewiesen {tonnes(assigned)} · verladen{' '}
+        {tonnes(loaded)} · geliefert {tonnes(delivered)}
       </small>
-      <progress
-        max={t.amount || 1}
-        value={t.delivered}
-        aria-label={`Lieferung ${t.id}`}
-      />
+      <progress max={amount || 1} value={delivered} aria-label={label} />
     </>
   );
 }
@@ -64,7 +73,10 @@ function TransportCard({ state, command, t }: Props & { t: TransportOrder }) {
         <span className="transport-status">{transportLabels[t.status]}</span>
       </header>
       <span>{route(t)}</span>
-      <TransportProgress t={t} />
+      <TransportProgress
+        totals={{ ...t, open: unassigned(t) }}
+        label={`Lieferung ${t.id}`}
+      />
       {wagons.length > 0 && <small>Wagen: {wagons.join(', ')}</small>}
       {!finished(t) && <small>{transportReason(state, t)}</small>}
       {blocker && <p className="transport-blocker">{blocker}</p>}
@@ -74,9 +86,63 @@ function TransportCard({ state, command, t }: Props & { t: TransportOrder }) {
   );
 }
 
-export function TransportOverview({ state, command }: Props) {
-  const all = state.economy.transports;
-  const active = all.filter((t) => !finished(t) && !t.cancelled);
+function openGroups(transports: TransportOrder[]) {
+  const groups = new Map<string, TransportOrder[]>();
+  for (const t of transports) {
+    if (t.cancelled || finished(t)) continue;
+    const key = `${t.to}:${t.commodity}`;
+    const group = groups.get(key);
+    if (group) group.push(t);
+    else groups.set(key, [t]);
+  }
+  return groups;
+}
+
+function totalQuantities(transports: TransportOrder[]) {
+  return transports.reduce<Quantities>(
+    (totals, t) => ({
+      amount: totals.amount + t.amount,
+      open: totals.open + unassigned(t),
+      assigned: totals.assigned + t.assigned,
+      loaded: totals.loaded + t.loaded,
+      delivered: totals.delivered + t.delivered,
+    }),
+    { amount: 0, open: 0, assigned: 0, loaded: 0, delivered: 0 },
+  );
+}
+
+function TransportGroup({
+  orders,
+  ...props
+}: Props & { orders: TransportOrder[] }) {
+  const first = orders[0];
+  if (orders.length === 1) return <TransportCard {...props} t={first} />;
+  const totals = totalQuantities(orders);
+  const destination = industry(first.to).name;
+  return (
+    <article className="transport-card">
+      <header>
+        <b>
+          {tonnes(totals.amount)} {first.commodity} → {destination}
+        </b>
+      </header>
+      <TransportProgress
+        totals={totals}
+        label={`Lieferung ${first.commodity} nach ${destination}`}
+      />
+      <details className="transport-suborders">
+        <summary>{orders.length} Teilaufträge</summary>
+        {orders.map((t) => (
+          <TransportCard key={t.id} {...props} t={t} />
+        ))}
+      </details>
+    </article>
+  );
+}
+
+export function TransportOverview(props: Props) {
+  const all = props.state.economy.transports;
+  const active = openGroups(all);
   const closed = all
     .filter((t) => finished(t) || t.cancelled)
     .slice(-10)
@@ -88,16 +154,16 @@ export function TransportOverview({ state, command }: Props) {
         Transporte. Unter „Wagen zuweisen“ teilst du lokale Leerwagen zu.
       </p>
       <div className="section-title">
-        OFFEN<span>{active.length}</span>
+        OFFEN<span>{active.size}</span>
       </div>
-      {active.map((t) => (
-        <TransportCard key={t.id} state={state} command={command} t={t} />
+      {[...active].map(([key, orders]) => (
+        <TransportGroup key={key} orders={orders} {...props} />
       ))}
       <div className="section-title">
         ABGESCHLOSSEN UND ABGEBROCHEN<span>{closed.length}</span>
       </div>
       {closed.map((t) => (
-        <TransportCard key={t.id} state={state} command={command} t={t} />
+        <TransportCard key={t.id} t={t} {...props} />
       ))}
     </div>
   );
