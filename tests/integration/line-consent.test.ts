@@ -11,6 +11,7 @@ import { runUntil } from '../helpers/scenario';
 import { dueNow } from '../helpers/line-arrival';
 import { finishOrders } from '../helpers/cargo';
 import { offstageAt, portalById } from '../../src/simulation/portals';
+import { trainLabel } from '../../src/simulation/train-numbers';
 import { consistLength } from '../../src/simulation/track';
 
 type LineId = 'east' | 'west';
@@ -55,7 +56,7 @@ function westhafenGoods(direction: 'inbound' | 'outbound') {
   const portal = portalById(s.network, 'west');
   Object.assign(goods, offstageAt(portal, consistLength(s, goods)));
   dueNow(s, 'goods');
-  runUntil(s, (s) => line(s, 'west').offers.length > 0, 200);
+  runUntil(s, (s) => ownOffers(s, 'west', goods.id).length > 0, 200);
   return s;
 }
 
@@ -64,14 +65,16 @@ const cases = [
   { name: 'Westhafen', lineId: 'west', make: westhafenGoods },
 ] as const;
 
-const offered = (s: GameState, lineId: LineId) =>
-  line(s, lineId).offers[0].consistId;
+const serviceId = (s: GameState, lineId: LineId) =>
+  (lineId === 'east' ? s.passenger! : s.goods!).consistId;
+const ownOffers = (s: GameState, lineId: LineId, id: string) =>
+  line(s, lineId).offers.filter((offer) => offer.consistId === id);
 
 describe('Zugversand mit Blockrichtung im manuellen Stellwerk', () => {
   for (const { name, lineId, make } of cases) {
     it(`${name}: wartet bei falscher Richtung trotz Zustimmung beim Nachbarn`, () => {
       const s = make('outbound');
-      const id = offered(s, lineId);
+      const id = serviceId(s, lineId);
       applyCommand(s, { type: 'grantDispatch', consistId: id });
       ticks(s, 200);
       expect(onLine(s, lineId, id)).toBe(false);
@@ -79,12 +82,12 @@ describe('Zugversand mit Blockrichtung im manuellen Stellwerk', () => {
       const service = lineId === 'east' ? s.passenger! : s.goods!;
       expect(service.waitReason).toContain('Blockrichtung');
       const loaded = validateSave(JSON.parse(JSON.stringify(s)));
-      expect(line(loaded, lineId).offers).toEqual([
+      expect(ownOffers(loaded, lineId, id)).toEqual([
         { consistId: id, granted: true },
       ]);
       direct(loaded, lineId, 'inbound');
       runUntil(loaded, (s) => onLine(s, lineId, id), 200);
-      expect(line(loaded, lineId).offers).toEqual([]);
+      expect(ownOffers(loaded, lineId, id)).toEqual([]);
       ticks(loaded, 200);
       expect(
         line(loaded, lineId).trains.filter((t) => t.consistId === id),
@@ -93,7 +96,7 @@ describe('Zugversand mit Blockrichtung im manuellen Stellwerk', () => {
 
     it(`${name}: fährt bei passender Richtung direkt nach der Zustimmung`, () => {
       const s = make('inbound');
-      const id = offered(s, lineId);
+      const id = serviceId(s, lineId);
       ticks(s, 100);
       expect(onLine(s, lineId, id)).toBe(false);
       applyCommand(s, { type: 'grantDispatch', consistId: id });
@@ -168,12 +171,15 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
       const s = ownReturn(neighbourId);
       const id = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!.id;
       expect(line(s, lineId).direction).toBe('outbound');
+      const train = trainLabel(s.transfers.trips[0].train);
+      const calls = () =>
+        offerCalls(s).filter((e) => e.radio?.line?.vars.train === train);
       ticks(s, 200);
       expect(onLine(s, lineId, id)).toBe(false);
-      expect(line(s, lineId).offers).toEqual([
+      expect(ownOffers(s, lineId, id)).toEqual([
         { consistId: id, granted: false },
       ]);
-      expect(offerCalls(s)).toHaveLength(1);
+      expect(calls()).toHaveLength(1);
       applyCommand(s, { type: 'grantDispatch', consistId: id });
       ticks(s, 200);
       expect(onLine(s, lineId, id)).toBe(false);
@@ -181,7 +187,7 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
       direct(s, lineId, 'inbound');
       runUntil(s, (s) => onLine(s, lineId, id), 200);
       expect(onLine(s, lineId, id)).toBe(true);
-      expect(offerCalls(s)).toHaveLength(1);
+      expect(calls()).toHaveLength(1);
     });
 
   it('bietet die Übergabelok zum Abholen genau einmal an', () => {

@@ -125,11 +125,17 @@ it('fährt eine eigene Übergabe über die direkte Einfahrt ab N bis ins Bahnhof
     return !s.transfers.trips.length;
   });
   expect(slowest).toBeGreaterThan(0);
-  expect(s.events.some((e) => e.message.startsWith('Stehe vor Signal'))).toBe(
-    false,
-  );
+  expect(
+    s.events.some(
+      (e) =>
+        e.radio?.line?.id === 'signal-halt' &&
+        e.radio.targets.some((t) => t.kind === 'vehicle' && t.id === 'lok-01'),
+    ),
+  ).toBe(false);
   expect(c.status).toBe('Ziel erreicht');
-  expect(s.events.at(-1)?.message).toMatch(/^Bin auf .* eingefahren/);
+  expect(s.events.some((e) => /^Bin auf .* eingefahren/.test(e.message))).toBe(
+    true,
+  );
 });
 
 it.each(['g0', 'g1'] as const)(

@@ -92,6 +92,7 @@ export function availableWagonsForNeed(
   neighbourId: string,
   need: WagonNeed,
   current?: TransferTrip,
+  candidates?: readonly string[],
 ) {
   return unboundConsists(s, neighbourId, current)
     .flatMap((c) => c.vehicleIds)
@@ -99,6 +100,7 @@ export function availableWagonsForNeed(
       (id) =>
         !s.transfers.parkedWagons.some((w) => w.vehicleId === id && w.move),
     )
+    .filter((id) => !candidates || candidates.includes(id))
     .filter((id) => matchesNeed(s, s.vehicles[id], need))
     .slice(0, need.count);
 }

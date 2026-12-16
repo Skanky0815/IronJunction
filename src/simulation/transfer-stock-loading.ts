@@ -5,7 +5,7 @@ import type {
   Vehicle,
   WagonNeed,
 } from '../shared/types';
-import { cargoSpec, wagonClass } from './wagon-classes';
+import { cargoSpec } from './wagon-classes';
 import { industry } from './industries';
 import { EPSILON, stock } from './economy-state';
 import {
@@ -47,20 +47,6 @@ export function loadStockWagon(
   if (amount < MIN_WAGON_LOAD - EPSILON) return false;
   loadNeighbourOrder(s, wagon, t, amount);
   return true;
-}
-
-export function movingStockForNeed(
-  s: GameState,
-  neighbourId: string,
-  need: WagonNeed,
-) {
-  return s.transfers.parkedWagons.some(
-    (w) =>
-      w.neighbourId === neighbourId &&
-      w.move &&
-      wagonClass(s.vehicles[w.vehicleId].model)?.key === need.classKey &&
-      s.vehicles[w.vehicleId].load <= EPSILON,
-  );
 }
 
 export function prepareNeighbourStock(
@@ -107,19 +93,22 @@ export function loadRequestedStock(
   neighbourId: string,
   need: WagonNeed,
 ) {
-  if (!need.loaded || neighbourWait(neighbourId, s.time)) return;
+  if (!need.loaded || neighbourWait(neighbourId, s.time)) return 0;
   const missing =
     need.count - availableWagonsForNeed(s, neighbourId, need).length;
-  if (missing <= 0) return;
+  if (missing <= 0) return 0;
   const empties = availableWagonsForNeed(s, neighbourId, {
     ...need,
     count: missing,
     loaded: false,
     destination: null,
   });
+  let loaded = 0;
   for (const id of empties) {
     const transport = sourceTransport(s, neighbourId, need);
     if (!transport) break;
-    if (loadStockWagon(s, transport, s.vehicles[id])) updateTransports(s);
+    if (loadStockWagon(s, transport, s.vehicles[id])) loaded++;
   }
+  if (loaded) updateTransports(s);
+  return loaded;
 }

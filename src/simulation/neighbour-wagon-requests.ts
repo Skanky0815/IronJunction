@@ -3,16 +3,15 @@ import type {
   NeighbourWagonRequest,
   WagonNeed,
 } from '../shared/types';
-import { stockDeparture } from './neighbour-stock-dispatch';
+import { departureTrack, stockDeparture } from './neighbour-stock-dispatch';
 import {
   loadRequestedStock,
-  movingStockForNeed,
   prepareNeighbourStock,
 } from './transfer-stock-loading';
 import { WAGONS_NOT_READY } from './freight-need-plan';
 import { requestFreight } from './freight-request';
 import { stationById } from './neighbour-stock';
-import { validWagonNeed } from './transfer-wagon-need';
+import { availableWagonsForNeed, validWagonNeed } from './transfer-wagon-need';
 import { dayOf, inServiceHours } from './service-day';
 import { neighbourWait } from './industries';
 import { emit } from './engine-events';
@@ -66,7 +65,7 @@ export function tickNeighbourWagonRequests(s: GameState, dt: number) {
 function offer(
   s: GameState,
   request: NeighbourWagonRequest,
-  stock?: { ids: string[]; track: string },
+  stock: { ids: string[]; track: string },
 ) {
   try {
     requestFreight(s, undefined, undefined, request, stock);
@@ -83,7 +82,10 @@ function offerRequested(s: GameState) {
     const { neighbourId, need } = request;
     if (neighbourWait(neighbourId, s.time)) continue;
     loadRequestedStock(s, neighbourId, need);
-    if (!movingStockForNeed(s, neighbourId, need) && offer(s, request)) {
+    const ids = availableWagonsForNeed(s, neighbourId, need);
+    if (ids.length !== need.count) continue;
+    const track = departureTrack(s, neighbourId, ids);
+    if (track && offer(s, request, { ids, track })) {
       cancelNeighbourWagonRequest(s, request.id);
       return true;
     }
