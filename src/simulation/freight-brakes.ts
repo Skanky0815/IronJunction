@@ -1,5 +1,10 @@
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
+import {
+  freightInboundDirection,
+  freightOrigin,
+  type FreightOrigin,
+} from './freight-direction';
 import { serviceEntry } from './service-portals';
 
 export type FreightBrakeRule = { speedKmh: number; gradientPermille: number };
@@ -66,8 +71,15 @@ export function servedBrake(v: BrakeVehicle, brakemen?: string[]) {
   return equipment.automaticWeight + (served ? equipment.handWeight : 0);
 }
 
-export function freightBrakeRule(s: GameState): FreightBrakeRule {
-  const portal = serviceEntry(s.network, 'freight', 'west');
+export function freightBrakeRule(
+  s: GameState,
+  origin: FreightOrigin = freightOrigin(s),
+): FreightBrakeRule {
+  const portal = serviceEntry(
+    s.network,
+    'freight',
+    freightInboundDirection(origin),
+  );
   return (
     s.network.lines.find((line) => line.id === portal.lineId)?.freightBraking ??
     DEFAULT_FREIGHT_BRAKES

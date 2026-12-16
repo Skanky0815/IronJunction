@@ -34,6 +34,8 @@ type Planning = {
   length: number;
   limit: number;
   wagons: PlannedFreightWagon[];
+  classKey?: string;
+  maxWagons: number;
 };
 type Candidate = { spec: FreightWagonSpec; capacity: number; length: number };
 
@@ -46,7 +48,7 @@ function brakeLength(c: (typeof wagonClasses)[number], fallback: number) {
 
 function candidates(p: Planning, t: TransportOrder): Candidate[] {
   return wagonClasses
-    .filter((c) => finishedWagon(c))
+    .filter((c) => finishedWagon(c) && (!p.classKey || c.key === p.classKey))
     .flatMap((c) => {
       const cargo = cargoSpec(c.model, t.commodity);
       if (!cargo) return [];
@@ -86,7 +88,7 @@ function planTransport(p: Planning, t: TransportOrder) {
   let remaining = Math.min(unassigned(t), stock(p.s, t.from, t.commodity));
   while (
     remaining >= MIN_WAGON_LOAD - EPSILON &&
-    p.wagons.length < MAX_FREIGHT_WAGONS
+    p.wagons.length < p.maxWagons
   ) {
     const eligible = candidates(p, t);
     if (!eligible.length) return;
@@ -119,11 +121,20 @@ export function planFreightWagons(
   limit: number,
   serves: (t: TransportOrder) => boolean = (t) =>
     !industry(t.from).external || t.from === 'lindenau',
+  options?: { classKey: string; maxWagons: number },
 ) {
   const copy = structuredClone(s);
   assignWagons(copy);
   reserveAssignedStock(copy);
-  const p: Planning = { s: copy, visit, length, limit, wagons: [] };
+  const p: Planning = {
+    s: copy,
+    visit,
+    length,
+    limit,
+    wagons: [],
+    classKey: options?.classKey,
+    maxWagons: options?.maxWagons ?? MAX_FREIGHT_WAGONS,
+  };
   const transports = copy.economy.transports.filter(serves);
   const incoming = transports.filter((t) => industry(t.from).external);
   const outgoing = transports.filter((t) => !industry(t.from).external);

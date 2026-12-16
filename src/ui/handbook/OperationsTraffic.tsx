@@ -26,9 +26,9 @@ function LineOverviewItem() {
       oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
       Zustellungen an deine Betriebe sind hervorgehoben. Ein Klick auf einen
       Nachbarbahnhof zeigt darunter Gleise, Lager, Transporte und die Kachel
-      „Übergabe“. Beide Bahnhöfe haben je drei Aufnahmegleise. Eine Zusage
-      belegt bereits ein Gleis. Nach Ankunft bleibt es in Lindenau zehn Minuten
-      belegt, in Westhafen acht.
+      „Übergabe“. Bei geplanten Übergaben sichert die Zusage das Aufnahmegleis
+      und den nötigen Platz zum Absetzen. Abgestellte Wagen belegen weiterhin
+      ihren Platz, bis sie abgeholt oder umgesetzt werden.
     </li>
   );
 }
@@ -137,6 +137,19 @@ function OwnTransferReturn() {
   );
 }
 
+function TransferDraftInstructions() {
+  return (
+    <p>
+      Im manuellen Betrieb kannst du Sollzeiten als <b>Entwurf speichern</b>
+      und die Fahrt später im Zugmeldebuch öffnen. Im Güterwagenzettel weist du
+      Leerwagen ein Ziel zu. Bei geplanter Rückfahrt meldet der Nachbar den
+      Rückzug an, sobald die angeforderten Wagen bereitstehen. Du kannst die Lok
+      auch als <b>Lz</b> zurückholen. Unter <b>Strecke</b> kannst du beim
+      Nachbarbahnhof auch ohne eigene Fahrt Wagenbedarf melden.
+    </p>
+  );
+}
+
 function OwnTransferText() {
   return (
     <>
@@ -144,17 +157,20 @@ function OwnTransferText() {
         Eigene Übergaben fährst du selbst: Den vollständigen Verband auf einem
         Übergabegleis anhalten, Rangierfahrt einstellen und die eigene Lok
         auswählen. Im Inspektor <b>Übergabe vorbereiten</b> öffnen, Lindenau
-        oder Westhafen wählen und die Zugbildung prüfen. Im manuellen Betrieb
-        wählst du <b>Übergabe anmelden</b>. Öffne im zuständigen Stellwerk das
-        Streckenfeld und drücke bei deiner Üb (mit Wagen) oder Lz (Lok allein)
-        auf <b>Anfragen</b>. Ist die Strecke belegt oder der Bahnhof voll,
-        meldet sich der Nachbar per Funk. Die Anfrage bleibt offen. Sobald
-        Strecke und Gleis frei sind, sagt er zu und hält ein Gleis frei. Stelle
-        den Block auf Ausfahrt (⇢) und gib die Fahrstraße und die Signale frei.{' '}
-        <b>Übergabe abmelden</b> gibt den Platz zurück. Im Automatikbetrieb
-        genügt <b>Übergabe starten</b>. Mitfahren dürfen nur abholbereite oder
-        leere Wagen. Die Ladung wird erst bei Ankunft gebucht und bezahlt,
-        danach steht der Zug im Nachbarbahnhof.
+        oder Westhafen wählen und die Zugbildung prüfen.
+      </p>
+      <TransferDraftInstructions />
+      <p>
+        Zum Vorbereiten der Fahrt wählst du <b>Übergabe anmelden</b>. Öffne im
+        zuständigen Stellwerk das Streckenfeld und drücke bei deiner Üb (mit
+        Wagen) oder Lz (Lok allein) auf <b>Anfragen</b>. Ist die Strecke belegt
+        oder der Bahnhof voll, bleibt die Anfrage offen. Bei einer geplanten
+        Fahrt prüft der Nachbar Aufnahme und Absetzen gemeinsam. Steht die
+        Zusage, stelle den Block auf Ausfahrt (⇢) und gib die Fahrstraße und die
+        Signale frei. <b>Übergabe abmelden</b> gibt den Platz zurück. Im
+        Automatikbetrieb genügt <b>Übergabe starten</b>. Mitfahren dürfen nur
+        abholbereite oder leere Wagen. Die Ladung wird erst bei Ankunft gebucht
+        und bezahlt, danach steht der Zug im Nachbarbahnhof.
       </p>
       <OwnTransferReturn />
       <OwnTransferLine />

@@ -9,6 +9,8 @@ import type {
   MovementMode,
   ThroughServiceId,
   TransferFormationApproval,
+  TransferDraft,
+  WagonNeed,
 } from './types';
 import type { CargoStep } from './shunting-types';
 export type Command =
@@ -85,6 +87,19 @@ export type Command =
       locomotiveId: string;
       formation: TransferFormationApproval;
     }
+  | {
+      type: 'setTransferWagonDestination';
+      wagonIds: string[];
+      neighbourId: string | null;
+    }
+  | {
+      type: 'requestNeighbourWagons';
+      neighbourId: 'lindenau' | 'westhafen';
+      need: WagonNeed;
+    }
+  | { type: 'cancelNeighbourWagonRequest'; requestId: string }
+  | { type: 'saveTransferDraft'; draft: TransferDraft }
+  | { type: 'discardTransferDraft'; locomotiveId: string }
   | { type: 'cancelTransfer'; locomotiveId: string }
   | {
       type: 'returnTransfer';

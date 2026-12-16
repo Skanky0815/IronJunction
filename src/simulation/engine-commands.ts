@@ -28,6 +28,12 @@ import { endServiceDay } from './day-end';
 import { emergencyClearance } from './emergency-clearance';
 import { offerService } from './service-dispatch';
 import { offerTransfer } from './transfer-dispatch';
+import {
+  cancelNeighbourWagonRequest,
+  requestNeighbourWagons,
+} from './neighbour-wagon-requests';
+import { setTransferWagonDestination } from './transfer-wagon-note';
+import { discardTransferDraft, saveTransferDraft } from './transfer-drafts';
 import { grantDispatch } from './virtual-line-dispatch';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
@@ -158,6 +164,25 @@ function loadQuarry(s: GameState, command: { consistId: string }) {
   if (!c) throw Error('Lokomotive auswählen.');
   startQuarryLoading(s, c);
 }
+function transferDraftHandlers(): Pick<
+  GlobalHandlers,
+  | 'setTransferWagonDestination'
+  | 'saveTransferDraft'
+  | 'discardTransferDraft'
+  | 'requestNeighbourWagons'
+  | 'cancelNeighbourWagonRequest'
+> {
+  return {
+    setTransferWagonDestination: (s, c) =>
+      setTransferWagonDestination(s, c.wagonIds, c.neighbourId),
+    requestNeighbourWagons: (s, c) =>
+      requestNeighbourWagons(s, c.neighbourId, c.need),
+    cancelNeighbourWagonRequest: (s, c) =>
+      cancelNeighbourWagonRequest(s, c.requestId),
+    saveTransferDraft: (s, c) => saveTransferDraft(s, c.draft),
+    discardTransferDraft: (s, c) => discardTransferDraft(s, c.locomotiveId),
+  };
+}
 function transferHandlers(): Pick<
   GlobalHandlers,
   | 'offerService'
@@ -257,6 +282,7 @@ function createGlobalHandlers(): GlobalHandlers {
     ...procurementHandlers(),
     ...shuntingHandlers(),
     ...transferHandlers(),
+    ...transferDraftHandlers(),
   };
 }
 function createConsistHandlers(): ConsistHandlers {

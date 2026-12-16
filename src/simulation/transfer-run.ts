@@ -1,3 +1,6 @@
+import { tickNeighbourDelivery } from './neighbour-yard-work';
+import { tryPlannedReturn } from './transfer-auto-return';
+import { markReturnDeparture, setOutWagons } from './transfer-return';
 import { neighbourWait } from './industries';
 import { dispatchTransfer } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
@@ -77,18 +80,29 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineState(s, portalById(s.network, trip.portalId).lineId);
   if (line.trains.some((t) => t.consistId === c.id)) return;
-  const loads = arrivingLoads(s, trip, c);
-  const wait = deliveryWait(s, trip.neighbourId, loads);
+  const loads = trip.draft ? [] : arrivingLoads(s, trip, c);
+  const wait = trip.draft ? null : deliveryWait(s, trip.neighbourId, loads);
   if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);
+  finishOutwardTrip(s, trip, c, loads);
+}
+
+function finishOutwardTrip(
+  s: GameState,
+  trip: TransferTrip,
+  c: Consist,
+  loads: ReturnType<typeof arrivingLoads>,
+) {
   trip.waitReason = '';
   for (const o of loads) deliverToNeighbour(s, o);
+  if (trip.tracks?.setOut) setOutWagons(s, trip, c);
   updateTransports(s);
   const name = stationById(s.network, trip.neighbourId)!.name;
   c.status = `Abgestellt · ${name}`;
   trip.phase = 'arrived';
   trip.arrivedAt = s.time;
+  if (trip.draft) recordArrival(s, 'freight', c);
   emit(s, `${trainLabel(trip.train)} in ${name} angekommen.`, 'success');
-  provideAtNeighbour(s, trip);
+  if (!trip.draft) provideAtNeighbour(s, trip);
 }
 
 export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
@@ -103,6 +117,7 @@ export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
   const arrival = lineArrival(s, c, trip.portalId, 0, false);
+  if (trip.draft) markReturnDeparture(s, trip, c, arrival.arrived);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
   const portal = portalById(s.network, trip.portalId);
@@ -193,12 +208,13 @@ function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
 const STEPS = {
   ordered: tryDepart,
   departed: tryArrive,
-  arrived: () => {},
+  arrived: tryPlannedReturn,
   returning: tryEnter,
   entering: tryApproach,
 };
 
 export function tickTransfers(s: GameState) {
+  tickNeighbourDelivery(s);
   for (const trip of [...s.transfers.trips]) {
     const c = s.consists.find((x) => x.id === trip.consistId);
     if (c && (trip.phase !== 'ordered' || checkTransferFormation(s, trip, c)))

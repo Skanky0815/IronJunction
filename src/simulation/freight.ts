@@ -1,3 +1,5 @@
+import { freightInboundDirection, freightOrigin } from './freight-direction';
+import { tickNeighbourWagonRequests } from './neighbour-wagon-requests';
 import { recordBypass } from './freight-pw';
 import { FREIGHT_BAGGAGE } from './freight-fleet';
 import { freightBaggage } from './freight-fleet';
@@ -135,7 +137,13 @@ function freightCooledDown(f: Freight, dt: number) {
 }
 function announceFreight(s: GameState, f: Freight, c: Consist) {
   if (c.train) return;
-  announceTrain(s, 'freight', c, 'west', f.nextDue);
+  announceTrain(
+    s,
+    'freight',
+    c,
+    freightInboundDirection(freightOrigin(s)),
+    f.nextDue,
+  );
 }
 function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   if (
@@ -159,6 +167,11 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   launchArrival(s, c, side, arrival);
 }
 export function tickFreight(s: GameState, dt: number) {
+  tickNeighbourWagonRequests(s, dt);
+  advanceFreightService(s, dt);
+}
+
+function advanceFreightService(s: GameState, dt: number) {
   const f = s.freight;
   if (!f) return;
   if (f.phase === 'complete') {

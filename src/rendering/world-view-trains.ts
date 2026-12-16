@@ -1,6 +1,7 @@
 import { Container, Graphics, Text, TextStyle } from './scene';
 import type { Consist } from '../shared/types';
 import type { DisplayPool } from './display-pool';
+import { NEIGHBOURS } from '../simulation/neighbours';
 import { trainLabel } from '../simulation/train-numbers';
 import type { VehiclePose } from './vehicle-layout';
 import type { FrameDraw } from './world-view-overlays';
@@ -106,7 +107,9 @@ export function drawVehicleNumbers(
     for (const pose of poses) {
       const vehicle = frame.s.vehicles[pose.id];
       if (pose.offstage || !vehicle) continue;
-      const label = vehicleNumberLabel(vehicle, orders.get(pose.id));
+      const destination = frame.s.transfers.wagonDestinations[pose.id];
+      const station = destination ? NEIGHBOURS[destination]?.name : undefined;
+      const label = vehicleNumberLabel(vehicle, orders.get(pose.id), station);
       const plate = pool.take(`vehicle:${pose.id}`, label, () =>
         trainPlate(label, 9),
       );

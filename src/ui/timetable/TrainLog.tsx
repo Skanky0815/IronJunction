@@ -4,6 +4,7 @@ import type { Command, GameState, TimetableEntry } from '../../shared/types';
 import { waitingTrains } from '../../simulation/dispatching';
 import { dayTrains } from '../../simulation/timetable-preview';
 import { dayOf } from '../../simulation/service-day';
+import { TransferDraftList } from './TransferDraftList';
 import { trainLabel } from '../../simulation/train-numbers';
 import {
   EntryRow,
@@ -12,7 +13,11 @@ import {
   WaitingRow,
 } from './train-log-rows';
 
-type Props = { state: GameState; command: (c: Command) => void };
+type Props = {
+  state: GameState;
+  command: (c: Command) => void;
+  openDraft?: (locomotiveId: string) => void;
+};
 type Row = { at: number; key: string; node: (next: boolean) => ReactNode };
 
 function LogHead() {
@@ -119,6 +124,7 @@ export function TrainLog(props: Props) {
   return (
     <section className="train-log" aria-label="Zugmeldebuch">
       <h3>Zugmeldebuch</h3>
+      <TransferDraftList state={props.state} open={props.openDraft} />
       {rows.length ? (
         <table>
           <LogHead />

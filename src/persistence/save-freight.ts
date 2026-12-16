@@ -38,9 +38,14 @@ function incomingFleet({ s }: SaveContext, visit: number) {
   const bought = Array.isArray(s.purchases)
     ? s.purchases.filter((p) => p?.visit === visit).map((p) => p.id)
     : [];
+  const stock =
+    s.freight?.visit === visit
+      ? s.freight.stockIds
+      : s.freight?.history?.[visit - 1]?.stockIds;
   return [
     ...Object.keys(visitingFleet(freightSpecsAt(s, visit), visit, s.seed)),
     ...bought,
+    ...(Array.isArray(stock) ? stock : []),
   ];
 }
 
@@ -67,6 +72,7 @@ function invalidVisit(
 ) {
   return (
     h.visit !== i + 1 ||
+    !validStock(ctx, h.stockIds) ||
     JSON.stringify(h.incomingIds) !==
       JSON.stringify(incomingFleet(ctx, i + 1)) ||
     !Array.isArray(h.outboundIds) ||
@@ -82,6 +88,7 @@ function validateCollected(
   h: FreightVisit,
   collected: Set<string>,
 ) {
+  for (const id of h.stockIds ?? []) collected.delete(id);
   for (const id of h.outboundIds) {
     if (
       id === FREIGHT_BAGGAGE ||
@@ -116,24 +123,49 @@ export function validateFreightSchedule(ctx: SaveContext) {
     throw Error('Übergabeumlauf widerspricht Archiv.');
 }
 
+function validStock(ctx: SaveContext, stock: string[] | undefined) {
+  return (
+    stock === undefined ||
+    (Array.isArray(stock) &&
+      new Set(stock).size === stock.length &&
+      stock.every(
+        (id) =>
+          typeof id === 'string' &&
+          ctx.knownVehicles[id]?.kind === 'wagon' &&
+          id !== FREIGHT_BAGGAGE,
+      ))
+  );
+}
+
+function invalidOrigin(f: FreightTraffic) {
+  return (
+    (f.collectionOrigin !== undefined &&
+      !['lindenau', 'westhafen'].includes(f.collectionOrigin)) ||
+    (f.deliveryOnly !== undefined &&
+      (f.deliveryOnly !== true || !f.collectionOrigin))
+  );
+}
+const serviceTemplate = {
+  stationId: '',
+  phase: '',
+  consistId: '',
+  locomotiveId: '',
+  incomingIds: [''],
+  brakemen: [''],
+  cooldown: 0,
+  waitReason: '',
+};
+
 function invalidService(
   ctx: SaveContext,
   f: FreightTraffic,
   c: Consist | undefined,
 ) {
-  const template = {
-    stationId: '',
-    phase: '',
-    consistId: '',
-    locomotiveId: '',
-    incomingIds: [''],
-    brakemen: [''],
-    cooldown: 0,
-    waitReason: '',
-  };
   return (
-    !shape(f, template) ||
+    !shape(f, serviceTemplate) ||
     !freightPhases.includes(f.phase) ||
+    invalidOrigin(f) ||
+    !validStock(ctx, f.stockIds) ||
     f.cooldown < 0 ||
     f.cooldown > 2 ||
     !c?.vehicleIds.includes(f.locomotiveId) ||

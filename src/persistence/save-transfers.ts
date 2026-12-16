@@ -1,9 +1,15 @@
+import {
+  validYardAssignment,
+  validateNeighbourYards,
+} from './save-neighbour-yard';
 import { validTransferFormation } from './save-transfer-formation';
 import type { GameState, TransferTrip } from '../shared/types';
 import { stationById } from '../simulation/neighbour-stock';
 import { ownVehicle } from '../simulation/prices';
 import { validTrainRun } from '../simulation/train-numbers';
 import { shape } from './save-shape';
+import { validWagonNeed } from '../simulation/transfer-wagon-need';
+import { validTransferDraft } from '../simulation/transfer-drafts';
 import { LINE_MAX_TRAVEL_TIME } from '../simulation/line-run';
 
 const PHASES = ['ordered', 'departed', 'arrived', 'returning', 'entering'];
@@ -64,7 +70,12 @@ function invalidTrip(s: GameState, t: TransferTrip) {
     !ownVehicle(loco) ||
     invalidPlace(s, t) ||
     invalidTimes(s, t) ||
-    !validTransferFormation(s, t)
+    !validTransferFormation(s, t) ||
+    !validYardAssignment(s, t) ||
+    (t.draft !== undefined &&
+      (!validTransferDraft(s, t.draft, t.orderedAt) ||
+        t.draft.locomotiveId !== t.locomotiveId ||
+        t.draft.neighbourId !== t.neighbourId))
   );
 }
 
@@ -84,7 +95,33 @@ export function validateTransfers(s: GameState) {
     trips.some((t) => invalidTrip(s, t))
   )
     throw Error('Ungültige Übergabefahrt.');
+  validateDrafts(s);
+  validateRequests(s);
+  validateNeighbourYards(s);
   validatePickups(s);
+}
+
+function validateRequests(s: GameState) {
+  const ids = new Set<string>();
+  for (const request of s.transfers.wagonRequests) {
+    if (
+      !shape(request, { id: '', neighbourId: '' }) ||
+      ids.has(request.id) ||
+      !stationById(s.network, request.neighbourId) ||
+      !validWagonNeed(request.neighbourId, request.need)
+    )
+      throw Error('Ungültiger Wagenbedarf beim Nachbarn.');
+    ids.add(request.id);
+  }
+}
+
+function validateDrafts(s: GameState) {
+  const ids = new Set(s.transfers.trips.map((t) => t.locomotiveId));
+  for (const draft of s.transfers.drafts) {
+    if (!validTransferDraft(s, draft) || ids.has(draft.locomotiveId))
+      throw Error('Ungültiger Übergabeentwurf.');
+    ids.add(draft.locomotiveId);
+  }
 }
 
 const pickupTemplate = {

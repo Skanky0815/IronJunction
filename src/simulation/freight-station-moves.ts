@@ -1,14 +1,21 @@
+import {
+  freightInboundDirection,
+  freightOutboundDirection,
+} from './freight-direction';
 import type { FreightTraffic, Network } from '../shared/types';
 import { serviceEntry, serviceExit } from './service-portals';
 import { cachedMoves } from './station-moves';
 import { movesAlong, portalStart, type Move, type Leg } from './station-routes';
 import { exitGoal } from './portals';
 import { stationOf, stationHalt } from './station-arrival';
-import { pwTurnStop, type PwRoute } from './freight-pw-route';
+import { pwTurnStop } from './freight-pw-route';
 import { pullOutStop } from './pull-out-goals';
 import { homeStop } from './station-stops';
 
-type Context = Pick<FreightTraffic, 'stationId' | 'stop' | 'pwTurnTracks'>;
+type Context = Pick<
+  FreightTraffic,
+  'stationId' | 'stop' | 'pwTurnTracks' | 'collectionOrigin'
+>;
 
 function context(network: Network, f?: Context) {
   const station = stationOf(network, f?.stationId);
@@ -18,7 +25,15 @@ function context(network: Network, f?: Context) {
   const tracks = runAround.length >= 2 ? runAround : station.trackIds;
   return {
     stationId: station.id,
-    stop: f?.stop ?? stationHalt(network, station.freightTrackIds[0], -1),
+    inbound: freightInboundDirection(f?.collectionOrigin),
+    outbound: freightOutboundDirection(f?.collectionOrigin),
+    stop:
+      f?.stop ??
+      stationHalt(
+        network,
+        station.freightTrackIds[0],
+        f?.collectionOrigin === 'westhafen' ? 1 : -1,
+      ),
     pwTurnTracks: f?.pwTurnTracks ?? {
       holding: tracks.at(-1)!,
       bypass: tracks[0],
@@ -30,12 +45,12 @@ function head(network: Network, end: 'west' | 'east', length = 20) {
   return pullOutStop(network, end, length);
 }
 
-function pwLegs(network: Network, f: PwRoute): Leg[] {
+function pwLegs(network: Network, f: ReturnType<typeof context>): Leg[] {
   return [
-    { stop: head(network, 'west'), stand: true },
-    { stop: pwTurnStop(network, f, 'bypass'), stand: true },
-    { stop: head(network, 'east'), stand: true },
-    { stop: pwTurnStop(network, f, 'holding', 'west'), stand: true },
+    { stop: head(network, f.inbound), stand: true },
+    { stop: pwTurnStop(network, f, 'bypass', f.outbound), stand: true },
+    { stop: head(network, f.outbound), stand: true },
+    { stop: pwTurnStop(network, f, 'holding', f.inbound), stand: true },
   ];
 }
 
@@ -50,13 +65,13 @@ function held(moves: Move[], from: number, holding: string) {
 export function freightInboundMoves(network: Network, selected?: Context) {
   const f = context(network, selected);
   return cachedMoves(network, `freight:inbound:${JSON.stringify(f)}`, () => {
-    const entry = serviceEntry(network, 'freight', 'west');
-    const exit = serviceExit(network, 'freight', 'east');
+    const entry = serviceEntry(network, 'freight', f.inbound);
+    const exit = serviceExit(network, 'freight', f.outbound);
     const legs: Leg[] = [
       { stop: homeStop(network, entry), stand: true },
       { stop: f.stop, stand: true },
-      { stop: head(network, 'west', 40), stand: true },
-      { stop: pwTurnStop(network, f, 'holding'), stand: true },
+      { stop: head(network, f.inbound, 40), stand: true },
+      { stop: pwTurnStop(network, f, 'holding', f.outbound), stand: true },
       ...pwLegs(network, f),
       { stop: exitGoal(network, exit), stand: false },
     ];
@@ -78,12 +93,12 @@ export function freightCollectMoves(
     network,
     `freight:collect:${track}:${JSON.stringify(f)}`,
     () => {
-      const entry = serviceEntry(network, 'freight', 'west');
-      const exit = serviceExit(network, 'freight', 'east');
+      const entry = serviceEntry(network, 'freight', f.inbound);
+      const exit = serviceExit(network, 'freight', f.outbound);
       const legs: Leg[] = [
-        { stop: pwTurnStop(network, f, 'holding'), stand: true },
+        { stop: pwTurnStop(network, f, 'holding', f.outbound), stand: true },
         ...pwLegs(network, f),
-        { stop: head(network, 'east', 40), stand: true },
+        { stop: head(network, f.outbound, 40), stand: true },
         { stop: stationHalt(network, track, -1), stand: true },
         { stop: exitGoal(network, exit), stand: false },
       ];

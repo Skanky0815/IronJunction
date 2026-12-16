@@ -1,3 +1,4 @@
+import { discardTransferDraft, transferDraft } from './transfer-drafts';
 import { dispatchTransfer } from './transfer-dispatch';
 import { lineOfPortal } from './virtual-line-dispatch';
 import { approveTransferFormation } from './transfer-formation';
@@ -49,6 +50,11 @@ export function transferReason(s: GameState, c: Consist, neighbourId: string) {
   const loco = ownLocomotive(s, c);
   if (!loco) return 'Übergaben fahren nur mit einer eigenen Lok.';
   if (openTrip(s, loco)) return 'Diese Lok fährt bereits eine Übergabe.';
+  if (
+    s.interlockingMode !== 'manual' &&
+    transferDraft(s, loco)?.neighbourId === neighbourId
+  )
+    return 'Für die geplante Sonderfahrt auf manuelles Stellwerk wechseln.';
   return wagonReason(s, c) ?? stateReason(s, c);
 }
 
@@ -85,12 +91,13 @@ export function announce(
   s: GameState,
   train: TrainRun,
   plannedArrival: number | null = null,
+  plannedDeparture: number | null = null,
 ) {
   addEntry(s, {
     service: 'freight',
     ...train,
     plannedArrival,
-    plannedDeparture: null,
+    plannedDeparture,
     arrival: null,
     departure: null,
     stamped: null,
@@ -113,14 +120,21 @@ export function departTransfer(
   const portalId = driveTransfer(s, c, neighbourId);
   const direction = directionOf(s, portalId);
   c.train = nextTrain(s, c, direction);
-  announce(s, c.train);
   const trip = newTrip(s, c, neighbourId, portalId, direction, formation);
+  useDraft(s, trip);
+  announce(s, c.train, null, trip.draft?.departure ?? null);
   s.transfers.trips.push(trip);
   emit(
     s,
     `${trainLabel(c.train)} nach ${stationById(s.network, neighbourId)!.name} angemeldet.`,
   );
   dispatchTransfer(s, trip, c);
+}
+
+function useDraft(s: GameState, trip: TransferTrip) {
+  const draft = transferDraft(s, trip.locomotiveId);
+  if (draft?.neighbourId === trip.neighbourId) trip.draft = draft;
+  discardTransferDraft(s, trip.locomotiveId);
 }
 
 function newTrip(

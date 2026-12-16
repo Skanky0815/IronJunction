@@ -17,7 +17,9 @@ export function validTransferFormation(s: GameState, trip: TransferTrip) {
     f.brakemen.some(
       (id) => typeof id !== 'string' || !id.length || id.length > 200,
     ) ||
-    f.settled !== (trip.phase !== 'ordered')
+    f.settled !==
+      (trip.phase !== 'ordered' &&
+        !(trip.phase === 'returning' && trip.draft && !trip.returnDeparted))
   )
     return false;
   if (trip.phase !== 'ordered') return true;

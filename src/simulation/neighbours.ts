@@ -4,6 +4,7 @@ import type { GameState, LineBlockState, Network } from '../shared/types';
 import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
+import { usesReceivingTrack } from './neighbour-yard';
 import { locate } from './track';
 
 type Neighbour = { name: string; tracks: number; dwell: number };
@@ -50,7 +51,17 @@ export function neighbourRefusal(
 ) {
   if (line.accepted.includes(consistId)) return null;
   const n = neighbourOf(s.network, line.id);
-  if (neighbourLoad(line, s.time) < n.tracks) return null;
+  const link = portalOfLine(s.network, line.id).link;
+  const neighbourId = link.kind === 'virtual' ? link.neighbourId : null;
+  const planned = s.transfers.trips.filter(
+    (trip) =>
+      trip.consistId !== consistId &&
+      trip.neighbourId === neighbourId &&
+      trip.tracks &&
+      !line.accepted.includes(trip.consistId) &&
+      usesReceivingTrack(s, trip),
+  ).length;
+  if (neighbourLoad(line, s.time) + planned < n.tracks) return null;
   const who = s.consists.some((c) => c.id === consistId)
     ? trainName(s, consistId)
     : 'die Ausfahrt';
@@ -77,7 +88,8 @@ export function arriveAtNeighbour(
   const label = trainName(s, consistId);
   line.accepted = line.accepted.filter((id) => id !== consistId);
   const n = neighbourOf(s.network, line.id);
-  line.arrivals.push({ label, until: s.time + n.dwell });
+  if (!s.transfers.trips.some((t) => t.consistId === consistId && t.tracks))
+    line.arrivals.push({ label, until: s.time + n.dwell });
   if (REGULAR_SERVICES.some((id) => s[id]?.consistId === consistId)) {
     const c = s.consists.find((x) => x.id === consistId);
     if (c) delete c.train;
