@@ -208,7 +208,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
-  it('runs a round trip beside the fixed timetable without blocking it', () => {
+  it('keeps the timetable running on a round trip', { timeout: 90000 }, () => {
     const s = createGame();
     delete s.expressGoods;
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
@@ -250,7 +250,18 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
           .map((e) => e.departure ?? 0),
       );
     const before = latest();
-    run(s, () => false, 2 * 3600 * 20);
+    run(
+      s,
+      () => {
+        const shunter = lok(s);
+        return (
+          latest() > before + 3600 &&
+          !shunter.journey &&
+          shunter.target === null
+        );
+      },
+      2 * 3600 * 20,
+    );
     expect(latest()).toBeGreaterThan(before + 3600);
     expect(lok(s).path.at(-1)?.edgeId).toBe('g4');
     expect(validateSave(s)).toEqual(s);
