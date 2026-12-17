@@ -45,7 +45,7 @@ it.each(['west', 'east'])(
   },
 );
 
-it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung', () => {
+it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Ausfahrterlaubnis', () => {
   const s = loadingWorld();
   const game = renderWithGame((ctx) => <Shell ctx={ctx} />, s);
   game.send({
@@ -69,7 +69,7 @@ it('zeigt dem Fdl die Annahme der eigenen Lok und die ausstehende Blockrichtung'
   });
   expect(screen.queryByRole('button', { name })).toBeNull();
   expect(field.textContent).toContain('Lz 20003 · angenommen');
-  expect(field.textContent).toContain('Blockrichtung auf Ausfahrt stellen');
+  expect(field.textContent).toContain('Ausfahrterlaubnis anfragen');
   expect(
     screen.queryByRole('button', { name: /Zustimmung für Lz/ }),
   ).toBeNull();
@@ -101,6 +101,6 @@ it('bietet die Weiterfahrt eines Personenzugs am Zielstellwerk genau einmal an',
   });
   expect(screen.queryByRole('button', { name })).toBeNull();
   expect(screen.getByTestId('line-dispatch-east').textContent).toContain(
-    'Blockrichtung',
+    'Ausfahrterlaubnis',
   );
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState, Network, Signal } from '../../src/shared/types';
 import { createWorld, networkState } from '../../src/simulation/world';
+import { takeInboundPermission } from '../../src/simulation/line-blocks';
 import { applyCommand } from '../../src/simulation/engine';
 import {
   detectRoute,
@@ -54,11 +55,13 @@ function checkBlock(s: GameState, signal: Signal) {
   const line = s.network.lines.find((l) =>
     l.edges.includes(signal.position.edgeId),
   );
-  if (line)
+  if (line && signal.position.direction === -1)
+    takeInboundPermission(s, line.id);
+  else if (line)
     applyCommand(s, {
       type: 'requestLinePermission',
       lineId: line.id,
-      direction: signal.position.direction === 1 ? 'outbound' : 'inbound',
+      direction: 'outbound',
     });
   aspect(s, signal.id, true);
   lever(s, signal.id, false);
@@ -159,6 +162,15 @@ function checkRoute(network: Network, route: RouteOption) {
     network.lines.some((line) => line.id === KW_LINE)
   )
     admitKleinwaldeDeparture(s);
+  else {
+    const line = network.lines.find((l) => l.edges.includes(route.edgeId));
+    if (line && route.path.at(-1)?.direction === 1 && !route.shuntOnly)
+      applyCommand(s, {
+        type: 'requestLinePermission',
+        lineId: line.id,
+        direction: 'outbound',
+      });
+  }
   const p = lock(s, route);
   const source = network.signals.find((x) => x.id === route.signalId)!;
   const main = source.kind === 'semaphore' ? source.id : route.partnerSignalId;

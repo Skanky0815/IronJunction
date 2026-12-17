@@ -1,5 +1,10 @@
 import type { Consist, GameState, LineBlockState } from '../shared/types';
-import { lineDef, linePermissionConflict, lineStatus } from './line-blocks';
+import {
+  lineDef,
+  linePermissionConflict,
+  lineRoutes,
+  lineStatus,
+} from './line-blocks';
 import { entryClear, trafficWait } from './traffic';
 import { trainName } from './neighbours';
 import { serviceExit } from './service-portals';
@@ -58,9 +63,14 @@ export function inboundDepartureReason(
   const virtual = inboundStartReason(s, line, c.id);
   if (virtual) return virtual;
   const permission = linePermissionConflict(s, line.id, 'inbound', c.id);
-  if (permission) return permission;
-  if (s.interlockingMode === 'manual' && line.direction !== 'inbound')
-    return `${lineDef(s.network, line.id).name}: Blockrichtung auf Einfahrt nach Falkenried stellen.`;
+  if (permission && line.block?.kind !== 'permission') return permission;
+  if (s.interlockingMode === 'manual' && line.direction === 'outbound') {
+    const routes = lineRoutes(s, lineStatus(s, line.id));
+    const hold = routes.length
+      ? ` Fahrstraße ${routes.join(', ')} verhindert den Wechsel.`
+      : '';
+    return `${lineDef(s.network, line.id).name}: Blockrichtung Ausfahrt. Ausfahrterlaubnis zurückgeben oder Rückblock abwarten.${hold}`;
+  }
   if (outboundBusy(s, line))
     return `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`;
   return readyPassenger(s, line);

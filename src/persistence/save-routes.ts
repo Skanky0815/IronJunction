@@ -89,6 +89,25 @@ function validateVirtualLine(
     throw Error('Ungültige Zugangebote.');
 }
 
+function invalidBlock(s: GameState, line: LineBlockState) {
+  const b = line.block;
+  if (b === undefined) return false;
+  if (!b || typeof b !== 'object' || line.direction === 'neutral') return true;
+  if (b.kind === 'permission')
+    return line.direction !== 'outbound' || Object.keys(b).length !== 1;
+  if (
+    !['incoming', 'outgoing', 'sent', 'forwarded'].includes(b.kind) ||
+    Object.keys(b).sort().join() !== 'consistId,kind,label' ||
+    typeof b.consistId !== 'string' ||
+    !b.consistId ||
+    typeof b.label !== 'string' ||
+    !b.label
+  )
+    return true;
+  if ((b.kind === 'incoming') !== (line.direction === 'inbound')) return true;
+  return b.kind === 'outgoing' && !s.consists.some((c) => c.id === b.consistId);
+}
+
 export function validateLineBlocks(s: GameState) {
   if (
     !Array.isArray(s.lineBlocks) ||
@@ -102,9 +121,12 @@ export function validateLineBlocks(s: GameState) {
   const seen = new Set<string>();
   for (const line of s.lineBlocks) {
     if (
-      !['inbound', 'outbound'].includes(line.direction) ||
-      Object.keys(line).sort().join() !==
-        'accepted,arrivals,direction,id,offers,requests,trains'
+      !['neutral', 'inbound', 'outbound'].includes(line.direction) ||
+      invalidBlock(s, line) ||
+      Object.keys(line)
+        .filter((k) => k !== 'block')
+        .sort()
+        .join() !== 'accepted,arrivals,direction,id,offers,requests,trains'
     )
       throw Error('Ungültiger Streckenblock.');
     if (invalidNeighbour(s, line)) throw Error('Ungültiger Nachbarbahnhof.');

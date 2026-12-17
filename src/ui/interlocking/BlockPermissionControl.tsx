@@ -10,7 +10,7 @@ type Props = {
   command: (command: Command) => void;
 };
 
-function useBlockCrank(direction: string) {
+export function useBlockCrank(direction: string) {
   const previous = useRef(direction);
   const [turning, setTurning] = useState(false);
   useEffect(() => {
@@ -53,7 +53,7 @@ export function BlockPermissionControl({
   );
 }
 
-function BlockCrank() {
+export function BlockCrank() {
   return (
     <span className="block-crank-mount" aria-hidden="true">
       <span className="block-crank-arm">

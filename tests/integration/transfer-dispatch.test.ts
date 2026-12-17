@@ -62,17 +62,17 @@ for (const [station, side] of [
   ['lindenau', 'east'],
 ] as const) {
   for (const wagons of [true, false]) {
-    it(`${station} nimmt ${wagons ? 'Üb' : 'Lz'} genau einmal an und wartet auf die Blockrichtung`, () => {
+    it(`${station} nimmt ${wagons ? 'Üb' : 'Lz'} genau einmal an und wartet auf die Ausfahrterlaubnis`, () => {
       const s = stage(wagons);
       order(s, station);
       const trip = s.transfers.trips[0];
       expect(trip.train.category).toBe(wagons ? 'Üb' : 'Lz');
-      expect(trip.waitReason).toContain('Blockrichtung');
+      expect(trip.waitReason).toContain('Ausfahrterlaubnis');
       expect(lineOfPortal(s, side).accepted).toEqual(['c1']);
       const loaded = reload(s);
       advance(loaded);
       const line = lineOfPortal(loaded, side);
-      expect(line.direction).toBe('inbound');
+      expect(line.direction).toBe('neutral');
       expect(line.accepted).toEqual(['c1']);
       expect(loaded.reservations).toHaveLength(0);
       expect(loaded.consists[0].target).toBeNull();
@@ -121,7 +121,7 @@ it('bewahrt den letzten Platz über Laden und vergibt ihn nach Abmeldung einmal 
   advance(loaded);
   expect(lineOfPortal(loaded, 'east').accepted).toEqual([second.id]);
   expect(loaded.transfers.trips).toHaveLength(1);
-  expect(loaded.transfers.trips[0].waitReason).toContain('Blockrichtung');
+  expect(loaded.transfers.trips[0].waitReason).toContain('Ausfahrterlaubnis');
   expect(loaded.reservations).toHaveLength(0);
   expect(reload(loaded)).toEqual(loaded);
 });
@@ -129,6 +129,7 @@ it('wartet bei passender Richtung mit Zusage auf Räumung des ersten Abschnitts'
   const s = stage();
   const line = lineOfPortal(s, 'east');
   line.direction = 'outbound';
+  line.block = { kind: 'permission' };
   const other = s.consists[1];
   other.offstage = 'east';
   line.accepted.push(other.id);
@@ -168,6 +169,7 @@ it('behält eine offene Anfrage bei voller Station und setzt den Auftrag nach Fr
   const s = stage();
   const line = lineOfPortal(s, 'east');
   line.direction = 'outbound';
+  line.block = { kind: 'permission' };
   occupy(s, 'east', 0, 200);
   line.arrivals[0].until = s.time + 2;
   order(s, 'lindenau');
@@ -204,7 +206,7 @@ it.each([
     if (side === 'west') {
       applyCommand(s, { type: 'lockDetectedRoute', signalId: main });
       expect(s.preparedRoutes).toHaveLength(0);
-      expect(lineOfPortal(s, side).direction).toBe('inbound');
+      expect(lineOfPortal(s, side).direction).toBe('neutral');
     }
     applyCommand(s, {
       type: 'requestLinePermission',

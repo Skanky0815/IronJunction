@@ -167,10 +167,10 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
     ['westhafen', 'west'],
     ['lindenau', 'east'],
   ] as const)
-    it(`Rückfahrt aus ${neighbourId} wartet auf Zustimmung und Blockrichtung`, () => {
+    it(`Rückfahrt aus ${neighbourId} wartet in Grundstellung auf Zustimmung`, () => {
       const s = ownReturn(neighbourId);
       const id = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!.id;
-      expect(line(s, lineId).direction).toBe('outbound');
+      expect(line(s, lineId).direction).toBe('neutral');
       const train = trainLabel(s.transfers.trips[0].train);
       const calls = () =>
         offerCalls(s).filter((e) => e.radio?.line?.vars.train === train);
@@ -181,10 +181,6 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
       ]);
       expect(calls()).toHaveLength(1);
       applyCommand(s, { type: 'grantDispatch', consistId: id });
-      ticks(s, 200);
-      expect(onLine(s, lineId, id)).toBe(false);
-      expect(s.transfers.trips[0].waitReason).toContain('Blockrichtung');
-      direct(s, lineId, 'inbound');
       runUntil(s, (s) => onLine(s, lineId, id), 200);
       expect(onLine(s, lineId, id)).toBe(true);
       expect(calls()).toHaveLength(1);
@@ -205,10 +201,6 @@ describe('eigene Rückfahrten und Übergabelok bieten sich an', () => {
     expect(onLine(s, 'east', id)).toBe(false);
     expect(offerCalls(s)).toHaveLength(1);
     applyCommand(s, { type: 'grantDispatch', consistId: id });
-    ticks(s, 200);
-    expect(onLine(s, 'east', id)).toBe(false);
-    expect(s.freight!.waitReason).toContain('Blockrichtung');
-    direct(s, 'east', 'inbound');
     runUntil(s, (s) => onLine(s, 'east', id), 200);
     expect(offerCalls(s)).toHaveLength(1);
   });
@@ -241,9 +233,6 @@ it('meldet P 803 erst nach dem Zugschluss zurück und wartet auf die manuelle Er
   expect(c.train.number).toBe(804);
   expect(east.trains).toHaveLength(0);
   applyCommand(s, { type: 'grantDispatch', consistId: c.id });
-  ticks(s, 100);
-  expect(s.passenger!.waitReason).toContain('Blockrichtung');
-  direct(s, 'east', 'inbound');
   runUntil(s, (s) => onLine(s, 'east', c.id), 200);
 });
 
@@ -276,9 +265,6 @@ it('lässt P 805 aus Westhafen nach Ankunft von S 12 vor einer noch nicht angeno
   expect(west.arrivals.some((a) => a.label.includes('12'))).toBe(true);
   expect(s.consists.find((c) => c.id === id)?.train?.number).toBe(805);
   applyCommand(s, { type: 'grantDispatch', consistId: id });
-  ticks(s, 60);
-  expect(west.trains).toHaveLength(0);
-  direct(s, 'west', 'inbound');
   runUntil(s, () => onLine(s, 'west', id), 200);
   expect(onLine(s, 'west', rapid)).toBe(false);
 });

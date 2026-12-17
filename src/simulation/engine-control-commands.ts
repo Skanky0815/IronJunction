@@ -46,6 +46,12 @@ export function setInterlockingMode(
     throw Error('Ungültige Stellwerksbedienung.');
   if (s.reservations.length || s.preparedRoutes.length)
     throw Error('Vor dem Wechsel alle Fahrstraßen auflösen.');
+  if (command.mode === 'automatic') {
+    for (const line of s.lineBlocks) {
+      if (line.block?.kind === 'permission') delete line.block;
+      line.offers = [];
+    }
+  }
   s.interlockingMode = command.mode;
   emit(
     s,

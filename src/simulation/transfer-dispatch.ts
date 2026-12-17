@@ -1,3 +1,4 @@
+import { blockConflict } from './block-form-a';
 import { transferTrackChoice } from './neighbour-yard';
 import { matchesWagonNote, wagonNote } from './transfer-wagon-note';
 import { departures } from './service-dispatch';
@@ -60,8 +61,10 @@ function dispatchHold(s: GameState, trip: TransferTrip) {
     return trip.offered
       ? `Wartet auf Zusage aus ${name}.`
       : `Im Stellwerk bei ${name} anfragen.`;
-  if (line.direction !== 'outbound')
-    return `${name} hat zugesagt. Blockrichtung auf Ausfahrt stellen.`;
+  const conflict = blockConflict(line, 'outbound', trip.consistId);
+  if (conflict) return conflict;
+  if (s.interlockingMode === 'manual' && !line.block)
+    return `${name} hat zugesagt. Ausfahrterlaubnis anfragen.`;
   return virtualConflict(s, line, 'outbound', trip.consistId);
 }
 

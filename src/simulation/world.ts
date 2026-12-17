@@ -111,7 +111,7 @@ function initialLineBlocks(network: Network): GameState['lineBlocks'] {
     .sort((a, b) => a.localeCompare(b))
     .map((id) => ({
       id,
-      direction: 'inbound' as const,
+      direction: 'neutral' as const,
       trains: [],
       offers: [],
       requests: [],
@@ -157,7 +157,7 @@ export function networkState(
   consists: Consist[],
 ): GameState {
   return {
-    version: 108,
+    version: 109,
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

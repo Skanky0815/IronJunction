@@ -16,6 +16,7 @@ export const boxActions: Command['type'][] = [
   'releasePreparedRoute',
   'lockDetectedRoute',
   'offerService',
+  'forwardBlock',
   'requestLinePermission',
 ];
 
@@ -38,6 +39,8 @@ function control(ctx: AppCtx, a: Command) {
       return 'release-' + a.routeId;
     case 'offerService':
       return 'offer-' + a.consistId;
+    case 'forwardBlock':
+      return 'forwardBlock';
     case 'requestLinePermission':
       return 'permission-' + a.direction;
     case 'split':

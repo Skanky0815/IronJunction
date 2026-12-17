@@ -7,7 +7,14 @@ export type LineTrain = {
 export type DispatchOffer = { consistId: string; granted: boolean };
 export type LineBlockState = {
   id: string;
-  direction: 'inbound' | 'outbound';
+  direction: 'neutral' | 'inbound' | 'outbound';
+  block?:
+    | { kind: 'permission' }
+    | {
+        kind: 'incoming' | 'outgoing' | 'sent' | 'forwarded';
+        consistId: string;
+        label: string;
+      };
   trains: LineTrain[];
   offers: DispatchOffer[];
   requests: string[];

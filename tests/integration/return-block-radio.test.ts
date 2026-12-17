@@ -33,7 +33,7 @@ it.each([
     const loaded = validateSave(JSON.parse(JSON.stringify(state)));
     runUntil(loaded, (s) => lineStatus(s, lineId).trains.length === 0, 200000);
     expect(lineStatus(loaded, lineId).state).toBe('free');
-    expect(lineStatus(loaded, lineId).direction).toBe('outbound');
+    expect(lineStatus(loaded, lineId).direction).toBe('neutral');
     expect(calls(loaded)).toHaveLength(1);
     expect(calls(loaded)[0]).toMatchObject({
       kind: 'success',

@@ -81,6 +81,7 @@ describe('Hebelbank', () => {
   it('lets Fo clear Sp2o only behind a locked route and protects W13', () => {
     openInterlocking();
     click('Fo Falkenried Ost');
+    click('Erlaubnis für Ausfahrt nach Lindenau anfragen');
     expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
     expect(routeText(button('Fahrstraße ab P2/Hs 2 sperren'))).toContain(
       'P2/Hs 2Lindenau',
@@ -317,7 +318,7 @@ describe('Freimeldung und Block', () => {
     click(/^Fw /);
     const field = screen.getByTestId('line-block-west');
     expect(field.getAttribute('data-state')).toBe('free');
-    expect(field.getAttribute('data-direction')).toBe('inbound');
+    expect(field.getAttribute('data-direction')).toBe('neutral');
     fireEvent.click(
       within(field).getByRole('button', {
         name: 'Erlaubnis für Ausfahrt nach Westhafen anfragen',
@@ -325,6 +326,8 @@ describe('Freimeldung und Block', () => {
     );
     expect(field.getAttribute('data-direction')).toBe('outbound');
     expect(field.title).toMatch(/Ausfahrt nach Westhafen/);
+    click('Ausfahrterlaubnis zurückgeben');
+    expect(field.getAttribute('data-direction')).toBe('neutral');
   });
 
   it('stimmt im Streckenblockfeld dem angebotenen Zug aus Lindenau zu', () => {
@@ -353,6 +356,9 @@ describe('Freimeldung und Block', () => {
     const line = game.latest.state.lineBlocks.find((l) => l.id === 'east')!;
     expect(line.offers).toEqual([{ consistId: 'personenzug', granted: true }]);
     expect(field.textContent).toContain('P 802 · Zustimmung erteilt');
+    click('Zustimmung für P 802 zurücknehmen');
+    expect(field.textContent).toContain('P 802 · bittet um Zustimmung');
+    click('Zustimmung für P 802 erteilen');
     game.run(2);
     expect(screen.getByTestId('line-dispatch-east').textContent).toMatch(
       /P 802 · kommt, Abschnitt 1\/3/,
@@ -361,27 +367,29 @@ describe('Freimeldung und Block', () => {
 
   it('runs block post Bk automatically and by hand', () => {
     openInterlocking();
+    click('Fo Falkenried Ost');
+    click('Erlaubnis für Ausfahrt nach Lindenau anfragen');
     click(/^Bk /);
     const post = screen.getByTestId('block-post-Bk');
     const aspect = (id: string) =>
       within(post).getByTestId(id).getAttribute('data-aspect');
-    expect(aspect('block-signal-Bk1')).toBe('proceed');
-    expect(aspect('block-signal-Bk2')).toBe('halt');
-    expect(button('Signalhebel Bk1 umlegen').disabled).toBe(true);
-    expect(button('Signalhebel Bk1 umlegen').title).toContain(
+    expect(aspect('block-signal-Bk2')).toBe('proceed');
+    expect(aspect('block-signal-Bk1')).toBe('halt');
+    expect(button('Signalhebel Bk2 umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Bk2 umlegen').title).toContain(
       'Selbstblock aktiv',
     );
     fireEvent.click(
       within(post).getByRole('button', { name: 'Selbstblock Bk ausschalten' }),
     );
     expect(post.textContent).toContain('VON HAND');
-    expect(aspect('block-signal-Bk1')).toBe('halt');
-    click('Signalhebel Bk1 umlegen');
-    expect(aspect('block-signal-Bk1')).toBe('proceed');
+    expect(aspect('block-signal-Bk2')).toBe('halt');
+    click('Signalhebel Bk2 umlegen');
+    expect(aspect('block-signal-Bk2')).toBe('proceed');
     fireEvent.click(
       within(post).getByRole('button', { name: 'Selbstblock Bk einschalten' }),
     );
-    expect(button('Signalhebel Bk1 umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Bk2 umlegen').disabled).toBe(true);
   });
 });
 
@@ -479,7 +487,7 @@ it.each(['Strecke', 'Bahnhof'])(
       state.events.at(-1)?.message,
     ).toBe('Sp2w');
     expect(state.lineBlocks.find((l) => l.id === 'west')?.direction).toBe(
-      'inbound',
+      'neutral',
     );
     expect(signalAspect(state, 'Q2')).toBe('halt');
     game.send({ type: 'signal', signalId: 'Sp2w', enabled: true });

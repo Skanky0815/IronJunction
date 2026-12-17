@@ -114,6 +114,8 @@ it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückf
   send({ type: 'pause' });
   drive('platform', 136);
   release('A');
+  send({ type: 'returnBlock', lineId: KW_LINE, consistId: loco().id });
+  expect(lineStatus(s, KW_LINE).direction).toBe('neutral');
   send({ type: 'movementMode', consistId: loco().id, mode: 'shunt' });
 
   split(1);
@@ -193,6 +195,8 @@ it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückf
   drive('line', 10);
 
   expect(lineStatus(s, KW_LINE).state).toBe('occupied');
+  send({ type: 'forwardBlock', lineId: KW_LINE, consistId: loco().id });
+  expect(lineStatus(s, KW_LINE).operation?.kind).toBe('forwarded');
   release('P');
   expect(s.preparedRoutes).toHaveLength(0);
   expect(s.consists).toHaveLength(1);

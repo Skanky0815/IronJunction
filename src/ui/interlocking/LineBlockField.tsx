@@ -1,7 +1,6 @@
-import { BlockApparatusFields } from './BlockApparatusFields';
-import { BlockPermissionControl } from './BlockPermissionControl';
+import { FormAFields } from './FormAFields';
 import type { Command, GameState } from '../../shared/types';
-import { lineDef, lineStatus } from '../../simulation/line-blocks';
+import { lineDef, lineRoutes, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
 import {
@@ -17,7 +16,8 @@ import {
 
 const LINE_STATE_TEXT = {
   free: 'frei',
-  reserved: 'vorgeblockt',
+  pending: 'Blockhandlung ausstehend',
+  reserved: 'Fahrstraße festgelegt',
   occupied: 'besetzt',
   line: 'Züge auf der Strecke',
 } as const;
@@ -54,10 +54,13 @@ function lineDetail(state: GameState, id: LineId, line: LineStatus) {
   const outbound = line.direction === 'outbound';
   return [
     `${lineDef(state.network, id).name}: ${LINE_STATE_TEXT[line.state]}`,
-    `Erlaubnis: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
+    line.direction === 'neutral'
+      ? 'Grundstellung · keine Erlaubnis'
+      : `Richtung: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
     line.consistIds.length
       ? `Zug: ${occupantsLabel(state, line.consistIds)}`
       : null,
+    ...lineRoutes(state, line).map((route) => `Fahrstraße: ${route}`),
     ...trainText(state, id, line),
     neighbourText(state, id),
   ]
@@ -66,7 +69,7 @@ function lineDetail(state: GameState, id: LineId, line: LineStatus) {
 }
 
 type PermissionProps = {
-  id: LineId;
+  state: GameState;
   neighbour: string;
   line: LineStatus;
   command: CommandFn;
@@ -88,18 +91,18 @@ function FieldContent({ apparatus, ...props }: ContentProps) {
     <>
       {!apparatus && <i aria-hidden="true" />}
       {apparatus ? (
-        <BlockApparatusFields
-          neighbour={neighbour}
-          line={line}
-          status={LINE_STATE_TEXT[line.state]}
-        />
+        <FormAFields {...props} />
       ) : (
         <span>
-          {line.direction === 'outbound' ? '⇢' : '⇠'} {neighbour}
+          {line.direction === 'neutral'
+            ? '–'
+            : line.direction === 'outbound'
+              ? '⇢'
+              : '⇠'}{' '}
+          {neighbour}
         </span>
       )}
       {line.trains.length > 0 && <small>{line.trains.length}</small>}
-      {apparatus && <BlockPermissionControl {...props} />}
     </>
   );
 }
@@ -123,7 +126,7 @@ export function LineBlockField({
       onPointerEnter={() => onHover(line.block.id)}
       onPointerLeave={() => onHover(null)}
     >
-      <FieldContent {...{ id, neighbour, line, command, apparatus }} />
+      <FieldContent {...{ state, neighbour, line, command, apparatus }} />
     </span>
   );
 }

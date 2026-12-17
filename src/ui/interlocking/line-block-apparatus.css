@@ -137,3 +137,47 @@
   bottom: 8px;
   color: var(--lever-plate-paper);
 }
+.interlocking-strip .line-block-apparatus .block-apparatus-field {
+  grid-template-columns: repeat(5, 78px);
+  width: 390px;
+}
+.form-a-cell {
+  position: relative;
+}
+.form-a-cell .block-apparatus-cell .block-apparatus-knob {
+  visibility: visible;
+}
+.form-a-cell .form-a-action {
+  position: absolute;
+  inset: -24px 0 0;
+  width: 100%;
+  height: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.form-a-cell:has(.form-a-action) .block-apparatus-plate {
+  background: color-mix(
+    in srgb,
+    var(--railway-gold) 55%,
+    var(--lever-plate-paper)
+  );
+  box-shadow: inset 0 0 0 2px var(--gold-600);
+}
+.form-a-cell:has(.form-a-action:hover) .block-apparatus-knob {
+  top: -15px;
+}
+.form-a-crank {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.form-a-cell .block-apparatus-plate {
+  height: 52px;
+  padding: 3px 1px;
+  line-height: 1.15;
+}
+.form-a-cell:nth-child(3) .block-apparatus-knob {
+  visibility: hidden;
+}

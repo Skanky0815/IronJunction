@@ -31,46 +31,53 @@ function LineBlockText() {
   return (
     <>
       <p>
-        Der Blockapparat rechts neben den Fahrstraßenschaltern zeigt Anfangsfeld
-        (Ausfahrt), Endfeld (Einfahrt) und Erlaubnisfeld. Die ersten beiden
-        zeigen Weiß für frei, Rot für vorgemerkt oder belegt. Im Erlaubnisfeld
-        bedeutet Weiß: Ausfahrterlaubnis hier; Rot: beim Nachbarn. Die seitliche
-        Kurbel fragt den Erlaubniswechsel an. Vor- und Rückblocken erfolgen
-        automatisch. Der Abschnitt neben dem Rangierhalt nennt Abschnitt und
-        Ankunftszeit. Die Strecke nach Westhafen hat zwei, die nach Lindenau
-        drei Abschnitte: Folgezüge derselben Richtung fahren mit einem Abschnitt
-        Abstand, ein Gegenzug erst, wenn kein Zug mehr auf der Strecke ist. Ist
-        der Abschnitt hinter Falkenried noch belegt, bleiben Ausfahrsignal bzw.
-        Bk2 auf Halt. Ist die ganze Strecke frei, meldet sich der Nachbar-Fdl im
-        Funk; das ist keine Fahrterlaubnis.
+        Bei der Blockform A ist die Grundstellung neutral. Beide Bahnhöfe
+        brauchen für jeden Zug eine Erlaubnis. Im manuellen Betrieb bedienst du
+        die hellgelben Felder am Blockapparat. Zeige auf den Apparat, um Züge
+        und Fahrstraßen zu sehen. Im Automatikbetrieb übernimmt das Stellwerk
+        alle Blockhandlungen.
       </p>
       <p>
-        Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock
-        stellen sich Bk1 und Bk2 nach Freimeldung selbst und fallen hinter der
-        Zugspitze auf Halt; im Blockstellenfeld lässt sich auf Bedienung von
-        Hand umschalten.
+        <b>Ausfahrt.</b> Melde jeden Zug mit <b>Anfragen</b> beim Nachbarn an.
+        Nach der Zusage holst du mit <b>Empfang</b> die Erlaubnis für eine
+        Fahrt. Lege die Fahrstraße fest und ziehe das Signal. Bei Planänderung
+        kannst du die ungenutzte Erlaubnis nach Auflösen der Fahrstraße am
+        Empfangsfeld mit <b>Zurückgeben</b> freigeben. Solange die
+        Rückgabesperre weiß ist, bleibt die Erlaubnis gebunden.
       </p>
+      <p>
+        Sobald der ganze Zug ausgefahren ist, drücke <b>Vorblocken</b> am
+        Anfangsfeld. Die nächste Blockstelle blockt nach Räumung zurück. Auch
+        für einen Folgezug brauchst du eine neue Erlaubnis. Gegenfahrten sind
+        erst nach Räumung der ganzen Strecke möglich.
+      </p>
+      <BlockPostText />
     </>
+  );
+}
+
+function BlockPostText() {
+  return (
+    <p>
+      Die Blockstelle Bk teilt die Strecke nach Lindenau. Im Selbstblock stellen
+      sich Bk1 und Bk2 nach Freimeldung selbst und fallen hinter der Zugspitze
+      auf Halt. Im Blockstellenfeld kannst du auf Handbedienung umschalten.
+    </p>
   );
 }
 
 function ConsentText() {
   return (
     <p>
-      Im manuellen Stellwerk bietet der Nachbar jeden fälligen Zug per Funk an,
-      auch deine eigene Rückfahrt und die Übergabelok. <b>Zum Stellwerk</b>
-      öffnet das zuständige Stellwerk. Erst mit <b>Zustimmen</b> im Streckenfeld
-      nimmst du den Zug an. Unter den angenommenen Zügen gilt die Zugfolge. Das
-      Streckenfeld zeigt den Wartegrund. Der Zug fährt dort erst ab, wenn
-      zusätzlich der Streckenblock auf Einfahrt (⇠) steht und der erste
-      Abschnitt frei ist; die Richtung stellst du selbst am Blockapparat, die
-      Anfrage kehrt sie nicht um. Die Zustimmung ist keine Einfahrt in
-      Falkenried: Signale und Fahrstraßen stellst du weiterhin selbst. Melde für
-      die Ausfahrt jeden Zug einzeln mit <b>Anfragen</b> beim Zielbahnhof an,
-      auch Durchfahrer. Ist dort kein Gleis frei, bleibt die Anfrage offen. Nach
-      der Zusage brauchst du die Blockrichtung Ausfahrt (⇢), einen freien ersten
-      Abschnitt, die Fahrstraße und das Ausfahrsignal auf Fahrt. Im
-      automatischen Stellwerk übernimmt das der Fahrdienstleiter.
+      <b>Einfahrt.</b> Über <b>Zum Stellwerk</b> gelangst du vom Funkangebot zum
+      Streckenfeld. Mit <b>Zustimmen</b> gibst du dem Nachbarn die Erlaubnis für
+      diesen Zug. Bei einem einzelnen Angebot geht das auch über <b>Abgabe</b>.
+      Soll zuerst ein Zug in Gegenrichtung ausfahren, klicke beim angebotenen
+      Zug auf <b>Zurücknehmen</b>. Das geht nur vor seiner Abfahrt. Stimme ihm
+      nach der Gegenfahrt erneut zu. Stelle die Einfahrstraße und gib die
+      Signale frei. Sobald der Zugschluss die Strecke geräumt hat, drücke am
+      Endfeld <b>Rückblocken</b>. Löse die befahrene Fahrstraße zusätzlich auf.
+      Das Streckenfeld zeigt dir offene Blockhandlungen und Wartegründe.
     </p>
   );
 }

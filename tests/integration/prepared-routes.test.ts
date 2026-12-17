@@ -153,6 +153,11 @@ it('lässt die T11 trotz vorbereiteter westlicher Einfahrt bis zum Signal heranf
   const outbound = createWorld();
   parkShunterInShed(outbound);
   applyCommand(outbound, {
+    type: 'requestLinePermission',
+    lineId: 'west',
+    direction: 'outbound',
+  });
+  applyCommand(outbound, {
     type: 'prepareRoute',
     signalId: 'Q2',
     edgeId: 'lead',

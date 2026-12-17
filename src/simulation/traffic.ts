@@ -1,3 +1,4 @@
+import { trainName } from './neighbours';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Command, Consist, GameState } from '../shared/types';
 import { applyCommand } from './engine';
@@ -16,7 +17,9 @@ import {
   startReturn,
   takeInboundPermission,
 } from './line-blocks';
-import { blockAt, blockState } from './blocks';
+import { blockAt, blockState, trainRouteObstruction } from './blocks';
+import { serviceHold } from './service-dispatch';
+import { exitLineOf } from './line-commitment';
 import { trainLabel } from './train-numbers';
 import { SERVICE_NAMES, SERVICES } from './train-services';
 
@@ -54,6 +57,7 @@ export function entryClear(s: GameState, portalId: string) {
   const block = entryBlock(s, portalId);
   if (!block) throw Error(`Kein Streckenblock am Portal ${portalId}.`);
   const line = lineOf(s, portalId);
+  if (lineState(s, line).block) return false;
   if (blockState(s, block) !== 'free') return false;
   const status = lineStatus(s, line);
   return (
@@ -73,6 +77,8 @@ export function entryWaitReason(s: GameState, portalId: string, c?: Consist) {
   const reason = c && entryReason(s, c);
   if (reason) return reason;
   const line = lineOf(s, portalId);
+  if (lineState(s, line).block?.kind === 'incoming')
+    return 'Rückblock der vorigen Einfahrt ausstehend.';
   return (
     linePermissionConflict(s, line, 'inbound') ??
     `${lineDef(s.network, line).name} ist noch belegt oder reserviert.`
@@ -96,6 +102,7 @@ export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   for (const id of c.vehicleIds)
     if (s.vehicles[id].kind === 'locomotive') s.vehicles[id].facing = 1;
   const line = lineState(s, portal.lineId);
+  line.block = { kind: 'incoming', consistId: c.id, label: trainName(s, c.id) };
   line.trains = line.trains.filter((t) => t.consistId !== c.id);
   return true;
 }
@@ -195,6 +202,35 @@ function held(s: GameState, c: Consist, t: Controller, label: string) {
   if (reason) trafficWait(s, t, label, reason);
   return !!reason;
 }
+function signalWaitReason(s: GameState, c: Consist) {
+  if (
+    s.interlockingMode !== 'manual' ||
+    !c.signalWait ||
+    c.movementMode !== 'train'
+  )
+    return c.status;
+  const id = c.signalWait.signalId;
+  const route = s.preparedRoutes.find((p) => p.signalId === id && !p.usedBy);
+  if (route) {
+    const block = trainRouteObstruction(s, {
+      ...route.reservation,
+      consistId: c.id,
+    });
+    if (block) return `${c.status} · ${block.name} belegt`;
+  }
+  const exit = exitLineOf(s, c);
+  if (exit && lineDef(s.network, exit).edges.includes(c.signalWait.edgeId)) {
+    const hold = serviceHold(s, lineState(s, exit), c.id);
+    if (hold) return `${c.status} · ${hold}`;
+  }
+  if (s.network.lines.some((line) => line.homeSignal === id)) {
+    if (!route) return `${c.status} · Einfahrstraße fehlt`;
+    if (!s.network.signals.find((sig) => sig.id === id)?.enabled)
+      return `${c.status} · Einfahrsignal nicht freigegeben`;
+  }
+  return c.status;
+}
+
 export function dispatchTraffic(
   s: GameState,
   c: Consist,
@@ -209,7 +245,7 @@ export function dispatchTraffic(
   if (!planTraffic(s, c, t, label, edgeId, distance)) return;
   if (!c.journey) c.journey = { edgeId, distance };
   driveJourney(s, c);
-  if (c.target === null) trafficWait(s, t, label, c.status);
+  if (c.target === null) trafficWait(s, t, label, signalWaitReason(s, c));
   else t.waitReason = '';
 }
 export function launchArrival(

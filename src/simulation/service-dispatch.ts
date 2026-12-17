@@ -1,3 +1,4 @@
+import { blockConflict } from './block-form-a';
 import type { GameState, LineBlockState } from '../shared/types';
 import { KW_LINE, kleinwaldeDeparture } from './kleinwalde-line';
 import { exitLineOf } from './line-commitment';
@@ -43,8 +44,9 @@ export function serviceHold(s: GameState, line: LineBlockState, id: string) {
     return line.requests.includes(id)
       ? (neighbourRefusal(s, line, id) ?? `Wartet auf Zusage aus ${name}.`)
       : `Im Stellwerk bei ${name} anfragen.`;
-  if (line.direction !== 'outbound')
-    return `Blockrichtung auf Ausfahrt nach ${name} stellen.`;
+  const conflict = blockConflict(line, 'outbound', id);
+  if (conflict) return conflict;
+  if (!line.block) return `Ausfahrterlaubnis nach ${name} anfragen.`;
   return virtualConflict(s, line, 'outbound', id);
 }
 

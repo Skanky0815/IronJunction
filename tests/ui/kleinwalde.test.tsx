@@ -36,7 +36,7 @@ it('zeigt nur die drei Kleinwalder Ladestellen und ihre Frachten', () => {
   expect(panel.getByText('Rundholz')).toBeTruthy();
 });
 
-it('meldet den PmG in Kwf an und blockt die Ausfahrt nach Lindenau vor', () => {
+it('meldet den PmG in Kwf an und trennt Fahrstraßenfestlegung vom Vorblocken', () => {
   const game = renderShell(departureState(), null);
   game.select({ kind: 'interlocking', id: 'Kwf' });
   const button = (name: string | RegExp) =>
@@ -50,8 +50,28 @@ it('meldet den PmG in Kwf an und blockt die Ausfahrt nach Lindenau vor', () => {
   fireEvent.click(button('Erlaubnis für Ausfahrt nach Lindenau anfragen'));
   expect(route().disabled).toBe(false);
   fireEvent.click(route());
+  expect(screen.getByLabelText('Anfangsfeld: Lindenau · frei')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Vorblocken/ })).toBeNull();
   expect(
-    screen.getByLabelText('Anfangsfeld: ⇢ Ausfahrt · vorgeblockt'),
-  ).toBeTruthy();
+    screen.queryByRole('button', { name: /Ausfahrterlaubnis zurückgeben/ }),
+  ).toBeNull();
   expect(button('Signalhebel P umlegen').disabled).toBe(false);
+});
+
+it('bedient die offenen Blockfelder über die zugehörigen Zugmeldungen', () => {
+  const s = departureState();
+  const line = s.lineBlocks[0];
+  const consistId = s.consists[0].id;
+  line.direction = 'inbound';
+  line.block = { kind: 'incoming', consistId, label: 'P 803' };
+  const game = renderShell(s, null);
+  game.select({ kind: 'interlocking', id: 'Kwf' });
+  fireEvent.click(screen.getByRole('button', { name: 'Rückblocken · P 803' }));
+  expect(game.commands.at(-1)).toEqual({
+    type: 'returnBlock',
+    lineId: line.id,
+    consistId,
+  });
+  expect(game.latest.state.lineBlocks[0].direction).toBe('neutral');
+  expect(screen.queryByRole('button', { name: /Rückblocken/ })).toBeNull();
 });

@@ -6,6 +6,8 @@ import { parked, type TestLevel } from '../kit';
 
 export function unloading() {
   const s = kleinwalde();
+  delete s.lineBlocks[0].block;
+  s.lineBlocks[0].direction = 'neutral';
   const ids = s.consists[0].vehicleIds.splice(3);
   s.consists.push(
     parked('c2', ids.slice(0, 2), 'kwRamp', 30, 'Bereit'),

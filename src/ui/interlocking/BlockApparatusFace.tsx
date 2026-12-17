@@ -14,7 +14,6 @@ export function BlockApparatusFace({
   return (
     <span
       className={`block-apparatus-cell ${blocked ? 'is-blocked' : 'is-clear'}`}
-      title={`${label}: ${direction} · ${state}`}
       aria-label={`${label}: ${direction} · ${state}`}
     >
       <span className="block-apparatus-knob" aria-hidden="true" />

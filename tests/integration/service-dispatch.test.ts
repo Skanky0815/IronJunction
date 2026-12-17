@@ -94,7 +94,9 @@ it('speichert offene Anfragen und vergibt den letzten Platz nur einmal', () => {
   const result = lineOfPortal(loaded, side);
   expect(result.requests).toEqual([]);
   expect(result.accepted).toEqual([run.consistId]);
-  expect(serviceHold(loaded, result, run.consistId)).toContain('Blockrichtung');
+  expect(serviceHold(loaded, result, run.consistId)).toContain(
+    'Ausfahrterlaubnis',
+  );
 });
 
 it('reserviert den letzten Platz nur für den angebotenen Zug', () => {

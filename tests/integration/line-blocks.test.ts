@@ -54,7 +54,7 @@ it('führt den ausgefahrenen Zug auf der Außenstrecke und verweigert die Gegenf
     ),
   ).toBe(true);
   until(s, () => s.passenger!.stops === 2);
-  expect(lineStatus(s, 'west').direction).toBe('inbound');
+  expect(lineStatus(s, 'west').direction).toBe('neutral');
 });
 
 it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke', () => {
@@ -62,6 +62,11 @@ it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke
     c = s.consists[0];
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'reverse', consistId: c.id });
+  applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: 'west',
+    direction: 'outbound',
+  });
   applyCommand(s, {
     type: 'move',
     consistId: c.id,
@@ -93,14 +98,10 @@ it('erteilt nie gleichzeitig Erlaubnisse für Gegenfahrten auf derselben Strecke
   for (let i = 0; i < 20000 && c.target !== null; i++) tick(s);
   for (const r of [...s.reservations])
     applyCommand(s, { type: 'releaseRoute', routeId: r.id });
+  expect(lineStatus(s, 'west').state).toBe('pending');
+  applyCommand(s, { type: 'returnBlock', lineId: 'west', consistId: c.id });
   expect(lineStatus(s, 'west').state).toBe('free');
-  applyCommand(s, {
-    type: 'requestLinePermission',
-    lineId: 'west',
-    direction: 'inbound',
-  });
-  expect(lineStatus(s, 'west').direction).toBe('inbound');
-  expect(s.events.at(-1)?.message).toContain('Einfahrt aus Westhafen');
+  expect(lineStatus(s, 'west').direction).toBe('neutral');
 });
 
 it('weist manipulierte Streckenblöcke beim Laden ab', () => {
@@ -128,4 +129,34 @@ it('weist manipulierte Streckenblöcke beim Laden ab', () => {
   const tooLong = structuredClone(s);
   tooLong.lineBlocks[1].direction = 'sideways' as 'inbound';
   expect(() => validateSave(tooLong)).toThrow('Streckenblock');
+});
+
+it('bewahrt den offenen Vorblock und sperrt Folgefahrten bis zur Bedienung', () => {
+  const s = createWorld();
+  const line = s.lineBlocks.find((l) => l.id === 'east')!;
+  applyCommand(s, { type: 'passengerSchedule', enabled: true, interval: 1800 });
+  const c = s.consists.find((c) => c.id === s.passenger!.consistId)!;
+  line.direction = 'outbound';
+  line.block = { kind: 'sent', consistId: c.id, label: 'P 803' };
+
+  const restored = validateSave(structuredClone(s));
+  const command = {
+    type: 'forwardBlock',
+    lineId: line.id,
+    consistId: c.id,
+  } as const;
+  applyCommand(restored, {
+    type: 'requestLinePermission',
+    lineId: line.id,
+    direction: 'outbound',
+  });
+  expect(restored.events.at(-1)?.kind).toBe('warning');
+  applyCommand(restored, { ...command, consistId: 'falsch' });
+  expect(lineStatus(restored, line.id).operation?.kind).toBe('sent');
+  applyCommand(restored, command);
+  expect(lineStatus(restored, line.id).operation?.kind).toBe('forwarded');
+  applyCommand(restored, command);
+  expect(restored.events.at(-1)?.kind).toBe('warning');
+  tick(restored);
+  expect(lineStatus(restored, line.id).direction).toBe('neutral');
 });

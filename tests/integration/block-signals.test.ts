@@ -139,6 +139,9 @@ it('führt die Vorsignale Vbk1 und Vbk2 mit dem Bild ihres Blocksignals', () => 
     distantFor: 'Bk2',
     interlockingId: 'Bk',
   });
+  expect(signalAspect(s, 'Bk1')).toBe('halt');
+  expect(signalAspect(s, 'Vbk1')).toBe('halt');
+  s.lineBlocks.find((line) => line.id === 'east')!.direction = 'inbound';
   expect(signalAspect(s, 'Bk1')).toBe('proceed');
   expect(signalAspect(s, 'Vbk1')).toBe('proceed');
   expect(signalAspect(s, 'Vbk2')).toBe('halt');
@@ -165,6 +168,12 @@ it.each(['automatic', 'manual'] as const)(
     applyCommand(s, { type: 'blockPostMode', postId: 'Bk', automatic: false });
     applyCommand(s, { type: 'blockPostMode', postId: 'Bk', automatic: true });
     expect(signal(s, 'Bk2').enabled).toBe(false);
+    if (mode === 'manual')
+      applyCommand(s, {
+        type: 'requestLinePermission',
+        lineId: 'east',
+        direction: 'outbound',
+      });
     applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
     applyCommand(s, {
       type: 'planMove',

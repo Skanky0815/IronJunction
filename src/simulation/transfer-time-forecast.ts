@@ -74,7 +74,7 @@ export function forecastReturnDeparture(s: GameState, trip: TransferTrip) {
     const line = lineOfPortal(s, trip.portalId);
     if (
       s.interlockingMode === 'manual' &&
-      (line.direction !== 'inbound' ||
+      (line.direction === 'outbound' ||
         !line.offers.some((o) => o.consistId === trip.consistId && o.granted))
     )
       return null;

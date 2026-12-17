@@ -1,3 +1,4 @@
+import { blockAction } from '../../simulation/block-form-a';
 import { inboundDepartureReason } from '../../simulation/line-arrival';
 import { departurePrecedence } from '../../simulation/dispatching';
 import { departures, serviceHold } from '../../simulation/service-dispatch';
@@ -47,6 +48,12 @@ function offerState(
   return ' · Zustimmung erteilt' + (reason ? ' · ' + reason : '');
 }
 
+function offerHint(granted: boolean) {
+  return granted
+    ? 'Die Zustimmung zurücknehmen, solange der Zug beim Nachbarn steht.'
+    : 'Der Zug fährt beim Nachbarn ab, sobald der Streckenblock auf Einfahrt steht und der erste Abschnitt frei ist. Die Einfahrt in Falkenried stellst du weiterhin selbst.';
+}
+
 function OfferRows({ state, line, command }: LineProps) {
   return line.offers.map((o) => {
     const train = trainName(state, o.consistId);
@@ -59,14 +66,16 @@ function OfferRows({ state, line, command }: LineProps) {
         <button
           type="button"
           className="secondary compact"
-          disabled={o.granted}
-          aria-label={`Zustimmung für ${train} erteilen`}
-          title="Der Zug fährt beim Nachbarn ab, sobald der Streckenblock auf Einfahrt steht und der erste Abschnitt frei ist. Die Einfahrt in Falkenried stellst du weiterhin selbst."
+          aria-label={`Zustimmung für ${train} ${o.granted ? 'zurücknehmen' : 'erteilen'}`}
+          title={offerHint(o.granted)}
           onClick={() =>
-            command({ type: 'grantDispatch', consistId: o.consistId })
+            command({
+              type: o.granted ? 'revokeDispatch' : 'grantDispatch',
+              consistId: o.consistId,
+            })
           }
         >
-          {o.granted ? 'Zugestimmt' : 'Zustimmen'}
+          {o.granted ? 'Zurücknehmen' : 'Zustimmen'}
         </button>
       </li>
     );
@@ -164,15 +173,47 @@ function ArrivalRows({ state, line }: Omit<LineProps, 'command'>) {
 
 type LineProps = { state: GameState; line: Line; command: CommandFn };
 
+function BlockNotice({ state, line }: Omit<LineProps, 'command'>) {
+  const block = line.block;
+  if (!block) return null;
+  if (block.kind === 'permission')
+    return <p>Ausfahrterlaubnis für einen Zug</p>;
+  const action = blockAction(state, line);
+  const name = block.label;
+  if (action)
+    return (
+      <p>
+        {name} ·{' '}
+        {action.type === 'returnBlock'
+          ? 'Am Endfeld rückblocken'
+          : 'Am Anfangsfeld vorblocken'}
+      </p>
+    );
+  if (block.kind === 'forwarded')
+    return <p>{name} · Vorgeblockt, Rückblock abwarten</p>;
+  return <p>{name} · Zugschluss abwarten</p>;
+}
+
+function idle(line: Line) {
+  return !line.offers.length && !line.trains.length && !line.arrivals.length;
+}
+
+function IdleLine({ line }: { line: Line }) {
+  if (line.block) return null;
+  return (
+    <p className="shunt-permit-empty">
+      {line.direction === 'neutral'
+        ? 'Grundstellung · keine Erlaubnis'
+        : 'Keine Anfrage, kein Zug.'}
+    </p>
+  );
+}
+
 function LineSection({ state, line, command }: LineProps) {
   const name = neighbourOf(state.network, line.id).name;
   const trips =
     state.interlockingMode === 'manual' ? outgoingTrips(state, line) : [];
-  const empty =
-    !trips.length &&
-    !line.offers.length &&
-    !line.trains.length &&
-    !line.arrivals.length;
+  const empty = !trips.length && idle(line);
   return (
     <section
       className="shunt-permits line-dispatch"
@@ -180,8 +221,9 @@ function LineSection({ state, line, command }: LineProps) {
       data-testid={`line-dispatch-${line.id}`}
     >
       <h3>Strecke {name}</h3>
+      <BlockNotice state={state} line={line} />
       {empty ? (
-        <p className="shunt-permit-empty">Keine Anfrage, kein Zug.</p>
+        <IdleLine line={line} />
       ) : (
         <ul>
           <OfferRows {...{ state, line, command }} />

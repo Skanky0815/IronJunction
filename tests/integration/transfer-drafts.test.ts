@@ -57,7 +57,7 @@ it('übernimmt die Sollzeit bei der Anmeldung und sichert das Gleis erst auf Anf
   applyCommand(state, { type: 'offerTransfer', tripId: trip.id });
   expect(trip.tracks).toEqual({ receiving: 'G1', setOut: null });
   expect(line.accepted).toEqual([consist.id]);
-  expect(line.direction).toBe('inbound');
+  expect(line.direction).toBe('neutral');
   expect(
     validateSave(structuredClone(state)).transfers.trips[0].tracks,
   ).toEqual(trip.tracks);

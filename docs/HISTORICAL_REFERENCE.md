@@ -192,7 +192,7 @@ Die gerundete Rangierhalttafel mit Aufschrift ist erst später belegt. Das früh
 
 ## Streckenblock, Erlaubnis und Rückblock (#2)
 
-Der eingleisige Streckenblock mit Erlaubnisfeld und Rückblock ist dem Felderblock preußischer Strecken nachempfunden: Nur der Bahnhof mit der Erlaubnis darf Züge auf die Strecke lassen, und die Strecke bleibt bis zur Rückblockung durch den Nachbarbahnhof gesperrt. Vereinfacht sind die feste Fahrzeit von 3 Betriebsminuten bis zum Nachbarbahnhof, die stets erteilte Erlaubnis des simulierten Nachbarn und das Fehlen von Blockfeldern, Blockinduktor und Zugmeldeverfahren.
+Die fünf Felder folgen der [Blockform A](https://www.berliner-stellwerke.de/technik/bahnhofs-und-streckenblock/blockform-a.html) mit neutraler Grundstellung und Rückgabesperre. Der seit 1914 für Neuanlagen vorgeschriebene Sperrmechanismus ist auf die Abhängigkeit von Fahrstraße und Signal vereinfacht. Der Tastendruck umfasst die Induktorbedienung. Die Zugschlussprüfung übernimmt die Simulation. Zwischenblockstellen werden über die Streckenabschnitte abgebildet, ohne die zusätzlichen Erlaubnisfelder für zwei Züge nachzubauen.
 
 ## Blockstelle und selbsttätige Blocksignale (#13)
 

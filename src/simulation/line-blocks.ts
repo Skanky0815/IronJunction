@@ -1,3 +1,4 @@
+import { blockConflict, tickBlock, issuePermission } from './block-form-a';
 import { KW_LINE } from './kleinwalde-line';
 import { departures, processRequests, serviceHold } from './service-dispatch';
 import { offeredRouteOwner, transferHold } from './transfer-dispatch';
@@ -12,7 +13,7 @@ import type {
 } from '../shared/types';
 import { blockAt, blockTouches, trackBlocks } from './blocks';
 import type { TrackBlock } from './blocks';
-import { occupantsLabel } from './labels';
+import { occupantsLabel, routeLabel } from './labels';
 import { occupancy } from './track';
 import { reportReturnBlock } from './radio';
 import { portalOfLine } from './portals';
@@ -20,7 +21,7 @@ import { outboundRun } from './line-run';
 import { driveOffstage } from './line-supplies';
 import {
   neighbourOf,
-  orderedDepartures,
+  trainName,
   acceptTrain,
   arriveAtNeighbour,
   neighbourRefusal,
@@ -43,13 +44,14 @@ export type LineId = string;
 export function homeSignalOf(network: Network, portal: Portal) {
   return lineDef(network, portal.lineId).homeSignal;
 }
-export type LineDirection = LineBlockState['direction'];
+export type LineDirection = Exclude<LineBlockState['direction'], 'neutral'>;
 export type LineStatus = {
   id: LineId;
   block: TrackBlock;
   blocks: TrackBlock[];
-  direction: LineDirection;
-  state: 'free' | 'reserved' | 'occupied' | 'line';
+  direction: LineBlockState['direction'];
+  operation?: LineBlockState['block'];
+  state: 'free' | 'reserved' | 'occupied' | 'line' | 'pending';
   consistIds: string[];
   routeIds: string[];
   trains: LineBlockState['trains'];
@@ -60,7 +62,7 @@ export function lineState(s: GameState, id: LineId): LineBlockState {
   return (
     s.lineBlocks?.find((l) => l.id === id) ?? {
       id,
-      direction: 'inbound',
+      direction: 'neutral',
       trains: [],
       offers: [],
       requests: [],
@@ -141,22 +143,33 @@ function lineCondition(
   virtual: boolean,
   consistIds: string[],
   routeIds: string[],
+  operation: LineBlockState['block'],
 ): LineStatus['state'] {
   if (consistIds.length) return 'occupied';
   if (virtual) return 'line';
+  if (operation && operation.kind !== 'permission') return 'pending';
   return routeIds.length ? 'reserved' : 'free';
 }
-export function lineStatus(s: GameState, id: LineId): LineStatus {
-  const block = lineBlock(s, id)!,
-    blocks = lineBlocksOf(s, id),
-    state = lineState(s, id);
-  const consistIds = [
+export function lineRoutes(s: GameState, status: LineStatus) {
+  return [...s.reservations, ...s.preparedRoutes.map((p) => p.reservation)]
+    .filter((r) => status.routeIds.includes(r.id))
+    .map((r) => routeLabel(s, r));
+}
+
+function lineOccupants(s: GameState, blocks: TrackBlock[]) {
+  return [
     ...new Set(
       occupancy(s)
         .filter((o) => touchesAny(blocks, o))
         .map((o) => o.consistId),
     ),
   ];
+}
+export function lineStatus(s: GameState, id: LineId): LineStatus {
+  const block = lineBlock(s, id)!,
+    blocks = lineBlocksOf(s, id),
+    state = lineState(s, id);
+  const consistIds = lineOccupants(s, blocks);
   const routeIds = [
     ...s.reservations,
     ...s.preparedRoutes.map((p) => p.reservation),
@@ -168,15 +181,18 @@ export function lineStatus(s: GameState, id: LineId): LineStatus {
     block,
     blocks,
     direction: state.direction,
-    state: lineCondition(state.trains.length > 0, consistIds, routeIds),
+    operation: state.block,
+    state: lineCondition(
+      state.trains.length > 0,
+      consistIds,
+      routeIds,
+      state.block,
+    ),
     consistIds,
     routeIds,
     trains: state.trains,
     offers: state.offers,
   };
-}
-function neighbourGrants() {
-  return true;
 }
 function permissionText(s: GameState, id: LineId, direction: LineDirection) {
   return direction === 'outbound'
@@ -190,14 +206,17 @@ export function linePermissionConflict(
   consistId?: string,
 ) {
   const status = lineStatus(s, id);
-  const virtual = virtualConflict(s, lineState(s, id), direction, consistId);
+  const line = lineState(s, id);
+  const virtual = virtualConflict(s, line, direction, consistId);
   if (virtual) return virtual;
   const others = status.consistIds.filter((c) => c !== consistId);
-  if (status.direction !== direction && others.length)
+  if (
+    status.direction !== direction &&
+    others.length &&
+    !(status.direction === 'neutral' && direction === 'inbound')
+  )
     return `${lineDef(s.network, id).name}: besetzt durch ${occupantsLabel(s, others)}; Erlaubnis kann nicht wechseln.`;
-  if (status.direction !== direction && !neighbourGrants())
-    return `${lineDef(s.network, id).name}: ${neighbourName(s, id)} verweigert die Erlaubnis.`;
-  return null;
+  return blockConflict(line, direction, consistId);
 }
 export function departureBlocked(
   s: GameState,
@@ -237,11 +256,10 @@ export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
       s.interlockingMode === 'manual' &&
       direction === 'outbound' &&
       id !== KW_LINE &&
-      lineState(s, id).direction !== direction &&
-      (orderedDepartures(s, id).length ||
-        (r.mode === 'train' && departures(s, id).length))
+      !lineState(s, id).block &&
+      r.mode === 'train'
     )
-      return `Blockrichtung auf Ausfahrt nach ${neighbourName(s, id)} stellen.`;
+      return `Ausfahrterlaubnis nach ${neighbourName(s, id)} anfragen.`;
     const line = lineState(s, id);
     const conflict =
       (direction === 'outbound' && r.mode === 'train'
@@ -264,6 +282,18 @@ function setDirection(s: GameState, id: LineId, direction: LineDirection) {
   ].sort((a, b) => a.id.localeCompare(b.id));
   return `${lineDef(s.network, id).name}: Erlaubnis für ${permissionText(s, id, direction)} von ${neighbourName(s, id)} erhalten.`;
 }
+function recordReturn(
+  line: LineBlockState | undefined,
+  direction: LineDirection,
+  id: string,
+) {
+  if (
+    (line?.block?.kind === 'outgoing' || line?.block?.kind === 'forwarded') &&
+    direction === 'inbound' &&
+    line.block.consistId === id
+  )
+    line.block = { ...line.block, kind: 'incoming' };
+}
 export function takeLinePermission(
   s: GameState,
   r: RouteReservation,
@@ -273,10 +303,12 @@ export function takeLinePermission(
   for (const id of lineIds(s)) {
     const blocks = lineBlocksOf(s, id),
       direction = blocks.length && routeDirection(s, r, blocks, path);
-    if (!direction) continue;
+    if (!direction || (s.interlockingMode === 'manual' && r.mode === 'shunt'))
+      continue;
     const message = setDirection(s, id, direction);
     if (message) messages.push(message);
     const line = storedLine(s, id);
+    recordReturn(line, direction, r.consistId);
     const accepted =
       line &&
       direction === 'outbound' &&
@@ -293,17 +325,25 @@ export function requestLinePermission(
   id: LineId,
   direction: LineDirection,
 ) {
+  const current = lineState(s, id);
+  if (
+    direction === 'inbound' &&
+    !current.trains.length &&
+    current.block?.kind === 'permission'
+  )
+    return issuePermission(s, current, direction);
   const conflict = linePermissionConflict(s, id, direction);
   if (conflict) throw Error(conflict);
   const status = lineStatus(s, id);
-  if (status.direction !== direction && status.routeIds.length)
+  if (status.consistIds.length)
+    throw Error(
+      `Strecke besetzt durch ${occupantsLabel(s, status.consistIds)}.`,
+    );
+  if (status.routeIds.length)
     throw Error(
       `${lineDef(s.network, id).name}: Fahrstraße ${status.routeIds.join(', ')} zuerst auflösen.`,
     );
-  return (
-    setDirection(s, id, direction) ??
-    `${lineDef(s.network, id).name}: Erlaubnis für ${permissionText(s, id, direction)} liegt bereits vor.`
-  );
+  return issuePermission(s, lineState(s, id), direction);
 }
 export function takeInboundPermission(s: GameState, id: LineId) {
   return setDirection(s, id, 'inbound');
@@ -319,6 +359,8 @@ export function startReturn(s: GameState, id: LineId, consistId: string) {
   bookOutboundRun(s, id, consistId);
   const line = storedLine(s, id)!;
   line.direction = 'outbound';
+  if (!line.block || line.block.kind !== 'forwarded')
+    line.block = { kind: 'sent', consistId, label: trainName(s, consistId) };
   line.trains.push({
     consistId,
     direction: 'outbound',
@@ -331,13 +373,17 @@ function finishOutbound(s: GameState, line: LineBlockState) {
   for (const t of arrivedOutbound(s, line)) {
     line.trains = line.trains.filter((x) => x !== t);
     messages.push(arriveAtNeighbour(s, line, t.consistId));
-    if (!line.trains.length) reportReturnBlock(s, lineDef(s.network, line.id));
+    if (!line.trains.length && !line.block) {
+      if (lineStatus(s, line.id).state === 'free') line.direction = 'neutral';
+      reportReturnBlock(s, lineDef(s.network, line.id));
+    }
   }
   return messages;
 }
 export function tickLineBlocks(s: GameState, dt: number, entryOpen: EntryOpen) {
   const messages: string[] = [];
   for (const line of s.lineBlocks ?? []) {
+    tickBlock(s, line);
     moveLineTrains(s, line, entryOpen, dt);
     messages.push(...finishOutbound(s, line));
     tidyNeighbour(s, line, lineDef(s.network, line.id).edges);

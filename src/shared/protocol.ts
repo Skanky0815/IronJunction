@@ -45,7 +45,11 @@ export type Command =
   | { type: 'emergencyClearance' }
   | { type: 'offerService'; lineId: string; consistId: string; visit: number }
   | { type: 'offerTransfer'; tripId: string }
+  | { type: 'forwardBlock'; lineId: string; consistId: string }
+  | { type: 'returnBlock'; lineId: string; consistId: string }
+  | { type: 'releasePermission'; lineId: string }
   | { type: 'grantDispatch'; consistId: string }
+  | { type: 'revokeDispatch'; consistId: string }
   | { type: 'interlockingMode'; mode: 'automatic' | 'manual' }
   | { type: 'blockPostMode'; postId: string; automatic: boolean }
   | {

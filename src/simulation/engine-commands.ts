@@ -34,7 +34,8 @@ import {
 } from './neighbour-wagon-requests';
 import { setTransferWagonDestination } from './transfer-wagon-note';
 import { discardTransferDraft, saveTransferDraft } from './transfer-drafts';
-import { grantDispatch } from './virtual-line-dispatch';
+import { operateBlock, releasePermission } from './block-form-a';
+import { grantDispatch, revokeDispatch } from './virtual-line-dispatch';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
 import { configurePassenger } from './passenger';
 import { configureThrough } from './through';
@@ -237,11 +238,21 @@ function procurementHandlers(): Pick<
 }
 function lineHandlers(): Pick<
   GlobalHandlers,
-  'requestLinePermission' | 'blockPostMode' | 'grantDispatch'
+  | 'requestLinePermission'
+  | 'blockPostMode'
+  | 'grantDispatch'
+  | 'revokeDispatch'
+  | 'forwardBlock'
+  | 'returnBlock'
+  | 'releasePermission'
 > {
   return {
+    forwardBlock: operateBlock,
+    returnBlock: operateBlock,
+    releasePermission: (s, c) => releasePermission(s, c.lineId),
     requestLinePermission: requestLine,
     blockPostMode: setBlockPostMode,
+    revokeDispatch: (s, c) => revokeDispatch(s, c.consistId),
     grantDispatch: (s, c) => grantDispatch(s, c.consistId),
   };
 }

@@ -113,11 +113,12 @@ function OwnTransferLine() {
       Dialoge zeigen sie vorab mit dem Restvorrat. Kohle und Wasser werden auch
       draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
       Strafe. Bei freier Einfahrt kommt der Zug mit Fahrt an, sonst hält er vor
-      der Grenze. Im manuellen Stellwerk folgt der Rückzug deinen Fahrstraßen.
-      Vor Halt wartet er und fährt nach Freigabe selbst weiter. Erst am
-      Haltepunkt im Bahnhof übernimmst du den Zug. Im automatischen Stellwerk
-      wählt er ein freies Übergabegleis, auf das der ganze Zug zwischen den
-      Sperrsignalen passt. Ist keines geeignet, wartet er vor dem Einfahrsignal.
+      der Grenze. Im Handbetrieb nimmst du den Rückzug mit <b>Zustimmen</b> an
+      und stellst die Einfahrstraße. Sobald der Zug die Strecke geräumt hat,
+      drücke am Endfeld <b>Rückblocken</b>. Erst am Haltepunkt im Bahnhof
+      übernimmst du den Zug. Im automatischen Stellwerk wählt er ein freies
+      Übergabegleis, auf das der ganze Zug zwischen den Sperrsignalen passt. Ist
+      keines geeignet, wartet er vor dem Einfahrsignal.
     </p>
   );
 }
@@ -168,11 +169,12 @@ function OwnTransferText() {
         Wagen) oder Lz (Lok allein) auf <b>Anfragen</b>. Ist die Strecke belegt
         oder der Bahnhof voll, bleibt die Anfrage offen. Bei einer geplanten
         Fahrt prüft der Nachbar Aufnahme und Absetzen gemeinsam. Steht die
-        Zusage, stelle den Block auf Ausfahrt (⇢) und gib die Fahrstraße und die
-        Signale frei. <b>Übergabe abmelden</b> gibt den Platz zurück. Im
-        Automatikbetrieb genügt <b>Übergabe starten</b>. Mitfahren dürfen nur
-        abholbereite oder leere Wagen. Die Ladung wird erst bei Ankunft gebucht
-        und bezahlt, danach steht der Zug im Nachbarbahnhof.
+        Zusage, hole am Feld <b>Empfang</b> die Erlaubnis, lege die Fahrstraße
+        fest und ziehe das Signal. Ist der letzte Wagen ausgefahren, drücke am
+        Anfangsfeld <b>Vorblocken</b>. <b>Übergabe abmelden</b> gibt den Platz
+        zurück. Im Automatikbetrieb genügt <b>Übergabe starten</b>. Mitfahren
+        dürfen nur abholbereite oder leere Wagen. Die Ladung wird erst bei
+        Ankunft gebucht und bezahlt, danach steht der Zug im Nachbarbahnhof.
       </p>
       <OwnTransferReturn />
       <OwnTransferLine />

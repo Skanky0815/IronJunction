@@ -34,6 +34,11 @@ it.each(['train', 'shunt'] as const)(
       tick(s);
     expect(c.signalWait?.signalId).toBe(mode === 'train' ? 'P2' : 'Sp2o');
     tick(s);
+    applyCommand(s, {
+      type: 'requestLinePermission',
+      lineId: 'east',
+      direction: 'outbound',
+    });
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P2' });
     applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
     if (mode === 'train')

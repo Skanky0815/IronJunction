@@ -102,6 +102,9 @@ export function kleinwalde() {
     Object.fromEntries(fleet.map((v) => [v.id, v])),
     [train],
   );
+  const line = state.lineBlocks[0];
+  line.direction = 'inbound';
+  line.block = { kind: 'incoming', consistId: train.id, label: 'PmG' };
   seedKleinwalde(state);
   state.events[0].message = 'Kleinwalde · PmG vor Vorsignal Va.';
   state.paused = true;

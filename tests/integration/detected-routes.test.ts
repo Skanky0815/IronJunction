@@ -102,6 +102,11 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
   expect(c.signalWait?.signalId).toBe('P2');
   expect(c.journey?.edgeId).toBe('east');
   expect(validateSave(s)).toEqual(s);
+  applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: 'east',
+    direction: 'outbound',
+  });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'P2' });
   expect(s.preparedRoutes.find((p) => p.signalId === 'P2')).toMatchObject({
     edgeId: 'approachEast',

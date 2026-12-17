@@ -161,7 +161,7 @@ export function dispatch(): Step[] {
   return [
     {
       label: 'Zug anmelden',
-      text: 'Noch bleibt P auf Halt. Öffnen Sie Kwf und melden Sie unseren Zug unter „Strecke Lindenau“ mit „Anfragen“ an. Warten Sie auf die Annahme.',
+      text: 'Der Streckenblock steht neutral. Weder wir noch Lindenau dürfen einen Zug schicken. Öffnen Sie Kwf und melden Sie unseren Zug unter „Strecke Lindenau“ mit „Anfragen“ an.',
       command: (_, c) => ({
         type: 'offerService',
         lineId: KW_LINE,
@@ -173,11 +173,11 @@ export function dispatch(): Step[] {
     },
     {
       label: 'Erlaubnis anfragen',
-      text: 'Lindenau nimmt den Zug an. Fordern Sie mit der Kurbel am Blockapparat die Ausfahrterlaubnis an. Das Erlaubnisfeld wird weiß.',
+      text: 'Lindenau hat den Zug angenommen. Jetzt brauchen wir die Erlaubnis für die Strecke. Drücken Sie am Blockapparat auf „Empfang“. Das weiße Feld zeigt an, dass wir die Erlaubnis für eine Fahrt haben.',
       command: requestPermission,
       done: (s) =>
         s.lineBlocks.some(
-          (l) => l.id === KW_LINE && l.direction === 'outbound',
+          (l) => l.id === KW_LINE && l.block?.kind === 'permission',
         ),
     },
   ];

@@ -150,6 +150,11 @@ it('lässt Rangierfahrten nicht über die Rangierhalttafel, Zugfahrten aber scho
   });
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, {
+    type: 'requestLinePermission',
+    lineId: 'west',
+    direction: 'outbound',
+  });
+  applyCommand(s, {
     type: 'move',
     consistId: c.id,
     edgeId: 'lead',

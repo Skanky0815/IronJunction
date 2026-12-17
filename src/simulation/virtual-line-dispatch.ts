@@ -23,6 +23,16 @@ function labelOf(s: GameState, consistIds: string[]) {
   return consistIds.map((id) => trainName(s, id)).join(', ');
 }
 
+function committedDeparture(line: LineBlockState, id?: string) {
+  const block = line.block;
+  return (
+    block &&
+    block.kind !== 'incoming' &&
+    block.kind !== 'permission' &&
+    block.consistId === id
+  );
+}
+
 export function virtualConflict(
   s: GameState,
   line: LineBlockState,
@@ -39,6 +49,7 @@ export function virtualConflict(
       s,
       ahead.map((t) => t.consistId),
     )}.`;
+  if (committedDeparture(line, consistId)) return null;
   const bound = line.offers.filter(
     (o) => o.granted && o.consistId !== consistId,
   );
@@ -118,7 +129,7 @@ export function departInbound(
     speed: 0,
   });
   if (announce) announceDeparture(s, line, c);
-  if (line.direction === 'inbound' || s.interlockingMode === 'manual') return;
+  if (line.direction === 'inbound') return;
   line.direction = 'inbound';
   emit(
     s,
@@ -131,6 +142,16 @@ export function lineOfPortal(s: GameState, portalId: string) {
   return s.lineBlocks.find((l) => l.id === lineId)!;
 }
 
+export function revokeDispatch(s: GameState, consistId: string) {
+  const offer = s.lineBlocks
+    .flatMap((line) => line.offers)
+    .find((o) => o.consistId === consistId);
+  if (s.interlockingMode !== 'manual' || !offer?.granted)
+    throw Error('Keine offene Zustimmung für diesen Zug.');
+  offer.granted = false;
+  emit(s, `Zustimmung für ${trainName(s, consistId)} zurückgenommen.`);
+}
+
 export function grantDispatch(s: GameState, consistId: string) {
   const line = s.lineBlocks.find((l) =>
     l.offers.some((o) => o.consistId === consistId),
@@ -138,7 +159,10 @@ export function grantDispatch(s: GameState, consistId: string) {
   const offer = line?.offers.find((o) => o.consistId === consistId);
   if (!line || !offer) throw Error('Dieser Zug wird nicht angeboten.');
   if (offer.granted) throw Error('Zustimmung ist bereits erteilt.');
+  if (s.interlockingMode !== 'manual')
+    throw Error('Die Automatik übernimmt die Zustimmung.');
   offer.granted = true;
+  if (line.direction === 'neutral') line.direction = 'inbound';
   const neighbour = neighbourOf(s.network, line.id).name;
   emit(
     s,

@@ -14,6 +14,7 @@ it('führt mit automatischer Einfahrt und manueller Ausfahrt durch Kleinwalde', 
   const steps = course(s);
   let index = 0;
   const visited = new Set<string>();
+  const blockActions: string[] = [];
   const modes: string[] = [];
   expect(signalAspect(s, 'A')).toBe('halt');
   for (let i = 0; i < 100000 && index < steps.length; i++) {
@@ -34,6 +35,16 @@ it('führt mit automatischer Einfahrt und manueller Ausfahrt durch Kleinwalde', 
     } else if (!busy(s, c) && step.command) {
       const command = step.command(s, c);
       if (command.type === 'interlockingMode') modes.push(command.mode);
+      if (
+        command.type === 'requestLinePermission' ||
+        command.type === 'forwardBlock' ||
+        command.type === 'returnBlock'
+      )
+        blockActions.push(command.type);
+      if (command.type === 'movementMode' && command.mode === 'shunt')
+        expect(
+          s.lineBlocks.find((l) => l.id === KW_LINE)?.block,
+        ).toBeUndefined();
       applyCommand(s, command);
     } else if (s.paused) applyCommand(s, { type: 'pause' });
     else tickKleinwaldeTutorial(s);
@@ -41,6 +52,7 @@ it('führt mit automatischer Einfahrt und manueller Ausfahrt durch Kleinwalde', 
   }
   expect(index, steps[index]?.label).toBe(steps.length);
   expect(visited.size).toBe(4);
+  expect(blockActions).toEqual(['requestLinePermission', 'forwardBlock']);
   expect(modes).toEqual(['automatic', 'manual']);
   expect(s.interlockingMode).toBe('manual');
   expect(front(s, locomotive(s)).edgeId).toBe('line');

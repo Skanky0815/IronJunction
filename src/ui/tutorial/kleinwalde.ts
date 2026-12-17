@@ -129,7 +129,7 @@ function stopAtPlatform(): Step[] {
   return [
     mode(
       'shunt',
-      'Die Reisenden steigen aus. Die T 11 steht östlich vor den Wagen, die Güterwagen hängen am anderen Ende. Für das Umsetzen und Kuppeln im Bahnhof wechseln wir im Inspektor auf „Rangierfahrt“. Das Spiel begrenzt dabei die Geschwindigkeit.',
+      'Der letzte Wagen hat die Strecke geräumt. Die Automatik hat für uns zurückgeblockt. Im Handbetrieb drücken Sie dafür am Endfeld „Rückblocken“. Zum Umsetzen der T 11 wählen Sie jetzt im Inspektor „Rangierfahrt“.',
     ),
     split(
       1,
@@ -330,7 +330,7 @@ function prepareExit(): Step[] {
     ),
     signal(
       'P',
-      'Beim Festlegen wurde der erste Streckenabschnitt für unseren Zug vorgemerkt. So kann ihn keine andere Fahrt gleichzeitig beanspruchen. Das ist das Vorblocken. Das rote Anfangsfeld zeigt es schon vor der Abfahrt. Ziehen Sie jetzt P. Der Lokführer fährt selbstständig bis zum Portal.',
+      'Die Fahrstraße ist festgelegt. Ziehen Sie jetzt P. Der Lokführer fährt selbstständig bis zum Portal.',
     ),
     ...leave(),
   ];
@@ -342,6 +342,21 @@ function leave(): Step[] {
       label: 'Ausfahrt beobachten',
       text: 'Der Lokführer fährt selbstständig nach Lindenau. Mit „Lok folgen“ bleibt die T 11 im Bild. Sobald der ganze Zug im Portal ist, verschwindet er von der Karte.',
       done: (_, c) => c.offstage === KW_LINE,
+    },
+    {
+      label: 'Vorblocken',
+      text: 'Der ganze Zug ist ausgefahren. Drücken Sie in Kwf am Anfangsfeld „Vorblocken“. Sobald der letzte Wagen den Abschnitt geräumt hat, blockt die nächste Blockstelle zurück. Für den nächsten Zug brauchen Sie wieder eine Erlaubnis.',
+      command: (_, c) => ({
+        type: 'forwardBlock',
+        lineId: KW_LINE,
+        consistId: c.id,
+      }),
+      done: (s) =>
+        !s.lineBlocks.some(
+          (l) =>
+            l.id === KW_LINE &&
+            ['sent', 'outgoing'].includes(l.block?.kind ?? ''),
+        ),
     },
     release('P'),
   ];
