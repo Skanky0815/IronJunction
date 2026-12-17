@@ -189,10 +189,13 @@ export const goodsWagons: WagonDraft[] = [
     weight: 7.3,
     withCab: { length: 7.3, weight: 8.6, assumed: [], axleBase: 3.3 },
     capacity: 15,
-    loads: ['Kohle'],
-    goods: [{ commodity: 'Kohle', amount: 15, duration: 150 }],
+    loads: ['Kohle', 'Schotter'],
+    goods: [
+      { commodity: 'Kohle', amount: 15, duration: 150 },
+      { commodity: 'Schotter', amount: 15, duration: 90 },
+    ],
     cab: 'optional',
-    info: 'Kurzer eiserner Kohlenwagen mit schwenkbaren Stirnwänden. Liefert Kohle ans Bw. Die gebremste Ausführung hat ein einseitig offenes Bremserhaus.',
+    info: 'Kurzer eiserner Kohlenwagen mit schwenkbaren Stirnwänden. Liefert Kohle ans Bw und holt Schotter am Schotterwerk. Die gebremste Ausführung hat ein einseitig offenes Bremserhaus.',
   }),
   goods({
     key: 'kr',

@@ -28,10 +28,10 @@ export function deckSupports(deck: FlatDeck, part: PartOf) {
   );
 }
 
-export function deckLogs(deck: FlatDeck, part: PartOf) {
+export function deckLogs(deck: FlatDeck, part: PartOf, layers = 3) {
   return part(
     'cargo:logs',
-    [0, 1, 2].flatMap((layer) =>
+    Array.from({ length: layers }, (_, i) => i).flatMap((layer) =>
       Array.from({ length: 5 - layer }, (_, i) => {
         const y = (i - (4 - layer) / 2) * 0.43,
           z = deck.floor + 0.23 + layer * 0.38;
@@ -47,11 +47,11 @@ export function deckLogs(deck: FlatDeck, part: PartOf) {
   );
 }
 
-export function deckBoards(deck: FlatDeck, part: PartOf) {
+export function deckBoards(deck: FlatDeck, part: PartOf, layers = 5) {
   const width = Math.min(2.16, 2 * deck.halfWidth - 0.04);
   return part(
     'cargo:boards',
-    Array.from({ length: 5 }, (_, layer) =>
+    Array.from({ length: layers }, (_, layer) =>
       boardRow(
         2 * deck.halfLength - 0.2,
         width,

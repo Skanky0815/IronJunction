@@ -5,10 +5,15 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { interior } from './ommk-panels';
 import { OMMK, ommkPart, ommkSpec, type OmmkVariant } from './ommk-spec';
-export function ommkDoors(v: OmmkVariant, open = 0, lower = open) {
+export function ommkDoors(
+  v: OmmkVariant,
+  open = 0,
+  lower = open,
+  doorSide = 0,
+) {
   const spec = ommkSpec(v);
   return spec.high
-    ? highDoors(spec.top, open, lower)
+    ? highDoors(spec.top, open, lower, doorSide)
     : [-1, 1].flatMap((side) =>
         [-1, 1].map((leaf) => ({
           ...ommkPart(
@@ -16,7 +21,7 @@ export function ommkDoors(v: OmmkVariant, open = 0, lower = open) {
             steelDoorLeaf(side, leaf, 0.75, spec.height, OMMK.inside),
             point(leaf * 0.75, side * 1.4, OMMK.floor),
           ),
-          yaw: -leaf * side * open * Math.PI * 0.48,
+          yaw: side === -doorSide ? 0 : -leaf * side * open * Math.PI * 0.48,
           anchors: {
             hinge: point(),
             handle: steelDoorHandle(side, leaf, 0.75),
@@ -24,7 +29,7 @@ export function ommkDoors(v: OmmkVariant, open = 0, lower = open) {
         })),
       );
 }
-function highDoors(top: number, open: number, lower: number) {
+function highDoors(top: number, open: number, lower: number, doorSide: number) {
   return [-1, 1].flatMap((side) =>
     [-1, 1].flatMap((bay) => {
       const x = -0.35 + bay * 1.6;
@@ -34,14 +39,14 @@ function highDoors(top: number, open: number, lower: number) {
             `upper-hatch:${side}:${bay}:${leaf}`,
             upperHatch(x, side, top, leaf),
             point(x + leaf * 0.78, side * 1.47, top - 0.92),
-            -leaf * side * open * Math.PI * 0.48,
+            side === -doorSide ? 0 : -leaf * side * open * Math.PI * 0.48,
           ),
         ),
         ommkDropHinge(
           `lower-hatch:${side}:${bay}`,
           lowerHatch(x, side, top),
           point(x, side * 1.395, OMMK.floor),
-          -side * lower * Math.PI * 0.72,
+          side === -doorSide ? 0 : -side * lower * Math.PI * 0.72,
         ),
         hatchLintel(x, side, top),
       ];

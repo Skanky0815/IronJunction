@@ -3,10 +3,14 @@ import { SSML } from './ssml-spec';
 import { bogieTrackPose } from './cc-track-pose';
 import { point, project, transform } from './modular/assembly';
 import type { SsmlLoad } from './ssml-spec';
+import { cargoSpec } from '../simulation/wagon-classes';
 export const isSsmlVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' && v.model === SSML.model;
-export const ssmlLoad = (v: Pick<Vehicle, 'load' | 'cargo'>): SsmlLoad =>
-  v.load > 0 && /schnittholz|bretter/i.test(v.cargo) ? 'boards' : 'empty';
+export function ssmlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SsmlLoad {
+  if (v.load <= 0 || !/schnittholz|bretter/i.test(v.cargo)) return 'empty';
+  const capacity = cargoSpec(SSML.model, 'Schnittholz')!.amount;
+  return v.load < capacity * 0.75 ? 'boards-low' : 'boards';
+}
 export const ssmlTrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, SSML.pivot);
 export function ssmlBounds(angle: number) {

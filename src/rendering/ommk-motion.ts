@@ -8,8 +8,13 @@ import { ommkDoors } from './ommk-doors';
 import { ommkSpec, type OmmkVariant } from './ommk-spec';
 import { ommkWheels } from './ommk-wheels';
 import type { MaterialPalette } from './coal-materials';
-export type OmmkMotion = { door: number; lower: number; wheelAngle: number };
-const motions = new WeakMap<Container, (motion: OmmkMotion) => void>();
+export type OmmkMotion = {
+  door: number;
+  lower: number;
+  wheelAngle: number;
+  doorSide?: number;
+};
+const motions = new WeakMap<Container, (motion: OmmkMotion) => boolean>();
 export const ommkMovingPart = (id: string) =>
   /:(door|upper-hatch|lower-hatch|hatch-lintel|wheel-spokes):/.test(id);
 export function addOmmkMotion(
@@ -41,14 +46,9 @@ export function addOmmkMotion(
   );
   updateOmmkMotion(object, restingMotion(v));
 }
-function doorParts(
-  v: OmmkVariant,
-  angle: number,
-  upper: number,
-  lower: number,
-) {
+function doorParts(v: OmmkVariant, angle: number, motion: OmmkMotion) {
   const center = ommkSpec(v).center;
-  return ommkDoors(v, upper, lower).map((p) => ({
+  return ommkDoors(v, motion.door, motion.lower, motion.doorSide).map((p) => ({
     ...p,
     position: transform(
       point(p.origin.x - center, p.origin.y, p.origin.z),
@@ -59,7 +59,7 @@ function doorParts(
   }));
 }
 export function updateOmmkMotion(object: Container, motion: OmmkMotion) {
-  motions.get(object)?.(motion);
+  return motions.get(object)?.(motion) ?? false;
 }
 
 function motionUpdater(
@@ -71,20 +71,23 @@ function motionUpdater(
   doors: ModelLayer,
   gpu: boolean,
 ) {
-  let phase = NaN,
-    upper = NaN,
-    lower = NaN;
+  let previous: OmmkMotion | undefined;
   return (motion: OmmkMotion) => {
-    if (phase !== motion.wheelAngle) updateWheels((phase = motion.wheelAngle));
-    if (upper === motion.door && lower === motion.lower) return;
-    upper = motion.door;
-    lower = motion.lower;
+    const moved = previous?.wheelAngle !== motion.wheelAngle;
+    const doorsMoved =
+      previous?.door !== motion.door ||
+      previous.lower !== motion.lower ||
+      previous.doorSide !== motion.doorSide;
+    previous = motion;
+    if (moved) updateWheels(motion.wheelAngle);
+    if (!doorsMoved) return moved;
     const draw = () => {
       doors.clear();
-      paintCoachLayer(doors, doorParts(v, angle, upper, lower), palette, side);
+      paintCoachLayer(doors, doorParts(v, angle, motion), palette, side);
     };
     if (gpu) gpuScope(draw);
     else draw();
+    return true;
   };
 }
 

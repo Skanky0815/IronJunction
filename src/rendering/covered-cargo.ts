@@ -1,19 +1,29 @@
+import { freightSacks } from './freight-sacks';
 import { parcel } from './cargo-parcel';
 import type { Vehicle } from '../shared/types';
 import { boardRow } from './cargo-boards';
 import { freightCrate, CRATE_SIZES } from './luggage-crate';
 import { wagonPart } from './goods-wagon-primitives';
 
-export type CoveredLoad = 'empty' | 'boards' | 'crates';
+export type CoveredLoad = 'empty' | 'boards' | 'crates' | 'potatoes' | 'grain';
 
 export function coveredLoad(v: Pick<Vehicle, 'load' | 'cargo'>): CoveredLoad {
   if (v.load <= 0) return 'empty';
+  if (v.cargo === 'Kartoffeln') return 'potatoes';
+  if (v.cargo === 'Getreidesäcke') return 'grain';
   return v.cargo === 'Schnittholz' ? 'boards' : 'crates';
 }
 
 export function coveredCargo(load: CoveredLoad, length: number) {
   if (load === 'empty') return [];
   if (load === 'crates') return g10Crates();
+  if (load === 'potatoes' || load === 'grain')
+    return [
+      wagonPart(
+        'cargo:' + load,
+        [-0.87, 0.87].flatMap((y) => freightSacks(0, y, 1.32, load)),
+      ),
+    ];
   return [
     wagonPart(
       'cargo:boards',

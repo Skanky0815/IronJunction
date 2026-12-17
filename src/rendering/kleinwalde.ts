@@ -20,6 +20,7 @@ import { freeRamp } from './village-goods-shed';
 import { logs } from './sawmill-yard';
 import { box } from './platform-primitives';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
+import { KLEINWALDE_TIMBER_ZONE_LENGTH } from '../simulation/loading-zones';
 
 export function drawKleinwalde(ctx: WorldContext) {
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
@@ -69,6 +70,19 @@ function drawRamp(ctx: WorldContext) {
   ctx.layers.world.addChild(ramp.root);
 }
 
+function timberGround() {
+  return box(
+    0,
+    -6,
+    0,
+    KLEINWALDE_TIMBER_ZONE_LENGTH,
+    6,
+    BED_TOP,
+    0xb5a185,
+    'trackSand',
+  );
+}
+
 function timberYard(front: number) {
   const part = (
     id: string,
@@ -84,9 +98,7 @@ function timberYard(front: number) {
     shapes,
   });
   return [
-    part('yard', 50, 0.3, 0, [
-      box(0, -6, 0, 15, 6, BED_TOP, 0xb5a185, 'trackSand'),
-    ]),
+    part('yard', 50, 0.3, 0, [timberGround()]),
     part('logs-long', 55, 2, BED_TOP, logs(3, 4)),
     part('logs-short', 61.5, 2, BED_TOP, logs(2, 1.8)),
     part('logs-back', 57, 4.7, BED_TOP, logs(2, 3)),

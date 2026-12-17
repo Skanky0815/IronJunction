@@ -13,7 +13,9 @@ export function ssmlView(a: LabAsset) {
     mode,
     detail: mode.startsWith('bogie'),
     side: ['side', 'opposite', 'front', 'rear', 'bogieSide'].includes(mode),
-    load: (['rails', 'boards'].includes(mode) ? mode : 'empty') as SsmlLoad,
+    load: (['rails', 'boards', 'boards-low'].includes(mode)
+      ? mode
+      : 'empty') as SsmlLoad,
   };
 }
 export function drawLabSsml(view: LabView, a: LabAsset, state: LabState) {

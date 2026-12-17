@@ -33,12 +33,14 @@ export const SML_DECK: FlatDeck = {
 
 export function smlCargo(load: SmlLoad) {
   if (load === 'empty') return [];
+  const low = load.endsWith('-low');
+  const logs = load.startsWith('logs');
   return [
     deckSupports(SML_DECK, smlPart),
-    load === 'logs'
-      ? deckLogs(SML_DECK, smlPart)
-      : deckBoards(SML_DECK, smlPart),
-    lashings(load),
+    logs
+      ? deckLogs(SML_DECK, smlPart, low ? 1 : 3)
+      : deckBoards(SML_DECK, smlPart, low ? 2 : 5),
+    ...(!low ? [lashings(load)] : []),
   ];
 }
 function lashings(load: SmlLoad) {

@@ -1,4 +1,4 @@
-import { rememberedCamera } from './world-view-rotation';
+import { rememberedCamera, turnView } from './world-view-rotation';
 import { sample } from '../simulation/geometry';
 import { focusTownStreet } from './world-view-town-street';
 import type { VehiclePose } from './vehicle-layout';
@@ -43,6 +43,11 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,
   );
+  if (
+    level.split(':')[0] === 'ladepruefung' &&
+    focusQuarryReview(ctx, camera, poses)
+  )
+    return true;
   if (runningGearLevel() && poses.length) focusRunningGear(ctx, camera, poses);
   else if (ctx.props.current.state.consists.length === 1) {
     const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
@@ -50,6 +55,21 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     camera.focus({ x, y }, levelZoom(ctx, poses, x, y));
   } else camera.fit();
   ctx.element.dataset.testLevel = level;
+  return true;
+}
+
+function focusQuarryReview(
+  ctx: WorldContext,
+  camera: Camera,
+  poses: VehiclePose[],
+) {
+  const order = ctx.props.current.state.orders.find((o) => o.site === 'mine');
+  const wagon = poses.find((pose) => pose.id === order?.vehicleId);
+  if (!wagon) return false;
+  const scale = Math.min(20, (ctx.element.clientWidth - 35) / 30);
+  camera.focus(wagon, scale);
+  turnView(ctx, camera, Math.PI / 10, wagon, Math.PI / 7);
+  ctx.element.dataset.testLevel = requestedTestLevel()!;
   return true;
 }
 

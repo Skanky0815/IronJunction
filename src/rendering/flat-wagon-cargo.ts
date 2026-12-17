@@ -14,27 +14,24 @@ export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
     floor: 1.42,
     supports: [-3.6, 0, 3.6],
   };
+  const low = load.endsWith('-low');
   const parts = [
     deckSupports(deck, part),
-    load === 'boards'
-      ? deckBoards(deck, part)
-      : load === 'logs'
-        ? deckLogs(deck, part)
+    load.startsWith('boards')
+      ? deckBoards(deck, part, low ? 2 : 5)
+      : load.startsWith('logs')
+        ? deckLogs(deck, part, low ? 1 : 3)
         : steel(s),
   ];
-  return parts
-    .map((p) => ({ ...p, origin: point(-s.shift) }))
-    .concat([
-      part(
-        'cargo-securing',
-        [-3.6, 3.6].flatMap((x) =>
-          straps(
-            x - s.shift,
-            load === 'boards' ? 2.1 : load === 'logs' ? 2.65 : 1.95,
-          ),
-        ),
-      ),
-    ]);
+  const shifted = parts.map((p) => ({ ...p, origin: point(-s.shift) }));
+  return low ? shifted : [...shifted, securing(s, load)];
+}
+function securing(s: FlatWagonSpec, load: FlatWagonLoad) {
+  const top = load === 'boards' ? 2.1 : load === 'logs' ? 2.65 : 1.95;
+  return part(
+    'cargo-securing',
+    [-3.6, 3.6].flatMap((x) => straps(x - s.shift, top)),
+  );
 }
 function steel(s: FlatWagonSpec) {
   const l = 2 * (s.halfDeck - 0.4);

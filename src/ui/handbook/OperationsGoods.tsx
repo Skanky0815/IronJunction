@@ -52,10 +52,12 @@ export function GoodsSection() {
           Ladeseite, am Güterschuppen weiße Striche an der Rampe) und{' '}
           <b>abstellen</b>; nach fünf Minuten ohne Lok beginnt die Arbeit in den
           Verladezeiten von selbst. Eine Kolonne arbeitet jeweils an einem
-          Wagen. Unter „Betriebe“ siehst du, wie viele Kolonnen im Einsatz oder
-          frei sind und wie viele Wagen warten. Bei vollem Lager oder
-          Ladeschluss wird die Kolonne wieder frei. Der Anschluss meldet
-          Ladeschluss per Funk.
+          Wagen. Bei offenen Wagen zeigen Holzstapel und Schüttgut den
+          Füllstand. Ommk und Otmmk öffnen zur Kohleentladung auf der Ladeseite.
+          Unter „Betriebe“ siehst du, wie viele Kolonnen im Einsatz oder frei
+          sind und wie viele Wagen warten. Bei vollem Lager oder Ladeschluss
+          wird die Kolonne wieder frei. Der Anschluss meldet Ladeschluss per
+          Funk.
         </li>
         <QuarryInstructions />
       </ul>
@@ -115,10 +117,11 @@ function KleinwaldeStores() {
     <>
       In Kleinwalde versorgt die Ladestraße das Dorf mit Kohle. An der Rampe
       können Kartoffeln und Getreidesäcke bereitgestellt werden, während noch
-      Stückgut fehlt. Prüfe bei teilweise aktiven Betrieben die einzelnen
-      Vorgänge unter „Verarbeitung“. In Kleinwalde zeigen Kisten und Fässer das
-      Stückgut, braune Säcke die Kartoffeln und helle Säcke mit rotem Streifen
-      das Getreide. Holzstapel und Kohlehaufen zeigen den jeweiligen Lagerstand.
+      Stückgut fehlt. Am Holzplatz passen auch HH-Drehschemelpaare zwischen die
+      Grenzsteine. Prüfe bei teilweise aktiven Betrieben die einzelnen Vorgänge
+      unter „Verarbeitung“. In Kleinwalde zeigen Kisten und Fässer das Stückgut,
+      braune Säcke die Kartoffeln und helle Säcke mit rotem Streifen das
+      Getreide. Holzstapel und Kohlehaufen zeigen den jeweiligen Lagerstand.
     </>
   );
 }
@@ -144,11 +147,11 @@ function WagonAssignments() {
       zeigen Polter, Bretterstapel und Kisten die Bestände an Rundholz,
       Schnittholz und Stückgut. Auch die Halden am Schotterwerk, das Stückgut
       auf der Güterrampe und der Kohlebansen im Bw zeigen den Lagerstand in
-      Stufen von leer bis voll. Der kurze Omk[u] kann in Lindenau bis zu 15 t
-      Kohle für den Bansen im Bw aufnehmen. Seine Handbremse lässt sich nur in
-      der Ausführung mit offenem Bremserhaus besetzen. Der Kr schützt Kalk vor
-      Nässe und hat keinen örtlichen Ladeauftrag. Ommk und Otmmk tragen bis zu
-      20 t Kohle oder Schotter. Der Otmmk besitzt immer ein Bremserhaus.
+      Stufen von leer bis voll. Der kurze Omk[u] lädt bis zu 15 t Kohle in
+      Lindenau oder 15 t Schotter am Schotterwerk. Seine Handbremse lässt sich
+      in der Ausführung mit offenem Bremserhaus besetzen. Der Kr schützt Kalk
+      vor Nässe und hat keinen örtlichen Ladeauftrag. Ommk und Otmmk tragen bis
+      zu 20 t Kohle oder Schotter. Der Otmmk besitzt immer ein Bremserhaus.
     </li>
   );
 }

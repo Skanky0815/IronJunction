@@ -1,4 +1,9 @@
 import { Container, Graphics } from './scene';
+import {
+  CLOSED_CARGO_DOORS,
+  cargoDoorStates,
+  type CargoDoors,
+} from '../simulation/cargo-doors';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
@@ -23,11 +28,10 @@ export function createWorldOmmk(
       selected: boolean,
       pose: VehiclePose,
     ) {
-      const angle = gpuActive() ? 0 : pose.angle,
-        variant = ommkVehicleVariant(v);
+      const angle = gpuActive() ? 0 : pose.angle;
       const object = pool.take(
         v.id,
-        `ommk:${v.administration}:${variant}:${omkFill(v)}:${angle}`,
+        `ommk:${v.administration}:${ommkVehicleVariant(v)}:${omkFill(v)}:${angle}`,
         () => build(v, angle, materials, entries, wheels),
       );
       object.position.set(pose.x, pose.y);
@@ -38,13 +42,15 @@ export function createWorldOmmk(
         });
       object.getChildByLabel('ommk-selection')!.visible = selected;
     },
-    update: (s: GameState) => update(entries, s, wheels),
+    update: (s: GameState, _seconds: number, doors = cargoDoorStates(s)) =>
+      update(entries, s, wheels, doors),
   };
 }
 function update(
   entries: Map<string, Container>,
   s: GameState,
   wheels: WheelPhases,
+  doors: Map<string, CargoDoors>,
 ) {
   let changed = false;
   for (const [id, car] of entries) {
@@ -52,9 +58,13 @@ function update(
       entries.delete(id);
       continue;
     }
-    if (!wheels.moved(id)) continue;
-    updateOmmkMotion(car, { door: 0, lower: 0, wheelAngle: wheels.phase(id) });
-    changed = true;
+    const current = doors.get(id) ?? CLOSED_CARGO_DOORS;
+    changed =
+      updateOmmkMotion(car, {
+        ...current,
+        lower: current.door,
+        wheelAngle: wheels.phase(id),
+      }) || changed;
   }
   return changed;
 }

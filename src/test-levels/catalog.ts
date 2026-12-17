@@ -1,4 +1,4 @@
-import { testLevels } from './levels';
+import { findTestLevel, testLevels } from './levels';
 import type { SceneTitle, TestLevel } from './kit';
 
 export type { SceneTitle };
@@ -15,6 +15,6 @@ export function testLevelTitles(): [string, SceneTitle][] {
 }
 
 export function testLevelTitle(id: string) {
-  const level = testLevels().find((l) => l.id === id);
+  const level = findTestLevel(id);
   return level && shownTitle(level);
 }

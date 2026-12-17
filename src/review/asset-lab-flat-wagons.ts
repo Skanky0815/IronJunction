@@ -19,8 +19,10 @@ const MODES = {
   front: 'Stirnseite',
   rear: 'Andere Stirnseite',
   boards: 'Bretterladung',
+  'boards-low': 'Bretterladung · Teilmenge',
   steel: 'Profilstahl · Formbeispiel',
   logs: 'Rundholz',
+  'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
   v === 'a11'

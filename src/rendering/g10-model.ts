@@ -20,24 +20,30 @@ export const G10_VARIANTS = {
   closed: 'Bremserhaus · geschlossen',
   open: 'Bremserhaus · offene Tür / Kisten',
   boards: 'Bremserhaus · offene Tür / Schnittholz',
+  potatoes: 'Bremserhaus · offene Tür / Kartoffeln',
+  grain: 'Bremserhaus · offene Tür / Getreidesäcke',
   chassis: 'Langer Rahmen / Puffer / Kupplungen',
   plain: 'Ohne Bremserhaus · kurzer Rahmen',
   plainOpen: 'Ohne Bremserhaus · offene Tür / kurzer Rahmen',
+  plainPotatoes: 'Ohne Bremserhaus · offene Tür / Kartoffeln',
+  plainGrain: 'Ohne Bremserhaus · offene Tür / Getreidesäcke',
   plainChassis: 'Kurzer Rahmen / Puffer / Kupplungen',
 };
 export type G10Variant = keyof typeof G10_VARIANTS;
 export const g10HasCab = (variant: G10Variant) => !variant.startsWith('plain');
+function displayedLoad(variant: G10Variant): CoveredLoad {
+  if (variant === 'potatoes' || variant === 'plainPotatoes') return 'potatoes';
+  if (variant === 'grain' || variant === 'plainGrain') return 'grain';
+  if (variant === 'boards') return 'boards';
+  return variant === 'open' || variant === 'plainOpen' ? 'crates' : 'empty';
+}
 export const g10IsOpen = (variant: G10Variant) =>
-  variant === 'open' || variant === 'plainOpen' || variant === 'boards';
+  displayedLoad(variant) !== 'empty';
 export const g10IsChassis = (variant: G10Variant) =>
   variant === 'chassis' || variant === 'plainChassis';
 export function g10Parts(
   variant: G10Variant,
-  load: CoveredLoad = variant === 'boards'
-    ? 'boards'
-    : g10IsOpen(variant)
-      ? 'crates'
-      : 'empty',
+  load: CoveredLoad = displayedLoad(variant),
 ): Part[] {
   const cab = g10HasCab(variant),
     open = g10IsOpen(variant);

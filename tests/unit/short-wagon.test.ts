@@ -72,6 +72,19 @@ it('keeps six independent A7 lid pivots fixed and the A6 load separate', () => {
   expect(cargoSpec(a7.model, 'Kohle')).toBeNull();
 });
 
+it.each([false, true])('displays gravel in the A6 (cab %s)', (brakeCab) => {
+  const wagon = { model: a6.model, brakeCab, cargo: 'Schotter' };
+  const loadAt = (load: number) =>
+    placedShort({ ...wagon, load }).find((part) =>
+      part.id.startsWith('short:cargo:'),
+    );
+  expect(cargoSpec(wagon.model, 'Schotter')?.amount).toBe(15);
+  expect(loadAt(0)).toBeUndefined();
+  expect(loadAt(7.5)?.id).toBe('short:cargo:gravel');
+  expect(loadAt(7.5)?.shapes).not.toEqual(loadAt(15)?.shapes);
+  expect(cargoSpec(a7.model, 'Schotter')).toBeNull();
+});
+
 it('places both axle pairs, steps and tail signs on the curve in either direction', () => {
   const { s, vehicles } = wagonCurve('e2e-wagen-a6-a7');
   const wagons = vehicles.filter(isShortWagon);

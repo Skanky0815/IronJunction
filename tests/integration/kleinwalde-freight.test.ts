@@ -29,7 +29,7 @@ it('markiert drei Ladestellen auf Sand und genau einen Bahnsteighalt', () => {
   expect(insideFill(n, { x: 355, y: 9 })).toBe(true);
   expect(insideFill(n, { x: 308, y: 21 })).toBe(true);
   for (const [site, from, to] of [
-    ['loading', 285, 300],
+    ['loading', 279, 300],
     ['kwCoal', 302, 313],
     ['kwRamp', 320, 350],
   ] as const) {

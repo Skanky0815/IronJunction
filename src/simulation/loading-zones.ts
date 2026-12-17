@@ -6,6 +6,7 @@ import { SAWMILL_TRACK } from './world-sawmill';
 import { quarrySite } from './quarry-site';
 
 export const QUARRY_CHUTE_REACH = 7;
+export const KLEINWALDE_TIMBER_ZONE_LENGTH = 21;
 
 export function loadingZone(n: Network, site: LoadingSite) {
   return { ...zoneBounds(n, site), side: siteSide(site) };
@@ -13,7 +14,10 @@ export function loadingZone(n: Network, site: LoadingSite) {
 
 function zoneBounds(n: Network, site: LoadingSite) {
   const length = n.edges[site].geometry.length;
-  if (site === 'loading') return { low: length - 16, high: length - 1 };
+  if (site === 'loading') {
+    const high = length - 1;
+    return { low: high - KLEINWALDE_TIMBER_ZONE_LENGTH, high };
+  }
   if (site === 'kwCoal') return { low: 1, high: 12 };
   if (site === 'kwRamp') return { low: 1, high: 31 };
   if (site === 'coal') return coalDeliveryZone(n);

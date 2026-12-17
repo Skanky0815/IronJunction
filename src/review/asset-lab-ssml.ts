@@ -14,6 +14,7 @@ const VIEWS = {
   rear: 'Andere Stirnseite',
   rails: 'Schienenladung · Formbeispiel',
   boards: 'Bretterladung · Formbeispiel',
+  'boards-low': 'Bretterladung · Teilmenge',
   turned: 'Drehgestelle ausgeschwenkt',
 };
 export function ssmlCatalogue(): Record<string, Definition> {

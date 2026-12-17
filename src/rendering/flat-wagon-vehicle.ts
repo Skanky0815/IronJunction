@@ -2,6 +2,7 @@ import { point, project, transform } from './modular/assembly';
 import { flatWagonSpec } from './flat-wagon-spec';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { Vehicle } from '../shared/types';
+import { cargoSpec } from '../simulation/wagon-classes';
 import type { FlatWagonVariant, FlatWagonLoad } from './flat-wagon-spec';
 export function flatWagonVariant(v: Pick<Vehicle, 'model'>) {
   return (
@@ -13,11 +14,15 @@ export function flatWagonVariant(v: Pick<Vehicle, 'model'>) {
 export const isFlatWagonVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' && flatWagonVariant(v) !== null;
 export function flatWagonLoad(
-  v: Pick<Vehicle, 'load' | 'cargo'>,
+  v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
 ): FlatWagonLoad {
   if (v.load <= 0) return 'empty';
-  if (/rundholz/i.test(v.cargo)) return 'logs';
-  return /schnittholz|bretter/i.test(v.cargo) ? 'boards' : 'empty';
+  const logs = /rundholz/i.test(v.cargo);
+  if (!logs && !/schnittholz|bretter/i.test(v.cargo)) return 'empty';
+  const spec = cargoSpec(v.model, logs ? 'Rundholz' : 'Schnittholz');
+  const low = !!spec && v.load < spec.amount * 0.75;
+  if (logs) return low ? 'logs-low' : 'logs';
+  return low ? 'boards-low' : 'boards';
 }
 
 export function flatWagonBounds(

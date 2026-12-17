@@ -14,6 +14,7 @@ export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
     [failed, setFailed] = useState(false);
   const variant = flatWagonVariant(vehicle)!,
     load = flatWagonLoad({
+      model: vehicle.model,
       load: vehicle.load ?? 0,
       cargo: vehicle.cargo ?? '',
     });

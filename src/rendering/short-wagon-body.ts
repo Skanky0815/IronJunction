@@ -2,6 +2,7 @@ import { steelDoorLeaf } from './steel-door-leaf';
 import { steelPanel } from './short-wagon-steel';
 import { point, type Part, type Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
+import type { BulkLoad } from './cargo-bed';
 import { bulkCargo } from './cargo-loads';
 
 export const sides = [-1, 1];
@@ -139,7 +140,7 @@ function roof(open: number) {
   ];
 }
 
-function cargo(kr: boolean, fill: number) {
+function cargo(kr: boolean, fill: number, load: BulkLoad) {
   if (!fill) return [];
   return bulkCargo(
     {
@@ -149,7 +150,7 @@ function cargo(kr: boolean, fill: number) {
       heapBase: kr ? 2.16 : 2.51,
       clamp: { x: 2.51, y: 1.27 },
     },
-    kr ? 'limestone' : 'coal',
+    load,
     fill,
     part,
   );
@@ -191,6 +192,7 @@ export function shortBody(
   fill: number,
   open: number,
   front: number,
+  load: BulkLoad,
 ) {
   const half = halfBody(kr);
   return [
@@ -207,6 +209,6 @@ export function shortBody(
       endWall(kr, s, s < 0 && !fill ? front : 0),
     ]),
     ...(kr ? roof(open) : [trunnions()]),
-    ...cargo(kr, fill),
+    ...cargo(kr, fill, load),
   ];
 }

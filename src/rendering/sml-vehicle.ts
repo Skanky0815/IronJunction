@@ -1,16 +1,27 @@
 import type { Point, Vehicle } from '../shared/types';
 import { point, project, transform } from './modular/assembly';
 import type { SmlLoad } from './sml-spec';
+import { cargoSpec } from '../simulation/wagon-classes';
+
+const MODEL = 'Sml (Ru) · Rungenwagen';
 
 export const isSmlVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && v.model === 'Sml (Ru) · Rungenwagen';
+  v.kind === 'wagon' && v.model === MODEL;
 
 export function smlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SmlLoad {
   if (/geschütz/i.test(v.cargo))
     return /verdeckt|plane/i.test(v.cargo) ? 'gun-covered' : 'gun';
   if (v.load <= 0) return 'empty';
-  if (/rundholz/i.test(v.cargo)) return 'logs';
-  return /schnittholz|bretter/i.test(v.cargo) ? 'boards' : 'empty';
+  const commodity = /rundholz/i.test(v.cargo)
+    ? 'Rundholz'
+    : /schnittholz|bretter/i.test(v.cargo)
+      ? 'Schnittholz'
+      : null;
+  if (!commodity) return 'empty';
+  const capacity = cargoSpec(MODEL, commodity)!.amount;
+  const low = v.load < capacity * 0.75;
+  if (commodity === 'Rundholz') return low ? 'logs-low' : 'logs';
+  return low ? 'boards-low' : 'boards';
 }
 
 export function smlBounds(length: number, cab: boolean, angle: number) {

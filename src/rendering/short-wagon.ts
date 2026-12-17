@@ -1,3 +1,4 @@
+import type { BulkLoad } from './cargo-bed';
 import type { GameState, Vehicle } from '../shared/types';
 import type { VehicleHit } from './vehicle-catalog';
 import {
@@ -35,13 +36,18 @@ type Short = Pick<Vehicle, 'model'> &
   Partial<
     Pick<
       Vehicle,
-      'brakeCab' | 'number' | 'administration' | 'load' | 'capacity'
+      'brakeCab' | 'number' | 'administration' | 'load' | 'capacity' | 'cargo'
     >
   >;
 export const isShortWagon = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'wagon' && (v.model === a6.model || v.model === a7.model);
 export const shortFill = (v: Short) =>
   Math.round(Math.min(1, (v.load ?? 0) / (v.capacity || 15)) * 20) / 20;
+
+export function shortBulkLoad(v: Short): BulkLoad {
+  if (v.model === a7.model) return 'limestone';
+  return v.cargo === 'Schotter' ? 'gravel' : 'coal';
+}
 
 function layout(v: Short) {
   const kr = v.model === a7.model,
@@ -202,7 +208,7 @@ function wallGrips(v: Short, front: number) {
 export function placedShort(v: Short, yaw = 0, open = 0, front = 0) {
   const { kr, shift } = layout(v);
   const body = [
-    ...shortBody(kr, shortFill(v), open, front),
+    ...shortBody(kr, shortFill(v), open, front, shortBulkLoad(v)),
     ...wallGrips(v, front),
     holders(kr),
   ];

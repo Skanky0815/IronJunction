@@ -11,7 +11,7 @@ export const ssmlFlatSpec: FlatWagonSpec = {
   shift: 0.445,
   stakes: 6,
 };
-export type SsmlLoad = 'empty' | 'rails' | 'boards';
+export type SsmlLoad = 'empty' | 'rails' | 'boards' | 'boards-low';
 export type SsmlMotion = {
   wheel: number;
   door: number;

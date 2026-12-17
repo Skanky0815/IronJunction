@@ -2,7 +2,8 @@ import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { FlatWagonVariant } from '../shared/flat-wagon-variants';
 export type { FlatWagonVariant } from '../shared/flat-wagon-variants';
 import { point, type Part } from './modular/assembly';
-export type FlatWagonLoad = 'empty' | 'boards' | 'logs' | 'steel';
+export type FlatWagonLoad =
+  'empty' | 'boards' | 'boards-low' | 'logs' | 'logs-low' | 'steel';
 export const FLAT_BLACK = 0x30362f;
 export const FLAT_RED = 0x884a3b;
 export function flatWagonSpec(variant: FlatWagonVariant) {

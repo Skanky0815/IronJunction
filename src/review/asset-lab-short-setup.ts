@@ -18,17 +18,24 @@ export function addShortVariants(result: Record<string, Definition>) {
   for (const column of columns) {
     const key = 'wagon:' + column,
       base = result[key];
+    const variants = column.startsWith('omku')
+      ? { ...views, gravel: 'Schotter' }
+      : views;
     for (const administration of railwayIds)
-      for (const [variant, title] of Object.entries(views)) {
+      for (const [variant, title] of Object.entries(variants)) {
         result[key + ':' + administration + ':' + variant] = {
           ...base,
           label: base.label + ' · ' + railways[administration] + ' · ' + title,
           object: { type: 'shortWagon', variant },
-          vehicle: () => ({
-            ...base.vehicle!(),
-            administration,
-            load: variant === 'loaded' ? 15 : 0,
-          }),
+          vehicle: () => {
+            const v = base.vehicle!();
+            return {
+              ...v,
+              administration,
+              load: variant === 'loaded' || variant === 'gravel' ? 15 : 0,
+              cargo: variant === 'gravel' ? 'Schotter' : v.cargo,
+            };
+          },
         };
       }
   }

@@ -19,7 +19,7 @@ export function flatWagonView(a: LabAsset) {
     mode,
     side: ['side', 'opposite', 'front', 'rear'].includes(mode),
     angle: a.angle,
-    load: (['boards', 'steel', 'logs'].includes(mode)
+    load: (['boards', 'boards-low', 'steel', 'logs', 'logs-low'].includes(mode)
       ? mode
       : 'empty') as FlatWagonLoad,
   };

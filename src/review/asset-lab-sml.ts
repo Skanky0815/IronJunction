@@ -33,15 +33,11 @@ export const smlZoom = () =>
 export function smlCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [false, true].flatMap((cab) =>
-      (['empty', 'logs', 'boards', 'gun', 'gun-covered'] as const).flatMap(
-        (load) =>
-          Object.entries(smlViews()).map(([view, label]) => [
-            'sml:' +
-              (cab ? 'cab:' : 'plain:') +
-              load +
-              (view ? ':' + view : ''),
-            smlDefinition(cab, load, view, label),
-          ]),
+      (Object.keys(LOAD_LABELS) as SmlLoad[]).flatMap((load) =>
+        Object.entries(smlViews()).map(([view, label]) => [
+          'sml:' + (cab ? 'cab:' : 'plain:') + load + (view ? ':' + view : ''),
+          smlDefinition(cab, load, view, label),
+        ]),
       ),
     ),
   );
@@ -49,7 +45,9 @@ export function smlCatalogue(): Record<string, Definition> {
 const LOAD_LABELS: Record<SmlLoad, string> = {
   empty: 'leer',
   logs: 'Rundholz',
+  'logs-low': 'Rundholz · Teilmenge',
   boards: 'Schnittholz',
+  'boards-low': 'Schnittholz · Teilmenge',
   gun: 'Feldgeschütz',
   'gun-covered': 'Feldgeschütz verdeckt',
 };

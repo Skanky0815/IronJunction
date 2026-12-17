@@ -13,8 +13,12 @@ export function ssmlCargo(load: SsmlLoad) {
   };
   return [
     deckSupports(deck, part),
-    load === 'boards' ? deckBoards(deck, part) : rails(),
-    securing(load === 'rails' ? 1.62 : 2.12),
+    load === 'rails'
+      ? rails()
+      : deckBoards(deck, part, load === 'boards-low' ? 2 : 5),
+    ...(load === 'boards-low'
+      ? []
+      : [securing(load === 'rails' ? 1.62 : 2.12)]),
   ];
 }
 function rails() {
