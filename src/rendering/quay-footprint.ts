@@ -1,14 +1,15 @@
 import { offsetSample } from '../simulation/geometry';
 import type { Network, Point, TrackEdge } from '../shared/types';
-import { quayLand } from './harbour-quay-model';
+import { localQuay, quayLand, quayLocal } from './harbour-quay-model';
 
 const STEP = 0.5;
 
 export function insideQuay(network: Network, p: Point) {
   const q = network.quay;
-  return (
-    !!q && p.x >= q.west && p.x <= q.east && p.y >= quayLand(q) && p.y <= q.edge
-  );
+  if (!q) return false;
+  const l = quayLocal(q, p),
+    strip = localQuay(q);
+  return l.x >= 0 && l.x <= q.length && l.y >= quayLand(strip) && l.y <= 0;
 }
 
 export const outsideQuay = (network: Network) => (shape: { points: Point[] }) =>

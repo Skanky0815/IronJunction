@@ -6,7 +6,13 @@ import type { Part, PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import type { Quay } from '../shared/types';
 import { harbourCraneParts } from './harbour-crane-model';
-import { CRANE_OFFSET, QUAY_LEVEL, quayParts } from './harbour-quay-model';
+import {
+  CRANE_OFFSET,
+  QUAY_LEVEL,
+  localQuay,
+  quayParts,
+  quayWorld,
+} from './harbour-quay-model';
 
 function placed(id: string, parts: Part[], angle = 0, lift = 0): PlacedPart[] {
   return placeAssembly({ id, parts }, {}).map((p) => {
@@ -39,10 +45,16 @@ export function createHarbourCrane(
 
 export function createQuay(quay: Quay, materials: MaterialPalette) {
   const object = new Container({ label: 'scenery:quay' });
-  object.addChild(paint(placed('quay', quayParts(quay)), materials));
-  for (const x of quay.cranes) {
-    const crane = createHarbourCrane(materials, 0, QUAY_LEVEL);
-    crane.position.set(x, quay.edge - CRANE_OFFSET);
+  const body = paint(
+    placed('quay', quayParts(localQuay(quay)), quay.angle),
+    materials,
+  );
+  body.position.set(quay.start.x, quay.start.y);
+  object.addChild(body);
+  for (const d of quay.cranes) {
+    const crane = createHarbourCrane(materials, quay.angle, QUAY_LEVEL),
+      at = quayWorld(quay, { x: d, y: -CRANE_OFFSET });
+    crane.position.set(at.x, at.y);
     object.addChild(crane);
   }
   return object;

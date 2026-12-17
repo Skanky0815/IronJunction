@@ -1,3 +1,5 @@
+import type { GroundLevel, PlatformStrip, Quay } from './site-types';
+export type { GroundLevel, PlatformStrip, Quay } from './site-types';
 import type { Railway } from './railways';
 import type { FreightTraffic } from './freight-types';
 export type * from './freight-types';
@@ -33,6 +35,7 @@ export type TrackGeometry = {
   samples: CurveSample[];
   length: number;
   minRadius: number | null;
+  profile?: [distance: number, height: number][];
 };
 export type TurnoutLayout = {
   switchId: string;
@@ -66,6 +69,7 @@ export type TrackEdge = {
   speedLimit: number;
   shuntOnly?: true;
   trainDirection?: 1 | -1;
+  bed?: 'sand' | 'ballast';
 };
 export type TrackPosition = {
   edgeId: string;
@@ -102,13 +106,6 @@ export type Signal = {
   form?: 'low' | 'mast';
 };
 export type Arrival = { direction: 1 | -1; facing: 1 | -1 };
-export type PlatformStrip = {
-  id: string;
-  name: string;
-  west: number;
-  east: number;
-  y: number;
-};
 export type Station = {
   id: string;
   name: string;
@@ -130,12 +127,7 @@ export type Network = {
   lines: TrackLine[];
   engineShed?: { stalls: 1; edgeId: string };
   quay?: Quay;
-};
-export type Quay = {
-  west: number;
-  east: number;
-  edge: number;
-  cranes: number[];
+  levels?: GroundLevel[];
 };
 export type StopMarker = {
   id: string;

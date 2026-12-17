@@ -1,3 +1,4 @@
+import { groundLevel } from '../simulation/track-height';
 import { withDetail } from './modular/shape-detail';
 import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { addLightPools } from './world-view-light-pools';
@@ -29,7 +30,7 @@ import { prepareTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
-import { drawHarbour } from './world-view-harbour';
+import { drawGroundLevels, drawHarbour } from './world-view-harbour';
 import { drawSignalSockets } from './world-view-signal-sockets';
 import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { BED_TOP } from './track-style';
@@ -130,6 +131,7 @@ function* timedSteps(name: string, steps: Generator<void>) {
 
 function drawLevelLayout(ctx: WorldContext) {
   withDetail('building', () => drawDepotBuildings(ctx));
+  drawGroundLevels(ctx);
   withDetail('building', () => drawHarbour(ctx));
   drawTownStreet(ctx);
   const runs = drawWorldWireRoutes(ctx);
@@ -209,7 +211,8 @@ function drawPlatform(ctx: WorldContext) {
     layer,
     ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
   );
-  gpuLift(BED_TOP, () =>
+  const base = BED_TOP + platformBase(ctx);
+  gpuLift(base, () =>
     addStationPlatform(
       layer,
       placements.filter((p) => p.kind !== 'crossing'),
@@ -220,7 +223,7 @@ function drawPlatform(ctx: WorldContext) {
     ctx,
     placements
       .filter((p) => p.kind === 'lamp')
-      .map((p) => ({ ...p.origin, z: BED_TOP + p.origin.z })),
+      .map((p) => ({ ...p.origin, z: base + p.origin.z })),
     'electric',
   );
   ctx.element.dataset.platformObjects = String(placements.length);
@@ -228,9 +231,14 @@ function drawPlatform(ctx: WorldContext) {
     withDetail('building', () => drawReceptionBuilding(ctx));
 }
 
+function platformBase(ctx: WorldContext) {
+  const first = stationPlatform(ctx.network)[0]?.origin;
+  return first ? groundLevel(ctx.network, first) : 0;
+}
+
 function drawPlatformCrossings(ctx: WorldContext) {
   const layer = new Container();
-  gpuLift(BED_TOP, () =>
+  gpuLift(BED_TOP + platformBase(ctx), () =>
     addStationPlatform(
       layer,
       stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),

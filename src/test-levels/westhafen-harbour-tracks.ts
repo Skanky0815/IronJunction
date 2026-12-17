@@ -1,17 +1,22 @@
 import { line } from '../simulation/geometry';
 import { TURNOUT_RADIUS, curveEnd, sCurve, trace } from './westhafen-curves';
-import { X, Y } from './westhafen-layout';
 import { JUNCTION_NODES } from './westhafen-junctions';
 import { ladder } from './westhafen-ladder';
 import type { EdgePlan } from './kit';
 import type { LadderSwitch } from './westhafen-ladder';
-import type { Point } from '../shared/types';
+import type { Cubic, Point, Quay } from '../shared/types';
 
 export const HARBOUR_RADIUS = 140;
 const HARBOUR_ANGLE = Math.atan(1 / 7);
 const SPEED = 15;
-const p = (x: number, y: number): Point => ({ x, y });
 const SOUTH = Math.PI / 2;
+const p = (x: number, y: number): Point => ({ x, y });
+
+const LANE = { k1: 8, z1: 13, f1: 18, f2: 33, l1: 45, q1: 49.5 };
+const END = 600;
+const PULL = 220;
+const HOOK = 10;
+const CROSS = { k: 200, f: 290 };
 
 export const DEPOT_FORK_ANGLE = 0.26;
 const fork = trace({ point: JUNCTION_NODES.gh, heading: Math.PI }, [
@@ -20,9 +25,12 @@ const fork = trace({ point: JUNCTION_NODES.gh, heading: Math.PI }, [
 export const DEPOT_FORK = fork.end;
 const approach = trace(fork.end, [
   ['arc', -(SOUTH - DEPOT_FORK_ANGLE), TURNOUT_RADIUS],
+  ['line', HOOK],
 ]);
-const spine = approach.end.point.x;
-const harbourHook = p(spine, Y.harbourHook);
+const origin = approach.end.point;
+
+const toWorld = (q: Point): Point => ({ x: origin.x - q.y, y: origin.y + q.x });
+const cubic = (c: Cubic): Cubic => c.map(toWorld) as Cubic;
 
 const harbour = ladder({
   prefix: 'hl',
@@ -30,37 +38,36 @@ const harbour = ladder({
   speed: SPEED,
   radius: HARBOUR_RADIUS,
   startNode: 'hh',
-  start: { point: harbourHook, heading: SOUTH },
-  lead: [['arc', -(SOUTH - HARBOUR_ANGLE), HARBOUR_RADIUS]],
+  start: { point: p(0, 0), heading: 0 },
+  lead: [['arc', HARBOUR_ANGLE, HARBOUR_RADIUS]],
   trackHeading: 0,
-  tracks: [
-    { y: Y.k1, node: 'k1w' },
-    { y: Y.z1, node: 'z1w' },
-    { y: Y.f1, node: 'f1w' },
-    { y: Y.f2, node: 'f2w' },
-    { y: Y.l1, node: 'l1w' },
-    { y: Y.q1, node: 'q1w' },
-  ],
+  tracks: (Object.keys(LANE) as (keyof typeof LANE)[]).map((id) => ({
+    y: LANE[id],
+    node: `${id}w`,
+  })),
 });
 
-const crossK = sCurve(p(X.z1k, Y.z1), true, Y.k1 - Y.z1);
-const crossF = sCurve(p(X.z1f, Y.z1), true, Y.f1 - Y.z1);
+const crossK = sCurve(p(CROSS.k, LANE.z1), true, LANE.k1 - LANE.z1);
+const crossF = sCurve(p(CROSS.f, LANE.z1), true, LANE.f1 - LANE.z1);
+
+const LOCAL: Record<string, Point> = {
+  hh: p(0, 0),
+  hae: p(PULL, 0),
+  zk: p(CROSS.k, LANE.z1),
+  kz: curveEnd(crossK),
+  zf: p(CROSS.f, LANE.z1),
+  fz: curveEnd(crossF),
+  ...Object.fromEntries(
+    Object.entries(LANE).map(([id, lane]) => [`${id}e`, p(END, lane)]),
+  ),
+  ...harbour.nodes,
+};
 
 export const HARBOUR_NODES: Record<string, Point> = {
   bwg: fork.end.point,
-  hh: harbourHook,
-  hae: p(spine, Y.pullEnd),
-  zk: p(X.z1k, Y.z1),
-  kz: curveEnd(crossK),
-  zf: p(X.z1f, Y.z1),
-  fz: curveEnd(crossF),
-  k1e: p(X.harbourEnd, Y.k1),
-  z1e: p(X.harbourEnd, Y.z1),
-  f1e: p(X.harbourEnd, Y.f1),
-  f2e: p(X.harbourEnd, Y.f2),
-  l1e: p(X.harbourEnd, Y.l1),
-  q1e: p(X.harbourEnd, Y.q1),
-  ...harbour.nodes,
+  ...Object.fromEntries(
+    Object.entries(LOCAL).map(([id, q]) => [id, toWorld(q)]),
+  ),
 };
 
 function edge(
@@ -68,27 +75,51 @@ function edge(
   name: string,
   from: string,
   to: string,
-  segments?: EdgePlan['segments'],
+  segments?: Cubic[],
 ): EdgePlan {
-  const a = HARBOUR_NODES[from],
-    b = HARBOUR_NODES[to];
   return {
     id,
     name,
     from,
     to,
     speed: SPEED,
-    segments: segments ?? [line(a, b)],
+    segments: segments
+      ? segments.map(cubic)
+      : [line(HARBOUR_NODES[from], HARBOUR_NODES[to])],
   };
 }
 
-export const harbourEdges = (): EdgePlan[] => [
-  edge('hz', 'Hafenzufahrt · Bw-Abzweig', 'gh', 'bwg', fork.segments),
-  edge('hz2', 'Hafenzufahrt', 'bwg', 'hh', [
-    ...approach.segments,
-    line(approach.end.point, harbourHook),
-  ]),
+const quayStart = harbour.nodes.q1w.x + 30;
+
+export const HARBOUR_QUAY: Quay = {
+  start: toWorld(p(quayStart, LANE.q1 + 4.5)),
+  length: END - quayStart,
+  angle: SOUTH,
+  cranes: [0.2, 0.5, 0.8].map((t) => (END - quayStart) * t),
+};
+
+const accessEdges = (): EdgePlan[] => [
+  {
+    id: 'hz',
+    name: 'Hafenzufahrt · Bw-Abzweig',
+    from: 'gh',
+    to: 'bwg',
+    speed: SPEED,
+    segments: fork.segments,
+  },
+  {
+    id: 'hz2',
+    name: 'Hafenzufahrt',
+    from: 'bwg',
+    to: 'hh',
+    speed: SPEED,
+    segments: approach.segments,
+  },
   edge('ha', 'Ausziehgleis Hafen', 'hh', 'hae'),
+];
+
+export const harbourEdges = (): EdgePlan[] => [
+  ...accessEdges(),
   edge('k1a', 'K1 · Kohlenlager', 'k1w', 'kz'),
   edge('k1', 'K1 · Kohlenlager', 'kz', 'k1e'),
   edge('z1a', 'Z1 · Zwischengleis', 'z1w', 'zk'),
@@ -101,7 +132,7 @@ export const harbourEdges = (): EdgePlan[] => [
   edge('f2', 'F2 · Lebensmittelschuppen', 'f2w', 'f2e'),
   edge('l1', 'L1 · Frachtkai', 'l1w', 'l1e'),
   edge('q1', 'Q1 · Kaigleis', 'q1w', 'q1e'),
-  ...harbour.edges,
+  ...harbour.edges.map((e) => ({ ...e, segments: e.segments.map(cubic) })),
 ];
 
 export const HARBOUR_SWITCHES: LadderSwitch[] = [

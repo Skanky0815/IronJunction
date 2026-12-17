@@ -1,5 +1,6 @@
 import type { Network, TrackEdge } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
+import { heightAt, switchHeight } from '../../../simulation/track-height';
 import { TRACK_GAUGE } from '../../../simulation/trackwork';
 import { point } from '../../modular/assembly';
 import type { Part } from '../../modular/assembly';
@@ -49,7 +50,7 @@ function frogParts(n: Network): Part[] {
       const model = frogModel(n, sw);
       return {
         id: `frog:${sw.id}`,
-        origin: point(),
+        origin: point(0, 0, switchHeight(n, sw)),
         shapes: [
           ...model.rails.flatMap((rail) =>
             polylinePrism(rail.points, FROG_PROFILE[rail.kind].head),
@@ -87,14 +88,18 @@ export function runSleeperParts(
     paired = joints.flatMap((d) => [d - delta, d + delta]);
   return [...plain, ...paired].map((d, i) => {
     const p = at(d);
-    return compactSleeper(`sleeper:${e.id}:${i}`, point(p.x, p.y), p.angle);
+    return compactSleeper(
+      `sleeper:${e.id}:${i}`,
+      point(p.x, p.y, heightAt(e.geometry, d)),
+      p.angle,
+    );
   });
 }
 
 export function turnoutSleeperPart(s: MapSleeper): Part {
   return compactSleeper(
     `turnout-sleeper:${s.id}`,
-    point(s.point.x, s.point.y),
+    point(s.point.x, s.point.y, s.height ?? 0),
     s.yaw,
     s.low,
     s.high,

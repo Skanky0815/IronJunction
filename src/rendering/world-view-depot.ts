@@ -1,3 +1,5 @@
+import { groundLevel } from '../simulation/track-height';
+import { gpuLift } from './gpu/gpu-routing';
 import { setShedOccupied } from './gpu/gpu-daylight';
 import type { Container } from './scene';
 import type { Point } from '../shared/types';
@@ -34,13 +36,21 @@ export function drawDepotBuildings(ctx: WorldContext) {
   const site = engineShedSite(ctx.network);
   if (!site) return;
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  const shed = createEngineShed(site.variant, materials, site.angle, false);
+  const shed = gpuLift(groundLevel(ctx.network, site), () =>
+    createEngineShed(site.variant, materials, site.angle, false),
+  );
   shed.position.set(site.x, site.y);
   const tower = site.variant === 'complete' ? waterTower(ctx) : null;
   const index = ctx.layers.world.getChildIndex(ctx.layers.rails) + 1;
   ctx.layers.world.addChildAt(shed, index);
   if (tower) ctx.layers.world.addChildAt(tower, index);
-  else ctx.layers.ground.addChild(depotApron(ctx.network, site));
+  else
+    ctx.layers.world.addChildAt(
+      gpuLift(groundLevel(ctx.network, site), () =>
+        depotApron(ctx.network, site, materials),
+      ),
+      index,
+    );
   roofs.set(ctx.element, {
     roof: shed.getChildByLabel(ENGINE_SHED_ROOF)!,
     site,

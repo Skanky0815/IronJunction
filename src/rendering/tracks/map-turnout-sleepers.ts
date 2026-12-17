@@ -1,3 +1,4 @@
+import { switchHeight } from '../../simulation/track-height';
 import type { Network, Point, Switch } from '../../shared/types';
 import { turnoutTailSleepers } from './map-turnout-tail';
 import { sleeperTrackContacts } from './map-sleeper-contacts';
@@ -16,6 +17,7 @@ export type MapSleeper = {
   paired: boolean;
   station: number;
   contacts: Record<string, number>;
+  height?: number;
 };
 type RailPath = Point[];
 
@@ -120,5 +122,8 @@ export function mapTurnoutSleepers(n: Network, sw: Switch): MapSleeper[] {
     for (const shift of paired ? [-delta, delta] : [0])
       result.push(station(n, sw, paths, d + shift, paired));
   }
-  return [...result, ...turnoutTailSleepers(n, sw, result.at(-1)!)];
+  const height = switchHeight(n, sw);
+  return [...result, ...turnoutTailSleepers(n, sw, result.at(-1)!)].map((s) =>
+    height ? { ...s, height } : s,
+  );
 }

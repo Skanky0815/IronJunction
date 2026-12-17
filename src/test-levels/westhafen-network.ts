@@ -4,8 +4,9 @@ import {
   geometryIssues,
 } from '../simulation/trackwork';
 import { westhafenTracks } from './westhafen-tracks';
-import { HARBOUR_TIGHT_EDGES } from './westhafen-harbour-tracks';
+import { HARBOUR_QUAY, HARBOUR_TIGHT_EDGES } from './westhafen-harbour-tracks';
 import { DEPOT_TIGHT_EDGES } from './westhafen-depot';
+import { applyHeights } from './westhafen-heights';
 import { UNDERPASSES } from './westhafen-junctions';
 import {
   westhafenInterlockings,
@@ -16,7 +17,6 @@ import { westhafenLines, westhafenPortals } from './westhafen-lines';
 import { lineIssues } from '../simulation/world-lines';
 import { portalIssues } from '../simulation/portals';
 import type { Network } from '../shared/types';
-import { Y } from './westhafen-layout';
 
 function linkLines(n: Network) {
   n.lines = westhafenLines();
@@ -68,6 +68,7 @@ export function westhafenNetwork(): Network {
   n.interlockings = westhafenInterlockings();
   n.turnouts = buildTurnouts(n);
   n.crossings = westhafenCrossings(n);
+  applyHeights(n);
   const issues = geometryIssues(n, [
     ...HARBOUR_TIGHT_EDGES,
     ...DEPOT_TIGHT_EDGES,
@@ -79,7 +80,7 @@ export function westhafenNetwork(): Network {
   n.engineShed = { stalls: 1, edgeId: 'shed' };
   for (const [id, direction] of RAMP_DIRECTIONS)
     n.edges[id].trainDirection = direction;
-  n.quay = { west: 140, east: 360, edge: Y.quay, cranes: [190, 250, 310] };
+  n.quay = HARBOUR_QUAY;
   n.stations = westhafenStations();
   return n;
 }

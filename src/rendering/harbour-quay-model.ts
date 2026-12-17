@@ -1,7 +1,7 @@
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
-import type { Quay } from '../shared/types';
+import type { Point, Quay } from '../shared/types';
 import { CRANE_SPAN } from './harbour-crane-model';
 
 export const QUAY_LEVEL = 0.46;
@@ -32,10 +32,32 @@ const stone = (
   color = WALL,
 ) => box(x, y, z, w, d, h, color, 'platformStone');
 
-export const quayLand = (q: Quay) =>
+export type QuayStrip = { west: number; east: number; edge: number };
+
+export const localQuay = (q: Quay): QuayStrip => ({
+  west: 0,
+  east: q.length,
+  edge: 0,
+});
+
+export function quayLocal(q: Quay, p: Point): Point {
+  const dx = p.x - q.start.x,
+    dy = p.y - q.start.y,
+    c = Math.cos(q.angle),
+    s = Math.sin(q.angle);
+  return { x: dx * c + dy * s, y: -dx * s + dy * c };
+}
+
+export function quayWorld(q: Quay, p: Point): Point {
+  const c = Math.cos(q.angle),
+    s = Math.sin(q.angle);
+  return { x: q.start.x + p.x * c - p.y * s, y: q.start.y + p.x * s + p.y * c };
+}
+
+export const quayLand = (q: QuayStrip) =>
   q.edge - CRANE_OFFSET - CRANE_SPAN / 2 - LAND_MARGIN;
 
-function paving(q: Quay) {
+function paving(q: QuayStrip) {
   const land = quayLand(q),
     width = q.east - q.west;
   return [
@@ -53,7 +75,7 @@ function paving(q: Quay) {
   ];
 }
 
-function quayWall(q: Quay) {
+function quayWall(q: QuayStrip) {
   const width = q.east - q.west,
     top = QUAY_LEVEL + 0.18;
   return [
@@ -72,7 +94,7 @@ function quayWall(q: Quay) {
   ];
 }
 
-function basinWalls(q: Quay) {
+function basinWalls(q: QuayStrip) {
   const south = q.edge + BASIN_DEPTH,
     depth = -WATER_LEVEL;
   return [
@@ -82,7 +104,7 @@ function basinWalls(q: Quay) {
   ];
 }
 
-function water(q: Quay) {
+function water(q: QuayStrip) {
   const z = WATER_LEVEL,
     south = q.edge + BASIN_DEPTH;
   return [
@@ -98,7 +120,7 @@ function water(q: Quay) {
   ];
 }
 
-function craneRails(q: Quay) {
+function craneRails(q: QuayStrip) {
   const water = q.edge - 1.5;
   return [water, water - CRANE_SPAN].map((y) =>
     box(
@@ -114,7 +136,7 @@ function craneRails(q: Quay) {
   );
 }
 
-function bollards(q: Quay) {
+function bollards(q: QuayStrip) {
   const count = Math.floor((q.east - q.west) / BOLLARD_STEP),
     z = QUAY_LEVEL + 0.4;
   return Array.from({ length: count }, (_, i) => {
@@ -133,7 +155,7 @@ function bollards(q: Quay) {
   }).flat();
 }
 
-export function quayParts(q: Quay): Part[] {
+export function quayParts(q: QuayStrip): Part[] {
   return [
     part('paving', paving(q)),
     part('wall', quayWall(q)),

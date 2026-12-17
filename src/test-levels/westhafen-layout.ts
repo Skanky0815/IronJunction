@@ -12,15 +12,6 @@ export const Y = {
   g3: 64,
   g4: 68.5,
   bw: 70,
-  harbourHook: 370,
-  pullEnd: 610,
-  k1: 514,
-  z1: 519,
-  f1: 524,
-  f2: 539,
-  l1: 551,
-  q1: 555.5,
-  quay: 560,
 };
 
 export const MAIN = sCurveLength(Y.p2 - Y.p1);
@@ -56,7 +47,4 @@ export const X = {
   crossoverGap: 40,
   underpassRun: 130,
   depotLength: 65,
-  harbourEnd: 340,
-  z1k: 100,
-  z1f: 190,
 };

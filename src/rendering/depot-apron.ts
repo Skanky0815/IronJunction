@@ -2,7 +2,11 @@ import type { Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import { sample } from '../simulation/geometry';
 import { waterCraneSites } from '../simulation/water-cranes';
-import { createGroundBase } from './ground-fringe';
+import { ModelLayer } from './model-layer';
+import { paintAssemblyParts } from './modular/drawing';
+import { placeAssembly, point } from './modular/assembly';
+import { surface } from './platform-primitives';
+import type { MaterialPalette } from './coal-materials';
 import { COAL_GROUND } from './yard-grounds';
 import { rectOutline } from './terrain/map-yards';
 import type { ShedSite } from './depot-sites';
@@ -41,24 +45,45 @@ function apronPoints(network: Network, site: ShedSite) {
   return [...shed, ...world.map((p) => toLocal(site, p))];
 }
 
-export function depotApron(network: Network, site: ShedSite) {
+function apronCorners(network: Network, site: ShedSite) {
   const points = apronPoints(network, site),
     xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
-  const left = Math.min(...xs) - MARGIN,
-    top = Math.min(...ys) - MARGIN;
-  const apron = createGroundBase(
-    [
-      {
-        x: left,
-        y: top,
-        w: Math.max(...xs) + MARGIN - left,
-        h: Math.max(...ys) + MARGIN - top,
-      },
-    ],
-    'building',
+  const x0 = Math.min(...xs) - MARGIN,
+    y0 = Math.min(...ys) - MARGIN,
+    x1 = Math.max(...xs) + MARGIN,
+    y1 = Math.max(...ys) + MARGIN,
+    c = Math.cos(site.angle),
+    s = Math.sin(site.angle);
+  return [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ].map(([x, y]) =>
+    point(site.x + x * c - y * s, site.y + x * s + y * c, 0.02),
   );
-  apron.rotation = site.angle;
-  apron.position.set(site.x, site.y);
-  return apron;
+}
+
+export function depotApron(
+  network: Network,
+  site: ShedSite,
+  materials: MaterialPalette,
+) {
+  const layer = new ModelLayer();
+  const part = {
+    id: 'depot-apron',
+    origin: point(),
+    anchors: {},
+    shapes: [surface(apronCorners(network, site), 0x978b70, 'platformGravel')],
+  };
+  paintAssemblyParts(
+    layer,
+    placeAssembly({ id: 'depot-apron', parts: [part] }, {}),
+    true,
+    materials,
+    true,
+    false,
+  );
+  return layer;
 }

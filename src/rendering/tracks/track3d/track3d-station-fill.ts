@@ -1,3 +1,4 @@
+import { groundLevel } from '../../../simulation/track-height';
 import type { Network, Point } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
 import { point } from '../../modular/assembly';
@@ -97,13 +98,14 @@ const upward = (quad: Point[]) => {
 
 export function stationFillShapes(n: Network): Surface[] {
   const z = BALLAST.surface - 0.012;
-  return stationFills(n).map((quad) =>
-    surface(
-      upward(quad).map((p) => point(p.x, p.y, z)),
+  return stationFills(n).map((quad) => {
+    const base = groundLevel(n, quad[0]);
+    return surface(
+      upward(quad).map((p) => point(p.x, p.y, z + base)),
       BED_FILL.sand,
       'trackSand',
-    ),
-  );
+    );
+  });
 }
 
 const CELL = 8;
